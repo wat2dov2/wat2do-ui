@@ -2,9 +2,10 @@
 //!
 //! The JSON is embedded at compile time, so a binary runs with the settings of
 //! the checkout it was built from; `core.controlbox` in Python validates the
-//! complete files, and these structs read only the fields Rust needs. The one
-//! exception is `instagram_account_guard.json`, which the browser worker reads again
-//! whenever the file changes ([`instagram_account_guard`]).
+//! complete files, and these structs read only the fields Rust needs. Two files are
+//! read again whenever they change, so they can be tuned while their service runs:
+//! `instagram_account_guard.json` in the browser worker ([`instagram_account_guard`]) and
+//! `post_sweep.json` in the ingestion processor ([`post_sweep`]).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -168,20 +169,6 @@ pub struct Ingestion {
     pub club_logo_relist_minutes: u64,
     pub profile_renderer: String,
     pub profile_render_timeout_seconds: f64,
-    pub post_sweep_start_lanes: usize,
-    pub post_sweep_min_lanes: usize,
-    pub post_sweep_max_lanes: usize,
-    pub post_sweep_spike_refusals: usize,
-    pub post_sweep_spike_hours: f64,
-    pub post_sweep_calm_hours: f64,
-    pub post_sweep_calm_refusals: usize,
-    pub post_sweep_read_delay_seconds: f64,
-    pub post_sweep_relist_minutes: u64,
-    pub post_sweep_schedule: Vec<PostSweepTier>,
-    pub post_sweep_dormant_read_every_hours: u64,
-    pub post_sweep_failed_retry_hours: u64,
-    pub post_sweep_min_post_days: i64,
-    pub post_sweep_max_post_days: i64,
     pub launch_agent_timeout_seconds: f64,
     pub title_svg_lanes: usize,
     pub title_svg_attempts: usize,
@@ -191,8 +178,39 @@ pub struct Ingestion {
     pub club_directories: Vec<ClubDirectory>,
 }
 
-/// One step of `controlbox/ingestion.json` `post_sweep_schedule`: a handle whose newest
-/// post is under `newest_post_within_days` old is read every `read_every_hours`.
+/// `controlbox/post_sweep.json`, every field: the logged-out post sweep, which the
+/// processor reads live ([`post_sweep`]).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostSweepControl {
+    /// The ramp, slowest first.
+    pub steps: Vec<PostSweepStep>,
+    pub start_step: usize,
+    /// The ceiling over every lane: read starts are at least a minute divided by this apart.
+    pub max_reads_per_minute: f64,
+    pub spike_refusals: usize,
+    pub spike_hours: f64,
+    pub calm_hours: f64,
+    pub calm_refusals: usize,
+    pub relist_minutes: u64,
+    pub schedule: Vec<PostSweepTier>,
+    pub dormant_read_every_hours: u64,
+    pub failed_retry_hours: u64,
+    pub min_post_days: i64,
+    pub max_post_days: i64,
+}
+
+/// One step of `controlbox/post_sweep.json` `steps`: how many lanes read, each one profile
+/// at a time and `read_delay_seconds` apart.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostSweepStep {
+    pub lanes: usize,
+    pub read_delay_seconds: f64,
+}
+
+/// One step of `controlbox/post_sweep.json` `schedule`: a handle whose newest post is
+/// under `newest_post_within_days` old is read every `read_every_hours`.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PostSweepTier {
@@ -396,6 +414,14 @@ pub struct InstagramDigest {
     pub maximum_pages: i64,
     /// Which browser the worker reads digests with.
     pub digest_engine: DigestEngine,
+    /// The off switch: post and digest notifications are not processed while the post
+    /// sweep keeps up (`instagram_notifications::digest_switch`).
+    pub sweep_replaces_digests: bool,
+    /// Digests are read again while the sweep had this many refusals in `fallback_hours`.
+    pub fallback_refusals: i64,
+    pub fallback_hours: i64,
+    /// ...or read fewer profiles than this in this hour and the last.
+    pub fallback_min_sweep_reads: i64,
 }
 
 /// `controlbox/notification_retry.json`, every field.
@@ -1004,15 +1030,19 @@ pub fn instagram_browser() -> &'static InstagramBrowser {
     &INSTAGRAM_BROWSER
 }
 
-/// `controlbox/instagram_account_guard.json`, the one control the worker reads live:
-/// its values protect the school accounts from Instagram, so they are tuned while the
-/// worker runs (editing the runtime checkout's file is enough). The file beside the
-/// crate this binary was built from is read again at most every
-/// `GUARD_RECHECK_SECONDS` once it changes; a missing or invalid file keeps the last
-/// good values, the built-in ones at first.
+/// `controlbox/instagram_account_guard.json`, read live: its values protect the school
+/// accounts from Instagram, so they are tuned while the worker runs (editing the runtime
+/// checkout's file is enough; see [`live`]).
 #[cfg(not(test))]
 pub fn instagram_account_guard() -> std::sync::Arc<InstagramAccountGuard> {
-    live_guard::current()
+    static LIVE: live::LiveControl<InstagramAccountGuard> = live::LiveControl::new(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../backend/controlbox/instagram_account_guard.json"
+        ),
+        || INSTAGRAM_ACCOUNT_GUARD.clone(),
+    );
+    LIVE.current()
 }
 
 /// Tests always use the built-in values.
@@ -1021,56 +1051,100 @@ pub fn instagram_account_guard() -> std::sync::Arc<InstagramAccountGuard> {
     std::sync::Arc::new(INSTAGRAM_ACCOUNT_GUARD.clone())
 }
 
+/// The post sweep controls as built, read again like the guard's (see [`post_sweep`]).
+pub static POST_SWEEP: LazyLock<PostSweepControl> = LazyLock::new(|| {
+    parse(
+        "post_sweep",
+        include_str!("../../backend/controlbox/post_sweep.json"),
+    )
+});
+
+/// `controlbox/post_sweep.json`, read live: the sweep's ramp, ceiling and schedule are
+/// tuned while the processor runs (editing the runtime checkout's file is enough; see
+/// [`live`]).
 #[cfg(not(test))]
-mod live_guard {
+pub fn post_sweep() -> std::sync::Arc<PostSweepControl> {
+    static LIVE: live::LiveControl<PostSweepControl> = live::LiveControl::new(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../backend/controlbox/post_sweep.json"
+        ),
+        || POST_SWEEP.clone(),
+    );
+    LIVE.current()
+}
+
+/// Tests always use the built-in values.
+#[cfg(test)]
+pub fn post_sweep() -> std::sync::Arc<PostSweepControl> {
+    std::sync::Arc::new(POST_SWEEP.clone())
+}
+
+/// A control file read live: the file beside the crate this binary was built from is
+/// read again at most every `RECHECK_SECONDS` once it changes; a missing or invalid file
+/// keeps the last good values, the built-in ones at first.
+#[cfg(not(test))]
+mod live {
     use std::path::Path;
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant, SystemTime};
 
-    use super::{INSTAGRAM_ACCOUNT_GUARD, InstagramAccountGuard};
+    use serde::de::DeserializeOwned;
 
-    const PATH: &str = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../backend/controlbox/instagram_account_guard.json"
-    );
-    const GUARD_RECHECK_SECONDS: u64 = 10;
+    const RECHECK_SECONDS: u64 = 10;
 
-    struct Live {
+    struct Live<T> {
         checked: Instant,
         modified: Option<SystemTime>,
-        control: Arc<InstagramAccountGuard>,
+        control: Arc<T>,
     }
 
-    static LIVE: Mutex<Option<Live>> = Mutex::new(None);
+    pub struct LiveControl<T> {
+        path: &'static str,
+        built: fn() -> T,
+        state: Mutex<Option<Live<T>>>,
+    }
 
-    pub fn current() -> Arc<InstagramAccountGuard> {
-        let mut live = LIVE
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let state = live.get_or_insert_with(|| Live {
-            checked: Instant::now() - Duration::from_secs(GUARD_RECHECK_SECONDS),
-            modified: None,
-            control: Arc::new(INSTAGRAM_ACCOUNT_GUARD.clone()),
-        });
-        if state.checked.elapsed() >= Duration::from_secs(GUARD_RECHECK_SECONDS) {
-            state.checked = Instant::now();
-            let modified = std::fs::metadata(PATH)
-                .and_then(|meta| meta.modified())
-                .ok();
-            if modified.is_some() && modified != state.modified {
-                state.modified = modified;
-                match read(Path::new(PATH)) {
-                    Ok(control) => state.control = Arc::new(control),
-                    Err(error) => tracing::warn!(
-                        "The account guard keeps its last values: {PATH} could not be read: {error}"
-                    ),
-                }
+    impl<T: DeserializeOwned> LiveControl<T> {
+        pub const fn new(path: &'static str, built: fn() -> T) -> Self {
+            Self {
+                path,
+                built,
+                state: Mutex::new(None),
             }
         }
-        state.control.clone()
+
+        pub fn current(&self) -> Arc<T> {
+            let mut live = self
+                .state
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let state = live.get_or_insert_with(|| Live {
+                checked: Instant::now() - Duration::from_secs(RECHECK_SECONDS),
+                modified: None,
+                control: Arc::new((self.built)()),
+            });
+            if state.checked.elapsed() >= Duration::from_secs(RECHECK_SECONDS) {
+                state.checked = Instant::now();
+                let modified = std::fs::metadata(self.path)
+                    .and_then(|meta| meta.modified())
+                    .ok();
+                if modified.is_some() && modified != state.modified {
+                    state.modified = modified;
+                    match read(Path::new(self.path)) {
+                        Ok(control) => state.control = Arc::new(control),
+                        Err(error) => tracing::warn!(
+                            "Keeping the last control values: {} could not be read: {error}",
+                            self.path
+                        ),
+                    }
+                }
+            }
+            state.control.clone()
+        }
     }
 
-    fn read(path: &Path) -> anyhow::Result<InstagramAccountGuard> {
+    fn read<T: DeserializeOwned>(path: &Path) -> anyhow::Result<T> {
         Ok(serde_json::from_str(&std::fs::read_to_string(path)?)?)
     }
 }

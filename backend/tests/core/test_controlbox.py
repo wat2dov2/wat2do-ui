@@ -374,6 +374,54 @@ def test_unknown_digest_engine_is_rejected(tmp_path: Path) -> None:
         load_controlbox(path)
 
 
+def test_digests_stay_on_until_tony_turns_them_off() -> None:
+    assert controlbox.instagram_digest.sweep_replaces_digests is False
+
+
+def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling() -> None:
+    sweep = controlbox.post_sweep
+    assert sweep.schedule[0].newest_post_within_days == 7
+    assert sweep.schedule[0].read_every_hours == 12
+    assert sweep.max_reads_per_minute <= 20
+    assert sweep.start_step < len(sweep.steps)
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"start_step": 99}, "start on one of its steps"),
+        (
+            {
+                "steps": [
+                    {"lanes": 3, "read_delay_seconds": 20},
+                    {"lanes": 2, "read_delay_seconds": 20},
+                ],
+                "start_step": 0,
+            },
+            "at least as fast",
+        ),
+        (
+            {
+                "steps": [
+                    {"lanes": 2, "read_delay_seconds": 12},
+                    {"lanes": 2, "read_delay_seconds": 20},
+                ],
+                "start_step": 0,
+            },
+            "at least as fast",
+        ),
+        ({"min_post_days": 9, "max_post_days": 7}, "window minimum"),
+        ({"dormant_read_every_hours": 96}, "less often"),
+        ({"steps": [{"lanes": 9, "read_delay_seconds": 20}], "start_step": 0}, "lanes"),
+    ],
+)
+def test_invalid_post_sweep_controls_are_rejected(tmp_path: Path, patch, message) -> None:
+    path = _write_control(tmp_path, "post_sweep", lambda payload: payload.update(patch))
+
+    with pytest.raises(ValidationError, match=message):
+        load_controlbox(path)
+
+
 @pytest.mark.parametrize(
     ("patch", "message"),
     [

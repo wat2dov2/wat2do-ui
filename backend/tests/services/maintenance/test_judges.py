@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from core.controlbox import controlbox
-from services.maintenance import judges, readings
+from services.maintenance import coverage, judges, readings
 
 CONTROL = controlbox.maintenance.model_copy(
     update={
@@ -118,6 +118,29 @@ def test_a_school_without_a_digest_is_red_only_when_the_post_sweep_misses_it_too
     assert _ingestion(schools=covered, no_digest=["uwaterloo"]).status == "green"
 
 
+def _coverage_day(day, *, final, notified=100, within=96, refusals=0, reads_per_minute=15.0):
+    return {
+        "day": day,
+        "final": final,
+        "notified": notified,
+        "sweep_first": within - 10,
+        "within": within,
+        "later": 1,
+        "not_seen": notified - within - 1,
+        "median_lag_minutes": -42.0,
+        "median_notified_after_post_minutes": 300.0,
+        "median_swept_after_post_minutes": 250.0,
+        "swept": 400,
+        "sweep_only": 300,
+        "reads": 20000,
+        "no_profile": 300,
+        "not_rendered": 10,
+        "refusals": refusals,
+        "queued": 800,
+        "reads_per_minute": reads_per_minute,
+    }
+
+
 def _post_sweep(**changes):
     reading = {
         "followed": 20500,
@@ -126,8 +149,13 @@ def _post_sweep(**changes):
         "due_now": 300,
         "overdue": 900,
         "never_read": 120,
+        "reads_per_minute": 7.5,
+        "step": 1,
         "lanes": 4,
+        "read_delay_seconds": 20.0,
         "refusals_day": 1,
+        "coverage": [_coverage_day("2026-11-28", final=True)],
+        "digests_off": False,
     }
     reading.update(changes)
     return judges.post_sweep(reading, CONTROL)
@@ -136,7 +164,11 @@ def _post_sweep(**changes):
 def test_a_post_sweep_keeping_up_is_green():
     check = _post_sweep()
     assert check.status == "green"
-    assert "420 profiles read in the last hour" in check.summary
+    assert "420 profiles read in the last hour (7.5/min over 10 min" in check.summary
+    assert "step 1: 4 lanes 20.0 s apart" in check.summary
+    assert "96.0% of 100 notified posts seen within 12 h" in check.summary
+    assert "median lag -42 min" in check.summary
+    assert check.summary.endswith("digests on")
 
 
 def test_a_post_sweep_stalled_while_handles_are_due_is_red():
@@ -156,24 +188,62 @@ def test_a_post_sweep_backlog_is_yellow_then_red():
 
 def test_logged_out_refusals_are_yellow_then_red():
     assert _post_sweep(refusals_day=CONTROL.post_sweep_refusals_yellow).status == "yellow"
-    refused = _post_sweep(refusals_day=CONTROL.post_sweep_refusals_red, lanes=1)
+    refused = _post_sweep(refusals_day=CONTROL.post_sweep_refusals_red, step=0, lanes=2)
     assert refused.status == "red"
-    assert "lanes now 1" in refused.summary
+    assert "now step 0: 2 lanes" in refused.summary
     assert _post_sweep(refusals_day=None, lanes=None).status == "yellow"
 
 
-def test_post_sweep_readings_take_lanes_and_the_days_refusals_from_its_state(tmp_path, monkeypatch):
+def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
+    tmp_path, monkeypatch
+):
     import json
 
     monkeypatch.setattr(readings, "STATE", tmp_path)
     (tmp_path / "ingestion").mkdir()
     day_ago = NOW.timestamp() - 24 * 3600
     (tmp_path / "ingestion/post_sweep.json").write_text(
-        json.dumps({"lanes": 3, "changed_at": 0, "refusals": [day_ago - 60, day_ago + 60]})
+        json.dumps({"step": 99, "changed_at": 0, "refusals": [day_ago - 60, day_ago + 60]})
     )
     context = SimpleNamespace(now=NOW)
     reading = readings.post_sweep({"post_sweep": {"reads_hour": 5}}, context)
-    assert reading == {"reads_hour": 5, "lanes": 3, "refusals_day": 1}
+    top = controlbox.post_sweep.steps[-1]
+    assert reading == {
+        "reads_hour": 5,
+        "step": 99,
+        "lanes": top.lanes,
+        "read_delay_seconds": top.read_delay_seconds,
+        "refusals_day": 1,
+        "digests_off": False,
+    }
+
+
+def test_sweep_coverage_totals_only_final_days():
+    days = [
+        _coverage_day("2026-11-29", final=True, notified=200, within=190, refusals=1),
+        _coverage_day("2026-11-30", final=True, notified=100, within=97, refusals=3),
+        _coverage_day("2026-12-01", final=False, notified=20, within=1),
+    ]
+    totals = coverage.totals(days)
+    assert totals["final_days"] == 2
+    assert (totals["notified"], totals["within"]) == (300, 287)
+    assert totals["within_share"] == round(287 / 300, 4)
+    assert (totals["refusals_per_day"], totals["max_refusals_day"]) == (2.0, 3)
+    assert coverage.totals([])["within_share"] is None
+
+
+def test_sweep_coverage_summary_and_table_name_the_last_final_day():
+    days = [
+        _coverage_day("2026-11-29", final=True, notified=200, within=190),
+        _coverage_day("2026-11-30", final=False, notified=20, within=1),
+    ]
+    assert coverage.summary(days).startswith("sweep vs digest 2026-11-29: 95.0% of 200")
+    assert "so far" in coverage.summary(days[1:])
+    assert coverage.summary([]) == "sweep vs digest: no sightings yet"
+    table = coverage.table(days, digests_off=True)
+    assert "ON, digests skipped" in table
+    assert "2026-11-30  no" in table
+    assert "190 of 200 notified posts seen within 12 h (95.0%)" in table
 
 
 def test_a_school_with_a_small_baseline_is_never_dark():

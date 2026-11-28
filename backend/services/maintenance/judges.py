@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from typing import Any, Literal
 
 from core.controlbox import MaintenanceControl
+from services.maintenance import coverage
 
 Status = Literal["green", "yellow", "red"]
 _RANK = {"green": 0, "yellow": 1, "red": 2}
@@ -186,19 +187,24 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     elif overdue >= control.post_sweep_backlog_yellow:
         yellow.append(backlog)
     refusals = reading["refusals_day"]
+    pace = (
+        f"step {reading['step']}: {reading['lanes']} lanes {reading['read_delay_seconds']} s apart"
+    )
     if refusals is None:
         yellow.append("post sweep has no lane state yet (post_sweep.json)")
     elif refusals >= control.post_sweep_refusals_red:
-        red.append(f"{refusals} refused logged-out reads in 24 h (lanes now {reading['lanes']})")
+        red.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
     elif refusals >= control.post_sweep_refusals_yellow:
-        yellow.append(f"{refusals} refused logged-out reads in 24 h (lanes now {reading['lanes']})")
+        yellow.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
+    switch = "digests OFF (sweep replaces them)" if reading["digests_off"] else "digests on"
     return verdict(
         "post_sweep",
         red,
         yellow,
-        f"{reads} profiles read in the last hour ({reading['reads_day']} in 24 h), "
-        f"{reading['lanes']} lanes, {refusals} refusals in 24 h, {overdue} of "
-        f"{reading['followed']} handles overdue",
+        f"{reads} profiles read in the last hour ({reading['reads_per_minute']}/min over 10 min, "
+        f"{reading['reads_day']} in 24 h), {pace}, {refusals} refusals in 24 h, {overdue} of "
+        f"{reading['followed']} handles overdue; {coverage.summary(reading['coverage'])}; "
+        f"{switch}",
     )
 
 

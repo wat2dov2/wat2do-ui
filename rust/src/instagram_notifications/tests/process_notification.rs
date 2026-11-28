@@ -26,6 +26,7 @@ struct FakeServices {
     records: Vec<NotificationRecord>,
     allow_record: bool,
     mac: bool,
+    switch: DigestSwitch,
 }
 
 impl FakeServices {
@@ -39,6 +40,7 @@ impl FakeServices {
             records: Vec::new(),
             allow_record: true,
             mac: false,
+            switch: DigestSwitch::Read,
         }
     }
 
@@ -118,6 +120,10 @@ impl NotificationServices for FakeServices {
 
     fn is_mac(&self) -> bool {
         self.mac
+    }
+
+    fn digest_switch(&mut self) -> DigestSwitch {
+        self.switch.clone()
     }
 }
 
@@ -660,4 +666,39 @@ fn fixture_suggested_account_is_ignored_without_logging_the_account() {
     let logged = run.text(Level::Info);
     assert_eq!(logged, "Ignoring unsupported Instagram notification.");
     assert!(!logged.contains("fixture_suggested_account"));
+}
+
+#[test]
+fn a_set_digest_switch_records_nothing_while_the_sweep_keeps_up() {
+    let payload = actionable_payload("clips_home?media_list=123456789_1&cache_ent_id=cache-123");
+    let mut services = FakeServices {
+        switch: DigestSwitch::Skip,
+        ..FakeServices::school()
+    }
+    .without_ledger();
+
+    let skipped = run(&payload, &mut services);
+
+    assert_eq!(skipped.exit_code, 0);
+    assert!(skipped.notice.unwrap().contains("digests are switched off"));
+    assert!(services.digest_calls.is_empty());
+}
+
+#[test]
+fn a_set_digest_switch_gives_way_when_the_sweep_cannot_stand_in() {
+    let payload = actionable_payload("clips_home?media_list=123456789_1");
+    let mut services = FakeServices {
+        switch: DigestSwitch::ReadAnyway("the post sweep had 3 logged-out refusals in 6 h".into()),
+        ..FakeServices::school()
+    };
+
+    let processed = run(&payload, &mut services);
+
+    assert_eq!(processed.exit_code, 0);
+    assert_eq!(services.records.len(), 1);
+    assert!(
+        processed
+            .text(Level::Warning)
+            .contains("3 logged-out refusals")
+    );
 }

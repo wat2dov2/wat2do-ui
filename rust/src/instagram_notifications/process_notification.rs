@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::browser_digest::{DigestResolution, digest_media_count_shortfall};
 use super::browser_session::school_account_username;
+use super::digest_switch::DigestSwitch;
 use super::errors::{BrowserError, BrowserResult};
 use super::ledger::{MaterializedMedia, NotificationRecord};
 use crate::schools::validate_recipient_id;
@@ -49,6 +50,10 @@ pub trait NotificationServices {
     fn record(&mut self, record: &NotificationRecord) -> anyhow::Result<(String, i64)>;
     /// Whether this is the browser-capable Mac.
     fn is_mac(&self) -> bool;
+    /// Whether post and digest notifications are processed (`digest_switch`).
+    fn digest_switch(&mut self) -> DigestSwitch {
+        DigestSwitch::Read
+    }
 }
 
 /// A notification that cannot be processed, with a message safe for workflow logs.
@@ -373,6 +378,23 @@ pub fn process(
             notice: None,
         };
     }
+    match services.digest_switch() {
+        DigestSwitch::Read => {}
+        DigestSwitch::ReadAnyway(why) => log(
+            Level::Warning,
+            format!("Digests are switched off, but {why}: processing this notification."),
+        ),
+        DigestSwitch::Skip => {
+            let message = "Skipped: digests are switched off while the post sweep reads every \
+                           followed club (instagram_digest.json sweep_replaces_digests)."
+                .to_owned();
+            log(Level::Info, message.clone());
+            return Processed {
+                exit_code: 0,
+                notice: Some(message),
+            };
+        }
+    }
     let notification = match parse_notification(&payload)
         .and_then(|parsed| validate_actionable(&parsed).map(|()| parsed))
     {
@@ -505,6 +527,20 @@ impl NotificationServices for LiveServices {
 
     fn is_mac(&self) -> bool {
         cfg!(target_os = "macos")
+    }
+
+    fn digest_switch(&mut self) -> DigestSwitch {
+        if !crate::controlbox::INSTAGRAM_DIGEST.sweep_replaces_digests {
+            return DigestSwitch::Read;
+        }
+        let switch = self.database().and_then(|db| {
+            db.run(|pool| async move {
+                Ok::<_, anyhow::Error>(super::digest_switch::current(&pool).await)
+            })
+        });
+        switch.unwrap_or_else(|_| {
+            DigestSwitch::ReadAnyway("the database could not be reached".into())
+        })
     }
 }
 

@@ -9,7 +9,9 @@ at once when one is red. ``agent`` runs the maintenance agent (Claude Code on th
 second login, prompt ``maintenance/prompt.md`` in the local prompts folder), which
 fixes what it can and writes ``~/Desktop/wat2do-reports/health-<date>.html``;
 ``--dry-run`` only looks. ``install-schedule`` runs the watchdog hourly and the agent
-every day at ``controlbox/maintenance.json`` ``agent_hour``.
+every day at ``controlbox/maintenance.json`` ``agent_hour``. ``sweep-coverage`` shows,
+day by day, how many of the posts Instagram's notifications brought the logged-out post
+sweep had found (``services/maintenance/coverage.py``); ``--json`` for the dashboard.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import argparse
 import json
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
@@ -25,7 +28,7 @@ sys.path.insert(0, str(BACKEND_DIRECTORY))
 
 from core.controlbox import controlbox  # noqa: E402
 from core.launch_agents import CLAUDE_CODE_PATH, install_launch_agent  # noqa: E402
-from services.maintenance import watchdog  # noqa: E402
+from services.maintenance import coverage, readings, watchdog  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
 
@@ -70,7 +73,20 @@ def main() -> int:
     agent = commands.add_parser("agent", help="Run the maintenance agent once")
     agent.add_argument("--dry-run", action="store_true", help="Look and report, change nothing")
     commands.add_parser("install-schedule", help="Install the hourly watchdog and the daily agent")
+    sweep = commands.add_parser("sweep-coverage", help="The post sweep against digests, by day")
+    sweep.add_argument("--days", type=int, default=8, help="Days back, today included")
+    sweep.add_argument("--json", action="store_true", help="Machine-readable, for the dashboard")
     args = parser.parse_args()
+    if args.command == "sweep-coverage":
+        context = readings.Context(CONTROL, {}, datetime.now(timezone.utc))
+        days = readings.sweep_coverage(context, max(1, args.days))
+        digests_off = controlbox.instagram_digest.sweep_replaces_digests
+        if args.json:
+            report = {"days": days, "totals": coverage.totals(days), "digests_off": digests_off}
+            print(json.dumps(report))
+        else:
+            print(coverage.table(days, digests_off=digests_off))
+        return 0
     if args.command == "install-schedule":
         LOG_DIRECTORY.mkdir(parents=True, exist_ok=True)
         for payload in launch_agent_payloads():

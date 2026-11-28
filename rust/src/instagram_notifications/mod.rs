@@ -20,6 +20,7 @@ pub mod browser_session;
 pub mod browser_worker;
 pub mod carousel_engagement;
 pub mod cli;
+pub mod digest_switch;
 pub mod errors;
 pub mod ledger;
 pub mod process_notification;

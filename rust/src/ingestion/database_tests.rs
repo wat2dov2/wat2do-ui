@@ -12,7 +12,8 @@ use uuid::Uuid;
 
 use super::agent::ingest;
 use super::club_directories::queue;
-use super::post_sweep::{Read, due_handles, record};
+use super::fetch::GridPost;
+use super::post_sweep::{Read, due_handles, record, remember_sightings};
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
 use crate::time_zones::Tz;
@@ -551,7 +552,19 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
         newest_post_at.map(|at| at.timestamp()),
         Some(newest.timestamp())
     );
-    assert!((23.0..=24.0).contains(&due_in_hours), "{due_in_hours}");
+    let every = crate::controlbox::post_sweep().schedule[0].read_every_hours as f64;
+    assert!(
+        (every - 1.0..=every).contains(&due_in_hours),
+        "{due_in_hours}"
+    );
+    // The read is counted in this hour's tally.
+    let reads: i32 = sqlx::query_scalar(
+        "SELECT reads FROM public.instagram_post_sweep_hours WHERE hour = date_trunc('hour', now())",
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert!(reads >= 1);
     let listed: Vec<String> = due_handles(&db)
         .await
         .unwrap()
@@ -559,4 +572,40 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
         .map(|due| due.handle)
         .collect();
     assert!(!listed.contains(&solo.handle));
+}
+
+#[tokio::test]
+async fn the_sweep_remembers_when_it_first_saw_each_post() {
+    let Some(db) = database() else { return };
+    let tag = &Uuid::new_v4().simple().to_string()[..10];
+    let posted = Utc::now() - TimeDelta::hours(5);
+    let post = |code: &str, posted_at| GridPost {
+        url: format!("https://www.instagram.com/p/{code}{tag}/"),
+        posted_at,
+    };
+    let (first, reel) = (post("A", Some(posted)), post("R", None));
+    remember_sightings(&db, "club", &[&first, &reel])
+        .await
+        .unwrap();
+    let seen = |code: String| {
+        let db = db.clone();
+        async move {
+            sqlx::query_as::<_, (String, Option<DateTime<Utc>>, DateTime<Utc>)>(
+                "SELECT handle, posted_at, seen_at FROM public.instagram_post_sweep_sightings \
+                 WHERE shortcode = $1",
+            )
+            .bind(code)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        }
+    };
+    let (handle, posted_at, seen_at) = seen(format!("A{tag}")).await;
+    assert_eq!(handle, "club");
+    assert_eq!(posted_at.map(|at| at.timestamp()), Some(posted.timestamp()));
+    assert_eq!(seen(format!("R{tag}")).await.1, None);
+    // Seen again by a later read (or another handle): the first sighting stays.
+    remember_sightings(&db, "other", &[&first]).await.unwrap();
+    let again = seen(format!("A{tag}")).await;
+    assert_eq!((again.0.as_str(), again.2), ("club", seen_at));
 }

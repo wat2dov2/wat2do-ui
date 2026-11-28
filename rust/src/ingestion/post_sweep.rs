@@ -8,22 +8,31 @@
 //! a notified post. The digest stays the fast path: a post it already queued keeps its
 //! row (`ingestion_items.source_url` is unique), so nothing is ingested twice.
 //!
-//! How often a handle is read follows how recently it posts, by the newest post its last
-//! read saw (`post_sweep_schedule`; older or none, `post_sweep_dormant_read_every_hours`);
-//! each read stores that and when the handle is due next in `public.instagram_post_sweep`.
-//! Handles never read go first, schools taking turns, then the most overdue. A page
-//! Lightpanda did not render is due again after `post_sweep_failed_retry_hours`, and a
-//! page with no profile while Instagram serves others (private, gone, or seen only
-//! logged in) waits like a dormant one. The list is built again every
-//! `post_sweep_relist_minutes`, and a refused read is given back to be read first once
-//! reads resume.
+//! Every setting is in `controlbox/post_sweep.json`, which the processor reads live
+//! (`controlbox::post_sweep`), so the ramp and the schedule are tuned without a restart.
 //!
-//! [`Lanes`] decides how many lanes read, each one Lightpanda at a time and
-//! `post_sweep_read_delay_seconds` apart: a lane fewer after `post_sweep_spike_refusals`
-//! refusals within `post_sweep_spike_hours`, a lane more after `post_sweep_calm_hours`
-//! with at most `post_sweep_calm_refusals`, between `post_sweep_min_lanes` and
-//! `post_sweep_max_lanes`. Its state (lanes, the last change, recent refusals) is kept in
-//! `post_sweep.json` in the ingestion state directory, where the watchdog reads it too.
+//! How often a handle is read follows how recently it posts, by the newest post its last
+//! read saw (`schedule`; older or none, `dormant_read_every_hours`); each read stores that
+//! and when the handle is due next in `public.instagram_post_sweep`. Handles never read go
+//! first, schools taking turns, then the most overdue. A page Lightpanda did not render is
+//! due again after `failed_retry_hours`, and a page with no profile while Instagram serves
+//! others (private, gone, or seen only logged in) waits like a dormant one. The list is
+//! built again every `relist_minutes`, and a refused read is given back to be read first
+//! once reads resume.
+//!
+//! Every post a read sees in its window is remembered once, with when the sweep first saw
+//! it (`public.instagram_post_sweep_sightings`), and every hour's reads, outcomes and
+//! refusals are counted (`public.instagram_post_sweep_hours`), so the maintenance report
+//! can tell how many of the posts Instagram's notifications brought the sweep had found,
+//! and how much sooner or later.
+//!
+//! [`Lanes`] walks the ramp (`steps`, slowest first, each a number of lanes reading one
+//! Lightpanda at a time and `read_delay_seconds` apart): a step down after
+//! `spike_refusals` refusals within `spike_hours` since the last change, a step up after
+//! `calm_hours` with at most `calm_refusals`. Whatever the step, read starts across every
+//! lane are kept a minute divided by `max_reads_per_minute` apart. Its state (the step,
+//! the last change, recent refusals) is kept in `post_sweep.json` in the ingestion state
+//! directory, where the watchdog reads it too.
 
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
@@ -36,8 +45,12 @@ use sqlx::PgPool;
 
 use super::club_logos::normalize_handle;
 use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
-use super::items::queue_instagram;
-use crate::controlbox::INGESTION;
+use super::items::{queue_instagram, shortcode};
+use crate::controlbox::{INGESTION, PostSweepControl, PostSweepStep, post_sweep as controls};
+
+/// The most lanes the processor starts for the sweep; a step's lanes past the current
+/// one's wait (`controlbox/post_sweep.json` `steps` allow at most this many).
+pub const MAX_LANES: usize = 8;
 
 /// A followed handle due a read, with what its last read saw.
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -80,6 +93,8 @@ pub struct PostSweep {
     in_flight: HashSet<String>,
     listed_at: Option<Instant>,
     renderer_missing_logged: bool,
+    /// The earliest the next read may start, across every lane.
+    next_start: Option<Instant>,
 }
 
 impl PostSweep {
@@ -93,7 +108,7 @@ impl PostSweep {
             return Ok(None);
         }
         let backoff = Duration::from_secs(INGESTION.retry_backoff_seconds);
-        let relist = Duration::from_secs(INGESTION.post_sweep_relist_minutes * 60);
+        let relist = Duration::from_secs(controls().relist_minutes * 60);
         if self.listed_at.is_none_or(|listed| {
             listed.elapsed() >= relist || (self.waiting.is_empty() && listed.elapsed() >= backoff)
         }) {
@@ -125,6 +140,19 @@ impl PostSweep {
     pub fn done(&mut self, handle: &str) {
         self.in_flight.remove(handle);
     }
+
+    /// When a read taken at `now` may start: at least `gap` after the start reserved
+    /// before it, so every lane together stays under `max_reads_per_minute`.
+    pub fn reserve_start(&mut self, now: Instant, gap: Duration) -> Instant {
+        let start = self.next_start.map_or(now, |next| next.max(now));
+        self.next_start = Some(start + gap);
+        start
+    }
+}
+
+/// The least time between two read starts, across every lane.
+pub fn start_gap(control: &PostSweepControl) -> Duration {
+    Duration::from_secs_f64(60.0 / control.max_reads_per_minute)
 }
 
 /// Read one handle's grid and queue its posts since its last read for its school. An
@@ -138,10 +166,12 @@ pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
         Err(blocked) => return Err(anyhow::Error::new(blocked)),
     };
     let now = Utc::now();
-    let urls = posts_since(&posts, window_start(due.read_at, now));
-    let queued = if urls.is_empty() {
+    let seen = posts_since(&posts, window_start(due.read_at, now));
+    let queued = if seen.is_empty() {
         0
     } else {
+        remember_sightings(pool, &due.handle, &seen).await?;
+        let urls: Vec<String> = seen.iter().map(|post| post.url.clone()).collect();
         queue_instagram(pool, &urls, &due.school).await?
     };
     Ok(Read::Profile {
@@ -150,7 +180,47 @@ pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
     })
 }
 
-/// Store what the read saw and when the handle is due next.
+/// Remember when the sweep first saw each of `posts` (a post seen before keeps its time).
+pub async fn remember_sightings(pool: &PgPool, handle: &str, posts: &[&GridPost]) -> Result<()> {
+    let (codes, posted): (Vec<&str>, Vec<Option<DateTime<Utc>>>) = posts
+        .iter()
+        .filter_map(|post| shortcode(&post.url).map(|code| (code, post.posted_at)))
+        .unzip();
+    sqlx::query(
+        "INSERT INTO public.instagram_post_sweep_sightings (shortcode, handle, posted_at) \
+         SELECT code, $2, posted FROM unnest($1::text[], $3::timestamptz[]) AS post(code, posted) \
+         ON CONFLICT (shortcode) DO NOTHING",
+    )
+    .bind(&codes)
+    .bind(handle)
+    .bind(&posted)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// Count one more of `column` (with `queued` new posts) in this hour's tally.
+async fn tally(pool: &PgPool, column: &'static str, queued: usize) -> Result<()> {
+    let query = format!(
+        "INSERT INTO public.instagram_post_sweep_hours (hour, {column}, queued) \
+         VALUES (date_trunc('hour', now()), 1, $1) \
+         ON CONFLICT (hour) DO UPDATE SET \
+           {column} = public.instagram_post_sweep_hours.{column} + 1, \
+           queued = public.instagram_post_sweep_hours.queued + EXCLUDED.queued"
+    );
+    sqlx::query(&query)
+        .bind(i32::try_from(queued).unwrap_or(i32::MAX))
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// Count a refused logged-out read (a new pause) in this hour's tally.
+pub async fn tally_refusal(pool: &PgPool) -> Result<()> {
+    tally(pool, "refusals", 0).await
+}
+
+/// Store what the read saw and when the handle is due next, and count it in the hour.
 pub async fn record(pool: &PgPool, due: &Due, read: &Read) -> Result<()> {
     let now = Utc::now();
     let (read_at, newest_post_at, wait) = next_read(due, read, now);
@@ -167,7 +237,11 @@ pub async fn record(pool: &PgPool, due: &Due, read: &Read) -> Result<()> {
     .bind(read.outcome())
     .execute(pool)
     .await?;
-    Ok(())
+    match read {
+        Read::Profile { queued, .. } => tally(pool, "reads", *queued).await,
+        Read::NoPublicProfile => tally(pool, "no_profile", 0).await,
+        Read::NotRendered => tally(pool, "not_rendered", 0).await,
+    }
 }
 
 /// After `read`: when the handle counts as last read, its newest post known, and how long
@@ -181,7 +255,7 @@ fn next_read(
         Read::NotRendered => (
             due.read_at,
             due.newest_post_at,
-            hours(INGESTION.post_sweep_failed_retry_hours),
+            hours(controls().failed_retry_hours),
         ),
         Read::NoPublicProfile => (Some(now), due.newest_post_at, read_every(None, now)),
         Read::Profile { newest_post_at, .. } => {
@@ -197,22 +271,23 @@ fn hours(count: u64) -> TimeDelta {
 
 /// How often a handle whose newest post is `newest_post_at` is read.
 fn read_every(newest_post_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> TimeDelta {
+    let control = controls();
     let age = newest_post_at.map(|newest| now - newest);
-    INGESTION
-        .post_sweep_schedule
+    control
+        .schedule
         .iter()
         .find(|tier| age.is_some_and(|age| age < TimeDelta::days(tier.newest_post_within_days)))
-        .map_or(
-            hours(INGESTION.post_sweep_dormant_read_every_hours),
-            |tier| hours(tier.read_every_hours),
-        )
+        .map_or(hours(control.dormant_read_every_hours), |tier| {
+            hours(tier.read_every_hours)
+        })
 }
 
 /// The oldest post a read queues: everything since the last read, at least the last
-/// `post_sweep_min_post_days` and at most the last `post_sweep_max_post_days` days.
+/// `min_post_days` and at most the last `max_post_days` days.
 fn window_start(read_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> DateTime<Utc> {
-    let min = TimeDelta::days(INGESTION.post_sweep_min_post_days);
-    let max = TimeDelta::days(INGESTION.post_sweep_max_post_days);
+    let control = controls();
+    let min = TimeDelta::days(control.min_post_days);
+    let max = TimeDelta::days(control.max_post_days);
     now - read_at.map_or(max, |read_at| (now - read_at).clamp(min, max))
 }
 
@@ -220,17 +295,17 @@ fn window_start(read_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> DateTime<
 /// date of the next dated post after it: below the pinned posts the grid runs newest
 /// first, so it is at least that new. Pinned posts carry their own (old) dates, so they
 /// never pass.
-fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<String> {
-    let mut urls = Vec::new();
+fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
+    let mut seen = Vec::new();
     for (index, post) in posts.iter().enumerate() {
         let posted_at = post
             .posted_at
             .or_else(|| posts[index + 1..].iter().find_map(|later| later.posted_at));
         if posted_at.is_some_and(|at| at >= since) {
-            urls.push(post.url.clone());
+            seen.push(post);
         }
     }
-    urls
+    seen
 }
 
 /// Every handle a school that is not hidden follows that is due a read, each with one of
@@ -263,10 +338,12 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
         .collect())
 }
 
-/// The sweep's lanes, a refusal history and the last change, kept across restarts.
+/// The sweep's step on the ramp, a refusal history and the last change, kept across
+/// restarts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct LaneState {
-    lanes: usize,
+    /// An index into `controlbox/post_sweep.json` `steps`.
+    step: usize,
     /// Seconds since the epoch.
     changed_at: f64,
     /// When Instagram refused a logged-out read (any lane's), newest last.
@@ -285,35 +362,39 @@ pub fn epoch_seconds() -> f64 {
     Utc::now().timestamp_millis() as f64 / 1000.0
 }
 
+/// The highest step `control` has.
+fn top_step(control: &PostSweepControl) -> usize {
+    control.steps.len().saturating_sub(1)
+}
+
 impl Lanes {
     pub fn new(path: PathBuf) -> Self {
+        let control = controls();
         let mut state = std::fs::read_to_string(&path)
             .ok()
             .and_then(|text| serde_json::from_str::<LaneState>(&text).ok())
             .unwrap_or_else(|| LaneState {
-                lanes: INGESTION.post_sweep_start_lanes,
+                step: control.start_step,
                 changed_at: epoch_seconds(),
                 refusals: Vec::new(),
             });
-        state.lanes = state.lanes.clamp(
-            INGESTION.post_sweep_min_lanes,
-            INGESTION.post_sweep_max_lanes,
-        );
+        state.step = state.step.min(top_step(&control));
         let lanes = Self { path, state };
-        // Saved at once, so the watchdog sees the lanes before the first refusal or change.
+        // Saved at once, so the watchdog sees the step before the first refusal or change.
         if let Err(error) = lanes.save() {
             tracing::warn!("Post sweep lanes could not be saved ({error:#})");
         }
         lanes
     }
 
-    /// How many lanes read now.
-    pub fn active(&self) -> usize {
-        self.state.lanes
+    /// How many lanes read now, and how far apart each lane's reads are.
+    pub fn active(&self) -> PostSweepStep {
+        let control = controls();
+        control.steps[self.state.step.min(top_step(&control))]
     }
 
-    /// Instagram refused a logged-out read: remember it, and read in a lane fewer when
-    /// refusals spike.
+    /// Instagram refused a logged-out read: remember it, and step down when refusals
+    /// spike.
     pub fn refused(&mut self, now: f64) -> Result<()> {
         self.state.refusals.push(now);
         self.state
@@ -323,7 +404,7 @@ impl Lanes {
         self.save()
     }
 
-    /// Read in a lane more once it has been calm long enough.
+    /// Step up once it has been calm long enough.
     pub fn settle(&mut self, now: f64) -> Result<()> {
         if self.adjust(now) {
             self.save()?;
@@ -332,16 +413,22 @@ impl Lanes {
     }
 
     fn adjust(&mut self, now: f64) -> bool {
-        let lanes = next_lanes(&self.state, now);
-        if lanes == self.state.lanes {
+        let control = controls();
+        let step = next_step(&self.state, now, &control);
+        if step == self.state.step {
             return false;
         }
+        let (from, to) = (self.active(), control.steps[step]);
         tracing::warn!(
-            from = self.state.lanes,
-            to = lanes,
+            from_step = self.state.step,
+            to_step = step,
+            from_lanes = from.lanes,
+            to_lanes = to.lanes,
+            from_delay = from.read_delay_seconds,
+            to_delay = to.read_delay_seconds,
             "Post sweep lanes changed by the logged-out refusal rate"
         );
-        self.state.lanes = lanes;
+        self.state.step = step;
         self.state.changed_at = now;
         true
     }
@@ -357,10 +444,11 @@ impl Lanes {
     }
 }
 
-/// The lanes `state` should read in at `now`: one fewer once `post_sweep_spike_refusals`
-/// refusals came within `post_sweep_spike_hours` since the last change, one more once
-/// `post_sweep_calm_hours` passed since it with at most `post_sweep_calm_refusals` in them.
-fn next_lanes(state: &LaneState, now: f64) -> usize {
+/// The step `state` should read at at `now`: one down once `spike_refusals` refusals came
+/// within `spike_hours` since the last change, one up once `calm_hours` passed since it
+/// with at most `calm_refusals` in them.
+fn next_step(state: &LaneState, now: f64, control: &PostSweepControl) -> usize {
+    let step = state.step.min(top_step(control));
     let within = |hours: f64, since_change: bool| {
         state
             .refusals
@@ -368,19 +456,16 @@ fn next_lanes(state: &LaneState, now: f64) -> usize {
             .filter(|at| **at > now - hours * 3600.0 && (!since_change || **at > state.changed_at))
             .count()
     };
-    if state.lanes > INGESTION.post_sweep_min_lanes
-        && within(INGESTION.post_sweep_spike_hours, true) >= INGESTION.post_sweep_spike_refusals
-    {
-        return state.lanes - 1;
+    if step > 0 && within(control.spike_hours, true) >= control.spike_refusals {
+        return step - 1;
     }
-    let calm_seconds = INGESTION.post_sweep_calm_hours * 3600.0;
-    if state.lanes < INGESTION.post_sweep_max_lanes
-        && now - state.changed_at >= calm_seconds
-        && within(INGESTION.post_sweep_calm_hours, false) <= INGESTION.post_sweep_calm_refusals
+    if step < top_step(control)
+        && now - state.changed_at >= control.calm_hours * 3600.0
+        && within(control.calm_hours, false) <= control.calm_refusals
     {
-        return state.lanes + 1;
+        return step + 1;
     }
-    state.lanes
+    step
 }
 
 #[cfg(test)]
@@ -396,6 +481,10 @@ mod tests {
             url: format!("https://www.instagram.com/p/{code}/"),
             posted_at: posted_at.map(at),
         }
+    }
+
+    fn urls(posts: Vec<&GridPost>) -> Vec<&str> {
+        posts.into_iter().map(|post| post.url.as_str()).collect()
     }
 
     fn due(read_at: Option<&str>, newest_post_at: Option<&str>) -> Due {
@@ -417,7 +506,7 @@ mod tests {
             post("OLD", Some("2026-11-10T09:00:00Z")),
         ];
         assert_eq!(
-            posts_since(&grid, at("2026-11-14T00:00:00Z")),
+            urls(posts_since(&grid, at("2026-11-14T00:00:00Z"))),
             [
                 "https://www.instagram.com/p/REEL/",
                 "https://www.instagram.com/p/NEW/",
@@ -430,7 +519,7 @@ mod tests {
     fn an_undated_post_with_nothing_dated_after_it_is_not_queued() {
         let grid = [post("A", Some("2026-11-15T10:00:00Z")), post("B", None)];
         assert_eq!(
-            posts_since(&grid, at("2026-11-14T00:00:00Z")),
+            urls(posts_since(&grid, at("2026-11-14T00:00:00Z"))),
             ["https://www.instagram.com/p/A/"]
         );
     }
@@ -438,8 +527,8 @@ mod tests {
     #[test]
     fn the_window_covers_everything_since_the_last_read_within_its_bounds() {
         let now = at("2026-11-28T12:00:00Z");
-        let min = TimeDelta::days(INGESTION.post_sweep_min_post_days);
-        let max = TimeDelta::days(INGESTION.post_sweep_max_post_days);
+        let min = TimeDelta::days(controls().min_post_days);
+        let max = TimeDelta::days(controls().max_post_days);
         assert_eq!(window_start(None, now), now - max);
         assert_eq!(
             window_start(Some(now - TimeDelta::hours(3)), now),
@@ -453,13 +542,14 @@ mod tests {
     #[test]
     fn a_handle_is_read_as_often_as_its_newest_post_is_recent() {
         let now = at("2026-11-28T12:00:00Z");
-        let schedule = &INGESTION.post_sweep_schedule;
+        let control = controls();
+        let schedule = &control.schedule;
         for tier in schedule {
             let newest = now - TimeDelta::days(tier.newest_post_within_days) + TimeDelta::hours(1);
             assert_eq!(read_every(Some(newest), now), hours(tier.read_every_hours));
         }
         let oldest = schedule.last().unwrap().newest_post_within_days;
-        let dormant = hours(INGESTION.post_sweep_dormant_read_every_hours);
+        let dormant = hours(control.dormant_read_every_hours);
         assert_eq!(
             read_every(Some(now - TimeDelta::days(oldest + 1)), now),
             dormant
@@ -479,7 +569,7 @@ mod tests {
         let before = due(Some("2026-11-20T12:00:00Z"), Some("2026-11-27T12:00:00Z"));
         let (read_at, newest, wait) = next_read(&before, &Read::NotRendered, now);
         assert_eq!((read_at, newest), (before.read_at, before.newest_post_at));
-        assert_eq!(wait, hours(INGESTION.post_sweep_failed_retry_hours));
+        assert_eq!(wait, hours(controls().failed_retry_hours));
         // A rendered grid with no dated post keeps the newest post known before.
         let read = Read::Profile {
             newest_post_at: None,
@@ -492,63 +582,98 @@ mod tests {
         assert_eq!((newest, wait), (None, read_every(None, now)));
     }
 
-    fn lanes(lanes: usize, changed_at: f64, refusals: &[f64]) -> LaneState {
+    fn state(step: usize, changed_at: f64, refusals: &[f64]) -> LaneState {
         LaneState {
-            lanes,
+            step,
             changed_at,
             refusals: refusals.to_vec(),
         }
     }
 
     #[test]
-    fn a_refusal_spike_takes_a_lane_away_but_not_below_the_minimum() {
+    fn the_ramp_steps_never_slow_down_and_stay_under_the_ceiling_from_the_start() {
+        let control = controls();
+        assert!(control.steps.windows(2).all(|pair| {
+            pair[1].lanes >= pair[0].lanes
+                && pair[1].read_delay_seconds <= pair[0].read_delay_seconds
+        }));
+        assert!(control.steps.iter().all(|step| step.lanes <= MAX_LANES));
+        assert!(control.start_step <= top_step(&control));
+        assert!(start_gap(&control) >= Duration::from_secs(3));
+    }
+
+    #[test]
+    fn a_refusal_spike_steps_down_but_not_below_the_first_step() {
+        let control = controls();
         let hour = 3600.0;
         let now = 100.0 * hour;
-        let spike: Vec<f64> = (0..INGESTION.post_sweep_spike_refusals)
+        let spike: Vec<f64> = (0..control.spike_refusals)
             .map(|i| now - i as f64 * 60.0)
             .collect();
-        let max = INGESTION.post_sweep_max_lanes;
-        assert_eq!(next_lanes(&lanes(max, 0.0, &spike), now), max - 1);
-        let min = INGESTION.post_sweep_min_lanes;
-        assert_eq!(next_lanes(&lanes(min, 0.0, &spike), now), min);
-        // Refusals from before the last change already took their lane.
-        assert_eq!(next_lanes(&lanes(max, now, &spike), now), max);
-        // One refusal short of a spike changes nothing.
-        let short = &spike[1..];
-        assert_eq!(next_lanes(&lanes(max, 0.0, short), now), max);
-    }
-
-    #[test]
-    fn a_calm_spell_adds_a_lane_up_to_the_maximum() {
-        let hour = 3600.0;
-        let calm = INGESTION.post_sweep_calm_hours * hour;
-        let now = 1000.0 * hour;
-        let min = INGESTION.post_sweep_min_lanes;
-        assert_eq!(next_lanes(&lanes(min, now - calm, &[]), now), min + 1);
-        assert_eq!(next_lanes(&lanes(min, now - calm + 60.0, &[]), now), min);
-        let max = INGESTION.post_sweep_max_lanes;
-        assert_eq!(next_lanes(&lanes(max, 0.0, &[]), now), max);
-        // More refusals than a calm spell allows, spread too thin to be a spike.
-        let refusals: Vec<f64> = (0..=INGESTION.post_sweep_calm_refusals)
-            .map(|i| {
-                now - calm * (i as f64 + 0.5) / (INGESTION.post_sweep_calm_refusals as f64 + 1.0)
-            })
+        let top = top_step(&control);
+        assert_eq!(next_step(&state(top, 0.0, &spike), now, &control), top - 1);
+        assert_eq!(next_step(&state(0, 0.0, &spike), now, &control), 0);
+        // Refusals from before the last change already took their step.
+        assert_eq!(next_step(&state(top, now, &spike), now, &control), top);
+        // A spike's refusals older than the spike hours change nothing.
+        let old: Vec<f64> = spike
+            .iter()
+            .map(|at| at - control.spike_hours * hour - 60.0)
             .collect();
-        assert_eq!(next_lanes(&lanes(min, 0.0, &refusals), now), min);
+        assert_eq!(next_step(&state(top, 0.0, &old), now, &control), top);
     }
 
     #[test]
-    fn lanes_and_refusals_survive_a_restart() {
+    fn a_calm_spell_steps_up_to_the_top() {
+        let control = controls();
+        let hour = 3600.0;
+        let calm = control.calm_hours * hour;
+        let now = 1000.0 * hour;
+        assert_eq!(next_step(&state(0, now - calm, &[]), now, &control), 1);
+        assert_eq!(
+            next_step(&state(0, now - calm + 60.0, &[]), now, &control),
+            0
+        );
+        let top = top_step(&control);
+        assert_eq!(next_step(&state(top, 0.0, &[]), now, &control), top);
+        // A step past the ramp's end (the steps were shortened live) reads at the top.
+        assert_eq!(next_step(&state(top + 5, 0.0, &[]), now, &control), top);
+        // More refusals than a calm spell allows keep the step.
+        let refusals: Vec<f64> = (0..=control.calm_refusals)
+            .map(|i| now - calm * (i as f64 + 0.5) / (control.calm_refusals as f64 + 1.0))
+            .collect();
+        assert_eq!(next_step(&state(0, 0.0, &refusals), now, &control), 0);
+    }
+
+    #[test]
+    fn the_step_and_refusals_survive_a_restart() {
         let path = std::env::temp_dir().join(format!("post-sweep-{}.json", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let mut first = Lanes::new(path.clone());
-        assert_eq!(first.active(), INGESTION.post_sweep_start_lanes);
-        assert!(path.exists(), "a fresh start saves its lanes at once");
+        let control = controls();
+        assert_eq!(first.active(), control.steps[control.start_step]);
+        assert!(path.exists(), "a fresh start saves its step at once");
         first.refused(epoch_seconds()).unwrap();
         let again = Lanes::new(path.clone());
         assert_eq!(again.state, first.state);
         assert_eq!(again.state.refusals.len(), 1);
         let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn read_starts_across_lanes_keep_the_ceiling_gap() {
+        let mut sweep = PostSweep::default();
+        let gap = Duration::from_secs(3);
+        let now = Instant::now();
+        let first = sweep.reserve_start(now, gap);
+        let second = sweep.reserve_start(now, gap);
+        let third = sweep.reserve_start(now + Duration::from_secs(1), gap);
+        assert_eq!(first, now);
+        assert_eq!(second, now + gap);
+        assert_eq!(third, now + gap * 2);
+        // After a quiet spell a read starts at once.
+        let later = now + Duration::from_secs(60);
+        assert_eq!(sweep.reserve_start(later, gap), later);
     }
 
     #[test]
