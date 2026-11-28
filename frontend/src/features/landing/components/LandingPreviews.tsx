@@ -16,7 +16,7 @@ import { ClubCardSkeleton } from "@/features/clubs/components/ClubCardSkeleton";
 import { EventCard, EventCardSkeleton } from "@/features/events";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { FREE_FOOD_PREVIEW_COUNT } from "@/features/landing/lib/landingEvents";
-import { EMPTY_FILTER_STATE, freeFoodFilterPatch } from "@/features/search/api/filterService";
+import { EMPTY_FILTER_STATE } from "@/features/search/api/filterService";
 import { SearchBar } from "@/features/search/components/SearchBar";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { ROUTES } from "@/shared/constants/routes";
@@ -47,7 +47,7 @@ export function FreeFoodPreview({ events, isLoading }: { events: readonly Event[
         <Button variant="primary" size="sm" asChild>
           <NextLink
             href={ROUTES.EVENTS}
-            onClick={() => useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, ...freeFoodFilterPatch(true) })}
+            onClick={() => useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, freeFoodOnCampus: true })}
           >
             {t("filters.freeFoodOnCampus")}
           </NextLink>

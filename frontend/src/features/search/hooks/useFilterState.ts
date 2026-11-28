@@ -3,7 +3,6 @@ import { useShallow } from "zustand/react/shallow";
 import {
   storeStatesToFilterState,
   clearNarrowingFilterState,
-  freeFoodFilterPatch,
 } from "@/features/search/api/filterService";
 import { useSearchStore, type FilterUpdateSource } from "@/features/search/store/search.store";
 import type { EventDateFilter, FilterState } from "@/shared/types";
@@ -71,6 +70,7 @@ export function useFilterState() {
       registration: s.registration,
       hasFoodFilter: s.hasFoodFilter,
       employersOnCampus: s.employersOnCampus,
+      freeFoodOnCampus: s.freeFoodOnCampus,
       competitions: s.competitions,
       featured: s.featured,
       sportsGame: s.sportsGame,
@@ -141,7 +141,7 @@ export function useFilterState() {
     [updateFilterState],
   );
   const setFreeFood = useCallback(
-    (value: boolean) => updateFilterState(freeFoodFilterPatch(value)),
+    (value: boolean) => updateFilterState({ freeFoodOnCampus: value }),
     [updateFilterState],
   );
   const setCompetitions = useCallback(
@@ -193,7 +193,7 @@ export function useFilterState() {
   );
   return {
     ...values,
-    freeFood: values.hasFoodFilter && values.minPrice === "" && values.maxPrice === "0",
+    freeFood: values.freeFoodOnCampus,
     setSearchQuery,
     setSelectedCategories,
     setSelectedLocations,

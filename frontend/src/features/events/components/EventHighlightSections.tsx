@@ -75,9 +75,18 @@ function FeaturedRow({ events, onEventClick }: FeaturedRowProps) {
 }
 
 /**
+ * The topic rows under the new row, top to bottom, each titled with the quick
+ * filter that finds the same events: For career, For competition, For food.
+ */
+const TOPIC_ROWS = [
+  { key: "career", labelKey: "filters.employersOnCampus" },
+  { key: "competition", labelKey: "filters.competitions" },
+  { key: "food", labelKey: "filters.freeFoodOnCampus" },
+] as const satisfies ReadonlyArray<{ key: keyof EventHighlights; labelKey: string }>;
+
+/**
  * What the events page shows above its search and grid, top to bottom: the
- * featured row, then rows of events new to Wat2Do and of networking
- * opportunities.
+ * featured row, then rows of events new to Wat2Do, then the topic rows.
  */
 export function EventHighlightSections({ highlights, eventStats, onEventClick }: EventHighlightSectionsProps) {
   const { t } = useTranslation();
@@ -91,12 +100,15 @@ export function EventHighlightSections({ highlights, eventStats, onEventClick }:
           eventStats={eventStats}
           onEventClick={onEventClick}
         />
-        <EventCarouselRow
-          title={t("events.highlights.networking")}
-          events={highlights.networking}
-          eventStats={eventStats}
-          onEventClick={onEventClick}
-        />
+        {TOPIC_ROWS.map(row => (
+          <EventCarouselRow
+            key={row.key}
+            title={t(row.labelKey)}
+            events={highlights[row.key]}
+            eventStats={eventStats}
+            onEventClick={onEventClick}
+          />
+        ))}
       </> : null}
     </Stack>
   );
@@ -121,9 +133,9 @@ export function EventHighlightSectionsSkeleton({ highlights }: EventHighlightSec
       {highlights === null || highlights.fresh.length > 0 ? (
         <EventCarouselRow title={t("events.highlights.fresh")} events={null} eventStats={null} onEventClick={ignoreEvent} />
       ) : null}
-      {highlights && highlights.networking.length > 0 ? (
-        <EventCarouselRow title={t("events.highlights.networking")} events={null} eventStats={null} onEventClick={ignoreEvent} />
-      ) : null}
+      {TOPIC_ROWS.map(row => highlights && highlights[row.key].length > 0 ? (
+        <EventCarouselRow key={row.key} title={t(row.labelKey)} events={null} eventStats={null} onEventClick={ignoreEvent} />
+      ) : null)}
     </Stack>
   );
 }

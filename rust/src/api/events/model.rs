@@ -106,6 +106,7 @@ pub struct EventRow {
     pub last_source_changed_at: Option<DateTime<Utc>>,
     pub competition: Option<bool>,
     pub employers_on_campus: Option<bool>,
+    pub free_food_on_campus: Option<bool>,
     pub sports_game: Option<bool>,
     pub campus_season_ids: Option<Vec<Option<String>>>,
     pub ingestion_source: Option<String>,
@@ -131,6 +132,7 @@ pub struct EventRow {
 pub struct Event {
     pub competition: Option<bool>,
     pub employers_on_campus: Option<bool>,
+    pub free_food_on_campus: Option<bool>,
     pub sports_game: Option<bool>,
     pub campus_season_ids: Option<Vec<String>>,
     pub id: i64,
@@ -268,6 +270,7 @@ pub fn hydrate(
     Ok(Event {
         competition: row.competition,
         employers_on_campus: row.employers_on_campus,
+        free_food_on_campus: row.free_food_on_campus,
         sports_game: row.sports_game,
         campus_season_ids: campus_seasons(row.campus_season_ids, id)?,
         id,
@@ -320,6 +323,7 @@ pub fn needs_directory_logo(
 pub struct EventSummaryResponse<'a> {
     pub competition: Option<bool>,
     pub employers_on_campus: Option<bool>,
+    pub free_food_on_campus: Option<bool>,
     pub sports_game: Option<bool>,
     pub campus_season_ids: &'a Option<Vec<String>>,
     pub id: i64,
@@ -364,6 +368,7 @@ pub struct EventSummaryResponse<'a> {
 pub struct EventResponse<'a> {
     pub competition: Option<bool>,
     pub employers_on_campus: Option<bool>,
+    pub free_food_on_campus: Option<bool>,
     pub sports_game: Option<bool>,
     pub campus_season_ids: &'a Option<Vec<String>>,
     pub id: i64,
@@ -429,6 +434,7 @@ impl Event {
         EventSummaryResponse {
             competition: self.competition,
             employers_on_campus: self.employers_on_campus,
+            free_food_on_campus: self.free_food_on_campus,
             sports_game: self.sports_game,
             campus_season_ids: &self.campus_season_ids,
             id: self.id,
@@ -469,6 +475,7 @@ impl Event {
         EventResponse {
             competition: self.competition,
             employers_on_campus: self.employers_on_campus,
+            free_food_on_campus: self.free_food_on_campus,
             sports_game: self.sports_game,
             campus_season_ids: &self.campus_season_ids,
             id: self.id,

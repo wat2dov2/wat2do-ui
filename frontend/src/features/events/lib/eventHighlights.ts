@@ -2,7 +2,7 @@ import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence, hasActiveEventOccurrence } from "@/shared/utils/date";
-import { getUniqueEvents, isNetworkingEvent } from "@/shared/utils/event";
+import { getUniqueEvents } from "@/shared/utils/event";
 
 /** What the events page shows above its grid, cut from the events still on. */
 export interface EventHighlights {
@@ -10,8 +10,24 @@ export interface EventHighlights {
   featured: Event[];
   /** Events most recently added to Wat2Do, newest first. */
   fresh: Event[];
-  /** Employer and business events, soonest first. */
-  networking: Event[];
+  /** "For career": events with a career element (`employers_on_campus`). */
+  career: Event[];
+  /** "For competition": hackathons, case and pitch competitions, tournaments and contests (`competition`). */
+  competition: Event[];
+  /** "For food": events with free food on campus (`free_food_on_campus`). */
+  food: Event[];
+}
+
+/** The topic rows below the featured and new rows, each the same flag as its quick filter. */
+const TOPIC_ROWS = {
+  career: (event: Event) => event.employers_on_campus === true,
+  competition: (event: Event) => event.competition === true,
+  food: (event: Event) => event.free_food_on_campus === true,
+} as const satisfies Record<string, (event: Event) => boolean>;
+
+/** Verified (claimed) clubs' events first, as the featured row orders them; each group keeps its order. */
+function verifiedFirst(events: readonly Event[]): Event[] {
+  return [...events.filter(event => event.verified === true), ...events.filter(event => event.verified !== true)];
 }
 
 interface UpcomingEvent {
@@ -49,10 +65,7 @@ function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: numbe
   const featured = soonestFirst
     .map(({ event }) => event)
     .filter(event => event.featured === true && Boolean(event.source_image_url));
-  const picked = [
-    ...featured.filter(event => event.verified === true),
-    ...featured.filter(event => event.verified !== true),
-  ];
+  const picked = verifiedFirst(featured);
   if (picked.length >= featuredCount) return picked;
 
   const clubOf = (event: Event) => event.club_id != null ? `id:${event.club_id}` : `name:${event.club ?? event.id}`;
@@ -92,6 +105,9 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number): E
   const { rowCardCount } = controlBox.eventDiscovery.highlights;
   const featured = pickFeaturedEvents(soonestFirst, nowMs);
   const shown = new Set(featured.map(event => event.id));
+  const upcoming = soonestFirst.map(({ event }) => event);
+  // A topic row: its events, verified clubs' first, each group soonest first.
+  const topicRow = (matches: (event: Event) => boolean) => verifiedFirst(upcoming.filter(matches)).slice(0, rowCardCount);
 
   return {
     featured,
@@ -101,9 +117,8 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number): E
       .filter(event => !shown.has(event.id))
       .sort((a, b) => Date.parse(b.added_at) - Date.parse(a.added_at) || b.id - a.id)
       .slice(0, rowCardCount),
-    networking: soonestFirst
-      .map(({ event }) => event)
-      .filter(isNetworkingEvent)
-      .slice(0, rowCardCount),
+    career: topicRow(TOPIC_ROWS.career),
+    competition: topicRow(TOPIC_ROWS.competition),
+    food: topicRow(TOPIC_ROWS.food),
   };
 }

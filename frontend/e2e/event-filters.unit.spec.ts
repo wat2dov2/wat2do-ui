@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import { filterEvents } from "../src/features/search/api/searchService";
-import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, freeFoodFilterPatch, isPickedStartFrom, normalizeFilterState, resolveCampusSeasonFilters, resolveVarsityGamesFilter, storeStatesToFilterState } from "../src/features/search/api/filterService";
+import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, isPickedStartFrom, normalizeFilterState, resolveCampusSeasonFilters, resolveVarsityGamesFilter, storeStatesToFilterState } from "../src/features/search/api/filterService";
 import { useSearchStore } from "../src/features/search/store/search.store";
 import { useEventsStore } from "../src/features/events/store/events.store";
 import { getFilterCounts } from "../src/shared/utils/filter";
@@ -569,27 +569,35 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
-test("shared quick-filter order places Competitions before Varsity, Recurring right after Free food, and Featured, New and Networking between Exam de-stress and the date filter", () => {
-  const ids = getEventQuickFilters({ sportsGameAvailable: true }).map(filter => filter.id);
-  expect(ids.indexOf("competitions")).toBe(ids.indexOf("sportsGame") - 1);
-  expect(ids.slice(ids.indexOf("campusSeasons"), ids.indexOf("campusSeasons") + 3))
-    .toEqual(["campusSeasons", "freeFoodOnCampus", "recurring"]);
-  expect(ids.slice(ids.indexOf("sportsGame"), ids.indexOf("sportsGame") + 6))
-    .toEqual(["sportsGame", "examDestress", "featured", "new", "employersOnCampus", "date"]);
-  expect(ids.slice(ids.indexOf("minGoing"), ids.indexOf("minGoing") + 2))
-    .toEqual(["minGoing", "price"]);
+test("shared quick-filter order puts For food, For competition, Featured, New and For career right after Going, then the rest", () => {
+  expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
+    "going",
+    "freeFoodOnCampus",
+    "competitions",
+    "featured",
+    "new",
+    "employersOnCampus",
+    "campusSeasons",
+    "recurring",
+    "sportsGame",
+    "examDestress",
+    "date",
+    "minGoing",
+    "price",
+    "hasFood",
+  ]);
+  expect(getEventQuickFilters().map(filter => filter.id).slice(0, 5))
+    .toEqual(["freeFoodOnCampus", "competitions", "featured", "new", "employersOnCampus"]);
 });
 
 
-test("Free food matches Food plus Free for missing prices and listed food", () => {
+test("For food matches the free_food_on_campus flag, apart from Food and price, and survives a QR handoff", () => {
   const candidates = [
-    { ...events[0], id: 201, price: 0 },
-    { ...events[0], id: 202, price: null },
-    { ...events[0], id: 203, price: undefined },
-    { ...events[0], id: 204, price: 5 },
-    { ...events[0], id: 205, price: 0, food: [] },
-    { ...events[0], id: 206, price: null, food: [] },
-    { ...events[0], id: 207, price: -1 },
+    { ...events[0], id: 201, free_food_on_campus: true, price: 0 },
+    { ...events[0], id: 202, free_food_on_campus: true, price: null, food: [] },
+    { ...events[0], id: 203, free_food_on_campus: false, price: 0 },
+    { ...events[0], id: 204, free_food_on_campus: null, price: null },
+    { ...events[0], id: 205, price: 0 },
   ] as Event[];
   const results = () => filterEvents(candidates, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [] }, () => "America/Toronto").map(event => event.id);
   const filename = new URL("../src/features/search/hooks/useFilterState.ts", import.meta.url);
@@ -605,7 +613,7 @@ test("Free food matches Food plus Free for missing prices and listed food", () =
         startTransition: (callback: () => void) => callback(),
       };
       if (id === "zustand/react/shallow") return { useShallow: (selector: unknown) => selector };
-      if (id === "@/features/search/api/filterService") return { storeStatesToFilterState, clearNarrowingFilterState, freeFoodFilterPatch };
+      if (id === "@/features/search/api/filterService") return { storeStatesToFilterState, clearNarrowingFilterState };
       if (id === "@/features/search/store/search.store") return {
         useSearchStore: Object.assign((selector: (state: ReturnType<typeof useSearchStore.getState>) => unknown) => selector(useSearchStore.getState()), { getState: useSearchStore.getState }),
       };
@@ -616,20 +624,17 @@ test("Free food matches Food plus Free for missing prices and listed food", () =
   const beforeRevision = useSearchStore.getState().queryRevision;
   hooks.exports.useFilterState().setFreeFood(true);
   expect(useSearchStore.getState().queryRevision).toBe(beforeRevision + 1);
-  expect(useSearchStore.getState()).toMatchObject({ hasFoodFilter: true, minPrice: "", maxPrice: "0", employersOnCampus: true });
+  // The chip leaves Food and the price filters alone.
+  expect(useSearchStore.getState()).toMatchObject({ freeFoodOnCampus: true, hasFoodFilter: false, minPrice: "10", maxPrice: "", employersOnCampus: true });
   expect(hooks.exports.useFilterState().freeFood).toBe(true);
-  hooks.exports.useFilterState().setEmployersOnCampus(false);
-  const shortcut = results();
-  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hasFood: true, maxPrice: "0" });
-  expect(shortcut).toEqual(results());
-  expect(shortcut).toEqual([201, 202, 203, 207]);
-  expect(hooks.exports.useFilterState().freeFood).toBe(true);
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, freeFoodOnCampus: true });
+  expect(results()).toEqual([201, 202]);
   const handoff = storeStatesToFilterState(useSearchStore.getState());
-  expect(handoff).toMatchObject({ hasFood: true, minPrice: "", maxPrice: "0" });
-  expect(handoff).not.toHaveProperty("freeFoodOnCampus");
-  hooks.exports.useFilterState().setMaxPrice("5");
-  expect(hooks.exports.useFilterState().freeFood).toBe(false);
+  expect(handoff).toMatchObject({ freeFoodOnCampus: true, hasFood: false, maxPrice: "" });
+  expect(normalizeFilterState(JSON.parse(JSON.stringify(handoff)))).toMatchObject({ freeFoodOnCampus: true });
+  expect(normalizeFilterState({ freeFoodOnCampus: "true" })).toMatchObject({ freeFoodOnCampus: false });
   hooks.exports.useFilterState().setFreeFood(false);
-  expect(useSearchStore.getState()).toMatchObject({ hasFoodFilter: false, minPrice: "", maxPrice: "" });
+  expect(useSearchStore.getState()).toMatchObject({ freeFoodOnCampus: false });
+  expect(hooks.exports.useFilterState().freeFood).toBe(false);
   expect(results()).toHaveLength(candidates.length);
 });

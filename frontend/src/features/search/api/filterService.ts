@@ -22,6 +22,7 @@ export const EMPTY_FILTER_STATE: FilterState = {
   clubs: [],
   hasFood: false,
   employersOnCampus: false,
+  freeFoodOnCampus: false,
   competitions: false,
   featured: false,
   sportsGame: false,
@@ -35,11 +36,6 @@ export const EMPTY_FILTER_STATE: FilterState = {
   customDate: "",
   startFrom: START_FROM_NOW,
 };
-
-/** "Free food" means an event that has food and costs nothing; one definition for every entry point. */
-export function freeFoodFilterPatch(value: boolean): Pick<FilterState, "hasFood" | "minPrice" | "maxPrice"> {
-  return { hasFood: value, minPrice: "", maxPrice: value ? "0" : "" };
-}
 
 /** UI filter names, independent of the store implementation. */
 export interface SearchStoreFilterValues extends Omit<
@@ -148,6 +144,7 @@ export function normalizeFilterState(filters: FilterStateInput): FilterState {
     clubs: stringArray(filters.clubs),
     hasFood: filters.hasFood === true,
     employersOnCampus: filters.employersOnCampus === true,
+    freeFoodOnCampus: filters.freeFoodOnCampus === true,
     competitions: filters.competitions === true,
     featured: filters.featured === true,
     sportsGame: filters.sportsGame === true,
@@ -179,6 +176,7 @@ export function filterStateToStoreValues(filters: FilterState): SearchStoreFilte
     registration: normalized.registration,
     hasFoodFilter: normalized.hasFood,
     employersOnCampus: normalized.employersOnCampus,
+    freeFoodOnCampus: normalized.freeFoodOnCampus,
     competitions: normalized.competitions,
     featured: normalized.featured,
     sportsGame: normalized.sportsGame,
@@ -211,6 +209,7 @@ export function storeStatesToFilterState(
     clubs: values.selectedClubs,
     hasFood: values.hasFoodFilter,
     employersOnCampus: values.employersOnCampus,
+    freeFoodOnCampus: values.freeFoodOnCampus,
     competitions: values.competitions,
     featured: values.featured,
     sportsGame: values.sportsGame,

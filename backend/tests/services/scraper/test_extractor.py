@@ -261,10 +261,10 @@ def test_extraction_prompt_carries_the_schools_campus_seasons(monkeypatch):
     prompt = calls[0][1]
     assert "SEASONS FOR uwaterloo" in prompt
     assert extractor.EVENT_DISCOVERY_RULES in prompt
-    assert "Networking opportunities: true when meeting people who can help" in prompt
+    assert 'Career opportunities (the "For career" row): true only when' in prompt
     assert "hackathons, designathons, datathons, case competitions" in prompt
     assert "including ones led by upper-year students" in prompt
-    assert "language and gift exchanges, study-abroad" in prompt
+    assert "Language and gift exchanges, study-abroad" in prompt
     assert "link-in-bio or weekly roundup post, establishes nothing" in prompt
     assert "Classify this individual event, not other events in a shared caption" in prompt
     assert "Online events and events off campus qualify" in prompt

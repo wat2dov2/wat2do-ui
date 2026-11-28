@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import type { Club, Event } from "../src/shared/types";
 import { isFreeFoodEvent, nicheClubs, upcomingEvents } from "../src/features/landing/lib/landingEvents";
 
-test("free food is food that costs nothing", () => {
-  expect(isFreeFoodEvent({ food: ["Pizza"], price: null } as Event)).toBe(true);
-  expect(isFreeFoodEvent({ food: ["Pizza"], price: 5 } as Event)).toBe(false);
-  expect(isFreeFoodEvent({ food: null, price: null } as Event)).toBe(false);
+test("free food is the free_food_on_campus flag", () => {
+  expect(isFreeFoodEvent({ free_food_on_campus: true } as Event)).toBe(true);
+  expect(isFreeFoodEvent({ free_food_on_campus: false, food: ["Pizza"], price: null } as Event)).toBe(false);
+  expect(isFreeFoodEvent({ free_food_on_campus: null, food: ["Pizza"], price: 0 } as Event)).toBe(false);
 });
 
 test("the clubs preview picks niche hobby clubs, never broad societies or associations", () => {
