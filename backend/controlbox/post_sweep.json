@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {"lanes": 2, "read_delay_seconds": 20},
+    {"lanes": 3, "read_delay_seconds": 20},
+    {"lanes": 4, "read_delay_seconds": 20},
+    {"lanes": 4, "read_delay_seconds": 15},
+    {"lanes": 4, "read_delay_seconds": 12},
+    {"lanes": 5, "read_delay_seconds": 12},
+    {"lanes": 6, "read_delay_seconds": 12}
+  ],
+  "start_step": 1,
+  "max_reads_per_minute": 20,
+  "spike_refusals": 1,
+  "spike_hours": 6,
+  "calm_hours": 6,
+  "calm_refusals": 0,
+  "relist_minutes": 30,
+  "schedule": [
+    {"newest_post_within_days": 7, "read_every_hours": 12},
+    {"newest_post_within_days": 30, "read_every_hours": 48},
+    {"newest_post_within_days": 90, "read_every_hours": 96}
+  ],
+  "dormant_read_every_hours": 168,
+  "failed_retry_hours": 3,
+  "min_post_days": 2,
+  "max_post_days": 7
+}

@@ -30,6 +30,7 @@ from services import notification_recording
 from services.claude_code import claude_environment, remove_run_folder
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
+from services.maintenance import coverage
 
 TORONTO = ZoneInfo("America/Toronto")
 STATE = Path.home() / ".local/state/wat2do"
@@ -216,11 +217,15 @@ def database(context: Context) -> dict[str, Any]:
              select json_build_object(
                'followed', (select count(*) from sweep),
                'reads_hour', (select count(*) from sweep where read_at > now() - interval '1 hour'),
-               'reads_day', (select count(*) from sweep where read_at > now() - interval '24 hours'),
+               'reads_per_minute', (select round(count(*) / 10.0, 1) from sweep
+                  where read_at > now() - interval '10 minutes'),
+               'reads_day', (select coalesce(sum(reads + no_profile), 0) from instagram_post_sweep_hours
+                  where hour > now() - interval '24 hours'),
                'due_now', (select count(*) from sweep where due_at is null or due_at <= now()),
                'overdue', (select count(*) from sweep where due_at is null
                   or due_at < now() - interval '{control.post_sweep_overdue_hours} hours'),
-               'never_read', (select count(*) from sweep where read_at is null)
+               'never_read', (select count(*) from sweep where read_at is null),
+               'coverage', {coverage.sql(2)}
              )),
           'stale_snapshots', (select coalesce(json_agg(a.account_key order by a.account_key), '[]')
              from instagram_publishing_accounts a
@@ -303,19 +308,35 @@ def follows(rows: dict[str, Any], context: Context) -> dict[str, Any]:
 
 
 def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
-    """The sweep's reads and backlog from the database, and its lanes and the logged-out
-    refusals of the last day from the processor's `post_sweep.json`."""
+    """The sweep's reads, backlog and coverage of notified posts from the database, its
+    step on the ramp (`controlbox/post_sweep.json` `steps`) and the logged-out refusals of
+    the last day from the processor's `post_sweep.json`, and the digest off switch."""
     reading = dict(rows["post_sweep"])
     try:
         state = json.loads((STATE / "ingestion/post_sweep.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         state = None
     since = context.now.timestamp() - 24 * 3600
-    reading["lanes"] = state["lanes"] if state else None
+    steps = controlbox.post_sweep.steps
+    step = steps[min(state["step"], len(steps) - 1)] if state else None
+    reading["step"] = state["step"] if state else None
+    reading["lanes"] = step.lanes if step else None
+    reading["read_delay_seconds"] = step.read_delay_seconds if step else None
     reading["refusals_day"] = (
         sum(1 for at in state["refusals"] if at > since) if state is not None else None
     )
+    reading["digests_off"] = controlbox.instagram_digest.sweep_replaces_digests
     return reading
+
+
+def sweep_coverage(context: Context, days: int) -> list[dict[str, Any]]:
+    """`coverage.sql` for the last `days` days, on its own read-only session."""
+    answer = _query(
+        "select json_build_object('read_only', current_setting('default_transaction_read_only'),"
+        f" 'days', {coverage.sql(days)})",
+        context,
+    )
+    return answer["days"]
 
 
 def graph_tokens(rows: dict[str, Any], _context: Context) -> dict[str, Any]:

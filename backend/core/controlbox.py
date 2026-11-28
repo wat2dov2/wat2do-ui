@@ -866,6 +866,14 @@ class InstagramDigestControl(_ControlModel):
     maximum_pages: int = Field(gt=0, le=100)
     # The browser the worker reads digests with; Lightpanda runs in shadow mode first.
     digest_engine: Literal["brave", "lightpanda"]
+    # The off switch: true stops processing post and digest notifications (so Brave reads
+    # no digest) while the post sweep keeps up. Digests are read again while the sweep had
+    # at least the fallback refusals in the fallback hours, or read fewer than the fallback
+    # reads this hour and the last (rust/src/instagram_notifications/digest_switch.rs).
+    sweep_replaces_digests: bool
+    fallback_refusals: int = Field(ge=1, le=100)
+    fallback_hours: int = Field(ge=1, le=48)
+    fallback_min_sweep_reads: int = Field(ge=0, le=10000)
 
     @model_validator(mode="after")
     def validate_endpoint(self) -> "InstagramDigestControl":
@@ -1227,6 +1235,67 @@ class PostSweepTierControl(_ControlModel):
     read_every_hours: int = Field(ge=1, le=24 * 30)
 
 
+class PostSweepStepControl(_ControlModel):
+    """One step of the post sweep's ramp: how many lanes read, each this far apart."""
+
+    lanes: int = Field(ge=1, le=8)
+    read_delay_seconds: float = Field(ge=0, le=600, allow_inf_nan=False)
+
+
+class PostSweepControl(_ControlModel):
+    """The logged-out post sweep (rust/src/ingestion/post_sweep.rs), which the processor
+    reads live: it renders every followed account's profile on a schedule and queues its
+    posts since the last read."""
+
+    # The ramp, slowest first: it starts at the start step until it has state, goes a step
+    # down once the spike refusals come within the spike hours since the last change, and a
+    # step up after the calm hours with at most the calm refusals. Whatever the step, read
+    # starts are kept at least a minute divided by the reads per minute apart.
+    steps: list[PostSweepStepControl] = Field(min_length=1, max_length=20)
+    start_step: int = Field(ge=0)
+    max_reads_per_minute: float = Field(gt=0, le=60, allow_inf_nan=False)
+    spike_refusals: int = Field(ge=1, le=100)
+    spike_hours: float = Field(gt=0, le=72, allow_inf_nan=False)
+    calm_hours: float = Field(gt=0, le=168, allow_inf_nan=False)
+    calm_refusals: int = Field(ge=0, le=100)
+    # The list of handles due is built again this often.
+    relist_minutes: int = Field(ge=1, le=1440)
+    # A handle whose newest post is under a step's days old is read every that many hours;
+    # one with an older post or none, every dormant hours; a page that did not render is
+    # read again after the failed retry hours.
+    schedule: list[PostSweepTierControl] = Field(min_length=1, max_length=10)
+    dormant_read_every_hours: int = Field(ge=1, le=24 * 30)
+    failed_retry_hours: int = Field(ge=1, le=168)
+    # A read queues the posts since the last read, at least the minimum and at most the
+    # maximum days back.
+    min_post_days: int = Field(ge=1, le=14)
+    max_post_days: int = Field(ge=1, le=30)
+
+    @model_validator(mode="after")
+    def validate_ramp_and_schedule(self) -> "PostSweepControl":
+        if self.start_step >= len(self.steps):
+            raise ValueError("The post sweep must start on one of its steps")
+        ramp = list(zip(self.steps, self.steps[1:], strict=False))
+        if any(
+            later.lanes < earlier.lanes or later.read_delay_seconds > earlier.read_delay_seconds
+            for earlier, later in ramp
+        ):
+            raise ValueError("Each post sweep step reads at least as fast as the one before")
+        if self.min_post_days > self.max_post_days:
+            raise ValueError("The post sweep's post window minimum must not pass its maximum")
+        tiers = list(zip(self.schedule, self.schedule[1:], strict=False))
+        if (
+            any(
+                later.newest_post_within_days <= earlier.newest_post_within_days
+                or later.read_every_hours <= earlier.read_every_hours
+                for earlier, later in tiers
+            )
+            or self.schedule[-1].read_every_hours >= self.dormant_read_every_hours
+        ):
+            raise ValueError("The post sweep reads older posters less often, step by step")
+        return self
+
+
 class IngestionControl(_ControlModel):
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     parallel_agents: int = Field(ge=1, le=16)
@@ -1272,32 +1341,6 @@ class IngestionControl(_ControlModel):
     # Lightpanda, relative to the home folder; it renders club profiles logged out.
     profile_renderer: str = Field(min_length=1, max_length=200)
     profile_render_timeout_seconds: float = Field(gt=0, le=300, allow_inf_nan=False)
-    # The post sweep (rust/src/ingestion/post_sweep.rs) renders every followed account's
-    # profile logged out on a schedule and queues its posts since the last read. It reads in
-    # `post_sweep_start_lanes` lanes until it has state, then a lane fewer after the spike
-    # refusals within the spike hours, a lane more after the calm hours with at most the calm
-    # refusals, between the minimum and maximum; each lane reads one profile at a time, this
-    # far apart.
-    post_sweep_start_lanes: int = Field(ge=0, le=8)
-    post_sweep_min_lanes: int = Field(ge=0, le=8)
-    post_sweep_max_lanes: int = Field(ge=0, le=8)
-    post_sweep_spike_refusals: int = Field(ge=1, le=100)
-    post_sweep_spike_hours: float = Field(gt=0, le=72, allow_inf_nan=False)
-    post_sweep_calm_hours: float = Field(gt=0, le=168, allow_inf_nan=False)
-    post_sweep_calm_refusals: int = Field(ge=0, le=100)
-    post_sweep_read_delay_seconds: float = Field(ge=0, le=600, allow_inf_nan=False)
-    # The list of handles due is built again this often.
-    post_sweep_relist_minutes: int = Field(ge=1, le=1440)
-    # A handle whose newest post is under a step's days old is read every that many hours;
-    # one with an older post or none, every dormant hours; a page that did not render is
-    # read again after the failed retry hours.
-    post_sweep_schedule: list[PostSweepTierControl] = Field(min_length=1, max_length=10)
-    post_sweep_dormant_read_every_hours: int = Field(ge=1, le=24 * 30)
-    post_sweep_failed_retry_hours: int = Field(ge=1, le=168)
-    # A read queues the posts since the last read, at least the minimum and at most the
-    # maximum days back.
-    post_sweep_min_post_days: int = Field(ge=1, le=14)
-    post_sweep_max_post_days: int = Field(ge=1, le=30)
     launch_agent_timeout_seconds: float = Field(gt=0, le=120, allow_inf_nan=False)
     # The API server draws the title of every featured event to come (title_svgs.rs), this
     # many at a time, up to this many drawings an event until one is kept, then again after
@@ -1322,23 +1365,6 @@ class IngestionControl(_ControlModel):
         names = [directory.name for directory in self.club_directories]
         if len(set(names)) != len(names):
             raise ValueError("Club directory names must be unique")
-        if not (
-            self.post_sweep_min_lanes <= self.post_sweep_start_lanes <= self.post_sweep_max_lanes
-        ):
-            raise ValueError("The post sweep must start between its minimum and maximum lanes")
-        if self.post_sweep_min_post_days > self.post_sweep_max_post_days:
-            raise ValueError("The post sweep's post window minimum must not pass its maximum")
-        schedule = self.post_sweep_schedule
-        steps = list(zip(schedule, schedule[1:], strict=False))
-        if (
-            any(
-                later.newest_post_within_days <= earlier.newest_post_within_days
-                or later.read_every_hours <= earlier.read_every_hours
-                for earlier, later in steps
-            )
-            or schedule[-1].read_every_hours >= self.post_sweep_dormant_read_every_hours
-        ):
-            raise ValueError("The post sweep reads older posters less often, step by step")
         return self
 
 
@@ -2078,6 +2104,7 @@ class ControlBox(_ControlModel):
     rate_limits: RateLimitsControl
     scraping: ScrapingControl
     ingestion: IngestionControl
+    post_sweep: PostSweepControl
     reel_transcription: ReelTranscriptionControl
     email_delivery: EmailDeliveryControl
     contact: ContactControl

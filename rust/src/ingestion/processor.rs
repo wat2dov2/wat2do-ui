@@ -33,7 +33,7 @@ use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds
 use super::stop::Stop;
 use super::{agent, changes, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
-use crate::controlbox::INGESTION;
+use crate::controlbox::{self, INGESTION};
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -207,22 +207,31 @@ impl Processor {
     /// Read one followed club's profile that is due and queue its new posts
     /// (`post_sweep`); refused reads pause with post fetches.
     async fn sweep_next(&self, lane: usize) -> Result<bool> {
-        {
+        let step = {
             let mut lanes = self.post_sweep_lanes.lock().await;
             if let Err(error) = lanes.settle(epoch_seconds()) {
                 tracing::warn!("Post sweep lanes could not be saved ({error:#})");
             }
-            if lane >= lanes.active() {
-                return Ok(false);
-            }
+            lanes.active()
+        };
+        if lane >= step.lanes {
+            return Ok(false);
         }
         if self.paused(&self.fetch_paused_until).await {
             return Ok(false);
         }
-        let next = self.post_sweep.lock().await.take_next(&self.pool).await?;
-        let Some(due) = next else {
-            return Ok(false);
+        let (due, start) = {
+            let mut sweep = self.post_sweep.lock().await;
+            let Some(due) = sweep.take_next(&self.pool).await? else {
+                return Ok(false);
+            };
+            let gap = post_sweep::start_gap(&controlbox::post_sweep());
+            (due, sweep.reserve_start(std::time::Instant::now(), gap))
         };
+        // Every lane together stays under the sweep's reads per minute.
+        self.stopping
+            .sleep(start.saturating_duration_since(std::time::Instant::now()))
+            .await;
         let read = match post_sweep::read_handle(&self.pool, &due).await {
             Ok(read) => read,
             Err(error) => {
@@ -253,9 +262,7 @@ impl Processor {
         }
         // Background work like the club logos: space the reads out behind the post fetches.
         self.stopping
-            .sleep(Duration::from_secs_f64(
-                INGESTION.post_sweep_read_delay_seconds,
-            ))
+            .sleep(Duration::from_secs_f64(step.read_delay_seconds))
             .await;
         Ok(true)
     }
@@ -282,8 +289,13 @@ impl Processor {
             *until = Some(now + Duration::from_secs(INGESTION.fetch_block_pause_seconds));
             started
         };
-        if started && let Err(error) = self.post_sweep_lanes.lock().await.refused(epoch_seconds()) {
-            tracing::warn!("Post sweep lanes could not be saved ({error:#})");
+        if started {
+            if let Err(error) = self.post_sweep_lanes.lock().await.refused(epoch_seconds()) {
+                tracing::warn!("Post sweep lanes could not be saved ({error:#})");
+            }
+            if let Err(error) = post_sweep::tally_refusal(&self.pool).await {
+                tracing::warn!("Post sweep refusal could not be counted ({error:#})");
+            }
         }
         self.count("fetch_blocked").await;
     }
@@ -493,9 +505,7 @@ pub async fn process_queue(
         tasks.extend(lanes(Lane::Process, INGESTION.parallel_agents));
         tasks.extend(lanes(Lane::ClubLogos, 1));
         // Every lane the sweep may grow to; those past its current count wait.
-        tasks.extend(
-            (0..INGESTION.post_sweep_max_lanes).flat_map(|lane| lanes(Lane::PostSweep(lane), 1)),
-        );
+        tasks.extend((0..post_sweep::MAX_LANES).flat_map(|lane| lanes(Lane::PostSweep(lane), 1)));
         for task in tasks {
             task.await?;
         }

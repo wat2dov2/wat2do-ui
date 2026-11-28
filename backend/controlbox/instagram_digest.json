@@ -4,5 +4,9 @@
   "client_doc_id": "20099285643937437306465362209",
   "web_app_id": "936619743392459",
   "maximum_pages": 25,
-  "digest_engine": "brave"
+  "digest_engine": "brave",
+  "sweep_replaces_digests": false,
+  "fallback_refusals": 3,
+  "fallback_hours": 6,
+  "fallback_min_sweep_reads": 120
 }
