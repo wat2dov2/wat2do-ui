@@ -184,6 +184,9 @@ def test_a_post_sweep_backlog_is_yellow_then_red():
     backlog = _post_sweep(overdue=CONTROL.post_sweep_backlog_red, never_read=3800)
     assert backlog.status == "red"
     assert "3800 never read" in backlog.summary
+    # The pace and coverage stay in the line the agent reads.
+    assert "step 1: 4 lanes" in backlog.summary
+    assert "within 12 h" in backlog.summary
 
 
 def test_logged_out_refusals_are_yellow_then_red():
@@ -742,3 +745,15 @@ def test_a_red_check_starts_the_agent_at_most_once_per_debounce_window():
 def test_no_early_run_once_the_days_extra_runs_are_spent():
     red = judges.verdict("brave", ["worker paused"])
     assert judges.due_triggers([red], {}, 4, NOW, CONTROL) == []
+
+
+def test_post_sweep_state_from_before_the_step_ramp_reads_as_none(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    (tmp_path / "ingestion").mkdir()
+    (tmp_path / "ingestion/post_sweep.json").write_text(
+        json.dumps({"lanes": 2, "changed_at": 0, "refusals": []})
+    )
+    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW))
+    assert (reading["step"], reading["lanes"], reading["refusals_day"]) == (None, None, None)

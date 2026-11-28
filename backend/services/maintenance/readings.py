@@ -317,6 +317,8 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     except (OSError, ValueError):
         state = None
     since = context.now.timestamp() - 24 * 3600
+    if state is not None and "step" not in state:
+        state = None  # written by a processor from before the step ramp
     steps = controlbox.post_sweep.steps
     step = steps[min(state["step"], len(steps) - 1)] if state else None
     reading["step"] = state["step"] if state else None

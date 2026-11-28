@@ -197,14 +197,16 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     elif refusals >= control.post_sweep_refusals_yellow:
         yellow.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
     switch = "digests OFF (sweep replaces them)" if reading["digests_off"] else "digests on"
-    return verdict(
-        "post_sweep",
-        red,
-        yellow,
+    numbers = (
         f"{reads} profiles read in the last hour ({reading['reads_per_minute']}/min over 10 min, "
         f"{reading['reads_day']} in 24 h), {pace}, {refusals} refusals in 24 h, {overdue} of "
         f"{reading['followed']} handles overdue; {coverage.summary(reading['coverage'])}; "
-        f"{switch}",
+        f"{switch}"
+    )
+    check = verdict("post_sweep", red, yellow, numbers)
+    # The maintenance agent reports the sweep's pace and coverage every day, problems or not.
+    return (
+        check if check.status == "green" else replace(check, summary=f"{check.summary}; {numbers}")
     )
 
 
