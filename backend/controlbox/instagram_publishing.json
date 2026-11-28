@@ -6,7 +6,7 @@
   "minimum_lead_hours": 4,
   "maximum_lead_days": 21,
   "maximum_event_slides": 8,
-  "minimum_event_slides": 2,
+  "minimum_event_slides": 5,
   "maximum_slides_per_post": 1,
   "maximum_slides_per_post_separate_posters": 2,
   "status_poll_interval_seconds": 3,
