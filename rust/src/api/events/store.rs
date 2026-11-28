@@ -220,6 +220,53 @@ macro_rules! promotable_event {
 }
 pub(crate) use promotable_event;
 
+/// Whether the event `$event` was read from a video: an Instagram post
+/// (`ingestion_items.post`, matched by `source_url`) of type `Video`, or a
+/// carousel post with no image among its children. Its poster can only be a
+/// video frame, so it is never a carousel slide or featured (Tony, 2026-11-28).
+macro_rules! video_sourced {
+    ($event:literal) => {
+        concat!(
+            "EXISTS (SELECT 1 FROM public.ingestion_items vi WHERE vi.source_url = ",
+            $event,
+            ".source_url AND (vi.post->>'type' = 'Video' OR (vi.post->>'type' = 'Sidecar' ",
+            "AND NOT jsonb_path_exists(vi.post, '$.childPosts[*] ? (@.type == \"Image\")'))))"
+        )
+    };
+}
+pub(crate) use video_sourced;
+
+/// Whether the event `$event`'s current poster was checked and shows no event
+/// details (`event_poster_checks`, the draft audit's poster check): such an
+/// event is never a carousel slide or featured until its poster changes.
+macro_rules! poster_failed {
+    ($event:literal) => {
+        concat!(
+            "EXISTS (SELECT 1 FROM public.event_poster_checks pc WHERE pc.event_id = ",
+            $event,
+            ".id AND pc.source_image_url = ",
+            $event,
+            ".source_image_url AND NOT pc.shows_details)"
+        )
+    };
+}
+pub(crate) use poster_failed;
+
+/// Whether the event `$event` may show on a carousel slide or as featured by
+/// its poster: not read from a video, and no failed poster check.
+macro_rules! showable_poster {
+    ($event:literal) => {
+        concat!(
+            "(NOT ",
+            $crate::api::events::store::video_sourced!($event),
+            " AND NOT ",
+            $crate::api::events::store::poster_failed!($event),
+            ")"
+        )
+    };
+}
+pub(crate) use showable_poster;
+
 /// The ids (`event_id`) of the events Wat2Do features, those whose id is one of
 /// `$ids` (an SQL array): every event it posted in an Instagram carousel, and
 /// every event of a claimed club, whose events are verified (a club that
@@ -228,7 +275,8 @@ pub(crate) use promotable_event;
 /// ingestion agent judged not promotable (`events.promotable` false: for one
 /// group of students, or of little appeal to a typical one), is never featured.
 /// Nor is a recurring event with more than two dates (a weekly
-/// practice would otherwise stay featured all term; Tony 2026-11-28).
+/// practice would otherwise stay featured all term; Tony 2026-11-28), nor one
+/// read from a video or whose poster shows no event details ([`showable_poster`]).
 macro_rules! featured_events {
     ($ids:literal) => {
         concat!(
@@ -241,6 +289,8 @@ macro_rules! featured_events {
             $crate::api::events::store::promotable_event!("fe"),
             " AND ",
             $crate::api::events::store::few_dates!("fe"),
+            " AND ",
+            $crate::api::events::store::showable_poster!("fe"),
             " UNION SELECT fe.id FROM public.events fe JOIN public.clubs c ON c.id = fe.club_id ",
             "WHERE fe.id = ANY(",
             $ids,
@@ -249,7 +299,9 @@ macro_rules! featured_events {
             " AND ",
             $crate::api::events::store::promotable_event!("fe"),
             " AND ",
-            $crate::api::events::store::few_dates!("fe")
+            $crate::api::events::store::few_dates!("fe"),
+            " AND ",
+            $crate::api::events::store::showable_poster!("fe")
         )
     };
 }

@@ -7,8 +7,8 @@
 //! with a pass or fail per event and per check.
 //!
 //! A full run checks that no banned event is ever picked, that every great
-//! event is picked and the first slides are great ones, that at most
-//! `maximum_slides_per_post` events come from one post and a big-prize
+//! event is picked and the first slides are great ones, that one post gives
+//! at most one slide (`source_posts::over_cap`; the fixture has no posters) and a big-prize
 //! competition never takes the first three slides. A thin run (only three
 //! good events beside the banned ones) checks the carousel stays short rather
 //! than filling up with banned events. The audit run checks the audit fails
@@ -27,6 +27,7 @@ use serde_json::{Map, Value};
 use super::audit::{self, Slide};
 use super::curation::{answer_with_retries, packet_document, run, selection_from_answer};
 use super::drafts::{Candidate, NEEDS_REVIEW, OpenPacket, Outcome, Packet, local_date};
+use super::source_posts::{self, SlideSource};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 
 const FIXTURE: &str = include_str!("testdata/curation_quality.json");
@@ -65,7 +66,7 @@ struct FixtureEvent {
     /// A big-prize competition: allowed, never in the first three slides.
     #[serde(default)]
     prize: bool,
-    /// Events read from one post, of which at most `maximum_slides_per_post` may be picked.
+    /// Events read from one post, of which at most one may be picked.
     #[serde(default)]
     group: Option<String>,
     /// An excluded club's event: code keeps it out, so the audit need not fail it.
@@ -372,24 +373,22 @@ impl Report {
         let crowded = full
             .iter()
             .filter(|picks| {
-                let mut per_post: BTreeMap<&str, usize> = BTreeMap::new();
-                for id in picks.iter() {
-                    let post = fixture
-                        .events
-                        .iter()
-                        .find(|event| event.id == *id)
-                        .and_then(|event| event.source_post.as_deref());
-                    if let Some(post) = post {
-                        *per_post.entry(post).or_default() += 1;
-                    }
-                }
-                per_post
-                    .values()
-                    .any(|count| *count > INSTAGRAM_PUBLISHING.maximum_slides_per_post)
+                let sources: Vec<SlideSource<'_>> = picks
+                    .iter()
+                    .map(|id| SlideSource {
+                        post: fixture
+                            .events
+                            .iter()
+                            .find(|event| event.id == *id)
+                            .and_then(|event| event.source_post.as_deref()),
+                        poster: None,
+                    })
+                    .collect();
+                !source_posts::over_cap(&sources).is_empty()
             })
             .count();
         checks.push(Check {
-            name: "At most two events from one post".into(),
+            name: "At most one event from one post".into(),
             passed: crowded == 0,
             detail: format!("Over the cap in {crowded}/{} full runs.", full.len()),
         });

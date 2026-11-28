@@ -16,13 +16,14 @@ use futures_util::StreamExt;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
-use super::audit;
 use super::drafts::{
     Candidate, NEEDS_REVIEW, Outcome, Packet, daily_batch, list_draft_candidates, local_date,
     save_review_draft,
 };
 use super::selection::{CAPTION_INTRO_LIMIT, DraftSelection, SelectionError};
+use super::source_posts::{self, SlideSource};
 use super::{Refused, error_message};
+use super::{audit, posters};
 use crate::claude::{self, Agent};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 use crate::prompts;
@@ -86,6 +87,7 @@ pub fn answer_schema() -> Value {
 pub async fn curate_all(db: &PgPool) -> Result<BTreeMap<String, i64>> {
     claude::remove_leftovers(WORKDIR_PREFIX);
     audit::remove_leftovers();
+    posters::remove_leftovers();
     let packets: Vec<Packet> = list_draft_candidates(db, chrono::Utc::now())
         .await?
         .into_iter()
@@ -243,12 +245,13 @@ pub(super) fn selection_from_answer(
         python_strip(cover_body),
         &picks,
     )?;
-    if let Some(post) = overfeatured_post(&open.events, &selection) {
+    if let Some(post) = crowded_post(&open.events, &selection) {
         return Err(Refused(format!(
-            "More than {} picks come from the same Instagram post ({post}); \
-             keep at most {} events from any one source_post",
+            "Too many picks come from the same Instagram post ({post}); \
+             pick at most {} event from any one source_post, or {} when each \
+             has its own poster",
             INSTAGRAM_PUBLISHING.maximum_slides_per_post,
-            INSTAGRAM_PUBLISHING.maximum_slides_per_post,
+            INSTAGRAM_PUBLISHING.maximum_slides_per_post_separate_posters,
         ))
         .into());
     }
@@ -392,23 +395,23 @@ fn unlisted_sticker(selection: &DraftSelection) -> Option<&str> {
         .map(String::as_str)
 }
 
-/// A post more than `maximum_slides_per_post` of the picks were read from:
-/// a club's one post listing a week of events would fill the carousel.
-fn overfeatured_post<'a>(events: &'a [Candidate], selection: &DraftSelection) -> Option<&'a str> {
-    let mut picked: BTreeMap<&str, usize> = BTreeMap::new();
-    for pick in &selection.picks {
-        let post = events
-            .iter()
-            .find(|event| event.id == pick.event_id)
-            .and_then(|event| event.source_url.as_deref());
-        if let Some(post) = post {
-            *picked.entry(post).or_default() += 1;
-        }
-    }
-    picked
-        .into_iter()
-        .find(|(_, count)| *count > INSTAGRAM_PUBLISHING.maximum_slides_per_post)
-        .map(|(post, _)| post)
+/// A post more of the picks were read from than [`source_posts::over_cap`]
+/// allows: a club's one post would fill the carousel with one picture.
+fn crowded_post<'a>(events: &'a [Candidate], selection: &DraftSelection) -> Option<&'a str> {
+    let picked: Vec<Option<&Candidate>> = selection
+        .picks
+        .iter()
+        .map(|pick| events.iter().find(|event| event.id == pick.event_id))
+        .collect();
+    let sources: Vec<SlideSource<'_>> = picked
+        .iter()
+        .map(|event| SlideSource {
+            post: event.and_then(|event| event.source_url.as_deref()),
+            poster: event.and_then(|event| event.source_image_url.as_deref()),
+        })
+        .collect();
+    let first = *source_posts::over_cap(&sources).first()?;
+    sources[first].post
 }
 
 /// The school's language as `packet.json` gives it: its own (null when it has
@@ -478,7 +481,11 @@ pub(super) fn packet_document(
 
 /// `_download_poster`: a small JPEG of the poster for Claude to look at, as
 /// its path in the folder; `None` when there is none or it cannot be read.
-async fn download_poster(url: Option<&str>, folder: &Path, event_id: i64) -> Option<String> {
+pub(super) async fn download_poster(
+    url: Option<&str>,
+    folder: &Path,
+    event_id: i64,
+) -> Option<String> {
     let url = url.filter(|url| url.starts_with("http"))?;
     let name = format!("{event_id}.jpg");
     match fetch_and_shrink(url, folder, event_id, &folder.join(&name)).await {
@@ -605,20 +612,23 @@ mod tests {
     }
 
     #[test]
-    fn at_most_two_picks_come_from_one_post() {
-        let limit = INSTAGRAM_PUBLISHING.maximum_slides_per_post;
+    fn one_pick_comes_from_one_post_unless_its_events_have_separate_posters() {
         let mut packet = packet();
         let open = packet.open.as_mut().unwrap();
-        for id in 1..=(limit as i64 + 2) {
+        for id in 1..=5 {
             let mut event = candidate(id);
-            event.source_url = Some(if id == limit as i64 + 2 {
-                "https://www.instagram.com/p/OTHER/".into()
-            } else {
-                "https://www.instagram.com/p/WEEK/".into()
+            event.source_url = Some(match id {
+                1 | 2 => "https://www.instagram.com/p/REEL/".into(),
+                3 | 4 => "https://www.instagram.com/p/WEEK/".into(),
+                _ => "https://www.instagram.com/p/OTHER/".into(),
             });
+            // The reel's two games share its frame; the week's events have their own posters.
+            if id == 2 {
+                event.source_image_url = Some("https://media.test/1.jpg".into());
+            }
             open.events.push(event);
         }
-        let answer_for = |ids: Vec<i64>| {
+        let answer_for = |ids: &[i64]| {
             json!({
                 "picks": ids.iter().map(|id| json!({"event_id": id, "sticker_labels": ["Free Pizza", "Games"]})).collect::<Vec<_>>(),
                 "cover_body": "A week of rallies",
@@ -628,13 +638,10 @@ mod tests {
             .unwrap()
             .clone()
         };
-        let within: Vec<i64> = (1..=limit as i64).chain([limit as i64 + 2]).collect();
-        assert!(selection_from_answer(&packet, None, &answer_for(within)).is_ok());
-        let over =
-            selection_from_answer(&packet, None, &answer_for((1..=limit as i64 + 1).collect()))
-                .unwrap_err();
+        assert!(selection_from_answer(&packet, None, &answer_for(&[1, 3, 4, 5])).is_ok());
+        let over = selection_from_answer(&packet, None, &answer_for(&[1, 5, 2])).unwrap_err();
         let refusal = over.downcast_ref::<Refused>().unwrap();
-        assert!(refusal.0.contains("https://www.instagram.com/p/WEEK/"));
+        assert!(refusal.0.contains("https://www.instagram.com/p/REEL/"));
         // The agent is shown it and asked again.
         assert!(refused(&over));
     }

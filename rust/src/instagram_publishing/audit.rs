@@ -3,11 +3,15 @@
 //! (`promotion_rules.md`, plus no religion or politics). A slide that fails
 //! them leaves the draft through the admin editor's own save
 //! ([`batches::update_batch`]) before a sitting can post it, and its event is
-//! marked not promotable. A slide whose place or start time is still to be
-//! announced ([`details::pending_detail`]) leaves too, whatever the agent says,
-//! but its event stays promotable for when the club names them. Every audit is
-//! logged to `draft-audits.jsonl` in the carousel state folder, so what left
-//! which draft, and why, can be read back.
+//! marked not promotable. Code has its own findings, which take a slide off
+//! whatever the agent says ([`Finding`]): a place or start time still to be
+//! announced ([`details::pending_detail`]), a source post that is a video, a
+//! source post an earlier slide already shows ([`source_posts::over_cap`]),
+//! and a poster that shows no event details ([`posters`]). Only a video marks
+//! its event not promotable; the others stay promotable for when the club
+//! names its place or posts a real poster. Every audit is logged to
+//! `draft-audits.jsonl` in the carousel state folder, so what left which
+//! draft, and why, can be read back.
 
 use std::collections::HashMap;
 use std::io::Write as _;
@@ -25,10 +29,12 @@ use super::curation::promotion_rules;
 use super::details;
 use super::drafts::Candidate;
 use super::job_error;
+use super::posters::{self, Poster};
+use super::source_posts::{self, SlideSource};
 use crate::api::events::model::Event;
 use crate::api::events::store;
 use crate::api::routes::instagram_publishing::batches::{
-    self, DraftUpdate, STATUS_READY_FOR_REVIEW,
+    self, DraftUpdate, STATUS_FAILED, STATUS_READY_FOR_REVIEW,
 };
 use crate::claude::{self, Agent};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
@@ -62,9 +68,42 @@ pub struct Slide {
     pub description: Option<String>,
     pub location: Option<String>,
     pub price: Value,
-    /// Why its place or start time is still to be announced, if it is: the
-    /// slide leaves the draft whatever the agent says.
-    pub pending: Option<&'static str>,
+    /// The post it was read from, and its poster.
+    pub source_url: Option<String>,
+    pub poster_url: Option<String>,
+    /// What code found wrong with it, if anything: the slide leaves the draft
+    /// whatever the agent says.
+    pub finding: Option<Finding>,
+}
+
+/// Why code takes a slide off, whatever the agent says.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Finding {
+    /// Its place or start time is still to be announced.
+    Pending(&'static str),
+    /// It was read from a video: its poster can only be a frame.
+    Video,
+    /// An earlier slide was read from the same post.
+    RepeatedPost,
+    /// Its poster shows no event details, as the poster check said.
+    Poster(String),
+}
+
+impl Finding {
+    fn reason(&self) -> String {
+        match self {
+            Self::Pending(pending) => (*pending).to_owned(),
+            Self::Video => "source post is a video".to_owned(),
+            Self::RepeatedPost => "same source post as an earlier slide".to_owned(),
+            Self::Poster(reason) => format!("poster shows no event details: {reason}"),
+        }
+    }
+
+    /// Whether its event is judged not promotable for good: only a video, the
+    /// rest may be fixed by the club.
+    fn unpromotable(&self) -> bool {
+        matches!(self, Self::Video)
+    }
 }
 
 impl Slide {
@@ -88,7 +127,9 @@ impl Slide {
             description: event.description.clone(),
             location: event.location.clone(),
             price: event.price.map_or(Value::Null, Value::from),
-            pending,
+            source_url: event.source_url.clone(),
+            poster_url: event.source_image_url.clone(),
+            finding: pending.map(Finding::Pending),
         }
     }
 }
@@ -103,7 +144,9 @@ impl From<&Candidate> for Slide {
             description: event.description.clone(),
             location: event.location.clone(),
             price: event.price.clone().unwrap_or(Value::Null),
-            pending: event.pending_detail(),
+            source_url: event.source_url.clone(),
+            poster_url: event.source_image_url.clone(),
+            finding: event.pending_detail().map(Finding::Pending),
         }
     }
 }
@@ -118,7 +161,7 @@ impl Slide {
             "description": self.description,
             "location": self.location,
             "price": self.price,
-            "pending_detail": self.pending,
+            "found_by_code": self.finding.as_ref().map(Finding::reason),
         })
     }
 }
@@ -146,17 +189,17 @@ impl Judgement {
             .collect()
     }
 
-    /// Code has the last word on details still to be announced: such a slide
-    /// fails, with that reason, whatever the agent said.
-    fn fail_pending(&mut self, slides: &[Slide]) {
+    /// Code has the last word on its findings: such a slide fails, with that
+    /// reason, whatever the agent said.
+    fn fail_found(&mut self, slides: &[Slide]) {
         for verdict in &mut self.verdicts {
-            let pending = slides
+            let finding = slides
                 .iter()
                 .find(|slide| slide.id == verdict.event_id)
-                .and_then(|slide| slide.pending);
-            if let Some(pending) = pending {
+                .and_then(|slide| slide.finding.as_ref());
+            if let Some(finding) = finding {
                 verdict.promotable = false;
-                verdict.reason = pending.to_owned();
+                verdict.reason = finding.reason();
             }
         }
     }
@@ -233,7 +276,7 @@ pub async fn judge(school: &str, cover_body: &str, slides: &[Slide]) -> Result<J
     .await?;
     let mut judgement: Judgement = serde_json::from_value(Value::Object(answer))?;
     check_verdicts(&judgement, slides)?;
-    judgement.fail_pending(slides);
+    judgement.fail_found(slides);
     Ok(judgement)
 }
 
@@ -297,12 +340,67 @@ pub async fn audit_draft(db: &PgPool, batch_id: Uuid) -> Result<()> {
     outcome.map(|_| ())
 }
 
+/// Code's findings on the draft's slides (in slide order), from the
+/// database, the source posts and the poster check; a poster check that
+/// cannot run is logged and finds nothing.
+async fn find(db: &PgPool, slides: &mut [Slide]) -> Result<()> {
+    let ids: Vec<i64> = slides.iter().map(|slide| slide.id).collect();
+    let videos = source_posts::video_sourced_ids(db, &ids).await?;
+    for slide in slides.iter_mut().filter(|slide| slide.finding.is_none()) {
+        if videos.contains(&slide.id) {
+            slide.finding = Some(Finding::Video);
+        }
+    }
+    let shown: Vec<Poster> = slides
+        .iter()
+        .filter(|slide| slide.finding.is_none())
+        .filter_map(|slide| {
+            Some(Poster {
+                event_id: slide.id,
+                title: slide.title.clone(),
+                url: slide.poster_url.clone()?,
+            })
+        })
+        .collect();
+    match posters::check(db, &shown).await {
+        Ok(verdicts) => {
+            for slide in slides.iter_mut().filter(|slide| slide.finding.is_none()) {
+                if let Some(verdict) = verdicts.get(&slide.id).filter(|v| !v.shows_details) {
+                    slide.finding = Some(Finding::Poster(verdict.reason.clone()));
+                }
+            }
+        }
+        Err(error) => tracing::error!("Instagram poster check failed: {error:#}"),
+    }
+    let standing: Vec<usize> = (0..slides.len())
+        .filter(|index| slides[*index].finding.is_none())
+        .collect();
+    let sources: Vec<SlideSource<'_>> = standing
+        .iter()
+        .map(|index| SlideSource {
+            post: slides[*index].source_url.as_deref(),
+            poster: slides[*index].poster_url.as_deref(),
+        })
+        .collect();
+    let repeated: Vec<usize> = source_posts::over_cap(&sources)
+        .into_iter()
+        .map(|over| standing[over])
+        .collect();
+    for index in repeated {
+        slides[index].finding = Some(Finding::RepeatedPost);
+    }
+    Ok(())
+}
+
 /// Judge the draft's slides, and save it without the failing ones.
 async fn remove_failing(
     db: &PgPool,
     batch: &batches::Batch,
     slides: &[Slide],
 ) -> Result<Vec<Value>> {
+    let mut slides = slides.to_vec();
+    find(db, &mut slides).await?;
+    let slides = slides.as_slice();
     let judgement = judge(&batch.row.school, &batch.row.cover_body, slides).await?;
     let failing = judgement.failing();
     if failing.is_empty() {
@@ -314,25 +412,30 @@ async fn remove_failing(
         .map(|slide| slide.id)
         .filter(|id| !failing_ids.contains(id))
         .collect();
-    batches::update_batch(
-        db,
-        batch.row.id,
-        DraftUpdate {
-            version: i64::from(batch.row.version),
-            caption_intro: batch.row.caption_intro.clone(),
-            cover_body: kept_cover(&judgement, &batch.row.cover_body),
-            event_ids: kept,
-        },
-    )
-    .await
-    .map_err(job_error)?;
-    // An event that only waits for its place or time is not judged unpromotable.
+    if kept.is_empty() {
+        fail_batch(db, batch.row.id, &failing).await?;
+    } else {
+        batches::update_batch(
+            db,
+            batch.row.id,
+            DraftUpdate {
+                version: i64::from(batch.row.version),
+                caption_intro: batch.row.caption_intro.clone(),
+                cover_body: kept_cover(&judgement, &batch.row.cover_body),
+                event_ids: kept,
+            },
+        )
+        .await
+        .map_err(job_error)?;
+    }
+    // Of code's findings only a video makes an event unpromotable for good.
     let ids: Vec<i32> = failing
         .iter()
         .filter(|verdict| {
-            slides
-                .iter()
-                .any(|slide| slide.id == verdict.event_id && slide.pending.is_none())
+            slides.iter().any(|slide| {
+                slide.id == verdict.event_id
+                    && slide.finding.as_ref().is_none_or(Finding::unpromotable)
+            })
         })
         .map(|verdict| verdict.event_id as i32)
         .collect();
@@ -350,6 +453,29 @@ async fn remove_failing(
             json!({"event_id": verdict.event_id, "title": title, "reason": verdict.reason})
         })
         .collect())
+}
+
+/// A draft with no slide left: marked failed with why, so no sitting posts it
+/// and an admin can still see and edit it.
+async fn fail_batch(db: &PgPool, batch_id: Uuid, failing: &[&Verdict]) -> Result<()> {
+    let reasons: Vec<String> = failing
+        .iter()
+        .map(|verdict| format!("{}: {}", verdict.event_id, verdict.reason))
+        .collect();
+    sqlx::query(
+        "UPDATE public.instagram_publish_batches SET status = $2, error_message = $3, \
+         updated_at = now() WHERE id = $1 AND status = $4",
+    )
+    .bind(batch_id)
+    .bind(STATUS_FAILED)
+    .bind(format!(
+        "The draft audit took off every slide ({})",
+        reasons.join("; ")
+    ))
+    .bind(STATUS_READY_FOR_REVIEW)
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 /// `~/.local/state/wat2do/instagram-carousels/draft-audits.jsonl`.
@@ -389,7 +515,9 @@ mod tests {
             description: None,
             location: None,
             price: Value::Null,
-            pending: None,
+            source_url: None,
+            poster_url: None,
+            finding: None,
         }
     }
 
@@ -433,17 +561,36 @@ mod tests {
     }
 
     #[test]
-    fn a_slide_still_waiting_for_its_place_or_time_fails_whatever_the_agent_says() {
-        let mut slides = [slide(1), slide(2)];
-        slides[1].pending = Some("location TBD");
-        let mut judgement = judgement(&[(1, true), (2, true)], "");
-        judgement.fail_pending(&slides);
-        let failing = judgement.failing();
-        assert_eq!(failing.len(), 1);
-        assert_eq!(failing[0].event_id, 2);
-        assert_eq!(failing[0].reason, "location TBD");
-        assert_eq!(slides[1].to_json()["pending_detail"], "location TBD");
-        assert_eq!(slides[0].to_json()["pending_detail"], Value::Null);
+    fn a_slide_code_found_wrong_fails_whatever_the_agent_says() {
+        let mut slides = [slide(1), slide(2), slide(3), slide(4), slide(5)];
+        slides[1].finding = Some(Finding::Pending("location TBD"));
+        slides[2].finding = Some(Finding::Video);
+        slides[3].finding = Some(Finding::RepeatedPost);
+        slides[4].finding = Some(Finding::Poster("video frame, no details".into()));
+        let mut judgement = judgement(&[(1, true), (2, true), (3, true), (4, true), (5, true)], "");
+        judgement.fail_found(&slides);
+        let failing: Vec<(i64, &str)> = judgement
+            .failing()
+            .iter()
+            .map(|verdict| (verdict.event_id, verdict.reason.as_str()))
+            .collect();
+        assert_eq!(
+            failing,
+            [
+                (2, "location TBD"),
+                (3, "source post is a video"),
+                (4, "same source post as an earlier slide"),
+                (5, "poster shows no event details: video frame, no details"),
+            ]
+        );
+        assert_eq!(slides[1].to_json()["found_by_code"], "location TBD");
+        assert_eq!(slides[0].to_json()["found_by_code"], Value::Null);
+        // Only a video makes its event unpromotable for good.
+        let unpromotable: Vec<bool> = slides[1..]
+            .iter()
+            .map(|slide| slide.finding.as_ref().unwrap().unpromotable())
+            .collect();
+        assert_eq!(unpromotable, [false, true, false, false]);
     }
 
     #[test]

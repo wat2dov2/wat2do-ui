@@ -239,22 +239,93 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     .await
     .unwrap();
 
+    // Read from a reel, or from a carousel post of videos only; one read from
+    // a carousel post with an image among its children stays.
+    let reel = event(&db, school, "Reel", -hour, day, Some("Business")).await;
+    let video_carousel = event(&db, school, "Video carousel", -hour, day, Some("Business")).await;
+    let mixed = event(
+        &db,
+        school,
+        "Mixed carousel",
+        -hour,
+        day * 6,
+        Some("Business"),
+    )
+    .await;
+    for (id, post) in [
+        (reel, json!({"type": "Video", "childPosts": []})),
+        (
+            video_carousel,
+            json!({"type": "Sidecar", "childPosts": [{"type": "Video"}, {"type": "Video"}]}),
+        ),
+        (
+            mixed,
+            json!({"type": "Sidecar", "childPosts": [{"type": "Video"}, {"type": "Image"}]}),
+        ),
+    ] {
+        let url = format!("https://www.instagram.com/p/{}/", Uuid::new_v4().simple());
+        sqlx::query("UPDATE public.events SET source_url = $2 WHERE id = $1")
+            .bind(id as i32)
+            .bind(&url)
+            .execute(&db)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO public.ingestion_items (source_url, school_id, source, status, post) \
+             VALUES ($1, $2, 'instagram', 'done', $3)",
+        )
+        .bind(&url)
+        .bind(school)
+        .bind(post)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    // A poster the poster check failed stays out while it is the event's
+    // poster; a verdict on an earlier poster no longer counts.
+    let bare_poster = event(&db, school, "Team photo", -hour, day, Some("Business")).await;
+    let new_poster = event(&db, school, "New poster", -hour, day * 7, Some("Business")).await;
+    for (id, url) in [
+        (bare_poster, "https://example.com/poster.jpg"),
+        (new_poster, "https://example.com/old.jpg"),
+    ] {
+        sqlx::query(
+            "INSERT INTO public.event_poster_checks (event_id, source_image_url, shows_details, reason) \
+             VALUES ($1, $2, false, 'team photo, no date')",
+        )
+        .bind(id as i32)
+        .bind(url)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+
     let now = Utc::now();
     let candidates = drafts::draft_candidates(&db, &slug, now - day, now)
         .await
         .unwrap();
     let picked: Vec<i64> = candidates.iter().map(|event| event.id).collect();
     // Soonest first. Left out: no category, starting too soon, already
-    // posted, a club that opted out, an event not promotable, and the earlier
-    // event, collected before this window, which never comes back to fill the
+    // posted, a club that opted out, an event not promotable, one read from a
+    // video, one whose poster failed its check, and the earlier event,
+    // collected before this window, which never comes back to fill the
     // carousel.
-    assert_eq!(picked, [sooner, later, requested]);
+    assert_eq!(picked, [sooner, later, requested, mixed, new_poster]);
+    assert_eq!(
+        super::source_posts::video_sourced_ids(&db, &[reel, video_carousel, mixed, sooner])
+            .await
+            .unwrap(),
+        [reel, video_carousel].into_iter().collect()
+    );
     for left_out in [
         uncategorized,
         too_soon,
         posted,
         opted_out,
         unpromotable,
+        reel,
+        video_carousel,
+        bare_poster,
         earlier,
     ] {
         assert!(!picked.contains(&left_out));
@@ -281,7 +352,7 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     );
     assert_eq!(
         open.events.iter().map(|event| event.id).collect::<Vec<_>>(),
-        [sooner, later, requested, earlier]
+        [sooner, later, requested, earlier, mixed, new_poster]
     );
 }
 

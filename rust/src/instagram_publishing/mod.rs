@@ -15,11 +15,13 @@ pub mod curation;
 pub mod details;
 pub mod drafts;
 pub mod meta;
+pub mod posters;
 pub mod publishing;
 pub mod quality;
 pub mod rendering;
 pub mod schedule;
 pub mod selection;
+pub mod source_posts;
 pub mod stats;
 pub mod tokens;
 

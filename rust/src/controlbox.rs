@@ -348,8 +348,11 @@ pub struct InstagramPublishing {
     pub minimum_lead_hours: i64,
     pub maximum_lead_days: i64,
     pub maximum_event_slides: usize,
-    /// A carousel shows at most this many events read from one Instagram post.
+    /// A carousel shows at most this many events read from one Instagram post
+    /// with the same poster (`instagram_publishing::source_posts`).
     pub maximum_slides_per_post: usize,
+    /// ...and at most this many from one post whose events have separate posters.
+    pub maximum_slides_per_post_separate_posters: usize,
     pub minimum_event_slides: usize,
     pub status_poll_interval_seconds: f64,
     pub meta_poll_attempts: u32,
@@ -376,6 +379,9 @@ pub struct InstagramPublishing {
     /// The agent that checks each saved draft against the promotion rules.
     pub draft_audit_model: String,
     pub draft_audit_timeout_seconds: f64,
+    /// The audit's poster check (the same model, with each poster to look at):
+    /// a poster must show what the event is and its date or time.
+    pub poster_check_timeout_seconds: f64,
     /// The Claude login (`CLAUDE_CONFIG_DIR`) the draft audit and the curation
     /// quality test run on, never the one ingestion runs on.
     pub quality_claude_config_dir: String,

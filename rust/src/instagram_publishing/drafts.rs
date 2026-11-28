@@ -368,8 +368,9 @@ async fn published_ids(db: &PgPool, account_key: &str, ids: &[i64]) -> Result<Ha
 }
 
 /// `_draft_candidates`: the school's events added in the window, or asked for
-/// in our DMs however long ago, that the account never posted and that have
-/// a postable occurrence with a known place and start time; soonest first,
+/// in our DMs however long ago, that the account never posted, that were not
+/// read from a video and have no failed poster check, and that have a
+/// postable occurrence with a known place and start time; soonest first,
 /// the newer event first on a tie.
 pub async fn draft_candidates(
     db: &PgPool,
@@ -380,14 +381,16 @@ pub async fn draft_candidates(
     let Some(school_id) = store::school_id(db, account_key).await.map_err(job_error)? else {
         return Ok(Vec::new());
     };
-    // A club that asked to stay out of carousels, or an event judged not
-    // promotable, never reaches Claude's picks.
+    // A club that asked to stay out of carousels, an event judged not
+    // promotable, one read from a video and one whose poster shows no event
+    // details never reach Claude's picks.
     let events: Vec<Candidate> = sqlx::query_as(&format!(
         "SELECT {EVENT_COLUMNS} FROM public.events e \
-         WHERE e.school_id = $1 AND e.cancelled = false AND {promotable} \
+         WHERE e.school_id = $1 AND e.cancelled = false AND {promotable} AND {poster} \
            AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL) \
          ORDER BY e.added_at DESC, e.id",
         promotable = store::promotable_event!("e"),
+        poster = store::showable_poster!("e"),
     ))
     .bind(school_id as i32)
     .bind(window_start)

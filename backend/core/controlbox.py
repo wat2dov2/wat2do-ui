@@ -605,8 +605,11 @@ class InstagramPublishingControl(_ControlModel):
     # A carousel with fewer event slides is never published.
     minimum_event_slides: int = Field(ge=1, le=8)
     # Curation refuses a carousel with more events than this read from one Instagram post
-    # (a club's one post listing a week of events filled Berkeley's 11-18 carousel 7 of 8).
+    # with the same poster (two slides of one basketball reel, ualberta 11-27), and more
+    # than the second from one post whose events have separate posters (a club's one post
+    # listing a week of events filled Berkeley's 11-18 carousel 7 of 8).
     maximum_slides_per_post: int = Field(ge=1, le=8)
+    maximum_slides_per_post_separate_posters: int = Field(ge=1, le=8)
     status_poll_interval_seconds: float = Field(gt=0, le=60)
     meta_poll_attempts: int = Field(gt=0, le=30)
     meta_poll_interval_seconds: float = Field(gt=0, le=30)
@@ -626,6 +629,9 @@ class InstagramPublishingControl(_ControlModel):
     # promotion rules and takes off any that fails them before a sitting can post it.
     draft_audit_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     draft_audit_timeout_seconds: int = Field(ge=60, le=3600)
+    # The audit's poster check, on the same model: a poster that does not show what the
+    # event is and its date or time keeps the event out of carousels and the featured row.
+    poster_check_timeout_seconds: int = Field(ge=60, le=3600)
     # The Claude login the draft audit and the curation quality test run on, never the
     # one ingestion runs on.
     quality_claude_config_dir: str = Field(min_length=1)
