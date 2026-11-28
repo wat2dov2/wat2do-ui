@@ -150,6 +150,13 @@ def test_an_unreadable_account_the_school_directory_or_a_club_vouches_for_is_app
     assert module.decision(listed, {"read": "failed"}, reject) == "rejected"
 
 
+def test_the_scorer_sees_which_accounts_follow_a_crawled_account():
+    row = {"handle": "x", "source": "crawl", "found_via": ["ubco_a", "ubco_b"], "profile": PROFILE}
+    assert module._packet(row)["followed_by"] == ["ubco_a", "ubco_b"]
+    listed = {**row, "source": "directory", "found_via": ["SSMU Clubs"]}
+    assert module._packet(listed)["followed_by"] == []
+
+
 def test_the_scorer_sees_which_directory_lists_an_account():
     row = {"handle": "x", "source": "directory", "found_via": ["SSMU Clubs"], "profile": PROFILE}
     assert module._packet(row)["directory"] == "SSMU Clubs"

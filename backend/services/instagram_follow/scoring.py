@@ -44,6 +44,8 @@ log = logging.getLogger(__name__)
 CONTROL = controlbox.instagram_follow
 WORKDIR_PREFIX = "wat2do-follow-scores-"
 VERDICTS = ("approve", "review", "reject")
+# How many of the accounts that follow a candidate the scorer is shown.
+FOLLOWED_BY_SHOWN = 5
 
 ANSWER_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -185,6 +187,7 @@ def _packet(row: dict[str, Any]) -> dict[str, Any]:
         else None,
         "posts": [{key: post[key] for key in ("posted_at", "caption", "url")} for post in posts],
         "directory": _directory(row),
+        "followed_by": _followed_by(row),
     }
 
 
@@ -192,6 +195,15 @@ def _vouched_for(row: dict[str, Any]) -> bool:
     """Whether something besides the posts ties the account to the school: its official
     club directory lists it, or it is one of our own clubs' accounts."""
     return row.get("source") == FOLLOW_SOURCE_CLUB or _directory(row) is not None
+
+
+def _followed_by(row: dict[str, Any]) -> list[str]:
+    """The accounts the crawl saw following this one (the school's clubs, or the school
+    account itself), so an account found through another school's or campus's clubs
+    shows it."""
+    if row.get("source") == FOLLOW_SOURCE_DIRECTORY:
+        return []
+    return list(row.get("found_via") or [])[:FOLLOWED_BY_SHOWN]
 
 
 def _directory(row: dict[str, Any]) -> str | None:
