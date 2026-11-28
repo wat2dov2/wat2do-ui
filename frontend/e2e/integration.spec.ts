@@ -4158,20 +4158,20 @@ test.describe("Events Page", () => {
     await expect(card).toBeVisible();
   });
 
-  test("filters campus employers, free events with food, and varsity games", async ({ page, next }) => {
+  test("filters career events, free food on campus, and varsity games", async ({ page, next }) => {
     let feedRequests = 0;
     await mockApi(page, next, url => apiPath(url) === "/events", async () => {
       feedRequests += 1;
       const startsAt = new Date(Date.now() + 86_400_000).toISOString();
       const items = [
         { id: 911, title: "Employer networking with pizza", employers_on_campus: true, sports_game: false, price: 10 },
-        { id: 912, title: "Complimentary campus lunch", employers_on_campus: false, sports_game: false, price: 0 },
+        { id: 912, title: "Complimentary campus lunch", employers_on_campus: false, free_food_on_campus: true, sports_game: false, price: 0 },
         { id: 913, title: "Varsity basketball match", employers_on_campus: false, sports_game: true, price: 5 },
         { id: 914, title: "Free career workshop with food for sale", employers_on_campus: false, sports_game: false, price: 0 },
         { id: 915, title: "Unclassified campus event", price: 0 },
         { id: 916, title: "Intramural basketball match", sports_game: false, price: 0 },
         { id: 917, title: "Varsity basketball tryouts", sports_game: false, price: 0 },
-        { id: 918, title: "Campus pizza with unlisted admission price", price: null },
+        { id: 918, title: "Campus pizza with unlisted admission price", free_food_on_campus: true, price: null },
       ].map(event => ({
         ...event, location: "Student Centre", food: [911, 912, 918].includes(event.id) ? ["Pizza"] : [], registration: false,
         category: "Business", school: "uwaterloo", added_at: new Date().toISOString(),
@@ -4183,26 +4183,18 @@ test.describe("Events Page", () => {
     await page.goto(BASE);
     const cards = page.locator("article[data-event-id]");
     const filters = page.getByTestId("event-quick-filter-scroll");
-    const employers = filters.getByRole("button", { name: "Networking", exact: true });
-    const food = filters.getByRole("button", { name: "Free food", exact: true });
+    const employers = filters.getByRole("button", { name: "For career", exact: true });
+    const food = filters.getByRole("button", { name: "For food", exact: true });
     const varsity = filters.getByRole("button", { name: "Varsity games", exact: true });
     await expect(cards).toHaveCount(8);
     const initialRequests = feedRequests;
 
+    // For food is the free_food_on_campus flag, apart from the Food chip and the price filter.
     await food.click();
     await expect(food).toHaveAttribute("aria-pressed", "true");
     await expect(cards).toHaveCount(2);
-    const shortcutIds = await cards.evaluateAll(elements => elements.map(element => element.getAttribute("data-event-id")));
-    await expect(filters.getByRole("button", { name: "Food", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(filters.getByRole("button", { name: "Free", exact: true })).toBeVisible();
-    await food.click();
-    await expect(cards).toHaveCount(8);
-    await filters.getByRole("button", { name: "Food", exact: true }).click();
-    await filters.getByRole("button", { name: "Any price", exact: true }).click();
-    await page.locator('[data-slot="popover-content"]').getByRole("button", { name: "Free", exact: true }).click();
-    await expect(cards).toHaveCount(2);
-    expect(await cards.evaluateAll(elements => elements.map(element => element.getAttribute("data-event-id")))).toEqual(shortcutIds);
-    await expect(food).toHaveAttribute("aria-pressed", "true");
+    expect(await cards.evaluateAll(elements => elements.map(element => element.getAttribute("data-event-id")))).toEqual(["912", "918"]);
+    await expect(filters.getByRole("button", { name: "Food", exact: true })).toHaveAttribute("aria-pressed", "false");
     await employers.click();
     await expect(cards).toHaveCount(0);
     await expect(varsity).toBeVisible();

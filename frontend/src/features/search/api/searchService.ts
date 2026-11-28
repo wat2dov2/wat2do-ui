@@ -248,6 +248,7 @@ export function filterEvents(
     if ((goingCounts[event.id]?.going_count ?? 0) < filters.minGoing) return false;
 
     if (filters.employersOnCampus && event.employers_on_campus !== true) return false;
+    if (filters.freeFoodOnCampus && event.free_food_on_campus !== true) return false;
     if (filters.competitions && event.competition !== true) return false;
     if (filters.featured && event.featured !== true) return false;
     if (filters.sportsGame && event.sports_game !== true) return false;

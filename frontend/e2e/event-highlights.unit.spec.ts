@@ -114,22 +114,38 @@ test("a club appears in the featured row once, with its highest-ranked event", (
   expect(featuredIds(events)).toEqual([2, 3]);
 });
 
-test("the rows hold the newest additions and networking events, up to a row's length", () => {
+test("the rows hold the newest additions and the career, competition and food events, up to a row's length", () => {
   const added = (hoursAgo: number) => new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString();
   const events = [
-    event(1, 50, { category: "Business", added_at: added(5), source_image_url: null }),
-    event(2, 5, { employers_on_campus: true, added_at: added(1), source_image_url: null }),
-    event(3, 1, { added_at: added(3), source_image_url: null }),
-    event(4, 20, { category: "Business", added_at: added(2), source_image_url: null }),
-    event(5, 2, { added_at: added(4), source_image_url: null }),
-    event(6, 3, { category: "Business", cancelled: true, added_at: added(0) }),
+    event(1, 50, { employers_on_campus: true, added_at: added(5), source_image_url: null }),
+    event(2, 5, { employers_on_campus: true, competition: true, added_at: added(1), source_image_url: null }),
+    event(3, 1, { free_food_on_campus: true, added_at: added(3), source_image_url: null }),
+    // A Business event is not a career event unless it carries the flag, as the For career filter finds it.
+    event(4, 20, { category: "Business", competition: true, added_at: added(2), source_image_url: null }),
+    event(5, 2, { free_food_on_campus: true, employers_on_campus: false, added_at: added(4), source_image_url: null }),
+    event(6, 3, { employers_on_campus: true, competition: true, free_food_on_campus: true, cancelled: true, added_at: added(0) }),
   ];
   const highlights = buildEventHighlights(events, NOW_MS);
-  expect(highlights.networking.map(item => item.id)).toEqual([2, 4, 1]);
+  expect(highlights.career.map(item => item.id)).toEqual([2, 1]);
+  expect(highlights.competition.map(item => item.id)).toEqual([2, 4]);
+  expect(highlights.food.map(item => item.id)).toEqual([3, 5]);
   expect(highlights.fresh.map(item => item.id)).toEqual([2, 4, 3, 5, 1]);
 
-  const many = Array.from({ length: rowCardCount + 5 }, (_, index) => event(100 + index, index + 1, { category: "Business" }));
-  expect(buildEventHighlights(many, NOW_MS).networking).toHaveLength(rowCardCount);
+  const many = Array.from({ length: rowCardCount + 5 }, (_, index) => event(100 + index, index + 1, { employers_on_campus: true, competition: true, free_food_on_campus: true }));
+  const full = buildEventHighlights(many, NOW_MS);
+  expect(full.career).toHaveLength(rowCardCount);
+  expect(full.competition).toHaveLength(rowCardCount);
+  expect(full.food).toHaveLength(rowCardCount);
+});
+
+test("each topic row leads with verified clubs' events, then the others, each soonest first", () => {
+  const events = [
+    event(1, 2, { competition: true }),
+    event(2, 3, { competition: true, verified: true }),
+    event(3, 4, { competition: true }),
+    event(4, 5, { competition: true, verified: true }),
+  ];
+  expect(buildEventHighlights(events, NOW_MS).competition.map(item => item.id)).toEqual([2, 4, 1, 3]);
 });
 
 test("the new row leaves out what the featured row already shows", () => {

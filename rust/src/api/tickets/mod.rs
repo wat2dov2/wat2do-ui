@@ -59,6 +59,7 @@ pub(crate) mod tests {
         Event {
             competition: None,
             employers_on_campus: None,
+            free_food_on_campus: None,
             sports_game: None,
             campus_season_ids: None,
             id,

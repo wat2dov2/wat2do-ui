@@ -15,9 +15,9 @@ export function upcomingEvents(feed: readonly Event[], nowMs: number): Event[] {
   return sortEvents(feed.filter((event) => hasActiveEventOccurrence(event, nowMs)), EMPTY_FILTER_STATE);
 }
 
-/** An event with food that costs nothing, as the feed's Free food filter finds it. */
-export function isFreeFoodEvent(event: Event): boolean {
-  return (event.food?.length ?? 0) > 0 && !event.price;
+/** An event with free food on campus, as the feed's "For food" filter and row find it. */
+export function isFreeFoodEvent(event: Pick<Event, "free_food_on_campus">): boolean {
+  return event.free_food_on_campus === true;
 }
 
 /**
