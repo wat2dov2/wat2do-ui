@@ -16,6 +16,7 @@ use super::{accounts, batches, follow_candidates, follows, songs};
 use crate::api::errors::ApiError;
 use crate::api::pagination::Pagination;
 use crate::api::test_database::database;
+use crate::controlbox::INSTAGRAM_PUBLISHING;
 
 async fn uwaterloo(db: &PgPool) -> i32 {
     sqlx::query_scalar("SELECT id FROM public.schools WHERE slug = 'uwaterloo'")
@@ -213,8 +214,16 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         matches!(ineligible, Err(ApiError::Validation { ref detail, .. }) if detail.starts_with(&format!("Cannot add or save event IDs: {ended}.")))
     );
 
-    // The claim locks the draft and drops the slide it will not post.
+    // The claim locks the draft and drops the slide it will not post. Enough
+    // events fill the rest to reach the carousel minimum.
     add_item(&db, id, ended, 4).await;
+    let mut posted = vec![third, first, second];
+    while posted.len() < INSTAGRAM_PUBLISHING.minimum_event_slides {
+        let filler = event(&db, school, "Study Hall", 6).await;
+        add_item(&db, id, filler, posted.len() as i32 + 2).await;
+        posted.push(filler);
+    }
+    let posted: Vec<i32> = posted.into_iter().map(|id| id as i32).collect();
     connect_account(&db, school).await;
     let claimed = batches::claim_batch(&db, KEY, id, 2).await.unwrap();
     assert_eq!(claimed.row.status, "publishing");
@@ -223,10 +232,7 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         claimed.row.instagram_user_id.as_deref(),
         Some("17841400000000001")
     );
-    assert_eq!(
-        slide_ids(&claimed),
-        [third, first, second].map(|id| id as i32)
-    );
+    assert_eq!(slide_ids(&claimed), posted);
     let stored: Vec<i32> = sqlx::query_scalar(
         "SELECT event_id FROM public.instagram_publish_items WHERE batch_id = $1 ORDER BY position",
     )
@@ -234,7 +240,7 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
     .fetch_all(&db)
     .await
     .unwrap();
-    assert_eq!(stored, [third, first, second].map(|id| id as i32));
+    assert_eq!(stored, posted);
     assert!(matches!(
         batches::claim_batch(&db, KEY, id, 3).await,
         Err(ApiError::Validation { .. })
@@ -271,7 +277,7 @@ async fn too_few_slides_or_an_unreadable_key_are_never_claimed() {
     connect_account(&db, school).await;
     let refused = batches::claim_batch(&db, KEY, id, 1).await;
     assert!(
-        matches!(refused, Err(ApiError::Validation { ref detail, .. }) if detail == "Choose at least 2 event slides before publishing")
+        matches!(refused, Err(ApiError::Validation { ref detail, .. }) if *detail == format!("Choose at least {} event slides before publishing", INSTAGRAM_PUBLISHING.minimum_event_slides))
     );
     let second = event(&db, school, "Study Hall", 4).await;
     add_item(&db, id, second, 2).await;

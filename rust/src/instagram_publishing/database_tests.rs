@@ -24,6 +24,7 @@ use crate::api::routes::instagram_publishing::batches;
 use crate::api::routes::instagram_publishing::credentials::decrypt_token;
 use crate::api::routes::instagram_publishing::credentials::tests::{KEY, TOKEN};
 use crate::api::test_database::database;
+use crate::controlbox::INSTAGRAM_PUBLISHING;
 use crate::settings::Settings;
 use crate::storage::recording;
 
@@ -510,7 +511,7 @@ async fn a_claimed_batch_is_drawn_from_live_events_and_posted() {
     let (school, slug) = school(&db).await;
     connect(&db, school, &slug, Duration::days(30)).await;
     let user_id = account_user_id(&db, &slug).await;
-    let ids = [
+    let mut ids = [
         event(
             &db,
             school,
@@ -538,7 +539,9 @@ async fn a_claimed_batch_is_drawn_from_live_events_and_posted() {
             Some("Arts & Culture"),
         )
         .await,
-    ];
+    ]
+    .to_vec();
+    fill_to_minimum(&db, school, &mut ids).await;
     // Mahjong Night's club is claimed (it has an owner), so its slide draws the
     // website's verified check; the others' club is not.
     let owner = Uuid::new_v4();
@@ -585,12 +588,15 @@ async fn a_claimed_batch_is_drawn_from_live_events_and_posted() {
         .iter()
         .map(|request| request.json())
         .collect();
+    let mut kinds = vec!["cover"];
+    kinds.extend(vec!["event"; ids.len()]);
+    kinds.push("outro");
     assert_eq!(
         renders
             .iter()
             .map(|slide| slide["kind"].as_str().unwrap())
             .collect::<Vec<_>>(),
-        ["cover", "event", "event", "event", "outro"]
+        kinds
     );
     let cover = &renders[0];
     assert_eq!(cover["school"], slug.as_str());
@@ -672,7 +678,7 @@ async fn a_failed_post_is_recorded_on_the_batch() {
     let Some(db) = database() else { return };
     let (school, slug) = school(&db).await;
     connect(&db, school, &slug, Duration::days(30)).await;
-    let ids = [
+    let mut ids = [
         event(
             &db,
             school,
@@ -700,7 +706,9 @@ async fn a_failed_post_is_recorded_on_the_batch() {
             Some("Health"),
         )
         .await,
-    ];
+    ]
+    .to_vec();
+    fill_to_minimum(&db, school, &mut ids).await;
     let id = batch(&db, school, &slug, unique_day(), "ready_for_review", &ids).await;
     let image = jpeg();
     let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
@@ -735,6 +743,24 @@ async fn a_failed_post_is_recorded_on_the_batch() {
 fn during(day: NaiveDate) -> DateTime<Utc> {
     Utc.from_local_datetime(&day.and_hms_opt(16, 0, 0).unwrap())
         .unwrap()
+}
+
+/// Adds plain events to `ids` until a draft has the carousel's minimum of slides.
+async fn fill_to_minimum(db: &PgPool, school: i32, ids: &mut Vec<i64>) {
+    while ids.len() < INSTAGRAM_PUBLISHING.minimum_event_slides {
+        let title = format!("Filler {}", ids.len() + 1);
+        ids.push(
+            event(
+                db,
+                school,
+                &title,
+                -Duration::hours(1),
+                Duration::days(5),
+                Some("Health"),
+            )
+            .await,
+        );
+    }
 }
 
 async fn batch_status(db: &PgPool, batch_id: Uuid) -> String {
@@ -798,6 +824,7 @@ async fn a_thin_or_unclaimable_school_draft_stays_in_review() {
             .await,
         );
     }
+    fill_to_minimum(&db, locked_school, &mut ids).await;
     let locked_draft = batch(&db, locked_school, &locked, day, "ready_for_review", &ids).await;
     assert_eq!(
         publisher.publish_draft(&locked, during(day)).await.unwrap(),
@@ -831,6 +858,7 @@ async fn a_school_draft_is_posted_on_its_own_day_once() {
             .await,
         );
     }
+    fill_to_minimum(&db, school, &mut ids).await;
     let day = unique_day();
     let draft = batch(&db, school, &slug, day, "ready_for_review", &ids).await;
     let tomorrows = batch(
