@@ -244,6 +244,7 @@ def test_sweep_coverage_summary_and_table_name_the_last_final_day():
     assert "ON, digests skipped" in table
     assert "2026-11-30  no" in table
     assert "190 of 200 notified posts seen within 12 h (95.0%)" in table
+    assert "No final day yet" in coverage.table(days[1:], digests_off=False)
 
 
 def test_a_school_with_a_small_baseline_is_never_dark():

@@ -168,6 +168,8 @@ def table(days: list[dict[str, Any]], *, digests_off: bool) -> str:
             f"{day['reads_per_minute']:9}  {day['refusals']:8}"
         )
     total = totals(days)
+    if not total["final_days"]:
+        return "\n".join([*lines, "", "No final day yet (a day is final 12 h after it ends)."])
     lines += [
         "",
         f"Final days {total['final_days']}: {total['within']} of {total['notified']} notified "
