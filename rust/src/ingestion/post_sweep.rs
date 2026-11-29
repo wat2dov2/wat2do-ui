@@ -1055,11 +1055,16 @@ mod tests {
         Ramp::day(&controls())
     }
 
+    /// The night block from post_sweep.json, switched on whatever the file says, so
+    /// the night pass stays tested while it is off (Tony 2026-11-29).
     fn night_control() -> PostSweepNight {
-        controls()
-            .night
-            .clone()
-            .expect("post_sweep.json has a night pass")
+        PostSweepNight {
+            enabled: true,
+            ..controls()
+                .night
+                .clone()
+                .expect("post_sweep.json has a night pass")
+        }
     }
 
     fn night() -> Ramp {
