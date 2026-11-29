@@ -5,7 +5,7 @@
   "web_app_id": "936619743392459",
   "maximum_pages": 25,
   "digest_engine": "brave",
-  "sweep_replaces_digests": false,
+  "sweep_replaces_digests": true,
   "fallback_refusals": 3,
   "fallback_hours": 6,
   "fallback_min_sweep_reads": 120

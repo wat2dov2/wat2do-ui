@@ -374,8 +374,9 @@ def test_unknown_digest_engine_is_rejected(tmp_path: Path) -> None:
         load_controlbox(path)
 
 
-def test_digests_stay_on_until_tony_turns_them_off() -> None:
-    assert controlbox.instagram_digest.sweep_replaces_digests is False
+def test_tony_turned_digests_off_for_the_sweep() -> None:
+    # Tony 2026-11-28: the post sweep replaces digests.
+    assert controlbox.instagram_digest.sweep_replaces_digests is True
 
 
 def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling() -> None:

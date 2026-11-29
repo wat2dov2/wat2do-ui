@@ -98,12 +98,13 @@ mod tests {
 
     #[test]
     fn digests_are_read_until_the_switch_is_set() {
-        assert!(!INSTAGRAM_DIGEST.sweep_replaces_digests, "Tony decides");
+        let mut control = switched_on();
+        control.sweep_replaces_digests = false;
         let healthy = SweepHealth {
             refusals: 0,
             reads: 10_000,
         };
-        assert_eq!(decide(&INSTAGRAM_DIGEST, Some(healthy)), DigestSwitch::Read);
+        assert_eq!(decide(&control, Some(healthy)), DigestSwitch::Read);
     }
 
     #[test]
