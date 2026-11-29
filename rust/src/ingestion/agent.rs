@@ -357,6 +357,7 @@ async fn run(prompt: &str, workdir: &std::path::Path) -> Result<String> {
         workdir,
         Agent {
             name: "Ingestion agent",
+            job: "ingestion",
             model: &INGESTION.model,
             tools: &["Read", "Bash"],
             allowed_tools: &["Read(./**)", "Bash(psql:*)"],

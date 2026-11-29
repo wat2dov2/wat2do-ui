@@ -97,6 +97,7 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
     try:
         report = run_agent(
             _prompt(school, moment),
+            job="sitting",
             workdir=workdir,
             model=CONTROL.model,
             tools=("Bash", "Read"),

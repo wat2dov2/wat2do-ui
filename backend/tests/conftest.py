@@ -14,7 +14,7 @@ from core.constants import ROLE_ADMIN, ROLE_USER
 from core.prompts import DIR_VARIABLE
 from main import app
 from schemas.user import UserResponse
-from services import user_service
+from services import claude_code, user_service
 
 # One throwaway P-256 key signs and verifies every access token in the suite.
 settings.auth_signing_key = base64.b64encode(
@@ -40,6 +40,14 @@ def test_environment_settings(monkeypatch):
     monkeypatch.setattr(settings, "frontend_url", "http://localhost:3000")
     monkeypatch.setattr(settings, "cors_origins", ["http://localhost:3000"])
     monkeypatch.setattr(settings, "cors_origin_regex", "")
+
+
+@pytest.fixture(autouse=True)
+def claude_runs_directory(monkeypatch, tmp_path):
+    """Keep the Claude run log of mocked runs out of the real one in the home folder."""
+    directory = tmp_path / "claude-runs"
+    monkeypatch.setattr(claude_code, "RUNS_DIR", directory)
+    return directory
 
 
 # In tests we make the auth id (JWT ``sub``) and the internal

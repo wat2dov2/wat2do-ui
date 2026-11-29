@@ -549,6 +549,7 @@ pub(super) async fn run(
         workdir,
         Agent {
             name: "Instagram curation agent",
+            job: "curate",
             model: &control.curation_model,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

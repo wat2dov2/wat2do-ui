@@ -208,6 +208,7 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
     try:
         return run_agent(
             prompt(notification, moment),
+            job="notification-agent",
             workdir=workdir,
             model=SESSIONS.model,
             tools=("Bash", "Read"),

@@ -19,6 +19,7 @@ import tempfile
 from collections import defaultdict
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
+from time import monotonic
 from typing import Any
 from urllib.parse import unquote, urlparse
 from zoneinfo import ZoneInfo
@@ -27,7 +28,12 @@ from core.config import settings
 from core.controlbox import MaintenanceControl, controlbox
 from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
-from services.claude_code import claude_environment, remove_run_folder
+from services.claude_code import (
+    claude_environment,
+    printed_result,
+    record_run,
+    remove_run_folder,
+)
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
 from services.maintenance import coverage
@@ -728,6 +734,7 @@ def _probe(config_dir: str | None, context: Context) -> str:
     if config_dir:
         environment["CLAUDE_CONFIG_DIR"] = os.path.expanduser(config_dir)
     workdir = tempfile.mkdtemp(prefix="wat2do-maintenance-probe-")
+    started = monotonic()
     try:
         result = subprocess.run(
             [
@@ -750,14 +757,28 @@ def _probe(config_dir: str | None, context: Context) -> str:
             timeout=context.control.probe_timeout_seconds,
         )
     except subprocess.TimeoutExpired:
+        record_run(
+            "claude-probe", context.control.probe_model, environment, {}, ok=False, started=started
+        )
         return "failing (no answer in time)"
     finally:
         remove_run_folder(workdir)
         shutil.rmtree(workdir, ignore_errors=True)
-    try:
-        printed = json.loads(result.stdout)
-    except ValueError:
-        printed = {}
+    printed = printed_result(result.stdout)
+    answer = _probe_answer(printed, result)
+    record_run(
+        "claude-probe",
+        context.control.probe_model,
+        environment,
+        printed,
+        ok=answer == "ok",
+        limited=answer.startswith("limited"),
+        started=started,
+    )
+    return answer
+
+
+def _probe_answer(printed: dict, result: subprocess.CompletedProcess[str]) -> str:
     words = f"{printed.get('result') or ''} {result.stderr[-300:]}"
     if printed.get("api_error_status") == 429:
         return f"limited ({printed.get('result') or 'usage limit'})"

@@ -191,6 +191,7 @@ def gif_comment(batch_id: str) -> GifComment | None:
             (Path(workdir) / "recent.json").write_text(json.dumps(recent, ensure_ascii=False))
             answer = run_agent(
                 read_prompt("instagram_publishing/gif_query_prompt.md"),
+                job="gif-query",
                 workdir=workdir,
                 model=_CONTROL.music_model,
                 tools=("Read",),
@@ -252,6 +253,7 @@ def pick_gif(
         (Path(workdir) / "event.json").write_text(json.dumps(event, ensure_ascii=False))
         answer = run_agent(
             render_prompt("instagram_publishing/gif_pick_prompt.md", {"query": query}),
+            job="gif-pick",
             workdir=workdir,
             model=_CONTROL.music_model,
             tools=("Read",),
@@ -316,7 +318,7 @@ def choose_track(query: str, tracks: Sequence[str]) -> int | None:
     """The index of the track the admin meant by ``query``, or None when none is it."""
     try:
         prompt = render_prompt("instagram_publishing/music_prompt.md", {"query": query})
-        return _ask_index(prompt, "tracks.json", tracks)
+        return _ask_index(prompt, "track-pick", "tracks.json", tracks)
     except ClaudeLimited:
         # Not an answer about this song: every song would fail the same way.
         raise
@@ -345,7 +347,7 @@ def choose_place(name: str, places: Sequence[str]) -> int | None:
         return exact
     try:
         prompt = render_prompt("instagram_publishing/place_prompt.md", {"school": name})
-        return _ask_index(prompt, "places.json", places)
+        return _ask_index(prompt, "place-pick", "places.json", places)
     except ClaudeCodeError:
         # The place is a nice extra; without an answer the post stays untagged.
         log.warning("The place picker did not answer")
@@ -359,13 +361,15 @@ def _comparable(name: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", folded.replace("'", "")).split())
 
 
-def _ask_index(prompt: str, file_name: str, choices: Sequence[str]) -> int | None:
-    """Claude Haiku's pick among ``choices``, written to ``file_name`` for it to read."""
+def _ask_index(prompt: str, job: str, file_name: str, choices: Sequence[str]) -> int | None:
+    """Claude Haiku's pick among ``choices``, written to ``file_name`` for it to read;
+    ``job`` names the run in the Claude run log."""
     workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
     try:
         (Path(workdir) / file_name).write_text(json.dumps(list(choices), ensure_ascii=False))
         answer = run_agent(
             prompt,
+            job=job,
             workdir=workdir,
             model=_CONTROL.music_model,
             tools=("Read",),

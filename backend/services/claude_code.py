@@ -3,19 +3,33 @@
 Every agent the Mac runs goes through ``run_agent``: a prompt on stdin, only the
 named tools, no MCP servers or saved session, and a JSON schema the answer must
 match. The agent's folder under ``~/.claude/projects`` is removed after each run.
+
+Every run appends one line of numbers (job, model, login, cost, tokens, turns, duration,
+outcome; never the prompt or answer) to ``~/.local/state/wat2do/claude-runs/<local
+date>.jsonl`` through ``record_run``, the log the Rust runs (``rust/src/claude.rs``)
+share and ``maintain_wat2do.py claude-usage`` adds up.
 """
 
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Sequence
+import time
+from collections.abc import Mapping, Sequence
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+from core.constants.claude import CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS
+
+log = logging.getLogger(__name__)
+
+RUNS_DIR = Path.home() / CLAUDE_RUNS_DIRECTORY
 
 
 class ClaudeCodeError(RuntimeError):
@@ -42,6 +56,7 @@ class ClaudeLimited(ClaudeCodeError):
 def run_agent(
     prompt: str,
     *,
+    job: str,
     workdir: str,
     model: str,
     tools: Sequence[str],
@@ -52,52 +67,77 @@ def run_agent(
 ) -> dict[str, Any]:
     """Run one agent in ``workdir`` and return its answer, which matches ``schema``.
 
-    ``tools`` are the only tools Claude Code loads and ``allowed_tools`` the
-    permission rules it may use them under. ``env`` defaults to
-    ``claude_environment()``, so an agent sees no application secret unless its
-    caller passes one deliberately.
+    ``job`` names the agent in the run log, such as "follow-scorer". ``tools`` are the
+    only tools Claude Code loads and ``allowed_tools`` the permission rules it may use
+    them under. ``env`` defaults to ``claude_environment()``, so an agent sees no
+    application secret unless its caller passes one deliberately.
     """
     executable = shutil.which("claude")
     if executable is None:
         raise ClaudeCodeError("Claude Code is not installed")
+    environment = claude_environment() if env is None else env
+    started = time.monotonic()
+    printed: dict[str, Any] = {}
     try:
-        result = subprocess.run(
-            [
-                executable,
-                "-p",
-                "--model",
-                model,
-                "--tools",
-                ",".join(tools),
-                "--allowedTools",
-                *allowed_tools,
-                "--permission-mode",
-                "dontAsk",
-                "--strict-mcp-config",
-                "--no-session-persistence",
-                "--output-format",
-                "json",
-                "--json-schema",
-                json.dumps(schema),
-            ],
-            input=prompt,
-            cwd=workdir,
-            env=claude_environment() if env is None else env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
+        try:
+            result = subprocess.run(
+                [
+                    executable,
+                    "-p",
+                    "--model",
+                    model,
+                    "--tools",
+                    ",".join(tools),
+                    "--allowedTools",
+                    *allowed_tools,
+                    "--permission-mode",
+                    "dontAsk",
+                    "--strict-mcp-config",
+                    "--no-session-persistence",
+                    "--output-format",
+                    "json",
+                    "--json-schema",
+                    json.dumps(schema),
+                ],
+                input=prompt,
+                cwd=workdir,
+                env=environment,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ClaudeCodeError(f"failed ({type(exc).__name__})") from None
+        finally:
+            remove_run_folder(workdir)
+        printed = printed_result(result.stdout)
+        answer = _answer(printed, result)
+    except ClaudeCodeError as error:
+        record_run(
+            job,
+            model,
+            environment,
+            printed,
+            ok=False,
+            limited=isinstance(error, ClaudeLimited),
+            started=started,
         )
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise ClaudeCodeError(f"failed ({type(exc).__name__})") from None
-    finally:
-        remove_run_folder(workdir)
-    # Claude Code prints its result as JSON even when the run failed.
+        raise
+    record_run(job, model, environment, printed, ok=True, started=started)
+    return answer
+
+
+def printed_result(stdout: str) -> dict[str, Any]:
+    """What Claude Code printed with ``--output-format json``, even for a failed run;
+    empty when it printed nothing readable."""
     try:
-        printed = json.loads(result.stdout)
+        printed = json.loads(stdout)
     except ValueError:
-        printed = None
-    if not isinstance(printed, dict):
-        printed = {}
+        return {}
+    return printed if isinstance(printed, dict) else {}
+
+
+def _answer(printed: dict[str, Any], result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
     if printed.get("api_error_status") == 429:
         raise ClaudeLimited(f"hit Claude's usage limit ({printed.get('result') or ''})")
     detail = f"{printed.get('subtype') or ''} {printed.get('result') or ''} {result.stderr[-1000:]}"
@@ -107,6 +147,92 @@ def run_agent(
     if not isinstance(answer, dict):
         raise ClaudeCodeError("gave no answer", detail.strip())
     return answer
+
+
+def run_line(
+    job: str,
+    model: str,
+    env: Mapping[str, str],
+    printed: Mapping[str, Any],
+    *,
+    ok: bool,
+    limited: bool,
+    elapsed_ms: int,
+    now: datetime,
+) -> dict[str, Any]:
+    """The run log's line for one run: only numbers and names, never what the agent read
+    or said. Claude Code's own duration when it printed one, otherwise the wall time."""
+    usage = printed.get("usage")
+    usage = usage if isinstance(usage, dict) else {}
+    config_dir = env.get("CLAUDE_CONFIG_DIR")
+    home = str(Path.home())
+    if config_dir is None:
+        config_dir = "default"
+    elif config_dir.startswith(home):
+        config_dir = "~" + config_dir[len(home) :]
+    line: dict[str, Any] = {
+        "at": now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "job": job,
+        "model": model,
+        "config_dir": config_dir,
+        "cost_usd": printed.get("total_cost_usd"),
+        "input_tokens": usage.get("input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+        "cache_creation_input_tokens": usage.get("cache_creation_input_tokens"),
+        "cache_read_input_tokens": usage.get("cache_read_input_tokens"),
+        "num_turns": printed.get("num_turns"),
+        "duration_ms": printed.get("duration_ms") or elapsed_ms,
+        "ok": ok,
+    }
+    if limited:
+        line["limited"] = True
+    return line
+
+
+def record_run(
+    job: str,
+    model: str,
+    env: Mapping[str, str],
+    printed: Mapping[str, Any],
+    *,
+    ok: bool,
+    started: float,
+    limited: bool = False,
+) -> None:
+    """Append one run's line to today's file in ``RUNS_DIR``; never fails the run."""
+    try:
+        line = run_line(
+            job,
+            model,
+            env,
+            printed,
+            ok=ok,
+            limited=limited,
+            elapsed_ms=round((time.monotonic() - started) * 1000),
+            now=datetime.now(timezone.utc),
+        )
+        append_run(RUNS_DIR, date.today(), line)
+    except Exception as exc:  # noqa: BLE001 - the log must never break a run
+        log.warning("Could not write the Claude run log (%s)", type(exc).__name__)
+
+
+def append_run(directory: Path, today: date, line: Mapping[str, Any]) -> None:
+    """Append ``line`` to ``<directory>/<today>.jsonl``; the first line of a day also
+    deletes the day files older than ``CLAUDE_RUNS_KEEP_DAYS``."""
+    path = directory / f"{today.isoformat()}.jsonl"
+    new_day = not path.exists()
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with path.open("a") as file:
+        file.write(json.dumps(line) + "\n")
+    if new_day:
+        oldest = today - timedelta(days=CLAUDE_RUNS_KEEP_DAYS)
+        for old in directory.glob("*.jsonl"):
+            try:
+                day = date.fromisoformat(old.stem)
+            except ValueError:
+                continue
+            if day < oldest:
+                old.unlink(missing_ok=True)
 
 
 def claude_environment() -> dict[str, str]:

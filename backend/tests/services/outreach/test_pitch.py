@@ -120,7 +120,8 @@ def test_every_lead_gets_one_hook_style_and_keeps_it():
 def test_claude_reads_the_club_from_a_file_with_read_only_tools(monkeypatch):
     seen = {}
 
-    def run_agent(prompt, *, workdir, model, tools, allowed_tools, schema, timeout):
+    def run_agent(prompt, *, job, workdir, model, tools, allowed_tools, schema, timeout):
+        assert job == "outreach-pitch"
         seen["club"] = json.loads((Path(workdir) / "club.json").read_text())
         seen["tools"] = (tools, allowed_tools, model)
         return _fit()

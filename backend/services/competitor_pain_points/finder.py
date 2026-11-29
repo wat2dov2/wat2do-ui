@@ -123,6 +123,7 @@ def find(
             (Path(workdir) / "posts.json").write_text(json.dumps(posts, ensure_ascii=False))
         answer = run_agent(
             _prompt(competitor, lane, known),
+            job="competitor-finder",
             workdir=workdir,
             model=CONTROL.model,
             tools=tools,

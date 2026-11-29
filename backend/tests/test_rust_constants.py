@@ -56,6 +56,7 @@ from core.constants import (
     NOTIFICATION_TYPES,
     REPORT_STATUSES,
 )
+from core.constants.claude import CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS
 from core.constants.positions import (
     MAX_POSITION_DESCRIPTION_LENGTH,
     MAX_POSITION_DETAIL_LENGTH,
@@ -157,6 +158,11 @@ def test_notification_types_and_statuses_match():
 def test_follow_sources_match():
     assert _rust_value("FOLLOW_SOURCE_CRAWL") == f'"{FOLLOW_SOURCE_CRAWL}"'
     assert _rust_value("FOLLOW_SOURCE_DIRECTORY") == f'"{FOLLOW_SOURCE_DIRECTORY}"'
+
+
+def test_claude_run_log_matches():
+    assert _rust_value("CLAUDE_RUNS_DIRECTORY") == f'"{CLAUDE_RUNS_DIRECTORY}"'
+    assert int(_rust_value("CLAUDE_RUNS_KEEP_DAYS")) == CLAUDE_RUNS_KEEP_DAYS
 
 
 def test_event_and_filter_limits_match():

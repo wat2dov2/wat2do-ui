@@ -12,6 +12,9 @@ fixes what it can and writes ``~/Desktop/wat2do-reports/health-<date>.html``;
 every day at ``controlbox/maintenance.json`` ``agent_hour``. ``sweep-coverage`` shows,
 day by day, how many of the posts Instagram's notifications brought the logged-out post
 sweep had found (``services/maintenance/coverage.py``); ``--json`` for the dashboard.
+``claude-usage`` adds up the Claude run log (``~/.local/state/wat2do/claude-runs``) by
+day and job: runs, failures, usage-limit refusals, cost and tokens
+(``services/maintenance/claude_usage.py``).
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ import argparse
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
@@ -28,7 +31,8 @@ sys.path.insert(0, str(BACKEND_DIRECTORY))
 
 from core.controlbox import controlbox  # noqa: E402
 from core.launch_agents import CLAUDE_CODE_PATH, install_launch_agent  # noqa: E402
-from services.maintenance import coverage, readings, watchdog  # noqa: E402
+from services import claude_code  # noqa: E402
+from services.maintenance import claude_usage, coverage, readings, watchdog  # noqa: E402
 
 logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
 
@@ -76,7 +80,20 @@ def main() -> int:
     sweep = commands.add_parser("sweep-coverage", help="The post sweep against digests, by day")
     sweep.add_argument("--days", type=int, default=8, help="Days back, today included")
     sweep.add_argument("--json", action="store_true", help="Machine-readable, for the dashboard")
+    usage = commands.add_parser("claude-usage", help="Claude runs, cost and tokens by day and job")
+    usage.add_argument("--days", type=int, default=7, help="Days back, today included")
+    usage.add_argument("--json", action="store_true", help="Machine-readable")
     args = parser.parse_args()
+    if args.command == "claude-usage":
+        days = max(1, args.days)
+        rows = claude_usage.summarize(
+            claude_usage.read_runs(claude_code.RUNS_DIR, date.today(), days)
+        )
+        if args.json:
+            print(json.dumps({"days": rows, "jobs": claude_usage.totals(rows)}))
+        else:
+            print(claude_usage.table(rows, days))
+        return 0
     if args.command == "sweep-coverage":
         context = readings.Context(CONTROL, {}, datetime.now(timezone.utc))
         days = readings.sweep_coverage(context, max(1, args.days))

@@ -358,6 +358,7 @@ async fn draw_once(event: &Waiting, feedback: Option<&str>) -> Result<Drawn> {
         workdir.path(),
         Agent {
             name: "Title SVG agent",
+            job: "title-svg",
             model: &INGESTION.model,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

@@ -149,6 +149,7 @@ def _ask(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
                     "confusable_schools": CONTROL.confusable_schools.get(school, "none known"),
                 },
             ),
+            job="follow-scorer",
             workdir=workdir,
             model=CONTROL.model,
             tools=("Read",),

@@ -114,3 +114,9 @@ pub const MAX_EVENT_PRICE: f64 = 100_000.0;
 pub const MAX_STATUS_FILTER_LENGTH: usize = 30;
 /// `MAX_EVENT_DATA_BYTES`: a submitted event's size as compact JSON.
 pub const MAX_EVENT_DATA_BYTES: usize = 32_000;
+
+/// `core.constants.claude.CLAUDE_RUNS_DIRECTORY`: the run log's folder under the home folder.
+pub const CLAUDE_RUNS_DIRECTORY: &str = ".local/state/wat2do/claude-runs";
+
+/// `core.constants.claude.CLAUDE_RUNS_KEEP_DAYS`: day files older than this are deleted.
+pub const CLAUDE_RUNS_KEEP_DAYS: i64 = 30;

@@ -4,25 +4,35 @@
 //! a JSON schema the answer must match. Claude Code's folder for the run under
 //! `~/.claude/projects` is removed afterwards. A run Claude turns away because
 //! the account's usage limit is reached fails with [`Limited`].
+//!
+//! Every run appends one line of numbers (job, model, login, cost, tokens, turns,
+//! duration, outcome; never the prompt or answer) to
+//! `~/.local/state/wat2do/claude-runs/<local date>.jsonl`, the log Python's runs
+//! share and `maintain_wat2do.py claude-usage` adds up.
 
 use std::collections::HashMap;
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{ExitStatus, Stdio};
 use std::sync::LazyLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow, bail};
-use chrono::{DateTime, Datelike, NaiveDate, NaiveTime, TimeDelta, TimeZone, Utc};
+use chrono::{DateTime, Datelike, Local, NaiveDate, NaiveTime, TimeDelta, TimeZone, Utc};
 use regex::Regex;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
+use crate::constants::{CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS};
+use crate::launch_agents::home;
 use crate::time_zones::Tz;
 
 pub struct Agent<'a> {
     /// Names the agent in its errors, such as "Ingestion agent".
     pub name: &'static str,
+    /// Names the agent in the run log, such as "ingestion".
+    pub job: &'static str,
     pub model: &'a str,
     pub tools: &'a [&'a str],
     pub allowed_tools: &'a [&'a str],
@@ -66,6 +76,32 @@ pub async fn run_agent(
 }
 
 async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<Map<String, Value>> {
+    let started = Instant::now();
+    let (result, printed) = match launch(prompt, workdir, agent).await {
+        Ok((status, printed)) => (answer(agent.name, status, &printed), printed),
+        Err(error) => (Err(error), Value::Null),
+    };
+    let limited = result
+        .as_ref()
+        .is_err_and(|error| error.downcast_ref::<Limited>().is_some());
+    let line = run_line(
+        agent,
+        &printed,
+        result.is_ok(),
+        limited,
+        started.elapsed(),
+        Utc::now(),
+    );
+    record_run(
+        &home().join(CLAUDE_RUNS_DIRECTORY),
+        Local::now().date_naive(),
+        &line,
+    );
+    result
+}
+
+/// Start Claude Code, hand it the prompt and wait for what it prints.
+async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(ExitStatus, Value)> {
     let name = agent.name;
     let failed = |error: std::io::Error| anyhow!("{name} failed ({})", error.kind());
     let mut child = Command::new("claude")
@@ -96,19 +132,108 @@ async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<Map<Stri
         .map_err(|_| anyhow!("{name} failed (timed out)"))?
         .map_err(failed)?;
     // Claude Code prints its result as JSON even when the run failed.
-    let answer: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
-    if let Some(limited) = limited(name, &answer, Utc::now()) {
+    let printed = serde_json::from_slice(&output.stdout).unwrap_or_default();
+    Ok((output.status, printed))
+}
+
+/// The schema-shaped answer in what Claude Code printed, or why there is none.
+fn answer(name: &'static str, status: ExitStatus, printed: &Value) -> Result<Map<String, Value>> {
+    if let Some(limited) = limited(name, printed, Utc::now()) {
         return Err(limited.into());
     }
-    if !output.status.success() {
-        bail!(
-            "{name} failed (exit {})",
-            output.status.code().unwrap_or(-1)
-        );
+    if !status.success() {
+        bail!("{name} failed (exit {})", status.code().unwrap_or(-1));
     }
-    match answer.get("structured_output") {
+    match printed.get("structured_output") {
         Some(Value::Object(answer)) => Ok(answer.clone()),
         _ => bail!("{name} gave no answer"),
+    }
+}
+
+/// The run log's line for one run: only numbers and names, never what the agent read
+/// or said. Claude Code's own duration when it printed one, otherwise the wall time.
+fn run_line(
+    agent: &Agent<'_>,
+    printed: &Value,
+    ok: bool,
+    limited: bool,
+    elapsed: Duration,
+    now: DateTime<Utc>,
+) -> Value {
+    let usage = |name: &str| {
+        printed
+            .pointer(&format!("/usage/{name}"))
+            .and_then(Value::as_u64)
+    };
+    let config_dir = match agent.env.get("CLAUDE_CONFIG_DIR") {
+        Some(directory) => {
+            let home = home().to_string_lossy().into_owned();
+            match directory.strip_prefix(&home) {
+                Some(rest) if !home.is_empty() => format!("~{rest}"),
+                _ => directory.clone(),
+            }
+        }
+        None => "default".to_owned(),
+    };
+    let mut line = json!({
+        "at": now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "job": agent.job,
+        "model": agent.model,
+        "config_dir": config_dir,
+        "cost_usd": printed.get("total_cost_usd").and_then(Value::as_f64),
+        "input_tokens": usage("input_tokens"),
+        "output_tokens": usage("output_tokens"),
+        "cache_creation_input_tokens": usage("cache_creation_input_tokens"),
+        "cache_read_input_tokens": usage("cache_read_input_tokens"),
+        "num_turns": printed.get("num_turns").and_then(Value::as_u64),
+        "duration_ms": printed
+            .get("duration_ms")
+            .and_then(Value::as_u64)
+            .unwrap_or(elapsed.as_millis() as u64),
+        "ok": ok,
+    });
+    if limited {
+        line["limited"] = Value::Bool(true);
+    }
+    line
+}
+
+/// Append one line to `<directory>/<today>.jsonl`. The first line of a day also
+/// deletes the day files older than `CLAUDE_RUNS_KEEP_DAYS`. Never fails the run:
+/// a log that cannot be written only warns.
+fn record_run(directory: &Path, today: NaiveDate, line: &Value) {
+    let path = directory.join(format!("{today}.jsonl"));
+    let new_day = !path.exists();
+    let written = std::fs::create_dir_all(directory).and_then(|()| {
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)?;
+        writeln!(file, "{line}")
+    });
+    if let Err(error) = written {
+        tracing::warn!("Could not write {}: {error}", path.display());
+        return;
+    }
+    if new_day {
+        prune_runs(directory, today);
+    }
+}
+
+/// Delete the day files more than `CLAUDE_RUNS_KEEP_DAYS` before `today`.
+fn prune_runs(directory: &Path, today: NaiveDate) {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return;
+    };
+    let oldest = today - TimeDelta::days(CLAUDE_RUNS_KEEP_DAYS);
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let day = name
+            .strip_suffix(".jsonl")
+            .and_then(|day| day.parse::<NaiveDate>().ok());
+        if day.is_some_and(|day| day < oldest) {
+            let _ = std::fs::remove_file(entry.path());
+        }
     }
 }
 
@@ -237,10 +362,14 @@ pub fn remove_leftovers(prefix: &str) {
 
 #[cfg(test)]
 mod tests {
-    use chrono::{DateTime, Utc};
-    use serde_json::json;
+    use std::collections::HashMap;
+    use std::time::Duration;
 
-    use super::{limited, reset_time};
+    use chrono::{DateTime, NaiveDate, Utc};
+    use serde_json::{Value, json};
+
+    use super::{Agent, limited, record_run, reset_time, run_line};
+    use crate::launch_agents::home;
 
     fn at(text: &str) -> DateTime<Utc> {
         text.parse().unwrap()
@@ -348,5 +477,148 @@ mod tests {
                 "{message}"
             );
         }
+    }
+
+    fn agent<'a>(schema: &'a Value, env: HashMap<String, String>) -> Agent<'a> {
+        Agent {
+            name: "Ingestion agent",
+            job: "ingestion",
+            model: "claude-haiku-5-5",
+            tools: &[],
+            allowed_tools: &[],
+            schema,
+            timeout: Duration::from_secs(60),
+            env,
+        }
+    }
+
+    #[test]
+    fn a_run_line_keeps_the_numbers_and_never_the_words() {
+        let schema = json!({});
+        let env = HashMap::from([(
+            "CLAUDE_CONFIG_DIR".to_owned(),
+            format!("{}/.claude-second", home().display()),
+        )]);
+        // The shape Claude Code prints with --output-format json.
+        let printed = json!({
+            "type": "result",
+            "is_error": false,
+            "result": "Saved the event from the caption",
+            "structured_output": {"outcome": "created"},
+            "total_cost_usd": 0.0421,
+            "num_turns": 7,
+            "duration_ms": 18_250,
+            "usage": {
+                "input_tokens": 12,
+                "output_tokens": 840,
+                "cache_creation_input_tokens": 9_100,
+                "cache_read_input_tokens": 51_000,
+            },
+            "modelUsage": {"claude-haiku-5-5": {"costUSD": 0.0421}},
+        });
+        let line = run_line(
+            &agent(&schema, env),
+            &printed,
+            true,
+            false,
+            Duration::from_secs(19),
+            at("2026-11-29T15:04:05.678Z"),
+        );
+        assert_eq!(
+            line,
+            json!({
+                "at": "2026-11-29T15:04:05Z",
+                "job": "ingestion",
+                "model": "claude-haiku-5-5",
+                "config_dir": "~/.claude-second",
+                "cost_usd": 0.0421,
+                "input_tokens": 12,
+                "output_tokens": 840,
+                "cache_creation_input_tokens": 9_100,
+                "cache_read_input_tokens": 51_000,
+                "num_turns": 7,
+                "duration_ms": 18_250,
+                "ok": true,
+            })
+        );
+    }
+
+    #[test]
+    fn a_run_that_printed_nothing_logs_its_wall_time_and_a_limit_is_marked() {
+        let schema = json!({});
+        let silent = run_line(
+            &agent(&schema, HashMap::new()),
+            &Value::Null,
+            false,
+            false,
+            Duration::from_millis(600_000),
+            at("2026-11-29T15:04:05Z"),
+        );
+        assert_eq!(silent["config_dir"], "default");
+        assert_eq!(silent["duration_ms"], 600_000);
+        assert_eq!(silent["cost_usd"], Value::Null);
+        assert_eq!(silent["ok"], false);
+        assert!(silent.get("limited").is_none());
+        let turned_away = json!({"api_error_status": 429, "total_cost_usd": 0, "num_turns": 1});
+        let limited = run_line(
+            &agent(&schema, HashMap::new()),
+            &turned_away,
+            false,
+            true,
+            Duration::from_secs(1),
+            at("2026-11-29T15:04:05Z"),
+        );
+        assert_eq!(limited["limited"], true);
+        assert_eq!(limited["cost_usd"], 0.0);
+    }
+
+    #[test]
+    fn runs_append_to_the_day_file_and_a_new_day_prunes_old_ones() {
+        let directory = tempfile::tempdir().unwrap();
+        let runs = directory.path().join("claude-runs");
+        let day = |text: &str| text.parse::<NaiveDate>().unwrap();
+        record_run(&runs, day("2026-10-01"), &json!({"job": "old"}));
+        record_run(&runs, day("2026-10-30"), &json!({"job": "kept"}));
+        std::fs::write(runs.join("notes.txt"), "not a day file").unwrap();
+        record_run(
+            &runs,
+            day("2026-11-29"),
+            &json!({"job": "ingestion", "ok": true}),
+        );
+        record_run(
+            &runs,
+            day("2026-11-29"),
+            &json!({"job": "directory", "ok": false}),
+        );
+        let mut names: Vec<String> = std::fs::read_dir(&runs)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        assert_eq!(names, ["2026-10-30.jsonl", "2026-11-29.jsonl", "notes.txt"]);
+        let lines: Vec<Value> = std::fs::read_to_string(runs.join("2026-11-29.jsonl"))
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(
+            lines,
+            [
+                json!({"job": "ingestion", "ok": true}),
+                json!({"job": "directory", "ok": false})
+            ]
+        );
+    }
+
+    #[test]
+    fn a_run_log_that_cannot_be_written_is_ignored() {
+        let directory = tempfile::tempdir().unwrap();
+        let blocked = directory.path().join("file");
+        std::fs::write(&blocked, "").unwrap();
+        record_run(
+            &blocked.join("claude-runs"),
+            "2026-11-29".parse().unwrap(),
+            &json!({"job": "ingestion"}),
+        );
     }
 }

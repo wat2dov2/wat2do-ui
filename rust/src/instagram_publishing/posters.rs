@@ -173,6 +173,7 @@ async fn judge(posters: &[&Poster]) -> Result<Vec<Verdict>> {
         workdir.path(),
         Agent {
             name: "Instagram poster check agent",
+            job: "poster-check",
             model: &INSTAGRAM_PUBLISHING.draft_audit_model,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

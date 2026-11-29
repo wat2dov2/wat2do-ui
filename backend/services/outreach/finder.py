@@ -144,6 +144,7 @@ def research(club: dict[str, Any]) -> FoundClubEmail | None:
     try:
         answer = run_agent(
             _prompt(club),
+            job="outreach-finder",
             workdir=workdir,
             model=CONTROL.model,
             tools=_TOOLS,

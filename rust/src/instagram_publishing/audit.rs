@@ -265,6 +265,7 @@ pub async fn judge(school: &str, cover_body: &str, slides: &[Slide]) -> Result<J
         workdir.path(),
         Agent {
             name: "Instagram draft audit agent",
+            job: "draft-audit",
             model: &INSTAGRAM_PUBLISHING.draft_audit_model,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

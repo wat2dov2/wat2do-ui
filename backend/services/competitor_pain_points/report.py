@@ -139,6 +139,7 @@ def write_daily_report() -> DailyReport | None:
         _write_inputs(Path(workdir), complaints, backlog, past)
         answer = run_agent(
             _prompt(len(complaints)),
+            job="competitor-report",
             workdir=workdir,
             model=CONTROL.report_model,
             tools=("Read", "Grep", "Glob"),

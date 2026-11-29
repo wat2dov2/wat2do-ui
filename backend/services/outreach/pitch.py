@@ -93,6 +93,7 @@ def pitch(lead: dict[str, Any]) -> Pitch | None:
         (Path(workdir) / "club.json").write_text(json.dumps(_club(lead), ensure_ascii=False))
         answer = run_agent(
             _prompt(lead),
+            job="outreach-pitch",
             workdir=workdir,
             model=CONTROL.pitch_model,
             tools=_TOOLS,

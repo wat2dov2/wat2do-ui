@@ -98,6 +98,7 @@ def _run_locked(*, dry_run: bool) -> dict[str, Any]:
     try:
         answer = run_agent(
             render_prompt("maintenance/prompt.md", values),
+            job="maintenance-agent",
             workdir=workdir,
             model=CONTROL.model,
             tools=tools,

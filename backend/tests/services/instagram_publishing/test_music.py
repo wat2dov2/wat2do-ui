@@ -63,6 +63,9 @@ def database(monkeypatch):
     calls = []
     # The tests pick songs from these rows, whatever override the control box has today.
     _override(monkeypatch, [])
+    # A first try asks Claude for a GIF scene on a background thread, which would run the
+    # real Claude Code (on the Mac) and outlive the test; tests of the GIF stub it again.
+    monkeypatch.setattr(music, "gif_comment", lambda _batch_id: None)
     monkeypatch.setattr(
         music,
         "get_sb",
