@@ -76,7 +76,7 @@ function FeaturedRow({ events, onEventClick }: FeaturedRowProps) {
 
 /**
  * The topic rows under the new row, top to bottom, each titled with the quick
- * filter that finds the same events: For career, For competition, Free food.
+ * filter that finds the same events: For career, Competitions, Free food.
  */
 const TOPIC_ROWS = [
   { key: "career", labelKey: "filters.employersOnCampus" },

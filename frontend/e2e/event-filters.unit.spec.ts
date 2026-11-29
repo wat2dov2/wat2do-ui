@@ -569,7 +569,7 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
-test("shared quick-filter order puts Free food, For competition, Featured, New and For career right after Going, then the rest", () => {
+test("shared quick-filter order puts Free food, Competitions, Featured, New and For career right after Going, then the rest", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
     "going",
     "freeFoodOnCampus",
