@@ -5,8 +5,8 @@
     {"lanes": 5, "read_delay_seconds": 12},
     {"lanes": 6, "read_delay_seconds": 12}
   ],
-  "start_step": 1,
-  "max_reads_per_minute": 20,
+  "start_step": 2,
+  "max_reads_per_minute": 25,
   "spike_refusals": 3,
   "spike_hours": 6,
   "calm_hours": 3,

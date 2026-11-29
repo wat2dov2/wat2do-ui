@@ -425,7 +425,7 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
     sweep = controlbox.post_sweep
     assert sweep.schedule[0].newest_post_within_days == 7
     assert sweep.schedule[0].read_every_hours == 12
-    assert sweep.max_reads_per_minute <= 20
+    assert sweep.max_reads_per_minute <= 25
     assert sweep.start_step < len(sweep.steps)
 
 

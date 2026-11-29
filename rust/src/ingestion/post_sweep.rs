@@ -1081,7 +1081,8 @@ mod tests {
             assert!(ramp.steps.iter().all(|step| step.lanes <= MAX_LANES));
             assert!(ramp.start_step <= ramp.top());
         }
-        assert!(day().start_gap() >= Duration::from_secs(3));
+        // Tony 2026-11-29: every club read daily at an even pace, at most 25 a minute.
+        assert!(day().start_gap() >= Duration::from_millis(2_400));
         assert!(night().start_gap() >= Duration::from_secs(1));
     }
 
