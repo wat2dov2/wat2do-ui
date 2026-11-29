@@ -20,5 +20,21 @@
   "dormant_read_every_hours": 168,
   "failed_retry_hours": 3,
   "min_post_days": 2,
-  "max_post_days": 7
+  "max_post_days": 7,
+  "night": {
+    "enabled": true,
+    "start": "23:00",
+    "end": "08:30",
+    "steps": [
+      {"lanes": 6, "read_delay_seconds": 12},
+      {"lanes": 8, "read_delay_seconds": 12},
+      {"lanes": 10, "read_delay_seconds": 12},
+      {"lanes": 12, "read_delay_seconds": 12},
+      {"lanes": 14, "read_delay_seconds": 10}
+    ],
+    "start_step": 3,
+    "max_reads_per_minute": 45,
+    "calm_hours": 1,
+    "unknown_after_tiers": 2
+  }
 }

@@ -36,12 +36,13 @@ from services.claude_code import (
 )
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
-from services.maintenance import coverage
+from services.maintenance import coverage, night_sweep
 
 TORONTO = ZoneInfo("America/Toronto")
 STATE = Path.home() / ".local/state/wat2do"
 BROWSER_STATE = STATE / "instagram-browser"
 NOTIFICATION_LOG = STATE / "notification-log"
+NIGHT_SWEEP_LOG = STATE / "ingestion/night-sweep.jsonl"
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 # A Following read Instagram refused, as the Lightpanda lane logs it (the messages in
 # rust/src/instagram_notifications/browser_following.rs).
@@ -326,7 +327,15 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     if state is not None and "step" not in state:
         state = None  # written by a processor from before the step ramp
     steps = controlbox.post_sweep.steps
+    night = (state or {}).get("night")
+    night_control = controlbox.post_sweep.night
+    if night and night_control is not None:
+        # Inside the night window the lanes walk the night's ramp.
+        steps = night_control.steps
+        state = {**state, "step": night["step"]}
     step = steps[min(state["step"], len(steps) - 1)] if state else None
+    reading["night_open"] = bool(night)
+    reading["last_night"] = last_night_summary()
     reading["step"] = state["step"] if state else None
     reading["lanes"] = step.lanes if step else None
     reading["read_delay_seconds"] = step.read_delay_seconds if step else None
@@ -335,6 +344,24 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     )
     reading["digests_off"] = controlbox.instagram_digest.sweep_replaces_digests
     return reading
+
+
+def last_night_summary() -> str | None:
+    """The newest night pass report's line (`maintain_wat2do.py sweep-night-report`)."""
+    try:
+        lines = NIGHT_SWEEP_LOG.read_text(encoding="utf-8").strip().splitlines()
+        return night_sweep.summary(json.loads(lines[-1])) if lines else None
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def night_sweep_answer(context: Context, start: datetime, end: datetime) -> dict[str, Any]:
+    """`night_sweep.sql` for one night window, on its own read-only session."""
+    return _query(
+        "select json_build_object('read_only', current_setting('default_transaction_read_only'),"
+        f" 'night', {night_sweep.sql(start, end)})",
+        context,
+    )["night"]
 
 
 def sweep_coverage(context: Context, days: int) -> list[dict[str, Any]]:

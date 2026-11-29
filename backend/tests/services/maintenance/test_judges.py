@@ -209,10 +209,13 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         json.dumps({"step": 99, "changed_at": 0, "refusals": [day_ago - 60, day_ago + 60]})
     )
     context = SimpleNamespace(now=NOW)
+    monkeypatch.setattr(readings, "NIGHT_SWEEP_LOG", tmp_path / "none.jsonl")
     reading = readings.post_sweep({"post_sweep": {"reads_hour": 5}}, context)
     top = controlbox.post_sweep.steps[-1]
     assert reading == {
         "reads_hour": 5,
+        "night_open": False,
+        "last_night": None,
         "step": 99,
         "lanes": top.lanes,
         "read_delay_seconds": top.read_delay_seconds,
@@ -794,3 +797,40 @@ def test_post_sweep_state_from_before_the_step_ramp_reads_as_none(tmp_path, monk
     )
     reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW))
     assert (reading["step"], reading["lanes"], reading["refusals_day"]) == (None, None, None)
+
+
+def test_inside_the_night_window_the_post_sweep_reads_the_nights_step_and_last_night(
+    tmp_path, monkeypatch
+):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    monkeypatch.setattr(readings, "NIGHT_SWEEP_LOG", tmp_path / "night-sweep.jsonl")
+    (tmp_path / "ingestion").mkdir()
+    night = {"started_at": 0, "ends_at": 1, "step": 3, "changed_at": 0}
+    (tmp_path / "ingestion/post_sweep.json").write_text(
+        json.dumps({"step": 1, "changed_at": 0, "refusals": [], "night": night})
+    )
+    report = {
+        "morning": "2026-11-30",
+        "final": True,
+        "followed": 100,
+        "read": 99,
+        "share": 0.99,
+        "refusals": 0,
+        "reads_per_minute": 41.5,
+        "posts_queued": 30,
+        "below_target": ["upenn"],
+    }
+    (tmp_path / "night-sweep.jsonl").write_text(json.dumps(report) + "\n")
+    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW))
+    nightly = controlbox.post_sweep.night.steps[3]
+    assert reading["night_open"] is True
+    assert (reading["lanes"], reading["read_delay_seconds"]) == (
+        nightly.lanes,
+        nightly.read_delay_seconds,
+    )
+    assert reading["last_night"].startswith("night pass 2026-11-30: 99 of 100")
+    check = _post_sweep(night_open=True, last_night=reading["last_night"])
+    assert "night step 1" in check.summary
+    assert "under 95%: upenn" in check.summary

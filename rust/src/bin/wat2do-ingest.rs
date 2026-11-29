@@ -10,7 +10,7 @@ use clap::{Parser, Subcommand};
 use serde::Serialize;
 use wat2do::ingestion::processor::process_queue;
 use wat2do::ingestion::stop::Stop;
-use wat2do::ingestion::{directories, items, schedule};
+use wat2do::ingestion::{directories, items, post_sweep, schedule};
 
 #[derive(Parser)]
 #[command(about = "Turn queued sources into events and positions")]
@@ -38,6 +38,9 @@ enum Command {
     },
     /// Show queue counts
     Status,
+    /// Show the post sweep's night pass plan (read only): school order, handles per tier
+    /// and the estimated finish, for the window open now or the next one
+    SweepNightPlan,
     /// Install both macOS LaunchAgents
     InstallSchedule,
 }
@@ -86,6 +89,30 @@ async fn main() -> anyhow::Result<()> {
         Command::Status => {
             let pool = wat2do::db::connect(2).await?;
             print_json(&items::counts(&pool).await?)
+        }
+        Command::SweepNightPlan => {
+            let pool = wat2do::db::connect(1).await?;
+            let control = wat2do::controlbox::post_sweep();
+            let night = control
+                .night
+                .as_ref()
+                .ok_or_else(|| anyhow::anyhow!("post_sweep.json has no night pass"))?;
+            let (start, end) = post_sweep::coming_night(night, chrono::Utc::now())
+                .ok_or_else(|| anyhow::anyhow!("the night window could not be read"))?;
+            let rows = post_sweep::night_plan(&pool, start).await?;
+            let days: Vec<i64> = control
+                .schedule
+                .iter()
+                .map(|tier| tier.newest_post_within_days)
+                .collect();
+            let names = post_sweep::night_tier_names(&days, night.unknown_after_tiers);
+            let ramp = post_sweep::Ramp::night(&control, night);
+            let rate = ramp.reads_per_minute(ramp.start_step);
+            println!(
+                "{}",
+                post_sweep::night_plan_report(&rows, &names, start, end, rate)
+            );
+            Ok(())
         }
         Command::InstallSchedule => schedule::install_schedule(&schedule::launchctl()?),
     }

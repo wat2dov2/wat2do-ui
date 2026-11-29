@@ -429,6 +429,17 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
     assert sweep.start_step < len(sweep.steps)
 
 
+def test_the_night_pass_reads_every_followed_club_before_the_morning_carousels() -> None:
+    night = controlbox.post_sweep.night
+    assert night is not None and night.enabled
+    assert (night.start, night.end) == ("23:00", "08:30")
+    step = night.steps[night.start_step]
+    # A Lightpanda render takes about 5 s: about 42 reads a minute, 20,800 handles in 9.5 h.
+    rate = min(step.lanes * 60 / (5 + step.read_delay_seconds), night.max_reads_per_minute)
+    assert rate * 60 * 9.5 >= 20_800
+    assert night.max_reads_per_minute <= 45
+
+
 @pytest.mark.parametrize(
     ("patch", "message"),
     [
@@ -455,11 +466,32 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
         ),
         ({"min_post_days": 9, "max_post_days": 7}, "window minimum"),
         ({"dormant_read_every_hours": 96}, "less often"),
-        ({"steps": [{"lanes": 9, "read_delay_seconds": 20}], "start_step": 0}, "lanes"),
+        ({"steps": [{"lanes": 17, "read_delay_seconds": 20}], "start_step": 0}, "lanes"),
+        ({"night": {"start": "23:00", "end": "23:00"}}, "must not start when it ends"),
+        ({"night": {"start": "25:00"}}, "start"),
+        ({"night": {"start_step": 9}}, "start on one of its steps"),
+        (
+            {
+                "night": {
+                    "steps": [
+                        {"lanes": 12, "read_delay_seconds": 12},
+                        {"lanes": 8, "read_delay_seconds": 12},
+                    ],
+                    "start_step": 0,
+                }
+            },
+            "at least as fast",
+        ),
     ],
 )
 def test_invalid_post_sweep_controls_are_rejected(tmp_path: Path, patch, message) -> None:
-    path = _write_control(tmp_path, "post_sweep", lambda payload: payload.update(patch))
+    def change(payload: dict) -> None:
+        night = patch.get("night")
+        payload.update({key: value for key, value in patch.items() if key != "night"})
+        if night is not None:
+            payload["night"] = {**payload["night"], **night}
+
+    path = _write_control(tmp_path, "post_sweep", change)
 
     with pytest.raises(ValidationError, match=message):
         load_controlbox(path)

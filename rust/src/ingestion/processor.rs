@@ -37,7 +37,7 @@ use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
 use super::{agent, changes, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
-use crate::controlbox::{self, INGESTION};
+use crate::controlbox::INGESTION;
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -321,12 +321,12 @@ impl Processor {
     /// Read one followed club's profile that is due and queue its new posts
     /// (`post_sweep`); refused reads pause with post fetches.
     async fn sweep_next(&self, lane: usize) -> Result<bool> {
-        let step = {
+        let (step, gap) = {
             let mut lanes = self.post_sweep_lanes.lock().await;
             if let Err(error) = lanes.settle(epoch_seconds()) {
                 tracing::warn!("Post sweep lanes could not be saved ({error:#})");
             }
-            lanes.active()
+            (lanes.active(), lanes.start_gap())
         };
         if lane >= step.lanes {
             return Ok(false);
@@ -339,7 +339,6 @@ impl Processor {
             let Some(due) = sweep.take_next(&self.pool).await? else {
                 return Ok(false);
             };
-            let gap = post_sweep::start_gap(&controlbox::post_sweep());
             (due, sweep.reserve_start(std::time::Instant::now(), gap))
         };
         // Every lane together stays under the sweep's reads per minute.

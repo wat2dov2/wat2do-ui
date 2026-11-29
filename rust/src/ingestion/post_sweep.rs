@@ -34,24 +34,154 @@
 //! lane are kept a minute divided by `max_reads_per_minute` apart. Its state (the step,
 //! the last change, recent refusals) is kept in `post_sweep.json` in the ingestion state
 //! directory, where the watchdog reads it too.
+//!
+//! The night pass (`night`, 23:00 to 08:30 Toronto time today, Tony 2026-11-29: every
+//! followed club read every night before the 9 AM carousels): inside the window every
+//! followed handle not read since the window began is due whatever its schedule (a page
+//! that did not render still waits `failed_retry_hours`), school by school, the school
+//! whose wat2do account has the most followers first (latest
+//! `instagram_account_snapshots` row; a school with none goes last), and within a school
+//! by how recently a handle posts (the first `unknown_after_tiers` schedule tiers, then
+//! handles whose newest post is unknown, then the other tiers, then dormant ones), oldest
+//! read first. The lanes walk the night's own ramp under its own ceiling: each night
+//! starts on its `start_step`, steps down on the day's spike rule and up after the
+//! night's `calm_hours`. The day's step is kept as it was and resumes at the window's end,
+//! counting refusals only from then on. `night.enabled` false turns it off within seconds.
 
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use chrono::{DateTime, TimeDelta, Utc};
+use chrono::{DateTime, MappedLocalTime, NaiveDate, NaiveTime, TimeDelta, TimeZone, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::club_logos::normalize_handle;
 use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
 use super::items::{queue_instagram, shortcode};
-use crate::controlbox::{INGESTION, PostSweepControl, PostSweepStep, post_sweep as controls};
+use crate::controlbox::{
+    INGESTION, PostSweepControl, PostSweepNight, PostSweepStep, post_sweep as controls,
+};
+use crate::time_zones::Tz;
 
 /// The most lanes the processor starts for the sweep; a step's lanes past the current
-/// one's wait (`controlbox/post_sweep.json` `steps` allow at most this many).
-pub const MAX_LANES: usize = 8;
+/// one's wait (`controlbox/post_sweep.json` `steps` and `night.steps` allow at most this
+/// many).
+pub const MAX_LANES: usize = 16;
+
+/// About how long one Lightpanda profile render takes, for the night plan's estimate.
+pub const RENDER_SECONDS: f64 = 5.0;
+
+/// The night window `now` is in, as its start and end; None outside it or when the night
+/// pass is off. The window is Toronto wall-clock time and may wrap past midnight.
+pub fn night_window(
+    night: &PostSweepNight,
+    now: DateTime<Utc>,
+) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+    if !night.enabled {
+        return None;
+    }
+    let (start, end) = (clock(&night.start)?, clock(&night.end)?);
+    let today = now.with_timezone(&Tz::AMERICA_TORONTO).date_naive();
+    [today.pred_opt()?, today].into_iter().find_map(|day| {
+        let begins = toronto(day, start)?;
+        let ends = toronto(if end <= start { day.succ_opt()? } else { day }, end)?;
+        (begins <= now && now < ends).then_some((begins, ends))
+    })
+}
+
+/// The next night window that starts after `now` (or the one `now` is in), for the plan.
+pub fn coming_night(
+    night: &PostSweepNight,
+    now: DateTime<Utc>,
+) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+    let (start, end) = (clock(&night.start)?, clock(&night.end)?);
+    let today = now.with_timezone(&Tz::AMERICA_TORONTO).date_naive();
+    [today.pred_opt()?, today, today.succ_opt()?]
+        .into_iter()
+        .find_map(|day| {
+            let begins = toronto(day, start)?;
+            let ends = toronto(if end <= start { day.succ_opt()? } else { day }, end)?;
+            (now < ends).then_some((begins, ends))
+        })
+}
+
+/// "HH:MM".
+fn clock(text: &str) -> Option<NaiveTime> {
+    NaiveTime::parse_from_str(text, "%H:%M").ok()
+}
+
+/// A Toronto wall-clock time as an instant: in a fall-back fold the first of the two, in a
+/// spring-forward gap the hour after.
+fn toronto(day: NaiveDate, time: NaiveTime) -> Option<DateTime<Utc>> {
+    let local = day.and_time(time);
+    let instant = match Tz::AMERICA_TORONTO.from_local_datetime(&local) {
+        MappedLocalTime::Single(at) | MappedLocalTime::Ambiguous(at, _) => at,
+        MappedLocalTime::None => Tz::AMERICA_TORONTO
+            .from_local_datetime(&(local + TimeDelta::hours(1)))
+            .earliest()?,
+    };
+    Some(instant.with_timezone(&Utc))
+}
+
+/// The ramp the lanes walk: the day's, or the night's inside the night window.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ramp {
+    pub steps: Vec<PostSweepStep>,
+    pub start_step: usize,
+    pub max_reads_per_minute: f64,
+    pub spike_refusals: usize,
+    pub spike_hours: f64,
+    pub calm_hours: f64,
+    pub calm_refusals: usize,
+}
+
+impl Ramp {
+    pub fn day(control: &PostSweepControl) -> Self {
+        Self {
+            steps: control.steps.clone(),
+            start_step: control.start_step,
+            max_reads_per_minute: control.max_reads_per_minute,
+            spike_refusals: control.spike_refusals,
+            spike_hours: control.spike_hours,
+            calm_hours: control.calm_hours,
+            calm_refusals: control.calm_refusals,
+        }
+    }
+
+    pub fn night(control: &PostSweepControl, night: &PostSweepNight) -> Self {
+        Self {
+            steps: night.steps.clone(),
+            start_step: night.start_step,
+            max_reads_per_minute: night.max_reads_per_minute,
+            calm_hours: night.calm_hours,
+            ..Self::day(control)
+        }
+    }
+
+    /// The highest step.
+    fn top(&self) -> usize {
+        self.steps.len().saturating_sub(1)
+    }
+
+    /// Step `index`, or the top one past the ramp's end (the steps were shortened live).
+    pub fn step(&self, index: usize) -> PostSweepStep {
+        self.steps[index.min(self.top())]
+    }
+
+    /// The least time between two read starts, across every lane.
+    pub fn start_gap(&self) -> Duration {
+        Duration::from_secs_f64(60.0 / self.max_reads_per_minute)
+    }
+
+    /// About how many profiles a minute step `index` reads, under the ceiling.
+    pub fn reads_per_minute(&self, index: usize) -> f64 {
+        let step = self.step(index);
+        (step.lanes as f64 * 60.0 / (RENDER_SECONDS + step.read_delay_seconds))
+            .min(self.max_reads_per_minute)
+    }
+}
 
 /// A followed handle due a read, with what its last read saw.
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -96,6 +226,9 @@ pub struct PostSweep {
     renderer_missing_logged: bool,
     /// The earliest the next read may start, across every lane.
     next_start: Option<Instant>,
+    /// The night window the list was built for (its start), None for the day's list: the
+    /// list is built again as soon as the window opens or closes.
+    listed_night: Option<DateTime<Utc>>,
 }
 
 impl PostSweep {
@@ -109,19 +242,36 @@ impl PostSweep {
             return Ok(None);
         }
         let backoff = Duration::from_secs(INGESTION.retry_backoff_seconds);
-        let relist = Duration::from_secs(controls().relist_minutes * 60);
-        if self.listed_at.is_none_or(|listed| {
-            listed.elapsed() >= relist || (self.waiting.is_empty() && listed.elapsed() >= backoff)
-        }) {
+        let control = controls();
+        let relist = Duration::from_secs(control.relist_minutes * 60);
+        let night = control
+            .night
+            .as_ref()
+            .and_then(|night| night_window(night, Utc::now()))
+            .map(|(start, _)| start);
+        if night != self.listed_night
+            || self.listed_at.is_none_or(|listed| {
+                listed.elapsed() >= relist
+                    || (self.waiting.is_empty() && listed.elapsed() >= backoff)
+            })
+        {
             self.listed_at = Some(Instant::now());
+            self.listed_night = night;
             let in_flight = &self.in_flight;
-            self.waiting = due_handles(pool)
-                .await?
+            let due = match night {
+                Some(since) => night_due_handles(pool, since).await?,
+                None => due_handles(pool).await?,
+            };
+            self.waiting = due
                 .into_iter()
                 .filter(|due| !in_flight.contains(&due.handle))
                 .collect();
             if !self.waiting.is_empty() {
-                tracing::info!(handles = self.waiting.len(), "Post sweep: handles due");
+                tracing::info!(
+                    handles = self.waiting.len(),
+                    night = night.is_some(),
+                    "Post sweep: handles due"
+                );
             }
         }
         let Some(due) = self.waiting.pop_front() else {
@@ -149,11 +299,6 @@ impl PostSweep {
         self.next_start = Some(start + gap);
         start
     }
-}
-
-/// The least time between two read starts, across every lane.
-pub fn start_gap(control: &PostSweepControl) -> Duration {
-    Duration::from_secs_f64(60.0 / control.max_reads_per_minute)
 }
 
 /// Read one handle's grid and queue its posts since its last read for its school. An
@@ -344,16 +489,229 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
         .collect())
 }
 
+/// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
+/// `unknown_after_tiers`). Every followed handle not read since `$1` is due (a page that did
+/// not render waits for its retry), plus anything the day's schedule has due. A handle
+/// several schools follow is ordered with the one whose wat2do account has the most
+/// followers (and still queued for the first to follow it, like the day's list).
+pub const NIGHT_DUE_SQL: &str = r#"
+WITH audience AS (
+  SELECT DISTINCT ON (a.school_id) a.school_id, snapshot.followers_count
+  FROM public.instagram_publishing_accounts AS a
+  JOIN public.instagram_account_snapshots AS snapshot ON snapshot.account_key = a.account_key
+  ORDER BY a.school_id, snapshot.captured_on DESC
+), follows AS (
+  SELECT f.handle, s.slug, f.followed_at, audience.followers_count
+  FROM public.instagram_follow_candidates AS f
+  JOIN public.schools AS s ON s.id = f.school_id
+  LEFT JOIN audience ON audience.school_id = s.id
+  WHERE f.status = 'followed' AND NOT s.hidden
+), followed AS (
+  SELECT handle,
+    (array_agg(slug ORDER BY followed_at NULLS LAST, slug))[1] AS school,
+    (array_agg(slug ORDER BY followers_count DESC NULLS LAST, slug))[1] AS audience_school,
+    max(followers_count) AS audience
+  FROM follows
+  GROUP BY handle
+)
+SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_post_at,
+  CASE
+    WHEN r.newest_post_at IS NULL AND r.outcome IS DISTINCT FROM 'no_profile' THEN $3::int + 1
+    ELSE coalesce(
+      (SELECT min(CASE WHEN tier.i <= $3::int THEN tier.i ELSE tier.i + 1 END)::int
+       FROM unnest($2::bigint[]) WITH ORDINALITY AS tier(days, i)
+       WHERE r.newest_post_at > now() - make_interval(days => tier.days::int)),
+      cardinality($2::bigint[]) + 2)
+  END AS tier
+FROM followed AS f
+LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle
+WHERE r.handle IS NULL OR r.due_at <= now()
+  OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered')
+ORDER BY f.audience DESC NULLS LAST, f.audience_school, tier, r.read_at NULLS FIRST, f.handle
+"#;
+
+/// A handle the night pass has due, with the school it is ordered with and its tier.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct NightDue {
+    pub handle: String,
+    pub school: String,
+    /// The following school whose wat2do account has the most followers.
+    pub audience_school: String,
+    /// That account's followers, None without a snapshot.
+    pub audience: Option<i32>,
+    pub read_at: Option<DateTime<Utc>>,
+    pub newest_post_at: Option<DateTime<Utc>>,
+    /// 1-based: the first `unknown_after_tiers` schedule tiers, unknown, the other tiers,
+    /// then dormant.
+    pub tier: i32,
+}
+
+/// Every handle the night pass that began at `since` has due, in reading order: school by
+/// school, the biggest wat2do audience first (none last), then by tier, oldest read first.
+pub async fn night_plan(pool: &PgPool, since: DateTime<Utc>) -> Result<Vec<NightDue>> {
+    let control = controls();
+    let days: Vec<i64> = control
+        .schedule
+        .iter()
+        .map(|tier| tier.newest_post_within_days)
+        .collect();
+    let unknown_after = control.night.as_ref().map_or(days.len(), |night| {
+        night.unknown_after_tiers.min(days.len())
+    });
+    let rows: Vec<NightDue> = sqlx::query_as(NIGHT_DUE_SQL)
+        .bind(since)
+        .bind(&days)
+        .bind(i32::try_from(unknown_after).unwrap_or(i32::MAX))
+        .fetch_all(pool)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|due| normalize_handle(&due.handle).map(|handle| NightDue { handle, ..due }))
+        .collect())
+}
+
+/// The night pass's list as the lanes take it.
+pub async fn night_due_handles(pool: &PgPool, since: DateTime<Utc>) -> Result<Vec<Due>> {
+    Ok(night_plan(pool, since)
+        .await?
+        .into_iter()
+        .map(|due| Due {
+            handle: due.handle,
+            school: due.school,
+            read_at: due.read_at,
+            newest_post_at: due.newest_post_at,
+        })
+        .collect())
+}
+
+/// The night tier names, in reading order, for `schedule` days and `unknown_after` tiers.
+pub fn night_tier_names(days: &[i64], unknown_after: usize) -> Vec<String> {
+    let unknown_after = unknown_after.min(days.len());
+    let mut names: Vec<String> = days.iter().map(|day| format!("<{day} d")).collect();
+    names.insert(unknown_after, "unknown".into());
+    names.push("dormant".into());
+    names
+}
+
+/// The night pass's plan for people: school by school in reading order, its handles due
+/// per tier, and when the pass should finish it reading `reads_per_minute` from `start`.
+pub fn night_plan_report(
+    rows: &[NightDue],
+    names: &[String],
+    start: DateTime<Utc>,
+    end: DateTime<Utc>,
+    reads_per_minute: f64,
+) -> String {
+    let mut schools: Vec<(&str, Option<i32>, Vec<usize>)> = Vec::new();
+    for row in rows {
+        if schools
+            .last()
+            .is_none_or(|(school, ..)| *school != row.audience_school)
+        {
+            schools.push((&row.audience_school, row.audience, vec![0; names.len()]));
+        }
+        let tier = usize::try_from(row.tier - 1)
+            .unwrap_or(0)
+            .min(names.len() - 1);
+        if let Some((.., counts)) = schools.last_mut() {
+            counts[tier] += 1;
+        }
+    }
+    let local = |at: DateTime<Utc>| at.with_timezone(&Tz::AMERICA_TORONTO).format("%a %H:%M");
+    let mut lines = vec![
+        format!(
+            "Night pass {} to {} (Toronto), {} handles due, at {reads_per_minute:.1} reads/min",
+            local(start),
+            local(end),
+            rows.len()
+        ),
+        format!(
+            "{:<14} {:>9} {:>7} {} {:>10} {:>8}",
+            "school",
+            "followers",
+            "handles",
+            names
+                .iter()
+                .map(|name| format!("{name:>8}"))
+                .collect::<String>(),
+            "cumulative",
+            "done by"
+        ),
+    ];
+    let mut cumulative = 0;
+    for (school, audience, counts) in &schools {
+        let handles: usize = counts.iter().sum();
+        cumulative += handles;
+        let minutes = cumulative as f64 / reads_per_minute;
+        let done = start + TimeDelta::seconds((minutes * 60.0) as i64);
+        lines.push(format!(
+            "{:<14} {:>9} {:>7} {} {:>10} {:>8}{}",
+            school,
+            audience.map_or("-".to_string(), |count| count.to_string()),
+            handles,
+            counts
+                .iter()
+                .map(|count| format!("{count:>8}"))
+                .collect::<String>(),
+            cumulative,
+            local(done).to_string(),
+            if done > end {
+                "  (after the window)"
+            } else {
+                ""
+            }
+        ));
+    }
+    let mut totals = vec![0; names.len()];
+    for (.., counts) in &schools {
+        for (total, count) in totals.iter_mut().zip(counts) {
+            *total += count;
+        }
+    }
+    let minutes = rows.len() as f64 / reads_per_minute;
+    lines.push(format!(
+        "{:<14} {:>9} {:>7} {}",
+        "total",
+        "",
+        rows.len(),
+        totals
+            .iter()
+            .map(|count| format!("{count:>8}"))
+            .collect::<String>()
+    ));
+    lines.push(format!(
+        "Estimated finish {} ({:.1} h of the window's {:.1} h)",
+        local(start + TimeDelta::seconds((minutes * 60.0) as i64)),
+        minutes / 60.0,
+        (end - start).num_minutes() as f64 / 60.0
+    ));
+    lines.join("\n")
+}
+
 /// The sweep's step on the ramp, a refusal history and the last change, kept across
 /// restarts.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct LaneState {
-    /// An index into `controlbox/post_sweep.json` `steps`.
+    /// The day's step: an index into `controlbox/post_sweep.json` `steps`.
     step: usize,
     /// Seconds since the epoch.
     changed_at: f64,
     /// When Instagram refused a logged-out read (any lane's), newest last.
     refusals: Vec<f64>,
+    /// Tonight's pass while its window is open.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    night: Option<NightState>,
+}
+
+/// The night pass's own step, kept apart from the day's.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+struct NightState {
+    /// Tonight's window, seconds since the epoch.
+    started_at: f64,
+    ends_at: f64,
+    /// An index into `night.steps`.
+    step: usize,
+    changed_at: f64,
 }
 
 /// Refusals are kept this long, for the watchdog's day.
@@ -368,9 +726,78 @@ pub fn epoch_seconds() -> f64 {
     Utc::now().timestamp_millis() as f64 / 1000.0
 }
 
-/// The highest step `control` has.
-fn top_step(control: &PostSweepControl) -> usize {
-    control.steps.len().saturating_sub(1)
+fn instant(seconds: f64) -> DateTime<Utc> {
+    DateTime::from_timestamp_millis((seconds * 1000.0) as i64).unwrap_or_default()
+}
+
+fn seconds(at: DateTime<Utc>) -> f64 {
+    at.timestamp_millis() as f64 / 1000.0
+}
+
+/// The night window open at `now` (epoch seconds), as epoch seconds.
+fn open_night(control: &PostSweepControl, now: f64) -> Option<(PostSweepNight, f64, f64)> {
+    let night = control.night.as_ref()?;
+    let (start, end) = night_window(night, instant(now))?;
+    Some((night.clone(), seconds(start), seconds(end)))
+}
+
+impl LaneState {
+    /// The ramp this state walks under `control`.
+    fn ramp(&self, control: &PostSweepControl) -> Ramp {
+        match (&self.night, &control.night) {
+            (Some(_), Some(night)) => Ramp::night(control, night),
+            _ => Ramp::day(control),
+        }
+    }
+
+    /// The current mode's step and last change.
+    fn current(&self) -> (usize, f64) {
+        self.night.map_or((self.step, self.changed_at), |night| {
+            (night.step, night.changed_at)
+        })
+    }
+
+    /// Open tonight's pass on the night's start step when its window `(start, end)` opened,
+    /// or close it when no window is open; the day's step then resumes, its refusals
+    /// counted from `now`. True when it changed.
+    fn follow_window(
+        &mut self,
+        window: Option<(f64, f64)>,
+        night_start_step: usize,
+        now: f64,
+    ) -> bool {
+        match (window, self.night) {
+            (Some((start, _)), Some(night)) if night.started_at == start => false,
+            (Some((started_at, ends_at)), _) => {
+                self.night = Some(NightState {
+                    started_at,
+                    ends_at,
+                    step: night_start_step,
+                    changed_at: now,
+                });
+                true
+            }
+            (None, Some(_)) => {
+                self.night = None;
+                self.changed_at = now;
+                true
+            }
+            (None, None) => false,
+        }
+    }
+
+    fn set_step(&mut self, step: usize, now: f64) {
+        match &mut self.night {
+            Some(night) => {
+                night.step = step;
+                night.changed_at = now;
+            }
+            None => {
+                self.step = step;
+                self.changed_at = now;
+            }
+        }
+    }
 }
 
 impl Lanes {
@@ -383,9 +810,11 @@ impl Lanes {
                 step: control.start_step,
                 changed_at: epoch_seconds(),
                 refusals: Vec::new(),
+                night: None,
             });
-        state.step = state.step.min(top_step(&control));
-        let lanes = Self { path, state };
+        state.step = state.step.min(Ramp::day(&control).top());
+        let mut lanes = Self { path, state };
+        lanes.follow_window(epoch_seconds());
         // Saved at once, so the watchdog sees the step before the first refusal or change.
         if let Err(error) = lanes.save() {
             tracing::warn!("Post sweep lanes could not be saved ({error:#})");
@@ -396,7 +825,12 @@ impl Lanes {
     /// How many lanes read now, and how far apart each lane's reads are.
     pub fn active(&self) -> PostSweepStep {
         let control = controls();
-        control.steps[self.state.step.min(top_step(&control))]
+        self.state.ramp(&control).step(self.state.current().0)
+    }
+
+    /// The least time between two read starts across every lane now.
+    pub fn start_gap(&self) -> Duration {
+        self.state.ramp(&controls()).start_gap()
     }
 
     /// Instagram refused a logged-out read: remember it, and step down when refusals
@@ -406,27 +840,58 @@ impl Lanes {
         self.state
             .refusals
             .retain(|at| *at > now - REFUSAL_MEMORY_SECONDS);
+        self.follow_window(now);
         self.adjust(now);
         self.save()
     }
 
-    /// Step up once it has been calm long enough.
+    /// Open or close the night pass with its window, and step up once it has been calm
+    /// long enough.
     pub fn settle(&mut self, now: f64) -> Result<()> {
-        if self.adjust(now) {
+        let moved = self.follow_window(now);
+        if self.adjust(now) || moved {
             self.save()?;
         }
         Ok(())
     }
 
-    fn adjust(&mut self, now: f64) -> bool {
+    fn follow_window(&mut self, now: f64) -> bool {
         let control = controls();
-        let step = next_step(&self.state, now, &control);
-        if step == self.state.step {
+        let open = open_night(&control, now);
+        let start_step = open.as_ref().map_or(0, |(night, ..)| night.start_step);
+        let window = open.map(|(_, start, end)| (start, end));
+        let was_night = self.state.night.is_some();
+        if !self.state.follow_window(window, start_step, now) {
             return false;
         }
-        let (from, to) = (self.active(), control.steps[step]);
+        let step = self.active();
         tracing::warn!(
-            from_step = self.state.step,
+            night = self.state.night.is_some(),
+            was_night,
+            lanes = step.lanes,
+            delay = step.read_delay_seconds,
+            "Post sweep night pass {}",
+            if self.state.night.is_some() {
+                "opened"
+            } else {
+                "closed"
+            }
+        );
+        true
+    }
+
+    fn adjust(&mut self, now: f64) -> bool {
+        let control = controls();
+        let ramp = self.state.ramp(&control);
+        let (current, changed_at) = self.state.current();
+        let step = next_step(current, changed_at, &self.state.refusals, now, &ramp);
+        if step == current {
+            return false;
+        }
+        let (from, to) = (ramp.step(current), ramp.step(step));
+        tracing::warn!(
+            night = self.state.night.is_some(),
+            from_step = current,
             to_step = step,
             from_lanes = from.lanes,
             to_lanes = to.lanes,
@@ -434,8 +899,7 @@ impl Lanes {
             to_delay = to.read_delay_seconds,
             "Post sweep lanes changed by the logged-out refusal rate"
         );
-        self.state.step = step;
-        self.state.changed_at = now;
+        self.state.set_step(step, now);
         true
     }
 
@@ -450,24 +914,23 @@ impl Lanes {
     }
 }
 
-/// The step `state` should read at at `now`: one down once `spike_refusals` refusals came
-/// within `spike_hours` since the last change, one up once `calm_hours` passed since it
-/// with at most `calm_refusals` in them.
-fn next_step(state: &LaneState, now: f64, control: &PostSweepControl) -> usize {
-    let step = state.step.min(top_step(control));
+/// The step to read at at `now` on `ramp`, from `step` last changed at `changed_at`: one
+/// down once `spike_refusals` refusals came within `spike_hours` since the last change, one
+/// up once `calm_hours` passed since it with at most `calm_refusals` in them.
+fn next_step(step: usize, changed_at: f64, refusals: &[f64], now: f64, ramp: &Ramp) -> usize {
+    let step = step.min(ramp.top());
     let within = |hours: f64, since_change: bool| {
-        state
-            .refusals
+        refusals
             .iter()
-            .filter(|at| **at > now - hours * 3600.0 && (!since_change || **at > state.changed_at))
+            .filter(|at| **at > now - hours * 3600.0 && (!since_change || **at > changed_at))
             .count()
     };
-    if step > 0 && within(control.spike_hours, true) >= control.spike_refusals {
+    if step > 0 && within(ramp.spike_hours, true) >= ramp.spike_refusals {
         return step - 1;
     }
-    if step < top_step(control)
-        && now - state.changed_at >= control.calm_hours * 3600.0
-        && within(control.calm_hours, false) <= control.calm_refusals
+    if step < ramp.top()
+        && now - changed_at >= ramp.calm_hours * 3600.0
+        && within(ramp.calm_hours, false) <= ramp.calm_refusals
     {
         return step + 1;
     }
@@ -588,67 +1051,229 @@ mod tests {
         assert_eq!((newest, wait), (None, read_every(None, now)));
     }
 
-    fn state(step: usize, changed_at: f64, refusals: &[f64]) -> LaneState {
-        LaneState {
-            step,
-            changed_at,
-            refusals: refusals.to_vec(),
-        }
+    fn day() -> Ramp {
+        Ramp::day(&controls())
+    }
+
+    fn night_control() -> PostSweepNight {
+        controls()
+            .night
+            .clone()
+            .expect("post_sweep.json has a night pass")
+    }
+
+    fn night() -> Ramp {
+        Ramp::night(&controls(), &night_control())
     }
 
     #[test]
     fn the_ramp_steps_never_slow_down_and_stay_under_the_ceiling_from_the_start() {
-        let control = controls();
-        assert!(control.steps.windows(2).all(|pair| {
-            pair[1].lanes >= pair[0].lanes
-                && pair[1].read_delay_seconds <= pair[0].read_delay_seconds
-        }));
-        assert!(control.steps.iter().all(|step| step.lanes <= MAX_LANES));
-        assert!(control.start_step <= top_step(&control));
-        assert!(start_gap(&control) >= Duration::from_secs(3));
+        for ramp in [day(), night()] {
+            assert!(ramp.steps.windows(2).all(|pair| {
+                pair[1].lanes >= pair[0].lanes
+                    && pair[1].read_delay_seconds <= pair[0].read_delay_seconds
+            }));
+            assert!(ramp.steps.iter().all(|step| step.lanes <= MAX_LANES));
+            assert!(ramp.start_step <= ramp.top());
+        }
+        assert!(day().start_gap() >= Duration::from_secs(3));
+        assert!(night().start_gap() >= Duration::from_secs(1));
+    }
+
+    #[test]
+    fn the_night_starts_fast_enough_to_read_every_followed_club_in_its_window() {
+        let ramp = night();
+        let night = night_control();
+        let start = clock(&night.start).unwrap();
+        let end = clock(&night.end).unwrap();
+        let hours = (end - start + TimeDelta::days(1)).num_minutes() as f64 / 60.0 % 24.0;
+        // About 20,800 followed handles on 2026-11-29.
+        assert!(
+            ramp.reads_per_minute(ramp.start_step) * 60.0 * hours >= 20_800.0,
+            "{} reads a minute for {hours} h",
+            ramp.reads_per_minute(ramp.start_step)
+        );
+        // The night keeps the day's spike rule and steps up faster.
+        assert_eq!(ramp.spike_refusals, day().spike_refusals);
+        assert!(ramp.calm_hours <= day().calm_hours);
+        assert!(ramp.max_reads_per_minute > day().max_reads_per_minute);
     }
 
     #[test]
     fn a_refusal_spike_steps_down_but_not_below_the_first_step() {
-        let control = controls();
-        let hour = 3600.0;
-        let now = 100.0 * hour;
-        let spike: Vec<f64> = (0..control.spike_refusals)
-            .map(|i| now - i as f64 * 60.0)
-            .collect();
-        let top = top_step(&control);
-        assert_eq!(next_step(&state(top, 0.0, &spike), now, &control), top - 1);
-        assert_eq!(next_step(&state(0, 0.0, &spike), now, &control), 0);
-        // Refusals from before the last change already took their step.
-        assert_eq!(next_step(&state(top, now, &spike), now, &control), top);
-        // A spike's refusals older than the spike hours change nothing.
-        let old: Vec<f64> = spike
-            .iter()
-            .map(|at| at - control.spike_hours * hour - 60.0)
-            .collect();
-        assert_eq!(next_step(&state(top, 0.0, &old), now, &control), top);
+        for ramp in [day(), night()] {
+            let hour = 3600.0;
+            let now = 100.0 * hour;
+            let spike: Vec<f64> = (0..ramp.spike_refusals)
+                .map(|i| now - i as f64 * 60.0)
+                .collect();
+            let top = ramp.top();
+            assert_eq!(next_step(top, 0.0, &spike, now, &ramp), top - 1);
+            assert_eq!(next_step(0, 0.0, &spike, now, &ramp), 0);
+            // Refusals from before the last change already took their step.
+            assert_eq!(next_step(top, now, &spike, now, &ramp), top);
+            // A spike's refusals older than the spike hours change nothing.
+            let old: Vec<f64> = spike
+                .iter()
+                .map(|at| at - ramp.spike_hours * hour - 60.0)
+                .collect();
+            assert_eq!(next_step(top, 0.0, &old, now, &ramp), top);
+        }
     }
 
     #[test]
     fn a_calm_spell_steps_up_to_the_top() {
-        let control = controls();
-        let hour = 3600.0;
-        let calm = control.calm_hours * hour;
-        let now = 1000.0 * hour;
-        assert_eq!(next_step(&state(0, now - calm, &[]), now, &control), 1);
+        for ramp in [day(), night()] {
+            let hour = 3600.0;
+            let calm = ramp.calm_hours * hour;
+            let now = 1000.0 * hour;
+            assert_eq!(next_step(0, now - calm, &[], now, &ramp), 1);
+            assert_eq!(next_step(0, now - calm + 60.0, &[], now, &ramp), 0);
+            let top = ramp.top();
+            assert_eq!(next_step(top, 0.0, &[], now, &ramp), top);
+            // A step past the ramp's end (the steps were shortened live) reads at the top.
+            assert_eq!(next_step(top + 5, 0.0, &[], now, &ramp), top);
+            // More refusals than a calm spell allows keep the step.
+            let refusals: Vec<f64> = (0..=ramp.calm_refusals)
+                .map(|i| now - calm * (i as f64 + 0.5) / (ramp.calm_refusals as f64 + 1.0))
+                .collect();
+            assert_eq!(next_step(0, 0.0, &refusals, now, &ramp), 0);
+        }
+    }
+
+    fn toronto_at(text: &str) -> DateTime<Utc> {
+        let local = chrono::NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").unwrap();
+        Tz::AMERICA_TORONTO
+            .from_local_datetime(&local)
+            .earliest()
+            .unwrap()
+            .with_timezone(&Utc)
+    }
+
+    fn window_at(text: &str) -> Option<(DateTime<Utc>, DateTime<Utc>)> {
+        let night = PostSweepNight {
+            start: "23:00".into(),
+            end: "08:30".into(),
+            ..night_control()
+        };
+        night_window(&night, toronto_at(text))
+    }
+
+    #[test]
+    fn the_night_window_wraps_past_midnight_in_toronto_time() {
+        let tonight = Some((
+            toronto_at("2026-11-29 23:00"),
+            toronto_at("2026-11-30 08:30"),
+        ));
+        assert_eq!(window_at("2026-11-29 22:59"), None);
+        assert_eq!(window_at("2026-11-29 23:00"), tonight);
+        assert_eq!(window_at("2026-11-30 00:00"), tonight);
+        assert_eq!(window_at("2026-11-30 03:15"), tonight);
+        assert_eq!(window_at("2026-11-30 08:29"), tonight);
+        assert_eq!(window_at("2026-11-30 08:30"), None);
+        assert_eq!(window_at("2026-11-30 12:00"), None);
+        // 23:00 EST is 04:00 UTC.
         assert_eq!(
-            next_step(&state(0, now - calm + 60.0, &[]), now, &control),
-            0
+            window_at("2026-11-29 23:30").unwrap().0,
+            at("2026-11-30T04:00:00Z")
         );
-        let top = top_step(&control);
-        assert_eq!(next_step(&state(top, 0.0, &[]), now, &control), top);
-        // A step past the ramp's end (the steps were shortened live) reads at the top.
-        assert_eq!(next_step(&state(top + 5, 0.0, &[]), now, &control), top);
-        // More refusals than a calm spell allows keep the step.
-        let refusals: Vec<f64> = (0..=control.calm_refusals)
-            .map(|i| now - calm * (i as f64 + 0.5) / (control.calm_refusals as f64 + 1.0))
-            .collect();
-        assert_eq!(next_step(&state(0, 0.0, &refusals), now, &control), 0);
+    }
+
+    #[test]
+    fn the_night_window_keeps_wall_clock_times_across_daylight_saving_changes() {
+        // Clocks go back at 02:00 on 2026-11-01: the night is 10.5 hours long, and
+        // 08:30 after it is EST (13:30 UTC).
+        let (start, end) = window_at("2026-11-01 01:30").unwrap();
+        assert_eq!(start, at("2026-11-01T03:00:00Z"));
+        assert_eq!(end, at("2026-11-01T13:30:00Z"));
+        // Clocks go forward at 02:00 on 2027-03-14: 8.5 hours, 08:30 is EDT.
+        let (start, end) = window_at("2027-03-14 03:30").unwrap();
+        assert_eq!(start, at("2027-03-14T04:00:00Z"));
+        assert_eq!(end, at("2027-03-14T12:30:00Z"));
+    }
+
+    #[test]
+    fn a_night_window_that_does_not_wrap_and_a_switched_off_night_work_too() {
+        let early = PostSweepNight {
+            start: "01:00".into(),
+            end: "06:00".into(),
+            ..night_control()
+        };
+        assert!(night_window(&early, toronto_at("2026-11-30 03:00")).is_some());
+        assert!(night_window(&early, toronto_at("2026-11-30 00:30")).is_none());
+        assert!(night_window(&early, toronto_at("2026-11-30 06:00")).is_none());
+        let off = PostSweepNight {
+            enabled: false,
+            ..night_control()
+        };
+        assert!(night_window(&off, toronto_at("2026-11-30 03:00")).is_none());
+        // The plan looks ahead to tonight from the afternoon.
+        let night = PostSweepNight {
+            start: "23:00".into(),
+            end: "08:30".into(),
+            ..night_control()
+        };
+        assert_eq!(
+            coming_night(&night, toronto_at("2026-11-29 17:00")),
+            Some((
+                toronto_at("2026-11-29 23:00"),
+                toronto_at("2026-11-30 08:30")
+            ))
+        );
+    }
+
+    fn lane_state(step: usize) -> LaneState {
+        LaneState {
+            step,
+            changed_at: 0.0,
+            refusals: Vec::new(),
+            night: None,
+        }
+    }
+
+    #[test]
+    fn the_night_starts_on_its_own_step_and_the_day_step_resumes_after_it() {
+        let control = controls();
+        let night_start = night_control().start_step;
+        let mut state = lane_state(1);
+        let window = (1000.0, 2000.0);
+        assert!(state.follow_window(Some(window), night_start, 1000.0));
+        assert_eq!(state.ramp(&control), night());
+        assert_eq!(state.current(), (night_start, 1000.0));
+        // A refusal spike at night moves only the night's step.
+        state.set_step(night_start - 1, 1500.0);
+        assert!(!state.follow_window(Some(window), night_start, 1600.0));
+        assert_eq!(state.current(), (night_start - 1, 1500.0));
+        assert_eq!(state.step, 1);
+        // Closing: the day's step resumes, its refusals counted from now.
+        assert!(state.follow_window(None, night_start, 2000.0));
+        assert_eq!(state.ramp(&control), day());
+        assert_eq!(state.current(), (1, 2000.0));
+        // The next night starts on the night's start step again.
+        assert!(state.follow_window(Some((87_400.0, 88_400.0)), night_start, 87_400.0));
+        assert_eq!(state.current(), (night_start, 87_400.0));
+    }
+
+    #[test]
+    fn a_state_from_before_the_night_pass_still_reads() {
+        let old: LaneState =
+            serde_json::from_str(r#"{"step": 2, "changed_at": 5.0, "refusals": [4.0]}"#).unwrap();
+        assert_eq!(old.night, None);
+        assert_eq!(old.current(), (2, 5.0));
+        assert!(!serde_json::to_string(&old).unwrap().contains("night"));
+    }
+
+    #[test]
+    fn the_night_tiers_put_unknown_posters_after_the_most_recent_tiers() {
+        let days = [7, 30, 90];
+        assert_eq!(
+            night_tier_names(&days, 2),
+            ["<7 d", "<30 d", "unknown", "<90 d", "dormant"]
+        );
+        assert_eq!(
+            night_tier_names(&days, 9),
+            ["<7 d", "<30 d", "<90 d", "unknown", "dormant"]
+        );
     }
 
     #[test]
@@ -657,7 +1282,8 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let mut first = Lanes::new(path.clone());
         let control = controls();
-        assert_eq!(first.active(), control.steps[control.start_step]);
+        // The day's step starts on the start step (a night opened meanwhile has its own).
+        assert_eq!(first.state.step, control.start_step);
         assert!(path.exists(), "a fresh start saves its step at once");
         first.refused(epoch_seconds()).unwrap();
         let again = Lanes::new(path.clone());

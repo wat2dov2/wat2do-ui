@@ -188,7 +188,8 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         yellow.append(backlog)
     refusals = reading["refusals_day"]
     pace = (
-        f"step {reading['step']}: {reading['lanes']} lanes {reading['read_delay_seconds']} s apart"
+        f"{'night ' if reading.get('night_open') else ''}step {reading['step']}: "
+        f"{reading['lanes']} lanes {reading['read_delay_seconds']} s apart"
     )
     if refusals is None:
         yellow.append("post sweep has no lane state yet (post_sweep.json)")
@@ -201,7 +202,8 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         f"{reads} profiles read in the last hour ({reading['reads_per_minute']}/min over 10 min, "
         f"{reading['reads_day']} in 24 h), {pace}, {refusals} refusals in 24 h, {overdue} of "
         f"{reading['followed']} handles overdue; {coverage.summary(reading['coverage'])}; "
-        f"{switch}"
+        + (f"{reading['last_night']}; " if reading.get("last_night") else "")
+        + switch
     )
     check = verdict("post_sweep", red, yellow, numbers)
     # The maintenance agent reports the sweep's pace and coverage every day, problems or not.

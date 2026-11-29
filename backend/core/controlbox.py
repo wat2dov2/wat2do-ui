@@ -1244,8 +1244,42 @@ class PostSweepTierControl(_ControlModel):
 class PostSweepStepControl(_ControlModel):
     """One step of the post sweep's ramp: how many lanes read, each this far apart."""
 
-    lanes: int = Field(ge=1, le=8)
+    # rust/src/ingestion/post_sweep.rs MAX_LANES lane tasks are started.
+    lanes: int = Field(ge=1, le=16)
     read_delay_seconds: float = Field(ge=0, le=600, allow_inf_nan=False)
+
+
+def _ramp_reads_faster(steps: list[PostSweepStepControl]) -> bool:
+    return all(
+        later.lanes >= earlier.lanes and later.read_delay_seconds <= earlier.read_delay_seconds
+        for earlier, later in zip(steps, steps[1:], strict=False)
+    )
+
+
+class PostSweepNightControl(_ControlModel):
+    """The post sweep's nightly pass: from start to end (Toronto time, may wrap past
+    midnight) every followed handle not read since the window began is due, school by
+    school (biggest wat2do audience first), on this ramp under this ceiling."""
+
+    enabled: bool
+    start: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    end: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
+    steps: list[PostSweepStepControl] = Field(min_length=1, max_length=20)
+    start_step: int = Field(ge=0)
+    max_reads_per_minute: float = Field(gt=0, le=60, allow_inf_nan=False)
+    calm_hours: float = Field(gt=0, le=24, allow_inf_nan=False)
+    # Handles whose newest post is unknown are read after this many schedule tiers.
+    unknown_after_tiers: int = Field(ge=0, le=10)
+
+    @model_validator(mode="after")
+    def validate_window_and_ramp(self) -> "PostSweepNightControl":
+        if self.start == self.end:
+            raise ValueError("The post sweep's night window must not start when it ends")
+        if self.start_step >= len(self.steps):
+            raise ValueError("The night pass must start on one of its steps")
+        if not _ramp_reads_faster(self.steps):
+            raise ValueError("Each night step reads at least as fast as the one before")
+        return self
 
 
 class PostSweepControl(_ControlModel):
@@ -1276,16 +1310,14 @@ class PostSweepControl(_ControlModel):
     # maximum days back.
     min_post_days: int = Field(ge=1, le=14)
     max_post_days: int = Field(ge=1, le=30)
+    # The nightly pass over every followed handle; absent, the day's rules hold all day.
+    night: PostSweepNightControl | None = None
 
     @model_validator(mode="after")
     def validate_ramp_and_schedule(self) -> "PostSweepControl":
         if self.start_step >= len(self.steps):
             raise ValueError("The post sweep must start on one of its steps")
-        ramp = list(zip(self.steps, self.steps[1:], strict=False))
-        if any(
-            later.lanes < earlier.lanes or later.read_delay_seconds > earlier.read_delay_seconds
-            for earlier, later in ramp
-        ):
+        if not _ramp_reads_faster(self.steps):
             raise ValueError("Each post sweep step reads at least as fast as the one before")
         if self.min_post_days > self.max_post_days:
             raise ValueError("The post sweep's post window minimum must not pass its maximum")

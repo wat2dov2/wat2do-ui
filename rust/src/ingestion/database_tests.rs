@@ -15,7 +15,7 @@ use super::agent::ingest;
 use super::club_directories::queue;
 use super::fetch::GridPost;
 use super::items::Item;
-use super::post_sweep::{Read, due_handles, record, remember_sightings};
+use super::post_sweep::{Read, due_handles, night_plan, record, remember_sightings};
 use super::presort::{Batches, Verdict, settle};
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
@@ -665,4 +665,116 @@ async fn a_presorted_batch_ends_skipped_posts_as_not_event_and_readies_the_rest(
             (expected, Some("Thanks for coming!"), 0, false)
         );
     }
+}
+
+/// A wat2do account for `school` with `followers` in its latest snapshot (and `earlier`
+/// the day before).
+async fn audience(db: &PgPool, school: i32, slug: &str, followers: i32, earlier: i32) {
+    let user_id = (Uuid::new_v4().as_u128() % 1_000_000_000_000).to_string();
+    sqlx::query(
+        "INSERT INTO public.instagram_publishing_accounts (account_key, instagram_user_id, \
+           instagram_username, encrypted_access_token, expires_at, last_validated_at, school_id) \
+         VALUES ($1, $2, $1, 'x', now() + interval '30 days', now(), $3)",
+    )
+    .bind(slug)
+    .bind(&user_id)
+    .bind(school)
+    .execute(db)
+    .await
+    .unwrap();
+    for (days_ago, count) in [(0, followers), (1, earlier)] {
+        sqlx::query(
+            "INSERT INTO public.instagram_account_snapshots (account_key, captured_on, username, \
+               followers_count, follows_count, media_count) \
+             VALUES ($1, current_date - $2::int, $1, $3, 0, 0)",
+        )
+        .bind(slug)
+        .bind(days_ago)
+        .bind(count)
+        .execute(db)
+        .await
+        .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_tier() {
+    let Some(db) = database() else { return };
+    let (small, small_slug) = school(&db).await;
+    let (big, big_slug) = school(&db).await;
+    let (unknown, unknown_slug) = school(&db).await;
+    // The latest snapshot counts: the small school had more followers the day before.
+    audience(&db, small, &small_slug, 50, 999).await;
+    audience(&db, big, &big_slug, 200, 10).await;
+    let tag = &Uuid::new_v4().simple().to_string()[..10];
+    let handle = |name: &str| format!("{name}{tag}");
+    // (school, name, newest post days ago, read hours ago, due in hours, outcome)
+    let rows = [
+        (small, "recent", Some(2), Some(30), 10, "read"),
+        (small, "dormant", Some(200), Some(24), 100, "read"),
+        (small, "tonight", Some(1), Some(0), 12, "read"),
+        (small, "failed", Some(1), Some(72), 2, "not_rendered"),
+        (small, "gone", None, Some(48), 100, "no_profile"),
+        (big, "month", Some(20), Some(72), 5, "read"),
+        (big, "week", Some(1), Some(120), 5, "read"),
+        (big, "older", Some(3), Some(24), 5, "read"),
+    ];
+    for (school_id, name, newest, read, due, outcome) in rows {
+        follow(&db, school_id, &handle(name), "followed", 40).await;
+        sqlx::query(
+            "INSERT INTO public.instagram_post_sweep (handle, read_at, newest_post_at, due_at, outcome) \
+             VALUES ($1, now() - make_interval(hours => $2) - interval '1 minute', \
+               now() - make_interval(days => $3), now() + make_interval(hours => $4), $5)",
+        )
+        .bind(handle(name))
+        .bind(read)
+        .bind(newest)
+        .bind(due)
+        .bind(outcome)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    // Never read: unknown tier. The shared handle goes with the bigger school but is
+    // queued for the one that followed it first.
+    follow(&db, small, &handle("new"), "followed", 3).await;
+    follow(&db, small, &handle("shared"), "followed", 30).await;
+    follow(&db, big, &handle("shared"), "followed", 2).await;
+    follow(&db, unknown, &handle("lone"), "followed", 3).await;
+
+    let since = Utc::now() - TimeDelta::minutes(30);
+    let mine: Vec<_> = night_plan(&db, since)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|due| due.handle.ends_with(tag))
+        .collect();
+    let order: Vec<&str> = mine
+        .iter()
+        .map(|due| due.handle.trim_end_matches(tag))
+        .collect();
+    // Read tonight, or waiting to retry a page that did not render: not due.
+    assert_eq!(
+        order,
+        [
+            "week", "older", "month", "shared", "recent", "new", "gone", "dormant", "lone"
+        ]
+    );
+    let shared = mine
+        .iter()
+        .find(|due| due.handle == handle("shared"))
+        .unwrap();
+    assert_eq!(shared.school, small_slug);
+    assert_eq!(shared.audience_school, big_slug);
+    assert_eq!(shared.audience, Some(200));
+    let lone = mine
+        .iter()
+        .find(|due| due.handle == handle("lone"))
+        .unwrap();
+    assert_eq!(
+        (lone.audience_school.as_str(), lone.audience),
+        (unknown_slug.as_str(), None)
+    );
+    let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
+    assert_eq!(tiers, [1, 1, 2, 3, 1, 3, 5, 5, 3]);
 }

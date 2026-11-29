@@ -203,6 +203,31 @@ pub struct PostSweepControl {
     pub failed_retry_hours: u64,
     pub min_post_days: i64,
     pub max_post_days: i64,
+    /// The nightly pass over every followed handle; none keeps the day's rules all day.
+    #[serde(default)]
+    pub night: Option<PostSweepNight>,
+}
+
+/// `controlbox/post_sweep.json` `night`: from `start` to `end` (Toronto time, the window
+/// may wrap past midnight) every followed handle not read since the window began is due,
+/// read on this ramp under this ceiling instead of the day's.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PostSweepNight {
+    /// False turns the night pass off: the day's rules hold around the clock.
+    pub enabled: bool,
+    /// "HH:MM", Toronto time.
+    pub start: String,
+    pub end: String,
+    /// The night's ramp, slowest first.
+    pub steps: Vec<PostSweepStep>,
+    /// The step each night starts on.
+    pub start_step: usize,
+    pub max_reads_per_minute: f64,
+    /// Steps up after this many calm hours (the day's spike and calm refusals still hold).
+    pub calm_hours: f64,
+    /// Handles whose newest post is unknown go after this many `schedule` tiers.
+    pub unknown_after_tiers: usize,
 }
 
 /// One step of `controlbox/post_sweep.json` `steps`: how many lanes read, each one profile

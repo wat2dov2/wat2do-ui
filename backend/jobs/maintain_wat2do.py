@@ -12,7 +12,12 @@ fixes what it can and writes ``~/Desktop/wat2do-reports/health-<date>.html``;
 every day at ``controlbox/maintenance.json`` ``agent_hour``. ``sweep-coverage`` shows,
 day by day, how many of the posts Instagram's notifications brought the logged-out post
 sweep had found (``services/maintenance/coverage.py``); ``--json`` for the dashboard.
-``claude-usage`` adds up the Claude run log (``~/.local/state/wat2do/claude-runs``) by
+``sweep-night-report`` reports the post sweep's night pass the morning after: per school,
+followed handles read since the window began, refusals, reads per minute, posts queued
+(``services/maintenance/night_sweep.py``); it writes
+``~/Desktop/wat2do-reports/night-sweep-<morning>.html`` and a line in
+``~/.local/state/wat2do/ingestion/night-sweep.jsonl``, every morning at 08:35 from
+``install-schedule``. ``claude-usage`` adds up the Claude run log (``~/.local/state/wat2do/claude-runs``) by
 day and job: runs, failures, usage-limit refusals, cost and tokens
 (``services/maintenance/claude_usage.py``).
 """
@@ -32,7 +37,13 @@ sys.path.insert(0, str(BACKEND_DIRECTORY))
 from core.controlbox import controlbox  # noqa: E402
 from core.launch_agents import CLAUDE_CODE_PATH, install_launch_agent  # noqa: E402
 from services import claude_code  # noqa: E402
-from services.maintenance import claude_usage, coverage, readings, watchdog  # noqa: E402
+from services.maintenance import (  # noqa: E402
+    claude_usage,
+    coverage,
+    night_sweep,
+    readings,
+    watchdog,
+)
 
 logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
 
@@ -66,7 +77,47 @@ def launch_agent_payloads() -> list[dict]:
             "StandardOutPath": str(LOG_DIRECTORY / "agent.stdout.log"),
             "StandardErrorPath": str(LOG_DIRECTORY / "agent.stderr.log"),
         },
+        {
+            **base,
+            "Label": night_sweep.LABEL,
+            # The runtime venv's Python may write to ~/Desktop under launchd.
+            "ProgramArguments": [
+                sys.executable,
+                str(Path(__file__).resolve()),
+                "sweep-night-report",
+            ],
+            "StartCalendarInterval": {
+                "Hour": night_sweep.REPORT_TIME.hour,
+                "Minute": night_sweep.REPORT_TIME.minute,
+            },
+            "ProcessType": "Background",
+            "StandardOutPath": str(LOG_DIRECTORY / "night-sweep.stdout.log"),
+            "StandardErrorPath": str(LOG_DIRECTORY / "night-sweep.stderr.log"),
+        },
     ]
+
+
+def night_report(morning: date | None) -> dict:
+    """Last night's (or `morning`'s) night pass, written to its HTML page and JSON log."""
+    night = controlbox.post_sweep.night
+    if night is None:
+        raise SystemExit("controlbox/post_sweep.json has no night pass")
+    now = datetime.now(timezone.utc)
+    morning = morning or night_sweep.last_morning(night, now)
+    start, end = night_sweep.window(night, morning)
+    context = readings.Context(CONTROL, {}, now)
+    answer = readings.night_sweep_answer(context, start, end)
+    report = night_sweep.summarize(answer, start, end, now)
+    reports = Path.home() / "Desktop/wat2do-reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / f"night-sweep-{report['morning']}.html").write_text(
+        night_sweep.page(report), encoding="utf-8"
+    )
+    log = readings.NIGHT_SWEEP_LOG
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(report) + "\n")
+    return report
 
 
 def main() -> int:
@@ -76,10 +127,20 @@ def main() -> int:
     watch.add_argument("--no-trigger", action="store_true", help="Only check and log")
     agent = commands.add_parser("agent", help="Run the maintenance agent once")
     agent.add_argument("--dry-run", action="store_true", help="Look and report, change nothing")
-    commands.add_parser("install-schedule", help="Install the hourly watchdog and the daily agent")
+    commands.add_parser(
+        "install-schedule",
+        help="Install the hourly watchdog, the daily agent and the night sweep report",
+    )
     sweep = commands.add_parser("sweep-coverage", help="The post sweep against digests, by day")
     sweep.add_argument("--days", type=int, default=8, help="Days back, today included")
     sweep.add_argument("--json", action="store_true", help="Machine-readable, for the dashboard")
+    night = commands.add_parser(
+        "sweep-night-report", help="The post sweep's night pass, per school, the morning after"
+    )
+    night.add_argument(
+        "--date", type=date.fromisoformat, help="The morning the night ended (default: last)"
+    )
+    night.add_argument("--json", action="store_true", help="Machine-readable")
     usage = commands.add_parser("claude-usage", help="Claude runs, cost and tokens by day and job")
     usage.add_argument("--days", type=int, default=7, help="Days back, today included")
     usage.add_argument("--json", action="store_true", help="Machine-readable")
@@ -93,6 +154,10 @@ def main() -> int:
             print(json.dumps({"days": rows, "jobs": claude_usage.totals(rows)}))
         else:
             print(claude_usage.table(rows, days))
+        return 0
+    if args.command == "sweep-night-report":
+        report = night_report(args.date)
+        print(json.dumps(report) if args.json else night_sweep.table(report))
         return 0
     if args.command == "sweep-coverage":
         context = readings.Context(CONTROL, {}, datetime.now(timezone.utc))
