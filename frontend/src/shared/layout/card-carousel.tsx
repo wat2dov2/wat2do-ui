@@ -15,11 +15,12 @@ const ITEM_CLASSES = {
 
 /**
  * A die-cut sticker (Tony, 2026-11-28): a white outline traced by four offset
- * shadows, a soft drop shadow, and a tilt. Its negative margin keeps the title
- * row as tall as a plain title, so a row and its skeleton line up.
+ * shadows, a small soft drop shadow, and a tilt. Hovering the title springs it up
+ * and tips it the other way. Its negative margin keeps the title row as tall as a
+ * plain title, so a row and its skeleton line up.
  */
 const STICKER_CLASS =
-  "-my-2 size-9 shrink-0 rotate-[8deg] select-none [filter:drop-shadow(1.5px_0_0_#fff)_drop-shadow(-1.5px_0_0_#fff)_drop-shadow(0_1.5px_0_#fff)_drop-shadow(0_-1.5px_0_#fff)_drop-shadow(0_3px_4px_rgb(0_0_0/0.28))]";
+  "-my-2 size-9 shrink-0 rotate-[8deg] select-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.8,0.5,1)] motion-safe:group-hover/title:-translate-y-0.5 motion-safe:group-hover/title:scale-115 motion-safe:group-hover/title:-rotate-[10deg] [filter:drop-shadow(1.25px_0_0_#fff)_drop-shadow(-1.25px_0_0_#fff)_drop-shadow(0_1.25px_0_#fff)_drop-shadow(0_-1.25px_0_#fff)_drop-shadow(0_1px_1.5px_rgb(0_0_0/0.22))]";
 
 /** Within this many pixels of an end, the row counts as being at it. */
 const EDGE_TOLERANCE_PX = 4;
@@ -100,7 +101,7 @@ export function CardCarousel({ title, sticker, busy = false, size = "cards", chi
   return (
     <Section
       title={sticker ? (
-        <span className="inline-flex items-center gap-1.5">
+        <span className="group/title inline-flex items-center gap-3">
           {title}
           <img src={sticker} alt="" aria-hidden="true" width={36} height={36} decoding="async" data-slot="title-sticker" className={STICKER_CLASS} />
         </span>
