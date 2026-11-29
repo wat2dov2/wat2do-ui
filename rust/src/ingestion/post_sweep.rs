@@ -1099,10 +1099,11 @@ mod tests {
             "{} reads a minute for {hours} h",
             ramp.reads_per_minute(ramp.start_step)
         );
-        // The night keeps the day's spike rule and steps up faster.
+        // The pass keeps the day's spike rule and never steps up slower or reads under
+        // a lower ceiling (Tony 2026-11-29: an all-day pass at the day's even pace).
         assert_eq!(ramp.spike_refusals, day().spike_refusals);
         assert!(ramp.calm_hours <= day().calm_hours);
-        assert!(ramp.max_reads_per_minute > day().max_reads_per_minute);
+        assert!(ramp.max_reads_per_minute >= day().max_reads_per_minute);
     }
 
     #[test]

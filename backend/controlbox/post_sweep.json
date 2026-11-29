@@ -20,19 +20,18 @@
   "min_post_days": 2,
   "max_post_days": 7,
   "night": {
-    "enabled": false,
-    "start": "23:00",
-    "end": "08:30",
+    "enabled": true,
+    "start": "09:05",
+    "end": "09:00",
     "steps": [
-      {"lanes": 6, "read_delay_seconds": 12},
-      {"lanes": 8, "read_delay_seconds": 12},
-      {"lanes": 10, "read_delay_seconds": 12},
-      {"lanes": 12, "read_delay_seconds": 12},
-      {"lanes": 14, "read_delay_seconds": 10}
+      {"lanes": 3, "read_delay_seconds": 15},
+      {"lanes": 4, "read_delay_seconds": 12},
+      {"lanes": 5, "read_delay_seconds": 12},
+      {"lanes": 6, "read_delay_seconds": 12}
     ],
     "start_step": 3,
-    "max_reads_per_minute": 45,
-    "calm_hours": 1,
+    "max_reads_per_minute": 25,
+    "calm_hours": 3,
     "unknown_after_tiers": 2
   }
 }

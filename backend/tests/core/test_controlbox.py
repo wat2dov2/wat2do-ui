@@ -429,15 +429,19 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
     assert sweep.start_step < len(sweep.steps)
 
 
-def test_the_post_sweep_reads_every_followed_club_each_day_at_an_even_pace() -> None:
-    # Tony 2026-11-29: no night peak; every followed club is read at least once a
-    # day, evenly, and the 9 AM carousel takes the events added in its time window.
+def test_the_post_sweep_reads_every_followed_club_each_day_school_by_school() -> None:
+    # Tony 2026-11-29: no night rush; one pass a day over every followed club, school
+    # by school with the biggest wat2do audience first, at the even daytime pace,
+    # starting just after the 9:03 carousel cutoff.
     sweep = controlbox.post_sweep
-    assert sweep.night is None or not sweep.night.enabled
+    night = sweep.night
+    assert night is not None and night.enabled
+    assert (night.start, night.end) == ("09:05", "09:00")
+    assert night.max_reads_per_minute <= 25
     assert sweep.dormant_read_every_hours <= 24
-    # About 2,700 clubs posted this week (read twice a day) and 18,100 others (once a
-    # day): about 23,500 reads a day, under the ceiling's 28,800.
-    assert 2_700 * 2 + 18_100 <= sweep.max_reads_per_minute * 60 * 24 * 0.85
+    # About 20,800 followed clubs in the pass plus 2,700 that posted this week read again
+    # 12 h later: about 23,500 reads in under 24 h, inside 85% of the ceiling.
+    assert 20_800 + 2_700 <= night.max_reads_per_minute * 60 * 24 * 0.85
 
 
 @pytest.mark.parametrize(
