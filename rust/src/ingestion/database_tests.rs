@@ -458,6 +458,7 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
     let Some(db) = database() else { return };
     let (first, first_slug) = school(&db).await;
     let (second, second_slug) = school(&db).await;
+    let (third, third_slug) = school(&db).await;
     let (hidden, _) = school(&db).await;
     sqlx::query("UPDATE public.schools SET hidden = true WHERE id = $1")
         .bind(hidden)
@@ -466,7 +467,7 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
         .unwrap();
     let tag = &Uuid::new_v4().simple().to_string()[..10];
     let handle = |name: &str| format!("{name}{tag}");
-    // Two never read at the first school, one at the second: the schools take turns.
+    // Two never read at the first school, two at the second.
     follow(&db, first, &handle("older"), "followed", 9).await;
     follow(&db, first, &handle("newer"), "followed", 1).await;
     follow(&db, second, &handle("solo"), "followed", 5).await;
@@ -476,9 +477,16 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
     // Not listed: only pending, or only a hidden school's.
     follow(&db, first, &handle("pending"), "pending", 0).await;
     follow(&db, hidden, &handle("hidden"), "followed", 0).await;
-    // Read before: one overdue a day, one overdue an hour, one not due yet.
-    for (name, overdue_hours) in [("hour", 1), ("day", 24), ("later", -5)] {
-        follow(&db, second, &handle(name), "followed", 40).await;
+    // Read before: one overdue a day, one overdue an hour, one not due yet; and a third
+    // school whose clubs were all read before, two overdue.
+    for (school_id, name, overdue_hours) in [
+        (second, "hour", 1),
+        (second, "day", 24),
+        (second, "later", -5),
+        (third, "stale", 48),
+        (third, "lapsed", 2),
+    ] {
+        follow(&db, school_id, &handle(name), "followed", 40).await;
         sqlx::query(
             "INSERT INTO public.instagram_post_sweep (handle, read_at, due_at, outcome) \
              VALUES ($1, now() - interval '2 days', now() - make_interval(hours => $2), 'read')",
@@ -500,32 +508,24 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
         .iter()
         .map(|due| (due.handle.trim_end_matches(tag), due.school.as_str()))
         .collect();
-    let never_read = &order[..4];
-    assert_eq!(
-        &order[4..],
-        [
-            ("day", second_slug.as_str()),
-            ("hour", second_slug.as_str())
-        ]
-    );
-    // Each school's newest follow comes first, the schools taking turns.
-    let first_turns: Vec<_> = never_read
-        .iter()
-        .filter(|(_, school)| *school == first_slug)
-        .collect();
-    assert_eq!(
-        first_turns,
-        [
-            &("newer", first_slug.as_str()),
-            &("older", first_slug.as_str())
-        ]
-    );
-    assert!(never_read.contains(&("shared", second_slug.as_str())));
-    assert!(
-        never_read[..2]
+    assert_eq!(order.len(), 8, "{order:?}");
+    let turns = |slug: &str| -> Vec<&str> {
+        order
             .iter()
-            .any(|(_, school)| *school == second_slug)
-    );
+            .filter(|(_, school)| *school == slug)
+            .map(|(name, _)| *name)
+            .collect()
+    };
+    // Within a school: never read first, newest follow first, then the most overdue.
+    assert_eq!(turns(&first_slug), ["newer", "older"]);
+    assert_eq!(turns(&second_slug), ["solo", "shared", "day", "hour"]);
+    assert_eq!(turns(&third_slug), ["stale", "lapsed"]);
+    // The schools share the reads in proportion to what each has due: a school whose
+    // clubs were all read before is not held behind another's never-read handles.
+    let at = |name: &str| order.iter().position(|(n, _)| *n == name).unwrap();
+    assert_eq!(order[0], ("solo", second_slug.as_str()));
+    assert!(at("stale") < at("older"), "{order:?}");
+    assert!(at("day") < at("older"), "{order:?}");
 
     // A read is stored and the handle is not due again until its next read.
     let newest: DateTime<Utc> = Utc::now() - TimeDelta::days(1);

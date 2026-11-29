@@ -13,8 +13,9 @@
 //!
 //! How often a handle is read follows how recently it posts, by the newest post its last
 //! read saw (`schedule`; older or none, `dormant_read_every_hours`); each read stores that
-//! and when the handle is due next in `public.instagram_post_sweep`. Handles never read go
-//! first, schools taking turns, then the most overdue. A page Lightpanda did not render is
+//! and when the handle is due next in `public.instagram_post_sweep`. Within a school, handles
+//! never read go first, then the most overdue, and the schools share the reads in proportion
+//! to how many handles each has due. A page Lightpanda did not render is
 //! due again after `failed_retry_hours`, and a page with no profile while Instagram serves
 //! others (private, gone, or seen only logged in) waits like a dormant one. The list is
 //! built again every `relist_minutes`, and a refused read is given back to be read first
@@ -309,8 +310,11 @@ fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
 }
 
 /// Every handle a school that is not hidden follows that is due a read, each with one of
-/// its schools (the first to follow it): never read first, schools taking turns, newest
-/// follows first, then the most overdue.
+/// its schools (the first to follow it). Within a school, never read first (newest follows
+/// first), then the most overdue; the schools share the reads in proportion to how many
+/// handles each has due, so a school whose clubs were all read before is not held behind
+/// another school's never-read backlog (2026-11-29: umanitoba got 1 read in 8 h while
+/// 1,700 newly followed US clubs went first).
 pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
     let rows: Vec<Due> = sqlx::query_as(
         "WITH followed AS ( \
@@ -321,14 +325,16 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
            ORDER BY f.handle, f.followed_at NULLS LAST, s.slug \
          ), due AS ( \
            SELECT f.handle, f.school, r.read_at, r.newest_post_at, r.due_at, \
-             row_number() OVER (PARTITION BY f.school, r.handle IS NULL \
-               ORDER BY f.followed_at DESC NULLS LAST, f.handle) AS turn \
+             row_number() OVER (PARTITION BY f.school ORDER BY r.handle IS NOT NULL, \
+               CASE WHEN r.handle IS NULL THEN f.followed_at END DESC NULLS LAST, \
+               r.due_at, f.handle) AS turn, \
+             count(*) OVER (PARTITION BY f.school) AS school_due \
            FROM followed AS f \
            LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle \
            WHERE r.handle IS NULL OR r.due_at <= now() \
          ) \
          SELECT handle, school, read_at, newest_post_at FROM due \
-         ORDER BY due_at IS NOT NULL, CASE WHEN due_at IS NULL THEN turn END, due_at, school, handle",
+         ORDER BY turn::float8 / school_due, due_at NULLS FIRST, school, handle",
     )
     .fetch_all(pool)
     .await?;
