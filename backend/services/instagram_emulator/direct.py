@@ -21,6 +21,8 @@ import re
 from collections.abc import Callable
 from typing import Any
 
+import httpx
+
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.tables import INSTAGRAM_EXCLUDED_CLUBS
@@ -40,6 +42,7 @@ from services.instagram_emulator.inbox import (
 )
 
 CONTROL = controlbox.instagram_dms
+_REDIRECT_TIMEOUT_SECONDS = 15
 # Found by its view ID: its placeholder text rotates between hints like "Message…".
 _COMPOSER = re.compile(r"^row_thread_composer_edittext$")
 # The composer's send button, which shows once the composer holds text.
@@ -47,7 +50,9 @@ _SEND_BUTTON = re.compile(r"^row_thread_composer_send_button_container$")
 # An empty composer reads as a short rotating hint, such as "Message…".
 _COMPOSER_HINT = re.compile(r"^[^.!?\n]{1,40}…$")
 # A draft that is nothing but Instagram post links, run together.
-_JUNK_DRAFT = re.compile(r"(?:https://www\.instagram\.com/(?:p|reel)/[A-Za-z0-9_-]+/\S*?)+")
+_JUNK_DRAFT = re.compile(
+    r"(?:https://www\.instagram\.com/(?:(?:p|reel)/[A-Za-z0-9_-]+/|share/[A-Za-z0-9_/-]+)\S*?)+"
+)
 # A club's claim link, which carries its claim token.
 CLAIM_LINK = re.compile(r"https?://[a-z0-9-]+\.wat2do\.io/claim/([0-9a-f-]+)\S*", re.IGNORECASE)
 # A message asking us to stop featuring them, to ask first or not to track them, in
@@ -70,6 +75,8 @@ _OPT_OUT = re.compile(
 _SHARE = labels("Send post", "Share")
 _COPY_LINK = labels("Copy link")
 _POST_LINK = re.compile(r"^https://www\.instagram\.com/(?:p|reel)/([A-Za-z0-9_-]+)/")
+# Copy link on some posts gives a short share link, which redirects to the post's own link.
+_SHARE_LINK = re.compile(r"^https://www\.instagram\.com/share/[A-Za-z0-9_/-]+")
 _USERNAME = re.compile(r"^[a-z0-9._]{1,30}$")
 # Tapping the thread's header opens its details, whose Profile shortcut opens their profile.
 _HEADER_TITLE = re.compile(r"^header_title$")
@@ -446,8 +453,7 @@ class ThreadReader:
         pasted = self._read_back_link()
         # The keyboard shrinks the thread and hides older messages; put it away.
         self._device.back()
-        match = _POST_LINK.match(pasted)
-        return f"https://www.instagram.com/p/{match.group(1)}/" if match else None
+        return _post_link(pasted)
 
     def _read_back_link(self) -> str:
         """Paste the copied link into the composer and read it back.
@@ -494,6 +500,26 @@ class ThreadReader:
             if _composer_empty(_required(self._device.find(_COMPOSER)).text):
                 return
         raise EmulatorError("The pasted link would not leave the thread's composer")
+
+
+def _post_link(pasted: str) -> str | None:
+    """The post's own link from what Copy link gave: its post or reel link, or a short
+    share link (tmu 2026-11-28: Dental Brigades' post copied as /share/BATo-7f3UT), which
+    Instagram redirects to the post's link. None when neither leads to a post."""
+    match = _POST_LINK.match(pasted)
+    share = _SHARE_LINK.match(pasted)
+    if match is None and share is not None:
+        match = _POST_LINK.match(_redirect(share.group(0)))
+    return f"https://www.instagram.com/p/{match.group(1)}/" if match else None
+
+
+def _redirect(url: str) -> str:
+    """Where ``url`` redirects, asked logged out with no cookie; "" when it does not."""
+    try:
+        response = httpx.head(url, follow_redirects=False, timeout=_REDIRECT_TIMEOUT_SECONDS)
+    except httpx.HTTPError:
+        return ""
+    return response.headers.get("location", "") if response.is_redirect else ""
 
 
 def _inserted(before: str, after: str) -> str | None:

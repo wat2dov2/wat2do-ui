@@ -967,3 +967,40 @@ def test_another_thread_on_screen_is_never_read_even_after_a_second_open() -> No
     with pytest.raises(module.ThreadMismatch):
         THREAD_READER(device, SCHOOL, THREAD, lambda: opened.append(THREAD)).read()
     assert len(opened) == module._OPEN_ATTEMPTS and device.taps == []
+
+
+def test_a_copied_share_link_is_followed_to_the_posts_own_link(monkeypatch) -> None:
+    # tmu 2026-11-28: Dental Brigades' post copied as a short share link, which read as no
+    # link, so the club was asked to send the post it had already sent.
+    asked = []
+
+    def head(url, **kwargs):
+        asked.append((url, kwargs["follow_redirects"]))
+        return SimpleNamespace(
+            is_redirect=True,
+            headers={"location": "https://www.instagram.com/p/DfubawmJRb-/?lqvp=abc"},
+        )
+
+    monkeypatch.setattr(module.httpx, "head", head)
+    link = module._post_link("https://www.instagram.com/share/BATo-7f3UT")
+    assert link == "https://www.instagram.com/p/DfubawmJRb-/"
+    assert asked == [("https://www.instagram.com/share/BATo-7f3UT", False)]
+
+
+def test_a_share_link_that_leads_nowhere_is_no_link(monkeypatch) -> None:
+    def head(url, **kwargs):
+        raise module.httpx.ConnectError("offline")
+
+    monkeypatch.setattr(module.httpx, "head", head)
+    assert module._post_link("https://www.instagram.com/share/BATo-7f3UT") is None
+    assert module._post_link("https://example.com/p/ABC/") is None
+
+
+def test_a_post_link_is_read_without_asking_instagram(monkeypatch) -> None:
+    monkeypatch.setattr(module.httpx, "head", lambda *a, **k: pytest.fail("no request"))
+    assert module._post_link(POST + "?igsh=x") == POST
+
+
+def test_a_draft_of_share_links_counts_as_junk_left_by_earlier_reads() -> None:
+    assert module._JUNK_DRAFT.fullmatch("https://www.instagram.com/share/BATo-7f3UT")
+    assert not module._JUNK_DRAFT.fullmatch("see https://www.instagram.com/share/BATo-7f3UT")
