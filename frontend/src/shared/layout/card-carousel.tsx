@@ -20,7 +20,7 @@ const ITEM_CLASSES = {
  * plain title, so a row and its skeleton line up.
  */
 const STICKER_CLASS =
-  "-my-2 size-9 shrink-0 rotate-[8deg] select-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.8,0.5,1)] motion-safe:group-hover/title:-translate-y-0.5 motion-safe:group-hover/title:scale-115 motion-safe:group-hover/title:-rotate-[10deg] [filter:drop-shadow(1.25px_0_0_#fff)_drop-shadow(-1.25px_0_0_#fff)_drop-shadow(0_1.25px_0_#fff)_drop-shadow(0_-1.25px_0_#fff)_drop-shadow(0_1px_1.5px_rgb(0_0_0/0.22))]";
+  "-my-1 size-7 shrink-0 rotate-[8deg] select-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.8,0.5,1)] motion-safe:group-hover/title:-translate-y-0.5 motion-safe:group-hover/title:scale-115 motion-safe:group-hover/title:-rotate-[10deg] [filter:drop-shadow(1.25px_0_0_#fff)_drop-shadow(-1.25px_0_0_#fff)_drop-shadow(0_1.25px_0_#fff)_drop-shadow(0_-1.25px_0_#fff)_drop-shadow(0_0.5px_1px_rgb(0_0_0/0.14))]";
 
 /** Within this many pixels of an end, the row counts as being at it. */
 const EDGE_TOLERANCE_PX = 4;
@@ -101,9 +101,9 @@ export function CardCarousel({ title, sticker, busy = false, size = "cards", chi
   return (
     <Section
       title={sticker ? (
-        <span className="group/title inline-flex items-center gap-3">
+        <span className="group/title inline-flex items-center gap-2">
           {title}
-          <img src={sticker} alt="" aria-hidden="true" width={36} height={36} decoding="async" data-slot="title-sticker" className={STICKER_CLASS} />
+          <img src={sticker} alt="" aria-hidden="true" width={28} height={28} decoding="async" data-slot="title-sticker" className={STICKER_CLASS} />
         </span>
       ) : title}
       aria-busy={busy || undefined}
