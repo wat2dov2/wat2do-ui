@@ -14,8 +14,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Serve the API on PORT and run the Python app behind it
+    /// Serve the API on HOST:PORT and run the Python app behind it
     Serve {
+        /// The address to listen on; the Mac passes 127.0.0.1 (only Caddy reaches it),
+        /// containers keep 0.0.0.0 so a published port reaches it
+        #[arg(long, default_value = "0.0.0.0")]
+        host: std::net::IpAddr,
         #[arg(long, default_value_t = 8000)]
         port: u16,
         /// Restart the Python app when its code changes (local development)
@@ -48,8 +52,8 @@ async fn main() -> anyhow::Result<()> {
         .with_writer(std::io::stderr)
         .init();
     match Cli::parse().command {
-        Command::Serve { port, reload } => {
-            let code = wat2do::api::supervisor::serve(port, reload).await?;
+        Command::Serve { host, port, reload } => {
+            let code = wat2do::api::supervisor::serve(host, port, reload).await?;
             std::process::exit(code);
         }
         Command::Replay {

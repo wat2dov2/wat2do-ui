@@ -11,7 +11,7 @@
 //!   then asks the Python app to stop the same way (its lifespan shutdown
 //!   runs) and exits 0.
 
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -84,7 +84,7 @@ async fn stop_python(child: &mut Child) {
 }
 
 /// Run the server and the Python app until a signal or a failure; returns the exit code.
-pub async fn serve(port: u16, reload: bool) -> Result<i32> {
+pub async fn serve(host: IpAddr, port: u16, reload: bool) -> Result<i32> {
     let settings = crate::settings::settings()?;
     let draws_titles = settings.is_production();
     // Every connection carries its own statement timeout, like the data API's role.
@@ -101,14 +101,14 @@ pub async fn serve(port: u16, reload: bool) -> Result<i32> {
         Duration::from_secs(API_SERVER.upstream_idle_seconds),
     ));
     let state = AppState::new(settings, db, Some(upstream.clone()))?;
-    let listener = tokio::net::TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port)))
+    let listener = tokio::net::TcpListener::bind(SocketAddr::new(host, port))
         .await
-        .with_context(|| format!("could not listen on port {port}"))?;
+        .with_context(|| format!("could not listen on {host}:{port}"))?;
     let mut child = python_command(reload)
         .spawn()
         .context("could not start the Python app (uvicorn)")?;
     tracing::info!(
-        "Listening on port {port}; Python app on 127.0.0.1:{}",
+        "Listening on {host}:{port}; Python app on 127.0.0.1:{}",
         API_SERVER.python_port
     );
     let readiness = tokio::spawn(wait_until_ready(upstream));

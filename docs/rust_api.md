@@ -145,7 +145,7 @@ To run Rust alone without Docker, use the parity harness or `cargo test`; agents
 
 ## Production
 
-On the Mac mini, the deploy job (`infra/mac-mini/deploy.sh`) builds `wat2do-api` into each release, and the `io.wat2do.api` LaunchAgent runs it on 127.0.0.1:8000 from the current release (`infra/mac-mini/bin/run-api`), behind Caddy and the Cloudflare Tunnel.
+On the Mac mini, the deploy job (`infra/mac-mini/deploy.sh`) builds `wat2do-api` into each release, and the `io.wat2do.api` LaunchAgent runs it on 127.0.0.1:8000 (`serve --host 127.0.0.1`; the default `0.0.0.0` is for containers) from the current release (`infra/mac-mini/bin/run-api`), behind Caddy and the Cloudflare Tunnel.
 The server reads every address from its environment (`DATABASE_URL`, `AUTH_SIGNING_KEY`, CORS and cookie settings), which `run-api` loads from `~/wat2do-data/config/backend.env`, so moving hosts only changes those values.
 The backend image that `make dev` runs is built and smoke-tested by the "Backend image build" CI job on every pull request and push to `main`.
 The server refuses to start when `AUTH_SIGNING_KEY` is missing or is not an EC P-256 private key.

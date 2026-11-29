@@ -8,4 +8,5 @@ set +a
 export PATH="$data/venv/bin:/usr/bin:/bin"
 release="$(cd "$data/releases/current" && pwd -P)"
 cd "$release/backend"
-exec "$release/bin/wat2do-api" serve
+# Loopback only: the tunnel reaches it through Caddy on 127.0.0.1:8080.
+exec "$release/bin/wat2do-api" serve --host 127.0.0.1
