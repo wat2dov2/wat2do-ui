@@ -753,11 +753,12 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
         .iter()
         .map(|due| due.handle.trim_end_matches(tag))
         .collect();
-    // Read tonight, or waiting to retry a page that did not render: not due.
+    // Read tonight, or waiting to retry a page that did not render: not due. With the
+    // one 7-day schedule tier, never-read clubs (tier 2) come before older posters (3).
     assert_eq!(
         order,
         [
-            "week", "older", "month", "shared", "recent", "new", "gone", "dormant", "lone"
+            "week", "older", "shared", "month", "recent", "new", "gone", "dormant", "lone"
         ]
     );
     let shared = mine
@@ -776,5 +777,5 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
         (unknown_slug.as_str(), None)
     );
     let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
-    assert_eq!(tiers, [1, 1, 2, 3, 1, 3, 5, 5, 3]);
+    assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 2]);
 }
