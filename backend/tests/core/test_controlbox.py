@@ -75,7 +75,7 @@ def test_notification_pull_control_is_loaded() -> None:
     [
         lambda payload: payload.update(start_hour=23, end_hour=9),
         lambda payload: payload.update(thread_repeat_hours=30, pending_hours=24),
-        lambda payload: payload.update(silence_hours=0),
+        lambda payload: payload.update(silence_hours=-1),
     ],
 )
 def test_invalid_notification_pull_control_is_rejected(tmp_path, mutate) -> None:

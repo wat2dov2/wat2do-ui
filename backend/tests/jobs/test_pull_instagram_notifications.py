@@ -4,20 +4,11 @@ from core.controlbox import controlbox
 from jobs import pull_instagram_notifications as job
 
 
-def test_launch_agent_runs_every_two_hours_through_the_day():
+def test_launch_agent_reads_every_four_hours_round_the_clock():
     payload = job.launch_agent_payload()
     assert payload["Label"] == "io.wat2do.notification-pull"
     assert payload["ProgramArguments"][-1] == "run"
-    assert [entry["Hour"] for entry in payload["StartCalendarInterval"]] == [
-        9,
-        11,
-        13,
-        15,
-        17,
-        19,
-        21,
-        23,
-    ]
+    assert [entry["Hour"] for entry in payload["StartCalendarInterval"]] == [1, 5, 9, 13, 17, 21]
     assert {entry["Minute"] for entry in payload["StartCalendarInterval"]} == {20}
     # It drives the emulator: a Background job and its children are starved.
     assert payload["ProcessType"] == "Standard"

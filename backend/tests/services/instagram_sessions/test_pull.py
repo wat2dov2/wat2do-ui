@@ -15,6 +15,8 @@ SCHOOLS = {"berkeley": 13, "mit": 12, "tmu": 11, "udem": 11, "sfu": 11}
 
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch, tmp_path):
+    # The silence rule these tests exercise; live, silence_hours is 0 (every account).
+    monkeypatch.setattr(pull, "CONTROL", pull.CONTROL.model_copy(update={"silence_hours": 12}))
     monkeypatch.setattr(pull, "STATE_DIR", tmp_path / "pull")
     monkeypatch.setattr(pull, "_STATE", tmp_path / "pull/state.json")
     monkeypatch.setattr(pull, "SITTING_LOG", tmp_path / "sittings")

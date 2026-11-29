@@ -20,9 +20,7 @@ import json
 import logging
 import os
 import sys
-import time
 from collections import Counter
-from datetime import datetime, timezone
 from pathlib import Path
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
@@ -32,24 +30,6 @@ from core.launch_agents import CLAUDE_CODE_PATH  # noqa: E402
 from services.claude_code import ClaudeCodeError  # noqa: E402
 from services.instagram_sessions import notification  # noqa: E402
 
-# Tony 2026-11-28: people often send a post and then a message about it a moment later
-# (or the other way round), so a DM is read only once its thread has had this long to
-# settle, and the agent sees both together.
-DM_SETTLE_SECONDS = 120
-
-
-def settle_wait(category: str, received_at: str, now: datetime) -> float:
-    """Seconds to wait before reading a DM received at ``received_at`` (0 for others)."""
-    if not category.startswith("direct_v2"):
-        return 0.0
-    try:
-        received = datetime.fromisoformat(received_at)
-    except ValueError:
-        return 0.0
-    if received.tzinfo is None:
-        received = received.replace(tzinfo=timezone.utc)
-    return max(0.0, min(DM_SETTLE_SECONDS, DM_SETTLE_SECONDS - (now - received).total_seconds()))
-
 
 def run() -> int:
     try:
@@ -57,10 +37,6 @@ def run() -> int:
     except (ValueError, notification.NotificationError) as exc:
         print(f"Skipped: {exc}")
         return 0
-    wait = settle_wait(event.category, event.received_at, datetime.now(timezone.utc))
-    if wait:
-        print(f"Waiting {wait:.0f} s for the thread to settle")
-        time.sleep(wait)
     try:
         outcome = notification.handle(event)
     except ClaudeCodeError as exc:

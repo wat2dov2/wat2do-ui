@@ -60,6 +60,21 @@ def _dispatcher(tmp_path, send, clock=None):
     )
 
 
+@pytest.fixture
+def dm_pushes(monkeypatch):
+    """Direct messages dispatched on push, as before Tony moved them to the pull."""
+    categories = (*module.CONTROL.agent_push_categories, "direct_v2_text", "direct_v2_pending")
+    control = module.CONTROL.model_copy(update={"agent_push_categories": categories})
+    monkeypatch.setattr(module, "CONTROL", control)
+
+
+def test_a_direct_message_push_is_not_dispatched():
+    # Tony 2026-11-28: DMs are read every few hours by the pull, never on their push.
+    assert module.payload(_notification("direct_v2_text"), "wat2do.tmu") is None
+    assert module.payload(_notification("comment"), "wat2do.tmu") is not None
+
+
+@pytest.mark.usefixtures("dm_pushes")
 def test_only_what_the_workflow_takes_is_queued(tmp_path):
     dispatcher, _ = _dispatcher(tmp_path, send=lambda body: None)
     assert dispatcher.offer(_notification("post"))
@@ -75,6 +90,7 @@ def test_only_what_the_workflow_takes_is_queued(tmp_path):
     assert len(dispatcher) == 4
 
 
+@pytest.mark.usefixtures("dm_pushes")
 def test_a_message_goes_to_the_agent_with_its_sender_but_never_its_text():
     body = module.payload(_notification("direct_v2_text"), "wat2do.tmu")
     assert body == {
@@ -89,6 +105,7 @@ def test_a_message_goes_to_the_agent_with_its_sender_but_never_its_text():
     assert "PRIVATE_TEXT" not in json.dumps(body)
 
 
+@pytest.mark.usefixtures("dm_pushes")
 def test_the_recipient_account_is_cut_from_the_sender():
     note = _notification("direct_v2_pending")
     note.extras["android.title"] = "angrygooseinuw: Wat2Do | Sharing events @ mit"

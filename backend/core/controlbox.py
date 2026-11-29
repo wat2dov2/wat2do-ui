@@ -1908,8 +1908,10 @@ class NotificationPullControl(_ControlModel):
     end_hour: int = Field(ge=0, le=23)
     interval_hours: int = Field(ge=1, le=24)
     minute: int = Field(ge=0, le=59)
-    # An account the recorder heard nothing from (any notification) for this long is read.
-    silence_hours: int = Field(ge=1, le=168)
+    # An account the recorder heard nothing from (any notification) for this long is read;
+    # 0 reads every account every run (Tony 2026-11-28: DMs are read on this schedule, not
+    # on each push).
+    silence_hours: int = Field(ge=0, le=168)
     # At most this many accounts are read a run, the ones read longest ago first.
     accounts_per_run: int = Field(ge=1, le=60)
     # At most this many dispatches go out for one account a run; the rest wait for the next.

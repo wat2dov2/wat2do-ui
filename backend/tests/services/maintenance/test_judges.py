@@ -217,7 +217,7 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         "lanes": top.lanes,
         "read_delay_seconds": top.read_delay_seconds,
         "refusals_day": 1,
-        "digests_off": False,
+        "digests_off": controlbox.instagram_digest.sweep_replaces_digests,
     }
 
 
