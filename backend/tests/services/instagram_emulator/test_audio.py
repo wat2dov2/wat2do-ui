@@ -230,6 +230,14 @@ def test_a_post_link_that_lands_on_the_feed_is_opened_again(screens) -> None:
     assert device.taps == ["back"]
 
 
+def test_a_post_link_that_lands_on_the_home_feed_is_opened_again(screens) -> None:
+    # The feed shows posts too, an ad first, so its post options are not the post's.
+    feed = _screen("Instagram Home Feed", "More actions for this post", "Like", "Repost")
+    device = screens(HOME, feed, feed, POST_PAGE)
+    module.open_post(device, 0, POST)
+    assert device.taps == ["back"] and device.screen() == POST_PAGE
+
+
 def test_a_post_that_never_opens_is_an_error(screens) -> None:
     device = screens(HOME)
     with pytest.raises(EmulatorError, match="did not open the post"):

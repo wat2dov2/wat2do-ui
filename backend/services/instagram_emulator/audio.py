@@ -33,6 +33,8 @@ _POST_URL = re.compile(r"^https://www\.instagram\.com/p/[A-Za-z0-9_-]+/$")
 _POST_OPTIONS = labels("More actions for this post")
 # Right after an account switch a post link can land on the feed instead.
 _POST_OPEN_ATTEMPTS = 2
+# The home feed's title, which a post's own page does not show.
+_HOME_FEED = labels("Instagram Home Feed")
 _EDIT = re.compile(r"^Edit$")
 _EDIT_INFO = re.compile(r"^Edit info$")
 _ADD_AUDIO = re.compile(r"^Add audio$")
@@ -223,14 +225,22 @@ def like_and_repost(device: EmulatorDevice, user: int, url: str) -> None:
 
 
 def open_post(device: EmulatorDevice, user: int, permalink: str) -> None:
-    """Open the live post; a link that lands before the app is ready is opened again."""
+    """Open the live post on its own page; a link that lands before the app is ready, or
+    on the home feed, is opened again.
+
+    The home feed can show the linked post under an ad, whose buttons come first: a
+    story share there put a restaurant's ad on wat2do.queensu's story (2026-11-28).
+    """
     for _ in range(_POST_OPEN_ATTEMPTS):
         device.open_instagram(user, permalink)
         try:
             device.wait_for(_POST_OPTIONS)
-            return
         except EmulatorError:
             device.back()
+            continue
+        if device.find(_HOME_FEED) is None:
+            return
+        device.back()
     raise EmulatorError("Instagram did not open the post")
 
 

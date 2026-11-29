@@ -23,6 +23,7 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 from services.instagram_accounts import android_user
+from services.instagram_emulator.audio import open_post
 from services.instagram_emulator.device import (
     CONTROL,
     EmulatorDevice,
@@ -94,7 +95,7 @@ def share_to_story(
     user = android_user(school)
     if sticker is not None:
         device.put_photo(user, sticker)
-    device.open_instagram(user, media_url)
+    open_post(device, user, media_url)
     device.tap_when(_SHARE)
     device.tap_when(_ADD_TO_STORY)
     _open_story_editor(device)

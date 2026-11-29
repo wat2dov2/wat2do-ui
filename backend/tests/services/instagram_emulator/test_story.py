@@ -20,7 +20,11 @@ def _screen(*labels):
 
 # The screen the worker leaves the app on after switching accounts.
 HOME = _screen("Home")
-POST_PAGE = _screen("Profile picture of club", "Send post. Button.", "Like")
+POST_PAGE = _screen(
+    "Profile picture of club", "More actions for this post", "Send post. Button.", "Like"
+)
+# A post link that landed on the home feed, under an ad (queensu 2026-11-28).
+FEED = _screen("Instagram Home Feed", "More actions for this post", "Send post. Button.", "Like")
 SHARE_SHEET = _screen("Search", "Add to story", "Copy link")
 CAMERA_PROMPT = _screen("Allow Instagram to take pictures?", "While using the app")
 EDITOR = _screen("Add a caption…", "Your story", "Close Friends")
@@ -334,3 +338,11 @@ def test_a_post_picture_that_never_loads_is_not_shown(screens) -> None:
     device = _PhotoDevice([HOME, POST_SCREEN], shots=[_png(noisy=False)])
     with pytest.raises(EmulatorError, match="never loaded"):
         module.post_screenshot(device, 12, POST)
+
+
+def test_a_post_link_that_lands_on_the_home_feed_shares_nothing(screens) -> None:
+    # The feed can show an ad above the linked post, and its Share comes first.
+    device = screens(HOME, FEED, FEED, FEED)
+    with pytest.raises(EmulatorError, match="did not open the post"):
+        module.share_to_story(device, "columbia", POST)
+    assert "Send post. Button." not in device.taps
