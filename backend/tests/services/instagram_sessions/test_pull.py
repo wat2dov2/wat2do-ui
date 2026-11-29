@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from core.controlbox import controlbox
+from services.instagram_accounts import android_user
 from services.instagram_sessions import pull
 
 NOW = datetime(2026, 11, 28, 15, 20, tzinfo=timezone.utc)
@@ -299,32 +300,63 @@ def test_a_move_runs_under_this_process_hold_and_its_error_fails_the_read(monkey
         pull._move("mit", "comments")
 
 
+class _Device:
+    def __init__(self):
+        self.resets = []
+
+    def wake(self):
+        pass
+
+    def use_android_user(self, user):
+        pass
+
+    def use_account(self, user, account):
+        pass
+
+    def release_screen(self):
+        pass
+
+    def challenge(self):
+        return None
+
+    def reset_app(self, user):
+        self.resets.append(user)
+
+
+def test_an_inbox_that_fails_once_is_read_again_from_a_fresh_app(monkeypatch, sent):
+    # 2026-11-29: the Requests tab opened nothing for utm, utsg and uwaterloo in a row,
+    # then tmu, and their DMs waited four hours for the next run.
+    devices = []
+    moves = []
+
+    def device():
+        devices.append(_Device())
+        return devices[-1]
+
+    def move(school, name):
+        moves.append(name)
+        if moves == ["inbox"]:
+            raise pull.MoveFailed("ig inbox failed (exit 1)")
+        return {"threads": [_thread("TMU Chess Club")]} if name == "inbox" else {"posts": []}
+
+    monkeypatch.setattr(pull, "EmulatorDevice", device)
+    monkeypatch.setattr(pull, "exclusive", contextlib.nullcontext)
+    monkeypatch.setattr(pull.notification, "waiting_for_emulator", contextlib.nullcontext)
+    monkeypatch.setattr(pull, "_move", move)
+    [line] = pull.run(schools=["tmu"], now=NOW)
+    assert moves == ["inbox", "inbox", "comments"]
+    assert devices[0].resets == [android_user("tmu")]
+    assert line["outcome"] == "read"
+    assert [body["client_payload"]["sender"] for body in sent] == ["TMU Chess Club"]
+
+
 def test_comments_that_cannot_be_read_never_hide_the_dms(monkeypatch, sent):
-    class Device:
-        def __init__(self):
-            pass
-
-        def wake(self):
-            pass
-
-        def use_android_user(self, user):
-            pass
-
-        def use_account(self, user, account):
-            pass
-
-        def release_screen(self):
-            pass
-
-        def challenge(self):
-            return None
-
     def move(school, name):
         if name == "comments":
             raise pull.MoveFailed("ig comments failed (exit 1)")
         return {"threads": [_thread("Berkeley Chess Club")]}
 
-    monkeypatch.setattr(pull, "EmulatorDevice", Device)
+    monkeypatch.setattr(pull, "EmulatorDevice", _Device)
     monkeypatch.setattr(pull, "exclusive", contextlib.nullcontext)
     monkeypatch.setattr(pull.notification, "waiting_for_emulator", contextlib.nullcontext)
     monkeypatch.setattr(pull, "_move", move)

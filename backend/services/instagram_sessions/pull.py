@@ -183,7 +183,7 @@ def _read(school: str, account: str) -> tuple[list[dict[str, Any]], list[dict[st
         _stop_at_a_challenge(device, school)
         # Each move starts its own screen reader; only one may be connected at a time.
         device.release_screen()
-        threads = _move(school, "inbox")["threads"]
+        threads = _inbox(device, school, user)
         posts: list[dict[str, Any]] | None
         try:
             posts = _move(school, "comments")["posts"]
@@ -193,6 +193,20 @@ def _read(school: str, account: str) -> tuple[list[dict[str, Any]], list[dict[st
             posts = None
         _stop_at_a_challenge(device, school)
     return threads, posts
+
+
+def _inbox(device: EmulatorDevice, school: str, user: int) -> list[dict[str, Any]]:
+    """The account's inbox threads, read once more from a fresh start of the app when the
+    first read fails: now and then a tap on the Requests tab opens nothing, twice in a
+    row, and the account's DMs then waited four hours for the next run (2026-11-29:
+    utm, utsg and uwaterloo one after another, tmu; each read fine on the next run)."""
+    try:
+        return list(_move(school, "inbox")["threads"])
+    except MoveFailed:
+        log.warning("Reading the inbox of %s failed; reading it once more", school)
+    _stop_at_a_challenge(device, school)
+    device.reset_app(user)
+    return list(_move(school, "inbox")["threads"])
 
 
 def _stop_at_a_challenge(device: EmulatorDevice, school: str) -> None:
