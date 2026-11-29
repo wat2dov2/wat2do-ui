@@ -26,10 +26,11 @@ class _Table:
 @pytest.fixture
 def state(monkeypatch, tmp_path):
     """Which schools have a carousel waiting and a draft ready; sittings kept in tmp."""
-    tables = {"waiting": [], "ready": []}
+    tables = {"waiting": [], "ready": [], "followers": {}}
     monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
     monkeypatch.setattr(sitting, "_waiting_carousels", lambda moment: list(tables["waiting"]))
     monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
+    monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     return tables
 
 
@@ -46,6 +47,25 @@ def test_from_the_start_time_every_school_sits_once_posting_schools_first(state)
     sitting._mark_sat("carleton", MORNING.date())
     assert sitting.due(MORNING)[0] == "uwo"
     assert "carleton" not in sitting.due(MORNING)
+
+
+def test_posting_schools_go_biggest_audience_first(state):
+    state["ready"] = ["carleton", "tmu", "uwaterloo"]
+    state["followers"] = {"tmu": 194, "uwaterloo": 65, "carleton": 43, "utsc": 153}
+    due = sitting.due(MORNING)
+    assert due[:3] == ["tmu", "uwaterloo", "carleton"]
+    # Schools without a carousel follow, also biggest audience first.
+    assert due[3] == "utsc"
+
+
+def test_follower_counts_come_from_each_accounts_newest_stats_run(monkeypatch):
+    rows = [
+        {"account_key": "tmu", "followers_count": 194},
+        {"account_key": "utsc", "followers_count": 153},
+        {"account_key": "tmu", "followers_count": 190},
+    ]
+    monkeypatch.setattr(sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table(rows)))
+    assert sitting._followers(MORNING.date()) == {"tmu": 194, "utsc": 153}
 
 
 def test_a_waiting_carousel_comes_before_the_morning_round(state):

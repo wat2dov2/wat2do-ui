@@ -1,7 +1,8 @@
 """A sitting: one school account's whole Instagram turn, done by a Claude session.
 
 From the control box's start time each morning, every school account gets one sitting
-a day, schools with a carousel to post first. Claude Code takes the emulator on that
+a day, schools with a carousel to post first, the biggest wat2do audience first (Tony
+2026-11-29: TMU, UTSC and UTSG before the rest). Claude Code takes the emulator on that
 account and does everything in one go (``instagram_sessions/prompt.md`` in the local prompts
 folder): it posts the day's carousel,
 likes and reposts it, sets its song, place and club tags, comments a GIF, shares
@@ -34,7 +35,7 @@ from core.constants import INSTAGRAM_BATCH_PUBLISHED, INSTAGRAM_MUSIC_PENDING
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.prompts import render_prompt
-from core.tables import INSTAGRAM_PUBLISH_BATCHES
+from core.tables import INSTAGRAM_ACCOUNT_SNAPSHOTS, INSTAGRAM_PUBLISH_BATCHES
 from services import school_service
 from services.claude_code import ClaudeCodeError, ClaudeLimited, claude_environment, run_agent
 from services.instagram_accounts import school_account_username
@@ -66,7 +67,8 @@ REPORT_SCHEMA: dict[str, Any] = {
 def due(now: datetime | None = None) -> list[str]:
     """Schools whose sitting is due, most urgent first: a carousel posted outside a
     sitting that still waits for its like and song, then from the start time each
-    school not yet sat today, schools with a carousel ready to post first."""
+    school not yet sat today, schools with a carousel ready to post first, and within
+    each the school whose wat2do account has the most followers first."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     if not EMULATOR.action_start_hour <= moment.hour < EMULATOR.action_end_hour:
         return []
@@ -79,9 +81,10 @@ def due(now: datetime | None = None) -> list[str]:
     if (moment.hour, moment.minute) >= (CONTROL.start_hour, CONTROL.start_minute):
         sat = set(_sat_on(moment.date()))
         ready = _ready_drafts(moment.date())
+        followers = _followers(moment.date())
         morning = sorted(
             (school for school in EMULATOR.android_user_by_school if school not in sat),
-            key=lambda school: (school not in ready, school),
+            key=lambda school: (school not in ready, -followers.get(school, 0), school),
         )
         schools += [school for school in morning if school not in schools]
     return schools
@@ -178,6 +181,23 @@ def _waiting_carousels(moment: datetime) -> list[str]:
         if row["school"] not in schools:
             schools.append(row["school"])
     return schools
+
+
+def _followers(day: date) -> dict[str, int]:
+    """Each school account's follower count from its newest stats run of the last week
+    (the account key is the school slug); an account without one counts as 0."""
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_ACCOUNT_SNAPSHOTS)
+        .select("account_key,followers_count")
+        .gte("captured_on", (day - timedelta(days=7)).isoformat())
+        .order("captured_on", desc=True)
+        .execute()
+    ).data or []
+    followers: dict[str, int] = {}
+    for row in rows:
+        followers.setdefault(row["account_key"], int(row["followers_count"] or 0))
+    return followers
 
 
 def _ready_drafts(day: date) -> set[str]:
