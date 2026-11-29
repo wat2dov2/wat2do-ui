@@ -1305,6 +1305,15 @@ class PostSweepControl(_ControlModel):
 class IngestionControl(_ControlModel):
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     parallel_agents: int = Field(ge=1, le=16)
+    # Before any agent sees a fetched Instagram post, one call to this model reads the
+    # captions of up to presort_batch_size posts and marks the ones that clearly hold no
+    # event, cancellation or open role as not_event. A batch goes once it is full or its
+    # first post has waited presort_wait_seconds; a failed call keeps every post.
+    presort_enabled: bool
+    presort_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    presort_batch_size: int = Field(ge=1, le=100)
+    presort_wait_seconds: int = Field(ge=0, le=600)
+    presort_timeout_seconds: int = Field(gt=0, le=600)
     fetch_lanes: int = Field(ge=1, le=16)
     fetch_impersonate: str = Field(pattern=r"^[a-z0-9_]+$")
     fetch_block_pause_seconds: int = Field(gt=0, le=86400)
@@ -1368,6 +1377,8 @@ class IngestionControl(_ControlModel):
     def validate_budgets(self) -> "IngestionControl":
         if self.claim_lease_seconds <= self.model_timeout_seconds:
             raise ValueError("Ingestion claims must outlive one model call")
+        if self.claim_lease_seconds <= self.presort_wait_seconds + self.presort_timeout_seconds:
+            raise ValueError("Ingestion claims must outlive a presort batch's wait and call")
         names = [directory.name for directory in self.club_directories]
         if len(set(names)) != len(names):
             raise ValueError("Club directory names must be unique")

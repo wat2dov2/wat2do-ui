@@ -139,6 +139,11 @@ pub struct RateLimits {
 pub struct Ingestion {
     pub model: String,
     pub parallel_agents: usize,
+    pub presort_enabled: bool,
+    pub presort_model: String,
+    pub presort_batch_size: usize,
+    pub presort_wait_seconds: u64,
+    pub presort_timeout_seconds: u64,
     pub fetch_lanes: usize,
     pub fetch_impersonate: String,
     pub fetch_block_pause_seconds: u64,

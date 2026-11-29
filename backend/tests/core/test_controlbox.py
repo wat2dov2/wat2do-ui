@@ -209,6 +209,9 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.scraping.directory_minimum_image_dimension_pixels == 160
     assert controlbox.ingestion.model == "claude-haiku-5-5"
     assert controlbox.ingestion.parallel_agents == 12
+    assert controlbox.ingestion.presort_enabled is True
+    assert controlbox.ingestion.presort_model == "claude-haiku-5-5"
+    assert controlbox.ingestion.presort_batch_size == 20
     assert controlbox.ingestion.directory_scrape_interval_seconds == 43200
     assert controlbox.ingestion.fetch_lanes == 8
     assert controlbox.ingestion.directory_agents == 4
@@ -292,6 +295,23 @@ def test_duplicate_upload_mime_types_are_rejected(tmp_path: Path) -> None:
     )
 
     with pytest.raises(ValidationError, match="must be unique"):
+        load_controlbox(path)
+
+
+def test_presort_batches_must_settle_within_their_fetch_claims(tmp_path: Path) -> None:
+    path = _write_control(
+        tmp_path,
+        "ingestion",
+        lambda payload: payload.update(
+            {
+                "claim_lease_seconds": 600,
+                "presort_wait_seconds": 500,
+                "presort_timeout_seconds": 120,
+            }
+        ),
+    )
+
+    with pytest.raises(ValidationError, match="presort batch"):
         load_controlbox(path)
 
 

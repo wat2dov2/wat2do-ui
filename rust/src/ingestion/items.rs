@@ -1,7 +1,8 @@
 //! Claiming and settling rows of `public.ingestion_items`.
 //!
 //! Instagram rows start at `fetch` and become `ready` once the logged-out
-//! fetcher fills in the post. Directory and `dm` rows arrive `ready`. A ready
+//! fetcher fills in the post (or end `not_event` when the caption presort finds
+//! nothing in it). Directory and `dm` rows arrive `ready`. A ready
 //! row ends `done` or `not_event` and is kept, so a URL is never queued twice;
 //! deleted posts end `gone`, rows that keep failing `failed`. A row that failed
 //! because Claude was unavailable is put back without spending an attempt.
@@ -57,13 +58,21 @@ pub async fn claim(pool: &PgPool, stage: Stage) -> Result<Option<Item>> {
     .await?)
 }
 
-pub async fn mark_fetched(pool: &PgPool, item: &Item, post: &serde_json::Value) -> Result<()> {
+/// Store a fetched post and move its row on: `ready` for its agent, or
+/// `not_event` when the presort found nothing in it.
+pub async fn settle_fetched(
+    pool: &PgPool,
+    item: &Item,
+    post: &serde_json::Value,
+    status: &str,
+) -> Result<()> {
     sqlx::query(
-        "UPDATE public.ingestion_items SET status = 'ready', post = $2, attempts = 0, \
+        "UPDATE public.ingestion_items SET status = $3, post = $2, attempts = 0, \
          claimed_until = NULL, updated_at = now() WHERE source_url = $1",
     )
     .bind(&item.source_url)
     .bind(post)
+    .bind(status)
     .execute(pool)
     .await?;
     Ok(())

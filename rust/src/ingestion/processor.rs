@@ -1,7 +1,9 @@
 //! The always-on ingestion processor (`services/ingestion/processor.py`).
 //!
 //! `fetch_lanes` tasks fill in notified Instagram posts with the logged-out
-//! fetcher; `parallel_agents` tasks each run one Haiku agent on the next ready
+//! fetcher; the caption presort (`presort`) sorts out, in batches, fetched posts
+//! that clearly hold nothing to list before any agent sees them;
+//! `parallel_agents` tasks each run one Haiku agent on the next ready
 //! row; one more lane reads, logged out, the Instagram profile of each club that
 //! still needs a logo or a real name, and the post sweep's lanes read every followed
 //! club's profile for new posts (`post_sweep`). A Postgres notification wakes them as soon
@@ -10,7 +12,8 @@
 //! When Claude is unavailable (its usage limit turned a run away, or
 //! `agent_failure_streak` runs in a row failed), the row goes back without
 //! spending an attempt and every agent lane waits, until the reset Claude names
-//! or for `agent_pause_seconds`, so an outage never fails the queue.
+//! or for `agent_pause_seconds`, so an outage never fails the queue. Fetches wait
+//! with the agents, so no post reaches them unsorted when Claude is back.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
@@ -30,6 +33,7 @@ use super::club_logos::{self, ClubLogos, Read, is_blocked};
 use super::fetch::{FetchBlocked, fetch_post};
 use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
+use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
 use super::{agent, changes, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
@@ -64,6 +68,8 @@ impl Wake {
 #[derive(Clone, Copy)]
 enum Lane {
     Fetch,
+    /// Sends each presort batch whose first post has waited long enough.
+    Presort,
     Process,
     ClubLogos,
     /// The post sweep's lane with this index; it reads only while the sweep has that many.
@@ -80,6 +86,7 @@ struct Processor {
     fetch_paused_until: Mutex<Option<Instant>>,
     agents_paused_until: Mutex<Option<Instant>>,
     agent_failures_in_a_row: AtomicU64,
+    presort: Mutex<Batches>,
     club_logos: Mutex<ClubLogos>,
     post_sweep: Mutex<PostSweep>,
     post_sweep_lanes: Mutex<Lanes>,
@@ -93,6 +100,7 @@ impl Processor {
     async fn step(&self, lane: Lane) -> Result<bool> {
         match lane {
             Lane::Fetch => self.fetch_next().await,
+            Lane::Presort => self.presort_next().await,
             Lane::Process => self.process_next().await,
             Lane::ClubLogos => self.fill_club_logo_next().await,
             Lane::PostSweep(lane) => self.sweep_next(lane).await,
@@ -118,16 +126,33 @@ impl Processor {
             if !wait_for_work {
                 return;
             }
-            // Released rows become claimable again once their retry time passes.
             tokio::select! {
-                _ = self.wake.wait(seen, Duration::from_secs(INGESTION.retry_backoff_seconds)) => {}
+                _ = self.wake.wait(seen, self.idle_wait(lane).await) => {}
                 _ = self.stopping.stopped() => {}
             }
         }
     }
 
+    /// How long an idle lane sleeps unless woken: the presort lane until its next
+    /// batch is due; the others until released rows' retry time passes.
+    async fn idle_wait(&self, lane: Lane) -> Duration {
+        let backoff = Duration::from_secs(INGESTION.retry_backoff_seconds);
+        match lane {
+            Lane::Presort => self
+                .presort
+                .lock()
+                .await
+                .until_due(Instant::now())
+                .map_or(backoff, |due| due.min(backoff)),
+            _ => backoff,
+        }
+    }
+
     async fn fetch_next(&self) -> Result<bool> {
         if self.paused(&self.fetch_paused_until).await {
+            return Ok(false);
+        }
+        if INGESTION.presort_enabled && self.paused(&self.agents_paused_until).await {
             return Ok(false);
         }
         let Some(item) = items::claim(&self.pool, Stage::Fetch).await? else {
@@ -161,12 +186,101 @@ impl Processor {
                 Ok(true)
             }
             Ok(Some(post)) => {
-                items::mark_fetched(&self.pool, &item, &post).await?;
                 self.count("fetched").await;
+                if presort::applies(&item) {
+                    let full = {
+                        let mut batches = self.presort.lock().await;
+                        batches.add(item, post, Instant::now());
+                        batches.take_full()
+                    };
+                    if let Some(batch) = full {
+                        self.presort_batch(batch).await?;
+                    }
+                } else {
+                    items::settle_fetched(&self.pool, &item, &post, "ready").await?;
+                }
                 self.wake.notify();
                 Ok(true)
             }
         }
+    }
+
+    /// Send the oldest presort batch once its first post has waited long enough.
+    async fn presort_next(&self) -> Result<bool> {
+        let due = self.presort.lock().await.take_due(Instant::now());
+        let Some(batch) = due else {
+            return Ok(false);
+        };
+        self.presort_batch(batch).await?;
+        Ok(true)
+    }
+
+    /// Sort one batch and settle its posts. While agents wait for Claude, and when
+    /// the presort fails, every post is kept; a usage limit pauses the agents too.
+    async fn presort_batch(&self, batch: Vec<Waiting>) -> Result<()> {
+        let posts: Vec<&Value> = batch.iter().map(|waiting| &waiting.post).collect();
+        let verdicts = if self.paused_now(&self.agents_paused_until).await {
+            presort::keep_all(batch.len())
+        } else {
+            match presort::sort(&posts).await {
+                Ok(verdicts) => verdicts,
+                Err(error) => {
+                    match agent_pause(&error, 0, Utc::now()) {
+                        Some(wait) => self.pause_agents(wait, &error).await,
+                        None => tracing::warn!(
+                            "Presort failed, so its {} posts go to agents ({error:#})",
+                            batch.len()
+                        ),
+                    }
+                    self.count("presort_failed").await;
+                    presort::keep_all(batch.len())
+                }
+            }
+        };
+        presort::settle(&self.pool, &batch, &verdicts).await?;
+        let skipped: Vec<&str> = batch
+            .iter()
+            .zip(&verdicts)
+            .filter(|(_, verdict)| **verdict == Verdict::Skip)
+            .filter_map(|(waiting, _)| items::shortcode(&waiting.item.source_url))
+            .collect();
+        tracing::info!(
+            "Presort kept {} of {} posts; skipped {}",
+            batch.len() - skipped.len(),
+            batch.len(),
+            skipped.join(" ")
+        );
+        for verdict in &verdicts {
+            self.count(match verdict {
+                Verdict::Keep => "presort_kept",
+                Verdict::Skip => "presort_skipped",
+            })
+            .await;
+        }
+        Ok(())
+    }
+
+    /// Posts still waiting for a presort batch go back to be fetched and sorted again.
+    async fn give_back_presort(&self) -> Result<()> {
+        let waiting = self.presort.lock().await.take_all();
+        for waiting in waiting {
+            items::put_back(&self.pool, &waiting.item, Stage::Fetch).await?;
+        }
+        Ok(())
+    }
+
+    /// Send every post still waiting for a presort batch, in full batches.
+    async fn presort_all(&self) -> Result<()> {
+        let waiting = self.presort.lock().await.take_all();
+        let mut waiting = waiting.into_iter().peekable();
+        while waiting.peek().is_some() {
+            let batch = waiting
+                .by_ref()
+                .take(INGESTION.presort_batch_size)
+                .collect();
+            self.presort_batch(batch).await?;
+        }
+        Ok(())
     }
 
     /// Read the profile of one club that needs a logo or a real name (`club_logos`);
@@ -265,6 +379,14 @@ impl Processor {
             .sleep(Duration::from_secs_f64(step.read_delay_seconds))
             .await;
         Ok(true)
+    }
+
+    /// Whether a pause holds now, without waiting for it.
+    async fn paused_now(&self, until: &Mutex<Option<Instant>>) -> bool {
+        until
+            .lock()
+            .await
+            .is_some_and(|until| until > Instant::now())
     }
 
     /// Whether a pause holds the lane back; if so, first wait for it to end or a wake-up.
@@ -476,6 +598,7 @@ pub async fn process_queue(
         fetch_paused_until: Mutex::default(),
         agents_paused_until: Mutex::default(),
         agent_failures_in_a_row: AtomicU64::default(),
+        presort: Mutex::default(),
         club_logos: Mutex::new(ClubLogos::new(directory.join("club_logos.json"))),
         post_sweep: Mutex::default(),
         post_sweep_lanes: Mutex::new(Lanes::new(directory.join("post_sweep.json"))),
@@ -502,6 +625,9 @@ pub async fn process_queue(
             .await;
         });
         let mut tasks = lanes(Lane::Fetch, INGESTION.fetch_lanes);
+        if INGESTION.presort_enabled {
+            tasks.extend(lanes(Lane::Presort, 1));
+        }
         tasks.extend(lanes(Lane::Process, INGESTION.parallel_agents));
         tasks.extend(lanes(Lane::ClubLogos, 1));
         // Every lane the sweep may grow to; those past its current count wait.
@@ -509,11 +635,13 @@ pub async fn process_queue(
         for task in tasks {
             task.await?;
         }
+        processor.give_back_presort().await?;
     } else {
-        // A one-off run fetches everything first so agents see every post.
+        // A one-off run fetches and sorts everything first so agents see every post.
         for task in lanes(Lane::Fetch, INGESTION.fetch_lanes) {
             task.await?;
         }
+        processor.presort_all().await?;
         for task in lanes(Lane::Process, INGESTION.parallel_agents) {
             task.await?;
         }

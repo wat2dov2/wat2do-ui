@@ -1,6 +1,11 @@
 {
   "model": "claude-haiku-5-5",
   "parallel_agents": 12,
+  "presort_enabled": true,
+  "presort_model": "claude-haiku-5-5",
+  "presort_batch_size": 20,
+  "presort_wait_seconds": 60,
+  "presort_timeout_seconds": 120,
   "fetch_lanes": 8,
   "fetch_impersonate": "chrome",
   "fetch_block_pause_seconds": 600,

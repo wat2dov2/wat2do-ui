@@ -551,6 +551,7 @@ pub(super) async fn run(
             name: "Instagram curation agent",
             job: "curate",
             model: &control.curation_model,
+            system_prompt: None,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],
             schema: &schema,

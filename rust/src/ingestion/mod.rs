@@ -12,6 +12,7 @@ pub mod items;
 pub mod notify;
 pub mod page_image;
 pub mod post_sweep;
+pub mod presort;
 pub mod processor;
 pub mod prompt;
 pub mod schedule;

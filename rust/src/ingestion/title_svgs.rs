@@ -360,6 +360,7 @@ async fn draw_once(event: &Waiting, feedback: Option<&str>) -> Result<Drawn> {
             name: "Title SVG agent",
             job: "title-svg",
             model: &INGESTION.model,
+            system_prompt: None,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],
             schema: &schema,

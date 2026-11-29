@@ -382,6 +382,7 @@ async fn run(prompt: &str, workdir: &Path) -> Result<Vec<Map<String, Value>>> {
             name: "Directory agent",
             job: "directory",
             model: &INGESTION.model,
+            system_prompt: None,
             tools: &["Read", "Grep", "WebFetch"],
             allowed_tools: &["Read(./**)", "Grep(./**)", "WebFetch"],
             schema: &REPORT_SCHEMA,

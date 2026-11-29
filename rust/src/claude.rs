@@ -1,7 +1,7 @@
 //! Running Claude Code headless as a scoped local agent (`services/claude_code.py`).
 //!
-//! A prompt on stdin, only the named tools, no MCP servers or saved session, and
-//! a JSON schema the answer must match. Claude Code's folder for the run under
+//! A prompt on stdin, an optional system prompt, only the named tools, no MCP
+//! servers or saved session, and a JSON schema the answer must match. Claude Code's folder for the run under
 //! `~/.claude/projects` is removed afterwards. A run Claude turns away because
 //! the account's usage limit is reached fails with [`Limited`].
 //!
@@ -34,6 +34,8 @@ pub struct Agent<'a> {
     /// Names the agent in the run log, such as "ingestion".
     pub job: &'static str,
     pub model: &'a str,
+    /// Replaces Claude Code's own system prompt, for a run that needs none of its tools.
+    pub system_prompt: Option<&'a str>,
     pub tools: &'a [&'a str],
     pub allowed_tools: &'a [&'a str],
     pub schema: &'a Value,
@@ -104,9 +106,12 @@ async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<Map<Stri
 async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(ExitStatus, Value)> {
     let name = agent.name;
     let failed = |error: std::io::Error| anyhow!("{name} failed ({})", error.kind());
-    let mut child = Command::new("claude")
-        .arg("-p")
-        .args(["--model", agent.model])
+    let mut command = Command::new("claude");
+    command.arg("-p").args(["--model", agent.model]);
+    if let Some(system_prompt) = agent.system_prompt {
+        command.args(["--system-prompt", system_prompt]);
+    }
+    let mut child = command
         .args(["--tools", &agent.tools.join(",")])
         .arg("--allowedTools")
         .args(agent.allowed_tools)
@@ -484,6 +489,7 @@ mod tests {
             name: "Ingestion agent",
             job: "ingestion",
             model: "claude-haiku-5-5",
+            system_prompt: None,
             tools: &[],
             allowed_tools: &[],
             schema,

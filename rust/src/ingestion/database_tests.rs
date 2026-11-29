@@ -8,12 +8,15 @@
 use chrono::{DateTime, NaiveDateTime, TimeDelta, TimeZone, Utc};
 use serde_json::json;
 use sqlx::PgPool;
+use tokio::time::Instant;
 use uuid::Uuid;
 
 use super::agent::ingest;
 use super::club_directories::queue;
 use super::fetch::GridPost;
+use super::items::Item;
 use super::post_sweep::{Read, due_handles, record, remember_sightings};
+use super::presort::{Batches, Verdict, settle};
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
 use crate::time_zones::Tz;
@@ -608,4 +611,58 @@ async fn the_sweep_remembers_when_it_first_saw_each_post() {
     remember_sightings(&db, "other", &[&first]).await.unwrap();
     let again = seen(format!("A{tag}")).await;
     assert_eq!((again.0.as_str(), again.2), ("club", seen_at));
+}
+
+#[tokio::test]
+async fn a_presorted_batch_ends_skipped_posts_as_not_event_and_readies_the_rest() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    let mut batches = Batches::default();
+    let urls = [instagram_post(), instagram_post()];
+    for url in &urls {
+        sqlx::query(
+            "INSERT INTO public.ingestion_items (source_url, school_id, source, attempts, \
+                 claimed_until) \
+             VALUES ($1, $2, 'instagram', 1, now() + interval '15 minutes')",
+        )
+        .bind(url)
+        .bind(school)
+        .execute(&db)
+        .await
+        .unwrap();
+        let item = Item {
+            source_url: url.clone(),
+            school: slug.clone(),
+            source: "instagram".into(),
+            post: None,
+            directory_source_id: None,
+            attempts: 1,
+            carousel_requested: false,
+        };
+        batches.add(
+            item,
+            json!({"url": url, "caption": "Thanks for coming!"}),
+            Instant::now(),
+        );
+    }
+    let batch = batches.take_all();
+    settle(&db, &batch, &[Verdict::Skip, Verdict::Keep])
+        .await
+        .unwrap();
+    for (url, expected) in urls.iter().zip(["not_event", "ready"]) {
+        let (status, caption, attempts, claimed): (String, Option<String>, i16, bool) =
+            sqlx::query_as(
+                "SELECT status, post->>'caption', attempts, claimed_until IS NOT NULL \
+                 FROM public.ingestion_items WHERE source_url = $1",
+            )
+            .bind(url)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+        // Either way the post is kept, as it is for a post whose agent found nothing.
+        assert_eq!(
+            (status.as_str(), caption.as_deref(), attempts, claimed),
+            (expected, Some("Thanks for coming!"), 0, false)
+        );
+    }
 }
