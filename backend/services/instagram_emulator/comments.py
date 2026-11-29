@@ -46,17 +46,22 @@ class Comment:
     like: Node | None
 
 
-def read_comments(device: EmulatorDevice, user: int, permalink: str) -> list[Comment]:
-    """The comments the post's sheet shows, top to bottom."""
-    open_post(device, user, permalink)
+def read_comments(
+    device: EmulatorDevice, user: int, permalink: str, *, owner: str
+) -> list[Comment]:
+    """The comments the post's sheet shows, top to bottom; ``owner`` is the account the
+    post is ours on, which the app is on."""
+    open_post(device, user, permalink, owner=owner)
     device.tap_when(_COMMENT)
     device.wait_for(_COMMENTS_TITLE)
     return _comments(device.screen())
 
 
-def like_comment(device: EmulatorDevice, user: int, permalink: str, author: str) -> bool:
+def like_comment(
+    device: EmulatorDevice, user: int, permalink: str, author: str, *, owner: str
+) -> bool:
     """Like the author's newest comment on the post; False when it was liked already."""
-    comment = _find(read_comments(device, user, permalink), author)
+    comment = _find(read_comments(device, user, permalink, owner=owner), author)
     if comment.liked:
         return False
     if comment.like is None:
@@ -67,12 +72,14 @@ def like_comment(device: EmulatorDevice, user: int, permalink: str, author: str)
     return True
 
 
-def pin_comment(device: EmulatorDevice, user: int, permalink: str, author: str) -> bool:
+def pin_comment(
+    device: EmulatorDevice, user: int, permalink: str, author: str, *, owner: str
+) -> bool:
     """Pin the author's newest comment on the post; False when it was pinned already.
 
     Raises ``PinLimitReached`` when the post already has its three pinned comments.
     """
-    comments = read_comments(device, user, permalink)
+    comments = read_comments(device, user, permalink, owner=owner)
     comment = _find(comments, author)
     if comment.pinned:
         return False

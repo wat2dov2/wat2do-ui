@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from services.instagram_emulator import audio as module
@@ -74,6 +76,10 @@ class _Device(EmulatorDevice):
 
     def back(self):
         self.taps.append("back")
+        self._advance()
+
+    def nudge_up(self, node, pixels):
+        self.taps.append(f"nudge {pixels}")
         self._advance()
 
     def open_instagram(self, user, url=None):
@@ -243,6 +249,110 @@ def test_a_post_that_never_opens_is_an_error(screens) -> None:
     with pytest.raises(EmulatorError, match="did not open the post"):
         module.open_post(device, 0, POST)
     assert device.taps == ["back"] * module._POST_OPEN_ATTEMPTS
+
+
+def _shortcode_posted(when):
+    """A post link whose media ID says it was posted at ``when``."""
+    media_id = (round(when.timestamp() * 1000) - module._MEDIA_ID_EPOCH_MS) << 23
+    code = ""
+    while media_id:
+        media_id, digit = divmod(media_id, 64)
+        code = module._SHORTCODE_ALPHABET[digit] + code
+    return f"https://www.instagram.com/p/{code}/"
+
+
+def _card(top, owner, age, *, ad=False):
+    """One feed card as wat2do.queensu's home feed drew it on 2026-11-29: its header,
+    menu, slides and, 1,450 px under the header, its Comment button."""
+    what = "a photo" if ad else "a carousel in Queen's University"
+    return [
+        Node(
+            "", f"{owner} posted {what} {age}", (0, top, 1080, top + 137), "row_feed_profile_header"
+        ),
+        Node(
+            "", "More actions for this post", (965, top + 5, 1080, top + 132), "media_option_button"
+        ),
+        Node("", "", (0, top + 137, 1080, top + 1487), "carousel_video_media_group"),
+        Node("", "Comment", (150, top + 1500, 250, top + 1600), ""),
+    ]
+
+
+FEED_TOP = [
+    Node("", "Instagram Home Feed", (0, 128, 1080, 275), ""),
+    Node("", "", (0, 128, 1080, 2211), "list"),
+]
+
+
+def test_a_post_time_is_read_from_its_shortcode() -> None:
+    # wat2do.queensu's carousel of 2026-11-28, posted at 16:19 UTC in its sitting.
+    assert module.posted_at("https://www.instagram.com/p/DgSqylwofHR/") == datetime(
+        2026, 11, 28, 16, 19, 33, 178000, tzinfo=timezone.utc
+    )
+
+
+@pytest.mark.parametrize(
+    ("label", "hours", "shown"),
+    [
+        ("wat2do.queensu posted a carousel 23 hours ago", 23.3, True),
+        # 23 h 45 min, rounded (wat2do.queensu 2026-11-29).
+        ("wat2do.queensu posted a carousel 24 hours ago", 23.75, True),
+        ("wat2do.queensu posted a carousel 23 hours ago", 47.3, False),
+        ("wat2do.queensu posted a carousel 1 day ago", 30, True),
+        ("wat2do.queensu posted a carousel 2 days ago", 30, False),
+        ("wat2do.queensu posted a carousel 12 minutes ago", 0.21, True),
+        ("wat2do.queensu posted a carousel", 23.3, False),
+    ],
+)
+def test_a_feed_cards_age_must_be_the_posts(label, hours, shown) -> None:
+    now = datetime(2026, 11, 29, 15, 37, tzinfo=timezone.utc)
+    assert module._shows_age(label, now - timedelta(hours=hours), now) is shown
+
+
+def test_a_week_old_card_is_dated_on_the_emulators_clock() -> None:
+    # 2026-11-21 02:00 UTC is still November 20 in Toronto.
+    posted = datetime(2026, 11, 21, 2, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 29, 15, 0, tzinfo=timezone.utc)
+    assert module._shows_age("wat2do.berkeley posted a carousel November 20", posted, now)
+    assert not module._shows_age("wat2do.berkeley posted a carousel November 21", posted, now)
+
+
+def test_an_own_post_the_link_shows_only_in_the_feed_is_used_from_there(screens) -> None:
+    # wat2do.queensu 2026-11-29: every link to its day-old carousel opened the home feed,
+    # the post under an ad, so its comments could never be read.
+    post = _shortcode_posted(datetime.now(timezone.utc) - timedelta(hours=23, minutes=20))
+    landed = [
+        *FEED_TOP,
+        *_card(275, "countrytouch87", "September 7", ad=True),
+        *_card(1800, "wat2do.queensu", "23 hours ago"),
+    ]
+    on_top = [*FEED_TOP, *_card(200, "wat2do.queensu", "23 hours ago")]
+    device = screens(HOME, landed, on_top)
+    module.open_post(device, 0, post, owner="wat2do.queensu")
+    assert device.taps == [f"nudge {1800 - 128 - module._FEED_CARD_MARGIN}"]
+    assert device.screen() == on_top
+
+
+def test_a_feed_card_of_another_of_our_posts_is_never_used(screens) -> None:
+    # Yesterday's carousel at the top of the feed is not the day-before's the link names.
+    post = _shortcode_posted(datetime.now(timezone.utc) - timedelta(hours=47, minutes=20))
+    landed = [*FEED_TOP, *_card(620, "wat2do.queensu", "23 hours ago")]
+    device = screens(HOME, landed)
+    with pytest.raises(EmulatorError, match="did not open the post"):
+        module.open_post(device, 0, post, owner="wat2do.queensu")
+    assert device.taps == ["back"] * module._POST_OPEN_ATTEMPTS
+
+
+def test_a_feed_card_whose_controls_stay_under_an_ad_is_never_used(screens) -> None:
+    post = _shortcode_posted(datetime.now(timezone.utc) - timedelta(hours=23, minutes=20))
+    landed = [
+        *FEED_TOP,
+        *_card(275, "countrytouch87", "September 7", ad=True),
+        *_card(1800, "wat2do.queensu", "23 hours ago"),
+    ]
+    # The drag did nothing: the ad's menu and Comment button still come first.
+    device = screens(HOME, landed, landed)
+    with pytest.raises(EmulatorError, match="did not open the post"):
+        module.open_post(device, 0, post, owner="wat2do.queensu")
 
 
 def test_an_accounts_first_repost_closes_instagrams_note(screens) -> None:

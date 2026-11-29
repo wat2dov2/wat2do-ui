@@ -14,9 +14,12 @@ import hashlib
 import io
 import logging
 import re
+import string
 import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from PIL import Image
 
@@ -35,6 +38,25 @@ _POST_OPTIONS = labels("More actions for this post")
 _POST_OPEN_ATTEMPTS = 2
 # The home feed's title, which a post's own page does not show.
 _HOME_FEED = labels("Instagram Home Feed")
+# A feed card's header, the picture or slides under it, and the feed's list.
+_FEED_CARD_HEADER = "row_feed_profile_header"
+_FEED_CARD_MEDIA = ("carousel_video_media_group", "media_group")
+_FEED_LIST = "list"
+_FEED_CARD_WAIT_SECONDS = 5
+# Where the card's header is dragged to, below the list's top.
+_FEED_CARD_MARGIN = 80
+_FEED_AGE = re.compile(
+    r" (?:(?P<count>\d+) (?P<unit>second|minute|hour|day|week)s? ago"
+    r"|(?P<date>[A-Z][a-z]+ \d{1,2})(?:, (?P<year>\d{4}))?)$"
+)
+_AGE_UNIT_SECONDS = {"second": 1, "minute": 60, "hour": 3600, "day": 86_400, "week": 604_800}
+_AGE_SLACK_SECONDS = 300
+# The emulator's clock, which dates a week-old card.
+_DEVICE_TIMEZONE = ZoneInfo("America/Toronto")
+_SHORTCODE = re.compile(r"/(?:p|reel)/([A-Za-z0-9_-]{11})")
+_SHORTCODE_ALPHABET = string.ascii_uppercase + string.ascii_lowercase + string.digits + "-_"
+# Instagram's media IDs start with the milliseconds since this moment, shifted left 23 bits.
+_MEDIA_ID_EPOCH_MS = 1_314_220_021_721
 _EDIT = re.compile(r"^Edit$")
 _EDIT_INFO = re.compile(r"^Edit info$")
 _ADD_AUDIO = re.compile(r"^Add audio$")
@@ -224,12 +246,22 @@ def like_and_repost(device: EmulatorDevice, user: int, url: str) -> None:
         raise
 
 
-def open_post(device: EmulatorDevice, user: int, permalink: str) -> None:
+def open_post(
+    device: EmulatorDevice, user: int, permalink: str, *, owner: str | None = None
+) -> None:
     """Open the live post on its own page; a link that lands before the app is ready, or
     on the home feed, is opened again.
 
     The home feed can show the linked post under an ad, whose buttons come first: a
     story share there put a restaurant's ad on wat2do.queensu's story (2026-11-28).
+
+    Some accounts open a link to one of their own posts that is a few hours old only
+    in the home feed, as its first post under the stories (and under an ad at times),
+    never on its own page (2026-11-29: wat2do.queensu, uwaterloo, yorku, berkeley and
+    four more could not read their comments for two days). Given ``owner``, the account
+    the post is ours on, that card is used: its header must name ``owner`` and give the
+    age the post's own media ID says, and it is dragged to the top of the list so its
+    controls are the first on screen.
     """
     for _ in range(_POST_OPEN_ATTEMPTS):
         device.open_instagram(user, permalink)
@@ -240,8 +272,113 @@ def open_post(device: EmulatorDevice, user: int, permalink: str) -> None:
             continue
         if device.find(_HOME_FEED) is None:
             return
+        if owner is not None and _own_card_on_top(device, permalink, owner):
+            return
         device.back()
     raise EmulatorError("Instagram did not open the post")
+
+
+def _own_card_on_top(device: EmulatorDevice, permalink: str, owner: str) -> bool:
+    """Bring the home feed's card of ``owner``'s post at ``permalink`` to the top of the
+    list; False when the feed shows no such card, or it would not come first."""
+    posted = posted_at(permalink)
+    if posted is None:
+        return False
+
+    def card(nodes: list[Node]) -> Node | None:
+        return _feed_card(nodes, owner, posted, datetime.now(timezone.utc))
+
+    header = device.watch(card, seconds=_FEED_CARD_WAIT_SECONDS)
+    if header is None:
+        return False
+    nodes = device.screen()
+    media = next(
+        (
+            node
+            for node in nodes
+            if node.resource_id in _FEED_CARD_MEDIA and node.bounds[1] >= header.bounds[3]
+        ),
+        None,
+    )
+    top = _list_top(nodes)
+    if media is None or top is None:
+        return False
+    device.nudge_up(media, header.bounds[1] - top - _FEED_CARD_MARGIN)
+    nodes = device.screen()
+    header = card(nodes)
+    return header is not None and _controls_are_its(nodes, header)
+
+
+def _feed_card(nodes: list[Node], owner: str, posted: datetime, now: datetime) -> Node | None:
+    """The header of ``owner``'s feed card that is as old as the post ``posted`` then:
+    "wat2do.queensu posted a carousel in Queen's University 23 hours ago"."""
+    return next(
+        (
+            node
+            for node in nodes
+            if node.resource_id == _FEED_CARD_HEADER
+            and node.label.startswith(f"{owner} posted ")
+            and _shows_age(node.label, posted, now)
+        ),
+        None,
+    )
+
+
+def _shows_age(label: str, posted: datetime, now: datetime) -> bool:
+    """Whether a feed card's age ("23 hours ago", "2 days ago", or "November 20" once a
+    week old) is how long ago ``posted`` was at ``now``. Instagram rounds hours to the
+    nearest (23 h 45 min reads "24 hours ago"), so an age stands for half a unit under
+    it to a whole unit over it, which still keeps posts a day apart from each other."""
+    match = _FEED_AGE.search(label)
+    if match is None:
+        return False
+    if match["count"]:
+        unit = _AGE_UNIT_SECONDS[match["unit"]]
+        elapsed = (now - posted).total_seconds()
+        count = int(match["count"])
+        return (
+            (count - 0.5) * unit - _AGE_SLACK_SECONDS
+            <= elapsed
+            < (count + 1) * unit + _AGE_SLACK_SECONDS
+        )
+    local = posted.astimezone(_DEVICE_TIMEZONE)
+    return match["date"] == f"{local:%B} {local.day}" and match["year"] in (None, str(local.year))
+
+
+def _controls_are_its(nodes: list[Node], header: Node) -> bool:
+    """Whether the first post menu and Comment button on screen are the card's under
+    ``header``, which then sits fully below the list's top."""
+    top = _list_top(nodes)
+    below = [
+        n for n in nodes if n.resource_id == _FEED_CARD_HEADER and n.bounds[1] > header.bounds[1]
+    ]
+    end = min((n.bounds[1] for n in below), default=10**6)
+    menu = next((n for n in nodes if n.labelled(_POST_OPTIONS)), None)
+    comment = next((n for n in nodes if n.labelled(_COMMENT)), None)
+    return (
+        top is not None
+        and header.bounds[1] > top
+        and menu is not None
+        and header.bounds[1] <= menu.bounds[1] < header.bounds[3]
+        and comment is not None
+        and header.bounds[3] <= comment.bounds[1] < end
+    )
+
+
+def _list_top(nodes: list[Node]) -> int | None:
+    return next((n.bounds[1] for n in nodes if n.resource_id == _FEED_LIST), None)
+
+
+def posted_at(permalink: str) -> datetime | None:
+    """When the post at ``permalink`` was made, from its shortcode: its media ID in base
+    64, whose bits above the lowest 23 count milliseconds since Instagram's media ID epoch."""
+    match = _SHORTCODE.search(permalink)
+    if match is None:
+        return None
+    media_id = 0
+    for character in match.group(1):
+        media_id = media_id * 64 + _SHORTCODE_ALPHABET.index(character)
+    return datetime.fromtimestamp(((media_id >> 23) + _MEDIA_ID_EPOCH_MS) / 1000, tz=timezone.utc)
 
 
 def _tagged(device: EmulatorDevice, place: PlaceTag, permalink: str) -> bool:

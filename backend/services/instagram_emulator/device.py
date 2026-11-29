@@ -76,6 +76,10 @@ _DOUBLE_TAP_GAP_SECONDS = (0.08, 0.16)
 # How far a drag's first move goes: well past Android's touch slop (8 dp, 21 px on the
 # emulator), so the finger is never taken for a long press.
 _DRAG_LEAD = 64
+_TOUCH_SLOP = 21
+# A finger still this long before it lifts leaves the list no speed to fling on with
+# (Android measures a lift's speed over its last 100 ms).
+_HOLD_STILL_SECONDS = 0.3
 _SELECT_ALL = ("113", "29")  # KEYCODE_CTRL_LEFT + KEYCODE_A
 _END_OF_TEXT = ("113", "123")  # KEYCODE_CTRL_LEFT + KEYCODE_MOVE_END
 # Share of dark pixels in an icon's middle that means a check mark is drawn there.
@@ -636,6 +640,30 @@ class EmulatorDevice:
             ]
         )
         self.adb("shell", script)
+
+    def nudge_up(self, node: Node, pixels: int) -> None:
+        """Drag the list ``node`` sits in up by about ``pixels``, starting inside ``node``.
+
+        Sent as a finger going down, moving up in even steps and holding still before it
+        lifts, so the list stops where the finger does: a quick lift flings a feed on by
+        hundreds of pixels. A list starts moving only past Android's touch slop, so the
+        finger goes that much further.
+        """
+        self.pause()
+        x, y = self._point(node)
+        travel = pixels + _TOUCH_SLOP
+        ys = [round(y - travel * step / _DRAG_STEPS) for step in range(1, _DRAG_STEPS + 1)]
+        script = f"; sleep {_DRAG_REST_SECONDS}; ".join(
+            [
+                f"input motionevent DOWN {x} {y}",
+                *(f"input motionevent MOVE {x} {my}" for my in ys),
+            ]
+        )
+        self.adb(
+            "shell",
+            f"{script}; sleep {_HOLD_STILL_SECONDS}; input motionevent MOVE {x} {ys[-1]}; "
+            f"sleep {_DRAG_REST_SECONDS}; input motionevent UP {x} {ys[-1]}",
+        )
 
     def put_photo(self, user: int, photo: Path) -> str:
         """Make ``photo`` the newest picture in the Android user's gallery, and return the

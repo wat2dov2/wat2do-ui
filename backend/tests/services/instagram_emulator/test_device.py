@@ -114,6 +114,22 @@ def test_a_double_tap_rests_inside_androids_double_tap_window() -> None:
         assert 0.08 <= float(rest.removeprefix("sleep ")) <= 0.16
 
 
+def test_a_nudge_holds_still_before_lifting_so_the_list_does_not_fling() -> None:
+    commands = []
+    device = _device([(0, "")], commands)
+    device.nudge_up(module.Node("", "", (0, 757, 1080, 2107), "carousel_video_media_group"), 400)
+    steps = commands[0][-1].split("; ")
+    down, *rest = [step for step in steps if step.startswith("input")]
+    x, y = (int(value) for value in down.split()[-2:])
+    lift = rest[-1].split()
+    assert down.startswith("input motionevent DOWN") and lift[2] == "UP"
+    # The finger goes the touch slop further than the list is to move, all of it upwards.
+    assert int(lift[-2]) == x and y - int(lift[-1]) == 400 + module._TOUCH_SLOP
+    # The last move repeats where the finger already is, after a rest, before it lifts.
+    assert rest[-2] == f"input motionevent MOVE {lift[-2]} {lift[-1]}" == rest[-3]
+    assert f"sleep {module._HOLD_STILL_SECONDS}" in steps
+
+
 SWITCHING = "  mCurrentFocus=Window{7f8d89e u0 android}\n"
 BLANK = "  mCurrentFocus=null\n"
 LAUNCHER = "  mCurrentFocus=Window{3401685 u10 com.google.android.apps.nexuslauncher/x}\n"

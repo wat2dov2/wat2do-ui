@@ -54,8 +54,12 @@ def test_a_fourth_pin_is_refused_before_anything_is_tapped(monkeypatch):
         for Comment in (module.Comment(f"club{i}", False, True, SHEET[2], None) for i in range(3))
     ]
     target = module.Comment("newclub", False, False, SHEET[2], SHEET[5])
-    monkeypatch.setattr(module, "read_comments", lambda device, user, permalink: [*pinned, target])
+    monkeypatch.setattr(
+        module, "read_comments", lambda device, user, permalink, *, owner: [*pinned, target]
+    )
     device = _Device(SHEET)
     with pytest.raises(module.PinLimitReached):
-        module.pin_comment(device, 0, "https://www.instagram.com/p/X/", "newclub")
+        module.pin_comment(
+            device, 0, "https://www.instagram.com/p/X/", "newclub", owner="wat2do.uwaterloo"
+        )
     assert device.taps == []

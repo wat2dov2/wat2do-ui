@@ -566,7 +566,9 @@ def comments(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any
                 "post": row["permalink"],
                 "comments": [
                     {"author": c.author, "liked": c.liked, "pinned": c.pinned}
-                    for c in read_comments(device, user(), row["permalink"])
+                    for c in read_comments(
+                        device, user(), row["permalink"], owner=school_account_username(school())
+                    )
                 ],
             }
         )
@@ -578,7 +580,9 @@ def like_comment_move(device: EmulatorDevice, args: argparse.Namespace) -> dict[
     _ours(args.post)
     _within_cap("like-comment", DMS.comment_likes_per_account_per_day)
     _pace()
-    liked = like_comment(device, user(), args.post, args.author)
+    liked = like_comment(
+        device, user(), args.post, args.author, owner=school_account_username(school())
+    )
     return {"post": args.post, "status": "liked" if liked else "already liked"}
 
 
@@ -588,7 +592,9 @@ def pin_comment_move(device: EmulatorDevice, args: argparse.Namespace) -> dict[s
     _within_cap("pin-comment", DMS.pins_per_account_per_day)
     _pace()
     try:
-        pinned = pin_comment(device, user(), args.post, args.author)
+        pinned = pin_comment(
+            device, user(), args.post, args.author, owner=school_account_username(school())
+        )
     except PinLimitReached as exc:
         raise MoveError(f"{exc}; leave the pins as they are") from exc
     return {"post": args.post, "status": "pinned" if pinned else "already pinned"}
