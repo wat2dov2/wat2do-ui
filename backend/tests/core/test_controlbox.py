@@ -429,15 +429,15 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
     assert sweep.start_step < len(sweep.steps)
 
 
-def test_the_night_pass_reads_every_followed_club_before_the_morning_carousels() -> None:
-    night = controlbox.post_sweep.night
-    assert night is not None and night.enabled
-    assert (night.start, night.end) == ("23:00", "08:30")
-    step = night.steps[night.start_step]
-    # A Lightpanda render takes about 5 s: about 42 reads a minute, 20,800 handles in 9.5 h.
-    rate = min(step.lanes * 60 / (5 + step.read_delay_seconds), night.max_reads_per_minute)
-    assert rate * 60 * 9.5 >= 20_800
-    assert night.max_reads_per_minute <= 45
+def test_the_post_sweep_reads_every_followed_club_each_day_at_an_even_pace() -> None:
+    # Tony 2026-11-29: no night peak; every followed club is read at least once a
+    # day, evenly, and the 9 AM carousel takes the events added in its time window.
+    sweep = controlbox.post_sweep
+    assert sweep.night is None or not sweep.night.enabled
+    assert sweep.dormant_read_every_hours <= 24
+    # About 2,700 clubs posted this week (read twice a day) and 18,100 others (once a
+    # day): about 23,500 reads a day, under the ceiling's 28,800.
+    assert 2_700 * 2 + 18_100 <= sweep.max_reads_per_minute * 60 * 24 * 0.85
 
 
 @pytest.mark.parametrize(
@@ -465,7 +465,7 @@ def test_the_night_pass_reads_every_followed_club_before_the_morning_carousels()
             "at least as fast",
         ),
         ({"min_post_days": 9, "max_post_days": 7}, "window minimum"),
-        ({"dormant_read_every_hours": 96}, "less often"),
+        ({"dormant_read_every_hours": 12}, "less often"),
         ({"steps": [{"lanes": 17, "read_delay_seconds": 20}], "start_step": 0}, "lanes"),
         ({"night": {"start": "23:00", "end": "23:00"}}, "must not start when it ends"),
         ({"night": {"start": "25:00"}}, "start"),

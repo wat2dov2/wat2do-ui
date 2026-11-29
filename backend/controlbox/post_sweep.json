@@ -13,16 +13,14 @@
   "calm_refusals": 0,
   "relist_minutes": 30,
   "schedule": [
-    {"newest_post_within_days": 7, "read_every_hours": 12},
-    {"newest_post_within_days": 30, "read_every_hours": 48},
-    {"newest_post_within_days": 90, "read_every_hours": 96}
+    {"newest_post_within_days": 7, "read_every_hours": 12}
   ],
-  "dormant_read_every_hours": 168,
+  "dormant_read_every_hours": 24,
   "failed_retry_hours": 3,
   "min_post_days": 2,
   "max_post_days": 7,
   "night": {
-    "enabled": true,
+    "enabled": false,
     "start": "23:00",
     "end": "08:30",
     "steps": [
