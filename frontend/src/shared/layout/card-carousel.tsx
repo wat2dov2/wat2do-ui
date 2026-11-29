@@ -13,6 +13,14 @@ const ITEM_CLASSES = {
   feature: "flex w-[78%] min-w-0 shrink-0 snap-start min-[480px]:w-80 lg:w-[22rem]",
 } as const;
 
+/**
+ * A die-cut sticker (Tony, 2026-11-28): a white outline traced by four offset
+ * shadows, a soft drop shadow, and a tilt. Its negative margin keeps the title
+ * row as tall as a plain title, so a row and its skeleton line up.
+ */
+const STICKER_CLASS =
+  "-my-2 size-9 shrink-0 rotate-[8deg] select-none [filter:drop-shadow(1.5px_0_0_#fff)_drop-shadow(-1.5px_0_0_#fff)_drop-shadow(0_1.5px_0_#fff)_drop-shadow(0_-1.5px_0_#fff)_drop-shadow(0_3px_4px_rgb(0_0_0/0.28))]";
+
 /** Within this many pixels of an end, the row counts as being at it. */
 const EDGE_TOLERANCE_PX = 4;
 /** An arrow moves the row most of a screen, so the last card shown stays in view as a cue. */
@@ -20,6 +28,8 @@ const PAGE_FRACTION = 0.9;
 
 interface CardCarouselProps {
   title: string;
+  /** A small 3D sticker after the title (an image under `public/images/stickers`), tilted like a die-cut sticker. */
+  sticker?: string;
   /** The cards are placeholders for ones still loading. */
   busy?: boolean;
   /**
@@ -54,7 +64,7 @@ function readEdges(row: HTMLElement): RowEdges {
  * by arrow buttons with a mouse, and snapping so a card is never left half cut
  * at the row's start. Cards keep the grid's width, so the same card fits both.
  */
-export function CardCarousel({ title, busy = false, size = "cards", children }: CardCarouselProps) {
+export function CardCarousel({ title, sticker, busy = false, size = "cards", children }: CardCarouselProps) {
   const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
   // The server cannot measure the row, so it draws the arrows a full row has.
@@ -89,7 +99,12 @@ export function CardCarousel({ title, busy = false, size = "cards", children }: 
 
   return (
     <Section
-      title={title}
+      title={sticker ? (
+        <span className="inline-flex items-center gap-1.5">
+          {title}
+          <img src={sticker} alt="" aria-hidden="true" width={36} height={36} decoding="async" data-slot="title-sticker" className={STICKER_CLASS} />
+        </span>
+      ) : title}
       aria-busy={busy || undefined}
       actions={<>
         {/* Touch screens swipe the row, so only a mouse gets arrows. */}

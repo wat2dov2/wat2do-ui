@@ -17,8 +17,18 @@ const FEATURED_PLACEHOLDER_COUNT = 4;
 
 const ignoreEvent = () => {};
 
+/** The 3D sticker after each row's title (`public/images/stickers`). */
+const STICKERS = {
+  featured: "/images/stickers/featured.webp",
+  fresh: "/images/stickers/new.webp",
+  career: "/images/stickers/career.webp",
+  competition: "/images/stickers/competitions.webp",
+  food: "/images/stickers/free-food.webp",
+} as const;
+
 interface EventCarouselRowProps {
   title: string;
+  sticker?: string;
   /** Null for the row's placeholders, before the page's data arrives. */
   events: Event[] | null;
   eventStats: Record<string, EventStats> | null;
@@ -26,10 +36,10 @@ interface EventCarouselRowProps {
 }
 
 /** A row of real event cards; a row with nothing in it is left out. */
-function EventCarouselRow({ title, events, eventStats, onEventClick }: EventCarouselRowProps) {
+function EventCarouselRow({ title, sticker, events, eventStats, onEventClick }: EventCarouselRowProps) {
   if (events !== null && events.length === 0) return null;
   return (
-    <CardCarousel title={title} busy={events === null}>
+    <CardCarousel title={title} sticker={sticker} busy={events === null}>
       {events
         ? events.map(event => (
           <EventCard key={event.id} event={event} stats={eventStats?.[String(event.id)]} onEventClick={onEventClick} />
@@ -64,7 +74,7 @@ function FeaturedRow({ events, onEventClick }: FeaturedRowProps) {
   const { t } = useTranslation();
   if (events !== null && events.length === 0) return null;
   return (
-    <CardCarousel title={t("filters.featured")} size="feature" busy={events === null}>
+    <CardCarousel title={t("filters.featured")} sticker={STICKERS.featured} size="feature" busy={events === null}>
       {events
         ? events.map((event, index) => (
           <FeaturedEventCard key={event.id} event={event} onEventClick={(clicked) => onEventClick(clicked, events)} priority={index === 0} />
@@ -96,6 +106,7 @@ export function EventHighlightSections({ highlights, eventStats, onEventClick }:
       {highlights ? <>
         <EventCarouselRow
           title={t("events.highlights.fresh")}
+          sticker={STICKERS.fresh}
           events={highlights.fresh}
           eventStats={eventStats}
           onEventClick={onEventClick}
@@ -104,6 +115,7 @@ export function EventHighlightSections({ highlights, eventStats, onEventClick }:
           <EventCarouselRow
             key={row.key}
             title={t(row.labelKey)}
+            sticker={STICKERS[row.key]}
             events={highlights[row.key]}
             eventStats={eventStats}
             onEventClick={onEventClick}
@@ -131,10 +143,10 @@ export function EventHighlightSectionsSkeleton({ highlights }: EventHighlightSec
       {highlights === null || highlights.featured.length > 0 ? <FeaturedRow events={null} onEventClick={ignoreEvent} /> : null}
       {/* Unknown highlights still hold the new row's place: any upcoming event beyond the featured ones fills it. */}
       {highlights === null || highlights.fresh.length > 0 ? (
-        <EventCarouselRow title={t("events.highlights.fresh")} events={null} eventStats={null} onEventClick={ignoreEvent} />
+        <EventCarouselRow title={t("events.highlights.fresh")} sticker={STICKERS.fresh} events={null} eventStats={null} onEventClick={ignoreEvent} />
       ) : null}
       {TOPIC_ROWS.map(row => highlights && highlights[row.key].length > 0 ? (
-        <EventCarouselRow key={row.key} title={t(row.labelKey)} events={null} eventStats={null} onEventClick={ignoreEvent} />
+        <EventCarouselRow key={row.key} title={t(row.labelKey)} sticker={STICKERS[row.key]} events={null} eventStats={null} onEventClick={ignoreEvent} />
       ) : null)}
     </Stack>
   );

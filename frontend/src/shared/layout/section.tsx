@@ -4,7 +4,7 @@ import { Stack } from "@/shared/layout/stack"
 import { Separator } from "@/shared/ui/separator"
 import { cn } from "@/shared/lib/utils"
 
-type SectionProps = React.ComponentProps<"section"> & {
+type SectionProps = Omit<React.ComponentProps<"section">, "title"> & {
   title?: React.ReactNode
   description?: React.ReactNode
   /** Controls for the whole section (See all, scroll arrows), at the end of its title row. */
