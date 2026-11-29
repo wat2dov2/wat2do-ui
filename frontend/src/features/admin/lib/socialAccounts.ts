@@ -1,4 +1,5 @@
 /** Pure math behind the admin social dashboard: growth, engagement, attention and sorting. */
+import instagramDigest from "../../../../../backend/controlbox/instagram_digest.json" with { type: "json" };
 import type { ApiInstagramAccountPostResponse, ApiInstagramAccountStatsResponse } from "@/shared/generated";
 
 export type SocialAccount = ApiInstagramAccountStatsResponse;
@@ -26,6 +27,12 @@ export const CARD_POST_COUNT = 3;
 const TOKEN_WARNING_DAYS = 7;
 /** An account this long without an Instagram notification has stopped feeding ingestion: its phone needs a person. */
 export const QUIET_NOTIFICATION_HOURS = 36;
+/**
+ * Whether post and digest alerts still reach the notification ledger. With digests off
+ * (`instagram_digest.json` `sweep_replaces_digests`) the logged-out post sweep finds posts and
+ * no post alert is recorded, so a quiet account says nothing about its phone and is never flagged.
+ */
+export const POST_ALERTS_RECORDED = !instagramDigest.sweep_replaces_digests;
 
 export function average(values: (number | null | undefined)[]): number | null {
   const known = values.filter((value): value is number => typeof value === "number");
@@ -102,8 +109,9 @@ export function needsAttention(account: SocialAccount, now: number) {
   return account.requires_reauthorization || new Date(account.token_expires_at).getTime() - now < TOKEN_WARNING_DAYS * DAY_MS;
 }
 
-/** No notification for over QUIET_NOTIFICATION_HOURS, or never one. */
-export function notificationsQuiet(account: SocialAccount, now: number) {
+/** No notification for over QUIET_NOTIFICATION_HOURS, or never one, while post alerts are recorded at all. */
+export function notificationsQuiet(account: SocialAccount, now: number, postAlertsRecorded = POST_ALERTS_RECORDED) {
+  if (!postAlertsRecorded) return false;
   return !account.last_notification_at || now - new Date(account.last_notification_at).getTime() > QUIET_NOTIFICATION_HOURS * HOUR_MS;
 }
 

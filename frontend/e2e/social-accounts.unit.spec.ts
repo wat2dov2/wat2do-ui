@@ -53,10 +53,15 @@ test("tokens near expiry or needing reauthorization need attention", () => {
 
 test("accounts with no notification for over 36 hours, or none ever, are quiet", () => {
   // NOW is 2026-10-24 12:00 UTC.
-  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-24T00:00:00Z" }), NOW)).toBe(false);
-  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-23T00:30:00Z" }), NOW)).toBe(false);
-  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-22T23:00:00Z" }), NOW)).toBe(true);
-  expect(notificationsQuiet(account("a"), NOW)).toBe(true);
+  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-24T00:00:00Z" }), NOW, true)).toBe(false);
+  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-23T00:30:00Z" }), NOW, true)).toBe(false);
+  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-22T23:00:00Z" }), NOW, true)).toBe(true);
+  expect(notificationsQuiet(account("a"), NOW, true)).toBe(true);
+});
+
+test("no account is quiet while digests are off and post alerts are not recorded", () => {
+  expect(notificationsQuiet(account("a"), NOW, false)).toBe(false);
+  expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-01T00:00:00Z" }), NOW, false)).toBe(false);
 });
 
 test("sorts put the strongest account and post first, unknowns last", () => {
