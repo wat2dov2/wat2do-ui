@@ -4184,12 +4184,12 @@ test.describe("Events Page", () => {
     const cards = page.locator("article[data-event-id]");
     const filters = page.getByTestId("event-quick-filter-scroll");
     const employers = filters.getByRole("button", { name: "For career", exact: true });
-    const food = filters.getByRole("button", { name: "For food", exact: true });
+    const food = filters.getByRole("button", { name: "Free food", exact: true });
     const varsity = filters.getByRole("button", { name: "Varsity games", exact: true });
     await expect(cards).toHaveCount(8);
     const initialRequests = feedRequests;
 
-    // For food is the free_food_on_campus flag, apart from the Food chip and the price filter.
+    // Free food is the free_food_on_campus flag, apart from the Food chip and the price filter.
     await food.click();
     await expect(food).toHaveAttribute("aria-pressed", "true");
     await expect(cards).toHaveCount(2);

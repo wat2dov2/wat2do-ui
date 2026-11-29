@@ -569,7 +569,7 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
-test("shared quick-filter order puts For food, For competition, Featured, New and For career right after Going, then the rest", () => {
+test("shared quick-filter order puts Free food, For competition, Featured, New and For career right after Going, then the rest", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
     "going",
     "freeFoodOnCampus",
@@ -591,7 +591,7 @@ test("shared quick-filter order puts For food, For competition, Featured, New an
 });
 
 
-test("For food matches the free_food_on_campus flag, apart from Food and price, and survives a QR handoff", () => {
+test("Free food matches the free_food_on_campus flag, apart from Food and price, and survives a QR handoff", () => {
   const candidates = [
     { ...events[0], id: 201, free_food_on_campus: true, price: 0 },
     { ...events[0], id: 202, free_food_on_campus: true, price: null, food: [] },

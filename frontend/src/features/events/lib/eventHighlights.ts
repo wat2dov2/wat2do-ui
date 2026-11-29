@@ -14,7 +14,7 @@ export interface EventHighlights {
   career: Event[];
   /** "For competition": hackathons, case and pitch competitions, tournaments and contests (`competition`). */
   competition: Event[];
-  /** "For food": events with free food on campus (`free_food_on_campus`). */
+  /** "Free food": events with free food on campus (`free_food_on_campus`). */
   food: Event[];
 }
 
