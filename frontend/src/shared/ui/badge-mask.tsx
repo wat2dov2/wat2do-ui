@@ -22,6 +22,8 @@ interface BadgeMaskProps {
    * The parent still places it flush in its corner.
    */
   inFlow?: boolean;
+  /** Extra classes on the corner's container, such as a max width that leaves room for another corner. */
+  className?: string;
 }
 
 interface MaskSvgProps {
@@ -67,13 +69,14 @@ export function BadgeMask({
   cutout = false,
   containerRef,
   inFlow = false,
+  className,
 }: BadgeMaskProps) {
   const surfaceClass = cutout ? "" : "bg-background";
   const placement = (corner: string) => (inFlow ? "relative min-w-0" : `absolute ${corner}`);
   switch (variant) {
     case "top-left":
       return (
-        <div ref={containerRef} className={cn(placement("top-0 left-0"), "z-10 flex max-w-full flex-col pointer-events-none")}>
+        <div ref={containerRef} className={cn(placement("top-0 left-0"), "z-10 flex max-w-full flex-col pointer-events-none", className)}>
           <div className="flex min-w-0">
             <div className={`pointer-events-auto flex min-w-0 pr-(--notch-gap) pb-(--notch-gap) ${surfaceClass} rounded-br-(--notch-radius) ${outlined ? `border-r border-b border-current ${outlineClassName}` : ""}`}>
               {children}
@@ -95,7 +98,7 @@ export function BadgeMask({
       );
     case "top-right":
       return (
-        <div ref={containerRef} className={cn(placement("top-0 right-0"), "z-10 flex max-w-full flex-col pointer-events-none")}>
+        <div ref={containerRef} className={cn(placement("top-0 right-0"), "z-10 flex max-w-full flex-col pointer-events-none", className)}>
           <div className="flex min-w-0">
             {!cutout && <MaskSvg
               variant="top-right"
@@ -117,7 +120,7 @@ export function BadgeMask({
       );
     case "bottom-left":
       return (
-        <div ref={containerRef} className={cn(placement("bottom-0 left-0"), "z-10 flex max-w-full flex-col pointer-events-none")}>
+        <div ref={containerRef} className={cn(placement("bottom-0 left-0"), "z-10 flex max-w-full flex-col pointer-events-none", className)}>
           {!cutout && <MaskSvg
             variant="bottom-left"
             className="size-(--notch-fillet) shrink-0 text-background"
@@ -139,7 +142,7 @@ export function BadgeMask({
       );
     case "bottom-right":
       return (
-        <div ref={containerRef} className={cn(placement("bottom-0 right-0"), "z-10 flex max-w-full flex-col pointer-events-none")}>
+        <div ref={containerRef} className={cn(placement("bottom-0 right-0"), "z-10 flex max-w-full flex-col pointer-events-none", className)}>
           {!cutout && <MaskSvg
             variant="bottom-right"
             className="size-(--notch-fillet) ml-auto shrink-0 text-background"

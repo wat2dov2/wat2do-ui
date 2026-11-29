@@ -104,6 +104,9 @@ export function PositionCardImage({
         variant="bottom-left"
         cutout
         containerRef={registerCorner("bottom-left")}
+        // On a card the save badge holds the bottom-right corner, so a long club name
+        // truncates before it instead of running under it.
+        className={variant === "card" ? "max-w-[calc(100%-4.5rem)]" : undefined}
       >
         <ClubBadgeLink
           clubId={position.club_id}
