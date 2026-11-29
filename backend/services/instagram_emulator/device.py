@@ -71,6 +71,8 @@ _PROMPTS_PER_WAIT = 5
 # Finger moves in one ``drag`` after its first.
 _DRAG_STEPS = 8
 _DRAG_REST_SECONDS = 0.08
+# The rest between a double tap's taps, inside Android's double-tap window (40-300 ms).
+_DOUBLE_TAP_GAP_SECONDS = (0.08, 0.16)
 # How far a drag's first move goes: well past Android's touch slop (8 dp, 21 px on the
 # emulator), so the finger is never taken for a long press.
 _DRAG_LEAD = 64
@@ -469,10 +471,18 @@ class EmulatorDevice:
 
     def double_tap(self, node: Node) -> None:
         """Tap a control twice in quick succession at one point, after a person's pause:
-        a direct message's quick reaction (a heart)."""
+        a direct message's quick reaction (a heart).
+
+        Android takes two taps for a double tap only when the second comes down at least
+        40 ms and at most 300 ms after the first lifts; two ``input tap`` commands back to
+        back land about 10 ms apart, so every heart was two single taps (2026-11-26 to
+        11-29: no heart ever showed, and a tap on a shared post opened it). A person's
+        rest goes between them.
+        """
         self.pause()
         x, y = self._point(node)
-        self.adb("shell", f"input tap {x} {y}; input tap {x} {y}")
+        gap = self._rng.uniform(*_DOUBLE_TAP_GAP_SECONDS)
+        self.adb("shell", f"input tap {x} {y}; sleep {gap:.3f}; input tap {x} {y}")
 
     def _point(self, node: Node) -> tuple[int, int]:
         x1, y1, x2, y2 = node.bounds

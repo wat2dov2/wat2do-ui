@@ -865,11 +865,26 @@ class _HeartDevice:
     def double_tap(self, node):
         self.double_taps.append(node.text)
         if self.shows:
+            # The list keeps its newest message at the bottom, so the pill pushes the
+            # messages above it up by its height (2026-11-29: a heart under the newest
+            # message never sat where the message had been).
             x1, _y1, _x2, y2 = node.bounds
-            self.nodes.append(_node("❤", (x1, y2 + 10, x1 + 47, y2 + 57)))
+            shift = 67
+            self.nodes = [
+                _moved(other, -shift)
+                if other.resource_id == "" and other.bounds[1] > 275
+                else other
+                for other in self.nodes
+            ]
+            self.nodes.append(_node("❤", (x1, y2 - shift + 10, x1 + 47, y2 - shift + 57)))
 
     def watch(self, look, seconds=None):
         return look(self.nodes)
+
+
+def _moved(node, dy):
+    x1, y1, x2, y2 = node.bounds
+    return _node(node.text, (x1, y1 + dy, x2, y2 + dy), node.resource_id, node.description)
 
 
 HEART_CHAT = [

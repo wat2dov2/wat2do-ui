@@ -213,7 +213,7 @@ class ThreadReader:
     def heart(self) -> bool:
         """React with a heart to their newest message, unless it already has our reaction;
         True when this call reacted. A double tap is a message's quick reaction, and the
-        reaction must then show under the message."""
+        reaction must then show under the message, wherever the pill moved it."""
         nodes = self.open_thread()
         theirs = [message for message in _messages(nodes) if message["from"] == "them"]
         if not theirs:
@@ -221,12 +221,9 @@ class ThreadReader:
         newest = theirs[-1]
         if newest["reactions"]:
             return False
-        bubble = newest["media"] or newest["node"]
-        if bubble is None:
-            raise EmulatorError("Their newest message could not be found on screen")
-        self._device.double_tap(bubble)
+        self._device.double_tap(newest["media"] or newest["node"])
         reacted = self._device.watch(
-            lambda shown: _reacted_below(shown, bubble), seconds=_REACTION_WAIT_SECONDS
+            lambda shown: _reacted(shown, newest), seconds=_REACTION_WAIT_SECONDS
         )
         if not reacted:
             raise EmulatorError("Instagram did not show the heart under their message")
@@ -598,14 +595,14 @@ def _is_reaction(node: Node) -> bool:
     )
 
 
-def _reacted_below(nodes: list[Node], bubble: Node) -> bool:
-    """Whether a reaction pill now shows right under ``bubble``."""
-    return any(
-        _is_reaction(node)
-        and bubble.bounds[3] - 10 <= node.bounds[1] <= bubble.bounds[3] + _REACTION_PILL_MAX
-        and node.bounds[0] < bubble.bounds[2]
-        for node in nodes
-    )
+def _reacted(nodes: list[Node], message: dict[str, Any]) -> bool:
+    """Whether ``message``, their newest, now shows a reaction pill under it. It is found
+    again by what it says, not where it was: the list keeps its newest message at the
+    bottom, so the pill pushes everything above it up by its own height."""
+    if not _in_thread(nodes):
+        return False
+    theirs = [m for m in _messages(nodes) if _identity(m) == _identity(message)]
+    return bool(theirs) and bool(theirs[-1]["reactions"])
 
 
 def plain_handle(value: object) -> str:

@@ -100,6 +100,20 @@ def test_taps_land_inside_the_middle_of_the_control() -> None:
         assert 150 <= x <= 250 and 250 <= y <= 350
 
 
+def test_a_double_tap_rests_inside_androids_double_tap_window() -> None:
+    # Two taps back to back come about 10 ms apart, under Android's 40 ms minimum, and
+    # count as two single taps (2026-11-26 to 11-29: no heart ever showed).
+    commands = []
+    device = _device([(0, "")] * 20, commands)
+    node = module.Node("thank you", "", (100, 200, 300, 400))
+    for _ in range(20):
+        device.double_tap(node)
+    for command in commands:
+        first, rest, second = command[-1].split("; ")
+        assert first == second and first.startswith("input tap ")
+        assert 0.08 <= float(rest.removeprefix("sleep ")) <= 0.16
+
+
 SWITCHING = "  mCurrentFocus=Window{7f8d89e u0 android}\n"
 BLANK = "  mCurrentFocus=null\n"
 LAUNCHER = "  mCurrentFocus=Window{3401685 u10 com.google.android.apps.nexuslauncher/x}\n"
