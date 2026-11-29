@@ -1895,6 +1895,77 @@ class CompetitorPainPointsControl(_ControlModel):
         return self
 
 
+class NotificationWarmupControl(_ControlModel):
+    """The notification warm-up experiment (2026-11-28 to 12-03): whether school accounts
+    Instagram stopped pushing get post and digest pushes again once they look used.
+
+    Once a day, at a random time from start_hour to end_hour, each test school's account
+    is switched to on the emulator and used gently for about two minutes: its activity
+    tab, the home feed scrolled at a person's pace, one or two followed clubs' newest
+    posts, and sometimes one story. Never a like, follow, comment or DM. The control
+    schools get nothing, so the maintenance agent can compare their pushes a day.
+    """
+
+    # The off switch; the job also does nothing after end_date.
+    enabled: bool
+    # The first day of the experiment; pushes in the baseline_days before it are the baseline.
+    start_date: date
+    end_date: date
+    baseline_days: int = Field(ge=1, le=60)
+    test_schools: list[str] = Field(min_length=1, max_length=20)
+    control_schools: list[str] = Field(max_length=20)
+    # Each test account's daily time is picked at random from start_hour up to end_hour,
+    # Toronto time (the Mac's clock), and the LaunchAgent looks every check_every_minutes.
+    start_hour: int = Field(ge=0, le=23)
+    end_hour: int = Field(ge=1, le=24)
+    check_every_minutes: int = Field(ge=1, le=60)
+    # The home feed is scrolled for a random time in this range, resting a random
+    # feed_dwell between swipes, now and then back up a little (scroll_up_chance).
+    feed_min_seconds: float = Field(ge=5, le=300)
+    feed_max_seconds: float = Field(ge=5, le=300)
+    feed_dwell_min_seconds: float = Field(ge=0.5, le=30)
+    feed_dwell_max_seconds: float = Field(ge=0.5, le=30)
+    scroll_up_chance: float = Field(ge=0, le=1)
+    activity_dwell_min_seconds: float = Field(ge=0.5, le=60)
+    activity_dwell_max_seconds: float = Field(ge=0.5, le=60)
+    # This many of the newest posts the school's followed clubs posted in the last
+    # post_max_age_days (from ingestion_items) are opened, each club's profile first.
+    posts_min: int = Field(ge=0, le=5)
+    posts_max: int = Field(ge=0, le=5)
+    post_max_age_days: int = Field(ge=1, le=14)
+    profile_dwell_min_seconds: float = Field(ge=0.5, le=60)
+    profile_dwell_max_seconds: float = Field(ge=0.5, le=60)
+    post_dwell_min_seconds: float = Field(ge=0.5, le=60)
+    post_dwell_max_seconds: float = Field(ge=0.5, le=60)
+    # The chance one unseen story from the home feed's tray is watched.
+    story_chance: float = Field(ge=0, le=1)
+    story_dwell_min_seconds: float = Field(ge=0.5, le=60)
+    story_dwell_max_seconds: float = Field(ge=0.5, le=60)
+    launch_agent_timeout_seconds: float = Field(gt=0, le=300)
+
+    @model_validator(mode="after")
+    def _ranges(self) -> NotificationWarmupControl:
+        if self.start_date > self.end_date:
+            raise ValueError("start_date cannot be after end_date")
+        if self.start_hour >= self.end_hour:
+            raise ValueError("start_hour must be before end_hour")
+        if set(self.test_schools) & set(self.control_schools):
+            raise ValueError("a school cannot be in both the test and the control group")
+        pairs = (
+            ("feed_min_seconds", "feed_max_seconds"),
+            ("feed_dwell_min_seconds", "feed_dwell_max_seconds"),
+            ("activity_dwell_min_seconds", "activity_dwell_max_seconds"),
+            ("posts_min", "posts_max"),
+            ("profile_dwell_min_seconds", "profile_dwell_max_seconds"),
+            ("post_dwell_min_seconds", "post_dwell_max_seconds"),
+            ("story_dwell_min_seconds", "story_dwell_max_seconds"),
+        )
+        for low, high in pairs:
+            if getattr(self, low) > getattr(self, high):
+                raise ValueError(f"{low} cannot exceed {high}")
+        return self
+
+
 class NotificationPullControl(_ControlModel):
     """The notification pull: reading a school account's inbox, message requests and
     newest posts' comments on the emulator when Instagram stopped pushing it anything,
@@ -2127,6 +2198,7 @@ class ControlBox(_ControlModel):
     notification_workflow: NotificationWorkflowControl
     notification_retry: NotificationRetryControl
     notification_pull: NotificationPullControl
+    notification_warmup: NotificationWarmupControl
     notification_recording: NotificationRecordingControl
     runner_setup: RunnerSetupControl
     instagram_bell_setup: InstagramBellSetupControl

@@ -83,6 +83,28 @@ def test_invalid_notification_pull_control_is_rejected(tmp_path, mutate) -> None
         load_controlbox(_write_control(tmp_path, "notification_pull", mutate))
 
 
+def test_notification_warmup_control_is_loaded() -> None:
+    control = controlbox.notification_warmup
+    assert control.start_date <= control.end_date
+    assert not set(control.test_schools) & set(control.control_schools)
+    emulator = controlbox.instagram_emulator.android_user_by_school
+    assert set(control.test_schools) | set(control.control_schools) <= set(emulator)
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda payload: payload.update(start_hour=20, end_hour=11),
+        lambda payload: payload.update(control_schools=payload["test_schools"][:1]),
+        lambda payload: payload.update(feed_min_seconds=90, feed_max_seconds=30),
+        lambda payload: payload.update(start_date="2026-12-04", end_date="2026-12-03"),
+    ],
+)
+def test_invalid_notification_warmup_control_is_rejected(tmp_path, mutate) -> None:
+    with pytest.raises(ValidationError):
+        load_controlbox(_write_control(tmp_path, "notification_warmup", mutate))
+
+
 def test_notification_recording_keeps_direct_messages_redacted() -> None:
     control = controlbox.notification_recording
     assert "direct" in control.direct_message_markers
