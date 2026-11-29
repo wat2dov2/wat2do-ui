@@ -15,7 +15,7 @@ use super::agent::ingest;
 use super::club_directories::queue;
 use super::fetch::GridPost;
 use super::items::Item;
-use super::post_sweep::{Read, due_handles, night_plan, record, remember_sightings};
+use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sightings};
 use super::presort::{Batches, Verdict, settle};
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
@@ -743,7 +743,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     follow(&db, unknown, &handle("lone"), "followed", 3).await;
 
     let since = Utc::now() - TimeDelta::minutes(30);
-    let mine: Vec<_> = night_plan(&db, since)
+    let mine: Vec<_> = night_plan_in(&db, since, true, false)
         .await
         .unwrap()
         .into_iter()

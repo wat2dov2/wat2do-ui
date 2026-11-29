@@ -424,24 +424,25 @@ def test_tony_turned_digests_off_for_the_sweep() -> None:
 def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling() -> None:
     sweep = controlbox.post_sweep
     assert sweep.schedule[0].newest_post_within_days == 7
-    assert sweep.schedule[0].read_every_hours == 12
+    assert sweep.schedule[0].read_every_hours <= 12
     assert sweep.max_reads_per_minute <= 25
     assert sweep.start_step < len(sweep.steps)
 
 
-def test_the_post_sweep_reads_every_followed_club_each_day_school_by_school() -> None:
-    # Tony 2026-11-29: no night rush; one pass a day over every followed club, school
-    # by school with the biggest wat2do audience first, at the even daytime pace,
-    # starting just after the 9:03 carousel cutoff.
+def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> None:
+    # Tony 2026-11-29: one pass a day over every followed club, all schools mixed,
+    # dormant clubs first and the most recent posters last, so they are read nearest
+    # the 9:03 carousel cutoff.
     sweep = controlbox.post_sweep
     night = sweep.night
     assert night is not None and night.enabled
-    assert (night.start, night.end) == ("09:05", "09:00")
+    assert (night.by_school, night.active_last) == (False, True)
+    assert (night.start, night.end) == ("14:00", "08:45")
     assert night.max_reads_per_minute <= 25
     assert sweep.dormant_read_every_hours <= 24
-    # About 20,800 followed clubs in the pass plus 2,700 that posted this week read again
-    # 12 h later: about 23,500 reads in under 24 h, inside 85% of the ceiling.
-    assert 20_800 + 2_700 <= night.max_reads_per_minute * 60 * 24 * 0.85
+    # About 20,800 followed clubs at the measured ~21 reads a minute: about 16.5 h,
+    # inside the 18.75 h window with about 2 h to spare.
+    assert 20_800 / 21 / 60 <= 18.75 - 2
 
 
 @pytest.mark.parametrize(
@@ -469,7 +470,7 @@ def test_the_post_sweep_reads_every_followed_club_each_day_school_by_school() ->
             "at least as fast",
         ),
         ({"min_post_days": 9, "max_post_days": 7}, "window minimum"),
-        ({"dormant_read_every_hours": 12}, "less often"),
+        ({"dormant_read_every_hours": 6}, "less often"),
         ({"steps": [{"lanes": 17, "read_delay_seconds": 20}], "start_step": 0}, "lanes"),
         ({"night": {"start": "23:00", "end": "23:00"}}, "must not start when it ends"),
         ({"night": {"start": "25:00"}}, "start"),

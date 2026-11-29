@@ -228,6 +228,17 @@ pub struct PostSweepNight {
     pub calm_hours: f64,
     /// Handles whose newest post is unknown go after this many `schedule` tiers.
     pub unknown_after_tiers: usize,
+    /// School by school, the biggest wat2do audience first; false mixes every school.
+    #[serde(default = "yes")]
+    pub by_school: bool,
+    /// Tiers in reverse: dormant clubs first, clubs that posted most recently last, so
+    /// they are read nearest the morning's carousel cutoff.
+    #[serde(default)]
+    pub active_last: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// One step of `controlbox/post_sweep.json` `steps`: how many lanes read, each one profile

@@ -13,7 +13,7 @@
   "calm_refusals": 0,
   "relist_minutes": 30,
   "schedule": [
-    {"newest_post_within_days": 7, "read_every_hours": 12}
+    {"newest_post_within_days": 7, "read_every_hours": 6}
   ],
   "dormant_read_every_hours": 24,
   "failed_retry_hours": 3,
@@ -21,8 +21,8 @@
   "max_post_days": 7,
   "night": {
     "enabled": true,
-    "start": "09:05",
-    "end": "09:00",
+    "start": "14:00",
+    "end": "08:45",
     "steps": [
       {"lanes": 3, "read_delay_seconds": 15},
       {"lanes": 4, "read_delay_seconds": 12},
@@ -32,6 +32,8 @@
     "start_step": 3,
     "max_reads_per_minute": 25,
     "calm_hours": 3,
-    "unknown_after_tiers": 2
+    "unknown_after_tiers": 2,
+    "by_school": false,
+    "active_last": true
   }
 }

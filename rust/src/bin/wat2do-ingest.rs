@@ -110,7 +110,7 @@ async fn main() -> anyhow::Result<()> {
             let rate = ramp.reads_per_minute(ramp.start_step);
             println!(
                 "{}",
-                post_sweep::night_plan_report(&rows, &names, start, end, rate)
+                post_sweep::night_plan_report(&rows, &names, start, end, rate, night.by_school)
             );
             Ok(())
         }

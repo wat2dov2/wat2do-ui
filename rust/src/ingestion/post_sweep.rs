@@ -490,10 +490,12 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 }
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
-/// `unknown_after_tiers`). Every followed handle not read since `$1` is due (a page that did
-/// not render waits for its retry), plus anything the day's schedule has due. A handle
-/// several schools follow is ordered with the one whose wat2do account has the most
-/// followers (and still queued for the first to follow it, like the day's list).
+/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every followed handle not
+/// read since `$1` is due (a page that did not render waits for its retry), plus anything
+/// the day's schedule has due. With `by_school`, school by school: a handle several schools
+/// follow is ordered with the one whose wat2do account has the most followers (and still
+/// queued for the first to follow it, like the day's list); without it, all schools mixed.
+/// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
 pub const NIGHT_DUE_SQL: &str = r#"
 WITH audience AS (
   SELECT DISTINCT ON (a.school_id) a.school_id, snapshot.followers_count
@@ -513,7 +515,7 @@ WITH audience AS (
     max(followers_count) AS audience
   FROM follows
   GROUP BY handle
-)
+), due AS (
 SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_post_at,
   CASE
     WHEN r.newest_post_at IS NULL AND r.outcome IS DISTINCT FROM 'no_profile' THEN $3::int + 1
@@ -527,7 +529,12 @@ FROM followed AS f
 LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle
 WHERE r.handle IS NULL OR r.due_at <= now()
   OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered')
-ORDER BY f.audience DESC NULLS LAST, f.audience_school, tier, r.read_at NULLS FIRST, f.handle
+)
+SELECT * FROM due
+ORDER BY CASE WHEN $4::bool THEN audience END DESC NULLS LAST,
+  CASE WHEN $4::bool THEN audience_school END,
+  CASE WHEN $5::bool THEN -tier ELSE tier END,
+  read_at NULLS FIRST, handle
 "#;
 
 /// A handle the night pass has due, with the school it is ordered with and its tier.
@@ -546,9 +553,26 @@ pub struct NightDue {
     pub tier: i32,
 }
 
-/// Every handle the night pass that began at `since` has due, in reading order: school by
-/// school, the biggest wat2do audience first (none last), then by tier, oldest read first.
+/// Every handle the night pass that began at `since` has due, in the reading order
+/// post_sweep.json's night block sets (`by_school`, `active_last`).
 pub async fn night_plan(pool: &PgPool, since: DateTime<Utc>) -> Result<Vec<NightDue>> {
+    let control = controls();
+    let order = control
+        .night
+        .as_ref()
+        .map_or((true, false), |night| (night.by_school, night.active_last));
+    night_plan_in(pool, since, order.0, order.1).await
+}
+
+/// [`night_plan`] in a given order: school by school (the biggest wat2do audience first,
+/// none last) or all schools mixed, then by tier (most recent posters first, or last with
+/// `active_last`), oldest read first.
+pub async fn night_plan_in(
+    pool: &PgPool,
+    since: DateTime<Utc>,
+    by_school: bool,
+    active_last: bool,
+) -> Result<Vec<NightDue>> {
     let control = controls();
     let days: Vec<i64> = control
         .schedule
@@ -562,6 +586,8 @@ pub async fn night_plan(pool: &PgPool, since: DateTime<Utc>) -> Result<Vec<Night
         .bind(since)
         .bind(&days)
         .bind(i32::try_from(unknown_after).unwrap_or(i32::MAX))
+        .bind(by_school)
+        .bind(active_last)
         .fetch_all(pool)
         .await?;
     Ok(rows
@@ -593,26 +619,30 @@ pub fn night_tier_names(days: &[i64], unknown_after: usize) -> Vec<String> {
     names
 }
 
-/// The night pass's plan for people: school by school in reading order, its handles due
-/// per tier, and when the pass should finish it reading `reads_per_minute` from `start`.
+/// The night pass's plan for people: in reading order, school by school (`by_school`) or
+/// tier by tier, its handles due per tier, and when the pass should finish it reading
+/// `reads_per_minute` from `start`.
 pub fn night_plan_report(
     rows: &[NightDue],
     names: &[String],
     start: DateTime<Utc>,
     end: DateTime<Utc>,
     reads_per_minute: f64,
+    by_school: bool,
 ) -> String {
     let mut schools: Vec<(&str, Option<i32>, Vec<usize>)> = Vec::new();
     for row in rows {
-        if schools
-            .last()
-            .is_none_or(|(school, ..)| *school != row.audience_school)
-        {
-            schools.push((&row.audience_school, row.audience, vec![0; names.len()]));
-        }
         let tier = usize::try_from(row.tier - 1)
             .unwrap_or(0)
             .min(names.len() - 1);
+        let (label, audience) = if by_school {
+            (row.audience_school.as_str(), row.audience)
+        } else {
+            (names[tier].as_str(), None)
+        };
+        if schools.last().is_none_or(|(school, ..)| *school != label) {
+            schools.push((label, audience, vec![0; names.len()]));
+        }
         if let Some((.., counts)) = schools.last_mut() {
             counts[tier] += 1;
         }
@@ -627,7 +657,7 @@ pub fn night_plan_report(
         ),
         format!(
             "{:<14} {:>9} {:>7} {} {:>10} {:>8}",
-            "school",
+            if by_school { "school" } else { "tier" },
             "followers",
             "handles",
             names
