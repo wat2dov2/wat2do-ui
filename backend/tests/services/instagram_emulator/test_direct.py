@@ -607,6 +607,65 @@ def test_a_reel_drawn_as_a_bare_card_is_a_shared_post_with_its_forward_button() 
     assert forward is not None and forward.resource_id == "forwarding_shortcut_button"
 
 
+class _ReelCardDevice:
+    """The reel card chat above: its Forward sheet's Copy link copies the reel's link, and
+    Android then previews it over the composer until ``preview_gone`` is called; a tap on
+    the composer before that opens Android's share sheet, as on the emulator (yorku
+    2026-11-28)."""
+
+    def __init__(self):
+        self.screen_now = REEL_CARD_CHAT + [
+            _node("Message…", (158, 2185, 621, 2316), "row_thread_composer_edittext")
+        ]
+        self.previewing = False
+        self.left_thread = False
+        self.text = ""
+
+    def screen(self):
+        return [] if self.left_thread else list(self.screen_now)
+
+    def find(self, pattern, nodes=None):
+        shown = self.screen() if nodes is None else nodes
+        if pattern.pattern.startswith("^row_thread_composer_edittext"):
+            node = next((n for n in shown if n.resource_id == "row_thread_composer_edittext"), None)
+            return node and _node(self.text or "Message…", node.bounds, node.resource_id)
+        return next((n for n in shown if n.labelled(pattern)), None)
+
+    def tap(self, node):
+        if node.resource_id == "row_thread_composer_edittext" and self.previewing:
+            self.left_thread = True
+
+    def tap_when(self, pattern):
+        pass
+
+    def copied(self):
+        self.previewing = True
+
+    def wait_out_clipboard_preview(self):
+        self.previewing = False
+
+    def back(self):
+        pass
+
+    def pause(self):
+        pass
+
+    def paste(self):
+        if not self.left_thread:
+            self.text = "https://www.instagram.com/reel/DgRm3qxPdXQ/?igsh=x"
+
+    def clear_field(self):
+        self.text = ""
+
+
+def test_a_reels_link_is_read_back_once_androids_clipboard_preview_is_gone() -> None:
+    device = _ReelCardDevice()
+    reader = THREAD_READER(device, SCHOOL, "Sight & Smile @ UTSC", lambda: None)
+    link = reader._shared_link(0, "sightandsmile_utsc")
+    assert link == "https://www.instagram.com/p/DgRm3qxPdXQ/"
+    assert not device.left_thread and device.text == ""
+
+
 def test_dates_tell_a_week_old_thread_from_a_recent_one() -> None:
     assert not module._newest_message_is_old(BUSINESS_CHAT)  # "MON 11:36 PM"
     assert module._newest_message_is_old(PERSONAL_CHAT)  # "OCT 4, 11:43 PM"

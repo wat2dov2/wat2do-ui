@@ -224,6 +224,8 @@ class EmulatorDevice:
         self._run = run
         self._sleep = sleep
         self._monotonic = monotonic
+        # When something was last copied, while Android may still preview it.
+        self._copied_at: float | None = None
         self._rng = rng or random.SystemRandom()
         self._adb = adb_path()
         self._reader = reader or ScreenReader(
@@ -490,6 +492,25 @@ class EmulatorDevice:
         self._sleep(
             self._rng.uniform(CONTROL.step_delay_min_seconds, CONTROL.step_delay_max_seconds)
         )
+
+    def copied(self) -> None:
+        """Note that something was just copied, which Android previews over the bottom
+        left of the screen for a while (``wait_out_clipboard_preview``)."""
+        self._copied_at = self._monotonic()
+
+    def wait_out_clipboard_preview(self) -> None:
+        """Wait until Android's preview of the last copy has left the screen.
+
+        Android 13 and later show what was copied, with Share and Nearby buttons, over
+        the bottom left corner for a few seconds, in a window the screen reader does not
+        see; a tap there in the meantime opens Android's share sheet.
+        """
+        if self._copied_at is None:
+            return
+        left = self._copied_at + CONTROL.clipboard_preview_seconds - self._monotonic()
+        self._copied_at = None
+        if left > 0:
+            self._sleep(left)
 
     def paste(self) -> None:
         self.pause()

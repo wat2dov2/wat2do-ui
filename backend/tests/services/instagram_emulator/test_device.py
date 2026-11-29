@@ -864,3 +864,25 @@ def test_a_drag_to_where_the_node_already_is_sends_nothing() -> None:
     sticker = module.Node("Sticker", "", (0, 0, 100, 100))
     _device([], commands).drag(sticker, (50, 50))
     assert commands == []
+
+
+def test_a_tap_after_a_copy_waits_until_androids_clipboard_preview_is_gone() -> None:
+    clock = [100.0]
+    device = _restarting_device([], [], clock)
+    device.copied()
+    clock[0] += 2.5
+    device.wait_out_clipboard_preview()
+    assert clock[0] == 100.0 + module.CONTROL.clipboard_preview_seconds
+    # Once waited out, or with nothing copied, there is nothing to wait for.
+    device.wait_out_clipboard_preview()
+    assert clock[0] == 100.0 + module.CONTROL.clipboard_preview_seconds
+
+
+def test_no_wait_once_the_clipboard_preview_has_already_gone() -> None:
+    clock = [100.0]
+    device = _restarting_device([], [], clock)
+    device.copied()
+    clock[0] += module.CONTROL.clipboard_preview_seconds + 1
+    before = clock[0]
+    device.wait_out_clipboard_preview()
+    assert clock[0] == before

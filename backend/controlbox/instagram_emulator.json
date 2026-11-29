@@ -78,6 +78,7 @@
   "step_delay_max_seconds": 2.2,
   "keystroke_delay_min_seconds": 0.2,
   "keystroke_delay_max_seconds": 0.5,
+  "clipboard_preview_seconds": 7,
   "story_upload_wait_seconds": 60,
   "audio_save_wait_seconds": 60,
   "min_free_data_megabytes": 600,

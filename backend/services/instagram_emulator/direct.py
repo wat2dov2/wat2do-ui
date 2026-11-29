@@ -428,12 +428,18 @@ class ThreadReader:
             if forward is None:
                 self._device.tap_when(_SHARE)
             self._device.tap_when(_COPY_LINK)
+            self._device.copied()
         except EmulatorError:
             # Deleted or private posts have no link to copy.
             self._device.back()
             return None
         self._device.back()
         self._screen_in_thread()
+        # Android previews what was copied over the composer for a few seconds, and a
+        # tap there lands on the preview's Share button instead (yorku 2026-11-28: every
+        # reel's link read ended in Android's share sheet, so the reel had no link and
+        # the club was asked to send the post it had just sent).
+        self._device.wait_out_clipboard_preview()
         # The link is read back through the composer, which a request shows only once
         # accepted; a club that shares its post is almost always asking us to share it.
         accept_request(self._device)

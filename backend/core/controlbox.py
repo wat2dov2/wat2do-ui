@@ -1581,6 +1581,9 @@ class InstagramEmulatorControl(_ControlModel):
     step_delay_max_seconds: float = Field(ge=0, le=30, allow_inf_nan=False)
     keystroke_delay_min_seconds: float = Field(ge=0, le=5, allow_inf_nan=False)
     keystroke_delay_max_seconds: float = Field(ge=0, le=5, allow_inf_nan=False)
+    # Android previews a copied link over the bottom left corner (the DM composer) for
+    # about six seconds after the copy; a tap there waits until it is gone.
+    clipboard_preview_seconds: float = Field(ge=0, le=30, allow_inf_nan=False)
     story_upload_wait_seconds: float = Field(gt=0, le=300, allow_inf_nan=False)
     # How long an edited post may take to save after Done, once a song is chosen.
     audio_save_wait_seconds: float = Field(gt=0, le=300, allow_inf_nan=False)
