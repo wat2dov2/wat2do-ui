@@ -176,6 +176,7 @@ class _DraftDevice:
         self.taps = []
         self.backs = 0
         self.accepted = False
+        self.clears = 0
 
     def screen(self):
         title, username = self.header
@@ -215,6 +216,7 @@ class _DraftDevice:
         pass
 
     def clear_field(self):
+        self.clears += 1
         self.typed = ""
 
     def type_text(self, text):
@@ -226,6 +228,20 @@ class _DraftDevice:
 
 def _opened(device):
     return THREAD_READER(device, SCHOOL, THREAD, lambda: None)
+
+
+def test_an_empty_composer_is_not_cleared_before_a_reply() -> None:
+    # Select-all in an empty composer would go to the app, like moving to its end.
+    device = _DraftDevice()
+    _opened(device).send_reply("Sure, done!")
+    assert device.clears == 0 and device.sent == ["Sure, done!"]
+
+
+def test_an_old_draft_is_cleared_before_a_reply() -> None:
+    device = _DraftDevice()
+    device.typed = "an old draft no one approved"
+    _opened(device).send_reply("Sure, done!")
+    assert device.clears == 1 and device.sent == ["Sure, done!"]
 
 
 def test_a_reply_is_typed_confirmed_and_sent() -> None:
@@ -441,7 +457,11 @@ def test_nothing_is_sent_once_the_thread_on_screen_changed() -> None:
 
 
 class _ComposerDevice:
-    """A thread's composer: its hint while empty, a paste goes in at the cursor."""
+    """A thread's composer: its hint while empty, a paste goes in at the cursor.
+
+    Moving to the end of an empty composer leaves the thread, as the app does: the key
+    combination falls through to it and opens the account's own profile (uwo 2026-11-28).
+    """
 
     HINT = "Message…"
 
@@ -450,8 +470,11 @@ class _ComposerDevice:
         self.cursor = len(text) if cursor is None else cursor
         self.delete_extra = delete_extra
         self.cleared = False
+        self.left_thread = False
 
     def find(self, pattern, nodes=None):
+        if self.left_thread:
+            return None
         shown = self.text or self.HINT
         return _node(shown, (158, 1365, 621, 1496), "row_thread_composer_edittext")
 
@@ -459,9 +482,13 @@ class _ComposerDevice:
         pass
 
     def move_to_end(self):
+        if not self.text:
+            self.left_thread = True
         self.cursor = len(self.text)
 
     def paste(self):
+        if self.left_thread:
+            return
         self.text = self.text[: self.cursor] + POST + self.text[self.cursor :]
         self.cursor += len(POST)
 
@@ -502,6 +529,14 @@ def test_a_draft_of_links_left_by_earlier_reads_is_cleared_first() -> None:
     device = _ComposerDevice(junk)
     assert THREAD_READER(device, SCHOOL, THREAD, lambda: None)._read_back_link() == POST
     assert device.text == ""
+
+
+def test_a_cleared_draft_of_links_is_not_moved_through_out_of_the_thread() -> None:
+    # uwo 2026-11-28, WTTC's thread: the post-link draft was cleared, then the move to its
+    # end opened our profile and every read failed with "The DM thread is not on screen".
+    device = _ComposerDevice(POST + "?knvt=MXVpbXgwZWZ2Z2l2Mw==")
+    assert THREAD_READER(device, SCHOOL, THREAD, lambda: None)._read_back_link() == POST
+    assert not device.left_thread and device.text == ""
 
 
 def test_a_link_that_will_not_leave_the_composer_fails_loudly() -> None:

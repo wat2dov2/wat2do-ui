@@ -186,7 +186,9 @@ class ThreadReader:
         if composer is None:
             raise EmulatorError("This thread is a message request; accept it first")
         self._device.tap(composer)
-        self._device.clear_field()
+        # Select-all in an empty composer goes to the app instead, like moving to the end.
+        if not _composer_empty(composer.text):
+            self._device.clear_field()
         self._device.type_text(text)
         if _as_typed(_required(self._device.find(_COMPOSER)).text) != _as_typed(text):
             raise EmulatorError("The reply did not show in the thread's composer")
@@ -448,6 +450,12 @@ class ThreadReader:
         exactly as it was: the cursor sits right after what was pasted, so only that is
         deleted again. An empty composer reads as its hint ("Message…"), which the paste
         replaces, so it is simply cleared.
+
+        The cursor is moved to the end only past a draft: in an empty composer there is
+        nothing to move over, so the app gets the key combination instead and opens the
+        account's own profile, and the paste lands nowhere (uwo 2026-11-28: every read of
+        a thread whose post-link draft was cleared first ended on the profile with the
+        keyboard open, "The DM thread is not on screen").
         """
         composer = _required(self._device.find(_COMPOSER))
         before = composer.text
@@ -457,7 +465,8 @@ class ThreadReader:
             # (2026-11-27: ubc threads held three, a person opening them saw only those).
             self._clear_composer()
             before = _required(self._device.find(_COMPOSER)).text
-        self._device.move_to_end()
+        if not _composer_empty(before):
+            self._device.move_to_end()
         self._device.paste()
         self._device.pause()
         after = _required(self._device.find(_COMPOSER)).text
