@@ -173,11 +173,20 @@ def last_crawl_finished(school: str) -> datetime | None:
     return datetime.fromisoformat(latest[0]["finished_at"]) if latest else None
 
 
+# How often the scorer is started even when a crawl step found nothing new.
+_SCORE_KICK_SECONDS = 600
+
+
 def run_forever(on_found: Callable[[], None]) -> None:
-    """Keep crawling; ``on_found`` runs after new candidates. A failing step rests."""
+    """Keep crawling; ``on_found`` runs after new candidates, and every
+    ``_SCORE_KICK_SECONDS`` anyway so a backlog found earlier keeps being scored on days
+    the crawl finds little (Tony 2026-11-29). A failing step rests."""
+    kicked = time.monotonic()
     while True:
         try:
-            if advance():
+            found = advance()
+            if found or time.monotonic() - kicked >= _SCORE_KICK_SECONDS:
+                kicked = time.monotonic()
                 on_found()
         except Exception:
             log.exception("Follow crawl step failed")

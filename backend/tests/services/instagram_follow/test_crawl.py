@@ -734,3 +734,27 @@ def test_a_crawl_that_ended_starts_over_from_the_schools_own_following_list(worl
     assert _read_seeds(brave) == ["wat2do.utm", "utmmsa", "utmchess"]
     assert [handle for handle, _ in added] == ["utmchess", "utmboardgames"]
     assert [extra["status"] for extra in progress if extra] == ["finished", "finished"]
+
+
+def test_the_crawl_thread_starts_the_scorer_every_kick_interval_even_without_new_accounts(
+    world, monkeypatch
+):
+    class Stop(Exception):
+        pass
+
+    clock = iter([0.0, 10.0, module._SCORE_KICK_SECONDS + 1, module._SCORE_KICK_SECONDS + 5])
+    scored = []
+    sleeps = []
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) == 3:
+            raise Stop
+
+    monkeypatch.setattr(module, "advance", lambda: 0)
+    monkeypatch.setattr(module.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(module.time, "sleep", sleep)
+    with pytest.raises(Stop):
+        module.run_forever(lambda: scored.append(True))
+    # Nothing new was found; the scorer still started once the interval passed, then waited again.
+    assert scored == [True]

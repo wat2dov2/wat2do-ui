@@ -406,3 +406,28 @@ def test_follows_keep_their_own_hours(due, monkeypatch):
     device = _Device()
     assert worker.visit_next(device, NIGHT)
     assert due.done == [("follows", "uwo")]
+
+
+def test_background_scoring_keeps_going_until_nothing_is_left_or_it_stops(monkeypatch):
+    for results in (
+        [{"scored": 25}, {"scored": 3}, {"scored": 0}],
+        [{"scored": 25}, {"scored": 2, "stopped": 1}],
+    ):
+        runs = iter(results)
+        calls = []
+
+        def score_pending():
+            calls.append(True)
+            return next(runs)
+
+        monkeypatch.setattr(worker.scoring, "score_pending", score_pending)
+        threads = []
+        monkeypatch.setattr(
+            worker.threading,
+            "Thread",
+            lambda target, **_: threads.append(target) or SimpleNamespace(start=target),
+        )
+        worker._score_in_background()
+        assert len(calls) == len(results)
+        assert worker._scoring.acquire(blocking=False)
+        worker._scoring.release()

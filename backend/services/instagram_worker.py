@@ -265,13 +265,21 @@ def _restart_helps(device: EmulatorDevice) -> bool:
 
 
 def _score_in_background() -> None:
-    """Score newly found accounts without holding up the crawl; one run at a time."""
+    """Score found accounts without holding up the crawl; one run at a time, and it keeps
+    going until none is left unscored or scoring stops (blocked reads, Claude's limit)."""
     if not _scoring.acquire(blocking=False):
         return
 
     def run() -> None:
         try:
-            _step("scoring", scoring.score_pending)
+            while True:
+                result = _step("scoring", scoring.score_pending)
+                if (
+                    not isinstance(result, dict)
+                    or result.get("stopped")
+                    or not result.get("scored")
+                ):
+                    break
         finally:
             _scoring.release()
 
