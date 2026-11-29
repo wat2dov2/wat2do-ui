@@ -552,6 +552,43 @@ def test_notification_agent_errors_over_the_ratio_are_red():
     assert judges.notification_agent({"reports": 3, "errors": 3}, CONTROL).status == "green"
 
 
+def test_notification_agent_readings_count_a_dispatch_by_its_newest_run(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    (tmp_path / "notification-agent").mkdir()
+
+    def row(minutes_ago, case, received="2026-11-26T20:00:00+00:00", sender="a"):
+        return json.dumps(
+            {
+                "school": "ottawa",
+                "category": "direct_v2_text",
+                "sender": sender,
+                "received_at": received,
+                "ended": (NOW - timedelta(minutes=minutes_ago)).isoformat(),
+                "report": {"case": case},
+            }
+        )
+
+    rows = [
+        # Hit a usage limit twice, then a rerun handled it: not an error.
+        row(90, "error"),
+        row(60, "error"),
+        row(30, "F"),
+        # Another sender's dispatch still failing on its newest run.
+        row(80, "F", sender="b"),
+        row(20, "error", sender="b"),
+        # Outside the window.
+        row(8 * 60, "error", sender="c"),
+    ]
+    local = NOW.astimezone(readings.TORONTO)
+    (tmp_path / f"notification-agent/{local.date().isoformat()}.jsonl").write_text(
+        "\n".join(rows) + "\n"
+    )
+    context = SimpleNamespace(now=NOW, local=local, control=CONTROL)
+    assert readings.notification_agent(context) == {"reports": 2, "errors": 1}
+
+
 def test_an_offline_or_missing_runner_is_red():
     assert judges.runners({"mac": "online", "scraper": "online"}, CONTROL).status == "green"
     assert judges.runners({"mac": "online", "scraper": "offline"}, CONTROL).status == "red"

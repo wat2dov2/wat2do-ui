@@ -313,7 +313,7 @@ def workflow(reading: dict[str, Any], control: MaintenanceControl) -> Check:
 
 
 def notification_agent(reading: dict[str, Any], control: MaintenanceControl) -> Check:
-    """The notification agent's own reports: how many runs ended in an error."""
+    """The notification agent's own reports: how many dispatches' newest run ended in an error."""
     red: list[str] = []
     reports, errors = reading["reports"], reading["errors"]
     if (
@@ -321,9 +321,12 @@ def notification_agent(reading: dict[str, Any], control: MaintenanceControl) -> 
         and errors > control.notification_agent_error_ratio * reports
     ):
         red.append(
-            f"{errors} of {reports} notification agent runs ended in an error in {control.workflow_window_hours} h"
+            f"{errors} of {reports} notification agent dispatches ended in an error on their"
+            f" latest run in {control.workflow_window_hours} h"
         )
-    return verdict("notification_agent", red, ok=f"{reports - errors} of {reports} runs handled")
+    return verdict(
+        "notification_agent", red, ok=f"{reports - errors} of {reports} dispatches handled"
+    )
 
 
 def runners(reading: dict[str, str], control: MaintenanceControl) -> Check:

@@ -593,8 +593,16 @@ def runners(context: Context) -> dict[str, str]:
 
 
 def notification_agent(context: Context) -> dict[str, int]:
+    """Dispatches the notification agent ran in the window, and how many still ended in
+    an error on their newest run.
+
+    The retry agent reruns a failed run, so one dispatch can have several reports: an
+    error a later rerun of the same dispatch handled (after a Claude usage limit reset,
+    say) is not a message nobody answered. A dispatch is its school, category, sender and
+    received time; the sender is only compared, never kept.
+    """
     since = context.now - timedelta(hours=context.control.workflow_window_hours)
-    reports = errors = 0
+    newest: dict[tuple[str, ...], tuple[datetime, bool]] = {}
     for day in {since.astimezone(TORONTO).date(), context.local.date()}:
         path = STATE / f"notification-agent/{day.isoformat()}.jsonl"
         if not path.exists():
@@ -607,10 +615,20 @@ def notification_agent(context: Context) -> dict[str, int]:
                 continue
             if ended < since:
                 continue
-            reports += 1
             report = row.get("report")
-            errors += isinstance(report, dict) and report.get("case") == "error"
-    return {"reports": reports, "errors": errors}
+            failed = isinstance(report, dict) and report.get("case") == "error"
+            # A report without its received time stands alone.
+            fields = (
+                "school",
+                "category",
+                "sender",
+                "received_at" if row.get("received_at") else "ended",
+            )
+            key = tuple(str(row.get(field, "")) for field in fields)
+            if key not in newest or ended >= newest[key][0]:
+                newest[key] = (ended, failed)
+    errors = sum(failed for _, failed in newest.values())
+    return {"reports": len(newest), "errors": errors}
 
 
 def _logged_in(user: int, adb: str, context: Context) -> set[str]:
