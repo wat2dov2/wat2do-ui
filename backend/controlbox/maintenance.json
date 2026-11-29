@@ -75,8 +75,7 @@
     "io.wat2do.ingestion.directories",
     "io.wat2do.prompts-autocommit",
     "io.wat2do.scheduled-emails",
-    "io.wat2do.instagram-account-stats",
-    "io.wat2do.maintenance.night-sweep-report"
+    "io.wat2do.instagram-account-stats"
   ],
   "retry_log_max_minutes": 30,
   "sittings_check_hour": 13,
