@@ -34,7 +34,7 @@ jobs:
         env:
           OUT: film
           CLUB_PATH: /clubs/6721
-          ONLY: chrome-direct-events,webkit-direct-events
+          ONLY: chrome-direct-club,chrome-direct-club-uncached,chrome-events-tap-badge,chrome-events-early-tap,chrome-clubs-tap-card,webkit-direct-club,webkit-direct-club-uncached,webkit-events-tap-badge,webkit-clubs-tap-card
         run: node film.mjs
 
       - uses: actions/upload-artifact@v4
