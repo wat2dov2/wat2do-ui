@@ -10,6 +10,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 const OUT = process.env.OUT ?? "perf";
 const RUNS = Number(process.env.RUNS ?? 5);
 const BASE = process.env.BASE ?? "https://uwaterloo.wat2do.io";
+// A/B mode: "name=url,name=url" runs every load once per variant, interleaved,
+// so both variants share the machine and the moment.
+const VARIANTS = (process.env.BASES ?? `prod=${BASE}`).split(",").map((pair) => {
+  const [name, url] = pair.split("=");
+  return { name, url };
+});
 const CLUB = process.env.CLUB_PATH ?? "/clubs/7004";
 const SMALL_CLUB = process.env.SMALL_CLUB_PATH ?? "/clubs/11126";
 
@@ -162,9 +168,10 @@ const results = [];
 const DEVICES = (process.env.DEVICES ?? "desktop,phone").split(",");
 for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
   for (const scenario of SCENARIOS) {
-    for (let run = 0; run < RUNS; run += 1) {
+    for (let run = 0; run < RUNS; run += 1) for (const variant of VARIANTS) {
+      const base = variant.url;
       const path = scenario.cache === "miss" ? withQuery(scenario.path, unique()) : scenario.path;
-      const url = `${BASE}${path}`;
+      const url = `${base}${path}`;
       if (scenario.cache === "hit") await warm(url);
       const context = await browser.newContext(device.options);
       const page = await context.newPage();
@@ -175,19 +182,24 @@ for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
         await cdp.send("Network.enable");
         await cdp.send("Network.emulateNetworkConditions", device.network);
       }
+      if (process.env.BLOCK_ANALYTICS === "1") {
+        // Local A/B builds talk to the production API: send it no analytics.
+        await cdp.send("Network.enable");
+        await cdp.send("Network.setBlockedURLs", { urls: ["*/api/interactions/*", "*/api/discovery-queries/*", "*google-analytics.com*", "*googletagmanager.com*"] });
+      }
       const requests = [];
       page.on("response", (response) => {
         const request = response.request();
         const type = request.resourceType();
         if (type === "document" || type === "fetch" || /_rsc=|\/api\//.test(request.url())) {
           const timing = request.timing();
-          requests.push({ url: request.url().replace(BASE, "").slice(0, 140), type, status: response.status(),
+          requests.push({ url: request.url().replace(base, "").slice(0, 140), type, status: response.status(),
             cache: response.headers()["x-cache"] ?? null, start: Math.round(timing.startTime), ttfb: Math.round(timing.responseStart), end: Math.round(timing.responseEnd) });
         }
       });
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
-      const record = { device: device.name, scenario: scenario.name, run, url: path };
+      const record = { variant: variant.name, device: device.name, scenario: scenario.name, run, url: path };
       const profiling = PROFILE && run === 0;
       if (profiling) {
         await cdp.send("Profiler.enable");
@@ -225,7 +237,7 @@ for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
         }
         if (profiling) {
           const { profile } = await cdp.send("Profiler.stop");
-          await writeFile(`${OUT}/${device.name}-${scenario.name}.cpuprofile`, JSON.stringify(profile));
+          await writeFile(`${OUT}/${variant.name}-${device.name}-${scenario.name}.cpuprofile`, JSON.stringify(profile));
         }
         const observed = await page.evaluate(() => window.__perf);
         const resources = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => ({
@@ -240,13 +252,13 @@ for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
         const domNodes = await page.evaluate(() => document.getElementsByTagName("*").length);
         Object.assign(record, since === 0 ? navigation : {}, { domNodes }, analyse(observed, resources, kind, since), {
           requests: requests.filter((r) => since === 0 || r.start >= since - 50).slice(0, 25), errors });
-        if (run === 0) await page.screenshot({ path: `${OUT}/${device.name}-${scenario.name}.png` }).catch(() => {});
+        if (run === 0) await page.screenshot({ path: `${OUT}/${variant.name}-${device.name}-${scenario.name}.png` }).catch(() => {});
       } catch (error) {
         record.error = String(error).slice(0, 400);
       }
       await context.close();
       results.push(record);
-      console.log(`${device.name} ${scenario.name} #${run}: content ${record.content ?? "-"} ms, skeleton ${record.skeletonMs ?? "-"} ms, blank ${record.blankMs ?? "-"} ms, ttfb ${record.ttfb ?? "-"}, lcp ${record.lcp ?? "-"}, cls ${record.cls ?? "-"}, tbt ${record.tbt ?? "-"}${record.error ? ` ERROR ${record.error}` : ""}`);
+      console.log(`${variant.name} ${device.name} ${scenario.name} #${run}: content ${record.content ?? "-"} ms, skeleton ${record.skeletonMs ?? "-"} ms, blank ${record.blankMs ?? "-"} ms, ttfb ${record.ttfb ?? "-"}, lcp ${record.lcp ?? "-"}, cls ${record.cls ?? "-"}, tbt ${record.tbt ?? "-"}${record.error ? ` ERROR ${record.error}` : ""}`);
     }
   }
 }
@@ -254,7 +266,7 @@ await browser.close();
 
 const summary = {};
 for (const record of results) {
-  const key = `${record.device} ${record.scenario}`;
+  const key = `${VARIANTS.length > 1 ? `${record.variant} ` : ""}${record.device} ${record.scenario}`;
   (summary[key] ??= []).push(record);
 }
 const table = Object.entries(summary).map(([key, records]) => {

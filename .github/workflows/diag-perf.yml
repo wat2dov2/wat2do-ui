@@ -11,7 +11,7 @@ permissions:
 
 env:
   SKIP_MEASURE: '0'
-  SKIP_PROFILE: '1'
+  SKIP_PROFILE: '0'
 
 jobs:
   perf:

@@ -1,0 +1,100 @@
+name: Diagnostic perf A/B
+
+# Builds two commits of the website in GitHub's runner and measures them
+# against each other on the same machine, interleaved, with the production
+# API behind both. Diagnostic branch only; never merged.
+on:
+  push:
+    branches: [diag-perf]
+
+permissions:
+  contents: read
+
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: diag
+
+      # Main before #407 and #408, and main with both.
+      - uses: actions/checkout@v4
+        with:
+          ref: 9aaf007e897e9c8991cafcc50d95210392b220e0
+          path: before
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 0f03c9c79c8d485f5f86aa218d164b206471259d
+          path: after
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: before/frontend/package-lock.json
+
+      - name: Install and build both
+        env:
+          API_URL: https://api.wat2do.io
+        run: |
+          (cd before/frontend && npm ci --no-audit --no-fund)
+          cp -r before/frontend/node_modules after/frontend/node_modules
+          (cd before/frontend && npm run build > ../../build-before.log 2>&1) & before=$!
+          (cd after/frontend && npm run build > ../../build-after.log 2>&1) & after=$!
+          wait $before && wait $after
+          tail -3 build-before.log build-after.log
+
+      - name: Start both and warm their data
+        env:
+          API_URL: https://api.wat2do.io
+        run: |
+          (cd before/frontend && nohup npx next start -p 3001 -H 127.0.0.1 > ../../next-before.log 2>&1 &)
+          (cd after/frontend && nohup npx next start -p 3002 -H 127.0.0.1 > ../../next-after.log 2>&1 &)
+          for port in 3001 3002; do
+            for attempt in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/healthz" && break; sleep 1; done
+            for path in /events /clubs/7004 /clubs /events; do
+              curl -s -o /dev/null -w "$port $path %{http_code} %{time_total}\n" -H "Host: uwaterloo.wat2do.localhost:$port" "http://127.0.0.1:$port$path"
+            done
+          done
+
+      - name: Install Playwright
+        working-directory: diag/.github/diag
+        run: |
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.58.2
+          npx playwright install --with-deps chromium
+
+      - name: Measure before and after, interleaved
+        working-directory: diag/.github/diag
+        env:
+          OUT: ab
+          RUNS: '7'
+          BLOCK_ANALYTICS: '1'
+          BASES: before=http://uwaterloo.wat2do.localhost:3001,after=http://uwaterloo.wat2do.localhost:3002
+          ONLY: events-hit,club-hit,nav-events-to-club
+        run: node perf.mjs
+
+      - name: Profile both on a phone
+        working-directory: diag/.github/diag
+        env:
+          OUT: ab/profile
+          RUNS: '1'
+          PROFILE: '1'
+          BLOCK_ANALYTICS: '1'
+          DEVICES: phone
+          BASES: before=http://uwaterloo.wat2do.localhost:3001,after=http://uwaterloo.wat2do.localhost:3002
+          ONLY: events-hit,club-hit
+        run: node perf.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ab
+          path: |
+            diag/.github/diag/ab
+            build-*.log
+            next-*.log
