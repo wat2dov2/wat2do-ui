@@ -7,10 +7,13 @@ stops it when Android has answered no shell command for
 while adb still lists the device, so nothing else would ever restart it (on
 2026-11-18 it hung from 06:30 to 19:50 and no notification or carousel got through).
 It also restarts it, holding the emulator's lock so no job is cut off mid-step, once
-qemu has used at least ``spin_cpu_percent`` of the Mac's CPU while Android used at most
-``spin_guest_cpu_percent`` for ``spin_restart_seconds`` straight: with ``-gpu host``
-qemu's render threads can get stuck spinning in ``EglContext::~EglContext`` (on
-2026-11-25 qemu ran at 480-630% for about 9 hours while Android sat mostly idle).
+qemu has used at least ``spin_excess_cpu_percent`` more of the Mac's CPU than Android
+used of its own, with Android at most ``spin_guest_cpu_percent``, for
+``spin_restart_seconds`` straight: with ``-gpu host`` qemu's render threads can get
+stuck spinning in ``EglContext::~EglContext`` (on 2026-11-25 qemu ran at 480-630% for
+about 9 hours while Android sat mostly idle). A healthy qemu uses about what Android
+does, so the gap catches even one stuck thread (2026-11-29: 158% against Android's
+23% for 14 hours, which a fixed 300% never caught).
 It also restarts it, under the lock too, once Android has reached no Instagram server
 for ``offline_restart_seconds``: on 2026-11-27 its network interfaces stayed down for
 hours (through four restarts) while it answered every shell command, and every story
@@ -236,8 +239,8 @@ class SpinWatch:
     """Notices qemu burning the Mac's CPU on work Android is not doing.
 
     Each check samples qemu's CPU time and Android's own counters; a stretch where every
-    interval between checks had qemu at ``spin_cpu_percent`` or more and Android at
-    ``spin_guest_cpu_percent`` or less is a spin, and once it has lasted
+    interval between checks had qemu at ``spin_excess_cpu_percent`` or more above Android
+    and Android at ``spin_guest_cpu_percent`` or less is a spin, and once it has lasted
     ``spin_restart_seconds`` the check says why the emulator needs a restart. A busy
     Android (booting, playing video) explains a busy qemu, so it never counts.
     """
@@ -308,7 +311,10 @@ def _spinning(earlier: _Sample, later: _Sample) -> bool:
     if earlier.process.pid != later.process.pid:
         return False
     qemu, android = _percents(earlier, later)
-    return qemu >= CONTROL.spin_cpu_percent and android <= CONTROL.spin_guest_cpu_percent
+    return (
+        qemu - android >= CONTROL.spin_excess_cpu_percent
+        and android <= CONTROL.spin_guest_cpu_percent
+    )
 
 
 def _percents(earlier: _Sample, later: _Sample) -> tuple[float, float]:

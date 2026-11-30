@@ -209,6 +209,25 @@ def test_a_busy_android_or_a_quiet_qemu_never_counts_as_a_spin(monkeypatch, cloc
     assert not clock.exists()
 
 
+def test_one_stuck_render_thread_is_a_spin_and_a_busy_qemu_with_android_is_not(
+    monkeypatch, clock, held
+):
+    # 2026-11-29: one thread spun at 100% for 14 hours, qemu at 158% while Android used
+    # 23%, under the old fixed 300% line; a healthy qemu tracks Android, busy or not.
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=1.3))
+    device = _Device([True] * (_spin_checks() * 2), android_busy=1.2)
+    _run(monkeypatch, device)
+    assert device.commands == []
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=1.6))
+    monkeypatch.setattr(keep_alive, "_running", lambda pid: False)
+    device = _Device([True] * (_spin_checks() + 1), android_busy=0.25)
+    _run(monkeypatch, device)
+    assert device.commands == [("emu", "kill")]
+    assert held == ["held", "released"]
+    (line,) = clock.read_text().splitlines()
+    assert "qemu used 160% CPU while Android used 25% for 15 min" in line
+
+
 def test_one_quiet_check_starts_the_spin_wait_over(monkeypatch, clock, held):
     half = _spin_checks() // 2
     cores = [5.5] * half + [0.5] + [5.5] * (_spin_checks() - half + 1)
