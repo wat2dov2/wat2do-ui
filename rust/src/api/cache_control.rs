@@ -1,8 +1,12 @@
 //! Responses that are the same for every visitor, marked so browsers and
 //! shared caches may keep them for as long as `controlbox/api_cache.json`
-//! says. The website reaches the API through CloudFront, which keeps a
-//! proxied response by its URL and host and answers later requests with it,
-//! signed in or not, so only a response with nothing per visitor may be marked.
+//! says. The website reaches the API through CloudFront, which keeps a marked
+//! response by its URL, host and Authorization header (infra/terraform/web)
+//! and answers later requests with it: anonymous visitors share one copy, and a
+//! signed-in request never gets one made for anyone else. Cookies and the
+//! visitor's address are not part of that key, so only a response that nothing
+//! per visitor changes may be marked; every other response sends no
+//! Cache-Control and CloudFront keeps none of them.
 
 use axum::http::HeaderValue;
 use axum::http::header::CACHE_CONTROL;
@@ -54,6 +58,10 @@ mod tests {
         assert_eq!(
             header_value(&API_CACHE.constants),
             "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400"
+        );
+        assert_eq!(
+            header_value(&API_CACHE.public_catalog),
+            "public, max-age=0, s-maxage=60, stale-while-revalidate=3600"
         );
     }
 }

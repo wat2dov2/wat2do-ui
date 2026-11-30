@@ -16,7 +16,13 @@ locals {
     length(split("/", file)) == 1 ? file : "${split("/", file)[0]}/*"
   ]))
   discovery_cache = jsondecode(file("${path.module}/../../../backend/controlbox/discovery_cache.json"))
-  next_routes     = ["/api/discovery", "/api/revalidate-events", "/api/render-instagram-slide"]
+  # A copy CloudFront may still answer with while it fetches a fresh one
+  # (stale-while-revalidate) is held no longer than a policy's maximum TTL.
+  cdn_max_ttl_seconds = local.discovery_cache.cdn_ttl_seconds + local.discovery_cache.cdn_stale_while_revalidate_seconds
+  # The API's shared responses (backend/controlbox/api_cache.json, rust/src/api/cache_control.rs).
+  api_cache           = jsondecode(file("${path.module}/../../../backend/controlbox/api_cache.json"))
+  api_max_ttl_seconds = max([for policy in values(local.api_cache) : policy.shared_max_age_seconds + policy.stale_while_revalidate_seconds]...)
+  next_routes         = ["/api/discovery", "/api/revalidate-events", "/api/render-instagram-slide"]
 
   image_delivery = jsondecode(file("${path.module}/../../../backend/controlbox/image_delivery.json"))
 
@@ -103,14 +109,16 @@ resource "aws_cloudfront_function" "media_redirect" {
 # request and marks it no-store. A page's HTML is the same for every visitor of
 # that subdomain (sign-in lives in the browser and no page sets a cookie), so
 # CloudFront keeps each page for the snapshot TTL whatever Next says: a minimum
-# TTL above zero overrides no-store. The school host and the RSC request
-# headers are part of the key, so the server function renders a page about once
-# a minute per school, not once per visitor.
+# TTL above zero overrides no-store. Public pages also say how long CloudFront
+# may answer with their last copy while it renders the next
+# (frontend/next.config.ts), which the maximum TTL allows. The school host and
+# the RSC request headers are part of the key, so the server function renders a
+# page about once a minute per school, not once per visitor.
 resource "aws_cloudfront_cache_policy" "server" {
   name        = "wat2do-web-server"
   min_ttl     = local.discovery_cache.cdn_ttl_seconds
   default_ttl = local.discovery_cache.cdn_ttl_seconds
-  max_ttl     = local.discovery_cache.cdn_ttl_seconds
+  max_ttl     = local.cdn_max_ttl_seconds
 
   parameters_in_cache_key_and_forwarded_to_origin {
     enable_accept_encoding_brotli = true
@@ -142,7 +150,7 @@ resource "aws_cloudfront_cache_policy" "discovery" {
   name        = "wat2do-web-discovery"
   min_ttl     = 0
   default_ttl = local.discovery_cache.cdn_ttl_seconds
-  max_ttl     = local.discovery_cache.cdn_ttl_seconds
+  max_ttl     = local.cdn_max_ttl_seconds
 
   parameters_in_cache_key_and_forwarded_to_origin {
     enable_accept_encoding_brotli = true
@@ -158,6 +166,37 @@ resource "aws_cloudfront_cache_policy" "discovery" {
       query_strings {
         items = ["school", "resource"]
       }
+    }
+  }
+}
+
+# The API marks a response CloudFront may keep, and for how long, only when it
+# is the same for every visitor (rust/src/api/cache_control.rs); every other
+# response has no Cache-Control and is never kept (default TTL 0). The
+# Authorization header is part of the key, which is also what makes CloudFront
+# forward it: a signed-in request never shares a copy with anyone else. The
+# school host is part of the key too, and cookies, which no shared response
+# reads, are forwarded but not.
+resource "aws_cloudfront_cache_policy" "api" {
+  name        = "wat2do-web-api"
+  min_ttl     = 0
+  default_ttl = 0
+  max_ttl     = local.api_max_ttl_seconds
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    headers_config {
+      header_behavior = "whitelist"
+      headers {
+        items = ["authorization", "origin", "x-forwarded-host"]
+      }
+    }
+    query_strings_config {
+      query_string_behavior = "all"
     }
   }
 }
@@ -274,7 +313,7 @@ resource "aws_cloudfront_distribution" "web" {
     viewer_protocol_policy   = "redirect-to-https"
     allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods           = ["GET", "HEAD"]
-    cache_policy_id          = data.aws_cloudfront_cache_policy.caching_disabled.id
+    cache_policy_id          = aws_cloudfront_cache_policy.api.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
     compress                 = true
     function_association {

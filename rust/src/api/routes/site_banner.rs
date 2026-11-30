@@ -9,7 +9,9 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use crate::api::AppState;
+use crate::api::cache_control;
 use crate::api::errors::ApiError;
+use crate::controlbox::API_CACHE;
 
 /// The single site-wide banner, as shown above the navigation.
 #[derive(Debug, PartialEq, Serialize, ToSchema)]
@@ -56,7 +58,7 @@ pub async fn get_site_banner(State(state): State<AppState>) -> Result<Response, 
         .fetch_optional(&state.db)
     })
     .await?;
-    Ok(match shown(row) {
+    let response = match shown(row) {
         Some(banner) => Json(banner).into_response(),
         None => {
             // FastAPI keeps the JSON content type on its empty 204.
@@ -66,7 +68,8 @@ pub async fn get_site_banner(State(state): State<AppState>) -> Result<Response, 
                 .insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
             response
         }
-    })
+    };
+    Ok(cache_control::shared(response, &API_CACHE.public_catalog))
 }
 
 #[cfg(test)]

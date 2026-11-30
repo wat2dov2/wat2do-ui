@@ -4,6 +4,7 @@
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
+use axum::response::Response;
 use chrono::NaiveDate;
 use indexmap::IndexMap;
 use serde::Serialize;
@@ -11,10 +12,11 @@ use unicode_normalization::UnicodeNormalization;
 use utoipa::ToSchema;
 
 use crate::api::AppState;
+use crate::api::cache_control;
 use crate::api::errors::ApiError;
 use crate::api::validation::{Length, Limits, PathParams, QueryParams, Validator};
 use crate::constants::MAX_SEARCH_QUERY_LENGTH;
-use crate::controlbox::EVENT_DISCOVERY;
+use crate::controlbox::{API_CACHE, EVENT_DISCOVERY};
 use crate::db::read_with_retry;
 use crate::schools::normalize_slug;
 
@@ -339,7 +341,7 @@ fn rank(rows: Vec<SummaryRow>, query: &str, limit: usize) -> Result<Vec<SchoolSu
 pub async fn search_schools(
     State(state): State<AppState>,
     query: QueryParams,
-) -> Result<Json<Vec<SchoolSummary>>, ApiError> {
+) -> Result<Response, ApiError> {
     let mut check = Validator::default();
     let q = check
         .query(&query, "q")
@@ -359,7 +361,10 @@ pub async fn search_schools(
         .fetch_all(&state.db)
     })
     .await?;
-    Ok(Json(rank(rows, &q, limit as usize)?))
+    Ok(cache_control::shared(
+        Json(rank(rows, &q, limit as usize)?),
+        &API_CACHE.public_catalog,
+    ))
 }
 
 #[utoipa::path(
@@ -377,7 +382,7 @@ pub async fn search_schools(
 pub async fn get_school(
     State(state): State<AppState>,
     path: PathParams,
-) -> Result<Json<School>, ApiError> {
+) -> Result<Response, ApiError> {
     let mut check = Validator::default();
     let slug = normalize_slug(&check.path(&path, "slug").string(Length::default()));
     check.finish()?;
@@ -395,7 +400,7 @@ pub async fn get_school(
     })
     .await?
     .ok_or_else(|| ApiError::http(StatusCode::NOT_FOUND, SCHOOL_NOT_FOUND))?;
-    Ok(Json(School {
+    let school = School {
         event_seasons: event_seasons(&row.slug),
         language: Language::try_from(row.language.as_str())?,
         recipient_id: checked_recipient_id(row.recipient_id)?,
@@ -409,7 +414,11 @@ pub async fn get_school(
         location_examples: row.location_examples,
         semester_start: row.semester_start,
         semester_end: row.semester_end,
-    }))
+    };
+    Ok(cache_control::shared(
+        Json(school),
+        &API_CACHE.public_catalog,
+    ))
 }
 
 #[cfg(test)]

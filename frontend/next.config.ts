@@ -1,3 +1,4 @@
+import discoveryCache from "../backend/controlbox/discovery_cache.json" with { type: "json" };
 import eventDiscovery from "../backend/controlbox/event_discovery.json" with { type: "json" };
 import openApi from "./src/shared/generated/openapi.json" with { type: "json" };
 import { getServerApiBaseUrl } from "./src/shared/services/serverApi";
@@ -91,6 +92,23 @@ const apiCollectionPaths = Object.keys(openApi.paths)
   .filter((path) => path !== "/" && path.endsWith("/"))
   .map((path) => path.slice(1, -1));
 
+// Public pages render the same HTML for every visitor of a school's site (the
+// server reads only the host, never cookies or auth), so CloudFront, which keys
+// each copy by host, keeps one for cdn_ttl_seconds and then answers with it for
+// cdn_stale_while_revalidate_seconds more while it renders a fresh one in the
+// background, so a visitor rarely waits for a render. Next keeps a Cache-Control
+// set here on a dynamic page instead of its own no-store. Browsers still ask
+// every visit.
+const publicPageCacheControl = `public, max-age=0, s-maxage=${discoveryCache.cdn_ttl_seconds}, stale-while-revalidate=${discoveryCache.cdn_stale_while_revalidate_seconds}`;
+const cdnCachedPages = [
+  "/events",
+  "/events/:id(\\d+)",
+  "/clubs",
+  "/clubs/:id(\\d+)",
+  "/positions",
+  "/about",
+  "/support-local",
+];
 
 const nextConfig: NextConfig = {
   experimental: { testProxy: process.env.PLAYWRIGHT_TEST === "1" },
@@ -130,6 +148,12 @@ const nextConfig: NextConfig = {
     root: repositoryRoot,
   },
   generateBuildId: () => process.env.APP_VERSION || "development",
+  async headers() {
+    return cdnCachedPages.map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: publicPageCacheControl }],
+    }));
+  },
   // The root's redirect to the events feed is src/app/route.ts, which also sets its cache header.
   async redirects() {
     return [

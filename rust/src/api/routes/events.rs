@@ -137,6 +137,12 @@ fn stats_response(stats: IndexMap<String, StatsResponse>, complete: bool) -> Res
     }
 }
 
+/// The public feed and event details are the same for every visitor, so
+/// CloudFront answers them from its copy as `public_catalog` says.
+fn catalog(body: impl IntoResponse) -> Response {
+    cache_control::shared(body, &API_CACHE.public_catalog)
+}
+
 /// The feed's query parameters, in `list_events`' order.
 struct FeedQuery {
     pagination: Pagination,
@@ -256,7 +262,7 @@ pub async fn list_events(
         Some(school) => match store::school_id(db, school).await? {
             Some(id) => Some(id),
             // An unknown school has no events and no newest event.
-            None => return Ok(Json(empty_feed(pagination)).into_response()),
+            None => return Ok(catalog(Json(empty_feed(pagination)))),
         },
         None => None,
     };
@@ -280,11 +286,10 @@ pub async fn list_events(
         filtered_feed(db, &feed, window, first_page).await?
     };
     let items = events.iter().map(|event| event.summary()).collect();
-    Ok(Json(FeedResponse {
+    Ok(catalog(Json(FeedResponse {
         page: Paginated::new(items, total, pagination),
         latest_added_event: latest,
-    })
-    .into_response())
+    })))
 }
 
 fn empty_feed(pagination: Pagination) -> FeedResponse<'static> {
@@ -402,7 +407,7 @@ pub async fn get_event(
     let event = store::event_by_id(&state.db, writes::int4(id)?)
         .await?
         .ok_or_else(|| ApiError::not_found(EVENT_NOT_FOUND))?;
-    Ok(Json(event.public()).into_response())
+    Ok(catalog(Json(event.public())))
 }
 
 #[utoipa::path(

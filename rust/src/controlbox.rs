@@ -60,6 +60,7 @@ pub struct SharedCache {
 pub struct ApiCache {
     pub event_stats: SharedCache,
     pub constants: SharedCache,
+    pub public_catalog: SharedCache,
 }
 
 /// `controlbox/authentication.json`, every field.

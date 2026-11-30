@@ -211,27 +211,20 @@ class DiscoveryCacheControl(_ControlModel):
 
     # How long a CDN copy of /api/discovery or of a public page counts as fresh.
     cdn_ttl_seconds: int = Field(gt=0, le=300)
+    # How much longer CloudFront still answers with that copy while it fetches a
+    # fresh one in the background (stale-while-revalidate on public pages,
+    # frontend/next.config.ts, and on /api/discovery), so a visitor rarely waits
+    # for a render. Revalidation notices do not purge these copies: an edit shows
+    # once the first view past cdn_ttl_seconds has refreshed them, and no visitor
+    # gets a copy older than the two summed.
+    cdn_stale_while_revalidate_seconds: int = Field(gt=0, le=3600)
     schema_version: int = Field(ge=1)
     # A snapshot older than this is rebuilt on its next read, which still gets
     # the old copy; backend revalidation notices mark it stale sooner.
     refresh_interval_seconds: int = Field(gt=0)
-    # The stale-while-revalidate window of CDN-cached /api/discovery responses.
-    snapshot_check_seconds: int = Field(gt=0)
-    # How long after cdn_ttl_seconds CloudFront still answers a public page
-    # with its last copy while it renders a fresh one (frontend/next.config.ts).
-    # Revalidation notices do not purge these copies, so an edit shows once the
-    # first view past cdn_ttl_seconds has refreshed the page; no visitor gets a
-    # copy older than the two summed.
-    public_page_stale_while_revalidate_seconds: int = Field(gt=0, le=3600)
     request_timeout_seconds: int = Field(gt=0)
     page_concurrency: int = Field(ge=1, le=8)
     maximum_page_count: int = Field(gt=0)
-
-    @model_validator(mode="after")
-    def validate_lifecycle(self) -> "DiscoveryCacheControl":
-        if self.snapshot_check_seconds > self.cdn_ttl_seconds:
-            raise ValueError("snapshot_check_seconds cannot exceed the CDN TTL")
-        return self
 
 
 class ClientCacheControl(_ControlModel):
@@ -416,6 +409,10 @@ class ApiCacheControl(_ControlModel):
     event_stats: SharedCacheControl
     # Categories, interests and report statuses, which change only with a deploy.
     constants: SharedCacheControl
+    # The public catalog's reads (events, clubs, positions, schools, the site
+    # banner), which change whenever a club or ingestion writes: fresh briefly,
+    # then answered from CloudFront's copy while it fetches the next.
+    public_catalog: SharedCacheControl
 
 
 class RateLimitControl(_ControlModel):
