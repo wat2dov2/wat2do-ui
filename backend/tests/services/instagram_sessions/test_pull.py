@@ -204,7 +204,7 @@ def test_a_seen_request_nobody_answered_goes_to_the_agent_once(monkeypatch, sent
         {**_thread("Handled Request"), **seen, "age_days": 3},
         {**_thread("old_request"), **seen, "age_days": days + 1},
         {**_thread("no_age_request"), **seen},
-        {**_thread("Read Thread", unread=False), "age_days": 1},
+        {**_thread("Read Thread", unread=False), "age_days": 5},
     ]
     _write(
         tmp_path / "agent",
@@ -427,7 +427,7 @@ def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sen
         {**_thread("Active Club", unread=False), "age_days": None},
         {**_thread("Agent Looked", unread=False), "age_days": 2 * hour},
         {**_thread("Quiet Club", unread=False), "age_days": None},
-        {**_thread("Old Club", unread=False), "age_days": 6 * hour},
+        {**_thread("Old Club", unread=False), "age_days": 4},
         {**_thread("Older Club", unread=False), "age_days": None},
     ]
     _write(
@@ -454,11 +454,11 @@ def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sen
         "Read On Phone",
         "Active Club",
     ]
-    # The walk stopped at the first row older than the window (4 h 15 min on a first run).
+    # The walk stopped at the first row older than the window (72 hours).
     assert reads.opened == ["Active Club", "Quiet Club"]
     assert (line["recent"], line["dispatched"]) == (3, 3)
 
-    # The next run looks back to this one: what it sent is not sent again.
+    # The next run looks back as far again: what it sent is not sent again.
     sent.clear()
     later = [{**thread, "age_days": (thread.get("age_days") or 0) + 4 * hour} for thread in threads]
     _inbox(monkeypatch, later[1:], latest=latest)
@@ -466,14 +466,8 @@ def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sen
     assert "Read On Phone" not in [body["client_payload"]["sender"] for body in sent]
 
 
-def test_the_window_reaches_back_to_the_last_run_with_an_overlap():
-    control = pull.CONTROL
-    first = pull._window_start(None, NOW)
-    assert first == NOW - timedelta(hours=control.recent_first_hours)
-    last = NOW - timedelta(hours=4)
-    assert pull._window_start(last, NOW) == last - timedelta(minutes=control.recent_overlap_minutes)
-    long_ago = NOW - timedelta(days=3)
-    assert pull._window_start(long_ago, NOW) == NOW - timedelta(hours=control.recent_max_hours)
+def test_the_window_always_reaches_back_the_lookback_hours():
+    assert pull._window_start(NOW) == NOW - timedelta(hours=pull.CONTROL.recent_lookback_hours)
 
 
 def test_threads_are_opened_at_most_the_cap_and_a_failed_open_is_skipped(monkeypatch, sent):

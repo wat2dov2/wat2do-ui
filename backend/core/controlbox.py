@@ -2068,12 +2068,9 @@ class NotificationPullControl(_ControlModel):
     pending_hours: int = Field(ge=1, le=72)
     # A comment the pull dispatched, or the agent handled, is remembered this long.
     comment_remember_days: int = Field(ge=1, le=60)
-    # Read threads with a message of theirs since the account's last run, this much
-    # earlier, go to the agent too (Tony reads DMs on his phone; 2026-11-30). An account
-    # never run looks back recent_first_hours, and none looks back over recent_max_hours.
-    recent_overlap_minutes: int = Field(ge=0, le=240)
-    recent_first_hours: float = Field(gt=0, le=48)
-    recent_max_hours: float = Field(gt=0, le=48)
+    # Read threads whose newest message is theirs and came within this many hours go to
+    # the agent too, every run (Tony reads DMs on his phone; 2026-11-30).
+    recent_lookback_hours: float = Field(gt=0, le=168)
     # At most this many threads a run are opened to see who wrote last and when.
     recent_opens_per_account: int = Field(ge=0, le=30)
     launch_agent_timeout_seconds: float = Field(gt=0, le=300)

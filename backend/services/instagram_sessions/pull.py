@@ -18,9 +18,9 @@ reran like any other when it fails.
 The unread flag is not the only sign of a new message: Tony reads DMs on his phone too,
 so a message nobody answered can show as read (2026-11-30: "the agent should look at the
 past 4 hours of messages, even if they were answered, not unread, or already read").
-So each run also walks the top of both lists, newest first, back to the account's last
-run (``recent_overlap_minutes`` earlier, at most ``recent_max_hours``, else
-``recent_first_hours``). A row whose preview is their message gives its age; a row that
+So each run also walks the top of both lists, newest first, back over the last
+``recent_lookback_hours`` (72), whatever the account's last run was (2026-11-30: a window
+since the last run missed threads Tony expected answered). A row whose preview is their message gives its age; a row that
 shows only who is active is opened (``ig latest``, at most ``recent_opens_per_account``) to
 see who wrote last and when. The walk stops at the first row older than that. Each read
 thread whose newest message is theirs and inside it goes to the agent, unless the agent
@@ -143,7 +143,7 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
     school = line["school"]
     account = school_account_username(school)
     started = time.monotonic()
-    since = _window_start(_stamp(state["pulled"].get(school)), moment)
+    since = _window_start(moment)
     try:
         threads, posts, recent = _read(school, account, since, moment)
     except Challenged:
@@ -212,13 +212,9 @@ def _read(
     return threads, posts, recent
 
 
-def _window_start(pulled: datetime | None, moment: datetime) -> datetime:
-    """Where the walk back through the inbox stops: the account's last run, with an
-    overlap, never further back than ``recent_max_hours``."""
-    if pulled is None:
-        return moment - timedelta(hours=CONTROL.recent_first_hours)
-    start = pulled - timedelta(minutes=CONTROL.recent_overlap_minutes)
-    return max(start, moment - timedelta(hours=CONTROL.recent_max_hours))
+def _window_start(moment: datetime) -> datetime:
+    """Where the walk back through the inbox stops: ``recent_lookback_hours`` ago."""
+    return moment - timedelta(hours=CONTROL.recent_lookback_hours)
 
 
 def _recent(
