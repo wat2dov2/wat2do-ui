@@ -1021,13 +1021,10 @@ class MaintenanceControl(_ControlModel):
     probe_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     probe_timeout_seconds: int = Field(ge=10, le=600)
     command_timeout_seconds: int = Field(ge=5, le=600)
-    # Instagram items in the last window against the median of the same window on each
-    # of the baseline days; a day's total the same way. A school is dark when its last
-    # day is under its ratio of a baseline at least the minimum.
-    ingestion_window_hours: int = Field(ge=1, le=24)
+    # Instagram items in the last day against the median day of the baseline days. A
+    # school is dark when its last day is under its ratio of a baseline at least the
+    # minimum.
     baseline_days: int = Field(ge=2, le=28)
-    ingestion_window_min_ratio: float = Field(gt=0, lt=1, allow_inf_nan=False)
-    ingestion_window_min_baseline: int = Field(ge=1)
     ingestion_day_min_ratio: float = Field(gt=0, lt=1, allow_inf_nan=False)
     ingestion_silence_minutes: int = Field(ge=10, le=1440)
     school_dark_min_baseline: int = Field(ge=1)

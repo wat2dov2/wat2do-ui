@@ -58,19 +58,12 @@ def _median(values: list[float]) -> float:
 
 
 def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
-    """Instagram posts reaching `ingestion_items`, against the same hours on earlier days."""
+    """Instagram posts reaching `ingestion_items` over a day, against earlier days.
+
+    No check of the last few hours (Tony, 2026-11-29): the post sweep reads active clubs
+    last, just before the 9 AM carousels, so evenings are quiet by design."""
     red: list[str] = []
     yellow: list[str] = []
-    window = reading["window_now"]
-    window_baseline = _median(reading["window_baseline"])
-    if (
-        window_baseline >= control.ingestion_window_min_baseline
-        and window < control.ingestion_window_min_ratio * window_baseline
-    ):
-        red.append(
-            f"{window} Instagram items in the last {control.ingestion_window_hours} h, "
-            f"median {window_baseline:g} for the same hours on the last {control.baseline_days} days"
-        )
     day_baseline = _median(reading["day_baseline"])
     if day_baseline and reading["day_now"] < control.ingestion_day_min_ratio * day_baseline:
         red.append(f"{reading['day_now']} items in the last 24 h, median {day_baseline:g}")
@@ -106,8 +99,7 @@ def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         "ingestion",
         red,
         yellow,
-        f"{window} items in the last {control.ingestion_window_hours} h "
-        f"(median {window_baseline:g}), {reading['day_now']} in 24 h (median {day_baseline:g})",
+        f"{reading['day_now']} items in 24 h (median {day_baseline:g})",
     )
 
 

@@ -8,9 +8,6 @@ from services.maintenance import coverage, judges, readings
 
 CONTROL = controlbox.maintenance.model_copy(
     update={
-        "ingestion_window_hours": 6,
-        "ingestion_window_min_ratio": 0.25,
-        "ingestion_window_min_baseline": 150,
         "ingestion_day_min_ratio": 0.4,
         "ingestion_silence_minutes": 120,
         "school_dark_min_baseline": 40,
@@ -55,8 +52,6 @@ NOW = datetime(2026, 11, 26, 22, 0, tzinfo=timezone.utc)
 
 def _ingestion(**changes):
     reading = {
-        "window_now": 400,
-        "window_baseline": [500, 300, 450, 600, 380, 420, 410],
         "day_now": 2000,
         "day_baseline": [2100, 1900, 2200, 1800, 2000, 2300, 2050],
         "last_item_minutes": 3,
@@ -73,18 +68,6 @@ def _ingestion(**changes):
 
 def test_ingestion_at_its_usual_volume_is_green():
     assert _ingestion().status == "green"
-
-
-def test_ingestion_far_under_the_same_hours_last_week_is_red():
-    # 2026-11-26: 80-450 items an hour fell to 10-30.
-    check = _ingestion(window_now=90)
-    assert check.status == "red"
-    assert "90 Instagram items in the last 6 h" in check.summary
-
-
-def test_a_quiet_window_with_a_small_baseline_is_not_an_outage():
-    check = _ingestion(window_now=10, window_baseline=[40, 20, 60, 30, 50, 10, 25])
-    assert check.status == "green"
 
 
 def test_a_day_under_its_ratio_of_the_usual_day_is_red():

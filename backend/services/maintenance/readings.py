@@ -252,14 +252,11 @@ def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     def total(start: int, length: int) -> int:
         return sum(hours.get(hour, 0) for hour in range(start, start + length))
 
-    window = control.ingestion_window_hours
     days = range(1, control.baseline_days + 1)
     per_school: dict[str, dict[int, int]] = defaultdict(dict)
     for slug, day, count in rows["school_days"]:
         per_school[slug][day] = count
     return {
-        "window_now": total(0, window),
-        "window_baseline": [total(24 * day, window) for day in days],
         "day_now": total(0, 24),
         "day_baseline": [total(24 * day, 24) for day in days],
         "last_item_minutes": rows["last_item_minutes"],
