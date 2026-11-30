@@ -33,7 +33,6 @@ def world(monkeypatch):
         ],
     )
     monkeypatch.setattr(module.candidates, "save_profile", lambda *args: saved.append(args))
-    monkeypatch.setattr(module.candidates, "requeue_for_recheck", lambda limit: 0)
     monkeypatch.setattr(
         module.candidates,
         "auto_decide",

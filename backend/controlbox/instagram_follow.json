@@ -3,8 +3,6 @@
   "agent_timeout_seconds": 600,
   "score_batch_size": 25,
   "auto_approve_score": 70,
-  "recheck_days": 180,
-  "recheck_batch_size": 100,
   "profile_read_delay_min_seconds": 2,
   "profile_read_delay_max_seconds": 4,
   "recent_post_caption_characters": 300,

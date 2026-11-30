@@ -1441,8 +1441,6 @@ class InstagramFollowControl(_ControlModel):
     score_batch_size: int = Field(ge=1, le=50)
     auto_approve_score: int = Field(ge=0, le=100)
     # Automated rejections that posted within a year are scored again this often.
-    recheck_days: int = Field(ge=7, le=180)
-    recheck_batch_size: int = Field(ge=0, le=1000)
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.
     profile_read_delay_min_seconds: float = Field(ge=0, le=60)
     profile_read_delay_max_seconds: float = Field(ge=0, le=120)

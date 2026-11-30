@@ -14,9 +14,8 @@ approves an account.
 Each score decides the account right away: only approve verdicts are approved, and a
 review of a profile that could not be read when the school's club directory lists it
 or it is one of our own clubs' accounts (the follow itself then shows whether it
-exists); everything else, an account the scorer is unsure of included, is rejected. Rejected accounts that posted within the
-last year are read and scored again every ``recheck_days``, so one that goes on to
-post clearly as this school's club is approved then.
+exists); everything else, an account the scorer is unsure of included, is rejected. An account is scored once:
+a rejection is never scored again.
 """
 
 from __future__ import annotations
@@ -72,10 +71,6 @@ ANSWER_SCHEMA: dict[str, Any] = {
 
 def score_pending(limit: int = 500) -> dict[str, int]:
     """Read and score up to ``limit`` unscored accounts; returns how many were scored."""
-    try:
-        candidates.requeue_for_recheck(CONTROL.recheck_batch_size)
-    except Exception:
-        log.exception("Could not queue rejected accounts for a recheck")
     rows = sorted(candidates.unscored(limit), key=lambda row: row["school"] or "")
     scored = 0
     try:
