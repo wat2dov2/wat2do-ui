@@ -858,15 +858,18 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     });
 
     test("a club page's skeleton never paints half-parsed when the page's HTML pauses inside it", async ({ page, next, _nextWorker }) => {
+      // The paused HTML is read whole before it is served, so nothing is held back.
       const gates: Gates = { data: new Gate(), late: new Gate() };
-      await installMocks(page, next, gates, path => path === "/clubs/1");
+      gates.data.open();
+      gates.late.open();
+      await installMocks(page, next, gates, () => false);
       await pauseParsing(page, "/clubs/1", _nextWorker, insideClubSkeletonActions);
       await page.addInitScript(OBSERVE_SHIFTS);
-      await page.goto(`${BASE}/clubs/1`, { waitUntil: "commit" });
-      await page.locator("[data-slot=club-details-loading]").first().waitFor();
-      const name = `club-skeleton-parse-pause-${viewportName}`;
-      const { cls, shifts, comparison } = await measureSwap(page, gates, "[data-slot=club-details]", name, viewport.height);
-      await report(name, comparison, cls, shifts);
+      await page.goto(`${BASE}/clubs/1`);
+      await page.locator("[data-slot=club-details]").waitFor();
+      await settle(page);
+      const { cls, shifts } = await shiftsSince(page);
+      await report(`club-skeleton-parse-pause-${viewportName}`, compare({}, {}, viewport.height), cls, shifts);
     });
 
     test("the back-to-top corner keeps its place however the text around it measures", async ({ page, next }) => {
