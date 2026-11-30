@@ -23,7 +23,7 @@ use super::super::test_support::{FakeHost, FakeMailbox, HostCall, bridge, failed
 use super::bridge::{Bridge, OSASCRIPT, TAB_CLOSED, TAB_LOADING, TIMED_OUT};
 use super::runner::{JavascriptRunner, PinnedRunner};
 use super::session::{BrowserInstagramSession, LOGGED_OUT_PAUSE};
-use super::tab_pool::{BrowserTabPool, TabPool};
+use super::tab_pool::{BrowserTabPool, PRIMARY_HANG_RESCUE_SECONDS, TabPool};
 use super::{canonical_post_url, school_account_username, validate_account_username};
 use crate::controlbox::{InheritedControls, instagram_browser as control, overrides};
 use crate::host::{CommandError, CommandOutput, Event, Host};
@@ -2381,6 +2381,54 @@ fn test_primary_public_bootstrap_recovers_blank_routes_and_preserves_auth_guards
         }
         assert_eq!(pool.setting("paused"), json!("existing"));
     }
+}
+
+/// 11-29: the primary tab stopped running scripts on a post page while Brave answered,
+/// and tab upkeep deferred every job for 12 hours. Upkeep now reloads the primary once it
+/// has not answered for `PRIMARY_HANG_RESCUE_SECONDS`, never sooner.
+#[test]
+fn test_a_primary_that_stops_answering_is_reloaded_after_the_hang_wait() {
+    setup();
+    overrides::instagram_browser(|control| control.parallel_tabs = 2);
+    let windows = one_tab_windows(&[
+        ("101", "1", "https://www.instagram.com/p/STUCK/"),
+        ("102", "2", UBC_PROFILE),
+    ]);
+    let mut answer = logged_in_page(|_| "wat2do.ubc".to_owned());
+    let pool = Pool::new(windows, &strings(&["1", "2"]), move |brave, tab, source| {
+        let reloaded = brave.navigations.iter().any(|(id, _, _)| id == "1");
+        if tab == "1" && !reloaded {
+            return timed_out();
+        }
+        answer(brave, tab, source)
+    });
+    pool.set("retrieval_pool_account", json!("wat2do.ubc"));
+
+    // A hang shorter than the wait is only deferred.
+    let error = error_of(pool.pool.ensure_capacity(None));
+    assert!(error.is(SessionKind::AutomationTransient));
+    pool.host.advance(PRIMARY_HANG_RESCUE_SECONDS / 2.0);
+    let error = error_of(pool.pool.ensure_capacity(None));
+    assert!(error.is(SessionKind::AutomationTransient));
+    assert!(pool.brave.lock().unwrap().navigations.is_empty());
+
+    // Past the wait, the primary loads its profile again and upkeep succeeds.
+    pool.host.advance(PRIMARY_HANG_RESCUE_SECONDS);
+    assert_eq!(
+        pool.pool.ensure_capacity(None).unwrap(),
+        strings(&["1", "2"])
+    );
+    assert_eq!(
+        pool.brave.lock().unwrap().navigations,
+        vec![("1".to_owned(), UBC_PROFILE.to_owned(), true)]
+    );
+    // A primary that answers forgets the hang, so a later one waits again.
+    assert_eq!(
+        pool.pool.ensure_capacity(None).unwrap(),
+        strings(&["1", "2"])
+    );
+    assert_eq!(pool.setting("primary_unresponsive"), Value::Null);
+    assert!(pool.brave.lock().unwrap().closed.is_empty());
 }
 
 // ---------------------------------------------------------------------------------------

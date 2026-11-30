@@ -260,6 +260,56 @@ fn logins_used_up(username: &str) -> BrowserError {
     ))
 }
 
+impl BrowserTabPool {
+    /// The primary answered, so any earlier hang is over.
+    fn primary_answered(&self) -> BrowserResult<()> {
+        if self
+            .queue
+            .setting_or(PRIMARY_UNRESPONSIVE, Value::Null)?
+            .is_null()
+        {
+            return Ok(());
+        }
+        self.queue.set_setting(PRIMARY_UNRESPONSIVE, Value::Null)
+    }
+
+    /// Whether primary tab `tab_id` has not answered for `PRIMARY_HANG_RESCUE_SECONDS`.
+    ///
+    /// A page can stop running scripts for good while Brave itself answers (11-29: the
+    /// primary hung on a post page from 22:14 until a person reloaded it at 10:15, and
+    /// tab upkeep deferred every job meanwhile). Waiting first keeps a busy Mac's slow
+    /// reads from reloading a page that would have answered.
+    fn primary_hung_too_long(&self, tab_id: &str) -> BrowserResult<bool> {
+        let now = self.bridge.time();
+        let hang = self.queue.setting_or(PRIMARY_UNRESPONSIVE, Value::Null)?;
+        let since = (hang.get("tab").and_then(Value::as_str) == Some(tab_id))
+            .then(|| hang.get("since").and_then(pyjson::number))
+            .flatten();
+        let Some(since) = since else {
+            self.queue.set_setting(
+                PRIMARY_UNRESPONSIVE,
+                serde_json::json!({"tab": tab_id, "since": now}),
+            )?;
+            return Ok(false);
+        };
+        if now - since < PRIMARY_HANG_RESCUE_SECONDS {
+            return Ok(false);
+        }
+        // The next reload waits as long again if this one does not bring it back.
+        self.queue.set_setting(
+            PRIMARY_UNRESPONSIVE,
+            serde_json::json!({"tab": tab_id, "since": now}),
+        )?;
+        Ok(true)
+    }
+}
+
+/// Queue setting naming the primary tab that stopped answering and since when.
+const PRIMARY_UNRESPONSIVE: &str = "primary_unresponsive";
+
+/// How long the primary tab may stop answering before tab upkeep reloads it.
+pub const PRIMARY_HANG_RESCUE_SECONDS: f64 = 300.0;
+
 impl TabPool for BrowserTabPool {
     fn ensure_capacity(&self, bootstrap_username: Option<&str>) -> BrowserResult<Vec<String>> {
         let registered = self.registered_ids()?;
@@ -292,17 +342,37 @@ impl TabPool for BrowserTabPool {
             ids.retain(|id| *id != tab_id);
             self.save(&ids)?;
         }
-        let mut primary = BrowserInstagramSession::on_tab(
-            &self.bridge,
-            &ids[0],
-            true,
-            Some(control().interaction_timeout_seconds),
-        );
-        let path = primary.current_page_path(false)?;
-        let mut username = if path == "/" {
-            None
-        } else {
-            primary.current_account_username()?
+        let primary_session = || {
+            BrowserInstagramSession::on_tab(
+                &self.bridge,
+                &ids[0],
+                true,
+                Some(control().interaction_timeout_seconds),
+            )
+        };
+        let mut primary = primary_session();
+        let mut username = match primary.current_page_path(false) {
+            Ok(path) => {
+                self.primary_answered()?;
+                if path == "/" {
+                    None
+                } else {
+                    primary.current_account_username()?
+                }
+            }
+            Err(error) if error.is(SessionKind::AutomationTransient) => {
+                // Brave answered the inventory above, so only this page is stuck.
+                if !self.primary_hung_too_long(&ids[0])? {
+                    return Err(error);
+                }
+                tracing::warn!(
+                    "The primary worker tab stopped answering for {PRIMARY_HANG_RESCUE_SECONDS} s; loading its profile again"
+                );
+                // The hung read spent the first session's budget.
+                primary = primary_session();
+                None
+            }
+            Err(error) => return Err(error),
         };
         if username.is_none() {
             // Instagram's home endpoint can be a complete blank/error document while
