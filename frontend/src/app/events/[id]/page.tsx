@@ -15,7 +15,7 @@ import {
   buildNoIndexPageMetadata,
   buildPublicPageMetadata,
   getSchoolCanonicalUrl,
-  isCanonicalProductionHost,
+  hostServesSchool,
   selectSeoImage,
 } from "@/shared/lib/seo";
 import type { Event } from "@/shared/types";
@@ -90,7 +90,7 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
   const requestHeaders = await headers();
   const requestHost =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (!isCanonicalProductionHost(requestHost, canonicalUrl)) {
+  if (!hostServesSchool(requestHost, event.school ?? "uwaterloo")) {
     permanentRedirect(canonicalUrl);
   }
 

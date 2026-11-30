@@ -6,6 +6,7 @@ import {
   BRAND_SHARE_IMAGE,
   buildBrandStructuredData,
   buildSchoolPageMetadata,
+  hostServesSchool,
   selectSeoImage,
   type SchoolPage,
 } from "../src/shared/lib/seo";
@@ -154,4 +155,18 @@ test("a page without a usable image of its own shares Wat2Do's card", async () =
   expect(selectSeoImage(null, "Poster")).toBe(BRAND_SHARE_IMAGE);
   expect(selectSeoImage("data:image/png;base64,AAAA", "Poster")).toBe(BRAND_SHARE_IMAGE);
   expect(selectSeoImage("https://media.wat2do.io/a.jpg", "Poster")).toEqual({ url: "https://media.wat2do.io/a.jpg", alt: "Poster" });
+});
+
+test("a club or event page opens in place on any host that stands for its school, and moves only to another school's site", () => {
+  // wat2do.io and www stand for the default school, as the lists they serve do.
+  expect(hostServesSchool("wat2do.io", "uwaterloo")).toBe(true);
+  expect(hostServesSchool("www.wat2do.io", "uwaterloo")).toBe(true);
+  expect(hostServesSchool("uwaterloo.wat2do.io", "uwaterloo")).toBe(true);
+  // Another school's page leaves for that school's own site.
+  expect(hostServesSchool("wat2do.io", "wlu")).toBe(false);
+  expect(hostServesSchool("uwaterloo.wat2do.io", "wlu")).toBe(false);
+  expect(hostServesSchool("wlu.wat2do.io", "uwaterloo")).toBe(false);
+  // Hosts other than wat2do.io serve every school.
+  expect(hostServesSchool("127.0.0.1:3000", "wlu")).toBe(true);
+  expect(hostServesSchool(null, "wlu")).toBe(true);
 });
