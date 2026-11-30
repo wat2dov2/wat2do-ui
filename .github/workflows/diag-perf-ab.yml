@@ -21,15 +21,15 @@ jobs:
         with:
           path: diag
 
-      # Main before this work (before #407), and main after #407-#410.
+      # Main after #410, and the reveal-when-parsed script on top of it.
       - uses: actions/checkout@v4
         with:
-          ref: 9aaf007e897e9c8991cafcc50d95210392b220e0
+          ref: d7d15ae3a6be7a10eab9de4ff6563425802dd2d4
           path: before
 
       - uses: actions/checkout@v4
         with:
-          ref: d7d15ae3a6be7a10eab9de4ff6563425802dd2d4
+          ref: b84a0d06eeae93eb231390c6f639639321f43b07
           path: after
 
       - uses: actions/setup-node@v4
