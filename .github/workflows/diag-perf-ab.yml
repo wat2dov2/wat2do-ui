@@ -21,15 +21,15 @@ jobs:
         with:
           path: diag
 
-      # Main before #407 and #408, and main with both.
+      # Main (with #408's reveal script and badge prefetch), and #410 without them.
       - uses: actions/checkout@v4
         with:
-          ref: 9aaf007e897e9c8991cafcc50d95210392b220e0
+          ref: 5b6cb0297dc84de5ac1481a2865df5851ddb7f34
           path: before
 
       - uses: actions/checkout@v4
         with:
-          ref: 0f03c9c79c8d485f5f86aa218d164b206471259d
+          ref: be623fa2d372b40d0f1ee8a5ff14b8977d4fe294
           path: after
 
       - uses: actions/setup-node@v4
@@ -97,6 +97,7 @@ jobs:
         if: always()
         with:
           name: ab
+          include-hidden-files: true
           path: |
             diag/.github/diag/ab
             build-*.log

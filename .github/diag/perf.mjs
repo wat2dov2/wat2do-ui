@@ -71,12 +71,21 @@ const OBSERVE = () => {
   requestAnimationFrame(() => { s.firstFrame = Math.round(performance.now()); });
   // Cheap per-frame probes (a few querySelector calls): a full scan of every card
   // each frame cost a throttled phone about a second of main thread.
+  // Streamed content waits in a hidden div until React reveals it, so "shown"
+  // is "in the page outside any hidden ancestor" (checkVisibility forced a
+  // style recalc every frame). Every other frame is enough at these timescales.
   const shown = (selector) => {
     const el = document.querySelector(selector);
-    return Boolean(el && (!el.checkVisibility || el.checkVisibility()));
+    return Boolean(el && !el.closest("[hidden]"));
   };
   let previous = "";
+  let frame = 0;
   const tick = () => {
+    frame += 1;
+    if (frame % 2 === 1) {
+      if (performance.now() < 30000) requestAnimationFrame(tick);
+      return;
+    }
     const state = {
       skeleton: shown('[data-slot="discovery-loading"]') || shown('[data-slot="club-details-loading"]'),
       events: shown("[data-event-card]"),
