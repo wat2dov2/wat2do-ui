@@ -1,0 +1,98 @@
+name: Diagnostic film A/B
+
+# Builds two commits of the website in GitHub's runner and films the same
+# phone flows on both, with the production API behind both. Diagnostic branch
+# only; never merged.
+on:
+  push:
+    branches: [diag-perf]
+    paths: [.github/workflows/diag-film-ab.yml]
+
+permissions:
+  contents: read
+
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: diag
+
+      # Main, and the club skeleton in the root loading state on top of it.
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e0d891e86efa641b1f5d0cec8a71d51f3a6d58f
+          path: before
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 2fe6d2ee819e83929b8d2705cb780de41d875227
+          path: after
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: before/frontend/package-lock.json
+
+      - name: Install and build both
+        env:
+          API_URL: https://api.wat2do.io
+        run: |
+          (cd before/frontend && npm ci --no-audit --no-fund)
+          cp -r before/frontend/node_modules after/frontend/node_modules
+          (cd before/frontend && npm run build > ../../build-before.log 2>&1) & before=$!
+          (cd after/frontend && npm run build > ../../build-after.log 2>&1) & after=$!
+          wait $before && wait $after
+          tail -n 3 build-before.log
+          tail -n 3 build-after.log
+
+      - name: Start both and warm their data
+        env:
+          API_URL: https://api.wat2do.io
+        run: |
+          (cd before/frontend && nohup npx next start -p 3001 -H 127.0.0.1 > ../../next-before.log 2>&1 &)
+          (cd after/frontend && nohup npx next start -p 3002 -H 127.0.0.1 > ../../next-after.log 2>&1 &)
+          for port in 3001 3002; do
+            for attempt in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/healthz" && break; sleep 1; done
+            for path in /events /clubs/7004 /clubs/6721 /clubs /events; do
+              curl -s -o /dev/null -w "$port $path %{http_code} %{time_total}\n" -H "Host: uwaterloo.wat2do.localhost:$port" "http://127.0.0.1:$port$path"
+            done
+          done
+
+      - name: Install Playwright and sharp
+        working-directory: diag/.github/diag
+        run: |
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.58.2 sharp@0.34.4
+          npx playwright install --with-deps chromium webkit
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: Film before
+        working-directory: diag/.github/diag
+        env:
+          OUT: film/before
+          BASE: http://uwaterloo.wat2do.localhost:3001
+          ONLY: chrome-direct-club,chrome-events-tap-badge,chrome-clubs-tap-card,webkit-direct-club,webkit-events-tap-badge
+        run: node film.mjs
+
+      - name: Film after
+        working-directory: diag/.github/diag
+        env:
+          OUT: film/after
+          BASE: http://uwaterloo.wat2do.localhost:3002
+          ONLY: chrome-direct-club,chrome-events-tap-badge,chrome-clubs-tap-card,webkit-direct-club,webkit-events-tap-badge
+        run: node film.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-ab
+          include-hidden-files: true
+          path: |
+            diag/.github/diag/film
+            build-*.log
+            next-*.log
