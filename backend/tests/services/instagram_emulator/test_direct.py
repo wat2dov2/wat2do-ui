@@ -757,8 +757,78 @@ def test_a_share_that_never_shows_its_owner_is_left_unread(monkeypatch) -> None:
     device = _ScrollingDevice(CUT_OFF_CHAT)
     reader, links = _reader(device, monkeypatch)
     thread = reader.read()
-    assert device.scrolls == module._REVEAL_SCROLLS and links == []
+    # The history above stops once its scrolls bring nothing new.
+    assert device.scrolls == module._REVEAL_SCROLLS + module._HISTORY_STALLS and links == []
     assert len(thread) == 4 and thread[0]["shared_owner"] is None
+
+
+def _chat_screen(*messages):
+    """A thread screen showing ``messages``, (from, text) pairs, top to bottom."""
+    nodes = [
+        _node("Laurier Audiology Association", (304, 156, 650, 204), "header_title"),
+        _node("", (0, 275, 1080, 2188), "message_list"),
+    ]
+    for row, (side, text) in enumerate(messages):
+        top = 400 + row * 200
+        left = 179 if side == "them" else 850
+        nodes.append(_node(text, (left, top, 1040, top + 50)))
+    return nodes
+
+
+def _history(monkeypatch, *, scrolls=10, limit=30):
+    monkeypatch.setattr(
+        module,
+        "CONTROL",
+        module.CONTROL.model_copy(
+            update={"thread_history_scrolls": scrolls, "thread_item_limit": limit}
+        ),
+    )
+
+
+NEWEST = _chat_screen(("us", "We can share it"), ("them", "Thanks"), ("us", "Done!"))
+MIDDLE = _chat_screen(("them", "Hi, we run a bake sale"), ("us", "Nice"), ("us", "We can share it"))
+OLDEST = _chat_screen(("them", "Hello?"), ("them", "Hi, we run a bake sale"), ("us", "Nice"))
+
+
+def test_the_history_above_the_newest_screen_is_read_once_each(monkeypatch) -> None:
+    _history(monkeypatch)
+    device = _ScrollingDevice(NEWEST, MIDDLE, OLDEST)
+    reader, _links = _reader(device, monkeypatch)
+    assert [(m["from"], m["text"]) for m in reader.read()] == [
+        ("them", "Hello?"),
+        ("them", "Hi, we run a bake sale"),
+        ("us", "Nice"),
+        ("us", "We can share it"),
+        ("them", "Thanks"),
+        ("us", "Done!"),
+    ]
+    # The third scroll showed the top again, so reading stopped there.
+    assert device.scrolls == 3
+
+
+def test_the_history_stops_at_its_limit_keeping_the_newest(monkeypatch) -> None:
+    _history(monkeypatch, limit=4)
+    device = _ScrollingDevice(NEWEST, MIDDLE, OLDEST)
+    reader, _links = _reader(device, monkeypatch)
+    assert [m["text"] for m in reader.read()] == ["Nice", "We can share it", "Thanks", "Done!"]
+    assert device.scrolls == 1
+
+
+def test_no_history_scrolls_reads_only_the_newest_screen(monkeypatch) -> None:
+    _history(monkeypatch, scrolls=0)
+    device = _ScrollingDevice(NEWEST, MIDDLE)
+    reader, _links = _reader(device, monkeypatch)
+    assert [m["text"] for m in reader.read()] == ["We can share it", "Thanks", "Done!"]
+    assert device.scrolls == 0
+
+
+def test_a_screen_that_no_longer_meets_the_history_ends_it(monkeypatch) -> None:
+    _history(monkeypatch)
+    unrelated = _chat_screen(("them", "Something else"), ("us", "Entirely"))
+    device = _ScrollingDevice(NEWEST, unrelated)
+    reader, _links = _reader(device, monkeypatch)
+    assert [m["text"] for m in reader.read()] == ["We can share it", "Thanks", "Done!"]
+    assert device.scrolls == 1
 
 
 def test_screens_join_where_the_lower_one_begins() -> None:

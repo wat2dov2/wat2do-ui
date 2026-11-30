@@ -109,6 +109,8 @@ _REACTION_PILL_MAX = 120
 _REACTION_WAIT_SECONDS = 5
 # Upward swipes allowed to bring a share cut off at the top of the thread fully on screen.
 _REVEAL_SCROLLS = 4
+# Upward swipes in a row that may bring nothing new into view before the history ends.
+_HISTORY_STALLS = 2
 # Times a thread is opened from the inbox before giving up on it showing.
 _OPEN_ATTEMPTS = 2
 
@@ -152,18 +154,20 @@ class ThreadReader:
         self.stale = False
 
     def read(self) -> list[dict[str, Any]]:
-        """The thread's newest messages, oldest first, with each shared post's link."""
+        """The thread's history, oldest first: its newest screen, with the links of the
+        newest shared posts, and the screens above it (``_with_history``)."""
         nodes = self.open_thread()
         # A limited account can send nothing, so its threads are not read.
         raise_if_messaging_limited(nodes)
         self.stale = _newest_message_is_old(nodes)
         sender = _sender(nodes)
-        messages = _messages(nodes)[-CONTROL.thread_item_limit :]
+        messages = _messages(nodes)
         # When our message is the newest there is nothing to answer, so no link is needed.
         if messages and messages[-1]["from"] == "them":
             messages = self._with_shared_links(messages)
             # While they are online the header shows only their display name.
             sender = sender or self._profile_username()
+        messages = self._with_history(messages)
         return [
             {
                 "from": message["from"],
@@ -398,6 +402,46 @@ class ThreadReader:
             return [*above[:start], *below][-CONTROL.thread_item_limit :]
         # A post that never shows its owner, such as a deleted one, cannot be acted on.
         return messages
+
+    def _with_history(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Add the older messages above ``messages``, so a reply is written knowing what
+        was said before (Tony, 2026-11-29: "when we reply to DMs we look at the DM
+        history").
+
+        The thread is scrolled up at most ``thread_history_scrolls`` times, each screen
+        joined on where ``messages`` begins in it, so nothing is read twice; reading stops
+        at the top of the thread, when screens no longer meet, or once
+        ``thread_item_limit`` messages are read. Links are copied only for the newest
+        shares, before this; the older messages carry none.
+        """
+        limit = CONTROL.thread_item_limit
+        if not messages or not CONTROL.thread_history_scrolls or len(messages) >= limit:
+            return messages[-limit:]
+        # Reading a link or the profile can leave the thread elsewhere; start again from
+        # its newest messages.
+        nodes = self._device.screen()
+        if _in_thread(nodes) and _newest_is(nodes, messages[-1]):
+            self._require_thread(nodes)
+        else:
+            self.open_thread()
+        stalls = 0
+        for _scroll in range(CONTROL.thread_history_scrolls):
+            self._device.scroll_up()
+            above = _messages(self._screen_in_thread())
+            # A share cut off at the top shows in full once scrolled up.
+            below = messages[1:] if _cut_off(messages[0]) else messages
+            start = _start_of(below, above)
+            # None: the screens no longer meet; 0: nothing above, the top of the thread.
+            if not start:
+                break
+            joined = [*above[:start], *below]
+            # Only a share still cut off at the top, as at the top of a thread whose
+            # first post never shows its owner.
+            stalls = stalls + 1 if len(joined) == len(messages) and _cut_off(joined[0]) else 0
+            messages = joined
+            if stalls >= _HISTORY_STALLS or len(messages) >= limit:
+                break
+        return messages[-limit:]
 
     def _profile_username(self) -> str | None:
         """Their username, from the profile their thread's details open."""
@@ -636,6 +680,12 @@ def _start_of(below: list[dict[str, Any]], above: list[dict[str, Any]]) -> int |
         if above_keys[-overlap:] == below_keys[:overlap]:
             return len(above_keys) - overlap
     return None
+
+
+def _newest_is(nodes: list[Node], message: dict[str, Any]) -> bool:
+    """Whether ``message`` is the newest on screen, i.e. the thread shows its bottom."""
+    shown = _messages(nodes)
+    return bool(shown) and _identity(shown[-1]) == _identity(message)
 
 
 def _identity(message: dict[str, Any]) -> tuple[str, str, str | None]:

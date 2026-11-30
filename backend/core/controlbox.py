@@ -1504,8 +1504,11 @@ class InstagramFollowControl(_ControlModel):
 
 
 class InstagramDmsControl(_ControlModel):
-    # What a sitting reads of a DM thread and the replies it may draft.
+    # What a sitting reads of a DM thread and the replies it may draft: at most
+    # thread_item_limit messages in all, the thread scrolled up at most
+    # thread_history_scrolls short drags above its newest screen for its history.
     thread_item_limit: int = Field(ge=1, le=50)
+    thread_history_scrolls: int = Field(ge=0, le=30)
     # Code refuses to type a drafted reply longer than this.
     reply_max_characters: int = Field(ge=20, le=1000)
     # The one email address a reply may give, for anything Claude cannot answer.

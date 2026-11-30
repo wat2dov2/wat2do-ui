@@ -1,5 +1,6 @@
 {
-  "thread_item_limit": 12,
+  "thread_item_limit": 30,
+  "thread_history_scrolls": 10,
   "reply_max_characters": 300,
   "contact_email": "team@wat2do.io",
   "max_thread_age_days": 7,
