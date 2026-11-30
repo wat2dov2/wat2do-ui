@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { filterClubs, normalizeClub } from "../src/features/clubs/api/clubService";
+import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
@@ -106,7 +106,7 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
       "@/features/auth/hooks/useAuthState": { useAuthState: () => ({ isAuthenticated: true, clubs: [] }) },
       "@tanstack/react-query": { useQuery: () => ({ data: { items: clubs }, isLoading: false, isLoadingError: false }) },
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
-      "@/features/clubs/api/clubService": { filterClubs },
+      "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
     },
   );
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };
