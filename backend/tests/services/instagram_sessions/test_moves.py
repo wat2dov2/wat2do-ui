@@ -660,6 +660,46 @@ def test_a_post_is_boosted_once(agent, monkeypatch):
         moves.boost(_Roomy(), _args(post=other))
 
 
+def test_a_failed_like_is_tried_again_then_reported_not_hidden(agent, monkeypatch):
+    # 2026-11-30: a boost's like and repost failed and nobody saw it.
+    post = "https://www.instagram.com/p/ABC123/"
+    agent.thread = [{"from": "them", "shared_url": post, "shared_owner": "tmuprevet"}]
+    tries = []
+
+    def failing(device, user, url):
+        tries.append(url)
+        raise moves.EmulatorError("Instagram did not show the post as reposted")
+
+    monkeypatch.setattr(moves, "like_and_repost", failing)
+    monkeypatch.setattr(moves.items, "request_carousel", lambda url, *, school: None)
+    monkeypatch.setattr(moves, "share_to_story", lambda device, school, url: None)
+    monkeypatch.setattr(moves, "user", lambda: 10)
+
+    class _Roomy(_Calm):
+        def free_data_megabytes(self):
+            return 10_000
+
+    result = moves.boost(_Roomy(), _args(post=post))
+    assert tries == [post, post]
+    assert result["liked_and_reposted"] is False
+    assert "problems" in result["problem"]
+
+    # Once a second try works, it counts as done.
+    tries.clear()
+
+    def flaky(device, user, url):
+        tries.append(url)
+        if len(tries) == 1:
+            raise moves.EmulatorError("Instagram did not open the post")
+
+    monkeypatch.setattr(moves, "like_and_repost", flaky)
+    agent.thread = [
+        {"from": "them", "shared_url": "https://www.instagram.com/p/OTHER/", "shared_owner": "x"}
+    ]
+    other = moves.boost(_Roomy(), _args(post="https://www.instagram.com/p/OTHER/"))
+    assert other["liked_and_reposted"] is True and "problem" not in other
+
+
 def test_a_challenge_stops_the_move_and_rests_the_account(agent, monkeypatch, capsys):
     class _Challenged:
         def challenge(self):

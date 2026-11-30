@@ -136,6 +136,8 @@ _READING = frozenset(
 )
 # How many of the account's newest posts ``ig comments`` reads.
 _COMMENTED_POSTS = 3
+# Tries at liking and reposting a boosted post, each from a fresh open of the app.
+_LIKE_ATTEMPTS = 2
 # How far back the daily caps and the per-thread repeats look.
 _LOG_DAYS = 2
 
@@ -490,15 +492,33 @@ def boost(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     if device.free_data_megabytes() < EMULATOR.min_free_data_megabytes:
         raise MoveError("The emulator is low on storage; story shares wait")
     _pace()
-    liked = True
-    try:
-        like_and_repost(device, user(), url)
-    except EmulatorError:
-        # The story share matters most; a like that failed is reported, not retried.
-        liked = False
+    liked = _like_and_repost(device, url)
     items.request_carousel(url, school=school())
     share_to_story(device, school(), url)
-    return {"status": "shared to the story", "post": url, "liked_and_reposted": liked}
+    result: dict[str, Any] = {
+        "status": "shared to the story",
+        "post": url,
+        "liked_and_reposted": liked,
+    }
+    if not liked:
+        result["problem"] = (
+            "Instagram would not like or repost the post (tried twice); say so in problems"
+        )
+    return result
+
+
+def _like_and_repost(device: EmulatorDevice, url: str) -> bool:
+    """Like and repost the post, once more from a fresh open of the app when the first
+    try fails; False when both failed. The story share matters most, so a failure is
+    reported in the move's answer (and the agent's problems), never raised (Tony,
+    2026-11-30: a boost's failed like went unseen)."""
+    for _attempt in range(_LIKE_ATTEMPTS):
+        try:
+            like_and_repost(device, user(), url)
+            return True
+        except EmulatorError:
+            continue
+    return False
 
 
 def accept(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
