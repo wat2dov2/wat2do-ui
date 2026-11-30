@@ -127,6 +127,7 @@ pub async fn ingest(
     let refreshed = listed_events_given_this_poster(pool, &token, started).await?;
     store_chosen_posters(pool, &token, &images).await?;
     cover_posterless_events(pool, source_url, &images, started).await?;
+    link_registered_hosts(pool, source_url).await?;
     changes::stamp_new_rows(pool, source_url, &caption, posted_at, started).await?;
     changes::refresh_sources(pool, &refreshed, source_url, &caption, posted_at).await?;
     changes::drain(pool, false).await?;
@@ -287,7 +288,10 @@ async fn download_images(
     Ok(images)
 }
 
-/// The publishing club as the agent is told it; ingestion never invents a club.
+/// The publishing club as the agent is told it; ingestion never invents a club. A club's
+/// handle is matched however it was written (`club_handle_key`: "@Club", a profile link),
+/// and every account a school follows has its club (the `club_for_followed_account`
+/// trigger), so a followed account's post always names its club.
 async fn owner_club(
     pool: &PgPool,
     handles: &[String],
@@ -309,7 +313,9 @@ async fn owner_club(
     };
     for handle in candidates {
         let club: Option<(i32, String)> = sqlx::query_as(
-            "SELECT id, club_name FROM public.clubs WHERE ig = $1 AND school_id = $2 ORDER BY id LIMIT 1",
+            "SELECT id, club_name FROM public.clubs \
+             WHERE public.club_handle_key(ig) = public.club_handle_key($1) AND school_id = $2 \
+             ORDER BY id LIMIT 1",
         )
         .bind(handle)
         .bind(school_id)
@@ -323,6 +329,23 @@ async fn owner_club(
         }
     }
     Ok(format!("@{first} (not registered at this school)"))
+}
+
+/// Give this source's events that the agent left without a club the school's club with
+/// their host's handle, when there is one (a school has at most one per handle,
+/// `clubs_school_handle_key`), so their club badge opens the club's page.
+pub(super) async fn link_registered_hosts(pool: &PgPool, source_url: &str) -> Result<()> {
+    sqlx::query(
+        "UPDATE public.events AS e SET club_id = c.id \
+         FROM public.clubs AS c \
+         WHERE e.source_url = $1 AND e.club_id IS NULL \
+           AND public.club_handle_key(e.ig_handle) <> '' AND c.school_id = e.school_id \
+           AND public.club_handle_key(c.ig) = public.club_handle_key(e.ig_handle)",
+    )
+    .bind(source_url)
+    .execute(pool)
+    .await?;
+    Ok(())
 }
 
 /// When an Instagram post went up; directory pages have no post time.

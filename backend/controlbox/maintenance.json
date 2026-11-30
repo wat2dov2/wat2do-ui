@@ -79,5 +79,6 @@
   "carousels_check_hour": 12,
   "snapshot_max_age_days": 1,
   "follow_sync_hours": 3,
-  "follow_backlog_days": 7
+  "follow_backlog_days": 7,
+  "club_logo_missing_max": 10
 }

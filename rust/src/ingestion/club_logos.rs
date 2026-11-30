@@ -6,7 +6,10 @@
 //! missing logo and to replace a placeholder "@handle" name with the real one.
 //! Handles never read go first, newest club first, then the longest unread. A handle
 //! is read again only after `club_logo_retry_days`, or after
-//! `club_logo_failed_retry_hours` when Lightpanda did not render its page. The list
+//! `club_logo_failed_retry_hours` when Lightpanda did not render its page or its picture
+//! could not be stored. A club added after its handle's last read (a new follow, or a
+//! club made again for a handle read for an older one) makes the handle count as never
+//! read, so it never waits out a read made before it existed. The list
 //! is built again every `club_logo_relist_minutes`, so a club that is new or just got
 //! a handle never waits behind the clubs listed before it.
 //!
@@ -49,6 +52,8 @@ struct Club {
     club_name: String,
     logo_url: Option<String>,
     school: String,
+    /// When the club was added, in seconds since the epoch (0 when unknown).
+    created_at: f64,
 }
 
 /// A handle taken to read, with its clubs and when it was last read before, to give it back.
@@ -66,7 +71,8 @@ pub enum Read {
     /// Its page showed no profile while the control profile rendered: only a login
     /// could see it, so it waits `club_logo_retry_days` like a gone one.
     NoPublicProfile,
-    /// Lightpanda did not render its page; it is read again soon.
+    /// Lightpanda did not render its page, or its picture could not be copied; it is
+    /// read again soon.
     NotRendered,
 }
 
@@ -189,12 +195,17 @@ pub async fn read_handle(pool: &PgPool, taken: &Taken) -> Result<Read> {
     let name = profile.name.as_deref().unwrap_or("").trim().to_owned();
     let logo_url = match &profile.picture_url {
         Some(picture) if clubs.iter().any(|club| club.logo_url.is_none()) => {
-            match fetch_image(picture, false).await {
+            let stored = match fetch_image(picture, false).await {
                 Some((data, content_type)) => {
                     store_image(data, &content_type, BUCKET_CLUB_LOGOS).await
                 }
                 None => None,
+            };
+            // The profile has a picture we could not copy: try again soon, not in a month.
+            if stored.is_none() {
+                return Ok(Read::NotRendered);
             }
+            stored
         }
         _ => None,
     };
@@ -226,7 +237,8 @@ pub async fn read_handle(pool: &PgPool, taken: &Taken) -> Result<Read> {
 }
 
 /// The handles due a read (last read before `due_before`, and not `failed` recently) in
-/// reading order: never read first, newest club first, then the longest unread first.
+/// reading order: never read first, newest club first, then the longest unread first. A
+/// handle with a club added since its last read counts as never read.
 fn reading_order(
     clubs: IndexMap<String, Vec<Club>>,
     read_at: &HashMap<String, f64>,
@@ -234,28 +246,35 @@ fn reading_order(
     failed: &HashSet<String>,
 ) -> IndexMap<String, Vec<Club>> {
     let newest = |clubs: &[Club]| clubs.iter().map(|club| club.id).max().unwrap_or(0);
-    let mut due: Vec<(String, Vec<Club>)> = clubs
+    // When the handle was last read, unless one of its clubs is newer than that read.
+    let last_read = |handle: &str, clubs: &[Club]| {
+        read_at
+            .get(handle)
+            .copied()
+            .filter(|read| clubs.iter().all(|club| club.created_at <= *read))
+    };
+    let mut due: Vec<(Option<f64>, String, Vec<Club>)> = clubs
         .into_iter()
-        .filter(|(handle, _)| {
-            read_at.get(handle).copied().unwrap_or(0.0) < due_before && !failed.contains(handle)
-        })
+        .map(|(handle, clubs)| (last_read(&handle, &clubs), handle, clubs))
+        .filter(|(read, handle, _)| read.unwrap_or(0.0) < due_before && !failed.contains(handle))
         .collect();
-    due.sort_by(
-        |(a, a_clubs), (b, b_clubs)| match (read_at.get(a), read_at.get(b)) {
-            (None, None) => newest(b_clubs).cmp(&newest(a_clubs)),
-            (None, Some(_)) => std::cmp::Ordering::Less,
-            (Some(_), None) => std::cmp::Ordering::Greater,
-            (Some(a_read), Some(b_read)) => a_read.total_cmp(b_read),
-        },
-    );
-    due.into_iter().collect()
+    due.sort_by(|(a, _, a_clubs), (b, _, b_clubs)| match (a, b) {
+        (None, None) => newest(b_clubs).cmp(&newest(a_clubs)),
+        (None, Some(_)) => std::cmp::Ordering::Less,
+        (Some(_), None) => std::cmp::Ordering::Greater,
+        (Some(a_read), Some(b_read)) => a_read.total_cmp(b_read),
+    });
+    due.into_iter()
+        .map(|(_, handle, clubs)| (handle, clubs))
+        .collect()
 }
 
 /// By Instagram handle, the clubs still missing a logo or still named "@handle".
 async fn clubs_needing_profile(pool: &PgPool) -> Result<IndexMap<String, Vec<Club>>> {
     let rows: Vec<(String, Club)> =
-        sqlx::query_as::<_, (String, i32, String, Option<String>, String)>(
-            "SELECT club.ig, club.id, club.club_name, club.logo_url, school.slug \
+        sqlx::query_as::<_, (String, i32, String, Option<String>, String, f64)>(
+            "SELECT club.ig, club.id, club.club_name, club.logo_url, school.slug, \
+                coalesce(extract(epoch FROM club.created_at), 0)::float8 \
          FROM public.clubs AS club JOIN public.schools AS school ON school.id = club.school_id \
          WHERE club.ig IS NOT NULL AND (club.logo_url IS NULL OR club.club_name LIKE '@%') \
          ORDER BY club.id",
@@ -263,7 +282,7 @@ async fn clubs_needing_profile(pool: &PgPool) -> Result<IndexMap<String, Vec<Clu
         .fetch_all(pool)
         .await?
         .into_iter()
-        .map(|(ig, id, club_name, logo_url, school)| {
+        .map(|(ig, id, club_name, logo_url, school, created_at)| {
             (
                 ig,
                 Club {
@@ -271,6 +290,7 @@ async fn clubs_needing_profile(pool: &PgPool) -> Result<IndexMap<String, Vec<Clu
                     club_name,
                     logo_url,
                     school,
+                    created_at,
                 },
             )
         })
@@ -299,6 +319,7 @@ mod tests {
             club_name: format!("Club {id}"),
             logo_url: None,
             school: "uwaterloo".into(),
+            created_at: 0.0,
         }
     }
 
@@ -321,6 +342,14 @@ mod tests {
             ("readearlier", vec![club(4)]),
             ("failed", vec![club(5)]),
             ("newclub", vec![club(6), club(0)]),
+            // Read recently, but for an older club: a club added since is read now.
+            (
+                "remade",
+                vec![Club {
+                    created_at: 600.0,
+                    ..club(7)
+                }],
+            ),
         ]
         .into_iter()
         .map(|(handle, clubs)| (handle.to_owned(), clubs))
@@ -329,6 +358,7 @@ mod tests {
             ("readlongago", 10.0),
             ("readrecently", 500.0),
             ("readearlier", 20.0),
+            ("remade", 500.0),
         ]
         .into_iter()
         .map(|(handle, at)| (handle.to_owned(), at))
@@ -337,7 +367,7 @@ mod tests {
         let order = reading_order(clubs, &read_at, 100.0, &failed);
         assert_eq!(
             order.keys().map(String::as_str).collect::<Vec<_>>(),
-            ["newclub", "oldclub", "readlongago", "readearlier"]
+            ["remade", "newclub", "oldclub", "readlongago", "readearlier"]
         );
     }
 

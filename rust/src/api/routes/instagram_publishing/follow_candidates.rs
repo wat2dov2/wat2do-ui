@@ -184,12 +184,14 @@ async fn club_for(db: &PgPool, candidate: &Candidate) -> Result<i32, ApiError> {
     if let Some(id) = existing {
         return Ok(id);
     }
-    // `ClubCreate`: the account's name (else its handle), stripped and non-blank.
+    // `ClubCreate`: the account's name, stripped and non-blank, else "@handle", which the
+    // ingestion processor's club logo lane replaces with the profile's name.
+    let placeholder = format!("@{}", candidate.handle);
     let name = candidate
         .name
         .as_deref()
         .filter(|name| !name.is_empty())
-        .unwrap_or(&candidate.handle);
+        .unwrap_or(&placeholder);
     let name = python_strip(name);
     if name.is_empty() || name.chars().count() > MAX_CLUB_NAME_LENGTH {
         return Err(ApiError::Internal(anyhow::anyhow!(
