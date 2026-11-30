@@ -519,8 +519,17 @@ function insideTopBar(html: string) {
   return navigationEnd + "</nav>".length;
 }
 
-/** Where the HTML pauses: inside the club skeleton's second action button, after its icon. */
+/**
+ * Where the HTML pauses: inside the club skeleton's second action button, after
+ * its icon. The first paint must wait for the whole skeleton, so the server's
+ * head has to hold the link that says so (React leaves out a Suspense
+ * fallback's own head elements).
+ */
 function insideClubSkeletonActions(html: string) {
+  const head = html.slice(0, html.indexOf("</head>"));
+  if (!head.includes('<link rel="expect" href="#club-details-skeleton-end" blocking="render"/>')) {
+    throw new Error("The club page's head does not hold its first paint for the skeleton");
+  }
   const skeleton = html.indexOf('data-slot="club-details-loading"');
   const actions = skeleton < 0 ? -1 : html.indexOf('data-slot="page-header-actions"', skeleton);
   const secondButton = actions < 0 ? -1 : html.indexOf("<button", html.indexOf("</button>", actions));

@@ -16,6 +16,13 @@ import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 /**
+ * The empty element that closes the club skeleton: a club page's first paint
+ * waits until the parser reaches it (`RouteLoadingFirstPaint`), so the skeleton
+ * never paints half-built.
+ */
+export const CLUB_DETAILS_SKELETON_END_ID = "club-details-skeleton-end";
+
+/**
  * A club's page before the club loads, laid out like the page: logo and name
  * over the school, the follow and claim buttons, a category and two links,
  * then the activity tabs and the events grid. Everything that does not depend
@@ -75,6 +82,7 @@ export function ClubDetailsSkeleton() {
           </TabsContent>
         </Tabs>
       </Stack>
+      <span id={CLUB_DETAILS_SKELETON_END_ID} hidden />
     </Container>
   );
 }
