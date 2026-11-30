@@ -16,7 +16,8 @@ the "Handle notification" workflow, one run at a time on the emulator's runner, 
 reran like any other when it fails.
 
 Only the unread flag says a thread is new: ``ours_last`` and ``age_days`` are unreliable
-on threads already read. A thread is not dispatched again while an earlier dispatch is on
+on threads already read. A message request is the exception: seen is not answered, so a
+request without the flag that the agent never handled goes to it once while it is recent. A thread is not dispatched again while an earlier dispatch is on
 its way or within ``thread_repeat_hours`` of the pull, the agent (its reports) or a move
 (the sittings' step log) last touching it; a comment is dispatched once. Accounts the
 agent would skip (its kill switch and rollout, French schools, an account resting after a
@@ -248,10 +249,15 @@ def _due(
     remembered = state["comments"].setdefault(school, {})
     found: list[tuple[str, str, tuple[str, ...]]] = []
     already = 0
+    asked = state["requests"].setdefault(school, {})
     for thread in threads:
-        if not thread.get("unread") or not thread.get("name"):
+        if not thread.get("name"):
             continue
         name = str(thread["name"])
+        if not thread.get("unread"):
+            if _seen_request_waits(thread, name in asked, handled["threads"].get(name)):
+                found.append((REQUEST, name, (name,)))
+            continue
         if _on_its_way(_stamp(dispatched.get(name)), handled["threads"].get(name), moment):
             already += 1
             continue
@@ -272,6 +278,25 @@ def _due(
     found.extend((COMMENT, author, tuple(keys)) for author, keys in by_author.items())
     cap = CONTROL.dispatches_per_account
     return {"dispatch": found[:cap], "already_handled": already, "left": max(0, len(found) - cap)}
+
+
+def _seen_request_waits(thread: dict[str, Any], sent: bool, handled: datetime | None) -> bool:
+    """Whether a message request no longer marked unread still waits for the agent.
+
+    A request stays in Requests until it is accepted, so seen is not answered: opening it
+    anywhere (a phone, the app, an earlier read) clears its unread flag, and it then sat
+    there for good (2026-11-29: WiDS@SFU's request came while wat2do.sfu rested after a
+    challenge and was seen without an answer for four days). One the agent never named in
+    its reports for ``comment_remember_days`` and never sent before, at most
+    ``max_thread_age_days`` old, goes to it once; the agent leaves spam unaccepted."""
+    age = thread.get("age_days")
+    return (
+        bool(thread.get("request"))
+        and not sent
+        and handled is None
+        and isinstance(age, (int, float))
+        and age <= controlbox.instagram_dms.max_thread_age_days
+    )
 
 
 def _on_its_way(dispatched: datetime | None, handled: datetime | None, moment: datetime) -> bool:
@@ -349,9 +374,13 @@ def _send(
         except DispatchError as exc:
             log.warning("Could not dispatch a %s for %s (%s)", category, account, exc)
             return sent, len(found) - sent
-        remembered = state["comments" if category == COMMENT else "threads"][school]
-        for key in keys:
-            remembered[key] = moment.isoformat()
+        kinds = ["comments"] if category == COMMENT else ["threads"]
+        if category == REQUEST:
+            kinds.append("requests")
+        for kind in kinds:
+            remembered = state[kind].setdefault(school, {})
+            for key in keys:
+                remembered[key] = moment.isoformat()
         sent += 1
     return sent, 0
 
@@ -373,7 +402,7 @@ def _load_state() -> dict[str, Any]:
         state = {}
     return {
         key: state[key] if isinstance(state.get(key), dict) else {}
-        for key in ("pulled", "threads", "comments")
+        for key in ("pulled", "threads", "comments", "requests")
     }
 
 
@@ -382,6 +411,7 @@ def _save_state(state: dict[str, Any], moment: datetime) -> None:
     horizons = {
         "threads": moment - timedelta(hours=CONTROL.pending_hours),
         "comments": moment - timedelta(days=CONTROL.comment_remember_days),
+        "requests": moment - timedelta(days=CONTROL.comment_remember_days),
     }
     for kind, horizon in horizons.items():
         for school, seen in list(state[kind].items()):

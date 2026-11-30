@@ -28,6 +28,7 @@ def isolated(monkeypatch, tmp_path):
         "controlbox",
         SimpleNamespace(
             instagram_emulator=emulator,
+            instagram_dms=controlbox.instagram_dms,
             instagram_sessions=controlbox.instagram_sessions,
             notification_recording=controlbox.notification_recording,
         ),
@@ -175,6 +176,39 @@ def test_unread_threads_and_requests_go_to_the_agent_once(monkeypatch, sent, tmp
     )
     pull.run(schools=["berkeley"], now=later)
     assert [body["client_payload"]["sender"] for body in sent] == ["Berkeley Chess Club"]
+
+
+def test_a_seen_request_nobody_answered_goes_to_the_agent_once(monkeypatch, sent, tmp_path):
+    days = controlbox.instagram_dms.max_thread_age_days
+    seen = {"unread": False, "request": True}
+    threads = [
+        {**_thread("wids_ucb"), **seen, "age_days": 4},
+        {**_thread("Handled Request"), **seen, "age_days": 3},
+        {**_thread("old_request"), **seen, "age_days": days + 1},
+        {**_thread("no_age_request"), **seen},
+        {**_thread("Read Thread", unread=False), "age_days": 1},
+    ]
+    _write(
+        tmp_path / "agent",
+        [
+            {
+                "school": "berkeley",
+                "category": "direct_v2_pending",
+                "sender": "Handled Request",
+                "ended": (NOW - timedelta(days=3)).isoformat(),
+            }
+        ],
+    )
+    _inbox(monkeypatch, threads)
+    pull.run(schools=["berkeley"], now=NOW)
+    assert [(b["client_payload"]["category"], b["client_payload"]["sender"]) for b in sent] == [
+        ("direct_v2_pending", "wids_ucb")
+    ]
+
+    # Still waiting a day later (the agent left it unaccepted): never sent again.
+    sent.clear()
+    pull.run(schools=["berkeley"], now=NOW + timedelta(days=1))
+    assert sent == []
 
 
 def test_the_log_keeps_counts_never_names_or_text(monkeypatch, sent, tmp_path):
