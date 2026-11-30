@@ -33,6 +33,7 @@ use uuid::Uuid;
 use crate::api::AppState;
 use crate::api::auth::{AdminUser, DbUser, OptionalUser, User, find_user};
 use crate::api::body::{Body, Extra, Input, Str, check_json_syntax, merge_issues};
+use crate::api::cache_control;
 use crate::api::client_ip::ClientIp;
 use crate::api::errors::ApiError;
 use crate::api::json;
@@ -48,7 +49,7 @@ use crate::constants::{
     MAX_CLUB_NAME_LENGTH, MAX_CLUB_TYPE_LENGTH, MAX_REJECTION_REASON_LENGTH, MAX_SCHOOL_LENGTH,
     MAX_SEARCH_QUERY_LENGTH, MAX_URL_LENGTH,
 };
-use crate::controlbox::RATE_LIMITS;
+use crate::controlbox::{API_CACHE, RATE_LIMITS};
 use crate::db::read_with_retry;
 use crate::revalidation::revalidate_schools;
 use crate::schools::normalize_slug;
@@ -384,7 +385,7 @@ struct DirectoryFilters {
 pub async fn list_clubs(
     State(state): State<AppState>,
     query: QueryParams,
-) -> Result<Json<Paginated<ClubResponse>>, ApiError> {
+) -> Result<Response, ApiError> {
     let (filters, pagination) = directory_query(&query)?;
     let (items, total) = directory(
         &state.db,
@@ -394,7 +395,10 @@ pub async fn list_clubs(
         ClubResponse::from_row,
     )
     .await?;
-    Ok(Json(Paginated::new(items, total, pagination)))
+    Ok(cache_control::shared(
+        Json(Paginated::new(items, total, pagination)),
+        &API_CACHE.public_catalog,
+    ))
 }
 
 #[utoipa::path(
@@ -719,12 +723,12 @@ pub async fn clubs_managed_by(db: &sqlx::PgPool, user_id: Uuid) -> Vec<ClubRespo
 pub async fn get_club_route(
     State(state): State<AppState>,
     path: PathParams,
-) -> Result<Json<ClubResponse>, ApiError> {
+) -> Result<Response, ApiError> {
     let id = club_id(&path)?;
-    get_club(&state.db, id)
+    let club = get_club(&state.db, id)
         .await?
-        .map(Json)
-        .ok_or_else(|| ApiError::not_found(CLUB_NOT_FOUND))
+        .ok_or_else(|| ApiError::not_found(CLUB_NOT_FOUND))?;
+    Ok(cache_control::shared(Json(club), &API_CACHE.public_catalog))
 }
 
 /// `_validate_http_url`: `None` for blank, the stripped URL when it is

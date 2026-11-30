@@ -380,8 +380,12 @@ async fn event_routes_validate_parameters_like_fastapi() {
         serde_json::from_slice::<Value>(&reply.body).unwrap(),
         json!({"detail": [{"type": "missing", "loc": ["query", "school"], "msg": "Field required", "input": null}]})
     );
-    let reply = send(state(None), get("/events/abc"), "testclient").await;
-    assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY);
+    // A refused read of the public catalog is never kept either.
+    for path in ["/events/abc", "/clubs/abc", "/positions/abc"] {
+        let reply = send(state(None), get(path), "testclient").await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{path}");
+        assert!(reply.headers.get(header::CACHE_CONTROL).is_none(), "{path}");
+    }
     let reply = send(
         state(None),
         get("/events/?page_size=0&sort_order=up"),

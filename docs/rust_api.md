@@ -27,9 +27,9 @@ Rust routes behave exactly like FastAPI routes:
 
 Proxied responses get none of these from Rust: Python still adds its own.
 
-The website reaches the API through CloudFront, which keeps any proxied response that says it may, by URL and host, and answers later requests from that copy, signed in or not.
-So only a response that is the same for every visitor (no user, cookie or rate limit changes it) may say so: `cache_control::shared(body, &API_CACHE.<response>)` marks it with its policy in `controlbox/api_cache.json` (today the event stats and the constants).
-Send no `Cache-Control` on any other response: CloudFront keeps none of those.
+The website reaches the API through CloudFront, which keeps any response that says it may, by URL, host and `Authorization` header (`infra/terraform/web`), and answers later requests from that copy: anonymous visitors share one, and a signed-in request never gets a copy made for anyone else.
+So only a response that is the same for every visitor (no user, cookie or rate limit changes it) may say so: `cache_control::shared(body, &API_CACHE.<response>)` marks it with its policy in `controlbox/api_cache.json` (the event stats, the constants and the public catalog: the events feed and event details, the club directory and club details, positions, schools and the site banner).
+Send no `Cache-Control` on any other response, errors included: CloudFront keeps none of those.
 
 ## Porting a router
 

@@ -3,6 +3,7 @@
 
 use axum::Json;
 use axum::extract::State;
+use axum::response::Response;
 use chrono::{DateTime, Months, NaiveDate, Utc};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -11,13 +12,14 @@ use sqlx::postgres::PgRow;
 use utoipa::ToSchema;
 
 use crate::api::AppState;
+use crate::api::cache_control;
 use crate::api::errors::{ApiError, get_or_404};
 use crate::api::json;
 use crate::api::messages::POSITION_NOT_FOUND;
 use crate::api::pagination::{DEFAULT_MAX_ROWS, Pagination};
 use crate::api::validation::{Length, Limits, PathParams, QueryParams, Validator};
 use crate::constants::{MAX_SCHOOL_LENGTH, MAX_SEARCH_QUERY_LENGTH};
-use crate::controlbox::POSITIONS;
+use crate::controlbox::{API_CACHE, POSITIONS};
 use crate::db::read_with_retry;
 use crate::schools::{name_pattern, normalize_slug, school_id_sql};
 use crate::text::sanitize_postgrest_value;
@@ -257,7 +259,7 @@ fn school_lookup(school: &str) -> (Option<String>, Option<String>) {
 pub async fn list_positions(
     State(state): State<AppState>,
     query: QueryParams,
-) -> Result<Json<PositionDirectoryResponse>, ApiError> {
+) -> Result<Response, ApiError> {
     let mut check = Validator::default();
     // FastAPI reports the pagination dependency's problems first.
     let pagination = Pagination::read(&mut check, &query);
@@ -366,14 +368,17 @@ pub async fn list_positions(
         }
     }
     let page = crate::api::pagination::Paginated::new(items, total, pagination);
-    Ok(Json(PositionDirectoryResponse {
-        items: page.items,
-        total: page.total,
-        page: page.page,
-        page_size: page.page_size,
-        total_pages: page.total_pages,
-        latest_added_position: latest,
-    }))
+    Ok(cache_control::shared(
+        Json(PositionDirectoryResponse {
+            items: page.items,
+            total: page.total,
+            page: page.page,
+            page_size: page.page_size,
+            total_pages: page.total_pages,
+            latest_added_position: latest,
+        }),
+        &API_CACHE.public_catalog,
+    ))
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -470,7 +475,7 @@ pub async fn get_position_stats(
 pub async fn get_position(
     State(state): State<AppState>,
     path: PathParams,
-) -> Result<Json<PositionResponse>, ApiError> {
+) -> Result<Response, ApiError> {
     let mut check = Validator::default();
     let id = check.path(&path, "position_id").int(Limits::default());
     check.finish()?;
@@ -479,7 +484,10 @@ pub async fn get_position(
     );
     let row = read_with_retry(|| sqlx::query(&sql).bind(id).fetch_optional(&state.db)).await?;
     let row = get_or_404(row, POSITION_NOT_FOUND)?;
-    Ok(Json(PositionResponse::from_row(&row)?))
+    Ok(cache_control::shared(
+        Json(PositionResponse::from_row(&row)?),
+        &API_CACHE.public_catalog,
+    ))
 }
 
 #[cfg(test)]

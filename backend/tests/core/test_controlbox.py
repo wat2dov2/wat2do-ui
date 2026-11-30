@@ -160,7 +160,7 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.event_discovery.event_without_end_visibility_minutes == 180
     assert controlbox.club_management.initial_render_count == 24
     assert controlbox.discovery_cache.cdn_ttl_seconds == 60
-    assert controlbox.discovery_cache.public_page_stale_while_revalidate_seconds == 600
+    assert controlbox.discovery_cache.cdn_stale_while_revalidate_seconds == 3600
     assert controlbox.event_discovery.initial_render_count == 16
     assert controlbox.event_discovery.preview_event_count == 4
     assert controlbox.event_discovery.highlights.featured_count == 8
@@ -632,13 +632,9 @@ def test_discovery_controls_load_checked_in_feature_sources():
         ("discovery_cache", {"page_concurrency": 0}),
         ("discovery_cache", {"page_concurrency": 9}),
         ("discovery_cache", {"maximum_page_count": 0}),
-        (
-            "discovery_cache",
-            {"snapshot_check_seconds": controlbox.discovery_cache.cdn_ttl_seconds + 1},
-        ),
         ("discovery_cache", {"refresh_interval_seconds": 0}),
-        ("discovery_cache", {"public_page_stale_while_revalidate_seconds": 0}),
-        ("discovery_cache", {"public_page_stale_while_revalidate_seconds": 3601}),
+        ("discovery_cache", {"cdn_stale_while_revalidate_seconds": 0}),
+        ("discovery_cache", {"cdn_stale_while_revalidate_seconds": 3601}),
         ("uploads", {"event_video_max_size_bytes": 0}),
         ("uploads", {"event_video_download_timeout_seconds": 0}),
         ("uploads", {"claim_proof_max_size_bytes": 0}),
@@ -1408,6 +1404,12 @@ def test_api_cache_keeps_stats_briefly_and_constants_for_an_hour() -> None:
     constants = controlbox.api_cache.constants
     assert (constants.max_age_seconds, constants.shared_max_age_seconds) == (3600, 3600)
     assert constants.stale_while_revalidate_seconds == 86400
+
+
+def test_api_cache_keeps_the_public_catalog_a_minute_then_answers_stale_for_an_hour() -> None:
+    catalog = controlbox.api_cache.public_catalog
+    assert (catalog.max_age_seconds, catalog.shared_max_age_seconds) == (0, 60)
+    assert catalog.stale_while_revalidate_seconds == 3600
 
 
 @pytest.mark.parametrize(

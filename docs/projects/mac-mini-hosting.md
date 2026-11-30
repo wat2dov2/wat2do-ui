@@ -14,12 +14,12 @@ The aim is a site that is fast and costs close to nothing: nothing runs all the 
 
 | Piece | Where |
 |---|---|
-| Website | Next on Lambda, built by OpenNext (`frontend/open-next.config.ts`): `wat2do-web-server` (streaming function URL), `wat2do-web-revalidation` (SQS) and `wat2do-web-warmer` (every 5 minutes); CloudFront keeps every page for `cdn_ttl_seconds` per school subdomain, so the server function renders a page about once a minute per school |
+| Website | Next on Lambda, built by OpenNext (`frontend/open-next.config.ts`): `wat2do-web-server` (streaming function URL), `wat2do-web-revalidation` (SQS) and `wat2do-web-warmer` (every 5 minutes); CloudFront keeps every page for `cdn_ttl_seconds` per school subdomain, so the server function renders a page about once a minute per school, and answers the public browse pages from their last copy for `cdn_stale_while_revalidate_seconds` more while it renders the next in the background (`frontend/next.config.ts`) |
 | Static files | `wat2do-web-291667884807/_assets` (`/_next/*` and every top-level entry of `frontend/public`) |
 | Feed snapshots | Next's data cache: entries in `wat2do-web-291667884807/_cache`, tag revalidation times in DynamoDB `wat2do-web-next-tags` |
 | Media | Cloudflare R2 bucket `wat2do-media` (`infra/terraform/web/r2.tf`), keys `<bucket>/<file>`, served at `https://media.wat2do.io/<bucket>/<file>` through Cloudflare's cache (free bandwidth); the API and ingestion write it through `STORAGE_ENDPOINT_URL`, `STORAGE_ACCESS_KEY_ID`, `STORAGE_SECRET_ACCESS_KEY` and `STORAGE_BUCKET_NAME`; old `wat2do.io/media/...` links redirect there |
 | Images | Served as stored (`images.unoptimized`), never resized per view: every poster and raster club logo gets a WebP thumbnail at upload (`<bucket>/<stem>.thumb.webp`, `uploads.json`), which poster frames and small logos show (`frontend/src/shared/utils/media.ts`), below |
-| `/api/*` | CloudFront sends it straight to `api.wat2do.io` without the `/api` prefix, except Next's own `/api/discovery`, `/api/revalidate-events` and `/api/render-instagram-slide` |
+| `/api/*` | CloudFront sends it straight to `api.wat2do.io` without the `/api` prefix, except Next's own `/api/discovery`, `/api/revalidate-events` and `/api/render-instagram-slide`, and keeps only the responses the API marks as the same for every visitor (`backend/controlbox/api_cache.json`), keyed by URL, school host and `Authorization` header |
 | Visitor address | CloudFront sets `X-Wat2Do-Viewer-Ip` and the shared `X-Wat2Do-Origin-Verify` secret on every `/api` request |
 | Edge to the Mac | `cloudflared` tunnel `wat2do-mac` to `http://127.0.0.1:8080` |
 | Router | Caddy on 127.0.0.1:8080 (`infra/mac-mini/Caddyfile`): `api.wat2do.io` to the API on 8000 |
@@ -74,7 +74,7 @@ Server rendering never calls the API on a visitor's behalf (its reads are public
 
 Each school's events, positions, clubs and branding, plus the school directory and the banner, is one `unstable_cache` entry in Next's data cache, shared by every function instance and deployment.
 The backend's notices (`EVENT_FEED_REVALIDATION_URL`, `POST /api/revalidate-events`) mark a snapshot stale; the next read still gets the old copy and rebuilds it through the API in the background, and so does a read of a snapshot older than `refresh_interval_seconds` (`backend/controlbox/discovery_cache.json`).
-CloudFront caches `/api/discovery` for `cdn_ttl_seconds` per school and resource.
+CloudFront caches `/api/discovery` for `cdn_ttl_seconds` per school and resource, then answers from that copy for `cdn_stale_while_revalidate_seconds` more while it fetches the next.
 
 ## Image thumbnails
 
