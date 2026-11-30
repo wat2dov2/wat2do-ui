@@ -1351,6 +1351,18 @@ class IngestionControl(_ControlModel):
     presort_batch_size: int = Field(ge=1, le=100)
     presort_wait_seconds: int = Field(ge=0, le=600)
     presort_timeout_seconds: int = Field(gt=0, le=600)
+    # Once the agent lists or changes an event to come, one call to label_model with no tools
+    # decides its labels (category, flags, campus seasons, promotable, food) for up to
+    # label_batch_size events at once (rust/src/ingestion/labels.rs). A batch goes once it is
+    # full or one of its events has waited label_wait_seconds; unlabelled events are looked
+    # for every label_poll_seconds, and events a call failed on wait label_retry_minutes.
+    labeler_enabled: bool
+    label_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    label_batch_size: int = Field(ge=1, le=50)
+    label_wait_seconds: int = Field(ge=0, le=86400)
+    label_poll_seconds: int = Field(ge=10, le=3600)
+    label_timeout_seconds: int = Field(gt=0, le=1800)
+    label_retry_minutes: int = Field(ge=1, le=1440)
     fetch_lanes: int = Field(ge=1, le=16)
     fetch_impersonate: str = Field(pattern=r"^[a-z0-9_]+$")
     fetch_block_pause_seconds: int = Field(gt=0, le=86400)

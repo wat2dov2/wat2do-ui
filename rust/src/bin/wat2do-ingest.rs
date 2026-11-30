@@ -4,13 +4,14 @@
 //! Notified Instagram posts join the queue when GitHub records them; `enqueue`
 //! adds one by hand. `process` is the Mac's always-on processor, and
 //! `scrape-directories` runs the Haiku directory agents; `install-schedule`
-//! installs both as macOS LaunchAgents.
+//! installs both as macOS LaunchAgents. `label-dry-run` shows what the Sonnet
+//! labeler would decide for recent events without writing anything.
 
 use clap::{Parser, Subcommand};
 use serde::Serialize;
 use wat2do::ingestion::processor::process_queue;
 use wat2do::ingestion::stop::Stop;
-use wat2do::ingestion::{directories, items, post_sweep, schedule};
+use wat2do::ingestion::{directories, items, labels, post_sweep, schedule};
 
 #[derive(Parser)]
 #[command(about = "Turn queued sources into events and positions")]
@@ -41,6 +42,12 @@ enum Command {
     /// Show the post sweep's night pass plan (read only): school order, handles per tier
     /// and the estimated finish, for the window open now or the next one
     SweepNightPlan,
+    /// Label the most recently listed events to come with the Sonnet labeler and print
+    /// each one's labels now and Sonnet's, writing nothing
+    LabelDryRun {
+        #[arg(long, default_value_t = 30)]
+        limit: usize,
+    },
     /// Install both macOS LaunchAgents
     InstallSchedule,
 }
@@ -111,6 +118,14 @@ async fn main() -> anyhow::Result<()> {
             println!(
                 "{}",
                 post_sweep::night_plan_report(&rows, &names, start, end, rate, night.by_school)
+            );
+            Ok(())
+        }
+        Command::LabelDryRun { limit } => {
+            let pool = wat2do::db::connect(1).await?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&labels::dry_run(&pool, limit).await?)?
             );
             Ok(())
         }
