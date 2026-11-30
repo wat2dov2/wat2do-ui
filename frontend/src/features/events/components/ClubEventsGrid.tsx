@@ -19,11 +19,6 @@ interface ClubEventsGridProps {
   initialEvents?: Event[];
 }
 
-/** Shown while the club's events stream in from the server. */
-export function ClubEventsGridSkeleton() {
-  return <EventList events={[]} eventStats={null} isLoading groupByDateSections={false} />;
-}
-
 /**
  * Every event one club has run, past included, as a flat grid.
  *

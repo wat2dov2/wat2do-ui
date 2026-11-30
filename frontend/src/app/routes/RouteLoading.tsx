@@ -3,6 +3,7 @@
 import { lazy, Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { ClubPanelEventTicketsLoading } from "@/features/club-panel/components/ClubPanelEventHeader";
+import { ClubDetailsSkeleton } from "@/features/clubs/components/ClubDetailsSkeleton";
 import { ROUTES } from "@/shared/constants/routes";
 import { Container } from "@/shared/layout/container";
 import { LoadingPage, PageShellLoading } from "@/shared/ui/loading-page";
@@ -38,14 +39,22 @@ const LoginLoading = lazy(async () => {
 });
 /**
  * Shared by native route streaming, lazy route chunks, and auth gates.
- * The events, clubs and positions lists and the event and club pages have
- * their own loading files, so their skeletons ship with their routes and are
- * ready before hydration: a lazy skeleton that is still downloading when the
- * page hydrates is dropped and leaves the screen blank. Until their own
- * loading state streams in, this one draws nothing, so nothing appears only
- * to be replaced.
+ * The events, clubs and positions lists and the event page have their own
+ * loading files, so their skeletons ship with their routes and are ready
+ * before hydration: a lazy skeleton that is still downloading when the page
+ * hydrates is dropped and leaves the screen blank. Until their own loading
+ * state streams in, this one draws nothing, so nothing appears only to be
+ * replaced.
  */
-const OWN_LOADING_ROUTE = /^\/(?:events|clubs|positions|events\/\d+|clubs\/\d+)\/?$/;
+const OWN_LOADING_ROUTE = /^\/(?:events|clubs|positions|events\/\d+)\/?$/;
+/**
+ * A club page draws its own skeleton here too, the one its loading file draws
+ * next, so nothing changes when that one takes over. This state shows first
+ * whenever a club page opens from another part of the site (an event's club
+ * badge) and in the first paint of a club page opened from a link; drawing
+ * nothing there put a blank page between the skeletons.
+ */
+const CLUB_PAGE_ROUTE = /^\/clubs\/\d+\/?$/;
 /** One event's ticket page in the club panel, whose header is known before its data. */
 const CLUB_PANEL_EVENT_ROUTE = /^\/club-panel\/events\/(\d+)\/?$/;
 
@@ -56,6 +65,7 @@ export function RouteLoading() {
   if (pathname === ROUTES.LOGIN) return <Suspense><LoginLoading /></Suspense>;
   if (pathname === ROUTES.ONBOARDING) return <Suspense><OnboardingLoading /></Suspense>;
   if (pathname === ROUTES.PROFILE) return <Suspense><ProfilePageLoading /></Suspense>;
+  if (CLUB_PAGE_ROUTE.test(pathname)) return <ClubDetailsSkeleton />;
   if (OWN_LOADING_ROUTE.test(pathname)) return null;
   if (pathname in PAGE_SHELLS) return <PageShellLoading route={pathname} />;
   const clubPanelEvent = CLUB_PANEL_EVENT_ROUTE.exec(pathname);
