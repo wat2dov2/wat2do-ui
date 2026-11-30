@@ -131,7 +131,9 @@ _ACTING = frozenset(
 # Moves that send a DM, refused outright on a French-language school's account.
 _MESSAGING = frozenset({"reply", "claim"})
 # Moves that only read what is on the device, or never touch it.
-_READING = frozenset({"status", "inbox", "read", "screen", "shot", "milestones", "comments"})
+_READING = frozenset(
+    {"status", "inbox", "read", "latest", "screen", "shot", "milestones", "comments"}
+)
 # How many of the account's newest posts ``ig comments`` reads.
 _COMMENTED_POSTS = 3
 # How far back the daily caps and the per-thread repeats look.
@@ -287,6 +289,12 @@ def read(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     ]
     # Whether its newest dated message is over a week old, known once it is read.
     return {"thread": args.thread, "stale": reader.stale, "messages": messages}
+
+
+def latest(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
+    """Who sent the thread's newest message and when, never its text: the notification
+    pull's look at a thread the inbox shows no time for (``ThreadReader.newest``)."""
+    return {"thread": args.thread, **_reader(device, args.thread).newest(datetime.now(TORONTO))}
 
 
 def claim(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
@@ -1043,6 +1051,7 @@ def _log(entry: dict[str, Any]) -> None:
 
 MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]] = {
     "status": status,
+    "latest": latest,
     "post": post,
     "finish": finish,
     "stories": share_stories,
@@ -1099,7 +1108,16 @@ def parser() -> argparse.ArgumentParser:
         commands.add_parser(name)
     for name in ("shot", "back", "comments"):
         commands.add_parser(name)
-    for name in ("read", "correction", "opt-out", "heart", "accept", "mute", "find-event"):
+    for name in (
+        "read",
+        "latest",
+        "correction",
+        "opt-out",
+        "heart",
+        "accept",
+        "mute",
+        "find-event",
+    ):
         commands.add_parser(name).add_argument("thread")
     answer = commands.add_parser("reply")
     answer.add_argument("thread")
@@ -1187,7 +1205,7 @@ def _move(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
 def _stop_at_a_challenge(device: EmulatorDevice, move: str) -> None:
     """After any move but a plain look, a challenge, an action limit or a login screen
     pauses the account and stops the move, so nothing pushes through it."""
-    if move in _READING - {"read"}:
+    if move in _READING - {"read", "latest"}:
         return
     try:
         shown = device.challenge()

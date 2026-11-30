@@ -1,4 +1,6 @@
+from datetime import datetime, timezone
 from types import SimpleNamespace
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -1089,3 +1091,27 @@ def test_a_post_link_is_read_without_asking_instagram(monkeypatch) -> None:
 def test_a_draft_of_share_links_counts_as_junk_left_by_earlier_reads() -> None:
     assert module._JUNK_DRAFT.fullmatch("https://www.instagram.com/share/BATo-7f3UT")
     assert not module._JUNK_DRAFT.fullmatch("see https://www.instagram.com/share/BATo-7f3UT")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("YESTERDAY 7:55 PM", (2026, 11, 29, 19, 55)),
+        ("1:26 AM", (2026, 11, 30, 1, 26)),
+        ("TODAY 12:05 AM", (2026, 11, 30, 0, 5)),
+        ("SUN 12:30 PM", (2026, 11, 29, 12, 30)),
+        ("WED 9:00 AM", (2026, 11, 25, 9, 0)),
+        ("OCT 6, 8:26 PM", (2026, 10, 6, 20, 26)),
+        ("DEC 6, 8:26 PM", (2025, 12, 6, 20, 26)),
+        ("OCT 6, 2025, 8:26 PM", (2025, 10, 6, 20, 26)),
+        ("Seen Saturday", None),
+    ],
+)
+def test_a_separator_says_when_in_toronto_time(text, expected):
+    # Monday, November 30, 2026, 1:50 AM in Toronto.
+    now = datetime(2026, 11, 30, 6, 50, tzinfo=timezone.utc)
+    when = module.separator_time(text, now)
+    if expected is None:
+        assert when is None
+    else:
+        assert when == datetime(*expected, tzinfo=ZoneInfo("America/Toronto"))

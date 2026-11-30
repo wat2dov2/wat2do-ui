@@ -62,12 +62,30 @@ def sent(monkeypatch):
     return bodies
 
 
-def _inbox(monkeypatch, threads=(), posts=()):
-    reads: list[str] = []
+class _Reads(list):
+    """The schools read, and the threads ``ig latest`` opened."""
 
-    def read(school, account):
+    def __init__(self):
+        super().__init__()
+        self.opened: list[str] = []
+
+
+def _inbox(monkeypatch, threads=(), posts=(), latest=None):
+    """The inbox and comments a read finds; ``latest`` answers ``ig latest`` per thread
+    (by default: our message, no time shown)."""
+    reads = _Reads()
+    opened = reads.opened
+
+    def move(school, name, *args):
+        assert name == "latest"
+        opened.append(args[0])
+        return {"thread": args[0], **(latest or {}).get(args[0], {"from": "us", "at": None})}
+
+    monkeypatch.setattr(pull, "_move", move)
+
+    def read(school, account, since, moment):
         reads.append(school)
-        return list(threads), list(posts)
+        return list(threads), list(posts), pull._recent(school, list(threads), since, moment)
 
     monkeypatch.setattr(pull, "_read", read)
     return reads
@@ -283,7 +301,7 @@ def test_a_failed_dispatch_is_tried_again_next_run(monkeypatch):
 
 
 def test_a_challenge_stops_the_run(monkeypatch, sent):
-    def challenged(school, account):
+    def challenged(school, account, since, moment):
         raise pull.Challenged(school)
 
     monkeypatch.setattr(pull, "_read", challenged)
@@ -301,11 +319,11 @@ def test_a_challenge_stops_the_run(monkeypatch, sent):
 def test_a_failed_read_moves_on_to_the_next_account(monkeypatch, sent):
     calls: list[str] = []
 
-    def flaky(school, account):
+    def flaky(school, account, since, moment):
         calls.append(school)
         if school == "berkeley":
             raise pull.EmulatorError("Instagram did not switch to the account")
-        return [_thread("Club")], []
+        return [_thread("Club")], [], []
 
     monkeypatch.setattr(pull, "_read", flaky)
     lines = {line["school"]: line for line in pull.run(now=NOW)}
@@ -367,7 +385,7 @@ def test_an_inbox_that_fails_once_is_read_again_from_a_fresh_app(monkeypatch, se
         devices.append(_Device())
         return devices[-1]
 
-    def move(school, name):
+    def move(school, name, *args):
         moves.append(name)
         if moves == ["inbox"]:
             raise pull.MoveFailed("ig inbox failed (exit 1)")
@@ -385,7 +403,7 @@ def test_an_inbox_that_fails_once_is_read_again_from_a_fresh_app(monkeypatch, se
 
 
 def test_comments_that_cannot_be_read_never_hide_the_dms(monkeypatch, sent):
-    def move(school, name):
+    def move(school, name, *args):
         if name == "comments":
             raise pull.MoveFailed("ig comments failed (exit 1)")
         return {"threads": [_thread("Berkeley Chess Club")]}
@@ -397,3 +415,97 @@ def test_comments_that_cannot_be_read_never_hide_the_dms(monkeypatch, sent):
     [line] = pull.run(schools=["berkeley"], now=NOW)
     assert line["outcome"] == "read" and line["comments"] is None
     assert [body["client_payload"]["sender"] for body in sent] == ["Berkeley Chess Club"]
+
+
+def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sent, tmp_path):
+    # 2026-11-30: Tony reads DMs on his phone, so a message nobody answered shows as read.
+    hour = 1 / 24
+    threads = [
+        _thread("Unread Club"),
+        {**_thread("Read On Phone", unread=False), "age_days": 1 * hour},
+        {**_thread("We Answered", unread=False), "age_days": 1 * hour, "ours_last": True},
+        {**_thread("Active Club", unread=False), "age_days": None},
+        {**_thread("Agent Looked", unread=False), "age_days": 2 * hour},
+        {**_thread("Quiet Club", unread=False), "age_days": None},
+        {**_thread("Old Club", unread=False), "age_days": 6 * hour},
+        {**_thread("Older Club", unread=False), "age_days": None},
+    ]
+    _write(
+        tmp_path / "agent",
+        [
+            {
+                "school": "berkeley",
+                "category": "direct_v2_text",
+                "sender": "Agent Looked",
+                "report": {"case": "J"},
+                "ended": (NOW - timedelta(hours=1)).isoformat(),
+            }
+        ],
+    )
+    latest = {
+        "Active Club": {"from": "them", "at": (NOW - timedelta(hours=3)).isoformat()},
+        "Quiet Club": {"from": "us", "at": (NOW - timedelta(hours=2)).isoformat()},
+    }
+    reads = _inbox(monkeypatch, threads, latest=latest)
+    [line] = pull.run(schools=["berkeley"], now=NOW)
+
+    assert [body["client_payload"]["sender"] for body in sent] == [
+        "Unread Club",
+        "Read On Phone",
+        "Active Club",
+    ]
+    # The walk stopped at the first row older than the window (4 h 15 min on a first run).
+    assert reads.opened == ["Active Club", "Quiet Club"]
+    assert (line["recent"], line["dispatched"]) == (3, 3)
+
+    # The next run looks back to this one: what it sent is not sent again.
+    sent.clear()
+    later = [{**thread, "age_days": (thread.get("age_days") or 0) + 4 * hour} for thread in threads]
+    _inbox(monkeypatch, later[1:], latest=latest)
+    pull.run(schools=["berkeley"], now=NOW + timedelta(hours=4))
+    assert "Read On Phone" not in [body["client_payload"]["sender"] for body in sent]
+
+
+def test_the_window_reaches_back_to_the_last_run_with_an_overlap():
+    control = pull.CONTROL
+    first = pull._window_start(None, NOW)
+    assert first == NOW - timedelta(hours=control.recent_first_hours)
+    last = NOW - timedelta(hours=4)
+    assert pull._window_start(last, NOW) == last - timedelta(minutes=control.recent_overlap_minutes)
+    long_ago = NOW - timedelta(days=3)
+    assert pull._window_start(long_ago, NOW) == NOW - timedelta(hours=control.recent_max_hours)
+
+
+def test_threads_are_opened_at_most_the_cap_and_a_failed_open_is_skipped(monkeypatch, sent):
+    monkeypatch.setattr(
+        pull, "CONTROL", pull.CONTROL.model_copy(update={"recent_opens_per_account": 2})
+    )
+    threads = [{**_thread(name, unread=False), "age_days": None} for name in "ABC"]
+    calls: list[str] = []
+
+    def move(school, name, *args):
+        calls.append(args[0])
+        if args[0] == "A":
+            raise pull.MoveFailed("ig latest failed (exit 1)")
+        return {"from": "them", "at": None}
+
+    monkeypatch.setattr(pull, "_move", move)
+    found = pull._recent("berkeley", threads, NOW - timedelta(hours=4), NOW)
+    assert calls == ["A", "B"]
+    assert [(t["name"], t["at"]) for t in found] == [("B", NOW - timedelta(hours=4))]
+
+
+def test_the_pulls_own_look_at_a_thread_is_not_handling_it(tmp_path):
+    _write(
+        tmp_path / "sittings",
+        [
+            {
+                "school": "berkeley",
+                "move": "latest",
+                "thread": "Club",
+                "ok": True,
+                "ended": NOW.isoformat(),
+            }
+        ],
+    )
+    assert pull._handled("berkeley", NOW)["threads"] == {}

@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -85,6 +87,15 @@ _PROFILE_USERNAME = re.compile(r"^action_bar_title$")
 # Full-width separators between messages, such as "MON 11:36 PM", "SEP 21, 5:53 PM" or
 # just "11:26 PM" for today.
 _TIMESTAMP = re.compile(r"^(?:(?:[A-Z]{3}|TODAY|YESTERDAY)\b.*)?\d{1,2}:\d{2}\s?[AP]M$")
+# A separator's parts: an optional day ("YESTERDAY", "MON", "OCT 6," or "OCT 6, 2025,")
+# and the time. The emulator's clock is Toronto time.
+_SEPARATOR_PARTS = re.compile(
+    r"^(?:(?P<day>TODAY|YESTERDAY|[A-Z]{3})(?: (?P<date>\d{1,2})(?:, (?P<year>\d{4}))?,?)? )?"
+    r"(?P<hour>\d{1,2}):(?P<minute>\d{2})\s?(?P<half>[AP]M)$"
+)
+_WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+_MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+_DEVICE_ZONE = ZoneInfo("America/Toronto")
 # Instagram names the weekday for the last week and the date ("OCT 6, 8:26 PM") before it.
 _OLDER_THAN_A_WEEK = re.compile(r"^[A-Z]{3} \d{1,2},")
 # The last rows of the profile card at the top of a thread, when it is scrolled into view.
@@ -181,6 +192,22 @@ class ThreadReader:
             }
             for message in messages
         ]
+
+    def newest(self, now: datetime) -> dict[str, Any]:
+        """Who sent the thread's newest message (``them``, ``us`` or None for none) and
+        when its newest separator says it was (ISO, or None when none shows), from its
+        newest screen only: how the notification pull tells a thread someone already read
+        on a phone still has a message from the last few hours (Tony, 2026-11-30)."""
+        nodes = self.open_thread()
+        messages = _messages(nodes)
+        message_list = next(node for node in nodes if node.resource_id == "message_list")
+        separators = [node for node in nodes if _is_separator(node, message_list)]
+        newest = max(separators, key=lambda node: node.bounds[1], default=None)
+        at = None if newest is None else separator_time(newest.text, now)
+        return {
+            "from": messages[-1]["from"] if messages else None,
+            "at": None if at is None else at.isoformat(),
+        }
 
     def send_reply(self, text: str) -> None:
         """Send ``text`` in the thread, typed at a person's pace and confirmed first.
@@ -847,6 +874,38 @@ def _newest_message_is_old(nodes: list[Node]) -> bool:
     separators = [node for node in nodes if _is_separator(node, message_list)]
     newest = max(separators, key=lambda node: node.bounds[1], default=None)
     return newest is not None and bool(_OLDER_THAN_A_WEEK.match(newest.text))
+
+
+def separator_time(text: str, now: datetime) -> datetime | None:
+    """When a thread's separator ("11:26 PM", "YESTERDAY 7:55 PM", "MON 11:36 PM",
+    "OCT 6, 8:26 PM") says, in the emulator's Toronto time; None when it reads otherwise."""
+    match = _SEPARATOR_PARTS.match(text.strip().upper())
+    if match is None:
+        return None
+    today = now.astimezone(_DEVICE_ZONE).date()
+    day, number, year = match["day"], match["date"], match["year"]
+    when: date
+    if day in (None, "TODAY"):
+        when = today
+    elif day == "YESTERDAY":
+        when = today - timedelta(days=1)
+    elif number is None and day in _WEEKDAYS:
+        when = today - timedelta(days=(today.weekday() - _WEEKDAYS.index(day)) % 7 or 7)
+    elif number is not None and day in _MONTHS:
+        try:
+            when = date(int(year or today.year), _MONTHS.index(day) + 1, int(number))
+        except ValueError:
+            return None
+        if year is None and when > today:
+            when = when.replace(year=when.year - 1)
+    else:
+        return None
+    hour = int(match["hour"]) % 12 + (12 if match["half"] == "PM" else 0)
+    if hour > 23 or int(match["minute"]) > 59:
+        return None
+    return datetime(
+        when.year, when.month, when.day, hour, int(match["minute"]), tzinfo=_DEVICE_ZONE
+    )
 
 
 def _is_separator(node: Node, message_list: Node) -> bool:

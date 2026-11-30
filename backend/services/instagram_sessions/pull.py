@@ -15,8 +15,17 @@ recorder sends for a push (``notification_dispatch.agent_payload``), so it goes 
 the "Handle notification" workflow, one run at a time on the emulator's runner, and is
 reran like any other when it fails.
 
-Only the unread flag says a thread is new: ``ours_last`` and ``age_days`` are unreliable
-on threads already read. A message request is the exception: seen is not answered, so a
+The unread flag is not the only sign of a new message: Tony reads DMs on his phone too,
+so a message nobody answered can show as read (2026-11-30: "the agent should look at the
+past 4 hours of messages, even if they were answered, not unread, or already read").
+So each run also walks the top of both lists, newest first, back to the account's last
+run (``recent_overlap_minutes`` earlier, at most ``recent_max_hours``, else
+``recent_first_hours``). A row whose preview is their message gives its age; a row that
+shows only who is active is opened (``ig latest``, at most ``recent_opens_per_account``) to
+see who wrote last and when. The walk stops at the first row older than that. Each read
+thread whose newest message is theirs and inside it goes to the agent, unless the agent
+ran on it, or a dispatch went out for it, at or after that message; a thread we already
+answered ends there with nothing to do. A message request is the exception: seen is not answered, so a
 request without the flag that the agent never handled goes to it once while it is recent. A thread is not dispatched again while an earlier dispatch is on
 its way or within ``thread_repeat_hours`` of the pull, the agent (its reports) or a move
 (the sittings' step log) last touching it; a comment is dispatched once. Accounts the
@@ -134,8 +143,9 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
     school = line["school"]
     account = school_account_username(school)
     started = time.monotonic()
+    since = _window_start(_stamp(state["pulled"].get(school)), moment)
     try:
-        threads, posts = _read(school, account)
+        threads, posts, recent = _read(school, account, since, moment)
     except Challenged:
         return {**line, "outcome": "challenge", "seconds": round(time.monotonic() - started)}
     except (EmulatorError, MoveFailed, subprocess.SubprocessError, ValueError) as exc:
@@ -147,7 +157,7 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
             "seconds": round(time.monotonic() - started),
         }
     state["pulled"][school] = moment.isoformat()
-    found = _due(school, threads, posts or [], state, moment)
+    found = _due(school, threads, posts or [], state, moment, recent)
     sent, failed = _send(account, found["dispatch"], state, school, moment)
     _save_state(state, moment)
     return {
@@ -160,6 +170,7 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
         if posts is None
         else sum(len(post.get("comments") or ()) for post in posts),
         "already_handled": found["already_handled"],
+        "recent": len(recent),
         "dispatched": sent,
         "dispatch_failed": failed,
         "left_for_next_run": found["left"],
@@ -167,10 +178,13 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
     }
 
 
-def _read(school: str, account: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]] | None]:
-    """The account's inbox threads and its newest posts' comments (None when they could
-    not be read: a post that will not open never hides the DMs), read in one hold of the
-    emulator (the worker stops its follows between profiles for it)."""
+def _read(
+    school: str, account: str, since: datetime, moment: datetime
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]] | None, list[dict[str, Any]]]:
+    """The account's inbox threads, its newest posts' comments (None when they could
+    not be read: a post that will not open never hides the DMs) and its read threads
+    with their message since ``since`` (``_recent``), read in one hold of the emulator
+    (the worker stops its follows between profiles for it)."""
     with notification.waiting_for_emulator(), exclusive():
         device = EmulatorDevice()
         device.wake()
@@ -185,6 +199,8 @@ def _read(school: str, account: str) -> tuple[list[dict[str, Any]], list[dict[st
         # Each move starts its own screen reader; only one may be connected at a time.
         device.release_screen()
         threads = _inbox(device, school, user)
+        recent = _recent(school, threads, since, moment)
+        _stop_at_a_challenge(device, school)
         posts: list[dict[str, Any]] | None
         try:
             posts = _move(school, "comments")["posts"]
@@ -193,7 +209,58 @@ def _read(school: str, account: str) -> tuple[list[dict[str, Any]], list[dict[st
             log.warning("Could not read the comments of %s", account)
             posts = None
         _stop_at_a_challenge(device, school)
-    return threads, posts
+    return threads, posts, recent
+
+
+def _window_start(pulled: datetime | None, moment: datetime) -> datetime:
+    """Where the walk back through the inbox stops: the account's last run, with an
+    overlap, never further back than ``recent_max_hours``."""
+    if pulled is None:
+        return moment - timedelta(hours=CONTROL.recent_first_hours)
+    start = pulled - timedelta(minutes=CONTROL.recent_overlap_minutes)
+    return max(start, moment - timedelta(hours=CONTROL.recent_max_hours))
+
+
+def _recent(
+    school: str, threads: list[dict[str, Any]], since: datetime, moment: datetime
+) -> list[dict[str, Any]]:
+    """The read threads (the unread ones go to the agent anyway) whose newest message is
+    theirs and came at ``since`` or later: ``name``, ``request`` and ``at``.
+
+    Each list (inbox, requests) is newest first, so its walk stops at the first row
+    older than ``since``. A row whose preview is a message gives its age; ours ends
+    nothing but is skipped. A row showing only who is active is opened with ``ig latest``,
+    at most ``recent_opens_per_account`` times a run; a thread it cannot open is skipped.
+    """
+    found: list[dict[str, Any]] = []
+    opens = 0
+    for request in (False, True):
+        for thread in threads:
+            if bool(thread.get("request")) != request or not thread.get("name"):
+                continue
+            name = str(thread["name"])
+            if thread.get("unread"):
+                continue
+            age = thread.get("age_days")
+            if isinstance(age, (int, float)):
+                at: datetime | None = moment - timedelta(days=age)
+                theirs = not thread.get("ours_last")
+            else:
+                if opens >= CONTROL.recent_opens_per_account:
+                    break
+                opens += 1
+                try:
+                    newest = _move(school, "latest", name)
+                except MoveFailed:
+                    log.warning("Could not open a thread of %s to see its newest message", school)
+                    continue
+                at = _stamp(newest.get("at"))
+                theirs = newest.get("from") == "them"
+            if at is not None and at < since:
+                break
+            if theirs:
+                found.append({"name": name, "request": request, "at": at or since})
+    return found
 
 
 def _inbox(device: EmulatorDevice, school: str, user: int) -> list[dict[str, Any]]:
@@ -217,10 +284,10 @@ def _stop_at_a_challenge(device: EmulatorDevice, school: str) -> None:
         raise Challenged(school)
 
 
-def _move(school: str, move: str) -> dict[str, Any]:
+def _move(school: str, move: str, *args: str) -> dict[str, Any]:
     """Run one ``ig`` move for the school under this process's hold of the emulator."""
     completed = subprocess.run(
-        [sys.executable, "-m", "services.instagram_sessions.moves", move],
+        [sys.executable, "-m", "services.instagram_sessions.moves", move, *args],
         cwd=BACKEND_DIR,
         env={**os.environ, "WAT2DO_SITTING_SCHOOL": school, EMULATOR_HELD: "1"},
         capture_output=True,
@@ -241,9 +308,11 @@ def _due(
     posts: list[dict[str, Any]],
     state: dict[str, Any],
     moment: datetime,
+    recent: Iterable[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """What to dispatch: (category, sender, keys) per unread thread or request, then per
-    author of new comments, at most ``dispatches_per_account``."""
+    read thread with a recent message of theirs the agent has not looked at since
+    (``_recent``), then per author of new comments, at most ``dispatches_per_account``."""
     handled = _handled(school, moment)
     dispatched = state["threads"].setdefault(school, {})
     remembered = state["comments"].setdefault(school, {})
@@ -262,6 +331,15 @@ def _due(
             already += 1
             continue
         found.append((REQUEST if thread.get("request") else MESSAGE, name, (name,)))
+    for thread in recent:
+        name = thread["name"]
+        if any(name == sender for _category, sender, _keys in found):
+            continue
+        looked = [_stamp(dispatched.get(name)), handled["threads"].get(name)]
+        if any(stamp is not None and stamp >= thread["at"] for stamp in looked):
+            already += 1
+            continue
+        found.append((REQUEST if thread["request"] else MESSAGE, name, (name,)))
     by_author: dict[str, list[str]] = {}
     for post in posts:
         for comment in post.get("comments") or ():
@@ -331,6 +409,9 @@ def _handled(school: str, moment: datetime) -> dict[str, dict[str, datetime]]:
     for entry in _entries(SITTING_LOG, pending_since):
         ended = _stamp(entry.get("ended"))
         if entry.get("school") != school or not entry.get("thread") or ended is None:
+            continue
+        # The pull's own look at a thread's newest message is not handling it.
+        if entry.get("move") == "latest":
             continue
         name = str(entry["thread"])
         threads[name] = max(ended, threads.get(name, ended))

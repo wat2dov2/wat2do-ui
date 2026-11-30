@@ -9,5 +9,9 @@
   "thread_repeat_hours": 4,
   "pending_hours": 24,
   "comment_remember_days": 14,
+  "recent_overlap_minutes": 15,
+  "recent_first_hours": 4.25,
+  "recent_max_hours": 12,
+  "recent_opens_per_account": 5,
   "launch_agent_timeout_seconds": 30
 }
