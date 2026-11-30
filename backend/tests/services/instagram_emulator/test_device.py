@@ -5,6 +5,7 @@ import random
 import re
 import subprocess
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import pytest
 from PIL import Image, ImageDraw
@@ -243,6 +244,46 @@ def test_typing_sends_one_escaped_character_at_a_time() -> None:
     commands = []
     _device([(0, "")] * 6, commands).type_text("a b'&")
     assert [command[-1] for command in commands] == ["a", "%s", "b", "\\'", "\\&"]
+
+
+def test_typing_waits_a_random_human_pause_before_every_character() -> None:
+    # Tony (2026-10-20, 2026-11-28): every keystroke on Instagram is spaced 200-500 ms
+    # apart at random, so typing never looks like a bot.
+    control = module.CONTROL
+    assert control.keystroke_delay_min_seconds >= 0.2
+    assert control.keystroke_delay_max_seconds >= 0.5
+    pauses: list[float] = []
+    commands: list[list[str]] = []
+
+    def run(command, **_kwargs):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    device = module.EmulatorDevice(
+        run=run, sleep=pauses.append, rng=random.Random(4), reader=_Reader([])
+    )
+    device.type_text("hey there")
+    assert len(commands) == len(pauses) == len("hey there")
+    assert all(
+        control.keystroke_delay_min_seconds <= pause <= control.keystroke_delay_max_seconds
+        for pause in pauses
+    )
+    assert len(set(pauses)) > 1
+
+
+def test_nothing_types_a_whole_string_at_once() -> None:
+    # set_text puts a whole string in a field at once; only paced typing may enter text.
+    backend = Path(module.__file__).resolve().parents[2]
+    callers = [
+        str(path.relative_to(backend))
+        for folder in ("services", "jobs")
+        for path in (backend / folder).rglob("*.py")
+        if ".set_text(" in path.read_text(encoding="utf-8")
+        or re.search(
+            r"[\"']input[\"'],\s*[\"']text[\"'],\s*+(?!escaped)", path.read_text(encoding="utf-8")
+        )
+    ]
+    assert callers == []
 
 
 def test_scrolling_drags_the_way_the_content_should_move() -> None:
