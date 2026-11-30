@@ -212,6 +212,9 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.ingestion.presort_enabled is True
     assert controlbox.ingestion.presort_model == "claude-haiku-5-5"
     assert controlbox.ingestion.presort_batch_size == 20
+    assert controlbox.ingestion.labeler_enabled is True
+    assert controlbox.ingestion.label_model == "claude-sonnet-5-5"
+    assert controlbox.ingestion.label_batch_size == 15
     assert controlbox.ingestion.directory_scrape_interval_seconds == 43200
     assert controlbox.ingestion.fetch_lanes == 8
     assert controlbox.ingestion.directory_agents == 4

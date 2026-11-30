@@ -15,6 +15,7 @@ use super::agent::ingest;
 use super::club_directories::queue;
 use super::fetch::GridPost;
 use super::items::Item;
+use super::labels::{Labels, Pick, read_events, save};
 use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sightings};
 use super::presort::{Batches, Verdict, settle};
 use super::title_svgs::{Checked, featured_to_draw};
@@ -778,4 +779,155 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     );
     let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
     assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 2]);
+}
+
+#[tokio::test]
+async fn the_labeler_labels_listed_events_to_come_until_the_agent_writes_them_again() {
+    let Some(db) = database() else { return };
+    let (school, _) = school(&db).await;
+    // Listed by ingestion and to come; submitted; already over; ingestion's but cancelled.
+    let mut events = Vec::new();
+    for (source, starts_in, cancelled) in [
+        ("instagram_scraper", "2 days", false),
+        ("instagram_scraper", "1 day", false),
+        ("submission", "1 day", false),
+        ("directory", "-3 days", false),
+        ("instagram_scraper", "1 day", true),
+    ] {
+        let id: i32 = sqlx::query_scalar(
+            "INSERT INTO public.events (title, location, club, school_id, source_url, price, \
+                 ingestion_source, cancelled, category, competition, food) \
+             VALUES ('Games Night', 'SLC', 'Games Club', $1, $2, 0, $3, $4, 'Business', true, \
+                 '[\"Pizza\"]') RETURNING id",
+        )
+        .bind(school)
+        .bind(instagram_post())
+        .bind(source)
+        .bind(cancelled)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO public.event_dates (event_id, dtstart_utc, dtend_utc) \
+             VALUES ($1, now() + $2::interval, now() + $2::interval + interval '2 hours')",
+        )
+        .bind(id)
+        .bind(starts_in)
+        .execute(&db)
+        .await
+        .unwrap();
+        events.push(id);
+    }
+    let due = |except: Vec<i32>| {
+        let db = db.clone();
+        let events = events.clone();
+        async move {
+            read_events(&db, Pick::Due { except: &except }, 10_000)
+                .await
+                .unwrap()
+                .into_iter()
+                .filter(|event| events.contains(&event.id))
+                .collect::<Vec<_>>()
+        }
+    };
+    let waiting = due(vec![]).await;
+    // Soonest first, and only ingestion's listings to come.
+    assert_eq!(
+        waiting.iter().map(|event| event.id).collect::<Vec<_>>(),
+        [events[1], events[0]]
+    );
+    assert!(
+        due(vec![events[1]])
+            .await
+            .iter()
+            .all(|event| event.id != events[1])
+    );
+
+    let labels = Labels {
+        category: Some("Games & Recreation".into()),
+        competition: Some(false),
+        employers_on_campus: Some(false),
+        free_food_on_campus: Some(true),
+        sports_game: None,
+        campus_season_ids: Some(vec![]),
+        promotable: Some(true),
+        food: json!(["Pizza"]),
+    };
+    // The agent changed the text after it was read, so the labels wait for the next pass.
+    sqlx::query("UPDATE public.events SET title = 'Board Games Night' WHERE id = $1")
+        .bind(events[0])
+        .execute(&db)
+        .await
+        .unwrap();
+    assert!(!save(&db, &waiting[1], &labels).await.unwrap());
+    assert!(save(&db, &waiting[0], &labels).await.unwrap());
+    let (category, competition, labelled): (String, bool, bool) = sqlx::query_as(
+        "SELECT category, competition, labelled_at IS NOT NULL FROM public.events WHERE id = $1",
+    )
+    .bind(events[1])
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        (category.as_str(), competition, labelled),
+        ("Games & Recreation", false, true)
+    );
+    assert_eq!(
+        due(vec![])
+            .await
+            .iter()
+            .map(|event| event.id)
+            .collect::<Vec<_>>(),
+        [events[0]]
+    );
+
+    // An owner's write keeps the labels; the agent writing the event again clears them.
+    let labelled_at = |id: i32| {
+        let db = db.clone();
+        async move {
+            sqlx::query_scalar::<_, bool>(
+                "SELECT labelled_at IS NOT NULL FROM public.events WHERE id = $1",
+            )
+            .bind(id)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        }
+    };
+    sqlx::query("UPDATE public.events SET map_location = 'Student Life Centre' WHERE id = $1")
+        .bind(events[1])
+        .execute(&db)
+        .await
+        .unwrap();
+    assert!(labelled_at(events[1]).await);
+    let mut transaction = db.begin().await.unwrap();
+    // The test schema comes from a baseline without privileges, so the agent gets
+    // its production grants here; the rollback below takes them away.
+    for statement in [
+        "GRANT SELECT, INSERT, UPDATE, DELETE ON public.events, public.event_dates \
+         TO wat2do_ingest_agent",
+        "SET LOCAL ROLE wat2do_ingest_agent",
+    ] {
+        sqlx::query(statement)
+            .execute(&mut *transaction)
+            .await
+            .unwrap();
+    }
+    sqlx::query("UPDATE public.events SET category = 'Business' WHERE id = $1")
+        .bind(events[1])
+        .execute(&mut *transaction)
+        .await
+        .unwrap();
+    sqlx::query("RESET ROLE")
+        .execute(&mut *transaction)
+        .await
+        .unwrap();
+    let unlabelled: bool =
+        sqlx::query_scalar("SELECT labelled_at IS NULL FROM public.events WHERE id = $1")
+            .bind(events[1])
+            .fetch_one(&mut *transaction)
+            .await
+            .unwrap();
+    transaction.rollback().await.unwrap();
+    assert!(unlabelled);
 }

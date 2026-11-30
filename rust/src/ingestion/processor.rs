@@ -7,7 +7,8 @@
 //! row; one more lane reads, logged out, the Instagram profile of each club that
 //! still needs a logo or a real name, and the post sweep's lanes read every followed
 //! club's profile for new posts (`post_sweep`). A Postgres notification wakes them as soon
-//! as a row is added or changes; with nothing waiting they sleep.
+//! as a row is added or changes; with nothing waiting they sleep. Beside them the
+//! labeler (`labels`) has Sonnet decide the labels of the events the agents list.
 //!
 //! When Claude is unavailable (its usage limit turned a run away, or
 //! `agent_failure_streak` runs in a row failed), the row goes back without
@@ -35,7 +36,7 @@ use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
 use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
-use super::{agent, changes, notify, state_directory};
+use super::{agent, changes, labels, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
 use crate::controlbox::INGESTION;
 
@@ -631,6 +632,12 @@ pub async fn process_queue(
         tasks.extend(lanes(Lane::ClubLogos, 1));
         // Every lane the sweep may grow to; those past its current count wait.
         tasks.extend((0..post_sweep::MAX_LANES).flat_map(|lane| lanes(Lane::PostSweep(lane), 1)));
+        if INGESTION.labeler_enabled {
+            tasks.push(tokio::spawn(labels::run(
+                processor.pool.clone(),
+                stopping.clone(),
+            )));
+        }
         for task in tasks {
             task.await?;
         }
