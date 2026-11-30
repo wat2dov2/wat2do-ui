@@ -70,4 +70,4 @@ USER wat2do
 EXPOSE 8000
 
 # PID 1: serves port 8000, runs uvicorn on loopback, and exits when it exits.
-CMD ["wat2do-api", "serve"]
+CMD ["wat2do-api", "serve", "--host", "0.0.0.0"]

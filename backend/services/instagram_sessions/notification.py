@@ -219,7 +219,11 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
             tools=("Bash", "Read"),
             allowed_tools=("Bash(ig:*)", "Read(./**)"),
             schema=REPORT_SCHEMA,
-            timeout=(SESSIONS.sweep_timeout_minutes if sweeping else SESSIONS.notification_timeout_minutes)
+            timeout=(
+                SESSIONS.sweep_timeout_minutes
+                if sweeping
+                else SESSIONS.notification_timeout_minutes
+            )
             * 60,
             env=environment,
         )

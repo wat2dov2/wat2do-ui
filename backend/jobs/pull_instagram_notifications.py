@@ -38,8 +38,7 @@ def launch_agent_payload() -> dict:
         # launchd's bare PATH has no gh (the dispatches) or adb (the emulator).
         "EnvironmentVariables": {"PATH": CLAUDE_CODE_PATH},
         "StartCalendarInterval": [
-            {"Hour": hour, "Minute": CONTROL.minute}
-            for hour in CONTROL.schedule_hours
+            {"Hour": hour, "Minute": CONTROL.minute} for hour in CONTROL.schedule_hours
         ],
         # Standard, not Background: it drives the emulator, which a Background job starves.
         "ProcessType": "Standard",
