@@ -126,7 +126,7 @@ def test_rejecting_creates_nothing_and_decisions_on_settled_rows_are_skipped(sb,
     outcomes = module.decide([(rejected, "rejected"), (settled, "approved")], decided_by="admin-1")
 
     assert outcomes == {"approved": 0, "rejected": 1}
-    sb.or_.assert_any_call(module._UNDECIDED)
+    sb.or_.assert_any_call(module._DECIDABLE)
     assert "club_id" not in sb.update.call_args.args[0]
 
 
@@ -160,9 +160,8 @@ def test_rejecting_an_account_found_already_followed_rejects_it(sb, monkeypatch)
 
 
 def test_only_pending_rows_and_followed_ones_never_decided_wait_for_the_scorer():
-    assert module._UNDECIDED == (
-        "status.eq.pending,and(status.eq.followed,scored_at.is.null,source.neq.club)"
-    )
+    # The score is stored before the decision, so deciding never asks for scored_at null.
+    assert module._DECIDABLE == "status.eq.pending,and(status.eq.followed,source.neq.club)"
 
 
 def test_a_read_profile_and_its_score_are_stored(sb):
@@ -348,7 +347,7 @@ def test_scoring_takes_an_equal_share_of_each_schools_oldest_accounts(sb, monkey
     rows = module.unscored(10)
 
     assert [(row["handle"], row["school"]) for row in rows] == [("a", "ubc"), ("b", "mit")]
-    sb.or_.assert_any_call(module._UNDECIDED)
+    sb.or_.assert_any_call(module._DECIDABLE)
     sb.eq.assert_any_call("school_id", 1)
     sb.eq.assert_any_call("school_id", 2)
     assert [call.args[0] for call in sb.limit.call_args_list] == [5, 5]

@@ -250,11 +250,12 @@ def reject_gone(candidate_id: str) -> None:
     ).eq("id", candidate_id).eq("status", FOLLOW_CANDIDATE_APPROVED).execute()
 
 
-# Rows the scorer has yet to decide: pending, or followed with no approval behind them
-# (a club's own account is followed because it is the club's, so it is not asked about).
-_UNDECIDED = (
+# Rows the scorer decides: pending, or followed with no approval behind them (a club's
+# own account is followed because it is the club's, so it is never asked about). Only
+# unscored ones are sent to it; the decision lands after the score is stored.
+_DECIDABLE = (
     f"status.eq.{FOLLOW_CANDIDATE_PENDING},"
-    f"and(status.eq.{FOLLOW_CANDIDATE_FOLLOWED},scored_at.is.null,source.neq.{FOLLOW_SOURCE_CLUB})"
+    f"and(status.eq.{FOLLOW_CANDIDATE_FOLLOWED},source.neq.{FOLLOW_SOURCE_CLUB})"
 )
 
 
@@ -266,7 +267,7 @@ def _undecided_rows(ids: list[UUID]) -> dict[str, dict]:
         .table(INSTAGRAM_FOLLOW_CANDIDATES)
         .select(_SELECT)
         .in_("id", [str(candidate_id) for candidate_id in ids])
-        .or_(_UNDECIDED)
+        .or_(_DECIDABLE)
         .execute()
     )
     return {row["id"]: school_service.with_school_slug(row) for row in response.data or []}
@@ -312,7 +313,7 @@ def unscored(limit: int) -> list[dict[str, Any]]:
             get_sb()
             .table(INSTAGRAM_FOLLOW_CANDIDATES)
             .select(_SELECT)
-            .or_(_UNDECIDED)
+            .or_(_DECIDABLE)
             .eq("school_id", school_id)
             .is_("scored_at", "null")
             .order("created_at")
