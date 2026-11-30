@@ -454,7 +454,8 @@ fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
     seen
 }
 
-/// Every handle a school that is not hidden follows that is due a read, each with one of
+/// Every handle a school that is not hidden follows that is due a read (never one of a
+/// club that asked to be left out, `instagram_excluded_clubs.asked_by_club`), each with one of
 /// its schools (the first to follow it). Within a school, never read first (newest follows
 /// first), then the most overdue; the schools share the reads in proportion to how many
 /// handles each has due, so a school whose clubs were all read before is not held behind
@@ -467,6 +468,8 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
            FROM public.instagram_follow_candidates AS f \
            JOIN public.schools AS s ON s.id = f.school_id \
            WHERE f.status = 'followed' AND NOT s.hidden \
+             AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x \
+               WHERE x.asked_by_club AND x.ig_handle = lower(f.handle)) \
            ORDER BY f.handle, f.followed_at NULLS LAST, s.slug \
          ), due AS ( \
            SELECT f.handle, f.school, r.read_at, r.newest_post_at, r.due_at, \
@@ -490,7 +493,8 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 }
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
-/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every followed handle not
+/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every followed handle (but
+/// a club that asked to be left out) not
 /// read since `$1` is due (a page that did not render waits for its retry), plus anything
 /// the day's schedule has due. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
@@ -508,6 +512,8 @@ WITH audience AS (
   JOIN public.schools AS s ON s.id = f.school_id
   LEFT JOIN audience ON audience.school_id = s.id
   WHERE f.status = 'followed' AND NOT s.hidden
+    AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x
+      WHERE x.asked_by_club AND x.ig_handle = lower(f.handle))
 ), followed AS (
   SELECT handle,
     (array_agg(slug ORDER BY followed_at NULLS LAST, slug))[1] AS school,

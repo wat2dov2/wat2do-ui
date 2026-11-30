@@ -478,9 +478,22 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
     // Followed by both schools: read once, for the school that followed it first.
     follow(&db, second, &handle("shared"), "followed", 30).await;
     follow(&db, first, &handle("shared"), "followed", 2).await;
-    // Not listed: only pending, or only a hidden school's.
+    // Not listed: only pending, only a hidden school's, or a club that asked to be left
+    // out. One kept out of carousels by our own rule (Hillel) is still read.
     follow(&db, first, &handle("pending"), "pending", 0).await;
     follow(&db, hidden, &handle("hidden"), "followed", 0).await;
+    follow(&db, first, &handle("asked"), "followed", 0).await;
+    follow(&db, third, &handle("ruled"), "followed", 20).await;
+    for (name, asked) in [("asked", true), ("ruled", false)] {
+        sqlx::query(
+            "INSERT INTO public.instagram_excluded_clubs (ig_handle, asked_by_club) VALUES ($1, $2)",
+        )
+        .bind(handle(name))
+        .bind(asked)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
     // Read before: one overdue a day, one overdue an hour, one not due yet; and a third
     // school whose clubs were all read before, two overdue.
     for (school_id, name, overdue_hours) in [
@@ -512,7 +525,7 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
         .iter()
         .map(|due| (due.handle.trim_end_matches(tag), due.school.as_str()))
         .collect();
-    assert_eq!(order.len(), 8, "{order:?}");
+    assert_eq!(order.len(), 9, "{order:?}");
     let turns = |slug: &str| -> Vec<&str> {
         order
             .iter()
@@ -523,7 +536,7 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
     // Within a school: never read first, newest follow first, then the most overdue.
     assert_eq!(turns(&first_slug), ["newer", "older"]);
     assert_eq!(turns(&second_slug), ["solo", "shared", "day", "hour"]);
-    assert_eq!(turns(&third_slug), ["stale", "lapsed"]);
+    assert_eq!(turns(&third_slug), ["ruled", "stale", "lapsed"]);
     // The schools share the reads in proportion to what each has due: a school whose
     // clubs were all read before is not held behind another's never-read handles.
     let at = |name: &str| order.iter().position(|(n, _)| *n == name).unwrap();
