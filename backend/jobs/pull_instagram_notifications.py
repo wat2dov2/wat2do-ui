@@ -8,7 +8,7 @@ dispatches each unread thread, request and new comment to the "Handle notificati
 workflow as a push would (``services/instagram_sessions/pull.py``); ``--school`` reads
 only those schools, heard lately or not. It prints one line of counts per account and
 logs the same to ``~/.local/state/wat2do/notification-pull/<date>.jsonl``.
-``install-schedule`` runs it every ``interval_hours`` from ``start_hour`` to ``end_hour``
+``install-schedule`` runs it at each of ``schedule_hours``
 through a LaunchAgent.
 """
 
@@ -38,8 +38,7 @@ def launch_agent_payload() -> dict:
         # launchd's bare PATH has no gh (the dispatches) or adb (the emulator).
         "EnvironmentVariables": {"PATH": CLAUDE_CODE_PATH},
         "StartCalendarInterval": [
-            {"Hour": hour, "Minute": CONTROL.minute}
-            for hour in range(CONTROL.start_hour, CONTROL.end_hour + 1, CONTROL.interval_hours)
+            {"Hour": hour, "Minute": CONTROL.minute} for hour in CONTROL.schedule_hours
         ],
         # Standard, not Background: it drives the emulator, which a Background job starves.
         "ProcessType": "Standard",

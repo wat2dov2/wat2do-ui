@@ -66,14 +66,14 @@ def test_notification_pull_control_is_loaded() -> None:
     control = controlbox.notification_pull
     # An account is read well before the watchdog's day of silence turns it red.
     assert control.silence_hours < controlbox.maintenance.account_silence_hours
-    assert control.start_hour <= control.end_hour
+    assert control.schedule_hours == [11, 15, 19]
     assert control.thread_repeat_hours <= control.pending_hours
 
 
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda payload: payload.update(start_hour=23, end_hour=9),
+        lambda payload: payload.update(schedule_hours=[24]),
         lambda payload: payload.update(thread_repeat_hours=30, pending_hours=24),
         lambda payload: payload.update(silence_hours=-1),
     ],

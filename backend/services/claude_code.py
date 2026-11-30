@@ -64,6 +64,8 @@ def run_agent(
     schema: dict[str, Any],
     timeout: float,
     env: dict[str, str] | None = None,
+    max_turns: int | None = None,
+    max_budget_usd: float | None = None,
 ) -> dict[str, Any]:
     """Run one agent in ``workdir`` and return its answer, which matches ``schema``.
 
@@ -98,6 +100,8 @@ def run_agent(
                     "json",
                     "--json-schema",
                     json.dumps(schema),
+                    *(("--max-turns", str(max_turns)) if max_turns else ()),
+                    *(("--max-budget-usd", str(max_budget_usd)) if max_budget_usd else ()),
                 ],
                 input=prompt,
                 cwd=workdir,

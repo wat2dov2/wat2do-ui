@@ -17,7 +17,12 @@ SCHOOLS = {"berkeley": 13, "mit": 12, "tmu": 11, "udem": 11, "sfu": 11}
 @pytest.fixture(autouse=True)
 def isolated(monkeypatch, tmp_path):
     # The silence rule these tests exercise; live, silence_hours is 0 (every account).
-    monkeypatch.setattr(pull, "CONTROL", pull.CONTROL.model_copy(update={"silence_hours": 12}))
+    # The code-side thread picking these tests exercise; live, sweep_mode is on.
+    monkeypatch.setattr(
+        pull,
+        "CONTROL",
+        pull.CONTROL.model_copy(update={"silence_hours": 12, "sweep_mode": False}),
+    )
     monkeypatch.setattr(pull, "STATE_DIR", tmp_path / "pull")
     monkeypatch.setattr(pull, "_STATE", tmp_path / "pull/state.json")
     monkeypatch.setattr(pull, "SITTING_LOG", tmp_path / "sittings")
@@ -503,3 +508,18 @@ def test_the_pulls_own_look_at_a_thread_is_not_handling_it(tmp_path):
         ],
     )
     assert pull._handled("berkeley", NOW)["threads"] == {}
+
+
+def test_a_sweep_dispatches_one_inbox_sweep_per_account_and_reads_nothing(monkeypatch, sent):
+    monkeypatch.setattr(pull, "CONTROL", pull.CONTROL.model_copy(update={"sweep_mode": True}))
+
+    def refuse(*_args, **_kwargs):
+        raise AssertionError("the sweep must not touch the emulator")
+
+    monkeypatch.setattr(pull, "_read", refuse)
+    lines = pull.run(schools=["berkeley"], now=NOW)
+    [line] = [line for line in lines if line["school"] == "berkeley"]
+    assert (line["outcome"], line["dispatched"]) == ("sweep", 1)
+    [body] = sent
+    assert body["client_payload"]["category"] == "inbox_sweep"
+    assert body["client_payload"]["sender"] == ""

@@ -59,7 +59,9 @@ DRY_RUN = "WAT2DO_NOTIFICATION_DRY_RUN"
 # Set for the moves of every notification run, which never send a claim message (the
 # daily sitting follows up with those).
 RUN = "WAT2DO_NOTIFICATION_RUN"
-CASES = (*"ABCDEFGHIJK", "post", "mention", "comment", "none")
+# The category of the pull's one dispatch an account: the agent sweeps the whole inbox.
+SWEEP = "inbox_sweep"
+CASES = (*"ABCDEFGHIJK", "post", "mention", "comment", "none", "sweep")
 REPORT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -205,16 +207,24 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
             **extra,
         }
     )
+    sweeping = notification.category == SWEEP
     try:
         return run_agent(
             prompt(notification, moment),
-            job="notification-agent",
+            job="notification-sweep" if sweeping else "notification-agent",
             workdir=workdir,
-            model=SESSIONS.model,
+            model=SESSIONS.sweep_model if sweeping else SESSIONS.model,
+            max_turns=SESSIONS.sweep_max_turns if sweeping else None,
+            max_budget_usd=SESSIONS.sweep_max_budget_usd if sweeping else None,
             tools=("Bash", "Read"),
             allowed_tools=("Bash(ig:*)", "Read(./**)"),
             schema=REPORT_SCHEMA,
-            timeout=SESSIONS.notification_timeout_minutes * 60,
+            timeout=(
+                SESSIONS.sweep_timeout_minutes
+                if sweeping
+                else SESSIONS.notification_timeout_minutes
+            )
+            * 60,
             env=environment,
         )
     finally:
@@ -231,6 +241,7 @@ def prompt(notification: Notification, moment: datetime) -> str:
         "category": notification.category,
         "sender": notification.sender,
         "received_at": notification.received_at,
+        "lookback_hours": str(controlbox.notification_pull.sweep_lookback_hours),
         "contact_email": DMS.contact_email,
         "reply_max_characters": str(DMS.reply_max_characters),
     }

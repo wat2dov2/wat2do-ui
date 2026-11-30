@@ -64,6 +64,7 @@ from services.instagram_emulator.device import (
     exclusive,
 )
 from services.instagram_sessions import notification
+from services.instagram_sessions.notification import SWEEP
 from services.notification_dispatch import DispatchError, agent_payload, dispatch
 
 log = logging.getLogger(__name__)
@@ -143,6 +144,8 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
     school = line["school"]
     account = school_account_username(school)
     started = time.monotonic()
+    if CONTROL.sweep_mode:
+        return _sweep_account(line, account, state, moment, started)
     since = _window_start(moment)
     try:
         threads, posts, recent = _read(school, account, since, moment)
@@ -174,6 +177,28 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
         "dispatched": sent,
         "dispatch_failed": failed,
         "left_for_next_run": found["left"],
+        "seconds": round(time.monotonic() - started),
+    }
+
+
+def _sweep_account(
+    line: dict[str, Any], account: str, state: dict[str, Any], moment: datetime, started: float
+) -> dict[str, Any]:
+    """Prompt-driven pull: the one dispatch for the account. The agent it starts takes
+    the emulator, opens the inbox (Primary, General, Requests), reads every thread whose
+    newest message is theirs from the last ``sweep_lookback_hours``, read or not, and the
+    comments, and handles each by the notification prompt's case rules. The code picks
+    no thread and reads nothing, so nothing here can hide one."""
+    school = line["school"]
+    sent, failed = _send(account, [(SWEEP, "", ())], state, school, moment)
+    if sent:
+        state["pulled"][school] = moment.isoformat()
+    _save_state(state, moment)
+    return {
+        **line,
+        "outcome": "sweep",
+        "dispatched": sent,
+        "dispatch_failed": failed,
         "seconds": round(time.monotonic() - started),
     }
 
