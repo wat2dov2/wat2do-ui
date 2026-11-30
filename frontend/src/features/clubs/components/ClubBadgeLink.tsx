@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useTranslation } from "react-i18next";
 import { clubPagePath } from "@/shared/constants/routes";
+import { usePressIntent } from "@/shared/hooks/usePressIntent";
 import { ClubTypeIcon } from "@/shared/components/ClubTypeIcon";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { Badge } from "@/shared/ui/badge";
@@ -72,6 +74,13 @@ export function ClubBadgeLink({
   onClick,
 }: ClubBadgeLinkProps) {
   const { t } = useTranslation();
+  const router = useRouter();
+  // The club's whole page starts loading as the badge is pressed, so it is
+  // usually ready by the time the tap or click lands.
+  const prefetchClubPage = useCallback(() => {
+    if (clubId) router.prefetch(clubPagePath(clubId), { kind: PrefetchKind.FULL });
+  }, [clubId, router]);
+  const pressPrefetch = usePressIntent(prefetchClubPage);
 
   const avatars = [
     { name: clubName, src: clubLogoUrl ?? "" },
@@ -128,6 +137,7 @@ export function ClubBadgeLink({
         variant="navigation"
         href={clubPagePath(clubId)}
         prefetch={false}
+        {...pressPrefetch}
         data-slot="club-badge"
         onMouseDown={onMouseDown}
         onClick={(event) => {

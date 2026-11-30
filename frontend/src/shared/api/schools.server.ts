@@ -93,6 +93,14 @@ export async function getSchoolDirectory(): Promise<SchoolSummary[]> {
   );
 }
 
+/** The school directory, or none when it cannot be read, for a page that still renders without it. */
+export async function getSchoolDirectoryOrNone(): Promise<SchoolSummary[]> {
+  return getSchoolDirectory().catch((error: unknown) => {
+    console.error("School directory fetch failed:", error);
+    return [];
+  });
+}
+
 /**
  * The directory a page hands the browser on `requestSchool`'s site. A school's
  * campus seasons (about 7 KB each, labelled in every language) only matter on

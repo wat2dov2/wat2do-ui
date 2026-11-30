@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useShallow } from "zustand/react/shallow";
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
@@ -27,7 +27,7 @@ import {
   pastEventsQueryOptions,
   latestVisibleAddedEvent,
 } from "@/features/events/api/events.api";
-import type { EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
+import { keepDrawnEvents, type EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { buildEventHighlights } from "@/features/events/lib/eventHighlights";
 
 const NO_EVENTS: Event[] = [];
@@ -68,7 +68,14 @@ export function useEventsPageData({
     ...eventFeedQueryOptions(schoolFilter),
     retry: controlBox.clientCache.eventFeedRetries,
   });
-  const feed = query.data;
+  const loadedFeed = useMemo(
+    () => keepDrawnEvents(query.data, serverFirstScreen),
+    [query.data, serverFirstScreen],
+  );
+  // The swap from the first screen to the complete feed redraws the page; React
+  // does it in the background, in pieces, so the page stays responsive meanwhile
+  // (on a phone it blocked for over a second in one task).
+  const feed = useDeferredValue(loadedFeed);
   const firstScreen = feed ? null : serverFirstScreen;
   const events = feed?.items ?? firstScreen?.events ?? NO_EVENTS;
   const isLoading = query.isLoading && firstScreen === null;

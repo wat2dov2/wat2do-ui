@@ -8,7 +8,7 @@ import {
   getSchoolShareImage,
 } from "@/features/events/api/eventFeed.server";
 import type { PaginatedEventsResponse } from "@/features/events/api/events.api";
-import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
+import { getRequestSchool, getSchool, getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
 
 export const revalidate = 0;
@@ -42,13 +42,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function EventsPage() {
   const school = await getRequestSchool();
-  const snapshot = await loadInitialSnapshot(school);
-  const firstScreen = snapshot && await getEventFeedFirstScreen(snapshot, school);
+  const [snapshot, schools] = await Promise.all([loadInitialSnapshot(school), getSchoolDirectoryOrNone()]);
+  const firstScreen = snapshot && getEventFeedFirstScreen(snapshot, school, schools);
 
   // The root opens this page, so it carries the brand's home page data.
   return (
     <>
-      <BrandStructuredData />
+      <BrandStructuredData schools={schools} />
       <EventRoutePage firstScreen={firstScreen} initialSchool={school} />
     </>
   );
