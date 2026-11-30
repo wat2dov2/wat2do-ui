@@ -1,0 +1,43 @@
+name: Diagnostic film
+
+# Films production club pages frame by frame in GitHub's runner, so no browser
+# runs on the Mac. Diagnostic branch only; never merged.
+on:
+  push:
+    branches: [diag-perf]
+    paths: [.github/diag/film.mjs, .github/workflows/diag-film.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright and sharp
+        working-directory: .github/diag
+        run: |
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.58.2 sharp@0.34.4
+          npx playwright install --with-deps chromium webkit
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+
+      - name: Film
+        working-directory: .github/diag
+        env:
+          OUT: film
+          CLUB_PATH: /clubs/6721
+        run: node film.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film
+          path: .github/diag/film
