@@ -1,0 +1,69 @@
+name: Diagnostic perf
+
+# Measures production page loads in GitHub's runner so no browser runs on the
+# Mac. Diagnostic branch only; never merged.
+on:
+  push:
+    branches: [diag-perf]
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright and Lighthouse
+        working-directory: .github/diag
+        run: |
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.58.2 lighthouse@13.5.0
+          npx playwright install --with-deps chromium
+
+      - name: Measure page loads
+        working-directory: .github/diag
+        env:
+          OUT: perf
+          RUNS: '5'
+        run: node perf.mjs
+
+      - name: Lighthouse (mobile, 3 runs each)
+        working-directory: .github/diag
+        run: |
+          export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          mkdir -p perf/lighthouse
+          for page in events clubs-7004; do
+            path=/events; [ "$page" = clubs-7004 ] && path=/clubs/7004
+            for run in 1 2 3; do
+              npx lighthouse "https://uwaterloo.wat2do.io${path}" --quiet --only-categories=performance \
+                --chrome-flags="--headless=new --no-sandbox" --output=json \
+                --output-path="perf/lighthouse/${page}-${run}.json" || true
+            done
+          done
+          node -e '
+            const fs = require("fs");
+            const rows = [];
+            for (const file of fs.readdirSync("perf/lighthouse").sort()) {
+              const r = JSON.parse(fs.readFileSync("perf/lighthouse/" + file));
+              const a = r.audits;
+              rows.push({ file, score: Math.round(r.categories.performance.score * 100),
+                fcp: Math.round(a["first-contentful-paint"].numericValue), lcp: Math.round(a["largest-contentful-paint"].numericValue),
+                tbt: Math.round(a["total-blocking-time"].numericValue), cls: a["cumulative-layout-shift"].numericValue.toFixed(3),
+                si: Math.round(a["speed-index"].numericValue), tti: Math.round(a["interactive"]?.numericValue ?? 0) });
+            }
+            console.table(rows);
+            fs.writeFileSync("perf/lighthouse-summary.json", JSON.stringify(rows, null, 2));
+          '
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf
+          path: .github/diag/perf
