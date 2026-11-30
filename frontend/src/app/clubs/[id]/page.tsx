@@ -16,7 +16,7 @@ import {
   buildNoIndexPageMetadata,
   buildPublicPageMetadata,
   getSchoolCanonicalUrl,
-  isCanonicalProductionHost,
+  hostServesSchool,
   selectSeoImage,
 } from "@/shared/lib/seo";
 import type { Club, Event, Position } from "@/shared/types";
@@ -129,7 +129,7 @@ export default async function ClubDetailsPage({
   const requestHeaders = await headers();
   const requestHost =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  if (!isCanonicalProductionHost(requestHost, canonicalUrl)) {
+  if (!hostServesSchool(requestHost, club.school)) {
     permanentRedirect(canonicalUrl);
   }
 

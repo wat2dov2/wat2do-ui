@@ -4,7 +4,7 @@ import type { School, SchoolSummary } from "@/shared/api/schools.api";
 import { controlBox } from "@/shared/config/controlBox";
 import { EXTERNAL_LINKS, schoolInstagramUrl } from "@/shared/constants/links";
 import { ROUTES } from "@/shared/constants/routes";
-import { getSchoolPublicUrl, resolveSchool } from "@/shared/constants/schools";
+import { getSchoolFromRequestHost, getSchoolPublicUrl, resolveSchool } from "@/shared/constants/schools";
 
 const SITE_NAME = "Wat2Do";
 const PRODUCTION_ORIGIN = "https://wat2do.io";
@@ -69,13 +69,22 @@ export function getBrandCanonicalUrl(pathname: string): string {
   return `${PRODUCTION_ORIGIN}${normalizePath(pathname)}`;
 }
 
-export function isCanonicalProductionHost(
+/**
+ * Whether this host serves a page of `school`'s, or sends the visitor to the
+ * school's own site. A school's pages open on its own subdomain and on every
+ * host that stands for it: wat2do.io and www stand for the default school,
+ * whose lists they serve, so its club and event pages open there in place.
+ * Sending them on cost a whole page load after the page had already streamed
+ * its skeleton (skeleton, blank, skeleton). Their canonical link still names
+ * the school's own site. Hosts other than wat2do.io serve every school.
+ */
+export function hostServesSchool(
   requestHost: string | null | undefined,
-  canonicalUrl: string,
+  school: string,
 ): boolean {
   const hostname = (requestHost ?? "").split(":")[0]?.toLowerCase();
   if (!hostname || !hostname.endsWith("wat2do.io")) return true;
-  return hostname === new URL(canonicalUrl).hostname;
+  return getSchoolFromRequestHost(hostname) === resolveSchool(school);
 }
 
 /** The entity's own image when it is a web URL, else Wat2Do's card. */
