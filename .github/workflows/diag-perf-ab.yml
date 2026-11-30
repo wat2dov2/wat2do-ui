@@ -46,7 +46,8 @@ jobs:
           (cd before/frontend && npm run build > ../../build-before.log 2>&1) & before=$!
           (cd after/frontend && npm run build > ../../build-after.log 2>&1) & after=$!
           wait $before && wait $after
-          tail -3 build-before.log build-after.log
+          tail -n 3 build-before.log
+          tail -n 3 build-after.log
 
       - name: Start both and warm their data
         env:
@@ -56,7 +57,7 @@ jobs:
           (cd after/frontend && nohup npx next start -p 3002 -H 127.0.0.1 > ../../next-after.log 2>&1 &)
           for port in 3001 3002; do
             for attempt in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/healthz" && break; sleep 1; done
-            for path in /events /clubs/7004 /clubs /events; do
+            for path in /events /clubs/7004 /clubs/6721 /clubs /events; do
               curl -s -o /dev/null -w "$port $path %{http_code} %{time_total}\n" -H "Host: uwaterloo.wat2do.localhost:$port" "http://127.0.0.1:$port$path"
             done
           done
@@ -75,7 +76,8 @@ jobs:
           RUNS: '7'
           BLOCK_ANALYTICS: '1'
           BASES: before=http://uwaterloo.wat2do.localhost:3001,after=http://uwaterloo.wat2do.localhost:3002
-          ONLY: events-hit,club-hit,nav-events-to-club
+          SMALL_CLUB_PATH: /clubs/6721
+          ONLY: events-hit,club-hit,small-club-hit,nav-events-to-club
         run: node perf.mjs
 
       - name: Profile both on a phone

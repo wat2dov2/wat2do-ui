@@ -49,6 +49,7 @@ const ALL_SCENARIOS = [
   { name: "club-hit", kind: "club", path: CLUB, cache: "hit" },
   { name: "club-miss", kind: "club", path: CLUB, cache: "miss" },
   { name: "small-club-miss", kind: "club", path: SMALL_CLUB, cache: "miss" },
+  { name: "small-club-hit", kind: "club", path: SMALL_CLUB, cache: "hit" },
   { name: "nav-events-to-club", kind: "nav", path: "/events", cache: "hit" },
 ];
 const SCENARIOS = ALL_SCENARIOS.filter((scenario) => !ONLY || ONLY.has(scenario.name));

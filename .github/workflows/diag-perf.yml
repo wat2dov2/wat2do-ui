@@ -5,6 +5,7 @@ name: Diagnostic perf
 on:
   push:
     branches: [diag-perf]
+    paths: [.github/workflows/diag-perf.yml]
 
 permissions:
   contents: read
