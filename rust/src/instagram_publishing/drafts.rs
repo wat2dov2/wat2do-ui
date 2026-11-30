@@ -371,7 +371,9 @@ async fn published_ids(db: &PgPool, account_key: &str, ids: &[i64]) -> Result<Ha
 /// in our DMs however long ago, that the account never posted, that were not
 /// read from a video and have no failed poster check, and that have a
 /// postable occurrence with a known place and start time; soonest first,
-/// the newer event first on a tie.
+/// the newer event first on a tie. Only events the Sonnet labeler has judged
+/// as they are now (`labelled_at` set) count, since it alone decides
+/// `promotable` and an unjudged event's null would pass as promotable.
 pub async fn draft_candidates(
     db: &PgPool,
     account_key: &str,
@@ -382,11 +384,12 @@ pub async fn draft_candidates(
         return Ok(Vec::new());
     };
     // A club that asked to stay out of carousels, an event judged not
-    // promotable, one read from a video and one whose poster shows no event
+    // promotable or not yet labelled, one read from a video and one whose poster shows no event
     // details never reach Claude's picks.
     let events: Vec<Candidate> = sqlx::query_as(&format!(
         "SELECT {EVENT_COLUMNS} FROM public.events e \
          WHERE e.school_id = $1 AND e.cancelled = false AND {promotable} AND {poster} \
+           AND e.labelled_at IS NOT NULL \
            AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL) \
          ORDER BY e.added_at DESC, e.id",
         promotable = store::promotable_event!("e"),

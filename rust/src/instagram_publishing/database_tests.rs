@@ -47,7 +47,8 @@ async fn school(db: &PgPool) -> (i32, String) {
 }
 
 /// An event added `added_hours` ago (negative is earlier), with one date
-/// `starts_in` from now; postable unless `category` is `None`.
+/// `starts_in` from now, already labelled by Sonnet; postable unless
+/// `category` is `None`.
 async fn event(
     db: &PgPool,
     school: i32,
@@ -58,9 +59,9 @@ async fn event(
 ) -> i64 {
     let id: i32 = sqlx::query_scalar(
         "INSERT INTO public.events (title, location, club, ig_handle, school_id, category, \
-             source_image_url, added_at, price) \
+             source_image_url, added_at, price, labelled_at) \
          VALUES ($1, 'SLC', 'Carousel Club', 'carouselclub', $2, $3, \
-             'https://example.com/poster.jpg', now() + $4, 5) RETURNING id",
+             'https://example.com/poster.jpg', now() + $4, 5, now()) RETURNING id",
     )
     .bind(title)
     .bind(school)
@@ -240,6 +241,17 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     .await
     .unwrap();
 
+    // One the Sonnet labeler has not judged yet (null promotable), even when
+    // its club asked for it.
+    let unlabelled = event(&db, school, "Unlabelled", -hour, day, Some("Business")).await;
+    sqlx::query(
+        "UPDATE public.events SET labelled_at = NULL, carousel_requested_at = now() WHERE id = $1",
+    )
+    .bind(unlabelled as i32)
+    .execute(&db)
+    .await
+    .unwrap();
+
     // Read from a reel, or from a carousel post of videos only; one read from
     // a carousel post with an image among its children stays.
     let reel = event(&db, school, "Reel", -hour, day, Some("Business")).await;
@@ -307,10 +319,10 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
         .unwrap();
     let picked: Vec<i64> = candidates.iter().map(|event| event.id).collect();
     // Soonest first. Left out: no category, starting too soon, already
-    // posted, a club that opted out, an event not promotable, one read from a
-    // video, one whose poster failed its check, and the earlier event,
-    // collected before this window, which never comes back to fill the
-    // carousel.
+    // posted, a club that opted out, an event not promotable, one not yet
+    // labelled, one read from a video, one whose poster failed its check,
+    // and the earlier event, collected before this window, which never comes
+    // back to fill the carousel.
     assert_eq!(picked, [sooner, later, requested, mixed, new_poster]);
     assert_eq!(
         super::source_posts::video_sourced_ids(&db, &[reel, video_carousel, mixed, sooner])
@@ -324,6 +336,7 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
         posted,
         opted_out,
         unpromotable,
+        unlabelled,
         reel,
         video_carousel,
         bare_poster,
