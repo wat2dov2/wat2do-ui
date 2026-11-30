@@ -217,13 +217,13 @@ def database(context: Context) -> dict[str, Any]:
                     and (scored_at is not null or source = 'club')),
                'logos_missing', (select coalesce(json_agg(slug || ' @' || handle), '[]') from (
                   select s.slug, lower(trim(both '@' from c.ig)) handle
-                  from clubs c join schools s on s.id = c.school_id
+                  from public.clubs c join schools s on s.id = c.school_id
                   join instagram_post_sweep r on r.handle = lower(trim(both '@' from c.ig))
                   where c.logo_url is null and r.outcome = 'read' and r.newest_post_at is not null
                     and coalesce(c.created_at, now() - interval '1 year') < now() - interval '24 hours'
                   order by c.created_at desc nulls last limit 20) x),
                'logos_missing_count', (select count(*)
-                  from clubs c join instagram_post_sweep r on r.handle = lower(trim(both '@' from c.ig))
+                  from public.clubs c join instagram_post_sweep r on r.handle = lower(trim(both '@' from c.ig))
                   where c.logo_url is null and r.outcome = 'read' and r.newest_post_at is not null
                     and coalesce(c.created_at, now() - interval '1 year') < now() - interval '24 hours')
              )),
