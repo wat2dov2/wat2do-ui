@@ -34,7 +34,9 @@ jobs:
         env:
           OUT: film
           CLUB_PATH: /clubs/6721
-          ONLY: chrome-direct-club,chrome-direct-club-uncached,chrome-events-tap-badge,chrome-events-early-tap,chrome-clubs-tap-card,webkit-direct-club,webkit-direct-club-uncached,webkit-events-tap-badge,webkit-clubs-tap-card
+          # The apex serves the app too (wat2do.io/ redirects to wat2do.io/events).
+          BASE: https://wat2do.io
+          ONLY: webkit-direct-club,webkit-events-tap-badge,webkit-clubs-tap-card,chrome-events-tap-badge
         run: node film.mjs
 
       - uses: actions/upload-artifact@v4
