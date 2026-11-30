@@ -5,8 +5,8 @@ import { EventCard } from "@/features/events/components/EventCard";
 import type { Event } from "@/shared/types";
 import { formatEventDateSectionRange, type EventDateSection } from "@/shared/utils/date";
 import { groupEventsByDateSection, type DateSectionGroup } from "@/features/events/lib/eventDateSections";
-import { SkeletonLine } from "@/shared/ui/skeleton";
 import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
+import { DATE_SECTION_HEADING_CLASS, EventListSkeleton } from "@/features/events/components/EventListSkeleton";
 import type { EventStats } from "@/features/events/api/events.api";
 import { EmptyState } from "@/shared/feedback";
 import { Stack } from "@/shared/layout/stack";
@@ -17,8 +17,6 @@ import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import imageDelivery from "../../../../../backend/controlbox/image_delivery.json" with { type: "json" };
-
-const DATE_SECTION_HEADING_CLASS = "text-base font-normal tracking-normal text-foreground";
 
 interface EventListProps {
   events: Event[];
@@ -156,25 +154,7 @@ export function EventList({
 
   // Early returns AFTER all hooks
   if (isLoading) {
-    return (
-      // Once the load has failed nothing is busy, and the notice must be announced.
-      <div className="relative space-y-5" aria-busy={loadFailureNotice ? undefined : true}>
-        {/* First, so the section stays the last child and keeps its spacing. */}
-        {loadFailureNotice}
-        <section className="space-y-2.5">
-          {groupByDateSections ? (
-            <h2 data-skeleton-key="date-heading" className={DATE_SECTION_HEADING_CLASS}>
-              <SkeletonLine className="w-28" />
-            </h2>
-          ) : null}
-          <div className={CARD_GRID_CLASS}>
-            {Array.from({ length: controlBox.eventDiscovery.initialRenderCount }, (_, i) => (
-              <EventCardSkeleton key={i} />
-            ))}
-          </div>
-        </section>
-      </div>
-    );
+    return <EventListSkeleton withDateHeading={groupByDateSections} loadFailureNotice={loadFailureNotice} />;
   }
 
   // Guard on what will actually render, not on the raw input: date sectioning

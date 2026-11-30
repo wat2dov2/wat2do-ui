@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BadgeCheck, Check, Plus } from "lucide-react";
 import { useRequestSchool } from "@/app/client-providers";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
-import { ClubEventsGridSkeleton } from "@/features/events/components/ClubEventsGrid";
+import { EventListSkeleton } from "@/features/events/components/EventListSkeleton";
 import { Container, PageHeader, Stack } from "@/shared/layout";
 import { ROUTES } from "@/shared/constants/routes";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
@@ -71,7 +71,7 @@ export function ClubDetailsSkeleton() {
             <TabsTrigger value="positions" disabled>{t("navigation.positions")}</TabsTrigger>
           </TabsList>
           <TabsContent value="events" className="mt-6">
-            <ClubEventsGridSkeleton />
+            <EventListSkeleton />
           </TabsContent>
         </Tabs>
       </Stack>

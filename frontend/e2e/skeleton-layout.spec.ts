@@ -711,6 +711,50 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await report(name, comparison, cls, shifts);
     });
 
+    test("a club page opened from an event's club badge draws its skeleton at once, never a blank page", async ({ page, next }) => {
+      const gates: Gates = { data: new Gate(), late: new Gate() };
+      await installMocks(page, next, gates, path => path === "/clubs/1");
+      // The club page's code arrives late, as it does on a phone that has never opened one.
+      let slowCode = false;
+      const lateCode = { requested: 0, pending: 0 };
+      await page.route("**/_next/static/chunks/**", async (route) => {
+        if (!slowCode) return route.continue();
+        lateCode.requested += 1;
+        lateCode.pending += 1;
+        await new Promise(resolve => setTimeout(resolve, 500));
+        await route.continue();
+        lateCode.pending -= 1;
+      });
+      await page.goto(`${BASE}/events`);
+      await page.locator("[data-event-card]").first().waitFor();
+      await settle(page);
+
+      // What the page under the top bar shows, each time it changes, frame by frame.
+      await page.evaluate(() => {
+        const seen: string[] = [];
+        (window as unknown as { contentStates: string[] }).contentStates = seen;
+        const watch = () => {
+          const area = document.querySelector("[data-slot=page-content]");
+          const state = area?.querySelector("[data-slot=club-details]") ? "club"
+            : area?.querySelector("[data-slot=club-details-loading]") ? "skeleton"
+              : area?.querySelector("[data-event-card]") ? "events"
+                : "blank";
+          if (seen.at(-1) !== state) seen.push(state);
+          if (state !== "club") requestAnimationFrame(watch);
+        };
+        watch();
+      });
+      slowCode = true;
+      await page.locator("[data-event-card] a[data-slot=club-badge][href='/clubs/1']").first().click();
+      await page.locator("[data-slot=club-details-loading]").first().waitFor();
+      // The page's late code lands while its data is still held.
+      await expect.poll(() => lateCode.requested > 0 && lateCode.pending === 0).toBe(true);
+      gates.data.open();
+      gates.late.open();
+      await page.locator("[data-slot=club-details]").waitFor();
+      expect(await page.evaluate(() => (window as unknown as { contentStates: string[] }).contentStates)).toEqual(["events", "skeleton", "club"]);
+    });
+
     test("event drawer keeps its layout when the event's details arrive", async ({ page, next }) => {
       const gates: Gates = { data: new Gate(), late: new Gate() };
       await installMocks(page, next, gates, (path) => path === "/events/1");
