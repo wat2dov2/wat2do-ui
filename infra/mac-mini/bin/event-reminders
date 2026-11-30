@@ -1,0 +1,12 @@
+#!/bin/bash
+# Every 10 minutes: send the one-hour reminders for the dates people chose
+# Notify me on. Each run covers starts 45 to 65 minutes away, so runs overlap
+# and a delivery is never sent twice.
+set -euo pipefail
+data="$HOME/wat2do-data"
+set -a
+. "$data/config/backend.env"
+set +a
+release="$(cd "$data/releases/current" && pwd -P)"
+cd "$release/backend"
+exec "$release/bin/wat2do-send-notifications" --notification event_reminder

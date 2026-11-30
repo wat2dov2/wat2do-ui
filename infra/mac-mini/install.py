@@ -78,6 +78,10 @@ JOBS: dict[str, dict[str, object]] = {
     "io.wat2do.scheduled-emails": timer(
         "io.wat2do.scheduled-emails", "scheduled-emails", StartCalendarInterval={"Minute": 17}
     ),
+    # One-hour event reminders; nothing ran them after the move to the Mac mini (11-03).
+    "io.wat2do.event-reminders": timer(
+        "io.wat2do.event-reminders", "event-reminders", StartInterval=600
+    ),
     # The first of each month, a few hours after the old 01:15 UTC GitHub schedule.
     "io.wat2do.poster-payouts": timer(
         "io.wat2do.poster-payouts",

@@ -1,6 +1,7 @@
 //! `wat2do-send-notifications`: the scheduled notification emails.
 //! The Mac mini's `io.wat2do.scheduled-emails` launchd timer runs it hourly for
-//! the morning email.
+//! the morning email, and `io.wat2do.event-reminders` every 10 minutes for the
+//! one-hour event reminders.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
