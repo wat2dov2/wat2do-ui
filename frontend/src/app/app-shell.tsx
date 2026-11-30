@@ -6,6 +6,7 @@ import { AppLayout } from "@/app/AppLayout";
 import { CommandPaletteHotkeys } from "@/app/CommandPaletteHotkeys";
 import { ModalContainer } from "@/app/ModalContainer";
 import { useAppNavigation } from "@/app/hooks/useAppNavigation";
+import { RouteLoadingFirstPaint } from "@/app/routes/RouteLoading";
 import { useAuthReady } from "@/app/client-providers";
 import { useUserEmail } from "@/features/auth/hooks/useAuthState";
 import { useEventsStore } from "@/features/events/store/events.store";
@@ -138,6 +139,7 @@ export function AppShell({
 
   return (
     <>
+      <RouteLoadingFirstPaint />
       <Suspense fallback={null}>
         <AppNavigation />
       </Suspense>
