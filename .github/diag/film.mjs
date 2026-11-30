@@ -1,5 +1,11 @@
-// Films production pages frame by frame (Chrome's screencast), for diagnosing
-// loading stutter without a browser on the Mac. Diagnostic only; not part of CI.
+// Films production pages frame by frame on a phone (Chrome's screencast, and
+// WebKit through Playwright's video), for diagnosing loading stutter without a
+// browser on the Mac. Diagnostic only; not part of CI.
+//
+// Every frame is labelled with what the page's content area shows at that
+// moment (blank, a loading skeleton, the club, the list it came from), read
+// from the DOM each animation frame, so a sheet reads as a sequence:
+// events -> blank -> club-skeleton -> club.
 import { chromium, webkit } from "playwright";
 import sharp from "sharp";
 import { execFile } from "node:child_process";
@@ -10,84 +16,71 @@ const run = promisify(execFile);
 
 const OUT = process.env.OUT ?? "film";
 const BASE = process.env.BASE ?? "https://uwaterloo.wat2do.io";
-const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, cpu: 1 };
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 const PHONE = {
-  viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, cpu: 4, isMobile: true, hasTouch: true,
+  label: "chrome", viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, cpu: 4, isMobile: true, hasTouch: true,
   userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
 };
-
 // Safari's engine. It has no CDP screencast, so it is filmed through Playwright's video.
 const IPHONE = {
-  browser: "webkit", viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true,
+  label: "webkit", browser: "webkit", viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true,
   userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
 };
 
 const CLUB = process.env.CLUB_PATH ?? "/clubs/6721";
-const SCENARIOS = [
-  { name: "club-desktop-warm", device: DESKTOP, steps: [{ goto: CLUB }, { wait: 4000 }] },
-  { name: "club-desktop-cold", device: DESKTOP, steps: [{ goto: `${CLUB}?film=${Date.now() + 1}` }, { wait: 4000 }] },
-  { name: "club-phone-warm", device: PHONE, steps: [{ goto: CLUB }, { wait: 5000 }] },
-  { name: "club-phone-cold", device: PHONE, steps: [{ goto: `${CLUB}?film=${Date.now()}` }, { wait: 5000 }] },
-  { name: "events-to-club-phone", device: PHONE, film: "after-first", steps: [{ goto: "/events" }, { wait: 5000 }, { click: 'a[data-slot="club-badge"][href^="/clubs/"]' }, { wait: 5000 }] },
-  { name: "webkit-iphone-club-cold", device: IPHONE, steps: [{ goto: `${CLUB}?film=${Date.now() + 2}` }, { wait: 5000 }] },
+const BADGE = 'a[data-slot="club-badge"][href^="/clubs/"]';
+const CLUB_CARD = "article[data-club-card] h3 a";
+// Direct opens: the CloudFront copy (warmed first), then a copy CloudFront has
+// to render (a query string it has never seen). Taps: the club badge on an
+// event card in the events list, and a club card in the clubs list.
+const flows = (device) => [
+  { name: `${device.label}-direct-club`, device, warm: CLUB, steps: [{ goto: CLUB }, { wait: 6000 }] },
+  { name: `${device.label}-direct-club-uncached`, device, steps: [{ goto: `${CLUB}?film=${Date.now()}${device.label}` }, { wait: 6000 }] },
+  { name: `${device.label}-events-tap-badge`, device, film: "at-tap", steps: [{ goto: "/events" }, { wait: 8000 }, { reveal: BADGE }, { wait: 800 }, { tap: BADGE }, { wait: 6000 }] },
+  // A tap as soon as the list is on screen, before a phone has finished starting the page up.
+  { name: `${device.label}-events-early-tap`, device, film: "at-tap", steps: [{ goto: "/events" }, { visible: BADGE }, { tap: BADGE }, { wait: 6000 }] },
+  { name: `${device.label}-clubs-tap-card`, device, film: "at-tap", steps: [{ goto: "/clubs" }, { wait: 8000 }, { reveal: CLUB_CARD }, { wait: 800 }, { tap: CLUB_CARD }, { wait: 6000 }] },
 ];
+const SCENARIOS = [...flows(PHONE), ...flows(IPHONE)].filter((scenario) => !ONLY || ONLY.has(scenario.name));
 
 const OBSERVE = () => {
-  const store = { shifts: [], longTasks: [], lcp: [], paints: [], reveals: [], firstFrame: null };
-  window.__film = store;
-  // React's streamed HTML reveals each finished boundary through $RV, in batches
-  // at most one per 300 ms; log when each batch lands and what it holds.
-  let reveal;
-  Object.defineProperty(window, "$RV", {
-    configurable: true,
-    get: () => reveal,
-    set: (fn) => {
-      reveal = function (batch) {
-        const ids = [];
-        for (let i = 0; i < batch.length; i += 2) ids.push(`${batch[i]?.id ?? "?"}<-${batch[i + 1]?.id ?? "?"}`);
-        store.reveals.push({ t: Math.round(performance.now()), ids });
-        return fn.apply(this, arguments);
-      };
-    },
-  });
-  requestAnimationFrame(() => { store.firstFrame = Math.round(performance.now()); });
-  // Each frame: which poster <img> elements exist (a new element for a src seen before
-  // means the card was rebuilt), whether they are decoded, and when the notch clip lands.
-  store.imgs = []; store.clip = null; store.frames = 0;
-  const watchFrame = () => {
-    store.frames += 1;
-    const t = Math.round(performance.now());
-    for (const img of document.querySelectorAll("[data-slot=event-image-face] img, [data-slot=avatar-stack] img")) {
-      if (!img.checkVisibility?.()) continue;
-      if (!img.__film) {
-        img.__film = true;
-        store.imgs.push({ t, src: img.currentSrc.slice(-34) || img.src.slice(-34), complete: img.complete });
-      }
-    }
-    if (store.clip === null && document.querySelector("[data-slot=event-image-face][style*=clip-path]")) store.clip = t;
-    if (store.frames < 600) requestAnimationFrame(watchFrame);
-  };
-  requestAnimationFrame(watchFrame);
+  // What the content area shows, logged whenever it changes (to the runner, so
+  // it survives a full page load). Hidden streamed content does not count.
   const describe = (node) => {
-    if (!(node instanceof Element)) return node ? node.nodeName : "null";
-    const key = node.getAttribute("data-skeleton-key") ?? node.getAttribute("data-slot");
-    const classes = typeof node.className === "string" ? node.className.split(/\s+/).slice(0, 5).join(".") : "";
-    return `${node.tagName.toLowerCase()}${key ? `[${key}]` : ""}${classes ? `.${classes}` : ""}`;
+    const key = node.getAttribute("data-slot") ?? node.getAttribute("data-skeleton-key");
+    return `${node.tagName.toLowerCase()}${key ? `[${key}]` : ""}`;
   };
-  const rect = (r) => ({ x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) });
-  const watch = (type, onEntries) => {
-    try { new PerformanceObserver((list) => onEntries(list.getEntries())).observe({ type, buffered: true }); } catch { /* not in this engine */ }
+  const stateOf = () => {
+    const main = document.querySelector("[data-slot=page-content]");
+    if (!main) return document.body ? "no-content-area" : "no-body";
+    const shown = (selector) => {
+      const element = main.querySelector(selector);
+      return Boolean(element && !element.closest("[hidden]") && element.getBoundingClientRect().height > 0);
+    };
+    if (shown("[data-slot=club-details]")) return "club";
+    if (shown("[data-slot=club-details-loading]")) return "club-skeleton";
+    if (shown("[data-slot=discovery-loading]")) return "list-skeleton";
+    if (shown("[data-event-card]")) return "events-list";
+    if (shown("[data-club-card]")) return "clubs-list";
+    const first = [...main.children].find((child) => child.getBoundingClientRect().height > 0);
+    return first ? `other:${describe(first)}` : "blank";
   };
-  watch("layout-shift", (entries) => {
-    for (const e of entries) {
-      store.shifts.push({ t: Math.round(e.startTime), value: e.value, input: e.hadRecentInput,
-        sources: e.sources.map((s) => ({ node: describe(s.node), prev: rect(s.previousRect), cur: rect(s.currentRect) })) });
+  let last = null;
+  let frames = 0;
+  const watch = () => {
+    frames += 1;
+    const state = stateOf();
+    if (state !== last) {
+      last = state;
+      console.debug(`FILM_STATE ${JSON.stringify({ t: Math.round(performance.timeOrigin + performance.now()), state, path: location.pathname })}`);
     }
-  });
-  watch("longtask", (entries) => { for (const e of entries) store.longTasks.push({ t: Math.round(e.startTime), d: Math.round(e.duration) }); });
-  watch("largest-contentful-paint", (entries) => { for (const e of entries) store.lcp.push({ t: Math.round(e.startTime), node: describe(e.element), size: e.size }); });
-  watch("paint", (entries) => { for (const e of entries) store.paints.push({ name: e.name, t: Math.round(e.startTime) }); });
+    if (frames < 1500) requestAnimationFrame(watch);
+  };
+  if (document.readyState === "loading") document.addEventListener("readystatechange", () => requestAnimationFrame(watch), { once: true });
+  requestAnimationFrame(watch);
 };
+
+const SHORT = { "club-skeleton": "skeleton", "list-skeleton": "list-skel", "events-list": "events", "clubs-list": "clubs", "no-content-area": "no-area" };
 
 /** WebKit has no screencast: read the frames back out of Playwright's video of the page. */
 async function videoFrames(videoPath, filmOffsetMs) {
@@ -99,13 +92,19 @@ async function videoFrames(videoPath, filmOffsetMs) {
   const frames = [];
   for (const [index, file] of files.entries()) {
     const t = Math.round((index * 1000) / fps - filmOffsetMs);
-    if (t >= 0) frames.push({ t, data: await readFile(`${dir}/${file}`) });
+    if (t >= -100) frames.push({ t, data: await readFile(`${dir}/${file}`) });
   }
   return frames;
 }
 
-async function contactSheet(frames, file, columns, tileWidth) {
-  if (frames.length === 0) return 0;
+const stateAt = (states, t) => {
+  let current = "-";
+  for (const entry of states) if (entry.t <= t) current = entry.state;
+  return current;
+};
+
+async function contactSheet(frames, states, file, columns, tileWidth) {
+  if (frames.length === 0) return [];
   // Keep a frame only when it differs visibly from the last one kept.
   const kept = [];
   let previous = null;
@@ -119,29 +118,35 @@ async function contactSheet(frames, file, columns, tileWidth) {
     }
     if (diff > 0.6) { kept.push(frame); previous = probe; }
   }
-  const tiles = kept.slice(0, 48);
+  const tiles = kept.slice(0, 40);
   const meta = await sharp(tiles[0].data).metadata();
   const tileHeight = Math.round((meta.height / meta.width) * tileWidth);
-  const label = 18;
+  const label = 32;
   const rows = Math.ceil(tiles.length / columns);
   const composites = [];
+  const sequence = [];
   for (const [index, frame] of tiles.entries()) {
     const left = (index % columns) * (tileWidth + 6);
     const top = Math.floor(index / columns) * (tileHeight + label + 6);
+    const state = stateAt(states, frame.t);
+    sequence.push({ frame: index, t: frame.t, state });
     composites.push({ input: await sharp(frame.data).resize(tileWidth, tileHeight, { fit: "fill" }).toBuffer(), left, top: top + label });
-    const text = `<svg width="${tileWidth}" height="${label}"><rect width="100%" height="100%" fill="#222"/><text x="4" y="13" font-size="12" font-family="monospace" fill="#fff">${index}: +${frame.t} ms</text></svg>`;
+    const text = `<svg width="${tileWidth}" height="${label}"><rect width="100%" height="100%" fill="#222"/>` +
+      `<text x="4" y="13" font-size="12" font-family="monospace" fill="#fff">${index}: +${frame.t} ms</text>` +
+      `<text x="4" y="27" font-size="12" font-family="monospace" fill="#ffd166">${SHORT[state] ?? state}</text></svg>`;
     composites.push({ input: Buffer.from(text), left, top });
   }
   await sharp({ create: { width: columns * (tileWidth + 6), height: rows * (tileHeight + label + 6), channels: 3, background: "#888" } })
     .composite(composites).jpeg({ quality: 80 }).toFile(file);
-  return tiles.length;
+  return sequence;
 }
 
 const browsers = { chromium: await chromium.launch(), webkit: await webkit.launch() };
 await mkdir(OUT, { recursive: true });
 const summary = [];
 for (const scenario of SCENARIOS) {
-  const { cpu = 1, browser: engine = "chromium", ...options } = scenario.device;
+  const { cpu = 1, browser: engine = "chromium", label: _label, ...options } = scenario.device;
+  if (scenario.warm) await fetch(`${BASE}${scenario.warm}`, { headers: { "user-agent": options.userAgent, "accept-encoding": "br, gzip" } }).then((r) => r.arrayBuffer()).catch(() => {});
   const filmsVideo = engine === "webkit";
   const context = await browsers[engine].newContext(filmsVideo
     ? { ...options, recordVideo: { dir: `${OUT}/video-${scenario.name}`, size: options.viewport } }
@@ -151,6 +156,11 @@ for (const scenario of SCENARIOS) {
   await page.addInitScript(OBSERVE);
   const cdp = filmsVideo ? null : await context.newCDPSession(page);
   if (cdp && cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpu });
+  // A phone on good 4G, as in perf.mjs.
+  if (cdp && cpu > 1) {
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 40, downloadThroughput: (12 * 1024 * 1024) / 8, uploadThroughput: (4 * 1024 * 1024) / 8 });
+  }
   let frames = [];
   let filmStart = null;
   cdp?.on("Page.screencastFrame", async ({ data, metadata, sessionId }) => {
@@ -162,31 +172,50 @@ for (const scenario of SCENARIOS) {
     filmStart = Date.now();
     await cdp?.send("Page.startScreencast", { format: "jpeg", quality: 70, everyNthFrame: 1 });
   };
-  const documents = [];
-  page.on("response", (response) => {
-    const request = response.request();
-    if (request.resourceType() === "document" || /\/api\//.test(request.url())) {
-      const timing = request.timing();
-      documents.push({ url: request.url().replace(BASE, ""), status: response.status(), cache: response.headers()["x-cache"] ?? response.headers()["x-vercel-cache"] ?? null,
-        age: response.headers()["age"] ?? null, ttfb: Math.round(timing.responseStart), end: Math.round(timing.responseEnd) });
+  const since = () => (filmStart == null ? null : Date.now() - filmStart);
+  const states = [];
+  const errors = [];
+  const loads = [];
+  const requests = [];
+  page.on("console", (message) => {
+    const text = message.text();
+    if (text.startsWith("FILM_STATE ")) {
+      const entry = JSON.parse(text.slice(11));
+      states.push({ ...entry, t: filmStart == null ? null : entry.t - filmStart, epoch: entry.t });
+    } else if (message.type() === "error") errors.push(text.slice(0, 300));
+  });
+  page.on("pageerror", (error) => errors.push(`pageerror: ${String(error).slice(0, 300)}`));
+  page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) loads.push({ t: since(), url: frame.url().replace(BASE, "") }); });
+  page.on("request", (request) => {
+    const url = request.url();
+    if (request.resourceType() === "document" || /[?&]_rsc=/.test(url) || request.headers()["rsc"] === "1") {
+      const entry = { t: since(), kind: request.resourceType() === "document" ? "document" : "rsc", url: url.replace(BASE, "").slice(0, 90),
+        prefetch: request.headers()["next-router-prefetch"] ?? request.headers()["next-router-segment-prefetch"] ?? null };
+      requests.push(entry);
+      request.response().then(async (response) => {
+        entry.status = response?.status();
+        entry.cache = response?.headers()["x-cache"] ?? null;
+        entry.responseAt = since();
+        await response?.finished().catch(() => {});
+        entry.doneAt = since();
+      }).catch(() => {});
     }
   });
   const marks = [];
-  const errors = [];
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text().slice(0, 300)); });
-  page.on("pageerror", (error) => errors.push(`pageerror: ${String(error).slice(0, 300)}`));
   try {
-    for (const [index, step] of scenario.steps.entries()) {
-      if (index === 0 && scenario.film !== "after-first") await startFilm();
-      if (index === 2 && scenario.film === "after-first") {
-        // Film the second load only.
-        await page.evaluate(() => { window.__film.shifts.length = 0; window.__film.longTasks.length = 0; });
-        await startFilm();
+    for (const step of scenario.steps) {
+      if (step.goto) {
+        if (scenario.film !== "at-tap" && filmStart == null) await startFilm();
+        marks.push({ step: `goto ${step.goto}`, t: since() });
+        await page.goto(`${BASE}${step.goto}`, { waitUntil: "commit" });
       }
-      if (step.goto) { marks.push({ step: `goto ${step.goto}`, t: filmStart ? Date.now() - filmStart : 0 }); await page.goto(`${BASE}${step.goto}`, { waitUntil: "commit" }); }
-      if (step.click) {
-        marks.push({ step: `click ${step.click}`, t: Date.now() - filmStart });
-        await page.locator(step.click).first().click({ timeout: 10000 });
+      if (step.reveal) await page.locator(step.reveal).first().scrollIntoViewIfNeeded({ timeout: 10000 });
+      if (step.visible) await page.locator(step.visible).first().waitFor({ state: "visible", timeout: 15000 });
+      if (step.tap) {
+        if (scenario.film === "at-tap") await startFilm();
+        const target = page.locator(step.tap).first();
+        marks.push({ step: `tap ${step.tap}`, t: since(), href: await target.getAttribute("href").catch(() => null) });
+        await target.tap({ timeout: 10000 });
       }
       if (step.wait) await page.waitForTimeout(step.wait);
     }
@@ -194,17 +223,22 @@ for (const scenario of SCENARIOS) {
     marks.push({ error: String(error) });
   }
   await cdp?.send("Page.stopScreencast").catch(() => {});
-  const observed = await page.evaluate(() => window.__film).catch(() => null);
   await page.screenshot({ path: `${OUT}/${scenario.name}-final.png` }).catch(() => {});
   const video = page.video();
   await context.close();
   if (video) frames = await videoFrames(await video.path(), filmStart - pageCreatedAt).catch((error) => { marks.push({ error: String(error) }); return []; });
-  const narrow = scenario.device === PHONE || scenario.device === IPHONE;
-  const kept = await contactSheet(frames, `${OUT}/${scenario.name}.jpg`, narrow ? 8 : 4, narrow ? 195 : 480);
-  const cls = (observed?.shifts ?? []).filter((s) => !s.input).reduce((sum, s) => sum + s.value, 0);
-  const longTaskMs = (observed?.longTasks ?? []).reduce((sum, task) => sum + task.d, 0);
-  summary.push({ name: scenario.name, frames: frames.length, kept, cls: Math.round(cls * 10000) / 10000, longTaskMs, marks, errors, documents, observed });
-  console.log(`${scenario.name}: ${frames.length} frames (${kept} distinct), CLS ${cls.toFixed(4)}, long tasks ${longTaskMs} ms`);
+  const filmedStates = states.filter((entry) => entry.t != null && entry.t >= -50);
+  // The state the film opens on is the last one logged before it started.
+  const opening = states.filter((entry) => entry.t == null || entry.t < -50).at(-1);
+  const timeline = opening ? [{ ...opening, t: 0 }, ...filmedStates] : filmedStates;
+  const sequence = await contactSheet(frames, timeline, `${OUT}/${scenario.name}.jpg`, 8, 195);
+  summary.push({ name: scenario.name, frames: frames.length, marks, loads, requests, states: timeline.map(({ t, state, path }) => ({ t, state, path })), sequence, errors });
+  console.log(`\n${scenario.name}: ${frames.length} frames, loads ${loads.length}`);
+  console.log(`  states: ${timeline.map((entry) => `${entry.state}@${entry.t}`).join(" -> ")}`);
+  console.log(`  frames: ${sequence.map((entry) => `${entry.frame}:${SHORT[entry.state] ?? entry.state}@${entry.t}`).join(" ")}`);
+  for (const entry of requests) console.log(`  ${entry.kind} @${entry.t} ${entry.status ?? "?"} ${entry.cache ?? ""} resp@${entry.responseAt ?? "?"} done@${entry.doneAt ?? "?"} ${entry.prefetch ? `prefetch=${entry.prefetch}` : ""} ${entry.url}`);
+  for (const entry of loads) console.log(`  load @${entry.t} ${entry.url}`);
+  if (errors.length) console.log(`  errors: ${errors.slice(0, 5).join(" | ")}`);
 }
 await writeFile(`${OUT}/summary.json`, JSON.stringify(summary, null, 2));
 await Promise.all(Object.values(browsers).map((browser) => browser.close()));
