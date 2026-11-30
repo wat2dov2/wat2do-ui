@@ -34,7 +34,7 @@ jobs:
         env:
           OUT: film
           CLUB_PATH: /clubs/6721
-          # The apex serves the app too (wat2do.io/ redirects to wat2do.io/events).
+          # The apex serves the app too (wat2do.io/ redirects to wat2do.io/events); after #415 it serves club pages in place.
           BASE: https://wat2do.io
           ONLY: webkit-direct-club,webkit-events-tap-badge,webkit-clubs-tap-card,chrome-events-tap-badge
         run: node film.mjs
