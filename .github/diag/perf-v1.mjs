@@ -1,0 +1,254 @@
+// Measures production page loads in GitHub's runner, so no browser runs on the
+// Mac. Diagnostic only (branch diag-perf); never merged.
+//
+// For every load it records, frame by frame, when the route's loading skeleton
+// and the real content are on screen, plus paint, layout-shift, long-task and
+// resource timings. Scenarios run RUNS times each; summary.json keeps medians.
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+
+const OUT = process.env.OUT ?? "perf";
+const RUNS = Number(process.env.RUNS ?? 5);
+const BASE = process.env.BASE ?? "https://uwaterloo.wat2do.io";
+const CLUB = process.env.CLUB_PATH ?? "/clubs/7004";
+const SMALL_CLUB = process.env.SMALL_CLUB_PATH ?? "/clubs/11126";
+
+const DESKTOP = {
+  name: "desktop",
+  cpu: 1,
+  network: null,
+  options: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
+};
+// A mid-range phone on good 4G.
+const PHONE = {
+  name: "phone",
+  cpu: 4,
+  network: { offline: false, latency: 40, downloadThroughput: (12 * 1024 * 1024) / 8, uploadThroughput: (4 * 1024 * 1024) / 8 },
+  options: {
+    viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  },
+};
+
+const unique = () => `perf=${Date.now()}${Math.random().toString(36).slice(2, 7)}`;
+const withQuery = (path, query) => `${path}${path.includes("?") ? "&" : "?"}${query}`;
+
+// kind: which content ends the loading state. cache: "hit" warms the URL first,
+// "miss" adds a query string CloudFront has never seen.
+const SCENARIOS = [
+  { name: "events-hit", kind: "events", path: "/events", cache: "hit" },
+  { name: "events-miss", kind: "events", path: "/events", cache: "miss" },
+  { name: "club-hit", kind: "club", path: CLUB, cache: "hit" },
+  { name: "club-miss", kind: "club", path: CLUB, cache: "miss" },
+  { name: "small-club-miss", kind: "club", path: SMALL_CLUB, cache: "miss" },
+  { name: "nav-events-to-club", kind: "nav", path: "/events", cache: "hit" },
+  { name: "nav-club-to-club-tab", kind: "nav-back", path: CLUB, cache: "hit" },
+];
+
+const OBSERVE = () => {
+  const s = { transitions: [], shifts: [], longTasks: [], lcp: [], paints: [], reveals: [], firstFrame: null };
+  window.__perf = s;
+  let reveal;
+  Object.defineProperty(window, "$RV", {
+    configurable: true,
+    get: () => reveal,
+    set: (fn) => {
+      reveal = function (batch) {
+        s.reveals.push({ t: Math.round(performance.now()), n: batch.length / 2 });
+        return fn.apply(this, arguments);
+      };
+    },
+  });
+  requestAnimationFrame(() => { s.firstFrame = Math.round(performance.now()); });
+  const inView = (el) => {
+    if (el.checkVisibility && !el.checkVisibility()) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  };
+  const any = (selector) => {
+    for (const el of document.querySelectorAll(selector)) if (inView(el)) return true;
+    return false;
+  };
+  const count = (selector) => {
+    let n = 0;
+    for (const el of document.querySelectorAll(selector)) if (inView(el)) n += 1;
+    return n;
+  };
+  let previous = "";
+  const tick = () => {
+    const state = {
+      skeleton: any('[data-slot="discovery-loading"], [data-slot="club-details-loading"]'),
+      events: any('a[href^="/events/"]'),
+      club: any('[data-slot="club-details"]'),
+      placeholders: count('[data-slot="skeleton"], [data-slot="skeleton-line"], [data-slot="card-image-skeleton"]'),
+    };
+    const key = `${+state.skeleton}${+state.events}${+state.club}${Math.min(state.placeholders, 1)}`;
+    if (key !== previous) {
+      s.transitions.push({ t: Math.round(performance.now()), ...state });
+      previous = key;
+    }
+    if (performance.now() < 30000) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const describe = (node) => {
+    if (!(node instanceof Element)) return node ? node.nodeName : "null";
+    const key = node.getAttribute("data-skeleton-key") ?? node.getAttribute("data-slot");
+    const classes = typeof node.className === "string" ? node.className.split(/\s+/).slice(0, 4).join(".") : "";
+    return `${node.tagName.toLowerCase()}${key ? `[${key}]` : ""}${classes ? `.${classes}` : ""}`;
+  };
+  const watch = (type, onEntries) => {
+    try { new PerformanceObserver((list) => onEntries(list.getEntries())).observe({ type, buffered: true }); } catch { /* not in this engine */ }
+  };
+  watch("layout-shift", (entries) => {
+    for (const e of entries) {
+      s.shifts.push({ t: Math.round(e.startTime), value: e.value, input: e.hadRecentInput,
+        sources: e.sources.slice(0, 3).map((x) => describe(x.node)) });
+    }
+  });
+  watch("longtask", (entries) => { for (const e of entries) s.longTasks.push({ t: Math.round(e.startTime), d: Math.round(e.duration) }); });
+  watch("largest-contentful-paint", (entries) => { for (const e of entries) s.lcp.push({ t: Math.round(e.startTime), node: describe(e.element), size: e.size }); });
+  watch("paint", (entries) => { for (const e of entries) s.paints.push({ name: e.name, t: Math.round(e.startTime) }); });
+};
+
+const median = (values) => {
+  const sorted = values.filter((v) => typeof v === "number" && Number.isFinite(v)).sort((a, b) => a - b);
+  if (sorted.length === 0) return null;
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+};
+
+async function warm(url) {
+  for (let i = 0; i < 2; i += 1) {
+    await fetch(url, { headers: { "accept-encoding": "br" } }).then((r) => r.arrayBuffer()).catch(() => {});
+  }
+}
+
+/** What the page recorded, measured from `since` (navigation start, or a click). */
+function analyse(observed, resources, kind, since) {
+  const after = (list) => list.filter((x) => x.t >= since);
+  const transitions = after(observed.transitions);
+  const contentKey = kind === "events" ? "events" : "club";
+  const firstSkeleton = transitions.find((x) => x.skeleton)?.t ?? null;
+  const content = transitions.find((x) => x[contentKey] && !x.skeleton)?.t ?? null;
+  const fcp = observed.paints.find((p) => p.name === "first-contentful-paint")?.t ?? null;
+  const shifts = after(observed.shifts).filter((x) => !x.input);
+  const longTasks = after(observed.longTasks);
+  const scripts = resources.filter((r) => r.type === "script" && r.start >= since);
+  return {
+    firstSkeleton: firstSkeleton === null ? null : firstSkeleton - since,
+    content: content === null ? null : content - since,
+    skeletonMs: content === null ? null : firstSkeleton === null ? 0 : content - firstSkeleton,
+    blankMs: since === 0 && fcp !== null && content !== null ? Math.max(0, (firstSkeleton ?? content) - fcp) : null,
+    fcp: since === 0 ? fcp : null,
+    lcp: since === 0 ? (observed.lcp.at(-1)?.t ?? null) : null,
+    cls: Math.round(shifts.reduce((sum, x) => sum + x.value, 0) * 10000) / 10000,
+    longTaskMs: longTasks.reduce((sum, x) => sum + x.d, 0),
+    tbt: longTasks.reduce((sum, x) => sum + Math.max(0, x.d - 50), 0),
+    longTaskCount: longTasks.length,
+    jsKB: Math.round(scripts.reduce((sum, r) => sum + r.encoded, 0) / 1024),
+    reveals: after(observed.reveals).map((r) => r.t - since),
+    transitions: transitions.map((x) => ({ ...x, t: x.t - since })),
+    shifts: shifts.map((x) => ({ ...x, t: x.t - since })),
+  };
+}
+
+const browser = await chromium.launch();
+await mkdir(OUT, { recursive: true });
+const results = [];
+for (const device of [DESKTOP, PHONE]) {
+  for (const scenario of SCENARIOS) {
+    for (let run = 0; run < RUNS; run += 1) {
+      const path = scenario.cache === "miss" ? withQuery(scenario.path, unique()) : scenario.path;
+      const url = `${BASE}${path}`;
+      if (scenario.cache === "hit") await warm(url);
+      const context = await browser.newContext(device.options);
+      const page = await context.newPage();
+      await page.addInitScript(OBSERVE);
+      const cdp = await context.newCDPSession(page);
+      if (device.cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: device.cpu });
+      if (device.network) {
+        await cdp.send("Network.enable");
+        await cdp.send("Network.emulateNetworkConditions", device.network);
+      }
+      const requests = [];
+      page.on("response", (response) => {
+        const request = response.request();
+        const type = request.resourceType();
+        if (type === "document" || type === "fetch" || /_rsc=|\/api\//.test(request.url())) {
+          const timing = request.timing();
+          requests.push({ url: request.url().replace(BASE, "").slice(0, 140), type, status: response.status(),
+            cache: response.headers()["x-cache"] ?? null, start: Math.round(timing.startTime), ttfb: Math.round(timing.responseStart), end: Math.round(timing.responseEnd) });
+        }
+      });
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
+      const record = { device: device.name, scenario: scenario.name, run, url: path };
+      try {
+        await page.goto(url, { waitUntil: "load", timeout: 30000 });
+        const firstContent = scenario.kind === "events" || scenario.kind === "nav" ? 'a[href^="/events/"]' : '[data-slot="club-details"]';
+        await page.locator(firstContent).first().waitFor({ state: "visible", timeout: 20000 });
+        await page.waitForTimeout(scenario.kind.startsWith("nav") ? 4000 : 2500);
+        let since = 0;
+        let kind = scenario.kind;
+        if (scenario.kind === "nav") {
+          // Press a club badge on the events page, as a reader does.
+          const badge = page.locator('a[data-slot="club-badge"][href^="/clubs/"]').first();
+          await badge.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(500);
+          record.clicked = await badge.getAttribute("href");
+          since = await page.evaluate(() => Math.round(performance.now()));
+          await badge.click();
+          await page.locator('[data-slot="club-details"]').first().waitFor({ state: "visible", timeout: 20000 });
+          await page.waitForTimeout(2500);
+          kind = "club";
+        } else if (scenario.kind === "nav-back") {
+          // From a club page, press an event card's club badge for another club, or the back link to all clubs.
+          const back = page.locator('a[href="/clubs"]').first();
+          since = await page.evaluate(() => Math.round(performance.now()));
+          await back.click();
+          await page.waitForURL(/\/clubs\/?$/, { timeout: 20000 });
+          await page.locator('a[href^="/clubs/"]').first().waitFor({ state: "visible", timeout: 20000 });
+          await page.waitForTimeout(2500);
+          kind = "clubs";
+        }
+        const observed = await page.evaluate(() => window.__perf);
+        const resources = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => ({
+          name: r.name.slice(-80), type: r.initiatorType, start: Math.round(r.startTime), end: Math.round(r.responseEnd),
+          encoded: r.encodedBodySize, transfer: r.transferSize,
+        })));
+        const navigation = await page.evaluate(() => {
+          const n = performance.getEntriesByType("navigation")[0];
+          return { ttfb: Math.round(n.responseStart), domInteractive: Math.round(n.domInteractive), dcl: Math.round(n.domContentLoadedEventEnd),
+            load: Math.round(n.loadEventEnd), htmlKB: Math.round(n.encodedBodySize / 1024), htmlRawKB: Math.round(n.decodedBodySize / 1024) };
+        });
+        const domNodes = await page.evaluate(() => document.getElementsByTagName("*").length);
+        Object.assign(record, since === 0 ? navigation : {}, { domNodes }, analyse(observed, resources, kind, since), {
+          requests: requests.filter((r) => since === 0 || r.start >= since - 50).slice(0, 25), errors });
+        if (run === 0) await page.screenshot({ path: `${OUT}/${device.name}-${scenario.name}.png` }).catch(() => {});
+      } catch (error) {
+        record.error = String(error).slice(0, 400);
+      }
+      await context.close();
+      results.push(record);
+      console.log(`${device.name} ${scenario.name} #${run}: content ${record.content ?? "-"} ms, skeleton ${record.skeletonMs ?? "-"} ms, blank ${record.blankMs ?? "-"} ms, ttfb ${record.ttfb ?? "-"}, lcp ${record.lcp ?? "-"}, cls ${record.cls ?? "-"}, tbt ${record.tbt ?? "-"}${record.error ? ` ERROR ${record.error}` : ""}`);
+    }
+  }
+}
+await browser.close();
+
+const summary = {};
+for (const record of results) {
+  const key = `${record.device} ${record.scenario}`;
+  (summary[key] ??= []).push(record);
+}
+const table = Object.entries(summary).map(([key, records]) => {
+  const pick = (field) => median(records.map((r) => r[field]));
+  return {
+    key, runs: records.length, errors: records.filter((r) => r.error).length,
+    ttfb: pick("ttfb"), fcp: pick("fcp"), firstSkeleton: pick("firstSkeleton"), content: pick("content"),
+    skeletonMs: pick("skeletonMs"), blankMs: pick("blankMs"), lcp: pick("lcp"), cls: median(records.map((r) => r.cls)),
+    tbt: pick("tbt"), longTaskMs: pick("longTaskMs"), jsKB: pick("jsKB"), htmlKB: pick("htmlKB"), htmlRawKB: pick("htmlRawKB"), domNodes: pick("domNodes"),
+  };
+});
+console.table(table);
+await writeFile(`${OUT}/summary.json`, JSON.stringify({ base: BASE, club: CLUB, runs: RUNS, at: new Date().toISOString(), table, results }, null, 2));

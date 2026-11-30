@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 env:
-  SKIP_MEASURE: '1'
+  SKIP_MEASURE: '0'
+  SKIP_PROFILE: '1'
 
 jobs:
   perf:
@@ -31,6 +32,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Profile phone loads
+        if: env.SKIP_PROFILE != '1'
         working-directory: .github/diag
         env:
           OUT: perf/profile
@@ -40,7 +42,15 @@ jobs:
           ONLY: events-hit,club-hit,nav-events-to-club
         run: node perf.mjs
 
-      - name: Measure page loads
+      - name: Measure page loads (baseline's script, for comparison)
+        if: env.SKIP_MEASURE != '1'
+        working-directory: .github/diag
+        env:
+          OUT: perf/v1
+          RUNS: '5'
+        run: node perf-v1.mjs
+
+      - name: Measure page loads (cheap frame probe)
         if: env.SKIP_MEASURE != '1'
         working-directory: .github/diag
         env:

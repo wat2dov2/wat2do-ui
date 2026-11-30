@@ -62,29 +62,20 @@ const OBSERVE = () => {
     },
   });
   requestAnimationFrame(() => { s.firstFrame = Math.round(performance.now()); });
-  const inView = (el) => {
-    if (el.checkVisibility && !el.checkVisibility()) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-  };
-  const any = (selector) => {
-    for (const el of document.querySelectorAll(selector)) if (inView(el)) return true;
-    return false;
-  };
-  const count = (selector) => {
-    let n = 0;
-    for (const el of document.querySelectorAll(selector)) if (inView(el)) n += 1;
-    return n;
+  // Cheap per-frame probes (a few querySelector calls): a full scan of every card
+  // each frame cost a throttled phone about a second of main thread.
+  const shown = (selector) => {
+    const el = document.querySelector(selector);
+    return Boolean(el && (!el.checkVisibility || el.checkVisibility()));
   };
   let previous = "";
   const tick = () => {
     const state = {
-      skeleton: any('[data-slot="discovery-loading"], [data-slot="club-details-loading"]'),
-      events: any('a[href^="/events/"]'),
-      club: any('[data-slot="club-details"]'),
-      placeholders: count('[data-slot="skeleton"], [data-slot="skeleton-line"], [data-slot="card-image-skeleton"]'),
+      skeleton: shown('[data-slot="discovery-loading"]') || shown('[data-slot="club-details-loading"]'),
+      events: shown("[data-event-card]"),
+      club: shown('[data-slot="club-details"]'),
     };
-    const key = `${+state.skeleton}${+state.events}${+state.club}${Math.min(state.placeholders, 1)}`;
+    const key = `${+state.skeleton}${+state.events}${+state.club}`;
     if (key !== previous) {
       s.transitions.push({ t: Math.round(performance.now()), ...state });
       previous = key;
