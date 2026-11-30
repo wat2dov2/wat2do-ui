@@ -170,7 +170,7 @@ def public(report: dict[str, Any]) -> dict[str, Any]:
 
 def _skipped(notification: Notification) -> str:
     skipped = school_skipped(notification.school)
-    if not skipped and not notification.sender:
+    if not skipped and not notification.sender and notification.category != SWEEP:
         return "the notification names no sender"
     return skipped
 

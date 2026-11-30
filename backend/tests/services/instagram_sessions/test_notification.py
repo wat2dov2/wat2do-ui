@@ -220,3 +220,10 @@ def test_a_sweep_runs_on_the_sweep_model_with_its_caps(monkeypatch):
     assert seen["max_budget_usd"] == sessions.sweep_max_budget_usd
     assert seen["timeout"] == sessions.sweep_timeout_minutes * 60
     assert str(module.controlbox.notification_pull.sweep_lookback_hours) in seen["prompt"]
+
+
+def test_a_sweep_needs_no_sender():
+    note = module.Notification.parse(
+        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
+    )
+    assert module._skipped(note) == ""
