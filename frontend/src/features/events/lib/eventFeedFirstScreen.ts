@@ -1,3 +1,4 @@
+import { replaceEqualDeep } from "@tanstack/react-query";
 import {
   latestVisibleAddedEvent,
   type LatestAddedEvent,
@@ -68,4 +69,25 @@ export function buildEventFeedFirstScreen(
     filterAvailability: feedFilterAvailability(feed.items, school),
     listedAtMs: nowMs,
   };
+}
+
+/**
+ * The complete feed with the events the server's first screen already drew kept
+ * as those same objects whenever they are unchanged, so their cards, which
+ * compare their event by identity, are not drawn again when the feed arrives.
+ */
+export function keepDrawnEvents(
+  feed: PaginatedEventsResponse | undefined,
+  firstScreen: EventFeedFirstScreen | null,
+): PaginatedEventsResponse | undefined {
+  if (!feed || !firstScreen) return feed;
+  const drawn = new Map<number, Event>();
+  for (const event of [...firstScreen.events, ...Object.values(firstScreen.highlights).flat()]) {
+    drawn.set(event.id, event);
+  }
+  const items = feed.items.map((event) => {
+    const prior = drawn.get(event.id);
+    return prior ? replaceEqualDeep(prior, event) : event;
+  });
+  return { ...feed, items };
 }

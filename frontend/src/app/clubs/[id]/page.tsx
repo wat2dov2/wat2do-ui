@@ -9,7 +9,8 @@ import { isClubIndexable } from "@/features/clubs/lib/clubSeo";
 import { ClubDetailsPage as ClubDetailsPageContent } from "@/features/clubs/pages/ClubDetailsPage";
 import { ClubEventsGrid } from "@/features/events/components/ClubEventsGrid";
 import { ClubPositionsGrid, ClubPositionsGridSkeleton } from "@/features/positions/components/ClubPositionsGrid";
-import { getSchool } from "@/shared/api/schools.server";
+import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
+import { resolveSchool } from "@/shared/constants/schools";
 import { clubPagePath } from "@/shared/constants/routes";
 import {
   buildNoIndexPageMetadata,
@@ -18,7 +19,7 @@ import {
   isCanonicalProductionHost,
   selectSeoImage,
 } from "@/shared/lib/seo";
-import type { Club, Event } from "@/shared/types";
+import type { Club, Event, Position } from "@/shared/types";
 
 const loadDetailSnapshot = cache(getClubDetailSnapshot);
 
@@ -52,9 +53,9 @@ async function loadClub(
  * placeholder cards that then collapsed to the club's real count. Without them
  * the grid fetches on mount.
  */
-async function loadClubEvents(club: Club): Promise<Event[] | undefined> {
+async function loadClubEvents(clubId: number, school: string): Promise<Event[] | undefined> {
   try {
-    return await getClubEventsSnapshot(club.id, club.school);
+    return await getClubEventsSnapshot(clubId, school);
   } catch (error) {
     console.error("Club events fetch failed:", error);
     return undefined;
@@ -62,9 +63,8 @@ async function loadClubEvents(club: Club): Promise<Event[] | undefined> {
 }
 
 /** Positions sit behind their tab, out of sight, so they stream in behind their own boundary. */
-async function ClubPositions({ club }: { club: Club }) {
-  const initialPositions = await getClubPositionsSnapshot(club.id, club.school);
-  return <ClubPositionsGrid clubId={club.id} school={club.school} initialPositions={initialPositions} />;
+async function ClubPositions({ club, positions }: { club: Club; positions: Promise<Position[]> }) {
+  return <ClubPositionsGrid clubId={club.id} school={club.school} initialPositions={await positions} />;
 }
 
 export async function generateMetadata({
@@ -111,6 +111,14 @@ export default async function ClubDetailsPage({
   const clubId = parseClubId(id);
   if (!clubId) notFound();
 
+  // The club's events and positions are read with the club, not after it, for
+  // the school whose site this is: one wait for the API instead of three. A
+  // club of another school moves to its own site below.
+  const requestSchool = await getRequestSchool();
+  const eventsRead = loadClubEvents(clubId, requestSchool);
+  const positionsRead = getClubPositionsSnapshot(clubId, requestSchool);
+  // An abandoned read must not surface as an unhandled rejection; the tab still awaits it.
+  positionsRead.catch(() => {});
   const club = await loadDetailSnapshot(clubId);
   if (!club || club.status !== "approved") notFound();
 
@@ -125,9 +133,11 @@ export default async function ClubDetailsPage({
     permanentRedirect(canonicalUrl);
   }
 
+  // Local hosts never redirect, so there a club may belong to another school.
+  const ownSchool = resolveSchool(club.school) === resolveSchool(requestSchool);
   const [schoolRecord, initialEvents] = await Promise.all([
     getSchool(club.school),
-    loadClubEvents(club),
+    ownSchool ? eventsRead : loadClubEvents(club.id, club.school),
   ]);
   return (
     <ClubDetailsPageContent
@@ -137,7 +147,10 @@ export default async function ClubDetailsPage({
       events={<ClubEventsGrid clubId={club.id} school={club.school} initialEvents={initialEvents} />}
       positions={
         <Suspense fallback={<ClubPositionsGridSkeleton />}>
-          <ClubPositions club={club} />
+          <ClubPositions
+            club={club}
+            positions={ownSchool ? positionsRead : getClubPositionsSnapshot(club.id, club.school)}
+          />
         </Suspense>
       }
     />

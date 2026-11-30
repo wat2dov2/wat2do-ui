@@ -16,8 +16,7 @@ import {
   buildSchoolShareCard,
   buildSchoolShareImage,
 } from "@/features/events/lib/schoolShareCard";
-import type { School } from "@/shared/api/schools.api";
-import { getSchoolDirectory } from "@/shared/api/schools.server";
+import type { School, SchoolSummary } from "@/shared/api/schools.api";
 import { controlBox } from "@/shared/config/controlBox";
 import { BRAND_SHARE_IMAGE, type SeoImage } from "@/shared/lib/seo";
 import { lookupSchoolTimezone, resolveSchool } from "@/shared/constants/schools";
@@ -95,11 +94,12 @@ export async function getSchoolBrowseSnapshot(school: string) {
  * now. The browser fetches the complete feed from /api/discovery after the page
  * paints, so the page never ships every event just to show its first screen.
  */
-export async function getEventFeedFirstScreen(
+export function getEventFeedFirstScreen(
   feed: PaginatedEventsResponse,
   school: string,
-): Promise<EventFeedFirstScreen> {
-  const schoolBySlug = new Map((await getSchoolDirectory()).map((record) => [record.slug, record]));
+  schools: readonly SchoolSummary[],
+): EventFeedFirstScreen {
+  const schoolBySlug = new Map(schools.map((record) => [record.slug, record]));
   return buildEventFeedFirstScreen(
     feed,
     resolveSchool(school),

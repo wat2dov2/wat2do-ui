@@ -1,9 +1,39 @@
 import { controlBox } from "@/shared/config/controlBox";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
+/*
+ * Building an Intl formatter costs far more than formatting with one (every
+ * card's date and time built three, most of a card's render on a phone), so
+ * each locale and option set is built once and kept.
+ */
+const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
+const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+function dateTimeFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let formatter = dateTimeFormats.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    dateTimeFormats.set(key, formatter);
+  }
+  return formatter;
+}
+
+function relativeDayFormat(locale: string): Intl.RelativeTimeFormat {
+  let formatter = relativeTimeFormats.get(locale);
+  if (!formatter) {
+    formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    relativeTimeFormats.set(locale, formatter);
+  }
+  return formatter;
+}
+
 /** Calendar-only dates use UTC fields for arithmetic, not as event instants. */
-export function schoolCalendarDate(value: Date | string | number, timeZone: string): Date {
-  return new Date(`${formatInTimeZone(value, timeZone, "yyyy-MM-dd")}T00:00:00Z`);
+export function schoolCalendarDate(value: Date | number, timeZone: string): Date {
+  const parts = dateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+    .formatToParts(new Date(value));
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((item) => item.type === type)?.value);
+  return new Date(Date.UTC(part("year"), part("month") - 1, part("day")));
 }
 
 export function toLocalDateTimeInput(value: Date | string | number, timeZone: string): string {
@@ -239,11 +269,8 @@ export function formatCardDate(
     const date = new Date(primary.dtstart_utc);
     if (Number.isNaN(date.getTime())) return "";
 
-    const relativeDateFormatter = new Intl.RelativeTimeFormat(locale, {
-      numeric: "auto",
-    });
     const formatRelativeDate = (offset: 0 | 1): string => {
-      const label = relativeDateFormatter.format(offset, "day");
+      const label = relativeDayFormat(locale).format(offset, "day");
       return `${label.charAt(0).toLocaleUpperCase(locale)}${label.slice(1)}`;
     };
 
@@ -252,7 +279,7 @@ export function formatCardDate(
     if (sameDay(day, today)) return formatRelativeDate(0);
     if (sameDay(day, addCalendarDays(today, 1))) return formatRelativeDate(1);
 
-    return new Intl.DateTimeFormat(locale, {
+    return dateTimeFormat(locale, {
       weekday: "long",
       month: "short",
       day: "numeric",
@@ -276,7 +303,7 @@ export function formatCardTime(event: {
     
     if (!Number.isFinite(start.getTime())) return "";
     const crossesOffset = end && formatInTimeZone(start, timeZone, "XXX") !== formatInTimeZone(end, timeZone, "XXX");
-    const formatter = new Intl.DateTimeFormat(locale, {
+    const formatter = dateTimeFormat(locale, {
       hour: "numeric", minute: "2-digit", timeZone, ...(crossesOffset
         ? { timeZoneName: "short" as const } : {}),
       ...(end && !sameDay(schoolCalendarDate(start, timeZone), schoolCalendarDate(end, timeZone))
@@ -383,7 +410,7 @@ export function formatEventDateSectionRange(
   t: (key: string, opts?: Record<string, unknown>) => string,
   locale: string
 ): string {
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = dateTimeFormat(locale, {
     timeZone: "UTC",
     weekday: "short",
     month: "short",

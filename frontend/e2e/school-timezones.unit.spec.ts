@@ -70,6 +70,27 @@ test("school clock controls display, not the live instant", () => {
   expect(isEventHappeningNow(event, now)).toBe(false);
 });
 
+test("a card's date and time reuse their Intl formatters instead of building new ones", () => {
+  const now = new Date("2026-09-15T05:00:00Z");
+  formatCardDate(event, timeZone, "en-US", now);
+  formatCardTime(event, timeZone);
+  const OriginalDateTimeFormat = Intl.DateTimeFormat;
+  const OriginalRelativeTimeFormat = Intl.RelativeTimeFormat;
+  let built = 0;
+  Intl.DateTimeFormat = new Proxy(OriginalDateTimeFormat, { construct: (target, args) => { built += 1; return new target(...args); } });
+  Intl.RelativeTimeFormat = new Proxy(OriginalRelativeTimeFormat, { construct: (target, args) => { built += 1; return new target(...args); } });
+  try {
+    for (let card = 0; card < 50; card += 1) {
+      expect(formatCardDate(event, timeZone, "en-US", now)).toBe("Today");
+      expect(formatCardTime(event, timeZone)).toContain("Sep 15");
+    }
+  } finally {
+    Intl.DateTimeFormat = OriginalDateTimeFormat;
+    Intl.RelativeTimeFormat = OriginalRelativeTimeFormat;
+  }
+  expect(built).toBe(0);
+});
+
 test("school-local form values round-trip to UTC and reject nonexistent DST times", () => {
   expect(toLocalDateTimeInput(event.occurrences[0].dtstart_utc, timeZone)).toBe("2026-09-14T23:30");
   expect(localDateTimeToUtc("2026-09-14T23:30", timeZone)).toBe("2026-09-15T05:30:00.000Z");

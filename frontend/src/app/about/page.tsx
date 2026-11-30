@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrandStructuredData } from "@/app/brand-structured-data";
 import { AboutPage as AboutPageContent } from "@/features/contact/pages/AboutPage";
+import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { ROUTES } from "@/shared/constants/routes";
 import {
   buildPublicPageMetadata,
@@ -14,10 +15,11 @@ export const metadata: Metadata = buildPublicPageMetadata({
   canonicalUrl: getBrandCanonicalUrl(ROUTES.ABOUT),
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const schools = await getSchoolDirectoryOrNone();
   return (
     <>
-      <BrandStructuredData />
+      <BrandStructuredData schools={schools} />
       <AboutPageContent />
     </>
   );

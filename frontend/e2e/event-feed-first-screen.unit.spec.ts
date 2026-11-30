@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
 import type { PaginatedEventsResponse } from "../src/features/events/api/events.api";
-import { buildEventFeedFirstScreen } from "../src/features/events/lib/eventFeedFirstScreen";
+import { buildEventFeedFirstScreen, keepDrawnEvents } from "../src/features/events/lib/eventFeedFirstScreen";
 import { resolveCampusSeasonFilters, resolveVarsityGamesFilter } from "../src/features/search/api/filterService";
 import { controlBox } from "../src/shared/config/controlBox";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
@@ -110,4 +110,25 @@ test("the filter row's feed-wide chips see past the first screen", () => {
   const afterGame = NOW_MS + 202 * HOUR_MS;
   expect(resolveVarsityGamesFilter(firstScreen.filterAvailability, afterGame, false).available).toBe(false);
   expect(resolveCampusSeasonFilters(school, afterGame, "en", [], firstScreen.filterAvailability).options).toHaveLength(1);
+});
+
+test("the complete feed keeps the first screen's objects for the events it drew unchanged", () => {
+  const items = Array.from({ length: 30 }, (_, index) => event(index + 1, index + 1));
+  const firstScreen = buildEventFeedFirstScreen(feed(items, null), "uwaterloo", timezone, NOW_MS);
+  // The first screen reaches the browser as plain data, and the feed separately.
+  const drawn = JSON.parse(JSON.stringify(firstScreen)) as typeof firstScreen;
+  const loaded = JSON.parse(JSON.stringify(feed(items.map(item => item.id === 2 ? { ...item, title: "Renamed" } : item), null))) as PaginatedEventsResponse;
+
+  const kept = keepDrawnEvents(loaded, drawn)!;
+  const drawnById = new Map([...drawn.events, ...Object.values(drawn.highlights).flat()].map(item => [item.id, item]));
+  expect(kept.items.find(item => item.id === 1)).toBe(drawnById.get(1));
+  // A changed event is the feed's, and one the first screen never drew is too.
+  expect(kept.items.find(item => item.id === 2)?.title).toBe("Renamed");
+  expect(kept.items.find(item => item.id === 2)).not.toBe(drawnById.get(2));
+  expect(drawnById.has(30)).toBe(false);
+  expect(kept.items.find(item => item.id === 30)).toBe(loaded.items.find(item => item.id === 30));
+  expect(kept.items.map(item => item.id)).toEqual(loaded.items.map(item => item.id));
+  expect(kept.generated_at).toBe(loaded.generated_at);
+  expect(keepDrawnEvents(undefined, drawn)).toBeUndefined();
+  expect(keepDrawnEvents(loaded, null)).toBe(loaded);
 });

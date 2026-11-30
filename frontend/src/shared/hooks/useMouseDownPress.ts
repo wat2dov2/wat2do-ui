@@ -18,14 +18,29 @@ interface MouseDownPressHandlersOptions {
   nativeActivation?: boolean;
 }
 
+/*
+ * One media query for the whole page: every card and link reads it while it
+ * renders, and building a new one each time cost a phone tens of milliseconds
+ * per page of cards.
+ */
+const clickActivationQueries = new WeakMap<Window, MediaQueryList>();
+function clickActivationQuery(): MediaQueryList {
+  let media = clickActivationQueries.get(window);
+  if (!media) {
+    media = window.matchMedia(CLICK_ACTIVATION_MEDIA);
+    clickActivationQueries.set(window, media);
+  }
+  return media;
+}
+
 /** Mobile widths and touch use click so scrolling never activates a control. */
 function prefersClickActivation() {
-  return typeof window !== "undefined" && window.matchMedia(CLICK_ACTIVATION_MEDIA).matches;
+  return typeof window !== "undefined" && clickActivationQuery().matches;
 }
 
 const serverClickActivation = () => false;
 function subscribeToClickActivation(listener: () => void) {
-  const media = window.matchMedia(CLICK_ACTIVATION_MEDIA);
+  const media = clickActivationQuery();
   media.addEventListener("change", listener);
   return () => media.removeEventListener("change", listener);
 }
