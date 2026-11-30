@@ -17,7 +17,9 @@ in a row turn up nothing new, or when no seed is left.
 Crawling never stops. A crawl under way goes first, then schools never crawled, then
 the school whose last crawl finished longest ago (``last_crawl_finished``), so a school
 whose crawl ends is crawled again once the schools that finished before it have had
-their turn. Each crawl starts over from the school's own Following list, so it also
+their turn. A crawl still reading the school's own list goes before the other running
+crawls, so what the school really follows is recorded as soon as a crawl starts. Each
+crawl starts over from the school's own Following list, so it also
 reads the clubs the school followed since and finds accounts created since, and takes
 the seeds in a new random order, so a crawl the miss streak ends early still reaches
 clubs the last one never did. What the school's own list shows is recorded
@@ -38,7 +40,10 @@ keeps its place in local state, and checks on a waiting read from ``crawl_poll_s
 failures in a row rest that school's crawl, and so does a read still waiting after
 ``crawl_read_timeout_seconds`` while Brave holds nothing, so one stuck school never
 stalls the others. A resting crawl's outstanding read is still collected. A read an
-operator cancelled stays cancelled: its seed is given up.
+operator cancelled stays cancelled: its seed is given up. The school's own list is read
+by the school account's Instagram ID (``schools.recipient_id``); a crawl that started
+before the school had one starts over once it has, since only Brave can read a list by
+name and the queue would keep handing back the read queued without it.
 """
 
 from __future__ import annotations
@@ -213,15 +218,20 @@ def next_schools(count: int) -> list[str]:
     turns a read at a time: one still waiting for its read keeps its place, then the one
     that queued a read longest ago, so with fewer readers than crawls every running crawl
     keeps moving instead of waiting for the others to finish. Then schools never crawled,
-    then the ones whose last crawl finished longest ago. A crawl resting after failures
-    waits its turn."""
+    then the ones whose last crawl finished longest ago. A crawl still reading the
+    school's own list goes before the other running crawls. A crawl resting after
+    failures waits its turn."""
     now = time.monotonic()
     ready = [
         school for school in EMULATOR.android_user_by_school if _rested_until.get(school, 0) <= now
     ]
     running = sorted(
         (school for school in ready if crawl_running(school)),
-        key=lambda school: (not _read_waiting(school), _last_turn.get(school, 0.0)),
+        key=lambda school: (
+            not _read_waiting(school),
+            _seeded(school),
+            _last_turn.get(school, 0.0),
+        ),
     )
     if len(running) >= count:
         return running[:count]
@@ -251,6 +261,8 @@ class _Crawl:
     def step(self, *, request: bool = True) -> int:
         """Collect the outstanding read if it finished, then (with ``request``) queue the
         next. Returns how many candidates the collected page added."""
+        if self._own_list_id_known_since():
+            self._start_over()
         state = self.state
         found = 0
         if state["job"] is not None:
@@ -274,6 +286,26 @@ class _Crawl:
             self._request_next()
         return found
 
+    def _own_list_id_known_since(self) -> bool:
+        """Whether the school's own list is being read by name though the school now has
+        an Instagram ID: the school had none when the crawl started (wat2do.berkeley,
+        2026-11-11 to 11-30, 1,134 failed reads)."""
+        reading = self.state["reading"]
+        if self.state["seeded"] or reading is None or reading["user_id"] is not None:
+            return False
+        return _own_id(self.state["school_id"]) is not None
+
+    def _start_over(self) -> None:
+        """Drop the read queued by name and start a new crawl, which reads the list by
+        the school's ID. A new crawl, because the queue hands back the same read for the
+        same crawl, page and list."""
+        log.warning("Follow crawl %s starts over with the school's Instagram ID", self.school)
+        if self.state["job"] is not None:
+            _browser("cancel", f"--job-id={self.state['job']}")
+            _next_check.pop(self.state["job"], None)
+        _finish(self.school, self.state)
+        self.state = _load(self.school)
+
     def _waiting(self) -> None:
         """A read that waits too long while Brave holds nothing rests this school."""
         waited = time.time() - self.state["job_queued_at"]
@@ -285,9 +317,9 @@ class _Crawl:
         state = self.state
         if state["reading"] is None:
             if not state["seeded"]:
-                school = school_service.get_school_by_id(state["school_id"])
-                own_id = school.recipient_id if school is not None else None
-                state["reading"] = _reading(school_account_username(self.school), own_id)
+                state["reading"] = _reading(
+                    school_account_username(self.school), _own_id(state["school_id"])
+                )
             elif state["queue"] and state["streak"] < CONTROL.crawl_miss_streak:
                 username, user_id = state["queue"].pop(0)
                 state["reading"] = _reading(username, user_id)
@@ -450,6 +482,12 @@ class _Crawl:
         state["reading"] = None
 
 
+def _own_id(school_id: int) -> str | None:
+    """The school account's Instagram ID, or None while the school has none."""
+    school = school_service.get_school_by_id(school_id)
+    return school.recipient_id if school is not None else None
+
+
 def _reading(seed: str, user_id: str | None) -> dict[str, Any]:
     return {"seed": seed, "user_id": user_id, "max_id": None, "pages": 0, "new": 0}
 
@@ -539,10 +577,20 @@ def _state_path(school: str) -> Path:
 
 def _read_waiting(school: str) -> bool:
     """Whether the school's running crawl has a read queued that is not collected yet."""
+    return _running_state(school).get("job") is not None
+
+
+def _seeded(school: str) -> bool:
+    """Whether the school's running crawl has read the school's own list."""
+    return bool(_running_state(school).get("seeded"))
+
+
+def _running_state(school: str) -> dict[str, Any]:
+    """The school's running crawl as kept in local state, or nothing when unreadable."""
     try:
-        return json.loads(_state_path(school).read_text()).get("job") is not None
+        return json.loads(_state_path(school).read_text())
     except (OSError, ValueError):
-        return False
+        return {}
 
 
 def _load(school: str) -> dict[str, Any]:

@@ -33,6 +33,7 @@ class _Brave:
         self.cancelled = set()
         self.holding = False
         self.pruned = set()
+        self.cancels = []
         self.jobs = {}
         self.reads = []
         self.status = {
@@ -51,6 +52,11 @@ class _Brave:
             if job_id in self.pruned:
                 raise module.BrowserQueueError("Instagram browser job does not exist")
             return self.jobs[job_id]
+        if command == "cancel":
+            self.cancels.append(values["job-id"])
+            if self.jobs[values["job-id"]]["state"] == "pending":
+                self.jobs[values["job-id"]] = {"state": "cancelled", "result": None}
+            return {}
         assert command == "following"
         username, max_id = values["username"], values.get("max-id")
         self.reads.append((username, values.get("user-id"), max_id))
@@ -454,6 +460,30 @@ def test_a_read_stuck_while_brave_holds_nothing_rests_only_that_school(world):
     assert module._rested_until["utm"] > module.time.monotonic()
 
 
+def test_a_crawl_started_before_the_school_had_an_id_starts_over_with_it(world, monkeypatch):
+    brave, _, progress = world({"wat2do.utm": [[_user("utmmsa")]]})
+    school = SimpleNamespace(recipient_id=None)
+    monkeypatch.setattr(module.school_service, "get_school_by_id", lambda school_id: school)
+    brave.holding = True
+    module._Crawl("utm", module._load("utm")).step()
+    assert brave.reads == [("wat2do.utm", None, None)]
+    module._Crawl("utm", module._load("utm")).step()
+    assert len(brave.reads) == 1
+
+    # Once the school has its ID, the read queued by name is dropped and a new crawl
+    # reads the list by the ID.
+    school.recipient_id = "12345"
+    brave.holding = False
+    module._Crawl("utm", module._load("utm")).step()
+
+    assert brave.cancels == ["job-1"]
+    assert progress[0]["status"] == "finished"
+    assert brave.reads[1:] == [("wat2do.utm", "12345", None)]
+    module._Crawl("utm", module._load("utm")).step()
+    assert _state()["seeded"]
+    assert _state()["crawl_id"] == "crawl-1"
+
+
 def test_a_resting_crawls_read_is_still_collected(world, monkeypatch):
     monkeypatch.setattr(
         module,
@@ -592,6 +622,26 @@ def test_running_crawls_take_turns_a_read_at_a_time(world, monkeypatch):
     assert module.next_schools(1) == ["sfu"]
     module._last_turn["sfu"] = module.time.monotonic()
     assert module.next_schools(2) == ["utm", "ubc"]
+
+
+def test_a_crawl_reading_the_schools_own_list_goes_before_other_running_crawls(world, monkeypatch):
+    monkeypatch.setattr(
+        module,
+        "EMULATOR",
+        module.EMULATOR.model_copy(
+            update={"android_user_by_school": {"ubc": 0, "sfu": 0, "utm": 0}}
+        ),
+    )
+    world({})
+    for school in ("ubc", "sfu"):
+        module._save(school, {"job": None, "seeded": True})
+    module._save("utm", {"job": None, "seeded": False})
+    module._last_turn["utm"] = module.time.monotonic()
+    assert module.next_schools(1) == ["utm"]
+    assert module.next_schools(2) == ["utm", "ubc"]
+    # A read still waiting keeps its place first.
+    module._save("sfu", {"job": "read-1", "seeded": True})
+    assert module.next_schools(1) == ["sfu"]
 
 
 def test_schools_crawl_at_once_as_many_as_the_worker_has_readers(world, monkeypatch):
