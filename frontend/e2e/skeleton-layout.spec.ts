@@ -511,12 +511,30 @@ async function throttleCpu(page: Page) {
   await session.send("Emulation.setCPUThrottlingRate", { rate });
 }
 
+/** Where the HTML pauses: right after the top bar's primary navigation. */
+function insideTopBar(html: string) {
+  const header = html.indexOf('data-slot="top-nav"');
+  const navigationEnd = header < 0 ? -1 : html.indexOf("</nav>", header);
+  if (navigationEnd < 0) throw new Error("The document has no top bar navigation to pause after");
+  return navigationEnd + "</nav>".length;
+}
+
+/** Where the HTML pauses: inside the club skeleton's second action button, after its icon. */
+function insideClubSkeletonActions(html: string) {
+  const skeleton = html.indexOf('data-slot="club-details-loading"');
+  const actions = skeleton < 0 ? -1 : html.indexOf('data-slot="page-header-actions"', skeleton);
+  const secondButton = actions < 0 ? -1 : html.indexOf("<button", html.indexOf("</button>", actions));
+  const icon = secondButton < 0 ? -1 : html.indexOf("</svg>", secondButton);
+  if (icon < 0) throw new Error("The document has no club skeleton action to pause inside");
+  return icon + "</svg>".length;
+}
+
 /**
- * Serves the next visit to `path` with a slow, parser-blocking script right after
- * the top bar's primary navigation, so the browser may paint the page with the bar
+ * Serves the next visit to `path` with a slow, parser-blocking script where
+ * `pauseAt` says, so the browser may paint the page with what comes before it
  * half-parsed: the pause a slow CPU or network leaves there at random.
  */
-async function pauseParsingInsideTopBar(page: Page, path: string, nextWorker: { proxyPort: number }) {
+async function pauseParsing(page: Page, path: string, nextWorker: { proxyPort: number }, pauseAt: (html: string) => number) {
   const pause = `${BASE}/__parser-pause.js`;
   await page.route(pause, async (route) => {
     await new Promise(resolve => setTimeout(resolve, 1500));
@@ -531,10 +549,7 @@ async function pauseParsingInsideTopBar(page: Page, path: string, nextWorker: { 
       "next-test-data": test.info().testId,
     } });
     const html = await response.text();
-    const header = html.indexOf('data-slot="top-nav"');
-    const navigationEnd = header < 0 ? -1 : html.indexOf("</nav>", header);
-    if (navigationEnd < 0) throw new Error("The document has no top bar navigation to pause after");
-    const at = navigationEnd + "</nav>".length;
+    const at = pauseAt(html);
     // The body goes back decoded, so the original encoding and length no longer apply.
     const headers = Object.fromEntries(Object.entries(response.headers())
       .filter(([name]) => !["content-encoding", "content-length", "transfer-encoding"].includes(name)));
@@ -833,13 +848,28 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       gates.data.open();
       gates.late.open();
       await installMocks(page, next, gates, () => false);
-      await pauseParsingInsideTopBar(page, "/clubs", _nextWorker);
+      await pauseParsing(page, "/clubs", _nextWorker, insideTopBar);
       await page.addInitScript(OBSERVE_SHIFTS);
       await page.goto(`${BASE}/clubs`);
       await page.locator("[data-club-card]").first().waitFor();
       await settle(page);
       const { cls, shifts } = await shiftsSince(page);
       await report(`top-bar-parse-pause-${viewportName}`, compare({}, {}, viewport.height), cls, shifts);
+    });
+
+    test("a club page's skeleton never paints half-parsed when the page's HTML pauses inside it", async ({ page, next, _nextWorker }) => {
+      // The paused HTML is read whole before it is served, so nothing is held back.
+      const gates: Gates = { data: new Gate(), late: new Gate() };
+      gates.data.open();
+      gates.late.open();
+      await installMocks(page, next, gates, () => false);
+      await pauseParsing(page, "/clubs/1", _nextWorker, insideClubSkeletonActions);
+      await page.addInitScript(OBSERVE_SHIFTS);
+      await page.goto(`${BASE}/clubs/1`);
+      await page.locator("[data-slot=club-details]").waitFor();
+      await settle(page);
+      const { cls, shifts } = await shiftsSince(page);
+      await report(`club-skeleton-parse-pause-${viewportName}`, compare({}, {}, viewport.height), cls, shifts);
     });
 
     test("the back-to-top corner keeps its place however the text around it measures", async ({ page, next }) => {

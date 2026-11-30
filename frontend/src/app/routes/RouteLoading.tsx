@@ -7,6 +7,7 @@ import { ClubDetailsSkeleton } from "@/features/clubs/components/ClubDetailsSkel
 import { ROUTES } from "@/shared/constants/routes";
 import { Container } from "@/shared/layout/container";
 import { LoadingPage, PageShellLoading } from "@/shared/ui/loading-page";
+import { ParsedBeforePaint } from "@/shared/ui/parsed-before-paint";
 import { PAGE_SHELLS } from "@/shared/constants/pageShells";
 
 /*
@@ -55,6 +56,7 @@ const OWN_LOADING_ROUTE = /^\/(?:events|clubs|positions|events\/\d+)\/?$/;
  * nothing there put a blank page between the skeletons.
  */
 const CLUB_PAGE_ROUTE = /^\/clubs\/\d+\/?$/;
+const CLUB_PAGE_LOADING_END_ID = "club-page-loading-end";
 /** One event's ticket page in the club panel, whose header is known before its data. */
 const CLUB_PANEL_EVENT_ROUTE = /^\/club-panel\/events\/(\d+)\/?$/;
 
@@ -65,7 +67,10 @@ export function RouteLoading() {
   if (pathname === ROUTES.LOGIN) return <Suspense><LoginLoading /></Suspense>;
   if (pathname === ROUTES.ONBOARDING) return <Suspense><OnboardingLoading /></Suspense>;
   if (pathname === ROUTES.PROFILE) return <Suspense><ProfilePageLoading /></Suspense>;
-  if (CLUB_PAGE_ROUTE.test(pathname)) return <ClubDetailsSkeleton />;
+  if (CLUB_PAGE_ROUTE.test(pathname)) {
+    // Drawn in the server's first HTML, so its first paint waits for all of it.
+    return <ParsedBeforePaint id={CLUB_PAGE_LOADING_END_ID}><ClubDetailsSkeleton /></ParsedBeforePaint>;
+  }
   if (OWN_LOADING_ROUTE.test(pathname)) return null;
   if (pathname in PAGE_SHELLS) return <PageShellLoading route={pathname} />;
   const clubPanelEvent = CLUB_PANEL_EVENT_ROUTE.exec(pathname);
