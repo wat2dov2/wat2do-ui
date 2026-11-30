@@ -8,7 +8,7 @@ import { useClubFiltersStore, type ClubScope } from "@/features/clubs/store/club
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useQuery } from "@tanstack/react-query";
 import { clubDirectoryQueryOptions } from "@/features/clubs/api/clubs.api";
-import { filterClubs } from "@/features/clubs/api/clubService";
+import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 
@@ -39,14 +39,14 @@ export function useClubsPage({
     ...clubDirectoryQueryOptions(resolvedSchoolFilter),
     ...discoverySnapshotSeed(initialDirectory),
   });
-  const clubs = useMemo(() => filterClubs(query.data?.items ?? [], {
+  const clubs = useMemo(() => sortClubsByEvents(filterClubs(query.data?.items ?? [], {
     search: submittedSearch.query,
     categories: selectedCategories,
     minEvents,
     addedSince,
     ids: activeTab === "all" ? undefined : !isAuthenticated ? []
       : activeTab === "followed" ? savedClubIds : claimedClubIds,
-  }), [query.data, submittedSearch.query, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
+  })), [query.data, submittedSearch.query, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
 
   useDiscoveryQueryTracking({
     school: resolvedSchoolFilter,

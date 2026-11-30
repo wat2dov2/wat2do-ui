@@ -54,6 +54,15 @@ export function normalizeClub(
   };
 }
 
+/**
+ * The directory's default order: clubs with the most events first (Tony 2026-11-30),
+ * then by name, so a club with nothing listed yet sits at the end.
+ */
+export function sortClubsByEvents(clubs: Club[]): Club[] {
+  return [...clubs].sort((a, b) =>
+    b.event_count - a.event_count || a.club_name.localeCompare(b.club_name) || a.id - b.id);
+}
+
 /** Filter the complete cached directory without issuing per-filter requests. */
 export function filterClubs(clubs: Club[], filters: {
   search: string;
