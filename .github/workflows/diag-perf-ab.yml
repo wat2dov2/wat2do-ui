@@ -21,15 +21,15 @@ jobs:
         with:
           path: diag
 
-      # Main (with #408's reveal script and badge prefetch), and #410 without them.
+      # Main before this work (before #407), and main after #407-#410.
       - uses: actions/checkout@v4
         with:
-          ref: 5b6cb0297dc84de5ac1481a2865df5851ddb7f34
+          ref: 9aaf007e897e9c8991cafcc50d95210392b220e0
           path: before
 
       - uses: actions/checkout@v4
         with:
-          ref: be623fa2d372b40d0f1ee8a5ff14b8977d4fe294
+          ref: d7d15ae3a6be7a10eab9de4ff6563425802dd2d4
           path: after
 
       - uses: actions/setup-node@v4
