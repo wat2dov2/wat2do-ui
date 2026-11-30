@@ -427,7 +427,7 @@ def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sen
         {**_thread("Active Club", unread=False), "age_days": None},
         {**_thread("Agent Looked", unread=False), "age_days": 2 * hour},
         {**_thread("Quiet Club", unread=False), "age_days": None},
-        {**_thread("Old Club", unread=False), "age_days": 4},
+        {**_thread("Old Club", unread=False), "age_days": 2},
         {**_thread("Older Club", unread=False), "age_days": None},
     ]
     _write(
@@ -454,7 +454,7 @@ def test_read_threads_with_their_recent_message_go_to_the_agent(monkeypatch, sen
         "Read On Phone",
         "Active Club",
     ]
-    # The walk stopped at the first row older than the window (72 hours).
+    # The walk stopped at the first row older than the window (24 hours).
     assert reads.opened == ["Active Club", "Quiet Club"]
     assert (line["recent"], line["dispatched"]) == (3, 3)
 

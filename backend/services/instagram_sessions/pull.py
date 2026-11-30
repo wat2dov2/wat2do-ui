@@ -19,7 +19,7 @@ The unread flag is not the only sign of a new message: Tony reads DMs on his pho
 so a message nobody answered can show as read (2026-11-30: "the agent should look at the
 past 4 hours of messages, even if they were answered, not unread, or already read").
 So each run also walks the top of both lists, newest first, back over the last
-``recent_lookback_hours`` (72), whatever the account's last run was (2026-11-30: a window
+``recent_lookback_hours`` (24), whatever the account's last run was (2026-11-30: a window
 since the last run missed threads Tony expected answered). A row whose preview is their message gives its age; a row that
 shows only who is active is opened (``ig latest``, at most ``recent_opens_per_account``) to
 see who wrote last and when. The walk stops at the first row older than that. Each read

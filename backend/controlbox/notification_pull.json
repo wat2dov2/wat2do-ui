@@ -9,7 +9,7 @@
   "thread_repeat_hours": 4,
   "pending_hours": 24,
   "comment_remember_days": 14,
-  "recent_lookback_hours": 72,
+  "recent_lookback_hours": 24,
   "recent_opens_per_account": 20,
   "launch_agent_timeout_seconds": 30
 }
