@@ -200,3 +200,23 @@ class _held:
 
     def __exit__(self, *exc):
         return False
+
+
+def test_a_sweep_runs_on_the_sweep_model_with_its_caps(monkeypatch):
+    seen = {}
+
+    def run_agent(prompt, **kwargs):
+        seen.update(kwargs, prompt=prompt)
+        return {"case": "sweep", "actions": [], "replied": "", "problems": ""}
+
+    monkeypatch.setattr(module, "run_agent", run_agent)
+    note = module.Notification.parse(
+        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
+    )
+    module._run(note, datetime(2026, 11, 30, tzinfo=timezone.utc), {})
+    sessions = module.SESSIONS
+    assert seen["model"] == sessions.sweep_model
+    assert seen["max_turns"] == sessions.sweep_max_turns
+    assert seen["max_budget_usd"] == sessions.sweep_max_budget_usd
+    assert seen["timeout"] == sessions.sweep_timeout_minutes * 60
+    assert str(module.controlbox.notification_pull.sweep_lookback_hours) in seen["prompt"]

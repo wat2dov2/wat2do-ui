@@ -1579,6 +1579,12 @@ class InstagramSessionsControl(_ControlModel):
     limit_pause_minutes: int = Field(ge=5, le=720)
     # The notification agent runs on the same model and login, at most this long a run.
     notification_timeout_minutes: int = Field(ge=2, le=120)
+    # The inbox sweep (one run a school account, covering its inbox and comments) runs on
+    # this model, at most this long, this many turns and this many dollars.
+    sweep_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    sweep_timeout_minutes: int = Field(ge=2, le=240)
+    sweep_max_turns: int = Field(ge=5, le=1000)
+    sweep_max_budget_usd: float = Field(gt=0, le=100)
     # How long Claude Code lets one `ig` move run before moving it to the background: a
     # move paces itself like a person (a reply waits and types for minutes).
     move_timeout_minutes: int = Field(ge=2, le=10)
@@ -2047,12 +2053,17 @@ class NotificationPullControl(_ControlModel):
     accounts since 11-10), and then nobody reads its DMs, requests, mentions or comments.
     """
 
-    # The LaunchAgent runs at minute of every interval_hours from start_hour through
-    # end_hour, Toronto time (the Mac's clock).
-    start_hour: int = Field(ge=0, le=23)
-    end_hour: int = Field(ge=0, le=23)
-    interval_hours: int = Field(ge=1, le=24)
+    # The LaunchAgent runs at minute of each of these hours, Toronto time (the Mac's
+    # clock): 11:00, 15:00 and 19:00 (Tony 2026-11-30).
+    schedule_hours: list[Annotated[int, Field(ge=0, le=23)]] = Field(min_length=1, max_length=24)
     minute: int = Field(ge=0, le=59)
+    # Prompt-driven: the pull only switches no account and reads nothing itself; it
+    # dispatches one inbox_sweep run per account, and that run's Claude agent opens the
+    # inbox, reads every thread whose newest message is theirs from the last
+    # sweep_lookback_hours and handles it by the notification prompt's case rules. Off
+    # keeps the code-side thread picking below.
+    sweep_mode: bool
+    sweep_lookback_hours: int = Field(ge=1, le=168)
     # An account the recorder heard nothing from (any notification) for this long is read;
     # 0 reads every account every run (Tony 2026-11-28: DMs are read on this schedule, not
     # on each push).
@@ -2077,8 +2088,6 @@ class NotificationPullControl(_ControlModel):
 
     @model_validator(mode="after")
     def _hours(self) -> NotificationPullControl:
-        if self.start_hour > self.end_hour:
-            raise ValueError("start_hour cannot be after end_hour")
         if self.thread_repeat_hours > self.pending_hours:
             raise ValueError("thread_repeat_hours cannot exceed pending_hours")
         return self
