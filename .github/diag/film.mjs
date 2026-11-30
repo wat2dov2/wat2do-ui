@@ -41,7 +41,12 @@ const flows = (device) => [
   { name: `${device.label}-events-early-tap`, device, film: "at-tap", steps: [{ goto: "/events" }, { visible: BADGE }, { tap: BADGE }, { wait: 6000 }] },
   { name: `${device.label}-clubs-tap-card`, device, film: "at-tap", steps: [{ goto: "/clubs" }, { wait: 8000 }, { reveal: CLUB_CARD }, { wait: 800 }, { tap: CLUB_CARD }, { wait: 6000 }] },
 ];
-const SCENARIOS = [...flows(PHONE), ...flows(IPHONE)].filter((scenario) => !ONLY || ONLY.has(scenario.name));
+// The events list opened from a link, filmed through its hydration (WebKit has reported a
+// hydration text mismatch there, which re-renders part of the page in the browser).
+const pageLoads = (device) => [
+  { name: `${device.label}-direct-events`, device, warm: "/events", steps: [{ goto: "/events" }, { wait: 8000 }] },
+];
+const SCENARIOS = [...flows(PHONE), ...flows(IPHONE), ...pageLoads(PHONE), ...pageLoads(IPHONE)].filter((scenario) => !ONLY || ONLY.has(scenario.name));
 
 const OBSERVE = () => {
   // What the content area shows, logged whenever it changes (to the runner, so
@@ -76,6 +81,11 @@ const OBSERVE = () => {
     }
     if (frames < 1500) requestAnimationFrame(watch);
   };
+  // The content area's text as the server sent it, to compare with what the browser
+  // shows once it has started the page up (a hydration mismatch re-renders text).
+  document.addEventListener("DOMContentLoaded", () => {
+    window.__serverText = document.querySelector("[data-slot=page-content]")?.innerText ?? null;
+  });
   if (document.readyState === "loading") document.addEventListener("readystatechange", () => requestAnimationFrame(watch), { once: true });
   requestAnimationFrame(watch);
 };
@@ -182,7 +192,7 @@ for (const scenario of SCENARIOS) {
     if (text.startsWith("FILM_STATE ")) {
       const entry = JSON.parse(text.slice(11));
       states.push({ ...entry, t: filmStart == null ? null : entry.t - filmStart, epoch: entry.t });
-    } else if (message.type() === "error") errors.push(text.slice(0, 300));
+    } else if (message.type() === "error") errors.push(text.slice(0, 600));
   });
   page.on("pageerror", (error) => errors.push(`pageerror: ${String(error).slice(0, 300)}`));
   page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) loads.push({ t: since(), url: frame.url().replace(BASE, "") }); });
@@ -223,6 +233,20 @@ for (const scenario of SCENARIOS) {
     marks.push({ error: String(error) });
   }
   await cdp?.send("Page.stopScreencast").catch(() => {});
+  // Text the browser changed after the server's HTML: lines only one side has.
+  const texts = await page.evaluate(() => ({ server: window.__serverText ?? null, client: document.querySelector("[data-slot=page-content]")?.innerText ?? null })).catch(() => null);
+  let textDiff = null;
+  if (scenario.film !== "at-tap" && texts?.server && texts?.client) {
+    const serverLines = texts.server.split("\n").map((line) => line.trim()).filter(Boolean);
+    const clientLines = texts.client.split("\n").map((line) => line.trim()).filter(Boolean);
+    const serverSet = new Set(serverLines);
+    const clientSet = new Set(clientLines);
+    const show = (line) => JSON.stringify(line).replace(/[\u2000-\u206f\u00a0\u202f]/g, (c) => `<U+${c.charCodeAt(0).toString(16)}>`);
+    textDiff = {
+      serverOnly: serverLines.filter((line) => !clientSet.has(line)).slice(0, 15).map(show),
+      clientOnly: clientLines.filter((line) => !serverSet.has(line)).slice(0, 15).map(show),
+    };
+  }
   await page.screenshot({ path: `${OUT}/${scenario.name}-final.png` }).catch(() => {});
   const video = page.video();
   await context.close();
@@ -232,13 +256,17 @@ for (const scenario of SCENARIOS) {
   const opening = states.filter((entry) => entry.t == null || entry.t < -50).at(-1);
   const timeline = opening ? [{ ...opening, t: 0 }, ...filmedStates] : filmedStates;
   const sequence = await contactSheet(frames, timeline, `${OUT}/${scenario.name}.jpg`, 8, 195);
-  summary.push({ name: scenario.name, frames: frames.length, marks, loads, requests, states: timeline.map(({ t, state, path }) => ({ t, state, path })), sequence, errors });
+  summary.push({ name: scenario.name, frames: frames.length, marks, loads, requests, states: timeline.map(({ t, state, path }) => ({ t, state, path })), sequence, errors, textDiff });
   console.log(`\n${scenario.name}: ${frames.length} frames, loads ${loads.length}`);
   console.log(`  states: ${timeline.map((entry) => `${entry.state}@${entry.t}`).join(" -> ")}`);
   console.log(`  frames: ${sequence.map((entry) => `${entry.frame}:${SHORT[entry.state] ?? entry.state}@${entry.t}`).join(" ")}`);
   for (const entry of requests) console.log(`  ${entry.kind} @${entry.t} ${entry.status ?? "?"} ${entry.cache ?? ""} resp@${entry.responseAt ?? "?"} done@${entry.doneAt ?? "?"} ${entry.prefetch ? `prefetch=${entry.prefetch}` : ""} ${entry.url}`);
   for (const entry of loads) console.log(`  load @${entry.t} ${entry.url}`);
   if (errors.length) console.log(`  errors: ${errors.slice(0, 5).join(" | ")}`);
+  if (textDiff && (textDiff.serverOnly.length || textDiff.clientOnly.length)) {
+    console.log(`  server-only text: ${textDiff.serverOnly.join(" | ")}`);
+    console.log(`  client-only text: ${textDiff.clientOnly.join(" | ")}`);
+  }
 }
 await writeFile(`${OUT}/summary.json`, JSON.stringify(summary, null, 2));
 await Promise.all(Object.values(browsers).map((browser) => browser.close()));
