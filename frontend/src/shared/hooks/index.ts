@@ -14,4 +14,3 @@ export * from "./useMouseDownPress";
 export * from "./useCoarsePointer";
 export * from "./useSchoolDirectory";
 export * from "./useTurnOnPop";
-export * from "./usePressIntent";

@@ -13,7 +13,6 @@ import {
 } from "@/shared/api/schools.server";
 import { sessionInitScript } from "@/features/auth/lib/sessionInitScript";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
-import { streamRevealScript } from "@/shared/lib/streamRevealScript";
 import { getSchoolThemeStyle } from "@/shared/lib/schoolBranding";
 import { BRAND_DESCRIPTION, BRAND_SHARE_IMAGE } from "@/shared/lib/seo";
 import "../index.css";
@@ -148,10 +147,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script
           id="session-init"
           dangerouslySetInnerHTML={{ __html: sessionInitScript }}
-        />
-        <script
-          id="stream-reveal"
-          dangerouslySetInnerHTML={{ __html: streamRevealScript }}
         />
       </head>
       <body>
