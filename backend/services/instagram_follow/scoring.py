@@ -15,7 +15,9 @@ Each score decides the account right away: only approve verdicts are approved, a
 review of a profile that could not be read when the school's club directory lists it
 or it is one of our own clubs' accounts (the follow itself then shows whether it
 exists); everything else, an account the scorer is unsure of included, is rejected. An account is scored once:
-a rejection is never scored again.
+a rejection is never scored again. An account found already followed with no approval
+(a reconcile or import) is scored the same way while it stays followed: approving it
+makes its club, rejecting it unfollows it.
 """
 
 from __future__ import annotations

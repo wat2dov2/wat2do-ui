@@ -126,8 +126,43 @@ def test_rejecting_creates_nothing_and_decisions_on_settled_rows_are_skipped(sb,
     outcomes = module.decide([(rejected, "rejected"), (settled, "approved")], decided_by="admin-1")
 
     assert outcomes == {"approved": 0, "rejected": 1}
-    sb.eq.assert_any_call("status", "pending")
+    sb.or_.assert_any_call(module._UNDECIDED)
     assert "club_id" not in sb.update.call_args.args[0]
+
+
+def test_approving_an_account_found_already_followed_keeps_it_followed(sb, monkeypatch):
+    # A reconcile found it on the school's Following list: it got no club until now.
+    candidate_id = uuid4()
+    sb.queue_responses([[{**_pending(candidate_id), "status": "followed"}]])
+    monkeypatch.setattr(
+        module.club_service, "lookup_club_by_school_and_ig", lambda school, handle: {"id": 9}
+    )
+
+    outcomes = module.decide([(candidate_id, "approved")], decided_by=None)
+
+    assert outcomes == {"approved": 1, "rejected": 0}
+    update = sb.update.call_args.args[0]
+    assert update["club_id"] == 9
+    assert "status" not in update
+
+
+def test_rejecting_an_account_found_already_followed_rejects_it(sb, monkeypatch):
+    # The database turns rejecting a followed row into unfollow.
+    candidate_id = uuid4()
+    sb.queue_responses([[{**_pending(candidate_id), "status": "followed"}]])
+    monkeypatch.setattr(module.club_service, "create_club", pytest.fail)
+
+    module.decide([(candidate_id, "rejected")], decided_by=None)
+
+    update = sb.update.call_args.args[0]
+    assert update["status"] == "rejected"
+    assert "club_id" not in update
+
+
+def test_only_pending_rows_and_followed_ones_never_decided_wait_for_the_scorer():
+    assert module._UNDECIDED == (
+        "status.eq.pending,and(status.eq.followed,scored_at.is.null,source.neq.club)"
+    )
 
 
 def test_a_read_profile_and_its_score_are_stored(sb):
@@ -313,6 +348,43 @@ def test_scoring_takes_an_equal_share_of_each_schools_oldest_accounts(sb, monkey
     rows = module.unscored(10)
 
     assert [(row["handle"], row["school"]) for row in rows] == [("a", "ubc"), ("b", "mit")]
+    sb.or_.assert_any_call(module._UNDECIDED)
     sb.eq.assert_any_call("school_id", 1)
     sb.eq.assert_any_call("school_id", 2)
     assert [call.args[0] for call in sb.limit.call_args_list] == [5, 5]
+
+
+def test_a_followed_partner_is_never_sent_to_the_scorer(sb, monkeypatch):
+    monkeypatch.setattr(
+        module,
+        "EMULATOR",
+        module.EMULATOR.model_copy(update={"android_user_by_school": {"tmu": 0}}),
+    )
+    monkeypatch.setattr(module.school_service, "get_school_id", {"tmu": 3}.get)
+    monkeypatch.setattr(module, "_partners", lambda school: {"partner.bar"})
+    sb.queue_responses(
+        [
+            [
+                {
+                    "id": "1",
+                    "handle": "partner.bar",
+                    "status": "followed",
+                    "school_record": {"slug": "tmu"},
+                },
+                {
+                    "id": "2",
+                    "handle": "found.club",
+                    "status": "followed",
+                    "school_record": {"slug": "tmu"},
+                },
+                {
+                    "id": "3",
+                    "handle": "partner.bar2",
+                    "status": "pending",
+                    "school_record": {"slug": "tmu"},
+                },
+            ]
+        ]
+    )
+
+    assert [row["handle"] for row in module.unscored(10)] == ["found.club", "partner.bar2"]

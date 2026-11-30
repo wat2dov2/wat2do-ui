@@ -463,7 +463,7 @@ def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         )
     if reading.get("followed_without_club"):
         red.append(
-            f"{reading['followed_without_club']} followed accounts have no club "
+            f"{reading['followed_without_club']} approved followed accounts have no club "
             "(trigger club_for_followed_account missing?)"
         )
     if reading.get("logos_missing_count", 0) > control.club_logo_missing_max:

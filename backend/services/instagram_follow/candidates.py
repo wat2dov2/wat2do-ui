@@ -7,6 +7,12 @@ is never offered twice: an account an admin rejected stays rejected. Approving
 creates the club when the school has none with that handle (or gives the account to the
 club a directory row was found for), and queues the follow.
 
+A row that reaches ``followed`` without an approval (a reconcile or import that found
+the account on the school's own Following list) gets no club: it stays followed while
+it waits for the scorer like a pending row, and the scorer's approval creates its club
+while its rejection unfollows it (Tony, 2026-11-30: a club is only made for an account
+the scorer or a person approved).
+
 Rejecting an account the school may still follow (the row is followed, a follow was
 tapped, or the school's own Following list showed it) queues an unfollow instead,
 whoever rejects it: a database trigger
@@ -107,11 +113,7 @@ def record_following(school: str, followed: list[str], public: list[str]) -> Non
     school_id = school_service.get_school_id(school)
     if school_id is None:
         return
-    partners = {
-        partner.instagram_handle
-        for partner in controlbox.partners.partners
-        if school in partner.schools
-    }
+    partners = _partners(school)
     followed = sorted({normalize_handle(handle) for handle in followed} - partners - {None})
     known = known_handles(school_id)
     for handle in public:
@@ -196,16 +198,19 @@ def sync_club_targets() -> int:
 
 
 def decide(decisions: list[tuple[UUID, str]], *, decided_by: str | None) -> dict[str, int]:
-    """Apply approvals and rejections to accounts still pending.
+    """Apply approvals and rejections to accounts still pending, or followed with no
+    decision yet.
 
     The scorer decides here; an admin's decisions go through the API
     (``rust/src/api/routes/instagram_publishing/follow_candidates.rs``), which
     applies them the same way.
 
     Approving creates the school's club for the handle unless one exists, so the
-    account is listed and its events have a home before it is even followed.
+    account is listed and its events have a home before it is even followed. An
+    approved account already followed stays followed; a rejected one is unfollowed
+    (the database turns the rejection of a followed row into ``unfollow``).
     """
-    rows = _pending_rows([candidate_id for candidate_id, _ in decisions])
+    rows = _undecided_rows([candidate_id for candidate_id, _ in decisions])
     now = datetime.now(timezone.utc).isoformat()
     outcomes = {FOLLOW_CANDIDATE_APPROVED: 0, FOLLOW_CANDIDATE_REJECTED: 0}
     for candidate_id, status in decisions:
@@ -220,6 +225,8 @@ def decide(decisions: list[tuple[UUID, str]], *, decided_by: str | None) -> dict
         }
         if status == FOLLOW_CANDIDATE_APPROVED:
             update["club_id"] = _club_for(row)
+            if row.get("status") == FOLLOW_CANDIDATE_FOLLOWED:
+                del update["status"]
         get_sb().table(INSTAGRAM_FOLLOW_CANDIDATES).update(update).eq("id", row["id"]).execute()
         outcomes[status] += 1
     return outcomes
@@ -243,7 +250,15 @@ def reject_gone(candidate_id: str) -> None:
     ).eq("id", candidate_id).eq("status", FOLLOW_CANDIDATE_APPROVED).execute()
 
 
-def _pending_rows(ids: list[UUID]) -> dict[str, dict]:
+# Rows the scorer has yet to decide: pending, or followed with no approval behind them
+# (a club's own account is followed because it is the club's, so it is not asked about).
+_UNDECIDED = (
+    f"status.eq.{FOLLOW_CANDIDATE_PENDING},"
+    f"and(status.eq.{FOLLOW_CANDIDATE_FOLLOWED},scored_at.is.null,source.neq.{FOLLOW_SOURCE_CLUB})"
+)
+
+
+def _undecided_rows(ids: list[UUID]) -> dict[str, dict]:
     if not ids:
         return {}
     response = (
@@ -251,7 +266,7 @@ def _pending_rows(ids: list[UUID]) -> dict[str, dict]:
         .table(INSTAGRAM_FOLLOW_CANDIDATES)
         .select(_SELECT)
         .in_("id", [str(candidate_id) for candidate_id in ids])
-        .eq("status", FOLLOW_CANDIDATE_PENDING)
+        .or_(_UNDECIDED)
         .execute()
     )
     return {row["id"]: school_service.with_school_slug(row) for row in response.data or []}
@@ -283,8 +298,9 @@ def _club_for(row: dict) -> int:
 
 
 def unscored(limit: int) -> list[dict[str, Any]]:
-    """Pending accounts not scored yet, an equal share of each school's oldest, so one
-    school's long backlog never keeps another's new finds waiting."""
+    """Accounts not scored yet, pending or followed with no approval behind them (a
+    school's partner excepted, followed on purpose), an equal share of each school's
+    oldest, so one school's long backlog never keeps another's new finds waiting."""
     schools = list(EMULATOR.android_user_by_school)
     share = max(1, -(-limit // len(schools))) if schools else limit
     rows: list[dict[str, Any]] = []
@@ -296,15 +312,29 @@ def unscored(limit: int) -> list[dict[str, Any]]:
             get_sb()
             .table(INSTAGRAM_FOLLOW_CANDIDATES)
             .select(_SELECT)
-            .eq("status", FOLLOW_CANDIDATE_PENDING)
+            .or_(_UNDECIDED)
             .eq("school_id", school_id)
             .is_("scored_at", "null")
             .order("created_at")
             .limit(share)
             .execute()
         )
-        rows.extend(school_service.with_school_slug(row) for row in response.data or [])
+        partners = _partners(school)
+        rows.extend(
+            school_service.with_school_slug(row)
+            for row in response.data or []
+            if row.get("status") != FOLLOW_CANDIDATE_FOLLOWED or row["handle"] not in partners
+        )
     return rows[:limit]
+
+
+def _partners(school: str) -> set[str]:
+    """The school's partners' handles (``controlbox/partners.json``)."""
+    return {
+        partner.instagram_handle
+        for partner in controlbox.partners.partners
+        if school in partner.schools
+    }
 
 
 def save_profile(candidate_id: str, profile: dict[str, Any], score: dict[str, Any] | None) -> None:

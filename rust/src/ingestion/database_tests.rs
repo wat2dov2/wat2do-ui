@@ -966,8 +966,22 @@ async fn follow_row(
     .unwrap()
 }
 
+/// Sets the school's follow row for `handle` to `status`; the club it ends up with.
+async fn set_follow_status(db: &PgPool, school: i32, handle: &str, status: &str) -> Option<i32> {
+    sqlx::query_scalar(
+        "UPDATE public.instagram_follow_candidates SET status = $3 \
+         WHERE school_id = $1 AND handle = $2 RETURNING club_id",
+    )
+    .bind(school)
+    .bind(handle)
+    .bind(status)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
 #[tokio::test]
-async fn every_followed_account_has_its_club() {
+async fn only_an_approved_account_gets_its_club_when_followed() {
     let Some(db) = database() else { return };
     let (school, _) = school(&db).await;
     // Approved, not followed yet: no club made here (approving makes it).
@@ -975,8 +989,9 @@ async fn every_followed_account_has_its_club() {
         follow_row(&db, school, "waiting.club", None, "approved").await,
         None
     );
-    // Followed with no club: a new approved club, "@handle" until its profile is read.
-    let made = follow_row(&db, school, "new.club", None, "followed")
+    // Following an approved row (the emulator's follow step) with no club makes a new
+    // approved club, "@handle" until its profile is read.
+    let made = set_follow_status(&db, school, "waiting.club", "followed")
         .await
         .unwrap();
     let (name, ig, status): (String, String, String) =
@@ -987,7 +1002,7 @@ async fn every_followed_account_has_its_club() {
             .unwrap();
     assert_eq!(
         (name.as_str(), ig.as_str(), status.as_str()),
-        ("@new.club", "new.club", "approved")
+        ("@waiting.club", "waiting.club", "approved")
     );
     // The school's club with the handle, however it is written, is the one linked.
     let existing: i32 = sqlx::query_scalar(
@@ -997,25 +1012,30 @@ async fn every_followed_account_has_its_club() {
     .fetch_one(&db)
     .await
     .unwrap();
+    follow_row(&db, school, "old.club", Some("Old"), "approved").await;
     assert_eq!(
-        follow_row(&db, school, "old.club", Some("Old"), "followed").await,
+        set_follow_status(&db, school, "old.club", "followed").await,
         Some(existing)
     );
-    // Following an approved row (the emulator's follow step) links it too.
-    let linked: Option<i32> = sqlx::query_scalar(
-        "UPDATE public.instagram_follow_candidates SET status = 'followed' \
-         WHERE school_id = $1 AND handle = 'waiting.club' RETURNING club_id",
+    // A row found already followed (a reconcile or import) waits for the scorer with no
+    // club, inserted that way or set to followed from another status.
+    assert_eq!(
+        follow_row(&db, school, "found.followed", None, "followed").await,
+        None
+    );
+    follow_row(&db, school, "was.rejected", None, "rejected").await;
+    assert_eq!(
+        set_follow_status(&db, school, "was.rejected", "followed").await,
+        None
+    );
+    let clubs: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM public.clubs WHERE school_id = $1 AND ig IN ('found.followed', 'was.rejected')",
     )
     .bind(school)
     .fetch_one(&db)
     .await
     .unwrap();
-    let name: String = sqlx::query_scalar("SELECT club_name FROM public.clubs WHERE id = $1")
-        .bind(linked.unwrap())
-        .fetch_one(&db)
-        .await
-        .unwrap();
-    assert_eq!(name, "@waiting.club");
+    assert_eq!(clubs, 0);
 }
 
 #[tokio::test]

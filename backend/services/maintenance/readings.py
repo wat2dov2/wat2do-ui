@@ -213,7 +213,8 @@ def database(context: Context) -> dict[str, Any]:
                   where status = 'approved'
                     and coalesce(decided_at, updated_at) < now() - interval '{control.follow_backlog_days} days'),
                'followed_without_club', (select count(*) from instagram_follow_candidates
-                  where status = 'followed' and club_id is null),
+                  where status = 'followed' and club_id is null
+                    and (scored_at is not null or source = 'club')),
                'logos_missing', (select coalesce(json_agg(slug || ' @' || handle), '[]') from (
                   select s.slug, lower(trim(both '@' from c.ig)) handle
                   from clubs c join schools s on s.id = c.school_id
