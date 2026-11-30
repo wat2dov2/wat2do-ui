@@ -11,7 +11,7 @@ use sqlx::PgPool;
 use tokio::time::Instant;
 use uuid::Uuid;
 
-use super::agent::ingest;
+use super::agent::{ingest, link_registered_hosts};
 use super::club_directories::queue;
 use super::fetch::GridPost;
 use super::items::Item;
@@ -943,4 +943,99 @@ async fn the_labeler_labels_listed_events_to_come_until_the_agent_writes_them_ag
             .unwrap();
     transaction.rollback().await.unwrap();
     assert!(unlabelled);
+}
+
+/// A follow row for `handle` at `school`, in `status`, and the club it ends up with.
+async fn follow_row(
+    db: &PgPool,
+    school: i32,
+    handle: &str,
+    name: Option<&str>,
+    status: &str,
+) -> Option<i32> {
+    sqlx::query_scalar(
+        "INSERT INTO public.instagram_follow_candidates (school_id, handle, name, source, status) \
+         VALUES ($1, $2, $3, 'import', $4) RETURNING club_id",
+    )
+    .bind(school)
+    .bind(handle)
+    .bind(name)
+    .bind(status)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn every_followed_account_has_its_club() {
+    let Some(db) = database() else { return };
+    let (school, _) = school(&db).await;
+    // Approved, not followed yet: no club made here (approving makes it).
+    assert_eq!(
+        follow_row(&db, school, "waiting.club", None, "approved").await,
+        None
+    );
+    // Followed with no club: a new approved club, "@handle" until its profile is read.
+    let made = follow_row(&db, school, "new.club", None, "followed")
+        .await
+        .unwrap();
+    let (name, ig, status): (String, String, String) =
+        sqlx::query_as("SELECT club_name, ig, status FROM public.clubs WHERE id = $1")
+            .bind(made)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(
+        (name.as_str(), ig.as_str(), status.as_str()),
+        ("@new.club", "new.club", "approved")
+    );
+    // The school's club with the handle, however it is written, is the one linked.
+    let existing: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, ig, school_id) VALUES ('Old Club', '@Old.Club', $1) RETURNING id",
+    )
+    .bind(school)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        follow_row(&db, school, "old.club", Some("Old"), "followed").await,
+        Some(existing)
+    );
+    // Following an approved row (the emulator's follow step) links it too.
+    let linked: Option<i32> = sqlx::query_scalar(
+        "UPDATE public.instagram_follow_candidates SET status = 'followed' \
+         WHERE school_id = $1 AND handle = 'waiting.club' RETURNING club_id",
+    )
+    .bind(school)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let name: String = sqlx::query_scalar("SELECT club_name FROM public.clubs WHERE id = $1")
+        .bind(linked.unwrap())
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(name, "@waiting.club");
+}
+
+#[tokio::test]
+async fn events_left_without_a_club_get_their_hosts_registered_club() {
+    let Some(db) = database() else { return };
+    let (school, _) = school(&db).await;
+    let source = instagram_post();
+    let event = listed(&db, school, &source, "https://example.com/poster.jpg").await;
+    let club: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, ig, school_id) VALUES ('Games Club', '@GamesClub', $1) RETURNING id",
+    )
+    .bind(school)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    link_registered_hosts(&db, &source).await.unwrap();
+    let linked: Option<i32> = sqlx::query_scalar("SELECT club_id FROM public.events WHERE id = $1")
+        .bind(event)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(linked, Some(club));
 }

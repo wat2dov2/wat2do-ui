@@ -269,9 +269,12 @@ def _club_for(row: dict) -> int:
     existing = club_service.lookup_club_by_school_and_ig(row["school"], row["handle"])
     if existing is not None:
         return int(existing["id"])
+    # With no profile name yet, "@handle": the club logo lane replaces it with the real one.
     club = club_service.create_club(
         ClubCreate(
-            club_name=row.get("name") or row["handle"], ig=row["handle"], school=row["school"]
+            club_name=(row.get("name") or "").strip() or f"@{row['handle']}",
+            ig=row["handle"],
+            school=row["school"],
         ),
         created_by=None,
         auto_approve=True,

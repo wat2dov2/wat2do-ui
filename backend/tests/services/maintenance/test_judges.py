@@ -701,6 +701,12 @@ def test_follows():
     assert _follows(gone=["columbia @columbiaubadminton"], gone_count=236).status == "yellow"
     assert _follows(unfollow_count=14).status == "yellow"
     assert _follows(backlog_count=3).status == "yellow"
+    assert _follows(followed_without_club=2).status == "red"
+    few = CONTROL.club_logo_missing_max
+    assert _follows(logos_missing=["uwo @club"], logos_missing_count=few).status == "green"
+    logos = _follows(logos_missing=["uwo @club"], logos_missing_count=few + 1)
+    assert logos.status == "red"
+    assert "uwo @club" in logos.summary
     waiting = _follows(claimed_waiting={"uwo @club (rejected)": "club blocked wat2do.uwo"})
     assert waiting.status == "yellow"
     assert "club blocked wat2do.uwo" in waiting.summary

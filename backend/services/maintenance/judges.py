@@ -461,6 +461,17 @@ def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
             f"{reading['backlog_count']} approved accounts still not followed after "
             f"{control.follow_backlog_days} days"
         )
+    if reading.get("followed_without_club"):
+        red.append(
+            f"{reading['followed_without_club']} followed accounts have no club "
+            "(trigger club_for_followed_account missing?)"
+        )
+    if reading.get("logos_missing_count", 0) > control.club_logo_missing_max:
+        red.append(
+            f"{reading['logos_missing_count']} clubs whose public profile the post sweep reads "
+            "still have no logo a day after they were added (club logo lane stalled? see "
+            f"club_logos.json): {', '.join(reading['logos_missing'])}"
+        )
     return verdict("follows", red, yellow, "every approved club is queued and followed")
 
 
