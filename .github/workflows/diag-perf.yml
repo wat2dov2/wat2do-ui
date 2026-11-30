@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  SKIP_MEASURE: '1'
+
 jobs:
   perf:
     runs-on: ubuntu-24.04
@@ -27,7 +30,18 @@ jobs:
           npm install --no-audit --no-fund playwright@1.58.2 lighthouse@13.5.0
           npx playwright install --with-deps chromium
 
+      - name: Profile phone loads
+        working-directory: .github/diag
+        env:
+          OUT: perf/profile
+          RUNS: '1'
+          PROFILE: '1'
+          DEVICES: phone
+          ONLY: events-hit,club-hit,nav-events-to-club
+        run: node perf.mjs
+
       - name: Measure page loads
+        if: env.SKIP_MEASURE != '1'
         working-directory: .github/diag
         env:
           OUT: perf
@@ -35,6 +49,7 @@ jobs:
         run: node perf.mjs
 
       - name: Lighthouse (mobile, 3 runs each)
+        if: env.SKIP_MEASURE != '1'
         working-directory: .github/diag
         run: |
           export CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())")

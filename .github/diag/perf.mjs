@@ -35,15 +35,17 @@ const withQuery = (path, query) => `${path}${path.includes("?") ? "&" : "?"}${qu
 
 // kind: which content ends the loading state. cache: "hit" warms the URL first,
 // "miss" adds a query string CloudFront has never seen.
-const SCENARIOS = [
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
+const PROFILE = process.env.PROFILE === "1";
+const ALL_SCENARIOS = [
   { name: "events-hit", kind: "events", path: "/events", cache: "hit" },
   { name: "events-miss", kind: "events", path: "/events", cache: "miss" },
   { name: "club-hit", kind: "club", path: CLUB, cache: "hit" },
   { name: "club-miss", kind: "club", path: CLUB, cache: "miss" },
   { name: "small-club-miss", kind: "club", path: SMALL_CLUB, cache: "miss" },
   { name: "nav-events-to-club", kind: "nav", path: "/events", cache: "hit" },
-  { name: "nav-club-to-club-tab", kind: "nav-back", path: CLUB, cache: "hit" },
 ];
+const SCENARIOS = ALL_SCENARIOS.filter((scenario) => !ONLY || ONLY.has(scenario.name));
 
 const OBSERVE = () => {
   const s = { transitions: [], shifts: [], longTasks: [], lcp: [], paints: [], reveals: [], firstFrame: null };
@@ -107,6 +109,15 @@ const OBSERVE = () => {
   });
   watch("longtask", (entries) => { for (const e of entries) s.longTasks.push({ t: Math.round(e.startTime), d: Math.round(e.duration) }); });
   watch("largest-contentful-paint", (entries) => { for (const e of entries) s.lcp.push({ t: Math.round(e.startTime), node: describe(e.element), size: e.size }); });
+  s.loafs = [];
+  watch("long-animation-frame", (entries) => {
+    for (const e of entries) {
+      if (e.duration < 50) continue;
+      s.loafs.push({ t: Math.round(e.startTime), d: Math.round(e.duration), block: Math.round(e.blockingDuration ?? 0),
+        style: Math.round(e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0),
+        scripts: (e.scripts ?? []).filter((x) => x.duration >= 10).map((x) => ({ d: Math.round(x.duration), inv: x.invoker?.slice(0, 60), src: (x.sourceURL ?? "").split("/").pop(), fn: x.sourceFunctionName, pos: x.sourceCharPosition, layout: Math.round(x.forcedStyleAndLayoutDuration ?? 0) })) });
+    }
+  });
   watch("paint", (entries) => { for (const e of entries) s.paints.push({ name: e.name, t: Math.round(e.startTime) }); });
 };
 
@@ -147,6 +158,8 @@ function analyse(observed, resources, kind, since) {
     longTaskCount: longTasks.length,
     jsKB: Math.round(scripts.reduce((sum, r) => sum + r.encoded, 0) / 1024),
     reveals: after(observed.reveals).map((r) => r.t - since),
+    longTasks: longTasks.map((x) => ({ t: x.t - since, d: x.d })),
+    loafs: (observed.loafs ?? []).filter((x) => x.t >= since).map((x) => ({ ...x, t: x.t - since })),
     transitions: transitions.map((x) => ({ ...x, t: x.t - since })),
     shifts: shifts.map((x) => ({ ...x, t: x.t - since })),
   };
@@ -155,7 +168,8 @@ function analyse(observed, resources, kind, since) {
 const browser = await chromium.launch();
 await mkdir(OUT, { recursive: true });
 const results = [];
-for (const device of [DESKTOP, PHONE]) {
+const DEVICES = (process.env.DEVICES ?? "desktop,phone").split(",");
+for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
   for (const scenario of SCENARIOS) {
     for (let run = 0; run < RUNS; run += 1) {
       const path = scenario.cache === "miss" ? withQuery(scenario.path, unique()) : scenario.path;
@@ -183,6 +197,12 @@ for (const device of [DESKTOP, PHONE]) {
       const errors = [];
       page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
       const record = { device: device.name, scenario: scenario.name, run, url: path };
+      const profiling = PROFILE && run === 0;
+      if (profiling) {
+        await cdp.send("Profiler.enable");
+        await cdp.send("Profiler.setSamplingInterval", { interval: 250 });
+        if (!scenario.kind.startsWith("nav")) await cdp.send("Profiler.start");
+      }
       try {
         await page.goto(url, { waitUntil: "load", timeout: 30000 });
         const firstContent = scenario.kind === "events" || scenario.kind === "nav" ? 'a[href^="/events/"]' : '[data-slot="club-details"]';
@@ -196,6 +216,7 @@ for (const device of [DESKTOP, PHONE]) {
           await badge.scrollIntoViewIfNeeded();
           await page.waitForTimeout(500);
           record.clicked = await badge.getAttribute("href");
+          if (profiling) await cdp.send("Profiler.start");
           since = await page.evaluate(() => Math.round(performance.now()));
           await badge.click();
           await page.locator('[data-slot="club-details"]').first().waitFor({ state: "visible", timeout: 20000 });
@@ -210,6 +231,10 @@ for (const device of [DESKTOP, PHONE]) {
           await page.locator('a[href^="/clubs/"]').first().waitFor({ state: "visible", timeout: 20000 });
           await page.waitForTimeout(2500);
           kind = "clubs";
+        }
+        if (profiling) {
+          const { profile } = await cdp.send("Profiler.stop");
+          await writeFile(`${OUT}/${device.name}-${scenario.name}.cpuprofile`, JSON.stringify(profile));
         }
         const observed = await page.evaluate(() => window.__perf);
         const resources = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => ({
