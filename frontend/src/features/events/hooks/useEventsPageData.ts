@@ -68,14 +68,14 @@ export function useEventsPageData({
     ...eventFeedQueryOptions(schoolFilter),
     retry: controlBox.clientCache.eventFeedRetries,
   });
-  const loadedFeed = useMemo(
-    () => keepDrawnEvents(query.data, serverFirstScreen),
-    [query.data, serverFirstScreen],
-  );
   // The swap from the first screen to the complete feed redraws the page; React
   // does it in the background, in pieces, so the page stays responsive meanwhile
   // (on a phone it blocked for over a second in one task).
-  const feed = useDeferredValue(loadedFeed);
+  const loadedFeed = useDeferredValue(query.data);
+  const feed = useMemo(
+    () => keepDrawnEvents(loadedFeed, serverFirstScreen),
+    [loadedFeed, serverFirstScreen],
+  );
   const firstScreen = feed ? null : serverFirstScreen;
   const events = feed?.items ?? firstScreen?.events ?? NO_EVENTS;
   const isLoading = query.isLoading && firstScreen === null;
