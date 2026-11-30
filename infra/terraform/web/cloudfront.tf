@@ -108,16 +108,17 @@ resource "aws_cloudfront_function" "media_redirect" {
 # Every page reads its school from the host, so Next renders each one per
 # request and marks it no-store. A page's HTML is the same for every visitor of
 # that subdomain (sign-in lives in the browser and no page sets a cookie), so
-# CloudFront keeps each page for the snapshot TTL whatever Next says: a minimum
-# TTL above zero overrides no-store. Public pages also say how long CloudFront
-# may answer with their last copy while it renders the next
-# (frontend/next.config.ts), which the maximum TTL allows. The school host and
-# the RSC request headers are part of the key, so the server function renders a
-# page about once a minute per school, not once per visitor.
+# CloudFront keeps each page for page_minimum_ttl_seconds whatever Next says: a
+# minimum TTL above zero overrides no-store. The public browse pages say they
+# are fresh for cdn_ttl_seconds and how long CloudFront may answer with their
+# last copy after that while it renders the next (frontend/next.config.ts),
+# which the maximum TTL allows. The school host and the RSC request headers are
+# part of the key, so the server function renders a page per school, not per
+# visitor.
 resource "aws_cloudfront_cache_policy" "server" {
   name        = "wat2do-web-server"
-  min_ttl     = local.discovery_cache.cdn_ttl_seconds
-  default_ttl = local.discovery_cache.cdn_ttl_seconds
+  min_ttl     = local.discovery_cache.page_minimum_ttl_seconds
+  default_ttl = local.discovery_cache.page_minimum_ttl_seconds
   max_ttl     = local.cdn_max_ttl_seconds
 
   parameters_in_cache_key_and_forwarded_to_origin {

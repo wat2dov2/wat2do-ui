@@ -5,5 +5,6 @@
   "request_timeout_seconds": 20,
   "page_concurrency": 2,
   "maximum_page_count": 200,
-  "cdn_ttl_seconds": 60
+  "cdn_ttl_seconds": 3600,
+  "page_minimum_ttl_seconds": 60
 }

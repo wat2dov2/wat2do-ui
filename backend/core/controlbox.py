@@ -210,14 +210,17 @@ class DiscoveryCacheControl(_ControlModel):
     """Discovery snapshots in Next's data cache (`discoveryCache.server.ts`)."""
 
     # How long a CDN copy of /api/discovery or of a public page counts as fresh.
-    cdn_ttl_seconds: int = Field(gt=0, le=300)
+    cdn_ttl_seconds: int = Field(gt=0, le=7200)
     # How much longer CloudFront still answers with that copy while it fetches a
     # fresh one in the background (stale-while-revalidate on public pages,
     # frontend/next.config.ts, and on /api/discovery), so a visitor rarely waits
     # for a render. Revalidation notices do not purge these copies: an edit shows
     # once the first view past cdn_ttl_seconds has refreshed them, and no visitor
     # gets a copy older than the two summed.
-    cdn_stale_while_revalidate_seconds: int = Field(gt=0, le=3600)
+    cdn_stale_while_revalidate_seconds: int = Field(gt=0, le=7200)
+    # How long CloudFront keeps every other page, whatever Next says (no-store),
+    # so the server function renders one about once a minute per school.
+    page_minimum_ttl_seconds: int = Field(gt=0, le=300)
     schema_version: int = Field(ge=1)
     # A snapshot older than this is rebuilt on its next read, which still gets
     # the old copy; backend revalidation notices mark it stale sooner.
@@ -225,6 +228,15 @@ class DiscoveryCacheControl(_ControlModel):
     request_timeout_seconds: int = Field(gt=0)
     page_concurrency: int = Field(ge=1, le=8)
     maximum_page_count: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_staleness(self) -> "DiscoveryCacheControl":
+        # Tony (2026-11-30): pages and feeds may be up to two hours old.
+        if self.cdn_ttl_seconds + self.cdn_stale_while_revalidate_seconds > 7200:
+            raise ValueError("a CDN copy must never be served more than two hours old")
+        if self.page_minimum_ttl_seconds > self.cdn_ttl_seconds:
+            raise ValueError("page_minimum_ttl_seconds cannot exceed cdn_ttl_seconds")
+        return self
 
 
 class ClientCacheControl(_ControlModel):
