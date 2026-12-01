@@ -277,6 +277,9 @@ pub(crate) use showable_poster;
 /// Nor is a recurring event with more than two dates (a weekly
 /// practice would otherwise stay featured all term; Tony 2026-11-28), nor one
 /// read from a video or whose poster shows no event details ([`showable_poster`]).
+/// Featuring lasts [`featured_for`]: from the carousel's post, or from the claimed
+/// club's listing, so an event with dates weeks apart is not featured all term
+/// (Tony, 2026-12-01).
 macro_rules! featured_events {
     ($ids:literal) => {
         concat!(
@@ -285,7 +288,10 @@ macro_rules! featured_events {
             "JOIN public.events fe ON fe.id = i.event_id ",
             "WHERE i.event_id = ANY(",
             $ids,
-            ") AND (i.published_at IS NOT NULL OR b.status = 'published') AND ",
+            ") AND (i.published_at IS NOT NULL OR b.status = 'published') ",
+            "AND coalesce(i.published_at, b.published_at) >= now() - ",
+            $crate::api::events::store::featured_for!(),
+            " AND ",
             $crate::api::events::store::promotable_event!("fe"),
             " AND ",
             $crate::api::events::store::few_dates!("fe"),
@@ -296,6 +302,8 @@ macro_rules! featured_events {
             $ids,
             ") AND ",
             $crate::api::events::store::claimed_club!("c"),
+            " AND fe.added_at >= now() - ",
+            $crate::api::events::store::featured_for!(),
             " AND ",
             $crate::api::events::store::promotable_event!("fe"),
             " AND ",
@@ -306,6 +314,15 @@ macro_rules! featured_events {
     };
 }
 pub(crate) use featured_events;
+
+/// How long an event stays featured (an SQL interval) once it is: a week after its
+/// carousel posted, or after a claimed club listed it.
+macro_rules! featured_for {
+    () => {
+        "interval '7 days'"
+    };
+}
+pub(crate) use featured_for;
 
 /// Whether the event `$event` has at most two dates: only
 /// one-off and two-day events are featured, never a recurring series.
