@@ -3,13 +3,14 @@
 Admins keep a list of songs, typed loosely, through the API
 (``rust/src/api/routes/instagram_publishing/songs.rs``). Right after a sitting posts a
 carousel, its ``ig finish`` move (``services/instagram_sessions/moves.py``) calls
-``finish``: it opens the live post, likes and reposts it, and tries the songs in the
-day's rotation order: Instagram's music search finds candidates and Claude Haiku picks
+``finish``: it opens the live post, sets its song, then likes and reposts it. It tries
+the school's songs in play order: Instagram's music search finds candidates and Claude Haiku picks
 the track the admin meant, or none so the next song is tried. The control box's
 ``french_song_schools`` play only the songs marked French, its ``asian_song_schools`` only the songs marked Asian or K-pop (or, while
 ``asian_song_override`` lists any, only those), and every other school plays only the
-rest. Each day the rotation moves one song on, so every school in a group gets the same
-song that day. On the first try it also comments a GIF: Haiku names a
+rest. The play order is the list in the order songs were added, with every song the
+school played on a recent carousel moved to the end, the most recently played last
+(Tony, 2026-12-01). On the first try it also comments a GIF: Haiku names a
 movie or show scene that fits the carousel's first event (or none), and picks a real
 movie or show clip from GIPHY's results (or none, so nothing is commented). The same
 edit tags the post with the school's own place: the first one Instagram's location
@@ -29,10 +30,9 @@ import tempfile
 import unicodedata
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from core.constants import (
     INSTAGRAM_MUSIC_ADDED,
@@ -58,7 +58,6 @@ from services.instagram_emulator.device import EmulatorDevice
 log = logging.getLogger(__name__)
 
 _CONTROL = controlbox.instagram_publishing
-_TORONTO = ZoneInfo("America/Toronto")
 WORKDIR_PREFIX = "wat2do-music-"
 # The GIF searches used lately, so 37 schools' carousels do not all get the same scene.
 RECENT_GIFS_PATH = Path.home() / ".local/state/wat2do/instagram-gifs/recent.json"
@@ -110,21 +109,53 @@ def _song_group(song: dict[str, Any]) -> str:
     return "general"
 
 
-def rotation(songs: Sequence[str], day: date) -> list[str]:
-    """The songs in the order to try them on ``day``: the day's song, then the ones after it.
-
-    The songs keep the order they were added in (Tony, 2026-12-01: "go through the songs
-    in order and not randomly"), and each day starts one song further on. Every school
-    given the same list tries the same song first on the same day.
-    """
-    start = day.toordinal() % len(songs) if songs else 0
-    return [*songs[start:], *songs[:start]]
+_PLAYED_HISTORY = 60
 
 
-def _posting_day(published_at: str | None) -> date:
-    """The Toronto date the carousel went up, so a retry after midnight keeps its song."""
-    moment = datetime.fromisoformat(published_at) if published_at else datetime.now(timezone.utc)
-    return moment.astimezone(_TORONTO).date()
+def play_order(songs: Sequence[str], played: Sequence[str]) -> list[str]:
+    """``songs`` (in the order they were added) in the order to try them: those not among
+    the school's ``played`` tracks (newest first) keep their order, then the played ones,
+    the one played longest ago first and the most recent last."""
+
+    def last_played(query: str) -> int | None:
+        words = _words(query)
+        return next(
+            (index for index, track in enumerate(played) if words and words <= _words(track)),
+            None,
+        )
+
+    plays = {query: last_played(query) for query in songs}
+    fresh = [query for query in songs if plays[query] is None]
+    replayed = sorted(
+        (query for query in songs if plays[query] is not None),
+        key=lambda query: -(plays[query] or 0),
+    )
+    return fresh + replayed
+
+
+def _words(text: str) -> set[str]:
+    """The words of a song query or track label, without accents, case or punctuation; a
+    track label ("Dope by BTS,3:57") holds every word of a query that names it."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return set(re.findall(r"[a-z0-9]+", plain.casefold()))
+
+
+def _played_tracks(school: str) -> list[str]:
+    """The tracks on the school's recent carousels, newest first."""
+    school_id = school_service.get_school_id(school)
+    if school_id is None:
+        return []
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select("music_track")
+        .eq("school_id", school_id)
+        .eq("music_status", INSTAGRAM_MUSIC_ADDED)
+        .order("published_at", desc=True)
+        .limit(_PLAYED_HISTORY)
+        .execute()
+    ).data or []
+    return [row["music_track"] for row in rows if row.get("music_track")]
 
 
 def finish(device: EmulatorDevice, batch: dict[str, Any]) -> str:
@@ -137,7 +168,7 @@ def finish(device: EmulatorDevice, batch: dict[str, Any]) -> str:
     playable = _songs_for(batch["school"], list_songs())
     if not playable:
         return "no_songs"
-    songs = rotation(playable, _posting_day(batch.get("published_at")))
+    songs = play_order(playable, _played_tracks(batch["school"]))
     attempts = int(batch["music_attempts"]) + 1
     # Only the first try comments, so a retry never posts a second GIF.
     gif = _gif_scene(batch["id"]) if attempts == 1 and _CONTROL.gif_comments else None

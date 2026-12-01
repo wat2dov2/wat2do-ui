@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -76,6 +76,7 @@ def database(monkeypatch):
         "get_school",
         lambda slug: SimpleNamespace(name="University of Waterloo"),
     )
+    monkeypatch.setattr(music.school_service, "get_school_id", lambda slug: 1)
     return SimpleNamespace(tables=tables, calls=calls)
 
 
@@ -87,7 +88,7 @@ def _updates(calls):
     ]
 
 
-def test_a_posted_carousel_gets_a_song_in_rotation_order(monkeypatch, database):
+def test_a_posted_carousel_gets_a_song_in_play_order(monkeypatch, database):
     finish_post = Mock(return_value=AddedTrack("bts dope", "Dope by BTS,3:57"))
     monkeypatch.setattr(music, "finish_post", finish_post)
     assert music.finish(DEVICE, BATCH) == "added"
@@ -268,28 +269,33 @@ def test_the_asian_song_override_replaces_the_asian_songs_only(monkeypatch, data
     assert _tried_songs(monkeypatch, database, "udem") == [FRENCH_SONGS]
 
 
-SONGS = [f"song {n}" for n in range(7)]
+SONGS = [
+    "Taylor Swift - You Belong With Me",
+    "Rihanna - Only Girl",
+    "BTS - Dope",
+    "Owl City - Fireflies",
+]
 
 
-def test_the_rotation_keeps_the_songs_in_the_order_they_were_added():
-    day = datetime(2026, 11, 14).date()
-    tries = music.rotation(SONGS, day)
-    start = SONGS.index(tries[0])
-    assert tries == SONGS[start:] + SONGS[:start]
+def test_songs_never_played_keep_the_order_they_were_added():
+    assert music.play_order(SONGS, []) == SONGS
 
 
-def test_the_rotation_moves_one_song_on_each_day():
-    days = [datetime(2026, 11, 14).date() + timedelta(days=n) for n in range(len(SONGS))]
-    firsts = [music.rotation(SONGS, day)[0] for day in days]
-    start = SONGS.index(firsts[0])
-    assert firsts == SONGS[start:] + SONGS[:start]
-    tomorrow = music.rotation(SONGS, days[1])
-    assert tomorrow == music.rotation(SONGS, days[0])[1:] + music.rotation(SONGS, days[0])[:1]
+def test_recently_played_songs_go_last_the_most_recent_at_the_very_end():
+    played = ["Only Girl (In The World) by Rihanna,3:55", "You Belong With Me by Taylor Swift,3:51"]
+    assert music.play_order(SONGS, played) == [
+        "BTS - Dope",
+        "Owl City - Fireflies",
+        "Taylor Swift - You Belong With Me",
+        "Rihanna - Only Girl",
+    ]
 
 
-def test_a_retry_after_midnight_keeps_the_posting_days_song():
-    # 23:40 in Toronto on the 14th, whenever the retry runs.
-    assert music._posting_day("2026-11-15T04:40:00+00:00") == datetime(2026, 11, 14).date()
+def test_a_song_matches_its_track_whatever_the_accents_case_and_punctuation():
+    order = music.play_order(
+        ["Angèle – Tout oublier", "Owl City - Fireflies"], ["Tout Oublier by Angele,3:30"]
+    )
+    assert order == ["Owl City - Fireflies", "Angèle – Tout oublier"]
 
 
 def test_only_the_first_try_comments_a_gif(monkeypatch, database):

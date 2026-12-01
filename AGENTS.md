@@ -258,7 +258,7 @@ Each message is confirmed by seeing it in the thread's composer before Send, and
 The emulator also likes, reposts and adds music to our own carousels right after the API
 posts them, since the API can do none of these: the sitting's `ig finish` opens the live post, likes it, reposts it unless the Repost icon already shows its check mark, then
 Edit, Add audio,
-searches the admin's song list in the day's rotation order, and Claude Haiku picks the matching
+searches the admin's song list in play order (the order songs were added, the school's recently played songs last, most recent at the end), and Claude Haiku picks the matching
 track or none (`services/instagram_publishing/music.py` `finish`).
 The same edit tags the post with the school's own place: the first one Instagram's location search lists under the school's exact name (`schools.name`), else the one Claude Haiku recognizes as the school, or none; a place that cannot be tagged never holds up the song.
 It also tags each event slide with its event's club (`events.ig_handle`, never our own accounts) through Tag people: the tagging screen is turned one slide at a time (cover first) and each turn is confirmed by the picture changing, the user search's row with the exact handle is tapped, and a club that lets only accounts it follows tag it ("Can't tag") is left untagged; a post that already has tags is left as it is.
