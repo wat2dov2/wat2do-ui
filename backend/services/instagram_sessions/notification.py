@@ -241,11 +241,19 @@ def prompt(notification: Notification, moment: datetime) -> str:
         "category": notification.category,
         "sender": notification.sender,
         "received_at": notification.received_at,
-        "lookback_hours": str(controlbox.notification_pull.sweep_lookback_hours),
+        "lookback_hours": _lookback_hours(notification),
         "contact_email": DMS.contact_email,
         "reply_max_characters": str(DMS.reply_max_characters),
     }
     return render_prompt("instagram_sessions/notification_prompt.md", values)
+
+
+def _lookback_hours(notification: Notification) -> str:
+    """A sweep's window: the hours its dispatch carries as its sender (the pull's one-shot
+    backlog), else ``sweep_lookback_hours``."""
+    if notification.category == SWEEP and notification.sender.isdigit():
+        return str(min(int(notification.sender), 720))
+    return str(controlbox.notification_pull.sweep_lookback_hours)
 
 
 def _keep(notification: Notification, report: dict[str, Any], moment: datetime) -> None:

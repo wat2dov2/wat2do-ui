@@ -227,3 +227,16 @@ def test_a_sweep_needs_no_sender():
         {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
     )
     assert module._skipped(note) == ""
+
+
+def test_a_sweep_takes_its_window_from_the_sender():
+    note = module.Notification.parse(
+        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "336", "received_at": ""}
+    )
+    assert module._lookback_hours(note) == "336"
+    plain = module.Notification.parse(
+        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
+    )
+    assert module._lookback_hours(plain) == str(
+        module.controlbox.notification_pull.sweep_lookback_hours
+    )

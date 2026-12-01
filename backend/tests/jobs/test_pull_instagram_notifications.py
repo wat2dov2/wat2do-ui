@@ -23,7 +23,7 @@ def test_the_watchdog_checks_the_launch_agent():
 def test_run_prints_one_line_per_account(monkeypatch, capsys):
     asked = []
 
-    def run(*, schools):
+    def run(*, schools, lookback_hours=None):
         asked.append(schools)
         return [{"school": "mit", "outcome": "read", "dispatched": 1}]
 
