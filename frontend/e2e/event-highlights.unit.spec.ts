@@ -120,7 +120,7 @@ test("the rows hold the newest additions and the career, competition and food ev
     event(1, 50, { employers_on_campus: true, added_at: added(5), source_image_url: null }),
     event(2, 5, { employers_on_campus: true, competition: true, added_at: added(1), source_image_url: null }),
     event(3, 1, { free_food_on_campus: true, added_at: added(3), source_image_url: null }),
-    // A Business event is not a career event unless it carries the flag, as the For career filter finds it.
+    // A Business event is not a career event unless it carries the flag, as the Networking events filter finds it.
     event(4, 20, { category: "Business", competition: true, added_at: added(2), source_image_url: null }),
     event(5, 2, { free_food_on_campus: true, employers_on_campus: false, added_at: added(4), source_image_url: null }),
     event(6, 3, { employers_on_campus: true, competition: true, free_food_on_campus: true, cancelled: true, added_at: added(0) }),

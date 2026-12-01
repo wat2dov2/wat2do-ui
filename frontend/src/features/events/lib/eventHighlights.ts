@@ -10,7 +10,7 @@ export interface EventHighlights {
   featured: Event[];
   /** Events most recently added to Wat2Do, newest first. */
   fresh: Event[];
-  /** "For career": events with a career element (`employers_on_campus`). */
+  /** "Networking events": events with a career element (`employers_on_campus`). */
   career: Event[];
   /** "Competitions": hackathons, case and pitch competitions, tournaments and contests (`competition`). */
   competition: Event[];

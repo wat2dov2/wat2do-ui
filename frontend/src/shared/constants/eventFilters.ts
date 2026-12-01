@@ -19,7 +19,7 @@ export const START_FROM_NOW = "now";
 /** Shared by the live filter controls and their initial loading shell. */
 const eventQuickFilters = [
   { id: "going", labelKey: "filters.going", value: "goingFilter", action: "setGoingFilter", requiresProfile: true },
-  // Tony's order (11-28): Free food, Competitions, Featured, New and For career come first, right
+  // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first, right
   // after the view and Going; they share their labels and fields with the events page's rows.
   { id: "freeFoodOnCampus", labelKey: "filters.freeFoodOnCampus", value: "freeFood", action: "setFreeFood" },
   { id: "competitions", labelKey: "filters.competitions", value: "competitions", action: "setCompetitions" },
