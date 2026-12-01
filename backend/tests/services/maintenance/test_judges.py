@@ -532,6 +532,17 @@ def test_a_run_stuck_in_the_queue_is_red():
     )
 
 
+def test_a_long_queue_that_moves_is_yellow():
+    queued = [_run(status="queued", conclusion=None, minutes_ago=120) for _ in range(20)]
+    ended = {**_run(minutes_ago=150), "updated_minutes_ago": 20, "agent": True}
+    assert judges.workflow({"runs": [*queued, ended]}, CONTROL).status == "yellow"
+    # A post run on GitHub's own runners says nothing about the emulator's queue.
+    post = {**ended, "agent": False}
+    assert judges.workflow({"runs": [*queued, post]}, CONTROL).status == "red"
+    stale = {**ended, "updated_minutes_ago": 200}
+    assert judges.workflow({"runs": [*queued, stale]}, CONTROL).status == "red"
+
+
 def test_notification_agent_errors_over_the_ratio_are_red():
     assert judges.notification_agent({"reports": 10, "errors": 2}, CONTROL).status == "green"
     assert judges.notification_agent({"reports": 10, "errors": 4}, CONTROL).status == "red"

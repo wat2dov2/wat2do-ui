@@ -297,11 +297,29 @@ def workflow(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         if run["status"] in ("queued", "waiting", "pending")
         and run["minutes_ago"] > control.queued_run_max_minutes
     ]
+    yellow: list[str] = []
     if stuck:
-        red.append(f"{len(stuck)} runs queued over {control.queued_run_max_minutes} min")
+        # The DM sweeps queue every account at once on the emulator's one runner, so a
+        # long queue is normal while it moves (2026-12-01): red only when no agent run
+        # finished within twice the limit (a sweep may take its whole hour).
+        recent = 2 * control.queued_run_max_minutes
+        moving = [
+            run
+            for run in reading["runs"]
+            if run.get("agent")
+            and run["status"] == "completed"
+            and run["conclusion"] != "cancelled"
+            and run.get("updated_minutes_ago", recent + 1) <= recent
+        ]
+        problem = f"{len(stuck)} runs queued over {control.queued_run_max_minutes} min"
+        if moving:
+            yellow.append(f"{problem}, moving ({len(moving)} agent runs ended in {recent} min)")
+        else:
+            red.append(f"{problem}, no agent run ended in {recent} min")
     return verdict(
         "workflow",
         red,
+        yellow,
         ok=f"{len(done) - len(failed)} of {len(done)} runs succeeded in {control.workflow_window_hours} h",
     )
 

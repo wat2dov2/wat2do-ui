@@ -609,7 +609,7 @@ def workflow(context: Context) -> dict[str, Any]:
                 "-L",
                 "300",
                 "--json",
-                "status,conclusion,createdAt",
+                "status,conclusion,createdAt,updatedAt,displayTitle",
             ]
         )
     )
@@ -619,6 +619,12 @@ def workflow(context: Context) -> dict[str, Any]:
                 "status": run["status"],
                 "conclusion": run["conclusion"],
                 "minutes_ago": _minutes_ago(run["createdAt"], context),
+                "updated_minutes_ago": _minutes_ago(
+                    run.get("updatedAt") or run["createdAt"], context
+                ),
+                # The notification agent's runs, on the emulator's runner, are named
+                # "Handle <category> - <account>"; only the name's start is kept.
+                "agent": str(run.get("displayTitle") or "").startswith("Handle "),
             }
             for run in runs
         ]
