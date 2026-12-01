@@ -251,11 +251,13 @@ def reject_gone(candidate_id: str) -> None:
 
 
 # Rows the scorer decides: pending, or followed with no approval behind them (a club's
-# own account is followed because it is the club's, so it is never asked about). Only
+# own account is followed because it is the club's, so it is never asked about, unless
+# its club is gone: the 12-01 reconcile kept 137 such rows followed with no club). Only
 # unscored ones are sent to it; the decision lands after the score is stored.
 _DECIDABLE = (
     f"status.eq.{FOLLOW_CANDIDATE_PENDING},"
-    f"and(status.eq.{FOLLOW_CANDIDATE_FOLLOWED},source.neq.{FOLLOW_SOURCE_CLUB})"
+    f"and(status.eq.{FOLLOW_CANDIDATE_FOLLOWED},"
+    f"or(source.neq.{FOLLOW_SOURCE_CLUB},club_id.is.null))"
 )
 
 

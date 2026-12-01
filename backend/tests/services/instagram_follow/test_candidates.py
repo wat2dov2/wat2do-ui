@@ -161,7 +161,10 @@ def test_rejecting_an_account_found_already_followed_rejects_it(sb, monkeypatch)
 
 def test_only_pending_rows_and_followed_ones_never_decided_wait_for_the_scorer():
     # The score is stored before the decision, so deciding never asks for scored_at null.
-    assert module._DECIDABLE == "status.eq.pending,and(status.eq.followed,source.neq.club)"
+    # A club's own account is decided only once its club is gone.
+    assert module._DECIDABLE == (
+        "status.eq.pending,and(status.eq.followed,or(source.neq.club,club_id.is.null))"
+    )
 
 
 def test_a_read_profile_and_its_score_are_stored(sb):

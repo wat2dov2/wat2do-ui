@@ -191,8 +191,10 @@ def _packet(row: dict[str, Any]) -> dict[str, Any]:
 
 def _vouched_for(row: dict[str, Any]) -> bool:
     """Whether something besides the posts ties the account to the school: its official
-    club directory lists it, or it is one of our own clubs' accounts."""
-    return row.get("source") == FOLLOW_SOURCE_CLUB or _directory(row) is not None
+    club directory lists it, or it is one of our own clubs' accounts (one whose club is
+    gone vouches for nothing)."""
+    own_club = row.get("source") == FOLLOW_SOURCE_CLUB and row.get("club_id") is not None
+    return own_club or _directory(row) is not None
 
 
 def _followed_by(row: dict[str, Any]) -> list[str]:
