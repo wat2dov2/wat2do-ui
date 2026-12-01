@@ -48,6 +48,9 @@
   "title_svg_attempts": 3,
   "title_svg_retry_hours": 6,
   "title_svg_poll_seconds": 120,
+  "title_svg_model": "claude-opus-5-5",
+  "title_svg_effort": "xhigh",
+  "title_svg_timeout_seconds": 1200,
   "university_event_schools": [
     "ocadu"
   ],

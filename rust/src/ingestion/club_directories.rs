@@ -389,6 +389,7 @@ async fn run(directory: &ClubDirectory, url: &str, page: &[u8]) -> Result<Vec<Re
             name: "Club directory agent",
             job: "club-directory",
             model: &INGESTION.model,
+            effort: None,
             system_prompt: None,
             tools: &["Read", "Grep"],
             allowed_tools: &["Read(./**)", "Grep(./**)"],

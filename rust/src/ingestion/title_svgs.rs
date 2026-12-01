@@ -30,6 +30,7 @@ use crate::claude::{self, Agent, Limited};
 use crate::controlbox::INGESTION;
 use crate::images::fetch_image;
 use crate::ingestion::prompt::title_svg_rules;
+use crate::instagram_publishing::audit::quality_environment;
 use crate::launch_agents::claude_code_path;
 use crate::revalidation::revalidate_schools;
 
@@ -359,14 +360,16 @@ async fn draw_once(event: &Waiting, feedback: Option<&str>) -> Result<Drawn> {
         Agent {
             name: "Title SVG agent",
             job: "title-svg",
-            model: &INGESTION.model,
+            model: &INGESTION.title_svg_model,
+            effort: Some(&INGESTION.title_svg_effort),
             system_prompt: None,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],
             schema: &schema,
-            timeout: Duration::from_secs(INGESTION.model_timeout_seconds),
-            // The API server's PATH leaves Claude Code out.
-            env: claude::claude_environment()
+            timeout: Duration::from_secs(INGESTION.title_svg_timeout_seconds),
+            // On the quality login, never ingestion's; the API server's PATH leaves
+            // Claude Code out.
+            env: quality_environment()
                 .into_iter()
                 .chain([("PATH".to_owned(), claude_code_path())])
                 .collect(),

@@ -427,6 +427,7 @@ async fn ask(input: &str) -> Result<Map<String, Value>> {
             name: "Event labeler",
             job: "ingestion-label",
             model: &INGESTION.label_model,
+            effort: None,
             system_prompt: Some(&system_prompt),
             tools: &[],
             allowed_tools: &[],

@@ -267,6 +267,7 @@ pub async fn judge(school: &str, cover_body: &str, slides: &[Slide]) -> Result<J
             name: "Instagram draft audit agent",
             job: "draft-audit",
             model: &INSTAGRAM_PUBLISHING.draft_audit_model,
+            effort: None,
             system_prompt: None,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

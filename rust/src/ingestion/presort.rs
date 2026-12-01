@@ -191,6 +191,7 @@ async fn ask(input: &str) -> Result<Map<String, Value>> {
             name: "Ingestion presort",
             job: "ingestion-presort",
             model: &INGESTION.presort_model,
+            effort: None,
             system_prompt: Some(&system_prompt),
             tools: &[],
             allowed_tools: &[],

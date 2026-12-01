@@ -187,6 +187,11 @@ pub struct Ingestion {
     pub title_svg_attempts: usize,
     pub title_svg_retry_hours: u64,
     pub title_svg_poll_seconds: u64,
+    /// Featured titles are drawn by this model at this Claude Code `--effort`, on the
+    /// quality login, each within this many seconds.
+    pub title_svg_model: String,
+    pub title_svg_effort: String,
+    pub title_svg_timeout_seconds: u64,
     pub university_event_schools: Vec<String>,
     pub club_directories: Vec<ClubDirectory>,
 }

@@ -34,6 +34,8 @@ pub struct Agent<'a> {
     /// Names the agent in the run log, such as "ingestion".
     pub job: &'static str,
     pub model: &'a str,
+    /// Claude Code's `--effort` (low to max); None leaves the model's default.
+    pub effort: Option<&'a str>,
     /// Replaces Claude Code's own system prompt, for a run that needs none of its tools.
     pub system_prompt: Option<&'a str>,
     pub tools: &'a [&'a str],
@@ -108,6 +110,9 @@ async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(Exit
     let failed = |error: std::io::Error| anyhow!("{name} failed ({})", error.kind());
     let mut command = Command::new("claude");
     command.arg("-p").args(["--model", agent.model]);
+    if let Some(effort) = agent.effort {
+        command.args(["--effort", effort]);
+    }
     if let Some(system_prompt) = agent.system_prompt {
         command.args(["--system-prompt", system_prompt]);
     }
@@ -489,6 +494,7 @@ mod tests {
             name: "Ingestion agent",
             job: "ingestion",
             model: "claude-haiku-5-5",
+            effort: None,
             system_prompt: None,
             tools: &[],
             allowed_tools: &[],

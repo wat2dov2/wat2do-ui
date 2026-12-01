@@ -175,6 +175,7 @@ async fn judge(posters: &[&Poster]) -> Result<Vec<Verdict>> {
             name: "Instagram poster check agent",
             job: "poster-check",
             model: &INSTAGRAM_PUBLISHING.draft_audit_model,
+            effort: None,
             system_prompt: None,
             tools: &["Read"],
             allowed_tools: &["Read(./**)"],

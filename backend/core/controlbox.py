@@ -1435,6 +1435,12 @@ class IngestionControl(_ControlModel):
     title_svg_attempts: int = Field(ge=1, le=10)
     title_svg_retry_hours: int = Field(ge=1, le=168)
     title_svg_poll_seconds: int = Field(ge=10, le=3600)
+    # Featured events are few, so their drawings get the strongest model at a high effort
+    # (Tony, 2026-12-01), on the quality login (instagram_publishing.json
+    # `quality_claude_config_dir`), never the one ingestion runs on.
+    title_svg_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    title_svg_effort: Literal["low", "medium", "high", "xhigh", "max"]
+    title_svg_timeout_seconds: int = Field(gt=0, le=3600)
     # Schools whose student clubs post too few events, so their listings also carry the
     # events the university itself runs and their university accounts are followed. The
     # ingestion, directory and follow-scoring prompts read it as {{lists_university_events}}.
