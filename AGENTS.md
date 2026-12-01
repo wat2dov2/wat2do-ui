@@ -248,6 +248,7 @@ Every curated slide carries at least `controlbox/instagram_publishing.json` `min
 A correction queues the club's words as a `dm` row in `public.ingestion_items`, and the
 ingestion agent corrects only the listings it clearly refers to.
 An opt-out adds the sender to `public.instagram_excluded_clubs` with `asked_by_club`, so the post sweep never reads it again.
+Nor is it ever followed again (Tony, 2026-12-01): every school's follow row for that handle goes to `unfollow` if followed and `rejected` if pending or approved, at the opt-out and on any later write (triggers `unfollow_newly_opted_out_club` and `keep_opted_out_clubs_unfollowed`), so no crawl, club sync, directory agent or scorer can queue it again.
 A story request is shared first and its reply sent after.
 The emulator finds every control by its accessibility label, taps at a random point
 inside it after a random pause, types one character at a time, and never types a
