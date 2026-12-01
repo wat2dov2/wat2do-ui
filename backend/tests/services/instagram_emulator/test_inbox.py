@@ -427,3 +427,22 @@ def test_a_row_behind_the_tab_bar_is_scrolled_into_view_before_it_is_tapped() ->
     device = _TabBar([[]])
     inbox.open_row(device, 0, "wat2do.guelph")
     assert device.scrolls == ["down"] and device.pressed == [("wat2do.guelph", 1400)]
+
+
+@pytest.mark.parametrize(
+    ("preview", "ours"),
+    [
+        ("You: thanks!", True),
+        ("You sent a post by wat2do.utsc", True),
+        ("Sent", True),
+        ("Sent 1h ago", True),
+        ("Seen Saturday", True),
+        ("Sent a post by radio_fwd ·", False),
+        ("Sent a post by thevidencelab.utsc ·", False),
+        ("Active 25m ago", False),
+        ("Hi! We posted a recap", False),
+    ],
+)
+def test_only_our_own_previews_end_a_thread_as_ours(preview, ours):
+    row = inbox.InboxRow("x", preview, 1.0, False, False)
+    assert row.ours is ours

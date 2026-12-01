@@ -56,9 +56,11 @@ _CLOSE = re.compile(r"^Close$")
 _MOVE_TO_PRIMARY = re.compile(r"^igds_alert_dialog_primary_button$")
 _AGE = re.compile(r"^(now|\d+)([smhdw]?)$")
 _DAYS_PER_UNIT = {"s": 1 / 86_400, "m": 1 / 1440, "h": 1 / 24, "d": 1, "w": 7, "": 0}
-# Previews that show our message was the latest. Once a thread is read, Instagram may
+# Previews that show our message was the latest. "Sent a post by x" is theirs, ours reads
+# "You sent a post" (2026-11-30: radio_fwd's and Evidence Lab's shares were taken for ours
+# and the DMs went unanswered); "Sent" alone is the delivery status of our own message. Once a thread is read, Instagram may
 # show who is active ("Active 2h ago") instead, which says nothing about who wrote last.
-_OURS = re.compile(r"^(?:You:|You sent|Sent\b|Seen\b)")
+_OURS = re.compile(r"^(?:You:|You sent|Sent(?: \d+\w* ago)?$|Seen\b)")
 # A thread row spans the screen from its left edge and is about one avatar tall.
 _ROW_HEIGHT = (150, 260)
 
