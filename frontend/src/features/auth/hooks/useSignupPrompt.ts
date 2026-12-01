@@ -1,12 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
 import { useAuthReady } from "@/app/client-providers";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
-import {
-  addBrowsingTime,
-  isAutomatedBrowser,
-  signupPromptAllowedOn,
-} from "@/features/auth/lib/signupPrompt";
+import { addBrowsingTime, isAutomatedBrowser } from "@/features/auth/lib/signupPrompt";
 import { controlBox } from "@/shared/config/controlBox";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { StorageService } from "@/shared/services/storageService";
@@ -47,7 +42,6 @@ export function useSignupPromptDue(): boolean {
   const sessionKnown = useSessionKnown();
   const authReady = useAuthReady();
   const { isAuthenticated } = useAuthState();
-  const pathname = usePathname();
   const due = useSyncExternalStore(subscribe, browsedEnough, () => false);
 
   const counting =
@@ -70,5 +64,5 @@ export function useSignupPromptDue(): boolean {
     return () => window.clearInterval(timer);
   }, [counting, due]);
 
-  return counting && due && signupPromptAllowedOn(pathname);
+  return counting && due;
 }

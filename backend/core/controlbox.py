@@ -482,7 +482,7 @@ class SignupPromptControl(_ControlModel):
     """The website's sign-up prompt (`frontend/src/features/auth/hooks/useSignupPrompt.ts`):
     once a signed-out visitor has had the site in front of them for `browse_seconds`
     in all (kept in the browser, so a reload or a new tab does not start it over),
-    every page stops scrolling under a dialog that asks them to create an account,
+    the events, clubs and positions pages stop scrolling under a dialog that asks them to create an account,
     showing the school's event and position counts beside `poster_count` of its
     posters, until they sign in."""
 

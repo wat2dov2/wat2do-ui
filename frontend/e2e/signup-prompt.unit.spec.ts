@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   addBrowsingTime,
   isAutomatedBrowser,
-  signupPromptAllowedOn,
+  signupPromptShowsOn,
   signupPromptHighlights,
 } from "../src/features/auth/lib/signupPrompt";
 import type { Event } from "../src/shared/types";
@@ -54,10 +54,12 @@ test("crawlers and automated browsers never see the prompt", () => {
   expect(isAutomatedBrowser({ userAgent: "Mozilla/5.0 HeadlessChrome/131.0", webdriver: false })).toBe(true);
 });
 
-test("legal pages and club claims stay readable without an account", () => {
-  expect(signupPromptAllowedOn("/events")).toBe(true);
-  expect(signupPromptAllowedOn("/clubs/12")).toBe(true);
-  expect(signupPromptAllowedOn("/data-policy")).toBe(false);
-  expect(signupPromptAllowedOn("/claim/abc")).toBe(false);
-  expect(signupPromptAllowedOn("/about")).toBe(false);
+
+test("only the events, clubs and positions pages are covered", () => {
+  for (const page of ["/events", "/events/412", "/clubs", "/clubs/12/", "/positions"]) {
+    expect(signupPromptShowsOn(page)).toBe(true);
+  }
+  for (const page of ["/", "/login", "/about", "/data-policy", "/events/submit", "/positions/submit", "/clubs/new", "/claim/abc", "/admin/events"]) {
+    expect(signupPromptShowsOn(page)).toBe(false);
+  }
 });

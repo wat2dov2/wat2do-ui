@@ -1,23 +1,15 @@
-import { ROUTES } from "@/shared/constants/routes";
 import type { Event } from "@/shared/types";
 import { hasActiveEventOccurrence } from "@/shared/utils/date";
 import { posterThumbnailUrl } from "@/shared/utils/media";
 
 /**
- * Pages a visitor may need to read before deciding to make an account, which
- * the sign-up prompt never covers.
+ * The pages the prompt covers (Tony, 2026-12-01): the events, clubs and
+ * positions lists and an event's or club's own page. Everything else, the
+ * landing and login pages, About, the legal pages and the submit forms, stays
+ * open; the timer still counts there.
  */
-const PROMPT_FREE_ROUTES: readonly string[] = [
-  ROUTES.ABOUT,
-  ROUTES.CLAIM,
-  ROUTES.DATA_POLICY,
-  ROUTES.CLUB_PAYOUT_TERMS,
-];
-
-export function signupPromptAllowedOn(pathname: string): boolean {
-  return !PROMPT_FREE_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
+export function signupPromptShowsOn(pathname: string): boolean {
+  return /^\/(events|clubs|positions)(\/\d+)?\/?$/.test(pathname);
 }
 
 /**

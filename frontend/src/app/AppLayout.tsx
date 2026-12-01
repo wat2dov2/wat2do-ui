@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/app/SiteFooter";
 import { TopNav } from "@/app/TopNav";
-import { SignupPrompt } from "@/features/auth/components/SignupPrompt";
 import { useScrollTopOnNavigate } from "@/app/hooks/useScrollTopOnNavigate";
 import { BackToTopButton } from "@/shared/ui/back-to-top-button";
 import { PageFrame } from "@/shared/layout";
@@ -34,10 +33,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex sm:right-4">
         <BackToTopButton />
       </div>
-
-      {/* Only pages with the site's chrome; sign-in, onboarding and the QR
-          flows never show it. */}
-      <SignupPrompt />
     </div>
   );
 }
