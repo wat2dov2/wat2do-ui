@@ -45,8 +45,9 @@ type DialogSize = keyof typeof dialogSizeClasses
 
 const dialogVariantClasses = {
   surface: "bg-surface-elevated border border-border gap-4 rounded-xl p-6 shadow-lg",
-  // The content is a card of its own (the sign-in card), which draws the surface.
-  card: "",
+  // The content is a card of its own (the sign-in card), which draws the surface;
+  // a card taller than a short phone screen scrolls inside the dialog.
+  card: "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
 } as const
 
 type DialogVariant = keyof typeof dialogVariantClasses

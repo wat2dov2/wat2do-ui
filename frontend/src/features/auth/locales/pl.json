@@ -37,7 +37,13 @@
     "consentSubscribeUpdates": "Zapisz się na okazjonalne aktualizacje dotyczące nowych funkcji i najważniejszych wydarzeń na uczelni.",
     "signedInAs": "Zalogowano jako",
     "signedInHeading": "Zalogowano.",
-    "signedInDescription": "Możesz zamknąć to okno i wrócić tam, gdzie byłeś."
+    "signedInDescription": "Możesz zamknąć to okno i wrócić tam, gdzie byłeś.",
+    "signupPrompt": {
+      "heading": "Przeglądaj dalej za darmo",
+      "description": "Załóż darmowe konto, aby zobaczyć wszystko, co dzieje się na kampusie. To zajmie tylko kilka sekund.",
+      "upcomingEvents": "Nadchodzące wydarzenia",
+      "openPositions": "Otwarte stanowiska"
+    }
   },
   "onboarding": {
     "faculties": {

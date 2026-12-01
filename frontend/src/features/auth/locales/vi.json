@@ -37,7 +37,13 @@
     "consentSubscribeUpdates": "Đăng ký nhận cập nhật định kỳ về các tính năng mới và các sự kiện nổi bật trong khuôn viên trường.",
     "signedInAs": "Đã đăng nhập với tư cách",
     "signedInHeading": "Bạn đã đăng nhập.",
-    "signedInDescription": "Bạn có thể đóng cửa sổ này và tiếp tục từ chỗ bạn đang làm."
+    "signedInDescription": "Bạn có thể đóng cửa sổ này và tiếp tục từ chỗ bạn đang làm.",
+    "signupPrompt": {
+      "heading": "Tiếp tục khám phá miễn phí",
+      "description": "Tạo tài khoản miễn phí để xem mọi điều đang diễn ra trong khuôn viên trường. Chỉ mất vài giây.",
+      "upcomingEvents": "Sự kiện sắp tới",
+      "openPositions": "Vị trí đang tuyển"
+    }
   },
   "onboarding": {
     "faculties": {

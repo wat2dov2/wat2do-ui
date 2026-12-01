@@ -478,6 +478,18 @@ class PublicAttendanceControl(_ControlModel):
     maximum_shown_people: int = Field(gt=0)
 
 
+class SignupPromptControl(_ControlModel):
+    """The website's sign-up prompt (`frontend/src/features/auth/hooks/useSignupPrompt.ts`):
+    once a signed-out visitor has had the site in front of them for `browse_seconds`
+    in all (kept in the browser, so a reload or a new tab does not start it over),
+    every page stops scrolling under a dialog that asks them to create an account,
+    showing the school's event and position counts beside `poster_count` of its
+    posters, until they sign in."""
+
+    browse_seconds: int = Field(ge=5, le=600)
+    poster_count: int = Field(ge=1, le=5)
+
+
 class SocialPreviewsControl(_ControlModel):
     """How a page previews in search results and shared links: the school share
     image the frontend renders at `/og-image.png`, and the longest title and
@@ -2278,6 +2290,7 @@ class ControlBox(_ControlModel):
     admin: AdminControl
     uploads: UploadsControl
     public_attendance: PublicAttendanceControl
+    signup_prompt: SignupPromptControl
     social_previews: SocialPreviewsControl
     instagram_browser: InstagramBrowserControl
     notification_workflow: NotificationWorkflowControl
