@@ -36,7 +36,14 @@ function PosterFan({ posters }: { posters: SignupPromptPoster[] }) {
             )}
             style={{ "--fan-place": place } as CSSProperties}
           >
-            <LazyImage src={poster.src} fallbackSrc={poster.fallbackSrc} alt="" loading="eager" />
+            {/* Fills the card: the image box has no size of its own. */}
+            <LazyImage
+              src={poster.src}
+              fallbackSrc={poster.fallbackSrc}
+              alt=""
+              loading="eager"
+              className="absolute inset-0"
+            />
           </div>
         );
       })}
