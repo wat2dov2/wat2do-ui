@@ -51,8 +51,6 @@ pub struct Links<'a> {
 }
 
 const FOOTER: &str = "wat2do helps students discover campus events.";
-// Half the shell's 640px content width, less a little so two cards always fit a row.
-const GRID_CARD_MAX_WIDTH_PX: u32 = 318;
 const GRID_GUTTER_PX: u32 = 16;
 const REMINDER_INTRO: &str = "You're going to this event. It starts in about an hour.";
 
@@ -247,30 +245,29 @@ pub fn new_events_url(frontend_url: &str) -> String {
     format!("{frontend_url}/events?new=1")
 }
 
-/// Two cards per row that wrap to one column on screens too narrow for two.
-///
-/// Each card is an inline block capped at half the shell's width, so phones stack
-/// them without media queries, which many email apps ignore. Every card keeps its
-/// gutter on the right, so stacked cards stay aligned with the heading.
+/// Two cards per row on every screen, like the app's event grid (Tony, 2026-12-01: phones
+/// showed one card per row). A table keeps the two columns in every email app, phones
+/// included; an odd last card leaves its row's right cell empty.
 fn grid_section(title: &str, cards: &[String]) -> String {
-    let blocks: String = cards
-        .iter()
-        .map(|card| {
-            format!(
-                concat!(
-                    r#"<div style="display:inline-block;box-sizing:border-box;width:100%;"#,
-                    "max-width:{max_width}px;padding:0 {gutter}px 20px 0;",
-                    r#"vertical-align:top;text-align:left;font:16px/1.35 {font};">{card}</div>"#,
-                ),
-                max_width = GRID_CARD_MAX_WIDTH_PX,
-                gutter = GRID_GUTTER_PX,
-                font = FONT,
-                card = card,
-            )
+    let cell = |card: &str, padding: &str| {
+        format!(
+            r#"<td width="50%" valign="top" style="width:50%;padding:{padding};vertical-align:top;text-align:left;font:16px/1.35 {FONT};">{card}</td>"#
+        )
+    };
+    let half = GRID_GUTTER_PX / 2;
+    let rows: String = cards
+        .chunks(2)
+        .map(|pair| {
+            let left = cell(&pair[0], &format!("0 {half}px 20px 0"));
+            let right = cell(
+                pair.get(1).map_or("", String::as_str),
+                &format!("0 0 20px {half}px"),
+            );
+            format!("<tr>{left}{right}</tr>")
         })
         .collect();
     format!(
-        r#"{}<div style="margin:0 0 4px;font-size:0;line-height:0;">{blocks}</div>"#,
+        r#"{}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;table-layout:fixed;margin:0 0 4px;">{rows}</table>"#,
         layout::section_heading(title)
     )
 }
@@ -522,16 +519,20 @@ mod tests {
     }
 
     #[test]
-    fn the_morning_html_lays_cards_out_two_per_row_and_stacks_them_on_phones() {
+    fn the_morning_html_lays_cards_out_two_per_row_on_every_screen() {
         let events: Vec<EventCard> = (1..=3)
             .map(|id| card(event(id, "Tea Tasting"), None))
             .collect();
         let html =
             render_morning_email_html("2 new events", &events, &[position()], TORONTO, &LINKS);
         let (events_table, positions_table) = html.split_once("New positions").unwrap();
-        let card = "display:inline-block;box-sizing:border-box;width:100%;max-width:318px;";
-        assert_eq!(events_table.matches(card).count(), 3);
-        assert_eq!(positions_table.matches(card).count(), 1);
+        let cell = r#"<td width="50%" valign="top""#;
+        // Three events fill a row and a half; one position leaves its right cell empty.
+        let row = r#"<tr><td width="50%""#;
+        assert_eq!(events_table.matches(row).count(), 2);
+        assert_eq!(events_table.matches(cell).count(), 4);
+        assert_eq!(positions_table.matches(row).count(), 1);
+        assert_eq!(positions_table.matches(cell).count(), 2);
         assert!(events_table.contains("Tea Tasting"));
         assert!(positions_table.contains(r#"src="cid:position-7""#));
         assert!(positions_table.contains("Apply by Thu, May 7"));
