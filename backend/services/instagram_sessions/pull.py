@@ -115,6 +115,8 @@ def run(
             "silent_hours": None if hours is None else round(hours, 1),
         }
         why = _not_read(school, account, hours, asked=bool(only))
+        if not why and CONTROL.sweep_mode and not only:
+            why = _sweep_waiting(school, state, moment)
         if why:
             lines.append({**line, "outcome": "skipped", "why": why})
         else:
@@ -201,6 +203,26 @@ def _take_backlog() -> int | None:
     except (OSError, ValueError):
         return None
     return hours if 1 <= hours <= 720 else None
+
+
+def _sweep_waiting(school: str, state: dict[str, Any], moment: datetime) -> str:
+    """Why the account gets no new sweep: its last one, dispatched within
+    ``pending_hours``, has no agent report yet (still queued on the emulator's one
+    runner), or "". The runs go one at a time and a sweep takes 10 to 40 minutes, so a
+    batch of every account outlasts the gap to the next one (2026-12-01: 29 of the 11:00
+    batch still queued at 12:20); a second sweep behind the first would only grow the
+    queue and hold the emulator from the sittings."""
+    dispatched = _stamp(state["pulled"].get(school))
+    if dispatched is None or moment - dispatched >= timedelta(hours=CONTROL.pending_hours):
+        return ""
+    floor = dispatched.replace(microsecond=0)
+    for entry in _entries(notification.STATE_DIR, dispatched):
+        if entry.get("school") != school or entry.get("category") != SWEEP:
+            continue
+        received = _stamp(entry.get("received_at"))
+        if received is not None and received >= floor:
+            return ""
+    return "its last sweep has not run yet"
 
 
 def _sweep_account(

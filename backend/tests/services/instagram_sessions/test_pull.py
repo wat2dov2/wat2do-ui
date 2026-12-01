@@ -532,6 +532,47 @@ def test_a_backlog_window_is_taken_once_by_the_next_full_run(monkeypatch, sent, 
     pull.run(now=NOW)
     assert {body["client_payload"]["sender"] for body in sent} == {"336"}
     assert not (pull.STATE_DIR / "backlog_once").exists()
+    for school in ("berkeley", "mit", "tmu"):
+        _swept(school, NOW)
     sent.clear()
     pull.run(now=NOW + timedelta(hours=4))
     assert {body["client_payload"]["sender"] for body in sent} == {""}
+
+
+def _swept(school, dispatched):
+    """The agent's report for the school's sweep dispatched at ``dispatched``."""
+    folder = pull.notification.STATE_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "school": school,
+        "category": "inbox_sweep",
+        "sender": "",
+        "received_at": dispatched.isoformat(timespec="seconds"),
+        "report": {"case": "sweep"},
+        "ended": (dispatched + timedelta(minutes=20)).isoformat(),
+    }
+    with (folder / f"{dispatched.date().isoformat()}.jsonl").open("a") as handle:
+        handle.write(json.dumps(entry) + "\n")
+
+
+def test_a_sweep_still_queued_gets_no_second_one_until_it_runs(monkeypatch, sent):
+    monkeypatch.setattr(
+        pull, "CONTROL", pull.CONTROL.model_copy(update={"sweep_mode": True, "silence_hours": 0})
+    )
+    pull.run(now=NOW)
+    assert len(sent) == 3  # berkeley, mit, tmu (udem French, sfu behind its breaker)
+    _swept("berkeley", NOW)
+    sent.clear()
+    lines = pull.run(now=NOW + timedelta(hours=4))
+    assert [body["client_payload"]["account"] for body in sent] == ["wat2do.berkeley"]
+    waiting = {line["school"]: line["why"] for line in lines if line["outcome"] == "skipped"}
+    assert waiting["mit"] == waiting["tmu"] == "its last sweep has not run yet"
+    # A run that never reported (cancelled, crashed) stops holding its account back
+    # after pending_hours.
+    sent.clear()
+    pull.run(now=NOW + timedelta(hours=pull.CONTROL.pending_hours, minutes=1))
+    assert {body["client_payload"]["account"] for body in sent} >= {"wat2do.mit", "wat2do.tmu"}
+    # Asking for one school sweeps it whatever is queued.
+    sent.clear()
+    pull.run(schools=["mit"], now=NOW + timedelta(hours=pull.CONTROL.pending_hours, minutes=2))
+    assert [body["client_payload"]["account"] for body in sent] == ["wat2do.mit"]
