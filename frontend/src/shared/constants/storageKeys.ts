@@ -5,8 +5,10 @@
  * to audit what the app persists on the device.
  *
  * Allowed per AGENTS.md localStorage policy:
- *   theme, userEmail, userProfile, i18n-language, and the sign-up prompt's
- *   browsing time (Tony, 2026-11-30: a reload or a new tab must not restart it)
+ *   theme, userEmail, userProfile, i18n-language
+ * Site-wide cookies (siteCookie.ts) share these names too: theme, and the
+ * sign-up prompt's browsing time (Tony, 2026-12-01: a reload, a new tab or
+ * another school's subdomain must not restart it).
  */
 
 export const STORAGE_KEYS = {
@@ -18,8 +20,9 @@ export const STORAGE_KEYS = {
   THEME: "theme",
   LANGUAGE: "i18n-language",
 
-  // How long this browser has shown a signed-out visitor the site (useSignupPrompt).
-  SIGNUP_PROMPT_BROWSED_MS: "wat2do:signup-prompt-browsed-ms",
+  // How long this browser has shown a signed-out visitor any Wat2Do site (a
+  // site-wide cookie, useSignupPrompt).
+  SIGNUP_PROMPT_BROWSED_MS: "wat2do_signup_browsed_ms",
 
   // Session (sessionStorage, not localStorage)
   SESSION_ID: "wat2do_session_id",

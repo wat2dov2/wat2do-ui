@@ -4,6 +4,7 @@
  * Handles user data persistence (localStorage for profile cache, in-memory for tokens)
  */
 
+import { readCookie } from "@/shared/services/siteCookie";
 import { StorageService } from "@/shared/services/storageService";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { setAccessToken, clearAccessToken } from "@/shared/services/apiClient";
@@ -138,13 +139,7 @@ export function hasSessionCookie(): boolean {
 }
 
 function signedInCookie(): string | null {
-  if (typeof document === "undefined") return null;
-  const prefix = `${authentication.signed_in_cookie}=`;
-  const cookie = document.cookie
-    .split(";")
-    .map((entry) => entry.trim())
-    .find((entry) => entry.startsWith(prefix));
-  return cookie === undefined ? null : cookie.slice(prefix.length);
+  return readCookie(authentication.signed_in_cookie);
 }
 
 // --- Tokens (in-memory via apiClient) ---

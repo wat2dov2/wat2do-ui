@@ -1,5 +1,6 @@
 import { StorageService } from "@/shared/services/storageService";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
+import { writeSiteCookie } from "@/shared/services/siteCookie";
 import {
   isSupportedLanguage,
   type SupportedLanguage,
@@ -11,20 +12,7 @@ const THEME_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 export function saveTheme(theme: ThemePreference): void {
   StorageService.setItem(STORAGE_KEYS.THEME, theme);
-
-  if (typeof window === "undefined") return;
-
-  const cookieAttributes = [
-    `${STORAGE_KEYS.THEME}=${encodeURIComponent(theme)}`,
-    "path=/",
-    `max-age=${THEME_COOKIE_MAX_AGE_SECONDS}`,
-    "samesite=lax",
-  ];
-  const hostname = window.location.hostname.toLowerCase();
-  if (hostname === "wat2do.io" || hostname.endsWith(".wat2do.io")) {
-    cookieAttributes.push("domain=.wat2do.io", "secure");
-  }
-  document.cookie = cookieAttributes.join("; ");
+  writeSiteCookie(STORAGE_KEYS.THEME, theme, THEME_COOKIE_MAX_AGE_SECONDS);
 }
 
 export function loadLanguage(defaultLanguage: SupportedLanguage = 'en'): SupportedLanguage {
