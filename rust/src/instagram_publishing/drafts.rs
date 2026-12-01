@@ -242,17 +242,19 @@ pub(super) async fn daily_batch(
     .await?)
 }
 
-/// `_draft_window_start`: where the account's last successful carousel's
-/// window ended, else `fallback_window_hours` ago.
+/// `_draft_window_start`: where the account's last posted carousel's window
+/// ended, else `fallback_window_hours` ago. A draft that never posted (too few
+/// events, or left in review) gives its events back to the next day's draft
+/// (Tony, 2026-12-01: small schools lost every unposted day's events).
 async fn window_start(db: &PgPool, account_key: &str, now: DateTime<Utc>) -> Result<DateTime<Utc>> {
     let last: Option<DateTime<Utc>> = sqlx::query_scalar(
         "SELECT window_end FROM public.instagram_publish_batches \
-         WHERE account_key = $1 AND batch_kind = $2 AND status = ANY($3) \
+         WHERE account_key = $1 AND batch_kind = $2 AND status = $3 \
          ORDER BY window_end DESC LIMIT 1",
     )
     .bind(account_key)
     .bind(KIND_EVENTS)
-    .bind(&[STATUS_READY_FOR_REVIEW, STATUS_PUBLISHED, STATUS_EMPTY][..])
+    .bind(STATUS_PUBLISHED)
     .fetch_optional(db)
     .await?;
     Ok(last.unwrap_or_else(|| now - Duration::hours(INSTAGRAM_PUBLISHING.fallback_window_hours)))
