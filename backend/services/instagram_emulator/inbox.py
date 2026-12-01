@@ -118,6 +118,8 @@ def open_row(device: EmulatorDevice, user: int, name: str) -> None:
     request row shows only the sender's username while a notification names them by
     their display name, which only the thread's own header shows.
     """
+    if _row_on_screen(device, name):
+        return
     for requests in (False, True):
         if not _open_list(device, user, requests=requests):
             continue
@@ -130,6 +132,22 @@ def open_row(device: EmulatorDevice, user: int, name: str) -> None:
         return
     if not _open_by_search(device, user, name):
         raise ThreadNotFound("The DM thread is no longer in the inbox")
+
+
+def _row_on_screen(device: EmulatorDevice, name: str) -> bool:
+    """Open ``name`` from the list already on screen, or one Back away from the thread
+    the last move left open, before reopening and settling the whole inbox: the sweep
+    opens thread after thread from the same inbox, and reopening it for each cost about
+    a minute a thread (utsc 2026-11-30)."""
+    for attempt in range(2):
+        nodes = device.screen()
+        if _row_named(nodes, name) is not None:
+            _enter(device, lambda shown: _row_named(shown, name))
+            return True
+        if attempt or device.find(_THREAD_OPEN, nodes) is None:
+            return False
+        device.back()
+    return False
 
 
 def _row_named(nodes: list[Node], name: str) -> Node | None:
