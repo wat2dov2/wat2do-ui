@@ -58,7 +58,10 @@ _AGE = re.compile(r"^(now|\d+)([smhdw]?)$")
 _DAYS_PER_UNIT = {"s": 1 / 86_400, "m": 1 / 1440, "h": 1 / 24, "d": 1, "w": 7, "": 0}
 # Previews that show our message was the latest. Once a thread is read, Instagram may
 # show who is active ("Active 2h ago") instead, which says nothing about who wrote last.
-_OURS = re.compile(r"^(?:You:|You sent|Sent\b|Seen\b)")
+# "Sent a post by radio_fwd" is THEIR shared post, not our "Sent 1h ago" status: a
+# thread whose newest message was their shared post read as answered and was never
+# handled (utsc 2026-11-30: radio_fwd and Evidence Lab).
+_OURS = re.compile(r"^(?:You:|You sent|Sent\b(?! an? )|Seen\b)")
 # A thread row spans the screen from its left edge and is about one avatar tall.
 _ROW_HEIGHT = (150, 260)
 

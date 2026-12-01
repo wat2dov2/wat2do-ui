@@ -427,3 +427,19 @@ def test_a_row_behind_the_tab_bar_is_scrolled_into_view_before_it_is_tapped() ->
     device = _TabBar([[]])
     inbox.open_row(device, 0, "wat2do.guelph")
     assert device.scrolls == ["down"] and device.pressed == [("wat2do.guelph", 1400)]
+
+
+def test_their_shared_post_is_not_our_message():
+    """utsc 2026-11-30: "Sent a post by radio_fwd" is their share, so it waits on us."""
+    from services.instagram_emulator.inbox import InboxRow
+
+    def row(preview: str) -> InboxRow:
+        return InboxRow(name="x", preview=preview, age_days=0.1, unread=False, request=False)
+
+    assert not row("Sent a post by radio_fwd").ours
+    assert not row("Sent an attachment").ours
+    assert not row("Sent a reel by thevidencelab.utsc").ours
+    assert row("Sent 1h ago").ours
+    assert row("Sent").ours
+    assert row("You sent a post").ours
+    assert row("Seen Saturday").ours
