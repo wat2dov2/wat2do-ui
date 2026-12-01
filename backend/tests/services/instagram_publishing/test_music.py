@@ -271,17 +271,18 @@ def test_the_asian_song_override_replaces_the_asian_songs_only(monkeypatch, data
 SONGS = [f"song {n}" for n in range(7)]
 
 
-def test_every_school_tries_the_same_song_first_on_the_same_day():
+def test_the_rotation_keeps_the_songs_in_the_order_they_were_added():
     day = datetime(2026, 11, 14).date()
     tries = music.rotation(SONGS, day)
-    assert sorted(tries) == sorted(SONGS)
-    assert music.rotation(list(reversed(SONGS)), day) == tries
+    start = SONGS.index(tries[0])
+    assert tries == SONGS[start:] + SONGS[:start]
 
 
 def test_the_rotation_moves_one_song_on_each_day():
     days = [datetime(2026, 11, 14).date() + timedelta(days=n) for n in range(len(SONGS))]
     firsts = [music.rotation(SONGS, day)[0] for day in days]
-    assert sorted(firsts) == sorted(SONGS)
+    start = SONGS.index(firsts[0])
+    assert firsts == SONGS[start:] + SONGS[:start]
     tomorrow = music.rotation(SONGS, days[1])
     assert tomorrow == music.rotation(SONGS, days[0])[1:] + music.rotation(SONGS, days[0])[:1]
 

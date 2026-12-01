@@ -20,7 +20,6 @@ school itself, or none, and tags each event slide with the club behind its event
 
 from __future__ import annotations
 
-import hashlib
 import io
 import json
 import logging
@@ -82,7 +81,8 @@ ANSWER_SCHEMA: dict[str, Any] = {
 
 
 def list_songs() -> list[dict[str, Any]]:
-    response = get_sb().table(INSTAGRAM_SONGS).select("*").order("created_at", desc=True).execute()
+    # Oldest first: the order the admin added them, which the rotation walks in turn.
+    response = get_sb().table(INSTAGRAM_SONGS).select("*").order("created_at").execute()
     return response.data or []
 
 
@@ -113,13 +113,12 @@ def _song_group(song: dict[str, Any]) -> str:
 def rotation(songs: Sequence[str], day: date) -> list[str]:
     """The songs in the order to try them on ``day``: the day's song, then the ones after it.
 
-    The order is a fixed shuffle (by hash, so it never depends on when a song was
-    added), and each day starts one song further on. Every school given the same list
-    tries the same song first on the same day.
+    The songs keep the order they were added in (Tony, 2026-12-01: "go through the songs
+    in order and not randomly"), and each day starts one song further on. Every school
+    given the same list tries the same song first on the same day.
     """
-    ordered = sorted(songs, key=lambda query: hashlib.sha256(query.casefold().encode()).digest())
-    start = day.toordinal() % len(ordered) if ordered else 0
-    return ordered[start:] + ordered[:start]
+    start = day.toordinal() % len(songs) if songs else 0
+    return [*songs[start:], *songs[:start]]
 
 
 def _posting_day(published_at: str | None) -> date:
