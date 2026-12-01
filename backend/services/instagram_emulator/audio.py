@@ -193,6 +193,17 @@ def _finish(
     place: PlaceTag | None,
     clubs: Sequence[SlideTag],
 ) -> AddedTrack:
+    # The song goes on first, right after the post (Tony, 2026-12-01: posts sat without
+    # music for minutes while the app liked, reposted and commented first).
+    open_post(device, user, permalink)
+    try:
+        added = _edit(device, permalink, queries, choose, place, clubs)
+    except Exception:
+        # A song that cannot be set never keeps the post from its like and repost.
+        open_post(device, user, permalink)
+        _like_and_repost(device)
+        raise
+    # Saving the edit leaves the edit screen; open the post again for its buttons.
     open_post(device, user, permalink)
     _like_and_repost(device)
     comment = gif() if gif is not None else None
@@ -200,10 +211,20 @@ def _finish(
         try:
             _comment_gif(device, comment)
         except EmulatorError:
-            # The GIF is a nice extra; it never holds up the song.
+            # The GIF is a nice extra; it never holds the post's other steps up.
             log.warning("Could not comment a GIF on %s", permalink, exc_info=True)
-    # Liking may have scrolled a tall post; open it again so its menu is in view.
-    open_post(device, user, permalink)
+    return added
+
+
+def _edit(
+    device: EmulatorDevice,
+    permalink: str,
+    queries: Sequence[str],
+    choose: ChooseTrack,
+    place: PlaceTag | None,
+    clubs: Sequence[SlideTag],
+) -> AddedTrack:
+    """Set the open post's song, place and slide tags in one edit; the track used."""
     device.tap_when(_POST_OPTIONS)
     device.tap_when(_EDIT)
     device.wait_for(_EDIT_INFO)

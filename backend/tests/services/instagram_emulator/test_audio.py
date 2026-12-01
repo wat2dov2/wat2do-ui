@@ -36,6 +36,14 @@ RESULTS = _screen(
 CLIP = _screen("30 second clip", "#action_bar_button_action")
 EDITED = _screen("Edit info", "Done", "After Hours")
 DISCARD = _screen("Discard changes?", "Discard", "Cancel")
+WITH_SONG = [
+    *_screen("Edit info", "Done"),
+    Node("These Nights", "", (0, 0, 100, 100), "m2_audio_primary_text"),
+]
+# Open the menu and Edit; a post that already has its song is left without saving.
+# The edit saved: the post, opened again, liked and reposted.
+SAVED = (POST_PAGE, POST_PAGE, LIKED_PAGE, LIKED_PAGE)
+EDIT_TAPS = ["More actions for this post", "Edit", "back"]
 
 
 class _Device(EmulatorDevice):
@@ -100,9 +108,6 @@ def test_tries_songs_until_one_matches_then_saves_the_post(screens) -> None:
     device = screens(
         HOME,
         POST_PAGE,
-        LIKED_PAGE,
-        LIKED_PAGE,
-        LIKED_PAGE,
         MENU,
         EDIT_INFO,
         EDIT_INFO_AUDIO,
@@ -114,6 +119,9 @@ def test_tries_songs_until_one_matches_then_saves_the_post(screens) -> None:
         CLIP,
         EDITED,
         POST_PAGE,
+        POST_PAGE,
+        LIKED_PAGE,
+        LIKED_PAGE,
     )
     seen = []
 
@@ -128,8 +136,6 @@ def test_tries_songs_until_one_matches_then_saves_the_post(screens) -> None:
     assert device.typed == ["Beyonce halo", "the weeknd after hours"]
     assert seen[1][1] == ["After Hours (Live) by The Weeknd,4:27", "After Hours by The Weeknd,6:01"]
     assert device.taps == [
-        "Like",
-        "Repost",
         "More actions for this post",
         "Edit",
         "Add audio",
@@ -138,6 +144,8 @@ def test_tries_songs_until_one_matches_then_saves_the_post(screens) -> None:
         "Select track After Hours by The Weeknd,6:01",
         "action_bar_button_action",
         "Done",
+        "Like",
+        "Repost",
     ]
 
 
@@ -176,8 +184,7 @@ def test_a_cleared_search_waits_for_the_empty_field_not_the_suggestions(screens)
 def test_no_matching_song_discards_the_edit(screens) -> None:
     device = screens(
         HOME,
-        LIKED_PAGE,
-        LIKED_PAGE,
+        POST_PAGE,
         MENU,
         EDIT_INFO_AUDIO,
         SUGGESTIONS,
@@ -185,21 +192,21 @@ def test_no_matching_song_discards_the_edit(screens) -> None:
         NO_MATCH,
         DISCARD,
         POST_PAGE,
+        POST_PAGE,
+        LIKED_PAGE,
+        LIKED_PAGE,
     )
-    device.reposted = [True]
     with pytest.raises(module.SongNotFound):
         module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: None)
-    # Already liked and reposted on an earlier try, so neither is tapped again.
-    assert "Like" not in device.taps and "Repost" not in device.taps
-    assert device.taps[-2:] == ["back", "Discard"]
+    # The edit is left first, then the post is still liked and reposted.
+    assert device.taps[-4:] == ["back", "Discard", "Like", "Repost"]
     assert "Done" not in device.taps
 
 
 def test_a_track_picker_that_fails_discards_the_edit(screens) -> None:
     device = screens(
         HOME,
-        LIKED_PAGE,
-        LIKED_PAGE,
+        POST_PAGE,
         MENU,
         EDIT_INFO_AUDIO,
         SUGGESTIONS,
@@ -207,15 +214,17 @@ def test_a_track_picker_that_fails_discards_the_edit(screens) -> None:
         NO_MATCH,
         DISCARD,
         POST_PAGE,
+        POST_PAGE,
+        LIKED_PAGE,
+        LIKED_PAGE,
     )
-    device.reposted = [True]
 
     def choose(_query, _tracks):
         raise RuntimeError("The track picker is unavailable")
 
     with pytest.raises(RuntimeError, match="track picker"):
         module.finish_post(device, "uwaterloo", POST, ["halo"], choose)
-    assert device.taps[-2:] == ["back", "Discard"]
+    assert device.taps[-4:] == ["back", "Discard", "Like", "Repost"]
     assert "Done" not in device.taps
 
 
@@ -378,16 +387,35 @@ def test_a_failed_try_starts_the_app_afresh(screens, monkeypatch) -> None:
 
 
 def test_the_gif_is_asked_for_only_once_the_post_is_liked_and_reposted(screens) -> None:
-    device = screens(HOME, POST_PAGE, LIKED_PAGE, LIKED_PAGE, LIKED_PAGE, MENU, EDIT_INFO)
+    device = screens(
+        HOME, POST_PAGE, MENU, WITH_SONG, POST_PAGE, POST_PAGE, LIKED_PAGE, LIKED_PAGE, LIKED_PAGE
+    )
     asked = []
 
     def scene():
         asked.append(list(device.taps))
         return None
 
-    with pytest.raises(EmulatorError):
-        module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: 0, scene)
-    assert asked == [["Like", "Repost"]]
+    module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: 0, scene)
+    assert asked == [[*EDIT_TAPS, "Like", "Repost"]]
+
+
+def test_the_song_is_saved_before_the_post_is_liked(screens) -> None:
+    device = screens(
+        HOME,
+        POST_PAGE,
+        MENU,
+        EDIT_INFO,
+        EDIT_INFO_AUDIO,
+        SUGGESTIONS,
+        SUGGESTIONS,
+        RESULTS,
+        CLIP,
+        EDITED,
+        *SAVED,
+    )
+    module.finish_post(device, "uwaterloo", POST, ["the weeknd after hours"], lambda *_: 1)
+    assert device.taps.index("Done") < device.taps.index("Like") < device.taps.index("Repost")
 
 
 def test_a_post_that_already_has_a_song_is_left_as_it_is(screens) -> None:
@@ -395,8 +423,7 @@ def test_a_post_that_already_has_a_song_is_left_as_it_is(screens) -> None:
         *_screen("Edit info", "Done"),
         Node("These Nights", "", (0, 0, 100, 100), "m2_audio_primary_text"),
     ]
-    device = screens(HOME, LIKED_PAGE, LIKED_PAGE, MENU, with_song, LIKED_PAGE)
-    device.reposted = [True]
+    device = screens(HOME, POST_PAGE, MENU, with_song, *SAVED)
     added = module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: 0)
     assert added == module.AddedTrack("", "These Nights")
     assert "Done" not in device.taps and "Add audio" not in device.taps
@@ -427,9 +454,6 @@ def _edit_with_place(*after_place):
     return (
         HOME,
         POST_PAGE,
-        LIKED_PAGE,
-        LIKED_PAGE,
-        LIKED_PAGE,
         MENU,
         _edit_rows("Add audio", "Add location"),
         LOCATION_SEARCH,
@@ -445,14 +469,14 @@ SONG = (SUGGESTIONS, SUGGESTIONS, RESULTS, CLIP, EDITED)
 
 def test_the_school_place_is_tagged_before_the_song_in_the_same_edit(screens) -> None:
     device = screens(
-        *_edit_with_place(_edit_rows("Add audio", "University of Waterloo"), *SONG, POST_PAGE)
+        *_edit_with_place(_edit_rows("Add audio", "University of Waterloo"), *SONG, *SAVED)
     )
     added = module.finish_post(
         device, "uwaterloo", POST, ["the weeknd after hours"], lambda *_: 1, place=WATERLOO
     )
     assert added.track == "After Hours by The Weeknd,6:01"
     assert device.typed == ["University of Waterloo", "the weeknd after hours"]
-    assert device.taps[-8:] == [
+    assert device.taps[-10:-2] == [
         "Add location",
         "row_search_edit_text",
         "University of Waterloo",
@@ -465,35 +489,32 @@ def test_the_school_place_is_tagged_before_the_song_in_the_same_edit(screens) ->
 
 
 def test_no_place_for_the_school_still_adds_and_saves_the_song(screens) -> None:
-    device = screens(*_edit_with_place(_edit_rows("Add audio", "Add location"), *SONG, POST_PAGE))
+    device = screens(*_edit_with_place(_edit_rows("Add audio", "Add location"), *SONG, *SAVED))
     nowhere = module.PlaceTag("University of Waterloo", lambda name, places: None)
     added = module.finish_post(
         device, "uwaterloo", POST, ["the weeknd after hours"], lambda *_: 1, place=nowhere
     )
     assert added.track == "After Hours by The Weeknd,6:01"
-    assert device.taps[-6:-4] == ["back", "Add audio"]
-    assert device.taps[-1] == "Done"
+    assert device.taps[-8:-6] == ["back", "Add audio"]
+    assert device.taps[-3] == "Done"
 
 
 def test_a_place_tapped_while_the_keyboard_is_open_is_tapped_again(screens) -> None:
     # The first tap on the place only closes the keyboard left open by the search.
     device = screens(
-        *_edit_with_place(
-            PLACES, _edit_rows("Add audio", "University of Waterloo"), *SONG, POST_PAGE
-        )
+        *_edit_with_place(PLACES, _edit_rows("Add audio", "University of Waterloo"), *SONG, *SAVED)
     )
     module.finish_post(
         device, "uwaterloo", POST, ["the weeknd after hours"], lambda *_: 1, place=WATERLOO
     )
     assert device.taps.count("University of Waterloo") == 2
     assert "back" not in device.taps
-    assert device.taps[-1] == "Done"
+    assert device.taps[-3] == "Done"
 
 
 def test_a_post_with_its_song_and_place_is_left_as_it_is(screens) -> None:
     done = _edit_rows("These Nights", "University of Waterloo")
-    device = screens(HOME, LIKED_PAGE, LIKED_PAGE, MENU, done, LIKED_PAGE)
-    device.reposted = [True]
+    device = screens(HOME, POST_PAGE, MENU, done, *SAVED)
     module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: 0, place=WATERLOO)
     assert "Done" not in device.taps and "Add location" not in device.taps
 
@@ -501,20 +522,18 @@ def test_a_post_with_its_song_and_place_is_left_as_it_is(screens) -> None:
 def test_a_post_with_its_song_gets_its_missing_place_and_is_saved(screens) -> None:
     device = screens(
         HOME,
-        LIKED_PAGE,
-        LIKED_PAGE,
+        POST_PAGE,
         MENU,
         _edit_rows("These Nights", "Add location"),
         LOCATION_SEARCH,
         LOCATION_SEARCH,
         PLACES,
         _edit_rows("These Nights", "University of Waterloo"),
-        LIKED_PAGE,
+        *SAVED,
     )
-    device.reposted = [True]
     added = module.finish_post(device, "uwaterloo", POST, ["halo"], lambda *_: 0, place=WATERLOO)
     assert added == module.AddedTrack("", "These Nights")
-    assert device.taps[-2:] == ["University of Waterloo", "Done"]
+    assert device.taps[-4:-2] == ["University of Waterloo", "Done"]
 
 
 def test_buttons_below_a_tall_first_slide_are_scrolled_into_view(screens) -> None:
