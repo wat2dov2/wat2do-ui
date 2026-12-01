@@ -53,6 +53,7 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     once = commands.add_parser("run", help="Read the silent accounts once and dispatch")
     once.add_argument("--school", action="append", default=[], help="Read only this school")
+    once.add_argument("--lookback-hours", type=int, help="Sweep this far back, this run only")
     commands.add_parser("install-schedule", help="Run it on its schedule via a LaunchAgent")
     args = parser.parse_args()
     if args.command == "install-schedule":
@@ -65,7 +66,7 @@ def main() -> int:
         )
         print(f"Installed {LAUNCH_AGENT_LABEL}")
         return 0
-    for line in pull.run(schools=args.school):
+    for line in pull.run(schools=args.school, lookback_hours=args.lookback_hours):
         print(json.dumps(line), flush=True)
     return 0
 

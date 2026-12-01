@@ -88,11 +88,18 @@ class MoveFailed(RuntimeError):
     """An ``ig`` move answered with an error."""
 
 
-def run(*, schools: Iterable[str] = (), now: datetime | None = None) -> list[dict[str, Any]]:
+def run(
+    *,
+    schools: Iterable[str] = (),
+    now: datetime | None = None,
+    lookback_hours: int | None = None,
+) -> list[dict[str, Any]]:
     """One pull over every school account, or only ``schools`` (read even when heard
     lately); returns the line logged for each account."""
     moment = now or datetime.now(timezone.utc)
     only = set(schools)
+    # A full run takes the one-shot backlog window, once (see ``_take_backlog``).
+    backlog = lookback_hours if lookback_hours is not None else None if only else _take_backlog()
     state = _load_state()
     heard = notification_recording.read_recorded().by_account
     lines: list[dict[str, Any]] = []
@@ -119,7 +126,7 @@ def run(*, schools: Iterable[str] = (), now: datetime | None = None) -> list[dic
             why = stopped or "over accounts_per_run; read first next run"
             lines.append({**line, "outcome": "skipped", "why": why})
             continue
-        lines.append(_pull_account(line, state, moment))
+        lines.append(_pull_account(line, state, moment, backlog))
         if lines[-1]["outcome"] == "challenge":
             stopped = "the run stopped at a challenge"
     _keep(lines, moment)
@@ -140,12 +147,14 @@ def _not_read(school: str, account: str, hours: float | None, *, asked: bool) ->
     return "its account-guard breaker is open" if tripped else ""
 
 
-def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime) -> dict[str, Any]:
+def _pull_account(
+    line: dict[str, Any], state: dict[str, Any], moment: datetime, backlog: int | None = None
+) -> dict[str, Any]:
     school = line["school"]
     account = school_account_username(school)
     started = time.monotonic()
     if CONTROL.sweep_mode:
-        return _sweep_account(line, account, state, moment, started)
+        return _sweep_account(line, account, state, moment, started, backlog)
     since = _window_start(moment)
     try:
         threads, posts, recent = _read(school, account, since, moment)
@@ -181,8 +190,26 @@ def _pull_account(line: dict[str, Any], state: dict[str, Any], moment: datetime)
     }
 
 
+def _take_backlog() -> int | None:
+    """The one-shot lookback (hours) in ``backlog_once`` beside the state file, which the
+    next full run takes and deletes; the sweep dispatches carry it as their sender, and
+    every later run is back to ``sweep_lookback_hours``."""
+    path = STATE_DIR / "backlog_once"
+    try:
+        hours = int(path.read_text().strip())
+        path.unlink()
+    except (OSError, ValueError):
+        return None
+    return hours if 1 <= hours <= 720 else None
+
+
 def _sweep_account(
-    line: dict[str, Any], account: str, state: dict[str, Any], moment: datetime, started: float
+    line: dict[str, Any],
+    account: str,
+    state: dict[str, Any],
+    moment: datetime,
+    started: float,
+    backlog: int | None,
 ) -> dict[str, Any]:
     """Prompt-driven pull: the one dispatch for the account. The agent it starts takes
     the emulator, opens the inbox (Primary, General, Requests), reads every thread whose
@@ -190,7 +217,9 @@ def _sweep_account(
     comments, and handles each by the notification prompt's case rules. The code picks
     no thread and reads nothing, so nothing here can hide one."""
     school = line["school"]
-    sent, failed = _send(account, [(SWEEP, "", ())], state, school, moment)
+    sent, failed = _send(
+        account, [(SWEEP, "" if backlog is None else str(backlog), ())], state, school, moment
+    )
     if sent:
         state["pulled"][school] = moment.isoformat()
     _save_state(state, moment)

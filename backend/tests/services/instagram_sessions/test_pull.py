@@ -523,3 +523,15 @@ def test_a_sweep_dispatches_one_inbox_sweep_per_account_and_reads_nothing(monkey
     [body] = sent
     assert body["client_payload"]["category"] == "inbox_sweep"
     assert body["client_payload"]["sender"] == ""
+
+
+def test_a_backlog_window_is_taken_once_by_the_next_full_run(monkeypatch, sent, tmp_path):
+    monkeypatch.setattr(pull, "CONTROL", pull.CONTROL.model_copy(update={"sweep_mode": True}))
+    pull.STATE_DIR.mkdir(parents=True, exist_ok=True)
+    (pull.STATE_DIR / "backlog_once").write_text("336")
+    pull.run(now=NOW)
+    assert {body["client_payload"]["sender"] for body in sent} == {"336"}
+    assert not (pull.STATE_DIR / "backlog_once").exists()
+    sent.clear()
+    pull.run(now=NOW + timedelta(hours=4))
+    assert {body["client_payload"]["sender"] for body in sent} == {""}
