@@ -49,13 +49,21 @@ def test_prepare_puts_the_slides_in_the_gallery_cover_first_and_keeps_the_draft(
     instagram, monkeypatch, tmp_path
 ):
     instagram.answers["prepare-draft"] = dict(PREPARED)
-    monkeypatch.setattr(hand_post.urllib.request, "urlopen", lambda url, timeout: _Response(url))
+    asked = []
+
+    def urlopen(request, timeout):
+        asked.append(request.get_header("User-agent"))
+        return _Response(request.full_url)
+
+    monkeypatch.setattr(hand_post.urllib.request, "urlopen", urlopen)
     put = []
     device = SimpleNamespace(put_photo=lambda user, path: put.append((user, path.name)))
     answer = hand_post.prepare(device, 3, "upenn", tmp_path)
     assert put == [(3, "wat2do-slide-01.jpg"), (3, "wat2do-slide-02.jpg")]
     assert (tmp_path / "wat2do-slide-01.jpg").read_bytes() == b"https://media.test/cover.jpg"
     assert answer["slides"] == ["wat2do-slide-01.jpg", "wat2do-slide-02.jpg"]
+    # media.wat2do.io refuses urllib's own User-Agent with 403.
+    assert all(agent and "Python-urllib" not in agent for agent in asked)
     assert answer["caption_first_line"] == "Fresh events 👀"
     assert hand_post.prepared("upenn")["batch_id"] == "b1"
     # A second prepare would claim nothing new: the first must be posted or released.
@@ -67,6 +75,21 @@ def test_a_draft_that_cannot_be_prepared_says_why_and_keeps_nothing(instagram, t
     instagram.answers["prepare-draft"] = {"status": "too_few_events", "batch_id": "b1"}
     device = SimpleNamespace(put_photo=None)
     assert hand_post.prepare(device, 3, "upenn", tmp_path)["status"] == "too_few_events"
+    assert hand_post.prepared("upenn") is None
+
+
+def test_a_slide_that_cannot_be_downloaded_hands_the_draft_back(instagram, monkeypatch, tmp_path):
+    instagram.answers["prepare-draft"] = dict(PREPARED)
+    instagram.answers["release-draft"] = {"batch_id": "b1", "released": True}
+
+    def refused(request, timeout):
+        raise hand_post.urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
+
+    monkeypatch.setattr(hand_post.urllib.request, "urlopen", refused)
+    device = SimpleNamespace(put_photo=lambda user, path: None)
+    with pytest.raises(hand_post.urllib.error.HTTPError):
+        hand_post.prepare(device, 3, "upenn", tmp_path)
+    assert ("release-draft", "b1") in instagram.ran
     assert hand_post.prepared("upenn") is None
 
 

@@ -19,6 +19,7 @@ import logging
 import os
 import subprocess
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,7 @@ _NOT_LISTED_YET = "lists no carousel"
 # The gallery orders pictures by the second each was added; a second apart keeps the
 # slides in their order there.
 _GALLERY_GAP_SECONDS = 1.1
+_USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 _DOWNLOAD_TIMEOUT_SECONDS = 60
 # Between two lines of the caption, as a person pausing.
 CAPTION_PAUSE_SECONDS = (0.3, 1.2)
@@ -74,6 +76,14 @@ def prepared(school: str) -> dict[str, Any] | None:
         return None
 
 
+def _download(url: str) -> bytes:
+    """A slide's bytes. media.wat2do.io answers urllib's default User-Agent with 403
+    (2026-12-02: every sitting's `ig prepare` failed on it), so ask as a browser."""
+    request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+    with urllib.request.urlopen(request, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response:
+        return bytes(response.read())
+
+
 def prepare(device: EmulatorDevice, user: int, school: str, folder: Path) -> dict[str, Any]:
     """Claim today's draft and draw its slides; each slide goes into ``folder`` and the
     gallery, in posting order. What the agent needs to post it."""
@@ -87,14 +97,19 @@ def prepare(device: EmulatorDevice, user: int, school: str, folder: Path) -> dic
     PREPARED_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     _path(school).write_text(json.dumps(line, ensure_ascii=False))
     files = []
-    for number, url in enumerate(line["slides"], start=1):
-        local = folder / f"wat2do-slide-{number:02d}.jpg"
-        with urllib.request.urlopen(url, timeout=_DOWNLOAD_TIMEOUT_SECONDS) as response:
-            local.write_bytes(response.read())
-        if number > 1:
-            time.sleep(_GALLERY_GAP_SECONDS)
-        device.put_photo(user, local)
-        files.append(local.name)
+    try:
+        for number, url in enumerate(line["slides"], start=1):
+            local = folder / f"wat2do-slide-{number:02d}.jpg"
+            local.write_bytes(_download(url))
+            if number > 1:
+                time.sleep(_GALLERY_GAP_SECONDS)
+            device.put_photo(user, local)
+            files.append(local.name)
+    except Exception:
+        # The draft was claimed above: hand it back so the sitting can post it some
+        # other way instead of finding it stuck in "prepared".
+        release(school)
+        raise
     caption = str(line["caption"])
     return {
         "status": "prepared",
