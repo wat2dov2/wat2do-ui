@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "Subscribe to occasional updates about new features and campus event highlights.",
     "signedInAs": "Signed in as",
     "signedInHeading": "You're signed in.",
-    "signedInDescription": "You can close this window and carry on where you were.",
-    "signupPrompt": {
-      "heading": "Keep browsing for free",
-      "description": "Create a free account to see everything happening on campus. It only takes a few seconds.",
-      "upcomingEvents": "Upcoming events",
-      "openPositions": "Open positions"
-    }
+    "signedInDescription": "You can close this window and carry on where you were."
   },
   "onboarding": {
     "faculties": {

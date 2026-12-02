@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "訂閱偶爾既更新，了解新功能同校園活動亮點。",
     "signedInAs": "登入為",
     "signedInHeading": "你已經登入。",
-    "signedInDescription": "你可以閂咗呢個視窗，返去頭先嘅地方繼續。",
-    "signupPrompt": {
-      "heading": "免費繼續睇",
-      "description": "開個免費帳戶，睇晒校園入面發生緊嘅所有嘢。幾秒就搞掂。",
-      "upcomingEvents": "即將舉行嘅活動",
-      "openPositions": "開放緊嘅職位"
-    }
+    "signedInDescription": "你可以閂咗呢個視窗，返去頭先嘅地方繼續。"
   },
   "onboarding": {
     "faculties": {

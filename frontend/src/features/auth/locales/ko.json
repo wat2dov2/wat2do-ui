@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "새로운 기능 및 캠퍼스 이벤트 주요 내용을 담은 가끔의 업데이트를 구독하세요.",
     "signedInAs": "로그인됨",
     "signedInHeading": "로그인되었습니다.",
-    "signedInDescription": "이 창을 닫고 하던 곳에서 계속하세요.",
-    "signupPrompt": {
-      "heading": "무료로 계속 둘러보세요",
-      "description": "무료 계정을 만들고 캠퍼스에서 일어나는 모든 일을 확인하세요. 몇 초면 끝나요.",
-      "upcomingEvents": "다가오는 이벤트",
-      "openPositions": "모집 중인 포지션"
-    }
+    "signedInDescription": "이 창을 닫고 하던 곳에서 계속하세요."
   },
   "onboarding": {
     "faculties": {

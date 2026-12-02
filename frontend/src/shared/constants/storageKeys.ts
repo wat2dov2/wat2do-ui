@@ -6,9 +6,7 @@
  *
  * Allowed per AGENTS.md localStorage policy:
  *   theme, userEmail, userProfile, i18n-language
- * Site-wide cookies (siteCookie.ts) share these names too: theme, and the
- * sign-up prompt's browsing time (Tony, 2026-12-01: a reload, a new tab or
- * another school's subdomain must not restart it).
+ * The theme is also kept in a site-wide cookie (siteCookie.ts) under the same name.
  */
 
 export const STORAGE_KEYS = {
@@ -19,10 +17,6 @@ export const STORAGE_KEYS = {
   // Appearance / device preferences
   THEME: "theme",
   LANGUAGE: "i18n-language",
-
-  // How long this browser has shown a signed-out visitor any Wat2Do site (a
-  // site-wide cookie, useSignupPrompt).
-  SIGNUP_PROMPT_BROWSED_MS: "wat2do_signup_browsed_ms",
 
   // Session (sessionStorage, not localStorage)
   SESSION_ID: "wat2do_session_id",

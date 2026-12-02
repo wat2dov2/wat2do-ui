@@ -8,8 +8,6 @@ import { ModalContainer } from "@/app/ModalContainer";
 import { useAppNavigation } from "@/app/hooks/useAppNavigation";
 import { RouteLoadingFirstPaint } from "@/app/routes/RouteLoading";
 import { useAuthReady } from "@/app/client-providers";
-import { SignupPrompt } from "@/features/auth/components/SignupPrompt";
-import { signupPromptShowsOn } from "@/features/auth/lib/signupPrompt";
 import { useUserEmail } from "@/features/auth/hooks/useAuthState";
 import { useEventsStore } from "@/features/events/store/events.store";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
@@ -152,7 +150,6 @@ export function AppShell({
       )}
       <CommandPaletteHotkeys />
       <ModalContainer />
-      {signupPromptShowsOn(pathname) ? <SignupPrompt /> : null}
       {toasterRequested ? (
         <Suspense fallback={null}>
           <Toaster />

@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "Assine para receber atualizações ocasionais sobre novos recursos e destaques de eventos no campus.",
     "signedInAs": "Conectado como",
     "signedInHeading": "Você entrou.",
-    "signedInDescription": "Você pode fechar esta janela e continuar de onde parou.",
-    "signupPrompt": {
-      "heading": "Continue explorando de graça",
-      "description": "Crie uma conta grátis para ver tudo o que acontece no campus. Leva só alguns segundos.",
-      "upcomingEvents": "Próximos eventos",
-      "openPositions": "Vagas abertas"
-    }
+    "signedInDescription": "Você pode fechar esta janela e continuar de onde parou."
   },
   "onboarding": {
     "faculties": {

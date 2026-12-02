@@ -5,7 +5,6 @@ import type eventDiscoveryControl from "../../../../backend/controlbox/event_dis
 import interactionTracking from "../../../../backend/controlbox/interaction_tracking.json" with { type: "json" };
 import clubManagement from "../../../../backend/controlbox/club_management.json" with { type: "json" };
 import publicAttendance from "../../../../backend/controlbox/public_attendance.json" with { type: "json" };
-import signupPrompt from "../../../../backend/controlbox/signup_prompt.json" with { type: "json" };
 import socialPreviews from "../../../../backend/controlbox/social_previews.json" with { type: "json" };
 import ticketing from "../../../../backend/controlbox/ticketing.json" with { type: "json" };
 import uploads from "../../../../backend/controlbox/uploads.json" with { type: "json" };
@@ -82,10 +81,6 @@ export const controlBox = {
   },
   publicAttendance: {
     maximumShownPeople: publicAttendance.maximum_shown_people,
-  },
-  signupPrompt: {
-    browseMs: secondsToMilliseconds(signupPrompt.browse_seconds),
-    posterCount: signupPrompt.poster_count,
   },
   socialPreviews: {
     width: socialPreviews.width,

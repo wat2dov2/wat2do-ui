@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "Abonnieren Sie gelegentliche Updates über neue Funktionen und Höhepunkte von Campusveranstaltungen.",
     "signedInAs": "Angemeldet als",
     "signedInHeading": "Du bist angemeldet.",
-    "signedInDescription": "Du kannst dieses Fenster schließen und dort weitermachen, wo du warst.",
-    "signupPrompt": {
-      "heading": "Stöbere kostenlos weiter",
-      "description": "Erstelle ein kostenloses Konto, um alles zu sehen, was auf dem Campus los ist. Das dauert nur ein paar Sekunden.",
-      "upcomingEvents": "Kommende Veranstaltungen",
-      "openPositions": "Offene Stellen"
-    }
+    "signedInDescription": "Du kannst dieses Fenster schließen und dort weitermachen, wo du warst."
   },
   "onboarding": {
     "faculties": {

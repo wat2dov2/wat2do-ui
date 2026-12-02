@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "Mag-subscribe sa paminsang-paminsang mga update tungkol sa mga bagong tampok at tampok na kaganapan sa campus.",
     "signedInAs": "Nakalog-in bilang",
     "signedInHeading": "Naka-sign in ka na.",
-    "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto.",
-    "signupPrompt": {
-      "heading": "Magpatuloy sa pag-browse nang libre",
-      "description": "Gumawa ng libreng account para makita ang lahat ng nangyayari sa campus. Ilang segundo lang ito.",
-      "upcomingEvents": "Mga paparating na kaganapan",
-      "openPositions": "Mga bukas na posisyon"
-    }
+    "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto."
   },
   "onboarding": {
     "faculties": {

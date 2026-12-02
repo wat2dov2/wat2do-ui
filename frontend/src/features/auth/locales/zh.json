@@ -37,13 +37,7 @@
     "consentSubscribeUpdates": "订阅关于新功能 and 校园活动亮点的偶尔更新。",
     "signedInAs": "已登录为",
     "signedInHeading": "你已登录。",
-    "signedInDescription": "你可以关闭此窗口，回到原来的页面继续。",
-    "signupPrompt": {
-      "heading": "免费继续浏览",
-      "description": "创建免费账户，查看校园里正在发生的一切。只需几秒钟。",
-      "upcomingEvents": "即将举行的活动",
-      "openPositions": "正在招募的职位"
-    }
+    "signedInDescription": "你可以关闭此窗口，回到原来的页面继续。"
   },
   "onboarding": {
     "faculties": {
