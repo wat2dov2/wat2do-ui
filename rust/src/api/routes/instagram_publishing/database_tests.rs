@@ -137,12 +137,10 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         slide_ids(&draft),
         [first, second, third].map(|id| id as i32)
     );
-    assert!(
-        draft
-            .row
-            .caption
-            .starts_with("1. Mahjong Night - Carousel Club\n")
-    );
+    assert!(draft.row.caption.starts_with(&format!(
+        "{}\n\n1. Mahjong Night - Carousel Club\n",
+        crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
+    )));
     assert!(draft.row.caption.contains("uwaterloo.wat2do.io"));
     assert!(draft.new_event_count >= 4);
     let json = serde_json::to_value(&draft).unwrap();

@@ -438,12 +438,10 @@ async fn choices_are_saved_once_a_day_and_checked_first() {
     assert_eq!(draft.row.status, "ready_for_review");
     assert_eq!(draft.row.instagram_user_id, None);
     assert_eq!(draft.row.cover_body, "Film and conversation");
-    assert!(
-        draft
-            .row
-            .caption
-            .starts_with("Your next campus plans\n\n1. Games night - @carouselclub\n")
-    );
+    assert!(draft.row.caption.starts_with(&format!(
+        "{}\nYour next campus plans\n\n1. Games night - @carouselclub\n",
+        crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
+    )));
     assert_eq!(
         draft
             .items
