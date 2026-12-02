@@ -47,6 +47,8 @@ def claude_runs_directory(monkeypatch, tmp_path):
     """Keep the Claude run log of mocked runs out of the real one in the home folder."""
     directory = tmp_path / "claude-runs"
     monkeypatch.setattr(claude_code, "RUNS_DIR", directory)
+    # Kept emulator-agent runs too, which a mocked sitting would otherwise copy home.
+    monkeypatch.setattr(claude_code, "KEPT_RUNS", tmp_path / "agent-runs")
     return directory
 
 
