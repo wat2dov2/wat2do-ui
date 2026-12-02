@@ -297,7 +297,10 @@ class EmulatorDevice:
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise EmulatorError(f"adb {args[0]} did not complete") from exc
         if completed.returncode != 0:
-            raise EmulatorError(f"adb {args[0]} failed")
+            # What adb said, so a failure names its cause (Tony, 2026-12-02: "adb push
+            # failed" alone hid why the morning's sittings could not read the screen).
+            said = " ".join(f"{completed.stderr or ''} {completed.stdout or ''}".split())
+            raise EmulatorError(f"adb {args[0]} failed: {said[-300:]}")
         return completed.stdout
 
     def screen(self) -> list[Node]:

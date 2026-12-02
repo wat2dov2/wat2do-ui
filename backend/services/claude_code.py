@@ -95,7 +95,7 @@ def run_agent(
                     "--permission-mode",
                     "dontAsk",
                     "--strict-mcp-config",
-                    "--no-session-persistence",
+                    *(() if job in KEPT_JOBS else ("--no-session-persistence",)),
                     "--output-format",
                     "json",
                     "--json-schema",
@@ -113,6 +113,8 @@ def run_agent(
         except (OSError, subprocess.SubprocessError) as exc:
             raise ClaudeCodeError(f"failed ({type(exc).__name__})") from None
         finally:
+            if job in KEPT_JOBS:
+                keep_run(job, workdir, environment)
             remove_run_folder(workdir)
         printed = printed_result(result.stdout)
         answer = _answer(printed, result)
@@ -264,6 +266,35 @@ def claude_environment() -> dict[str, str]:
     inside a Claude sitting keeps the sitting's login (``CLAUDE_CONFIG_DIR``)."""
     inherited = ("PATH", "HOME", "USER", "LOGNAME", "LANG", "TMPDIR", "CLAUDE_CONFIG_DIR")
     return {name: os.environ[name] for name in inherited if name in os.environ}
+
+
+# Emulator agents whose whole run is kept on this Mac (Tony, 2026-12-02: "you need full
+# visibility into what they see"): the Claude transcript (every command and its output)
+# and the run folder (every screenshot), under KEPT_RUNS/<date>/<job>-<time>, for
+# KEPT_DAYS days. Local only; transcripts hold DM text, so they never leave the Mac.
+KEPT_JOBS = frozenset({"sitting", "notification-sweep", "notification-agent"})
+KEPT_RUNS = Path.home() / ".local/state/wat2do/agent-runs"
+KEPT_DAYS = 3
+
+
+def keep_run(job: str, workdir: str, env: Mapping[str, str]) -> None:
+    """Copy the run's folder and its Claude transcript to KEPT_RUNS; never raises."""
+    try:
+        stamp = datetime.now().strftime("%H%M%S")
+        day = KEPT_RUNS / datetime.now().date().isoformat()
+        target = day / f"{job}-{stamp}-{Path(workdir).name}"
+        shutil.copytree(workdir, target, dirs_exist_ok=True)
+        config = Path(env.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        name = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(workdir))
+        for transcript in (config / "projects" / name).glob("*.jsonl"):
+            shutil.copy2(transcript, target / f"transcript-{transcript.name}")
+        shutil.rmtree(config / "projects" / name, ignore_errors=True)
+        cutoff = time.time() - KEPT_DAYS * 86400
+        for old in KEPT_RUNS.glob("*"):
+            if old.is_dir() and old.stat().st_mtime < cutoff:
+                shutil.rmtree(old, ignore_errors=True)
+    except OSError:
+        log.warning("Could not keep the %s run's transcript", job, exc_info=True)
 
 
 def claude_projects() -> Path:
