@@ -61,7 +61,7 @@ DRY_RUN = "WAT2DO_NOTIFICATION_DRY_RUN"
 RUN = "WAT2DO_NOTIFICATION_RUN"
 # The category of the pull's one dispatch an account: the agent sweeps the whole inbox.
 SWEEP = "inbox_sweep"
-CASES = (*"ABCDEFGHIJK", "post", "mention", "comment", "none", "sweep")
+CASES = (*"ABCDEFGHIJKL", "post", "mention", "comment", "none", "sweep")
 REPORT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
