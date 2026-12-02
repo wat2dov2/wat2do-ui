@@ -6,7 +6,9 @@ carousel, everything after the post, and its DM drafts) and follows
 (``services/instagram_worker.py``), and runs the follow crawl, which reads Following
 lists through the Brave worker, in its own thread. ``install-schedule`` keeps ``run``
 alive through a macOS LaunchAgent that keeps no logs; each sitting's moves log their
-own steps (``services/instagram_sessions``).
+own steps (``services/instagram_sessions``). ``run`` exits with code 0 between visits
+once its checkout's code has changed, and the LaunchAgent starts it again on the new
+code.
 """
 
 from __future__ import annotations
@@ -34,6 +36,8 @@ def launch_agent_payload() -> dict:
         "ProgramArguments": [sys.executable, str(Path(__file__).resolve()), "run"],
         "WorkingDirectory": str(BACKEND_DIRECTORY),
         "EnvironmentVariables": {"PATH": CLAUDE_CODE_PATH},
+        # Unconditional, so a clean exit starts a fresh process too: run exits 0 once its
+        # checkout's code has changed, and {"SuccessfulExit": False} would leave it stopped.
         "KeepAlive": True,
         # Standard, not Background: launchd runs a Background agent and its children (qemu, adb) at the lowest
         # CPU priority, beside Spotlight's indexers, and on 2026-11-23 a busy Mac starved Android until it rebooted.

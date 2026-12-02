@@ -1,6 +1,9 @@
+import os
+import subprocess
 import threading
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -94,6 +97,36 @@ def due(monkeypatch, tmp_path):
         return FollowVisit(followed=1, confirmed=0, blocked=False)
 
     monkeypatch.setattr(worker.follows, "follow_due", follow_due)
+    return state
+
+
+@pytest.fixture(autouse=True)
+def restart_log(monkeypatch, tmp_path):
+    """Keep the worker's restart log out of the real one in the home folder."""
+    path = tmp_path / "instagram-worker-restarts.log"
+    monkeypatch.setattr(worker, "RESTART_LOG", path)
+    return path
+
+
+@pytest.fixture
+def checkout(monkeypatch, tmp_path):
+    """The worker's checkout on a known commit, with one module and one control box file
+    read at start; setting ``head`` moves it on and ``failure`` makes git fail."""
+    module = tmp_path / "sitting.py"
+    module.write_text("STEPS = 3\n")
+    control = tmp_path / "instagram_sessions.json"
+    control.write_text('{"sitting_attempts": 3}\n')
+    state = SimpleNamespace(head="a" * 40, failure=None, module=module, control=control)
+
+    def run(command, **kwargs):
+        assert command == ["git", "-C", str(worker._BACKEND.parent), "rev-parse", "HEAD"]
+        assert kwargs["timeout"] == worker._GIT_TIMEOUT_SECONDS
+        if state.failure:
+            raise state.failure
+        return subprocess.CompletedProcess(command, 0, stdout=f"{state.head}\n", stderr="")
+
+    monkeypatch.setattr(worker.subprocess, "run", run)
+    monkeypatch.setattr(worker, "_files_read_at_start", lambda: [str(module), str(control)])
     return state
 
 
@@ -261,7 +294,7 @@ def test_while_a_sitting_is_due_no_other_work_is_looked_up(due, monkeypatch):
     assert looked_up == []
 
 
-def test_a_visit_that_fails_outright_never_stops_the_worker(monkeypatch):
+def test_a_visit_that_fails_outright_never_stops_the_worker(monkeypatch, checkout):
     class Stop(Exception):
         pass
 
@@ -317,6 +350,184 @@ def test_a_crawl_thread_that_stops_is_logged_and_started_again(monkeypatch, capl
     assert runs == [worker._score_in_background] * 2
     assert rests == [worker.FOLLOW.rest_seconds]
     assert "starting it again" in caplog.text
+
+
+def test_the_code_check_covers_every_module_and_control_box_file_read_at_start():
+    files = worker._files_read_at_start()
+    backend = Path(worker.__file__).resolve().parents[1]
+    assert str(backend / "services" / "instagram_sessions" / "sitting.py") in files
+    assert str(backend / "services" / "instagram_emulator" / "device.py") in files
+    assert str(backend / "controlbox" / "instagram_emulator.json") in files
+    # Only the checkout's own files, never the interpreter's standard library.
+    assert os.__file__ not in files
+    assert all(file.startswith(f"{backend}{os.sep}") for file in files)
+
+
+def test_the_code_is_unchanged_while_the_checkout_stays_put(checkout):
+    code = worker._StartedCode()
+    assert code.head == "a" * 40
+    assert code.change() is None
+    assert code.change() is None
+
+
+def test_a_new_commit_is_a_change(checkout):
+    code = worker._StartedCode()
+    checkout.head = "b" * 40
+    assert code.change() == f"{'a' * 12}->{'b' * 12}"
+
+
+def test_a_module_edited_in_place_is_a_change(checkout):
+    code = worker._StartedCode()
+    stat = checkout.module.stat()
+    os.utime(checkout.module, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000))
+    assert code.change() == str(checkout.module)
+
+
+def test_a_control_box_value_edited_in_place_is_a_change(checkout):
+    code = worker._StartedCode()
+    checkout.control.write_text('{"sitting_attempts": 10}\n')
+    assert code.change() == str(checkout.control)
+
+
+def test_a_module_gone_is_a_change(checkout):
+    code = worker._StartedCode()
+    checkout.module.unlink()
+    assert code.change() == f"{checkout.module} (gone)"
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        FileNotFoundError(2, "No such file or directory", "git"),
+        subprocess.TimeoutExpired(["git"], worker._GIT_TIMEOUT_SECONDS),
+        subprocess.CalledProcessError(128, ["git"], stderr="fatal: not a git repository"),
+    ],
+)
+def test_a_git_call_that_fails_never_counts_as_a_change(checkout, caplog, failure):
+    code = worker._StartedCode()
+    checkout.failure = failure
+    assert code.change() is None
+    assert "Could not read the checkout's commit" in caplog.text
+
+
+def test_a_start_that_could_not_read_the_commit_compares_with_the_first_one_read(checkout):
+    checkout.failure = FileNotFoundError(2, "No such file or directory", "git")
+    code = worker._StartedCode()
+    assert code.head is None
+    checkout.failure = None
+    assert code.change() is None
+    checkout.head = "b" * 40
+    assert code.change() == f"{'a' * 12}->{'b' * 12}"
+
+
+def test_a_file_that_cannot_be_checked_never_counts_as_a_change(checkout, monkeypatch, caplog):
+    code = worker._StartedCode()
+
+    def stamp(path):
+        raise PermissionError(13, "Permission denied", path)
+
+    monkeypatch.setattr(worker, "_stamp", stamp)
+    assert code.change() is None
+    assert "Could not check" in caplog.text
+
+
+def test_new_code_stops_the_worker_between_visits_never_during_one(
+    due, checkout, monkeypatch, restart_log
+):
+    class Stop(BaseException):
+        pass
+
+    events = []
+
+    @contextmanager
+    def exclusive():
+        events.append("lock")
+        yield
+        events.append("unlock")
+
+    def run(device, school, now):
+        if ("sitting", school) in events:
+            raise Stop  # a second visit, on the old code
+        events.append(("sitting", school))
+        # The checkout moves on while the sitting is under way.
+        checkout.head = "b" * 40
+
+    change = worker._StartedCode.change
+
+    def checked(code):
+        events.append("check")
+        return change(code)
+
+    def sleep(seconds):
+        raise Stop
+
+    due.sittings = ["uwo"]
+    monkeypatch.setattr(worker, "exclusive", exclusive)
+    monkeypatch.setattr(worker.sitting, "run", run)
+    monkeypatch.setattr(worker._StartedCode, "change", checked)
+    monkeypatch.setattr(worker, "_crawl_forever", lambda: None)
+    monkeypatch.setattr(worker, "EmulatorDevice", _Device)
+    monkeypatch.setattr(worker.candidates, "sync_club_targets", lambda: None)
+    monkeypatch.setattr(worker.time, "sleep", sleep)
+    # It returns, so the job exits 0 for launchd to start a fresh process.
+    worker.run_forever()
+    # The sitting ends on the code it started with: the code is checked only before and
+    # after it, outside the emulator's lock, and no visit follows on the old code.
+    assert events == ["check", "lock", ("sitting", "uwo"), "unlock", "check"]
+    started, exited = restart_log.read_text().splitlines()
+    assert started.endswith(f" pid {os.getpid()} started on {'a' * 12}")
+    assert exited.endswith(
+        f" pid {os.getpid()} code changed: {'a' * 12}->{'b' * 12}, exiting for a fresh start"
+    )
+    # Each line starts with the local time, offset included.
+    assert datetime.fromisoformat(started.split(" ", 1)[0]).tzinfo is not None
+
+
+def test_a_worker_whose_git_fails_keeps_visiting(checkout, monkeypatch, restart_log):
+    class Stop(BaseException):
+        pass
+
+    checkout.failure = subprocess.TimeoutExpired(["git"], worker._GIT_TIMEOUT_SECONDS)
+    visits = []
+
+    def visit_next(device):
+        visits.append(device)
+        if len(visits) == 3:
+            raise Stop
+        return True
+
+    monkeypatch.setattr(worker, "_crawl_forever", lambda: None)
+    monkeypatch.setattr(worker, "EmulatorDevice", object)
+    monkeypatch.setattr(worker.candidates, "sync_club_targets", lambda: None)
+    monkeypatch.setattr(worker, "visit_next", visit_next)
+    with pytest.raises(Stop):
+        worker.run_forever()
+    assert len(visits) == 3
+    assert restart_log.read_text().endswith(f"pid {os.getpid()} started on an unknown commit\n")
+
+
+def test_a_code_check_that_fails_never_stops_the_worker(checkout, monkeypatch, caplog):
+    class Stop(BaseException):
+        pass
+
+    def change(code):
+        raise RuntimeError("the code check broke")
+
+    visits = []
+
+    def visit_next(device):
+        visits.append(device)
+        raise Stop
+
+    monkeypatch.setattr(worker._StartedCode, "change", change)
+    monkeypatch.setattr(worker, "_crawl_forever", lambda: None)
+    monkeypatch.setattr(worker, "EmulatorDevice", object)
+    monkeypatch.setattr(worker.candidates, "sync_club_targets", lambda: None)
+    monkeypatch.setattr(worker, "visit_next", visit_next)
+    with pytest.raises(Stop):
+        worker.run_forever()
+    assert len(visits) == 1
+    assert "Emulator worker step failed: code check" in caplog.text
 
 
 def test_follows_stop_for_a_sitting_that_becomes_due_mid_visit(due, monkeypatch):

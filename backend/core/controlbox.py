@@ -18,7 +18,8 @@ from pydantic import (
     model_validator,
 )
 
-_CONTROLBOX_DIRECTORY = Path(__file__).resolve().parents[1] / "controlbox"
+# Read once, at import: a process keeps the values it started with until it restarts.
+CONTROLBOX_DIRECTORY = Path(__file__).resolve().parents[1] / "controlbox"
 _INSTAGRAM_ACCOUNTS_PER_APP = 10
 # Instagram keeps its sessions and messages here; deleting them logs accounts out.
 _INSTAGRAM_LOGIN_FOLDERS = frozenset({"databases", "shared_prefs", "app_light_prefs", "no_backup"})
@@ -2321,7 +2322,7 @@ class ControlBox(_ControlModel):
     ticketing: TicketingControl
 
 
-def load_controlbox(directory: Path = _CONTROLBOX_DIRECTORY) -> ControlBox:
+def load_controlbox(directory: Path = CONTROLBOX_DIRECTORY) -> ControlBox:
     """Load every feature control file and reject missing or unknown files."""
     expected = set(ControlBox.model_fields)
     actual = {path.stem for path in directory.glob("*.json")}

@@ -21,19 +21,30 @@ emulator restarts, is tried again after a short wait, so the worker itself never
 The same process runs the follow crawl in its own thread (``crawl.run_forever``). It
 never touches the emulator: the Brave worker reads the Following lists, and the
 accounts it finds are scored in the background, one scoring run at a time.
+
+The worker runs the code it started with, since Python reads a module and the control
+box once. Before each visit, never during one, it compares its checkout's commit and
+every file it read at start with what they were then (``_StartedCode``); once one has
+changed, ``run_forever`` returns and the process exits, for launchd's KeepAlive to start
+a fresh one on the new code (2026-12-02: a worker started on 11-30 ran the old sitting
+code through 12-02). Each start and each such exit is a line in ``RESTART_LOG``.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import random
+import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from itertools import groupby
+from pathlib import Path
 
-from core.controlbox import controlbox
+from core.controlbox import CONTROLBOX_DIRECTORY, controlbox
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import (
     CONTROL,
@@ -53,13 +64,29 @@ FOLLOW = controlbox.instagram_follow
 
 # Clubs added to the database since the last sync join the follow queue this often.
 _CLUB_SYNC_INTERVAL = timedelta(hours=1)
+# One line per start of this worker, naming the commit it runs, and per exit for new
+# code, since its own output goes nowhere (the emulator's restarts have their own log).
+RESTART_LOG = Path.home() / ".local/state/wat2do/instagram-worker-restarts.log"
+# The backend directory of the checkout the worker runs from.
+_BACKEND = Path(__file__).resolve().parents[1]
+_GIT_TIMEOUT_SECONDS = 10
 
 
 def run_forever() -> None:
+    """Visit accounts until the checkout's code changes, then return, so the process
+    exits and launchd's KeepAlive starts a fresh one on the new code."""
+    code = _StartedCode()
+    _note(f"started on {_short(code.head) if code.head else 'an unknown commit'}")
     threading.Thread(target=_crawl_forever, name="instagram-follow-crawl", daemon=True).start()
     device = EmulatorDevice()
     synced_at: datetime | None = None
     while True:
+        # Only between visits: a visit under way, a sitting included, ends on the code
+        # it started with, and the emulator's lock is never held here.
+        change = _step("code check", code.change)
+        if change:
+            _note(f"code changed: {change}, exiting for a fresh start")
+            return
         now = datetime.now(timezone.utc)
         if synced_at is None or now - synced_at >= _CLUB_SYNC_INTERVAL:
             _step("club sync", candidates.sync_club_targets)
@@ -77,6 +104,90 @@ def _crawl_forever() -> None:
         except Exception:
             log.exception("The follow crawl stopped; starting it again")
         time.sleep(FOLLOW.rest_seconds)
+
+
+class _StartedCode:
+    """The code this process started with: its checkout's commit, and the modification
+    time and size of every file it read once at start and never reads again."""
+
+    def __init__(self) -> None:
+        self.head = _checkout_head()
+        self.files: dict[str, tuple[int, int]] = {}
+        for path in _files_read_at_start():
+            try:
+                self.files[path] = _stamp(path)
+            except OSError:
+                # Not a file on disk (a module that came from elsewhere): nothing to compare.
+                continue
+
+    def change(self) -> str | None:
+        """What changed since the start: the old and new commit, or the first file edited
+        or gone; None while the process still runs the checkout's code. A git or stat
+        call that fails is logged and never counts as a change."""
+        head = _checkout_head()
+        if head and self.head and head != self.head:
+            return f"{_short(self.head)}->{_short(head)}"
+        # A start that could not read the commit compares with the first one read since.
+        self.head = self.head or head
+        for path, stamp in self.files.items():
+            try:
+                if _stamp(path) != stamp:
+                    return path
+            except FileNotFoundError:
+                return f"{path} (gone)"
+            except OSError as exc:
+                log.warning("Could not check %s for changes: %s", path, exc)
+        return None
+
+
+def _checkout_head() -> str | None:
+    """The commit the worker's checkout is on, or None when git fails. ``git rev-parse``
+    also reads a linked worktree such as the runtime checkout, whose ``.git`` is a file."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(_BACKEND.parent), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=_GIT_TIMEOUT_SECONDS,
+            check=True,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.warning("Could not read the checkout's commit: %s", exc)
+        return None
+    return result.stdout.strip() or None
+
+
+def _files_read_at_start() -> list[str]:
+    """Every module file under the backend directory the process has loaded (the
+    runtime's virtualenv in ``backend/.venv`` included) and every control box file,
+    which ``core.controlbox`` reads once, at import."""
+    prefix = f"{_BACKEND}{os.sep}"
+    loaded = (getattr(module, "__file__", None) for module in sys.modules.copy().values())
+    files = {file for file in loaded if isinstance(file, str) and file.startswith(prefix)}
+    files.update(str(path) for path in CONTROLBOX_DIRECTORY.glob("*.json"))
+    return sorted(files)
+
+
+def _stamp(path: str) -> tuple[int, int]:
+    stat = os.stat(path)
+    return stat.st_mtime_ns, stat.st_size
+
+
+def _short(commit: str) -> str:
+    """A commit as the log shows it, long enough to stay unique."""
+    return commit[:12]
+
+
+def _note(line: str) -> None:
+    """Log the line and append it to ``RESTART_LOG``, with the time and this process's ID."""
+    line = f"pid {os.getpid()} {line}"
+    log.info(line)
+    try:
+        RESTART_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with RESTART_LOG.open("a") as handle:
+            handle.write(f"{datetime.now().astimezone().isoformat(timespec='seconds')} {line}\n")
+    except OSError:
+        log.exception("Could not write the worker's restart log")
 
 
 def visit_next(device: EmulatorDevice, now: datetime | None = None) -> bool:
