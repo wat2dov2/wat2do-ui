@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from services.instagram_sessions import hand_post
+from services.instagram_sessions import hand_post, test_account
 
 PREPARED = {
     "status": "prepared",
@@ -20,7 +20,7 @@ def instagram(monkeypatch, tmp_path):
     """wat2do-instagram's answers by command, the commands run, and no waiting."""
     state = SimpleNamespace(answers={}, ran=[])
 
-    def run(*args):
+    def run(school, *args):
         state.ran.append(args)
         answer = state.answers[args[0]]
         return answer.pop(0) if isinstance(answer, list) else answer
@@ -149,3 +149,16 @@ def test_settle_hands_a_draft_never_posted_back_to_review(instagram):
     assert "released" in hand_post.settle("upenn")
     assert instagram.ran[-1] == ("release-draft", "b1")
     assert hand_post.prepared("upenn") is None
+
+
+def test_a_hidden_test_school_uses_the_stand_ins_not_the_graph_api(monkeypatch):
+    ran = []
+    monkeypatch.setattr(test_account, "is_test_school", lambda school: True)
+    monkeypatch.setattr(test_account, "run", lambda *args: ran.append(args) or {})
+    monkeypatch.setattr(hand_post.subprocess, "run", None)
+    hand_post.run_instagram("testu", "prepare-draft", "testu")
+    assert ran == [("prepare-draft", "testu")]
+
+
+def test_the_test_account_refuses_an_api_post():
+    assert "posts by hand" in test_account.run("publish-draft", "testu")["error"]

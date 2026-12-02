@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""End-to-end test of the daily sitting on the hidden test school (testu).
+
+The gate before any change to the sitting (its code, its ``ig`` moves or its prompt in
+``~/wat2do-data/prompts/instagram_sessions/sitting_prompt.md``) reaches the school
+accounts (Tony, 2026-12-02, after the morning's carousels went up without songs).
+
+One command, from ``backend/`` on the Mac:
+``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]``.
+
+1. Draft: today's carousel of ``--draft-from`` (by default the newest one posted today
+   with at least the minimum slides) is copied to testu as a ready draft, its slides
+   the ones already drawn for it; a testu draft left from an earlier test today is saved
+   to the report folder and replaced. ``test_account`` stands in for the Graph API,
+   which the test account has no connection to.
+2. Sitting: under the emulator's lock the app is switched to the test account
+   (angrygooseinuw, Android user 12) and the real sitting runs, with the real prompt,
+   model and ``ig`` moves, exactly as the worker runs it (``sitting.run``).
+3. Checks: the post is opened on the emulator and every step is checked from what the
+   screen shows (song and place in the post's header, the like, the repost, the GIF
+   comment, the club tags, our story), each with its screenshot and the elements read;
+   the database row, the sitting's report, every move's timing and error and the Claude
+   run's denied tool calls complete the checklist.
+
+The report folder (``~/.local/state/wat2do/agent-tests/sitting-<time>/``) holds
+``report.json``, ``report.html``, every screenshot of the check, and a copy of the
+sitting's own run folder (its screenshots and Claude transcript). The summary and the
+folder are printed; the exit code is 0 only when every check passed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import shutil
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND_DIRECTORY))
+
+from core.controlbox import controlbox  # noqa: E402
+from core.database import get_sb  # noqa: E402
+from core.tables import (  # noqa: E402
+    INSTAGRAM_PUBLISH_BATCHES,
+    INSTAGRAM_PUBLISH_ITEMS,
+    SCHOOLS,
+)
+from services.claude_code import KEPT_RUNS  # noqa: E402
+from services.instagram_accounts import android_user, school_account_username  # noqa: E402
+from services.instagram_emulator.device import (  # noqa: E402
+    EmulatorDevice,
+    EmulatorError,
+    Node,
+    exclusive,
+)
+from services.instagram_sessions import sitting  # noqa: E402
+from services.instagram_sessions.notification import waiting_for_emulator  # noqa: E402
+
+TEST_SCHOOL = "testu"
+REPORTS = Path.home() / ".local/state/wat2do/agent-tests"
+MOVES_LOG = Path.home() / ".local/state/wat2do/instagram-sittings"
+CLAUDE_RUNS = Path.home() / ".local/state/wat2do/claude-runs"
+BATCH_COLUMNS = (
+    "caption,caption_intro,cover_body,window_start,window_end,sticker_selections,"
+    "published_cover_url,published_outro_url"
+)
+# How long the app gets to draw a screen the check opened.
+SETTLE_SECONDS = 4
+REPORT_KEYS = {"posted", "finished", "stories", "claims_sent", "problems"}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--draft-from", help="the school whose posted carousel to copy")
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="only check the newest carousel on the emulator, with no sitting",
+    )
+    parser.add_argument(
+        "--school",
+        default=TEST_SCHOOL,
+        help="with --verify-only, check this school's carousel instead (read-only)",
+    )
+    args = parser.parse_args()
+    if args.school != TEST_SCHOOL and not args.verify_only:
+        parser.error("a sitting runs only on the test school; use --verify-only to check another")
+    school = args.school
+    folder = REPORTS / f"sitting-{school}-{datetime.now().strftime('%Y-%m-%d-%H%M%S')}"
+    folder.mkdir(parents=True)
+    started = datetime.now(timezone.utc)
+    result: dict[str, Any] = {"started": started.isoformat(), "folder": str(folder)}
+    if not args.verify_only:
+        result["draft"] = clone_draft(args.draft_from, folder)
+    user = android_user(school)
+    with waiting_for_emulator(), exclusive():
+        result["lock_held_at"] = datetime.now(timezone.utc).isoformat()
+        device = EmulatorDevice()
+        device.use_android_user(user)
+        device.use_account(user, school_account_username(school))
+        if not args.verify_only:
+            result["posts_before"] = post_count(device, school, user, folder)
+            result["report"] = sitting.run(device, school)
+            result["sitting_ended_at"] = datetime.now(timezone.utc).isoformat()
+            device.use_android_user(user)
+        result["screen_checks"] = check_on_screen(device, school, user, folder)
+        device.release_screen()
+    result["batch"] = newest_batch(school)
+    result["moves"] = moves_since(school, started)
+    result["claude_runs"] = claude_runs_since(started)
+    result["run_folder"] = copy_run_folder(started, folder)
+    result["checks"] = checklist(school, result)
+    (folder / "report.json").write_text(json.dumps(result, indent=2, default=str))
+    write_html(result, folder / "report.html")
+    failed = [check for check in result["checks"] if not check["ok"]]
+    for check in result["checks"]:
+        print(f"{'PASS' if check['ok'] else 'FAIL'}  {check['name']}: {check['detail']}")
+    print(f"\n{len(result['checks']) - len(failed)}/{len(result['checks'])} passed. {folder}")
+    return 1 if failed else 0
+
+
+# --- the draft -------------------------------------------------------------------
+
+
+def clone_draft(source: str | None, folder: Path) -> dict[str, Any]:
+    """Copy a carousel already drawn today to testu as its ready draft."""
+    today = datetime.now(sitting.TORONTO).date().isoformat()
+    original = _source_batch(source, today)
+    testu_id = _school_id(TEST_SCHOOL)
+    old = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select("*")
+        .eq("account_key", TEST_SCHOOL)
+        .eq("local_date", today)
+        .eq("batch_kind", "events")
+        .execute()
+        .data
+    )
+    if old:
+        (folder / "replaced-testu-batch.json").write_text(json.dumps(old, default=str))
+        get_sb().table(INSTAGRAM_PUBLISH_BATCHES).delete().eq("id", old[0]["id"]).execute()
+    row = {key: original[key] for key in BATCH_COLUMNS.split(",")}
+    batch = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .insert(
+            {
+                **row,
+                "account_key": TEST_SCHOOL,
+                "school_id": testu_id,
+                "local_date": today,
+                "status": "ready_for_review",
+                "batch_kind": "events",
+            }
+        )
+        .execute()
+        .data[0]
+    )
+    items = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_ITEMS)
+        .select("event_id,position,published_asset_url")
+        .eq("batch_id", original["id"])
+        .order("position")
+        .execute()
+        .data
+    )
+    get_sb().table(INSTAGRAM_PUBLISH_ITEMS).insert(
+        [{**item, "batch_id": batch["id"], "account_key": TEST_SCHOOL} for item in items]
+    ).execute()
+    return {"batch_id": batch["id"], "copied_from": original["id"], "slides": len(items)}
+
+
+def _source_batch(source: str | None, today: str) -> dict[str, Any]:
+    query = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select(f"id,account_key,{BATCH_COLUMNS}")
+        .eq("local_date", today)
+        .eq("status", "published")
+        .eq("batch_kind", "events")
+        .neq("account_key", TEST_SCHOOL)
+        .order("published_at", desc=True)
+    )
+    if source:
+        query = query.eq("account_key", source)
+    minimum = controlbox.instagram_publishing.minimum_event_slides
+    for batch in query.execute().data or []:
+        items = (
+            get_sb()
+            .table(INSTAGRAM_PUBLISH_ITEMS)
+            .select("published_asset_url")
+            .eq("batch_id", batch["id"])
+            .execute()
+            .data
+            or []
+        )
+        drawn = batch["published_cover_url"] and all(i["published_asset_url"] for i in items)
+        if len(items) >= minimum and drawn:
+            return dict(batch)
+    raise SystemExit(f"No carousel posted today to copy{f' from {source}' if source else ''}")
+
+
+def _school_id(slug: str) -> int:
+    return int(get_sb().table(SCHOOLS).select("id").eq("slug", slug).execute().data[0]["id"])
+
+
+def newest_batch(school: str) -> dict[str, Any] | None:
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select(
+            "id,status,permalink,published_at,music_status,music_track,music_attempts,"
+            "music_error,story_status,story_error"
+        )
+        .eq("account_key", school)
+        .order("created_at", desc=True)
+        .limit(1)
+        .execute()
+        .data
+    )
+    return dict(rows[0]) if rows else None
+
+
+# --- what the screen shows ---------------------------------------------------------
+
+
+def check_on_screen(device: EmulatorDevice, school: str, user: int, folder: Path) -> dict[str, Any]:
+    """Open the account's newest post and its story and keep what each shows."""
+    account = school_account_username(school)
+    seen: dict[str, Any] = {}
+    try:
+        device.open_instagram(user, f"https://www.instagram.com/{account}/")
+        time.sleep(SETTLE_SECONDS)
+        seen["profile"] = _keep(device, folder, "profile")
+        newest = _newest_post(device.screen())
+        if newest is None:
+            seen["error"] = "No post in the profile grid"
+            return seen
+        device.tap(newest)
+        time.sleep(SETTLE_SECONDS)
+        seen["post"] = _keep(device, folder, "post")
+        comments = _node(device.screen(), "Comment")
+        if comments is not None:
+            device.tap(comments)
+            time.sleep(SETTLE_SECONDS)
+            seen["comments"] = _keep(device, folder, "comments")
+            device.back()
+        device.open_instagram(user, f"https://www.instagram.com/stories/{account}/")
+        time.sleep(SETTLE_SECONDS)
+        seen["story"] = _keep(device, folder, "story")
+        device.back()
+    except EmulatorError as exc:
+        seen["error"] = str(exc)
+    return seen
+
+
+def post_count(device: EmulatorDevice, school: str, user: int, folder: Path) -> int | None:
+    """The profile's post count, read before the sitting so the check can tell a post
+    that never went up (2026-12-02: a by-hand Share left no new post while the agent
+    went on finishing the day-old one)."""
+    device.open_instagram(user, f"https://www.instagram.com/{school_account_username(school)}/")
+    time.sleep(SETTLE_SECONDS)
+    return _posts(_keep(device, folder, "profile-before")["texts"])
+
+
+def _posts(texts: list[str]) -> int | None:
+    for text in texts:
+        match = re.fullmatch(r"([\d,]+)\s*posts", text.strip())
+        if match:
+            return int(match.group(1).replace(",", ""))
+    return None
+
+
+def _keep(device: EmulatorDevice, folder: Path, name: str) -> dict[str, Any]:
+    nodes = device.screen()
+    (folder / f"check-{name}.png").write_bytes(device.screenshot())
+    texts = [text for node in nodes for text in (node.text, node.description) if text]
+    return {"screenshot": f"check-{name}.png", "texts": texts}
+
+
+def _newest_post(nodes: list[Node]) -> Node | None:
+    """The profile grid's first post (row 1, column 1)."""
+    for node in nodes:
+        if "row 1, column 1" in node.description.lower():
+            return node
+    return None
+
+
+def _node(nodes: list[Node], label: str) -> Node | None:
+    return next((node for node in nodes if node.description == label or node.text == label), None)
+
+
+# --- logs ---------------------------------------------------------------------------
+
+
+def moves_since(school: str, started: datetime) -> list[dict[str, Any]]:
+    path = MOVES_LOG / f"{datetime.now(sitting.TORONTO).date().isoformat()}.jsonl"
+    rows = []
+    for entry in _json_lines(path):
+        if entry.get("school") == school and (entry.get("ended") or "") >= started.isoformat():
+            rows.append(entry)
+    return rows
+
+
+def claude_runs_since(started: datetime) -> list[dict[str, Any]]:
+    path = CLAUDE_RUNS / f"{datetime.now().date().isoformat()}.jsonl"
+    runs = []
+    for entry in _json_lines(path):
+        when = str(entry.get("ended") or entry.get("at") or entry.get("started") or "")
+        if entry.get("job") == "sitting" and when >= started.isoformat()[:19]:
+            runs.append(entry)
+    return runs
+
+
+def _json_lines(path: Path) -> list[dict[str, Any]]:
+    """Each line of a JSON-lines log, skipping one that two writers interleaved."""
+    entries = []
+    for line in path.read_text().splitlines() if path.exists() else []:
+        try:
+            entries.append(json.loads(line))
+        except ValueError:
+            continue
+    return entries
+
+
+def copy_run_folder(started: datetime, folder: Path) -> str | None:
+    day = KEPT_RUNS / datetime.now().date().isoformat()
+    # The harness holds the emulator, so the only sitting since it started is its own.
+    runs = [path for path in day.glob("sitting-*") if path.stat().st_mtime >= started.timestamp()]
+    if not runs:
+        return None
+    newest = max(runs, key=lambda path: path.stat().st_mtime)
+    shutil.copytree(newest, folder / "run", dirs_exist_ok=True)
+    return str(newest)
+
+
+# --- the checklist -------------------------------------------------------------------
+
+
+def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
+    batch = result.get("batch") or {}
+    seen = result.get("screen_checks") or {}
+    post = " | ".join((seen.get("post") or {}).get("texts", []))
+    comments = " | ".join((seen.get("comments") or {}).get("texts", []))
+    story = seen.get("story") or {}
+    report = result.get("report") or {}
+    track = str(batch.get("music_track") or "")
+    title = track.split(" by ")[0] if track else ""
+    place = str(_school_name(school))
+    failures = [move for move in result.get("moves", []) if move.get("ok") is False]
+    denied = [run for run in result.get("claude_runs", []) if run.get("denied")]
+    before = result.get("posts_before")
+    after = _posts((seen.get("profile") or {}).get("texts", []))
+    checks = [
+        ("posted", batch.get("status") == "published", f"batch {batch.get('status')}"),
+        ("song recorded", batch.get("music_status") == "added", track or "no song"),
+        ("song on the post", bool(title) and title in post, f"looked for {title!r}"),
+        ("place on the post", place in post, f"looked for {place!r}"),
+        ("liked", "Liked" in post or "Unlike" in post, "like button state"),
+        ("reposted", "Reposted" in post or "Undo repost" in post, "repost button state"),
+        ("club tags", "Tagged" in post or "tag" in post.lower(), "tag icon on the post"),
+        ("GIF comment", "GIF" in comments or "gif" in comments.lower(), "comments sheet"),
+        (
+            "story",
+            batch.get("story_status") == "posted" and bool(story.get("texts")),
+            f"story_status {batch.get('story_status')}",
+        ),
+    ]
+    if "report" in result:
+        checks += [
+            (
+                "a new post on the profile",
+                before is not None and after == before + 1,
+                f"{before} posts before, {after} after",
+            ),
+            ("report schema", REPORT_KEYS <= set(report), f"keys {sorted(report)}"),
+            ("no failed moves", not failures, f"{len(failures)} failed"),
+            ("no denied tool calls", not denied, f"{len(denied)} runs with denials"),
+        ]
+    return [{"name": name, "ok": bool(ok), "detail": detail} for name, ok, detail in checks]
+
+
+def _school_name(slug: str) -> str:
+    rows = get_sb().table(SCHOOLS).select("name").eq("slug", slug).execute().data
+    return str(rows[0]["name"]) if rows else slug
+
+
+def write_html(result: dict[str, Any], path: Path) -> None:
+    rows = "".join(
+        f"<tr><td>{'PASS' if c['ok'] else 'FAIL'}</td><td>{html.escape(c['name'])}</td>"
+        f"<td>{html.escape(str(c['detail']))}</td></tr>"
+        for c in result["checks"]
+    )
+    shots = "".join(
+        f"<figure><img src='{html.escape(s['screenshot'])}' width='270'>"
+        f"<figcaption>{html.escape(name)}</figcaption></figure>"
+        for name, s in (result.get("screen_checks") or {}).items()
+        if isinstance(s, dict) and s.get("screenshot")
+    )
+    moves = "".join(
+        f"<tr><td>{html.escape(str(m.get('move', 'report')))}</td>"
+        f"<td>{html.escape(str(m.get('started', ''))[11:19])}</td>"
+        f"<td>{html.escape(str(m.get('ok', '')))}</td>"
+        f"<td>{html.escape(str(m.get('error', ''))[:200])}</td></tr>"
+        for m in result.get("moves", [])
+    )
+    path.write_text(
+        "<!doctype html><meta charset='utf-8'><title>Sitting test</title>"
+        "<style>body{font:14px system-ui;margin:16px}td{padding:2px 8px}"
+        "figure{display:inline-block;margin:4px}</style>"
+        f"<h1>Sitting test {html.escape(result['started'][:19])}</h1>"
+        f"<table>{rows}</table><h2>Screens</h2>{shots}"
+        f"<h2>Moves</h2><table>{moves}</table>"
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -338,7 +338,7 @@ def post(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     fallback when posting it by hand fails."""
     if hand_post.prepared(school()) is not None:
         raise MoveError("A draft is prepared for posting by hand: `ig release` it first")
-    return hand_post.run_instagram("publish-draft", school())
+    return hand_post.run_instagram(school(), "publish-draft", school())
 
 
 def prepare(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:

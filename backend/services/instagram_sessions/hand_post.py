@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from services.instagram_emulator.device import EmulatorDevice
+from services.instagram_sessions import test_account
 
 log = logging.getLogger(__name__)
 
@@ -50,9 +51,13 @@ class HandPostError(RuntimeError):
     """The step refused or failed; its message is printed for Claude to read."""
 
 
-def run_instagram(*args: str) -> dict[str, Any]:
-    """Run one ``wat2do-instagram`` command the way the carousel LaunchAgents run it,
-    from the backend for its .env, and return the JSON line it printed."""
+def run_instagram(school: str, *args: str) -> dict[str, Any]:
+    """Run one ``wat2do-instagram`` command on ``school``'s draft the way the carousel
+    LaunchAgents run it, from the backend for its .env, and return the JSON line it
+    printed. A hidden test school has no Instagram API connection, so its stand-ins
+    (``test_account``) answer instead."""
+    if test_account.is_test_school(school):
+        return test_account.run(*args)
     result = subprocess.run(
         [str(CARGO), "run", "--release", "--quiet"]
         + ["--manifest-path", str(BACKEND_DIR.parent / "rust/Cargo.toml")]
@@ -91,7 +96,7 @@ def prepare(device: EmulatorDevice, user: int, school: str, folder: Path) -> dic
         raise HandPostError(
             "A draft is already prepared for posting by hand: post it, or `ig release` it"
         )
-    line = run_instagram("prepare-draft", school)
+    line = run_instagram(school, "prepare-draft", school)
     if line.get("status") != "prepared":
         return line
     PREPARED_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -156,7 +161,7 @@ def record(school: str, permalink: str | None = None) -> dict[str, Any]:
     for attempt in range(RECORD_TRIES):
         if attempt:
             time.sleep(RECORD_WAIT_SECONDS)
-        line = run_instagram("record-post", str(_path(school)), *extra)
+        line = run_instagram(school, "record-post", str(_path(school)), *extra)
         if line.get("status") == "published":
             _path(school).unlink(missing_ok=True)
             return line
@@ -170,7 +175,7 @@ def release(school: str) -> dict[str, Any]:
     draft = prepared(school)
     if draft is None:
         raise HandPostError("No draft is prepared for posting by hand")
-    line = run_instagram("release-draft", str(draft["batch_id"]))
+    line = run_instagram(school, "release-draft", str(draft["batch_id"]))
     _path(school).unlink(missing_ok=True)
     return line
 
