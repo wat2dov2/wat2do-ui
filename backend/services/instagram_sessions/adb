@@ -1,0 +1,4 @@
+#!/bin/sh
+# Raw emulator control for the DM agent (Tony, 2026-12-01: it should drive the emulator
+# itself, not only through ig): adb, always on the school emulator the run holds.
+exec "${WAT2DO_ADB:?}" -s "${WAT2DO_ADB_SERIAL:?}" "$@"

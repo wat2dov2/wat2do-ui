@@ -42,7 +42,7 @@ from core.prompts import render_prompt
 from services import school_service
 from services.claude_code import ClaudeCodeError, claude_environment, run_agent
 from services.instagram_accounts import android_user, school_account_username, school_for_account
-from services.instagram_emulator.device import EmulatorDevice, exclusive
+from services.instagram_emulator.device import EmulatorDevice, adb_path, exclusive
 from services.instagram_emulator.direct import dms_refused
 
 SESSIONS = controlbox.instagram_sessions
@@ -204,6 +204,10 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
             # A move outlasting Claude Code's two-minute default went to the background.
             "BASH_DEFAULT_TIMEOUT_MS": str(SESSIONS.move_timeout_minutes * 60_000),
             RUN: "1",
+            # The `adb` next to `ig`: the agent looks, scrolls, taps and types on the
+            # emulator itself (Tony, 2026-12-01).
+            "WAT2DO_ADB": adb_path(),
+            "WAT2DO_ADB_SERIAL": controlbox.instagram_emulator.serial,
             **extra,
         }
     )
@@ -217,7 +221,7 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
             max_turns=SESSIONS.sweep_max_turns if sweeping else None,
             max_budget_usd=SESSIONS.sweep_max_budget_usd if sweeping else None,
             tools=("Bash", "Read"),
-            allowed_tools=("Bash(ig:*)", "Read(./**)"),
+            allowed_tools=("Bash(ig:*)", "Bash(adb:*)", "Read(./**)"),
             schema=REPORT_SCHEMA,
             timeout=(
                 SESSIONS.sweep_timeout_minutes
