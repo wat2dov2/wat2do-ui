@@ -168,7 +168,6 @@ class EventDiscoveryControl(_ControlModel):
     new_event_window_hours: int = Field(gt=0)
     event_without_end_visibility_minutes: int = Field(gt=0)
     initial_render_count: int = Field(gt=0, le=100)
-    preview_event_count: int = Field(gt=0, le=100)
     server_feed_page_size: int = Field(gt=0, le=100)
     highlights: EventHighlightsControl
     campus_seasons: CampusSeasonsControl

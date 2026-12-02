@@ -25,8 +25,6 @@
     "backToLogin": "Retour à la connexion",
     "callbackDescription": "Confirmer la connexion pour {{email}}.",
     "callbackContinue": "Continuer la connexion",
-    "heroTitle": "Ce qui se passe cette semaine",
-    "heroEmpty": "De nouveaux événements arrivent chaque jour. Connectez-vous pour être les premiers à les découvrir.",
     "consentHeading": "Données, sécurité et votre fil d'actualité du campus",
     "consentDescription": "Comment nous maintenons la découverte des événements sûre et utile pour les étudiants.",
     "consentControlData": "Vous contrôlez les données de votre profil et pouvez mettre à jour ou supprimer votre compte à tout moment.",

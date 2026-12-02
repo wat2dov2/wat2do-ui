@@ -35,7 +35,6 @@ export const controlBox = {
       eventDiscovery.event_without_end_visibility_minutes,
     ),
     initialRenderCount: eventDiscovery.initial_render_count,
-    previewEventCount: eventDiscovery.preview_event_count,
     serverFeedPageSize: eventDiscovery.server_feed_page_size,
     highlights: {
       featuredCount: eventDiscovery.highlights.featured_count,

@@ -21,7 +21,6 @@ import { controlBox } from "@/shared/config/controlBox";
 import { BRAND_SHARE_IMAGE, type SeoImage } from "@/shared/lib/seo";
 import { lookupSchoolTimezone, resolveSchool } from "@/shared/constants/schools";
 import { fetchServerSnapshot, getServerApiBaseUrl } from "@/shared/services/serverApi";
-import { hasActiveEventOccurrence } from "@/shared/utils/date";
 
 /** Public event detail shared by route metadata, initial HTML, and hydration. */
 export async function getEventDetailSnapshot(eventId: number): Promise<Event | null> {
@@ -141,23 +140,4 @@ export async function getSchoolPartnerEventBanner(school: string): Promise<Partn
     console.error("Partner event banner feed fetch failed:", error);
     return null;
   }
-}
-
-/** The login mosaic's posters: active events with a poster, one per title, from the same published feed and refresh lifecycle as Events. */
-export async function getSchoolPreviewEvents(school: string): Promise<Event[]> {
-  const snapshot = await getSchoolBrowseSnapshot(school);
-  const now = Date.now();
-  const seenTitles = new Set<string>();
-  const previewEvents: Event[] = [];
-  for (const event of snapshot.items) {
-    if (
-      !event.source_image_url
-      || seenTitles.has(event.title)
-      || !hasActiveEventOccurrence(event, now)
-    ) continue;
-    seenTitles.add(event.title);
-    previewEvents.push(event);
-    if (previewEvents.length === controlBox.eventDiscovery.previewEventCount) break;
-  }
-  return previewEvents;
 }

@@ -37,6 +37,10 @@ function loadComponent(path: string, overrides?: Record<string, object>): object
       if (id.endsWith(".css")) return {};
       if (id === "@/features/positions/hooks/usePositionStats") return { usePositionStats: () => ({ data: undefined }) };
       if (id === "next/navigation") return { useRouter: () => ({ replace() {}, push() {} }) };
+      // The mosaic's canvas and atlases need a browser; the stub keeps its place in the markup.
+      if (id === "@/features/landing/components/EventPixelMosaic") return {
+        EventPixelMosaic: () => createElement("canvas", { "data-slot": "event-pixel-mosaic" }),
+      };
       if (/\.(png|webp)$/.test(id)) return { src: "/logo.png", width: 57, height: 40 };
       if (id === "@/features/auth/hooks/useAuthState") return { useAuthState: () => ({ isAuthenticated: false }) };
       if (id === "@/features/auth/hooks/useEmailOtpFlow") return {
@@ -302,10 +306,7 @@ test("logout clears ephemeral UI state after editing events", () => {
 
 test("login loading preserves the real form structure and disables unfinished route actions", () => {
   const { AuthEntryPage } = loadComponent("features/auth/pages/AuthEntryPage") as typeof import("../src/features/auth/pages/AuthEntryPage");
-  const render = (isPending: boolean) => renderToStaticMarkup(createElement(AuthEntryPage, {
-    isPending,
-    preview: createElement("aside", { "data-preview": true }),
-  }));
+  const render = (isPending: boolean) => renderToStaticMarkup(createElement(AuthEntryPage, { isPending }));
   const pending = render(true);
   const loaded = render(false);
   for (const html of [pending, loaded]) {
@@ -313,7 +314,8 @@ test("login loading preserves the real form structure and disables unfinished ro
     expect(html).toContain("auth.continueWithGoogle");
     expect(html).toContain('type="email"');
     expect(html).toContain("auth.skipToOnboarding");
-    expect(html).toContain('data-preview="true"');
+    expect(html).toContain('data-testid="auth-hero-mosaic"');
+    expect(html).toContain('data-slot="event-pixel-mosaic"');
   }
   expect(pending).toMatch(/<fieldset[^>]*disabled=""/);
   expect(pending).not.toContain('autofocus=""');

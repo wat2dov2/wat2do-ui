@@ -1,13 +1,8 @@
-import { cache, Suspense } from "react";
-import { getRequestSchool } from "@/shared/api/schools.server";
 import type { Metadata } from "next";
 import imgAuthLogo from "@/assets/38e8096a28295e8dcc0e5020d0a5f3dd85d5f019.png";
 import { AuthEntryPage } from "@/features/auth/pages/AuthEntryPage";
-import { AuthHeroPanel } from "@/features/auth/components/AuthHeroPanel";
-import { getSchoolPreviewEvents } from "@/features/events/api/eventFeed.server";
 import { QP } from "@/shared/constants/queryParams";
 import { buildNoIndexPageMetadata } from "@/shared/lib/seo";
-import type { Event } from "@/shared/types";
 
 export const revalidate = 0;
 
@@ -20,15 +15,6 @@ function firstSearchParam(
 ): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
-
-const loadPreviewEvents = cache(async (school: string): Promise<Event[]> => {
-  try {
-    return await getSchoolPreviewEvents(school);
-  } catch (err) {
-    console.error("Login preview feed fetch failed:", err);
-    return [];
-  }
-});
 
 export const metadata: Metadata = buildNoIndexPageMetadata({
   title: "Sign In to Wat2Do",
@@ -43,21 +29,11 @@ export const metadata: Metadata = buildNoIndexPageMetadata({
   },
 });
 
-async function LoginPreview({ school }: { school: string }) {
-  return <AuthHeroPanel events={await loadPreviewEvents(school)} />;
-}
-
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const school = await getRequestSchool();
   const query = await searchParams;
 
   return (
     <AuthEntryPage
-      preview={
-        <Suspense fallback={<AuthHeroPanel isLoading />}>
-          <LoginPreview school={school} />
-        </Suspense>
-      }
       initialEmail={firstSearchParam(query.email)}
       invitationToken={firstSearchParam(query.token)}
       initialReturnTo={firstSearchParam(query[QP.RETURN_TO])}

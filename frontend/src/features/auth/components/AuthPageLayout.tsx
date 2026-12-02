@@ -6,7 +6,6 @@ import type { PageHeaderBack } from "@/shared/layout";
 interface AuthPageLayoutProps {
   heading: string;
   description: string;
-  preview?: ReactNode;
   back?: PageHeaderBack;
   children?: ReactNode;
 }
@@ -14,7 +13,6 @@ interface AuthPageLayoutProps {
 export function AuthPageLayout({
   heading,
   description,
-  preview,
   back,
   children,
 }: AuthPageLayoutProps) {
@@ -27,7 +25,7 @@ export function AuthPageLayout({
           </AuthCard>
         </section>
 
-        {preview ?? <AuthHeroPanel />}
+        <AuthHeroPanel />
       </div>
     </main>
   );

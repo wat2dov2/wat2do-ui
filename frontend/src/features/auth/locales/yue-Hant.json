@@ -25,8 +25,6 @@
     "backToLogin": "返回登入",
     "callbackDescription": "確認 {{email}} 的登入。",
     "callbackContinue": "繼續登入",
-    "heroTitle": "本週活動",
-    "heroEmpty": "每天都有新活動推出。登入以搶先觀看。",
     "consentHeading": "資料、安全性及你的校園資訊流",
     "consentDescription": "我哋點樣保持活動發現對學生既安全同有用。",
     "consentControlData": "你可以控制你既個人資料，並隨時更新或刪除你既帳戶。",

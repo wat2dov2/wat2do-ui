@@ -163,7 +163,6 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.discovery_cache.cdn_stale_while_revalidate_seconds == 3600
     assert controlbox.discovery_cache.page_minimum_ttl_seconds == 60
     assert controlbox.event_discovery.initial_render_count == 16
-    assert controlbox.event_discovery.preview_event_count == 15
     assert controlbox.event_discovery.highlights.featured_count == 8
     assert controlbox.event_discovery.highlights.featured_window_days == 14
     assert controlbox.event_discovery.highlights.row_card_count == 12
@@ -619,8 +618,8 @@ def test_discovery_controls_load_checked_in_feature_sources():
     [
         ("contact", {"recipient_emails": []}),
         ("contact", {"recipient_emails": ["not-an-email"]}),
-        ("event_discovery", {"preview_event_count": 0}),
-        ("event_discovery", {"preview_event_count": 101}),
+        ("event_discovery", {"initial_render_count": 0}),
+        ("event_discovery", {"initial_render_count": 101}),
         ("database", {"read_attempts": 0}),
         ("database", {"read_attempts": 6}),
         ("database", {"read_backoff_initial_seconds": -1}),

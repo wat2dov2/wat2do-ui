@@ -27,17 +27,13 @@ const ProfilePageLoading = lazy(() =>
 const OnboardingLoading = lazy(() =>
   import("@/features/onboarding/components/OnboardingLoading").then((module) => ({ default: module.OnboardingLoading })),
 );
-const LoginLoading = lazy(async () => {
-  const [{ AuthEntryPage }, { AuthHeroPanel }] = await Promise.all([
-    import("@/features/auth/pages/AuthEntryPage"),
-    import("@/features/auth/components/AuthHeroPanel"),
-  ]);
-  return {
+const LoginLoading = lazy(() =>
+  import("@/features/auth/pages/AuthEntryPage").then(({ AuthEntryPage }) => ({
     default: function LoginLoadingState() {
-      return <AuthEntryPage isPending preview={<AuthHeroPanel isLoading />} />;
+      return <AuthEntryPage isPending />;
     },
-  };
-});
+  })),
+);
 /**
  * Shared by native route streaming, lazy route chunks, and auth gates.
  * The events, clubs and positions lists and the event page have their own

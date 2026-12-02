@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +17,6 @@ import { QP } from "@/shared/constants/queryParams";
 import { Button } from "@/shared/ui/button";
 
 interface AuthEntryPageProps {
-  preview: ReactNode;
   isPending?: boolean;
   initialEmail?: string;
   invitationToken?: string;
@@ -26,7 +25,6 @@ interface AuthEntryPageProps {
 }
 
 export function AuthEntryPage({
-  preview,
   isPending = false,
   initialEmail,
   invitationToken,
@@ -51,7 +49,6 @@ export function AuthEntryPage({
     <AuthPageLayout
       heading={t("auth.heading")}
       description={t("auth.description")}
-      preview={preview}
     >
       <GoogleSignInButton
         disabled={isPending}

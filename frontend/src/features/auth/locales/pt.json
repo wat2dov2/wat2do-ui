@@ -25,8 +25,6 @@
     "backToLogin": "Voltar para o login",
     "callbackDescription": "Confirme o login para {{email}}.",
     "callbackContinue": "Continuar para entrar",
-    "heroTitle": "Acontecendo esta semana",
-    "heroEmpty": "Novos eventos aparecem todos os dias. Faça login para vê-los primeiro.",
     "consentHeading": "Dados, segurança e seu feed do campus",
     "consentDescription": "Como mantemos a descoberta de eventos segura e útil para os estudantes.",
     "consentControlData": "Você controla os dados do seu perfil e pode atualizar ou excluir sua conta a qualquer momento.",

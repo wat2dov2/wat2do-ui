@@ -22,6 +22,12 @@ const LOOK: MosaicLook = { tileSize: 12, gutter: 0.5, swapsPerSecond: 0.4 };
 
 interface EventPixelMosaicProps {
   /**
+   * CSS pixels per square, for a mosaic that is only a backdrop and can show
+   * its posters larger; LOOK's size when left out. Past 16 the 32 px atlas is
+   * stretched on a 2x screen, softly enough up to about 24.
+   */
+  tileSize?: number;
+  /**
    * The mosaic is the first thing its page shows: its first-paint atlas is
    * preloaded with the page, so it can draw as soon as the page runs.
    */
@@ -63,7 +69,7 @@ const PHRASE_MS = 9000;
  * paints first and the sharp atlas follows. Under reduced motion it is a still
  * mosaic.
  */
-export function EventPixelMosaic({ priority = false, logoRegion, title, buttons }: EventPixelMosaicProps) {
+export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, logoRegion, title, buttons }: EventPixelMosaicProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<MosaicController | null>(null);
   const [ready, setReady] = useState(false);
@@ -105,7 +111,7 @@ export function EventPixelMosaic({ priority = false, logoRegion, title, buttons 
       const [manifest, preview] = await Promise.all([loadMosaicManifest(), loadPreviewAtlas()]);
       if (cancelled) return;
       controller?.stop();
-      controller = startEventPixelMosaic(canvas, preview, LOOK, !motion.matches, {
+      controller = startEventPixelMosaic(canvas, preview, { ...LOOK, tileSize }, !motion.matches, {
         posters: manifest.posters,
         logoMask: manifest.logoMask,
         logoColours: manifest.logoColours,
@@ -148,7 +154,7 @@ export function EventPixelMosaic({ priority = false, logoRegion, title, buttons 
       controller?.stop();
     };
     // titleWords stands in for the headline and buttons, which are read through refs.
-  }, [logoRegion, titleWords, isDarkMode]);
+  }, [logoRegion, titleWords, isDarkMode, tileSize]);
 
   return (
     // Until the first atlas paints, the face is a plain card in the skeleton tone the rest

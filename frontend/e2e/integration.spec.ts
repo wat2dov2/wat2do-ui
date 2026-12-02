@@ -668,51 +668,34 @@ test.describe("Loading shells", () => {
     });
   }
 
-  test("login can request an email code before preview events arrive", async ({ page, next }) => {
+  test("login draws the poster mosaic beside the form without reading the events feed", async ({ page, next }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    let release = () => {};
-    const responseReady = new Promise<void>(resolve => { release = resolve; });
-    const now = Date.now();
-    const event = {
-      id: 988, title: "Delayed login preview", club: "UW Tech Club", club_id: 1,
-      school: "uwaterloo", location: "SLC", category: "Career", price: 0,
-      food: [], registration: false, source_image_url: "https://media.test/event-images/delayed.jpg",
-      added_at: new Date(now).toISOString(),
-      occurrences: [{ id: 988, event_id: 988,
-        dtstart_utc: new Date(now + 86_400_000).toISOString(),
-        dtend_utc: new Date(now + 90_000_000).toISOString() }],
-    };
+    let eventReads = 0;
     await mockApi(page, next, url => apiPath(url) === "/events", async () => {
-      await responseReady;
-      return { json: { items: [event], total: 1, page: 1, page_size: 20, total_pages: 1 } };
+      eventReads += 1;
+      return { json: { items: [], total: 0, page: 1, page_size: 20, total_pages: 1 } };
     });
     await mockApi(page, next, url => apiPath(url) === "/auth/send-otp", async () => ({
       json: { message: "sent" },
     }));
-    const preview = page.getByTestId("auth-preview-events");
 
-    try {
-      await page.goto(`${BASE}/login`, { waitUntil: "commit" });
-      await expect(page.getByRole("region", { name: "Happening this week", exact: true })).toBeVisible();
-      await expect(preview).toHaveAttribute("aria-busy", "true");
-      await expect(preview.locator('[data-slot="skeleton"]').first()).toBeVisible();
-      await expect(page.getByRole("button", { name: "Continue with Google", exact: true })).toBeVisible();
-      const email = page.getByRole("textbox", { name: "Email address", exact: true });
-      await expect(email).toBeEditable();
-      await email.fill(TEST_EMAIL);
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
-      await expect(page.getByText(/6-digit login code/i)).toBeVisible();
-      await expect(page.getByRole("textbox", { name: "Verification code", exact: true })).toBeEditable();
-      await expect(preview).toHaveAttribute("aria-busy", "true");
-      await expect(preview.getByText(event.title, { exact: true })).toHaveCount(0);
-    } finally {
-      release();
-    }
-
-    await expect(preview).toHaveAttribute("aria-busy", "false");
-    await expect(preview.locator("article")).toHaveCount(1);
-    await expect(preview.locator("article")).toContainText(event.title);
+    await page.goto(`${BASE}/login`);
+    const mosaic = page.getByTestId("auth-hero-mosaic");
+    await expect(mosaic).toBeVisible();
+    await expect(mosaic.locator('canvas[data-slot="event-pixel-mosaic"]')).toHaveCount(1);
+    // The mosaic fills the panel edge to edge once its atlas paints.
+    await expect.poll(async () => {
+      const [panel, canvas] = await Promise.all([
+        mosaic.boundingBox(),
+        mosaic.locator("canvas").boundingBox(),
+      ]);
+      return Boolean(panel && canvas && canvas.width >= panel.width && canvas.height >= panel.height);
+    }).toBe(true);
+    const email = page.getByRole("textbox", { name: "Email address", exact: true });
+    await email.fill(TEST_EMAIL);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(page.getByRole("textbox", { name: "Verification code", exact: true })).toBeEditable();
+    expect(eventReads).toBe(0);
   });
 
   test("admin events keeps its back control, search, and table headers while rows load", async ({ page, next }) => {
@@ -1121,40 +1104,11 @@ test.describe("Auth Page", () => {
     await expect(page.getByRole("button", { name: "Continue without signing in" })).toBeVisible();
   });
 
-  test("login sends the school's upcoming posters in its initial HTML", async ({ page, next }) => {
-    const now = Date.now();
-    await mockApi(page, next, url => apiPath(url) === "/events", async request => {
-      const school = new URL(request.url).searchParams.get("school");
-      const firstId = school === "utsg" ? 200 : 100;
-      const items = Array.from({ length: 7 }, (_, index) => ({
-        id: firstId + index,
-        title: `${school} preview ${index === 2 ? 1 : index}`,
-        school, club_id: 1, club: "Campus Club", location: "Campus", category: "Career",
-        price: 0, food: [], registration: false,
-        source_image_url: index === 4 ? null : `https://media.test/event-images/${school}-${index}.jpg`,
-        added_at: new Date(now).toISOString(),
-        occurrences: [{ id: String(firstId + index), event_id: firstId + index,
-          dtstart_utc: new Date(now + (index - 1) * 86_400_000).toISOString(),
-          dtend_utc: new Date(now + (index - 1) * 86_400_000 + 3_600_000).toISOString() }],
-      }));
-      return { json: { items, total: items.length, page: 1, page_size: 20, total_pages: 1 } };
-    });
-
-    for (const { origin, school } of [
-      { origin: BASE, school: "uwaterloo" },
-      { origin: "http://utsg.wat2do.localhost:3000", school: "utsg" },
-    ]) {
-      const response = await page.goto(`${origin}/login`);
-      expect(response?.ok()).toBe(true);
-      const html = await response!.text();
-      const firstId = school === "utsg" ? 200 : 100;
-      // Over (0), a repeated title (2) and no poster (4) are left out.
-      const shown = [1, 3, 5, 6].map(index => firstId + index);
-      const tiles = [...html.matchAll(/data-event-id="(\d+)"/g)].map(match => Number(match[1]));
-      expect(tiles.sort((a, b) => a - b)).toEqual(shown);
-      const preview = page.getByTestId("auth-preview-events");
-      await expect(preview.locator("[data-event-id]")).toHaveCount(shown.length);
-    }
+  test("login hides the poster mosaic below the large breakpoint", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${BASE}/login`);
+    await expect(page.getByRole("textbox", { name: "Email address", exact: true })).toBeVisible();
+    await expect(page.getByTestId("auth-hero-mosaic")).toBeHidden();
   });
 
   test("cached login previews never share invitation email or return paths across requests", async ({ page, next }) => {

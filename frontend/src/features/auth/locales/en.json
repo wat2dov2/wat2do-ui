@@ -25,8 +25,6 @@
     "backToLogin": "Back to sign in",
     "callbackDescription": "Confirm sign-in for {{email}}.",
     "callbackContinue": "Continue to sign in",
-    "heroTitle": "Happening this week",
-    "heroEmpty": "New events land every day. Sign in to catch them first.",
     "consentHeading": "Data, safety, and your campus feed",
     "consentDescription": "How we keep event discovery safe and useful for students.",
     "consentControlData": "You control your profile data and can update or delete your account anytime.",
