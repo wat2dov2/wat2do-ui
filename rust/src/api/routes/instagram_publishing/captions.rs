@@ -86,6 +86,11 @@ pub fn default_caption_intro(school: &CaptionSchool<'_>, batch_kind: &str) -> St
     }
 }
 
+/// The first line of every carousel caption.
+pub const FOLLOW_LINE_EN: &str = "Follow us to stay up to date on events on campus!";
+pub const FOLLOW_LINE_FR: &str =
+    "Abonnez-vous pour rester au courant des événements sur le campus !";
+
 /// `build_caption`.
 pub fn build_caption(
     events: &[CaptionEvent<'_>],
@@ -165,10 +170,16 @@ pub fn build_caption(
     .join("\n");
     let separator = "\n\n";
     let intro = python_strip(intro);
-    let prefix = if intro.is_empty() {
-        String::new()
+    // Every caption opens with the follow line (Tony, 2026-12-02), then the intro.
+    let follow = if french {
+        FOLLOW_LINE_FR
     } else {
-        format!("{intro}{separator}")
+        FOLLOW_LINE_EN
+    };
+    let prefix = if intro.is_empty() {
+        format!("{follow}{separator}")
+    } else {
+        format!("{follow}\n{intro}{separator}")
     };
     let caption = format!("{prefix}{body}{separator}{footer}");
     if char_len(&caption) <= INSTAGRAM_CAPTION_LIMIT {
@@ -231,7 +242,7 @@ mod tests {
         .unwrap();
         assert_eq!(
             caption,
-            "1. Midnight Breakfast - @verifiedclub\n   🗓 Fri, Jul 24 · 7:30 PM\n   📍 Student Life Centre\n\n\
+            "Follow us to stay up to date on events on campus!\n\n1. Midnight Breakfast - @verifiedclub\n   🗓 Fri, Jul 24 · 7:30 PM\n   📍 Student Life Centre\n\n\
              Which one are you going to?\n\nFor final, up-to-date dates, times, locations, registration details, \
              and event changes, visit utm.wat2do.io.\n\n#utm #CampusEvents #Wat2Do"
         );
@@ -252,7 +263,7 @@ mod tests {
         )
         .unwrap();
         assert!(caption.starts_with(
-            "Bonjour\n\n1. Événement sans titre - Club Plein Air\n   🗓 04/07/2026 · 09 h 05\n   📍 Lieu sur Wat2Do\n\n"
+            "Abonnez-vous pour rester au courant des événements sur le campus !\nBonjour\n\n1. Événement sans titre - Club Plein Air\n   🗓 04/07/2026 · 09 h 05\n   📍 Lieu sur Wat2Do\n\n"
         ));
         assert!(caption.ends_with(
             "mises à jour sur uqam-montreal.wat2do.io.\n\n#uqammontreal #CampusEvents #Wat2Do"
@@ -276,7 +287,10 @@ mod tests {
         assert!(caption.contains("…\n\nWhich one are you going to?"));
         assert!(caption.contains("uwaterloo.wat2do.io"));
         // Each title is cut to 90 characters; the club name is printed as stored.
-        assert!(caption.starts_with(&format!("1. {}… - {club}\n", &title[..89])));
+        assert!(caption.starts_with(&format!(
+            "{FOLLOW_LINE_EN}\n\n1. {}… - {club}\n",
+            &title[..89]
+        )));
         let too_long = build_caption(&events, &school("uwaterloo", false), &"x".repeat(2200));
         assert!(matches!(too_long, Err(ApiError::Validation { .. })));
     }
@@ -321,15 +335,19 @@ mod tests {
         let events = [titled("Second", start), titled("First", start)];
         let utsg = school("utsg", false);
         let suffix = build_caption(&events, &utsg, "").unwrap();
+        let suffix = suffix
+            .strip_prefix(&format!("{FOLLOW_LINE_EN}\n\n"))
+            .unwrap()
+            .to_owned();
         assert_eq!(
             build_caption(&events, &utsg, "Hello\nYour campus plans").unwrap(),
-            format!("Hello\nYour campus plans\n\n{suffix}")
+            format!("{FOLLOW_LINE_EN}\nHello\nYour campus plans\n\n{suffix}")
         );
         assert!(suffix.find("1. Second").unwrap() < suffix.find("2. First").unwrap());
         let intro = default_caption_intro(&utsg, "events");
         assert_eq!(
             build_caption(&events, &utsg, &intro).unwrap(),
-            format!("{intro}\n\n{suffix}")
+            format!("{FOLLOW_LINE_EN}\n{intro}\n\n{suffix}")
         );
         assert!(!suffix.contains("Fresh events"));
         // test_oversized_intro_is_rejected
@@ -367,7 +385,7 @@ mod tests {
             &default_caption_intro(&mun, "events"),
         )
         .unwrap();
-        assert!(caption.starts_with("Nouveaux événements à mun"));
+        assert!(caption.starts_with(&format!("{FOLLOW_LINE_FR}\nNouveaux événements à mun")));
         assert!(caption.contains("23/09/2026 · 19 h 30"));
         assert!(caption.contains("À quel événement"));
         assert!(caption.contains("mun.wat2do.io"));
