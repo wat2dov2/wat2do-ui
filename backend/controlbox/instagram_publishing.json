@@ -35,7 +35,7 @@
   "draft_audit_model": "claude-sonnet-5-5",
   "draft_audit_timeout_seconds": 600,
   "poster_check_timeout_seconds": 600,
-  "quality_claude_config_dir": "~/.claude-second",
+  "quality_claude_config_dir": "~/.claude",
   "poster_timeout_seconds": 30,
   "launch_agent_timeout_seconds": 30,
   "music_model": "claude-haiku-5-5",

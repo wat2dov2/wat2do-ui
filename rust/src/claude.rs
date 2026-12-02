@@ -127,7 +127,11 @@ async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(Exit
         .args(["--json-schema", &agent.schema.to_string()])
         .current_dir(workdir)
         .env_clear()
-        .envs(&agent.env)
+        .envs(agent.env.iter().filter(|(key, value)| {
+            // ~/.claude named explicitly answers "Not logged in"; only an unset
+            // CLAUDE_CONFIG_DIR reaches the default login (2026-12-02).
+            !(key.as_str() == "CLAUDE_CONFIG_DIR" && is_default_login(value))
+        }))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -368,6 +372,17 @@ pub fn remove_leftovers(prefix: &str) {
             }
         }
     }
+}
+
+/// Whether a `CLAUDE_CONFIG_DIR` value is the default login's folder, ~/.claude.
+fn is_default_login(directory: &str) -> bool {
+    let home = home();
+    let default = home.join(".claude");
+    let named = directory.strip_prefix("~/").map_or_else(
+        || std::path::PathBuf::from(directory),
+        |rest| home.join(rest),
+    );
+    named.components().eq(default.components())
 }
 
 #[cfg(test)]
@@ -632,5 +647,20 @@ mod tests {
             "2026-11-29".parse().unwrap(),
             &json!({"job": "ingestion"}),
         );
+    }
+
+    #[test]
+    fn naming_the_default_login_folder_means_the_default_login() {
+        let home = home();
+        assert!(crate::claude::is_default_login("~/.claude"));
+        assert!(crate::claude::is_default_login(&format!(
+            "{}/.claude",
+            home.display()
+        )));
+        assert!(crate::claude::is_default_login(&format!(
+            "{}/.claude/",
+            home.display()
+        )));
+        assert!(!crate::claude::is_default_login("~/.claude-second"));
     }
 }

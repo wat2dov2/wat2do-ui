@@ -77,7 +77,7 @@ def run_agent(
     executable = shutil.which("claude")
     if executable is None:
         raise ClaudeCodeError("Claude Code is not installed")
-    environment = claude_environment() if env is None else env
+    environment = default_login(claude_environment() if env is None else env)
     started = time.monotonic()
     printed: dict[str, Any] = {}
     try:
@@ -295,6 +295,20 @@ def keep_run(job: str, workdir: str, env: Mapping[str, str]) -> None:
                 shutil.rmtree(old, ignore_errors=True)
     except OSError:
         log.warning("Could not keep the %s run's transcript", job, exc_info=True)
+
+
+def default_login(env: dict[str, str]) -> dict[str, str]:
+    """The environment with ``CLAUDE_CONFIG_DIR`` dropped when it names ~/.claude.
+
+    Claude Code keeps the default login's credentials under a name only an UNSET config
+    dir finds; naming ~/.claude explicitly answers "Not logged in" (2026-12-02). So a
+    control box pointing a job at ~/.claude means "the default login"."""
+    configured = env.get("CLAUDE_CONFIG_DIR")
+    if configured and os.path.realpath(os.path.expanduser(configured)) == os.path.realpath(
+        Path.home() / ".claude"
+    ):
+        return {key: value for key, value in env.items() if key != "CLAUDE_CONFIG_DIR"}
+    return env
 
 
 def claude_projects() -> Path:

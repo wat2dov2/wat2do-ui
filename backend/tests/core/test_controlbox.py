@@ -1047,13 +1047,13 @@ def test_sittings_start_inside_action_hours_on_their_own_claude_login() -> None:
         min(control.instagram_publishing.curation_hours),
         control.instagram_publishing.curation_minute,
     )
-    # Never the login ingestion runs on.
-    assert sessions.claude_config_dir not in ("~/.claude", "")
+    # Tony, 2026-12-02: every agent runs on the one shared default login (~/.claude).
+    assert sessions.claude_config_dir == "~/.claude"
 
 
 def test_the_draft_audit_and_quality_test_never_use_the_ingestion_login() -> None:
     control = load_controlbox().instagram_publishing
-    assert control.quality_claude_config_dir not in ("~/.claude", "")
+    assert control.quality_claude_config_dir == "~/.claude"
 
 
 def test_the_emulator_worker_acts_only_in_waking_hours() -> None:
@@ -1499,7 +1499,7 @@ def test_notification_inbox_controls_reject_invalid_configuration(tmp_path, fiel
 
 def test_maintenance_runs_on_the_second_login_with_sane_thresholds(tmp_path: Path) -> None:
     assert controlbox.maintenance.model == "claude-opus-5-5"
-    assert controlbox.maintenance.claude_config_dir == "~/.claude-second"
+    assert controlbox.maintenance.claude_config_dir == "~/.claude"
     assert "io.wat2do.ingestion.process" in controlbox.maintenance.keep_alive_agents
     path = _write_control(
         tmp_path,

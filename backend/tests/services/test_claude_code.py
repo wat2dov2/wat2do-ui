@@ -315,3 +315,14 @@ def test_every_run_is_logged_with_its_outcome(monkeypatch, tmp_path, claude_runs
     assert lines[0]["cost_usd"] == 0.0421 and lines[0]["num_turns"] == 7
     assert lines[2]["cost_usd"] is None and lines[2]["duration_ms"] >= 0
     assert "prompt" not in json.dumps(lines) and "caption" not in json.dumps(lines)
+
+
+def test_naming_the_default_login_folder_runs_on_the_default_login(monkeypatch, tmp_path):
+    # Claude Code answers "Not logged in" for an explicit ~/.claude, so it is dropped.
+    monkeypatch.setenv("HOME", str(tmp_path))
+    second = {"PATH": "/bin", "CLAUDE_CONFIG_DIR": "~/.claude-second"}
+    assert claude_code.default_login(second) == second
+    for named in ("~/.claude", str(tmp_path / ".claude"), f"{tmp_path / '.claude'}/"):
+        assert claude_code.default_login({"PATH": "/bin", "CLAUDE_CONFIG_DIR": named}) == {
+            "PATH": "/bin"
+        }

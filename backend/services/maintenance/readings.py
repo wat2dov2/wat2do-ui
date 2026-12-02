@@ -30,6 +30,7 @@ from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
 from services.claude_code import (
     claude_environment,
+    default_login,
     printed_result,
     record_run,
     remove_run_folder,
@@ -776,6 +777,7 @@ def _probe(config_dir: str | None, context: Context) -> str:
     environment.pop("CLAUDE_CONFIG_DIR", None)
     if config_dir:
         environment["CLAUDE_CONFIG_DIR"] = os.path.expanduser(config_dir)
+    environment = default_login(environment)
     workdir = tempfile.mkdtemp(prefix="wat2do-maintenance-probe-")
     started = monotonic()
     try:
