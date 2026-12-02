@@ -121,6 +121,7 @@ def run(
             lines.append({**line, "outcome": "skipped", "why": why})
         else:
             due.append(line)
+    due = _behind_pending(due, lines, state)
     due.sort(key=lambda line: state["pulled"].get(line["school"], ""))
     stopped = ""
     for index, line in enumerate(due):
@@ -133,6 +134,32 @@ def run(
             stopped = "the run stopped at a challenge"
     _keep(lines, moment)
     return lines
+
+
+def _behind_pending(
+    due: list[dict[str, Any]], lines: list[dict[str, Any]], state: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """The due accounts that may get a sweep while others' are still pending: only those
+    whose last sweep went out before the oldest pending one. The emulator's runner does
+    not take queued runs in order, so a new batch behind a pending one ran some accounts
+    three times while seven of the older batch never ran (Tony, 2026-12-01); now every
+    account gets its sweep before any gets another. Moves the rest to ``lines``."""
+    pending = [
+        _stamp(state["pulled"].get(line["school"]))
+        for line in lines
+        if line.get("why") == SWEEP_PENDING
+    ]
+    oldest = min((stamp for stamp in pending if stamp is not None), default=None)
+    if oldest is None:
+        return due
+    kept = []
+    for line in due:
+        last = _stamp(state["pulled"].get(line["school"]))
+        if last is not None and last >= oldest:
+            lines.append({**line, "outcome": "skipped", "why": "waits for the pending sweeps"})
+        else:
+            kept.append(line)
+    return kept
 
 
 def _not_read(school: str, account: str, hours: float | None, *, asked: bool) -> str:
@@ -205,6 +232,9 @@ def _take_backlog() -> int | None:
     return hours if 1 <= hours <= 720 else None
 
 
+SWEEP_PENDING = "its last sweep has not run yet"
+
+
 def _sweep_waiting(school: str, state: dict[str, Any], moment: datetime) -> str:
     """Why the account gets no new sweep: its last one, dispatched within
     ``pending_hours``, has no agent report yet (still queued on the emulator's one
@@ -222,7 +252,7 @@ def _sweep_waiting(school: str, state: dict[str, Any], moment: datetime) -> str:
         received = _stamp(entry.get("received_at"))
         if received is not None and received >= floor:
             return ""
-    return "its last sweep has not run yet"
+    return SWEEP_PENDING
 
 
 def _sweep_account(

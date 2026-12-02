@@ -564,9 +564,23 @@ def test_a_sweep_still_queued_gets_no_second_one_until_it_runs(monkeypatch, sent
     _swept("berkeley", NOW)
     sent.clear()
     lines = pull.run(now=NOW + timedelta(hours=4))
-    assert [body["client_payload"]["account"] for body in sent] == ["wat2do.berkeley"]
+    # Berkeley's sweep ran, but it gets no second one while mit's and tmu's still wait
+    # (Tony, 2026-12-01: some accounts were swept three times while seven never were).
+    assert sent == []
     waiting = {line["school"]: line["why"] for line in lines if line["outcome"] == "skipped"}
     assert waiting["mit"] == waiting["tmu"] == "its last sweep has not run yet"
+    assert waiting["berkeley"] == "waits for the pending sweeps"
+    _swept("mit", NOW)
+    _swept("tmu", NOW)
+    sent.clear()
+    pull.run(now=NOW + timedelta(hours=5))
+    assert {body["client_payload"]["account"] for body in sent} == {
+        "wat2do.berkeley",
+        "wat2do.mit",
+        "wat2do.tmu",
+    }
+    for school in ("berkeley", "mit", "tmu"):
+        _swept(school, NOW + timedelta(hours=5))
     # A run that never reported (cancelled, crashed) stops holding its account back
     # after pending_hours.
     sent.clear()
