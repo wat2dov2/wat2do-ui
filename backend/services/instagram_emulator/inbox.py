@@ -347,11 +347,13 @@ def _requests_link(device: EmulatorDevice) -> Node | None:
 def _scrolled_up_to(
     device: EmulatorDevice, pattern: re.Pattern[str], *, stop: re.Pattern[str] | None = None
 ) -> Node | None:
-    """Scroll the inbox up until a control matching ``pattern`` shows; None when ``stop``
-    shows first or scrolling up changes nothing (the top).
+    """Fling the inbox up until a control matching ``pattern`` shows; None when ``stop``
+    shows first or flinging up changes nothing (the top).
 
-    A drag up moves the list about a third as far as a scroll down, so the bound covers
-    the bottom of a list read to its end (testu 2026-11-28: nine drags fell one short).
+    A flick, not a drag: the controls looked for all sit at the list's top, and drags
+    took up to half a minute to get back there from a list read to its end. The bound
+    still allows four drags' worth a scroll down (testu 2026-11-28: nine drags fell one
+    short), should a flick move the list no further than a drag.
     """
     seen: list[Node] | None = None
     for _ in range(4 * (CONTROL.inbox_scrolls + 1) + 1):
@@ -362,7 +364,7 @@ def _scrolled_up_to(
         if nodes == seen:
             return None
         seen = nodes
-        device.scroll_up()
+        device.fling_up()
     return None
 
 

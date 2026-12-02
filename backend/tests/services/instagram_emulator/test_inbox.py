@@ -140,7 +140,7 @@ class _InboxDevice:
     def scroll_down(self):
         pass
 
-    def scroll_up(self):
+    def fling_up(self):
         self.tapped.append("scrolled up")
 
     def wait_for(self, pattern):
@@ -363,7 +363,7 @@ class _SettlingDevice:
             raise inbox.EmulatorError("The control to tap was no longer on screen")
         self.pressed.append((inbox._name(node), node.bounds[1]))
 
-    def scroll_up(self):
+    def fling_up(self):
         self.scrolls.append("up")
 
     def scroll_down(self):

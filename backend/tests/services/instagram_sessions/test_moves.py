@@ -421,6 +421,25 @@ SEND = Node("Send", "", (900, 1400, 1060, 1480))
 OK = Node("OK", "", (400, 900, 680, 980))
 
 
+def test_a_shot_waits_for_the_screen_and_gives_its_tap_points_with_the_picture(tmp_path):
+    seen = []
+
+    class _Shooting(_Screen):
+        def screen(self):
+            seen.append("read")
+            return super().screen()
+
+        def screenshot(self):
+            seen.append("shot")
+            return b"png"
+
+    answer = moves.shot(_Shooting([OK]), SimpleNamespace())
+    # The read, which waits for a still screen, comes before the picture.
+    assert seen == ["read", "shot"]
+    assert (tmp_path / answer["path"]).read_bytes() == b"png"
+    assert answer["elements"] == [{"text": "OK", "id": "", "at": "540,940"}]
+
+
 @pytest.mark.parametrize("label", ["Send", "send", "Send post", "Send separately"])
 def test_nothing_that_sends_can_be_tapped_by_label(label):
     device = _Screen([SEND, OK])

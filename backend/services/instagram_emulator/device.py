@@ -73,6 +73,10 @@ _DOUBLE_TAP_GAP_SECONDS = (0.08, 0.16)
 # How far a drag's first move goes: well past Android's touch slop (8 dp, 21 px on the
 # emulator), so the finger is never taken for a long press.
 _DRAG_LEAD = 64
+# How long a scroll's finger move takes: a slow drag moves a list only as far as the
+# finger, a quick flick sends it on by itself.
+_DRAG_MILLISECONDS = (500, 900)
+_FLING_MILLISECONDS = (100, 160)
 _TOUCH_SLOP = 21
 # A finger still this long before it lifts leaves the list no speed to fling on with
 # (Android measures a lift's speed over its last 100 ms).
@@ -568,6 +572,16 @@ class EmulatorDevice:
         """
         self._swipe(start=(850, 950), end=(1250, 1350))
 
+    def fling_up(self) -> None:
+        """Flick down through the screen, sending a list a long way back towards its top.
+
+        For getting back to a list's top, never for reading what goes past: one flick
+        moves a list as far as about ten ``scroll_up`` drags (2026-12-01: an inbox
+        reopened scrolled down took up to 37 drags, about half a minute, to show its
+        top again, and every sweep reopened it several times).
+        """
+        self._swipe(start=(700, 800), end=(1700, 1800), duration=_FLING_MILLISECONDS)
+
     def swipe_left(self, node: Node) -> None:
         """Drag across ``node`` from its right side to its left, to the next page of a pager.
 
@@ -690,10 +704,16 @@ class EmulatorDevice:
             )
         return name
 
-    def _swipe(self, *, start: tuple[int, int], end: tuple[int, int]) -> None:
+    def _swipe(
+        self,
+        *,
+        start: tuple[int, int],
+        end: tuple[int, int],
+        duration: tuple[int, int] = _DRAG_MILLISECONDS,
+    ) -> None:
         self.pause()
         x = round(self._rng.uniform(400, 680))
-        duration = round(self._rng.uniform(500, 900))
+        milliseconds = round(self._rng.uniform(*duration))
         self.adb(
             "shell",
             "input",
@@ -702,7 +722,7 @@ class EmulatorDevice:
             str(round(self._rng.uniform(*start))),
             str(x + self._rng.randint(-20, 20)),
             str(round(self._rng.uniform(*end))),
-            str(duration),
+            str(milliseconds),
         )
 
     def free_data_megabytes(self) -> int:

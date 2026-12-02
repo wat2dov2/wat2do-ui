@@ -60,7 +60,7 @@ from services.instagram_emulator.comments import (
     pin_comment,
     read_comments,
 )
-from services.instagram_emulator.device import EmulatorDevice, EmulatorError, exclusive
+from services.instagram_emulator.device import EmulatorDevice, EmulatorError, Node, exclusive
 from services.instagram_emulator.direct import (
     CLAIM_LINK,
     LeftOut,
@@ -633,8 +633,27 @@ def pin_comment_move(device: EmulatorDevice, args: argparse.Namespace) -> dict[s
 
 def screen(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     """What the screen shows: each labelled element with its tap point."""
+    return {"elements": _elements(device.screen())}
+
+
+def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Save a screenshot in the sitting's folder for Claude to look at, with the screen's
+    elements and their tap points.
+
+    The screen is read first, which waits until it stops changing, so a shot taken right
+    after a tap, a Back or a scroll shows where it landed, not the screen in motion, and
+    the agent needs no wait of its own and no second command for the tap points.
+    """
+    elements = _elements(device.screen())
+    folder = Path(os.environ["WAT2DO_SITTING_DIR"])
+    path = folder / f"screen-{int(time.time() * 1000)}.png"
+    path.write_bytes(device.screenshot())
+    return {"path": path.name, "elements": elements}
+
+
+def _elements(nodes: list[Node]) -> list[dict[str, str]]:
     shown = []
-    for node in device.screen():
+    for node in nodes:
         text = node.label.strip()
         if not text and not node.resource_id:
             continue
@@ -642,15 +661,7 @@ def screen(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
         shown.append(
             {"text": text[:120], "id": node.resource_id, "at": f"{(x1 + x2) // 2},{(y1 + y2) // 2}"}
         )
-    return {"elements": shown[:150]}
-
-
-def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Save a screenshot in the sitting's folder for Claude to look at."""
-    folder = Path(os.environ["WAT2DO_SITTING_DIR"])
-    path = folder / f"screen-{int(time.time() * 1000)}.png"
-    path.write_bytes(device.screenshot())
-    return {"path": path.name}
+    return shown[:150]
 
 
 def tap(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:

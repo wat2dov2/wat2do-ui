@@ -297,6 +297,17 @@ def test_scrolling_drags_the_way_the_content_should_move() -> None:
     assert up[3] - up[1] < down[1] - down[3]
 
 
+def test_a_fling_up_is_a_quick_long_flick_towards_the_top() -> None:
+    commands = []
+    device = _device([(0, ""), (0, "")], commands)
+    device.scroll_up()
+    device.fling_up()
+    drag, fling = ([int(value) for value in command[-5:]] for command in commands)
+    # Both move the content down, towards the list's top; the fling further and faster.
+    assert fling[3] > fling[1] and fling[3] - fling[1] > drag[3] - drag[1]
+    assert fling[4] < drag[4]
+
+
 def test_the_end_of_a_hold_stops_the_screen_reader(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(module, "_LOCK_PATH", tmp_path / "emulator.lock")
     device = _device([], [], [SCREEN])
