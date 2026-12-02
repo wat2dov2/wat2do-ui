@@ -44,6 +44,7 @@ from core.tables import (
     CLUB_MEMBERS,
     CLUBS,
     EVENTS,
+    INSTAGRAM_EXCLUDED_CLUBS,
     INSTAGRAM_PUBLISH_BATCHES,
     INSTAGRAM_PUBLISH_ITEMS,
     OUTREACH_LEADS,
@@ -132,7 +133,7 @@ _ACTING = frozenset(
 _MESSAGING = frozenset({"reply", "claim"})
 # Moves that only read what is on the device, or never touch it.
 _READING = frozenset(
-    {"status", "inbox", "read", "latest", "screen", "shot", "milestones", "comments"}
+    {"status", "inbox", "read", "latest", "left-out", "screen", "shot", "milestones", "comments"}
 )
 # How many of the account's newest posts ``ig comments`` reads.
 _COMMENTED_POSTS = 3
@@ -291,6 +292,14 @@ def read(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     ]
     # Whether its newest dated message is over a week old, known once it is read.
     return {"thread": args.thread, "stale": reader.stale, "messages": messages}
+
+
+def left_out(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Every account that may get nothing from us (``instagram_excluded_clubs``, the list
+    ``refuse_if_excluded`` checks), for an agent that replies on the emulator itself to
+    check a thread's sender against before it types anything (Tony, 2026-12-01)."""
+    rows = get_sb().table(INSTAGRAM_EXCLUDED_CLUBS).select("ig_handle").execute().data
+    return {"left_out": sorted({plain_handle(row["ig_handle"]) for row in rows})}
 
 
 def latest(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
@@ -1083,6 +1092,7 @@ def _log(entry: dict[str, Any]) -> None:
 MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]] = {
     "status": status,
     "latest": latest,
+    "left-out": left_out,
     "post": post,
     "finish": finish,
     "stories": share_stories,
@@ -1137,7 +1147,7 @@ def parser() -> argparse.ArgumentParser:
     commands = parse.add_subparsers(dest="move", required=True)
     for name in ("status", "post", "finish", "stories", "milestones", "inbox", "screen"):
         commands.add_parser(name)
-    for name in ("shot", "back", "comments"):
+    for name in ("shot", "back", "comments", "left-out"):
         commands.add_parser(name)
     for name in (
         "read",

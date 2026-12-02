@@ -244,6 +244,13 @@ def database(monkeypatch):
     return SimpleNamespace(tables=tables, inserted=inserted)
 
 
+def test_left_out_lists_every_excluded_account_as_a_plain_handle(database):
+    database.tables["instagram_excluded_clubs"].extend(
+        [{"ig_handle": "@UWaterlooViVA"}, {"ig_handle": "hillelyork"}]
+    )
+    assert moves.left_out(None, SimpleNamespace()) == {"left_out": ["hillelyork", "uwaterlooviva"]}
+
+
 def test_a_claim_target_carries_every_token_of_its_club(database):
     target = moves.claim_target("tmuprevet")
     assert (target.club_id, target.handle, target.token) == (41, "tmuprevet", TOKEN)
