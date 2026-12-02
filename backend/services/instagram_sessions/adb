@@ -2,4 +2,19 @@
 # Raw emulator control for the DM agent and the daily sitting (Tony, 2026-12-01/02: they
 # drive the emulator themselves, not only through ig): adb, always on the school emulator
 # the run holds.
+#
+# Every input others could see as a bot pattern waits a random human pause first, in code,
+# so no prompt can rush it (Tony, 2026-12-02, after wat2do.umich got "Confirm you're
+# human"): taps, swipes and key presses 0.8 to 2.6 s, typed text 0.15 to 0.6 s per chunk.
+# Reads (screencap, uiautomator, dumpsys, ls) never wait.
+case " $* " in
+  *" input text "*) low=150; high=600 ;;
+  *" input "*) low=800; high=2600 ;;
+  *) low=0; high=0 ;;
+esac
+if [ "$high" -gt 0 ]; then
+  seed=$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')
+  pause=$(awk -v low="$low" -v high="$high" -v seed="$seed" 'BEGIN { srand(seed); printf "%.3f", (low + rand() * (high - low)) / 1000 }')
+  sleep "$pause"
+fi
 exec "${WAT2DO_ADB:?}" -s "${WAT2DO_ADB_SERIAL:?}" "$@"
