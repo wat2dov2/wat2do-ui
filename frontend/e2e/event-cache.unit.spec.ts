@@ -486,11 +486,11 @@ test("Positions and Clubs browser consumers reuse complete public snapshots with
   form.destroy();
 });
 
-test("login previews retain four distinct upcoming titles in canonical feed order", async () => {
+test("login posters keep distinct upcoming titles with a poster in canonical feed order", async () => {
   const now = Date.parse("2035-01-01T12:00:00Z");
   Date.now = () => now;
   const scheduled = (id: number, title: string, startOffset: number, endOffset: number): Event => ({
-    ...event(id), title,
+    ...event(id), title, source_image_url: `https://media.test/event-images/${id}.jpg`,
     occurrences: [{ id: String(id), dtstart_utc: new Date(now + startOffset).toISOString(),
       dtend_utc: new Date(now + endOffset).toISOString() }],
   } as Event);
@@ -500,21 +500,21 @@ test("login previews retain four distinct upcoming titles in canonical feed orde
   const soonest = scheduled(4, "Design workshop", 120_000, 180_000);
   const next = scheduled(5, "Games night", 180_000, 240_000);
   const fourth = scheduled(6, "Campus concert", 240_000, 300_000);
-  const beyondPreview = scheduled(7, "Weekend hike", 300_000, 360_000);
-  const snapshot = feed([expired, ongoing, duplicate, soonest, next, fourth, beyondPreview]);
+  const noPoster = { ...scheduled(7, "Weekend hike", 300_000, 360_000), source_image_url: null };
+  const snapshot = feed([expired, ongoing, duplicate, soonest, next, fourth, noPoster]);
   previewSnapshots.set("uwaterloo", snapshot);
   globalThis.fetch = async () => { throw new Error("Preview must read the published feed, not fetch another feed"); };
 
   expect(await getSchoolPreviewEvents(" UWATERLOO ")).toEqual([ongoing, soonest, next, fourth]);
   expect(previewReads).toEqual([{ school: "uwaterloo", resource: "events" }]);
-  expect(snapshot.items).toEqual([expired, ongoing, duplicate, soonest, next, fourth, beyondPreview]);
+  expect(snapshot.items).toEqual([expired, ongoing, duplicate, soonest, next, fourth, noPoster]);
 });
 
-test("login previews use the refreshed school snapshot and recheck expiry without a second cache", async () => {
+test("login posters use the refreshed school snapshot and recheck expiry without a second cache", async () => {
   const now = Date.parse("2035-01-01T12:00:00Z");
   Date.now = () => now;
   const upcoming = (id: number, school: string): Event => ({
-    ...event(id, school), occurrences: [{ id: String(id),
+    ...event(id, school), source_image_url: `https://media.test/event-images/${id}.jpg`, occurrences: [{ id: String(id),
       dtstart_utc: new Date(now + 60_000).toISOString(), dtend_utc: new Date(now + 120_000).toISOString() }],
   } as Event);
   const waterloo = upcoming(1, "uwaterloo");

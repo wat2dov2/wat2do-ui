@@ -676,7 +676,7 @@ test.describe("Loading shells", () => {
     const event = {
       id: 988, title: "Delayed login preview", club: "UW Tech Club", club_id: 1,
       school: "uwaterloo", location: "SLC", category: "Career", price: 0,
-      food: [], registration: false, source_image_url: null,
+      food: [], registration: false, source_image_url: "https://media.test/event-images/delayed.jpg",
       added_at: new Date(now).toISOString(),
       occurrences: [{ id: 988, event_id: 988,
         dtstart_utc: new Date(now + 86_400_000).toISOString(),
@@ -693,7 +693,7 @@ test.describe("Loading shells", () => {
 
     try {
       await page.goto(`${BASE}/login`, { waitUntil: "commit" });
-      await expect(page.getByRole("heading", { name: "Happening this week", exact: true })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Happening this week", exact: true })).toBeVisible();
       await expect(preview).toHaveAttribute("aria-busy", "true");
       await expect(preview.locator('[data-slot="skeleton"]').first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Continue with Google", exact: true })).toBeVisible();
@@ -1121,7 +1121,7 @@ test.describe("Auth Page", () => {
     await expect(page.getByRole("button", { name: "Continue without signing in" })).toBeVisible();
   });
 
-  test("login sends four upcoming school previews in its initial HTML", async ({ page, next }) => {
+  test("login sends the school's upcoming posters in its initial HTML", async ({ page, next }) => {
     const now = Date.now();
     await mockApi(page, next, url => apiPath(url) === "/events", async request => {
       const school = new URL(request.url).searchParams.get("school");
@@ -1130,7 +1130,8 @@ test.describe("Auth Page", () => {
         id: firstId + index,
         title: `${school} preview ${index === 2 ? 1 : index}`,
         school, club_id: 1, club: "Campus Club", location: "Campus", category: "Career",
-        price: 0, food: [], registration: false, source_image_url: null,
+        price: 0, food: [], registration: false,
+        source_image_url: index === 4 ? null : `https://media.test/event-images/${school}-${index}.jpg`,
         added_at: new Date(now).toISOString(),
         occurrences: [{ id: String(firstId + index), event_id: firstId + index,
           dtstart_utc: new Date(now + (index - 1) * 86_400_000).toISOString(),
@@ -1146,15 +1147,13 @@ test.describe("Auth Page", () => {
       const response = await page.goto(`${origin}/login`);
       expect(response?.ok()).toBe(true);
       const html = await response!.text();
-      const articles = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(match => match[0]);
-      const titles = [1, 3, 4, 5].map(index => `${school} preview ${index}`);
-      expect(articles).toHaveLength(4);
-      for (const [index, title] of titles.entries()) expect(articles[index]).toContain(title);
+      const firstId = school === "utsg" ? 200 : 100;
+      // Over (0), a repeated title (2) and no poster (4) are left out.
+      const shown = [1, 3, 5, 6].map(index => firstId + index);
+      const tiles = [...html.matchAll(/data-event-id="(\d+)"/g)].map(match => Number(match[1]));
+      expect(tiles.sort((a, b) => a - b)).toEqual(shown);
       const preview = page.getByTestId("auth-preview-events");
-      await expect(preview.locator("article")).toHaveCount(4);
-      await expect(preview.locator("article")).toContainText(titles);
-      await expect(preview).not.toContainText(`${school} preview 0`);
-      await expect(preview).not.toContainText(`${school} preview 6`);
+      await expect(preview.locator("[data-event-id]")).toHaveCount(shown.length);
     }
   });
 

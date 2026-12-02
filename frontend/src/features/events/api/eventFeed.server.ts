@@ -143,14 +143,18 @@ export async function getSchoolPartnerEventBanner(school: string): Promise<Partn
   }
 }
 
-/** Login uses the same published feed and refresh lifecycle as Events. */
+/** The login mosaic's posters: active events with a poster, one per title, from the same published feed and refresh lifecycle as Events. */
 export async function getSchoolPreviewEvents(school: string): Promise<Event[]> {
   const snapshot = await getSchoolBrowseSnapshot(school);
   const now = Date.now();
   const seenTitles = new Set<string>();
   const previewEvents: Event[] = [];
   for (const event of snapshot.items) {
-    if (seenTitles.has(event.title) || !hasActiveEventOccurrence(event, now)) continue;
+    if (
+      !event.source_image_url
+      || seenTitles.has(event.title)
+      || !hasActiveEventOccurrence(event, now)
+    ) continue;
     seenTitles.add(event.title);
     previewEvents.push(event);
     if (previewEvents.length === controlBox.eventDiscovery.previewEventCount) break;
