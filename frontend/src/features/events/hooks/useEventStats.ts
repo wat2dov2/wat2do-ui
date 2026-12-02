@@ -31,7 +31,8 @@ export function useEventView(eventId: number, school: string) {
   const lastViewedId = useRef<number | null>(null);
 
   useEffect(() => {
-    if (lastViewedId.current === eventId) return;
+    // A preview (a form's, or a submission under review) is no event anyone viewed.
+    if (eventId <= 0 || lastViewedId.current === eventId) return;
     lastViewedId.current = eventId;
     tracker.track(eventId, "click");
     tracker.track(eventId, "detail_view");

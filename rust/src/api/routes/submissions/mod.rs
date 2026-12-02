@@ -111,6 +111,8 @@ pub struct SubmissionResponse {
     #[serde(serialize_with = "json::value")]
     event_data: Value,
     club_name: Option<String>,
+    /// The event an approval published; null until then, or once it is deleted.
+    event_id: Option<i32>,
 }
 
 impl SubmissionResponse {
@@ -119,24 +121,26 @@ impl SubmissionResponse {
             metadata: Metadata::from_row(row)?,
             event_data: row.try_get("event_data")?,
             club_name: row.try_get("club_name")?,
+            event_id: row.try_get("event_id")?,
         })
     }
 }
 
 /// The event submission columns `SubmissionResponse::from_row` reads from
 /// `es`: with the school's slug and the club's name (`_submission_responses`),
-/// or, for a row a write returned, without them.
+/// or, for a row a write returned, without them; both carry the event an
+/// approval published.
 fn event_columns(joined: bool) -> String {
     if joined {
         format!(
             "{}, es.event_data, (SELECT c.club_name FROM public.clubs c WHERE c.id = \
              CASE WHEN es.event_data->>'club_id' ~ '^[0-9]{{1,9}}$' \
-             THEN (es.event_data->>'club_id')::int END) AS club_name",
+             THEN (es.event_data->>'club_id')::int END) AS club_name, es.event_id",
             metadata_columns("es", "NULLIF(s.slug, '')")
         )
     } else {
         format!(
-            "{}, es.event_data, NULL::text AS club_name",
+            "{}, es.event_data, NULL::text AS club_name, es.event_id",
             metadata_columns("es", "NULL::text")
         )
     }

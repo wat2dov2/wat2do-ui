@@ -40,6 +40,7 @@ import { useAdminSubmissionsFilters } from "@/features/admin/hooks/useAdminSubmi
 import { AdminTableFilters } from "@/features/admin/components/shared/AdminTableFilters";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useAdminSubmissionsActions } from "@/features/admin/hooks/useAdminSubmissionsActions";
+import { submissionEventHref } from "@/features/admin/lib/submissionEvent";
 import {
   SUBMISSION_PENDING,
   SUBMISSION_APPROVED,
@@ -104,7 +105,7 @@ export function AdminEventsPage() {
   const { getSchoolName, getSchoolTimezone } = useSchoolDirectory();
   const submissionPagination = submissionFilters.pagination;
   const submissionActions = useAdminSubmissionsActions({
-    onReviewed: (id) => {
+    onRejected: (id) => {
       if (submissionIdParam !== id) return;
       const params = new URLSearchParams(searchParams.toString());
       params.delete(QP.SUBMISSION_ID);
@@ -321,7 +322,9 @@ export function AdminEventsPage() {
                   { label: t("common.actions"), align: "right" },
                 ]}
               >
-                {submissionFilters.items.map((submission) => (
+                {submissionFilters.items.map((submission) => {
+                  const eventHref = submissionEventHref(submission);
+                  return (
                   <TableRow
                     key={submission.id}
                     id={`submission-${submission.id}`}
@@ -359,6 +362,18 @@ export function AdminEventsPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-2">
+                        {eventHref && (
+                          <Button variant="outline" size="sm" asChild>
+                            <a
+                              href={eventHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {t("admin.viewEvent")}
+                            </a>
+                          </Button>
+                        )}
                         {submission.status === SUBMISSION_PENDING && (
                           <>
                             <Button
@@ -368,6 +383,7 @@ export function AdminEventsPage() {
                                 e.stopPropagation();
                                 submissionActions.handleApprove(submission);
                               }}
+                              disabled={submissionActions.approvingId === submission.id}
                               className="text-success hover:text-success hover:bg-surface-hover"
                             >
                               {t("admin.approve")}
@@ -388,7 +404,8 @@ export function AdminEventsPage() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </AdminTable>
             ) : (
               <AdminEmptyState
@@ -400,8 +417,7 @@ export function AdminEventsPage() {
 
             <SubmissionDetailsDrawer
               submission={selectedSubmission}
-              clubName={selectedSubmission?.clubName ?? ""}
-              isOpen={selectedSubmission !== null}
+              isOpen={Boolean(selectedSubmission)}
               onClose={() => {
                 const newParams = new URLSearchParams(searchParams.toString());
                 newParams.delete(QP.SUBMISSION_ID);
@@ -409,6 +425,7 @@ export function AdminEventsPage() {
               }}
               onApprove={submissionActions.handleApprove}
               onRejectClick={submissionActions.handleRejectClick}
+              isApproving={submissionActions.approvingId === selectedSubmission?.id}
             />
 
             <RejectSubmissionDialog

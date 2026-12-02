@@ -145,6 +145,7 @@ async fn an_event_submission_is_stored_then_published_once() {
     assert_eq!(created["status"], "pending");
     assert_eq!(created["school"], Value::Null);
     assert_eq!(created["club_name"], Value::Null);
+    assert_eq!(created["event_id"], Value::Null);
     assert_eq!(created["user_id"], submitter.to_string());
     assert_eq!(created["submitted_by_email"], "Student@uwaterloo.ca");
     // `model_dump(mode="json", exclude_none=True)`: no unset values, at any level.
@@ -188,6 +189,7 @@ async fn an_event_submission_is_stored_then_published_once() {
     assert_eq!(page["total"], 1, "{page}");
     assert_eq!(page["items"][0]["id"], id.as_str());
     assert_eq!(page["items"][0]["club_name"], found["club_name"]);
+    assert_eq!(page["items"][0]["event_id"], Value::Null);
 
     // Approving publishes the event with its dates, created by the reviewer.
     let (status, approved) = call(
@@ -207,6 +209,8 @@ async fn an_event_submission_is_stored_then_published_once() {
     assert_eq!(events[0].1, Some(admin));
     assert_eq!(events[0].2, found["club_name"].as_str().unwrap());
     assert_eq!(events[0].3, 2);
+    // The response links the event it published, so the admin can open it.
+    assert_eq!(approved["event_id"], json!(events[0].0));
 
     // The same decision again changes nothing; another decision is refused.
     let (status, again) = call(
@@ -219,6 +223,7 @@ async fn an_event_submission_is_stored_then_published_once() {
     .await;
     assert_eq!(status, StatusCode::OK, "{again}");
     assert_eq!(again["school"], "uwaterloo");
+    assert_eq!(again["event_id"], json!(events[0].0));
     let (status, refused) = call(
         &state,
         Method::PATCH,
@@ -324,6 +329,7 @@ async fn a_rejection_keeps_its_reason_and_writes_no_event() {
     .await;
     assert_eq!(status, StatusCode::OK, "{rejected}");
     assert_eq!(rejected["rejection_reason"], "Not a campus event");
+    assert_eq!(rejected["event_id"], Value::Null);
     assert!(events_titled(&db, &title).await.is_empty());
 }
 

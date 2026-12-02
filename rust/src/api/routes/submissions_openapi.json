@@ -972,6 +972,17 @@
             }
           ],
           "title": "Club Name"
+        },
+        "event_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Event Id"
         }
       },
       "type": "object",

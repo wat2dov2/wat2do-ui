@@ -8,6 +8,7 @@
  */
 
 import type { Club, Event, EventFormData } from "@/shared/types";
+import type { ApiEventCreate } from "@/shared/generated";
 import { buildEventOccurrence } from "@/shared/api/eventPayload";
 
 /** Stands in for the not-yet-saved event's id on the preview's occurrences. */
@@ -71,5 +72,65 @@ export function buildPreviewEvent({
     verified: club?.verified ?? base?.verified ?? false,
     cancelled: base?.cancelled ?? false,
     added_at: base?.added_at ?? now,
+  };
+}
+
+interface SubmittedPreviewEventOptions {
+  school: string | null | undefined;
+  /** The event as it was submitted, before anyone approved it. */
+  eventData: ApiEventCreate;
+  /** The submission's club, once loaded; its name stands in until then. */
+  club: Club | undefined;
+  clubName: string | null | undefined;
+  /** When it was submitted, shown where a published event shows when it was added. */
+  submittedAt: string;
+}
+
+/**
+ * The event a submission would publish, so a reviewer sees it as its event
+ * page will show it.
+ */
+export function buildSubmittedPreviewEvent({
+  school,
+  eventData,
+  club,
+  clubName,
+  submittedAt,
+}: SubmittedPreviewEventOptions): Event {
+  const id = PREVIEW_EVENT_ID;
+  return {
+    school: school ?? club?.school ?? "",
+    id,
+    title: eventData.title,
+    description: eventData.description ?? null,
+    location: eventData.location,
+    map_location: eventData.map_location ?? null,
+    occurrences: eventData.occurrences.map((occurrence, index) => ({
+      id: `preview-${index}`,
+      event_id: id,
+      created_at: submittedAt,
+      dtstart_utc: occurrence.dtstart_utc,
+      dtend_utc: occurrence.dtend_utc ?? null,
+      duration: occurrence.duration ?? null,
+      tz: occurrence.tz ?? null,
+    })),
+    price: eventData.price ?? null,
+    food: eventData.food ?? null,
+    registration: eventData.registration ?? false,
+    source_image_url: eventData.source_image_url ?? null,
+    source_url: eventData.source_url ?? null,
+    ig_handle: eventData.ig_handle ?? null,
+    category: eventData.category ?? null,
+    club: club?.club_name ?? clubName ?? null,
+    club_id: eventData.club_id,
+    club_logo_url: club?.logo_url ?? null,
+    club_type: club?.club_type ?? null,
+    verified: club?.verified ?? false,
+    cancelled: eventData.cancelled ?? false,
+    added_at: submittedAt,
+    // Only ingestion lists directory events, and only a featured event shows a drawn title.
+    is_directory_event: false,
+    featured: false,
+    title_svg: null,
   };
 }

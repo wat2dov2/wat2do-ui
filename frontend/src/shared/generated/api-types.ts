@@ -5203,6 +5203,8 @@ export interface components {
             };
             /** Club Name */
             club_name?: string | null;
+            /** Event Id */
+            event_id?: number | null;
         };
         /**
          * @description Where a submission stands in review.

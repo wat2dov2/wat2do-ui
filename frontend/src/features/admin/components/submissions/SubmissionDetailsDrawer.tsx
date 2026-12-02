@@ -1,4 +1,7 @@
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { ExternalLink } from "lucide-react";
 import {
   Drawer,
   DrawerContent,
@@ -7,19 +10,22 @@ import {
   DrawerTitle,
   DrawerFooter,
 } from "@/shared/ui/drawer";
-import { DrawerBody, Stack } from "@/shared/layout";
+import { DrawerBody, Section, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
+import { Inert } from "@/shared/ui/inert";
+import { Separator } from "@/shared/ui/separator";
 import { SUBMISSION_PENDING } from "@/shared/constants/statuses";
+import { queryKeys } from "@/shared/lib/queryKeys";
 import type { EventSubmission } from "@/shared/types";
-import { formatOccurrence } from "@/shared/utils/date";
-import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
-import { formatRelativeTime } from "@/shared/utils/relativeTime";
-import { translateFood } from "@/shared/utils/foodTranslation";
+import { getClubById } from "@/features/clubs";
+import { EventDetailsBody, buildSubmittedPreviewEvent } from "@/features/events";
+import { AdminStatusBadge } from "@/features/admin/components/shared/AdminStatusBadge";
+import { SubmittedFields } from "@/features/admin/components/submissions/SubmittedFields";
+import { submissionEventHref } from "@/features/admin/lib/submissionEvent";
 
 interface SubmissionDetailsDrawerProps {
-  submission: EventSubmission | null;
-  clubName: string;
+  submission: EventSubmission | null | undefined;
   isOpen: boolean;
   onClose: () => void;
   onApprove: (submission: EventSubmission) => void | Promise<void>;
@@ -27,121 +33,100 @@ interface SubmissionDetailsDrawerProps {
   isApproving?: boolean;
 }
 
+/**
+ * A submission as its event page will show it (the same layout the event
+ * drawer and page use, inert), then every value it holds, with the review
+ * actions; once approved, a link to the published event.
+ */
 export function SubmissionDetailsDrawer({
   submission,
-  clubName,
   isOpen,
   onClose,
   onApprove,
   onRejectClick,
   isApproving = false,
 }: SubmissionDetailsDrawerProps) {
-  const { t, i18n } = useTranslation();
-  const { getSchoolTimezone } = useSchoolDirectory();
+  const { t } = useTranslation();
+  const clubId = submission?.eventData.club_id ?? null;
+  const { data: club } = useQuery({
+    queryKey: queryKeys.clubs.detail(clubId ?? 0),
+    queryFn: () => getClubById(clubId!),
+    enabled: isOpen && clubId != null,
+  });
+  const previewEvent = useMemo(
+    () =>
+      submission
+        ? buildSubmittedPreviewEvent({
+            school: submission.school,
+            eventData: submission.eventData,
+            club,
+            clubName: submission.clubName,
+            submittedAt: submission.submittedAt,
+          })
+        : null,
+    [submission, club],
+  );
 
-  if (!submission) return null;
+  if (!submission || !previewEvent) return null;
+  const eventHref = submissionEventHref(submission);
+  const isPending = submission.status === SUBMISSION_PENDING;
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{t("admin.submissionDetails")}</DrawerTitle>
-          <DrawerDescription>
-            {t("admin.reviewSubmissionDetails")}
-          </DrawerDescription>
+      <DrawerContent size="detail">
+        <DrawerHeader className="text-left">
+          <Stack direction="horizontal" align="center" gap={2} wrap>
+            <DrawerTitle>{t("admin.submissionDetails")}</DrawerTitle>
+            <AdminStatusBadge status={submission.status} />
+          </Stack>
+          <DrawerDescription>{t("admin.reviewSubmissionDetails")}</DrawerDescription>
         </DrawerHeader>
 
+        <Separator />
+
         <DrawerBody>
-          <DetailRow label={t("events.eventTitle")} value={submission.eventData.title} />
-          <DetailRow label={t("events.club")} value={clubName} />
-          <DetailRow
-            label={t("forms.description")}
-            value={submission.eventData.description || t("common.noDescription")}
-          />
-          <div>
-            <h3 className="font-semibold text-sm text-foreground mb-1">
-              {t("forms.occurrences")}
-            </h3>
-            <div className="space-y-1">
-              {submission.eventData.occurrences.map((occurrence) => (
-                <p
-                  key={occurrence.dtstart_utc}
-                  className="text-sm text-muted-foreground"
-                >
-                  {formatOccurrence(occurrence, getSchoolTimezone(submission.school), i18n.language)}
-                </p>
-              ))}
-            </div>
-          </div>
-          <DetailRow label={t("filters.location")} value={submission.eventData.location} />
-          <DetailRow
-            label={t("filters.category")}
-            value={submission.eventData.category || t("common.none")}
-          />
-          <DetailRow label={t("filters.price")} value={`$${submission.eventData.price}`} />
-
-          {(submission.eventData.food ?? []).length > 0 && (
-            <div>
-              <h3 className="font-semibold text-sm text-foreground mb-1">
-                {t("forms.foodProvided")}
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {(submission.eventData.food ?? []).map((food) => (
-                  <span
-                    key={food}
-                    className="text-xs px-2 py-1 bg-warning/20 text-warning rounded-full"
-                  >
-                    {translateFood(food, t)}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <DetailRow
-            label={t("filters.registration")}
-            value={submission.eventData.registration ? t("common.yes") : t("common.no")}
-          />
-
-          <div className="border-t border-border pt-4">
-            <DetailRow label={t("admin.submittedBy")} value={submission.submittedBy} />
-            <p className="text-xs text-muted-foreground mt-1">
-              {formatRelativeTime(submission.submittedAt, t, { timeZone: getSchoolTimezone(submission.school), locale: i18n.language })}
-            </p>
-          </div>
-
+          <Section variant="divided" title={t("admin.eventPagePreview")}>
+            <Inert>
+              <EventDetailsBody event={previewEvent} school={submission.school} />
+            </Inert>
+          </Section>
+          <SubmittedFields submission={submission} />
         </DrawerBody>
-        {submission.status === SUBMISSION_PENDING && (
+
+        {(isPending || eventHref) && (
           <DrawerFooter>
             <Stack direction="horizontal" gap={2} justify="end">
-              <Button
-                variant="outline"
-                onClick={() => onRejectClick(submission)}
-                className="text-destructive hover:text-destructive hover:bg-surface-hover"
-                disabled={isApproving}
-              >
-                {t("admin.reject")}
-              </Button>
-              <LoadingButton
-                onClick={() => onApprove(submission)}
-                isLoading={isApproving}
-                loadingText={t("common.pleaseWait")}
-              >
-                {t("admin.approve")}
-              </LoadingButton>
+              {eventHref && (
+                <Button variant="outline" asChild>
+                  <a href={eventHref} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="size-4" />
+                    {t("admin.viewEvent")}
+                  </a>
+                </Button>
+              )}
+              {isPending && (
+                <>
+                  <Button
+                    variant="outline"
+                    onClick={() => onRejectClick(submission)}
+                    className="text-destructive hover:text-destructive hover:bg-surface-hover"
+                    disabled={isApproving}
+                  >
+                    {t("admin.reject")}
+                  </Button>
+                  <LoadingButton
+                    onClick={() => onApprove(submission)}
+                    isLoading={isApproving}
+                    loadingText={t("common.pleaseWait")}
+                  >
+                    {t("admin.approve")}
+                  </LoadingButton>
+                </>
+              )}
             </Stack>
           </DrawerFooter>
         )}
       </DrawerContent>
     </Drawer>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <h3 className="font-semibold text-sm text-foreground mb-1">{label}</h3>
-      <p className="text-sm text-muted-foreground">{value}</p>
-    </div>
   );
 }

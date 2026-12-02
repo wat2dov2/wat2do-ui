@@ -28,8 +28,14 @@ export interface EventSubmission {
   school?: string | null;
   id: string;
   eventData: ApiEventCreate;
+  /** The submitter's email, else their user id: who the table names. */
   submittedBy: string;
+  submittedByEmail: string | null;
+  userId: string | null;
   submittedAt: string;
+  reviewedAt: string | null;
   status: SubmissionStatus;
   rejectionReason?: string;
+  /** The event its approval published; null until then, or once that event is deleted. */
+  eventId: number | null;
 }

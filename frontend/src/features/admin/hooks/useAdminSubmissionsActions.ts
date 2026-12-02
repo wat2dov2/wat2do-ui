@@ -5,29 +5,43 @@ import { updateEventSubmission } from "@/features/admin/api/admin.api";
 import type { EventSubmission } from "@/shared/types";
 
 interface UseAdminSubmissionsActionsOptions {
-  onReviewed: (submissionId: string) => void;
+  /** A submission was rejected: its details have nothing left to act on. */
+  onRejected: (submissionId: string) => void;
 }
 
 export function useAdminSubmissionsActions({
-  onReviewed,
+  onRejected,
 }: UseAdminSubmissionsActionsOptions) {
+  const [approvingId, setApprovingId] = useState<string | null>(null);
   const [rejectSubmissionId, setRejectSubmissionId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const queryClient = useQueryClient();
 
+  // An approved submission's details stay open, now with the event it published to open.
   const handleApprove = useCallback(
     async (submission: EventSubmission) => {
+      setApprovingId(submission.id);
       try {
-        await updateEventSubmission(submission.id, "approved");
+        const reviewed = await updateEventSubmission(submission.id, "approved");
+        // A write's row carries no school or club name: keep what the details already show.
+        queryClient.setQueryData<EventSubmission>(
+          queryKeys.admin.submission(submission.id),
+          (shown) => ({
+            ...(shown ?? submission),
+            status: reviewed.status,
+            reviewedAt: reviewed.reviewedAt,
+            eventId: reviewed.eventId,
+          }),
+        );
         await queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
         await queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
       } catch (err) {
         console.error("Failed to approve submission:", err);
-        return;
+      } finally {
+        setApprovingId(null);
       }
-      onReviewed(submission.id);
     },
-    [queryClient, onReviewed],
+    [queryClient],
   );
 
   const handleRejectClick = useCallback((submission: EventSubmission) => {
@@ -48,12 +62,13 @@ export function useAdminSubmissionsActions({
       const rejectedId = rejectSubmissionId;
       setRejectSubmissionId(null);
       setRejectionReason("");
-      onReviewed(rejectedId);
+      onRejected(rejectedId);
     },
-    [rejectSubmissionId, rejectionReason, queryClient, onReviewed],
+    [rejectSubmissionId, rejectionReason, queryClient, onRejected],
   );
 
   return {
+    approvingId,
     rejectSubmissionId,
     setRejectSubmissionId,
     rejectionReason,

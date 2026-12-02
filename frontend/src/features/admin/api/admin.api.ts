@@ -84,10 +84,14 @@ function toEventSubmission(row: ApiSubmissionResponse): EventSubmission {
     school: row.school,
     id: row.id,
     eventData: row.event_data as ApiEventCreate,
-    submittedBy: row.submitted_by_email || row.user_id,
+    submittedBy: row.submitted_by_email || row.user_id || "",
+    submittedByEmail: row.submitted_by_email ?? null,
+    userId: row.user_id,
     submittedAt: row.submitted_at,
+    reviewedAt: row.reviewed_at ?? null,
     status: row.status as EventSubmission["status"],
     rejectionReason: row.rejection_reason ?? undefined,
+    eventId: row.event_id ?? null,
   };
 }
 
@@ -179,11 +183,12 @@ export async function updateEventSubmission(
   id: string,
   status: SubmissionStatus,
   rejectionReason?: string,
-): Promise<void> {
-  await api.patch(`/submissions/${id}`, {
+): Promise<EventSubmission> {
+  const row = await api.patch<ApiSubmissionResponse>(`/submissions/${id}`, {
     status,
     rejection_reason: rejectionReason ?? null,
   });
+  return toEventSubmission(row);
 }
 
 // ── Instagram Publishing API ───────────────────────────────────────
