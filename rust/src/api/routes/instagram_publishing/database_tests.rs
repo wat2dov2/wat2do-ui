@@ -178,12 +178,10 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         slide_ids(&saved),
         [third, first, second].map(|id| id as i32)
     );
-    assert!(
-        saved
-            .row
-            .caption
-            .starts_with("Our picks\n\n1. Pancake Breakfast")
-    );
+    assert!(saved.row.caption.starts_with(&format!(
+        "{}\nOur picks\n\n1. Pancake Breakfast",
+        crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
+    )));
     assert_eq!(saved.row.cover_body, "Three things");
     let stale = batches::update_batch(
         &db,
