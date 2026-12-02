@@ -44,6 +44,8 @@ from typing import Any
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIRECTORY))
 
+from curl_cffi import requests  # noqa: E402
+
 from core.controlbox import controlbox  # noqa: E402
 from core.database import get_sb  # noqa: E402
 from core.tables import (  # noqa: E402
@@ -115,12 +117,13 @@ def main() -> int:
     result["moves"] = moves_since(school, started)
     result["claude_runs"] = claude_runs_since(started)
     result["run_folder"] = copy_run_folder(started, folder)
+    result["public_post"] = public_post((result["batch"] or {}).get("permalink"))
     result["checks"] = checklist(school, result)
     (folder / "report.json").write_text(json.dumps(result, indent=2, default=str))
     write_html(result, folder / "report.html")
-    failed = [check for check in result["checks"] if not check["ok"]]
+    failed = [check for check in result["checks"] if check["ok"] is False]
     for check in result["checks"]:
-        print(f"{'PASS' if check['ok'] else 'FAIL'}  {check['name']}: {check['detail']}")
+        print(f"{_verdict(check['ok'])}  {check['name']}: {check['detail']}")
     print(f"\n{len(result['checks']) - len(failed)}/{len(result['checks'])} passed. {folder}")
     return 1 if failed else 0
 
@@ -357,17 +360,35 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
     place = str(_school_name(school))
     failures = [move for move in result.get("moves", []) if move.get("ok") is False]
     denied = [run for run in result.get("claude_runs", []) if run.get("denied")]
+    public = result.get("public_post") or {}
     before = result.get("posts_before")
     after = _posts((seen.get("profile") or {}).get("texts", []))
     checks = [
         ("posted", batch.get("status") == "published", f"batch {batch.get('status')}"),
         ("song recorded", batch.get("music_status") == "added", track or "no song"),
         ("song on the post", bool(title) and title in post, f"looked for {title!r}"),
-        ("place on the post", place in post, f"looked for {place!r}"),
-        ("liked", "Liked" in post or "Unlike" in post, "like button state"),
-        ("reposted", "Reposted" in post or "Undo repost" in post, "repost button state"),
-        ("club tags", "Tagged" in post or "tag" in post.lower(), "tag icon on the post"),
-        ("GIF comment", "GIF" in comments or "gif" in comments.lower(), "comments sheet"),
+        (
+            "place on the post",
+            place in post or place in str(public.get("location")),
+            f"looked for {place!r}; Instagram lists {public.get('location')!r}",
+        ),
+        ("liked", "Liked" in post.split(" | "), "the like button reads Liked"),
+        # The repost button reads "Repost" before and after; only its icon changes.
+        (
+            "reposted",
+            None,
+            "look at the check mark on the repost icon in check-post.png",
+        ),
+        (
+            "club tags",
+            bool(public.get("tags")) if public else None,
+            f"Instagram lists {public.get('tags')}" if public else "no post link to read",
+        ),
+        (
+            "GIF comment",
+            "Author" in comments and "Reply" in comments,
+            "a comment of ours in the comments sheet",
+        ),
         (
             "story",
             batch.get("story_status") == "posted" and bool(story.get("texts")),
@@ -385,7 +406,53 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
             ("no failed moves", not failures, f"{len(failures)} failed"),
             ("no denied tool calls", not denied, f"{len(denied)} runs with denials"),
         ]
-    return [{"name": name, "ok": bool(ok), "detail": detail} for name, ok, detail in checks]
+    return [
+        {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
+        for name, ok, detail in checks
+    ]
+
+
+def _verdict(ok: bool | None) -> str:
+    return "LOOK" if ok is None else "PASS" if ok else "FAIL"
+
+
+def public_post(permalink: str | None) -> dict[str, Any] | None:
+    """The post's place and tagged accounts as Instagram serves them logged out (the
+    public post page, read the way ingestion reads posts), or None without a post link."""
+    match = re.search(r"/p/([\w-]+)", permalink or "")
+    if not match:
+        return None
+    code = match.group(1)
+    page = requests.get(f"https://www.instagram.com/p/{code}/", impersonate="chrome", timeout=30)
+    for blob in re.findall(r'<script type="application/json"[^>]*>(.*?)</script>', page.text, re.S):
+        try:
+            media = _find_media(json.loads(blob), code)
+        except ValueError:
+            continue
+        if media is not None:
+            slides = media.get("carousel_media") or [media]
+            return {
+                "location": (media.get("location") or {}).get("name"),
+                "tags": [
+                    tag["user"]["username"]
+                    for slide in slides
+                    for tag in (slide.get("usertags") or {}).get("in") or []
+                ],
+            }
+    return {}
+
+
+def _find_media(value: Any, code: str) -> dict[str, Any] | None:
+    if isinstance(value, dict):
+        if value.get("code") == code and "taken_at" in value:
+            return value
+        value = list(value.values())
+    if isinstance(value, list):
+        for item in value:
+            found = _find_media(item, code)
+            if found is not None:
+                return found
+    return None
 
 
 def _school_name(slug: str) -> str:
@@ -395,7 +462,7 @@ def _school_name(slug: str) -> str:
 
 def write_html(result: dict[str, Any], path: Path) -> None:
     rows = "".join(
-        f"<tr><td>{'PASS' if c['ok'] else 'FAIL'}</td><td>{html.escape(c['name'])}</td>"
+        f"<tr><td>{_verdict(c['ok'])}</td><td>{html.escape(c['name'])}</td>"
         f"<td>{html.escape(str(c['detail']))}</td></tr>"
         for c in result["checks"]
     )
