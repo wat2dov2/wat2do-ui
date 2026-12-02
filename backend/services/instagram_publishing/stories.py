@@ -33,6 +33,8 @@ EMULATOR = controlbox.instagram_emulator
 STORY_PENDING = "pending"
 STORY_POSTED = "posted"
 STORY_FAILED = "failed"
+# What ``story_error`` holds from just before the first share until the shares are done.
+STARTED = "Stopped while sharing"
 # The blue "Featured" sticker on each story, in the school's language; drawn like the
 # slides' stickers by frontend/scripts/render-featured-story-sticker.mjs.
 _FEATURED_STICKERS = {
@@ -74,10 +76,10 @@ def share(device: EmulatorDevice, school: str, batch_id: str) -> Story:
     if device.free_data_megabytes() < EMULATOR.min_free_data_megabytes:
         raise EmulatorError("The emulator is low on storage; the story waits")
     urls = original_posts(batch_id)
-    record = school_service.get_school(school)
-    sticker = _FEATURED_STICKERS[record.language if record else "en"]
+    school_record = school_service.get_school(school)
+    sticker = featured_sticker(school_record.language if school_record else "en")
     # Recorded before the first share, so a worker stopped halfway never shares twice.
-    _record(batch_id, STORY_FAILED, "Stopped while sharing")
+    record(batch_id, STORY_FAILED, STARTED)
     failed = {}
     for url in urls:
         try:
@@ -87,8 +89,13 @@ def share(device: EmulatorDevice, school: str, batch_id: str) -> Story:
             failed[url] = str(exc)
             device.reset_app(android_user(school))
     story = Story(shared=len(urls) - len(failed), total=len(urls), failed=failed)
-    _record(batch_id, STORY_POSTED if story.shared else STORY_FAILED, story.error)
+    record(batch_id, STORY_POSTED if story.shared else STORY_FAILED, story.error)
     return story
+
+
+def featured_sticker(language: str) -> Path:
+    """The Featured sticker picture in the school's language (English for any other)."""
+    return _FEATURED_STICKERS.get(language, _FEATURED_STICKERS["en"])
 
 
 def original_posts(batch_id: str) -> list[str]:
@@ -112,7 +119,7 @@ def original_posts(batch_id: str) -> list[str]:
     return urls
 
 
-def _record(batch_id: str, status: str, error: str | None) -> None:
+def record(batch_id: str, status: str, error: str | None) -> None:
     # `updated_at` stays: the song's retries are timed from it.
     get_sb().table(INSTAGRAM_PUBLISH_BATCHES).update(
         {"story_status": status, "story_error": error}

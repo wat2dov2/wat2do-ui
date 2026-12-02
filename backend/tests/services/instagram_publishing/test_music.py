@@ -329,7 +329,7 @@ def test_only_the_first_try_comments_a_gif(monkeypatch, database):
 
 
 def test_no_fitting_scene_means_no_gif(monkeypatch):
-    monkeypatch.setattr(music, "_first_event", lambda batch_id: {"title": "AGM"})
+    monkeypatch.setattr(music, "first_event", lambda batch_id: {"title": "AGM"})
     monkeypatch.setattr(
         music, "run_agent", lambda prompt, **_: {"query": None, "reason": "no scene"}
     )
@@ -342,7 +342,7 @@ def test_the_scene_picker_sees_recent_searches_and_each_new_one_is_remembered(
     recent_path = tmp_path / "recent.json"
     recent_path.write_text('["cillian murphy sigh", "jim halpert stare"]')
     monkeypatch.setattr(music, "RECENT_GIFS_PATH", recent_path)
-    monkeypatch.setattr(music, "_first_event", lambda batch_id: {"title": "Trivia Night"})
+    monkeypatch.setattr(music, "first_event", lambda batch_id: {"title": "Trivia Night"})
     shown = []
 
     def agent(prompt, workdir, **_):

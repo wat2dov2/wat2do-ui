@@ -867,3 +867,141 @@ def test_a_correction_only_touches_the_senders_own_events(correction_setup):
 def test_a_correction_needs_something_to_fix(correction_setup):
     with pytest.raises(moves.MoveError, match="Nothing to fix"):
         moves.fix_event(object(), _fix())
+
+
+WAITING = {
+    "id": "b1",
+    "permalink": "https://www.instagram.com/p/ABCDEFGHIJK/",
+    "published_at": "2026-12-02T14:40:00+00:00",
+    "music_attempts": 0,
+}
+
+
+@pytest.fixture
+def carousel(monkeypatch):
+    """A carousel posted today, waiting for its song and its story; what gets recorded."""
+    state = SimpleNamespace(
+        waiting=dict(WAITING), story=dict(WAITING), started=None, songs=[], stories=[], gifs=[]
+    )
+    monkeypatch.setattr(moves, "_todays_draft", lambda: None)
+    monkeypatch.setattr(moves, "_waiting_carousel", lambda: state.waiting)
+    monkeypatch.setattr(moves, "_story_carousel", lambda: state.story)
+    monkeypatch.setattr(moves, "_story_started_carousel", lambda: state.started)
+    monkeypatch.setattr(moves.music, "song_order", lambda school: [f"song {n}" for n in range(12)])
+    monkeypatch.setattr(
+        moves.music,
+        "slide_tags",
+        lambda batch_id: [
+            moves.music.SlideTag(1, "tmuprevet"),
+            moves.music.SlideTag(3, "tmuchess"),
+        ],
+    )
+    monkeypatch.setattr(moves.music, "first_event", lambda batch_id: {"title": "Chess Night"})
+    monkeypatch.setattr(moves.music, "recent_gif_searches", lambda: ["cillian murphy sigh"])
+    monkeypatch.setattr(moves.music, "remember_gif_search", state.gifs.append)
+    monkeypatch.setattr(
+        moves.music,
+        "record",
+        lambda batch_id, status, tries, **kw: state.songs.append((batch_id, status, tries, kw)),
+    )
+    monkeypatch.setattr(
+        moves.stories, "original_posts", lambda batch_id: ["https://www.instagram.com/p/X/"]
+    )
+    monkeypatch.setattr(
+        moves.stories,
+        "record",
+        lambda batch_id, status, error: state.stories.append((batch_id, status, error)),
+    )
+    return state
+
+
+def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
+    plan = moves.status(None, SimpleNamespace())["carousel_plan"]
+    assert plan["permalink"] == WAITING["permalink"]
+    assert plan["song_due"] and plan["story_due"]
+    # The songs in play order, as many as a sitting tries.
+    assert plan["songs"] == [f"song {n}" for n in range(moves._PLANNED_SONGS)]
+    assert plan["place"] == "Toronto Metropolitan University"
+    # Slides count from 1 on screen; the cover is slide 1, so the first event is slide 2.
+    assert plan["slide_tags"] == [
+        {"slide": 2, "handle": "tmuprevet"},
+        {"slide": 4, "handle": "tmuchess"},
+    ]
+    assert plan["gif"]["first_event"] == {"title": "Chess Night"}
+    assert plan["story_posts"] == ["https://www.instagram.com/p/X/"]
+
+
+def test_a_retried_song_gets_no_second_gif_and_a_done_story_is_not_planned(carousel):
+    carousel.waiting["music_attempts"] = 1
+    carousel.story = None
+    plan = moves.status(None, SimpleNamespace())["carousel_plan"]
+    assert plan["gif"] is None and not plan["story_due"] and "story_posts" not in plan
+
+
+def test_status_plans_nothing_without_a_posted_carousel(carousel):
+    carousel.waiting = carousel.story = None
+    assert moves.status(None, SimpleNamespace())["carousel_plan"] is None
+
+
+def _record(argv):
+    return moves.record_move(None, moves.parser().parse_args(["record", *argv]))
+
+
+def test_record_song_keeps_the_track_for_the_rotation(carousel):
+    result = _record(["song", "--track", "Dope by BTS"])
+    assert result["status"] == "added"
+    assert carousel.songs == [("b1", "added", 1, {"track": "Dope by BTS"})]
+
+
+def test_record_song_not_found_gives_the_song_up_and_a_failure_retries(carousel):
+    _record(["song", "--not-found"])
+    _record(["song", "--failed", "the edit screen never saved"])
+    assert [(status, tries) for _, status, tries, _ in carousel.songs] == [
+        ("failed", 1),
+        ("pending", 1),
+    ]
+    carousel.waiting["music_attempts"] = moves.PUBLISHING.music_attempts - 1
+    assert _record(["song", "--failed", "again"])["status"] == "failed"
+
+
+def test_record_song_needs_a_waiting_carousel_and_an_outcome(carousel):
+    with pytest.raises(moves.MoveError, match="--track"):
+        _record(["song"])
+    carousel.waiting = None
+    with pytest.raises(moves.MoveError, match="waiting for its song"):
+        _record(["song", "--track", "Dope by BTS"])
+
+
+def test_record_gif_remembers_the_search(carousel):
+    _record(["gif", "--query", "cillian murphy sigh"])
+    assert carousel.gifs == ["cillian murphy sigh"]
+
+
+def test_story_shares_are_recorded_as_started_before_the_first_share(carousel):
+    with pytest.raises(moves.MoveError, match="--started"):
+        _record(["stories", "--shared", "2", "--of", "3"])
+    assert _record(["stories", "--started"])["batch_id"] == "b1"
+    carousel.started = dict(WAITING)
+    _record(["stories", "--shared", "2", "--of", "3", "--failed", "X: no Share button"])
+    assert carousel.stories == [
+        ("b1", "failed", "Stopped while sharing"),
+        ("b1", "posted", "2 of 3 posts shared. Not shared: X: no Share button"),
+    ]
+
+
+def test_all_stories_shared_records_no_error_and_none_shared_fails(carousel):
+    carousel.started = dict(WAITING)
+    _record(["stories", "--shared", "3", "--of", "3"])
+    _record(["stories", "--shared", "0", "--of", "3", "--failed", "offline"])
+    assert [(status, error) for _, status, error in carousel.stories] == [
+        ("posted", None),
+        ("failed", "0 of 3 posts shared. Not shared: offline"),
+    ]
+
+
+def test_sticker_puts_the_schools_featured_sticker_in_the_gallery(monkeypatch):
+    put = []
+    device = SimpleNamespace(put_photo=lambda user, path: put.append((user, path.name)) or "x.png")
+    monkeypatch.setattr(moves, "user", lambda: 3)
+    assert moves.sticker(device, SimpleNamespace()) == {"gallery_photo": "x.png"}
+    assert put == [(3, "featured_sticker_en.png")]

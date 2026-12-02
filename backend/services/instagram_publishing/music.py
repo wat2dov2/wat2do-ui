@@ -160,6 +160,13 @@ def _played_tracks(school: str) -> list[str]:
     return [row["music_track"] for row in rows if row.get("music_track")]
 
 
+def song_order(school: str) -> list[str]:
+    """The school's songs in the order a carousel tries them: what ``finish`` tries, and
+    what the sitting agent is told to try by hand (``ig status``)."""
+    playable = _songs_for(school, list_songs())
+    return play_order(playable, _played_tracks(school)) if playable else []
+
+
 def finish(device: EmulatorDevice, batch: dict[str, Any]) -> str:
     """Like, repost, comment, tag and set the song of the posted ``batch`` (its ``id``,
     ``permalink``, ``published_at``, ``music_attempts`` and ``school``); the outcome.
@@ -167,10 +174,9 @@ def finish(device: EmulatorDevice, batch: dict[str, Any]) -> str:
     The sitting holds the emulator on the school's account. A failed try counts, and
     the carousel's song is given up after the control box's ``music_attempts`` tries.
     """
-    playable = _songs_for(batch["school"], list_songs())
-    if not playable:
+    songs = song_order(batch["school"])
+    if not songs:
         return "no_songs"
-    songs = play_order(playable, _played_tracks(batch["school"]))
     attempts = int(batch["music_attempts"]) + 1
     # Only the first try comments, so a retry never posts a second GIF.
     gif = _gif_scene(batch["id"]) if attempts == 1 and _CONTROL.gif_comments else None
@@ -181,21 +187,21 @@ def finish(device: EmulatorDevice, batch: dict[str, Any]) -> str:
             device, batch["school"], batch["permalink"], songs, choose_track, gif, place, clubs
         )
     except SongNotFound as exc:
-        _record(batch["id"], INSTAGRAM_MUSIC_FAILED, attempts, error=str(exc))
+        record(batch["id"], INSTAGRAM_MUSIC_FAILED, attempts, error=str(exc))
         return INSTAGRAM_MUSIC_FAILED
     except ClaudeLimited as exc:
         # No song can be picked until Claude's usage limit resets. The try still counts,
         # so the GIF is never commented twice, but it never gives the carousel up.
         log.warning("Adding music to Instagram batch %s waits: %s", batch["id"], exc)
-        _record(batch["id"], INSTAGRAM_MUSIC_PENDING, attempts, error=str(exc)[:500])
+        record(batch["id"], INSTAGRAM_MUSIC_PENDING, attempts, error=str(exc)[:500])
         return INSTAGRAM_MUSIC_PENDING
     except Exception as exc:
         log.exception("Adding music to Instagram batch %s failed", batch["id"])
         final = attempts >= _CONTROL.music_attempts
         status = INSTAGRAM_MUSIC_FAILED if final else INSTAGRAM_MUSIC_PENDING
-        _record(batch["id"], status, attempts, error=str(exc)[:500])
+        record(batch["id"], status, attempts, error=str(exc)[:500])
         return status
-    _record(batch["id"], INSTAGRAM_MUSIC_ADDED, attempts, track=added.track)
+    record(batch["id"], INSTAGRAM_MUSIC_ADDED, attempts, track=added.track)
     return INSTAGRAM_MUSIC_ADDED
 
 
@@ -213,10 +219,10 @@ def gif_comment(batch_id: str) -> GifComment | None:
     """The GIF search for the carousel: a nonchalant, worn-out moment from a movie or
     show, none used lately, or None for an event too serious for one."""
     try:
-        event = _first_event(batch_id)
+        event = first_event(batch_id)
         if event is None:
             return None
-        recent = _recent_gif_searches()
+        recent = recent_gif_searches()
         workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
         try:
             (Path(workdir) / "event.json").write_text(json.dumps(event, ensure_ascii=False))
@@ -243,12 +249,19 @@ def gif_comment(batch_id: str) -> GifComment | None:
     return GifComment(query, lambda screenshot, boxes: pick_gif(event, query, screenshot, boxes))
 
 
-def _recent_gif_searches() -> list[str]:
+def recent_gif_searches() -> list[str]:
     try:
         searches = json.loads(RECENT_GIFS_PATH.read_text())
     except (OSError, ValueError):
         return []
     return [str(search) for search in searches][-_CONTROL.gif_recent_searches :]
+
+
+def remember_gif_search(query: str) -> None:
+    """Keep a GIF search the sitting agent used, so the next carousels pick other scenes."""
+    query = " ".join(query.split())[:60]
+    if query:
+        _remember_gif_search(recent_gif_searches(), query)
 
 
 def _remember_gif_search(recent: list[str], query: str) -> None:
@@ -302,7 +315,7 @@ def pick_gif(
     return index if isinstance(index, int) and 0 <= index < len(boxes) else None
 
 
-def _first_event(batch_id: str) -> dict[str, Any] | None:
+def first_event(batch_id: str) -> dict[str, Any] | None:
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_ITEMS)
@@ -415,7 +428,7 @@ def _ask_index(prompt: str, job: str, file_name: str, choices: Sequence[str]) ->
     return index if isinstance(index, int) and 0 <= index < len(choices) else None
 
 
-def _record(
+def record(
     batch_id: str,
     status: str,
     attempts: int,

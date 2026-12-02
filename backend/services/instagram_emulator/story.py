@@ -54,7 +54,9 @@ _ON_STORY = labels("Sticker. Touch and hold to reposition")
 # hanging over both edges. The sticker's pill is ~300 px wide on the 1080 px screen, so
 # it stops short of the screen's right edge.
 _STICKER_FROM_CORNER = (-70, 10)
-_STICKER_TOLERANCE = 60
+# Instagram keeps a sticker about 70 px below the post's top edge (2026-11-26 to 12-02:
+# 32 shares stopped "+0, +72 px" from the corner after six drags and were never posted).
+_STICKER_TOLERANCE = 80
 # A drag towards the screen's right edge can stop short of the corner, or not move the
 # sticker at all; the next one starts where it stopped.
 _DRAGS = 6

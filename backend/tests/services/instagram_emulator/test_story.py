@@ -178,6 +178,26 @@ def test_the_featured_sticker_goes_on_the_post_corner_before_posting(screens) ->
     assert device.drags == [((270, 905, 810, 1271), (902, 524))]
 
 
+def test_a_sticker_instagram_keeps_72_px_below_the_corner_is_shared(screens) -> None:
+    # 2026-11-26 to 12-02: 32 shares stopped "+0, +72 px" from the corner and were dropped.
+    added = Node(PLACED, "", (270, 905, 810, 1271))
+    lower = Node(PLACED, "", (632, 413, 1080, 779))
+    device = screens(
+        HOME,
+        POST_PAGE,
+        SHARE_SHEET,
+        _editor(),
+        STICKER_TRAY,
+        GALLERY,
+        _editor(added),
+        _editor(lower),
+        POST_PAGE,
+    )
+    module.share_to_story(device, "uwaterloo", POST, sticker=Path("featured_sticker_en.png"))
+    assert len(device.drags) == 1
+    assert device.taps[-1] == "Your story"
+
+
 def test_a_sticker_left_short_of_the_corner_is_dragged_again_from_where_it_stopped(
     screens,
 ) -> None:

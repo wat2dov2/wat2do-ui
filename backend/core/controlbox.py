@@ -1585,6 +1585,10 @@ class InstagramSessionsControl(_ControlModel):
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     claude_config_dir: str = Field(pattern=r"^~?/[A-Za-z0-9._/-]+$")
     sitting_timeout_minutes: int = Field(ge=10, le=240)
+    # The sitting agent drives the emulator itself from screenshots (Tony, 2026-12-02), so
+    # it may take this many turns and spend this many dollars.
+    sitting_max_turns: int = Field(ge=5, le=1000)
+    sitting_max_budget_usd: float = Field(gt=0, le=100)
     # A sitting that breaks off is tried again, up to this many sittings a day; Claude's
     # usage limit instead pauses every sitting this long.
     sitting_attempts: int = Field(ge=1, le=5)

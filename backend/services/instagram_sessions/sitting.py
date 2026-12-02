@@ -13,10 +13,18 @@ due. Direct messages are otherwise not part of it: the notification agent
 posted outside a sitting (the admin's Publish button) brings its school's sitting
 forward to do the same after the post.
 
-Claude works only through the ``ig`` command (``moves.py``), on the emulator the worker
-holds for the whole sitting, on the second Claude login so a sitting never spends the
-login ingestion runs on. Each move logs its own start and end, so every step of every
-sitting can be traced afterwards.
+Claude drives the emulator itself (Tony, 2026-12-02: every emulator agent "raw,
+unrestricted"): raw ``adb`` (the ``adb`` next to ``ig``, always on the emulator the worker
+holds for the whole sitting) for taps, swipes and paced typing, and ``ig shot`` screenshots
+it reads. The ``ig`` command (``moves.py``) keeps only what the emulator cannot do: today's
+plan from the database (``ig status``), the post itself through Instagram's API
+(``ig post``), the Featured sticker put into the gallery (``ig sticker``), and the records
+the rest of Wat2Do reads (``ig record``: the song, the GIF search, the story shares). The
+older do-it-all moves (``ig finish``, ``ig stories``) stay as a fallback. It runs on the
+second Claude login so a sitting never spends the login ingestion runs on. Each ``ig``
+move logs its own start and end. A sitting that ends without recording a song for its
+posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
+retried forever.
 """
 
 from __future__ import annotations
@@ -31,7 +39,11 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from core.constants import INSTAGRAM_BATCH_PUBLISHED, INSTAGRAM_MUSIC_PENDING
+from core.constants import (
+    INSTAGRAM_BATCH_PUBLISHED,
+    INSTAGRAM_MUSIC_FAILED,
+    INSTAGRAM_MUSIC_PENDING,
+)
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.prompts import render_prompt
@@ -39,7 +51,8 @@ from core.tables import INSTAGRAM_ACCOUNT_SNAPSHOTS, INSTAGRAM_PUBLISH_BATCHES
 from services import school_service
 from services.claude_code import ClaudeCodeError, ClaudeLimited, claude_environment, run_agent
 from services.instagram_accounts import school_account_username
-from services.instagram_emulator.device import EmulatorDevice
+from services.instagram_emulator.device import EmulatorDevice, adb_path
+from services.instagram_publishing import music
 
 log = logging.getLogger(__name__)
 
@@ -95,6 +108,7 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
     account; the screen reader is let go so the moves can start their own."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     device.release_screen()
+    waiting_before = _song_waiting(school)
     workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
     os.chmod(workdir, 0o700)
     try:
@@ -104,9 +118,11 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
             workdir=workdir,
             model=CONTROL.model,
             tools=("Bash", "Read"),
-            allowed_tools=("Bash(ig:*)", "Read(./**)"),
+            allowed_tools=("Bash(ig:*)", "Bash(adb:*)", "Read(./**)"),
             schema=REPORT_SCHEMA,
             timeout=CONTROL.sitting_timeout_minutes * 60,
+            max_turns=CONTROL.sitting_max_turns,
+            max_budget_usd=CONTROL.sitting_max_budget_usd,
             env=_environment(school, workdir),
         )
     except ClaudeLimited as exc:
@@ -118,6 +134,7 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
         log.error("Sitting for %s did not finish: %s", school, exc)
         report = {"problems": f"The sitting did not finish: {exc}"}
         _log_report(school, report)
+        _count_unrecorded_song(school, waiting_before)
         # A sitting that broke off is tried again, at most `sitting_attempts` times a day.
         if _tried(school, moment.date()) >= CONTROL.sitting_attempts:
             _mark_sat(school, moment.date())
@@ -126,7 +143,58 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
         shutil.rmtree(workdir, ignore_errors=True)
     _mark_sat(school, moment.date())
     _log_report(school, report)
+    _count_unrecorded_song(school, waiting_before)
     return report
+
+
+def _song_waiting(school: str) -> tuple[str, int] | None:
+    """The school's newest posted carousel still waiting for its song: its id and tries."""
+    try:
+        school_id = school_service.get_school_id(school)
+        if school_id is None:
+            return None
+        oldest = datetime.now(timezone.utc) - timedelta(hours=PUBLISHING.music_max_age_hours)
+        rows = (
+            get_sb()
+            .table(INSTAGRAM_PUBLISH_BATCHES)
+            .select("id,music_attempts")
+            .eq("school_id", school_id)
+            .eq("batch_kind", "events")
+            .eq("status", INSTAGRAM_BATCH_PUBLISHED)
+            .eq("music_status", INSTAGRAM_MUSIC_PENDING)
+            .gte("published_at", oldest.isoformat())
+            .order("published_at", desc=True)
+            .limit(1)
+            .execute()
+        ).data or []
+    except Exception:
+        log.warning("Could not read %s's carousel waiting for its song", school, exc_info=True)
+        return None
+    return (str(rows[0]["id"]), int(rows[0]["music_attempts"] or 0)) if rows else None
+
+
+def _count_unrecorded_song(school: str, before: tuple[str, int] | None) -> None:
+    """Count a try for a carousel the sitting left waiting for its song without running
+    ``ig record song``, so a sitting that never gets to it does not bring the school
+    back every ``music_retry_minutes`` for two days; the last try gives the song up."""
+    after = _song_waiting(school)
+    if after is None:
+        return
+    batch_id, attempts = after
+    tried_before = before[1] if before is not None and before[0] == batch_id else 0
+    if attempts > tried_before:
+        return
+    tries = attempts + 1
+    final = tries >= PUBLISHING.music_attempts
+    try:
+        music.record(
+            batch_id,
+            INSTAGRAM_MUSIC_FAILED if final else INSTAGRAM_MUSIC_PENDING,
+            tries,
+            error="The sitting ended without recording a song",
+        )
+    except Exception:
+        log.warning("Could not count the song try of %s's carousel", school, exc_info=True)
 
 
 def _environment(school: str, workdir: str) -> dict[str, str]:
@@ -141,6 +209,10 @@ def _environment(school: str, workdir: str) -> dict[str, str]:
             "BASH_DEFAULT_TIMEOUT_MS": str(CONTROL.move_timeout_minutes * 60_000),
             # The worker holds the emulator for the whole sitting, so moves never wait on it.
             "WAT2DO_EMULATOR_HELD": "1",
+            # The `adb` next to `ig`: the agent looks, taps, swipes and types on the
+            # emulator itself (Tony, 2026-12-02).
+            "WAT2DO_ADB": adb_path(),
+            "WAT2DO_ADB_SERIAL": EMULATOR.serial,
         }
     )
     return environment

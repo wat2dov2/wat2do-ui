@@ -1,7 +1,9 @@
 """`ig`: the moves a Claude sitting makes on the emulator, one command per move.
 
-A sitting (``sitting.py``) runs Claude Code with only this command on its PATH. Every
-move works on the sitting's own school account (``WAT2DO_SITTING_SCHOOL``), on the
+A sitting (``sitting.py``) runs Claude Code with this command and raw ``adb`` on its
+PATH: since 2026-12-02 the agent does the visible work by hand, and ``ig`` keeps the
+plan (``ig status``), the API post, the gallery sticker and the records (``ig record``).
+Every move works on the sitting's own school account (``WAT2DO_SITTING_SCHOOL``), on the
 emulator the worker already holds for it (``WAT2DO_EMULATOR_HELD``), and prints one
 JSON object. Each move appends when it started and ended and how it went to the day's
 sitting log, never a message's text.
@@ -37,7 +39,12 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from core.constants import INSTAGRAM_BATCH_PUBLISHED, INSTAGRAM_MUSIC_PENDING
+from core.constants import (
+    INSTAGRAM_BATCH_PUBLISHED,
+    INSTAGRAM_MUSIC_ADDED,
+    INSTAGRAM_MUSIC_FAILED,
+    INSTAGRAM_MUSIC_PENDING,
+)
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.tables import (
@@ -133,8 +140,22 @@ _ACTING = frozenset(
 _MESSAGING = frozenset({"reply", "claim"})
 # Moves that only read what is on the device, or never touch it.
 _READING = frozenset(
-    {"status", "inbox", "read", "latest", "left-out", "screen", "shot", "milestones", "comments"}
+    {
+        "status",
+        "inbox",
+        "read",
+        "latest",
+        "left-out",
+        "screen",
+        "shot",
+        "milestones",
+        "comments",
+        "sticker",
+        "record",
+    }
 )
+# How many songs ``ig status`` gives the sitting agent to try, in play order.
+_PLANNED_SONGS = 8
 # How many of the account's newest posts ``ig comments`` reads.
 _COMMENTED_POSTS = 3
 # Tries at liking and reposting a boosted post, each from a fresh open of the app.
@@ -172,18 +193,137 @@ def user() -> int:
 
 
 def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Today's draft and the carousel waiting for its follow-up, if any."""
+    """Today's draft, the posted carousel waiting for its follow-up, if any, and the plan
+    for doing that follow-up by hand (``_plan``)."""
     record = school_service.get_school(school())
     draft = _todays_draft()
     waiting = _waiting_carousel()
+    story = _story_carousel()
     return {
         "school": school(),
         "school_name": record.name if record else school(),
         "account": school_account_username(school()),
+        "language": record.language if record else "en",
         "todays_draft": draft,
         "posted_carousel_waiting": waiting,
         "minimum_slides": PUBLISHING.minimum_event_slides,
+        "carousel_plan": _plan(waiting or story, record, song=waiting is not None, story=story),
     }
+
+
+def _plan(
+    batch: dict[str, Any] | None,
+    record: Any,
+    *,
+    song: bool,
+    story: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """What the sitting agent needs to finish a posted carousel by hand (Tony,
+    2026-12-02): its link, the songs in play order, the place, each slide's club, the first
+    event for the GIF and the GIF searches used lately, and the posts to share to the
+    story. Only what is still due is given: ``song_due`` (song, place, tags, like, repost,
+    GIF) and ``story_due``."""
+    if batch is None:
+        return None
+    story_due = story is not None and story["id"] == batch["id"]
+    plan: dict[str, Any] = {
+        "batch_id": batch["id"],
+        "permalink": batch["permalink"],
+        "published_at": batch["published_at"],
+        "song_due": song,
+        "story_due": story_due,
+    }
+    if song:
+        plan.update(
+            song_attempts_so_far=int(batch.get("music_attempts") or 0),
+            songs=music.song_order(school())[:_PLANNED_SONGS],
+            place=record.name if record else school(),
+            slide_tags=[
+                {"slide": tag.slide + 1, "handle": tag.handle}
+                for tag in music.slide_tags(batch["id"])
+            ],
+            gif=(
+                {
+                    "first_event": music.first_event(batch["id"]),
+                    "recent_searches": music.recent_gif_searches(),
+                }
+                if int(batch.get("music_attempts") or 0) == 0 and PUBLISHING.gif_comments
+                else None
+            ),
+        )
+    if story_due:
+        plan["story_posts"] = stories.original_posts(batch["id"])
+    return plan
+
+
+def sticker(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Put the school's Featured sticker in the gallery as its newest photo, so it is the
+    first one the story editor's photo sticker picker shows."""
+    record = school_service.get_school(school())
+    name = device.put_photo(user(), stories.featured_sticker(record.language if record else "en"))
+    return {"gallery_photo": name}
+
+
+def record_move(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
+    """Record what the agent did by hand on the posted carousel, as the canned moves did,
+    so autopublish, stats, the song rotation and the next carousels keep working."""
+    if args.kind == "song":
+        return _record_song(args)
+    if args.kind == "gif":
+        if not args.query:
+            raise MoveError("Give the GIPHY search with --query")
+        music.remember_gif_search(args.query)
+        return {"recorded": "gif", "query": args.query}
+    return _record_stories(args)
+
+
+def _record_song(args: argparse.Namespace) -> dict[str, Any]:
+    batch = _waiting_carousel()
+    if batch is None:
+        raise MoveError("No posted carousel of this school is waiting for its song")
+    tries = int(batch.get("music_attempts") or 0) + 1
+    if args.track:
+        music.record(batch["id"], INSTAGRAM_MUSIC_ADDED, tries, track=args.track[:200])
+        return {"recorded": "song", "status": INSTAGRAM_MUSIC_ADDED, "track": args.track}
+    if args.not_found:
+        # Instagram had none of the songs: trying again would find none either.
+        status = INSTAGRAM_MUSIC_FAILED
+        error = "Instagram had none of the songs"
+    elif args.failed:
+        status = (
+            INSTAGRAM_MUSIC_FAILED
+            if tries >= PUBLISHING.music_attempts
+            else INSTAGRAM_MUSIC_PENDING
+        )
+        error = args.failed[:500]
+    else:
+        raise MoveError("Give --track, --not-found or --failed")
+    music.record(batch["id"], status, tries, error=error)
+    return {"recorded": "song", "status": status, "tries": tries}
+
+
+def _record_stories(args: argparse.Namespace) -> dict[str, Any]:
+    if args.started:
+        batch = _story_carousel()
+        if batch is None:
+            raise MoveError("No posted carousel of this school is waiting for its story")
+        # Recorded before the first share, so a sitting stopped halfway never shares twice.
+        stories.record(batch["id"], stories.STORY_FAILED, stories.STARTED)
+        return {"recorded": "stories started", "batch_id": batch["id"]}
+    if args.shared is None or args.of is None:
+        raise MoveError("Give --started before the first share, or --shared N --of M after")
+    batch = _story_started_carousel()
+    if batch is None:
+        raise MoveError("Run `ig record stories --started` before the first share")
+    shared = max(0, min(args.shared, args.of))
+    failed = (args.failed or "").strip()[:1500]
+    error = None
+    if shared < args.of or failed:
+        error = f"{shared} of {args.of} posts shared." + (
+            f" Not shared: {failed}" if failed else ""
+        )
+    stories.record(batch["id"], stories.STORY_POSTED if shared else stories.STORY_FAILED, error)
+    return {"recorded": "stories", "shared": shared, "of": args.of}
 
 
 def post(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -1014,7 +1154,7 @@ def _batches(**filters: str) -> list[dict[str, Any]]:
         .table(INSTAGRAM_PUBLISH_BATCHES)
         .select(
             "id,status,permalink,published_at,updated_at,music_status,music_attempts,"
-            "music_track,story_status"
+            "music_track,story_status,story_error"
         )
         .eq("school_id", _school_id())
         .eq("batch_kind", "events")
@@ -1082,6 +1222,20 @@ def _story_carousel() -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
+def _story_started_carousel() -> dict[str, Any] | None:
+    """The newest posted carousel whose story shares the agent started by hand."""
+    oldest = datetime.now(timezone.utc) - timedelta(hours=PUBLISHING.story_max_age_hours)
+    rows = [
+        row
+        for row in _batches(status=INSTAGRAM_BATCH_PUBLISHED)
+        if row.get("story_status") == stories.STORY_FAILED
+        and row.get("story_error") == stories.STARTED
+        and row.get("published_at")
+        and datetime.fromisoformat(row["published_at"]) >= oldest
+    ]
+    return rows[0] if rows else None
+
+
 def _log(entry: dict[str, Any]) -> None:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     path = LOG_DIR / f"{_today()}.jsonl"
@@ -1096,6 +1250,8 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
     "post": post,
     "finish": finish,
     "stories": share_stories,
+    "sticker": sticker,
+    "record": record_move,
     "milestones": milestone_report,
     "milestone-story": milestone_story,
     "inbox": inbox,
@@ -1125,6 +1281,8 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
 _LOGGED_RESULTS = frozenset(
     {
         "post",
+        "sticker",
+        "record",
         "finish",
         "stories",
         "milestones",
@@ -1190,6 +1348,16 @@ def parser() -> argparse.ArgumentParser:
     where.add_argument("--label")
     where.add_argument("--at")
     commands.add_parser("scroll").add_argument("direction", choices=("up", "down"))
+    commands.add_parser("sticker")
+    keep = commands.add_parser("record")
+    keep.add_argument("kind", choices=("song", "gif", "stories"))
+    keep.add_argument("--track", help="song: the track set, as Instagram lists it")
+    keep.add_argument("--not-found", action="store_true", help="song: Instagram had none")
+    keep.add_argument("--failed", help="song: why it could not be set; stories: what failed")
+    keep.add_argument("--query", help="gif: the GIPHY search used")
+    keep.add_argument("--started", action="store_true", help="stories: before the first share")
+    keep.add_argument("--shared", type=int, help="stories: how many posts were shared")
+    keep.add_argument("--of", type=int, help="stories: how many posts there were")
     return parse
 
 

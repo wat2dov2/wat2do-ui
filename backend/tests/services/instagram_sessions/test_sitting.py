@@ -31,6 +31,7 @@ def state(monkeypatch, tmp_path):
     monkeypatch.setattr(sitting, "_waiting_carousels", lambda moment: list(tables["waiting"]))
     monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
     return tables
 
 
@@ -120,8 +121,12 @@ def test_a_sitting_runs_claude_with_only_the_ig_command_on_the_second_login(monk
     assert "{{" not in seen["prompt"]
     assert device.released
     assert seen["tools"] == ("Bash", "Read")
-    assert seen["allowed_tools"] == ("Bash(ig:*)", "Read(./**)")
+    # The agent drives the emulator itself with raw adb (Tony, 2026-12-02).
+    assert seen["allowed_tools"] == ("Bash(ig:*)", "Bash(adb:*)", "Read(./**)")
+    assert seen["max_turns"] == sitting.CONTROL.sitting_max_turns
+    assert seen["max_budget_usd"] == sitting.CONTROL.sitting_max_budget_usd
     env = seen["env"]
+    assert env["WAT2DO_ADB_SERIAL"] == sitting.EMULATOR.serial and env["WAT2DO_ADB"]
     assert env["WAT2DO_SITTING_SCHOOL"] == "uwo"
     assert env["WAT2DO_EMULATOR_HELD"] == "1"
     assert env["PATH"].startswith(str(sitting.HERE))
@@ -196,3 +201,45 @@ def test_a_sitting_that_breaks_off_is_tried_again_then_given_up(monkeypatch, sta
         report = sitting.run(_Device(), "uwo", MORNING)
         assert "did not finish" in report["problems"]
     assert "uwo" not in sitting.due(MORNING)
+
+
+@pytest.fixture
+def song_tries(monkeypatch):
+    """The school's carousel waiting for its song, as each read finds it; records kept."""
+    reads: list = []
+    recorded: list = []
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: reads.pop(0))
+    monkeypatch.setattr(
+        sitting.music,
+        "record",
+        lambda batch_id, status, attempts, **kw: recorded.append((batch_id, status, attempts, kw)),
+    )
+    return SimpleNamespace(reads=reads, recorded=recorded)
+
+
+def test_a_sitting_that_recorded_no_song_still_counts_a_try(song_tries):
+    song_tries.reads.append(("b1", 1))
+    sitting._count_unrecorded_song("uwo", ("b1", 1))
+    assert song_tries.recorded == [
+        ("b1", "pending", 2, {"error": "The sitting ended without recording a song"})
+    ]
+
+
+def test_a_carousel_posted_in_the_sitting_without_a_song_counts_its_first_try(song_tries):
+    song_tries.reads.append(("new", 0))
+    sitting._count_unrecorded_song("uwo", None)
+    assert [(batch, attempts) for batch, _, attempts, _ in song_tries.recorded] == [("new", 1)]
+
+
+def test_the_last_unrecorded_try_gives_the_song_up(song_tries):
+    last = sitting.PUBLISHING.music_attempts - 1
+    song_tries.reads.append(("b1", last))
+    sitting._count_unrecorded_song("uwo", ("b1", last))
+    assert song_tries.recorded[0][1] == "failed"
+
+
+def test_a_recorded_song_try_or_a_set_song_is_left_alone(song_tries):
+    song_tries.reads.extend([("b1", 2), None])
+    sitting._count_unrecorded_song("uwo", ("b1", 1))
+    sitting._count_unrecorded_song("uwo", ("b1", 1))
+    assert song_tries.recorded == []
