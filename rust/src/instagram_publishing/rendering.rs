@@ -18,6 +18,11 @@ use crate::settings::Settings;
 use crate::storage::Storage;
 
 const MAX_RENDERED_IMAGE_BYTES: usize = 15 * 1024 * 1024;
+/// Tries a slide this many times when the route fails on its side (a 5xx, or no answer):
+/// the route fetches each poster from media storage, and one connect timeout there
+/// failed uwo's whole carousel (2026-12-01).
+const RENDER_ATTEMPTS: usize = 3;
+const RENDER_RETRY_DELAY: Duration = Duration::from_secs(3);
 /// A drawn slide: where it is stored.
 #[derive(Debug)]
 pub struct Rendered {
@@ -29,6 +34,7 @@ pub struct Renderer<'a> {
     url: String,
     secret: String,
     timeout: Duration,
+    retry_delay: Duration,
     storage: &'a Storage,
 }
 
@@ -38,6 +44,7 @@ impl<'a> Renderer<'a> {
             url: settings.instagram_slide_render_url.clone(),
             secret: settings.instagram_slide_render_secret.clone(),
             timeout: Duration::from_secs_f64(settings.instagram_slide_render_timeout_seconds),
+            retry_delay: RENDER_RETRY_DELAY,
             storage,
         }
     }
@@ -110,18 +117,27 @@ impl<'a> Renderer<'a> {
             .deflate(false)
             .brotli(false)
             .build()?;
-        let mut request = client
-            .post(&self.url)
-            .header("Accept", "image/jpeg")
-            .header("Content-Type", "application/json")
-            .body(httpx_json(slide));
-        if !self.secret.is_empty() {
-            request = request.bearer_auth(&self.secret);
-        }
-        let response = request
-            .send()
-            .await
-            .map_err(|error| anyhow!("{}", error.without_uri()))?;
+        let mut attempt = 1;
+        let response = loop {
+            let mut request = client
+                .post(&self.url)
+                .header("Accept", "image/jpeg")
+                .header("Content-Type", "application/json")
+                .body(httpx_json(slide));
+            if !self.secret.is_empty() {
+                request = request.bearer_auth(&self.secret);
+            }
+            let failure = match request.send().await {
+                Ok(response) if !response.status().is_server_error() => break response,
+                Ok(response) => status_error(response.status().as_u16(), &self.url, None),
+                Err(error) => error.without_uri().to_string(),
+            };
+            if attempt >= RENDER_ATTEMPTS {
+                bail!(failure);
+            }
+            attempt += 1;
+            tokio::time::sleep(self.retry_delay).await;
+        };
         let status = response.status();
         if !status.is_success() {
             let location = response
@@ -207,6 +223,7 @@ mod tests {
             url: url.to_owned(),
             secret: "shared-secret".into(),
             timeout: Duration::from_secs(5),
+            retry_delay: Duration::ZERO,
             storage,
         }
     }
@@ -290,6 +307,27 @@ mod tests {
         assert_eq!(requests[1].json()["events"][0]["id"], 3);
         assert_eq!(requests[1].json()["batch_kind"], "employers_on_campus");
         assert_eq!(requests[2].json()["batch_kind"], "employers_on_campus");
+    }
+
+    #[tokio::test]
+    async fn a_server_error_is_tried_again() {
+        let calls = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = calls.clone();
+        let site = serve(move |_| {
+            if seen.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
+                (500, "text/plain", b"fetch failed".to_vec())
+            } else {
+                (200, "image/jpeg", vec![0xff, 0xd8])
+            }
+        })
+        .await;
+        let (storage, _) = recording::storage("media", "https://media.test");
+        let jpeg = renderer(&site.url, &storage)
+            .render(&event(1))
+            .await
+            .unwrap();
+        assert_eq!(jpeg, vec![0xff, 0xd8]);
+        assert_eq!(site.recorded().len(), 2);
     }
 
     #[tokio::test]
