@@ -1025,3 +1025,24 @@ def test_the_api_post_refuses_while_a_draft_is_prepared_for_posting_by_hand(monk
     monkeypatch.setattr(moves.hand_post, "prepared", lambda school: {"batch_id": "b1"})
     with pytest.raises(moves.MoveError, match="ig release"):
         moves.post(None, SimpleNamespace())
+
+
+def test_prepare_adds_the_songs_place_and_tags_to_set_in_the_composer(carousel, monkeypatch):
+    monkeypatch.setattr(
+        moves.hand_post,
+        "prepare",
+        lambda device, user, school, folder: {"status": "prepared", "batch_id": "b2"},
+    )
+    monkeypatch.setattr(moves, "user", lambda: 3)
+    prepared = moves.prepare(None, SimpleNamespace())
+    assert prepared["batch_id"] == "b2" and prepared["place"] == "Toronto Metropolitan University"
+    assert prepared["slide_tags"][0] == {"slide": 2, "handle": "tmuprevet"}
+    assert len(prepared["songs"]) == moves._PLANNED_SONGS
+
+
+def test_a_draft_that_was_not_prepared_gets_no_plan(monkeypatch):
+    monkeypatch.setattr(
+        moves.hand_post, "prepare", lambda device, user, school, folder: {"status": "none"}
+    )
+    monkeypatch.setattr(moves, "user", lambda: 3)
+    assert moves.prepare(None, SimpleNamespace()) == {"status": "none"}

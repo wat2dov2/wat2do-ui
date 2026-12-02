@@ -233,12 +233,7 @@ def _plan(
     if song:
         plan.update(
             song_attempts_so_far=int(batch.get("music_attempts") or 0),
-            songs=music.song_order(school())[:_PLANNED_SONGS],
-            place=record.name if record else school(),
-            slide_tags=[
-                {"slide": tag.slide + 1, "handle": tag.handle}
-                for tag in music.slide_tags(batch["id"])
-            ],
+            **_tagging_plan(batch["id"], record),
             gif=(
                 {
                     "first_event": music.first_event(batch["id"]),
@@ -251,6 +246,19 @@ def _plan(
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
     return plan
+
+
+def _tagging_plan(batch_id: str, record: Any) -> dict[str, Any]:
+    """The songs to try in play order, the place to search for and each slide's club
+    (slides count from 1, the cover being slide 1): set in the composer when the agent
+    posts by hand, or in an edit of a carousel posted otherwise."""
+    return {
+        "songs": music.song_order(school())[:_PLANNED_SONGS],
+        "place": record.name if record else school(),
+        "slide_tags": [
+            {"slide": tag.slide + 1, "handle": tag.handle} for tag in music.slide_tags(batch_id)
+        ],
+    }
 
 
 def sticker(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -335,8 +343,12 @@ def post(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
 
 def prepare(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     """Claim today's draft for posting by hand: its slides drawn, saved in the sitting's
-    folder and put in the gallery, cover first."""
-    return hand_post.prepare(device, user(), school(), Path(os.environ["WAT2DO_SITTING_DIR"]))
+    folder and put in the gallery, cover first, with the songs, place and club tags to
+    set in the composer."""
+    prepared = hand_post.prepare(device, user(), school(), Path(os.environ["WAT2DO_SITTING_DIR"]))
+    if prepared.get("status") != "prepared":
+        return prepared
+    return {**prepared, **_tagging_plan(prepared["batch_id"], school_service.get_school(school()))}
 
 
 def caption(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
