@@ -12,7 +12,6 @@ import {
 import { eventFeedQueryOptions, useCurrentTime } from "@/features/events";
 import { positionDirectoryQueryOptions } from "@/features/positions";
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/ui/dialog";
 import { LazyImage } from "@/shared/ui/lazy-image";
 
@@ -73,7 +72,8 @@ interface SignupPromptDialogProps {
 /**
  * The dismissible sign-up popup: what an account opens at the school, its
  * posters and how many events and positions it has, over the sign-in card.
- * The close button, Escape, a press outside and "Not now" all dismiss it. It
+ * The close button, Escape and a press outside dismiss it (no "Not now" button,
+ * Tony 2026-12-02). It
  * waits for those feeds (cached by the page in most cases) so it never changes
  * size once open.
  */
@@ -115,9 +115,6 @@ export function SignupPromptDialog({ onSettled }: SignupPromptDialogProps) {
         <AuthCard heading={heading} description={t("auth.signupPrompt.description")} media={media}>
           <GoogleSignInButton onSignedIn={signedIn} />
           <EmailOtpForm className="mt-4" focusOnMount={false} onAuthenticated={signedIn} />
-          <Button type="button" variant="ghost" className="mt-2 w-full" onClick={() => onSettled(false)}>
-            {t("auth.signupPrompt.notNow")}
-          </Button>
         </AuthCard>
       </DialogContent>
     </Dialog>
