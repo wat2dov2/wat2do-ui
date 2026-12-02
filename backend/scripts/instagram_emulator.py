@@ -55,6 +55,7 @@ from services.instagram_emulator.device import (  # noqa: E402
 )
 
 LAUNCH_AGENT_LABEL = "io.wat2do.instagram-emulator"
+_BOOT_POLL_SECONDS = 5
 
 
 def launch_agent_payload() -> dict[str, Any]:
@@ -84,11 +85,14 @@ def run() -> None:
             answered_at = time.monotonic()
             reason = offline.check(device) or spin.check(device)
             if reason:
-                # Waits until no job holds the emulator, so none is cut off mid-step.
+                # Waits until no job holds the emulator, so none is cut off mid-step, and
+                # holds it until the new one has booted: on 2026-12-02 the lock was let go
+                # before the boot, and 13 queued notification runs each took it and failed
+                # on "device not found" within 80 s.
                 with exclusive():
                     log_restart(reason)
                     stop(device, emulator)
-                emulator = None
+                    emulator = boot(device)
                 answered_at = time.monotonic()
         elif emulator is None and not device.is_online():
             # The emulator runs as this process's child until it exits.
@@ -103,6 +107,21 @@ def run() -> None:
             emulator = None
             answered_at = time.monotonic()
         time.sleep(CONTROL.keep_alive_check_seconds)
+
+
+def boot(device: EmulatorDevice) -> subprocess.Popen[bytes]:
+    """Start a fresh emulator and wait, at most ``restart_timeout_seconds``, until
+    Android's first user runs unlocked, so the job that takes the lock next finds it
+    ready. A boot slower than that is left to the next checks."""
+    emulator = subprocess.Popen(
+        emulator_command(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    deadline = time.monotonic() + CONTROL.restart_timeout_seconds
+    while time.monotonic() < deadline and emulator.poll() is None:
+        if device.booted() and device.system_ready():
+            break
+        time.sleep(_BOOT_POLL_SECONDS)
+    return emulator
 
 
 def stop(device: EmulatorDevice, emulator: subprocess.Popen[bytes] | None) -> None:

@@ -25,6 +25,19 @@ class _Device:
         self.android_busy = android_busy
         self._busy = 0.0
         self._total = 0
+        # Whether a fresh boot is ready, poll by poll; ready once these run out. Each
+        # poll is also noted in ``boot_log`` (a restart test's ``held``), when given.
+        self.ready = iter(())
+        self.boot_log = None
+
+    def booted(self):
+        return True
+
+    def system_ready(self):
+        ready = next(self.ready, True)
+        if self.boot_log is not None:
+            self.boot_log.append("ready" if ready else "booting")
+        return ready
 
     def answers(self):
         return next(self._answers)
@@ -172,6 +185,31 @@ def test_qemu_spinning_while_android_idles_is_restarted_under_the_lock(monkeypat
     assert held == ["held", "released"]
     (line,) = clock.read_text().splitlines()
     assert "qemu used 550% CPU while Android used 50% for 15 min" in line
+
+
+def test_a_restart_holds_the_lock_until_the_new_emulator_has_booted(monkeypatch, clock, held):
+    # 2026-12-02: the lock was let go before the boot, and 13 queued notification runs
+    # each took it and failed on "device not found".
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=5.5))
+    monkeypatch.setattr(keep_alive, "_running", lambda pid: False)
+    device = _Device([True] * (_spin_checks() + 1))
+    device.ready = iter([False, False, True])
+    device.boot_log = held
+    started = _run(monkeypatch, device)
+    assert device.commands == [("emu", "kill")]
+    assert len(started) == 1
+    assert held == ["held", "booting", "booting", "ready", "released"]
+
+
+def test_a_boot_that_never_gets_ready_lets_the_lock_go_after_the_timeout(monkeypatch, clock, held):
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=5.5))
+    monkeypatch.setattr(keep_alive, "_running", lambda pid: False)
+    device = _Device([True] * (_spin_checks() + 1))
+    device.ready = itertools.repeat(False)
+    device.boot_log = held
+    _run(monkeypatch, device)
+    polls = keep_alive.CONTROL.restart_timeout_seconds // keep_alive._BOOT_POLL_SECONDS
+    assert held == ["held", *["booting"] * polls, "released"]
 
 
 def _offline_checks():
