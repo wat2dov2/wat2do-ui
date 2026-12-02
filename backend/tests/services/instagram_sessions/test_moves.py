@@ -1046,3 +1046,157 @@ def test_a_draft_that_was_not_prepared_gets_no_plan(monkeypatch):
     )
     monkeypatch.setattr(moves, "user", lambda: 3)
     assert moves.prepare(None, SimpleNamespace()) == {"status": "none"}
+
+
+# --- ig claim-url: the link an unclaimed club gets when it asks for a share -------------
+
+
+@pytest.fixture
+def claim_page(monkeypatch):
+    """The public claim page's API, answering for every token what ``shown`` holds."""
+    page = SimpleNamespace(
+        shown={"club_id": 41, "club_name": "TMU Pre-Vet Club", "school": "tmu"},
+        status=200,
+        asked=[],
+    )
+
+    def get(url, timeout):
+        page.asked.append(url)
+        return SimpleNamespace(status_code=page.status, json=lambda: page.shown)
+
+    monkeypatch.setattr(moves.httpx, "get", get)
+    return page
+
+
+def _claim_url(username):
+    return moves.claim_url(object(), SimpleNamespace(username=username))
+
+
+def test_claim_url_gives_the_matching_clubs_own_link(database, claim_page):
+    assert _claim_url("@TMUPreVet") == {
+        "club": "TMU Pre-Vet Club",
+        "handle": "tmuprevet",
+        "status": "unclaimed",
+        "url": f"https://tmu.wat2do.io/claim/{TOKEN}",
+    }
+    assert claim_page.asked == [f"https://tmu.wat2do.io/api/clubs/claim-links/{TOKEN}"]
+    assert database.inserted == []
+
+
+def test_claim_url_makes_a_lead_only_for_the_matching_club(database, claim_page):
+    database.tables["outreach_leads"][:] = []
+    assert _claim_url("tmuprevet")["url"] == "https://tmu.wat2do.io/claim/new-token"
+    assert database.inserted == [
+        {"club_id": 41, "notes": "Claim link for a DM share request.", "claim_token": "new-token"}
+    ]
+
+
+@pytest.mark.parametrize(
+    "username",
+    [
+        # Only the exact account: a longer or shorter handle is another club.
+        "tmuprevetclub",
+        "prevet",
+        "",
+    ],
+)
+def test_claim_url_refuses_an_account_no_club_has(database, claim_page, username):
+    database.tables["clubs"].append(
+        {"id": 42, "school_id": 7, "club_name": "Pre-Vet Club", "ig": "prevetclub"}
+    )
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url(username)
+    assert refused.value.status == "no_club"
+    assert claim_page.asked == [] and database.inserted == []
+
+
+def test_claim_url_refuses_two_clubs_with_the_same_account(database, claim_page):
+    database.tables["clubs"].append(
+        {"id": 42, "school_id": 7, "club_name": "Pre-Vet Society", "ig": "tmuprevet"}
+    )
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url("tmuprevet")
+    assert refused.value.status == "unverified"
+
+
+@pytest.mark.parametrize("claimed_by", ["owner", "member"])
+def test_claim_url_refuses_a_claimed_club(database, claim_page, claimed_by):
+    if claimed_by == "owner":
+        database.tables["clubs"][0]["created_by"] = "user-1"
+    else:
+        database.tables["club_members"].append({"club_id": 41})
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url("tmuprevet")
+    assert refused.value.status == "claimed"
+    assert claim_page.asked == []
+
+
+def test_claim_url_refuses_a_left_out_club(database, claim_page):
+    database.tables["instagram_excluded_clubs"].append({"ig_handle": "tmuprevet"})
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url("tmuprevet")
+    assert refused.value.status == "left_out"
+
+
+def test_claim_url_refuses_a_club_that_said_no_to_outreach(database, claim_page):
+    database.tables["outreach_leads"][1]["status"] = "not_interested"
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url("tmuprevet")
+    assert refused.value.status == "left_out"
+
+
+@pytest.mark.parametrize(
+    "shown, status",
+    [
+        # The token hands over another club, or the same name at another school.
+        ({"club_id": 99, "club_name": "Chess Club", "school": "tmu"}, 200),
+        ({"club_id": 41, "club_name": "TMU Pre-Vet Club", "school": "uwaterloo"}, 200),
+        # Claimed meanwhile, or the page is down.
+        ({"detail": "This claim link is invalid"}, 404),
+        (None, 503),
+    ],
+)
+def test_claim_url_refuses_a_link_the_claim_page_does_not_confirm(
+    database, claim_page, shown, status
+):
+    claim_page.shown, claim_page.status = shown, status
+    with pytest.raises(moves.ClaimUrlRefused) as refused:
+        _claim_url("tmuprevet")
+    assert refused.value.status == "unverified"
+
+
+def test_claim_url_prints_why_it_gave_no_link(database, claim_page, monkeypatch, capsys):
+    database.tables["clubs"][0]["created_by"] = "user-1"
+    monkeypatch.setattr(moves, "EmulatorDevice", lambda: object())
+    assert moves.main(["claim-url", "tmuprevet"]) == 1
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["status"] == "claimed"
+    logged = (moves.LOG_DIR / f"{moves._today()}.jsonl").read_text()
+    assert "claim/" not in logged
+
+
+@pytest.mark.parametrize(
+    "text, ok",
+    [
+        (f"Hey! Claim your club here:\nhttps://tmu.wat2do.io/claim/{TOKEN}", True),
+        # A typo, a dropped character, the link not on its own line, or a second link.
+        (f"Hey! Claim your club here:\nhttps://tmu.wat2do.io/claim/{TOKEN[:-1]}", False),
+        (f"Hey! Claim your club here: https://tmu.wat2do.io/claim/{TOKEN}", False),
+        (f"See wat2do.io\nhttps://tmu.wat2do.io/claim/{TOKEN}", False),
+        (f"https://tmu.wat2do.io/claim/{TOKEN}", False),
+    ],
+)
+def test_composer_checks_the_claim_link_is_the_last_line(text, ok):
+    field = Node(
+        text=text, description="", resource_id="row_thread_composer_edittext", bounds=(0, 0, 1, 1)
+    )
+    header = Node(
+        text="TMU Pre-Vet Club", description="", resource_id="header_title", bounds=(0, 0, 1, 1)
+    )
+    device = SimpleNamespace(
+        screen=lambda: [header, field],
+        find=lambda pattern, nodes: next(n for n in nodes if n.labelled(pattern)),
+    )
+    shown = moves.composer(device, SimpleNamespace(url=f"https://tmu.wat2do.io/claim/{TOKEN}"))
+    assert shown["url_ok"] is ok
+    assert shown["thread_header"] == "TMU Pre-Vet Club"

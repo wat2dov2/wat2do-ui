@@ -12,7 +12,9 @@ The notification agent (``notification.py``) uses the same command for one DM, m
 or comment at a time: its moves reply, react with a heart, boost a shared post, accept a
 request, mute an account that asked to be left out, and send the claim-link message
 (``ig claim``) to a club that asked us to repost or feature its post (Tony, 2026-11-24),
-at most once to each club. Every move that others can see waits a random pause first,
+at most once to each club. ``ig claim-url`` gives the claim link the agent types by hand
+when an unclaimed club asks us to share its post (Tony, 2026-12-02: we only share posts
+for clubs onboarding to Wat2Do). Every move that others can see waits a random pause first,
 stays within its daily cap per account, works only in the thread it names, refuses a
 thread whose sender asked to be left out, and stops at any challenge Instagram shows,
 which pauses the account (``notification.pause``). With ``WAT2DO_NOTIFICATION_DRY_RUN``
@@ -37,6 +39,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
+
+import httpx
 
 from core.constants import (
     INSTAGRAM_BATCH_PUBLISHED,
@@ -141,6 +145,8 @@ _READING = frozenset(
         "read",
         "latest",
         "left-out",
+        "claim-url",
+        "composer",
         "screen",
         "shot",
         "milestones",
@@ -161,6 +167,16 @@ _LOG_DAYS = 2
 
 class MoveError(RuntimeError):
     """The move refused or failed; its message is printed for Claude to read."""
+
+
+class ClaimUrlRefused(MoveError):
+    """``ig claim-url`` gives no link; ``status`` says why, for the agent to act on:
+    ``claimed`` (share as usual), ``left_out`` (nothing at all), ``no_club`` or
+    ``unverified`` (no link is sent)."""
+
+    def __init__(self, status: str, message: str) -> None:
+        super().__init__(message)
+        self.status = status
 
 
 @dataclass(frozen=True)
@@ -958,6 +974,121 @@ def claim_target(handle: str) -> ClaimTarget:
     )
 
 
+_COMPOSER = re.compile(r"^row_thread_composer_edittext$")
+# Outreach lead statuses of a club that said no to us: it never gets a claim link.
+_SAID_NO = frozenset({"not_interested", "dismissed"})
+_CLAIM_LINK_CHECK_SECONDS = 15
+
+
+def claim_url(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
+    """The claim link of the club behind ``username``, the thread's sender, for the agent
+    to type on its own line when that club asks us to share its post (Tony, 2026-12-02:
+    we only share posts for clubs onboarding to Wat2Do).
+
+    Weeks ago wrong clubs' links went out, so the link is only given when this school
+    lists exactly one club under that very account, nobody manages it yet, it never
+    asked to be left out or said no to outreach, and the public claim page's API names
+    that same club at this school for the token. A club with no open outreach lead gets
+    one (its token), as ``claim_target`` does; no other club's lead is ever made.
+    """
+    wanted = plain_handle(args.username)
+    if not wanted:
+        raise ClaimUrlRefused("no_club", "Give the sender's Instagram username")
+    clubs = (
+        get_sb()
+        .table(CLUBS)
+        .select("id,club_name,ig,created_by")
+        .eq("school_id", _school_id())
+        # Any case, with or without "@"; the exact handle is checked below.
+        .ilike("ig", f"%{wanted}")
+        .execute()
+    ).data or []
+    matches = [c for c in clubs if plain_handle(c.get("ig")) == wanted]
+    if not matches:
+        raise ClaimUrlRefused(
+            "no_club", f"No club at this school has the Instagram account {wanted}"
+        )
+    if len(matches) > 1:
+        raise ClaimUrlRefused(
+            "unverified", f"{len(matches)} clubs at this school have the account {wanted}"
+        )
+    club = matches[0]
+    try:
+        refuse_if_excluded(wanted)
+    except LeftOut as exc:
+        raise ClaimUrlRefused("left_out", str(exc)) from exc
+    members = (
+        get_sb().table(CLUB_MEMBERS).select("club_id").eq("club_id", club["id"]).limit(1).execute()
+    ).data
+    if club.get("created_by") or members:
+        raise ClaimUrlRefused("claimed", "This club already has an owner on Wat2Do")
+    leads = (
+        get_sb()
+        .table(OUTREACH_LEADS)
+        .select("claim_token,status")
+        .eq("club_id", club["id"])
+        .execute()
+    ).data or []
+    if any(lead.get("status") in _SAID_NO for lead in leads):
+        raise ClaimUrlRefused("left_out", "This club said no to our outreach; send it nothing")
+    lead = next((lead for lead in leads if lead.get("status") != "claimed"), None)
+    if lead is None:
+        lead = (
+            get_sb()
+            .table(OUTREACH_LEADS)
+            .insert({"club_id": club["id"], "notes": "Claim link for a DM share request."})
+            .execute()
+        ).data[0]
+    token = str(lead["claim_token"])
+    _check_claim_link(token, club)
+    return {
+        "club": club["club_name"],
+        "handle": wanted,
+        "status": "unclaimed",
+        "url": f"https://{school()}.wat2do.io/claim/{token}",
+    }
+
+
+def composer(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
+    """The open thread's unsent text in full (``ig shot`` cuts texts at 120 characters),
+    and with ``--url`` whether its last line is exactly that link, the only link in it:
+    the check before a claim-link reply is sent."""
+    nodes = device.screen()
+    field = device.find(_COMPOSER, nodes)
+    if field is None:
+        raise MoveError("No message field is on screen; open the thread first")
+    header = next((n.text for n in nodes if n.resource_id == "header_title"), "")
+    text = field.text
+    shown: dict[str, Any] = {"thread_header": header, "text": text}
+    if args.url:
+        lines = [line.strip() for line in text.strip().splitlines()]
+        shown["url_ok"] = (
+            len(lines) > 1
+            and lines[-1] == args.url
+            and len(_ADDRESS.findall(text)) == 1
+            and len(CLAIM_LINK.findall(text)) == 1
+        )
+    return shown
+
+
+def _check_claim_link(token: str, club: dict[str, Any]) -> None:
+    """Refuse unless the live claim page would hand over ``club`` at this school."""
+    api = f"https://{school()}.wat2do.io/api/clubs/claim-links/{token}"
+    try:
+        response = httpx.get(api, timeout=_CLAIM_LINK_CHECK_SECONDS)
+        shown = response.json() if response.status_code == 200 else None
+    except (httpx.HTTPError, ValueError):
+        shown = None
+    if not isinstance(shown, dict) or (
+        shown.get("club_id"),
+        shown.get("club_name"),
+        shown.get("school"),
+    ) != (club["id"], club["club_name"], school()):
+        raise ClaimUrlRefused(
+            "unverified", "The claim page does not show this club at this school; send no link"
+        )
+
+
 def _reader(device: EmulatorDevice, thread: str) -> ThreadReader:
     return ThreadReader(device, school(), thread, lambda: open_row(device, user(), thread))
 
@@ -1276,6 +1407,8 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
     "inbox": inbox,
     "read": read,
     "claim": claim,
+    "claim-url": claim_url,
+    "composer": composer,
     "share": share,
     "feature": feature,
     "correction": correction,
@@ -1361,6 +1494,8 @@ def parser() -> argparse.ArgumentParser:
     send = commands.add_parser("claim")
     send.add_argument("thread")
     send.add_argument("username")
+    commands.add_parser("claim-url").add_argument("username")
+    commands.add_parser("composer").add_argument("--url")
     for name in ("share", "feature", "boost"):
         action = commands.add_parser(name)
         action.add_argument("thread")
@@ -1413,6 +1548,8 @@ def main(argv: list[str] | None = None) -> int:
         code = 0
     except (MoveError, EmulatorError, hand_post.HandPostError) as exc:
         result = {"error": str(exc)}
+        if isinstance(exc, ClaimUrlRefused):
+            result["status"] = exc.status
         entry.update(ok=False, error=str(exc)[:200])
         code = 1
     entry["ended"] = datetime.now(timezone.utc).isoformat()
@@ -1467,6 +1604,11 @@ def _dry_run(args: argparse.Namespace, recording: Path) -> dict[str, Any]:
         return {"posts": recorded.get("posts", [])}
     if args.move == "find-event":
         return {"club": recorded.get("club", ""), "events": recorded.get("events", [])}
+    if args.move == "claim-url":
+        return recorded.get("claim_url") or {
+            "error": "No club has that account",
+            "status": "no_club",
+        }
     if args.move == "reply" and safe_reply(args.text) is None:
         return {"error": "Refused: the reply is not safe to send"}
     if args.move in ("boost", "share", "feature"):
