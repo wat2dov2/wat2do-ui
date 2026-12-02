@@ -5,10 +5,10 @@
 #
 # Every input others could see as a bot pattern waits a random human pause first, in code,
 # so no prompt can rush it (Tony, 2026-12-02, after wat2do.umich got "Confirm you're
-# human"): taps, swipes and key presses 0.8 to 2.6 s, typed text 0.15 to 0.6 s per chunk.
+# human"): taps, swipes and key presses 0.8 to 2.6 s, typed text 0.225 to 0.9 s per chunk (raised 50%, Tony 12-02).
 # Reads (screencap, uiautomator, dumpsys, ls) never wait.
 case " $* " in
-  *" input text "*) low=150; high=600 ;;
+  *" input text "*) low=225; high=900 ;;
   *" input "*) low=800; high=2600 ;;
   *) low=0; high=0 ;;
 esac

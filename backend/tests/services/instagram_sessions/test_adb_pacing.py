@@ -24,7 +24,7 @@ def test_taps_and_swipes_wait_a_human_pause_first(tmp_path):
 
 def test_typed_text_waits_a_shorter_pause(tmp_path):
     wait, said = _timed(tmp_path, "shell", "input", "text", "hi")
-    assert 0.1 <= wait <= 1.2
+    assert 0.2 <= wait <= 1.5
     assert said == "-s emulator-5554 shell input text hi"
 
 

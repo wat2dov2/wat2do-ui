@@ -44,7 +44,7 @@ _GALLERY_GAP_SECONDS = 1.1
 _USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 _DOWNLOAD_TIMEOUT_SECONDS = 60
 # Between two lines of the caption, as a person pausing.
-CAPTION_PAUSE_SECONDS = (0.3, 1.2)
+CAPTION_PAUSE_SECONDS = (0.45, 1.8)  # raised 50% (Tony, 2026-12-02)
 
 
 class HandPostError(RuntimeError):
