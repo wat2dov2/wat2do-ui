@@ -3,7 +3,7 @@
 From the control box's start time each morning, every school account gets one sitting
 a day, schools with a carousel to post first, the biggest wat2do audience first (Tony
 2026-11-29: TMU, UTSC and UTSG before the rest). Claude Code takes the emulator on that
-account and does everything in one go (``instagram_sessions/prompt.md`` in the local prompts
+account and does everything in one go (``instagram_sessions/sitting_prompt.md`` in the local prompts
 folder): it posts the day's carousel,
 likes and reposts it, sets its song, place and club tags, comments a GIF, shares
 each event's original post to the story, posts a thank-you story when the account just
@@ -227,7 +227,7 @@ def _prompt(school: str, moment: datetime) -> str:
         "today": moment.strftime("%A, %B %-d, %Y"),
         "minimum_slides": str(PUBLISHING.minimum_event_slides),
     }
-    return render_prompt("instagram_sessions/prompt.md", values)
+    return render_prompt("instagram_sessions/sitting_prompt.md", values)
 
 
 def _waiting_carousels(moment: datetime) -> list[str]:
