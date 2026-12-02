@@ -974,9 +974,56 @@ def test_record_song_needs_a_waiting_carousel_and_an_outcome(carousel):
         _record(["song", "--track", "Dope by BTS"])
 
 
-def test_record_gif_remembers_the_search(carousel):
-    _record(["gif", "--query", "cillian murphy sigh"])
+def _comments_sheet(*row):
+    """The comments sheet with one comment row: its username, time and Author label."""
+    nodes = [Node("Comments", "", (400, 850, 680, 900), "title_text_view")]
+    x = 200
+    for text in row:
+        nodes.append(Node(text, "", (x, 950, x + 150, 1000)))
+        x += 160
+    return SimpleNamespace(screen=lambda: nodes)
+
+
+def _record_on(device, argv):
+    return moves.record_move(device, moves.parser().parse_args(["record", *argv]))
+
+
+def test_record_gif_posted_needs_our_fresh_comment_on_screen(carousel):
+    """2026-12-02: usask's sitting recorded its GIF search after GIPHY found nothing, and
+    the record read as a GIF that was never posted."""
+    ours = _comments_sheet("wat2do.tmu", "2 seconds ago", "Author")
+    result = _record_on(ours, ["gif", "--query", "cillian murphy sigh", "--posted"])
+    assert result["posted"] and result["seen"] == "wat2do.tmu 2 seconds ago Author"
     assert carousel.gifs == ["cillian murphy sigh"]
+    for screen in (
+        _comments_sheet("No comments yet"),
+        _comments_sheet("wat2do.tmu", "25 minutes ago", "Author"),
+        _comments_sheet("someclub", "2 seconds ago"),
+        SimpleNamespace(screen=lambda: [Node("wat2do.tmu", "", (0, 0, 1, 1))]),
+    ):
+        with pytest.raises(moves.MoveError, match="No comment of ours"):
+            _record_on(screen, ["gif", "--query", "bill murray sigh", "--posted"])
+    assert carousel.gifs == ["cillian murphy sigh"]
+
+
+def test_record_gif_none_keeps_the_search_and_why(carousel):
+    result = _record(["gif", "--query", "keanu reeves sigh", "--none", "GIPHY had no results"])
+    assert result == {
+        "recorded": "gif",
+        "query": "keanu reeves sigh",
+        "posted": False,
+        "why": "GIPHY had no results",
+    }
+    assert carousel.gifs == ["keanu reeves sigh"]
+
+
+def test_record_gif_says_posted_or_none(carousel):
+    for argv in (["--query", "x sigh"], ["--query", "x sigh", "--posted", "--none", "y"]):
+        with pytest.raises(moves.MoveError, match="--posted"):
+            _record(["gif", *argv])
+    with pytest.raises(moves.MoveError, match="--query"):
+        _record(["gif", "--none", "no results"])
+    assert carousel.gifs == []
 
 
 def test_story_shares_are_recorded_as_started_before_the_first_share(carousel):

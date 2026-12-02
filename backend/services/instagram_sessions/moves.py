@@ -275,11 +275,20 @@ def _tagging_plan(batch_id: str, record: Any) -> dict[str, Any]:
     posts by hand, or in an edit of a carousel posted otherwise."""
     return {
         "songs": music.song_order(school())[:_PLANNED_SONGS],
-        "place": record.name if record else school(),
+        "place": planned_place(school(), record),
         "slide_tags": [
             {"slide": tag.slide + 1, "handle": tag.handle} for tag in music.slide_tags(batch_id)
         ],
     }
+
+
+def planned_place(slug: str, record: Any) -> str:
+    """The Instagram place a carousel tags: the school's name, or a hidden test school's
+    stand-in place, since "Test University" has no Instagram location."""
+    hidden = EMULATOR.hidden_school_accounts.get(slug)
+    if hidden is not None and hidden.place:
+        return hidden.place
+    return record.name if record else slug
 
 
 def sticker(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -298,11 +307,67 @@ def record_move(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, 
     if args.kind == "song":
         return _record_song(args)
     if args.kind == "gif":
-        if not args.query:
-            raise MoveError("Give the GIPHY search with --query")
-        music.remember_gif_search(args.query)
-        return {"recorded": "gif", "query": args.query}
+        return _record_gif(_device, args)
     return _record_stories(args)
+
+
+# How recent a comment of ours must read to be the GIF just posted: Instagram dates a
+# comment in its sheet "2 seconds ago", "1 minute ago" (or "2s", "1m" in tight rows).
+_FRESH_COMMENT = re.compile(
+    r"^(?:just now|now|\d+\s*(?:s|secs?|seconds?)|(?:[1-9]|10)\s*(?:m|mins?|minutes?))"
+    r"(?:\s+ago)?$",
+    re.IGNORECASE,
+)
+# How far apart (pixels) the username, its time and the "Author" label of one comment row
+# may sit vertically.
+_ROW_PIXELS = 60
+
+
+def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
+    """Record the GIF step: the search is remembered either way, so the next carousels
+    pick other scenes. ``--posted`` is believed only when the open comments sheet shows a
+    comment of ours that just went up (2026-12-02: usask's sitting recorded its search
+    after GIPHY found nothing, and the record read as a GIF that was never there)."""
+    if not args.query:
+        raise MoveError("Give the GIPHY search with --query")
+    if bool(args.posted) == bool(args.none):
+        raise MoveError(
+            'Say --posted (our GIF comment shows in the open comments sheet) or --none "<why>"'
+        )
+    result: dict[str, Any] = {"recorded": "gif", "query": args.query, "posted": bool(args.posted)}
+    if args.posted:
+        seen = own_fresh_comment(device.screen(), school_account_username(school()))
+        if seen is None:
+            raise MoveError(
+                "No comment of ours that just went up shows on screen. Open the post's "
+                "comments so our GIF comment is in view (it reads our name, Author and "
+                'seconds ago), then record again; if no GIF went up, record --none "<why>"'
+            )
+        result["seen"] = seen
+    else:
+        result["why"] = " ".join(str(args.none).split())[:200]
+    music.remember_gif_search(args.query)
+    return result
+
+
+def own_fresh_comment(nodes: list[Node], account: str) -> str | None:
+    """The comments sheet's row of a comment ``account`` posted in the last minutes, as
+    its username, time and "Author" label read, or None when the screen shows none."""
+    if not any(node.label == "Comments" for node in nodes):
+        return None
+    names = [node for node in nodes if node.text.strip() == account]
+    times = [node for node in nodes if _FRESH_COMMENT.match(node.label.strip())]
+    authors = [node for node in nodes if node.label.strip() == "Author"]
+
+    def middle(node: Node) -> int:
+        return (node.bounds[1] + node.bounds[3]) // 2
+
+    for name in names:
+        when = next((t for t in times if abs(middle(t) - middle(name)) <= _ROW_PIXELS), None)
+        author = next((a for a in authors if abs(middle(a) - middle(name)) <= _ROW_PIXELS), None)
+        if when is not None and author is not None:
+            return f"{name.text.strip()} {when.label.strip()} Author"
+    return None
 
 
 def _record_song(args: argparse.Namespace) -> dict[str, Any]:
@@ -1519,6 +1584,12 @@ def parser() -> argparse.ArgumentParser:
     keep.add_argument("--not-found", action="store_true", help="song: Instagram had none")
     keep.add_argument("--failed", help="song: why it could not be set; stories: what failed")
     keep.add_argument("--query", help="gif: the GIPHY search used")
+    keep.add_argument(
+        "--posted",
+        action="store_true",
+        help="gif: our GIF comment shows in the open comments sheet (checked on screen)",
+    )
+    keep.add_argument("--none", metavar="WHY", help="gif: no GIF went up, and why")
     keep.add_argument("--started", action="store_true", help="stories: before the first share")
     keep.add_argument("--shared", type=int, help="stories: how many posts were shared")
     keep.add_argument("--of", type=int, help="stories: how many posts there were")

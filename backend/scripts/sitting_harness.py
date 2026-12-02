@@ -6,13 +6,17 @@ The gate before any change to the sitting (its code, its ``ig`` moves or its pro
 accounts (Tony, 2026-12-02, after the morning's carousels went up without songs).
 
 One command, from ``backend/`` on the Mac:
-``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]``.
+``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]
+[--prompts-dir <folder>]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
+prompts folder, so a prompt change is tested on testu before the live folder (which every
+production sitting reads) has it.
 
 1. Draft: today's carousel of ``--draft-from`` (by default the newest one posted today
    with at least the minimum slides) is copied to testu as a ready draft, its slides
    the ones already drawn for it; a testu draft left from an earlier test today is saved
    to the report folder and replaced. ``test_account`` stands in for the Graph API,
-   which the test account has no connection to.
+   which the test account has no connection to: its ``ig post`` posts the draft through
+   the app's composer from code, so the sitting finishes a fresh post as after a real one.
 2. Sitting: under the emulator's lock the app is switched to the test account
    (angrygooseinuw, Android user 12) and the real sitting runs, with the real prompt,
    model and ``ig`` moves, exactly as the worker runs it (``sitting.run``).
@@ -31,14 +35,17 @@ folder are printed; the exit code is 0 only when every check passed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
@@ -48,6 +55,7 @@ from curl_cffi import requests  # noqa: E402
 
 from core.controlbox import controlbox  # noqa: E402
 from core.database import get_sb  # noqa: E402
+from core.prompts import DIR_VARIABLE, prompts_dir  # noqa: E402
 from core.tables import (  # noqa: E402
     INSTAGRAM_PUBLISH_BATCHES,
     INSTAGRAM_PUBLISH_ITEMS,
@@ -61,7 +69,7 @@ from services.instagram_emulator.device import (  # noqa: E402
     Node,
     exclusive,
 )
-from services.instagram_sessions import sitting  # noqa: E402
+from services.instagram_sessions import moves, sitting  # noqa: E402
 from services.instagram_sessions.notification import waiting_for_emulator  # noqa: E402
 
 TEST_SCHOOL = "testu"
@@ -90,14 +98,31 @@ def main() -> int:
         default=TEST_SCHOOL,
         help="with --verify-only, check this school's carousel instead (read-only)",
     )
+    parser.add_argument(
+        "--prompts-dir",
+        type=Path,
+        help="a candidate copy of the prompts folder for this test sitting",
+    )
     args = parser.parse_args()
+    if args.prompts_dir is not None:
+        prompt = args.prompts_dir / "instagram_sessions/sitting_prompt.md"
+        if not prompt.is_file():
+            parser.error(f"{prompt} does not exist")
+        os.environ[DIR_VARIABLE] = str(args.prompts_dir.resolve())
     if args.school != TEST_SCHOOL and not args.verify_only:
         parser.error("a sitting runs only on the test school; use --verify-only to check another")
     school = args.school
     folder = REPORTS / f"sitting-{school}-{datetime.now().strftime('%Y-%m-%d-%H%M%S')}"
     folder.mkdir(parents=True)
     started = datetime.now(timezone.utc)
-    result: dict[str, Any] = {"started": started.isoformat(), "folder": str(folder)}
+    result: dict[str, Any] = {
+        "started": started.isoformat(),
+        "folder": str(folder),
+        "prompts_dir": str(prompts_dir()),
+        "prompt_sha256": hashlib.sha256(
+            (prompts_dir() / "instagram_sessions/sitting_prompt.md").read_bytes()
+        ).hexdigest(),
+    }
     if not args.verify_only:
         result["draft"] = clone_draft(args.draft_from, folder)
     user = android_user(school)
@@ -357,7 +382,12 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
     report = result.get("report") or {}
     track = str(batch.get("music_track") or "")
     title = track.split(" by ")[0] if track else ""
-    place = str(_school_name(school))
+    place = moves.planned_place(school, SimpleNamespace(name=_school_name(school)))
+    gifs = [
+        move.get("result") or {}
+        for move in result.get("moves", [])
+        if move.get("move") == "record" and (move.get("result") or {}).get("recorded") == "gif"
+    ]
     failures = [move for move in result.get("moves", []) if move.get("ok") is False]
     denied = [run for run in result.get("claude_runs", []) if run.get("denied")]
     public = result.get("public_post") or {}
@@ -388,6 +418,11 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
             "GIF comment",
             "Author" in comments and "Reply" in comments,
             "a comment of ours in the comments sheet",
+        ),
+        (
+            "GIF recorded as seen on screen",
+            any(gif.get("posted") for gif in gifs) if "report" in result else None,
+            f"ig record gif: {gifs}" if gifs else "no ig record gif",
         ),
         (
             "story",

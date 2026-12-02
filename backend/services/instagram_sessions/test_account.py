@@ -8,11 +8,23 @@ from a carousel already drawn today, and these stand-ins do the same bookkeeping
 the database, so a test sitting goes through the very moves and emulator steps a real
 sitting does: everything but the slide drawing and the Graph calls, which production
 exercises every morning.
+
+``publish-draft`` (``ig post``, the way every sitting posts since 2026-12-02) has no API to
+call either, so its stand-in posts the draft from code through the app's composer on the
+test account, slides in order and caption typed, and records it like an API post: the
+sitting then finds a fresh carousel with no place, tags, song, like, repost or GIF, exactly
+as after a real ``ig post``. The composer's crop does not matter on the test account.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+import re
+import shutil
+import tempfile
+import time
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,7 +34,10 @@ from core.constants import INSTAGRAM_BATCH_PUBLISHED
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.tables import INSTAGRAM_PUBLISH_BATCHES, INSTAGRAM_PUBLISH_ITEMS
-from services.instagram_accounts import school_account_username
+from services.instagram_accounts import android_user, school_account_username
+from services.instagram_emulator.device import EmulatorDevice, EmulatorError, Node, labels
+
+log = logging.getLogger(__name__)
 
 READY = "ready_for_review"
 PUBLISHING = "publishing"
@@ -43,10 +58,13 @@ def run(*args: str) -> dict[str, Any]:
         return _record(rest[0], permalink)
     if command == "release-draft":
         return _release(rest[0])
-    return {"error": f"The test account has no Instagram API connection: {command} posts by hand"}
+    if command == "publish-draft":
+        return _publish(rest[0])
+    return {"error": f"The test account has no Instagram API connection for {command}"}
 
 
-def _prepare(school: str) -> dict[str, Any]:
+def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], list[str]] | None:
+    """Today's ready draft of the test school, its items and every slide's image."""
     today = datetime.now(TORONTO).date().isoformat()
     rows = (
         get_sb()
@@ -61,7 +79,7 @@ def _prepare(school: str) -> dict[str, Any]:
         .data
     )
     if not rows:
-        return {"status": "no_draft"}
+        return None
     batch = rows[0]
     items = (
         get_sb()
@@ -76,6 +94,14 @@ def _prepare(school: str) -> dict[str, Any]:
     slides = [batch["published_cover_url"]] + [item["published_asset_url"] for item in items]
     if batch.get("published_outro_url"):
         slides.append(batch["published_outro_url"])
+    return batch, items, slides
+
+
+def _prepare(school: str) -> dict[str, Any]:
+    draft = _ready_draft(school)
+    if draft is None:
+        return {"status": "no_draft"}
+    batch, items, slides = draft
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)
@@ -94,6 +120,12 @@ def _record(prepared_path: str, permalink: str | None) -> dict[str, Any]:
     batch_id = str(prepared["batch_id"])
     school = Path(prepared_path).stem
     link = permalink or f"https://www.instagram.com/{school_account_username(school)}/"
+    _published(batch_id, link)
+    return {"status": "published", "batch_id": batch_id, "permalink": link}
+
+
+def _published(batch_id: str, link: str) -> None:
+    """Record the batch as posted, as the API's post records it: song and story waiting."""
     now = datetime.now(timezone.utc).isoformat()
     _set(
         batch_id,
@@ -110,7 +142,6 @@ def _record(prepared_path: str, permalink: str | None) -> dict[str, Any]:
     get_sb().table(INSTAGRAM_PUBLISH_ITEMS).update({"published_at": now}).eq(
         "batch_id", batch_id
     ).execute()
-    return {"status": "published", "batch_id": batch_id, "permalink": link}
 
 
 def _release(batch_id: str) -> dict[str, Any]:
@@ -120,3 +151,218 @@ def _release(batch_id: str) -> dict[str, Any]:
 
 def _set(batch_id: str, **values: Any) -> None:
     get_sb().table(INSTAGRAM_PUBLISH_BATCHES).update(values).eq("id", batch_id).execute()
+
+
+# --- ig post on the test account: the composer, driven from code ---------------------
+
+_USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+)
+# The gallery orders pictures by the second each was added; a second apart keeps the
+# slides in their order there.
+_GALLERY_GAP_SECONDS = 1.1
+# Between two lines of the caption, as a person pausing.
+_CAPTION_PAUSE_SECONDS = (0.45, 1.8)
+_SCREEN_SECONDS = 30
+# How long Instagram may take to upload the carousel after Share.
+_UPLOAD_SECONDS = 240
+_CREATE = labels("Create New", "profile_header_create_button")
+_NEW_POST = labels("Create new post")
+_MULTI_SELECT = labels("multi_select_slide_button_alt")
+_THUMBNAIL = "gallery_grid_item_thumbnail"
+_NEXT = re.compile(r"^next_button_textview$")
+_EDIT_NEXT = re.compile(r"^media_thumbnail_tray_button$")
+_CAPTION = re.compile(r"^caption_input_text_view$")
+_SHARE = re.compile(r"^share_footer_button$")
+_SHEET_OK = labels("OK")
+_POSTS = re.compile(r"^([\d,]+)\s*posts$")
+_SELECTED = re.compile(r"^Selected media number (\d+) ")
+_POST_LINK = re.compile(r"https://www\.instagram\.com/p/[\w-]+/")
+
+
+def _publish(school: str) -> dict[str, Any]:
+    """Post today's ready draft of the test school through the app's composer, then
+    record it as ``publish-draft`` records an API post; the line it would print."""
+    draft = _ready_draft(school)
+    if draft is None:
+        return {"status": "none"}
+    batch, items, slides = draft
+    if len(items) < controlbox.instagram_publishing.minimum_event_slides:
+        return {"status": "too_few_events", "batch_id": batch["id"]}
+    if not all(slides):
+        return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
+    _set(batch["id"], status=PUBLISHING)
+    device = EmulatorDevice()
+    user = android_user(school)
+    account = school_account_username(school)
+    folder = Path(tempfile.mkdtemp(prefix="wat2do-test-post-"))
+    try:
+        for number, url in enumerate(slides, start=1):
+            local = folder / f"wat2do-slide-{number:02d}.jpg"
+            request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                local.write_bytes(response.read())
+            if number > 1:
+                time.sleep(_GALLERY_GAP_SECONDS)
+            device.put_photo(user, local)
+        before = _post_count(device, user, account)
+        _compose(device, user, len(slides), str(batch["caption"]))
+        _wait_for_post(device, user, account, before)
+        link = _newest_link(device, user, account)
+    except Exception as exc:
+        log.exception("The test account's post did not go up")
+        _set(batch["id"], status="failed", error_message=str(exc)[:500])
+        return {"status": "failed", "batch_id": batch["id"], "error": str(exc)[:300]}
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+    _published(str(batch["id"]), link)
+    return {"status": INSTAGRAM_BATCH_PUBLISHED, "batch_id": batch["id"], "permalink": link}
+
+
+def _post_count(device: EmulatorDevice, user: int, account: str) -> int:
+    device.open_instagram(user, f"https://www.instagram.com/{account}/")
+    count = device.watch(lambda nodes: _posts(nodes), seconds=_SCREEN_SECONDS)
+    if count is None:
+        raise EmulatorError("The profile never showed its post count")
+    return count
+
+
+def _posts(nodes: list[Node]) -> int | None:
+    for node in nodes:
+        match = _POSTS.match(node.label.strip())
+        if match:
+            return int(match.group(1).replace(",", ""))
+    return None
+
+
+def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> None:
+    """From the profile: a new post with the gallery's newest ``slides`` pictures (the
+    slides, put there in order) selected oldest first, the caption typed, Share."""
+    device.tap_when(_CREATE, seconds=_SCREEN_SECONDS)
+    device.tap_when(_NEW_POST, seconds=_SCREEN_SECONDS)
+    device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
+    thumbnails = device.watch(
+        lambda nodes: found if len(found := _thumbnails(nodes)) >= slides else None,
+        seconds=_SCREEN_SECONDS,
+    )
+    if not thumbnails:
+        raise EmulatorError(f"The gallery did not show the {slides} slides")
+    newest = thumbnails[0]
+    if newest.description.startswith("Selected"):
+        # Turning on multiple selection selects the newest picture first (the last slide).
+        device.tap(newest)
+        time.sleep(1)
+    for index in reversed(range(slides)):
+        device.tap(_thumbnails(device.screen())[index])
+    order = [_SELECTED.match(node.description) for node in _thumbnails(device.screen())[:slides]]
+    numbers = [int(match.group(1)) if match else None for match in order]
+    if numbers != list(range(slides, 0, -1)):
+        raise EmulatorError(f"The slides were selected out of order: {numbers}")
+    device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
+    device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
+
+    def caption_or_sheet(nodes: list[Node]) -> Node | None:
+        found = device.find(_CAPTION, nodes)
+        if found is None:
+            _dismiss_sheet(device, nodes)
+        return found
+
+    caption_field = device.watch(caption_or_sheet, seconds=_SCREEN_SECONDS)
+    if caption_field is None:
+        raise EmulatorError("The composer never showed its caption field")
+    device.tap(caption_field)
+    time.sleep(1)
+    chunks = _caption_chunks(caption)
+    device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
+    device.back()
+    ok = device.watch(
+        lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes),
+        seconds=_SCREEN_SECONDS,
+    )
+    if isinstance(ok, Node) and not ok.labelled(_SHARE):
+        device.tap(ok)
+    device.tap_when(_SHARE, seconds=_SCREEN_SECONDS)
+
+
+def _thumbnails(nodes: list[Node]) -> list[Node]:
+    """The gallery's pictures, newest first (the grid reads left to right, top down;
+    cells of one row sit within a few pixels of each other)."""
+    found = sorted(
+        (node for node in nodes if node.resource_id == _THUMBNAIL),
+        key=lambda node: node.bounds[1] + node.bounds[3],
+    )
+    rows: list[list[Node]] = []
+    for node in found:
+        middle = (node.bounds[1] + node.bounds[3]) // 2
+        if rows and abs(middle - (rows[-1][0].bounds[1] + rows[-1][0].bounds[3]) // 2) <= 40:
+            rows[-1].append(node)
+        else:
+            rows.append([node])
+    return [node for row in rows for node in sorted(row, key=lambda node: node.bounds[0])]
+
+
+def _dismiss_sheet(device: EmulatorDevice, nodes: list[Node]) -> None:
+    """Close a one-time sheet over the composer ("Sharing posts" and its OK)."""
+    if any(node.label.startswith("Sharing posts") for node in nodes):
+        ok = device.find(_SHEET_OK, nodes)
+        if ok is not None:
+            device.tap(ok)
+
+
+def _caption_ok(device: EmulatorDevice, nodes: list[Node]) -> Node | None:
+    """The caption screen's OK, which leads back to the post's last screen."""
+    return next(
+        (node for node in nodes if node.labelled(_NEXT) and node.label.strip() == "OK"), None
+    )
+
+
+def _caption_chunks(caption: str) -> list[str]:
+    from services.instagram_sessions.hand_post import caption_chunks
+
+    return caption_chunks(caption)
+
+
+def _wait_for_post(device: EmulatorDevice, user: int, account: str, before: int) -> None:
+    deadline = time.monotonic() + _UPLOAD_SECONDS
+    while True:
+        time.sleep(10)
+        if _post_count(device, user, account) > before:
+            return
+        if time.monotonic() >= deadline:
+            raise EmulatorError(f"No new post on the profile {_UPLOAD_SECONDS} s after Share")
+
+
+def _newest_link(device: EmulatorDevice, user: int, account: str) -> str:
+    """The newest post's link: Copy link from its share sheet, pasted into the app's
+    search field to be read (a search is never sent); the profile's link if that fails."""
+    profile = f"https://www.instagram.com/{account}/"
+    try:
+        device.open_instagram(user, profile)
+        device.tap_found(
+            lambda nodes: next(
+                (n for n in nodes if "row 1, column 1" in n.description.lower()), None
+            ),
+            seconds=_SCREEN_SECONDS,
+        )
+        device.tap_when(re.compile(r"^row_feed_button_share$"), seconds=_SCREEN_SECONDS)
+        device.tap_when(labels("Copy link"), seconds=_SCREEN_SECONDS)
+        device.copied()
+        device.back()
+        device.wait_out_clipboard_preview()
+        device.open_instagram(user, "https://www.instagram.com/explore/")
+        device.tap_when(labels("action_bar_search_edit_text", "Search"), seconds=_SCREEN_SECONDS)
+        time.sleep(1)
+        device.paste()
+        time.sleep(2)
+        pasted = " ".join(node.label for node in device.screen())
+        device.clear_field()
+        device.back()
+        device.back()
+        match = _POST_LINK.search(pasted)
+        if match:
+            return match.group(0)
+        log.warning("The test post's link was not readable from the search field")
+    except EmulatorError:
+        log.warning("Could not read the test post's link", exc_info=True)
+    return profile

@@ -1618,6 +1618,8 @@ class HiddenSchoolAccountControl(_ControlModel):
 
     android_user: int = Field(ge=0)
     username: str = Field(pattern=r"^[a-z0-9._]{1,30}$")
+    # The Instagram place a test sitting tags, since the test school's own name has none.
+    place: str | None = Field(default=None, min_length=1, max_length=100)
 
 
 class InstagramEmulatorControl(_ControlModel):

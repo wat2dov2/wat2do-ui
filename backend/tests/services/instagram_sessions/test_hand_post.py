@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from services.instagram_emulator.device import Node
 from services.instagram_sessions import hand_post, test_account
 
 PREPARED = {
@@ -160,5 +161,36 @@ def test_a_hidden_test_school_uses_the_stand_ins_not_the_graph_api(monkeypatch):
     assert ran == [("prepare-draft", "testu")]
 
 
-def test_the_test_account_refuses_an_api_post():
-    assert "posts by hand" in test_account.run("publish-draft", "testu")["error"]
+def test_the_test_account_posts_an_api_post_through_the_composer(monkeypatch):
+    """Every sitting posts through `ig post` since 2026-12-02, so the test account's
+    stand-in posts it too (from code, through the app's composer)."""
+    monkeypatch.setattr(test_account, "_publish", lambda school: {"status": "published"})
+    assert test_account.run("publish-draft", "testu") == {"status": "published"}
+    assert "no Instagram API" in test_account.run("refresh-tokens", "testu")["error"]
+
+
+def _thumb(selected: str, x: int, y: int) -> Node:
+    return Node(
+        "",
+        f"{selected} Photo thumbnail",
+        (x - 130, y - 130, x + 130, y + 130),
+        "gallery_grid_item_thumbnail",
+    )
+
+
+def test_the_composer_gallery_reads_newest_first_row_by_row():
+    nodes = [
+        _thumb("Unselected", 674, 1897),
+        _thumb("Selected", 405, 1628),
+        _thumb("Unselected", 136, 1898),
+        _thumb("Unselected", 944, 1629),
+        _thumb("Unselected", 674, 1628),
+        Node("Next", "", (950, 180, 1050, 220), "next_button_textview"),
+    ]
+    order = [(n.bounds[0] + 130, n.bounds[1] + 130) for n in test_account._thumbnails(nodes)]
+    assert order == [(405, 1628), (674, 1628), (944, 1629), (136, 1898), (674, 1897)]
+
+
+def test_the_profile_post_count_is_read():
+    assert test_account._posts([Node("1,204posts", "", (0, 0, 1, 1))]) == 1204
+    assert test_account._posts([Node("Edit profile", "", (0, 0, 1, 1))]) is None

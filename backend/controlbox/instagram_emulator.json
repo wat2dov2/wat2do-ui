@@ -65,7 +65,8 @@
   "hidden_school_accounts": {
     "testu": {
       "android_user": 12,
-      "username": "angrygooseinuw"
+      "username": "angrygooseinuw",
+      "place": "University of Waterloo"
     }
   },
   "adb_timeout_seconds": 30,
