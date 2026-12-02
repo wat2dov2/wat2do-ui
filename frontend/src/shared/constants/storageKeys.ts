@@ -6,7 +6,9 @@
  *
  * Allowed per AGENTS.md localStorage policy:
  *   theme, userEmail, userProfile, i18n-language
- * The theme is also kept in a site-wide cookie (siteCookie.ts) under the same name.
+ * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
+ * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
+ * never opens again by itself, on any school's subdomain).
  */
 
 export const STORAGE_KEYS = {
@@ -17,6 +19,9 @@ export const STORAGE_KEYS = {
   // Appearance / device preferences
   THEME: "theme",
   LANGUAGE: "i18n-language",
+
+  // "1" once this browser dismissed the sign-up popup (a site-wide cookie).
+  SIGNUP_PROMPT_DISMISSED: "wat2do_signup_dismissed",
 
   // Session (sessionStorage, not localStorage)
   SESSION_ID: "wat2do_session_id",

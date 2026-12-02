@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "नई सुविधाओं और कैंपस इवेंट हाइलाइट्स के बारे में समय-समय पर अपडेट के लिए सदस्यता लें।",
     "signedInAs": "इस रूप में साइन इन किया",
     "signedInHeading": "आप साइन इन हो गए हैं।",
-    "signedInDescription": "आप यह विंडो बंद करके वहीं से जारी रख सकते हैं जहाँ आप थे।"
+    "signedInDescription": "आप यह विंडो बंद करके वहीं से जारी रख सकते हैं जहाँ आप थे।",
+    "signupPrompt": {
+      "heading": "Wat2Do से मुफ़्त में जुड़ें",
+      "description": "इवेंट सेव करें, बताएँ कि आप जा रहे हैं और हर इवेंट शुरू होने से पहले रिमाइंडर पाएँ।",
+      "upcomingEvents": "आगामी कार्यक्रम",
+      "openPositions": "खुले पद",
+      "notNow": "अभी नहीं"
+    }
   },
   "onboarding": {
     "faculties": {

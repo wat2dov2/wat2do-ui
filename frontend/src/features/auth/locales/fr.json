@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "Abonnez-vous pour recevoir occasionnellement des mises à jour sur les nouvelles fonctionnalités et les événements importants du campus.",
     "signedInAs": "Connecté en tant que",
     "signedInHeading": "Vous êtes connecté.",
-    "signedInDescription": "Vous pouvez fermer cette fenêtre et reprendre là où vous en étiez."
+    "signedInDescription": "Vous pouvez fermer cette fenêtre et reprendre là où vous en étiez.",
+    "signupPrompt": {
+      "heading": "Rejoignez Wat2Do gratuitement",
+      "description": "Enregistrez des événements, indiquez que vous y allez et recevez un rappel avant chacun.",
+      "upcomingEvents": "Événements à venir",
+      "openPositions": "Postes ouverts",
+      "notNow": "Pas maintenant"
+    }
   },
   "onboarding": {
     "faculties": {

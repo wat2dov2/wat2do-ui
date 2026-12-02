@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark } from "lucide-react";
-import { useSignedInAction } from "@/features/auth/hooks/useSignInGate";
+import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { useSavedEventToggle } from "@/features/events/hooks/useSavedEvents";
 import { useTurnOnPop } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
@@ -21,12 +21,12 @@ function SaveLabel({ saved }: { saved: boolean }) {
 
 /**
  * Saves the event to the visitor's profile, or takes it off; a signed-out
- * visitor signs in first. It keeps one size either way, so the actions
+ * visitor gets the sign-up popup and it saves once they sign in. It keeps one size either way, so the actions
  * beside it never move. The change shows at once and the request follows
  * (a failure puts it back), so it never waits on the network.
  */
 export function SaveEventButton({ eventId }: { eventId: number }) {
-  const signedIn = useSignedInAction();
+  const { requireAccount } = useSignupPrompt();
   const saved = useSavedEventToggle(eventId);
   const pop = useTurnOnPop(saved.isSaved);
   return (
@@ -36,7 +36,7 @@ export function SaveEventButton({ eventId }: { eventId: number }) {
       size="sm"
       selected={saved.isSaved}
       selectionIndicator="none"
-      onClick={() => signedIn(() => {
+      onClick={() => requireAccount("save", () => {
         pop.press();
         saved.toggle();
       })}

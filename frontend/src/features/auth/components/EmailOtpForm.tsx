@@ -51,6 +51,11 @@ interface EmailOtpFormProps extends Omit<ComponentProps<"form">, "onSubmit"> {
   submitDisabledReason?: string;
   requestFooter?: ReactNode;
   footer?: ReactNode;
+  /**
+   * Keeps the first step's button pressable before an email is typed and runs
+   * this instead of asking for one, e.g. Going opening the sign-up popup.
+   */
+  onIncompleteRequest?: () => void;
   onAuthenticated: (
     session: VerifiedOtpSession,
     email: string,
@@ -71,6 +76,7 @@ export function EmailOtpForm({
   submitDisabledReason,
   requestFooter,
   footer,
+  onIncompleteRequest,
   onAuthenticated,
   className,
   children,
@@ -108,6 +114,7 @@ export function EmailOtpForm({
     submittedOtpRef.current = flow.otpToken;
     formRef.current?.requestSubmit();
   }, [flow.emailSent, flow.otpToken, disabled, isBusy, isSubmitDisabled]);
+  const incompleteGoesElsewhere = onIncompleteRequest !== undefined && !flow.emailSent && !flow.isFormValid;
   const resolvedRequestCodeLabel = requestCodeLabel ?? t("auth.continue");
   const resolvedActionLabel = actionLabel ?? t("auth.verifyOtp");
   const schoolSlug =
@@ -208,8 +215,9 @@ export function EmailOtpForm({
         <FieldError>{flow.error}</FieldError>
 
         <LoadingButton
-          type="submit"
-          disabled={!flow.isFormValid || isSubmitDisabled}
+          type={incompleteGoesElsewhere ? "button" : "submit"}
+          onClick={incompleteGoesElsewhere ? onIncompleteRequest : undefined}
+          disabled={(!flow.isFormValid && !incompleteGoesElsewhere) || isSubmitDisabled}
           disabledReason={isSubmitDisabled ? submitDisabledReason : undefined}
           isLoading={isBusy}
           className="w-full"

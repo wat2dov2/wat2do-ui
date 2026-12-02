@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "새로운 기능 및 캠퍼스 이벤트 주요 내용을 담은 가끔의 업데이트를 구독하세요.",
     "signedInAs": "로그인됨",
     "signedInHeading": "로그인되었습니다.",
-    "signedInDescription": "이 창을 닫고 하던 곳에서 계속하세요."
+    "signedInDescription": "이 창을 닫고 하던 곳에서 계속하세요.",
+    "signupPrompt": {
+      "heading": "Wat2Do에 무료로 가입하세요",
+      "description": "이벤트를 저장하고, 참석 표시를 하고, 시작 전에 알림을 받아 보세요.",
+      "upcomingEvents": "다가오는 이벤트",
+      "openPositions": "모집 중인 포지션",
+      "notNow": "나중에"
+    }
   },
   "onboarding": {
     "faculties": {

@@ -1,23 +1,23 @@
 import { useTranslation } from "react-i18next";
 import { Bookmark } from "lucide-react";
-import { useSignedInAction } from "@/features/auth/hooks/useSignInGate";
+import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { useSavedPositionToggle } from "@/features/positions/hooks/useSavedPositions";
 import { useTurnOnPop } from "@/shared/hooks";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 
-/** Saving a position to the visitor's profile, or taking it off; a signed-out visitor signs in first. */
+/** Saving a position to the visitor's profile, or taking it off; a signed-out visitor gets the sign-up popup and it saves once they sign in. */
 function useSavePosition(positionId: number) {
   const { t } = useTranslation();
-  const signedIn = useSignedInAction();
+  const { requireAccount } = useSignupPrompt();
   const saved = useSavedPositionToggle(positionId);
   const pop = useTurnOnPop(saved.isSaved);
   return {
     isSaved: saved.isSaved,
     label: saved.isSaved ? t("positions.saved.saved") : t("positions.saved.save"),
     iconClassName: cn(saved.isSaved && "fill-current", pop.pop && "animate-success-pulse"),
-    onToggle: () => signedIn(() => {
+    onToggle: () => requireAccount("save", () => {
       pop.press();
       saved.toggle();
     }),

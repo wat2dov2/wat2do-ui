@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
+import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { AppleIcon, GoogleIcon } from "@/shared/ui/platform-icons";
 import {
   DropdownMenu,
@@ -27,6 +28,8 @@ export function EventCalendarDownloadMenu({
   triggerTooltip,
 }: EventCalendarDownloadMenuProps) {
   const { t } = useTranslation();
+  // A signed-out visitor is offered an account first, until they dismiss it once.
+  const { suggestAccount } = useSignupPrompt();
 
   const menuTrigger = <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>;
 
@@ -43,11 +46,11 @@ export function EventCalendarDownloadMenu({
         menuTrigger
       )}
       <DropdownMenuContent className={contentClassName} align="end" stopPropagation={stopPropagation}>
-        <DropdownMenuItem onSelect={() => openGoogleCalendar(event)}>
+        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => openGoogleCalendar(event))}>
           <GoogleIcon className="size-3.5 shrink-0" />
           {t("events.calendar.googleCalendar")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => downloadICS(event)}>
+        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => downloadICS(event))}>
           <AppleIcon className="size-3.5 shrink-0" />
           {t("events.calendar.iCal")}
         </DropdownMenuItem>

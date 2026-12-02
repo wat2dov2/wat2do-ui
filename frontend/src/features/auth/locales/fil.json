@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "Mag-subscribe sa paminsang-paminsang mga update tungkol sa mga bagong tampok at tampok na kaganapan sa campus.",
     "signedInAs": "Nakalog-in bilang",
     "signedInHeading": "Naka-sign in ka na.",
-    "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto."
+    "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto.",
+    "signupPrompt": {
+      "heading": "Sumali sa Wat2Do nang libre",
+      "description": "Mag-save ng mga kaganapan, sabihing pupunta ka, at makatanggap ng paalala bago magsimula ang bawat isa.",
+      "upcomingEvents": "Mga paparating na kaganapan",
+      "openPositions": "Mga bukas na posisyon",
+      "notNow": "Hindi muna"
+    }
   },
   "onboarding": {
     "faculties": {

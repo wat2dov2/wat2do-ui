@@ -53,6 +53,7 @@ import { useCurrentTime, useGoingEventSelection } from "@/features/events/hooks/
 import { EmailOtpForm } from "@/features/auth/components/EmailOtpForm";
 import { ClubManagerView, SessionView } from "@/features/auth/components/SessionView";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
+import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { useUIStore } from "@/shared/store/ui.store";
 import { controlBox } from "@/shared/config/controlBox";
 import { translateFoods } from "@/shared/utils/foodTranslation";
@@ -537,6 +538,7 @@ export function EventRegistrationPrompt({
 }) {
   const { t } = useTranslation();
   const action = label ?? t("events.notifyMe.action");
+  const { requireAccount } = useSignupPrompt();
   const { userEmail, userFullName, userAvatarUrl } = useAuthState();
   // Until the page wakes up, who is signed in is not known: the signed-in look holds their lines' places.
   const sessionKnown = useSessionKnown();
@@ -571,6 +573,8 @@ export function EventRegistrationPrompt({
                 focusOnMount={false}
                 isSubmitDisabled={unavailable}
                 submitDisabledReason={unavailableReason}
+                // Pressed before an email is typed, it opens the sign-up popup (Tony, 2026-12-01).
+                onIncompleteRequest={() => requireAccount("going", () => void onRegister())}
                 onAuthenticated={onRegister}
               />
             }

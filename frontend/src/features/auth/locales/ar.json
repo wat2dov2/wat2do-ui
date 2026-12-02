@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "اشترك للحصول على تحديثات دورية حول الميزات الجديدة وتسليط الضوء على فعاليات الحرم الجامعي.",
     "signedInAs": "تم تسجيل الدخول باسم",
     "signedInHeading": "تم تسجيل دخولك.",
-    "signedInDescription": "يمكنك إغلاق هذه النافذة والمتابعة من حيث توقفت."
+    "signedInDescription": "يمكنك إغلاق هذه النافذة والمتابعة من حيث توقفت.",
+    "signupPrompt": {
+      "heading": "انضم إلى Wat2Do مجانًا",
+      "description": "احفظ الفعاليات، وأخبرنا أنك ستحضر، واحصل على تذكير قبل بدء كل منها.",
+      "upcomingEvents": "الفعاليات القادمة",
+      "openPositions": "الوظائف المفتوحة",
+      "notNow": "ليس الآن"
+    }
   },
   "onboarding": {
     "faculties": {

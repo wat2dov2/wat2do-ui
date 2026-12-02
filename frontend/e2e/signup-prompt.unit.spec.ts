@@ -1,0 +1,146 @@
+import { expect, test } from "@playwright/test";
+import {
+  addScrolledDown,
+  isAutomatedBrowser,
+  scrolledFarEnough,
+  signupPromptOpens,
+  signupPromptWatchesScrollOn,
+} from "../src/features/auth/lib/signupPrompt";
+import { signupPromptHighlights } from "../src/features/auth/lib/signupPromptHighlights";
+import {
+  markSignupPromptDismissed,
+  signupPromptDismissed,
+  useSignupPromptStore,
+} from "../src/features/auth/store/signupPrompt.store";
+import type { Event } from "../src/shared/types";
+
+const HOUR = 60 * 60 * 1000;
+const now = Date.parse("2026-11-30T18:00:00Z");
+const at = (offsetHours: number) => new Date(now + offsetHours * HOUR).toISOString();
+const event = (id: number, title: string, startsInHours: number, image: string | null): Event =>
+  ({
+    id,
+    school: "uwaterloo",
+    title,
+    source_image_url: image,
+    occurrences: [{ dtstart_utc: at(startsInHours), dtend_utc: at(startsInHours + 2) }],
+  }) as Event;
+
+/** A document whose cookie jar keeps the last value written per name, as a browser's does. */
+function fakeBrowser(hostname: string) {
+  const jar = new Map<string, string>();
+  const written: string[] = [];
+  Object.assign(globalThis, {
+    window: { location: { hostname } },
+    document: {
+      get cookie() {
+        return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+      },
+      set cookie(line: string) {
+        written.push(line);
+        const [pair] = line.split(";");
+        const [name, value] = pair.split("=");
+        jar.set(name, value);
+      },
+    },
+  });
+  return written;
+}
+
+test.afterEach(() => {
+  Reflect.deleteProperty(globalThis, "window");
+  Reflect.deleteProperty(globalThis, "document");
+  useSignupPromptStore.setState({ prompt: null });
+});
+
+test("save and going always open the popup, calendar and scrolling only until it is dismissed", () => {
+  for (const dismissed of [false, true]) {
+    expect(signupPromptOpens("save", dismissed)).toBe(true);
+    expect(signupPromptOpens("going", dismissed)).toBe(true);
+  }
+  expect(signupPromptOpens("calendar", false)).toBe(true);
+  expect(signupPromptOpens("scroll", false)).toBe(true);
+  expect(signupPromptOpens("calendar", true)).toBe(false);
+  expect(signupPromptOpens("scroll", true)).toBe(false);
+});
+
+test("scrolling down three screens of a list opens it; scrolling back up counts nothing", () => {
+  let scrolled = 0;
+  scrolled = addScrolledDown(scrolled, 0, 1500);
+  scrolled = addScrolledDown(scrolled, 1500, 600);
+  expect(scrolled).toBe(1500);
+  expect(scrolledFarEnough(scrolled, 800)).toBe(false);
+  scrolled = addScrolledDown(scrolled, 600, 1500);
+  expect(scrolled).toBe(2400);
+  expect(scrolledFarEnough(scrolled, 800)).toBe(true);
+  expect(scrolledFarEnough(10_000, 0)).toBe(false);
+});
+
+test("only the events, clubs and positions lists watch scrolling", () => {
+  for (const page of ["/events", "/clubs/", "/positions"]) {
+    expect(signupPromptWatchesScrollOn(page)).toBe(true);
+  }
+  for (const page of ["/", "/login", "/about", "/events/412", "/clubs/12", "/events/submit", "/profile"]) {
+    expect(signupPromptWatchesScrollOn(page)).toBe(false);
+  }
+});
+
+test("dismissing it is remembered in a cookie every school's subdomain shares", () => {
+  const written = fakeBrowser("tmu.wat2do.io");
+  expect(signupPromptDismissed()).toBe(false);
+  markSignupPromptDismissed();
+  expect(signupPromptDismissed()).toBe(true);
+  expect(written[0]).toContain("domain=.wat2do.io");
+  expect(written[0]).toContain(`max-age=${60 * 60 * 24 * 365}`);
+});
+
+test("closing runs what was asked for: the calendar when dismissed, the save once signed in", () => {
+  fakeBrowser("uwaterloo.wat2do.io");
+  const ran: string[] = [];
+  const store = useSignupPromptStore.getState();
+
+  store.open({ reason: "save", onSignedIn: () => ran.push("save") });
+  useSignupPromptStore.getState().settle(true);
+  expect(ran).toEqual(["save"]);
+  expect(signupPromptDismissed()).toBe(false);
+
+  store.open({ reason: "save", onSignedIn: () => ran.push("save again") });
+  useSignupPromptStore.getState().settle(false);
+  expect(ran).toEqual(["save"]);
+  expect(signupPromptDismissed()).toBe(true);
+
+  store.open({ reason: "calendar", onSignedIn: () => ran.push("calendar"), onDismissed: () => ran.push("calendar") });
+  useSignupPromptStore.getState().settle(false);
+  useSignupPromptStore.getState().settle(false);
+  expect(ran).toEqual(["save", "calendar"]);
+  expect(useSignupPromptStore.getState().prompt).toBeNull();
+});
+
+test("the popup counts events on now or to come and fans posters of different events", () => {
+  const poster = (name: string) => `https://media.wat2do.io/event-images/${name}.jpg`;
+  const events = [
+    event(1, "Bygone mixer", -30, poster("bygone")),
+    event(2, "Games night", -1, poster("games")),
+    event(3, "Games night", 24, poster("games-2")),
+    event(4, "Bake sale", 26, null),
+    event(5, "Karaoke", 48, poster("karaoke")),
+    event(6, "Hackathon", 72, poster("hack")),
+  ];
+
+  const highlights = signupPromptHighlights(events, now, 3);
+
+  expect(highlights.eventCount).toBe(5);
+  expect(highlights.posters.map((p) => p.fallbackSrc)).toEqual([
+    poster("games"),
+    poster("karaoke"),
+    poster("hack"),
+  ]);
+});
+
+test("crawlers and automated browsers never see it", () => {
+  const person = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1";
+  expect(isAutomatedBrowser({ userAgent: person, webdriver: false })).toBe(false);
+  expect(isAutomatedBrowser({ userAgent: person, webdriver: true })).toBe(true);
+  expect(isAutomatedBrowser({ userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)", webdriver: false })).toBe(true);
+  expect(isAutomatedBrowser({ userAgent: "Mozilla/5.0 HeadlessChrome/131.0", webdriver: false })).toBe(true);
+});

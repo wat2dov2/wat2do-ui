@@ -36,7 +36,14 @@
     "consentSubscribeUpdates": "订阅关于新功能 and 校园活动亮点的偶尔更新。",
     "signedInAs": "已登录为",
     "signedInHeading": "你已登录。",
-    "signedInDescription": "你可以关闭此窗口，回到原来的页面继续。"
+    "signedInDescription": "你可以关闭此窗口，回到原来的页面继续。",
+    "signupPrompt": {
+      "heading": "免费加入 Wat2Do",
+      "description": "收藏活动、标记你会参加，并在每场活动开始前收到提醒。",
+      "upcomingEvents": "即将举行的活动",
+      "openPositions": "正在招募的职位",
+      "notNow": "以后再说"
+    }
   },
   "onboarding": {
     "faculties": {

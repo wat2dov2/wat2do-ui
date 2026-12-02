@@ -3237,9 +3237,10 @@ test.describe("Events Page", () => {
         "placeholder",
         "you@uwaterloo.ca",
       );
+      // Pressable before an email is typed: it opens the sign-up popup (Tony, 2026-12-01).
       await expect(
         authForm.getByRole("button", { name: "Going", exact: true }),
-      ).toBeDisabled();
+      ).toBeEnabled();
     };
 
     await page.goto(BASE);
