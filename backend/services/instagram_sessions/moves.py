@@ -28,7 +28,6 @@ import logging
 import os
 import random
 import re
-import subprocess
 import sys
 import time
 import unicodedata
@@ -84,17 +83,13 @@ from services.instagram_emulator.following import FollowingReader
 from services.instagram_emulator.inbox import open_row, read_inbox
 from services.instagram_emulator.story import share_to_story
 from services.instagram_publishing import milestones, music, stories
-from services.instagram_sessions import notification
+from services.instagram_sessions import hand_post, notification
 
 EMULATOR = controlbox.instagram_emulator
 DMS = controlbox.instagram_dms
 PUBLISHING = controlbox.instagram_publishing
 TORONTO = ZoneInfo("America/Toronto")
 LOG_DIR = Path.home() / ".local/state/wat2do/instagram-sittings"
-BACKEND_DIR = Path(__file__).resolve().parents[2]
-CARGO = Path.home() / ".cargo/bin/cargo"
-# A post waits for a curation run holding the carousel lock (up to its 30 minute timeout).
-POST_TIMEOUT_SECONDS = 2700
 
 CLAIM_MESSAGE = {
     "en": (
@@ -205,6 +200,8 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
         "account": school_account_username(school()),
         "language": record.language if record else "en",
         "todays_draft": draft,
+        # A draft claimed by `ig prepare` and not yet recorded or released.
+        "prepared_draft": (hand_post.prepared(school()) or {}).get("batch_id"),
         "posted_carousel_waiting": waiting,
         "minimum_slides": PUBLISHING.minimum_event_slides,
         "carousel_plan": _plan(waiting or story, record, song=waiting is not None, story=story),
@@ -267,6 +264,8 @@ def sticker(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
 def record_move(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     """Record what the agent did by hand on the posted carousel, as the canned moves did,
     so autopublish, stats, the song rotation and the next carousels keep working."""
+    if args.kind == "post":
+        return hand_post.record(school(), args.permalink)
     if args.kind == "song":
         return _record_song(args)
     if args.kind == "gif":
@@ -327,22 +326,27 @@ def _record_stories(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def post(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Post today's draft through Instagram's API (`wat2do-instagram publish-draft`)."""
-    # Run the way the carousel LaunchAgents run it: from the backend, for its .env.
-    result = subprocess.run(
-        [str(CARGO), "run", "--release", "--quiet"]
-        + ["--manifest-path", str(BACKEND_DIR.parent / "rust/Cargo.toml")]
-        + ["--bin", "wat2do-instagram", "--", "publish-draft", school()],
-        cwd=BACKEND_DIR,
-        env={**os.environ, "PATH": f"{CARGO.parent}{os.pathsep}{os.environ.get('PATH', '')}"},
-        capture_output=True,
-        text=True,
-        timeout=POST_TIMEOUT_SECONDS,
-    )
-    lines = [line for line in result.stdout.splitlines() if line.strip()]
-    if result.returncode or not lines:
-        raise MoveError(f"publish-draft failed (exit {result.returncode})")
-    return json.loads(lines[-1])
+    """Post today's draft through Instagram's API (`wat2do-instagram publish-draft`): the
+    fallback when posting it by hand fails."""
+    if hand_post.prepared(school()) is not None:
+        raise MoveError("A draft is prepared for posting by hand: `ig release` it first")
+    return hand_post.run_instagram("publish-draft", school())
+
+
+def prepare(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Claim today's draft for posting by hand: its slides drawn, saved in the sitting's
+    folder and put in the gallery, cover first."""
+    return hand_post.prepare(device, user(), school(), Path(os.environ["WAT2DO_SITTING_DIR"]))
+
+
+def caption(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Type the prepared draft's caption into the focused field, a line at a time."""
+    return hand_post.type_caption(device, user(), school())
+
+
+def release(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Hand the prepared draft, never posted, back to review."""
+    return hand_post.release(school())
 
 
 def finish(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -1251,6 +1255,9 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
     "finish": finish,
     "stories": share_stories,
     "sticker": sticker,
+    "prepare": prepare,
+    "caption": caption,
+    "release": release,
     "record": record_move,
     "milestones": milestone_report,
     "milestone-story": milestone_story,
@@ -1281,6 +1288,9 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
 _LOGGED_RESULTS = frozenset(
     {
         "post",
+        "prepare",
+        "caption",
+        "release",
         "sticker",
         "record",
         "finish",
@@ -1348,9 +1358,11 @@ def parser() -> argparse.ArgumentParser:
     where.add_argument("--label")
     where.add_argument("--at")
     commands.add_parser("scroll").add_argument("direction", choices=("up", "down"))
-    commands.add_parser("sticker")
+    for name in ("sticker", "prepare", "caption", "release"):
+        commands.add_parser(name)
     keep = commands.add_parser("record")
-    keep.add_argument("kind", choices=("song", "gif", "stories"))
+    keep.add_argument("kind", choices=("post", "song", "gif", "stories"))
+    keep.add_argument("--permalink", help="post: its link, when known")
     keep.add_argument("--track", help="song: the track set, as Instagram lists it")
     keep.add_argument("--not-found", action="store_true", help="song: Instagram had none")
     keep.add_argument("--failed", help="song: why it could not be set; stories: what failed")
@@ -1387,7 +1399,7 @@ def main(argv: list[str] | None = None) -> int:
                 _stop_at_a_challenge(device, args.move)
         entry["ok"] = True
         code = 0
-    except (MoveError, EmulatorError) as exc:
+    except (MoveError, EmulatorError, hand_post.HandPostError) as exc:
         result = {"error": str(exc)}
         entry.update(ok=False, error=str(exc)[:200])
         code = 1

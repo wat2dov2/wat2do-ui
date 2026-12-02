@@ -15,7 +15,7 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use chrono::{DateTime, Utc};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -102,6 +102,30 @@ impl<'a> Publisher<'a> {
     /// with too few slides stays in review; one that cannot be claimed (an
     /// admin changed it meanwhile, or its account cannot post) is skipped.
     pub async fn publish_draft(&self, school: &str, now: DateTime<Utc>) -> Result<DraftOutcome> {
+        let batch = match self.claim_draft(school, now).await? {
+            Ok(batch) => batch,
+            Err(outcome) => return Ok(outcome),
+        };
+        let batch_id = batch.row.id;
+        self.publish_claimed(batch).await?;
+        let posted = batches::get_batch(self.db, batch_id)
+            .await
+            .map_err(job_error)?
+            .row;
+        Ok(DraftOutcome::Posted {
+            status: posted.status,
+            batch_id,
+            permalink: posted.permalink,
+        })
+    }
+
+    /// The school's draft for today, claimed for posting, or what kept it in
+    /// review: no draft, too few slides, or a claim refused.
+    async fn claim_draft(
+        &self,
+        school: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Result<Batch, DraftOutcome>> {
         let draft: Option<(Uuid, i32, i64)> = sqlx::query_as(
             "SELECT b.id, b.version, \
                  (SELECT count(*) FROM public.instagram_publish_items i WHERE i.batch_id = b.id) \
@@ -116,31 +140,129 @@ impl<'a> Publisher<'a> {
         .fetch_optional(self.db)
         .await?;
         let Some((batch_id, version, slides)) = draft else {
-            return Ok(DraftOutcome::NoDraft);
+            return Ok(Err(DraftOutcome::NoDraft));
         };
         if slides < INSTAGRAM_PUBLISHING.minimum_event_slides as i64 {
-            return Ok(DraftOutcome::TooFewEvents { batch_id });
+            return Ok(Err(DraftOutcome::TooFewEvents { batch_id }));
         }
         let claimed =
             batches::claim_batch(self.db, &self.encryption_key, batch_id, i64::from(version)).await;
-        let batch = match claimed {
+        Ok(claimed.map_err(|error| DraftOutcome::Skipped {
+            error: error_message(&job_error(error)),
+        }))
+    }
+
+    /// `prepare-draft`: claim the school's ready draft for today and draw its
+    /// slides, for the sitting agent to post by hand in the Instagram app
+    /// (Tony, 2026-12-02: "posts included"). The batch stays `publishing`, so
+    /// no admin edit or other post reaches it, until `record_post` records the
+    /// post or `release` hands it back to review.
+    pub async fn prepare_draft(&self, school: &str, now: DateTime<Utc>) -> Result<PrepareOutcome> {
+        let batch = match self.claim_draft(school, now).await? {
             Ok(batch) => batch,
-            Err(error) => {
-                return Ok(DraftOutcome::Skipped {
-                    error: error_message(&job_error(error)),
-                });
-            }
+            Err(outcome) => return Ok(PrepareOutcome::NotClaimed(outcome)),
         };
-        self.publish_claimed(batch).await?;
-        let posted = batches::get_batch(self.db, batch_id)
+        let batch_id = batch.row.id;
+        let drawn = async {
+            self.drop_unselected(&batch).await?;
+            self.render_slides(&batch).await
+        }
+        .await;
+        match drawn {
+            Ok((slides, asset_urls)) => Ok(PrepareOutcome::Prepared(Prepared {
+                batch_id,
+                caption: batch.row.caption.clone(),
+                slides: slides.into_iter().map(|slide| slide.url).collect(),
+                asset_urls,
+                prepared_at: now,
+            })),
+            Err(error) => {
+                self.mark_failed(batch_id, &error).await?;
+                Ok(PrepareOutcome::Failed {
+                    batch_id,
+                    error: error_message(&error),
+                })
+            }
+        }
+    }
+
+    /// `record-post`: record the carousel the agent posted by hand from
+    /// `prepared`, as `post` records one it posted through the API: the
+    /// media ID and link Instagram's API lists for it (the newest carousel
+    /// since the draft was prepared, the one at `permalink` when given), the
+    /// slides it posted, and its song and story waiting. Returns its link.
+    pub async fn record_post(
+        &self,
+        prepared: &Prepared,
+        permalink: Option<&str>,
+    ) -> Result<String> {
+        let batch = batches::get_batch(self.db, prepared.batch_id)
             .await
-            .map_err(job_error)?
-            .row;
-        Ok(DraftOutcome::Posted {
-            status: posted.status,
-            batch_id,
-            permalink: posted.permalink,
-        })
+            .map_err(job_error)?;
+        if batch.row.status != STATUS_PUBLISHING {
+            return Err(Refused(format!(
+                "This carousel is {}, not waiting for a post made by hand",
+                batch.row.status
+            ))
+            .into());
+        }
+        let credentials = load_account_credentials(
+            self.db,
+            &self.encryption_key,
+            &batch.row.account_key,
+            Utc::now(),
+        )
+        .await
+        .map_err(job_error)?;
+        let media = self
+            .graph(&credentials.access_token)?
+            .list_recent_media(RECENT_MEDIA)
+            .await?;
+        let Some(found) = posted_media(&media, prepared.prepared_at, permalink) else {
+            return Err(Refused(
+                "Instagram's API lists no carousel posted since the draft was prepared yet; \
+                 try again in a minute"
+                    .into(),
+            )
+            .into());
+        };
+        let (Some(cover), Some(outro)) = (prepared.slides.first(), prepared.slides.last()) else {
+            return Err(Refused("The prepared draft has no slides".into()).into());
+        };
+        let mut items: Vec<&batches::Item> = batch.items.iter().collect();
+        items.sort_by_key(|item| item.row.position);
+        self.record_published(
+            &batch,
+            &items,
+            PostedCarousel {
+                media_id: found.id,
+                permalink: Some(found.permalink.clone()),
+                cover_url: cover.clone(),
+                outro_url: outro.clone(),
+                asset_urls: prepared.asset_urls.clone(),
+                published_at: found.posted_at,
+            },
+        )
+        .await?;
+        crate::revalidation::revalidate_schools(&schools_of(&batch), &["events"]).await;
+        Ok(found.permalink)
+    }
+
+    /// `release-draft`: hand a prepared draft that was never posted back to
+    /// review, so `publish-draft` (or an admin) can post it; false when it is
+    /// no longer being posted by hand.
+    pub async fn release(&self, batch_id: Uuid) -> Result<bool> {
+        let released = sqlx::query(
+            "UPDATE public.instagram_publish_batches \
+             SET status = $2, version = version + 1, updated_at = now() \
+             WHERE id = $1 AND status = $3",
+        )
+        .bind(batch_id)
+        .bind(STATUS_READY_FOR_REVIEW)
+        .bind(STATUS_PUBLISHING)
+        .execute(self.db)
+        .await?;
+        Ok(released.rows_affected() == 1)
     }
 
     /// `publish_claimed_batch`: post a claimed batch; any failure marks it
@@ -151,6 +273,10 @@ impl<'a> Publisher<'a> {
             Ok(()) => return Ok(()),
             Err(error) => error,
         };
+        self.mark_failed(batch_id, &error).await
+    }
+
+    async fn mark_failed(&self, batch_id: Uuid, error: &anyhow::Error) -> Result<()> {
         tracing::error!("Instagram batch {batch_id} failed to publish: {error:#}");
         sqlx::query(
             "UPDATE public.instagram_publish_batches \
@@ -158,7 +284,7 @@ impl<'a> Publisher<'a> {
         )
         .bind(batch_id)
         .bind(STATUS_FAILED)
-        .bind(error_message(&error))
+        .bind(error_message(error))
         .bind(Utc::now())
         .execute(self.db)
         .await?;
@@ -179,7 +305,17 @@ impl<'a> Publisher<'a> {
                 Refused("Instagram account credentials no longer match this batch".into()).into(),
             );
         }
-        // The claim locks out edits; history keeps exactly the slides posted.
+        self.drop_unselected(batch).await?;
+        let result = self.post(&credentials.access_token, batch).await;
+        // The feeds show which events were posted, whatever happened after.
+        if result.is_ok() || result.as_ref().is_err_and(|(posted, _)| *posted) {
+            crate::revalidation::revalidate_schools(&schools_of(batch), &["events"]).await;
+        }
+        result.map_err(|(_, error)| error)
+    }
+
+    /// The claim locks out edits; history keeps exactly the slides posted.
+    async fn drop_unselected(&self, batch: &Batch) -> Result<()> {
         let selected: Vec<i32> = batch
             .items
             .iter()
@@ -193,19 +329,7 @@ impl<'a> Publisher<'a> {
         .bind(&selected)
         .execute(self.db)
         .await?;
-        let result = self.post(&credentials.access_token, batch).await;
-        // The feeds show which events were posted, whatever happened after.
-        let mut schools = vec![batch.row.school.clone()];
-        schools.extend(
-            batch
-                .items
-                .iter()
-                .filter_map(|item| item.event.as_ref()?.school.clone()),
-        );
-        if result.is_ok() || result.as_ref().is_err_and(|(posted, _)| *posted) {
-            crate::revalidation::revalidate_schools(&schools, &["events"]).await;
-        }
-        result.map_err(|(_, error)| error)
+        Ok(())
     }
 
     /// `_publish_claimed_batch`: draw the slides, post the carousel and keep
@@ -217,60 +341,21 @@ impl<'a> Publisher<'a> {
         let user_id = row.instagram_user_id.as_deref().unwrap_or_default();
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
-        let mut events = Vec::new();
-        for item in &items {
-            let event = item
-                .event
-                .as_ref()
-                .ok_or_else(|| before(anyhow!("slide {} has no event", item.row.id)))?;
-            events.push(event_slide(self.db, batch, event).await.map_err(before)?);
-        }
-        let events_rendered = async {
-            let mut slides: Vec<Rendered> = Vec::new();
+        let (slides, asset_urls) = self.render_slides(batch).await.map_err(before)?;
+        let posted = async {
             let mut child_ids = Vec::new();
-            let mut asset_urls: Vec<(i64, String)> = Vec::new();
-            let cover = self
-                .renderer
-                .cover(
-                    &events,
-                    &row.school,
-                    &row.cover_body,
-                    &row.local_date.to_string(),
-                    batch.new_event_count,
-                    &row.batch_kind,
-                )
-                .await?;
-            child_ids.push(client.create_image_container(user_id, &cover.url).await?);
-            slides.push(cover);
-            client.wait_until_ready(&child_ids[0]).await?;
-            for event in &events {
-                let slide = self.renderer.event(event).await?;
+            for slide in &slides {
                 let child = client.create_image_container(user_id, &slide.url).await?;
                 client.wait_until_ready(&child).await?;
                 child_ids.push(child);
-                asset_urls.push((event["id"].as_i64().unwrap_or_default(), slide.url.clone()));
-                slides.push(slide);
             }
-            let mut others = Vec::new();
-            for event in &batch.other_events {
-                others.push(Value::Object(slide_payload(self.db, event).await?));
-            }
-            let outro = self
-                .renderer
-                .outro(&others, &row.school, &row.batch_kind)
-                .await?;
-            let outro_id = client.create_image_container(user_id, &outro.url).await?;
-            client.wait_until_ready(&outro_id).await?;
-            child_ids.push(outro_id);
-            slides.push(outro);
             let carousel = client
                 .create_carousel_container(user_id, &child_ids, &row.caption)
                 .await?;
             client.wait_until_ready(&carousel).await?;
-            let media_id = client.publish(user_id, &carousel).await?;
-            anyhow::Ok((slides, asset_urls, media_id))
+            client.publish(user_id, &carousel).await
         };
-        let (slides, asset_urls, media_id) = events_rendered.await.map_err(before)?;
+        let media_id = posted.await.map_err(before)?;
         let (Some(cover), Some(outro)) = (slides.first(), slides.last()) else {
             unreachable!("a carousel has a cover and an outro");
         };
@@ -297,6 +382,51 @@ impl<'a> Publisher<'a> {
         )
         .await
         .map_err(|error| (true, error))
+    }
+
+    /// Every slide drawn from the events as they are now and uploaded, in
+    /// posting order (the cover, each event by position, the outro), and each
+    /// event's slide address.
+    async fn render_slides(&self, batch: &Batch) -> Result<(Vec<Rendered>, Vec<(i64, String)>)> {
+        let row = &batch.row;
+        let mut items: Vec<&batches::Item> = batch.items.iter().collect();
+        items.sort_by_key(|item| item.row.position);
+        let mut events = Vec::new();
+        for item in &items {
+            let event = item
+                .event
+                .as_ref()
+                .ok_or_else(|| anyhow!("slide {} has no event", item.row.id))?;
+            events.push(event_slide(self.db, batch, event).await?);
+        }
+        let mut slides = vec![
+            self.renderer
+                .cover(
+                    &events,
+                    &row.school,
+                    &row.cover_body,
+                    &row.local_date.to_string(),
+                    batch.new_event_count,
+                    &row.batch_kind,
+                )
+                .await?,
+        ];
+        let mut asset_urls = Vec::new();
+        for event in &events {
+            let slide = self.renderer.event(event).await?;
+            asset_urls.push((event["id"].as_i64().unwrap_or_default(), slide.url.clone()));
+            slides.push(slide);
+        }
+        let mut others = Vec::new();
+        for event in &batch.other_events {
+            others.push(Value::Object(slide_payload(self.db, event).await?));
+        }
+        slides.push(
+            self.renderer
+                .outro(&others, &row.school, &row.batch_kind)
+                .await?,
+        );
+        Ok((slides, asset_urls))
     }
 
     /// The slides are history now: the batch keeps the images it posted
@@ -391,6 +521,120 @@ impl DraftOutcome {
             } => json!({"status": status, "batch_id": batch_id, "permalink": permalink}),
         }
     }
+}
+
+/// How many of the account's newest posts `record_post` looks through.
+const RECENT_MEDIA: usize = 10;
+/// A post made by hand is listed with Instagram's clock; it may read a little
+/// before the moment the draft was prepared on the Mac's.
+const CLOCK_SLACK_MINUTES: i64 = 2;
+
+/// The slides `prepare-draft` drew for a carousel the agent posts by hand, and
+/// what `record-post` needs to record it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Prepared {
+    pub batch_id: Uuid,
+    pub caption: String,
+    /// Every slide's image in posting order: the cover, the events, the outro.
+    pub slides: Vec<String>,
+    /// Each event's slide image, by event ID.
+    pub asset_urls: Vec<(i64, String)>,
+    pub prepared_at: DateTime<Utc>,
+}
+
+/// What `prepare_draft` did with a school's draft for today.
+#[derive(Debug)]
+pub enum PrepareOutcome {
+    /// No draft was claimed, as `publish_draft` would say.
+    NotClaimed(DraftOutcome),
+    Prepared(Prepared),
+    /// Claimed, but a slide could not be drawn: the batch is marked failed.
+    Failed {
+        batch_id: Uuid,
+        error: String,
+    },
+}
+
+impl PrepareOutcome {
+    /// The line `wat2do-instagram prepare-draft` prints.
+    pub fn to_json(&self) -> Value {
+        match self {
+            Self::NotClaimed(outcome) => outcome.to_json(),
+            Self::Prepared(prepared) => {
+                let mut line = json!({"status": "prepared"});
+                if let (Value::Object(line), Ok(Value::Object(fields))) =
+                    (&mut line, serde_json::to_value(prepared))
+                {
+                    line.extend(fields);
+                }
+                line
+            }
+            Self::Failed { batch_id, error } => {
+                json!({"status": "failed", "batch_id": batch_id, "error": error})
+            }
+        }
+    }
+}
+
+/// A carousel Instagram's API lists for the account.
+#[derive(Debug, PartialEq, Eq)]
+pub struct PostedMedia {
+    pub id: String,
+    pub permalink: String,
+    pub posted_at: DateTime<Utc>,
+}
+
+/// The newest carousel in `media` (the API's `/me/media` list) posted since
+/// `since`, the one at `permalink` when given.
+pub fn posted_media(
+    media: &[Value],
+    since: DateTime<Utc>,
+    permalink: Option<&str>,
+) -> Option<PostedMedia> {
+    let wanted = permalink.map(shortcode);
+    let earliest = since - chrono::Duration::minutes(CLOCK_SLACK_MINUTES);
+    media
+        .iter()
+        .filter_map(|item| {
+            if item["media_type"].as_str() != Some("CAROUSEL_ALBUM") {
+                return None;
+            }
+            let link = item["permalink"].as_str()?;
+            let posted_at =
+                DateTime::parse_from_str(item["timestamp"].as_str()?, "%Y-%m-%dT%H:%M:%S%z")
+                    .ok()?
+                    .with_timezone(&Utc);
+            let matches = wanted.as_ref().is_none_or(|code| *code == shortcode(link));
+            (posted_at >= earliest && matches).then(|| PostedMedia {
+                id: item["id"].as_str().unwrap_or_default().to_owned(),
+                permalink: link.to_owned(),
+                posted_at,
+            })
+        })
+        .filter(|found| !found.id.is_empty())
+        .max_by_key(|found| found.posted_at)
+}
+
+/// A post link's shortcode ("https://www.instagram.com/p/ABC/?igsh=x" is "ABC").
+fn shortcode(link: &str) -> String {
+    let path = link.split(['?', '#']).next().unwrap_or_default();
+    let mut parts = path.split('/').filter(|part| !part.is_empty());
+    parts
+        .by_ref()
+        .find(|part| matches!(*part, "p" | "reel" | "reels" | "tv"));
+    parts.next().unwrap_or(path).to_owned()
+}
+
+/// The schools whose feeds show the carousel's events.
+fn schools_of(batch: &Batch) -> Vec<String> {
+    let mut schools = vec![batch.row.school.clone()];
+    schools.extend(
+        batch
+            .items
+            .iter()
+            .filter_map(|item| item.event.as_ref()?.school.clone()),
+    );
+    schools
 }
 
 /// What `refresh_slide` drew for a posted carousel's corrected event.
@@ -558,6 +802,94 @@ mod tests {
                 permalink: None,
             }),
             r#"{"batch_id": "00000000-0000-0000-0000-000000000000", "permalink": null, "status": "failed"}"#
+        );
+    }
+
+    fn media(id: &str, kind: &str, code: &str, timestamp: &str) -> Value {
+        json!({
+            "id": id,
+            "media_type": kind,
+            "permalink": format!("https://www.instagram.com/p/{code}/"),
+            "timestamp": timestamp,
+        })
+    }
+
+    fn at(text: &str) -> DateTime<Utc> {
+        DateTime::parse_from_rfc3339(text)
+            .unwrap()
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn a_post_made_by_hand_is_the_newest_carousel_since_the_draft_was_prepared() {
+        let listed = [
+            media("3", "IMAGE", "STORYPIC", "2026-12-02T14:50:00+0000"),
+            media("2", "CAROUSEL_ALBUM", "TODAY", "2026-12-02T14:44:00+0000"),
+            media(
+                "1",
+                "CAROUSEL_ALBUM",
+                "YESTERDAY",
+                "2026-12-01T14:40:00+0000",
+            ),
+        ];
+        let found = posted_media(&listed, at("2026-12-02T14:40:00Z"), None).unwrap();
+        assert_eq!(
+            found,
+            PostedMedia {
+                id: "2".into(),
+                permalink: "https://www.instagram.com/p/TODAY/".into(),
+                posted_at: at("2026-12-02T14:44:00Z"),
+            }
+        );
+        // Instagram's clock may read a minute behind the Mac's.
+        assert!(posted_media(&listed, at("2026-12-02T14:45:00Z"), None).is_some());
+        // Nothing posted since: yesterday's carousel is never taken for today's.
+        assert_eq!(
+            posted_media(&listed, at("2026-12-02T14:50:00Z"), None),
+            None
+        );
+    }
+
+    #[test]
+    fn a_given_link_picks_its_own_post_whatever_its_share_parameters() {
+        let listed = [
+            media("5", "CAROUSEL_ALBUM", "OTHER", "2026-12-02T15:00:00+0000"),
+            media("4", "CAROUSEL_ALBUM", "MINE", "2026-12-02T14:44:00+0000"),
+        ];
+        let since = at("2026-12-02T14:40:00Z");
+        let mine = posted_media(
+            &listed,
+            since,
+            Some("https://www.instagram.com/p/MINE/?igsh=abc123"),
+        );
+        assert_eq!(mine.unwrap().id, "4");
+        assert_eq!(
+            posted_media(&listed, since, Some("https://www.instagram.com/p/GONE/")),
+            None
+        );
+    }
+
+    #[test]
+    fn prepare_draft_prints_the_slides_to_post_by_hand() {
+        let batch_id = Uuid::nil();
+        let prepared = Prepared {
+            batch_id,
+            caption: "Fresh events 👀\n🗓 Fri".into(),
+            slides: vec![
+                "https://media.test/cover.jpg".into(),
+                "https://media.test/outro.jpg".into(),
+            ],
+            asset_urls: vec![(7, "https://media.test/7.jpg".into())],
+            prepared_at: at("2026-12-02T14:40:00Z"),
+        };
+        let line = PrepareOutcome::Prepared(prepared.clone()).to_json();
+        assert_eq!(line["status"], "prepared");
+        assert_eq!(line["slides"][1], "https://media.test/outro.jpg");
+        // record-post reads the same line back from the file the sitting saved.
+        assert_eq!(serde_json::from_value::<Prepared>(line).unwrap(), prepared);
+        assert_eq!(
+            PrepareOutcome::NotClaimed(DraftOutcome::NoDraft).to_json(),
+            json!({"status": "none"})
         );
     }
 }

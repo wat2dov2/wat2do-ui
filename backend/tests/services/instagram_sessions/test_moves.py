@@ -884,6 +884,7 @@ def carousel(monkeypatch):
         waiting=dict(WAITING), story=dict(WAITING), started=None, songs=[], stories=[], gifs=[]
     )
     monkeypatch.setattr(moves, "_todays_draft", lambda: None)
+    monkeypatch.setattr(moves.hand_post, "prepared", lambda school: None)
     monkeypatch.setattr(moves, "_waiting_carousel", lambda: state.waiting)
     monkeypatch.setattr(moves, "_story_carousel", lambda: state.story)
     monkeypatch.setattr(moves, "_story_started_carousel", lambda: state.started)
@@ -1005,3 +1006,22 @@ def test_sticker_puts_the_schools_featured_sticker_in_the_gallery(monkeypatch):
     monkeypatch.setattr(moves, "user", lambda: 3)
     assert moves.sticker(device, SimpleNamespace()) == {"gallery_photo": "x.png"}
     assert put == [(3, "featured_sticker_en.png")]
+
+
+def test_record_post_records_the_post_made_by_hand(monkeypatch):
+    recorded = []
+    monkeypatch.setattr(
+        moves.hand_post,
+        "record",
+        lambda school, permalink: recorded.append((school, permalink)) or {"status": "published"},
+    )
+    assert _record(["post", "--permalink", "https://www.instagram.com/p/NEW/"]) == {
+        "status": "published"
+    }
+    assert recorded == [("tmu", "https://www.instagram.com/p/NEW/")]
+
+
+def test_the_api_post_refuses_while_a_draft_is_prepared_for_posting_by_hand(monkeypatch):
+    monkeypatch.setattr(moves.hand_post, "prepared", lambda school: {"batch_id": "b1"})
+    with pytest.raises(moves.MoveError, match="ig release"):
+        moves.post(None, SimpleNamespace())

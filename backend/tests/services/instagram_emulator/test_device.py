@@ -968,3 +968,81 @@ def test_no_wait_once_the_clipboard_preview_has_already_gone() -> None:
     before = clock[0]
     device.wait_out_clipboard_preview()
     assert clock[0] == before
+
+
+def _shell(command):
+    """The adb shell words of a recorded command, after `adb -s <serial> shell`."""
+    return command[4:] if command[3] == "shell" else command[3:]
+
+
+def test_unicode_text_goes_line_by_line_through_the_keyboard_and_the_old_one_comes_back():
+    commands = []
+    outputs = [
+        (0, "package:com.github.uiautomator\n"),  # installed for this user
+        (0, "com.google.android.inputmethod.latin/.LatinIME\n"),  # the user's keyboard
+        (0, ""),  # ime enable
+        (0, ""),  # ime set
+        (0, "com.github.uiautomator/.AdbKeyboard\n"),  # ready
+        (0, "Broadcast completed: result=0\n"),  # still binding: sent again
+        (0, "Broadcast completed: result=-1\n"),
+        (0, "Broadcast completed: result=-1\n"),
+        (0, ""),  # the user's keyboard back
+    ]
+    pauses = []
+    device = _device(outputs, commands)
+    device._sleep = pauses.append
+    device.type_unicode(3, ["Fresh events 👀\n", "🗓 Fri · Café"], pause=(0.3, 1.2))
+    sent = [_shell(command) for command in commands if "broadcast" in command]
+    assert [words[-1] for words in sent] == [
+        module.base64.b64encode("Fresh events 👀\n".encode()).decode(),
+        module.base64.b64encode("Fresh events 👀\n".encode()).decode(),
+        module.base64.b64encode("🗓 Fri · Café".encode()).decode(),
+    ]
+    assert all(words[:4] == ["am", "broadcast", "--user", "3"] for words in sent)
+    assert _shell(commands[-1]) == [
+        "ime",
+        "set",
+        "--user",
+        "3",
+        "com.google.android.inputmethod.latin/.LatinIME",
+    ]
+    # A person's pause between the two lines.
+    assert any(0.3 <= pause <= 1.2 for pause in pauses)
+
+
+def test_the_unicode_keyboard_is_installed_from_the_checked_apk_once():
+    commands = []
+    outputs = [
+        (0, ""),  # not installed for this user
+        (1, ""),  # nor for any: `pm path` fails
+        (0, "Success\n"),  # adb install
+        (0, "Package com.github.uiautomator installed for user: 3\n"),
+    ]
+    _device(outputs, commands)._install_unicode_ime(3)
+    assert commands[2][3:5] == ["install", "-r"]
+    assert commands[2][5].endswith("unicode-keyboard.apk")
+    assert _shell(commands[3]) == [
+        "pm",
+        "install-existing",
+        "--user",
+        "3",
+        module._UNICODE_IME_PACKAGE,
+    ]
+    digest = module.hashlib.sha256(module._UNICODE_IME_APK.read_bytes()).hexdigest()
+    assert digest == module._UNICODE_IME_SHA256
+
+
+def test_the_users_keyboard_comes_back_when_typing_fails():
+    commands = []
+    outputs = [
+        (0, "package:com.github.uiautomator\n"),
+        (0, "com.google.android.inputmethod.latin/.LatinIME\n"),
+        (0, ""),
+        (0, ""),
+        (0, "com.github.uiautomator/.AdbKeyboard\n"),
+        *[(0, "Broadcast completed: result=0\n")] * module._UNICODE_IME_SENDS,
+        (0, ""),
+    ]
+    with pytest.raises(module.EmulatorError, match="did not type"):
+        _device(outputs, commands).type_unicode(3, ["x"], pause=(0, 0))
+    assert _shell(commands[-1])[:2] == ["ime", "set"]

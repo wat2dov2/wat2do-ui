@@ -2,7 +2,11 @@
 //!
 //! `curate` has Claude draft every school's carousel; `publish-draft` posts
 //! one school's ready draft for today (the emulator worker's Claude sitting
-//! runs it when it is that school's turn); `publish-batch` posts one batch the
+//! runs it when it is that school's turn, as the fallback when its post by hand
+//! fails); `prepare-draft` claims that draft and draws its slides for the
+//! sitting agent to post by hand in the Instagram app, `record-post` records
+//! that post and `release-draft` hands back a prepared draft never posted;
+//! `publish-batch` posts one batch the
 //! API already claimed (the admin's Publish button starts it); `refresh-slide`
 //! draws a posted carousel's slide again after a club corrected its event and
 //! rebuilds the caption (the notification agent's `ig fix-slide`); `stats`
@@ -21,10 +25,10 @@ use fs2::FileExt;
 use serde_json::{Value, json};
 use wat2do::api::routes::instagram_publishing::batches;
 use wat2do::instagram_publishing::meta::GRAPH_HOST;
-use wat2do::instagram_publishing::publishing::Publisher;
+use wat2do::instagram_publishing::publishing::{Prepared, Publisher};
 use wat2do::instagram_publishing::selection::DraftSelection;
 use wat2do::instagram_publishing::{
-    curation, drafts, job_error, quality, schedule, stats, temp_directory, tokens,
+    curation, drafts, error_message, job_error, quality, schedule, stats, temp_directory, tokens,
 };
 
 #[derive(Parser)]
@@ -44,6 +48,19 @@ enum Command {
     Curate,
     /// Publish one school's ready draft for today
     PublishDraft { school: String },
+    /// Claim one school's ready draft for today and draw its slides, for the
+    /// sitting agent to post by hand in the Instagram app
+    PrepareDraft { school: String },
+    /// Record the carousel posted by hand from a prepared draft (the JSON
+    /// prepare-draft printed, saved to a file)
+    RecordPost {
+        prepared_file: PathBuf,
+        /// The post's link, when known; else the newest carousel since preparing
+        #[arg(long)]
+        permalink: Option<String>,
+    },
+    /// Hand a prepared draft that was never posted back to review
+    ReleaseDraft { batch_id: uuid::Uuid },
     /// Publish one batch the API claimed for publishing
     PublishBatch { batch_id: uuid::Uuid },
     /// Draw a posted carousel's slide for one event again and rebuild its caption
@@ -153,6 +170,45 @@ async fn main() -> anyhow::Result<ExitCode> {
                 .await?;
             print_json(&outcome.to_json());
             false
+        }
+        Command::PrepareDraft { school } => {
+            // Like publish-draft: what happened is printed; a nonzero exit means a crash.
+            let _lock = carousel_lock().await?;
+            let storage = wat2do::storage::shared()?;
+            let outcome = Publisher::new(&db, settings, storage)
+                .prepare_draft(&school, Utc::now())
+                .await?;
+            print_json(&outcome.to_json());
+            false
+        }
+        Command::RecordPost {
+            prepared_file,
+            permalink,
+        } => {
+            let prepared: Prepared =
+                serde_json::from_str(&std::fs::read_to_string(prepared_file)?)?;
+            let storage = wat2do::storage::shared()?;
+            let recorded = Publisher::new(&db, settings, storage)
+                .record_post(&prepared, permalink.as_deref())
+                .await;
+            match recorded {
+                Ok(permalink) => {
+                    print_json(&json!({"status": "published", "permalink": permalink}));
+                    false
+                }
+                Err(error) => {
+                    print_json(&json!({"status": "error", "error": error_message(&error)}));
+                    true
+                }
+            }
+        }
+        Command::ReleaseDraft { batch_id } => {
+            let storage = wat2do::storage::shared()?;
+            let released = Publisher::new(&db, settings, storage)
+                .release(batch_id)
+                .await?;
+            print_json(&json!({"released": released, "batch_id": batch_id}));
+            !released
         }
         Command::PublishBatch { batch_id } => {
             // A failed publish is recorded on the batch; a nonzero exit means a crash.

@@ -32,6 +32,7 @@ def state(monkeypatch, tmp_path):
     monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
+    monkeypatch.setattr(sitting.hand_post, "settle", lambda school: None)
     return tables
 
 
@@ -243,3 +244,21 @@ def test_a_recorded_song_try_or_a_set_song_is_left_alone(song_tries):
     sitting._count_unrecorded_song("uwo", ("b1", 1))
     sitting._count_unrecorded_song("uwo", ("b1", 1))
     assert song_tries.recorded == []
+
+
+def test_a_draft_left_prepared_is_settled_and_said_in_the_report(monkeypatch, state):
+    monkeypatch.setattr(sitting.hand_post, "settle", lambda school: "released the prepared draft")
+    monkeypatch.setattr(
+        sitting,
+        "run_agent",
+        lambda prompt, **options: {
+            "posted": False,
+            "finished": False,
+            "stories": "",
+            "claims_sent": 0,
+            "problems": "The composer never opened.",
+        },
+    )
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    report = sitting.run(_Device(), "uwo", MORNING)
+    assert report["problems"] == "The composer never opened. Code released the prepared draft."

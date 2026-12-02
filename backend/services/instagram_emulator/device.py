@@ -8,7 +8,9 @@ read by a ``ScreenReader`` kept running on the device while the emulator is held
 
 from __future__ import annotations
 
+import base64
 import fcntl
+import hashlib
 import io
 import logging
 import math
@@ -22,7 +24,7 @@ import threading
 import time
 import weakref
 import xml.etree.ElementTree as ElementTree
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -45,6 +47,18 @@ _SCREEN_READ_ATTEMPTS = 5
 _DRAG_LEFT = (0.917, 0.824, 0.685, 0.512, 0.338, 0.164, 0.049, 0.014)
 # Every job that drives the emulator holds this lock, so two never tap at once.
 _LOCK_PATH = Path.home() / ".local/state/wat2do/instagram-emulator.lock"
+# Android's `input text` types plain ASCII only, and a carousel's caption has emoji and
+# accents. This input method (AdbKeyboard from uiautomator2's server app,
+# com.github.uiautomator 2.4.0, MIT, https://github.com/openatx/uiautomator2) commits
+# whatever UTF-8 text a broadcast carries into the focused field.
+_UNICODE_IME = "com.github.uiautomator/.AdbKeyboard"
+_UNICODE_IME_PACKAGE = "com.github.uiautomator"
+_UNICODE_IME_APK = Path(__file__).parent / "assets" / "unicode-keyboard.apk"
+_UNICODE_IME_SHA256 = "6f85594700ad96de89d012b3767049c2c6988510b68b31b439dd2a6dd93a30c9"
+_UNICODE_IME_READY_LOOKS = 20
+_UNICODE_IME_SENDS = 3
+# Activity.RESULT_OK, which the input method answers a broadcast it typed with.
+_BROADCAST_OK = "result=-1"
 # Touched after each reclaim; the caches it deletes refill as the app is used, so
 # clearing them on every visit only keeps the disk busy.
 _RECLAIMED_PATH = Path.home() / ".local/state/wat2do/instagram-emulator-reclaimed"
@@ -559,6 +573,78 @@ class EmulatorDevice:
             # adb's input text reads %s as a space and needs shell metacharacters escaped.
             escaped = "%s" if character == " " else re.sub(r"([^A-Za-z0-9])", r"\\\1", character)
             self.adb("shell", "input", "text", escaped)
+
+    def type_unicode(self, user: int, chunks: Sequence[str], *, pause: tuple[float, float]) -> None:
+        """Type ``chunks`` (any Unicode: emoji, accents, line breaks) into the Android
+        user's focused field one after another, a random ``pause`` apart, through the
+        unicode input method (``_UNICODE_IME``); the user's own keyboard is put back
+        after, whatever happened."""
+        self._install_unicode_ime(user)
+        previous = self.adb(
+            "shell", "settings", "--user", str(user), "get", "secure", "default_input_method"
+        ).strip()
+        self.adb("shell", "ime", "enable", "--user", str(user), _UNICODE_IME)
+        self.adb("shell", "ime", "set", "--user", str(user), _UNICODE_IME)
+        try:
+            self._wait_for_unicode_ime(user)
+            for number, chunk in enumerate(chunks):
+                if number:
+                    self._sleep(self._rng.uniform(*pause))
+                self._send_unicode(user, chunk)
+        finally:
+            if previous and previous != "null" and previous != _UNICODE_IME:
+                self.adb("shell", "ime", "set", "--user", str(user), previous)
+
+    def _install_unicode_ime(self, user: int) -> None:
+        """Install the unicode input method once, from the checked APK, and make it
+        available to ``user``."""
+        if _UNICODE_IME_PACKAGE in self.adb(
+            "shell", "pm", "list", "packages", "--user", str(user), _UNICODE_IME_PACKAGE
+        ):
+            return
+        try:
+            # `pm path` fails for a package no user has.
+            installed = bool(self.adb("shell", "pm", "path", _UNICODE_IME_PACKAGE).strip())
+        except EmulatorError:
+            installed = False
+        if not installed:
+            digest = hashlib.sha256(_UNICODE_IME_APK.read_bytes()).hexdigest()
+            if digest != _UNICODE_IME_SHA256:
+                raise EmulatorError("The unicode keyboard's APK is not the one checked in")
+            self.adb("install", "-r", str(_UNICODE_IME_APK))
+        self.adb("shell", "pm", "install-existing", "--user", str(user), _UNICODE_IME_PACKAGE)
+
+    def _wait_for_unicode_ime(self, user: int) -> None:
+        for _ in range(_UNICODE_IME_READY_LOOKS):
+            current = self.adb(
+                "shell", "settings", "--user", str(user), "get", "secure", "default_input_method"
+            ).strip()
+            if current == _UNICODE_IME:
+                return
+            self._sleep(_POLL_SECONDS)
+        raise EmulatorError("The unicode keyboard did not become the input method")
+
+    def _send_unicode(self, user: int, text: str) -> None:
+        """One broadcast the input method types; tried again while it is still binding to
+        the field."""
+        encoded = base64.b64encode(text.encode()).decode()
+        for _ in range(_UNICODE_IME_SENDS):
+            answer = self.adb(
+                "shell",
+                "am",
+                "broadcast",
+                "--user",
+                str(user),
+                "-a",
+                "ADB_KEYBOARD_INPUT_TEXT",
+                "--es",
+                "text",
+                encoded,
+            )
+            if _BROADCAST_OK in answer:
+                return
+            self._sleep(_POLL_SECONDS)
+        raise EmulatorError("The unicode keyboard did not type into the field")
 
     def scroll_down(self) -> None:
         """Swipe up through the middle of the screen with a slightly uneven hand."""

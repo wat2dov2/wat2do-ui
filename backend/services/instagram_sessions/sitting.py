@@ -17,10 +17,12 @@ Claude drives the emulator itself (Tony, 2026-12-02: every emulator agent "raw,
 unrestricted"): raw ``adb`` (the ``adb`` next to ``ig``, always on the emulator the worker
 holds for the whole sitting) for taps, swipes and paced typing, and ``ig shot`` screenshots
 it reads. The ``ig`` command (``moves.py``) keeps only what the emulator cannot do: today's
-plan from the database (``ig status``), the post itself through Instagram's API
-(``ig post``), the Featured sticker put into the gallery (``ig sticker``), and the records
-the rest of Wat2Do reads (``ig record``: the song, the GIF search, the story shares). The
-older do-it-all moves (``ig finish``, ``ig stories``) stay as a fallback. It runs on the
+plan from the database (``ig status``), the draft's slides drawn and put in the gallery
+(``ig prepare``, ``hand_post.py``), its caption typed through a unicode keyboard
+(``ig caption``: emoji and accents), the Featured sticker put into the gallery
+(``ig sticker``), and the records the rest of Wat2Do reads (``ig record``: the post, the
+song, the GIF search, the story shares). The older do-it-all moves (``ig post`` through
+Instagram's API, ``ig finish``, ``ig stories``) stay as a fallback. It runs on the
 second Claude login so a sitting never spends the login ingestion runs on. Each ``ig``
 move logs its own start and end. A sitting that ends without recording a song for its
 posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
@@ -53,6 +55,7 @@ from services.claude_code import ClaudeCodeError, ClaudeLimited, claude_environm
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import EmulatorDevice, adb_path
 from services.instagram_publishing import music
+from services.instagram_sessions import hand_post
 
 log = logging.getLogger(__name__)
 
@@ -133,8 +136,7 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
     except ClaudeCodeError as exc:
         log.error("Sitting for %s did not finish: %s", school, exc)
         report = {"problems": f"The sitting did not finish: {exc}"}
-        _log_report(school, report)
-        _count_unrecorded_song(school, waiting_before)
+        _after(school, report, waiting_before)
         # A sitting that broke off is tried again, at most `sitting_attempts` times a day.
         if _tried(school, moment.date()) >= CONTROL.sitting_attempts:
             _mark_sat(school, moment.date())
@@ -142,9 +144,19 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     _mark_sat(school, moment.date())
+    _after(school, report, waiting_before)
+    return report
+
+
+def _after(school: str, report: dict[str, Any], waiting_before: tuple[str, int] | None) -> None:
+    """Settle what the sitting left half done, then keep its report: a draft it prepared
+    for posting by hand but never recorded (``hand_post.settle``), and a song it never
+    recorded."""
+    settled = hand_post.settle(school)
+    if settled:
+        report["problems"] = " ".join(filter(None, [report.get("problems"), f"Code {settled}."]))
     _log_report(school, report)
     _count_unrecorded_song(school, waiting_before)
-    return report
 
 
 def _song_waiting(school: str) -> tuple[str, int] | None:
