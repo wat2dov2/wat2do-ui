@@ -691,6 +691,12 @@ class InstagramPublishingControl(_ControlModel):
     asian_song_override: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(
         max_length=20
     )
+    # Songs only these schools play, on top of their usual songs (typed like an admin's song
+    # list), keyed by school slug: e.g. a campus meme only one school's students know.
+    school_songs: dict[
+        Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")],
+        list[Annotated[str, Field(min_length=1, max_length=200)]],
+    ] = Field(max_length=100)
     # The daily stats run keeps each account's newest posts and this many days of follower counts.
     stats_media_limit: int = Field(ge=1, le=100)
     stats_history_days: int = Field(ge=2, le=365)

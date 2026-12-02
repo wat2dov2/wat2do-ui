@@ -45,6 +45,12 @@ def _override(monkeypatch, songs):
     monkeypatch.setattr(music, "_CONTROL", control)
 
 
+@pytest.fixture(autouse=True)
+def no_school_songs(monkeypatch):
+    # The live control box may list a school's own songs; tests add theirs by hand.
+    monkeypatch.setattr(music, "_CONTROL", music._CONTROL.model_copy(update={"school_songs": {}}))
+
+
 @pytest.fixture
 def database(monkeypatch):
     tables = {
@@ -267,6 +273,16 @@ def test_the_asian_song_override_replaces_the_asian_songs_only(monkeypatch, data
     assert _tried_songs(monkeypatch, database, "uwaterloo") == [["the weeknd - hong kong"]]
     assert _tried_songs(monkeypatch, database, "queensu") == [["the weeknd after hours"]]
     assert _tried_songs(monkeypatch, database, "udem") == [FRENCH_SONGS]
+
+
+def test_a_school_also_plays_its_own_songs_and_no_other_school_does(monkeypatch, database):
+    control = music._CONTROL.model_copy(update={"school_songs": {"uwaterloo": ["huss huss huss"]}})
+    monkeypatch.setattr(music, "_CONTROL", control)
+    assert _tried_songs(monkeypatch, database, "uwaterloo") == [
+        ["bts spring day", "huss huss huss"]
+    ]
+    assert _tried_songs(monkeypatch, database, "utsg") == [["bts spring day"]]
+    assert _tried_songs(monkeypatch, database, "queensu") == [["the weeknd after hours"]]
 
 
 SONGS = [

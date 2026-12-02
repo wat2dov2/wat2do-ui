@@ -88,16 +88,18 @@ def list_songs() -> list[dict[str, Any]]:
 def _songs_for(school: str | None, songs: list[dict[str, Any]]) -> list[str]:
     """French-language campuses play only the French songs; Asian campuses only the Asian
     and K-pop songs, or the control box's ``asian_song_override`` while it lists any;
-    every other campus only the songs marked neither."""
+    every other campus only the songs marked neither. A school also plays its own
+    ``school_songs`` from the control box."""
+    own = list(_CONTROL.school_songs.get(school or "", []))
     if school in _CONTROL.french_song_schools:
         group = "french"
     elif school in _CONTROL.asian_song_schools:
         if _CONTROL.asian_song_override:
-            return list(_CONTROL.asian_song_override)
+            return list(_CONTROL.asian_song_override) + own
         group = "asian"
     else:
         group = "general"
-    return [song["query"] for song in songs if _song_group(song) == group]
+    return [song["query"] for song in songs if _song_group(song) == group] + own
 
 
 def _song_group(song: dict[str, Any]) -> str:

@@ -461,6 +461,9 @@ pub struct InstagramPublishing {
     /// When not empty, the `asian_song_schools` play only these songs, in
     /// place of the ones marked Asian or K-pop (read by the Mac's music step).
     pub asian_song_override: Vec<String>,
+    /// Songs only these schools play, on top of their usual songs, keyed by
+    /// school slug (read by the Mac's music step).
+    pub school_songs: std::collections::BTreeMap<String, Vec<String>>,
 }
 
 /// `controlbox/instagram_digest.json`, every field.
