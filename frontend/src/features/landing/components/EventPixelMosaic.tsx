@@ -27,6 +27,8 @@ interface EventPixelMosaicProps {
    * stretched on a 2x screen, softly enough up to about 24.
    */
   tileSize?: number;
+  /** Every square in full colour instead of muted grey around the logo and headline. */
+  fullColour?: boolean;
   /**
    * The mosaic is the first thing its page shows: its first-paint atlas is
    * preloaded with the page, so it can draw as soon as the page runs.
@@ -69,7 +71,7 @@ const PHRASE_MS = 9000;
  * paints first and the sharp atlas follows. Under reduced motion it is a still
  * mosaic.
  */
-export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, logoRegion, title, buttons }: EventPixelMosaicProps) {
+export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, fullColour = false, logoRegion, title, buttons }: EventPixelMosaicProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<MosaicController | null>(null);
   const [ready, setReady] = useState(false);
@@ -111,7 +113,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, l
       const [manifest, preview] = await Promise.all([loadMosaicManifest(), loadPreviewAtlas()]);
       if (cancelled) return;
       controller?.stop();
-      controller = startEventPixelMosaic(canvas, preview, { ...LOOK, tileSize }, !motion.matches, {
+      controller = startEventPixelMosaic(canvas, preview, { ...LOOK, tileSize, fullColour }, !motion.matches, {
         posters: manifest.posters,
         logoMask: manifest.logoMask,
         logoColours: manifest.logoColours,
@@ -154,7 +156,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, l
       controller?.stop();
     };
     // titleWords stands in for the headline and buttons, which are read through refs.
-  }, [logoRegion, titleWords, isDarkMode, tileSize]);
+  }, [logoRegion, titleWords, isDarkMode, tileSize, fullColour]);
 
   return (
     // Until the first atlas paints, the face is a plain card in the skeleton tone the rest

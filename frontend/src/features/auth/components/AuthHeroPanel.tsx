@@ -20,7 +20,7 @@ export function AuthHeroPanel() {
       data-testid="auth-hero-mosaic"
       className="hidden lg:block relative flex-1 min-h-full border-l border-border bg-surface-elevated overflow-hidden"
     >
-      <EventPixelMosaic tileSize={TILE_SIZE} />
+      <EventPixelMosaic tileSize={TILE_SIZE} fullColour />
     </section>
   );
 }

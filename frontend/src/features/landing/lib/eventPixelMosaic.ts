@@ -54,6 +54,8 @@ export interface MosaicLook {
   gutter: number;
   /** Share of the grid's cells that swap each second. */
   swapsPerSecond: number;
+  /** Every square in full colour, none muted to grey (the login panel, Tony 2026-12-02). */
+  fullColour?: boolean;
 }
 
 export interface MosaicRect {
@@ -349,6 +351,7 @@ export function startEventPixelMosaic(
   const isColour = (index: number) => logo[index] !== 0 || ink[index] === 1;
   /** How much of a square's colour shows, 0 muted to 1 full; a button square blends its label's two nearest frames. */
   const colourOf = (index: number) => {
+    if (look.fullColour) return 1;
     const button = buttonOf[index];
     if (button < 0) return isColour(index) ? 1 : 0;
     const { frames } = buttonInk[button];
