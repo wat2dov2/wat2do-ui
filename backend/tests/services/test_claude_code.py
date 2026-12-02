@@ -225,6 +225,28 @@ def test_a_run_that_printed_nothing_logs_its_wall_time_and_the_default_login():
     assert line["ok"] is False and line["limited"] is True
 
 
+def test_a_run_line_names_denied_tool_calls_without_their_text():
+    printed = {
+        "permission_denials": [
+            {"tool_name": "Bash", "tool_input": {"command": "adb shell input text 'hi%sthere'"}},
+            {"tool_name": "Bash", "tool_input": {"command": "python3 -c 'print(1)'"}},
+            {"tool_name": "Read", "tool_input": {"file_path": "/tmp/screen.png"}},
+        ]
+    }
+    line = claude_code.run_line(
+        "notification-sweep",
+        "claude-sonnet-5",
+        {},
+        printed,
+        ok=True,
+        limited=False,
+        elapsed_ms=1000,
+        now=datetime(2026, 12, 2, tzinfo=timezone.utc),
+    )
+    assert line["denied"] == ["Bash adb", "Bash python3", "Read"]
+    assert "hi" not in json.dumps(line)
+
+
 def test_runs_append_to_the_day_file_and_a_new_day_prunes_old_ones(tmp_path):
     directory = tmp_path / "claude-runs"
     claude_code.append_run(directory, date(2026, 10, 1), {"job": "old"})

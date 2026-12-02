@@ -190,7 +190,27 @@ def run_line(
     }
     if limited:
         line["limited"] = True
+    denied = denied_shapes(printed)
+    if denied:
+        line["denied"] = denied
     return line
+
+
+def denied_shapes(printed: Mapping[str, Any]) -> list[str]:
+    """The tool calls ``dontAsk`` refused, each as its tool and, for Bash, the command's
+    first word ("Bash python3", "Read"): enough to see which shape an agent tripped on,
+    never the rest of a command, which can hold the text it was typing."""
+    denials = printed.get("permission_denials")
+    shapes = []
+    for denial in denials if isinstance(denials, list) else ():
+        if not isinstance(denial, dict):
+            continue
+        tool = str(denial.get("tool_name") or "?")
+        tool_input = denial.get("tool_input")
+        command = tool_input.get("command") if isinstance(tool_input, dict) else None
+        words = command.split(maxsplit=1) if isinstance(command, str) else []
+        shapes.append(f"{tool} {words[0][:40]}" if words else tool)
+    return shapes
 
 
 def record_run(
