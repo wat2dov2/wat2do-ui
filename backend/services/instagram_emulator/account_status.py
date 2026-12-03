@@ -38,8 +38,11 @@ _SETTINGS_TITLE = re.compile(r"^Settings and activity$")
 _ACCOUNT_STATUS = re.compile(r"^Account Status$")
 _TITLE_ID = "action_bar_title"
 _GET_SUPPORT = "Get support"
-# "Account Status" sits near the bottom of a long settings list: about seven drags down.
-_SETTINGS_SCROLLS = 14
+# "Account Status" sits near the bottom of a long settings list: about seven drags down
+# on a creator account, nearly fourteen on a business account.
+_SETTINGS_SCROLLS = 24
+# The settings list's last row.
+_LIST_END = re.compile(r"^Log out$")
 # A row starts at the screen's left margin; the headline and the line under it are
 # centred, so they start further in.
 _ROW_LEFT_MAX = 80
@@ -118,12 +121,18 @@ def _open_settings(device: EmulatorDevice) -> None:
 
 
 def _open_account_status(device: EmulatorDevice) -> None:
-    for _ in range(_SETTINGS_SCROLLS):
-        row = device.find(_ACCOUNT_STATUS)
+    """Scroll Settings down until "Account Status" shows, checking after every drag, and
+    stop at the list's end (its "Log out" row): a business account's list is longer than
+    a creator's (2026-12-03: wat2do.yorku's reached it on the last drag of 14)."""
+    for _ in range(_SETTINGS_SCROLLS + 1):
+        nodes = device.screen()
+        row = device.find(_ACCOUNT_STATUS, nodes)
         if row is not None:
             device.tap(row)
             device.watch(lambda nodes: _title(nodes) == "Account Status", seconds=_LOAD_SECONDS)
             return
+        if device.find(_LIST_END, nodes) is not None:
+            break
         device.scroll_down()
     raise EmulatorError("Settings never showed Account Status")
 

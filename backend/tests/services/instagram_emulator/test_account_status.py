@@ -185,3 +185,32 @@ def test_no_tap_on_these_screens_can_change_a_setting():
     source = open(module.__file__).read()
     tapped = set(re.findall(r"tap(?:_when)?\((_[A-Z_]+)\)", source))
     assert tapped <= {"_PROFILE_TAB", "_OPTIONS", "_HOME_TAB"}
+
+
+class _LongSettings(_Device):
+    """A business account's settings: "Account Status" shows only after many drags."""
+
+    def __init__(self, account, shot, drags):
+        super().__init__(account, shot)
+        self.drags = drags
+
+    def screen(self):
+        if self.page == "settings" and self.drags > 0:
+            return [_node("Settings and activity", (189, 174, 661, 230), description="")]
+        return super().screen()
+
+    def scroll_down(self):
+        super().scroll_down()
+        self.drags -= 1
+
+
+def test_account_status_found_on_the_last_drag_is_still_opened():
+    device = _LongSettings("wat2do.yorku", _screenshot([(row, GREEN) for row in ROWS]), 24)
+    assert module.read_account_status(device, 0, "wat2do.yorku").status == "clear"
+    assert device.steps.count("scroll") == 24
+
+
+def test_settings_that_end_without_account_status_fail_the_read():
+    device = _LongSettings("wat2do.yorku", b"", 99)
+    with pytest.raises(EmulatorError, match="never showed Account Status"):
+        module.read_account_status(device, 0, "wat2do.yorku")
