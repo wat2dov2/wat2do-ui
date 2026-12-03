@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "start_date": "2026-11-28",
   "end_date": "2026-12-03",
   "baseline_days": 14,
