@@ -250,23 +250,30 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     device.tap_when(_PROFILE_TAB, seconds=_SCREEN_SECONDS)
     device.tap_when(_CREATE, seconds=_SCREEN_SECONDS)
     device.tap_when(_NEW_POST, seconds=_SCREEN_SECONDS)
-    device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
+    _select_multiple(device)
     thumbnails = device.watch(
         lambda nodes: found if len(found := _thumbnails(nodes)) >= slides else None,
         seconds=_SCREEN_SECONDS,
     )
     if not thumbnails:
         raise EmulatorError(f"The gallery did not show the {slides} slides")
-    newest = thumbnails[0]
-    if newest.description.startswith("Selected"):
-        # Turning on multiple selection selects the newest picture first (the last slide).
-        device.tap(newest)
-        time.sleep(1)
-    for index in reversed(range(slides)):
+    # Multiple selection starts with the newest picture (the last slide) as number 1: the
+    # other slides are added oldest first, then the newest is taken out and added again,
+    # so it comes last. A tap on a selected picture may only show it first, so the order
+    # is read after every tap on the newest until it is right.
+    for index in reversed(range(1, slides)):
         device.tap(_thumbnails(device.screen())[index])
-    order = [_SELECTED.match(node.description) for node in _thumbnails(device.screen())[:slides]]
-    numbers = [int(match.group(1)) if match else None for match in order]
-    if numbers != list(range(slides, 0, -1)):
+    wanted = list(range(slides, 0, -1))
+    numbers = _selection(device, slides)
+    for _ in range(4):
+        if numbers == wanted:
+            break
+        newest_first = numbers[0] == 1 and numbers[1:] == list(range(slides, 1, -1))
+        if numbers[0] is not None and not newest_first:
+            break
+        device.tap(_thumbnails(device.screen())[0])
+        numbers = _selection(device, slides)
+    if numbers != wanted:
         raise EmulatorError(f"The slides were selected out of order: {numbers}")
     device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
     device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
@@ -292,6 +299,29 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     if isinstance(ok, Node) and not ok.labelled(_SHARE):
         device.tap(ok)
     device.tap_when(_SHARE, seconds=_SCREEN_SECONDS)
+
+
+def _selection(device: EmulatorDevice, slides: int) -> list[int | None]:
+    """Each of the newest ``slides`` pictures' selection number, newest first."""
+    matches = [_SELECTED.match(node.description) for node in _thumbnails(device.screen())]
+    return [int(match.group(1)) if match else None for match in matches[:slides]]
+
+
+def _select_multiple(device: EmulatorDevice) -> None:
+    """Turn on multiple selection: a picture then reads "Selected media number 1". The
+    first tap on the button is often lost (2026-12-02: the agents' by-hand posts had to
+    tap it twice), so it is tapped until the numbers show, three times at most."""
+
+    def numbered(nodes: list[Node]) -> bool:
+        return any(_SELECTED.match(node.description) for node in _thumbnails(nodes))
+
+    for _ in range(3):
+        if numbered(device.screen()):
+            return
+        device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
+        if device.watch(numbered, seconds=5):
+            return
+    raise EmulatorError("Multiple selection never turned on")
 
 
 def _thumbnails(nodes: list[Node]) -> list[Node]:
