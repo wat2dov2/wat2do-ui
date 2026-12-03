@@ -1,10 +1,6 @@
 import React from "react";
 import { X } from "lucide-react";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/shared/ui/tooltip";
+import { Stack } from "@/shared/layout/stack";
 import { Button } from "@/shared/ui/button";
 
 interface FilterSectionProps {
@@ -14,45 +10,38 @@ interface FilterSectionProps {
   onClear?: () => void;
 }
 
+/**
+ * One titled group in the filters sheet. Sections are separated by space alone
+ * (no rules), and the title row keeps the clear chip's height so a section
+ * does not grow when it becomes active.
+ */
 export const FilterSection = React.memo(function FilterSection({
   title,
   children,
   indicator,
   onClear,
 }: FilterSectionProps) {
-
   return (
-    <div data-activation="click" className="space-y-2 relative -mx-4 border-y border-border">
-      <div className="flex items-center justify-between w-full px-4 py-3">
-        <div className="flex items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="font-medium text-xs relative text-foreground cursor-default">
-                {title}
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p>{title}</p>
-            </TooltipContent>
-          </Tooltip>
-          {indicator && (
-            <Button
-              activation="click"
-              variant="primary"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation();
-                onClear?.();
-              }}
-              aria-label={`Clear ${title}`}
-            >
-              <X className="size-2" strokeWidth={3} />
-              {indicator}
-            </Button>
-          )}
-        </div>
-      </div>
-      <div className="px-4 pb-3">{children}</div>
-    </div>
+    <Stack as="section" gap={2} data-activation="click">
+      <Stack direction="horizontal" align="center" gap={2} className="min-h-8">
+        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+        {indicator && (
+          <Button
+            activation="click"
+            variant="primary"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClear?.();
+            }}
+            aria-label={`Clear ${title}`}
+          >
+            <X className="size-2" strokeWidth={3} />
+            {indicator}
+          </Button>
+        )}
+      </Stack>
+      {children}
+    </Stack>
   );
 });

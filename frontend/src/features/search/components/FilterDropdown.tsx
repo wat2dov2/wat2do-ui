@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { FormSection } from "@/shared/layout/form-section";
 import {
   VisualFilters,
   type VisualFilterControls,
@@ -16,15 +17,11 @@ export function FilterDropdown({
   const { t } = useTranslation();
 
   return (
-    <>
-      <div className="mb-3">
-        <h2 className="font-semibold text-base text-foreground">{t("filters.filtersHeader")}</h2>
-      </div>
-
+    <FormSection title={t("filters.filtersHeader")}>
       <VisualFilters
         school={school}
         filters={filters}
       />
-    </>
+    </FormSection>
   );
 }

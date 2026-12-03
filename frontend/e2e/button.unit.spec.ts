@@ -343,3 +343,13 @@ test("a tapped tooltip shows for a moment and keeps the press from the card arou
   content.props.onPointerDownOutside?.(elsewhere);
   expect(elsewhere.defaultPrevented).toBe(false);
 });
+
+test("date and time inputs drop iOS's native control theme so they fit their column", () => {
+  // iOS Safari's theme gives an appearance:auto date or time input a min-width for its
+  // longest value, which overflowed the filters sheet's two-column start row.
+  const react = { ...require("react"), useRef: (current: unknown) => ({ current }) };
+  const { Input } = loadUI("input", { react }) as unknown as typeof import("../src/shared/ui/input");
+  const classOf = (type: string) => (Input({ type }) as ReactElement<{ className: string }>).props.className.split(" ");
+  for (const type of ["date", "time", "datetime-local"]) expect(classOf(type)).toContain("appearance-none");
+  expect(classOf("text")).not.toContain("appearance-none");
+});

@@ -1,7 +1,6 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { FormGrid } from "@/shared/layout/form-grid";
-import { Field, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { toLocalDateTimeInput } from "@/shared/utils/date";
@@ -26,7 +25,6 @@ interface StartFromFieldsProps extends StartFromControls {
  */
 export function StartFromFields({ startFrom, setStartFrom, startNowMs, timeZone }: StartFromFieldsProps) {
   const { t } = useTranslation();
-  const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
   const applied = startFrom === START_FROM_NOW
     ? (startNowMs === null ? "" : toLocalDateTimeInput(startNowMs, timeZone))
@@ -47,32 +45,26 @@ export function StartFromFields({ startFrom, setStartFrom, startNowMs, timeZone 
 
   return (
     <FormGrid columns={2} collapse={false}>
-      <Field>
-        <FieldLabel htmlFor={`${id}-date`}>{t("filters.startDate")}</FieldLabel>
-        <Input
-          id={`${id}-date`}
-          type="date"
-          value={date}
-          onChange={event => {
-            const nextDate = event.currentTarget.value;
-            setDraft(nextDate ? `${nextDate}T${time || "00:00"}` : "");
-          }}
-          onBlur={commit}
-          onKeyDown={commitOnEnter}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-time`}>{t("filters.startTime")}</FieldLabel>
-        <Input
-          id={`${id}-time`}
-          type="time"
-          value={time}
-          disabled={!date}
-          onChange={event => setDraft(`${date}T${event.currentTarget.value || "00:00"}`)}
-          onBlur={commit}
-          onKeyDown={commitOnEnter}
-        />
-      </Field>
+      <Input
+        type="date"
+        aria-label={t("filters.startDate")}
+        value={date}
+        onChange={event => {
+          const nextDate = event.currentTarget.value;
+          setDraft(nextDate ? `${nextDate}T${time || "00:00"}` : "");
+        }}
+        onBlur={commit}
+        onKeyDown={commitOnEnter}
+      />
+      <Input
+        type="time"
+        aria-label={t("filters.startTime")}
+        value={time}
+        disabled={!date}
+        onChange={event => setDraft(`${date}T${event.currentTarget.value || "00:00"}`)}
+        onBlur={commit}
+        onKeyDown={commitOnEnter}
+      />
     </FormGrid>
   );
 }

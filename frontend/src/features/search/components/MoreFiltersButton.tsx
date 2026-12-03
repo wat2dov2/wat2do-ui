@@ -54,7 +54,7 @@ export function MoreFiltersButton({
           <DrawerTitle>{t("common.moreFilters")}</DrawerTitle>
           <DrawerDescription>{t("filters.filtersHeader")}</DrawerDescription>
         </DrawerHeader>
-        <DrawerBody className="gap-0 p-4 sm:p-4">{children}</DrawerBody>
+        <DrawerBody>{children}</DrawerBody>
       </DrawerContent>
     </Drawer>
   );

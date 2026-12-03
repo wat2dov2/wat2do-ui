@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FilterSection } from "@/features/search/components/FilterSection";
 import { MultiSelect } from "@/shared/ui/multi-select";
-import { Switch } from "@/shared/ui/switch";
+import { SwitchField } from "@/shared/ui/switch-field";
 import { Input } from "@/shared/ui/input";
+import { Stack } from "@/shared/layout/stack";
 import { PriceRangeFields } from "@/features/search/components/PriceFilter";
 import { StartFromFields, type StartFromControls } from "@/features/search/components/StartFromFields";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
@@ -55,6 +56,7 @@ interface VisualFiltersProps {
 
 export function VisualFilters({ school, filters }: VisualFiltersProps) {
   const { t } = useTranslation();
+  const registrationId = useId();
   const { schoolBySlug, getSchoolTimezone } = useSchoolDirectory();
   const locationPlaceholder = schoolBySlug.get(school)?.location_examples?.join(", ") || t("filters.location");
 
@@ -71,7 +73,7 @@ export function VisualFilters({ school, filters }: VisualFiltersProps) {
     Number(Boolean(filters.minPrice)) + Number(Boolean(filters.maxPrice));
 
   return (
-    <div className="-space-y-px">
+    <Stack gap={6}>
       {/* Start date and time: applied at "now" by default, and only marked once the reader moves it. */}
       <FilterSection
         title={t("filters.startsFrom")}
@@ -169,22 +171,13 @@ export function VisualFilters({ school, filters }: VisualFiltersProps) {
         <PriceRangeFields minPrice={filters.minPrice} maxPrice={filters.maxPrice} setMinPrice={filters.setMinPrice} setMaxPrice={filters.setMaxPrice} />
       </FilterSection>
 
-      {/* Requires Registration Filter */}
-      <FilterSection
-        title={t("filters.registration")}
-        indicator={filters.registration ? "1" : undefined}
-        onClear={() => filters.setRegistration(false)}
-      >
-        <div className="flex justify-start">
-          <Switch
-            aria-label={t("filters.registration")}
-            checked={filters.registration}
-            onCheckedChange={(checked) =>
-              filters.setRegistration(!!checked)
-            }
-          />
-        </div>
-      </FilterSection>
-    </div>
+      {/* Requires Registration Filter: the switch is its own clear control. */}
+      <SwitchField
+        id={registrationId}
+        label={t("filters.registration")}
+        checked={filters.registration}
+        onCheckedChange={(checked) => filters.setRegistration(checked === true)}
+      />
+    </Stack>
   );
 }

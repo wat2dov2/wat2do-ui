@@ -1,10 +1,9 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormGrid } from "@/shared/layout/form-grid";
 import { Stack } from "@/shared/layout/stack";
 import { Button } from "@/shared/ui/button";
 import { ChevronDown } from "lucide-react";
-import { Field, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
@@ -15,19 +14,13 @@ interface PriceRangeControls {
   setMaxPrice: (value: string) => void;
 }
 
+/** Min and max side by side; the placeholders and the "Price" heading around them name the pair. */
 export function PriceRangeFields({ minPrice, maxPrice, setMinPrice, setMaxPrice }: PriceRangeControls) {
   const { t } = useTranslation();
-  const id = useId();
   return (
     <FormGrid columns={2} collapse={false}>
-      <Field>
-        <FieldLabel htmlFor={`${id}-min`}>{t("filters.minimumPrice")}</FieldLabel>
-        <Input id={`${id}-min`} type="number" min="0" step="0.01" placeholder={t("filters.min")} value={minPrice} onChange={event => setMinPrice(event.currentTarget.value)} />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-max`}>{t("filters.max")}</FieldLabel>
-        <Input id={`${id}-max`} type="number" min="0" step="0.01" placeholder={t("filters.max")} value={maxPrice} onChange={event => setMaxPrice(event.currentTarget.value)} />
-      </Field>
+      <Input type="number" min="0" step="0.01" aria-label={t("filters.minimumPrice")} placeholder={t("filters.min")} value={minPrice} onChange={event => setMinPrice(event.currentTarget.value)} />
+      <Input type="number" min="0" step="0.01" aria-label={t("filters.maxPrice")} placeholder={t("filters.max")} value={maxPrice} onChange={event => setMaxPrice(event.currentTarget.value)} />
     </FormGrid>
   );
 }
