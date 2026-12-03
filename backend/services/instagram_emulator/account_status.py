@@ -52,6 +52,9 @@ _SATURATED = 60
 _ICON_PIXELS_MIN = 150
 # Rows that reach this far down the screen may have more below them.
 _LOW_ON_SCREEN = 0.8
+# Settings and Account Status load from the network: on a busy emulator a screen took
+# over the usual wait to draw (2026-12-03, wat2do.uwaterloo's Settings).
+_LOAD_SECONDS = 40
 _MORE_ROWS_SCROLLS = 3
 
 
@@ -92,8 +95,7 @@ def read_account_status(device: EmulatorDevice, user: int, account: str) -> Acco
     shown = device.watch(lambda nodes: _title(nodes) if device.find(_OPTIONS, nodes) else None)
     if shown != account:
         raise EmulatorError(f"The profile shows {shown or 'no account'}, not {account}")
-    device.tap_when(_OPTIONS)
-    device.wait_for(_SETTINGS_TITLE)
+    _open_settings(device)
     _open_account_status(device)
     status = _read(device)
     device.back()
@@ -102,12 +104,25 @@ def read_account_status(device: EmulatorDevice, user: int, account: str) -> Acco
     return status
 
 
+def _open_settings(device: EmulatorDevice) -> None:
+    """Options opens Settings and activity; a tap the profile was still too busy to take
+    leaves Options on screen, and is made once more."""
+    device.tap_when(_OPTIONS)
+    shown = device.watch(
+        lambda nodes: device.find(_SETTINGS_TITLE, nodes) or device.find(_OPTIONS, nodes),
+        seconds=_LOAD_SECONDS,
+    )
+    if shown is not None and shown.labelled(_OPTIONS):
+        device.tap(shown)
+    device.wait_for(_SETTINGS_TITLE, seconds=_LOAD_SECONDS)
+
+
 def _open_account_status(device: EmulatorDevice) -> None:
     for _ in range(_SETTINGS_SCROLLS):
         row = device.find(_ACCOUNT_STATUS)
         if row is not None:
             device.tap(row)
-            device.watch(lambda nodes: _title(nodes) == "Account Status")
+            device.watch(lambda nodes: _title(nodes) == "Account Status", seconds=_LOAD_SECONDS)
             return
         device.scroll_down()
     raise EmulatorError("Settings never showed Account Status")
@@ -116,7 +131,9 @@ def _open_account_status(device: EmulatorDevice) -> None:
 def _read(device: EmulatorDevice) -> AccountStatus:
     """The headline, its summary and every row with its icon's state; rows low on the
     screen are followed by a scroll, at most a few, so a longer list is read whole."""
-    nodes: list[Node] | None = device.watch(lambda nodes: nodes if rows(nodes) else None)
+    nodes: list[Node] | None = device.watch(
+        lambda nodes: nodes if rows(nodes) else None, seconds=_LOAD_SECONDS
+    )
     if not nodes:
         raise EmulatorError("Account Status showed no areas to read")
     first = device.screenshot()
