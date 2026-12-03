@@ -213,7 +213,7 @@ def _publish(school: str) -> dict[str, Any]:
             device.put_photo(user, local)
         before = _post_count(device, user, account)
         grid_before = _grid_posts(account)
-        _compose(device, user, len(slides), str(batch["caption"]))
+        _compose(device, user, len(slides), without_mentions(str(batch["caption"])))
         _wait_for_post(device, user, account, before)
         link = _new_post_link(account, grid_before)
     except Exception as exc:
@@ -240,6 +240,13 @@ def _keep_screen(device: EmulatorDevice) -> None:
         (Path(folder) / f"test-post-stopped-{stamp}.json").write_text(json.dumps(texts))
     except (EmulatorError, OSError):
         log.warning("Could not keep the screen where the test post stopped", exc_info=True)
+
+
+def without_mentions(caption: str) -> str:
+    """The caption with every "@handle" written as a plain "handle": a mention notifies
+    the club, and a real club must never be tagged or mentioned from the test account
+    (Tony, 2026-12-02; its carousels reuse real clubs' slides and captions)."""
+    return re.sub(r"(?<![\w.])@(?=[A-Za-z0-9._])", "", caption)
 
 
 def _post_count(device: EmulatorDevice, user: int, account: str) -> int:

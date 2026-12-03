@@ -488,10 +488,11 @@ def _club_tags_check(school: str, public: dict[str, Any] | None) -> tuple[str, b
         return ("club tags", None, "the public post could not be read")
     tags = public["tags"] or []
     if school in controlbox.instagram_emulator.hidden_school_accounts:
+        mentions = public.get("mentions") or []
         return (
-            "no club tagged on the test post",
-            not tags,
-            f"Instagram lists {tags}" if tags else "Instagram lists no tag",
+            "no club tagged or mentioned on the test post",
+            not tags and not mentions,
+            f"tags {tags}, caption mentions {mentions}",
         )
     return ("club tags", bool(tags), f"Instagram lists {tags}")
 
@@ -515,8 +516,10 @@ def public_post(permalink: str | None) -> dict[str, Any] | None:
             continue
         if media is not None:
             slides = media.get("carousel_media") or [media]
+            caption = str((media.get("caption") or {}).get("text") or "")
             return {
                 "location": (media.get("location") or {}).get("name"),
+                "mentions": re.findall(r"@[A-Za-z0-9._]+", caption),
                 "tags": [
                     tag["user"]["username"]
                     for slide in slides

@@ -194,3 +194,11 @@ def test_the_composer_gallery_reads_newest_first_row_by_row():
 def test_the_profile_post_count_is_read():
     assert test_account._posts([Node("1,204posts", "", (0, 0, 1, 1))]) == 1204
     assert test_account._posts([Node("Edit profile", "", (0, 0, 1, 1))]) is None
+
+
+def test_the_test_post_mentions_no_club():
+    """Tony, 2026-12-02: no real club is ever tagged or mentioned from the test account."""
+    caption = "1. Coffee House - @pennfriars\n(@uw.club) mail team@wat2do.io"
+    assert test_account.without_mentions(caption) == (
+        "1. Coffee House - pennfriars\n(uw.club) mail team@wat2do.io"
+    )
