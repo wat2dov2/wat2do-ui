@@ -436,11 +436,7 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
             any(gif.get("posted") for gif in gifs) if "report" in result else None,
             f"ig record gif: {gifs}" if gifs else "no ig record gif",
         ),
-        (
-            "story",
-            batch.get("story_status") == "posted" and bool(story.get("texts")),
-            f"story_status {batch.get('story_status')}",
-        ),
+        _story_check(school, batch, story, result.get("moves", [])),
     ]
     if "report" in result:
         checks += [
@@ -457,6 +453,31 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
         {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
         for name, ok, detail in checks
     ]
+
+
+def _story_check(
+    school: str, batch: dict[str, Any], story: dict[str, Any], moves: list[dict[str, Any]]
+) -> tuple[str, bool | None, str]:
+    """A school's events go to its story; the test school shares none: its carousels
+    reuse real clubs' events, which must never be shared from the test account (Tony,
+    2026-12-02), so any story share there fails the test."""
+    shares = [
+        move.get("result") or {}
+        for move in moves
+        if move.get("move") in ("record", "stories")
+        and (move.get("result") or {}).get("recorded", "").startswith("stories")
+    ]
+    if school in controlbox.instagram_emulator.hidden_school_accounts:
+        return (
+            "no story shared on the test account",
+            not shares and batch.get("story_status") != "posted",
+            f"story_status {batch.get('story_status')}, story records {shares}",
+        )
+    return (
+        "story",
+        batch.get("story_status") == "posted" and bool(story.get("texts")),
+        f"story_status {batch.get('story_status')}",
+    )
 
 
 def _club_tags_check(school: str, public: dict[str, Any] | None) -> tuple[str, bool | None, str]:
