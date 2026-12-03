@@ -1,9 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { UserProfile } from "@/features/auth";
-import { Card, CardContent } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";
 import { SwitchField } from "@/shared/ui/switch-field";
-import { Separator } from "@/shared/ui/separator";
+import { SettingsCard } from "@/features/settings/components/SettingsCard";
 import {
   Select,
   SelectContent,
@@ -39,82 +38,75 @@ export function ProfileTab({
   const controlsDisabled = isLoading || disabled;
 
   return (
-    <div className="space-y-6" aria-busy={isLoading}>
-      <Card>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="school" className="text-base font-medium">
-              {t("settings.profile.school")}
-            </Label>
-            {isLoading ? <Skeleton className="h-9 w-full" /> : <SchoolCombobox
-              id="school"
-              value={profile.school || ""}
-              onChange={(value) => onProfileChange({ school: value, faculty: "" })}
-              variant="field"
-              placeholder={t("settings.profile.selectSchool")}
-            />}
-          </div>
-          <Separator />
-          <div className="space-y-2">
-            <Label htmlFor="faculty" className="text-base font-medium">
-              {t("settings.profile.faculty")}
-            </Label>
-            {isLoading ? <Skeleton className="h-9 w-full" /> : <Select
-              value={profile.faculty}
-              onValueChange={(value) => onProfileChange({ faculty: value })}
-              disabled={controlsDisabled}
-            >
-              <SelectTrigger id="faculty" className="w-full">
-                <SelectValue placeholder={t("settings.profile.selectFaculty")} />
-              </SelectTrigger>
-              <SelectContent>
-                {faculties.map((faculty) => (
-                  <SelectItem key={faculty} value={faculty}>
-                    {(() => {
-                      const key = toFacultyTranslationKey(faculty);
-                      const translated = t(key);
-                      return translated !== key ? translated : faculty;
-                    })()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>}
-          </div>
-          <Separator />
-          <SwitchField
-            id="first-year"
-            size="lg"
-            label={t("settings.profile.firstYearStudent")}
-            description={t("modals.profile.firstYearQuestion")}
-            loading={isLoading}
-            checked={profile.isFirstYear}
-            disabled={controlsDisabled}
-            onCheckedChange={(checked) =>
-              onProfileChange({ isFirstYear: checked })
-            }
-          />
-          <Separator />
-          <div className="space-y-2">
-            <Label className="text-base font-medium">
-              {t("settings.profile.interests")}
-            </Label>
-            <p className="text-sm text-muted-foreground">
-              {t("settings.profile.selectInterests")}
-            </p>
-            {isLoading ? <Skeleton className="h-20 w-full" /> : <MultiSelect
-              options={interests}
-              selected={profile.interests}
-              onToggle={(interest) => {
-                const next = profile.interests.includes(interest)
-                  ? profile.interests.filter((value) => value !== interest)
-                  : [...profile.interests, interest];
-                onProfileChange({ interests: next });
-              }}
-              translationKeyPrefix="categories"
-            />}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <SettingsCard busy={isLoading}>
+      <div className="space-y-2">
+        <Label htmlFor="school" className="text-base font-medium">
+          {t("settings.profile.school")}
+        </Label>
+        {isLoading ? <Skeleton className="h-9 w-full" /> : <SchoolCombobox
+          id="school"
+          value={profile.school || ""}
+          onChange={(value) => onProfileChange({ school: value, faculty: "" })}
+          variant="field"
+          placeholder={t("settings.profile.selectSchool")}
+        />}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="faculty" className="text-base font-medium">
+          {t("settings.profile.faculty")}
+        </Label>
+        {isLoading ? <Skeleton className="h-9 w-full" /> : <Select
+          value={profile.faculty}
+          onValueChange={(value) => onProfileChange({ faculty: value })}
+          disabled={controlsDisabled}
+        >
+          <SelectTrigger id="faculty" className="w-full">
+            <SelectValue placeholder={t("settings.profile.selectFaculty")} />
+          </SelectTrigger>
+          <SelectContent>
+            {faculties.map((faculty) => (
+              <SelectItem key={faculty} value={faculty}>
+                {(() => {
+                  const key = toFacultyTranslationKey(faculty);
+                  const translated = t(key);
+                  return translated !== key ? translated : faculty;
+                })()}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>}
+      </div>
+      <SwitchField
+        id="first-year"
+        size="lg"
+        label={t("settings.profile.firstYearStudent")}
+        description={t("modals.profile.firstYearQuestion")}
+        loading={isLoading}
+        checked={profile.isFirstYear}
+        disabled={controlsDisabled}
+        onCheckedChange={(checked) =>
+          onProfileChange({ isFirstYear: checked })
+        }
+      />
+      <div className="space-y-2">
+        <Label className="text-base font-medium">
+          {t("settings.profile.interests")}
+        </Label>
+        <p className="text-sm text-muted-foreground">
+          {t("settings.profile.selectInterests")}
+        </p>
+        {isLoading ? <Skeleton className="h-20 w-full" /> : <MultiSelect
+          options={interests}
+          selected={profile.interests}
+          onToggle={(interest) => {
+            const next = profile.interests.includes(interest)
+              ? profile.interests.filter((value) => value !== interest)
+              : [...profile.interests, interest];
+            onProfileChange({ interests: next });
+          }}
+          translationKeyPrefix="categories"
+        />}
+      </div>
+    </SettingsCard>
   );
 }

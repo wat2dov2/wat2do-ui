@@ -5,7 +5,7 @@ import type {
 } from "@/features/settings/api/notificationPreferences.api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
-import { Separator } from "@/shared/ui/separator";
+import { SettingsCard } from "@/features/settings/components/SettingsCard";
 import { SwitchField } from "@/shared/ui/switch-field";
 
 interface NotificationsTabProps {
@@ -47,47 +47,43 @@ export function NotificationsTab({
 
   const controlsDisabled = isLoading || disabled;
   return (
-    <Card>
-      <CardContent className="space-y-6" aria-busy={isLoading}>
-        <SwitchField
-          size="lg"
-          id="morning-email"
-          label={t("settings.notifications.morningEmail")}
-          description={t("settings.notifications.morningEmailDesc")}
-          checked={preferences.morningEmail}
-          loading={isLoading}
-          disabled={controlsDisabled}
-          onCheckedChange={(checked) =>
-            onPreferenceChange("morningEmail", checked)
-          }
-        />
-        <Separator />
-        <SwitchField
-          size="lg"
-          id="event-reminder"
-          label={t("settings.notifications.eventReminder")}
-          description={t("settings.notifications.eventReminderDesc")}
-          checked={preferences.eventReminder}
-          loading={isLoading}
-          disabled={controlsDisabled}
-          onCheckedChange={(checked) =>
-            onPreferenceChange("eventReminder", checked)
-          }
-        />
-        <Separator />
-        <SwitchField
-          size="lg"
-          id="event-change"
-          label={t("settings.notifications.eventChange")}
-          description={t("settings.notifications.eventChangeDesc")}
-          checked={preferences.eventChange}
-          loading={isLoading}
-          disabled={controlsDisabled}
-          onCheckedChange={(checked) =>
-            onPreferenceChange("eventChange", checked)
-          }
-        />
-      </CardContent>
-    </Card>
+    <SettingsCard busy={isLoading}>
+      <SwitchField
+        size="lg"
+        id="morning-email"
+        label={t("settings.notifications.morningEmail")}
+        description={t("settings.notifications.morningEmailDesc")}
+        checked={preferences.morningEmail}
+        loading={isLoading}
+        disabled={controlsDisabled}
+        onCheckedChange={(checked) =>
+          onPreferenceChange("morningEmail", checked)
+        }
+      />
+      <SwitchField
+        size="lg"
+        id="event-reminder"
+        label={t("settings.notifications.eventReminder")}
+        description={t("settings.notifications.eventReminderDesc")}
+        checked={preferences.eventReminder}
+        loading={isLoading}
+        disabled={controlsDisabled}
+        onCheckedChange={(checked) =>
+          onPreferenceChange("eventReminder", checked)
+        }
+      />
+      <SwitchField
+        size="lg"
+        id="event-change"
+        label={t("settings.notifications.eventChange")}
+        description={t("settings.notifications.eventChangeDesc")}
+        checked={preferences.eventChange}
+        loading={isLoading}
+        disabled={controlsDisabled}
+        onCheckedChange={(checked) =>
+          onPreferenceChange("eventChange", checked)
+        }
+      />
+    </SettingsCard>
   );
 }

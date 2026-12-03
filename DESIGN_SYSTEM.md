@@ -348,6 +348,9 @@ A switch with a label is always a `SwitchField` (`frontend/src/shared/ui/switch-
 The label and any description sit on the start side and the switch sits at the far end of the row, never right beside the text.
 The text wraps while the switch keeps its size, and the switch lines up with the label when a description follows it.
 
+Every settings sub-tab puts its fields in `SettingsCard` (`frontend/src/features/settings/components/SettingsCard.tsx`).
+Its fields are set apart by space alone (`gap-6`), never by divider lines.
+
 For onboarding, prefer buttons, pills, cards, and toggles over long forms.
 Ask for typed input only when it creates immediate value.
 
