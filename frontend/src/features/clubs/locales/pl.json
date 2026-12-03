@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Typ organizacji: {{type}}",
     "claimClub": "Przejmij klub",
     "claimNotice": {
       "description": "Zauważyliśmy, że klub {{club}} nie dołączył jeszcze do Wat2Do. Jeśli należysz do tego klubu, śmiało go przejmij.",

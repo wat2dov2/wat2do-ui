@@ -3,10 +3,8 @@ import { Section, Stack } from "@/shared/layout";
 import { Badge } from "@/shared/ui/badge";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { ClubBadgeLink } from "@/features/clubs";
-import { ClubTypeIcon } from "@/shared/components/ClubTypeIcon";
 import { ClubCategoryBadge } from "@/shared/components/ClubCategoryBadge";
 import { CLUB_CATEGORY_STYLE_SLUGS } from "@/shared/data/clubCategoryStyles";
-import { CLUB_TYPE_SIGNATURES } from "@/shared/data/clubTypeAssets";
 import { ShowcaseBlock } from "./ShowcaseBlock";
 
 const BADGE_VARIANTS = [
@@ -79,36 +77,6 @@ export function BadgesSection() {
             ))}
           </div>
         </ShowcaseBlock>
-
-        <ShowcaseBlock label="Student association wordmarks (one per school, inherit currentColor)">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
-            {CLUB_TYPE_SIGNATURES.map((signature) => {
-              const [school, clubType] = signature.split(":");
-              return (
-              <div key={signature} className="flex items-center gap-2">
-                <ClubTypeIcon
-                  school={school}
-                  clubType={clubType}
-                />
-                <span className="truncate text-xs text-muted-foreground">
-                  {clubType.toUpperCase()} - {school}
-                </span>
-              </div>
-              );
-            })}
-          </div>
-        </ShowcaseBlock>
-
-        <ShowcaseBlock label="Association badge renders nothing when unaffiliated or school has none">
-          <Stack direction="horizontal" gap={2} align="center" className="text-xs text-muted-foreground">
-            <span>independent:</span>
-            <ClubTypeIcon school="uwaterloo" clubType="independent" />
-            <span>| unknown school:</span>
-            <ClubTypeIcon school="not-a-school" clubType="wusa" />
-            <span>| (both empty)</span>
-          </Stack>
-        </ShowcaseBlock>
-
       </Stack>
     </Section>
   );

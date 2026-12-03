@@ -226,7 +226,7 @@ def test_create_club_refreshes_public_directory_only_when_approved(
     "updates,resources",
     [
         ({"categories": ["Arts & Culture"]}, ("clubs",)),
-        ({"club_type": "wusa"}, ("events", "positions", "clubs")),
+        ({"club_type": "wusa"}, ("clubs",)),
         (
             {"logo_url": "https://media.wat2do.io/organization-logos/tea.jpg"},
             ("events", "positions", "clubs"),

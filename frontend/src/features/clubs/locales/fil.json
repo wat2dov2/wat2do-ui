@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Uri ng organisasyon: {{type}}",
     "claimClub": "I-claim ang club",
     "claimNotice": {
       "description": "Napansin naming wala pa sa Wat2Do ang {{club}}. Kung miyembro ka ng club na ito, puwede mo itong i-claim.",

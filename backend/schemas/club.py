@@ -210,7 +210,6 @@ class ClubCohostResponse(BaseModel):
     id: int
     club_name: str
     logo_url: str | None = None
-    club_type: ClubTypeValue | None = None
     club_page: str | None = None
     ig: str | None = None
     discord: str | None = None

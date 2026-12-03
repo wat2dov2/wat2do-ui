@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Organisationstyp: {{type}}",
     "claimClub": "Club beanspruchen",
     "claimNotice": {
       "description": "Uns ist aufgefallen, dass {{club}} noch nicht bei Wat2Do ist. Wenn du Mitglied bist, kannst du den Club gern beanspruchen.",

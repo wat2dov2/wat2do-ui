@@ -35,7 +35,6 @@ _SUMMARY_COMPUTED_FIELDS = {
     "club_logo_url",
     "is_directory_event",
     "featured",
-    "club_type",
     "club_page",
     "club_ig",
     "club_discord",
@@ -48,7 +47,7 @@ _SUMMARY_COLUMNS = ",".join(
 )
 # Read-time embed of the owning club's display/link/social fields via the
 # ``events.club_id`` FK, flattened onto the event in ``hydrate_event``.
-CLUB_EMBED = "clubs(logo_url,club_type,club_page,ig,discord),cohosts:event_cohosts(id,club_name,logo_url,club_type,club_page,ig,discord)"
+CLUB_EMBED = "clubs(logo_url,club_page,ig,discord),cohosts:event_cohosts(id,club_name,logo_url,club_page,ig,discord)"
 SCHOOL_EMBED = "school_record:schools(slug,timezone)"
 INSTAGRAM_ITEMS_EMBED = f"{INSTAGRAM_PUBLISH_ITEMS}(published_at,instagram_publish_batches(status))"
 _LIGHTWEIGHT_DATE_COLUMNS = "id,event_id,dtstart_utc,events!inner(id)"
@@ -74,7 +73,7 @@ def hydrate_event(row: dict, occurrences: list[OccurrenceResponse], model: type[
     the shape never drifts between them (the Rust API mirrors it).
 
     When the row carries an embedded ``clubs`` object (from
-    ``CLUB_EMBED``), its type/link/social fields are flattened onto the
+    ``CLUB_EMBED``), its logo/link/social fields are flattened onto the
     event so the card badge can render them without a second fetch. Rows without
     the embed (e.g. the single-event ``select("*")`` path) are left unchanged.
     """
@@ -89,7 +88,6 @@ def hydrate_event(row: dict, occurrences: list[OccurrenceResponse], model: type[
     org_fields = (
         {
             "club_logo_url": org.get("logo_url"),
-            "club_type": org.get("club_type"),
             "club_page": org.get("club_page"),
             "club_ig": org.get("ig"),
             "club_discord": org.get("discord"),

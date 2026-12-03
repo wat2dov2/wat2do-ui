@@ -124,7 +124,6 @@ export function buildSubmittedPreviewEvent({
     club: club?.club_name ?? clubName ?? null,
     club_id: eventData.club_id,
     club_logo_url: club?.logo_url ?? null,
-    club_type: club?.club_type ?? null,
     verified: club?.verified ?? false,
     cancelled: eventData.cancelled ?? false,
     added_at: submittedAt,

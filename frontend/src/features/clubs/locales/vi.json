@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Loại tổ chức: {{type}}",
     "claimClub": "Nhận quản lý câu lạc bộ",
     "claimNotice": {
       "description": "Chúng tôi thấy {{club}} chưa tham gia Wat2Do. Nếu bạn là thành viên của câu lạc bộ này, cứ thoải mái nhận quản lý nhé.",

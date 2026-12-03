@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "組織類型：{{type}}",
     "claimClub": "認領學會",
     "claimNotice": {
       "description": "我哋留意到 {{club}} 仲未加入 Wat2Do。如果你係呢個學會嘅成員，歡迎認領。",

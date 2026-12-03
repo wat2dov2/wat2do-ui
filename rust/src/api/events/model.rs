@@ -73,7 +73,6 @@ pub struct ClubCohost {
     pub id: i64,
     pub club_name: String,
     pub logo_url: Option<String>,
-    pub club_type: Option<String>,
     pub club_page: Option<String>,
     pub ig: Option<String>,
     pub discord: Option<String>,
@@ -117,7 +116,6 @@ pub struct EventRow {
     /// Whether the `clubs` embed was present (the event has a club).
     pub has_club: bool,
     pub club_logo_url: Option<String>,
-    pub club_type: Option<String>,
     pub club_page: Option<String>,
     pub club_ig: Option<String>,
     pub club_discord: Option<String>,
@@ -158,7 +156,6 @@ pub struct Event {
     pub featured: bool,
     pub verified: bool,
     pub is_directory_event: bool,
-    pub club_type: Option<String>,
     pub club_page: Option<String>,
     pub club_ig: Option<String>,
     pub club_discord: Option<String>,
@@ -175,25 +172,6 @@ fn invalid(event_id: i64, field: &str) -> ApiError {
     ApiError::Internal(anyhow::anyhow!(
         "event {event_id} fails response validation: {field}"
     ))
-}
-
-/// `ClubTypeValue`: stripped, lower-cased, a lowercase slug of at most 100 characters.
-pub fn club_type_value(value: Option<String>, event_id: i64) -> Result<Option<String>, ApiError> {
-    let Some(value) = value else { return Ok(None) };
-    let normalized = crate::text::python_strip(&value).to_lowercase();
-    let valid = !normalized.is_empty()
-        && normalized.chars().count() <= crate::constants::MAX_CLUB_TYPE_LENGTH
-        && normalized.split('-').all(|part| {
-            !part.is_empty()
-                && part
-                    .bytes()
-                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
-        });
-    if valid {
-        Ok(Some(normalized))
-    } else {
-        Err(invalid(event_id, "club_type"))
-    }
 }
 
 /// `EventDiscoveryFields._unique_campus_seasons`: sorted and unique.
@@ -257,16 +235,6 @@ pub fn hydrate(
     if needs_directory_logo(is_directory_event, row.club_id, club_logo_url.as_deref()) {
         club_logo_url = directory_logo;
     }
-    let cohosts = row
-        .cohosts
-        .into_iter()
-        .map(|cohost| {
-            Ok(ClubCohost {
-                club_type: club_type_value(cohost.club_type.clone(), id)?,
-                ..cohost
-            })
-        })
-        .collect::<Result<Vec<_>, ApiError>>()?;
     Ok(Event {
         competition: row.competition,
         employers_on_campus: row.employers_on_campus,
@@ -291,11 +259,10 @@ pub fn hydrate(
         category: row.category,
         club: row.club,
         club_logo_url,
-        cohosts,
+        cohosts: row.cohosts,
         featured: row.featured,
         verified: row.verified,
         is_directory_event,
-        club_type: club_type_value(row.club_type, id)?,
         club_page: row.club_page,
         club_ig: row.club_ig,
         club_discord: row.club_discord,
@@ -350,7 +317,6 @@ pub struct EventSummaryResponse<'a> {
     pub featured: bool,
     pub verified: bool,
     pub is_directory_event: bool,
-    pub club_type: &'a Option<String>,
     pub club_page: &'a Option<String>,
     pub club_ig: &'a Option<String>,
     pub club_discord: &'a Option<String>,
@@ -392,7 +358,6 @@ pub struct EventResponse<'a> {
     pub featured: bool,
     pub verified: bool,
     pub is_directory_event: bool,
-    pub club_type: &'a Option<String>,
     pub school: &'a Option<String>,
     pub source_url: &'a Option<String>,
     pub category: &'a Option<String>,
@@ -459,7 +424,6 @@ impl Event {
             featured: self.featured,
             verified: self.verified,
             is_directory_event: self.is_directory_event,
-            club_type: &self.club_type,
             club_page: &self.club_page,
             club_ig: &self.club_ig,
             club_discord: &self.club_discord,
@@ -497,7 +461,6 @@ impl Event {
             featured: self.featured,
             verified: self.verified,
             is_directory_event: self.is_directory_event,
-            club_type: &self.club_type,
             school: &self.school,
             source_url: &self.source_url,
             category: &self.category,
@@ -569,7 +532,6 @@ mod tests {
             EventRow {
                 has_club: true,
                 club_logo_url: Some("https://example.com/uw-blueprint.jpg".into()),
-                club_type: Some(" WUSA ".into()),
                 ..row()
             },
             vec![occurrence(1)],
@@ -580,7 +542,6 @@ mod tests {
             event.club_logo_url.as_deref(),
             Some("https://example.com/uw-blueprint.jpg")
         );
-        assert_eq!(event.club_type.as_deref(), Some("wusa"));
         assert_eq!(event.occurrences[0].dtstart_utc, at(1));
     }
 
@@ -655,14 +616,6 @@ mod tests {
 
     #[test]
     fn response_validation_failures_are_500s() {
-        let bad_type = EventRow {
-            club_type: Some("Not A Slug".into()),
-            ..row()
-        };
-        assert!(matches!(
-            hydrate(bad_type, vec![], None),
-            Err(ApiError::Internal(_))
-        ));
         let bad_pin = EventRow {
             map_coordinates: Some(vec![Some(200.0), Some(1.0)]),
             ..row()

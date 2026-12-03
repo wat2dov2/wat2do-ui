@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Club type: {{type}}",
     "claimClub": "Claim club",
     "claimNotice": {
       "description": "We noticed {{club}} isn't onboarded to Wat2Do yet. If you're a member of this club, feel free to claim it.",

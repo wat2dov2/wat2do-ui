@@ -185,7 +185,6 @@ test.beforeEach(async ({ page, next }) => {
             category: "Career",
             club_id: 1,
             club: "UW Tech Club",
-            club_type: "wusa",
             club_page: "https://example.com/tech",
             club_ig: "uwtechclub",
             club_discord: "https://discord.gg/uwtechclub",
@@ -2362,72 +2361,6 @@ test.describe("Events Page", () => {
     });
   });
 
-  test("renders the club type icon from the event feed signature", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1024, height: 900 });
-    const assetResponse = page.waitForResponse(
-      response =>
-        response.url().endsWith("/icons/club-types/utsc-scsu.svg") &&
-        response.status() === 200,
-    );
-    await page.goto("http://utsc.wat2do.localhost:3000/events");
-
-    await expect(
-      page.getByRole("heading", { name: "UTSC Eats SCSU Logo Preview" }),
-    ).toBeVisible();
-
-    const icon = page.getByRole("img", {
-      name: "Club type: SCSU",
-    }).first();
-    await expect(icon).toBeVisible();
-    await expect
-      .poll(() => icon.evaluate(element => getComputedStyle(element).maskImage))
-      .toContain("/icons/club-types/utsc-scsu.svg");
-
-    const eventGrid = page.locator('[role="list"] section > div.grid').first();
-    await expect
-      .poll(() =>
-        eventGrid.evaluate(
-          element => getComputedStyle(element).gridTemplateColumns.split(" ").length,
-        ),
-      )
-      .toBe(6);
-
-    const clubName = page
-      .getByText("UTSC Eats Campus Group", { exact: true })
-      .first();
-    await expect
-      .poll(() =>
-        clubName.evaluate(element => ({
-          maxWidth: getComputedStyle(element).maxWidth,
-          overflow: getComputedStyle(element).overflow,
-          textOverflow: getComputedStyle(element).textOverflow,
-          isTruncated: element.scrollWidth > element.clientWidth,
-          staysInsideCard:
-            (element.closest("button")?.getBoundingClientRect().right ??
-              Infinity) <=
-            (element.closest("article")?.getBoundingClientRect().right ??
-              -Infinity) + 0.5,
-          wordmarkStaysInsideCard:
-            (element.parentElement
-              ?.querySelector('[role="img"]')
-              ?.getBoundingClientRect().right ?? Infinity) <=
-            (element.closest("article")?.getBoundingClientRect().right ??
-              -Infinity) + 0.5,
-        })),
-      )
-      .toEqual({
-        maxWidth: "224px",
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        isTruncated: true,
-        staysInsideCard: true,
-        wordmarkStaysInsideCard: true,
-      });
-    await assetResponse;
-  });
-
   test("permanently filters events after their effective end", async ({ page, next }) => {
     const nowMs = Date.now();
     const eventBase = {
@@ -2438,7 +2371,6 @@ test.describe("Events Page", () => {
       source_image_url: null,
       category: "Career",
       club: "UW Tech Club",
-      club_type: "wusa",
       school: "uwaterloo",
       added_at: new Date(nowMs).toISOString(),
     };
@@ -2700,7 +2632,6 @@ test.describe("Events Page", () => {
       source_url: null,
       category: "Career",
       club: "UW Tech Club",
-      club_type: "wusa",
       club_page: "https://example.com/tech",
       club_ig: "uwtechclub",
       club_discord: "https://discord.gg/uwtechclub",
@@ -2804,7 +2735,6 @@ test.describe("Events Page", () => {
           source_image_url: null,
           category: "Career",
           club: "UW Tech Club",
-          club_type: "wusa",
           school: "uwaterloo",
           cancelled: false,
           added_at: new Date().toISOString(),
@@ -3716,7 +3646,6 @@ test.describe("Events Page", () => {
       category: "Career",
       club_id: 1,
       club: "UW Tech Club",
-      club_type: "wusa",
       club_page: "https://example.com/tech",
       club_ig: "uwtechclub",
       club_discord: "https://discord.gg/uwtechclub",
@@ -4269,7 +4198,6 @@ test.describe("Events Page", () => {
       category: "Career",
       club_id: 1,
       club: "UW Tech Club",
-      club_type: "wusa",
       club_page: null,
       club_ig: "uwtechclub",
       club_discord: null,
@@ -4417,7 +4345,6 @@ test.describe("Events Page", () => {
       source_image_url: null,
       category: "Career",
       club: "UW Tech Club",
-      club_type: "wusa",
       school: "uwaterloo",
       added_at: now.toISOString(),
     };

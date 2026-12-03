@@ -7,7 +7,7 @@ from typing import Annotated
 from pydantic import BaseModel, Field, field_validator
 
 from core.constants import EVENT_CATEGORIES
-from schemas.club import ClubCohostResponse, ClubTypeValue
+from schemas.club import ClubCohostResponse
 from schemas.event_date import OccurrenceResponse, OccurrenceSummaryResponse
 
 _log = logging.getLogger(__name__)
@@ -77,8 +77,7 @@ class EventSummaryResponse(EventDiscoveryFields):
     as titles, hosts, locations, and food.
 
     The owning club's display/link/social fields (``club_logo_url``,
-    ``club_type``, ``club_page``, ``club_ig``,
-    ``club_discord``) are
+    ``club_page``, ``club_ig``, ``club_discord``) are
     embedded read-time from the ``clubs`` row via the
     ``events.club_id`` FK so the event card can render without a second
     fetch.
@@ -113,7 +112,6 @@ class EventSummaryResponse(EventDiscoveryFields):
     cohosts: list[ClubCohostResponse] = Field(default_factory=list)
     featured: bool = Field(default=False, description="Published to Instagram")
     is_directory_event: bool = False
-    club_type: ClubTypeValue | None = None
     club_page: str | None = None
     club_ig: str | None = None
     club_discord: str | None = None
@@ -162,7 +160,6 @@ class EventResponse(EventDiscoveryFields):
     cohosts: list[ClubCohostResponse] = Field(default_factory=list)
     featured: bool = Field(default=False, description="Published to Instagram")
     is_directory_event: bool = False
-    club_type: ClubTypeValue | None = None
     school: str | None = None
     source_url: str | None = None
     category: str | None = None

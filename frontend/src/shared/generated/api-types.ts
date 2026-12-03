@@ -2612,8 +2612,6 @@ export interface components {
             club_name: string;
             /** Logo Url */
             logo_url?: string | null;
-            /** Club Type */
-            club_type?: string | null;
             /** Club Page */
             club_page?: string | null;
             /** Ig */
@@ -3099,8 +3097,6 @@ export interface components {
              * @default false
              */
             is_directory_event: boolean;
-            /** Club Type */
-            club_type?: string | null;
             /** School */
             school?: string | null;
             /** Source Url */
@@ -3221,8 +3217,6 @@ export interface components {
              * @default false
              */
             is_directory_event: boolean;
-            /** Club Type */
-            club_type?: string | null;
             /** School */
             school?: string | null;
             /** Source Url */
@@ -3272,8 +3266,7 @@ export interface components {
          *     as titles, hosts, locations, and food.
          *
          *     The owning club's display/link/social fields (``club_logo_url``,
-         *     ``club_type``, ``club_page``, ``club_ig``,
-         *     ``club_discord``) are
+         *     ``club_page``, ``club_ig``, ``club_discord``) are
          *     embedded read-time from the ``clubs`` row via the
          *     ``events.club_id`` FK so the event card can render without a second
          *     fetch.
@@ -3373,8 +3366,6 @@ export interface components {
              * @default false
              */
             is_directory_event: boolean;
-            /** Club Type */
-            club_type?: string | null;
             /** Club Page */
             club_page?: string | null;
             /** Club Ig */
@@ -4760,7 +4751,6 @@ export interface components {
             club_name: string;
             club_logo_url?: string | null;
             cohosts?: components["schemas"]["ClubCohostResponse"][];
-            club_type?: string | null;
             club_page?: string | null;
             club_ig?: string | null;
             club_discord?: string | null;

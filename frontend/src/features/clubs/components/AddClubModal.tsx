@@ -39,7 +39,7 @@ import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import {
   getSchoolClubType,
   INDEPENDENT_CLUB_TYPE,
-} from "@/shared/data/clubTypeAssets";
+} from "@/shared/data/clubTypes";
 import { translateCategory } from "@/shared/utils/event";
 import { normalizeInstagramHandle } from "@/shared/utils/url";
 import type { Club } from "@/shared/types";

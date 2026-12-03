@@ -106,7 +106,6 @@ def test_hydrate_event_reuses_validated_occurrences_without_json_dump(monkeypatc
             "club": "UW Blueprint",
             "clubs": {
                 "logo_url": "https://example.com/uw-blueprint.jpg",
-                "club_type": "wusa",
                 "club_page": None,
                 "ig": None,
                 "discord": None,
@@ -119,7 +118,6 @@ def test_hydrate_event_reuses_validated_occurrences_without_json_dump(monkeypatc
 
     assert event.id == 42
     assert event.club_logo_url == "https://example.com/uw-blueprint.jpg"
-    assert event.club_type == "wusa"
     assert event.occurrences[0].dtstart_utc == occurrence.dtstart_utc
 
 
@@ -198,7 +196,6 @@ def test_summary_columns_exclude_computed_response_fields():
     assert "featured" not in event_query._SUMMARY_COLUMNS
     assert "occurrences" not in event_query._SUMMARY_COLUMNS
     assert "club_logo_url" not in event_query._SUMMARY_COLUMNS
-    assert "club_type" not in event_query._SUMMARY_COLUMNS
     assert "click_count" not in event_query._SUMMARY_COLUMNS
 
 

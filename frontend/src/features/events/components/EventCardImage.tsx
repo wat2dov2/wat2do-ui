@@ -160,8 +160,6 @@ export function EventCardImage({
               clubName={event.club}
               clubLogoUrl={event.club_logo_url}
               cohosts={event.cohosts}
-              clubType={event.club_type}
-              school={event.school}
               verified={event.verified}
               disabled={!interactive}
               logoLoading={eagerImage ? "eager" : "lazy"}

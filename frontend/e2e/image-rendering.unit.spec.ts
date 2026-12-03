@@ -541,7 +541,7 @@ test.describe("Instagram raster preparation", () => {
     const fetched: string[] = [];
     globalThis.fetch = async url => { fetched.push(String(url)); return new Response(poster, { headers: { "content-type": "image/png" } }); };
     const payload = { kind: "event", school: "uwaterloo", event: {
-      id: 42, club_id: 7, club_type: "wusa", tz: "America/Toronto", category: "Arts & Culture", title: "Campus Film Night",
+      id: 42, club_id: 7, tz: "America/Toronto", category: "Arts & Culture", title: "Campus Film Night",
       club: "Film Club", source_image_url: posterUrl, description: "REMOVED FOOTER TEXT",
       sticker_labels: ["Free Pizza", "Reg. Required", "Meet Friends", "Cash Prizes"],
     } };

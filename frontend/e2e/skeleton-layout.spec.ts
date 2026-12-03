@@ -126,7 +126,6 @@ function makeEvent(index: number) {
     category: EVENT_CATEGORIES[index % EVENT_CATEGORIES.length],
     club_id: (index % CLUB_NAMES.length) + 1,
     club,
-    club_type: "wusa",
     club_page: "https://example.com/club",
     club_ig: "club",
     school: "uwaterloo",

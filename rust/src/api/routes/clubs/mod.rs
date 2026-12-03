@@ -1328,7 +1328,6 @@ async fn apply_update(
     let updated = ClubResponse::from_row(&row)?;
     // These fields are embedded by the event and position read models.
     let embedded_changed = updated.club_name != existing.club_name
-        || updated.club_type != existing.club_type
         || updated.logo_url != existing.logo_url
         || updated.school != existing.school
         || updated.club_page != existing.club_page

@@ -113,8 +113,6 @@ export function PositionCardImage({
           clubName={position.club_name}
           clubLogoUrl={position.club_logo_url}
           cohosts={position.cohosts}
-          clubType={position.club_type}
-          school={position.school}
           onNavigate={onClubNavigate}
           onMouseDown={(event) => event.stopPropagation()}
           onClick={(event) => event.stopPropagation()}

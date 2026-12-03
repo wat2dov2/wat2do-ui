@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "조직 유형: {{type}}",
     "claimClub": "클럽 소유권 신청",
     "claimNotice": {
       "description": "{{club}}은(는) 아직 Wat2Do에 합류하지 않았어요. 이 클럽 멤버라면 편하게 소유권을 신청해 주세요.",

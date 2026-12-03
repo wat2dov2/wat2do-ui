@@ -27,7 +27,6 @@ interface EventViewOnlyFields {
   description?: ApiEventResponse["description"];
   source_url?: ApiEventResponse["source_url"];
   club_logo_url?: ApiEventResponse["club_logo_url"];
-  club_type?: ApiEventResponse["club_type"];
   ig_handle?: ApiEventResponse["ig_handle"];
   created_by?: ApiEventResponse["created_by"];
   /** Org link/social fields are embedded only on the list summary shape. */

@@ -134,8 +134,6 @@ export function PositionDetailsDrawer({
                       clubName={position.club_name}
                       clubLogoUrl={position.club_logo_url}
                       cohosts={position.cohosts}
-                      clubType={position.club_type}
-                      school={position.school}
                       onNavigate={onClose}
                     />
                   </Section>

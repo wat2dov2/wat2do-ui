@@ -84,7 +84,6 @@ pub(crate) mod tests {
             featured: false,
             verified: false,
             is_directory_event: false,
-            club_type: None,
             club_page: None,
             club_ig: None,
             club_discord: None,

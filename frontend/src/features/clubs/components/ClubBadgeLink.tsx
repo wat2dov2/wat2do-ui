@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { clubPagePath } from "@/shared/constants/routes";
-import { ClubTypeIcon } from "@/shared/components/ClubTypeIcon";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { Badge } from "@/shared/ui/badge";
 import { Link } from "@/shared/ui/link";
@@ -44,8 +43,6 @@ interface ClubBadgeLinkProps {
   clubId?: number | null;
   cohosts?: ApiEventSummaryResponse["cohosts"];
   clubLogoUrl?: string | null;
-  clubType?: string | null;
-  school?: string | null;
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
   disabled?: boolean;
@@ -62,8 +59,6 @@ export function ClubBadgeLink({
   clubId,
   cohosts = [],
   clubLogoUrl,
-  clubType,
-  school,
   verified = false,
   disabled = false,
   logoLoading,
@@ -82,7 +77,6 @@ export function ClubBadgeLink({
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}
-    <ClubTypeIcon school={school} clubType={clubType} />
   </>;
 
   const menuClubs = disabled ? [] : clubBadgeMenuClubs({ id: clubId, name: clubName, logoUrl: clubLogoUrl }, cohosts);

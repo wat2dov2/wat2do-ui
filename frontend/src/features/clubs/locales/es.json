@@ -1,6 +1,5 @@
 {
   "clubs": {
-    "clubType": "Tipo de organización: {{type}}",
     "claimClub": "Reclamar club",
     "claimNotice": {
       "description": "Notamos que {{club}} todavía no está en Wat2Do. Si eres miembro, no dudes en reclamar el club.",

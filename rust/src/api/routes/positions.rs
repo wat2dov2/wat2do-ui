@@ -72,7 +72,6 @@ pub struct ClubCohost {
     pub id: i32,
     pub club_name: String,
     pub logo_url: Option<String>,
-    pub club_type: Option<String>,
     pub club_page: Option<String>,
     pub ig: Option<String>,
     pub discord: Option<String>,
@@ -114,7 +113,6 @@ pub struct PositionResponse {
     pub club_logo_url: Option<String>,
     #[schema(required = false)]
     pub cohosts: Vec<ClubCohost>,
-    pub club_type: Option<String>,
     pub club_page: Option<String>,
     pub club_ig: Option<String>,
     pub club_discord: Option<String>,
@@ -171,10 +169,10 @@ const POSITION_COLUMNS: &str = "p.title, p.description, p.position_type, p.requi
      p.commitment, p.compensation, p.is_paid, p.location, p.contact_email, p.deadline_date, \
      p.deadline_at, p.source_video_url, p.id, p.club_id, p.source_url, p.source_image_url, \
      p.is_active, p.added_at, p.updated_at, \
-     c.club_name, c.logo_url AS club_logo_url, c.club_type, c.club_page, c.ig AS club_ig, \
+     c.club_name, c.logo_url AS club_logo_url, c.club_page, c.ig AS club_ig, \
      c.discord AS club_discord, NULLIF(s.slug, '') AS school, \
      COALESCE((SELECT json_agg(json_build_object('id', h.id, 'club_name', h.club_name, \
-         'logo_url', h.logo_url, 'club_type', h.club_type, 'club_page', h.club_page, \
+         'logo_url', h.logo_url, 'club_page', h.club_page, \
          'ig', h.ig, 'discord', h.discord) ORDER BY h.id) \
        FROM public.clubs h WHERE h.id = ANY(p.cohost_club_ids)), '[]') AS cohosts";
 
@@ -216,7 +214,6 @@ impl PositionResponse {
             cohosts: row
                 .try_get::<sqlx::types::Json<Vec<ClubCohost>>, _>("cohosts")?
                 .0,
-            club_type: row.try_get("club_type")?,
             club_page: row.try_get("club_page")?,
             club_ig: row.try_get("club_ig")?,
             club_discord: row.try_get("club_discord")?,

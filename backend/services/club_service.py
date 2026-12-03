@@ -311,7 +311,6 @@ def update_club(club_id: int, data: ClubUpdate) -> ClubResponse | None:
             getattr(updated, field) != getattr(existing, field)
             for field in (
                 "club_name",
-                "club_type",
                 "logo_url",
                 "school",
                 "club_page",

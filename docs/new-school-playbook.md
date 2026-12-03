@@ -42,8 +42,8 @@ Do not introduce a second source of truth.
 | Logo research manifest | `assets/school-logos/colors.json` | Store source URL, confidence, official names, color names, file name, and the semantic color contract. |
 | Instagram profile image | `assets/school-logos/<schoolslug>.jpg` | Current assets are 1024 by 907 JPEG files. |
 | Clubs and their supported social fields | `public.clubs` | Use the school foreign key and fill only verified fields. |
-| Club association type | `public.clubs.club_type` | Store the verified student-association slug or `independent`; events derive it through their club relation. |
-| Club-type presentation | `frontend/src/shared/data/clubTypeAssets.ts` and `frontend/public/icons/club-types/` | A `<schoolslug>:<club_type>` signature selects the association SVG. |
+| Club association type | `public.clubs.club_type` | Store the verified student-association slug or `independent`. |
+| School association registry | `frontend/src/shared/data/clubTypes.ts` | Maps each school slug to its association's `club_type` for club forms and admin filters. |
 | Expected Instagram publishing accounts | `backend/controlbox/instagram_publishing.json` | This contains non-secret account keys, school slugs, usernames, and enablement only. |
 | Instagram publishing identity and credentials | `public.instagram_publishing_accounts` | This service-role-only table stores the validated user ID, username, encrypted token, expiry, and reauthorization state. |
 | Instagram token encryption key | Ignored backend environment file and the Mac's `~/wat2do-data/config/backend.env` | Never store it in a controlbox file, migration, document, or task output. |
@@ -511,11 +511,11 @@ The slug must be lowercase, trimmed, between 1 and 100 characters, and match `^[
 
 Examples already used by the repo include `wusa`, `ams`, `ssmu`, `sfss`, `cusa`, `uosu`, and `independent`.
 
-Search `frontend/src/shared/data/clubTypeAssets.ts` before creating the value.
+Search `frontend/src/shared/data/clubTypes.ts` before creating the value.
 
-If a signature for the new school already exists, use that exact club type.
+If the new school already has an entry, use that exact club type.
 
-If the school does not yet have a signature, add exactly one reviewed signature for the verified association.
+If the school does not yet have an entry, add exactly one reviewed entry for the verified association.
 
 #### Apply one type to the directory import
 
@@ -550,27 +550,15 @@ Clubs added later from outside the official student-association directory use `i
 
 Instagram-enrichment subagents must preserve the association type already assigned by the directory import.
 
-#### Register the association presentation
+#### Register the association
 
-For a new non-independent club type, inspect the existing club-type SVG assets and registration pattern.
+Add the school's `<schoolslug>: <club_type>` entry to `frontend/src/shared/data/clubTypes.ts`.
 
-Add one association SVG under `frontend/public/icons/club-types/` using the established school-and-association filename convention.
+Do not add an entry for `independent`.
 
-Add the `<schoolslug>:<club_type>` signature to `frontend/src/shared/data/clubTypeAssets.ts` and point it to that single SVG.
+Verify that the admin club-type filter and the club form's default type resolve the new entry.
 
-Use the official association mark or wordmark only when its use is approved and the source can be documented.
-
-Match the existing monochrome SVG-mask contract so `ClubTypeIcon` can fill it with `currentColor`.
-
-Do not add an icon for `independent`.
-
-Do not place asset paths in the database or API response.
-
-Verify that club cards, club details, event cards, event details, admin filters, and club forms all resolve the new signature through the shared registry.
-
-Events must continue deriving `club_type` from their owning club.
-
-Do not add or restore an `events.club_type` column.
+`club_type` belongs to the club only: do not add it to events, positions, or their API responses.
 
 ## 10. Phase F: Enrich missing Instagram handles with subagents
 
@@ -1243,7 +1231,7 @@ The final handoff must contain no secrets and must include:
 - [ ] Every club imported from the official student-association directory received the same verified association type.
 - [ ] Clubs added from outside that directory remained `independent` unless separately approved.
 - [ ] Database importer explicitly wrote `club_type` instead of relying on the default.
-- [ ] New non-independent type signature and SVG were registered through the shared frontend registry.
+- [ ] New non-independent type was registered in the shared frontend registry.
 - [ ] Club-type distribution matches the official directory import count.
 - [ ] Duplicate handles, invalid URLs, categories, statuses, and club types audited.
 

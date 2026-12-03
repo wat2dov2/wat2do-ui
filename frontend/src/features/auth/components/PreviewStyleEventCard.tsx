@@ -29,8 +29,6 @@ export interface PreviewEventData {
   badges: CardBadge[];
   isLive?: boolean;
   isNew?: boolean;
-  clubType?: string | null;
-  school?: string | null;
 }
 
 interface PreviewStyleEventCardProps {
@@ -108,8 +106,6 @@ export function PreviewStyleEventCard({
           <BadgeMask variant="bottom-left">
             <ClubBadgeLink
               clubName={event.org}
-              clubType={event.clubType}
-              school={event.school}
               disabled={true}
             />
           </BadgeMask>

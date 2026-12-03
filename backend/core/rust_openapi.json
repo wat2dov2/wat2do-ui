@@ -9258,18 +9258,6 @@
             ],
             "title": "Logo Url"
           },
-          "club_type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Club Type"
-          },
           "club_page": {
             "anyOf": [
               {
@@ -10713,18 +10701,6 @@
             "title": "Is Directory Event",
             "default": false
           },
-          "club_type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Club Type"
-          },
           "school": {
             "anyOf": [
               {
@@ -11060,18 +11036,6 @@
             "type": "boolean",
             "title": "Is Directory Event",
             "default": false
-          },
-          "club_type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Club Type"
           },
           "school": {
             "anyOf": [
@@ -11470,18 +11434,6 @@
             "title": "Is Directory Event",
             "default": false
           },
-          "club_type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Club Type"
-          },
           "club_page": {
             "anyOf": [
               {
@@ -11567,7 +11519,7 @@
           "added_at"
         ],
         "title": "EventSummaryResponse",
-        "description": "Payload for list/card views.\n\nDescription is included because the feed search matches event copy as well\nas titles, hosts, locations, and food.\n\nThe owning club's display/link/social fields (``club_logo_url``,\n``club_type``, ``club_page``, ``club_ig``,\n``club_discord``) are\nembedded read-time from the ``clubs`` row via the\n``events.club_id`` FK so the event card can render without a second\nfetch.\n\n``created_by`` is intentionally omitted - this response is returned on\npublic GET /events/ and would otherwise leak the creator's user ID\nto anonymous callers."
+        "description": "Payload for list/card views.\n\nDescription is included because the feed search matches event copy as well\nas titles, hosts, locations, and food.\n\nThe owning club's display/link/social fields (``club_logo_url``,\n``club_page``, ``club_ig``, ``club_discord``) are\nembedded read-time from the ``clubs`` row via the\n``events.club_id`` FK so the event card can render without a second\nfetch.\n\n``created_by`` is intentionally omitted - this response is returned on\npublic GET /events/ and would otherwise leak the creator's user ID\nto anonymous callers."
       },
       "EventTicketDeskResponse": {
         "type": "object",
@@ -15741,12 +15693,6 @@
             "items": {
               "$ref": "#/components/schemas/ClubCohostResponse"
             }
-          },
-          "club_type": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "club_page": {
             "type": [

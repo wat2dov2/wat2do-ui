@@ -47,7 +47,7 @@ import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadg
 import {
   getClubTypeFilterOptions,
   INDEPENDENT_CLUB_TYPE,
-} from "@/shared/data/clubTypeAssets";
+} from "@/shared/data/clubTypes";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useMutableSearchParams } from "@/shared/hooks/useMutableSearchParams";
 import { QP } from "@/shared/constants/queryParams";
