@@ -425,11 +425,7 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
             None,
             "look at the check mark on the repost icon in check-post.png",
         ),
-        (
-            "club tags",
-            bool(public.get("tags")) if public else None,
-            f"Instagram lists {public.get('tags')}" if public else "no post link to read",
-        ),
+        _club_tags_check(school, result.get("public_post")),
         (
             "GIF comment",
             "Author" in comments and "Reply" in comments,
@@ -461,6 +457,22 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
         {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
         for name, ok, detail in checks
     ]
+
+
+def _club_tags_check(school: str, public: dict[str, Any] | None) -> tuple[str, bool | None, str]:
+    """A school's post carries its clubs' tags; the test school's carries none at all: its
+    carousels reuse real clubs' slides, and a real club must never be tagged on a test
+    post (Tony, 2026-12-02), so any tag there fails the test."""
+    if not public or "tags" not in public:
+        return ("club tags", None, "the public post could not be read")
+    tags = public["tags"] or []
+    if school in controlbox.instagram_emulator.hidden_school_accounts:
+        return (
+            "no club tagged on the test post",
+            not tags,
+            f"Instagram lists {tags}" if tags else "Instagram lists no tag",
+        )
+    return ("club tags", bool(tags), f"Instagram lists {tags}")
 
 
 def _verdict(ok: bool | None) -> str:
