@@ -54,6 +54,7 @@ from core.tables import (
     CLUB_MEMBERS,
     CLUBS,
     EVENTS,
+    INSTAGRAM_ACCOUNT_STATUS,
     INSTAGRAM_EXCLUDED_CLUBS,
     INSTAGRAM_PUBLISH_BATCHES,
     INSTAGRAM_PUBLISH_ITEMS,
@@ -64,6 +65,7 @@ from services import event_date_service, event_service, school_service
 from services.event_feed_revalidation import event_feed_revalidation_service
 from services.ingestion import items
 from services.instagram_accounts import android_user, school_account_username
+from services.instagram_emulator.account_status import read_account_status
 from services.instagram_emulator.audio import like_and_repost
 from services.instagram_emulator.comments import (
     PinLimitReached,
@@ -94,6 +96,8 @@ DMS = controlbox.instagram_dms
 PUBLISHING = controlbox.instagram_publishing
 TORONTO = ZoneInfo("America/Toronto")
 LOG_DIR = Path.home() / ".local/state/wat2do/instagram-sittings"
+# Each day's Account Status screens, one per school account.
+ACCOUNT_STATUS_DIR = LOG_DIR / "account-status"
 
 CLAIM_MESSAGE = {
     "en": (
@@ -495,6 +499,39 @@ def milestone_story(device: EmulatorDevice, args: argparse.Namespace) -> dict[st
         )
     except milestones.MilestoneError as exc:
         raise MoveError(str(exc)) from exc
+
+
+def account_status(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Read the account's Account Status (Settings and activity > Account Status) and keep
+    it as today's row of ``instagram_account_status``, so a restricted account shows on
+    the admin's social dashboard and in the watchdog (Tony, 2026-12-03). Only opens and
+    reads; the app is left on the home feed. Its screen is kept in ``ACCOUNT_STATUS_DIR``."""
+    account = school_account_username(school())
+    seen = read_account_status(device, user(), account)
+    checked = datetime.now(timezone.utc)
+    folder = ACCOUNT_STATUS_DIR / _today()
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{school()}.png").write_bytes(seen.screenshot)
+    items = [{"name": item.name, "state": item.state} for item in seen.items]
+    get_sb().table(INSTAGRAM_ACCOUNT_STATUS).upsert(
+        {
+            "school_id": _school_id(),
+            "account": account,
+            "checked_on": _today(),
+            "checked_at": checked.isoformat(),
+            "status": seen.status,
+            "headline": seen.headline[:300],
+            "summary": seen.summary[:500],
+            "items": items,
+        },
+        on_conflict="school_id,checked_on",
+    ).execute()
+    return {
+        "status": seen.status,
+        "headline": seen.headline,
+        "items": items,
+        "screenshot": str(folder / f"{school()}.png"),
+    }
 
 
 # --- direct messages ---------------------------------------------------------------
@@ -1485,6 +1522,7 @@ MOVES: dict[str, Callable[[EmulatorDevice, argparse.Namespace], dict[str, Any]]]
     "record": record_move,
     "milestones": milestone_report,
     "milestone-story": milestone_story,
+    "account-status": account_status,
     "inbox": inbox,
     "read": read,
     "claim": claim,
@@ -1523,6 +1561,7 @@ _LOGGED_RESULTS = frozenset(
         "stories",
         "milestones",
         "milestone-story",
+        "account-status",
         "share",
         "claim",
         "feature",
@@ -1541,7 +1580,7 @@ def parser() -> argparse.ArgumentParser:
     commands = parse.add_subparsers(dest="move", required=True)
     for name in ("status", "post", "finish", "stories", "milestones", "inbox", "screen"):
         commands.add_parser(name)
-    for name in ("shot", "back", "comments", "left-out"):
+    for name in ("shot", "back", "comments", "left-out", "account-status"):
         commands.add_parser(name)
     for name in (
         "read",

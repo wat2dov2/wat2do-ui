@@ -1264,3 +1264,40 @@ def test_composer_checks_the_claim_link_is_the_last_line(text, ok):
     shown = moves.composer(device, SimpleNamespace(url=f"https://tmu.wat2do.io/claim/{TOKEN}"))
     assert shown["url_ok"] is ok
     assert shown["thread_header"] == "TMU Pre-Vet Club"
+
+
+def test_account_status_stores_todays_read_and_keeps_its_screen(monkeypatch, tmp_path):
+    from services.instagram_emulator.account_status import AccountStatus, Item
+
+    seen = AccountStatus(
+        "Your profile meets all our guidelines",
+        "You don't have removed content or messages",
+        (Item("Features", "ok"), Item("Content and message removals", "warning")),
+        b"png",
+    )
+    monkeypatch.setattr(moves, "read_account_status", lambda device, user, account: seen)
+    monkeypatch.setattr(moves, "user", lambda: 3)
+    monkeypatch.setattr(moves, "ACCOUNT_STATUS_DIR", tmp_path / "status")
+    written = []
+
+    class _Upsert:
+        def upsert(self, row, on_conflict):
+            written.append((row, on_conflict))
+            return self
+
+        def execute(self):
+            return SimpleNamespace(data=[])
+
+    monkeypatch.setattr(moves, "get_sb", lambda: SimpleNamespace(table=lambda name: _Upsert()))
+
+    answer = moves.account_status(object(), _args())
+
+    (row, conflict) = written[0]
+    assert conflict == "school_id,checked_on"
+    assert row["school_id"] == 7 and row["account"] == "wat2do.tmu"
+    assert row["status"] == answer["status"] == "restricted"
+    assert row["items"] == [
+        {"name": "Features", "state": "ok"},
+        {"name": "Content and message removals", "state": "warning"},
+    ]
+    assert (tmp_path / "status" / row["checked_on"] / "tmu.png").read_bytes() == b"png"

@@ -23,8 +23,9 @@ production sitting reads) has it.
 3. Checks: the post is opened on the emulator and every step is checked from what the
    screen shows (song and place in the post's header, the like, the repost, the GIF
    comment, the club tags, our story), each with its screenshot and the elements read;
-   the database row, the sitting's report, every move's timing and error and the Claude
-   run's denied tool calls complete the checklist.
+   the database row, the sitting's report, the Account Status it read and stored last
+   (``ig account-status``), every move's timing and error and the Claude run's denied
+   tool calls complete the checklist.
 
 The report folder (``~/.local/state/wat2do/agent-tests/sitting-<time>/``) holds
 ``report.json``, ``report.html``, every screenshot of the check, and a copy of the
@@ -57,6 +58,7 @@ from core.controlbox import controlbox  # noqa: E402
 from core.database import get_sb  # noqa: E402
 from core.prompts import DIR_VARIABLE, prompts_dir  # noqa: E402
 from core.tables import (  # noqa: E402
+    INSTAGRAM_ACCOUNT_STATUS,
     INSTAGRAM_PUBLISH_BATCHES,
     INSTAGRAM_PUBLISH_ITEMS,
     SCHOOLS,
@@ -88,6 +90,11 @@ REPORT_KEYS = {"posted", "finished", "stories", "claims_sent", "problems"}
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--draft-from", help="the school whose posted carousel to copy")
+    parser.add_argument(
+        "--draft-date",
+        help="copy a carousel posted that day (YYYY-MM-DD; today by default), such as "
+        "yesterday's before today's carousels are up",
+    )
     parser.add_argument(
         "--verify-only",
         action="store_true",
@@ -124,7 +131,7 @@ def main() -> int:
         ).hexdigest(),
     }
     if not args.verify_only:
-        result["draft"] = clone_draft(args.draft_from, folder)
+        result["draft"] = clone_draft(args.draft_from, folder, args.draft_date)
     user = android_user(school)
     with waiting_for_emulator(), exclusive():
         result["lock_held_at"] = datetime.now(timezone.utc).isoformat()
@@ -141,6 +148,7 @@ def main() -> int:
         )
         device.release_screen()
     result["batch"] = newest_batch(school)
+    result["account_status"] = stored_account_status(school, started, folder)
     result["moves"] = moves_since(school, started)
     result["claude_runs"] = claude_runs_since(started)
     result["run_folder"] = copy_run_folder(started, folder)
@@ -158,10 +166,10 @@ def main() -> int:
 # --- the draft -------------------------------------------------------------------
 
 
-def clone_draft(source: str | None, folder: Path) -> dict[str, Any]:
-    """Copy a carousel already drawn today to testu as its ready draft."""
+def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dict[str, Any]:
+    """Copy a carousel already drawn today (or on ``day``) to testu as today's ready draft."""
     today = datetime.now(sitting.TORONTO).date().isoformat()
-    original = _source_batch(source, today)
+    original = _source_batch(source, day or today)
     testu_id = _school_id(TEST_SCHOOL)
     old = (
         get_sb()
@@ -208,12 +216,12 @@ def clone_draft(source: str | None, folder: Path) -> dict[str, Any]:
     return {"batch_id": batch["id"], "copied_from": original["id"], "slides": len(items)}
 
 
-def _source_batch(source: str | None, today: str) -> dict[str, Any]:
+def _source_batch(source: str | None, day: str) -> dict[str, Any]:
     query = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
         .select(f"id,account_key,{BATCH_COLUMNS}")
-        .eq("local_date", today)
+        .eq("local_date", day)
         .eq("status", "published")
         .eq("batch_kind", "events")
         .neq("account_key", TEST_SCHOOL)
@@ -235,7 +243,7 @@ def _source_batch(source: str | None, today: str) -> dict[str, Any]:
         drawn = batch["published_cover_url"] and all(i["published_asset_url"] for i in items)
         if len(items) >= minimum and drawn:
             return dict(batch)
-    raise SystemExit(f"No carousel posted today to copy{f' from {source}' if source else ''}")
+    raise SystemExit(f"No carousel posted on {day} to copy{f' from {source}' if source else ''}")
 
 
 def _school_id(slug: str) -> int:
@@ -342,6 +350,30 @@ def _node(nodes: list[Node], label: str) -> Node | None:
     return next((node for node in nodes if node.description == label or node.text == label), None)
 
 
+def stored_account_status(school: str, started: datetime, folder: Path) -> dict[str, Any] | None:
+    """Today's ``instagram_account_status`` row of the school, with the Account Status
+    screen the move kept copied into the report folder."""
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_ACCOUNT_STATUS)
+        .select("checked_on,checked_at,account,status,headline,summary,items")
+        .eq("school_id", _school_id(school))
+        .order("checked_at", desc=True)
+        .limit(1)
+        .execute()
+        .data
+    )
+    if not rows:
+        return None
+    row = dict(rows[0])
+    row["fresh"] = datetime.fromisoformat(row["checked_at"]) >= started
+    screen = moves.ACCOUNT_STATUS_DIR / str(row["checked_on"]) / f"{school}.png"
+    if screen.exists():
+        shutil.copy(screen, folder / "check-account-status.png")
+        row["screenshot"] = "check-account-status.png"
+    return row
+
+
 # --- logs ---------------------------------------------------------------------------
 
 
@@ -439,6 +471,7 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
         _story_check(school, batch, story, result.get("moves", [])),
     ]
     if "report" in result:
+        checks.append(_account_status_check(school, result))
         checks += [
             (
                 "a new post on the profile",
@@ -453,6 +486,29 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
         {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
         for name, ok, detail in checks
     ]
+
+
+def _account_status_check(school: str, result: dict[str, Any]) -> tuple[str, bool, str]:
+    """The sitting's last step reads the account's Account Status and stores it (Tony,
+    2026-12-03): its move succeeded and today's row was written during this sitting, with
+    every area read and the account's own name."""
+    read = [move for move in result.get("moves", []) if move.get("move") == "account-status"]
+    row = result.get("account_status") or {}
+    items = row.get("items") or []
+    ok = (
+        bool(read)
+        and all(move.get("ok") for move in read)
+        and bool(row.get("fresh"))
+        and row.get("account") == school_account_username(school)
+        and row.get("status") in ("clear", "restricted", "unknown")
+        and bool(items)
+    )
+    detail = (
+        f"{len(read)} ig account-status moves ({[m.get('ok') for m in read]}); stored "
+        f"{row.get('status')!r} at {row.get('checked_at')} ({row.get('headline')!r}; "
+        f"{[(item.get('name'), item.get('state')) for item in items]})"
+    )
+    return ("account status read and stored", ok, detail)
 
 
 def _story_check(
