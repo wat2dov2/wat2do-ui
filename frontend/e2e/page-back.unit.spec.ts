@@ -54,6 +54,11 @@ test("a club opened from a profile tab goes back to that tab", () => {
   expect(loadUsePageBack()(ALL_CLUBS)).toEqual({ href: "/profile?tab=clubs", label: "profile.backToProfile" });
 });
 
+test("a submitted position opened from the profile (its club's Positions tab) goes back to the Positions tab", () => {
+  openPages("/profile?tab=positions", "/clubs/7?tab=positions");
+  expect(loadUsePageBack()(ALL_CLUBS)).toEqual({ href: "/profile?tab=positions", label: "profile.backToProfile" });
+});
+
 test("a page opened from anywhere else keeps its own list", () => {
   openPages("/profile", "/events", "/events/42");
   expect(loadUsePageBack()(ALL_EVENTS)).toEqual(ALL_EVENTS);
