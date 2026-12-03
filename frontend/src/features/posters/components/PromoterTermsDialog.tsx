@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { promoterProgram } from "@/shared/config/promoterProgram";
-import { DialogBody, Section, Stack } from "@/shared/layout";
+import { DialogBody, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
+import { ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 import { ExternalLink } from "lucide-react";
 import { formatCents } from "@/shared/utils/currency";
 import { formatDayOfMonth } from "@/shared/utils/date";
@@ -93,16 +94,15 @@ export function PromoterTermsDialog({
           onScroll={updateScrollGate}
           data-testid="promoter-terms-body"
         >
-          <Stack gap={4}>
+          <Stack gap={5}>
             {TERMS_SECTIONS.map((section) => (
-              <Section
-                key={section}
-                title={t(`posters.terms.${section}.title`)}
-                description={t(`posters.terms.${section}.body`, termsValues)}
-                variant="surface"
-              >
+              <ItemContent key={section}>
+                <ItemTitle>{t(`posters.terms.${section}.title`)}</ItemTitle>
+                <ItemDescription length="full">
+                  {t(`posters.terms.${section}.body`, termsValues)}
+                </ItemDescription>
                 {section === "disputes" && (
-                  <Button asChild variant="outline" size="sm">
+                  <Button asChild variant="outline" size="sm" className="mt-2 w-fit">
                     <a
                       href={promoterProgram.discordInviteUrl}
                       target="_blank"
@@ -113,7 +113,7 @@ export function PromoterTermsDialog({
                     </a>
                   </Button>
                 )}
-              </Section>
+              </ItemContent>
             ))}
           </Stack>
         </DialogBody>
@@ -121,11 +121,6 @@ export function PromoterTermsDialog({
         <DialogFooter className="sm:items-center">
           {onAccept ? (
             <>
-              {!hasReachedEnd && (
-                <DialogDescription className="text-left sm:mr-auto">
-                  {t("posters.terms.scrollToAccept")}
-                </DialogDescription>
-              )}
               <Button
                 type="button"
                 disabled={!hasReachedEnd}
@@ -137,6 +132,12 @@ export function PromoterTermsDialog({
               >
                 {t("posters.terms.accept")}
               </Button>
+              {/* Above the button on a phone (the footer stacks in reverse), before it on wider screens. */}
+              {!hasReachedEnd && (
+                <DialogDescription className="text-center sm:order-first sm:mr-auto sm:text-left">
+                  {t("posters.terms.scrollToAccept")}
+                </DialogDescription>
+              )}
             </>
           ) : (
             <DialogClose asChild>

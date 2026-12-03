@@ -44,7 +44,9 @@ const dialogSizeClasses = {
 type DialogSize = keyof typeof dialogSizeClasses
 
 const dialogVariantClasses = {
-  surface: "bg-surface-elevated border border-border gap-4 rounded-xl p-6 shadow-lg",
+  // `--dialog-padding` is the surface's inset, shared with DialogBody so its
+  // scroll area can run to the surface's edges. Phones get the drawer's 16px.
+  surface: "bg-surface-elevated border border-border gap-4 rounded-xl p-(--dialog-padding) shadow-lg [--dialog-padding:--spacing(4)] sm:[--dialog-padding:--spacing(6)]",
   // The content is a card of its own (the sign-in card), which draws the surface;
   // a card taller than a short phone screen scrolls inside the dialog.
   card: "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
@@ -111,11 +113,15 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed top-[50%] left-[50%] z-modal w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-100",
+          // The 1rem gutter is the width, so a size (a max width) never removes it on a phone.
+          "text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed top-[50%] left-[50%] z-modal w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] duration-100",
           dialogVariantClasses[variant],
           // A dialog holding a DialogBody never outgrows the screen: it becomes a
           // capped column and the body scrolls inside it.
           "grid has-[[data-slot=dialog-body]]:flex has-[[data-slot=dialog-body]]:max-h-[85dvh] has-[[data-slot=dialog-body]]:flex-col has-[[data-slot=dialog-body]]:overflow-hidden",
+          // On a phone that tall dialog is a bottom sheet, like the drawers: full
+          // width, anchored to the bottom edge, clear of the home indicator.
+          "max-sm:has-[[data-slot=dialog-body]]:top-auto max-sm:has-[[data-slot=dialog-body]]:bottom-0 max-sm:has-[[data-slot=dialog-body]]:w-full max-sm:has-[[data-slot=dialog-body]]:max-w-none max-sm:has-[[data-slot=dialog-body]]:translate-y-0 max-sm:has-[[data-slot=dialog-body]]:origin-bottom max-sm:has-[[data-slot=dialog-body]]:rounded-b-none max-sm:has-[[data-slot=dialog-body]]:border-x-0 max-sm:has-[[data-slot=dialog-body]]:border-b-0 max-sm:has-[[data-slot=dialog-body]]:pb-[max(var(--dialog-padding),env(safe-area-inset-bottom))]",
           size && dialogSizeClasses[size],
           className
         )}
