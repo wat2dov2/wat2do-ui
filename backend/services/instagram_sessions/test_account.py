@@ -168,7 +168,7 @@ _GALLERY_GAP_SECONDS = 1.1
 _CAPTION_PAUSE_SECONDS = (0.45, 1.8)
 _SCREEN_SECONDS = 30
 # How long Instagram may take to upload the carousel after Share.
-_UPLOAD_SECONDS = 240
+_UPLOAD_SECONDS = 420
 _PROFILE_TAB = labels("profile_tab")
 _CREATE = labels("Create New", "profile_header_create_button")
 _NEW_POST = labels("Create new post")
@@ -214,8 +214,7 @@ def _publish(school: str) -> dict[str, Any]:
         before = _post_count(device, user, account)
         grid_before = _grid_posts(account)
         _compose(device, user, len(slides), without_mentions(str(batch["caption"])))
-        _wait_for_post(device, user, account, before)
-        link = _new_post_link(account, grid_before)
+        link = _wait_for_post(device, user, account, before, grid_before)
     except Exception as exc:
         log.exception("The test account's post did not go up")
         _keep_screen(device)
@@ -250,7 +249,11 @@ def without_mentions(caption: str) -> str:
 
 
 def _post_count(device: EmulatorDevice, user: int, account: str) -> int:
+    """The profile's post count, pulled down first: the app can show a stale profile for
+    minutes (testu 21:24: still 29 posts four minutes after the new one went up)."""
     device.open_instagram(user, f"https://www.instagram.com/{account}/")
+    time.sleep(2)
+    device.fling_up()
     count = device.watch(lambda nodes: _posts(nodes), seconds=_SCREEN_SECONDS)
     if count is None:
         raise EmulatorError("The profile never showed its post count")
@@ -406,12 +409,19 @@ def _caption_chunks(caption: str) -> list[str]:
     return caption_chunks(caption)
 
 
-def _wait_for_post(device: EmulatorDevice, user: int, account: str, before: int) -> None:
+def _wait_for_post(
+    device: EmulatorDevice, user: int, account: str, before: int, grid_before: list[str]
+) -> str:
+    """Wait until the post is up, seen either in the refreshed profile's count or in the
+    logged-out grid; its link (the profile's when only the count showed it)."""
     deadline = time.monotonic() + _UPLOAD_SECONDS
     while True:
         time.sleep(10)
+        new = [code for code in _grid_posts(account) if code not in grid_before]
+        if new:
+            return f"https://www.instagram.com/p/{new[0]}/"
         if _post_count(device, user, account) > before:
-            return
+            return _new_post_link(account, grid_before)
         if time.monotonic() >= deadline:
             raise EmulatorError(f"No new post on the profile {_UPLOAD_SECONDS} s after Share")
 
