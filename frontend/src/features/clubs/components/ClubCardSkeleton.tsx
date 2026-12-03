@@ -1,25 +1,22 @@
-import { useTranslation } from "react-i18next";
-import { Plus } from "lucide-react";
-import { Button } from "@/shared/ui/button";
 import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
 import { CLUB_CARD_CLASSES } from "@/features/clubs/components/ClubCard";
+import { ClubFollowButtonPlaceholder } from "@/features/clubs/components/ClubFollowButton";
 
 /**
  * The club card before the directory loads, box for box: logo and follow
  * button, a two-line name with its handle, then the category and counts line.
  */
 export function ClubCardSkeleton() {
-  const { t } = useTranslation();
   return (
     <article data-club-card-skeleton data-skeleton-key="card" aria-hidden="true" className={CLUB_CARD_CLASSES.card}>
       <div className={CLUB_CARD_CLASSES.top} data-skeleton-key="card-top">
-        <Skeleton className="size-12 shrink-0 rounded-full" />
-        <Skeleton className="rounded-xl">
-          <Button type="button" variant="outline" tabIndex={-1} className="invisible">
-            <Plus />
-            {t("clubs.follow")}
-          </Button>
-        </Skeleton>
+        {/* The card's logo is the default avatar size (36px). */}
+        <Skeleton className="size-9 shrink-0 rounded-full" />
+        <div className={CLUB_CARD_CLASSES.action}>
+          <Skeleton className="max-w-full rounded-xl">
+            <ClubFollowButtonPlaceholder size="sm" className="invisible" />
+          </Skeleton>
+        </div>
       </div>
       <div className={CLUB_CARD_CLASSES.name}>
         <div className={CLUB_CARD_CLASSES.title}>

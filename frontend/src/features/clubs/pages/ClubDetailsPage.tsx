@@ -4,10 +4,7 @@ import { useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, Check, ExternalLink, HelpCircle, Instagram, Plus, UserCheck } from "lucide-react";
-import { IconSwap } from "@/shared/ui/icon-swap";
-import { cn } from "@/shared/lib/utils";
-import { useTurnOnPop } from "@/shared/hooks";
+import { BadgeCheck, ExternalLink, HelpCircle, Instagram, UserCheck } from "lucide-react";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { DiscordIcon } from "@/shared/ui/platform-icons";
 import { Button } from "@/shared/ui/button";
@@ -15,16 +12,15 @@ import { ClubDetailsSkeleton } from "@/features/clubs/components/ClubDetailsSkel
 import { Link } from "@/shared/ui/link";
 import { Separator } from "@/shared/ui/separator";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
-import { useSignedInAction } from "@/features/auth/hooks/useSignInGate";
 import { ClaimClubModal } from "@/features/clubs/components/ClaimClubModal";
 import { isClaimRequested } from "@/features/clubs/lib/claimClub";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
+import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
 import { ClubEventsGrid } from "@/features/events/components/ClubEventsGrid";
 import { ClubPositionsGrid } from "@/features/positions/components/ClubPositionsGrid";
 import { getClubById } from "@/features/clubs/api/clubs.api";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
-import { useOpenClubPanel } from "@/features/clubs/hooks/useOpenClubPanel";
 import { QP } from "@/shared/constants/queryParams";
 import { ROUTES } from "@/shared/constants/routes";
 import { Container, PageHeader, Stack } from "@/shared/layout";
@@ -80,21 +76,15 @@ function ClubDetailsContent({
   const router = useRouter();
   const pathname = usePathname();
   const [showClaimModal, setShowClaimModal] = useState(false);
-  const toggleSave = useSavedClubsStore(
-    (state) => state.toggleSaveClub,
-  );
   const savedClubIds = useSavedClubsStore(
     (state) => state.savedClubIds,
   );
   // The preview shows the page to someone outside the club who has not followed it yet.
   const isSaved = !preview && savedClubIds.includes(club.id);
-  const followPop = useTurnOnPop(isSaved);
   // Whoever created or claimed a club joins its team, and the API lets its team manage it.
   const managesClub = !preview && clubs.some((managedClub) => managedClub.id === club.id);
-  const openClubPanel = useOpenClubPanel();
   const clubPageHref = sanitizeHref(club.club_page);
   const discordHref = sanitizeHref(club.discord ?? "");
-  const signedInAction = useSignedInAction();
   // A claim link (`?claim=1`, offered after sending an event for this club) opens the claim form.
   const claimRequested = !preview && !managesClub && isClaimRequested(searchParams);
   const closeClaimModal = () => {
@@ -134,38 +124,18 @@ function ClubDetailsContent({
                   wrap
                   justify="end"
                 >
-                  {managesClub ? (
-                    // Members always follow their club, so they see their role instead of a follow toggle.
-                    <Button type="button" variant="outline" selected onClick={() => openClubPanel(club)}>
-                      {t("clubPanel.roleOwner")}
+                  <ClubFollowButton club={club} isSaved={isSaved} managesClub={managesClub} />
+                  {managesClub ? null : (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      // The form is open to everyone; it asks for sign-in when it is sent. A club
+                      // someone already runs takes requests to join its team instead of claims.
+                      onClick={() => setShowClaimModal(true)}
+                    >
+                      {club.verified ? <UserCheck /> : <BadgeCheck />}
+                      {club.verified ? t("clubs.memberRequest.open") : t("clubs.claimClub")}
                     </Button>
-                  ) : (
-                    <>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        selected={isSaved}
-                        selectionIndicator="none"
-                        onClick={() => signedInAction(() => {
-                          followPop.press();
-                          toggleSave(club.id);
-                        })}
-                        aria-label={isSaved ? t("clubs.saved") : t("clubs.save")}
-                      >
-                        <IconSwap showAlternate={isSaved} icon={<Plus />} alternate={<Check className={cn(followPop.pop && "animate-success-pulse")} />} />
-                        {isSaved ? t("clubs.following") : t("clubs.follow")}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        // The form is open to everyone; it asks for sign-in when it is sent. A club
-                        // someone already runs takes requests to join its team instead of claims.
-                        onClick={() => setShowClaimModal(true)}
-                      >
-                        {club.verified ? <UserCheck /> : <BadgeCheck />}
-                        {club.verified ? t("clubs.memberRequest.open") : t("clubs.claimClub")}
-                      </Button>
-                    </>
                   )}
                 </Stack>
               }

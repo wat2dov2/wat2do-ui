@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, Check, Plus } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { useRequestSchool } from "@/app/client-providers";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
+import { ClubFollowButtonPlaceholder } from "@/features/clubs/components/ClubFollowButton";
 import { EventListSkeleton } from "@/features/events/components/EventListSkeleton";
 import { Container, PageHeader, Stack } from "@/shared/layout";
 import { ROUTES } from "@/shared/constants/routes";
@@ -11,7 +12,6 @@ import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { usePageBack } from "@/shared/hooks/usePageBack";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Button } from "@/shared/ui/button";
-import { IconSwap } from "@/shared/ui/icon-swap";
 import { Separator } from "@/shared/ui/separator";
 import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
@@ -51,10 +51,7 @@ export function ClubDetailsSkeleton() {
           actionsPlacement="heading"
           actions={
             <Stack direction="horizontal" gap={2} align="center" wrap justify="end" aria-hidden="true">
-              <Button type="button" variant="outline" disabled tabIndex={-1}>
-                <IconSwap showAlternate={false} icon={<Plus />} alternate={<Check />} />
-                {t("clubs.follow")}
-              </Button>
+              <ClubFollowButtonPlaceholder disabled />
               <Button type="button" variant="outline" disabled tabIndex={-1}>
                 <BadgeCheck />
                 {t("clubs.claimClub")}

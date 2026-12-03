@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { Section, Stack } from "@/shared/layout";
-import { useTurnOnPop } from "@/shared/hooks";
-import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { IconSwap } from "@/shared/ui/icon-swap";
-import { Check, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { ShowcaseBlock } from "./ShowcaseBlock";
 
 const BUTTON_VARIANTS = [
@@ -21,22 +18,12 @@ const BUTTON_SIZES = [
   { label: "Large", size: "lg" as const },
 ];
 
-/** A toggle as the app's Follow and Save buttons behave: one size in both states, and a pop only when turned on. */
+/** A toggle as the app's Follow button behaves: text only, the selected fill marks it on. */
 function ToggleDemo() {
   const [on, setOn] = useState(false);
-  const pop = useTurnOnPop(on);
   return (
-    <Button
-      variant="outline"
-      selected={on}
-      selectionIndicator="none"
-      onClick={() => {
-        pop.press();
-        setOn(!on);
-      }}
-    >
-      <IconSwap showAlternate={on} icon={<Plus />} alternate={<Check className={cn(pop.pop && "animate-success-pulse")} />} />
-      <IconSwap showAlternate={on} icon="Follow" alternate="Following" />
+    <Button variant="outline" selected={on} selectionIndicator="none" onClick={() => setOn(!on)}>
+      {on ? "Following" : "Follow"}
     </Button>
   );
 }
@@ -96,7 +83,7 @@ export function ButtonsSection() {
           </Stack>
         </ShowcaseBlock>
 
-        <ShowcaseBlock label="Toggle (changes at once, pops when turned on)">
+        <ShowcaseBlock label="Toggle (changes at once)">
           <ToggleDemo />
         </ShowcaseBlock>
       </Stack>

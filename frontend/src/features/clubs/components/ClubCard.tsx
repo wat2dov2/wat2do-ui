@@ -1,22 +1,16 @@
 import { memo, useMemo, useCallback } from "react";
 import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
-import { Check, Plus } from "lucide-react";
-import { IconSwap } from "@/shared/ui/icon-swap";
 import { cn } from "@/shared/lib/utils";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
-import { Button } from "@/shared/ui/button";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
-import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
-import { useOpenClubPanel } from "@/features/clubs/hooks/useOpenClubPanel";
+import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
-import { useSignedInAction } from "@/features/auth/hooks/useSignInGate";
 import { getClubCategoryConfig } from "@/shared/data/clubCategoryStyles";
 import { translateCategory } from "@/shared/utils/event";
 import {
   useCardMouseDownActivate,
   useMobileClickActivation,
-  useTurnOnPop,
 } from "@/shared/hooks";
 import {
   getClubCountBadges,
@@ -28,7 +22,11 @@ import { clubPagePath } from "@/shared/constants/routes";
 /** The card's layout, shared with its loading skeleton so both take the same boxes. */
 export const CLUB_CARD_CLASSES = {
   card: "group relative flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-foreground",
-  top: "flex items-start justify-between gap-3",
+  // The logo and a compact follow button share the first row. When the button's label cannot fit
+  // beside the logo (a narrow phone in a long language), it wraps under the logo instead of
+  // spilling past the card's edge.
+  top: "flex flex-wrap items-center justify-between gap-x-1.5 gap-y-3",
+  action: "flex min-w-0 max-w-full",
   // Room for a two-line name and its handle (2 x 22px + 4px + 20px), so short names keep the card's height.
   name: "flex min-h-[4.25rem] min-w-0 flex-col gap-1",
   title: "line-clamp-2 text-base leading-snug font-medium tracking-[-0.01em] text-balance",
@@ -59,10 +57,7 @@ function ClubCardComponent({
 }: ClubCardProps) {
   const { t } = useTranslation();
   const { clubs } = useAuthState();
-  const signedInAction = useSignedInAction();
   const managesClub = clubs.some((managedClub) => managedClub.id === club.id);
-  const openClubPanel = useOpenClubPanel();
-  const toggleSaveClub = useSavedClubsStore((state) => state.toggleSaveClub);
   const preferClickPress = useMobileClickActivation();
 
   const category = club.categories[0] ?? "";
@@ -94,12 +89,6 @@ function ClubCardComponent({
     [runMouseDownActivate, preferClickPress],
   );
 
-  const followPop = useTurnOnPop(isSaved);
-  const toggleFollow = () => signedInAction(() => {
-    followPop.press();
-    toggleSaveClub(club.id);
-  });
-
   // Card controls keep their own presses: the card opens on mouse down, so they stop it there too.
   const stopCardActivation = {
     onMouseDown: preferClickPress ? undefined : (event: React.MouseEvent) => event.stopPropagation(),
@@ -128,29 +117,12 @@ function ClubCardComponent({
 
       <div className={CLUB_CARD_CLASSES.top} data-skeleton-key="card-top">
         <AvatarStack
-          size="lg"
+          size="default"
           loading={logoPriority ? "eager" : "lazy"}
           avatars={[{ src: club.logo_url ?? "", name: club.club_name }]}
         />
-        <div data-club-card-action {...stopCardActivation}>
-          {managesClub ? (
-            // Members always follow their club, so they see their role instead of a follow toggle.
-            <Button type="button" variant="outline" selected onClick={() => openClubPanel(club)}>
-              {t("clubPanel.roleOwner")}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              selected={isSaved}
-              selectionIndicator="none"
-              onClick={toggleFollow}
-              aria-label={isSaved ? t("clubs.saved") : t("clubs.save")}
-            >
-              <IconSwap showAlternate={isSaved} icon={<Plus />} alternate={<Check className={cn(followPop.pop && "animate-success-pulse")} />} />
-              {isSaved ? t("clubs.following") : t("clubs.follow")}
-            </Button>
-          )}
+        <div data-club-card-action className={CLUB_CARD_CLASSES.action} {...stopCardActivation}>
+          <ClubFollowButton club={club} isSaved={isSaved} managesClub={managesClub} size="sm" />
         </div>
       </div>
 
