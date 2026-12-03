@@ -12,6 +12,14 @@ import { controlBox } from "../src/shared/config/controlBox";
 
 type UIStoreModule = typeof import("../src/shared/store/ui.store");
 const componentModules = new Map<string, object>();
+const nodeRequire = createRequire(import.meta.url);
+const englishCopy = nodeRequire("i18next").createInstance();
+englishCopy.init({
+  lng: "en",
+  initAsync: false,
+  interpolation: { escapeValue: false },
+  resources: { en: { translation: JSON.parse(readFileSync(new URL("../src/shared/locales/en.json", import.meta.url), "utf8")) } },
+});
 
 // Use the real React runtime, as in card-entrance.unit.spec.ts, without a browser.
 // Stub external context boundaries while rendering the real shared primitives.
@@ -48,7 +56,8 @@ function loadComponent(path: string, overrides?: Record<string, object>): object
       };
       if (id === "react-i18next") return {
         useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
-        Trans: ({ values }: { values: { title: string } }) => createElement("span", null, values.title),
+        // The real Trans over the real English copy, so markup carries each part's own span.
+        Trans: (props: object) => createElement(nodeRequire("react-i18next").Trans, { ...props, i18n: englishCopy, t: englishCopy.t }),
       };
       if (id === "@/shared/hooks/useSchoolDirectory") return {
         useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto", schoolBySlug: new Map() }),
@@ -340,6 +349,9 @@ test("discovery headings show one latest-item placeholder without exposing place
   const loaded = render(12, { item: { title: "Campus lunch", added_at: new Date().toISOString() }, onSelect: () => {} });
   expect(loaded).toContain("Campus lunch");
   expect(loaded).not.toContain('data-slot="skeleton"');
+  // The arrival age reads as secondary: muted shade, while the title keeps the link colour.
+  expect(loaded).toMatch(/<span class="shrink-0 text-muted-foreground">added [^<]+<\/span>/);
+  expect(loaded).toMatch(/<span class="min-w-0 truncate">Campus lunch<\/span>/);
 });
 
 test("server-rendered filter bars remain visibly disabled until controls can hydrate", () => {
