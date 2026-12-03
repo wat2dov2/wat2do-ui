@@ -129,3 +129,13 @@ def test_low_storage_waits_without_marking_the_story(database, shared):
         stories.share(_Device(free=10), "uwo", "batch-1")
     assert shared == []
     assert _updates(database.calls) == []
+
+
+def test_the_test_account_never_shares_a_real_clubs_event(database, shared):
+    # A hidden school's carousel reuses real clubs' slides (Tony, 2026-12-02).
+    assert stories.hidden_school_batch("batch-1") is False
+    database.tables["instagram_publish_batches"] = [{"id": "batch-1", "school": {"hidden": True}}]
+    assert stories.hidden_school_batch("batch-1") is True
+    assert stories.original_posts("batch-1") == []
+    assert stories.share(_Device(), "testu", "batch-1").shared == 0
+    assert shared == []

@@ -100,7 +100,11 @@ def featured_sticker(language: str) -> Path:
 
 def original_posts(batch_id: str) -> list[str]:
     """Each event slide's original Instagram post, in slide order, as the exact link the
-    app opens; events with no post (from a school directory, say) are left out."""
+    app opens; events with no post (from a school directory, say) are left out. None for
+    a hidden school's carousel: the test account never shares a real club's event to its
+    story (Tony, 2026-12-02)."""
+    if hidden_school_batch(batch_id):
+        return []
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_ITEMS)
@@ -117,6 +121,21 @@ def original_posts(batch_id: str) -> list[str]:
             if url not in urls:
                 urls.append(url)
     return urls
+
+
+def hidden_school_batch(batch_id: str) -> bool:
+    """Whether the carousel belongs to a hidden school (the agent tests' testu), whose
+    carousels reuse real clubs' slides: nobody is tagged and nothing is shared from it."""
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select("school:schools(hidden)")
+        .eq("id", str(batch_id))
+        .limit(1)
+        .execute()
+    ).data or []
+    school = rows[0].get("school") if rows else None
+    return isinstance(school, dict) and bool(school.get("hidden"))
 
 
 def record(batch_id: str, status: str, error: str | None) -> None:

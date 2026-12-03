@@ -54,6 +54,7 @@ from services.instagram_emulator.audio import (
     finish_post,
 )
 from services.instagram_emulator.device import EmulatorDevice
+from services.instagram_publishing.stories import hidden_school_batch
 
 log = logging.getLogger(__name__)
 
@@ -341,7 +342,7 @@ def slide_tags(batch_id: str) -> list[SlideTag]:
     carousels reuse real clubs' slides, and a real club must never be tagged on a test
     post (Tony, 2026-12-02)."""
     try:
-        if _hidden_school_batch(batch_id):
+        if hidden_school_batch(batch_id):
             return []
         rows = (
             get_sb()
@@ -361,20 +362,6 @@ def slide_tags(batch_id: str) -> list[SlideTag]:
         if _HANDLE.fullmatch(handle) and not handle.startswith("wat2do"):
             tags.append(SlideTag(slide, handle))
     return tags
-
-
-def _hidden_school_batch(batch_id: str) -> bool:
-    """Whether the carousel belongs to a hidden school (the agent tests' testu)."""
-    rows = (
-        get_sb()
-        .table(INSTAGRAM_PUBLISH_BATCHES)
-        .select("school:schools(hidden)")
-        .eq("id", str(batch_id))
-        .limit(1)
-        .execute()
-    ).data or []
-    school = rows[0].get("school") if rows else None
-    return isinstance(school, dict) and bool(school.get("hidden"))
 
 
 def choose_track(query: str, tracks: Sequence[str]) -> int | None:

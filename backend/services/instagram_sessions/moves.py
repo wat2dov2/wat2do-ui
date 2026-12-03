@@ -238,7 +238,12 @@ def _plan(
     GIF) and ``story_due``."""
     if batch is None:
         return None
-    story_due = story is not None and story["id"] == batch["id"]
+    # The test account (a hidden school) never shares real clubs' events to its story.
+    story_due = (
+        story is not None
+        and story["id"] == batch["id"]
+        and not stories.hidden_school_batch(batch["id"])
+    )
     plan: dict[str, Any] = {
         "batch_id": batch["id"],
         "permalink": batch["permalink"],

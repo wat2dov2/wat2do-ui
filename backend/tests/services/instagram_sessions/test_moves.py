@@ -885,6 +885,7 @@ def carousel(monkeypatch):
     )
     monkeypatch.setattr(moves, "_todays_draft", lambda: None)
     monkeypatch.setattr(moves.hand_post, "prepared", lambda school: None)
+    monkeypatch.setattr(moves.stories, "hidden_school_batch", lambda _batch_id: False)
     monkeypatch.setattr(moves, "_waiting_carousel", lambda: state.waiting)
     monkeypatch.setattr(moves, "_story_carousel", lambda: state.story)
     monkeypatch.setattr(moves, "_story_started_carousel", lambda: state.started)

@@ -83,6 +83,7 @@ def database(monkeypatch):
         lambda slug: SimpleNamespace(name="University of Waterloo"),
     )
     monkeypatch.setattr(music.school_service, "get_school_id", lambda slug: 1)
+    monkeypatch.setattr(music, "hidden_school_batch", lambda _batch_id: False)
     return SimpleNamespace(tables=tables, calls=calls)
 
 
@@ -386,8 +387,9 @@ def test_the_picker_reads_numbered_results(monkeypatch):
     assert "casino royale poker" in seen["prompt"]
 
 
-def test_a_real_club_is_never_tagged_on_a_hidden_schools_carousel(database):
+def test_a_real_club_is_never_tagged_on_a_hidden_schools_carousel(monkeypatch, database):
     # The test account's carousels reuse real clubs' slides (Tony, 2026-12-02).
+    monkeypatch.setattr(music, "hidden_school_batch", lambda _batch_id: False)
     assert [tag.handle for tag in music.slide_tags("batch-1")] == ["uwmathsoc", "uwcsclub"]
-    database.tables["instagram_publish_batches"] = [{**BATCH, "school": {"hidden": True}}]
+    monkeypatch.setattr(music, "hidden_school_batch", lambda _batch_id: True)
     assert music.slide_tags("batch-1") == []
