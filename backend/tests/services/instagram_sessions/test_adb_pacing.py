@@ -58,9 +58,31 @@ def test_an_input_sent_while_another_runs_is_refused(tmp_path):
     )
     assert read.returncode == 0
     assert first.wait(timeout=10) == 0
-    assert first.stdout and "input tap 1 2" in first.stdout.read()
+    assert first.stdout and "shell input tap " in first.stdout.read()
     # Once the first is done, the next input goes through and the lock is gone.
     third = subprocess.run(
         [str(SHIM), "shell", "input", "tap", "5", "6"], env=env, capture_output=True, text=True
     )
     assert third.returncode == 0 and not (tmp_path / ".adb-input").exists()
+
+
+def test_a_tap_lands_a_few_pixels_from_the_point_given(tmp_path):
+    """2026-12-02: both challenged sittings tapped Like and Repost at the very same pixels."""
+    points = set()
+    for _ in range(4):
+        _, said = _timed(tmp_path, "shell", "input", "tap", "540", "2026")
+        words = said.split()
+        assert words[:5] == ["-s", "emulator-5554", "shell", "input", "tap"]
+        x, y = int(words[5]), int(words[6])
+        assert abs(x - 540) <= 8 and abs(y - 2026) <= 8
+        points.add((x, y))
+    # Never off the 1080 x 2400 screen.
+    _, said = _timed(tmp_path, "shell", "input", "tap", "0", "2399")
+    x, y = (int(v) for v in said.split()[5:7])
+    assert 0 <= x <= 8 and 2391 <= y <= 2399
+    assert len(points) > 1
+    # Anything but a plain tap at two numbers goes through as given.
+    _, said = _timed(tmp_path, "shell", "input", "swipe", "540", "1700", "540", "900", "300")
+    assert said.endswith("input swipe 540 1700 540 900 300")
+    _, said = _timed(tmp_path, "shell", "input tap 63 2026; sleep 0.12; input tap 63 2026")
+    assert said.endswith("input tap 63 2026; sleep 0.12; input tap 63 2026")

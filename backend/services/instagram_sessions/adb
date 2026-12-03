@@ -8,6 +8,8 @@
 # human): taps, swipes and key presses 0.8 to 2.6 s, typed text 0.225 to 0.9 s per chunk (raised 50%, Tony 12-02).
 # Reads (screencap, uiautomator, dumpsys, ls) never wait.
 #
+# A single tap lands a few pixels from the point given, as a person's finger does.
+#
 # One input at a time: an input started while another is still running is refused, since
 # two tool calls sent at once tapped points read from a screen the other was changing
 # (2026-12-02: berkeley's sweep tapped three inbox tabs at once, brocku's opened two rows).
@@ -29,6 +31,18 @@ if [ "$high" -gt 0 ]; then
   trap 'rmdir "$lock" 2>/dev/null' EXIT INT TERM
   seed=$(od -An -N4 -tu4 /dev/urandom | tr -d ' ')
   pause=$(awk -v low="$low" -v high="$high" -v seed="$seed" 'BEGIN { srand(seed); printf "%.3f", (low + rand() * (high - low)) / 1000 }')
+  # A person never hits the same pixel twice: a single tap lands up to 8 px from the point
+  # given (2026-12-02: both challenged sittings tapped Like and Repost at the exact same
+  # points, while the canned moves always tap a random spot inside the control).
+  if [ "$#" -eq 5 ] && [ "$1" = "shell" ] && [ "$2" = "input" ] && [ "$3" = "tap" ]; then
+    case "$4$5" in
+      *[!0-9]*) ;;
+      *)
+        moved=$(awk -v x="$4" -v y="$5" -v seed="$seed" 'BEGIN { srand(seed + 7); x += int(rand() * 17) - 8; y += int(rand() * 17) - 8; if (x < 0) x = 0; if (y < 0) y = 0; if (x > 1079) x = 1079; if (y > 2399) y = 2399; printf "%d %d", x, y }')
+        set -- shell input tap ${moved}
+        ;;
+    esac
+  fi
   sleep "$pause"
   "${WAT2DO_ADB:?}" -s "${WAT2DO_ADB_SERIAL:?}" "$@"
   exit $?
