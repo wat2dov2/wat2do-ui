@@ -8,6 +8,7 @@ import { EventListSkeleton } from "@/features/events/components/EventListSkeleto
 import { Container, PageHeader, Stack } from "@/shared/layout";
 import { ROUTES } from "@/shared/constants/routes";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
+import { usePageBack } from "@/shared/hooks/usePageBack";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Button } from "@/shared/ui/button";
 import { IconSwap } from "@/shared/ui/icon-swap";
@@ -33,12 +34,13 @@ export function ClubDetailsSkeleton() {
   const school = useRequestSchool();
   const { getSchoolName } = useSchoolDirectory();
   const { club_categories: categories } = useAppConstants();
+  const back = usePageBack({ href: ROUTES.CLUBS, label: t("clubs.allClubs") });
 
   return (
     <Container size="lg" data-slot="club-details-loading">
       <Stack gap={6} aria-busy="true">
         <PageHeader
-          back={{ href: ROUTES.CLUBS, label: t("clubs.allClubs") }}
+          back={back}
           title={
             <span className="flex items-center gap-3" aria-hidden="true">
               <Skeleton className="size-12 shrink-0 rounded-full" />

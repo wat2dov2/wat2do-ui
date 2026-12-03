@@ -2,6 +2,7 @@
   "profile": {
     "settings": "Einstellungen",
     "backToClubs": "Zurück zu deinen Organisationen",
+    "backToProfile": "Zurück zum Profil",
     "events": {
       "saved": "Gespeicherte Veranstaltungen",
       "savedEmpty": "Veranstaltungen, die du speicherst, erscheinen hier.",

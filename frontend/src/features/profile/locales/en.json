@@ -2,6 +2,7 @@
   "profile": {
     "settings": "Settings",
     "backToClubs": "Back to your clubs",
+    "backToProfile": "Back to profile",
     "events": {
       "saved": "Events saved",
       "savedEmpty": "Events you save show up here.",

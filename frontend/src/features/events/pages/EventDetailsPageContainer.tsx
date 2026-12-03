@@ -20,6 +20,7 @@ import {
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { controlBox } from "@/shared/config/controlBox";
 import { useIntersectionObserver } from "@/shared/hooks/useIntersectionObserver";
+import { usePageBack } from "@/shared/hooks/usePageBack";
 import { ROUTES } from "@/shared/constants/routes";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { Container, PageHeader, Stack } from "@/shared/layout";
@@ -36,12 +37,10 @@ interface EventDetailsPageContainerProps {
 /** The page's header, shared by the page and its loading state. */
 function EventDetailsPageHeader({ event, clubId }: { event: Event | undefined; clubId?: number | null }) {
   const { t } = useTranslation();
+  const back = usePageBack({ href: ROUTES.EVENTS, label: t("events.allEvents") });
   return (
     <PageHeader
-      back={{
-        href: ROUTES.EVENTS,
-        label: t("events.allEvents"),
-      }}
+      back={back}
       actions={event ? <EventActions event={event} /> : <EventActionsPlaceholder clubId={clubId} />}
     />
   );

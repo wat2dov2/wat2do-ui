@@ -3,7 +3,7 @@
  * QR redirect is handled by QRRedirectPage at /qr/:id.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { QP } from "@/shared/constants/queryParams";
@@ -11,6 +11,7 @@ import { PUBLIC_PAGE_ROUTES, ROUTES } from "@/shared/constants/routes";
 import { consumePendingFilterState } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { controlBox } from "@/shared/config/controlBox";
+import { usePageVisitsStore } from "@/shared/store/pageVisits.store";
 
 interface UseAppNavigationOptions {
   setSchoolFilter: (school: string) => void;
@@ -97,6 +98,12 @@ export function useAppNavigation({
   const searchParams = useSearchParams();
 
   useEffect(() => warmPublicPages(router, pathname), [router, pathname]);
+
+  // Before paint, so a page's back link shows where the visitor came from on its first frame.
+  const search = searchParams.toString();
+  useLayoutEffect(() => {
+    usePageVisitsStore.getState().visit(search ? `${pathname}?${search}` : pathname);
+  }, [pathname, search]);
 
   const hasProcessedInitialRouteMode = useRef(false);
   const hasProcessedInitialSchool = useRef(false);

@@ -2,6 +2,7 @@
   "profile": {
     "settings": "設定",
     "backToClubs": "返回你嘅組織",
+    "backToProfile": "返回個人檔案",
     "events": {
       "saved": "已收藏嘅活動",
       "savedEmpty": "你收藏嘅活動會喺度顯示。",

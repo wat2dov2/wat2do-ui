@@ -29,6 +29,7 @@ import { QP } from "@/shared/constants/queryParams";
 import { ROUTES } from "@/shared/constants/routes";
 import { Container, PageHeader, Stack } from "@/shared/layout";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { usePageBack } from "@/shared/hooks/usePageBack";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Inert } from "@/shared/ui/inert";
 import { sanitizeHref } from "@/shared/utils/url";
@@ -71,6 +72,7 @@ function ClubDetailsContent({
   preview = false,
 }: ClubDetailsContentProps) {
   const { t } = useTranslation();
+  const back = usePageBack({ href: ROUTES.CLUBS, label: t("clubs.allClubs") });
   const { clubs } = useAuthState();
   // A link to the club's positions (`?tab=positions`, an approved position's notification) opens on them.
   const searchParams = useSearchParams();
@@ -109,10 +111,7 @@ function ClubDetailsContent({
         <Stack gap={6}>
           <PreviewInert preview={preview}>
             <PageHeader
-              back={{
-                href: ROUTES.CLUBS,
-                label: t("clubs.allClubs"),
-              }}
+              back={back}
               title={
                 // Club profile header: the club's logo beside its name.
                 <span className="flex items-center gap-3">
@@ -267,6 +266,7 @@ export function ClubDetailsPage({
   positions,
 }: ClubDetailsPageProps) {
   const { t } = useTranslation();
+  const back = usePageBack({ href: ROUTES.CLUBS, label: t("clubs.allClubs") });
   const {
     data: club,
     isPending,
@@ -283,7 +283,7 @@ export function ClubDetailsPage({
       <Container size="lg">
         <Stack gap={6}>
           <PageHeader
-            back={{ href: ROUTES.CLUBS, label: t("clubs.allClubs") }}
+            back={back}
           />
           <p role="alert">{t("clubs.loadFailed")}</p>
         </Stack>
