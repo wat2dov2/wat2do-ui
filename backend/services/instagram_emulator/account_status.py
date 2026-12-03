@@ -1,0 +1,203 @@
+"""Read a school account's Account Status in the Instagram app, changing nothing.
+
+Instagram says there whether it restricts the account (Tony, 2026-12-03: know every day
+whether any school account is "shadowbanned"). The way in, as the app showed it on
+2026-12-03: the Profile tab, its Options menu ("Settings and activity"), scrolled down to
+"More info and support", then "Account Status". The screen has a headline ("Your profile
+meets all our guidelines"), a line under it ("You don't have removed content or
+messages, feature restrictions or recommendation limits") and one row per area
+(on a creator account: Features, Content and message removals, Availability to people
+under 18), each with a status icon at its right that carries no label. A clear area's
+icon is a green check, so each row's state is read from the icon's colours: green is
+clear, red, orange or yellow is a warning, anything else (or no icon) is unknown.
+
+Only taps that open a screen or go back are made, each after a person's pause; nothing
+on these screens is ever switched or sent. The app is left on the home feed.
+"""
+
+from __future__ import annotations
+
+import colorsys
+import io
+import re
+from collections import Counter
+from dataclasses import dataclass
+from typing import Literal
+
+from PIL import Image
+
+from services.instagram_emulator.device import EmulatorDevice, EmulatorError, Node
+
+ItemState = Literal["ok", "warning", "unknown"]
+Status = Literal["clear", "restricted", "unknown"]
+
+_PROFILE_TAB = re.compile(r"^Profile$")
+_HOME_TAB = re.compile(r"^Home$")
+_OPTIONS = re.compile(r"^Options$")
+_SETTINGS_TITLE = re.compile(r"^Settings and activity$")
+_ACCOUNT_STATUS = re.compile(r"^Account Status$")
+_TITLE_ID = "action_bar_title"
+_GET_SUPPORT = "Get support"
+# "Account Status" sits near the bottom of a long settings list: about seven drags down.
+_SETTINGS_SCROLLS = 14
+# A row starts at the screen's left margin; the headline and the line under it are
+# centred, so they start further in.
+_ROW_LEFT_MAX = 80
+_ROW_WIDTH_MIN = 600
+# How far above and below a row's label its icon may reach.
+_ICON_REACH = 30
+# A colour counts when its brightest and darkest channels are this far apart.
+_SATURATED = 60
+# Fewer coloured pixels than this beside a row means no status icon is drawn there.
+_ICON_PIXELS_MIN = 150
+# Rows that reach this far down the screen may have more below them.
+_LOW_ON_SCREEN = 0.8
+_MORE_ROWS_SCROLLS = 3
+
+
+@dataclass(frozen=True)
+class Item:
+    name: str
+    state: ItemState
+
+
+@dataclass(frozen=True)
+class AccountStatus:
+    headline: str
+    summary: str
+    items: tuple[Item, ...]
+    # The Account Status screen as it was read, PNG.
+    screenshot: bytes
+
+    @property
+    def status(self) -> Status:
+        """Restricted when any area shows a warning, clear when every area shows its
+        green check, else unknown (an icon that could not be read)."""
+        if any(item.state == "warning" for item in self.items):
+            return "restricted"
+        if self.items and all(item.state == "ok" for item in self.items):
+            return "clear"
+        return "unknown"
+
+
+def read_account_status(device: EmulatorDevice, user: int, account: str) -> AccountStatus:
+    """Open the account's Account Status from its profile, read it, and go back to the
+    home feed. The app must already be on ``account``; another account's profile stops
+    the read before Settings is opened."""
+    # A fresh start of the app lands on the home feed with its tab bar, wherever the
+    # sitting left it.
+    device.reset_app(user)
+    device.open_instagram(user)
+    device.tap_when(_PROFILE_TAB)
+    shown = device.watch(lambda nodes: _title(nodes) if device.find(_OPTIONS, nodes) else None)
+    if shown != account:
+        raise EmulatorError(f"The profile shows {shown or 'no account'}, not {account}")
+    device.tap_when(_OPTIONS)
+    device.wait_for(_SETTINGS_TITLE)
+    _open_account_status(device)
+    status = _read(device)
+    device.back()
+    device.back()
+    device.tap_when(_HOME_TAB)
+    return status
+
+
+def _open_account_status(device: EmulatorDevice) -> None:
+    for _ in range(_SETTINGS_SCROLLS):
+        row = device.find(_ACCOUNT_STATUS)
+        if row is not None:
+            device.tap(row)
+            device.watch(lambda nodes: _title(nodes) == "Account Status")
+            return
+        device.scroll_down()
+    raise EmulatorError("Settings never showed Account Status")
+
+
+def _read(device: EmulatorDevice) -> AccountStatus:
+    """The headline, its summary and every row with its icon's state; rows low on the
+    screen are followed by a scroll, at most a few, so a longer list is read whole."""
+    nodes: list[Node] | None = device.watch(lambda nodes: nodes if rows(nodes) else None)
+    if not nodes:
+        raise EmulatorError("Account Status showed no areas to read")
+    first = device.screenshot()
+    headline, summary = texts(nodes)
+    items = {item.name: item for item in items_on(nodes, first)}
+    with Image.open(io.BytesIO(first)) as picture:
+        low = picture.height * _LOW_ON_SCREEN
+    for _ in range(_MORE_ROWS_SCROLLS):
+        if not rows(nodes) or max(row.bounds[3] for row in rows(nodes)) < low:
+            break
+        device.scroll_down()
+        nodes = device.screen()
+        new = [item for item in items_on(nodes, device.screenshot()) if item.name not in items]
+        if not new:
+            break
+        items.update({item.name: item for item in new})
+    return AccountStatus(headline, summary, tuple(items.values()), first)
+
+
+def _title(nodes: list[Node]) -> str:
+    return next((node.text.strip() for node in nodes if node.resource_id == _TITLE_ID), "")
+
+
+def _labelled(nodes: list[Node]) -> list[Node]:
+    """The screen's own words: nodes whose text is also their accessibility label."""
+    return [
+        node
+        for node in nodes
+        if node.text.strip()
+        and node.text == node.description
+        and node.resource_id != _TITLE_ID
+        and node.text.strip() != _GET_SUPPORT
+    ]
+
+
+def rows(nodes: list[Node]) -> list[Node]:
+    """Each area's row: a full-width label from the left margin."""
+    return [
+        node
+        for node in _labelled(nodes)
+        if node.bounds[0] <= _ROW_LEFT_MAX and node.bounds[2] - node.bounds[0] >= _ROW_WIDTH_MIN
+    ]
+
+
+def texts(nodes: list[Node]) -> tuple[str, str]:
+    """The headline and the line under it, the centred words above the rows."""
+    centred = [node.text.strip() for node in _labelled(nodes) if node.bounds[0] > _ROW_LEFT_MAX]
+    return (centred[0] if centred else "", centred[1] if len(centred) > 1 else "")
+
+
+def items_on(nodes: list[Node], screenshot: bytes) -> list[Item]:
+    with Image.open(io.BytesIO(screenshot)) as picture:
+        image = picture.convert("RGB")
+        found = []
+        for row in rows(nodes):
+            _, top, right, bottom = row.bounds
+            icon = image.crop(
+                (
+                    right,
+                    max(0, top - _ICON_REACH),
+                    image.width,
+                    min(image.height, bottom + _ICON_REACH),
+                )
+            )
+            found.append(Item(row.text.strip(), icon_state(icon)))
+    return found
+
+
+def icon_state(icon: Image.Image) -> ItemState:
+    """Green is clear; red, orange or yellow is a warning; else unknown."""
+    hues: Counter[ItemState] = Counter()
+    for count, (red, green, blue) in icon.getcolors(icon.width * icon.height) or []:
+        if max(red, green, blue) - min(red, green, blue) < _SATURATED:
+            continue
+        hue = colorsys.rgb_to_hsv(red / 255, green / 255, blue / 255)[0] * 360
+        if 80 <= hue <= 170:
+            hues["ok"] += count
+        elif hue < 70 or hue >= 300:
+            hues["warning"] += count
+        else:
+            hues["unknown"] += count
+    if sum(hues.values()) < _ICON_PIXELS_MIN:
+        return "unknown"
+    return hues.most_common(1)[0][0]

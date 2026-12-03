@@ -23,6 +23,7 @@ export function useAdminPanel() {
       payouts: payouts.data?.total ?? null,
       sponsorSubmissions: sponsors.data?.total ?? null,
       quietSocialAccounts: social.query.data ? social.summary.quietNotifications : null,
+      restrictedSocialAccounts: social.query.data ? social.summary.restricted : null,
     },
     loadFailed: moderation.isError || positions.isError || payouts.isError || sponsors.isError || social.query.isError,
     retry: () => { void moderation.refetch(); void positions.refetch(); void payouts.refetch(); void sponsors.refetch(); void social.query.refetch(); },

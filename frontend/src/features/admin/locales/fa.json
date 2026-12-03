@@ -459,6 +459,13 @@
       "noNotifications": "هنوز اعلانی نیامده",
       "reconnect": "نیاز به اتصال دوباره",
       "tokenExpires": "توکن در {{date}} منقضی می‌شود",
+      "accountStatus": {
+        "notRead": "وضعیت حساب هنوز خوانده نشده",
+        "clear": "وضعیت حساب بدون مشکل {{time}}",
+        "restricted": "محدود شده: {{areas}}",
+        "unknown": "وضعیت حساب نامشخص {{time}}",
+        "stale": "آخرین خواندن وضعیت حساب {{time}}"
+      },
       "noPosts": "هنوز پستی نیست.",
       "notRead": "هنوز خوانده نشده. اجرای روزانهٔ بعدی آن را پر می‌کند.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "مجموع دنبال‌کنندگان",
         "averageLikes": "میانگین پسند هر پست",
         "followerGains": "دنبال‌کنندگان جدید در روز",
-        "postsPerDay": "پست‌ها در روز"
+        "postsPerDay": "پست‌ها در روز",
+        "restricted": "محدودشده توسط Instagram"
       },
       "tabs": {
         "label": "نماهای حساب‌های اجتماعی",

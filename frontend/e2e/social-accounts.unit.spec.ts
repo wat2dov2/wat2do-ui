@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import {
+  accountStatusState,
   engagement,
   followerChange,
   needsAttention,
   notificationsQuiet,
+  restrictedAreas,
   sortAccounts,
   sortPosts,
   type SocialAccount,
@@ -62,6 +64,30 @@ test("accounts with no notification for over 36 hours, or none ever, are quiet",
 test("no account is quiet while digests are off and post alerts are not recorded", () => {
   expect(notificationsQuiet(account("a"), NOW, false)).toBe(false);
   expect(notificationsQuiet(account("a", { last_notification_at: "2026-10-01T00:00:00Z" }), NOW, false)).toBe(false);
+});
+
+test("the newest Account Status read says clear, restricted or unclear until it is too old", () => {
+  // NOW is 2026-10-24 12:00 UTC; a read lasts 36 hours.
+  const read = (status: "clear" | "restricted" | "unknown", checkedAt: string) => account("a", {
+    account_status: {
+      checked_at: checkedAt,
+      status,
+      headline: "",
+      summary: "",
+      items: [
+        { name: "Features", state: status === "restricted" ? "warning" : "ok" },
+        { name: "Content and message removals", state: "ok" },
+      ],
+    },
+  });
+  expect(accountStatusState(account("a"), NOW)).toBeNull();
+  expect(accountStatusState(read("clear", "2026-10-24T10:00:00Z"), NOW)).toBe("clear");
+  expect(accountStatusState(read("unknown", "2026-10-24T10:00:00Z"), NOW)).toBe("unknown");
+  expect(accountStatusState(read("clear", "2026-10-22T10:00:00Z"), NOW)).toBe("stale");
+  // A restriction stays shown, however old its read.
+  expect(accountStatusState(read("restricted", "2026-10-20T10:00:00Z"), NOW)).toBe("restricted");
+  expect(restrictedAreas(read("restricted", "2026-10-24T10:00:00Z"))).toEqual(["Features"]);
+  expect(restrictedAreas(account("a"))).toEqual([]);
 });
 
 test("sorts put the strongest account and post first, unknowns last", () => {

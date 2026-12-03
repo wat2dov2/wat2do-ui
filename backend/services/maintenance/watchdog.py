@@ -59,6 +59,7 @@ def _readers(context: readings.Context) -> dict[str, Callable[[], Any]]:
         "carousels": database(readings.carousels),
         "follows": database(readings.follows),
         "graph_tokens": database(readings.graph_tokens),
+        "account_status": database(readings.account_status),
         "claude_logins": lambda: readings.claude_logins(context),
     }
 

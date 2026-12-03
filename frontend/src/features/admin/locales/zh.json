@@ -459,6 +459,13 @@
       "noNotifications": "尚无通知",
       "reconnect": "需要重新连接",
       "tokenExpires": "令牌到期：{{date}}",
+      "accountStatus": {
+        "notRead": "尚未读取账户状态",
+        "clear": "账户状态正常 {{time}}",
+        "restricted": "受限：{{areas}}",
+        "unknown": "账户状态不明 {{time}}",
+        "stale": "账户状态上次读取 {{time}}"
+      },
       "noPosts": "暂无帖子。",
       "notRead": "尚未读取。下一次每日运行会填充。",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "粉丝总数",
         "averageLikes": "每帖平均点赞",
         "followerGains": "每日新增粉丝",
-        "postsPerDay": "每日帖子"
+        "postsPerDay": "每日帖子",
+        "restricted": "被 Instagram 限制"
       },
       "tabs": {
         "label": "社交账号视图",

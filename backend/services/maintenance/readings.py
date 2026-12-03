@@ -248,6 +248,16 @@ def database(context: Context) -> dict[str, Any]:
                'never_read', (select count(*) from sweep where read_at is null),
                'coverage', {coverage.sql(2)}
              )),
+          'account_status', (select coalesce(json_agg(json_build_object(
+             'school', slug, 'status', status, 'headline', left(headline, 160),
+             'warnings', warnings, 'hours', round((extract(epoch from now() - checked_at) / 3600)::numeric, 1))
+             order by slug), '[]') from (
+               select distinct on (a.school_id) s.slug, a.status, a.headline, a.checked_at,
+                      (select coalesce(json_agg(item ->> 'name'), '[]') from jsonb_array_elements(a.items) item
+                       where item ->> 'state' = 'warning') warnings
+               from instagram_account_status a join schools s on s.id = a.school_id
+               where not s.hidden
+               order by a.school_id, a.checked_on desc) x),
           'stale_snapshots', (select coalesce(json_agg(a.account_key order by a.account_key), '[]')
              from instagram_publishing_accounts a
              where a.enabled and coalesce((select max(captured_on) from instagram_account_snapshots s
@@ -383,6 +393,15 @@ def sweep_coverage(context: Context, days: int) -> list[dict[str, Any]]:
         context,
     )
     return answer["days"]
+
+
+def account_status(rows: dict[str, Any], _context: Context) -> dict[str, Any]:
+    """Each school account's newest Account Status read by its sitting, and the accounts
+    the sittings visit (every account on the emulator), so one never read shows too."""
+    return {
+        "latest": rows["account_status"],
+        "accounts": sorted(controlbox.instagram_emulator.android_user_by_school),
+    }
 
 
 def graph_tokens(rows: dict[str, Any], _context: Context) -> dict[str, Any]:

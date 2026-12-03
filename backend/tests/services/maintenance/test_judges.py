@@ -758,6 +758,65 @@ def test_token_problems_are_red_but_never_start_the_agent():
     assert judges.due_triggers([check], {}, 0, NOW, CONTROL) == []
 
 
+def _status(
+    school, status="clear", hours=3.0, warnings=(), headline="Your profile meets all our guidelines"
+):
+    return {
+        "school": school,
+        "status": status,
+        "headline": headline,
+        "warnings": list(warnings),
+        "hours": hours,
+    }
+
+
+def test_every_account_read_clear_today_is_green():
+    check = judges.account_status(
+        {"latest": [_status("tmu"), _status("uwaterloo")], "accounts": ["tmu", "uwaterloo"]},
+        CONTROL.model_copy(update={"account_status_max_age_hours": 36}),
+    )
+    assert check.status == "green"
+    assert check.summary == "2 accounts clear"
+
+
+def test_a_restricted_account_is_red_but_never_starts_the_agent():
+    check = judges.account_status(
+        {
+            "latest": [
+                _status("tmu"),
+                _status(
+                    "mcgill",
+                    "restricted",
+                    warnings=["Features"],
+                    headline="Some features are limited",
+                ),
+            ],
+            "accounts": ["mcgill", "tmu"],
+        },
+        CONTROL.model_copy(update={"account_status_max_age_hours": 36}),
+    )
+    assert check.status == "red"
+    assert check.problems == ["wat2do.mcgill is restricted (Features): Some features are limited"]
+    assert not check.triggers
+    assert judges.due_triggers([check], {}, 0, NOW, CONTROL) == []
+
+
+def test_an_unclear_old_or_missing_read_is_yellow():
+    check = judges.account_status(
+        {
+            "latest": [_status("tmu", "unknown"), _status("yorku", hours=40)],
+            "accounts": ["queensu", "tmu", "yorku"],
+        },
+        CONTROL.model_copy(update={"account_status_max_age_hours": 36}),
+    )
+    assert check.status == "yellow"
+    assert check.problems == [
+        "wat2do.tmu's Account Status could not be read clearly: "
+        "Your profile meets all our guidelines",
+        "2 accounts' Account Status not read in 36 h: queensu, yorku",
+    ]
+
+
 def test_claude_logins():
     assert judges.claude_logins({"main": "ok", "second": "ok"}, CONTROL).status == "green"
     check = judges.claude_logins({"main": "limited (resets 5am)", "second": "ok"}, CONTROL)

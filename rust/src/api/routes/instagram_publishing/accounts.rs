@@ -3,7 +3,10 @@
 //! posts, for the admin's social dashboard. The daily snapshot job
 //! (`wat2do-instagram stats`, `crate::instagram_publishing::stats`) writes these tables.
 //! Each account also carries when its school last received an Instagram
-//! notification, so the dashboard can flag a phone that stopped sending them.
+//! notification, so the dashboard can flag a phone that stopped sending them,
+//! and what its Account Status screen showed at its newest daily sitting
+//! (`instagram_account_status`, written by the sitting's `ig account-status`),
+//! so a restricted account stands out.
 
 use std::collections::HashMap;
 
@@ -46,6 +49,29 @@ pub struct Post {
     pub account_key: String,
 }
 
+/// `InstagramAccountStatusItemResponse`: one area of the Account Status screen.
+#[derive(Debug, Clone, Serialize, serde::Deserialize, PartialEq)]
+pub struct StatusItem {
+    pub name: String,
+    /// `ok`, `warning` or `unknown`.
+    pub state: String,
+}
+
+/// `InstagramAccountStatusResponse`: the newest Account Status read on the emulator.
+#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+pub struct AccountStatus {
+    #[serde(skip)]
+    pub account_key: String,
+    #[serde(serialize_with = "json::datetime")]
+    pub checked_at: DateTime<Utc>,
+    /// `clear`, `restricted` or `unknown`.
+    pub status: String,
+    pub headline: String,
+    pub summary: String,
+    #[sqlx(json)]
+    pub items: Vec<StatusItem>,
+}
+
 /// `InstagramAccountStatsResponse`.
 #[derive(Debug, Serialize)]
 pub struct AccountStats {
@@ -67,6 +93,8 @@ pub struct AccountStats {
     /// never received one.
     #[serde(serialize_with = "json::option_datetime")]
     pub last_notification_at: Option<DateTime<Utc>>,
+    /// The newest Account Status read; none before the first sitting read it.
+    pub account_status: Option<AccountStatus>,
     pub followers_history: Vec<FollowerCount>,
     pub posts: Vec<Post>,
 }
@@ -104,12 +132,18 @@ fn history_start(now: DateTime<Utc>) -> Result<NaiveDate, ApiError> {
     Ok(now.with_timezone(&zone).date_naive() - Duration::days(control.stats_history_days - 1))
 }
 
-/// Each account with its snapshots (oldest first) and posts (newest first).
+/// Each account with its snapshots (oldest first), posts (newest first) and its
+/// newest Account Status.
 pub fn assemble(
     accounts: Vec<Account>,
     snapshots: Vec<Snapshot>,
     posts: Vec<Post>,
+    statuses: Vec<AccountStatus>,
 ) -> Vec<AccountStats> {
+    let mut statuses: HashMap<String, AccountStatus> = statuses
+        .into_iter()
+        .map(|status| (status.account_key.clone(), status))
+        .collect();
     let mut history: HashMap<String, Vec<Snapshot>> = HashMap::new();
     for snapshot in snapshots {
         history
@@ -148,6 +182,7 @@ pub fn assemble(
                 requires_reauthorization: account.requires_reauthorization,
                 token_expires_at: account.expires_at,
                 last_notification_at: account.last_notification_at,
+                account_status: statuses.remove(&account.account_key),
                 followers_history: days
                     .iter()
                     .map(|day| FollowerCount {
@@ -223,7 +258,19 @@ pub async fn list(db: &PgPool) -> Result<Vec<AccountStats>, ApiError> {
             }
         }
     }
-    Ok(assemble(accounts, snapshots, posts))
+    // Each account's newest Account Status, by its school.
+    let statuses: Vec<AccountStatus> = read_with_retry(|| {
+        sqlx::query_as(
+            "SELECT DISTINCT ON (a.account_key) a.account_key, s.checked_at, s.status, \
+                 s.headline, s.summary, s.items \
+             FROM public.instagram_publishing_accounts a \
+             JOIN public.instagram_account_status s ON s.school_id = a.school_id \
+             ORDER BY a.account_key, s.checked_on DESC",
+        )
+        .fetch_all(db)
+    })
+    .await?;
+    Ok(assemble(accounts, snapshots, posts, statuses))
 }
 
 #[cfg(test)]
@@ -282,10 +329,28 @@ mod tests {
             last_notification_at: Some(at(24)),
             ..account("uwaterloo")
         };
+        let restricted = AccountStatus {
+            account_key: "uwaterloo".into(),
+            checked_at: at(24),
+            status: "restricted".into(),
+            headline: "Some of your content goes against our guidelines".into(),
+            summary: String::new(),
+            items: vec![
+                StatusItem {
+                    name: "Features".into(),
+                    state: "ok".into(),
+                },
+                StatusItem {
+                    name: "Content and message removals".into(),
+                    state: "warning".into(),
+                },
+            ],
+        };
         let stats = assemble(
             vec![account("queensu"), uwaterloo],
             vec![snapshot(23, 1190), snapshot(24, 1200)],
             vec![post],
+            vec![restricted],
         );
         let value = serde_json::to_value(&stats).unwrap();
         assert_eq!(
@@ -304,11 +369,25 @@ mod tests {
                 "requires_reauthorization": false,
                 "token_expires_at": "2026-10-30T13:00:00Z",
                 "last_notification_at": null,
+                "account_status": null,
                 "followers_history": [],
                 "posts": [],
             })
         );
         assert_eq!(value[1]["followers_count"], 1200);
+        assert_eq!(
+            value[1]["account_status"],
+            serde_json::json!({
+                "checked_at": "2026-10-24T13:00:00Z",
+                "status": "restricted",
+                "headline": "Some of your content goes against our guidelines",
+                "summary": "",
+                "items": [
+                    {"name": "Features", "state": "ok"},
+                    {"name": "Content and message removals", "state": "warning"},
+                ],
+            })
+        );
         assert_eq!(
             value[1]["biography"],
             "Connecting events on campus to uwaterloo students"

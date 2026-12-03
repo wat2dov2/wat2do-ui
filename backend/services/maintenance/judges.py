@@ -504,6 +504,40 @@ def graph_tokens(reading: dict[str, Any], _control: MaintenanceControl) -> Check
     return replace(verdict("graph_tokens", red, yellow), triggers=False)
 
 
+def account_status(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """What each school account's Account Status screen showed at its newest sitting
+    (Tony, 2026-12-03: know every day whether Instagram restricts an account). Red when
+    Instagram shows a warning on any area; yellow when a read could not tell, or an
+    account has not been read within `account_status_max_age_hours`. Only a person can
+    appeal a restriction, so this never starts the agent early."""
+    latest = {row["school"]: row for row in reading["latest"]}
+    red = [
+        f"wat2do.{row['school']} is restricted ({', '.join(row['warnings']) or 'see its screen'}): "
+        f"{row['headline']}"
+        for row in latest.values()
+        if row["status"] == "restricted"
+    ]
+    yellow = [
+        f"wat2do.{row['school']}'s Account Status could not be read clearly: {row['headline']}"
+        for row in latest.values()
+        if row["status"] == "unknown"
+    ]
+    unread = [
+        school
+        for school in reading["accounts"]
+        if school not in latest or latest[school]["hours"] > control.account_status_max_age_hours
+    ]
+    if unread:
+        yellow.append(
+            f"{len(unread)} accounts' Account Status not read in "
+            f"{control.account_status_max_age_hours} h: {', '.join(unread)}"
+        )
+    clear = sum(row["status"] == "clear" for row in latest.values())
+    return replace(
+        verdict("account_status", red, yellow, f"{clear} accounts clear"), triggers=False
+    )
+
+
 def claude_logins(reading: dict[str, str], _control: MaintenanceControl) -> Check:
     return verdict(
         "claude_logins",
@@ -533,6 +567,7 @@ JUDGES = {
     "carousels": carousels,
     "follows": follows,
     "graph_tokens": graph_tokens,
+    "account_status": account_status,
     "claude_logins": claude_logins,
 }
 

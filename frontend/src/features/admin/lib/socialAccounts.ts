@@ -115,6 +115,25 @@ export function notificationsQuiet(account: SocialAccount, now: number, postAler
   return !account.last_notification_at || now - new Date(account.last_notification_at).getTime() > QUIET_NOTIFICATION_HOURS * HOUR_MS;
 }
 
+/** A sitting reads each school account's Account Status once a day; a read older than this no longer says how it stands. */
+export const ACCOUNT_STATUS_MAX_AGE_HOURS = 36;
+/** What the newest Account Status read says: as read, or stale when it is too old to go by. */
+export type AccountStatusState = "clear" | "restricted" | "unknown" | "stale";
+
+/** The account's Account Status as of now, or null before any sitting read it. A restriction stays shown however old its read. */
+export function accountStatusState(account: SocialAccount, now: number): AccountStatusState | null {
+  const status = account.account_status;
+  if (!status) return null;
+  if (status.status === "restricted") return "restricted";
+  if (now - new Date(status.checked_at).getTime() > ACCOUNT_STATUS_MAX_AGE_HOURS * HOUR_MS) return "stale";
+  return status.status;
+}
+
+/** The areas Instagram shows a warning on, such as "Features". */
+export function restrictedAreas(account: SocialAccount): string[] {
+  return (account.account_status?.items ?? []).filter(item => item.state === "warning").map(item => item.name);
+}
+
 export function sortAccounts(accounts: SocialAccount[], sort: AccountSort): SocialAccount[] {
   const key: Record<AccountSort, (account: SocialAccount) => number> = {
     followers: account => account.followers_count ?? -1,

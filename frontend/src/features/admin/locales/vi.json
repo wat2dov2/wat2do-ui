@@ -459,6 +459,13 @@
       "noNotifications": "Chưa có thông báo",
       "reconnect": "Cần kết nối lại",
       "tokenExpires": "Token hết hạn: {{date}}",
+      "accountStatus": {
+        "notRead": "Chưa đọc Trạng thái tài khoản",
+        "clear": "Trạng thái tài khoản ổn {{time}}",
+        "restricted": "Bị hạn chế: {{areas}}",
+        "unknown": "Trạng thái tài khoản chưa rõ {{time}}",
+        "stale": "Đọc Trạng thái tài khoản lần cuối {{time}}"
+      },
       "noPosts": "Chưa có bài đăng.",
       "notRead": "Chưa đọc. Lần chạy hằng ngày tiếp theo sẽ điền vào.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Tổng người theo dõi",
         "averageLikes": "Lượt thích trung bình mỗi bài",
         "followerGains": "Người theo dõi mới mỗi ngày",
-        "postsPerDay": "Bài đăng mỗi ngày"
+        "postsPerDay": "Bài đăng mỗi ngày",
+        "restricted": "Bị Instagram hạn chế"
       },
       "tabs": {
         "label": "Các chế độ xem tài khoản",

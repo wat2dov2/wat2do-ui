@@ -38,6 +38,9 @@ export function AdminSocialAccountsPage() {
   const header = (
     <PageShellHeader route={ROUTES.ADMIN_SOCIAL} description={capturedAt ? [
         t("admin.socialAccounts.updated", { time: formatRelativeTime(capturedAt, t) }),
+        summary.restricted
+          ? t("admin.labeledCount", { label: t("admin.socialAccounts.summary.restricted"), value: number(summary.restricted) })
+          : null,
         summary.needingAttention ? t("admin.socialAccounts.summary.needingAttention", { value: number(summary.needingAttention) }) : null,
         summary.quietNotifications
           ? t("admin.labeledCount", { label: t("admin.socialAccounts.summary.quietNotifications", { hours: QUIET_NOTIFICATION_HOURS }), value: number(summary.quietNotifications) })

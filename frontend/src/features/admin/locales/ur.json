@@ -459,6 +459,13 @@
       "noNotifications": "ابھی تک کوئی اطلاع نہیں",
       "reconnect": "دوبارہ جوڑنا ضروری ہے",
       "tokenExpires": "ٹوکن کی میعاد ختم: {{date}}",
+      "accountStatus": {
+        "notRead": "اکاؤنٹ اسٹیٹس ابھی نہیں پڑھا گیا",
+        "clear": "اکاؤنٹ اسٹیٹس ٹھیک ہے {{time}}",
+        "restricted": "محدود: {{areas}}",
+        "unknown": "اکاؤنٹ اسٹیٹس غیر واضح {{time}}",
+        "stale": "اکاؤنٹ اسٹیٹس آخری بار پڑھا گیا {{time}}"
+      },
       "noPosts": "ابھی کوئی پوسٹ نہیں۔",
       "notRead": "ابھی پڑھا نہیں گیا۔ اگلا روزانہ رن اسے بھر دے گا۔",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "کل فالوورز",
         "averageLikes": "فی پوسٹ اوسط لائکس",
         "followerGains": "روزانہ نئے فالوورز",
-        "postsPerDay": "روزانہ پوسٹس"
+        "postsPerDay": "روزانہ پوسٹس",
+        "restricted": "Instagram کی طرف سے محدود"
       },
       "tabs": {
         "label": "سوشل اکاؤنٹس کے منظر",

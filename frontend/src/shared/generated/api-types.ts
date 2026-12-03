@@ -3712,10 +3712,40 @@ export interface components {
             token_expires_at: string;
             /** Last Notification At */
             last_notification_at?: string | null;
+            account_status?: components["schemas"]["InstagramAccountStatusResponse"] | null;
             /** Followers History */
             followers_history: components["schemas"]["InstagramFollowerCountResponse"][];
             /** Posts */
             posts: components["schemas"]["InstagramAccountPostResponse"][];
+        };
+        /** InstagramAccountStatusItemResponse */
+        InstagramAccountStatusItemResponse: {
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "warning" | "unknown";
+        };
+        /** InstagramAccountStatusResponse */
+        InstagramAccountStatusResponse: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "clear" | "restricted" | "unknown";
+            /** Headline */
+            headline: string;
+            /** Summary */
+            summary: string;
+            /** Items */
+            items: components["schemas"]["InstagramAccountStatusItemResponse"][];
         };
         /** InstagramFollowerCountResponse */
         InstagramFollowerCountResponse: {

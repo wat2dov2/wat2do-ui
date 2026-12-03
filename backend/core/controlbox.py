@@ -1101,6 +1101,9 @@ class MaintenanceControl(_ControlModel):
     sittings_check_hour: int = Field(ge=0, le=23)
     carousels_check_hour: int = Field(ge=0, le=23)
     snapshot_max_age_days: int = Field(ge=0, le=14)
+    # Each school account's sitting reads its Account Status once a day; an account not
+    # read within this many hours turns the account_status check yellow.
+    account_status_max_age_hours: int = Field(ge=1, le=168)
     # Every approved club's Instagram account should be in the follow queue within the
     # worker's hourly club sync, and an approved account followed within this many days.
     follow_sync_hours: int = Field(ge=2, le=72)

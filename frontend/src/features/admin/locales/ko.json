@@ -459,6 +459,13 @@
       "noNotifications": "아직 알림 없음",
       "reconnect": "다시 연결 필요",
       "tokenExpires": "토큰 만료: {{date}}",
+      "accountStatus": {
+        "notRead": "계정 상태를 아직 읽지 않음",
+        "clear": "계정 상태 이상 없음 {{time}}",
+        "restricted": "제한됨: {{areas}}",
+        "unknown": "계정 상태 불분명 {{time}}",
+        "stale": "계정 상태 마지막 확인 {{time}}"
+      },
       "noPosts": "아직 게시물이 없습니다.",
       "notRead": "아직 읽지 않았습니다. 다음 일일 실행에서 채워집니다.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "총 팔로워",
         "averageLikes": "게시물당 평균 좋아요",
         "followerGains": "일별 신규 팔로워",
-        "postsPerDay": "일별 게시물"
+        "postsPerDay": "일별 게시물",
+        "restricted": "Instagram 제한 계정"
       },
       "tabs": {
         "label": "소셜 계정 보기",

@@ -459,6 +459,13 @@
       "noNotifications": "Wala pang notification",
       "reconnect": "Kailangang ikonekta muli",
       "tokenExpires": "Mag-e-expire ang token: {{date}}",
+      "accountStatus": {
+        "notRead": "Hindi pa nababasa ang Account Status",
+        "clear": "Maayos ang Account Status {{time}}",
+        "restricted": "Pinaghigpitan: {{areas}}",
+        "unknown": "Hindi malinaw ang Account Status {{time}}",
+        "stale": "Huling nabasa ang Account Status {{time}}"
+      },
       "noPosts": "Wala pang post.",
       "notRead": "Hindi pa nababasa. Pupunan ito ng susunod na araw-araw na run.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Kabuuang follower",
         "averageLikes": "Average na like bawat post",
         "followerGains": "Mga bagong follower bawat araw",
-        "postsPerDay": "Mga post bawat araw"
+        "postsPerDay": "Mga post bawat araw",
+        "restricted": "Pinaghigpitan ng Instagram"
       },
       "tabs": {
         "label": "Mga view ng social account",

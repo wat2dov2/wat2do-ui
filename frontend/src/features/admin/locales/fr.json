@@ -459,6 +459,13 @@
       "noNotifications": "Aucune notification pour l'instant",
       "reconnect": "Reconnexion nécessaire",
       "tokenExpires": "Le jeton expire le {{date}}",
+      "accountStatus": {
+        "notRead": "Statut du compte pas encore lu",
+        "clear": "Statut du compte en règle {{time}}",
+        "restricted": "Restreint : {{areas}}",
+        "unknown": "Statut du compte incertain {{time}}",
+        "stale": "Statut du compte lu {{time}}"
+      },
       "noPosts": "Aucune publication pour l'instant.",
       "notRead": "Pas encore relevé. Le prochain relevé quotidien le remplira.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Abonnés au total",
         "averageLikes": "J'aime moyens par publication",
         "followerGains": "Nouveaux abonnés par jour",
-        "postsPerDay": "Publications par jour"
+        "postsPerDay": "Publications par jour",
+        "restricted": "Restreints par Instagram"
       },
       "tabs": {
         "label": "Vues des comptes sociaux",

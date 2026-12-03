@@ -459,6 +459,13 @@
       "noNotifications": "अभी तक कोई सूचना नहीं",
       "reconnect": "फिर से जोड़ना ज़रूरी",
       "tokenExpires": "टोकन की समय-सीमा: {{date}}",
+      "accountStatus": {
+        "notRead": "अकाउंट स्टेटस अभी पढ़ा नहीं गया",
+        "clear": "अकाउंट स्टेटस ठीक है {{time}}",
+        "restricted": "प्रतिबंधित: {{areas}}",
+        "unknown": "अकाउंट स्टेटस अस्पष्ट {{time}}",
+        "stale": "अकाउंट स्टेटस आखिरी बार पढ़ा गया {{time}}"
+      },
       "noPosts": "अभी कोई पोस्ट नहीं।",
       "notRead": "अभी पढ़ा नहीं गया। अगला दैनिक रन इसे भर देगा।",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "कुल फ़ॉलोअर",
         "averageLikes": "प्रति पोस्ट औसत लाइक",
         "followerGains": "प्रति दिन नए फ़ॉलोअर",
-        "postsPerDay": "प्रति दिन पोस्ट"
+        "postsPerDay": "प्रति दिन पोस्ट",
+        "restricted": "Instagram द्वारा प्रतिबंधित"
       },
       "tabs": {
         "label": "सोशल अकाउंट के दृश्य",

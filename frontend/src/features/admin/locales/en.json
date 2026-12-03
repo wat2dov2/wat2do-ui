@@ -459,6 +459,13 @@
       "noNotifications": "No notifications yet",
       "reconnect": "Reconnect needed",
       "tokenExpires": "Token expires {{date}}",
+      "accountStatus": {
+        "notRead": "Account Status not read yet",
+        "clear": "Account Status clear {{time}}",
+        "restricted": "Restricted: {{areas}}",
+        "unknown": "Account Status unclear {{time}}",
+        "stale": "Account Status last read {{time}}"
+      },
       "noPosts": "No posts yet.",
       "notRead": "Not read yet. The next daily run fills this in.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Total followers",
         "averageLikes": "Average likes per post",
         "followerGains": "Followers gained per day",
-        "postsPerDay": "Posts per day"
+        "postsPerDay": "Posts per day",
+        "restricted": "Restricted by Instagram"
       },
       "tabs": {
         "label": "Social account views",

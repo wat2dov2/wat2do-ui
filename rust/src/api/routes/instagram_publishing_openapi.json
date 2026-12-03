@@ -1514,6 +1514,16 @@
           ],
           "title": "Last Notification At"
         },
+        "account_status": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/InstagramAccountStatusResponse"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "followers_history": {
           "items": {
             "$ref": "#/components/schemas/InstagramFollowerCountResponse"
@@ -1539,6 +1549,71 @@
         "posts"
       ],
       "title": "InstagramAccountStatsResponse"
+    },
+    "InstagramAccountStatusItemResponse": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "warning",
+            "unknown"
+          ],
+          "title": "State"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "state"
+      ],
+      "title": "InstagramAccountStatusItemResponse"
+    },
+    "InstagramAccountStatusResponse": {
+      "properties": {
+        "checked_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Checked At"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "restricted",
+            "unknown"
+          ],
+          "title": "Status"
+        },
+        "headline": {
+          "type": "string",
+          "title": "Headline"
+        },
+        "summary": {
+          "type": "string",
+          "title": "Summary"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/components/schemas/InstagramAccountStatusItemResponse"
+          },
+          "type": "array",
+          "title": "Items"
+        }
+      },
+      "type": "object",
+      "required": [
+        "checked_at",
+        "status",
+        "headline",
+        "summary",
+        "items"
+      ],
+      "title": "InstagramAccountStatusResponse"
     },
     "InstagramFollowerCountResponse": {
       "properties": {

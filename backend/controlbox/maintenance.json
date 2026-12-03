@@ -79,6 +79,7 @@
   "sittings_check_hour": 13,
   "carousels_check_hour": 12,
   "snapshot_max_age_days": 1,
+  "account_status_max_age_hours": 36,
   "follow_sync_hours": 3,
   "follow_backlog_days": 7,
   "club_logo_missing_max": 10

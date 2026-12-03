@@ -1,0 +1,187 @@
+import io
+import re
+
+import pytest
+from PIL import Image, ImageDraw
+
+from services.instagram_emulator import account_status as module
+from services.instagram_emulator.device import EmulatorError, Node
+
+
+def _node(text, bounds, resource_id="", description=None):
+    return Node(text, text if description is None else description, bounds, resource_id)
+
+
+# The Account Status screen of angrygooseinuw (a creator account), 2026-12-03.
+SCREEN = [
+    _node("", (414, 349, 666, 664), description="Profile picture"),
+    _node("Your profile meets all our guidelines", (84, 685, 996, 825)),
+    _node(
+        "You don't have removed content or messages, feature restrictions or recommendation "
+        "limits. Learn more about profile status.",
+        (84, 846, 996, 979),
+    ),
+    _node("Learn more about profile status.", (762, 894, 945, 936), description=""),
+    _node("Features", (42, 1085, 964, 1142)),
+    _node("Content and message removals", (42, 1206, 964, 1263)),
+    _node("Availability to people under 18", (42, 1327, 964, 1384)),
+    _node("", (775, 2128, 1038, 2232), description="Get support"),
+    _node("Get support", (817, 2160, 996, 2200), description=""),
+    _node("", (0, 128, 147, 275), "action_bar_button_back", "Back"),
+    _node("Account Status", (189, 170, 588, 233), "action_bar_title"),
+]
+# Instagram's green check, as the screenshot showed it.
+GREEN = (17, 136, 65)
+ORANGE = (230, 120, 20)
+
+
+def _screenshot(icons):
+    """A white 1080x2400 screen with an icon of each colour at each row's right."""
+    image = Image.new("RGB", (1080, 2400), "white")
+    draw = ImageDraw.Draw(image)
+    for (_, top, _, bottom), colour in icons:
+        middle = (top + bottom) // 2
+        if colour is not None:
+            draw.ellipse((995, middle - 20, 1035, middle + 20), fill=colour)
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+ROWS = [
+    node.bounds
+    for node in SCREEN
+    if node.text in {"Features", "Content and message removals", "Availability to people under 18"}
+]
+
+
+def test_the_rows_headline_and_summary_are_read_from_the_screen():
+    assert [row.text for row in module.rows(SCREEN)] == [
+        "Features",
+        "Content and message removals",
+        "Availability to people under 18",
+    ]
+    headline, summary = module.texts(SCREEN)
+    assert headline == "Your profile meets all our guidelines"
+    assert summary.startswith("You don't have removed content")
+
+
+def test_every_green_check_is_clear():
+    items = module.items_on(SCREEN, _screenshot([(row, GREEN) for row in ROWS]))
+    assert [item.state for item in items] == ["ok", "ok", "ok"]
+    status = module.AccountStatus("", "", tuple(items), b"")
+    assert status.status == "clear"
+
+
+def test_a_warning_icon_on_any_area_is_restricted():
+    icons = [(ROWS[0], GREEN), (ROWS[1], ORANGE), (ROWS[2], GREEN)]
+    items = module.items_on(SCREEN, _screenshot(icons))
+    assert [(item.name, item.state) for item in items][1] == (
+        "Content and message removals",
+        "warning",
+    )
+    assert module.AccountStatus("", "", tuple(items), b"").status == "restricted"
+
+
+def test_a_row_without_a_readable_icon_is_unknown_never_clear():
+    icons = [(ROWS[0], GREEN), (ROWS[1], None), (ROWS[2], GREEN)]
+    items = module.items_on(SCREEN, _screenshot(icons))
+    assert items[1].state == "unknown"
+    assert module.AccountStatus("", "", tuple(items), b"").status == "unknown"
+    assert module.AccountStatus("", "", (), b"").status == "unknown"
+
+
+class _Device:
+    """The app as a person would see it: the profile, then Settings, then Account Status."""
+
+    def __init__(self, account, shot):
+        self.account = account
+        self.shot = shot
+        self.page = "home"
+        self.steps = []
+
+    def reset_app(self, user):
+        self.steps.append("reset")
+        self.page = "home"
+
+    def open_instagram(self, user, url=None):
+        self.steps.append("open")
+
+    def screen(self):
+        return {
+            "home": [_node("", (864, 2148, 1080, 2274), "profile_tab", "Profile")],
+            "profile": [
+                _node(self.account, (295, 128, 720, 275), "action_bar_title"),
+                _node("", (932, 128, 1059, 275), description="Options"),
+            ],
+            "settings": [
+                _node("Settings and activity", (189, 174, 661, 230), description=""),
+                _node("Account Status", (137, 1600, 400, 1650), description=""),
+            ],
+            "status": SCREEN,
+        }[self.page]
+
+    def find(self, pattern, nodes=None):
+        return next((n for n in (nodes or self.screen()) if n.labelled(pattern)), None)
+
+    def watch(self, look, seconds=None):
+        return look(self.screen())
+
+    def wait_for(self, pattern, seconds=None):
+        node = self.find(pattern)
+        if node is None:
+            raise EmulatorError(pattern.pattern)
+        return node
+
+    def tap(self, node, hold_ms=0):
+        self.steps.append(f"tap {node.label}")
+        self.page = {"Profile": "profile", "Options": "settings", "Account Status": "status"}.get(
+            node.label, self.page
+        )
+
+    def tap_when(self, pattern, seconds=None, hold_ms=0):
+        if pattern.pattern == "^Home$":
+            self.steps.append("tap Home")
+            self.page = "home"
+            return
+        self.tap(self.wait_for(pattern))
+
+    def scroll_down(self):
+        self.steps.append("scroll")
+
+    def screenshot(self):
+        return self.shot
+
+    def back(self):
+        self.steps.append("back")
+
+
+def test_the_status_is_read_from_the_profile_and_the_app_goes_back_home():
+    device = _Device("wat2do.tmu", _screenshot([(row, GREEN) for row in ROWS]))
+    status = module.read_account_status(device, 3, "wat2do.tmu")
+    assert status.status == "clear"
+    assert [item.name for item in status.items][0] == "Features"
+    assert device.steps == [
+        "reset",
+        "open",
+        "tap Profile",
+        "tap Options",
+        "tap Account Status",
+        "back",
+        "back",
+        "tap Home",
+    ]
+
+
+def test_another_accounts_profile_stops_before_settings_open():
+    device = _Device("wat2do.yorku", b"")
+    with pytest.raises(EmulatorError, match="wat2do.yorku, not wat2do.tmu"):
+        module.read_account_status(device, 3, "wat2do.tmu")
+    assert "tap Options" not in device.steps
+
+
+def test_no_tap_on_these_screens_can_change_a_setting():
+    """Only Profile, Options, Account Status, Back and Home are ever tapped."""
+    source = open(module.__file__).read()
+    tapped = set(re.findall(r"tap(?:_when)?\((_[A-Z_]+)\)", source))
+    assert tapped <= {"_PROFILE_TAB", "_OPTIONS", "_HOME_TAB"}

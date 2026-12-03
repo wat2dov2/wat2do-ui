@@ -56,7 +56,10 @@ export function AdminPanel({ onNavigate }: AdminPanelProps) {
         <AdminCard icon={Instagram} title={t("admin.instagramPublishing.title")} description={t("admin.instagramPublishing.cardDescription")}
           onClick={() => onNavigate("admin-instagram")} />
         <AdminCard icon={BarChart3} title={t("admin.socialAccounts.title")} description={t("admin.socialAccounts.cardDescription")}
-          alerts={POST_ALERTS_RECORDED ? [{ label: t("admin.socialAccounts.summary.quietNotifications", { hours: QUIET_NOTIFICATION_HOURS }), count: counts.quietSocialAccounts }] : []}
+          alerts={[
+            { label: t("admin.socialAccounts.summary.restricted"), count: counts.restrictedSocialAccounts },
+            ...(POST_ALERTS_RECORDED ? [{ label: t("admin.socialAccounts.summary.quietNotifications", { hours: QUIET_NOTIFICATION_HOURS }), count: counts.quietSocialAccounts }] : []),
+          ]}
           onClick={() => onNavigate("admin-social")} />
         <AdminCard icon={Settings} title={t("admin.diagnostics.title")} description={t("admin.diagnostics.cardDescription")}
           onClick={() => onNavigate("admin-diagnostics")} />

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getInstagramAccountStats } from "@/features/admin/api/admin.api";
 import {
+  accountStatusState,
   average,
   dailyChange,
   needsAttention,
@@ -41,6 +42,7 @@ export function useSocialAccounts() {
       summary: {
         needingAttention: accounts.filter(account => needsAttention(account, now)).length,
         quietNotifications: accounts.filter(account => notificationsQuiet(account, now)).length,
+        restricted: accounts.filter(account => accountStatusState(account, now) === "restricted").length,
         followers: accounts.reduce((sum, account) => sum + (account.followers_count ?? 0), 0),
         averageLikes: average(posts.map(post => post.like_count)),
       },

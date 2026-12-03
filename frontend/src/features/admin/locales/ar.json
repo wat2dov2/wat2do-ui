@@ -459,6 +459,13 @@
       "noNotifications": "لا إشعارات بعد",
       "reconnect": "يلزم إعادة الربط",
       "tokenExpires": "ينتهي الرمز في {{date}}",
+      "accountStatus": {
+        "notRead": "لم تُقرأ حالة الحساب بعد",
+        "clear": "حالة الحساب سليمة {{time}}",
+        "restricted": "مقيّد: {{areas}}",
+        "unknown": "حالة الحساب غير واضحة {{time}}",
+        "stale": "آخر قراءة لحالة الحساب {{time}}"
+      },
       "noPosts": "لا توجد منشورات بعد.",
       "notRead": "لم يُقرأ بعد. سيملؤه التشغيل اليومي القادم.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "إجمالي المتابعين",
         "averageLikes": "متوسط الإعجابات لكل منشور",
         "followerGains": "المتابعون الجدد يوميًا",
-        "postsPerDay": "المنشورات يوميًا"
+        "postsPerDay": "المنشورات يوميًا",
+        "restricted": "مقيّدة من Instagram"
       },
       "tabs": {
         "label": "عروض الحسابات الاجتماعية",

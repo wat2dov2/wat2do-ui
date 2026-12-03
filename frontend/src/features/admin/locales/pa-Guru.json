@@ -459,6 +459,13 @@
       "noNotifications": "ਅਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ",
       "reconnect": "ਮੁੜ ਜੋੜਨਾ ਲੋੜੀਂਦਾ",
       "tokenExpires": "ਟੋਕਨ ਦੀ ਮਿਆਦ: {{date}}",
+      "accountStatus": {
+        "notRead": "ਖਾਤਾ ਸਥਿਤੀ ਅਜੇ ਪੜ੍ਹੀ ਨਹੀਂ ਗਈ",
+        "clear": "ਖਾਤਾ ਸਥਿਤੀ ਠੀਕ ਹੈ {{time}}",
+        "restricted": "ਪਾਬੰਦੀਸ਼ੁਦਾ: {{areas}}",
+        "unknown": "ਖਾਤਾ ਸਥਿਤੀ ਅਸਪਸ਼ਟ {{time}}",
+        "stale": "ਖਾਤਾ ਸਥਿਤੀ ਆਖਰੀ ਵਾਰ ਪੜ੍ਹੀ {{time}}"
+      },
       "noPosts": "ਹਾਲੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ।",
       "notRead": "ਹਾਲੇ ਪੜ੍ਹਿਆ ਨਹੀਂ ਗਿਆ। ਅਗਲਾ ਰੋਜ਼ਾਨਾ ਰਨ ਇਸਨੂੰ ਭਰ ਦੇਵੇਗਾ।",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "ਕੁੱਲ ਫਾਲੋਅਰ",
         "averageLikes": "ਹਰ ਪੋਸਟ ਦੇ ਔਸਤ ਲਾਈਕ",
         "followerGains": "ਹਰ ਦਿਨ ਨਵੇਂ ਫਾਲੋਅਰ",
-        "postsPerDay": "ਹਰ ਦਿਨ ਪੋਸਟਾਂ"
+        "postsPerDay": "ਹਰ ਦਿਨ ਪੋਸਟਾਂ",
+        "restricted": "Instagram ਵੱਲੋਂ ਪਾਬੰਦੀਸ਼ੁਦਾ"
       },
       "tabs": {
         "label": "ਸੋਸ਼ਲ ਖਾਤਿਆਂ ਦੇ ਦ੍ਰਿਸ਼",

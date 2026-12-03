@@ -459,6 +459,13 @@
       "noNotifications": "Jeszcze bez powiadomień",
       "reconnect": "Wymaga ponownego połączenia",
       "tokenExpires": "Token wygasa: {{date}}",
+      "accountStatus": {
+        "notRead": "Stan konta jeszcze nie odczytany",
+        "clear": "Stan konta bez zastrzeżeń {{time}}",
+        "restricted": "Ograniczone: {{areas}}",
+        "unknown": "Stan konta niejasny {{time}}",
+        "stale": "Stan konta odczytany {{time}}"
+      },
       "noPosts": "Brak postów.",
       "notRead": "Jeszcze nie odczytano. Uzupełni to następne codzienne uruchomienie.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Obserwujący łącznie",
         "averageLikes": "Średnio polubień na post",
         "followerGains": "Nowi obserwujący dziennie",
-        "postsPerDay": "Posty dziennie"
+        "postsPerDay": "Posty dziennie",
+        "restricted": "Ograniczone przez Instagram"
       },
       "tabs": {
         "label": "Widoki kont społecznościowych",

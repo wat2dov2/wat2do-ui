@@ -459,6 +459,13 @@
       "noNotifications": "Noch keine Benachrichtigungen",
       "reconnect": "Neu verbinden",
       "tokenExpires": "Token läuft ab: {{date}}",
+      "accountStatus": {
+        "notRead": "Kontostatus noch nicht gelesen",
+        "clear": "Kontostatus in Ordnung {{time}}",
+        "restricted": "Eingeschränkt: {{areas}}",
+        "unknown": "Kontostatus unklar {{time}}",
+        "stale": "Kontostatus zuletzt gelesen {{time}}"
+      },
       "noPosts": "Noch keine Beiträge.",
       "notRead": "Noch nicht gelesen. Der nächste tägliche Lauf füllt das aus.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Follower gesamt",
         "averageLikes": "Durchschnittliche Likes pro Beitrag",
         "followerGains": "Neue Follower pro Tag",
-        "postsPerDay": "Beiträge pro Tag"
+        "postsPerDay": "Beiträge pro Tag",
+        "restricted": "Von Instagram eingeschränkt"
       },
       "tabs": {
         "label": "Ansichten der Social-Media-Konten",

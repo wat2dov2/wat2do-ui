@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, BellOff, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { AlertTriangle, BellOff, ExternalLink, Link as LinkIcon, ShieldAlert, ShieldCheck, ShieldQuestion } from "lucide-react";
 import {
+  accountStatusState,
   CARD_POST_COUNT,
   engagement,
   followerChange,
@@ -8,6 +9,7 @@ import {
   needsAttention,
   notificationsQuiet,
   postingTrends,
+  restrictedAreas,
   type SocialAccount,
 } from "@/features/admin/lib/socialAccounts";
 import { SocialPostTile } from "@/features/admin/components/social/SocialPostTile";
@@ -69,14 +71,17 @@ export function SocialAccountRow({ account, readAt }: { account: SocialAccount; 
           </Stack>
         </CardTitle>
         {/* Below the title, outside its tight line height: the header's description row. */}
-        {notificationsQuiet(account, readAt) ? (
-          <Badge variant="warning">
-            <BellOff aria-hidden />
-            {account.last_notification_at
-              ? t("admin.socialAccounts.lastNotification", { time: formatRelativeTimeCompact(account.last_notification_at, t) })
-              : t("admin.socialAccounts.noNotifications")}
-          </Badge>
-        ) : null}
+        <Stack direction="horizontal" gap={2} wrap>
+          <AccountStatusBadge account={account} readAt={readAt} />
+          {notificationsQuiet(account, readAt) ? (
+            <Badge variant="warning">
+              <BellOff aria-hidden />
+              {account.last_notification_at
+                ? t("admin.socialAccounts.lastNotification", { time: formatRelativeTimeCompact(account.last_notification_at, t) })
+                : t("admin.socialAccounts.noNotifications")}
+            </Badge>
+          ) : null}
+        </Stack>
         <CardAction>
           <Stack direction="horizontal" gap={2} align="center">
             {needsAttention(account, readAt) ? (
@@ -119,5 +124,34 @@ export function SocialAccountRow({ account, readAt }: { account: SocialAccount; 
         </Stack>
       </CardContent>
     </Card>
+  );
+}
+
+/** What the account's Account Status screen showed at its newest daily sitting: clear, restricted (and where), unclear, or too old to go by. */
+function AccountStatusBadge({ account, readAt }: { account: SocialAccount; readAt: number }) {
+  const { t } = useTranslation();
+  const state = accountStatusState(account, readAt);
+  const checked = account.account_status ? formatRelativeTimeCompact(account.account_status.checked_at, t) : "";
+  if (state === null) {
+    return <Badge variant="muted"><ShieldQuestion aria-hidden />{t("admin.socialAccounts.accountStatus.notRead")}</Badge>;
+  }
+  if (state === "restricted") {
+    return (
+      <Badge variant="destructive" title={account.account_status?.headline}>
+        <ShieldAlert aria-hidden />
+        {t("admin.socialAccounts.accountStatus.restricted", { areas: restrictedAreas(account).join(", ") })}
+      </Badge>
+    );
+  }
+  if (state === "clear") {
+    return <Badge variant="success"><ShieldCheck aria-hidden />{t("admin.socialAccounts.accountStatus.clear", { time: checked })}</Badge>;
+  }
+  return (
+    <Badge variant="warning" title={account.account_status?.headline}>
+      <ShieldQuestion aria-hidden />
+      {state === "stale"
+        ? t("admin.socialAccounts.accountStatus.stale", { time: checked })
+        : t("admin.socialAccounts.accountStatus.unknown", { time: checked })}
+    </Badge>
   );
 }

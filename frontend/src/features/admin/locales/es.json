@@ -459,6 +459,13 @@
       "noNotifications": "Aún sin notificaciones",
       "reconnect": "Hay que reconectar",
       "tokenExpires": "El token vence el {{date}}",
+      "accountStatus": {
+        "notRead": "Estado de la cuenta aún sin leer",
+        "clear": "Estado de la cuenta sin problemas {{time}}",
+        "restricted": "Restringida: {{areas}}",
+        "unknown": "Estado de la cuenta poco claro {{time}}",
+        "stale": "Estado de la cuenta leído {{time}}"
+      },
       "noPosts": "Aún no hay publicaciones.",
       "notRead": "Aún no se ha leído. La próxima ejecución diaria lo completará.",
       "summary": {
@@ -467,7 +474,8 @@
         "followers": "Seguidores en total",
         "averageLikes": "Me gusta promedio por publicación",
         "followerGains": "Seguidores nuevos por día",
-        "postsPerDay": "Publicaciones por día"
+        "postsPerDay": "Publicaciones por día",
+        "restricted": "Restringidas por Instagram"
       },
       "tabs": {
         "label": "Vistas de cuentas sociales",
