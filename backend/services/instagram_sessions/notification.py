@@ -61,7 +61,9 @@ DRY_RUN = "WAT2DO_NOTIFICATION_DRY_RUN"
 RUN = "WAT2DO_NOTIFICATION_RUN"
 # The category of the pull's one dispatch an account: the agent sweeps the whole inbox.
 SWEEP = "inbox_sweep"
-CASES = (*"ABCDEFGHIJKL", "post", "mention", "comment", "none", "sweep")
+# A sweep that could not read all its lists reports "unfinished", so the next sweep's
+# cutoff still reaches back to the last one that did (``last_sweep_start``).
+CASES = (*"ABCDEFGHIJKL", "post", "mention", "comment", "none", "sweep", "unfinished")
 REPORT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -80,6 +82,8 @@ _CATEGORY = re.compile(r"^[a-z0-9_]{2,60}$")
 _UNSAFE_NAME = re.compile(r"[\x00-\x1f\x7f\"`$\\]")
 _SENDER_MAX = 80
 _MOVE = re.compile(r"^\s*ig\s+([a-z-]+)")
+# How far back the reports are searched for an account's last finished sweep.
+_SWEEP_HISTORY = timedelta(days=14)
 
 
 class NotificationError(ValueError):
@@ -129,14 +133,17 @@ def handle(notification: Notification, *, now: datetime | None = None) -> dict[s
         device.use_account(user, school_account_username(school))
         # Each move starts its own screen reader; only one may be connected at a time.
         device.release_screen()
+        # The run starts once it holds the emulator, often hours after the dispatch: a
+        # sweep's cutoff and the next sweep's both count from here.
+        started = moment if now is not None else datetime.now(TORONTO)
         try:
-            report = _run(notification, moment, {"WAT2DO_EMULATOR_HELD": "1"})
+            report = _run(notification, started, {"WAT2DO_EMULATOR_HELD": "1"})
         except ClaudeCodeError as exc:
             # Why it failed stays on the Mac, where its words may be read; the run fails.
             failure = f"{exc}: {exc.detail}" if exc.detail else str(exc)
-            _keep(notification, {"case": "error", "problems": failure[:4000]}, moment)
+            _keep(notification, {"case": "error", "problems": failure[:4000]}, moment, started)
             raise
-    _keep(notification, report, moment)
+    _keep(notification, report, moment, started)
     return public(report)
 
 
@@ -237,6 +244,7 @@ def _run(notification: Notification, moment: datetime, extra: dict[str, str]) ->
 
 def prompt(notification: Notification, moment: datetime) -> str:
     record = school_service.get_school(notification.school)
+    cutoff = sweep_cutoff(notification, moment)
     values = {
         "account": notification.account,
         "school_name": record.name if record else notification.school,
@@ -245,22 +253,83 @@ def prompt(notification: Notification, moment: datetime) -> str:
         "category": notification.category,
         "sender": notification.sender,
         "received_at": notification.received_at,
-        "lookback_hours": _lookback_hours(notification),
+        "now": _clock(moment),
+        "cutoff": _clock(cutoff),
+        "cutoff_hours": f"{(moment - cutoff).total_seconds() / 3600:.1f}".removesuffix(".0"),
         "contact_email": DMS.contact_email,
         "reply_max_characters": str(DMS.reply_max_characters),
     }
     return render_prompt("instagram_sessions/notification_prompt.md", values)
 
 
-def _lookback_hours(notification: Notification) -> str:
-    """A sweep's window: the hours its dispatch carries as its sender (the pull's one-shot
-    backlog), else ``sweep_lookback_hours``."""
+def sweep_cutoff(notification: Notification, moment: datetime) -> datetime:
+    """The absolute time a sweep reads back to (Tony, 2026-12-03: "check like absolutely
+    24 hours not relative so nothing gets missed"): the start of the account's last
+    finished sweep less ``sweep_overlap_minutes``, so the sweeps meet however late each
+    one ran behind the sittings, but never later than ``sweep_lookback_hours`` before
+    ``moment`` and never earlier than ``sweep_max_lookback_hours`` (also when the last
+    one is older than that); with no finished sweep in ``_SWEEP_HISTORY``, as for a new
+    account, ``sweep_lookback_hours`` before ``moment``. A dispatch carrying
+    hours as its sender (the pull's one-shot backlog) reads back that far instead."""
+    pull = controlbox.notification_pull
     if notification.category == SWEEP and notification.sender.isdigit():
-        return str(min(int(notification.sender), 720))
-    return str(controlbox.notification_pull.sweep_lookback_hours)
+        return moment - timedelta(hours=min(int(notification.sender), 720))
+    latest = moment - timedelta(hours=pull.sweep_lookback_hours)
+    earliest = moment - timedelta(hours=pull.sweep_max_lookback_hours)
+    last = last_sweep_start(notification.school, moment - _SWEEP_HISTORY, moment)
+    if last is None:
+        return latest
+    return max(earliest, min(latest, last - timedelta(minutes=pull.sweep_overlap_minutes)))
 
 
-def _keep(notification: Notification, report: dict[str, Any], moment: datetime) -> None:
+def last_sweep_start(school: str, since: datetime, before: datetime) -> datetime | None:
+    """When the school's newest finished sweep (report case ``sweep``) that started in
+    [``since``, ``before``) started, from the agent's reports. A report kept before runs
+    noted their start (2026-12-03) gives its dispatch time, which came before its start,
+    so the window only grows."""
+    newest: datetime | None = None
+    day = since.astimezone(TORONTO).date()
+    while day <= before.astimezone(TORONTO).date():
+        try:
+            lines = (STATE_DIR / f"{day.isoformat()}.jsonl").read_text().splitlines()
+        except OSError:
+            lines = []
+        day += timedelta(days=1)
+        for line in lines:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if (
+                not isinstance(entry, dict)
+                or entry.get("school") != school
+                or entry.get("category") != SWEEP
+                or not isinstance(entry.get("report"), dict)
+                or entry["report"].get("case") != "sweep"
+            ):
+                continue
+            start = _moment(entry.get("started")) or _moment(entry.get("received_at"))
+            if start is not None and since <= start < before and (newest is None or start > newest):
+                newest = start
+    return newest
+
+
+def _moment(value: object) -> datetime | None:
+    try:
+        moment = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def _clock(moment: datetime) -> str:
+    """A time as the prompt shows it, such as "Wed Dec 2, 10:30 AM ET"."""
+    return moment.astimezone(TORONTO).strftime("%a %b %-d, %-I:%M %p ET")
+
+
+def _keep(
+    notification: Notification, report: dict[str, Any], moment: datetime, started: datetime
+) -> None:
     """The full report, reply text included, stays on the Mac only."""
     STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = STATE_DIR / f"{moment.date().isoformat()}.jsonl"
@@ -270,6 +339,7 @@ def _keep(notification: Notification, report: dict[str, Any], moment: datetime) 
         "sender": notification.sender,
         "received_at": notification.received_at,
         "report": report,
+        "started": started.isoformat(),
         "ended": datetime.now(timezone.utc).isoformat(),
     }
     descriptor = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)

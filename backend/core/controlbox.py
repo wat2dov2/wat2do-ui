@@ -2080,11 +2080,17 @@ class NotificationPullControl(_ControlModel):
     minute: int = Field(ge=0, le=59)
     # Prompt-driven: the pull only switches no account and reads nothing itself; it
     # dispatches one inbox_sweep run per account, and that run's Claude agent opens the
-    # inbox, reads every thread whose newest message is theirs from the last
-    # sweep_lookback_hours and handles it by the notification prompt's case rules. Off
-    # keeps the code-side thread picking below.
+    # inbox, reads every thread whose newest message is theirs since the sweep's cutoff
+    # and handles it by the notification prompt's case rules. Off keeps the code-side
+    # thread picking below.
     sweep_mode: bool
+    # The cutoff is an absolute time (Tony 2026-12-03: "check like absolutely 24 hours not
+    # relative so nothing gets missed"): the start of the account's last finished sweep
+    # less sweep_overlap_minutes, never later than sweep_lookback_hours ago and never
+    # earlier than sweep_max_lookback_hours ago.
     sweep_lookback_hours: int = Field(ge=1, le=168)
+    sweep_overlap_minutes: int = Field(ge=0, le=720)
+    sweep_max_lookback_hours: int = Field(ge=1, le=336)
     # An account the recorder heard nothing from (any notification) for this long is read;
     # 0 reads every account every run (Tony 2026-11-28: DMs are read on this schedule, not
     # on each push).
@@ -2111,6 +2117,8 @@ class NotificationPullControl(_ControlModel):
     def _hours(self) -> NotificationPullControl:
         if self.thread_repeat_hours > self.pending_hours:
             raise ValueError("thread_repeat_hours cannot exceed pending_hours")
+        if self.sweep_lookback_hours > self.sweep_max_lookback_hours:
+            raise ValueError("sweep_lookback_hours cannot exceed sweep_max_lookback_hours")
         return self
 
 

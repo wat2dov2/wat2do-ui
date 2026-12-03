@@ -13,5 +13,7 @@
     11
   ],
   "sweep_mode": true,
-  "sweep_lookback_hours": 24
+  "sweep_lookback_hours": 24,
+  "sweep_overlap_minutes": 30,
+  "sweep_max_lookback_hours": 72
 }

@@ -219,7 +219,12 @@ def test_a_sweep_runs_on_the_sweep_model_with_its_caps(monkeypatch):
     assert seen["max_turns"] == sessions.sweep_max_turns
     assert seen["max_budget_usd"] == sessions.sweep_max_budget_usd
     assert seen["timeout"] == sessions.sweep_timeout_minutes * 60
-    assert str(module.controlbox.notification_pull.sweep_lookback_hours) in seen["prompt"]
+    # No sweep before: the cutoff is sweep_lookback_hours back, as an absolute time.
+    hours = module.controlbox.notification_pull.sweep_lookback_hours
+    cutoff = datetime(2026, 11, 30, tzinfo=timezone.utc) - timedelta(hours=hours)
+    assert f"cutoff: {module._clock(cutoff)}\n" in seen["prompt"]
+    assert "now: Sun Nov 29, 7:00 PM ET\n" in seen["prompt"]
+    assert f"cutoff_hours: {hours}\n" in seen["prompt"]
 
 
 def test_a_sweep_needs_no_sender():
@@ -229,14 +234,72 @@ def test_a_sweep_needs_no_sender():
     assert module._skipped(note) == ""
 
 
+def _sweep(sender=""):
+    return module.Notification.parse(
+        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": sender, "received_at": ""}
+    )
+
+
+def _finished(day, school="tmu", case="sweep", **times):
+    entry = {"school": school, "category": "inbox_sweep", "sender": "", "report": {"case": case}}
+    with open(module.STATE_DIR / f"{day}.jsonl", "a") as handle:
+        handle.write(json.dumps(entry | times) + "\n")
+
+
+NOW = datetime(2026, 12, 3, 17, 0, tzinfo=timezone.utc)  # Thu Dec 3, 12:00 PM ET
+PULL = module.controlbox.notification_pull
+
+
 def test_a_sweep_takes_its_window_from_the_sender():
-    note = module.Notification.parse(
-        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "336", "received_at": ""}
+    assert module.sweep_cutoff(_sweep("336"), NOW) == NOW - timedelta(hours=336)
+    assert module.sweep_cutoff(_sweep("9999"), NOW) == NOW - timedelta(hours=720)
+
+
+def test_with_no_sweep_before_the_cutoff_is_the_lookback_hours_back():
+    assert module.sweep_cutoff(_sweep(), NOW) == NOW - timedelta(hours=PULL.sweep_lookback_hours)
+
+
+def test_a_late_sweep_reaches_back_to_the_last_ones_start_less_the_overlap():
+    # Yesterday's sweep got the emulator at 9:00 AM ET; today's runs at noon, 27 h later.
+    _finished(
+        "2026-12-02",
+        received_at="2026-12-02T13:00:00+00:00",
+        started="2026-12-02T14:00:00+00:00",
     )
-    assert module._lookback_hours(note) == "336"
-    plain = module.Notification.parse(
-        {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
+    # A failed or unfinished run and another account's sweep after it change nothing.
+    _finished("2026-12-02", case="error", started="2026-12-02T22:00:00+00:00")
+    _finished("2026-12-02", case="unfinished", started="2026-12-02T23:00:00+00:00")
+    _finished("2026-12-02", school="utsc", started="2026-12-02T22:00:00+00:00")
+    cutoff = module.sweep_cutoff(_sweep(), NOW)
+    assert cutoff == datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc) - timedelta(
+        minutes=PULL.sweep_overlap_minutes
     )
-    assert module._lookback_hours(plain) == str(
-        module.controlbox.notification_pull.sweep_lookback_hours
+    assert module._clock(datetime(2026, 12, 2, 13, 30, tzinfo=timezone.utc)) == (
+        "Wed Dec 2, 8:30 AM ET"
     )
+
+
+def test_a_report_without_its_start_counts_from_its_dispatch():
+    _finished("2026-12-02", received_at="2026-12-02T12:00:00+00:00")
+    assert module.last_sweep_start("tmu", NOW - timedelta(days=14), NOW) == datetime(
+        2026, 12, 2, 12, 0, tzinfo=timezone.utc
+    )
+
+
+def test_a_recent_sweep_never_shrinks_the_window_below_the_lookback_hours():
+    _finished("2026-12-03", started="2026-12-03T15:00:00+00:00")
+    assert module.sweep_cutoff(_sweep(), NOW) == NOW - timedelta(hours=PULL.sweep_lookback_hours)
+
+
+def test_a_sweep_long_ago_reaches_back_at_most_the_max_hours():
+    _finished("2026-11-25", started="2026-11-25T15:00:00+00:00")
+    assert module.sweep_cutoff(_sweep(), NOW) == NOW - timedelta(
+        hours=PULL.sweep_max_lookback_hours
+    )
+
+
+def test_a_run_notes_when_it_started():
+    moment = datetime(2026, 12, 3, 12, 0, tzinfo=module.TORONTO)
+    module._keep(_sweep(), {"case": "sweep"}, moment, moment + timedelta(hours=2))
+    entry = json.loads((module.STATE_DIR / "2026-12-03.jsonl").read_text())
+    assert entry["started"] == "2026-12-03T14:00:00-05:00"

@@ -222,7 +222,7 @@ def _pull_account(
 def _take_backlog() -> int | None:
     """The one-shot lookback (hours) in ``backlog_once`` beside the state file, which the
     next full run takes and deletes; the sweep dispatches carry it as their sender, and
-    every later run is back to ``sweep_lookback_hours``."""
+    every later run is back to its usual cutoff (``notification.sweep_cutoff``)."""
     path = STATE_DIR / "backlog_once"
     try:
         hours = int(path.read_text().strip())
@@ -265,9 +265,9 @@ def _sweep_account(
 ) -> dict[str, Any]:
     """Prompt-driven pull: the one dispatch for the account. The agent it starts takes
     the emulator, opens the inbox (Primary, General, Requests), reads every thread whose
-    newest message is theirs from the last ``sweep_lookback_hours``, read or not, and the
-    comments, and handles each by the notification prompt's case rules. The code picks
-    no thread and reads nothing, so nothing here can hide one."""
+    newest message is theirs since its cutoff (``notification.sweep_cutoff``), read or
+    not, and the comments, and handles each by the notification prompt's case rules. The
+    code picks no thread and reads nothing, so nothing here can hide one."""
     school = line["school"]
     sent, failed = _send(
         account, [(SWEEP, "" if backlog is None else str(backlog), ())], state, school, moment
