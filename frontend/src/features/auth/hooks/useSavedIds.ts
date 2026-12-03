@@ -53,7 +53,8 @@ export function useSavedIdToggle(kind: SavedKind, id: number, failedMessage: str
     },
     onError: (_error, _variables, context) => {
       if (context) queryClient.setQueryData(context.queryKey, context.previous);
-      toast({ description: failedMessage, variant: "destructive" });
+      // Repeated failures replace one toast instead of stacking copies.
+      toast({ description: failedMessage, variant: "destructive", id: failedMessage });
     },
     onSettled: (_response, _error, { userId }) =>
       queryClient.isMutating({ mutationKey: kind.keys.all }) === 1

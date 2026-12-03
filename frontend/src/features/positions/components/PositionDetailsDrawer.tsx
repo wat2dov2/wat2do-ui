@@ -2,7 +2,7 @@ import { usePositionView } from "@/features/positions/hooks/usePositionStats";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Clock, DollarSign, Instagram, MapPin, Mail } from "lucide-react";
+import { CalendarDays, Clock, DollarSign, ExternalLink, MapPin, Mail } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PositionList } from "@/features/positions/components/PositionList";
 import { PositionCardImage } from "@/features/positions/components/PositionCardImage";
@@ -97,14 +97,14 @@ export function PositionDetailsDrawer({
               <Stack direction="horizontal" justify="end" gap={2} wrap>
                 <SavePositionButton positionId={position.id} />
                 {sourceHref ? (
-                  <Button asChild>
+                  <Button asChild variant="outline">
                     <a
                       href={sourceHref}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <Instagram />
-                      {t("forms.sourceUrl")}
+                      <ExternalLink />
+                      {t("positions.source")}
                     </a>
                   </Button>
                 ) : null}

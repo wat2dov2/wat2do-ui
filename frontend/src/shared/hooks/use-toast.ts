@@ -7,17 +7,20 @@ interface ToastOptions {
   title?: ReactNode
   description?: ReactNode
   variant?: ToastVariant
+  /** Toasts sharing an id replace each other instead of stacking. */
+  id?: string
   action?: {
     label: ReactNode
     onClick: () => void
   }
 }
 
-function toast({ title, description, variant = "default", action }: ToastOptions): void {
+function toast({ title, description, variant = "default", action, id }: ToastOptions): void {
   const message = title ?? description ?? ""
   const options = {
     description: title ? description : undefined,
     action,
+    id,
   }
 
   // The library loads with the Toaster on the first toast (see toaster-demand).
@@ -29,7 +32,7 @@ function toast({ title, description, variant = "default", action }: ToastOptions
     } else if (title) {
       sonnerToast(message, options)
     } else {
-      sonnerToast.message(message, { action })
+      sonnerToast.message(message, { action, id })
     }
   })
 }
