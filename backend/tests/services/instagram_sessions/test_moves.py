@@ -447,6 +447,22 @@ def test_a_shot_waits_for_the_screen_and_gives_its_tap_points_with_the_picture(t
     assert answer["elements"] == [{"text": "OK", "id": "", "at": "540,940"}]
 
 
+@pytest.mark.parametrize(
+    ("dumpsys", "shown"), [("  mInputShown=true\n", True), ("  mInputShown=false\n", False)]
+)
+def test_a_shot_says_whether_the_keyboard_is_up(tmp_path, dumpsys, shown):
+    """A tap meant for the screen under the keyboard types a letter instead (2026-12-02)."""
+
+    class _Keyboard(_Screen):
+        def screenshot(self):
+            return b"png"
+
+        def adb(self, *args):
+            return dumpsys if args[-1] == "input_method" else ""
+
+    assert moves.shot(_Keyboard([OK]), SimpleNamespace())["keyboard"] is shown
+
+
 @pytest.mark.parametrize("label", ["Send", "send", "Send post", "Send separately"])
 def test_nothing_that_sends_can_be_tapped_by_label(label):
     device = _Screen([SEND, OK])

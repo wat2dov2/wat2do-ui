@@ -884,7 +884,7 @@ def pin_comment_move(device: EmulatorDevice, args: argparse.Namespace) -> dict[s
 
 def screen(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     """What the screen shows: each labelled element with its tap point."""
-    return {"elements": _elements(device.screen())}
+    return {"keyboard": keyboard_up(device), "elements": _elements(device.screen())}
 
 
 def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -899,7 +899,18 @@ def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     folder = Path(os.environ["WAT2DO_SITTING_DIR"])
     path = folder / f"screen-{int(time.time() * 1000)}.png"
     path.write_bytes(device.screenshot())
-    return {"path": path.name, "elements": elements}
+    return {"path": path.name, "keyboard": keyboard_up(device), "elements": elements}
+
+
+def keyboard_up(device: EmulatorDevice) -> bool | None:
+    """Whether Android shows the on-screen keyboard (None when it cannot tell): a tap meant
+    for the screen under it types a letter instead (2026-12-02: sfu's and ucalgary's sweeps
+    typed a stray letter into a club's message box)."""
+    try:
+        state = device.adb("shell", "dumpsys", "input_method")
+    except EmulatorError:
+        return None
+    return "mInputShown=true" in state if isinstance(state, str) else None
 
 
 def _elements(nodes: list[Node]) -> list[dict[str, str]]:

@@ -31,3 +31,36 @@ def test_typed_text_waits_a_shorter_pause(tmp_path):
 def test_reads_never_wait(tmp_path):
     wait, _ = _timed(tmp_path, "exec-out", "screencap", "-p")
     assert wait < 0.5
+
+
+def test_an_input_sent_while_another_runs_is_refused(tmp_path):
+    """2026-12-02: two tool calls sent at once tapped from screens the other changed."""
+    fake = tmp_path / "slow-adb"
+    fake.write_text('#!/bin/sh\nsleep 1\necho "$@"\n')
+    fake.chmod(0o755)
+    env = {
+        **os.environ,
+        "WAT2DO_ADB": str(fake),
+        "WAT2DO_ADB_SERIAL": "emulator-5554",
+        "WAT2DO_SITTING_DIR": str(tmp_path),
+    }
+    first = subprocess.Popen(
+        [str(SHIM), "shell", "input", "tap", "1", "2"], env=env, stdout=subprocess.PIPE, text=True
+    )
+    time.sleep(0.3)
+    second = subprocess.run(
+        [str(SHIM), "shell", "input", "tap", "3", "4"], env=env, capture_output=True, text=True
+    )
+    assert second.returncode == 1 and "Refused" in second.stderr
+    # Reads never wait for the lock.
+    read = subprocess.run(
+        [str(SHIM), "exec-out", "screencap", "-p"], env=env, capture_output=True, text=True
+    )
+    assert read.returncode == 0
+    assert first.wait(timeout=10) == 0
+    assert first.stdout and "input tap 1 2" in first.stdout.read()
+    # Once the first is done, the next input goes through and the lock is gone.
+    third = subprocess.run(
+        [str(SHIM), "shell", "input", "tap", "5", "6"], env=env, capture_output=True, text=True
+    )
+    assert third.returncode == 0 and not (tmp_path / ".adb-input").exists()

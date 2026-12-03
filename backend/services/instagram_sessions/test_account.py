@@ -22,6 +22,7 @@ import json
 import logging
 import re
 import shutil
+import subprocess
 import tempfile
 import time
 import urllib.request
@@ -167,6 +168,7 @@ _CAPTION_PAUSE_SECONDS = (0.45, 1.8)
 _SCREEN_SECONDS = 30
 # How long Instagram may take to upload the carousel after Share.
 _UPLOAD_SECONDS = 240
+_PROFILE_TAB = labels("profile_tab")
 _CREATE = labels("Create New", "profile_header_create_button")
 _NEW_POST = labels("Create new post")
 _MULTI_SELECT = labels("multi_select_slide_button_alt")
@@ -178,7 +180,9 @@ _SHARE = re.compile(r"^share_footer_button$")
 _SHEET_OK = labels("OK")
 _POSTS = re.compile(r"^([\d,]+)\s*posts$")
 _SELECTED = re.compile(r"^Selected media number (\d+) ")
-_POST_LINK = re.compile(r"https://www\.instagram\.com/p/[\w-]+/")
+# A logged-out render of the profile (the post sweep's Lightpanda) lists its grid's posts.
+_RENDER_TRIES = 6
+_RENDER_WAIT_SECONDS = 10
 
 
 def _publish(school: str) -> dict[str, Any]:
@@ -207,9 +211,10 @@ def _publish(school: str) -> dict[str, Any]:
                 time.sleep(_GALLERY_GAP_SECONDS)
             device.put_photo(user, local)
         before = _post_count(device, user, account)
+        grid_before = _grid_posts(account)
         _compose(device, user, len(slides), str(batch["caption"]))
         _wait_for_post(device, user, account, before)
-        link = _newest_link(device, user, account)
+        link = _new_post_link(account, grid_before)
     except Exception as exc:
         log.exception("The test account's post did not go up")
         _set(batch["id"], status="failed", error_message=str(exc)[:500])
@@ -239,6 +244,10 @@ def _posts(nodes: list[Node]) -> int | None:
 def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> None:
     """From the profile: a new post with the gallery's newest ``slides`` pictures (the
     slides, put there in order) selected oldest first, the caption typed, Share."""
+    # Our own profile from the tab bar: a profile opened by its link shows no Create button.
+    device.reset_app(user)
+    device.open_instagram(user)
+    device.tap_when(_PROFILE_TAB, seconds=_SCREEN_SECONDS)
     device.tap_when(_CREATE, seconds=_SCREEN_SECONDS)
     device.tap_when(_NEW_POST, seconds=_SCREEN_SECONDS)
     device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
@@ -333,36 +342,34 @@ def _wait_for_post(device: EmulatorDevice, user: int, account: str, before: int)
             raise EmulatorError(f"No new post on the profile {_UPLOAD_SECONDS} s after Share")
 
 
-def _newest_link(device: EmulatorDevice, user: int, account: str) -> str:
-    """The newest post's link: Copy link from its share sheet, pasted into the app's
-    search field to be read (a search is never sent); the profile's link if that fails."""
-    profile = f"https://www.instagram.com/{account}/"
+def _grid_posts(account: str) -> list[str]:
+    """The post codes in the profile's grid as Instagram serves it logged out, rendered by
+    the post sweep's Lightpanda; empty when the page did not render."""
+    renderer = Path.home() / controlbox.ingestion.profile_renderer
     try:
-        device.open_instagram(user, profile)
-        device.tap_found(
-            lambda nodes: next(
-                (n for n in nodes if "row 1, column 1" in n.description.lower()), None
-            ),
-            seconds=_SCREEN_SECONDS,
-        )
-        device.tap_when(re.compile(r"^row_feed_button_share$"), seconds=_SCREEN_SECONDS)
-        device.tap_when(labels("Copy link"), seconds=_SCREEN_SECONDS)
-        device.copied()
-        device.back()
-        device.wait_out_clipboard_preview()
-        device.open_instagram(user, "https://www.instagram.com/explore/")
-        device.tap_when(labels("action_bar_search_edit_text", "Search"), seconds=_SCREEN_SECONDS)
-        time.sleep(1)
-        device.paste()
-        time.sleep(2)
-        pasted = " ".join(node.label for node in device.screen())
-        device.clear_field()
-        device.back()
-        device.back()
-        match = _POST_LINK.search(pasted)
-        if match:
-            return match.group(0)
-        log.warning("The test post's link was not readable from the search field")
-    except EmulatorError:
-        log.warning("Could not read the test post's link", exc_info=True)
-    return profile
+        page = subprocess.run(
+            [str(renderer), "fetch", "--dump", "html", "--wait-until", "networkidle"]
+            + [f"https://www.instagram.com/{account}/"],
+            capture_output=True,
+            text=True,
+            timeout=controlbox.ingestion.profile_render_timeout_seconds,
+            check=False,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        log.warning("Could not render %s's profile", account, exc_info=True)
+        return []
+    codes = re.findall(rf"/{re.escape(account)}/p/([\w-]+)/", page)
+    return list(dict.fromkeys(codes))
+
+
+def _new_post_link(account: str, before: list[str]) -> str:
+    """The link of the post that is in the grid now and was not before; the profile's
+    link when it never shows (the agent then opens the newest post from the grid)."""
+    for attempt in range(_RENDER_TRIES):
+        if attempt:
+            time.sleep(_RENDER_WAIT_SECONDS)
+        new = [code for code in _grid_posts(account) if code not in before]
+        if new:
+            return f"https://www.instagram.com/p/{new[0]}/"
+    log.warning("The new test post never showed in %s's logged-out grid", account)
+    return f"https://www.instagram.com/{account}/"
