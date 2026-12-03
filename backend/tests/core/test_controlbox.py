@@ -76,6 +76,10 @@ def test_notification_pull_control_is_loaded() -> None:
         lambda payload: payload.update(schedule_hours=[24]),
         lambda payload: payload.update(thread_repeat_hours=30, pending_hours=24),
         lambda payload: payload.update(silence_hours=-1),
+        # A once-a-day pull whose dispatches stay pending a whole day skips every
+        # account the next day (2026-12-03).
+        lambda payload: payload.update(schedule_hours=[11], pending_hours=24),
+        lambda payload: payload.update(schedule_hours=[11, 15], pending_hours=4),
     ],
 )
 def test_invalid_notification_pull_control_is_rejected(tmp_path, mutate) -> None:

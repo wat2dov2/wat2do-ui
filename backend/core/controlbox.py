@@ -2102,7 +2102,10 @@ class NotificationPullControl(_ControlModel):
     # An unread thread the pull dispatched, or the agent or a sitting handled, this recently
     # is not dispatched again.
     thread_repeat_hours: int = Field(ge=1, le=48)
-    # A dispatch the agent has not handled yet counts as on its way for this long.
+    # A dispatch the agent has not handled yet counts as on its way for this long. It
+    # must end before the next scheduled run: at 24 h with one run a day, a sweep that
+    # never reported kept every account "waiting for the pending sweeps" at the next
+    # day's 11:00, seconds short of 24 h, and no account was swept (2026-12-03).
     pending_hours: int = Field(ge=1, le=72)
     # A comment the pull dispatched, or the agent handled, is remembered this long.
     comment_remember_days: int = Field(ge=1, le=60)
@@ -2119,7 +2122,15 @@ class NotificationPullControl(_ControlModel):
             raise ValueError("thread_repeat_hours cannot exceed pending_hours")
         if self.sweep_lookback_hours > self.sweep_max_lookback_hours:
             raise ValueError("sweep_lookback_hours cannot exceed sweep_max_lookback_hours")
+        if self.pending_hours >= self._shortest_schedule_gap_hours():
+            raise ValueError("pending_hours must end before the next scheduled run")
         return self
+
+    def _shortest_schedule_gap_hours(self) -> int:
+        hours = sorted(set(self.schedule_hours))
+        return min(
+            (later - earlier) % 24 or 24 for earlier, later in zip(hours, hours[1:] + hours[:1])
+        )
 
 
 class NotificationRetryControl(_ControlModel):
