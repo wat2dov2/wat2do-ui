@@ -278,18 +278,17 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     # other slides are added oldest first, then the newest is taken out and added again,
     # so it comes last. A tap on a selected picture may only show it first, so the order
     # is read after every tap on the newest until it is right.
+    numbers = _numbers(device.screen(), slides)
     for index in reversed(range(1, slides)):
-        device.tap(_thumbnails(device.screen())[index])
+        numbers = _tap_and_read(device, index, slides, numbers)
     wanted = list(range(slides, 0, -1))
-    numbers = _selection(device, slides)
     for _ in range(4):
         if numbers == wanted:
             break
         newest_first = numbers[0] == 1 and numbers[1:] == list(range(slides, 1, -1))
         if numbers[0] is not None and not newest_first:
             break
-        device.tap(_thumbnails(device.screen())[0])
-        numbers = _selection(device, slides)
+        numbers = _tap_and_read(device, 0, slides, numbers)
     if numbers != wanted:
         raise EmulatorError(f"The slides were selected out of order: {numbers}")
     device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
@@ -325,10 +324,24 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     raise EmulatorError("The caption screen never led to Share")
 
 
-def _selection(device: EmulatorDevice, slides: int) -> list[int | None]:
+def _numbers(nodes: list[Node], slides: int) -> list[int | None]:
     """Each of the newest ``slides`` pictures' selection number, newest first."""
-    matches = [_SELECTED.match(node.description) for node in _thumbnails(device.screen())]
+    matches = [_SELECTED.match(node.description) for node in _thumbnails(nodes)]
     return [int(match.group(1)) if match else None for match in matches[:slides]]
+
+
+def _tap_and_read(
+    device: EmulatorDevice, index: int, slides: int, before: list[int | None]
+) -> list[int | None]:
+    """Tap the gallery's ``index``-th newest picture and read the selection once it has
+    changed: a read right after the tap can still show the selection before it
+    (2026-12-02 testu runs: the newest slide flipped in and out, read one tap late)."""
+    device.tap(_thumbnails(device.screen())[index])
+    changed = device.watch(
+        lambda nodes: numbers if (numbers := _numbers(nodes, slides)) != before else None,
+        seconds=5,
+    )
+    return changed if changed is not None else _numbers(device.screen(), slides)
 
 
 def _select_multiple(device: EmulatorDevice) -> None:
