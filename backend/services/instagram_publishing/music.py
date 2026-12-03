@@ -337,8 +337,12 @@ _HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
 def slide_tags(batch_id: str) -> list[SlideTag]:
     """The club to tag on each event slide: the event's Instagram account, counting
     slides from the cover (0), as the carousel was posted. Our own accounts are never
-    tagged."""
+    tagged, and nobody is tagged on a hidden school's carousel: the test account's
+    carousels reuse real clubs' slides, and a real club must never be tagged on a test
+    post (Tony, 2026-12-02)."""
     try:
+        if _hidden_school_batch(batch_id):
+            return []
         rows = (
             get_sb()
             .table(INSTAGRAM_PUBLISH_ITEMS)
@@ -357,6 +361,20 @@ def slide_tags(batch_id: str) -> list[SlideTag]:
         if _HANDLE.fullmatch(handle) and not handle.startswith("wat2do"):
             tags.append(SlideTag(slide, handle))
     return tags
+
+
+def _hidden_school_batch(batch_id: str) -> bool:
+    """Whether the carousel belongs to a hidden school (the agent tests' testu)."""
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select("school:schools(hidden)")
+        .eq("id", str(batch_id))
+        .limit(1)
+        .execute()
+    ).data or []
+    school = rows[0].get("school") if rows else None
+    return isinstance(school, dict) and bool(school.get("hidden"))
 
 
 def choose_track(query: str, tracks: Sequence[str]) -> int | None:
