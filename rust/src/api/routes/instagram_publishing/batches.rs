@@ -514,8 +514,11 @@ pub async fn list_batches(
     local_date: Option<NaiveDate>,
     pagination: Pagination,
 ) -> Result<(Vec<BatchSummary>, i64), ApiError> {
+    // A hidden school's carousels (the agent tests' testu) stay out of the admin: the
+    // site's school directory has no timezone for it (2026-12-02: the page crashed).
     const FILTER: &str = "b.batch_kind = 'events' AND ($1::text IS NULL OR b.status = $1) \
-                          AND ($2::date IS NULL OR b.local_date = $2)";
+                          AND ($2::date IS NULL OR b.local_date = $2) \
+                          AND NOT (SELECT s2.hidden FROM public.schools s2 WHERE s2.id = b.school_id)";
     let count = format!("SELECT count(*) FROM public.instagram_publish_batches b WHERE {FILTER}");
     let total: i64 = read_with_retry(|| {
         sqlx::query_scalar(&count)
