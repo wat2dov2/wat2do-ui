@@ -113,6 +113,7 @@ class _Device:
             "profile": [
                 _node(self.account, (295, 128, 720, 275), "action_bar_title"),
                 _node("", (932, 128, 1059, 275), description="Options"),
+                _node("", (0, 2148, 216, 2274), "feed_tab", "Home"),
             ],
             "settings": [
                 _node("Settings and activity", (189, 174, 661, 230), description=""),
@@ -135,16 +136,18 @@ class _Device:
 
     def tap(self, node, hold_ms=0):
         self.steps.append(f"tap {node.label}")
-        self.page = {"Profile": "profile", "Options": "settings", "Account Status": "status"}.get(
-            node.label, self.page
-        )
+        self.page = {
+            "Profile": "profile",
+            "Options": "settings",
+            "Account Status": "status",
+            "Home": "home",
+        }.get(node.label, self.page)
 
-    def tap_when(self, pattern, seconds=None, hold_ms=0):
-        if pattern.pattern == "^Home$":
-            self.steps.append("tap Home")
-            self.page = "home"
-            return
-        self.tap(self.wait_for(pattern))
+    def pause(self):
+        pass
+
+    def release_screen(self):
+        pass
 
     def scroll_down(self):
         self.steps.append("scroll")
@@ -154,6 +157,7 @@ class _Device:
 
     def back(self):
         self.steps.append("back")
+        self.page = {"status": "settings", "settings": "profile"}.get(self.page, self.page)
 
 
 def test_the_status_is_read_from_the_profile_and_the_app_goes_back_home():
@@ -183,8 +187,10 @@ def test_another_accounts_profile_stops_before_settings_open():
 def test_no_tap_on_these_screens_can_change_a_setting():
     """Only Profile, Options, Account Status, Back and Home are ever tapped."""
     source = open(module.__file__).read()
-    tapped = set(re.findall(r"tap(?:_when)?\((_[A-Z_]+)\)", source))
-    assert tapped <= {"_PROFILE_TAB", "_OPTIONS", "_HOME_TAB"}
+    tapped = set(re.findall(r"_tap\(device, lambda nodes: device\.find\((_[A-Z_]+)", source))
+    assert tapped == {"_PROFILE_TAB", "_OPTIONS", "_HOME_TAB"}
+    # Besides those, only a control a read found is tapped: Options again, Account Status.
+    assert re.findall(r"device\.tap\((\w+)\)", source) == ["node", "shown", "row"]
 
 
 class _LongSettings(_Device):

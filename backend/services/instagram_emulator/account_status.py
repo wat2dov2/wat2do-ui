@@ -20,15 +20,18 @@ from __future__ import annotations
 import colorsys
 import io
 import re
+import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TypeVar
 
 from PIL import Image
 
 from services.instagram_emulator.device import EmulatorDevice, EmulatorError, Node
 
 ItemState = Literal["ok", "warning", "unknown"]
+_Seen = TypeVar("_Seen")
 Status = Literal["clear", "restricted", "unknown"]
 
 _PROFILE_TAB = re.compile(r"^Profile$")
@@ -58,6 +61,7 @@ _LOW_ON_SCREEN = 0.8
 # Settings and Account Status load from the network: on a busy emulator a screen took
 # over the usual wait to draw (2026-12-03, wat2do.uwaterloo's Settings).
 _LOAD_SECONDS = 40
+_POLL_SECONDS = 0.5
 _MORE_ROWS_SCROLLS = 3
 
 
@@ -94,8 +98,8 @@ def read_account_status(device: EmulatorDevice, user: int, account: str) -> Acco
     # sitting left it.
     device.reset_app(user)
     device.open_instagram(user)
-    device.tap_when(_PROFILE_TAB)
-    shown = device.watch(lambda nodes: _title(nodes) if device.find(_OPTIONS, nodes) else None)
+    _tap(device, lambda nodes: device.find(_PROFILE_TAB, nodes), "the Profile tab")
+    shown = _look(device, lambda nodes: _title(nodes) if device.find(_OPTIONS, nodes) else None)
     if shown != account:
         raise EmulatorError(f"The profile shows {shown or 'no account'}, not {account}")
     _open_settings(device)
@@ -103,33 +107,63 @@ def read_account_status(device: EmulatorDevice, user: int, account: str) -> Acco
     status = _read(device)
     device.back()
     device.back()
-    device.tap_when(_HOME_TAB)
+    _tap(device, lambda nodes: device.find(_HOME_TAB, nodes), "the Home tab")
     return status
+
+
+def _look(device: EmulatorDevice, look: Callable[[list[Node]], _Seen]) -> _Seen | None:
+    """Read the screen afresh until ``look`` finds what it is after, for at most
+    ``_LOAD_SECONDS``.
+
+    Each read starts a new screen reader: on 2026-12-03 the kept-running one went on
+    returning an earlier screen of these pages on wat2do.yorku and wat2do.uwaterloo
+    (Settings' top after the list had scrolled, the profile after Settings opened), while
+    a fresh one read the screen as shown.
+    """
+    deadline = time.monotonic() + _LOAD_SECONDS
+    while True:
+        device.release_screen()
+        seen = look(device.screen())
+        if seen or time.monotonic() >= deadline:
+            return seen
+        time.sleep(_POLL_SECONDS)
+
+
+def _tap(device: EmulatorDevice, look: Callable[[list[Node]], Node | None], what: str) -> None:
+    """Tap the control ``look`` finds after a person's pause, read once the pause is over."""
+    device.pause()
+    node = _look(device, look)
+    if node is None:
+        raise EmulatorError(f"Instagram never showed {what}")
+    device.tap(node)
 
 
 def _open_settings(device: EmulatorDevice) -> None:
     """Options opens Settings and activity; a tap the profile was still too busy to take
     leaves Options on screen, and is made once more."""
-    device.tap_when(_OPTIONS)
-    shown = device.watch(
-        lambda nodes: device.find(_SETTINGS_TITLE, nodes) or device.find(_OPTIONS, nodes),
-        seconds=_LOAD_SECONDS,
+    _tap(device, lambda nodes: device.find(_OPTIONS, nodes), "Options")
+    shown = _look(
+        device, lambda nodes: device.find(_SETTINGS_TITLE, nodes) or device.find(_OPTIONS, nodes)
     )
     if shown is not None and shown.labelled(_OPTIONS):
         device.tap(shown)
-    device.wait_for(_SETTINGS_TITLE, seconds=_LOAD_SECONDS)
+        shown = _look(device, lambda nodes: device.find(_SETTINGS_TITLE, nodes))
+    if shown is None:
+        raise EmulatorError("Instagram never showed Settings and activity")
 
 
 def _open_account_status(device: EmulatorDevice) -> None:
     """Scroll Settings down until "Account Status" shows, checking after every drag, and
     stop at the list's end (its "Log out" row): a business account's list is longer than
-    a creator's (2026-12-03: wat2do.yorku's reached it on the last drag of 14)."""
+    a creator's."""
     for _ in range(_SETTINGS_SCROLLS + 1):
+        device.release_screen()
         nodes = device.screen()
         row = device.find(_ACCOUNT_STATUS, nodes)
         if row is not None:
             device.tap(row)
-            device.watch(lambda nodes: _title(nodes) == "Account Status", seconds=_LOAD_SECONDS)
+            if not _look(device, lambda nodes: _title(nodes) == "Account Status"):
+                raise EmulatorError("Account Status did not open")
             return
         if device.find(_LIST_END, nodes) is not None:
             break
@@ -140,9 +174,7 @@ def _open_account_status(device: EmulatorDevice) -> None:
 def _read(device: EmulatorDevice) -> AccountStatus:
     """The headline, its summary and every row with its icon's state; rows low on the
     screen are followed by a scroll, at most a few, so a longer list is read whole."""
-    nodes: list[Node] | None = device.watch(
-        lambda nodes: nodes if rows(nodes) else None, seconds=_LOAD_SECONDS
-    )
+    nodes = _look(device, lambda nodes: nodes if rows(nodes) else None)
     if not nodes:
         raise EmulatorError("Account Status showed no areas to read")
     first = device.screenshot()
@@ -154,6 +186,7 @@ def _read(device: EmulatorDevice) -> AccountStatus:
         if not rows(nodes) or max(row.bounds[3] for row in rows(nodes)) < low:
             break
         device.scroll_down()
+        device.release_screen()
         nodes = device.screen()
         new = [item for item in items_on(nodes, device.screenshot()) if item.name not in items]
         if not new:
