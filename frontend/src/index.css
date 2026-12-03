@@ -108,9 +108,10 @@
   --font-weight-light: 400;
   --font-weight-normal: 475;
 
-  /* Compact heading sizes share one line-height across the application. */
-  --text-2xl--line-height: 0.95;
-  --text-3xl--line-height: 0.95;
+  /* Heading sizes share one line-height across the application, open enough
+     that a title wrapping onto a second line keeps clear of the first. */
+  --text-2xl--line-height: 1.2;
+  --text-3xl--line-height: 1.15;
 
   /* Radius - generously rounded */
   --radius-xs: 6px;
@@ -241,8 +242,10 @@
   [data-elevation="raised"] {
     box-shadow: var(--app-shadow-xs) !important;
   }
+  /* A word or address longer than its line (a URL, an email, a handle) breaks
+     instead of running off the screen; text set to truncate still ends in an ellipsis. */
   body {
-    @apply bg-background text-foreground font-sans font-normal antialiased;
+    @apply bg-background text-foreground font-sans font-normal antialiased wrap-break-word;
   }
   button,
   [role="button"] {

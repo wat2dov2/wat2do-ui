@@ -82,10 +82,13 @@ function PageHeader({
       <Stack direction="vertical" gap={1}>
         {title ? (
           <Stack direction="horizontal" gap={3} align="center" wrap>
+            {/* A title sits in rows that shrink to fit the screen, so a word too long
+                for a line (a handle, an address) may break anywhere rather than hold
+                the row wider than the page. */}
             <h1
               data-slot="page-header-title"
               data-skeleton-key="page-title"
-              className="text-2xl font-semibold text-foreground"
+              className="text-2xl font-semibold text-foreground wrap-anywhere"
             >
               {title}
             </h1>
@@ -96,7 +99,7 @@ function PageHeader({
           <p
             data-slot="page-header-description"
             data-skeleton-key="page-description"
-            className="text-muted-foreground"
+            className="text-muted-foreground wrap-anywhere"
           >
             {description}
           </p>

@@ -558,7 +558,8 @@ export function EventRegistrationPrompt({
                   // The picture's place, kept when the cached sign-in has one (see sessionInitScript).
                   <span aria-hidden="true" className="hidden size-6 shrink-0 in-data-[session-avatar]:block" />
                 )}
-                <Stack gap={1}>
+                {/* Beside the picture, the name and email take only the room left, so a long address wraps. */}
+                <Stack gap={1} className="min-w-0">
                   <CardTitle>{sessionKnown ? displayName : <SkeletonLine className="w-28" />}</CardTitle>
                   <CardDescription>{sessionKnown ? userEmail : <SkeletonLine className="w-40" />}</CardDescription>
                 </Stack>

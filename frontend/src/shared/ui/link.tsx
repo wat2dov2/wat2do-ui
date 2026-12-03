@@ -2,7 +2,7 @@
 
 import NextLink from "next/link"
 import { cva, type VariantProps } from "class-variance-authority"
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress"
 import { cn } from "@/shared/lib/utils"
@@ -44,5 +44,28 @@ function Link({ className, variant, onClick, onMouseDown, ...props }: LinkProps)
   )
 }
 
-export { Link }
-export type { LinkProps }
+type IconLinkProps = LinkProps & {
+  /** The icon before the label, sized and muted here. */
+  icon: ReactNode
+}
+
+/**
+ * A link led by an icon, such as a club's website or Instagram handle. It
+ * stays on one line and never runs past its row: a label too long for the
+ * space left ends in an ellipsis.
+ */
+function IconLink({ icon, children, className, ...props }: IconLinkProps) {
+  return (
+    <Link
+      data-slot="icon-link"
+      className={cn("flex min-w-0 max-w-full items-center gap-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground", className)}
+      {...props}
+    >
+      {icon}
+      <span className="min-w-0 truncate">{children}</span>
+    </Link>
+  )
+}
+
+export { IconLink, Link }
+export type { IconLinkProps, LinkProps }

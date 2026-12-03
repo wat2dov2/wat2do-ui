@@ -5,6 +5,7 @@ import { BadgeCheck } from "lucide-react";
 import { useRequestSchool } from "@/app/client-providers";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
 import { ClubFollowButtonPlaceholder } from "@/features/clubs/components/ClubFollowButton";
+import { ClubHeaderTitle } from "@/features/clubs/components/ClubHeaderTitle";
 import { EventListSkeleton } from "@/features/events/components/EventListSkeleton";
 import { Container, PageHeader, Stack } from "@/shared/layout";
 import { ROUTES } from "@/shared/constants/routes";
@@ -42,10 +43,9 @@ export function ClubDetailsSkeleton() {
         <PageHeader
           back={back}
           title={
-            <span className="flex items-center gap-3" aria-hidden="true">
-              <Skeleton className="size-12 shrink-0 rounded-full" />
+            <ClubHeaderTitle aria-hidden="true" logo={<Skeleton className="size-12 shrink-0 rounded-full" />}>
               <span className="w-64 max-w-full"><SkeletonLine /></span>
-            </span>
+            </ClubHeaderTitle>
           }
           description={getSchoolName(school)}
           actionsPlacement="heading"

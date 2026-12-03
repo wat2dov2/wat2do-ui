@@ -9,7 +9,8 @@ import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { DiscordIcon } from "@/shared/ui/platform-icons";
 import { Button } from "@/shared/ui/button";
 import { ClubDetailsSkeleton } from "@/features/clubs/components/ClubDetailsSkeleton";
-import { Link } from "@/shared/ui/link";
+import { ClubHeaderTitle } from "@/features/clubs/components/ClubHeaderTitle";
+import { IconLink } from "@/shared/ui/link";
 import { Separator } from "@/shared/ui/separator";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { ClaimClubModal } from "@/features/clubs/components/ClaimClubModal";
@@ -50,10 +51,6 @@ interface ClubDetailsContentProps extends ClubActivitySlots {
   /** The page as someone outside the club sees it, as a picture: the club panel's preview. */
   preview?: boolean;
 }
-
-// Layout only: how the icon sits beside the label. The link's own appearance -
-// colour, underline on hover - belongs to the Link primitive, not to this page.
-const CLUB_LINK_CLASS = "flex items-center gap-2 text-sm";
 
 /** In the club panel's preview the page is a picture: only its tabs answer a press. */
 function PreviewInert({ preview, children }: { preview: boolean; children: ReactNode }) {
@@ -103,16 +100,18 @@ function ClubDetailsContent({
             <PageHeader
               back={back}
               title={
-                // Club profile header: the club's logo beside its name.
-                <span className="flex items-center gap-3">
-                  <AvatarStack
-                    size="lg"
-                    loading="eager"
-                    avatars={[{ src: club.logo_url ?? "", name: club.club_name }]}
-                  />
+                <ClubHeaderTitle
+                  logo={
+                    <AvatarStack
+                      size="lg"
+                      loading="eager"
+                      avatars={[{ src: club.logo_url ?? "", name: club.club_name }]}
+                    />
+                  }
+                >
                   {club.club_name}
                   {club.verified ? <ClubVerifiedCheck clubName={club.club_name} size="heading" /> : null}
-                </span>
+                </ClubHeaderTitle>
               }
               description={schoolName}
               actionsPlacement="heading"
@@ -151,39 +150,24 @@ function ClubDetailsContent({
 
               <Stack direction="horizontal" gap={4} align="center" wrap>
                 {clubPageHref ? (
-                  <Link
-                    href={clubPageHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={CLUB_LINK_CLASS}
-                  >
-                    <ExternalLink className="size-4 text-muted-foreground" />
-                    <span className="truncate">
-                      {club.club_page}
-                    </span>
-                  </Link>
+                  <IconLink href={clubPageHref} target="_blank" rel="noopener noreferrer" icon={<ExternalLink />}>
+                    {club.club_page}
+                  </IconLink>
                 ) : null}
                 {club.ig ? (
-                  <Link
+                  <IconLink
                     href={`https://instagram.com/${club.ig}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={CLUB_LINK_CLASS}
+                    icon={<Instagram />}
                   >
-                    <Instagram className="size-4 text-muted-foreground" />
-                    <span>@{club.ig}</span>
-                  </Link>
+                    @{club.ig}
+                  </IconLink>
                 ) : null}
                 {discordHref ? (
-                  <Link
-                    href={discordHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={CLUB_LINK_CLASS}
-                  >
-                    <DiscordIcon className="size-4 text-muted-foreground" />
-                    <span>{t("clubPanel.joinDiscord")}</span>
-                  </Link>
+                  <IconLink href={discordHref} target="_blank" rel="noopener noreferrer" icon={<DiscordIcon />}>
+                    {t("clubPanel.joinDiscord")}
+                  </IconLink>
                 ) : null}
               </Stack>
 
