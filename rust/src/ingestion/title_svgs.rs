@@ -6,18 +6,23 @@
 //! (`ingestion/title_svg_rules.md` in the local prompts folder), for every featured event
 //! to come (one a carousel posts shows its poster's lettering on its featured
 //! card soon after) whose drawing is missing, does not spell its title, or
-//! would render badly on a card (`title_svg_rendering`), soonest first. Events
-//! that are not featured are never drawn again. It writes only `title_svg`.
+//! would render badly on a card (`title_svg_rendering`): newly featured events
+//! first, then soonest first. Events that are not featured are never drawn
+//! again. It writes only `title_svg`, and keeps [`STATUS_FILE`] (the featured
+//! events still waiting for a drawing, and since when) for the maintenance
+//! watchdog.
 
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::Path;
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, bail};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use futures_util::{StreamExt, stream};
 use regex::{Captures, Regex};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::watch;
@@ -25,17 +30,18 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::agent::extension;
 use super::title_svg_rendering::rendering_problem;
-use crate::api::events::store::featured_events;
+use crate::api::events::store::{featured_events, still_on_at};
 use crate::claude::{self, Agent, Limited};
 use crate::controlbox::INGESTION;
 use crate::images::fetch_image;
 use crate::ingestion::prompt::title_svg_rules;
 use crate::instagram_publishing::audit::quality_environment;
-use crate::launch_agents::claude_code_path;
+use crate::launch_agents::{atomic_write, claude_code_path};
 use crate::revalidation::revalidate_schools;
 
-/// Drawings between refreshes of their schools' event feeds, so a long pass shows as it goes.
-const REFRESH_EVERY: usize = 25;
+/// The worker's status in the ingestion state folder, which the maintenance
+/// watchdog (`backend/services/maintenance/readings.py` `title_svgs`) judges.
+pub const STATUS_FILE: &str = "title_svgs.json";
 const WORKDIR_PREFIX: &str = "wat2do-title-svg-";
 /// The longest SVG the `events_title_svg_shape` check accepts.
 const MAX_LENGTH: usize = 20_000;
@@ -136,6 +142,7 @@ fn missing_words<'a>(svg: &str, title: &'a str) -> Vec<&'a str> {
 
 pub(super) struct Waiting {
     pub id: i64,
+    school: String,
     title: String,
     poster: String,
 }
@@ -148,18 +155,23 @@ enum Drawn {
 }
 
 /// Keep every featured event to come drawn ([`featured_to_draw`]), `title_svg_lanes` at
-/// a time; an event none of whose drawings was kept waits
-/// `title_svg_retry_hours` before it is drawn again. Events are looked for
-/// every `title_svg_poll_seconds`, and Claude's usage limit pauses the
-/// drawings until it lifts.
+/// a time, newly featured events first. An event none of whose drawings was kept
+/// is drawn again after `title_svg_retry_minutes`, a wait that doubles each time up
+/// to `title_svg_retry_hours`. Events are looked for every `title_svg_poll_seconds`
+/// (at once while more are due), and Claude's usage limit pauses the drawings
+/// until it lifts.
 pub async fn run(db: PgPool, mut stopping: watch::Receiver<bool>) {
-    let mut tried: HashMap<i64, Instant> = HashMap::new();
+    let mut tried = Tried::default();
     let mut checked = Checked::default();
+    let mut status = Status::load(&status_path());
     while !*stopping.borrow() {
-        let pause = match draw_due(&db, &mut tried, &mut checked, &stopping).await {
-            Ok(None) => Duration::from_secs(INGESTION.title_svg_poll_seconds),
-            Ok(Some(limited)) => {
+        let pause = match draw_due(&db, &mut tried, &mut checked, &mut status, &stopping).await {
+            Ok(Pass::Done) => Duration::from_secs(INGESTION.title_svg_poll_seconds),
+            Ok(Pass::More) => Duration::ZERO,
+            Ok(Pass::Limited(limited)) => {
                 tracing::warn!("Title drawings wait for Claude: {}", limited.message);
+                status.limited = Some(limited.message.clone());
+                status.save(&status_path());
                 limited
                     .resets_at
                     .and_then(|resets_at| (resets_at - Utc::now()).to_std().ok())
@@ -174,26 +186,155 @@ pub async fn run(db: PgPool, mut stopping: watch::Receiver<bool>) {
     }
 }
 
-/// One pass over the events to draw; `Some` when Claude's usage limit cut it short.
+fn status_path() -> std::path::PathBuf {
+    super::state_directory().join(STATUS_FILE)
+}
+
+/// How a pass ended.
+enum Pass {
+    /// Nothing more is due before the next look.
+    Done,
+    /// More events were due than lanes; look again at once.
+    More,
+    /// Claude's usage limit cut it short.
+    Limited(Limited),
+}
+
+/// When each event's drawings last all failed, and how many times in a row.
+#[derive(Default)]
+struct Tried(HashMap<i64, (Instant, u32)>);
+
+impl Tried {
+    /// `title_svg_retry_minutes` after the first failed round, doubling each round
+    /// up to `title_svg_retry_hours`.
+    fn wait(rounds: u32) -> Duration {
+        let first = Duration::from_secs(INGESTION.title_svg_retry_minutes * 60);
+        let longest = Duration::from_secs(INGESTION.title_svg_retry_hours * 3600);
+        first
+            .saturating_mul(2u32.saturating_pow(rounds.saturating_sub(1)))
+            .min(longest)
+    }
+
+    fn rounds(&self, event: i64) -> u32 {
+        self.0.get(&event).map_or(0, |(_, rounds)| *rounds)
+    }
+
+    fn due(&self, event: i64) -> bool {
+        self.0
+            .get(&event)
+            .is_none_or(|(at, rounds)| at.elapsed() >= Self::wait(*rounds))
+    }
+
+    fn failed(&mut self, event: i64) {
+        let rounds = self.rounds(event) + 1;
+        self.0.insert(event, (Instant::now(), rounds));
+    }
+}
+
+/// The featured events still waiting for a drawing the site can show, since when
+/// each has waited (kept across restarts), and why its last drawing was not kept.
+#[derive(Default, Serialize, Deserialize)]
+pub struct Status {
+    pub checked_at: Option<DateTime<Utc>>,
+    /// Claude's usage-limit message while drawings wait for it.
+    pub limited: Option<String>,
+    pub waiting: Vec<WaitingStatus>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct WaitingStatus {
+    pub id: i64,
+    pub school: String,
+    pub title: String,
+    pub since: DateTime<Utc>,
+    pub problem: Option<String>,
+}
+
+impl Status {
+    fn load(path: &Path) -> Self {
+        std::fs::read(path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default()
+    }
+
+    fn save(&self, path: &Path) {
+        let written = path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| {
+                atomic_write(
+                    path,
+                    &serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?,
+                )
+            });
+        if let Err(error) = written {
+            tracing::warn!("Title drawings status not saved: {error:#}");
+        }
+    }
+
+    /// The events waiting now, each keeping the time it was first seen waiting.
+    fn seen(&mut self, events: &[(Waiting, Option<String>)], now: DateTime<Utc>) {
+        let before: HashMap<i64, WaitingStatus> = self
+            .waiting
+            .drain(..)
+            .map(|event| (event.id, event))
+            .collect();
+        self.waiting = events
+            .iter()
+            .map(|(event, _)| {
+                let earlier = before.get(&event.id);
+                WaitingStatus {
+                    id: event.id,
+                    school: event.school.clone(),
+                    title: event.title.clone(),
+                    since: earlier.map_or(now, |earlier| earlier.since),
+                    problem: earlier.and_then(|earlier| earlier.problem.clone()),
+                }
+            })
+            .collect();
+        self.checked_at = Some(now);
+        self.limited = None;
+    }
+
+    fn drawn(&mut self, event: i64) {
+        self.waiting.retain(|waiting| waiting.id != event);
+    }
+
+    fn rejected(&mut self, event: i64, problem: String) {
+        if let Some(waiting) = self.waiting.iter_mut().find(|waiting| waiting.id == event) {
+            waiting.problem = Some(problem);
+        }
+    }
+}
+
+/// One pass: up to `title_svg_lanes` of the events due, never-tried ones first.
 async fn draw_due(
     db: &PgPool,
-    tried: &mut HashMap<i64, Instant>,
+    tried: &mut Tried,
     checked: &mut Checked,
+    status: &mut Status,
     stopping: &watch::Receiver<bool>,
-) -> Result<Option<Limited>> {
-    let retry = Duration::from_secs(INGESTION.title_svg_retry_hours * 3600);
-    let due: Vec<(Waiting, Option<String>)> = featured_to_draw(db, checked)
-        .await?
+) -> Result<Pass> {
+    let waiting = featured_to_draw(db, checked).await?;
+    status.seen(&waiting, Utc::now());
+    status.save(&status_path());
+    let mut due: Vec<(Waiting, Option<String>)> = waiting
         .into_iter()
-        .filter(|(event, _)| tried.get(&event.id).is_none_or(|at| at.elapsed() >= retry))
+        .filter(|(event, _)| tried.due(event.id))
         .collect();
+    // Stable: each group keeps its soonest-first order.
+    due.sort_by_key(|(event, _)| tried.rounds(event.id) > 0);
+    let lanes = INGESTION.title_svg_lanes.max(1);
+    let more = due.len() > lanes;
+    due.truncate(lanes);
     let mut results = stream::iter(due)
         .map(|(event, drawing)| async move {
             let drawn = draw(&event).await;
             (event, drawing, drawn)
         })
-        .buffer_unordered(INGESTION.title_svg_lanes.max(1));
-    let mut unrefreshed: Vec<i64> = Vec::new();
+        .buffer_unordered(lanes);
+    let mut drawn_events: Vec<i64> = Vec::new();
     let mut limited = None;
     while let Some((event, drawing, drawn)) = results.next().await {
         match drawn {
@@ -208,28 +349,41 @@ async fn draw_due(
                 .bind(&drawing)
                 .execute(db)
                 .await?;
-                unrefreshed.push(event.id);
+                drawn_events.push(event.id);
+                status.drawn(event.id);
             }
-            Ok(Drawn::Plain | Drawn::Rejected(_)) => {}
+            Ok(Drawn::Plain) => {
+                tried.failed(event.id);
+                status.rejected(event.id, "the model drew no title".to_owned());
+            }
+            Ok(Drawn::Rejected(problem)) => {
+                tried.failed(event.id);
+                status.rejected(event.id, problem);
+            }
             Err(error) => match error.downcast::<Limited>() {
                 Ok(error) => {
                     limited = Some(error);
                     break;
                 }
-                Err(error) => tracing::warn!(event = event.id, "Title SVG not drawn: {error:#}"),
+                Err(error) => {
+                    tracing::warn!(event = event.id, "Title SVG not drawn: {error:#}");
+                    tried.failed(event.id);
+                    status.rejected(event.id, format!("{error:#}"));
+                }
             },
         }
-        tried.insert(event.id, Instant::now());
-        if unrefreshed.len() >= REFRESH_EVERY {
-            refresh_feeds(db, &std::mem::take(&mut unrefreshed)).await?;
-        }
+        status.save(&status_path());
         if *stopping.borrow() {
             break;
         }
     }
     drop(results);
-    refresh_feeds(db, &unrefreshed).await?;
-    Ok(limited)
+    refresh_feeds(db, &drawn_events).await?;
+    Ok(match limited {
+        Some(limited) => Pass::Limited(limited),
+        None if more => Pass::More,
+        None => Pass::Done,
+    })
 }
 
 /// Whether each drawing seen spells its title and renders cleanly, by its
@@ -243,29 +397,33 @@ fn drawing_key(drawing: &str, title: &str) -> u64 {
     hasher.finish()
 }
 
-/// The featured events to come (posted in a carousel or hosted by a claimed
-/// club, as the events feed marks them, [`featured_events`]) with a poster but no drawing that spells their title
-/// and renders cleanly, soonest first, each with its drawing's md5.
+/// The featured events still on (posted in a carousel or hosted by a claimed
+/// club, exactly as the events feed marks them, [`featured_events`], and still on
+/// by the rule the site lists by, [`still_on_at`]) with a poster but no drawing that
+/// spells their title and renders cleanly, soonest first, each with its school and
+/// its drawing's md5.
 pub(super) async fn featured_to_draw(
     db: &PgPool,
     checked: &mut Checked,
 ) -> Result<Vec<(Waiting, Option<String>)>> {
-    let events: Vec<(i64, String, String, Option<String>)> = sqlx::query_as(concat!(
-        "WITH upcoming AS (SELECT e.id, e.title, e.source_image_url, md5(e.title_svg) AS drawing, ",
-        "next.starts FROM public.events e ",
-        "JOIN LATERAL (SELECT min(d.dtstart_utc) AS starts FROM public.event_dates d ",
-        "WHERE d.event_id = e.id AND coalesce(d.dtend_utc, d.dtstart_utc) >= now()) next ON true ",
-        "WHERE next.starts IS NOT NULL AND NOT e.cancelled AND e.source_image_url LIKE 'https://%') ",
-        "SELECT id::bigint, title, source_image_url, drawing FROM upcoming WHERE id IN (",
-        featured_events!("ARRAY(SELECT id FROM upcoming)"),
-        ") ORDER BY starts, id"
+    let events: Vec<(i64, String, String, String, Option<String>)> = sqlx::query_as(&format!(
+        "WITH upcoming AS (SELECT e.id, s.slug, e.title, e.source_image_url, \
+         md5(e.title_svg) AS drawing, next.starts FROM public.events e \
+         JOIN public.schools s ON s.id = e.school_id \
+         JOIN LATERAL (SELECT min(d.dtstart_utc) AS starts FROM public.event_dates d \
+         WHERE d.event_id = e.id AND {on}) next ON true \
+         WHERE next.starts IS NOT NULL AND NOT e.cancelled AND e.source_image_url LIKE 'https://%') \
+         SELECT id::bigint, slug, title, source_image_url, drawing FROM upcoming WHERE id IN ({featured}) \
+         ORDER BY starts, id",
+        on = still_on_at("now()"),
+        featured = featured_events!("ARRAY(SELECT id FROM upcoming)"),
     ))
     .fetch_all(db)
     .await?;
     // Read and lay out only the drawings not seen before, off the async threads.
     let unseen: Vec<i64> = events
         .iter()
-        .filter(|(_, title, _, drawing)| {
+        .filter(|(_, _, title, _, drawing)| {
             drawing
                 .as_deref()
                 .is_some_and(|drawing| !checked.0.contains_key(&drawing_key(drawing, title)))
@@ -294,7 +452,7 @@ pub(super) async fn featured_to_draw(
     }
     Ok(events
         .into_iter()
-        .filter(|(_, title, _, drawing)| {
+        .filter(|(_, _, title, _, drawing)| {
             !drawing.as_deref().is_some_and(|drawing| {
                 checked
                     .0
@@ -303,7 +461,17 @@ pub(super) async fn featured_to_draw(
                     .unwrap_or(false)
             })
         })
-        .map(|(id, title, poster, drawing)| (Waiting { id, title, poster }, drawing))
+        .map(|(id, school, title, poster, drawing)| {
+            (
+                Waiting {
+                    id,
+                    school,
+                    title,
+                    poster,
+                },
+                drawing,
+            )
+        })
         .collect())
 }
 

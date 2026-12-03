@@ -754,7 +754,7 @@ pub enum LowerBound {
 /// Whether occurrence `d` is still on at `at` (an SQL timestamp), by the rule
 /// the site lists by: it ends at or after `at`, or, with no end, it starts no
 /// more than `event_without_end_visibility_minutes` before `at`.
-fn still_on_at(at: &str) -> String {
+pub(crate) fn still_on_at(at: &str) -> String {
     format!(
         "(d.dtend_utc >= {at} OR (d.dtend_utc IS NULL \
          AND d.dtstart_utc >= {at} - make_interval(mins => {})))",

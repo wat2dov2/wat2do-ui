@@ -520,6 +520,34 @@ def ingestion_processor(context: Context) -> dict[str, Any]:
     }
 
 
+def title_svgs(context: Context) -> dict[str, Any]:
+    """The API's title worker's status (`rust/src/ingestion/title_svgs.rs` `STATUS_FILE`):
+    the featured events still waiting for a drawing the site can show, by the same
+    featured rule the events feed marks them with."""
+    try:
+        status = json.loads((STATE / "ingestion/title_svgs.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"age_minutes": None, "limited": None, "waiting": []}
+
+    def minutes(stamp: str | None) -> float | None:
+        return None if stamp is None else _minutes_ago(stamp, context)
+
+    return {
+        "age_minutes": minutes(status.get("checked_at")),
+        "limited": status.get("limited"),
+        "waiting": [
+            {
+                "id": event["id"],
+                "school": event["school"],
+                "title": event["title"],
+                "minutes": minutes(event["since"]),
+                "problem": event.get("problem"),
+            }
+            for event in status.get("waiting", [])
+        ],
+    }
+
+
 def awake_minutes(start: datetime, end: datetime, quiet_until_hour: int) -> float:
     """Minutes from start to end, leaving out each Toronto night from midnight to
     `quiet_until_hour`, when hardly any Instagram notification arrives."""

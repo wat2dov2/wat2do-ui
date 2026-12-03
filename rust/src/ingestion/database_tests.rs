@@ -336,6 +336,21 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
         .execute(&db)
         .await
         .unwrap();
+    // On with no end time, by the site's rule (`still_on_at`): started an hour ago.
+    let started = listed(
+        &db,
+        school,
+        &instagram_post(),
+        "https://example.com/poster.jpg",
+    )
+    .await;
+    sqlx::query(
+        "INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, now() - interval '1 hour')",
+    )
+    .bind(started)
+    .execute(&db)
+    .await
+    .unwrap();
     // A claimed club's events are featured without a carousel, and drawn.
     let claimed = event(day * 4, None).await;
     let owner = Uuid::new_v4();
@@ -374,6 +389,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
         wrong,
         drawn,
         over,
+        started,
         unshapely,
         opted_out,
         unpromotable,
@@ -397,7 +413,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
     }
     sqlx::query(
         "INSERT INTO public.instagram_publish_items (batch_id, account_key, event_id, position) \
-         VALUES ($1, $2, $3, 9)",
+         VALUES ($1, $2, $3, 10)",
     )
     .bind(carousel)
     .bind(&slug)
@@ -418,6 +434,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
         far,
         far_featured,
         claimed,
+        started,
     ]
     .map(i64::from);
     let due: Vec<(i64, bool)> = featured_to_draw(&db, &mut Checked::default())
@@ -434,6 +451,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
     assert_eq!(
         due,
         [
+            (i(started), false),
             (i(wrong), true),
             (i(undrawn), false),
             (i(unshapely), true),
@@ -441,6 +459,30 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
             (i(far_featured), false),
         ]
     );
+
+    // One definition: the events the feed marks featured and still lists are exactly the
+    // ones drawn already and the ones the worker draws.
+    let hydrated: serde_json::Value = sqlx::query_scalar(&format!(
+        "{} SELECT events FROM events_json",
+        crate::api::events::store::with_hydration(
+            "page AS (SELECT p.id, p.ord FROM unnest($1::int8[]) WITH ORDINALITY AS p(id, ord))"
+        )
+    ))
+    .bind(ours.to_vec())
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let mut featured: Vec<i64> = hydrated
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|event| event["featured"] == true && event["id"] != over)
+        .map(|event| event["id"].as_i64().unwrap())
+        .collect();
+    featured.sort_unstable();
+    let mut drawn_or_due: Vec<i64> = due.iter().map(|(id, _)| *id).chain([i(drawn)]).collect();
+    drawn_or_due.sort_unstable();
+    assert_eq!(featured, drawn_or_due);
 }
 
 async fn follow(db: &PgPool, school: i32, handle: &str, status: &str, days_ago: i64) {

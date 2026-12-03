@@ -46,6 +46,7 @@
   "launch_agent_timeout_seconds": 30,
   "title_svg_lanes": 3,
   "title_svg_attempts": 3,
+  "title_svg_retry_minutes": 15,
   "title_svg_retry_hours": 6,
   "title_svg_poll_seconds": 120,
   "title_svg_model": "claude-opus-5-5",

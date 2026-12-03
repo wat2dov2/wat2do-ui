@@ -23,7 +23,8 @@ const DARK: f32 = 0.18;
 const LIGHT_OUTLINE: f32 = 0.5;
 const LIGHT_COPY: f32 = 0.35;
 /// The presentation attributes a line takes from the groups around it.
-const INHERITED: [&str; 9] = [
+const INHERITED: [&str; 10] = [
+    "text-anchor",
     "font-family",
     "font-size",
     "font-weight",
@@ -56,6 +57,9 @@ static ANY_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^>]+>").unwrap
 static RECT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)<rect\b[^>]*/>|<rect\b[^>]*>.*?</rect>").unwrap());
 static ROOT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<svg\b[^>]*>").unwrap());
+static LENGTH_ADJUST: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r#"\s(?:textLength|lengthAdjust)\s*=\s*("[^"]*"|'[^']*')"#).unwrap()
+});
 static FONT_SIZE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r#"\sfont-size\s*=\s*("[^"]*"|'[^']*')"#).unwrap());
 static SIZE: LazyLock<Regex> =
@@ -142,8 +146,11 @@ fn problem(svg: &str) -> Option<String> {
         return Some(format!("\"{}\" has no font size", line.words()));
     }
 
-    // Every mark but bands and boxes (a band may run off the edge), at one unit a pixel.
-    let unbanded = RECT.replace_all(&merge_tspans(svg), "").into_owned();
+    // Every mark but bands and boxes (a band may run off the edge), at one unit a pixel,
+    // each line squeezed or stretched to its textLength the way browsers set it.
+    let unbanded = RECT
+        .replace_all(&as_browsers_fit(&merge_tspans(svg), &lines), "")
+        .into_owned();
     let Some(root) = ROOT.find(&unbanded).map(|root| root.as_str()) else {
         return Some("it has no svg element".to_owned());
     };
@@ -183,7 +190,7 @@ fn problem(svg: &str) -> Option<String> {
         let Some(length) = line.own.get("textLength").and_then(|value| number(value)) else {
             continue;
         };
-        let Some(natural) = natural_width(line).filter(|natural| *natural > 0.0) else {
+        let Some(natural) = natural_width(line, true).filter(|natural| *natural > 0.0) else {
             continue;
         };
         let ratio = length / natural;
@@ -338,6 +345,56 @@ fn merge_tspans(svg: &str) -> String {
     .into_owned()
 }
 
+/// The drawing with each line that fits its words to its `textLength` by
+/// `lengthAdjust="spacingAndGlyphs"` set as a browser sets it. usvg scales each
+/// glyph of such a line in place but keeps the natural advances (letter-spacing
+/// included) and anchors the line by them, so a line set wider than its
+/// `textLength` would measure as running past the view box when on a card it
+/// fits; it was rejecting most of Opus's drawings (2026-12-03, 120 of 171 rejections
+/// in three days were "runs past the left"). A browser fits the whole run, spacing
+/// included, to exactly `textLength`, anchored by it: the same as the natural line
+/// scaled horizontally about its anchor point, which is what this writes instead.
+/// `lines` are the drawing's lines ([`lines`]), in order; a line with its own
+/// transform, several x positions or positioned tspans is left as it is.
+fn as_browsers_fit(svg: &str, lines: &[Line]) -> String {
+    let mut index = 0;
+    TEXT.replace_all(svg, |text: &Captures| {
+        let line = lines.get(index);
+        index += 1;
+        let whole = text[0].to_owned();
+        let Some(line) = line.filter(|line| !line.positioned) else {
+            return whole;
+        };
+        let own = attributes(&text[1]);
+        let fitted = own.get("lengthAdjust").map(String::as_str) == Some("spacingAndGlyphs");
+        let single = |name: &str| {
+            own.get(name).map_or(Some(0.0), |value| {
+                (!value.trim().contains([' ', ','])).then(|| number(value)).flatten()
+            })
+        };
+        let (Some(length), Some(x), Some(dx), Some(natural)) = (
+            own.get("textLength").and_then(|value| number(value)),
+            single("x"),
+            single("dx"),
+            natural_width(line, false).filter(|natural| *natural > 0.0),
+        ) else {
+            return whole;
+        };
+        if !fitted || own.contains_key("transform") {
+            return whole;
+        }
+        let anchor = x + dx;
+        format!(
+            "<g transform=\"translate({anchor} 0) scale({} 1) translate({} 0)\"><text{}>{}</text></g>",
+            length / natural,
+            -anchor,
+            LENGTH_ADJUST.replace_all(&text[1], ""),
+            &text[2]
+        )
+    })
+    .into_owned()
+}
+
 /// The bounds of everything a drawing paints, outlines included when `strokes`.
 fn ink_bounds(svg: &str, strokes: bool) -> Option<usvg::Rect> {
     let options = usvg::Options {
@@ -352,20 +409,30 @@ fn ink_bounds(svg: &str, strokes: bool) -> Option<usvg::Rect> {
     }
 }
 
-/// How wide a line's words set in its font, without its `textLength`.
-fn natural_width(line: &Line) -> Option<f32> {
+/// How wide a line's words set in its font, without its `textLength`: as
+/// written, each tspan in its own size and letter-spacing (what a browser fits to
+/// the `textLength`), or else as [`merge_tspans`] sets it, one run at its largest size.
+fn natural_width(line: &Line, as_written: bool) -> Option<f32> {
     let font: String = FONT
         .iter()
         .filter_map(|name| {
-            let value = if *name == "font-size" {
-                line.largest.map(|size| size.to_string())
-            } else {
-                line.style.get(*name).cloned()
+            let value = match (*name, as_written) {
+                ("font-size", false) => line.largest.map(|size| size.to_string()),
+                ("font-size", true) => line
+                    .style
+                    .get(*name)
+                    .cloned()
+                    .or_else(|| line.largest.map(|size| size.to_string())),
+                _ => line.style.get(*name).cloned(),
             }?;
             Some(format!(" {name}=\"{}\"", value.replace('"', "&quot;")))
         })
         .collect();
-    let words = TSPAN_TAG.replace_all(&line.content, "");
+    let words = if as_written {
+        line.content.clone()
+    } else {
+        TSPAN_TAG.replace_all(&line.content, "").into_owned()
+    };
     ink_bounds(
         &format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"8000\" height=\"2000\"><text x=\"100\" y=\"1000\"{font}>{words}</text></svg>"
@@ -510,6 +577,25 @@ mod tests {
             ),
             None
         );
+    }
+
+    #[test]
+    fn a_letter_spaced_line_fitted_to_its_text_length_is_measured_as_browsers_set_it() {
+        // Opus's drawing of "Super Smash Bros. Ultimate Tournament" (event 63142,
+        // 2026-12-03): usvg kept ULTIMATE's natural, letter-spaced advances, which ran
+        // 129 past the left, while a browser fits the line to its 260 units.
+        let ultimate = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 194"><text x="200" y="52" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="48" textLength="164" lengthAdjust="spacingAndGlyphs" fill="#ffffff">SUPER</text><text x="200" dx="11" y="135" text-anchor="middle" font-family="'Arial Black',sans-serif" font-weight="900" font-size="15" letter-spacing="22" textLength="260" lengthAdjust="spacingAndGlyphs" fill="#ffffff">ULTIMATE</text></svg>"##;
+        assert_eq!(rendering_problem(ultimate), None);
+        // Letter-spacing set in tspans counts toward the line's natural width.
+        let spaced = ultimate.replace(
+            r##"letter-spacing="22" textLength="260" lengthAdjust="spacingAndGlyphs" fill="#ffffff">ULTIMATE"##,
+            r##"textLength="260" lengthAdjust="spacingAndGlyphs" fill="#ffffff"><tspan letter-spacing="22">ULTIMAT</tspan><tspan letter-spacing="0">E</tspan>"##,
+        );
+        assert_ne!(spaced, ultimate);
+        assert_eq!(rendering_problem(&spaced), None);
+        // Fitted wider than the view box, it is still cut off.
+        let wide = ultimate.replace(r#"textLength="260""#, r#"textLength="460""#);
+        assert!(rendering_problem(&wide).unwrap().contains("past the left"));
     }
 
     #[test]

@@ -893,3 +893,66 @@ def test_inside_the_night_window_the_post_sweep_reads_the_nights_step_and_last_n
     check = _post_sweep(night_open=True, last_night=reading["last_night"])
     assert "night step 1" in check.summary
     assert "under 95%: upenn" in check.summary
+
+
+def _title_svgs(age: float | None = 2, *waiting: float, limited: str | None = None) -> judges.Check:
+    reading = {
+        "age_minutes": age,
+        "limited": limited,
+        "waiting": [
+            {"id": index, "school": "utsc", "title": "Smash", "minutes": minutes, "problem": None}
+            for index, minutes in enumerate(waiting)
+        ],
+    }
+    return judges.title_svgs(reading, CONTROL)
+
+
+def test_featured_events_drawn_or_just_featured_are_green():
+    assert _title_svgs().status == "green"
+    assert _title_svgs(2, CONTROL.title_svg_yellow_minutes - 1).status == "green"
+
+
+def test_a_featured_event_without_a_drawing_is_yellow_then_red():
+    assert _title_svgs(2, CONTROL.title_svg_yellow_minutes + 1).status == "yellow"
+    late = _title_svgs(2, CONTROL.title_svg_red_minutes + 1, limited="weekly limit")
+    assert late.status == "red"
+    assert "weekly limit" in late.summary
+    many = [CONTROL.title_svg_yellow_minutes + 1] * (CONTROL.title_svg_red_count + 1)
+    assert _title_svgs(2, *many).status == "red"
+
+
+def test_a_title_worker_with_no_or_an_old_status_is_red():
+    assert _title_svgs(None).status == "red"
+    assert _title_svgs(CONTROL.title_svg_status_max_minutes + 1).status == "red"
+
+
+def test_title_svg_readings_come_from_the_workers_status_file(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    (tmp_path / "ingestion").mkdir()
+    context = SimpleNamespace(now=NOW)
+    assert readings.title_svgs(context) == {"age_minutes": None, "limited": None, "waiting": []}
+    ten_ago = (NOW - timedelta(minutes=10)).isoformat().replace("+00:00", ".123456789Z")
+    (tmp_path / "ingestion/title_svgs.json").write_text(
+        json.dumps(
+            {
+                "checked_at": ten_ago,
+                "limited": None,
+                "waiting": [
+                    {"id": 7, "school": "utsc", "title": "Smash", "since": ten_ago, "problem": "x"}
+                ],
+            }
+        )
+    )
+    reading = readings.title_svgs(context)
+    assert round(reading["age_minutes"]) == 10
+    assert reading["waiting"] == [
+        {
+            "id": 7,
+            "school": "utsc",
+            "title": "Smash",
+            "minutes": reading["age_minutes"],
+            "problem": "x",
+        }
+    ]

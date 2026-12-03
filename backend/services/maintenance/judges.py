@@ -216,6 +216,43 @@ def ingestion_processor(reading: dict[str, Any], _control: MaintenanceControl) -
     return verdict("ingestion_processor", red)
 
 
+def title_svgs(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """Every featured event shows its drawn title (Tony, 2026-12-03: "make sure it never
+    has this problem"): the API's title worker is alive and no featured event waits long
+    for a drawing the site can show."""
+    red: list[str] = []
+    yellow: list[str] = []
+    age = reading["age_minutes"]
+    if age is None:
+        red.append("the API's title worker has written no status (title_svgs.json)")
+    elif age > control.title_svg_status_max_minutes:
+        red.append(f"the API's title worker last looked {age:.0f} min ago (stalled?)")
+    waiting = reading["waiting"]
+
+    def line(event: dict[str, Any]) -> str:
+        problem = f": {event['problem']}" if event["problem"] else ""
+        return f'{event["school"]} {event["id"]} "{event["title"]}" {event["minutes"]:.0f} min{problem}'
+
+    late = [event for event in waiting if event["minutes"] > control.title_svg_yellow_minutes]
+    very_late = [event for event in late if event["minutes"] > control.title_svg_red_minutes]
+    limited = f" (Claude: {reading['limited']})" if reading["limited"] else ""
+    if very_late or len(late) > control.title_svg_red_count:
+        red.append(
+            f"{len(late)} featured events without a drawn title for over "
+            f"{control.title_svg_yellow_minutes} min{limited}: "
+            + "; ".join(line(event) for event in late[:10])
+        )
+    elif late:
+        yellow.append(
+            f"{len(late)} featured events without a drawn title for over "
+            f"{control.title_svg_yellow_minutes} min{limited}: "
+            + "; ".join(line(event) for event in late)
+        )
+    return verdict(
+        "title_svgs", red, yellow, f"{len(waiting)} featured events waiting for a drawing"
+    )
+
+
 def recorder(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """The emulator's notification recorder: hearing every Android user, and dispatching."""
     red: list[str] = []
@@ -569,6 +606,7 @@ JUDGES = {
     "graph_tokens": graph_tokens,
     "account_status": account_status,
     "claude_logins": claude_logins,
+    "title_svgs": title_svgs,
 }
 
 

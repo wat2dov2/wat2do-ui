@@ -1111,6 +1111,14 @@ class MaintenanceControl(_ControlModel):
     # Clubs whose account the post sweep reads publicly but that still have no logo a day
     # after they were added: more than this many means the club logo lane is not keeping up.
     club_logo_missing_max: int = Field(ge=0, le=10000)
+    # The API's title worker writes its status after every look and drawing; older than
+    # this means it stalled. A featured event without a drawn title for over the yellow
+    # minutes turns title_svgs yellow, and red past the red minutes or when more than
+    # title_svg_red_count events are late.
+    title_svg_status_max_minutes: int = Field(ge=5, le=1440)
+    title_svg_yellow_minutes: int = Field(ge=5, le=1440)
+    title_svg_red_minutes: int = Field(ge=10, le=2880)
+    title_svg_red_count: int = Field(ge=1, le=1000)
 
     @model_validator(mode="after")
     def validate_thresholds(self) -> "MaintenanceControl":
@@ -1120,6 +1128,8 @@ class MaintenanceControl(_ControlModel):
             raise ValueError("disk_free_gb_red must be below disk_free_gb_yellow")
         if set(self.keep_alive_agents) & set(self.scheduled_agents):
             raise ValueError("a LaunchAgent is either kept alive or scheduled")
+        if self.title_svg_yellow_minutes >= self.title_svg_red_minutes:
+            raise ValueError("title_svg_yellow_minutes must be below title_svg_red_minutes")
         return self
 
 
@@ -1426,9 +1436,11 @@ class IngestionControl(_ControlModel):
     launch_agent_timeout_seconds: float = Field(gt=0, le=120, allow_inf_nan=False)
     # The API server draws the title of every featured event to come (title_svgs.rs), this
     # many at a time, up to this many drawings an event until one is kept, then again after
-    # this many hours; it looks for newly featured events this often.
+    # title_svg_retry_minutes, a wait that doubles each time up to title_svg_retry_hours; it
+    # looks for newly featured events this often.
     title_svg_lanes: int = Field(ge=1, le=12)
     title_svg_attempts: int = Field(ge=1, le=10)
+    title_svg_retry_minutes: int = Field(ge=1, le=1440)
     title_svg_retry_hours: int = Field(ge=1, le=168)
     title_svg_poll_seconds: int = Field(ge=10, le=3600)
     # Featured events are few, so their drawings get the strongest model at a high effort

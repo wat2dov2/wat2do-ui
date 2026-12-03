@@ -185,6 +185,9 @@ pub struct Ingestion {
     pub launch_agent_timeout_seconds: f64,
     pub title_svg_lanes: usize,
     pub title_svg_attempts: usize,
+    /// An event none of whose drawings was kept is drawn again after this many
+    /// minutes, a wait that doubles each time up to `title_svg_retry_hours`.
+    pub title_svg_retry_minutes: u64,
     pub title_svg_retry_hours: u64,
     pub title_svg_poll_seconds: u64,
     /// Featured titles are drawn by this model at this Claude Code `--effort`, on the
