@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -217,12 +218,28 @@ def _publish(school: str) -> dict[str, Any]:
         link = _new_post_link(account, grid_before)
     except Exception as exc:
         log.exception("The test account's post did not go up")
+        _keep_screen(device)
         _set(batch["id"], status="failed", error_message=str(exc)[:500])
         return {"status": "failed", "batch_id": batch["id"], "error": str(exc)[:300]}
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     _published(str(batch["id"]), link)
     return {"status": INSTAGRAM_BATCH_PUBLISHED, "batch_id": batch["id"], "permalink": link}
+
+
+def _keep_screen(device: EmulatorDevice) -> None:
+    """The screen where the post stopped, in the sitting's folder (kept with its run), so
+    the test's report shows why."""
+    folder = os.environ.get("WAT2DO_SITTING_DIR")
+    if not folder:
+        return
+    try:
+        stamp = int(time.time() * 1000)
+        (Path(folder) / f"test-post-stopped-{stamp}.png").write_bytes(device.screenshot())
+        texts = [node.label for node in device.screen() if node.label]
+        (Path(folder) / f"test-post-stopped-{stamp}.json").write_text(json.dumps(texts))
+    except (EmulatorError, OSError):
+        log.warning("Could not keep the screen where the test post stopped", exc_info=True)
 
 
 def _post_count(device: EmulatorDevice, user: int, account: str) -> int:
@@ -291,14 +308,21 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     time.sleep(1)
     chunks = _caption_chunks(caption)
     device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
+    # Back closes the keyboard; the caption screen's OK leads to the post's last screen and
+    # its Share. A tap while the keyboard is still closing can be lost, so OK is tapped
+    # again until Share shows.
     device.back()
-    ok = device.watch(
-        lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes),
-        seconds=_SCREEN_SECONDS,
-    )
-    if isinstance(ok, Node) and not ok.labelled(_SHARE):
-        device.tap(ok)
-    device.tap_when(_SHARE, seconds=_SCREEN_SECONDS)
+    for _ in range(3):
+        seen = device.watch(
+            lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes), seconds=10
+        )
+        if seen is not None and seen.labelled(_SHARE):
+            device.tap(seen)
+            return
+        if seen is not None:
+            device.tap(seen)
+        time.sleep(2)
+    raise EmulatorError("The caption screen never led to Share")
 
 
 def _selection(device: EmulatorDevice, slides: int) -> list[int | None]:
