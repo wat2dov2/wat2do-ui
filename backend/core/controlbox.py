@@ -2075,7 +2075,7 @@ class NotificationPullControl(_ControlModel):
     """
 
     # The LaunchAgent runs at minute of each of these hours, Toronto time (the Mac's
-    # clock): 11:00, 15:00 and 19:00 (Tony 2026-11-30).
+    # clock): 11:00 only (Tony 2026-12-03; 11, 15 and 19 from 2026-11-30).
     schedule_hours: list[Annotated[int, Field(ge=0, le=23)]] = Field(min_length=1, max_length=24)
     minute: int = Field(ge=0, le=59)
     # Prompt-driven: the pull only switches no account and reads nothing itself; it

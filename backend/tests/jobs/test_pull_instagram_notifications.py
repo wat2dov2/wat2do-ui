@@ -8,7 +8,7 @@ def test_launch_agent_reads_at_11_15_and_19():
     payload = job.launch_agent_payload()
     assert payload["Label"] == "io.wat2do.notification-pull"
     assert payload["ProgramArguments"][-1] == "run"
-    assert [entry["Hour"] for entry in payload["StartCalendarInterval"]] == [11, 15, 19]
+    assert [entry["Hour"] for entry in payload["StartCalendarInterval"]] == [11]
     assert {entry["Minute"] for entry in payload["StartCalendarInterval"]} == {0}
     # It drives the emulator: a Background job and its children are starved.
     assert payload["ProcessType"] == "Standard"
