@@ -68,28 +68,49 @@ fn truncate(value: &str, length: usize) -> String {
     format!("{}…", kept.trim_end_matches(python_space))
 }
 
-/// `default_caption_intro`: the line a draft's caption opens with, in the
-/// school's language; an employer carousel names its topic.
-pub fn default_caption_intro(school: &CaptionSchool<'_>, batch_kind: &str) -> String {
-    let slug = school.slug;
-    match (batch_kind == "employers_on_campus", school.french) {
-        (true, true) => format!("Occasions de réseautage à {slug} 👀"),
-        (true, false) => format!("Networking opportunities at {slug} 👀"),
-        (false, true) => {
-            format!(
-                "Nouveaux événements à {slug}, ajoutés à Wat2Do dans les dernières 24 heures 👀"
-            )
-        }
-        (false, false) => {
-            format!("Fresh events at {slug}, added to Wat2Do in the last 24 hours 👀")
-        }
-    }
-}
-
 /// The first line of every carousel caption.
 pub const FOLLOW_LINE_EN: &str = "Follow us to stay up to date on events on campus!";
 pub const FOLLOW_LINE_FR: &str =
     "Abonnez-vous pour rester au courant des événements sur le campus !";
+
+fn follow_line(french: bool) -> &'static str {
+    if french {
+        FOLLOW_LINE_FR
+    } else {
+        FOLLOW_LINE_EN
+    }
+}
+
+/// `default_caption_intro`: the line a draft's caption opens with, in the
+/// school's language. An events carousel counts the school's events added in
+/// the last 24 hours (`new_events`, the number its cover shows) ahead of the
+/// follow line (Tony, 2026-12-03), or opens with the follow line alone when
+/// there are none; an employer carousel names its topic, after the follow
+/// line `build_caption` adds.
+pub fn default_caption_intro(
+    school: &CaptionSchool<'_>,
+    batch_kind: &str,
+    new_events: i64,
+) -> String {
+    let slug = school.slug;
+    let french = school.french;
+    if batch_kind == "employers_on_campus" {
+        return if french {
+            format!("Occasions de réseautage à {slug} 👀")
+        } else {
+            format!("Networking opportunities at {slug} 👀")
+        };
+    }
+    let follow = follow_line(french);
+    let count = match (new_events, french) {
+        (n, _) if n <= 0 => return follow.to_owned(),
+        (1, true) => "1 nouvel événement ajouté dans les dernières 24 heures !".to_owned(),
+        (n, true) => format!("{n} nouveaux événements ajoutés dans les dernières 24 heures !"),
+        (1, false) => "1 new event added in the last 24 hours!".to_owned(),
+        (n, false) => format!("{n} new events added in the last 24 hours!"),
+    };
+    format!("{count} {follow}")
+}
 
 /// `build_caption`.
 pub fn build_caption(
@@ -170,14 +191,13 @@ pub fn build_caption(
     .join("\n");
     let separator = "\n\n";
     let intro = python_strip(intro);
-    // Every caption opens with the follow line (Tony, 2026-12-02), then the intro.
-    let follow = if french {
-        FOLLOW_LINE_FR
-    } else {
-        FOLLOW_LINE_EN
-    };
+    // Every caption opens with the follow line (Tony, 2026-12-02), then the
+    // intro, unless the intro already carries it (a draft's new-events line).
+    let follow = follow_line(french);
     let prefix = if intro.is_empty() {
         format!("{follow}{separator}")
+    } else if intro.contains(follow) {
+        format!("{intro}{separator}")
     } else {
         format!("{follow}\n{intro}{separator}")
     };
@@ -306,26 +326,71 @@ mod tests {
     }
 
     #[test]
-    fn default_intros_name_the_school_in_its_language() {
-        // test_build_caption_uses_canonical_handle_time_location_and_cta,
-        // test_french_school_caption_uses_french_copy_and_local_time and
-        // test_employer_carousel_caption_intro_identifies_the_topic_in_both_languages
+    fn default_intros_count_the_new_events_in_the_school_language() {
         assert_eq!(
-            default_caption_intro(&school("utm", false), "events"),
-            "Fresh events at utm, added to Wat2Do in the last 24 hours 👀"
+            default_caption_intro(&school("utm", false), "events", 12),
+            "12 new events added in the last 24 hours! Follow us to stay up to date on events on campus!"
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "events"),
-            "Nouveaux événements à uqam, ajoutés à Wat2Do dans les dernières 24 heures 👀"
+            default_caption_intro(&school("utm", false), "events", 1),
+            "1 new event added in the last 24 hours! Follow us to stay up to date on events on campus!"
         );
         assert_eq!(
-            default_caption_intro(&school("uwaterloo", false), "employers_on_campus"),
+            default_caption_intro(&school("uqam", true), "events", 7),
+            "7 nouveaux événements ajoutés dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !"
+        );
+        assert_eq!(
+            default_caption_intro(&school("uqam", true), "events", 1),
+            "1 nouvel événement ajouté dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !"
+        );
+        assert_eq!(
+            default_caption_intro(&school("utm", false), "events", 0),
+            FOLLOW_LINE_EN
+        );
+        assert_eq!(
+            default_caption_intro(&school("uqam", true), "events", 0),
+            FOLLOW_LINE_FR
+        );
+        // Employer carousels keep their topic and no count.
+        assert_eq!(
+            default_caption_intro(&school("uwaterloo", false), "employers_on_campus", 5),
             "Networking opportunities at uwaterloo 👀"
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "employers_on_campus"),
+            default_caption_intro(&school("uqam", true), "employers_on_campus", 5),
             "Occasions de réseautage à uqam 👀"
         );
+    }
+
+    #[test]
+    fn the_count_line_replaces_the_follow_line_and_employer_intros_follow_it() {
+        let start = Utc.with_ymd_and_hms(2026, 9, 9, 23, 30, 0).unwrap();
+        let events = [titled("Pub Night", start)];
+        let utsg = school("utsg", false);
+        let caption =
+            build_caption(&events, &utsg, &default_caption_intro(&utsg, "events", 14)).unwrap();
+        assert!(caption.starts_with(
+            "14 new events added in the last 24 hours! Follow us to stay up to date on events on campus!\n\n1. Pub Night\n"
+        ), "{caption}");
+        assert_eq!(caption.matches(FOLLOW_LINE_EN).count(), 1);
+        let caption =
+            build_caption(&events, &utsg, &default_caption_intro(&utsg, "events", 0)).unwrap();
+        assert!(caption.starts_with(&format!("{FOLLOW_LINE_EN}\n\n1. Pub Night\n")));
+        let caption = build_caption(
+            &events,
+            &utsg,
+            &default_caption_intro(&utsg, "employers_on_campus", 3),
+        )
+        .unwrap();
+        assert!(caption.starts_with(&format!(
+            "{FOLLOW_LINE_EN}\nNetworking opportunities at utsg 👀\n\n1. Pub Night\n"
+        )));
+        let udem = school("udem", true);
+        let caption =
+            build_caption(&events, &udem, &default_caption_intro(&udem, "events", 1)).unwrap();
+        assert!(caption.starts_with(
+            "1 nouvel événement ajouté dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !\n\n1. Pub Night\n"
+        ), "{caption}");
     }
 
     #[test]
@@ -344,12 +409,12 @@ mod tests {
             format!("{FOLLOW_LINE_EN}\nHello\nYour campus plans\n\n{suffix}")
         );
         assert!(suffix.find("1. Second").unwrap() < suffix.find("2. First").unwrap());
-        let intro = default_caption_intro(&utsg, "events");
+        let intro = default_caption_intro(&utsg, "events", 2);
         assert_eq!(
             build_caption(&events, &utsg, &intro).unwrap(),
-            format!("{FOLLOW_LINE_EN}\n{intro}\n\n{suffix}")
+            format!("{intro}\n\n{suffix}")
         );
-        assert!(!suffix.contains("Fresh events"));
+        assert!(!suffix.contains("new events added"));
         // test_oversized_intro_is_rejected
         assert!(matches!(
             build_caption(&[], &utsg, &"x".repeat(2200)),
@@ -382,10 +447,12 @@ mod tests {
         let caption = build_caption(
             &[titled("Soirée", start)],
             &mun,
-            &default_caption_intro(&mun, "events"),
+            &default_caption_intro(&mun, "events", 3),
         )
         .unwrap();
-        assert!(caption.starts_with(&format!("{FOLLOW_LINE_FR}\nNouveaux événements à mun")));
+        assert!(caption.starts_with(&format!(
+            "3 nouveaux événements ajoutés dans les dernières 24 heures ! {FOLLOW_LINE_FR}\n\n1. Soirée"
+        )));
         assert!(caption.contains("23/09/2026 · 19 h 30"));
         assert!(caption.contains("À quel événement"));
         assert!(caption.contains("mun.wat2do.io"));

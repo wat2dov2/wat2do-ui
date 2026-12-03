@@ -360,9 +360,24 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     assert_eq!(packet.status, drafts::NEEDS_REVIEW);
     assert!(!packet.publishing_connected);
     let open = packet.open.as_ref().unwrap();
-    assert!(
-        open.caption_intro
-            .starts_with(&format!("Fresh events at {slug}"))
+    // The intro counts the school's events added in the last 24 hours ahead
+    // of the follow line.
+    let added: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM public.events WHERE school_id = $1 AND NOT cancelled \
+         AND added_at >= $2 - interval '24 hours' AND added_at < $2",
+    )
+    .bind(school)
+    .bind(now)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert!(added > 1);
+    assert_eq!(
+        open.caption_intro,
+        format!(
+            "{added} new events added in the last 24 hours! {}",
+            crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
+        )
     );
     assert_eq!(
         open.events.iter().map(|event| event.id).collect::<Vec<_>>(),
@@ -379,6 +394,57 @@ fn selection(slug: &str, picks: Value) -> DraftSelection {
         &picks,
     )
     .unwrap()
+}
+
+#[tokio::test]
+async fn a_default_intro_counts_the_new_events_like_the_cover() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    let mut ids = Vec::new();
+    for (title, starts_in) in [("Film night", 1), ("Games night", 2), ("Quiz night", 3)] {
+        ids.push(
+            event(
+                &db,
+                school,
+                title,
+                -Duration::hours(1),
+                Duration::days(starts_in),
+                Some("Arts & Culture"),
+            )
+            .await,
+        );
+    }
+    let now = Utc::now() - Duration::seconds(1);
+    let packets = drafts::list_draft_candidates(&db, now).await.unwrap();
+    let packet = packets.iter().find(|p| p.account_key == slug).unwrap();
+    let intro = packet.open.as_ref().unwrap().caption_intro.clone();
+    let line = format!(
+        "3 new events added in the last 24 hours! {}",
+        crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
+    );
+    assert_eq!(intro, line);
+    let chosen = DraftSelection::new(
+        &slug,
+        now,
+        &intro,
+        "Tonight",
+        &json!([{"event_id": ids[0], "sticker_labels": ["Movie Night", "Free Entry"]}]),
+    )
+    .unwrap();
+    let (outcome, id) = drafts::save_review_draft(&db, &chosen).await.unwrap();
+    assert_eq!(outcome, Outcome::Saved);
+    let draft = batches::get_batch(&db, id).await.unwrap();
+    assert_eq!(draft.row.caption_intro, line);
+    assert_eq!(draft.new_event_count, 3);
+    // The count replaces the follow line: it appears once, first.
+    assert!(
+        draft
+            .row
+            .caption
+            .starts_with(&format!("{line}\n\n1. Film night - @carouselclub\n")),
+        "{}",
+        draft.row.caption
+    );
 }
 
 #[tokio::test]
