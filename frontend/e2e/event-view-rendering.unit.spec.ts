@@ -358,11 +358,12 @@ test("server-rendered filter bars remain visibly disabled until controls can hyd
   const { FilterBar } = loadComponent("shared/layout/filter-bar") as typeof import("../src/shared/layout/filter-bar");
   const { Button } = loadComponent("shared/ui/button") as typeof import("../src/shared/ui/button");
   const html = renderToStaticMarkup(createElement(FilterBar, {
-    children: createElement(Button, { children: "New" }),
-    trailing: createElement(Button, { children: "More filters" }),
+    children: [createElement(Button, { key: "scope", children: "All clubs" }), createElement(Button, { key: "new", children: "New" })],
   }));
   expect(html).toMatch(/<fieldset[^>]*disabled=""[^>]*aria-busy="true"/);
-  expect(html).toContain("More filters");
+  // Nothing is pinned outside the scrolling row: every control, the first one included, scrolls inside it.
+  expect(html).toMatch(/role="group"[^>]*>.*All clubs.*New/);
+  expect(html).not.toContain("shrink-0 pb-1");
 });
 
 test("the view selector keeps its label before hydration, like the day filter", () => {

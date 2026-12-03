@@ -31,26 +31,23 @@ export function AutomatedFollowsPanel() {
 
   return (
     <Stack gap={6}>
-      <FilterBar
-        trailing={
-          <Stack direction="horizontal" align="center" gap={2}>
-            <Button type="button" variant="outline" size="icon" aria-label={t("admin.automatedFollows.previousDay")} onClick={view.previousDay}>
-              <ChevronLeft aria-hidden />
-            </Button>
-            <DatePicker value={view.day} onChange={view.setDay} placeholder={t("admin.automatedFollows.dayLabel")} />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label={t("admin.automatedFollows.nextDay")}
-              disabled={view.isToday}
-              onClick={view.nextDay}
-            >
-              <ChevronRight aria-hidden />
-            </Button>
-          </Stack>
-        }
-      >
+      <FilterBar>
+        <Stack direction="horizontal" align="center" gap={2}>
+          <Button type="button" variant="outline" size="icon" aria-label={t("admin.automatedFollows.previousDay")} onClick={view.previousDay}>
+            <ChevronLeft aria-hidden />
+          </Button>
+          <DatePicker value={view.day} onChange={view.setDay} placeholder={t("admin.automatedFollows.dayLabel")} />
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={t("admin.automatedFollows.nextDay")}
+            disabled={view.isToday}
+            onClick={view.nextDay}
+          >
+            <ChevronRight aria-hidden />
+          </Button>
+        </Stack>
         <Select value={view.school || ALL_SCHOOLS} onValueChange={(value) => view.setSchool(value === ALL_SCHOOLS ? "" : value)}>
           <SelectTrigger aria-label={t("admin.followCandidates.schoolLabel")}><SelectValue /></SelectTrigger>
           <SelectContent>

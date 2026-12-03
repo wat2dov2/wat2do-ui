@@ -65,7 +65,8 @@ export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps
         clearLabel={t("clubs.clearSearch")}
       />
 
-      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" trailing={
+      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll">
+        {/* First in the row, so it scrolls with the filters instead of staying pinned. */}
         <Select
           value={state.activeTab}
           onValueChange={(value) => state.setActiveTab(value as ClubScope)}
@@ -74,7 +75,7 @@ export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps
             {/* The label renders with the page; an empty value would fill in only after hydration. */}
             <SelectValue>{activeTabOption.label}</SelectValue>
           </SelectTrigger>
-          <SelectContent align="end">
+          <SelectContent align="start">
             {tabOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
@@ -82,7 +83,6 @@ export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps
             ))}
           </SelectContent>
         </Select>
-      }>
         <NewlyAddedFilterButton
           value={state.addedSince}
           onValueChange={state.setAddedSince}

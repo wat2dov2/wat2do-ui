@@ -47,13 +47,10 @@ export function FollowCandidatesPanel() {
 
   return (
     <Stack gap={4}>
-      <FilterBar
-        trailing={
-          <Button type="button" disabled={!view.pendingCount || view.submit.isPending} onClick={() => view.submit.mutate()}>
-            {t("admin.followCandidates.submit", { value: view.pendingCount })}
-          </Button>
-        }
-      >
+      <FilterBar>
+        <Button type="button" disabled={!view.pendingCount || view.submit.isPending} onClick={() => view.submit.mutate()}>
+          {t("admin.followCandidates.submit", { value: view.pendingCount })}
+        </Button>
         <Select value={view.school || ALL_SCHOOLS} onValueChange={(value) => view.setSchool(value === ALL_SCHOOLS ? "" : value)}>
           <SelectTrigger aria-label={t("admin.followCandidates.schoolLabel")}><SelectValue /></SelectTrigger>
           <SelectContent>
