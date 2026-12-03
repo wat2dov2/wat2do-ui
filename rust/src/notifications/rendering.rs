@@ -51,7 +51,9 @@ pub struct Links<'a> {
 }
 
 const FOOTER: &str = "wat2do helps students discover campus events.";
-const GRID_GUTTER_PX: u32 = 16;
+const GRID_GUTTER_PX: u32 = 8;
+/// Space under each row of digest cards.
+const GRID_ROW_GAP_PX: u32 = 10;
 const REMINDER_INTRO: &str = "You're going to this event. It starts in about an hour.";
 
 fn or<'a>(value: &'a str, fallback: &'a str) -> &'a str {
@@ -258,10 +260,10 @@ fn grid_section(title: &str, cards: &[String]) -> String {
     let rows: String = cards
         .chunks(2)
         .map(|pair| {
-            let left = cell(&pair[0], &format!("0 {half}px 20px 0"));
+            let left = cell(&pair[0], &format!("0 {half}px {GRID_ROW_GAP_PX}px 0"));
             let right = cell(
                 pair.get(1).map_or("", String::as_str),
-                &format!("0 0 20px {half}px"),
+                &format!("0 0 {GRID_ROW_GAP_PX}px {half}px"),
             );
             format!("<tr>{left}{right}</tr>")
         })
@@ -287,7 +289,8 @@ fn grid_card(href: &str, media: &CardMedia, title: &str, details: &[String]) -> 
         .iter()
         .map(|detail| {
             format!(
-                r#"<br><span class="w2d-muted" style="color:{MUTED_FOREGROUND};font:14px/1.45 {FONT};">{}</span>"#,
+                r#"<div class="w2d-muted" style="color:{MUTED_FOREGROUND};font:14px/20px {FONT};{}">{}</div>"#,
+                two_lines(20),
                 escape(detail)
             )
         })
@@ -295,7 +298,7 @@ fn grid_card(href: &str, media: &CardMedia, title: &str, details: &[String]) -> 
     format!(
         concat!(
             r#"<a class="w2d-fg" href="{href}" style="display:block;color:{fg};text-decoration:none;">{image}{club}"#,
-            r#"<div style="padding:6px 2px 0;"><strong style="font:700 16px/1.35 {font};">{title}</strong>{details}</div></a>"#,
+            r#"<div style="padding:6px 2px 0;"><div style="font:700 16px/22px {font};{clamp}">{title}</div>{details}</div></a>"#,
         ),
         href = escape(href),
         fg = FOREGROUND,
@@ -303,7 +306,18 @@ fn grid_card(href: &str, media: &CardMedia, title: &str, details: &[String]) -> 
         club = club_line(media),
         font = FONT,
         title = escape(title),
+        clamp = two_lines(22),
         details = detail_lines,
+    )
+}
+
+/// Cuts a digest card's text at two lines with an ellipsis (Tony, 2026-12-03: a long club
+/// name ran to five lines). Clients without line-clamp, such as Gmail, still stop at two
+/// lines through the max-height, just without the ellipsis.
+fn two_lines(line_height_px: u32) -> String {
+    format!(
+        "display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;max-height:{}px;",
+        line_height_px * 2
     )
 }
 
@@ -326,12 +340,13 @@ fn club_line(media: &CardMedia) -> String {
     format!(
         concat!(
             r#"<table role="presentation" cellpadding="0" cellspacing="0" "#,
-            r#"style="border-collapse:collapse;margin:10px 2px 0;"><tr>"#,
-            r#"{logo}<td class="w2d-muted" valign="middle" style="color:{muted};font:600 14px/1.3 {font};">{name}</td></tr></table>"#,
+            r#"style="border-collapse:collapse;margin:6px 2px 0;"><tr>"#,
+            r#"{logo}<td class="w2d-muted" valign="middle" style="color:{muted};font:600 14px/18px {font};"><div style="{clamp}">{name}</div></td></tr></table>"#,
         ),
         logo = logo,
         muted = MUTED_FOREGROUND,
         font = FONT,
+        clamp = two_lines(18),
         name = escape(club_name),
     )
 }
@@ -542,6 +557,27 @@ mod tests {
         let positions_only =
             render_morning_email_html("1 new position", &[], &[position()], TORONTO, &LINKS);
         assert!(positions_only.contains(">See all positions</a>"));
+    }
+
+    #[test]
+    fn the_morning_cards_cut_title_club_and_details_at_two_lines() {
+        let mut long = card(event(42, "Winter <Formal>"), Some("cid:event-42"));
+        long.event.location = "Federation Hall & Main Campus".to_owned();
+        long.media.club_name = Some("Graduate Student Association & Co".to_owned());
+        let html = render_morning_email_html("1 new event", &[long], &[], TORONTO, &LINKS);
+        let clamp = "-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;";
+        assert!(html.contains(&format!(
+            r#"font:700 16px/22px {FONT};display:block;display:-webkit-box;{clamp}text-overflow:ellipsis;max-height:44px;">Winter &lt;Formal&gt;</div>"#
+        )));
+        assert!(html.contains(&format!(
+            r#"{clamp}text-overflow:ellipsis;max-height:36px;">Graduate Student Association &amp; Co</div></td>"#
+        )));
+        assert!(html.contains(&format!(
+            r#"{clamp}text-overflow:ellipsis;max-height:40px;">Federation Hall &amp; Main Campus</div>"#
+        )));
+        // Half the old spacing: 8px between the two columns, 10px under each row.
+        assert!(html.contains("padding:0 4px 10px 0;"));
+        assert!(html.contains("padding:0 0 10px 4px;"));
     }
 
     #[test]

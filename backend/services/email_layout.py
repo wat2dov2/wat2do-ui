@@ -90,7 +90,7 @@ def email_shell(
         f"{_EMAIL_HEAD}"
         '<table class="w2d-page" role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         f'bgcolor="{surface}" style="border-collapse:collapse;background:{surface};"><tr>'
-        '<td align="center" style="padding:40px 24px;">'
+        '<td align="center" style="padding:20px 12px;">'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
         'style="border-collapse:collapse;max-width:560px;"><tr><td style="text-align:left;">'
         f'<img src="cid:{EMAIL_LOGO.content_id}" alt="wat2do" width="45" height="32" '
