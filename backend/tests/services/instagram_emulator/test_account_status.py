@@ -14,6 +14,8 @@ def _node(text, bounds, resource_id="", description=None):
 
 # The Account Status screen of angrygooseinuw (a creator account), 2026-12-03.
 SCREEN = [
+    # Every dump starts with the window's root, as wide as the screen.
+    _node("", (0, 0, 1080, 2400), "action_bar_root", ""),
     _node("", (414, 349, 666, 664), description="Profile picture"),
     _node("Your profile meets all our guidelines", (84, 685, 996, 825)),
     _node(
@@ -220,3 +222,49 @@ def test_settings_that_end_without_account_status_fail_the_read():
     device = _LongSettings("wat2do.yorku", b"", 99)
     with pytest.raises(EmulatorError, match="never showed Account Status"):
         module.read_account_status(device, 0, "wat2do.yorku")
+
+
+# wat2do.utm's Account Status, 2026-12-03: rows indented behind their own icons, the
+# status icon before a chevron, the account's name as the headline.
+UTM = [
+    _node("", (0, 0, 1080, 2400), "action_bar_root", ""),
+    _node("", (414, 349, 666, 664), description="Profile picture"),
+    _node("wat2do.utm", (381, 685, 700, 757)),
+    _node(
+        "Your activity follows our guidelines. Learn more about Account Status",
+        (84, 778, 996, 869),
+    ),
+    _node("Learn more about Account Status", (688, 778, 973, 826), description=""),
+    _node("", (0, 943, 1080, 1070), description="Removed content and messaging issues"),
+    _node("Removed content and messaging issues", (137, 978, 901, 1035)),
+    _node("", (0, 1070, 1080, 1197), description="Limits to your reach"),
+    _node("Limits to your reach", (137, 1105, 901, 1162)),
+    _node("Features you can't use", (137, 1232, 901, 1289)),
+    _node("Monetization", (137, 1359, 901, 1416)),
+    _node("Account Status", (189, 170, 588, 233), "action_bar_title"),
+]
+
+
+def _indented(colours):
+    """Status icons at x 935-975 and a grey chevron at x 1010-1025 on each indented row."""
+    image = Image.new("RGB", (1080, 2400), "white")
+    draw = ImageDraw.Draw(image)
+    for node, colour in zip(module.rows(UTM), colours, strict=True):
+        middle = (node.bounds[1] + node.bounds[3]) // 2
+        draw.ellipse((935, middle - 20, 975, middle + 20), fill=colour)
+        draw.line((1010, middle - 15, 1025, middle), fill=(120, 120, 120), width=4)
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+def test_the_indented_layout_reads_every_area_and_its_icon():
+    assert [row.text for row in module.rows(UTM)] == [
+        "Removed content and messaging issues",
+        "Limits to your reach",
+        "Features you can't use",
+        "Monetization",
+    ]
+    assert module.texts(UTM)[0] == "wat2do.utm"
+    items = module.items_on(UTM, _indented([GREEN, ORANGE, GREEN, GREEN]))
+    assert [item.state for item in items] == ["ok", "warning", "ok", "ok"]

@@ -46,10 +46,8 @@ _GET_SUPPORT = "Get support"
 _SETTINGS_SCROLLS = 24
 # The settings list's last row.
 _LIST_END = re.compile(r"^Log out$")
-# A row starts at the screen's left margin; the headline and the line under it are
-# centred, so they start further in.
-_ROW_LEFT_MAX = 80
-_ROW_WIDTH_MIN = 600
+# How far off the screen's middle (in summed left and right edges) centred words may be.
+_CENTRED_SLACK = 12
 # How far above and below a row's label its icon may reach.
 _ICON_REACH = 30
 # A colour counts when its brightest and darkest channels are this far apart.
@@ -211,18 +209,30 @@ def _labelled(nodes: list[Node]) -> list[Node]:
     ]
 
 
-def rows(nodes: list[Node]) -> list[Node]:
-    """Each area's row: a full-width label from the left margin."""
+def _centred(nodes: list[Node]) -> list[Node]:
+    """The headline and the line under it: words centred across the screen."""
+    width = max((node.bounds[2] for node in nodes), default=0)
     return [
         node
         for node in _labelled(nodes)
-        if node.bounds[0] <= _ROW_LEFT_MAX and node.bounds[2] - node.bounds[0] >= _ROW_WIDTH_MIN
+        if abs(node.bounds[0] + node.bounds[2] - width) <= _CENTRED_SLACK
     ]
+
+
+def rows(nodes: list[Node]) -> list[Node]:
+    """Each area's row: every label below the centred words. Instagram draws the screen
+    three ways (2026-12-03): rows from the left margin with the icon at the right edge
+    (testu, yorku), or indented behind an icon of their own with the status icon before
+    a chevron (utm: "Removed content and messaging issues", "Limits to your reach",
+    "Features you can't use", "Monetization")."""
+    centred = _centred(nodes)
+    below = max((node.bounds[3] for node in centred), default=0)
+    return [node for node in _labelled(nodes) if node not in centred and node.bounds[1] >= below]
 
 
 def texts(nodes: list[Node]) -> tuple[str, str]:
     """The headline and the line under it, the centred words above the rows."""
-    centred = [node.text.strip() for node in _labelled(nodes) if node.bounds[0] > _ROW_LEFT_MAX]
+    centred = [node.text.strip() for node in _centred(nodes)]
     return (centred[0] if centred else "", centred[1] if len(centred) > 1 else "")
 
 
