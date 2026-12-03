@@ -136,7 +136,9 @@ def main() -> int:
             result["report"] = sitting.run(device, school)
             result["sitting_ended_at"] = datetime.now(timezone.utc).isoformat()
             device.use_android_user(user)
-        result["screen_checks"] = check_on_screen(device, school, user, folder)
+        result["screen_checks"] = check_on_screen(
+            device, school, user, folder, (newest_batch(school) or {}).get("permalink")
+        )
         device.release_screen()
     result["batch"] = newest_batch(school)
     result["moves"] = moves_since(school, started)
@@ -260,19 +262,26 @@ def newest_batch(school: str) -> dict[str, Any] | None:
 # --- what the screen shows ---------------------------------------------------------
 
 
-def check_on_screen(device: EmulatorDevice, school: str, user: int, folder: Path) -> dict[str, Any]:
-    """Open the account's newest post and its story and keep what each shows."""
+def check_on_screen(
+    device: EmulatorDevice, school: str, user: int, folder: Path, permalink: str | None = None
+) -> dict[str, Any]:
+    """Open the account's post (by its link when the batch has one, else the grid's
+    newest) and its story, and keep what each shows."""
     account = school_account_username(school)
     seen: dict[str, Any] = {}
     try:
-        device.open_instagram(user, f"https://www.instagram.com/{account}/")
-        time.sleep(SETTLE_SECONDS)
+        _open_profile(device, user, account)
         seen["profile"] = _keep(device, folder, "profile")
-        newest = _newest_post(device.screen())
-        if newest is None:
-            seen["error"] = "No post in the profile grid"
-            return seen
-        device.tap(newest)
+        if permalink and "/p/" in permalink:
+            # The app's profile page can be minutes stale (2026-12-02 19:49: it still
+            # showed 30 posts and the day-old post first after the new one went up).
+            device.open_instagram(user, permalink)
+        else:
+            newest = _newest_post(device.screen())
+            if newest is None:
+                seen["error"] = "No post in the profile grid"
+                return seen
+            device.tap(newest)
         time.sleep(SETTLE_SECONDS)
         seen["post"] = _keep(device, folder, "post")
         comments = _node(device.screen(), "Comment")
@@ -294,9 +303,16 @@ def post_count(device: EmulatorDevice, school: str, user: int, folder: Path) -> 
     """The profile's post count, read before the sitting so the check can tell a post
     that never went up (2026-12-02: a by-hand Share left no new post while the agent
     went on finishing the day-old one)."""
-    device.open_instagram(user, f"https://www.instagram.com/{school_account_username(school)}/")
-    time.sleep(SETTLE_SECONDS)
+    _open_profile(device, user, school_account_username(school))
     return _posts(_keep(device, folder, "profile-before")["texts"])
+
+
+def _open_profile(device: EmulatorDevice, user: int, account: str) -> None:
+    """The profile, pulled down once so the app shows it fresh, not from its cache."""
+    device.open_instagram(user, f"https://www.instagram.com/{account}/")
+    time.sleep(SETTLE_SECONDS)
+    device.fling_up()
+    time.sleep(SETTLE_SECONDS)
 
 
 def _posts(texts: list[str]) -> int | None:
