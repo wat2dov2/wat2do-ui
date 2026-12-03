@@ -37,6 +37,7 @@ import { AdminSearchBar } from "@/features/admin/components/shared/AdminSearchBa
 import { AdminTableFilters } from "@/features/admin/components/shared/AdminTableFilters";
 import { AdminEmptyState } from "@/features/admin/components/shared/AdminEmptyState";
 import { AdminDeleteDialog } from "@/features/admin/components/shared/AdminDeleteDialog";
+import { RemoveClubButton } from "@/features/admin/components/shared/RemoveClubButton";
 import { AdminTable } from "@/features/admin/components/shared/AdminTable";
 import { toast } from "@/shared/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/shared/ui/dialog";
@@ -442,6 +443,7 @@ export function AdminClubsPage() {
                       >
                         {t("common.edit")}
                       </Button>
+                      <RemoveClubButton clubId={org.id} />
                       <Button
                         variant="outline"
                         size="sm"

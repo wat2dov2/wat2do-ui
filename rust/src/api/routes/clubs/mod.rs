@@ -2,8 +2,9 @@
 //! and the management team (`routers/clubs.py`, `services/club_service.py`,
 //! `services/admin_query.py`).
 //!
-//! `members`, `invitations`, `claims` and `counts` hold the team routes; this
-//! module holds the club itself and the reads they share.
+//! `members`, `invitations`, `claims` and `counts` hold the team routes, and
+//! `removal` an admin's removal of a club added by mistake; this module holds
+//! the club itself and the reads they share.
 
 pub mod claim_links;
 pub mod claims;
@@ -13,6 +14,7 @@ pub mod emails;
 pub mod invitations;
 pub mod members;
 pub mod payouts;
+pub mod removal;
 
 use std::sync::LazyLock;
 
@@ -1362,11 +1364,7 @@ pub async fn delete_club(
     path: PathParams,
 ) -> Result<Response, ApiError> {
     let id = club_id(&path)?;
-    let existing = managed_club(&state.db, id, &user).await?;
-    // Its Stripe account and ticket orders keep the club; refuse rather than orphan them.
-    if crate::api::tickets::store::club_sells_tickets(&state.db, id).await? {
-        return Err(ApiError::validation(CLUB_SELLS_TICKETS));
-    }
+    let existing = deletable_club(&state.db, id, &user).await?;
     let deleted = sqlx::query("DELETE FROM public.clubs WHERE id = $1")
         .bind(id)
         .execute(&state.db)
@@ -1376,6 +1374,16 @@ pub async fn delete_club(
         revalidate(&[existing.school], ALL_RESOURCES).await;
     }
     Ok(no_content())
+}
+
+/// A club `user` may delete: one they manage that sells no tickets, since its Stripe
+/// account and ticket orders keep the club; refuse rather than orphan them.
+async fn deletable_club(db: &sqlx::PgPool, id: i64, user: &User) -> Result<ClubResponse, ApiError> {
+    let existing = managed_club(db, id, user).await?;
+    if crate::api::tickets::store::club_sells_tickets(db, id).await? {
+        return Err(ApiError::validation(CLUB_SELLS_TICKETS));
+    }
+    Ok(existing)
 }
 
 #[cfg(test)]

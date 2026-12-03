@@ -436,3 +436,181 @@ async fn a_school_lists_one_club_per_name() {
     let (status, body) = submit(format!("{word} Students Association"), false).await;
     assert_eq!(status, StatusCode::CREATED, "{body}");
 }
+
+/// The school's follow row for `handle`: its status, reason and whether it is marked removed.
+async fn follow_row(
+    db: &PgPool,
+    school: i32,
+    handle: &str,
+) -> Option<(String, Option<String>, bool)> {
+    sqlx::query_as(
+        "SELECT status, reason, removed_at IS NOT NULL FROM public.instagram_follow_candidates \
+         WHERE school_id = $1 AND handle = $2",
+    )
+    .bind(school)
+    .bind(handle)
+    .fetch_optional(db)
+    .await
+    .unwrap()
+}
+
+/// An event at `school` hosted by `club` (or by no club, with only `ig_handle`).
+async fn hosted_event(db: &PgPool, school: i32, club: Option<i32>, ig_handle: &str) -> i32 {
+    sqlx::query_scalar(
+        "INSERT INTO public.events (title, location, club, ig_handle, school_id, club_id) \
+         VALUES ('Design Night', 'E7', 'ASME', $3, $1, $2) RETURNING id",
+    )
+    .bind(school)
+    .bind(club)
+    .bind(ig_handle)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
+async fn event_exists(db: &PgPool, id: i32) -> bool {
+    sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM public.events WHERE id = $1)")
+        .bind(id)
+        .fetch_one(db)
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn an_admin_removes_a_club_added_by_mistake_for_good() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let (member, _, member_token) = user(&db, "user").await;
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let handle = format!("asme{}", &Uuid::new_v4().simple().to_string()[..10]);
+    let (other_club, _) = club(&db, "Other club").await;
+    let (club, school) = club(&db, "ASME").await;
+    sqlx::query("UPDATE public.clubs SET ig = $2 WHERE id = $1")
+        .bind(club)
+        .bind(format!("@{}", handle.to_uppercase()))
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO public.club_members (club_id, user_id) VALUES ($1, $2)")
+        .bind(club)
+        .bind(member)
+        .execute(&db)
+        .await
+        .unwrap();
+    // The crawl followed it for this school.
+    sqlx::query(
+        "INSERT INTO public.instagram_follow_candidates \
+             (school_id, handle, source, status, followed_at, club_id) \
+         VALUES ($1, $2, 'crawl', 'followed', now(), $3)",
+    )
+    .bind(school)
+    .bind(&handle)
+    .bind(club)
+    .execute(&db)
+    .await
+    .unwrap();
+    let hosted = hosted_event(&db, school, Some(club), &handle).await;
+    let unlinked = hosted_event(&db, school, None, &format!("@{handle}")).await;
+    let other = hosted_event(&db, school, Some(other_club), "otherclub").await;
+
+    // Only admins remove a club this way, not even its own team.
+    let path = format!("/clubs/{club}/remove");
+    let (status, _) = send(&state, "POST", &path, Some(&member_token), None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _) = send(&state, "POST", &path, None, None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert!(event_exists(&db, hosted).await);
+
+    let (status, body) = send(&state, "POST", &path, Some(&admin_token), None).await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    // The club and its events are gone, and nobody else's.
+    let (status, _) = get(&state, &format!("/clubs/{club}"), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(!event_exists(&db, hosted).await);
+    assert!(!event_exists(&db, unlinked).await);
+    assert!(event_exists(&db, other).await);
+    // The school still follows it, so it waits to be unfollowed, marked removed.
+    assert_eq!(
+        follow_row(&db, school, &handle).await,
+        Some((
+            "unfollow".into(),
+            Some(super::removal::REMOVED_REASON.into()),
+            true
+        ))
+    );
+    // Once unfollowed, nothing can queue it again.
+    for status in ["rejected", "pending", "approved", "followed"] {
+        sqlx::query(
+            "UPDATE public.instagram_follow_candidates SET status = $3 \
+             WHERE school_id = $1 AND handle = $2",
+        )
+        .bind(school)
+        .bind(&handle)
+        .bind(status)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    assert_eq!(
+        follow_row(&db, school, &handle).await.map(|row| row.0),
+        Some("unfollow".into())
+    );
+    let (status, _) = send(&state, "POST", &path, Some(&admin_token), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn removing_a_club_never_followed_keeps_its_account_from_being_queued() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let handle = format!("mistake{}", &Uuid::new_v4().simple().to_string()[..10]);
+    let (club, school) = club(&db, "Mistake").await;
+    sqlx::query("UPDATE public.clubs SET ig = $2 WHERE id = $1")
+        .bind(club)
+        .bind(format!("https://www.instagram.com/{handle}/"))
+        .execute(&db)
+        .await
+        .unwrap();
+
+    let (status, body) = send(
+        &state,
+        "POST",
+        &format!("/clubs/{club}/remove"),
+        Some(&admin_token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    assert_eq!(
+        follow_row(&db, school, &handle).await,
+        Some((
+            "rejected".into(),
+            Some(super::removal::REMOVED_REASON.into()),
+            true
+        ))
+    );
+    // The club sync's and the crawl's inserts keep the row; a status change is refused.
+    sqlx::query(
+        "INSERT INTO public.instagram_follow_candidates (school_id, handle, source) \
+         VALUES ($1, $2, 'crawl') ON CONFLICT (school_id, handle) DO NOTHING",
+    )
+    .bind(school)
+    .bind(&handle)
+    .execute(&db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE public.instagram_follow_candidates SET status = 'approved' \
+         WHERE school_id = $1 AND handle = $2",
+    )
+    .bind(school)
+    .bind(&handle)
+    .execute(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        follow_row(&db, school, &handle).await.map(|row| row.0),
+        Some("rejected".into())
+    );
+}

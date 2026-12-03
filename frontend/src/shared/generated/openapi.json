@@ -3824,6 +3824,42 @@
         }
       }
     },
+    "/clubs/{club_id}/remove": {
+      "post": {
+        "tags": [
+          "clubs"
+        ],
+        "summary": "Remove Club Added By Mistake",
+        "description": "Admins only. Unfollows the club's Instagram account for its school and never follows it again, deletes the club's events and the club, and keeps its posts from being listed.",
+        "operationId": "remove_club_clubs__club_id__remove_post",
+        "parameters": [
+          {
+            "name": "club_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/clubs/{club_id}/counts": {
       "get": {
         "tags": [

@@ -89,6 +89,12 @@ pub async fn ingest(
     let Some(school) = schools::by_slug(pool, school_slug).await? else {
         bail!("School is not registered");
     };
+    let handles = candidate_handles(post);
+    if let Some(owner) = handles.first()
+        && removed_from_school(pool, owner, school.id).await?
+    {
+        return Ok(false);
+    }
     let caption = normalize_scraped_text(
         post.get("caption")
             .or_else(|| post.get("text"))
@@ -99,7 +105,6 @@ pub async fn ingest(
     let _running = Running::start(&token);
     let workdir = tempfile::Builder::new().prefix(WORKDIR_PREFIX).tempdir()?;
     let images = download_images(post, workdir.path(), is_instagram(source_url)).await?;
-    let handles = candidate_handles(post);
     let owner = owner_club(pool, &handles, publisher_ig, school.id).await?;
     let posted_at = posted_at(post, source_url);
     let rendered = prompt::render(&prompt::Source {
@@ -164,6 +169,23 @@ async fn already_imported(pool: &PgPool, source_url: &str) -> Result<bool> {
         .bind(shortcode.as_deref().unwrap_or(source_url))
         .fetch_one(pool)
         .await?)
+}
+
+/// An admin removed this account from the school as added by mistake
+/// (`POST /clubs/{id}/remove`), so nothing it posts is listed there.
+pub(super) async fn removed_from_school(
+    pool: &PgPool,
+    handle: &str,
+    school_id: i32,
+) -> Result<bool> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM public.instagram_follow_candidates \
+         WHERE school_id = $1 AND handle = public.club_handle_key($2) AND removed_at IS NOT NULL)",
+    )
+    .bind(school_id)
+    .bind(handle)
+    .fetch_one(pool)
+    .await?)
 }
 
 /// Owner first, then coauthors, each once, lowercased and without "@".

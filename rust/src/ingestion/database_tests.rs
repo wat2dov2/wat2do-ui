@@ -11,7 +11,7 @@ use sqlx::PgPool;
 use tokio::time::Instant;
 use uuid::Uuid;
 
-use super::agent::{ingest, link_registered_hosts};
+use super::agent::{ingest, link_registered_hosts, removed_from_school};
 use super::club_directories::queue;
 use super::fetch::GridPost;
 use super::items::Item;
@@ -1058,4 +1058,55 @@ async fn events_left_without_a_club_get_their_hosts_registered_club() {
         .await
         .unwrap();
     assert_eq!(linked, Some(club));
+}
+
+#[tokio::test]
+async fn nothing_is_listed_from_an_account_an_admin_removed_from_the_school() {
+    let Some(db) = database() else { return };
+    let (elsewhere, _) = school(&db).await;
+    let (school, slug) = school(&db).await;
+    sqlx::query(
+        "INSERT INTO public.instagram_follow_candidates (school_id, handle, source, status, removed_at) \
+         VALUES ($1, 'asme.mistake', 'crawl', 'rejected', now())",
+    )
+    .bind(school)
+    .execute(&db)
+    .await
+    .unwrap();
+    assert!(
+        removed_from_school(&db, "@ASME.Mistake", school)
+            .await
+            .unwrap()
+    );
+    // Only at the school that removed it, and only the account removed.
+    assert!(
+        !removed_from_school(&db, "asme.mistake", elsewhere)
+            .await
+            .unwrap()
+    );
+    assert!(
+        !removed_from_school(&db, "another.club", school)
+            .await
+            .unwrap()
+    );
+
+    // A queued post it owns (a collaborator's included) ends as no event, with no agent run.
+    let source = instagram_post();
+    let post = json!({
+        "url": source,
+        "ownerUsername": "asme.mistake",
+        "coauthors": [{"username": "uw.club"}],
+        "caption": "Join us for our general meeting!",
+    });
+    assert!(
+        !ingest(&db, &post, &slug, "instagram", None, false)
+            .await
+            .unwrap()
+    );
+    let listed: i64 = sqlx::query_scalar("SELECT count(*) FROM public.events WHERE school_id = $1")
+        .bind(school)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(listed, 0);
 }

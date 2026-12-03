@@ -44,6 +44,8 @@ import {
   type ClubSaveOptions,
 } from "@/features/clubs";
 import { api, type PaginatedApiResponse } from "@/shared/services/apiClient";
+import { getQueryClient } from "@/shared/lib/queryClient";
+import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";
 import type { components, operations } from "@/shared/generated/api-types";
 import { ADMIN_ITEMS_PER_PAGE } from "@/features/admin/constants";
@@ -125,6 +127,22 @@ export async function adminUpdateClub(club: Club): Promise<Club> {
 
 export async function adminDeleteClub(clubId: number): Promise<void> {
   await deleteClubAPI(clubId);
+}
+
+/**
+ * Removes a club its school should never have listed: its Instagram account is unfollowed
+ * for that school and never followed again, and the club and its events are deleted.
+ */
+export async function adminRemoveClub(clubId: number): Promise<void> {
+  await api.post<void>(`/clubs/${clubId}/remove`);
+  const queryClient = getQueryClient();
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.admin.all }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.clubs.all }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.events.all }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.instagramPublishing.followCandidates() }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.instagramPublishing.automatedFollows() }),
+  ]);
 }
 
 // ── Reported Events API ─────────────────────────────────────────────

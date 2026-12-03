@@ -27,6 +27,7 @@ import { ROUTES } from "@/shared/constants/routes";
 import { AdminSearchBar } from "@/features/admin/components/shared/AdminSearchBar";
 import { AdminEmptyState } from "@/features/admin/components/shared/AdminEmptyState";
 import { AdminDeleteDialog } from "@/features/admin/components/shared/AdminDeleteDialog";
+import { RemoveClubButton } from "@/features/admin/components/shared/RemoveClubButton";
 import { AdminTable } from "@/features/admin/components/shared/AdminTable";
 import { QP } from "@/shared/constants/queryParams";
 import { formatCardDate } from "@/shared/utils/date";
@@ -236,6 +237,7 @@ export function AdminEventsPage() {
                           >
                             {t("common.edit")}
                           </Button>
+                          {event.club_id != null && <RemoveClubButton clubId={event.club_id} />}
                           <Button
                             variant="outline"
                             size="sm"

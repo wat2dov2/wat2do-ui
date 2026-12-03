@@ -95,6 +95,8 @@ pub const NOTIFICATION_STATUS_FAILED: &str = "failed";
 
 /// `core.constants.FOLLOW_SOURCE_CRAWL`: a follow candidate the crawl found in Following lists.
 pub const FOLLOW_SOURCE_CRAWL: &str = "crawl";
+/// `core.constants.FOLLOW_SOURCE_CLUB`: a follow candidate that is one of the school's own clubs' accounts.
+pub const FOLLOW_SOURCE_CLUB: &str = "club";
 /// `core.constants.FOLLOW_SOURCE_DIRECTORY`: a follow candidate a school's official club directory lists.
 pub const FOLLOW_SOURCE_DIRECTORY: &str = "directory";
 
