@@ -1,6 +1,8 @@
 //! `wat2do-instagram`: the daily Instagram carousels' background jobs.
 //!
-//! `curate` has Claude draft every school's carousel; `publish-draft` posts
+//! `curate` has Claude draft every school's carousel; `publish-all` posts
+//! every school's ready draft for today at once each morning (the sittings then
+//! finish them); `publish-draft` posts
 //! one school's ready draft for today (the emulator worker's Claude sitting
 //! runs it when it is that school's turn, as the fallback when its post by hand
 //! fails); `prepare-draft` claims that draft and draws its slides for the
@@ -11,8 +13,8 @@
 //! draws a posted carousel's slide again after a club corrected its event and
 //! rebuilds the caption (the notification agent's `ig fix-slide`); `stats`
 //! refreshes expiring tokens and reads every account's followers and posts;
-//! `install-schedule` runs curate daily through a macOS LaunchAgent that keeps
-//! no logs.
+//! `install-schedule` runs curate and publish-all daily through macOS
+//! LaunchAgents that keep no logs (publish-all keeps its own).
 
 use std::fs::OpenOptions;
 use std::path::PathBuf;
@@ -28,7 +30,8 @@ use wat2do::instagram_publishing::meta::GRAPH_HOST;
 use wat2do::instagram_publishing::publishing::{Prepared, Publisher};
 use wat2do::instagram_publishing::selection::DraftSelection;
 use wat2do::instagram_publishing::{
-    curation, drafts, error_message, job_error, quality, schedule, stats, temp_directory, tokens,
+    curation, drafts, error_message, job_error, morning, quality, schedule, stats, temp_directory,
+    tokens,
 };
 
 #[derive(Parser)]
@@ -48,6 +51,13 @@ enum Command {
     Curate,
     /// Publish one school's ready draft for today
     PublishDraft { school: String },
+    /// Publish every school's ready draft for today through the Graph API at
+    /// once (the morning post), for the sittings to finish
+    PublishAll {
+        /// Only print which schools would post and why the others would not
+        #[arg(long)]
+        plan: bool,
+    },
     /// Claim one school's ready draft for today and draw its slides, for the
     /// sitting agent to post by hand in the Instagram app
     PrepareDraft { school: String },
@@ -170,6 +180,39 @@ async fn main() -> anyhow::Result<ExitCode> {
                 .await?;
             print_json(&outcome.to_json());
             false
+        }
+        Command::PublishAll { plan } => {
+            // Taken only while listing: a draft still being written is waited
+            // for, while each post's own claim keeps a sitting's or an admin's
+            // post of the same draft from going up twice.
+            let lock = carousel_lock().await?;
+            let ready = morning::ready_drafts(&db, Utc::now()).await?;
+            drop(lock);
+            let storage = wat2do::storage::shared()?;
+            let publisher = Publisher::new(&db, settings, storage);
+            let rests = morning::AccountRests::read();
+            let log = morning::log_path();
+            let started = Utc::now();
+            if !plan {
+                morning::append(
+                    &log,
+                    &json!({"run": "started", "at": started, "drafts": ready.len()}),
+                );
+            }
+            let lines = morning::publish_all(&publisher, ready, &rests, started, plan, &log).await;
+            let failed = lines.iter().any(|line| {
+                line["outcome"]["status"]
+                    .as_str()
+                    .is_some_and(|status| status == "failed" || status == "error")
+            });
+            if !plan {
+                morning::append(
+                    &log,
+                    &json!({"run": "finished", "at": Utc::now(), "failed": failed}),
+                );
+            }
+            print_json(&json!(lines));
+            failed
         }
         Command::PrepareDraft { school } => {
             // Like publish-draft: what happened is printed; a nonzero exit means a crash.

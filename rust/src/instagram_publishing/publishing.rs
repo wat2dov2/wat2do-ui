@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::meta::{GRAPH_HOST, MetaClient};
+use super::meta::{GRAPH_HOST, MetaClient, PublishingQuota};
 use super::rendering::{Rendered, Renderer};
 use super::{Refused, error_message, isoformat, job_error};
 use crate::api::events::model::Event;
@@ -95,6 +95,18 @@ impl<'a> Publisher<'a> {
             .map_err(job_error)?
             .row
             .status)
+    }
+
+    /// The account's API posts in Instagram's rolling window and its limit; an
+    /// account whose token cannot be used fails here, before any claim.
+    pub async fn publishing_quota(&self, account_key: &str) -> Result<PublishingQuota> {
+        let credentials =
+            load_account_credentials(self.db, &self.encryption_key, account_key, Utc::now())
+                .await
+                .map_err(job_error)?;
+        self.graph(&credentials.access_token)?
+            .publishing_quota(&credentials.instagram_user_id)
+            .await
     }
 
     /// `publish-draft`: post the school's events draft for today if it is

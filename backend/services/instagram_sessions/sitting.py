@@ -1,17 +1,18 @@
 """A sitting: one school account's whole Instagram turn, done by a Claude session.
 
-From the control box's start time each morning, every school account gets one sitting
-a day, schools with a carousel to post first, the biggest wat2do audience first (Tony
-2026-11-29: TMU, UTSC and UTSG before the rest). Claude Code takes the emulator on that
-account and does everything in one go (``instagram_sessions/sitting_prompt.md`` in the local prompts
-folder): it posts the day's carousel,
-likes and reposts it, sets its song, place and club tags, comments a GIF, shares
+The morning post (``wat2do-instagram publish-all``, Tony 2026-12-04: "post all drafts at
+9:35") puts every school's ready draft up through Instagram's API at once, and each posted
+carousel still waiting for its song brings its school's sitting forward, soonest posted
+first. From the control box's start time, just after that post, every school account
+also gets one sitting a day, schools with a carousel still to post first, the biggest
+wat2do audience first (Tony 2026-11-29: TMU, UTSC and UTSG before the rest). Claude Code
+takes the emulator on that account and does everything in one go
+(``instagram_sessions/sitting_prompt.md`` in the local prompts folder): it posts the day's
+carousel if it is still a draft, likes and reposts it, sets its song, place and club tags, comments a GIF, shares
 each event's original post to the story, posts a thank-you story when the account just
 reached a follower or like milestone, then sends the claim-link follow-ups that are
 due. Direct messages are otherwise not part of it: the notification agent
-(``notification.py``) answers each as it arrives. A carousel
-posted outside a sitting (the admin's Publish button) brings its school's sitting
-forward to do the same after the post.
+(``notification.py``) answers each as it arrives.
 
 Claude drives the emulator itself (Tony, 2026-12-02: every emulator agent "raw,
 unrestricted"): raw ``adb`` (the ``adb`` next to ``ig``, always on the emulator the worker
@@ -81,8 +82,9 @@ REPORT_SCHEMA: dict[str, Any] = {
 
 
 def due(now: datetime | None = None) -> list[str]:
-    """Schools whose sitting is due, most urgent first: a carousel posted outside a
-    sitting that still waits for its like and song, then from the start time each
+    """Schools whose sitting is due, most urgent first: a posted carousel (the morning
+    post's, or an admin's) that still waits for its like and song, soonest posted first,
+    then from the start time each
     school not yet sat today, schools with a carousel ready to post first, and within
     each the school whose wat2do account has the most followers first."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)

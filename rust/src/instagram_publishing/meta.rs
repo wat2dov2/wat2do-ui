@@ -49,6 +49,13 @@ pub struct Identity {
 }
 
 /// A new long-lived token.
+/// The account's API posts in Instagram's rolling window, and its limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PublishingQuota {
+    pub used: i64,
+    pub total: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RefreshedToken {
     pub access_token: String,
@@ -195,6 +202,29 @@ impl MetaClient {
                 Err(error) => return Err(error),
             }
         }
+    }
+
+    /// How many posts the account has published through the API in Instagram's
+    /// rolling window, and how many it may (`content_publishing_limit`).
+    pub async fn publishing_quota(&self, user_id: &str) -> Result<PublishingQuota> {
+        let payload = self
+            .get(
+                &format!("/{user_id}/content_publishing_limit"),
+                &[("fields", "quota_usage,config")],
+            )
+            .await?;
+        let entry = payload
+            .get("data")
+            .and_then(Value::as_array)
+            .and_then(|data| data.first())
+            .ok_or_else(|| anyhow!("Instagram API response did not include a quota"))?;
+        let (Some(used), Some(total)) = (
+            entry["quota_usage"].as_i64(),
+            entry["config"]["quota_total"].as_i64(),
+        ) else {
+            bail!("Instagram API response did not include a quota");
+        };
+        Ok(PublishingQuota { used, total })
     }
 
     pub async fn get_permalink(&self, media_id: &str) -> Result<String> {

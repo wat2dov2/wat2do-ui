@@ -76,6 +76,14 @@ def test_a_waiting_carousel_comes_before_the_morning_round(state):
     assert sitting.due(MORNING)[:2] == ["yorku", "carleton"]
 
 
+def test_the_morning_posts_are_finished_soonest_posted_first(state):
+    # The morning post put every ready draft up; each school's sitting finishes its
+    # carousel in the order they went up, before any school without one.
+    state["waiting"] = ["utsc", "tmu", "uwaterloo"]
+    state["followers"] = {"tmu": 194, "utsc": 153, "uwaterloo": 65, "yorku": 120}
+    assert sitting.due(MORNING)[:4] == ["utsc", "tmu", "uwaterloo", "yorku"]
+
+
 def test_no_sitting_outside_action_hours(state):
     state["waiting"] = ["uwo"]
     assert sitting.due(MORNING.replace(hour=sitting.EMULATOR.action_end_hour)) == []

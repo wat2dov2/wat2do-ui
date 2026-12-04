@@ -1131,3 +1131,119 @@ async fn stats_record_the_day_and_replace_the_newest_posts() {
         "Instagram profile identity does not match the stored account"
     );
 }
+
+/// Resting schools, by slug.
+struct RestingSchools(Vec<String>);
+
+impl super::morning::Rests for RestingSchools {
+    fn rest(&self, school: &str, _: &str, _: DateTime<Utc>) -> Option<String> {
+        self.0
+            .iter()
+            .any(|resting| resting == school)
+            .then(|| "a checkpoint".to_owned())
+    }
+}
+
+#[tokio::test]
+async fn the_morning_post_puts_up_every_ready_draft_once() {
+    let Some(db) = database() else { return };
+    let day = unique_day();
+    let mut schools = Vec::new();
+    for _ in 0..4 {
+        let (school, slug) = school(&db).await;
+        connect(&db, school, &slug, Duration::days(30)).await;
+        let mut ids = Vec::new();
+        fill_to_minimum(&db, school, &mut ids).await;
+        schools.push((school, slug, ids));
+    }
+    // A thin draft, a resting account and a hidden school are left out.
+    let [ready, thin, resting, hidden] = &schools[..] else {
+        unreachable!()
+    };
+    let ready_draft = batch(&db, ready.0, &ready.1, day, "ready_for_review", &ready.2).await;
+    let thin_draft = batch(&db, thin.0, &thin.1, day, "ready_for_review", &thin.2[..1]).await;
+    let resting_draft = batch(
+        &db,
+        resting.0,
+        &resting.1,
+        day,
+        "ready_for_review",
+        &resting.2,
+    )
+    .await;
+    let hidden_draft = batch(&db, hidden.0, &hidden.1, day, "ready_for_review", &hidden.2).await;
+    sqlx::query("UPDATE public.schools SET hidden = true WHERE id = $1")
+        .bind(hidden.0)
+        .execute(&db)
+        .await
+        .unwrap();
+
+    let user_id = account_user_id(&db, &ready.1).await;
+    let image = jpeg();
+    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+    let graph = serve(move |request| {
+        if request.target.contains("/content_publishing_limit") {
+            return json_reply(
+                json!({"data": [{"quota_usage": 1, "config": {"quota_total": 50}}]}),
+            );
+        }
+        graph_reply(request, &user_id)
+    })
+    .await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
+    let rests = RestingSchools(vec![resting.1.clone()]);
+    let log = std::env::temp_dir().join(format!("publish-all-{}.jsonl", Uuid::new_v4()));
+
+    let drafts = super::morning::ready_drafts(&db, during(day))
+        .await
+        .unwrap();
+    let listed: Vec<Uuid> = drafts.iter().map(|draft| draft.batch_id).collect();
+    assert!(!listed.contains(&hidden_draft));
+    assert_eq!(listed.len(), 3);
+    // The plan posts nothing.
+    let plan =
+        super::morning::publish_all(&publisher, drafts.clone(), &rests, during(day), true, &log)
+            .await;
+    let verdict = |lines: &[Value], batch: Uuid| {
+        lines
+            .iter()
+            .find(|line| line["batch_id"] == json!(batch))
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(verdict(&plan, ready_draft)["plan"], "post");
+    assert_eq!(verdict(&plan, thin_draft)["plan"], "skip");
+    assert_eq!(
+        verdict(&plan, resting_draft)["reason"],
+        "the account rests: a checkpoint"
+    );
+    assert_eq!(batch_status(&db, ready_draft).await, "ready_for_review");
+
+    let lines =
+        super::morning::publish_all(&publisher, drafts, &rests, during(day), false, &log).await;
+    assert_eq!(
+        verdict(&lines, ready_draft)["outcome"]["status"],
+        "published"
+    );
+    assert_eq!(batch_status(&db, ready_draft).await, "published");
+    for draft in [thin_draft, resting_draft, hidden_draft] {
+        assert_eq!(batch_status(&db, draft).await, "ready_for_review");
+    }
+    assert_eq!(std::fs::read_to_string(&log).unwrap().lines().count(), 3);
+    // Posted, it is no draft anymore: the next run finds nothing of it to post.
+    let again = super::morning::ready_drafts(&db, during(day))
+        .await
+        .unwrap();
+    assert!(again.iter().all(|draft| draft.batch_id != ready_draft));
+    assert_eq!(
+        graph
+            .recorded()
+            .iter()
+            .filter(|request| request.target.ends_with("/media_publish"))
+            .count(),
+        1
+    );
+    let _ = std::fs::remove_file(log);
+}

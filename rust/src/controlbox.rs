@@ -433,6 +433,13 @@ pub struct InstagramPublishing {
     pub curation_poster_pixels: u32,
     pub curation_hours: Vec<u32>,
     pub curation_minute: u32,
+    /// The morning post (`publish-all`) puts every school's ready draft up
+    /// through the Graph API at this Toronto time, this many at a time, each
+    /// started this many seconds after the last.
+    pub publish_hour: u32,
+    pub publish_minute: u32,
+    pub publish_parallel_posts: usize,
+    pub publish_start_spacing_seconds: f64,
     /// The agent that checks each saved draft against the promotion rules.
     pub draft_audit_model: String,
     pub draft_audit_timeout_seconds: f64,

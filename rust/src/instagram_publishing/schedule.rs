@@ -1,8 +1,7 @@
-//! The carousel LaunchAgent: `curate` at each of the control box's
-//! `curation_hours` (Python's `generate_instagram_posts.py install-schedule`).
-//! Installing it also removes the 9:35 `publish` agent earlier releases
-//! installed, since the emulator worker's Claude sitting now posts each
-//! school's carousel (`publish-draft`).
+//! The carousel LaunchAgents: `curate` at each of the control box's
+//! `curation_hours`, and the morning post (`publish-all`, `morning.rs`) at
+//! `publish_hour`:`publish_minute`, which puts every school's ready draft up
+//! at once for the sittings to finish.
 //!
 //! It runs `cargo run --release` against the checkout this binary was built
 //! from, as the ingestion agents do, so a moved runtime checkout runs its own
@@ -11,18 +10,17 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 use crate::host::RealHost;
 use crate::launch_agents::{
     Launchctl, Plist, agent_path, claude_code_path, home, install_launch_agent,
-    remove_launch_agent, repository_directory,
+    repository_directory,
 };
 
 pub const CURATE_LABEL: &str = "io.wat2do.instagram.curate";
-/// The 9:35 publish agent earlier releases installed.
-const RETIRED_PUBLISH_LABEL: &str = "io.wat2do.instagram.publish";
+pub const PUBLISH_LABEL: &str = "io.wat2do.instagram.publish";
 
 /// One scheduled `wat2do-instagram` subcommand and its daily times.
 pub struct Job {
@@ -31,17 +29,24 @@ pub struct Job {
     pub times: Vec<(u32, u32)>,
 }
 
-pub fn jobs() -> [Job; 1] {
+pub fn jobs() -> [Job; 2] {
     let control = &*INSTAGRAM_PUBLISHING;
-    [Job {
-        label: CURATE_LABEL,
-        command: "curate",
-        times: control
-            .curation_hours
-            .iter()
-            .map(|hour| (*hour, control.curation_minute))
-            .collect(),
-    }]
+    [
+        Job {
+            label: CURATE_LABEL,
+            command: "curate",
+            times: control
+                .curation_hours
+                .iter()
+                .map(|hour| (*hour, control.curation_minute))
+                .collect(),
+        },
+        Job {
+            label: PUBLISH_LABEL,
+            command: "publish-all",
+            times: vec![(control.publish_hour, control.publish_minute)],
+        },
+    ]
 }
 
 pub fn launch_agent_payload(job: &Job) -> Plist {
@@ -102,8 +107,7 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
     ]))
 }
 
-/// Install each job's LaunchAgent, replacing the loaded one, then remove the
-/// retired publish agent if it is still there.
+/// Install each job's LaunchAgent, replacing the loaded one.
 pub fn install_schedule(launchctl: &Launchctl) -> Result<()> {
     for job in jobs() {
         // An interrupt between agents leaves the next one as it was.
@@ -115,16 +119,6 @@ pub fn install_schedule(launchctl: &Launchctl) -> Result<()> {
             launchctl,
         )?;
         println!("Installed {}", job.label);
-    }
-    launchctl.check_interrupted()?;
-    let removed = remove_launch_agent(
-        &agent_path(RETIRED_PUBLISH_LABEL),
-        RETIRED_PUBLISH_LABEL,
-        launchctl,
-    )
-    .with_context(|| format!("could not remove {RETIRED_PUBLISH_LABEL}"))?;
-    if removed {
-        println!("Removed {RETIRED_PUBLISH_LABEL}");
     }
     Ok(())
 }
@@ -168,7 +162,7 @@ mod tests {
     #[test]
     fn curate_runs_through_the_day_without_logs() {
         // test_launch_agent_runs_curate_daily_without_logs
-        let [curate] = jobs();
+        let [curate, _] = jobs();
         let payload = launch_agent_payload(&curate);
         let payload = entries(&payload);
         assert_eq!(payload["Label"], Plist::from("io.wat2do.instagram.curate"));
@@ -194,5 +188,18 @@ mod tests {
                     .into_owned()
             )
         );
+    }
+
+    #[test]
+    fn every_ready_draft_goes_up_at_the_publish_time() {
+        let [_, publish] = jobs();
+        let payload = launch_agent_payload(&publish);
+        let payload = entries(&payload);
+        assert_eq!(payload["Label"], Plist::from("io.wat2do.instagram.publish"));
+        assert_eq!(payload["StartCalendarInterval"], times(&[(9, 35)]));
+        let Plist::Array(arguments) = &payload["ProgramArguments"] else {
+            panic!("no arguments");
+        };
+        assert_eq!(arguments.last(), Some(&Plist::from("publish-all")));
     }
 }

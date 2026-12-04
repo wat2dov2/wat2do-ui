@@ -15,6 +15,7 @@ pub mod curation;
 pub mod details;
 pub mod drafts;
 pub mod meta;
+pub mod morning;
 pub mod posters;
 pub mod publishing;
 pub mod quality;

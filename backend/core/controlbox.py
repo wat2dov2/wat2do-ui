@@ -634,6 +634,14 @@ class InstagramPublishingControl(_ControlModel):
     # Later runs draft only schools still missing today's draft, so one failed run is retried.
     curation_hours: tuple[Annotated[int, Field(ge=0, le=23)], ...] = Field(min_length=1)
     curation_minute: int = Field(ge=0, le=59)
+    # The morning post (wat2do-instagram publish-all) puts every school's ready draft up
+    # through the Graph API at this Toronto time (Tony, 2026-12-04: "post all drafts at
+    # 9:35"), this many at a time, each started this many seconds after the last; the
+    # sittings then only finish each posted carousel.
+    publish_hour: int = Field(ge=0, le=23)
+    publish_minute: int = Field(ge=0, le=59)
+    publish_parallel_posts: int = Field(ge=1, le=16)
+    publish_start_spacing_seconds: float = Field(ge=0, le=120)
     # Right after curation saves a draft, a second agent checks every slide against the
     # promotion rules and takes off any that fails them before a sitting can post it.
     draft_audit_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
@@ -1591,8 +1599,9 @@ class InstagramDmsControl(_ControlModel):
 
 
 class InstagramSessionsControl(_ControlModel):
-    # Each school account's daily sitting starts from this Toronto time, after the
-    # morning's first curation run has drafted its carousel.
+    # Each school account's daily sitting starts from this Toronto time, after the morning
+    # post (instagram_publishing.json publish_hour:publish_minute) has put the day's drafts
+    # up; a posted carousel brings its school's sitting forward whatever the time.
     start_hour: int = Field(ge=0, le=23)
     start_minute: int = Field(ge=0, le=59)
     # The Claude model that runs a sitting, and the Claude Code login it runs on, kept
