@@ -100,6 +100,8 @@ openai==3.16.2
     # via -r requirements.txt
 openpyxl==3.1.5
     # via -r requirements.txt
+opentelemetry-api==1.45.3
+    # via -r requirements.txt
 packaging==26.3
     # via
     #   deprecation
@@ -172,6 +174,7 @@ typing-extensions==4.16.0
     #   httpx2
     #   icalendar
     #   openai
+    #   opentelemetry-api
     #   pydantic
     #   pydantic-core
     #   pytest-asyncio
