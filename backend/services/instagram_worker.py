@@ -18,6 +18,10 @@ its profiles keep failing; switches failing in a row restart the emulator, whose
 Android stalls after long uptimes. A visit that fails outright, such as while the
 emulator restarts, is tried again after a short wait, so the worker itself never stops.
 
+In the evening, once no sitting is due, each school account's Instagram Account Status is
+read once a day (``instagram_sessions/status_pass.py``), one account a visit, before
+that account's follows.
+
 The same process runs the follow crawl in its own thread (``crawl.run_forever``). It
 never touches the emulator: the Brave worker reads the Following lists, and the
 accounts it finds are scored in the background, one scoring run at a time.
@@ -57,7 +61,7 @@ from services.instagram_emulator.device import (
     reclaim_due,
 )
 from services.instagram_follow import candidates, crawl, follows, scoring
-from services.instagram_sessions import notification, sitting
+from services.instagram_sessions import notification, sitting, status_pass
 
 log = logging.getLogger(__name__)
 FOLLOW = controlbox.instagram_follow
@@ -204,7 +208,10 @@ def visit_next(device: EmulatorDevice, now: datetime | None = None) -> bool:
         if _switch_rested_until.get(school, moment) <= moment
     ]
 
-    tiers: list[Callable[[], list[str]]] = [lambda: _sittings_due(moment)]
+    tiers: list[Callable[[], list[str]]] = [
+        lambda: _sittings_due(moment),
+        lambda: _in_order(order, status_pass.due(moment)),
+    ]
     if following:
         tiers.append(
             lambda: [
@@ -242,6 +249,8 @@ def visit(
         # Another account's sitting comes before anything else here.
         if sittings:
             return
+        if school in status_pass.due(now):
+            _step(f"account status {school}", lambda: status_pass.run(device, school, now))
         interrupt = _Interrupt()
         if following and _follows_rested_until.get(school, now) <= now:
             limit = CONTROL.follows_per_visit
@@ -263,6 +272,12 @@ def visit(
             if visits and not interrupt.seen and _follows_stuck(visits):
                 # The next try waits instead of looping here.
                 _follows_rested_until[school] = now + timedelta(seconds=FOLLOW.rest_seconds)
+
+
+def _in_order(order: list[str], schools: list[str]) -> list[str]:
+    """The schools in the visit order, so reads go one Android user at a time."""
+    wanted = set(schools)
+    return [school for school in order if school in wanted]
 
 
 def _follows_stuck(visits: list[object]) -> bool:

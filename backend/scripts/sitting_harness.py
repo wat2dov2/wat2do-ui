@@ -23,9 +23,13 @@ production sitting reads) has it.
 3. Checks: the post is opened on the emulator and every step is checked from what the
    screen shows (song and place in the post's header, the like, the repost, the GIF
    comment, the club tags, our story), each with its screenshot and the elements read;
-   the database row, the sitting's report, the Account Status it read and stored last
-   (``ig account-status``), every move's timing and error and the Claude run's denied
-   tool calls complete the checklist.
+   the database row, the sitting's report, every move's timing and error and the Claude
+   run's denied tool calls complete the checklist. The test account's story shares its
+   stand-in posts (``hidden_school_accounts`` ``story_posts``), never a real club's.
+4. Account Status: still under the lock, the worker's evening read
+   (``status_pass.run``) reads and stores the test account's Account Status, which the
+   sitting itself no longer reads.
+5. Timings: the sitting's minutes, and the story phase's minutes in all and per story.
 
 The report folder (``~/.local/state/wat2do/agent-tests/sitting-<time>/``) holds
 ``report.json``, ``report.html``, every screenshot of the check, and a copy of the
@@ -71,7 +75,8 @@ from services.instagram_emulator.device import (  # noqa: E402
     Node,
     exclusive,
 )
-from services.instagram_sessions import moves, sitting  # noqa: E402
+from services.instagram_publishing import stories  # noqa: E402
+from services.instagram_sessions import moves, sitting, status_pass  # noqa: E402
 from services.instagram_sessions.notification import waiting_for_emulator  # noqa: E402
 
 TEST_SCHOOL = "testu"
@@ -146,10 +151,13 @@ def main() -> int:
         result["screen_checks"] = check_on_screen(
             device, school, user, folder, (newest_batch(school) or {}).get("permalink")
         )
+        if not args.verify_only:
+            result["status_read"] = status_pass.run(device, school)
         device.release_screen()
     result["batch"] = newest_batch(school)
     result["account_status"] = stored_account_status(school, started, folder)
     result["moves"] = moves_since(school, started)
+    result["timings"] = timings(result)
     result["claude_runs"] = claude_runs_since(started)
     result["run_folder"] = copy_run_folder(started, folder)
     result["public_post"] = public_post((result["batch"] or {}).get("permalink"))
@@ -159,6 +167,7 @@ def main() -> int:
     failed = [check for check in result["checks"] if check["ok"] is False]
     for check in result["checks"]:
         print(f"{_verdict(check['ok'])}  {check['name']}: {check['detail']}")
+    print(f"timings: {json.dumps(result['timings'])}")
     print(f"\n{len(result['checks']) - len(failed)}/{len(result['checks'])} passed. {folder}")
     return 1 if failed else 0
 
@@ -418,6 +427,39 @@ def copy_run_folder(started: datetime, folder: Path) -> str | None:
     return str(newest)
 
 
+# --- timings -------------------------------------------------------------------------
+
+
+def timings(result: dict[str, Any]) -> dict[str, Any]:
+    """The sitting's minutes (lock taken to the sitting's end, the draft's post through the
+    composer included), and the story phase's: from ``ig record stories --started`` to the
+    ``ig record stories --shared`` after the last share, in all and per story shared."""
+
+    def minutes(start: str | None, end: str | None) -> float | None:
+        if not start or not end:
+            return None
+        delta = datetime.fromisoformat(end) - datetime.fromisoformat(start)
+        return round(delta.total_seconds() / 60, 2)
+
+    recorded = [
+        (move, move.get("result") or {})
+        for move in result.get("moves", [])
+        if move.get("move") == "record" and move.get("ok")
+    ]
+    started = next((m for m, r in recorded if r.get("recorded") == "stories started"), None)
+    done = next(
+        (r | {"ended": m["ended"]} for m, r in recorded if r.get("recorded") == "stories"), None
+    )
+    story_minutes = minutes((started or {}).get("started"), (done or {}).get("ended"))
+    shared = int((done or {}).get("shared") or 0)
+    return {
+        "sitting_minutes": minutes(result.get("lock_held_at"), result.get("sitting_ended_at")),
+        "stories_minutes": story_minutes,
+        "stories_shared": shared,
+        "minutes_per_story": round(story_minutes / shared, 2) if story_minutes and shared else None,
+    }
+
+
 # --- the checklist -------------------------------------------------------------------
 
 
@@ -489,45 +531,65 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _account_status_check(school: str, result: dict[str, Any]) -> tuple[str, bool, str]:
-    """The sitting's last step reads the account's Account Status and stores it (Tony,
-    2026-12-03): its move succeeded and today's row was written during this sitting, with
-    every area read and the account's own name."""
-    read = [move for move in result.get("moves", []) if move.get("move") == "account-status"]
+    """The sitting no longer reads the Account Status (2026-12-04): the worker's evening
+    pass does (``status_pass``). Its read on the test account succeeded and stored a row
+    during this test, with every area read and the account's own name, and the sitting
+    itself ran no ``ig account-status``."""
+    reads = [move for move in result.get("moves", []) if move.get("move") == "account-status"]
+    by_pass = [move for move in reads if move.get("by") == "status pass"]
+    by_sitting = [move for move in reads if move.get("by") != "status pass"]
     row = result.get("account_status") or {}
     items = row.get("items") or []
     ok = (
-        bool(read)
-        and all(move.get("ok") for move in read)
+        len(by_pass) == 1
+        and bool(by_pass[0].get("ok"))
+        and not by_sitting
         and bool(row.get("fresh"))
         and row.get("account") == school_account_username(school)
         and row.get("status") in ("clear", "restricted", "unknown")
         and bool(items)
     )
     detail = (
-        f"{len(read)} ig account-status moves ({[m.get('ok') for m in read]}); stored "
-        f"{row.get('status')!r} at {row.get('checked_at')} ({row.get('headline')!r}; "
+        f"evening pass reads {[m.get('ok') for m in by_pass]}, sitting reads {len(by_sitting)}; "
+        f"stored {row.get('status')!r} at {row.get('checked_at')} ({row.get('headline')!r}; "
         f"{[(item.get('name'), item.get('state')) for item in items]})"
     )
-    return ("account status read and stored", ok, detail)
+    return ("account status read by the evening pass, not the sitting", ok, detail)
 
 
 def _story_check(
     school: str, batch: dict[str, Any], story: dict[str, Any], moves: list[dict[str, Any]]
 ) -> tuple[str, bool | None, str]:
-    """A school's events go to its story; the test school shares none: its carousels
-    reuse real clubs' events, which must never be shared from the test account (Tony,
-    2026-12-02), so any story share there fails the test."""
+    """A school's events go to its story. The test school's carousels reuse real clubs'
+    events, which must never be shared from the test account (Tony, 2026-12-02), so it
+    shares only its stand-in posts (``story_posts``, Instagram's own) and every one of
+    them must have gone up; with none configured, any share fails the test."""
     shares = [
         move.get("result") or {}
         for move in moves
         if move.get("move") in ("record", "stories")
         and (move.get("result") or {}).get("recorded", "").startswith("stories")
     ]
-    if school in controlbox.instagram_emulator.hidden_school_accounts:
+    hidden = controlbox.instagram_emulator.hidden_school_accounts.get(school)
+    if hidden is not None and not hidden.story_posts:
         return (
             "no story shared on the test account",
             not shares and batch.get("story_status") != "posted",
             f"story_status {batch.get('story_status')}, story records {shares}",
+        )
+    if hidden is not None:
+        planned = stories.original_posts(batch["id"]) if batch.get("id") else []
+        done = [share for share in shares if share.get("recorded") == "stories"]
+        return (
+            "story: only the test account's stand-in posts, all shared",
+            planned == list(hidden.story_posts)
+            and batch.get("story_status") == "posted"
+            and not batch.get("story_error")
+            and len(done) == 1
+            and done[0].get("shared") == done[0].get("of") == len(hidden.story_posts)
+            and bool(story.get("texts")),
+            f"planned {planned}; story_status {batch.get('story_status')} "
+            f"({batch.get('story_error')!r}); story records {shares}",
         )
     return (
         "story",

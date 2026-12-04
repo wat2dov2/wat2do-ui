@@ -139,3 +139,22 @@ def test_the_test_account_never_shares_a_real_clubs_event(database, shared):
     assert stories.original_posts("batch-1") == []
     assert stories.share(_Device(), "testu", "batch-1").shared == 0
     assert shared == []
+
+
+def test_the_test_account_shares_only_its_stand_in_posts(database, shared, monkeypatch):
+    # Instagram's own posts stand in for the events, so the story steps are still tested.
+    stand_ins = ("https://www.instagram.com/p/AAA/", "https://www.instagram.com/p/BBB/")
+    account = stories.EMULATOR.hidden_school_accounts["testu"].model_copy(
+        update={"story_posts": stand_ins}
+    )
+    emulator = stories.EMULATOR.model_copy(update={"hidden_school_accounts": {"testu": account}})
+    monkeypatch.setattr(stories, "EMULATOR", emulator)
+    database.tables["instagram_publish_batches"] = [
+        {"id": "batch-1", "school": {"slug": "testu", "hidden": True}}
+    ]
+    assert stories.hidden_school_story_posts("batch-1") == stand_ins
+    assert stories.original_posts("batch-1") == list(stand_ins)
+    database.tables["instagram_publish_batches"] = [
+        {"id": "batch-1", "school": {"slug": "uwo", "hidden": False}}
+    ]
+    assert stories.hidden_school_story_posts("batch-1") is None

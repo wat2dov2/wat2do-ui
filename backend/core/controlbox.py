@@ -1634,6 +1634,12 @@ class InstagramSessionsControl(_ControlModel):
     # long after the last check and the stats run it reads: a crossing found later may
     # be days old, and is only recorded.
     milestone_window_hours: int = Field(ge=1, le=72)
+    # Each school account's Account Status (``instagram_sessions/account_status.py``) is
+    # read once a day by the worker, outside the morning's sittings: from this Toronto
+    # hour to the emulator's action_end_hour, an account not read since this hour today
+    # is due, and a read that failed waits this long before it is tried again.
+    account_status_start_hour: int = Field(ge=0, le=23)
+    account_status_retry_minutes: int = Field(ge=5, le=720)
 
 
 class HiddenSchoolAccountControl(_ControlModel):
@@ -1643,6 +1649,13 @@ class HiddenSchoolAccountControl(_ControlModel):
     username: str = Field(pattern=r"^[a-z0-9._]{1,30}$")
     # The Instagram place a test sitting tags, since the test school's own name has none.
     place: str | None = Field(default=None, min_length=1, max_length=100)
+    # Posts a test sitting shares to its story in place of its carousel's events, whose
+    # real clubs must never be shared from a test account (Tony, 2026-12-02): public posts
+    # of no club (Instagram's own account), so the story steps are tested all the same.
+    # None given: a test sitting shares nothing to its story.
+    story_posts: tuple[
+        Annotated[str, Field(pattern=r"^https://www\.instagram\.com/p/[A-Za-z0-9_-]+/$")], ...
+    ] = ()
 
 
 class InstagramEmulatorControl(_ControlModel):

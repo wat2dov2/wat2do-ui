@@ -66,7 +66,12 @@
     "testu": {
       "android_user": 12,
       "username": "angrygooseinuw",
-      "place": "University of Waterloo"
+      "place": "University of Waterloo",
+      "story_posts": [
+        "https://www.instagram.com/p/DgdB5BjNPp0/",
+        "https://www.instagram.com/p/DgIxT9JG6no/",
+        "https://www.instagram.com/p/Df75lxnmIrF/"
+      ]
     }
   },
   "adb_timeout_seconds": 30,

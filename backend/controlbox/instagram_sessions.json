@@ -12,6 +12,8 @@
   "move_timeout_minutes": 10,
   "milestone_minimum_likes": 10,
   "milestone_window_hours": 28,
+  "account_status_start_hour": 18,
+  "account_status_retry_minutes": 60,
   "sweep_model": "claude-sonnet-5-5",
   "sweep_timeout_minutes": 60,
   "sweep_max_turns": 300,

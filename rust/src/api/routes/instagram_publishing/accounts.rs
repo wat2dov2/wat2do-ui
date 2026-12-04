@@ -4,8 +4,8 @@
 //! (`wat2do-instagram stats`, `crate::instagram_publishing::stats`) writes these tables.
 //! Each account also carries when its school last received an Instagram
 //! notification, so the dashboard can flag a phone that stopped sending them,
-//! and what its Account Status screen showed at its newest daily sitting
-//! (`instagram_account_status`, written by the sitting's `ig account-status`),
+//! and what its Account Status screen showed at its newest daily read
+//! (`instagram_account_status`, written by the emulator worker's evening pass),
 //! so a restricted account stands out.
 
 use std::collections::HashMap;

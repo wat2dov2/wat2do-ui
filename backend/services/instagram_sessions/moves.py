@@ -242,11 +242,12 @@ def _plan(
     GIF) and ``story_due``."""
     if batch is None:
         return None
-    # The test account (a hidden school) never shares real clubs' events to its story.
+    # The test account (a hidden school) never shares real clubs' events to its story,
+    # only its stand-in posts when it has some.
     story_due = (
         story is not None
         and story["id"] == batch["id"]
-        and not stories.hidden_school_batch(batch["id"])
+        and stories.hidden_school_story_posts(batch["id"]) != ()
     )
     plan: dict[str, Any] = {
         "batch_id": batch["id"],
@@ -502,20 +503,30 @@ def milestone_story(device: EmulatorDevice, args: argparse.Namespace) -> dict[st
 
 
 def account_status(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Read the account's Account Status (Settings and activity > Account Status) and keep
-    it as today's row of ``instagram_account_status``, so a restricted account shows on
-    the admin's social dashboard and in the watchdog (Tony, 2026-12-03). Only opens and
-    reads; the app is left on the home feed. Its screen is kept in ``ACCOUNT_STATUS_DIR``."""
-    account = school_account_username(school())
-    seen = read_account_status(device, user(), account)
+    """Read the account's Account Status and store it (``store_account_status``). The
+    worker's night pass (``status_pass.py``) reads every account once a day; this move is
+    for reading one by hand."""
+    return store_account_status(device, school(), user(), _school_id())
+
+
+def store_account_status(
+    device: EmulatorDevice, slug: str, android_user_id: int, school_id: int
+) -> dict[str, Any]:
+    """Read the school account's Account Status (Settings and activity > Account Status)
+    and keep it as today's row of ``instagram_account_status``, so a restricted account
+    shows on the admin's social dashboard and in the watchdog (Tony, 2026-12-03). Only
+    opens and reads; the app is left on the home feed. Its screen is kept in
+    ``ACCOUNT_STATUS_DIR``. The app must already be on the school's account."""
+    account = school_account_username(slug)
+    seen = read_account_status(device, android_user_id, account)
     checked = datetime.now(timezone.utc)
     folder = ACCOUNT_STATUS_DIR / _today()
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{school()}.png").write_bytes(seen.screenshot)
+    (folder / f"{slug}.png").write_bytes(seen.screenshot)
     items = [{"name": item.name, "state": item.state} for item in seen.items]
     get_sb().table(INSTAGRAM_ACCOUNT_STATUS).upsert(
         {
-            "school_id": _school_id(),
+            "school_id": school_id,
             "account": account,
             "checked_on": _today(),
             "checked_at": checked.isoformat(),
@@ -530,7 +541,7 @@ def account_status(device: EmulatorDevice, _args: argparse.Namespace) -> dict[st
         "status": seen.status,
         "headline": seen.headline,
         "items": items,
-        "screenshot": str(folder / f"{school()}.png"),
+        "screenshot": str(folder / f"{slug}.png"),
     }
 
 
@@ -1501,7 +1512,8 @@ def _story_started_carousel() -> dict[str, Any] | None:
     return rows[0] if rows else None
 
 
-def _log(entry: dict[str, Any]) -> None:
+def log_move(entry: dict[str, Any]) -> None:
+    """Append one move's line to the day's sitting log."""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     path = LOG_DIR / f"{_today()}.jsonl"
     with path.open("a") as handle:
@@ -1681,7 +1693,7 @@ def main(argv: list[str] | None = None) -> int:
     entry["ended"] = datetime.now(timezone.utc).isoformat()
     if args.move in _LOGGED_RESULTS:
         entry["result"] = {k: v for k, v in result.items() if k not in ("messages",)}
-    _log(entry)
+    log_move(entry)
     print(json.dumps(result, ensure_ascii=False, default=str))
     return code
 

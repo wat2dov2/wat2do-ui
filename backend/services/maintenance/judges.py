@@ -542,8 +542,9 @@ def graph_tokens(reading: dict[str, Any], _control: MaintenanceControl) -> Check
 
 
 def account_status(reading: dict[str, Any], control: MaintenanceControl) -> Check:
-    """What each school account's Account Status screen showed at its newest sitting
-    (Tony, 2026-12-03: know every day whether Instagram restricts an account). Red when
+    """What each school account's Account Status screen showed at its newest read, the
+    worker's evening pass (Tony, 2026-12-03: know every day whether Instagram restricts an
+    account). Red when
     Instagram shows a warning on any area; yellow when a read could not tell, or an
     account has not been read within `account_status_max_age_hours`. Only a person can
     appeal a restriction, so this never starts the agent early."""

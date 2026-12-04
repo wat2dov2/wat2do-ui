@@ -100,11 +100,13 @@ def featured_sticker(language: str) -> Path:
 
 def original_posts(batch_id: str) -> list[str]:
     """Each event slide's original Instagram post, in slide order, as the exact link the
-    app opens; events with no post (from a school directory, say) are left out. None for
-    a hidden school's carousel: the test account never shares a real club's event to its
-    story (Tony, 2026-12-02)."""
-    if hidden_school_batch(batch_id):
-        return []
+    app opens; events with no post (from a school directory, say) are left out. A hidden
+    school's carousel gets its test account's stand-in posts instead (``story_posts``,
+    none by default): the test account never shares a real club's event to its story
+    (Tony, 2026-12-02)."""
+    hidden = hidden_school_story_posts(batch_id)
+    if hidden is not None:
+        return list(hidden)
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_ITEMS)
@@ -125,17 +127,34 @@ def original_posts(batch_id: str) -> list[str]:
 
 def hidden_school_batch(batch_id: str) -> bool:
     """Whether the carousel belongs to a hidden school (the agent tests' testu), whose
-    carousels reuse real clubs' slides: nobody is tagged and nothing is shared from it."""
+    carousels reuse real clubs' slides: nobody is tagged and no event is shared from it."""
+    return _hidden_school(batch_id) is not None
+
+
+def hidden_school_story_posts(batch_id: str) -> tuple[str, ...] | None:
+    """None for a school's own carousel; for a hidden school's, the posts its test
+    account shares to the story instead of the events (``story_posts``, maybe none)."""
+    slug = _hidden_school(batch_id)
+    if slug is None:
+        return None
+    account = EMULATOR.hidden_school_accounts.get(slug)
+    return account.story_posts if account is not None else ()
+
+
+def _hidden_school(batch_id: str) -> str | None:
+    """The slug of the carousel's school when that school is hidden, else None."""
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
-        .select("school:schools(hidden)")
+        .select("school:schools(slug,hidden)")
         .eq("id", str(batch_id))
         .limit(1)
         .execute()
     ).data or []
     school = rows[0].get("school") if rows else None
-    return isinstance(school, dict) and bool(school.get("hidden"))
+    if isinstance(school, dict) and school.get("hidden"):
+        return str(school.get("slug") or "")
+    return None
 
 
 def record(batch_id: str, status: str, error: str | None) -> None:

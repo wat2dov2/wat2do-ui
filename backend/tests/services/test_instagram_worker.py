@@ -70,6 +70,7 @@ def due(monkeypatch, tmp_path):
         unfollows=set(),
         follows=set(),
         reclaim=False,
+        statuses=[],
         done=[],
     )
     monkeypatch.setattr(worker, "exclusive", nullcontext)
@@ -83,6 +84,12 @@ def due(monkeypatch, tmp_path):
         worker.sitting, "run", lambda device, school, now: state.done.append(("sitting", school))
     )
     monkeypatch.setattr(worker, "reclaim_due", lambda: state.reclaim)
+    monkeypatch.setattr(worker.status_pass, "due", lambda now=None: list(state.statuses))
+    monkeypatch.setattr(
+        worker.status_pass,
+        "run",
+        lambda device, school, now=None: state.done.append(("account status", school)),
+    )
     monkeypatch.setattr(worker.follows, "follows_due", lambda school: school in state.follows)
     monkeypatch.setattr(worker.follows, "unfollows_due", lambda school: school in state.unfollows)
 
@@ -279,6 +286,32 @@ def test_follows_whose_profiles_keep_failing_rest_even_after_some_went_through(d
     later = DAY + timedelta(seconds=worker.FOLLOW.rest_seconds)
     assert worker.visit_next(device, later)
     assert tried == ["sfu", "sfu"]
+
+
+def test_an_account_status_read_due_comes_before_follows_and_runs_once_a_visit(due, monkeypatch):
+    monkeypatch.setattr(worker, "_visit_order", lambda current_user: ["uwo", "ubc", "utm"])
+    due.statuses = ["utm", "ubc"]
+    due.follows = {"uwo", "ubc"}
+    device = _Device()
+    assert worker.visit_next(device, DAY)
+    # The visit order picks the account (one Android user at a time), then its follows.
+    assert device.accounts == ["wat2do.ubc"]
+    assert due.done == [("account status", "ubc"), ("follows", "ubc")]
+
+
+def test_no_account_status_read_while_a_sitting_is_due(due):
+    due.sittings = ["uwo"]
+    due.statuses = ["uwo", "ubc"]
+    assert worker.visit_next(_Device(), DAY)
+    assert due.done == [("sitting", "uwo")]
+
+
+def test_a_sitting_due_elsewhere_stops_an_account_status_visit(due):
+    due.statuses = ["ubc"]
+    device = _Device()
+    due.sittings = ["uwo"]
+    worker.visit(device, "ubc", following=True, now=DAY)
+    assert due.done == []
 
 
 def test_while_a_sitting_is_due_no_other_work_is_looked_up(due, monkeypatch):
