@@ -4,13 +4,14 @@
   "accounts_per_run": 40,
   "dispatches_per_account": 8,
   "thread_repeat_hours": 4,
-  "pending_hours": 20,
+  "pending_hours": 11,
   "comment_remember_days": 14,
   "recent_lookback_hours": 24,
   "recent_opens_per_account": 20,
   "launch_agent_timeout_seconds": 30,
   "schedule_hours": [
-    11
+    9,
+    21
   ],
   "sweep_mode": true,
   "sweep_lookback_hours": 24,

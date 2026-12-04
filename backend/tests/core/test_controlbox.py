@@ -66,7 +66,7 @@ def test_notification_pull_control_is_loaded() -> None:
     control = controlbox.notification_pull
     # An account is read well before the watchdog's day of silence turns it red.
     assert control.silence_hours < controlbox.maintenance.account_silence_hours
-    assert control.schedule_hours == [11]
+    assert control.schedule_hours == [9, 21]
     assert control.thread_repeat_hours <= control.pending_hours
 
 
