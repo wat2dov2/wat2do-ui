@@ -11,7 +11,7 @@
 use std::collections::{HashMap, HashSet};
 use std::process::Stdio;
 
-use chrono::{DateTime, Duration, NaiveDate, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use indexmap::IndexMap;
 use serde::{Serialize, Serializer};
 use serde_json::Value;
@@ -367,36 +367,38 @@ pub(crate) async fn excluded_club_handles(db: &PgPool) -> Result<HashSet<String>
     Ok(handles.into_iter().collect())
 }
 
-/// `_recent_event_ids`: the school's active events added in the window that
-/// ends at the batch's fixed `window_end`.
+/// `_recent_event_ids`: the school's active events added in the batch's
+/// fixed window.
 async fn recent_event_ids(db: &PgPool, row: &BatchRow) -> Result<HashSet<i64>, ApiError> {
     recent_event_ids_at(
         db,
         i64::from(row.school_id),
         &row.batch_kind,
+        row.window_start,
         row.window_end,
     )
     .await
 }
 
-/// The school's active events (of the batch kind) added in the
-/// `new_event_window_hours` before `window_end`: the events a carousel's
-/// cover and caption count as new.
+/// The school's active events (of the batch kind) added in
+/// [`window_start`, `window_end`): the events a carousel's cover and caption
+/// count as new. A draft's window starts where the last posted carousel's
+/// ended, so every event added since then is counted, however many daily
+/// drafts went unposted (Tony, 2026-12-04).
 pub(crate) async fn recent_event_ids_at(
     db: &PgPool,
     school_id: i64,
     batch_kind: &str,
+    window_start: DateTime<Utc>,
     window_end: DateTime<Utc>,
 ) -> Result<HashSet<i64>, ApiError> {
-    let start = window_end
-        - Duration::try_hours(INSTAGRAM_PUBLISHING.new_event_window_hours).unwrap_or_default();
     let ids: Vec<i64> = read_with_retry(|| {
         sqlx::query_scalar(
             "SELECT id::int8 FROM public.events WHERE school_id = $1 AND cancelled = false \
              AND added_at >= $2 AND added_at < $3 AND (NOT $4 OR employers_on_campus = true)",
         )
         .bind(school_id as i32)
-        .bind(start)
+        .bind(window_start)
         .bind(window_end)
         .bind(batch_kind == KIND_EMPLOYERS)
         .fetch_all(db)

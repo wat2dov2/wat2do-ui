@@ -201,7 +201,6 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     # which school each serves, and whether each runs all come from the row
     # written when the account is connected.
     assert not hasattr(controlbox.instagram_publishing, "accounts")
-    assert controlbox.instagram_publishing.new_event_window_hours == 24
     assert controlbox.instagram_publishing.maximum_event_slides == 8
     assert controlbox.instagram_publishing.minimum_stickers_per_event == 2
     assert controlbox.instagram_publishing.status_poll_interval_seconds == 3

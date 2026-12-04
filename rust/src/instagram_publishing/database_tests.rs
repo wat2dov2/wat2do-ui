@@ -360,13 +360,16 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     assert_eq!(packet.status, drafts::NEEDS_REVIEW);
     assert!(!packet.publishing_connected);
     let open = packet.open.as_ref().unwrap();
-    // The intro counts the school's events added in the last 24 hours ahead
-    // of the follow line.
+    // The intro counts every event the school added since the last posted
+    // carousel's window ended (29 days ago), not just the last 24 hours,
+    // ahead of the follow line (Tony, 2026-12-04).
+    assert!((open.window_start - (now - day * 29)).abs() < Duration::minutes(5));
     let added: i64 = sqlx::query_scalar(
         "SELECT count(*) FROM public.events WHERE school_id = $1 AND NOT cancelled \
-         AND added_at >= $2 - interval '24 hours' AND added_at < $2",
+         AND added_at >= $2 AND added_at < $3",
     )
     .bind(school)
+    .bind(open.window_start)
     .bind(now)
     .fetch_one(&db)
     .await
@@ -375,7 +378,7 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     assert_eq!(
         open.caption_intro,
         format!(
-            "{added} new events added in the last 24 hours! {}",
+            "{added} new events added in the last 29 days! {}",
             crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
         )
     );

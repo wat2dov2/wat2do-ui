@@ -462,7 +462,7 @@ Do not repeat the headline, event count, school or date already rendered on the 
 Each named highlight and perk must be supported by a selected event's title and full description, with selected event IDs recorded in the editorial evidence.
 
 Every carousel ends with an outro slide after the event slides.
-It lists the upcoming events from the cover's count window, the last `new_event_window_hours` before the batch's `window_end`, that did not get a slide of their own, soonest first.
+It lists the upcoming events from the cover's count window, the batch's whole window from `window_start` (where the last posted carousel's window ended) to `window_end`, that did not get a slide of their own, soonest first.
 It lays them out as a two-column grid of miniature event cards, each with the poster, club, title, date, time and location.
 The grid holds ten cards; when there are more events, the last cell becomes a "+N more" card pointing to the school's site.
 When there are none, the outro points to the school's site instead.

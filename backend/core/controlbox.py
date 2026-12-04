@@ -606,7 +606,6 @@ class InstagramPublishingControl(_ControlModel):
     graph_api_version: str = Field(pattern=r"^v[0-9]+\.[0-9]+$")
     generation_timezone: str = Field(min_length=1)
     fallback_window_hours: int = Field(gt=0)
-    new_event_window_hours: int = Field(gt=0)
     minimum_lead_hours: int = Field(ge=0)
     maximum_lead_days: int = Field(gt=0)
     # Instagram takes ten images: the cover, the event slides and the outro.

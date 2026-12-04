@@ -401,7 +401,6 @@ pub struct InstagramPublishing {
     pub graph_api_version: String,
     pub generation_timezone: String,
     pub fallback_window_hours: i64,
-    pub new_event_window_hours: i64,
     pub minimum_lead_hours: i64,
     pub maximum_lead_days: i64,
     pub maximum_event_slides: usize,

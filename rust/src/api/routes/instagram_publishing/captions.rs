@@ -7,7 +7,7 @@
 //! both build captions here; the tests below carry Python's
 //! `test_captions.py` cases.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Duration, Utc};
 
 use crate::api::errors::ApiError;
 use crate::api::events::model::Event;
@@ -81,16 +81,41 @@ fn follow_line(french: bool) -> &'static str {
     }
 }
 
+/// How long a draft's window reads in its count line: "24 hours" for a
+/// window of up to `DAY_WINDOW_MAX_HOURS`, otherwise its length in whole days
+/// (at least two), so the line stays true when skipped days widen the window.
+const DAY_WINDOW_MAX_HOURS: i64 = 30;
+
+fn window_phrase(window: Duration, french: bool) -> String {
+    let hours = window.num_minutes() as f64 / 60.0;
+    if hours <= DAY_WINDOW_MAX_HOURS as f64 {
+        return if french {
+            "dans les dernières 24 heures".to_owned()
+        } else {
+            "in the last 24 hours".to_owned()
+        };
+    }
+    let days = ((hours / 24.0).round() as i64).max(2);
+    if french {
+        format!("dans les {days} derniers jours")
+    } else {
+        format!("in the last {days} days")
+    }
+}
+
 /// `default_caption_intro`: the line a draft's caption opens with, in the
 /// school's language. An events carousel counts the school's events added in
-/// the last 24 hours (`new_events`, the number its cover shows) ahead of the
-/// follow line (Tony, 2026-12-03), or opens with the follow line alone when
-/// there are none; an employer carousel names its topic, after the follow
-/// line `build_caption` adds.
+/// the draft's whole window (`new_events`, the number its cover shows, over
+/// `window` = window_end - window_start, so nothing added since the last
+/// posted carousel is missed) ahead of the follow line (Tony, 2026-12-03 and
+/// 12-04), or opens with the follow line alone when there are none; an
+/// employer carousel names its topic, after the follow line `build_caption`
+/// adds.
 pub fn default_caption_intro(
     school: &CaptionSchool<'_>,
     batch_kind: &str,
     new_events: i64,
+    window: Duration,
 ) -> String {
     let slug = school.slug;
     let french = school.french;
@@ -102,12 +127,13 @@ pub fn default_caption_intro(
         };
     }
     let follow = follow_line(french);
+    let when = window_phrase(window, french);
     let count = match (new_events, french) {
         (n, _) if n <= 0 => return follow.to_owned(),
-        (1, true) => "1 nouvel événement ajouté dans les dernières 24 heures !".to_owned(),
-        (n, true) => format!("{n} nouveaux événements ajoutés dans les dernières 24 heures !"),
-        (1, false) => "1 new event added in the last 24 hours!".to_owned(),
-        (n, false) => format!("{n} new events added in the last 24 hours!"),
+        (1, true) => format!("1 nouvel événement ajouté {when} !"),
+        (n, true) => format!("{n} nouveaux événements ajoutés {when} !"),
+        (1, false) => format!("1 new event added {when}!"),
+        (n, false) => format!("{n} new events added {when}!"),
     };
     format!("{count} {follow}")
 }
@@ -225,6 +251,9 @@ mod tests {
     use super::*;
     use chrono::TimeZone;
 
+    /// A daily draft's window: the last carousel posted a day ago.
+    const DAY: Duration = Duration::hours(24);
+
     fn school(slug: &str, french: bool) -> CaptionSchool<'_> {
         CaptionSchool {
             slug,
@@ -328,37 +357,67 @@ mod tests {
     #[test]
     fn default_intros_count_the_new_events_in_the_school_language() {
         assert_eq!(
-            default_caption_intro(&school("utm", false), "events", 12),
+            default_caption_intro(&school("utm", false), "events", 12, DAY),
             "12 new events added in the last 24 hours! Follow us to stay up to date on events on campus!"
         );
         assert_eq!(
-            default_caption_intro(&school("utm", false), "events", 1),
+            default_caption_intro(&school("utm", false), "events", 1, DAY),
             "1 new event added in the last 24 hours! Follow us to stay up to date on events on campus!"
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "events", 7),
+            default_caption_intro(&school("uqam", true), "events", 7, DAY),
             "7 nouveaux événements ajoutés dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !"
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "events", 1),
+            default_caption_intro(&school("uqam", true), "events", 1, DAY),
             "1 nouvel événement ajouté dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !"
         );
         assert_eq!(
-            default_caption_intro(&school("utm", false), "events", 0),
+            default_caption_intro(&school("utm", false), "events", 0, DAY),
             FOLLOW_LINE_EN
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "events", 0),
+            default_caption_intro(&school("uqam", true), "events", 0, DAY),
             FOLLOW_LINE_FR
         );
         // Employer carousels keep their topic and no count.
         assert_eq!(
-            default_caption_intro(&school("uwaterloo", false), "employers_on_campus", 5),
+            default_caption_intro(&school("uwaterloo", false), "employers_on_campus", 5, DAY),
             "Networking opportunities at uwaterloo 👀"
         );
         assert_eq!(
-            default_caption_intro(&school("uqam", true), "employers_on_campus", 5),
+            default_caption_intro(&school("uqam", true), "employers_on_campus", 5, DAY),
             "Occasions de réseautage à uqam 👀"
+        );
+    }
+
+    #[test]
+    fn a_window_longer_than_a_day_counts_in_days() {
+        // TMU 2026-12-04: two drafts were never posted, so the window ran
+        // from Dec 1 09:13 to Dec 4 09:00 (71.8 hours) and the line must
+        // count every event added since then, not "the last 24 hours".
+        let tmu = school("tmu", false);
+        let window = Duration::hours(71) + Duration::minutes(47);
+        assert_eq!(
+            default_caption_intro(&tmu, "events", 29, window),
+            "29 new events added in the last 3 days! Follow us to stay up to date on events on campus!"
+        );
+        assert_eq!(
+            default_caption_intro(&school("uqam", true), "events", 29, window),
+            "29 nouveaux événements ajoutés dans les 3 derniers jours ! Abonnez-vous pour rester au courant des événements sur le campus !"
+        );
+        assert_eq!(
+            default_caption_intro(&tmu, "events", 1, Duration::hours(30)),
+            "1 new event added in the last 24 hours! Follow us to stay up to date on events on campus!"
+        );
+        // Just past 30 hours still reads as days, never "1 days".
+        assert_eq!(
+            default_caption_intro(&tmu, "events", 4, Duration::hours(31)),
+            "4 new events added in the last 2 days! Follow us to stay up to date on events on campus!"
+        );
+        assert_eq!(
+            default_caption_intro(&tmu, "events", 4, Duration::hours(24 * 7 - 1)),
+            "4 new events added in the last 7 days! Follow us to stay up to date on events on campus!"
         );
     }
 
@@ -367,27 +426,39 @@ mod tests {
         let start = Utc.with_ymd_and_hms(2026, 9, 9, 23, 30, 0).unwrap();
         let events = [titled("Pub Night", start)];
         let utsg = school("utsg", false);
-        let caption =
-            build_caption(&events, &utsg, &default_caption_intro(&utsg, "events", 14)).unwrap();
+        let caption = build_caption(
+            &events,
+            &utsg,
+            &default_caption_intro(&utsg, "events", 14, DAY),
+        )
+        .unwrap();
         assert!(caption.starts_with(
             "14 new events added in the last 24 hours! Follow us to stay up to date on events on campus!\n\n1. Pub Night\n"
         ), "{caption}");
         assert_eq!(caption.matches(FOLLOW_LINE_EN).count(), 1);
-        let caption =
-            build_caption(&events, &utsg, &default_caption_intro(&utsg, "events", 0)).unwrap();
+        let caption = build_caption(
+            &events,
+            &utsg,
+            &default_caption_intro(&utsg, "events", 0, DAY),
+        )
+        .unwrap();
         assert!(caption.starts_with(&format!("{FOLLOW_LINE_EN}\n\n1. Pub Night\n")));
         let caption = build_caption(
             &events,
             &utsg,
-            &default_caption_intro(&utsg, "employers_on_campus", 3),
+            &default_caption_intro(&utsg, "employers_on_campus", 3, DAY),
         )
         .unwrap();
         assert!(caption.starts_with(&format!(
             "{FOLLOW_LINE_EN}\nNetworking opportunities at utsg 👀\n\n1. Pub Night\n"
         )));
         let udem = school("udem", true);
-        let caption =
-            build_caption(&events, &udem, &default_caption_intro(&udem, "events", 1)).unwrap();
+        let caption = build_caption(
+            &events,
+            &udem,
+            &default_caption_intro(&udem, "events", 1, DAY),
+        )
+        .unwrap();
         assert!(caption.starts_with(
             "1 nouvel événement ajouté dans les dernières 24 heures ! Abonnez-vous pour rester au courant des événements sur le campus !\n\n1. Pub Night\n"
         ), "{caption}");
@@ -409,7 +480,7 @@ mod tests {
             format!("{FOLLOW_LINE_EN}\nHello\nYour campus plans\n\n{suffix}")
         );
         assert!(suffix.find("1. Second").unwrap() < suffix.find("2. First").unwrap());
-        let intro = default_caption_intro(&utsg, "events", 2);
+        let intro = default_caption_intro(&utsg, "events", 2, DAY);
         assert_eq!(
             build_caption(&events, &utsg, &intro).unwrap(),
             format!("{intro}\n\n{suffix}")
@@ -447,7 +518,7 @@ mod tests {
         let caption = build_caption(
             &[titled("Soirée", start)],
             &mun,
-            &default_caption_intro(&mun, "events", 3),
+            &default_caption_intro(&mun, "events", 3, DAY),
         )
         .unwrap();
         assert!(caption.starts_with(&format!(

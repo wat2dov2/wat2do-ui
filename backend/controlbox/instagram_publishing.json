@@ -2,7 +2,6 @@
   "graph_api_version": "v25.0",
   "generation_timezone": "America/Toronto",
   "fallback_window_hours": 24,
-  "new_event_window_hours": 24,
   "minimum_lead_hours": 4,
   "maximum_lead_days": 21,
   "maximum_event_slides": 8,
