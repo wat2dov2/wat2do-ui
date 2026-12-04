@@ -276,55 +276,6 @@ async fn excluded_clubs(db: &PgPool) -> Result<Vec<String>> {
     Ok(handles)
 }
 
-/// How many of the school's events were added in the draft's window
-/// [`window_start`, `now`), the count a draft's cover shows
-/// (`batches::recent_event_ids_at`).
-async fn new_event_count(
-    db: &PgPool,
-    school: &str,
-    window_start: DateTime<Utc>,
-    now: DateTime<Utc>,
-) -> Result<i64> {
-    let Some(school_id) = store::school_id(db, school).await.map_err(job_error)? else {
-        return Ok(0);
-    };
-    let ids = batches::recent_event_ids_at(db, school_id, KIND_EVENTS, window_start, now)
-        .await
-        .map_err(job_error)?;
-    Ok(ids.len() as i64)
-}
-
-/// The intro a draft saves: the packet's default intro is counted again the
-/// way the cover counts (`batches::summarize_recent`: at least the slides),
-/// so caption and cover show the same number; an intro the curator wrote is
-/// kept as written.
-async fn saved_caption_intro(
-    db: &PgPool,
-    selection: &DraftSelection,
-    window_start: DateTime<Utc>,
-    slides: usize,
-) -> Result<String> {
-    let account_key = selection.account_key.as_str();
-    let now = selection.window_end;
-    let window = now - window_start;
-    let (slug, timezone, french) = caption_school(db, account_key).await?;
-    let school = CaptionSchool {
-        slug: &slug,
-        timezone,
-        french,
-    };
-    let recent = new_event_count(db, account_key, window_start, now).await?;
-    if selection.caption_intro != default_caption_intro(&school, KIND_EVENTS, recent, window) {
-        return Ok(selection.caption_intro.clone());
-    }
-    Ok(default_caption_intro(
-        &school,
-        KIND_EVENTS,
-        recent.max(slides as i64),
-        window,
-    ))
-}
-
 /// `list_draft_candidates`: every registered school's packet for today,
 /// read without writing anything.
 pub async fn list_draft_candidates(db: &PgPool, now: DateTime<Utc>) -> Result<Vec<Packet>> {
@@ -360,7 +311,6 @@ pub async fn list_draft_candidates(db: &PgPool, now: DateTime<Utc>) -> Result<Ve
         if existing.is_none() {
             let window_start = window_start(db, &account_key, now).await?;
             let (slug, timezone, french) = caption_school(db, &account_key).await?;
-            let new_events = new_event_count(db, &account_key, window_start, now).await?;
             packet.open = Some(OpenPacket {
                 window_start,
                 caption_intro: default_caption_intro(
@@ -370,8 +320,7 @@ pub async fn list_draft_candidates(db: &PgPool, now: DateTime<Utc>) -> Result<Ve
                         french,
                     },
                     KIND_EVENTS,
-                    new_events,
-                    now - window_start,
+                    window_start,
                 ),
                 events: draft_candidates(db, &account_key, window_start, now).await?,
                 excluded_clubs: excluded.clone(),
@@ -554,7 +503,7 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
         .iter()
         .filter_map(|pick| candidates.iter().find(|event| event.id == pick.event_id))
         .collect();
-    let caption_intro = saved_caption_intro(db, selection, window_start, selected.len()).await?;
+    let caption_intro = &selection.caption_intro;
     let batch_id: Uuid = sqlx::query_scalar(
         "INSERT INTO public.instagram_publish_batches (account_key, batch_kind, \
              instagram_user_id, school_id, local_date, window_start, window_end, status, \
@@ -573,7 +522,7 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
     .bind(window_start)
     .bind(now)
     .bind(STATUS_GENERATING)
-    .bind(&caption_intro)
+    .bind(caption_intro)
     .bind(&selection.cover_body)
     .fetch_optional(db)
     .await?
@@ -583,7 +532,7 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
         batch_id,
         account_key,
         selection,
-        &caption_intro,
+        caption_intro,
         &selected,
     )
     .await

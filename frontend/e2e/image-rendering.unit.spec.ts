@@ -58,7 +58,7 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "@/features/clubs/api/clubDirectory.server" || id === "@/features/events/api/eventFeed.server") throw new Error("Slide rendering must not request club activity");
       if (id === "@/shared/api/schools.server") return {
         getRequestSchool: async () => requestSchool,
-        getSchool: async () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, primary_color: "#6b238e", secondary_color: "#ffd54f" }),
+        getSchool: async () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, timezone: "America/Toronto", primary_color: "#6b238e", secondary_color: "#ffd54f" }),
       };
       if (id === "@/features/admin/components/instagram/slides/SlideTemplates" || id === "@/features/events/components/SchoolShareImage") return loadComponent(id.slice(2));
       if (id === "satori") {
@@ -734,14 +734,16 @@ test.describe("Instagram raster preparation", () => {
     await test.info().attach("outro-overfull-slide", { path: artifact, contentType: "image/png" });
   });
 
-  test("a cover and outro for a window of several days name it in days, never today", async () => {
-    // TMU 2026-12-04: two drafts never posted, so the window ran from Dec 1
-    // 09:13 to Dec 4 09:00 (71.8 hours) with 29 new events and 4 slides.
-    const { formatWindowPhrase } = slideLayout();
-    expect(formatWindowPhrase(24, "en")).toBe("in the last 24 hours");
-    expect(formatWindowPhrase(30, "fr")).toBe("dans les dernières 24 heures");
-    expect(formatWindowPhrase(31, "en")).toBe("in the last 2 days");
-    expect(formatWindowPhrase(71.8, "fr")).toBe("dans les 3 derniers jours");
+  test("an events cover and outro say their events were added since the window's first day, with no count", async () => {
+    // TMU 2026-12-04: two drafts never posted, so the window started Tue Dec 1
+    // at 09:13 Toronto time. Tony: "Don't say xx new events added, just New
+    // events added since".
+    const windowStart = "2026-12-01T14:13:03Z";
+    const { formatSinceDay } = slideLayout();
+    expect(formatSinceDay(windowStart, "America/Toronto", "en")).toBe("Tue, Dec 1");
+    expect(formatSinceDay(windowStart, "America/Toronto", "fr")).toBe("mar. 1 déc.");
+    // The school's day: 02:00 UTC on Dec 1 is still Nov 30 in Toronto.
+    expect(formatSinceDay("2026-12-01T02:00:00Z", "America/Toronto", "en")).toBe("Mon, Nov 30");
     const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
     globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
     const others = Array.from({ length: 10 }, (_, index) => ({
@@ -749,29 +751,31 @@ test.describe("Instagram raster preparation", () => {
       location: "Student Learning Centre", dtstart_utc: "2026-12-05T23:00:00Z", source_image_url: posterUrl,
     }));
     const expected = {
-      en: { day: "ALSO NEW IN THE LAST 24 HOURS", days: "ALSO NEW IN THE LAST 3 DAYS" },
-      fr: { day: "AUSSI AJOUTÉS DANS LES DERNIÈRES 24 HEURES", days: "AUSSI AJOUTÉS DANS LES 3 DERNIERS JOURS" },
+      en: { cover: "NEW EVENTS ADDED SINCE TUE, DEC 1", outro: "ALSO ADDED SINCE TUE, DEC 1" },
+      fr: { cover: "NOUVEAUX ÉVÉNEMENTS AJOUTÉS DEPUIS LE\nMAR. 1 DÉC.", outro: "AUSSI AJOUTÉS DEPUIS LE MAR. 1 DÉC." },
     } as const;
     try {
       for (const language of ["en", "fr"] as const) {
         slideSchoolLanguage = language;
-        for (const [window, hours] of [["day", 24], ["days", 71.78]] as const) {
-          const response = await POST(request({ kind: "outro", school: "uwaterloo", events: others, window_hours: hours }));
-          expect(response.status).toBe(200);
-          const markup = renderToStaticMarkup(renderedSlide!);
-          expect(markup).toContain(expected[language][window]);
-          expect(markup).not.toMatch(/TODAY|AUJOURD/);
-          const artifact = test.info().outputPath(`outro-${language}-${window}.png`);
-          writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
-          await test.info().attach(`outro-${language}-${window}`, { path: artifact, contentType: "image/png" });
-        }
+        const outro = await POST(request({ kind: "outro", school: "uwaterloo", events: others, window_start: windowStart }));
+        expect(outro.status).toBe(200);
+        expect(renderToStaticMarkup(renderedSlide!)).toContain(expected[language].outro);
+        let artifact = test.info().outputPath(`outro-${language}.png`);
+        writeFileSync(artifact, Buffer.from(await outro.arrayBuffer()));
+        await test.info().attach(`outro-${language}`, { path: artifact, contentType: "image/png" });
+
         const events = Array.from({ length: 4 }, (_, index) => ({ id: index + 1, source_image_url: posterUrl }));
-        const response = await POST(request({ kind: "cover", school: "uwaterloo", local_date: "2026-12-04", new_event_count: 29, events }));
-        expect(response.status).toBe(200);
-        expect(renderToStaticMarkup(renderedSlide!)).not.toMatch(/24 H|TODAY|AUJOURD/i);
-        const artifact = test.info().outputPath(`cover-${language}-29.png`);
-        writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
-        await test.info().attach(`cover-${language}-29`, { path: artifact, contentType: "image/png" });
+        const cover = await POST(request({
+          kind: "cover", school: "uwaterloo", local_date: "2026-12-04", new_event_count: 29, window_start: windowStart, events,
+        }));
+        expect(cover.status).toBe(200);
+        const markup = renderToStaticMarkup(renderedSlide!);
+        expect(markup).toContain(expected[language].cover);
+        expect(markup).not.toContain(">29<");
+        expect(markup).not.toMatch(/24 H|TODAY|AUJOURD|DAYS|JOURS/i);
+        artifact = test.info().outputPath(`cover-${language}.png`);
+        writeFileSync(artifact, Buffer.from(await cover.arrayBuffer()));
+        await test.info().attach(`cover-${language}`, { path: artifact, contentType: "image/png" });
       }
     } finally {
       slideSchoolLanguage = "en";

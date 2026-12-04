@@ -44,6 +44,8 @@ interface CoverSlideRequest {
   local_date?: string | null;
   /** Events added to the school in the batch's scrape window. */
   new_event_count?: number | null;
+  /** The batch's `window_start`: an events cover says its events were added since that day. */
+  window_start?: string | null;
   body?: string | null;
 }
 
@@ -53,8 +55,8 @@ interface OutroSlideRequest {
   /** The scrape window's other upcoming events, soonest first; may be empty. */
   events: SlideEvent[];
   school: string;
-  /** The batch's window (`window_end - window_start`) in hours; a day when absent. */
-  window_hours?: number | null;
+  /** The batch's `window_start`: the outro's events were added since that day. */
+  window_start?: string | null;
 }
 
 type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest;
@@ -168,7 +170,8 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
           language: schoolRecord.language ?? "en",
           colors: getSchoolColors(schoolRecord),
           batchKind: slide.batch_kind,
-          windowHours: slide.window_hours ?? undefined,
+          windowStart: slide.window_start ?? undefined,
+          timeZone: schoolRecord.timezone,
           events: slide.events,
           posters,
         })}
@@ -194,6 +197,8 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
         // A cover always has at least one event, so the carousel size is the
         // honest floor when the caller cannot say what the scrape found.
         newEventCount: slide.new_event_count ?? slide.events.length,
+        windowStart: slide.window_start ?? undefined,
+        timeZone: schoolRecord.timezone,
         eventCount: slide.events.length,
         body: slide.body ?? "",
         tiles,

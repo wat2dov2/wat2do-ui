@@ -420,6 +420,7 @@ impl<'a> Publisher<'a> {
                     &row.local_date.to_string(),
                     batch.new_event_count,
                     &row.batch_kind,
+                    row.window_start,
                 )
                 .await?,
         ];
@@ -435,12 +436,7 @@ impl<'a> Publisher<'a> {
         }
         slides.push(
             self.renderer
-                .outro(
-                    &others,
-                    &row.school,
-                    &row.batch_kind,
-                    (row.window_end - row.window_start).num_minutes() as f64 / 60.0,
-                )
+                .outro(&others, &row.school, &row.batch_kind, row.window_start)
                 .await?,
         );
         Ok((slides, asset_urls))

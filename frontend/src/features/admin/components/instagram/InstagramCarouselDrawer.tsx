@@ -34,7 +34,7 @@ import {
   publishedCarouselAssets,
 } from "@/features/admin/lib/instagramCarousel";
 import { CarouselSlidePreview } from "@/features/admin/components/instagram/CarouselSlidePreview";
-import { batchWindowHours, defaultCoverBody } from "@/features/admin/lib/instagramSlides";
+import { defaultCoverBody } from "@/features/admin/lib/instagramSlides";
 import instagramPublishingControl from "../../../../../../backend/controlbox/instagram_publishing.json";
 
 type Batch = ApiInstagramPublishBatchResponse;
@@ -122,11 +122,13 @@ export function InstagramCarouselDrawer({
       school: batch.school,
       localDate: batch.local_date,
       newEventCount: batch.new_event_count,
+      windowStart: batch.window_start,
+      timeZone: school?.timezone,
       eventCount: eventIds.length,
       body: coverBody,
       tiles: coverTiles,
     }),
-    [school?.language, batch.batch_kind, batch.school, batch.local_date, batch.new_event_count, eventIds.length, coverBody, coverTiles],
+    [school?.language, school?.timezone, batch.batch_kind, batch.school, batch.local_date, batch.new_event_count, batch.window_start, eventIds.length, coverBody, coverTiles],
   );
 
   const [editors, setEditors] = useState<Array<{
@@ -325,7 +327,6 @@ export function InstagramCarouselDrawer({
                   coverColors={coverColors}
                   cover={cover}
                   outroEvents={batch.other_events ?? EMPTY_EVENTS}
-                  windowHours={batchWindowHours(batch.window_start, batch.window_end)}
                 />
               )}
             </FormGrid>

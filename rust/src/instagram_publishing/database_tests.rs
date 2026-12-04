@@ -360,25 +360,18 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     assert_eq!(packet.status, drafts::NEEDS_REVIEW);
     assert!(!packet.publishing_connected);
     let open = packet.open.as_ref().unwrap();
-    // The intro counts every event the school added since the last posted
-    // carousel's window ended (29 days ago), not just the last 24 hours,
-    // ahead of the follow line (Tony, 2026-12-04).
+    // The intro says the events were added since the day the last posted
+    // carousel's window ended (29 days ago), in the school's time, ahead of
+    // the follow line and with no count (Tony, 2026-12-04).
     assert!((open.window_start - (now - day * 29)).abs() < Duration::minutes(5));
-    let added: i64 = sqlx::query_scalar(
-        "SELECT count(*) FROM public.events WHERE school_id = $1 AND NOT cancelled \
-         AND added_at >= $2 AND added_at < $3",
-    )
-    .bind(school)
-    .bind(open.window_start)
-    .bind(now)
-    .fetch_one(&db)
-    .await
-    .unwrap();
-    assert!(added > 1);
+    let since = open
+        .window_start
+        .with_timezone(&"America/Toronto".parse::<crate::time_zones::Tz>().unwrap())
+        .format("%a, %b %-d");
     assert_eq!(
         open.caption_intro,
         format!(
-            "{added} new events added in the last 29 days! {}",
+            "New events added since {since}! {}",
             crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
         )
     );
@@ -400,7 +393,7 @@ fn selection(slug: &str, picks: Value) -> DraftSelection {
 }
 
 #[tokio::test]
-async fn a_default_intro_counts_the_new_events_like_the_cover() {
+async fn a_default_intro_names_the_window_start_and_is_saved_as_is() {
     let Some(db) = database() else { return };
     let (school, slug) = school(&db).await;
     let mut ids = Vec::new();
@@ -421,8 +414,13 @@ async fn a_default_intro_counts_the_new_events_like_the_cover() {
     let packets = drafts::list_draft_candidates(&db, now).await.unwrap();
     let packet = packets.iter().find(|p| p.account_key == slug).unwrap();
     let intro = packet.open.as_ref().unwrap().caption_intro.clone();
+    // A school with no posted carousel: its window starts
+    // `fallback_window_hours` (a day) ago.
+    let since = (now - Duration::hours(24))
+        .with_timezone(&"America/Toronto".parse::<crate::time_zones::Tz>().unwrap())
+        .format("%a, %b %-d");
     let line = format!(
-        "3 new events added in the last 24 hours! {}",
+        "New events added since {since}! {}",
         crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
     );
     assert_eq!(intro, line);
@@ -439,7 +437,7 @@ async fn a_default_intro_counts_the_new_events_like_the_cover() {
     let draft = batches::get_batch(&db, id).await.unwrap();
     assert_eq!(draft.row.caption_intro, line);
     assert_eq!(draft.new_event_count, 3);
-    // The count replaces the follow line: it appears once, first.
+    // The since line carries the follow line: it appears once, first.
     assert!(
         draft
             .row
