@@ -80,18 +80,22 @@ impl<'a> Renderer<'a> {
         .await
     }
 
-    /// `render_outro_asset`: the last slide, listing the window's other events.
+    /// `render_outro_asset`: the last slide, listing the window's other
+    /// events; its headline names the window ("in the last 3 days"), so
+    /// `window_hours` is the batch's `window_end - window_start`.
     pub async fn outro(
         &self,
         events: &[Value],
         school: &str,
         batch_kind: &str,
+        window_hours: f64,
     ) -> Result<Rendered> {
         self.upload(json!({
             "kind": "outro",
             "batch_kind": batch_kind,
             "events": events,
             "school": school,
+            "window_hours": window_hours,
         }))
         .await
     }
@@ -292,9 +296,9 @@ mod tests {
         let (storage, _) = recording::storage("media", "https://media.test");
         let renderer = renderer(&site.url, &storage);
         // The recording storage cannot thumbnail these bytes; the request is what matters.
-        let _ = renderer.outro(&[], "uwaterloo", "events").await;
+        let _ = renderer.outro(&[], "uwaterloo", "events", 71.75).await;
         let _ = renderer
-            .outro(&[event(3)], "uwaterloo", "employers_on_campus")
+            .outro(&[event(3)], "uwaterloo", "employers_on_campus", 24.0)
             .await;
         let _ = renderer
             .cover(&[event(1)], "uwaterloo", "", "", 0, "employers_on_campus")
@@ -302,7 +306,7 @@ mod tests {
         let requests = site.recorded();
         assert_eq!(
             requests[0].text(),
-            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo"}"#
+            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo","window_hours":71.75}"#
         );
         assert_eq!(requests[1].json()["events"][0]["id"], 3);
         assert_eq!(requests[1].json()["batch_kind"], "employers_on_campus");

@@ -435,7 +435,12 @@ impl<'a> Publisher<'a> {
         }
         slides.push(
             self.renderer
-                .outro(&others, &row.school, &row.batch_kind)
+                .outro(
+                    &others,
+                    &row.school,
+                    &row.batch_kind,
+                    (row.window_end - row.window_start).num_minutes() as f64 / 60.0,
+                )
                 .await?,
         );
         Ok((slides, asset_urls))

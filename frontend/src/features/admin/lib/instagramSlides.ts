@@ -397,6 +397,7 @@ export function buildOutroSlideModel({
   language,
   colors,
   batchKind = "events",
+  windowHours = DAY_WINDOW_HOURS,
   events,
   posters,
 }: {
@@ -404,6 +405,8 @@ export function buildOutroSlideModel({
   language: "en" | "fr";
   colors: SchoolColors;
   batchKind?: ApiInstagramPublishBatchResponse["batch_kind"];
+  /** The batch's window (`window_end - window_start`) in hours; a day when unknown. */
+  windowHours?: number;
   events: SlideEvent[];
   posters?: string[];
 }): OutroSlideModel {
@@ -427,7 +430,7 @@ export function buildOutroSlideModel({
     headline: cards.length
       ? employers
         ? (language === "fr" ? "AUTRES OCCASIONS DE RÉSEAUTAGE" : "MORE NETWORKING")
-        : (language === "fr" ? "AUSSI AJOUTÉS AUJOURD’HUI" : "ALSO NEW TODAY")
+        : `${language === "fr" ? "AUSSI AJOUTÉS" : "ALSO NEW"} ${formatWindowPhrase(windowHours, language).toUpperCase()}`
       : employers
         ? (language === "fr" ? "DÉCOUVREZ TOUTES LES OCCASIONS" : "CHECK OUT EVERY ONE")
         : (language === "fr" ? "DÉCOUVREZ TOUS LES ÉVÉNEMENTS" : "CHECK OUT EVERY EVENT"),
@@ -446,6 +449,31 @@ function formatOutroWhen(event: SlideEvent, locale: string): string {
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, timeZone: event.tz }).format(start).replace(/[\u2009\u202f]/g, " ");
   return `${format({ weekday: "short", month: "short", day: "numeric" })} · ${format({ hour: "numeric", minute: "2-digit" })}`;
+}
+
+/** A daily draft's window: the last carousel posted a day earlier. */
+const DAY_WINDOW_HOURS = 24;
+/** The longest window still read as "the last 24 hours". */
+const DAY_WINDOW_MAX_HOURS = 30;
+
+/**
+ * How long a batch's window reads ("in the last 24 hours", "in the last 3
+ * days"), the same wording as the caption's count line
+ * (`captions.rs` `window_phrase`): unposted days widen the window, and the
+ * slides must not call three days of events "today" (Tony, 2026-12-04).
+ */
+export function formatWindowPhrase(windowHours: number, language: "en" | "fr"): string {
+  if (!Number.isFinite(windowHours) || windowHours <= DAY_WINDOW_MAX_HOURS) {
+    return language === "fr" ? "dans les dernières 24 heures" : "in the last 24 hours";
+  }
+  const days = Math.max(2, Math.round(windowHours / 24));
+  return language === "fr" ? `dans les ${days} derniers jours` : `in the last ${days} days`;
+}
+
+/** A batch's window in hours, from its `window_start` and `window_end`. */
+export function batchWindowHours(windowStart: string, windowEnd: string): number {
+  const hours = (Date.parse(windowEnd) - Date.parse(windowStart)) / 3_600_000;
+  return Number.isFinite(hours) ? hours : DAY_WINDOW_HOURS;
 }
 
 export function defaultCoverBody(eventCount: number, language: "en" | "fr"): string {

@@ -53,6 +53,8 @@ interface OutroSlideRequest {
   /** The scrape window's other upcoming events, soonest first; may be empty. */
   events: SlideEvent[];
   school: string;
+  /** The batch's window (`window_end - window_start`) in hours; a day when absent. */
+  window_hours?: number | null;
 }
 
 type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest;
@@ -166,6 +168,7 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
           language: schoolRecord.language ?? "en",
           colors: getSchoolColors(schoolRecord),
           batchKind: slide.batch_kind,
+          windowHours: slide.window_hours ?? undefined,
           events: slide.events,
           posters,
         })}

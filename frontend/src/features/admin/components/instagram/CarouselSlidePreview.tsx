@@ -36,6 +36,8 @@ interface CarouselSlidePreviewProps {
   coverColors: SchoolColors | null;
   /** Set on the draft's last slide: the scrape's other events it lists. */
   outroEvents?: Event[];
+  /** The batch's window in hours, which the outro's headline names. */
+  windowHours?: number;
   /**
    * The PNG this slide published as, once the run is live.
    *
@@ -51,7 +53,7 @@ const PREVIEW_WIDTH = 288;
 
 type SlideCanvasProps = Pick<
   CarouselSlidePreviewProps,
-  "slideIndex" | "event" | "stickerLabels" | "cover" | "coverColors" | "outroEvents" | "publishedAssetUrl"
+  "slideIndex" | "event" | "stickerLabels" | "cover" | "coverColors" | "outroEvents" | "windowHours" | "publishedAssetUrl"
 >;
 
 /**
@@ -69,6 +71,7 @@ const SlideCanvas = memo(function SlideCanvas({
   cover,
   coverColors,
   outroEvents,
+  windowHours,
   publishedAssetUrl,
 }: SlideCanvasProps) {
   const { t } = useTranslation();
@@ -146,6 +149,7 @@ const SlideCanvas = memo(function SlideCanvas({
                   language: cover.language,
                   colors: coverColors,
                   batchKind: cover.batchKind,
+                  windowHours,
                   // Publishing lists each event's first stored occurrence, as event slides do.
                   events: outroEvents.map(event => ({ ...event, ...event.occurrences[0], id: event.id, tz: getSchoolTimezone(event.school) })),
                 })} renderPoster={renderPoster} />
@@ -172,6 +176,7 @@ export function CarouselSlidePreview({
   cover,
   coverColors,
   outroEvents,
+  windowHours,
   publishedAssetUrl,
   selected,
   onSelect,
@@ -210,6 +215,7 @@ export function CarouselSlidePreview({
         cover={cover}
         coverColors={coverColors}
         outroEvents={outroEvents}
+        windowHours={windowHours}
         publishedAssetUrl={publishedAssetUrl}
       />
       {(isCover || isOutro) && (

@@ -34,7 +34,7 @@ import {
   publishedCarouselAssets,
 } from "@/features/admin/lib/instagramCarousel";
 import { CarouselSlidePreview } from "@/features/admin/components/instagram/CarouselSlidePreview";
-import { defaultCoverBody } from "@/features/admin/lib/instagramSlides";
+import { batchWindowHours, defaultCoverBody } from "@/features/admin/lib/instagramSlides";
 import instagramPublishingControl from "../../../../../../backend/controlbox/instagram_publishing.json";
 
 type Batch = ApiInstagramPublishBatchResponse;
@@ -325,6 +325,7 @@ export function InstagramCarouselDrawer({
                   coverColors={coverColors}
                   cover={cover}
                   outroEvents={batch.other_events ?? EMPTY_EVENTS}
+                  windowHours={batchWindowHours(batch.window_start, batch.window_end)}
                 />
               )}
             </FormGrid>
