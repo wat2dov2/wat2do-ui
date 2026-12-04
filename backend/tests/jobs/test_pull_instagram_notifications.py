@@ -45,3 +45,44 @@ def test_install_schedule_installs_the_launch_agent(monkeypatch, tmp_path, capsy
     monkeypatch.setattr(sys, "argv", ["job", "install-schedule"])
     assert job.main() == 0
     assert installed == [("io.wat2do.notification-pull.plist", "io.wat2do.notification-pull")]
+
+
+def test_a_scheduled_run_waits_for_the_sittings_that_are_due(monkeypatch):
+    due = [["utsg", "wlu"], ["wlu"], []]
+    slept = []
+    ran = []
+    monkeypatch.setattr(job.sitting, "due", lambda: due.pop(0))
+    monkeypatch.setattr(job.time, "sleep", slept.append)
+    monkeypatch.setattr(job.pull, "run", lambda **kwargs: ran.append(len(due)) or [])
+    monkeypatch.setattr(sys, "argv", ["job", "run"])
+    assert job.main() == 0
+    assert slept == [job.SITTINGS_POLL_SECONDS] * 2
+    # The pull ran only once no sitting was due.
+    assert ran == [0]
+
+
+def test_a_run_for_named_schools_does_not_wait(monkeypatch):
+    monkeypatch.setattr(job.sitting, "due", lambda: ["utsg"])
+    monkeypatch.setattr(job.time, "sleep", lambda seconds: (_ for _ in ()).throw(AssertionError))
+    monkeypatch.setattr(job.pull, "run", lambda **kwargs: [])
+    monkeypatch.setattr(sys, "argv", ["job", "run", "--school", "mit"])
+    assert job.main() == 0
+
+
+def test_the_wait_ends_after_its_limit(monkeypatch):
+    start = job.datetime(2026, 12, 4, 16, tzinfo=job.timezone.utc)
+    clock = [start]
+
+    class Clock(job.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock[0]
+
+    def sleep(seconds):
+        clock[0] += job.timedelta(seconds=seconds)
+
+    monkeypatch.setattr(job, "datetime", Clock)
+    monkeypatch.setattr(job.sitting, "due", lambda: ["utsg"])
+    monkeypatch.setattr(job.time, "sleep", sleep)
+    job._wait_for_sittings()
+    assert clock[0] - start == job.SITTINGS_WAIT

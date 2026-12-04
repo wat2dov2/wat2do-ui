@@ -18,15 +18,22 @@ import argparse
 import json
 import logging
 import sys
+import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BACKEND_DIRECTORY = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIRECTORY))
 
 from core.launch_agents import CLAUDE_CODE_PATH, install_launch_agent  # noqa: E402
-from services.instagram_sessions import pull  # noqa: E402
+from services.instagram_sessions import pull, sitting  # noqa: E402
 
 LAUNCH_AGENT_LABEL = "io.wat2do.notification-pull"
+# A scheduled run waits while the morning's sittings are due: its sweeps take 10 to 40
+# minutes each on the one emulator, and on 2026-12-04 the 11:00 batch of 33 would have
+# taken turns with 17 sittings still owed their song and stories. Never longer than this.
+SITTINGS_WAIT = timedelta(hours=6)
+SITTINGS_POLL_SECONDS = 300
 CONTROL = pull.CONTROL
 
 
@@ -66,9 +73,20 @@ def main() -> int:
         )
         print(f"Installed {LAUNCH_AGENT_LABEL}")
         return 0
+    if not args.school:
+        _wait_for_sittings()
     for line in pull.run(schools=args.school, lookback_hours=args.lookback_hours):
         print(json.dumps(line), flush=True)
     return 0
+
+
+def _wait_for_sittings() -> None:
+    """Hold a scheduled run until no sitting is due, for at most ``SITTINGS_WAIT``. A
+    run asked for by ``--school`` goes at once."""
+    deadline = datetime.now(timezone.utc) + SITTINGS_WAIT
+    while sitting.due() and datetime.now(timezone.utc) < deadline:
+        print("Waiting for the sittings that are due", flush=True)
+        time.sleep(SITTINGS_POLL_SECONDS)
 
 
 if __name__ == "__main__":
