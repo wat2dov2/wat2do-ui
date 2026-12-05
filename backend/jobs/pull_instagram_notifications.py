@@ -29,9 +29,11 @@ from core.launch_agents import CLAUDE_CODE_PATH, install_launch_agent  # noqa: E
 from services.instagram_sessions import pull, sitting  # noqa: E402
 
 LAUNCH_AGENT_LABEL = "io.wat2do.notification-pull"
-# A scheduled run waits while the morning's sittings are due: its sweeps take 10 to 40
-# minutes each on the one emulator, and on 2026-12-04 the 11:00 batch of 33 would have
-# taken turns with 17 sittings still owed their song and stories. Never longer than this.
+# A scheduled run waits while posted carousels still wait for their sitting: its sweeps
+# take 10 to 40 minutes each on the one emulator, and on 2026-12-04 the 11:00 batch of 33
+# would have taken turns with 17 carousels still owed their song and stories. Only
+# carousels count, not every sitting due: an account the worker cannot sit (wat2do.upenn
+# behind a checkpoint) kept the 21:00 run waiting. Never longer than this.
 SITTINGS_WAIT = timedelta(hours=6)
 SITTINGS_POLL_SECONDS = 300
 CONTROL = pull.CONTROL
@@ -81,11 +83,14 @@ def main() -> int:
 
 
 def _wait_for_sittings() -> None:
-    """Hold a scheduled run until no sitting is due, for at most ``SITTINGS_WAIT``. A
-    run asked for by ``--school`` goes at once."""
+    """Hold a scheduled run while a posted carousel waits for its sitting, for at most
+    ``SITTINGS_WAIT``. A run asked for by ``--school`` goes at once."""
     deadline = datetime.now(timezone.utc) + SITTINGS_WAIT
-    while sitting.due() and datetime.now(timezone.utc) < deadline:
-        print("Waiting for the sittings that are due", flush=True)
+    while (
+        sitting.waiting_carousels(datetime.now(timezone.utc))
+        and datetime.now(timezone.utc) < deadline
+    ):
+        print("Waiting for the carousels that wait for their sitting", flush=True)
         time.sleep(SITTINGS_POLL_SECONDS)
 
 

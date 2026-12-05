@@ -28,7 +28,7 @@ def state(monkeypatch, tmp_path):
     """Which schools have a carousel waiting and a draft ready; sittings kept in tmp."""
     tables = {"waiting": [], "ready": [], "followers": {}}
     monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
-    monkeypatch.setattr(sitting, "_waiting_carousels", lambda moment: list(tables["waiting"]))
+    monkeypatch.setattr(sitting, "waiting_carousels", lambda moment: list(tables["waiting"]))
     monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
@@ -182,7 +182,7 @@ def test_a_waiting_carousel_is_retried_only_after_the_retry_gap(monkeypatch):
         },
     ]
     monkeypatch.setattr(sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table(rows)))
-    assert sitting._waiting_carousels(moment) == ["ubc", "sfu"]
+    assert sitting.waiting_carousels(moment) == ["ubc", "sfu"]
 
 
 def test_claudes_usage_limit_pauses_every_sitting(monkeypatch, state):

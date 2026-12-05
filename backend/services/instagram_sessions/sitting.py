@@ -94,7 +94,7 @@ def due(now: datetime | None = None) -> list[str]:
         # Claude's usage limit turned the last sitting away; every sitting waits it out.
         return []
     schools = [
-        school for school in _waiting_carousels(moment) if school in EMULATOR.android_user_by_school
+        school for school in waiting_carousels(moment) if school in EMULATOR.android_user_by_school
     ]
     if (moment.hour, moment.minute) >= (CONTROL.start_hour, CONTROL.start_minute):
         sat = set(_sat_on(moment.date()))
@@ -244,7 +244,7 @@ def _prompt(school: str, moment: datetime) -> str:
     return render_prompt("instagram_sessions/sitting_prompt.md", values)
 
 
-def _waiting_carousels(moment: datetime) -> list[str]:
+def waiting_carousels(moment: datetime) -> list[str]:
     """Schools with a posted carousel still waiting for its like and song, oldest first,
     each tried again only `music_retry_minutes` after its last try."""
     oldest = moment - timedelta(hours=PUBLISHING.music_max_age_hours)
