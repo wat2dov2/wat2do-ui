@@ -247,6 +247,29 @@ def _prompt(school: str, moment: datetime) -> str:
 def waiting_carousels(moment: datetime) -> list[str]:
     """Schools with a posted carousel still waiting for its like and song, oldest first,
     each tried again only `music_retry_minutes` after its last try."""
+    return list(dict.fromkeys(school for school, _ in _waiting_carousels(moment)))
+
+
+def sweeps_wait_for(now: datetime | None = None) -> list[str]:
+    """Schools whose posted carousel a sitting takes before any DM sweep (Tony,
+    2026-12-05: posting delay comes first; the 9:00 sweeps had taken turns with the
+    sittings): those ``due`` puts first, posted within ``sweep_yield_minutes``, so a
+    carousel the sittings cannot finish holds the sweeps back no longer than that."""
+    moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
+    if not EMULATOR.action_start_hour <= moment.hour < EMULATOR.action_end_hour:
+        return []
+    if _paused_until() > moment:
+        return []
+    posted_since = moment - timedelta(minutes=CONTROL.sweep_yield_minutes)
+    schools = (
+        school
+        for school, published_at in _waiting_carousels(moment)
+        if school in EMULATOR.android_user_by_school and published_at >= posted_since
+    )
+    return list(dict.fromkeys(schools))
+
+
+def _waiting_carousels(moment: datetime) -> list[tuple[str, datetime]]:
     oldest = moment - timedelta(hours=PUBLISHING.music_max_age_hours)
     retry_after = moment - timedelta(minutes=PUBLISHING.music_retry_minutes)
     rows = (
@@ -259,14 +282,13 @@ def waiting_carousels(moment: datetime) -> list[str]:
         .order("published_at")
         .execute()
     ).data or []
-    schools = []
+    waiting = []
     for row in rows:
         row = school_service.with_school_slug(row)
         if row["music_attempts"] and datetime.fromisoformat(row["updated_at"]) > retry_after:
             continue
-        if row["school"] not in schools:
-            schools.append(row["school"])
-    return schools
+        waiting.append((row["school"], datetime.fromisoformat(row["published_at"])))
+    return waiting
 
 
 def _followers(day: date) -> dict[str, int]:

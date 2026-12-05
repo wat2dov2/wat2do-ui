@@ -303,3 +303,131 @@ def test_a_run_notes_when_it_started():
     module._keep(_sweep(), {"case": "sweep"}, moment, moment + timedelta(hours=2))
     entry = json.loads((module.STATE_DIR / "2026-12-03.jsonl").read_text())
     assert entry["started"] == "2026-12-03T14:00:00-05:00"
+
+
+class _Clock:
+    """A clock whose sleeps pass at once; it notes the lock taken and given back."""
+
+    def __init__(self):
+        self.now = 0.0
+        self.sleeps = 0
+        self.locks = []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps += 1
+        self.now += seconds
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    clock = _Clock()
+    monkeypatch.setattr(module, "time", clock)
+
+    class _lock:
+        def __enter__(self):
+            clock.locks.append(("took", clock.now))
+            return self
+
+        def __exit__(self, *exc):
+            clock.locks.append(("gave back", clock.now))
+            return False
+
+    monkeypatch.setattr(module, "exclusive", _lock)
+    return clock
+
+
+def _waiting_for(monkeypatch, answers):
+    """Carousels waiting for their sitting: one answer a look, the last one for good."""
+    answers = list(answers)
+    looks = []
+
+    def sweeps_wait_for():
+        looks.append(answers[0])
+        return answers.pop(0) if len(answers) > 1 else answers[0]
+
+    monkeypatch.setattr(module.sitting, "sweeps_wait_for", sweeps_wait_for)
+    return looks
+
+
+def test_a_sweep_leaves_the_emulator_to_the_sittings_of_waiting_carousels(monkeypatch, clock):
+    _waiting_for(monkeypatch, [["ubc"], ["ubc"], []])
+    with module._emulator(sweep=True):
+        assert module.waiting()
+    poll = module.SESSIONS.sweep_yield_poll_seconds
+    assert clock.sleeps == 2
+    assert clock.locks == [("took", 2 * poll), ("gave back", 2 * poll)]
+
+
+def test_a_sweep_gives_the_lock_back_when_a_carousel_started_waiting_meanwhile(monkeypatch, clock):
+    # Nothing waited when it asked, but a carousel was posted while it waited for the lock.
+    _waiting_for(monkeypatch, [[], ["queensu"], ["queensu"], [], []])
+    with module._emulator(sweep=True):
+        pass
+    poll = module.SESSIONS.sweep_yield_poll_seconds
+    assert clock.locks == [("took", 0), ("gave back", 0), ("took", poll), ("gave back", poll)]
+    # Not marked as waiting while it left the emulator to the sittings.
+    assert not module.waiting()
+
+
+def test_a_sweep_waits_for_the_sittings_at_most_the_yield_minutes(monkeypatch, clock):
+    _waiting_for(monkeypatch, [["umich"]])
+    with module._emulator(sweep=True):
+        pass
+    limit = module.SESSIONS.sweep_yield_minutes * 60
+    assert clock.locks[-2:] == [("took", limit), ("gave back", limit)]
+    assert clock.locks[0] == ("took", limit)
+
+
+def test_a_notification_run_never_waits_for_the_sittings(monkeypatch, clock):
+    looks = _waiting_for(monkeypatch, [["ubc"]])
+    with module._emulator(sweep=False):
+        pass
+    assert looks == [] and clock.sleeps == 0
+    assert clock.locks == [("took", 0), ("gave back", 0)]
+
+
+def test_a_sweep_goes_when_the_waiting_carousels_cannot_be_read(monkeypatch, clock):
+    def broken():
+        raise RuntimeError("database down")
+
+    monkeypatch.setattr(module.sitting, "sweeps_wait_for", broken)
+    with module._emulator(sweep=True):
+        pass
+    assert clock.sleeps == 0 and clock.locks == [("took", 0), ("gave back", 0)]
+
+
+def test_a_sweep_run_waits_for_the_sittings_before_it_switches_accounts(monkeypatch, clock):
+    _controls(monkeypatch, agent_schools=("tmu",))
+    _waiting_for(monkeypatch, [["ubc"], []])
+    switched = []
+
+    class _Device:
+        def wake(self):
+            switched.append(("wake", clock.now))
+
+        def use_android_user(self, user):
+            pass
+
+        def use_account(self, user, account):
+            pass
+
+        def release_screen(self):
+            pass
+
+    monkeypatch.setattr(module, "EmulatorDevice", _Device)
+    monkeypatch.setattr(
+        module,
+        "run_agent",
+        lambda prompt, **kwargs: {"case": "sweep", "actions": [], "replied": "", "problems": ""},
+    )
+    module.handle(
+        module.Notification.parse(
+            {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
+        )
+    )
+    poll = module.SESSIONS.sweep_yield_poll_seconds
+    assert switched == [("wake", poll)]
+    assert clock.locks == [("took", poll), ("gave back", poll)]

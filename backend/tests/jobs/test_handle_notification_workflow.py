@@ -746,3 +746,13 @@ def test_database_url_is_masked_before_it_reaches_the_environment():
     assert run.index('echo "::add-mask::$database_url"') < run.index(
         'echo "DATABASE_URL=$database_url" >> "$GITHUB_ENV"'
     )
+
+
+def test_an_agent_run_has_time_to_wait_for_the_sittings_one_sitting_and_its_sweep():
+    sessions = controlbox.instagram_sessions
+    needed = (
+        sessions.sweep_yield_minutes
+        + sessions.sitting_timeout_minutes
+        + max(sessions.sweep_timeout_minutes, sessions.notification_timeout_minutes)
+    )
+    assert WORKFLOW["jobs"]["handle"]["timeout-minutes"] >= needed

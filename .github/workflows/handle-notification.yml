@@ -173,10 +173,12 @@ jobs:
     # The emulator's own runner takes one run at a time, so a burst of notifications
     # queues on GitHub instead of fighting over the phone; a concurrency group would keep
     # only the newest waiting run and cancel the rest. The run itself also waits its turn
-    # for the emulator's lock behind the emulator worker.
+    # for the emulator's lock behind the emulator worker, and a sweep first leaves it to
+    # the sittings of freshly posted carousels. The timeout covers that wait
+    # (instagram_sessions.json sweep_yield_minutes), one sitting and the sweep itself.
     runs-on: [self-hosted, wat2do-macmini-emulator]
     environment: production
-    timeout-minutes: 150
+    timeout-minutes: 300
     permissions:
       contents: read
     steps:

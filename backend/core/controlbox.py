@@ -1624,6 +1624,12 @@ class InstagramSessionsControl(_ControlModel):
     sweep_timeout_minutes: int = Field(ge=2, le=240)
     sweep_max_turns: int = Field(ge=5, le=1000)
     sweep_max_budget_usd: float = Field(gt=0, le=100)
+    # A sweep leaves the emulator to the sittings while a carousel posted within this
+    # many minutes waits for its sitting (``sitting.sweeps_wait_for``), looking again
+    # every ``sweep_yield_poll_seconds``, then goes anyway; the "Handle notification"
+    # workflow's ``timeout-minutes`` covers this wait, a sitting and the sweep itself.
+    sweep_yield_minutes: int = Field(ge=0, le=180)
+    sweep_yield_poll_seconds: int = Field(ge=5, le=600)
     # How long Claude Code lets one `ig` move run before moving it to the background: a
     # move paces itself like a person (a reply waits and types for minutes).
     move_timeout_minutes: int = Field(ge=2, le=10)

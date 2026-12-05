@@ -24,12 +24,14 @@ they would do.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
 import tempfile
+import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -44,11 +46,13 @@ from services.claude_code import ClaudeCodeError, claude_environment, run_agent
 from services.instagram_accounts import android_user, school_account_username, school_for_account
 from services.instagram_emulator.device import EmulatorDevice, adb_path, exclusive
 from services.instagram_emulator.direct import dms_refused
+from services.instagram_sessions import sitting
 
 SESSIONS = controlbox.instagram_sessions
 DMS = controlbox.instagram_dms
 EMULATOR = controlbox.instagram_emulator
 TORONTO = ZoneInfo("America/Toronto")
+log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 STATE_DIR = Path.home() / ".local/state/wat2do/notification-agent"
 _PAUSED = STATE_DIR / "paused.json"
@@ -125,7 +129,7 @@ def handle(notification: Notification, *, now: datetime | None = None) -> dict[s
     if skipped:
         return {"handled": False, "why": skipped}
     school = notification.school
-    with waiting_for_emulator(), exclusive():
+    with _emulator(notification.category == SWEEP):
         device = EmulatorDevice()
         device.wake()
         user = android_user(school)
@@ -145,6 +149,35 @@ def handle(notification: Notification, *, now: datetime | None = None) -> dict[s
             raise
     _keep(notification, report, moment, started)
     return public(report)
+
+
+def _emulator(sweep: bool) -> ExitStack:
+    """Hold the emulator for the run, waiting its turn behind the worker.
+
+    A sweep first leaves it to the sittings while a freshly posted carousel waits for
+    one (``sitting.sweeps_wait_for``), and gives it back if one started waiting while
+    the sweep waited for the lock, until ``sweep_yield_minutes`` have passed (Tony,
+    2026-12-05: on 12-05 the 9:00 sweeps took turns with the sittings, and only 3 of 12
+    carousels had their songs an hour after posting). A notification run goes at once.
+    """
+    deadline = time.monotonic() + SESSIONS.sweep_yield_minutes * 60
+    while True:
+        while sweep and time.monotonic() < deadline and _carousels_wait():
+            time.sleep(SESSIONS.sweep_yield_poll_seconds)
+        with ExitStack() as held:
+            held.enter_context(waiting_for_emulator())
+            held.enter_context(exclusive())
+            if not sweep or time.monotonic() >= deadline or not _carousels_wait():
+                return held.pop_all()
+
+
+def _carousels_wait() -> bool:
+    """Whether a carousel waits for its sitting; when that cannot be read, the sweep goes."""
+    try:
+        return bool(sitting.sweeps_wait_for())
+    except Exception:
+        log.exception("Could not read the carousels that wait for their sitting")
+        return False
 
 
 def dry_run(notification: Notification, recording: dict[str, Any]) -> dict[str, Any]:

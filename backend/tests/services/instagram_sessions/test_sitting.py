@@ -270,3 +270,31 @@ def test_a_draft_left_prepared_is_settled_and_said_in_the_report(monkeypatch, st
     monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
     report = sitting.run(_Device(), "uwo", MORNING)
     assert report["problems"] == "The composer never opened. Code released the prepared draft."
+
+
+def test_sweeps_wait_only_for_fresh_carousels_a_sitting_would_take_now(monkeypatch, tmp_path):
+    monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
+    moment = datetime(2026, 12, 5, 10, 30, tzinfo=TORONTO)
+    fresh = (moment - timedelta(minutes=55)).isoformat()
+    stale = (moment - timedelta(minutes=sitting.CONTROL.sweep_yield_minutes + 1)).isoformat()
+    on_emulator = next(s for s in sitting.EMULATOR.android_user_by_school if s != "uwo")
+
+    def row(school, published_at):
+        return {
+            "music_attempts": 0,
+            "updated_at": published_at,
+            "published_at": published_at,
+            "school_record": {"slug": school},
+        }
+
+    rows = [row(on_emulator, fresh), row("testu", fresh), row("uwo", stale)]
+    monkeypatch.setattr(sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table(rows)))
+    # The hidden test school has no sitting of the worker's; a carousel older than the
+    # yield window holds no sweep back, though its sitting is still due.
+    assert sitting.sweeps_wait_for(moment) == [on_emulator]
+    assert "uwo" in sitting.waiting_carousels(moment)
+    # Outside the emulator's hours, or while Claude's limit pauses the sittings, none run.
+    night = moment.replace(hour=sitting.EMULATOR.action_end_hour)
+    assert sitting.sweeps_wait_for(night) == []
+    sitting._save({"paused_until": (moment + timedelta(minutes=5)).isoformat()}, moment.date())
+    assert sitting.sweeps_wait_for(moment) == []

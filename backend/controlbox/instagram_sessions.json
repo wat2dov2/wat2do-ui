@@ -17,5 +17,7 @@
   "sweep_model": "claude-sonnet-5-5",
   "sweep_timeout_minutes": 60,
   "sweep_max_turns": 300,
-  "sweep_max_budget_usd": 5
+  "sweep_max_budget_usd": 5,
+  "sweep_yield_minutes": 120,
+  "sweep_yield_poll_seconds": 60
 }
