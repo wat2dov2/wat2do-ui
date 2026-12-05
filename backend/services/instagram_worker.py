@@ -19,6 +19,9 @@ its profiles keep failing; an account Instagram challenged or limited ("Try Agai
 Android stalls after long uptimes. A visit that fails outright, such as while the
 emulator restarts, is tried again after a short wait, so the worker itself never stops.
 
+Once no sitting is due, a removed club's slides come off the school's posted carousels
+(``instagram_publishing/carousel_edits.py``), one account a visit.
+
 In the evening, once no sitting is due, each school account's Instagram Account Status is
 read once a day (``instagram_sessions/status_pass.py``), one account a visit, before
 that account's follows.
@@ -62,6 +65,7 @@ from services.instagram_emulator.device import (
     reclaim_due,
 )
 from services.instagram_follow import candidates, crawl, follows, scoring
+from services.instagram_publishing import carousel_edits
 from services.instagram_sessions import notification, sitting, status_pass
 
 log = logging.getLogger(__name__)
@@ -212,6 +216,7 @@ def visit_next(device: EmulatorDevice, now: datetime | None = None) -> bool:
 
     tiers: list[Callable[[], list[str]]] = [
         lambda: _sittings_due(moment),
+        lambda: _in_order(order, carousel_edits.due(moment)),
         lambda: _in_order(order, status_pass.due(moment)),
     ]
     if following:
@@ -254,6 +259,8 @@ def visit(
         # Another account's sitting comes before anything else here.
         if sittings:
             return
+        if school in carousel_edits.due(now):
+            _step(f"carousel edits {school}", lambda: carousel_edits.run(device, school, now))
         if school in status_pass.due(now):
             _step(f"account status {school}", lambda: status_pass.run(device, school, now))
         interrupt = _Interrupt()

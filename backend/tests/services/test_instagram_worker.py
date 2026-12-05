@@ -71,6 +71,7 @@ def due(monkeypatch, tmp_path):
         follows=set(),
         reclaim=False,
         statuses=[],
+        edits=[],
         done=[],
     )
     monkeypatch.setattr(worker, "exclusive", nullcontext)
@@ -84,6 +85,12 @@ def due(monkeypatch, tmp_path):
         worker.sitting, "run", lambda device, school, now: state.done.append(("sitting", school))
     )
     monkeypatch.setattr(worker, "reclaim_due", lambda: state.reclaim)
+    monkeypatch.setattr(worker.carousel_edits, "due", lambda now=None: list(state.edits))
+    monkeypatch.setattr(
+        worker.carousel_edits,
+        "run",
+        lambda device, school, now=None: state.done.append(("carousel edits", school)),
+    )
     monkeypatch.setattr(worker.status_pass, "due", lambda now=None: list(state.statuses))
     monkeypatch.setattr(
         worker.status_pass,
@@ -690,3 +697,18 @@ def test_an_account_resting_after_try_again_later_gets_no_visit(due, monkeypatch
     # Even a visit already chosen for it does nothing.
     worker.visit(device, "uwo", following=True, now=DAY)
     assert device.accounts == ["wat2do.ubc"]
+
+
+def test_carousel_edits_wait_for_every_sitting_then_go_before_account_status(due):
+    device = _Device()
+    due.sittings = ["uwaterloo"]
+    due.edits = ["uqam"]
+    due.statuses = ["uqam"]
+
+    assert worker.visit_next(device, now=DAY)
+    assert due.done == [("sitting", "uwaterloo")]
+
+    due.sittings = []
+    due.done.clear()
+    assert worker.visit_next(device, now=DAY)
+    assert due.done == [("carousel edits", "uqam"), ("account status", "uqam")]

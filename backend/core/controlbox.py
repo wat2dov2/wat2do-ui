@@ -673,6 +673,11 @@ class InstagramPublishingControl(_ControlModel):
     # carousel is at most story_max_age_hours old.
     share_event_posts_to_story: bool
     story_max_age_hours: int = Field(ge=1, le=24)
+    # A removed club's slide is taken off a posted carousel in the app
+    # (services/instagram_publishing/carousel_edits.py), tried carousel_edit_attempts times
+    # carousel_edit_retry_minutes apart.
+    carousel_edit_attempts: int = Field(ge=1, le=10)
+    carousel_edit_retry_minutes: int = Field(ge=1, le=1440)
     # Campuses with large Asian student communities, the only ones that get a song an
     # admin marked as Asian or K-pop.
     asian_song_schools: list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")]] = Field(

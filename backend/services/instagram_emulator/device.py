@@ -712,6 +712,28 @@ class EmulatorDevice:
         )
         self.adb("shell", script)
 
+    def drag_sideways(self, node: Node, *, towards_end: bool) -> None:
+        """Drag a horizontal list, such as an edited carousel's strip of slides, a little
+        over half its width: towards its end (the finger going right to left) or back
+        towards its start."""
+        self.pause()
+        x1, y1, x2, y2 = node.bounds
+        width = x2 - x1
+        y = round(y1 + (y2 - y1) * self._rng.uniform(0.45, 0.55))
+        right = round(x1 + width * self._rng.uniform(0.78, 0.84))
+        left = round(x1 + width * self._rng.uniform(0.26, 0.32))
+        start, end = (right, left) if towards_end else (left, right)
+        self.adb(
+            "shell",
+            "input",
+            "swipe",
+            str(start),
+            str(y),
+            str(end),
+            str(y + self._rng.randint(-12, 12)),
+            str(round(self._rng.uniform(*_DRAG_MILLISECONDS))),
+        )
+
     def drag(self, node: Node, to: tuple[int, int]) -> None:
         """Drag ``node`` by its middle until its middle is at ``to``.
 

@@ -614,3 +614,173 @@ async fn removing_a_club_never_followed_keeps_its_account_from_being_queued() {
         Some("rejected".into())
     );
 }
+
+/// A carousel the school posted `days_ago`, with `events` as its slides in order and the
+/// caption numbering them; its id.
+async fn posted_carousel(db: &PgPool, school: i32, events: &[i32], days_ago: i32) -> Uuid {
+    let account = format!("test{}", &Uuid::new_v4().simple().to_string()[..12]);
+    let entries: Vec<String> = (1..=events.len())
+        .map(|number| format!("{number}. Design Night - @club{number}\n   🗓 Wed\n   📍 E7"))
+        .collect();
+    let caption = format!("New events!\n\n{}\n\nWhich one?", entries.join("\n\n"));
+    let batch: Uuid = sqlx::query_scalar(
+        "INSERT INTO public.instagram_publish_batches \
+             (account_key, local_date, window_start, window_end, status, caption, school_id, \
+              permalink, published_at) \
+         VALUES ($1, current_date, now() - interval '1 day', now(), 'published', $2, $3, \
+                 'https://www.instagram.com/p/ABCDEFGHIJK/', now() - make_interval(days => $4)) \
+         RETURNING id",
+    )
+    .bind(&account)
+    .bind(&caption)
+    .bind(school)
+    .bind(days_ago)
+    .fetch_one(db)
+    .await
+    .unwrap();
+    for (index, event) in events.iter().enumerate() {
+        sqlx::query(
+            "INSERT INTO public.instagram_publish_items \
+                 (batch_id, account_key, event_id, position, published_asset_url, published_at) \
+             VALUES ($1, $2, $3, $4, $5, now())",
+        )
+        .bind(batch)
+        .bind(&account)
+        .bind(event)
+        .bind(index as i32 + 1)
+        .bind(format!("https://media.example.test/slide-{event}.jpg"))
+        .execute(db)
+        .await
+        .unwrap();
+    }
+    batch
+}
+
+/// A queued carousel edit: its batch, event, handle, event title, slide image, caption
+/// entry and status.
+type QueuedEdit = (
+    Uuid,
+    Option<i32>,
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    String,
+);
+
+#[tokio::test]
+async fn removing_a_club_queues_its_slides_on_recent_carousels_for_the_app() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let handle = format!("mistake{}", &Uuid::new_v4().simple().to_string()[..10]);
+    let (other_club, _) = club(&db, "Other club").await;
+    let (club, school) = club(&db, "Mistake").await;
+    sqlx::query("UPDATE public.clubs SET ig = $2 WHERE id = $1")
+        .bind(club)
+        .bind(&handle)
+        .execute(&db)
+        .await
+        .unwrap();
+    let theirs = hosted_event(&db, school, Some(club), &handle).await;
+    let other = hosted_event(&db, school, Some(other_club), "otherclub").await;
+    let recent = posted_carousel(&db, school, &[other, theirs], 3).await;
+    // Posted before the scope: left as it is.
+    let old = posted_carousel(&db, school, &[theirs, other], 61).await;
+
+    let (status, body) = send(
+        &state,
+        "POST",
+        &format!("/clubs/{club}/remove"),
+        Some(&admin_token),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+
+    let edits: Vec<QueuedEdit> = sqlx::query_as(
+        "SELECT e.batch_id, e.event_id, e.handle, e.event_title, e.slide_url, \
+                    e.caption_entry, e.status \
+             FROM public.instagram_carousel_edits AS e \
+             WHERE e.batch_id = ANY($1) ORDER BY e.id",
+    )
+    .bind([recent, old])
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        edits,
+        vec![(
+            recent,
+            Some(theirs),
+            handle.clone(),
+            "Design Night".into(),
+            Some(format!("https://media.example.test/slide-{theirs}.jpg")),
+            Some("2. Design Night - @club2".into()),
+            "pending".into(),
+        )]
+    );
+    // The slide itself stays until the app has taken it off the post.
+    let item: Option<Option<i32>> = sqlx::query_scalar(
+        "SELECT i.event_id FROM public.instagram_publish_items AS i \
+         JOIN public.instagram_carousel_edits AS e ON e.item_id = i.id WHERE e.batch_id = $1",
+    )
+    .bind(recent)
+    .fetch_optional(&db)
+    .await
+    .unwrap();
+    assert_eq!(item, Some(None));
+}
+
+#[tokio::test]
+async fn a_finished_carousel_edit_drops_the_slide_and_keeps_the_new_caption() {
+    let Some(db) = database() else { return };
+    let (club, school) = club(&db, "Mistake").await;
+    let a = hosted_event(&db, school, Some(club), "a").await;
+    let b = hosted_event(&db, school, Some(club), "b").await;
+    let c = hosted_event(&db, school, Some(club), "c").await;
+    let batch = posted_carousel(&db, school, &[a, b, c], 1).await;
+    let edit: i64 = sqlx::query_scalar(
+        "INSERT INTO public.instagram_carousel_edits (batch_id, item_id, school_id, handle) \
+         SELECT batch_id, id, $2, 'b' FROM public.instagram_publish_items \
+         WHERE batch_id = $1 AND event_id = $3 RETURNING id",
+    )
+    .bind(batch)
+    .bind(school)
+    .bind(b)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+
+    sqlx::query("SELECT public.finish_carousel_edit($1, $2, $3)")
+        .bind(batch)
+        .bind(vec![edit])
+        .bind("New caption")
+        .execute(&db)
+        .await
+        .unwrap();
+
+    let slides: Vec<(Option<i32>, i32)> = sqlx::query_as(
+        "SELECT event_id, position FROM public.instagram_publish_items \
+         WHERE batch_id = $1 ORDER BY position",
+    )
+    .bind(batch)
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(slides, vec![(Some(a), 1), (Some(c), 2)]);
+    let caption: String =
+        sqlx::query_scalar("SELECT caption FROM public.instagram_publish_batches WHERE id = $1")
+            .bind(batch)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(caption, "New caption");
+    let (status, item): (String, Option<Uuid>) =
+        sqlx::query_as("SELECT status, item_id FROM public.instagram_carousel_edits WHERE id = $1")
+            .bind(edit)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!((status.as_str(), item), ("done", None));
+}

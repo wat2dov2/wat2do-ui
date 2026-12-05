@@ -81,7 +81,7 @@ def prepared(school: str) -> dict[str, Any] | None:
         return None
 
 
-def _download(url: str) -> bytes:
+def download_slide(url: str) -> bytes:
     """A slide's bytes. media.wat2do.io answers urllib's default User-Agent with 403
     (2026-12-02: every sitting's `ig prepare` failed on it), so ask as a browser."""
     request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
@@ -105,7 +105,7 @@ def prepare(device: EmulatorDevice, user: int, school: str, folder: Path) -> dic
     try:
         for number, url in enumerate(line["slides"], start=1):
             local = folder / f"wat2do-slide-{number:02d}.jpg"
-            local.write_bytes(_download(url))
+            local.write_bytes(download_slide(url))
             if number > 1:
                 time.sleep(_GALLERY_GAP_SECONDS)
             device.put_photo(user, local)

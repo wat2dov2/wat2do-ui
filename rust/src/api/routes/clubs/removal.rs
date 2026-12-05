@@ -10,6 +10,12 @@
 //! reads it. Then the club's events and the club itself are deleted. The ingestion
 //! agent lists nothing from a post whose owner the school removed
 //! (`ingestion::agent::removed_from_school`), so posts already queued come to nothing.
+//!
+//! Before the events go, each of their slides on a carousel the school posted in the
+//! last `CAROUSEL_EDIT_DAYS` days is queued in `instagram_carousel_edits` (Chewtle,
+//! 2026-12-05: "remove 1 item from a carousel and from the description"), with the
+//! slide's image and its caption entry, for the emulator worker to take off the live
+//! post in the Instagram app (`services/instagram_publishing/carousel_edits.py`).
 
 use axum::extract::State;
 use axum::response::Response;
@@ -28,6 +34,9 @@ use crate::constants::FOLLOW_SOURCE_CLUB;
 
 /// Why the follow row was rejected, as the admin's follow tabs show it.
 pub const REMOVED_REASON: &str = "Removed by an admin: added by mistake";
+
+/// How far back a posted carousel still gets a removed club's slides taken off.
+pub const CAROUSEL_EDIT_DAYS: i32 = 60;
 
 #[utoipa::path(
     post,
@@ -99,6 +108,7 @@ async fn remove(db: &PgPool, id: i64, admin: Uuid) -> Result<(), ApiError> {
     .bind(&handle)
     .fetch_all(&mut *transaction)
     .await?;
+    queue_carousel_edits(&mut transaction, &events, &handle).await?;
     let now = Utc::now();
     for event in &events {
         guard_delete(&mut transaction, i64::from(*event), now).await?;
@@ -112,5 +122,43 @@ async fn remove(db: &PgPool, id: i64, admin: Uuid) -> Result<(), ApiError> {
         .execute(&mut *transaction)
         .await?;
     transaction.commit().await?;
+    Ok(())
+}
+
+/// Queue the events' slides on recently posted carousels to be taken off the live posts:
+/// each slide's image and its caption entry (the line numbered as the slide's place among
+/// the event slides), read now, while the events still name them.
+async fn queue_carousel_edits(
+    transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    events: &[i32],
+    handle: &str,
+) -> Result<(), ApiError> {
+    sqlx::query(
+        "INSERT INTO public.instagram_carousel_edits \
+             (batch_id, item_id, school_id, handle, event_id, event_title, slide_url, caption_entry) \
+         SELECT slide.batch_id, slide.id, batch.school_id, \
+                coalesce(nullif(public.club_handle_key(event.ig_handle), ''), $2), \
+                event.id, event.title, slide.published_asset_url, entry.line \
+         FROM public.instagram_publish_batches AS batch \
+         JOIN LATERAL ( \
+             SELECT i.id, i.batch_id, i.event_id, i.published_asset_url, \
+                    row_number() OVER (ORDER BY i.position) AS number \
+             FROM public.instagram_publish_items AS i WHERE i.batch_id = batch.id \
+         ) AS slide ON slide.event_id = ANY($1) \
+         JOIN public.events AS event ON event.id = slide.event_id \
+         LEFT JOIN LATERAL ( \
+             SELECT line FROM regexp_split_to_table(batch.caption, E'\\n') AS line \
+             WHERE line LIKE slide.number || '. %' LIMIT 1 \
+         ) AS entry ON true \
+         WHERE batch.status = 'published' AND batch.batch_kind = 'events' \
+           AND batch.permalink LIKE 'https://www.instagram.com/p/%' \
+           AND batch.published_at >= now() - make_interval(days => $3) \
+         ON CONFLICT (item_id) DO NOTHING",
+    )
+    .bind(events)
+    .bind(handle)
+    .bind(CAROUSEL_EDIT_DAYS)
+    .execute(&mut **transaction)
+    .await?;
     Ok(())
 }

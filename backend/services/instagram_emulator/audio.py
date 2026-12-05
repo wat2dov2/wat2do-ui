@@ -6,6 +6,10 @@ it, comments a GIF from a movie or show scene that fits the carousel's first eve
 when one is given, then edits it: More actions, Edit, Add location with the school's
 own place when one is given, Tag people with each event slide's club, Add audio, search
 for a song, pick a track, keep the suggested clip, then Done.
+
+The same Edit screen also takes slides off a posted carousel (``remove_slides``): each
+slide in its strip has a delete button, Instagram asks "Delete media?", and a carousel
+can be cut down to a single slide; the caption is typed again in full.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ import io
 import logging
 import re
 import string
+import time
 import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -23,7 +28,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-from services.instagram_accounts import android_user
+from services.instagram_accounts import android_user, school_account_username
 from services.instagram_emulator.device import (
     CONTROL,
     EmulatorDevice,
@@ -103,6 +108,23 @@ _USER_RESULT = "row_search_user_username"
 _CANT_TAG = re.compile(r"^Can't tag$")
 _OK = re.compile(r"^OK$")
 _SLIDE_TURN_ATTEMPTS = 2
+# The Edit screen's strip of slides: each whole slide in it has its own delete button.
+_SLIDE_STRIP = "carousel_reorder_recycler_view"
+_SLIDE_THUMBNAIL = "thumbnail_container"
+_SLIDE_DELETE = "carousel_thumbnail_delete"
+_DELETE_MEDIA = re.compile(r"^Delete media\?$")
+_DELETE = re.compile(r"^Delete$")
+_CAPTION_FIELD = re.compile(r"^edit_media_caption$")
+# The post's own page names its slide count: "Photo 1 of 8 by Angry Goose, 1 like".
+_SLIDE_COUNT = re.compile(r"^(?:Photo|Video) \d+ of (\d+) ")
+# A slide on screen is the posted image when its centre square, shrunk to this many
+# pixels a side in grey, is within the first distance of it (an exact slide measured
+# 1 to 2 on 2026-12-05) and the next nearest slide is at least the second further off
+# (other slides measured 50 and more).
+_MATCH_PIXELS = 24
+_MATCH_DISTANCE = 12
+_MATCH_MARGIN = 20
+_STRIP_SETTLE_SECONDS = 1.0
 
 log = logging.getLogger(__name__)
 
@@ -650,6 +672,173 @@ def _tap_result(device: EmulatorDevice, result: Node, opens: re.Pattern[str]) ->
         except EmulatorError:
             continue
     raise EmulatorError(f"Instagram never showed {opens.pattern} for the chosen result")
+
+
+def remove_slides(
+    device: EmulatorDevice,
+    school: str,
+    permalink: str,
+    slides: Sequence[Image.Image],
+    remove: Sequence[int],
+    caption: Sequence[str] | None,
+    *,
+    caption_pause: tuple[float, float],
+) -> None:
+    """Take slides off the school's posted carousel at ``permalink`` in one edit.
+
+    ``slides`` are the posted images in order, cover first; ``remove`` the indexes of
+    the ones to delete, each found in the Edit screen's strip by its picture before its
+    delete button is tapped; ``caption``, when given, the new caption in typing chunks,
+    typed in place of the whole old one. The edit is saved only once every slide is
+    off and the caption reads exactly as given, and the post must then show as many
+    slides fewer. The worker holds the emulator on the school's account; a failure
+    leaves the edit unsaved and starts the app afresh.
+    """
+    if not _POST_URL.fullmatch(permalink):
+        raise EmulatorError("Only an exact Instagram post can be edited")
+    user = android_user(school)
+    signatures = [_signature(slide) for slide in slides]
+    try:
+        open_post(device, user, permalink, owner=school_account_username(school))
+        before = _slide_count(device)
+        if before != len(slides):
+            raise EmulatorError(f"The post shows {before} slides, not the {len(slides)} posted")
+        device.tap_when(_POST_OPTIONS)
+        device.tap_when(_EDIT)
+        device.wait_for(_EDIT_INFO)
+        try:
+            for index in sorted(remove):
+                _delete_slide(device, signatures, index)
+            if caption is not None:
+                _retype_caption(device, user, caption, caption_pause)
+        except Exception:
+            _discard(device)
+            raise
+        _save_edit(device)
+        open_post(device, user, permalink, owner=school_account_username(school))
+        after = _slide_count(device)
+    except EmulatorError:
+        device.reset_app(user)
+        raise
+    if after != len(slides) - len(remove):
+        raise EmulatorError(
+            f"The post shows {after} slides after the edit, not {len(slides) - len(remove)}"
+        )
+
+
+def _slide_count(device: EmulatorDevice) -> int:
+    def count(nodes: list[Node]) -> int | None:
+        for node in nodes:
+            match = _SLIDE_COUNT.match(node.description)
+            if match:
+                return int(match.group(1))
+        return None
+
+    found = device.watch(count)
+    if found is None:
+        raise EmulatorError("The post never showed its slide count")
+    return found
+
+
+def _signature(image: Image.Image) -> list[int]:
+    """The image's centre square, shrunk and grey: how a slide shows in the Edit
+    screen's strip, which crops each 4:5 slide to a square."""
+    grey = image.convert("L")
+    width, height = grey.size
+    side = min(width, height)
+    left, top = (width - side) // 2, (height - side) // 2
+    square = grey.crop((left, top, left + side, top + side))
+    return list(square.resize((_MATCH_PIXELS, _MATCH_PIXELS)).tobytes())
+
+
+def slide_shown(shown: Image.Image, signatures: Sequence[list[int]]) -> int | None:
+    """Which posted slide ``shown`` (a slide cut from the screen) is; None when it is
+    none of them for sure."""
+    seen = _signature(shown)
+    distances = sorted(
+        (sum(abs(a - b) for a, b in zip(seen, signature, strict=True)) / len(seen), index)
+        for index, signature in enumerate(signatures)
+    )
+    best, index = distances[0]
+    runner_up = distances[1][0] if len(distances) > 1 else float("inf")
+    if best <= _MATCH_DISTANCE and runner_up - best >= _MATCH_MARGIN:
+        return index
+    return None
+
+
+def _delete_slide(device: EmulatorDevice, signatures: Sequence[list[int]], index: int) -> None:
+    """Find slide ``index`` in the strip by its picture, dragging the strip towards it,
+    then delete it: its delete button, then Delete in "Delete media?"."""
+    for _ in range(len(signatures) + 4):
+        nodes = device.screen()
+        screen = Image.open(io.BytesIO(device.screenshot()))
+        shown: list[tuple[int, Node]] = []
+        for thumbnail in (n for n in nodes if n.resource_id == _SLIDE_THUMBNAIL):
+            x1, y1, x2, y2 = thumbnail.bounds
+            # Only a slide wholly on screen can be told apart, and has its button.
+            if (x2 - x1) < 0.95 * (y2 - y1):
+                continue
+            slide = slide_shown(screen.crop(thumbnail.bounds), signatures)
+            if slide is not None:
+                shown.append((slide, thumbnail))
+        target = next((thumbnail for slide, thumbnail in shown if slide == index), None)
+        if target is not None:
+            button = next(
+                (n for n in nodes if n.resource_id == _SLIDE_DELETE and n.inside(target)), None
+            )
+            if button is None:
+                raise EmulatorError(f"Slide {index + 1} shows no delete button")
+            device.pause()
+            device.tap(button)
+            device.wait_for(_DELETE_MEDIA)
+            device.tap_found(
+                lambda nodes: next(
+                    (
+                        n
+                        for n in nodes
+                        if n.resource_id == "igds_alert_dialog_primary_button"
+                        and n.labelled(_DELETE)
+                    ),
+                    None,
+                )
+            )
+            device.wait_until_gone(_DELETE_MEDIA, seconds=CONTROL.screen_wait_seconds)
+            return
+        strip = next((n for n in nodes if n.resource_id == _SLIDE_STRIP), None)
+        if strip is None or not shown:
+            raise EmulatorError("The Edit screen shows no slide of this carousel")
+        device.drag_sideways(strip, towards_end=index > max(slide for slide, _ in shown))
+        time.sleep(_STRIP_SETTLE_SECONDS)
+    raise EmulatorError(f"Slide {index + 1} never showed in the Edit screen")
+
+
+def _retype_caption(
+    device: EmulatorDevice, user: int, chunks: Sequence[str], pause: tuple[float, float]
+) -> None:
+    """Clear the caption field and type ``chunks`` into it; it must then read exactly so."""
+    field = device.wait_for(_CAPTION_FIELD)
+    device.tap(field)
+    device.pause()
+    device.clear_field()
+    device.type_unicode(user, chunks, pause=pause)
+    wanted = "".join(chunks)
+    typed = device.watch(
+        lambda nodes: next((n.text for n in nodes if n.labelled(_CAPTION_FIELD)), None)
+    )
+    if typed != wanted:
+        raise EmulatorError("The caption field does not read as the caption typed")
+
+
+def _save_edit(device: EmulatorDevice) -> None:
+    """Done, once more if the first tap only closed the keyboard, until the edit saves."""
+    for attempt in range(2):
+        device.tap_when(_DONE)
+        try:
+            device.wait_until_gone(_EDIT_INFO, seconds=CONTROL.audio_save_wait_seconds)
+            return
+        except EmulatorError:
+            if attempt:
+                raise
 
 
 def _scroll_to(device: EmulatorDevice, pattern: re.Pattern[str]) -> Node:
