@@ -11,7 +11,7 @@
 use std::collections::{HashMap, HashSet};
 use std::process::Stdio;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Utc};
 use indexmap::IndexMap;
 use serde::{Serialize, Serializer};
 use serde_json::Value;
@@ -381,10 +381,9 @@ async fn recent_event_ids(db: &PgPool, row: &BatchRow) -> Result<HashSet<i64>, A
 }
 
 /// The school's active events (of the batch kind) added in
-/// [`window_start`, `window_end`): the events a carousel's cover and caption
-/// count as new. A draft's window starts where the last posted carousel's
-/// ended, so every event added since then is counted, however many daily
-/// drafts went unposted (Tony, 2026-12-04).
+/// [`window_start`, `window_end`). A draft's window starts where the last
+/// posted carousel's ended, so the outro lists every event added since then,
+/// however many daily drafts went unposted (Tony, 2026-12-04).
 pub(crate) async fn recent_event_ids_at(
     db: &PgPool,
     school_id: i64,
@@ -407,6 +406,12 @@ pub(crate) async fn recent_event_ids_at(
     Ok(ids.into_iter().collect())
 }
 
+/// The hours before `window_end` whose new events the cover's big number
+/// counts. The cover keeps its look from before 2026-12-04 whatever the
+/// window (Tony, 2026-12-05: "the cover shouldn't change at all"); the outro
+/// still lists the whole window.
+const COVER_COUNT_HOURS: i64 = 24;
+
 /// `_summarize_recent_events`: the cover's event count, and for a batch not
 /// yet posted the window's upcoming events without a slide (the outro).
 async fn summarize_recent(
@@ -415,8 +420,16 @@ async fn summarize_recent(
     items: &[ItemRow],
 ) -> Result<(i64, Vec<Event>), ApiError> {
     let recent = recent_event_ids(db, row).await?;
+    let counted = recent_event_ids_at(
+        db,
+        i64::from(row.school_id),
+        &row.batch_kind,
+        row.window_end - Duration::hours(COVER_COUNT_HOURS),
+        row.window_end,
+    )
+    .await?;
     let carousel: HashSet<i64> = items.iter().filter_map(ItemRow::event_id).collect();
-    let new_event_count = recent.len().max(carousel.len()) as i64;
+    let new_event_count = counted.len().max(carousel.len()) as i64;
     if !(is_editable(&row.status) || row.status == STATUS_PUBLISHING) {
         return Ok((new_event_count, Vec::new()));
     }

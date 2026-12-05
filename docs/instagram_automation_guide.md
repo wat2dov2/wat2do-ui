@@ -461,6 +461,9 @@ Avoid umbrella copy such as “useful workshops,” “career exploration,” �
 Do not repeat the headline, event count, school or date already rendered on the cover.
 Each named highlight and perk must be supported by a selected event's title and full description, with selected event IDs recorded in the editorial evidence.
 
+An events cover shows the number of the school's events added in the 24 hours before `window_end` (at least the carousel's size) over "NEW EVENTS TO EXPLORE", whatever the window; its look is fixed (Tony, 2026-12-05: "the cover shouldn't change at all").
+Only the caption says the events were added since the window's first day.
+
 Every carousel ends with an outro slide after the event slides.
 It lists the upcoming events from the batch's whole window from `window_start` (where the last posted carousel's window ended) to `window_end`, that did not get a slide of their own, soonest first.
 It lays them out as a two-column grid of miniature event cards, each with the poster, club, title, date, time and location.

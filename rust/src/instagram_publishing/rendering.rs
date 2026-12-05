@@ -9,7 +9,6 @@
 use std::time::Duration;
 
 use anyhow::{Result, anyhow, bail};
-use chrono::{DateTime, SecondsFormat, Utc};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 
@@ -56,9 +55,7 @@ impl<'a> Renderer<'a> {
             .await
     }
 
-    /// `render_cover_asset`: the cover, compiled from the carousel's events;
-    /// an events cover says they were added since `window_start`'s day.
-    #[allow(clippy::too_many_arguments)]
+    /// `render_cover_asset`: the cover, compiled from the carousel's events.
     pub async fn cover(
         &self,
         events: &[Value],
@@ -67,7 +64,6 @@ impl<'a> Renderer<'a> {
         local_date: &str,
         new_event_count: i64,
         batch_kind: &str,
-        window_start: DateTime<Utc>,
     ) -> Result<Rendered> {
         if events.is_empty() {
             bail!("at least one event is required to render a cover");
@@ -80,26 +76,26 @@ impl<'a> Renderer<'a> {
             "body": body,
             "local_date": local_date,
             "new_event_count": new_event_count,
-            "window_start": window_start.to_rfc3339_opts(SecondsFormat::Secs, true),
         }))
         .await
     }
 
     /// `render_outro_asset`: the last slide, listing the window's other
-    /// events; its headline says they were added since `window_start`'s day.
+    /// events; its headline names the window ("in the last 3 days"), so
+    /// `window_hours` is the batch's `window_end - window_start`.
     pub async fn outro(
         &self,
         events: &[Value],
         school: &str,
         batch_kind: &str,
-        window_start: DateTime<Utc>,
+        window_hours: f64,
     ) -> Result<Rendered> {
         self.upload(json!({
             "kind": "outro",
             "batch_kind": batch_kind,
             "events": events,
             "school": school,
-            "window_start": window_start.to_rfc3339_opts(SecondsFormat::Secs, true),
+            "window_hours": window_hours,
         }))
         .await
     }
@@ -210,12 +206,6 @@ mod tests {
     use super::*;
     use crate::instagram_publishing::fake_http::serve;
     use crate::storage::recording;
-    use chrono::TimeZone;
-
-    /// A window that started Tue Dec 1 at 09:13 Toronto time.
-    fn since() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 12, 1, 14, 13, 3).unwrap()
-    }
 
     fn event(id: i64) -> Value {
         json!({
@@ -270,7 +260,6 @@ mod tests {
                 "2026-07-25",
                 4,
                 "events",
-                since(),
             )
             .await
             .unwrap();
@@ -292,7 +281,6 @@ mod tests {
         assert_eq!(cover["events"][1]["id"], 2);
         assert_eq!(cover["body"], "This week");
         assert_eq!(cover["new_event_count"], 4);
-        assert_eq!(cover["window_start"], "2026-12-01T14:13:03Z");
         // Each slide is stored with the thumbnail every event image gets.
         let uploads = uploads.0.lock().unwrap();
         assert_eq!(uploads.len(), 4);
@@ -308,25 +296,17 @@ mod tests {
         let (storage, _) = recording::storage("media", "https://media.test");
         let renderer = renderer(&site.url, &storage);
         // The recording storage cannot thumbnail these bytes; the request is what matters.
-        let _ = renderer.outro(&[], "uwaterloo", "events", since()).await;
+        let _ = renderer.outro(&[], "uwaterloo", "events", 71.75).await;
         let _ = renderer
-            .outro(&[event(3)], "uwaterloo", "employers_on_campus", since())
+            .outro(&[event(3)], "uwaterloo", "employers_on_campus", 24.0)
             .await;
         let _ = renderer
-            .cover(
-                &[event(1)],
-                "uwaterloo",
-                "",
-                "",
-                0,
-                "employers_on_campus",
-                since(),
-            )
+            .cover(&[event(1)], "uwaterloo", "", "", 0, "employers_on_campus")
             .await;
         let requests = site.recorded();
         assert_eq!(
             requests[0].text(),
-            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo","window_start":"2026-12-01T14:13:03Z"}"#
+            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo","window_hours":71.75}"#
         );
         assert_eq!(requests[1].json()["events"][0]["id"], 3);
         assert_eq!(requests[1].json()["batch_kind"], "employers_on_campus");
@@ -378,7 +358,7 @@ mod tests {
         );
         assert_eq!(
             renderer(&html.url, &storage)
-                .cover(&[], "uwaterloo", "", "", 0, "events", since())
+                .cover(&[], "uwaterloo", "", "", 0, "events")
                 .await
                 .unwrap_err()
                 .to_string(),

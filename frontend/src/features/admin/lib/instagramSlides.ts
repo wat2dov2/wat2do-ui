@@ -117,8 +117,6 @@ export interface CoverSlideModel {
   dateLine: string;
   /** Events added to this school in the batch's scrape window. */
   newEventCount: number;
-  /** Whether the cover prints `newEventCount`: an events cover names the day instead. */
-  showCount: boolean;
   headline: string;
   body: string;
   /** Footer copy: the swipe prompt, and the school's own origin. */
@@ -341,8 +339,6 @@ export function buildCoverSlideModel({
   localDate,
   batchKind = "events",
   newEventCount,
-  windowStart,
-  timeZone,
   eventCount,
   body,
   tiles,
@@ -354,26 +350,20 @@ export function buildCoverSlideModel({
   localDate: string;
   batchKind?: ApiInstagramPublishBatchResponse["batch_kind"];
   newEventCount: number;
-  /** The batch's `window_start`; an events cover says its events were added since that day. */
-  windowStart?: string;
-  /** The school's zone, which that day is read in. */
-  timeZone?: string;
   /** Number of event IDs in the batch, including events without poster images. */
   eventCount: number;
   body: string;
   tiles: string[];
 }): CoverSlideModel {
-  const since = batchKind === "employers_on_campus" ? "" : sinceHeadline(windowStart, timeZone, language, { dayOnOwnLine: language === "fr" });
   return {
     colors,
     logoSrc: buildInstagramCoverLogo(colors),
     doodleIcons: getClubCategoryDoodleDataUris(colors.secondary, 42),
     dateLine: formatCoverDate(localDate, language),
     newEventCount,
-    showCount: !since,
-    headline: since || (batchKind === "employers_on_campus"
+    headline: batchKind === "employers_on_campus"
       ? (language === "fr" ? "OCCASIONS DE RÉSEAUTAGE" : "NETWORKING OPPORTUNITIES")
-      : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE")),
+      : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE"),
     body: text(body, batchKind === "employers_on_campus"
       ? (language === "fr" ? `${eventCount} occasions de réseauter` : `${eventCount} chances to meet people who can help your career`)
       : defaultCoverBody(eventCount, language)),
@@ -407,8 +397,7 @@ export function buildOutroSlideModel({
   language,
   colors,
   batchKind = "events",
-  windowStart,
-  timeZone,
+  windowHours = DAY_WINDOW_HOURS,
   events,
   posters,
 }: {
@@ -416,10 +405,8 @@ export function buildOutroSlideModel({
   language: "en" | "fr";
   colors: SchoolColors;
   batchKind?: ApiInstagramPublishBatchResponse["batch_kind"];
-  /** The batch's `window_start`: the other events were added since that day. */
-  windowStart?: string;
-  /** The school's zone, which that day is read in. */
-  timeZone?: string;
+  /** The batch's window (`window_end - window_start`) in hours; a day when unknown. */
+  windowHours?: number;
   events: SlideEvent[];
   posters?: string[];
 }): OutroSlideModel {
@@ -443,8 +430,7 @@ export function buildOutroSlideModel({
     headline: cards.length
       ? employers
         ? (language === "fr" ? "AUTRES OCCASIONS DE RÉSEAUTAGE" : "MORE NETWORKING")
-        : sinceHeadline(windowStart, timeZone, language, { also: true })
-          || (language === "fr" ? "AUTRES NOUVEAUX ÉVÉNEMENTS" : "MORE NEW EVENTS")
+        : `${language === "fr" ? "AUSSI AJOUTÉS" : "ALSO NEW"} ${formatWindowPhrase(windowHours, language).toUpperCase()}`
       : employers
         ? (language === "fr" ? "DÉCOUVREZ TOUTES LES OCCASIONS" : "CHECK OUT EVERY ONE")
         : (language === "fr" ? "DÉCOUVREZ TOUS LES ÉVÉNEMENTS" : "CHECK OUT EVERY EVENT"),
@@ -465,38 +451,29 @@ function formatOutroWhen(event: SlideEvent, locale: string): string {
   return `${format({ weekday: "short", month: "short", day: "numeric" })} · ${format({ hour: "numeric", minute: "2-digit" })}`;
 }
 
-/**
- * The day a batch's window starts ("Tue, Dec 1", "mar. 1 déc."), in the
- * school's zone: an events carousel says its events were added since then,
- * as its caption does (`captions.rs` `window_start_day`; Tony, 2026-12-04:
- * "Don't say xx new events added, just New events added since").
- */
-export function formatSinceDay(windowStart: string, timeZone: string | undefined, language: "en" | "fr"): string {
-  const start = new Date(windowStart);
-  if (Number.isNaN(start.getTime())) return "";
-  return new Intl.DateTimeFormat(language, { weekday: "short", month: "short", day: "numeric", timeZone })
-    .format(start)
-    .replace(/[\u2009\u202f]/g, " ");
-}
+/** A daily draft's window: the last carousel posted a day earlier. */
+const DAY_WINDOW_HOURS = 24;
+/** The longest window still read as "the last 24 hours". */
+const DAY_WINDOW_MAX_HOURS = 30;
 
 /**
- * "NEW EVENTS ADDED SINCE TUE, DEC 1", or "" without a window start. The
- * French cover sets the day on its own line (`dayOnOwnLine`), so its wrap
- * never splits the day ("MAR. 1 / DÉC."); the slide font has no no-break
- * space. English wraps before "SINCE" on its own.
+ * How long a batch's window reads ("in the last 24 hours", "in the last 3
+ * days"), the same wording as the caption's count line
+ * (`captions.rs` `window_phrase`): unposted days widen the window, and the
+ * slides must not call three days of events "today" (Tony, 2026-12-04).
  */
-function sinceHeadline(
-  windowStart: string | undefined,
-  timeZone: string | undefined,
-  language: "en" | "fr",
-  { also = false, dayOnOwnLine = false } = {},
-): string {
-  const day = windowStart ? formatSinceDay(windowStart, timeZone, language) : "";
-  if (!day) return "";
-  const lead = language === "fr"
-    ? `${also ? "Aussi ajoutés" : "Nouveaux événements ajoutés"} depuis le`
-    : `${also ? "Also added" : "New events added"} since`;
-  return `${lead}${dayOnOwnLine ? "\n" : " "}${day}`.toLocaleUpperCase(language);
+export function formatWindowPhrase(windowHours: number, language: "en" | "fr"): string {
+  if (!Number.isFinite(windowHours) || windowHours <= DAY_WINDOW_MAX_HOURS) {
+    return language === "fr" ? "dans les dernières 24 heures" : "in the last 24 hours";
+  }
+  const days = Math.max(2, Math.round(windowHours / 24));
+  return language === "fr" ? `dans les ${days} derniers jours` : `in the last ${days} days`;
+}
+
+/** A batch's window in hours, from its `window_start` and `window_end`. */
+export function batchWindowHours(windowStart: string, windowEnd: string): number {
+  const hours = (Date.parse(windowEnd) - Date.parse(windowStart)) / 3_600_000;
+  return Number.isFinite(hours) ? hours : DAY_WINDOW_HOURS;
 }
 
 export function defaultCoverBody(eventCount: number, language: "en" | "fr"): string {

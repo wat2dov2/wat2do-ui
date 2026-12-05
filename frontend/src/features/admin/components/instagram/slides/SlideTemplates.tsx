@@ -365,11 +365,9 @@ export function CoverSlideTemplate({ model, renderPoster = renderSlidePoster }: 
           marginTop: 24,
         }}
       >
-        {model.showCount ? (
-          <div style={{ display: "flex", fontSize: 240, fontWeight: 700, lineHeight: 1 }}>
-            {String(model.newEventCount)}
-          </div>
-        ) : null}
+        <div style={{ display: "flex", fontSize: 240, fontWeight: 700, lineHeight: 1 }}>
+          {String(model.newEventCount)}
+        </div>
         <div
           style={{
             display: "flex",
@@ -378,7 +376,6 @@ export function CoverSlideTemplate({ model, renderPoster = renderSlidePoster }: 
             fontWeight: 700,
             lineHeight: 1.05,
             maxWidth: COVER_CONTENT_WIDTH,
-            whiteSpace: "pre-wrap",
           }}
         >
           {model.headline}
