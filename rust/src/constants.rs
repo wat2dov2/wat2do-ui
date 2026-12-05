@@ -122,3 +122,15 @@ pub const CLAUDE_RUNS_DIRECTORY: &str = ".local/state/wat2do/claude-runs";
 
 /// `core.constants.claude.CLAUDE_RUNS_KEEP_DAYS`: day files older than this are deleted.
 pub const CLAUDE_RUNS_KEEP_DAYS: i64 = 30;
+
+/// `core.constants.claude.CLAUDE_LOGINS`: the Claude Code logins every agent may run on,
+/// the default login (~/.claude, an unset `CLAUDE_CONFIG_DIR`) first.
+pub const CLAUDE_LOGINS: [&str; 2] = ["~/.claude", "~/.claude-second"];
+
+/// `core.constants.claude.CLAUDE_LOGINS_FILE`: which logins are limited or logged out,
+/// and until when, under the home folder.
+pub const CLAUDE_LOGINS_FILE: &str = ".local/state/wat2do/claude-logins.json";
+
+/// `core.constants.claude.CLAUDE_LOGIN_HOLD_SECONDS`: how long a login is passed over
+/// when its limit gives no reset time, or it is logged out.
+pub const CLAUDE_LOGIN_HOLD_SECONDS: i64 = 3600;

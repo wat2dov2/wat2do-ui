@@ -8,10 +8,16 @@ Every run appends one line of numbers (job, model, login, cost, tokens, turns, d
 outcome; never the prompt or answer) to ``~/.local/state/wat2do/claude-runs/<local
 date>.jsonl`` through ``record_run``, the log the Rust runs (``rust/src/claude.rs``)
 share and ``maintain_wat2do.py claude-usage`` adds up.
+
+A run its login turns away for the usage limit (or because it is logged out) runs once
+more on the other login in ``CLAUDE_LOGINS``, and ``CLAUDE_LOGINS_FILE`` remembers the
+turned-away login until its reset, so later runs go straight to the healthy one. The
+Rust runs read and write the same file.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import logging
 import os
@@ -22,14 +28,23 @@ import tempfile
 import time
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta, timezone
+from datetime import time as day_time
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from core.constants.claude import CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS
+from core.constants.claude import (
+    CLAUDE_LOGIN_HOLD_SECONDS,
+    CLAUDE_LOGINS,
+    CLAUDE_LOGINS_FILE,
+    CLAUDE_RUNS_DIRECTORY,
+    CLAUDE_RUNS_KEEP_DAYS,
+)
 
 log = logging.getLogger(__name__)
 
 RUNS_DIR = Path.home() / CLAUDE_RUNS_DIRECTORY
+LOGINS_FILE = Path.home() / CLAUDE_LOGINS_FILE
 
 
 class ClaudeCodeError(RuntimeError):
@@ -50,7 +65,16 @@ class ClaudeLimited(ClaudeCodeError):
 
     Every run fails this way until the limit resets, whatever it was given, so callers
     keep the work for a later try instead of reading the failure as an answer.
+    ``resets_at`` is when the limit lifts, if Claude Code said.
     """
+
+    def __init__(self, message: str, detail: str = "", resets_at: datetime | None = None) -> None:
+        super().__init__(message, detail)
+        self.resets_at = resets_at
+
+
+class ClaudeLoggedOut(ClaudeCodeError):
+    """The login has no saved credentials ("Not logged in"); a person must /login."""
 
 
 def run_agent(
@@ -72,12 +96,60 @@ def run_agent(
     ``job`` names the agent in the run log, such as "follow-scorer". ``tools`` are the
     only tools Claude Code loads and ``allowed_tools`` the permission rules it may use
     them under. ``env`` defaults to ``claude_environment()``, so an agent sees no
-    application secret unless its caller passes one deliberately.
+    application secret unless its caller passes one deliberately. Its
+    ``CLAUDE_CONFIG_DIR`` is the preferred login; a limited or logged-out login hands
+    the run to the other one (``login_order``).
     """
     executable = shutil.which("claude")
     if executable is None:
         raise ClaudeCodeError("Claude Code is not installed")
-    environment = default_login(claude_environment() if env is None else env)
+    environment = claude_environment() if env is None else env
+    run_on = functools.partial(
+        _run_once,
+        prompt,
+        executable=executable,
+        job=job,
+        workdir=workdir,
+        model=model,
+        tools=tools,
+        allowed_tools=allowed_tools,
+        schema=schema,
+        timeout=timeout,
+        max_turns=max_turns,
+        max_budget_usd=max_budget_usd,
+    )
+    preferred = login_of(environment)
+    if preferred is None:
+        return run_on(default_login(environment))
+    turned_away: list[ClaudeCodeError] = []
+    for login in login_order(preferred, read_holds(LOGINS_FILE, _now()), _now()):
+        try:
+            answer = run_on(on_login(environment, login))
+        except (ClaudeLimited, ClaudeLoggedOut) as error:
+            hold_login(LOGINS_FILE, login, error, _now())
+            turned_away.append(error)
+            continue
+        release_login(LOGINS_FILE, login)
+        return answer
+    raise soonest_limit(turned_away)
+
+
+def _run_once(
+    prompt: str,
+    environment: dict[str, str],
+    *,
+    executable: str,
+    job: str,
+    workdir: str,
+    model: str,
+    tools: Sequence[str],
+    allowed_tools: Sequence[str],
+    schema: dict[str, Any],
+    timeout: float,
+    max_turns: int | None,
+    max_budget_usd: float | None,
+) -> dict[str, Any]:
+    """One run on the login ``environment`` names, recorded in the run log."""
     started = time.monotonic()
     printed: dict[str, Any] = {}
     try:
@@ -145,7 +217,12 @@ def printed_result(stdout: str) -> dict[str, Any]:
 
 def _answer(printed: dict[str, Any], result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
     if printed.get("api_error_status") == 429:
-        raise ClaudeLimited(f"hit Claude's usage limit ({printed.get('result') or ''})")
+        message = str(printed.get("result") or "")
+        raise ClaudeLimited(
+            f"hit Claude's usage limit ({message})", resets_at=reset_time(message, _now())
+        )
+    if printed.get("is_error") and str(printed.get("result") or "").startswith("Not logged in"):
+        raise ClaudeLoggedOut("is not logged in")
     detail = f"{printed.get('subtype') or ''} {printed.get('result') or ''} {result.stderr[-1000:]}"
     if result.returncode:
         raise ClaudeCodeError(f"failed (exit {result.returncode})", detail.strip())
@@ -329,3 +406,142 @@ def remove_leftovers(prefix: str) -> None:
     ]
     for folder in leftovers:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def login_of(env: Mapping[str, str]) -> str | None:
+    """Which of ``CLAUDE_LOGINS`` the environment runs on (an unset ``CLAUDE_CONFIG_DIR``
+    is the default login, the first); None for any other folder, which never fails over."""
+    configured = env.get("CLAUDE_CONFIG_DIR") or CLAUDE_LOGINS[0]
+    named = os.path.realpath(os.path.expanduser(configured))
+    for login in CLAUDE_LOGINS:
+        if named == os.path.realpath(os.path.expanduser(login)):
+            return login
+    return None
+
+
+def on_login(env: dict[str, str], login: str) -> dict[str, str]:
+    """``env`` running on ``login``: the default login with no ``CLAUDE_CONFIG_DIR``."""
+    return default_login({**env, "CLAUDE_CONFIG_DIR": os.path.expanduser(login)})
+
+
+def login_order(preferred: str, holds: Mapping[str, datetime], now: datetime) -> list[str]:
+    """The logins to try in turn: the preferred one, then the other, leaving out any held
+    until after ``now``. When every login is held, only the one whose hold ends first,
+    so the run fails with the limit that lifts soonest."""
+    order = [preferred, *(login for login in CLAUDE_LOGINS if login != preferred)]
+    free = [login for login in order if holds.get(login, now) <= now]
+    return free or [min(order, key=lambda login: holds[login])]
+
+
+def soonest_limit(errors: Sequence[ClaudeCodeError]) -> ClaudeCodeError:
+    """The error to raise when every login turned the run away: a usage limit over a
+    logged-out login, and of the limits the one that lifts first (an unknown reset last)."""
+    limits = [error for error in errors if isinstance(error, ClaudeLimited)]
+    if not limits:
+        return errors[-1]
+    far = datetime.max.replace(tzinfo=timezone.utc)
+    return min(limits, key=lambda error: error.resets_at or far)
+
+
+def read_holds(path: Path, now: datetime) -> dict[str, datetime]:
+    """Each login held in ``path`` and until when, leaving out holds already over; an
+    unreadable file holds nothing."""
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    holds = {}
+    for login, hold in saved.items() if isinstance(saved, dict) else ():
+        try:
+            until = datetime.fromisoformat(str(hold["until"]).replace("Z", "+00:00"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if until > now:
+            holds[login] = until
+    return holds
+
+
+def hold_login(path: Path, login: str, error: ClaudeCodeError, now: datetime) -> None:
+    """Pass ``login`` over until its limit resets (``CLAUDE_LOGIN_HOLD_SECONDS`` when
+    the reset is unknown or the login is logged out); never fails the run."""
+    resets_at = error.resets_at if isinstance(error, ClaudeLimited) else None
+    until = resets_at or now + timedelta(seconds=CLAUDE_LOGIN_HOLD_SECONDS)
+    why = "limited" if isinstance(error, ClaudeLimited) else "logged out"
+    _write_holds(path, login, {"until": until.strftime("%Y-%m-%dT%H:%M:%SZ"), "why": why})
+
+
+def release_login(path: Path, login: str) -> None:
+    """Forget a hold on ``login`` once a run on it succeeded."""
+    if path.exists():
+        _write_holds(path, login, None)
+
+
+def _write_holds(path: Path, login: str, hold: dict[str, str] | None) -> None:
+    """Set or drop one login's hold, replacing the file in one rename so a reader never
+    sees half of it."""
+    try:
+        try:
+            saved = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        saved = saved if isinstance(saved, dict) else {}
+        if hold is None:
+            if login not in saved:
+                return
+            saved.pop(login)
+        else:
+            saved[login] = hold
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+        temporary.write_text(json.dumps(saved, sort_keys=True) + "\n", encoding="utf-8")
+        temporary.replace(path)
+    except OSError as exc:
+        log.warning("Could not write the Claude logins file (%s)", type(exc).__name__)
+
+
+# "resets 5:10am (America/Toronto)" when the reset is within a day, otherwise
+# "resets Nov 8, 5am (America/Toronto)", with the year when it is another year's.
+RESETS = re.compile(
+    r"resets (?:(?P<month>[A-Z][a-z]{2}) (?P<day>\d{1,2}), (?:(?P<year>\d{4}), )?)?"
+    r"(?P<hour>\d{1,2})(?::(?P<minute>\d{2}))?(?P<half>[ap]m) \((?P<zone>[^)]+)\)"
+)
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def reset_time(message: str, now: datetime) -> datetime | None:
+    """When the limit in Claude Code's message lifts: the end of the minute it names,
+    since the message leaves out seconds (``reset_time`` in ``rust/src/claude.rs``)."""
+    found = RESETS.search(message)
+    if found is None:
+        return None
+    try:
+        zone = ZoneInfo(found["zone"])
+    except (ZoneInfoNotFoundError, ValueError):
+        return None
+    hour = int(found["hour"])
+    if not 1 <= hour <= 12:
+        return None
+    hour = hour % 12 + (12 if found["half"] == "pm" else 0)
+    at = day_time(hour, int(found["minute"] or 0))
+    local_now = now.astimezone(zone)
+    if found["month"]:
+        if found["month"] not in MONTHS:
+            return None
+        year = int(found["year"]) if found["year"] else local_now.year
+        try:
+            day = date(year, MONTHS.index(found["month"]) + 1, int(found["day"]))
+        except ValueError:
+            return None
+    else:
+        # Today's, or tomorrow's once today's is over an hour gone (one that just
+        # passed is today's: the message rounds down to the minute).
+        day = local_now.date()
+        an_hour_ago = (local_now - timedelta(hours=1)).replace(tzinfo=None)
+        if datetime.combine(day, at) < an_hour_ago:
+            day += timedelta(days=1)
+    reset = datetime.combine(day, at, tzinfo=zone)
+    return reset.astimezone(timezone.utc) + timedelta(minutes=1)

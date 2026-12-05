@@ -25,12 +25,13 @@ from urllib.parse import unquote, urlparse
 from zoneinfo import ZoneInfo
 
 from core.config import settings
+from core.constants.claude import CLAUDE_LOGINS
 from core.controlbox import MaintenanceControl, controlbox
 from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
 from services.claude_code import (
     claude_environment,
-    default_login,
+    on_login,
     printed_result,
     record_run,
     remove_run_folder,
@@ -814,17 +815,14 @@ def sittings(context: Context) -> dict[str, Any]:
     return {"hour": context.local.hour, "sat": sat, "failed_moves": failed}
 
 
-def _probe(config_dir: str | None, context: Context) -> str:
+def _probe(login: str, context: Context) -> str:
     """Ask one Claude login for one word: ok, limited, logged out or failing."""
     executable = shutil.which("claude", path=CLAUDE_CODE_PATH)
     if executable is None:
         return "missing (Claude Code is not installed)"
     environment = claude_environment()
     environment["PATH"] = CLAUDE_CODE_PATH
-    environment.pop("CLAUDE_CONFIG_DIR", None)
-    if config_dir:
-        environment["CLAUDE_CONFIG_DIR"] = os.path.expanduser(config_dir)
-    environment = default_login(environment)
+    environment = on_login(environment, login)
     workdir = tempfile.mkdtemp(prefix="wat2do-maintenance-probe-")
     started = monotonic()
     try:
@@ -882,9 +880,5 @@ def _probe_answer(printed: dict, result: subprocess.CompletedProcess[str]) -> st
 
 
 def claude_logins(context: Context) -> dict[str, str]:
-    return {
-        "main (~/.claude, ingestion)": _probe(None, context),
-        f"second ({context.control.claude_config_dir})": _probe(
-            context.control.claude_config_dir, context
-        ),
-    }
+    """Each login agents fail over between, by its folder."""
+    return {login: _probe(login, context) for login in CLAUDE_LOGINS}

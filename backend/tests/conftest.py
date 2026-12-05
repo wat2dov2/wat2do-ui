@@ -49,6 +49,8 @@ def claude_runs_directory(monkeypatch, tmp_path):
     monkeypatch.setattr(claude_code, "RUNS_DIR", directory)
     # Kept emulator-agent runs too, which a mocked sitting would otherwise copy home.
     monkeypatch.setattr(claude_code, "KEPT_RUNS", tmp_path / "agent-runs")
+    # And which logins are limited, which mocked 429s would otherwise write home.
+    monkeypatch.setattr(claude_code, "LOGINS_FILE", tmp_path / "claude-logins.json")
     return directory
 
 

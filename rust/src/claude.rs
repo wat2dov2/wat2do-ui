@@ -9,6 +9,11 @@
 //! duration, outcome; never the prompt or answer) to
 //! `~/.local/state/wat2do/claude-runs/<local date>.jsonl`, the log Python's runs
 //! share and `maintain_wat2do.py claude-usage` adds up.
+//!
+//! A run its login turns away for the usage limit (or because it is logged out) runs
+//! once more on the other login in `CLAUDE_LOGINS`, and `CLAUDE_LOGINS_FILE`
+//! remembers the turned-away login until its reset, so later runs go straight to the
+//! healthy one. Python's runs read and write the same file.
 
 use std::collections::HashMap;
 use std::io::Write;
@@ -24,7 +29,10 @@ use serde_json::{Map, Value, json};
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
-use crate::constants::{CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS};
+use crate::constants::{
+    CLAUDE_LOGIN_HOLD_SECONDS, CLAUDE_LOGINS, CLAUDE_LOGINS_FILE, CLAUDE_RUNS_DIRECTORY,
+    CLAUDE_RUNS_KEEP_DAYS,
+};
 use crate::launch_agents::home;
 use crate::time_zones::Tz;
 
@@ -68,18 +76,227 @@ impl std::fmt::Display for Limited {
 
 impl std::error::Error for Limited {}
 
+/// The login has no saved credentials ("Not logged in"); a person must /login.
+#[derive(Debug)]
+struct LoggedOut {
+    agent: &'static str,
+}
+
+impl std::fmt::Display for LoggedOut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} failed (Claude Code is not logged in)", self.agent)
+    }
+}
+
+impl std::error::Error for LoggedOut {}
+
 /// Run one agent in `workdir` and return its answer, which matches the schema.
+/// The agent's `CLAUDE_CONFIG_DIR` is the preferred login; a limited or logged-out
+/// login hands the run to the other one ([`login_order`]).
 pub async fn run_agent(
     prompt: &str,
     workdir: &Path,
     agent: Agent<'_>,
 ) -> Result<Map<String, Value>> {
-    let result = run(prompt, workdir, &agent).await;
-    remove_run_folder(workdir);
-    result
+    run_agent_from(&home(), prompt, workdir, agent).await
 }
 
-async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<Map<String, Value>> {
+/// `run_agent` with the run log and the logins file under `home`.
+async fn run_agent_from(
+    home: &Path,
+    prompt: &str,
+    workdir: &Path,
+    agent: Agent<'_>,
+) -> Result<Map<String, Value>> {
+    let runs = home.join(CLAUDE_RUNS_DIRECTORY);
+    let Some(preferred) = login_of(&agent.env) else {
+        let result = run(prompt, workdir, &agent, &runs).await;
+        remove_run_folder(workdir);
+        return result;
+    };
+    let file = home.join(CLAUDE_LOGINS_FILE);
+    let mut turned_away = Vec::new();
+    for login in login_order(preferred, &read_holds(&file, Utc::now()), Utc::now()) {
+        let attempt = Agent {
+            env: on_login(&agent.env, login),
+            ..agent
+        };
+        let result = run(prompt, workdir, &attempt, &runs).await;
+        remove_run_folder(workdir);
+        match result {
+            Err(error) if error.is::<Limited>() || error.is::<LoggedOut>() => {
+                hold_login(&file, login, &error, Utc::now());
+                turned_away.push(error);
+            }
+            Ok(answer) => {
+                release_login(&file, login);
+                return Ok(answer);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+    Err(soonest_limit(turned_away))
+}
+
+/// Which of `CLAUDE_LOGINS` the environment runs on (an unset `CLAUDE_CONFIG_DIR` is
+/// the default login, the first); None for any other folder, which never fails over.
+fn login_of(env: &HashMap<String, String>) -> Option<&'static str> {
+    let named = expand(
+        env.get("CLAUDE_CONFIG_DIR")
+            .map_or(CLAUDE_LOGINS[0], String::as_str),
+    );
+    CLAUDE_LOGINS
+        .into_iter()
+        .find(|login| expand(login).components().eq(named.components()))
+}
+
+/// `env` running on `login`. The default login has no `CLAUDE_CONFIG_DIR`: naming
+/// ~/.claude explicitly answers "Not logged in" (2026-12-02).
+fn on_login(env: &HashMap<String, String>, login: &str) -> HashMap<String, String> {
+    let mut env = env.clone();
+    if is_default_login(login) {
+        env.remove("CLAUDE_CONFIG_DIR");
+    } else {
+        env.insert(
+            "CLAUDE_CONFIG_DIR".to_owned(),
+            expand(login).to_string_lossy().into_owned(),
+        );
+    }
+    env
+}
+
+/// The logins to try in turn: the preferred one, then the other, leaving out any held
+/// until after `now`. When every login is held, only the one whose hold ends first, so
+/// the run fails with the limit that lifts soonest.
+fn login_order(
+    preferred: &'static str,
+    holds: &HashMap<String, DateTime<Utc>>,
+    now: DateTime<Utc>,
+) -> Vec<&'static str> {
+    let order: Vec<&'static str> = std::iter::once(preferred)
+        .chain(
+            CLAUDE_LOGINS
+                .into_iter()
+                .filter(|login| *login != preferred),
+        )
+        .collect();
+    let held = |login: &str| holds.get(login).copied().unwrap_or(now);
+    let free: Vec<&'static str> = order
+        .iter()
+        .copied()
+        .filter(|login| held(login) <= now)
+        .collect();
+    if free.is_empty() {
+        order
+            .into_iter()
+            .min_by_key(|login| held(login))
+            .into_iter()
+            .collect()
+    } else {
+        free
+    }
+}
+
+/// The error to return when every login turned the run away: a usage limit over a
+/// logged-out login, and of the limits the one that lifts first (an unknown reset last).
+fn soonest_limit(errors: Vec<anyhow::Error>) -> anyhow::Error {
+    let soonest = errors
+        .iter()
+        .enumerate()
+        .filter_map(|(index, error)| {
+            let limited = error.downcast_ref::<Limited>()?;
+            Some((limited.resets_at.unwrap_or(DateTime::<Utc>::MAX_UTC), index))
+        })
+        .min()
+        .map(|(_, index)| index);
+    let mut errors = errors;
+    match soonest {
+        Some(index) => errors.swap_remove(index),
+        None => errors.pop().expect("at least one login was tried"),
+    }
+}
+
+/// Each login held in `path` and until when, leaving out holds already over; an
+/// unreadable file holds nothing.
+fn read_holds(path: &Path, now: DateTime<Utc>) -> HashMap<String, DateTime<Utc>> {
+    let saved: Value = std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default();
+    saved
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(login, hold)| {
+            let until = hold.get("until")?.as_str()?.parse::<DateTime<Utc>>().ok()?;
+            (until > now).then(|| (login.clone(), until))
+        })
+        .collect()
+}
+
+/// Pass `login` over until its limit resets (`CLAUDE_LOGIN_HOLD_SECONDS` when the
+/// reset is unknown or the login is logged out). Never fails the run.
+fn hold_login(path: &Path, login: &str, error: &anyhow::Error, now: DateTime<Utc>) {
+    let limited = error.downcast_ref::<Limited>();
+    let until = limited
+        .and_then(|limited| limited.resets_at)
+        .unwrap_or(now + TimeDelta::seconds(CLAUDE_LOGIN_HOLD_SECONDS));
+    let why = if limited.is_some() {
+        "limited"
+    } else {
+        "logged out"
+    };
+    write_holds(
+        path,
+        login,
+        Some(json!({
+            "until": until.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            "why": why,
+        })),
+    );
+}
+
+/// Forget a hold on `login` once a run on it succeeded.
+fn release_login(path: &Path, login: &str) {
+    if path.exists() {
+        write_holds(path, login, None);
+    }
+}
+
+/// Set or drop one login's hold, replacing the file in one rename so a reader never
+/// sees half of it.
+fn write_holds(path: &Path, login: &str, hold: Option<Value>) {
+    let mut saved: Map<String, Value> = std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default();
+    match hold {
+        Some(hold) => {
+            saved.insert(login.to_owned(), hold);
+        }
+        None => {
+            if saved.remove(login).is_none() {
+                return;
+            }
+        }
+    }
+    let temporary = path.with_extension(format!("json.{}.tmp", std::process::id()));
+    let written = path
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&temporary, format!("{}\n", Value::Object(saved))))
+        .and_then(|()| std::fs::rename(&temporary, path));
+    if let Err(error) = written {
+        tracing::warn!("Could not write {}: {error}", path.display());
+    }
+}
+
+async fn run(
+    prompt: &str,
+    workdir: &Path,
+    agent: &Agent<'_>,
+    runs: &Path,
+) -> Result<Map<String, Value>> {
     let started = Instant::now();
     let (result, printed) = match launch(prompt, workdir, agent).await {
         Ok((status, printed)) => (answer(agent.name, status, &printed), printed),
@@ -96,11 +313,7 @@ async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<Map<Stri
         started.elapsed(),
         Utc::now(),
     );
-    record_run(
-        &home().join(CLAUDE_RUNS_DIRECTORY),
-        Local::now().date_naive(),
-        &line,
-    );
+    record_run(runs, Local::now().date_naive(), &line);
     result
 }
 
@@ -127,11 +340,7 @@ async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(Exit
         .args(["--json-schema", &agent.schema.to_string()])
         .current_dir(workdir)
         .env_clear()
-        .envs(agent.env.iter().filter(|(key, value)| {
-            // ~/.claude named explicitly answers "Not logged in"; only an unset
-            // CLAUDE_CONFIG_DIR reaches the default login (2026-12-02).
-            !(key.as_str() == "CLAUDE_CONFIG_DIR" && is_default_login(value))
-        }))
+        .envs(&agent.env)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -154,6 +363,14 @@ async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(Exit
 fn answer(name: &'static str, status: ExitStatus, printed: &Value) -> Result<Map<String, Value>> {
     if let Some(limited) = limited(name, printed, Utc::now()) {
         return Err(limited.into());
+    }
+    if printed.get("is_error").and_then(Value::as_bool) == Some(true)
+        && printed
+            .get("result")
+            .and_then(Value::as_str)
+            .is_some_and(|result| result.starts_with("Not logged in"))
+    {
+        return Err(LoggedOut { agent: name }.into());
     }
     if !status.success() {
         bail!("{name} failed (exit {})", status.code().unwrap_or(-1));
@@ -374,15 +591,18 @@ pub fn remove_leftovers(prefix: &str) {
     }
 }
 
+/// A folder with a leading `~/` read as the home folder.
+fn expand(directory: &str) -> PathBuf {
+    directory
+        .strip_prefix("~/")
+        .map_or_else(|| PathBuf::from(directory), |rest| home().join(rest))
+}
+
 /// Whether a `CLAUDE_CONFIG_DIR` value is the default login's folder, ~/.claude.
 fn is_default_login(directory: &str) -> bool {
-    let home = home();
-    let default = home.join(".claude");
-    let named = directory.strip_prefix("~/").map_or_else(
-        || std::path::PathBuf::from(directory),
-        |rest| home.join(rest),
-    );
-    named.components().eq(default.components())
+    expand(directory)
+        .components()
+        .eq(home().join(".claude").components())
 }
 
 #[cfg(test)]
@@ -393,7 +613,10 @@ mod tests {
     use chrono::{DateTime, NaiveDate, Utc};
     use serde_json::{Value, json};
 
-    use super::{Agent, limited, record_run, reset_time, run_line};
+    use super::{
+        Agent, Limited, LoggedOut, hold_login, limited, login_order, read_holds, record_run,
+        release_login, reset_time, run_agent_from, run_line,
+    };
     use crate::launch_agents::home;
 
     fn at(text: &str) -> DateTime<Utc> {
@@ -662,5 +885,236 @@ mod tests {
             home.display()
         )));
         assert!(!crate::claude::is_default_login("~/.claude-second"));
+    }
+
+    /// A stand-in `claude` that logs the login it ran on and prints `default` on the
+    /// default login (no `CLAUDE_CONFIG_DIR`) and `second` on any other, failing (exit 1)
+    /// when what it prints is an error, as Claude Code does.
+    fn fake_claude(directory: &std::path::Path, default: &Value, second: &Value) {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::write(directory.join("default.json"), default.to_string()).unwrap();
+        std::fs::write(directory.join("second.json"), second.to_string()).unwrap();
+        let script = directory.join("claude");
+        let bin = directory.display();
+        std::fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\ncat > /dev/null\n\
+                 if [ -z \"$CLAUDE_CONFIG_DIR\" ]; then login=default; answer={bin}/default.json; \
+                 else login=\"$CLAUDE_CONFIG_DIR\"; answer={bin}/second.json; fi\n\
+                 echo \"$login\" >> \"$FAKE_CLAUDE_LOG\"\ncat \"$answer\"\n\
+                 if grep -q '\"is_error\":true' \"$answer\"; then exit 1; fi\n"
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+
+    fn fake_env(bin: &std::path::Path, log: &std::path::Path) -> HashMap<String, String> {
+        HashMap::from([
+            (
+                "PATH".to_owned(),
+                format!("{}:/bin:/usr/bin", bin.display()),
+            ),
+            ("FAKE_CLAUDE_LOG".to_owned(), log.display().to_string()),
+        ])
+    }
+
+    fn ran(log: &std::path::Path) -> Vec<String> {
+        let second = format!("{}/.claude-second", home().display());
+        std::fs::read_to_string(log)
+            .unwrap_or_default()
+            .lines()
+            .map(|line| {
+                if line == second {
+                    "second".to_owned()
+                } else {
+                    line.to_owned()
+                }
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn a_limited_login_hands_the_run_to_the_other_and_is_held_until_its_reset() {
+        let directory = tempfile::tempdir().unwrap();
+        let (state, bin, work) = (
+            directory.path().join("home"),
+            directory.path().join("bin"),
+            directory.path().join("work"),
+        );
+        for folder in [&state, &bin, &work] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let log = directory.path().join("ran.log");
+        // The default login hit its weekly limit; the second answers.
+        let turned_away = json!({
+            "is_error": true,
+            "api_error_status": 429,
+            "result": "You've hit your weekly limit · resets Jan 2, 2099, 5:30am (UTC)",
+        });
+        let answered = json!({"is_error": false, "structured_output": {"outcome": "created"}});
+        fake_claude(&bin, &turned_away, &answered);
+        let schema = json!({});
+
+        for _ in 0..2 {
+            let answer = run_agent_from(
+                &state,
+                "prompt",
+                &work,
+                agent(&schema, fake_env(&bin, &log)),
+            )
+            .await
+            .unwrap();
+            assert_eq!(Value::Object(answer), json!({"outcome": "created"}));
+        }
+        // The second run went straight to the healthy login.
+        assert_eq!(ran(&log), ["default", "second", "second"]);
+        let file = state.join(".local/state/wat2do/claude-logins.json");
+        let saved: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+        assert_eq!(
+            saved,
+            json!({"~/.claude": {"until": "2099-01-02T05:31:00Z", "why": "limited"}})
+        );
+        let runs = std::fs::read_dir(state.join(".local/state/wat2do/claude-runs"))
+            .unwrap()
+            .flatten()
+            .map(|entry| std::fs::read_to_string(entry.path()).unwrap())
+            .collect::<String>();
+        let lines: Vec<Value> = runs
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(
+            lines
+                .iter()
+                .map(|line| (
+                    line["config_dir"].as_str().unwrap(),
+                    line.get("limited").is_some()
+                ))
+                .collect::<Vec<_>>(),
+            [
+                ("default", true),
+                ("~/.claude-second", false),
+                ("~/.claude-second", false)
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn both_logins_limited_is_limited_and_a_logged_out_one_keeps_the_limit() {
+        let directory = tempfile::tempdir().unwrap();
+        let (state, bin, work) = (
+            directory.path().join("home"),
+            directory.path().join("bin"),
+            directory.path().join("work"),
+        );
+        for folder in [&state, &bin, &work] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let log = directory.path().join("ran.log");
+        let soon = json!({
+            "is_error": true,
+            "api_error_status": 429,
+            "result": "You've hit your 5-hour limit · resets Jan 2, 2099, 5am (UTC)",
+        });
+        // What Claude Code 2.1.333 printed on 2026-12-05 for a login with no credentials.
+        let logged_out = json!({
+            "is_error": true,
+            "api_error_status": null,
+            "result": "Not logged in · Please run /login",
+        });
+        fake_claude(&bin, &soon, &logged_out);
+        let schema = json!({});
+        let error = run_agent_from(
+            &state,
+            "prompt",
+            &work,
+            agent(&schema, fake_env(&bin, &log)),
+        )
+        .await
+        .unwrap_err();
+        let limited = error
+            .downcast_ref::<Limited>()
+            .expect("still a usage limit");
+        assert_eq!(limited.resets_at, Some(at("2099-01-02T05:01:00Z")));
+        assert_eq!(ran(&log), ["default", "second"]);
+        let holds = read_holds(
+            &state.join(".local/state/wat2do/claude-logins.json"),
+            Utc::now(),
+        );
+        assert_eq!(holds.len(), 2);
+        // Both held: one run, on the login whose hold ends first (the logged-out one's
+        // hour), and it is still turned away.
+        run_agent_from(
+            &state,
+            "prompt",
+            &work,
+            agent(&schema, fake_env(&bin, &log)),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(ran(&log), ["default", "second", "second"]);
+    }
+
+    #[test]
+    fn login_order_prefers_the_configured_login_and_skips_held_ones() {
+        let now = at("2026-11-07T09:00:00Z");
+        let (soon, late) = (at("2026-11-07T09:05:00Z"), at("2026-11-09T09:00:00Z"));
+        let held = |pairs: &[(&str, DateTime<Utc>)]| {
+            pairs
+                .iter()
+                .map(|(login, until)| ((*login).to_owned(), *until))
+                .collect::<HashMap<_, _>>()
+        };
+        assert_eq!(
+            login_order("~/.claude", &held(&[]), now),
+            ["~/.claude", "~/.claude-second"]
+        );
+        assert_eq!(
+            login_order("~/.claude-second", &held(&[]), now),
+            ["~/.claude-second", "~/.claude"]
+        );
+        assert_eq!(
+            login_order("~/.claude", &held(&[("~/.claude", soon)]), now),
+            ["~/.claude-second"]
+        );
+        assert_eq!(
+            login_order(
+                "~/.claude",
+                &held(&[("~/.claude", late), ("~/.claude-second", soon)]),
+                now
+            ),
+            ["~/.claude-second"]
+        );
+    }
+
+    #[test]
+    fn holds_end_at_the_reset_and_a_success_releases_them() {
+        let directory = tempfile::tempdir().unwrap();
+        let file = directory.path().join("state/claude-logins.json");
+        let now = at("2026-11-07T09:00:00Z");
+        let limited = Limited {
+            agent: "Ingestion agent",
+            message: String::new(),
+            resets_at: None,
+        };
+        hold_login(&file, "~/.claude", &limited.into(), now);
+        hold_login(
+            &file,
+            "~/.claude-second",
+            &LoggedOut { agent: "x" }.into(),
+            now,
+        );
+        let holds = read_holds(&file, now);
+        assert_eq!(holds["~/.claude"], at("2026-11-07T10:00:00Z"));
+        release_login(&file, "~/.claude");
+        assert_eq!(
+            read_holds(&file, now).into_keys().collect::<Vec<_>>(),
+            ["~/.claude-second"]
+        );
+        assert!(read_holds(&file, at("2026-11-07T11:00:00Z")).is_empty());
+        std::fs::write(&file, "not json").unwrap();
+        assert!(read_holds(&file, now).is_empty());
     }
 }

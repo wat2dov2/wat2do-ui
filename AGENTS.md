@@ -364,7 +364,10 @@ Other notification workflow runs must remain independently processable.
 Secrets and Instagram credentials must still follow the repository's existing
 secret-storage rules and must never be committed.
 
-Every agent runs on one Claude login, the Mac's default (team account, Tony 2026-12-02): every `claude_config_dir` is `~/.claude`, which `default_login` (Python) and `is_default_login` (Rust) turn into an unset `CLAUDE_CONFIG_DIR`, since Claude Code answers "Not logged in" when the default folder is named explicitly.
+Every agent prefers one Claude login, the Mac's default (team account, Tony 2026-12-02): every `claude_config_dir` is `~/.claude`, which `default_login` (Python) and `is_default_login` (Rust) turn into an unset `CLAUDE_CONFIG_DIR`, since Claude Code answers "Not logged in" when the default folder is named explicitly.
+A run its login turns away for the usage limit (HTTP 429) or as logged out runs once more on the other login in `CLAUDE_LOGINS` (`~/.claude-second`, Tony 2026-12-05: "Failover ok"), through `run_agent` in `services/claude_code.py` and `rust/src/claude.rs` alike.
+The turned-away login is written to `~/.local/state/wat2do/claude-logins.json` (`{"<login>": {"until": "<UTC reset>", "why": "limited" | "logged out"}}`, an hour when the reset is unknown), which both languages read, so later runs go straight to the healthy login until then; when both are held, the run goes to the one freed first and still fails as limited, as before.
+Only the official `claude` CLI and each folder's own saved login are used: credentials are never copied between config folders, since a refreshed token would log the other one out.
 
 ### Agent prompts
 

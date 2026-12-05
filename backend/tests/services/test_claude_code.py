@@ -1,7 +1,7 @@
 import json
 import re
 import subprocess
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -89,6 +89,8 @@ def test_a_failed_or_empty_run_raises_and_still_cleans_up(monkeypatch, tmp_path,
 
 def test_a_run_turned_away_by_the_usage_limit_is_claude_limited(monkeypatch, tmp_path):
     removed = []
+    workdir = tmp_path / "work"
+    workdir.mkdir()
     monkeypatch.setattr(claude_code.shutil, "which", lambda _name: "/usr/local/bin/claude")
     monkeypatch.setattr(claude_code, "remove_run_folder", removed.append)
     # What Claude Code printed when the 5-hour limit was hit on 2026-11-07.
@@ -110,14 +112,15 @@ def test_a_run_turned_away_by_the_usage_limit_is_claude_limited(monkeypatch, tmp
         claude_code.run_agent(
             "prompt",
             job="sitting",
-            workdir=str(tmp_path),
+            workdir=str(workdir),
             model="m",
             tools=("Read",),
             allowed_tools=("Read(./**)",),
             schema={},
             timeout=1,
         )
-    assert removed == [str(tmp_path)]
+    # Both logins turned it away, and each run's folder was removed.
+    assert removed == [str(workdir), str(workdir)]
 
 
 def test_leftover_run_folders_are_removed_but_nothing_else(monkeypatch, tmp_path):
@@ -298,7 +301,8 @@ def test_every_run_is_logged_with_its_outcome(monkeypatch, tmp_path, claude_runs
         "allowed_tools": ("Read(./**)",),
         "schema": {},
         "timeout": 1,
-        "env": {"PATH": "/usr/bin"},
+        # A login outside CLAUDE_LOGINS never fails over, so each run is one line.
+        "env": {"PATH": "/usr/bin", "CLAUDE_CONFIG_DIR": str(tmp_path / "other-login")},
     }
     assert claude_code.run_agent("prompt", job="follow-scorer", **agent) == {"outcome": "created"}
     with pytest.raises(claude_code.ClaudeLimited):
@@ -326,3 +330,182 @@ def test_naming_the_default_login_folder_runs_on_the_default_login(monkeypatch, 
         assert claude_code.default_login({"PATH": "/bin", "CLAUDE_CONFIG_DIR": named}) == {
             "PATH": "/bin"
         }
+
+
+LIMITED = {
+    "type": "result",
+    "subtype": "success",
+    "is_error": True,
+    "api_error_status": 429,
+    "result": "You've hit your 5-hour limit · resets 5:10am (America/Toronto)",
+}
+# What Claude Code 2.1.333 printed on 2026-12-05 for a login with no credentials.
+LOGGED_OUT = {
+    "type": "result",
+    "subtype": "success",
+    "is_error": True,
+    "api_error_status": None,
+    "result": "Not logged in · Please run /login",
+}
+NOW = datetime(2026, 11, 7, 9, 29, 45, tzinfo=timezone.utc)
+
+
+def _fake_claude(monkeypatch, tmp_path, printed_by_login):
+    """Mock Claude Code: each run prints the next answer for the login it ran on
+    ("~/.claude" when CLAUDE_CONFIG_DIR is unset). Returns the logins run, in order."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(claude_code.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(claude_code.shutil, "which", lambda _name: "/usr/local/bin/claude")
+    monkeypatch.setattr(claude_code, "remove_run_folder", lambda _workdir: None)
+    monkeypatch.setattr(claude_code, "_now", lambda: NOW)
+    answers = {login: iter(printed) for login, printed in printed_by_login.items()}
+    ran = []
+
+    def run(_command, **kwargs):
+        config_dir = kwargs["env"].get("CLAUDE_CONFIG_DIR")
+        login = "~/.claude" if config_dir is None else "~" + config_dir[len(str(tmp_path)) :]
+        ran.append(login)
+        printed = next(answers[login])
+        return SimpleNamespace(
+            stderr="", returncode=1 if printed.get("is_error") else 0, stdout=json.dumps(printed)
+        )
+
+    monkeypatch.setattr(claude_code.subprocess, "run", run)
+    return ran
+
+
+def _agent(tmp_path, env):
+    return {
+        "job": "follow-scorer",
+        "workdir": str(tmp_path),
+        "model": "claude-haiku-5-5",
+        "tools": ("Read",),
+        "allowed_tools": ("Read(./**)",),
+        "schema": {},
+        "timeout": 1,
+        "env": env,
+    }
+
+
+def test_a_limited_login_hands_the_run_to_the_other_and_is_held_until_its_reset(
+    monkeypatch, tmp_path, claude_runs_directory
+):
+    ran = _fake_claude(
+        monkeypatch, tmp_path, {"~/.claude": [LIMITED], "~/.claude-second": [PRINTED, PRINTED]}
+    )
+    agent = _agent(tmp_path, {"PATH": "/usr/bin"})
+
+    assert claude_code.run_agent("prompt", **agent) == {"outcome": "created"}
+    assert ran == ["~/.claude", "~/.claude-second"]
+    assert json.loads(claude_code.LOGINS_FILE.read_text()) == {
+        "~/.claude": {"until": "2026-11-07T10:11:00Z", "why": "limited"}
+    }
+    # The next run goes straight to the healthy login.
+    assert claude_code.run_agent("prompt", **agent) == {"outcome": "created"}
+    assert ran == ["~/.claude", "~/.claude-second", "~/.claude-second"]
+    lines = _run_lines(claude_runs_directory)
+    assert [(line["config_dir"], line["ok"], line.get("limited")) for line in lines] == [
+        ("default", False, True),
+        ("~/.claude-second", True, None),
+        ("~/.claude-second", True, None),
+    ]
+
+
+def test_the_second_login_fails_over_to_the_default_login(monkeypatch, tmp_path):
+    ran = _fake_claude(
+        monkeypatch, tmp_path, {"~/.claude-second": [LIMITED], "~/.claude": [PRINTED]}
+    )
+    env = {"PATH": "/usr/bin", "CLAUDE_CONFIG_DIR": str(tmp_path / ".claude-second")}
+
+    assert claude_code.run_agent("prompt", **_agent(tmp_path, env)) == {"outcome": "created"}
+    assert ran == ["~/.claude-second", "~/.claude"]
+    assert list(json.loads(claude_code.LOGINS_FILE.read_text())) == ["~/.claude-second"]
+
+
+def test_both_logins_limited_raises_the_limit_that_lifts_first(monkeypatch, tmp_path):
+    later = {**LIMITED, "result": "You've hit your weekly limit · resets Nov 14, 9am (UTC)"}
+    ran = _fake_claude(
+        monkeypatch, tmp_path, {"~/.claude": [later], "~/.claude-second": [LIMITED, LIMITED]}
+    )
+    agent = _agent(tmp_path, {"PATH": "/usr/bin"})
+
+    with pytest.raises(claude_code.ClaudeLimited) as limited:
+        claude_code.run_agent("prompt", **agent)
+    assert ran == ["~/.claude", "~/.claude-second"]
+    assert limited.value.resets_at == datetime(2026, 11, 7, 10, 11, tzinfo=timezone.utc)
+    assert json.loads(claude_code.LOGINS_FILE.read_text()) == {
+        "~/.claude": {"until": "2026-11-14T09:01:00Z", "why": "limited"},
+        "~/.claude-second": {"until": "2026-11-07T10:11:00Z", "why": "limited"},
+    }
+    # Both held: one run, on the login whose limit lifts first, still fails as limited.
+    monkeypatch.setattr(
+        claude_code, "_now", lambda: datetime(2026, 11, 7, 9, 40, tzinfo=timezone.utc)
+    )
+    ran.clear()
+    with pytest.raises(claude_code.ClaudeLimited):
+        claude_code.run_agent("prompt", **agent)
+    assert ran == ["~/.claude-second"]
+
+
+def test_a_logged_out_other_login_keeps_the_limit(monkeypatch, tmp_path):
+    ran = _fake_claude(
+        monkeypatch, tmp_path, {"~/.claude": [LIMITED], "~/.claude-second": [LOGGED_OUT]}
+    )
+
+    with pytest.raises(claude_code.ClaudeLimited):
+        claude_code.run_agent("prompt", **_agent(tmp_path, {"PATH": "/usr/bin"}))
+    assert ran == ["~/.claude", "~/.claude-second"]
+    assert json.loads(claude_code.LOGINS_FILE.read_text())["~/.claude-second"] == {
+        "until": "2026-11-07T10:29:45Z",
+        "why": "logged out",
+    }
+
+
+def test_a_success_on_a_held_login_releases_it(tmp_path):
+    path = tmp_path / "claude-logins.json"
+    error = claude_code.ClaudeLimited("limit", resets_at=NOW + timedelta(hours=1))
+    claude_code.hold_login(path, "~/.claude", error, NOW)
+    claude_code.hold_login(path, "~/.claude-second", claude_code.ClaudeLoggedOut("out"), NOW)
+    claude_code.release_login(path, "~/.claude")
+    assert list(claude_code.read_holds(path, NOW)) == ["~/.claude-second"]
+    # Holds that are over, and unreadable files, hold nothing.
+    assert claude_code.read_holds(path, NOW + timedelta(hours=2)) == {}
+    path.write_text("not json")
+    assert claude_code.read_holds(path, NOW) == {}
+
+
+def test_login_order_prefers_the_configured_login_and_skips_held_ones():
+    soon, late = NOW + timedelta(minutes=5), NOW + timedelta(days=2)
+    assert claude_code.login_order("~/.claude", {}, NOW) == ["~/.claude", "~/.claude-second"]
+    assert claude_code.login_order("~/.claude-second", {}, NOW) == [
+        "~/.claude-second",
+        "~/.claude",
+    ]
+    assert claude_code.login_order("~/.claude", {"~/.claude": soon}, NOW) == ["~/.claude-second"]
+    held = {"~/.claude": late, "~/.claude-second": soon}
+    assert claude_code.login_order("~/.claude", held, NOW) == ["~/.claude-second"]
+
+
+def test_reset_times_are_read_in_their_own_time_zone():
+    # The same cases as reset_time in rust/src/claude.rs.
+    for message, now, reset in [
+        ("resets 5:10am (America/Toronto)", "2026-11-07T09:29:45Z", "2026-11-07T10:11:00Z"),
+        ("resets 3pm (America/Toronto)", "2026-11-07T15:00:00Z", "2026-11-07T20:01:00Z"),
+        ("resets 2am (America/Toronto)", "2026-11-07T04:00:00Z", "2026-11-07T07:01:00Z"),
+        ("resets 5:10am (America/Toronto)", "2026-11-07T10:10:30Z", "2026-11-07T10:11:00Z"),
+        ("resets Nov 14, 9am (America/Toronto)", "2026-11-07T09:00:00Z", "2026-11-14T14:01:00Z"),
+        ("resets Jan 2, 2027, 5:30am (UTC)", "2026-12-30T00:00:00Z", "2027-01-02T05:31:00Z"),
+    ]:
+        assert claude_code.reset_time(message, datetime.fromisoformat(now)) == (
+            datetime.fromisoformat(reset)
+        ), message
+    for message in [
+        "You've hit your limit",
+        "resets soon (America/Toronto)",
+        "resets 5:10am (Mars/Olympus_Mons)",
+        "resets 13pm (America/Toronto)",
+        "resets Foo 3, 5am (America/Toronto)",
+    ]:
+        assert (
+            claude_code.reset_time(message, datetime.fromisoformat("2026-11-07T09:00:00Z")) is None
+        )
