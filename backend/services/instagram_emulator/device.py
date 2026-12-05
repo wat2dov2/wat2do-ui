@@ -150,6 +150,18 @@ def labels(*names: str) -> re.Pattern[str]:
     return re.compile("^(?:" + "|".join(re.escape(name) for name in names) + r")(?:\b|$)")
 
 
+# What Instagram shows when it limits what the account does in the app ("Try Again
+# Later"): the app's actions rest, while its API posts still go up (2026-12-05: the
+# morning's API posts went through for accounts the app had just limited).
+_ACTION_LIMIT_TEXTS = (
+    "Try again later",
+    "Try Again Later",
+    "We restrict certain activity",
+    "We limit how often",
+    "Action blocked",
+    "Action Blocked",
+)
+_ACTION_LIMITS = labels(*_ACTION_LIMIT_TEXTS)
 # What Instagram shows when it doubts the account is a person or limits what it does, and
 # its login screen. A move that meets one stops, and the account rests: pushing through
 # is what gets accounts locked (2026-11-20: two challenges after one outreach DM each).
@@ -158,16 +170,16 @@ _CHALLENGES = labels(
     "Confirm it's you",
     "Help us confirm",
     "We suspect automated",
-    "Try again later",
-    "Try Again Later",
-    "We restrict certain activity",
-    "We limit how often",
-    "Action blocked",
-    "Action Blocked",
+    *_ACTION_LIMIT_TEXTS,
     "Forgot password?",
     "Enter confirmation code",
     "Your email may not be secure",
 )
+
+
+def action_limit(shown: str) -> bool:
+    """Whether what Instagram showed limits only the app's actions, not the whole account."""
+    return bool(_ACTION_LIMITS.match(shown))
 
 
 def challenge_on(nodes: list[Node]) -> str | None:

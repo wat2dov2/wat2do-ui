@@ -365,3 +365,4 @@ def test_try_again_later_on_a_follow_rests_the_whole_account(world):
     world({"club0": ActionBlocked("Instagram asked this account to try again later")})
     module.follow_due(object(), "utsg", 5)
     assert module.notification.resting()["utsg"]["shown"] == "Try Again Later on a follow"
+    assert module.notification._paused()["utsg"]["kind"] == "action_limit"

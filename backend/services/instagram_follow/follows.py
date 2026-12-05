@@ -267,9 +267,10 @@ def _blocked(school: str) -> bool:
 
 
 def _block(school: str, shown: str) -> None:
-    # The whole account rests too (``notification.pause``), not only its follows: no
-    # sitting, edit or like pushes through the limit either.
-    notification.pause(school, shown)
+    # The whole app rests too (``notification.pause``), not only its follows: no sitting,
+    # edit or like pushes through the limit either. Both blocks are action limits, so the
+    # API post still goes up.
+    notification.pause(school, shown, kind=notification.ACTION_LIMIT)
     blocks = _blocks()
     blocks[school] = (datetime.now() + timedelta(hours=BLOCK_HOURS)).timestamp()
     BLOCKS_PATH.parent.mkdir(parents=True, exist_ok=True)

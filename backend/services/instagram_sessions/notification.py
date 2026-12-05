@@ -44,7 +44,7 @@ from core.prompts import render_prompt
 from services import school_service
 from services.claude_code import ClaudeCodeError, claude_environment, run_agent
 from services.instagram_accounts import android_user, school_account_username, school_for_account
-from services.instagram_emulator.device import EmulatorDevice, adb_path, exclusive
+from services.instagram_emulator.device import EmulatorDevice, action_limit, adb_path, exclusive
 from services.instagram_emulator.direct import dms_refused
 from services.instagram_sessions import sitting
 
@@ -56,6 +56,9 @@ log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
 STATE_DIR = Path.home() / ".local/state/wat2do/notification-agent"
 _PAUSED = STATE_DIR / "paused.json"
+# How far a rest goes (``pause``).
+ACTION_LIMIT = "action_limit"
+CHALLENGE = "challenge"
 _WAITING = STATE_DIR / "waiting"
 WORKDIR_PREFIX = "wat2do-notification-"
 # Set for the moves of a dry run: the recorded thread they read instead of the emulator.
@@ -380,11 +383,20 @@ def _keep(
         handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
-def pause(school: str, shown: str, *, now: datetime | None = None) -> None:
-    """Rest the account's notification handling after Instagram showed ``shown``."""
+def pause(school: str, shown: str, *, kind: str | None = None, now: datetime | None = None) -> None:
+    """Rest the account after Instagram showed ``shown``: no emulator work touches it.
+
+    Its ``kind`` (from what was shown unless given) says how far the rest goes: an
+    ``action_limit`` ("Try Again Later") rests only the app, so the morning's API post
+    (Rust ``morning::AccountRests``) still goes up; a ``challenge`` (a checkpoint, a login
+    screen) rests every channel."""
     until = (now or datetime.now(timezone.utc)) + timedelta(hours=DMS.challenge_pause_hours)
     paused = _paused()
-    paused[school] = {"until": until.isoformat(), "shown": shown[:120]}
+    paused[school] = {
+        "until": until.isoformat(),
+        "shown": shown[:120],
+        "kind": kind or (ACTION_LIMIT if action_limit(shown) else CHALLENGE),
+    }
     STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     atomic_write(_PAUSED, json.dumps(paused, sort_keys=True).encode())
 

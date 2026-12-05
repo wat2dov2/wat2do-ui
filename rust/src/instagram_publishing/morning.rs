@@ -48,8 +48,10 @@ pub trait Rests {
 
 /// The Mac's rests: an account whose account-guard breaker is open (a
 /// checkpoint on the emulator or in Brave, `wat2do-browser account-guard`), or
-/// whose notification handling rests after an Instagram challenge (Python's
-/// `notification.pause`, `~/.local/state/wat2do/notification-agent/paused.json`).
+/// that rests after an Instagram challenge (Python's `notification.pause`,
+/// `~/.local/state/wat2do/notification-agent/paused.json`). A rest of kind
+/// `action_limit` ("Try Again Later" in the app) holds only the app, so the
+/// account's API post still goes up (`paused_rest`).
 pub struct AccountRests {
     guard: std::result::Result<
         std::sync::Arc<crate::instagram_notifications::browser_queue::BrowserJobQueue>,
@@ -86,18 +88,27 @@ impl Rests for AccountRests {
             },
             Err(error) => return Some(format!("account guard unreadable: {error}")),
         }
-        let entry = &self.paused[school];
-        let until = entry["until"]
-            .as_str()
-            .and_then(|until| DateTime::parse_from_rfc3339(until).ok())?;
-        (until > now).then(|| {
-            format!(
-                "notification handling rests until {} after \"{}\"",
-                isoformat(&until.with_timezone(&Utc)),
-                entry["shown"].as_str().unwrap_or_default()
-            )
-        })
+        paused_rest(&self.paused, school, now)
     }
+}
+
+/// Why `paused.json` keeps the school's API post down, if it does: any rest
+/// still on, except an `action_limit` one, which limits only the app.
+fn paused_rest(paused: &Value, school: &str, now: DateTime<Utc>) -> Option<String> {
+    let entry = &paused[school];
+    if entry["kind"].as_str() == Some("action_limit") {
+        return None;
+    }
+    let until = entry["until"]
+        .as_str()
+        .and_then(|until| DateTime::parse_from_rfc3339(until).ok())?;
+    (until > now).then(|| {
+        format!(
+            "notification handling rests until {} after \"{}\"",
+            isoformat(&until.with_timezone(&Utc)),
+            entry["shown"].as_str().unwrap_or_default()
+        )
+    })
 }
 
 /// What the morning post does with one draft.
@@ -298,6 +309,27 @@ mod tests {
             verdict(&draft(None, enough), &rests, now),
             Verdict::Skip("no Instagram account is connected".into())
         );
+    }
+
+    #[test]
+    fn an_action_limit_rest_keeps_only_the_app_down_not_the_api_post() {
+        let now = Utc::now();
+        let until = isoformat(&(now + chrono::Duration::hours(20)));
+        let paused = json!({
+            "ubc": {"until": until, "shown": "Try Again Later", "kind": "action_limit"},
+            "upenn": {"until": until, "shown": "Confirm you're human", "kind": "challenge"},
+            "sfu": {"until": until, "shown": "a checkpoint"},
+            "mit": {"until": isoformat(&(now - chrono::Duration::hours(1))), "shown": "a checkpoint"},
+        });
+        assert_eq!(paused_rest(&paused, "ubc", now), None);
+        assert!(
+            paused_rest(&paused, "upenn", now)
+                .is_some_and(|reason| reason.ends_with("after \"Confirm you're human\""))
+        );
+        // A rest written before kinds existed holds every channel, as before.
+        assert!(paused_rest(&paused, "sfu", now).is_some());
+        assert_eq!(paused_rest(&paused, "mit", now), None);
+        assert_eq!(paused_rest(&paused, "nyu", now), None);
     }
 
     #[test]

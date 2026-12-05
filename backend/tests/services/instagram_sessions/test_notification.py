@@ -431,3 +431,17 @@ def test_a_sweep_run_waits_for_the_sittings_before_it_switches_accounts(monkeypa
     poll = module.SESSIONS.sweep_yield_poll_seconds
     assert switched == [("wake", poll)]
     assert clock.locks == [("took", poll), ("gave back", poll)]
+
+
+def test_a_rest_says_whether_it_limits_only_the_app_or_the_whole_account():
+    """2026-12-05: "Try Again Later" was on in-app edits, while the morning's API posts
+    still went up; a checkpoint keeps every channel down."""
+    module.pause("ubc", "Try Again Later")
+    module.pause("upenn", "Confirm you're human to use your profile, wat2do.upenn")
+    module.pause("utsg", "Follows stopped sticking", kind=module.ACTION_LIMIT)
+    stored = module._paused()
+    assert stored["ubc"]["kind"] == module.ACTION_LIMIT
+    assert stored["upenn"]["kind"] == module.CHALLENGE
+    assert stored["utsg"]["kind"] == module.ACTION_LIMIT
+    # Every kind still rests the app.
+    assert all(module.paused_until(school) for school in ("ubc", "upenn", "utsg"))
