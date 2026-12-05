@@ -125,6 +125,7 @@ _MATCH_PIXELS = 24
 _MATCH_DISTANCE = 12
 _MATCH_MARGIN = 20
 _STRIP_SETTLE_SECONDS = 1.0
+_CAPTION_TYPINGS = 2
 
 log = logging.getLogger(__name__)
 
@@ -815,18 +816,35 @@ def _delete_slide(device: EmulatorDevice, signatures: Sequence[list[int]], index
 def _retype_caption(
     device: EmulatorDevice, user: int, chunks: Sequence[str], pause: tuple[float, float]
 ) -> None:
-    """Clear the caption field and type ``chunks`` into it; it must then read exactly so."""
-    field = device.wait_for(_CAPTION_FIELD)
-    device.tap(field)
-    device.pause()
-    device.clear_field()
-    device.type_unicode(user, chunks, pause=pause)
+    """Clear the caption field and type ``chunks`` into it; it must then read exactly so.
+
+    The unicode keyboard answers the first chunk before it is bound to the field when it
+    has only just been switched to, and that chunk is lost (2026-12-05 on testu: the
+    caption's opening line went missing), so a field that does not read right is cleared
+    and typed once more, with the keyboard by then in place."""
     wanted = "".join(chunks)
-    typed = device.watch(
-        lambda nodes: next((n.text for n in nodes if n.labelled(_CAPTION_FIELD)), None)
+    device.tap(device.wait_for(_CAPTION_FIELD))
+    for attempt in range(_CAPTION_TYPINGS):
+        device.pause()
+        device.clear_field()
+        device.type_unicode(user, chunks, pause=pause)
+        # The field shows the last chunk a moment after it is sent.
+        if device.watch(lambda nodes: _caption_text(nodes) == wanted) is True:
+            return
+        log.warning("The caption field did not read as typed (try %s)", attempt + 1)
+    typed = _caption_text(device.screen()) or ""
+    at = next(
+        (i for i, (a, b) in enumerate(zip(typed, wanted, strict=False)) if a != b),
+        min(len(typed), len(wanted)),
     )
-    if typed != wanted:
-        raise EmulatorError("The caption field does not read as the caption typed")
+    raise EmulatorError(
+        f"The caption field reads {len(typed)} characters, not the {len(wanted)} typed; "
+        f"they differ from character {at}: {typed[at : at + 40]!r} for {wanted[at : at + 40]!r}"
+    )
+
+
+def _caption_text(nodes: list[Node]) -> str | None:
+    return next((n.text for n in nodes if n.labelled(_CAPTION_FIELD)), None)
 
 
 def _save_edit(device: EmulatorDevice) -> None:

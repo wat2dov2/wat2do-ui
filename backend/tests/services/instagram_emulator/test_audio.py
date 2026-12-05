@@ -605,3 +605,52 @@ def test_a_slide_that_does_not_turn_tags_nothing_on_the_wrong_slide(monkeypatch)
     assert not module._clubs_tagged(device, NEWMAN, POST)
     assert device.typed == []
     assert device.swipes == module._SLIDE_TURN_ATTEMPTS
+
+
+class _CaptionDevice:
+    """A caption field whose first typing loses its first chunk, as the unicode keyboard
+    did right after being switched to (2026-12-05)."""
+
+    def __init__(self, lose_first: int) -> None:
+        self.text = "old caption"
+        self.lose_first = lose_first
+        self.typings = 0
+
+    def _nodes(self):
+        return [Node(self.text, "", (42, 1126, 1038, 2274), "edit_media_caption")]
+
+    def wait_for(self, pattern, *, seconds=None):
+        return self._nodes()[0]
+
+    def tap(self, node, *, hold_ms=0):
+        pass
+
+    def pause(self):
+        pass
+
+    def clear_field(self):
+        self.text = ""
+
+    def type_unicode(self, user, chunks, *, pause):
+        self.typings += 1
+        kept = chunks[1:] if self.typings <= self.lose_first else chunks
+        self.text += "".join(kept)
+
+    def watch(self, look, *, seconds=None):
+        return look(self._nodes())
+
+    def screen(self):
+        return self._nodes()
+
+
+def test_a_caption_that_lost_its_first_line_is_typed_again():
+    device = _CaptionDevice(lose_first=1)
+    module._retype_caption(device, 12, ["Intro!\n\n", "1. A\n", "2. B"], (0, 0))
+    assert device.text == "Intro!\n\n1. A\n2. B"
+    assert device.typings == 2
+
+
+def test_a_caption_that_never_reads_right_is_never_saved():
+    device = _CaptionDevice(lose_first=5)
+    with pytest.raises(EmulatorError, match="reads 9 characters, not the 17 typed"):
+        module._retype_caption(device, 12, ["Intro!\n\n", "1. A\n", "2. B"], (0, 0))
