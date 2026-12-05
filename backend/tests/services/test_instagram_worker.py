@@ -2,7 +2,7 @@ import os
 import subprocess
 import threading
 from contextlib import contextmanager, nullcontext
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -675,3 +675,18 @@ def test_background_scoring_keeps_going_until_nothing_is_left_or_it_stops(monkey
         assert len(calls) == len(results)
         assert worker._scoring.acquire(blocking=False)
         worker._scoring.release()
+
+
+def test_an_account_resting_after_try_again_later_gets_no_visit(due, monkeypatch):
+    """Its follows, account status read and any other step wait until the rest is over."""
+    monkeypatch.setattr(worker, "_visit_order", lambda current_user: ["uwo", "ubc"])
+    due.follows = {"uwo", "ubc"}
+    due.statuses = ["uwo"]
+    worker.notification.pause("uwo", "Try Again Later", now=DAY.astimezone(timezone.utc))
+    device = _Device()
+    assert worker.visit_next(device, DAY)
+    assert device.accounts == ["wat2do.ubc"]
+    assert due.done == [("follows", "ubc")]
+    # Even a visit already chosen for it does nothing.
+    worker.visit(device, "uwo", following=True, now=DAY)
+    assert device.accounts == ["wat2do.ubc"]

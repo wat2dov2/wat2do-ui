@@ -14,7 +14,8 @@ for the daily reclaim, which restarts the emulator before the morning's sittings
 Follows happen only during the control box's follow hours. The emulator's lock is held
 for one visit at a time, and one failing step never stops the others. An account the
 app cannot switch to rests while the others go on, and so do an account's follows once
-its profiles keep failing; switches failing in a row restart the emulator, whose
+its profiles keep failing; an account Instagram challenged or limited ("Try Again Later",
+``notification.pause``) is not visited at all until its rest is over; switches failing in a row restart the emulator, whose
 Android stalls after long uptimes. A visit that fails outright, such as while the
 emulator restarts, is tried again after a short wait, so the worker itself never stops.
 
@@ -206,6 +207,7 @@ def visit_next(device: EmulatorDevice, now: datetime | None = None) -> bool:
         school
         for school in _visit_order(_current_user(device))
         if _switch_rested_until.get(school, moment) <= moment
+        and notification.paused_until(school, now=moment) is None
     ]
 
     tiers: list[Callable[[], list[str]]] = [
@@ -236,7 +238,10 @@ def visit(
     following: bool,
     now: datetime,
 ) -> None:
-    """Switch to the school's account once and do everything it needs."""
+    """Switch to the school's account once and do everything it needs, unless it rests
+    after an Instagram challenge or action limit (``notification.pause``)."""
+    if notification.paused_until(school, now=now) is not None:
+        return
     with exclusive():
         device.wake()
         device.reclaim_data()

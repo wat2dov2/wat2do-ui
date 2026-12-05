@@ -170,6 +170,16 @@ _CHALLENGES = labels(
 )
 
 
+def challenge_on(nodes: list[Node]) -> str | None:
+    """What a screen shows instead of going on, when it shows a challenge, an action limit
+    or its login screen; a message in a DM thread saying the same never counts."""
+    messages = [node for node in nodes if node.resource_id == "message_list"]
+    for node in nodes:
+        if node.labelled(_CHALLENGES) and not any(node.inside(box) for box in messages):
+            return node.label[:120]
+    return None
+
+
 _CHALLENGE_ACTIVITY = "com.instagram.challenge.activity.ChallengeActivity"
 # The challenge page's top-right Menu offers "Log out <account>" for the account it holds.
 _CHALLENGE_MENU = re.compile(r"^Menu$")
@@ -449,13 +459,8 @@ class EmulatorDevice:
 
     def challenge(self) -> str | None:
         """What Instagram shows instead of going on, when it shows a challenge, an action
-        limit or its login screen; a message in a DM thread saying the same never counts."""
-        nodes = self.screen()
-        messages = [node for node in nodes if node.resource_id == "message_list"]
-        for node in nodes:
-            if node.labelled(_CHALLENGES) and not any(node.inside(box) for box in messages):
-                return node.label[:120]
-        return None
+        limit or its login screen (``challenge_on``)."""
+        return challenge_on(self.screen())
 
     def wait_until_gone(self, pattern: re.Pattern[str], *, seconds: float) -> None:
         deadline = self._monotonic() + seconds

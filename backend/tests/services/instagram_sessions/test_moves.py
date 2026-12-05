@@ -1301,3 +1301,93 @@ def test_account_status_stores_todays_read_and_keeps_its_screen(monkeypatch, tmp
         {"name": "Content and message removals", "state": "warning"},
     ]
     assert (tmp_path / "status" / row["checked_on"] / "tmu.png").read_bytes() == b"png"
+
+
+# --- Instagram's action limit -------------------------------------------------------
+
+TRY_AGAIN_LATER = [
+    Node("Try Again Later", "", (100, 940, 980, 1000), "igds_alert_dialog_headline"),
+    Node(
+        "We restrict certain activity to protect our community. Let us know if you think we "
+        "made a mistake.",
+        "",
+        (100, 1040, 980, 1150),
+        "igds_alert_dialog_subtext",
+    ),
+    Node("OK", "", (100, 1200, 980, 1300), "igds_alert_dialog_primary_button"),
+]
+
+
+class _Limited(_Screen):
+    """The edit screen's Done answered with Instagram's "Try Again Later" dialog, which Back
+    closes."""
+
+    def __init__(self):
+        super().__init__(list(TRY_AGAIN_LATER))
+        self.backs = 0
+
+    def screenshot(self):
+        return b"png"
+
+    def back(self):
+        self.backs += 1
+        self.nodes = [OK]
+
+    def challenge(self):
+        return moves.challenge_on(self.nodes)
+
+
+def test_a_shot_of_try_again_later_rests_the_account_and_stops_every_tap(tmp_path, capsys):
+    """2026-12-05: five accounts saw "Try Again Later" on saving a post edit, and nothing
+    rested them, so each hit it five times."""
+    answer = moves.shot(_Limited(), SimpleNamespace())
+    assert answer["stop"].startswith("STOP: Instagram showed 'Try Again Later'")
+    # Said on stderr too: the agent greps a shot's stdout for the elements.
+    assert "STOP" in capsys.readouterr().err
+    assert answer["elements"][0]["text"] == "Try Again Later"
+    assert moves.notification.paused_until("tmu") is not None
+    assert moves.notification.resting()["tmu"]["shown"] == "Try Again Later"
+    # The run's adb refuses every tap from here on.
+    assert (tmp_path / moves.RESTING_MARKER).read_text() == "Try Again Later"
+
+
+def test_back_looks_for_the_limit_before_it_closes_the_dialog(monkeypatch):
+    """The sitting prompt says `ig back` records a challenge, but its look came after Back
+    had closed the dialog, so it never did."""
+    device = _Limited()
+    monkeypatch.setattr(moves, "EmulatorDevice", lambda: device)
+    assert moves.main(["back"]) == 0
+    assert device.backs == 1
+    assert moves.notification.paused_until("tmu") is not None
+
+
+def test_a_calm_screen_rests_nothing(tmp_path):
+    device = _Limited()
+    device.nodes = [OK]
+    answer = moves.shot(device, SimpleNamespace())
+    assert "stop" not in answer
+    assert moves.notification.paused_until("tmu") is None
+    assert not (tmp_path / moves.RESTING_MARKER).exists()
+
+
+def test_a_resting_account_keeps_its_song_for_one_try_after_the_rest(carousel):
+    carousel.waiting["music_attempts"] = 1
+    moves.notification.pause("tmu", "Try Again Later")
+    result = _record(["song", "--failed", "Try Again Later on saving the edit"])
+    assert result == {
+        "recorded": "song",
+        "status": "pending",
+        "tries": moves.PUBLISHING.music_attempts - 1,
+        "rests": True,
+    }
+    (song,) = carousel.songs
+    assert song[:3] == ("b1", "pending", moves.PUBLISHING.music_attempts - 1)
+    assert song[3]["error"].startswith("Rested: Try Again Later")
+
+
+def test_a_resting_account_posts_and_shares_nothing(monkeypatch, capsys):
+    moves.notification.pause("tmu", "Try Again Later")
+    monkeypatch.setattr(moves, "EmulatorDevice", _Calm)
+    for move in ("post", "finish", "stories", "prepare", "caption"):
+        assert moves.main([move]) == 1
+        assert "Refused" in json.loads(capsys.readouterr().out)["error"]

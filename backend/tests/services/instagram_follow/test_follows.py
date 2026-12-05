@@ -359,3 +359,9 @@ def test_try_again_later_stops_unfollows_and_follows(world):
     assert module.unfollow_due(object(), "utsg", 5) == FollowVisit(0, 0, True)
     assert module.unfollows_due("utsg") is False
     assert module.follows_due("utsg") is False
+
+
+def test_try_again_later_on_a_follow_rests_the_whole_account(world):
+    world({"club0": ActionBlocked("Instagram asked this account to try again later")})
+    module.follow_due(object(), "utsg", 5)
+    assert module.notification.resting()["utsg"]["shown"] == "Try Again Later on a follow"

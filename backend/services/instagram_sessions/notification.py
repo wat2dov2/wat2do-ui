@@ -401,6 +401,15 @@ def paused_until(school: str, *, now: datetime | None = None) -> str | None:
     return until.isoformat() if until > (now or datetime.now(timezone.utc)) else None
 
 
+def resting(*, now: datetime | None = None) -> dict[str, dict[str, str]]:
+    """Every account resting now: when its rest ends and what Instagram showed."""
+    return {
+        school: {"until": until, "shown": str(_paused()[school].get("shown", ""))}
+        for school in sorted(_paused())
+        if (until := paused_until(school, now=now)) is not None
+    }
+
+
 def _paused() -> dict[str, Any]:
     try:
         paused = json.loads(_PAUSED.read_text())

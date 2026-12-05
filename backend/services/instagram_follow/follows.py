@@ -9,6 +9,7 @@ hour. Each follow turns the account's post notifications to All so ingestion hea
 about its posts; an account the school already follows is only marked followed, after
 its bell is checked. Instagram's "Try again later" pauses the account's follows for a
 day, and so do three Follow taps in a row that never stick (Instagram's silent limit);
+either also rests the whole account (``notification.pause``);
 a follow that fails otherwise stays approved for later, and ``failures_before_rest``
 failing in a row end the visit so the worker rests the account's follows.
 
@@ -44,6 +45,7 @@ from services.instagram_emulator.following import (
     FollowNotConfirmed,
 )
 from services.instagram_follow import candidates
+from services.instagram_sessions import notification
 
 log = logging.getLogger(__name__)
 CONTROL = controlbox.instagram_follow
@@ -109,7 +111,7 @@ def unfollow_due(
             tapped = reader.unfollow(row["handle"])
         except ActionBlocked as exc:
             candidates.mark_follow_failed(row["id"], str(exc))
-            _block(school)
+            _block(school, "Try Again Later on an unfollow")
             return FollowVisit(unfollowed, confirmed, True)
         except EmulatorError as exc:
             candidates.mark_follow_failed(row["id"], str(exc))
@@ -171,19 +173,19 @@ def follow_due(
             followed += 1
             failed = 0
             if isinstance(exc.__cause__, ActionBlocked):
-                _block(school)
+                _block(school, "Try Again Later on a follow")
                 return FollowVisit(followed, confirmed, True)
             continue
         except ActionBlocked as exc:
             candidates.mark_follow_failed(row["id"], str(exc))
-            _block(school)
+            _block(school, "Try Again Later on a follow")
             return FollowVisit(followed, confirmed, True)
         except FollowNotConfirmed as exc:
             candidates.mark_follow_failed(row["id"], str(exc))
             unconfirmed += 1
             if unconfirmed >= SILENT_BLOCK_AFTER:
                 log.warning("Follows from %s stopped sticking; pausing them", school)
-                _block(school)
+                _block(school, "Follows stopped sticking (Instagram's silent limit)")
                 return FollowVisit(followed, confirmed, True)
             continue
         except EmulatorError as exc:
@@ -264,7 +266,10 @@ def _blocked(school: str) -> bool:
     return time.time() < _blocks().get(school, 0)
 
 
-def _block(school: str) -> None:
+def _block(school: str, shown: str) -> None:
+    # The whole account rests too (``notification.pause``), not only its follows: no
+    # sitting, edit or like pushes through the limit either.
+    notification.pause(school, shown)
     blocks = _blocks()
     blocks[school] = (datetime.now() + timedelta(hours=BLOCK_HOURS)).timestamp()
     BLOCKS_PATH.parent.mkdir(parents=True, exist_ok=True)

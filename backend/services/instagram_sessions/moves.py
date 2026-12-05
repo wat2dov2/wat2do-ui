@@ -17,7 +17,9 @@ when an unclaimed club asks us to share its post (Tony, 2026-12-02: we only shar
 for clubs onboarding to Wat2Do). Every move that others can see waits a random pause first,
 stays within its daily cap per account, works only in the thread it names, refuses a
 thread whose sender asked to be left out, and stops at any challenge Instagram shows,
-which pauses the account (``notification.pause``). With ``WAT2DO_NOTIFICATION_DRY_RUN``
+which pauses the account (``notification.pause``). ``ig shot``, ``ig screen`` and
+``ig back`` look for one on the screen they read, before Back can close it, and from
+then on the run's ``adb`` refuses every tap (``_rest``). With ``WAT2DO_NOTIFICATION_DRY_RUN``
 set, the moves read a recorded thread instead and only say what they would do
 (``_dry_run``).
 """
@@ -73,7 +75,13 @@ from services.instagram_emulator.comments import (
     pin_comment,
     read_comments,
 )
-from services.instagram_emulator.device import EmulatorDevice, EmulatorError, Node, exclusive
+from services.instagram_emulator.device import (
+    EmulatorDevice,
+    EmulatorError,
+    Node,
+    challenge_on,
+    exclusive,
+)
 from services.instagram_emulator.direct import (
     CLAIM_LINK,
     LeftOut,
@@ -120,9 +128,14 @@ _DIGITS = re.compile(r"\d{5,}")
 # Anything that sends a message or a post to someone: only a move's own code taps it.
 _SENDS = re.compile(r"^(?:send|send post|send separately|send to)$", re.IGNORECASE)
 _PLAIN_QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
-# Moves that act on the account, refused while its notification handling is paused.
+# Moves that act on the account, refused while it rests after a challenge.
 _ACTING = frozenset(
     {
+        "post",
+        "prepare",
+        "caption",
+        "finish",
+        "stories",
         "reply",
         "heart",
         "boost",
@@ -159,6 +172,9 @@ _READING = frozenset(
         "record",
     }
 )
+# Left in the run's folder once the account rests: the ``adb`` next to ``ig`` then
+# refuses every input but Back.
+RESTING_MARKER = ".resting"
 # How many songs ``ig status`` gives the sitting agent to try, in play order.
 _PLANNED_SONGS = 8
 # How many of the account's newest posts ``ig comments`` reads.
@@ -380,6 +396,15 @@ def _record_song(args: argparse.Namespace) -> dict[str, Any]:
     if batch is None:
         raise MoveError("No posted carousel of this school is waiting for its song")
     tries = int(batch.get("music_attempts") or 0) + 1
+    if not args.track and notification.paused_until(school()) is not None:
+        why = args.failed or "the account rests after an Instagram challenge"
+        tries = music.keep_for_after_rest(batch["id"], why)
+        return {
+            "recorded": "song",
+            "status": INSTAGRAM_MUSIC_PENDING,
+            "tries": tries,
+            "rests": True,
+        }
     if args.track:
         music.record(batch["id"], INSTAGRAM_MUSIC_ADDED, tries, track=args.track[:200])
         return {"recorded": "song", "status": INSTAGRAM_MUSIC_ADDED, "track": args.track}
@@ -932,7 +957,9 @@ def pin_comment_move(device: EmulatorDevice, args: argparse.Namespace) -> dict[s
 
 def screen(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     """What the screen shows: each labelled element with its tap point."""
-    return {"keyboard": keyboard_up(device), "elements": _elements(device.screen())}
+    nodes = device.screen()
+    stop = _stop_if_challenged(nodes)
+    return {**stop, "keyboard": keyboard_up(device), "elements": _elements(nodes)}
 
 
 def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -943,11 +970,17 @@ def shot(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
     after a tap, a Back or a scroll shows where it landed, not the screen in motion, and
     the agent needs no wait of its own and no second command for the tap points.
     """
-    elements = _elements(device.screen())
+    nodes = device.screen()
+    stop = _stop_if_challenged(nodes)
     folder = Path(os.environ["WAT2DO_SITTING_DIR"])
     path = folder / f"screen-{int(time.time() * 1000)}.png"
     path.write_bytes(device.screenshot())
-    return {"path": path.name, "keyboard": keyboard_up(device), "elements": elements}
+    return {
+        **stop,
+        "path": path.name,
+        "keyboard": keyboard_up(device),
+        "elements": _elements(nodes),
+    }
 
 
 def keyboard_up(device: EmulatorDevice) -> bool | None:
@@ -997,8 +1030,12 @@ def tap(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
 
 
 def back(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+    """Press Back, after looking for a challenge on the screen: Back closes Instagram's
+    "Try Again Later" dialog, and the look after the move would then find nothing
+    (2026-12-05: five accounts were never rested and hit it five times each)."""
+    stop = _stop_if_challenged(device.screen())
     device.back()
-    return {"status": "back"}
+    return {**stop, "status": "back"}
 
 
 def scroll(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
@@ -1720,11 +1757,35 @@ def _stop_at_a_challenge(device: EmulatorDevice, move: str) -> None:
     except EmulatorError:
         return
     if shown is not None:
-        notification.pause(school(), shown)
-        raise MoveError(
-            f"Stopped: Instagram showed {shown!r}. This account rests for "
-            f"{DMS.challenge_pause_hours} h; stop now and report it in problems"
-        )
+        raise MoveError(f"Stopped: {_rest(shown)}")
+
+
+def _stop_if_challenged(nodes: list[Node]) -> dict[str, str]:
+    """``{"stop": why}`` when the screen just read shows a challenge, which rests the
+    account; said on stderr too, since the agent often greps a look's output."""
+    shown = challenge_on(nodes)
+    if shown is None:
+        return {}
+    message = f"STOP: {_rest(shown)}"
+    print(message, file=sys.stderr)
+    return {"stop": message}
+
+
+def _rest(shown: str) -> str:
+    """Rest the account after Instagram showed ``shown``: ``notification.pause`` keeps
+    every sitting, post, edit, like, story share, follow and DM run off it for
+    ``challenge_pause_hours``, and the marker makes this run's ``adb`` refuse every tap
+    and typed text, so nothing pushes through the limit. What to tell the agent."""
+    notification.pause(school(), shown)
+    folder = os.environ.get("WAT2DO_SITTING_DIR")
+    if folder:
+        (Path(folder) / RESTING_MARKER).write_text(shown)
+    return (
+        f"Instagram showed {shown!r}. This account now rests for "
+        f"{DMS.challenge_pause_hours} h. Stop the whole run now: tap nothing more "
+        "(adb refuses taps from here; `ig back` may close the dialog), record what you "
+        "already did, and report it in problems. A song not set is kept for after the rest."
+    )
 
 
 def _dry_run(args: argparse.Namespace, recording: Path) -> dict[str, Any]:

@@ -433,6 +433,15 @@ def _ask_index(prompt: str, job: str, file_name: str, choices: Sequence[str]) ->
     return index if isinstance(index, int) and 0 <= index < len(choices) else None
 
 
+def keep_for_after_rest(batch_id: str, why: str) -> int:
+    """Keep the carousel waiting for its song while its account rests after an Instagram
+    action limit or challenge, with one try left for after the rest: the limit is no try
+    of the song, and pushing it again is what gets accounts locked. Its tries so far."""
+    attempts = _CONTROL.music_attempts - 1
+    record(batch_id, INSTAGRAM_MUSIC_PENDING, attempts, error=f"Rested: {why}"[:500])
+    return attempts
+
+
 def record(
     batch_id: str,
     status: str,

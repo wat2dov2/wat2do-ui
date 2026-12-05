@@ -38,6 +38,7 @@ from services.claude_code import (
 )
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
+from services.instagram_sessions import notification
 from services.maintenance import coverage, night_sweep
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -812,7 +813,12 @@ def sittings(context: Context) -> dict[str, Any]:
                 failed += json.loads(line).get("ok") is False
             except ValueError:
                 continue
-    return {"hour": context.local.hour, "sat": sat, "failed_moves": failed}
+    return {
+        "hour": context.local.hour,
+        "sat": sat,
+        "failed_moves": failed,
+        "resting": notification.resting(now=context.now),
+    }
 
 
 def _probe(login: str, context: Context) -> str:

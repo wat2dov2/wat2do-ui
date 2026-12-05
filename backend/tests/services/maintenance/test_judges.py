@@ -650,10 +650,19 @@ def test_launch_agents():
 
 
 def test_sittings_are_judged_only_after_their_hour():
-    assert judges.sittings({"hour": 10, "sat": [], "failed_moves": 0}, CONTROL).status == "green"
-    assert judges.sittings({"hour": 14, "sat": [], "failed_moves": 0}, CONTROL).status == "red"
     assert (
-        judges.sittings({"hour": 14, "sat": ["tmu"], "failed_moves": 3}, CONTROL).status == "yellow"
+        judges.sittings({"hour": 10, "sat": [], "failed_moves": 0, "resting": {}}, CONTROL).status
+        == "green"
+    )
+    assert (
+        judges.sittings({"hour": 14, "sat": [], "failed_moves": 0, "resting": {}}, CONTROL).status
+        == "red"
+    )
+    assert (
+        judges.sittings(
+            {"hour": 14, "sat": ["tmu"], "failed_moves": 3, "resting": {}}, CONTROL
+        ).status
+        == "yellow"
     )
 
 
@@ -956,3 +965,17 @@ def test_title_svg_readings_come_from_the_workers_status_file(tmp_path, monkeypa
             "problem": "x",
         }
     ]
+
+
+def test_a_resting_account_shows_as_yellow_sittings():
+    check = judges.sittings(
+        {
+            "hour": 14,
+            "sat": ["tmu"],
+            "failed_moves": 0,
+            "resting": {"ubc": {"until": "2026-12-06T21:43:14+00:00", "shown": "Try Again Later"}},
+        },
+        CONTROL,
+    )
+    assert check.status == "yellow"
+    assert "wat2do.ubc rests until 2026-12-06T21:43:14+00:00" in " ".join(check.problems)

@@ -28,6 +28,11 @@ second Claude login so a sitting never spends the login ingestion runs on. Each 
 move logs its own start and end. A sitting that ends without recording a song for its
 posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
 retried forever.
+
+An account resting after an Instagram challenge or action limit (``notification.pause``,
+which ``ig shot`` and ``ig back`` set the moment one shows) gets no sitting until the rest
+is over. Its carousel's song keeps one try for then (``music.keep_for_after_rest``), while
+the carousel is younger than ``music_max_age_hours``; the limit itself is no try.
 """
 
 from __future__ import annotations
@@ -105,7 +110,7 @@ def due(now: datetime | None = None) -> list[str]:
             key=lambda school: (school not in ready, -followers.get(school, 0), school),
         )
         schools += [school for school in morning if school not in schools]
-    return schools
+    return [school for school in schools if not _resting(school, moment)]
 
 
 def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dict[str, Any] | None:
@@ -198,6 +203,12 @@ def _count_unrecorded_song(school: str, before: tuple[str, int] | None) -> None:
     tried_before = before[1] if before is not None and before[0] == batch_id else 0
     if attempts > tried_before:
         return
+    if _resting(school, datetime.now(timezone.utc)):
+        try:
+            music.keep_for_after_rest(batch_id, "the sitting stopped at an Instagram challenge")
+        except Exception:
+            log.warning("Could not keep %s's song for after its rest", school, exc_info=True)
+        return
     tries = attempts + 1
     final = tries >= PUBLISHING.music_attempts
     try:
@@ -264,9 +275,19 @@ def sweeps_wait_for(now: datetime | None = None) -> list[str]:
     schools = (
         school
         for school, published_at in _waiting_carousels(moment)
-        if school in EMULATOR.android_user_by_school and published_at >= posted_since
+        if school in EMULATOR.android_user_by_school
+        and published_at >= posted_since
+        and not _resting(school, moment)
     )
     return list(dict.fromkeys(schools))
+
+
+def _resting(school: str, moment: datetime) -> bool:
+    """Whether the account rests after an Instagram challenge or action limit."""
+    # The notification agent imports this module to let sittings go first.
+    from services.instagram_sessions import notification
+
+    return notification.paused_until(school, now=moment) is not None
 
 
 def _waiting_carousels(moment: datetime) -> list[tuple[str, datetime]]:

@@ -18,6 +18,18 @@ case " $* " in
   *" input "*) low=800; high=2600 ;;
   *) low=0; high=0 ;;
 esac
+# Once a look saw a challenge or an action limit, the account rests (moves.py `_rest`
+# leaves .resting in the run's folder) and only Back still goes through, so no run pushes
+# through "Try Again Later" (2026-12-05: five accounts hit it five times each).
+if [ "$high" -gt 0 ] && [ -n "${WAT2DO_SITTING_DIR:-}" ] && [ -e "$WAT2DO_SITTING_DIR/.resting" ]; then
+  case "$*" in
+    "shell input keyevent 4" | "shell input keyevent KEYCODE_BACK") ;;
+    *)
+      echo "Refused: Instagram showed a challenge or an action limit, so this account rests. Tap nothing more: record what you did and end the run." >&2
+      exit 1
+      ;;
+  esac
+fi
 if [ "$high" -gt 0 ]; then
   lock="${WAT2DO_SITTING_DIR:-${TMPDIR:-/tmp}}/.adb-input"
   # A lock older than two minutes was left by an input that was killed.

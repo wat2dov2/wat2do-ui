@@ -15,6 +15,7 @@ from core.prompts import DIR_VARIABLE
 from main import app
 from schemas.user import UserResponse
 from services import claude_code, user_service
+from services.instagram_sessions import notification
 
 # One throwaway P-256 key signs and verifies every access token in the suite.
 settings.auth_signing_key = base64.b64encode(
@@ -52,6 +53,16 @@ def claude_runs_directory(monkeypatch, tmp_path):
     # And which logins are limited, which mocked 429s would otherwise write home.
     monkeypatch.setattr(claude_code, "LOGINS_FILE", tmp_path / "claude-logins.json")
     return directory
+
+
+@pytest.fixture(autouse=True)
+def account_rests(monkeypatch, tmp_path):
+    """Keep the accounts' challenge rests (``notification.pause``) out of the real file in
+    the home folder, both what a test reads and what it writes."""
+    path = tmp_path / "notification-agent" / "paused.json"
+    monkeypatch.setattr(notification, "_PAUSED", path)
+    monkeypatch.setattr(notification, "STATE_DIR", path.parent)
+    return path
 
 
 # In tests we make the auth id (JWT ``sub``) and the internal

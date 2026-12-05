@@ -298,3 +298,47 @@ def test_sweeps_wait_only_for_fresh_carousels_a_sitting_would_take_now(monkeypat
     assert sitting.sweeps_wait_for(night) == []
     sitting._save({"paused_until": (moment + timedelta(minutes=5)).isoformat()}, moment.date())
     assert sitting.sweeps_wait_for(moment) == []
+
+
+def test_an_account_resting_after_a_challenge_gets_no_sitting(state):
+    """2026-12-05: sittings kept reopening five accounts' posts behind "Try Again Later"."""
+    from services.instagram_sessions import notification
+
+    state["waiting"] = ["uwo", "ubc"]
+    notification.pause("uwo", "Try Again Later", now=MORNING.astimezone(timezone.utc))
+    due = sitting.due(MORNING)
+    assert due[0] == "ubc" and "uwo" not in due
+    # Once the rest is over, its carousel comes first again.
+    after = MORNING + timedelta(hours=notification.DMS.challenge_pause_hours, minutes=1)
+    assert sitting.due(after)[0] == "uwo"
+
+
+def test_a_sitting_stopped_by_a_challenge_keeps_one_song_try_for_after_the_rest(song_tries):
+    from services.instagram_sessions import notification
+
+    notification.pause("uwo", "Try Again Later")
+    song_tries.reads.append(("b1", 1))
+    sitting._count_unrecorded_song("uwo", ("b1", 1))
+    (recorded,) = song_tries.recorded
+    assert recorded[:3] == ("b1", "pending", sitting.PUBLISHING.music_attempts - 1)
+    assert recorded[3]["error"].startswith("Rested: ")
+
+
+def test_sweeps_never_wait_for_a_resting_account(monkeypatch, tmp_path):
+    from services.instagram_sessions import notification
+
+    monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
+    moment = datetime(2026, 12, 5, 10, 30, tzinfo=TORONTO)
+    fresh = (moment - timedelta(minutes=5)).isoformat()
+    row = {
+        "music_attempts": 0,
+        "updated_at": fresh,
+        "published_at": fresh,
+        "school_record": {"slug": "uwo"},
+    }
+    monkeypatch.setattr(
+        sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table([row]))
+    )
+    assert sitting.sweeps_wait_for(moment) == ["uwo"]
+    notification.pause("uwo", "Try Again Later", now=moment.astimezone(timezone.utc))
+    assert sitting.sweeps_wait_for(moment) == []

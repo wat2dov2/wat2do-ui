@@ -654,7 +654,11 @@ class InstagramPublishingControl(_ControlModel):
     poster_timeout_seconds: float = Field(gt=0, le=120)
     # Right after a sitting posts a carousel, the Mac's emulator likes, reposts and adds a
     # song to it; a carousel posted outside a sitting is tried again music_retry_minutes
-    # after a failed try, up to music_attempts tries within music_max_age_hours.
+    # after a failed try, up to music_attempts tries within music_max_age_hours. Each try
+    # opens the same post's edit again, so tries stay an hour apart (2026-12-05: ten-minute
+    # retries reopened five accounts' posts five times each behind "Try Again Later"). An
+    # account resting after a challenge keeps one try for after its rest, which a 24 h
+    # rest still reaches inside music_max_age_hours.
     music_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     music_agent_timeout_seconds: int = Field(gt=0, le=600)
     music_max_age_hours: int = Field(ge=1, le=72)

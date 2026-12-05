@@ -458,6 +458,12 @@ def sittings(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         red.append(f"no school has had its sitting today by {control.sittings_check_hour}:00")
     if reading["failed_moves"]:
         yellow.append(f"{reading['failed_moves']} sitting moves failed today")
+    # An account resting after "Try Again Later" or a challenge gets no sitting, post,
+    # edit, like, story share or follow until its rest ends; the rest itself is the fix.
+    yellow += [
+        f"wat2do.{school} rests until {rest['until']} after Instagram showed {rest['shown']!r}"
+        for school, rest in reading["resting"].items()
+    ]
     return verdict("sittings", red, yellow, f"{len(reading['sat'])} schools sat today")
 
 
