@@ -32,9 +32,11 @@ mod database_tests;
 pub(crate) mod fake_http;
 
 use std::fmt::Write as _;
-use std::path::PathBuf;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Timelike, Utc};
+use serde_json::Value;
 
 use crate::api::errors::ApiError;
 
@@ -104,6 +106,32 @@ pub fn postgres_json_datetime(value: &DateTime<Utc>) -> String {
     text
 }
 
+/// `~/.local/state/wat2do/instagram-carousels/<name>`, where the carousel
+/// jobs keep their logs.
+pub fn carousel_log_path(name: &str) -> PathBuf {
+    PathBuf::from(std::env::var("HOME").unwrap_or_default())
+        .join(".local/state/wat2do/instagram-carousels")
+        .join(name)
+}
+
+/// Append one JSON line to a carousel log; a log that cannot be written only
+/// warns.
+pub fn append_log(path: &Path, entry: &Value) {
+    let written = path
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| {
+            let mut file = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(path)?;
+            writeln!(file, "{entry}")
+        });
+    if let Err(error) = written {
+        tracing::warn!("Could not write {}: {error}", path.display());
+    }
+}
+
 /// Python's `tempfile.gettempdir()` under launchd: the user's `TMPDIR`.
 pub fn temp_directory() -> PathBuf {
     std::env::temp_dir()
@@ -141,5 +169,19 @@ mod tests {
             error_message(&anyhow::anyhow!("x".repeat(2100))).len(),
             2000
         );
+    }
+
+    #[test]
+    fn log_lines_are_appended() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("nested/draft-audits.jsonl");
+        append_log(&path, &serde_json::json!({"school": "uwaterloo"}));
+        append_log(&path, &serde_json::json!({"school": "tmu"}));
+        let lines: Vec<String> = std::fs::read_to_string(&path)
+            .unwrap()
+            .lines()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(lines, [r#"{"school":"uwaterloo"}"#, r#"{"school":"tmu"}"#]);
     }
 }

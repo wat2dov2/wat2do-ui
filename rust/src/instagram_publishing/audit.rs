@@ -14,8 +14,6 @@
 //! draft, and why, can be read back.
 
 use std::collections::HashMap;
-use std::io::Write as _;
-use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
@@ -28,9 +26,9 @@ use uuid::Uuid;
 use super::curation::promotion_rules;
 use super::details;
 use super::drafts::Candidate;
-use super::job_error;
 use super::posters::{self, Poster};
 use super::source_posts::{self, SlideSource};
+use super::{append_log, carousel_log_path, job_error};
 use crate::api::events::model::Event;
 use crate::api::events::store;
 use crate::api::routes::instagram_publishing::batches::{
@@ -331,15 +329,14 @@ pub async fn audit_draft(db: &PgPool, batch_id: Uuid) -> Result<()> {
         Ok(removed) => json!({"removed": removed, "kept": slides.len() - removed.len()}),
         Err(error) => json!({"error": format!("{error:#}"), "kept": slides.len()}),
     };
-    log_audit(
-        &audit_log_path(),
-        json!({
-            "at": Utc::now().to_rfc3339(),
-            "school": school,
-            "batch_id": batch_id.to_string(),
-            "result": entry,
-        }),
-    );
+    let entry = json!({
+        "at": Utc::now().to_rfc3339(),
+        "school": school,
+        "batch_id": batch_id.to_string(),
+        "result": entry,
+    });
+    tracing::info!("Instagram draft audit: {entry}");
+    append_log(&carousel_log_path("draft-audits.jsonl"), &entry);
     outcome.map(|_| ())
 }
 
@@ -481,30 +478,6 @@ async fn fail_batch(db: &PgPool, batch_id: Uuid, failing: &[&Verdict]) -> Result
     Ok(())
 }
 
-/// `~/.local/state/wat2do/instagram-carousels/draft-audits.jsonl`.
-pub fn audit_log_path() -> PathBuf {
-    PathBuf::from(std::env::var("HOME").unwrap_or_default())
-        .join(".local/state/wat2do/instagram-carousels/draft-audits.jsonl")
-}
-
-/// Append one audit to the log; a log that cannot be written only warns.
-fn log_audit(path: &Path, entry: Value) {
-    tracing::info!("Instagram draft audit: {entry}");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| {
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(path)?;
-            writeln!(file, "{entry}")
-        });
-    if let Err(error) = written {
-        tracing::warn!("Could not write {}: {error}", path.display());
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -601,19 +574,5 @@ mod tests {
         let long = "x".repeat(INSTAGRAM_PUBLISHING.cover_body_character_limit + 1);
         assert_eq!(kept_cover(&judgement(&[], &long), "Old"), "Old");
         assert_eq!(kept_cover(&judgement(&[], " New "), "Old"), "New");
-    }
-
-    #[test]
-    fn audits_are_appended_to_the_log() {
-        let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("nested/draft-audits.jsonl");
-        log_audit(&path, json!({"school": "uwaterloo"}));
-        log_audit(&path, json!({"school": "tmu"}));
-        let lines: Vec<String> = std::fs::read_to_string(&path)
-            .unwrap()
-            .lines()
-            .map(str::to_owned)
-            .collect();
-        assert_eq!(lines, [r#"{"school":"uwaterloo"}"#, r#"{"school":"tmu"}"#]);
     }
 }

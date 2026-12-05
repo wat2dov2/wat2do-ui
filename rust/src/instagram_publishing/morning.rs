@@ -16,7 +16,6 @@
 //! or an admin claimed first is never posted twice. `--plan` reads the same
 //! list and posts nothing.
 
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -28,7 +27,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::publishing::Publisher;
-use super::{drafts, error_message, isoformat};
+use super::{append_log, carousel_log_path, drafts, error_message, isoformat};
 use crate::api::routes::instagram_publishing::batches::{KIND_EVENTS, STATUS_READY_FOR_REVIEW};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 
@@ -244,26 +243,13 @@ pub async fn publish_all(
 
 /// `~/.local/state/wat2do/instagram-carousels/publish-all.jsonl`.
 pub fn log_path() -> PathBuf {
-    PathBuf::from(std::env::var("HOME").unwrap_or_default())
-        .join(".local/state/wat2do/instagram-carousels/publish-all.jsonl")
+    carousel_log_path("publish-all.jsonl")
 }
 
 /// Append one line to the log; a log that cannot be written only warns.
 pub fn append(path: &Path, entry: &Value) {
     tracing::info!("Instagram morning post: {entry}");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| {
-            let mut file = std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(path)?;
-            writeln!(file, "{entry}")
-        });
-    if let Err(error) = written {
-        tracing::warn!("Could not write {}: {error}", path.display());
-    }
+    append_log(path, entry);
 }
 
 #[cfg(test)]

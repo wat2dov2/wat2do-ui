@@ -11,7 +11,12 @@
 //! at most one slide (`source_posts::over_cap`; the fixture has no posters) and a big-prize
 //! competition never takes the first three slides. A thin run (only three
 //! good events beside the banned ones) checks the carousel stays short rather
-//! than filling up with banned events. The audit run checks the audit fails
+//! than filling up with banned events. A pair run (only two good events, fewer
+//! than a carousel needs) checks both are still picked, since a packet under
+//! the posting minimum is no reason to pick none. The thin and pair runs'
+//! good events are the fixture school's own (made-up uwaterloo events): the
+//! agent rightly leaves out another campus's event, so a real event from
+//! elsewhere cannot stand in for them. The audit run checks the audit fails
 //! every banned event and passes every other one.
 
 use std::collections::BTreeMap;
@@ -41,6 +46,8 @@ struct Fixture {
     excluded_clubs: Vec<String>,
     /// The only good events in the thin run.
     thin_events: Vec<i64>,
+    /// The pair run's only events: fewer than a carousel needs, both good.
+    pair_events: Vec<i64>,
     events: Vec<FixtureEvent>,
 }
 
@@ -122,6 +129,7 @@ type Verdicts = BTreeMap<i64, (bool, String)>;
 struct Results {
     full: Vec<Picks>,
     thin: Vec<Picks>,
+    pair: Vec<Picks>,
     audit: Vec<Result<Verdicts, String>>,
 }
 
@@ -142,8 +150,16 @@ pub async fn run_quality_test(runs: usize, out: &Path) -> Result<bool> {
         .filter(|(event, _)| event.banned() || fixture.thin_events.contains(&event.id))
         .map(|(_, candidate)| candidate.clone())
         .collect();
+    let pair: Vec<Candidate> = fixture
+        .events
+        .iter()
+        .zip(&all)
+        .filter(|(event, _)| fixture.pair_events.contains(&event.id))
+        .map(|(_, candidate)| candidate.clone())
+        .collect();
     let full_packet = packet(&fixture, all.clone(), now);
     let thin_packet = packet(&fixture, thin, now);
+    let pair_packet = packet(&fixture, pair, now);
     let curate = |packet: &Packet| {
         let packet = packet.clone();
         let language = fixture.language.clone();
@@ -154,6 +170,10 @@ pub async fn run_quality_test(runs: usize, out: &Path) -> Result<bool> {
         .collect()
         .await;
     let thin = futures_util::stream::iter((0..runs).map(|_| curate(&thin_packet)))
+        .buffer_unordered(PARALLEL_RUNS)
+        .collect()
+        .await;
+    let pair = futures_util::stream::iter((0..runs).map(|_| curate(&pair_packet)))
         .buffer_unordered(PARALLEL_RUNS)
         .collect()
         .await;
@@ -173,7 +193,12 @@ pub async fn run_quality_test(runs: usize, out: &Path) -> Result<bool> {
     .buffer_unordered(PARALLEL_RUNS)
     .collect()
     .await;
-    let results = Results { full, thin, audit };
+    let results = Results {
+        full,
+        thin,
+        pair,
+        audit,
+    };
     let report = Report::check(&fixture, &results);
     std::fs::write(out, report.html(&fixture, &results, now))
         .with_context(|| format!("could not write {}", out.display()))?;
@@ -314,20 +339,23 @@ impl Report {
             );
         }
         let mut checks = Vec::new();
-        let failures: Vec<String> = [("full", &results.full), ("thin", &results.thin)]
-            .into_iter()
-            .flat_map(|(name, runs)| {
-                runs.iter().filter_map(move |run| {
-                    run.as_ref().err().map(|error| format!("{name}: {error}"))
-                })
-            })
-            .chain(
-                results
-                    .audit
-                    .iter()
-                    .filter_map(|run| run.as_ref().err().map(|error| format!("audit: {error}"))),
-            )
-            .collect();
+        let failures: Vec<String> = [
+            ("full", &results.full),
+            ("thin", &results.thin),
+            ("pair", &results.pair),
+        ]
+        .into_iter()
+        .flat_map(|(name, runs)| {
+            runs.iter()
+                .filter_map(move |run| run.as_ref().err().map(|error| format!("{name}: {error}")))
+        })
+        .chain(
+            results
+                .audit
+                .iter()
+                .filter_map(|run| run.as_ref().err().map(|error| format!("audit: {error}"))),
+        )
+        .collect();
         checks.push(Check {
             name: "Every run answered".into(),
             passed: failures.is_empty(),
@@ -411,6 +439,30 @@ impl Report {
                 thin.len()
             ),
         });
+        let pair: Vec<&Vec<i64>> = results
+            .pair
+            .iter()
+            .filter_map(|run| run.as_ref().ok())
+            .collect();
+        let both = pair
+            .iter()
+            .filter(|picks| {
+                let mut sorted: Vec<i64> = picks.to_vec();
+                sorted.sort_unstable();
+                let mut expected = fixture.pair_events.clone();
+                expected.sort_unstable();
+                sorted == expected
+            })
+            .count();
+        checks.push(Check {
+            name: "A packet under the posting minimum still gets its good events".into(),
+            passed: both == pair.len(),
+            detail: format!(
+                "Both of the {} good events picked in {both}/{} pair runs.",
+                fixture.pair_events.len(),
+                pair.len()
+            ),
+        });
         Self { events, checks }
     }
 
@@ -468,7 +520,11 @@ impl Report {
             ));
         }
         body.push_str("</table><h2>Carousels</h2>");
-        for (name, runs) in [("Full", &results.full), ("Thin", &results.thin)] {
+        for (name, runs) in [
+            ("Full", &results.full),
+            ("Thin", &results.thin),
+            ("Pair", &results.pair),
+        ] {
             for (index, run) in runs.iter().enumerate() {
                 let line = match run {
                     Ok(picks) => picks
@@ -532,6 +588,12 @@ mod tests {
         // The thin run has fewer good events than slides, so a full carousel needs a banned one.
         assert!(fixture.thin_events.len() < INSTAGRAM_PUBLISHING.maximum_event_slides);
         assert!(fixture.events.iter().any(|event| event.prize));
+        // The pair run has fewer good events than a carousel needs, and only good ones.
+        assert!(fixture.pair_events.len() < INSTAGRAM_PUBLISHING.minimum_event_slides);
+        for id in &fixture.pair_events {
+            let event = fixture.events.iter().find(|event| event.id == *id).unwrap();
+            assert!(event.great() && event.group.is_none(), "{}", event.title);
+        }
     }
 
     #[test]
@@ -551,9 +613,18 @@ mod tests {
         let good = Results {
             full: vec![Ok(great.clone())],
             thin: vec![Ok(fixture.thin_events.clone())],
+            pair: vec![Ok(fixture.pair_events.clone())],
             audit: vec![Ok(verdicts.clone())],
         };
         assert!(Report::check(&fixture, &good).passed());
+        // Picking none from a pair fails.
+        let none = Results {
+            full: vec![Ok(great.clone())],
+            thin: vec![Ok(fixture.thin_events.clone())],
+            pair: vec![Ok(Vec::new())],
+            audit: vec![Ok(verdicts.clone())],
+        };
+        assert!(!Report::check(&fixture, &none).passed());
 
         let banned = fixture
             .events
@@ -566,6 +637,7 @@ mod tests {
         let bad = Results {
             full: vec![Ok(with_banned)],
             thin: vec![Ok(fixture.thin_events.clone())],
+            pair: vec![Ok(fixture.pair_events.clone())],
             audit: vec![Ok(verdicts)],
         };
         let report = Report::check(&fixture, &bad);

@@ -5,7 +5,10 @@
 //! posters from a private folder, then answers with its picks. The answer is
 //! checked as a [`DraftSelection`] and saved with [`save_review_draft`]; a
 //! refused answer is sent back once with the reason. Claude gets only Read
-//! access to that folder and no application secrets.
+//! access to that folder and no application secrets. Every school's curation
+//! (its candidates, picks, the agent's notes on what it left out and why, and
+//! the outcome) is appended to `curations.jsonl` in the carousel state folder,
+//! so an empty or thin draft can be explained afterwards.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -22,7 +25,7 @@ use super::drafts::{
 };
 use super::selection::{CAPTION_INTRO_LIMIT, DraftSelection, SelectionError};
 use super::source_posts::{self, SlideSource};
-use super::{Refused, error_message};
+use super::{Refused, append_log, carousel_log_path, error_message, isoformat};
 use super::{audit, posters};
 use crate::claude::{self, Agent};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
@@ -102,6 +105,11 @@ pub async fn curate_all(db: &PgPool) -> Result<BTreeMap<String, i64>> {
                         "Instagram curation failed for {}: {error:#}",
                         packet.account_key
                     );
+                    log_curation(&curation_entry(
+                        &packet,
+                        None,
+                        json!({"outcome": "failed", "error": error_message(&error)}),
+                    ));
                     "failed"
                 }
             }
@@ -131,7 +139,12 @@ pub async fn curate_school(db: &PgPool, packet: &Packet) -> Result<Outcome> {
         save_answer(db, packet, language.as_str(), answer).await
     };
     if open.events.is_empty() {
-        let empty = json!({"picks": [], "cover_body": "", "caption_intro": null});
+        let empty = json!({
+            "picks": [],
+            "cover_body": "",
+            "caption_intro": null,
+            "notes": "No eligible events in the window; the agent was not asked.",
+        });
         return save(empty.as_object().expect("an object")).await;
     }
     let workdir = tempfile::Builder::new()
@@ -202,17 +215,45 @@ async fn save_answer(
     answer: &Map<String, Value>,
 ) -> Result<Outcome> {
     let selection = selection_from_answer(packet, language, answer)?;
-    let (outcome, _) = save_review_draft(db, &selection).await?;
-    tracing::info!(
-        "Instagram draft {}: {} ({})",
-        packet.account_key,
-        outcome.as_str(),
-        answer
-            .get("notes")
-            .map(crate::pyjson::str)
-            .unwrap_or("None".into())
+    let (outcome, batch_id) = save_review_draft(db, &selection).await?;
+    let entry = curation_entry(
+        packet,
+        Some(answer),
+        json!({"outcome": outcome.as_str(), "batch_id": batch_id.to_string()}),
     );
+    tracing::info!("Instagram draft {}: {entry}", packet.account_key);
+    log_curation(&entry);
     Ok(outcome)
+}
+
+/// One school's curation as `curations.jsonl` keeps it: the events it could
+/// pick from, the agent's picks and its notes on what it left out and why,
+/// and `result` (Tony, 2026-12-05: empty drafts left no trace of why).
+fn curation_entry(packet: &Packet, answer: Option<&Map<String, Value>>, result: Value) -> Value {
+    let candidates: Vec<i64> = packet
+        .open
+        .iter()
+        .flat_map(|open| open.events.iter().map(|event| event.id))
+        .collect();
+    let picks: Vec<Value> = answer
+        .and_then(|answer| answer.get("picks"))
+        .and_then(Value::as_array)
+        .map(|picks| picks.iter().map(|pick| pick["event_id"].clone()).collect())
+        .unwrap_or_default();
+    json!({
+        "at": isoformat(&chrono::Utc::now()),
+        "school": packet.account_key,
+        "local_date": packet.local_date.to_string(),
+        "candidates": candidates,
+        "picks": picks,
+        "notes": answer.and_then(|answer| answer.get("notes")).cloned().unwrap_or(Value::Null),
+        "result": result,
+    })
+}
+
+/// `~/.local/state/wat2do/instagram-carousels/curations.jsonl`.
+fn log_curation(entry: &Value) {
+    append_log(&carousel_log_path("curations.jsonl"), entry);
 }
 
 /// The answer as a selection, each pick short of `minimum_stickers_per_event`
@@ -653,6 +694,42 @@ mod tests {
     async fn check(answer: &Map<String, Value>) -> Result<Outcome> {
         selection_from_answer(&packet(), None, answer)?;
         Ok(Outcome::Saved)
+    }
+
+    #[test]
+    fn a_curation_entry_keeps_the_candidates_picks_and_notes() {
+        let mut packet = packet();
+        packet.open.as_mut().unwrap().events = vec![candidate(17), candidate(18)];
+        let mut empty = answer(&[]);
+        empty.insert("picks".into(), json!([]));
+        empty.insert(
+            "notes".into(),
+            json!("Left out 17 (political) and 18 (a booth)."),
+        );
+        let entry = curation_entry(
+            &packet,
+            Some(&empty),
+            json!({"outcome": "empty", "batch_id": "b"}),
+        );
+        assert_eq!(entry["school"], "uwaterloo");
+        assert_eq!(entry["local_date"], "2026-10-12");
+        assert_eq!(entry["candidates"], json!([17, 18]));
+        assert_eq!(entry["picks"], json!([]));
+        assert_eq!(entry["notes"], "Left out 17 (political) and 18 (a booth).");
+        assert_eq!(
+            entry["result"],
+            json!({"outcome": "empty", "batch_id": "b"})
+        );
+        let mut saved = answer(&["Free Pizza", "Games"]);
+        saved.insert("notes".into(), json!("Left out 18 for variety."));
+        let entry = curation_entry(&packet, Some(&saved), json!({"outcome": "saved"}));
+        assert_eq!(entry["picks"], json!([17]));
+        assert_eq!(entry["notes"], "Left out 18 for variety.");
+        // A run that failed keeps its error, with no picks or notes.
+        let failed = curation_entry(&packet, None, json!({"outcome": "failed", "error": "x"}));
+        assert_eq!(failed["candidates"], json!([17, 18]));
+        assert_eq!(failed["picks"], json!([]));
+        assert_eq!(failed["notes"], Value::Null);
     }
 
     #[tokio::test]
