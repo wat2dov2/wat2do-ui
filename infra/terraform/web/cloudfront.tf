@@ -1,7 +1,7 @@
 # wat2do.io, www and every school subdomain. Paths go to:
 #   /media/*             a redirect to media.wat2do.io (Cloudflare R2), for links made
 #                        before media moved there
-#   /api/* (most)        the API on the Mac mini (api.wat2do.io), with the /api prefix removed
+#   /api/* (most)        the API on the Mac mini (api.wat2do.io); Caddy drops the /api prefix
 #   /api/discovery, /api/revalidate-events, /api/render-instagram-slide
 #                        Next's own routes on the server function
 #   /_next/*, public/    the web bucket's _assets/
@@ -71,14 +71,13 @@ resource "aws_cloudfront_function" "viewer" {
 resource "aws_cloudfront_function" "api" {
   name    = "wat2do-web-api"
   runtime = "cloudfront-js-2.0"
-  comment = "Forward the viewer's host and address and drop the /api prefix."
+  comment = "Forward the viewer's host and address."
   publish = true
   code    = <<-EOT
     function handler(event) {
       var request = event.request;
       request.headers['x-forwarded-host'] = { value: request.headers.host.value };
       request.headers['x-wat2do-viewer-ip'] = { value: event.viewer.ip };
-      request.uri = request.uri.substring(4) || '/';
       return request;
     }
   EOT

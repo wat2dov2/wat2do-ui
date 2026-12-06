@@ -7,8 +7,10 @@
 	persist_config off
 }
 
-# CloudFront sends the website's /api/* requests here (without the /api prefix)
-# with the visitor's address in X-Wat2Do-Viewer-Ip and the shared
+# CloudFront sends the website's /api/* requests here with the /api prefix, which
+# Caddy drops (CloudFront keeps it so an API response and the page at the same
+# path never share a cache entry: 12-06 wat2do.io/events/62810 served the event's
+# JSON to a browser), with the visitor's address in X-Wat2Do-Viewer-Ip and the shared
 # X-Wat2Do-Origin-Verify secret. Only a request carrying that secret keeps its
 # X-Wat2Do-Viewer-Ip; any other request gets Cloudflare's CF-Connecting-IP
 # instead, whatever it sent. The API trusts the header from loopback
@@ -19,6 +21,7 @@ http://api.wat2do.io:8080 {
 	# Never true without the secret (an unset ORIGIN_VERIFY_SECRET trusts no one).
 	@cloudfront expression `{http.request.header.X-Wat2Do-Origin-Verify} == "{$ORIGIN_VERIFY_SECRET}" && "{$ORIGIN_VERIFY_SECRET}" != ""`
 	handle @cloudfront {
+		uri strip_prefix /api
 		reverse_proxy 127.0.0.1:8000 {
 			header_up -X-Wat2Do-Origin-Verify
 		}
