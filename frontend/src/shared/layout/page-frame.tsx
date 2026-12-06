@@ -28,7 +28,7 @@ function PageFrame({ className, children, footer, ...props }: PageFrameProps) {
   return (
     <div
       data-slot="page-frame"
-      className={cn("overscroll-y-none w-full px-2 pt-8 pb-8 sm:px-4 sm:pt-12 sm:pb-8 has-[[data-slot=page-header][data-variant=listing]]:pt-0 has-[[data-under-nav]]:pt-0 has-[>[data-slot=site-footer]]:pb-0", className)}
+      className={cn("overscroll-y-none w-full px-2 pt-4 pb-8 sm:px-4 sm:pt-12 sm:pb-8 has-[[data-slot=page-header][data-variant=listing]]:pt-0 has-[[data-under-nav]]:pt-0 has-[>[data-slot=site-footer]]:pb-0", className)}
       {...props}
     >
       <div data-slot="page-content" className="min-h-full">
