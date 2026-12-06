@@ -111,3 +111,73 @@ def test_a_slide_on_screen_is_told_apart_from_the_others_by_its_picture():
     shown = slides[3].crop((0, 135, 1080, 1215)).resize((630, 630))
     assert slide_shown(shown, signatures) == 3
     assert slide_shown(Image.new("RGB", (630, 630), (128, 128, 128)), signatures) is None
+
+
+def _framed_slide(seed: int):
+    """An event slide as posted: the same blue frame around every poster, so two
+    slides differ only inside it."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGB", (1080, 1350), (10, 80, 180))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((150, 200, 930, 1150), fill=(240, 230, 200))
+    for step in range(4):
+        x = 170 + (seed * 131 + step * 197) % 560
+        y = 220 + (seed * 71 + step * 239) % 700
+        draw.rectangle((x, y, x + 180, y + 200), fill=(30 * step % 255, 60 * seed % 255, 40))
+    return image
+
+
+def _thumbnail(slide):
+    """How the Edit screen's strip shows a slide: its centre square, 630 pixels a side,
+    with the delete button drawn over its top right corner."""
+    from PIL import ImageDraw
+
+    shown = slide.crop((0, 135, 1080, 1215)).resize((630, 630))
+    ImageDraw.Draw(shown).ellipse((540, 28, 602, 90), fill=(90, 90, 90))
+    return shown
+
+
+def test_slides_sharing_a_frame_are_still_told_apart():
+    from services.instagram_emulator.audio import _signature, slide_shown
+
+    slides = [_framed_slide(seed) for seed in range(1, 8)]
+    signatures = [_signature(image) for image in slides]
+    nearest = min(
+        sum(abs(a - b) for a, b in zip(one, other, strict=True)) / len(one)
+        for i, one in enumerate(signatures)
+        for other in signatures[i + 1 :]
+    )
+    # Like uqam's party posters on 2026-12-06: nearer each other than a fixed margin
+    # of 20 allowed, so the slide on screen was never recognised.
+    assert nearest < 20
+    assert [slide_shown(_thumbnail(image), signatures) for image in slides] == list(range(7))
+
+
+def test_a_slide_of_another_carousel_matches_none():
+    from PIL import Image
+
+    from services.instagram_emulator.audio import _signature, slide_shown
+
+    signatures = [_signature(_framed_slide(seed)) for seed in range(1, 8)]
+    for seed in range(20, 27):
+        assert slide_shown(_thumbnail(_framed_slide(seed)), signatures) is None
+    assert slide_shown(Image.new("RGB", (630, 630), (10, 80, 180)), signatures) is None
+
+
+def test_a_slide_that_could_be_two_posted_slides_matches_none():
+    from services.instagram_emulator.audio import _signature, slide_shown
+
+    slide = _framed_slide(3)
+    signatures = [_signature(_framed_slide(1)), _signature(slide), _signature(slide)]
+    assert slide_shown(_thumbnail(slide), signatures) is None
+
+
+def test_strip_matches_must_keep_the_carousel_order():
+    from services.instagram_emulator.audio import strip_in_order
+
+    assert strip_in_order([])
+    assert strip_in_order([2])
+    assert strip_in_order([1, 2, 4])
+    assert not strip_in_order([2, 1])
+    assert not strip_in_order([3, 3])

@@ -118,12 +118,17 @@ _CAPTION_FIELD = re.compile(r"^edit_media_caption$")
 # The post's own page names its slide count: "Photo 1 of 8 by Angry Goose, 1 like".
 _SLIDE_COUNT = re.compile(r"^(?:Photo|Video) \d+ of (\d+) ")
 # A slide on screen is the posted image when its centre square, shrunk to this many
-# pixels a side in grey, is within the first distance of it (an exact slide measured
-# 1 to 2 on 2026-12-05) and the next nearest slide is at least the second further off
-# (other slides measured 50 and more).
+# pixels a side in grey, is within _MATCH_DISTANCE of it (an exact slide measured 1 to 2
+# on 2026-12-05 and 2.1 on 2026-12-06; a crop 8 pixels off measured 7.5 to 10.9) and
+# the next nearest slide is at least _MATCH_RATIO times as far and _MATCH_GAP further
+# off. The margin is relative because every event slide shares the same frame, which
+# dilutes the distance between two of them: on 2026-12-06 uqam's Apres-ski slide was
+# 2.1 from itself and 20.8 from another party poster, which a fixed margin of 20
+# refused. A slide from another carousel measured 28.8 and more from every slide.
 _MATCH_PIXELS = 24
 _MATCH_DISTANCE = 12
-_MATCH_MARGIN = 20
+_MATCH_RATIO = 2
+_MATCH_GAP = 8
 _STRIP_SETTLE_SECONDS = 1.0
 _CAPTION_TYPINGS = 2
 
@@ -762,9 +767,19 @@ def slide_shown(shown: Image.Image, signatures: Sequence[list[int]]) -> int | No
     )
     best, index = distances[0]
     runner_up = distances[1][0] if len(distances) > 1 else float("inf")
-    if best <= _MATCH_DISTANCE and runner_up - best >= _MATCH_MARGIN:
+    if (
+        best <= _MATCH_DISTANCE
+        and runner_up >= _MATCH_RATIO * best
+        and runner_up - best >= _MATCH_GAP
+    ):
         return index
     return None
+
+
+def strip_in_order(slides: Sequence[int]) -> bool:
+    """Whether slides told apart in the strip, left to right, keep the carousel's order,
+    as the strip always does; a match that breaks it is not trusted."""
+    return all(left < right for left, right in zip(slides, slides[1:]))
 
 
 def _delete_slide(device: EmulatorDevice, signatures: Sequence[list[int]], index: int) -> None:
@@ -774,7 +789,10 @@ def _delete_slide(device: EmulatorDevice, signatures: Sequence[list[int]], index
         nodes = device.screen()
         screen = Image.open(io.BytesIO(device.screenshot()))
         shown: list[tuple[int, Node]] = []
-        for thumbnail in (n for n in nodes if n.resource_id == _SLIDE_THUMBNAIL):
+        thumbnails = sorted(
+            (n for n in nodes if n.resource_id == _SLIDE_THUMBNAIL), key=lambda n: n.bounds[0]
+        )
+        for thumbnail in thumbnails:
             x1, y1, x2, y2 = thumbnail.bounds
             # Only a slide wholly on screen can be told apart, and has its button.
             if (x2 - x1) < 0.95 * (y2 - y1):
@@ -782,6 +800,8 @@ def _delete_slide(device: EmulatorDevice, signatures: Sequence[list[int]], index
             slide = slide_shown(screen.crop(thumbnail.bounds), signatures)
             if slide is not None:
                 shown.append((slide, thumbnail))
+        if not strip_in_order([slide for slide, _ in shown]):
+            raise EmulatorError("The Edit screen's slides do not match the carousel's order")
         target = next((thumbnail for slide, thumbnail in shown if slide == index), None)
         if target is not None:
             button = next(
