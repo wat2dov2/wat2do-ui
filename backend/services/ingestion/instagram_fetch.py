@@ -10,12 +10,17 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from urllib.parse import urlparse
 
 from curl_cffi import requests
 
 from services.ingestion.items import CONTROL
 
 _PROFILE_CONTEXT = '"contextJSON":'
+# Where Instagram sends a request it wants a login for. Matched as whole path segments:
+# a handle such as "challengedetroit" starts with "/challenge" too (2026-11-30, that one
+# profile stopped every scoring run for five days).
+_LOGIN_PATHS = ("accounts/login", "challenge")
 # Instagram's grey silhouette for accounts that never set a picture.
 _DEFAULT_PICTURE = "44884218_345707102882519_2446069589734326272_n"
 # A profile embed renders on the server only for a request that looks like an iframe load.
@@ -48,7 +53,7 @@ def fetch_profile(handle: str, *, post_limit: int = 3) -> dict:
             )
         except requests.RequestsError as exc:
             raise FetchBlocked(f"Instagram request failed ({type(exc).__name__})") from None
-        if "/accounts/login" in response.url or "/challenge" in response.url:
+        if _asks_for_login(response.url):
             raise FetchBlocked("Instagram asked for a login")
         if response.status_code == 429:
             raise FetchBlocked("Instagram answered HTTP 429")
@@ -58,6 +63,11 @@ def fetch_profile(handle: str, *, post_limit: int = 3) -> dict:
         if profile is not None:
             return profile
     return {"read": "failed"}
+
+
+def _asks_for_login(url: str) -> bool:
+    path = urlparse(url).path.strip("/")
+    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in _LOGIN_PATHS)
 
 
 def _embed_profile(html: str, post_limit: int) -> dict | None:

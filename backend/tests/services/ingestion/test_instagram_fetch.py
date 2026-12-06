@@ -105,9 +105,25 @@ def test_a_profile_that_never_renders_is_a_failed_read(respond, text):
 
 @pytest.mark.parametrize(
     "response",
-    [_response(url="https://www.instagram.com/accounts/login/"), _response(status=429)],
+    [
+        _response(url="https://www.instagram.com/accounts/login/?next=%2Futmaclub%2Fembed%2F"),
+        _response(url="https://www.instagram.com/challenge/?next=%2Futmaclub%2Fembed%2F"),
+        _response(status=429),
+    ],
 )
 def test_a_profile_read_refused_by_instagram_stops(respond, response):
     respond.response = response
     with pytest.raises(module.FetchBlocked):
         module.fetch_profile("utmaclub")
+
+
+@pytest.mark.parametrize("handle", ["challengedetroit", "accountsloginclub"])
+def test_a_handle_that_starts_like_a_login_page_is_read(respond, handle):
+    # 2026-11-30: "challengedetroit" read as Instagram asking for a login, which stopped
+    # every follow scoring run at that profile.
+    respond.response = _response(
+        _embed({"graphql_media": [], "profile_pic_url": None}),
+        url=f"https://www.instagram.com/{handle}/embed/",
+    )
+
+    assert module.fetch_profile(handle)["read"] in {"ok", "no_posts"}
