@@ -83,13 +83,13 @@ def main() -> int:
 
 
 def _wait_for_sittings() -> None:
-    """Hold a scheduled run while a posted carousel waits for its sitting, for at most
-    ``SITTINGS_WAIT``. A run asked for by ``--school`` goes at once."""
+    """Hold a scheduled run while a freshly posted carousel waits for its sitting
+    (``sitting.sweeps_wait_for``: within emulator hours, posted within
+    ``sweep_yield_minutes``, account not resting), for at most ``SITTINGS_WAIT``. A run
+    asked for by ``--school`` goes at once. 2026-12-05: ``waiting_carousels`` held the
+    21:00 pull on a testu harness carousel that no sitting would finish."""
     deadline = datetime.now(timezone.utc) + SITTINGS_WAIT
-    while (
-        sitting.waiting_carousels(datetime.now(timezone.utc))
-        and datetime.now(timezone.utc) < deadline
-    ):
+    while sitting.sweeps_wait_for() and datetime.now(timezone.utc) < deadline:
         print("Waiting for the carousels that wait for their sitting", flush=True)
         time.sleep(SITTINGS_POLL_SECONDS)
 

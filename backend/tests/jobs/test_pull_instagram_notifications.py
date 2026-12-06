@@ -51,7 +51,7 @@ def test_a_scheduled_run_waits_for_carousels_awaiting_their_sitting(monkeypatch)
     due = [["utsg", "wlu"], ["wlu"], []]
     slept = []
     ran = []
-    monkeypatch.setattr(job.sitting, "waiting_carousels", lambda moment: due.pop(0))
+    monkeypatch.setattr(job.sitting, "sweeps_wait_for", lambda: due.pop(0))
     monkeypatch.setattr(job.time, "sleep", slept.append)
     monkeypatch.setattr(job.pull, "run", lambda **kwargs: ran.append(len(due)) or [])
     monkeypatch.setattr(sys, "argv", ["job", "run"])
@@ -62,7 +62,7 @@ def test_a_scheduled_run_waits_for_carousels_awaiting_their_sitting(monkeypatch)
 
 
 def test_a_run_for_named_schools_does_not_wait(monkeypatch):
-    monkeypatch.setattr(job.sitting, "waiting_carousels", lambda moment: ["utsg"])
+    monkeypatch.setattr(job.sitting, "sweeps_wait_for", lambda: ["utsg"])
     monkeypatch.setattr(job.time, "sleep", lambda seconds: (_ for _ in ()).throw(AssertionError))
     monkeypatch.setattr(job.pull, "run", lambda **kwargs: [])
     monkeypatch.setattr(sys, "argv", ["job", "run", "--school", "mit"])
@@ -82,7 +82,7 @@ def test_the_wait_ends_after_its_limit(monkeypatch):
         clock[0] += job.timedelta(seconds=seconds)
 
     monkeypatch.setattr(job, "datetime", Clock)
-    monkeypatch.setattr(job.sitting, "waiting_carousels", lambda moment: ["utsg"])
+    monkeypatch.setattr(job.sitting, "sweeps_wait_for", lambda: ["utsg"])
     monkeypatch.setattr(job.time, "sleep", sleep)
     job._wait_for_sittings()
     assert clock[0] - start == job.SITTINGS_WAIT
