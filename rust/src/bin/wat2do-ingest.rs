@@ -30,7 +30,11 @@ enum Command {
         once: bool,
     },
     /// Run the directory agents and queue what they find
-    ScrapeDirectories,
+    ScrapeDirectories {
+        /// Run only these directory sources (by id) and no club directory
+        #[arg(long = "source")]
+        sources: Vec<i64>,
+    },
     /// Run one directory source's agent (registered or not) and print what it would
     /// queue, writing nothing; the agent's files stay in `--out`
     DirectoryDryRun {
@@ -97,9 +101,9 @@ async fn main() -> anyhow::Result<()> {
             });
             print_json(&process_queue(pool, !once, stopping).await?)
         }
-        Command::ScrapeDirectories => {
+        Command::ScrapeDirectories { sources } => {
             let pool = wat2do::db::connect(4).await?;
-            print_json(&directories::scrape_directories(&pool).await?)
+            print_json(&directories::scrape_directories(&pool, &sources).await?)
         }
         Command::DirectoryDryRun {
             school,

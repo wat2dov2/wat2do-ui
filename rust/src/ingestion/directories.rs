@@ -93,8 +93,9 @@ pub async fn list_sources(pool: &PgPool) -> Result<Vec<Source>> {
 
 /// Run one agent per directory source, a few at a time, then the club
 /// directory agents, until Claude's usage limit turns one away; the sources
-/// left wait for the next run.
-pub async fn scrape_directories(pool: &PgPool) -> Result<Counts> {
+/// left wait for the next run. With `only` set, run just those sources (by
+/// id) and no club directory, to read a newly added source at once.
+pub async fn scrape_directories(pool: &PgPool, only: &[i64]) -> Result<Counts> {
     let directory = state_directory();
     std::fs::create_dir_all(&directory)?;
     let lock = File::options()
@@ -105,7 +106,11 @@ pub async fn scrape_directories(pool: &PgPool) -> Result<Counts> {
         return Ok(Counts::from([("busy".to_owned(), 1)]));
     }
     remove_leftovers(WORKDIR_PREFIX);
-    let sources = list_sources(pool).await?;
+    let sources: Vec<Source> = list_sources(pool)
+        .await?
+        .into_iter()
+        .filter(|source| only.is_empty() || only.contains(&source.id))
+        .collect();
     let limited = AtomicBool::new(false);
     let mut results = stream::iter(sources)
         .map(|source| scrape_safely(pool, source, &limited))
@@ -114,10 +119,12 @@ pub async fn scrape_directories(pool: &PgPool) -> Result<Counts> {
     while let Some(counts) = results.next().await {
         add(&mut totals, counts);
     }
-    add(
-        &mut totals,
-        club_directories::scrape_club_directories(pool, &limited).await,
-    );
+    if only.is_empty() {
+        add(
+            &mut totals,
+            club_directories::scrape_club_directories(pool, &limited).await,
+        );
+    }
     Ok(totals)
 }
 
