@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import navLogo from "@/assets/wat2do-logo-nav.webp";
 import { useTranslation } from "react-i18next";
 import { useRequestSchool } from "@/app/client-providers";
@@ -36,9 +37,11 @@ const FOOTER_LINK_GROUPS = [
  * The close to every scrolling page, edge to edge and always dark, over the
  * landing page's mosaic of scraped posters: the goose beside this school's
  * Instagram handle with its social links beneath, the link columns on the
- * right, and the tagline and fine print below one rule.
+ * right, and the tagline and fine print below one rule. The events page has
+ * none (Tony 12-07): its list keeps loading as you scroll.
  */
 export function SiteFooter() {
+  const pathname = usePathname();
   const { t } = useTranslation();
   const school = useRequestSchool();
   const handle = schoolInstagramHandle(school);
@@ -47,6 +50,8 @@ export function SiteFooter() {
     { label: "Instagram", href: instagramHref },
     { label: "LinkedIn", href: EXTERNAL_LINKS.LINKEDIN },
   ];
+
+  if (pathname === ROUTES.EVENTS) return null;
 
   return (
     // `dark` gives the footer the dark theme's tokens whatever the page's theme.
