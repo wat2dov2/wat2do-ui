@@ -45,6 +45,8 @@ export interface SearchComboboxProps<T> {
   triggerIcon?: ReactNode;
   /** Shown before each result's label, such as the item's icon. */
   renderItemIcon?: (item: T) => ReactNode;
+  /** Mark the selected result with a check before it. Off, only the row's highlight marks it. */
+  showSelectedCheck?: boolean;
   variant?: SearchComboboxVariant;
   align?: "start" | "center" | "end";
   id?: string;
@@ -85,6 +87,7 @@ export function SearchCombobox<T>({
   renderTriggerLabel,
   triggerIcon,
   renderItemIcon,
+  showSelectedCheck = true,
   variant = "field",
   align = "start",
   id,
@@ -295,12 +298,14 @@ export function SearchCombobox<T>({
                       : "text-foreground hover:bg-surface-hover data-[active=true]:bg-surface-hover",
                   )}
                 >
-                  <Check
-                    className={cn(
-                      "w-4 h-4 shrink-0",
-                      selected ? "opacity-100" : "opacity-0",
-                    )}
-                  />
+                  {showSelectedCheck ? (
+                    <Check
+                      className={cn(
+                        "w-4 h-4 shrink-0",
+                        selected ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                  ) : null}
                   {renderItemIcon?.(item)}
                   <span className="truncate">{getLabel(item)}</span>
                 </button>

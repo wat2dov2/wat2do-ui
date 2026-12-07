@@ -80,6 +80,8 @@ export function SchoolCombobox({
       renderTriggerLabel={renderTriggerLabel}
       triggerIcon={displaySchool ? <SchoolIcon school={resolveSchool(displaySchool)} /> : undefined}
       renderItemIcon={(school) => <SchoolIcon school={school.slug} />}
+      // Each row starts with its crest; the selected school is marked by its highlight alone.
+      showSelectedCheck={false}
       variant={variant}
       align={align}
       id={id}
