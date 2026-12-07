@@ -31,6 +31,7 @@ export const controlBox = {
     newEventWindowMs: hoursToMilliseconds(
       eventDiscovery.new_event_window_hours,
     ),
+    startsInWindowMs: hoursToMilliseconds(eventDiscovery.starts_in_window_hours),
     eventWithoutEndVisibilityMs: minutesToMilliseconds(
       eventDiscovery.event_without_end_visibility_minutes,
     ),

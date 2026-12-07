@@ -49,7 +49,6 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       }
       if (id === "@/app/client-providers") return { useRequestSchool: () => requestSchool };
       if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
-      if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };
       if (id.endsWith(".webp")) return { src: `/_next/static/media/${id.split("/").pop()}`, width: 1280, height: 960, blurDataURL: "data:image/webp;base64,UklGRg==" };
@@ -851,7 +850,7 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
   expect(fresh).not.toContain("events.going");
 });
 
-test("a start later today shows its countdown only once the page has a clock, never in server HTML", () => {
+test("a start within a day shows its countdown only once the page has a clock, never in server HTML", () => {
   const nowMs = Date.parse("2026-12-07T18:10:00Z");
   const props = { variant: "card", event: {
     id: 43, title: "Tonight", source_image_url: posterUrl, added_at: "2026-12-01T00:00:00Z",
@@ -865,9 +864,9 @@ test("a start later today shows its countdown only once the page has a clock, ne
     expect(html).toContain("events.startsIn");
     expect(html).toContain("bg-warning");
     expect(html).toContain("absolute top-0 right-0");
-    // Tomorrow's 12:30 AM gets no countdown; an event on now shows Live instead.
-    const tomorrow = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T05:30:00Z", dtend_utc: null }] } };
-    expect(render(EventCardImage, tomorrow)).not.toContain("events.startsIn");
+    // A start over a day away gets no countdown; an event on now shows Live instead.
+    const later = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T18:11:00Z", dtend_utc: null }] } };
+    expect(render(EventCardImage, later)).not.toContain("events.startsIn");
     const live = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-07T18:00:00Z", dtend_utc: "2026-12-07T20:00:00Z" }] } };
     const liveHtml = render(EventCardImage, live);
     expect(liveHtml).toContain("common.live");

@@ -175,24 +175,17 @@ export function formatCountdown(startMs: number, nowMs: number): string | null {
 }
 
 /**
- * Whole minutes until an event's next start, when that start is still to come
- * today on its school's clock (rounded up, so a start a few seconds away reads
+ * Whole minutes until an event's next start, when it is at most the control
+ * box's starts-in window away (rounded up, so a start a few seconds away reads
  * one minute). Null while an occurrence is on, once it is over, and for a next
- * start on a later day: those cards show Live, Past or no countdown.
+ * start further out: those cards show Live, Past or no countdown.
  */
-export function minutesUntilStartToday(
-  event: { occurrences?: Occurrence[] },
-  timeZone: string,
-  nowMs: number,
-): number | null {
+export function minutesUntilSoonStart(event: { occurrences?: Occurrence[] }, nowMs: number): number | null {
   const primary = getPrimaryOccurrence(event, new Date(nowMs));
   if (!primary?.dtstart_utc) return null;
-  const startMs = Date.parse(primary.dtstart_utc);
-  if (!Number.isFinite(startMs) || startMs <= nowMs) return null;
-  if (schoolCalendarDate(startMs, timeZone).getTime() !== schoolCalendarDate(nowMs, timeZone).getTime()) {
-    return null;
-  }
-  return Math.ceil((startMs - nowMs) / 60_000);
+  const untilMs = Date.parse(primary.dtstart_utc) - nowMs;
+  if (!(untilMs > 0 && untilMs <= controlBox.eventDiscovery.startsInWindowMs)) return null;
+  return Math.ceil(untilMs / 60_000);
 }
 
 const unitFormats = new Map<string, Intl.NumberFormat>();

@@ -167,6 +167,8 @@ class EventHighlightsControl(_ControlModel):
 
 class EventDiscoveryControl(_ControlModel):
     new_event_window_hours: int = Field(gt=0)
+    # Event cards count down ("Starts in 3h") to a start at most this far away.
+    starts_in_window_hours: int = Field(gt=0)
     event_without_end_visibility_minutes: int = Field(gt=0)
     initial_render_count: int = Field(gt=0, le=100)
     server_feed_page_size: int = Field(gt=0, le=100)
