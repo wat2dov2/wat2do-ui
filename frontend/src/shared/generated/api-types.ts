@@ -2212,6 +2212,38 @@ export interface paths {
         patch: operations["update_user_role_users__user_id__role_patch"];
         trace?: never;
     };
+    "/users/me/event-filters/{school}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Event Filters
+         * @description The events page filters the user saved for the school; null when none are saved.
+         *
+         *     - 404 if no school has the slug.
+         */
+        get: operations["get_my_event_filters_users_me_event_filters__school__get"];
+        /**
+         * Save My Event Filters
+         * @description Save the user's events page filters for the school, replacing any saved before.
+         *
+         *     - 404 if no school has the slug.
+         */
+        put: operations["save_my_event_filters_users_me_event_filters__school__put"];
+        post?: never;
+        /**
+         * Delete My Event Filters
+         * @description Forget the user's saved filters for the school; forgetting none changes nothing.
+         */
+        delete: operations["delete_my_event_filters_users_me_event_filters__school__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/saved-events/": {
         parameters: {
             query?: never;
@@ -5094,6 +5126,20 @@ export interface components {
         SavePositionStatusResponse: {
             /** @enum {string} */
             status: "saved" | "unsaved";
+        };
+        /** @description The filters to save for the school. */
+        SavedEventFiltersRequest: {
+            filters: {
+                [key: string]: unknown;
+            };
+        };
+        /** @description The user's saved filters for one school; both fields are null when none are saved. */
+        SavedEventFiltersResponse: {
+            filters: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** @description One school's public profile. */
         School: {
@@ -10222,6 +10268,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["UserResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_event_filters_users_me_event_filters__school__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedEventFiltersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_my_event_filters_users_me_event_filters__school__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedEventFiltersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedEventFiltersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_event_filters_users_me_event_filters__school__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

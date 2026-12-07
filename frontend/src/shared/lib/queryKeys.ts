@@ -128,6 +128,10 @@ export const queryKeys = {
     all: ["my-submissions"] as const,
     byUser: (userId: string) => [...queryKeys.mySubmissions.all, userId] as const,
   },
+  savedEventFilters: {
+    all: ["saved-event-filters"] as const,
+    bySchool: (userId: string, school: string) => [...queryKeys.savedEventFilters.all, userId, school] as const,
+  },
   savedPositions: {
     all: ["saved-positions"] as const,
     byUser: (userId: string) => [...queryKeys.savedPositions.all, userId] as const,

@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Was du auf Wat2Do tust.",
-              "text": "Veranstaltungen, die du speicherst oder als Dabei markierst, Positionen, die du speicherst, Organisationen, denen du folgst, Tickets, die du bekommst, wann dich eine Organisation eincheckt, und Erstattungsanfragen, die du sendest."
+              "text": "Veranstaltungen, die du speicherst oder als Dabei markierst, Positionen, die du speicherst, Veranstaltungsfilter, die du speicherst, Organisationen, denen du folgst, Tickets, die du bekommst, wann dich eine Organisation eincheckt, und Erstattungsanfragen, die du sendest."
             },
             "submissions": {
               "term": "Was du uns schickst.",

@@ -181,11 +181,11 @@ test("a history read sends the query the API can narrow by without dropping anyt
     clubs: ["UW Blueprint"], hasFood: true, going: true, minGoing: 3,
   };
   expect(pastEventsApiQuery(query)).toEqual({
-    search: longSearch.slice(0, 200), categories: ["Business"], locations: ["SLC"], foods: ["pizza"], days: ["Monday"],
+    search: longSearch.slice(0, 200), categories: ["Business"], foods: ["pizza"], days: ["Monday"],
     min_price: "5", registration: "true", clubs: ["UW Blueprint"], has_food: "true",
   });
-  // Filters the API reads differently stay with the site: the default category (events with
-  // none count as it), a price bound a missing price would fail, and club terms the API rewrites.
+  // Filters the API reads differently stay with the site: places (matched by letters and digits
+  // alone), the default category (events with none count as it), a price bound a missing price would fail, and club terms the API rewrites.
   expect(pastEventsApiQuery({
     ...EMPTY_FILTER_STATE, categories: ["Arts & Culture", "Business"], minPrice: "0", maxPrice: "10", clubs: ["U.W. Blueprint"],
   })).toEqual({});

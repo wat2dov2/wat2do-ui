@@ -195,7 +195,29 @@
     "searchClub": "Maghanap ng organisasyon...",
     "noClubs": "Walang magagamit na mga organisasyon",
     "anyPrice": "Anumang presyo",
-    "clearSection": "I-clear ang {{section}}"
+    "clearSection": "I-clear ang {{section}}",
+    "allLocations": "Lahat ng lugar",
+    "searchLocations": "Maghanap ng lugar",
+    "noLocations": "Wala pang lugar",
+    "noLocationMatches": "Walang tugmang lugar",
+    "locationCount": "{{count}} lugar",
+    "locationCount_one": "{{count}} lugar",
+    "locationCount_other": "{{count}} na lugar",
+    "selectAllMatches": "Piliin ang {{count}} resulta",
+    "selectAllMatches_one": "Piliin ang {{count}} resulta",
+    "selectAllMatches_other": "Piliin lahat ng {{count}} resulta",
+    "savedFilters": {
+      "savePrompt": "I-save ang mga filter na ito para sa susunod?",
+      "updatePrompt": "I-update ang mga naka-save mong filter?",
+      "onAccount": "Naka-on sila sa susunod, sa anumang device na pinag-sign in-an mo.",
+      "onDevice": "Naka-save sa device na ito. Mag-sign in para nasa bawat device mo sila.",
+      "update": "I-update",
+      "notNow": "Hindi ngayon",
+      "clear": "I-clear ang naka-save",
+      "saved": "Na-save ang mga filter",
+      "cleared": "Na-clear ang naka-save na filter",
+      "failed": "Hindi ma-update ang mga naka-save mong filter. Subukan ulit."
+    }
   },
   "commands": {
     "commands": "Mga Utos",

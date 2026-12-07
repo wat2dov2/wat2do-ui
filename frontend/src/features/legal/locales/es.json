@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Lo que haces en Wat2Do.",
-              "text": "Los eventos que guardas o marcas con Voy, las posiciones que guardas, las organizaciones que sigues, los boletos que obtienes, cuándo una organización registra tu entrada y las solicitudes de reembolso que envías."
+              "text": "Los eventos que guardas o marcas con Voy, las posiciones que guardas, los filtros de eventos que guardas, las organizaciones que sigues, los boletos que obtienes, cuándo una organización registra tu entrada y las solicitudes de reembolso que envías."
             },
             "submissions": {
               "term": "Lo que nos envías.",

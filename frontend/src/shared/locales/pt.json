@@ -198,7 +198,31 @@
     "searchClub": "Buscar organização...",
     "noClubs": "Nenhuma organização disponível",
     "anyPrice": "Qualquer preço",
-    "clearSection": "Limpar {{section}}"
+    "clearSection": "Limpar {{section}}",
+    "allLocations": "Todos os locais",
+    "searchLocations": "Buscar locais",
+    "noLocations": "Ainda não há locais",
+    "noLocationMatches": "Nenhum local corresponde",
+    "locationCount": "{{count}} local",
+    "locationCount_one": "{{count}} local",
+    "locationCount_many": "{{count}} locais",
+    "locationCount_other": "{{count}} locais",
+    "selectAllMatches": "Selecionar {{count}} resultado",
+    "selectAllMatches_one": "Selecionar {{count}} resultado",
+    "selectAllMatches_many": "Selecionar os {{count}} resultados",
+    "selectAllMatches_other": "Selecionar os {{count}} resultados",
+    "savedFilters": {
+      "savePrompt": "Salvar estes filtros para a próxima vez?",
+      "updatePrompt": "Atualizar seus filtros salvos?",
+      "onAccount": "Eles estarão ativos na próxima vez, em qualquer dispositivo em que você entrar.",
+      "onDevice": "Salvos neste dispositivo. Entre para mantê-los em todos os seus dispositivos.",
+      "update": "Atualizar",
+      "notNow": "Agora não",
+      "clear": "Limpar salvos",
+      "saved": "Filtros salvos",
+      "cleared": "Filtros salvos removidos",
+      "failed": "Não foi possível atualizar seus filtros. Tente de novo."
+    }
   },
   "commands": {
     "commands": "Comandos",

@@ -192,7 +192,27 @@
     "searchClub": "搜尋組織...",
     "noClubs": "沒有可用的組織",
     "anyPrice": "不限價錢",
-    "clearSection": "清除{{section}}"
+    "clearSection": "清除{{section}}",
+    "allLocations": "所有地點",
+    "searchLocations": "搜尋地點",
+    "noLocations": "暫時未有地點",
+    "noLocationMatches": "冇相符嘅地點",
+    "locationCount": "{{count}} 個地點",
+    "locationCount_other": "{{count}} 個地點",
+    "selectAllMatches": "揀晒 {{count}} 個結果",
+    "selectAllMatches_other": "揀晒 {{count}} 個結果",
+    "savedFilters": {
+      "savePrompt": "儲存呢啲篩選，下次繼續用？",
+      "updatePrompt": "更新你儲存咗嘅篩選？",
+      "onAccount": "下次會自動套用，喺你登入嘅任何裝置。",
+      "onDevice": "已經儲存喺呢部裝置。登入就可以喺所有裝置用。",
+      "update": "更新",
+      "notNow": "遲啲先",
+      "clear": "清除已儲存",
+      "saved": "篩選已儲存",
+      "cleared": "已清除儲存嘅篩選",
+      "failed": "更新唔到你儲存嘅篩選，請再試。"
+    }
   },
   "commands": {
     "commands": "指令",

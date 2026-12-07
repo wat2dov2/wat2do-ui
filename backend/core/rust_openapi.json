@@ -7904,6 +7904,131 @@
         }
       }
     },
+    "/users/me/event-filters/{school}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get My Event Filters",
+        "description": "The events page filters the user saved for the school; null when none are saved.\n\n- 404 if no school has the slug.",
+        "operationId": "get_my_event_filters_users_me_event_filters__school__get",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedEventFiltersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Save My Event Filters",
+        "description": "Save the user's events page filters for the school, replacing any saved before.\n\n- 404 if no school has the slug.",
+        "operationId": "save_my_event_filters_users_me_event_filters__school__put",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedEventFiltersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedEventFiltersResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Delete My Event Filters",
+        "description": "Forget the user's saved filters for the school; forgetting none changes nothing.",
+        "operationId": "delete_my_event_filters_users_me_event_filters__school__delete",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/saved-events/": {
       "get": {
         "tags": [
@@ -16932,6 +17057,49 @@
               "saved",
               "unsaved"
             ]
+          }
+        }
+      },
+      "SavedEventFiltersRequest": {
+        "type": "object",
+        "description": "The filters to save for the school.",
+        "required": [
+          "filters"
+        ],
+        "properties": {
+          "filters": {
+            "type": "object",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SavedEventFiltersResponse": {
+        "type": "object",
+        "description": "The user's saved filters for one school; both fields are null when none are saved.",
+        "required": [
+          "filters",
+          "updated_at"
+        ],
+        "properties": {
+          "filters": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         }
       },

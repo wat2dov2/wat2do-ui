@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "O que você faz no Wat2Do.",
-              "text": "Eventos que você salva ou marca com Vou, posições que você salva, organizações que você segue, ingressos que você garante, quando uma organização faz o seu check-in e pedidos de reembolso que você envia."
+              "text": "Eventos que você salva ou marca com Vou, posições que você salva, filtros de eventos que você salva, organizações que você segue, ingressos que você garante, quando uma organização faz o seu check-in e pedidos de reembolso que você envia."
             },
             "submissions": {
               "term": "O que você nos envia.",

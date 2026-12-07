@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Hoạt động của bạn trên Wat2Do.",
-              "text": "Sự kiện bạn đã lưu hoặc đánh dấu \"Sẽ đi\", vị trí bạn đã lưu, tổ chức bạn theo dõi, vé bạn nhận, thời điểm một tổ chức check-in cho bạn và các yêu cầu hoàn tiền bạn gửi."
+              "text": "Sự kiện bạn đã lưu hoặc đánh dấu \"Sẽ đi\", vị trí bạn đã lưu, bộ lọc sự kiện bạn đã lưu, tổ chức bạn theo dõi, vé bạn nhận, thời điểm một tổ chức check-in cho bạn và các yêu cầu hoàn tiền bạn gửi."
             },
             "submissions": {
               "term": "Nội dung bạn gửi cho chúng tôi.",
