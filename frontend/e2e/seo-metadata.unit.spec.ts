@@ -35,7 +35,7 @@ function snippet(page: SchoolPage, record: School | null, slug = record?.slug ??
 
 test("Waterloo's pages say what a student gets there, on the school's own host", () => {
   expect(snippet("events", waterloo)).toEqual({
-    title: "University of Waterloo Events, Free Food & Parties | Wat2Do",
+    title: "University of Waterloo Networking and Social Opportunities",
     description: "University of Waterloo club events in one place: free food, parties, workshops, career nights and more things to do around Waterloo. Updated daily.",
     canonical: "https://uwaterloo.wat2do.io/events",
     locale: "en_US",
@@ -81,7 +81,7 @@ test("a long school name falls back to a shorter title instead of running past t
 
 test("a school the directory cannot return keeps English copy under its slug", () => {
   expect(snippet("events", null, "uwaterloo")).toMatchObject({
-    title: "uwaterloo Events, Free Food & Parties | Wat2Do",
+    title: "uwaterloo Networking and Social Opportunities",
     canonical: "https://uwaterloo.wat2do.io/events",
     locale: "en_US",
   });

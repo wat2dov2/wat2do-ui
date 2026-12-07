@@ -213,8 +213,9 @@ const SCHOOL_PAGE_COPY: Record<SeoLanguage, SchoolPageCopyBook> = {
   en: (name, city) => ({
     events: {
       titles: [
-        `${name} Events, Free Food & Parties | Wat2Do`,
-        `${name} Events & Free Food | Wat2Do`,
+        `${name} Networking and Social Opportunities`,
+        `${name} Networking & Social Opportunities`,
+        `${name} Networking & Social Events`,
         `${name} Events | Wat2Do`,
       ],
       descriptions: [

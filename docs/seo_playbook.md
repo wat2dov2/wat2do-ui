@@ -305,7 +305,7 @@ Current title and description patterns, from `SCHOOL_PAGE_COPY` in `frontend/src
 
 | Page type | Title | Description |
 | --- | --- | --- |
-| School event feed | `[School] Events, Free Food & Parties | Wat2Do` | `[School] club events in one place: free food, parties, workshops, career nights and more things to do around [City]. Updated daily.` |
+| School event feed | `[School] Networking and Social Opportunities` | `[School] club events in one place: free food, parties, workshops, career nights and more things to do around [City]. Updated daily.` |
 | School event feed (French) | `Événements et activités à [l'École] | Wat2Do` | `Les événements des clubs de [l'École] au même endroit : bouffe gratuite, partys, ateliers, soirées réseautage et plus. Mis à jour chaque jour.` |
 | School landing page | `Every [School] Event in One Place | Wat2Do` | `Club events at [School] get buried across hundreds of Instagram accounts. Wat2Do puts them all in one place, minutes after clubs post.` |
 | Organization directory | `[School] Clubs & Student Groups | Wat2Do` | `[School] clubs in one place: what each club does, its upcoming events, open exec roles and where to follow it. Updated daily.` |
