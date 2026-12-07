@@ -543,6 +543,14 @@ def test_a_long_queue_that_moves_is_yellow():
     assert judges.workflow({"runs": [*queued, stale]}, CONTROL).status == "red"
 
 
+def test_a_queue_yielding_to_the_sittings_is_yellow():
+    queued = [_run(status="queued", conclusion=None, minutes_ago=120) for _ in range(20)]
+    check = judges.workflow({"runs": queued, "sweeps_yield_for": ["berkeley"]}, CONTROL)
+    assert check.status == "yellow"
+    assert "berkeley" in check.summary
+    assert judges.workflow({"runs": queued, "sweeps_yield_for": []}, CONTROL).status == "red"
+
+
 def test_notification_agent_errors_over_the_ratio_are_red():
     assert judges.notification_agent({"reports": 10, "errors": 2}, CONTROL).status == "green"
     assert judges.notification_agent({"reports": 10, "errors": 4}, CONTROL).status == "red"

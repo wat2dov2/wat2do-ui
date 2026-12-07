@@ -349,8 +349,14 @@ def workflow(reading: dict[str, Any], control: MaintenanceControl) -> Check:
             and run.get("updated_minutes_ago", recent + 1) <= recent
         ]
         problem = f"{len(stuck)} runs queued over {control.queued_run_max_minutes} min"
+        # The DM sweeps leave the emulator to the sittings while a fresh carousel waits
+        # for its song and story, for up to two hours (12-05): a queue that waits on
+        # purpose is not stuck (2026-12-07: the 9:00 sweeps waited for the 9:35 sittings).
+        yielding = reading.get("sweeps_yield_for") or []
         if moving:
             yellow.append(f"{problem}, moving ({len(moving)} agent runs ended in {recent} min)")
+        elif yielding:
+            yellow.append(f"{problem}, sweeps yield to the sittings for {', '.join(yielding)}")
         else:
             red.append(f"{problem}, no agent run ended in {recent} min")
     return verdict(

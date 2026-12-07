@@ -38,7 +38,7 @@ from services.claude_code import (
 )
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
-from services.instagram_sessions import notification
+from services.instagram_sessions import notification, sitting
 from services.maintenance import coverage, night_sweep
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -677,8 +677,17 @@ def workflow(context: Context) -> dict[str, Any]:
                 "agent": str(run.get("displayTitle") or "").startswith("Handle "),
             }
             for run in runs
-        ]
+        ],
+        "sweeps_yield_for": _sweeps_yield_for(),
     }
+
+
+def _sweeps_yield_for() -> list[str]:
+    """Schools whose fresh carousel the DM sweeps wait for; none when it cannot be read."""
+    try:
+        return sitting.sweeps_wait_for()
+    except Exception:
+        return []
 
 
 def runners(context: Context) -> dict[str, str]:
