@@ -125,6 +125,7 @@
     "sourceUrl": "Source URL",
     "youreIn": "Kasama ka na!",
     "startingIn": "Magsisimula sa",
+    "startsIn": "{{time}} pa",
     "viewFullImage": "Tingnan ang buong larawan ng kaganapan",
     "fullImageDescription": "Pinalaking poster ng kaganapan para sa {{title}}",
     "moreDatesCount": "+{{count}} petsa",

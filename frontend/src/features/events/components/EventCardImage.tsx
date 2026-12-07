@@ -11,8 +11,14 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
-import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
-import { hasEventEnded, isEventHappeningNow } from "@/shared/utils/date";
+import { useCurrentTime, useGoingEvents } from "@/features/events/hooks/useGoingEvents";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import {
+  formatStartsIn,
+  hasEventEnded,
+  isEventHappeningNow,
+  minutesUntilStartToday,
+} from "@/shared/utils/date";
 import { getEventImageStatus } from "@/shared/utils/event";
 import { cn } from "@/shared/lib/utils";
 import type { Event } from "@/shared/types";
@@ -37,7 +43,8 @@ interface EventCardImageProps {
 }
 
 /**
- * Event poster with its corner badges: Notify me on (Subscribed) or new, live, and club.
+ * Event poster with its corner badges: Notify me on (Subscribed) or new; live,
+ * starts in (later today) or past; and club.
  *
  * Every surface that shows an event's artwork shows the same badges in the same
  * corners, so the grid card, the details drawer, and the event page all render
@@ -50,7 +57,8 @@ export function EventCardImage({
   onClubNavigate,
   priority = false,
 }: EventCardImageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { getSchoolTimezone } = useSchoolDirectory();
   const [imageOpen, setImageOpen] = useState(false);
   const isProfileFallback = event.is_directory_event && !event.source_image_url;
   const imageSrc = isProfileFallback ? event.club_logo_url : event.source_image_url;
@@ -58,9 +66,15 @@ export function EventCardImage({
   const eagerImage = variant === "detail" || priority;
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
 
-  const isLive = useMemo(() => isEventHappeningNow(event), [event]);
+  // Null on the server and while hydrating: cached HTML must never carry a stale
+  // countdown, so it appears after mount and ticks with the clock from then on.
+  const nowMs = useCurrentTime(event.occurrences);
+  const now = nowMs === null ? undefined : new Date(nowMs);
+  const isLive = isEventHappeningNow(event, now);
   // Ended events are listed only where the reader asked for history (a club page, a start before now).
-  const isPast = useMemo(() => hasEventEnded(event), [event]);
+  const isPast = hasEventEnded(event, nowMs ?? undefined);
+  const startsInMinutes =
+    nowMs === null ? null : minutesUntilStartToday(event, getSchoolTimezone(event.school), nowMs);
 
   const { data: goingSelections } = useGoingEvents();
   const isGoing = useMemo(
@@ -141,6 +155,14 @@ export function EventCardImage({
           <BadgeMask variant="top-right" cutout containerRef={registerCorner("top-right")}>
             <Badge variant="live" size="md" className="flex items-center" data-settle="">
               {t("common.live")}
+            </Badge>
+          </BadgeMask>
+        )}
+
+        {startsInMinutes !== null && (
+          <BadgeMask variant="top-right" cutout containerRef={registerCorner("top-right")}>
+            <Badge variant="soon" size="md" data-settle="">
+              {t("events.startsIn", { time: formatStartsIn(startsInMinutes, i18n.language) })}
             </Badge>
           </BadgeMask>
         )}

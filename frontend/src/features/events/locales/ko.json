@@ -122,6 +122,7 @@
     "sourceUrl": "출처 URL",
     "youreIn": "참여 완료!",
     "startingIn": "시작 중",
+    "startsIn": "{{time}} 후 시작",
     "viewFullImage": "전체 이벤트 이미지 보기",
     "fullImageDescription": "{{title}}의 확대된 이벤트 포스터",
     "moreDatesCount": "+{{count}} 날짜",

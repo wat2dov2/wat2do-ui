@@ -126,6 +126,7 @@
     "sourceUrl": "رابط المصدر",
     "youreIn": "أنت مسجّل!",
     "startingIn": "يبدأ خلال",
+    "startsIn": "خلال {{time}}",
     "viewFullImage": "عرض الصورة الكاملة للحدث",
     "fullImageDescription": "ملصق الحدث المكبر لـ {{title}}",
     "moreDatesCount": "+{{count}} تاريخ",

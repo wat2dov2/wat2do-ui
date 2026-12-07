@@ -125,6 +125,7 @@
     "sourceUrl": "نشانی منبع",
     "youreIn": "ثبت شد!",
     "startingIn": "زمان باقی‌مانده تا شروع",
+    "startsIn": "{{time}} دیگر",
     "viewFullImage": "مشاهده تصویر کامل رویداد",
     "fullImageDescription": "پوستر بزرگ‌شده رویداد {{title}}",
     "moreDatesCount": "+{{count}} تاریخ",

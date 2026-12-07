@@ -123,6 +123,7 @@
     "sourceUrl": "URL di origine",
     "youreIn": "Fatto!",
     "startingIn": "Inizio tra",
+    "startsIn": "Tra {{time}}",
     "viewFullImage": "Visualizza l'immagine completa dell'evento",
     "fullImageDescription": "Manifesto ingrandito dell'evento per {{title}}",
     "moreDatesCount": "+{{count}} data",

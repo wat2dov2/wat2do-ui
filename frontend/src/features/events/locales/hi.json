@@ -125,6 +125,7 @@
     "sourceUrl": "स्रोत URL",
     "youreIn": "आप शामिल हैं!",
     "startingIn": "में शुरू हो रहा है",
+    "startsIn": "{{time}} में शुरू",
     "viewFullImage": "संपूर्ण घटना छवि देखें",
     "fullImageDescription": "{{title}} के लिए विस्तृत इवेंट पोस्टर",
     "moreDatesCount": "+{{count}} दिनांक",

@@ -15,6 +15,7 @@ let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string
 let requestSchool = "uwaterloo";
 let slideSchoolLanguage: "en" | "fr" = "en";
 let goingSelections: { event_id: number }[] = [];
+let currentTimeMs: number | null = null;
 
 // Match the existing server-rendering specs: use React's JSX runtime rather
 // than Playwright's browser component-test descriptors. No browser is needed.
@@ -47,11 +48,12 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
         }) };
       }
       if (id === "@/app/client-providers") return { useRequestSchool: () => requestSchool };
-      if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }) };
+      if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
+      if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };
       if (id.endsWith(".webp")) return { src: `/_next/static/media/${id.split("/").pop()}`, width: 1280, height: 960, blurDataURL: "data:image/webp;base64,UklGRg==" };
-      if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key }) };
+      if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) };
       if (id === "@/shared/layout") return loadComponent("shared/layout/stack");
       // The school link preview counts the feed's upcoming events; slides never read it.
       if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getSchoolBrowseSnapshot: async () => ({ items: [] }) };
@@ -847,6 +849,32 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
   }, variant: "card" });
   expect(fresh).toContain("events.new");
   expect(fresh).not.toContain("events.going");
+});
+
+test("a start later today shows its countdown only once the page has a clock, never in server HTML", () => {
+  const nowMs = Date.parse("2026-12-07T18:10:00Z");
+  const props = { variant: "card", event: {
+    id: 43, title: "Tonight", source_image_url: posterUrl, added_at: "2026-12-01T00:00:00Z",
+    occurrences: [{ dtstart_utc: "2026-12-08T04:30:00Z", dtend_utc: null }],
+  } };
+  // Server render and hydration: the clock is null, so cached HTML never carries a stale countdown.
+  expect(render(EventCardImage, props)).not.toContain("events.startsIn");
+  currentTimeMs = nowMs;
+  try {
+    const html = render(EventCardImage, props);
+    expect(html).toContain("events.startsIn");
+    expect(html).toContain("bg-warning");
+    expect(html).toContain("absolute top-0 right-0");
+    // Tomorrow's 12:30 AM gets no countdown; an event on now shows Live instead.
+    const tomorrow = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T05:30:00Z", dtend_utc: null }] } };
+    expect(render(EventCardImage, tomorrow)).not.toContain("events.startsIn");
+    const live = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-07T18:00:00Z", dtend_utc: "2026-12-07T20:00:00Z" }] } };
+    const liveHtml = render(EventCardImage, live);
+    expect(liveHtml).toContain("common.live");
+    expect(liveHtml).not.toContain("events.startsIn");
+  } finally {
+    currentTimeMs = null;
+  }
 });
 
 test("school photos are compact, correctly oriented WebP assets without embedded metadata", async () => {

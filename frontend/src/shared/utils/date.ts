@@ -174,6 +174,50 @@ export function formatCountdown(startMs: number, nowMs: number): string | null {
   return `${minutes}m`;
 }
 
+/**
+ * Whole minutes until an event's next start, when that start is still to come
+ * today on its school's clock (rounded up, so a start a few seconds away reads
+ * one minute). Null while an occurrence is on, once it is over, and for a next
+ * start on a later day: those cards show Live, Past or no countdown.
+ */
+export function minutesUntilStartToday(
+  event: { occurrences?: Occurrence[] },
+  timeZone: string,
+  nowMs: number,
+): number | null {
+  const primary = getPrimaryOccurrence(event, new Date(nowMs));
+  if (!primary?.dtstart_utc) return null;
+  const startMs = Date.parse(primary.dtstart_utc);
+  if (!Number.isFinite(startMs) || startMs <= nowMs) return null;
+  if (schoolCalendarDate(startMs, timeZone).getTime() !== schoolCalendarDate(nowMs, timeZone).getTime()) {
+    return null;
+  }
+  return Math.ceil((startMs - nowMs) / 60_000);
+}
+
+const unitFormats = new Map<string, Intl.NumberFormat>();
+
+function unitFormat(locale: string, unit: "hour" | "minute", unitDisplay: "narrow" | "short"): Intl.NumberFormat {
+  const key = `${locale}|${unit}|${unitDisplay}`;
+  let formatter = unitFormats.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay });
+    unitFormats.set(key, formatter);
+  }
+  return formatter;
+}
+
+/**
+ * The time left in a card's "Starts in" badge, in the reader's language and
+ * short enough to share a phone card's top edge with the NEW badge in every
+ * locale: "45 min" under an hour, else whole hours, rounded down ("2h").
+ */
+export function formatStartsIn(minutes: number, locale: string): string {
+  const total = Math.max(1, Math.ceil(minutes));
+  if (total < 60) return unitFormat(locale, "minute", "short").format(total);
+  return unitFormat(locale, "hour", "narrow").format(Math.floor(total / 60));
+}
+
 export function isEventHappeningNow(
   event: { occurrences?: Occurrence[] },
   currentDate: Date = new Date()

@@ -122,6 +122,7 @@
     "sourceUrl": "URL nguồn",
     "youreIn": "Bạn đã có chỗ!",
     "startingIn": "Bắt đầu trong",
+    "startsIn": "Còn {{time}}",
     "viewFullImage": "Xem hình ảnh sự kiện đầy đủ",
     "fullImageDescription": "Áp phích sự kiện phóng to cho {{title}}",
     "moreDatesCount": "+{{count}} ngày",

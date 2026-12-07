@@ -125,6 +125,7 @@
     "sourceUrl": "સ્રોત URL",
     "youreIn": "તમે જોડાયા છો!",
     "startingIn": "શરૂ થવામાં",
+    "startsIn": "{{time}} માં શરૂ",
     "viewFullImage": "ઇવેન્ટનું સંપૂર્ણ ચિત્ર જુઓ",
     "fullImageDescription": "{{title}} માટે મોટું કરેલું ઇવેન્ટ પોસ્ટર",
     "moreDatesCount": "+{{count}} તારીખ",

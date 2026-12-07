@@ -123,6 +123,7 @@
     "sourceUrl": "Source URL",
     "youreIn": "You're in!",
     "startingIn": "Starting in",
+    "startsIn": "Starts in {{time}}",
     "viewFullImage": "View full event image",
     "fullImageDescription": "Enlarged event poster for {{title}}",
     "moreDatesCount": "+{{count}} date",

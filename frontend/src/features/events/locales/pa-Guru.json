@@ -125,6 +125,7 @@
     "sourceUrl": "ਸਰੋਤ URL",
     "youreIn": "ਤੁਸੀਂ ਸ਼ਾਮਲ ਹੋ!",
     "startingIn": "ਵਿੱਚ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ",
+    "startsIn": "{{time}} ਵਿੱਚ ਸ਼ੁਰੂ",
     "viewFullImage": "ਪੂਰੀ ਘਟਨਾ ਚਿੱਤਰ ਵੇਖੋ",
     "fullImageDescription": "{{title}} ਲਈ ਵੱਡਾ ਇਵੈਂਟ ਪੋਸਟਰ",
     "moreDatesCount": "+{{count}} ਮਿਤੀ",

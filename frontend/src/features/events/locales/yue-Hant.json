@@ -122,6 +122,7 @@
     "sourceUrl": "來源連結",
     "youreIn": "搞掂，你已經加入咗！",
     "startingIn": "距離開始還有",
+    "startsIn": "{{time}}後開始",
     "viewFullImage": "查看完整活動圖片",
     "fullImageDescription": "放大 {{title}} 活動海報",
     "moreDatesCount": "+{{count}} 日子",

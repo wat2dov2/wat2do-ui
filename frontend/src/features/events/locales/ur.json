@@ -125,6 +125,7 @@
     "sourceUrl": "ماخذ URL",
     "youreIn": "آپ شامل ہیں!",
     "startingIn": "شروع ہونے میں",
+    "startsIn": "{{time}} میں",
     "viewFullImage": "ایونٹ کی مکمل تصویر دیکھیں",
     "fullImageDescription": "{{title}} کا بڑا کیا گیا ایونٹ پوسٹر",
     "moreDatesCount": "+{{count}} تاریخ",

@@ -122,6 +122,7 @@
     "sourceUrl": "来源链接",
     "youreIn": "你已加入！",
     "startingIn": "距开始",
+    "startsIn": "{{time}}后开始",
     "viewFullImage": "查看完整活动图片",
     "fullImageDescription": "{{title}} 的放大活动海报",
     "moreDatesCount": "+{{count}} 个日期",

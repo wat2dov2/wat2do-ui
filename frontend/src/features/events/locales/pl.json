@@ -124,6 +124,7 @@
     "sourceUrl": "Adres URL źródła",
     "youreIn": "Gotowe!",
     "startingIn": "Rozpoczyna się za",
+    "startsIn": "Za {{time}}",
     "viewFullImage": "Pokaż pełny obraz wydarzenia",
     "fullImageDescription": "Powiększony plakat wydarzenia dla {{title}}",
     "moreDatesCount": "+{{count}} data",

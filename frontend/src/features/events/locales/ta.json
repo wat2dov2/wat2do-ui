@@ -125,6 +125,7 @@
     "sourceUrl": "மூல URL",
     "youreIn": "நீங்கள் உள்ளீர்கள்!",
     "startingIn": "துவங்குகிறது",
+    "startsIn": "இன்னும் {{time}}",
     "viewFullImage": "முழு நிகழ்வு படத்தை பார்வையிடுக",
     "fullImageDescription": "பெரிதாக்கப்பட்ட நிகழ்வு போஸ்டர் {{title}}",
     "moreDatesCount": "+{{count}} நாள்",

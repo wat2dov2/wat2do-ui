@@ -125,6 +125,7 @@
     "sourceUrl": "Quell-URL",
     "youreIn": "Erledigt!",
     "startingIn": "Beginnt in",
+    "startsIn": "In {{time}}",
     "viewFullImage": "Vollständiges Veranstaltungsbild anzeigen",
     "fullImageDescription": "Vergrößerter Veranstaltungsposter für {{title}}",
     "moreDatesCount": "+{{count}} Datum",

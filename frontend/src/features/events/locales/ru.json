@@ -124,6 +124,7 @@
     "sourceUrl": "Ссылка на источник",
     "youreIn": "Готово, вы в списке!",
     "startingIn": "Начало через",
+    "startsIn": "Через {{time}}",
     "viewFullImage": "Посмотреть полное изображение мероприятия",
     "fullImageDescription": "Увеличенный плакат мероприятия для {{title}}",
     "moreDatesCount": "+{{count}} дата",
