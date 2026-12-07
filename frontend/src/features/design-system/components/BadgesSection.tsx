@@ -19,6 +19,7 @@ const BADGE_VARIANTS = [
   "soon",
   "new",
   "going",
+  "starts",
 ] as const;
 
 export function BadgesSection() {

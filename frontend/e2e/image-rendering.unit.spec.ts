@@ -862,7 +862,7 @@ test("a start within 6 hours shows its countdown only once the page has a clock,
   try {
     const html = render(EventCardImage, props);
     expect(html).toContain("events.startsIn");
-    expect(html).toContain("bg-warning");
+    expect(html).toContain("bg-badge-starts");
     expect(html).toContain("absolute top-0 right-0");
     // A start over 6 hours away gets no countdown; an event on now shows Live instead.
     const later = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T00:11:00Z", dtend_utc: null }] } };

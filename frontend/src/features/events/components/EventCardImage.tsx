@@ -158,7 +158,7 @@ export function EventCardImage({
 
         {startsInMinutes !== null && (
           <BadgeMask variant="top-right" cutout containerRef={registerCorner("top-right")}>
-            <Badge variant="soon" size="md" data-settle="">
+            <Badge variant="starts" size="md" data-settle="">
               {t("events.startsIn", { time: formatStartsIn(startsInMinutes, i18n.language) })}
             </Badge>
           </BadgeMask>

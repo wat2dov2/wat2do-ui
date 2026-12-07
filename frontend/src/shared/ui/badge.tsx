@@ -37,6 +37,8 @@ const badgeVariants = cva(
           "border-badge-updated bg-badge-updated",
         going:
           "border-badge-going bg-badge-going text-badge-going-foreground",
+        starts:
+          "border-badge-starts bg-badge-starts text-badge-starts-foreground",
         // Tinted badges carry one meaning each, in the hue the product uses for it (decorative-tokens.css).
         "tint-free": "border-transparent bg-tint-free text-tint-free-foreground",
         "tint-new": "border-transparent bg-tint-new text-tint-new-foreground",
