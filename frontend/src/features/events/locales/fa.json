@@ -172,9 +172,7 @@
       "zoomIn": "بزرگ‌نمایی",
       "zoomOut": "کوچک‌نمایی",
       "faceNorth": "رو به شمال",
-      "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
-      "scrollZoomHint": "برای بزرگ‌نمایی، Ctrl یا ⌘ را نگه دارید و اسکرول کنید",
-      "twoFingerHint": "برای جابه‌جایی نقشه از دو انگشت استفاده کنید"
+      "mapCredit": "© مشارکت‌کنندگان OpenStreetMap"
     },
     "highlights": {
       "fresh": "تازه در Wat2Do",

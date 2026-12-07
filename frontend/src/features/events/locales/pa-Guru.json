@@ -172,9 +172,7 @@
       "zoomIn": "ਜ਼ੂਮ ਇਨ",
       "zoomOut": "ਜ਼ੂਮ ਆਉਟ",
       "faceNorth": "ਉੱਤਰ ਵੱਲ ਮੋੜੋ",
-      "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
-      "scrollZoomHint": "ਜ਼ੂਮ ਕਰਨ ਲਈ Ctrl ਜਾਂ ⌘ ਦਬਾ ਕੇ ਸਕ੍ਰੋਲ ਕਰੋ",
-      "twoFingerHint": "ਨਕਸ਼ਾ ਹਿਲਾਉਣ ਲਈ ਦੋ ਉਂਗਲਾਂ ਵਰਤੋ"
+      "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ"
     },
     "highlights": {
       "fresh": "Wat2Do 'ਤੇ ਨਵਾਂ",

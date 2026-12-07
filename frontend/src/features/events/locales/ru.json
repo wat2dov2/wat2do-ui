@@ -188,9 +188,7 @@
       "zoomIn": "Приблизить",
       "zoomOut": "Отдалить",
       "faceNorth": "Повернуть на север",
-      "mapCredit": "© участники OpenStreetMap",
-      "scrollZoomHint": "Удерживайте Ctrl или ⌘ и прокручивайте для масштаба",
-      "twoFingerHint": "Перемещайте карту двумя пальцами"
+      "mapCredit": "© участники OpenStreetMap"
     },
     "highlights": {
       "fresh": "Новое на Wat2Do",

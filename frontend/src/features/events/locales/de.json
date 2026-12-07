@@ -172,9 +172,7 @@
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
       "faceNorth": "Nach Norden ausrichten",
-      "mapCredit": "© OpenStreetMap-Mitwirkende",
-      "scrollZoomHint": "Strg oder ⌘ halten und scrollen, um zu zoomen",
-      "twoFingerHint": "Mit zwei Fingern die Karte bewegen"
+      "mapCredit": "© OpenStreetMap-Mitwirkende"
     },
     "highlights": {
       "fresh": "Neu auf Wat2Do",

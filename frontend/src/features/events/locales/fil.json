@@ -172,9 +172,7 @@
       "zoomIn": "Mag-zoom in",
       "zoomOut": "Mag-zoom out",
       "faceNorth": "Iharap sa hilaga",
-      "mapCredit": "© mga contributor ng OpenStreetMap",
-      "scrollZoomHint": "Pindutin ang Ctrl o ⌘ at mag-scroll para mag-zoom",
-      "twoFingerHint": "Gumamit ng dalawang daliri para galawin ang mapa"
+      "mapCredit": "© mga contributor ng OpenStreetMap"
     },
     "highlights": {
       "fresh": "Bago sa Wat2Do",

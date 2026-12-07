@@ -167,9 +167,7 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "faceNorth": "Face north",
-      "mapCredit": "© OpenStreetMap contributors",
-      "scrollZoomHint": "Hold Ctrl or ⌘ and scroll to zoom the map",
-      "twoFingerHint": "Use two fingers to move the map"
+      "mapCredit": "© OpenStreetMap contributors"
     },
     "highlights": {
       "fresh": "New on Wat2Do",

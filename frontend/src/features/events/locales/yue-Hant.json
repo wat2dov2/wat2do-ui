@@ -164,9 +164,7 @@
       "zoomIn": "放大",
       "zoomOut": "縮小",
       "faceNorth": "面向北方",
-      "mapCredit": "© OpenStreetMap 貢獻者",
-      "scrollZoomHint": "按住 Ctrl 或 ⌘ 再捲動嚟縮放地圖",
-      "twoFingerHint": "用兩隻手指移動地圖"
+      "mapCredit": "© OpenStreetMap 貢獻者"
     },
     "highlights": {
       "fresh": "Wat2Do 新活動",

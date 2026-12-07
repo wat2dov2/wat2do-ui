@@ -188,9 +188,7 @@
       "zoomIn": "Przybliż",
       "zoomOut": "Oddal",
       "faceNorth": "Ustaw na północ",
-      "mapCredit": "© współtwórcy OpenStreetMap",
-      "scrollZoomHint": "Przytrzymaj Ctrl lub ⌘ i przewiń, aby przybliżyć",
-      "twoFingerHint": "Użyj dwóch palców, aby przesunąć mapę"
+      "mapCredit": "© współtwórcy OpenStreetMap"
     },
     "highlights": {
       "fresh": "Nowe na Wat2Do",

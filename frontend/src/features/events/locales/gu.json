@@ -172,9 +172,7 @@
       "zoomIn": "ઝૂમ ઇન",
       "zoomOut": "ઝૂમ આઉટ",
       "faceNorth": "ઉત્તર તરફ ફેરવો",
-      "mapCredit": "© OpenStreetMap યોગદાનકર્તાઓ",
-      "scrollZoomHint": "ઝૂમ કરવા Ctrl અથવા ⌘ દબાવી રાખીને સ્ક્રોલ કરો",
-      "twoFingerHint": "નકશો ખસેડવા બે આંગળીઓ વાપરો"
+      "mapCredit": "© OpenStreetMap યોગદાનકર્તાઓ"
     },
     "highlights": {
       "fresh": "Wat2Do પર નવું",

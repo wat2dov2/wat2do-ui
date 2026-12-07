@@ -14,6 +14,7 @@ import {
   LinearMipmapLinearFilter,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshLambertMaterial,
   PCFSoftShadowMap,
   PerspectiveCamera,
@@ -29,6 +30,9 @@ import {
   type Material,
   type Ray,
 } from "three";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { clampView, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
 import { sunPosition } from "@/features/events/lib/sunPosition";
@@ -49,8 +53,6 @@ export interface CampusWorldSceneOptions {
   onSelect: (placeId: string | null) => void;
   /** The camera's heading, for the compass (radians, 0 faces north). */
   onHeading: (heading: number) => void;
-  /** A gesture that scrolls the page instead of moving the map, so the map can say how to move it. */
-  onGestureHint: (gesture: "wheel" | "touch") => void;
   /** The browser took the WebGL context away for good. */
   onContextLost: () => void;
 }
@@ -88,15 +90,28 @@ const PALETTE = {
   sky: { dayTop: "#9cc2e3", dayHorizon: "#e4edf3", goldenTop: "#97a6cf", goldenHorizon: "#efd9c6", nightTop: "#0b1226", nightHorizon: "#24304f" },
 };
 /**
- * A building holding events wears the surface's `--campus-accent`, glowing a
- * little; brighter when hovered, deepest and brightest when picked:
- * [wall lightness shift, roof lightness shift, glow].
+ * Buildings holding events keep their fill and are drawn round in the
+ * surface's `--campus-accent`: edges [pixels wide, lightness shift] at rest,
+ * hovered and picked, over a faint halo on the ground.
  */
-const EVENT_LOOK: Record<1 | 2 | 3, [number, number, number]> = {
-  3: [0, 0.08, 0.28],
-  1: [0.05, 0.12, 0.5],
-  2: [-0.13, -0.06, 0.6],
-};
+const OUTLINE = { rest: [3, 0], hover: [5, 0.1], selected: [7.5, -0.12] } as const;
+const HALO_METRES = 5;
+const HALO_OPACITY = 0.22;
+/** Edge lines stand this far outside a building's walls and above its roof, so its own faces never hide them. */
+const OUTLINE_OFFSET_METRES = 0.35;
+/** A wall corner turning more than this gets an upright edge. */
+const CORNER_RADIANS = 25 * Math.PI / 180;
+/**
+ * How the camera follows its goal (after the feel of camera-controls'
+ * critically damped spring): it trails a dragging pointer by a tenth of a
+ * second and settles a third of a second after a release, a flick carrying it
+ * on; flights take a little longer.
+ */
+const FOLLOW = { dragging: 0.1, settling: 0.35, flying: 0.5 } as const;
+/** A flick's speed carries the goal on for this long after release. */
+const FLICK_SECONDS = 0.3;
+/** Wheel and trackpad zoom: the distance scales by e^(delta × this) per pixel of scroll (pinch-to-zoom sends larger steps). */
+const WHEEL_ZOOM = 0.0022, PINCH_WHEEL_ZOOM = 0.01;
 /** Wall colour at the foot of a building, against its top: a soft contact shadow. */
 const WALL_FOOT_SHADE = 0.72;
 const ROAD_WIDTH = [15, 12, 9, 5.2, 2.6, 5.5];
@@ -116,7 +131,19 @@ const QUALITY: Record<Quality, { pixelRatio: number; shadow: number }> = {
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const ease = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** A critically damped spring step (Game Programming Gems 4, 1.10): [new value, new velocity]. */
+function smoothDamp(current: number, target: number, velocity: number, smoothTime: number, dt: number): [number, number] {
+  const omega = 2 / Math.max(0.0001, smoothTime);
+  const x = omega * dt;
+  const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const change = current - target;
+  const temp = (velocity + omega * change) * dt;
+  const nextVelocity = (velocity - omega * temp) * decay;
+  const next = target + (change + temp) * decay;
+  // Never overshoot the target.
+  if ((target - current > 0) === (next > target)) return [target, 0];
+  return [next, nextVelocity];
+}
 function seededRandom(seed: number) {
   let state = seed >>> 0 || 1;
   return () => { state ^= state << 13; state >>>= 0; state ^= state >> 17; state ^= state << 5; state >>>= 0; return state / 4294967296; };
@@ -183,19 +210,6 @@ class Ground {
   }
 }
 
-/** Lets a building light up on its own: each vertex's `glow` adds that much of its colour as emitted light. */
-function withGlow(material: MeshLambertMaterial): MeshLambertMaterial {
-  material.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute float glow;\nvarying float vGlow;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlow = glow;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vGlow;")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vGlow;");
-  };
-  return material;
-}
-
 /** Window tiles for walls: the facade by day, and the windows lit at night. */
 function windowTextures() {
   const size = 256, cell = size / CELLS;
@@ -257,8 +271,13 @@ export class CampusWorldScene {
   private readonly frameTimes: number[] = [];
   private lastFrame = 0;
   private frame = 0;
-  private fly: { from: WorldView; to: WorldView; start: number; ms: number } | null = null;
-  private inertia: { vx: number; vz: number; t: number } | null = null;
+  /** Where the camera is heading; `view` follows it smoothly. */
+  private goal: WorldView;
+  private readonly velocity = { x: 0, z: 0, distance: 0, tilt: 0, heading: 0 };
+  private followTime: number = FOLLOW.settling;
+  private lastStep = 0;
+  private readonly outlines: Record<keyof typeof OUTLINE, LineSegments2>;
+  private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, opacity: HALO_OPACITY, depthWrite: false }));
   private active = new Set<number>();
   private hovered = -1;
   private selected = -1;
@@ -282,6 +301,7 @@ export class CampusWorldScene {
     const { world } = options;
     this.limits = { ...options.limits, box: world.box };
     this.view = clampView({ x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
+    this.goal = { ...this.view };
     const coarse = matchMedia("(pointer: coarse)").matches;
     this.quality = coarse ? "medium" : "high";
     this.accent = new Color(getComputedStyle(options.surface).getPropertyValue("--campus-accent").trim() || "#ff6b1a");
@@ -297,6 +317,15 @@ export class CampusWorldScene {
     this.buildGround();
     this.buildBuildings();
     this.buildTrees();
+    this.outlines = {
+      rest: this.outline(OUTLINE.rest),
+      hover: this.outline(OUTLINE.hover),
+      selected: this.outline(OUTLINE.selected),
+    };
+    (this.halos.material as MeshBasicMaterial).color.copy(this.accent);
+    this.halos.renderOrder = 11;
+    this.halos.frustumCulled = false;
+    this.scene.add(this.halos);
     for (const place of options.places.values()) if (place.building >= 0) this.placeOfBuilding.set(place.building, place.id);
     this.listen();
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -305,18 +334,16 @@ export class CampusWorldScene {
     this.setTime(Date.now());
   }
 
-  /** The buildings of these places are tinted and tappable. */
+  /** The buildings of these places are outlined and tappable. */
   setActivePlaces(placeIds: Iterable<string>) {
     const next = new Set<number>();
     for (const id of placeIds) {
       const building = this.options.places.get(id)?.building ?? -1;
       if (building >= 0) next.add(building);
     }
-    const previous = this.active;
     this.active = next;
-    for (const index of previous) if (!next.has(index)) this.paint(index);
-    for (const index of next) if (!previous.has(index)) this.paint(index);
     if (this.hovered >= 0 && !next.has(this.hovered)) this.setHovered(-1);
+    this.drawOutlines();
     this.requestRender();
   }
 
@@ -324,10 +351,8 @@ export class CampusWorldScene {
   select(placeId: string | null, fly: boolean) {
     const place = placeId ? this.options.places.get(placeId) : undefined;
     this.selectedPlace = place?.id ?? null;
-    const previous = this.selected;
     this.selected = place?.building ?? -1;
-    if (previous >= 0) this.paint(previous);
-    if (this.selected >= 0) this.paint(this.selected);
+    this.drawOutlines();
     if (place && fly) {
       const nearest = this.width < 640 ? 480 : 300;
       this.flyTo({ x: place.x, z: place.z, distance: clamp(Math.max(this.view.distance * 0.6, nearest), nearest, 700), tilt: clamp(this.view.tilt, 45 * DEG, 60 * DEG) });
@@ -335,8 +360,8 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  faceNorth() { this.flyTo({ heading: 0 }, 600); }
-  zoom(factor: number) { this.flyTo({ distance: this.view.distance / factor }, 300); }
+  faceNorth() { this.flyTo({ heading: 0 }); }
+  zoom(factor: number) { this.flyTo({ distance: this.goal.distance / factor }); }
 
   /** Keeps the campus centre clear of a panel over the map's right side, or a sheet over its bottom, this many pixels deep. */
   setInset(inset: { right: number; bottom: number }) {
@@ -505,16 +530,14 @@ export class CampusWorldScene {
     this.wallGeometry.setAttribute("normal", new Float32BufferAttribute(wallNormals, 3));
     this.wallGeometry.setAttribute("color", new Float32BufferAttribute(wallColors, 3));
     this.wallGeometry.setAttribute("uv", new Float32BufferAttribute(wallUvs, 2));
-    this.wallGeometry.setAttribute("glow", new Float32BufferAttribute(new Float32Array(wallPositions.length / 3), 1));
-    this.wallMaterial = withGlow(new MeshLambertMaterial({ vertexColors: true, map: textures.facade, emissiveMap: textures.lit, emissive: new Color("#ffffff"), emissiveIntensity: 0 }));
+        this.wallMaterial = new MeshLambertMaterial({ vertexColors: true, map: textures.facade, emissiveMap: textures.lit, emissive: new Color("#ffffff"), emissiveIntensity: 0 });
     this.roofGeometry = new BufferGeometry();
     this.roofGeometry.setAttribute("position", new Float32BufferAttribute(roofPositions, 3));
     const roofNormals = new Float32Array(roofPositions.length);
     for (let i = 1; i < roofNormals.length; i += 3) roofNormals[i] = 1;
     this.roofGeometry.setAttribute("normal", new BufferAttribute(roofNormals, 3));
     this.roofGeometry.setAttribute("color", new Float32BufferAttribute(roofColors, 3));
-    this.roofGeometry.setAttribute("glow", new Float32BufferAttribute(new Float32Array(roofPositions.length / 3), 1));
-    for (const mesh of [new Mesh(this.wallGeometry, this.wallMaterial), new Mesh(this.roofGeometry, withGlow(new MeshLambertMaterial({ vertexColors: true })))]) {
+        for (const mesh of [new Mesh(this.wallGeometry, this.wallMaterial), new Mesh(this.roofGeometry, new MeshLambertMaterial({ vertexColors: true }))]) {
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.renderOrder = 20;
       mesh.frustumCulled = false;
@@ -564,6 +587,65 @@ export class CampusWorldScene {
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
+  }
+
+  // ---------- event buildings ----------
+
+  private outline([width, lightness]: readonly [number, number]): LineSegments2 {
+    const material = new LineMaterial({ color: this.accent.clone().offsetHSL(0, 0, lightness), linewidth: width });
+    const line = new LineSegments2(new LineSegmentsGeometry(), material);
+    line.renderOrder = 22;
+    line.frustumCulled = false;
+    line.visible = false;
+    this.scene.add(line);
+    return line;
+  }
+
+  /** The edge segments of a building: roof and footprint rings, and upright edges at its corners. */
+  private edges(index: number): number[] {
+    const building = this.buildings[index];
+    const ring = building.rings[0];
+    const cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
+    const out = ring.map(([x, z]) => {
+      const length = Math.hypot(x - cx, z - cz) || 1;
+      return [x + (x - cx) / length * OUTLINE_OFFSET_METRES, z + (z - cz) / length * OUTLINE_OFFSET_METRES] as const;
+    });
+    const top = building.height + 0.2, foot = Math.max(building.base, 0.2);
+    const segments: number[] = [];
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i], b = out[(i + 1) % out.length], previous = out[(i - 1 + out.length) % out.length];
+      segments.push(a[0], top, a[1], b[0], top, b[1], a[0], foot, a[1], b[0], foot, b[1]);
+      const turn = Math.abs(Math.atan2(Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(a[1] - previous[1], a[0] - previous[0])), Math.cos(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(a[1] - previous[1], a[0] - previous[0]))));
+      if (turn > CORNER_RADIANS) segments.push(a[0], foot, a[1], a[0], top, a[1]);
+    }
+    return segments;
+  }
+
+  /** Redraws the event buildings' outlines (rest, hovered, picked) and the halo under them. */
+  private drawOutlines() {
+    const draw = (line: LineSegments2, indices: number[]) => {
+      const positions = indices.flatMap(index => this.edges(index));
+      line.visible = positions.length > 0;
+      if (!line.visible) return;
+      line.geometry.dispose();
+      line.geometry = new LineSegmentsGeometry().setPositions(positions);
+    };
+    const rest = [...this.active].filter(index => index !== this.hovered && index !== this.selected);
+    draw(this.outlines.rest, rest);
+    draw(this.outlines.hover, this.hovered >= 0 && this.hovered !== this.selected ? [this.hovered] : []);
+    draw(this.outlines.selected, this.selected >= 0 ? [this.selected] : []);
+    const halo = new Ground();
+    for (const index of this.active) {
+      const ring = this.buildings[index].rings[0];
+      const cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
+      halo.polygon([ring.map(([x, z]) => {
+        const length = Math.hypot(x - cx, z - cz) || 1;
+        return [x + (x - cx) / length * HALO_METRES, z + (z - cz) / length * HALO_METRES] as WorldPoint;
+      })]);
+    }
+    this.halos.geometry.dispose();
+    this.halos.geometry = halo.mesh(this.halos.material as MeshBasicMaterial, 0).geometry;
+    this.requestRender();
   }
 
   // ---------- camera and light ----------
@@ -628,6 +710,7 @@ export class CampusWorldScene {
     this.camera.aspect = this.width / this.height;
     // Narrow maps get a wider view so the campus still fits.
     this.camera.fov = this.width / this.height < 0.8 ? 52 : 40;
+    for (const line of Object.values(this.outlines)) (line.material as LineMaterial).resolution.set(this.width, this.height);
     this.applyViewOffset();
   }
 
@@ -640,47 +723,46 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  private flyTo(target: Partial<WorldView>, ms = 900) {
-    const to = clampView({ ...this.view, ...target }, this.limits);
-    this.inertia = null;
-    if (this.options.reducedMotion) {
-      this.fly = null;
-      this.view = to;
-      this.applyCamera();
-      this.requestRender();
-      return;
-    }
+  /** Sets where the camera goes; it follows smoothly (at once with reduced motion). */
+  private setGoal(target: Partial<WorldView>, followTime: number) {
+    const next = clampView({ ...this.goal, ...target }, this.limits);
     // Turn the short way round.
-    const turn = Math.atan2(Math.sin(to.heading - this.view.heading), Math.cos(to.heading - this.view.heading));
-    this.fly = { from: { ...this.view }, to: { ...to, heading: this.view.heading + turn }, start: performance.now(), ms };
+    next.heading = this.view.heading + Math.atan2(Math.sin(next.heading - this.view.heading), Math.cos(next.heading - this.view.heading));
+    this.goal = next;
+    this.followTime = followTime;
+    if (this.options.reducedMotion) {
+      this.view = { ...next };
+      for (const key of Object.keys(this.velocity) as (keyof WorldView)[]) this.velocity[key] = 0;
+      this.applyCamera();
+    }
     this.requestRender();
+  }
+
+  private flyTo(target: Partial<WorldView>) { this.setGoal(target, FOLLOW.flying); }
+
+  /** Moves `view` toward `goal` for dt seconds; whether it is still moving. */
+  private follow(dt: number): boolean {
+    let moving = false;
+    for (const key of ["x", "z", "tilt", "heading"] as const) {
+      [this.view[key], this.velocity[key]] = smoothDamp(this.view[key], this.goal[key], this.velocity[key], this.followTime, dt);
+      if (Math.abs(this.goal[key] - this.view[key]) > (key === "x" || key === "z" ? 0.05 : 0.0005)) moving = true;
+    }
+    // Zoom eases in log space, so every step feels the same size.
+    const [logDistance, logVelocity] = smoothDamp(Math.log(this.view.distance), Math.log(this.goal.distance), this.velocity.distance, this.followTime, dt);
+    this.view.distance = Math.exp(logDistance);
+    this.velocity.distance = logVelocity;
+    if (Math.abs(Math.log(this.goal.distance) - logDistance) > 0.0005) moving = true;
+    if (!moving) this.view = { ...this.goal };
+    return moving;
   }
 
   // ---------- rendering ----------
 
   private render = (now: number) => {
     this.frame = 0;
-    let moving = false;
-    if (this.fly) {
-      const t = clamp((now - this.fly.start) / this.fly.ms, 0, 1), e = ease(t);
-      const { from, to } = this.fly;
-      this.view = {
-        x: from.x + (to.x - from.x) * e, z: from.z + (to.z - from.z) * e,
-        tilt: from.tilt + (to.tilt - from.tilt) * e, heading: from.heading + (to.heading - from.heading) * e,
-        distance: Math.exp(Math.log(from.distance) + (Math.log(to.distance) - Math.log(from.distance)) * e),
-      };
-      if (t >= 1) this.fly = null; else moving = true;
-    }
-    if (this.inertia) {
-      const dt = Math.min(48, now - this.inertia.t);
-      this.inertia.t = now;
-      this.view.x += this.inertia.vx * dt;
-      this.view.z += this.inertia.vz * dt;
-      const friction = Math.pow(0.92, dt / 16);
-      this.inertia.vx *= friction;
-      this.inertia.vz *= friction;
-      if (Math.hypot(this.inertia.vx, this.inertia.vz) * 16 < this.view.distance * 0.0004) this.inertia = null; else moving = true;
-    }
+    const dt = this.lastStep ? Math.min(0.25, (now - this.lastStep) / 1000) : 1 / 60;
+    const moving = this.follow(dt);
+    this.lastStep = moving ? now : 0;
     this.applyCamera();
     this.renderer.render(this.scene, this.camera);
     this.placeAnchors();
@@ -788,35 +870,10 @@ export class CampusWorldScene {
     return bestIndex;
   }
 
-  private paint(index: number) {
-    const building = this.buildings[index];
-    if (!building) return;
-    const mode = index === this.selected ? 2 : index === this.hovered ? 1 : this.active.has(index) ? 3 : 0;
-    const look = mode ? EVENT_LOOK[mode] : null;
-    const wall = look ? this.accent.clone().offsetHSL(0, 0, look[0]) : building.wallColor;
-    const roof = look ? this.accent.clone().offsetHSL(0, 0, look[1]) : building.roofColor;
-    const glow = look ? look[2] : 0;
-    const positions = this.wallGeometry.attributes.position as BufferAttribute;
-    const walls = this.wallGeometry.attributes.color as BufferAttribute, wallGlow = this.wallGeometry.attributes.glow as BufferAttribute;
-    const roofs = this.roofGeometry.attributes.color as BufferAttribute, roofGlow = this.roofGeometry.attributes.glow as BufferAttribute;
-    for (let v = building.walls[0]; v < building.walls[0] + building.walls[1]; v++) {
-      const shade = positions.getY(v) === building.base ? WALL_FOOT_SHADE : 1;
-      walls.setXYZ(v, wall.r * shade, wall.g * shade, wall.b * shade);
-      wallGlow.setX(v, glow);
-    }
-    for (let v = building.roofs[0]; v < building.roofs[0] + building.roofs[1]; v++) {
-      roofs.setXYZ(v, roof.r, roof.g, roof.b);
-      roofGlow.setX(v, glow);
-    }
-    walls.needsUpdate = roofs.needsUpdate = wallGlow.needsUpdate = roofGlow.needsUpdate = true;
-  }
-
   private setHovered(index: number) {
     if (index === this.hovered) return;
-    const previous = this.hovered;
     this.hovered = index;
-    if (previous >= 0) this.paint(previous);
-    if (index >= 0) this.paint(index);
+    this.drawOutlines();
     this.options.canvas.style.cursor = index >= 0 ? "pointer" : "";
     this.requestRender();
   }
@@ -839,25 +896,21 @@ export class CampusWorldScene {
     this.on("pointerleave", event => { if (event.pointerType === "mouse" && !this.pointers.size) this.setHovered(-1); });
     this.on("wheel", event => this.wheel(event), { passive: false });
     this.on("keydown", event => this.key(event));
-    // Two fingers move the map; one scrolls the page past it.
-    this.on("touchmove", event => { if (event.touches.length >= 2 && event.cancelable) event.preventDefault(); }, { passive: false });
     const contextLost = (event: Event) => { event.preventDefault(); this.options.onContextLost(); };
     canvas.addEventListener("webglcontextlost", contextLost);
     this.cleanups.push(() => canvas.removeEventListener("webglcontextlost", contextLost));
   }
 
-  private stopMotion() {
-    this.fly = null;
-    this.inertia = null;
+  /** A new touch or click holds the camera where the goal is now, so it never jumps. */
+  private grab() {
+    this.followTime = FOLLOW.dragging;
   }
 
   private pointerDown(event: PointerEvent) {
     const touch = event.pointerType !== "mouse";
-    if (!touch) {
-      try { this.options.canvas.setPointerCapture(event.pointerId); } catch { /* a pointer the browser no longer tracks */ }
-    }
+    try { this.options.canvas.setPointerCapture(event.pointerId); } catch { /* a pointer the browser no longer tracks */ }
     this.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    this.stopMotion();
+    this.grab();
     if (this.pointers.size === 1) {
       const rotate = event.button === 2 || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey;
       this.gesture = { mode: rotate ? "rotate" : "pan", last: { x: event.clientX, y: event.clientY }, samples: [], touch };
@@ -880,30 +933,22 @@ export class CampusWorldScene {
     const gesture = this.gesture;
     if (!gesture) return;
     if (gesture.mode === "pan") {
-      // One finger belongs to the page; only a mouse drags the map.
-      if (gesture.touch) {
-        if (this.press?.moved) this.options.onGestureHint("touch");
-        return;
-      }
       const before = this.groundAt(gesture.last.x, gesture.last.y), after = this.groundAt(current.x, current.y);
       gesture.last = current;
       if (before && after) {
         let dx = before.x - after.x, dz = before.z - after.z;
         const length = Math.hypot(dx, dz), most = this.view.distance * 0.5;
         if (length > most) { dx *= most / length; dz *= most / length; }
-        this.view.x += dx;
-        this.view.z += dz;
+        this.setGoal({ x: this.goal.x + dx, z: this.goal.z + dz }, FOLLOW.dragging);
         gesture.samples.push({ t: performance.now(), dx, dz });
         if (gesture.samples.length > 6) gesture.samples.shift();
       }
     } else if (gesture.mode === "rotate") {
-      this.view.heading -= (current.x - gesture.last.x) * 0.006;
-      this.view.tilt -= (current.y - gesture.last.y) * 0.005;
+      this.setGoal({ heading: this.goal.heading - (current.x - gesture.last.x) * 0.006, tilt: this.goal.tilt - (current.y - gesture.last.y) * 0.005 }, FOLLOW.dragging);
       gesture.last = current;
     } else if (this.pointers.size === 2) {
       this.twoFingers(gesture);
     }
-    this.applyCamera();
     this.requestRender();
   }
 
@@ -924,14 +969,14 @@ export class CampusWorldScene {
       }
     }
     if (gesture.decided === "tilt") {
-      this.view.tilt -= (middle.y - previousMiddle.y) * 0.006;
+      this.setGoal({ tilt: this.goal.tilt - (middle.y - previousMiddle.y) * 0.006 }, FOLLOW.dragging);
     } else if (gesture.decided === "pinch") {
-      const before = this.groundAt(previousMiddle.x, previousMiddle.y);
-      if (previousSpread > 0 && spread > 0) this.view.distance *= previousSpread / spread;
-      this.view.heading += Math.atan2(Math.sin(angle - previousAngle), Math.cos(angle - previousAngle));
-      this.applyCamera();
-      const after = this.groundAt(middle.x, middle.y);
-      if (before && after) { this.view.x += before.x - after.x; this.view.z += before.z - after.z; }
+      // Pinch toward the fingers' midpoint, twist to turn, and the midpoint drags the map.
+      const before = this.groundAt(previousMiddle.x, previousMiddle.y), after = this.groundAt(middle.x, middle.y);
+      const ratio = previousSpread > 0 && spread > 0 ? previousSpread / spread : 1;
+      const target = { ...this.goal, heading: this.goal.heading + Math.atan2(Math.sin(angle - previousAngle), Math.cos(angle - previousAngle)) };
+      if (before && after) { target.x += before.x - after.x; target.z += before.z - after.z; }
+      this.setGoal(this.zoomedToward(target, ratio, after), FOLLOW.dragging);
     }
     gesture.a = { ...a };
     gesture.b = { ...b };
@@ -944,15 +989,19 @@ export class CampusWorldScene {
     if (press && press.id === event.pointerId && !press.moved && performance.now() - press.t < 500 && event.type === "pointerup") {
       const index = this.pick(event.clientX, event.clientY);
       this.options.onSelect(index >= 0 && this.active.has(index) ? this.placeOfBuilding.get(index) ?? null : null);
-    } else if (this.gesture?.mode === "pan" && !this.gesture.touch && !this.options.reducedMotion && this.pointers.size === 0) {
-      // A flick keeps the map gliding.
+    } else if (this.gesture?.mode === "pan" && this.pointers.size === 0) {
+      // A flick carries the map on, then it settles.
       const now = performance.now();
-      const recent = this.gesture.samples.filter(sample => now - sample.t < 90);
+      const recent = this.gesture.samples.filter(sample => now - sample.t < 100);
+      const carry = { x: 0, z: 0 };
       if (recent.length >= 2) {
-        const dt = Math.max(16, now - recent[0].t);
-        const vx = recent.reduce((sum, sample) => sum + sample.dx, 0) / dt, vz = recent.reduce((sum, sample) => sum + sample.dz, 0) / dt;
-        if (Math.hypot(vx, vz) * 16 > this.view.distance * 0.002) { this.inertia = { vx, vz, t: now }; this.requestRender(); }
+        const seconds = Math.max(0.016, (now - recent[0].t) / 1000);
+        carry.x = recent.reduce((sum, sample) => sum + sample.dx, 0) / seconds * FLICK_SECONDS;
+        carry.z = recent.reduce((sum, sample) => sum + sample.dz, 0) / seconds * FLICK_SECONDS;
       }
+      this.setGoal({ x: this.goal.x + carry.x, z: this.goal.z + carry.z }, FOLLOW.settling);
+    } else if (this.pointers.size === 0) {
+      this.setGoal({}, FOLLOW.settling);
     }
     this.press = null;
     if (this.pointers.size === 1) {
@@ -973,27 +1022,25 @@ export class CampusWorldScene {
     });
   }
 
-  /** Zoom needs Ctrl or ⌘ (or a trackpad pinch), so the page still scrolls past the map. */
+  /** The wheel and trackpad scroll zoom toward the pointer; a trackpad pinch (Ctrl + wheel) zooms faster. */
   private wheel(event: WheelEvent) {
-    if (!event.ctrlKey && !event.metaKey) {
-      this.options.onGestureHint("wheel");
-      return;
-    }
     event.preventDefault();
-    this.stopMotion();
-    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-    const before = this.groundAt(event.clientX, event.clientY);
-    this.view.distance *= Math.exp(delta * 0.012);
-    this.applyCamera();
-    const after = this.groundAt(event.clientX, event.clientY);
-    if (before && after) { this.view.x += before.x - after.x; this.view.z += before.z - after.z; }
-    this.applyCamera();
-    this.requestRender();
+    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
+    const ratio = Math.exp(clamp(delta, -200, 200) * (event.ctrlKey ? PINCH_WHEEL_ZOOM : WHEEL_ZOOM));
+    this.setGoal(this.zoomedToward(this.goal, ratio, this.groundAt(event.clientX, event.clientY)), FOLLOW.settling);
+  }
+
+  /** `view` with its distance scaled by `ratio`, moved so the ground point `anchor` stays under the same spot on screen. */
+  private zoomedToward(view: WorldView, ratio: number, anchor: { x: number; z: number } | null): WorldView {
+    const distance = clamp(view.distance * ratio, this.limits.minDistance, this.limits.maxDistance);
+    const applied = distance / view.distance;
+    if (!anchor) return { ...view, distance };
+    return { ...view, distance, x: anchor.x + (view.x - anchor.x) * applied, z: anchor.z + (view.z - anchor.z) * applied };
   }
 
   private key(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const { distance, heading, tilt, x, z } = this.view;
+    const { distance, heading, tilt, x, z } = this.goal;
     const step = distance * 0.12;
     const forwardX = -Math.sin(heading), forwardZ = -Math.cos(heading), rightX = Math.cos(heading), rightZ = -Math.sin(heading);
     const moves: Record<string, Partial<WorldView>> = {
@@ -1013,6 +1060,6 @@ export class CampusWorldScene {
     const move = moves[event.key] ?? moves[event.key.toLowerCase()];
     if (!move) return;
     event.preventDefault();
-    this.flyTo(move, 180);
+    this.setGoal(move, FOLLOW.settling);
   }
 }

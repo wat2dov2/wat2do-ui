@@ -204,9 +204,7 @@
       "zoomIn": "تكبير",
       "zoomOut": "تصغير",
       "faceNorth": "توجيه نحو الشمال",
-      "mapCredit": "© المساهمون في OpenStreetMap",
-      "scrollZoomHint": "اضغط Ctrl أو ⌘ مع التمرير لتكبير الخريطة",
-      "twoFingerHint": "استخدم إصبعين لتحريك الخريطة"
+      "mapCredit": "© المساهمون في OpenStreetMap"
     },
     "highlights": {
       "fresh": "جديد على Wat2Do",

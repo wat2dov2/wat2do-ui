@@ -164,9 +164,7 @@
       "zoomIn": "확대",
       "zoomOut": "축소",
       "faceNorth": "북쪽으로 보기",
-      "mapCredit": "© OpenStreetMap 기여자",
-      "scrollZoomHint": "Ctrl 또는 ⌘를 누른 채 스크롤하면 확대/축소됩니다",
-      "twoFingerHint": "두 손가락으로 지도를 움직이세요"
+      "mapCredit": "© OpenStreetMap 기여자"
     },
     "highlights": {
       "fresh": "Wat2Do 신규 이벤트",

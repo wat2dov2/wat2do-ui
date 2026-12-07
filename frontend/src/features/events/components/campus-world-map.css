@@ -17,8 +17,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  /* One finger scrolls the page past the map; two move it (the scene takes those). */
-  touch-action: pan-x pan-y;
+  /* Every touch on the map moves it: one finger pans, two pinch, twist and tilt. The page scrolls from outside it. */
+  touch-action: none;
   outline: none;
 }
 .campus-world-canvas:focus-visible {
@@ -96,29 +96,8 @@
   font-size: 0.625rem;
   line-height: 1rem;
 }
-.campus-world-hint {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 1rem;
-  background: rgb(0 0 0 / 0.45);
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-  text-align: center;
-  pointer-events: none;
-  animation: campus-world-hint var(--motion-base) ease-out;
-}
-@keyframes campus-world-hint {
-  from { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .campus-world-controls svg,
-  .campus-world-hint {
+  .campus-world-controls svg {
     transition: none;
-    animation: none;
   }
 }

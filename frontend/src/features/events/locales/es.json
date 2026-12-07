@@ -180,9 +180,7 @@
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
       "faceNorth": "Orientar al norte",
-      "mapCredit": "© colaboradores de OpenStreetMap",
-      "scrollZoomHint": "Mantén Ctrl o ⌘ y desplázate para hacer zoom",
-      "twoFingerHint": "Usa dos dedos para mover el mapa"
+      "mapCredit": "© colaboradores de OpenStreetMap"
     },
     "highlights": {
       "fresh": "Nuevo en Wat2Do",

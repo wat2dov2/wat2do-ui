@@ -13,8 +13,6 @@ import "./campus-world-map.css";
 
 /** The sun moves; the light follows it this often. */
 const SUN_UPDATE_MS = 60_000;
-/** How long "use two fingers" and "hold Ctrl" stay up after the gesture that needs them. */
-const GESTURE_HINT_MS = 1600;
 const ZOOM_STEP = 1.6;
 const NO_EVENTS: Event[] = [];
 const DEG = Math.PI / 180;
@@ -59,8 +57,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const sceneRef = useRef<CampusWorldScene | null>(null);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hint, setHint] = useState<"wheel" | "touch" | null>(null);
-  const hintTimer = useRef<number>(0);
 
   // The scene lives as long as its world; every callback it holds goes through refs or setters.
   useEffect(() => {
@@ -84,11 +80,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         onHeading: heading => {
           if (compassRef.current) compassRef.current.style.transform = `rotate(${heading}rad)`;
         },
-        onGestureHint: gesture => {
-          setHint(gesture);
-          window.clearTimeout(hintTimer.current);
-          hintTimer.current = window.setTimeout(() => setHint(null), GESTURE_HINT_MS);
-        },
         onContextLost: () => setSceneFailed(true),
       });
     } catch {
@@ -100,7 +91,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
     const sun = window.setInterval(() => scene.setTime(Date.now()), SUN_UPDATE_MS);
     return () => {
       window.clearInterval(sun);
-      window.clearTimeout(hintTimer.current);
       sceneRef.current = null;
       scene.dispose();
     };
@@ -162,7 +152,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         <Button variant="outline" size="icon" aria-label={t("events.views.faceNorth")} onClick={() => sceneRef.current?.faceNorth()}><Navigation2 ref={compassRef} /></Button>
       </div>
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
-      {hint ? <p className="campus-world-hint" role="status">{t(hint === "wheel" ? "events.views.scrollZoomHint" : "events.views.twoFingerHint")}</p> : null}
       <EventMapSelectionPanel heading={heading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} />
     </EventViewSurface>
   );
