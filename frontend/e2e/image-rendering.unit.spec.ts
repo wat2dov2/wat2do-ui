@@ -850,11 +850,11 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
   expect(fresh).not.toContain("events.going");
 });
 
-test("a start within a day shows its countdown only once the page has a clock, never in server HTML", () => {
+test("a start within 6 hours shows its countdown only once the page has a clock, never in server HTML", () => {
   const nowMs = Date.parse("2026-12-07T18:10:00Z");
   const props = { variant: "card", event: {
     id: 43, title: "Tonight", source_image_url: posterUrl, added_at: "2026-12-01T00:00:00Z",
-    occurrences: [{ dtstart_utc: "2026-12-08T04:30:00Z", dtend_utc: null }],
+    occurrences: [{ dtstart_utc: "2026-12-07T21:00:00Z", dtend_utc: null }],
   } };
   // Server render and hydration: the clock is null, so cached HTML never carries a stale countdown.
   expect(render(EventCardImage, props)).not.toContain("events.startsIn");
@@ -864,8 +864,8 @@ test("a start within a day shows its countdown only once the page has a clock, n
     expect(html).toContain("events.startsIn");
     expect(html).toContain("bg-warning");
     expect(html).toContain("absolute top-0 right-0");
-    // A start over a day away gets no countdown; an event on now shows Live instead.
-    const later = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T18:11:00Z", dtend_utc: null }] } };
+    // A start over 6 hours away gets no countdown; an event on now shows Live instead.
+    const later = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-08T00:11:00Z", dtend_utc: null }] } };
     expect(render(EventCardImage, later)).not.toContain("events.startsIn");
     const live = { ...props, event: { ...props.event, occurrences: [{ dtstart_utc: "2026-12-07T18:00:00Z", dtend_utc: "2026-12-07T20:00:00Z" }] } };
     const liveHtml = render(EventCardImage, live);

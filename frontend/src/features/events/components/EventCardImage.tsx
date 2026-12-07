@@ -43,7 +43,7 @@ interface EventCardImageProps {
 
 /**
  * Event poster with its corner badges: Notify me on (Subscribed) or new; live,
- * starts in (within a day) or past; and club.
+ * starts in (within 6 hours) or past; and club.
  *
  * Every surface that shows an event's artwork shows the same badges in the same
  * corners, so the grid card, the details drawer, and the event page all render

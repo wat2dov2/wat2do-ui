@@ -11,24 +11,24 @@ const event = (...sessions: Array<[string, string | null]>) => ({
   occurrences: sessions.map(([start, end]) => ({ dtstart_utc: start, dtend_utc: end })),
 });
 
-test("the countdown window is the control box's 24 hours", () => {
-  expect(controlBox.eventDiscovery.startsInWindowMs).toBe(24 * 60 * MINUTE_MS);
+test("the countdown window is the control box's 6 hours", () => {
+  expect(controlBox.eventDiscovery.startsInWindowMs).toBe(6 * 60 * MINUTE_MS);
 });
 
-test("a start within the next 24 hours counts down, whatever day it falls on", () => {
+test("a start within the next 6 hours counts down, across midnight too", () => {
   expect(minutesUntilSoonStart(event([at(110), at(230)]), NOW_MS)).toBe(110);
-  // 11:30 PM tonight in Toronto, already Dec 8 in UTC.
-  expect(minutesUntilSoonStart(event(["2026-12-08T04:30:00Z", null]), NOW_MS)).toBe(10 * 60 + 20);
-  // Past midnight: 12:30 AM tomorrow, and 1:00 PM tomorrow.
-  expect(minutesUntilSoonStart(event(["2026-12-08T05:30:00Z", null]), NOW_MS)).toBe(11 * 60 + 20);
-  expect(minutesUntilSoonStart(event(["2026-12-08T18:00:00Z", null]), NOW_MS)).toBe(23 * 60 + 50);
+  // 11:30 PM Toronto, 2 hours before a 1:30 AM start the next day.
+  const lateNight = Date.parse("2026-12-08T04:30:00Z");
+  expect(minutesUntilSoonStart(event(["2026-12-08T06:30:00Z", null]), lateNight)).toBe(120);
+  // Tonight's 11:30 PM start is over 6 hours away at 1:10 PM.
+  expect(minutesUntilSoonStart(event(["2026-12-08T04:30:00Z", null]), NOW_MS)).toBeNull();
 });
 
-test("23h59m away shows, exactly 24h shows, 24h01m away does not", () => {
-  expect(minutesUntilSoonStart(event([at(23 * 60 + 59), null]), NOW_MS)).toBe(23 * 60 + 59);
-  expect(minutesUntilSoonStart(event([at(24 * 60), null]), NOW_MS)).toBe(24 * 60);
-  expect(minutesUntilSoonStart(event([at(24 * 60 + 1), null]), NOW_MS)).toBeNull();
-  expect(minutesUntilSoonStart(event(["2026-12-09T05:30:00Z", null]), NOW_MS)).toBeNull();
+test("5h59m away shows, exactly 6h shows, 6h01m away does not", () => {
+  expect(minutesUntilSoonStart(event([at(5 * 60 + 59), null]), NOW_MS)).toBe(5 * 60 + 59);
+  expect(minutesUntilSoonStart(event([at(6 * 60), null]), NOW_MS)).toBe(6 * 60);
+  expect(minutesUntilSoonStart(event([at(6 * 60 + 1), null]), NOW_MS)).toBeNull();
+  expect(minutesUntilSoonStart(event([at(23 * 60), null]), NOW_MS)).toBeNull();
 });
 
 test("a start seconds away still reads one minute", () => {
@@ -60,8 +60,7 @@ test("the badge's time is compact: minutes under an hour, else whole hours round
   expect(formatStartsIn(60, "en")).toBe("1h");
   expect(formatStartsIn(135, "en")).toBe("2h");
   expect(formatStartsIn(179, "en")).toBe("2h");
-  expect(formatStartsIn(620, "en")).toBe("10h");
-  expect(formatStartsIn(23 * 60 + 59, "en")).toBe("23h");
+  expect(formatStartsIn(5 * 60 + 59, "en")).toBe("5h");
   // French joins number and unit with a no-break space (which one depends on the ICU version).
   expect(formatStartsIn(45, "fr").replace(/\s/gu, " ")).toBe("45 min");
   expect(formatStartsIn(135, "ru")).toBe("2 ч");
