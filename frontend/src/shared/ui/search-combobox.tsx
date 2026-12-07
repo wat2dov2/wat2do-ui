@@ -41,6 +41,10 @@ export interface SearchComboboxProps<T> {
   isPlaceholder?: boolean;
   /** Wrap the trigger label (e.g. with a highlighter). Defaults to a plain truncating span. */
   renderTriggerLabel?: (label: string) => ReactNode;
+  /** Shown before the trigger label, such as the selected item's icon. */
+  triggerIcon?: ReactNode;
+  /** Shown before each result's label, such as the item's icon. */
+  renderItemIcon?: (item: T) => ReactNode;
   variant?: SearchComboboxVariant;
   align?: "start" | "center" | "end";
   id?: string;
@@ -51,7 +55,7 @@ export interface SearchComboboxProps<T> {
 }
 
 const VARIANT_TRIGGER_STYLES: Record<SearchComboboxVariant, string> = {
-  nav: "flex h-8 min-w-0 items-center gap-1 overflow-hidden rounded-xl bg-transparent px-3 text-sm text-foreground transition-colors hover:bg-surface-hover",
+  nav: "flex h-8 min-w-0 items-center gap-1.5 overflow-hidden rounded-xl bg-transparent px-3 text-sm text-foreground transition-colors hover:bg-surface-hover",
   field: cn(
     OUTLINE_CONTROL_STYLES,
     "flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-base transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-muted disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
@@ -79,6 +83,8 @@ export function SearchCombobox<T>({
   allOption,
   isPlaceholder = false,
   renderTriggerLabel,
+  triggerIcon,
+  renderItemIcon,
   variant = "field",
   align = "start",
   id,
@@ -222,6 +228,7 @@ export function SearchCombobox<T>({
           {...triggerPressHandlers}
           onKeyDown={handleTriggerKeyDown}
         >
+          {triggerIcon}
           {labelNode}
         </button>
       </PopoverAnchor>
@@ -294,6 +301,7 @@ export function SearchCombobox<T>({
                       selected ? "opacity-100" : "opacity-0",
                     )}
                   />
+                  {renderItemIcon?.(item)}
                   <span className="truncate">{getLabel(item)}</span>
                 </button>
               );
