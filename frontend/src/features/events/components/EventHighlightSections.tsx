@@ -85,14 +85,11 @@ function FeaturedRow({ events, onEventClick }: FeaturedRowProps) {
 }
 
 /**
- * The topic rows under the new row, top to bottom, each titled with the quick
- * filter that finds the same events: Networking events, Competitions, Free food.
+ * The topic rows under the new row, each titled with the quick filter that
+ * finds the same events. Tony 12-07 removed all three (Networking events,
+ * Competitions, Free food); their quick filters stay.
  */
-const TOPIC_ROWS = [
-  { key: "career", labelKey: "filters.employersOnCampus" },
-  { key: "competition", labelKey: "filters.competitions" },
-  { key: "food", labelKey: "filters.freeFoodOnCampus" },
-] as const satisfies ReadonlyArray<{ key: keyof EventHighlights; labelKey: string }>;
+const TOPIC_ROWS: ReadonlyArray<{ key: "career" | "competition" | "food"; labelKey: string }> = [];
 
 /**
  * What the events page shows above its search and grid, top to bottom: the
