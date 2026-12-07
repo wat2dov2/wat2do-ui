@@ -94,9 +94,9 @@ const PALETTE = {
  * surface's `--campus-accent`: edges [pixels wide, lightness shift] at rest,
  * hovered and picked, over a faint halo on the ground.
  */
-const OUTLINE = { rest: [3, 0], hover: [5, 0.1], selected: [7.5, -0.12] } as const;
+const OUTLINE = { rest: [1.25, 0], hover: [2, 0.1], selected: [2.5, -0.12] } as const;
 const HALO_METRES = 5;
-const HALO_OPACITY = 0.22;
+const HALO_OPACITY = 0.12;
 /** Edge lines stand this far outside a building's walls and above its roof, so its own faces never hide them. */
 const OUTLINE_OFFSET_METRES = 0.35;
 /** A wall corner turning more than this gets an upright edge. */
@@ -592,7 +592,7 @@ export class CampusWorldScene {
   // ---------- event buildings ----------
 
   private outline([width, lightness]: readonly [number, number]): LineSegments2 {
-    const material = new LineMaterial({ color: this.accent.clone().offsetHSL(0, 0, lightness), linewidth: width });
+    const material = new LineMaterial({ color: this.accent.clone().offsetHSL(0, 0, lightness), linewidth: width, alphaToCoverage: true });
     const line = new LineSegments2(new LineSegmentsGeometry(), material);
     line.renderOrder = 22;
     line.frustumCulled = false;
