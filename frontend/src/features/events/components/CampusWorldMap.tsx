@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Minus, Navigation2, Plus } from "lucide-react";
-import { EventMapMarker, EventMapSelectionPanel, useGoingEventIds } from "@/features/events/components/EventMapSelection";
+import { EventMapSelectionPanel, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
 import { CampusWorldScene } from "@/features/events/lib/campusWorldScene";
@@ -145,14 +145,14 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
       <div ref={surfaceRef} className="campus-world">
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
-          {[...places.values()].map(place => {
-            const placed = byPlace?.get(place.id);
-            if (placed) {
-              return <div key={place.id} className="campus-world-anchor" data-campus-anchor={place.id} data-anchor-kind="marker" hidden>
-                <EventMapMarker events={placed} goingIds={goingIds} label={t("events.views.clusterAt", { count: placed.length, location: place.name })} onSelect={() => selectPlace(place.id)} />
-              </div>;
-            }
-            return place.label ? <div key={place.id} className="campus-world-label" data-campus-anchor={place.id} data-anchor-kind="label" aria-hidden hidden>{place.label}</div> : null;
+          {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar. */}
+          {[...(byPlace ?? [])].map(([placeId, placed]) => {
+            const place = places.get(placeId);
+            if (!place) return null;
+            return <Button key={placeId} activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={placeId} hidden aria-label={t("events.views.clusterAt", { count: placed.length, location: place.name })} onClick={() => selectPlace(placeId)}>
+              <span data-detail="near">{`${place.title} (${placed.length})`}</span>
+              <span data-detail="far">{`${place.short} (${placed.length})`}</span>
+            </Button>;
           })}
         </div>
       </div>

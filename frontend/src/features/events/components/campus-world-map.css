@@ -1,6 +1,9 @@
 /* The 3D campus map: a sky the scene colours by the sun, the canvas, and the
    pins and labels it moves over their buildings. */
 .campus-world {
+  /* The colour of buildings holding events, matching the scene's accent. */
+  --campus-accent: #ff6b1a;
+  --campus-accent-deep: #b93a06;
   position: absolute;
   inset: 0;
   /* Its own stacking context, so pins (ordered by distance) stay under the map's buttons and panel. */
@@ -26,27 +29,44 @@
   inset: 0;
   pointer-events: none;
 }
-.campus-world-anchor,
-.campus-world-label {
+/* A building with events is named by bare text over the map, outlined in the
+   opposite colour so it reads over any roof or lawn; the picked one takes the accent. */
+.campus-world-pin[data-slot="button"] {
   position: absolute;
   top: 0;
   left: 0;
-  will-change: transform;
-}
-.campus-world-anchor {
-  pointer-events: auto;
-  transform-origin: 50% 100%;
-}
-/* Building names are bare text, outlined in the opposite colour so they read over any roof or lawn. */
-.campus-world-label {
+  height: auto;
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   color: var(--background);
   -webkit-text-stroke: 4px var(--foreground);
   paint-order: stroke fill;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.01em;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  line-height: 1.2;
   white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+.campus-world-pin[data-slot="button"]:is(:hover, :focus-visible, [data-selected="true"]) {
+  color: #fff;
+  -webkit-text-stroke-color: var(--campus-accent-deep);
+  background: none;
+  outline: none;
+}
+.campus-world-pin[data-slot="button"][data-selected="true"] {
+  font-size: 0.9375rem;
+}
+/* Full names up close; short codes further out, except the picked building, always named in full. */
+.campus-world-overlay[data-detail="near"] .campus-world-pin > [data-detail="far"],
+.campus-world-overlay:not([data-detail="near"]) .campus-world-pin:not([data-selected="true"]) > [data-detail="near"],
+.campus-world-pin[data-selected="true"] > [data-detail="far"] {
+  display: none;
 }
 .campus-world-controls {
   position: absolute;

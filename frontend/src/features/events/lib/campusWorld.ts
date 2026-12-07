@@ -30,9 +30,11 @@ export interface CampusWorldAsset {
 /** A place events can be pinned to: a campus building with a code, or a landmark such as a lake. */
 export interface CampusPlace {
   id: string;
+  /** Its full name as OpenStreetMap gives it, such as "Student Life Centre (SLC)". */
   name: string;
-  /** The short name the map writes over it, when it is a labelled landmark. */
-  label?: string;
+  /** What its pin says up close ("Student Life Centre") and from afar ("SLC"). */
+  title: string;
+  short: string;
   /** Where its pin stands: the outline's centre and its roof height, in metres. */
   x: number;
   z: number;
@@ -60,10 +62,11 @@ export function campusPlaces(world: CampusWorldAsset): Map<string, CampusPlace> 
     const outline = worldRing(building.o);
     const x = outline.reduce((sum, point) => sum + point[0], 0) / outline.length;
     const z = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
-    places.set(building.id, { id: building.id, name: building.n ?? building.id, label: building.l, x, z, top: building.h, building: index, outline });
+    const name = building.n ?? building.id;
+    places.set(building.id, { id: building.id, name, title: name.replace(/\s*\([^)]*\)\s*$/, "") || name, short: building.l ?? building.id, x, z, top: building.h, building: index, outline });
   });
   for (const point of world.p) {
-    places.set(point.id, { id: point.id, name: point.n, x: point.x * WORLD_STEP_METRES, z: point.z * WORLD_STEP_METRES, top: point.h, building: -1, outline: [] });
+    places.set(point.id, { id: point.id, name: point.n, title: point.n, short: point.n, x: point.x * WORLD_STEP_METRES, z: point.z * WORLD_STEP_METRES, top: point.h, building: -1, outline: [] });
   }
   return places;
 }

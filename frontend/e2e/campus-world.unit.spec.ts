@@ -57,7 +57,7 @@ test("a location names its building by code (as its own word, in capitals) or by
 test("a geocoded point joins the building it falls in, else the nearest one within the snap distance", () => {
   const places = campusPlaces(WORLD);
   expect([...places.keys()]).toEqual(["DC", "MC", "SLC", "LAKE"]);
-  expect(places.get("MC")).toMatchObject({ name: "Mathematics & Computer (MC)", label: "MC", x: 100, z: 0, top: 22, building: 1 });
+  expect(places.get("MC")).toMatchObject({ name: "Mathematics & Computer (MC)", title: "Mathematics & Computer", short: "MC", x: 100, z: 0, top: 22, building: 1 });
   expect(places.get("LAKE")).toMatchObject({ x: -300, z: 0, building: -1 });
   expect(placeAtPoint([2, 3], places.values(), 30)).toBe("DC");
   expect(placeAtPoint([125, 0], places.values(), 30)).toBe("MC");
