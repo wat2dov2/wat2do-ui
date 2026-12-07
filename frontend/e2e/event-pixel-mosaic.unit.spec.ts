@@ -84,8 +84,8 @@ function loadMosaic(width = 240, height = 120) {
     image,
     engine: exports,
     atlas,
-    start: (animate: boolean, logoRegion?: () => { left: number; top: number; width: number; height: number }) =>
-      exports.startEventPixelMosaic(canvas, atlas, { tileSize: 24, gutter: 1, swapsPerSecond: 0.1 }, animate, {
+    start: (animate: boolean, logoRegion?: () => { left: number; top: number; width: number; height: number }, fullColour = false) =>
+      exports.startEventPixelMosaic(canvas, atlas, { tileSize: 24, gutter: 1, swapsPerSecond: 0.1, fullColour }, animate, {
         posters: manifest.posters,
         logoMask: manifest.logoMask,
         logoColours: manifest.logoColours,
@@ -165,6 +165,36 @@ test("logo cells are untouched posters whose own colour matches the logo, the re
     const poster = manifest.posters[(draw.sy / manifest.tilePixels) * manifest.columns + draw.sx / manifest.tilePixels];
     expect(near(poster)).toBe(true);
   }
+});
+
+test("a full-colour mosaic fades its other squares in their own colours, and draws the logo in chunky half-grid squares", () => {
+  const mosaic = loadMosaic(480, 480);
+  mosaic.start(false, () => ({ left: 0, top: 0, width: 480, height: 480 }), true);
+  const squares = mosaic.draws.filter((draw) => draw.pixels === manifest.tilePixels);
+  // No greyscale copy: every square comes from the posters themselves.
+  expect(squares.every((draw) => draw.source === mosaic.image)).toBe(true);
+  const logo = squares.filter((draw) => draw.alpha === 1);
+  const faded = squares.filter((draw) => draw.alpha < 1);
+  expect(logo.length).toBeGreaterThan(100);
+  expect(faded.length).toBeGreaterThan(0);
+  expect(faded.every((draw) => draw.alpha > 0 && draw.alpha < 0.5)).toBe(true);
+  // 24 px grid squares split 2 a side: 12 CSS px logo squares (Tony 2026-12-07: "make the squares bigger"), 24 at 2x less the gutter.
+  expect(logo.every((draw) => draw.size > 20 && draw.size < 24)).toBe(true);
+});
+
+test("the background's posters are spread evenly down the grid, never the unused ones all at the top", () => {
+  const mosaic = loadMosaic(480, 960);
+  mosaic.start(false, () => ({ left: 0, top: 240, width: 480, height: 480 }), true);
+  const lightness = (draw: Draw) => {
+    const hex = manifest.posters[(draw.sy / manifest.tilePixels) * manifest.columns + draw.sx / manifest.tilePixels].colour;
+    const [r, g, b] = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  };
+  const background = mosaic.draws.filter((draw) => draw.pixels === manifest.tilePixels && draw.alpha < 1 && draw.size > 40);
+  const mean = (draws: Draw[]) => draws.reduce((sum, draw) => sum + lightness(draw), 0) / draws.length;
+  const top = background.filter((draw) => draw.y < 480);
+  const bottom = background.filter((draw) => draw.y >= 1440);
+  expect(Math.abs(mean(top) - mean(bottom))).toBeLessThan(0.15);
 });
 
 test("the mosaic keeps changing a few scattered squares at a time, each with a quick crossfade, and pauses off screen", () => {
