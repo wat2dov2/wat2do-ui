@@ -35,7 +35,6 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { clampView, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
-import { sunPosition } from "@/features/events/lib/sunPosition";
 
 export interface CampusWorldSceneOptions {
   canvas: HTMLCanvasElement;
@@ -49,6 +48,8 @@ export interface CampusWorldSceneOptions {
   /** Average frame time, while moving, above which the scene lowers its quality. */
   slowFrameMs: number;
   reducedMotion: boolean;
+  /** The site's theme: a bright day in light, night in dark. */
+  dark: boolean;
   /** A tap on a building with events (its place id), or on anything else (null). */
   onSelect: (placeId: string | null) => void;
   /** The camera's heading, for the compass (radians, 0 faces north). */
@@ -96,6 +97,9 @@ const PALETTE = {
  */
 const OUTLINE = { rest: [1.25, 0], hover: [2, 0.1], selected: [2.5, -0.12] } as const;
 const HALO_METRES = 5;
+/** Where the light comes from in each theme: altitude above the horizon, azimuth from south toward west (radians). */
+const DAY_SUN = { altitude: 45 * DEG, azimuth: 0.5 };
+const NIGHT_SUN = { altitude: -12 * DEG, azimuth: 0.5 };
 const HALO_OPACITY = 0.12;
 /** Edge lines stand this far outside a building's walls and above its roof, so its own faces never hide them. */
 const OUTLINE_OFFSET_METRES = 0.35;
@@ -331,7 +335,7 @@ export class CampusWorldScene {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(options.surface);
     this.resize();
-    this.setTime(Date.now());
+    this.setTheme(options.dark);
   }
 
   /** The buildings of these places are outlined and tappable. */
@@ -369,10 +373,9 @@ export class CampusWorldScene {
     this.applyViewOffset();
   }
 
-  /** Lights the campus as the sun (or moon) stands at this moment. */
-  setTime(timeMs: number) {
-    const [latitude, longitude] = this.options.world.origin;
-    const sun = sunPosition(timeMs, latitude, longitude);
+  /** Lights the campus for the site's theme: a clear afternoon sun in light, moonlit night in dark. */
+  setTheme(dark: boolean) {
+    const sun = dark ? NIGHT_SUN : DAY_SUN;
     const altitude = sun.altitude / DEG;
     const day = smooth(1, 14, altitude);
     const up = smooth(-7, 0.5, altitude);

@@ -32,8 +32,9 @@ type PageHeaderProps = Omit<React.ComponentProps<"header">, "title"> & {
   variant?: "default" | "listing"
   /**
    * A listing header whose last row (the filter bar) floats over the content
-   * below: the backdrop stops above that row, the content rises under it, and
-   * only the header's own controls take pointer input.
+   * below: the backdrop stops above that row, the content rises under it, the
+   * row keeps clear of the content's rounded edges, and only the header's own
+   * controls take pointer input.
    */
   overlaysContent?: boolean
 }
@@ -143,7 +144,7 @@ function PageHeader({
       data-overlays-content={overlaysContent || undefined}
       className={cn(
         variant === "listing" && "sticky top-0 z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
-        variant === "listing" && overlaysContent && "pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto",
+        variant === "listing" && overlaysContent && "pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3",
         className,
       )}
       {...props}

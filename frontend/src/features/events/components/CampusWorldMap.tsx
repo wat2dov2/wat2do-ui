@@ -7,12 +7,11 @@ import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
 import { CampusWorldScene } from "@/features/events/lib/campusWorldScene";
 import { controlBox } from "@/shared/config/controlBox";
 import { useMobileClickActivation } from "@/shared/hooks/useMouseDownPress";
+import { useDarkMode } from "@/shared/hooks/useDarkMode";
 import { Button } from "@/shared/ui/button";
 import type { Event } from "@/shared/types";
 import "./campus-world-map.css";
 
-/** The sun moves; the light follows it this often. */
-const SUN_UPDATE_MS = 60_000;
 const ZOOM_STEP = 1.6;
 const NO_EVENTS: Event[] = [];
 const DEG = Math.PI / 180;
@@ -48,6 +47,8 @@ export function CampusWorldMap({ events, school, onEventClick, fallback }: {
 function CampusWorld({ events, school, onEventClick, fallback }: Parameters<typeof CampusWorldMap>[0]) {
   const { t } = useTranslation();
   const mobile = useMobileClickActivation();
+  const { isDarkMode } = useDarkMode();
+  const darkRef = useRef(isDarkMode);
   const goingIds = useGoingEventIds();
   const { world, places, byPlace, failed } = useCampusWorld(school, events);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -57,6 +58,13 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const sceneRef = useRef<CampusWorldScene | null>(null);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // The scene is lit for the site's theme: it starts in the current one (declared first, so the ref is
+  // current when the scene below is made) and follows every switch.
+  useEffect(() => {
+    darkRef.current = isDarkMode;
+    sceneRef.current?.setTheme(isDarkMode);
+  }, [isDarkMode]);
 
   // The scene lives as long as its world; every callback it holds goes through refs or setters.
   useEffect(() => {
@@ -73,6 +81,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         limits: { minDistance: settings.min_distance_metres, maxDistance: settings.max_distance_metres, maxTilt: settings.max_tilt_degrees * DEG },
         slowFrameMs: settings.slow_frame_ms,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        dark: darkRef.current,
         onSelect: placeId => {
           setSelectedId(placeId);
           if (placeId) sceneRef.current?.select(placeId, true);
@@ -88,9 +97,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
       return;
     }
     sceneRef.current = scene;
-    const sun = window.setInterval(() => scene.setTime(Date.now()), SUN_UPDATE_MS);
     return () => {
-      window.clearInterval(sun);
       sceneRef.current = null;
       scene.dispose();
     };
