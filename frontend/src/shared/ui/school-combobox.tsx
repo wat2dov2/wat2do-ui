@@ -5,7 +5,8 @@ import {
   type SearchComboboxVariant,
 } from "@/shared/ui/search-combobox";
 import { Highlighter } from "@/shared/ui/highlighter";
-import { DEFAULT_SCHOOL } from "@/shared/constants/schools";
+import { SchoolIcon } from "@/shared/ui/school-icon";
+import { DEFAULT_SCHOOL, resolveSchool } from "@/shared/constants/schools";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 
@@ -36,6 +37,10 @@ export function SchoolCombobox({
 }: SchoolComboboxProps) {
   const { t } = useTranslation();
   const { schools, getSchoolName } = useSchoolDirectory();
+
+  // The trigger names the chosen school, or the default school when nothing is
+  // chosen and there is no placeholder; only a named school gets its mark.
+  const displaySchool = value || (placeholder ? null : DEFAULT_SCHOOL);
 
   const displayValue = useMemo(() => {
     if (value) return getSchoolName(value);
@@ -73,6 +78,10 @@ export function SchoolCombobox({
       displayValue={displayValue}
       isPlaceholder={!value && Boolean(placeholder)}
       renderTriggerLabel={renderTriggerLabel}
+      triggerIcon={displaySchool ? <SchoolIcon school={resolveSchool(displaySchool)} /> : undefined}
+      renderItemIcon={(school) => <SchoolIcon school={school.slug} />}
+      // Each row starts with its crest; the selected school is marked by its highlight alone.
+      showSelectedCheck={false}
       variant={variant}
       align={align}
       id={id}
