@@ -280,7 +280,11 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
         .map(str::to_owned);
     Ok(Profile {
         name,
-        picture_url: image.filter(|picture| !picture.contains(DEFAULT_PICTURE)),
+        // A profile with no picture renders an empty og:image (seen 2026-12): no picture,
+        // not one to copy, or its handle would be read again every few hours.
+        picture_url: image
+            .map(|picture| picture.trim().to_owned())
+            .filter(|picture| !picture.is_empty() && !picture.contains(DEFAULT_PICTURE)),
     })
 }
 
@@ -543,6 +547,20 @@ mod tests {
             )
             .unwrap(),
             Profile::default()
+        );
+        assert_eq!(
+            rendered_profile(
+                &page(
+                    "Michigan Visuals (@michiganvisuals) • Instagram photos and videos",
+                    ""
+                ),
+                "michiganvisuals"
+            )
+            .unwrap(),
+            Profile {
+                name: Some("Michigan Visuals".into()),
+                picture_url: None
+            }
         );
         assert_eq!(
             rendered_profile("<title>Profile isn't available • Instagram</title>", "gone").unwrap(),
