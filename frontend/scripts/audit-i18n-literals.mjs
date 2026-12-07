@@ -289,6 +289,30 @@ for (const folder of localesFolders) {
   }
 }
 
+// Campus season chips (e.g. "Winter holidays") take their labels from the
+// schools API, which serves backend/controlbox/event_discovery.json as is.
+// The frontend falls back to English for a missing language, so every season
+// must carry a label for every supported language.
+const eventDiscoveryPath = path.resolve(frontendRoot, "..", "backend", "controlbox", "event_discovery.json");
+try {
+  const definitions = JSON.parse(fs.readFileSync(eventDiscoveryPath, "utf8")).campus_seasons.definitions;
+  for (const [seasonId, definition] of Object.entries(definitions)) {
+    const labels = definition.labels ?? {};
+    for (const language of supportedLanguageCodes) {
+      if (typeof labels[language] !== "string" || labels[language].trim() === "") {
+        findings.push(`Missing campus season label in ${language} (backend/controlbox/event_discovery.json): "${seasonId}"`);
+      }
+    }
+    for (const language of Object.keys(labels)) {
+      if (!supportedLanguageCodes.includes(language)) {
+        findings.push(`Unexpected campus season label language ${language} (backend/controlbox/event_discovery.json): "${seasonId}"`);
+      }
+    }
+  }
+} catch (err) {
+  findings.push(`Failed to read campus season labels: backend/controlbox/event_discovery.json (${err.message})`);
+}
+
 const globalEnKeys = new Set(getFlattenedEntries(globalEnBundle).keys());
 
 function scanFile(filePath) {

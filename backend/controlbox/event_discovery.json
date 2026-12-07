@@ -284,21 +284,75 @@
       "thanksgiving": {
         "labels": {
           "en": "Thanksgiving",
-          "fr": "Action de grâce"
+          "fr": "Action de grâce",
+          "es": "Acción de Gracias",
+          "zh": "感恩节",
+          "pa-Guru": "ਥੈਂਕਸਗਿਵਿੰਗ",
+          "ar": "عيد الشكر",
+          "hi": "थैंक्सगिविंग",
+          "fil": "Araw ng Pasasalamat",
+          "yue-Hant": "感恩節",
+          "it": "Festa del Ringraziamento",
+          "de": "Erntedankfest",
+          "ur": "یوم تشکر",
+          "pt": "Ação de Graças",
+          "ru": "День благодарения",
+          "ta": "நன்றி தெரிவிக்கும் நாள்",
+          "vi": "Lễ Tạ ơn",
+          "fa": "روز شکرگزاری",
+          "gu": "થેંક્સગિવિંગ",
+          "pl": "Święto Dziękczynienia",
+          "ko": "추수감사절"
         },
         "instructions": "Thanksgiving and Friendsgiving celebrations in the school-specific display window."
       },
       "halloween": {
         "labels": {
           "en": "Halloween",
-          "fr": "Halloween"
+          "fr": "Halloween",
+          "es": "Halloween",
+          "zh": "万圣节",
+          "pa-Guru": "ਹੈਲੋਵੀਨ",
+          "ar": "الهالوين",
+          "hi": "हैलोवीन",
+          "fil": "Halloween",
+          "yue-Hant": "萬聖節",
+          "it": "Halloween",
+          "de": "Halloween",
+          "ur": "ہالووین",
+          "pt": "Halloween",
+          "ru": "Хэллоуин",
+          "ta": "ஹாலோவீன்",
+          "vi": "Halloween",
+          "fa": "هالووین",
+          "gu": "હેલોવીન",
+          "pl": "Halloween",
+          "ko": "핼러윈"
         },
         "instructions": "Halloween celebrations in the school-specific display window."
       },
       "winter_holidays": {
         "labels": {
           "en": "Winter holidays",
-          "fr": "Fêtes de fin d’année"
+          "fr": "Fêtes de fin d’année",
+          "es": "Fiestas de fin de año",
+          "zh": "冬季节庆",
+          "pa-Guru": "ਸਰਦੀਆਂ ਦੇ ਤਿਉਹਾਰ",
+          "ar": "أعياد نهاية العام",
+          "hi": "सर्दियों के त्योहार",
+          "fil": "Kapaskuhan",
+          "yue-Hant": "冬季節慶",
+          "it": "Festività di fine anno",
+          "de": "Winterfeiertage",
+          "ur": "سردیوں کے تہوار",
+          "pt": "Festas de fim de ano",
+          "ru": "Зимние праздники",
+          "ta": "குளிர்காலப் பண்டிகைகள்",
+          "vi": "Lễ hội cuối năm",
+          "fa": "جشن‌های زمستانی",
+          "gu": "શિયાળાના તહેવારો",
+          "pl": "Okres świąteczny",
+          "ko": "연말 행사"
         },
         "instructions": "Winter holiday celebrations in the school-specific display window."
       }
