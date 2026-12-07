@@ -55,7 +55,13 @@
     "scanCount_one": "{{count}} scan",
     "scanCount_many": "{{count}} scans",
     "totalScanCount_one": "{{count}} scan total",
-    "totalScanCount_many": "{{count}} scans totaux"
+    "totalScanCount_many": "{{count}} scans totaux",
+    "resizeHandles": {
+      "nw": "Redimensionner depuis le coin supérieur gauche",
+      "ne": "Redimensionner depuis le coin supérieur droit",
+      "sw": "Redimensionner depuis le coin inférieur gauche",
+      "se": "Redimensionner depuis le coin inférieur droit"
+    }
   },
   "marketing": {
     "title": "Marketing",

@@ -105,7 +105,9 @@
       "similarTitle": "کیا یہ آپ کا کلب ہے؟",
       "similarDescription": "{{club}} پہلے سے Wat2Do پر ہے۔ اگر یہی وہ کلب ہے جو آپ کا مطلب ہے تو اس کا صفحہ کھولیں تاکہ اس کا دعویٰ کریں یا اس کی ٹیم میں شامل ہوں۔",
       "differentClub": "یہ ایک مختلف کلب ہے"
-    }
+    },
+    "resultsLabel": "{{count}} تنظیمیں ملیں",
+    "cardLabel": "تنظیم: {{name}}"
   },
   "inviteLanding": {
     "validating": "دعوتی لنک کی تصدیق کی جا رہی ہے...",

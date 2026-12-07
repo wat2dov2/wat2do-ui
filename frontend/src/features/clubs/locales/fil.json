@@ -105,7 +105,9 @@
       "similarTitle": "Ito ba ang club mo?",
       "similarDescription": "Nasa Wat2Do na ang {{club}}. Kung ito ang club na tinutukoy mo, buksan ang page nito para i-claim ito o sumali sa team nito.",
       "differentClub": "Ibang club ito"
-    }
+    },
+    "resultsLabel": "{{count}} organisasyon ang nahanap",
+    "cardLabel": "Organisasyon: {{name}}"
   },
   "inviteLanding": {
     "validating": "Vini-validate ang link ng imbitasyon...",

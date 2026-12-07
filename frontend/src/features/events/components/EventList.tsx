@@ -197,7 +197,7 @@ export function EventList({
   }
 
   return (
-    <div className="space-y-5" role="list" aria-label={`${totalCount ?? events.length} events found`}>
+    <div className="space-y-5" role="list" aria-label={t("events.resultsLabel", { count: totalCount ?? events.length })}>
       {groupByDateSections ? (
         visibleDateSectionGroups.map((group) => {
           const label = sectionLabel(group.section);

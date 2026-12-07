@@ -61,7 +61,8 @@
       "matched": "Naka-match ka sa {{count}} na mga kaganapan ngayong linggo.",
       "strongestVibe": "Ang pinakamalakas mong vibe: {{vibe}}.",
       "bestNight": "Mukhang Huwebes ng gabi ang pinakamagandang gabi mo para lumabas.",
-      "fallback": "Ang iyong unang campus feed ay handa na."
+      "fallback": "Ang iyong unang campus feed ay handa na.",
+      "vibeAndMore": "{{vibes}} at iba pa"
     },
     "buildWeek": {
       "title": "Ginawa namin ang iyong unang Wat2Do na linggo",
@@ -118,6 +119,46 @@
       "clubs": "Mga club na maaaring magustuhan mo",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 araw na natitira"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Kaibigan",
+        "clubExec": "Opisyal ng organisasyon",
+        "orientation": "Oryentasyon",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Paghahanap",
+        "poster": "Poster",
+        "other": "Iba pa"
+      },
+      "interests": {
+        "freeFood": "Libreng pagkain",
+        "meetPeople": "Makakilala ng tao",
+        "careerEvents": "Mga career event",
+        "tech": "Teknolohiya",
+        "arts": "Sining",
+        "culture": "Kultura",
+        "sports": "Palakasan",
+        "studySessions": "Pag-aaral nang sama-sama",
+        "volunteering": "Pagboboluntaryo",
+        "parties": "Mga party",
+        "chillSocials": "Chill na hangout",
+        "somethingRandom": "Kahit ano"
+      },
+      "availability": {
+        "tonight": "Mamayang gabi",
+        "weekdaysAfterClass": "Mga weekday pagkatapos ng klase",
+        "weekends": "Mga weekend",
+        "lunchBreaks": "Oras ng tanghalian",
+        "evenings": "Mga gabi",
+        "flexible": "Flexible ako"
+      },
+      "social": {
+        "solo": "Mag-isa",
+        "friends": "Kasama ang mga kaibigan",
+        "meet_people": "Gustong makakilala ng tao"
+      }
     }
   }
 }

@@ -194,7 +194,8 @@
     "club": "संगठन",
     "searchClub": "संगठन खोजें...",
     "noClubs": "कोई संगठन उपलब्ध नहीं",
-    "anyPrice": "कोई भी कीमत"
+    "anyPrice": "कोई भी कीमत",
+    "clearSection": "{{section}} साफ़ करें"
   },
   "commands": {
     "commands": "कमांड",
@@ -332,29 +333,9 @@
     "Gluten-free": "ग्लूटेन-फ्री"
   },
   "datePicker": {
-    "months": {
-      "january": "जनवरी",
-      "february": "फ़रवरी",
-      "march": "मार्च",
-      "april": "अप्रैल",
-      "may": "मई",
-      "june": "जून",
-      "july": "जुलाई",
-      "august": "अगस्त",
-      "september": "सितंबर",
-      "october": "अक्टूबर",
-      "november": "नवंबर",
-      "december": "दिसंबर"
-    },
-    "days": {
-      "su": "र",
-      "mo": "सो",
-      "tu": "मं",
-      "we": "बु",
-      "th": "गु",
-      "fr": "शु",
-      "sa": "श"
-    }
+    "previousMonth": "पिछला महीना",
+    "nextMonth": "अगला महीना",
+    "pickDateTime": "तारीख और समय चुनें"
   },
   "search": {
     "placeholder": "ईवेंट खोजें",

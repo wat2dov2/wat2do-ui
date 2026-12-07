@@ -52,7 +52,13 @@
     "defaultFileName": "qr-code",
     "posterCount_one": "{{count}} poster",
     "scanCount_one": "{{count}} scan",
-    "totalScanCount_one": "{{count}} kabuuang scan"
+    "totalScanCount_one": "{{count}} kabuuang scan",
+    "resizeHandles": {
+      "nw": "Baguhin ang laki mula sa kaliwang itaas na sulok",
+      "ne": "Baguhin ang laki mula sa kanang itaas na sulok",
+      "sw": "Baguhin ang laki mula sa kaliwang ibabang sulok",
+      "se": "Baguhin ang laki mula sa kanang ibabang sulok"
+    }
   },
   "marketing": {
     "title": "Marketing",

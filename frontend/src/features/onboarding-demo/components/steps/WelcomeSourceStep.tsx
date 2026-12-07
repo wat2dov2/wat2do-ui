@@ -29,7 +29,7 @@ export function WelcomeSourceStep({ flow }: WelcomeSourceStepProps) {
             {SOURCE_OPTIONS.map((option) => (
               <OnboardingDemoPill
                 key={option}
-                label={option}
+                label={t(`onboardingDemo.options.sources.${option}`)}
                 selected={flow.state.source === option}
                 onClick={() => flow.setSource(option)}
               />

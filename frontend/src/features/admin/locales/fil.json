@@ -39,14 +39,14 @@
         "emptySearch": "Walang teksto ng paghahanap"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "Mga log ng browser worker",
+        "description": "Lifecycle ng mga job at mga pag-pause ng browser worker sa Mac. Nagsi-sync ang mga log humigit-kumulang bawat minuto at itinatago nang pitong araw.",
+        "placeholder": "Wala pang log ng browser worker.",
+        "error": "Hindi ma-load ang mga diagnostic log.",
+        "time": "Oras",
+        "event": "Kaganapan",
+        "school": "Paaralan / account",
+        "details": "Job / URL / dahilan"
       },
       "latency": {
         "title": "Pagkaantala mula Instagram hanggang wat2do",

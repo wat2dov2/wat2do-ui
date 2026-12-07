@@ -168,6 +168,7 @@
       "save": "저장",
       "saved": "저장됨",
       "saveFailed": "이 이벤트를 저장할 수 없습니다"
-    }
+    },
+    "resultsLabel": "이벤트 {{count}}개 찾음"
   }
 }

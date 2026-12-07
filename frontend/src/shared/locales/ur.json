@@ -194,7 +194,8 @@
     "club": "تنظیم",
     "searchClub": "ادارہ تلاش کریں...",
     "noClubs": "کوئی ادارہ دستیاب نہیں ہے",
-    "anyPrice": "کوئی بھی قیمت"
+    "anyPrice": "کوئی بھی قیمت",
+    "clearSection": "{{section}} صاف کریں"
   },
   "commands": {
     "commands": "کمانڈز",
@@ -332,29 +333,9 @@
     "Gluten-free": "گلوٹن فری"
   },
   "datePicker": {
-    "months": {
-      "january": "جنوری",
-      "february": "فروری",
-      "march": "مارچ",
-      "april": "اپریل",
-      "may": "مئی",
-      "june": "جون",
-      "july": "جولائی",
-      "august": "اگست",
-      "september": "ستمبر",
-      "october": "اکتوبر",
-      "november": "نومبر",
-      "december": "دسمبر"
-    },
-    "days": {
-      "su": "ات",
-      "mo": "پی",
-      "tu": "من",
-      "we": "بد",
-      "th": "جم",
-      "fr": "ج",
-      "sa": "ہ"
-    }
+    "previousMonth": "پچھلا مہینہ",
+    "nextMonth": "اگلا مہینہ",
+    "pickDateTime": "تاریخ اور وقت منتخب کریں"
   },
   "search": {
     "placeholder": "تقریبات تلاش کریں",

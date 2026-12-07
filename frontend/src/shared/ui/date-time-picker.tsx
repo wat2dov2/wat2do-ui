@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { format } from "date-fns";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
@@ -31,14 +32,28 @@ export function DateTimePicker({
   value,
   onChange,
   onBlur,
-  placeholder = "MM/DD/YYYY hh:mm aa",
+  placeholder,
   className,
   "aria-invalid": ariaInvalid,
 }: DateTimePickerProps) {
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const date = useMemo(() => parseLocalDateValue(value.slice(0, 10)), [value]);
   const hour = Number(value.slice(11, 13));
   const minute = Number(value.slice(14, 16));
+  const dateTimeText = useMemo(() => {
+    if (!date) return null;
+    const dateTime = new Date(date);
+    dateTime.setHours(hour, minute, 0, 0);
+    return new Intl.DateTimeFormat(i18n.language, {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(dateTime);
+  }, [date, hour, minute, i18n.language]);
 
   const commitDate = (nextDate: Date, nextHour: number, nextMinute: number) => {
     onChange(`${format(nextDate, "yyyy-MM-dd")}T${String(nextHour).padStart(2, "0")}:${String(nextMinute).padStart(2, "0")}`);
@@ -86,7 +101,7 @@ export function DateTimePicker({
           onBlur={onBlur}
         >
           <span className="min-w-0 truncate">
-            {date ? `${format(date, "MM/dd/yyyy")} ${String(hour % 12 || 12).padStart(2, "0")}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}` : placeholder}
+            {dateTimeText ?? placeholder ?? t("datePicker.pickDateTime")}
           </span>
         </Button>
       </PopoverTrigger>

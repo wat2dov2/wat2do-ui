@@ -23,7 +23,7 @@
         "label": "Catégories de diagnostics de l'application",
         "endpoints": "Points de terminaison",
         "scraping": "Scraping",
-        "browser": "Browser worker",
+        "browser": "Worker du navigateur",
         "latency": "Latence"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "Aucun texte de recherche"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "Journaux du worker du navigateur",
+        "description": "Cycle de vie des tâches et pauses du worker du navigateur sur le Mac. Les journaux se synchronisent environ chaque minute et sont conservés sept jours.",
+        "placeholder": "Aucun journal du worker du navigateur pour l'instant.",
+        "error": "Impossible de charger les journaux de diagnostic.",
+        "time": "Heure",
+        "event": "Événement",
+        "school": "École / compte",
+        "details": "Tâche / URL / raison"
       },
       "latency": {
         "title": "Délai d'Instagram à wat2do",

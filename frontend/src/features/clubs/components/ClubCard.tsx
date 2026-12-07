@@ -102,7 +102,7 @@ function ClubCardComponent({
       data-club-id={club.id}
       role="button"
       tabIndex={0}
-      aria-label={`Club: ${club.club_name}`}
+      aria-label={t("clubs.cardLabel", { name: club.club_name })}
       onMouseDown={handleCardMouseDown}
       onClick={handleCardClick}
       onKeyDown={(event) => {

@@ -105,7 +105,9 @@
       "similarTitle": "آیا این باشگاه شماست؟",
       "similarDescription": "{{club}} از قبل در Wat2Do است. اگر منظورتان همین باشگاه است، صفحهٔ آن را باز کنید تا ادعای آن را ثبت کنید یا به تیمش بپیوندید.",
       "differentClub": "باشگاه دیگری است"
-    }
+    },
+    "resultsLabel": "{{count}} سازمان پیدا شد",
+    "cardLabel": "سازمان: {{name}}"
   },
   "inviteLanding": {
     "validating": "در حال اعتبارسنجی لینک دعوت...",

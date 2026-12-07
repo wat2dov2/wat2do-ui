@@ -23,7 +23,7 @@
         "label": "دسته‌های تشخیصی برنامه",
         "endpoints": "نقاط پایانی",
         "scraping": "استخراج داده",
-        "browser": "Browser worker",
+        "browser": "ورکر مرورگر",
         "latency": "تأخیر"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "بدون متن جستجو"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "گزارش‌های ورکر مرورگر",
+        "description": "چرخه کارها و توقف‌های ورکر مرورگر روی Mac. گزارش‌ها تقریباً هر دقیقه همگام می‌شوند و هفت روز نگه داشته می‌شوند.",
+        "placeholder": "هنوز گزارشی از ورکر مرورگر نیست.",
+        "error": "بارگیری گزارش‌های عیب‌یابی ممکن نشد.",
+        "time": "زمان",
+        "event": "رویداد",
+        "school": "دانشگاه / حساب",
+        "details": "کار / URL / دلیل"
       },
       "latency": {
         "title": "تأخیر از Instagram تا wat2do",

@@ -167,8 +167,7 @@ export function ClubPanelMembersPage() {
   const handleRemoveManager = async (userId: string, email: string) => {
     if (!clubId) return;
 
-    const confirmMsg = t("clubPanel.removeMemberConfirm");
-    if (!confirm(`${confirmMsg}\n\nEmail: ${email}`)) {
+    if (!confirm(t("clubPanel.removeMemberConfirm", { email }))) {
       return;
     }
 
@@ -184,9 +183,9 @@ export function ClubPanelMembersPage() {
     } catch (err) {
       console.error(err);
       const errorObj = err as { response?: { data?: { detail?: string } }; message?: string };
-      const detail = errorObj?.response?.data?.detail || errorObj?.message || "Failed to remove member.";
+      const detail = errorObj?.response?.data?.detail || errorObj?.message || t("clubPanel.removeMemberFailed");
       toast({
-        title: "Error",
+        title: t("common.error"),
         description: detail,
         variant: "destructive",
       });

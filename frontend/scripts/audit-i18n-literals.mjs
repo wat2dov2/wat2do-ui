@@ -39,6 +39,11 @@ function hasLetters(value) {
   return /[A-Za-z]/.test(value);
 }
 
+/** The literal text of a template literal, without its substitutions. */
+function templateLiteralText(template) {
+  return [template.head.text, ...template.templateSpans.map((span) => span.literal.text)].join(" ");
+}
+
 function normalizeJsxText(value) {
   return value.replace(/\s+/g, " ").trim();
 }
@@ -369,13 +374,17 @@ function scanFile(filePath) {
           ) {
             addFinding(sourceFile, node, `attribute ${node.name.getText()}`, expression.text);
           }
+          // `Club: ${name}` hides English words between the substitutions.
+          if (expression && ts.isTemplateExpression(expression) && hasLetters(templateLiteralText(expression))) {
+            addFinding(sourceFile, node, `attribute ${node.name.getText()}`, expression.getText(sourceFile));
+          }
         }
       }
     }
 
     if (ts.isCallExpression(node)) {
       const callee = node.expression.getText(sourceFile);
-      if (/(^|\.)showToast$|(^|\.)toast$|(^|\.)alert$/.test(callee)) {
+      if (/(^|\.)showToast$|(^|\.)toast(\.(success|error|info|warning|message))?$|(^|\.)alert$|(^|\.)confirm$/.test(callee)) {
         const firstArg = node.arguments[0];
         if (
           firstArg &&
@@ -383,6 +392,9 @@ function scanFile(filePath) {
           hasLetters(firstArg.text)
         ) {
           addFinding(sourceFile, firstArg, `call ${callee}`, firstArg.text);
+        }
+        if (firstArg && ts.isTemplateExpression(firstArg) && hasLetters(templateLiteralText(firstArg))) {
+          addFinding(sourceFile, firstArg, `call ${callee}`, firstArg.getText(sourceFile));
         }
       }
       

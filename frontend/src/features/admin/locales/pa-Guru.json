@@ -23,7 +23,7 @@
         "label": "ਐਪ ਡਾਇਗਨੌਸਟਿਕ ਸ਼੍ਰੇਣੀਆਂ",
         "endpoints": "ਅੰਤ ਬਿੰਦੂ",
         "scraping": "ਸਕ੍ਰੈਪਿੰਗ",
-        "browser": "Browser worker",
+        "browser": "ਬ੍ਰਾਊਜ਼ਰ ਵਰਕਰ",
         "latency": "ਦੇਰੀ"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "ਕੋਈ ਖੋਜ ਲਿਖਤ ਨਹੀਂ"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "ਬ੍ਰਾਊਜ਼ਰ ਵਰਕਰ ਲੌਗ",
+        "description": "Mac ਦੇ ਬ੍ਰਾਊਜ਼ਰ ਵਰਕਰ ਦੇ ਕੰਮਾਂ ਦਾ ਜੀਵਨ-ਚੱਕਰ ਅਤੇ ਰੁਕਣ ਦੀਆਂ ਘਟਨਾਵਾਂ। ਲੌਗ ਲਗਭਗ ਹਰ ਮਿੰਟ ਸਿੰਕ ਹੁੰਦੇ ਹਨ ਅਤੇ ਸੱਤ ਦਿਨ ਰੱਖੇ ਜਾਂਦੇ ਹਨ।",
+        "placeholder": "ਹਾਲੇ ਤੱਕ ਬ੍ਰਾਊਜ਼ਰ ਵਰਕਰ ਦੇ ਕੋਈ ਲੌਗ ਨਹੀਂ।",
+        "error": "ਡਾਇਗਨੌਸਟਿਕ ਲੌਗ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।",
+        "time": "ਸਮਾਂ",
+        "event": "ਘਟਨਾ",
+        "school": "ਸਕੂਲ / ਖਾਤਾ",
+        "details": "ਕੰਮ / URL / ਕਾਰਨ"
       },
       "latency": {
         "title": "Instagram ਤੋਂ wat2do ਤੱਕ ਦੇਰੀ",

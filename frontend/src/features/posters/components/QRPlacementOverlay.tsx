@@ -125,6 +125,7 @@ interface ResizeHandleButtonProps {
 }
 
 function ResizeHandleButton({ handle, onMouseDown }: ResizeHandleButtonProps) {
+  const { t } = useTranslation();
   const offset = `-${HANDLE_SIZE / 2}px`;
   const positional: React.CSSProperties = {};
   if (handle === "nw") {
@@ -144,7 +145,7 @@ function ResizeHandleButton({ handle, onMouseDown }: ResizeHandleButtonProps) {
     <div
       role="button"
       tabIndex={-1}
-      aria-label={`Resize from ${handle} corner`}
+      aria-label={t(`qrCode.resizeHandles.${handle}`)}
       style={{
         ...HANDLE_BASE_STYLE,
         ...positional,

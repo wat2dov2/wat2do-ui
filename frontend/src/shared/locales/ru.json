@@ -200,7 +200,8 @@
     "club": "Организация",
     "searchClub": "Поиск организации...",
     "noClubs": "Нет доступных организаций",
-    "anyPrice": "Любая цена"
+    "anyPrice": "Любая цена",
+    "clearSection": "Очистить: {{section}}"
   },
   "commands": {
     "commands": "Команды",
@@ -338,29 +339,9 @@
     "Gluten-free": "Без глютена"
   },
   "datePicker": {
-    "months": {
-      "january": "Январь",
-      "february": "Февраль",
-      "march": "Март",
-      "april": "Апрель",
-      "may": "Май",
-      "june": "Июнь",
-      "july": "Июль",
-      "august": "Август",
-      "september": "Сентябрь",
-      "october": "Октябрь",
-      "november": "Ноябрь",
-      "december": "Декабрь"
-    },
-    "days": {
-      "su": "Вс",
-      "mo": "Пн",
-      "tu": "Вт",
-      "we": "Ср",
-      "th": "Чт",
-      "fr": "Пт",
-      "sa": "Сб"
-    }
+    "previousMonth": "Предыдущий месяц",
+    "nextMonth": "Следующий месяц",
+    "pickDateTime": "Выберите дату и время"
   },
   "search": {
     "placeholder": "Поиск событий",

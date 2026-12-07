@@ -23,7 +23,7 @@
         "label": "Categorías de diagnóstico de la aplicación",
         "endpoints": "Endpoints",
         "scraping": "Scraping",
-        "browser": "Browser worker",
+        "browser": "Worker del navegador",
         "latency": "Latencia"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "Sin texto de búsqueda"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "Registros del worker del navegador",
+        "description": "Ciclo de vida de tareas y pausas del worker del navegador en el Mac. Los registros se sincronizan aproximadamente cada minuto y se guardan siete días.",
+        "placeholder": "Aún no hay registros del worker del navegador.",
+        "error": "No se pudieron cargar los registros de diagnóstico.",
+        "time": "Hora",
+        "event": "Evento",
+        "school": "Escuela / cuenta",
+        "details": "Tarea / URL / motivo"
       },
       "latency": {
         "title": "Retraso de Instagram a wat2do",

@@ -194,7 +194,8 @@
     "club": "Organisasyon",
     "searchClub": "Maghanap ng organisasyon...",
     "noClubs": "Walang magagamit na mga organisasyon",
-    "anyPrice": "Anumang presyo"
+    "anyPrice": "Anumang presyo",
+    "clearSection": "I-clear ang {{section}}"
   },
   "commands": {
     "commands": "Mga Utos",
@@ -332,29 +333,9 @@
     "Gluten-free": "Walang Gluten"
   },
   "datePicker": {
-    "months": {
-      "january": "Enero",
-      "february": "Pebrero",
-      "march": "Marso",
-      "april": "Abril",
-      "may": "Mayo",
-      "june": "Hunyo",
-      "july": "Hulyo",
-      "august": "Agosto",
-      "september": "Setyembre",
-      "october": "Oktubre",
-      "november": "Nobyembre",
-      "december": "Disyembre"
-    },
-    "days": {
-      "su": "Li",
-      "mo": "Lu",
-      "tu": "Ma",
-      "we": "Mi",
-      "th": "Hu",
-      "fr": "Bi",
-      "sa": "Sa"
-    }
+    "previousMonth": "Nakaraang buwan",
+    "nextMonth": "Susunod na buwan",
+    "pickDateTime": "Pumili ng petsa at oras"
   },
   "search": {
     "placeholder": "Maghanap ng mga kaganapan",

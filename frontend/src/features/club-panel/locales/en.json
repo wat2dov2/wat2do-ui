@@ -28,7 +28,7 @@
     "noMembersYet": "No members yet",
     "noMembersDesc": "Add members to your club to see them here",
     "enterEmail": "Enter email address",
-    "removeMemberConfirm": "Are you sure you want to remove this member? They will lose manager access to this club.",
+    "removeMemberConfirm": "Are you sure you want to remove this member? They will lose manager access to this club.\n\nEmail: {{email}}",
     "addSuccess": "Member added successfully!",
     "removeSuccess": "Member removed successfully!",
     "noActiveClubSelected": "No Active Club Selected",
@@ -86,6 +86,7 @@
           "description": "Your club can sell tickets. Payouts reach your bank account automatically."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Failed to remove member."
   }
 }

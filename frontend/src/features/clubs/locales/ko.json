@@ -102,7 +102,9 @@
       "similarTitle": "이 클럽이 맞나요?",
       "similarDescription": "{{club}}은(는) 이미 Wat2Do에 있어요. 추가하려던 클럽이 맞다면 페이지를 열어 소유권을 신청하거나 팀에 합류하세요.",
       "differentClub": "다른 클럽이에요"
-    }
+    },
+    "resultsLabel": "조직 {{count}}개 찾음",
+    "cardLabel": "조직: {{name}}"
   },
   "inviteLanding": {
     "validating": "초대 링크를 검증하는 중...",

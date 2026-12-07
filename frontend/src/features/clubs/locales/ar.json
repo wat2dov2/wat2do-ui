@@ -117,7 +117,9 @@
       "similarTitle": "هل هذا ناديك؟",
       "similarDescription": "{{club}} موجود بالفعل على Wat2Do. إذا كان هذا هو النادي الذي تقصده، افتح صفحته للمطالبة به أو للانضمام إلى فريقه.",
       "differentClub": "إنه نادٍ مختلف"
-    }
+    },
+    "resultsLabel": "تم العثور على {{count}} منظمة",
+    "cardLabel": "المنظمة: {{name}}"
   },
   "inviteLanding": {
     "validating": "جارٍ التحقق من رابط الدعوة...",

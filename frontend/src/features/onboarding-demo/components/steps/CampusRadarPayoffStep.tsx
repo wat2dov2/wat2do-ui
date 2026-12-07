@@ -12,6 +12,10 @@ export function CampusRadarPayoffStep({ flow }: CampusRadarPayoffStepProps) {
   const { t } = useTranslation();
   const matchCount = flow.interestedEvents.length || flow.matchedEvents.length;
   const hasStrongData = flow.state.interests.length > 0 && matchCount > 0;
+  const interestLabels = flow.state.interests.map((interest) => t(`onboardingDemo.options.interests.${interest}`));
+  const strongestVibe = interestLabels.length <= 2
+    ? interestLabels.join(" + ")
+    : t("onboardingDemo.payoff.vibeAndMore", { vibes: interestLabels.slice(0, 2).join(" + ") });
 
   return (
     <div className="w-full min-h-[60vh] flex flex-col items-center justify-center rounded-2xl bg-[hsl(0_0%_9%)] text-white px-6 py-12 -mx-2 sm:-mx-4">
@@ -32,10 +36,10 @@ export function CampusRadarPayoffStep({ flow }: CampusRadarPayoffStepProps) {
                 {t("onboardingDemo.payoff.matched", { count: matchCount })}
               </p>
               <p className="text-lg text-white/70">
-                {t("onboardingDemo.payoff.strongestVibe", { vibe: flow.strongestVibe })}
+                {t("onboardingDemo.payoff.strongestVibe", { vibe: strongestVibe })}
               </p>
-              {flow.state.availability.includes("Evenings") ||
-              flow.state.availability.includes("Tonight") ? (
+              {flow.state.availability.includes("evenings") ||
+              flow.state.availability.includes("tonight") ? (
                 <p className="text-base text-white/60">
                   {t("onboardingDemo.payoff.bestNight")}
                 </p>

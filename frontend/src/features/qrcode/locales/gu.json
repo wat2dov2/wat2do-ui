@@ -52,7 +52,13 @@
     "defaultFileName": "ક્યૂઆર-કોડ",
     "posterCount_one": "{{count}} પોસ્ટર",
     "scanCount_one": "{{count}} સ્કેન",
-    "totalScanCount_one": "{{count}} કુલ સ્કેન"
+    "totalScanCount_one": "{{count}} કુલ સ્કેન",
+    "resizeHandles": {
+      "nw": "ઉપરના ડાબા ખૂણેથી કદ બદલો",
+      "ne": "ઉપરના જમણા ખૂણેથી કદ બદલો",
+      "sw": "નીચેના ડાબા ખૂણેથી કદ બદલો",
+      "se": "નીચેના જમણા ખૂણેથી કદ બદલો"
+    }
   },
   "marketing": {
     "title": "માર્કેટિંગ",

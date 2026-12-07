@@ -28,7 +28,7 @@
     "noMembersYet": "Brak członków",
     "noMembersDesc": "Dodaj członków do swojej organizacji, aby zobaczyć ich tutaj",
     "enterEmail": "Wprowadź adres e-mail",
-    "removeMemberConfirm": "Czy na pewno chcesz usunąć tego członka? Straci on dostęp menedżera do tej organizacji.",
+    "removeMemberConfirm": "Czy na pewno chcesz usunąć tego członka? Straci on dostęp menedżera do tej organizacji.\n\nE-mail: {{email}}",
     "addSuccess": "Członek został pomyślnie dodany!",
     "removeSuccess": "Członek został pomyślnie usunięty!",
     "noActiveClubSelected": "Nie wybrano aktywnej organizacji",
@@ -86,6 +86,7 @@
           "description": "Twoja organizacja może sprzedawać bilety. Wypłaty trafiają automatycznie na jej konto bankowe."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Nie udało się usunąć członka."
   }
 }

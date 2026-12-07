@@ -12,7 +12,7 @@ export function HomeLandingStep({ flow }: HomeLandingStepProps) {
   const { t } = useTranslation();
   const recommended = flow.previewEvents;
   const saved = flow.interestedEvents;
-  const showFreeFood = flow.state.interests.includes("Free food");
+  const showFreeFood = flow.state.interests.includes("freeFood");
 
   return (
     <div className="w-full space-y-8">

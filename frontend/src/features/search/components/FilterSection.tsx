@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { Stack } from "@/shared/layout/stack";
 import { Button } from "@/shared/ui/button";
@@ -21,6 +22,7 @@ export const FilterSection = React.memo(function FilterSection({
   indicator,
   onClear,
 }: FilterSectionProps) {
+  const { t } = useTranslation();
   return (
     <Stack as="section" gap={2} data-activation="click">
       <Stack direction="horizontal" align="center" gap={2} className="min-h-8">
@@ -34,7 +36,7 @@ export const FilterSection = React.memo(function FilterSection({
               e.stopPropagation();
               onClear?.();
             }}
-            aria-label={`Clear ${title}`}
+            aria-label={t("filters.clearSection", { section: title })}
           >
             <X className="size-2" strokeWidth={3} />
             {indicator}

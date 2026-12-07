@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { format } from "date-fns"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
@@ -35,8 +36,13 @@ function DatePicker({
   hasError = false,
   disabled = false,
 }: DatePickerProps) {
+  const { i18n } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
   const date = useMemo(() => parseLocalDateValue(value), [value])
+  const dateText = useMemo(
+    () => date && new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(date),
+    [date, i18n.language],
+  )
 
   const handleDateSelect = (selectedDate: Date | undefined) => {
     if (!selectedDate) return
@@ -63,7 +69,7 @@ function DatePicker({
         >
           <CalendarDays aria-hidden="true" />
           <span className="min-w-0 truncate">
-            {date ? format(date, "PPP") : placeholder}
+            {dateText || placeholder}
           </span>
         </Button>
       </PopoverTrigger>

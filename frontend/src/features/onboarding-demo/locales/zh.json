@@ -61,7 +61,8 @@
       "matched": "你本周匹配到了 {{count}} 个活动。",
       "strongestVibe": "你最强的偏好是：{{vibe}}。",
       "bestNight": "周四晚上看起来最适合你出门。",
-      "fallback": "你的第一个校园活动流准备好了。"
+      "fallback": "你的第一个校园活动流准备好了。",
+      "vibeAndMore": "{{vibes}} 等"
     },
     "buildWeek": {
       "title": "我们为你安排好了第一个 Wat2Do 周计划",
@@ -117,6 +118,46 @@
       "clubs": "你可能喜欢的社团",
       "clubsPreview": "EngSoc、CS Club、Velocity",
       "remaining": "剩余 14 天"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "朋友",
+        "clubExec": "组织干事",
+        "orientation": "迎新活动",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "搜索",
+        "poster": "海报",
+        "other": "其他"
+      },
+      "interests": {
+        "freeFood": "免费美食",
+        "meetPeople": "结识新朋友",
+        "careerEvents": "职业活动",
+        "tech": "科技",
+        "arts": "艺术",
+        "culture": "文化",
+        "sports": "体育",
+        "studySessions": "学习小组",
+        "volunteering": "志愿活动",
+        "parties": "派对",
+        "chillSocials": "轻松社交",
+        "somethingRandom": "随便什么都行"
+      },
+      "availability": {
+        "tonight": "今晚",
+        "weekdaysAfterClass": "工作日下课后",
+        "weekends": "周末",
+        "lunchBreaks": "午休时间",
+        "evenings": "晚上",
+        "flexible": "时间灵活"
+      },
+      "social": {
+        "solo": "独自参加",
+        "friends": "和朋友一起",
+        "meet_people": "想认识新朋友"
+      }
     }
   }
 }

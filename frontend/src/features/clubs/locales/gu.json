@@ -105,7 +105,9 @@
       "similarTitle": "શું આ તમારી ક્લબ છે?",
       "similarDescription": "{{club}} પહેલેથી Wat2Do પર છે. જો તમે આ જ ક્લબની વાત કરો છો, તો તેનો દાવો કરવા અથવા તેની ટીમમાં જોડાવા માટે તેનું પેજ ખોલો.",
       "differentClub": "આ બીજી ક્લબ છે"
-    }
+    },
+    "resultsLabel": "{{count}} સંસ્થાઓ મળી",
+    "cardLabel": "સંસ્થા: {{name}}"
   },
   "inviteLanding": {
     "validating": "આમંત્રણ લિંક માન્ય કરી રહ્યું છે...",

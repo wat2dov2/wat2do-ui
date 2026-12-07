@@ -23,7 +23,7 @@
         "label": "앱 진단 카테고리",
         "endpoints": "엔드포인트",
         "scraping": "스크래핑",
-        "browser": "Browser worker",
+        "browser": "브라우저 워커",
         "latency": "지연 시간"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "검색어 없음"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "브라우저 워커 로그",
+        "description": "Mac 브라우저 워커의 작업 수명 주기와 일시 중지 이벤트입니다. 로그는 약 1분마다 동기화되며 7일간 보관됩니다.",
+        "placeholder": "아직 브라우저 워커 로그가 없습니다.",
+        "error": "진단 로그를 불러오지 못했습니다.",
+        "time": "시간",
+        "event": "이벤트",
+        "school": "학교 / 계정",
+        "details": "작업 / URL / 이유"
       },
       "latency": {
         "title": "Instagram에서 wat2do까지의 지연",

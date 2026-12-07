@@ -191,7 +191,8 @@
     "club": "Tổ chức",
     "searchClub": "Tìm tổ chức...",
     "noClubs": "Không có tổ chức nào khả dụng",
-    "anyPrice": "Mọi mức giá"
+    "anyPrice": "Mọi mức giá",
+    "clearSection": "Xóa {{section}}"
   },
   "commands": {
     "commands": "Lệnh",
@@ -329,29 +330,9 @@
     "Gluten-free": "Không chứa gluten"
   },
   "datePicker": {
-    "months": {
-      "january": "Tháng Một",
-      "february": "Tháng Hai",
-      "march": "Tháng Ba",
-      "april": "Tháng Tư",
-      "may": "Tháng Năm",
-      "june": "Tháng Sáu",
-      "july": "Tháng Bảy",
-      "august": "Tháng Tám",
-      "september": "Tháng Chín",
-      "october": "Tháng Mười",
-      "november": "Tháng Mười Một",
-      "december": "Tháng Mười Hai"
-    },
-    "days": {
-      "su": "CN",
-      "mo": "T2",
-      "tu": "T3",
-      "we": "T4",
-      "th": "T5",
-      "fr": "T6",
-      "sa": "T7"
-    }
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "pickDateTime": "Chọn ngày và giờ"
   },
   "search": {
     "placeholder": "Tìm kiếm sự kiện",

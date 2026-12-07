@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
@@ -25,6 +26,7 @@ export function ClubList({
   onCategoryClick,
   resetKey,
 }: ClubListProps) {
+  const { t } = useTranslation();
   const savedSet = useMemo(() => new Set(savedClubIds), [savedClubIds]);
   const { visibleItems, hasMore, loadMoreRef } = useProgressiveList(clubs, controlBox.clubManagement.initialRenderCount, resetKey);
 
@@ -47,7 +49,7 @@ export function ClubList({
       data-slot="card-grid"
       className={CARD_GRID_CLASS}
       role="list"
-      aria-label={`${clubs.length} clubs found`}
+      aria-label={t("clubs.resultsLabel", { count: clubs.length })}
     >
       {visibleItems.map((club, index) => (
         <CardEntrance

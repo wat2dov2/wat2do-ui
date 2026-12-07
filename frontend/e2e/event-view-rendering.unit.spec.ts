@@ -421,6 +421,13 @@ test("event and position loading cards include the same measured New badge place
 test("a first screen of the feed lays out like the start of the complete list", () => {
   const { EventList } = loadComponent("features/events/components/EventList", {
     "@/features/events/components/EventCard": { EventCard: ({ event: card }: { event: Event }) => createElement("article", { "data-card": card.id }) },
+    // The list's label carries its count, so the stub shows the count it was given.
+    "react-i18next": {
+      useTranslation: () => ({
+        t: (key: string, options?: { count?: number }) => options?.count === undefined ? key : `${key}:${options.count}`,
+        i18n: { language: "en" },
+      }),
+    },
   }) as typeof import("../src/features/events/components/EventList");
   const startMs = Date.now() + 2 * 3_600_000;
   const listed = Array.from({ length: 40 }, (_, index) => ({
@@ -435,7 +442,7 @@ test("a first screen of the feed lays out like the start of the complete list", 
   // The same cards, sections and loading row as the complete list, which announces the same count.
   expect(partial).toBe(render({}));
   expect(partial).toContain('data-testid="event-list-sentinel"');
-  expect(partial).toContain(`aria-label="${listed.length} events found"`);
+  expect(partial).toContain(`aria-label="events.resultsLabel:${listed.length}"`);
   expect(partial.match(/data-card=/g)).toHaveLength(firstScreen.length);
   // A first screen that is the whole list reads like the whole list.
   expect(render({ events: firstScreen, totalCount: firstScreen.length })).toBe(render({ events: firstScreen }));

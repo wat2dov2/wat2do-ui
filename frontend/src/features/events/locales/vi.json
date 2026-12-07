@@ -168,6 +168,7 @@
       "save": "Lưu",
       "saved": "Đã lưu",
       "saveFailed": "Không thể lưu sự kiện này"
-    }
+    },
+    "resultsLabel": "Tìm thấy {{count}} sự kiện"
   }
 }

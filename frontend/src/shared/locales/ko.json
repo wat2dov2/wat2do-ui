@@ -191,7 +191,8 @@
     "club": "조직",
     "searchClub": "조직 검색...",
     "noClubs": "사용 가능한 조직이 없습니다",
-    "anyPrice": "모든 가격"
+    "anyPrice": "모든 가격",
+    "clearSection": "{{section}} 지우기"
   },
   "commands": {
     "commands": "명령",
@@ -329,29 +330,9 @@
     "Gluten-free": "글루텐 프리"
   },
   "datePicker": {
-    "months": {
-      "january": "1월",
-      "february": "2월",
-      "march": "3월",
-      "april": "4월",
-      "may": "5월",
-      "june": "6월",
-      "july": "7월",
-      "august": "8월",
-      "september": "9월",
-      "october": "10월",
-      "november": "11월",
-      "december": "12월"
-    },
-    "days": {
-      "su": "일",
-      "mo": "월",
-      "tu": "화",
-      "we": "수",
-      "th": "목",
-      "fr": "금",
-      "sa": "토"
-    }
+    "previousMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "pickDateTime": "날짜와 시간 선택"
   },
   "search": {
     "placeholder": "이벤트 검색",

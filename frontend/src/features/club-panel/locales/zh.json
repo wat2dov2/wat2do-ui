@@ -28,7 +28,7 @@
     "noMembersYet": "暂无成员",
     "noMembersDesc": "向您的组织添加成员以在此处查看他们",
     "enterEmail": "输入电子邮箱地址",
-    "removeMemberConfirm": "您确定要移除该成员吗？他们将失去该组织的管理员管理权限。",
+    "removeMemberConfirm": "您确定要移除该成员吗？他们将失去该组织的管理员管理权限。\n\n邮箱：{{email}}",
     "addSuccess": "成员添加成功！",
     "removeSuccess": "成员移除成功！",
     "noActiveClubSelected": "未选择当前组织",
@@ -86,6 +86,7 @@
           "description": "你的组织可以售票了。款项会自动转入你的银行账户。"
         }
       }
-    }
+    },
+    "removeMemberFailed": "无法移除该成员。"
   }
 }

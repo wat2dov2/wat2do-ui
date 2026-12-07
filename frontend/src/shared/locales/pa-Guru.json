@@ -194,7 +194,8 @@
     "club": "ਸੰਸਥਾ",
     "searchClub": "ਖੋਜ ਸੰਸਥਾ...",
     "noClubs": "ਕੋਈ ਸੰਸਥਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ",
-    "anyPrice": "ਕੋਈ ਵੀ ਕੀਮਤ"
+    "anyPrice": "ਕੋਈ ਵੀ ਕੀਮਤ",
+    "clearSection": "{{section}} ਸਾਫ਼ ਕਰੋ"
   },
   "commands": {
     "commands": "ਹੁਕਮ",
@@ -332,29 +333,9 @@
     "Gluten-free": "ਗਲੁਟਨ-ਮੁਕਤ"
   },
   "datePicker": {
-    "months": {
-      "january": "ਜਨਵਰੀ",
-      "february": "ਫਰਵਰੀ",
-      "march": "ਮਾਰਚ",
-      "april": "ਅਪ੍ਰੈਲ",
-      "may": "ਮਈ",
-      "june": "ਜੂਨ",
-      "july": "ਜੁਲਾਈ",
-      "august": "ਅਗਸਤ",
-      "september": "ਸਤੰਬਰ",
-      "october": "ਅਕਤੂਬਰ",
-      "november": "ਨਵੰਬਰ",
-      "december": "ਦਸੰਬਰ"
-    },
-    "days": {
-      "su": "ਐਤ",
-      "mo": "ਸੋਮ",
-      "tu": "ਮੰਗ",
-      "we": "ਬੁੱਧ",
-      "th": "ਵੀਰ",
-      "fr": "ਸ਼ੁੱਕਰ",
-      "sa": "ਸ਼ਨਿ"
-    }
+    "previousMonth": "ਪਿਛਲਾ ਮਹੀਨਾ",
+    "nextMonth": "ਅਗਲਾ ਮਹੀਨਾ",
+    "pickDateTime": "ਤਾਰੀਖ ਅਤੇ ਸਮਾਂ ਚੁਣੋ"
   },
   "search": {
     "placeholder": "ਸਮਾਗਮਾਂ ਦੀ ਖੋਜ ਕਰੋ",

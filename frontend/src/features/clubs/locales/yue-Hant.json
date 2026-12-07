@@ -102,7 +102,9 @@
       "similarTitle": "呢個係咪你嘅學會？",
       "similarDescription": "{{club}} 已經喺 Wat2Do 度。如果呢個就係你想加嘅學會，打開佢嘅頁面嚟認領，或者加入佢嘅團隊。",
       "differentClub": "呢個係另一個學會"
-    }
+    },
+    "resultsLabel": "搵到 {{count}} 個組織",
+    "cardLabel": "組織：{{name}}"
   },
   "inviteLanding": {
     "validating": "正在驗證邀請連結…",

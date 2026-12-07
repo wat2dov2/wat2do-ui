@@ -61,7 +61,8 @@
       "matched": "وجدنا لك {{count}} فعاليات مناسبة هذا الأسبوع.",
       "strongestVibe": "أبرز اهتماماتك: {{vibe}}.",
       "bestNight": "مساء يوم الخميس يبدو أنه أفضل ليلة للخروج لك.",
-      "fallback": "تغذيتك الأولى للجامعة جاهزة."
+      "fallback": "تغذيتك الأولى للجامعة جاهزة.",
+      "vibeAndMore": "{{vibes}} والمزيد"
     },
     "buildWeek": {
       "title": "لقد أنشأنا أسبوعك الأول من Wat2Do",
@@ -122,6 +123,46 @@
       "clubs": "الأندية التي قد تعجبك",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 أيام متبقية"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "صديق",
+        "clubExec": "إدارة منظمة",
+        "orientation": "أسبوع الترحيب",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "البحث",
+        "poster": "ملصق",
+        "other": "أخرى"
+      },
+      "interests": {
+        "freeFood": "طعام مجاني",
+        "meetPeople": "التعرف على أشخاص",
+        "careerEvents": "فعاليات مهنية",
+        "tech": "التقنية",
+        "arts": "الفنون",
+        "culture": "الثقافة",
+        "sports": "الرياضة",
+        "studySessions": "جلسات دراسة",
+        "volunteering": "التطوع",
+        "parties": "الحفلات",
+        "chillSocials": "لقاءات هادئة",
+        "somethingRandom": "أي شيء مفاجئ"
+      },
+      "availability": {
+        "tonight": "الليلة",
+        "weekdaysAfterClass": "أيام الأسبوع بعد المحاضرات",
+        "weekends": "عطلات نهاية الأسبوع",
+        "lunchBreaks": "استراحة الغداء",
+        "evenings": "المساء",
+        "flexible": "وقتي مرن"
+      },
+      "social": {
+        "solo": "بمفردي",
+        "friends": "مع الأصدقاء",
+        "meet_people": "أريد التعرف على أشخاص"
+      }
     }
   }
 }

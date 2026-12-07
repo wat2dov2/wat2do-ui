@@ -30,7 +30,7 @@ export function CampusIntentStep({ flow }: CampusIntentStepProps) {
             {INTEREST_OPTIONS.map((option) => (
               <OnboardingDemoPill
                 key={option}
-                label={option}
+                label={t(`onboardingDemo.options.interests.${option}`)}
                 selected={flow.state.interests.includes(option)}
                 onClick={() => flow.toggleInterest(option)}
               />

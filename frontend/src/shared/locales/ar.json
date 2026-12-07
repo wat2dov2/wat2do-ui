@@ -206,7 +206,8 @@
     "club": "منظمة",
     "searchClub": "البحث عن منظمة...",
     "noClubs": "لا توجد منظمات متاحة",
-    "anyPrice": "أي سعر"
+    "anyPrice": "أي سعر",
+    "clearSection": "مسح {{section}}"
   },
   "commands": {
     "commands": "الأوامر",
@@ -344,29 +345,9 @@
     "Gluten-free": "خالٍ من الغلوتين"
   },
   "datePicker": {
-    "months": {
-      "january": "يناير",
-      "february": "فبراير",
-      "march": "مارس",
-      "april": "أبريل",
-      "may": "مايو",
-      "june": "يونيو",
-      "july": "يوليو",
-      "august": "أغسطس",
-      "september": "سبتمبر",
-      "october": "أكتوبر",
-      "november": "نوفمبر",
-      "december": "ديسمبر"
-    },
-    "days": {
-      "su": "ح",
-      "mo": "ن",
-      "tu": "ث",
-      "we": "ر",
-      "th": "خ",
-      "fr": "ج",
-      "sa": "س"
-    }
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "pickDateTime": "اختر التاريخ والوقت"
   },
   "search": {
     "placeholder": "ابحث عن الأحداث",

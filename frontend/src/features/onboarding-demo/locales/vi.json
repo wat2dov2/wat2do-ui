@@ -61,7 +61,8 @@
       "matched": "Bạn đã phù hợp với {{count}} sự kiện trong tuần này.",
       "strongestVibe": "Cảm giác mạnh nhất của bạn: {{vibe}}.",
       "bestNight": "Tối thứ Năm có vẻ là đêm ra ngoài tốt nhất của bạn.",
-      "fallback": "Bản tin đầu tiên về campus của bạn đã sẵn sàng."
+      "fallback": "Bản tin đầu tiên về campus của bạn đã sẵn sàng.",
+      "vibeAndMore": "{{vibes}} và hơn nữa"
     },
     "buildWeek": {
       "title": "Chúng tôi đã xây dựng tuần Wat2Do đầu tiên của bạn",
@@ -117,6 +118,46 @@
       "clubs": "Câu lạc bộ bạn có thể thích",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 ngày còn lại"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Bạn bè",
+        "clubExec": "Ban điều hành tổ chức",
+        "orientation": "Tuần định hướng",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Tìm kiếm",
+        "poster": "Áp phích",
+        "other": "Khác"
+      },
+      "interests": {
+        "freeFood": "Đồ ăn miễn phí",
+        "meetPeople": "Gặp gỡ mọi người",
+        "careerEvents": "Sự kiện nghề nghiệp",
+        "tech": "Công nghệ",
+        "arts": "Nghệ thuật",
+        "culture": "Văn hóa",
+        "sports": "Thể thao",
+        "studySessions": "Nhóm học",
+        "volunteering": "Tình nguyện",
+        "parties": "Tiệc tùng",
+        "chillSocials": "Gặp gỡ thư giãn",
+        "somethingRandom": "Gì cũng được"
+      },
+      "availability": {
+        "tonight": "Tối nay",
+        "weekdaysAfterClass": "Ngày thường sau giờ học",
+        "weekends": "Cuối tuần",
+        "lunchBreaks": "Giờ nghỉ trưa",
+        "evenings": "Buổi tối",
+        "flexible": "Mình linh hoạt"
+      },
+      "social": {
+        "solo": "Một mình",
+        "friends": "Cùng bạn bè",
+        "meet_people": "Muốn làm quen mọi người"
+      }
     }
   }
 }

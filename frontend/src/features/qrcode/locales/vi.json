@@ -49,7 +49,13 @@
     "last7Days": "Trong 7 ngày qua",
     "last14Days": "Trong 14 ngày qua",
     "event": "Sự kiện",
-    "defaultFileName": "mã QR"
+    "defaultFileName": "mã QR",
+    "resizeHandles": {
+      "nw": "Đổi kích thước từ góc trên bên trái",
+      "ne": "Đổi kích thước từ góc trên bên phải",
+      "sw": "Đổi kích thước từ góc dưới bên trái",
+      "se": "Đổi kích thước từ góc dưới bên phải"
+    }
   },
   "marketing": {
     "title": "Marketing",

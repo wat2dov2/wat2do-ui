@@ -52,7 +52,13 @@
     "defaultFileName": "QR-கோடு",
     "posterCount_one": "{{count}} போஸ்டர்",
     "scanCount_one": "{{count}} ஸ்கேன்",
-    "totalScanCount_one": "{{count}} மொத்த ஸ்கேன்"
+    "totalScanCount_one": "{{count}} மொத்த ஸ்கேன்",
+    "resizeHandles": {
+      "nw": "மேல் இடது மூலையிலிருந்து அளவை மாற்று",
+      "ne": "மேல் வலது மூலையிலிருந்து அளவை மாற்று",
+      "sw": "கீழ் இடது மூலையிலிருந்து அளவை மாற்று",
+      "se": "கீழ் வலது மூலையிலிருந்து அளவை மாற்று"
+    }
   },
   "marketing": {
     "title": "மார்க்கெட்டிங்",

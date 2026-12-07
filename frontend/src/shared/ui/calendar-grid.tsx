@@ -6,6 +6,7 @@ import {
   DayPicker,
   type DayButton,
 } from "react-day-picker"
+import { useTranslation } from "react-i18next"
 
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
@@ -18,11 +19,14 @@ function CalendarGrid({
   captionLayout = "label",
   buttonVariant = "outline",
   formatters,
+  labels,
   components,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
+  const { t, i18n } = useTranslation()
+  const dateText = useCalendarDateText(i18n.language)
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -34,9 +38,18 @@ function CalendarGrid({
       )}
       captionLayout={captionLayout}
       formatters={{
-        formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+        formatCaption: dateText.month,
+        formatMonthDropdown: dateText.shortMonth,
+        formatWeekdayName: dateText.shortWeekday,
         ...formatters,
+      }}
+      labels={{
+        labelPrevious: () => t("datePicker.previousMonth"),
+        labelNext: () => t("datePicker.nextMonth"),
+        labelGrid: dateText.month,
+        labelWeekday: dateText.weekday,
+        labelDayButton: dateText.day,
+        ...labels,
       }}
       classNames={{
         root: "w-fit",
@@ -126,6 +139,26 @@ function CalendarGrid({
       {...props}
     />
   )
+}
+
+/**
+ * react-day-picker writes its caption, weekday names and ARIA labels in English
+ * unless it gets a date-fns locale; Intl gives every supported language instead.
+ */
+function useCalendarDateText(language: string) {
+  return React.useMemo(() => {
+    const formatter = (options: Intl.DateTimeFormatOptions) => {
+      const format = new Intl.DateTimeFormat(language, options)
+      return (date: Date) => format.format(date)
+    }
+    return {
+      month: formatter({ month: "long", year: "numeric" }),
+      shortMonth: formatter({ month: "short" }),
+      weekday: formatter({ weekday: "long" }),
+      shortWeekday: formatter({ weekday: "narrow" }),
+      day: formatter({ weekday: "long", month: "long", day: "numeric", year: "numeric" }),
+    }
+  }, [language])
 }
 
 function CalendarNavigationButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {

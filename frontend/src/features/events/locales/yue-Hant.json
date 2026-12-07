@@ -168,6 +168,7 @@
       "save": "收藏",
       "saved": "已收藏",
       "saveFailed": "無法收藏呢個活動"
-    }
+    },
+    "resultsLabel": "搵到 {{count}} 個活動"
   }
 }

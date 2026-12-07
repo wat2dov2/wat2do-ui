@@ -52,7 +52,13 @@
     "defaultFileName": "क्यूआर-कोड",
     "posterCount_one": "{{count}} पोस्टर",
     "scanCount_one": "{{count}} स्कैन",
-    "totalScanCount_one": "{{count}} कुल स्कैन"
+    "totalScanCount_one": "{{count}} कुल स्कैन",
+    "resizeHandles": {
+      "nw": "ऊपरी बाएँ कोने से आकार बदलें",
+      "ne": "ऊपरी दाएँ कोने से आकार बदलें",
+      "sw": "निचले बाएँ कोने से आकार बदलें",
+      "se": "निचले दाएँ कोने से आकार बदलें"
+    }
   },
   "marketing": {
     "title": "मार्केटिंग",

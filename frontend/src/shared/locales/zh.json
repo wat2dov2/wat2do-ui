@@ -191,7 +191,8 @@
     "club": "组织",
     "searchClub": "搜索组织...",
     "noClubs": "暂无组织",
-    "anyPrice": "不限价格"
+    "anyPrice": "不限价格",
+    "clearSection": "清除{{section}}"
   },
   "commands": {
     "commands": "命令",
@@ -329,29 +330,9 @@
     "Gluten-free": "无麸质"
   },
   "datePicker": {
-    "months": {
-      "january": "一月",
-      "february": "二月",
-      "march": "三月",
-      "april": "四月",
-      "may": "五月",
-      "june": "六月",
-      "july": "七月",
-      "august": "八月",
-      "september": "九月",
-      "october": "十月",
-      "november": "十一月",
-      "december": "十二月"
-    },
-    "days": {
-      "su": "日",
-      "mo": "一",
-      "tu": "二",
-      "we": "三",
-      "th": "四",
-      "fr": "五",
-      "sa": "六"
-    }
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "pickDateTime": "选择日期和时间"
   },
   "search": {
     "placeholder": "搜索活动",

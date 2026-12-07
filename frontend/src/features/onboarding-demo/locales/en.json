@@ -61,7 +61,8 @@
       "matched": "You matched with {{count}} events this week.",
       "strongestVibe": "Your strongest vibe: {{vibe}}.",
       "bestNight": "Thursday evening looks like your best night out.",
-      "fallback": "Your first campus feed is ready."
+      "fallback": "Your first campus feed is ready.",
+      "vibeAndMore": "{{vibes}} + more"
     },
     "buildWeek": {
       "title": "We built your first Wat2Do week",
@@ -118,6 +119,46 @@
       "clubs": "Clubs you might like",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 days remaining"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Friend",
+        "clubExec": "Club exec",
+        "orientation": "Orientation",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Search",
+        "poster": "Poster",
+        "other": "Other"
+      },
+      "interests": {
+        "freeFood": "Free food",
+        "meetPeople": "Meet people",
+        "careerEvents": "Career events",
+        "tech": "Tech",
+        "arts": "Arts",
+        "culture": "Culture",
+        "sports": "Sports",
+        "studySessions": "Study sessions",
+        "volunteering": "Volunteering",
+        "parties": "Parties",
+        "chillSocials": "Chill socials",
+        "somethingRandom": "Something random"
+      },
+      "availability": {
+        "tonight": "Tonight",
+        "weekdaysAfterClass": "Weekdays after class",
+        "weekends": "Weekends",
+        "lunchBreaks": "Lunch breaks",
+        "evenings": "Evenings",
+        "flexible": "I am flexible"
+      },
+      "social": {
+        "solo": "Solo",
+        "friends": "With friends",
+        "meet_people": "Looking to meet people"
+      }
     }
   }
 }

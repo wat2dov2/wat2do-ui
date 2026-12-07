@@ -52,7 +52,13 @@
     "defaultFileName": "کیو آر کوڈ",
     "posterCount_one": "{{count}} پوسٹر",
     "scanCount_one": "{{count}} اسکین",
-    "totalScanCount_one": "{{count}} کل اسکین"
+    "totalScanCount_one": "{{count}} کل اسکین",
+    "resizeHandles": {
+      "nw": "اوپر بائیں کونے سے سائز بدلیں",
+      "ne": "اوپر دائیں کونے سے سائز بدلیں",
+      "sw": "نیچے بائیں کونے سے سائز بدلیں",
+      "se": "نیچے دائیں کونے سے سائز بدلیں"
+    }
   },
   "marketing": {
     "title": "مارکیٹنگ",

@@ -52,7 +52,13 @@
     "defaultFileName": "QR-Code",
     "posterCount_one": "{{count}} Poster",
     "scanCount_one": "{{count}} Scan",
-    "totalScanCount_one": "{{count}} gesamt Scan"
+    "totalScanCount_one": "{{count}} gesamt Scan",
+    "resizeHandles": {
+      "nw": "Von der oberen linken Ecke aus skalieren",
+      "ne": "Von der oberen rechten Ecke aus skalieren",
+      "sw": "Von der unteren linken Ecke aus skalieren",
+      "se": "Von der unteren rechten Ecke aus skalieren"
+    }
   },
   "marketing": {
     "title": "Marketing",

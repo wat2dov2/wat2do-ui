@@ -28,7 +28,7 @@
     "noMembersYet": "Chưa có thành viên nào",
     "noMembersDesc": "Thêm thành viên vào tổ chức của bạn để xem họ ở đây",
     "enterEmail": "Nhập địa chỉ email",
-    "removeMemberConfirm": "Bạn có chắc chắn muốn xóa thành viên này không? Họ sẽ mất quyền quản lý tổ chức này.",
+    "removeMemberConfirm": "Bạn có chắc chắn muốn xóa thành viên này không? Họ sẽ mất quyền quản lý tổ chức này.\n\nEmail: {{email}}",
     "addSuccess": "Thêm thành viên thành công!",
     "removeSuccess": "Thành viên đã được gỡ thành công!",
     "noActiveClubSelected": "Chưa chọn Tổ chức hoạt động",
@@ -86,6 +86,7 @@
           "description": "Tổ chức của bạn có thể bán vé. Tiền sẽ tự động về tài khoản ngân hàng."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Không thể xóa thành viên."
   }
 }

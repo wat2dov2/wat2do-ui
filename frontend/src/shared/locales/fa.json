@@ -194,7 +194,8 @@
     "club": "سازمان",
     "searchClub": "جستجوی سازمان...",
     "noClubs": "هیچ سازمانی موجود نیست",
-    "anyPrice": "هر قیمتی"
+    "anyPrice": "هر قیمتی",
+    "clearSection": "پاک کردن {{section}}"
   },
   "commands": {
     "commands": "دستورات",
@@ -332,29 +333,9 @@
     "Gluten-free": "بدون گلوتن"
   },
   "datePicker": {
-    "months": {
-      "january": "ژانویه",
-      "february": "فوریه",
-      "march": "مارس",
-      "april": "آوریل",
-      "may": "مه",
-      "june": "ژوئن",
-      "july": "جولای",
-      "august": "اوت",
-      "september": "سپتامبر",
-      "october": "اکتبر",
-      "november": "نوامبر",
-      "december": "دسامبر"
-    },
-    "days": {
-      "su": "ی",
-      "mo": "د",
-      "tu": "س",
-      "we": "چ",
-      "th": "پ",
-      "fr": "ج",
-      "sa": "ش"
-    }
+    "previousMonth": "ماه قبل",
+    "nextMonth": "ماه بعد",
+    "pickDateTime": "تاریخ و ساعت را انتخاب کنید"
   },
   "search": {
     "placeholder": "جستجوی رویدادها",

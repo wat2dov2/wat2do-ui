@@ -61,7 +61,8 @@
       "matched": "Você combinou com {{count}} eventos esta semana.",
       "strongestVibe": "Seu clima mais forte: {{vibe}}.",
       "bestNight": "A noite de quinta-feira parece ser a melhor para sair.",
-      "fallback": "Seu primeiro feed do campus está pronto."
+      "fallback": "Seu primeiro feed do campus está pronto.",
+      "vibeAndMore": "{{vibes}} e mais"
     },
     "buildWeek": {
       "title": "Nós criamos sua primeira semana de Wat2Do",
@@ -119,6 +120,46 @@
       "clubs": "Clubes que você pode gostar",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 dias restantes"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Um amigo",
+        "clubExec": "Diretoria de uma organização",
+        "orientation": "Semana de recepção",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Pesquisa",
+        "poster": "Cartaz",
+        "other": "Outro"
+      },
+      "interests": {
+        "freeFood": "Comida grátis",
+        "meetPeople": "Conhecer pessoas",
+        "careerEvents": "Eventos de carreira",
+        "tech": "Tecnologia",
+        "arts": "Artes",
+        "culture": "Cultura",
+        "sports": "Esportes",
+        "studySessions": "Grupos de estudo",
+        "volunteering": "Voluntariado",
+        "parties": "Festas",
+        "chillSocials": "Encontros tranquilos",
+        "somethingRandom": "Algo inesperado"
+      },
+      "availability": {
+        "tonight": "Hoje à noite",
+        "weekdaysAfterClass": "Dias úteis depois da aula",
+        "weekends": "Fins de semana",
+        "lunchBreaks": "Horário de almoço",
+        "evenings": "À noite",
+        "flexible": "Sou flexível"
+      },
+      "social": {
+        "solo": "Sozinho",
+        "friends": "Com amigos",
+        "meet_people": "Quero conhecer pessoas"
+      }
     }
   }
 }

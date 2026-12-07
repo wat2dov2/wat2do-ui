@@ -194,7 +194,8 @@
     "club": "Organisation",
     "searchClub": "Organisation suchen...",
     "noClubs": "Keine Organisationen verfügbar",
-    "anyPrice": "Beliebiger Preis"
+    "anyPrice": "Beliebiger Preis",
+    "clearSection": "{{section}} löschen"
   },
   "commands": {
     "commands": "Befehle",
@@ -332,29 +333,9 @@
     "Gluten-free": "Glutenfrei"
   },
   "datePicker": {
-    "months": {
-      "january": "Januar",
-      "february": "Februar",
-      "march": "März",
-      "april": "April",
-      "may": "Mai",
-      "june": "Juni",
-      "july": "Juli",
-      "august": "August",
-      "september": "September",
-      "october": "Oktober",
-      "november": "November",
-      "december": "Dezember"
-    },
-    "days": {
-      "su": "So",
-      "mo": "Mo",
-      "tu": "Di",
-      "we": "Mi",
-      "th": "Do",
-      "fr": "Fr",
-      "sa": "Sa"
-    }
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "pickDateTime": "Datum und Uhrzeit wählen"
   },
   "search": {
     "placeholder": "Veranstaltungen suchen",

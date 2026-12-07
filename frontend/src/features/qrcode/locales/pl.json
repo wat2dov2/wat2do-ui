@@ -58,7 +58,13 @@
     "scanCount_many": "{{count}} skanów",
     "totalScanCount_one": "Łącznie {{count}} skan",
     "totalScanCount_few": "Łącznie {{count}} skany",
-    "totalScanCount_many": "Łącznie {{count}} skanów"
+    "totalScanCount_many": "Łącznie {{count}} skanów",
+    "resizeHandles": {
+      "nw": "Zmień rozmiar od lewego górnego rogu",
+      "ne": "Zmień rozmiar od prawego górnego rogu",
+      "sw": "Zmień rozmiar od lewego dolnego rogu",
+      "se": "Zmień rozmiar od prawego dolnego rogu"
+    }
   },
   "marketing": {
     "title": "Marketing",

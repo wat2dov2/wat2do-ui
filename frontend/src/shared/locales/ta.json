@@ -194,7 +194,8 @@
     "club": "அமைப்பு",
     "searchClub": "அமைப்பைத் தேடு...",
     "noClubs": "எந்த அமைப்பும் கிடைக்கவில்லை",
-    "anyPrice": "எந்த விலையும்"
+    "anyPrice": "எந்த விலையும்",
+    "clearSection": "{{section}} அழி"
   },
   "commands": {
     "commands": "கட்டளைகள்",
@@ -332,29 +333,9 @@
     "Gluten-free": "குளூட்டன்-இலையா"
   },
   "datePicker": {
-    "months": {
-      "january": "ஜனவரி",
-      "february": "பிப்ரவரி",
-      "march": "மார்ச்",
-      "april": "ஏப்ரல்",
-      "may": "மே",
-      "june": "ஜூன்",
-      "july": "ஜூலை",
-      "august": "ஆகஸ்ட்",
-      "september": "செப்டம்பர்",
-      "october": "அக்டோபர்",
-      "november": "நவம்பர்",
-      "december": "டிசம்பர்"
-    },
-    "days": {
-      "su": "ஞா",
-      "mo": "தி",
-      "tu": "செ",
-      "we": "பு",
-      "th": "வி",
-      "fr": "வெ",
-      "sa": "ச"
-    }
+    "previousMonth": "முந்தைய மாதம்",
+    "nextMonth": "அடுத்த மாதம்",
+    "pickDateTime": "தேதியும் நேரமும் தேர்ந்தெடுக்கவும்"
   },
   "search": {
     "placeholder": "நிகழ்வுகளைத் தேடுக",

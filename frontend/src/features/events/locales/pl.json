@@ -192,6 +192,7 @@
       "save": "Zapisz",
       "saved": "Zapisane",
       "saveFailed": "Nie udało się zapisać tego wydarzenia"
-    }
+    },
+    "resultsLabel": "Znaleziono {{count}} wydarzeń"
   }
 }

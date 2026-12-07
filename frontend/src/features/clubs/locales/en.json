@@ -102,7 +102,9 @@
       "similarTitle": "Is this your club?",
       "similarDescription": "{{club}} is already on Wat2Do. If it's the club you mean, open its page to claim it or join its team.",
       "differentClub": "It's a different club"
-    }
+    },
+    "resultsLabel": "{{count}} clubs found",
+    "cardLabel": "Club: {{name}}"
   },
   "inviteLanding": {
     "validating": "Validating invitation link...",

@@ -23,7 +23,7 @@
         "label": "ஆப் பிழைத் திறனாய்வு வகைகள்",
         "endpoints": "எண்ட்பாயிண்ட்கள்",
         "scraping": "ஸ்க்ராப்பிங்",
-        "browser": "Browser worker",
+        "browser": "உலாவி வொர்க்கர்",
         "latency": "தாமதம்"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "தேடல் உரை இல்லை"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "உலாவி வொர்க்கர் பதிவுகள்",
+        "description": "Mac உலாவி வொர்க்கரின் பணிகளின் வாழ்க்கைச் சுழற்சியும் இடைநிறுத்த நிகழ்வுகளும். பதிவுகள் ஏறக்குறைய ஒவ்வொரு நிமிடமும் ஒத்திசைக்கப்பட்டு ஏழு நாட்கள் வைக்கப்படும்.",
+        "placeholder": "இதுவரை உலாவி வொர்க்கர் பதிவுகள் இல்லை.",
+        "error": "கண்டறிதல் பதிவுகளை ஏற்ற முடியவில்லை.",
+        "time": "நேரம்",
+        "event": "நிகழ்வு",
+        "school": "பள்ளி / கணக்கு",
+        "details": "பணி / URL / காரணம்"
       },
       "latency": {
         "title": "Instagram இலிருந்து wat2do வரையிலான தாமதம்",

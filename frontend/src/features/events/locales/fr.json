@@ -184,6 +184,7 @@
       "save": "Enregistrer",
       "saved": "Enregistré",
       "saveFailed": "Impossible d'enregistrer cet événement"
-    }
+    },
+    "resultsLabel": "{{count}} événements trouvés"
   }
 }

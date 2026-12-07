@@ -28,7 +28,7 @@
     "noMembersYet": "Ancora nessun membro",
     "noMembersDesc": "Aggiungi membri alla tua organizzazione per vederli qui",
     "enterEmail": "Inserisci indirizzo email",
-    "removeMemberConfirm": "Sei sicuro di voler rimuovere questo membro? Perderanno l'accesso da manager a questa organizzazione.",
+    "removeMemberConfirm": "Sei sicuro di voler rimuovere questo membro? Perderanno l'accesso da manager a questa organizzazione.\n\nEmail: {{email}}",
     "addSuccess": "Membro aggiunto con successo!",
     "removeSuccess": "Membro rimosso con successo!",
     "noActiveClubSelected": "Nessuna organizzazione attiva selezionata",
@@ -86,6 +86,7 @@
           "description": "La tua organizzazione può vendere biglietti. Gli accrediti arrivano sul tuo conto in automatico."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Impossibile rimuovere il membro."
   }
 }

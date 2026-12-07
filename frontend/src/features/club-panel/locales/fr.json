@@ -28,7 +28,7 @@
     "noMembersYet": "Aucun membre pour le moment",
     "noMembersDesc": "Ajoutez des membres à votre organisation pour les voir ici",
     "enterEmail": "Entrer l'adresse e-mail",
-    "removeMemberConfirm": "Êtes-vous sûr de vouloir supprimer ce membre ? Il perdra l'accès en tant que gestionnaire de cette organisation.",
+    "removeMemberConfirm": "Êtes-vous sûr de vouloir supprimer ce membre ? Il perdra l'accès en tant que gestionnaire de cette organisation.\n\nCourriel : {{email}}",
     "addSuccess": "Membre ajouté avec succès !",
     "removeSuccess": "Membre supprimé avec succès !",
     "noActiveClubSelected": "Aucune organisation active sélectionnée",
@@ -86,6 +86,7 @@
           "description": "Votre organisation peut vendre des billets. Les versements arrivent automatiquement sur votre compte bancaire."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Impossible de retirer ce membre."
   }
 }

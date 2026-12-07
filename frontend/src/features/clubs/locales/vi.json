@@ -102,7 +102,9 @@
       "similarTitle": "Đây có phải câu lạc bộ của bạn không?",
       "similarDescription": "{{club}} đã có trên Wat2Do. Nếu đó là câu lạc bộ bạn muốn thêm, hãy mở trang của câu lạc bộ để nhận quản lý hoặc tham gia đội ngũ.",
       "differentClub": "Đây là câu lạc bộ khác"
-    }
+    },
+    "resultsLabel": "Tìm thấy {{count}} tổ chức",
+    "cardLabel": "Tổ chức: {{name}}"
   },
   "inviteLanding": {
     "validating": "Đang xác thực liên kết mời...",

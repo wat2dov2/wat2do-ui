@@ -31,6 +31,7 @@ import { RemoveClubButton } from "@/features/admin/components/shared/RemoveClubB
 import { AdminTable } from "@/features/admin/components/shared/AdminTable";
 import { QP } from "@/shared/constants/queryParams";
 import { formatCardDate } from "@/shared/utils/date";
+import { translateCategory } from "@/shared/utils/event";
 import { useUIStore } from "@/shared/store/ui.store";
 
 import { AdminEventReports } from "@/features/admin/components/AdminEventReports";
@@ -222,7 +223,7 @@ export function AdminEventsPage() {
                       </TableCell>
                       <TableCell>
                         <span className="text-xs text-muted-foreground">
-                          {event.category}
+                          {translateCategory(event.category, t)}
                         </span>
                       </TableCell>
                       <TableCell>

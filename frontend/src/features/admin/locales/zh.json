@@ -23,7 +23,7 @@
         "label": "应用诊断类别",
         "endpoints": "端点",
         "scraping": "抓取",
-        "browser": "Browser worker",
+        "browser": "浏览器 worker",
         "latency": "延迟"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "无搜索文字"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "浏览器 worker 日志",
+        "description": "Mac 浏览器 worker 的任务生命周期和暂停事件。日志约每分钟同步一次，保留七天。",
+        "placeholder": "暂无浏览器 worker 日志。",
+        "error": "无法加载诊断日志。",
+        "time": "时间",
+        "event": "事件",
+        "school": "学校 / 账号",
+        "details": "任务 / URL / 原因"
       },
       "latency": {
         "title": "从 Instagram 到 wat2do 的延迟",

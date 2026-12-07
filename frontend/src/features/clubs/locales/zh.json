@@ -102,7 +102,9 @@
       "similarTitle": "这是你的社团吗？",
       "similarDescription": "{{club}} 已经在 Wat2Do 上了。如果这就是你要添加的社团，打开它的页面来认领，或加入它的团队。",
       "differentClub": "这是另一个社团"
-    }
+    },
+    "resultsLabel": "找到 {{count}} 个组织",
+    "cardLabel": "组织：{{name}}"
   },
   "inviteLanding": {
     "validating": "正在验证邀请链接...",

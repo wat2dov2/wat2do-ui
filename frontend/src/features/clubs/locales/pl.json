@@ -111,7 +111,9 @@
       "similarTitle": "Czy to twój klub?",
       "similarDescription": "Organizacja {{club}} jest już na Wat2Do. Jeśli to klub, o który ci chodzi, otwórz jej stronę, aby ją przejąć lub dołączyć do jej zespołu.",
       "differentClub": "To inny klub"
-    }
+    },
+    "resultsLabel": "Znaleziono {{count}} organizacji",
+    "cardLabel": "Organizacja: {{name}}"
   },
   "inviteLanding": {
     "validating": "Sprawdzanie linku zaproszenia...",

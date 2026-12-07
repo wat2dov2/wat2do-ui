@@ -61,7 +61,8 @@
       "matched": "این هفته {{count}} رویداد متناسب با شما پیدا شد.",
       "strongestVibe": "برجسته‌ترین سلیقه شما: {{vibe}}.",
       "bestNight": "پنجشنبه شب به نظر بهترین شب بیرون رفتن شما است.",
-      "fallback": "اولین فید دانشگاه شما آماده است."
+      "fallback": "اولین فید دانشگاه شما آماده است.",
+      "vibeAndMore": "{{vibes}} و بیشتر"
     },
     "buildWeek": {
       "title": "هفته اول Wat2Do شما ساخته شد",
@@ -118,6 +119,46 @@
       "clubs": "باشگاه‌هایی که ممکن است دوست داشته باشید",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 روز مانده"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "دوست",
+        "clubExec": "هیئت‌مدیره یک سازمان",
+        "orientation": "هفته آشنایی",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "جست‌وجو",
+        "poster": "پوستر",
+        "other": "سایر"
+      },
+      "interests": {
+        "freeFood": "غذای رایگان",
+        "meetPeople": "آشنایی با آدم‌ها",
+        "careerEvents": "رویدادهای شغلی",
+        "tech": "فناوری",
+        "arts": "هنر",
+        "culture": "فرهنگ",
+        "sports": "ورزش",
+        "studySessions": "جلسه‌های درس‌خواندن",
+        "volunteering": "داوطلبی",
+        "parties": "مهمانی",
+        "chillSocials": "دورهمی‌های آرام",
+        "somethingRandom": "هر چیز غافلگیرکننده"
+      },
+      "availability": {
+        "tonight": "امشب",
+        "weekdaysAfterClass": "روزهای هفته بعد از کلاس",
+        "weekends": "آخر هفته‌ها",
+        "lunchBreaks": "وقت ناهار",
+        "evenings": "عصرها",
+        "flexible": "زمانم انعطاف‌پذیر است"
+      },
+      "social": {
+        "solo": "تنها",
+        "friends": "با دوستان",
+        "meet_people": "دنبال آشنایی با آدم‌ها"
+      }
     }
   }
 }

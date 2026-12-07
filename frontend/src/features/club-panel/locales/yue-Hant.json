@@ -28,7 +28,7 @@
     "noMembersYet": "尚未有會員",
     "noMembersDesc": "將會員加入你的組織以在此查看",
     "enterEmail": "輸入電郵地址",
-    "removeMemberConfirm": "你確定要移除此會員嗎？他們將失去對此組織的管理權限。",
+    "removeMemberConfirm": "你確定要移除此會員嗎？他們將失去對此組織的管理權限。\n\n電郵：{{email}}",
     "addSuccess": "會員新增成功！",
     "removeSuccess": "會員已成功移除！",
     "noActiveClubSelected": "未選擇活躍機構",
@@ -86,6 +86,7 @@
           "description": "你嘅組織可以賣門票。啲錢會自動轉入你嘅銀行戶口。"
         }
       }
-    }
+    },
+    "removeMemberFailed": "移除唔到呢位成員。"
   }
 }

@@ -3,6 +3,7 @@
  * grey = not done, filled primary = done.
  */
 
+import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 
 interface OnboardingProgressDotsProps {
@@ -16,6 +17,7 @@ export function OnboardingProgressDots({
   totalSteps,
   className,
 }: OnboardingProgressDotsProps) {
+  const { t } = useTranslation();
   return (
     <div
       className={cn("flex items-center justify-center gap-2", className)}
@@ -23,7 +25,7 @@ export function OnboardingProgressDots({
       aria-valuenow={currentStep + 1}
       aria-valuemin={1}
       aria-valuemax={totalSteps}
-      aria-label={`Onboarding step ${currentStep + 1} of ${totalSteps}`}
+      aria-label={t("onboarding.stepProgress", { step: currentStep + 1, total: totalSteps })}
     >
       {Array.from({ length: totalSteps }, (_, i) => {
         const done = i <= currentStep;

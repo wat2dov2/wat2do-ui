@@ -4,6 +4,7 @@ import {
   INTEREST_CATEGORY_MAP,
   ONBOARDING_DEMO_STEPS,
 } from "../constants";
+import type { Availability, Interest, Source } from "../constants";
 import type {
   EventReaction,
   OnboardingDemoState,
@@ -38,7 +39,7 @@ export function useOnboardingDemoFlow() {
 
   const matchedEvents = useMemo(() => {
     const categories = new Set(
-      state.interests.flatMap((i) => INTEREST_CATEGORY_MAP[i] ?? [])
+      state.interests.flatMap((i) => INTEREST_CATEGORY_MAP[i])
     );
     if (categories.size === 0) return DEMO_EVENTS;
     const filtered = DEMO_EVENTS.filter((e) => categories.has(e.category));
@@ -51,12 +52,6 @@ export function useOnboardingDemoFlow() {
     () => DEMO_EVENTS.filter((e) => interestedEventIds.includes(e.id)),
     [interestedEventIds]
   );
-
-  const strongestVibe = useMemo(() => {
-    if (state.interests.length === 0) return "campus events";
-    if (state.interests.length <= 2) return state.interests.join(" + ").toLowerCase();
-    return `${state.interests.slice(0, 2).join(" + ").toLowerCase()} + more`;
-  }, [state.interests]);
 
   const canContinue = useMemo(() => {
     switch (currentStep) {
@@ -73,11 +68,11 @@ export function useOnboardingDemoFlow() {
     }
   }, [currentStep, state]);
 
-  const setSource = useCallback((source: string) => {
+  const setSource = useCallback((source: Source) => {
     setState((prev) => ({ ...prev, source }));
   }, []);
 
-  const toggleInterest = useCallback((interest: string) => {
+  const toggleInterest = useCallback((interest: Interest) => {
     setState((prev) => ({
       ...prev,
       interests: prev.interests.includes(interest)
@@ -86,7 +81,7 @@ export function useOnboardingDemoFlow() {
     }));
   }, []);
 
-  const toggleAvailability = useCallback((slot: string) => {
+  const toggleAvailability = useCallback((slot: Availability) => {
     setState((prev) => ({
       ...prev,
       availability: prev.availability.includes(slot)
@@ -137,7 +132,6 @@ export function useOnboardingDemoFlow() {
     matchedEvents,
     previewEvents,
     interestedEvents,
-    strongestVibe,
     challengeProgress: interestedEventIds.length,
     setSource,
     toggleInterest,

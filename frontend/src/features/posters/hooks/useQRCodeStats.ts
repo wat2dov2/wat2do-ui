@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { QRCodeScan } from "@/features/posters/types";
 
 interface UseQRCodeStatsOptions {
@@ -7,6 +8,8 @@ interface UseQRCodeStatsOptions {
 }
 
 export function useQRCodeStats({ scans, timeRange }: UseQRCodeStatsOptions) {
+  const { i18n } = useTranslation();
+  const language = i18n.language;
   const filteredScans = useMemo(() => {
     if (timeRange === "all") return scans;
 
@@ -42,7 +45,7 @@ export function useQRCodeStats({ scans, timeRange }: UseQRCodeStatsOptions) {
 
     const dates = Object.keys(grouped).sort().map((date) => ({
       date,
-      dateLabel: new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      dateLabel: new Date(date).toLocaleDateString(language, { month: "short", day: "numeric", timeZone: "UTC" }),
     }));
 
     return {
@@ -55,7 +58,7 @@ export function useQRCodeStats({ scans, timeRange }: UseQRCodeStatsOptions) {
         scans: grouped[date.date].unique.size,
       })),
     };
-  }, [filteredScans]);
+  }, [filteredScans, language]);
 
   return {
     stats: {

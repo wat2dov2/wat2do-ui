@@ -1,6 +1,6 @@
 import type { PreviewEventData } from "@/features/auth/components/PreviewStyleEventCard";
 import { Utensils } from "lucide-react";
-import type { OnboardingDemoStep } from "./types";
+import type { OnboardingDemoStep, SocialMode } from "./types";
 
 export const ONBOARDING_DEMO_STEPS: OnboardingDemoStep[] = [
   "welcome",
@@ -33,47 +33,48 @@ export const PROGRESS_SEGMENTS = [
   },
 ] as const;
 
+/** Option ids; each pill's label is `onboardingDemo.options.<group>.<id>`. */
 export const SOURCE_OPTIONS = [
-  "Instagram",
-  "Friend",
-  "Club exec",
-  "Orientation",
-  "Reddit",
-  "Discord",
-  "Search",
-  "Poster",
-  "Other",
+  "instagram",
+  "friend",
+  "clubExec",
+  "orientation",
+  "reddit",
+  "discord",
+  "search",
+  "poster",
+  "other",
 ] as const;
 
 export const INTEREST_OPTIONS = [
-  "Free food",
-  "Meet people",
-  "Career events",
-  "Tech",
-  "Arts",
-  "Culture",
-  "Sports",
-  "Study sessions",
-  "Volunteering",
-  "Parties",
-  "Chill socials",
-  "Something random",
+  "freeFood",
+  "meetPeople",
+  "careerEvents",
+  "tech",
+  "arts",
+  "culture",
+  "sports",
+  "studySessions",
+  "volunteering",
+  "parties",
+  "chillSocials",
+  "somethingRandom",
 ] as const;
 
 export const AVAILABILITY_OPTIONS = [
-  "Tonight",
-  "Weekdays after class",
-  "Weekends",
-  "Lunch breaks",
-  "Evenings",
-  "I am flexible",
+  "tonight",
+  "weekdaysAfterClass",
+  "weekends",
+  "lunchBreaks",
+  "evenings",
+  "flexible",
 ] as const;
 
-export const SOCIAL_OPTIONS = [
-  { value: "solo" as const, label: "Solo" },
-  { value: "friends" as const, label: "With friends" },
-  { value: "meet_people" as const, label: "Looking to meet people" },
-];
+export const SOCIAL_OPTIONS = ["solo", "friends", "meet_people"] as const satisfies readonly SocialMode[];
+
+export type Source = (typeof SOURCE_OPTIONS)[number];
+export type Interest = (typeof INTEREST_OPTIONS)[number];
+export type Availability = (typeof AVAILABILITY_OPTIONS)[number];
 
 /** Hardcoded demo events - labeled as preview content in the UI. */
 export const DEMO_EVENTS: (PreviewEventData & { id: number })[] = [
@@ -145,17 +146,17 @@ export const DEMO_EVENTS: (PreviewEventData & { id: number })[] = [
   },
 ];
 
-export const INTEREST_CATEGORY_MAP: Record<string, string[]> = {
-  "Free food": ["Social"],
-  "Meet people": ["Social", "Clubs"],
-  "Career events": ["Career"],
-  Tech: ["Technology"],
-  Arts: ["Arts", "Music"],
-  Culture: ["Cultural"],
-  Sports: ["Sports"],
-  "Study sessions": ["Academic"],
-  Volunteering: ["Social"],
-  Parties: ["Social"],
-  "Chill socials": ["Social"],
-  "Something random": ["Events"],
+export const INTEREST_CATEGORY_MAP: Record<Interest, string[]> = {
+  freeFood: ["Social"],
+  meetPeople: ["Social", "Clubs"],
+  careerEvents: ["Career"],
+  tech: ["Technology"],
+  arts: ["Arts", "Music"],
+  culture: ["Cultural"],
+  sports: ["Sports"],
+  studySessions: ["Academic"],
+  volunteering: ["Social"],
+  parties: ["Social"],
+  chillSocials: ["Social"],
+  somethingRandom: ["Events"],
 };

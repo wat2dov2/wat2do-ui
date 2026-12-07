@@ -23,7 +23,7 @@
         "label": "Các loại chẩn đoán ứng dụng",
         "endpoints": "Các điểm cuối",
         "scraping": "Thu thập dữ liệu",
-        "browser": "Browser worker",
+        "browser": "Worker trình duyệt",
         "latency": "Độ trễ"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "Không có nội dung tìm kiếm"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "Nhật ký worker trình duyệt",
+        "description": "Vòng đời công việc và các lần tạm dừng của worker trình duyệt trên Mac. Nhật ký đồng bộ khoảng mỗi phút và được giữ trong bảy ngày.",
+        "placeholder": "Chưa có nhật ký worker trình duyệt.",
+        "error": "Không thể tải nhật ký chẩn đoán.",
+        "time": "Thời gian",
+        "event": "Sự kiện",
+        "school": "Trường / tài khoản",
+        "details": "Công việc / URL / lý do"
       },
       "latency": {
         "title": "Độ trễ từ Instagram đến wat2do",

@@ -61,7 +61,8 @@
       "matched": "Вы подошли к {{count}} событиям на этой неделе.",
       "strongestVibe": "Ваш самый сильный вайб: {{vibe}}.",
       "bestNight": "Вечер четверга выглядит как ваш лучший выход.",
-      "fallback": "Ваша первая лента кампуса готова."
+      "fallback": "Ваша первая лента кампуса готова.",
+      "vibeAndMore": "{{vibes}} и другое"
     },
     "buildWeek": {
       "title": "Мы создали вашу первую Wat2Do неделю",
@@ -120,6 +121,46 @@
       "clubs": "Клубы, которые могут вам понравиться",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "Осталось 14 дней"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Друг",
+        "clubExec": "Руководство организации",
+        "orientation": "Неделя знакомства",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Поиск",
+        "poster": "Афиша",
+        "other": "Другое"
+      },
+      "interests": {
+        "freeFood": "Бесплатная еда",
+        "meetPeople": "Новые знакомства",
+        "careerEvents": "Карьерные мероприятия",
+        "tech": "Технологии",
+        "arts": "Искусство",
+        "culture": "Культура",
+        "sports": "Спорт",
+        "studySessions": "Совместная учёба",
+        "volunteering": "Волонтёрство",
+        "parties": "Вечеринки",
+        "chillSocials": "Спокойные встречи",
+        "somethingRandom": "Что-нибудь неожиданное"
+      },
+      "availability": {
+        "tonight": "Сегодня вечером",
+        "weekdaysAfterClass": "По будням после занятий",
+        "weekends": "Выходные",
+        "lunchBreaks": "Обеденные перерывы",
+        "evenings": "Вечера",
+        "flexible": "Мне всё равно когда"
+      },
+      "social": {
+        "solo": "Один",
+        "friends": "С друзьями",
+        "meet_people": "Хочу познакомиться с людьми"
+      }
     }
   }
 }

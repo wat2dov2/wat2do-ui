@@ -28,7 +28,7 @@
     "noMembersYet": "Walang miyembro pa",
     "noMembersDesc": "Magdagdag ng mga miyembro sa iyong organisasyon upang makita sila dito",
     "enterEmail": "Ilagay ang email address",
-    "removeMemberConfirm": "Sigurado ka bang gusto mong alisin ang miyembrong ito? Mawawala ang kanilang access bilang tagapamahala sa organisasyong ito.",
+    "removeMemberConfirm": "Sigurado ka bang gusto mong alisin ang miyembrong ito? Mawawala ang kanilang access bilang tagapamahala sa organisasyong ito.\n\nEmail: {{email}}",
     "addSuccess": "Matagumpay na naidagdag ang miyembro!",
     "removeSuccess": "Matagumpay na naalis ang miyembro!",
     "noActiveClubSelected": "Walang Aktibong Napiling Organisasyon",
@@ -86,6 +86,7 @@
           "description": "Puwede nang magbenta ng tiket ang organisasyon mo. Awtomatikong napupunta ang mga payout sa bank account mo."
         }
       }
-    }
+    },
+    "removeMemberFailed": "Hindi maalis ang miyembro."
   }
 }

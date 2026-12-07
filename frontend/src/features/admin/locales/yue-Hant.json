@@ -23,7 +23,7 @@
         "label": "應用程式診斷類別",
         "endpoints": "端點",
         "scraping": "爬蟲",
-        "browser": "Browser worker",
+        "browser": "瀏覽器 worker",
         "latency": "延遲"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "冇搜尋文字"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "瀏覽器 worker 記錄",
+        "description": "Mac 瀏覽器 worker 嘅工作週期同暫停事件。記錄大約每分鐘同步一次，保留七日。",
+        "placeholder": "暫時未有瀏覽器 worker 記錄。",
+        "error": "載入唔到診斷記錄。",
+        "time": "時間",
+        "event": "事件",
+        "school": "學校 / 帳戶",
+        "details": "工作 / URL / 原因"
       },
       "latency": {
         "title": "由 Instagram 到 wat2do 嘅延遲",

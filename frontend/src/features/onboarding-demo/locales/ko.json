@@ -61,7 +61,8 @@
       "matched": "이번 주에 {{count}}개의 이벤트와 매치되었습니다.",
       "strongestVibe": "당신의 가장 강한 분위기: {{vibe}}.",
       "bestNight": "목요일 저녁이 가장 좋은 외출 시간으로 보입니다.",
-      "fallback": "첫 번째 캠퍼스 피드가 준비되었습니다."
+      "fallback": "첫 번째 캠퍼스 피드가 준비되었습니다.",
+      "vibeAndMore": "{{vibes}} 외"
     },
     "buildWeek": {
       "title": "당신의 첫 번째 Wat2Do 주를 만들었습니다.",
@@ -117,6 +118,46 @@
       "clubs": "추천 동아리",
       "clubsPreview": "EngSoc, CS 클럽, Velocity",
       "remaining": "14일 남음"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "친구",
+        "clubExec": "조직 임원",
+        "orientation": "오리엔테이션",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "검색",
+        "poster": "포스터",
+        "other": "기타"
+      },
+      "interests": {
+        "freeFood": "무료 음식",
+        "meetPeople": "새로운 사람 만나기",
+        "careerEvents": "커리어 이벤트",
+        "tech": "테크",
+        "arts": "예술",
+        "culture": "문화",
+        "sports": "스포츠",
+        "studySessions": "스터디",
+        "volunteering": "봉사활동",
+        "parties": "파티",
+        "chillSocials": "편안한 모임",
+        "somethingRandom": "아무거나"
+      },
+      "availability": {
+        "tonight": "오늘 밤",
+        "weekdaysAfterClass": "평일 수업 후",
+        "weekends": "주말",
+        "lunchBreaks": "점심시간",
+        "evenings": "저녁",
+        "flexible": "언제든 괜찮아요"
+      },
+      "social": {
+        "solo": "혼자",
+        "friends": "친구와 함께",
+        "meet_people": "새로운 사람을 만나고 싶어요"
+      }
     }
   }
 }

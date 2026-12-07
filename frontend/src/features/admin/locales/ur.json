@@ -23,7 +23,7 @@
         "label": "ایپ تشخیصی زمرے",
         "endpoints": "اینڈ پوائنٹس",
         "scraping": "اسکریپنگ",
-        "browser": "Browser worker",
+        "browser": "براؤزر ورکر",
         "latency": "تاخیر"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "تلاش کا متن نہیں"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "براؤزر ورکر لاگز",
+        "description": "Mac کے براؤزر ورکر کے کاموں کا دورانیہ اور توقف کے واقعات۔ لاگز تقریباً ہر منٹ ہم آہنگ ہوتے ہیں اور سات دن تک رکھے جاتے ہیں۔",
+        "placeholder": "ابھی تک براؤزر ورکر کے کوئی لاگز نہیں۔",
+        "error": "تشخیصی لاگز لوڈ نہیں ہو سکے۔",
+        "time": "وقت",
+        "event": "واقعہ",
+        "school": "اسکول / اکاؤنٹ",
+        "details": "کام / URL / وجہ"
       },
       "latency": {
         "title": "Instagram سے wat2do تک تاخیر",

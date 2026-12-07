@@ -176,6 +176,7 @@
       "save": "Speichern",
       "saved": "Gespeichert",
       "saveFailed": "Diese Veranstaltung konnte nicht gespeichert werden"
-    }
+    },
+    "resultsLabel": "{{count}} Veranstaltungen gefunden"
   }
 }

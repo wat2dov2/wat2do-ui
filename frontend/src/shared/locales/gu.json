@@ -194,7 +194,8 @@
     "club": "સંસ્થા",
     "searchClub": "સંસ્થા શોધો...",
     "noClubs": "કોઈ સંસ્થાઓ ઉપલબ્ધ નથી",
-    "anyPrice": "કોઈપણ કિંમત"
+    "anyPrice": "કોઈપણ કિંમત",
+    "clearSection": "{{section}} સાફ કરો"
   },
   "commands": {
     "commands": "અદેશો",
@@ -332,29 +333,9 @@
     "Gluten-free": "ગ્લૂટન-મુક્ત"
   },
   "datePicker": {
-    "months": {
-      "january": "જાન્યુઆરી",
-      "february": "ફેબ્રુઆરી",
-      "march": "માર્ચ",
-      "april": "એપ્રિલ",
-      "may": "મે",
-      "june": "જૂન",
-      "july": "જુલાઈ",
-      "august": "ઑગસ્ટ",
-      "september": "સપ્ટેમ્બર",
-      "october": "ઓક્ટોબર",
-      "november": "નવેમ્બર",
-      "december": "ડિસેમ્બર"
-    },
-    "days": {
-      "su": "ર",
-      "mo": "સો",
-      "tu": "મં",
-      "we": "બુ",
-      "th": "ગુ",
-      "fr": "શુ",
-      "sa": "શ"
-    }
+    "previousMonth": "પાછલો મહિનો",
+    "nextMonth": "આગલો મહિનો",
+    "pickDateTime": "તારીખ અને સમય પસંદ કરો"
   },
   "search": {
     "placeholder": "ઇવેન્ટ્સ શોધો",

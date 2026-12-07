@@ -61,7 +61,8 @@
       "matched": "आपने इस सप्ताह {{count}} इवेंट से मिलान किया।",
       "strongestVibe": "आपका सबसे मजबूत वाइब: {{vibe}}।",
       "bestNight": "गुरुवार की शाम आपकी सबसे अच्छी रात की तरह लग रही है।",
-      "fallback": "आपका पहला कैंपस फ़ीड तैयार है."
+      "fallback": "आपका पहला कैंपस फ़ीड तैयार है.",
+      "vibeAndMore": "{{vibes}} और भी"
     },
     "buildWeek": {
       "title": "हमने आपका पहला Wat2Do सप्ताह बनाया",
@@ -118,6 +119,46 @@
       "clubs": "क्लब जो आपको पसंद आ सकते हैं",
       "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14 दिन शेष हैं"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "दोस्त",
+        "clubExec": "संगठन के पदाधिकारी",
+        "orientation": "स्वागत सप्ताह",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "खोज",
+        "poster": "पोस्टर",
+        "other": "अन्य"
+      },
+      "interests": {
+        "freeFood": "मुफ़्त खाना",
+        "meetPeople": "नए लोगों से मिलना",
+        "careerEvents": "करियर इवेंट",
+        "tech": "टेक",
+        "arts": "कला",
+        "culture": "संस्कृति",
+        "sports": "खेल",
+        "studySessions": "पढ़ाई के सेशन",
+        "volunteering": "स्वयंसेवा",
+        "parties": "पार्टियाँ",
+        "chillSocials": "आरामदायक मेलजोल",
+        "somethingRandom": "कुछ भी नया"
+      },
+      "availability": {
+        "tonight": "आज रात",
+        "weekdaysAfterClass": "कार्यदिवसों में क्लास के बाद",
+        "weekends": "सप्ताहांत",
+        "lunchBreaks": "लंच ब्रेक",
+        "evenings": "शामें",
+        "flexible": "मेरा समय लचीला है"
+      },
+      "social": {
+        "solo": "अकेले",
+        "friends": "दोस्तों के साथ",
+        "meet_people": "नए लोगों से मिलना चाहता हूँ"
+      }
     }
   }
 }

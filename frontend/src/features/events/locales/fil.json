@@ -176,6 +176,7 @@
       "save": "I-save",
       "saved": "Naka-save",
       "saveFailed": "Hindi ma-save ang kaganapang ito"
-    }
+    },
+    "resultsLabel": "{{count}} event ang nahanap"
   }
 }

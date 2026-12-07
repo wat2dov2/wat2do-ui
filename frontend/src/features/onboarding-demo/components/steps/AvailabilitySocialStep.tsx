@@ -9,15 +9,18 @@ interface AvailabilitySocialStepProps {
   flow: OnboardingDemoFlow;
 }
 
-const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** Monday 2024-01-01 onwards, so the week preview names its days in the reader's language. */
+const WEEK_DAYS = Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(2024, 0, 1 + index)));
+const THURSDAY = 3;
 
 export function AvailabilitySocialStep({ flow }: AvailabilitySocialStepProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const weekdayName = new Intl.DateTimeFormat(i18n.language, { weekday: "short", timeZone: "UTC" });
   const hasEvenings = flow.state.availability.some(
-    (a) => a === "Evenings" || a === "Tonight" || a === "Weekends"
+    (a) => a === "evenings" || a === "tonight" || a === "weekends"
   );
   const hasWeekdays = flow.state.availability.some(
-    (a) => a === "Weekdays after class" || a === "Lunch breaks"
+    (a) => a === "weekdaysAfterClass" || a === "lunchBreaks"
   );
 
   return (
@@ -37,7 +40,7 @@ export function AvailabilitySocialStep({ flow }: AvailabilitySocialStepProps) {
               {AVAILABILITY_OPTIONS.map((option) => (
                 <OnboardingDemoPill
                   key={option}
-                  label={option}
+                  label={t(`onboardingDemo.options.availability.${option}`)}
                   selected={flow.state.availability.includes(option)}
                   onClick={() => flow.toggleAvailability(option)}
                 />
@@ -50,10 +53,10 @@ export function AvailabilitySocialStep({ flow }: AvailabilitySocialStepProps) {
             <OnboardingDemoPillGroup label={t("onboardingDemo.availability.socialGroupLabel")}>
               {SOCIAL_OPTIONS.map((option) => (
                 <OnboardingDemoPill
-                  key={option.value}
-                  label={option.label}
-                  selected={flow.state.socialMode === option.value}
-                  onClick={() => flow.setSocialMode(option.value)}
+                  key={option}
+                  label={t(`onboardingDemo.options.social.${option}`)}
+                  selected={flow.state.socialMode === option}
+                  onClick={() => flow.setSocialMode(option)}
                 />
               ))}
             </OnboardingDemoPillGroup>
@@ -69,14 +72,14 @@ export function AvailabilitySocialStep({ flow }: AvailabilitySocialStepProps) {
               const isActive =
                 flow.state.availability.length === 0
                   ? false
-                  : flow.state.availability.includes("I am flexible") ||
+                  : flow.state.availability.includes("flexible") ||
                     (isWeekend && hasEvenings) ||
                     (!isWeekend && hasWeekdays) ||
-                    (day === "Thu" && hasEvenings);
+                    (i === THURSDAY && hasEvenings);
 
               return (
-                <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground">{day}</span>
+                <div key={i} className="flex-1 flex flex-col items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">{weekdayName.format(day)}</span>
                   <div
                     className={cn(
                       "w-full h-16 rounded-lg border transition-colors",

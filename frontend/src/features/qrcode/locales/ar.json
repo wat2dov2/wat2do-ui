@@ -64,7 +64,13 @@
     "totalScanCount_zero": "إجمالي {{count}} عمليات مسح",
     "totalScanCount_two": "إجمالي {{count}} عمليتي مسح",
     "totalScanCount_few": "إجمالي {{count}} عمليات مسح",
-    "totalScanCount_many": "إجمالي {{count}} عملية مسح"
+    "totalScanCount_many": "إجمالي {{count}} عملية مسح",
+    "resizeHandles": {
+      "nw": "تغيير الحجم من الزاوية العلوية اليسرى",
+      "ne": "تغيير الحجم من الزاوية العلوية اليمنى",
+      "sw": "تغيير الحجم من الزاوية السفلية اليسرى",
+      "se": "تغيير الحجم من الزاوية السفلية اليمنى"
+    }
   },
   "marketing": {
     "title": "التسويق",

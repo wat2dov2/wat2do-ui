@@ -52,7 +52,13 @@
     "defaultFileName": "کد QR",
     "posterCount_one": "{{count}} پوستر",
     "scanCount_one": "{{count}} اسکن",
-    "totalScanCount_one": "مجموع {{count}} اسکن"
+    "totalScanCount_one": "مجموع {{count}} اسکن",
+    "resizeHandles": {
+      "nw": "تغییر اندازه از گوشه بالا چپ",
+      "ne": "تغییر اندازه از گوشه بالا راست",
+      "sw": "تغییر اندازه از گوشه پایین چپ",
+      "se": "تغییر اندازه از گوشه پایین راست"
+    }
   },
   "marketing": {
     "title": "بازاریابی",

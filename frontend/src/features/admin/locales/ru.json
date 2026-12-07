@@ -23,7 +23,7 @@
         "label": "Категории диагностики приложения",
         "endpoints": "Конечные точки",
         "scraping": "Скрапинг",
-        "browser": "Browser worker",
+        "browser": "Воркер браузера",
         "latency": "Задержка"
       },
       "automateLogs": {
@@ -39,14 +39,14 @@
         "emptySearch": "Без поискового текста"
       },
       "browserLogs": {
-        "title": "Browser worker logs",
-        "description": "Job lifecycle and pause events from the Mac browser worker. Logs sync approximately every minute and are retained for seven days.",
-        "placeholder": "No browser worker logs yet.",
-        "error": "Could not load diagnostics logs.",
-        "time": "Time",
-        "event": "Event",
-        "school": "School / account",
-        "details": "Job / URL / reason"
+        "title": "Логи воркера браузера",
+        "description": "Жизненный цикл задач и паузы воркера браузера на Mac. Логи синхронизируются примерно раз в минуту и хранятся семь дней.",
+        "placeholder": "Логов воркера браузера пока нет.",
+        "error": "Не удалось загрузить диагностические логи.",
+        "time": "Время",
+        "event": "Событие",
+        "school": "Школа / аккаунт",
+        "details": "Задача / URL / причина"
       },
       "latency": {
         "title": "Задержка от Instagram до wat2do",

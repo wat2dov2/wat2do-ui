@@ -28,7 +28,7 @@
     "noMembersYet": "아직 멤버가 없습니다",
     "noMembersDesc": "여기에 보려면 조직에 멤버를 추가하세요",
     "enterEmail": "이메일 주소 입력",
-    "removeMemberConfirm": "이 멤버를 제거하시겠습니까? 이 멤버는 이 조직의 관리자 권한을 잃게 됩니다.",
+    "removeMemberConfirm": "이 멤버를 제거하시겠습니까? 이 멤버는 이 조직의 관리자 권한을 잃게 됩니다.\n\n이메일: {{email}}",
     "addSuccess": "멤버가 성공적으로 추가되었습니다!",
     "removeSuccess": "구성원이 성공적으로 제거되었습니다!",
     "noActiveClubSelected": "활성 조직이 선택되지 않았습니다",
@@ -86,6 +86,7 @@
           "description": "조직이 티켓을 판매할 수 있어요. 정산 금액은 은행 계좌로 자동 입금돼요."
         }
       }
-    }
+    },
+    "removeMemberFailed": "멤버를 제거하지 못했습니다."
   }
 }

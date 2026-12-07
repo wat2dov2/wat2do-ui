@@ -70,7 +70,7 @@ export function BuildMyWeekStep({ flow }: BuildMyWeekStepProps) {
                   {t("onboardingDemo.buildWeek.freeFoodAlerts")}
                 </p>
                 <p className="text-sm font-medium text-foreground">
-                  {flow.state.interests.includes("Free food")
+                  {flow.state.interests.includes("freeFood")
                     ? t("onboardingDemo.buildWeek.on")
                     : t("onboardingDemo.buildWeek.off")}
                 </p>

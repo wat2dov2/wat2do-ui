@@ -171,6 +171,7 @@
       "save": "Save",
       "saved": "Saved",
       "saveFailed": "Couldn't save this event"
-    }
+    },
+    "resultsLabel": "{{count}} events found"
   }
 }

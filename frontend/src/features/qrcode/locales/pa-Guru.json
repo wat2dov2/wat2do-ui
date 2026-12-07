@@ -52,7 +52,13 @@
     "defaultFileName": "qr-ਕੋਡ",
     "posterCount_one": "{{count}} ਪੋਸਟਰ",
     "scanCount_one": "{{count}} ਸਕੈਨ",
-    "totalScanCount_one": "{{count}} ਕੁੱਲ ਸਕੈਨ"
+    "totalScanCount_one": "{{count}} ਕੁੱਲ ਸਕੈਨ",
+    "resizeHandles": {
+      "nw": "ਉੱਪਰਲੇ ਖੱਬੇ ਕੋਨੇ ਤੋਂ ਆਕਾਰ ਬਦਲੋ",
+      "ne": "ਉੱਪਰਲੇ ਸੱਜੇ ਕੋਨੇ ਤੋਂ ਆਕਾਰ ਬਦਲੋ",
+      "sw": "ਹੇਠਲੇ ਖੱਬੇ ਕੋਨੇ ਤੋਂ ਆਕਾਰ ਬਦਲੋ",
+      "se": "ਹੇਠਲੇ ਸੱਜੇ ਕੋਨੇ ਤੋਂ ਆਕਾਰ ਬਦਲੋ"
+    }
   },
   "marketing": {
     "title": "ਮਾਰਕੀਟਿੰਗ",
