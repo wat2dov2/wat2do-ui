@@ -829,8 +829,11 @@ def test_an_unclear_old_or_missing_read_is_yellow():
 def test_claude_logins():
     assert judges.claude_logins({"main": "ok", "second": "ok"}, CONTROL).status == "green"
     check = judges.claude_logins({"main": "limited (resets 5am)", "second": "ok"}, CONTROL)
-    assert check.status == "red"
+    assert check.status == "yellow"
     assert "main" in check.summary
+    both = judges.claude_logins({"main": "limited (resets 5am)", "second": "logged out"}, CONTROL)
+    assert both.status == "red"
+    assert "main" in both.summary and "second" in both.summary
 
 
 def test_worst_and_unreadable():

@@ -583,14 +583,15 @@ def account_status(reading: dict[str, Any], control: MaintenanceControl) -> Chec
 
 
 def claude_logins(reading: dict[str, str], _control: MaintenanceControl) -> Check:
-    return verdict(
-        "claude_logins",
-        [
-            f"the {login} Claude login is {state}"
-            for login, state in sorted(reading.items())
-            if state != "ok"
-        ],
-    )
+    """Yellow while a login still works, since agents fail over to it; red when none does."""
+    down = [
+        f"the {login} Claude login is {state}"
+        for login, state in sorted(reading.items())
+        if state != "ok"
+    ]
+    if len(down) < len(reading):
+        return verdict("claude_logins", [], down)
+    return verdict("claude_logins", down)
 
 
 JUDGES = {
