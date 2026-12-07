@@ -1,6 +1,6 @@
 JSON.stringify((() => {
  const path = window.location.pathname;
- if (/^\/(challenge|checkpoint|accounts\/suspended)/.test(path)) return {state: "challenge"};
+ if (/^\/(challenge|checkpoint|accounts\/suspended)(\/|$)/.test(path)) return {state: "challenge"};
  if (document.querySelector('a[href*="/direct/inbox"]')) {
   return {state: path.startsWith("/accounts/onetap") ? "save_info" : "logged_in"};
  }

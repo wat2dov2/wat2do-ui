@@ -1465,9 +1465,16 @@ impl BrowserJobQueue {
                     let mut reads = recent_following_reads(db, now)?;
                     reads.push(json!(now));
                     write_setting(db, "following_reads", &Value::from(reads))?;
-                    if let Some(reader) = brave_reader(db)? {
-                        account_guard::count_read(db, &reader, now)?;
-                    }
+                    // Counted against the account Brave last read as; the worker binds the
+                    // read to the account Brave really shows before sending it.
+                    let charge = match brave_reader(db)? {
+                        Some(reader) => {
+                            account_guard::count_read(db, &reader, now)?;
+                            json!({"job": row.id, "account": reader})
+                        }
+                        None => Value::Null,
+                    };
+                    write_setting(db, account_guard::BRAVE_CHARGE, &charge)?;
                 }
                 if row.kind == "engagement" {
                     db.execute(

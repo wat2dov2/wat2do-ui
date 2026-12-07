@@ -4486,14 +4486,14 @@ fn test_a_following_read_runs_alone_on_one_tab_as_the_shown_account() {
 }
 
 #[test]
-fn test_a_following_rate_limit_or_login_wall_holds_only_following_reads() {
+fn test_a_following_rate_limit_holds_only_following_reads() {
     let env = Env::new();
     let read = following(&env.queue, "club.one");
     let worker = env.worker(
         env.pool(),
         settling(|_, _| {
             Err(BrowserError::rate_limited(
-                "Instagram asked for a login on a Following read",
+                "Instagram Following read failed with HTTP 429",
             ))
         }),
     );
@@ -4522,4 +4522,97 @@ fn test_a_following_read_from_another_account_is_never_kept() {
     let stored = job(&env.queue, &read);
     assert_eq!(stored.state, "pending");
     assert_eq!(stored.result, None);
+}
+
+#[test]
+fn test_a_following_login_wall_opens_the_breaker_of_the_account_brave_shows() {
+    let env = Env::new();
+    env.queue
+        .set_setting("following_reader", json!("wat2do.guessed"))
+        .unwrap();
+    following(&env.queue, "club.one");
+    let worker = env.worker(
+        env.pool(),
+        settling(|_, _| {
+            Err(BrowserError::rate_limited(
+                "Instagram asked for a login on a Following read",
+            ))
+        }),
+    );
+    assert!(worker.process_next_job(true).unwrap());
+    assert!(env.queue.guard_tripped(ACCOUNT_USERNAME).unwrap().is_some());
+    assert!(env.queue.guard_tripped("wat2do.guessed").unwrap().is_none());
+}
+
+/// The day's reads `account`'s guard has counted.
+fn guard_reads(queue: &BrowserJobQueue, account: &str) -> Value {
+    queue.guard_status(Some(account)).unwrap()[account]["reads_today"].clone()
+}
+
+#[test]
+fn test_a_following_read_is_counted_against_the_account_brave_shows() {
+    // 12-07: the claim counted every afternoon read against wat2do.ubc, the account
+    // Brave last read as, while Brave showed wat2do.guelph.
+    let env = Env::new();
+    env.queue
+        .set_setting("following_reader", json!("wat2do.guessed"))
+        .unwrap();
+    let read = following(&env.queue, "club.one");
+    let worker = env.worker(
+        env.pool(),
+        settling(|_, _| Ok(following_page(ACCOUNT_USERNAME))),
+    );
+    assert!(worker.process_next_job(true).unwrap());
+    assert_eq!(job(&env.queue, &read).state, "succeeded");
+    assert_eq!(guard_reads(&env.queue, "wat2do.guessed"), 0);
+    assert_eq!(guard_reads(&env.queue, ACCOUNT_USERNAME), 1);
+    assert_eq!(
+        setting(&env.queue, "following_reader"),
+        Some(json!(ACCOUNT_USERNAME))
+    );
+}
+
+#[test]
+fn test_a_following_read_waits_unsent_while_the_account_brave_shows_may_not_read() {
+    let env = Env::new();
+    let now = env.host.time();
+    env.queue
+        .set_setting("following_reader", json!("wat2do.guessed"))
+        .unwrap();
+    env.queue
+        .set_setting(
+            &format!("account_guard:{ACCOUNT_USERNAME}"),
+            json!({"held_until": now + 7_200.0, "refusals": 1}),
+        )
+        .unwrap();
+    let read = following(&env.queue, "club.one");
+    let sent = Arc::new(AtomicUsize::new(0));
+    let counted = sent.clone();
+    let worker = env.worker(
+        env.pool(),
+        settling(move |_, _| {
+            counted.fetch_add(1, Ordering::SeqCst);
+            Ok(following_page(ACCOUNT_USERNAME))
+        }),
+    );
+    assert!(worker.process_next_job(true).unwrap());
+    assert_eq!(sent.load(Ordering::SeqCst), 0);
+    let stored = job(&env.queue, &read);
+    assert_eq!(stored.state, "pending");
+    assert_eq!(stored.attempts, 0);
+    assert!(!is_paused(&env.queue));
+    // Neither account is charged, and the hold is not counted as another refusal.
+    assert_eq!(guard_reads(&env.queue, "wat2do.guessed"), 0);
+    assert_eq!(guard_reads(&env.queue, ACCOUNT_USERNAME), 0);
+    assert_eq!(
+        env.queue.guard_status(Some(ACCOUNT_USERNAME)).unwrap()[ACCOUNT_USERNAME]["refusals_in_a_row"],
+        1
+    );
+    // Claims now wait on the account Brave shows until its hold ends.
+    env.host.advance(3_600.0);
+    assert!(!worker.process_next_job(true).unwrap());
+    env.host.advance(7_200.0);
+    assert!(worker.process_next_job(true).unwrap());
+    assert_eq!(job(&env.queue, &read).state, "succeeded");
+    assert_eq!(sent.load(Ordering::SeqCst), 1);
 }

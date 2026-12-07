@@ -39,6 +39,9 @@ const SIZES_TRIED: &str = "account_guard_sizes_tried_at";
 const SIZES_RETRY_SECONDS: f64 = 1_800.0;
 /// The account Brave last read a Following list as, so its next read is guarded.
 pub(super) const BRAVE_READER: &str = "following_reader";
+/// The Brave Following read whose claim was counted, and the account it was counted
+/// against: `{"job": <id>, "account": <account>}`.
+pub(super) const BRAVE_CHARGE: &str = "following_charge";
 const DAY: f64 = 86_400.0;
 const HOUR: f64 = 3_600.0;
 
@@ -96,6 +99,18 @@ impl Gate {
     /// Whether the account counts as a Following reader at all now (pacing aside).
     pub fn reads(&self) -> bool {
         matches!(self, Self::Open | Self::Paced)
+    }
+
+    /// Why the account may not read now, for a job's error and the log. Never the
+    /// breaker's reason: a refusal's text in a job's error would count as a refusal.
+    pub fn describe(&self) -> String {
+        match self {
+            Self::Open => "open".to_owned(),
+            Self::Paced => "its hourly share is paced".to_owned(),
+            Self::Capped(until) => format!("its daily share is spent until {until:.0}"),
+            Self::Held(until) => format!("held after a refusal until {until:.0}"),
+            Self::Tripped(_) => "its breaker is open".to_owned(),
+        }
     }
 }
 
@@ -200,6 +215,13 @@ impl Guard {
         }
         self.day_reads += 1;
         self.last_read_at = now;
+    }
+
+    /// Give back a read counted against this account that it never sent (it was
+    /// counted at the claim, and Brave turned out to show another account). Its pace
+    /// is left as it is, so the account only ever waits longer.
+    pub fn refund_read(&mut self) {
+        self.day_reads = self.day_reads.saturating_sub(1);
     }
 
     /// Take a request's outcome in; true when it opened the breaker.
@@ -315,6 +337,49 @@ pub(super) fn count_read(db: &Connection, account: &str, now: f64) -> BrowserRes
     guard.write(db, account)
 }
 
+/// Bind Brave's Following read `job_id` to `account`, the account Brave verifiably
+/// shows in the tab that will send it, just before it is sent.
+///
+/// The claim counted the read against the account Brave last read as, a guess:
+/// 12-07, after the morning's likes Brave showed wat2do.guelph while the reads were
+/// counted against wat2do.ubc. When the guess was right this changes nothing. When it
+/// was wrong the guessed account gets its read back, and `account` must pass its own
+/// gate (day and hour shares, holds, breaker) and is counted, or the read waits; from
+/// then on claims are gated as `account`. Open is the only answer that lets it send.
+pub(super) fn bind_brave_reader(
+    db: &Connection,
+    job_id: &str,
+    account: &str,
+    now: f64,
+) -> BrowserResult<Gate> {
+    let charge = stored_setting(db, BRAVE_CHARGE)?;
+    let charged = (charge.get("job").and_then(Value::as_str) == Some(job_id))
+        .then(|| charge.get("account").and_then(Value::as_str))
+        .flatten()
+        .map(str::to_owned);
+    write_setting(db, BRAVE_READER, &json!(account))?;
+    if charged.as_deref() == Some(account) {
+        return Ok(Gate::Open);
+    }
+    if let Some(guessed) = &charged {
+        let mut guard = Guard::read(db, guessed)?;
+        guard.refund_read();
+        guard.write(db, guessed)?;
+    }
+    let gate = gate(db, account, now)?;
+    if gate == Gate::Open {
+        count_read(db, account, now)?;
+        write_setting(
+            db,
+            BRAVE_CHARGE,
+            &json!({"job": job_id, "account": account}),
+        )?;
+    } else {
+        write_setting(db, BRAVE_CHARGE, &Value::Null)?;
+    }
+    Ok(gate)
+}
+
 /// Take a request's outcome in for `account`.
 pub(super) fn record(
     db: &Connection,
@@ -348,6 +413,13 @@ impl BrowserJobQueue {
     pub fn following_gate(&self, account: &str) -> BrowserResult<Gate> {
         let now = self.host.time();
         self.retry_storage(|| gate(&self.connect()?, account, now))
+    }
+
+    /// Bind Brave's Following read `job_id` to the account Brave verifiably shows; see
+    /// [`bind_brave_reader`]. The read may be sent only when this is `Gate::Open`.
+    pub fn bind_brave_reader(&self, job_id: &str, account: &str) -> BrowserResult<Gate> {
+        let now = self.host.time();
+        self.retry_storage(|| self.immediate(|db| bind_brave_reader(db, job_id, account, now)))
     }
 
     /// Open `account`'s breaker for `reason` (a person, or a login that hit a security

@@ -14,7 +14,7 @@ use super::browser_digest;
 use super::browser_engagement;
 use super::browser_following;
 use super::browser_ingestion;
-use super::browser_queue::{BrowserJob, BrowserJobQueue, Finish, read_only_kind};
+use super::browser_queue::{BrowserJob, BrowserJobQueue, Finish, Gate, read_only_kind};
 use super::browser_session::{
     ACCOUNT_UNAVAILABLE, Bridge, BrowserInstagramSession, BrowserTabPool, CANCELLATION_UNCONFIRMED,
     LOGGED_OUT_PAUSE, TabPool, make_interruptible, request_stop, school_account_username,
@@ -1519,6 +1519,23 @@ impl Batch {
             self.shared.defer_storage(&queue, error.clone());
             return Ok(());
         }
+        if error.is(SessionKind::ReaderGuarded) {
+            // Nothing was sent: the read goes back, its attempt given back too, and
+            // claims now wait on the account Brave shows.
+            self.persist(|| {
+                queue.finish(
+                    job,
+                    Finish {
+                        result: None,
+                        error: Some(error.to_string()),
+                        requeue: true,
+                        refund_rate_limit: true,
+                    },
+                )
+            })?;
+            self.unfinished.remove(&job.id);
+            return Ok(());
+        }
         let rate_limited = error.is(SessionKind::RateLimited);
         if rate_limited {
             self.shared.defer_rate_limit(&queue, job, error);
@@ -1723,6 +1740,20 @@ fn execute_in_batch(
                 }
                 settle_job(job, session, &error)?;
                 return Err(error);
+            }
+        }
+        if job.kind == "following" {
+            // Counted, and gated, as the account just verified in this very tab: the
+            // claim only guessed which account Brave shows.
+            let gate = queue.bind_brave_reader(&job.id, username)?;
+            if gate != Gate::Open {
+                return Err(BrowserError::of(
+                    SessionKind::ReaderGuarded,
+                    format!(
+                        "Following reads wait: {username}, the account Brave shows, may not read now ({})",
+                        gate.describe()
+                    ),
+                ));
             }
         }
         // Successful operations settle themselves; execute_job covers every failed exit.
