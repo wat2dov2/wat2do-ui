@@ -159,7 +159,16 @@
       "clusterAt": "{{location}}에서 이벤트 {{count}}개",
       "clusterAt_other": "{{location}}에서 이벤트 {{count}}개",
       "clusterNear": "{{location}} 근처 이벤트 {{count}}개",
-      "clusterNear_other": "{{location}} 근처 이벤트 {{count}}개"
+      "clusterNear_other": "{{location}} 근처 이벤트 {{count}}개",
+      "campusWorld": "3D 캠퍼스 지도",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "faceNorth": "북쪽으로 보기",
+      "offMap": "지도 밖 이벤트 {{count}}개",
+      "offMap_other": "지도 밖 이벤트 {{count}}개",
+      "mapCredit": "© OpenStreetMap 기여자",
+      "scrollZoomHint": "Ctrl 또는 ⌘를 누른 채 스크롤하면 확대/축소됩니다",
+      "twoFingerHint": "두 손가락으로 지도를 움직이세요"
     },
     "highlights": {
       "fresh": "Wat2Do 신규 이벤트",

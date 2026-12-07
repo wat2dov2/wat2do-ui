@@ -167,7 +167,17 @@
       "clusterAt_other": "{{location}} पर {{count}} कार्यक्रम",
       "clusterNear": "{{location}} के पास {{count}} कार्यक्रम",
       "clusterNear_one": "{{location}} के पास {{count}} कार्यक्रम",
-      "clusterNear_other": "{{location}} के पास {{count}} कार्यक्रम"
+      "clusterNear_other": "{{location}} के पास {{count}} कार्यक्रम",
+      "campusWorld": "कैंपस का 3D मानचित्र",
+      "zoomIn": "ज़ूम इन",
+      "zoomOut": "ज़ूम आउट",
+      "faceNorth": "उत्तर की ओर करें",
+      "offMap": "मानचित्र से बाहर {{count}} इवेंट",
+      "offMap_one": "मानचित्र से बाहर {{count}} इवेंट",
+      "offMap_other": "मानचित्र से बाहर {{count}} इवेंट",
+      "mapCredit": "© OpenStreetMap योगदानकर्ता",
+      "scrollZoomHint": "ज़ूम करने के लिए Ctrl या ⌘ दबाकर स्क्रॉल करें",
+      "twoFingerHint": "मानचित्र हिलाने के लिए दो उँगलियों का उपयोग करें"
     },
     "highlights": {
       "fresh": "Wat2Do पर नया",

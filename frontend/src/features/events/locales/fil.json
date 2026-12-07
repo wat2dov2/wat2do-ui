@@ -167,7 +167,17 @@
       "clusterAt_other": "{{count}} kaganapan sa {{location}}",
       "clusterNear": "{{count}} kaganapan malapit sa {{location}}",
       "clusterNear_one": "{{count}} kaganapan malapit sa {{location}}",
-      "clusterNear_other": "{{count}} kaganapan malapit sa {{location}}"
+      "clusterNear_other": "{{count}} kaganapan malapit sa {{location}}",
+      "campusWorld": "3D na mapa ng campus",
+      "zoomIn": "Mag-zoom in",
+      "zoomOut": "Mag-zoom out",
+      "faceNorth": "Iharap sa hilaga",
+      "offMap": "{{count}} event na wala sa mapa",
+      "offMap_one": "{{count}} event na wala sa mapa",
+      "offMap_other": "{{count}} na event na wala sa mapa",
+      "mapCredit": "© mga contributor ng OpenStreetMap",
+      "scrollZoomHint": "Pindutin ang Ctrl o ⌘ at mag-scroll para mag-zoom",
+      "twoFingerHint": "Gumamit ng dalawang daliri para galawin ang mapa"
     },
     "highlights": {
       "fresh": "Bago sa Wat2Do",

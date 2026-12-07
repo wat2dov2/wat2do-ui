@@ -1,0 +1,151 @@
+import { pointInRing, projectToWorld, WORLD_STEP_METRES, type WorldPoint } from "@/features/events/lib/campusWorldGeometry";
+import type { Event } from "@/shared/types";
+
+/**
+ * A campus world file (`src/features/events/assets/campus-worlds/<school>.json`,
+ * written by `scripts/campus-worlds/build-campus-world.mjs`). Coordinates are
+ * flat [x, z, x, z, ...] lists in half metres.
+ */
+export interface CampusWorldAsset {
+  /** The day of the OpenStreetMap snapshot. */
+  snapshot: string;
+  /** [latitude, longitude] of the world's (0, 0). */
+  origin: [number, number];
+  /** The camera's pan box in metres: [x0, z0, x1, z1]. */
+  box: [number, number, number, number];
+  /** The view "Back to campus" returns to: metres and degrees. */
+  home: { x: number; z: number; distance: number; tilt: number; heading: number };
+  /** Buildings: outline, holes, height, base height, kind, look seed, name, place id, map label. */
+  b: { o: number[]; i?: number[][]; h: number; m?: number; k: number; s: number; n?: string; id?: string; l?: string }[];
+  /** Places that are not buildings, such as a lake, at a point in half metres. */
+  p: { id: string; n: string; x: number; z: number; h: number }[];
+  /** Ground areas by kind, each an outline then its holes. */
+  a: Record<"water" | "wood" | "pitch" | "park" | "parking", number[][][]>;
+  /** Lines by class: 0-4 roads from major to footpath, 5 waterways. */
+  r: number[][][];
+  /** Trees, as one flat point list. */
+  t: number[];
+}
+
+/** A place events can be pinned to: a campus building with a code, or a landmark such as a lake. */
+export interface CampusPlace {
+  id: string;
+  name: string;
+  /** The short name the map writes over it, when it is a labelled landmark. */
+  label?: string;
+  /** Where its pin stands: the outline's centre and its roof height, in metres. */
+  x: number;
+  z: number;
+  top: number;
+  /** Its index in the world's buildings, or -1 for a place that is not a building. */
+  building: number;
+  outline: WorldPoint[];
+}
+
+/** A word in an event's location and the place it names. */
+export type CampusPlaceAlias = readonly [text: string, placeId: string];
+
+/** A flat half-metre list as metre points. */
+export function worldRing(flat: readonly number[]): WorldPoint[] {
+  const ring: WorldPoint[] = [];
+  for (let i = 0; i < flat.length; i += 2) ring.push([flat[i] * WORLD_STEP_METRES, flat[i + 1] * WORLD_STEP_METRES]);
+  return ring;
+}
+
+/** Every place in a world, by id. */
+export function campusPlaces(world: CampusWorldAsset): Map<string, CampusPlace> {
+  const places = new Map<string, CampusPlace>();
+  world.b.forEach((building, index) => {
+    if (!building.id) return;
+    const outline = worldRing(building.o);
+    const x = outline.reduce((sum, point) => sum + point[0], 0) / outline.length;
+    const z = outline.reduce((sum, point) => sum + point[1], 0) / outline.length;
+    places.set(building.id, { id: building.id, name: building.n ?? building.id, label: building.l, x, z, top: building.h, building: index, outline });
+  });
+  for (const point of world.p) {
+    places.set(point.id, { id: point.id, name: point.n, x: point.x * WORLD_STEP_METRES, z: point.z * WORLD_STEP_METRES, top: point.h, building: -1, outline: [] });
+  }
+  return places;
+}
+
+/**
+ * The place a location's text names, or null. A short all-capital alias (a
+ * building code such as "DC" or "E7") must stand as its own word and match its
+ * case; any other alias matches anywhere, in any case. The alias that starts
+ * first wins, and of two starting together, the longer.
+ */
+export function matchPlaceByText(text: string, aliases: readonly CampusPlaceAlias[]): string | null {
+  let best: { start: number; length: number; placeId: string } | null = null;
+  for (const [alias, placeId] of aliases) {
+    const start = isBuildingCode(alias) ? codeIndex(text, alias) : text.toLocaleLowerCase().indexOf(alias.toLocaleLowerCase());
+    if (start < 0) continue;
+    if (!best || start < best.start || (start === best.start && alias.length > best.length)) best = { start, length: alias.length, placeId };
+  }
+  return best?.placeId ?? null;
+}
+
+const isBuildingCode = (alias: string) => alias.length <= 5 && alias === alias.toUpperCase();
+
+/** Where `code` first stands as its own word in `text` (no letter on either side), or -1. */
+function codeIndex(text: string, code: string): number {
+  for (let start = text.indexOf(code); start >= 0; start = text.indexOf(code, start + 1)) {
+    const before = text[start - 1] ?? "";
+    const after = text[start + code.length] ?? "";
+    if (!/[A-Za-z]/.test(before) && !/[A-Za-z]/.test(after)) return start;
+  }
+  return -1;
+}
+
+/** The building place at a point: the one whose outline holds it, else the nearest corner within `snapMetres`. */
+export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, snapMetres: number): string | null {
+  let nearest: string | null = null;
+  let nearestDistance = snapMetres;
+  for (const place of places) {
+    if (!place.outline.length) continue;
+    if (pointInRing(point[0], point[1], place.outline)) return place.id;
+    for (const [x, z] of place.outline) {
+      const distance = Math.hypot(x - point[0], z - point[1]);
+      if (distance < nearestDistance) {
+        nearest = place.id;
+        nearestDistance = distance;
+      }
+    }
+  }
+  return nearest;
+}
+
+export interface CampusPlacement {
+  /** The events at each place, in the order given. */
+  byPlace: Map<string, Event[]>;
+  /** Events no place could be found for: online, off campus, or a place the world does not know. */
+  offMap: Event[];
+}
+
+/**
+ * Pins each event to a place: by the place its location names, else by the
+ * point the feed geocoded it to. Every place id doubles as an alias of itself.
+ */
+export function placeEvents(
+  events: readonly Event[],
+  world: Pick<CampusWorldAsset, "origin">,
+  places: Map<string, CampusPlace>,
+  aliases: readonly CampusPlaceAlias[],
+  snapMetres: number,
+): CampusPlacement {
+  const known: CampusPlaceAlias[] = [...aliases, ...[...places.keys()].map(id => [id, id] as const)].filter(([, id]) => places.has(id));
+  const byPlace = new Map<string, Event[]>();
+  const offMap: Event[] = [];
+  for (const event of events) {
+    const coordinates = event.map_coordinates;
+    const placeId = matchPlaceByText(event.location?.trim() ?? "", known)
+      ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), snapMetres) : null);
+    if (!placeId) {
+      offMap.push(event);
+      continue;
+    }
+    const placed = byPlace.get(placeId);
+    if (placed) placed.push(event);
+    else byPlace.set(placeId, [event]);
+  }
+  return { byPlace, offMap };
+}

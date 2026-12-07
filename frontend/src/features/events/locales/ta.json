@@ -167,7 +167,17 @@
       "clusterAt_other": "{{location}} இல் {{count}} நிகழ்வுகள்",
       "clusterNear": "{{location}} அருகே {{count}} நிகழ்வு",
       "clusterNear_one": "{{location}} அருகே {{count}} நிகழ்வு",
-      "clusterNear_other": "{{location}} அருகே {{count}} நிகழ்வுகள்"
+      "clusterNear_other": "{{location}} அருகே {{count}} நிகழ்வுகள்",
+      "campusWorld": "வளாகத்தின் 3D வரைபடம்",
+      "zoomIn": "பெரிதாக்கு",
+      "zoomOut": "சிறிதாக்கு",
+      "faceNorth": "வடக்கு நோக்கித் திருப்பு",
+      "offMap": "வரைபடத்துக்கு வெளியே {{count}} நிகழ்வு",
+      "offMap_one": "வரைபடத்துக்கு வெளியே {{count}} நிகழ்வு",
+      "offMap_other": "வரைபடத்துக்கு வெளியே {{count}} நிகழ்வுகள்",
+      "mapCredit": "© OpenStreetMap பங்களிப்பாளர்கள்",
+      "scrollZoomHint": "பெரிதாக்க Ctrl அல்லது ⌘ ஐ அழுத்தியபடி உருட்டவும்",
+      "twoFingerHint": "வரைபடத்தை நகர்த்த இரண்டு விரல்களைப் பயன்படுத்தவும்"
     },
     "highlights": {
       "fresh": "Wat2Do-வில் புதியவை",

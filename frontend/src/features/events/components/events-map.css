@@ -1,11 +1,19 @@
 /* Map-owned poster and sheet composition, shared by every venue and cluster. */
-/* Floats in the map's bottom-left corner and flies back to the campus centre.
-   The map's credits stay in the bottom-right corner. */
-.event-map-home[data-slot="button"] {
+/* The map's own buttons (Back to campus, and the 3D map's Off the map) float in
+   its bottom-left corner. The map's credits stay in the bottom-right corner. */
+.event-map-actions {
   position: absolute;
   left: 0.75rem;
   bottom: 0.75rem;
+  right: 0.75rem;
   z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.event-map-action[data-slot="button"] {
+  pointer-events: auto;
   background: var(--background);
   box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.45);
 }

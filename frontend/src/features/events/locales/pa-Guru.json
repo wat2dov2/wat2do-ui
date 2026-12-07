@@ -167,7 +167,17 @@
       "clusterAt_other": "{{location}} ਵਿਖੇ {{count}} ਸਮਾਗਮ",
       "clusterNear": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ",
       "clusterNear_one": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ",
-      "clusterNear_other": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ"
+      "clusterNear_other": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ",
+      "campusWorld": "ਕੈਂਪਸ ਦਾ 3D ਨਕਸ਼ਾ",
+      "zoomIn": "ਜ਼ੂਮ ਇਨ",
+      "zoomOut": "ਜ਼ੂਮ ਆਉਟ",
+      "faceNorth": "ਉੱਤਰ ਵੱਲ ਮੋੜੋ",
+      "offMap": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
+      "offMap_one": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
+      "offMap_other": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
+      "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
+      "scrollZoomHint": "ਜ਼ੂਮ ਕਰਨ ਲਈ Ctrl ਜਾਂ ⌘ ਦਬਾ ਕੇ ਸਕ੍ਰੋਲ ਕਰੋ",
+      "twoFingerHint": "ਨਕਸ਼ਾ ਹਿਲਾਉਣ ਲਈ ਦੋ ਉਂਗਲਾਂ ਵਰਤੋ"
     },
     "highlights": {
       "fresh": "Wat2Do 'ਤੇ ਨਵਾਂ",

@@ -384,12 +384,13 @@ test("map clusters fan real event posters with attendance borders and club avata
   ].map((item, index) => ({ ...item, source_image_url: `/poster-${index}.png`, club_logo_url: "/club.png", cohosts: [] }));
   const children = ({ children }: { children?: React.ReactNode }) => createElement("div", null, children);
   const require = createRequire(import.meta.url);
+  const going = { useGoingEvents: () => ({ data: [{ event_id: 2, occurrence_ids: ["future"] }] }) };
   const { EventsMap } = loadComponent("features/events/components/EventsMap", {
+    "@/features/events/components/EventMapSelection": loadComponent("features/events/components/EventMapSelection", { "@/features/events/hooks/useGoingEvents": going }),
     react: { ...require("react"), useState: (initial: unknown) => [Array.isArray(initial) ? posters.map(item => item.id) : initial, () => {}] },
     "react-map-gl/maplibre": { __esModule: true, default: children, Source: children, Layer: () => null, Marker: children, NavigationControl: () => null },
     "@/features/events/hooks/useEventMap": { useEventMap: () => ({ center: [1, 2], venues: [{ coordinates: [1, 2], events: posters }] }) },
     "@/features/events/hooks/useEventMapMarkers": { useEventMapMarkers: () => ({ markers: [{ id: "cluster:1", coordinates: [1, 2], events: posters }], refreshMarkers() {} }) },
-    "@/features/events/hooks/useGoingEvents": { useGoingEvents: () => ({ data: [{ event_id: 2, occurrence_ids: ["future"] }] }) },
   }) as typeof import("../src/features/events/components/EventsMap");
   const html = renderToStaticMarkup(createElement(EventsMap, { events: posters, school: "uwaterloo", onEventClick() {} }));
   expect(html).toContain('data-view="map"');

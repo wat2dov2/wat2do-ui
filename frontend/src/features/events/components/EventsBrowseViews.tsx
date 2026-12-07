@@ -3,8 +3,11 @@ import type { ComponentProps } from "react";
 import { EventList } from "@/features/events/components/EventList";
 import { EventViewSkeleton } from "@/features/events/components/EventViewSurface";
 import type { EventBrowseView } from "@/features/events/components/EventViewSelect";
+import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 
 const EventsMap = dynamic(() => import("@/features/events/components/EventsMap").then(module => module.EventsMap), { ssr: false, loading: () => <EventViewSkeleton variant="map" /> });
+// A school with a hand-built 3D campus gets it as its map, loaded (three.js and the world) only once the map opens.
+const CampusWorldMap = dynamic(() => import("@/features/events/components/CampusWorldMap").then(module => module.CampusWorldMap), { ssr: false, loading: () => <EventViewSkeleton variant="map" /> });
 const EventsCalendar = dynamic(() => import("@/features/events/components/EventsCalendar").then(module => module.EventsCalendar), { ssr: false, loading: () => <EventViewSkeleton /> });
 
 type EventsBrowseViewsProps = ComponentProps<typeof EventList> & {
@@ -22,6 +25,9 @@ export function EventsBrowseViews({ view, school, ...listProps }: EventsBrowseVi
   if (listProps.isLoading || listProps.totalCount !== undefined) {
     return <EventViewSkeleton variant={view}>{listProps.loadFailureNotice}</EventViewSkeleton>;
   }
-  if (view === "map") return <EventsMap key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
+  if (view === "map") {
+    const map = <EventsMap key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
+    return hasCampusWorld(school) ? <CampusWorldMap key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} fallback={map} /> : map;
+  }
   return <EventsCalendar key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
 }

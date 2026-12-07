@@ -116,6 +116,10 @@ export const queryKeys = {
     byIds: (ids: readonly number[]) =>
       [...queryKeys.events.lists(), "by-ids", ...ids] as const,
   },
+  campusWorlds: {
+    /** A school's 3D campus map: a static, content-hashed file that never changes under its URL. */
+    world: (school: string) => ["campus-worlds", school] as const,
+  },
   goingEvents: {
     all: ["going-events"] as const,
     byUser: (userId: string) => [...queryKeys.goingEvents.all, userId] as const,

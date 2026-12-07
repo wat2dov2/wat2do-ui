@@ -18,6 +18,13 @@
     "map_cluster_max_zoom": 14,
     "map_style": "https://tiles.openfreemap.org/styles/liberty",
     "map_dark_style": "https://tiles.openfreemap.org/styles/dark",
+    "campus_world": {
+      "min_distance_metres": 90,
+      "max_distance_metres": 3200,
+      "max_tilt_degrees": 70,
+      "place_snap_metres": 30,
+      "slow_frame_ms": 42
+    },
     "map_campus_centers": {
       "berkeley": [-122.2585, 37.8719],
       "brocku": [-79.2477, 43.1176],

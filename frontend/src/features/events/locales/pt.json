@@ -175,7 +175,18 @@
       "clusterNear": "{{count}} evento perto de {{location}}",
       "clusterNear_one": "{{count}} evento perto de {{location}}",
       "clusterNear_many": "{{count}} eventos perto de {{location}}",
-      "clusterNear_other": "{{count}} eventos perto de {{location}}"
+      "clusterNear_other": "{{count}} eventos perto de {{location}}",
+      "campusWorld": "Mapa 3D do campus",
+      "zoomIn": "Aproximar",
+      "zoomOut": "Afastar",
+      "faceNorth": "Apontar para o norte",
+      "offMap": "{{count}} evento fora do mapa",
+      "offMap_one": "{{count}} evento fora do mapa",
+      "offMap_many": "{{count}} eventos fora do mapa",
+      "offMap_other": "{{count}} eventos fora do mapa",
+      "mapCredit": "© colaboradores do OpenStreetMap",
+      "scrollZoomHint": "Segure Ctrl ou ⌘ e role para dar zoom",
+      "twoFingerHint": "Use dois dedos para mover o mapa"
     },
     "highlights": {
       "fresh": "Novidades no Wat2Do",

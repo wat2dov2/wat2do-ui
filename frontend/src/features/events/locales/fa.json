@@ -167,7 +167,17 @@
       "clusterAt_other": "{{count}} رویداد در {{location}}",
       "clusterNear": "{{count}} رویداد نزدیک {{location}}",
       "clusterNear_one": "{{count}} رویداد نزدیک {{location}}",
-      "clusterNear_other": "{{count}} رویداد نزدیک {{location}}"
+      "clusterNear_other": "{{count}} رویداد نزدیک {{location}}",
+      "campusWorld": "نقشه سه‌بعدی پردیس",
+      "zoomIn": "بزرگ‌نمایی",
+      "zoomOut": "کوچک‌نمایی",
+      "faceNorth": "رو به شمال",
+      "offMap": "{{count}} رویداد بیرون از نقشه",
+      "offMap_one": "{{count}} رویداد بیرون از نقشه",
+      "offMap_other": "{{count}} رویداد بیرون از نقشه",
+      "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
+      "scrollZoomHint": "برای بزرگ‌نمایی، Ctrl یا ⌘ را نگه دارید و اسکرول کنید",
+      "twoFingerHint": "برای جابه‌جایی نقشه از دو انگشت استفاده کنید"
     },
     "highlights": {
       "fresh": "تازه در Wat2Do",
