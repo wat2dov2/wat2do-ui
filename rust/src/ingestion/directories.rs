@@ -199,10 +199,9 @@ pub async fn dry_run(
         .iter()
         .take(INGESTION.directory_items_per_run)
         .map(|item| {
-            let (url, decision) = decide(item, &statuses, &page, &host);
+            let (_, decision) = decide(item, &statuses, &page, &host);
             let mut item = item.clone();
             item.insert("decision".into(), json!(format!("{decision:?}")));
-            item.insert("poster".into(), json!(prepared.posters.get(&url)));
             Value::Object(item)
         })
         .collect();
@@ -219,8 +218,6 @@ pub struct Prepared {
     /// Events and positions already on wat2do for the school in the window.
     pub listed: Value,
     pub prompt: String,
-    /// Posters the listing itself gave (Engage), by event page URL.
-    pub posters: HashMap<String, String>,
     /// Events code left out before the agent, by reason (Engage).
     pub skipped: Counts,
 }
@@ -267,11 +264,11 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         INGESTION.directory_horizon_days,
     );
     let handled = handled(pool, source.id).await?;
-    let (listing, posters, skipped) = if engage::is_engage(&source.url) {
+    let (listing, skipped) = if engage::is_engage(&source.url) {
         let engage = engage::listing(&source.url, now, horizon.with_timezone(&Utc), &timezone)
             .await
             .context("Engage listing failed")?;
-        (engage.json, engage.posters, engage.skipped)
+        (engage.json, engage.skipped)
     } else {
         let listing = download(
             &source.url,
@@ -280,7 +277,7 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         )
         .await
         .context("listing download failed")?;
-        (listing, HashMap::new(), Counts::new())
+        (listing, Counts::new())
     };
     let listing_file = format!("listing{}", extension(&listing));
     let listed = listed(pool, school.id, horizon.with_timezone(&Utc), &timezone).await?;
@@ -308,7 +305,6 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         handled,
         listed,
         prompt,
-        posters,
         skipped,
     })
 }
@@ -545,12 +541,12 @@ async fn save(
             Decision::Invented => "invented_urls",
             Decision::Skip => continue,
             Decision::Changed => {
-                let poster = poster(prepared, &url).await;
+                let poster = fetch_event_poster(&url).await;
                 update_ready(pool, &url, &post(&url, item, poster)).await?;
                 "changed"
             }
             Decision::Queue => {
-                let poster = poster(prepared, &url).await;
+                let poster = fetch_event_poster(&url).await;
                 remember("ready", Some(post(&url, item, poster))).await?;
                 "queued"
             }
@@ -566,14 +562,6 @@ async fn save(
         *counts.entry(counted.to_owned()).or_default() += 1;
     }
     Ok(counts)
-}
-
-/// The event page's poster: the one its listing gave, else read from the page.
-async fn poster(prepared: &Prepared, url: &str) -> Option<String> {
-    match prepared.posters.get(url) {
-        Some(poster) => Some(poster.clone()),
-        None => fetch_event_poster(url).await,
-    }
 }
 
 /// A reported URL must appear in the listing or live on the directory's own site.

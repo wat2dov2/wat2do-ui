@@ -10,7 +10,9 @@
 //! couple of seconds apart) and the site's organizations (one request), and
 //! hands the directory agent one compact JSON listing instead: each event's own
 //! page URL, title, local times, place, host, the host's categories and a plain
-//! text description, with its poster kept aside for the queue.
+//! text description. Its poster is read from the event page's `og:image` like
+//! any directory page's, since the image host differs by region
+//! (`se-images.campuslabs.com` in the US, `.ca` in Canada).
 //!
 //! Events whose host organization is a religious, political or university unit
 //! (by the organization's own Engage categories), religious events, and office
@@ -38,7 +40,6 @@ const PAGE_SIZE: usize = 100;
 const MAX_PAGES: usize = 6;
 const PAGE_DELAY: Duration = Duration::from_secs(2);
 const DESCRIPTION_CHARS: usize = 1500;
-const POSTER_BASE: &str = "https://se-images.campuslabs.com/clink/images/";
 
 fn insensitive(pattern: &str) -> Regex {
     RegexBuilder::new(pattern)
@@ -79,8 +80,6 @@ fn site(url: &str) -> Option<&str> {
 pub struct Listing {
     /// The compact JSON listing.
     pub json: Vec<u8>,
-    /// Each listed event page's poster.
-    pub posters: HashMap<String, String>,
     /// Events left out before the agent, by reason (`engage_skipped_<reason>`).
     pub skipped: BTreeMap<String, u64>,
 }
@@ -241,7 +240,6 @@ fn build(
 ) -> Listing {
     let categories = categories_by_organization(organizations);
     let mut skipped = BTreeMap::new();
-    let mut posters = HashMap::new();
     let mut seen = HashSet::new();
     let mut listed = Vec::new();
     for event in events {
@@ -269,10 +267,6 @@ fn build(
             continue;
         }
         let url = format!("{site}/event/{id}");
-        let image = text(&event["imagePath"]);
-        if !image.is_empty() {
-            posters.insert(url.clone(), format!("{POSTER_BASE}{image}?preset=med-w"));
-        }
         let cohosts: Vec<String> = strings(&event["organizationNames"])
             .into_iter()
             .filter(|name| *name != text(&event["organizationName"]))
@@ -293,11 +287,7 @@ fn build(
         }));
     }
     let json = serde_json::to_vec_pretty(&json!({ "events": listed })).unwrap_or_default();
-    Listing {
-        json,
-        posters,
-        skipped,
-    }
+    Listing { json, skipped }
 }
 
 #[cfg(test)]
@@ -404,10 +394,6 @@ mod tests {
                 "perks": ["Free Food"],
                 "description": "Join us & friends!\nFree pizza.\nRoom 101",
             })
-        );
-        assert_eq!(
-            listing.posters["https://suuofc.campuslabs.ca/engage/event/9"],
-            "https://se-images.campuslabs.com/clink/images/abc.png?preset=med-w"
         );
         assert!(listing.skipped.is_empty());
     }

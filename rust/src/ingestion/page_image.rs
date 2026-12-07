@@ -44,8 +44,12 @@ static CONTENT: LazyLock<Regex> =
 // Path fragments that mark a site's own default/logo asset, not an event's poster.
 // Event uploads live under /content/, /upload/ and the like, so those are kept; a
 // page whose og:image is a default keeps the event's club-logo fallback instead.
+// Campus Labs Engage shows a stock picture per theme for an event with no image
+// (static.campuslabsengage.com/discovery/images/events/<theme>.jpg).
 static GENERIC_ASSET: LazyLock<Regex> = LazyLock::new(|| {
-    insensitive(r"/system/|/clientlibs/|/static/|(?:^|[/\-_])(?:default|placeholder)[\-_.]")
+    insensitive(
+        r"/system/|/clientlibs/|/static/|//static\.campuslabsengage\.com/|(?:^|[/\-_])(?:default|placeholder)[\-_.]",
+    )
 });
 
 /// GET `url` the way a plain HTTP client does (curl's user-agent, compressed
@@ -565,6 +569,13 @@ mod tests {
             ),
             None
         );
+        assert_eq!(
+            poster(concat!(
+                r#"<meta property="og:image" "#,
+                r#"content="https://static.campuslabsengage.com/discovery/images/events/service.jpg">"#,
+            )),
+            None
+        );
     }
 
     #[test]
@@ -576,6 +587,15 @@ mod tests {
             ))
             .as_deref(),
             Some("https://www.concordia.ca/content/shared/en/events/x.img.png/1.jpg")
+        );
+        // An Engage event's own image, on the US or the Canadian image host.
+        assert_eq!(
+            poster(concat!(
+                r#"<meta property="og:image" "#,
+                r#"content="https://se-images.campuslabs.ca/clink/images/a1.png?preset=med-w">"#,
+            ))
+            .as_deref(),
+            Some("https://se-images.campuslabs.ca/clink/images/a1.png?preset=med-w")
         );
         assert_eq!(
             poster(concat!(
