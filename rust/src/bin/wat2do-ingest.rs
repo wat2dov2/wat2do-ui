@@ -4,7 +4,8 @@
 //! Notified Instagram posts join the queue when GitHub records them; `enqueue`
 //! adds one by hand. `process` is the Mac's always-on processor, and
 //! `scrape-directories` runs the Haiku directory agents; `install-schedule`
-//! installs both as macOS LaunchAgents. `label-dry-run` shows what the Sonnet
+//! installs both as macOS LaunchAgents. `directory-dry-run` prints what one
+//! directory source's agent would queue without writing anything. `label-dry-run` shows what the Sonnet
 //! labeler would decide for recent events without writing anything.
 
 use clap::{Parser, Subcommand};
@@ -30,6 +31,18 @@ enum Command {
     },
     /// Run the directory agents and queue what they find
     ScrapeDirectories,
+    /// Run one directory source's agent (registered or not) and print what it would
+    /// queue, writing nothing; the agent's files stay in `--out`
+    DirectoryDryRun {
+        #[arg(long)]
+        school: String,
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        url: String,
+        #[arg(long)]
+        out: std::path::PathBuf,
+    },
     /// Queue Instagram post URLs for one school
     Enqueue {
         #[arg(long)]
@@ -87,6 +100,21 @@ async fn main() -> anyhow::Result<()> {
         Command::ScrapeDirectories => {
             let pool = wat2do::db::connect(4).await?;
             print_json(&directories::scrape_directories(&pool).await?)
+        }
+        Command::DirectoryDryRun {
+            school,
+            name,
+            url,
+            out,
+        } => {
+            let pool = wat2do::db::connect(1).await?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &directories::dry_run(&pool, &school, &name, &url, &out).await?
+                )?
+            );
+            Ok(())
         }
         Command::Enqueue { school, urls } => {
             let pool = wat2do::db::connect(2).await?;

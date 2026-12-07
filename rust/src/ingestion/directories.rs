@@ -23,6 +23,7 @@ use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
 use super::club_directories;
+use super::engage;
 use super::page_image::{download, fetch_event_poster};
 use super::state_directory;
 use crate::claude::{self, Agent, Limited, claude_environment, remove_leftovers};
@@ -143,11 +144,62 @@ async fn scrape_safely(pool: &PgPool, source: Source, limited: &AtomicBool) -> C
 
 async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
     let prepared = prepare(pool, source, Utc::now()).await?;
+    let reported = read_listing(&prepared).await?;
+    let mut counts = save(pool, source, &prepared, &reported).await?;
+    add(&mut counts, prepared.skipped.clone());
+    Ok(counts)
+}
+
+/// Run the source's agent over its prepared folder and return what it reported.
+pub async fn read_listing(prepared: &Prepared) -> Result<Vec<Map<String, Value>>> {
     let workdir = tempfile::Builder::new().prefix(WORKDIR_PREFIX).tempdir()?;
     prepared.write_files(workdir.path())?;
-    let reported = run(&prepared.prompt, workdir.path()).await?;
-    drop(workdir);
-    save(pool, source, &prepared, &reported).await
+    run(&prepared.prompt, workdir.path()).await
+}
+
+/// Run one source's agent the way a scrape does, for a source that need not be
+/// registered yet, and return what it reported without queueing or remembering
+/// anything. `folder` keeps the agent's files.
+pub async fn dry_run(
+    pool: &PgPool,
+    school: &str,
+    name: &str,
+    url: &str,
+    folder: &Path,
+) -> Result<Value> {
+    let registered = list_sources(pool)
+        .await?
+        .into_iter()
+        .find(|source| source.url == url);
+    let source = registered.unwrap_or_else(|| Source {
+        id: 0,
+        school: school.to_owned(),
+        name: name.to_owned(),
+        url: url.to_owned(),
+    });
+    let prepared = prepare(pool, &source, Utc::now()).await?;
+    std::fs::create_dir_all(folder)?;
+    prepared.write_files(folder)?;
+    std::fs::write(folder.join("prompt.md"), &prepared.prompt)?;
+    let reported = read_listing(&prepared).await?;
+    let statuses = prepared.statuses();
+    let page = htmlize::unescape(String::from_utf8_lossy(&prepared.listing)).into_owned();
+    let host = urlsplit(&source.url, "")
+        .ok()
+        .and_then(|split| split.hostname())
+        .unwrap_or_default();
+    let items: Vec<Value> = reported
+        .iter()
+        .take(INGESTION.directory_items_per_run)
+        .map(|item| {
+            let (url, decision) = decide(item, &statuses, &page, &host);
+            let mut item = item.clone();
+            item.insert("decision".into(), json!(format!("{decision:?}")));
+            item.insert("poster".into(), json!(prepared.posters.get(&url)));
+            Value::Object(item)
+        })
+        .collect();
+    Ok(json!({"source_id": source.id, "skipped": prepared.skipped, "items": items}))
 }
 
 /// Everything an agent is given for one source, gathered before it starts.
@@ -160,6 +212,10 @@ pub struct Prepared {
     /// Events and positions already on wat2do for the school in the window.
     pub listed: Value,
     pub prompt: String,
+    /// Posters the listing itself gave (Engage), by event page URL.
+    pub posters: HashMap<String, String>,
+    /// Events code left out before the agent, by reason (Engage).
+    pub skipped: Counts,
 }
 
 impl Prepared {
@@ -204,13 +260,21 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         INGESTION.directory_horizon_days,
     );
     let handled = handled(pool, source.id).await?;
-    let listing = download(
-        &source.url,
-        Duration::from_secs_f64(INGESTION.fetch_timeout_seconds),
-        INGESTION.directory_listing_max_bytes,
-    )
-    .await
-    .context("listing download failed")?;
+    let (listing, posters, skipped) = if engage::is_engage(&source.url) {
+        let engage = engage::listing(&source.url, now, horizon.with_timezone(&Utc), &timezone)
+            .await
+            .context("Engage listing failed")?;
+        (engage.json, engage.posters, engage.skipped)
+    } else {
+        let listing = download(
+            &source.url,
+            Duration::from_secs_f64(INGESTION.fetch_timeout_seconds),
+            INGESTION.directory_listing_max_bytes,
+        )
+        .await
+        .context("listing download failed")?;
+        (listing, HashMap::new(), Counts::new())
+    };
     let listing_file = format!("listing{}", extension(&listing));
     let listed = listed(pool, school.id, horizon.with_timezone(&Utc), &timezone).await?;
     let prompt = prompts::fill(
@@ -237,6 +301,8 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         handled,
         listed,
         prompt,
+        posters,
+        skipped,
     })
 }
 
@@ -472,12 +538,12 @@ async fn save(
             Decision::Invented => "invented_urls",
             Decision::Skip => continue,
             Decision::Changed => {
-                let poster = fetch_event_poster(&url).await;
+                let poster = poster(prepared, &url).await;
                 update_ready(pool, &url, &post(&url, item, poster)).await?;
                 "changed"
             }
             Decision::Queue => {
-                let poster = fetch_event_poster(&url).await;
+                let poster = poster(prepared, &url).await;
                 remember("ready", Some(post(&url, item, poster))).await?;
                 "queued"
             }
@@ -493,6 +559,14 @@ async fn save(
         *counts.entry(counted.to_owned()).or_default() += 1;
     }
     Ok(counts)
+}
+
+/// The event page's poster: the one its listing gave, else read from the page.
+async fn poster(prepared: &Prepared, url: &str) -> Option<String> {
+    match prepared.posters.get(url) {
+        Some(poster) => Some(poster.clone()),
+        None => fetch_event_poster(url).await,
+    }
 }
 
 /// A reported URL must appear in the listing or live on the directory's own site.

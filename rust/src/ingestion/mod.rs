@@ -8,6 +8,7 @@ pub mod changes;
 pub mod club_directories;
 pub mod club_logos;
 pub mod directories;
+pub mod engage;
 pub mod fetch;
 pub mod items;
 pub mod labels;
