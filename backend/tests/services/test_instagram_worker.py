@@ -81,8 +81,11 @@ def due(monkeypatch, tmp_path):
     monkeypatch.setattr(worker, "_switch_errors", [])
     monkeypatch.setattr(emulator_device, "RESTART_LOG", tmp_path / "restarts.log")
     monkeypatch.setattr(worker.sitting, "due", lambda now=None: list(state.sittings))
+    monkeypatch.setattr(worker.sitting, "first_pass_due", lambda school, now=None: False)
     monkeypatch.setattr(
-        worker.sitting, "run", lambda device, school, now: state.done.append(("sitting", school))
+        worker.sitting,
+        "run",
+        lambda device, school, now, first_pass: state.done.append(("sitting", school)),
     )
     monkeypatch.setattr(worker, "reclaim_due", lambda: state.reclaim)
     monkeypatch.setattr(worker.carousel_edits, "due", lambda now=None: list(state.edits))
@@ -485,7 +488,7 @@ def test_new_code_stops_the_worker_between_visits_never_during_one(
         yield
         events.append("unlock")
 
-    def run(device, school, now):
+    def run(device, school, now, first_pass):
         if ("sitting", school) in events:
             raise Stop  # a second visit, on the old code
         events.append(("sitting", school))

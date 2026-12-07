@@ -7,7 +7,7 @@ accounts (Tony, 2026-12-02, after the morning's carousels went up without songs)
 
 One command, from ``backend/`` on the Mac:
 ``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]
-[--prompts-dir <folder>]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
+[--prompts-dir <folder>] [--first-pass]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
 prompts folder, so a prompt change is tested on testu before the live folder (which every
 production sitting reads) has it.
 
@@ -20,6 +20,10 @@ production sitting reads) has it.
 2. Sitting: under the emulator's lock the app is switched to the test account
    (angrygooseinuw, Android user 12) and the real sitting runs, with the real prompt,
    model and ``ig`` moves, exactly as the worker runs it (``sitting.run``).
+   With ``--first-pass`` the draft is posted first, as the morning post puts it up, and
+   the sitting runs as the worker runs it while other carousels wait: a first pass (the
+   edit and the story only), checked on screen to have left the like and the GIF, then
+   the school's later sitting for the rest.
 3. Checks: the post is opened on the emulator and every step is checked from what the
    screen shows (song and place in the post's header, the like, the repost, the GIF
    comment, the club tags, our story), each with its screenshot and the elements read;
@@ -29,7 +33,8 @@ production sitting reads) has it.
 4. Account Status: still under the lock, the worker's evening read
    (``status_pass.run``) reads and stores the test account's Account Status, which the
    sitting itself no longer reads.
-5. Timings: the sitting's minutes, and the story phase's minutes in all and per story.
+5. Timings: the sitting's minutes (with ``--first-pass``, the first pass's too), and the
+   story phase's minutes in all and per story.
 
 The report folder (``~/.local/state/wat2do/agent-tests/sitting-<time>/``) holds
 ``report.json``, ``report.html``, every screenshot of the check, and a copy of the
@@ -76,7 +81,7 @@ from services.instagram_emulator.device import (  # noqa: E402
     exclusive,
 )
 from services.instagram_publishing import stories  # noqa: E402
-from services.instagram_sessions import moves, sitting, status_pass  # noqa: E402
+from services.instagram_sessions import moves, sitting, status_pass, test_account  # noqa: E402
 from services.instagram_sessions.notification import waiting_for_emulator  # noqa: E402
 
 TEST_SCHOOL = "testu"
@@ -115,6 +120,12 @@ def main() -> int:
         type=Path,
         help="a candidate copy of the prompts folder for this test sitting",
     )
+    parser.add_argument(
+        "--first-pass",
+        action="store_true",
+        help="post the draft first, then run a first pass (edit and story) and the later "
+        "sitting, as the worker does while several carousels wait",
+    )
     args = parser.parse_args()
     if args.prompts_dir is not None:
         prompt = args.prompts_dir / "instagram_sessions/sitting_prompt.md"
@@ -145,6 +156,10 @@ def main() -> int:
         device.use_account(user, school_account_username(school))
         if not args.verify_only:
             result["posts_before"] = post_count(device, school, user, folder)
+            if args.first_pass:
+                result["first_pass"] = first_pass(device, school, user, folder)
+                device.use_android_user(user)
+                device.use_account(user, school_account_username(school))
             result["report"] = sitting.run(device, school)
             result["sitting_ended_at"] = datetime.now(timezone.utc).isoformat()
             device.use_android_user(user)
@@ -280,7 +295,12 @@ def newest_batch(school: str) -> dict[str, Any] | None:
 
 
 def check_on_screen(
-    device: EmulatorDevice, school: str, user: int, folder: Path, permalink: str | None = None
+    device: EmulatorDevice,
+    school: str,
+    user: int,
+    folder: Path,
+    permalink: str | None = None,
+    prefix: str = "",
 ) -> dict[str, Any]:
     """Open the account's post (by its link when the batch has one, else the grid's
     newest) and its story, and keep what each shows."""
@@ -288,7 +308,7 @@ def check_on_screen(
     seen: dict[str, Any] = {}
     try:
         _open_profile(device, user, account)
-        seen["profile"] = _keep(device, folder, "profile")
+        seen["profile"] = _keep(device, folder, f"{prefix}profile")
         if permalink and "/p/" in permalink:
             # The app's profile page can be minutes stale (2026-12-02 19:49: it still
             # showed 30 posts and the day-old post first after the new one went up).
@@ -300,19 +320,37 @@ def check_on_screen(
                 return seen
             device.tap(newest)
         time.sleep(SETTLE_SECONDS)
-        seen["post"] = _keep(device, folder, "post")
+        seen["post"] = _keep(device, folder, f"{prefix}post")
         comments = _node(device.screen(), "Comment")
         if comments is not None:
             device.tap(comments)
             time.sleep(SETTLE_SECONDS)
-            seen["comments"] = _keep(device, folder, "comments")
+            seen["comments"] = _keep(device, folder, f"{prefix}comments")
             device.back()
         device.open_instagram(user, f"https://www.instagram.com/stories/{account}/")
         time.sleep(SETTLE_SECONDS)
-        seen["story"] = _keep(device, folder, "story")
+        seen["story"] = _keep(device, folder, f"{prefix}story")
         device.back()
     except EmulatorError as exc:
         seen["error"] = str(exc)
+    return seen
+
+
+def first_pass(device: EmulatorDevice, school: str, user: int, folder: Path) -> dict[str, Any]:
+    """Post the draft as the morning post does (the test account's stand-in), run the
+    sitting's first pass on it, and look at the post after it: the song and story set,
+    no like and no GIF comment yet."""
+    started = datetime.now(timezone.utc)
+    seen: dict[str, Any] = {"posted": test_account.run("publish-draft", school)}
+    seen["report"] = sitting.run(device, school, first_pass=True)
+    seen["ended_at"] = datetime.now(timezone.utc).isoformat()
+    seen["minutes"] = round((datetime.now(timezone.utc) - started).total_seconds() / 60, 2)
+    seen["moves"] = moves_since(school, started)
+    seen["batch"] = newest_batch(school)
+    device.use_android_user(user)
+    seen["screen"] = check_on_screen(
+        device, school, user, folder, (seen["batch"] or {}).get("permalink"), "first-pass-"
+    )
     return seen
 
 
@@ -453,6 +491,7 @@ def timings(result: dict[str, Any]) -> dict[str, Any]:
     story_minutes = minutes((started or {}).get("started"), (done or {}).get("ended"))
     shared = int((done or {}).get("shared") or 0)
     return {
+        "first_pass_minutes": (result.get("first_pass") or {}).get("minutes"),
         "sitting_minutes": minutes(result.get("lock_held_at"), result.get("sitting_ended_at")),
         "stories_minutes": story_minutes,
         "stories_shared": shared,
@@ -524,9 +563,45 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
             ("no failed moves", not failures, f"{len(failures)} failed"),
             ("no denied tool calls", not denied, f"{len(denied)} runs with denials"),
         ]
+    if "first_pass" in result:
+        checks += _first_pass_checks(result["first_pass"])
     return [
         {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
         for name, ok, detail in checks
+    ]
+
+
+def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str]]:
+    """The first pass set the song and shared the story, and left the like, the GIF and
+    the repost for the later sitting."""
+    batch = seen.get("batch") or {}
+    screen = seen.get("screen") or {}
+    post = (screen.get("post") or {}).get("texts", [])
+    comments = " | ".join((screen.get("comments") or {}).get("texts", []))
+    recorded = [
+        (move.get("result") or {}).get("recorded")
+        for move in seen.get("moves", [])
+        if move.get("move") == "record" and move.get("ok")
+    ]
+    return [
+        ("first pass: posted first", batch.get("status") == "published", str(seen.get("posted"))),
+        (
+            "first pass: song recorded",
+            batch.get("music_status") == "added" and "song" in recorded,
+            str(batch.get("music_track") or "no song"),
+        ),
+        ("first pass: story recorded", "stories" in recorded, f"records {recorded}"),
+        ("first pass: no like yet", "Liked" not in post, "the like button does not read Liked"),
+        (
+            "first pass: no GIF yet",
+            "gif" not in recorded and "Author" not in comments,
+            "no ig record gif and no comment of ours",
+        ),
+        (
+            "first pass: repost left",
+            None,
+            "look at the repost icon in first-pass-post.png (no check mark)",
+        ),
     ]
 
 

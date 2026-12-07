@@ -29,6 +29,15 @@ move logs its own start and end. A sitting that ends without recording a song fo
 posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
 retried forever.
 
+While several posted carousels wait for their songs (the morning post puts a dozen up at
+9:35), each of their sittings is only a first pass (Tony, 2026-12-07, of the post to song and
+story delay: "compress all those failed moves way down and the delay"; one full sitting a school had left the 13th carousel waiting 2.5 hours for its
+song): the edit (place, club tags, song) and the story shares, leaving the like, the GIF
+and the repost for the school's later sitting of the day (``first_pass_due``). That later
+sitting comes after every waiting carousel's first pass, before the schools with nothing
+left to finish, and ``ig status`` gives it those three steps (``engage_due``) for the
+carousel the first pass left.
+
 An account resting after an Instagram challenge or action limit (``notification.pause``,
 which ``ig shot`` and ``ig back`` set the moment one shows) gets no sitting until the rest
 is over. Its carousel's song keeps one try for then (``music.keep_for_after_rest``), while
@@ -105,20 +114,50 @@ def due(now: datetime | None = None) -> list[str]:
         sat = set(_sat_on(moment.date()))
         ready = _ready_drafts(moment.date())
         followers = _followers(moment.date())
+        left = _left_for_later(moment.date())
         morning = sorted(
             (school for school in EMULATOR.android_user_by_school if school not in sat),
-            key=lambda school: (school not in ready, -followers.get(school, 0), school),
+            key=lambda school: (
+                school not in ready,
+                school not in left,
+                -followers.get(school, 0),
+                school,
+            ),
         )
         schools += [school for school in morning if school not in schools]
     return [school for school in schools if not _resting(school, moment)]
 
 
-def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dict[str, Any] | None:
+def first_pass_due(school: str, now: datetime | None = None) -> bool:
+    """Whether the school's sitting is only a first pass (the edit and the story shares):
+    its carousel waits for its song while another school's carousel waits too, so every
+    waiting carousel gets its song and story before any sitting likes, comments a GIF or
+    reposts (Tony, 2026-12-07). The last carousel waiting gets its whole sitting at once."""
+    moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
+    waiting = [
+        waiting_school
+        for waiting_school in waiting_carousels(moment)
+        if waiting_school in EMULATOR.android_user_by_school
+        and not _resting(waiting_school, moment)
+    ]
+    return school in waiting and len(waiting) > 1
+
+
+def run(
+    device: EmulatorDevice,
+    school: str,
+    now: datetime | None = None,
+    *,
+    first_pass: bool = False,
+) -> dict[str, Any] | None:
     """Give the school's turn to Claude. The worker holds the emulator on the school's
-    account; the screen reader is let go so the moves can start their own."""
+    account; the screen reader is let go so the moves can start their own. A first pass
+    (``first_pass_due``) leaves the like, GIF and repost of the carousel it finished for
+    the school's later sitting, which is still due."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     device.release_screen()
     waiting_before = _song_waiting(school)
+    left = None if first_pass else _left_for_later(moment.date()).get(school)
     workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
     os.chmod(workdir, 0o700)
     try:
@@ -133,7 +172,7 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
             timeout=CONTROL.sitting_timeout_minutes * 60,
             max_turns=CONTROL.sitting_max_turns,
             max_budget_usd=CONTROL.sitting_max_budget_usd,
-            env=_environment(school, workdir),
+            env=_environment(school, workdir, first_pass=first_pass, left=left),
         )
     except ClaudeLimited as exc:
         # Nothing was decided; every sitting waits for Claude's limit to reset.
@@ -144,15 +183,34 @@ def run(device: EmulatorDevice, school: str, now: datetime | None = None) -> dic
         log.error("Sitting for %s did not finish: %s", school, exc)
         report = {"problems": f"The sitting did not finish: {exc}"}
         _after(school, report, waiting_before)
+        _settle_pass(school, moment.date(), first_pass, waiting_before)
         # A sitting that broke off is tried again, at most `sitting_attempts` times a day.
-        if _tried(school, moment.date()) >= CONTROL.sitting_attempts:
+        if not first_pass and _tried(school, moment.date()) >= CONTROL.sitting_attempts:
             _mark_sat(school, moment.date())
         return report
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-    _mark_sat(school, moment.date())
+    if not first_pass:
+        _mark_sat(school, moment.date())
     _after(school, report, waiting_before)
+    _settle_pass(school, moment.date(), first_pass, waiting_before)
     return report
+
+
+def _settle_pass(
+    school: str, day: date, first_pass: bool, waiting_before: tuple[str, int] | None
+) -> None:
+    """After a first pass, keep its carousel's like, GIF and repost for the school's later
+    sitting; after any other sitting they are done (or tried), so never given twice."""
+    state = _state()
+    left = state.setdefault(day.isoformat(), {}).setdefault("left_for_later", {})
+    if first_pass:
+        if waiting_before is None:
+            return
+        left[school] = waiting_before[0]
+    elif left.pop(school, None) is None:
+        return
+    _save(state, day)
 
 
 def _after(school: str, report: dict[str, Any], waiting_before: tuple[str, int] | None) -> None:
@@ -222,7 +280,9 @@ def _count_unrecorded_song(school: str, before: tuple[str, int] | None) -> None:
         log.warning("Could not count the song try of %s's carousel", school, exc_info=True)
 
 
-def _environment(school: str, workdir: str) -> dict[str, str]:
+def _environment(
+    school: str, workdir: str, *, first_pass: bool, left: str | None
+) -> dict[str, str]:
     environment = claude_environment()
     environment.update(
         {
@@ -240,6 +300,12 @@ def _environment(school: str, workdir: str) -> dict[str, str]:
             "WAT2DO_ADB_SERIAL": EMULATOR.serial,
         }
     )
+    # What `ig status` plans: a first pass leaves the like, GIF and repost for later, and
+    # the later sitting gets them for the carousel its first pass left.
+    if first_pass:
+        environment["WAT2DO_SITTING_FIRST_PASS"] = "1"
+    if left is not None:
+        environment["WAT2DO_SITTING_LEFT_FOR_LATER"] = left
     return environment
 
 
@@ -367,6 +433,12 @@ def _mark_sat(school: str, day: date) -> None:
     if school not in sat:
         sat.append(school)
     _save(state, day)
+
+
+def _left_for_later(day: date) -> dict[str, str]:
+    """Schools whose first pass today left their carousel's (batch id) like, GIF and repost
+    for their later sitting."""
+    return dict(_state().get(day.isoformat(), {}).get("left_for_later", {}))
 
 
 def _tried(school: str, day: date) -> int:

@@ -254,7 +254,11 @@ def visit(
             return
         sittings = _sittings_due(now)
         if school in sittings:
-            _step(f"sitting {school}", lambda: sitting.run(device, school, now))
+            first_pass = sitting.first_pass_due(school, now)
+            _step(
+                f"sitting {school}",
+                lambda: sitting.run(device, school, now, first_pass=first_pass),
+            )
             return
         # Another account's sitting comes before anything else here.
         if sittings:

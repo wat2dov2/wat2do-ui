@@ -84,6 +84,53 @@ def test_the_morning_posts_are_finished_soonest_posted_first(state):
     assert sitting.due(MORNING)[:4] == ["utsc", "tmu", "uwaterloo", "yorku"]
 
 
+def test_a_waiting_carousel_gets_a_first_pass_only_while_another_waits_too(state, monkeypatch):
+    monkeypatch.setattr(sitting, "_resting", lambda school, moment: school == "ubc")
+    state["waiting"] = ["utsc", "tmu", "ubc"]
+    assert sitting.first_pass_due("utsc", MORNING)
+    # The last carousel waiting (a resting account's does not count) gets its whole sitting.
+    state["waiting"] = ["tmu", "ubc"]
+    assert not sitting.first_pass_due("tmu", MORNING)
+    assert not sitting.first_pass_due("yorku", MORNING)
+
+
+def test_schools_whose_first_pass_left_work_sit_before_the_rest(state, monkeypatch):
+    def run_agent(prompt, **options):
+        return {"posted": False, "finished": True, "stories": "3 of 3", "claims_sent": 0}
+
+    monkeypatch.setattr(sitting, "run_agent", run_agent)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: ("b-ubc", 0))
+    state["followers"] = {"tmu": 194, "utsc": 153, "ubc": 2}
+    sitting.run(_Device(), "ubc", MORNING, first_pass=True)
+    # The first pass is not the day's sitting: ubc stays due, ahead of bigger accounts
+    # with nothing left to finish.
+    assert sitting.due(MORNING)[:3] == ["ubc", "tmu", "utsc"]
+    assert sitting._left_for_later(MORNING.date()) == {"ubc": "b-ubc"}
+
+
+def test_a_first_pass_says_so_and_the_later_sitting_gets_what_it_left(state, monkeypatch):
+    envs = []
+
+    def run_agent(prompt, **options):
+        envs.append(options["env"])
+        return {"posted": False, "finished": True, "stories": "3 of 3", "claims_sent": 0}
+
+    monkeypatch.setattr(sitting, "run_agent", run_agent)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: ("b-ubc", 0))
+    sitting.run(_Device(), "ubc", MORNING, first_pass=True)
+    sitting.run(_Device(), "ubc", MORNING)
+    first, later = envs
+    assert first["WAT2DO_SITTING_FIRST_PASS"] == "1"
+    assert "WAT2DO_SITTING_LEFT_FOR_LATER" not in first
+    assert "WAT2DO_SITTING_FIRST_PASS" not in later
+    assert later["WAT2DO_SITTING_LEFT_FOR_LATER"] == "b-ubc"
+    # Done once: a later retry of the song never gets the like, GIF and repost again.
+    assert sitting._left_for_later(MORNING.date()) == {}
+    assert sitting._sat_on(MORNING.date()) == ["ubc"]
+
+
 def test_no_sitting_outside_action_hours(state):
     state["waiting"] = ["uwo"]
     assert sitting.due(MORNING.replace(hour=sitting.EMULATOR.action_end_hour)) == []

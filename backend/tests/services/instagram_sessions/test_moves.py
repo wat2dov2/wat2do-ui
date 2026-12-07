@@ -897,13 +897,21 @@ WAITING = {
 def carousel(monkeypatch):
     """A carousel posted today, waiting for its song and its story; what gets recorded."""
     state = SimpleNamespace(
-        waiting=dict(WAITING), story=dict(WAITING), started=None, songs=[], stories=[], gifs=[]
+        waiting=dict(WAITING),
+        story=dict(WAITING),
+        left=None,
+        started=None,
+        songs=[],
+        stories=[],
+        gifs=[],
     )
     monkeypatch.setattr(moves, "_todays_draft", lambda: None)
     monkeypatch.setattr(moves.hand_post, "prepared", lambda school: None)
     monkeypatch.setattr(moves.stories, "hidden_school_story_posts", lambda _batch_id: None)
     monkeypatch.setattr(moves, "_waiting_carousel", lambda: state.waiting)
     monkeypatch.setattr(moves, "_story_carousel", lambda: state.story)
+    monkeypatch.delenv("WAT2DO_SITTING_FIRST_PASS", raising=False)
+    monkeypatch.setattr(moves, "_left_for_later_carousel", lambda: state.left)
     monkeypatch.setattr(moves, "_story_started_carousel", lambda: state.started)
     monkeypatch.setattr(moves.music, "song_order", lambda school: [f"song {n}" for n in range(12)])
     monkeypatch.setattr(
@@ -936,7 +944,7 @@ def carousel(monkeypatch):
 def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
     assert plan["permalink"] == WAITING["permalink"]
-    assert plan["song_due"] and plan["story_due"]
+    assert plan["song_due"] and plan["engage_due"] and plan["story_due"]
     # The songs in play order, as many as a sitting tries.
     assert plan["songs"] == [f"song {n}" for n in range(moves._PLANNED_SONGS)]
     assert plan["place"] == "Toronto Metropolitan University"
@@ -954,6 +962,26 @@ def test_a_retried_song_gets_no_second_gif_and_a_done_story_is_not_planned(carou
     carousel.story = None
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
     assert plan["gif"] is None and not plan["story_due"] and "story_posts" not in plan
+
+
+def test_a_first_pass_plans_the_edit_and_story_but_leaves_like_gif_and_repost(
+    carousel, monkeypatch
+):
+    monkeypatch.setenv("WAT2DO_SITTING_FIRST_PASS", "1")
+    plan = moves.status(None, SimpleNamespace())["carousel_plan"]
+    assert plan["song_due"] and plan["story_due"] and not plan["engage_due"]
+    assert plan["songs"] and "gif" not in plan
+
+
+def test_the_later_sitting_gets_the_like_gif_and_repost_its_first_pass_left(carousel):
+    # The first pass set the song (one try) and shared the story.
+    carousel.waiting = carousel.story = None
+    carousel.left = dict(WAITING, music_attempts=1)
+    plan = moves.status(None, SimpleNamespace())["carousel_plan"]
+    assert plan["permalink"] == WAITING["permalink"]
+    assert plan["engage_due"] and not plan["song_due"] and not plan["story_due"]
+    assert plan["gif"]["first_event"] == {"title": "Chess Night"}
+    assert "songs" not in plan
 
 
 def test_status_plans_nothing_without_a_posted_carousel(carousel):

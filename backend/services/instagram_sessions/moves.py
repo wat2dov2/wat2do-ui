@@ -230,6 +230,7 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
     draft = _todays_draft()
     waiting = _waiting_carousel()
     story = _story_carousel()
+    left = _left_for_later_carousel()
     return {
         "school": school(),
         "school_name": record.name if record else school(),
@@ -240,7 +241,14 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
         "prepared_draft": (hand_post.prepared(school()) or {}).get("batch_id"),
         "posted_carousel_waiting": waiting,
         "minimum_slides": PUBLISHING.minimum_event_slides,
-        "carousel_plan": _plan(waiting or story, record, song=waiting is not None, story=story),
+        "carousel_plan": _plan(
+            waiting or story or left,
+            record,
+            song=waiting is not None,
+            story=story,
+            left=left,
+            first_pass=bool(os.environ.get("WAT2DO_SITTING_FIRST_PASS")),
+        ),
     }
 
 
@@ -250,14 +258,20 @@ def _plan(
     *,
     song: bool,
     story: dict[str, Any] | None,
+    left: dict[str, Any] | None,
+    first_pass: bool,
 ) -> dict[str, Any] | None:
     """What the sitting agent needs to finish a posted carousel by hand (Tony,
     2026-12-02): its link, the songs in play order, the place, each slide's club, the first
     event for the GIF and the GIF searches used lately, and the posts to share to the
-    story. Only what is still due is given: ``song_due`` (song, place, tags, like, repost,
-    GIF) and ``story_due``."""
+    story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
+    ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
+    2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
+    them for the carousel that pass ``left`` even once its song is set."""
     if batch is None:
         return None
+    left_here = left is not None and left["id"] == batch["id"]
+    engage = not first_pass and (song or left_here)
     # The test account (a hidden school) never shares real clubs' events to its story,
     # only its stand-in posts when it has some.
     story_due = (
@@ -270,20 +284,25 @@ def _plan(
         "permalink": batch["permalink"],
         "published_at": batch["published_at"],
         "song_due": song,
+        "engage_due": engage,
         "story_due": story_due,
     }
     if song:
         plan.update(
             song_attempts_so_far=int(batch.get("music_attempts") or 0),
             **_tagging_plan(batch["id"], record),
-            gif=(
-                {
-                    "first_event": music.first_event(batch["id"]),
-                    "recent_searches": music.recent_gif_searches(),
-                }
-                if int(batch.get("music_attempts") or 0) == 0 and PUBLISHING.gif_comments
-                else None
-            ),
+        )
+    if engage:
+        # One GIF a carousel: a retried song's sitting gets none, unless the first pass
+        # left the GIF for it.
+        first_try = int(batch.get("music_attempts") or 0) == 0 or left_here
+        plan["gif"] = (
+            {
+                "first_event": music.first_event(batch["id"]),
+                "recent_searches": music.recent_gif_searches(),
+            }
+            if first_try and PUBLISHING.gif_comments
+            else None
         )
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
@@ -1532,6 +1551,16 @@ def _story_carousel() -> dict[str, Any] | None:
         and row.get("published_at")
         and datetime.fromisoformat(row["published_at"]) >= oldest
     ]
+    return rows[0] if rows else None
+
+
+def _left_for_later_carousel() -> dict[str, Any] | None:
+    """The posted carousel whose like, GIF and repost this school's first pass today left
+    for this sitting (``sitting``, ``WAT2DO_SITTING_LEFT_FOR_LATER``)."""
+    batch_id = os.environ.get("WAT2DO_SITTING_LEFT_FOR_LATER")
+    if not batch_id:
+        return None
+    rows = [row for row in _batches(status=INSTAGRAM_BATCH_PUBLISHED) if row["id"] == batch_id]
     return rows[0] if rows else None
 
 
