@@ -340,3 +340,134 @@ fn brave_guards_the_account_it_reads_as() {
     assert!(matches!(queue.following_gate(UDEM).unwrap(), Gate::Held(_)));
     assert!(queue.claim_next(None, false).unwrap().is_none());
 }
+
+fn reads_today(queue: &BrowserJobQueue, account: &str) -> Value {
+    queue.guard_status(Some(account)).unwrap()[account]["reads_today"].clone()
+}
+
+#[test]
+fn a_brave_read_bound_to_the_account_it_was_counted_against_is_counted_once() {
+    let (_directory, _host, queue) = setup();
+    queue.set_setting("following_reader", json!(UDEM)).unwrap();
+    following(&queue, "club.one");
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(reads_today(&queue, UDEM), 1);
+    assert_eq!(
+        queue.bind_brave_reader(&claimed.id, UDEM).unwrap(),
+        Gate::Open
+    );
+    assert_eq!(reads_today(&queue, UDEM), 1);
+    assert_eq!(
+        queue.get_setting("following_charge").unwrap(),
+        Some(json!({"job": claimed.id, "account": UDEM}))
+    );
+}
+
+#[test]
+fn a_brave_read_counted_against_a_stale_guess_moves_to_the_account_brave_shows() {
+    // 12-07: claims were counted against wat2do.ubc while Brave showed wat2do.guelph.
+    let (_directory, _host, queue) = setup();
+    queue.set_setting("following_reader", json!(UDEM)).unwrap();
+    following(&queue, "club.one");
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(
+        queue.bind_brave_reader(&claimed.id, YORKU).unwrap(),
+        Gate::Open
+    );
+    assert_eq!(reads_today(&queue, UDEM), 0);
+    assert_eq!(reads_today(&queue, YORKU), 1);
+    assert_eq!(
+        queue.get_setting("following_reader").unwrap(),
+        Some(json!(YORKU))
+    );
+    // Its outcome is the shown account's too.
+    queue
+        .finish(
+            &claimed,
+            Finish {
+                result: None,
+                error: Some(FOLLOWING_HTTP_429.to_owned()),
+                requeue: false,
+                refund_rate_limit: false,
+            },
+        )
+        .unwrap();
+    assert!(matches!(
+        queue.following_gate(YORKU).unwrap(),
+        Gate::Held(_)
+    ));
+    // The guess keeps no refusal; its pace is left as the claim set it.
+    assert_eq!(queue.following_gate(UDEM).unwrap(), Gate::Paced);
+}
+
+#[test]
+fn a_brave_read_with_no_guess_is_counted_against_the_account_brave_shows() {
+    let (_directory, _host, queue) = setup();
+    following(&queue, "club.one");
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(
+        queue.get_setting("following_charge").unwrap(),
+        Some(Value::Null)
+    );
+    assert_eq!(
+        queue.bind_brave_reader(&claimed.id, YORKU).unwrap(),
+        Gate::Open
+    );
+    assert_eq!(reads_today(&queue, YORKU), 1);
+}
+
+#[test]
+fn a_brave_read_never_goes_out_as_an_account_past_its_share() {
+    let (_directory, host, queue) = setup();
+    let (daily, _) = allowance(&CONTROL, YORKU, None, host.time());
+    // YORKU spent its day's share (in Lightpanda, say); Brave was guessed as UDEM.
+    queue
+        .set_setting(
+            "account_guard:wat2do.yorku",
+            json!({"day_start": host.time() - 60.0, "day_reads": daily as u32,
+                   "last_read_at": host.time() - 60.0}),
+        )
+        .unwrap();
+    queue.set_setting("following_reader", json!(UDEM)).unwrap();
+    following(&queue, "club.one");
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert!(matches!(
+        queue.bind_brave_reader(&claimed.id, YORKU).unwrap(),
+        Gate::Capped(_)
+    ));
+    // Nothing counted against either: UDEM gets its read back, YORKU stays at its cap.
+    assert_eq!(reads_today(&queue, UDEM), 0);
+    assert_eq!(reads_today(&queue, YORKU), daily as u64);
+    assert_eq!(
+        queue.get_setting("following_charge").unwrap(),
+        Some(Value::Null)
+    );
+    // Later claims wait on the account Brave shows.
+    queue
+        .finish(
+            &claimed,
+            Finish {
+                result: None,
+                error: Some("Following reads wait".to_owned()),
+                requeue: true,
+                refund_rate_limit: true,
+            },
+        )
+        .unwrap();
+    host.advance(HOURS);
+    assert!(queue.claim_next(None, false).unwrap().is_none());
+    // A breaker or hold is no different.
+    queue.trip_guard(YORKU, "a person").unwrap();
+    assert!(matches!(
+        queue.bind_brave_reader("another", YORKU).unwrap(),
+        Gate::Tripped(_)
+    ));
+}
+
+#[test]
+fn a_waiting_read_names_no_refusal() {
+    let tripped = Gate::Tripped(FOLLOWING_LOGIN_WALL.to_owned()).describe();
+    for described in [tripped, Gate::Held(1.0).describe(), Gate::Paced.describe()] {
+        assert_eq!(Outcome::of_failure(&described, false), None);
+    }
+}

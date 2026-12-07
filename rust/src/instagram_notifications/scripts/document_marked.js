@@ -1,0 +1,1 @@
+(() => window.__wat2doIdentityReload === true ? "true" : "false")()

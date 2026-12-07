@@ -5603,3 +5603,212 @@ fn test_save_login_accepts_instagrams_save_button_under_either_label() {
     };
     assert_eq!(result["status"], json!("missing"));
 }
+
+// ---------------------------------------------------------------------------------------
+// Which account Brave is really logged in as, before a Following read
+
+const UQAM_ID: &str = "71000000001";
+const GUELPH_ID: &str = "71000000002";
+
+/// Brave logged in as one account (its cookie) while each worker page names the account
+/// it was loaded with; a page loaded again names the logged-in account.
+struct Login {
+    account: String,
+    id: String,
+    shown: std::collections::HashMap<String, String>,
+    marked: std::collections::HashSet<String>,
+    loads: usize,
+    /// The account Brave switches to when a page is marked for a reload.
+    switch_on_mark: Option<String>,
+}
+
+fn login_page(
+    login: Shared<Login>,
+) -> impl FnMut(&mut Brave, &str, &str) -> Result<CommandOutput, CommandError> + Send + 'static {
+    let mut base = logged_in_page(|_| unreachable!("identity comes from the login model"));
+    move |brave, tab, source| {
+        let mut login = login.lock().unwrap();
+        while login.loads < brave.navigations.len() {
+            let loaded = brave.navigations[login.loads].0.clone();
+            let account = login.account.clone();
+            login.shown.insert(loaded.clone(), account);
+            login.marked.remove(&loaded);
+            login.loads += 1;
+        }
+        if source == scripts::CURRENT_ACCOUNT_USERNAME {
+            return ok(&login.shown[tab]);
+        }
+        if source == scripts::ACTIVE_RECIPIENT {
+            return ok(&login.id);
+        }
+        if source == scripts::MARK_DOCUMENT {
+            if let Some(account) = login.switch_on_mark.take() {
+                login.account = account;
+            }
+            login.marked.insert(tab.to_owned());
+            return ok("marked");
+        }
+        if source == scripts::DOCUMENT_MARKED {
+            return ok(if login.marked.contains(tab) {
+                "true"
+            } else {
+                "false"
+            });
+        }
+        base(brave, tab, source)
+    }
+}
+
+/// Two worker tabs naming `primary` and `secondary` while Brave is logged in as
+/// wat2do.guelph (`cookie` its ID, or none).
+fn identity_pool(primary: &str, secondary: &str, cookie: &str) -> (Pool, Shared<Login>) {
+    let login = shared(Login {
+        account: "wat2do.guelph".to_owned(),
+        id: cookie.to_owned(),
+        shown: [("1", primary), ("2", secondary)]
+            .into_iter()
+            .map(|(tab, account)| (tab.to_owned(), account.to_owned()))
+            .collect(),
+        marked: Default::default(),
+        loads: 0,
+        switch_on_mark: None,
+    });
+    let pool = registered_pool(
+        2,
+        "https://www.instagram.com/wat2do.uqam/",
+        login_page(login.clone()),
+    );
+    (pool, login)
+}
+
+fn following_job() -> BrowserJob {
+    let mut read = job("following", "123", "wat2do.carleton");
+    read.payload
+        .insert("username".to_owned(), json!("club.one"));
+    read
+}
+
+fn reloaded_tabs(pool: &Pool) -> Vec<String> {
+    pool.brave
+        .lock()
+        .unwrap()
+        .navigations
+        .iter()
+        .map(|(tab, _, reload)| {
+            assert!(reload);
+            tab.clone()
+        })
+        .collect()
+}
+
+#[test]
+fn test_a_stale_primary_is_reloaded_before_a_following_read() {
+    // 12-07: the primary still named the morning's wat2do.uqam while Brave was logged in
+    // as wat2do.guelph, which the read tab showed; every afternoon read failed.
+    setup();
+    let (pool, _) = identity_pool("wat2do.uqam", "wat2do.guelph", GUELPH_ID);
+    pool.set("brave_account_ids", json!({"wat2do.uqam": UQAM_ID}));
+    let (mut sessions, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.guelph");
+    assert_eq!(reloaded_tabs(&pool), strings(&["1"]));
+    assert_eq!(
+        sessions.iter_mut().map(tab_of).collect::<Vec<_>>(),
+        strings(&["2"])
+    );
+    assert_eq!(
+        pool.setting("brave_account_ids"),
+        json!({"wat2do.uqam": UQAM_ID, "wat2do.guelph": GUELPH_ID})
+    );
+    // The new page is never read before the old one is gone.
+    let brave = pool.brave.lock().unwrap();
+    let marked = brave
+        .sources
+        .iter()
+        .position(|(tab, source)| tab == "1" && source == scripts::MARK_DOCUMENT)
+        .unwrap();
+    assert!(
+        brave.sources[marked..]
+            .iter()
+            .any(|(tab, source)| tab == "1" && source == scripts::DOCUMENT_MARKED)
+    );
+}
+
+#[test]
+fn test_a_verified_identity_costs_no_page_load() {
+    setup();
+    let (pool, _) = identity_pool("wat2do.guelph", "wat2do.guelph", GUELPH_ID);
+    pool.set("brave_account_ids", json!({"wat2do.guelph": GUELPH_ID}));
+    let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.guelph");
+    assert!(reloaded_tabs(&pool).is_empty());
+}
+
+#[test]
+fn test_an_account_never_seen_with_its_id_is_loaded_once_then_trusted() {
+    setup();
+    let (pool, _) = identity_pool("wat2do.guelph", "wat2do.guelph", GUELPH_ID);
+    pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(reloaded_tabs(&pool), strings(&["1"]));
+    pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(reloaded_tabs(&pool), strings(&["1"]));
+}
+
+#[test]
+fn test_stale_primary_and_read_tab_are_both_reloaded() {
+    setup();
+    let (pool, _) = identity_pool("wat2do.uqam", "wat2do.uqam", GUELPH_ID);
+    pool.set("brave_account_ids", json!({"wat2do.uqam": UQAM_ID}));
+    let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.guelph");
+    assert_eq!(reloaded_tabs(&pool), strings(&["1", "2"]));
+}
+
+#[test]
+fn test_a_read_tab_that_keeps_naming_another_account_fails_as_an_account_change() {
+    setup();
+    let (pool, login) = identity_pool("wat2do.guelph", "wat2do.uqam", GUELPH_ID);
+    pool.set("brave_account_ids", json!({"wat2do.guelph": GUELPH_ID}));
+    // The account changes again while the read tab reloads.
+    login.lock().unwrap().switch_on_mark = Some("wat2do.ubc".to_owned());
+    let error = error_of(pool.pool.prepare(&following_job(), 1));
+    assert!(error.is(SessionKind::AccountChanged), "{error}");
+    assert!(
+        error
+            .to_string()
+            .contains("expected wat2do.guelph, found wat2do.ubc")
+    );
+}
+
+#[test]
+fn test_without_a_readable_login_cookie_the_page_is_trusted_as_before() {
+    setup();
+    let (pool, _) = identity_pool("wat2do.guelph", "wat2do.guelph", "");
+    let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.guelph");
+    assert!(reloaded_tabs(&pool).is_empty());
+}
+
+#[test]
+fn test_only_whole_recovery_paths_need_a_person() {
+    use super::session::is_human_recovery_path;
+    for path in [
+        "/challenge/",
+        "/challenge",
+        "/challenge/action/?next=/",
+        "/checkpoint/",
+        "/accounts/login/",
+        "/accounts/suspended/",
+    ] {
+        assert!(is_human_recovery_path(path), "{path}");
+    }
+    // 12-05: umich's challengedetroit read as Instagram asking for a login.
+    for path in [
+        "/challengedetroit/",
+        "/checkpointclub/",
+        "/challenges.uw/",
+        "/wat2do.ubc/",
+        "/",
+    ] {
+        assert!(!is_human_recovery_path(path), "{path}");
+    }
+}

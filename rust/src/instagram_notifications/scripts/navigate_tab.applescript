@@ -12,7 +12,10 @@ on run argv
         set browserTab to tab id intendedTabId of browserWindow
         if URL of browserTab does not start with "https://www.instagram.com/" then error "Pinned Instagram tab changed site."
         set currentUrl to URL of browserTab
-        if currentUrl starts with "https://www.instagram.com/accounts/login" or currentUrl starts with "https://www.instagram.com/accounts/suspended" or currentUrl starts with "https://www.instagram.com/challenge" or currentUrl starts with "https://www.instagram.com/checkpoint" then error "Instagram requires human account recovery."
+        repeat with recoveryPath in {"accounts/login", "accounts/suspended", "challenge", "checkpoint"}
+            set recoveryUrl to "https://www.instagram.com/" & recoveryPath
+            if currentUrl is recoveryUrl or currentUrl starts with (recoveryUrl & "/") or currentUrl starts with (recoveryUrl & "?") or currentUrl starts with (recoveryUrl & "#") then error "Instagram requires human account recovery."
+        end repeat
         if reloadTarget is "false" and URL of browserTab is targetUrl then return "already_open"
         try
             with timeout of 2 seconds

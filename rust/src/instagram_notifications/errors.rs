@@ -30,6 +30,9 @@ pub enum SessionKind {
     /// A password reached Instagram and the login did not finish cleanly: never retried
     /// automatically; it pauses browser work for a person.
     LoginSubmitted,
+    /// The account Brave verifiably shows may not read a Following list now (its account
+    /// guard is capped, paced, held or tripped): the read waits, nothing was sent.
+    ReaderGuarded,
 }
 
 /// A queue storage failure (Python's `sqlite3.Error`), keeping SQLite's result code.
@@ -176,6 +179,7 @@ impl BrowserError {
                 SessionKind::PageUnavailable => "_BrowserPageUnavailable",
                 SessionKind::Digest => "BrowserDigestError",
                 SessionKind::LoginSubmitted => "BrowserSessionError",
+                SessionKind::ReaderGuarded => "BrowserReaderGuarded",
             }
             .to_owned(),
             Self::ReadCleanupPending { .. } => "_BrowserReadCleanupPending".to_owned(),

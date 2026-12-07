@@ -131,15 +131,7 @@ impl BrowserInstagramSession {
             self.bridge.sleep(grace)?;
             path = self.read_path(check_response)?;
         }
-        if [
-            "/accounts/login",
-            "/accounts/suspended",
-            "/challenge",
-            "/checkpoint",
-        ]
-        .iter()
-        .any(|prefix| path.starts_with(prefix))
-        {
+        if is_human_recovery_path(&path) {
             return Err(BrowserError::session(
                 "Instagram browser requires human account recovery",
             ));
@@ -790,4 +782,22 @@ pub fn request_result(raw: &str) -> BrowserResult<Option<(serde_json::Map<String
         return Ok(None);
     }
     Ok(Some((result.clone(), *settled)))
+}
+
+/// Whether `path` is one of Instagram's pages that only a person can get past: a login,
+/// a suspension, a challenge or a checkpoint. Matched by whole path segments, so a
+/// profile whose handle merely starts with one of them (`/challengedetroit/`, 12-05)
+/// is an ordinary page.
+pub fn is_human_recovery_path(path: &str) -> bool {
+    [
+        "/accounts/login",
+        "/accounts/suspended",
+        "/challenge",
+        "/checkpoint",
+    ]
+    .iter()
+    .any(|prefix| {
+        path.strip_prefix(prefix)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '?', '#']))
+    })
 }

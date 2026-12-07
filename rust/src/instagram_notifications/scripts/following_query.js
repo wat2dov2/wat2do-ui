@@ -24,7 +24,7 @@
    try { landed = new URL(response.url).pathname; } catch (_error) { landed = ""; }
    const message = typeof body?.message === "string" ? body.message.toLowerCase() : "";
    if (response.status === 401 || landed.startsWith("/accounts/login") ||
-       landed.startsWith("/challenge") || body?.require_login === true ||
+       /^\/(challenge|checkpoint)(\/|$)/.test(landed) || body?.require_login === true ||
        ["login_required", "checkpoint_required", "challenge_required"].includes(message) ||
        typeof body?.checkpoint_url === "string") {
     throw failed("login_required", response.status);

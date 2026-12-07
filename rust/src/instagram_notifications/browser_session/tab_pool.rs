@@ -254,6 +254,97 @@ impl BrowserTabPool {
     }
 }
 
+/// Queue setting: the Instagram user ID (`ds_user_id`) each account was seen logged in
+/// with on a freshly loaded page, `{account: id}`.
+pub(super) const ACCOUNT_IDS: &str = "brave_account_ids";
+
+impl BrowserTabPool {
+    /// The account Brave is really logged in as, read from the primary tab.
+    ///
+    /// A page names the account its cookies held when it loaded. Accounts switch for
+    /// the whole browser, so a page that was not reloaded since keeps naming the old one
+    /// (12-07: the primary still showed the morning's wat2do.uqam while Brave was
+    /// logged in as wat2do.guelph, and every afternoon Following read failed as an
+    /// account change). The cookie's user ID is checked against the ID this account
+    /// was last seen with; when it differs or was never seen, the page is loaded again
+    /// and the account it then names (with its ID) is the answer. A browser without a
+    /// readable cookie keeps the page's word, as before.
+    pub(super) fn logged_in_username(
+        &self,
+        primary: &mut BrowserInstagramSession,
+    ) -> BrowserResult<String> {
+        let shown = Self::ready_username(primary)?;
+        let cookie = primary.read(scripts::ACTIVE_RECIPIENT)?;
+        if cookie.is_empty() || self.account_id(&shown)?.as_deref() == Some(cookie.as_str()) {
+            return Ok(shown);
+        }
+        let username = Self::reload_identity(primary, &shown)?;
+        let cookie = primary.read(scripts::ACTIVE_RECIPIENT)?;
+        if !cookie.is_empty() {
+            self.remember_account_id(&username, &cookie)?;
+        }
+        if username != shown {
+            tracing::warn!(
+                "The primary worker tab still showed {shown} while Brave was logged in as {username}; reloaded it"
+            );
+        }
+        Ok(username)
+    }
+
+    fn account_id(&self, username: &str) -> BrowserResult<Option<String>> {
+        Ok(self
+            .queue
+            .setting_or(ACCOUNT_IDS, Value::Null)?
+            .get(username)
+            .and_then(Value::as_str)
+            .map(str::to_owned))
+    }
+
+    /// Record `username`'s ID; an ID belongs to one account, so any other account last
+    /// seen with it is forgotten.
+    fn remember_account_id(&self, username: &str, id: &str) -> BrowserResult<()> {
+        let mut ids = match self.queue.setting_or(ACCOUNT_IDS, Value::Null)? {
+            Value::Object(ids) => ids,
+            _ => serde_json::Map::new(),
+        };
+        ids.retain(|account, known| account == username || known.as_str() != Some(id));
+        ids.insert(username.to_owned(), Value::from(id));
+        self.queue.set_setting(ACCOUNT_IDS, Value::Object(ids))
+    }
+
+    /// Load `session`'s page again (as `username`'s profile) and read the account the
+    /// new page names. The old document is marked first, so its stale identity is never
+    /// read as the new one's while the reload is under way.
+    pub(super) fn reload_identity(
+        session: &mut BrowserInstagramSession,
+        username: &str,
+    ) -> BrowserResult<String> {
+        session.read(scripts::MARK_DOCUMENT)?;
+        session.navigate(&account_profile_url(username)?, true)?;
+        session.poll_until(|session| Ok(session.read(scripts::DOCUMENT_MARKED)? == "false"))?;
+        Self::ready_username(session)
+    }
+
+    /// Make the tab that will send a Following read show `username`, the account Brave
+    /// is verifiably logged in as: a tab that names another account is stale, and is
+    /// loaded again once. One that still disagrees means the account is changing now.
+    pub(super) fn align_read_tab(
+        session: &mut BrowserInstagramSession,
+        username: &str,
+    ) -> BrowserResult<()> {
+        if Self::ready_username(session)? == username {
+            return Ok(());
+        }
+        let reloaded = Self::reload_identity(session, username)?;
+        if reloaded != username {
+            return Err(BrowserError::account_changed(format!(
+                "Instagram browser account changed during parallel work: expected {username}, found {reloaded}"
+            )));
+        }
+        Ok(())
+    }
+}
+
 fn logins_used_up(username: &str) -> BrowserError {
     BrowserError::session(format!(
         "Instagram needs a person: {username}'s password was already entered today, or today's account logins are used up"
@@ -720,6 +811,8 @@ impl TabPool for BrowserTabPool {
             let username = primary.activate_account(&job.recipient_id, &job.account_username)?;
             self.queue.clear_account_missing(&job.account_username)?;
             username
+        } else if job.kind == "following" {
+            self.logged_in_username(primary)?
         } else {
             Self::ready_username(primary)?
         };
@@ -737,6 +830,12 @@ impl TabPool for BrowserTabPool {
         secondary.truncate(count);
         for session in &mut secondary {
             session.reset_job_deadline(control().job_timeout_seconds);
+        }
+        // A Following read is sent, and counted, as the account its own tab shows.
+        if job.kind == "following" {
+            for session in &mut secondary {
+                Self::align_read_tab(session, &username)?;
+            }
         }
         // Digest requests need refreshed identity after their serialized switch.
         // Public retrievals own navigation and readiness on each assigned target.
