@@ -5,7 +5,7 @@ import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { SkeletonLine } from "@/shared/ui/skeleton";
 
 /** A date section's heading, over its cards in the list and over their placeholders here. */
-export const DATE_SECTION_HEADING_CLASS = "text-base font-normal tracking-normal text-foreground";
+export const DATE_SECTION_HEADING_CLASS = "text-base font-bold tracking-normal text-foreground";
 
 interface EventListSkeletonProps {
   /** A heading line over the cards, for a list that groups its events by date. */
