@@ -18,6 +18,14 @@ exists); everything else, an account the scorer is unsure of included, is reject
 a rejection is never scored again. An account found already followed with no approval
 (a reconcile or import) is scored the same way while it stays followed: approving it
 makes its club, rejecting it unfollows it.
+
+Two models score each batch, both from the same message (the school and its accounts as
+JSON) under a system prompt that never changes, so Claude reads the instructions from its
+cache: Haiku first rejects the accounts that are plainly not a club of this school (no
+posts, silent for a year, a person, a business, another school), and Sonnet scores the
+rest (2026-12-07: draining the 11-30 backlog with Sonnet alone took half a day's Claude
+spend). At most ``scores_per_hour`` accounts are scored in any hour, so a
+backlog drains steadily instead of all at once.
 """
 
 from __future__ import annotations
@@ -28,14 +36,14 @@ import random
 import shutil
 import tempfile
 import time
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from itertools import groupby
-from pathlib import Path
 from typing import Any
 
 from core.constants import FOLLOW_SOURCE_CLUB, FOLLOW_SOURCE_DIRECTORY
 from core.controlbox import controlbox
-from core.prompts import render_prompt
+from core.prompts import read_prompt, render_prompt
 from services import school_service
 from services.claude_code import ClaudeCodeError, ClaudeLimited, run_agent
 from services.ingestion.instagram_fetch import FetchBlocked, fetch_profile
@@ -45,35 +53,71 @@ log = logging.getLogger(__name__)
 CONTROL = controlbox.instagram_follow
 WORKDIR_PREFIX = "wat2do-follow-scores-"
 VERDICTS = ("approve", "review", "reject")
+# The screen's verdict for an account Sonnet should score.
+PASS = "pass"
 # How many of the accounts that follow a candidate the scorer is shown.
 FOLLOWED_BY_SHOWN = 5
 
-ANSWER_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "scores": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "handle": {"type": "string"},
-                    "score": {"type": "integer", "minimum": 0, "maximum": 100},
-                    "verdict": {"type": "string", "enum": list(VERDICTS)},
-                    "reason": {"type": "string"},
+
+def _answer_schema(verdicts: tuple[str, ...]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "scores": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "handle": {"type": "string"},
+                        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+                        "verdict": {"type": "string", "enum": list(verdicts)},
+                        "reason": {"type": "string"},
+                    },
+                    "required": ["handle", "score", "verdict", "reason"],
+                    "additionalProperties": False,
                 },
-                "required": ["handle", "score", "verdict", "reason"],
-                "additionalProperties": False,
-            },
-        }
-    },
-    "required": ["scores"],
-    "additionalProperties": False,
-}
+            }
+        },
+        "required": ["scores"],
+        "additionalProperties": False,
+    }
+
+
+@dataclass(frozen=True)
+class _Stage:
+    job: str
+    prompt: str
+    verdicts: tuple[str, ...]
+    model: str
+    effort: str | None
+
+
+SCREEN = _Stage(
+    "follow-screen",
+    "instagram_follow/screen_prompt.md",
+    ("reject", PASS),
+    CONTROL.screen_model,
+    None,
+)
+# Sonnet at medium effort agreed with the old high-effort runs as often as they agreed with
+# themselves (replay of 336 scored accounts, 2026-12-07), for fewer tokens.
+SCORE = _Stage(
+    "follow-scorer",
+    "instagram_follow/score_prompt.md",
+    VERDICTS,
+    CONTROL.model,
+    CONTROL.score_effort,
+)
 
 
 def score_pending(limit: int = 500) -> dict[str, int]:
-    """Read and score up to ``limit`` unscored accounts; returns how many were scored."""
-    rows = sorted(candidates.unscored(limit), key=lambda row: row["school"] or "")
+    """Read and score up to ``limit`` unscored accounts, within the hour's allowance;
+    returns how many were scored."""
+    hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
+    room = CONTROL.scores_per_hour - candidates.scored_since(hour_ago)
+    if room <= 0:
+        return {"scored": 0}
+    rows = sorted(candidates.unscored(min(limit, room)), key=lambda row: row["school"] or "")
     scored = 0
     try:
         for school, group in groupby(rows, key=lambda row: row["school"]):
@@ -102,7 +146,12 @@ def _read(handle: str) -> dict[str, Any]:
 
 
 def _score(school: str, batch: list[dict[str, Any]]) -> int:
-    scores = _ask(school, batch)
+    message = _message(school, batch)
+    screened = _ask(SCREEN, message, batch)
+    scores = {handle: score for handle, score in screened.items() if score["verdict"] != PASS}
+    rest = [row for row in batch if row["handle"] not in scores]
+    if rest:
+        scores |= _ask(SCORE, _message(school, rest), rest)
     for row in batch:
         score = scores.get(row["handle"])
         candidates.save_profile(row["id"], row["profile"], score)
@@ -129,35 +178,41 @@ def _school(slug: str) -> str:
     return f"{record.name} in {record.city}" if record.city else record.name
 
 
-def _ask(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def _message(school: str, batch: list[dict[str, Any]]) -> str:
+    """The school and its accounts, what both models judge."""
+    return render_prompt(
+        "instagram_follow/accounts.md",
+        {
+            "school": _school(school),
+            "lists_university_events": "yes"
+            if school in controlbox.ingestion.university_event_schools
+            else "no",
+            "confusable_schools": CONTROL.confusable_schools.get(school, "none known"),
+            # Last, so a caption that happens to contain a placeholder is left as it is.
+            "accounts": json.dumps([_packet(row) for row in batch], ensure_ascii=False),
+        },
+    )
+
+
+def _ask(stage: _Stage, message: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
     try:
-        (Path(workdir) / "accounts.json").write_text(
-            json.dumps([_packet(row) for row in batch], ensure_ascii=False)
-        )
         answer = run_agent(
-            render_prompt(
-                "instagram_follow/prompt.md",
-                {
-                    "school": _school(school),
-                    "lists_university_events": "yes"
-                    if school in controlbox.ingestion.university_event_schools
-                    else "no",
-                    "confusable_schools": CONTROL.confusable_schools.get(school, "none known"),
-                },
-            ),
-            job="follow-scorer",
+            message,
+            job=stage.job,
             workdir=workdir,
-            model=CONTROL.model,
-            tools=("Read",),
-            allowed_tools=("Read(./**)",),
-            schema=ANSWER_SCHEMA,
+            model=stage.model,
+            effort=stage.effort,
+            tools=(),
+            allowed_tools=(),
+            schema=_answer_schema(stage.verdicts),
             timeout=CONTROL.agent_timeout_seconds,
+            system_prompt=read_prompt(stage.prompt),
         )
     except ClaudeLimited:
         raise
     except ClaudeCodeError:
-        log.warning("The follow scorer did not answer for %s", school)
+        log.warning("The %s did not answer", stage.job)
         return {}
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
@@ -165,7 +220,7 @@ def _ask(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {
         entry["handle"]: entry
         for entry in answer.get("scores") or []
-        if entry.get("handle") in handles and entry.get("verdict") in VERDICTS
+        if entry.get("handle") in handles and entry.get("verdict") in stage.verdicts
     }
 
 
@@ -183,7 +238,10 @@ def _packet(row: dict[str, Any]) -> dict[str, Any]:
         "days_since_post": (datetime.now(timezone.utc) - datetime.fromisoformat(newest)).days
         if newest
         else None,
-        "posts": [{key: post[key] for key in ("posted_at", "caption", "url")} for post in posts],
+        "posts": [
+            {"posted_on": (post["posted_at"] or "")[:10] or None, "caption": post["caption"]}
+            for post in posts
+        ],
         "directory": _directory(row),
         "followed_by": _followed_by(row),
     }

@@ -24,6 +24,7 @@ def world(monkeypatch):
         "get_school",
         lambda slug: SimpleNamespace(name="University of Toronto St. George", city="Toronto"),
     )
+    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: 0)
     monkeypatch.setattr(
         module.candidates,
         "unscored",
@@ -42,31 +43,39 @@ def world(monkeypatch):
     return saved
 
 
-def test_each_account_is_stored_with_its_score(world, monkeypatch):
+def _screen_passes_all(entries):
+    """A run_agent where the screen passes every account and Sonnet answers ``entries``."""
     asked = []
 
     def run_agent(prompt, **kwargs):
-        asked.append(prompt)
-        return {
-            "scores": [
-                {
-                    "handle": "utmaclub",
-                    "score": 80,
-                    "verdict": "approve",
-                    "reason": "Weekly quiz nights",
-                }
-            ]
-        }
+        asked.append((kwargs["job"], prompt, kwargs))
+        if kwargs["job"] == "follow-screen":
+            return {"scores": []}
+        return {"scores": entries}
 
+    return asked, run_agent
+
+
+def test_each_account_is_stored_with_its_score(world, monkeypatch):
+    asked, run_agent = _screen_passes_all(
+        [{"handle": "utmaclub", "score": 80, "verdict": "approve", "reason": "Weekly quiz nights"}]
+    )
     monkeypatch.setattr(module, "run_agent", run_agent)
 
     assert module.score_pending() == {"scored": 1}
+    assert [job for job, _prompt, _kwargs in asked] == ["follow-screen", "follow-scorer"]
+    _job, message, kwargs = asked[1]
     # The scorer is told the school's full name and city, never just its slug.
-    assert "University of Toronto St. George in Toronto" in asked[0]
+    assert "University of Toronto St. George in Toronto" in message
     # It is also told the schools sharing its name, abbreviation or city, whose accounts
     # it must reject (the other U of T campuses here; for UW, Washington and Wisconsin).
-    assert "U of T Mississauga and U of T Scarborough, which are other campuses" in asked[0]
-    assert "{{" not in asked[0]
+    assert "U of T Mississauga and U of T Scarborough, which are other campuses" in message
+    assert "{{" not in message and "utmaclub" in message
+    # The instructions are the system prompt, the same for every school, so they are cached.
+    assert "{{" not in kwargs["system_prompt"] and "utsg" not in kwargs["system_prompt"]
+    assert kwargs["tools"] == () and kwargs["model"] == module.CONTROL.model
+    assert kwargs["effort"] == module.CONTROL.score_effort
+    assert asked[0][2]["model"] == module.CONTROL.screen_model
     assert world[0] == (
         "1",
         PROFILE,
@@ -76,6 +85,57 @@ def test_each_account_is_stored_with_its_score(world, monkeypatch):
     assert world[1] == ("1", "approved")
     # An account the scorer skipped keeps its profile and is scored next time.
     assert world[2] == ("2", PROFILE, None)
+
+
+def test_the_screen_rejects_plain_misfits_and_sonnet_scores_only_the_rest(world, monkeypatch):
+    asked = []
+    rejected = {"handle": "rocsaut", "score": 5, "verdict": "reject", "reason": "A bakery"}
+
+    def run_agent(prompt, **kwargs):
+        asked.append((kwargs["job"], prompt))
+        if kwargs["job"] == "follow-screen":
+            passed = {"handle": "utmaclub", "score": 50, "verdict": "pass", "reason": "Club"}
+            return {"scores": [passed, rejected]}
+        return {
+            "scores": [{"handle": "utmaclub", "score": 80, "verdict": "approve", "reason": "Quiz"}]
+        }
+
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    assert module.score_pending() == {"scored": 2}
+    assert "rocsaut" in asked[0][1]
+    assert "utmaclub" in asked[1][1] and "rocsaut" not in asked[1][1]
+    assert ("2", PROFILE, rejected) in world and ("2", "rejected") in world
+    assert ("1", "approved") in world
+
+
+def test_a_screen_that_does_not_answer_leaves_every_account_to_sonnet(world, monkeypatch):
+    jobs = []
+
+    def run_agent(prompt, **kwargs):
+        jobs.append(kwargs["job"])
+        if kwargs["job"] == "follow-screen":
+            raise ClaudeCodeError("gave no answer")
+        assert "utmaclub" in prompt and "rocsaut" in prompt
+        return {"scores": []}
+
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    assert module.score_pending() == {"scored": 0}
+    assert jobs == ["follow-screen", "follow-scorer"]
+
+
+def test_an_hour_that_used_its_allowance_scores_nothing(world, monkeypatch):
+    limits = []
+    allowance = module.CONTROL.scores_per_hour
+    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: allowance - 2)
+    monkeypatch.setattr(module.candidates, "unscored", lambda limit: limits.append(limit) or [])
+    assert module.score_pending() == {"scored": 0}
+    assert limits == [2]
+    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: allowance)
+    monkeypatch.setattr(module, "run_agent", pytest.fail)
+    assert module.score_pending() == {"scored": 0}
+    assert limits == [2]
 
 
 def test_a_scorer_that_does_not_answer_scores_nothing(world, monkeypatch):
@@ -149,6 +209,11 @@ def test_an_unreadable_account_the_school_directory_or_a_club_vouches_for_is_app
     assert module.decision(club_gone, {"read": "failed"}, review) == "rejected"
     reject = {**review, "verdict": "reject"}
     assert module.decision(listed, {"read": "failed"}, reject) == "rejected"
+
+
+def test_the_scorer_sees_each_posts_day_and_caption_only():
+    row = {"handle": "x", "source": "crawl", "found_via": [], "profile": PROFILE}
+    assert module._packet(row)["posts"] == [{"posted_on": "2026-10-20", "caption": "Quiz"}]
 
 
 def test_the_scorer_sees_which_accounts_follow_a_crawled_account():

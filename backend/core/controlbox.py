@@ -1489,11 +1489,16 @@ class IngestionControl(_ControlModel):
 class InstagramFollowControl(_ControlModel):
     """Finding clubs a school account should follow, reviewing them, and following them."""
 
-    # Sonnet scores each found account from its newest posts, this many per agent run;
-    # a score this high starts approved in the admin review.
+    # Sonnet scores each found account from its newest posts, this many per agent run,
+    # after the screen model (Haiku) has rejected the plainly unsuitable ones; a score
+    # this high starts approved in the admin review. At most `scores_per_hour` accounts
+    # are scored in any hour, so a backlog drains steadily.
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    score_effort: Literal["low", "medium", "high", "xhigh", "max"]
+    screen_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     agent_timeout_seconds: int = Field(gt=0, le=1800)
     score_batch_size: int = Field(ge=1, le=50)
+    scores_per_hour: int = Field(ge=1, le=5000)
     auto_approve_score: int = Field(ge=0, le=100)
     # Automated rejections that posted within a year are scored again this often.
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.

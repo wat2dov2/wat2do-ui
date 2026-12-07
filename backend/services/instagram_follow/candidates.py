@@ -331,6 +331,19 @@ def unscored(limit: int) -> list[dict[str, Any]]:
     return rows[:limit]
 
 
+def scored_since(moment: datetime) -> int:
+    """How many accounts were scored after ``moment``."""
+    response = (
+        get_sb()
+        .table(INSTAGRAM_FOLLOW_CANDIDATES)
+        .select("id", count="exact")
+        .gt("scored_at", moment.isoformat())
+        .limit(1)
+        .execute()
+    )
+    return response.count or 0
+
+
 def _partners(school: str) -> set[str]:
     """The school's partners' handles (``controlbox/partners.json``)."""
     return {

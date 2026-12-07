@@ -90,12 +90,17 @@ def run_agent(
     env: dict[str, str] | None = None,
     max_turns: int | None = None,
     max_budget_usd: float | None = None,
+    system_prompt: str | None = None,
+    effort: str | None = None,
 ) -> dict[str, Any]:
     """Run one agent in ``workdir`` and return its answer, which matches ``schema``.
 
     ``job`` names the agent in the run log, such as "follow-scorer". ``tools`` are the
     only tools Claude Code loads and ``allowed_tools`` the permission rules it may use
-    them under. ``env`` defaults to ``claude_environment()``, so an agent sees no
+    them under. ``system_prompt`` replaces Claude Code's own system prompt, for a run
+    that needs none of its tools; kept the same from run to run, it is read from the
+    cache instead of paid in full each time. ``effort`` is Claude Code's ``--effort`` (low to
+    max); None leaves the model's default. ``env`` defaults to ``claude_environment()``, so an agent sees no
     application secret unless its caller passes one deliberately. Its
     ``CLAUDE_CONFIG_DIR`` is the preferred login; a limited or logged-out login hands
     the run to the other one (``login_order``).
@@ -117,6 +122,8 @@ def run_agent(
         timeout=timeout,
         max_turns=max_turns,
         max_budget_usd=max_budget_usd,
+        system_prompt=system_prompt,
+        effort=effort,
     )
     preferred = login_of(environment)
     if preferred is None:
@@ -148,6 +155,8 @@ def _run_once(
     timeout: float,
     max_turns: int | None,
     max_budget_usd: float | None,
+    system_prompt: str | None,
+    effort: str | None,
 ) -> dict[str, Any]:
     """One run on the login ``environment`` names, recorded in the run log."""
     started = time.monotonic()
@@ -160,6 +169,8 @@ def _run_once(
                     "-p",
                     "--model",
                     model,
+                    *(("--effort", effort) if effort else ()),
+                    *(("--system-prompt", system_prompt) if system_prompt is not None else ()),
                     "--tools",
                     ",".join(tools),
                     "--allowedTools",

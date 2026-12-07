@@ -46,6 +46,39 @@ def test_agent_gets_only_its_tools_and_no_secrets(monkeypatch, tmp_path):
     assert removed == [str(tmp_path)]
 
 
+def test_a_run_with_no_tools_can_replace_claude_codes_system_prompt_and_set_its_effort(
+    monkeypatch, tmp_path
+):
+    calls = []
+    monkeypatch.setattr(claude_code.shutil, "which", lambda _name: "/usr/local/bin/claude")
+    monkeypatch.setattr(claude_code, "remove_run_folder", lambda _folder: None)
+
+    def run(command, **kwargs):
+        calls.append(command)
+        return SimpleNamespace(
+            stderr="", returncode=0, stdout=json.dumps({"structured_output": {"ok": 1}})
+        )
+
+    monkeypatch.setattr(claude_code.subprocess, "run", run)
+    agent = {
+        "job": "follow-scorer",
+        "workdir": str(tmp_path),
+        "model": "claude-haiku-5-5",
+        "tools": (),
+        "allowed_tools": (),
+        "schema": {"type": "object"},
+        "timeout": 60,
+    }
+
+    claude_code.run_agent("accounts", system_prompt="How to judge", effort="medium", **agent)
+    claude_code.run_agent("prompt", **agent)
+
+    assert calls[0][calls[0].index("--system-prompt") + 1] == "How to judge"
+    assert calls[0][calls[0].index("--effort") + 1] == "medium"
+    assert calls[0][calls[0].index("--tools") + 1] == ""
+    assert "--system-prompt" not in calls[1] and "--effort" not in calls[1]
+
+
 @pytest.mark.parametrize(
     ("result", "message"),
     [
