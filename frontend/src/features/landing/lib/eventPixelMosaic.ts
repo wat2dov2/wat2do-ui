@@ -54,7 +54,11 @@ export interface MosaicLook {
   gutter: number;
   /** Share of the grid's cells that swap each second. */
   swapsPerSecond: number;
-  /** Every square in full colour, none muted to grey (the login panel, Tony 2026-12-02). */
+  /**
+   * Squares off the logo and headline keep their colour, only faded, instead of
+   * turning grey (the login panel: Tony 2026-12-02 wanted no grey squares, and
+   * 2026-12-07 the logo spelled in them as on the landing).
+   */
   fullColour?: boolean;
 }
 
@@ -135,6 +139,8 @@ const FRAME_MS = 30;
 const RESPELL_MS = 900;
 /** How strongly muted cells show through the surface behind them: faint, so dark letters stand out. */
 const MUTED_ALPHA = 0.22;
+/** How strongly a full-colour mosaic's muted cells show: still colourful, faint enough that the logo stands out. */
+const FADED_ALPHA = 0.2;
 /**
  * Logo cells choose among the posters whose dominant colour is within this
  * distance of their part of the logo, at least LOGO_MIN_CANDIDATES of the closest.
@@ -150,6 +156,8 @@ const TITLE_MIN_LIGHTNESS_ON_DARK = 0.6;
 const MIN_TILE_SIZE = 2;
 /** Each grid square the logo touches splits into this many squares a side, so the logo reads at a finer grain than the grid. */
 const LOGO_SPLIT = 2;
+/** Of a square's nine samples, how many must fall on the logo for it to join the logo. */
+const LOGO_MIN_VOTES = 3;
 /** Logo squares never split smaller than this, in CSS pixels; on a fine grid they stay whole. */
 const MIN_LOGO_SQUARE = 3;
 /** Tries at a random unused poster before searching the pool for the least shown one. */
@@ -163,6 +171,15 @@ const BUTTON_PAD_Y = 2;
 const BUTTON_GAP = 2;
 /** How long a hovered button's label takes to glide one square aside. */
 const HOVER_STEP_MS = 60;
+
+/** The same items in a random order (Fisher-Yates, in place). */
+function shuffled<T>(items: T[]): T[] {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [items[index], items[other]] = [items[other], items[index]];
+  }
+  return items;
+}
 
 function canvasOf(width: number, height: number) {
   const canvas = document.createElement("canvas");
@@ -219,12 +236,13 @@ export function logoCells(
   };
   for (let row = Math.max(0, box.top); row < Math.min(rows, box.top + box.rows); row += 1) {
     for (let column = Math.max(0, box.left); column < Math.min(columns, box.left + box.columns); column += 1) {
-      // Nine samples across the cell; a letter needs most of them.
+      // Nine samples across the cell; the logo's commonest letter takes it with a third of them,
+      // so thin strokes stay whole in coarse squares.
       const votes = new Map<string, number>();
       for (let sy = 1; sy <= 3; sy += 1) {
         for (let sx = 1; sx <= 3; sx += 1) {
           const letter = letterAt(column + sx / 4, row + sy / 4);
-          votes.set(letter, (votes.get(letter) ?? 0) + 1);
+          if (letter !== ".") votes.set(letter, (votes.get(letter) ?? 0) + 1);
         }
       }
       let best = ".";
@@ -232,7 +250,7 @@ export function logoCells(
       votes.forEach((count, letter) => {
         if (count > bestVotes) [best, bestVotes] = [letter, count];
       });
-      if (best !== "." && bestVotes >= 4) cells[row * columns + column] = best.charCodeAt(0);
+      if (bestVotes >= LOGO_MIN_VOTES) cells[row * columns + column] = best.charCodeAt(0);
     }
   }
   return cells;
@@ -254,7 +272,10 @@ export function startEventPixelMosaic(
   if (!context || !parent) return { stop: () => {}, setAtlas: () => {}, setHover: () => {} };
 
   let atlas = firstAtlas;
-  let grey = greyscale(firstAtlas);
+  /** What muted cells are drawn from, and how strongly: grey, or the posters' own colours faded. */
+  const mutedImage = (next: MosaicAtlas) => (look.fullColour ? next.image : greyscale(next));
+  const mutedAlpha = look.fullColour ? FADED_ALPHA : MUTED_ALPHA;
+  let muted = mutedImage(firstAtlas);
   const count = Math.min(firstAtlas.count, content.posters.length);
   const everyPoster = Array.from({ length: count }, (_, index) => index);
 
@@ -351,7 +372,6 @@ export function startEventPixelMosaic(
   const isColour = (index: number) => logo[index] !== 0 || ink[index] === 1;
   /** How much of a square's colour shows, 0 muted to 1 full; a button square blends its label's two nearest frames. */
   const colourOf = (index: number) => {
-    if (look.fullColour) return 1;
     const button = buttonOf[index];
     if (button < 0) return isColour(index) ? 1 : 0;
     const { frames } = buttonInk[button];
@@ -542,7 +562,7 @@ export function startEventPixelMosaic(
     phraseInk = title.phrases.map((phrase) => spell(phrase, LINE_ROWS));
   }
 
-  /** Draws a poster at `alpha`, `colour` of the way from muted grey (0) to full colour (1). */
+  /** Draws a poster at `alpha`, `colour` of the way from muted (0) to full colour (1). */
   function drawPoster(index: number, poster: number, alpha: number, colour: number) {
     const x = cellX[index] * scale;
     const y = cellY[index] * scale;
@@ -558,7 +578,7 @@ export function startEventPixelMosaic(
         x, y, size, size,
       );
     };
-    layer(grey, alpha * (1 - colour) * MUTED_ALPHA);
+    layer(muted, alpha * (1 - colour) * mutedAlpha);
     layer(atlas.image, alpha * colour);
   }
 
@@ -693,9 +713,11 @@ export function startEventPixelMosaic(
     ink = inkFor(phrase);
     shown.fill(0);
     // Shapes first, from their smaller pools, so the background never takes the posters they need.
+    // The rest in a random order: once the unused posters run out the later picks repeat, and
+    // filling top to bottom put every unused (mostly light, the shapes having taken the blue and
+    // dark ones) poster in the top rows, a light band above a darker one.
     const shaped = (index: number) => Number(logo[index] !== 0 || ink[index] === 1);
-    const order = Array.from({ length: posters.length }, (_, index) => index)
-      .filter((index) => !hidden[index])
+    const order = shuffled(Array.from({ length: posters.length }, (_, index) => index).filter((index) => !hidden[index]))
       .sort((a, c) => shaped(c) - shaped(a));
     for (const index of order) {
       const poster = pick(index);
@@ -794,7 +816,7 @@ export function startEventPixelMosaic(
     },
     setAtlas: (next) => {
       atlas = next;
-      grey = greyscale(next);
+      muted = mutedImage(next);
       drawAll();
     },
     setHover: (button) => {
