@@ -5,6 +5,7 @@ import type { CampusSeasonFilterOption } from "@/features/search/api/filterServi
 import { SearchBar } from "@/features/search/components/SearchBar";
 import { MoreFiltersButton } from "@/features/search/components/MoreFiltersButton";
 import { FilterDropdown } from "@/features/search/components/FilterDropdown";
+import { LocationFilter } from "@/features/search/components/LocationFilter";
 import { DateFilterSelect } from "@/features/events/components/DateFilterSelect";
 import { EventViewSelect, type EventBrowseView } from "@/features/events/components/EventViewSelect";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
@@ -94,6 +95,8 @@ export function EventsPageHeader({
               return <Fragment key={config.id}>{filters.campusSeasonOptions.filter(season => season.classificationId === EXAM_DESTRESS_SEASON).map(renderSeasonChip)}</Fragment>;
             case "date":
               return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} onChange={filters.setDateFilter} />;
+            case "location":
+              return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
             case "minGoing":
               return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
             default:

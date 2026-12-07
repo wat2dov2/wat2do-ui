@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Cosa fai su Wat2Do.",
-              "text": "Gli eventi che salvi o segni con Ci vado, le posizioni che salvi, le organizzazioni che segui, i biglietti che ottieni, quando un'organizzazione registra il tuo ingresso e le richieste di rimborso che invii."
+              "text": "Gli eventi che salvi o segni con Ci vado, le posizioni che salvi, i filtri degli eventi che salvi, le organizzazioni che segui, i biglietti che ottieni, quando un'organizzazione registra il tuo ingresso e le richieste di rimborso che invii."
             },
             "submissions": {
               "term": "Cosa ci invii.",

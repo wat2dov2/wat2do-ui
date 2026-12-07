@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Ce que vous faites sur Wat2Do.",
-              "text": "Les événements que vous enregistrez ou marquez J'y vais, les postes que vous enregistrez, les organisations que vous suivez, les billets que vous obtenez, le moment où une organisation enregistre votre entrée et les demandes de remboursement que vous envoyez."
+              "text": "Les événements que vous enregistrez ou marquez J'y vais, les postes que vous enregistrez, les filtres d'événements que vous enregistrez, les organisations que vous suivez, les billets que vous obtenez, le moment où une organisation enregistre votre entrée et les demandes de remboursement que vous envoyez."
             },
             "submissions": {
               "term": "Ce que vous nous envoyez.",

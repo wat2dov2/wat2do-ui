@@ -328,6 +328,11 @@ fn rust_routes() -> OpenApiRouter<AppState> {
             routes::users::delete_user
         ))
         .routes(routes!(routes::users::update_user_role))
+        .routes(routes!(
+            routes::saved_event_filters::get_my_event_filters,
+            routes::saved_event_filters::save_my_event_filters,
+            routes::saved_event_filters::delete_my_event_filters
+        ))
         .routes(routes!(routes::v1_saved_events::list_saved_events))
         .routes(routes!(
             routes::v1_saved_events::save_event,

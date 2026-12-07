@@ -7,6 +7,7 @@ import {
 } from "@/features/search/api/filterService";
 import {
   getPrimaryOccurrence,
+  hasActiveEventOccurrence,
   hasEventEnded,
   isActiveOrUpcomingOccurrence,
   parseLocalDateValue,
@@ -44,6 +45,67 @@ function eventSearchHaystack(event: Event): string[] {
 /** Ignore leading @ so pasted Instagram handles match. */
 function normalizeSearchQuery(query: string): string {
   return query.trim().toLowerCase().replace(/^@+/, "");
+}
+
+/**
+ * The place a location names, compared by its letters and digits alone, so
+ * spellings of one place ("ML 354", "ml354", "Café" and "Cafe") are one choice.
+ */
+export function locationKey(location: string): string {
+  return location.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** One place the location filter offers: its most used spelling and how many events are there. */
+export interface LocationOption {
+  key: string;
+  label: string;
+  count: number;
+}
+
+/**
+ * The places of the events still on at `nowMs` (every event before the clock is
+ * known), most events first, then by name. A selected place none of them has
+ * stays listed with no events, so it can still be unselected.
+ */
+export function buildLocationOptions(
+  events: readonly Event[],
+  nowMs: number | null,
+  selected: readonly string[],
+): LocationOption[] {
+  const places = new Map<string, { count: number; spellings: Map<string, number> }>();
+  for (const event of events) {
+    const label = event.location?.replace(/\s+/g, " ").trim();
+    if (!label || (nowMs !== null && !hasActiveEventOccurrence(event, nowMs))) continue;
+    const key = locationKey(label);
+    if (!key) continue;
+    const place = places.get(key) ?? { count: 0, spellings: new Map<string, number>() };
+    place.count += 1;
+    place.spellings.set(label, (place.spellings.get(label) ?? 0) + 1);
+    places.set(key, place);
+  }
+  const options = [...places].map(([key, { count, spellings }]) => ({
+    key,
+    count,
+    // The spelling most of its events use; the first one seen on a tie.
+    label: [...spellings].reduce((best, spelling) => spelling[1] > best[1] ? spelling : best)[0],
+  }));
+  options.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  for (const label of selected) {
+    const key = locationKey(label);
+    if (key && !places.has(key)) {
+      options.push({ key, label, count: 0 });
+      places.set(key, { count: 0, spellings: new Map() });
+    }
+  }
+  return options;
+}
+
+/** Whether a place matches what the reader typed into the location search. */
+export function matchesLocationSearch(option: LocationOption, search: string): boolean {
+  const query = search.trim().toLocaleLowerCase();
+  if (!query) return true;
+  const compactQuery = locationKey(query);
+  return option.label.toLocaleLowerCase().includes(query) || (compactQuery.length > 0 && option.key.includes(compactQuery));
 }
 
 function normalizeSelectedValues(values: string[]): string[] {
@@ -182,7 +244,7 @@ export function filterEvents(
   const recurringIds = filters.recurring
     ? new Set(events.filter(recursAtLeastThreeWeeks).map(event => event.id))
     : null;
-  const locations = normalizeSelectedValues(filters.selectedLocations);
+  const locationKeys = new Set(filters.selectedLocations.map(locationKey).filter(Boolean));
   const foods = normalizeSelectedValues(filters.selectedFoods);
   const clubs = normalizeSelectedValues(filters.selectedClubs);
   const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : Number.NaN;
@@ -273,10 +335,8 @@ export function filterEvents(
 
     if (price < minPrice || price > maxPrice) return false;
 
-    if (locations.length > 0) {
-      const location = (event.location ?? "").toLocaleLowerCase();
-      if (!locations.every((query) => location.includes(query))) return false;
-    }
+    // Any of the chosen places.
+    if (locationKeys.size > 0 && !locationKeys.has(locationKey(event.location ?? ""))) return false;
 
     if (foods.length > 0) {
       const availableFoods = food.map((item) => item.toLocaleLowerCase());

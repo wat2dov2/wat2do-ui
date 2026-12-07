@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "What you do on Wat2Do.",
-              "text": "Events you save or mark as Going, positions you save, clubs you follow, tickets you get, when a club checks you in and refund requests you send."
+              "text": "Events you save or mark as Going, positions you save, the event filters you save, clubs you follow, tickets you get, when a club checks you in and refund requests you send."
             },
             "submissions": {
               "term": "What you send us.",

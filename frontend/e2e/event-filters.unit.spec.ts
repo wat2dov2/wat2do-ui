@@ -582,6 +582,7 @@ test("shared quick-filter order puts Free food, Competitions, Featured, New and 
     "sportsGame",
     "examDestress",
     "date",
+    "location",
     "minGoing",
     "price",
     "hasFood",

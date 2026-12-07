@@ -195,7 +195,29 @@
     "searchClub": "संगठन खोजें...",
     "noClubs": "कोई संगठन उपलब्ध नहीं",
     "anyPrice": "कोई भी कीमत",
-    "clearSection": "{{section}} साफ़ करें"
+    "clearSection": "{{section}} साफ़ करें",
+    "allLocations": "सभी जगहें",
+    "searchLocations": "जगह खोजें",
+    "noLocations": "अभी कोई जगह नहीं",
+    "noLocationMatches": "कोई जगह मेल नहीं खाती",
+    "locationCount": "{{count}} जगह",
+    "locationCount_one": "{{count}} जगह",
+    "locationCount_other": "{{count}} जगहें",
+    "selectAllMatches": "{{count}} नतीजा चुनें",
+    "selectAllMatches_one": "{{count}} नतीजा चुनें",
+    "selectAllMatches_other": "सभी {{count}} नतीजे चुनें",
+    "savedFilters": {
+      "savePrompt": "क्या ये फ़िल्टर अगली बार के लिए सेव करें?",
+      "updatePrompt": "क्या अपने सेव किए फ़िल्टर अपडेट करें?",
+      "onAccount": "अगली बार ये हर उस डिवाइस पर लागू रहेंगे जिस पर आप साइन इन करें।",
+      "onDevice": "इस डिवाइस पर सेव हैं। हर डिवाइस पर रखने के लिए साइन इन करें।",
+      "update": "अपडेट करें",
+      "notNow": "अभी नहीं",
+      "clear": "सेव किए हटाएँ",
+      "saved": "फ़िल्टर सेव हो गए",
+      "cleared": "सेव किए फ़िल्टर हटा दिए गए",
+      "failed": "आपके सेव किए फ़िल्टर अपडेट नहीं हो सके। फिर से कोशिश करें।"
+    }
   },
   "commands": {
     "commands": "कमांड",

@@ -117,8 +117,8 @@ export function pastEventsApiQuery(query: FilterState): FeedQuery {
   if (query.categories.length > 0 && !query.categories.includes(getDefaultEventCategory())) {
     params.categories = query.categories;
   }
-  const locations = query.locations.map(value => value.trim()).filter(Boolean);
-  if (locations.length > 0) params.locations = locations;
+  // Places stay with the site: it matches a place by its letters and digits alone
+  // ("ML 354" is "ML354"), which the API's text match would miss.
   const foods = query.foods.map(value => value.trim()).filter(Boolean);
   if (foods.length > 0) params.foods = foods;
   if (query.days.length > 0) params.days = query.days;

@@ -195,7 +195,29 @@
     "searchClub": "جستجوی سازمان...",
     "noClubs": "هیچ سازمانی موجود نیست",
     "anyPrice": "هر قیمتی",
-    "clearSection": "پاک کردن {{section}}"
+    "clearSection": "پاک کردن {{section}}",
+    "allLocations": "همه‌ی مکان‌ها",
+    "searchLocations": "جستجوی مکان",
+    "noLocations": "هنوز مکانی نیست",
+    "noLocationMatches": "هیچ مکانی پیدا نشد",
+    "locationCount": "{{count}} مکان",
+    "locationCount_one": "{{count}} مکان",
+    "locationCount_other": "{{count}} مکان",
+    "selectAllMatches": "انتخاب {{count}} نتیجه",
+    "selectAllMatches_one": "انتخاب {{count}} نتیجه",
+    "selectAllMatches_other": "انتخاب همه‌ی {{count}} نتیجه",
+    "savedFilters": {
+      "savePrompt": "این فیلترها را برای دفعه‌ی بعد ذخیره کنی؟",
+      "updatePrompt": "فیلترهای ذخیره‌شده‌ات را به‌روز کنی؟",
+      "onAccount": "دفعه‌ی بعد روی هر دستگاهی که وارد شوی اعمال می‌شوند.",
+      "onDevice": "روی این دستگاه ذخیره شده. وارد شو تا روی همه‌ی دستگاه‌هایت داشته باشی.",
+      "update": "به‌روزرسانی",
+      "notNow": "حالا نه",
+      "clear": "پاک کردن ذخیره‌شده‌ها",
+      "saved": "فیلترها ذخیره شد",
+      "cleared": "فیلترهای ذخیره‌شده پاک شد",
+      "failed": "به‌روزرسانی فیلترهایت ممکن نشد. دوباره امتحان کن."
+    }
   },
   "commands": {
     "commands": "دستورات",

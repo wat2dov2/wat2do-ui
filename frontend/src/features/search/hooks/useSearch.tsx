@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useFilterState } from "@/features/search/hooks/useFilterState";
-import { filterEvents, sortEvents } from "@/features/search/api/searchService";
+import { buildLocationOptions, filterEvents, sortEvents } from "@/features/search/api/searchService";
 import { getFilterCounts } from "@/shared/utils/filter";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { availableDays, getEventFilterCategories } from "@/shared/constants/eventFilters";
@@ -129,6 +129,12 @@ export function useSearch({
 
   const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, campusSeasonIds: campusSeasons.selectedIds });
 
+  // The places of the school's events still on, for the location filter.
+  const locationOptions = useMemo(
+    () => buildLocationOptions(events, currentTimeMs, filterState.selectedLocations),
+    [events, currentTimeMs, filterState.selectedLocations],
+  );
+
   const categoryOptions = useMemo(
     () =>
       getEventFilterCategories(eventCategories).map((cat) => ({
@@ -158,6 +164,7 @@ export function useSearch({
     campusSeasonIds: campusSeasons.selectedIds,
     campusSeasonOptions: campusSeasons.options,
     categoryOptions,
+    locationOptions,
     dayOptions,
     filteredEvents,
     filterCount,

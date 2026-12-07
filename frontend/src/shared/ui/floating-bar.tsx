@@ -1,0 +1,61 @@
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+import { cn } from "@/shared/lib/utils";
+import { useDrawerPortalContainer } from "@/shared/ui/drawer-portal-context";
+import { Item } from "@/shared/ui/item";
+
+interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children"> {
+  /** The bar's own content: an `ItemContent` and its `ItemActions`. */
+  children: ReactNode;
+  "data-testid"?: string;
+}
+
+/**
+ * A bar that floats near the bottom edge and slides up when it appears (the
+ * Save changes bar, the saved-filters prompt). On a page it floats over the
+ * window, above the phone's home indicator and clear of the back-to-top
+ * corner, under dialogs and sheets; inside a drawer it floats over the drawer.
+ * Where it is placed, it holds room at the end of the content, so nothing
+ * last hides under it.
+ */
+export function FloatingBar({ children, className, "data-testid": testId, ...props }: FloatingBarProps) {
+  const drawer = useDrawerPortalContainer();
+
+  const bar = (
+    <div
+      data-slot="floating-bar"
+      className={cn(
+        "pointer-events-none inset-x-0 z-40 flex justify-center",
+        "bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
+        drawer
+          ? "absolute px-4"
+          : // The window's back-to-top button sits in the bottom-right corner.
+            "fixed pr-16 pl-4 sm:px-16",
+      )}
+    >
+      <Item
+        variant="outline"
+        size="sm"
+        className={cn(
+          "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
+          // On a phone the words take the whole width and the buttons sit under them, at the end.
+          "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
+          "animate-in fade-in-0 slide-in-from-bottom-4 duration-(--motion-slow)",
+          className,
+        )}
+        data-testid={testId}
+        {...props}
+      >
+        {children}
+      </Item>
+    </div>
+  );
+
+  return (
+    <>
+      <div aria-hidden="true" data-slot="floating-bar-space" className="h-24 shrink-0" />
+      {drawer ? createPortal(bar, drawer) : bar}
+    </>
+  );
+}

@@ -192,7 +192,27 @@
     "searchClub": "Search club...",
     "noClubs": "No clubs available",
     "anyPrice": "Any price",
-    "clearSection": "Clear {{section}}"
+    "clearSection": "Clear {{section}}",
+    "allLocations": "All locations",
+    "searchLocations": "Search locations",
+    "noLocations": "No locations yet",
+    "noLocationMatches": "No locations match",
+    "locationCount": "{{count}} location",
+    "locationCount_other": "{{count}} locations",
+    "selectAllMatches": "Select {{count}} match",
+    "selectAllMatches_other": "Select all {{count}} matches",
+    "savedFilters": {
+      "savePrompt": "Save these filters for next time?",
+      "updatePrompt": "Update your saved filters?",
+      "onAccount": "They'll be on next time, on any device you sign in on.",
+      "onDevice": "Saved on this device. Sign in to keep them on every device.",
+      "update": "Update",
+      "notNow": "Not now",
+      "clear": "Clear saved",
+      "saved": "Filters saved",
+      "cleared": "Saved filters cleared",
+      "failed": "Couldn't update your saved filters. Try again."
+    }
   },
   "commands": {
     "commands": "Commands",

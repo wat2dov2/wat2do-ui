@@ -21,7 +21,8 @@ import {
   type SearchStoreFilterValues,
 } from "@/features/search/api/filterService";
 
-export type FilterUpdateSource = "user" | "normalization";
+/** Who changed the filters: only the reader's own changes count as a new query. */
+export type FilterUpdateSource = "user" | "normalization" | "saved";
 
 interface SearchStoreState extends SearchStoreFilterValues {
   queryRevision: number;

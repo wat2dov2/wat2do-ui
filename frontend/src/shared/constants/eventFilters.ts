@@ -32,6 +32,7 @@ const eventQuickFilters = [
   // Exam de-stress sits next to the date filter, where students look during exams.
   { id: "examDestress" },
   { id: "date", labelKey: "events.dateFilter.any" },
+  { id: "location", labelKey: "filters.allLocations" },
   { id: "minGoing", labelKey: "events.goingCount" },
   { id: "price", labelKey: "filters.anyPrice" },
   { id: "hasFood", labelKey: "filters.food", value: "hasFoodFilter", action: "setHasFoodFilter" },

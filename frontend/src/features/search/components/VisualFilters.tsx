@@ -5,6 +5,8 @@ import { MultiSelect } from "@/shared/ui/multi-select";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { Input } from "@/shared/ui/input";
 import { Stack } from "@/shared/layout/stack";
+import { LocationPicker } from "@/features/search/components/LocationFilter";
+import type { LocationOption } from "@/features/search/api/searchService";
 import { PriceRangeFields } from "@/features/search/components/PriceFilter";
 import { StartFromFields, type StartFromControls } from "@/features/search/components/StartFromFields";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
@@ -33,6 +35,7 @@ function SingleValueFilterInput({ value, onChange, placeholder }: SingleValueFil
 export interface VisualFilterControls extends StartFromControls {
   selectedLocations: string[];
   setSelectedLocations: (locations: string[]) => void;
+  locationOptions: readonly LocationOption[];
   selectedFoods: string[];
   setSelectedFoods: (foods: string[]) => void;
   selectedDays: string[];
@@ -57,8 +60,7 @@ interface VisualFiltersProps {
 export function VisualFilters({ school, filters }: VisualFiltersProps) {
   const { t } = useTranslation();
   const registrationId = useId();
-  const { schoolBySlug, getSchoolTimezone } = useSchoolDirectory();
-  const locationPlaceholder = schoolBySlug.get(school)?.location_examples?.join(", ") || t("filters.location");
+  const { getSchoolTimezone } = useSchoolDirectory();
 
   const dayValues = useMemo(
     () => filters.dayOptions.map((o) => o.id),
@@ -88,18 +90,17 @@ export function VisualFilters({ school, filters }: VisualFiltersProps) {
         />
       </FilterSection>
 
-      {/* Location Filter (free-text: filter events by location substring) */}
+      {/* Location Filter: the same searchable list of places as the filter row's chip. */}
       <FilterSection
         title={t("filters.location")}
-        indicator={
-          (filters.selectedLocations[0]?.trim() ?? "") ? "1" : undefined
-        }
+        indicator={filters.selectedLocations.length > 0 ? `${filters.selectedLocations.length}` : undefined}
         onClear={() => filters.setSelectedLocations([])}
       >
-        <SingleValueFilterInput
-          value={filters.selectedLocations[0] ?? ""}
+        <LocationPicker
+          framed
+          options={filters.locationOptions}
+          selected={filters.selectedLocations}
           onChange={filters.setSelectedLocations}
-          placeholder={locationPlaceholder}
         />
       </FilterSection>
 

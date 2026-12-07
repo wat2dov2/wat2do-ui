@@ -195,7 +195,29 @@
     "searchClub": "ਖੋਜ ਸੰਸਥਾ...",
     "noClubs": "ਕੋਈ ਸੰਸਥਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ",
     "anyPrice": "ਕੋਈ ਵੀ ਕੀਮਤ",
-    "clearSection": "{{section}} ਸਾਫ਼ ਕਰੋ"
+    "clearSection": "{{section}} ਸਾਫ਼ ਕਰੋ",
+    "allLocations": "ਸਾਰੀਆਂ ਥਾਵਾਂ",
+    "searchLocations": "ਥਾਂ ਲੱਭੋ",
+    "noLocations": "ਹਾਲੇ ਕੋਈ ਥਾਂ ਨਹੀਂ",
+    "noLocationMatches": "ਕੋਈ ਥਾਂ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ",
+    "locationCount": "{{count}} ਥਾਂ",
+    "locationCount_one": "{{count}} ਥਾਂ",
+    "locationCount_other": "{{count}} ਥਾਵਾਂ",
+    "selectAllMatches": "{{count}} ਨਤੀਜਾ ਚੁਣੋ",
+    "selectAllMatches_one": "{{count}} ਨਤੀਜਾ ਚੁਣੋ",
+    "selectAllMatches_other": "ਸਾਰੇ {{count}} ਨਤੀਜੇ ਚੁਣੋ",
+    "savedFilters": {
+      "savePrompt": "ਕੀ ਇਹ ਫ਼ਿਲਟਰ ਅਗਲੀ ਵਾਰ ਲਈ ਸੇਵ ਕਰਨੇ ਹਨ?",
+      "updatePrompt": "ਕੀ ਆਪਣੇ ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਅੱਪਡੇਟ ਕਰਨੇ ਹਨ?",
+      "onAccount": "ਅਗਲੀ ਵਾਰ ਇਹ ਹਰ ਉਸ ਡਿਵਾਈਸ 'ਤੇ ਲਾਗੂ ਰਹਿਣਗੇ ਜਿਸ 'ਤੇ ਤੁਸੀਂ ਸਾਈਨ ਇਨ ਕਰੋ।",
+      "onDevice": "ਇਸ ਡਿਵਾਈਸ 'ਤੇ ਸੇਵ ਹਨ। ਹਰ ਡਿਵਾਈਸ 'ਤੇ ਰੱਖਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।",
+      "update": "ਅੱਪਡੇਟ ਕਰੋ",
+      "notNow": "ਹੁਣ ਨਹੀਂ",
+      "clear": "ਸੇਵ ਕੀਤੇ ਹਟਾਓ",
+      "saved": "ਫ਼ਿਲਟਰ ਸੇਵ ਹੋ ਗਏ",
+      "cleared": "ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਹਟਾ ਦਿੱਤੇ",
+      "failed": "ਤੁਹਾਡੇ ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੇ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+    }
   },
   "commands": {
     "commands": "ਹੁਕਮ",
