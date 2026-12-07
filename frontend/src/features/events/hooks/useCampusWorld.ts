@@ -24,9 +24,9 @@ export function useCampusWorld(school: string, events: Event[]) {
     gcTime: Infinity,
   });
   const data = query.data;
-  const placement = useMemo(
+  const byPlace = useMemo(
     () => data ? placeEvents(events, data.world, data.places, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
     [data, events],
   );
-  return { world: data?.world, places: data?.places, placement, failed: query.isError };
+  return { world: data?.world, places: data?.places, byPlace, failed: query.isError };
 }

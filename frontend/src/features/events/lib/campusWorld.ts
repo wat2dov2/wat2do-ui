@@ -13,7 +13,7 @@ export interface CampusWorldAsset {
   origin: [number, number];
   /** The camera's pan box in metres: [x0, z0, x1, z1]. */
   box: [number, number, number, number];
-  /** The view "Back to campus" returns to: metres and degrees. */
+  /** The view the map opens on: metres and degrees. */
   home: { x: number; z: number; distance: number; tilt: number; heading: number };
   /** Buildings: outline, holes, height, base height, kind, look seed, name, place id, map label. */
   b: { o: number[]; i?: number[][]; h: number; m?: number; k: number; s: number; n?: string; id?: string; l?: string }[];
@@ -114,16 +114,11 @@ export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, s
   return nearest;
 }
 
-export interface CampusPlacement {
-  /** The events at each place, in the order given. */
-  byPlace: Map<string, Event[]>;
-  /** Events no place could be found for: online, off campus, or a place the world does not know. */
-  offMap: Event[];
-}
-
 /**
- * Pins each event to a place: by the place its location names, else by the
- * point the feed geocoded it to. Every place id doubles as an alias of itself.
+ * The events at each place, in the order given: each is pinned by the place
+ * its location names, else by the point the feed geocoded it to; one neither
+ * finds (online, off campus, a place the world lacks) is left off the map.
+ * Every place id doubles as an alias of itself.
  */
 export function placeEvents(
   events: readonly Event[],
@@ -131,21 +126,17 @@ export function placeEvents(
   places: Map<string, CampusPlace>,
   aliases: readonly CampusPlaceAlias[],
   snapMetres: number,
-): CampusPlacement {
+): Map<string, Event[]> {
   const known: CampusPlaceAlias[] = [...aliases, ...[...places.keys()].map(id => [id, id] as const)].filter(([, id]) => places.has(id));
   const byPlace = new Map<string, Event[]>();
-  const offMap: Event[] = [];
   for (const event of events) {
     const coordinates = event.map_coordinates;
     const placeId = matchPlaceByText(event.location?.trim() ?? "", known)
       ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), snapMetres) : null);
-    if (!placeId) {
-      offMap.push(event);
-      continue;
-    }
+    if (!placeId) continue;
     const placed = byPlace.get(placeId);
     if (placed) placed.push(event);
     else byPlace.set(placeId, [event]);
   }
-  return { byPlace, offMap };
+  return byPlace;
 }

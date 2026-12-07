@@ -164,8 +164,6 @@
       "zoomIn": "放大",
       "zoomOut": "缩小",
       "faceNorth": "朝向北方",
-      "offMap": "{{count}} 个活动不在地图上",
-      "offMap_other": "{{count}} 个活动不在地图上",
       "mapCredit": "© OpenStreetMap 贡献者",
       "scrollZoomHint": "按住 Ctrl 或 ⌘ 并滚动以缩放地图",
       "twoFingerHint": "用两根手指移动地图"

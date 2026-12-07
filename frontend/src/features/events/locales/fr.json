@@ -180,10 +180,6 @@
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",
       "faceNorth": "Orienter vers le nord",
-      "offMap": "{{count}} événement hors carte",
-      "offMap_one": "{{count}} événement hors carte",
-      "offMap_many": "{{count}} événements hors carte",
-      "offMap_other": "{{count}} événements hors carte",
       "mapCredit": "© les contributeurs d’OpenStreetMap",
       "scrollZoomHint": "Maintenez Ctrl ou ⌘ et faites défiler pour zoomer",
       "twoFingerHint": "Utilisez deux doigts pour déplacer la carte"

@@ -172,9 +172,6 @@
       "zoomIn": "ਜ਼ੂਮ ਇਨ",
       "zoomOut": "ਜ਼ੂਮ ਆਉਟ",
       "faceNorth": "ਉੱਤਰ ਵੱਲ ਮੋੜੋ",
-      "offMap": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
-      "offMap_one": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
-      "offMap_other": "ਨਕਸ਼ੇ ਤੋਂ ਬਾਹਰ {{count}} ਇਵੈਂਟ",
       "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
       "scrollZoomHint": "ਜ਼ੂਮ ਕਰਨ ਲਈ Ctrl ਜਾਂ ⌘ ਦਬਾ ਕੇ ਸਕ੍ਰੋਲ ਕਰੋ",
       "twoFingerHint": "ਨਕਸ਼ਾ ਹਿਲਾਉਣ ਲਈ ਦੋ ਉਂਗਲਾਂ ਵਰਤੋ"

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { GraduationCap, MapPinOff, Minus, Navigation2, Plus } from "lucide-react";
+import { Minus, Navigation2, Plus } from "lucide-react";
 import { EventMapMarker, EventMapSelectionPanel, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
@@ -16,12 +16,12 @@ const SUN_UPDATE_MS = 60_000;
 /** How long "use two fingers" and "hold Ctrl" stay up after the gesture that needs them. */
 const GESTURE_HINT_MS = 1600;
 const ZOOM_STEP = 1.6;
+const NO_EVENTS: Event[] = [];
 const DEG = Math.PI / 180;
 /** The desktop panel's width (`.event-map-sheet`), and how much of the map a phone's sheet covers. */
 const PANEL_WIDTH_PX = 320;
 const SHEET_COVER = 0.55;
 
-type Selection = { kind: "place"; id: string } | { kind: "offMap" } | null;
 
 function supportsWebGL2(): boolean {
   try {
@@ -51,14 +51,14 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const { t } = useTranslation();
   const mobile = useMobileClickActivation();
   const goingIds = useGoingEventIds();
-  const { world, places, placement, failed } = useCampusWorld(school, events);
+  const { world, places, byPlace, failed } = useCampusWorld(school, events);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const compassRef = useRef<SVGSVGElement>(null);
   const sceneRef = useRef<CampusWorldScene | null>(null);
   const [sceneFailed, setSceneFailed] = useState(false);
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hint, setHint] = useState<"wheel" | "touch" | null>(null);
   const hintTimer = useRef<number>(0);
 
@@ -78,7 +78,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         slowFrameMs: settings.slow_frame_ms,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         onSelect: placeId => {
-          setSelection(placeId ? { kind: "place", id: placeId } : null);
+          setSelectedId(placeId);
           if (placeId) sceneRef.current?.select(placeId, true);
         },
         onHeading: heading => {
@@ -106,12 +106,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
     };
   }, [world, places]);
 
-  const byPlace = placement?.byPlace;
-  const selectedEvents = useMemo(() => {
-    if (!placement || !selection) return [];
-    return selection.kind === "offMap" ? placement.offMap : placement.byPlace.get(selection.id) ?? [];
-  }, [placement, selection]);
-  const selectedPlace = selection?.kind === "place" ? places?.get(selection.id) : undefined;
+  const selectedEvents = (selectedId && byPlace?.get(selectedId)) || NO_EVENTS;
+  const selectedPlace = selectedId ? places?.get(selectedId) : undefined;
   const panelOpen = selectedEvents.length > 0;
 
   // Only buildings holding events that pass the filters are tinted and tappable.
@@ -119,8 +115,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
     sceneRef.current?.setActivePlaces(byPlace?.keys() ?? []);
   }, [byPlace, world]);
   useEffect(() => {
-    sceneRef.current?.select(panelOpen && selection?.kind === "place" ? selection.id : null, false);
-  }, [panelOpen, selection]);
+    sceneRef.current?.select(panelOpen ? selectedId : null, false);
+  }, [panelOpen, selectedId]);
   // The panel covers the map's right side, and the phone's sheet its lower half, so the picked place moves clear of them.
   useEffect(() => {
     const surface = surfaceRef.current;
@@ -136,18 +132,16 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   });
 
   if (failed || sceneFailed) return fallback;
-  if (!world || !places || !placement) return <EventViewSkeleton variant="map" />;
+  if (!world || !places || !byPlace) return <EventViewSkeleton variant="world" />;
 
   const selectPlace = (placeId: string) => {
-    setSelection({ kind: "place", id: placeId });
+    setSelectedId(placeId);
     sceneRef.current?.select(placeId, true);
   };
-  const heading = selection?.kind === "offMap"
-    ? t("events.views.offMap", { count: selectedEvents.length })
-    : t("events.views.clusterAt", { count: selectedEvents.length, location: selectedPlace?.name ?? "" });
+  const heading = t("events.views.clusterAt", { count: selectedEvents.length, location: selectedPlace?.name ?? "" });
 
   return (
-    <EventViewSurface variant="map" aria-label={t("events.views.map")}>
+    <EventViewSurface variant="world" aria-label={t("events.views.map")}>
       <div ref={surfaceRef} className="campus-world">
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
@@ -167,20 +161,9 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         <Button variant="outline" size="icon" aria-label={t("events.views.zoomOut")} onClick={() => sceneRef.current?.zoom(1 / ZOOM_STEP)}><Minus /></Button>
         <Button variant="outline" size="icon" aria-label={t("events.views.faceNorth")} onClick={() => sceneRef.current?.faceNorth()}><Navigation2 ref={compassRef} /></Button>
       </div>
-      <div className="event-map-actions">
-        <Button variant="outline" className="event-map-action" onClick={() => {
-          setSelection(null);
-          sceneRef.current?.goHome();
-        }}>
-          <GraduationCap />{t("events.views.backToCampus")}
-        </Button>
-        {placement.offMap.length ? <Button variant="outline" className="event-map-action" onClick={() => setSelection({ kind: "offMap" })}>
-          <MapPinOff />{t("events.views.offMap", { count: placement.offMap.length })}
-        </Button> : null}
-      </div>
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
       {hint ? <p className="campus-world-hint" role="status">{t(hint === "wheel" ? "events.views.scrollZoomHint" : "events.views.twoFingerHint")}</p> : null}
-      <EventMapSelectionPanel heading={heading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelection(null)} onEventClick={onEventClick} />
+      <EventMapSelectionPanel heading={heading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} />
     </EventViewSurface>
   );
 }

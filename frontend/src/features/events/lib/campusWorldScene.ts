@@ -219,7 +219,6 @@ export class CampusWorldScene {
   private readonly hemisphere = new HemisphereLight(0xdfeeff, 0x8c8a78, 1.2);
   private readonly sunDirection = new Vector3(0, 1, 0);
   private readonly limits: WorldViewLimits;
-  private readonly home: WorldView;
   private view: WorldView;
   private readonly buildings: BuildingInfo[] = [];
   private readonly placeOfBuilding = new Map<number, string>();
@@ -255,8 +254,7 @@ export class CampusWorldScene {
     this.options = options;
     const { world } = options;
     this.limits = { ...options.limits, box: world.box };
-    this.home = clampView({ x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
-    this.view = { ...this.home };
+    this.view = clampView({ x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
     const coarse = matchMedia("(pointer: coarse)").matches;
     this.quality = coarse ? "medium" : "high";
     const pixelRatio = window.devicePixelRatio || 1;
@@ -309,7 +307,6 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  goHome() { this.flyTo(this.home, 1100); }
   faceNorth() { this.flyTo({ heading: 0 }, 600); }
   zoom(factor: number) { this.flyTo({ distance: this.view.distance / factor }, 300); }
 

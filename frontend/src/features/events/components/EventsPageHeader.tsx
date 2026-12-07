@@ -12,6 +12,7 @@ import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { getEventQuickFilters, START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { PageHeader } from "@/shared/layout";
+import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { useUIStore } from "@/shared/store/ui.store";
 import { Button } from "@/shared/ui/button";
@@ -69,7 +70,8 @@ export function EventsPageHeader({
   );
 
   return (
-    <PageHeader variant="listing">
+    // A school's 3D campus map runs under the filter bar, whose chips float over it.
+    <PageHeader variant="listing" overlaysContent={view === "map" && hasCampusWorld(school)}>
       <PageCountHeading
         count={count}
         label={t(filters.startFrom === START_FROM_NOW ? "events.upcomingEventCount" : "events.eventCount", { count: count ?? 2 })}

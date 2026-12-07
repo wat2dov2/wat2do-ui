@@ -188,11 +188,6 @@
       "zoomIn": "Przybliż",
       "zoomOut": "Oddal",
       "faceNorth": "Ustaw na północ",
-      "offMap": "{{count}} wydarzenie poza mapą",
-      "offMap_one": "{{count}} wydarzenie poza mapą",
-      "offMap_few": "{{count}} wydarzenia poza mapą",
-      "offMap_many": "{{count}} wydarzeń poza mapą",
-      "offMap_other": "{{count}} wydarzenia poza mapą",
       "mapCredit": "© współtwórcy OpenStreetMap",
       "scrollZoomHint": "Przytrzymaj Ctrl lub ⌘ i przewiń, aby przybliżyć",
       "twoFingerHint": "Użyj dwóch palców, aby przesunąć mapę"

@@ -99,7 +99,7 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
   (map.props.onLoad as (event: object) => void)({ target: { getContainer: () => container } });
   expect([...credits]).toEqual(["maplibregl-ctrl-attrib", "maplibregl-compact"]);
   expect(fits).toBe(0);
-  const home = find(tree, node => node.props.className === "event-map-action")!;
+  const home = find(tree, node => node.props.className === "event-map-home")!;
   expect([home.props.children].flat()).toContain("events.views.backToCampus");
   (home.props.onClick as () => void)();
   expect(flights).toEqual([{ center: [1, 2], zoom: 14 }]);

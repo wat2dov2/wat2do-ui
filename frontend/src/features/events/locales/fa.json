@@ -172,9 +172,6 @@
       "zoomIn": "بزرگ‌نمایی",
       "zoomOut": "کوچک‌نمایی",
       "faceNorth": "رو به شمال",
-      "offMap": "{{count}} رویداد بیرون از نقشه",
-      "offMap_one": "{{count}} رویداد بیرون از نقشه",
-      "offMap_other": "{{count}} رویداد بیرون از نقشه",
       "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
       "scrollZoomHint": "برای بزرگ‌نمایی، Ctrl یا ⌘ را نگه دارید و اسکرول کنید",
       "twoFingerHint": "برای جابه‌جایی نقشه از دو انگشت استفاده کنید"

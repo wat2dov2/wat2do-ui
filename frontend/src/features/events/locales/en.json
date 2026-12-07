@@ -167,9 +167,6 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "faceNorth": "Face north",
-      "offMap": "{{count}} event off the map",
-      "offMap_one": "{{count}} event off the map",
-      "offMap_other": "{{count}} events off the map",
       "mapCredit": "© OpenStreetMap contributors",
       "scrollZoomHint": "Hold Ctrl or ⌘ and scroll to zoom the map",
       "twoFingerHint": "Use two fingers to move the map"

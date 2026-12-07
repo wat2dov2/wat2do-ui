@@ -90,11 +90,9 @@ export function EventsMap({ events, school, onEventClick }: {
             }} />
           </Marker>)}
         </Map>
-        <div className="event-map-actions">
-          <Button variant="outline" className="event-map-action" onClick={() => mapRef.current?.flyTo({ center, zoom: settings.map_initial_zoom })}>
-            <GraduationCap />{t("events.views.backToCampus")}
-          </Button>
-        </div>
+        <Button variant="outline" className="event-map-home" onClick={() => mapRef.current?.flyTo({ center, zoom: settings.map_initial_zoom })}>
+          <GraduationCap />{t("events.views.backToCampus")}
+        </Button>
         <EventMapSelectionPanel heading={selectedHeading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedIds([])} onEventClick={onEventClick} />
       </EventViewSurface>
     </Stack>

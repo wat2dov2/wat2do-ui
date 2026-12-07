@@ -164,8 +164,6 @@
       "zoomIn": "Phóng to",
       "zoomOut": "Thu nhỏ",
       "faceNorth": "Quay về hướng bắc",
-      "offMap": "{{count}} sự kiện ngoài bản đồ",
-      "offMap_other": "{{count}} sự kiện ngoài bản đồ",
       "mapCredit": "© Những người đóng góp OpenStreetMap",
       "scrollZoomHint": "Giữ Ctrl hoặc ⌘ và cuộn để thu phóng",
       "twoFingerHint": "Dùng hai ngón tay để di chuyển bản đồ"

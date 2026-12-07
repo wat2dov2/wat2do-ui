@@ -172,9 +172,6 @@
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
       "faceNorth": "Nach Norden ausrichten",
-      "offMap": "{{count}} Event nicht auf der Karte",
-      "offMap_one": "{{count}} Event nicht auf der Karte",
-      "offMap_other": "{{count}} Events nicht auf der Karte",
       "mapCredit": "© OpenStreetMap-Mitwirkende",
       "scrollZoomHint": "Strg oder ⌘ halten und scrollen, um zu zoomen",
       "twoFingerHint": "Mit zwei Fingern die Karte bewegen"

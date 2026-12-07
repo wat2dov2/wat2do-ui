@@ -188,11 +188,6 @@
       "zoomIn": "Приблизить",
       "zoomOut": "Отдалить",
       "faceNorth": "Повернуть на север",
-      "offMap": "{{count}} событие вне карты",
-      "offMap_one": "{{count}} событие вне карты",
-      "offMap_few": "{{count}} события вне карты",
-      "offMap_many": "{{count}} событий вне карты",
-      "offMap_other": "{{count}} события вне карты",
       "mapCredit": "© участники OpenStreetMap",
       "scrollZoomHint": "Удерживайте Ctrl или ⌘ и прокручивайте для масштаба",
       "twoFingerHint": "Перемещайте карту двумя пальцами"

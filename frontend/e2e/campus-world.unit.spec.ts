@@ -66,7 +66,7 @@ test("a geocoded point joins the building it falls in, else the nearest one with
   expect(placeAtPoint([300, 300], places.values(), 30)).toBeNull();
 });
 
-test("each filtered event is counted at its building, and the rest are off the map", () => {
+test("each filtered event is counted at its building, and the rest are left off the map", () => {
   const events = [
     event(1, "DC 1351", { free_food_on_campus: true }),
     event(2, "Davis Centre", { free_food_on_campus: true }),
@@ -79,17 +79,15 @@ test("each filtered event is counted at its building, and the rest are off the m
   ];
   const places = campusPlaces(WORLD);
   const all = placeEvents(events, WORLD, places, ALIASES, 30);
-  expect(Object.fromEntries([...all.byPlace].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
-  // An alias of a place the world does not have never pins anything.
-  expect(all.offMap.map(item => item.id)).toEqual([5, 8]);
+  // Zoom names no place, and an alias of a place the world does not have never pins anything: 5 and 8 stay off the map.
+  expect(Object.fromEntries([...all].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
 
   // The map gets the list the filter bar already filtered: free food leaves MC 4020 out.
   const freeFood = filterEvents(events, {
     ...filterStateToStoreValues({ ...EMPTY_FILTER_STATE, freeFoodOnCampus: true }), startFrom: "", goingEventIds: [], campusSeasonOptions: [],
   }, () => "America/Toronto");
   const filtered = placeEvents(freeFood, WORLD, places, ALIASES, 30);
-  expect(Object.fromEntries([...filtered.byPlace].map(([id, placed]) => [id, placed.length]))).toEqual({ DC: 2, SLC: 1, MC: 1, LAKE: 1 });
-  expect(filtered.offMap.map(item => item.id)).toEqual([5, 8]);
+  expect(Object.fromEntries([...filtered].map(([id, placed]) => [id, placed.length]))).toEqual({ DC: 2, SLC: 1, MC: 1, LAKE: 1 });
 });
 
 test("the camera stays over the campus, within its zoom and tilt, whatever it is asked", () => {
@@ -111,8 +109,8 @@ test("every uwaterloo alias names a place its committed world has", () => {
     event(1, "E7 2nd floor"), event(2, "PSE"), event(3, "SLC Great Hall"), event(4, "Dana Porter Library"),
     event(5, "Grad House"), event(6, "QNC 1501"), event(7, "Online (Discord)"),
   ], world, places, uwaterlooAliases, 30);
-  expect(Object.fromEntries([...placed.byPlace].map(([id, items]) => [id, items.map(item => item.id)]))).toEqual({ E7: [1, 2], SLC: [3], LIB: [4], GH: [5], QNC: [6] });
-  expect(placed.offMap.map(item => item.id)).toEqual([7]);
+  // "Online (Discord)" stays off the map.
+  expect(Object.fromEntries([...placed].map(([id, items]) => [id, items.map(item => item.id)]))).toEqual({ E7: [1, 2], SLC: [3], LIB: [4], GH: [5], QNC: [6] });
   // Every place stands inside the pan box, so the camera can reach it.
   const [x0, z0, x1, z1] = world.box;
   for (const place of places.values()) {
