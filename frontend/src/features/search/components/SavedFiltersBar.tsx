@@ -26,7 +26,7 @@ export function SavedFiltersBar({ savedFilters }: SavedFiltersBarProps) {
 
   if (confirmation) {
     return (
-      <FloatingBar role="status" aria-live="polite" data-testid="saved-filters-bar">
+      <FloatingBar role="status" aria-live="polite" data-testid="saved-filters-bar" reserveSpace={false}>
         <ItemMedia>
           <CircleCheck aria-hidden="true" className="size-5 text-success" />
         </ItemMedia>
@@ -40,7 +40,7 @@ export function SavedFiltersBar({ savedFilters }: SavedFiltersBarProps) {
 
   const title = t(prompt === "save" ? "filters.savedFilters.savePrompt" : "filters.savedFilters.updatePrompt");
   return (
-    <FloatingBar role="region" aria-label={title} data-testid="saved-filters-bar">
+    <FloatingBar role="region" aria-label={title} data-testid="saved-filters-bar" reserveSpace={false}>
       <ItemContent>
         <ItemTitle>{title}</ItemTitle>
         <ItemDescription length="full">
