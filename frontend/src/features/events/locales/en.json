@@ -167,7 +167,11 @@
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "faceNorth": "Face north",
-      "mapCredit": "© OpenStreetMap contributors"
+      "mapCredit": "© OpenStreetMap contributors",
+      "placeEvents": "{{count}} event",
+      "placeEvents_one": "{{count}} event",
+      "placeEvents_other": "{{count}} events",
+      "sheetHandle": "Show more or fewer events"
     },
     "highlights": {
       "fresh": "New on Wat2Do",

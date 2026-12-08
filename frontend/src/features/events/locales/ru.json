@@ -188,7 +188,13 @@
       "zoomIn": "Приблизить",
       "zoomOut": "Отдалить",
       "faceNorth": "Повернуть на север",
-      "mapCredit": "© участники OpenStreetMap"
+      "mapCredit": "© участники OpenStreetMap",
+      "placeEvents": "{{count}} событие",
+      "placeEvents_one": "{{count}} событие",
+      "placeEvents_few": "{{count}} события",
+      "placeEvents_many": "{{count}} событий",
+      "placeEvents_other": "{{count}} события",
+      "sheetHandle": "Показать больше или меньше событий"
     },
     "highlights": {
       "fresh": "Новое на Wat2Do",

@@ -164,7 +164,10 @@
       "zoomIn": "확대",
       "zoomOut": "축소",
       "faceNorth": "북쪽으로 보기",
-      "mapCredit": "© OpenStreetMap 기여자"
+      "mapCredit": "© OpenStreetMap 기여자",
+      "placeEvents": "이벤트 {{count}}개",
+      "placeEvents_other": "이벤트 {{count}}개",
+      "sheetHandle": "이벤트 더 보기 또는 줄이기"
     },
     "highlights": {
       "fresh": "Wat2Do 신규 이벤트",

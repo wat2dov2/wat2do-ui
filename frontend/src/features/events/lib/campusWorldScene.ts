@@ -1,28 +1,31 @@
 import {
+  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   Color,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
+  EdgesGeometry,
   Euler,
   Float32BufferAttribute,
   Fog,
-  HemisphereLight,
-  IcosahedronGeometry,
   InstancedMesh,
-  LinearMipmapLinearFilter,
+  LineBasicMaterial,
+  LineSegments,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshLambertMaterial,
   PCFSoftShadowMap,
   PerspectiveCamera,
+  PlaneGeometry,
   Quaternion,
   Raycaster,
-  RepeatWrapping,
   Scene,
+  ShadowMaterial,
   ShapeUtils,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
@@ -30,9 +33,6 @@ import {
   type Material,
   type Ray,
 } from "three";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { clampView, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
 
@@ -48,8 +48,10 @@ export interface CampusWorldSceneOptions {
   /** Average frame time, while moving, above which the scene lowers its quality. */
   slowFrameMs: number;
   reducedMotion: boolean;
-  /** The site's theme: a bright day in light, night in dark. */
+  /** The site's theme: golden hour in light, night in dark. */
   dark: boolean;
+  /** Where the camera starts (a theme switch makes the scene again where the last one stood). */
+  view?: WorldView;
   /** A tap on a building with events (its place id), or on anything else (null). */
   onSelect: (placeId: string | null) => void;
   /** The camera's heading, for the compass (radians, 0 faces north). */
@@ -63,7 +65,6 @@ interface BuildingInfo {
   x0: number; x1: number; z0: number; z1: number;
   height: number; base: number;
   rings: WorldPoint[][];
-  wallColor: Color; roofColor: Color;
   walls: [start: number, count: number];
   roofs: [start: number, count: number];
 }
@@ -78,60 +79,72 @@ interface Gesture {
 }
 
 const DEG = Math.PI / 180;
+
 /**
- * Map colours: a quiet, cool ground and neutral grey buildings, so the
- * buildings holding events (the accent) are the only colour on the map.
+ * How the campus looks in each theme: a flat, unlit model whose walls take
+ * one of two colours by which way they face the sun, with thin edge lines and
+ * tinted shadows. Buildings holding events wear their own colours; the picked
+ * one turns yellow. Light is golden hour, dark is night.
  */
-const PALETTE = {
-  land: "#e9ebe6", park: "#dbe5d3", wood: "#cfdcc6", pitch: "#d5e2cc", parking: "#e1e2e3", water: "#b9d3e6",
-  roads: ["#fbfbfa", "#fafaf9", "#f7f7f6", "#f3f3f2", "#f1f1ef", "#b9d3e6"], roadCasing: "#dcdddb",
-  building: ["#e6e8eb", "#e8e9ec", "#eaebed", "#e4e6e9", "#dfe1e4"],
-  roof: "#d7dadf",
-  trees: ["#a9c49a", "#9dbd8e", "#b3cba4", "#a2c193"], trunk: "#9a9184",
-  sky: { dayTop: "#9cc2e3", dayHorizon: "#e4edf3", goldenTop: "#97a6cf", goldenHorizon: "#efd9c6", nightTop: "#0b1226", nightHorizon: "#24304f" },
+interface Kit {
+  sky: { top: string; horizon: string; fog: string };
+  ground: { land: string; park: string; wood: string; pitch: string; parking: string; water: string; roads: string[]; roadCasing: string };
+  building: { wallA: string; wallB: string; roof: string; edge: string };
+  event: { wallA: string; wallB: string; roof: string };
+  hovered: { wallA: string; wallB: string; roof: string };
+  selected: { wallA: string; wallB: string; roof: string };
+  /** How much of an event building's own colour shines regardless of light (0-1). */
+  glow: number;
+  tree: { light: string; shade: string; trunk: string };
+  shadow: { color: string; opacity: number } | null;
+  /** A soft glow on the ground under event buildings. */
+  halo: { color: string; opacity: number } | null;
+  /** Where the sun stands, in degrees: wall colours and shadows follow it. */
+  sun: { altitude: number; azimuth: number };
+}
+const KITS: Record<"golden" | "night", Kit> = {
+  golden: {
+    sky: { top: "#f2a6bd", horizon: "#F7B7C8", fog: "#FFD9A8" },
+    ground: { land: "#F4E1D6", park: "#DADFB6", wood: "#DADFB6", pitch: "#DADFB6", parking: "#ecd6cb", water: "#F2A7C3", roads: ["#FFF6EC", "#FFF6EC", "#FFF6EC", "#FFF6EC", "#fbefe3", "#F2A7C3"], roadCasing: "#D9BDB0" },
+    building: { wallA: "#E2BFA4", wallB: "#A99BB5", roof: "#EAD6CC", edge: "#C2A9A8" },
+    event: { wallA: "#FFB03B", wallB: "#4B3FB5", roof: "#FFF1DC" },
+    hovered: { wallA: "#FFC266", wallB: "#6357d0", roof: "#FFF8EC" },
+    selected: { wallA: "#FFD34D", wallB: "#E6B020", roof: "#FFF4C7" },
+    glow: 0,
+    tree: { light: "#C4C98F", shade: "#8B7FA3", trunk: "#A58FA6" },
+    shadow: { color: "#9c6f93", opacity: 0.45 },
+    halo: null,
+    sun: { altitude: 20, azimuth: 100 },
+  },
+  night: {
+    sky: { top: "#07062a", horizon: "#0E0D38", fog: "#1A1957" },
+    ground: { land: "#17164F", park: "#15274F", wood: "#15274F", pitch: "#15274F", parking: "#1b1a58", water: "#0B0A2E", roads: ["#2B2B7C", "#2B2B7C", "#2B2B7C", "#26266f", "#22225f", "#0B0A2E"], roadCasing: "#17164F" },
+    building: { wallA: "#1D1C5C", wallB: "#191850", roof: "#222169", edge: "#2B2A78" },
+    event: { wallA: "#9aa2ff", wallB: "#5d65e6", roof: "#7b82ff" },
+    hovered: { wallA: "#b6bcff", wallB: "#767df0", roof: "#9aa0ff" },
+    selected: { wallA: "#FFD34D", wallB: "#d9a91c", roof: "#ffe58a" },
+    glow: 0.35,
+    tree: { light: "#1C3460", shade: "#14244C", trunk: "#14244C" },
+    shadow: null,
+    halo: { color: "#6C76F0", opacity: 0.55 },
+    sun: { altitude: 50, azimuth: 115 },
+  },
 };
-/**
- * Buildings holding events keep their fill and are drawn round in the
- * surface's `--campus-accent`: edges [pixels wide, lightness shift] at rest,
- * hovered and picked, over a faint halo on the ground.
- */
-const OUTLINE = { rest: [1.25, 0], hover: [2, 0.1], selected: [2.5, -0.12] } as const;
-const HALO_METRES = 5;
-/**
- * While any building holds events, everything else fades toward the theme's
- * ghost colour, so the eye goes straight to them: other buildings most, the
- * ground, roads and trees a little. No transparency, so nothing sorts badly.
- */
-const FADE = { buildings: 0.72, rest: 0.38 } as const;
-const GHOST = { light: "#eef0ef", dark: "#0c0f15" } as const;
-/** Where the light comes from in each theme: altitude above the horizon, azimuth from south toward west (radians). */
-const DAY_SUN = { altitude: 45 * DEG, azimuth: 0.5 };
-const NIGHT_SUN = { altitude: -12 * DEG, azimuth: 0.5 };
-const HALO_OPACITY = 0.12;
-/** Edge lines stand this far outside a building's walls and above its roof, so its own faces never hide them. */
-const OUTLINE_OFFSET_METRES = 0.35;
-/** A wall corner turning more than this gets an upright edge. */
-const CORNER_RADIANS = 25 * Math.PI / 180;
-/**
- * How the camera follows its goal (after the feel of camera-controls'
- * critically damped spring): it trails a dragging pointer by a tenth of a
- * second and settles a third of a second after a release, a flick carrying it
- * on; flights take a little longer.
- */
+/** The halo reaches this far past an event building's footprint, in metres. */
+const HALO_METRES = 30;
 const FOLLOW = { dragging: 0.1, settling: 0.35, flying: 0.5 } as const;
 /** A flick's speed carries the goal on for this long after release. */
 const FLICK_SECONDS = 0.3;
 /** Wheel and trackpad zoom: the distance scales by e^(delta × this) per pixel of scroll (pinch-to-zoom sends larger steps). */
 const WHEEL_ZOOM = 0.0022, PINCH_WHEEL_ZOOM = 0.01;
 /** Wall colour at the foot of a building, against its top: a soft contact shadow. */
-const WALL_FOOT_SHADE = 0.72;
 const ROAD_WIDTH = [15, 12, 9, 5.2, 2.6, 5.5];
 const ROAD_ORDER = [10, 9, 8, 7, 7.5, 5];
 const AREA_ORDER = { park: 1, wood: 2, pitch: 3, parking: 4, water: 6 } as const;
-/** Window texture: bays and storeys per tile, in metres. */
-const BAY = 3.4, STOREY = 3.7, CELLS = 8;
 /** Extra trees scattered in woods, at most. */
-const WOOD_TREE_BUDGET = 1400;
+const WOOD_TREE_BUDGET = 840;
+/** Share of the mapped single trees drawn. */
+const TREE_SHARE = 0.6;
 /** Labels show only nearer than this. */
 const FULL_NAME_DISTANCE = 420;
 const QUALITY: Record<Quality, { pixelRatio: number; shadow: number }> = {
@@ -141,7 +154,6 @@ const QUALITY: Record<Quality, { pixelRatio: number; shadow: number }> = {
 };
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
-const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /** A critically damped spring step (Game Programming Gems 4, 1.10): [new value, new velocity]. */
 function smoothDamp(current: number, target: number, velocity: number, smoothTime: number, dt: number): [number, number] {
   const omega = 2 / Math.max(0.0001, smoothTime);
@@ -221,45 +233,11 @@ class Ground {
   }
 }
 
-/** Window tiles for walls: the facade by day, and the windows lit at night. */
-function windowTextures() {
-  const size = 256, cell = size / CELLS;
-  const facade = document.createElement("canvas"), lit = document.createElement("canvas");
-  facade.width = facade.height = lit.width = lit.height = size;
-  const f = facade.getContext("2d")!, l = lit.getContext("2d")!;
-  f.fillStyle = "#ffffff"; f.fillRect(0, 0, size, size);
-  l.fillStyle = "#000000"; l.fillRect(0, 0, size, size);
-  const random = seededRandom(1234567);
-  for (let row = 0; row < CELLS; row++) for (let column = 0; column < CELLS; column++) {
-    const x = column * cell, y = row * cell;
-    const wx = x + cell * 0.2, wy = y + cell * 0.3, ww = cell * 0.6, wh = cell * 0.45;
-    f.fillStyle = "#dfe4ea"; f.fillRect(wx, wy, ww, wh);
-    f.fillStyle = "#e9edf1"; f.fillRect(wx, wy, ww, wh * 0.25);
-    f.fillStyle = "#f1f1f1"; f.fillRect(x, y + cell - 2, cell, 2);
-    const r = random();
-    if (r < 0.5) {
-      l.fillStyle = r < 0.38 ? "rgb(255,214,150)" : "rgb(205,225,255)";
-      l.globalAlpha = 0.65 + random() * 0.35;
-      l.fillRect(wx, wy, ww, wh);
-      l.globalAlpha = 1;
-    }
-  }
-  const texture = (canvas: HTMLCanvasElement) => {
-    const t = new CanvasTexture(canvas);
-    t.wrapS = t.wrapT = RepeatWrapping;
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
-    t.minFilter = LinearMipmapLinearFilter;
-    return t;
-  };
-  return { facade: texture(facade), lit: texture(lit) };
-}
-
 /**
- * The campus in three.js: ground, roads, buildings with windows, trees, the
- * sun where it stands now, and a camera kept over the campus. It renders only
- * when something changed. Buildings holding events are tinted and tappable;
- * pins and labels are the overlay's own elements, moved over their places.
+ * The campus in three.js: ground, roads, buildings, trees and their shadows
+ * in the theme's kit, and a camera kept over the campus. It renders only when
+ * something changed. Buildings holding events wear the kit's event colours and
+ * are tappable; pins are the overlay's own elements, moved over their places.
  */
 export class CampusWorldScene {
   private readonly options: CampusWorldSceneOptions;
@@ -267,7 +245,6 @@ export class CampusWorldScene {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(40, 1, 2, 20000);
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
-  private readonly hemisphere = new HemisphereLight(0xdfeeff, 0x8c8a78, 1.2);
   private readonly sunDirection = new Vector3(0, 1, 0);
   private readonly limits: WorldViewLimits;
   private view: WorldView;
@@ -275,10 +252,10 @@ export class CampusWorldScene {
   private readonly placeOfBuilding = new Map<number, string>();
   private wallGeometry!: BufferGeometry;
   private roofGeometry!: BufferGeometry;
-  private wallMaterial!: MeshLambertMaterial;
-  private readonly roadMaterials: MeshLambertMaterial[] = [];
+  /** Per wall vertex: how squarely it faces the sun (0-1), which picks between the kit's two wall colours. */
+  private wallFacing: number[] = [];
   private quality: Quality;
-  private readonly accent: Color;
+  private readonly kit: Kit;
   private readonly frameTimes: number[] = [];
   private lastFrame = 0;
   private frame = 0;
@@ -287,10 +264,7 @@ export class CampusWorldScene {
   private readonly velocity = { x: 0, z: 0, distance: 0, tilt: 0, heading: 0 };
   private followTime: number = FOLLOW.settling;
   private lastStep = 0;
-  private readonly outlines: Record<keyof typeof OUTLINE, LineSegments2>;
-  /** Shared by every faded material: the ghost colour and how far the focus is on (0 or 1). */
-  private readonly fade = { uGhost: { value: new Color(GHOST.light) }, uFocus: { value: 0 } };
-  private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, opacity: HALO_OPACITY, depthWrite: false }));
+  private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide }));
   private active = new Set<number>();
   private hovered = -1;
   private selected = -1;
@@ -312,56 +286,55 @@ export class CampusWorldScene {
   constructor(options: CampusWorldSceneOptions) {
     this.options = options;
     const { world } = options;
+    this.kit = KITS[options.dark ? "night" : "golden"];
     this.limits = { ...options.limits, box: world.box };
-    this.view = clampView({ x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
+    this.view = clampView(options.view ?? { x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
     this.goal = { ...this.view };
     const coarse = matchMedia("(pointer: coarse)").matches;
     this.quality = coarse ? "medium" : "high";
-    this.accent = new Color(getComputedStyle(options.surface).getPropertyValue("--campus-accent").trim() || "#ff6b1a");
     const pixelRatio = window.devicePixelRatio || 1;
     this.renderer = new WebGLRenderer({ canvas: options.canvas, antialias: pixelRatio < 2, alpha: true, powerPreference: "high-performance" });
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.shadowMap.type = PCFSoftShadowMap;
-    this.scene.fog = new Fog(0xdce9f2, 2000, 6000);
+    this.scene.fog = new Fog(this.kit.sky.fog, 2000, 6000);
+    options.surface.style.setProperty("--campus-sky-top", this.kit.sky.top);
+    options.surface.style.setProperty("--campus-sky-horizon", this.kit.sky.horizon);
+    const altitude = this.kit.sun.altitude * DEG, azimuth = this.kit.sun.azimuth * DEG;
+    this.sunDirection.set(-Math.sin(azimuth) * Math.cos(altitude), Math.sin(altitude), Math.cos(azimuth) * Math.cos(altitude)).normalize();
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.6;
-    this.scene.add(this.hemisphere, this.sun, this.sun.target);
+    this.scene.add(this.sun, this.sun.target);
     this.buildGround();
     this.buildBuildings();
     this.buildTrees();
-    this.outlines = {
-      rest: this.outline(OUTLINE.rest),
-      hover: this.outline(OUTLINE.hover),
-      selected: this.outline(OUTLINE.selected),
-    };
-    (this.halos.material as MeshBasicMaterial).color.copy(this.accent);
-    this.halos.renderOrder = 11;
-    this.halos.frustumCulled = false;
-    this.scene.add(this.halos);
-    this.scene.traverse(object => {
-      const mesh = object as Mesh;
-      if (mesh.material instanceof MeshLambertMaterial) this.fadable(mesh.material, mesh.geometry.getAttribute("fade") ? null : FADE.rest);
-    });
+    this.buildHalos();
     for (const place of options.places.values()) if (place.building >= 0) this.placeOfBuilding.set(place.building, place.id);
     this.listen();
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(options.surface);
     this.resize();
-    this.setTheme(options.dark);
+    this.applyShadows();
+    this.applyCamera();
   }
 
-  /** The buildings of these places are outlined and tappable. */
+  /** Where the camera stands now, to carry over to the next scene. */
+  currentView(): WorldView {
+    return { ...this.goal };
+  }
+
+  /** The buildings of these places wear the event colours and are tappable. */
   setActivePlaces(placeIds: Iterable<string>) {
     const next = new Set<number>();
     for (const id of placeIds) {
       const building = this.options.places.get(id)?.building ?? -1;
       if (building >= 0) next.add(building);
     }
+    const changed = [...this.active, ...next].filter(index => this.active.has(index) !== next.has(index));
     this.active = next;
-    this.markFaded();
+    for (const index of changed) this.paint(index);
     if (this.hovered >= 0 && !next.has(this.hovered)) this.setHovered(-1);
-    this.drawOutlines();
+    this.drawHalos();
     this.requestRender();
   }
 
@@ -369,8 +342,10 @@ export class CampusWorldScene {
   select(placeId: string | null, fly: boolean) {
     const place = placeId ? this.options.places.get(placeId) : undefined;
     this.selectedPlace = place?.id ?? null;
+    const previous = this.selected;
     this.selected = place?.building ?? -1;
-    this.drawOutlines();
+    if (previous >= 0) this.paint(previous);
+    if (this.selected >= 0) this.paint(this.selected);
     if (place && fly) {
       const nearest = this.width < 640 ? 480 : 300;
       this.flyTo({ x: place.x, z: place.z, distance: clamp(Math.max(this.view.distance * 0.6, nearest), nearest, 700), tilt: clamp(this.view.tilt, 45 * DEG, 60 * DEG) });
@@ -385,41 +360,6 @@ export class CampusWorldScene {
   setInset(inset: { right: number; bottom: number }) {
     this.inset = inset;
     this.applyViewOffset();
-  }
-
-  /** Lights the campus for the site's theme: a clear afternoon sun in light, moonlit night in dark. */
-  setTheme(dark: boolean) {
-    this.fade.uGhost.value.set(dark ? GHOST.dark : GHOST.light);
-    const sun = dark ? NIGHT_SUN : DAY_SUN;
-    const altitude = sun.altitude / DEG;
-    const day = smooth(1, 14, altitude);
-    const up = smooth(-7, 0.5, altitude);
-    const night = 1 - smooth(-5, 3, altitude);
-    const color = (hex: string) => new Color(hex);
-    const top = color(PALETTE.sky.goldenTop).lerp(color(PALETTE.sky.dayTop), day).lerp(color(PALETTE.sky.nightTop), 1 - up);
-    const horizon = color(PALETTE.sky.goldenHorizon).lerp(color(PALETTE.sky.dayHorizon), day).lerp(color(PALETTE.sky.nightHorizon), 1 - up);
-    this.options.surface.style.setProperty("--campus-sky-top", `#${top.getHexString()}`);
-    this.options.surface.style.setProperty("--campus-sky-horizon", `#${horizon.getHexString()}`);
-    (this.scene.fog as Fog).color.copy(horizon);
-    if (altitude > -1.5) {
-      const flat = Math.cos(sun.altitude);
-      this.sunDirection.set(-Math.sin(sun.azimuth) * flat, Math.max(0.06, Math.sin(sun.altitude)), Math.cos(sun.azimuth) * flat).normalize();
-      this.sun.color.copy(color("#ffd9b8").lerp(color("#fffaf4"), day));
-      this.sun.intensity = smooth(-1.5, 3, altitude) * (1.3 + 1.9 * day);
-    } else {
-      // Moonlight from the south-east, dim and cool.
-      this.sunDirection.set(0.35, 0.75, 0.55).normalize();
-      this.sun.color.copy(color("#a9bcff"));
-      this.sun.intensity = 0.45;
-    }
-    this.hemisphere.color.copy(color("#f3ece6").lerp(color("#eef4ff"), day)).lerp(color("#5d6f9e"), 1 - up);
-    this.hemisphere.groundColor.copy(color("#a9acb0").lerp(color("#adb1b5"), day)).lerp(color("#1e2433"), 1 - up);
-    this.hemisphere.intensity = 0.95 + 0.55 * up + 0.1 * day;
-    this.wallMaterial.emissiveIntensity = night * 0.6;
-    for (const material of this.roadMaterials) material.emissive.set("#5a4524").multiplyScalar(night * 0.55);
-    this.applyShadows();
-    this.placeSun();
-    this.requestRender();
   }
 
   /** Reads the overlay's pins and labels again after they changed. */
@@ -454,53 +394,53 @@ export class CampusWorldScene {
 
   private buildGround() {
     const { world } = this.options;
-    const material = (hex: string) => new MeshLambertMaterial({ color: new Color(hex), depthWrite: false });
+    const { ground } = this.kit;
+    const material = (hex: string) => new MeshBasicMaterial({ color: new Color(hex), depthWrite: false });
     const land = new Ground();
     land.positions.push(-12000, 0, -12000, -12000, 0, 12000, 12000, 0, 12000, -12000, 0, -12000, 12000, 0, 12000, 12000, 0, -12000);
-    this.add(land.mesh(material(PALETTE.land), 0));
+    this.add(land.mesh(material(ground.land), 0));
     for (const kind of Object.keys(AREA_ORDER) as (keyof typeof AREA_ORDER)[]) {
-      const ground = new Ground();
-      for (const area of world.a[kind] ?? []) ground.polygon(area.map(worldRing));
-      const areaMaterial = material(PALETTE[kind]);
-      if (kind === "parking") this.roadMaterials.push(areaMaterial);
-      this.add(ground.mesh(areaMaterial, AREA_ORDER[kind]));
+      const area = new Ground();
+      for (const polygon of world.a[kind] ?? []) area.polygon(polygon.map(worldRing));
+      this.add(area.mesh(material(ground[kind]), AREA_ORDER[kind]));
     }
     // Waterways first, then paths, service roads and roads.
     for (const lineClass of [5, 4, 3, 2, 1, 0]) {
-      const ground = new Ground();
-      for (const line of world.r[lineClass] ?? []) ground.line(worldRing(line), ROAD_WIDTH[lineClass], lineClass !== 5);
-      const lineMaterial = material(PALETTE.roads[lineClass]);
-      if (lineClass !== 5) this.roadMaterials.push(lineMaterial);
-      this.add(ground.mesh(lineMaterial, ROAD_ORDER[lineClass]));
+      const lines = new Ground();
+      for (const line of world.r[lineClass] ?? []) lines.line(worldRing(line), ROAD_WIDTH[lineClass], lineClass !== 5);
+      this.add(lines.mesh(material(ground.roads[lineClass]), ROAD_ORDER[lineClass]));
     }
     // A slightly darker edge under the major roads.
     const casing = new Ground();
     for (const lineClass of [0, 1, 2]) for (const line of world.r[lineClass] ?? []) casing.line(worldRing(line), ROAD_WIDTH[lineClass] + 2.4, true);
-    this.add(casing.mesh(material(PALETTE.roadCasing), 6.5));
+    this.add(casing.mesh(material(ground.roadCasing), 6.5));
+    // The ground is unlit, so shadows land on a see-through layer that darkens only where shade falls.
+    if (this.kit.shadow) {
+      const catcher = new Mesh(new PlaneGeometry(24000, 24000), new ShadowMaterial({ color: new Color(this.kit.shadow.color), opacity: this.kit.shadow.opacity, depthWrite: false }));
+      catcher.rotation.x = -Math.PI / 2;
+      catcher.position.y = 0.05;
+      catcher.receiveShadow = true;
+      catcher.renderOrder = 12;
+      catcher.frustumCulled = false;
+      this.scene.add(catcher);
+    }
   }
 
   private buildBuildings() {
-    const textures = windowTextures();
-    const wallPositions: number[] = [], wallNormals: number[] = [], wallColors: number[] = [], wallUvs: number[] = [];
-    const roofPositions: number[] = [], roofColors: number[] = [];
+    const wallPositions: number[] = [], roofPositions: number[] = [];
+    const sunX = this.sunDirection.x, sunZ = this.sunDirection.z, sunLength = Math.hypot(sunX, sunZ) || 1;
     for (const building of this.options.world.b) {
       const outer = worldRing(building.o);
       const holes = (building.i ?? []).map(worldRing);
-      const random = seededRandom(building.s * 7919 + 17);
-      const wallColor = new Color(PALETTE.building[building.k] ?? PALETTE.building[0]).offsetHSL(0, 0, (random() - 0.5) * 0.03);
-      const roofColor = new Color(PALETTE.roof).offsetHSL(0, 0, (random() - 0.5) * 0.03);
       const height = building.h, base = building.m ?? 0;
       const info: BuildingInfo = {
         x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, height, base, rings: [outer, ...holes],
-        wallColor, roofColor, walls: [wallPositions.length / 3, 0], roofs: [roofPositions.length / 3, 0],
+        walls: [wallPositions.length / 3, 0], roofs: [roofPositions.length / 3, 0],
       };
       for (const [x, z] of outer) { info.x0 = Math.min(info.x0, x); info.x1 = Math.max(info.x1, x); info.z0 = Math.min(info.z0, z); info.z1 = Math.max(info.z1, z); }
-      const uOffset = Math.floor(random() * CELLS) * BAY, vOffset = Math.floor(random() * CELLS) * STOREY;
-      const windows = building.k !== 4 && height > 4.5;
       info.rings.forEach((ring, ringIndex) => {
         const area = signedArea(ring);
         const flip = ringIndex === 0 ? area > 0 : area < 0;
-        let along = 0;
         for (let i = 0; i < ring.length; i++) {
           const a = ring[i], c = ring[(i + 1) % ring.length];
           const dx = c[0] - a[0], dz = c[1] - a[1], length = Math.hypot(dx, dz);
@@ -508,21 +448,12 @@ export class CampusWorldScene {
           let nx = -dz / length, nz = dx / length;
           if (flip) { nx = -nx; nz = -nz; }
           const A0 = [a[0], base, a[1]], C0 = [c[0], base, c[1]], C1 = [c[0], height, c[1]], A1 = [a[0], height, a[1]];
-          const u0 = (along + uOffset) / (BAY * CELLS), u1 = (along + length + uOffset) / (BAY * CELLS);
-          const v0 = (base + vOffset) / (STOREY * CELLS), v1 = (height + vOffset) / (STOREY * CELLS);
-          const plain = [0.01, 0.01];
-          const UA0 = windows ? [u0, v0] : plain, UC0 = windows ? [u1, v0] : plain, UC1 = windows ? [u1, v1] : plain, UA1 = windows ? [u0, v1] : plain;
-          const triangles = flip
-            ? [[A0, C1, C0, UA0, UC1, UC0], [A0, A1, C1, UA0, UA1, UC1]]
-            : [[A0, C0, C1, UA0, UC0, UC1], [A0, C1, A1, UA0, UC1, UA1]];
-          for (const triangle of triangles) for (let k = 0; k < 3; k++) {
-            wallPositions.push(...triangle[k]);
-            wallNormals.push(nx, 0, nz);
-            const shade = triangle[k][1] === base ? WALL_FOOT_SHADE : 1;
-            wallColors.push(wallColor.r * shade, wallColor.g * shade, wallColor.b * shade);
-            wallUvs.push(...triangle[k + 3]);
+          const triangles = flip ? [[A0, C1, C0], [A0, A1, C1]] : [[A0, C0, C1], [A0, C1, A1]];
+          const facing = clamp((nx * sunX + nz * sunZ) / sunLength * 0.5 + 0.5, 0, 1);
+          for (const triangle of triangles) for (const corner of triangle) {
+            wallPositions.push(...corner);
+            this.wallFacing.push(facing);
           }
-          along += length;
         }
       });
       info.walls[1] = wallPositions.length / 3 - info.walls[0];
@@ -535,7 +466,6 @@ export class CampusWorldScene {
           let b = all[ib], c = all[ic];
           if ((b.y - a.y) * (c.x - a.x) - (b.x - a.x) * (c.y - a.y) < 0) [b, c] = [c, b];
           roofPositions.push(a.x, height, a.y, b.x, height, b.y, c.x, height, c.y);
-          for (let k = 0; k < 3; k++) roofColors.push(roofColor.r, roofColor.g, roofColor.b);
         }
       } catch {
         // A footprint that cannot be triangulated keeps its walls and no roof.
@@ -543,33 +473,69 @@ export class CampusWorldScene {
       info.roofs[1] = roofPositions.length / 3 - info.roofs[0];
       this.buildings.push(info);
     }
-    this.wallGeometry = new BufferGeometry();
-    this.wallGeometry.setAttribute("position", new Float32BufferAttribute(wallPositions, 3));
-    this.wallGeometry.setAttribute("normal", new Float32BufferAttribute(wallNormals, 3));
-    this.wallGeometry.setAttribute("color", new Float32BufferAttribute(wallColors, 3));
-    this.wallGeometry.setAttribute("uv", new Float32BufferAttribute(wallUvs, 2));
-    this.wallGeometry.setAttribute("fade", new Float32BufferAttribute(new Float32Array(wallPositions.length / 3).fill(FADE.buildings), 1));
-        this.wallMaterial = new MeshLambertMaterial({ vertexColors: true, map: textures.facade, emissiveMap: textures.lit, emissive: new Color("#ffffff"), emissiveIntensity: 0 });
-    this.roofGeometry = new BufferGeometry();
-    this.roofGeometry.setAttribute("position", new Float32BufferAttribute(roofPositions, 3));
-    const roofNormals = new Float32Array(roofPositions.length);
-    for (let i = 1; i < roofNormals.length; i += 3) roofNormals[i] = 1;
-    this.roofGeometry.setAttribute("normal", new BufferAttribute(roofNormals, 3));
-    this.roofGeometry.setAttribute("color", new Float32BufferAttribute(roofColors, 3));
-    this.roofGeometry.setAttribute("fade", new Float32BufferAttribute(new Float32Array(roofPositions.length / 3).fill(FADE.buildings), 1));
-        for (const mesh of [new Mesh(this.wallGeometry, this.wallMaterial), new Mesh(this.roofGeometry, new MeshLambertMaterial({ vertexColors: true }))]) {
-      mesh.castShadow = mesh.receiveShadow = true;
+    this.wallGeometry = this.buildingGeometry(wallPositions);
+    this.roofGeometry = this.buildingGeometry(roofPositions);
+    this.buildings.forEach((_, index) => this.paint(index));
+    // Event buildings glow a little in the night kit: their own colour shows whatever the light.
+    const material = new MeshBasicMaterial({ vertexColors: true });
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nattribute float glow;\nvarying float vGlow;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlow = glow;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying float vGlow;")
+        .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vColor.rgb, vGlow);");
+    };
+    for (const geometry of [this.wallGeometry, this.roofGeometry]) {
+      const mesh = new Mesh(geometry, material);
+      mesh.castShadow = true;
       mesh.renderOrder = 20;
       mesh.frustumCulled = false;
       mesh.matrixAutoUpdate = false;
       this.scene.add(mesh);
+      const edges = new LineSegments(new EdgesGeometry(geometry, 20), new LineBasicMaterial({ color: new Color(this.kit.building.edge) }));
+      edges.renderOrder = 21;
+      edges.frustumCulled = false;
+      edges.matrixAutoUpdate = false;
+      this.scene.add(edges);
     }
+  }
+
+  private buildingGeometry(positions: number[]): BufferGeometry {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new Float32BufferAttribute(new Float32Array(positions.length), 3));
+    geometry.setAttribute("glow", new Float32BufferAttribute(new Float32Array(positions.length / 3), 1));
+    return geometry;
+  }
+
+  /** Colours one building: the kit's neutral colours, or its event, hovered or picked ones. */
+  private paint(index: number) {
+    const building = this.buildings[index];
+    const isEvent = this.active.has(index);
+    const look = index === this.selected ? this.kit.selected : !isEvent ? this.kit.building : index === this.hovered ? this.kit.hovered : this.kit.event;
+    const wallA = new Color(look.wallA), wallB = new Color(look.wallB), roof = new Color(look.roof), mixed = new Color();
+    const glow = isEvent ? this.kit.glow : 0;
+    const walls = this.wallGeometry.attributes.color as BufferAttribute, roofs = this.roofGeometry.attributes.color as BufferAttribute;
+    const wallGlow = this.wallGeometry.attributes.glow as BufferAttribute, roofGlow = this.roofGeometry.attributes.glow as BufferAttribute;
+    for (let v = building.walls[0]; v < building.walls[0] + building.walls[1]; v++) {
+      mixed.copy(wallB).lerp(wallA, this.wallFacing[v]);
+      walls.setXYZ(v, mixed.r, mixed.g, mixed.b);
+      wallGlow.setX(v, glow);
+    }
+    for (let v = building.roofs[0]; v < building.roofs[0] + building.roofs[1]; v++) {
+      roofs.setXYZ(v, roof.r, roof.g, roof.b);
+      roofGlow.setX(v, glow);
+    }
+    walls.needsUpdate = roofs.needsUpdate = wallGlow.needsUpdate = roofGlow.needsUpdate = true;
+    this.requestRender();
   }
 
   private buildTrees() {
     const { world } = this.options;
     const points: [number, number, boolean][] = [];
-    for (const [x, z] of worldRing(world.t)) points.push([x, z, false]);
+    const keep = seededRandom(7);
+    for (const [x, z] of worldRing(world.t)) if (keep() < TREE_SHARE) points.push([x, z, false]);
     // Woods get trees scattered inside them, about one per 110 m².
     const random = seededRandom(424242);
     let budget = WOOD_TREE_BUDGET;
@@ -584,122 +550,68 @@ export class CampusWorldScene {
       }
       if (budget <= 0) break;
     }
-    const crownGeometry = new IcosahedronGeometry(1, 0);
-    crownGeometry.scale(1, 1.25, 1);
     const trunkGeometry = new CylinderGeometry(0.22, 0.32, 1, 5);
     trunkGeometry.translate(0, 0.5, 0);
-    const crowns = new InstancedMesh(crownGeometry, new MeshLambertMaterial({ flatShading: true }), points.length);
-    const trunks = new InstancedMesh(trunkGeometry, new MeshLambertMaterial({ color: new Color(PALETTE.trunk) }), points.length);
+    const crowns = new InstancedMesh(new SphereGeometry(1, 10, 8), new MeshBasicMaterial(), points.length);
+    const trunks = new InstancedMesh(trunkGeometry, new MeshBasicMaterial({ color: new Color(this.kit.tree.trunk) }), points.length);
     const matrix = new Matrix4(), rotation = new Quaternion(), scale = new Vector3(), position = new Vector3(), euler = new Euler(), tint = new Color();
+    const light = new Color(this.kit.tree.light);
     const treeRandom = seededRandom(99);
     points.forEach(([x, z, wood], i) => {
-      const radius = (wood ? 3.2 : 2.6) + treeRandom() * 2.2;
+      const radius = ((wood ? 3.2 : 2.6) + treeRandom() * 2.2) * 1.1;
       const trunkHeight = 2.2 + treeRandom() * 1.6;
       rotation.setFromEuler(euler.set(0, treeRandom() * Math.PI * 2, 0));
       crowns.setMatrixAt(i, matrix.compose(position.set(x, trunkHeight + radius * 1.05, z), rotation, scale.set(radius, radius, radius)));
       trunks.setMatrixAt(i, matrix.compose(position.set(x, 0, z), rotation, scale.set(1, trunkHeight + radius * 0.4, 1)));
-      crowns.setColorAt(i, tint.set(PALETTE.trees[Math.floor(treeRandom() * PALETTE.trees.length)]).offsetHSL(0, 0, (treeRandom() - 0.5) * 0.06));
+      crowns.setColorAt(i, tint.set(this.kit.tree.shade).lerp(light, 0.35 + treeRandom() * 0.65));
     });
-    // Trees take shadows but cast none, so the ground stays calm around the buildings.
     for (const mesh of [crowns, trunks]) {
-      mesh.receiveShadow = true;
+      mesh.castShadow = true;
       mesh.renderOrder = 21;
       mesh.frustumCulled = false;
       this.scene.add(mesh);
     }
   }
 
-  // ---------- focus ----------
-
-  /**
-   * Lets a material fade toward the ghost colour while the focus is on: by its
-   * geometry's per-vertex `fade` (buildings), or by `amount` everywhere.
-   */
-  private fadable(material: MeshLambertMaterial, amount: number | null) {
-    material.onBeforeCompile = shader => {
-      Object.assign(shader.uniforms, this.fade);
-      const perVertex = amount === null;
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>\n${perVertex ? "attribute float fade;\n" : ""}varying float vFade;`)
-        .replace("#include <begin_vertex>", `#include <begin_vertex>\nvFade = ${perVertex ? "fade" : amount.toFixed(3)};`);
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform vec3 uGhost;\nuniform float uFocus;\nvarying float vFade;")
-        .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uGhost, uFocus * vFade);");
-    };
-    material.customProgramCacheKey = () => (amount === null ? "fade-vertex" : `fade-${amount}`);
-    material.needsUpdate = true;
+  /** The night kit's soft glow on the ground under event buildings. */
+  private buildHalos() {
+    const { halo } = this.kit;
+    if (!halo) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const context = canvas.getContext("2d")!;
+    const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gradient.addColorStop(0, "rgba(255,255,255,1)");
+    gradient.addColorStop(0.45, "rgba(255,255,255,0.55)");
+    gradient.addColorStop(1, "rgba(255,255,255,0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 128, 128);
+    const material = this.halos.material as MeshBasicMaterial;
+    material.map = new CanvasTexture(canvas);
+    material.color.set(halo.color);
+    material.opacity = halo.opacity;
+    material.blending = AdditiveBlending;
+    this.halos.renderOrder = 11;
+    this.halos.frustumCulled = false;
+    this.scene.add(this.halos);
   }
 
-  /** Buildings holding events stay as they are and everything else fades; with none, nothing does. */
-  private markFaded() {
-    this.fade.uFocus.value = this.active.size ? 1 : 0;
-    for (const [geometry, range] of [[this.wallGeometry, "walls"], [this.roofGeometry, "roofs"]] as const) {
-      const fade = geometry.getAttribute("fade") as BufferAttribute;
-      this.buildings.forEach((building, index) => {
-        const [start, count] = building[range];
-        const value = this.active.has(index) ? 0 : FADE.buildings;
-        for (let v = start; v < start + count; v++) fade.setX(v, value);
-      });
-      fade.needsUpdate = true;
-    }
-  }
-
-  // ---------- event buildings ----------
-
-  private outline([width, lightness]: readonly [number, number]): LineSegments2 {
-    const material = new LineMaterial({ color: this.accent.clone().offsetHSL(0, 0, lightness), linewidth: width, alphaToCoverage: true });
-    const line = new LineSegments2(new LineSegmentsGeometry(), material);
-    line.renderOrder = 22;
-    line.frustumCulled = false;
-    line.visible = false;
-    this.scene.add(line);
-    return line;
-  }
-
-  /** The edge segments of a building: roof and footprint rings, and upright edges at its corners. */
-  private edges(index: number): number[] {
-    const building = this.buildings[index];
-    const ring = building.rings[0];
-    const cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
-    const out = ring.map(([x, z]) => {
-      const length = Math.hypot(x - cx, z - cz) || 1;
-      return [x + (x - cx) / length * OUTLINE_OFFSET_METRES, z + (z - cz) / length * OUTLINE_OFFSET_METRES] as const;
-    });
-    const top = building.height + 0.2, foot = Math.max(building.base, 0.2);
-    const segments: number[] = [];
-    for (let i = 0; i < out.length; i++) {
-      const a = out[i], b = out[(i + 1) % out.length], previous = out[(i - 1 + out.length) % out.length];
-      segments.push(a[0], top, a[1], b[0], top, b[1], a[0], foot, a[1], b[0], foot, b[1]);
-      const turn = Math.abs(Math.atan2(Math.sin(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(a[1] - previous[1], a[0] - previous[0])), Math.cos(Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(a[1] - previous[1], a[0] - previous[0]))));
-      if (turn > CORNER_RADIANS) segments.push(a[0], foot, a[1], a[0], top, a[1]);
-    }
-    return segments;
-  }
-
-  /** Redraws the event buildings' outlines (rest, hovered, picked) and the halo under them. */
-  private drawOutlines() {
-    const draw = (line: LineSegments2, indices: number[]) => {
-      const positions = indices.flatMap(index => this.edges(index));
-      line.visible = positions.length > 0;
-      if (!line.visible) return;
-      line.geometry.dispose();
-      line.geometry = new LineSegmentsGeometry().setPositions(positions);
-    };
-    const rest = [...this.active].filter(index => index !== this.hovered && index !== this.selected);
-    draw(this.outlines.rest, rest);
-    draw(this.outlines.hover, this.hovered >= 0 && this.hovered !== this.selected ? [this.hovered] : []);
-    draw(this.outlines.selected, this.selected >= 0 ? [this.selected] : []);
-    const halo = new Ground();
+  private drawHalos() {
+    if (!this.kit.halo) return;
+    const positions: number[] = [], uvs: number[] = [];
     for (const index of this.active) {
-      const ring = this.buildings[index].rings[0];
-      const cx = ring.reduce((sum, p) => sum + p[0], 0) / ring.length, cz = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
-      halo.polygon([ring.map(([x, z]) => {
-        const length = Math.hypot(x - cx, z - cz) || 1;
-        return [x + (x - cx) / length * HALO_METRES, z + (z - cz) / length * HALO_METRES] as WorldPoint;
-      })]);
+      const b = this.buildings[index];
+      const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, r = Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2 + HALO_METRES;
+      for (const [x, z, u, v] of [[cx - r, cz - r, 0, 0], [cx + r, cz - r, 1, 0], [cx + r, cz + r, 1, 1], [cx - r, cz - r, 0, 0], [cx + r, cz + r, 1, 1], [cx - r, cz + r, 0, 1]]) {
+        positions.push(x, 0.3, z);
+        uvs.push(u, v);
+      }
     }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
     this.halos.geometry.dispose();
-    this.halos.geometry = halo.mesh(this.halos.material as MeshBasicMaterial, 0).geometry;
+    this.halos.geometry = geometry;
     this.requestRender();
   }
 
@@ -738,7 +650,7 @@ export class CampusWorldScene {
 
   private applyShadows() {
     const size = QUALITY[this.quality].shadow;
-    const on = size > 0 && this.sun.intensity > 0.25;
+    const on = size > 0 && this.kit.shadow !== null;
     if (this.renderer.shadowMap.enabled !== on) {
       this.renderer.shadowMap.enabled = on;
       this.scene.traverse(object => { const material = (object as Mesh).material as Material | undefined; if (material) material.needsUpdate = true; });
@@ -765,7 +677,6 @@ export class CampusWorldScene {
     this.camera.aspect = this.width / this.height;
     // Narrow maps get a wider view so the campus still fits.
     this.camera.fov = this.width / this.height < 0.8 ? 52 : 40;
-    for (const line of Object.values(this.outlines)) (line.material as LineMaterial).resolution.set(this.width, this.height);
     this.applyViewOffset();
   }
 
@@ -927,8 +838,10 @@ export class CampusWorldScene {
 
   private setHovered(index: number) {
     if (index === this.hovered) return;
+    const previous = this.hovered;
     this.hovered = index;
-    this.drawOutlines();
+    if (previous >= 0) this.paint(previous);
+    if (index >= 0) this.paint(index);
     this.options.canvas.style.cursor = index >= 0 ? "pointer" : "";
     this.requestRender();
   }

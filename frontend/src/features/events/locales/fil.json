@@ -172,7 +172,11 @@
       "zoomIn": "Mag-zoom in",
       "zoomOut": "Mag-zoom out",
       "faceNorth": "Iharap sa hilaga",
-      "mapCredit": "© mga contributor ng OpenStreetMap"
+      "mapCredit": "© mga contributor ng OpenStreetMap",
+      "placeEvents": "{{count}} event",
+      "placeEvents_one": "{{count}} event",
+      "placeEvents_other": "{{count}} na event",
+      "sheetHandle": "Ipakita ang mas marami o mas kaunting event"
     },
     "highlights": {
       "fresh": "Bago sa Wat2Do",

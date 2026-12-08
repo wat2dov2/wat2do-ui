@@ -180,7 +180,12 @@
       "zoomIn": "Aproximar",
       "zoomOut": "Afastar",
       "faceNorth": "Apontar para o norte",
-      "mapCredit": "© colaboradores do OpenStreetMap"
+      "mapCredit": "© colaboradores do OpenStreetMap",
+      "placeEvents": "{{count}} evento",
+      "placeEvents_one": "{{count}} evento",
+      "placeEvents_many": "{{count}} eventos",
+      "placeEvents_other": "{{count}} eventos",
+      "sheetHandle": "Mostrar mais ou menos eventos"
     },
     "highlights": {
       "fresh": "Novidades no Wat2Do",

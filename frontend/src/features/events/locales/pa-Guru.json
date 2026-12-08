@@ -172,7 +172,11 @@
       "zoomIn": "ਜ਼ੂਮ ਇਨ",
       "zoomOut": "ਜ਼ੂਮ ਆਉਟ",
       "faceNorth": "ਉੱਤਰ ਵੱਲ ਮੋੜੋ",
-      "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ"
+      "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
+      "placeEvents": "{{count}} ਇਵੈਂਟ",
+      "placeEvents_one": "{{count}} ਇਵੈਂਟ",
+      "placeEvents_other": "{{count}} ਇਵੈਂਟ",
+      "sheetHandle": "ਵੱਧ ਜਾਂ ਘੱਟ ਇਵੈਂਟ ਦਿਖਾਓ"
     },
     "highlights": {
       "fresh": "Wat2Do 'ਤੇ ਨਵਾਂ",

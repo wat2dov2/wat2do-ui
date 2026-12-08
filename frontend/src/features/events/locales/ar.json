@@ -204,7 +204,15 @@
       "zoomIn": "تكبير",
       "zoomOut": "تصغير",
       "faceNorth": "توجيه نحو الشمال",
-      "mapCredit": "© المساهمون في OpenStreetMap"
+      "mapCredit": "© المساهمون في OpenStreetMap",
+      "placeEvents": "{{count}} فعالية",
+      "placeEvents_zero": "{{count}} فعالية",
+      "placeEvents_one": "{{count}} فعالية",
+      "placeEvents_two": "{{count}} فعاليتان",
+      "placeEvents_few": "{{count}} فعاليات",
+      "placeEvents_many": "{{count}} فعالية",
+      "placeEvents_other": "{{count}} فعالية",
+      "sheetHandle": "عرض فعاليات أكثر أو أقل"
     },
     "highlights": {
       "fresh": "جديد على Wat2Do",

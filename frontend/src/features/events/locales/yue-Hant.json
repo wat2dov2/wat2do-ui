@@ -164,7 +164,10 @@
       "zoomIn": "放大",
       "zoomOut": "縮小",
       "faceNorth": "面向北方",
-      "mapCredit": "© OpenStreetMap 貢獻者"
+      "mapCredit": "© OpenStreetMap 貢獻者",
+      "placeEvents": "{{count}} 個活動",
+      "placeEvents_other": "{{count}} 個活動",
+      "sheetHandle": "顯示更多或更少活動"
     },
     "highlights": {
       "fresh": "Wat2Do 新活動",

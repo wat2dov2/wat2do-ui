@@ -138,13 +138,14 @@ function PageHeader({
       // header sits flush with the top of the scroller: PageFrame drops its top padding for it
       // (a negative margin cannot do this, since a sticky box never rises above the scroller's padding),
       // so the header's own small top padding is all the room under the navigation.
-      // Overlaying the content, the backdrop ends 0.75rem above the filter bar and the content
-      // starts there: --listing-overlay-backdrop is the bar's row and the header's bottom padding
-      // plus that 0.75rem; --listing-overlay-rise adds the 0.5rem gap the page's Stack keeps below the header.
+      // Overlaying the content, the filter bar drops 0.875rem and the content starts 0.75rem above it, so
+      // it sits 0.875rem below the search and the bar floats 0.75rem inside it: --listing-overlay-backdrop
+      // is the bar's row, the header's bottom padding and that 0.75rem; --listing-overlay-rise adds the
+      // 0.5rem gap the page's Stack keeps below the header.
       data-overlays-content={overlaysContent || undefined}
       className={cn(
         variant === "listing" && "sticky top-0 z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
-        variant === "listing" && overlaysContent && "pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3",
+        variant === "listing" && overlaysContent && "pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",
         className,
       )}
       {...props}

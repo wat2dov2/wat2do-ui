@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
@@ -103,5 +103,80 @@ export function EventMapSelectionPanel({ heading, events, school, goingIds, mobi
       {close}
     </Stack>
     {list}
+  </aside>;
+}
+
+/** How far a drag must travel (px) to open or close the phone sheet instead of counting as a tap. */
+const SHEET_DRAG_PX = 24;
+
+/**
+ * The picked building's events on the 3D map: a card floating inside the map
+ * (its name, code and how many events, then the event list), or on phones a
+ * sheet inside the map that peeks with its header and first event and opens
+ * by tap or drag. It reports the space it covers so the map keeps the building clear of it.
+ */
+export function CampusPlaceCard({ title, code, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
+  title: string;
+  code: string;
+  events: Event[];
+  school: string;
+  goingIds: ReadonlySet<number>;
+  mobile: boolean;
+  onClose: () => void;
+  onEventClick: (event: Event) => void;
+  /** The pixels it covers: its width plus inset on the right (desktop), or its height plus inset at the bottom (phones). */
+  onCover: (cover: { right: number; bottom: number }) => void;
+}) {
+  const { t } = useTranslation();
+  const cardRef = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const drag = useRef<{ y: number; moved: number } | null>(null);
+  const coverRef = useRef(onCover);
+  useEffect(() => { coverRef.current = onCover; });
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const report = () => {
+      const box = card.getBoundingClientRect(), parent = card.offsetParent?.getBoundingClientRect();
+      if (!parent) return;
+      coverRef.current(mobile ? { right: 0, bottom: parent.bottom - box.top } : { right: parent.right - box.left, bottom: 0 });
+    };
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(card);
+    return () => {
+      observer.disconnect();
+      coverRef.current({ right: 0, bottom: 0 });
+    };
+  }, [mobile, events.length]);
+
+  const startDrag = (event: ReactPointerEvent) => {
+    drag.current = { y: event.clientY, moved: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: ReactPointerEvent) => {
+    if (drag.current) drag.current.moved = event.clientY - drag.current.y;
+  };
+  const endDrag = () => {
+    const moved = drag.current?.moved ?? 0;
+    drag.current = null;
+    if (Math.abs(moved) < SHEET_DRAG_PX) setExpanded(open => !open);
+    else setExpanded(moved < 0);
+  };
+
+  return <aside ref={cardRef} className="campus-place-card" data-mobile={mobile || undefined} data-expanded={expanded || undefined} aria-label={title}>
+    {mobile ? <button type="button" className="campus-place-card-handle" aria-label={t("events.views.sheetHandle")} aria-expanded={expanded}
+      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={() => { drag.current = null; }} /> : null}
+    <header className="campus-place-card-header">
+      <div>
+        <strong>{title}</strong>
+        <span>{`${code} · ${t("events.views.placeEvents", { count: events.length })}`}</span>
+      </div>
+      <Button variant="ghost" size="icon-sm" aria-label={t("common.close")} onClick={onClose}><X /></Button>
+    </header>
+    <div className="campus-place-card-list">
+      <EventMapSelectionList events={events} school={school} goingIds={goingIds} onEventClick={onEventClick} />
+    </div>
   </aside>;
 }

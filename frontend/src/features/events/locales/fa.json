@@ -172,7 +172,11 @@
       "zoomIn": "بزرگ‌نمایی",
       "zoomOut": "کوچک‌نمایی",
       "faceNorth": "رو به شمال",
-      "mapCredit": "© مشارکت‌کنندگان OpenStreetMap"
+      "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
+      "placeEvents": "{{count}} رویداد",
+      "placeEvents_one": "{{count}} رویداد",
+      "placeEvents_other": "{{count}} رویداد",
+      "sheetHandle": "نمایش رویدادهای بیشتر یا کمتر"
     },
     "highlights": {
       "fresh": "تازه در Wat2Do",

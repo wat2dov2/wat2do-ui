@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Minus, Navigation2, Plus } from "lucide-react";
-import { EventMapSelectionPanel, useGoingEventIds } from "@/features/events/components/EventMapSelection";
+import { CampusPlaceCard, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
 import { CampusWorldScene } from "@/features/events/lib/campusWorldScene";
+import type { WorldView } from "@/features/events/lib/campusWorldGeometry";
 import { controlBox } from "@/shared/config/controlBox";
 import { useMobileClickActivation } from "@/shared/hooks/useMouseDownPress";
 import { useDarkMode } from "@/shared/hooks/useDarkMode";
@@ -15,9 +16,6 @@ import "./campus-world-map.css";
 const ZOOM_STEP = 1.6;
 const NO_EVENTS: Event[] = [];
 const DEG = Math.PI / 180;
-/** The desktop panel's width (`.event-map-sheet`), and how much of the map a phone's sheet covers. */
-const PANEL_WIDTH_PX = 320;
-const SHEET_COVER = 0.55;
 
 
 function supportsWebGL2(): boolean {
@@ -48,7 +46,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const { t } = useTranslation();
   const mobile = useMobileClickActivation();
   const { isDarkMode } = useDarkMode();
-  const darkRef = useRef(isDarkMode);
+  // A theme switch makes the scene again in the new kit, where the last one stood.
+  const lastViewRef = useRef<WorldView | undefined>(undefined);
   const goingIds = useGoingEventIds();
   const { world, places, byPlace, failed } = useCampusWorld(school, events);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -59,12 +58,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const [sceneFailed, setSceneFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // The scene is lit for the site's theme: it starts in the current one (declared first, so the ref is
-  // current when the scene below is made) and follows every switch.
-  useEffect(() => {
-    darkRef.current = isDarkMode;
-    sceneRef.current?.setTheme(isDarkMode);
-  }, [isDarkMode]);
+  const [cover, setCover] = useState({ right: 0, bottom: 0 });
 
   // The scene lives as long as its world; every callback it holds goes through refs or setters.
   useEffect(() => {
@@ -81,7 +75,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         limits: { minDistance: settings.min_distance_metres, maxDistance: settings.max_distance_metres, maxTilt: settings.max_tilt_degrees * DEG },
         slowFrameMs: settings.slow_frame_ms,
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-        dark: darkRef.current,
+        dark: isDarkMode,
+        view: lastViewRef.current,
         onSelect: placeId => {
           setSelectedId(placeId);
           if (placeId) sceneRef.current?.select(placeId, true);
@@ -98,31 +93,28 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
     }
     sceneRef.current = scene;
     return () => {
+      lastViewRef.current = scene.currentView();
       sceneRef.current = null;
       scene.dispose();
     };
-  }, [world, places]);
+  }, [world, places, isDarkMode]);
 
   const selectedEvents = (selectedId && byPlace?.get(selectedId)) || NO_EVENTS;
   const selectedPlace = selectedId ? places?.get(selectedId) : undefined;
   const panelOpen = selectedEvents.length > 0;
 
-  // Only buildings holding events that pass the filters are tinted and tappable.
+  // These follow the scene too (isDarkMode makes a new one), after the effect above has made it.
+  // Only buildings holding events that pass the filters wear the event colours and are tappable.
   useEffect(() => {
     sceneRef.current?.setActivePlaces(byPlace?.keys() ?? []);
-  }, [byPlace, world]);
+  }, [byPlace, world, isDarkMode]);
   useEffect(() => {
     sceneRef.current?.select(panelOpen ? selectedId : null, false);
-  }, [panelOpen, selectedId]);
-  // The panel covers the map's right side, and the phone's sheet its lower half, so the picked place moves clear of them.
+  }, [panelOpen, selectedId, isDarkMode]);
+  // The place card covers part of the map, so the picked building moves clear of it.
   useEffect(() => {
-    const surface = surfaceRef.current;
-    if (!surface) return;
-    sceneRef.current?.setInset({
-      right: panelOpen && !mobile ? Math.min(PANEL_WIDTH_PX, surface.clientWidth * 0.85) : 0,
-      bottom: panelOpen && mobile ? surface.clientHeight * SHEET_COVER : 0,
-    });
-  }, [panelOpen, mobile]);
+    sceneRef.current?.setInset(panelOpen ? cover : { right: 0, bottom: 0 });
+  }, [panelOpen, cover, isDarkMode]);
   // Pins and labels are this component's elements; the scene moves them every frame.
   useEffect(() => {
     sceneRef.current?.refreshAnchors();
@@ -135,7 +127,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
     setSelectedId(placeId);
     sceneRef.current?.select(placeId, true);
   };
-  const heading = t("events.views.clusterAt", { count: selectedEvents.length, location: selectedPlace?.name ?? "" });
 
   return (
     <EventViewSurface variant="world" aria-label={t("events.views.map")}>
@@ -159,7 +150,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         <Button variant="outline" size="icon" aria-label={t("events.views.faceNorth")} onClick={() => sceneRef.current?.faceNorth()}><Navigation2 ref={compassRef} /></Button>
       </div>
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
-      <EventMapSelectionPanel heading={heading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} />
+      {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} code={selectedPlace.short} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} onCover={setCover} /> : null}
     </EventViewSurface>
   );
 }

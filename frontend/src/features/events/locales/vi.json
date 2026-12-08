@@ -164,7 +164,10 @@
       "zoomIn": "Phóng to",
       "zoomOut": "Thu nhỏ",
       "faceNorth": "Quay về hướng bắc",
-      "mapCredit": "© Những người đóng góp OpenStreetMap"
+      "mapCredit": "© Những người đóng góp OpenStreetMap",
+      "placeEvents": "{{count}} sự kiện",
+      "placeEvents_other": "{{count}} sự kiện",
+      "sheetHandle": "Hiện thêm hoặc bớt sự kiện"
     },
     "highlights": {
       "fresh": "Mới trên Wat2Do",

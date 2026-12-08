@@ -172,7 +172,11 @@
       "zoomIn": "ज़ूम इन",
       "zoomOut": "ज़ूम आउट",
       "faceNorth": "उत्तर की ओर करें",
-      "mapCredit": "© OpenStreetMap योगदानकर्ता"
+      "mapCredit": "© OpenStreetMap योगदानकर्ता",
+      "placeEvents": "{{count}} इवेंट",
+      "placeEvents_one": "{{count}} इवेंट",
+      "placeEvents_other": "{{count}} इवेंट",
+      "sheetHandle": "ज़्यादा या कम इवेंट दिखाएँ"
     },
     "highlights": {
       "fresh": "Wat2Do पर नया",

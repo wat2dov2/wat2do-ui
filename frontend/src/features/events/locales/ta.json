@@ -172,7 +172,11 @@
       "zoomIn": "பெரிதாக்கு",
       "zoomOut": "சிறிதாக்கு",
       "faceNorth": "வடக்கு நோக்கித் திருப்பு",
-      "mapCredit": "© OpenStreetMap பங்களிப்பாளர்கள்"
+      "mapCredit": "© OpenStreetMap பங்களிப்பாளர்கள்",
+      "placeEvents": "{{count}} நிகழ்வு",
+      "placeEvents_one": "{{count}} நிகழ்வு",
+      "placeEvents_other": "{{count}} நிகழ்வுகள்",
+      "sheetHandle": "கூடுதல் அல்லது குறைவான நிகழ்வுகளைக் காட்டு"
     },
     "highlights": {
       "fresh": "Wat2Do-வில் புதியவை",
