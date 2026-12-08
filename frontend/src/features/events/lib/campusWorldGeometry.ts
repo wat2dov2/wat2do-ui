@@ -70,3 +70,24 @@ export function clampView(view: WorldView, limits: WorldViewLimits): WorldView {
     heading: view.heading,
   };
 }
+
+/** How much of a map floating things cover, in pixels: a band over its top, a panel on its right, a sheet at its bottom. */
+export interface MapCover {
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * The camera view offset (three.js `setViewOffset`) that centres a width x height
+ * map's view on the part the cover leaves clear: a frame larger by the difference,
+ * cut from the side that moves the centre away from the cover. Null when the cover
+ * is even (or none), or leaves nothing clear.
+ */
+export function clearViewOffset(width: number, height: number, cover: MapCover): { fullWidth: number; fullHeight: number; x: number; y: number } | null {
+  const right = cover.right < width ? cover.right : 0;
+  // Positive moves the centre down (a band over the top), negative up (a sheet at the bottom).
+  const down = cover.top + cover.bottom < height ? cover.top - cover.bottom : 0;
+  if (!right && !down) return null;
+  return { fullWidth: width + right, fullHeight: height + Math.abs(down), x: right, y: Math.max(0, -down) };
+}
