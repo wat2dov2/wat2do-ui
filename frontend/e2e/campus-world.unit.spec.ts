@@ -4,7 +4,7 @@ import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
 import { campusPlaces, matchPlaceByText, placeAtPoint, placeEvents, type CampusPlaceAlias, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
-import { clampView, projectToWorld, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
+import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { aliases as uwaterlooAliases } from "../src/features/events/lib/campusWorlds/uwaterloo";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
 
@@ -96,6 +96,23 @@ test("the camera stays over the campus, within its zoom and tilt, whatever it is
   expect(clampView({ x: -2000, z: 2000, distance: 99999, tilt: -1, heading: -1 }, limits)).toEqual({ x: -1658, z: 1306, distance: 3200, tilt: 0.02, heading: -1 });
   const inside = { x: 12, z: -40, distance: 800, tilt: 0.9, heading: 0.3 };
   expect(clampView(inside, limits)).toEqual(inside);
+});
+
+test("the camera centres on the part of the map the filter bar, the place card and the sheet leave clear", () => {
+  // Where the camera's target lands on a 1000 x 600 map.
+  const centre = (cover: MapCover) => {
+    const offset = clearViewOffset(1000, 600, cover);
+    return offset ? [offset.fullWidth / 2 - offset.x, offset.fullHeight / 2 - offset.y] : [500, 300];
+  };
+  expect(clearViewOffset(1000, 600, { top: 0, right: 0, bottom: 0 })).toBeNull();
+  // Below the filter bar's 56 px band.
+  expect(centre({ top: 56, right: 0, bottom: 0 })).toEqual([500, 328]);
+  // Left of a 360 px card, below the band.
+  expect(centre({ top: 56, right: 360, bottom: 0 })).toEqual([320, 328]);
+  // Between the band and a 170 px sheet.
+  expect(centre({ top: 56, right: 0, bottom: 170 })).toEqual([500, 243]);
+  // A sheet open over everything below the band leaves nothing to centre on, so the view stays put.
+  expect(centre({ top: 56, right: 0, bottom: 560 })).toEqual([500, 300]);
 });
 
 test("every uwaterloo alias names a place its committed world has", () => {

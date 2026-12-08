@@ -13,7 +13,7 @@ interface FilterBarProps {
   "data-testid"?: string;
 }
 
-/** The sticky listing header a filter bar sits in, which pins at the top of the page's scroller. */
+/** The listing header a filter bar sits in; a sticky one pins at the top of the page's scroller. */
 const LISTING_HEADER_SELECTOR = '[data-slot="page-header"]';
 
 /**

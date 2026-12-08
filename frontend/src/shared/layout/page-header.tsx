@@ -34,7 +34,8 @@ type PageHeaderProps = Omit<React.ComponentProps<"header">, "title"> & {
    * A listing header whose last row (the filter bar) floats over the content
    * below: the backdrop stops above that row, the content rises under it, the
    * row keeps clear of the content's rounded edges, and only the header's own
-   * controls take pointer input.
+   * controls take pointer input. It scrolls with that content instead of
+   * sticking, so the bar always covers the same top band of it.
    */
   overlaysContent?: boolean
 }
@@ -142,10 +143,13 @@ function PageHeader({
       // it sits 0.875rem below the search and the bar floats 0.75rem inside it: --listing-overlay-backdrop
       // is the bar's row, the header's bottom padding and that 0.75rem; --listing-overlay-rise adds the
       // 0.5rem gap the page's Stack keeps below the header.
+      // A sticky header would let the content scroll on under the bar (and its
+      // backdrop), so one that overlays content scrolls with it.
       data-overlays-content={overlaysContent || undefined}
       className={cn(
-        variant === "listing" && "sticky top-0 z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
-        variant === "listing" && overlaysContent && "pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",
+        variant === "listing" && "z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
+        variant === "listing" && !overlaysContent && "sticky top-0",
+        variant === "listing" && overlaysContent && "relative pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",
         className,
       )}
       {...props}

@@ -113,7 +113,8 @@ const SHEET_DRAG_PX = 24;
  * The picked building's events on the 3D map: a card floating inside the map
  * (its name, code and how many events, then the event list), or on phones a
  * sheet inside the map that peeks with its header and first event and opens
- * by tap or drag. It reports the space it covers so the map keeps the building clear of it.
+ * by tap or drag. It reports the space it covers so the map keeps the building clear of it,
+ * and the page's back-to-top button, which floats over the same corner, steps aside while it shows.
  */
 export function CampusPlaceCard({ title, code, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
   title: string;
@@ -165,7 +166,7 @@ export function CampusPlaceCard({ title, code, events, school, goingIds, mobile,
     else setExpanded(moved < 0);
   };
 
-  return <aside ref={cardRef} className="campus-place-card" data-mobile={mobile || undefined} data-expanded={expanded || undefined} aria-label={title}>
+  return <aside ref={cardRef} className="campus-place-card" data-mobile={mobile || undefined} data-expanded={expanded || undefined} data-hides-back-to-top aria-label={title}>
     {mobile ? <button type="button" className="campus-place-card-handle" aria-label={t("events.views.sheetHandle")} aria-expanded={expanded}
       onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={() => { drag.current = null; }} /> : null}
     <header className="campus-place-card-header">

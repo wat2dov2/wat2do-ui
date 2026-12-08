@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Minus, Navigation2, Plus } from "lucide-react";
 import { CampusPlaceCard, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
@@ -13,7 +12,6 @@ import { Button } from "@/shared/ui/button";
 import type { Event } from "@/shared/types";
 import "./campus-world-map.css";
 
-const ZOOM_STEP = 1.6;
 const NO_EVENTS: Event[] = [];
 const DEG = Math.PI / 180;
 
@@ -53,7 +51,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
-  const compassRef = useRef<SVGSVGElement>(null);
   const sceneRef = useRef<CampusWorldScene | null>(null);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -80,9 +77,6 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         onSelect: placeId => {
           setSelectedId(placeId);
           if (placeId) sceneRef.current?.select(placeId, true);
-        },
-        onHeading: heading => {
-          if (compassRef.current) compassRef.current.style.transform = `rotate(${heading}rad)`;
         },
         onContextLost: () => setSceneFailed(true),
       });
@@ -133,24 +127,26 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
       <div ref={surfaceRef} className="campus-world">
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
-          {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar. */}
+          {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar.
+              Pressing a name picks its building at once, so the press never reaches the map to pan it;
+              a key press on a focused name clicks it. */}
           {[...(byPlace ?? [])].map(([placeId, placed]) => {
             const place = places.get(placeId);
             if (!place) return null;
-            return <Button key={placeId} activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={placeId} hidden aria-label={t("events.views.clusterAt", { count: placed.length, location: place.name })} onClick={() => selectPlace(placeId)}>
+            return <Button key={placeId} activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={placeId} hidden aria-label={t("events.views.clusterAt", { count: placed.length, location: place.name })}
+              onPointerDown={event => {
+                event.stopPropagation();
+                if (event.button === 0) selectPlace(placeId);
+              }}
+              onClick={event => { if (event.detail === 0) selectPlace(placeId); }}>
               <span data-detail="near">{`${place.title} (${placed.length})`}</span>
               <span data-detail="far">{`${place.short} (${placed.length})`}</span>
             </Button>;
           })}
         </div>
       </div>
-      <div className="campus-world-controls">
-        <Button variant="outline" size="icon" aria-label={t("events.views.zoomIn")} onClick={() => sceneRef.current?.zoom(ZOOM_STEP)}><Plus /></Button>
-        <Button variant="outline" size="icon" aria-label={t("events.views.zoomOut")} onClick={() => sceneRef.current?.zoom(1 / ZOOM_STEP)}><Minus /></Button>
-        <Button variant="outline" size="icon" aria-label={t("events.views.faceNorth")} onClick={() => sceneRef.current?.faceNorth()}><Navigation2 ref={compassRef} /></Button>
-      </div>
-      <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
       {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} code={selectedPlace.short} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} onCover={setCover} /> : null}
+      <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
     </EventViewSurface>
   );
 }

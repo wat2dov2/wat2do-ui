@@ -34,13 +34,16 @@ import {
   type Ray,
 } from "three";
 import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
-import { clampView, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
+import { clampView, clearViewOffset, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
 
 export interface CampusWorldSceneOptions {
   canvas: HTMLCanvasElement;
   /** The element the scene fills; it gets the sky colours as `--campus-sky-top` and `--campus-sky-horizon`. */
   surface: HTMLElement;
-  /** Holds the pins, each marked `data-campus-anchor="<place id>"`; the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`. */
+  /**
+   * Holds the pins, each marked `data-campus-anchor="<place id>"`; the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`.
+   * It covers the part of the surface clear of what floats over its top (the page's filter bar): its top is where pins may reach and where the camera centres from.
+   */
   overlay: HTMLElement;
   world: CampusWorldAsset;
   places: Map<string, CampusPlace>;
@@ -54,8 +57,6 @@ export interface CampusWorldSceneOptions {
   view?: WorldView;
   /** A tap on a building with events (its place id), or on anything else (null). */
   onSelect: (placeId: string | null) => void;
-  /** The camera's heading, for the compass (radians, 0 faces north). */
-  onHeading: (heading: number) => void;
   /** The browser took the WebGL context away for good. */
   onContextLost: () => void;
 }
@@ -135,8 +136,15 @@ const HALO_METRES = 30;
 const FOLLOW = { dragging: 0.1, settling: 0.35, flying: 0.5 } as const;
 /** A flick's speed carries the goal on for this long after release. */
 const FLICK_SECONDS = 0.3;
-/** Wheel and trackpad zoom: the distance scales by e^(delta × this) per pixel of scroll (pinch-to-zoom sends larger steps). */
-const WHEEL_ZOOM = 0.0022, PINCH_WHEEL_ZOOM = 0.01;
+/** A drag moves the map this share of the way the pointer goes (Tony, 2026-12-08: one to one felt too fast). */
+const PAN_SPEED = 0.5;
+/**
+ * Each wheel or trackpad scroll event zooms the camera by this ratio from where it is now, so a long or fast
+ * scroll keeps the pace of its first tick (Tony, 2026-12-08: it used to pick up pace).
+ */
+const WHEEL_STEP = Math.log(1.25);
+/** A trackpad pinch (Ctrl + wheel) follows the fingers: the distance scales by e^(delta × this) per pixel. */
+const PINCH_WHEEL_ZOOM = 0.01;
 /** Wall colour at the foot of a building, against its top: a soft contact shadow. */
 const ROAD_WIDTH = [15, 12, 9, 5.2, 2.6, 5.5];
 const ROAD_ORDER = [10, 9, 8, 7, 7.5, 5];
@@ -272,7 +280,11 @@ export class CampusWorldScene {
   private inset = { right: 0, bottom: 0 };
   private width = 1;
   private height = 1;
+  /** How far down the surface the overlay starts: the band under the floating filter bar. */
+  private top = 0;
   private anchors: HTMLElement[] = [];
+  /** A pin's height (they are all one line of the same text), measured once one shows. */
+  private pinHeight = 0;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private gesture: Gesture | null = null;
   private press: { x: number; y: number; t: number; id: number; moved: boolean } | null = null;
@@ -352,9 +364,6 @@ export class CampusWorldScene {
     }
     this.requestRender();
   }
-
-  faceNorth() { this.flyTo({ heading: 0 }); }
-  zoom(factor: number) { this.flyTo({ distance: this.goal.distance / factor }); }
 
   /** Keeps the campus centre clear of a panel over the map's right side, or a sheet over its bottom, this many pixels deep. */
   setInset(inset: { right: number; bottom: number }) {
@@ -637,7 +646,6 @@ export class CampusWorldScene {
     Object.assign(shadowCamera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 9000 });
     shadowCamera.updateProjectionMatrix();
     this.placeSun();
-    this.options.onHeading(heading);
   }
 
   private placeSun() {
@@ -673,6 +681,7 @@ export class CampusWorldScene {
   private resize() {
     this.width = Math.max(1, this.options.surface.clientWidth);
     this.height = Math.max(1, this.options.surface.clientHeight);
+    this.top = this.options.overlay.offsetTop;
     this.setQuality(this.quality);
     this.camera.aspect = this.width / this.height;
     // Narrow maps get a wider view so the campus still fits.
@@ -680,10 +689,10 @@ export class CampusWorldScene {
     this.applyViewOffset();
   }
 
+  /** Centres the camera on what is left of the surface between the filter bar's band, a panel on the right and a sheet at the bottom. */
   private applyViewOffset() {
-    const right = this.inset.right < this.width ? this.inset.right : 0;
-    const bottom = this.inset.bottom < this.height ? this.inset.bottom : 0;
-    if (right || bottom) this.camera.setViewOffset(this.width + right, this.height + bottom, right, bottom, this.width, this.height);
+    const offset = clearViewOffset(this.width, this.height, { top: this.top, ...this.inset });
+    if (offset) this.camera.setViewOffset(offset.fullWidth, offset.fullHeight, offset.x, offset.y, this.width, this.height);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
     this.requestRender();
@@ -753,21 +762,24 @@ export class CampusWorldScene {
     return { x: (point.x + 1) / 2 * this.width, y: (1 - point.y) / 2 * this.height, visible: point.z < 1 && point.z > -1 };
   }
 
-  /** Moves every pin over its place and shows the labels that fit between them. */
+  /** Moves every pin over its place, in the overlay's coordinates, and hides those that would reach under the filter bar. */
   private placeAnchors() {
     // Up close a pin names its building in full; further out, by its short code.
     const detail = this.view.distance < FULL_NAME_DISTANCE ? "near" : "far";
     if (this.options.overlay.dataset.detail !== detail) this.options.overlay.dataset.detail = detail;
+    this.pinHeight ||= this.anchors.find(element => !element.hidden)?.offsetHeight ?? 0;
     for (const element of this.anchors) {
       const place = this.options.places.get(element.dataset.campusAnchor ?? "");
       if (!place) continue;
       const screen = this.project(place.x, place.top + 2, place.z);
-      const onScreen = screen.visible && screen.x > -80 && screen.x < this.width + 80 && screen.y > -40 && screen.y < this.height + 40;
+      // A pin stands on its point, so it shows while all of it is below the band.
+      const y = screen.y - this.top;
+      const onScreen = screen.visible && screen.x > -80 && screen.x < this.width + 80 && y >= this.pinHeight && screen.y < this.height + 40;
       element.hidden = !onScreen;
       if (!onScreen) continue;
       const selected = this.selectedPlace === place.id;
       element.dataset.selected = selected ? "true" : "false";
-      element.style.transform = `translate(${screen.x}px, ${screen.y}px) translate(-50%, -100%)`;
+      element.style.transform = `translate3d(${screen.x}px, ${y}px, 0) translate(-50%, -100%)`;
       const distance = this.camera.position.distanceTo(this.projected.set(place.x, place.top, place.z));
       element.style.zIndex = selected ? "1000" : String(Math.round(999 - distance / 10));
     }
@@ -904,7 +916,7 @@ export class CampusWorldScene {
       const before = this.groundAt(gesture.last.x, gesture.last.y), after = this.groundAt(current.x, current.y);
       gesture.last = current;
       if (before && after) {
-        let dx = before.x - after.x, dz = before.z - after.z;
+        let dx = (before.x - after.x) * PAN_SPEED, dz = (before.z - after.z) * PAN_SPEED;
         const length = Math.hypot(dx, dz), most = this.view.distance * 0.5;
         if (length > most) { dx *= most / length; dz *= most / length; }
         this.setGoal({ x: this.goal.x + dx, z: this.goal.z + dz }, FOLLOW.dragging);
@@ -990,12 +1002,23 @@ export class CampusWorldScene {
     });
   }
 
-  /** The wheel and trackpad scroll zoom toward the pointer; a trackpad pinch (Ctrl + wheel) zooms faster. */
+  /**
+   * The wheel and trackpad scroll zoom toward the pointer one even step per event, taken from where the camera
+   * is, never from a goal earlier events already moved, so steps do not pile up ahead of it and speed it up.
+   * A trackpad pinch (Ctrl + wheel) follows the fingers instead.
+   */
   private wheel(event: WheelEvent) {
     event.preventDefault();
-    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
-    const ratio = Math.exp(clamp(delta, -200, 200) * (event.ctrlKey ? PINCH_WHEEL_ZOOM : WHEEL_ZOOM));
-    this.setGoal(this.zoomedToward(this.goal, ratio, this.groundAt(event.clientX, event.clientY)), FOLLOW.settling);
+    const anchor = this.groundAt(event.clientX, event.clientY);
+    if (event.ctrlKey) {
+      const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
+      this.setGoal(this.zoomedToward(this.goal, Math.exp(clamp(delta, -200, 200) * PINCH_WHEEL_ZOOM), anchor), FOLLOW.settling);
+      return;
+    }
+    // A sideways swipe is not a zoom.
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const { x, z, distance } = this.view;
+    this.setGoal(this.zoomedToward({ ...this.goal, x, z, distance }, Math.exp(Math.sign(event.deltaY) * WHEEL_STEP), anchor), FOLLOW.settling);
   }
 
   /** `view` with its distance scaled by `ratio`, moved so the ground point `anchor` stays under the same spot on screen. */

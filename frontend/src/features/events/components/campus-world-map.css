@@ -26,9 +26,10 @@
 .campus-world-canvas:focus-visible {
   box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
 }
+/* Pins live below the band the floating filter bar covers, so none slides under it. */
 .campus-world-overlay {
   position: absolute;
-  inset: 0;
+  inset: var(--event-view-inset-top, 0) 0 0;
   pointer-events: none;
 }
 /* A building with events is named by bare text over the map, outlined in the
@@ -53,6 +54,11 @@
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
+  /* A press picks the building: it never scrolls the page or selects the text. */
+  touch-action: none;
+  user-select: none;
+  /* The scene moves each name over its building every frame; an eased move would trail the map. */
+  transition: none;
   will-change: transform;
 }
 .campus-world-pin[data-slot="button"]:is(:hover, :focus-visible) {
@@ -76,27 +82,11 @@
 .campus-world-pin[data-selected="true"] > [data-detail="far"] {
   display: none;
 }
-/* Zoom and compass sit on the left, below the filter bar, clear of the place card on the right and the sheet below. */
-.campus-world-controls {
-  position: absolute;
-  top: var(--event-view-inset-top, 0.75rem);
-  left: 0.75rem;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-.campus-world-controls > [data-slot="button"] {
-  background: var(--background);
-  box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.45);
-}
-.campus-world-controls svg {
-  transition: transform 120ms linear;
-}
+/* The credit sits bottom left, clear of the place card and the page's back-to-top button on the right. */
 .campus-world-credit {
   position: absolute;
-  right: 0.5rem;
   bottom: 0.375rem;
+  left: 0.5rem;
   z-index: 2;
   padding: 0 0.375rem;
   border-radius: 0.25rem;
@@ -105,10 +95,9 @@
   font-size: 0.625rem;
   line-height: 1rem;
 }
-@media (prefers-reduced-motion: reduce) {
-  .campus-world-controls svg {
-    transition: none;
-  }
+/* The phone sheet runs along the map's bottom edge, over where the credit sits. */
+.campus-place-card[data-mobile] ~ .campus-world-credit {
+  display: none;
 }
 .dark .campus-world {
   --campus-label: #dde3ff;
@@ -127,9 +116,8 @@
   max-height: calc(100% - var(--event-view-inset-top, 0.75rem) - 0.75rem);
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  /* Opaque, so no pin shows through it. */
+  background: var(--surface);
   color: var(--foreground);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
