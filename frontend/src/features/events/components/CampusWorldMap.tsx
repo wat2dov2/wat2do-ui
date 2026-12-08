@@ -13,6 +13,7 @@ import type { Event } from "@/shared/types";
 import "./campus-world-map.css";
 
 const NO_EVENTS: Event[] = [];
+const NO_COVER = { right: 0, bottom: 0 };
 const DEG = Math.PI / 180;
 
 
@@ -46,6 +47,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const { isDarkMode } = useDarkMode();
   // A theme switch makes the scene again in the new kit, where the last one stood.
   const lastViewRef = useRef<WorldView | undefined>(undefined);
+  // And clear of the place card the last one was, so the view does not glide back over to it.
+  const insetRef = useRef(NO_COVER);
   const goingIds = useGoingEventIds();
   const { world, places, byPlace, failed } = useCampusWorld(school, events);
   const surfaceRef = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const [sceneFailed, setSceneFailed] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const [cover, setCover] = useState({ right: 0, bottom: 0 });
+  const [cover, setCover] = useState(NO_COVER);
 
   // The scene lives as long as its world; every callback it holds goes through refs or setters.
   useEffect(() => {
@@ -74,6 +77,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
         dark: isDarkMode,
         view: lastViewRef.current,
+        inset: insetRef.current,
         onSelect: placeId => {
           setSelectedId(placeId);
           if (placeId) sceneRef.current?.select(placeId, true);
@@ -107,7 +111,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   }, [panelOpen, selectedId, isDarkMode]);
   // The place card covers part of the map, so the picked building moves clear of it.
   useEffect(() => {
-    sceneRef.current?.setInset(panelOpen ? cover : { right: 0, bottom: 0 });
+    insetRef.current = panelOpen ? cover : NO_COVER;
+    sceneRef.current?.setInset(insetRef.current);
   }, [panelOpen, cover, isDarkMode]);
   // Pins and labels are this component's elements; the scene moves them every frame.
   useEffect(() => {

@@ -55,6 +55,8 @@ export interface CampusWorldSceneOptions {
   dark: boolean;
   /** Where the camera starts (a theme switch makes the scene again where the last one stood). */
   view?: WorldView;
+  /** The panel or sheet cover it starts centred clear of (see `setInset`). */
+  inset?: { right: number; bottom: number };
   /** A tap on a building with events (its place id), or on anything else (null). */
   onSelect: (placeId: string | null) => void;
   /** The browser took the WebGL context away for good. */
@@ -277,7 +279,10 @@ export class CampusWorldScene {
   private hovered = -1;
   private selected = -1;
   private selectedPlace: string | null = null;
+  /** The panel or sheet cover the view is centred clear of: `inset` eases toward `insetGoal` with the camera. */
   private inset = { right: 0, bottom: 0 };
+  private insetGoal = { right: 0, bottom: 0 };
+  private readonly insetVelocity = { right: 0, bottom: 0 };
   private width = 1;
   private height = 1;
   /** How far down the surface the overlay starts: the band under the floating filter bar. */
@@ -302,6 +307,8 @@ export class CampusWorldScene {
     this.limits = { ...options.limits, box: world.box };
     this.view = clampView(options.view ?? { x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
     this.goal = { ...this.view };
+    if (options.inset) this.inset = { ...options.inset };
+    this.insetGoal = { ...this.inset };
     const coarse = matchMedia("(pointer: coarse)").matches;
     this.quality = coarse ? "medium" : "high";
     const pixelRatio = window.devicePixelRatio || 1;
@@ -365,10 +372,19 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  /** Keeps the campus centre clear of a panel over the map's right side, or a sheet over its bottom, this many pixels deep. */
+  /**
+   * Keeps the campus centre clear of a panel over the map's right side, or a sheet over its bottom, this many pixels deep.
+   * The centre glides there with the camera (at once with reduced motion): the first pick's card reports its size a
+   * frame or two into the flight, and moving the view's centre at once jerked the whole map sideways.
+   */
   setInset(inset: { right: number; bottom: number }) {
-    this.inset = inset;
-    this.applyViewOffset();
+    this.insetGoal = { ...inset };
+    if (this.options.reducedMotion) {
+      this.inset = { ...inset };
+      this.insetVelocity.right = this.insetVelocity.bottom = 0;
+      this.applyViewOffset();
+    }
+    this.requestRender();
   }
 
   /** Reads the overlay's pins and labels again after they changed. */
@@ -687,6 +703,7 @@ export class CampusWorldScene {
     // Narrow maps get a wider view so the campus still fits.
     this.camera.fov = this.width / this.height < 0.8 ? 52 : 40;
     this.applyViewOffset();
+    this.requestRender();
   }
 
   /** Centres the camera on what is left of the surface between the filter bar's band, a panel on the right and a sheet at the bottom. */
@@ -695,7 +712,6 @@ export class CampusWorldScene {
     if (offset) this.camera.setViewOffset(offset.fullWidth, offset.fullHeight, offset.x, offset.y, this.width, this.height);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
-    this.requestRender();
   }
 
   /** Sets where the camera goes; it follows smoothly (at once with reduced motion). */
@@ -728,6 +744,13 @@ export class CampusWorldScene {
     this.velocity.distance = logVelocity;
     if (Math.abs(Math.log(this.goal.distance) - logDistance) > 0.0005) moving = true;
     if (!moving) this.view = { ...this.goal };
+    const { right, bottom } = this.inset;
+    for (const side of ["right", "bottom"] as const) {
+      [this.inset[side], this.insetVelocity[side]] = smoothDamp(this.inset[side], this.insetGoal[side], this.insetVelocity[side], this.followTime, dt);
+      if (Math.abs(this.insetGoal[side] - this.inset[side]) > 0.05) moving = true;
+      else [this.inset[side], this.insetVelocity[side]] = [this.insetGoal[side], 0];
+    }
+    if (this.inset.right !== right || this.inset.bottom !== bottom) this.applyViewOffset();
     return moving;
   }
 
