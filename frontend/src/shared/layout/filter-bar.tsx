@@ -32,12 +32,19 @@ function restingOffset(element: HTMLElement, root: HTMLElement): number {
  * Brings a new search or filter's results into view: the scroller moves to
  * where the header pins, so the results start right under it. It never goes to
  * the top of the page, so whatever sits above the header (a page's highlights)
- * stays where it was, a scroll up away.
+ * stays where it was, a scroll up away. A bar floating over its results (the 3D
+ * map) already shows them while it is on screen, so then the page stays put
+ * instead of jolting the map under it.
  */
 function showNewResults(bar: HTMLElement) {
   const root = bar.closest<HTMLElement>(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
   if (!root) return;
-  root.scrollTo({ top: restingOffset(bar.closest<HTMLElement>(LISTING_HEADER_SELECTOR) ?? bar, root), behavior: "instant" });
+  const header = bar.closest<HTMLElement>(LISTING_HEADER_SELECTOR);
+  if (header?.matches("[data-overlays-content]")) {
+    const shown = bar.getBoundingClientRect(), page = root.getBoundingClientRect();
+    if (shown.top >= page.top && shown.bottom <= page.bottom) return;
+  }
+  root.scrollTo({ top: restingOffset(header ?? bar, root), behavior: "instant" });
 }
 
 const subscribeToHydration = () => () => {};

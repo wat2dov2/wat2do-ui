@@ -35,7 +35,7 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
       return selection;
     }
     if (id === "react") return {
-      useMemo: (fn: () => unknown) => fn(), useCallback: (fn: unknown) => fn,
+      memo: (component: unknown) => component, useMemo: (fn: () => unknown) => fn(), useCallback: (fn: unknown) => fn,
       useRef: (initial: unknown) => { const index = refIndex++; return refs[index] ?? (refs[index] = { current: initial }); },
       useState: (initial: unknown) => { const index = stateIndex++; if (!(index in states)) states[index] = initial; return [states[index], (value: unknown) => { states[index] = value; }]; },
       useEffect: (fn: () => void) => fn(),

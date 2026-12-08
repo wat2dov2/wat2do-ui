@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
@@ -22,13 +22,17 @@ export function useGoingEventIds(): ReadonlySet<number> {
   return useMemo(() => new Set(goingSelections.map(selection => selection.event_id)), [goingSelections]);
 }
 
-function EventMapPoster({ event, isGoing }: { event: Event; isGoing: boolean }) {
+/**
+ * An event's poster on a map: on a marker it loads at once; in a place's list (`loading` "lazy") it loads and
+ * decodes in the background, so a card opening mid-flight never stalls the map while its posters decode.
+ */
+function EventMapPoster({ event, isGoing, loading = "eager" }: { event: Event; isGoing: boolean; loading?: "eager" | "lazy" }) {
   const live = isEventHappeningNow(event);
   const poster = event.source_image_url;
   const logo = event.club_logo_url;
   return <span className={live ? "event-map-poster animate-pulse-live" : "event-map-poster"} data-status={getEventImageStatus(event, isGoing)} data-featured={event.featured || undefined} data-live={live || undefined}>
     {/* Markers are 64 px, so a poster or club logo shows its stored thumbnail. */}
-    <LazyImage src={poster ? posterThumbnailUrl(poster) : logo && logoThumbnailUrl(logo)} fallbackSrc={poster ?? logo} alt="" width={64} height={64} loading="eager" />
+    <LazyImage src={poster ? posterThumbnailUrl(poster) : logo && logoThumbnailUrl(logo)} fallbackSrc={poster ?? logo} alt="" width={64} height={64} loading={loading} />
   </span>;
 }
 
@@ -51,7 +55,7 @@ function EventMapSelectionList({ events, school, goingIds, onEventClick }: { eve
   const timezone = getSchoolTimezone(school);
   return <Stack gap={2}>
     {events.map(event => <Button key={event.id} variant="ghost" className="event-map-row" onClick={() => onEventClick(event)}>
-      <EventMapPoster event={event} isGoing={goingIds.has(event.id)} />
+      <EventMapPoster event={event} isGoing={goingIds.has(event.id)} loading="lazy" />
       <span className="event-map-row-copy">
         <strong>{event.title}</strong>
         <span>{`${formatCardDate(event, timezone, i18n.language)}, ${formatCardTime(event, timezone, i18n.language)}`}</span>
@@ -115,8 +119,9 @@ const SHEET_DRAG_PX = 24;
  * sheet inside the map that peeks with its header and first event and opens
  * by tap or drag. It reports the space it covers so the map keeps the building clear of it,
  * and the page's back-to-top button, which floats over the same corner, steps aside while it shows.
+ * Memoised, so a filter change that leaves its events as they are does not redraw it.
  */
-export function CampusPlaceCard({ title, code, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
+export const CampusPlaceCard = memo(function CampusPlaceCard({ title, code, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
   title: string;
   code: string;
   events: Event[];
@@ -180,4 +185,4 @@ export function CampusPlaceCard({ title, code, events, school, goingIds, mobile,
       <EventMapSelectionList events={events} school={school} goingIds={goingIds} onEventClick={onEventClick} />
     </div>
   </aside>;
-}
+});

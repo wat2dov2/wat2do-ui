@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
-import { campusPlaces, matchPlaceByText, placeAtPoint, placeEvents, type CampusPlaceAlias, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
+import { campusPlaces, placeAtPoint, placeMatcher, placeEvents, type CampusPlaceAlias, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
 import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { aliases as uwaterlooAliases } from "../src/features/events/lib/campusWorlds/uwaterloo";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
@@ -40,18 +40,18 @@ function event(id: number, location: string | null, extra: Partial<Event> = {}):
 }
 
 test("a location names its building by code (as its own word, in capitals) or by any spelling of its name", () => {
-  const known: CampusPlaceAlias[] = [...ALIASES, ["DC", "DC"], ["MC", "MC"], ["SLC", "SLC"]];
-  expect(matchPlaceByText("DC 1351", known)).toBe("DC");
-  expect(matchPlaceByText("MC-4020", known)).toBe("MC");
-  expect(matchPlaceByText("davis centre, room 1302", known)).toBe("DC");
-  expect(matchPlaceByText("The Bomber (SLC)", known)).toBe("SLC");
+  const placeNamedIn = placeMatcher([...ALIASES, ["DC", "DC"], ["MC", "MC"], ["SLC", "SLC"]]);
+  expect(placeNamedIn("DC 1351")).toBe("DC");
+  expect(placeNamedIn("MC-4020")).toBe("MC");
+  expect(placeNamedIn("davis centre, room 1302")).toBe("DC");
+  expect(placeNamedIn("The Bomber (SLC)")).toBe("SLC");
   // A code inside a word, or in lower case, is not the building.
-  expect(matchPlaceByText("DCX Lounge", known)).toBeNull();
-  expect(matchPlaceByText("ADC room", known)).toBeNull();
-  expect(matchPlaceByText("dc library", known)).toBeNull();
+  expect(placeNamedIn("DCX Lounge")).toBeNull();
+  expect(placeNamedIn("ADC room")).toBeNull();
+  expect(placeNamedIn("dc library")).toBeNull();
   // The place named first wins: "MC" comes before "DC".
-  expect(matchPlaceByText("MC 2017, then DC", known)).toBe("MC");
-  expect(matchPlaceByText("Online", known)).toBeNull();
+  expect(placeNamedIn("MC 2017, then DC")).toBe("MC");
+  expect(placeNamedIn("Online")).toBeNull();
 });
 
 test("a geocoded point joins the building it falls in, else the nearest one within the snap distance", () => {

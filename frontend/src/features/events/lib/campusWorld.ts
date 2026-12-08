@@ -72,19 +72,25 @@ export function campusPlaces(world: CampusWorldAsset): Map<string, CampusPlace> 
 }
 
 /**
- * The place a location's text names, or null. A short all-capital alias (a
- * building code such as "DC" or "E7") must stand as its own word and match its
- * case; any other alias matches anywhere, in any case. The alias that starts
- * first wins, and of two starting together, the longer.
+ * Finds the place a location's text names, or null. A short all-capital alias
+ * (a building code such as "DC" or "E7") must stand as its own word and match
+ * its case; any other alias matches anywhere, in any case. The alias that
+ * starts first wins, and of two starting together, the longer. The aliases are
+ * read once, here, not again for every location: lowercasing them per event
+ * took 13 ms of every filter change in Safari.
  */
-export function matchPlaceByText(text: string, aliases: readonly CampusPlaceAlias[]): string | null {
-  let best: { start: number; length: number; placeId: string } | null = null;
-  for (const [alias, placeId] of aliases) {
-    const start = isBuildingCode(alias) ? codeIndex(text, alias) : text.toLocaleLowerCase().indexOf(alias.toLocaleLowerCase());
-    if (start < 0) continue;
-    if (!best || start < best.start || (start === best.start && alias.length > best.length)) best = { start, length: alias.length, placeId };
-  }
-  return best?.placeId ?? null;
+export function placeMatcher(aliases: readonly CampusPlaceAlias[]): (text: string) => string | null {
+  const prepared = aliases.map(([alias, placeId]) => ({ alias, placeId, code: isBuildingCode(alias), lower: alias.toLocaleLowerCase() }));
+  return text => {
+    const lower = text.toLocaleLowerCase();
+    let best: { start: number; length: number; placeId: string } | null = null;
+    for (const { alias, placeId, code, lower: aliasLower } of prepared) {
+      const start = code ? codeIndex(text, alias) : lower.indexOf(aliasLower);
+      if (start < 0) continue;
+      if (!best || start < best.start || (start === best.start && alias.length > best.length)) best = { start, length: alias.length, placeId };
+    }
+    return best?.placeId ?? null;
+  };
 }
 
 const isBuildingCode = (alias: string) => alias.length <= 5 && alias === alias.toUpperCase();
@@ -131,10 +137,11 @@ export function placeEvents(
   snapMetres: number,
 ): Map<string, Event[]> {
   const known: CampusPlaceAlias[] = [...aliases, ...[...places.keys()].map(id => [id, id] as const)].filter(([, id]) => places.has(id));
+  const placeNamedIn = placeMatcher(known);
   const byPlace = new Map<string, Event[]>();
   for (const event of events) {
     const coordinates = event.map_coordinates;
-    const placeId = matchPlaceByText(event.location?.trim() ?? "", known)
+    const placeId = placeNamedIn(event.location?.trim() ?? "")
       ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), snapMetres) : null);
     if (!placeId) continue;
     const placed = byPlace.get(placeId);
