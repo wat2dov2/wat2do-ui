@@ -13,7 +13,7 @@
 
 use std::time::Duration;
 
-use anyhow::{Result, anyhow};
+use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -71,7 +71,7 @@ impl<'a> Publisher<'a> {
     fn graph(&self, access_token: &str) -> Result<MetaClient> {
         let client = MetaClient::with_host(&self.graph_host, access_token)?;
         Ok(match self.poll_interval {
-            Some(interval) => client.poll_interval(interval),
+            Some(interval) => client.poll_interval(interval).fetch_retry_delay(interval),
             None => client,
         })
     }
@@ -356,9 +356,17 @@ impl<'a> Publisher<'a> {
         let (slides, asset_urls) = self.render_slides(batch).await.map_err(before)?;
         let posted = async {
             let mut child_ids = Vec::new();
-            for slide in &slides {
-                let child = client.create_image_container(user_id, &slide.url).await?;
-                client.wait_until_ready(&child).await?;
+            for (index, slide) in slides.iter().enumerate() {
+                // Name the slide Meta refused, so a failed batch says which image it was.
+                let child = async {
+                    let child = client.create_image_container(user_id, &slide.url).await?;
+                    client.wait_until_ready(&child).await?;
+                    anyhow::Ok(child)
+                }
+                .await
+                .with_context(|| {
+                    format!("slide {} of {} ({})", index + 1, slides.len(), slide.url)
+                })?;
                 child_ids.push(child);
             }
             let carousel = client
