@@ -309,10 +309,23 @@ def _schools_without_digest(schools: list[str], context: Context) -> set[str]:
 
 
 def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
+    """Today's batches. A failed carousel the agent diagnosed as Tony's to retry is in
+    ``ACCOUNT_WAITS`` as "<school> carousel": it moves to ``waiting`` (yellow), so it stays
+    listed without starting the agent again every debounce window."""
+    waits = account_waits(context)
+    failures: list[dict[str, Any]] = []
+    waiting: list[dict[str, Any]] = []
+    for failure in rows["batch_failures"]:
+        reason = waits.get(f"{failure['school']} carousel")
+        if reason is None:
+            failures.append(failure)
+        else:
+            waiting.append({**failure, "reason": reason})
     return {
         "hour": context.local.hour,
         "statuses": rows["batch_statuses"],
-        "failures": rows["batch_failures"],
+        "failures": failures,
+        "waiting": waiting,
         "music_failed": rows["music_failed"],
         "story_failed": rows["story_failed"],
     }
@@ -593,7 +606,8 @@ def recorder(context: Context) -> dict[str, Any]:
 # Accounts the maintenance agent found silent for a reason only Tony can clear (an
 # Instagram challenge), each {"reason", "until"}: until then account_notifications
 # lists them as waiting (yellow) instead of starting the agent again and again. A key
-# "<school> @<handle>" does the same for a claimed club the follows check lists.
+# "<school> @<handle>" does the same for a claimed club the follows check lists, and
+# "<school> carousel" for a failed carousel the carousels check lists.
 ACCOUNT_WAITS = STATE / "maintenance/account_waits.json"
 
 

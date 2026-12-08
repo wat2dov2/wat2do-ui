@@ -488,6 +488,10 @@ def carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         if _TOKEN_ERROR in failure["error"].lower():
             continue  # graph_tokens reports it, for a person
         red.append(f"{failure['school']} carousel failed: {failure['error']}")
+    for failure in reading.get("waiting") or []:
+        yellow.append(
+            f"{failure['school']} carousel failed: {failure['error']}, waiting: {failure['reason']}"
+        )
     if reading["music_failed"]:
         yellow.append(f"{reading['music_failed']} posted carousels have no song")
     if reading["story_failed"]:

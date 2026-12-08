@@ -706,6 +706,46 @@ def test_a_carousel_failing_on_its_token_is_left_to_the_token_check():
     assert _carousels(failures=[token]).status == "green"
 
 
+def test_a_failed_carousel_waiting_on_tony_is_yellow():
+    waiting = _carousels(
+        waiting=[{"school": "utsg", "error": "Only photo or video", "reason": "Tony retries"}]
+    )
+    assert waiting.status == "yellow"
+    assert "utsg carousel failed: Only photo or video, waiting: Tony retries" in waiting.summary
+
+
+def test_a_failed_carousel_in_account_waits_moves_to_waiting(tmp_path, monkeypatch):
+    import json
+
+    waits = tmp_path / "account_waits.json"
+    waits.write_text(
+        json.dumps(
+            {
+                "utsg carousel": {
+                    "reason": "Tony retries",
+                    "until": (NOW + timedelta(hours=5)).isoformat(),
+                },
+                "wlu carousel": {"reason": "old", "until": (NOW - timedelta(hours=1)).isoformat()},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(readings, "ACCOUNT_WAITS", waits)
+    utsg = {"school": "utsg", "error": "Only photo or video"}
+    wlu = {"school": "wlu", "error": "Only photo or video"}
+    rows = {
+        "batch_statuses": {"failed": 2},
+        "batch_failures": [utsg, wlu],
+        "music_failed": 0,
+        "story_failed": 0,
+    }
+
+    reading = readings.carousels(rows, readings.Context(CONTROL, {}, NOW))
+
+    assert reading["failures"] == [wlu]
+    assert reading["waiting"] == [{**utsg, "reason": "Tony retries"}]
+
+
 def _follows(**changes):
     reading = {
         "unsynced": [],
