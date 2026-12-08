@@ -167,7 +167,16 @@
       "clusterAt_other": "{{location}} پر {{count}} تقریبات",
       "clusterNear": "{{location}} کے قریب {{count}} تقریب",
       "clusterNear_one": "{{location}} کے قریب {{count}} تقریب",
-      "clusterNear_other": "{{location}} کے قریب {{count}} تقریبات"
+      "clusterNear_other": "{{location}} کے قریب {{count}} تقریبات",
+      "campusWorld": "کیمپس کا 3D نقشہ",
+      "zoomIn": "زوم اِن",
+      "zoomOut": "زوم آؤٹ",
+      "faceNorth": "شمال کی طرف کریں",
+      "mapCredit": "© OpenStreetMap کے معاونین",
+      "placeEvents": "{{count}} ایونٹ",
+      "placeEvents_one": "{{count}} ایونٹ",
+      "placeEvents_other": "{{count}} ایونٹس",
+      "sheetHandle": "زیادہ یا کم ایونٹس دکھائیں"
     },
     "highlights": {
       "fresh": "Wat2Do پر نیا",

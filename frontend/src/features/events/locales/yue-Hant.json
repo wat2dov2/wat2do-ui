@@ -159,7 +159,15 @@
       "clusterAt": "{{location}} 有 {{count}} 個活動",
       "clusterAt_other": "{{location}} 有 {{count}} 個活動",
       "clusterNear": "{{location}} 附近有 {{count}} 個活動",
-      "clusterNear_other": "{{location}} 附近有 {{count}} 個活動"
+      "clusterNear_other": "{{location}} 附近有 {{count}} 個活動",
+      "campusWorld": "3D 校園地圖",
+      "zoomIn": "放大",
+      "zoomOut": "縮小",
+      "faceNorth": "面向北方",
+      "mapCredit": "© OpenStreetMap 貢獻者",
+      "placeEvents": "{{count}} 個活動",
+      "placeEvents_other": "{{count}} 個活動",
+      "sheetHandle": "顯示更多或更少活動"
     },
     "highlights": {
       "fresh": "Wat2Do 新活動",

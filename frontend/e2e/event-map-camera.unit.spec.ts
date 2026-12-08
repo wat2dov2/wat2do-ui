@@ -7,10 +7,11 @@ import type { Event } from "../src/shared/types";
 
 // Exercise the mounted component's callbacks without starting WebGL or a browser.
 test("map opens on campus, flies back to campus, and keeps its camera through feed refreshes, marker selection, closing the sheet and transient tile failures", () => {
-  const filename = new URL("../src/features/events/components/EventsMap.tsx", import.meta.url);
-  const source = ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: {
+  const transpile = (path: string) => ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), { compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   } }).outputText;
+  const filename = new URL("../src/features/events/components/EventsMap.tsx", import.meta.url);
+  const source = transpile("../src/features/events/components/EventsMap.tsx");
   const require = createRequire(filename);
   const listing = { id: 1, title: "Cooking", club: "Cooking club", club_logo_url: "cooking.png", location: "Student Life Centre", occurrences: [] } as unknown as Event;
   const secondListing = { ...listing, id: 2, title: "Dinner", source_image_url: "dinner.jpg" };
@@ -25,8 +26,14 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
   const exports = {} as { EventsMap: (props: object) => Node };
   interface Node { type: unknown; props: { children?: Node | Node[]; [key: string]: unknown } }
   const primitive = new Proxy({}, { get: (_, key) => String(key) });
-  runInNewContext(source, { exports, require: (id: string) => {
+  const stubRequire = (id: string): unknown => {
     if (id.endsWith(".css")) return {};
+    // The marker and the selected place's panel are shared with the 3D map; they run as written.
+    if (id.endsWith("components/EventMapSelection")) {
+      const selection = {};
+      runInNewContext(transpile("../src/features/events/components/EventMapSelection.tsx"), { exports: selection, require: stubRequire });
+      return selection;
+    }
     if (id === "react") return {
       useMemo: (fn: () => unknown) => fn(), useCallback: (fn: unknown) => fn,
       useRef: (initial: unknown) => { const index = refIndex++; return refs[index] ?? (refs[index] = { current: initial }); },
@@ -47,7 +54,8 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
     if (id.endsWith("utils/media")) return { posterThumbnailUrl: (src: string) => `${src}#poster-thumbnail`, logoThumbnailUrl: (src: string) => `${src}#logo-thumbnail` };
     if (id.endsWith("utils/date")) return { formatCardDate: () => "Today", formatCardTime: () => "6 PM", isEventHappeningNow: () => false };
     return primitive;
-  } });
+  };
+  runInNewContext(source, { exports, require: stubRequire });
   const render = () => { stateIndex = refIndex = 0; return exports.EventsMap({ events: markerEvents, school: "uwaterloo", onEventClick() { openedEvents++; } }); };
   const find = (node: Node, predicate: (node: Node) => boolean): Node | undefined => {
     if (!node?.props) return undefined;

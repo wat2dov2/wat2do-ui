@@ -199,7 +199,20 @@
       "clusterNear_two": "{{count}} فعاليتان قرب {{location}}",
       "clusterNear_few": "{{count}} فعاليات قرب {{location}}",
       "clusterNear_many": "{{count}} فعالية قرب {{location}}",
-      "clusterNear_other": "{{count}} فعالية قرب {{location}}"
+      "clusterNear_other": "{{count}} فعالية قرب {{location}}",
+      "campusWorld": "خريطة الحرم الجامعي ثلاثية الأبعاد",
+      "zoomIn": "تكبير",
+      "zoomOut": "تصغير",
+      "faceNorth": "توجيه نحو الشمال",
+      "mapCredit": "© المساهمون في OpenStreetMap",
+      "placeEvents": "{{count}} فعالية",
+      "placeEvents_zero": "{{count}} فعالية",
+      "placeEvents_one": "{{count}} فعالية",
+      "placeEvents_two": "{{count}} فعاليتان",
+      "placeEvents_few": "{{count}} فعاليات",
+      "placeEvents_many": "{{count}} فعالية",
+      "placeEvents_other": "{{count}} فعالية",
+      "sheetHandle": "عرض فعاليات أكثر أو أقل"
     },
     "highlights": {
       "fresh": "جديد على Wat2Do",

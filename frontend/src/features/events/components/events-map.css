@@ -142,7 +142,8 @@
 }
 .event-map-sheet {
   position: absolute;
-  top: 0;
+  /* Below whatever floats over the view's top edge (the 3D map's filter bar). */
+  top: var(--event-view-inset-top, 0);
   bottom: 0;
   right: 0;
   z-index: 4;

@@ -159,7 +159,15 @@
       "clusterAt": "{{count}} sự kiện tại {{location}}",
       "clusterAt_other": "{{count}} sự kiện tại {{location}}",
       "clusterNear": "{{count}} sự kiện gần {{location}}",
-      "clusterNear_other": "{{count}} sự kiện gần {{location}}"
+      "clusterNear_other": "{{count}} sự kiện gần {{location}}",
+      "campusWorld": "Bản đồ 3D khuôn viên",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "faceNorth": "Quay về hướng bắc",
+      "mapCredit": "© Những người đóng góp OpenStreetMap",
+      "placeEvents": "{{count}} sự kiện",
+      "placeEvents_other": "{{count}} sự kiện",
+      "sheetHandle": "Hiện thêm hoặc bớt sự kiện"
     },
     "highlights": {
       "fresh": "Mới trên Wat2Do",

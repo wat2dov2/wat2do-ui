@@ -1,0 +1,72 @@
+/**
+ * The 3D campus world's coordinates: metres around the campus origin, x east
+ * and z south, the way `scripts/campus-worlds/build-campus-world.mjs` writes
+ * every world. The build script imports this module too, so the world and the
+ * events placed on it share one projection. No imports: Node runs it as is.
+ */
+
+/** Every coordinate in a world file is in half metres. */
+export const WORLD_STEP_METRES = 0.5;
+
+export type WorldPoint = readonly [x: number, z: number];
+
+/** Metres per degree of longitude and latitude at the origin's latitude. */
+function metresPerDegree(originLatitude: number): [number, number] {
+  const latitude = originLatitude * Math.PI / 180;
+  return [
+    111412.84 * Math.cos(latitude) - 93.5 * Math.cos(3 * latitude),
+    111132.92 - 559.82 * Math.cos(2 * latitude) + 1.175 * Math.cos(4 * latitude),
+  ];
+}
+
+/** A latitude and longitude as world metres around `origin` ([latitude, longitude]). */
+export function projectToWorld(latitude: number, longitude: number, origin: readonly [number, number]): WorldPoint {
+  const [lonMetres, latMetres] = metresPerDegree(origin[0]);
+  return [(longitude - origin[1]) * lonMetres, -(latitude - origin[0]) * latMetres];
+}
+
+/** Whether a point lies inside a closed ring (even-odd rule). */
+export function pointInRing(x: number, z: number, ring: readonly WorldPoint[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, az] = ring[i];
+    const [bx, bz] = ring[j];
+    if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside;
+  }
+  return inside;
+}
+
+/** Where the camera looks from: its target on the ground, distance, tilt from straight down and heading (radians, 0 faces north). */
+export interface WorldView {
+  x: number;
+  z: number;
+  distance: number;
+  tilt: number;
+  heading: number;
+}
+
+export interface WorldViewLimits {
+  /** The pan box the camera's target stays inside: [x0, z0, x1, z1] in metres. */
+  box: readonly [number, number, number, number];
+  minDistance: number;
+  maxDistance: number;
+  /** Radians from straight down. */
+  maxTilt: number;
+}
+
+/** Never quite straight down, so the heading stays defined. */
+const MIN_TILT = 0.02;
+
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+
+/** The nearest view the limits allow: the target inside the campus box, zoom and tilt within range. Heading is free. */
+export function clampView(view: WorldView, limits: WorldViewLimits): WorldView {
+  const [x0, z0, x1, z1] = limits.box;
+  return {
+    x: clamp(view.x, x0, x1),
+    z: clamp(view.z, z0, z1),
+    distance: clamp(view.distance, limits.minDistance, limits.maxDistance),
+    tilt: clamp(view.tilt, MIN_TILT, limits.maxTilt),
+    heading: view.heading,
+  };
+}

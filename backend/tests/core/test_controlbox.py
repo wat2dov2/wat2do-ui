@@ -995,6 +995,27 @@ def test_event_view_controls_reject_invalid_configuration(tmp_path, field, value
 @pytest.mark.parametrize(
     "field,value",
     [
+        ("min_distance_metres", 0),
+        ("min_distance_metres", 4000),
+        ("max_distance_metres", 30000),
+        ("max_tilt_degrees", 90),
+        ("place_snap_metres", -1),
+        ("slow_frame_ms", 0),
+    ],
+)
+def test_campus_world_controls_reject_invalid_configuration(tmp_path, field, value):
+    directory = _write_control(
+        tmp_path,
+        "event_discovery",
+        lambda data: data["views"]["campus_world"].update({field: value}),
+    )
+    with pytest.raises(ValidationError):
+        load_controlbox(directory)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
         ("search_url", "http://nominatim.example/search"),
         ("user_agent", ""),
         ("request_interval_seconds", 0.5),

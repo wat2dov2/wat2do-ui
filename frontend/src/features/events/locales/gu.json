@@ -167,7 +167,16 @@
       "clusterAt_other": "{{location}} ખાતે {{count}} ઇવેન્ટ",
       "clusterNear": "{{location}} નજીક {{count}} ઇવેન્ટ",
       "clusterNear_one": "{{location}} નજીક {{count}} ઇવેન્ટ",
-      "clusterNear_other": "{{location}} નજીક {{count}} ઇવેન્ટ"
+      "clusterNear_other": "{{location}} નજીક {{count}} ઇવેન્ટ",
+      "campusWorld": "કેમ્પસનો 3D નકશો",
+      "zoomIn": "ઝૂમ ઇન",
+      "zoomOut": "ઝૂમ આઉટ",
+      "faceNorth": "ઉત્તર તરફ ફેરવો",
+      "mapCredit": "© OpenStreetMap યોગદાનકર્તાઓ",
+      "placeEvents": "{{count}} ઇવેન્ટ",
+      "placeEvents_one": "{{count}} ઇવેન્ટ",
+      "placeEvents_other": "{{count}} ઇવેન્ટ્સ",
+      "sheetHandle": "વધુ કે ઓછી ઇવેન્ટ્સ બતાવો"
     },
     "highlights": {
       "fresh": "Wat2Do પર નવું",
