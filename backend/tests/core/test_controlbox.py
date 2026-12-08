@@ -1533,3 +1533,12 @@ def test_maintenance_runs_on_the_second_login_with_sane_thresholds(tmp_path: Pat
     )
     with pytest.raises(ValidationError, match="disk_free_gb_red"):
         load_controlbox(path)
+    path = _write_control(
+        tmp_path / "posted",
+        "maintenance",
+        lambda payload: payload.update(
+            {"posted_carousel_days": 2, "posted_carousel_red_hours": 48}
+        ),
+    )
+    with pytest.raises(ValidationError, match="posted_carousel_red_hours"):
+        load_controlbox(path)

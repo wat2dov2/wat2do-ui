@@ -503,6 +503,47 @@ def carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     return verdict("carousels", red, yellow, summary)
 
 
+def posted_carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """Every carousel posted in the last `posted_carousel_days` is still on Instagram
+    (Tony, 2026-12-08: wat2do.brocku's 12-04 carousel was deleted about a day later and
+    nobody noticed for four days). The accounts' newest posts are read once a day, so a
+    carousel posted since its account's last read waits for the next one. An account
+    whose list is stale (a dead token), or a carousel older than its account's newest
+    posts, cannot be checked: the summary names them without calling them missing."""
+    red: list[str] = []
+    yellow: list[str] = []
+    unchecked: dict[str, str] = {}
+    for row in reading["unlisted"]:
+        snapshot = row["snapshot_hours"]
+        if snapshot is None or snapshot > control.posted_carousel_snapshot_max_hours:
+            unchecked[row["school"]] = (
+                "never read" if snapshot is None else f"posts last read {snapshot:.0f} h ago"
+            )
+        elif row["after_snapshot"]:
+            continue
+        elif row["beyond_list"]:
+            unchecked[f"{row['school']} {row['date']}"] = "older than its newest posts"
+        else:
+            line = f"{row['school']} {row['date']} carousel is no longer on Instagram: {row['permalink']}"
+            if row["waiting"]:
+                yellow.append(f"{line}, waiting: {row['waiting']}")
+            elif row["hours"] >= control.posted_carousel_red_hours:
+                red.append(line)
+            else:
+                yellow.append(line)
+    check = verdict(
+        "posted_carousels",
+        red,
+        yellow,
+        f"{reading['listed']} carousels posted in the last {control.posted_carousel_days} "
+        "days are on Instagram",
+    )
+    if not unchecked:
+        return check
+    note = "can't verify " + ", ".join(f"{name} ({why})" for name, why in sorted(unchecked.items()))
+    return replace(check, summary=f"{check.summary}; {note}")
+
+
 def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """Every approved club's Instagram account goes into the same follow queue as the
     crawl's finds (the worker's hourly club sync) and is followed from there."""
@@ -620,6 +661,7 @@ JUDGES = {
     "launch_agents": launch_agents,
     "sittings": sittings,
     "carousels": carousels,
+    "posted_carousels": posted_carousels,
     "follows": follows,
     "graph_tokens": graph_tokens,
     "account_status": account_status,

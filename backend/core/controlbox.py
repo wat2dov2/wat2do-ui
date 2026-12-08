@@ -1139,6 +1139,14 @@ class MaintenanceControl(_ControlModel):
     # From these Toronto hours, today's sittings and carousels should have happened.
     sittings_check_hour: int = Field(ge=0, le=23)
     carousels_check_hour: int = Field(ge=0, le=23)
+    # Every carousel posted in the last `posted_carousel_days` must still be in its
+    # account's newest posts as the daily stats job last read them: one missing is
+    # yellow, and red once it was posted `posted_carousel_red_hours` ago. An account whose
+    # list is older than `posted_carousel_snapshot_max_hours` (its token is dead) cannot
+    # be checked and is only named.
+    posted_carousel_days: int = Field(ge=1, le=60)
+    posted_carousel_red_hours: int = Field(ge=1, le=720)
+    posted_carousel_snapshot_max_hours: int = Field(ge=24, le=168)
     snapshot_max_age_days: int = Field(ge=0, le=14)
     # Each school account's sitting reads its Account Status once a day; an account not
     # read within this many hours turns the account_status check yellow.
@@ -1169,6 +1177,8 @@ class MaintenanceControl(_ControlModel):
             raise ValueError("a LaunchAgent is either kept alive or scheduled")
         if self.title_svg_yellow_minutes >= self.title_svg_red_minutes:
             raise ValueError("title_svg_yellow_minutes must be below title_svg_red_minutes")
+        if self.posted_carousel_red_hours >= self.posted_carousel_days * 24:
+            raise ValueError("posted_carousel_red_hours must be under posted_carousel_days")
         return self
 
 

@@ -43,6 +43,9 @@ CONTROL = controlbox.maintenance.model_copy(
         "retry_log_max_minutes": 30,
         "sittings_check_hour": 13,
         "carousels_check_hour": 12,
+        "posted_carousel_days": 14,
+        "posted_carousel_red_hours": 48,
+        "posted_carousel_snapshot_max_hours": 36,
         "trigger_debounce_hours": 2,
         "triggered_runs_per_day": 4,
     }
@@ -744,6 +747,119 @@ def test_a_failed_carousel_in_account_waits_moves_to_waiting(tmp_path, monkeypat
 
     assert reading["failures"] == [wlu]
     assert reading["waiting"] == [{**utsg, "reason": "Tony retries"}]
+
+
+def _unlisted(school="brocku", date="2026-12-04", **changes):
+    row = {
+        "school": school,
+        "date": date,
+        "permalink": f"https://www.instagram.com/p/{school}{date[-2:]}/",
+        "hours": 100.0,
+        "snapshot_hours": 5.0,
+        "after_snapshot": False,
+        "beyond_list": False,
+        "waiting": None,
+    }
+    row.update(changes)
+    return row
+
+
+def _posted(*unlisted, listed=250):
+    return judges.posted_carousels({"listed": listed, "unlisted": list(unlisted)}, CONTROL)
+
+
+def test_every_posted_carousel_still_on_instagram_is_green():
+    check = _posted()
+    assert check.status == "green"
+    assert check.summary == "250 carousels posted in the last 14 days are on Instagram"
+
+
+def test_a_posted_carousel_gone_from_instagram_is_yellow_then_red():
+    # 2026-12-08: wat2do.brocku's 12-04 carousel was deleted about a day after it went up.
+    gone = _posted(_unlisted())
+    assert gone.status == "red"
+    assert gone.summary == (
+        "brocku 2026-12-04 carousel is no longer on Instagram: "
+        "https://www.instagram.com/p/brocku04/"
+    )
+    assert gone.triggers
+    fresh = _posted(_unlisted(school="mun", date="2026-12-07", hours=26.0))
+    assert fresh.status == "yellow"
+    assert "mun 2026-12-07 carousel is no longer on Instagram" in fresh.summary
+    both = _posted(_unlisted(), _unlisted(school="mun", date="2026-12-07", hours=26.0))
+    assert both.status == "red"
+    assert len(both.problems) == 2
+
+
+def test_a_carousel_posted_since_its_accounts_last_read_waits_for_the_next_one():
+    assert _posted(_unlisted(hours=3.0, after_snapshot=True)).status == "green"
+
+
+def test_an_account_with_a_stale_or_no_post_list_is_named_but_not_missing():
+    check = _posted(
+        _unlisted(school="upenn", date="2026-12-02", snapshot_hours=150.4, after_snapshot=True),
+        _unlisted(school="upenn", date="2026-12-01", snapshot_hours=150.4),
+        _unlisted(school="mcgill", snapshot_hours=None, after_snapshot=True),
+    )
+    assert check.status == "green"
+    assert check.problems == []
+    assert check.summary == (
+        "250 carousels posted in the last 14 days are on Instagram; "
+        "can't verify mcgill (never read), upenn (posts last read 150 h ago)"
+    )
+
+
+def test_a_carousel_older_than_its_accounts_newest_posts_cannot_be_checked():
+    check = _posted(_unlisted(beyond_list=True), _unlisted(school="mun", date="2026-12-01"))
+    assert check.status == "red"
+    assert check.problems == [
+        "mun 2026-12-01 carousel is no longer on Instagram: https://www.instagram.com/p/mun01/"
+    ]
+    assert check.summary.endswith("; can't verify brocku 2026-12-04 (older than its newest posts)")
+
+
+def test_a_gone_carousel_waiting_on_tony_is_yellow():
+    check = _posted(_unlisted(waiting="deleted on purpose"))
+    assert check.status == "yellow"
+    assert check.summary == (
+        "brocku 2026-12-04 carousel is no longer on Instagram: "
+        "https://www.instagram.com/p/brocku04/, waiting: deleted on purpose"
+    )
+
+
+def test_posted_carousel_readings_take_waits_by_school_and_date(tmp_path, monkeypatch):
+    import json
+
+    waits = tmp_path / "account_waits.json"
+    waits.write_text(
+        json.dumps(
+            {
+                "mun carousel 2026-11-25": {
+                    "reason": "French carousel deleted on purpose",
+                    "until": (NOW + timedelta(hours=5)).isoformat(),
+                },
+                "sfu carousel 2026-11-28": {
+                    "reason": "old",
+                    "until": (NOW - timedelta(hours=1)).isoformat(),
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(readings, "ACCOUNT_WAITS", waits)
+    mun = {key: value for key, value in _unlisted("mun", "2026-11-25").items() if key != "waiting"}
+    sfu = {key: value for key, value in _unlisted("sfu", "2026-11-28").items() if key != "waiting"}
+    rows = {"posted_carousels": {"listed": 12, "unlisted": [mun, sfu]}}
+
+    reading = readings.posted_carousels(rows, readings.Context(CONTROL, {}, NOW))
+
+    assert reading == {
+        "listed": 12,
+        "unlisted": [
+            {**mun, "waiting": "French carousel deleted on purpose"},
+            {**sfu, "waiting": None},
+        ],
+    }
 
 
 def _follows(**changes):

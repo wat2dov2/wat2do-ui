@@ -55,6 +55,8 @@ _FOLLOWING_REFUSAL = re.compile(
     r"|Instagram asked for a login on a Following read)"
 )
 _LIMIT = re.compile(r"usage limit|weekly limit|hit your .{0,20}limit", re.IGNORECASE)
+# A post's shortcode in its permalink, as a Postgres regular expression.
+_SHORTCODE = "/(?:p|reel|tv)/([^/?#]+)"
 
 
 class Context:
@@ -136,8 +138,9 @@ def _query(sql: str, context: Context) -> Any:
 
 
 def database(context: Context) -> dict[str, Any]:
-    """Instagram items per hour and per school, today's carousels, the approved clubs'
-    follows and the Graph tokens."""
+    """Instagram items per hour and per school, today's carousels, recent posted carousels
+    against the accounts' newest Instagram posts, the approved clubs' follows and the
+    Graph tokens."""
     control = context.control
     hours = (control.baseline_days + 1) * 24
     return _query(
@@ -167,6 +170,33 @@ def database(context: Context) -> dict[str, Any]:
              from batches where status = 'failed'),
           'music_failed', (select count(*) from batches where status = 'published' and music_status = 'failed'),
           'story_failed', (select count(*) from batches where status = 'published' and story_status = 'failed'),
+          'posted_carousels', (with media as (
+               select account_key, max(refreshed_at) refreshed_at, count(*) posts, min(posted_at) oldest
+               from instagram_account_media group by account_key
+             ), posted as (
+               select coalesce(s.slug, b.account_key) school, b.local_date, b.permalink, b.published_at,
+                      m.refreshed_at, m.posts, m.oldest,
+                      exists (select 1 from instagram_account_media a
+                              where a.account_key = b.account_key
+                                and (a.media_id = b.meta_media_id
+                                     or substring(a.permalink from '{_SHORTCODE}')
+                                        = substring(b.permalink from '{_SHORTCODE}'))) listed
+               from instagram_publish_batches b join schools s on s.id = b.school_id
+               left join media m on m.account_key = b.account_key
+               where b.status = 'published' and b.batch_kind = 'events' and not s.hidden
+                 and b.published_at > now() - interval '{control.posted_carousel_days} days'
+             )
+             select json_build_object(
+               'listed', (select count(*) from posted where listed),
+               'unlisted', (select coalesce(json_agg(json_build_object(
+                  'school', school, 'date', local_date, 'permalink', coalesce(permalink, 'no link saved'),
+                  'hours', round((extract(epoch from now() - published_at) / 3600)::numeric, 1),
+                  'snapshot_hours', round((extract(epoch from now() - refreshed_at) / 3600)::numeric, 1),
+                  'after_snapshot', refreshed_at is null or published_at >= refreshed_at,
+                  'beyond_list', posts >= {controlbox.instagram_publishing.stats_media_limit}
+                                 and published_at < oldest)
+                  order by school, local_date), '[]') from posted where not listed)
+             )),
           'token_problems', (select coalesce(json_agg(json_build_object('account', account_key, 'problem', problem)), '[]') from (
              select account_key, case
                when requires_reauthorization then 'needs a new token (reauthorization)'
@@ -328,6 +358,24 @@ def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
         "waiting": waiting,
         "music_failed": rows["music_failed"],
         "story_failed": rows["story_failed"],
+    }
+
+
+def posted_carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
+    """Carousels posted in the last `posted_carousel_days` and how many of them the
+    accounts' newest Instagram posts (the daily stats job's `instagram_account_media`)
+    still show, by media ID or permalink shortcode, with every one they do not. One the
+    agent found deleted on purpose, or left to Tony, is in ``ACCOUNT_WAITS`` as
+    "<school> carousel <date>": it carries the reason (yellow), so it stays listed without
+    starting the agent again every debounce window."""
+    waits = account_waits(context)
+    reading = rows["posted_carousels"]
+    return {
+        "listed": reading["listed"],
+        "unlisted": [
+            {**row, "waiting": waits.get(f"{row['school']} carousel {row['date']}")}
+            for row in reading["unlisted"]
+        ],
     }
 
 
@@ -606,8 +654,9 @@ def recorder(context: Context) -> dict[str, Any]:
 # Accounts the maintenance agent found silent for a reason only Tony can clear (an
 # Instagram challenge), each {"reason", "until"}: until then account_notifications
 # lists them as waiting (yellow) instead of starting the agent again and again. A key
-# "<school> @<handle>" does the same for a claimed club the follows check lists, and
-# "<school> carousel" for a failed carousel the carousels check lists.
+# "<school> @<handle>" does the same for a claimed club the follows check lists,
+# "<school> carousel" for a failed carousel the carousels check lists, and
+# "<school> carousel <date>" for a posted carousel no longer on Instagram.
 ACCOUNT_WAITS = STATE / "maintenance/account_waits.json"
 
 
