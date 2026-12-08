@@ -1252,3 +1252,148 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
     );
     let _ = std::fs::remove_file(log);
 }
+
+/// Of `events`, the ones the events feed marks featured, in order.
+async fn featured(db: &PgPool, events: &[i64]) -> Vec<i64> {
+    let hydrated: Value = sqlx::query_scalar(&format!(
+        "{} SELECT events FROM events_json",
+        crate::api::events::store::with_hydration(
+            "page AS (SELECT p.id, p.ord FROM unnest($1::int8[]) WITH ORDINALITY AS p(id, ord))"
+        )
+    ))
+    .bind(events)
+    .fetch_one(db)
+    .await
+    .unwrap();
+    hydrated
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|event| event["featured"] == true)
+        .map(|event| event["id"].as_i64().unwrap())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
+    // Tony, 2026-12-08: "we shouldnt wait until we publish to instagram to choose
+    // featured events". A thin draft the morning post skips, and a draft whose post
+    // failed, feature their events; a slide taken off a draft does not.
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    let new = |title: &'static str| {
+        let db = db.clone();
+        async move {
+            event(
+                &db,
+                school,
+                title,
+                -Duration::hours(1),
+                Duration::days(1),
+                Some("Arts & Culture"),
+            )
+            .await
+        }
+    };
+    let kept = new("Film night").await;
+    let removed = new("Games night").await;
+    let failed = new("Poetry night").await;
+    let generating = new("Jazz night").await;
+    let stale = new("Trivia night").await;
+    let posted_late = new("Dance night").await;
+    let never_picked = new("Quiz night").await;
+
+    // Today's draft has two slides, fewer than the morning post needs, so it stays in review.
+    let (outcome, draft) = drafts::save_review_draft(
+        &db,
+        &selection(
+            &slug,
+            json!([
+                {"event_id": kept, "sticker_labels": ["Movie Night", "Free"]},
+                {"event_id": removed, "sticker_labels": ["Board Games", "Free"]},
+            ]),
+        ),
+    )
+    .await
+    .unwrap();
+    assert_eq!(outcome, Outcome::Saved);
+    assert!(2 < INSTAGRAM_PUBLISHING.minimum_event_slides);
+    assert_eq!(
+        featured(&db, &[kept, removed, never_picked]).await,
+        [kept, removed]
+    );
+
+    // An admin takes a slide off the draft: its event is no longer featured.
+    let current = batches::get_batch(&db, draft).await.unwrap();
+    batches::update_batch(
+        &db,
+        draft,
+        batches::DraftUpdate {
+            version: i64::from(current.row.version),
+            caption_intro: current.row.caption_intro.clone(),
+            cover_body: current.row.cover_body.clone(),
+            event_ids: vec![kept],
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(batch_status(&db, draft).await, "ready_for_review");
+
+    // A draft whose post failed features its events; one still generating does not yet.
+    batch(&db, school, &slug, unique_day(), "failed", &[failed]).await;
+    batch(
+        &db,
+        school,
+        &slug,
+        unique_day(),
+        "generating",
+        &[generating],
+    )
+    .await;
+    // A week counts from the curation for a draft never posted, from the post for one posted.
+    let old = batch(
+        &db,
+        school,
+        &slug,
+        unique_day(),
+        "ready_for_review",
+        &[stale],
+    )
+    .await;
+    let late = batch(
+        &db,
+        school,
+        &slug,
+        unique_day(),
+        "published",
+        &[posted_late],
+    )
+    .await;
+    sqlx::query(
+        "UPDATE public.instagram_publish_batches SET created_at = now() - interval '8 days', \
+             published_at = CASE WHEN id = $2 THEN now() - interval '1 day' END \
+         WHERE id = ANY(ARRAY[$1, $2])",
+    )
+    .bind(old)
+    .bind(late)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    assert_eq!(
+        featured(
+            &db,
+            &[
+                kept,
+                removed,
+                failed,
+                generating,
+                stale,
+                posted_late,
+                never_picked
+            ]
+        )
+        .await,
+        [kept, failed, posted_late]
+    );
+}

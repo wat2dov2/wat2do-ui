@@ -4,8 +4,8 @@
 //! post. The API server's worker ([`run`]) draws it the same way, from the
 //! event's stored poster and the same rules
 //! (`ingestion/title_svg_rules.md` in the local prompts folder), for every featured event
-//! to come (one a carousel posts shows its poster's lettering on its featured
-//! card soon after) whose drawing is missing, does not spell its title, or
+//! to come (one a carousel draft picks shows its poster's lettering on its
+//! featured card soon after) whose drawing is missing, does not spell its title, or
 //! would render badly on a card (`title_svg_rendering`): newly featured events
 //! first, then soonest first. Events that are not featured are never drawn
 //! again. It writes only `title_svg`, and keeps [`STATUS_FILE`] (the featured
@@ -397,7 +397,7 @@ fn drawing_key(drawing: &str, title: &str) -> u64 {
     hasher.finish()
 }
 
-/// The featured events still on (posted in a carousel or hosted by a claimed
+/// The featured events still on (picked for a carousel draft or hosted by a claimed
 /// club, exactly as the events feed marks them, [`featured_events`], and still on
 /// by the rule the site lists by, [`still_on_at`]) with a poster but no drawing that
 /// spells their title and renders cleanly, soonest first, each with its school and

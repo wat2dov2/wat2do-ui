@@ -268,18 +268,23 @@ macro_rules! showable_poster {
 pub(crate) use showable_poster;
 
 /// The ids (`event_id`) of the events Wat2Do features, those whose id is one of
-/// `$ids` (an SQL array): every event it posted in an Instagram carousel, and
-/// every event of a claimed club, whose events are verified (a club that
-/// onboarded is featured from its first listing on). An event whose club has
-/// asked to stay out of carousels (Hillel's accounts among them), and one the
-/// ingestion agent judged not promotable (`events.promotable` false: for one
+/// `$ids` (an SQL array): every event the daily curation picked for a school's
+/// Instagram carousel ([`curated_batch`]), whether or not the carousel went up,
+/// and every event of a claimed club, whose events are verified (a club that
+/// onboarded is featured from its first listing on). Featuring never waits on
+/// Instagram (Tony, 2026-12-08: "we shouldnt wait until we publish to instagram
+/// to choose featured events"): a draft the morning post skips (too few slides,
+/// a resting account) or whose post fails features its events all the same. A
+/// slide taken off a draft is no longer an item, so its event is not featured.
+/// An event whose club has asked to stay out of carousels (Hillel's accounts
+/// among them), and one the ingestion agent judged not promotable (`events.promotable` false: for one
 /// group of students, or of little appeal to a typical one), is never featured.
 /// Nor is a recurring event with more than two dates (a weekly
 /// practice would otherwise stay featured all term; Tony 2026-11-28), nor one
 /// read from a video or whose poster shows no event details ([`showable_poster`]).
-/// Featuring lasts [`featured_for`]: from the carousel's post, or from the claimed
-/// club's listing, so an event with dates weeks apart is not featured all term
-/// (Tony, 2026-12-01).
+/// Featuring lasts [`featured_for`]: from the carousel's post, or from its draft's
+/// curation when it never posted, or from the claimed club's listing, so an
+/// event with dates weeks apart is not featured all term (Tony, 2026-12-01).
 macro_rules! featured_events {
     ($ids:literal) => {
         concat!(
@@ -288,8 +293,9 @@ macro_rules! featured_events {
             "JOIN public.events fe ON fe.id = i.event_id ",
             "WHERE i.event_id = ANY(",
             $ids,
-            ") AND (i.published_at IS NOT NULL OR b.status = 'published') ",
-            "AND coalesce(i.published_at, b.published_at) >= now() - ",
+            ") AND (i.published_at IS NOT NULL OR ",
+            $crate::api::events::store::curated_batch!("b"),
+            ") AND coalesce(i.published_at, b.published_at, b.created_at) >= now() - ",
             $crate::api::events::store::featured_for!(),
             " AND ",
             $crate::api::events::store::promotable_event!("fe"),
@@ -315,8 +321,22 @@ macro_rules! featured_events {
 }
 pub(crate) use featured_events;
 
+/// Whether the carousel batch `$batch` holds the daily curation's picks: a draft
+/// saved for review, being posted, posted, or whose post failed. Not one still
+/// being generated (its slides are not all saved yet) or an empty one.
+macro_rules! curated_batch {
+    ($batch:literal) => {
+        concat!(
+            $batch,
+            ".status IN ('ready_for_review', 'publishing', 'published', 'failed')"
+        )
+    };
+}
+pub(crate) use curated_batch;
+
 /// How long an event stays featured (an SQL interval) once it is: a week after its
-/// carousel posted, or after a claimed club listed it.
+/// carousel posted (or its draft was curated, if it never posted), or after a
+/// claimed club listed it.
 macro_rules! featured_for {
     () => {
         "interval '7 days'"
