@@ -97,6 +97,13 @@ const PALETTE = {
  */
 const OUTLINE = { rest: [1.25, 0], hover: [2, 0.1], selected: [2.5, -0.12] } as const;
 const HALO_METRES = 5;
+/**
+ * While any building holds events, everything else fades toward the theme's
+ * ghost colour, so the eye goes straight to them: other buildings most, the
+ * ground, roads and trees a little. No transparency, so nothing sorts badly.
+ */
+const FADE = { buildings: 0.72, rest: 0.38 } as const;
+const GHOST = { light: "#eef0ef", dark: "#0c0f15" } as const;
 /** Where the light comes from in each theme: altitude above the horizon, azimuth from south toward west (radians). */
 const DAY_SUN = { altitude: 45 * DEG, azimuth: 0.5 };
 const NIGHT_SUN = { altitude: -12 * DEG, azimuth: 0.5 };
@@ -281,6 +288,8 @@ export class CampusWorldScene {
   private followTime: number = FOLLOW.settling;
   private lastStep = 0;
   private readonly outlines: Record<keyof typeof OUTLINE, LineSegments2>;
+  /** Shared by every faded material: the ghost colour and how far the focus is on (0 or 1). */
+  private readonly fade = { uGhost: { value: new Color(GHOST.light) }, uFocus: { value: 0 } };
   private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, opacity: HALO_OPACITY, depthWrite: false }));
   private active = new Set<number>();
   private hovered = -1;
@@ -330,6 +339,10 @@ export class CampusWorldScene {
     this.halos.renderOrder = 11;
     this.halos.frustumCulled = false;
     this.scene.add(this.halos);
+    this.scene.traverse(object => {
+      const mesh = object as Mesh;
+      if (mesh.material instanceof MeshLambertMaterial) this.fadable(mesh.material, mesh.geometry.getAttribute("fade") ? null : FADE.rest);
+    });
     for (const place of options.places.values()) if (place.building >= 0) this.placeOfBuilding.set(place.building, place.id);
     this.listen();
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -346,6 +359,7 @@ export class CampusWorldScene {
       if (building >= 0) next.add(building);
     }
     this.active = next;
+    this.markFaded();
     if (this.hovered >= 0 && !next.has(this.hovered)) this.setHovered(-1);
     this.drawOutlines();
     this.requestRender();
@@ -375,6 +389,7 @@ export class CampusWorldScene {
 
   /** Lights the campus for the site's theme: a clear afternoon sun in light, moonlit night in dark. */
   setTheme(dark: boolean) {
+    this.fade.uGhost.value.set(dark ? GHOST.dark : GHOST.light);
     const sun = dark ? NIGHT_SUN : DAY_SUN;
     const altitude = sun.altitude / DEG;
     const day = smooth(1, 14, altitude);
@@ -533,6 +548,7 @@ export class CampusWorldScene {
     this.wallGeometry.setAttribute("normal", new Float32BufferAttribute(wallNormals, 3));
     this.wallGeometry.setAttribute("color", new Float32BufferAttribute(wallColors, 3));
     this.wallGeometry.setAttribute("uv", new Float32BufferAttribute(wallUvs, 2));
+    this.wallGeometry.setAttribute("fade", new Float32BufferAttribute(new Float32Array(wallPositions.length / 3).fill(FADE.buildings), 1));
         this.wallMaterial = new MeshLambertMaterial({ vertexColors: true, map: textures.facade, emissiveMap: textures.lit, emissive: new Color("#ffffff"), emissiveIntensity: 0 });
     this.roofGeometry = new BufferGeometry();
     this.roofGeometry.setAttribute("position", new Float32BufferAttribute(roofPositions, 3));
@@ -540,6 +556,7 @@ export class CampusWorldScene {
     for (let i = 1; i < roofNormals.length; i += 3) roofNormals[i] = 1;
     this.roofGeometry.setAttribute("normal", new BufferAttribute(roofNormals, 3));
     this.roofGeometry.setAttribute("color", new Float32BufferAttribute(roofColors, 3));
+    this.roofGeometry.setAttribute("fade", new Float32BufferAttribute(new Float32Array(roofPositions.length / 3).fill(FADE.buildings), 1));
         for (const mesh of [new Mesh(this.wallGeometry, this.wallMaterial), new Mesh(this.roofGeometry, new MeshLambertMaterial({ vertexColors: true }))]) {
       mesh.castShadow = mesh.receiveShadow = true;
       mesh.renderOrder = 20;
@@ -589,6 +606,41 @@ export class CampusWorldScene {
       mesh.renderOrder = 21;
       mesh.frustumCulled = false;
       this.scene.add(mesh);
+    }
+  }
+
+  // ---------- focus ----------
+
+  /**
+   * Lets a material fade toward the ghost colour while the focus is on: by its
+   * geometry's per-vertex `fade` (buildings), or by `amount` everywhere.
+   */
+  private fadable(material: MeshLambertMaterial, amount: number | null) {
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, this.fade);
+      const perVertex = amount === null;
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", `#include <common>\n${perVertex ? "attribute float fade;\n" : ""}varying float vFade;`)
+        .replace("#include <begin_vertex>", `#include <begin_vertex>\nvFade = ${perVertex ? "fade" : amount.toFixed(3)};`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 uGhost;\nuniform float uFocus;\nvarying float vFade;")
+        .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, uGhost, uFocus * vFade);");
+    };
+    material.customProgramCacheKey = () => (amount === null ? "fade-vertex" : `fade-${amount}`);
+    material.needsUpdate = true;
+  }
+
+  /** Buildings holding events stay as they are and everything else fades; with none, nothing does. */
+  private markFaded() {
+    this.fade.uFocus.value = this.active.size ? 1 : 0;
+    for (const [geometry, range] of [[this.wallGeometry, "walls"], [this.roofGeometry, "roofs"]] as const) {
+      const fade = geometry.getAttribute("fade") as BufferAttribute;
+      this.buildings.forEach((building, index) => {
+        const [start, count] = building[range];
+        const value = this.active.has(index) ? 0 : FADE.buildings;
+        for (let v = start; v < start + count; v++) fade.setX(v, value);
+      });
+      fade.needsUpdate = true;
     }
   }
 
