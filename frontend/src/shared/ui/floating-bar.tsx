@@ -9,6 +9,12 @@ interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children">
   /** The bar's own content: an `ItemContent` and its `ItemActions`. */
   children: ReactNode;
   "data-testid"?: string;
+  /**
+   * Whether it holds room at the end of the content (the default). The events
+   * page's saved-filters prompt does not: it is a passing offer, and the room
+   * showed as an empty band under the map and the list (Tony, 2026-12-08).
+   */
+  reserveSpace?: boolean;
 }
 
 /**
@@ -17,9 +23,9 @@ interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children">
  * window, above the phone's home indicator and clear of the back-to-top
  * corner, under dialogs and sheets; inside a drawer it floats over the drawer.
  * Where it is placed, it holds room at the end of the content, so nothing
- * last hides under it.
+ * last hides under it, unless `reserveSpace` is false.
  */
-export function FloatingBar({ children, className, "data-testid": testId, ...props }: FloatingBarProps) {
+export function FloatingBar({ children, className, "data-testid": testId, reserveSpace = true, ...props }: FloatingBarProps) {
   const drawer = useDrawerPortalContainer();
 
   const bar = (
@@ -54,7 +60,7 @@ export function FloatingBar({ children, className, "data-testid": testId, ...pro
 
   return (
     <>
-      <div aria-hidden="true" data-slot="floating-bar-space" className="h-24 shrink-0" />
+      {reserveSpace ? <div aria-hidden="true" data-slot="floating-bar-space" className="h-24 shrink-0" /> : null}
       {drawer ? createPortal(bar, drawer) : bar}
     </>
   );
