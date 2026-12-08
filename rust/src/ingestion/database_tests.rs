@@ -311,6 +311,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
     let wrong = event(day, Some(misspelled)).await;
     let drawn = event(day, Some(spelled)).await;
     let over = event(-day, None).await;
+    // On the carousel being posted but not posted yet: featured all the same.
     let unposted = event(day, None).await;
     // Featured whatever its date; an event that is not featured is never drawn.
     let far = event(day * 40, None).await;
@@ -444,7 +445,8 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
         .filter(|(event, _)| ours.contains(&event.id))
         .map(|(event, drawing)| (event.id, drawing.is_some()))
         .collect();
-    // Featured events only (posted or a claimed club's), soonest first, each with whether
+    // Featured events only (picked for a carousel, posted yet or not, or a claimed club's),
+    // soonest first, each with whether
     // it has a drawing a new one replaces. The opted-out club's event and the unpromotable
     // one are not featured, so they are not drawn.
     let i = i64::from;
@@ -453,6 +455,7 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
         [
             (i(started), false),
             (i(wrong), true),
+            (i(unposted), false),
             (i(undrawn), false),
             (i(unshapely), true),
             (i(claimed), false),
