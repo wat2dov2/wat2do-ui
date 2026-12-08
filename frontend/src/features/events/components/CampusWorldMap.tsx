@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CampusPlaceCard, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
+import type { CampusPlace } from "@/features/events/lib/campusWorld";
 import { CampusWorldScene } from "@/features/events/lib/campusWorldScene";
 import type { WorldView } from "@/features/events/lib/campusWorldGeometry";
 import { controlBox } from "@/shared/config/controlBox";
@@ -50,7 +51,10 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   // And clear of the place card the last one was, so the view does not glide back over to it.
   const insetRef = useRef(NO_COVER);
   const goingIds = useGoingEventIds();
-  const { world, places, byPlace, failed } = useCampusWorld(school, events);
+  // A filter shows on its chip at once; the map follows in the background, rendered by React in slices,
+  // so changing a filter never holds up a frame.
+  const shownEvents = useDeferredValue(events);
+  const { world, places, byPlace, failed } = useCampusWorld(school, shownEvents);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -59,6 +63,11 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [cover, setCover] = useState(NO_COVER);
+  const selectPlace = useCallback((placeId: string) => {
+    setSelectedId(placeId);
+    sceneRef.current?.select(placeId, true);
+  }, []);
+  const closeCard = useCallback(() => setSelectedId(null), []);
 
   // The scene lives as long as its world; every callback it holds goes through refs or setters.
   useEffect(() => {
@@ -122,36 +131,38 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   if (failed || sceneFailed) return fallback;
   if (!world || !places || !byPlace) return <EventViewSkeleton variant="world" />;
 
-  const selectPlace = (placeId: string) => {
-    setSelectedId(placeId);
-    sceneRef.current?.select(placeId, true);
-  };
-
   return (
     <EventViewSurface variant="world" aria-label={t("events.views.map")}>
       <div ref={surfaceRef} className="campus-world">
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
-          {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar.
-              Pressing a name picks its building at once, so the press never reaches the map to pan it;
-              a key press on a focused name clicks it. */}
-          {[...(byPlace ?? [])].map(([placeId, placed]) => {
+          {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar. */}
+          {[...byPlace].map(([placeId, placed]) => {
             const place = places.get(placeId);
-            if (!place) return null;
-            return <Button key={placeId} activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={placeId} hidden aria-label={t("events.views.clusterAt", { count: placed.length, location: place.name })}
-              onPointerDown={event => {
-                event.stopPropagation();
-                if (event.button === 0) selectPlace(placeId);
-              }}
-              onClick={event => { if (event.detail === 0) selectPlace(placeId); }}>
-              <span data-detail="near">{`${place.title} (${placed.length})`}</span>
-              <span data-detail="far">{`${place.short} (${placed.length})`}</span>
-            </Button>;
+            return place ? <CampusPin key={placeId} place={place} count={placed.length} onPick={selectPlace} /> : null;
           })}
         </div>
       </div>
-      {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} code={selectedPlace.short} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedId(null)} onEventClick={onEventClick} onCover={setCover} /> : null}
+      {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} code={selectedPlace.short} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={closeCard} onEventClick={onEventClick} onCover={setCover} /> : null}
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
     </EventViewSurface>
   );
 }
+
+/**
+ * A building's name over the map. Pressing it picks the building at once, so the press never reaches the
+ * map to pan it; a key press on a focused name clicks it. Memoised: a filter change redraws only the
+ * names whose count changed.
+ */
+const CampusPin = memo(function CampusPin({ place, count, onPick }: { place: CampusPlace; count: number; onPick: (placeId: string) => void }) {
+  const { t } = useTranslation();
+  return <Button activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={place.id} hidden aria-label={t("events.views.clusterAt", { count, location: place.name })}
+    onPointerDown={event => {
+      event.stopPropagation();
+      if (event.button === 0) onPick(place.id);
+    }}
+    onClick={event => { if (event.detail === 0) onPick(place.id); }}>
+    <span data-detail="near">{`${place.title} (${count})`}</span>
+    <span data-detail="far">{`${place.short} (${count})`}</span>
+  </Button>;
+});

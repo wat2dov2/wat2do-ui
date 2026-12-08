@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import type { EventStats } from "@/features/events/api/events.api";
 import { EventCard } from "@/features/events/components/EventCard";
@@ -94,8 +95,9 @@ const TOPIC_ROWS: ReadonlyArray<{ key: "career" | "competition" | "food"; labelK
 /**
  * What the events page shows above its search and grid, top to bottom: the
  * featured row, then rows of events new to Wat2Do, then the topic rows.
+ * Memoised: a search or filter redraws the page around it, never the rows.
  */
-export function EventHighlightSections({ highlights, eventStats, onEventClick }: EventHighlightSectionsProps) {
+export const EventHighlightSections = memo(function EventHighlightSections({ highlights, eventStats, onEventClick }: EventHighlightSectionsProps) {
   const { t } = useTranslation();
   return (
     <Stack gap={8} data-slot="event-highlights" className={SECTIONS_CLASS}>
@@ -121,7 +123,7 @@ export function EventHighlightSections({ highlights, eventStats, onEventClick }:
       </> : null}
     </Stack>
   );
-}
+});
 
 interface EventHighlightSectionsSkeletonProps {
   /** Highlights this visit already holds (a cached feed), or null when unknown. */

@@ -561,12 +561,14 @@ test("applied queries bring the results into view at the pinned header, never th
   const calls: ScrollToOptions[] = [];
   const root = {
     scrollTop: 3600,
-    getBoundingClientRect: () => ({ top: 48 }),
+    getBoundingClientRect: () => ({ top: 48, bottom: 848 }),
     scrollTo: (options: ScrollToOptions) => { calls.push(options); root.scrollTop = options.top!; },
   };
   const positionsMeasured: string[] = [];
+  let overlays = false;
   const header = {
     style: { position: "" },
+    matches: (selector: string) => overlays && selector === "[data-overlays-content]",
     // Pinned, a sticky header reports the top of the scroller; at rest, where it sits in the page.
     getBoundingClientRect: () => {
       positionsMeasured.push(header.style.position);
@@ -574,7 +576,9 @@ test("applied queries bring the results into view at the pinned header, never th
     },
   };
   let rootAvailable = true;
+  let barTop = 60;
   const bar = {
+    getBoundingClientRect: () => ({ top: barTop, bottom: barTop + 36 }),
     closest: (selector: string) => selector === ".main-content-grid"
       ? rootAvailable ? root : null
       : selector === '[data-slot="page-header"]' ? header : null,
@@ -617,9 +621,18 @@ test("applied queries bring the results into view at the pinned header, never th
   root.scrollTop = 900;
   render("cleared");
   expect(calls.at(-1)).toEqual({ top: 2400, behavior: "instant" });
+  // A bar floating over its results (the 3D map) leaves the page where it is while it is on screen...
+  overlays = true;
+  render("free food");
+  expect(calls).toHaveLength(2);
+  // ...and brings them back into view once it is not.
+  barTop = 900;
+  render("free food, any day");
+  expect(calls.at(-1)).toEqual({ top: 2400, behavior: "instant" });
+  expect(calls).toHaveLength(3);
   rootAvailable = false;
   expect(() => render("search")).not.toThrow();
-  expect(calls).toHaveLength(2);
+  expect(calls).toHaveLength(3);
 });
 
 for (const [minPrice, maxPrice, selected] of [["", "", false], ["", "0", true], ["0", "", true], ["5", "10", true]] as const) {
