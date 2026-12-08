@@ -814,7 +814,11 @@ async fn a_failed_post_is_recorded_on_the_batch() {
     .fetch_one(&db)
     .await
     .unwrap();
-    assert_eq!(message.as_deref(), Some("Invalid image"));
+    // The failure names the slide Meta refused.
+    let message = message.unwrap();
+    assert!(message.starts_with("slide 1 of "), "{message}");
+    assert!(message.contains("(https://media.test/"), "{message}");
+    assert!(message.ends_with("): Invalid image"), "{message}");
 }
 
 /// A moment on `day` in Toronto, when its drafts are today's.

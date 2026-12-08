@@ -68,6 +68,7 @@ pub struct MetaClient {
     access_token: String,
     http: wreq::Client,
     poll_interval: Duration,
+    fetch_retry_delay: Duration,
 }
 
 impl MetaClient {
@@ -88,12 +89,20 @@ impl MetaClient {
                 .redirect(wreq::redirect::Policy::none())
                 .build()?,
             poll_interval: Duration::from_secs_f64(INSTAGRAM_PUBLISHING.meta_poll_interval_seconds),
+            fetch_retry_delay: MEDIA_FETCH_RETRY_DELAY,
         })
     }
 
     /// Wait this long between container status checks (tests wait less).
     pub fn poll_interval(mut self, interval: Duration) -> Self {
         self.poll_interval = interval;
+        self
+    }
+
+    /// Wait this long before asking Meta again to fetch an image it could
+    /// not download (tests wait less).
+    pub fn fetch_retry_delay(mut self, delay: Duration) -> Self {
+        self.fetch_retry_delay = delay;
         self
     }
 
@@ -149,14 +158,32 @@ impl MetaClient {
         }
     }
 
+    /// A carousel slide's container. Meta downloads the image while it
+    /// answers, and a download that fails for a moment reads as "Only photo
+    /// or video can be accepted as media type." (utsg and wlu, 2026-12-08:
+    /// the same slides were taken minutes later), so that answer is asked
+    /// again a few times before the carousel fails.
     pub async fn create_image_container(&self, user_id: &str, image_url: &str) -> Result<String> {
-        let payload = self
-            .post(
-                &format!("/{user_id}/media"),
-                &[("image_url", image_url), ("is_carousel_item", "true")],
-            )
-            .await?;
-        required_string(&payload, "id")
+        let mut attempt = 1;
+        loop {
+            let created = self
+                .post(
+                    &format!("/{user_id}/media"),
+                    &[("image_url", image_url), ("is_carousel_item", "true")],
+                )
+                .await;
+            match created {
+                Ok(payload) => return required_string(&payload, "id"),
+                Err(error) if download_failed(&error) && attempt < MEDIA_FETCH_ATTEMPTS => {
+                    tracing::warn!(
+                        "Meta could not fetch {image_url} (attempt {attempt}): {error}; asking again"
+                    );
+                    attempt += 1;
+                    tokio::time::sleep(self.fetch_retry_delay).await;
+                }
+                Err(error) => return Err(error),
+            }
+        }
     }
 
     pub async fn create_carousel_container(
@@ -294,6 +321,15 @@ impl MetaClient {
 /// Meta's "Media ID is not available": the container cannot be published yet,
 /// which Meta can still answer for a moment after it reads FINISHED.
 const MEDIA_NOT_READY: i64 = 9007;
+/// Meta's "Media download has failed" (subcode 2207052, whose message reads
+/// "Only photo or video can be accepted as media type."): Meta could not
+/// download the image at the URL it was given.
+const MEDIA_DOWNLOAD_FAILED: i64 = 9004;
+const MEDIA_DOWNLOAD_FAILED_MESSAGE: &str = "Only photo or video can be accepted as media type";
+/// How many times a slide's image is offered before the carousel fails, and
+/// how long Meta gets between them.
+const MEDIA_FETCH_ATTEMPTS: usize = 4;
+const MEDIA_FETCH_RETRY_DELAY: Duration = Duration::from_secs(10);
 
 /// An error answer from the Graph API: Meta's error code, if it gave one, and
 /// its message, which is all the error says.
@@ -316,6 +352,14 @@ fn not_ready(error: &anyhow::Error) -> bool {
     error
         .downcast_ref::<GraphError>()
         .is_some_and(|error| error.code == Some(MEDIA_NOT_READY))
+}
+
+/// Whether Meta refused an image only because it could not download it.
+fn download_failed(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<GraphError>().is_some_and(|error| {
+        error.code == Some(MEDIA_DOWNLOAD_FAILED)
+            || error.message.contains(MEDIA_DOWNLOAD_FAILED_MESSAGE)
+    })
 }
 
 /// `_response_json`: the JSON object Meta answered with, or its error
@@ -617,6 +661,81 @@ mod tests {
             graph.recorded().len(),
             1 + INSTAGRAM_PUBLISHING.meta_poll_attempts as usize
         );
+    }
+
+    fn download_failed_reply() -> crate::instagram_publishing::fake_http::Reply {
+        // Meta's answer when it could not download a slide (utsg, 2026-12-08).
+        (
+            400,
+            "application/json",
+            br#"{"error": {"message": "Only photo or video can be accepted as media type.", "type": "OAuthException", "code": 9004, "error_subcode": 2207052}}"#
+                .to_vec(),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_slide_meta_could_not_download_is_offered_again() {
+        let calls = std::sync::atomic::AtomicUsize::new(0);
+        let graph = serve(move |_| {
+            // Meta fails to fetch the image twice, then takes it.
+            if calls.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < 2 {
+                download_failed_reply()
+            } else {
+                json_reply(json!({"id": "container-1"}))
+            }
+        })
+        .await;
+        let client = MetaClient::with_host(&graph.url, "token")
+            .unwrap()
+            .fetch_retry_delay(Duration::ZERO);
+        assert_eq!(
+            client
+                .create_image_container("1784", "https://media.test/a.jpg")
+                .await
+                .unwrap(),
+            "container-1"
+        );
+        let requests = graph.recorded();
+        assert_eq!(requests.len(), 3);
+        assert!(requests.iter().all(|request| request.text()
+            == "image_url=https%3A%2F%2Fmedia.test%2Fa.jpg&is_carousel_item=true"));
+    }
+
+    #[tokio::test]
+    async fn a_slide_fails_once_meta_never_downloads_it_or_on_any_other_error() {
+        let graph = serve(|request| {
+            if request.text().contains("broken") {
+                (
+                    400,
+                    "application/json",
+                    br#"{"error": {"message": "Invalid parameter", "code": 100}}"#.to_vec(),
+                )
+            } else {
+                download_failed_reply()
+            }
+        })
+        .await;
+        let client = MetaClient::with_host(&graph.url, "token")
+            .unwrap()
+            .fetch_retry_delay(Duration::ZERO);
+        assert_eq!(
+            client
+                .create_image_container("1784", "https://media.test/broken.jpg")
+                .await
+                .unwrap_err()
+                .to_string(),
+            "Invalid parameter"
+        );
+        assert_eq!(graph.recorded().len(), 1);
+        assert_eq!(
+            client
+                .create_image_container("1784", "https://media.test/a.jpg")
+                .await
+                .unwrap_err()
+                .to_string(),
+            "Only photo or video can be accepted as media type."
+        );
+        assert_eq!(graph.recorded().len(), 1 + MEDIA_FETCH_ATTEMPTS);
     }
 
     #[test]
