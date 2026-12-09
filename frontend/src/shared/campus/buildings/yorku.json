@@ -1,0 +1,556 @@
+[
+ {
+  "id": "ACE",
+  "name": "Accolade East",
+  "code": "ACE",
+  "aliases": [
+   "ACE",
+   "Accolade East"
+  ]
+ },
+ {
+  "id": "ACW",
+  "name": "Accolade West",
+  "code": "ACW",
+  "aliases": [
+   "ACW",
+   "Accolade West"
+  ]
+ },
+ {
+  "id": "ATK",
+  "name": "Atkinson",
+  "code": "ATK",
+  "aliases": [
+   "ATK",
+   "Atkinson"
+  ]
+ },
+ {
+  "id": "AR",
+  "name": "Atkinson Apartment",
+  "code": "AR",
+  "aliases": [
+   "Atkinson Apartment"
+  ]
+ },
+ {
+  "id": "BSB",
+  "name": "Behavioural Science Building",
+  "code": "BSB",
+  "aliases": [
+   "BSB",
+   "Behavioural Science Building"
+  ]
+ },
+ {
+  "id": "BCS",
+  "name": "Bennett Centre for Student Services / Admissions",
+  "code": "BCS",
+  "aliases": [
+   "BCS",
+   "Bennett Centre for Student Services / Admissions"
+  ]
+ },
+ {
+  "id": "BRG",
+  "name": "Bergeron Centre for Engineering Excellence",
+  "code": "BRG",
+  "aliases": [
+   "BRG",
+   "Bergeron",
+   "Bergeron Centre for Engineering Excellence"
+  ]
+ },
+ {
+  "id": "CMB",
+  "name": "CMiC",
+  "code": "CMB",
+  "aliases": [
+   "CMB",
+   "CMiC"
+  ]
+ },
+ {
+  "id": "CC",
+  "name": "Calumet College",
+  "code": "CC",
+  "aliases": [
+   "Calumet",
+   "Calumet College"
+  ]
+ },
+ {
+  "id": "CR",
+  "name": "Calumet Residence",
+  "code": "CR",
+  "aliases": [
+   "Calumet Residence"
+  ]
+ },
+ {
+  "id": "CFT",
+  "name": "Centre for Film & Theatre",
+  "code": "CFT",
+  "aliases": [
+   "CFT",
+   "Centre for Film & Theatre"
+  ]
+ },
+ {
+  "id": "CB",
+  "name": "Chemistry",
+  "code": "CB",
+  "aliases": [
+   "CB",
+   "Chemistry Building",
+   "Chemistry"
+  ]
+ },
+ {
+  "id": "CLH",
+  "name": "Curtis Lecture Halls",
+  "code": "CLH",
+  "aliases": [
+   "CLH",
+   "Curtis",
+   "Curtis Lecture Halls"
+  ]
+ },
+ {
+  "id": "ELC",
+  "name": "Dezsö J. Horváth Executive Learning Centre",
+  "code": "ELC",
+  "aliases": [
+   "ELC",
+   "Executive Learning Centre",
+   "Dezsö J. Horváth Executive Learning Centre"
+  ]
+ },
+ {
+  "id": "FSC",
+  "name": "First Student Centre",
+  "code": "FSC",
+  "aliases": [
+   "FSC",
+   "First Student Centre",
+   "First Student Center"
+  ]
+ },
+ {
+  "id": "FC",
+  "name": "Founders College",
+  "code": "FC",
+  "aliases": [
+   "Founders",
+   "Founders College"
+  ]
+ },
+ {
+  "id": "FR",
+  "name": "Founders Residence",
+  "code": "FR",
+  "aliases": [
+   "Founders Residence"
+  ]
+ },
+ {
+  "id": "HNE",
+  "name": "Health, Nursing & Environmental Studies",
+  "code": "HNE",
+  "aliases": [
+   "HNE",
+   "HNES",
+   "Health, Nursing & Environmental Studies"
+  ]
+ },
+ {
+  "id": "HOH",
+  "name": "Hoover House",
+  "code": "HOH",
+  "aliases": [
+   "HOH",
+   "Hoover House"
+  ]
+ },
+ {
+  "id": "OSG",
+  "name": "Ignat Kaneff Building, Osgoode Hall Law School",
+  "code": "OSG",
+  "aliases": [
+   "OSG",
+   "Gowlings Hall",
+   "Gowling Hall",
+   "Osgoode",
+   "Ignat Kaneff Building, Osgoode Hall Law School",
+   "IKB"
+  ]
+ },
+ {
+  "id": "CFA",
+  "name": "Joan & Martin Goldfarb Centre for Fine Arts",
+  "code": "CFA",
+  "aliases": [
+   "CFA",
+   "Goldfarb",
+   "Joan & Martin Goldfarb Centre for Fine Arts"
+  ]
+ },
+ {
+  "id": "KT",
+  "name": "Kaneff Tower",
+  "code": "KT",
+  "aliases": [
+   "KT",
+   "Kaneff Tower"
+  ]
+ },
+ {
+  "id": "LAS",
+  "name": "Lassonde Building",
+  "code": "LAS",
+  "aliases": [
+   "LAS",
+   "Lassonde",
+   "Lassonde Building"
+  ]
+ },
+ {
+  "id": "LUM",
+  "name": "Leonard G. Lumbers Building",
+  "code": "LUM",
+  "aliases": [
+   "LUM",
+   "Lumbers",
+   "Leonard G. Lumbers Building"
+  ]
+ },
+ {
+  "id": "LSB",
+  "name": "Life Sciences Building",
+  "code": "LSB",
+  "aliases": [
+   "LSB",
+   "Life Sciences Building"
+  ]
+ },
+ {
+  "id": "HC",
+  "name": "Lorna R Marsden Honour Court & Welcome Centre",
+  "code": "HC",
+  "aliases": [
+   "Lorna R Marsden Honour Court & Welcome Centre"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "McLaughlin College",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "McLaughlin",
+   "McLaughlin College"
+  ]
+ },
+ {
+  "id": "BC",
+  "name": "Norman Bethune College",
+  "code": "BC",
+  "aliases": [
+   "Bethune",
+   "Norman Bethune College"
+  ]
+ },
+ {
+  "id": "BR",
+  "name": "Norman Bethune Residence",
+  "code": "BR",
+  "aliases": [
+   "Bethune Residence",
+   "Norman Bethune Residence"
+  ]
+ },
+ {
+  "id": "PSE",
+  "name": "Petrie Science & Engineering",
+  "code": "PSE",
+  "aliases": [
+   "PSE",
+   "Petrie",
+   "Petrie Science & Engineering"
+  ]
+ },
+ {
+  "id": "PRB",
+  "name": "Physical Resources Building",
+  "code": "PRB",
+  "aliases": [
+   "PRB",
+   "Physical Resources Building"
+  ]
+ },
+ {
+  "id": "MB",
+  "name": "Rob & Cheryl McEwen Graduate Study & Research Building",
+  "code": "MB",
+  "aliases": [
+   "McEwen",
+   "Rob & Cheryl McEwen Graduate Study & Research Building"
+  ]
+ },
+ {
+  "id": "SCS",
+  "name": "School of Continuing Studies",
+  "code": "SCS",
+  "aliases": [
+   "SCS",
+   "School of Continuing Studies"
+  ]
+ },
+ {
+  "id": "SCL",
+  "name": "Scott Library",
+  "code": "SCL",
+  "aliases": [
+   "SCL",
+   "Scott Library"
+  ]
+ },
+ {
+  "id": "SSC",
+  "name": "Second Student Centre",
+  "code": "SSC",
+  "aliases": [
+   "SSC",
+   "Second Student Centre",
+   "Second Student Center",
+   "2nd Student Centre",
+   "2nd Student Center"
+  ]
+ },
+ {
+  "id": "SSB",
+  "name": "Seymour Schulich Building",
+  "code": "SSB",
+  "aliases": [
+   "SSB",
+   "Schulich",
+   "Seymour Schulich Building"
+  ]
+ },
+ {
+  "id": "SHR",
+  "name": "Sherman Health Science Research Centre",
+  "code": "SHR",
+  "aliases": [
+   "SHR",
+   "Sherman Health Science Research Centre"
+  ]
+ },
+ {
+  "id": "SKG",
+  "name": "Skennen'ko:wa Gamig",
+  "code": "SKG",
+  "aliases": [
+   "SKG",
+   "Skennen'ko:wa Gamig"
+  ]
+ },
+ {
+  "id": "STL",
+  "name": "Steacie Science & Engineering Library",
+  "code": "STL",
+  "aliases": [
+   "STL",
+   "Steacie",
+   "Steacie Science & Engineering Library"
+  ]
+ },
+ {
+  "id": "SLH",
+  "name": "Stedman Lecture Halls",
+  "code": "SLH",
+  "aliases": [
+   "SLH",
+   "Stedman",
+   "Stedman Lecture Halls"
+  ]
+ },
+ {
+  "id": "SB",
+  "name": "Stong Barn",
+  "code": "SB",
+  "aliases": [
+   "Stong Barn"
+  ]
+ },
+ {
+  "id": "SC",
+  "name": "Stong College",
+  "code": "SC",
+  "aliases": [
+   "Stong",
+   "Stong College"
+  ]
+ },
+ {
+  "id": "SH",
+  "name": "Stong House",
+  "code": "SH",
+  "aliases": [
+   "Stong House"
+  ]
+ },
+ {
+  "id": "SR",
+  "name": "Stong Residence",
+  "code": "SR",
+  "aliases": [
+   "Stong Residence"
+  ]
+ },
+ {
+  "id": "TM",
+  "name": "Tait McKenzie Centre",
+  "code": "TM",
+  "aliases": [
+   "TM",
+   "Tait",
+   "Student Fieldhouse",
+   "Tait McKenzie Centre"
+  ]
+ },
+ {
+  "id": "TH",
+  "name": "Tatham Hall",
+  "code": "TH",
+  "aliases": [
+   "Tatham Hall"
+  ]
+ },
+ {
+  "id": "PON",
+  "name": "The Pond Road Residence",
+  "code": "PON",
+  "aliases": [
+   "PON",
+   "The Pond Road Residence"
+  ]
+ },
+ {
+  "id": "TFC",
+  "name": "Toronto Track & Field Centre",
+  "code": "TFC",
+  "aliases": [
+   "TFC",
+   "Track & Field Centre",
+   "Track and Field Centre",
+   "Toronto Track & Field Centre"
+  ]
+ },
+ {
+  "id": "VC",
+  "name": "Vanier College",
+  "code": "VC",
+  "aliases": [
+   "VC",
+   "Vanier",
+   "Vanier College"
+  ]
+ },
+ {
+  "id": "VR",
+  "name": "Vanier Residence",
+  "code": "VR",
+  "aliases": [
+   "Vanier Residence"
+  ]
+ },
+ {
+  "id": "VH",
+  "name": "Vari Hall",
+  "code": "VH",
+  "aliases": [
+   "VH",
+   "Vari Hall"
+  ]
+ },
+ {
+  "id": "DB",
+  "name": "Victor Phillip Dahdaleh Building",
+  "code": "DB",
+  "aliases": [
+   "DB",
+   "Dahdaleh",
+   "Victor Phillip",
+   "Victor Phillip Dahdaleh Building"
+  ]
+ },
+ {
+  "id": "WOB",
+  "name": "West Office Building",
+  "code": "WOB",
+  "aliases": [
+   "WOB",
+   "West Office Building"
+  ]
+ },
+ {
+  "id": "WSC",
+  "name": "William Small Centre",
+  "code": "WSC",
+  "aliases": [
+   "WSC",
+   "William Small Centre"
+  ]
+ },
+ {
+  "id": "WC",
+  "name": "Winters College",
+  "code": "WC",
+  "aliases": [
+   "Winters",
+   "Winters College",
+   "Winter's College"
+  ]
+ },
+ {
+  "id": "WR",
+  "name": "Winters Residence",
+  "code": "WR",
+  "aliases": [
+   "Winters Residence"
+  ]
+ },
+ {
+  "id": "YL",
+  "name": "York Lanes",
+  "code": "YL",
+  "aliases": [
+   "YL",
+   "York Lanes"
+  ]
+ },
+ {
+  "id": "CSQ",
+  "name": "Central Square",
+  "code": "CSQ",
+  "aliases": [
+   "CSQ",
+   "Scott Religious Centre",
+   "Central Square"
+  ]
+ },
+ {
+  "id": "ross-building",
+  "name": "Ross Building",
+  "code": null,
+  "aliases": [
+   "Ross Building",
+   "Ross N",
+   "Ross S",
+   "R N",
+   "R S"
+  ]
+ }
+]

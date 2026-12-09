@@ -291,7 +291,8 @@ for (const way of ways.values()) {
   const tags = way.tags;
   if (!tags || !("building" in tags) || relationWays.has(way.id)) continue;
   if (["no", "construction"].includes(tags.building) && !tags.name) continue;
-  if (tags.location === "underground" || String(tags.layer ?? "").startsWith("-")) continue;
+  // A negative layer means underground, unless the mapper says the building stands on the surface (York Lanes).
+  if (tags.location === "underground" || (String(tags.layer ?? "").startsWith("-") && tags.location !== "surface")) continue;
   const points = wayPoints(way);
   if (points.length < 4 || !samePoint(points[0], points.at(-1))) continue;
   addBuilding(tags, [points], [], way.id, "way");
