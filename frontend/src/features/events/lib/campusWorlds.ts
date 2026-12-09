@@ -12,6 +12,7 @@ interface CampusWorldModule {
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   mcgill: () => import("@/features/events/lib/campusWorlds/mcgill"),
   mcmaster: () => import("@/features/events/lib/campusWorlds/mcmaster"),
+  queensu: () => import("@/features/events/lib/campusWorlds/queensu"),
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),
   uwaterloo: () => import("@/features/events/lib/campusWorlds/uwaterloo"),

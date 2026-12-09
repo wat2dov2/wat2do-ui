@@ -1,0 +1,625 @@
+[
+ {
+  "id": "richardson-hall",
+  "name": "Richardson Hall",
+  "code": null,
+  "aliases": [
+   "Richardson Hall"
+  ]
+ },
+ {
+  "id": "abramsky-hall",
+  "name": "Abramsky Hall",
+  "code": null,
+  "aliases": [
+   "Abramsky Hall"
+  ]
+ },
+ {
+  "id": "adelaide-hall",
+  "name": "Adelaide Hall",
+  "code": null,
+  "aliases": [
+   "Adelaide Hall"
+  ]
+ },
+ {
+  "id": "endaayaan-tkanonsote",
+  "name": "Endaayaan – Tkanónsote",
+  "code": null,
+  "aliases": [
+   "Endaayaan"
+  ]
+ },
+ {
+  "id": "ban-righ-centre",
+  "name": "Ban Righ Centre",
+  "code": null,
+  "aliases": [
+   "Ban Righ Centre"
+  ]
+ },
+ {
+  "id": "grey-house",
+  "name": "Grey House",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "ban-righ-hall",
+  "name": "Ban Righ Hall",
+  "code": null,
+  "aliases": [
+   "Ban Righ Hall",
+   "Ban Righ Dining"
+  ]
+ },
+ {
+  "id": "macklem-house",
+  "name": "Macklem House",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "abramsky-house",
+  "name": "Abramsky House",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "the-four-directions-indigenous-student-centre",
+  "name": "The Four Directions Indigenous Student Centre",
+  "code": null,
+  "aliases": [
+   "Four Directions"
+  ]
+ },
+ {
+  "id": "the-grad-club",
+  "name": "The Grad Club",
+  "code": null,
+  "aliases": [
+   "Grad Club"
+  ]
+ },
+ {
+  "id": "beamish-munro-hall",
+  "name": "Beamish-Munro Hall",
+  "code": null,
+  "aliases": [
+   "Beamish-Munro",
+   "Beamish Munro",
+   "ILC",
+   "Integrated Learning Centre"
+  ]
+ },
+ {
+  "id": "biosciences-complex",
+  "name": "Biosciences Complex",
+  "code": null,
+  "aliases": [
+   "Biosciences Complex",
+   "BioSci"
+  ]
+ },
+ {
+  "id": "botterell-hall",
+  "name": "Botterell Hall",
+  "code": null,
+  "aliases": [
+   "Botterell"
+  ]
+ },
+ {
+  "id": "brant-house",
+  "name": "Brant House",
+  "code": null,
+  "aliases": [
+   "Brant House"
+  ]
+ },
+ {
+  "id": "sinclair-cancer-research-institute",
+  "name": "Sinclair Cancer Research Institute",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "carruthers-hall",
+  "name": "Carruthers Hall",
+  "code": null,
+  "aliases": [
+   "Carruthers Hall"
+  ]
+ },
+ {
+  "id": "cataraqui-building",
+  "name": "Cataraqui Building",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "chernoff-hall",
+  "name": "Chernoff Hall",
+  "code": null,
+  "aliases": [
+   "Chernoff Hall"
+  ]
+ },
+ {
+  "id": "chown-hall",
+  "name": "Chown Hall",
+  "code": null,
+  "aliases": [
+   "Chown Hall"
+  ]
+ },
+ {
+  "id": "clark-hall",
+  "name": "Clark Hall",
+  "code": null,
+  "aliases": [
+   "Clark Hall"
+  ]
+ },
+ {
+  "id": "craine-building",
+  "name": "Craine Building",
+  "code": null,
+  "aliases": [
+   "Craine"
+  ]
+ },
+ {
+  "id": "donald-gordon-conference-centre",
+  "name": "Donald Gordon Conference Centre",
+  "code": null,
+  "aliases": [
+   "Donald Gordon"
+  ]
+ },
+ {
+  "id": "douglas-library",
+  "name": "Douglas Library",
+  "code": null,
+  "aliases": [
+   "Douglas Library"
+  ]
+ },
+ {
+  "id": "duncan-mcarthur-hall",
+  "name": "Duncan McArthur Hall",
+  "code": null,
+  "aliases": [
+   "Duncan McArthur",
+   "McArthur Hall"
+  ]
+ },
+ {
+  "id": "dunning-hall",
+  "name": "Dunning Hall",
+  "code": null,
+  "aliases": [
+   "Dunning Hall"
+  ]
+ },
+ {
+  "id": "dupuis-hall",
+  "name": "Dupuis Hall",
+  "code": null,
+  "aliases": [
+   "Dupuis Hall"
+  ]
+ },
+ {
+  "id": "ellis-hall",
+  "name": "Ellis Hall",
+  "code": null,
+  "aliases": [
+   "Ellis Hall",
+   "ELLIS"
+  ]
+ },
+ {
+  "id": "the-law-building",
+  "name": "The Law Building",
+  "code": null,
+  "aliases": [
+   "Law Building",
+   "Macdonald Hall"
+  ]
+ },
+ {
+  "id": "fleming-hall-jemmett-wing",
+  "name": "Fleming Hall - Jemmett Wing",
+  "code": null,
+  "aliases": [
+   "Fleming Hall"
+  ]
+ },
+ {
+  "id": "goodes-hall",
+  "name": "Goodes Hall",
+  "code": null,
+  "aliases": [
+   "Goodes"
+  ]
+ },
+ {
+  "id": "goodwin-hall",
+  "name": "Goodwin Hall",
+  "code": null,
+  "aliases": [
+   "Goodwin"
+  ]
+ },
+ {
+  "id": "gordon-hall",
+  "name": "Gordon Hall",
+  "code": null,
+  "aliases": [
+   "Gordon Hall"
+  ]
+ },
+ {
+  "id": "gordon-brockington-house",
+  "name": "Gordon-Brockington House",
+  "code": null,
+  "aliases": [
+   "Gordon-Brockington"
+  ]
+ },
+ {
+  "id": "grant-hall",
+  "name": "Grant Hall",
+  "code": null,
+  "aliases": [
+   "Grant Hall"
+  ]
+ },
+ {
+  "id": "harkness-hall",
+  "name": "Harkness Hall",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "harrison-lecaine-hall",
+  "name": "Harrison-LeCaine Hall",
+  "code": null,
+  "aliases": [
+   "Harrison-LeCaine"
+  ]
+ },
+ {
+  "id": "humphrey-hall",
+  "name": "Humphrey Hall",
+  "code": null,
+  "aliases": [
+   "Humphrey Hall"
+  ]
+ },
+ {
+  "id": "isabel-bader-centre-for-the-performing-arts",
+  "name": "Isabel Bader Centre for the Performing Arts",
+  "code": null,
+  "aliases": [
+   "Isabel Bader"
+  ]
+ },
+ {
+  "id": "jackson-hall",
+  "name": "Jackson Hall",
+  "code": null,
+  "aliases": [
+   "Jackson Hall"
+  ]
+ },
+ {
+  "id": "jean-royce-hall-1",
+  "name": "Jean Royce Hall 1",
+  "code": null,
+  "aliases": [
+   "Jean Royce"
+  ]
+ },
+ {
+  "id": "jean-royce-hall-2",
+  "name": "Jean Royce Hall 2",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "jeffery-hall",
+  "name": "Jeffery Hall",
+  "code": null,
+  "aliases": [
+   "Jeffery Hall"
+  ]
+ },
+ {
+  "id": "john-deutsch-university-centre",
+  "name": "John Deutsch University Centre",
+  "code": null,
+  "aliases": [
+   "JDUC",
+   "John Deutsch",
+   "Queen's Pub",
+   "Queen’s Pub",
+   "Wallace Hall"
+  ]
+ },
+ {
+  "id": "john-orr-tower",
+  "name": "John Orr Tower",
+  "code": null,
+  "aliases": [
+   "John Orr Tower"
+  ]
+ },
+ {
+  "id": "kathleen-ryan-hall",
+  "name": "Kathleen Ryan Hall",
+  "code": null,
+  "aliases": [
+   "Kathleen Ryan"
+  ]
+ },
+ {
+  "id": "kinesiology-and-health-studies-building",
+  "name": "Kinesiology and Health Studies Building",
+  "code": null,
+  "aliases": [
+   "Kinesiology",
+   "SKHS"
+  ]
+ },
+ {
+  "id": "kingston-hall",
+  "name": "Kingston Hall",
+  "code": null,
+  "aliases": [
+   "Kingston Hall"
+  ]
+ },
+ {
+  "id": "lasalle-building",
+  "name": "LaSalle Building",
+  "code": null,
+  "aliases": [
+   "LaSalle"
+  ]
+ },
+ {
+  "id": "leggett-hall",
+  "name": "Leggett Hall",
+  "code": null,
+  "aliases": [
+   "Leggett Hall"
+  ]
+ },
+ {
+  "id": "leonard-hall",
+  "name": "Leonard Hall",
+  "code": null,
+  "aliases": [
+   "Leonard Hall"
+  ]
+ },
+ {
+  "id": "louise-d-acton-building",
+  "name": "Louise D. Acton Building",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "mackintosh-corry-hall",
+  "name": "Mackintosh-Corry Hall",
+  "code": null,
+  "aliases": [
+   "Mac-Corry",
+   "Mackintosh-Corry",
+   "MacCorry",
+   "Mac Corry"
+  ]
+ },
+ {
+  "id": "mclaughlin-hall",
+  "name": "McLaughlin Hall",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "mcneill-house",
+  "name": "McNeill House",
+  "code": null,
+  "aliases": [
+   "McNeill House"
+  ]
+ },
+ {
+  "id": "miller-hall",
+  "name": "Miller Hall",
+  "code": null,
+  "aliases": [
+   "Miller Hall"
+  ]
+ },
+ {
+  "id": "mitchell-hall",
+  "name": "Mitchell Hall",
+  "code": null,
+  "aliases": [
+   "QUIC",
+   "Mitchell Hall"
+  ]
+ },
+ {
+  "id": "morris-hall",
+  "name": "Morris Hall",
+  "code": null,
+  "aliases": [
+   "Morris Hall"
+  ]
+ },
+ {
+  "id": "nicol-hall",
+  "name": "Nicol Hall",
+  "code": null,
+  "aliases": [
+   "Nicol Hall"
+  ]
+ },
+ {
+  "id": "old-medical-building",
+  "name": "Old Medical Building",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "ontario-hall",
+  "name": "Ontario Hall",
+  "code": null,
+  "aliases": [
+   "Ontario Hall"
+  ]
+ },
+ {
+  "id": "stirling-hall",
+  "name": "Stirling Hall",
+  "code": null,
+  "aliases": [
+   "Stirling Hall"
+  ]
+ },
+ {
+  "id": "school-of-medicine",
+  "name": "School of Medicine",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "david-c-smith-house",
+  "name": "David C. Smith House",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "stauffer-library",
+  "name": "Stauffer Library",
+  "code": null,
+  "aliases": [
+   "Stauffer"
+  ]
+ },
+ {
+  "id": "yellow-house",
+  "name": "Yellow House",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "summerhill",
+  "name": "Summerhill",
+  "code": null,
+  "aliases": [
+   "Summerhill"
+  ]
+ },
+ {
+  "id": "robert-sutherland-hall",
+  "name": "Robert Sutherland Hall",
+  "code": null,
+  "aliases": [
+   "Robert Sutherland"
+  ]
+ },
+ {
+  "id": "theological-hall",
+  "name": "Theological Hall",
+  "code": null,
+  "aliases": [
+   "Theological"
+  ]
+ },
+ {
+  "id": "the-university-club",
+  "name": "The University Club",
+  "code": null,
+  "aliases": [
+   "University Club"
+  ]
+ },
+ {
+  "id": "victoria-hall",
+  "name": "Victoria Hall",
+  "code": null,
+  "aliases": [
+   "Victoria Hall"
+  ]
+ },
+ {
+  "id": "waldron-tower",
+  "name": "Waldron Tower",
+  "code": null,
+  "aliases": [
+   "Waldron Tower"
+  ]
+ },
+ {
+  "id": "walter-light-hall",
+  "name": "Walter Light Hall",
+  "code": null,
+  "aliases": [
+   "Walter Light"
+  ]
+ },
+ {
+  "id": "john-watson-hall",
+  "name": "John Watson Hall",
+  "code": null,
+  "aliases": [
+   "Watson Hall"
+  ]
+ },
+ {
+  "id": "watts-hall",
+  "name": "Watts Hall",
+  "code": null,
+  "aliases": [
+   "Watts Hall"
+  ]
+ },
+ {
+  "id": "bruce-wing",
+  "name": "Bruce Wing",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "rideau-building",
+  "name": "Rideau Building",
+  "code": null,
+  "aliases": [
+   "Rideau Building"
+  ]
+ },
+ {
+  "id": "chernoff-auditorium",
+  "name": "Chernoff Auditorium",
+  "code": null,
+  "aliases": [
+   "Chernoff Auditorium"
+  ]
+ },
+ {
+  "id": "athletics-and-recreation-centre",
+  "name": "Athletics and Recreation Centre (ARC)",
+  "code": null,
+  "aliases": [
+   "ARC",
+   "Athletics and Recreation Centre",
+   "The Arc"
+  ]
+ }
+]
