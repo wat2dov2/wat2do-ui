@@ -227,7 +227,8 @@ def test_a_sweep_runs_on_the_sweep_model_with_its_caps(monkeypatch):
     assert f"cutoff_hours: {hours}\n" in seen["prompt"]
 
 
-def test_a_sweep_needs_no_sender():
+def test_a_sweep_needs_no_sender(monkeypatch):
+    _controls(monkeypatch)
     note = module.Notification.parse(
         {"category": "inbox_sweep", "account": "wat2do.tmu", "sender": "", "received_at": ""}
     )
