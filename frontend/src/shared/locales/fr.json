@@ -212,12 +212,9 @@
     "selectAllMatches_many": "Sélectionner les {{count}} résultats",
     "selectAllMatches_other": "Sélectionner les {{count}} résultats",
     "savedFilters": {
-      "savePrompt": "Enregistrer ces filtres pour la prochaine fois ?",
+      "savePrompt": "Enregistrer ces filtres ?",
       "updatePrompt": "Mettre à jour vos filtres enregistrés ?",
-      "onAccount": "Ils seront appliqués la prochaine fois, sur tous vos appareils connectés.",
-      "onDevice": "Enregistrés sur cet appareil. Connectez-vous pour les retrouver sur tous vos appareils.",
       "update": "Mettre à jour",
-      "notNow": "Pas maintenant",
       "clear": "Effacer les filtres enregistrés",
       "saved": "Filtres enregistrés",
       "cleared": "Filtres enregistrés effacés",

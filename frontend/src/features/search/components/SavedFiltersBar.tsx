@@ -18,7 +18,7 @@ interface SavedFiltersBarProps {
  */
 export function SavedFiltersBar({ savedFilters }: SavedFiltersBarProps) {
   const { t } = useTranslation();
-  const { prompt, confirmation, keptOn, busy } = savedFilters;
+  const { prompt, confirmation, busy } = savedFilters;
 
   const run = (action: () => Promise<unknown>) => {
     action().catch(() => toast({ title: t("filters.savedFilters.failed"), variant: "destructive" }));
@@ -43,19 +43,17 @@ export function SavedFiltersBar({ savedFilters }: SavedFiltersBarProps) {
     <FloatingBar role="region" aria-label={title} data-testid="saved-filters-bar" reserveSpace={false}>
       <ItemContent>
         <ItemTitle>{title}</ItemTitle>
-        <ItemDescription length="full">
-          {prompt === "save" ? (
-            t(keptOn === "account" ? "filters.savedFilters.onAccount" : "filters.savedFilters.onDevice")
-          ) : (
+        {prompt === "save" ? null : (
+          <ItemDescription length="full">
             <Button type="button" variant="link" size="inline" disabled={busy} onClick={() => run(savedFilters.forget)}>
               {t("filters.savedFilters.clear")}
             </Button>
-          )}
-        </ItemDescription>
+          </ItemDescription>
+        )}
       </ItemContent>
       <ItemActions>
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={savedFilters.dismiss}>
-          {t("filters.savedFilters.notNow")}
+          {t("common.close")}
         </Button>
         <LoadingButton type="button" size="sm" isLoading={busy} onClick={() => run(savedFilters.save)}>
           {t(prompt === "save" ? "forms.save" : "filters.savedFilters.update")}

@@ -202,12 +202,9 @@
     "selectAllMatches": "选择全部 {{count}} 个结果",
     "selectAllMatches_other": "选择全部 {{count}} 个结果",
     "savedFilters": {
-      "savePrompt": "保存这些筛选，下次继续使用？",
+      "savePrompt": "保存这些筛选？",
       "updatePrompt": "更新你保存的筛选？",
-      "onAccount": "下次会自动应用，在你登录的任何设备上。",
-      "onDevice": "已保存在此设备上。登录后可在所有设备上使用。",
       "update": "更新",
-      "notNow": "以后再说",
       "clear": "清除已保存",
       "saved": "筛选已保存",
       "cleared": "已清除保存的筛选",

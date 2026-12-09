@@ -141,7 +141,7 @@ test("the bar asks only after the reader changes what a set keeps, and not again
   // A saved set: quiet while the page shows it (whatever the search), "update" once a filter moves.
   expect(savedFiltersPrompt({ ...mine, searchQuery: "hack" }, saved, { changedByReader: true, dismissed: none })).toBeNull();
   expect(savedFiltersPrompt({ ...mine, featured: true }, saved, { changedByReader: true, dismissed: none })).toBe("update");
-  // "Not now" holds for that set this session; another set is offered again.
+  // "Close" holds for that set this session; another set is offered again.
   const dismissed = dismissSavedFilters({ ...mine, featured: true, searchQuery: "ignored" });
   expect(readDismissedSavedFilters()).toEqual(dismissed);
   expect(savedFiltersPrompt({ ...mine, featured: true }, saved, { changedByReader: true, dismissed })).toBeNull();

@@ -202,12 +202,9 @@
     "selectAllMatches": "Chọn tất cả {{count}} kết quả",
     "selectAllMatches_other": "Chọn tất cả {{count}} kết quả",
     "savedFilters": {
-      "savePrompt": "Lưu các bộ lọc này cho lần sau?",
+      "savePrompt": "Lưu các bộ lọc này?",
       "updatePrompt": "Cập nhật bộ lọc đã lưu?",
-      "onAccount": "Chúng sẽ được áp dụng lần sau, trên mọi thiết bị bạn đăng nhập.",
-      "onDevice": "Đã lưu trên thiết bị này. Đăng nhập để giữ chúng trên mọi thiết bị.",
       "update": "Cập nhật",
-      "notNow": "Để sau",
       "clear": "Xóa bộ lọc đã lưu",
       "saved": "Đã lưu bộ lọc",
       "cleared": "Đã xóa bộ lọc đã lưu",
