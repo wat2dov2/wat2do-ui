@@ -1730,6 +1730,9 @@ class InstagramEmulatorControl(_ControlModel):
     spin_excess_cpu_percent: int = Field(ge=50, le=3200)
     spin_guest_cpu_percent: int = Field(ge=0, le=3200)
     spin_restart_seconds: int = Field(ge=300, le=86_400)
+    # qemu leaks memory with -gpu host; once its physical footprint (resident plus
+    # compressed) reaches this many GB the emulator is restarted under its lock.
+    memory_restart_gigabytes: float = Field(ge=8, le=128, allow_inf_nan=False)
     # An Android that answers but has reached no Instagram server for this long has lost
     # its network, which a restart brings back, and is restarted under its lock.
     offline_restart_seconds: int = Field(ge=300, le=7200)

@@ -14,6 +14,10 @@ stuck spinning in ``EglContext::~EglContext`` (on 2026-11-25 qemu ran at 480-630
 about 9 hours while Android sat mostly idle). A healthy qemu uses about what Android
 does, so the gap catches even one stuck thread (2026-11-29: 158% against Android's
 23% for 14 hours, which a fixed 300% never caught).
+It also restarts it, under the lock too, once qemu's memory footprint reaches
+``memory_restart_gigabytes``: qemu leaks with ``-gpu host``, and from 2026-12-08 17:09 to
+00:53 it grew from 10 to 39 GB on the 16 GB Mac, filling swap until every job
+on it slowed down.
 It also restarts it, under the lock too, once Android has reached no Instagram server
 for ``offline_restart_seconds``: on 2026-11-27 its network interfaces stayed down for
 hours (through four restarts) while it answered every shell command, and every story
@@ -30,6 +34,7 @@ Instagram's checkpoint cuts off every account on its Android user.
 from __future__ import annotations
 
 import argparse
+import ctypes
 import os
 import signal
 import subprocess
@@ -83,7 +88,8 @@ def run() -> None:
             emulator = None
         if device.answers():
             answered_at = time.monotonic()
-            reason = offline.check(device) or spin.check(device)
+            process = emulator_process()
+            reason = offline.check(device) or spin.check(device, process) or memory_reason(process)
             if reason:
                 # Waits until no job holds the emulator, so none is cut off mid-step, and
                 # holds it until the new one has booted: on 2026-12-02 the lock was let go
@@ -268,9 +274,8 @@ class SpinWatch:
         self._last: _Sample | None = None
         self._start: _Sample | None = None
 
-    def check(self, device: EmulatorDevice) -> str | None:
+    def check(self, device: EmulatorDevice, process: EmulatorProcess | None) -> str | None:
         """Why the emulator should restart now, or None while it is not spinning."""
-        process = emulator_process()
         android = android_cpu(device) if process is not None else None
         sample = (
             None
@@ -290,6 +295,48 @@ class SpinWatch:
             f"qemu used {qemu:.0f}% CPU while Android used {android_percent:.0f}% for "
             f"{round((sample.at - start.at) / 60)} min (render threads spinning)"
         )
+
+
+def memory_reason(process: EmulatorProcess | None) -> str | None:
+    """Why the emulator should restart now, or None while qemu's memory footprint is
+    under ``memory_restart_gigabytes``."""
+    footprint = None if process is None else memory_footprint(process.pid)
+    if footprint is None or footprint < CONTROL.memory_restart_gigabytes * 2**30:
+        return None
+    return f"qemu's memory footprint reached {footprint / 2**30:.1f} GB (memory leak)"
+
+
+class _RusageInfo(ctypes.Structure):
+    """The start of macOS's ``rusage_info_v0`` (``<sys/resource.h>``)."""
+
+    _fields_ = [
+        ("uuid", ctypes.c_uint8 * 16),
+        ("user_time", ctypes.c_uint64),
+        ("system_time", ctypes.c_uint64),
+        ("pkg_idle_wkups", ctypes.c_uint64),
+        ("interrupt_wkups", ctypes.c_uint64),
+        ("pageins", ctypes.c_uint64),
+        ("wired_size", ctypes.c_uint64),
+        ("resident_size", ctypes.c_uint64),
+        ("phys_footprint", ctypes.c_uint64),
+        ("proc_start_abstime", ctypes.c_uint64),
+        ("proc_exit_abstime", ctypes.c_uint64),
+    ]
+
+
+def memory_footprint(pid: int) -> int | None:
+    """A process's physical footprint in bytes, as Activity Monitor's Memory column and
+    ``top``'s MEM show it: resident plus compressed memory, which ``ps``'s RSS leaves
+    out (qemu at a 14 GB footprint had an RSS of 0.4 GB). None off macOS or when the
+    process is gone."""
+    try:
+        libproc = ctypes.CDLL("/usr/lib/libproc.dylib")
+    except OSError:
+        return None
+    info = _RusageInfo()
+    if libproc.proc_pid_rusage(pid, 0, ctypes.byref(info)) != 0:
+        return None
+    return int(info.phys_footprint)
 
 
 class OfflineWatch:

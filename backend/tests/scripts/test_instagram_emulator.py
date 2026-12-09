@@ -1,6 +1,8 @@
 import itertools
+import os
 import signal
 import subprocess
+import sys
 from contextlib import contextmanager
 
 import pytest
@@ -92,6 +94,7 @@ def clock(monkeypatch, tmp_path):
     monkeypatch.setattr(keep_alive.time, "sleep", sleep)
     monkeypatch.setattr("services.instagram_emulator.device.RESTART_LOG", tmp_path / "restarts.log")
     monkeypatch.setattr(keep_alive, "emulator_process", lambda: None)
+    monkeypatch.setattr(keep_alive, "memory_footprint", lambda pid: 8 * 2**30)
     return tmp_path / "restarts.log"
 
 
@@ -210,6 +213,38 @@ def test_a_boot_that_never_gets_ready_lets_the_lock_go_after_the_timeout(monkeyp
     _run(monkeypatch, device)
     polls = keep_alive.CONTROL.restart_timeout_seconds // keep_alive._BOOT_POLL_SECONDS
     assert held == ["held", *["booting"] * polls, "released"]
+
+
+def test_qemu_past_its_memory_limit_is_restarted_under_the_lock(monkeypatch, clock, held):
+    limit = keep_alive.CONTROL.memory_restart_gigabytes * 2**30
+    footprints = iter([limit - 1, limit + 2**29])
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=0.6))
+    monkeypatch.setattr(keep_alive, "memory_footprint", lambda pid: next(footprints, 2**30))
+    monkeypatch.setattr(keep_alive, "_running", lambda pid: False)
+    device = _Device([True] * 3)
+    _run(monkeypatch, device)
+    # Under the limit is left alone; the first check at or over it restarts once.
+    assert device.commands == [("emu", "kill")]
+    assert held == ["held", "released"]
+    (line,) = clock.read_text().splitlines()
+    gigabytes = keep_alive.CONTROL.memory_restart_gigabytes + 0.5
+    assert f"qemu's memory footprint reached {gigabytes:.1f} GB" in line
+
+
+def test_an_unreadable_footprint_never_restarts(monkeypatch, clock, held):
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=0.6))
+    monkeypatch.setattr(keep_alive, "memory_footprint", lambda pid: None)
+    device = _Device([True] * 3)
+    _run(monkeypatch, device)
+    assert device.commands == []
+    assert held == []
+
+
+def test_the_memory_footprint_of_a_live_process_is_read(monkeypatch):
+    if sys.platform != "darwin":
+        pytest.skip("macOS's libproc")
+    footprint = keep_alive.memory_footprint(os.getpid())
+    assert footprint is not None and footprint > 2**20
 
 
 def _offline_checks():
