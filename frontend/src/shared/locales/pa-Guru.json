@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} ਥਾਵਾਂ",
     "selectAllMatches": "{{count}} ਨਤੀਜਾ ਚੁਣੋ",
     "selectAllMatches_one": "{{count}} ਨਤੀਜਾ ਚੁਣੋ",
-    "selectAllMatches_other": "ਸਾਰੇ {{count}} ਨਤੀਜੇ ਚੁਣੋ",
-    "savedFilters": {
-      "savePrompt": "ਕੀ ਇਹ ਫਿਲਟਰ ਸੇਵ ਕਰਨੇ ਹਨ?",
-      "updatePrompt": "ਕੀ ਆਪਣੇ ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਅੱਪਡੇਟ ਕਰਨੇ ਹਨ?",
-      "update": "ਅੱਪਡੇਟ ਕਰੋ",
-      "clear": "ਸੇਵ ਕੀਤੇ ਹਟਾਓ",
-      "saved": "ਫ਼ਿਲਟਰ ਸੇਵ ਹੋ ਗਏ",
-      "cleared": "ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਹਟਾ ਦਿੱਤੇ",
-      "failed": "ਤੁਹਾਡੇ ਸੇਵ ਕੀਤੇ ਫ਼ਿਲਟਰ ਅੱਪਡੇਟ ਨਹੀਂ ਹੋ ਸਕੇ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
-    }
+    "selectAllMatches_other": "ਸਾਰੇ {{count}} ਨਤੀਜੇ ਚੁਣੋ"
   },
   "commands": {
     "commands": "ਹੁਕਮ",

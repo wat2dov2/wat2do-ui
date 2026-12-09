@@ -201,16 +201,7 @@
     "locationCount": "{{count}} địa điểm",
     "locationCount_other": "{{count}} địa điểm",
     "selectAllMatches": "Chọn tất cả {{count}} kết quả",
-    "selectAllMatches_other": "Chọn tất cả {{count}} kết quả",
-    "savedFilters": {
-      "savePrompt": "Lưu các bộ lọc này?",
-      "updatePrompt": "Cập nhật bộ lọc đã lưu?",
-      "update": "Cập nhật",
-      "clear": "Xóa bộ lọc đã lưu",
-      "saved": "Đã lưu bộ lọc",
-      "cleared": "Đã xóa bộ lọc đã lưu",
-      "failed": "Không thể cập nhật bộ lọc của bạn. Hãy thử lại."
-    }
+    "selectAllMatches_other": "Chọn tất cả {{count}} kết quả"
   },
   "commands": {
     "commands": "Lệnh",

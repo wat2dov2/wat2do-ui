@@ -14,12 +14,9 @@ import { cn } from "@/shared/lib/utils";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import type { EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
-import { useSavedEventFilters } from "@/features/search/hooks/useSavedEventFilters";
 import { useRestoreEventFiltersAfterSignIn } from "@/features/search/hooks/useRestoreEventFiltersAfterSignIn";
 import { useRestoreDrawerAfterSignIn } from "@/features/auth/hooks/useSignupPrompt";
 import { useSearchStore } from "@/features/search";
-import { SavedFiltersBar } from "@/features/search/components/SavedFiltersBar";
-import { SAVED_FILTERS_PENDING_HIDDEN } from "@/features/search/lib/savedFiltersInitScript";
 
 const NO_EVENTS: Event[] = [];
 
@@ -37,7 +34,6 @@ export function EventsPageContainer({
   useNewEventsLink();
 
   const { t } = useTranslation();
-  const savedFilters = useSavedEventFilters(initialSchool);
 
   const {
     appliedQueryKey,
@@ -59,7 +55,7 @@ export function EventsPageContainer({
     firstScreen,
     initialSchool,
   });
-  // Kept with the filters, so it outlasts a visit to another page and a saved set can restore it.
+  // Kept with the filters, so it outlasts a visit to another page.
   const view = useSearchStore((state) => state.view);
   const setView = useSearchStore((state) => state.setView);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
@@ -134,8 +130,7 @@ export function EventsPageContainer({
 
         <Stack
           as="main"
-          // The server's results stay hidden while a saved set may still replace them.
-          className={cn("relative z-10 w-full", SAVED_FILTERS_PENDING_HIDDEN, view === "map" && EVENT_MAP_VIEW_CLASS)}
+          className={cn("relative z-10 w-full", view === "map" && EVENT_MAP_VIEW_CLASS)}
           role="main"
           aria-label={t("search.ariaLabel")}
         >
@@ -165,7 +160,6 @@ export function EventsPageContainer({
           )}
         </Stack>
       </Stack>
-      <SavedFiltersBar savedFilters={savedFilters} />
       {hasOpenedDetails ? (
         <EventDetailsModal
           eventId={selectedEventId}

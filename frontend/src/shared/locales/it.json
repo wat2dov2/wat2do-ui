@@ -211,16 +211,7 @@
     "selectAllMatches": "Seleziona {{count}} risultato",
     "selectAllMatches_one": "Seleziona {{count}} risultato",
     "selectAllMatches_many": "Seleziona tutti i {{count}} risultati",
-    "selectAllMatches_other": "Seleziona tutti i {{count}} risultati",
-    "savedFilters": {
-      "savePrompt": "Salvare questi filtri?",
-      "updatePrompt": "Aggiornare i tuoi filtri salvati?",
-      "update": "Aggiorna",
-      "clear": "Cancella salvati",
-      "saved": "Filtri salvati",
-      "cleared": "Filtri salvati cancellati",
-      "failed": "Non è stato possibile aggiornare i tuoi filtri. Riprova."
-    }
+    "selectAllMatches_other": "Seleziona tutti i {{count}} risultati"
   },
   "commands": {
     "commands": "Comandi",

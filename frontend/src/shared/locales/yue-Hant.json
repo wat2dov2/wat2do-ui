@@ -201,16 +201,7 @@
     "locationCount": "{{count}} 個地點",
     "locationCount_other": "{{count}} 個地點",
     "selectAllMatches": "揀晒 {{count}} 個結果",
-    "selectAllMatches_other": "揀晒 {{count}} 個結果",
-    "savedFilters": {
-      "savePrompt": "儲存呢啲篩選？",
-      "updatePrompt": "更新你儲存咗嘅篩選？",
-      "update": "更新",
-      "clear": "清除已儲存",
-      "saved": "篩選已儲存",
-      "cleared": "已清除儲存嘅篩選",
-      "failed": "更新唔到你儲存嘅篩選，請再試。"
-    }
+    "selectAllMatches_other": "揀晒 {{count}} 個結果"
   },
   "commands": {
     "commands": "指令",

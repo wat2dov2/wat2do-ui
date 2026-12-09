@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} مکان",
     "selectAllMatches": "انتخاب {{count}} نتیجه",
     "selectAllMatches_one": "انتخاب {{count}} نتیجه",
-    "selectAllMatches_other": "انتخاب همه‌ی {{count}} نتیجه",
-    "savedFilters": {
-      "savePrompt": "این فیلترها ذخیره شوند؟",
-      "updatePrompt": "فیلترهای ذخیره‌شده‌ات را به‌روز کنی؟",
-      "update": "به‌روزرسانی",
-      "clear": "پاک کردن ذخیره‌شده‌ها",
-      "saved": "فیلترها ذخیره شد",
-      "cleared": "فیلترهای ذخیره‌شده پاک شد",
-      "failed": "به‌روزرسانی فیلترهایت ممکن نشد. دوباره امتحان کن."
-    }
+    "selectAllMatches_other": "انتخاب همه‌ی {{count}} نتیجه"
   },
   "commands": {
     "commands": "دستورات",

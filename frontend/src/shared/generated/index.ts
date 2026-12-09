@@ -13,7 +13,6 @@ export type ApiTokenResponse = components["schemas"]["TokenResponse"];
 
 // ── Users ───────────────────────────────────────────────────────────
 export type ApiUserResponse = components["schemas"]["UserResponse"];
-export type ApiSavedEventFiltersResponse = components["schemas"]["SavedEventFiltersResponse"];
 
 // ── Events ──────────────────────────────────────────────────────────
 export type ApiEventCreate = components["schemas"]["EventCreate"];

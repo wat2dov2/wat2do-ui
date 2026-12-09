@@ -42,7 +42,7 @@ export const EVENT_MAP_VIEW_CLASS = "h-[75dvh] min-h-96";
 export function EventsBrowseViews({ view, school, ...listProps }: EventsBrowseViewsProps) {
   useEffect(() => {
     if (view !== "map") return;
-    // A task later, so a saved set that opens the page on another view (applied as it hydrates) loads no map.
+    // A task later, so a view restored as the page mounts (back from signing in) loads no map.
     const timer = setTimeout(() => preloadMap(school));
     return () => clearTimeout(timer);
   }, [view, school]);

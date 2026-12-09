@@ -216,16 +216,7 @@
     "selectAllMatches_one": "Выбрать {{count}} результат",
     "selectAllMatches_few": "Выбрать все {{count}} результата",
     "selectAllMatches_many": "Выбрать все {{count}} результатов",
-    "selectAllMatches_other": "Выбрать все {{count}} результата",
-    "savedFilters": {
-      "savePrompt": "Сохранить эти фильтры?",
-      "updatePrompt": "Обновить сохранённые фильтры?",
-      "update": "Обновить",
-      "clear": "Удалить сохранённые",
-      "saved": "Фильтры сохранены",
-      "cleared": "Сохранённые фильтры удалены",
-      "failed": "Не удалось обновить фильтры. Попробуй ещё раз."
-    }
+    "selectAllMatches_other": "Выбрать все {{count}} результата"
   },
   "commands": {
     "commands": "Команды",

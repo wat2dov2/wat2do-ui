@@ -168,17 +168,6 @@ export function chooseLocations(
   return options.every(option => chosen.has(option.key)) ? [] : next;
 }
 
-/** Saved places in a school's building as that building, so sets saved before the filter offered buildings still apply. */
-export function migrateLocationChoices(locations: readonly string[], school: string): string[] {
-  const resolver = buildingResolver(school);
-  if (!resolver) return [...locations];
-  const migrated = locations.map(value => {
-    const building = value.startsWith(BUILDING_CHOICE) ? null : resolver.resolve(value.replace(/\s+/g, " ").trim());
-    return building ? buildingLocationValue(building.id) : value;
-  });
-  return migrated.filter((value, index) => migrated.findIndex(other => locationChoiceKey(other) === locationChoiceKey(value)) === index);
-}
-
 function normalizeSelectedValues(values: string[]): string[] {
   return values.map((value) => value.trim().toLocaleLowerCase()).filter(Boolean);
 }

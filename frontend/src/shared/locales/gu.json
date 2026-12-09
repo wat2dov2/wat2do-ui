@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} સ્થળો",
     "selectAllMatches": "{{count}} પરિણામ પસંદ કરો",
     "selectAllMatches_one": "{{count}} પરિણામ પસંદ કરો",
-    "selectAllMatches_other": "બધાં {{count}} પરિણામો પસંદ કરો",
-    "savedFilters": {
-      "savePrompt": "આ ફિલ્ટર્સ સાચવીએ?",
-      "updatePrompt": "તમારા સેવ કરેલા ફિલ્ટર અપડેટ કરવા છે?",
-      "update": "અપડેટ કરો",
-      "clear": "સેવ કરેલા સાફ કરો",
-      "saved": "ફિલ્ટર સેવ થયા",
-      "cleared": "સેવ કરેલા ફિલ્ટર સાફ થયા",
-      "failed": "તમારા સેવ કરેલા ફિલ્ટર અપડેટ ન થઈ શક્યા. ફરી પ્રયાસ કરો."
-    }
+    "selectAllMatches_other": "બધાં {{count}} પરિણામો પસંદ કરો"
   },
   "commands": {
     "commands": "અદેશો",

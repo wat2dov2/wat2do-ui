@@ -201,16 +201,7 @@
     "locationCount": "{{count}} location",
     "locationCount_other": "{{count}} locations",
     "selectAllMatches": "Select {{count}} match",
-    "selectAllMatches_other": "Select all {{count}} matches",
-    "savedFilters": {
-      "savePrompt": "Save these filters?",
-      "updatePrompt": "Update your saved filters?",
-      "update": "Update",
-      "clear": "Clear saved",
-      "saved": "Filters saved",
-      "cleared": "Saved filters cleared",
-      "failed": "Couldn't update your saved filters. Try again."
-    }
+    "selectAllMatches_other": "Select all {{count}} matches"
   },
   "commands": {
     "commands": "Commands",

@@ -10,7 +10,6 @@ import {
 import type { PaginatedEventsResponse } from "@/features/events/api/events.api";
 import { getRequestSchool, getSchool, getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
-import { savedFiltersInitScript } from "@/features/search/lib/savedFiltersInitScript";
 
 export const revalidate = 0;
 
@@ -50,8 +49,6 @@ export default async function EventsPage() {
   return (
     <>
       <BrandStructuredData schools={schools} />
-      {/* Before the results parse: a reader's saved filters hide the server's (shared, unfiltered) results until applied. */}
-      <script dangerouslySetInnerHTML={{ __html: savedFiltersInitScript(school) }} />
       <EventRoutePage firstScreen={firstScreen} initialSchool={school} />
     </>
   );

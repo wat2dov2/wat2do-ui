@@ -216,16 +216,7 @@
     "selectAllMatches_one": "Wybierz {{count}} wynik",
     "selectAllMatches_few": "Wybierz wszystkie {{count}} wyniki",
     "selectAllMatches_many": "Wybierz wszystkie {{count}} wyników",
-    "selectAllMatches_other": "Wybierz wszystkie {{count}} wyniku",
-    "savedFilters": {
-      "savePrompt": "Zapisać te filtry?",
-      "updatePrompt": "Zaktualizować zapisane filtry?",
-      "update": "Zaktualizuj",
-      "clear": "Wyczyść zapisane",
-      "saved": "Filtry zapisane",
-      "cleared": "Zapisane filtry wyczyszczone",
-      "failed": "Nie udało się zaktualizować Twoich filtrów. Spróbuj ponownie."
-    }
+    "selectAllMatches_other": "Wybierz wszystkie {{count}} wyniku"
   },
   "commands": {
     "commands": "Polecenia",
