@@ -9,9 +9,11 @@
 //! source post an earlier slide already shows ([`source_posts::over_cap`]),
 //! and a poster that shows no event details ([`posters`]). Only a video marks
 //! its event not promotable; the others stay promotable for when the club
-//! names its place or posts a real poster. Every audit is logged to
-//! `draft-audits.jsonl` in the carousel state folder, so what left which
-//! draft, and why, can be read back.
+//! names its place or posts a real poster. A slide carried from an earlier
+//! draft (an earlier pick not yet posted) already passed an audit or was an
+//! admin's choice, and its event is still promotable, so only code's findings
+//! take it off. Every audit is logged to `draft-audits.jsonl` in the carousel
+//! state folder, so what left which draft, and why, can be read back.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -187,6 +189,19 @@ impl Judgement {
             .collect()
     }
 
+    /// A carried slide stays unless code found something wrong with it: the
+    /// agent judged it on an earlier day, and a pick is not judged again.
+    fn keep_carried(&mut self, slides: &[Slide], carried: &[i64]) {
+        for verdict in &mut self.verdicts {
+            let found = slides
+                .iter()
+                .any(|slide| slide.id == verdict.event_id && slide.finding.is_some());
+            if carried.contains(&verdict.event_id) && !found {
+                verdict.promotable = true;
+            }
+        }
+    }
+
     /// Code has the last word on its findings: such a slide fails, with that
     /// reason, whatever the agent said.
     fn fail_found(&mut self, slides: &[Slide]) {
@@ -304,9 +319,10 @@ fn kept_cover(judgement: &Judgement, draft_cover: &str) -> String {
 }
 
 /// Audit one saved draft: take off its slides that fail the rules, mark those
-/// events not promotable, and log what happened. A failed audit is logged and
-/// leaves the draft as curation saved it.
-pub async fn audit_draft(db: &PgPool, batch_id: Uuid) -> Result<()> {
+/// events not promotable, and log what happened; `carried` are the slides
+/// carried from an earlier draft ([`Judgement::keep_carried`]). A failed audit
+/// is logged and leaves the draft as curation saved it.
+pub async fn audit_draft(db: &PgPool, batch_id: Uuid, carried: &[i64]) -> Result<()> {
     let batch = batches::get_batch(db, batch_id).await.map_err(job_error)?;
     if batch.row.status != STATUS_READY_FOR_REVIEW {
         return Ok(());
@@ -324,7 +340,7 @@ pub async fn audit_draft(db: &PgPool, batch_id: Uuid) -> Result<()> {
         return Ok(());
     }
     let school = batch.row.school.as_str();
-    let outcome = remove_failing(db, &batch, &slides).await;
+    let outcome = remove_failing(db, &batch, &slides, carried).await;
     let entry = match &outcome {
         Ok(removed) => json!({"removed": removed, "kept": slides.len() - removed.len()}),
         Err(error) => json!({"error": format!("{error:#}"), "kept": slides.len()}),
@@ -397,11 +413,13 @@ async fn remove_failing(
     db: &PgPool,
     batch: &batches::Batch,
     slides: &[Slide],
+    carried: &[i64],
 ) -> Result<Vec<Value>> {
     let mut slides = slides.to_vec();
     find(db, &mut slides).await?;
     let slides = slides.as_slice();
-    let judgement = judge(&batch.row.school, &batch.row.cover_body, slides).await?;
+    let mut judgement = judge(&batch.row.school, &batch.row.cover_body, slides).await?;
+    judgement.keep_carried(slides, carried);
     let failing = judgement.failing();
     if failing.is_empty() {
         return Ok(Vec::new());
@@ -567,6 +585,22 @@ mod tests {
             .map(|slide| slide.finding.as_ref().unwrap().unpromotable())
             .collect();
         assert_eq!(unpromotable, [false, true, false, false]);
+    }
+
+    #[test]
+    fn a_carried_slide_leaves_only_for_what_code_found() {
+        let mut slides = [slide(1), slide(2), slide(3)];
+        slides[2].finding = Some(Finding::Video);
+        let mut judgement = judgement(&[(1, false), (2, false), (3, true)], "");
+        judgement.fail_found(&slides);
+        // 1 and 3 were carried from an earlier draft; 2 is a new pick.
+        judgement.keep_carried(&slides, &[1, 3]);
+        let failing: Vec<i64> = judgement
+            .failing()
+            .iter()
+            .map(|verdict| verdict.event_id)
+            .collect();
+        assert_eq!(failing, [2, 3]);
     }
 
     #[test]

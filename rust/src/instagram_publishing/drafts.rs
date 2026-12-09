@@ -5,6 +5,14 @@
 //! asked for in our DMs): an event collected earlier never comes back to fill
 //! a carousel. One draft per school per day: a later run never replaces one
 //! that exists, whatever its status.
+//!
+//! Picks accumulate until they are posted (Tony, 2026-12-08: "featured events
+//! should accumulate, and the moment it hits 3 it gets published"): the slides
+//! of the school's last draft that never posted are carried into today's, with
+//! their stickers and without being judged again, while they still pass every
+//! candidate rule ([`carried_picks`]). An admin's edit of that draft is what
+//! carries, so a slide taken off it is carried no more; a posted carousel
+//! carries nothing.
 
 use std::collections::{HashMap, HashSet};
 
@@ -15,7 +23,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::details;
-use super::selection::{DraftSelection, validate_picks};
+use super::selection::{CarouselPick, DraftSelection, validate_picks};
 use super::{Refused, error_message, isoformat, job_error, postgres_json_datetime};
 use crate::api::events::store;
 use crate::api::routes::instagram_publishing::batches::{
@@ -178,8 +186,46 @@ pub struct Packet {
 pub struct OpenPacket {
     pub window_start: DateTime<Utc>,
     pub caption_intro: String,
+    /// Earlier picks that stay in the carousel, in their slide order.
+    pub carried: Vec<CarriedPick>,
+    /// The other candidates, for Claude to judge.
     pub events: Vec<Candidate>,
     pub excluded_clubs: Vec<String>,
+}
+
+impl OpenPacket {
+    /// The slides left for new picks once the carried ones are in.
+    pub fn room(&self) -> usize {
+        INSTAGRAM_PUBLISHING
+            .maximum_event_slides
+            .saturating_sub(self.carried.len())
+    }
+
+    /// A candidate of either kind, by its event id.
+    pub fn candidate(&self, event_id: i64) -> Option<&Candidate> {
+        self.carried
+            .iter()
+            .map(|pick| &pick.event)
+            .chain(&self.events)
+            .find(|event| event.id == event_id)
+    }
+}
+
+/// An event an earlier draft picked, carried into today's with the stickers
+/// it was saved with.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CarriedPick {
+    pub event: Candidate,
+    pub sticker_labels: Vec<String>,
+}
+
+impl CarriedPick {
+    pub fn pick(&self) -> CarouselPick {
+        CarouselPick {
+            event_id: self.event.id,
+            sticker_labels: self.sticker_labels.clone(),
+        }
+    }
 }
 
 impl Packet {
@@ -196,6 +242,13 @@ impl Packet {
         if let (Some(open), Value::Object(fields)) = (&self.open, &mut packet) {
             fields.insert("window_start".into(), isoformat(&open.window_start).into());
             fields.insert("caption_intro".into(), open.caption_intro.clone().into());
+            fields.insert(
+                "carried".into(),
+                open.carried
+                    .iter()
+                    .map(|pick| json!({"event_id": pick.event.id, "sticker_labels": pick.sticker_labels}))
+                    .collect(),
+            );
             fields.insert(
                 "events".into(),
                 open.events.iter().map(Candidate::to_json).collect(),
@@ -311,6 +364,10 @@ pub async fn list_draft_candidates(db: &PgPool, now: DateTime<Utc>) -> Result<Ve
         if existing.is_none() {
             let window_start = window_start(db, &account_key, now).await?;
             let (slug, timezone, french) = caption_school(db, &account_key).await?;
+            let stored = carried_picks(db, &account_key, local_date).await?;
+            let candidates =
+                draft_candidates(db, &account_key, window_start, now, &event_ids(&stored)).await?;
+            let (carried, events) = split_carried(candidates, &stored);
             packet.open = Some(OpenPacket {
                 window_start,
                 caption_intro: default_caption_intro(
@@ -322,13 +379,94 @@ pub async fn list_draft_candidates(db: &PgPool, now: DateTime<Utc>) -> Result<Ve
                     KIND_EVENTS,
                     window_start,
                 ),
-                events: draft_candidates(db, &account_key, window_start, now).await?,
+                carried,
+                events,
                 excluded_clubs: excluded.clone(),
             });
         }
         packets.push(packet);
     }
     Ok(packets)
+}
+
+/// The picks of the account's last draft before `local_date`, in slide order
+/// with their saved stickers, when that draft never posted (ready for review,
+/// or failed); nothing once it posted, so a posted carousel starts the pool
+/// afresh. Only the last draft counts: it already holds every earlier pick
+/// still carried, and an admin's edit of it is final.
+pub(super) async fn carried_picks(
+    db: &PgPool,
+    account_key: &str,
+    local_date: NaiveDate,
+) -> Result<Vec<CarouselPick>> {
+    let rows: Vec<(i64, Option<Value>)> = sqlx::query_as(
+        "SELECT i.event_id::int8, b.sticker_selections -> i.event_id::text \
+         FROM (SELECT id, status, sticker_selections FROM public.instagram_publish_batches \
+               WHERE account_key = $1 AND batch_kind = $2 AND local_date < $3 \
+               ORDER BY local_date DESC, created_at DESC LIMIT 1) b \
+         JOIN public.instagram_publish_items i ON i.batch_id = b.id \
+         WHERE b.status IN ($4, $5) AND i.event_id IS NOT NULL AND i.published_at IS NULL \
+         ORDER BY i.position",
+    )
+    .bind(account_key)
+    .bind(KIND_EVENTS)
+    .bind(local_date)
+    .bind(STATUS_READY_FOR_REVIEW)
+    .bind(STATUS_FAILED)
+    .fetch_all(db)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .map(|(event_id, labels)| CarouselPick {
+            event_id,
+            sticker_labels: match labels {
+                Some(Value::Array(labels)) => labels
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_owned)
+                    .collect(),
+                _ => Vec::new(),
+            },
+        })
+        .collect())
+}
+
+fn event_ids(picks: &[CarouselPick]) -> Vec<i64> {
+    picks.iter().map(|pick| pick.event_id).collect()
+}
+
+/// Today's candidates split into the stored picks still among them (in their
+/// slide order, at most `maximum_event_slides`, the soonest-starting kept when
+/// an edited draft held more) and the rest, for Claude to judge.
+fn split_carried(
+    candidates: Vec<Candidate>,
+    stored: &[CarouselPick],
+) -> (Vec<CarriedPick>, Vec<Candidate>) {
+    let mut carried: Vec<CarriedPick> = stored
+        .iter()
+        .filter_map(|pick| {
+            let event = candidates.iter().find(|event| event.id == pick.event_id)?;
+            Some(CarriedPick {
+                event: event.clone(),
+                sticker_labels: pick.sticker_labels.clone(),
+            })
+        })
+        .collect();
+    let maximum = INSTAGRAM_PUBLISHING.maximum_event_slides;
+    if carried.len() > maximum {
+        let mut starts: Vec<(DateTime<Utc>, i64)> = carried
+            .iter()
+            .map(|pick| (pick.event.dtstart_utc, pick.event.id))
+            .collect();
+        starts.sort();
+        let kept: HashSet<i64> = starts.iter().take(maximum).map(|(_, id)| *id).collect();
+        carried.retain(|pick| kept.contains(&pick.event.id));
+    }
+    let events = candidates
+        .into_iter()
+        .filter(|event| !carried.iter().any(|pick| pick.event.id == event.id))
+        .collect();
+    (carried, events)
 }
 
 /// When an occurrence must start for its event to make a carousel posted
@@ -370,18 +508,20 @@ async fn published_ids(db: &PgPool, account_key: &str, ids: &[i64]) -> Result<Ha
     Ok(rows.into_iter().collect())
 }
 
-/// `_draft_candidates`: the school's events added in the window, or asked for
-/// in our DMs however long ago, that the account never posted, that were not
-/// read from a video and have no failed poster check, and that have a
-/// postable occurrence with a known place and start time; soonest first,
-/// the newer event first on a tie. Only events the Sonnet labeler has judged
-/// as they are now (`labelled_at` set) count, since it alone decides
-/// `promotable` and an unjudged event's null would pass as promotable.
+/// `_draft_candidates`: the school's events added in the window, asked for in
+/// our DMs however long ago, or `carried` from an earlier draft, that the
+/// account never posted, that were not read from a video and have no failed
+/// poster check, and that have a postable occurrence with a known place and
+/// start time; soonest first, the newer event first on a tie. Only events the
+/// Sonnet labeler has judged as they are now (`labelled_at` set) count, since
+/// it alone decides `promotable` and an unjudged event's null would pass as
+/// promotable.
 pub async fn draft_candidates(
     db: &PgPool,
     account_key: &str,
     window_start: DateTime<Utc>,
     window_end: DateTime<Utc>,
+    carried: &[i64],
 ) -> Result<Vec<Candidate>> {
     let Some(school_id) = store::school_id(db, account_key).await.map_err(job_error)? else {
         return Ok(Vec::new());
@@ -393,7 +533,8 @@ pub async fn draft_candidates(
         "SELECT {EVENT_COLUMNS} FROM public.events e \
          WHERE e.school_id = $1 AND e.cancelled = false AND {promotable} AND {poster} \
            AND e.labelled_at IS NOT NULL \
-           AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL) \
+           AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL \
+                OR e.id = ANY($4)) \
          ORDER BY e.added_at DESC, e.id",
         promotable = store::promotable_event!("e"),
         poster = store::showable_poster!("e"),
@@ -401,6 +542,7 @@ pub async fn draft_candidates(
     .bind(school_id as i32)
     .bind(window_start)
     .bind(window_end)
+    .bind(carried.iter().map(|id| *id as i32).collect::<Vec<i32>>())
     .fetch_all(db)
     .await?;
     if events.is_empty() {
@@ -495,7 +637,8 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
         return Ok((Outcome::Existing, id));
     }
     let window_start = window_start(db, account_key, now).await?;
-    let candidates = draft_candidates(db, account_key, window_start, now).await?;
+    let carried = event_ids(&carried_picks(db, account_key, local_date).await?);
+    let candidates = draft_candidates(db, account_key, window_start, now, &carried).await?;
     let candidate_ids: Vec<i64> = candidates.iter().map(|event| event.id).collect();
     validate_picks(&candidate_ids, &selection.picks).map_err(Refused)?;
     let selected: Vec<&Candidate> = selection
@@ -707,6 +850,42 @@ mod tests {
     }
 
     #[test]
+    fn carried_picks_keep_their_order_while_still_candidates() {
+        let pick = |event_id: i64| CarouselPick {
+            event_id,
+            sticker_labels: vec!["Free Pizza".into(), "Games".into()],
+        };
+        let dated = |id: i64, days: i64| Candidate {
+            dtstart_utc: candidate(id).dtstart_utc + Duration::days(days),
+            ..candidate(id)
+        };
+        // 4 is no candidate anymore (posted, expired, cancelled ...).
+        let (carried, events) = split_carried(
+            vec![dated(1, 1), dated(2, 2), dated(3, 3)],
+            &[pick(3), pick(4), pick(1)],
+        );
+        let ids: Vec<i64> = carried.iter().map(|pick| pick.event.id).collect();
+        assert_eq!(ids, [3, 1]);
+        assert_eq!(carried[0].sticker_labels, ["Free Pizza", "Games"]);
+        assert_eq!(events.iter().map(|event| event.id).collect::<Vec<_>>(), [2]);
+        // An edited draft over the slide cap carries its soonest events; the
+        // rest are candidates again.
+        let maximum = INSTAGRAM_PUBLISHING.maximum_event_slides as i64;
+        let ids: Vec<i64> = (1..=maximum + 1).collect();
+        let stored: Vec<CarouselPick> = ids.iter().rev().map(|id| pick(*id)).collect();
+        let (carried, events) =
+            split_carried(ids.iter().map(|id| dated(*id, *id)).collect(), &stored);
+        assert_eq!(
+            carried.iter().map(|pick| pick.event.id).collect::<Vec<_>>(),
+            (1..=maximum).rev().collect::<Vec<_>>()
+        );
+        assert_eq!(
+            events.iter().map(|event| event.id).collect::<Vec<_>>(),
+            [maximum + 1]
+        );
+    }
+
+    #[test]
     fn drafts_are_dated_in_toronto() {
         let at = Utc.with_ymd_and_hms(2026, 11, 6, 14, 35, 0).unwrap();
         assert_eq!(local_date(at).to_string(), "2026-11-06");
@@ -733,6 +912,7 @@ mod tests {
             open: Some(OpenPacket {
                 window_start: now - Duration::hours(24),
                 caption_intro: "Campus picks".into(),
+                carried: Vec::new(),
                 events: vec![candidate(17)],
                 excluded_clubs: vec!["v1vaclub".into()],
             }),
