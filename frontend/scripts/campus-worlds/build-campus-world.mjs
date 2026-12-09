@@ -4,9 +4,12 @@
  * parking, pitches, roads, paths, streams and trees, projected to metres
  * around the campus and rounded to half metres.
  *
- * Reads one Overpass snapshot of the campus box in `<school>.json` beside this
- * script (which also names the campus buildings, their heights and short
- * labels) and writes only `src/features/events/assets/campus-worlds/<school>.json`.
+ * Reads one Overpass snapshot of the campus box and `<school>.json` beside this
+ * script, and writes only `src/features/events/assets/campus-worlds/<school>.json`.
+ * The config names every place events can be pinned to by its OpenStreetMap
+ * element (`way/123`), with its official name and code, so no building outside
+ * that checked list (a neighbour downtown, say) can ever be picked.
+ * A place the snapshot no longer has fails the build.
  * The map data is © OpenStreetMap contributors, under the ODbL; the map view
  * credits it.
  *
@@ -186,14 +189,13 @@ function joinRings(wayIds) {
   return rings;
 }
 
-const landmarks = config.landmarks.map(landmark => ({ ...landmark, pattern: new RegExp(landmark.match) }));
-const matchLandmark = tags => landmarks.find(landmark => landmark.pattern.test(tags.ref ?? "") || landmark.pattern.test(tags.name ?? ""));
+/** The campus places, by OpenStreetMap element. */
+const places = new Map(config.places.map(place => [place.osm, place]));
+const usedPlaces = new Set();
 
 const buildings = [];
-const usedLandmarks = new Set();
-const usedIds = new Set();
 
-function addBuilding(tags, outerRings, innerRings, osmId) {
+function addBuilding(tags, outerRings, innerRings, osmId, osmType) {
   const type = tags.building ?? "yes";
   let kind = KIND[type] ?? (tags.name && tags.ref ? 0 : type === "yes" ? 2 : 3);
   if (type === "yes" && !tags.ref) kind = tags.name ? 3 : 2;
@@ -203,16 +205,8 @@ function addBuilding(tags, outerRings, innerRings, osmId) {
   height ??= DEFAULT_HEIGHT[kind];
   let minHeight = number(tags.min_height);
   if (minHeight === null && number(tags["building:min_level"]) !== null) minHeight = number(tags["building:min_level"]) * 3.5;
-  const landmark = matchLandmark(tags);
-  let name = tags.name;
-  let id = null;
-  let label = null;
-  if (landmark && !usedLandmarks.has(landmark.id)) {
-    ({ id, height, name } = landmark);
-    label = landmark.label ?? null;
-    usedLandmarks.add(landmark.id);
-    kind = 0;
-  }
+  const place = places.get(`${osmType}/${osmId}`);
+  height = place?.height ?? height;
   if (type === "roof") {
     minHeight ||= Math.max(height - 1.2, 2.5);
     height = Math.max(height, minHeight + 1);
@@ -229,20 +223,12 @@ function addBuilding(tags, outerRings, innerRings, osmId) {
   for (const extra of outers.slice(1)) buildings.push({ o: flat(extra), h: round1(height), k: kind, s: seed });
   if (holes.length) building.i = holes.map(flat);
   if (minHeight) building.m = round1(minHeight);
-  if (!landmark) {
-    // Campus buildings and residences OpenStreetMap gives a short code are places too.
-    const ref = (tags.ref ?? "").trim().toUpperCase();
-    if (/^[A-Z][A-Z0-9]{0,4}$/.test(ref) && !usedIds.has(ref) && (kind === 0 || kind === 1)) {
-      id = ref;
-      if (name && !name.includes(ref)) name = `${name} (${ref})`;
-    }
-  }
-  if (name) building.n = name;
-  if (id) {
-    building.id = id;
-    usedIds.add(id);
-  }
-  if (label) building.l = label;
+  if (place) {
+    building.n = place.name;
+    building.id = place.id;
+    if (place.label) building.l = place.label;
+    usedPlaces.add(place.osm);
+  } else if (tags.name) building.n = tags.name;
   buildings.push(building);
 }
 
@@ -254,7 +240,7 @@ for (const relation of relations) {
   const outer = relation.members.filter(member => member.type === "way" && ["outer", ""].includes(member.role)).map(member => member.ref);
   const inner = relation.members.filter(member => member.type === "way" && member.role === "inner").map(member => member.ref);
   if ("building" in tags) {
-    addBuilding(tags, joinRings(outer), joinRings(inner), relation.id);
+    addBuilding(tags, joinRings(outer), joinRings(inner), relation.id, "relation");
     outer.forEach(id => relationWays.add(id));
   } else if (tags.natural === "water" || tags.amenity === "parking" || tags.leisure || tags.landuse) {
     relation.outerRings = joinRings(outer);
@@ -268,7 +254,7 @@ for (const way of ways.values()) {
   if (tags.location === "underground" || String(tags.layer ?? "").startsWith("-")) continue;
   const points = wayPoints(way);
   if (points.length < 4 || !samePoint(points[0], points.at(-1))) continue;
-  addBuilding(tags, [points], [], way.id);
+  addBuilding(tags, [points], [], way.id, "way");
 }
 
 const areas = Object.fromEntries(Object.keys(AREA_CLASSES).map(name => [name, []]));
@@ -324,16 +310,6 @@ for (const node of nodes.values()) {
   if (inBox(x, z)) trees.push(half(x), half(z));
 }
 
-// Some buildings get their place id from their name.
-const ids = new Set(buildings.flatMap(building => building.id ? [building.id] : []));
-for (const named of config.named_ids) {
-  const building = buildings.find(candidate => candidate.n?.startsWith(named.name_prefix));
-  if (building && !ids.has(named.id)) {
-    building.id = named.id;
-    ids.add(named.id);
-  }
-}
-
 // Places that are not buildings, such as a lake, sit at the centre of their outline.
 const points = config.points.flatMap(place => {
   const relation = relations.find(candidate => candidate.tags?.name === place.relation_name && candidate.outerRings?.length);
@@ -343,6 +319,12 @@ const points = config.points.flatMap(place => {
   const z = ring.reduce((sum, point) => sum + point[1], 0) / ring.length;
   return [{ id: place.id, n: place.name, x: half(x), z: half(z), h: place.height }];
 });
+
+const missing = [
+  ...config.places.filter(place => !usedPlaces.has(place.osm)).map(place => `${place.id} (${place.osm})`),
+  ...config.points.filter(place => !points.some(point => point.id === place.id)).map(place => `${place.id} (${place.relation_name})`),
+];
+if (missing.length) throw new Error(`Places not in the OpenStreetMap snapshot, or outside the box: ${missing.join(", ")}`);
 
 const world = {
   snapshot: snapshot.osm3s.timestamp_osm_base.slice(0, 10),
@@ -357,7 +339,4 @@ const world = {
 };
 const json = JSON.stringify(world);
 await writeFile(outputPath, json);
-
-const missing = config.landmarks.filter(landmark => !usedLandmarks.has(landmark.id)).map(landmark => landmark.id);
-console.log(`${school}: ${buildings.length} buildings (${ids.size} places), ${points.length} other places, ${trees.length / 2} trees, ${(json.length / 1024).toFixed(0)} KB`);
-if (missing.length) console.log(`Landmarks not found in OpenStreetMap: ${missing.join(", ")}`);
+console.log(`${school}: ${buildings.length} buildings (${usedPlaces.size} places), ${points.length} other places, ${trees.length / 2} trees, ${(json.length / 1024).toFixed(0)} KB`);

@@ -1,3 +1,4 @@
+import utsg from "@/shared/campus/buildings/utsg.json" with { type: "json" };
 import uwaterloo from "@/shared/campus/buildings/uwaterloo.json" with { type: "json" };
 
 /** A word in an event's location and the place (building) it names. */
@@ -17,8 +18,13 @@ export interface CampusBuilding {
   aliases: readonly string[];
 }
 
+/** Every alias of every building, as [text, building id] pairs for `placeMatcher`. */
+export function buildingAliases(buildings: readonly CampusBuilding[]): CampusPlaceAlias[] {
+  return buildings.flatMap(building => building.aliases.map(alias => [alias, building.id] as const));
+}
+
 /** Schools with a building table. Add one by exporting its table and listing it here. */
-const BUILDINGS: Record<string, readonly CampusBuilding[]> = { uwaterloo };
+const BUILDINGS: Record<string, readonly CampusBuilding[]> = { utsg, uwaterloo };
 
 /**
  * Finds the place a location's text names, or null. A short all-capital alias
@@ -69,7 +75,7 @@ export function buildingResolver(school: string): BuildingResolver | null {
   let resolver: BuildingResolver | null = null;
   if (buildings) {
     const byId = new Map(buildings.map(building => [building.id, building]));
-    const match = placeMatcher(buildings.flatMap(building => building.aliases.map(alias => [alias, building.id] as const)));
+    const match = placeMatcher(buildingAliases(buildings));
     // Each distinct location is matched once.
     const seen = new Map<string, CampusBuilding | null>();
     resolver = {

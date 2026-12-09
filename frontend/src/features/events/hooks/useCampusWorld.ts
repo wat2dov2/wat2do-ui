@@ -1,18 +1,19 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { campusPlaces, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
+import { campusPlaces, otherBuildings, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { loadCampusWorldModule } from "@/features/events/lib/campusWorlds";
 import { controlBox } from "@/shared/config/controlBox";
+import { buildingAliases, buildingResolver } from "@/shared/lib/campusBuildings";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";
 
 async function fetchCampusWorld(school: string) {
-  const { worldUrl, aliases } = await loadCampusWorldModule(school);
+  const { worldUrl } = await loadCampusWorldModule(school);
   const response = await fetch(worldUrl);
   if (!response.ok) throw new Error(`Campus world ${school} answered ${response.status}`);
   const world = await response.json() as CampusWorldAsset;
-  return { world, places: campusPlaces(world), aliases };
+  return { world, places: campusPlaces(world), others: otherBuildings(world), aliases: buildingAliases(buildingResolver(school)?.buildings ?? []) };
 }
 
 function campusWorldQueryOptions(school: string) {
@@ -35,7 +36,7 @@ export function useCampusWorld(school: string, events: Event[]) {
   const query = useQuery(campusWorldQueryOptions(school));
   const data = query.data;
   const byPlace = useMemo(
-    () => data ? placeEvents(events, data.world, data.places, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
+    () => data ? placeEvents(events, data.world, data.places, data.others, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
     [data, events],
   );
   return { world: data?.world, places: data?.places, byPlace, failed: query.isError };

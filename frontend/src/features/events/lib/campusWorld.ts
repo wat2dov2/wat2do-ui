@@ -70,8 +70,16 @@ export function campusPlaces(world: CampusWorldAsset): Map<string, CampusPlace> 
   return places;
 }
 
-/** The building place at a point: the one whose outline holds it, else the nearest corner within `snapMetres`. */
-export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, snapMetres: number): string | null {
+/** The outlines of the world's buildings that are not places: a point inside one is at that building, not at a place nearby. */
+export function otherBuildings(world: Pick<CampusWorldAsset, "b">): WorldPoint[][] {
+  return world.b.filter(building => !building.id).map(building => worldRing(building.o));
+}
+
+/**
+ * The building place at a point: the one whose outline holds it, else the
+ * nearest corner within `snapMetres`, unless the point is inside another building.
+ */
+export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, others: readonly (readonly WorldPoint[])[], snapMetres: number): string | null {
   let nearest: string | null = null;
   let nearestDistance = snapMetres;
   for (const place of places) {
@@ -85,6 +93,7 @@ export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, s
       }
     }
   }
+  if (nearest && others.some(outline => pointInRing(point[0], point[1], outline))) return null;
   return nearest;
 }
 
@@ -92,22 +101,25 @@ export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, s
  * The events at each place, in the order given: each is pinned by the place
  * its location names, else by the point the feed geocoded it to; one neither
  * finds (online, off campus, a place the world lacks) is left off the map.
- * Every place id doubles as an alias of itself.
+ * The aliases name buildings (the school's building table); a place that is
+ * not a building, such as a lake, is named by its own name.
  */
 export function placeEvents(
   events: readonly Event[],
   world: Pick<CampusWorldAsset, "origin">,
   places: Map<string, CampusPlace>,
+  others: readonly (readonly WorldPoint[])[],
   aliases: readonly CampusPlaceAlias[],
   snapMetres: number,
 ): Map<string, Event[]> {
-  const known: CampusPlaceAlias[] = [...aliases, ...[...places.keys()].map(id => [id, id] as const)].filter(([, id]) => places.has(id));
+  const landmarks = [...places.values()].filter(place => place.building < 0).map(place => [place.name, place.id] as const);
+  const known: CampusPlaceAlias[] = [...aliases, ...landmarks].filter(([, id]) => places.has(id));
   const placeNamedIn = placeMatcher(known);
   const byPlace = new Map<string, Event[]>();
   for (const event of events) {
     const coordinates = event.map_coordinates;
     const placeId = placeNamedIn(event.location?.trim() ?? "")
-      ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), snapMetres) : null);
+      ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), others, snapMetres) : null);
     if (!placeId) continue;
     const placed = byPlace.get(placeId);
     if (placed) placed.push(event);

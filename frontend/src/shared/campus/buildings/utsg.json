@@ -1,0 +1,1060 @@
+[
+ {
+  "id": "AB",
+  "name": "Astronomy and Astrophysics",
+  "code": "AB",
+  "aliases": [
+   "AB"
+  ]
+ },
+ {
+  "id": "AD",
+  "name": "Enrolment Services",
+  "code": "AD",
+  "aliases": [
+   "AD"
+  ]
+ },
+ {
+  "id": "AH",
+  "name": "Alumni Hall, Muzzo Family",
+  "code": "AH",
+  "aliases": [
+   "AH",
+   "Muzzo"
+  ]
+ },
+ {
+  "id": "AN",
+  "name": "Annesley Hall",
+  "code": "AN",
+  "aliases": [
+   "AN",
+   "Annesley Hall"
+  ]
+ },
+ {
+  "id": "AP",
+  "name": "Anthropology Building",
+  "code": "AP",
+  "aliases": [
+   "AP",
+   "Anthropology Building"
+  ]
+ },
+ {
+  "id": "BA",
+  "name": "Bahen Centre for Information Technology",
+  "code": "BA",
+  "aliases": [
+   "BA",
+   "Bahen"
+  ]
+ },
+ {
+  "id": "BC",
+  "name": "Birge-Carnegie Library",
+  "code": "BC",
+  "aliases": [
+   "BC",
+   "Birge-Carnegie"
+  ]
+ },
+ {
+  "id": "BF",
+  "name": "Bancroft Building",
+  "code": "BF",
+  "aliases": [
+   "BF",
+   "Bancroft Building"
+  ]
+ },
+ {
+  "id": "BL",
+  "name": "Claude T. Bissell Building",
+  "code": "BL",
+  "aliases": [
+   "BL",
+   "Bissell Building"
+  ]
+ },
+ {
+  "id": "BN",
+  "name": "Clara Benson Building",
+  "code": "BN",
+  "aliases": [
+   "BN",
+   "Clara Benson"
+  ]
+ },
+ {
+  "id": "BR",
+  "name": "Brennan Hall",
+  "code": "BR",
+  "aliases": [
+   "BR",
+   "Brennan Hall",
+   "The COOP"
+  ]
+ },
+ {
+  "id": "BS",
+  "name": "St. Basil's Church",
+  "code": "BS",
+  "aliases": [
+   "BS",
+   "St. Basil's Church"
+  ]
+ },
+ {
+  "id": "BT",
+  "name": "Isabel Bader Theatre",
+  "code": "BT",
+  "aliases": [
+   "BT",
+   "Isabel Bader"
+  ]
+ },
+ {
+  "id": "BW",
+  "name": "Burwash Hall",
+  "code": "BW",
+  "aliases": [
+   "BW"
+  ]
+ },
+ {
+  "id": "CG",
+  "name": "Canadiana Gallery",
+  "code": "CG",
+  "aliases": [
+   "CG"
+  ]
+ },
+ {
+  "id": "CH",
+  "name": "Convocation Hall",
+  "code": "CH",
+  "aliases": [
+   "CH",
+   "Convocation Hall"
+  ]
+ },
+ {
+  "id": "CN",
+  "name": "89 Chestnut Residence",
+  "code": "CN",
+  "aliases": [
+   "Chestnut Residence",
+   "89 Chestnut"
+  ]
+ },
+ {
+  "id": "CO",
+  "name": "162 St. George St.",
+  "code": "CO",
+  "aliases": [
+   "CO",
+   "162 St. George"
+  ]
+ },
+ {
+  "id": "CR",
+  "name": "Carr Hall",
+  "code": "CR",
+  "aliases": [
+   "CR",
+   "Carr Hall"
+  ]
+ },
+ {
+  "id": "CS",
+  "name": "School of Continuing Studies",
+  "code": "CS",
+  "aliases": [
+   "CS"
+  ]
+ },
+ {
+  "id": "CU",
+  "name": "Cumberland House",
+  "code": "CU",
+  "aliases": [
+   "CU"
+  ]
+ },
+ {
+  "id": "CX",
+  "name": "Communications House",
+  "code": "CX",
+  "aliases": [
+   "CX"
+  ]
+ },
+ {
+  "id": "DA",
+  "name": "Daniels Building",
+  "code": "DA",
+  "aliases": [
+   "DA",
+   "Daniels Building",
+   "1 Spadina Crescent"
+  ]
+ },
+ {
+  "id": "DN",
+  "name": "Dentistry Building",
+  "code": "DN",
+  "aliases": [
+   "DN",
+   "Dentistry Building",
+   "Faculty of Dentistry"
+  ]
+ },
+ {
+  "id": "DR",
+  "name": "J. Robert S. Prichard Alumni House",
+  "code": "DR",
+  "aliases": [
+   "DR"
+  ]
+ },
+ {
+  "id": "EA",
+  "name": "Engineering Annex",
+  "code": "EA",
+  "aliases": [
+   "EA",
+   "Engineering Annex"
+  ]
+ },
+ {
+  "id": "EH",
+  "name": "Elmsley Hall",
+  "code": "EH",
+  "aliases": [
+   "EH",
+   "Elmsley Hall"
+  ]
+ },
+ {
+  "id": "EJ",
+  "name": "Edward Johnson Building",
+  "code": "EJ",
+  "aliases": [
+   "EJ",
+   "Edward Johnson Building",
+   "EJB"
+  ]
+ },
+ {
+  "id": "EM",
+  "name": "Emmanuel College",
+  "code": "EM",
+  "aliases": [
+   "EM",
+   "Emmanuel College"
+  ]
+ },
+ {
+  "id": "EP",
+  "name": "Stewart Building",
+  "code": "EP",
+  "aliases": [
+   "EP",
+   "Stewart Building"
+  ]
+ },
+ {
+  "id": "ER",
+  "name": "Early Learning Centre",
+  "code": "ER",
+  "aliases": [
+   "ER"
+  ]
+ },
+ {
+  "id": "ES",
+  "name": "Earth Sciences Centre",
+  "code": "ES",
+  "aliases": [
+   "ES",
+   "Earth Sciences Centre"
+  ]
+ },
+ {
+  "id": "FC",
+  "name": "Faculty Club",
+  "code": "FC",
+  "aliases": [
+   "FC"
+  ]
+ },
+ {
+  "id": "FG",
+  "name": "FitzGerald Building",
+  "code": "FG",
+  "aliases": [
+   "FG",
+   "FitzGerald Building"
+  ]
+ },
+ {
+  "id": "FH",
+  "name": "Falconer Hall",
+  "code": "FH",
+  "aliases": [
+   "FH",
+   "Falconer Hall"
+  ]
+ },
+ {
+  "id": "FI",
+  "name": "Fields Institute",
+  "code": "FI",
+  "aliases": [
+   "FI",
+   "Fields Institute"
+  ]
+ },
+ {
+  "id": "GB",
+  "name": "Galbraith Building",
+  "code": "GB",
+  "aliases": [
+   "GB",
+   "Galbraith"
+  ]
+ },
+ {
+  "id": "GC",
+  "name": "Goldring Student Centre",
+  "code": "GC",
+  "aliases": [
+   "GC",
+   "Goldring Student Centre",
+   "Wymilwood"
+  ]
+ },
+ {
+  "id": "GD",
+  "name": "Graduate House",
+  "code": "GD",
+  "aliases": [
+   "GD",
+   "Graduate House"
+  ]
+ },
+ {
+  "id": "GE",
+  "name": "Max Gluskin House",
+  "code": "GE",
+  "aliases": [
+   "GE",
+   "Max Gluskin House"
+  ]
+ },
+ {
+  "id": "GI",
+  "name": "George Ignatieff Theatre",
+  "code": "GI",
+  "aliases": [
+   "GI",
+   "George Ignatieff"
+  ]
+ },
+ {
+  "id": "GM",
+  "name": "Luella Massey Studio Theatre",
+  "code": "GM",
+  "aliases": [
+   "GM",
+   "Luella Massey"
+  ]
+ },
+ {
+  "id": "GO",
+  "name": "Goldring Centre for High Performance Sport",
+  "code": "GO",
+  "aliases": [
+   "GO",
+   "Goldring Centre for High Performance Sport",
+   "Goldring Centre"
+  ]
+ },
+ {
+  "id": "GS",
+  "name": "School of Graduate Studies",
+  "code": "GS",
+  "aliases": [
+   "GS",
+   "School of Graduate Studies"
+  ]
+ },
+ {
+  "id": "GU",
+  "name": "Graduate Students' Union",
+  "code": "GU",
+  "aliases": [
+   "GU"
+  ]
+ },
+ {
+  "id": "HA",
+  "name": "Haultain Building",
+  "code": "HA",
+  "aliases": [
+   "HA",
+   "Haultain"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "Hart House",
+  "code": "HH",
+  "aliases": [
+   "HH",
+   "Hart House"
+  ]
+ },
+ {
+  "id": "HI",
+  "name": "St. Hilda's College",
+  "code": "HI",
+  "aliases": [
+   "HI",
+   "St. Hilda's"
+  ]
+ },
+ {
+  "id": "HS",
+  "name": "Health Sciences Building",
+  "code": "HS",
+  "aliases": [
+   "HS",
+   "Health Sciences Building",
+   "HSB"
+  ]
+ },
+ {
+  "id": "IN",
+  "name": "Innis College",
+  "code": "IN",
+  "aliases": [
+   "IN",
+   "Innis College",
+   "Innis Town Hall"
+  ]
+ },
+ {
+  "id": "IR",
+  "name": "Centre for Industrial Relations",
+  "code": "IR",
+  "aliases": [
+   "IR"
+  ]
+ },
+ {
+  "id": "IS",
+  "name": "Innis College Student Residence",
+  "code": "IS",
+  "aliases": [
+   "IS",
+   "Innis Residence"
+  ]
+ },
+ {
+  "id": "JH",
+  "name": "Jackman Humanities Building",
+  "code": "JH",
+  "aliases": [
+   "JH",
+   "JHB",
+   "Jackman Humanities"
+  ]
+ },
+ {
+  "id": "KL",
+  "name": "J. M. Kelly Library",
+  "code": "KL",
+  "aliases": [
+   "KL",
+   "Kelly Library"
+  ]
+ },
+ {
+  "id": "KP",
+  "name": "Koffler House",
+  "code": "KP",
+  "aliases": [
+   "KP",
+   "Koffler House",
+   "Multi-Faith Centre",
+   "Multifaith Centre"
+  ]
+ },
+ {
+  "id": "KS",
+  "name": "Koffler Student Services Centre",
+  "code": "KS",
+  "aliases": [
+   "KS",
+   "Koffler Student Services"
+  ]
+ },
+ {
+  "id": "KX",
+  "name": "Knox College",
+  "code": "KX",
+  "aliases": [
+   "KX",
+   "Knox College"
+  ]
+ },
+ {
+  "id": "LA",
+  "name": "Gerald Larkin Building",
+  "code": "LA",
+  "aliases": [
+   "LA",
+   "Larkin Building"
+  ]
+ },
+ {
+  "id": "LC",
+  "name": "Loretto College",
+  "code": "LC",
+  "aliases": [
+   "LC",
+   "Loretto College"
+  ]
+ },
+ {
+  "id": "LG",
+  "name": "Fasken Martineau Building",
+  "code": "LG",
+  "aliases": [
+   "LG"
+  ]
+ },
+ {
+  "id": "LI",
+  "name": "Lillian Massey Building",
+  "code": "LI",
+  "aliases": [
+   "LI",
+   "Lillian Massey"
+  ]
+ },
+ {
+  "id": "LM",
+  "name": "Lash Miller Chemical Laboratories",
+  "code": "LM",
+  "aliases": [
+   "LM",
+   "Lash Miller"
+  ]
+ },
+ {
+  "id": "LW",
+  "name": "Faculty of Law",
+  "code": "LW",
+  "aliases": [
+   "LW",
+   "Jackman Law Building"
+  ]
+ },
+ {
+  "id": "MA",
+  "name": "Massey College",
+  "code": "MA",
+  "aliases": [
+   "MA",
+   "Massey College"
+  ]
+ },
+ {
+  "id": "MB",
+  "name": "Lassonde Mining Building",
+  "code": "MB",
+  "aliases": [
+   "MB",
+   "Lassonde Mining",
+   "Mining Building"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Mechanical Engineering Building",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "Mechanical Engineering Building"
+  ]
+ },
+ {
+  "id": "MG",
+  "name": "Margaret Addison Hall",
+  "code": "MG",
+  "aliases": [
+   "MG",
+   "Margaret Addison"
+  ]
+ },
+ {
+  "id": "MO",
+  "name": "Morrison Hall",
+  "code": "MO",
+  "aliases": [
+   "MO",
+   "Morrison Hall"
+  ]
+ },
+ {
+  "id": "MP",
+  "name": "McLennan Physical Laboratories",
+  "code": "MP",
+  "aliases": [
+   "MP",
+   "McLennan Physical"
+  ]
+ },
+ {
+  "id": "MR",
+  "name": "McMurrich Building",
+  "code": "MR",
+  "aliases": [
+   "MR",
+   "McMurrich"
+  ]
+ },
+ {
+  "id": "MS",
+  "name": "Medical Sciences Building",
+  "code": "MS",
+  "aliases": [
+   "MS",
+   "Medical Sciences Building",
+   "Medical Science Building",
+   "MSB"
+  ]
+ },
+ {
+  "id": "MY",
+  "name": "Myhal Centre of Engineering Innovation & Entrepreneurship",
+  "code": "MY",
+  "aliases": [
+   "MY",
+   "Myhal Centre"
+  ]
+ },
+ {
+  "id": "NB",
+  "name": "North Borden Building",
+  "code": "NB",
+  "aliases": [
+   "NB",
+   "North Borden"
+  ]
+ },
+ {
+  "id": "NF",
+  "name": "Northrop Frye Hall",
+  "code": "NF",
+  "aliases": [
+   "NF",
+   "Northrop Frye"
+  ]
+ },
+ {
+  "id": "NL",
+  "name": "C. David Naylor Building",
+  "code": "NL",
+  "aliases": [
+   "NL",
+   "Naylor Building"
+  ]
+ },
+ {
+  "id": "OH",
+  "name": "Odette Hall",
+  "code": "OH",
+  "aliases": [
+   "OH",
+   "Odette Hall"
+  ]
+ },
+ {
+  "id": "OI",
+  "name": "Ontario Institute for Studies in Education (OISE)",
+  "code": "OI",
+  "aliases": [
+   "OI",
+   "OISE"
+  ]
+ },
+ {
+  "id": "PB",
+  "name": "Leslie L. Dan Pharmacy Building",
+  "code": "PB",
+  "aliases": [
+   "PB",
+   "Leslie Dan Pharmacy",
+   "Pharmacy Building"
+  ]
+ },
+ {
+  "id": "PR",
+  "name": "E.J. Pratt Library",
+  "code": "PR",
+  "aliases": [
+   "PR",
+   "Pratt Library"
+  ]
+ },
+ {
+  "id": "PT",
+  "name": "D.L. Pratt Building",
+  "code": "PT",
+  "aliases": [
+   "PT",
+   "D.L. Pratt"
+  ]
+ },
+ {
+  "id": "RB",
+  "name": "Fisher Rare Book Library",
+  "code": "RB",
+  "aliases": [
+   "RB",
+   "Thomas Fisher",
+   "Fisher Rare Book"
+  ]
+ },
+ {
+  "id": "RG",
+  "name": "Regis College",
+  "code": "RG",
+  "aliases": [
+   "RG"
+  ]
+ },
+ {
+  "id": "RJ",
+  "name": "Rowell Jackman Hall",
+  "code": "RJ",
+  "aliases": [
+   "RJ",
+   "Rowell Jackman"
+  ]
+ },
+ {
+  "id": "RL",
+  "name": "John P. Robarts Library",
+  "code": "RL",
+  "aliases": [
+   "RL",
+   "Robarts"
+  ]
+ },
+ {
+  "id": "RS",
+  "name": "Rosebrugh Building",
+  "code": "RS",
+  "aliases": [
+   "RS",
+   "Rosebrugh"
+  ]
+ },
+ {
+  "id": "RT",
+  "name": "Rotman School of Management",
+  "code": "RT",
+  "aliases": [
+   "RT",
+   "Rotman"
+  ]
+ },
+ {
+  "id": "RU",
+  "name": "Rehabilitation Sciences Building",
+  "code": "RU",
+  "aliases": [
+   "RU"
+  ]
+ },
+ {
+  "id": "RW",
+  "name": "Ramsay Wright Laboratories",
+  "code": "RW",
+  "aliases": [
+   "RW",
+   "Ramsay Wright"
+  ]
+ },
+ {
+  "id": "SB",
+  "name": "South Borden Building",
+  "code": "SB",
+  "aliases": [
+   "SB",
+   "South Borden"
+  ]
+ },
+ {
+  "id": "SC",
+  "name": "Sussex Court",
+  "code": "SC",
+  "aliases": [
+   "SC"
+  ]
+ },
+ {
+  "id": "SD",
+  "name": "Sir Daniel Wilson Residence",
+  "code": "SD",
+  "aliases": [
+   "SD",
+   "Sir Daniel Wilson"
+  ]
+ },
+ {
+  "id": "SF",
+  "name": "Sandford Fleming Building",
+  "code": "SF",
+  "aliases": [
+   "SF",
+   "Sandford Fleming"
+  ]
+ },
+ {
+  "id": "SI",
+  "name": "Simcoe Hall",
+  "code": "SI",
+  "aliases": [
+   "SI",
+   "Simcoe Hall"
+  ]
+ },
+ {
+  "id": "SK",
+  "name": "Factor-Inwentash Social Work",
+  "code": "SK",
+  "aliases": [
+   "SK",
+   "Factor-Inwentash"
+  ]
+ },
+ {
+  "id": "SM",
+  "name": "Gerstein Science Information Centre in Sigmund Samuel Library Building",
+  "code": "SM",
+  "aliases": [
+   "SM",
+   "Gerstein Library",
+   "Gerstein Science"
+  ]
+ },
+ {
+  "id": "SR",
+  "name": "Sam Sorbara Hall Student Residence",
+  "code": "SR",
+  "aliases": [
+   "SR",
+   "Sorbara"
+  ]
+ },
+ {
+  "id": "SS",
+  "name": "Sidney Smith Hall",
+  "code": "SS",
+  "aliases": [
+   "SS",
+   "Sidney Smith"
+  ]
+ },
+ {
+  "id": "SU",
+  "name": "Student Commons",
+  "code": "SU",
+  "aliases": [
+   "SU",
+   "Student Commons",
+   "UTSU Commons",
+   "UTSU"
+  ]
+ },
+ {
+  "id": "TC",
+  "name": "Trinity College",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Trinity College",
+   "Seeley Hall"
+  ]
+ },
+ {
+  "id": "TF",
+  "name": "Teefy Hall",
+  "code": "TF",
+  "aliases": [
+   "TF",
+   "Teefy Hall"
+  ]
+ },
+ {
+  "id": "TH",
+  "name": "Toronto School of Theology",
+  "code": "TH",
+  "aliases": [
+   "TH"
+  ]
+ },
+ {
+  "id": "TR",
+  "name": "Soldiers' Tower",
+  "code": "TR",
+  "aliases": [
+   "TR",
+   "Soldiers' Tower",
+   "Soldiers’ Tower"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "University College",
+  "code": "UC",
+  "aliases": [
+   "UC",
+   "University College",
+   "Laidlaw Wing"
+  ]
+ },
+ {
+  "id": "UP",
+  "name": "University College Union",
+  "code": "UP",
+  "aliases": [
+   "UP",
+   "University College Union",
+   "UC Union"
+  ]
+ },
+ {
+  "id": "VA",
+  "name": "Varsity Centre",
+  "code": "VA",
+  "aliases": [
+   "VA",
+   "Varsity Arena",
+   "Varsity Centre",
+   "Varsity Stadium"
+  ]
+ },
+ {
+  "id": "VC",
+  "name": "Victoria College",
+  "code": "VC",
+  "aliases": [
+   "VC",
+   "Victoria College",
+   "Old Vic"
+  ]
+ },
+ {
+  "id": "VP",
+  "name": "Varsity Pavillion",
+  "code": "VP",
+  "aliases": [
+   "VP",
+   "Varsity Pavilion"
+  ]
+ },
+ {
+  "id": "WB",
+  "name": "Wallberg Building",
+  "code": "WB",
+  "aliases": [
+   "WB",
+   "Wallberg"
+  ]
+ },
+ {
+  "id": "WE",
+  "name": "Wetmore Hall, New College",
+  "code": "WE",
+  "aliases": [
+   "WE",
+   "Wetmore Hall"
+  ]
+ },
+ {
+  "id": "WI",
+  "name": "Wilson Hall, New College",
+  "code": "WI",
+  "aliases": [
+   "WI",
+   "Wilson Hall"
+  ]
+ },
+ {
+  "id": "WO",
+  "name": "Woodsworth College Residence",
+  "code": "WO",
+  "aliases": [
+   "WO",
+   "Woodsworth College Residence"
+  ]
+ },
+ {
+  "id": "WS",
+  "name": "Warren Stevens Building",
+  "code": "WS",
+  "aliases": [
+   "WS",
+   "Warren Stevens",
+   "Athletic Centre",
+   "Athletic Center"
+  ]
+ },
+ {
+  "id": "WT",
+  "name": "Whitney Hall",
+  "code": "WT",
+  "aliases": [
+   "WT",
+   "Whitney Hall"
+  ]
+ },
+ {
+  "id": "WY",
+  "name": "Wycliffe College",
+  "code": "WY",
+  "aliases": [
+   "WY",
+   "Wycliffe College"
+  ]
+ },
+ {
+  "id": "WW",
+  "name": "Woodsworth College",
+  "code": "WW",
+  "aliases": [
+   "WW",
+   "Woodsworth College",
+   "Kruger Hall"
+  ]
+ },
+ {
+  "id": "NR",
+  "name": "New College III",
+  "code": "NR",
+  "aliases": [
+   "NR",
+   "William Doo",
+   "45 Willcocks",
+   "New College Residence"
+  ]
+ }
+]
