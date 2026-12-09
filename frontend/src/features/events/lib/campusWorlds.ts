@@ -10,6 +10,7 @@ interface CampusWorldModule {
  * its building table (what events call each place) in `shared/lib/campusBuildings.ts`.
  */
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
+  brocku: () => import("@/features/events/lib/campusWorlds/brocku"),
   carleton: () => import("@/features/events/lib/campusWorlds/carleton"),
   concordia: () => import("@/features/events/lib/campusWorlds/concordia"),
   guelph: () => import("@/features/events/lib/campusWorlds/guelph"),
@@ -21,6 +22,7 @@ const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   queensu: () => import("@/features/events/lib/campusWorlds/queensu"),
   tmu: () => import("@/features/events/lib/campusWorlds/tmu"),
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
+  ulaval: () => import("@/features/events/lib/campusWorlds/ulaval"),
   uqam: () => import("@/features/events/lib/campusWorlds/uqam"),
   utm: () => import("@/features/events/lib/campusWorlds/utm"),
   utsc: () => import("@/features/events/lib/campusWorlds/utsc"),

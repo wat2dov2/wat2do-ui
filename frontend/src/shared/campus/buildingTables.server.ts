@@ -1,3 +1,4 @@
+import brocku from "@/shared/campus/buildings/brocku.json" with { type: "json" };
 import carleton from "@/shared/campus/buildings/carleton.json" with { type: "json" };
 import concordia from "@/shared/campus/buildings/concordia.json" with { type: "json" };
 import guelph from "@/shared/campus/buildings/guelph.json" with { type: "json" };
@@ -9,6 +10,7 @@ import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" }
 import queensu from "@/shared/campus/buildings/queensu.json" with { type: "json" };
 import tmu from "@/shared/campus/buildings/tmu.json" with { type: "json" };
 import ubc from "@/shared/campus/buildings/ubc.json" with { type: "json" };
+import ulaval from "@/shared/campus/buildings/ulaval.json" with { type: "json" };
 import uqam from "@/shared/campus/buildings/uqam.json" with { type: "json" };
 import utm from "@/shared/campus/buildings/utm.json" with { type: "json" };
 import utsc from "@/shared/campus/buildings/utsc.json" with { type: "json" };
@@ -21,7 +23,7 @@ import yorku from "@/shared/campus/buildings/yorku.json" with { type: "json" };
 import type { CampusBuilding } from "@/shared/lib/campusBuildings";
 
 /** Schools with a building table. Add one by exporting its table (with its campus world) and listing it here. */
-const TABLES: Record<string, readonly CampusBuilding[]> = { carleton, concordia, guelph, mcgill, mcmaster, ocadu, ontariotech, ottawa, queensu, tmu, ubc, uqam, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku };
+const TABLES: Record<string, readonly CampusBuilding[]> = { brocku, carleton, concordia, guelph, mcgill, mcmaster, ocadu, ontariotech, ottawa, queensu, tmu, ubc, ulaval, uqam, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku };
 
 /**
  * `school`'s building table, or null when it has none. Server only: the page

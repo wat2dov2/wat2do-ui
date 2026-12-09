@@ -220,4 +220,12 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("uqam", [
     "Café Aquin (A-2030)", "J-M400", "Centre Pierre-Péladeau (Q), Salon orange", "DS-1950, Pavillon J.-A.-DeSève", "Plan B: Parc Lafontaine", "Love Competition Hall", "Gymnase Mitchell", "Café Le Philanthrope (N-S1100)",
   ])).toEqual({ A: [1], J: [2], Q: [3], DS: [4], N: [8] });
+  // Brock's room forms name their building ("MCC303" is Mackenzie Chown C Block); "St. Catharines" and the Canada Games Park are not Brock buildings.
+  expect(placedAt("brocku", [
+    "Pond Inlet, Brock University", "Mackenzie Chown C Block Room 303 (MCC303)", "Club House (TH 252A)", "Goodman Atrium", "118 Glenridge Ave, St. Catharines, ON", "Canada Games Park", "DEC 12 at the Warehouse",
+  ])).toEqual({ MC: [1, 2], TH: [3], GSB: [4] });
+  // Laval has a Grand Salon in the Moraud pavilion too, so only its pavilion names it; Montréal's CEPSUM is not on Laval's campus.
+  expect(placedAt("ulaval", [
+    "DKN-0450", "Grand salon du pavillon Moraud, 2275 rue de l'Université", "Grand Salon du Desjardins", "L'Exocytose du Vandry", "Stationnement du PEPS", "CEPSUM", "Pub Universitaire",
+  ])).toEqual({ DKN: [1], PBM: [2], ADJ: [3, 7], VND: [4], PEPS: [5] });
 });
