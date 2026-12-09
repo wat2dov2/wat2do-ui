@@ -1,3 +1,4 @@
+import carleton from "@/shared/campus/buildings/carleton.json" with { type: "json" };
 import mcgill from "@/shared/campus/buildings/mcgill.json" with { type: "json" };
 import mcmaster from "@/shared/campus/buildings/mcmaster.json" with { type: "json" };
 import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" };
@@ -30,7 +31,7 @@ export function buildingAliases(buildings: readonly CampusBuilding[]): CampusPla
 }
 
 /** Schools with a building table. Add one by exporting its table and listing it here. */
-const BUILDINGS: Record<string, readonly CampusBuilding[]> = { mcgill, mcmaster, ottawa, queensu, ubc, utsg, uwaterloo, uwo };
+const BUILDINGS: Record<string, readonly CampusBuilding[]> = { carleton, mcgill, mcmaster, ottawa, queensu, ubc, utsg, uwaterloo, uwo };
 
 /**
  * Finds the place a location's text names, or null. A short all-capital alias
