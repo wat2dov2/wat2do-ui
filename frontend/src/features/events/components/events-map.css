@@ -194,6 +194,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A verified host's check sits right after its name and never truncates. */
+.event-map-row-club > .event-map-row-check {
+  display: flex;
+  flex: none;
+  overflow: visible;
+  margin-left: -0.125rem;
+}
 .event-map-poster [data-slot="lazy-image"] {
   width: 100%;
   height: 100%;
