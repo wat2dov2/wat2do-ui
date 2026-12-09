@@ -751,6 +751,97 @@ async fn a_claimed_batch_is_drawn_from_live_events_and_posted() {
 }
 
 #[tokio::test]
+async fn a_multi_date_event_shows_the_date_its_carousel_promotes() {
+    // Tony, 2026-12-08: a 12-09 carousel would have printed an event's Dec 8
+    // date, its first stored one, though Dec 10 was the one it promoted.
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    connect(&db, school, &slug, Duration::days(30)).await;
+    let user_id = account_user_id(&db, &slug).await;
+    let snacks = event(
+        &db,
+        school,
+        "Upcycled Snacks Open Tasting",
+        -Duration::hours(1),
+        -Duration::days(1),
+        Some("Health"),
+    )
+    .await;
+    for starts_in in [Duration::hours(2), Duration::days(3)] {
+        sqlx::query(
+            "INSERT INTO public.event_dates (event_id, dtstart_utc, dtend_utc) \
+             VALUES ($1, now() + $2, now() + $2 + interval '2 hours')",
+        )
+        .bind(snacks as i32)
+        .bind(starts_in)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    let dates: Vec<DateTime<Utc>> = sqlx::query_scalar(
+        "SELECT dtstart_utc FROM public.event_dates WHERE event_id = $1 ORDER BY dtstart_utc",
+    )
+    .bind(snacks as i32)
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    // Yesterday's date has passed and today's starts within the lead time.
+    let [passed, too_soon, promoted] = dates[..] else {
+        panic!("three dates")
+    };
+    let mut ids = vec![snacks];
+    fill_to_minimum(&db, school, &mut ids).await;
+    // An admin-saved draft, as a carried one would be.
+    let id = batch(&db, school, &slug, unique_day(), "ready_for_review", &ids).await;
+
+    let toronto: crate::time_zones::Tz = "America/Toronto".parse().unwrap();
+    let day = |at: DateTime<Utc>| at.with_timezone(&toronto).format("%a, %b %-d").to_string();
+    let draft = batches::get_batch(&db, id).await.unwrap();
+    let entry = draft
+        .row
+        .caption
+        .split("\n\n")
+        .find(|entry| entry.contains("Upcycled Snacks"))
+        .unwrap()
+        .to_owned();
+    assert!(entry.contains(&day(promoted)), "{entry}");
+    assert!(
+        !entry.contains(&day(passed)) && !entry.contains(&day(too_soon)),
+        "{entry}"
+    );
+
+    let image = jpeg();
+    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+    let graph = serve(move |request| graph_reply(request, &user_id)).await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
+    batches::claim_batch(&db, KEY, id, 1).await.unwrap();
+    assert_eq!(publisher.publish_batch(id).await.unwrap(), "published");
+    let renders: Vec<Value> = site
+        .recorded()
+        .iter()
+        .map(|request| request.json())
+        .collect();
+    let start = |slide: &Value| {
+        DateTime::parse_from_rfc3339(slide["dtstart_utc"].as_str().unwrap())
+            .unwrap()
+            .with_timezone(&Utc)
+    };
+    // The cover's copy of it and its own slide both print the promoted date.
+    assert_eq!(renders[0]["events"][0]["id"], snacks);
+    assert_eq!(start(&renders[0]["events"][0]), promoted);
+    assert_eq!(renders[1]["event"]["id"], snacks);
+    assert_eq!(start(&renders[1]["event"]), promoted);
+    let posted = batches::get_batch(&db, id).await.unwrap();
+    assert!(
+        posted.row.caption.contains(&entry),
+        "{}",
+        posted.row.caption
+    );
+}
+
+#[tokio::test]
 async fn a_failed_post_is_recorded_on_the_batch() {
     // test_background_publish_records_failure
     let Some(db) = database() else { return };

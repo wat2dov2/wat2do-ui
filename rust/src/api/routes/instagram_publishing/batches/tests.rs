@@ -238,6 +238,12 @@ fn the_outro_lists_upcoming_events_soonest_first_without_opted_out_clubs() {
     religious.category = Some("Religion & Spirituality".into());
     let mut political = event(16);
     political.category = Some("Politics & Advocacy".into());
+    // Its first date is long past: it lists by the date it is promoted for.
+    let mut again = event(17);
+    again.occurrences = vec![
+        occurrence(17, at(2000, 1, 1), None),
+        occurrence(17, at(2099, 8, 1), None),
+    ];
     let excluded = HashSet::from(["v1vaclub".to_owned()]);
     let others = outro_events(
         events(vec![
@@ -247,14 +253,54 @@ fn the_outro_lists_upcoming_events_soonest_first_without_opted_out_clubs() {
             opted_out,
             religious,
             political,
+            again,
         ]),
         &excluded,
         now(),
     );
     assert_eq!(
         others.iter().map(|event| event.id).collect::<Vec<_>>(),
-        [13, 11]
+        [13, 11, 17]
     );
+}
+
+#[test]
+fn a_carousel_promotes_the_next_date_in_its_lead_window() {
+    let hours = |count: i64| now() + Duration::hours(count);
+    let start =
+        |event: &Event| promoted_occurrence(event, now()).map(|occurrence| occurrence.dtstart_utc);
+    // Its first date passed yesterday, the next starts within the lead time,
+    // and the one after is inside the window: that one, as draft candidates
+    // are chosen, however the dates are stored.
+    let mut event = event(20);
+    event.occurrences = vec![
+        occurrence(20, hours(-24), Some(hours(-21))),
+        occurrence(20, hours(2), None),
+        occurrence(20, hours(72), None),
+        occurrence(20, hours(24 * 30), None),
+    ];
+    assert_eq!(start(&event), Some(hours(72)));
+    event.occurrences.reverse();
+    assert_eq!(start(&event), Some(hours(72)));
+    // None in the window: the next to start, however soon or far.
+    event.occurrences = vec![
+        occurrence(20, hours(-24), None),
+        occurrence(20, hours(2), None),
+    ];
+    assert_eq!(start(&event), Some(hours(2)));
+    event.occurrences = vec![
+        occurrence(20, hours(-24), None),
+        occurrence(20, hours(24 * 30), None),
+    ];
+    assert_eq!(start(&event), Some(hours(24 * 30)));
+    // Only one still under way: that one; none left: nothing to print.
+    event.occurrences = vec![
+        occurrence(20, hours(-48), None),
+        occurrence(20, hours(-2), Some(hours(1))),
+    ];
+    assert_eq!(start(&event), Some(hours(-2)));
+    event.occurrences = vec![occurrence(20, hours(-48), Some(hours(-47)))];
+    assert_eq!(start(&event), None);
 }
 
 #[test]

@@ -15,6 +15,7 @@ import {
   fitEventSlidePoster,
   type EventSlideModel,
 } from "@/features/admin/lib/instagramSlides";
+import { promotedOccurrence } from "@/features/admin/lib/instagramCarousel";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event } from "@/shared/types";
 import type { SchoolColors } from "@/shared/lib/schoolBranding";
@@ -106,8 +107,8 @@ const SlideCanvas = memo(function SlideCanvas({
   useEffect(() => {
     if (isCover || publishedAssetUrl || !event || !school) return;
     let active = true;
-    // Publishing uses the first stored occurrence, including for recurring events.
-    buildEventSlideModel({ ...event, ...event.occurrences[0], id: event.id, sticker_labels: stickerLabels, tz: getSchoolTimezone(event.school) }, cover.language, undefined, undefined, { school, poster: poster ? fitEventSlidePoster(poster.width, poster.height) : undefined }).then(
+    // Publishing prints the occurrence the carousel promotes, as here.
+    buildEventSlideModel({ ...event, ...promotedOccurrence(event), id: event.id, sticker_labels: stickerLabels, tz: getSchoolTimezone(event.school) }, cover.language, undefined, undefined, { school, poster: poster ? fitEventSlidePoster(poster.width, poster.height) : undefined }).then(
       model => { if (active) setModelResult({ event, language: cover.language, school, poster, stickerLabels, model }); },
       () => { if (active) setModelResult({ event, language: cover.language, school, poster, stickerLabels, model: null }); },
     );
@@ -150,8 +151,8 @@ const SlideCanvas = memo(function SlideCanvas({
                   colors: coverColors,
                   batchKind: cover.batchKind,
                   windowHours,
-                  // Publishing lists each event's first stored occurrence, as event slides do.
-                  events: outroEvents.map(event => ({ ...event, ...event.occurrences[0], id: event.id, tz: getSchoolTimezone(event.school) })),
+                  // Publishing lists each event on the occurrence the carousel promotes, as event slides do.
+                  events: outroEvents.map(event => ({ ...event, ...promotedOccurrence(event), id: event.id, tz: getSchoolTimezone(event.school) })),
                 })} renderPoster={renderPoster} />
                 : slideModel ? <EventSlideTemplate model={slideModel} renderPoster={renderPoster} /> : null}
           </div>}

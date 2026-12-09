@@ -177,7 +177,7 @@ impl<'a> Publisher<'a> {
         let batch_id = batch.row.id;
         let drawn = async {
             self.drop_unselected(&batch).await?;
-            self.render_slides(&batch).await
+            self.render_slides(&batch, now).await
         }
         .await;
         match drawn {
@@ -353,7 +353,10 @@ impl<'a> Publisher<'a> {
         let user_id = row.instagram_user_id.as_deref().unwrap_or_default();
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
-        let (slides, asset_urls) = self.render_slides(batch).await.map_err(before)?;
+        let (slides, asset_urls) = self
+            .render_slides(batch, Utc::now())
+            .await
+            .map_err(before)?;
         let posted = async {
             let mut child_ids = Vec::new();
             for (index, slide) in slides.iter().enumerate() {
@@ -405,9 +408,14 @@ impl<'a> Publisher<'a> {
     }
 
     /// Every slide drawn from the events as they are now and uploaded, in
-    /// posting order (the cover, each event by position, the outro), and each
+    /// posting order (the cover, each event by position, the outro), each
+    /// event on the occurrence a carousel posted `now` promotes, and each
     /// event's slide address.
-    async fn render_slides(&self, batch: &Batch) -> Result<(Vec<Rendered>, Vec<(i64, String)>)> {
+    async fn render_slides(
+        &self,
+        batch: &Batch,
+        now: DateTime<Utc>,
+    ) -> Result<(Vec<Rendered>, Vec<(i64, String)>)> {
         let row = &batch.row;
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
@@ -417,7 +425,7 @@ impl<'a> Publisher<'a> {
                 .event
                 .as_ref()
                 .ok_or_else(|| anyhow!("slide {} has no event", item.row.id))?;
-            events.push(event_slide(self.db, batch, event).await?);
+            events.push(event_slide(self.db, batch, event, now).await?);
         }
         let mut slides = vec![
             self.renderer
@@ -438,8 +446,11 @@ impl<'a> Publisher<'a> {
             slides.push(slide);
         }
         let mut others = Vec::new();
+        // An event that ended since the batch was read has no date left to list.
         for event in &batch.other_events {
-            others.push(Value::Object(slide_payload(self.db, event).await?));
+            if batches::promoted_occurrence(event, now).is_some() {
+                others.push(Value::Object(slide_payload(self.db, event, now).await?));
+            }
         }
         slides.push(
             self.renderer
@@ -698,9 +709,11 @@ impl Publisher<'_> {
             .event
             .as_ref()
             .ok_or_else(|| anyhow!("event {event_id} is gone"))?;
+        // The slide and caption keep the dates the carousel promoted when it went up.
+        let posted_at = batch.row.published_at.unwrap_or_else(Utc::now);
         let slide = self
             .renderer
-            .event(&event_slide(self.db, &batch, event).await?)
+            .event(&event_slide(self.db, &batch, event, posted_at).await?)
             .await?;
         sqlx::query(
             "UPDATE public.instagram_publish_items \
@@ -719,6 +732,7 @@ impl Publisher<'_> {
             &events,
             &batch.row.school,
             &batch.row.caption_intro,
+            posted_at,
         )
         .await
         .map_err(job_error)?;
@@ -739,9 +753,15 @@ impl Publisher<'_> {
     }
 }
 
-/// One event's slide as the renderer reads it, with the stickers the batch chose for it.
-async fn event_slide(db: &PgPool, batch: &Batch, event: &Event) -> Result<Value> {
-    let mut payload = slide_payload(db, event).await?;
+/// One event's slide as the renderer reads it in a carousel posted `now`,
+/// with the stickers the batch chose for it.
+async fn event_slide(
+    db: &PgPool,
+    batch: &Batch,
+    event: &Event,
+    now: DateTime<Utc>,
+) -> Result<Value> {
+    let mut payload = slide_payload(db, event, now).await?;
     if let Some(labels) = batch.sticker_selections.get(&event.id.to_string()) {
         let labels: Vec<&String> = labels
             .iter()
@@ -762,13 +782,16 @@ struct PostedCarousel {
     published_at: DateTime<Utc>,
 }
 
-/// `_slide_payload`: the event as the renderer reads it, flattened onto its
-/// first occurrence, with the school's zone (slides print local times).
-pub async fn slide_payload(db: &PgPool, event: &Event) -> Result<serde_json::Map<String, Value>> {
-    let occurrence = event
-        .occurrences
-        .first()
-        .ok_or_else(|| anyhow!("event {} has no date", event.id))?;
+/// `_slide_payload`: the event as the renderer reads it, flattened onto the
+/// occurrence a carousel posted `now` promotes ([`batches::promoted_occurrence`]),
+/// with the school's zone (slides print local times).
+pub async fn slide_payload(
+    db: &PgPool,
+    event: &Event,
+    now: DateTime<Utc>,
+) -> Result<serde_json::Map<String, Value>> {
+    let occurrence = batches::promoted_occurrence(event, now)
+        .ok_or_else(|| anyhow!("event {} has no date to come", event.id))?;
     let Value::Object(mut payload) = serde_json::to_value(event.summary())? else {
         return Err(anyhow!("an event summary is an object"));
     };

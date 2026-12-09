@@ -9,6 +9,7 @@
 
 use chrono::{DateTime, Datelike, Utc};
 
+use super::batches::promoted_occurrence;
 use crate::api::errors::ApiError;
 use crate::api::events::model::Event;
 use crate::text::{python_space, python_strip};
@@ -25,7 +26,7 @@ pub struct CaptionSchool<'a> {
     pub french: bool,
 }
 
-/// What one slide's caption entry prints: the event's first occurrence.
+/// What one slide's caption entry prints: the occurrence the carousel promotes.
 pub struct CaptionEvent<'a> {
     pub title: &'a str,
     pub club: Option<&'a str>,
@@ -35,14 +36,15 @@ pub struct CaptionEvent<'a> {
 }
 
 impl<'a> CaptionEvent<'a> {
-    /// A hydrated event's entry; `None` for an event without a date.
-    pub fn of(event: &'a Event) -> Option<Self> {
+    /// A hydrated event's entry in a carousel posted `now`, on the occurrence
+    /// it promotes ([`promoted_occurrence`]); `None` for an event without one.
+    pub fn of(event: &'a Event, now: DateTime<Utc>) -> Option<Self> {
         Some(Self {
             title: &event.title,
             club: event.club.as_deref(),
             ig_handle: event.ig_handle.as_deref(),
             location: event.location.as_deref(),
-            start: event.occurrences.first()?.dtstart_utc,
+            start: promoted_occurrence(event, now)?.dtstart_utc,
         })
     }
 }

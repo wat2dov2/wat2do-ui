@@ -28,7 +28,7 @@ use super::{Refused, error_message, isoformat, job_error, postgres_json_datetime
 use crate::api::events::store;
 use crate::api::routes::instagram_publishing::batches::{
     self, KIND_EVENTS, STATUS_EMPTY, STATUS_FAILED, STATUS_GENERATING, STATUS_PUBLISHED,
-    STATUS_READY_FOR_REVIEW,
+    STATUS_READY_FOR_REVIEW, lead_window,
 };
 use crate::api::routes::instagram_publishing::captions::{
     CaptionEvent, CaptionSchool, build_caption, default_caption_intro,
@@ -467,15 +467,6 @@ fn split_carried(
         .filter(|event| !carried.iter().any(|pick| pick.event.id == event.id))
         .collect();
     (carried, events)
-}
-
-/// When an occurrence must start for its event to make a carousel posted
-/// `now`: at least `minimum_lead_hours` and at most `maximum_lead_days` away.
-fn lead_window(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {
-    (
-        now + Duration::hours(INSTAGRAM_PUBLISHING.minimum_lead_hours),
-        now + Duration::days(INSTAGRAM_PUBLISHING.maximum_lead_days),
-    )
 }
 
 #[derive(sqlx::FromRow)]
