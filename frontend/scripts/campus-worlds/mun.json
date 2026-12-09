@@ -1,0 +1,27 @@
+{
+  "bbox": [47.5612, -52.7504, 47.5855, -52.7171],
+  "origin": [47.57336, -52.73376],
+  "pan_box": [-724, -822, 723, 823],
+  "home": { "x": -54.0, "z": 67.0, "distance": 800.0, "tilt": 52, "heading": 0 },
+  "places": [
+    { "osm": "way/111662179", "id": "A", "name": "Arts and Administration (A)" },
+    { "osm": "way/118117186", "id": "HH", "name": "Mathematics (Henrietta Harvey) (HH)" },
+    { "osm": "way/118112560", "id": "BN", "name": "Business Administration (BN)" },
+    { "osm": "way/118116892", "id": "BT", "name": "Biotechnology (BT)" },
+    { "osm": "way/118111296", "id": "J", "name": "St. John's College (J)" },
+    { "osm": "relation/10766153", "id": "C", "name": "Chemistry-Physics (C)" },
+    { "osm": "way/118116920", "id": "CSF", "name": "Core Science Facility (CSF)" },
+    { "osm": "way/118116897", "id": "CS", "name": "Computing Services (CS)" },
+    { "osm": "way/649256222", "id": "PE", "name": "Physical Education (PE)" },
+    { "osm": "way/373252210", "id": "QC", "name": "Queen's College (QC)" },
+    { "osm": "relation/1590151", "id": "SN", "name": "Science (SN)" },
+    { "osm": "way/649775110", "id": "ER", "name": "Earth Sciences (Alexander Murray) (ER)" },
+    { "osm": "way/111662183", "id": "IIC", "name": "Bruneau Centre for Research and Innovation (INCO Innovation Centre) (IIC)" },
+    { "osm": "way/111293421", "id": "ED", "name": "Education (G.A. Hickman) (ED)" },
+    { "osm": "way/649775723", "id": "EN", "name": "Engineering (S.J. Carew) (EN)" },
+    { "osm": "way/118116907", "id": "MU", "name": "Music (M.O. Morgan) (MU)" },
+    { "osm": "way/649770927", "id": "UC", "name": "University Centre (Smallwood Centre) (UC)" },
+    { "osm": "way/649161547", "id": "FH", "name": "The Works - Field House (FH)" }
+  ],
+  "points": []
+}

@@ -232,4 +232,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("dalhousie", [
     "Collaborative Health and Education Building (CHEB) Room C140", "N321 Enviro Lounge, 3rd Floor of the N Building", "McInnes Room, SUB", "Goldberg 430 (Slonim Room)", "Wickwire Field", "Tupper Theatre B", "Emera IDEA Building Atrium, Sexton Campus",
   ])).toEqual({ "cheb": [1], "building-n": [2], "SUB": [3], "goldberg": [4], "tupper": [6], "emera-idea": [7] });
+  // QC is Queen's College only by name, never Quebec's "QC"; "Science" alone is not the Science Building (it is in "Health Sciences Centre"); "En ligne" is not EN.
+  expect(placedAt("mun", [
+    "Québec City, QC", "The Works Field House", "The Loft (UC-3013)", "SN-2109", "EN 3002", "En ligne", "AA 1045", "Great Hall, Queen's College", "Health Sciences Centre (Faculty of Nursing Entrance)",
+  ])).toEqual({ FH: [2], UC: [3], SN: [4], EN: [5], A: [7], QC: [8] });
 });
