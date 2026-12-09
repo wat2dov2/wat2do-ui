@@ -16,8 +16,8 @@ interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children">
    */
   reserveSpace?: boolean;
   /**
-   * A small card on every screen: the words on top, the buttons under them at
-   * the end, only as wide as it needs (the saved-filters prompt, Tony 2026-12-08).
+   * A small card on every screen: the words centred on top, the buttons centred
+   * under them, only as wide as it needs (the saved-filters prompt, Tony 2026-12-08).
    */
   compact?: boolean;
 }
@@ -54,7 +54,7 @@ export function FloatingBar({ children, className, "data-testid": testId, reserv
           // On a phone the words take the whole width and the buttons sit under them, at the end,
           // unless the bar is compact: then everything stays on one short row.
           compact
-            ? "w-auto flex-wrap gap-2 py-2.5 *:data-[slot=item-content]:basis-full *:data-[slot=item-actions]:ml-auto"
+            ? "w-auto flex-wrap justify-center gap-2 py-2.5 text-center *:data-[slot=item-content]:basis-full *:data-[slot=item-content]:items-center *:data-[slot=item-actions]:mx-auto"
             : "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
           "animate-in fade-in-0 slide-in-from-bottom-4 duration-(--motion-slow)",
           className,
