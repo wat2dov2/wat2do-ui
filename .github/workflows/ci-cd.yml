@@ -148,7 +148,8 @@ jobs:
         working-directory: frontend
         env:
           PLAYWRIGHT_TEST: '1'
-        run: npx playwright test e2e/seo-server-html.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
+        # Its own output folder, so the skeleton measurements above are kept.
+        run: npx playwright test e2e/seo-server-html.spec.ts --project=chromium --workers=1 --output=test-results/seo-server-html || { tail -50 next.log; exit 1; }
 
       - name: Keep the measurements
         if: always()

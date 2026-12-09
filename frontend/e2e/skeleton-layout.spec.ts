@@ -608,7 +608,7 @@ const ROUTE_SURFACES: RouteSurface[] = [
   { name: "clubs-list", from: "/positions", link: "a[href='/clubs']", held: path => path === "/clubs", loading: "[data-slot=discovery-loading]", loaded: "[data-club-card]" },
   { name: "positions-list", from: "/clubs", link: "a[href='/positions']", held: path => path === "/positions", loading: "[data-slot=discovery-loading]", loaded: "[data-slot=card-grid] article" },
   { name: "event-page", from: "/events", link: "[data-slot=map-event-list] a[href='/events/1']", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
-  { name: "club-page", from: "/clubs", link: "[data-club-card] a[href='/clubs/1']", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
+  { name: "club-page", from: "/clubs", link: "[data-club-card] a[href^='/clubs/']", held: path => /^\/clubs\/\d+$/.test(path), loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
 ];
 
 for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
@@ -630,14 +630,12 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         await throttleCpu(page);
 
         following = true;
-        // A script's click is not user input, so shifts after it still count.
-        const navigatedAt = await page.evaluate((link) => {
-          document.querySelector<HTMLAnchorElement>(link)?.click();
-          return performance.now();
-        }, surface.link);
+        await page.evaluate((link) => document.querySelector<HTMLAnchorElement>(link)?.click(), surface.link);
         await page.locator(surface.loading).first().waitFor();
+        // Shifts count from the loading state on: the move from the page before is the in-app navigation test's.
+        const shownAt = await page.evaluate(() => performance.now());
         const name = `${surface.name}-${viewportName}`;
-        const { cls, shifts, comparison } = await measureSwap(page, gates, surface.loaded, name, viewport.height, navigatedAt);
+        const { cls, shifts, comparison } = await measureSwap(page, gates, surface.loaded, name, viewport.height, shownAt);
         await report(name, comparison, cls, shifts);
       });
     }
@@ -775,6 +773,25 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator("main [data-event-card]")).toHaveCount(7);
       await expect(notice).toHaveCount(0);
       await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveAttribute("aria-label", /^7 /);
+    });
+
+    test("an in-app navigation keeps its layout when the next page replaces its loading state", async ({ page, next }) => {
+      const gates: Gates = { data: new Gate(), late: new Gate() };
+      await installMocks(page, next, gates, path => path === "/clubs");
+      await page.addInitScript(OBSERVE_SHIFTS);
+      await page.goto(`${BASE}/positions`);
+      await page.locator("[data-slot=card-grid] article").first().waitFor();
+      await settle(page);
+
+      // A script's click is not user input, so shifts after it still count.
+      const navigatedAt = await page.evaluate(() => {
+        document.querySelector<HTMLAnchorElement>("a[href='/clubs']")?.click();
+        return performance.now();
+      });
+      await page.locator("[data-slot=discovery-loading]").waitFor();
+      const name = `client-navigation-${viewportName}`;
+      const { cls, shifts, comparison } = await measureSwap(page, gates, "[data-club-card]", name, viewport.height, navigatedAt);
+      await report(name, comparison, cls, shifts);
     });
 
     test("a club page opened from an event's club badge draws its skeleton at once, never a blank page", async ({ page, next }) => {

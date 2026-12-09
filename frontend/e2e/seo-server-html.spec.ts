@@ -49,7 +49,7 @@ function paginated<T>(items: T[]) {
 }
 
 async function installMocks(page: Page, next: NextFixture) {
-  await mockApi(page, next, url => url.pathname.startsWith("/api/") && !NEXT_ROUTES.some(route => url.pathname.startsWith(route)), (request) => {
+  await mockApi(page, next, url => url.pathname.startsWith("/api/") && !NEXT_ROUTES.some(route => url.pathname.startsWith(route)), async (request) => {
     const url = new URL(request.url);
     const path = url.pathname.slice("/api".length).replace(/(.)\/$/, "$1");
     const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
