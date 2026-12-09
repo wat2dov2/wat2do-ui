@@ -4,7 +4,8 @@ import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
 import { campusPlaces, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
-import { buildingAliases, buildingResolver, placeMatcher, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
+import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
+import { buildingTable } from "../src/shared/campus/buildingTables.server";
 import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
 
@@ -124,6 +125,8 @@ test("the camera centres on the part of the map the filter bar, the place card a
 
 /** The schools with a committed world file. */
 const WORLDS = readdirSync(new URL("../src/features/events/assets/campus-worlds/", import.meta.url)).map(file => file.replace(/\.json$/, ""));
+// A page has only its own school's table; these tests read every school's.
+for (const school of WORLDS) registerBuildingTable(school, buildingTable(school));
 
 function readWorld(school: string): CampusWorldAsset {
   return JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-worlds/${school}.json`, import.meta.url), "utf8")) as CampusWorldAsset;
@@ -134,6 +137,7 @@ test("every campus world is listed, and its building table names exactly its bui
   expect(hasCampusWorld("utm")).toBe(false);
   for (const school of WORLDS) {
     expect(hasCampusWorld(school)).toBe(true);
+    expect(buildingTable(school)).not.toBeNull();
     const world = readWorld(school);
     const places = campusPlaces(world);
     const tableIds = buildingResolver(school)!.buildings.map(building => building.id).sort();

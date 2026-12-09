@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AppShell } from "@/app/app-shell";
 import { ClientProviders } from "@/app/client-providers";
+import { buildingTable } from "@/shared/campus/buildingTables.server";
 import { GoogleAnalytics } from "@/app/GoogleAnalytics";
 import { SiteBanner } from "@/app/SiteBanner";
 import {
@@ -155,6 +156,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ClientProviders
           initialSchool={initialSchool}
           initialSchools={initialSchools}
+          initialBuildings={buildingTable(initialSchool)}
         >
           <SiteBanner school={school} />
           <AppShell hostnameSchoolStatus={hostnameSchoolStatus}>{children}</AppShell>
