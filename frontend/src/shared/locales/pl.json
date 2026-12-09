@@ -217,12 +217,9 @@
     "selectAllMatches_many": "Wybierz wszystkie {{count}} wyników",
     "selectAllMatches_other": "Wybierz wszystkie {{count}} wyniku",
     "savedFilters": {
-      "savePrompt": "Zapisać te filtry na następny raz?",
+      "savePrompt": "Zapisać te filtry?",
       "updatePrompt": "Zaktualizować zapisane filtry?",
-      "onAccount": "Będą włączone następnym razem, na każdym urządzeniu, na którym się zalogujesz.",
-      "onDevice": "Zapisane na tym urządzeniu. Zaloguj się, aby mieć je na każdym urządzeniu.",
       "update": "Zaktualizuj",
-      "notNow": "Nie teraz",
       "clear": "Wyczyść zapisane",
       "saved": "Filtry zapisane",
       "cleared": "Zapisane filtry wyczyszczone",

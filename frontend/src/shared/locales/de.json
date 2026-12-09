@@ -207,12 +207,9 @@
     "selectAllMatches_one": "{{count}} Treffer auswählen",
     "selectAllMatches_other": "Alle {{count}} Treffer auswählen",
     "savedFilters": {
-      "savePrompt": "Diese Filter fürs nächste Mal speichern?",
+      "savePrompt": "Diese Filter speichern?",
       "updatePrompt": "Deine gespeicherten Filter aktualisieren?",
-      "onAccount": "Sie sind beim nächsten Mal aktiv, auf jedem Gerät, auf dem du angemeldet bist.",
-      "onDevice": "Auf diesem Gerät gespeichert. Melde dich an, um sie auf jedem Gerät zu haben.",
       "update": "Aktualisieren",
-      "notNow": "Nicht jetzt",
       "clear": "Gespeicherte löschen",
       "saved": "Filter gespeichert",
       "cleared": "Gespeicherte Filter gelöscht",

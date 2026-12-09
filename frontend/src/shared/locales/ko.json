@@ -202,12 +202,9 @@
     "selectAllMatches": "결과 {{count}}개 모두 선택",
     "selectAllMatches_other": "결과 {{count}}개 모두 선택",
     "savedFilters": {
-      "savePrompt": "다음에도 이 필터를 쓰도록 저장할까요?",
+      "savePrompt": "이 필터를 저장할까요?",
       "updatePrompt": "저장된 필터를 업데이트할까요?",
-      "onAccount": "로그인한 모든 기기에서 다음에도 적용돼요.",
-      "onDevice": "이 기기에 저장되었어요. 로그인하면 모든 기기에서 쓸 수 있어요.",
       "update": "업데이트",
-      "notNow": "나중에",
       "clear": "저장된 필터 지우기",
       "saved": "필터를 저장했어요",
       "cleared": "저장된 필터를 지웠어요",

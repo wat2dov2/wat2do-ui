@@ -207,12 +207,9 @@
     "selectAllMatches_one": "Piliin ang {{count}} resulta",
     "selectAllMatches_other": "Piliin lahat ng {{count}} resulta",
     "savedFilters": {
-      "savePrompt": "I-save ang mga filter na ito para sa susunod?",
+      "savePrompt": "I-save ang mga filter na ito?",
       "updatePrompt": "I-update ang mga naka-save mong filter?",
-      "onAccount": "Naka-on sila sa susunod, sa anumang device na pinag-sign in-an mo.",
-      "onDevice": "Naka-save sa device na ito. Mag-sign in para nasa bawat device mo sila.",
       "update": "I-update",
-      "notNow": "Hindi ngayon",
       "clear": "I-clear ang naka-save",
       "saved": "Na-save ang mga filter",
       "cleared": "Na-clear ang naka-save na filter",

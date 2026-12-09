@@ -202,12 +202,9 @@
     "selectAllMatches": "揀晒 {{count}} 個結果",
     "selectAllMatches_other": "揀晒 {{count}} 個結果",
     "savedFilters": {
-      "savePrompt": "儲存呢啲篩選，下次繼續用？",
+      "savePrompt": "儲存呢啲篩選？",
       "updatePrompt": "更新你儲存咗嘅篩選？",
-      "onAccount": "下次會自動套用，喺你登入嘅任何裝置。",
-      "onDevice": "已經儲存喺呢部裝置。登入就可以喺所有裝置用。",
       "update": "更新",
-      "notNow": "遲啲先",
       "clear": "清除已儲存",
       "saved": "篩選已儲存",
       "cleared": "已清除儲存嘅篩選",
