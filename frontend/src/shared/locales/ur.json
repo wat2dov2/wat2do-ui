@@ -157,6 +157,8 @@
   },
   "filters": {
     "filtersHeader": "فلٹرز",
+    "reset": "ری سیٹ",
+    "resetFilters": "فلٹرز ری سیٹ کریں",
     "date": "تاریخ",
     "startsFrom": "سے شروع",
     "startDate": "شروع کی تاریخ",

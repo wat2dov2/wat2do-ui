@@ -154,6 +154,8 @@
   },
   "filters": {
     "filtersHeader": "필터",
+    "reset": "초기화",
+    "resetFilters": "필터 초기화",
     "date": "날짜",
     "startsFrom": "시작 기준",
     "startDate": "시작 날짜",

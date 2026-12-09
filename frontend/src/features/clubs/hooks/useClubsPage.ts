@@ -5,6 +5,8 @@ import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { resolveSchool } from "@/shared/constants/schools";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
 import { useClubFiltersStore, type ClubScope } from "@/features/clubs/store/clubFilters.store";
+import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
+import { useKeptFilters } from "@/shared/store/keptFilters";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useQuery } from "@tanstack/react-query";
 import { clubDirectoryQueryOptions } from "@/features/clubs/api/clubs.api";
@@ -24,12 +26,14 @@ export function useClubsPage({
   const { isAuthenticated, clubs: claimedClubs } = useAuthState();
   const claimedClubIds = useMemo(() => claimedClubs.map((c) => c.id), [claimedClubs]);
   const savedClubIds = useSavedClubsStore(useShallow((s) => s.savedClubIds));
-  // The search and filters outlive the page, so a club's "All clubs" link or Back finds them as they were.
-  const { searchQuery, submittedSearch, filters, setSearchQuery, submitSearch, clearSearch, setFilters } =
-    useClubFiltersStore(useShallow((s) => s));
-  const { activeTab, selectedCategories, minEvents, addedSince } = filters;
-
   const resolvedSchoolFilter = resolveSchool(initialSchool);
+  // The search and filters outlive the page, so a club's "All clubs" link or Back finds them as they were,
+  // and a reload or a later visit to this school's directory too.
+  useKeptFilters(useClubFiltersStore, resolvedSchoolFilter);
+  const { searchQuery, submittedSearch, queryRevision, filters, setSearchQuery, submitSearch, clearSearch, setFilters, resetFilters } =
+    useClubFiltersStore(useShallow((s) => s));
+  const canReset = useClubFiltersStore(directoryFiltersChanged);
+  const { activeTab, selectedCategories, minEvents, addedSince } = filters;
 
   const { club_categories: allCategories } = useAppConstants();
 
@@ -40,20 +44,20 @@ export function useClubsPage({
     ...discoverySnapshotSeed(initialDirectory),
   });
   const clubs = useMemo(() => sortClubsByEvents(filterClubs(query.data?.items ?? [], {
-    search: submittedSearch.query,
+    search: submittedSearch,
     categories: selectedCategories,
     minEvents,
     addedSince,
     ids: activeTab === "all" ? undefined : !isAuthenticated ? []
       : activeTab === "followed" ? savedClubIds : claimedClubIds,
-  })), [query.data, submittedSearch.query, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
+  })), [query.data, submittedSearch, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
 
   useDiscoveryQueryTracking({
     school: resolvedSchoolFilter,
     surface: "clubs",
-    search_query: submittedSearch.query,
+    search_query: submittedSearch,
     filters: { categories: selectedCategories, minEvents, addedSince, tab: activeTab },
-  }, submittedSearch.revision);
+  }, queryRevision);
 
   const toggleCategory = useCallback((category: string) => {
     setFilters(({ selectedCategories: current }) => ({
@@ -64,7 +68,8 @@ export function useClubsPage({
   }, [setFilters]);
 
   return {
-    appliedQueryKey: JSON.stringify({ submittedSearch, filters }),
+    // Moves only with the reader's own query, never when kept filters come back.
+    appliedQueryKey: String(queryRevision),
     addedSince,
     setAddedSince: (value: string | null) => setFilters({ addedSince: value }),
     clearNew: () => setFilters({ addedSince: null }),
@@ -84,5 +89,7 @@ export function useClubsPage({
     totalItems: clubs.length,
     activeTab,
     setActiveTab: (value: ClubScope) => setFilters({ activeTab: value }),
+    canReset,
+    resetFilters,
   };
 }

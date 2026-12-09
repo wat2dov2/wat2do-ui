@@ -2,6 +2,7 @@ import * as React from "react"
 import Link from "next/link"
 
 import { Stack } from "@/shared/layout/stack"
+import { KEPT_FILTERS_PENDING_HIDES_RESULTS } from "@/shared/lib/keptFiltersInitScript"
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
 import { ArrowLeft } from "lucide-react"
@@ -145,8 +146,10 @@ function PageHeader({
       // 0.5rem gap the page's Stack keeps below the header.
       // A sticky header would let the content scroll on under the bar (and its
       // backdrop), so one that overlays content scrolls with it.
+      // A listing's results follow its header; while the reader's kept filters may still replace them, they stay hidden.
       data-overlays-content={overlaysContent || undefined}
       className={cn(
+        variant === "listing" && KEPT_FILTERS_PENDING_HIDES_RESULTS,
         variant === "listing" && "z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
         variant === "listing" && !overlaysContent && "sticky top-0",
         variant === "listing" && overlaysContent && "relative pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",

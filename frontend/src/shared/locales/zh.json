@@ -154,6 +154,8 @@
   },
   "filters": {
     "filtersHeader": "筛选条件",
+    "reset": "重置",
+    "resetFilters": "重置筛选",
     "date": "日期",
     "startsFrom": "开始于",
     "startDate": "开始日期",

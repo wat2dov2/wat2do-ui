@@ -157,6 +157,8 @@
   },
   "filters": {
     "filtersHeader": "வடிகட்டிகள்",
+    "reset": "மீட்டமை",
+    "resetFilters": "வடிகட்டிகளை மீட்டமை",
     "date": "தேதி",
     "startsFrom": "தொடக்கம்",
     "startDate": "தொடக்க தேதி",

@@ -4,7 +4,7 @@ import {
   storeStatesToFilterState,
   clearNarrowingFilterState,
 } from "@/features/search/api/filterService";
-import { useSearchStore, type FilterUpdateSource } from "@/features/search/store/search.store";
+import { eventFiltersChanged, useSearchStore, type FilterUpdateSource } from "@/features/search/store/search.store";
 import type { EventDateFilter, FilterState } from "@/shared/types";
 
 type FilterStateUpdater = FilterState | ((current: FilterState) => FilterState);
@@ -86,6 +86,7 @@ export function useFilterState() {
       startFrom: s.startFrom,
     })),
   );
+  const resetFilters = useSearchStore((s) => s.resetFilters);
   const {
     updateFilterState,
     toggleFilterValue,
@@ -220,5 +221,8 @@ export function useFilterState() {
     toggleCategory,
     toggleDay,
     clearAllFilters,
+    /** Something differs from the default list, so the filter row offers to reset it. */
+    canReset: eventFiltersChanged(values),
+    resetFilters,
   };
 }

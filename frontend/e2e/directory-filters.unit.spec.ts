@@ -6,7 +6,7 @@ import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/c
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
-import { createDirectoryFiltersStore } from "../src/shared/store/directoryFilters.store";
+import { createDirectoryFiltersStore, directoryFiltersChanged } from "../src/shared/store/directoryFilters.store";
 import type { ApiClubResponse } from "../src/shared/generated";
 import type { Position } from "../src/shared/types";
 
@@ -52,6 +52,9 @@ function loadPageHook<Hook extends (options: never) => unknown>(path: string, ex
       if (id === "@/shared/hooks/useDiscoveryQueryTracking") return { useDiscoveryQueryTracking: () => undefined };
       if (id === "@/shared/constants/schools") return { resolveSchool: (school: string) => school };
       if (id === "@/shared/api/discovery.api") return { discoverySnapshotSeed: () => ({}) };
+      // Kept copies have their own spec (kept-filters.unit.spec.ts); here a mount only reads the store.
+      if (id === "@/shared/store/keptFilters") return { useKeptFilters: () => undefined };
+      if (id === "@/shared/store/directoryFilters.store") return { directoryFiltersChanged };
       if (id in modules) return modules[id];
       throw new Error(`unexpected import ${id}`);
     },
@@ -68,33 +71,43 @@ function loadPageHook<Hook extends (options: never) => unknown>(path: string, ex
   };
 }
 
-test("directory search applies only on submit, trimmed, and counts every submission", () => {
-  const store = createDirectoryFiltersStore({ kind: "all" });
+/** A directory with one filter, kept nowhere this browser can read (no document in node). */
+function kindStore() {
+  return createDirectoryFiltersStore({ kind: "all" }, {
+    storageKey: "test:directory-filters",
+    restoreFilters: (kept) => ({ kind: typeof kept.kind === "string" ? kept.kind : "all" }),
+  });
+}
+
+test("directory search applies only on submit, trimmed, and counts every query", () => {
+  const store = kindStore();
   store.getState().setSearchQuery("  chess ");
-  expect(store.getState().submittedSearch).toEqual({ query: "", revision: 0 });
+  expect(store.getState()).toMatchObject({ submittedSearch: "", queryRevision: 0 });
   store.getState().submitSearch();
   store.getState().submitSearch();
-  expect(store.getState().submittedSearch).toEqual({ query: "chess", revision: 2 });
+  expect(store.getState()).toMatchObject({ submittedSearch: "chess", queryRevision: 2 });
   store.getState().setFilters({ kind: "new" });
   store.getState().setFilters((current) => ({ kind: `${current.kind}!` }));
-  expect(store.getState().filters).toEqual({ kind: "new!" });
+  expect(store.getState()).toMatchObject({ filters: { kind: "new!" }, queryRevision: 4 });
   store.getState().clearSearch();
-  expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: { query: "", revision: 3 }, filters: { kind: "new!" } });
+  expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", queryRevision: 5, filters: { kind: "new!" } });
   store.getState().searchFor("Treasurer", { kind: "all" });
-  expect(store.getState()).toMatchObject({ searchQuery: "Treasurer", submittedSearch: { query: "Treasurer", revision: 4 }, filters: { kind: "all" } });
+  expect(store.getState()).toMatchObject({ searchQuery: "Treasurer", submittedSearch: "Treasurer", queryRevision: 6, filters: { kind: "all" } });
+  store.getState().resetFilters();
+  expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", queryRevision: 7, filters: { kind: "all" } });
 });
 
 test("signing out starts a directory's search and filters over", () => {
   const page = new EventTarget();
   const global = globalThis as { window?: unknown };
   global.window = page;
-  const store = createDirectoryFiltersStore({ kind: "all" });
+  const store = kindStore();
   delete global.window;
   store.getState().setSearchQuery("chess");
   store.getState().submitSearch();
   store.getState().setFilters({ kind: "new" });
   page.dispatchEvent(new Event("auth-user-logout"));
-  expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: { query: "" }, filters: { kind: "all" } });
+  expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { kind: "all" } });
 });
 
 test("coming back to the clubs directory keeps its search, categories, minimum and scope", () => {

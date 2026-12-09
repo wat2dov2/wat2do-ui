@@ -18,6 +18,7 @@ import { controlBox } from "@/shared/config/controlBox";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { resolveSchool } from "@/shared/constants/schools";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { useKeptFilters } from "@/shared/store/keptFilters";
 import type { Event } from "@/shared/types";
 import { getUniqueEvents } from "@/shared/utils/event";
 import { hasActiveEventOccurrence } from "@/shared/utils/date";
@@ -61,6 +62,8 @@ export function useEventsPageData({
   initialSchool,
 }: UseEventsPageDataOptions) {
   const schoolFilter = resolveSchool(initialSchool);
+  // The search and filters the reader left on this school's page come back before it paints.
+  useKeptFilters(useSearchStore, schoolFilter);
   // The complete feed comes from the edge right after the page paints. Until it
   // arrives, the server's first screen stands in for the start of the default list,
   // so a failed read is retried quietly (React Query's backoff) before the page says so.
@@ -180,7 +183,8 @@ export function useEventsPageData({
   }, [query, pastQuery]);
 
   return {
-    appliedQueryKey: `${queryRevision}:${JSON.stringify({ searchQuery, ...appliedFilters })}`,
+    // Moves only with the reader's own query: kept filters coming back, or a stale choice dropped, are none.
+    appliedQueryKey: String(queryRevision),
     currentTimeMs,
     isLoading,
     error,

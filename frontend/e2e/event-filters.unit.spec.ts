@@ -6,7 +6,7 @@ import type { Event } from "../src/shared/types";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, isPickedStartFrom, normalizeFilterState, resolveCampusSeasonFilters, resolveVarsityGamesFilter, storeStatesToFilterState } from "../src/features/search/api/filterService";
-import { useSearchStore } from "../src/features/search/store/search.store";
+import { eventFiltersChanged, useSearchStore } from "../src/features/search/store/search.store";
 import { useEventsStore } from "../src/features/events/store/events.store";
 import { getFilterCounts } from "../src/shared/utils/filter";
 import { controlBox } from "../src/shared/config/controlBox";
@@ -543,7 +543,7 @@ test("Competitions and Featured intersect, survive handoff, and clear together",
   const handoff = storeStatesToFilterState(state);
   expect(normalizeFilterState(handoff)).toMatchObject({ competitions: true, featured: true });
   expect(getEventQuickFilters().map(filter => filter.id)).toEqual(expect.arrayContaining(["competitions", "featured"]));
-  useSearchStore.getState().clearAllFilters();
+  useSearchStore.getState().resetFilters();
   expect(getFilterCounts(useSearchStore.getState())).toBe(0);
 });
 
@@ -617,6 +617,7 @@ test("Free food matches the free_food_on_campus flag, apart from Food and price,
       if (id === "zustand/react/shallow") return { useShallow: (selector: unknown) => selector };
       if (id === "@/features/search/api/filterService") return { storeStatesToFilterState, clearNarrowingFilterState };
       if (id === "@/features/search/store/search.store") return {
+        eventFiltersChanged,
         useSearchStore: Object.assign((selector: (state: ReturnType<typeof useSearchStore.getState>) => unknown) => selector(useSearchStore.getState()), { getState: useSearchStore.getState }),
       };
       throw new Error(`Unexpected module: ${id}`);

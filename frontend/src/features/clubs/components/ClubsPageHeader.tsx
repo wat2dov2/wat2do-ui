@@ -23,7 +23,7 @@ export type ClubsHeaderState = Pick<
   | "appliedQueryKey" | "addedSince" | "setAddedSince" | "clearNew"
   | "searchQuery" | "setSearchQuery" | "submitSearch" | "clearSearch"
   | "minEvents" | "setMinEvents" | "selectedCategories" | "toggleCategory"
-  | "allCategories" | "activeTab" | "setActiveTab"
+  | "allCategories" | "activeTab" | "setActiveTab" | "canReset" | "resetFilters"
 >;
 
 interface ClubsPageHeaderProps {
@@ -65,7 +65,7 @@ export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps
         clearLabel={t("clubs.clearSearch")}
       />
 
-      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll">
+      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" onReset={state.canReset ? state.resetFilters : undefined}>
         {/* First in the row, so it scrolls with the filters instead of staying pinned. */}
         <Select
           value={state.activeTab}

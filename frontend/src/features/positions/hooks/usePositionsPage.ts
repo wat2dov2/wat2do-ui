@@ -9,6 +9,8 @@ import { filterPositions } from "@/features/positions/api/positionService";
 import type { Position } from "@/shared/types";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 import { NO_POSITION_FILTERS, usePositionFiltersStore, type PositionFilters } from "@/features/positions/store/positionFilters.store";
+import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
+import { useKeptFilters } from "@/shared/store/keptFilters";
 
 interface UsePositionsPageOptions {
   initialDirectory: PaginatedPositionsResponse | null;
@@ -19,23 +21,26 @@ export function usePositionsPage({
   initialDirectory,
   initialSchool,
 }: UsePositionsPageOptions) {
-  // The search and filters outlive the page, so coming Back from a club finds them as they were.
-  const { searchQuery, submittedSearch, filters, setSearchQuery, submitSearch, clearSearch, searchFor, setFilters } =
+  const school = resolveSchool(initialSchool);
+  // The search and filters outlive the page, so coming Back from a club finds them as they were,
+  // and a reload or a later visit to this school's directory too.
+  useKeptFilters(usePositionFiltersStore, school);
+  const { searchQuery, submittedSearch, queryRevision, filters, setSearchQuery, submitSearch, clearSearch, searchFor, setFilters, resetFilters } =
     usePositionFiltersStore(useShallow((s) => s));
+  const canReset = usePositionFiltersStore(directoryFiltersChanged);
   const { positionType, addedSince } = filters;
   const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
-  const school = resolveSchool(initialSchool);
   const query = useQuery({
     ...positionDirectoryQueryOptions(school),
     ...discoverySnapshotSeed(initialDirectory),
   });
   const positions = useMemo(
     () => filterPositions(query.data?.items ?? [], {
-      search: submittedSearch.query,
+      search: submittedSearch,
       positionType,
       addedSince,
     }),
-    [query.data, submittedSearch.query, positionType, addedSince],
+    [query.data, submittedSearch, positionType, addedSince],
   );
   const selectedPosition = query.data?.items.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;
@@ -43,12 +48,13 @@ export function usePositionsPage({
   useDiscoveryQueryTracking({
     school,
     surface: "positions",
-    search_query: submittedSearch.query,
+    search_query: submittedSearch,
     filters: { positionType, addedSince },
-  }, submittedSearch.revision);
+  }, queryRevision);
 
   return {
-    appliedQueryKey: JSON.stringify({ submittedSearch, filters }),
+    // Moves only with the reader's own query, never when kept filters come back.
+    appliedQueryKey: String(queryRevision),
     positions,
     total,
     latestAddedPosition: query.data?.latest_added_position ?? null,
@@ -66,6 +72,8 @@ export function usePositionsPage({
     addedSince,
     setAddedSince: (value: string | null) => setFilters({ addedSince: value }),
     clearNew: () => setFilters({ addedSince: null }),
+    canReset,
+    resetFilters,
     selectedPosition,
     openPosition: (position: Position) => setSelectedPositionId(position.id),
     closePosition: () => setSelectedPositionId(null),

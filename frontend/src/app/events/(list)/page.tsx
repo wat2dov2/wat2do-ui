@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { BrandStructuredData } from "@/app/brand-structured-data";
 import { EventRoutePage } from "@/app/event-route-page";
+import { KeptFiltersScript } from "@/app/kept-filters-script";
 import {
   getEventFeedFirstScreen,
   getSchoolBrowseSnapshot,
@@ -10,6 +11,7 @@ import {
 import type { PaginatedEventsResponse } from "@/features/events/api/events.api";
 import { getRequestSchool, getSchool, getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
+import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 
 export const revalidate = 0;
 
@@ -49,6 +51,7 @@ export default async function EventsPage() {
   return (
     <>
       <BrandStructuredData schools={schools} />
+      <KeptFiltersScript storageKey={STORAGE_KEYS.EVENT_FILTERS} school={school} />
       <EventRoutePage firstScreen={firstScreen} initialSchool={school} />
     </>
   );
