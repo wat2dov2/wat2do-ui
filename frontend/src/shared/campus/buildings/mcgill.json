@@ -1,0 +1,480 @@
+[
+ {
+  "id": "LEA",
+  "name": "Leacock Building",
+  "code": "LEA",
+  "aliases": [
+   "LEA",
+   "Leacock",
+   "Arts Lounge",
+   "Bar des Arts",
+   "BDA"
+  ]
+ },
+ {
+  "id": "ARTS",
+  "name": "Arts Building",
+  "code": "ARTS",
+  "aliases": [
+   "ARTS",
+   "Arts Building",
+   "Moyse Hall"
+  ]
+ },
+ {
+  "id": "BRONF",
+  "name": "Bronfman Building",
+  "code": "BRONF",
+  "aliases": [
+   "BRONF",
+   "Bronfman"
+  ]
+ },
+ {
+  "id": "ENGMC",
+  "name": "McConnell Engineering Building",
+  "code": "ENGMC",
+  "aliases": [
+   "ENGMC",
+   "McConnell Engineering",
+   "McConnell Eng",
+   "McConnell Hallway",
+   "EUS Common Room",
+   "EUS Social Room",
+   "Blues Pub"
+  ]
+ },
+ {
+  "id": "ENGTR",
+  "name": "Trottier Building",
+  "code": "ENGTR",
+  "aliases": [
+   "ENGTR",
+   "Trottier"
+  ]
+ },
+ {
+  "id": "ENGMD",
+  "name": "Macdonald Engineering",
+  "code": "ENGMD",
+  "aliases": [
+   "ENGMD",
+   "Macdonald Engineering"
+  ]
+ },
+ {
+  "id": "MDHAR",
+  "name": "Macdonald Harrington Building",
+  "code": "MDHAR",
+  "aliases": [
+   "MDHAR",
+   "Macdonald-Harrington",
+   "Macdonald Harrington"
+  ]
+ },
+ {
+  "id": "ADAMS",
+  "name": "Adams Building",
+  "code": "ADAMS",
+  "aliases": [
+   "ADAMS",
+   "Adams Building",
+   "Frank Dawson Adams"
+  ]
+ },
+ {
+  "id": "BURN",
+  "name": "Burnside Hall",
+  "code": "BURN",
+  "aliases": [
+   "BURN",
+   "Burnside"
+  ]
+ },
+ {
+  "id": "MAASS",
+  "name": "Maass Chemistry Building",
+  "code": "MAASS",
+  "aliases": [
+   "MAASS",
+   "Otto Maass",
+   "Maass Chemistry"
+  ]
+ },
+ {
+  "id": "RPHYS",
+  "name": "Rutherford Physics Building",
+  "code": "RPHYS",
+  "aliases": [
+   "RPHYS",
+   "Rutherford Physics"
+  ]
+ },
+ {
+  "id": "MCLIB",
+  "name": "McLennan Library Building",
+  "code": "MCLIB",
+  "aliases": [
+   "MCLIB",
+   "McLennan"
+  ]
+ },
+ {
+  "id": "REDLIB",
+  "name": "Redpath Library Building",
+  "code": "REDLIB",
+  "aliases": [
+   "REDLIB",
+   "Redpath Library"
+  ]
+ },
+ {
+  "id": "REDPTH",
+  "name": "Redpath Hall",
+  "code": "REDPTH",
+  "aliases": [
+   "REDPTH",
+   "Redpath Hall"
+  ]
+ },
+ {
+  "id": "REDMUS",
+  "name": "Redpath Museum",
+  "code": "REDMUS",
+  "aliases": [
+   "REDMUS",
+   "Redpath Museum"
+  ]
+ },
+ {
+  "id": "university-centre",
+  "name": "University Centre",
+  "code": null,
+  "aliases": [
+   "University Centre",
+   "SSMU Building",
+   "SSMU",
+   "Shatner",
+   "Gerts"
+  ]
+ },
+ {
+  "id": "thomson-house",
+  "name": "Thomson House",
+  "code": null,
+  "aliases": [
+   "Thomson House"
+  ]
+ },
+ {
+  "id": "EDUC",
+  "name": "Education Building",
+  "code": "EDUC",
+  "aliases": [
+   "EDUC",
+   "Education Building"
+  ]
+ },
+ {
+  "id": "MCMED",
+  "name": "McIntyre Medical Building",
+  "code": "MCMED",
+  "aliases": [
+   "MCMED",
+   "McIntyre",
+   "McMed"
+  ]
+ },
+ {
+  "id": "STBIO",
+  "name": "Stewart Biology Building",
+  "code": "STBIO",
+  "aliases": [
+   "STBIO",
+   "Stewart Biology"
+  ]
+ },
+ {
+  "id": "SADB",
+  "name": "Strathcona Anatomy and Dentistry Building",
+  "code": "SADB",
+  "aliases": [
+   "SADB",
+   "Strathcona Anatomy"
+  ]
+ },
+ {
+  "id": "MUSIC",
+  "name": "Strathcona Music Building",
+  "code": "MUSIC",
+  "aliases": [
+   "Strathcona Music",
+   "Pollack Hall"
+  ]
+ },
+ {
+  "id": "wirth-music",
+  "name": "Elizabeth Wirth Music Building",
+  "code": null,
+  "aliases": [
+   "Elizabeth Wirth",
+   "Tanna Schulich Hall",
+   "New Music Building"
+  ]
+ },
+ {
+  "id": "CURRIE",
+  "name": "Currie Gymnasium",
+  "code": "CURRIE",
+  "aliases": [
+   "CURRIE",
+   "Currie Gym",
+   "McGill Sports Complex",
+   "475 Pine Av",
+   "475 avenue des Pins"
+  ]
+ },
+ {
+  "id": "mcconnell-arena",
+  "name": "McConnell Arena",
+  "code": null,
+  "aliases": [
+   "McConnell Arena"
+  ]
+ },
+ {
+  "id": "PETH",
+  "name": "Peterson Hall",
+  "code": "PETH",
+  "aliases": [
+   "PETH",
+   "Peterson Hall"
+  ]
+ },
+ {
+  "id": "PURVIS",
+  "name": "Purvis Hall",
+  "code": "PURVIS",
+  "aliases": [
+   "PURVIS",
+   "Purvis Hall"
+  ]
+ },
+ {
+  "id": "CDH",
+  "name": "Chancellor Day Hall",
+  "code": "CDH",
+  "aliases": [
+   "CDH",
+   "Chancellor Day Hall"
+  ]
+ },
+ {
+  "id": "MOR",
+  "name": "Morrice Hall",
+  "code": "MOR",
+  "aliases": [
+   "MOR",
+   "Morrice Hall"
+  ]
+ },
+ {
+  "id": "BIRKS",
+  "name": "Birks Building",
+  "code": "BIRKS",
+  "aliases": [
+   "BIRKS",
+   "Birks Building"
+  ]
+ },
+ {
+  "id": "WILSON",
+  "name": "Wilson Hall",
+  "code": "WILSON",
+  "aliases": [
+   "WILSON",
+   "Wilson Hall"
+  ]
+ },
+ {
+  "id": "WONG",
+  "name": "Wong Building",
+  "code": "WONG",
+  "aliases": [
+   "WONG",
+   "Wong Building"
+  ]
+ },
+ {
+  "id": "DUFF",
+  "name": "Duff Medical Building",
+  "code": "DUFF",
+  "aliases": [
+   "DUFF",
+   "Duff Medical"
+  ]
+ },
+ {
+  "id": "MNI",
+  "name": "Montreal Neurological Institute",
+  "code": "MNI",
+  "aliases": [
+   "MNI",
+   "Montreal Neurological"
+  ]
+ },
+ {
+  "id": "PE1085",
+  "name": "Penfield 1085",
+  "code": "PE1085",
+  "aliases": [
+   "PE1085",
+   "1085 Dr. Penfield",
+   "1085 Penfield"
+  ]
+ },
+ {
+  "id": "ferrier",
+  "name": "Ferrier Building",
+  "code": null,
+  "aliases": [
+   "Ferrier"
+  ]
+ },
+ {
+  "id": "james-administration",
+  "name": "James Administration Building",
+  "code": null,
+  "aliases": [
+   "James Administration"
+  ]
+ },
+ {
+  "id": "royal-victoria-college",
+  "name": "Royal Victoria College Residence",
+  "code": null,
+  "aliases": [
+   "Royal Victoria College",
+   "RVC"
+  ]
+ },
+ {
+  "id": "molson-hall",
+  "name": "Molson Hall",
+  "code": null,
+  "aliases": [
+   "Molson Hall"
+  ]
+ },
+ {
+  "id": "gardner-hall",
+  "name": "Gardner Hall",
+  "code": null,
+  "aliases": [
+   "Gardner Hall"
+  ]
+ },
+ {
+  "id": "mcconnell-hall",
+  "name": "McConnell Hall",
+  "code": null,
+  "aliases": [
+   "McConnell Hall"
+  ]
+ },
+ {
+  "id": "douglas-hall",
+  "name": "Douglas Hall",
+  "code": null,
+  "aliases": [
+   "Douglas Hall"
+  ]
+ },
+ {
+  "id": "bishop-mountain-hall",
+  "name": "Bishop Mountain Hall",
+  "code": null,
+  "aliases": [
+   "Bishop Mountain"
+  ]
+ },
+ {
+  "id": "faculty-club",
+  "name": "Faculty Club",
+  "code": null,
+  "aliases": [
+   "Faculty Club"
+  ]
+ },
+ {
+  "id": "HOSMER",
+  "name": "Hosmer House",
+  "code": "HOSMER",
+  "aliases": [
+   "HOSMER",
+   "Hosmer House"
+  ]
+ },
+ {
+  "id": "DUGGAN",
+  "name": "Duggan House",
+  "code": "DUGGAN",
+  "aliases": [
+   "DUGGAN",
+   "Duggan House"
+  ]
+ },
+ {
+  "id": "DAVIS",
+  "name": "Davis House",
+  "code": "DAVIS",
+  "aliases": [
+   "DAVIS",
+   "Davis House"
+  ]
+ },
+ {
+  "id": "CMH",
+  "name": "Charles Meredith House",
+  "code": "CMH",
+  "aliases": [
+   "CMH",
+   "Charles Meredith"
+  ]
+ },
+ {
+  "id": "macdonald-stewart-library",
+  "name": "Macdonald Stewart Library Building",
+  "code": null,
+  "aliases": [
+   "Macdonald Stewart Library"
+  ]
+ },
+ {
+  "id": "pulp-and-paper",
+  "name": "Pulp and Paper Building",
+  "code": null,
+  "aliases": [
+   "Pulp and Paper"
+  ]
+ },
+ {
+  "id": "brown",
+  "name": "Brown Student Services",
+  "code": null,
+  "aliases": [
+   "Brown Student Services",
+   "Brown Building"
+  ]
+ },
+ {
+  "id": "PL3475",
+  "name": "Peel 3475",
+  "code": "PL3475",
+  "aliases": [
+   "PL3475",
+   "3475 Peel",
+   "3475 Rue Peel"
+  ]
+ }
+]

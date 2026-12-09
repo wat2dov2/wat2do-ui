@@ -10,6 +10,7 @@ interface CampusWorldModule {
  * its building table (what events call each place) in `shared/lib/campusBuildings.ts`.
  */
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
+  mcgill: () => import("@/features/events/lib/campusWorlds/mcgill"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),
   uwaterloo: () => import("@/features/events/lib/campusWorlds/uwaterloo"),
 };
