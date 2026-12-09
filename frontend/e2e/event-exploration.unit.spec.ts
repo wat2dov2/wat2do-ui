@@ -40,9 +40,12 @@ test("street extraction never treats room numbers or campus buildings as street 
   expect(getEventStreetAddress("845 rue Sherbrooke Ouest, Montréal, Québec")).toBe("845 rue Sherbrooke Ouest");
   expect(getEventStreetAddress("Learning Crossroads, 100 Louis-Pasteur Private, Ottawa")).toBe("100 Louis-Pasteur Private");
   expect(getEventStreetAddress("1400 Boulevard De Maisonneuve Ouest, Montréal, Quebec H3G 2V8, Canada")).toBe("1400 Boulevard De Maisonneuve Ouest");
-  for (const address of ["1 Discovery Pkwy NW", "2 Innovation Cir NE", "3 Campus Sq SW", "4 National Parkway SE", "5 University Avenue Nord", "6 Campus Road Sud", "7 College Street Est", "8 Avenue Road West", "9 University Private", "10 Nadolny Sachs Pvt"]) {
+  for (const address of ["1 Discovery Pkwy NW", "2 Innovation Cir NE", "3 Campus Sq SW", "4 National Parkway SE", "5 University Avenue Nord", "6 Campus Road Sud", "7 College Street Est", "8 Avenue Road West", "9 University Private", "10 Nadolny Sachs Pvt", "1961 East Mall", "45 Rockefeller Plaza", "128 Queens Quay E", "1998 Broadway", "5385 Av. Gatineau", "5615A Chem. de la Côte-des-Neiges", "397A rue Sainte-Catherine Ouest"]) {
     expect(getEventStreetAddress(`${address}, Waterloo`)).toBe(address);
   }
+  expect(getEventStreetAddress("Atlas Boxing, 1230 Sheppard Ave W Unit 2, North York, ON")).toBe("1230 Sheppard Ave W");
+  expect(getEventStreetAddress("Studio Sage, 5333 Av. Casgrain #108, Montreal")).toBe("5333 Av. Casgrain");
+  expect(getEventStreetAddress("2034 Student Life Centre, University of Waterloo")).toBeNull();
 });
 
 test("getRecencyBadge prefers new, then updated, then nothing", () => {

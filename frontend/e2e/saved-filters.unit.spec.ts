@@ -17,6 +17,11 @@ import { useSearchStore } from "../src/features/search/store/search.store";
 import { EMPTY_FILTER_STATE } from "../src/features/search/api/filterService";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { DEFAULT_EVENT_VIEW, START_FROM_NOW } from "../src/shared/constants/eventFilters";
+import { registerBuildingTable } from "../src/shared/lib/campusBuildings";
+import { buildingTable } from "../src/shared/campus/buildingTables.server";
+
+// The page hands the browser its school's building table; saved rooms come back as its buildings.
+registerBuildingTable("uwaterloo", buildingTable("uwaterloo"));
 
 class MemoryStorage {
   private items = new Map<string, string>();
