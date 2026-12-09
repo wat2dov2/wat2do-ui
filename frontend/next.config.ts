@@ -112,6 +112,7 @@ const cdnCachedPages = [
 
 const nextConfig: NextConfig = {
   experimental: { testProxy: process.env.PLAYWRIGHT_TEST === "1" },
+  htmlLimitedBots: /.*/,
   output: "standalone",
   // Images are served as stored: the backend saves each poster's thumbnail at
   // upload (frontend/src/shared/utils/media.ts), so nothing is resized per view.

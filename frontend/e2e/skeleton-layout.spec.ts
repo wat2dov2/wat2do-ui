@@ -16,7 +16,9 @@ import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
  * long description) can still differ below the first lines.
  *
  * Each surface is opened with its data held back, so the loading state paints
- * first; then the data is released. Every element marked `data-skeleton-key`
+ * first; then the data is released. A page whose title waits on its data sends
+ * nothing until that data is in, so its loading state is measured where it
+ * shows: on the in-app navigation to it. Every element marked `data-skeleton-key`
  * on both sides must keep its box (within 1px) across the swap, and the page
  * must record no layout shift while it loads, swaps and settles. The events
  * list paints its server-rendered first screen before the complete feed
@@ -581,10 +583,19 @@ async function pauseParsing(page: Page, path: string, nextWorker: { proxyPort: n
   });
 }
 
+/**
+ * A page whose title and canonical wait on its data (all five) sends its first
+ * byte only once that data is in, so a crawler finds them in the head: opened
+ * directly it paints its content at once, and its loading state shows on an
+ * in-app navigation, from a link the reader follows.
+ */
 interface RouteSurface {
   name: string;
-  path: string;
-  /** Which API requests hold back the content (server and browser). */
+  /** The page the reader starts on. */
+  from: string;
+  /** The link they follow there; the map's list and its links are for screen readers, so present but unseen. */
+  link: string;
+  /** Which API requests hold back the content (server and browser) once they follow it. */
   held: (path: string, url: URL) => boolean;
   /** Present once the loading state is on screen. */
   loading: string;
@@ -593,11 +604,11 @@ interface RouteSurface {
 }
 
 const ROUTE_SURFACES: RouteSurface[] = [
-  { name: "events-list", path: "/events", held: path => path === "/events", loading: "[data-slot=discovery-loading]", loaded: "[data-event-card]" },
-  { name: "clubs-list", path: "/clubs", held: path => path === "/clubs", loading: "[data-slot=discovery-loading]", loaded: "[data-club-card]" },
-  { name: "positions-list", path: "/positions", held: path => path === "/positions", loading: "[data-slot=discovery-loading]", loaded: "[data-slot=card-grid] article" },
-  { name: "event-page", path: "/events/1", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
-  { name: "club-page", path: "/clubs/1", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
+  { name: "events-list", from: "/clubs", link: "a[href='/events']", held: path => path === "/events", loading: "[data-slot=discovery-loading]", loaded: "[data-event-card]" },
+  { name: "clubs-list", from: "/positions", link: "a[href='/clubs']", held: path => path === "/clubs", loading: "[data-slot=discovery-loading]", loaded: "[data-club-card]" },
+  { name: "positions-list", from: "/clubs", link: "a[href='/positions']", held: path => path === "/positions", loading: "[data-slot=discovery-loading]", loaded: "[data-slot=card-grid] article" },
+  { name: "event-page", from: "/events", link: "[data-slot=map-event-list] a[href='/events/1']", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
+  { name: "club-page", from: "/clubs", link: "[data-club-card] a[href='/clubs/1']", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
 ];
 
 for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
@@ -607,16 +618,26 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     for (const surface of ROUTE_SURFACES) {
       test(`${surface.name} keeps its layout when content replaces the loading state`, async ({ page, next }) => {
         // The events page opens on the 3D campus, which a throttled CPU takes a while to draw.
-        if (surface.path === "/events") test.slow();
+        if (surface.from === "/events" || surface.name === "events-list") test.slow();
         const gates: Gates = { data: new Gate(), late: new Gate() };
-        await installMocks(page, next, gates, surface.held);
-        await throttleCpu(page);
+        // The page the reader starts on loads in full; only the one they open waits.
+        let following = false;
+        await installMocks(page, next, gates, (path, url) => following && surface.held(path, url));
         await page.addInitScript(OBSERVE_SHIFTS);
+        await page.goto(`${BASE}${surface.from}`);
+        await page.locator(surface.link).first().waitFor({ state: "attached" });
+        await settle(page);
+        await throttleCpu(page);
 
-        await page.goto(`${BASE}${surface.path}`, { waitUntil: "commit" });
+        following = true;
+        // A script's click is not user input, so shifts after it still count.
+        const navigatedAt = await page.evaluate((link) => {
+          document.querySelector<HTMLAnchorElement>(link)?.click();
+          return performance.now();
+        }, surface.link);
         await page.locator(surface.loading).first().waitFor();
         const name = `${surface.name}-${viewportName}`;
-        const { cls, shifts, comparison } = await measureSwap(page, gates, surface.loaded, name, viewport.height);
+        const { cls, shifts, comparison } = await measureSwap(page, gates, surface.loaded, name, viewport.height, navigatedAt);
         await report(name, comparison, cls, shifts);
       });
     }
@@ -756,25 +777,6 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveAttribute("aria-label", /^7 /);
     });
 
-    test("an in-app navigation keeps its layout when the next page replaces its loading state", async ({ page, next }) => {
-      const gates: Gates = { data: new Gate(), late: new Gate() };
-      await installMocks(page, next, gates, path => path === "/clubs");
-      await page.addInitScript(OBSERVE_SHIFTS);
-      await page.goto(`${BASE}/positions`);
-      await page.locator("[data-slot=card-grid] article").first().waitFor();
-      await settle(page);
-
-      // A script's click is not user input, so shifts after it still count.
-      const navigatedAt = await page.evaluate(() => {
-        document.querySelector<HTMLAnchorElement>("a[href='/clubs']")?.click();
-        return performance.now();
-      });
-      await page.locator("[data-slot=discovery-loading]").waitFor();
-      const name = `client-navigation-${viewportName}`;
-      const { cls, shifts, comparison } = await measureSwap(page, gates, "[data-club-card]", name, viewport.height, navigatedAt);
-      await report(name, comparison, cls, shifts);
-    });
-
     test("a club page opened from an event's club badge draws its skeleton at once, never a blank page", async ({ page, next }) => {
       const gates: Gates = { data: new Gate(), late: new Gate() };
       await installMocks(page, next, gates, path => path === "/clubs/1");
@@ -876,13 +878,14 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     for (const [who, visitor] of [["a returning visitor", OTHER_CLUBS_EXECUTIVE], ["an admin", ADMIN]] as const) {
       test(`event page draws ${who} signed in from its first frame`, async ({ page, next }) => {
         const gates: Gates = { data: new Gate(), late: new Gate() };
-        await installMocks(page, next, gates, path => path === "/events/1", { visitor });
+        // The server sends the page with its content; the visitor's session is confirmed only after it paints.
+        await installMocks(page, next, gates, path => path === "/auth/refresh", { visitor });
         await cacheSignIn(page, visitor);
         await throttleCpu(page);
         await page.addInitScript(OBSERVE_SHIFTS);
 
         await page.goto(`${BASE}/events/1`, { waitUntil: "commit" });
-        await page.locator("[data-slot=event-details-loading]").first().waitFor();
+        await page.locator("[data-slot=event-host]").first().waitFor();
         const name = `event-page-${visitor.role === "admin" ? "admin" : "signed-in"}-${viewportName}`;
         const { cls, shifts, comparison } = await measureSwap(page, gates, "[data-slot=event-host]", name, viewport.height);
         await report(name, comparison, cls, shifts);

@@ -42,6 +42,7 @@ const {
 }: typeof import("../src/features/positions/api/positionDirectory.server") = require("../src/features/positions/api/positionDirectory.server");
 const {
   buildClubDirectorySnapshot,
+  getClubDetailSnapshot,
 }: typeof import("../src/features/clubs/api/clubDirectory.server") = require("../src/features/clubs/api/clubDirectory.server");
 const {
   buildSchoolSnapshot,
@@ -202,6 +203,23 @@ for (const { name, load } of [
     await expect(load("mcmaster")).rejects.toThrow("503");
   });
 }
+
+test("a club has a public page only once it exists and is approved", async () => {
+  const club = (status: string) => ({
+    id: 3, club_name: "Chess Club", status, categories: [], club_page: "", ig: null, discord: null,
+    club_type: null, logo_url: null, school: "uwaterloo", event_count: 0, position_count: 0, created_at: "2026-12-01T00:00:00Z",
+  });
+  globalThis.fetch = async () => Response.json(club("approved"));
+  expect(await getClubDetailSnapshot(3)).toMatchObject({ id: 3, status: "approved" });
+  for (const status of ["pending", "rejected"]) {
+    globalThis.fetch = async () => Response.json(club(status));
+    expect(await getClubDetailSnapshot(3), status).toBeNull();
+  }
+  globalThis.fetch = async () => new Response(null, { status: 404 });
+  expect(await getClubDetailSnapshot(3)).toBeNull();
+  globalThis.fetch = async () => new Response(null, { status: 503 });
+  await expect(getClubDetailSnapshot(3)).rejects.toThrow("503");
+});
 
 test("unknown school lookup preserves null instead of inventing branding", async () => {
   globalThis.fetch = async () => new Response(null, { status: 404 });

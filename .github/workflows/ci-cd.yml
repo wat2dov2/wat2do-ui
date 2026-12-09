@@ -143,6 +143,13 @@ jobs:
           done
           npx playwright test e2e/skeleton-layout.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
 
+      - name: Server HTML puts metadata in the head and answers with real status codes
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+        run: npx playwright test e2e/seo-server-html.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
+
       - name: Keep the measurements
         if: always()
         uses: actions/upload-artifact@v4

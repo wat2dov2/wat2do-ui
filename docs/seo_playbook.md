@@ -228,6 +228,20 @@ Once the browser has every event, the list holds every event the map shows, so r
 An `ItemList` JSON-LD of the same events was not added: Google offers no rich result for event lists, event structured data stays on event pages behind its gates, and a second copy of the list would only repeat what the links already say.
 The highlights rows above the map (Featured, New on Wat2Do and the topic rows) are server-rendered cards with crawlable links, as before, and the `Organization` and `WebSite` JSON-LD is unchanged.
 
+### Implementation update: December 9, 2026
+
+A curl audit found the August claims above no longer held once pages streamed: `<title>`, the canonical and the robots tag sat 150 to 550 KB into `<body>` on event, club, club-directory and positions pages, a missing event answered 200, and a wrong-host event answered 200 with a meta refresh.
+CloudFront keeps one copy of each page for every user agent, so this held for Googlebot too.
+
+- Metadata is blocking for every user agent (`htmlLimitedBots: /.*/` in `frontend/next.config.ts`), so the first byte waits for the page's title, canonical and robots tag and they are always in `<head>`.
+- A page opened directly therefore paints its content at once instead of its loading state; loading states still show on in-app navigations, where the skeleton layout check now measures the five pages whose metadata waits on their data.
+- `notFound()` and `permanentRedirect()` cannot set the status from the page or from `generateMetadata`: the root loading boundary has already sent a 200 by then (checked in CI on 12-09).
+- `frontend/src/proxy.ts` answers document requests for `/events/<id>` and `/clubs/<id>` before the first byte: 404 with the site's not-found page for a record that does not exist or has no public page (a club that is not approved), and a 308 to the owning school's host for a record of another school.
+- The browser's own fetches (`Sec-Fetch-Dest: empty`: in-app navigations and prefetches) skip that check so it never holds their loading state, and the page answers them itself; a record the check cannot read renders as before.
+- `robots.txt` allows `/api/discovery`, which the browser reads each list's full catalog from, so a rendering crawler sees every listed event, club and position; the JSON itself carries `X-Robots-Tag: noindex`.
+- `robots.txt` no longer disallows `/login`, `/onboarding` or `/profile`, whose own `noindex` crawlers must be able to read.
+- A host whose school the directory does not list (an unknown subdomain, or a hidden school such as `testu`) disallows everything and names no sitemap.
+
 ## ROI scoring heuristic
 
 Score every SEO proposal before it enters the committed backlog.

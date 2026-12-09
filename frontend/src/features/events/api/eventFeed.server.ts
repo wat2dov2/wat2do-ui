@@ -22,7 +22,7 @@ import { BRAND_SHARE_IMAGE, type SeoImage } from "@/shared/lib/seo";
 import { lookupSchoolTimezone, resolveSchool } from "@/shared/constants/schools";
 import { fetchServerSnapshot, getServerApiBaseUrl } from "@/shared/services/serverApi";
 
-/** Public event detail shared by route metadata, initial HTML, and hydration. */
+/** Public event detail shared by the page's status check (proxy.ts), route metadata, initial HTML, and hydration. */
 export async function getEventDetailSnapshot(eventId: number): Promise<Event | null> {
   const response = await fetchServerSnapshot(
     `${getServerApiBaseUrl()}/events/${encodeURIComponent(String(eventId))}`,
