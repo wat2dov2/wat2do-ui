@@ -16,6 +16,7 @@ const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   ottawa: () => import("@/features/events/lib/campusWorlds/ottawa"),
   queensu: () => import("@/features/events/lib/campusWorlds/queensu"),
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
+  utm: () => import("@/features/events/lib/campusWorlds/utm"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),
   uwaterloo: () => import("@/features/events/lib/campusWorlds/uwaterloo"),
   uwo: () => import("@/features/events/lib/campusWorlds/uwo"),

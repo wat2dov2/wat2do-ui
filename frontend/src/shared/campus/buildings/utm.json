@@ -1,0 +1,223 @@
+[
+ {
+  "id": "CC",
+  "name": "Communication, Culture, and Technology Building",
+  "code": "CC",
+  "aliases": [
+   "CC",
+   "CCT",
+   "Communication, Culture, and Technology Building"
+  ]
+ },
+ {
+  "id": "DH",
+  "name": "Deerfield Hall",
+  "code": "DH",
+  "aliases": [
+   "DH",
+   "Deerfield",
+   "Deerfield Hall"
+  ]
+ },
+ {
+  "id": "DW",
+  "name": "Erindale Studio Theatre",
+  "code": "DW",
+  "aliases": [
+   "DW",
+   "Erindale Studio Theatre"
+  ]
+ },
+ {
+  "id": "crime-scene-house",
+  "name": "Forensic Crime Scene House",
+  "code": null,
+  "aliases": [
+   "Crime Scene House",
+   "Forensic Crime Scene House"
+  ]
+ },
+ {
+  "id": "innovation-complex",
+  "name": "Innovation Complex",
+  "code": null,
+  "aliases": [
+   "Innovation Complex"
+  ]
+ },
+ {
+  "id": "IB",
+  "name": "Instructional Centre",
+  "code": "IB",
+  "aliases": [
+   "IB",
+   "Instructional Centre"
+  ]
+ },
+ {
+  "id": "KN",
+  "name": "Kaneff Centre",
+  "code": "KN",
+  "aliases": [
+   "KN",
+   "Kaneff",
+   "Kaneff Centre"
+  ]
+ },
+ {
+  "id": "MN",
+  "name": "Maanjiwe nendamowinan",
+  "code": "MN",
+  "aliases": [
+   "MN",
+   "Maanjiwe",
+   "Maanjiwe nendamowinan"
+  ]
+ },
+ {
+  "id": "new-science-building",
+  "name": "New science building",
+  "code": null,
+  "aliases": [
+   "Science Building",
+   "New science building"
+  ]
+ },
+ {
+  "id": "paleomagnetism-lab",
+  "name": "Paleomagnetism Lab",
+  "code": null,
+  "aliases": [
+   "Paleomagnetism Lab"
+  ]
+ },
+ {
+  "id": "BG",
+  "name": "Research Greenhouse",
+  "code": "BG",
+  "aliases": [
+   "BG",
+   "Research Greenhouse"
+  ]
+ },
+ {
+  "id": "HB",
+  "name": "Terrence Donnelly Health Sciences Complex",
+  "code": "HB",
+  "aliases": [
+   "HB",
+   "Terrence Donnelly",
+   "Health Sciences Complex",
+   "Terrence Donnelly Health Sciences Complex"
+  ]
+ },
+ {
+  "id": "DV",
+  "name": "William G. Davis Building",
+  "code": "DV",
+  "aliases": [
+   "DV",
+   "Davis Building",
+   "Davis",
+   "Spigel",
+   "William G. Davis Building"
+  ]
+ },
+ {
+  "id": "AX",
+  "name": "Academic Annex",
+  "code": "AX",
+  "aliases": [
+   "AX",
+   "Academic Annex"
+  ]
+ },
+ {
+  "id": "WC",
+  "name": "Alumni House",
+  "code": "WC",
+  "aliases": [
+   "WC",
+   "Alumni House"
+  ]
+ },
+ {
+  "id": "HM",
+  "name": "Hazel McCallion Academic Learning Centre",
+  "code": "HM",
+  "aliases": [
+   "HM",
+   "Hazel McCallion",
+   "HMALC",
+   "Hazel McCallion Academic Learning Centre"
+  ]
+ },
+ {
+  "id": "RA",
+  "name": "Recreation, Athletics and Wellness Centre (RAWC)",
+  "code": "RA",
+  "aliases": [
+   "RA",
+   "RAWC",
+   "Recreation, Athletics and Wellness Centre (RAWC)"
+  ]
+ },
+ {
+  "id": "XR",
+  "name": "Student Centre",
+  "code": "XR",
+  "aliases": [
+   "XR",
+   "UTMSU",
+   "Student Center",
+   "Blind Duck",
+   "Student Centre"
+  ]
+ },
+ {
+  "id": "lislehurst",
+  "name": "The Principal's Residence: Lislehurst",
+  "code": null,
+  "aliases": [
+   "Lislehurst",
+   "The Principal's Residence: Lislehurst"
+  ]
+ },
+ {
+  "id": "erindale-hall",
+  "name": "Erindale Hall Residence",
+  "code": null,
+  "aliases": [
+   "Erindale Hall",
+   "Erindale Hall Residence"
+  ]
+ },
+ {
+  "id": "oscar-peterson-hall",
+  "name": "Oscar Peterson Hall",
+  "code": null,
+  "aliases": [
+   "Oscar Peterson",
+   "Oscar Peterson Hall"
+  ]
+ },
+ {
+  "id": "roy-ivor-hall",
+  "name": "Roy Ivor Hall Residence",
+  "code": null,
+  "aliases": [
+   "Roy Ivor",
+   "Roy Ivor Hall Residence",
+   "Roy Ivor Hall"
+  ]
+ },
+ {
+  "id": "GF",
+  "name": "Grounds Building",
+  "code": "GF",
+  "aliases": [
+   "GF",
+   "Grounds Building"
+  ]
+ }
+]
