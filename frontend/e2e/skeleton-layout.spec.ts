@@ -601,6 +601,8 @@ interface RouteSurface {
   loading: string;
   /** Present once the real content has replaced it. */
   loaded: string;
+  /** What the reader does on the first page before the link shows. */
+  prepare?: (page: Page) => Promise<unknown>;
 }
 
 const ROUTE_SURFACES: RouteSurface[] = [
@@ -608,7 +610,8 @@ const ROUTE_SURFACES: RouteSurface[] = [
   { name: "clubs-list", from: "/positions", link: "a[href='/clubs']", held: path => path === "/clubs", loading: "[data-slot=discovery-loading]", loaded: "[data-club-card]" },
   { name: "positions-list", from: "/clubs", link: "a[href='/positions']", held: path => path === "/positions", loading: "[data-slot=discovery-loading]", loaded: "[data-slot=card-grid] article" },
   { name: "event-page", from: "/events", link: "[data-slot=map-event-list] a[href='/events/1']", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
-  { name: "club-page", from: "/clubs", link: "[data-club-card] a[href^='/clubs/']", held: path => /^\/clubs\/\d+$/.test(path), loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
+  // Club 1, whose page the loading state is drawn for, from its event's badge on the events grid.
+  { name: "club-page", from: "/events", prepare: showGrid, link: "[data-event-card] a[data-slot=club-badge][href='/clubs/1']", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
 ];
 
 for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
@@ -625,6 +628,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         await installMocks(page, next, gates, (path, url) => following && surface.held(path, url));
         await page.addInitScript(OBSERVE_SHIFTS);
         await page.goto(`${BASE}${surface.from}`);
+        await surface.prepare?.(page);
         await page.locator(surface.link).first().waitFor({ state: "attached" });
         await settle(page);
         await throttleCpu(page);

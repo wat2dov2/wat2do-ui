@@ -135,8 +135,10 @@ jobs:
           PLAYWRIGHT_TEST: '1'
           # A phone-speed CPU, where a page hydrates before slow code arrives.
           SKELETON_LAYOUT_CPU_THROTTLE: '4'
+        # No -H: the proxy sees 127.0.0.1 as localhost, so on -H 127.0.0.1 next start
+        # would send its rewrite to the not-found page out as an external request.
         run: |
-          npx next start -p 3000 -H 127.0.0.1 > next.log 2>&1 &
+          npx next start -p 3000 > next.log 2>&1 &
           for attempt in $(seq 1 60); do
             curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
             sleep 1
