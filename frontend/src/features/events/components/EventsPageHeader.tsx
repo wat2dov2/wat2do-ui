@@ -101,17 +101,8 @@ export function EventsPageHeader({
             case "location":
               return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
             case "moreFilters":
-              return (
-                <MoreFiltersButton
-                  key={config.id}
-                  open={showFilterDropdown}
-                  onOpenChange={setShowFilterDropdown}
-                  filterCount={filters.filterCount}
-                  onClearFilters={filters.clearAllFilters}
-                >
-                  {showFilterDropdown ? <FilterDropdown school={school} filters={filters} /> : null}
-                </MoreFiltersButton>
-              );
+              // Rendered after the category chips, at the row's far right end.
+              return null;
             case "minGoing":
               return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
             default:
@@ -137,6 +128,16 @@ export function EventsPageHeader({
             {category.label}
           </Button>
         ))}
+        {quickFilters.some(config => config.id === "moreFilters") ? (
+          <MoreFiltersButton
+            open={showFilterDropdown}
+            onOpenChange={setShowFilterDropdown}
+            filterCount={filters.filterCount}
+            onClearFilters={filters.clearAllFilters}
+          >
+            {showFilterDropdown ? <FilterDropdown school={school} filters={filters} /> : null}
+          </MoreFiltersButton>
+        ) : null}
       </FilterBar>
     </PageHeader>
   );
