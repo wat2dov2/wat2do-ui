@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { SiteFooter } from "@/app/SiteFooter";
 import { TopNav } from "@/app/TopNav";
 import { useScrollTopOnNavigate } from "@/app/hooks/useScrollTopOnNavigate";
 import { BackToTopButton } from "@/shared/ui/back-to-top-button";
 import { PageFrame } from "@/shared/layout";
+import { ROUTES } from "@/shared/constants/routes";
+import { useSearchStore } from "@/features/search/store/search.store";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -11,6 +14,11 @@ interface AppLayoutProps {
 
 export function AppLayout({ children }: AppLayoutProps) {
   useScrollTopOnNavigate();
+  // On the events page the arrow shows only in the grid view (Tony 2026-12-08):
+  // the map and calendar fill their own box, so it would only cover them.
+  const pathname = usePathname();
+  const eventsView = useSearchStore((state) => state.view);
+  const backToTopHidden = pathname === ROUTES.EVENTS && eventsView !== "grid";
 
   return (
     <div className="group/app flex h-dvh flex-col overflow-hidden">
@@ -33,7 +41,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           A panel that holds the bottom-right corner while it shows (the 3D
           map's place card and sheet) marks itself data-hides-back-to-top. */}
       <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden">
-        <BackToTopButton />
+        <BackToTopButton hidden={backToTopHidden} />
       </div>
     </div>
   );

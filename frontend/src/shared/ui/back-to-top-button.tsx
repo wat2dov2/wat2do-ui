@@ -6,9 +6,10 @@ import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 
 /**
  * Scroll-to-top control for AppLayout's main content scroller.
- * Positioned by AppLayout in the bottom-right corner.
+ * Positioned by AppLayout in the bottom-right corner. `hidden` keeps it away
+ * where it only covers the content (the events page's map and calendar views).
  */
-export function BackToTopButton() {
+export function BackToTopButton({ hidden = false }: { hidden?: boolean }) {
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
 
@@ -38,7 +39,7 @@ export function BackToTopButton() {
       aria-label={t("common.backToTop")}
       onMouseDown={scrollToTop}
       className={`rounded-full shadow-lg transition-all duration-200 ${
-        isVisible
+        isVisible && !hidden
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0"
       }`}
