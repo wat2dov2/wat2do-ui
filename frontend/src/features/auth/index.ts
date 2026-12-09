@@ -18,7 +18,7 @@ export {
   useSessionKnown,
   useUserEmail,
 } from "./hooks/useAuthState";
-export { useRequireSignIn, useSignedInAction } from "./hooks/useSignInGate";
+export { useRequireSignIn } from "./hooks/useSignInGate";
 
 // API (public interface)
 export {

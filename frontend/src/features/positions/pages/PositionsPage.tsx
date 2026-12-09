@@ -10,6 +10,7 @@ import { Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/feedback/empty-state";
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
+import { useRestoreDrawerAfterSignIn } from "@/features/auth/hooks/useSignupPrompt";
 
 interface PositionsPageProps {
   initialDirectory: PaginatedPositionsResponse | null;
@@ -23,6 +24,12 @@ export function PositionsPage({
   const { t } = useTranslation();
   const positionsPage = usePositionsPage({ initialDirectory, initialSchool });
   const [hasOpenedDetails, setHasOpenedDetails] = useState(false);
+  useRestoreDrawerAfterSignIn("positionsPageDrawer", positionsPage.selectedPosition?.id ?? null, (positionId) => {
+    const position = positionsPage.positions.find((item) => item.id === positionId);
+    if (!position) return;
+    setHasOpenedDetails(true);
+    positionsPage.openPosition(position);
+  });
 
   return (
     <Stack gap={2}>

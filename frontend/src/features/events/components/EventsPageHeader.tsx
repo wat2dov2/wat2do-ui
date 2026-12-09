@@ -9,7 +9,7 @@ import { LocationFilter } from "@/features/search/components/LocationFilter";
 import { DateFilterSelect } from "@/features/events/components/DateFilterSelect";
 import { EventViewSelect } from "@/features/events/components/EventViewSelect";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
-import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
 import { getEventQuickFilters, START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { PageHeader } from "@/shared/layout";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
@@ -60,7 +60,11 @@ export function EventsPageHeader({
 }: EventsPageHeaderProps) {
   const { t } = useTranslation();
   const { isAuthenticated, profileCompleted } = useAuthState();
-  const { requireAccount } = useSignupPrompt();
+  // Going is the reader's own list: a signed-out reader gets the sign-up popup, and it turns on once they sign in.
+  const requestGoing = useAccountAction(
+    { kind: "goingFilter" },
+    { ready: goingEventsReady, isDone: () => filters.goingFilter, resume: () => filters.setGoingFilter(true) },
+  );
   const showFilterDropdown = useUIStore((s) => s.showFilterDropdown);
   const setShowFilterDropdown = useUIStore((s) => s.setShowFilterDropdown);
   const quickFilters = getEventQuickFilters({ profileCompleted, sportsGameAvailable: filters.sportsGameAvailable });
@@ -106,10 +110,9 @@ export function EventsPageHeader({
             case "minGoing":
               return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
             default:
-              // Going is the reader's own list: a signed-out reader gets the sign-up popup instead.
               return <Button activation="click" key={config.id} disabled={config.id === "going" && isAuthenticated && !goingEventsReady} variant={filters[config.value] ? "primary" : "outline"} size="sm" onClick={() => {
                 const toggle = () => filters[config.action](!filters[config.value]);
-                if (config.id === "going") requireAccount("going", toggle);
+                if (config.id === "going") requestGoing(toggle);
                 else toggle();
               }} aria-pressed={filters[config.value]}>
                 {t(config.labelKey)}

@@ -1,20 +1,17 @@
 /**
  * When the dismissible sign-up popup opens for a signed-out visitor (Tony,
- * 2026-12-01). Saving and Going need an account, so they always open it.
- * Adding to a calendar and scrolling far down a list only suggest one: once
- * the popup has been dismissed they never open it again, and the calendar
- * carries on without an account.
+ * 2026-12-01). An action that needs an account (Save, Notify me, Follow:
+ * `AccountAction`) always opens it. Adding to a calendar and scrolling far
+ * down a list only suggest one: once the popup has been dismissed they never
+ * open it again, and the calendar carries on without an account.
  */
-export type SignupPromptReason = "save" | "going" | "calendar" | "scroll";
-
-/** Actions that cannot happen without an account. */
-const NEEDS_AN_ACCOUNT: ReadonlySet<SignupPromptReason> = new Set(["save", "going"]);
+export type SignupPromptReason = "account" | "calendar" | "scroll";
 
 /** Viewport heights a visitor scrolls down a list before the popup suggests an account. */
 export const SIGNUP_PROMPT_SCROLL_VIEWPORTS = 3;
 
 export function signupPromptOpens(reason: SignupPromptReason, dismissed: boolean): boolean {
-  return NEEDS_AN_ACCOUNT.has(reason) || !dismissed;
+  return reason === "account" || !dismissed;
 }
 
 /** The list pages whose scrolling can open it: events, clubs and positions. */

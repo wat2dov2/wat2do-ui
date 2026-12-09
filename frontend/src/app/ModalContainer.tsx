@@ -63,6 +63,11 @@ export function ModalContainer() {
     };
   }, [CommandPalette, showCommandPalette]);
 
+  // Signed in some other way meanwhile (the emailed link, in another tab): the form goes ahead.
+  useEffect(() => {
+    if (signInPrompt && profileCompleted) settleSignInPrompt(true);
+  }, [profileCompleted, settleSignInPrompt, signInPrompt]);
+
   useEffect(() => {
     if (!signInPrompt || SignInDialog) return;
     let cancelled = false;

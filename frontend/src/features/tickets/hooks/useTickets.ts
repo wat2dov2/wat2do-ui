@@ -184,7 +184,7 @@ export function useTakeFreeTicket(eventId: number) {
  * still open to them, the date picked, and taking the ticket.
  */
 export function useFreeTicket(event: Event, ticketing: ApiEventTicketingResponse) {
-  const { data: myTickets } = useMyTickets();
+  const { data: myTickets, isFetched } = useMyTickets();
   const take = useTakeFreeTicket(event.id);
   const held = (myTickets ?? []).filter(
     (ticket) => ticket.event_id === event.id && ticket.status === "valid",
@@ -197,11 +197,16 @@ export function useFreeTicket(event: Event, ticketing: ApiEventTicketingResponse
   const selected = openDates.find((date) => date.event_date_id === dateId) ?? openDates[0];
   const ownEvent = useTicketsClub(event.club_id) !== null;
   const unavailable = ticketUnavailableReason(event, ticketing, openDates, ownEvent);
-  const takeTicket = () => {
-    if (selected && !take.isPending) take.mutate(selected.event_date_id);
+  /** Takes a ticket for the picked date, or for `dateId` (picked again: the date asked for before signing in). */
+  const takeTicket = (dateId = selected?.event_date_id) => {
+    if (!dateId || take.isPending) return;
+    setDateId(dateId);
+    take.mutate(dateId);
   };
   return {
     held,
+    /** The signed-in visitor's tickets have been read, so `held` is theirs. */
+    isKnown: isFetched,
     openDates,
     selectedDateId: selected?.event_date_id ?? "",
     /** Tickets left for the picked date; null without a limit. */

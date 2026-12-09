@@ -62,7 +62,7 @@ export function useGoingEventSelection(
   const { t } = useTranslation();
   const { clubs } = useAuthState();
   const queryClient = useQueryClient();
-  const { data: selections = [] } = useGoingEvents();
+  const { data: selections = [], isFetched } = useGoingEvents();
   const now = useCurrentTime(event.occurrences);
   const allSelectedIds = useMemo(
     () =>
@@ -193,6 +193,8 @@ export function useGoingEventSelection(
   });
 
   return {
+    /** The signed-in visitor's Notify me dates have been read and the clock is known, so `isActive` is theirs. */
+    isKnown: isFetched && now !== null,
     selectedIds,
     selectedSelectableIds,
     selectableOccurrences,

@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
 import { useOpenClubPanel } from "@/features/clubs/hooks/useOpenClubPanel";
-import { useSignedInAction } from "@/features/auth/hooks/useSignInGate";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
 import type { Club } from "@/shared/types";
 
 type FollowButtonSize = "sm" | "default";
@@ -29,12 +29,22 @@ interface ClubFollowButtonProps {
   size?: FollowButtonSize;
 }
 
-/** The one follow toggle for a club, on its directory card and its page. */
+/**
+ * The one follow toggle for a club, on its directory card and its page. A
+ * signed-out visitor gets the sign-up popup, and the club is followed once
+ * they sign in.
+ */
 export function ClubFollowButton({ club, isSaved, managesClub, size = "default" }: ClubFollowButtonProps) {
   const { t } = useTranslation();
   const toggleSaveClub = useSavedClubsStore((state) => state.toggleSaveClub);
+  const followsKnown = useSavedClubsStore((state) => state.hasLoaded);
   const openClubPanel = useOpenClubPanel();
-  const signedInAction = useSignedInAction();
+  const toggle = () => toggleSaveClub(club.id);
+  const request = useAccountAction(
+    { kind: "followClub", clubId: club.id },
+    // A member of the club's team already follows it.
+    { ready: followsKnown, isDone: () => isSaved || managesClub, resume: toggle },
+  );
 
   if (managesClub) {
     // Members always follow their club, so they see their role instead of a follow toggle.
@@ -61,7 +71,7 @@ export function ClubFollowButton({ club, isSaved, managesClub, size = "default" 
       selected={isSaved}
       selectionIndicator="none"
       className={FOLLOW_BUTTON_CLASS}
-      onClick={() => signedInAction(() => toggleSaveClub(club.id))}
+      onClick={() => request(toggle)}
       aria-label={isSaved ? t("clubs.saved") : t("clubs.save")}
     >
       <FollowLabel>{isSaved ? t("clubs.following") : t("clubs.follow")}</FollowLabel>

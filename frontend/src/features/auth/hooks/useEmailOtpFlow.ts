@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { sendOtpAPI, verifyOtpAPI } from "@/features/auth/api/auth.api";
+import { readPendingAction } from "@/features/auth/store/signupPrompt.store";
 
 import { ApiError, isApiError } from "@/shared/services/apiClient";
 
@@ -37,7 +38,15 @@ function sanitizeAuthError(err: ApiError, t: TFunction): string {
 interface UseEmailOtpFlowOptions {
   initialEmail?: string;
   invitationToken?: string;
+  /**
+   * Where the emailed link signs them in to. Without one, it goes back to the
+   * page of the action waiting on this sign-in (`rememberPendingAction`), if any.
+   */
   returnTo?: string;
+}
+
+function linkReturnTo(returnTo: string | undefined): string | undefined {
+  return returnTo ?? readPendingAction()?.returnTo;
 }
 
 export type VerifiedOtpSession = Awaited<ReturnType<typeof verifyOtpAPI>>;
@@ -89,7 +98,7 @@ export function useEmailOtpFlow({
     setError(null);
 
     try {
-      await sendOtpAPI(trimmed, invitationToken, returnTo);
+      await sendOtpAPI(trimmed, invitationToken, linkReturnTo(returnTo));
     } catch (err) {
       handleError("Resend OTP failed:", err);
     } finally {
@@ -110,7 +119,7 @@ export function useEmailOtpFlow({
 
     try {
       if (!emailSent) {
-        await sendOtpAPI(trimmed, invitationToken, returnTo);
+        await sendOtpAPI(trimmed, invitationToken, linkReturnTo(returnTo));
         setEmailSent(true);
         return null;
       }

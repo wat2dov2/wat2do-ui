@@ -31,7 +31,7 @@ function fakeBrowser(hostname: string) {
   const jar = new Map<string, string>();
   const written: string[] = [];
   Object.assign(globalThis, {
-    window: { location: { hostname } },
+    window: { location: { hostname }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } },
     document: {
       get cookie() {
         return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
@@ -53,10 +53,9 @@ test.afterEach(() => {
   useSignupPromptStore.setState({ prompt: null });
 });
 
-test("save and going always open the popup, calendar and scrolling only until it is dismissed", () => {
+test("actions that need an account always open the popup, calendar and scrolling only until it is dismissed", () => {
   for (const dismissed of [false, true]) {
-    expect(signupPromptOpens("save", dismissed)).toBe(true);
-    expect(signupPromptOpens("going", dismissed)).toBe(true);
+    expect(signupPromptOpens("account", dismissed)).toBe(true);
   }
   expect(signupPromptOpens("calendar", false)).toBe(true);
   expect(signupPromptOpens("scroll", false)).toBe(true);
@@ -94,25 +93,21 @@ test("dismissing it is remembered in a cookie every school's subdomain shares", 
   expect(written[0]).toContain(`max-age=${60 * 60 * 24 * 365}`);
 });
 
-test("closing runs what was asked for: the calendar when dismissed, the save once signed in", () => {
+test("closing runs the calendar either way, and remembers a dismissal", () => {
   fakeBrowser("uwaterloo.wat2do.io");
   const ran: string[] = [];
   const store = useSignupPromptStore.getState();
 
-  store.open({ reason: "save", onSignedIn: () => ran.push("save") });
+  store.open({ reason: "calendar", onClosed: () => ran.push("calendar") });
   useSignupPromptStore.getState().settle(true);
-  expect(ran).toEqual(["save"]);
+  expect(ran).toEqual(["calendar"]);
   expect(signupPromptDismissed()).toBe(false);
 
-  store.open({ reason: "save", onSignedIn: () => ran.push("save again") });
+  store.open({ reason: "calendar", onClosed: () => ran.push("calendar again") });
   useSignupPromptStore.getState().settle(false);
-  expect(ran).toEqual(["save"]);
+  useSignupPromptStore.getState().settle(false);
+  expect(ran).toEqual(["calendar", "calendar again"]);
   expect(signupPromptDismissed()).toBe(true);
-
-  store.open({ reason: "calendar", onSignedIn: () => ran.push("calendar"), onDismissed: () => ran.push("calendar") });
-  useSignupPromptStore.getState().settle(false);
-  useSignupPromptStore.getState().settle(false);
-  expect(ran).toEqual(["save", "calendar"]);
   expect(useSignupPromptStore.getState().prompt).toBeNull();
 });
 

@@ -53,7 +53,8 @@ import { useCurrentTime, useGoingEventSelection } from "@/features/events/hooks/
 import { EmailOtpForm } from "@/features/auth/components/EmailOtpForm";
 import { ClubManagerView, SessionView } from "@/features/auth/components/SessionView";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
-import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
+import type { AccountAction } from "@/features/auth/lib/accountActions";
 import { useUIStore } from "@/shared/store/ui.store";
 import { controlBox } from "@/shared/config/controlBox";
 import { translateFoods } from "@/shared/utils/foodTranslation";
@@ -256,6 +257,12 @@ function EventFreeTicketCard({
 }) {
   const { t } = useTranslation();
   const free = useFreeTicket(event, ticketing);
+  const action = { kind: "freeTicket", eventId: event.id, dateId: free.selectedDateId } satisfies AccountAction;
+  const request = useAccountAction(action, {
+    ready: free.isKnown,
+    isDone: (asked) => free.held.some((ticket) => ticket.event_date_id === asked.dateId),
+    resume: (asked) => free.take(asked.dateId),
+  });
   const now = useCurrentTime(event.occurrences);
   // "Get tickets for another date" stays open until that ticket lands.
   const [addingAt, setAddingAt] = useState<number | null>(null);
@@ -285,7 +292,7 @@ function EventFreeTicketCard({
     const another = free.unavailable ? null : adding ? (
       <Stack gap={3}>
         {datePicker}
-        <LoadingButton type="button" isLoading={free.isPending} onClick={free.take}>
+        <LoadingButton type="button" isLoading={free.isPending} onClick={() => free.take()}>
           {getLabel}
         </LoadingButton>
       </Stack>
@@ -318,7 +325,8 @@ function EventFreeTicketCard({
       unavailable={free.unavailable !== null}
       unavailableReason={unavailableText}
       isPending={free.isPending}
-      onRegister={free.take}
+      account={{ action, request }}
+      onRegister={() => free.take()}
     >
       {free.unavailable ? (
         <CardDescription>{unavailableText}</CardDescription>
@@ -445,6 +453,13 @@ function EventNotifyMeCard({
       // The going-events hook owns the user-facing failure toast.
     }
   };
+  // Asked for signed out, it turns on once they sign in; an event with several dates opens its date picker.
+  const action = { kind: "notifyMe", eventId: event.id } satisfies AccountAction;
+  const request = useAccountAction(action, {
+    ready: notify.isKnown,
+    isDone: () => notify.isActive,
+    resume: () => void turnOn(),
+  });
 
   // Beside tickets, the dates without them offer Notify me only while one is still to come.
   if (dates && !isOn && notify.isTimeUnavailable) return null;
@@ -503,6 +518,7 @@ function EventNotifyMeCard({
       unavailable={notify.hostedByYourClub || notify.selectableOccurrences.length === 0}
       unavailableReason={disabledReason}
       isPending={notify.isPending}
+      account={{ action, request }}
       onRegister={turnOn}
     >
       <CardDescription>
@@ -514,8 +530,10 @@ function EventNotifyMeCard({
 
 /**
  * The main action before it is taken: the visitor's account with a Notify me
- * (or Get tickets) button, or the email sign-in that leads to it. The event's
- * loading state shows this same card, so it keeps its size when the event arrives.
+ * (or Get tickets) button, or the email sign-in that leads to it. Signed out,
+ * the action waits for the sign-in (the popup's or this card's own) and its
+ * card carries it out then (`account`). The event's loading state shows this
+ * same card, so it keeps its size when the event arrives.
  */
 export function EventRegistrationPrompt({
   school,
@@ -523,6 +541,7 @@ export function EventRegistrationPrompt({
   unavailable,
   unavailableReason,
   isPending,
+  account,
   onRegister,
   children,
 }: {
@@ -532,13 +551,14 @@ export function EventRegistrationPrompt({
   unavailable: boolean;
   unavailableReason?: string;
   isPending: boolean;
+  /** The card's action and its `useAccountAction` request; absent while the event loads. */
+  account?: { action: AccountAction; request: (run: () => void) => void };
   onRegister: () => void | Promise<void>;
   /** Shown under the account, e.g. which date a ticket is for. */
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const action = label ?? t("events.notifyMe.action");
-  const { requireAccount } = useSignupPrompt();
   const { userEmail, userFullName, userAvatarUrl } = useAuthState();
   // Until the page wakes up, who is signed in is not known: the signed-in look holds their lines' places.
   const sessionKnown = useSessionKnown();
@@ -575,8 +595,9 @@ export function EventRegistrationPrompt({
                 isSubmitDisabled={unavailable}
                 submitDisabledReason={unavailableReason}
                 // Pressed before an email is typed, it opens the sign-up popup (Tony, 2026-12-01).
-                onIncompleteRequest={() => requireAccount("going", () => void onRegister())}
-                onAuthenticated={onRegister}
+                onIncompleteRequest={account ? () => account.request(() => void onRegister()) : undefined}
+                // Signed in here, the card carries the action out, as it does after the popup.
+                pendingAction={account?.action}
               />
             }
           />
