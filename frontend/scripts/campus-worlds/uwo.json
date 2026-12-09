@@ -69,10 +69,7 @@
     { "osm": "way/118764089", "id": "CB", "name": "Collip Building (CB)" },
     { "osm": "way/118764097", "id": "LB", "name": "Josephine Spencer Niblett Law Building (LB)" },
     { "osm": "way/118764094", "id": "TRAC", "name": "J. Gordon Thompson Recreation and Athletics Centre (TRAC)" },
-    { "osm": "way/126668554", "id": "BIO", "name": "Biotron (BIO)" },
-    { "osm": "way/142286099", "id": "ELHR", "name": "Elgin Hall Residence (ELHR)" },
-    { "osm": "relation/8025213", "id": "MHR", "name": "Medway Hall Residence (MHR)" },
-    { "osm": "relation/7379171", "id": "SYHR", "name": "Sydenham Hall Residence (SYHR)" }
+    { "osm": "way/126668554", "id": "BIO", "name": "Biotron (BIO)" }
   ],
   "points": []
 }

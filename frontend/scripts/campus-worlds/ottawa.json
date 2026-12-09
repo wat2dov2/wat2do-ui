@@ -42,10 +42,8 @@
     { "osm": "way/60923578", "id": "DRO", "name": "D'Iorio Hall (DRO)" },
     { "osm": "way/34244676", "id": "STE", "name": "S.I.T.E. Building (STE)" },
     { "osm": "way/684646555", "id": "ANX", "name": "Annex Residence (ANX)" },
-    { "osm": "way/152493249", "id": "FRL", "name": "Friel Residence (FRL)" },
     { "osm": "way/255242862", "id": "HSY", "name": "Hyman Soloway Residence (HSY)" },
     { "osm": "way/68665305", "id": "WLD", "name": "Wilbrod (WLD)" },
-    { "osm": "way/55411744", "id": "RDU", "name": "Rideau Residence (RDU)" },
     { "osm": "way/211354756", "id": "STT", "name": "1 Stewart (STT)" },
     { "osm": "way/259633283", "id": "SWT", "name": "30/32 Stewart (SWT)" }
   ],

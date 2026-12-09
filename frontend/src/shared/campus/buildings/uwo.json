@@ -602,32 +602,5 @@
    "BIO",
    "Biotron"
   ]
- },
- {
-  "id": "ELHR",
-  "name": "Elgin Hall Residence",
-  "code": "ELHR",
-  "aliases": [
-   "ELHR",
-   "Elgin Hall"
-  ]
- },
- {
-  "id": "MHR",
-  "name": "Medway Hall Residence",
-  "code": "MHR",
-  "aliases": [
-   "MHR",
-   "Medway Hall"
-  ]
- },
- {
-  "id": "SYHR",
-  "name": "Sydenham Hall Residence",
-  "code": "SYHR",
-  "aliases": [
-   "SYHR",
-   "Sydenham Hall"
-  ]
  }
 ]

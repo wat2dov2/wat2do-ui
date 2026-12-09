@@ -164,4 +164,12 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("utsg", [
     "Bahen Centre, Room 1230", "SS 2118", "MSB 3227", "CN Tower", "William Doo Auditorium, 45 Willcocks Street", "UC Union", "UC 163", "Hart House Great Hall",
   ])).toEqual({ BA: [1], SS: [2], MS: [3], NR: [5], UP: [6], UC: [7], HH: [8] });
+  // TD Place is a stadium downtown, not Carleton's Tennis Centre (TD); a history lounge is not the Tory Building.
+  expect(placedAt("carleton", [
+    "Ollie's Pub & Patio, 1st floor, Nideyinàn", "TD Place", "History lounge, Paterson 433", "Leo's Lounge, Mackenzie Building", "Mackenzie King Estate & Abbey Ruins", "Tory Building, room 446",
+  ])).toEqual({ NN: [1], PA: [3], ME: [4], TB: [6] });
+  // Hamelin Hall is MHN on uOttawa's list; Minto Park and the Brookstreet Hotel are elsewhere in Ottawa.
+  expect(placedAt("ottawa", [
+    "Pavillon Hamelin (MHN) Salle 509", "Parc Minto", "Minto Sports Complex (MNO)", "Brookstreet Hotel, Ottawa", "Brooks, Room 314", "Learning Crossroads (CRX), room 307",
+  ])).toEqual({ MHN: [1], MNO: [3], BRS: [5], CRX: [6] });
 });

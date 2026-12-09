@@ -374,15 +374,6 @@
   ]
  },
  {
-  "id": "FRL",
-  "name": "Friel Residence",
-  "code": "FRL",
-  "aliases": [
-   "FRL",
-   "Friel Residence"
-  ]
- },
- {
   "id": "HSY",
   "name": "Hyman Soloway Residence",
   "code": "HSY",
@@ -398,15 +389,6 @@
   "aliases": [
    "WLD",
    "200 Wilbrod"
-  ]
- },
- {
-  "id": "RDU",
-  "name": "Rideau Residence",
-  "code": "RDU",
-  "aliases": [
-   "RDU",
-   "Rideau Residence"
   ]
  },
  {

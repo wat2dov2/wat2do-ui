@@ -441,21 +441,5 @@
    "Health Sciences Centre",
    "MUMC"
   ]
- },
- {
-  "id": "ADL",
-  "name": "Applied Dynamics Laboratory",
-  "code": "ADL",
-  "aliases": [
-   "ADL"
-  ]
- },
- {
-  "id": "CSB",
-  "name": "Campus Services Building",
-  "code": "CSB",
-  "aliases": [
-   "CSB"
-  ]
  }
 ]

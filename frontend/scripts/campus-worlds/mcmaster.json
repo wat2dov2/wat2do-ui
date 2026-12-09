@@ -54,9 +54,7 @@
     { "osm": "way/43939948", "id": "wallingford-hall", "name": "Wallingford Hall", "label": "Wallingford Hall" },
     { "osm": "way/43938264", "id": "whidden-hall", "name": "Whidden Hall", "label": "Whidden Hall" },
     { "osm": "way/43939953", "id": "woodstock-hall", "name": "Woodstock Hall", "label": "Woodstock Hall" },
-    { "osm": "way/20219916", "id": "HSC", "name": "Health Sciences Centre (HSC)" },
-    { "osm": "way/43938866", "id": "ADL", "name": "Applied Dynamics Laboratory (ADL)" },
-    { "osm": "way/835946099", "id": "CSB", "name": "Campus Services Building (CSB)" }
+    { "osm": "way/20219916", "id": "HSC", "name": "Health Sciences Centre (HSC)" }
   ],
   "points": []
 }
