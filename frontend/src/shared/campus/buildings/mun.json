@@ -1,0 +1,199 @@
+[
+ {
+  "id": "A",
+  "name": "Arts and Administration",
+  "code": "A",
+  "aliases": [
+   "A1",
+   "A2",
+   "A3",
+   "A4",
+   "A5",
+   "A-",
+   "Arts and Administration",
+   "Arts & Administration",
+   "AA-",
+   "AA 1",
+   "AA 2",
+   "AA 3",
+   "AA 4",
+   "AA1",
+   "AA2",
+   "AA3",
+   "AA4"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "Mathematics (Henrietta Harvey)",
+  "code": "HH",
+  "aliases": [
+   "HH",
+   "Henrietta Harvey",
+   "Mathematics (Henrietta Harvey)"
+  ]
+ },
+ {
+  "id": "BN",
+  "name": "Business Administration",
+  "code": "BN",
+  "aliases": [
+   "BN",
+   "Business Administration",
+   "Business Building"
+  ]
+ },
+ {
+  "id": "BT",
+  "name": "Biotechnology",
+  "code": "BT",
+  "aliases": [
+   "BT",
+   "Biotechnology"
+  ]
+ },
+ {
+  "id": "J",
+  "name": "St. John's College",
+  "code": "J",
+  "aliases": [
+   "J-",
+   "St. John's College"
+  ]
+ },
+ {
+  "id": "C",
+  "name": "Chemistry-Physics",
+  "code": "C",
+  "aliases": [
+   "C-",
+   "C2",
+   "C3",
+   "C4",
+   "Chemistry-Physics"
+  ]
+ },
+ {
+  "id": "CSF",
+  "name": "Core Science Facility",
+  "code": "CSF",
+  "aliases": [
+   "CSF",
+   "Core Science",
+   "Whale Atrium",
+   "Core Science Facility"
+  ]
+ },
+ {
+  "id": "CS",
+  "name": "Computing Services",
+  "code": "CS",
+  "aliases": [
+   "CS",
+   "Computing Services"
+  ]
+ },
+ {
+  "id": "PE",
+  "name": "Physical Education",
+  "code": "PE",
+  "aliases": [
+   "PE",
+   "Physical Education"
+  ]
+ },
+ {
+  "id": "QC",
+  "name": "Queen's College",
+  "code": "QC",
+  "aliases": [
+   "Queen's College"
+  ]
+ },
+ {
+  "id": "SN",
+  "name": "Science",
+  "code": "SN",
+  "aliases": [
+   "SN"
+  ]
+ },
+ {
+  "id": "ER",
+  "name": "Earth Sciences (Alexander Murray)",
+  "code": "ER",
+  "aliases": [
+   "ER",
+   "EASC",
+   "Alexander Murray",
+   "Earth Sciences (Alexander Murray)"
+  ]
+ },
+ {
+  "id": "IIC",
+  "name": "Bruneau Centre for Research and Innovation (INCO Innovation Centre)",
+  "code": "IIC",
+  "aliases": [
+   "IIC",
+   "Bruneau",
+   "Bruneau Centre for Research and Innovation (INCO Innovation Centre)"
+  ]
+ },
+ {
+  "id": "ED",
+  "name": "Education (G.A. Hickman)",
+  "code": "ED",
+  "aliases": [
+   "ED",
+   "Hickman",
+   "Education (G.A. Hickman)"
+  ]
+ },
+ {
+  "id": "EN",
+  "name": "Engineering (S.J. Carew)",
+  "code": "EN",
+  "aliases": [
+   "EN",
+   "Engineering (S.J. Carew)",
+   "Engineering Building",
+   "Engineering Lobby",
+   "ENG"
+  ]
+ },
+ {
+  "id": "MU",
+  "name": "Music (M.O. Morgan)",
+  "code": "MU",
+  "aliases": [
+   "MU",
+   "Music (M.O. Morgan)"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "University Centre (Smallwood Centre)",
+  "code": "UC",
+  "aliases": [
+   "UC",
+   "Breezeway",
+   "The Landing",
+   "University Center",
+   "Smallwood",
+   "University Centre (Smallwood Centre)",
+   "University Centre"
+  ]
+ },
+ {
+  "id": "FH",
+  "name": "The Works - Field House",
+  "code": "FH",
+  "aliases": [
+   "FH",
+   "Field House",
+   "Fieldhouse",
+   "The Works",
+   "The Works - Field House"
+  ]
+ }
+]

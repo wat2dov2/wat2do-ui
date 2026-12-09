@@ -1,0 +1,271 @@
+[
+ {
+  "id": "ST",
+  "name": "Arthur Schmon Tower",
+  "code": "ST",
+  "aliases": [
+   "ST",
+   "Market Hall",
+   "Guernsey Market",
+   "Matheson Learning Commons",
+   "Gibson Library",
+   "Schmon Tower",
+   "Arthur Schmon Tower"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Mackenzie Chown Complex",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "Pond Inlet",
+   "Sankey Chamber",
+   "Mackenzie Chown",
+   "MCA",
+   "MCB",
+   "MCC",
+   "MCD",
+   "MCE",
+   "MCF",
+   "MCG",
+   "MCH",
+   "MCJ",
+   "Mackenzie Chown Complex"
+  ]
+ },
+ {
+  "id": "TH",
+  "name": "Thistle Complex",
+  "code": "TH",
+  "aliases": [
+   "TH",
+   "Sean O'Sullivan Theatre",
+   "Sean O’Sullivan Theatre",
+   "Collabratorium",
+   "Thistle",
+   "Thistle Complex"
+  ]
+ },
+ {
+  "id": "PLZ",
+  "name": "Plaza Building",
+  "code": "PLZ",
+  "aliases": [
+   "PLZ",
+   "Campus Store",
+   "Plaza Building"
+  ]
+ },
+ {
+  "id": "GSB",
+  "name": "Goodman School of Business (Taro Hall)",
+  "code": "GSB",
+  "aliases": [
+   "GSB",
+   "Goodman",
+   "Taro Hall",
+   "Goodman School of Business (Taro Hall)"
+  ]
+ },
+ {
+  "id": "SC",
+  "name": "Student-Alumni Centre",
+  "code": "SC",
+  "aliases": [
+   "SC",
+   "Union Station",
+   "Isaac's",
+   "Isaac’s",
+   "Student-Alumni Centre"
+  ]
+ },
+ {
+  "id": "WH",
+  "name": "Robert S.K. Welch Hall",
+  "code": "WH",
+  "aliases": [
+   "WH",
+   "Welch Hall",
+   "Howes Theatre",
+   "Robert S.K. Welch Hall"
+  ]
+ },
+ {
+  "id": "IH",
+  "name": "Inniskillin Hall",
+  "code": "IH",
+  "aliases": [
+   "IH",
+   "Inniskillin",
+   "Inniskillin Hall"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "Harrison Hall",
+  "code": "HH",
+  "aliases": [
+   "HH",
+   "Harrison Hall"
+  ]
+ },
+ {
+  "id": "CRN",
+  "name": "Roy and Lois Cairns Health and Bioscience Research Complex",
+  "code": "CRN",
+  "aliases": [
+   "CRN",
+   "Cairns",
+   "Roy and Lois Cairns Health and Bioscience Research Complex"
+  ]
+ },
+ {
+  "id": "EA",
+  "name": "East Academic",
+  "code": "EA",
+  "aliases": [
+   "EA",
+   "East Academic"
+  ]
+ },
+ {
+  "id": "STH",
+  "name": "South Block",
+  "code": "STH",
+  "aliases": [
+   "STH",
+   "South Block"
+  ]
+ },
+ {
+  "id": "WC",
+  "name": "Walker Complex",
+  "code": "WC",
+  "aliases": [
+   "WC",
+   "Walker Complex",
+   "Walker Sports",
+   "Bob Davis",
+   "Ian Beddis",
+   "Eleanor Misener"
+  ]
+ },
+ {
+  "id": "SBH",
+  "name": "Scotiabank Hall",
+  "code": "SBH",
+  "aliases": [
+   "SBH",
+   "Scotiabank Hall"
+  ]
+ },
+ {
+  "id": "RFP",
+  "name": "Rankin Family Pavilion",
+  "code": "RFP",
+  "aliases": [
+   "RFP",
+   "Rankin",
+   "Rankin Family Pavilion"
+  ]
+ },
+ {
+  "id": "DEC",
+  "name": "DeCew Residence",
+  "code": "DEC",
+  "aliases": [
+   "DeCew",
+   "DeCew Residence"
+  ]
+ },
+ {
+  "id": "LOW",
+  "name": "Arnie Lowenberger Residence",
+  "code": "LOW",
+  "aliases": [
+   "Lowenberger",
+   "Arnie Lowenberger Residence"
+  ]
+ },
+ {
+  "id": "ERP",
+  "name": "Alan Earp Residence",
+  "code": "ERP",
+  "aliases": [
+   "ERP",
+   "Alan Earp Residence"
+  ]
+ },
+ {
+  "id": "VAL",
+  "name": "Gordon and Betty Vallee Residence",
+  "code": "VAL",
+  "aliases": [
+   "Vallee",
+   "Gordon and Betty Vallee Residence"
+  ]
+ },
+ {
+  "id": "QV",
+  "name": "Quarry View Residence",
+  "code": "QV",
+  "aliases": [
+   "QV",
+   "Quarry View",
+   "Quarry View Residence"
+  ]
+ },
+ {
+  "id": "GLN-B",
+  "name": "International Centre",
+  "code": "GLN-B",
+  "aliases": [
+   "GLN-B",
+   "International Centre"
+  ]
+ },
+ {
+  "id": "SH",
+  "name": "Theal House",
+  "code": "SH",
+  "aliases": [
+   "SH",
+   "Theal House"
+  ]
+ },
+ {
+  "id": "RBC",
+  "name": "Rosalind Blauer Centre for Child Care",
+  "code": "RBC",
+  "aliases": [
+   "Rosalind Blauer Centre for Child Care"
+  ]
+ },
+ {
+  "id": "CLS",
+  "name": "Concordia Lutheran Seminary",
+  "code": "CLS",
+  "aliases": [
+   "CLS",
+   "Concordia Lutheran Seminary"
+  ]
+ },
+ {
+  "id": "CUB",
+  "name": "Central Utilities Building",
+  "code": "CUB",
+  "aliases": [
+   "Central Utilities Building"
+  ]
+ },
+ {
+  "id": "KC",
+  "name": "Kenmore Centre",
+  "code": "KC",
+  "aliases": [
+   "KC",
+   "Kenmore Centre"
+  ]
+ }
+]

@@ -1,0 +1,397 @@
+[
+ {
+  "id": "central-services",
+  "name": "Central Services",
+  "code": null,
+  "aliases": [
+   "Central Services"
+  ]
+ },
+ {
+  "id": "chemistry",
+  "name": "Chemistry",
+  "code": null,
+  "aliases": [
+   "Chemistry"
+  ]
+ },
+ {
+  "id": "arts-centre",
+  "name": "Dalhousie Arts Centre",
+  "code": null,
+  "aliases": [
+   "Arts Centre",
+   "Dalhousie Arts Centre"
+  ]
+ },
+ {
+  "id": "goldberg",
+  "name": "Goldberg Computer Science Building",
+  "code": null,
+  "aliases": [
+   "Goldberg Building",
+   "Slonim Room",
+   "Goldberg Computer Science Building",
+   "Goldberg"
+  ]
+ },
+ {
+  "id": "howe-hall",
+  "name": "Howe Hall",
+  "code": null,
+  "aliases": [
+   "Howe Hall"
+  ]
+ },
+ {
+  "id": "rowe",
+  "name": "Kenneth C. Rowe Management Building",
+  "code": null,
+  "aliases": [
+   "Rowe",
+   "Kenneth C. Rowe Management Building",
+   "Management Building"
+  ]
+ },
+ {
+  "id": "killam",
+  "name": "Killam Library",
+  "code": null,
+  "aliases": [
+   "Killam",
+   "Killam Library"
+  ]
+ },
+ {
+  "id": "lemarchant-place",
+  "name": "LeMarchant Place",
+  "code": null,
+  "aliases": [
+   "LeMarchant Place"
+  ]
+ },
+ {
+  "id": "macdonald",
+  "name": "Macdonald Building",
+  "code": null,
+  "aliases": [
+   "Macdonald Building"
+  ]
+ },
+ {
+  "id": "marion-mccain",
+  "name": "Marion McCain Arts and Social Sciences",
+  "code": null,
+  "aliases": [
+   "McCain Auditorium",
+   "Marion McCain",
+   "Marion McCain Arts and Social Sciences",
+   "McCain 1",
+   "McCain 2",
+   "McCain 3",
+   "McCain Arts",
+   "McCain room",
+   "McCain Building"
+  ]
+ },
+ {
+  "id": "mona-campbell",
+  "name": "Mona Campbell Building",
+  "code": null,
+  "aliases": [
+   "Mona Campbell",
+   "Mona Campbell Building"
+  ]
+ },
+ {
+  "id": "risley-hall",
+  "name": "Risley Hall",
+  "code": null,
+  "aliases": [
+   "Risley",
+   "Risley Hall"
+  ]
+ },
+ {
+  "id": "dunn",
+  "name": "Sir James Dunn Building",
+  "code": null,
+  "aliases": [
+   "Dunn",
+   "Sir James Dunn Building"
+  ]
+ },
+ {
+  "id": "steele",
+  "name": "Steele Ocean Sciences Building",
+  "code": null,
+  "aliases": [
+   "Steele Ocean Sciences Building",
+   "Steele Ocean Sciences"
+  ]
+ },
+ {
+  "id": "studley-gym",
+  "name": "Studley Gym",
+  "code": null,
+  "aliases": [
+   "Studley Gym"
+  ]
+ },
+ {
+  "id": "weldon",
+  "name": "Weldon Law Building & Law Library",
+  "code": null,
+  "aliases": [
+   "Weldon",
+   "Weldon Law Building & Law Library",
+   "Weldon Law"
+  ]
+ },
+ {
+  "id": "chase",
+  "name": "Chase Building",
+  "code": null,
+  "aliases": [
+   "Chase",
+   "Chase Building"
+  ]
+ },
+ {
+  "id": "dalplex",
+  "name": "Dalplex",
+  "code": null,
+  "aliases": [
+   "Dalplex"
+  ]
+ },
+ {
+  "id": "lsc",
+  "name": "Life Sciences Centre",
+  "code": null,
+  "aliases": [
+   "LSC",
+   "Life Sciences Centre"
+  ]
+ },
+ {
+  "id": "SUB",
+  "name": "Student Union Building (SUB)",
+  "code": "SUB",
+  "aliases": [
+   "SUB",
+   "Student Union Building",
+   "McInnes Room",
+   "Abstract Cafe",
+   "Abstract Café",
+   "Student Union Building (SUB)",
+   "DSU Building"
+  ]
+ },
+ {
+  "id": "ae-cameron",
+  "name": "A.E. Cameron Building (P Building)",
+  "code": null,
+  "aliases": [
+   "A.E. Cameron Building (P Building)",
+   "A.E. Cameron"
+  ]
+ },
+ {
+  "id": "bernard-cain",
+  "name": "Bernard Cain Building (Q Building)",
+  "code": null,
+  "aliases": [
+   "Bernard Cain Building (Q Building)",
+   "Bernard Cain"
+  ]
+ },
+ {
+  "id": "building-c",
+  "name": "C and C1 Building",
+  "code": null,
+  "aliases": [
+   "C and C1 Building"
+  ]
+ },
+ {
+  "id": "building-f",
+  "name": "F Building",
+  "code": null,
+  "aliases": [
+   "Chemical Engineering Building"
+  ]
+ },
+ {
+  "id": "emera-idea",
+  "name": "Emera Idea Building",
+  "code": null,
+  "aliases": [
+   "Emera IDEA",
+   "IDEA Building",
+   "Emera Idea Building",
+   "Emera Idea"
+  ]
+ },
+ {
+  "id": "gerard-hall",
+  "name": "Gerard Hall",
+  "code": null,
+  "aliases": [
+   "Gerard Hall"
+  ]
+ },
+ {
+  "id": "gh-murray",
+  "name": "G.H. Murray Building (G Building)",
+  "code": null,
+  "aliases": [
+   "G.H. Murray Building (G Building)",
+   "G.H. Murray"
+  ]
+ },
+ {
+  "id": "hart-house",
+  "name": "Hart House (K Building)",
+  "code": null,
+  "aliases": [
+   "Hart House (K Building)",
+   "Hart House"
+  ]
+ },
+ {
+  "id": "ira-mcnab",
+  "name": "Ira McNab Building (A)",
+  "code": null,
+  "aliases": [
+   "Ira McNab Building (A)",
+   "Ira McNab"
+  ]
+ },
+ {
+  "id": "moren-house",
+  "name": "Moren House (L Building)",
+  "code": null,
+  "aliases": [
+   "Moren House (L Building)",
+   "Moren House"
+  ]
+ },
+ {
+  "id": "building-n",
+  "name": "N Building",
+  "code": null,
+  "aliases": [
+   "the N Building"
+  ]
+ },
+ {
+  "id": "obrien-hall",
+  "name": "O'Brien Hall (M Building)",
+  "code": null,
+  "aliases": [
+   "O'Brien Hall (M Building)",
+   "O'Brien Hall"
+  ]
+ },
+ {
+  "id": "medjuck",
+  "name": "Ralph M. Medjuck Building (H Building)",
+  "code": null,
+  "aliases": [
+   "Medjuck",
+   "Ralph M. Medjuck Building (H Building)"
+  ]
+ },
+ {
+  "id": "design-building",
+  "name": "Richard Murray Design Building",
+  "code": null,
+  "aliases": [
+   "Richard Murray Design Building",
+   "Design Building"
+  ]
+ },
+ {
+  "id": "sexton-house",
+  "name": "Sexton House (E Building)",
+  "code": null,
+  "aliases": [
+   "Sexton House (E Building)",
+   "Sexton House"
+  ]
+ },
+ {
+  "id": "sexton-gym",
+  "name": "Sexton Memorial Gymnasium (J Building)",
+  "code": null,
+  "aliases": [
+   "Sexton Gym",
+   "Sexton Memorial Gymnasium (J Building)",
+   "Sexton Memorial Gymnasium"
+  ]
+ },
+ {
+  "id": "burbidge",
+  "name": "Burbidge Building",
+  "code": null,
+  "aliases": [
+   "Burbidge",
+   "Burbidge Building"
+  ]
+ },
+ {
+  "id": "clinical-research",
+  "name": "Clinical Research Centre",
+  "code": null,
+  "aliases": [
+   "Clinical Research Centre"
+  ]
+ },
+ {
+  "id": "cheb",
+  "name": "Collaborative Health Education Building",
+  "code": null,
+  "aliases": [
+   "CHEB",
+   "Collaborative Health Education Building",
+   "Collaborative Health Education"
+  ]
+ },
+ {
+  "id": "forrest",
+  "name": "Forrest Building",
+  "code": null,
+  "aliases": [
+   "Forrest Building",
+   "Forrest"
+  ]
+ },
+ {
+  "id": "lsri",
+  "name": "Life Sciences Research Institute",
+  "code": null,
+  "aliases": [
+   "Life Sciences Research Institute"
+  ]
+ },
+ {
+  "id": "tupper",
+  "name": "Tupper Building & Kellogg Library",
+  "code": null,
+  "aliases": [
+   "Tupper",
+   "Kellogg",
+   "Tupper Building & Kellogg Library"
+  ]
+ },
+ {
+  "id": "dentistry",
+  "name": "Dentistry Building",
+  "code": null,
+  "aliases": [
+   "Dentistry Building",
+   "Dentistry"
+  ]
+ }
+]

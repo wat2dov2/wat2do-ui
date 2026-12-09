@@ -1,0 +1,292 @@
+[
+ {
+  "id": "INQ",
+  "name": "Institut nordique du Québec",
+  "code": "INQ",
+  "aliases": [
+   "INQ",
+   "Institut nordique du Québec"
+  ]
+ },
+ {
+  "id": "EGR",
+  "name": "Maison Eugène-Roberge",
+  "code": "EGR",
+  "aliases": [
+   "EGR",
+   "Maison Eugène-Roberge"
+  ]
+ },
+ {
+  "id": "MRS",
+  "name": "Maison Marie-Sirois",
+  "code": "MRS",
+  "aliases": [
+   "MRS",
+   "Maison Marie-Sirois"
+  ]
+ },
+ {
+  "id": "ABP",
+  "name": "Pavillon Abitibi-Price",
+  "code": "ABP",
+  "aliases": [
+   "ABP",
+   "Abitibi-Price",
+   "Pavillon Abitibi-Price"
+  ]
+ },
+ {
+  "id": "PLT",
+  "name": "Pavillon Adrien-Pouliot",
+  "code": "PLT",
+  "aliases": [
+   "PLT",
+   "Pouliot",
+   "Pavillon Adrien-Pouliot"
+  ]
+ },
+ {
+  "id": "LCT",
+  "name": "Pavillon Agathe-Lacerte",
+  "code": "LCT",
+  "aliases": [
+   "LCT",
+   "Pavillon Agathe-Lacerte",
+   "Agathe Lacerte"
+  ]
+ },
+ {
+  "id": "VCH",
+  "name": "Pavillon Alexandre-Vachon",
+  "code": "VCH",
+  "aliases": [
+   "VCH",
+   "Vachon",
+   "Pavillon Alexandre-Vachon"
+  ]
+ },
+ {
+  "id": "ADJ",
+  "name": "Pavillon Alphonse-Desjardins",
+  "code": "ADJ",
+  "aliases": [
+   "ADJ",
+   "Pub U",
+   "PubU",
+   "Théâtre de poche",
+   "du Desjardins",
+   "Pavillon Alphonse-Desjardins",
+   "Pav. Desjardins",
+   "Pavillon Desjardins",
+   "Alphonse Desjardins",
+   "Le Cercle"
+  ]
+ },
+ {
+  "id": "DKN",
+  "name": "Pavillon Charles-De Koninck",
+  "code": "DKN",
+  "aliases": [
+   "DKN",
+   "De Koninck",
+   "de Koninck",
+   "Pavillon Charles-De Koninck",
+   "DNK"
+  ]
+ },
+ {
+  "id": "CHM",
+  "name": "Pavillon Charles-Eugène-Marchand",
+  "code": "CHM",
+  "aliases": [
+   "CHM",
+   "Pavillon Charles-Eugène-Marchand"
+  ]
+ },
+ {
+  "id": "PEPS",
+  "name": "Pavillon de l’Éducation physique et des sports",
+  "code": "PEPS",
+  "aliases": [
+   "PEPS",
+   "Pavillon de l’Éducation physique et des sports"
+  ]
+ },
+ {
+  "id": "MDE",
+  "name": "Pavillon de la Médecine dentaire",
+  "code": "MDE",
+  "aliases": [
+   "MDE",
+   "Pavillon de la Médecine dentaire"
+  ]
+ },
+ {
+  "id": "PSA",
+  "name": "Pavillon des Services",
+  "code": "PSA",
+  "aliases": [
+   "PSA",
+   "Pavillon des Services"
+  ]
+ },
+ {
+  "id": "EVT",
+  "name": "Pavillon Envirotron",
+  "code": "EVT",
+  "aliases": [
+   "EVT",
+   "Envirotron",
+   "Pavillon Envirotron"
+  ]
+ },
+ {
+  "id": "FAS",
+  "name": "Pavillon Félix-Antoine-Savard",
+  "code": "FAS",
+  "aliases": [
+   "FAS",
+   "Pavillon Félix-Antoine-Savard"
+  ]
+ },
+ {
+  "id": "VND",
+  "name": "Pavillon Ferdinand-Vandry",
+  "code": "VND",
+  "aliases": [
+   "VND",
+   "Exocytose",
+   "Vandry",
+   "Pavillon Ferdinand-Vandry"
+  ]
+ },
+ {
+  "id": "GHK",
+  "name": "Pavillon Gene-H. Kruger",
+  "code": "GHK",
+  "aliases": [
+   "GHK",
+   "Kruger",
+   "Pavillon Gene-H. Kruger"
+  ]
+ },
+ {
+  "id": "DES",
+  "name": "Pavillon J.-A.-DeSève",
+  "code": "DES",
+  "aliases": [
+   "DES",
+   "Pavillon J.-A.-DeSève"
+  ]
+ },
+ {
+  "id": "BNF",
+  "name": "Pavillon Jean-Charles-Bonenfant",
+  "code": "BNF",
+  "aliases": [
+   "BNF",
+   "Bonenfant",
+   "Pavillon Jean-Charles-Bonenfant"
+  ]
+ },
+ {
+  "id": "CSL",
+  "name": "Pavillon Louis-Jacques-Casault",
+  "code": "CSL",
+  "aliases": [
+   "CSL",
+   "Casault",
+   "Pavillon Louis-Jacques-Casault"
+  ]
+ },
+ {
+  "id": "POL",
+  "name": "Pavillon Maurice-Pollack",
+  "code": "POL",
+  "aliases": [
+   "POL",
+   "Pollack",
+   "Pavillon Maurice-Pollack"
+  ]
+ },
+ {
+  "id": "PAP",
+  "name": "Pavillon Palasis-Prince",
+  "code": "PAP",
+  "aliases": [
+   "PAP",
+   "Palasis-Prince",
+   "Pavillon Palasis-Prince"
+  ]
+ },
+ {
+  "id": "CMT",
+  "name": "Pavillon Paul-Comtois",
+  "code": "CMT",
+  "aliases": [
+   "CMT",
+   "Comtois",
+   "Pavillon Paul-Comtois"
+  ]
+ },
+ {
+  "id": "PBM",
+  "name": "Pavillon H.-Biermans-L.-Moraud",
+  "code": "PBM",
+  "aliases": [
+   "PBM",
+   "Pavillon H.-Biermans-L.-Moraud",
+   "Moraud"
+  ]
+ },
+ {
+  "id": "PRN",
+  "name": "Pavillon Alphonse-Marie-Parent",
+  "code": "PRN",
+  "aliases": [
+   "PRN",
+   "Pavillon Alphonse-Marie-Parent",
+   "Marie-Parent"
+  ]
+ },
+ {
+  "id": "LEM",
+  "name": "Pavillon Ernest-Lemieux",
+  "code": "LEM",
+  "aliases": [
+   "LEM",
+   "Pavillon Ernest-Lemieux"
+  ]
+ },
+ {
+  "id": "SSI",
+  "name": "Stade TELUS-Université Laval",
+  "code": "SSI",
+  "aliases": [
+   "SSI",
+   "Stade TELUS",
+   "Stade Telus",
+   "Stade TELUS-Université Laval"
+  ]
+ },
+ {
+  "id": "LAU",
+  "name": "Pavillon La Laurentienne",
+  "code": "LAU",
+  "aliases": [
+   "LAU",
+   "Laurentienne",
+   "Pavillon La Laurentienne"
+  ]
+ },
+ {
+  "id": "COP",
+  "name": "Pavillon d’Optique-photonique",
+  "code": "COP",
+  "aliases": [
+   "COP",
+   "Pavillon d’Optique-photonique"
+  ]
+ }
+]
