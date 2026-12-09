@@ -4133,7 +4133,7 @@ test.describe("Events Page", () => {
     expect(hasFoodBounds).not.toBeNull();
     expect(dateFilterBounds).not.toBeNull();
     if (hasFoodBounds && dateFilterBounds) {
-      expect(dateFilterBounds.x).toBeGreaterThan(hasFoodBounds.x);
+      expect(dateFilterBounds.x).toBeLessThan(hasFoodBounds.x);
     }
 
     await dateFilter.click();

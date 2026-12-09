@@ -27,7 +27,8 @@ export function getFilterCounts(filters: {
 }): number {
   return (
     filters.selectedCategories.length +
-    filters.selectedLocations.length +
+    // The places are one choice, however many are picked (unpicking one from All picks the rest).
+    Number(filters.selectedLocations.length > 0) +
     filters.selectedFoods.length +
     filters.selectedDays.length +
     (filters.minPrice ? 1 : 0) +

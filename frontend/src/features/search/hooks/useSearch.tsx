@@ -131,8 +131,8 @@ export function useSearch({
 
   // The places of the school's events still on, for the location filter.
   const locationOptions = useMemo(
-    () => buildLocationOptions(events, currentTimeMs, filterState.selectedLocations),
-    [events, currentTimeMs, filterState.selectedLocations],
+    () => buildLocationOptions(events, currentTimeMs, filterState.selectedLocations, school),
+    [events, currentTimeMs, filterState.selectedLocations, school],
   );
 
   const categoryOptions = useMemo(

@@ -1,4 +1,4 @@
-import type { CampusPlaceAlias } from "@/features/events/lib/campusWorld";
+import type { CampusPlaceAlias } from "@/shared/lib/campusBuildings";
 
 interface CampusWorldModule {
   /** The hashed, long-cached URL of the school's world file. */

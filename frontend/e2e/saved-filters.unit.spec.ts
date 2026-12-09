@@ -37,7 +37,7 @@ test.afterEach(() => {
 
 /** The page as it opens: no filters, in the default view (the map). */
 const opening = { ...EMPTY_FILTER_STATE, view: DEFAULT_EVENT_VIEW };
-const mine = { ...opening, locations: ["ML 354"], freeFoodOnCampus: true, dateFilter: "thisWeek" as const };
+const mine = { ...opening, locations: ["Café Nero"], freeFoodOnCampus: true, dateFilter: "thisWeek" as const };
 
 test("the events page opens on the map", () => {
   expect(DEFAULT_EVENT_VIEW).toBe("map");
@@ -93,8 +93,11 @@ test("this device keeps one set per school, normalized on the way back", () => {
   expect(readLocalSavedFilters("ubc")).toEqual({ filters: null, synced: true });
 
   // A tampered or older copy cannot narrow the list with anything the filters do not know.
-  storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { locations: ["SLC", 4], eventFormat: "online" } } }));
-  expect(readLocalSavedFilters("uwaterloo")).toEqual({ filters: { ...opening, locations: ["SLC"] }, synced: false });
+  storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { locations: ["Café Nero", 4], eventFormat: "online" } } }));
+  expect(readLocalSavedFilters("uwaterloo")).toEqual({ filters: { ...opening, locations: ["Café Nero"] }, synced: false });
+  // A room saved before the filter offered buildings comes back as its building.
+  storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { locations: ["MC 2034", "Sisters: MC 2018"] } } }));
+  expect(readLocalSavedFilters("uwaterloo")?.filters?.locations).toEqual(["building:MC"]);
   // A copy saved in another view opens in it.
   storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { ...mine, view: "grid" } } }));
   expect(readLocalSavedFilters("uwaterloo")?.filters?.view).toBe("grid");
