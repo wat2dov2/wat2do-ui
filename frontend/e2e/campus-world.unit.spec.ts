@@ -212,4 +212,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("concordia", [
     "BNP Paribas offices, 2001 Blvd Robert-Bourassa, Montréal, QC H3A 3H9", "H-655 Conference Room", "H655.03", "Grey Nuns Annex, Room 2.221, 1211-1215 St-Mathieu St.", "4TH SPACE (LB-103)", "JMSB 5.275", "B-Annex Lounge", "Jane & Eric Molson Arena",
   ])).toEqual({ H: [2, 3], LB: [5], MB: [6], B: [7] });
+  // The pavilion at 115 McCaul is not the Sharp Centre for Design over the Main Building at 100 McCaul; a bare room number names no building.
+  expect(placedAt("ocadu", [
+    "Room 506 (MCA), Main Building / Rosalie Sharp Centre for Design, 100 McCaul Street", "Rosalie Sharp Pavillion (MCD)", "MCC110 (113 McCaul Street)", "Student Living Room, 8th floor, 230 Richmond Street West", "Onsite Gallery (RHD), 199 Richmond Street West", "Room 230",
+  ])).toEqual({ MCA: [1], RSP: [2], MCC: [3], RHB: [4], ONS: [5] });
 });

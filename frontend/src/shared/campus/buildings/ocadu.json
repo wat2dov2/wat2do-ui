@@ -1,0 +1,81 @@
+[
+ {
+  "id": "MCA",
+  "name": "100 McCaul (Main Building)",
+  "code": "MCA",
+  "aliases": [
+   "MCA",
+   "100 McCaul",
+   "Main Building",
+   "Great Hall",
+   "Ada Slaight",
+   "Campus Life Lounge",
+   "OCAD Main Entrance",
+   "Sharp Centre for Design",
+   "100 McCaul (Main Building)"
+  ]
+ },
+ {
+  "id": "MCC",
+  "name": "113 McCaul",
+  "code": "MCC",
+  "aliases": [
+   "MCC",
+   "113 McCaul",
+   "Learning Zone",
+   "Annex Building"
+  ]
+ },
+ {
+  "id": "MCF",
+  "name": "51 McCaul",
+  "code": "MCF",
+  "aliases": [
+   "MCF",
+   "51 McCaul"
+  ]
+ },
+ {
+  "id": "RHA",
+  "name": "205 Richmond St. W.",
+  "code": "RHA",
+  "aliases": [
+   "RHA",
+   "205 Richmond",
+   "205 Richmond St. W."
+  ]
+ },
+ {
+  "id": "RHB",
+  "name": "230 Richmond St. W.",
+  "code": "RHB",
+  "aliases": [
+   "RHB",
+   "230 Richmond",
+   "Student Living Room",
+   "230 Richmond St. W."
+  ]
+ },
+ {
+  "id": "RSP",
+  "name": "Rosalie Sharp Pavilion",
+  "code": null,
+  "aliases": [
+   "Sharp Pavil",
+   "115 McCaul",
+   "MCD",
+   "Rosalie Sharp Pavilion",
+   "Sharp Pavilion"
+  ]
+ },
+ {
+  "id": "ONS",
+  "name": "Onsite Gallery",
+  "code": null,
+  "aliases": [
+   "Onsite Gallery",
+   "199 Richmond",
+   "RHD"
+  ]
+ }
+]
