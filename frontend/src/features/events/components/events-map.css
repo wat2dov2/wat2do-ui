@@ -57,16 +57,6 @@
   background: var(--surface);
   box-shadow: var(--shadow-md);
 }
-.event-map-poster[data-status="new"] {
-  border-color: var(--badge-new);
-}
-.event-map-poster[data-status="going"] {
-  border-color: var(--badge-going);
-}
-/* Live outranks new and going, and pulses like the live badge on event cards. */
-.event-map-poster[data-live="true"] {
-  border-color: var(--destructive);
-}
 .event-map-poster-stack > .event-map-poster {
   position: absolute;
   inset: 0;
@@ -103,26 +93,7 @@
   border-radius: 0.5rem;
   object-fit: cover;
 }
-@property --event-map-featured-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.event-map-poster[data-featured="true"]::before {
-  content: "";
-  position: absolute;
-  inset: -0.25rem;
-  padding: 2px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--event-map-featured-angle), var(--blue-400), var(--purple-500), var(--amber-400), var(--blue-400));
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  animation: event-map-featured 3s linear infinite;
-}
-@keyframes event-map-featured {
-  to { --event-map-featured-angle: 360deg; }
-}
+
 @keyframes event-map-fan-enter {
   from { transform: translateY(0.25rem) scale(var(--motion-enter-scale)); opacity: 0; }
   to { transform: translate(var(--poster-x, 0), var(--poster-y, 0)) rotate(var(--poster-tilt, 0deg)); opacity: 1; }
@@ -202,6 +173,8 @@
 .event-map-row > .event-map-poster {
   width: 3.5rem;
   height: 3.5rem;
+  border: 0;
+  box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .event-map-marker[data-slot="button"],
@@ -209,9 +182,6 @@
   .event-map-poster-stack > .event-map-poster[data-live="true"],
   .event-map-poster[data-live="true"] {
     transition: none;
-    animation: none;
-  }
-  .event-map-poster[data-featured="true"]::before {
     animation: none;
   }
 }
