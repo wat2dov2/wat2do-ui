@@ -657,7 +657,8 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       // The server's first screen: the map waits for every event, and already lists its first ones as text.
       await page.locator("main [data-slot=map-event-list] li").first().waitFor({ state: "attached" });
       await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Map");
-      await expect(page.locator("main [data-slot=event-view-surface][role=status]")).toBeVisible();
+      // Streaming can leave a hidden copy of the server's placeholder in the DOM for a moment; only the shown one counts.
+      await expect(page.locator("main [data-slot=event-view-surface][role=status]:visible")).toBeVisible();
       await completeFeed.requested;
       const name = `events-map-first-screen-${viewportName}`;
       const { cls, shifts, comparison } = await measureSwap(page, gates, MAP_SHOWN, name, viewport.height);
