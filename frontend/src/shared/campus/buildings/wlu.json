@@ -1,0 +1,299 @@
+[
+ {
+  "id": "R",
+  "name": "202 Regina Street",
+  "code": "R",
+  "aliases": [
+   "202 Regina",
+   "202 Regina Street"
+  ]
+ },
+ {
+  "id": "AH",
+  "name": "Alumni Hall",
+  "code": "AH",
+  "aliases": [
+   "AH",
+   "Alumni Hall"
+  ]
+ },
+ {
+  "id": "C",
+  "name": "Arts C Wing",
+  "code": "C",
+  "aliases": [
+   "Arts C Wing"
+  ]
+ },
+ {
+  "id": "E",
+  "name": "Arts E Wing",
+  "code": "E",
+  "aliases": [
+   "Arts E Wing"
+  ]
+ },
+ {
+  "id": "AC",
+  "name": "Athletic Complex",
+  "code": "AC",
+  "aliases": [
+   "AC",
+   "Athletic Complex",
+   "Athletics Complex"
+  ]
+ },
+ {
+  "id": "bouckaert-hall-residence",
+  "name": "Bouckaert Hall Residence",
+  "code": null,
+  "aliases": [
+   "Bouckaert Hall Residence",
+   "Bouckaert"
+  ]
+ },
+ {
+  "id": "BA",
+  "name": "Bricker Academic Building",
+  "code": "BA",
+  "aliases": [
+   "BA",
+   "Bricker Academic",
+   "BAB",
+   "Bricker Academic Building"
+  ]
+ },
+ {
+  "id": "bricker-residence",
+  "name": "Bricker Residence",
+  "code": null,
+  "aliases": [
+   "Bricker Residence"
+  ]
+ },
+ {
+  "id": "CRW",
+  "name": "Centre for Cold Regions and Water Science",
+  "code": "CRW",
+  "aliases": [
+   "CRW",
+   "Centre for Cold Regions and Water Science"
+  ]
+ },
+ {
+  "id": "conrad-hall-residence",
+  "name": "Conrad Hall Residence",
+  "code": null,
+  "aliases": [
+   "Conrad Hall Residence",
+   "Conrad Hall"
+  ]
+ },
+ {
+  "id": "DAWB",
+  "name": "Dr. Alvin Woods Building",
+  "code": "DAWB",
+  "aliases": [
+   "DAWB",
+   "Alvin Woods",
+   "Dr. Alvin Woods Building"
+  ]
+ },
+ {
+  "id": "euler-residence",
+  "name": "Euler Residence",
+  "code": null,
+  "aliases": [
+   "Euler Residence",
+   "Euler"
+  ]
+ },
+ {
+  "id": "P",
+  "name": "Frank C. Peters Building",
+  "code": "P",
+  "aliases": [
+   "P",
+   "Peters Building",
+   "Frank C. Peters Building"
+  ]
+ },
+ {
+  "id": "FN",
+  "name": "Fred Nichols Campus Centre",
+  "code": "FN",
+  "aliases": [
+   "FN",
+   "FNCC",
+   "Fred Nichols",
+   "Concourse",
+   "The Turret",
+   "Fred Nichols Campus Centre",
+   "Hawk's Nest",
+   "Hawks Nest",
+   "Wilf's"
+  ]
+ },
+ {
+  "id": "king-street-residence",
+  "name": "King Street Residence",
+  "code": null,
+  "aliases": [
+   "King Street Residence"
+  ]
+ },
+ {
+  "id": "LH",
+  "name": "Lazaridis Hall",
+  "code": "LH",
+  "aliases": [
+   "LH",
+   "Lazaridis Hall",
+   "Lazaridis",
+   "LazSoc"
+  ]
+ },
+ {
+  "id": "leupold-residence",
+  "name": "Leupold Residence",
+  "code": null,
+  "aliases": [
+   "Leupold Residence",
+   "Leupold"
+  ]
+ },
+ {
+  "id": "L",
+  "name": "Library",
+  "code": "L",
+  "aliases": [
+   "Laurier Library",
+   "the library"
+  ]
+ },
+ {
+  "id": "little-house-residence",
+  "name": "Little House Residence",
+  "code": null,
+  "aliases": [
+   "Little House Residence",
+   "Little House"
+  ]
+ },
+ {
+  "id": "LAB",
+  "name": "Lodge Administration Building",
+  "code": "LAB",
+  "aliases": [
+   "LAB",
+   "Lodge Administration Building"
+  ]
+ },
+ {
+  "id": "lucinda-house",
+  "name": "Lucinda House",
+  "code": null,
+  "aliases": [
+   "Lucinda House"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Macdonald House Residence",
+  "code": "MC",
+  "aliases": [
+   "Macdonald House Residence",
+   "Mac House"
+  ]
+ },
+ {
+  "id": "ML",
+  "name": "Martin Luther University College",
+  "code": "ML",
+  "aliases": [
+   "ML",
+   "Martin Luther University College"
+  ]
+ },
+ {
+  "id": "M",
+  "name": "Savvas Chamberlain Music Building",
+  "code": "M",
+  "aliases": [
+   "Maureen Forrester",
+   "Savvas Chamberlain",
+   "Music Building",
+   "Savvas Chamberlain Music Building",
+   "M1",
+   "M2",
+   "M3",
+   "M4"
+  ]
+ },
+ {
+  "id": "SB",
+  "name": "Schlegel Building",
+  "code": "SB",
+  "aliases": [
+   "SB",
+   "Schlegel",
+   "Schlegel Building"
+  ]
+ },
+ {
+  "id": "N",
+  "name": "Science Building",
+  "code": "N",
+  "aliases": [
+   "Science Atrium",
+   "Science Building",
+   "N1",
+   "N2",
+   "N3"
+  ]
+ },
+ {
+  "id": "SR",
+  "name": "Science Research Centre",
+  "code": "SR",
+  "aliases": [
+   "SR",
+   "Science Research Centre"
+  ]
+ },
+ {
+  "id": "student-services-building",
+  "name": "Student Services Building",
+  "code": null,
+  "aliases": [
+   "Student Services Building",
+   "Student Services"
+  ]
+ },
+ {
+  "id": "TA",
+  "name": "Theatre Auditorium",
+  "code": "TA",
+  "aliases": [
+   "TA",
+   "Theatre Auditorium"
+  ]
+ },
+ {
+  "id": "waterloo-college-hall",
+  "name": "Waterloo College Hall",
+  "code": null,
+  "aliases": [
+   "Waterloo College Hall"
+  ]
+ },
+ {
+  "id": "willison-hall-residence",
+  "name": "Willison Hall Residence",
+  "code": null,
+  "aliases": [
+   "Willison Hall Residence",
+   "Willison Hall"
+  ]
+ }
+]

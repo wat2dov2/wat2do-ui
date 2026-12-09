@@ -15,10 +15,16 @@ const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   mcmaster: () => import("@/features/events/lib/campusWorlds/mcmaster"),
   ottawa: () => import("@/features/events/lib/campusWorlds/ottawa"),
   queensu: () => import("@/features/events/lib/campusWorlds/queensu"),
+  tmu: () => import("@/features/events/lib/campusWorlds/tmu"),
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
+  utm: () => import("@/features/events/lib/campusWorlds/utm"),
+  utsc: () => import("@/features/events/lib/campusWorlds/utsc"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),
   uwaterloo: () => import("@/features/events/lib/campusWorlds/uwaterloo"),
+  uwindsor: () => import("@/features/events/lib/campusWorlds/uwindsor"),
   uwo: () => import("@/features/events/lib/campusWorlds/uwo"),
+  wlu: () => import("@/features/events/lib/campusWorlds/wlu"),
+  yorku: () => import("@/features/events/lib/campusWorlds/yorku"),
 };
 
 export function hasCampusWorld(school: string): boolean {

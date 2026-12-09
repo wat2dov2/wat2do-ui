@@ -134,7 +134,7 @@ function readWorld(school: string): CampusWorldAsset {
 
 test("every campus world is listed, and its building table names exactly its building places", () => {
   expect(WORLDS).toEqual(expect.arrayContaining(["utsg", "uwaterloo"]));
-  expect(hasCampusWorld("utm")).toBe(false);
+  expect(hasCampusWorld("testu")).toBe(false);
   for (const school of WORLDS) {
     expect(hasCampusWorld(school)).toBe(true);
     expect(buildingTable(school)).not.toBeNull();
@@ -176,4 +176,28 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("ottawa", [
     "Pavillon Hamelin (MHN) Salle 509", "Parc Minto", "Minto Sports Complex (MNO)", "Brookstreet Hotel, Ottawa", "Brooks, Room 314", "Learning Crossroads (CRX), room 307",
   ])).toEqual({ MHN: [1], MNO: [3], BRS: [5], CRX: [6] });
+  // Spigel Hall and the Blind Duck are inside the Davis Building and the Student Centre; "KNL1220" is not Kaneff (KN).
+  expect(placedAt("utm", [
+    "Spigel Hall", "UTMSU Board Room", "The Blind Duck, UTM", "KNL1220", "MN 1170", "Deerfield Hall (RH A)",
+  ])).toEqual({ DV: [1], XR: [2, 3], MN: [5], DH: [6] });
+  // The Meeting Place is in the Science Wing; "CC 2150" is a UTM room, not UTSC's child care centre (CC).
+  expect(placedAt("utsc", [
+    "Meeting Place (SW)", "TPASC Court 1", "CC 2150", "IA 2050", "TV Lounge (SL 167)",
+  ])).toEqual({ SW: [1], AQ: [2], IA: [4], SL: [5] });
+  // "The PIT" is Architecture's room, not Pitman Hall (PIT); the Thomas Lounge is in Oakham House.
+  expect(placedAt("tmu", [
+    "ARC-202 (\u201cThe Pit\u201d), 325 Church Street", "the PIT", "Thomas Lounge, Oakham House", "TRSM Commons", "Sears Atrium, 245 Church Street", "Mattamy Athletic Centre",
+  ])).toEqual({ ARC: [1], OAK: [3], TRS: [4], ENG: [5], MAC: [6] });
+  // Stong Residence is not Stong College; the Scott Religious Centre is part of Central Square.
+  expect(placedAt("yorku", [
+    "Stong Residence", "Stong 101", "Second Student Center, Room 344", "Ross S202", "Scott Religious Centre Room 209", "Founders Assembly Hall (FC 152)", "York University",
+  ])).toEqual({ SR: [1], SC: [2], SSC: [3], "ross-building": [4], CSQ: [5], FC: [6] });
+  // "King St N" is a street, not the Science Building (N); "MC 4020" is UW's Math & Computer, not Macdonald House (MC).
+  expect(placedAt("wlu", [
+    "Kentucky Bourbon & BBQ, 103 King St N, Waterloo", "Room N1059", "MC 4020", "The Turret", "Peters P-327", "Maureen Forrester Recital Hall",
+  ])).toEqual({ N: [2], FN: [4], P: [5], M: [6] });
+  // The Toldo Lancer Centre is the St. Denis Centre's addition, not the Toldo Health Education Centre (TC); "CC" is not Canterbury College.
+  expect(placedAt("uwindsor", [
+    "Toldo Lancer Centre, 2555 College Ave", "Toldo Health Education Centre Room 204", "CAW Commons", "CEI 2102", "CC 2150", "Odette Room 123",
+  ])).toEqual({ SD: [1], TC: [2], UC: [3], CE: [4], OB: [6] });
 });

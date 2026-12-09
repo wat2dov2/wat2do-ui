@@ -1,0 +1,32 @@
+{
+  "bbox": [43.5382, -79.6815, 43.5622, -79.649],
+  "origin": [43.55021, -79.66523],
+  "pan_box": [-781, -804, 781, 804],
+  "home": { "x": 120.0, "z": 80.0, "distance": 800.0, "tilt": 52, "heading": 0 },
+  "places": [
+    { "osm": "way/116411676", "id": "CC", "name": "Communication, Culture, and Technology Building (CC)" },
+    { "osm": "relation/20449623", "id": "DH", "name": "Deerfield Hall (DH)" },
+    { "osm": "way/32875017", "id": "DW", "name": "Erindale Studio Theatre (DW)" },
+    { "osm": "way/1133333774", "id": "crime-scene-house", "name": "Forensic Crime Scene House", "label": "Crime Scene House" },
+    { "osm": "way/1127939664", "id": "innovation-complex", "name": "Innovation Complex", "label": "Innovation Complex" },
+    { "osm": "way/160783790", "id": "IB", "name": "Instructional Centre (IB)" },
+    { "osm": "way/1500300991", "id": "KN", "name": "Kaneff Centre (KN)" },
+    { "osm": "way/172234228", "id": "MN", "name": "Maanjiwe nendamowinan (MN)" },
+    { "osm": "way/1479019019", "id": "new-science-building", "name": "New science building", "label": "Science Building" },
+    { "osm": "way/1133333772", "id": "paleomagnetism-lab", "name": "Paleomagnetism Lab", "label": "Paleomagnetism Lab" },
+    { "osm": "way/1127381852", "id": "BG", "name": "Research Greenhouse (BG)" },
+    { "osm": "way/160805804", "id": "HB", "name": "Terrence Donnelly Health Sciences Complex (HB)" },
+    { "osm": "relation/20449624", "id": "DV", "name": "William G. Davis Building (DV)" },
+    { "osm": "way/160794442", "id": "AX", "name": "Academic Annex (AX)" },
+    { "osm": "way/76352321", "id": "WC", "name": "Alumni House (WC)" },
+    { "osm": "way/116411586", "id": "HM", "name": "Hazel McCallion Academic Learning Centre (HM)" },
+    { "osm": "way/116420443", "id": "RA", "name": "Recreation, Athletics and Wellness Centre (RAWC) (RA)" },
+    { "osm": "relation/20449622", "id": "XR", "name": "Student Centre (XR)" },
+    { "osm": "way/141606653", "id": "lislehurst", "name": "The Principal's Residence: Lislehurst", "label": "Lislehurst" },
+    { "osm": "way/161302375", "id": "erindale-hall", "name": "Erindale Hall Residence", "label": "Erindale Hall" },
+    { "osm": "way/116411464", "id": "oscar-peterson-hall", "name": "Oscar Peterson Hall", "label": "Oscar Peterson" },
+    { "osm": "way/116420233", "id": "roy-ivor-hall", "name": "Roy Ivor Hall Residence", "label": "Roy Ivor Hall" },
+    { "osm": "way/1133333773", "id": "GF", "name": "Grounds Building (GF)" }
+  ],
+  "points": []
+}
