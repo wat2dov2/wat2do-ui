@@ -216,4 +216,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("ocadu", [
     "Room 506 (MCA), Main Building / Rosalie Sharp Centre for Design, 100 McCaul Street", "Rosalie Sharp Pavillion (MCD)", "MCC110 (113 McCaul Street)", "Student Living Room, 8th floor, 230 Richmond Street West", "Onsite Gallery (RHD), 199 Richmond Street West", "Room 230",
   ])).toEqual({ MCA: [1], RSP: [2], MCC: [3], RHB: [4], ONS: [5] });
+  // UQAM's one-letter codes count only as room numbers or in brackets ("A-2030", "J-M400", "(Q)"); McGill's halls stay off UQAM's map.
+  expect(placedAt("uqam", [
+    "Café Aquin (A-2030)", "J-M400", "Centre Pierre-Péladeau (Q), Salon orange", "DS-1950, Pavillon J.-A.-DeSève", "Plan B: Parc Lafontaine", "Love Competition Hall", "Gymnase Mitchell", "Café Le Philanthrope (N-S1100)",
+  ])).toEqual({ A: [1], J: [2], Q: [3], DS: [4], N: [8] });
 });
