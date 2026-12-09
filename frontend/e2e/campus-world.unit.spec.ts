@@ -208,4 +208,16 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("guelph", [
     "Mattamy Athletic Centre, Toronto, ON", "Guelph Gryphons Athletic Center (GGAC)", "PCH South Wing", "Shuttle stop, Gordon St", "MCKN 237", "The Bullring", "OVC Enhanced Clinical Learning, Room 1720",
   ])).toEqual({ AC: [2], UC: [3], MCKN: [5], BULL: [6], ECLA: [7] });
+  // Montreal postal codes start with H ("H3A 3H9"), so the Hall Building is named only by its room numbers; the Grey Nuns Annex is not the Grey Nuns Building.
+  expect(placedAt("concordia", [
+    "BNP Paribas offices, 2001 Blvd Robert-Bourassa, Montréal, QC H3A 3H9", "H-655 Conference Room", "H655.03", "Grey Nuns Annex, Room 2.221, 1211-1215 St-Mathieu St.", "4TH SPACE (LB-103)", "JMSB 5.275", "B-Annex Lounge", "Jane & Eric Molson Arena",
+  ])).toEqual({ H: [2, 3], LB: [5], MB: [6], B: [7] });
+  // The pavilion at 115 McCaul is not the Sharp Centre for Design over the Main Building at 100 McCaul; a bare room number names no building.
+  expect(placedAt("ocadu", [
+    "Room 506 (MCA), Main Building / Rosalie Sharp Centre for Design, 100 McCaul Street", "Rosalie Sharp Pavillion (MCD)", "MCC110 (113 McCaul Street)", "Student Living Room, 8th floor, 230 Richmond Street West", "Onsite Gallery (RHD), 199 Richmond Street West", "Room 230",
+  ])).toEqual({ MCA: [1], RSP: [2], MCC: [3], RHB: [4], ONS: [5] });
+  // UQAM's one-letter codes count only as room numbers or in brackets ("A-2030", "J-M400", "(Q)"); McGill's halls stay off UQAM's map.
+  expect(placedAt("uqam", [
+    "Café Aquin (A-2030)", "J-M400", "Centre Pierre-Péladeau (Q), Salon orange", "DS-1950, Pavillon J.-A.-DeSève", "Plan B: Parc Lafontaine", "Love Competition Hall", "Gymnase Mitchell", "Café Le Philanthrope (N-S1100)",
+  ])).toEqual({ A: [1], J: [2], Q: [3], DS: [4], N: [8] });
 });

@@ -1,0 +1,289 @@
+[
+ {
+  "id": "A",
+  "name": "Pavillon Hubert-Aquin",
+  "code": "A",
+  "aliases": [
+   "A-",
+   "A-R",
+   "A-M",
+   "(A)",
+   "Café Aquin",
+   "Pavillon Hubert-Aquin"
+  ]
+ },
+ {
+  "id": "AB",
+  "name": "Pavillon Saint-Denis",
+  "code": "AB",
+  "aliases": [
+   "AB",
+   "1290 rue Saint-Denis",
+   "Pavillon AB",
+   "Pavillon Saint-Denis"
+  ]
+ },
+ {
+  "id": "B",
+  "name": "Pavillon Maisonneuve",
+  "code": "B",
+  "aliases": [
+   "B-",
+   "B-R",
+   "B-M",
+   "(B)",
+   "Pavillon Maisonneuve"
+  ]
+ },
+ {
+  "id": "CB",
+  "name": "Pavillon Richard-Béliveau",
+  "code": "CB",
+  "aliases": [
+   "CB",
+   "Pavillon Richard-Béliveau"
+  ]
+ },
+ {
+  "id": "CO",
+  "name": "Pavillon Cœur des sciences",
+  "code": "CO",
+  "aliases": [
+   "CO",
+   "Pavillon Cœur des sciences"
+  ]
+ },
+ {
+  "id": "CS",
+  "name": "Centre sportif",
+  "code": "CS",
+  "aliases": [
+   "CS",
+   "Centre sportif",
+   "1212 rue Sanguinet"
+  ]
+ },
+ {
+  "id": "D",
+  "name": "Pavillon Athanase-David",
+  "code": "D",
+  "aliases": [
+   "D-",
+   "D-R",
+   "D-M",
+   "(D)",
+   "Pavillon Athanase-David"
+  ]
+ },
+ {
+  "id": "DC",
+  "name": "Pavillon Du Faubourg",
+  "code": "DC",
+  "aliases": [
+   "DC",
+   "Pavillon Du Faubourg"
+  ]
+ },
+ {
+  "id": "DE",
+  "name": "Pavillon de Design",
+  "code": "DE",
+  "aliases": [
+   "DE",
+   "Centre de design",
+   "École de Design",
+   "Pavillon de Design"
+  ]
+ },
+ {
+  "id": "DM",
+  "name": "Pavillon de Mode",
+  "code": "DM",
+  "aliases": [
+   "DM",
+   "Pavillon de Mode"
+  ]
+ },
+ {
+  "id": "DS",
+  "name": "Pavillon J.-A.-DeSève",
+  "code": "DS",
+  "aliases": [
+   "DS",
+   "Pavillon J.-A.-DeSève"
+  ]
+ },
+ {
+  "id": "F",
+  "name": "Pavillon de Musique",
+  "code": "F",
+  "aliases": [
+   "F-",
+   "F-R",
+   "F-M",
+   "(F)",
+   "Pavillon de Musique"
+  ]
+ },
+ {
+  "id": "J",
+  "name": "Pavillon Judith-Jasmin",
+  "code": "J",
+  "aliases": [
+   "J-",
+   "J-R",
+   "J-M",
+   "(J)",
+   "Agora du J",
+   "Agora de l'UQAM",
+   "Agora de l’UQAM",
+   "Pavillon Judith-Jasmin"
+  ]
+ },
+ {
+  "id": "KI",
+  "name": "Bibliothèque des sciences",
+  "code": "KI",
+  "aliases": [
+   "KI",
+   "Bibliothèque des sciences"
+  ]
+ },
+ {
+  "id": "N",
+  "name": "Pavillon Paul-Gérin-Lajoie",
+  "code": "N",
+  "aliases": [
+   "N-",
+   "N-R",
+   "N-M",
+   "(N)",
+   "Pavillon Paul-Gérin-Lajoie",
+   "Philanthrope",
+   "Philantrope",
+   "N-S"
+  ]
+ },
+ {
+  "id": "PK",
+  "name": "Pavillon Président-Kennedy",
+  "code": "PK",
+  "aliases": [
+   "PK",
+   "Pavillon Président-Kennedy"
+  ]
+ },
+ {
+  "id": "Q",
+  "name": "Centre Pierre-Péladeau",
+  "code": "Q",
+  "aliases": [
+   "Q-",
+   "Q-R",
+   "Q-M",
+   "(Q)",
+   "Salon orange",
+   "Centre Pierre-Péladeau"
+  ]
+ },
+ {
+  "id": "R",
+  "name": "Pavillon des Sciences de la gestion",
+  "code": "R",
+  "aliases": [
+   "R-",
+   "R-R",
+   "R-M",
+   "(R)",
+   "Pavillon des Sciences de la gestion"
+  ]
+ },
+ {
+  "id": "RL",
+  "name": "Résidences universitaires René-Lévesque",
+  "code": "RL",
+  "aliases": [
+   "RL",
+   "Résidences universitaires René-Lévesque"
+  ]
+ },
+ {
+  "id": "RS",
+  "name": "Résidences universitaires Saint-Urbain",
+  "code": "RS",
+  "aliases": [
+   "RS",
+   "Résidences universitaires Saint-Urbain"
+  ]
+ },
+ {
+  "id": "SH",
+  "name": "Pavillon Sherbrooke",
+  "code": "SH",
+  "aliases": [
+   "SH",
+   "Pavillon Sherbrooke"
+  ]
+ },
+ {
+  "id": "SU",
+  "name": "Pavillon Adrien-Pinard",
+  "code": "SU",
+  "aliases": [
+   "SU",
+   "Pavillon Adrien-Pinard"
+  ]
+ },
+ {
+  "id": "V",
+  "name": "Pavillon Sainte-Catherine",
+  "code": "V",
+  "aliases": [
+   "V-",
+   "V-R",
+   "V-M",
+   "(V)",
+   "Pavillon Sainte-Catherine",
+   "Café Mot Dit"
+  ]
+ },
+ {
+  "id": "VA",
+  "name": "Pavillon Hôtel-de-ville",
+  "code": "VA",
+  "aliases": [
+   "VA",
+   "Pavillon Hôtel-de-ville"
+  ]
+ },
+ {
+  "id": "W",
+  "name": "Pavillon Thérèse-Casgrain",
+  "code": "W",
+  "aliases": [
+   "W-",
+   "W-R",
+   "W-M",
+   "(W)",
+   "Pavillon Thérèse-Casgrain"
+  ]
+ },
+ {
+  "id": "AD",
+  "name": "Espace Quartier latin",
+  "code": "AD",
+  "aliases": [
+   "AD",
+   "Espace Quartier latin"
+  ]
+ },
+ {
+  "id": "AR",
+  "name": "Clinique universitaire de santé globale",
+  "code": "AR",
+  "aliases": [
+   "AR",
+   "Clinique universitaire de santé globale"
+  ]
+ }
+]

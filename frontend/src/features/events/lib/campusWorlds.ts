@@ -11,14 +11,17 @@ interface CampusWorldModule {
  */
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   carleton: () => import("@/features/events/lib/campusWorlds/carleton"),
+  concordia: () => import("@/features/events/lib/campusWorlds/concordia"),
   guelph: () => import("@/features/events/lib/campusWorlds/guelph"),
   mcgill: () => import("@/features/events/lib/campusWorlds/mcgill"),
   mcmaster: () => import("@/features/events/lib/campusWorlds/mcmaster"),
+  ocadu: () => import("@/features/events/lib/campusWorlds/ocadu"),
   ontariotech: () => import("@/features/events/lib/campusWorlds/ontariotech"),
   ottawa: () => import("@/features/events/lib/campusWorlds/ottawa"),
   queensu: () => import("@/features/events/lib/campusWorlds/queensu"),
   tmu: () => import("@/features/events/lib/campusWorlds/tmu"),
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
+  uqam: () => import("@/features/events/lib/campusWorlds/uqam"),
   utm: () => import("@/features/events/lib/campusWorlds/utm"),
   utsc: () => import("@/features/events/lib/campusWorlds/utsc"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),

@@ -1,0 +1,16 @@
+{
+  "bbox": [43.6433, -79.4002, 43.6602, -79.3804],
+  "origin": [43.65175, -79.3903],
+  "pan_box": [-272, -406, 272, 405],
+  "home": { "x": -48.0, "z": -98.0, "distance": 560.0, "tilt": 52, "heading": 0 },
+  "places": [
+    { "osm": "way/225377144", "id": "MCA", "name": "100 McCaul (Main Building) (MCA)" },
+    { "osm": "way/225730611", "id": "MCC", "name": "113 McCaul (MCC)" },
+    { "osm": "way/225373380", "id": "MCF", "name": "51 McCaul (MCF)" },
+    { "osm": "way/61698777", "id": "RHA", "name": "205 Richmond St. W. (RHA)" },
+    { "osm": "way/61698779", "id": "RHB", "name": "230 Richmond St. W. (RHB)" },
+    { "osm": "way/150374126", "id": "RSP", "name": "Rosalie Sharp Pavilion", "label": "Sharp Pavilion" },
+    { "osm": "way/952519892", "id": "ONS", "name": "Onsite Gallery", "label": "Onsite Gallery" }
+  ],
+  "points": []
+}

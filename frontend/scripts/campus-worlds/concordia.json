@@ -1,0 +1,28 @@
+{
+  "bbox": [45.4866, -73.5888, 45.5039, -73.567],
+  "origin": [45.49523, -73.5779],
+  "pan_box": [-322, -428, 322, 428],
+  "home": { "x": -32.0, "z": -132.0, "distance": 460.0, "tilt": 52, "heading": 0 },
+  "places": [
+    { "osm": "way/103248055", "id": "CL", "name": "CL Annex (CL)" },
+    { "osm": "way/103248064", "id": "EV", "name": "Engineering, Computer Science and Visual Arts Integrated Complex (EV)" },
+    { "osm": "way/103248058", "id": "FB", "name": "Faubourg Building (FB)" },
+    { "osm": "way/103248050", "id": "FG", "name": "Faubourg Ste-Catherine Building (FG)" },
+    { "osm": "way/86068897", "id": "GM", "name": "Guy-De Maisonneuve Building (GM)" },
+    { "osm": "way/1369689991", "id": "GN", "name": "Grey Nuns Building (GN)" },
+    { "osm": "way/22080570", "id": "H", "name": "Henry F. Hall Building (H)" },
+    { "osm": "way/22080572", "id": "LB", "name": "J.W. McConnell Building (LB)" },
+    { "osm": "way/979438074", "id": "LS", "name": "Learning Square (LS Building) (LS)" },
+    { "osm": "way/22080581", "id": "MB", "name": "John Molson Building (MB)" },
+    { "osm": "way/103521746", "id": "VA", "name": "Visual Arts Building (VA)" },
+    { "osm": "way/103896385", "id": "ER", "name": "ER Building (ER)" },
+    { "osm": "way/103892936", "id": "P", "name": "P Annex (P)" },
+    { "osm": "way/103892957", "id": "Q", "name": "Q Annex (Q)" },
+    { "osm": "way/103892971", "id": "RR", "name": "RR Annex (RR)" },
+    { "osm": "way/103892939", "id": "T", "name": "T Annex (T)" },
+    { "osm": "way/103892959", "id": "V", "name": "V Annex (V)" },
+    { "osm": "way/103892958", "id": "B", "name": "B Annex (B)" },
+    { "osm": "way/103892930", "id": "MI", "name": "MI Annex (MI)" }
+  ],
+  "points": []
+}
