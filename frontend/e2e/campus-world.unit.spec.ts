@@ -200,4 +200,12 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("uwindsor", [
     "Toldo Lancer Centre, 2555 College Ave", "Toldo Health Education Centre Room 204", "CAW Commons", "CEI 2102", "CC 2150", "Odette Room 123",
   ])).toEqual({ SD: [1], TC: [2], UC: [3], CE: [4], OB: [6] });
+  // TMU's "LIB 072" is not the Campus Library (LIB); downtown Charles Hall (CHA) has no building in the north campus world.
+  expect(placedAt("ontariotech", [
+    "LIB 072, Podium Building, 350 Victoria St, Toronto, ON", "North Campus Library, First Floor", "SHA 131", "CHA 105 | Downtown Campus", "BIT Mezzanine", "SCI2240",
+  ])).toEqual({ LIB: [2], SHA: [3], BIT: [5], SCI: [6] });
+  // TMU's Mattamy Athletic Centre is not Guelph's Athletics Centre (AC), and a shuttle is not the Hutt Building.
+  expect(placedAt("guelph", [
+    "Mattamy Athletic Centre, Toronto, ON", "Guelph Gryphons Athletic Center (GGAC)", "PCH South Wing", "Shuttle stop, Gordon St", "MCKN 237", "The Bullring", "OVC Enhanced Clinical Learning, Room 1720",
+  ])).toEqual({ AC: [2], UC: [3], MCKN: [5], BULL: [6], ECLA: [7] });
 });

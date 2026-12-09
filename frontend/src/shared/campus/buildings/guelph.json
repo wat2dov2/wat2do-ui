@@ -1,0 +1,638 @@
+[
+ {
+  "id": "MINS",
+  "name": "Macdonald Institute",
+  "code": "MINS",
+  "aliases": [
+   "MINS",
+   "Macdonald Institute"
+  ]
+ },
+ {
+  "id": "MAC",
+  "name": "Macdonald Hall",
+  "code": "MAC",
+  "aliases": [
+   "Macdonald Hall"
+  ]
+ },
+ {
+  "id": "WATS",
+  "name": "Watson Hall",
+  "code": "WATS",
+  "aliases": [
+   "WATS",
+   "Watson Hall"
+  ]
+ },
+ {
+  "id": "PRES",
+  "name": "President’s Residence",
+  "code": "PRES",
+  "aliases": [
+   "President’s Residence"
+  ]
+ },
+ {
+  "id": "CRLM",
+  "name": "Creelman Hall",
+  "code": "CRLM",
+  "aliases": [
+   "CRLM",
+   "Creelman",
+   "Creelman Hall"
+  ]
+ },
+ {
+  "id": "MILL",
+  "name": "Mills Hall",
+  "code": "MILL",
+  "aliases": [
+   "MILL",
+   "Mills Hall"
+  ]
+ },
+ {
+  "id": "WMEM",
+  "name": "War Memorial Hall",
+  "code": "WMEM",
+  "aliases": [
+   "WMEM",
+   "War Memorial Hall"
+  ]
+ },
+ {
+  "id": "DREW",
+  "name": "Drew Hall",
+  "code": "DREW",
+  "aliases": [
+   "DREW",
+   "Drew Hall"
+  ]
+ },
+ {
+  "id": "JH",
+  "name": "Johnston Hall",
+  "code": "JH",
+  "aliases": [
+   "JH",
+   "Johnston Hall"
+  ]
+ },
+ {
+  "id": "CAF",
+  "name": "Central Animal Facility",
+  "code": "CAF",
+  "aliases": [
+   "Central Animal Facility"
+  ]
+ },
+ {
+  "id": "BWH",
+  "name": "Blackwood Hall",
+  "code": "BWH",
+  "aliases": [
+   "BWH",
+   "Blackwood Hall"
+  ]
+ },
+ {
+  "id": "DH",
+  "name": "Day Hall",
+  "code": "DH",
+  "aliases": [
+   "DH",
+   "Day Hall"
+  ]
+ },
+ {
+  "id": "RICH",
+  "name": "Richards Building",
+  "code": "RICH",
+  "aliases": [
+   "RICH",
+   "Richards Building"
+  ]
+ },
+ {
+  "id": "ZAV",
+  "name": "Zavitz Hall",
+  "code": "ZAV",
+  "aliases": [
+   "ZAV",
+   "Zavitz",
+   "Zavitz Hall"
+  ]
+ },
+ {
+  "id": "RAIT",
+  "name": "Raithby House",
+  "code": "RAIT",
+  "aliases": [
+   "RAIT",
+   "Raithby House"
+  ]
+ },
+ {
+  "id": "MACS",
+  "name": "Macdonald Stewart Hall",
+  "code": "MACS",
+  "aliases": [
+   "MACS",
+   "Macdonald Stewart",
+   "Macdonald Stewart Hall"
+  ]
+ },
+ {
+  "id": "MASS",
+  "name": "Massey Hall",
+  "code": "MASS",
+  "aliases": [
+   "Massey Hall"
+  ]
+ },
+ {
+  "id": "MCLN",
+  "name": "J. D. MacLachlan Building",
+  "code": "MCLN",
+  "aliases": [
+   "MCLN",
+   "MacLachlan",
+   "J. D. MacLachlan Building"
+  ]
+ },
+ {
+  "id": "REYN",
+  "name": "Reynolds Building",
+  "code": "REYN",
+  "aliases": [
+   "REYN",
+   "Reynolds Building"
+  ]
+ },
+ {
+  "id": "HUTT",
+  "name": "H. L. Hutt Building",
+  "code": "HUTT",
+  "aliases": [
+   "HUTT",
+   "Hutt Building",
+   "H. L. Hutt Building"
+  ]
+ },
+ {
+  "id": "ECLA",
+  "name": "Enhanced Clinical Learning Centre ECLC (OVC)",
+  "code": "ECLA",
+  "aliases": [
+   "ECLA",
+   "Enhanced Clinical Learning Centre ECLC (OVC)",
+   "Enhanced Clinical Learning",
+   "ECLC"
+  ]
+ },
+ {
+  "id": "ALEX",
+  "name": "Alexander Hall",
+  "code": "ALEX",
+  "aliases": [
+   "ALEX",
+   "Alexander Hall"
+  ]
+ },
+ {
+  "id": "GRHM",
+  "name": "Graham Hall",
+  "code": "GRHM",
+  "aliases": [
+   "GRHM",
+   "Graham Hall"
+  ]
+ },
+ {
+  "id": "ZOOB",
+  "name": "Zoology Annex 2",
+  "code": "ZOOB",
+  "aliases": [
+   "ZOOB",
+   "Zoology Annex 2"
+  ]
+ },
+ {
+  "id": "DAIR",
+  "name": "Dairy Barn",
+  "code": "DAIR",
+  "aliases": [
+   "DAIR",
+   "Dairy Barn"
+  ]
+ },
+ {
+  "id": "FS",
+  "name": "Food Science",
+  "code": "FS",
+  "aliases": [
+   "Food Science"
+  ]
+ },
+ {
+  "id": "CRIFS",
+  "name": "Canadian Research Institute for Food Safety (CRIFS)",
+  "code": "CRIFS",
+  "aliases": [
+   "CRIFS",
+   "Canadian Research Institute for Food Safety (CRIFS)"
+  ]
+ },
+ {
+  "id": "FVMI",
+  "name": "Former VMI Building",
+  "code": "FVMI",
+  "aliases": [
+   "FVMI",
+   "Former VMI Building"
+  ]
+ },
+ {
+  "id": "FEDB",
+  "name": "Federal Building",
+  "code": "FEDB",
+  "aliases": [
+   "FEDB",
+   "Federal Building"
+  ]
+ },
+ {
+  "id": "FIRE",
+  "name": "Old Fire Hall Building",
+  "code": "FIRE",
+  "aliases": [
+   "Old Fire Hall Building"
+  ]
+ },
+ {
+  "id": "TRNT",
+  "name": "Trent Building",
+  "code": "TRNT",
+  "aliases": [
+   "TRNT",
+   "Trent Building"
+  ]
+ },
+ {
+  "id": "HERS",
+  "name": "J. C. Hersey Building",
+  "code": "HERS",
+  "aliases": [
+   "HERS",
+   "J. C. Hersey Building"
+  ]
+ },
+ {
+  "id": "HSKP",
+  "name": "Housekeeping Building",
+  "code": "HSKP",
+  "aliases": [
+   "HSKP",
+   "Housekeeping Building"
+  ]
+ },
+ {
+  "id": "MAID",
+  "name": "Maids Hall",
+  "code": "MAID",
+  "aliases": [
+   "MAID",
+   "Maids Hall"
+  ]
+ },
+ {
+  "id": "AH",
+  "name": "Alumni House",
+  "code": "AH",
+  "aliases": [
+   "Alumni House"
+  ]
+ },
+ {
+  "id": "LMBT",
+  "name": "Lambton Hall",
+  "code": "LMBT",
+  "aliases": [
+   "LMBT",
+   "Lambton Hall"
+  ]
+ },
+ {
+  "id": "MCKN",
+  "name": "MacKinnon Building",
+  "code": "MCKN",
+  "aliases": [
+   "MCKN",
+   "MacKinnon",
+   "MacKinnon Building"
+  ]
+ },
+ {
+  "id": "CRSC",
+  "name": "Crop Science Building",
+  "code": "CRSC",
+  "aliases": [
+   "CRSC",
+   "Crop Science",
+   "Crop Science Building"
+  ]
+ },
+ {
+  "id": "ANNU",
+  "name": "Animal Science and Nutrition",
+  "code": "ANNU",
+  "aliases": [
+   "ANNU",
+   "Animal Science and Nutrition"
+  ]
+ },
+ {
+  "id": "MLIB",
+  "name": "McLaughlin Library",
+  "code": "MLIB",
+  "aliases": [
+   "MLIB",
+   "McLaughlin Library"
+  ]
+ },
+ {
+  "id": "MACN",
+  "name": "MacNaughton Building",
+  "code": "MACN",
+  "aliases": [
+   "MACN",
+   "MacNaughton",
+   "MacNaughton Building"
+  ]
+ },
+ {
+  "id": "CRSG",
+  "name": "Crop Science Greenhouse",
+  "code": "CRSG",
+  "aliases": [
+   "CRSG",
+   "Crop Science Greenhouse"
+  ]
+ },
+ {
+  "id": "HHGH",
+  "name": "Header House/Greenhouses",
+  "code": "HHGH",
+  "aliases": [
+   "HHGH",
+   "Header House/Greenhouses"
+  ]
+ },
+ {
+  "id": "FEDA",
+  "name": "Federal Building Annex",
+  "code": "FEDA",
+  "aliases": [
+   "FEDA",
+   "Federal Building Annex"
+  ]
+ },
+ {
+  "id": "FSA",
+  "name": "Food Science Addition",
+  "code": "FSA",
+  "aliases": [
+   "FSA",
+   "Food Science Addition"
+  ]
+ },
+ {
+  "id": "PAHL",
+  "name": "OVC Pathobiology / Animal Health Lab Building",
+  "code": "PAHL",
+  "aliases": [
+   "PAHL",
+   "OVC Pathobiology / Animal Health Lab Building"
+  ]
+ },
+ {
+  "id": "LAIB",
+  "name": "OVC Large Animal Isolation Unit",
+  "code": "LAIB",
+  "aliases": [
+   "LAIB",
+   "OVC Large Animal Isolation Unit"
+  ]
+ },
+ {
+  "id": "HAQL",
+  "name": "Hagen Aqualab",
+  "code": "HAQL",
+  "aliases": [
+   "HAQL",
+   "Hagen Aqualab"
+  ]
+ },
+ {
+  "id": "RI",
+  "name": "Research Innovation",
+  "code": "RI",
+  "aliases": [
+   "Research Innovation"
+  ]
+ },
+ {
+  "id": "PHC",
+  "name": "OVC Hills Pet Nutrition Primary Healthcare Centre",
+  "code": "PHC",
+  "aliases": [
+   "PHC",
+   "OVC Hills Pet Nutrition Primary Healthcare Centre"
+  ]
+ },
+ {
+  "id": "GFH",
+  "name": "Gryphon Field House",
+  "code": "GFH",
+  "aliases": [
+   "GFH",
+   "Gryphon Field House"
+  ]
+ },
+ {
+  "id": "ESRC",
+  "name": "Equine Sports Medicine and Reproduction Centre",
+  "code": "ESRC",
+  "aliases": [
+   "ESRC",
+   "Equine Sports Medicine and Reproduction Centre"
+  ]
+ },
+ {
+  "id": "CBG",
+  "name": "Centre for Biodiversity Genomics",
+  "code": "CBG",
+  "aliases": [
+   "CBG",
+   "Centre for Biodiversity Genomics"
+  ]
+ },
+ {
+  "id": "BIO",
+  "name": "Biodiversity Institute of Ontario",
+  "code": "BIO",
+  "aliases": [
+   "Biodiversity Institute of Ontario"
+  ]
+ },
+ {
+  "id": "SSC",
+  "name": "Summerlee Science Complex",
+  "code": "SSC",
+  "aliases": [
+   "SSC",
+   "Summerlee",
+   "Summerlee Science Complex"
+  ]
+ },
+ {
+  "id": "ROZH",
+  "name": "Rozanski Hall",
+  "code": "ROZH",
+  "aliases": [
+   "ROZH",
+   "Rozanski",
+   "Rozanski Hall"
+  ]
+ },
+ {
+  "id": "CSB",
+  "name": "Clinical Skills Building",
+  "code": "CSB",
+  "aliases": [
+   "CSB",
+   "Clinical Skills Building"
+  ]
+ },
+ {
+  "id": "BIOC",
+  "name": "Bio Control Building",
+  "code": "BIOC",
+  "aliases": [
+   "BIOC",
+   "Bio Control Building"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "University Centre",
+  "code": "UC",
+  "aliases": [
+   "UC",
+   "Peter Clark Hall",
+   "PCH",
+   "Brass Taps",
+   "BrassTaps",
+   "University Club",
+   "University Centre"
+  ]
+ },
+ {
+  "id": "THRN",
+  "name": "Albert A. Thornbrough Building",
+  "code": "THRN",
+  "aliases": [
+   "THRN",
+   "Thornbrough",
+   "Albert A. Thornbrough Building"
+  ]
+ },
+ {
+  "id": "LENN",
+  "name": "Lennox / Addington Hall",
+  "code": "LENN",
+  "aliases": [
+   "LENN",
+   "Lennox",
+   "Lennox / Addington Hall"
+  ]
+ },
+ {
+  "id": "STDM",
+  "name": "Alumni Stadium",
+  "code": "STDM",
+  "aliases": [
+   "STDM",
+   "Alumni Stadium"
+  ]
+ },
+ {
+  "id": "FIELD",
+  "name": "Fielding House (Diversity and Human Rights)",
+  "code": "FIELD",
+  "aliases": [
+   "Fielding House (Diversity and Human Rights)"
+  ]
+ },
+ {
+  "id": "AAG",
+  "name": "Art Gallery of Guelph",
+  "code": "AAG",
+  "aliases": [
+   "AAG",
+   "Art Gallery of Guelph"
+  ]
+ },
+ {
+  "id": "AC",
+  "name": "W.F. Mitchell Athletics Centre",
+  "code": "AC",
+  "aliases": [
+   "Burridge",
+   "Mitchell Athletics Centre",
+   "W.F. Mitchell Athletics Centre",
+   "GGAC",
+   "Gryphons Athletic"
+  ]
+ },
+ {
+  "id": "SRES",
+  "name": "South Residences",
+  "code": "SRES",
+  "aliases": [
+   "SRES",
+   "South Residences",
+   "South Res"
+  ]
+ },
+ {
+  "id": "GRC",
+  "name": "Gryphon Centre",
+  "code": "GRC",
+  "aliases": [
+   "GRC",
+   "Gryphon Centre"
+  ]
+ },
+ {
+  "id": "JTP",
+  "name": "John T. Powell Building",
+  "code": "JTP",
+  "aliases": [
+   "JTP",
+   "John T. Powell Building"
+  ]
+ },
+ {
+  "id": "BULL",
+  "name": "Bull Ring Pub",
+  "code": "BULL",
+  "aliases": [
+   "BULL",
+   "Bullring",
+   "Bull Ring",
+   "Bull Ring Pub"
+  ]
+ }
+]
