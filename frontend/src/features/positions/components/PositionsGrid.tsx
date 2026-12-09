@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
 import { PositionList } from "@/features/positions/components/PositionList";
+import { useRestoreDrawerAfterSignIn } from "@/features/auth/hooks/useSignupPrompt";
 import type { Position } from "@/shared/types";
 
 interface PositionsGridProps {
@@ -25,6 +26,7 @@ export function PositionsGrid({ positions, isPending, emptyTitle, emptyDescripti
   const handleClose = useCallback(() => {
     setSelectedPositionId(null);
   }, []);
+  useRestoreDrawerAfterSignIn("positionsGridDrawer", selectedPositionId, setSelectedPositionId);
 
   return (
     <>

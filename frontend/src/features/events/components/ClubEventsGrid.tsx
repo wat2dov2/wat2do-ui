@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EventList } from "@/features/events/components/EventList";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
+import { useRestoreDrawerAfterSignIn } from "@/features/auth/hooks/useSignupPrompt";
 import { fetchClubEvents } from "@/features/events/api/events.api";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
@@ -64,6 +65,7 @@ export function ClubEventsGrid({
   const handleCloseEventDetails = useCallback(() => {
     setSelectedEventId(null);
   }, []);
+  useRestoreDrawerAfterSignIn("clubEventsDrawer", selectedEventId, setSelectedEventId);
 
   return (
     <>

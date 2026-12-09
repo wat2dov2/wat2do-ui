@@ -31,6 +31,7 @@ import {
 } from "@/shared/ui/drawer";
 import { DrawerBody, Stack } from "@/shared/layout";
 import { SessionView } from "@/features/auth/components/SessionView";
+import { appendSafeReturnTo } from "@/features/auth/utils/returnTo";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
 import { NotificationBell } from "@/features/notifications";
 import { useRequestSchool } from "@/app/client-providers";
@@ -224,9 +225,11 @@ export function TopNav() {
   const openNavigation = useCallback(() => setNavigationOpen(true), []);
   const closeNavigation = useCallback(() => setNavigationOpen(false), []);
 
+  // Signing in comes back to the page they were on (the landing page leads to the events page instead).
   const handleSignIn = useCallback(() => {
-    router.push(ROUTES.LOGIN);
-  }, [router]);
+    const page = `${window.location.pathname}${window.location.search}`;
+    router.push(pathname === ROUTES.LANDING ? ROUTES.LOGIN : appendSafeReturnTo(ROUTES.LOGIN, page));
+  }, [pathname, router]);
 
   const prefetchSignIn = useCallback(() => {
     prefetchPublicPage(router, ROUTES.LOGIN);

@@ -13,6 +13,8 @@ import {
   useEmailOtpFlow,
   type VerifiedOtpSession,
 } from "@/features/auth/hooks/useEmailOtpFlow";
+import type { AccountAction } from "@/features/auth/lib/accountActions";
+import { rememberPendingAction } from "@/features/auth/store/signupPrompt.store";
 import { Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
@@ -56,7 +58,14 @@ interface EmailOtpFormProps extends Omit<ComponentProps<"form">, "onSubmit"> {
    * this instead of asking for one, e.g. Going opening the sign-up popup.
    */
   onIncompleteRequest?: () => void;
-  onAuthenticated: (
+  /**
+   * The action this sign-in is for, when its control carries it out once the
+   * visitor is signed in (`useAccountAction`): it is kept when the code is
+   * sent, so the emailed link, opened in a new tab, brings them back to this
+   * page to finish it too.
+   */
+  pendingAction?: AccountAction;
+  onAuthenticated?: (
     session: VerifiedOtpSession,
     email: string,
   ) => void | Promise<void>;
@@ -77,6 +86,7 @@ export function EmailOtpForm({
   requestFooter,
   footer,
   onIncompleteRequest,
+  pendingAction,
   onAuthenticated,
   className,
   children,
@@ -140,8 +150,9 @@ export function EmailOtpForm({
       return;
     }
 
+    if (pendingAction && !flow.emailSent) rememberPendingAction(pendingAction);
     const session = await flow.onSubmit();
-    if (!session) {
+    if (!session || !onAuthenticated) {
       return;
     }
 

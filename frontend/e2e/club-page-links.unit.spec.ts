@@ -47,7 +47,7 @@ function load(path: string): object {
         "navigation.events": "Events", "navigation.positions": "Positions",
       } as Record<string, string>)[key] ?? key, i18n: { language: "en" } }), withTranslation: () => (C: unknown) => C, Trans: () => null, initReactI18next: {} };
       if (id === "@/features/auth/hooks/useAuthState") return { useAuthState: () => ({ clubs: [] }) };
-      if (id === "@/features/auth/hooks/useSignInGate") return { useSignedInAction: () => (fn: () => void) => fn() };
+      if (id === "@/features/auth/hooks/useSignupPrompt") return { useAccountAction: () => (fn: () => void) => fn() };
       if (id === "@/features/clubs/hooks/useOpenClubPanel") return { useOpenClubPanel: () => noop };
       if (id === "@/features/clubs/components/ClaimClubModal") return { ClaimClubModal: () => null };
       if (id === "@/features/clubs/store/savedClubs.store") return { useSavedClubsStore: (select: (s: object) => unknown) =>

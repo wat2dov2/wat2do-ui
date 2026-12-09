@@ -15,6 +15,8 @@ import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import type { EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
 import { useSavedEventFilters } from "@/features/search/hooks/useSavedEventFilters";
+import { useRestoreEventFiltersAfterSignIn } from "@/features/search/hooks/useRestoreEventFiltersAfterSignIn";
+import { useRestoreDrawerAfterSignIn } from "@/features/auth/hooks/useSignupPrompt";
 import { useSearchStore } from "@/features/search";
 import { SavedFiltersBar } from "@/features/search/components/SavedFiltersBar";
 import { SAVED_FILTERS_PENDING_HIDDEN } from "@/features/search/lib/savedFiltersInitScript";
@@ -79,6 +81,14 @@ export function EventsPageContainer({
   const handleCloseEventDetails = useCallback(() => {
     setSelectedEventId(null);
   }, []);
+
+  // Back from signing in to finish something asked here, the page shows what it showed.
+  useRestoreEventFiltersAfterSignIn();
+  useRestoreDrawerAfterSignIn("eventsPageDrawer", selectedEventId, (eventId) => {
+    setHasOpenedDetails(true);
+    setOpenedFromRow(null);
+    setSelectedEventId(eventId);
+  });
 
   const handleLatestAddedEventSearch = useCallback(() => {
     if (!latestAddedEvent) {

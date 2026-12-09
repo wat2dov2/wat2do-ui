@@ -96,7 +96,7 @@ export const useSavedClubsStore = create<SavedClubsState>((set, get) => ({
   },
 
   toggleSaveClub: (clubId) => {
-    // Controls send a signed-out visitor to sign in before they get here.
+    // Controls ask a signed-out visitor to sign in before they get here.
     if (!isAuthenticated()) return;
     const shouldSave = !get().savedClubIds.includes(clubId);
 

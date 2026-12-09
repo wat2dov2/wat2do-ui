@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 
 import { EmailOtpForm } from "@/features/auth";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
 import { PromoterTermsDialog } from "@/features/posters/components/PromoterTermsDialog";
 import { usePromoterEnrollment } from "@/features/posters/hooks/usePromoterEnrollment";
 import { usePromoterState } from "@/features/posters/hooks/usePromoterState";
@@ -82,6 +83,24 @@ export function PromoterEnrollmentCard({
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const requiresTermsAcceptance = !promoter.isEnrolled;
+  // Joining signed out (terms accepted, then the sign-in) finishes once they are signed in,
+  // here or on this page again from the emailed link, paid out to the address they signed in with.
+  useAccountAction(
+    { kind: "joinPromoters" },
+    {
+      ready: promoter.userId !== null && promoter.userEmail !== null,
+      isDone: () => promoter.isEnrolled,
+      resume: () => {
+        const email = promoter.userEmail ?? "";
+        setPayoutEmail(email);
+        enrollment.mutate(
+          { payoutEmail: email, acceptTos: true },
+          // A failure shows in the signed-in form below.
+          { onSuccess: () => onEnrolled?.() },
+        );
+      },
+    },
+  );
   const termsDialog = (
     <PromoterTermsDialog
       open={termsOpen}
@@ -126,19 +145,7 @@ export function PromoterEnrollmentCard({
               requestCodeLabel={t("posters.enrollment.join")}
               actionLabel={t("posters.enrollment.join")}
               isSubmitDisabled={!acceptTerms}
-              onAuthenticated={async (_session, email) => {
-                setPayoutEmail(email);
-                try {
-                  await enrollment.mutateAsync({
-                    payoutEmail: email,
-                    acceptTos: true,
-                  });
-                  setAcceptTerms(false);
-                  onEnrolled?.();
-                } catch {
-                  // The authenticated enrollment form renders the mutation error.
-                }
-              }}
+              pendingAction={{ kind: "joinPromoters" }}
             >
               <PromoterTermsField
                 accepted={acceptTerms}

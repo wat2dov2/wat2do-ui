@@ -3,6 +3,8 @@ import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { EmailOtpForm } from "@/features/auth/components/EmailOtpForm";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
+import type { AccountAction } from "@/features/auth/lib/accountActions";
 import { TicketDatePicker } from "@/features/tickets/components/TicketDatePicker";
 import {
   useMyTickets,
@@ -37,8 +39,10 @@ interface EventTicketCardProps {
 
 /**
  * Buying tickets to an event, right on its page: date, how many, sign-in, then
- * Stripe Checkout on the club's account. Free tickets are an RSVP instead (the
- * event page's Going card, with `useFreeTicketRsvp`).
+ * Stripe Checkout on the club's account. Signed in by the emailed link in
+ * another tab, they come back to the same date and count, one press from
+ * paying. Free tickets are an RSVP instead (the event page's Going card, with
+ * `useFreeTicket`).
  */
 export function EventTicketCard({ event, ticketing }: EventTicketCardProps) {
   const { t, i18n } = useTranslation();
@@ -74,6 +78,19 @@ export function EventTicketCard({ event, ticketing }: EventTicketCardProps) {
     if (!selected || leaving) return;
     checkout.mutate({ eventDateId: selected.event_date_id, quantity: count });
   };
+  const asking = { kind: "buyTickets", eventId: event.id, dateId: selected?.event_date_id ?? "", quantity: count } satisfies AccountAction;
+  // Paying needs their press: coming back only picks the same date and count again.
+  useAccountAction(
+    asking,
+    {
+      ready: true,
+      isDone: () => false,
+      resume: (asked) => {
+        setDateId(asked.dateId);
+        setQuantity(asked.quantity);
+      },
+    },
+  );
 
   return (
     <Card data-slot="event-ticket-card">
@@ -116,6 +133,7 @@ export function EventTicketCard({ event, ticketing }: EventTicketCardProps) {
                 requestCodeLabel={t("tickets.card.continueToPayment")}
                 actionLabel={t("tickets.card.continueToPayment")}
                 focusOnMount={false}
+                pendingAction={selected ? asking : undefined}
                 onAuthenticated={buy}
               />
             )}

@@ -41,10 +41,10 @@ function load(path: string): object {
     require: (id: string) => {
       if (id.endsWith(".css")) return {};
       if (id === "@/features/clubs/store/savedClubs.store") return {
-        useSavedClubsStore: (select: (state: { toggleSaveClub: () => void }) => unknown) => select({ toggleSaveClub() {} }),
+        useSavedClubsStore: (select: (state: { toggleSaveClub: () => void; hasLoaded: boolean }) => unknown) => select({ toggleSaveClub() {}, hasLoaded: true }),
       };
       if (id === "@/features/clubs/hooks/useOpenClubPanel") return { useOpenClubPanel: () => () => {} };
-      if (id === "@/features/auth/hooks/useSignInGate") return { useSignedInAction: () => (action: () => void) => action() };
+      if (id === "@/features/auth/hooks/useSignupPrompt") return { useAccountAction: () => (action: () => void) => action() };
       if (id === "react-i18next") return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
       if (id.startsWith("@/") && sourceFile(id.slice(2))) return load(id.slice(2));
       if (id.startsWith(".")) {

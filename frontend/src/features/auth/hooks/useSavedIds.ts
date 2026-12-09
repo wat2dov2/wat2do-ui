@@ -37,7 +37,7 @@ interface SaveVariables {
 /** Whether the user saved this one, and a toggle that shows the change at once and says so when it fails. */
 export function useSavedIdToggle(kind: SavedKind, id: number, failedMessage: string) {
   const queryClient = useQueryClient();
-  const { data: savedIds = [] } = useSavedIds(kind);
+  const { data: savedIds = [], isFetched } = useSavedIds(kind);
   const isSaved = savedIds.includes(id);
 
   const mutation = useMutation({
@@ -64,6 +64,8 @@ export function useSavedIdToggle(kind: SavedKind, id: number, failedMessage: str
 
   return {
     isSaved,
+    /** The signed-in user's saved ids have been read, so `isSaved` is theirs. */
+    isKnown: isFetched,
     toggle: () => mutation.mutate({ save: !isSaved, userId: getUserId() }),
   };
 }

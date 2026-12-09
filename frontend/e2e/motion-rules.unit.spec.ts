@@ -207,6 +207,7 @@ test.describe("a refused sign-in", () => {
           verifyOtpAPI: async () => { if (verifyStatus) throw new ApiError(verifyStatus); return {}; },
         },
         "@/shared/services/apiClient": { ApiError, isApiError: (error: unknown) => error instanceof ApiError },
+        "@/features/auth/store/signupPrompt.store": { readPendingAction: () => null },
       },
       { console: { error() {} } },
     );

@@ -7,7 +7,9 @@ import { LoadingButton } from "@/shared/ui/loading-button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Stack } from "@/shared/layout";
 import { ROUTES } from "@/shared/constants/routes";
-import { useAuthState } from "@/features/auth";
+import { appendSafeReturnTo, useAuthState } from "@/features/auth";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
+import { rememberPendingAction } from "@/features/auth/store/signupPrompt.store";
 import { getInvitationByToken, acceptInvitationByToken, type ClubInvitationPublic } from "@/features/club-panel/api/members.api";
 import confetti from "canvas-confetti";
 import { useTranslation } from "react-i18next";
@@ -73,14 +75,25 @@ export function InviteLandingPage() {
     }
   };
 
+  const invitedHere = Boolean(
+    userEmail && inviteInfo && userEmail.toLowerCase() === inviteInfo.email.toLowerCase(),
+  );
+  // Signing up or in from here comes back here and joins the team, once signed in as the invited
+  // address (another account sees the mismatch warning and decides).
+  useAccountAction(
+    { kind: "acceptInvite", token: token ?? "" },
+    { ready: Boolean(inviteInfo), isDone: () => success || !invitedHere, resume: () => void handleAccept() },
+  );
+
   const handleAuthRedirect = (mode: "signup" | "login") => {
-    if (!inviteInfo) return;
+    if (!inviteInfo || !token) return;
+    rememberPendingAction({ kind: "acceptInvite", token });
     const searchParams = new URLSearchParams({
-      token: token || "",
+      token,
       email: inviteInfo.email,
       mode: mode,
     });
-    router.push(`${ROUTES.LOGIN}?${searchParams.toString()}`);
+    router.push(appendSafeReturnTo(`${ROUTES.LOGIN}?${searchParams.toString()}`, `${ROUTES.INVITE}/${token}`));
   };
 
   return (

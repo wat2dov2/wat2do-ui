@@ -48,9 +48,10 @@ function useScrollSignupPrompt(pathname: string, watching: boolean) {
 }
 
 /**
- * The dismissible sign-up popup (Tony, 2026-12-01), opened by Save, Going and
- * Add to calendar for a signed-out visitor (`useSignupPrompt`) and by
- * scrolling far down a list. Never for a signed-in visitor or a bot.
+ * The dismissible sign-up popup (Tony, 2026-12-01), opened for a signed-out
+ * visitor by actions that need an account (`useAccountAction`), by Add to
+ * calendar (`useSignupPrompt`) and by scrolling far down a list. Never for a
+ * signed-in visitor or a bot.
  */
 export function SignupPrompt({ pathname }: { pathname: string }) {
   const sessionKnown = useSessionKnown();
@@ -62,7 +63,7 @@ export function SignupPrompt({ pathname }: { pathname: string }) {
   const watching = signedOut && typeof window !== "undefined" && !isAutomatedBrowser(window.navigator);
   useScrollSignupPrompt(pathname, watching);
 
-  // Signed in some other way meanwhile (another tab): what they asked for goes ahead.
+  // Signed in some other way meanwhile (another tab): it closes, and what they asked for goes ahead.
   useEffect(() => {
     if (prompt && isAuthenticated) settle(true);
   }, [isAuthenticated, prompt, settle]);
