@@ -11,6 +11,7 @@ import type { Event, Position } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE } from "../src/features/search/api/filterService";
 import { formatRelativeTime, formatRelativeTimeCompact } from "../src/shared/utils/relativeTime";
+import { promotedOccurrence } from "../src/features/admin/lib/instagramCarousel";
 
 test("future and invalid catalog arrivals never display just now", () => {
   const originalNow = Date.now;
@@ -163,6 +164,25 @@ test("event time ranges preserve both sides of a repeated DST hour", async () =>
   expect(time).toContain("1:30 AM EST");
   const slide = await buildEventSlideModel({ id: 1, category: "Business", tz: "America/Toronto", ...occurrence }, "en");
   expect(slide.timeLine).toBe(time);
+});
+
+test("carousel slides print the date the carousel promotes, never a passed one", () => {
+  const now = new Date("2026-12-09T14:35:00Z");
+  const hours = (count: number) => new Date(now.getTime() + count * 3_600_000).toISOString();
+  const dated = (...dates: [string, string | null][]) => ({
+    id: 1,
+    occurrences: dates.map(([dtstart_utc, dtend_utc], index) => ({ id: `date-${index}`, dtstart_utc, dtend_utc })),
+  }) as unknown as Event;
+  const start = (event: Event) => promotedOccurrence(event, now)?.dtstart_utc;
+  // Yesterday's date has passed and today's starts within the lead time: the
+  // next one in the window, however the dates are stored.
+  expect(start(dated([hours(-24), hours(-21)], [hours(2), null], [hours(72), null]))).toBe(hours(72));
+  expect(start(dated([hours(72), null], [hours(-24), null]))).toBe(hours(72));
+  // None in the window: the next to start; only one under way: that one.
+  expect(start(dated([hours(-24), null], [hours(2), null]))).toBe(hours(2));
+  expect(start(dated([hours(-24), null], [hours(24 * 30), null]))).toBe(hours(24 * 30));
+  expect(start(dated([hours(-2), hours(1)]))).toBe(hours(-2));
+  expect(start(dated([hours(-48), hours(-47)]))).toBeUndefined();
 });
 
 test("Instagram slides omit unknown end times and reject a missing school timezone", async () => {

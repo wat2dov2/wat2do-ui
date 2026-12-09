@@ -8,8 +8,29 @@
 
 import type { ApiInstagramPublishBatchResponse } from "@/shared/generated";
 import type { Event } from "@/shared/types";
+import instagramPublishing from "../../../../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 
 type Batch = ApiInstagramPublishBatchResponse;
+type Occurrence = Event["occurrences"][number];
+
+const HOUR_MS = 3_600_000;
+
+/**
+ * The occurrence a carousel posted at `now` promotes, the one its slides and
+ * caption print (the backend's `promoted_occurrence`): the first starting in
+ * the lead window draft candidates are chosen by, else the next to start,
+ * else one still under way; never one that has ended.
+ */
+export function promotedOccurrence(event: Event, now = new Date()): Occurrence | undefined {
+  const at = now.getTime();
+  const from = at + instagramPublishing.minimum_lead_hours * HOUR_MS;
+  const to = at + instagramPublishing.maximum_lead_days * 24 * HOUR_MS;
+  const start = (occurrence: Occurrence) => Date.parse(occurrence.dtstart_utc);
+  const occurrences = [...event.occurrences].sort((left, right) => start(left) - start(right));
+  return occurrences.find(occurrence => start(occurrence) >= from && start(occurrence) <= to)
+    ?? occurrences.find(occurrence => start(occurrence) >= at)
+    ?? occurrences.find(occurrence => Date.parse(occurrence.dtend_utc ?? occurrence.dtstart_utc) >= at);
+}
 
 /** Carousel order, as Instagram will show it after the cover. */
 function carouselItems(batch: Batch): Batch["items"] {

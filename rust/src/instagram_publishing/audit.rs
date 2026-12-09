@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -107,10 +107,10 @@ impl Finding {
 }
 
 impl Slide {
-    /// A draft's slide, its start time read in the school's `zone` as the
-    /// slide prints it (the event's first occurrence).
-    fn from_event(event: &Event, zone: &str) -> Self {
-        let pending = event.occurrences.first().and_then(|occurrence| {
+    /// A draft's slide, its start time read in the school's `zone` as a
+    /// carousel posted `now` prints it ([`batches::promoted_occurrence`]).
+    fn from_event(event: &Event, zone: &str, now: DateTime<Utc>) -> Self {
+        let pending = batches::promoted_occurrence(event, now).and_then(|occurrence| {
             details::pending_detail(
                 &event.title,
                 event.description.as_deref(),
@@ -334,7 +334,7 @@ pub async fn audit_draft(db: &PgPool, batch_id: Uuid, carried: &[i64]) -> Result
         .items
         .iter()
         .filter_map(|item| item.event.as_ref())
-        .map(|event| Slide::from_event(event, &zone))
+        .map(|event| Slide::from_event(event, &zone, Utc::now()))
         .collect();
     if slides.is_empty() {
         return Ok(());

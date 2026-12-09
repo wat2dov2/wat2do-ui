@@ -21,7 +21,7 @@ use uuid::Uuid;
 use super::captions::{CaptionEvent, CaptionSchool, build_caption};
 use super::credentials::load_account_credentials;
 use crate::api::errors::ApiError;
-use crate::api::events::model::Event;
+use crate::api::events::model::{Event, Occurrence};
 use crate::api::events::store;
 use crate::api::json;
 use crate::api::messages::{
@@ -272,6 +272,39 @@ pub fn is_publishable(event: &Event, now: DateTime<Utc>, batch_kind: &str) -> bo
         && (batch_kind != KIND_EMPLOYERS || event.employers_on_campus == Some(true))
 }
 
+/// When an occurrence must start for a carousel posted `now` to promote it:
+/// at least `minimum_lead_hours` and at most `maximum_lead_days` away.
+pub fn lead_window(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {
+    (
+        now + Duration::hours(INSTAGRAM_PUBLISHING.minimum_lead_hours),
+        now + Duration::days(INSTAGRAM_PUBLISHING.maximum_lead_days),
+    )
+}
+
+/// The occurrence a carousel posted `now` promotes, the one its slides and
+/// caption print: the first starting in the lead window, as draft candidates
+/// are chosen, else the next to start, else one still under way; never one
+/// that has ended (Tony, 2026-12-08: a 12-09 carousel printed an event's
+/// Dec 8 date because slides took its first stored date).
+pub fn promoted_occurrence(event: &Event, now: DateTime<Utc>) -> Option<&Occurrence> {
+    let (from, to) = lead_window(now);
+    let mut occurrences: Vec<&Occurrence> = event.occurrences.iter().collect();
+    occurrences.sort_by_key(|occurrence| occurrence.dtstart_utc);
+    let starts_in = |from: DateTime<Utc>, to: Option<DateTime<Utc>>| {
+        occurrences.iter().copied().find(move |occurrence| {
+            occurrence.dtstart_utc >= from && to.is_none_or(|to| occurrence.dtstart_utc <= to)
+        })
+    };
+    starts_in(from, Some(to))
+        .or_else(|| starts_in(now, None))
+        .or_else(|| {
+            occurrences
+                .iter()
+                .copied()
+                .find(|occurrence| occurrence.dtend_utc.unwrap_or(occurrence.dtstart_utc) >= now)
+        })
+}
+
 /// `_load_slide_events`: the live events behind `ids`, leaving out events
 /// without a date (a slide has nowhere to print one).
 async fn slide_events(db: &PgPool, ids: &[i64]) -> Result<HashMap<i64, Event>, ApiError> {
@@ -306,17 +339,19 @@ pub(crate) async fn caption_school(
     Ok((slug, timezone, language.as_deref() == Some("fr")))
 }
 
-/// `build_caption` for these slide events, in order.
+/// `build_caption` for these slide events, in order, each on the occurrence
+/// a carousel posted `now` promotes.
 pub(crate) async fn caption_for(
     db: &PgPool,
     events: &[&Event],
     school: &str,
     intro: &str,
+    now: DateTime<Utc>,
 ) -> Result<String, ApiError> {
     let (slug, timezone, french) = caption_school(db, school).await?;
     let entries: Vec<CaptionEvent<'_>> = events
         .iter()
-        .filter_map(|event| CaptionEvent::of(event))
+        .filter_map(|event| CaptionEvent::of(event, now))
         .collect();
     build_caption(
         &entries,
@@ -442,7 +477,8 @@ async fn summarize_recent(
 }
 
 /// The outro's events: still upcoming or ongoing, not from a club that
-/// opted out, not in a category the carousel never posts; soonest first.
+/// opted out, not in a category the carousel never posts; soonest first by
+/// the occurrence the carousel promotes.
 fn outro_events(
     events: HashMap<i64, Event>,
     excluded: &HashSet<String>,
@@ -459,7 +495,10 @@ fn outro_events(
                     .is_some_and(|category| OUTRO_HIDDEN_CATEGORIES.contains(&category))
         })
         .collect();
-    others.sort_by_key(|event| (event.occurrences[0].dtstart_utc, event.id));
+    others.sort_by_key(|event| {
+        let start = promoted_occurrence(event, now).map(|occurrence| occurrence.dtstart_utc);
+        (start, event.id)
+    });
     others
 }
 
@@ -520,7 +559,7 @@ async fn hydrate(db: &PgPool, row: BatchRow) -> Result<Batch, ApiError> {
             .iter()
             .filter_map(|item| item.event.as_ref())
             .collect();
-        row.caption = caption_for(db, &slides, &row.school, &row.caption_intro).await?;
+        row.caption = caption_for(db, &slides, &row.school, &row.caption_intro, Utc::now()).await?;
     }
     Ok(Batch {
         row,
@@ -726,7 +765,7 @@ pub async fn update_batch(
             invalid.join(", ")
         )));
     }
-    let caption = caption_for(db, &slides, &batch.row.school, &update.caption_intro).await?;
+    let caption = caption_for(db, &slides, &batch.row.school, &update.caption_intro, now).await?;
     let event_ids: Vec<i32> = slides.iter().map(|event| event.id as i32).collect();
     let saved: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM public.update_instagram_publish_batch_draft($1, $2, $3, $4, $5, $6) LIMIT 1",
