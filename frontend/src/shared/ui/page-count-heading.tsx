@@ -5,6 +5,8 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
 import { formatRelativeTime } from "@/shared/utils/relativeTime";
+import { KEPT_FILTERS_PENDING_HIDDEN } from "@/shared/lib/keptFiltersInitScript";
+import { cn } from "@/shared/lib/utils";
 import type { ApiLatestAddedItem } from "@/shared/generated";
 
 /**
@@ -37,7 +39,7 @@ export function PageCountHeading({ count, label, latest, currentTimeMs, level = 
           <span className="invisible tabular-nums">{PLACEHOLDER_COUNT.toLocaleString(i18n.language)}</span>
           <Skeleton className="absolute inset-x-0 h-[1cap]" />
         </span>
-      ) : <span className="tabular-nums">{count.toLocaleString(i18n.language)}</span>}
+      ) : <span className={cn("tabular-nums", KEPT_FILTERS_PENDING_HIDDEN)}>{count.toLocaleString(i18n.language)}</span>}
       <span data-skeleton-key="count-label">{label}</span>
     </Heading>
     {latest !== undefined && (count === null || latest) ? (

@@ -13,7 +13,7 @@ import type { ApiLatestAddedItem } from "@/shared/generated";
 export type PositionsHeaderState = Pick<
   ReturnType<typeof usePositionsPage>,
   | "appliedQueryKey" | "searchQuery" | "setSearchQuery" | "submitSearch" | "clearSearch"
-  | "positionType" | "setPositionType" | "addedSince" | "setAddedSince" | "clearNew"
+  | "positionType" | "setPositionType" | "addedSince" | "setAddedSince" | "clearNew" | "canReset" | "resetFilters"
 >;
 
 interface PositionsPageHeaderProps {
@@ -47,7 +47,7 @@ export function PositionsPageHeader({ state, count, latest, disabled }: Position
         submitLabel={t("common.search")}
         clearLabel={t("positions.clearSearch")}
       />
-      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} data-testid="position-filter-scroll" aria-label={t("positions.filterByType")}>
+      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} data-testid="position-filter-scroll" aria-label={t("positions.filterByType")} onReset={state.canReset ? state.resetFilters : undefined}>
         <NewlyAddedFilterButton
           value={state.addedSince}
           onValueChange={state.setAddedSince}

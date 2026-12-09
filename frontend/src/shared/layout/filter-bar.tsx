@@ -1,14 +1,22 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { RotateCcw } from "lucide-react";
 import { useHorizontalScrollFade } from "@/shared/hooks/useHorizontalScrollFade";
+import { Button } from "@/shared/ui/button";
 import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 
 interface FilterBarProps {
   children: ReactNode;
   refreshKey?: unknown;
-  /** Changes only when a search or filter is applied, never when results refresh. */
+  /** Changes only when the reader applies a search or filter, never when results refresh. */
   appliedQueryKey?: string;
   disabled?: boolean;
+  /**
+   * Given while the page's search or filters differ from its defaults: a reset
+   * button then sits pinned over the row's end and starts them over.
+   */
+  onReset?: () => void;
   "aria-label"?: string;
   "data-testid"?: string;
 }
@@ -51,8 +59,33 @@ const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-/** One scrolling filter row: every control, dropdowns included, scrolls with the rest and nothing is pinned. */
-export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, ...props }: FilterBarProps) {
+/** How wide the pinned reset button is, kept current as its label or font changes; 0 while it is not shown. */
+function useResetWidth(shown: boolean) {
+  const resetRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  // Measured before paint, so the row's end room and fade arrive with the button.
+  useLayoutEffect(() => {
+    const reset = resetRef.current;
+    if (!shown || !reset) return;
+    const measure = () => setWidth(reset.offsetWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(reset);
+    return () => observer.disconnect();
+  }, [shown]);
+  return { resetRef, resetWidth: shown ? width : 0 };
+}
+
+/**
+ * One scrolling filter row: every control, dropdowns included, scrolls with
+ * the rest. The one thing pinned is the reset button, over the row's end while
+ * the filters differ from the defaults: the chips fade out just before it and
+ * scroll under it, and the row ends with room for it, so scrolled to the end
+ * the last chip shows in full beside it.
+ */
+export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, ...props }: FilterBarProps) {
+  const { t } = useTranslation();
   const barRef = useRef<HTMLFieldSetElement>(null);
   const previousQueryKey = useRef(appliedQueryKey);
   useEffect(() => {
@@ -65,13 +98,15 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
   const unavailable = disabled || !hydrated;
   const { scrollRef, scrollEndRef, showScrollFade, syncScrollFade,
     syncScrollFadeAfterWheel, dragScrollProps } = useHorizontalScrollFade({ refreshKey });
+  const { resetRef, resetWidth } = useResetWidth(Boolean(onReset));
   return (
     <fieldset ref={barRef} data-skeleton-key="filter-bar" data-activation="click" disabled={unavailable} aria-busy={unavailable} className="min-w-0 border-0 p-0 disabled:pointer-events-none">
       {/* Clips sideways only: a row stretched past an end by a drag slides under its own edges. */}
-      <div className="relative min-w-0 overflow-x-clip">
+      <div className="relative min-w-0 overflow-x-clip" style={{ "--filter-bar-reset": `${resetWidth}px` } as CSSProperties}>
         <HorizontalScrollFade
           ref={scrollRef}
           visible={showScrollFade}
+          coveredEnd={resetWidth}
           {...dragScrollProps}
           {...props}
           role="group"
@@ -81,8 +116,18 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
           className="no-visible-scrollbar flex min-w-0 cursor-grab flex-nowrap items-center gap-2 overflow-x-auto pb-1 active:cursor-grabbing"
         >
           {children}
-          <span ref={scrollEndRef} aria-hidden="true" className="h-px w-px shrink-0" />
+          {/* The row's end: as wide as the reset button over it, so the last chip scrolls clear of it. */}
+          <span ref={scrollEndRef} aria-hidden="true" className="h-px w-(--filter-bar-reset) min-w-px shrink-0" />
         </HorizontalScrollFade>
+        {onReset ? (
+          <div ref={resetRef} className="absolute end-0 top-0 bottom-1 flex items-center animate-in fade-in-0 zoom-in-(--motion-enter-scale) duration-(--motion-base) ease-out motion-reduce:animate-none">
+            {/* A chip-sized control: the hit area gives it a fingertip's 44px on touch screens. */}
+            <Button activation="click" variant="outline" size="sm" className="hit-area" aria-label={t("filters.resetFilters")} onClick={onReset}>
+              <RotateCcw aria-hidden="true" />
+              {t("filters.reset")}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </fieldset>
   );

@@ -160,6 +160,8 @@
   },
   "filters": {
     "filtersHeader": "Filtros",
+    "reset": "Borrar",
+    "resetFilters": "Borrar filtros",
     "date": "Fecha",
     "startsFrom": "A partir de",
     "startDate": "Fecha de inicio",

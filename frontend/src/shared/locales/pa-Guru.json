@@ -157,6 +157,8 @@
   },
   "filters": {
     "filtersHeader": "ਫਿਲਟਰ",
+    "reset": "ਰੀਸੈੱਟ",
+    "resetFilters": "ਫਿਲਟਰ ਰੀਸੈੱਟ ਕਰੋ",
     "date": "ਮਿਤੀ",
     "startsFrom": "ਤੋਂ ਸ਼ੁਰੂ",
     "startDate": "ਸ਼ੁਰੂਆਤੀ ਮਿਤੀ",

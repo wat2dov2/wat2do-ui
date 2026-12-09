@@ -89,7 +89,8 @@ export function useHorizontalScrollFade<T extends HTMLElement = HTMLDivElement>(
     if (!scrollEl) return;
 
     const overflowDistance = scrollEl.scrollWidth - scrollEl.clientWidth;
-    const distanceFromEnd = overflowDistance - scrollEl.scrollLeft;
+    // A right-to-left row scrolls toward its end with a negative scrollLeft.
+    const distanceFromEnd = overflowDistance - Math.abs(scrollEl.scrollLeft);
 
     setShowScrollFade(
       overflowDistance > endTolerancePx && distanceFromEnd > endTolerancePx,

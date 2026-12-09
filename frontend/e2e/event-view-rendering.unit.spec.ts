@@ -637,8 +637,11 @@ test("applied queries bring the results into view at the pinned header, never th
       if (id === "react") return {
         useRef: (initial: unknown) => refs[refIndex++] ??= { current: initial },
         useEffect: (callback: () => void) => { effect = callback; },
+        useLayoutEffect: () => {},
+        useState: (initial: unknown) => [initial, () => {}],
         useSyncExternalStore: () => true,
       };
+      if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key }) };
       if (id === "@/shared/hooks/useHorizontalScrollFade") return { useHorizontalScrollFade: () => ({}) };
       if (id === "@/shared/constants/ui") return { MAIN_CONTENT_SCROLL_ROOT_SELECTOR: ".main-content-grid" };
       if (id === "react/jsx-runtime") return { jsx: () => null, jsxs: () => null };

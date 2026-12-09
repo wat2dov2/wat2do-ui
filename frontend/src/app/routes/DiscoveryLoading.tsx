@@ -23,6 +23,8 @@ import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
+import { useKeptFilters } from "@/shared/store/keptFilters";
 import type { Event } from "@/shared/types";
 
 const ignore = () => {};
@@ -33,12 +35,14 @@ const NO_IDS: number[] = [];
  * Route fallbacks render each list page's own header and its own loading grid,
  * so the page that replaces them keeps every box in place. Controls start at
  * the values the page itself starts with (the search and filters the reader
- * left, kept in their stores), and no feed request is made here.
+ * left, kept in their stores and put back here as on the page), and no feed
+ * request is made here.
  */
 
 function EventsLoading() {
   const { t, i18n } = useTranslation();
   const school = useRequestSchool();
+  useKeptFilters(useSearchStore, school);
   const { schoolBySlug } = useSchoolDirectory();
   // Season chips are decided by the day, so the server's clock gives the same row the browser's will.
   const [renderedAtMs] = useState(() => Date.now());
@@ -91,11 +95,14 @@ function EventsLoading() {
 
 function ClubsLoading() {
   const { club_categories: allCategories } = useAppConstants();
+  useKeptFilters(useClubFiltersStore, useRequestSchool());
   const { searchQuery, filters } = useClubFiltersStore(useShallow(({ searchQuery, filters }) => ({ searchQuery, filters })));
+  const canReset = useClubFiltersStore(directoryFiltersChanged);
   const state: ClubsHeaderState = {
     ...filters, appliedQueryKey: "", setAddedSince: ignore, clearNew: ignore,
     searchQuery, setSearchQuery: ignore, submitSearch: ignore, clearSearch: ignore,
     setMinEvents: ignore, toggleCategory: ignore, allCategories, setActiveTab: ignore,
+    canReset, resetFilters: ignore,
   };
   return (
     <>
@@ -106,10 +113,12 @@ function ClubsLoading() {
 }
 
 function PositionsLoading() {
+  useKeptFilters(usePositionFiltersStore, useRequestSchool());
   const { searchQuery, filters } = usePositionFiltersStore(useShallow(({ searchQuery, filters }) => ({ searchQuery, filters })));
+  const canReset = usePositionFiltersStore(directoryFiltersChanged);
   const state: PositionsHeaderState = {
     ...filters, appliedQueryKey: "", searchQuery, setSearchQuery: ignore, submitSearch: ignore, clearSearch: ignore,
-    setPositionType: ignore, setAddedSince: ignore, clearNew: ignore,
+    setPositionType: ignore, setAddedSince: ignore, clearNew: ignore, canReset, resetFilters: ignore,
   };
   return (
     <>

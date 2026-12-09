@@ -88,7 +88,7 @@ export function EventsPageHeader({
         onSearchChange={filters.setSearchQuery}
         onSearchClear={() => filters.setSearchQuery("")}
       />
-      <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll">
+      <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
         <EventViewSelect value={view} onChange={onViewChange} />
         {quickFilters.map(config => {
           switch (config.id) {

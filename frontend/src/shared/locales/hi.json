@@ -157,6 +157,8 @@
   },
   "filters": {
     "filtersHeader": "फ़िल्टर",
+    "reset": "रीसेट",
+    "resetFilters": "फ़िल्टर रीसेट करें",
     "date": "तारीख",
     "startsFrom": "से शुरू",
     "startDate": "शुरू होने की तारीख",

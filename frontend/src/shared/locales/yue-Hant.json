@@ -154,6 +154,8 @@
   },
   "filters": {
     "filtersHeader": "篩選器",
+    "reset": "重設",
+    "resetFilters": "重設篩選",
     "date": "日期",
     "startsFrom": "由幾時開始",
     "startDate": "開始日期",

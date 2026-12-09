@@ -163,6 +163,8 @@
   },
   "filters": {
     "filtersHeader": "Фильтры",
+    "reset": "Сбросить",
+    "resetFilters": "Сбросить фильтры",
     "date": "Дата",
     "startsFrom": "Начиная с",
     "startDate": "Дата начала",

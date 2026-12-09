@@ -6,6 +6,8 @@ import { ClubsPage as ClubsPageContent } from "@/features/clubs/pages/ClubsPage"
 import { getSchoolShareImage } from "@/features/events/api/eventFeed.server";
 import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
+import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
+import { KeptFiltersScript } from "@/app/kept-filters-script";
 
 const loadInitialDirectory = cache(async (
   school: string,
@@ -39,9 +41,12 @@ export default async function ClubsPage() {
   const initialDirectory = await loadInitialDirectory(school);
 
   return (
-    <ClubsPageContent
-      initialDirectory={initialDirectory}
-      initialSchool={school}
-    />
+    <>
+      <KeptFiltersScript storageKey={STORAGE_KEYS.CLUB_FILTERS} school={school} />
+      <ClubsPageContent
+        initialDirectory={initialDirectory}
+        initialSchool={school}
+      />
+    </>
   );
 }

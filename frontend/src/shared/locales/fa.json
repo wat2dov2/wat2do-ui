@@ -157,6 +157,8 @@
   },
   "filters": {
     "filtersHeader": "فیلترها",
+    "reset": "بازنشانی",
+    "resetFilters": "بازنشانی فیلترها",
     "date": "تاریخ",
     "startsFrom": "از",
     "startDate": "تاریخ شروع",

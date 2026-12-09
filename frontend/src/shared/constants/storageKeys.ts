@@ -5,10 +5,12 @@
  * to audit what the app persists on the device.
  *
  * Allowed per AGENTS.md localStorage policy:
- *   theme, userEmail, userProfile, i18n-language, and
+ *   theme, userEmail, userProfile, i18n-language,
  *   the action a signed-out visitor asked for while it waits on their sign-in
  *   (Tony, 2026-12-08: an emailed sign-in link opens a new tab, which must
- *   carry it out too; it expires within the half hour)
+ *   carry it out too; it expires within the half hour), and
+ *   the events, clubs and positions pages' search and filters, per school
+ *   (Tony, 2026-12-09: filters persist by default, until reset or sign-out)
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
  * never opens again by itself, on any school's subdomain).
@@ -27,6 +29,10 @@ export const STORAGE_KEYS = {
   SIGNUP_PROMPT_DISMISSED: "wat2do_signup_dismissed",
   // What a signed-out visitor asked for (Save, Notify me...), until they sign in.
   PENDING_ACCOUNT_ACTION: "wat2do:pending-account-action",
+  // Each list page's search and filters as the reader left them, one copy per school (keptFilters).
+  EVENT_FILTERS: "wat2do:event-filters",
+  CLUB_FILTERS: "wat2do:club-filters",
+  POSITION_FILTERS: "wat2do:position-filters",
 
   // Session (sessionStorage, not localStorage)
   SESSION_ID: "wat2do_session_id",

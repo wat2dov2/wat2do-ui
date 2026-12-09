@@ -6,6 +6,8 @@ import type { PaginatedPositionsResponse } from "@/features/positions/api/positi
 import { PositionsPage as PositionsPageContent } from "@/features/positions/pages/PositionsPage";
 import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
+import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
+import { KeptFiltersScript } from "@/app/kept-filters-script";
 
 const loadPositions = cache(async (
   school: string,
@@ -39,9 +41,12 @@ export default async function PositionsPage() {
   const initialDirectory = await loadPositions(school);
 
   return (
-    <PositionsPageContent
-      initialDirectory={initialDirectory}
-      initialSchool={school}
-    />
+    <>
+      <KeptFiltersScript storageKey={STORAGE_KEYS.POSITION_FILTERS} school={school} />
+      <PositionsPageContent
+        initialDirectory={initialDirectory}
+        initialSchool={school}
+      />
+    </>
   );
 }

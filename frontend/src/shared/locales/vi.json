@@ -154,6 +154,8 @@
   },
   "filters": {
     "filtersHeader": "Bộ lọc",
+    "reset": "Đặt lại",
+    "resetFilters": "Đặt lại bộ lọc",
     "date": "Ngày",
     "startsFrom": "Bắt đầu từ",
     "startDate": "Ngày bắt đầu",
