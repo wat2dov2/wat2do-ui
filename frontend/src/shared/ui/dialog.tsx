@@ -82,11 +82,14 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closesOnlyFromCloseButton = false,
   size,
   variant = "surface",
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  /** Only the close button closes it: a press outside and Escape do nothing. */
+  closesOnlyFromCloseButton?: boolean
   size?: DialogSize
   variant?: DialogVariant
 }) {
@@ -126,12 +129,17 @@ function DialogContent({
           className
         )}
         onPointerDownOutside={(e) => {
-          if (isNestedPortalTarget(e.target)) {
+          if (closesOnlyFromCloseButton || isNestedPortalTarget(e.target)) {
             e.preventDefault();
           }
         }}
         onInteractOutside={(e) => {
-          if (isNestedPortalTarget(e.target)) {
+          if (closesOnlyFromCloseButton || isNestedPortalTarget(e.target)) {
+            e.preventDefault();
+          }
+        }}
+        onEscapeKeyDown={(e) => {
+          if (closesOnlyFromCloseButton) {
             e.preventDefault();
           }
         }}

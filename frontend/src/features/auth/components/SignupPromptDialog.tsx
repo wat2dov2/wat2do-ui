@@ -72,8 +72,8 @@ interface SignupPromptDialogProps {
 /**
  * The dismissible sign-up popup: what an account opens at the school, its
  * posters and how many events and positions it has, over the sign-in card.
- * The close button, Escape and a press outside dismiss it (no "Not now" button,
- * Tony 2026-12-02). It
+ * Only its close button dismisses it (Tony 2026-12-09: a press outside or
+ * Escape no longer does; no "Not now" button, Tony 2026-12-02). It
  * waits for those feeds (cached by the page in most cases) so it never changes
  * size once open.
  */
@@ -110,7 +110,7 @@ export function SignupPromptDialog({ onSettled }: SignupPromptDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onSettled(false)}>
-      <DialogContent variant="card" size="md" aria-describedby={undefined}>
+      <DialogContent variant="card" size="md" closesOnlyFromCloseButton aria-describedby={undefined}>
         <DialogTitle className="sr-only">{heading}</DialogTitle>
         <AuthCard heading={heading} description={t("auth.signupPrompt.description")} media={media}>
           <GoogleSignInButton onSignedIn={signedIn} />
