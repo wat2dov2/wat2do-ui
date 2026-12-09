@@ -192,4 +192,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("yorku", [
     "Stong Residence", "Stong 101", "Second Student Center, Room 344", "Ross S202", "Scott Religious Centre Room 209", "Founders Assembly Hall (FC 152)", "York University",
   ])).toEqual({ SR: [1], SC: [2], SSC: [3], "ross-building": [4], CSQ: [5], FC: [6] });
+  // "King St N" is a street, not the Science Building (N); "MC 4020" is UW's Math & Computer, not Macdonald House (MC).
+  expect(placedAt("wlu", [
+    "Kentucky Bourbon & BBQ, 103 King St N, Waterloo", "Room N1059", "MC 4020", "The Turret", "Peters P-327", "Maureen Forrester Recital Hall",
+  ])).toEqual({ N: [2], FN: [4], P: [5], M: [6] });
 });
