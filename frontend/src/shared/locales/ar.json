@@ -226,16 +226,7 @@
     "selectAllMatches_two": "اختر النتيجتين ({{count}})",
     "selectAllMatches_few": "اختر كل النتائج الـ{{count}}",
     "selectAllMatches_many": "اختر كل النتائج الـ{{count}}",
-    "selectAllMatches_other": "اختر كل النتائج الـ{{count}}",
-    "savedFilters": {
-      "savePrompt": "حفظ هذه الفلاتر؟",
-      "updatePrompt": "هل تحدّث فلاترك المحفوظة؟",
-      "update": "تحديث",
-      "clear": "امسح المحفوظة",
-      "saved": "تم حفظ الفلاتر",
-      "cleared": "تم مسح الفلاتر المحفوظة",
-      "failed": "تعذّر تحديث فلاترك المحفوظة. حاول مرة أخرى."
-    }
+    "selectAllMatches_other": "اختر كل النتائج الـ{{count}}"
   },
   "commands": {
     "commands": "الأوامر",

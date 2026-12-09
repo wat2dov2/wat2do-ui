@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} مقامات",
     "selectAllMatches": "{{count}} نتیجہ منتخب کریں",
     "selectAllMatches_one": "{{count}} نتیجہ منتخب کریں",
-    "selectAllMatches_other": "تمام {{count}} نتائج منتخب کریں",
-    "savedFilters": {
-      "savePrompt": "یہ فلٹرز محفوظ کریں؟",
-      "updatePrompt": "کیا اپنے محفوظ فلٹرز اپ ڈیٹ کریں؟",
-      "update": "اپ ڈیٹ کریں",
-      "clear": "محفوظ فلٹرز صاف کریں",
-      "saved": "فلٹرز محفوظ ہو گئے",
-      "cleared": "محفوظ فلٹرز صاف ہو گئے",
-      "failed": "آپ کے محفوظ فلٹرز اپ ڈیٹ نہیں ہو سکے۔ دوبارہ کوشش کریں۔"
-    }
+    "selectAllMatches_other": "تمام {{count}} نتائج منتخب کریں"
   },
   "commands": {
     "commands": "کمانڈز",

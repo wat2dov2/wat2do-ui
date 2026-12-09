@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} जगहें",
     "selectAllMatches": "{{count}} नतीजा चुनें",
     "selectAllMatches_one": "{{count}} नतीजा चुनें",
-    "selectAllMatches_other": "सभी {{count}} नतीजे चुनें",
-    "savedFilters": {
-      "savePrompt": "ये फ़िल्टर सेव करें?",
-      "updatePrompt": "क्या अपने सेव किए फ़िल्टर अपडेट करें?",
-      "update": "अपडेट करें",
-      "clear": "सेव किए हटाएँ",
-      "saved": "फ़िल्टर सेव हो गए",
-      "cleared": "सेव किए फ़िल्टर हटा दिए गए",
-      "failed": "आपके सेव किए फ़िल्टर अपडेट नहीं हो सके। फिर से कोशिश करें।"
-    }
+    "selectAllMatches_other": "सभी {{count}} नतीजे चुनें"
   },
   "commands": {
     "commands": "कमांड",

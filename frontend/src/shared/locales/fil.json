@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} na lugar",
     "selectAllMatches": "Piliin ang {{count}} resulta",
     "selectAllMatches_one": "Piliin ang {{count}} resulta",
-    "selectAllMatches_other": "Piliin lahat ng {{count}} resulta",
-    "savedFilters": {
-      "savePrompt": "I-save ang mga filter na ito?",
-      "updatePrompt": "I-update ang mga naka-save mong filter?",
-      "update": "I-update",
-      "clear": "I-clear ang naka-save",
-      "saved": "Na-save ang mga filter",
-      "cleared": "Na-clear ang naka-save na filter",
-      "failed": "Hindi ma-update ang mga naka-save mong filter. Subukan ulit."
-    }
+    "selectAllMatches_other": "Piliin lahat ng {{count}} resulta"
   },
   "commands": {
     "commands": "Mga Utos",

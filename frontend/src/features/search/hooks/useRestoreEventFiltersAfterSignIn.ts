@@ -6,8 +6,7 @@ import { isEventBrowseView } from "@/shared/constants/eventFilters";
 /**
  * The events page's filters and view go with an action asked on it (Save,
  * Notify me), and come back with the visitor once they have signed in to
- * finish it, as the reader's own choice, so an account's saved set never
- * replaces them.
+ * finish it, as the reader's own choice.
  */
 export function useRestoreEventFiltersAfterSignIn() {
   useRestoreAfterSignIn(

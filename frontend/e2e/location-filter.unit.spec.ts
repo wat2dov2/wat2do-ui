@@ -7,7 +7,6 @@ import {
   filterEvents,
   locationKey,
   matchesLocationSearch,
-  migrateLocationChoices,
 } from "../src/features/search/api/searchService";
 import { buildingResolver, registerBuildingTable } from "../src/shared/lib/campusBuildings";
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
@@ -151,7 +150,3 @@ test("All picks every place; unpicking one keeps the others, and picking them al
   expect(chooseLocations([MC], [MC], false, options)).toEqual([]);
 });
 
-test("places saved before the filter offered buildings are their building now; other places stay as saved", () => {
-  expect(migrateLocationChoices(["MC 2034", "Café Nero", "MC 2018", MC], "uwaterloo")).toEqual([MC, "Café Nero"]);
-  expect(migrateLocationChoices(["ML 354"], "testu")).toEqual(["ML 354"]);
-});

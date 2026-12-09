@@ -201,16 +201,7 @@
     "locationCount": "{{count}} 个地点",
     "locationCount_other": "{{count}} 个地点",
     "selectAllMatches": "选择全部 {{count}} 个结果",
-    "selectAllMatches_other": "选择全部 {{count}} 个结果",
-    "savedFilters": {
-      "savePrompt": "保存这些筛选？",
-      "updatePrompt": "更新你保存的筛选？",
-      "update": "更新",
-      "clear": "清除已保存",
-      "saved": "筛选已保存",
-      "cleared": "已清除保存的筛选",
-      "failed": "无法更新你保存的筛选，请重试。"
-    }
+    "selectAllMatches_other": "选择全部 {{count}} 个结果"
   },
   "commands": {
     "commands": "命令",

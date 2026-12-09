@@ -206,16 +206,7 @@
     "locationCount_other": "{{count}} Orte",
     "selectAllMatches": "{{count}} Treffer auswählen",
     "selectAllMatches_one": "{{count}} Treffer auswählen",
-    "selectAllMatches_other": "Alle {{count}} Treffer auswählen",
-    "savedFilters": {
-      "savePrompt": "Diese Filter speichern?",
-      "updatePrompt": "Deine gespeicherten Filter aktualisieren?",
-      "update": "Aktualisieren",
-      "clear": "Gespeicherte löschen",
-      "saved": "Filter gespeichert",
-      "cleared": "Gespeicherte Filter gelöscht",
-      "failed": "Deine Filter konnten nicht aktualisiert werden. Versuch es noch einmal."
-    }
+    "selectAllMatches_other": "Alle {{count}} Treffer auswählen"
   },
   "commands": {
     "commands": "Befehle",
