@@ -50,11 +50,11 @@ export function FloatingBar({ children, className, "data-testid": testId, reserv
         size="sm"
         className={cn(
           // A compact bar is only as wide as its words and buttons.
-          compact ? "pointer-events-auto w-auto min-w-64 max-w-full bg-surface-elevated shadow-sm" : "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
+          compact ? "pointer-events-auto w-auto max-w-full bg-surface-elevated shadow-sm" : "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
           // On a phone the words take the whole width and the buttons sit under them, at the end,
           // unless the bar is compact: then everything stays on one short row.
           compact
-            ? "w-auto flex-wrap justify-center gap-2 py-2.5 text-center *:data-[slot=item-content]:basis-full *:data-[slot=item-content]:items-center *:data-[slot=item-actions]:mx-auto"
+            ? "w-auto flex-col flex-nowrap items-center gap-1.5 px-4 py-2 text-center *:data-[slot=item-content]:flex-none *:data-[slot=item-content]:items-center"
             : "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
           "animate-in fade-in-0 slide-in-from-bottom-4 duration-(--motion-slow)",
           className,
