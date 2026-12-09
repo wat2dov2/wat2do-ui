@@ -49,7 +49,8 @@ export function FloatingBar({ children, className, "data-testid": testId, reserv
         variant="outline"
         size="sm"
         className={cn(
-          "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
+          // A compact bar is only as wide as its words and buttons.
+          compact ? "pointer-events-auto w-auto max-w-full bg-surface-elevated shadow-sm" : "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
           // On a phone the words take the whole width and the buttons sit under them, at the end,
           // unless the bar is compact: then everything stays on one short row.
           compact
