@@ -1,0 +1,2173 @@
+[
+ {
+  "id": "BRCE",
+  "name": "Brock Commons East - Tallwood House",
+  "code": "BRCE",
+  "aliases": [
+   "BRCE",
+   "Tallwood"
+  ]
+ },
+ {
+  "id": "SCWH",
+  "name": "South Campus Warehouse",
+  "code": "SCWH",
+  "aliases": [
+   "SCWH"
+  ]
+ },
+ {
+  "id": "LMHH",
+  "name": "Lower Mall Header House",
+  "code": "LMHH",
+  "aliases": [
+   "LMHH"
+  ]
+ },
+ {
+  "id": "LMRS",
+  "name": "Lower Mall Research Station",
+  "code": "LMRS",
+  "aliases": [
+   "LMRS"
+  ]
+ },
+ {
+  "id": "SERC",
+  "name": "Staging Environmental Research Centre",
+  "code": "SERC",
+  "aliases": [
+   "SERC"
+  ]
+ },
+ {
+  "id": "USB",
+  "name": "University Services Building",
+  "code": "USB",
+  "aliases": [
+   "USB"
+  ]
+ },
+ {
+  "id": "BON2",
+  "name": "UBC Botanical Garden Nursery - Workshop",
+  "code": "BON2",
+  "aliases": [
+   "BON2"
+  ]
+ },
+ {
+  "id": "BON1",
+  "name": "UBC Botanical Garden Nursery - Greenhouses",
+  "code": "BON1",
+  "aliases": [
+   "BON1"
+  ]
+ },
+ {
+  "id": "BARN",
+  "name": "The Barn - Owl Child Care",
+  "code": "BARN",
+  "aliases": [
+   "BARN"
+  ]
+ },
+ {
+  "id": "MAR6",
+  "name": "Marine Drive Residence - 6",
+  "code": "MAR6",
+  "aliases": [
+   "MAR6"
+  ]
+ },
+ {
+  "id": "LGCY",
+  "name": "Legacy",
+  "code": "LGCY",
+  "aliases": [
+   "LGCY"
+  ]
+ },
+ {
+  "id": "PROM",
+  "name": "Promontory",
+  "code": "PROM",
+  "aliases": [
+   "PROM"
+  ]
+ },
+ {
+  "id": "NINE",
+  "name": "Nine on the Park",
+  "code": "NINE",
+  "aliases": [
+   "NINE"
+  ]
+ },
+ {
+  "id": "REFL",
+  "name": "Reflections",
+  "code": "REFL",
+  "aliases": [
+   "REFL"
+  ]
+ },
+ {
+  "id": "MOA",
+  "name": "Museum of Anthropology",
+  "code": "MOA",
+  "aliases": [
+   "MOA"
+  ]
+ },
+ {
+  "id": "SOMS",
+  "name": "Somerset",
+  "code": "SOMS",
+  "aliases": [
+   "SOMS"
+  ]
+ },
+ {
+  "id": "HAWT",
+  "name": "Hawthorn Green",
+  "code": "HAWT",
+  "aliases": [
+   "HAWT"
+  ]
+ },
+ {
+  "id": "CLEM",
+  "name": "Clement's Green",
+  "code": "CLEM",
+  "aliases": [
+   "CLEM"
+  ]
+ },
+ {
+  "id": "CCP",
+  "name": "Campus & Community Planning",
+  "code": "CCP",
+  "aliases": [
+   "CCP"
+  ]
+ },
+ {
+  "id": "CGPC",
+  "name": "Cecil Green Park Coach House",
+  "code": "CGPC",
+  "aliases": [
+   "CGPC"
+  ]
+ },
+ {
+  "id": "CGPH",
+  "name": "Cecil Green Park House",
+  "code": "CGPH",
+  "aliases": [
+   "CGPH"
+  ]
+ },
+ {
+  "id": "INTL",
+  "name": "International House",
+  "code": "INTL",
+  "aliases": [
+   "INTL"
+  ]
+ },
+ {
+  "id": "BOT6",
+  "name": "UBC Botanical Garden - Workshop (Trailer)",
+  "code": "BOT6",
+  "aliases": [
+   "BOT6"
+  ]
+ },
+ {
+  "id": "BOT8",
+  "name": "UBC Botanical Garden - Alpine Garden Greenhouse",
+  "code": "BOT8",
+  "aliases": [
+   "BOT8"
+  ]
+ },
+ {
+  "id": "GRN7",
+  "name": "Green College - D Graham House",
+  "code": "GRN7",
+  "aliases": [
+   "GRN7"
+  ]
+ },
+ {
+  "id": "LOGN",
+  "name": "Logan Lane",
+  "code": "LOGN",
+  "aliases": [
+   "LOGN"
+  ]
+ },
+ {
+  "id": "FRM3",
+  "name": "UBC Farm - Children's Greenhouse",
+  "code": "FRM3",
+  "aliases": [
+   "FRM3"
+  ]
+ },
+ {
+  "id": "BRDF",
+  "name": "Bioenergy Research and Demonstration Facility",
+  "code": "BRDF",
+  "aliases": [
+   "BRDF"
+  ]
+ },
+ {
+  "id": "PAPC",
+  "name": "Pulp and Paper Centre",
+  "code": "PAPC",
+  "aliases": [
+   "PAPC"
+  ]
+ },
+ {
+  "id": "JOUR",
+  "name": "Journey",
+  "code": "JOUR",
+  "aliases": [
+   "JOUR"
+  ]
+ },
+ {
+  "id": "GRN2",
+  "name": "Green College - Kitchen/Laundry",
+  "code": "GRN2",
+  "aliases": [
+   "GRN2"
+  ]
+ },
+ {
+  "id": "GRN6",
+  "name": "Green College - D Coach House",
+  "code": "GRN6",
+  "aliases": [
+   "GRN6"
+  ]
+ },
+ {
+  "id": "GRN8",
+  "name": "Green College - D Commons",
+  "code": "GRN8",
+  "aliases": [
+   "GRN8"
+  ]
+ },
+ {
+  "id": "WMAX",
+  "name": "West Mall Annex",
+  "code": "WMAX",
+  "aliases": [
+   "WMAX"
+  ]
+ },
+ {
+  "id": "WDL",
+  "name": "Wood Fluid and Thermal Treatments Laboratory",
+  "code": "WDL",
+  "aliases": [
+   "WDL"
+  ]
+ },
+ {
+  "id": "BUTO",
+  "name": "Buchanan Tower",
+  "code": "BUTO",
+  "aliases": [
+   "BUTO",
+   "Buchanan Tower"
+  ]
+ },
+ {
+  "id": "HORT",
+  "name": "Horticulture Building",
+  "code": "HORT",
+  "aliases": [
+   "HORT"
+  ]
+ },
+ {
+  "id": "STAO",
+  "name": "Sing Tao Building",
+  "code": "STAO",
+  "aliases": [
+   "STAO"
+  ]
+ },
+ {
+  "id": "PARC",
+  "name": "Library PARC@UBC",
+  "code": "PARC",
+  "aliases": [
+   "PARC"
+  ]
+ },
+ {
+  "id": "MCDN",
+  "name": "JB Macdonald Building",
+  "code": "MCDN",
+  "aliases": [
+   "MCDN"
+  ]
+ },
+ {
+  "id": "CSCA",
+  "name": "Cascara House",
+  "code": "CSCA",
+  "aliases": [
+   "CSCA"
+  ]
+ },
+ {
+  "id": "VNR07",
+  "name": "Place Vanier Residence - Margaret Mackenzie House",
+  "code": "VNR07",
+  "aliases": [
+   "VNR07"
+  ]
+ },
+ {
+  "id": "VNR09",
+  "name": "Place Vanier Residence - Phyllis Ross House",
+  "code": "VNR09",
+  "aliases": [
+   "VNR09"
+  ]
+ },
+ {
+  "id": "VNR01",
+  "name": "Place Vanier Residence - Aldyen Hamber House",
+  "code": "VNR01",
+  "aliases": [
+   "VNR01"
+  ]
+ },
+ {
+  "id": "VNR04",
+  "name": "Place Vanier Residence - Dorothy Mawdsley House",
+  "code": "VNR04",
+  "aliases": [
+   "VNR04"
+  ]
+ },
+ {
+  "id": "VNR06",
+  "name": "Place Vanier Residence - Korea House",
+  "code": "VNR06",
+  "aliases": [
+   "VNR06"
+  ]
+ },
+ {
+  "id": "VNR12",
+  "name": "Place Vanier Residence - Tec De Monterrey House",
+  "code": "VNR12",
+  "aliases": [
+   "VNR12"
+  ]
+ },
+ {
+  "id": "VNR02",
+  "name": "Place Vanier Residence - Cariboo House",
+  "code": "VNR02",
+  "aliases": [
+   "VNR02"
+  ]
+ },
+ {
+  "id": "LAX",
+  "name": "Landscape Architecture Annex",
+  "code": "LAX",
+  "aliases": [
+   "LAX"
+  ]
+ },
+ {
+  "id": "VNR05",
+  "name": "Place Vanier Residence - Kootenay House",
+  "code": "VNR05",
+  "aliases": [
+   "VNR05"
+  ]
+ },
+ {
+  "id": "VNR10",
+  "name": "Place Vanier Residence - Robson House",
+  "code": "VNR10",
+  "aliases": [
+   "VNR10"
+  ]
+ },
+ {
+  "id": "DPAV",
+  "name": "UBC Hospital - Detwiller Pavilion",
+  "code": "DPAV",
+  "aliases": [
+   "DPAV"
+  ]
+ },
+ {
+  "id": "KPAV",
+  "name": "UBC Hospital - Koerner Pavilion",
+  "code": "KPAV",
+  "aliases": [
+   "KPAV"
+  ]
+ },
+ {
+  "id": "TRAN",
+  "name": "UBC Exchange",
+  "code": "TRAN",
+  "aliases": [
+   "TRAN"
+  ]
+ },
+ {
+  "id": "TRF24",
+  "name": "TRIUMF - Trailer PP",
+  "code": "TRF24",
+  "aliases": [
+   "TRF24"
+  ]
+ },
+ {
+  "id": "YURT",
+  "name": "UBC Farm - Yurt",
+  "code": "YURT",
+  "aliases": [
+   "YURT"
+  ]
+ },
+ {
+  "id": "TRF22",
+  "name": "TRIUMF - Trailer LL",
+  "code": "TRF22",
+  "aliases": [
+   "TRF22"
+  ]
+ },
+ {
+  "id": "TRF21",
+  "name": "TRIUMF - Trailer HH & FF",
+  "code": "TRF21",
+  "aliases": [
+   "TRF21"
+  ]
+ },
+ {
+  "id": "TRF20",
+  "name": "TRIUMF - Trailer GG",
+  "code": "TRF20",
+  "aliases": [
+   "TRF20"
+  ]
+ },
+ {
+  "id": "EOS",
+  "name": "Earth and Ocean Sciences",
+  "code": "EOS",
+  "aliases": [
+   "EOS"
+  ]
+ },
+ {
+  "id": "CCM",
+  "name": "Centre for Comparative Medicine",
+  "code": "CCM",
+  "aliases": [
+   "CCM"
+  ]
+ },
+ {
+  "id": "CUNN",
+  "name": "George Cunningham Building",
+  "code": "CUNN",
+  "aliases": [
+   "CUNN"
+  ]
+ },
+ {
+  "id": "HEBB",
+  "name": "Hebb Building",
+  "code": "HEBB",
+  "aliases": [
+   "HEBB",
+   "Hebb Building"
+  ]
+ },
+ {
+  "id": "MCML",
+  "name": "HR MacMillan Building",
+  "code": "MCML",
+  "aliases": [
+   "MCML",
+   "Agora Cafe",
+   "MacMillan Building"
+  ]
+ },
+ {
+  "id": "TRF15",
+  "name": "TRIUMF - Plant Storage",
+  "code": "TRF15",
+  "aliases": [
+   "TRF15"
+  ]
+ },
+ {
+  "id": "TRF14",
+  "name": "TRIUMF - Offices, Laboratory & Workshops",
+  "code": "TRF14",
+  "aliases": [
+   "TRF14"
+  ]
+ },
+ {
+  "id": "TRF12",
+  "name": "TRIUMF - Machine Shop Materials",
+  "code": "TRF12",
+  "aliases": [
+   "TRF12"
+  ]
+ },
+ {
+  "id": "MINL",
+  "name": "Coal and Mineral Processing Laboratory",
+  "code": "MINL",
+  "aliases": [
+   "MINL"
+  ]
+ },
+ {
+  "id": "TRF10",
+  "name": "TRIUMF - ISAC 2",
+  "code": "TRF10",
+  "aliases": [
+   "TRF10"
+  ]
+ },
+ {
+  "id": "TRF09",
+  "name": "TRIUMF - ISAC 1",
+  "code": "TRF09",
+  "aliases": [
+   "TRF09"
+  ]
+ },
+ {
+  "id": "ICCS",
+  "name": "Institute for Computing Information and Cognitive Systems / Computer Science Building",
+  "code": "ICCS",
+  "aliases": [
+   "ICCS"
+  ]
+ },
+ {
+  "id": "FNH",
+  "name": "Food, Nutrition and Health Building",
+  "code": "FNH",
+  "aliases": [
+   "FNH"
+  ]
+ },
+ {
+  "id": "CSB",
+  "name": "Continuing Studies Building",
+  "code": "CSB",
+  "aliases": [
+   "CSB"
+  ]
+ },
+ {
+  "id": "BRC",
+  "name": "Biomedical Research Centre",
+  "code": "BRC",
+  "aliases": [
+   "BRC"
+  ]
+ },
+ {
+  "id": "TRF06",
+  "name": "TRIUMF - Equipment Marque",
+  "code": "TRF06",
+  "aliases": [
+   "TRF06"
+  ]
+ },
+ {
+  "id": "AERL",
+  "name": "AERL (Aquatic Ecosystems Research Laboratory)",
+  "code": "AERL",
+  "aliases": [
+   "AERL"
+  ]
+ },
+ {
+  "id": "GUNN",
+  "name": "Chan Gunn Pavilion",
+  "code": "GUNN",
+  "aliases": [
+   "GUNN"
+  ]
+ },
+ {
+  "id": "TRF04",
+  "name": "TRIUMF - Badge Room",
+  "code": "TRF04",
+  "aliases": [
+   "TRF04"
+  ]
+ },
+ {
+  "id": "MCLD",
+  "name": "Hector J. MacLeod Building",
+  "code": "MCLD",
+  "aliases": [
+   "MCLD",
+   "MacLeod Building"
+  ]
+ },
+ {
+  "id": "TRF01",
+  "name": "TRIUMF - ARIEL",
+  "code": "TRF01",
+  "aliases": [
+   "TRF01"
+  ]
+ },
+ {
+  "id": "TRF03",
+  "name": "TRIUMF - Accelerator Trailer",
+  "code": "TRF03",
+  "aliases": [
+   "TRF03"
+  ]
+ },
+ {
+  "id": "TRF05",
+  "name": "TRIUMF - Compressor Building",
+  "code": "TRF05",
+  "aliases": [
+   "TRF05"
+  ]
+ },
+ {
+  "id": "SPPH",
+  "name": "School of Population & Public Health",
+  "code": "SPPH",
+  "aliases": [
+   "SPPH"
+  ]
+ },
+ {
+  "id": "IRSC",
+  "name": "Indian Residential School History and Dialogue Centre (IRSHDC)",
+  "code": "IRSC",
+  "aliases": [
+   "IRSC"
+  ]
+ },
+ {
+  "id": "PHRM",
+  "name": "Pharmaceutical Sciences Building",
+  "code": "PHRM",
+  "aliases": [
+   "PHRM",
+   "Pharmaceutical Sciences"
+  ]
+ },
+ {
+  "id": "TRF02",
+  "name": "TRIUMF - Accelerator",
+  "code": "TRF02",
+  "aliases": [
+   "TRF02"
+  ]
+ },
+ {
+  "id": "MEDC",
+  "name": "Medical Sciences Block C",
+  "code": "MEDC",
+  "aliases": [
+   "MEDC"
+  ]
+ },
+ {
+  "id": "PPAV",
+  "name": "UBC Hospital - Purdy Pavilion",
+  "code": "PPAV",
+  "aliases": [
+   "PPAV"
+  ]
+ },
+ {
+  "id": "TEF3",
+  "name": "TEF (Technology Enterprise Facility) 3",
+  "code": "TEF3",
+  "aliases": [
+   "TEF3"
+  ]
+ },
+ {
+  "id": "GMCG",
+  "name": "Gerald McGavin Building",
+  "code": "GMCG",
+  "aliases": [
+   "GMCG"
+  ]
+ },
+ {
+  "id": "FRDM",
+  "name": "Friedman Building",
+  "code": "FRDM",
+  "aliases": [
+   "FRDM"
+  ]
+ },
+ {
+  "id": "CNTL",
+  "name": "Central",
+  "code": "CNTL",
+  "aliases": [
+   "CNTL"
+  ]
+ },
+ {
+  "id": "KENN",
+  "name": "Douglas T. Kenny Building",
+  "code": "KENN",
+  "aliases": [
+   "KENN"
+  ]
+ },
+ {
+  "id": "FOCL",
+  "name": "Focal",
+  "code": "FOCL",
+  "aliases": [
+   "FOCL"
+  ]
+ },
+ {
+  "id": "RIX",
+  "name": "Donald Rix Building",
+  "code": "RIX",
+  "aliases": [
+   "RIX"
+  ]
+ },
+ {
+  "id": "STRG",
+  "name": "David Strangway Building",
+  "code": "STRG",
+  "aliases": [
+   "STRG"
+  ]
+ },
+ {
+  "id": "LIU",
+  "name": "Liu Institute for Global Issues",
+  "code": "LIU",
+  "aliases": [
+   "LIU"
+  ]
+ },
+ {
+  "id": "MBOL",
+  "name": "Mary Bollert Hall",
+  "code": "MBOL",
+  "aliases": [
+   "MBOL"
+  ]
+ },
+ {
+  "id": "ANSO",
+  "name": "Anthropology and Sociology Building",
+  "code": "ANSO",
+  "aliases": [
+   "ANSO"
+  ]
+ },
+ {
+  "id": "TFPB",
+  "name": "Theatre-Film Production Building",
+  "code": "TFPB",
+  "aliases": [
+   "TFPB"
+  ]
+ },
+ {
+  "id": "ACEN",
+  "name": "Asian Centre",
+  "code": "ACEN",
+  "aliases": [
+   "ACEN",
+   "Asian Centre"
+  ]
+ },
+ {
+  "id": "WLIB",
+  "name": "Woodward Library",
+  "code": "WLIB",
+  "aliases": [
+   "WLIB",
+   "Woodward Library"
+  ]
+ },
+ {
+  "id": "WESB",
+  "name": "Wesbrook Building",
+  "code": "WESB",
+  "aliases": [
+   "WESB",
+   "Wesbrook Building"
+  ]
+ },
+ {
+  "id": "ENV6",
+  "name": "Environmental Services Facility - Solvent Storage Area",
+  "code": "ENV6",
+  "aliases": [
+   "ENV6"
+  ]
+ },
+ {
+  "id": "ENV3",
+  "name": "Environmental Services Facility - Natural Gas Station",
+  "code": "ENV3",
+  "aliases": [
+   "ENV3"
+  ]
+ },
+ {
+  "id": "ENV5",
+  "name": "Environmental Services Facility - PCB Equipment Storage",
+  "code": "ENV5",
+  "aliases": [
+   "ENV5"
+  ]
+ },
+ {
+  "id": "ENV1",
+  "name": "Environmental Services Facility - Lab",
+  "code": "ENV1",
+  "aliases": [
+   "ENV1"
+  ]
+ },
+ {
+  "id": "ENV4",
+  "name": "Environmental Services Facility - Office",
+  "code": "ENV4",
+  "aliases": [
+   "ENV4"
+  ]
+ },
+ {
+  "id": "AYOH",
+  "name": "AYO Smart Home",
+  "code": "AYOH",
+  "aliases": [
+   "AYOH"
+  ]
+ },
+ {
+  "id": "ORCH",
+  "name": "Orchard Commons - Vantage College, Bartlett/Braeburn House",
+  "code": "ORCH",
+  "aliases": [
+   "ORCH",
+   "Orchard Commons"
+  ]
+ },
+ {
+  "id": "NSDC",
+  "name": "National Soccer Development Centre",
+  "code": "NSDC",
+  "aliases": [
+   "NSDC"
+  ]
+ },
+ {
+  "id": "PLS2",
+  "name": "Plant Science Garage",
+  "code": "PLS2",
+  "aliases": [
+   "PLS2"
+  ]
+ },
+ {
+  "id": "MAR4",
+  "name": "Marine Drive Residence - 4",
+  "code": "MAR4",
+  "aliases": [
+   "MAR4"
+  ]
+ },
+ {
+  "id": "MAR5",
+  "name": "Marine Drive Residence - 5",
+  "code": "MAR5",
+  "aliases": [
+   "MAR5"
+  ]
+ },
+ {
+  "id": "MAR1",
+  "name": "Marine Drive Residence - 1 Simon Lee",
+  "code": "MAR1",
+  "aliases": [
+   "MAR1"
+  ]
+ },
+ {
+  "id": "IBLC",
+  "name": "Irving K. Barber Learning Centre",
+  "code": "IBLC",
+  "aliases": [
+   "IBLC",
+   "IKB",
+   "Irving K. Barber",
+   "Irving K Barber",
+   "IKBLC"
+  ]
+ },
+ {
+  "id": "GASG",
+  "name": "Gas Gun Facility",
+  "code": "GASG",
+  "aliases": [
+   "GASG"
+  ]
+ },
+ {
+  "id": "FNLH",
+  "name": "First Nations Longhouse",
+  "code": "FNLH",
+  "aliases": [
+   "FNLH"
+  ]
+ },
+ {
+  "id": "ANGU",
+  "name": "Henry Angus Building",
+  "code": "ANGU",
+  "aliases": [
+   "ANGU",
+   "Henry Angus"
+  ]
+ },
+ {
+  "id": "MGYM",
+  "name": "War Memorial Gymnasium",
+  "code": "MGYM",
+  "aliases": [
+   "MGYM",
+   "War Memorial Gym"
+  ]
+ },
+ {
+  "id": "TENN",
+  "name": "UBC Tennis Centre",
+  "code": "TENN",
+  "aliases": [
+   "TENN"
+  ]
+ },
+ {
+  "id": "ENV7",
+  "name": "Environmental Services Facility - Waste Processing & Storage",
+  "code": "ENV7",
+  "aliases": [
+   "ENV7"
+  ]
+ },
+ {
+  "id": "BOT4",
+  "name": "UBC Botanical Garden - Garden Pavilion",
+  "code": "BOT4",
+  "aliases": [
+   "BOT4"
+  ]
+ },
+ {
+  "id": "AZAL",
+  "name": "Azalea House",
+  "code": "AZAL",
+  "aliases": [
+   "AZAL"
+  ]
+ },
+ {
+  "id": "MAR2",
+  "name": "Marine Drive Residence - 2",
+  "code": "MAR2",
+  "aliases": [
+   "MAR2"
+  ]
+ },
+ {
+  "id": "BRCN",
+  "name": "Brock Commons North",
+  "code": "BRCN",
+  "aliases": [
+   "BRCN"
+  ]
+ },
+ {
+  "id": "TAMK",
+  "name": "Tamarack House",
+  "code": "TAMK",
+  "aliases": [
+   "TAMK"
+  ]
+ },
+ {
+  "id": "RUGC",
+  "name": "Gerald McGavin UBC Rugby Centre",
+  "code": "RUGC",
+  "aliases": [
+   "RUGC"
+  ]
+ },
+ {
+  "id": "SUMA",
+  "name": "Sumac House",
+  "code": "SUMA",
+  "aliases": [
+   "SUMA"
+  ]
+ },
+ {
+  "id": "RSCU",
+  "name": "Rodney Graham Millennial Time Machine",
+  "code": "RSCU",
+  "aliases": [
+   "RSCU"
+  ]
+ },
+ {
+  "id": "GEOG",
+  "name": "Geography Building",
+  "code": "GEOG",
+  "aliases": [
+   "GEOG",
+   "Geography Building"
+  ]
+ },
+ {
+  "id": "PLS1",
+  "name": "Plant Science Field Station",
+  "code": "PLS1",
+  "aliases": [
+   "PLS1"
+  ]
+ },
+ {
+  "id": "OBCC",
+  "name": "Old Barn Community Centre",
+  "code": "OBCC",
+  "aliases": [
+   "OBCC"
+  ]
+ },
+ {
+  "id": "PART",
+  "name": "Thunderbird Parkade",
+  "code": "PART",
+  "aliases": [
+   "PART"
+  ]
+ },
+ {
+  "id": "PARW",
+  "name": "West Parkade",
+  "code": "PARW",
+  "aliases": [
+   "PARW"
+  ]
+ },
+ {
+  "id": "BOT2",
+  "name": "UBC Botanical Garden - Admin/Campbell Building",
+  "code": "BOT2",
+  "aliases": [
+   "BOT2"
+  ]
+ },
+ {
+  "id": "BOT3",
+  "name": "UBC Botanical Garden - Reception Centre",
+  "code": "BOT3",
+  "aliases": [
+   "BOT3"
+  ]
+ },
+ {
+  "id": "OSB2",
+  "name": "Robert F. Osborne Centre - Unit 2",
+  "code": "OSB2",
+  "aliases": [
+   "OSB2"
+  ]
+ },
+ {
+  "id": "OSB1",
+  "name": "Robert F. Osborne Centre - Unit 1",
+  "code": "OSB1",
+  "aliases": [
+   "OSB1"
+  ]
+ },
+ {
+  "id": "RUGB",
+  "name": "Rugby Pavilion",
+  "code": "RUGB",
+  "aliases": [
+   "RUGB"
+  ]
+ },
+ {
+  "id": "THR4",
+  "name": "Thunderbird Residence - Coast",
+  "code": "THR4",
+  "aliases": [
+   "THR4"
+  ]
+ },
+ {
+  "id": "THR5",
+  "name": "Thunderbird Residence - Hazelton",
+  "code": "THR5",
+  "aliases": [
+   "THR5"
+  ]
+ },
+ {
+  "id": "THR2",
+  "name": "Thunderbird Residence - Monashee",
+  "code": "THR2",
+  "aliases": [
+   "THR2"
+  ]
+ },
+ {
+  "id": "GRN5",
+  "name": "Green College - B East",
+  "code": "GRN5",
+  "aliases": [
+   "GRN5"
+  ]
+ },
+ {
+  "id": "GRN9",
+  "name": "Green College - Guest House",
+  "code": "GRN9",
+  "aliases": [
+   "GRN9"
+  ]
+ },
+ {
+  "id": "GRN10",
+  "name": "Green College - Principal's Residence",
+  "code": "GRN10",
+  "aliases": [
+   "GRN10"
+  ]
+ },
+ {
+  "id": "THUN",
+  "name": "Doug Mitchell Thunderbird Sports Centre",
+  "code": "THUN",
+  "aliases": [
+   "THUN",
+   "Doug Mitchell",
+   "Thunderbird Arena",
+   "Thunderbird Sports Centre"
+  ]
+ },
+ {
+  "id": "GRN4",
+  "name": "Green College - Admin",
+  "code": "GRN4",
+  "aliases": [
+   "GRN4"
+  ]
+ },
+ {
+  "id": "STAD",
+  "name": "Thunderbird Stadium",
+  "code": "STAD",
+  "aliases": [
+   "STAD",
+   "Thunderbird Stadium"
+  ]
+ },
+ {
+  "id": "GRN1",
+  "name": "Green College - A North",
+  "code": "GRN1",
+  "aliases": [
+   "GRN1"
+  ]
+ },
+ {
+  "id": "VNR08",
+  "name": "Place Vanier Residence - Okanagan House",
+  "code": "VNR08",
+  "aliases": [
+   "VNR08"
+  ]
+ },
+ {
+  "id": "VNR13",
+  "name": "Place Vanier Residence - Tweedsmuir House",
+  "code": "VNR13",
+  "aliases": [
+   "VNR13"
+  ]
+ },
+ {
+  "id": "GRN3",
+  "name": "Green College - A South",
+  "code": "GRN3",
+  "aliases": [
+   "GRN3"
+  ]
+ },
+ {
+  "id": "CGSQ",
+  "name": "Cecil Green Squash Court",
+  "code": "CGSQ",
+  "aliases": [
+   "CGSQ"
+  ]
+ },
+ {
+  "id": "MCKH",
+  "name": "Norman MacKenzie House",
+  "code": "MCKH",
+  "aliases": [
+   "MCKH"
+  ]
+ },
+ {
+  "id": "FOOT",
+  "name": "UBC Football Academic Centre",
+  "code": "FOOT",
+  "aliases": [
+   "FOOT"
+  ]
+ },
+ {
+  "id": "RITS",
+  "name": "Ritsumeikan-UBC House",
+  "code": "RITS",
+  "aliases": [
+   "RITS"
+  ]
+ },
+ {
+  "id": "VNR11",
+  "name": "Place Vanier Residence - Sherwood Lett House",
+  "code": "VNR11",
+  "aliases": [
+   "VNR11"
+  ]
+ },
+ {
+  "id": "AXIS",
+  "name": "Axis",
+  "code": "AXIS",
+  "aliases": [
+   "AXIS"
+  ]
+ },
+ {
+  "id": "CLCK",
+  "name": "Ladner Clock Tower",
+  "code": "CLCK",
+  "aliases": [
+   "CLCK"
+  ]
+ },
+ {
+  "id": "UCEN",
+  "name": "Leon and Thea Koerner University Centre",
+  "code": "UCEN",
+  "aliases": [
+   "UCEN"
+  ]
+ },
+ {
+  "id": "BOOK",
+  "name": "UBC Bookstore / NCE",
+  "code": "BOOK",
+  "aliases": [
+   "BOOK"
+  ]
+ },
+ {
+  "id": "ARGW",
+  "name": "Argyll House West",
+  "code": "ARGW",
+  "aliases": [
+   "ARGW"
+  ]
+ },
+ {
+  "id": "STIR",
+  "name": "Stirling House",
+  "code": "STIR",
+  "aliases": [
+   "STIR"
+  ]
+ },
+ {
+  "id": "FSC",
+  "name": "Forest Sciences Centre",
+  "code": "FSC",
+  "aliases": [
+   "FSC",
+   "Forest Sciences Centre"
+  ]
+ },
+ {
+  "id": "FORW",
+  "name": "Frank Forward Building",
+  "code": "FORW",
+  "aliases": [
+   "FORW",
+   "Frank Forward"
+  ]
+ },
+ {
+  "id": "KAIS",
+  "name": "Fred Kaiser Building",
+  "code": "KAIS",
+  "aliases": [
+   "KAIS",
+   "Fred Kaiser",
+   "Kaiser"
+  ]
+ },
+ {
+  "id": "FRWO",
+  "name": "Frederic Wood Theatre",
+  "code": "FRWO",
+  "aliases": [
+   "FRWO",
+   "Frederic Wood Theatre"
+  ]
+ },
+ {
+  "id": "HENN",
+  "name": "Hennings Building",
+  "code": "HENN",
+  "aliases": [
+   "HENN",
+   "Hennings"
+  ]
+ },
+ {
+  "id": "LSC",
+  "name": "Life Sciences Centre",
+  "code": "LSC",
+  "aliases": [
+   "LSC"
+  ]
+ },
+ {
+  "id": "MSL",
+  "name": "Michael Smith Laboratories",
+  "code": "MSL",
+  "aliases": [
+   "MSL"
+  ]
+ },
+ {
+  "id": "LASR",
+  "name": "Frederic Lasserre Building",
+  "code": "LASR",
+  "aliases": [
+   "LASR",
+   "Lasserre"
+  ]
+ },
+ {
+  "id": "OAB",
+  "name": "Old Administration Building",
+  "code": "OAB",
+  "aliases": [
+   "OAB"
+  ]
+ },
+ {
+  "id": "EXCH",
+  "name": "Exchange Residence",
+  "code": "EXCH",
+  "aliases": [
+   "EXCH"
+  ]
+ },
+ {
+  "id": "MATX",
+  "name": "Mathematics Annex",
+  "code": "MATX",
+  "aliases": [
+   "MATX",
+   "Math Annex",
+   "Mathematics Annex"
+  ]
+ },
+ {
+  "id": "MATH",
+  "name": "Mathematics Building",
+  "code": "MATH",
+  "aliases": [
+   "MATH"
+  ]
+ },
+ {
+  "id": "BONR",
+  "name": "Building Operations Nursery",
+  "code": "BONR",
+  "aliases": [
+   "BONR"
+  ]
+ },
+ {
+  "id": "CEC",
+  "name": "Campus Energy Centre",
+  "code": "CEC",
+  "aliases": [
+   "CEC"
+  ]
+ },
+ {
+  "id": "COMP",
+  "name": "In-Vessel Composting Facility",
+  "code": "COMP",
+  "aliases": [
+   "COMP"
+  ]
+ },
+ {
+  "id": "ENV2",
+  "name": "Environmental Services Facility - Incinerator",
+  "code": "ENV2",
+  "aliases": [
+   "ENV2"
+  ]
+ },
+ {
+  "id": "VNRP",
+  "name": "Vanier Pump Station",
+  "code": "VNRP",
+  "aliases": [
+   "VNRP"
+  ]
+ },
+ {
+  "id": "BOSS",
+  "name": "Building Operations Storage Shed",
+  "code": "BOSS",
+  "aliases": [
+   "BOSS"
+  ]
+ },
+ {
+  "id": "ALSC",
+  "name": "Abdul Ladha Science Student Centre",
+  "code": "ALSC",
+  "aliases": [
+   "ALSC",
+   "Abdul Ladha",
+   "Ladha Science"
+  ]
+ },
+ {
+  "id": "CHOI",
+  "name": "C.K. Choi Building for the Institute of Asian Research",
+  "code": "CHOI",
+  "aliases": [
+   "CHOI"
+  ]
+ },
+ {
+  "id": "ESC",
+  "name": "Engineering Student Centre",
+  "code": "ESC",
+  "aliases": [
+   "ESC",
+   "Engineering Student Centre"
+  ]
+ },
+ {
+  "id": "PCW",
+  "name": "Ponderosa Commons West - Arbutus/Maple House",
+  "code": "PCW",
+  "aliases": [
+   "PCW"
+  ]
+ },
+ {
+  "id": "PCE",
+  "name": "Ponderosa Commons East - Audain Art Centre/Spruce House",
+  "code": "PCE",
+  "aliases": [
+   "PCE"
+  ]
+ },
+ {
+  "id": "PCN",
+  "name": "Ponderosa Commons North - Oak/Cedar House",
+  "code": "PCN",
+  "aliases": [
+   "PCN"
+  ]
+ },
+ {
+  "id": "TPR2",
+  "name": "Totem Park Residence - Dene/Nootka House",
+  "code": "TPR2",
+  "aliases": [
+   "TPR2"
+  ]
+ },
+ {
+  "id": "BETY",
+  "name": "Beaty Biodiversity Centre",
+  "code": "BETY",
+  "aliases": [
+   "BETY",
+   "Beaty Biodiversity"
+  ]
+ },
+ {
+  "id": "PARH",
+  "name": "Health Sciences Parkade",
+  "code": "PARH",
+  "aliases": [
+   "PARH"
+  ]
+ },
+ {
+  "id": "THR3",
+  "name": "Thunderbird Residence - Selkirk",
+  "code": "THR3",
+  "aliases": [
+   "THR3"
+  ]
+ },
+ {
+  "id": "TPR3",
+  "name": "Totem Park Residence - Kwakiutl/Shuswap House",
+  "code": "TPR3",
+  "aliases": [
+   "TPR3"
+  ]
+ },
+ {
+  "id": "MAR3",
+  "name": "Marine Drive Residence - 3 Commonsblock",
+  "code": "MAR3",
+  "aliases": [
+   "MAR3"
+  ]
+ },
+ {
+  "id": "VNR03",
+  "name": "Place Vanier Residence - Commonsblock",
+  "code": "VNR03",
+  "aliases": [
+   "VNR03"
+  ]
+ },
+ {
+  "id": "ALRD",
+  "name": "Allard Hall",
+  "code": "ALRD",
+  "aliases": [
+   "ALRD",
+   "Allard Hall"
+  ]
+ },
+ {
+  "id": "BIOL",
+  "name": "Biological Sciences Building",
+  "code": "BIOL",
+  "aliases": [
+   "BIOL",
+   "Biological Sciences Building"
+  ]
+ },
+ {
+  "id": "BRCK",
+  "name": "Brock Hall",
+  "code": "BRCK",
+  "aliases": [
+   "BRCK",
+   "Brock Hall"
+  ]
+ },
+ {
+  "id": "TPR7",
+  "name": "Totem Park Residence - c̓əsnaʔəm leləm̓",
+  "code": "TPR7",
+  "aliases": [
+   "TPR7"
+  ]
+ },
+ {
+  "id": "TPR5",
+  "name": "Totem Park Residence - həm̓ləsəm̓ House",
+  "code": "TPR5",
+  "aliases": [
+   "TPR5"
+  ]
+ },
+ {
+  "id": "TPR4",
+  "name": "Totem Park Residence - q̓ələχən House",
+  "code": "TPR4",
+  "aliases": [
+   "TPR4"
+  ]
+ },
+ {
+  "id": "DLAM",
+  "name": "David Lam Management Research Centre",
+  "code": "DLAM",
+  "aliases": [
+   "DLAM"
+  ]
+ },
+ {
+  "id": "PARN",
+  "name": "North Parkade",
+  "code": "PARN",
+  "aliases": [
+   "PARN"
+  ]
+ },
+ {
+  "id": "BUCH",
+  "name": "Buchanan Building",
+  "code": "BUCH",
+  "aliases": [
+   "BUCH",
+   "Buchanan"
+  ]
+ },
+ {
+  "id": "KLIB",
+  "name": "Walter C. Koerner Library",
+  "code": "KLIB",
+  "aliases": [
+   "KLIB",
+   "Koerner Library"
+  ]
+ },
+ {
+  "id": "CEME",
+  "name": "Civil and Mechanical Engineering Building",
+  "code": "CEME",
+  "aliases": [
+   "CEME",
+   "Civil and Mechanical Engineering"
+  ]
+ },
+ {
+  "id": "THR1",
+  "name": "Thunderbird Residence - Cassiar",
+  "code": "THR1",
+  "aliases": [
+   "THR1"
+  ]
+ },
+ {
+  "id": "TPR6",
+  "name": "Totem Park Residence - Haida/Salish House",
+  "code": "TPR6",
+  "aliases": [
+   "TPR6"
+  ]
+ },
+ {
+  "id": "FPIN",
+  "name": "FPInnovations",
+  "code": "FPIN",
+  "aliases": [
+   "FPIN"
+  ]
+ },
+ {
+  "id": "BART",
+  "name": "Morris and Helen Belkin Art Gallery",
+  "code": "BART",
+  "aliases": [
+   "BART"
+  ]
+ },
+ {
+  "id": "AUDI",
+  "name": "Old Auditorium",
+  "code": "AUDI",
+  "aliases": [
+   "AUDI",
+   "Old Auditorium"
+  ]
+ },
+ {
+  "id": "AMBS",
+  "name": "Ambulance Station",
+  "code": "AMBS",
+  "aliases": [
+   "AMBS"
+  ]
+ },
+ {
+  "id": "ARTC",
+  "name": "Arts Student Centre",
+  "code": "ARTC",
+  "aliases": [
+   "ARTC",
+   "Arts Student Centre"
+  ]
+ },
+ {
+  "id": "CHAN",
+  "name": "Chan Centre for the Performing Arts",
+  "code": "CHAN",
+  "aliases": [
+   "CHAN",
+   "Chan Centre"
+  ]
+ },
+ {
+  "id": "ESB",
+  "name": "Earth Sciences Building",
+  "code": "ESB",
+  "aliases": [
+   "ESB",
+   "Earth Sciences Building"
+  ]
+ },
+ {
+  "id": "CIRS",
+  "name": "CIRS (Centre for Interactive Research on Sustainability)",
+  "code": "CIRS",
+  "aliases": [
+   "CIRS"
+  ]
+ },
+ {
+  "id": "SCRF",
+  "name": "Neville Scarfe Building",
+  "code": "SCRF",
+  "aliases": [
+   "SCRF",
+   "Scarfe"
+  ]
+ },
+ {
+  "id": "SWNG",
+  "name": "West Mall Swing Space Building",
+  "code": "SWNG",
+  "aliases": [
+   "SWNG",
+   "Swing Space"
+  ]
+ },
+ {
+  "id": "DSOM",
+  "name": "Dorothy Somerset Studios",
+  "code": "DSOM",
+  "aliases": [
+   "DSOM"
+  ]
+ },
+ {
+  "id": "LSK",
+  "name": "The Leonard S. Klinck Building",
+  "code": "LSK",
+  "aliases": [
+   "LSK",
+   "Leonard S. Klinck",
+   "Klinck Building"
+  ]
+ },
+ {
+  "id": "BINN",
+  "name": "B.C. Binning Studios",
+  "code": "BINN",
+  "aliases": [
+   "BINN"
+  ]
+ },
+ {
+  "id": "CBH",
+  "name": "Djavad Mowafaghian Centre for Brain Health",
+  "code": "CBH",
+  "aliases": [
+   "CBH"
+  ]
+ },
+ {
+  "id": "SOWK",
+  "name": "Jack Bell Building for the School of Social Work",
+  "code": "SOWK",
+  "aliases": [
+   "SOWK"
+  ]
+ },
+ {
+  "id": "CHBE",
+  "name": "Chemical and Biological Engineering Building",
+  "code": "CHBE",
+  "aliases": [
+   "CHBE"
+  ]
+ },
+ {
+  "id": "HILL",
+  "name": "Hillel House - Diamond Foundation Centre for Jewish Campus Life",
+  "code": "HILL",
+  "aliases": [
+   "HILL"
+  ]
+ },
+ {
+  "id": "NRC",
+  "name": "NRC Institute for Fuel Cell Innovation",
+  "code": "NRC",
+  "aliases": [
+   "NRC"
+  ]
+ },
+ {
+  "id": "STH",
+  "name": "St. Andrew's Hall",
+  "code": "STH",
+  "aliases": [
+   "STH"
+  ]
+ },
+ {
+  "id": "BRIM",
+  "name": "The Brimacombe Building",
+  "code": "BRIM",
+  "aliases": [
+   "BRIM"
+  ]
+ },
+ {
+  "id": "ALUM",
+  "name": "Robert H. Lee Alumni Centre",
+  "code": "ALUM",
+  "aliases": [
+   "ALUM",
+   "Alumni Centre"
+  ]
+ },
+ {
+  "id": "RESP",
+  "name": "UBC Research Ponds",
+  "code": "RESP",
+  "aliases": [
+   "RESP"
+  ]
+ },
+ {
+  "id": "EDC",
+  "name": "Wayne and William White Engineering Design Centre",
+  "code": "EDC",
+  "aliases": [
+   "EDC"
+  ]
+ },
+ {
+  "id": "AQUA",
+  "name": "UBC Aquatic Centre",
+  "code": "AQUA",
+  "aliases": [
+   "Aquatic Centre",
+   "Aquatic Center"
+  ]
+ },
+ {
+  "id": "BTC",
+  "name": "UBC Baseball Rose Indoor Training Centre",
+  "code": "BTC",
+  "aliases": [
+   "BTC"
+  ]
+ },
+ {
+  "id": "LIFE",
+  "name": "UBC Life Building",
+  "code": "LIFE",
+  "aliases": [
+   "LIFE",
+   "Life Building",
+   "UBC Life",
+   "Norm Theatre"
+  ]
+ },
+ {
+  "id": "SRC",
+  "name": "Student Recreation Centre",
+  "code": "SRC",
+  "aliases": [
+   "SRC",
+   "Student Recreation Centre"
+  ]
+ },
+ {
+  "id": "IRC",
+  "name": "P. A. Woodward Instructional Resources Centre",
+  "code": "IRC",
+  "aliases": [
+   "IRC",
+   "Woodward Instructional"
+  ]
+ },
+ {
+  "id": "STRX",
+  "name": "Stores Road Annex",
+  "code": "STRX",
+  "aliases": [
+   "STRX"
+  ]
+ },
+ {
+  "id": "STJN",
+  "name": "St. John Hospice",
+  "code": "STJN",
+  "aliases": [
+   "STJN"
+  ]
+ },
+ {
+  "id": "THEA",
+  "name": "Thea Koerner House",
+  "code": "THEA",
+  "aliases": [
+   "THEA",
+   "Koerner's Pub",
+   "Koerners Pub",
+   "Thea Koerner House",
+   "Graduate Student Centre",
+   "Koerner’s Pub"
+  ]
+ },
+ {
+  "id": "PUMP",
+  "name": "UBC Water Pump Station",
+  "code": "PUMP",
+  "aliases": [
+   "PUMP"
+  ]
+ },
+ {
+  "id": "THSP",
+  "name": "Third Space",
+  "code": "THSP",
+  "aliases": [
+   "THSP"
+  ]
+ },
+ {
+  "id": "DMP",
+  "name": "Hugh Dempster Pavilion",
+  "code": "DMP",
+  "aliases": [
+   "DMP",
+   "Hugh Dempster",
+   "Dempster Pavilion"
+  ]
+ },
+ {
+  "id": "MUSC",
+  "name": "Music Building",
+  "code": "MUSC",
+  "aliases": [
+   "MUSC",
+   "Music Building"
+  ]
+ },
+ {
+  "id": "TFS",
+  "name": "Totem Field Studios",
+  "code": "TFS",
+  "aliases": [
+   "TFS"
+  ]
+ },
+ {
+  "id": "TPR1",
+  "name": "Totem Park Residence - Commonsblock",
+  "code": "TPR1",
+  "aliases": [
+   "TPR1",
+   "Totem Park Commonsblock",
+   "Totem Park Ballroom"
+  ]
+ },
+ {
+  "id": "BOT7",
+  "name": "UBC Botanical Garden - Ting Lookout",
+  "code": "BOT7",
+  "aliases": [
+   "BOT7"
+  ]
+ },
+ {
+  "id": "NEST",
+  "name": "AMS Student Nest",
+  "code": "NEST",
+  "aliases": [
+   "NEST",
+   "AMS Nest",
+   "Student Nest",
+   "the Nest",
+   "UBC Nest",
+   "Nest Room",
+   "Pit Pub",
+   "Great Hall North",
+   "Great Hall South",
+   "Nest 2",
+   "Nest 3",
+   "Nest Plaza",
+   "Nest Lower",
+   "Nest Atrium",
+   "Nest Performance",
+   "Performance Theatre, AMS Nest",
+   "The Pit UBC"
+  ]
+ },
+ {
+  "id": "CHPH",
+  "name": "Chemistry Physics Building A",
+  "code": "CHPH",
+  "aliases": [
+   "CHPH"
+  ]
+ },
+ {
+  "id": "CHEM",
+  "name": "Chemistry Building - B, C, D, E",
+  "code": "CHEM",
+  "aliases": [
+   "CHEM",
+   "Chemistry Building"
+  ]
+ },
+ {
+  "id": "PONA",
+  "name": "Ponderosa Annex A",
+  "code": "PONA",
+  "aliases": [
+   "PONA"
+  ]
+ },
+ {
+  "id": "PONB",
+  "name": "Ponderosa Annex B",
+  "code": "PONB",
+  "aliases": [
+   "PONB"
+  ]
+ },
+ {
+  "id": "PONC",
+  "name": "Ponderosa Annex C",
+  "code": "PONC",
+  "aliases": [
+   "PONC"
+  ]
+ },
+ {
+  "id": "PONE",
+  "name": "Ponderosa Annex E",
+  "code": "PONE",
+  "aliases": [
+   "PONE"
+  ]
+ },
+ {
+  "id": "PONF",
+  "name": "Ponderosa Annex F",
+  "code": "PONF",
+  "aliases": [
+   "PONF"
+  ]
+ },
+ {
+  "id": "PONG",
+  "name": "Ponderosa Annex G",
+  "code": "PONG",
+  "aliases": [
+   "PONG"
+  ]
+ },
+ {
+  "id": "CNSL",
+  "name": "UBC Counselling Services Annex",
+  "code": "CNSL",
+  "aliases": [
+   "CNSL"
+  ]
+ },
+ {
+  "id": "CEML",
+  "name": "Civil and Mechanical Engineering Laboratories",
+  "code": "CEML",
+  "aliases": [
+   "CEML"
+  ]
+ },
+ {
+  "id": "BRCS",
+  "name": "Brock Commons South",
+  "code": "BRCS",
+  "aliases": [
+   "BRCS"
+  ]
+ },
+ {
+  "id": "SHRM",
+  "name": "Gordon B. Shrum Building",
+  "code": "SHRM",
+  "aliases": [
+   "SHRM"
+  ]
+ },
+ {
+  "id": "RCN",
+  "name": "Recreation Centre North",
+  "code": "RCN",
+  "aliases": [
+   "RCN"
+  ]
+ },
+ {
+  "id": "MIHB",
+  "name": "MacIsaac Health Building",
+  "code": "MIHB",
+  "aliases": [
+   "MIHB"
+  ]
+ }
+]
