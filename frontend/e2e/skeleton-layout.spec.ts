@@ -788,8 +788,11 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         await route.continue();
         lateCode.pending -= 1;
       });
+      // A reader whose saved filters open the grid, so no map code is loaded ahead of the club page's.
+      await page.addInitScript(([key, saved]) => localStorage.setItem(key, JSON.stringify(saved)),
+        [STORAGE_KEYS.SAVED_EVENT_FILTERS, { uwaterloo: { filters: { view: "grid" }, synced: false } }] as const);
       await page.goto(`${BASE}/events`);
-      await page.locator("[data-event-card]").first().waitFor();
+      await page.locator("main [data-event-card]").first().waitFor();
       await settle(page);
 
       // What the page under the top bar shows, each time it changes, frame by frame.
