@@ -1,0 +1,276 @@
+[
+ {
+  "id": "AA",
+  "name": "Arts & Administration",
+  "code": "AA",
+  "aliases": [
+   "AA",
+   "Arts and Administration",
+   "Arts & Administration"
+  ]
+ },
+ {
+  "id": "ML",
+  "name": "Miller Lash House",
+  "code": "ML",
+  "aliases": [
+   "ML",
+   "Miller Lash House"
+  ]
+ },
+ {
+  "id": "JF",
+  "name": "Joan Foley Hall",
+  "code": "JF",
+  "aliases": [
+   "JF",
+   "Joan Foley Hall"
+  ]
+ },
+ {
+  "id": "AC",
+  "name": "Academic Resource Centre",
+  "code": "AC",
+  "aliases": [
+   "AC",
+   "Academic Resource Centre"
+  ]
+ },
+ {
+  "id": "aspen-hall",
+  "name": "Aspen Hall",
+  "code": null,
+  "aliases": [
+   "Aspen Hall",
+   "Aspen"
+  ]
+ },
+ {
+  "id": "birch-hall",
+  "name": "Birch Hall",
+  "code": null,
+  "aliases": [
+   "Birch Hall",
+   "Birch"
+  ]
+ },
+ {
+  "id": "SL",
+  "name": "Student Centre",
+  "code": "SL",
+  "aliases": [
+   "SL",
+   "TV Lounge",
+   "Student Centre"
+  ]
+ },
+ {
+  "id": "cedar-hall",
+  "name": "Cedar Hall",
+  "code": null,
+  "aliases": [
+   "Cedar Hall",
+   "Cedar"
+  ]
+ },
+ {
+  "id": "AQ",
+  "name": "Toronto Pan Am Sports Centre",
+  "code": "AQ",
+  "aliases": [
+   "AQ",
+   "TPASC",
+   "Pan Am Sports Centre",
+   "Toronto Pan Am Sports Centre"
+  ]
+ },
+ {
+  "id": "SY",
+  "name": "Science Research",
+  "code": "SY",
+  "aliases": [
+   "SY",
+   "Science Research"
+  ]
+ },
+ {
+  "id": "dogwood-hall",
+  "name": "Dogwood Hall",
+  "code": null,
+  "aliases": [
+   "Dogwood Hall",
+   "Dogwood"
+  ]
+ },
+ {
+  "id": "SW",
+  "name": "Science Wing",
+  "code": "SW",
+  "aliases": [
+   "SW",
+   "Meeting Place",
+   "Science Wing"
+  ]
+ },
+ {
+  "id": "elm-hall",
+  "name": "Elm Hall",
+  "code": null,
+  "aliases": [
+   "Elm Hall"
+  ]
+ },
+ {
+  "id": "BV",
+  "name": "Bladen Wing",
+  "code": "BV",
+  "aliases": [
+   "BV",
+   "Bladen Wing"
+  ]
+ },
+ {
+  "id": "SRC",
+  "name": "Student Residence Centre",
+  "code": "SRC",
+  "aliases": [
+   "SRC",
+   "Residence Centre",
+   "Student Residence Centre"
+  ]
+ },
+ {
+  "id": "CC",
+  "name": "N’sheemaehn Child Care Centre",
+  "code": "CC",
+  "aliases": [
+   "N’sheemaehn Child Care Centre"
+  ]
+ },
+ {
+  "id": "grey-pine-hall",
+  "name": "Grey Pine Hall",
+  "code": null,
+  "aliases": [
+   "Grey Pine Hall",
+   "Grey Pine"
+  ]
+ },
+ {
+  "id": "CH",
+  "name": "Coach House",
+  "code": "CH",
+  "aliases": [
+   "Coach House"
+  ]
+ },
+ {
+  "id": "hickory-hall",
+  "name": "Hickory Hall",
+  "code": null,
+  "aliases": [
+   "Hickory Hall",
+   "Hickory"
+  ]
+ },
+ {
+  "id": "EV",
+  "name": "Environmental Science & Chemistry",
+  "code": "EV",
+  "aliases": [
+   "EV",
+   "Environmental Science and Chemistry",
+   "Environmental Science & Chemistry"
+  ]
+ },
+ {
+  "id": "ironwood-hall",
+  "name": "Ironwood Hall",
+  "code": null,
+  "aliases": [
+   "Ironwood Hall",
+   "Ironwood"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "Harbutt House",
+  "code": "HH",
+  "aliases": [
+   "Harbutt House"
+  ]
+ },
+ {
+  "id": "HW",
+  "name": "Humanities Wing",
+  "code": "HW",
+  "aliases": [
+   "HW",
+   "Humanities Wing"
+  ]
+ },
+ {
+  "id": "HL",
+  "name": "Highland Hall",
+  "code": "HL",
+  "aliases": [
+   "HL",
+   "Highland Hall"
+  ]
+ },
+ {
+  "id": "IA",
+  "name": "Sam Ibrahim Building",
+  "code": "IA",
+  "aliases": [
+   "IA",
+   "Ibrahim",
+   "Sam Ibrahim Building"
+  ]
+ },
+ {
+  "id": "maple-hall",
+  "name": "Maple Hall",
+  "code": null,
+  "aliases": [
+   "Maple Hall",
+   "Maple"
+  ]
+ },
+ {
+  "id": "IC",
+  "name": "Instructional Centre",
+  "code": "IC",
+  "aliases": [
+   "IC",
+   "Instructional Centre"
+  ]
+ },
+ {
+  "id": "harmony-commons",
+  "name": "Harmony Commons",
+  "code": null,
+  "aliases": [
+   "Harmony Commons"
+  ]
+ },
+ {
+  "id": "IH",
+  "name": "Indigenous House",
+  "code": "IH",
+  "aliases": [
+   "IH",
+   "Indigenous House"
+  ]
+ },
+ {
+  "id": "KW",
+  "name": "Kina Wiiya Enadong Building",
+  "code": "KW",
+  "aliases": [
+   "KW",
+   "Kina Wiiya",
+   "Kina Wiiya Enadong Building"
+  ]
+ }
+]
