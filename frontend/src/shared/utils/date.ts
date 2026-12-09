@@ -40,6 +40,11 @@ export function toLocalDateTimeInput(value: Date | string | number, timeZone: st
   return formatInTimeZone(value, timeZone, "yyyy-MM-dd'T'HH:mm");
 }
 
+/** An instant as ISO 8601 on `timeZone`'s clock, with its UTC offset ("2026-12-10T18:00:00-05:00"). */
+export function toZonedIsoString(value: Date | string | number, timeZone: string): string {
+  return formatInTimeZone(value, timeZone, "yyyy-MM-dd'T'HH:mm:ssXXX");
+}
+
 export function localDateTimeToUtc(value: string, timeZone: string, originalUtc?: string): string {
   // Preserve an unchanged instant, including the second occurrence of a repeated DST hour.
   if (originalUtc && toLocalDateTimeInput(originalUtc, timeZone) === value) return originalUtc;

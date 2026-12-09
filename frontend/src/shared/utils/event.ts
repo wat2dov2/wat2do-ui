@@ -177,10 +177,11 @@ export function translateCategory(category: string, t: (key: string) => string):
   return category;
 }
 
-/** Extract a supplied numbered street address without treating campus room numbers as addresses. */
+/** Extract a supplied numbered street address (without its unit) without treating campus room numbers as addresses. */
 export function getEventStreetAddress(location: string): string | null {
-  const streetAddress = /^\d{1,6}(?:-\d{1,6})?\s+(?:(?:rue|chemin|boulevard|boul\.?|blvd\.?|avenue|ave\.?)\s+[\p{L}\p{N}.'’-]+(?:\s+[\p{L}\p{N}.'’-]+)*|[\p{L}\p{N}.'’-]+(?:\s+[\p{L}\p{N}.'’-]+)*\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|crescent|cres\.?|way|court|ct\.?|place|pl\.?|terrace|ter\.?|trail|trl\.?|highway|hwy\.?|parkway|pkwy\.?|circle|cir\.?|square|sq\.?|private|pvt\.?|prvt\.?)(?:\s+(?:northwest|northeast|southwest|southeast|north|south|east|west|nord|sud|est|ouest|nw|ne|sw|se|n|s|e|w|o))?)$/iu;
-  return location.split(/[,;|]|\s+\/\s+/).map(part => part.trim().replace(/\s*\([^)]*\)$/, ""))
+  const streetAddress = /^\d{1,6}[a-z]?(?:-\d{1,6}[a-z]?)?\s+(?:(?:rue|chemin|chem\.?|boulevard|boul\.?|blvd\.?|avenue|ave\.?|av\.?)\s+[\p{L}\p{N}.'’-]+(?:\s+[\p{L}\p{N}.'’-]+)*|broadway|[\p{L}\p{N}.'’-]+(?:\s+[\p{L}\p{N}.'’-]+)*\s+(?:street|st\.?|avenue|ave\.?|road|rd\.?|boulevard|blvd\.?|drive|dr\.?|lane|ln\.?|crescent|cres\.?|way|court|ct\.?|place|pl\.?|terrace|ter\.?|trail|trl\.?|highway|hwy\.?|parkway|pkwy\.?|circle|cir\.?|square|sq\.?|private|pvt\.?|prvt\.?|mall|plaza|quay|gate|hill|row|walk))(?:\s+(?:northwest|northeast|southwest|southeast|north|south|east|west|nord|sud|est|ouest|nw|ne|sw|se|n|s|e|w|o))?$/iu;
+  return location.split(/[,;|]|\s+\/\s+/)
+    .map(part => part.trim().replace(/\s*\([^)]*\)$/, "").replace(/\s+(?:unit|suite|ste\.?|apt\.?)\s*[\w-]+$|\s*#\s*[\w-]+$/i, ""))
     .find(part => streetAddress.test(part)) ?? null;
 }
 

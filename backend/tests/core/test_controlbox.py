@@ -186,6 +186,8 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.social_previews.cache_max_age_seconds == 86400
     assert controlbox.social_previews.title_max_characters == 60
     assert controlbox.social_previews.description_max_characters == 160
+    assert controlbox.social_previews.event_structured_data_max_dates == 10
+    assert controlbox.social_previews.event_structured_data_campus_radius_metres == 1500
     assert str(controlbox.authentication.legacy_frontend_origins[0]) == "https://wat2do.ca/"
     assert controlbox.authentication.signed_in_cookie == "wat2do_signed_in"
     assert controlbox.club_management.directory_page_size == 100
@@ -331,6 +333,10 @@ def test_presort_batches_must_settle_within_their_fetch_claims(tmp_path: Path) -
         ("cache_max_age_seconds", 604_801),
         ("title_max_characters", 29),
         ("description_max_characters", 321),
+        ("event_structured_data_max_dates", 0),
+        ("event_structured_data_max_dates", 51),
+        ("event_structured_data_campus_radius_metres", 99),
+        ("event_structured_data_campus_radius_metres", 10_001),
     ],
 )
 def test_invalid_social_preview_control_is_rejected(

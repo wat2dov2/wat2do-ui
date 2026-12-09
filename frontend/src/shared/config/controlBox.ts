@@ -88,6 +88,8 @@ export const controlBox = {
     cacheMaxAgeSeconds: socialPreviews.cache_max_age_seconds,
     titleMaxCharacters: socialPreviews.title_max_characters,
     descriptionMaxCharacters: socialPreviews.description_max_characters,
+    eventStructuredDataMaxDates: socialPreviews.event_structured_data_max_dates,
+    eventStructuredDataCampusRadiusMetres: socialPreviews.event_structured_data_campus_radius_metres,
   },
   ticketing: {
     minimumPriceCents: ticketing.minimum_price_cents,

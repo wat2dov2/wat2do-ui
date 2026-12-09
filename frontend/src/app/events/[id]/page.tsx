@@ -95,10 +95,9 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
   }
 
   const schoolRecord = await getSchool(event.school ?? "uwaterloo");
-  const structuredData = buildEventStructuredData(
-    event,
-    schoolRecord?.name ?? event.school ?? "Wat2Do",
-  );
+  const structuredData = schoolRecord
+    ? buildEventStructuredData(event, schoolRecord)
+    : null;
 
   return (
     <>

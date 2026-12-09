@@ -503,15 +503,21 @@ class PublicAttendanceControl(_ControlModel):
 
 class SocialPreviewsControl(_ControlModel):
     """How a page previews in search results and shared links: the school share
-    image the frontend renders at `/og-image.png`, and the longest title and
+    image the frontend renders at `/og-image.png`, the longest title and
     description a school page's copy may use before it falls back to a shorter
-    form (`frontend/src/shared/lib/seo.ts`)."""
+    form (`frontend/src/shared/lib/seo.ts`), and an event page's Event
+    structured data (`frontend/src/features/events/lib/eventSeo.ts`): how many
+    of its upcoming dates it marks up, and how far from its school's map campus
+    centre an event with no street address of its own may be geocoded and still
+    be placed at the campus address."""
 
     width: int = Field(ge=600, le=2400)
     height: int = Field(ge=315, le=1260)
     cache_max_age_seconds: int = Field(ge=60, le=604_800)
     title_max_characters: int = Field(ge=30, le=120)
     description_max_characters: int = Field(ge=70, le=320)
+    event_structured_data_max_dates: int = Field(ge=1, le=50)
+    event_structured_data_campus_radius_metres: int = Field(ge=100, le=10_000)
 
 
 class EmailDeliveryControl(_ControlModel):
