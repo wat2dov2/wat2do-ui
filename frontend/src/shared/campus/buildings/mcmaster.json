@@ -1,0 +1,445 @@
+[
+ {
+  "id": "alumni-house",
+  "name": "Alumni House",
+  "code": null,
+  "aliases": [
+   "Alumni House"
+  ]
+ },
+ {
+  "id": "alumni-memorial-hall",
+  "name": "Alumni Memorial Hall",
+  "code": null,
+  "aliases": [
+   "Alumni Memorial Hall",
+   "University Club"
+  ]
+ },
+ {
+  "id": "ABB",
+  "name": "Arthur N. Bourns Building",
+  "code": "ABB",
+  "aliases": [
+   "ABB",
+   "Arthur Bourns",
+   "Arthur N. Bourns",
+   "Bourns"
+  ]
+ },
+ {
+  "id": "bates-residence-building",
+  "name": "Bates Residence Building",
+  "code": null,
+  "aliases": [
+   "Bates Residence"
+  ]
+ },
+ {
+  "id": "biology-greenhouse",
+  "name": "Biology Greenhouse",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "brandon-hall",
+  "name": "Brandon Hall",
+  "code": null,
+  "aliases": [
+   "Brandon Hall"
+  ]
+ },
+ {
+  "id": "BSB",
+  "name": "Burke Science Building",
+  "code": "BSB",
+  "aliases": [
+   "BSB",
+   "Burke Science",
+   "Burkes Science"
+  ]
+ },
+ {
+  "id": "CNH",
+  "name": "Chester New Hall",
+  "code": "CNH",
+  "aliases": [
+   "CNH",
+   "Chester New"
+  ]
+ },
+ {
+  "id": "commons-building",
+  "name": "Commons Building",
+  "code": null,
+  "aliases": [
+   "Commons Building"
+  ]
+ },
+ {
+  "id": "CRL",
+  "name": "Communications Research Laboratory",
+  "code": "CRL",
+  "aliases": [
+   "CRL",
+   "Communications Research"
+  ]
+ },
+ {
+  "id": "DBAC",
+  "name": "David Braley Athletic Centre",
+  "code": "DBAC",
+  "aliases": [
+   "DBAC",
+   "David Braley Athletic"
+  ]
+ },
+ {
+  "id": "DSB",
+  "name": "DeGroote School of Business",
+  "code": "DSB",
+  "aliases": [
+   "DSB",
+   "DeGroote School of Business"
+  ]
+ },
+ {
+  "id": "e-t-clarke-centre",
+  "name": "E.T. Clarke Centre",
+  "code": null,
+  "aliases": [
+   "E.T. Clarke"
+  ]
+ },
+ {
+  "id": "edwards-hall",
+  "name": "Edwards Hall",
+  "code": null,
+  "aliases": [
+   "Edwards Hall"
+  ]
+ },
+ {
+  "id": "ETB",
+  "name": "Engineering Technology Building",
+  "code": "ETB",
+  "aliases": [
+   "ETB",
+   "Engineering Technology Building"
+  ]
+ },
+ {
+  "id": "GSB",
+  "name": "General Sciences Building",
+  "code": "GSB",
+  "aliases": [
+   "GSB",
+   "General Sciences"
+  ]
+ },
+ {
+  "id": "GH",
+  "name": "Gilmour Hall",
+  "code": "GH",
+  "aliases": [
+   "GH",
+   "Gilmour Hall"
+  ]
+ },
+ {
+  "id": "h-g-thode-library-of-science-and-engineering",
+  "name": "H.G. Thode Library of Science and Engineering",
+  "code": null,
+  "aliases": [
+   "Thode"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "Hamilton Hall",
+  "code": "HH",
+  "aliases": [
+   "HH",
+   "Hamilton Hall"
+  ]
+ },
+ {
+  "id": "health-sciences-complex-parking-structure",
+  "name": "Health Sciences Complex Parking Structure",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "hedden-hall",
+  "name": "Hedden Hall",
+  "code": null,
+  "aliases": [
+   "Hedden Hall"
+  ]
+ },
+ {
+  "id": "ITB",
+  "name": "Information Technology Building",
+  "code": "ITB",
+  "aliases": [
+   "ITB",
+   "Information Technology Building"
+  ]
+ },
+ {
+  "id": "IAHS",
+  "name": "Institute for Applied Health Sciences",
+  "code": "IAHS",
+  "aliases": [
+   "IAHS",
+   "Institute for Applied Health Sciences"
+  ]
+ },
+ {
+  "id": "IWC",
+  "name": "Ivor Wynne Centre",
+  "code": "IWC",
+  "aliases": [
+   "IWC",
+   "Ivor Wynne"
+  ]
+ },
+ {
+  "id": "JHE",
+  "name": "John Hodgins Engineering Building",
+  "code": "JHE",
+  "aliases": [
+   "JHE",
+   "John Hodgins"
+  ]
+ },
+ {
+  "id": "KTH",
+  "name": "Kenneth Taylor Hall",
+  "code": "KTH",
+  "aliases": [
+   "KTH",
+   "Kenneth Taylor"
+  ]
+ },
+ {
+  "id": "LRW",
+  "name": "L.R. Wilson Hall",
+  "code": "LRW",
+  "aliases": [
+   "LRW",
+   "L.R. Wilson",
+   "LR Wilson"
+  ]
+ },
+ {
+  "id": "les-prince-hall",
+  "name": "Les Prince Hall",
+  "code": null,
+  "aliases": [
+   "Les Prince"
+  ]
+ },
+ {
+  "id": "LSB",
+  "name": "Life Sciences Building",
+  "code": "LSB",
+  "aliases": [
+   "LSB",
+   "Life Sciences Building"
+  ]
+ },
+ {
+  "id": "mary-e-keyes-residence",
+  "name": "Mary E. Keyes Residence",
+  "code": null,
+  "aliases": [
+   "Mary Keyes"
+  ]
+ },
+ {
+  "id": "matthews-hall",
+  "name": "Matthews Hall",
+  "code": null,
+  "aliases": [
+   "Matthews Hall"
+  ]
+ },
+ {
+  "id": "mckay-hall",
+  "name": "McKay Hall",
+  "code": null,
+  "aliases": [
+   "McKay Hall"
+  ]
+ },
+ {
+  "id": "MDC",
+  "name": "McMaster Divinity College",
+  "code": "MDC",
+  "aliases": [
+   "MDC",
+   "Divinity College"
+  ]
+ },
+ {
+  "id": "MUSC",
+  "name": "McMaster University Student Centre",
+  "code": "MUSC",
+  "aliases": [
+   "MUSC",
+   "Student Centre"
+  ]
+ },
+ {
+  "id": "MDCL",
+  "name": "Michael DeGroote Centre for Learning and Discovery",
+  "code": "MDCL",
+  "aliases": [
+   "MDCL",
+   "Michael DeGroote Centre"
+  ]
+ },
+ {
+  "id": "MML",
+  "name": "Mills Memorial Library",
+  "code": "MML",
+  "aliases": [
+   "MML",
+   "Mills Library",
+   "Mills Memorial",
+   "Museum of Art",
+   "Alvin A. Lee"
+  ]
+ },
+ {
+  "id": "moulton-hall",
+  "name": "Moulton Hall",
+  "code": null,
+  "aliases": [
+   "Moulton Hall"
+  ]
+ },
+ {
+  "id": "nuclear-reactor",
+  "name": "Nuclear Reactor",
+  "code": null,
+  "aliases": [
+   "Nuclear Reactor"
+  ]
+ },
+ {
+  "id": "NRB",
+  "name": "Nuclear Research Building",
+  "code": "NRB",
+  "aliases": [
+   "NRB",
+   "Nuclear Research Building"
+  ]
+ },
+ {
+  "id": "PGCLL",
+  "name": "Peter George Centre for Living and Learning",
+  "code": "PGCLL",
+  "aliases": [
+   "PGCLL",
+   "Peter George",
+   "PG",
+   "PGCL"
+  ]
+ },
+ {
+  "id": "preliminary-laboratory",
+  "name": "Preliminary Laboratory",
+  "code": null,
+  "aliases": [
+   "T13"
+  ]
+ },
+ {
+  "id": "PC",
+  "name": "Psychology Building",
+  "code": "PC",
+  "aliases": [
+   "PC",
+   "Psychology Building"
+  ]
+ },
+ {
+  "id": "refectory",
+  "name": "Refectory",
+  "code": null,
+  "aliases": [
+   "Bridges Event Space",
+   "Bridges Cafe",
+   "Bridges Café",
+   "The Phoenix",
+   "Refectory"
+  ]
+ },
+ {
+  "id": "tandem-accelerator-building",
+  "name": "Tandem Accelerator Building",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "temporary-lecture-theatre",
+  "name": "Temporary Lecture Theatre",
+  "code": null,
+  "aliases": []
+ },
+ {
+  "id": "TSH",
+  "name": "Togo Salmon Hall",
+  "code": "TSH",
+  "aliases": [
+   "TSH",
+   "Fitzhenry",
+   "Togo Salmon"
+  ]
+ },
+ {
+  "id": "UH",
+  "name": "University Hall",
+  "code": "UH",
+  "aliases": [
+   "UH",
+   "University Hall"
+  ]
+ },
+ {
+  "id": "wallingford-hall",
+  "name": "Wallingford Hall",
+  "code": null,
+  "aliases": [
+   "Wallingford Hall"
+  ]
+ },
+ {
+  "id": "whidden-hall",
+  "name": "Whidden Hall",
+  "code": null,
+  "aliases": [
+   "Whidden Hall"
+  ]
+ },
+ {
+  "id": "woodstock-hall",
+  "name": "Woodstock Hall",
+  "code": null,
+  "aliases": [
+   "Woodstock Hall"
+  ]
+ },
+ {
+  "id": "HSC",
+  "name": "Health Sciences Centre",
+  "code": "HSC",
+  "aliases": [
+   "HSC",
+   "Health Sciences Centre",
+   "MUMC"
+  ]
+ }
+]

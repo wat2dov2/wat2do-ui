@@ -1,0 +1,453 @@
+[
+ {
+  "id": "IH",
+  "name": "Advanced Capital Ice House",
+  "code": "IH",
+  "aliases": [
+   "IH",
+   "Ice House"
+  ]
+ },
+ {
+  "id": "AH",
+  "name": "Alumni Hall",
+  "code": "AH",
+  "aliases": [
+   "AH",
+   "Alumni Hall"
+  ]
+ },
+ {
+  "id": "AA",
+  "name": "Architecture Building",
+  "code": "AA",
+  "aliases": [
+   "AA",
+   "Architecture Building"
+  ]
+ },
+ {
+  "id": "AC",
+  "name": "Athletics Building",
+  "code": "AC",
+  "aliases": [
+   "AC",
+   "Athletics Building"
+  ]
+ },
+ {
+  "id": "AP",
+  "name": "Azrieli Pavilion",
+  "code": "AP",
+  "aliases": [
+   "AP",
+   "Azrieli Pavilion"
+  ]
+ },
+ {
+  "id": "AT",
+  "name": "Azrieli Theatre",
+  "code": "AT",
+  "aliases": [
+   "AT",
+   "Azrieli Theatre"
+  ]
+ },
+ {
+  "id": "CB",
+  "name": "Canal Building",
+  "code": "CB",
+  "aliases": [
+   "CB",
+   "Canal Building"
+  ]
+ },
+ {
+  "id": "TT",
+  "name": "Carleton Technology and Training Centre",
+  "code": "TT",
+  "aliases": [
+   "TT",
+   "Technology and Training Centre"
+  ]
+ },
+ {
+  "id": "DH",
+  "name": "Dundas House",
+  "code": "DH",
+  "aliases": [
+   "DH",
+   "Dundas House"
+  ]
+ },
+ {
+  "id": "DT",
+  "name": "Dunton Tower",
+  "code": "DT",
+  "aliases": [
+   "DT",
+   "Dunton Tower",
+   "Dunton"
+  ]
+ },
+ {
+  "id": "ED",
+  "name": "Engineering Design Centre (EDC)",
+  "code": "ED",
+  "aliases": [
+   "ED",
+   "Engineering Design Centre"
+  ]
+ },
+ {
+  "id": "FH",
+  "name": "Fieldhouse",
+  "code": "FH",
+  "aliases": [
+   "FH",
+   "Fieldhouse",
+   "Field House"
+  ]
+ },
+ {
+  "id": "FR",
+  "name": "Frontenac House",
+  "code": "FR",
+  "aliases": [
+   "FR",
+   "Frontenac House"
+  ]
+ },
+ {
+  "id": "GH",
+  "name": "Glengarry House",
+  "code": "GH",
+  "aliases": [
+   "GH",
+   "Glengarry House"
+  ]
+ },
+ {
+  "id": "GR",
+  "name": "Grenville House",
+  "code": "GR",
+  "aliases": [
+   "GR",
+   "Grenville House"
+  ]
+ },
+ {
+  "id": "GY",
+  "name": "Gymnasium",
+  "code": "GY",
+  "aliases": [
+   "GY",
+   "Norm Fenn Gym"
+  ]
+ },
+ {
+  "id": "HS",
+  "name": "Health Sciences Building",
+  "code": "HS",
+  "aliases": [
+   "HS",
+   "Health Sciences Building"
+  ]
+ },
+ {
+  "id": "HP",
+  "name": "Herzberg Laboratories",
+  "code": "HP",
+  "aliases": [
+   "HP",
+   "Herzberg"
+  ]
+ },
+ {
+  "id": "HC",
+  "name": "Human Computer Interaction Building",
+  "code": "HC",
+  "aliases": [
+   "HC",
+   "Human Computer Interaction"
+  ]
+ },
+ {
+  "id": "LH",
+  "name": "Lanark House",
+  "code": "LH",
+  "aliases": [
+   "LH",
+   "Lanark House"
+  ]
+ },
+ {
+  "id": "LE",
+  "name": "Leeds House",
+  "code": "LE",
+  "aliases": [
+   "LE",
+   "Leeds House"
+  ]
+ },
+ {
+  "id": "LX",
+  "name": "Lennox and Addington House",
+  "code": "LX",
+  "aliases": [
+   "LX",
+   "Lennox and Addington"
+  ]
+ },
+ {
+  "id": "LA",
+  "name": "Loeb Building",
+  "code": "LA",
+  "aliases": [
+   "LA",
+   "Loeb"
+  ]
+ },
+ {
+  "id": "ME",
+  "name": "Mackenzie Building",
+  "code": "ME",
+  "aliases": [
+   "ME",
+   "Mackenzie Building",
+   "Leo's Lounge"
+  ]
+ },
+ {
+  "id": "ML",
+  "name": "MacOdrum Library",
+  "code": "ML",
+  "aliases": [
+   "ML",
+   "MacOdrum",
+   "MacOdrum Library"
+  ]
+ },
+ {
+  "id": "MB",
+  "name": "Maintenance Building",
+  "code": "MB",
+  "aliases": [
+   "MB"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Minto CASE",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "Minto CASE",
+   "Minto Centre"
+  ]
+ },
+ {
+  "id": "NW",
+  "name": "National Wildlife Research Centre",
+  "code": "NW",
+  "aliases": [
+   "NW"
+  ]
+ },
+ {
+  "id": "NB",
+  "name": "Nesbitt Biology Building",
+  "code": "NB",
+  "aliases": [
+   "NB"
+  ]
+ },
+ {
+  "id": "NI",
+  "name": "Nicol Building",
+  "code": "NI",
+  "aliases": [
+   "NI",
+   "Nicol Building",
+   "Nicol 1",
+   "Nicol Room"
+  ]
+ },
+ {
+  "id": "NN",
+  "name": "Nideyinàn",
+  "code": "NN",
+  "aliases": [
+   "NN",
+   "Nideyinàn",
+   "Nideyinan",
+   "University Centre",
+   "Unicentre",
+   "Ollie's",
+   "Rooster's",
+   "Roosters"
+  ]
+ },
+ {
+  "id": "PA",
+  "name": "Paterson Hall",
+  "code": "PA",
+  "aliases": [
+   "PA",
+   "Paterson Hall",
+   "Paterson"
+  ]
+ },
+ {
+  "id": "PK",
+  "name": "Pigiarvik (ᐱᒋᐊᕐᕕᒃ)",
+  "code": "PK",
+  "aliases": [
+   "PK",
+   "Pigiarvik",
+   "Robertson Hall"
+  ]
+ },
+ {
+  "id": "PH",
+  "name": "Prescott House",
+  "code": "PH",
+  "aliases": [
+   "PH",
+   "Prescott House"
+  ]
+ },
+ {
+  "id": "RH",
+  "name": "Renfrew House",
+  "code": "RH",
+  "aliases": [
+   "Renfrew House"
+  ]
+ },
+ {
+  "id": "RB",
+  "name": "Richcraft Hall",
+  "code": "RB",
+  "aliases": [
+   "RB",
+   "Richcraft",
+   "River Building"
+  ]
+ },
+ {
+  "id": "RI",
+  "name": "Rideau House",
+  "code": "RI",
+  "aliases": [
+   "RI",
+   "Rideau House"
+  ]
+ },
+ {
+  "id": "RU",
+  "name": "Russell House",
+  "code": "RU",
+  "aliases": [
+   "RU",
+   "Russell House"
+  ]
+ },
+ {
+  "id": "SR",
+  "name": "Social Science Research Building (SSRB)",
+  "code": "SR",
+  "aliases": [
+   "SR",
+   "Social Sciences Research",
+   "SSRB"
+  ]
+ },
+ {
+  "id": "SA",
+  "name": "Southam Hall & Kailash Mital (KM) Theatre",
+  "code": "SA",
+  "aliases": [
+   "SA",
+   "Southam Hall",
+   "Kailash Mital"
+  ]
+ },
+ {
+  "id": "SP",
+  "name": "St. Patrick's Building & Art Gallery (CUAG)",
+  "code": "SP",
+  "aliases": [
+   "SP",
+   "St. Patrick's Building",
+   "St Patrick's Building",
+   "Carleton University Art Gallery",
+   "CUAG"
+  ]
+ },
+ {
+  "id": "SC",
+  "name": "Steacie Building",
+  "code": "SC",
+  "aliases": [
+   "SC",
+   "Steacie"
+  ]
+ },
+ {
+  "id": "SD",
+  "name": "Stormont House",
+  "code": "SD",
+  "aliases": [
+   "SD",
+   "Stormont House"
+  ]
+ },
+ {
+  "id": "TD",
+  "name": "Tennis Centre",
+  "code": "TD",
+  "aliases": [
+   "Tennis Centre"
+  ]
+ },
+ {
+  "id": "TC",
+  "name": "Teraanga Commons",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Teraanga",
+   "Residence Commons"
+  ]
+ },
+ {
+  "id": "TB",
+  "name": "Tory Building",
+  "code": "TB",
+  "aliases": [
+   "TB",
+   "Tory Building",
+   "Tory Room",
+   "Tory Bldg"
+  ]
+ },
+ {
+  "id": "VS",
+  "name": "Visualization and Simulation Building",
+  "code": "VS",
+  "aliases": [
+   "VS",
+   "Visualization and Simulation"
+  ]
+ },
+ {
+  "id": "AR",
+  "name": "ARISE Building",
+  "code": "AR",
+  "aliases": [
+   "AR",
+   "ARISE"
+  ]
+ }
+]

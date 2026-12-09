@@ -18,7 +18,7 @@ const upcoming = [{ dtstart_utc: "2026-12-08T22:00:00Z", dtend_utc: "2026-12-08T
 const past = [{ dtstart_utc: "2026-12-01T22:00:00Z", dtend_utc: "2026-12-01T23:00:00Z" }];
 
 // A school with no building table lists its places as their own text.
-function event(id: number, location: string | null, occurrences = upcoming, school = "ubc"): Event {
+function event(id: number, location: string | null, occurrences = upcoming, school = "testu"): Event {
   return { id, title: "Workshop", school, location, occurrences, food: [], price: 0 } as unknown as Event;
 }
 const place = (label: string, count: number) => ({ value: label, key: locationKey(label), label, count, other: false, searchText: "" });
@@ -50,19 +50,19 @@ test("spellings of one place share a key: case, spaces, punctuation and accents 
 });
 
 test("the options are the upcoming events' places, merged, counted, most events first, in their most used spelling", () => {
-  expect(buildLocationOptions(events, NOW, [], "ubc")).toEqual([place("ML 354", 3), place("Café Nero", 2), place("SLC Lower Atrium", 1)]);
+  expect(buildLocationOptions(events, NOW, [], "testu")).toEqual([place("ML 354", 3), place("Café Nero", 2), place("SLC Lower Atrium", 1)]);
   // Before the clock is known every event counts, past ones included.
-  expect(buildLocationOptions(events, null, [], "ubc").map(option => option.label)).toContain("DC 1351");
+  expect(buildLocationOptions(events, null, [], "testu").map(option => option.label)).toContain("DC 1351");
 });
 
 test("a chosen place with no upcoming events stays listed so it can be unselected", () => {
-  const options = buildLocationOptions(events, NOW, ["DC 1351", "ml 354"], "ubc");
+  const options = buildLocationOptions(events, NOW, ["DC 1351", "ml 354"], "testu");
   expect(options.at(-1)).toEqual(place("DC 1351", 0));
   expect(options.filter(option => option.key === "ml354")).toHaveLength(1);
 });
 
 test("the search matches names and compact spellings", () => {
-  const options = buildLocationOptions(events, NOW, [], "ubc");
+  const options = buildLocationOptions(events, NOW, [], "testu");
   expect(options.filter(option => matchesLocationSearch(option, "ml3")).map(option => option.label)).toEqual(["ML 354"]);
   expect(options.filter(option => matchesLocationSearch(option, "lower atr")).map(option => option.label)).toEqual(["SLC Lower Atrium"]);
   expect(options.filter(option => matchesLocationSearch(option, "  ")).length).toBe(3);
@@ -106,7 +106,7 @@ test("a location names a building by the campus map's rule: its code as a word, 
   expect(resolve("The Bomber")?.id).toBe("SLC");
   expect(resolve("mcgill room")).toBeNull();
   expect(resolve("SMC lounge")).toBeNull();
-  expect(buildingResolver("ubc")).toBeNull();
+  expect(buildingResolver("testu")).toBeNull();
 });
 
 test("at a school with buildings, the options are its buildings with their events summed, then other places", () => {
@@ -149,5 +149,5 @@ test("All picks every place; unpicking one keeps the others, and picking them al
 
 test("places saved before the filter offered buildings are their building now; other places stay as saved", () => {
   expect(migrateLocationChoices(["MC 2034", "Café Nero", "MC 2018", MC], "uwaterloo")).toEqual([MC, "Café Nero"]);
-  expect(migrateLocationChoices(["ML 354"], "ubc")).toEqual(["ML 354"]);
+  expect(migrateLocationChoices(["ML 354"], "testu")).toEqual(["ML 354"]);
 });
