@@ -15,6 +15,11 @@ interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children">
    * showed as an empty band under the map and the list (Tony, 2026-12-08).
    */
   reserveSpace?: boolean;
+  /**
+   * One short row on every screen: the words and the buttons share a line and
+   * the padding is tighter (the saved-filters prompt, Tony 2026-12-08).
+   */
+  compact?: boolean;
 }
 
 /**
@@ -25,7 +30,7 @@ interface FloatingBarProps extends Omit<React.ComponentProps<"div">, "children">
  * Where it is placed, it holds room at the end of the content, so nothing
  * last hides under it, unless `reserveSpace` is false.
  */
-export function FloatingBar({ children, className, "data-testid": testId, reserveSpace = true, ...props }: FloatingBarProps) {
+export function FloatingBar({ children, className, "data-testid": testId, reserveSpace = true, compact = false, ...props }: FloatingBarProps) {
   const drawer = useDrawerPortalContainer();
 
   const bar = (
@@ -44,9 +49,13 @@ export function FloatingBar({ children, className, "data-testid": testId, reserv
         variant="outline"
         size="sm"
         className={cn(
-          "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
-          // On a phone the words take the whole width and the buttons sit under them, at the end.
-          "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
+          // A compact bar is only as wide as its words and buttons.
+          compact ? "pointer-events-auto w-auto max-w-full bg-surface-elevated shadow-sm" : "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
+          // On a phone the words take the whole width and the buttons sit under them, at the end,
+          // unless the bar is compact: then everything stays on one short row.
+          compact
+            ? "flex-nowrap gap-3 py-2 *:data-[slot=item-content]:min-w-0"
+            : "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
           "animate-in fade-in-0 slide-in-from-bottom-4 duration-(--motion-slow)",
           className,
         )}

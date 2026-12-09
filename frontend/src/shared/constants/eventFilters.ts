@@ -29,10 +29,10 @@ export function isEventBrowseView(value: unknown): value is EventBrowseView {
 
 /** Shared by the live filter controls and their initial loading shell, in the order the row shows them. */
 const eventQuickFilters = [
-  // Tony's order (12-08): right after the view come the day, the places and More filters, then the chips.
+  // Tony's order (12-08): right after the view come the day and the places, then the chips; More filters
+  // sits at the far right end of the row, after the category chips (the header renders it last).
   { id: "date", labelKey: "events.dateFilter.any" },
   { id: "location", labelKey: "filters.allLocations" },
-  { id: "moreFilters" },
   { id: "going", labelKey: "filters.going", value: "goingFilter", action: "setGoingFilter", requiresProfile: true },
   // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first among the
   // chips; they share their labels and fields with the events page's rows.
@@ -48,6 +48,7 @@ const eventQuickFilters = [
   { id: "minGoing", labelKey: "events.goingCount" },
   { id: "price", labelKey: "filters.anyPrice" },
   { id: "hasFood", labelKey: "filters.food", value: "hasFoodFilter", action: "setHasFoodFilter" },
+  { id: "moreFilters" },
 ] as const;
 
 /** Loading shells only show controls whose availability is already established. */
