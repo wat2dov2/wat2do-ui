@@ -28,7 +28,8 @@ class _Device:
         self._busy = 0.0
         self._total = 0
         # Whether a fresh boot is ready, poll by poll; ready once these run out. Each
-        # poll is also noted in ``boot_log`` (a restart test's ``held``), when given.
+        # poll, and each look at the network, is also noted in ``boot_log`` (a restart
+        # test's ``held``), when given.
         self.ready = iter(())
         self.boot_log = None
 
@@ -48,7 +49,10 @@ class _Device:
         return self.online
 
     def has_network(self):
-        return next(self.network, True)
+        network = next(self.network, True)
+        if self.boot_log is not None:
+            self.boot_log.append("online" if network else "offline")
+        return network
 
     def adb(self, *args):
         if args == ("shell", "cat", "/proc/stat"):
@@ -128,6 +132,11 @@ def held(monkeypatch):
     return holds
 
 
+def _inside_the_hold(log):
+    """What happened from the first hold of the lock to its last release."""
+    return log[log.index("held") : len(log) - log[::-1].index("released")]
+
+
 def _run(monkeypatch, device):
     started = []
 
@@ -201,7 +210,7 @@ def test_a_restart_holds_the_lock_until_the_new_emulator_has_booted(monkeypatch,
     started = _run(monkeypatch, device)
     assert device.commands == [("emu", "kill")]
     assert len(started) == 1
-    assert held == ["held", "booting", "booting", "ready", "released"]
+    assert _inside_the_hold(held) == ["held", "booting", "booting", "ready", "online", "released"]
 
 
 def test_a_boot_that_never_gets_ready_lets_the_lock_go_after_the_timeout(monkeypatch, clock, held):
@@ -212,7 +221,106 @@ def test_a_boot_that_never_gets_ready_lets_the_lock_go_after_the_timeout(monkeyp
     device.boot_log = held
     _run(monkeypatch, device)
     polls = keep_alive.CONTROL.restart_timeout_seconds // keep_alive._BOOT_POLL_SECONDS
-    assert held == ["held", *["booting"] * polls, "released"]
+    # A boot that never got ready is left to the next checks, without a network wait.
+    assert _inside_the_hold(held) == ["held", *["booting"] * polls, "released"]
+
+
+def _memory_restart_at_the_first_check(monkeypatch):
+    limit = keep_alive.CONTROL.memory_restart_gigabytes * 2**30
+    footprints = iter([limit])
+    monkeypatch.setattr(keep_alive, "emulator_process", _Qemu(cores=0.6))
+    monkeypatch.setattr(keep_alive, "memory_footprint", lambda pid: next(footprints, 2**30))
+    monkeypatch.setattr(keep_alive, "_running", lambda pid: False)
+
+
+_RADIOS_ON = [("shell", "svc", "data", "enable"), ("shell", "svc", "wifi", "enable")]
+
+
+def _network_looks():
+    """How many times a boot's network is looked at before it counts as down."""
+    return keep_alive.CONTROL.boot_network_wait_seconds // keep_alive._NETWORK_POLL_SECONDS + 1
+
+
+def test_a_restart_whose_network_is_up_at_once_lets_the_lock_go(monkeypatch, clock, held):
+    _memory_restart_at_the_first_check(monkeypatch)
+    device = _Device([True, True])
+    device.boot_log = held
+    started = _run(monkeypatch, device)
+    assert device.commands == [("emu", "kill")]
+    assert len(started) == 1
+    assert _inside_the_hold(held) == ["held", "ready", "online", "released"]
+    (line,) = clock.read_text().splitlines()
+    assert "memory leak" in line
+
+
+def test_a_restart_whose_network_comes_up_after_the_radios_is_not_restarted_again(
+    monkeypatch, clock, held
+):
+    _memory_restart_at_the_first_check(monkeypatch)
+    halfway = keep_alive.CONTROL.boot_network_wait_seconds // 2 // keep_alive._NETWORK_POLL_SECONDS
+    device = _Device([True, True])
+    # Online at the first check; after the boot, down past the halfway look, then up.
+    device.network = iter([True] + [False] * (halfway + 3) + [True])
+    device.boot_log = held
+    started = _run(monkeypatch, device)
+    # The radios are turned on once, halfway through the wait, inside the hold.
+    assert device.commands == [("emu", "kill"), *_RADIOS_ON]
+    assert len(started) == 1
+    assert _inside_the_hold(held) == [
+        "held",
+        "ready",
+        *["offline"] * (halfway + 3),
+        "online",
+        "released",
+    ]
+    assert len(clock.read_text().splitlines()) == 1
+
+
+def test_a_restart_that_comes_back_with_no_network_is_restarted_again_under_the_lock(
+    monkeypatch, clock, held
+):
+    # 2026-12-09: both memory-leak restarts came back with no network interface, and
+    # every job failed for 15 minutes until the offline restart brought it back.
+    _memory_restart_at_the_first_check(monkeypatch)
+    device = _Device([True, True])
+    device.network = iter([True] + [False] * _network_looks() + [True])
+    device.boot_log = held
+    started = _run(monkeypatch, device)
+    assert device.commands == [("emu", "kill"), *_RADIOS_ON, ("emu", "kill")]
+    assert len(started) == 2
+    # One hold for both restarts: no job gets the emulator while it has no network.
+    assert _inside_the_hold(held) == [
+        "held",
+        "ready",
+        *["offline"] * _network_looks(),
+        "ready",
+        "online",
+        "released",
+    ]
+    first, second = clock.read_text().splitlines()
+    assert "memory leak" in first
+    wait = keep_alive.CONTROL.boot_network_wait_seconds
+    assert (
+        f"Android came back with no network after a restart (none {wait} s after it booted)"
+        in second
+    )
+
+
+def test_restarts_for_a_network_that_never_comes_back_stop_at_the_cap(monkeypatch, clock, held):
+    _memory_restart_at_the_first_check(monkeypatch)
+    device = _Device([True, True])
+    device.network = itertools.chain([True], itertools.repeat(False))
+    device.boot_log = held
+    started = _run(monkeypatch, device)
+    boots = 1 + keep_alive.CONTROL.boot_network_restarts
+    assert len(started) == boots
+    assert held.count("held") == held.count("released") == 1
+    restarts = clock.read_text().splitlines()
+    assert len(restarts) == boots
+    assert all("came back with no network" in line for line in restarts[1:])
+    # Each boot waited and turned the radios on once; after the lock is let go, the next
+    # check's OfflineWatch takes over as for any outage, radios first.
+    assert device.commands == [("emu", "kill"), *_RADIOS_ON] * boots + _RADIOS_ON
 
 
 def test_qemu_past_its_memory_limit_is_restarted_under_the_lock(monkeypatch, clock, held):
@@ -261,10 +369,10 @@ def test_an_android_without_network_is_restarted_under_the_lock(monkeypatch, clo
     assert device.commands == radios_on * 2
     assert held == []
     device = _Device([True] * (_offline_checks() + 2))
-    device.network = iter([False] * (_offline_checks() + 2))
+    device.network = iter([False] * (_offline_checks() + 1))
     _run(monkeypatch, device)
-    # The check after the restart finds it still offline and turns the radios on again.
-    assert device.commands == [*radios_on, ("emu", "kill"), *radios_on]
+    # The restart's boot has its network at the first look, so nothing more is done.
+    assert device.commands == [*radios_on, ("emu", "kill")]
     assert held == ["held", "released"]
     (line,) = clock.read_text().splitlines()
     assert "Android had no network for 10 min" in line

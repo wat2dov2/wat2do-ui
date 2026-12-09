@@ -23,6 +23,8 @@
   "spin_restart_seconds": 900,
   "memory_restart_gigabytes": 20,
   "offline_restart_seconds": 600,
+  "boot_network_wait_seconds": 120,
+  "boot_network_restarts": 2,
   "stop_wait_seconds": 60,
   "android_user_by_school": {
     "yorku": 0,

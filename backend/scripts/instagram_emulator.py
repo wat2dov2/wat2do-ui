@@ -23,6 +23,10 @@ for ``offline_restart_seconds``: on 2026-11-27 its network interfaces stayed dow
 hours (through four restarts) while it answered every shell command, and every story
 posted then stayed on the phone. Mobile data and Wi-Fi are turned back on as soon as the
 network is found down, before the restart.
+Every restart under the lock keeps holding it until the new Android reaches Instagram,
+and restarts it again, at most ``boot_network_restarts`` times, when it has not
+``boot_network_wait_seconds`` after its boot: on 2026-12-09 two restarts came back with
+no network interface and the next jobs failed for 15 minutes.
 Any other emulator that answers is left alone, even one someone started by hand.
 ``install-schedule`` installs it as a macOS LaunchAgent that keeps no logs.
 ``may-log-in --account <account>`` says whether a school account may be logged in on the
@@ -61,6 +65,7 @@ from services.instagram_emulator.device import (  # noqa: E402
 
 LAUNCH_AGENT_LABEL = "io.wat2do.instagram-emulator"
 _BOOT_POLL_SECONDS = 5
+_NETWORK_POLL_SECONDS = 5
 
 
 def launch_agent_payload() -> dict[str, Any]:
@@ -92,13 +97,11 @@ def run() -> None:
             reason = offline.check(device) or spin.check(device, process) or memory_reason(process)
             if reason:
                 # Waits until no job holds the emulator, so none is cut off mid-step, and
-                # holds it until the new one has booted: on 2026-12-02 the lock was let go
-                # before the boot, and 13 queued notification runs each took it and failed
-                # on "device not found" within 80 s.
+                # holds it until the new one has booted with its network up: on 2026-12-02
+                # the lock was let go before the boot, and 13 queued notification runs each
+                # took it and failed on "device not found" within 80 s.
                 with exclusive():
-                    log_restart(reason)
-                    stop(device, emulator)
-                    emulator = boot(device)
+                    emulator = restart(device, emulator, reason)
                 answered_at = time.monotonic()
         elif emulator is None and not device.is_online():
             # The emulator runs as this process's child until it exits.
@@ -115,19 +118,62 @@ def run() -> None:
         time.sleep(CONTROL.keep_alive_check_seconds)
 
 
-def boot(device: EmulatorDevice) -> subprocess.Popen[bytes]:
+def restart(
+    device: EmulatorDevice, emulator: subprocess.Popen[bytes] | None, reason: str
+) -> subprocess.Popen[bytes]:
+    """Stop the emulator, boot a fresh one and wait until Android reaches Instagram, for
+    a caller that holds the emulator's lock, so the job that takes it next finds the
+    network up.
+
+    A boot can come back with no network at all: on 2026-12-09 both restarts for qemu's
+    memory leak came back with no eth0 or wlan0 ("Network is unreachable"), and every
+    Instagram step failed for about 15 minutes until the offline restart, which came
+    back fine. So a boot whose network is not up ``boot_network_wait_seconds`` after it
+    is ready is restarted again, at most ``boot_network_restarts`` times; after that the
+    lock is let go and ``OfflineWatch`` restarts it as for any other outage. A boot that
+    never gets ready is left to the next checks, as before.
+    """
+    for _ in range(CONTROL.boot_network_restarts + 1):
+        log_restart(reason)
+        stop(device, emulator)
+        emulator, ready = boot(device)
+        if not ready or network_after_boot(device):
+            return emulator
+        reason = (
+            "Android came back with no network after a restart "
+            f"(none {CONTROL.boot_network_wait_seconds} s after it booted)"
+        )
+    return emulator
+
+
+def boot(device: EmulatorDevice) -> tuple[subprocess.Popen[bytes], bool]:
     """Start a fresh emulator and wait, at most ``restart_timeout_seconds``, until
-    Android's first user runs unlocked, so the job that takes the lock next finds it
-    ready. A boot slower than that is left to the next checks."""
+    Android's first user runs unlocked; say whether it got there."""
     emulator = subprocess.Popen(
         emulator_command(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
     deadline = time.monotonic() + CONTROL.restart_timeout_seconds
     while time.monotonic() < deadline and emulator.poll() is None:
         if device.booted() and device.system_ready():
-            break
+            return emulator, True
         time.sleep(_BOOT_POLL_SECONDS)
-    return emulator
+    return emulator, False
+
+
+def network_after_boot(device: EmulatorDevice) -> bool:
+    """Whether Android reaches Instagram within ``boot_network_wait_seconds`` of a boot,
+    with mobile data and Wi-Fi turned on once halfway through."""
+    started = time.monotonic()
+    radios_on = False
+    while not device.has_network():
+        waited = time.monotonic() - started
+        if waited >= CONTROL.boot_network_wait_seconds:
+            return False
+        if not radios_on and waited >= CONTROL.boot_network_wait_seconds / 2:
+            _radios_on(device)
+            radios_on = True
+        time.sleep(_NETWORK_POLL_SECONDS)
+    return True
 
 
 def stop(device: EmulatorDevice, emulator: subprocess.Popen[bytes] | None) -> None:

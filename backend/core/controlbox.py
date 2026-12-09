@@ -1742,6 +1742,12 @@ class InstagramEmulatorControl(_ControlModel):
     # An Android that answers but has reached no Instagram server for this long has lost
     # its network, which a restart brings back, and is restarted under its lock.
     offline_restart_seconds: int = Field(ge=300, le=7200)
+    # A restart under the lock holds it until the new Android reaches Instagram, at most
+    # boot_network_wait_seconds after its boot (turning its radios on halfway); one with
+    # no network by then is restarted again, at most boot_network_restarts times, before
+    # the lock is let go and the offline restart above takes over.
+    boot_network_wait_seconds: int = Field(ge=30, le=900)
+    boot_network_restarts: int = Field(ge=0, le=3)
     # A stopped emulator whose qemu has not exited this long after the console's kill
     # is killed outright.
     stop_wait_seconds: int = Field(ge=5, le=600)
