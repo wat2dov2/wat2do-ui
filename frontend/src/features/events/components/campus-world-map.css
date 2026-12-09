@@ -161,7 +161,8 @@
   bottom: 0.5rem;
   left: 0.5rem;
   width: auto;
-  max-height: 10.5rem;
+  /* Peeks about two and a half events (Tony 2026-12-08: taller); drag it up for the rest. */
+  max-height: min(58%, 20rem);
   border-radius: 1.25rem;
   transition: max-height var(--motion-base) ease-out;
 }
