@@ -29,6 +29,6 @@ export const STORAGE_KEYS = {
   // Session (sessionStorage, not localStorage)
   SESSION_ID: "wat2do_session_id",
   POSTER_SCAN_CONFIRMATION: "wat2do:poster-scan-confirmation",
-  // Filter sets the reader said "Not now" to saving, this session.
+  // Filter sets the reader closed the save bar on, this session.
   SAVED_FILTERS_DISMISSED: "wat2do:saved-filters-dismissed",
 } as const;

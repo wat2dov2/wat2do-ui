@@ -219,6 +219,15 @@ This update rewrote every school page's title and description to that standard.
 
 Still open: the event feed, club and positions pages' H1 is a count ("195 upcoming events") rather than the school and topic, and French schools' server-rendered text is English until the browser switches it to French.
 
+### Implementation update: December 8, 2026
+
+The event feed opens on its map (Waterloo's 3D campus, a flat map elsewhere), which draws only in the browser, so its server HTML no longer holds the grid's first screen of event cards.
+The map view instead renders the same first screen as a visually hidden list (`MapEventsText` in `frontend/src/features/events/components/EventsBrowseViews.tsx`): each event's title as a link to its page, then its day, time, place and club.
+It is the map's text alternative for screen readers, which Google's spam policies name as acceptable hidden text, and it is plain HTML, which crawlers that run no JavaScript (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot) read and many of their text extractors keep, where they drop `<script>` blocks.
+Once the browser has every event, the list holds every event the map shows, so rendering crawlers such as Googlebot read it too.
+An `ItemList` JSON-LD of the same events was not added: Google offers no rich result for event lists, event structured data stays on event pages behind its gates, and a second copy of the list would only repeat what the links already say.
+The highlights rows above the map (Featured, New on Wat2Do and the topic rows) are server-rendered cards with crawlable links, as before, and the `Organization` and `WebSite` JSON-LD is unchanged.
+
 ## ROI scoring heuristic
 
 Score every SEO proposal before it enters the committed backlog.

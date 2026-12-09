@@ -1,14 +1,34 @@
 import dynamic from "next/dynamic";
-import type { ComponentProps } from "react";
+import { memo, useDeferredValue, useEffect, type ComponentProps } from "react";
+import { useTranslation } from "react-i18next";
 import { EventList } from "@/features/events/components/EventList";
 import { EventViewSkeleton } from "@/features/events/components/EventViewSurface";
-import type { EventBrowseView } from "@/features/events/components/EventViewSelect";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
+import { eventPagePath } from "@/features/events/lib/eventUrls";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import type { Event, EventBrowseView } from "@/shared/types";
+import { Link } from "@/shared/ui/link";
+import { formatCardDate, formatCardTime } from "@/shared/utils/date";
 
 const EventsMap = dynamic(() => import("@/features/events/components/EventsMap").then(module => module.EventsMap), { ssr: false, loading: () => <EventViewSkeleton variant="map" /> });
 // A school with a hand-built 3D campus gets it as its map, loaded (three.js and the world) only once the map opens.
 const CampusWorldMap = dynamic(() => import("@/features/events/components/CampusWorldMap").then(module => module.CampusWorldMap), { ssr: false, loading: () => <EventViewSkeleton variant="world" /> });
 const EventsCalendar = dynamic(() => import("@/features/events/components/EventsCalendar").then(module => module.EventsCalendar), { ssr: false, loading: () => <EventViewSkeleton /> });
+
+/**
+ * Starts loading the map's code (and a 3D campus's world) while the page still
+ * waits for every event, so the map is ready when they arrive instead of
+ * starting then. Nothing waits on it: the map's own loading reuses what it fetched.
+ */
+function preloadMap(school: string) {
+  const loaded = hasCampusWorld(school)
+    ? Promise.all([
+      import("@/features/events/components/CampusWorldMap"),
+      import("@/features/events/hooks/useCampusWorld").then(module => module.prefetchCampusWorld(school)),
+    ])
+    : import("@/features/events/components/EventsMap");
+  loaded.catch(() => {});
+}
 
 type EventsBrowseViewsProps = ComponentProps<typeof EventList> & {
   view: EventBrowseView;
@@ -20,7 +40,23 @@ type EventsBrowseViewsProps = ComponentProps<typeof EventList> & {
 export const EVENT_MAP_VIEW_CLASS = "h-[75dvh] min-h-96";
 
 export function EventsBrowseViews({ view, school, ...listProps }: EventsBrowseViewsProps) {
+  useEffect(() => {
+    if (view !== "map") return;
+    // A task later, so a saved set that opens the page on another view (applied as it hydrates) loads no map.
+    const timer = setTimeout(() => preloadMap(school));
+    return () => clearTimeout(timer);
+  }, [view, school]);
+
   if (view === "grid") return <EventList {...listProps} />;
+  return (
+    <>
+      <ExplorationView view={view} school={school} {...listProps} />
+      {view === "map" ? <MapEventsText events={listProps.events} totalCount={listProps.totalCount} /> : null}
+    </>
+  );
+}
+
+function ExplorationView({ view, school, ...listProps }: Omit<EventsBrowseViewsProps, "view"> & { view: Exclude<EventBrowseView, "grid"> }) {
   // The map and calendar show every event, so they wait while the list holds only its start.
   if (listProps.isLoading || listProps.totalCount !== undefined) {
     return <EventViewSkeleton variant={view === "map" && hasCampusWorld(school) ? "world" : view}>{listProps.loadFailureNotice}</EventViewSkeleton>;
@@ -31,3 +67,33 @@ export function EventsBrowseViews({ view, school, ...listProps }: EventsBrowseVi
   }
   return <EventsCalendar key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
 }
+
+/**
+ * The map's events as text, visually hidden: what screen readers read in place
+ * of the map (which names only its places until one is picked), and what search
+ * engines and AI crawlers read, since the map draws in the browser alone. It is
+ * in the server's HTML with the first screen of events, and lists every event
+ * the map shows once they arrive. Its links are left out of the tab order, so a
+ * keyboard never lands on an invisible link.
+ */
+const MapEventsText = memo(function MapEventsText({ events, totalCount }: { events: Event[]; totalCount?: number }) {
+  const { t, i18n } = useTranslation();
+  const { getSchoolTimezone } = useSchoolDirectory();
+  // A filter redraws the map first; this list follows when the browser is free.
+  const listed = useDeferredValue(events);
+  if (listed.length === 0) return null;
+  return (
+    <ul data-slot="map-event-list" className="sr-only" aria-label={t("events.resultsLabel", { count: totalCount ?? listed.length })}>
+      {listed.map(event => {
+        const timezone = getSchoolTimezone(event.school);
+        const details = [formatCardDate(event, timezone, i18n.language), formatCardTime(event, timezone, i18n.language), event.location, event.club];
+        return (
+          <li key={event.id}>
+            <Link variant="navigation" href={eventPagePath(event.id)} prefetch={false} tabIndex={-1}>{event.title}</Link>
+            {details.filter(Boolean).map(detail => `, ${detail}`).join("")}
+          </li>
+        );
+      })}
+    </ul>
+  );
+});

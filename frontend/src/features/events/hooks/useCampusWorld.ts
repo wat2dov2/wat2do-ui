@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { campusPlaces, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { loadCampusWorldModule } from "@/features/events/lib/campusWorlds";
 import { controlBox } from "@/shared/config/controlBox";
+import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";
 
@@ -14,15 +15,24 @@ async function fetchCampusWorld(school: string) {
   return { world, places: campusPlaces(world), aliases };
 }
 
-/** A school's 3D campus world, and the given (already filtered) events pinned to its places. */
-export function useCampusWorld(school: string, events: Event[]) {
-  const query = useQuery({
+function campusWorldQueryOptions(school: string) {
+  return {
     queryKey: queryKeys.campusWorlds.world(school),
     queryFn: () => fetchCampusWorld(school),
     // The file is content-hashed: its URL changes whenever it does.
     staleTime: Infinity,
     gcTime: Infinity,
-  });
+  };
+}
+
+/** Starts reading a school's world before its map mounts, so the two do not wait on each other. */
+export function prefetchCampusWorld(school: string): Promise<void> {
+  return getQueryClient().prefetchQuery(campusWorldQueryOptions(school));
+}
+
+/** A school's 3D campus world, and the given (already filtered) events pinned to its places. */
+export function useCampusWorld(school: string, events: Event[]) {
+  const query = useQuery(campusWorldQueryOptions(school));
   const data = query.data;
   const byPlace = useMemo(
     () => data ? placeEvents(events, data.world, data.places, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,

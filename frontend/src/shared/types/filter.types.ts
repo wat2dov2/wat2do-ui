@@ -7,6 +7,9 @@ export type EventDateFilter =
   | "nextWeek"
   | "custom";
 
+/** How the events page shows its events: cards, a map of the campus, or a calendar. */
+export type EventBrowseView = "grid" | "map" | "calendar";
+
 export interface FilterState {
   searchQuery: string;
   categories: string[];
