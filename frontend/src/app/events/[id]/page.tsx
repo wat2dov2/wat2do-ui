@@ -11,6 +11,7 @@ import {
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { EventDetailsPageContainer } from "@/features/events/pages/EventDetailsPageContainer";
 import { getSchool } from "@/shared/api/schools.server";
+import { parseRecordPageId } from "@/shared/constants/routes";
 import {
   buildNoIndexPageMetadata,
   buildPublicPageMetadata,
@@ -29,11 +30,6 @@ interface EventDetailsPageProps {
   }>;
 }
 
-function parseEventId(value: string): number | null {
-  const eventId = Number(value);
-  return Number.isInteger(eventId) && eventId > 0 ? eventId : null;
-}
-
 async function loadEvent(eventId: number): Promise<Event | null> {
   try {
     return await loadDetailSnapshot(eventId);
@@ -47,7 +43,7 @@ export async function generateMetadata({
   params,
 }: EventDetailsPageProps): Promise<Metadata> {
   const { id } = await params;
-  const eventId = parseEventId(id);
+  const eventId = parseRecordPageId(id);
   const event = eventId ? await loadEvent(eventId) : null;
 
   if (!event) {
@@ -77,7 +73,7 @@ export async function generateMetadata({
 
 export default async function EventDetailsPage({ params }: EventDetailsPageProps) {
   const { id } = await params;
-  const eventId = parseEventId(id);
+  const eventId = parseRecordPageId(id);
   if (!eventId) notFound();
 
   const event = await loadDetailSnapshot(eventId);
@@ -87,6 +83,8 @@ export default async function EventDetailsPage({ params }: EventDetailsPageProps
     event.school ?? "uwaterloo",
     eventPagePath(event.id),
   );
+  // proxy.ts already moved a document request to its school's site before the
+  // first byte; this moves an in-app navigation, which skips that check.
   const requestHeaders = await headers();
   const requestHost =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");

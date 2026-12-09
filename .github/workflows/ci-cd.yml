@@ -135,13 +135,23 @@ jobs:
           PLAYWRIGHT_TEST: '1'
           # A phone-speed CPU, where a page hydrates before slow code arrives.
           SKELETON_LAYOUT_CPU_THROTTLE: '4'
+        # No -H: the proxy sees 127.0.0.1 as localhost, so on -H 127.0.0.1 next start
+        # would send its rewrite to the not-found page out as an external request.
         run: |
-          npx next start -p 3000 -H 127.0.0.1 > next.log 2>&1 &
+          npx next start -p 3000 > next.log 2>&1 &
           for attempt in $(seq 1 60); do
             curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
             sleep 1
           done
           npx playwright test e2e/skeleton-layout.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
+
+      - name: Server HTML puts metadata in the head and answers with real status codes
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+        # Its own output folder, so the skeleton measurements above are kept.
+        run: npx playwright test e2e/seo-server-html.spec.ts --project=chromium --workers=1 --output=test-results/seo-server-html || { tail -50 next.log; exit 1; }
 
       - name: Keep the measurements
         if: always()

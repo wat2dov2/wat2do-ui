@@ -93,6 +93,11 @@ export async function getSchoolDirectory(): Promise<SchoolSummary[]> {
   );
 }
 
+/** Whether `school` is a live school: one the directory lists, which leaves out hidden schools such as testu. */
+export async function isListedSchool(school: string): Promise<boolean> {
+  return (await getSchoolDirectory()).some((item) => item.slug === school);
+}
+
 /** The school directory, or none when it cannot be read, for a page that still renders without it. */
 export async function getSchoolDirectoryOrNone(): Promise<SchoolSummary[]> {
   return getSchoolDirectory().catch((error: unknown) => {

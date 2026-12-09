@@ -11,7 +11,7 @@ import { ClubEventsGrid } from "@/features/events/components/ClubEventsGrid";
 import { ClubPositionsGrid, ClubPositionsGridSkeleton } from "@/features/positions/components/ClubPositionsGrid";
 import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
 import { resolveSchool } from "@/shared/constants/schools";
-import { clubPagePath } from "@/shared/constants/routes";
+import { clubPagePath, parseRecordPageId } from "@/shared/constants/routes";
 import {
   buildNoIndexPageMetadata,
   buildPublicPageMetadata,
@@ -27,13 +27,6 @@ interface ClubDetailsPageProps {
   params: Promise<{
     id: string;
   }>;
-}
-
-function parseClubId(value: string): number | null {
-  const clubId = Number(value);
-  return Number.isInteger(clubId) && clubId > 0
-    ? clubId
-    : null;
 }
 
 async function loadClub(
@@ -71,12 +64,12 @@ export async function generateMetadata({
   params,
 }: ClubDetailsPageProps): Promise<Metadata> {
   const { id } = await params;
-  const clubId = parseClubId(id);
+  const clubId = parseRecordPageId(id);
   const club = clubId
     ? await loadClub(clubId)
     : null;
 
-  if (!club || club.status !== "approved") {
+  if (!club) {
     return buildNoIndexPageMetadata({
       title: "Club Not Found | Wat2Do",
       description: "This Wat2Do club could not be found.",
@@ -108,7 +101,7 @@ export default async function ClubDetailsPage({
   params,
 }: ClubDetailsPageProps) {
   const { id } = await params;
-  const clubId = parseClubId(id);
+  const clubId = parseRecordPageId(id);
   if (!clubId) notFound();
 
   // The club's events and positions are read with the club, not after it, for
@@ -120,12 +113,14 @@ export default async function ClubDetailsPage({
   // An abandoned read must not surface as an unhandled rejection; the tab still awaits it.
   positionsRead.catch(() => {});
   const club = await loadDetailSnapshot(clubId);
-  if (!club || club.status !== "approved") notFound();
+  if (!club) notFound();
 
   const canonicalUrl = getSchoolCanonicalUrl(
     club.school,
     clubPagePath(club.id),
   );
+  // proxy.ts already moved a document request to its school's site before the
+  // first byte; this moves an in-app navigation, which skips that check.
   const requestHeaders = await headers();
   const requestHost =
     requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");

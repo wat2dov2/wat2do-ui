@@ -72,6 +72,12 @@ export const PUBLIC_PAGE_ROUTES: readonly string[] = [
   ROUTES.LOGIN,
 ];
 
+/** The record an event's or club's page path names (`/events/<id>`, `/clubs/<id>`), or null when it names none. */
+export function parseRecordPageId(value: string): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 export function clubPagePath(clubId: number): string {
   return `${ROUTES.CLUBS}/${clubId}`;
 }

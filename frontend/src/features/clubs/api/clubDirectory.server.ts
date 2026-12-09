@@ -8,7 +8,11 @@ import { normalizeClub } from "@/features/clubs/api/clubService";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import type { Club } from "@/shared/types";
 
-/** Public club detail shared by route metadata, initial HTML, and hydration. */
+/**
+ * Public club detail shared by the page's status check (proxy.ts), route
+ * metadata, initial HTML, and hydration; null when the club has no public page:
+ * it does not exist, or it is not approved.
+ */
 export async function getClubDetailSnapshot(
   clubId: number,
 ): Promise<Club | null> {
@@ -24,9 +28,10 @@ export async function getClubDetailSnapshot(
     );
   }
 
-  return normalizeClub(
+  const club = normalizeClub(
     (await response.json()) as ApiClubResponse,
   );
+  return club.status === "approved" ? club : null;
 }
 
 export async function buildClubDirectorySnapshot(
