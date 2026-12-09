@@ -117,6 +117,39 @@ const signedArea = ring => ring.reduce((sum, [x1, z1], i) => {
   return sum + x1 * z2 - x2 * z1;
 }, 0) / 2;
 
+/**
+ * A ring (metres) cut to the world's box plus its margin, so a lake or a
+ * coastline kilometres long keeps only the part the camera can see.
+ */
+function clipToBox(points) {
+  const edges = [
+    [point => point[0] >= boxX0 - MARGIN_METRES, (a, b) => crossAt(a, b, 0, boxX0 - MARGIN_METRES)],
+    [point => point[0] <= boxX1 + MARGIN_METRES, (a, b) => crossAt(a, b, 0, boxX1 + MARGIN_METRES)],
+    [point => point[1] >= boxZ0 - MARGIN_METRES, (a, b) => crossAt(a, b, 1, boxZ0 - MARGIN_METRES)],
+    [point => point[1] <= boxZ1 + MARGIN_METRES, (a, b) => crossAt(a, b, 1, boxZ1 + MARGIN_METRES)],
+  ];
+  let ring = points;
+  for (const [inside, cross] of edges) {
+    const next = [];
+    ring.forEach((point, i) => {
+      const previous = ring[(i + ring.length - 1) % ring.length];
+      if (inside(point)) {
+        if (!inside(previous)) next.push(cross(previous, point));
+        next.push(point);
+      } else if (inside(previous)) next.push(cross(previous, point));
+    });
+    ring = next;
+    if (!ring.length) break;
+  }
+  return ring;
+}
+
+/** Where the segment a-b crosses the line where coordinate `axis` equals `value`. */
+function crossAt(a, b, axis, value) {
+  const t = (value - a[axis]) / (b[axis] - a[axis]);
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
 /** A closed ring simplified, in half metres, or null when too small to draw. */
 function cleanRing(points, tolerance) {
   let ring = points;
@@ -270,12 +303,9 @@ function addArea(tags, outers, inners) {
   if (!areaClass) return;
   const tolerance = areaClass === "parking" || areaClass === "pitch" ? 1 : 1.6;
   for (const ring of outers) {
-    const clean = cleanRing(ring, tolerance);
+    const clean = cleanRing(clipToBox(ring), tolerance);
     if (!clean) continue;
-    const xs = clean.map(point => point[0] * STEP);
-    const zs = clean.map(point => point[1] * STEP);
-    if (Math.max(...xs) < boxX0 - MARGIN_METRES || Math.min(...xs) > boxX1 + MARGIN_METRES || Math.max(...zs) < boxZ0 - MARGIN_METRES || Math.min(...zs) > boxZ1 + MARGIN_METRES) continue;
-    areas[areaClass].push([flat(clean), ...inners.map(inner => cleanRing(inner, tolerance)).filter(Boolean).map(flat)]);
+    areas[areaClass].push([flat(clean), ...inners.map(inner => cleanRing(clipToBox(inner), tolerance)).filter(Boolean).map(flat)]);
   }
 }
 for (const relation of relations) if (relation.outerRings) addArea(relation.tags, relation.outerRings, relation.innerRings);
