@@ -1,0 +1,430 @@
+[
+ {
+  "id": "LRR",
+  "name": "100 Laurier",
+  "code": "LRR",
+  "aliases": [
+   "LRR",
+   "100 Laurier"
+  ]
+ },
+ {
+  "id": "MCE",
+  "name": "100 Marie-Curie",
+  "code": "MCE",
+  "aliases": [
+   "MCE",
+   "100 Marie-Curie",
+   "100 Marie Curie"
+  ]
+ },
+ {
+  "id": "SMN",
+  "name": "Academic Hall",
+  "code": "SMN",
+  "aliases": [
+   "SMN",
+   "Academic Hall",
+   "Salle académique"
+  ]
+ },
+ {
+  "id": "ARC",
+  "name": "Advanced Research Complex",
+  "code": "ARC",
+  "aliases": [
+   "ARC",
+   "Advanced Research Complex",
+   "Complexe de recherche avancée"
+  ]
+ },
+ {
+  "id": "BRS",
+  "name": "Brooks",
+  "code": "BRS",
+  "aliases": [
+   "BRS",
+   "Brooks Building",
+   "Pavillon Brooks",
+   "Brooks Room",
+   "Brooks, Room"
+  ]
+ },
+ {
+  "id": "CBY",
+  "name": "Colonel By Hall",
+  "code": "CBY",
+  "aliases": [
+   "CBY",
+   "Colonel-By",
+   "Colonel By Hall",
+   "Pavillon Colonel By"
+  ]
+ },
+ {
+  "id": "DMS",
+  "name": "Desmarais Hall",
+  "code": "DMS",
+  "aliases": [
+   "DMS",
+   "Desmarais"
+  ]
+ },
+ {
+  "id": "FTX",
+  "name": "Fauteux Hall",
+  "code": "FTX",
+  "aliases": [
+   "FTX",
+   "Fauteux"
+  ]
+ },
+ {
+  "id": "GNN",
+  "name": "Gendron Hall",
+  "code": "GNN",
+  "aliases": [
+   "GNN",
+   "Gendron"
+  ]
+ },
+ {
+  "id": "HGN",
+  "name": "Hagen Hall",
+  "code": "HGN",
+  "aliases": [
+   "HGN",
+   "Hagen"
+  ]
+ },
+ {
+  "id": "MHN",
+  "name": "Hamelin Hall",
+  "code": "MHN",
+  "aliases": [
+   "MHN",
+   "Hamelin"
+  ]
+ },
+ {
+  "id": "HNN",
+  "name": "Henderson Residence",
+  "code": "HNN",
+  "aliases": [
+   "HNN",
+   "Henderson Residence"
+  ]
+ },
+ {
+  "id": "UCU",
+  "name": "Jock Turcot University Centre",
+  "code": "UCU",
+  "aliases": [
+   "UCU",
+   "Centre universitaire",
+   "Jock Turcot",
+   "Jock-Turcot",
+   "Agora"
+  ]
+ },
+ {
+  "id": "LMX",
+  "name": "Lamoureux Hall",
+  "code": "LMX",
+  "aliases": [
+   "LMX",
+   "Lamoureux Hall",
+   "Pavillon Lamoureux"
+  ]
+ },
+ {
+  "id": "CRX",
+  "name": "Learning Crossroads",
+  "code": "CRX",
+  "aliases": [
+   "CRX",
+   "Learning Crossroads",
+   "Carrefour des apprentissages"
+  ]
+ },
+ {
+  "id": "LBC",
+  "name": "Leblanc Residence",
+  "code": "LBC",
+  "aliases": [
+   "LBC",
+   "Leblanc Residence",
+   "LeBlanc Residence"
+  ]
+ },
+ {
+  "id": "LPR",
+  "name": "Louis-Pasteur",
+  "code": "LPR",
+  "aliases": [
+   "LPR",
+   "Louis-Pasteur",
+   "Louis Pasteur"
+  ]
+ },
+ {
+  "id": "MNN",
+  "name": "Mann Residence",
+  "code": "MNN",
+  "aliases": [
+   "MNN",
+   "Mann Residence",
+   "45 Mann"
+  ]
+ },
+ {
+  "id": "MRD",
+  "name": "Marchand Residence",
+  "code": "MRD",
+  "aliases": [
+   "MRD",
+   "Marchand"
+  ]
+ },
+ {
+  "id": "MRN",
+  "name": "Marion Hall",
+  "code": "MRN",
+  "aliases": [
+   "MRN",
+   "Marion Hall",
+   "Pavillon Marion"
+  ]
+ },
+ {
+  "id": "MNO",
+  "name": "Minto Sports Complex",
+  "code": "MNO",
+  "aliases": [
+   "MNO",
+   "Minto Sports",
+   "Complexe sportif Minto",
+   "Minto Multipurpose"
+  ]
+ },
+ {
+  "id": "MNT",
+  "name": "Montpetit Hall",
+  "code": "MNT",
+  "aliases": [
+   "MNT",
+   "Montpetit"
+  ]
+ },
+ {
+  "id": "MRT",
+  "name": "Morisset Library",
+  "code": "MRT",
+  "aliases": [
+   "MRT",
+   "Morisset"
+  ]
+ },
+ {
+  "id": "CTE",
+  "name": "Power Plant",
+  "code": "CTE",
+  "aliases": [
+   "CTE",
+   "Power Plant"
+  ]
+ },
+ {
+  "id": "PRZ",
+  "name": "Pérez Hall",
+  "code": "PRZ",
+  "aliases": [
+   "PRZ",
+   "Pérez",
+   "Perez"
+  ]
+ },
+ {
+  "id": "STM",
+  "name": "STEM Complex",
+  "code": "STM",
+  "aliases": [
+   "STM",
+   "STEM Complex",
+   "STEM Building",
+   "Complexe STEM",
+   "Pavillon STEM",
+   "STEM"
+  ]
+ },
+ {
+  "id": "SMD",
+  "name": "Simard Hall",
+  "code": "SMD",
+  "aliases": [
+   "SMD",
+   "Simard"
+  ]
+ },
+ {
+  "id": "FSS",
+  "name": "Social Sciences Building",
+  "code": "FSS",
+  "aliases": [
+   "FSS",
+   "Faculty of Social Sciences",
+   "Social Sciences Building",
+   "Pavillon des sciences sociales",
+   "Sciences sociales"
+  ]
+ },
+ {
+  "id": "STN",
+  "name": "Stanton Residence",
+  "code": "STN",
+  "aliases": [
+   "STN",
+   "Stanton"
+  ]
+ },
+ {
+  "id": "TBT",
+  "name": "Tabaret Hall",
+  "code": "TBT",
+  "aliases": [
+   "TBT",
+   "Tabaret"
+  ]
+ },
+ {
+  "id": "THN",
+  "name": "Thompson Residence",
+  "code": "THN",
+  "aliases": [
+   "THN",
+   "Thompson Residence"
+  ]
+ },
+ {
+  "id": "VNR",
+  "name": "Vanier Hall",
+  "code": "VNR",
+  "aliases": [
+   "VNR",
+   "Vanier Hall",
+   "Pavillon Vanier"
+  ]
+ },
+ {
+  "id": "WCA",
+  "name": "William Commanda Hall",
+  "code": "WCA",
+  "aliases": [
+   "WCA",
+   "William Commanda"
+  ]
+ },
+ {
+  "id": "BSC",
+  "name": "Biosciences (Biosciences Complex - Phase II)",
+  "code": "BSC",
+  "aliases": [
+   "BSC",
+   "Biosciences"
+  ]
+ },
+ {
+  "id": "CRG",
+  "name": "CAREG (Biosciences Complex - Phase I)",
+  "code": "CRG",
+  "aliases": [
+   "CRG",
+   "CAREG"
+  ]
+ },
+ {
+  "id": "DRO",
+  "name": "D'Iorio Hall",
+  "code": "DRO",
+  "aliases": [
+   "DRO",
+   "D'Iorio",
+   "D’Iorio"
+  ]
+ },
+ {
+  "id": "STE",
+  "name": "S.I.T.E. Building",
+  "code": "STE",
+  "aliases": [
+   "STE",
+   "SITE Building",
+   "SITE",
+   "S.I.T.E."
+  ]
+ },
+ {
+  "id": "ANX",
+  "name": "Annex Residence",
+  "code": "ANX",
+  "aliases": [
+   "ANX",
+   "Annex Residence",
+   "Résidence Annexe"
+  ]
+ },
+ {
+  "id": "FRL",
+  "name": "Friel Residence",
+  "code": "FRL",
+  "aliases": [
+   "FRL",
+   "Friel Residence"
+  ]
+ },
+ {
+  "id": "HSY",
+  "name": "Hyman Soloway Residence",
+  "code": "HSY",
+  "aliases": [
+   "HSY",
+   "Hyman Soloway"
+  ]
+ },
+ {
+  "id": "WLD",
+  "name": "Wilbrod",
+  "code": "WLD",
+  "aliases": [
+   "WLD",
+   "200 Wilbrod"
+  ]
+ },
+ {
+  "id": "RDU",
+  "name": "Rideau Residence",
+  "code": "RDU",
+  "aliases": [
+   "RDU",
+   "Rideau Residence"
+  ]
+ },
+ {
+  "id": "STT",
+  "name": "1 Stewart",
+  "code": "STT",
+  "aliases": [
+   "STT",
+   "1 Stewart"
+  ]
+ },
+ {
+  "id": "SWT",
+  "name": "30/32 Stewart",
+  "code": "SWT",
+  "aliases": [
+   "SWT",
+   "30 Stewart"
+  ]
+ }
+]
