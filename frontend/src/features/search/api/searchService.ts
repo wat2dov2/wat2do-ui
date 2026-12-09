@@ -16,6 +16,7 @@ import {
   localDateTimeToUtc,
 } from "@/shared/utils/date";
 import { getEventCategory } from "@/shared/utils/event";
+import { buildingResolver, type CampusBuilding } from "@/shared/lib/campusBuildings";
 
 interface SearchFilters extends Omit<SearchStoreFilterValues, "sortBy" | "sortOrder"> {
   goingEventIds: number[];
@@ -55,57 +56,127 @@ export function locationKey(location: string): string {
   return location.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
-/** One place the location filter offers: its most used spelling and how many events are there. */
+/** A building's value in the location filter; any other value is a place's own text. */
+const BUILDING_CHOICE = "building:";
+
+export function buildingLocationValue(buildingId: string): string {
+  return `${BUILDING_CHOICE}${buildingId}`;
+}
+
+/** How a chosen location value compares: a building by its id, a place's text by its letters and digits. */
+export function locationChoiceKey(value: string): string {
+  return value.startsWith(BUILDING_CHOICE) ? value : locationKey(value);
+}
+
+/** What the filter calls a building: its code and name ("MC (Mathematics & Computer)"). */
+function buildingLabel(building: CampusBuilding): string {
+  const name = building.name.replace(/\s+Building$/i, "");
+  return building.code ? `${building.code} (${name})` : name;
+}
+
+/** One place the location filter offers, and how many events are there. */
 export interface LocationOption {
+  /** What choosing it keeps: a building's value, or the place's text in its most used spelling. */
+  value: string;
+  /** `locationChoiceKey` of the value. */
   key: string;
   label: string;
   count: number;
+  /** A place no building in the school's table names, listed under "Other places"; false for a school without a table. */
+  other: boolean;
+  /** What the search reads besides the label: a building's name, code and other names. */
+  searchText: string;
+}
+
+/** The location filter's key for an event's place: its building's at a school with a building table, else its text's. */
+function eventLocationKeys(event: Event): string[] {
+  const label = event.location?.replace(/\s+/g, " ").trim() ?? "";
+  const building = label ? buildingResolver(event.school)?.resolve(label) : null;
+  return building ? [buildingLocationValue(building.id), locationKey(label)] : [locationKey(label)];
 }
 
 /**
  * The places of the events still on at `nowMs` (every event before the clock is
- * known), most events first, then by name. A selected place none of them has
+ * known), most events first, then by name. At a school with a building table,
+ * every location a building's code or name appears in counts toward that
+ * building, and the rest are "other places". A selected place none of them has
  * stays listed with no events, so it can still be unselected.
  */
 export function buildLocationOptions(
   events: readonly Event[],
   nowMs: number | null,
   selected: readonly string[],
+  school: string,
 ): LocationOption[] {
-  const places = new Map<string, { count: number; spellings: Map<string, number> }>();
+  const resolver = buildingResolver(school);
+  const places = new Map<string, { count: number; spellings: Map<string, number>; building: CampusBuilding | null }>();
   for (const event of events) {
     const label = event.location?.replace(/\s+/g, " ").trim();
     if (!label || (nowMs !== null && !hasActiveEventOccurrence(event, nowMs))) continue;
-    const key = locationKey(label);
+    const building = resolver?.resolve(label) ?? null;
+    const key = building ? buildingLocationValue(building.id) : locationKey(label);
     if (!key) continue;
-    const place = places.get(key) ?? { count: 0, spellings: new Map<string, number>() };
+    const place = places.get(key) ?? { count: 0, spellings: new Map<string, number>(), building };
     place.count += 1;
     place.spellings.set(label, (place.spellings.get(label) ?? 0) + 1);
     places.set(key, place);
   }
-  const options = [...places].map(([key, { count, spellings }]) => ({
-    key,
-    count,
-    // The spelling most of its events use; the first one seen on a tie.
-    label: [...spellings].reduce((best, spelling) => spelling[1] > best[1] ? spelling : best)[0],
-  }));
-  options.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  for (const label of selected) {
-    const key = locationKey(label);
-    if (key && !places.has(key)) {
-      options.push({ key, label, count: 0 });
-      places.set(key, { count: 0, spellings: new Map() });
-    }
+  const option = (key: string, count: number, building: CampusBuilding | null, label: string): LocationOption => building
+    ? { value: key, key, label: buildingLabel(building), count, other: false, searchText: [building.name, ...building.aliases].join(" ").toLocaleLowerCase() }
+    : { value: label, key, label, count, other: resolver !== null, searchText: "" };
+  const options = [...places].map(([key, { count, spellings, building }]) =>
+    // A place's most used spelling; the first one seen on a tie.
+    option(key, count, building, [...spellings].reduce((best, spelling) => spelling[1] > best[1] ? spelling : best)[0]));
+  options.sort((a, b) => Number(a.other) - Number(b.other) || b.count - a.count || a.label.localeCompare(b.label));
+  for (const value of selected) {
+    const key = locationChoiceKey(value);
+    if (!key || places.has(key)) continue;
+    const building = value.startsWith(BUILDING_CHOICE) ? resolver?.buildings.find(item => buildingLocationValue(item.id) === key) ?? null : null;
+    if (value.startsWith(BUILDING_CHOICE) && !building) continue;
+    options.push(option(key, 0, building, value));
+    places.set(key, { count: 0, spellings: new Map(), building });
   }
   return options;
 }
 
-/** Whether a place matches what the reader typed into the location search. */
+/** Whether a place matches what the reader typed into the location search: its name, a building's code or other names. */
 export function matchesLocationSearch(option: LocationOption, search: string): boolean {
   const query = search.trim().toLocaleLowerCase();
   if (!query) return true;
   const compactQuery = locationKey(query);
-  return option.label.toLocaleLowerCase().includes(query) || (compactQuery.length > 0 && option.key.includes(compactQuery));
+  return option.label.toLocaleLowerCase().includes(query) || option.searchText.includes(query)
+    || (compactQuery.length > 0 && locationKey(option.label).includes(compactQuery));
+}
+
+/**
+ * The places chosen after the reader picks or unpicks `values`. None chosen
+ * means every place ("All locations"), so every place shows as picked; unpicking
+ * one then keeps all the others, and picking every place by hand is All again.
+ */
+export function chooseLocations(
+  selected: readonly string[],
+  values: readonly string[],
+  pick: boolean,
+  options: readonly LocationOption[],
+): string[] {
+  const keys = new Set(values.map(locationChoiceKey));
+  const from = selected.length === 0 ? options.map(option => option.value) : selected;
+  const next = pick
+    ? [...from, ...values.filter(value => !from.some(chosen => locationChoiceKey(chosen) === locationChoiceKey(value)))]
+    : from.filter(value => !keys.has(locationChoiceKey(value)));
+  const chosen = new Set(next.map(locationChoiceKey));
+  return options.every(option => chosen.has(option.key)) ? [] : next;
+}
+
+/** Saved places in a school's building as that building, so sets saved before the filter offered buildings still apply. */
+export function migrateLocationChoices(locations: readonly string[], school: string): string[] {
+  const resolver = buildingResolver(school);
+  if (!resolver) return [...locations];
+  const migrated = locations.map(value => {
+    const building = value.startsWith(BUILDING_CHOICE) ? null : resolver.resolve(value.replace(/\s+/g, " ").trim());
+    return building ? buildingLocationValue(building.id) : value;
+  });
+  return migrated.filter((value, index) => migrated.findIndex(other => locationChoiceKey(other) === locationChoiceKey(value)) === index);
 }
 
 function normalizeSelectedValues(values: string[]): string[] {
@@ -244,7 +315,7 @@ export function filterEvents(
   const recurringIds = filters.recurring
     ? new Set(events.filter(recursAtLeastThreeWeeks).map(event => event.id))
     : null;
-  const locationKeys = new Set(filters.selectedLocations.map(locationKey).filter(Boolean));
+  const locationKeys = new Set(filters.selectedLocations.map(locationChoiceKey).filter(Boolean));
   const foods = normalizeSelectedValues(filters.selectedFoods);
   const clubs = normalizeSelectedValues(filters.selectedClubs);
   const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : Number.NaN;
@@ -336,7 +407,7 @@ export function filterEvents(
     if (price < minPrice || price > maxPrice) return false;
 
     // Any of the chosen places.
-    if (locationKeys.size > 0 && !locationKeys.has(locationKey(event.location ?? ""))) return false;
+    if (locationKeys.size > 0 && !eventLocationKeys(event).some(key => locationKeys.has(key))) return false;
 
     if (foods.length > 0) {
       const availableFoods = food.map((item) => item.toLocaleLowerCase());

@@ -203,6 +203,7 @@
     "anyPrice": "Любая цена",
     "clearSection": "Очистить: {{section}}",
     "allLocations": "Все места",
+    "otherPlaces": "Другие места",
     "searchLocations": "Поиск мест",
     "noLocations": "Пока нет мест",
     "noLocationMatches": "Нет подходящих мест",

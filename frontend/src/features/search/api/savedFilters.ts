@@ -3,6 +3,7 @@ import type { ApiSavedEventFiltersResponse } from "@/shared/generated";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { DEFAULT_EVENT_VIEW, isEventBrowseView, START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { api } from "@/shared/services/apiClient";
+import { migrateLocationChoices } from "@/features/search/api/searchService";
 import { SAVED_FILTERS_PENDING_ATTRIBUTE } from "@/features/search/lib/savedFiltersInitScript";
 import { StorageService } from "@/shared/services/storageService";
 import {
@@ -58,6 +59,12 @@ export function savableFilterState(set: StoredFiltersAndView): FiltersAndView {
     }),
     view: isEventBrowseView(set.view) ? set.view : DEFAULT_EVENT_VIEW,
   };
+}
+
+/** A school's set as read back: normalized, its places that name a building now chosen as that building. */
+function schoolSavedSet(set: StoredFiltersAndView, school: string): FiltersAndView {
+  const savable = savableFilterState(set);
+  return { ...savable, locations: migrateLocationChoices(savable.locations, school) };
 }
 
 /** One string per saved-set worth of filters and view, so sets can be remembered and compared. */
@@ -174,7 +181,7 @@ export function readLocalSavedFilters(school: string): LocalSavedFilters | undef
   const record = readAll()[school];
   if (!record || typeof record !== "object") return undefined;
   const filters = record.filters && typeof record.filters === "object"
-    ? savableFilterState(record.filters)
+    ? schoolSavedSet(record.filters, school)
     : null;
   return { filters, synced: record.synced === true };
 }
@@ -202,7 +209,7 @@ function eventFiltersPath(school: string): string {
 /** The signed-in reader's saved set for `school`, normalized; null when none is saved. */
 export async function fetchSavedEventFilters(school: string): Promise<FiltersAndView | null> {
   const response = await api.get<ApiSavedEventFiltersResponse>(eventFiltersPath(school));
-  return response.filters ? savableFilterState(response.filters) : null;
+  return response.filters ? schoolSavedSet(response.filters, school) : null;
 }
 
 export async function saveEventFilters(school: string, set: FiltersAndView): Promise<void> {

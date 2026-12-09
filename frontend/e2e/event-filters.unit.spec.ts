@@ -569,8 +569,11 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
-test("shared quick-filter order puts Free food, Competitions, Featured, New and Networking events right after Going, then the rest", () => {
+test("shared quick-filter order puts the day, places and More filters first, then Going, Free food, Competitions, Featured, New and the rest", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
+    "date",
+    "location",
+    "moreFilters",
     "going",
     "freeFoodOnCampus",
     "competitions",
@@ -581,14 +584,12 @@ test("shared quick-filter order puts Free food, Competitions, Featured, New and 
     "recurring",
     "sportsGame",
     "examDestress",
-    "date",
-    "location",
     "minGoing",
     "price",
     "hasFood",
   ]);
-  expect(getEventQuickFilters().map(filter => filter.id).slice(0, 5))
-    .toEqual(["freeFoodOnCampus", "competitions", "featured", "new", "employersOnCampus"]);
+  expect(getEventQuickFilters().map(filter => filter.id).slice(0, 7))
+    .toEqual(["date", "location", "moreFilters", "freeFoodOnCampus", "competitions", "featured", "new"]);
 });
 
 

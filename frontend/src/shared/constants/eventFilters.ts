@@ -27,11 +27,15 @@ export function isEventBrowseView(value: unknown): value is EventBrowseView {
   return EVENT_BROWSE_VIEWS.includes(value);
 }
 
-/** Shared by the live filter controls and their initial loading shell. */
+/** Shared by the live filter controls and their initial loading shell, in the order the row shows them. */
 const eventQuickFilters = [
+  // Tony's order (12-08): right after the view come the day, the places and More filters, then the chips.
+  { id: "date", labelKey: "events.dateFilter.any" },
+  { id: "location", labelKey: "filters.allLocations" },
+  { id: "moreFilters" },
   { id: "going", labelKey: "filters.going", value: "goingFilter", action: "setGoingFilter", requiresProfile: true },
-  // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first, right
-  // after the view and Going; they share their labels and fields with the events page's rows.
+  // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first among the
+  // chips; they share their labels and fields with the events page's rows.
   { id: "freeFoodOnCampus", labelKey: "filters.freeFoodOnCampus", value: "freeFood", action: "setFreeFood" },
   { id: "competitions", labelKey: "filters.competitions", value: "competitions", action: "setCompetitions" },
   { id: "featured", labelKey: "filters.featured", value: "featured", action: "setFeatured" },
@@ -40,10 +44,7 @@ const eventQuickFilters = [
   { id: "campusSeasons" },
   { id: "recurring", labelKey: "filters.recurring", value: "recurring", action: "setRecurring" },
   { id: "sportsGame", labelKey: "filters.sportsGame", value: "sportsGame", action: "setSportsGame" },
-  // Exam de-stress sits next to the date filter, where students look during exams.
   { id: "examDestress" },
-  { id: "date", labelKey: "events.dateFilter.any" },
-  { id: "location", labelKey: "filters.allLocations" },
   { id: "minGoing", labelKey: "events.goingCount" },
   { id: "price", labelKey: "filters.anyPrice" },
   { id: "hasFood", labelKey: "filters.food", value: "hasFoodFilter", action: "setHasFoodFilter" },

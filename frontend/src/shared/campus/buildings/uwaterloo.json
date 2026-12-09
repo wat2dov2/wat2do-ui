@@ -1,0 +1,576 @@
+[
+ {
+  "id": "DC",
+  "name": "William G. Davis Computer Research Centre",
+  "code": "DC",
+  "aliases": [
+   "DC",
+   "Davis Centre",
+   "Davis Center"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Mathematics & Computer Building",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "Math and Computer",
+   "Mathematics & Computer",
+   "Mathematics and Computer"
+  ]
+ },
+ {
+  "id": "SLC",
+  "name": "Student Life Centre",
+  "code": "SLC",
+  "aliases": [
+   "SLC",
+   "Student Life Centre",
+   "Student Life Center",
+   "The Bomber",
+   "Bomber",
+   "Glow Centre"
+  ]
+ },
+ {
+  "id": "E7",
+  "name": "Engineering 7",
+  "code": "E7",
+  "aliases": [
+   "E7",
+   "PSE",
+   "Pearl Sullivan",
+   "Engineering 7"
+  ]
+ },
+ {
+  "id": "QNC",
+  "name": "Mike & Ophelia Lazaridis Quantum-Nano Centre",
+  "code": "QNC",
+  "aliases": [
+   "QNC",
+   "Quantum Nano"
+  ]
+ },
+ {
+  "id": "LIB",
+  "name": "Dana Porter Library",
+  "code": "LIB",
+  "aliases": [
+   "LIB",
+   "Dana Porter",
+   "DP Library"
+  ]
+ },
+ {
+  "id": "HH",
+  "name": "J.G. Hagey Hall of the Humanities, Humanities Theatre",
+  "code": "HH",
+  "aliases": [
+   "HH",
+   "Hagey Hall",
+   "Hagey"
+  ]
+ },
+ {
+  "id": "PAC",
+  "name": "Physical Activities Complex",
+  "code": "PAC",
+  "aliases": [
+   "PAC",
+   "Physical Activities"
+  ]
+ },
+ {
+  "id": "M3",
+  "name": "Mathematics 3",
+  "code": "M3",
+  "aliases": [
+   "M3",
+   "Mathematics 3",
+   "Math 3"
+  ]
+ },
+ {
+  "id": "E5",
+  "name": "Engineering 5",
+  "code": "E5",
+  "aliases": [
+   "E5",
+   "Engineering 5"
+  ]
+ },
+ {
+  "id": "E6",
+  "name": "Engineering 6",
+  "code": "E6",
+  "aliases": [
+   "E6",
+   "Engineering 6"
+  ]
+ },
+ {
+  "id": "STC",
+  "name": "Science Teaching Complex",
+  "code": "STC",
+  "aliases": [
+   "STC",
+   "Science Teaching Complex"
+  ]
+ },
+ {
+  "id": "NH",
+  "name": "Ira G. Needles Hall and Extension",
+  "code": "NH",
+  "aliases": [
+   "NH",
+   "Needles Hall"
+  ]
+ },
+ {
+  "id": "CIF",
+  "name": "Columbia Icefield",
+  "code": "CIF",
+  "aliases": [
+   "CIF",
+   "Columbia Icefield",
+   "Icefield",
+   "Ice Field"
+  ]
+ },
+ {
+  "id": "AL",
+  "name": "Arts Lecture Hall",
+  "code": "AL",
+  "aliases": [
+   "AL",
+   "Arts Lecture Hall"
+  ]
+ },
+ {
+  "id": "ML",
+  "name": "Modern Languages, Theatre of the Arts",
+  "code": "ML",
+  "aliases": [
+   "ML",
+   "Modern Languages"
+  ]
+ },
+ {
+  "id": "RCH",
+  "name": "J.R. Coutts Engineering Lecture Hall",
+  "code": "RCH",
+  "aliases": [
+   "RCH",
+   "J. R. Coutts",
+   "Rod Coutts"
+  ]
+ },
+ {
+  "id": "DWE",
+  "name": "Douglas Wright Engineering Building",
+  "code": "DWE",
+  "aliases": [
+   "DWE",
+   "Douglas Wright"
+  ]
+ },
+ {
+  "id": "PHY",
+  "name": "Physics",
+  "code": "PHY",
+  "aliases": [
+   "PHY",
+   "Physics"
+  ]
+ },
+ {
+  "id": "EV3",
+  "name": "Environment 3",
+  "code": "EV3",
+  "aliases": [
+   "EV3",
+   "Environment 3"
+  ]
+ },
+ {
+  "id": "E2",
+  "name": "Engineering 2",
+  "code": "E2",
+  "aliases": [
+   "E2",
+   "Engineering 2"
+  ]
+ },
+ {
+  "id": "EIT",
+  "name": "Centre for Environmental & Information Technology",
+  "code": "EIT",
+  "aliases": [
+   "EIT",
+   "Centre for Environmental and Information Technology"
+  ]
+ },
+ {
+  "id": "GH",
+  "name": "Graduate House",
+  "code": "GH",
+  "aliases": [
+   "GH",
+   "Grad House",
+   "Gradhouse",
+   "Graduate House"
+  ]
+ },
+ {
+  "id": "TC",
+  "name": "William M. Tatham Centre for Co-operative and Experiential Education",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Tatham"
+  ]
+ },
+ {
+  "id": "C2",
+  "name": "Chemistry 2",
+  "code": "C2",
+  "aliases": [
+   "C2",
+   "Chemistry 2"
+  ]
+ },
+ {
+  "id": "B1",
+  "name": "Biology 1",
+  "code": "B1",
+  "aliases": [
+   "B1",
+   "Biology 1"
+  ]
+ },
+ {
+  "id": "ESC",
+  "name": "Earth Sciences & Chemistry",
+  "code": "ESC",
+  "aliases": [
+   "ESC",
+   "Earth Sciences",
+   "Earth Science",
+   "Dino Pit"
+  ]
+ },
+ {
+  "id": "CPH",
+  "name": "Carl A. Pollock Hall",
+  "code": "CPH",
+  "aliases": [
+   "CPH",
+   "Carl Pollock",
+   "POETS"
+  ]
+ },
+ {
+  "id": "V1",
+  "name": "Student Village 1",
+  "code": "V1",
+  "aliases": [
+   "V1",
+   "Village 1"
+  ]
+ },
+ {
+  "id": "REV",
+  "name": "Ron Eydt Village",
+  "code": "REV",
+  "aliases": [
+   "REV",
+   "Ron Eydt"
+  ]
+ },
+ {
+  "id": "FED",
+  "name": "Federation Hall",
+  "code": "FED",
+  "aliases": [
+   "FED",
+   "Fed Hall",
+   "Federation Hall"
+  ]
+ },
+ {
+  "id": "STJ",
+  "name": "St. Jerome's University",
+  "code": "STJ",
+  "aliases": [
+   "STJ",
+   "SJU",
+   "SJ1",
+   "SJ2",
+   "St. Jerome",
+   "Sweeney Hall",
+   "Vanstone"
+  ]
+ },
+ {
+  "id": "REN",
+  "name": "Renison University College",
+  "code": "REN",
+  "aliases": [
+   "REN",
+   "Renison"
+  ]
+ },
+ {
+  "id": "CGR",
+  "name": "Conrad Grebel University College",
+  "code": "CGR",
+  "aliases": [
+   "CGR",
+   "Conrad Grebel"
+  ]
+ },
+ {
+  "id": "UTD",
+  "name": "United College",
+  "code": "UTD",
+  "aliases": [
+   "UTD",
+   "United College"
+  ]
+ },
+ {
+  "id": "OPT",
+  "name": "School of Optometry and Vision Science",
+  "code": "OPT",
+  "aliases": [
+   "OPT",
+   "Optometry"
+  ]
+ },
+ {
+  "id": "LHI",
+  "name": "Lyle S. Hallman Institute for Health Promotion",
+  "code": "LHI",
+  "aliases": [
+   "LHI",
+   "LHN",
+   "Lyle S. Hallman"
+  ]
+ },
+ {
+  "id": "EC5",
+  "name": "East Campus 5",
+  "code": "EC5",
+  "aliases": [
+   "EC5"
+  ]
+ },
+ {
+  "id": "TH",
+  "name": "Tutors' Houses",
+  "code": "TH",
+  "aliases": [
+   "TH"
+  ]
+ },
+ {
+  "id": "E3",
+  "name": "Engineering 3",
+  "code": "E3",
+  "aliases": [
+   "E3",
+   "Engineering 3"
+  ]
+ },
+ {
+  "id": "PAS",
+  "name": "Psychology, Anthropology, Sociology",
+  "code": "PAS",
+  "aliases": [
+   "PAS"
+  ]
+ },
+ {
+  "id": "MHR",
+  "name": "Minota Hagey Residence",
+  "code": "MHR",
+  "aliases": [
+   "MHR"
+  ]
+ },
+ {
+  "id": "HS",
+  "name": "Health Services",
+  "code": "HS",
+  "aliases": [
+   "HS"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "University Club",
+  "code": "UC",
+  "aliases": [
+   "UC"
+  ]
+ },
+ {
+  "id": "B2",
+  "name": "Biology 2",
+  "code": "B2",
+  "aliases": [
+   "B2"
+  ]
+ },
+ {
+  "id": "SCH",
+  "name": "South Campus Hall",
+  "code": "SCH",
+  "aliases": [
+   "SCH",
+   "South Campus Hall"
+  ]
+ },
+ {
+  "id": "CSB",
+  "name": "Central Services Building",
+  "code": "CSB",
+  "aliases": [
+   "CSB"
+  ]
+ },
+ {
+  "id": "COM",
+  "name": "Commissary",
+  "code": "COM",
+  "aliases": [
+   "COM"
+  ]
+ },
+ {
+  "id": "BMH",
+  "name": "B.C. Matthews Hall",
+  "code": "BMH",
+  "aliases": [
+   "BMH"
+  ]
+ },
+ {
+  "id": "EV2",
+  "name": "Environment 2",
+  "code": "EV2",
+  "aliases": [
+   "EV2"
+  ]
+ },
+ {
+  "id": "EV1",
+  "name": "Environment 1",
+  "code": "EV1",
+  "aliases": [
+   "EV1"
+  ]
+ },
+ {
+  "id": "UWP",
+  "name": "University of Waterloo Place",
+  "code": "UWP",
+  "aliases": [
+   "UWP"
+  ]
+ },
+ {
+  "id": "MKV",
+  "name": "William Lyon Mackenzie King Village",
+  "code": "MKV",
+  "aliases": [
+   "MKV"
+  ]
+ },
+ {
+  "id": "ERC",
+  "name": "Energy Research Centre",
+  "code": "ERC",
+  "aliases": [
+   "ERC"
+  ]
+ },
+ {
+  "id": "GSC",
+  "name": "General Services Complex",
+  "code": "GSC",
+  "aliases": [
+   "GSC"
+  ]
+ },
+ {
+  "id": "EXP",
+  "name": "Health Expansion Building",
+  "code": "EXP",
+  "aliases": [
+   "EXP",
+   "Health Expansion"
+  ]
+ },
+ {
+  "id": "ECH",
+  "name": "East Campus Hall",
+  "code": "ECH",
+  "aliases": [
+   "ECH",
+   "East Campus Hall"
+  ]
+ },
+ {
+  "id": "EC1",
+  "name": "East Campus 1",
+  "code": "EC1",
+  "aliases": [
+   "EC1"
+  ]
+ },
+ {
+  "id": "EC2",
+  "name": "East Campus 2",
+  "code": "EC2",
+  "aliases": [
+   "EC2"
+  ]
+ },
+ {
+  "id": "EC3",
+  "name": "East Campus 3",
+  "code": "EC3",
+  "aliases": [
+   "EC3"
+  ]
+ },
+ {
+  "id": "EC4",
+  "name": "East Campus 4",
+  "code": "EC4",
+  "aliases": [
+   "EC4"
+  ]
+ },
+ {
+  "id": "TJB",
+  "name": "Toby Jenkins Applied Health Research Building",
+  "code": "TJB",
+  "aliases": [
+   "TJB",
+   "Toby Jenkins"
+  ]
+ },
+ {
+  "id": "CMH",
+  "name": "Claudette Millar Hall",
+  "code": "CMH",
+  "aliases": [
+   "CMH",
+   "Claudette Millar"
+  ]
+ }
+]

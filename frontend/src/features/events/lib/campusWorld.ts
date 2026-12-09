@@ -1,4 +1,5 @@
 import { pointInRing, projectToWorld, WORLD_STEP_METRES, type WorldPoint } from "@/features/events/lib/campusWorldGeometry";
+import { placeMatcher, type CampusPlaceAlias } from "@/shared/lib/campusBuildings";
 import type { Event } from "@/shared/types";
 
 /**
@@ -44,8 +45,6 @@ export interface CampusPlace {
   outline: WorldPoint[];
 }
 
-/** A word in an event's location and the place it names. */
-export type CampusPlaceAlias = readonly [text: string, placeId: string];
 
 /** A flat half-metre list as metre points. */
 export function worldRing(flat: readonly number[]): WorldPoint[] {
@@ -69,40 +68,6 @@ export function campusPlaces(world: CampusWorldAsset): Map<string, CampusPlace> 
     places.set(point.id, { id: point.id, name: point.n, title: point.n, short: point.n, x: point.x * WORLD_STEP_METRES, z: point.z * WORLD_STEP_METRES, top: point.h, building: -1, outline: [] });
   }
   return places;
-}
-
-/**
- * Finds the place a location's text names, or null. A short all-capital alias
- * (a building code such as "DC" or "E7") must stand as its own word and match
- * its case; any other alias matches anywhere, in any case. The alias that
- * starts first wins, and of two starting together, the longer. The aliases are
- * read once, here, not again for every location: lowercasing them per event
- * took 13 ms of every filter change in Safari.
- */
-export function placeMatcher(aliases: readonly CampusPlaceAlias[]): (text: string) => string | null {
-  const prepared = aliases.map(([alias, placeId]) => ({ alias, placeId, code: isBuildingCode(alias), lower: alias.toLocaleLowerCase() }));
-  return text => {
-    const lower = text.toLocaleLowerCase();
-    let best: { start: number; length: number; placeId: string } | null = null;
-    for (const { alias, placeId, code, lower: aliasLower } of prepared) {
-      const start = code ? codeIndex(text, alias) : lower.indexOf(aliasLower);
-      if (start < 0) continue;
-      if (!best || start < best.start || (start === best.start && alias.length > best.length)) best = { start, length: alias.length, placeId };
-    }
-    return best?.placeId ?? null;
-  };
-}
-
-const isBuildingCode = (alias: string) => alias.length <= 5 && alias === alias.toUpperCase();
-
-/** Where `code` first stands as its own word in `text` (no letter on either side), or -1. */
-function codeIndex(text: string, code: string): number {
-  for (let start = text.indexOf(code); start >= 0; start = text.indexOf(code, start + 1)) {
-    const before = text[start - 1] ?? "";
-    const after = text[start + code.length] ?? "";
-    if (!/[A-Za-z]/.test(before) && !/[A-Za-z]/.test(after)) return start;
-  }
-  return -1;
 }
 
 /** The building place at a point: the one whose outline holds it, else the nearest corner within `snapMetres`. */

@@ -22,7 +22,7 @@ import { PageCountHeading } from "@/shared/ui/page-count-heading";
 import type { ApiLatestAddedItem } from "@/shared/generated";
 import type { EventBrowseView } from "@/shared/types";
 
-// Exam de-stress leaves the season group to sit near the date filter, where students look during exams.
+// Exam de-stress leaves the season group to sit with the other one-off chips, after the campus seasons.
 const EXAM_DESTRESS_SEASON = "exam_destress";
 
 interface EventsPageHeaderProps {
@@ -100,6 +100,18 @@ export function EventsPageHeader({
               return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} onChange={filters.setDateFilter} />;
             case "location":
               return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
+            case "moreFilters":
+              return (
+                <MoreFiltersButton
+                  key={config.id}
+                  open={showFilterDropdown}
+                  onOpenChange={setShowFilterDropdown}
+                  filterCount={filters.filterCount}
+                  onClearFilters={filters.clearAllFilters}
+                >
+                  {showFilterDropdown ? <FilterDropdown school={school} filters={filters} /> : null}
+                </MoreFiltersButton>
+              );
             case "minGoing":
               return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
             default:
@@ -125,15 +137,6 @@ export function EventsPageHeader({
             {category.label}
           </Button>
         ))}
-        {/* Last in the row, so it scrolls with the filters instead of staying pinned. */}
-        <MoreFiltersButton
-          open={showFilterDropdown}
-          onOpenChange={setShowFilterDropdown}
-          filterCount={filters.filterCount}
-          onClearFilters={filters.clearAllFilters}
-        >
-          {showFilterDropdown ? <FilterDropdown school={school} filters={filters} /> : null}
-        </MoreFiltersButton>
       </FilterBar>
     </PageHeader>
   );
