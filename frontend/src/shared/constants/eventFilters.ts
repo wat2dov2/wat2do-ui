@@ -1,3 +1,5 @@
+import type { EventBrowseView } from "@/shared/types/filter.types";
+
 export const availableDays = [
   "Monday",
   "Tuesday",
@@ -15,6 +17,15 @@ export function getEventFilterCategories(categories: readonly string[]): string[
 
 /** The default start filter: the clock, so the list begins with what is still on. */
 export const START_FROM_NOW = "now";
+
+/** The view the events page opens on: the map (a school's 3D campus where it has one). */
+export const DEFAULT_EVENT_VIEW: EventBrowseView = "map";
+
+const EVENT_BROWSE_VIEWS: readonly unknown[] = ["grid", "map", "calendar"] satisfies EventBrowseView[];
+
+export function isEventBrowseView(value: unknown): value is EventBrowseView {
+  return EVENT_BROWSE_VIEWS.includes(value);
+}
 
 /** Shared by the live filter controls and their initial loading shell. */
 const eventQuickFilters = [

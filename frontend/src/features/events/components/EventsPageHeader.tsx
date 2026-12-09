@@ -7,7 +7,7 @@ import { MoreFiltersButton } from "@/features/search/components/MoreFiltersButto
 import { FilterDropdown } from "@/features/search/components/FilterDropdown";
 import { LocationFilter } from "@/features/search/components/LocationFilter";
 import { DateFilterSelect } from "@/features/events/components/DateFilterSelect";
-import { EventViewSelect, type EventBrowseView } from "@/features/events/components/EventViewSelect";
+import { EventViewSelect } from "@/features/events/components/EventViewSelect";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useSignupPrompt } from "@/features/auth/hooks/useSignupPrompt";
 import { getEventQuickFilters, START_FROM_NOW } from "@/shared/constants/eventFilters";
@@ -20,6 +20,7 @@ import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading } from "@/shared/ui/page-count-heading";
 import type { ApiLatestAddedItem } from "@/shared/generated";
+import type { EventBrowseView } from "@/shared/types";
 
 // Exam de-stress leaves the season group to sit near the date filter, where students look during exams.
 const EXAM_DESTRESS_SEASON = "exam_destress";

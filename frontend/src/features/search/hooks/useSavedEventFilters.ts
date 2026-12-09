@@ -2,11 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { useShallow } from "zustand/react/shallow";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
-import {
-  clearNarrowingFilterState,
-  isSameFilterState,
-  storeStatesToFilterState,
-} from "@/features/search/api/filterService";
+import { storeStatesToFilterState } from "@/features/search/api/filterService";
 import {
   deleteEventFilters,
   dismissSavedFilters,
@@ -20,12 +16,13 @@ import {
   reconcileWithAccount,
   savableFilterState,
   savedFiltersPrompt,
+  showsDefaultFilters,
   subscribeLocalSavedFilters,
   writeLocalSavedFilters,
+  type FiltersAndView,
 } from "@/features/search/api/savedFilters";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { queryKeys } from "@/shared/lib/queryKeys";
-import type { FilterState } from "@/shared/types";
 
 /** How long the bar says "Filters saved" (or cleared) before it goes. */
 const CONFIRMATION_MS = 2500;
@@ -33,22 +30,25 @@ const CONFIRMATION_MS = 2500;
 /** Schools whose saved set this page load already applied, so a return to the page keeps the reader's changes. */
 const appliedThisLoad = new Set<string>();
 
-function currentFilters(): FilterState {
-  return storeStatesToFilterState(useSearchStore.getState());
+/** What the page shows that a saved set keeps or replaces: the filters and the view. */
+function shownFilters(state: ReturnType<typeof useSearchStore.getState>): FiltersAndView {
+  return { ...storeStatesToFilterState(state), view: state.view };
 }
 
-/** The page still shows no narrowing filter: a saved set may replace it. */
-function showsNoFilters(): boolean {
-  const current = currentFilters();
-  return isSameFilterState(current, clearNarrowingFilterState(current));
+function currentFilters(): FiltersAndView {
+  return shownFilters(useSearchStore.getState());
 }
 
-function applySavedFilters(filters: FilterState) {
+/** Puts a saved set's filters and view on the page; neither counts as the reader's own change. */
+function showSavedSet(set: FiltersAndView) {
+  const store = useSearchStore.getState();
+  store.setFilterState(set, "saved");
+  store.setView(set.view, "saved");
+}
+
+function applySavedFilters(set: FiltersAndView) {
   const current = currentFilters();
-  useSearchStore.getState().setFilterState(
-    { ...filters, searchQuery: current.searchQuery, sortBy: current.sortBy, sortOrder: current.sortOrder },
-    "saved",
-  );
+  showSavedSet({ ...set, searchQuery: current.searchQuery, sortBy: current.sortBy, sortOrder: current.sortOrder });
 }
 
 if (typeof window !== "undefined") {
@@ -56,11 +56,11 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * Saved filters for `school`'s events page: applies the saved set once per page
- * load (this device's copy before the first paint after hydration, then the
- * account's copy for a signed-in reader, unless the reader has changed the
- * filters meanwhile), and drives the bottom bar that offers to save, update or
- * clear the set.
+ * Saved filters for `school`'s events page: applies the saved set (its filters
+ * and view) once per page load (this device's copy before the first paint after
+ * hydration, then the account's copy for a signed-in reader, unless the reader
+ * has changed the filters or view meanwhile), and drives the bottom bar that
+ * offers to save, update or clear the set.
  */
 export function useSavedEventFilters(school: string) {
   const queryClient = useQueryClient();
@@ -77,7 +77,7 @@ export function useSavedEventFilters(school: string) {
     if (appliedThisLoad.has(school)) return;
     const record = readLocalSavedFilters(school);
     appliedThisLoad.add(school);
-    if (record?.filters && showsNoFilters()) applySavedFilters(record.filters);
+    if (record?.filters && showsDefaultFilters(currentFilters())) applySavedFilters(record.filters);
   }, [school]);
 
   const account = useQuery({
@@ -100,7 +100,7 @@ export function useSavedEventFilters(school: string) {
       return;
     }
     writeLocalSavedFilters(school, answer.local);
-    if (answer.show) useSearchStore.getState().setFilterState(answer.show, "saved");
+    if (answer.show) showSavedSet(answer.show);
   }, [account.isSuccess, account.data, school, queryClient, queryKey]);
 
   // The results may show once nothing more can change them: the account answered, or there is no account.
@@ -109,7 +109,7 @@ export function useSavedEventFilters(school: string) {
     if (!userId || account.isSuccess || account.isError) releaseSavedFiltersPending();
   }, [sessionKnown, userId, account.isSuccess, account.isError]);
 
-  const remember = useCallback((filters: FilterState | null) => {
+  const remember = useCallback((filters: FiltersAndView | null) => {
     const record = filters ? { filters, synced: Boolean(userId) } : userId ? { filters: null, synced: true } : undefined;
     writeLocalSavedFilters(school, record);
     if (userId) queryClient.setQueryData(queryKey, filters);
@@ -132,9 +132,9 @@ export function useSavedEventFilters(school: string) {
   });
 
   const saved = userId && account.isSuccess ? account.data : local?.filters ?? null;
-  const current = useSearchStore(useShallow(storeStatesToFilterState));
+  const current = useSearchStore(useShallow(shownFilters));
   // Only the reader's own changes count; a saved set applied on load does not.
-  const changedByReader = useSearchStore((state) => state.queryRevision > 0);
+  const changedByReader = useSearchStore((state) => state.queryRevision > 0 || state.viewPickedByReader);
   const [dismissed, setDismissed] = useState(readDismissedSavedFilters);
   const [confirmation, setConfirmation] = useState<"saved" | "cleared" | null>(null);
   const confirmationTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -150,15 +150,13 @@ export function useSavedEventFilters(school: string) {
     prompt: confirmation ? null : savedFiltersPrompt(current, saved, { changedByReader, dismissed }),
     /** "Filters saved" or "Saved filters cleared" for a moment after either. */
     confirmation,
-    /** Where a saved set is kept: on the reader's account, or only on this device. */
-    keptOn: userId ? "account" as const : "device" as const,
     save: () => save.mutateAsync().then(() => showConfirmation("saved")),
     /** Forget the saved set; the filters on the page stay, and the bar does not ask about them again. */
     forget: () => forget.mutateAsync().then(() => {
       setDismissed(dismissSavedFilters(currentFilters()));
       showConfirmation("cleared");
     }),
-    /** "Not now": this set is not offered again this session. */
+    /** "Close": this set is not offered again this session. */
     dismiss: () => setDismissed(dismissSavedFilters(currentFilters())),
     busy: save.isPending || forget.isPending,
   };

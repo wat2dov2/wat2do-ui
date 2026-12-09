@@ -13,9 +13,10 @@ import {
   writeLocalSavedFilters,
 } from "../src/features/search/api/savedFilters";
 import { savedFiltersInitScript } from "../src/features/search/lib/savedFiltersInitScript";
+import { useSearchStore } from "../src/features/search/store/search.store";
 import { EMPTY_FILTER_STATE } from "../src/features/search/api/filterService";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { START_FROM_NOW } from "../src/shared/constants/eventFilters";
+import { DEFAULT_EVENT_VIEW, START_FROM_NOW } from "../src/shared/constants/eventFilters";
 
 class MemoryStorage {
   private items = new Map<string, string>();
@@ -34,25 +35,53 @@ test.afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-const mine = { ...EMPTY_FILTER_STATE, locations: ["ML 354"], freeFoodOnCampus: true, dateFilter: "thisWeek" as const };
+/** The page as it opens: no filters, in the default view (the map). */
+const opening = { ...EMPTY_FILTER_STATE, view: DEFAULT_EVENT_VIEW };
+const mine = { ...opening, locations: ["ML 354"], freeFoodOnCampus: true, dateFilter: "thisWeek" as const };
 
-test("a saved set keeps what still means the same next visit, never a search or a dated choice", () => {
+test("the events page opens on the map", () => {
+  expect(DEFAULT_EVENT_VIEW).toBe("map");
+});
+
+test("a saved set keeps its view and what still means the same next visit, never a search or a dated choice", () => {
   const saved = savableFilterState({
     ...mine, searchQuery: "hack", addedSince: "2026-12-06T12:00:00.000Z", startFrom: "2026-12-10T18:00",
   });
   expect(saved).toEqual({ ...mine, startFrom: START_FROM_NOW });
+  expect(savableFilterState({ ...mine, view: "calendar" }).view).toBe("calendar");
   expect(savableFilterState({ ...mine, dateFilter: "custom", customDate: "2026-12-10" }).dateFilter).toBe("any");
   // "Show past events" (no start) is a lasting choice, so it is kept.
   expect(savableFilterState({ ...mine, startFrom: "" }).startFrom).toBe("");
-  expect(hasSavableFilters(EMPTY_FILTER_STATE)).toBe(false);
-  expect(hasSavableFilters({ ...EMPTY_FILTER_STATE, searchQuery: "hack" })).toBe(false);
+  expect(hasSavableFilters(opening)).toBe(false);
+  expect(hasSavableFilters({ ...opening, searchQuery: "hack" })).toBe(false);
   expect(hasSavableFilters(mine)).toBe(true);
+  // Another view alone is worth saving.
+  expect(hasSavableFilters({ ...opening, view: "grid" })).toBe(true);
 });
 
-test("the page shows a saved set whatever its search, and not once a filter moves", () => {
+test("a view the reader picks counts as their change, a saved set's view does not, and neither is a new query", () => {
+  const { queryRevision } = useSearchStore.getState();
+  expect(useSearchStore.getState().view).toBe(DEFAULT_EVENT_VIEW);
+  useSearchStore.getState().setView("grid", "saved");
+  expect(useSearchStore.getState()).toMatchObject({ view: "grid", viewPickedByReader: false, queryRevision });
+  useSearchStore.getState().setView("calendar");
+  expect(useSearchStore.getState()).toMatchObject({ view: "calendar", viewPickedByReader: true, queryRevision });
+  // Clearing the filters leaves the view.
+  useSearchStore.getState().clearAllFilters();
+  expect(useSearchStore.getState().view).toBe("calendar");
+  useSearchStore.getState().setView(DEFAULT_EVENT_VIEW, "saved");
+});
+
+test("a set saved before views were kept, or with a view the site does not know, opens on the default view", () => {
+  expect(savableFilterState({ freeFoodOnCampus: true })).toEqual({ ...opening, freeFoodOnCampus: true });
+  expect(savableFilterState({ freeFoodOnCampus: true, view: "list" }).view).toBe(DEFAULT_EVENT_VIEW);
+});
+
+test("the page shows a saved set whatever its search, and not once a filter or the view moves", () => {
   const saved = savableFilterState(mine);
   expect(showsSavedFilters({ ...mine, searchQuery: "hack" }, saved)).toBe(true);
   expect(showsSavedFilters({ ...mine, featured: true }, saved)).toBe(false);
+  expect(showsSavedFilters({ ...mine, view: "grid" }, saved)).toBe(false);
   expect(showsSavedFilters(mine, null)).toBe(false);
 });
 
@@ -65,7 +94,10 @@ test("this device keeps one set per school, normalized on the way back", () => {
 
   // A tampered or older copy cannot narrow the list with anything the filters do not know.
   storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { locations: ["SLC", 4], eventFormat: "online" } } }));
-  expect(readLocalSavedFilters("uwaterloo")).toEqual({ filters: { ...EMPTY_FILTER_STATE, locations: ["SLC"] }, synced: false });
+  expect(readLocalSavedFilters("uwaterloo")).toEqual({ filters: { ...opening, locations: ["SLC"] }, synced: false });
+  // A copy saved in another view opens in it.
+  storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, JSON.stringify({ uwaterloo: { filters: { ...mine, view: "grid" } } }));
+  expect(readLocalSavedFilters("uwaterloo")?.filters?.view).toBe("grid");
   storage.setItem(STORAGE_KEYS.SAVED_EVENT_FILTERS, "[1]");
   expect(readLocalSavedFilters("uwaterloo")).toBeUndefined();
 });
@@ -110,8 +142,8 @@ test("the server's shared results wait only for readers who may have a saved set
   })).toBeNull();
 });
 
-test("the account's set replaces this device's copy only while the reader has not moved the filters", () => {
-  const theirs = savableFilterState({ ...EMPTY_FILTER_STATE, featured: true });
+test("the account's set replaces this device's copy only while the reader has not moved the filters or the view", () => {
+  const theirs = savableFilterState({ ...opening, featured: true, view: "grid" });
   const ours = savableFilterState(mine);
   // Another device saved a new set: the page swaps to it, keeping the reader's search.
   expect(reconcileWithAccount({ filters: ours, synced: true }, theirs, { ...ours, searchQuery: "hack" }))
@@ -119,10 +151,15 @@ test("the account's set replaces this device's copy only while the reader has no
   // The reader already changed a filter: theirs is kept for next time, the page is left alone.
   expect(reconcileWithAccount({ filters: ours, synced: true }, theirs, { ...ours, recurring: true }))
     .toEqual({ local: { filters: theirs, synced: true }, show: null });
-  // A first visit on this device: the account's set applies over the unfiltered page.
-  expect(reconcileWithAccount(undefined, theirs, EMPTY_FILTER_STATE)).toEqual({ local: { filters: theirs, synced: true }, show: theirs });
-  // Cleared on another device: this device's copy goes, and so do the filters it put on the page.
-  expect(reconcileWithAccount({ filters: ours, synced: true }, null, ours)).toEqual({ local: { filters: null, synced: true }, show: EMPTY_FILTER_STATE });
+  // Or the view.
+  expect(reconcileWithAccount({ filters: ours, synced: true }, theirs, { ...ours, view: "calendar" }))
+    .toEqual({ local: { filters: theirs, synced: true }, show: null });
+  // A first visit on this device: the account's set (its view included) applies over the unfiltered page.
+  expect(reconcileWithAccount(undefined, theirs, opening)).toEqual({ local: { filters: theirs, synced: true }, show: theirs });
+  // Not once the reader picked another view before the account answered.
+  expect(reconcileWithAccount(undefined, theirs, { ...opening, view: "calendar" })).toEqual({ local: { filters: theirs, synced: true }, show: null });
+  // Cleared on another device: this device's copy goes, and so do the filters and view it put on the page.
+  expect(reconcileWithAccount({ filters: theirs, synced: true }, null, theirs)).toEqual({ local: { filters: null, synced: true }, show: opening });
   // Nothing changed.
   expect(reconcileWithAccount({ filters: ours, synced: true }, ours, ours)).toEqual({ local: { filters: ours, synced: true }, show: null });
   // A set saved signed out becomes the account's when it has none, and is never dropped.
@@ -136,14 +173,20 @@ test("the bar asks only after the reader changes what a set keeps, and not again
   expect(savedFiltersPrompt(mine, null, { changedByReader: false, dismissed: none })).toBeNull();
   // Nothing saved: offer to save any filters a set would keep, never a search alone or a picked date.
   expect(savedFiltersPrompt(mine, null, { changedByReader: true, dismissed: none })).toBe("save");
-  expect(savedFiltersPrompt({ ...EMPTY_FILTER_STATE, searchQuery: "hack" }, null, { changedByReader: true, dismissed: none })).toBeNull();
-  expect(savedFiltersPrompt({ ...EMPTY_FILTER_STATE, dateFilter: "custom", customDate: "2026-12-10" }, null, { changedByReader: true, dismissed: none })).toBeNull();
-  // A saved set: quiet while the page shows it (whatever the search), "update" once a filter moves.
+  expect(savedFiltersPrompt({ ...opening, searchQuery: "hack" }, null, { changedByReader: true, dismissed: none })).toBeNull();
+  expect(savedFiltersPrompt({ ...opening, dateFilter: "custom", customDate: "2026-12-10" }, null, { changedByReader: true, dismissed: none })).toBeNull();
+  // A view other than the one the page opens on is offered too, and going back to it takes the offer away.
+  expect(savedFiltersPrompt({ ...opening, view: "grid" }, null, { changedByReader: true, dismissed: none })).toBe("save");
+  expect(savedFiltersPrompt(opening, null, { changedByReader: true, dismissed: none })).toBeNull();
+  // A saved set: quiet while the page shows it (whatever the search), "update" once a filter or the view moves.
   expect(savedFiltersPrompt({ ...mine, searchQuery: "hack" }, saved, { changedByReader: true, dismissed: none })).toBeNull();
   expect(savedFiltersPrompt({ ...mine, featured: true }, saved, { changedByReader: true, dismissed: none })).toBe("update");
+  expect(savedFiltersPrompt({ ...mine, view: "calendar" }, saved, { changedByReader: true, dismissed: none })).toBe("update");
   // "Close" holds for that set this session; another set is offered again.
   const dismissed = dismissSavedFilters({ ...mine, featured: true, searchQuery: "ignored" });
   expect(readDismissedSavedFilters()).toEqual(dismissed);
   expect(savedFiltersPrompt({ ...mine, featured: true }, saved, { changedByReader: true, dismissed })).toBeNull();
   expect(savedFiltersPrompt({ ...mine, recurring: true }, saved, { changedByReader: true, dismissed })).toBe("update");
+  // The same filters in another view are another set.
+  expect(savedFiltersPrompt({ ...mine, featured: true, view: "grid" }, saved, { changedByReader: true, dismissed })).toBe("update");
 });

@@ -1856,7 +1856,7 @@ test.describe("Discovery before hydration", () => {
 });
 
 test.describe("Events Page", () => {
-  test("Grid defaults, price placeholders and Calendar share filters and event drawers", async ({ page, next }) => {
+  test("Map opens first; Grid's price placeholders and Calendar share filters and event drawers", async ({ page, next }) => {
     const startsAt = new Date(Date.now() + 3_600_000).toISOString();
     const event = {
       id: 9017, title: "Calendar cooking night", club: "Cooking Club", club_id: 1,
@@ -1869,12 +1869,12 @@ test.describe("Events Page", () => {
       (apiPath(url) === "/discovery" && url.searchParams.get("resource") === "events"),
     async () => ({ json: { items: [event], total: 1, page: 1, page_size: 1, total_pages: 1 } }));
     await mockApi(page, next, url => apiPath(url) === "/events/9017", async () => ({ json: event }));
-    const mapRequests: string[] = [];
-    page.on("request", request => { if (request.url().startsWith("https://tiles.openfreemap.org/")) mapRequests.push(request.url()); });
     await page.goto(BASE);
     const views = page.getByRole("combobox", { name: "Event view" });
-    await expect(views).toHaveText("Grid");
+    await expect(views).toHaveText("Map");
     await expect(views.locator("svg")).toHaveCount(1);
+    await views.click();
+    await page.getByRole("option", { name: "Grid", exact: true }).click();
     await expect(page.locator('article[data-event-id="9017"]')).toBeVisible();
     const filters = page.getByTestId("event-quick-filter-scroll");
     await filters.getByRole("button", { name: "Any price", exact: true }).click();
@@ -1910,7 +1910,6 @@ test.describe("Events Page", () => {
     await page.getByRole("option", { name: "Grid", exact: true }).click();
     await expect(filters.getByRole("button", { name: "≤ $10", exact: true })).toBeVisible();
     await expect(page.locator('article[data-event-id="9017"]')).toBeVisible();
-    expect(mapRequests).toEqual([]);
   });
 
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {

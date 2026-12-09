@@ -404,6 +404,50 @@ test("map clusters fan real event posters with attendance borders and club avata
 });
 
 
+test("the map's server HTML lists its events as text: titles linking to their pages, dates, places and clubs", () => {
+  const require = createRequire(import.meta.url);
+  const { EventsBrowseViews } = loadComponent("features/events/components/EventsBrowseViews", {
+    // The views themselves load only in the browser.
+    "next/dynamic": { __esModule: true, default: () => () => createElement("div", { "data-slot": "browser-view" }) },
+    "@/features/events/components/EventList": { EventList: () => createElement("div", { "data-slot": "grid" }) },
+    "@/shared/ui/link": {
+      Link: ({ href, tabIndex, children }: { href: string; tabIndex?: number; children: React.ReactNode }) => createElement("a", { href, tabIndex }, children),
+    },
+    "react-i18next": {
+      useTranslation: () => ({
+        t: (key: string, options?: { count?: number }) => options?.count === undefined ? key : `${key}:${options.count}`,
+        i18n: { language: "en" },
+      }),
+    },
+    react: require("react"),
+  }) as typeof import("../src/features/events/components/EventsBrowseViews");
+  const startMs = Date.now() + 26 * 3_600_000;
+  const listed = Array.from({ length: 3 }, (_, index) => ({
+    ...event, id: 700 + index, school: "uwaterloo", title: `Board games night ${index}`, location: `SLC ${index}`, club: `Games Club ${index}`,
+    occurrences: [{ dtstart_utc: new Date(startMs + index * 3_600_000).toISOString(), dtend_utc: null }],
+  }) as Event);
+  const render = (props: Partial<ComponentProps<typeof EventsBrowseViews>>) => renderToStaticMarkup(createElement(EventsBrowseViews, {
+    view: "map", school: "uwaterloo", events: listed, eventStats: null, onEventClick() {}, ...props,
+  }));
+
+  // The server's first screen: the map waits for every event, and its events are already text.
+  const firstScreen = render({ totalCount: 40 });
+  expect(firstScreen).toContain('role="status"');
+  expect(firstScreen).toContain('<ul data-slot="map-event-list" class="sr-only" aria-label="events.resultsLabel:40">');
+  for (const item of listed) {
+    expect(firstScreen).toContain(`<a href="/events/${item.id}" tabindex="-1">${item.title}</a>`);
+    expect(firstScreen).toContain(`, ${item.location}, ${item.club}</li>`);
+  }
+  // Every event the map shows once they all arrive, beside the map.
+  const complete = render({});
+  expect(complete).toContain('data-slot="browser-view"');
+  expect(complete).toContain('aria-label="events.resultsLabel:3"');
+  // Nothing to list while the feed loads, and the grid and calendar carry their own text.
+  expect(render({ events: [], isLoading: true })).not.toContain("map-event-list");
+  expect(render({ view: "grid" })).toBe('<div data-slot="grid"></div>');
+  expect(render({ view: "calendar" })).not.toContain("map-event-list");
+});
+
 test("event and position loading cards include the same measured New badge placeholder", () => {
   const { EventCardSkeleton } = loadComponent("features/events/components/EventCardSkeleton") as typeof import("../src/features/events/components/EventCardSkeleton");
   const { PositionList } = loadComponent("features/positions/components/PositionList") as typeof import("../src/features/positions/components/PositionList");

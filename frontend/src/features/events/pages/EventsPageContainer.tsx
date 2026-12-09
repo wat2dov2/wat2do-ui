@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { EVENT_MAP_VIEW_CLASS, EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
 import { EventsPageHeader } from "@/features/events/components/EventsPageHeader";
 import { EventHighlightSections } from "@/features/events/components/EventHighlightSections";
-import { DEFAULT_EVENT_VIEW, type EventBrowseView } from "@/features/events/components/EventViewSelect";
 import { Button } from "@/shared/ui/button";
 import { useEventsPageData } from "@/features/events/hooks/useEventsPageData";
 import { useNewEventsLink } from "@/features/events/hooks/useNewEventsLink";
@@ -16,6 +15,7 @@ import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import type { EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
 import { useSavedEventFilters } from "@/features/search/hooks/useSavedEventFilters";
+import { useSearchStore } from "@/features/search";
 import { SavedFiltersBar } from "@/features/search/components/SavedFiltersBar";
 import { SAVED_FILTERS_PENDING_HIDDEN } from "@/features/search/lib/savedFiltersInitScript";
 
@@ -57,7 +57,9 @@ export function EventsPageContainer({
     firstScreen,
     initialSchool,
   });
-  const [view, setView] = useState<EventBrowseView>(DEFAULT_EVENT_VIEW);
+  // Kept with the filters, so it outlasts a visit to another page and a saved set can restore it.
+  const view = useSearchStore((state) => state.view);
+  const setView = useSearchStore((state) => state.setView);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [hasOpenedDetails, setHasOpenedDetails] = useState(false);
   // The row an event was opened from (the featured cards), which the drawer's arrows step through.

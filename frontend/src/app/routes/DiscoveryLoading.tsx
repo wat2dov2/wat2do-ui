@@ -8,7 +8,6 @@ import { useRequestSchool } from "@/app/client-providers";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { EventHighlightSectionsSkeleton } from "@/features/events/components/EventHighlightSections";
 import { EVENT_MAP_VIEW_CLASS, EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
-import { DEFAULT_EVENT_VIEW } from "@/features/events/components/EventViewSelect";
 import { EventsPageHeader } from "@/features/events/components/EventsPageHeader";
 import { buildEventHighlights } from "@/features/events/lib/eventHighlights";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
@@ -18,7 +17,7 @@ import { useClubFiltersStore } from "@/features/clubs/store/clubFilters.store";
 import { PositionListSkeleton } from "@/features/positions/components/PositionList";
 import { PositionsPageHeader, type PositionsHeaderState } from "@/features/positions/components/PositionsPageHeader";
 import { usePositionFiltersStore } from "@/features/positions/store/positionFilters.store";
-import { useSearch } from "@/features/search";
+import { useSearch, useSearchStore } from "@/features/search";
 import { feedFilterAvailability, resolveCampusSeasonFilters } from "@/features/search/api/filterService";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
@@ -62,13 +61,15 @@ function EventsLoading() {
   ).options;
   // A feed and directory this visit already holds decide which highlights hold places.
   const highlights = useMemo(() => feed ? buildEventHighlights(feed.items, currentTimeMs) : null, [feed, currentTimeMs]);
+  // The view the page will open on: the one the reader left it in this visit, else the default.
+  const view = useSearchStore((state) => state.view);
   return (
     <>
       <EventHighlightSectionsSkeleton highlights={highlights} />
       <EventsPageHeader
         filters={{ ...search, campusSeasonOptions }}
         school={school}
-        view={DEFAULT_EVENT_VIEW}
+        view={view}
         onViewChange={ignore}
         count={null}
         latest={null}
@@ -78,11 +79,11 @@ function EventsLoading() {
       />
       <Stack
         as="main"
-        className={cn("relative z-10 w-full", DEFAULT_EVENT_VIEW === "map" && EVENT_MAP_VIEW_CLASS)}
+        className={cn("relative z-10 w-full", view === "map" && EVENT_MAP_VIEW_CLASS)}
         role="main"
         aria-label={t("search.ariaLabel")}
       >
-        <EventsBrowseViews view={DEFAULT_EVENT_VIEW} school={school} events={NO_EVENTS} eventStats={null} isLoading onEventClick={ignore} />
+        <EventsBrowseViews view={view} school={school} events={NO_EVENTS} eventStats={null} isLoading onEventClick={ignore} />
       </Stack>
     </>
   );

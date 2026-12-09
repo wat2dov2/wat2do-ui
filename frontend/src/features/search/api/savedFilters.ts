@@ -1,7 +1,7 @@
-import type { FilterState } from "@/shared/types";
+import type { EventBrowseView, FilterState } from "@/shared/types";
 import type { ApiSavedEventFiltersResponse } from "@/shared/generated";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
-import { START_FROM_NOW } from "@/shared/constants/eventFilters";
+import { DEFAULT_EVENT_VIEW, isEventBrowseView, START_FROM_NOW } from "@/shared/constants/eventFilters";
 import { api } from "@/shared/services/apiClient";
 import { SAVED_FILTERS_PENDING_ATTRIBUTE } from "@/features/search/lib/savedFiltersInitScript";
 import { StorageService } from "@/shared/services/storageService";
@@ -14,16 +14,25 @@ import {
 } from "@/features/search/api/filterService";
 
 /**
- * "My filters": one saved set of events page filters per school. A signed-in
- * reader's set lives on their account (`/users/me/event-filters/{school}`) and
- * follows them to every device; this device keeps a copy either way, which is
- * all a signed-out reader has and what the page applies before it paints.
+ * "My filters": one saved set of events page filters per school, with the view
+ * (grid, map or calendar) they show in. A signed-in reader's set lives on their
+ * account (`/users/me/event-filters/{school}`, the view as the object's `view`)
+ * and follows them to every device; this device keeps a copy either way, which
+ * is all a signed-out reader has and what the page applies before it paints.
  */
+
+/** What the events page shows that a saved set keeps: its filters, and the view they show in. */
+export interface FiltersAndView extends FilterState {
+  view: EventBrowseView;
+}
+
+/** A set as stored or sent, which may be older than any field the site knows now. */
+type StoredFiltersAndView = Partial<Record<keyof FiltersAndView, unknown>>;
 
 /** This device's copy of a school's saved set. */
 export interface LocalSavedFilters {
   /** Null once the account answered that it has none saved. */
-  filters: FilterState | null;
+  filters: FiltersAndView | null;
   /** The set came from, or was sent to, the reader's account. */
   synced: boolean;
 }
@@ -31,48 +40,58 @@ export interface LocalSavedFilters {
 type LocalSavedFiltersBySchool = Record<string, LocalSavedFilters>;
 
 /**
- * What a saved set keeps: the filters that still mean the same next visit. The
- * search, "new since" (a moment) and a picked start or day (dates that pass) are
- * left out, so a saved set never comes back stale.
+ * What a saved set keeps: the view, and the filters that still mean the same
+ * next visit. The search, "new since" (a moment) and a picked start or day
+ * (dates that pass) are left out, so a saved set never comes back stale. A set
+ * saved before views were kept (no `view`) shows in the default view.
  */
-export function savableFilterState(filters: FilterState): FilterState {
-  const normalized = normalizeFilterState(filters);
-  return normalizeFilterState({
-    ...normalized,
-    searchQuery: "",
-    addedSince: "",
-    startFrom: isPickedStartFrom(normalized.startFrom) ? START_FROM_NOW : normalized.startFrom,
-    dateFilter: normalized.dateFilter === "custom" ? "any" : normalized.dateFilter,
-    customDate: "",
-  });
+export function savableFilterState(set: StoredFiltersAndView): FiltersAndView {
+  const normalized = normalizeFilterState(set);
+  return {
+    ...normalizeFilterState({
+      ...normalized,
+      searchQuery: "",
+      addedSince: "",
+      startFrom: isPickedStartFrom(normalized.startFrom) ? START_FROM_NOW : normalized.startFrom,
+      dateFilter: normalized.dateFilter === "custom" ? "any" : normalized.dateFilter,
+      customDate: "",
+    }),
+    view: isEventBrowseView(set.view) ? set.view : DEFAULT_EVENT_VIEW,
+  };
 }
 
-/** Whether `filters` narrows anything a saved set would keep. */
-export function hasSavableFilters(filters: FilterState): boolean {
-  return !isSameFilterState(savableFilterState(filters), savableFilterState(EMPTY_FILTER_STATE));
+/** One string per saved-set worth of filters and view, so sets can be remembered and compared. */
+export function savedFiltersKey(set: FiltersAndView): string {
+  return JSON.stringify(savableFilterState(set));
 }
 
-/** Whether the page's filters are exactly a saved set (a search aside, which no set keeps). */
-export function showsSavedFilters(current: FilterState, saved: FilterState | null): boolean {
-  return saved !== null && isSameFilterState(savableFilterState(current), saved);
+/** Whether the page shows anything a saved set would keep: a narrowing filter, a sort or another view. */
+export function hasSavableFilters(shown: FiltersAndView): boolean {
+  return savedFiltersKey(shown) !== savedFiltersKey({ ...EMPTY_FILTER_STATE, view: DEFAULT_EVENT_VIEW });
 }
 
-/** One string per saved-set worth of filters, so sets can be remembered and compared. */
-export function savedFiltersKey(filters: FilterState): string {
-  return JSON.stringify(savableFilterState(filters));
+/** Whether the page shows exactly a saved set (a search aside, which no set keeps). */
+export function showsSavedFilters(current: FiltersAndView, saved: FiltersAndView | null): boolean {
+  return saved !== null && savedFiltersKey(current) === savedFiltersKey(saved);
+}
+
+/** The page shows no narrowing filter (nor a search) in the default view: a saved set may replace it. */
+export function showsDefaultFilters(current: FiltersAndView): boolean {
+  return isSameFilterState(current, clearNarrowingFilterState(current)) && current.view === DEFAULT_EVENT_VIEW;
 }
 
 /** What the bottom bar offers: save the filters, update the saved set, or nothing. */
 export type SavedFiltersPrompt = "save" | "update" | null;
 
 /**
- * The bar shows only after the reader changed the filters themselves (never on
- * load), when what a set would keep differs from the saved set (or, with none
- * saved, from no filters), and not for a set the reader said "Not now" to.
+ * The bar shows only after the reader changed the filters or the view
+ * themselves (never on load), when what a set would keep differs from the
+ * saved set (or, with none saved, from no filters in the default view), and
+ * not for a set the reader closed the bar on.
  */
 export function savedFiltersPrompt(
-  current: FilterState,
-  saved: FilterState | null,
+  current: FiltersAndView,
+  saved: FiltersAndView | null,
   { changedByReader, dismissed }: { changedByReader: boolean; dismissed: ReadonlySet<string> },
 ): SavedFiltersPrompt {
   if (!changedByReader || dismissed.has(savedFiltersKey(current))) return null;
@@ -80,7 +99,7 @@ export function savedFiltersPrompt(
   return hasSavableFilters(current) ? "save" : null;
 }
 
-/** The sets the reader said "Not now" to this session (newest last, a few at most). */
+/** The sets the reader closed the bar on this session (newest last, a few at most). */
 export function readDismissedSavedFilters(): Set<string> {
   const stored = StorageService.getSessionItem<unknown>(STORAGE_KEYS.SAVED_FILTERS_DISMISSED, []);
   return new Set(Array.isArray(stored) ? stored.filter((key): key is string => typeof key === "string") : []);
@@ -88,36 +107,35 @@ export function readDismissedSavedFilters(): Set<string> {
 
 const DISMISSED_KEPT = 20;
 
-export function dismissSavedFilters(filters: FilterState): Set<string> {
-  const keys = [...readDismissedSavedFilters(), savedFiltersKey(filters)].slice(-DISMISSED_KEPT);
+export function dismissSavedFilters(shown: FiltersAndView): Set<string> {
+  const keys = [...readDismissedSavedFilters(), savedFiltersKey(shown)].slice(-DISMISSED_KEPT);
   StorageService.setSessionItem(STORAGE_KEYS.SAVED_FILTERS_DISMISSED, keys);
   return new Set(keys);
 }
 
-function sameSavedFilters(a: FilterState | null, b: FilterState | null): boolean {
-  return a === null || b === null ? a === b : isSameFilterState(a, b);
+function sameSavedFilters(a: FiltersAndView | null, b: FiltersAndView | null): boolean {
+  return a === null || b === null ? a === b : savedFiltersKey(a) === savedFiltersKey(b);
 }
 
 /**
  * What to do once a signed-in reader's account answers with its saved set:
  * upload a set this device saved signed out when the account has none, or keep
  * the account's set as this device's copy and, if the page still shows the old
- * copy (or no filters), the filters it should show instead (null: leave them).
+ * copy (or no filters in the default view), the filters and view it should
+ * show instead (null: leave them).
  */
 export function reconcileWithAccount(
   local: LocalSavedFilters | undefined,
-  fromAccount: FilterState | null,
-  current: FilterState,
-): { upload: FilterState } | { local: LocalSavedFilters; show: FilterState | null } {
+  fromAccount: FiltersAndView | null,
+  current: FiltersAndView,
+): { upload: FiltersAndView } | { local: LocalSavedFilters; show: FiltersAndView | null } {
   const previous = local?.filters ?? null;
   if (fromAccount === null && previous !== null && !local?.synced) return { upload: previous };
   const synced = { filters: fromAccount, synced: true };
   if (sameSavedFilters(fromAccount, previous)) return { local: synced, show: null };
-  const untouched = previous
-    ? showsSavedFilters(current, previous)
-    : isSameFilterState(current, clearNarrowingFilterState(current));
+  const untouched = previous ? showsSavedFilters(current, previous) : showsDefaultFilters(current);
   if (!untouched) return { local: synced, show: null };
-  const show = fromAccount ?? clearNarrowingFilterState(current);
+  const show = fromAccount ?? { ...clearNarrowingFilterState(current), view: DEFAULT_EVENT_VIEW };
   return { local: synced, show: { ...show, searchQuery: current.searchQuery, sortBy: current.sortBy, sortOrder: current.sortOrder } };
 }
 
@@ -156,7 +174,7 @@ export function readLocalSavedFilters(school: string): LocalSavedFilters | undef
   const record = readAll()[school];
   if (!record || typeof record !== "object") return undefined;
   const filters = record.filters && typeof record.filters === "object"
-    ? savableFilterState(normalizeFilterState(record.filters))
+    ? savableFilterState(record.filters)
     : null;
   return { filters, synced: record.synced === true };
 }
@@ -182,13 +200,13 @@ function eventFiltersPath(school: string): string {
 }
 
 /** The signed-in reader's saved set for `school`, normalized; null when none is saved. */
-export async function fetchSavedEventFilters(school: string): Promise<FilterState | null> {
+export async function fetchSavedEventFilters(school: string): Promise<FiltersAndView | null> {
   const response = await api.get<ApiSavedEventFiltersResponse>(eventFiltersPath(school));
-  return response.filters ? savableFilterState(normalizeFilterState(response.filters)) : null;
+  return response.filters ? savableFilterState(response.filters) : null;
 }
 
-export async function saveEventFilters(school: string, filters: FilterState): Promise<void> {
-  await api.put<ApiSavedEventFiltersResponse>(eventFiltersPath(school), { filters: savableFilterState(filters) });
+export async function saveEventFilters(school: string, set: FiltersAndView): Promise<void> {
+  await api.put<ApiSavedEventFiltersResponse>(eventFiltersPath(school), { filters: savableFilterState(set) });
 }
 
 export async function deleteEventFilters(school: string): Promise<void> {
