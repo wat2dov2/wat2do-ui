@@ -196,4 +196,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("wlu", [
     "Kentucky Bourbon & BBQ, 103 King St N, Waterloo", "Room N1059", "MC 4020", "The Turret", "Peters P-327", "Maureen Forrester Recital Hall",
   ])).toEqual({ N: [2], FN: [4], P: [5], M: [6] });
+  // The Toldo Lancer Centre is the St. Denis Centre's addition, not the Toldo Health Education Centre (TC); "CC" is not Canterbury College.
+  expect(placedAt("uwindsor", [
+    "Toldo Lancer Centre, 2555 College Ave", "Toldo Health Education Centre Room 204", "CAW Commons", "CEI 2102", "CC 2150", "Odette Room 123",
+  ])).toEqual({ SD: [1], TC: [2], UC: [3], CE: [4], OB: [6] });
 });
