@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
+import { BadgeCheck, X } from "lucide-react";
 import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
@@ -50,7 +50,7 @@ export function EventMapMarker({ events, goingIds, label, onSelect }: { events: 
 }
 
 function EventMapSelectionList({ events, school, goingIds, onEventClick }: { events: Event[]; school: string; goingIds: ReadonlySet<number>; onEventClick: (event: Event) => void }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
   const timezone = getSchoolTimezone(school);
   return <Stack gap={2}>
@@ -62,7 +62,10 @@ function EventMapSelectionList({ events, school, goingIds, onEventClick }: { eve
         <span className="event-map-row-club"><AvatarStack size="sm" avatars={[
           { name: event.club, src: event.club_logo_url ?? "" },
           ...(event.cohosts ?? []).map(club => ({ name: club.club_name, src: club.logo_url ?? "" })),
-        ]} /><span>{event.club}</span></span>
+        ]} /><span>{event.club}</span>{event.verified && event.club ? (
+          // The whole row is one button, so the check is a plain icon here (no tooltip button inside it).
+          <span className="event-map-row-check"><BadgeCheck role="img" aria-label={t("events.verified")} className="size-3.5 fill-badge-verified text-badge-verified-foreground [&>path:first-child]:stroke-badge-verified" /></span>
+        ) : null}</span>
       </span>
     </Button>)}
   </Stack>;
