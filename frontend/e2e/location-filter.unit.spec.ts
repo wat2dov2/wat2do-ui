@@ -9,9 +9,13 @@ import {
   matchesLocationSearch,
   migrateLocationChoices,
 } from "../src/features/search/api/searchService";
-import { buildingResolver } from "../src/shared/lib/campusBuildings";
+import { buildingResolver, registerBuildingTable } from "../src/shared/lib/campusBuildings";
+import { buildingTable } from "../src/shared/campus/buildingTables.server";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
 import { getFilterCounts } from "../src/shared/utils/filter";
+
+// What the page does with the table the server sends for its school.
+registerBuildingTable("uwaterloo", buildingTable("uwaterloo"));
 
 const NOW = Date.parse("2026-12-07T15:00:00Z");
 const upcoming = [{ dtstart_utc: "2026-12-08T22:00:00Z", dtend_utc: "2026-12-08T23:00:00Z" }];

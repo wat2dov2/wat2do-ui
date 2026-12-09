@@ -1,0 +1,21 @@
+import carleton from "@/shared/campus/buildings/carleton.json" with { type: "json" };
+import mcgill from "@/shared/campus/buildings/mcgill.json" with { type: "json" };
+import mcmaster from "@/shared/campus/buildings/mcmaster.json" with { type: "json" };
+import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" };
+import queensu from "@/shared/campus/buildings/queensu.json" with { type: "json" };
+import ubc from "@/shared/campus/buildings/ubc.json" with { type: "json" };
+import utsg from "@/shared/campus/buildings/utsg.json" with { type: "json" };
+import uwaterloo from "@/shared/campus/buildings/uwaterloo.json" with { type: "json" };
+import uwo from "@/shared/campus/buildings/uwo.json" with { type: "json" };
+import type { CampusBuilding } from "@/shared/lib/campusBuildings";
+
+/** Schools with a building table. Add one by exporting its table (with its campus world) and listing it here. */
+const TABLES: Record<string, readonly CampusBuilding[]> = { carleton, mcgill, mcmaster, ottawa, queensu, ubc, utsg, uwaterloo, uwo };
+
+/**
+ * `school`'s building table, or null when it has none. Server only: the page
+ * hands the request school's table to the browser, so no bundle carries them all.
+ */
+export function buildingTable(school: string): readonly CampusBuilding[] | null {
+  return TABLES[school] ?? null;
+}

@@ -21,6 +21,7 @@ import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { DEFAULT_SCHOOL } from "@/shared/constants/schools";
+import { registerBuildingTable, type CampusBuilding } from "@/shared/lib/campusBuildings";
 import { NavigationProgress } from "@/shared/ui/navigation-progress";
 
 const DevClickToComponent =
@@ -79,15 +80,20 @@ interface ClientProvidersProps {
   children: ReactNode;
   initialSchool: string;
   initialSchools?: SchoolSummary[];
+  /** The request school's building table (null when it has none), for the location filter and the campus map. */
+  initialBuildings: readonly CampusBuilding[] | null;
 }
 
 export function ClientProviders({
   children,
   initialSchool,
   initialSchools,
+  initialBuildings,
 }: ClientProvidersProps) {
   const [authReady, setAuthReady] = useState(false);
   const [queryClient] = useState(() => {
+    // What the server rendered the page with, known before anything below renders.
+    registerBuildingTable(initialSchool, initialBuildings);
     const client = getQueryClient();
     if (initialSchools && !client.getQueryData(queryKeys.schools.directory())) {
       client.setQueryData(queryKeys.schools.directory(), initialSchools);

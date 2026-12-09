@@ -1,13 +1,3 @@
-import carleton from "@/shared/campus/buildings/carleton.json" with { type: "json" };
-import mcgill from "@/shared/campus/buildings/mcgill.json" with { type: "json" };
-import mcmaster from "@/shared/campus/buildings/mcmaster.json" with { type: "json" };
-import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" };
-import queensu from "@/shared/campus/buildings/queensu.json" with { type: "json" };
-import ubc from "@/shared/campus/buildings/ubc.json" with { type: "json" };
-import utsg from "@/shared/campus/buildings/utsg.json" with { type: "json" };
-import uwaterloo from "@/shared/campus/buildings/uwaterloo.json" with { type: "json" };
-import uwo from "@/shared/campus/buildings/uwo.json" with { type: "json" };
-
 /** A word in an event's location and the place (building) it names. */
 export type CampusPlaceAlias = readonly [text: string, placeId: string];
 
@@ -30,8 +20,20 @@ export function buildingAliases(buildings: readonly CampusBuilding[]): CampusPla
   return buildings.flatMap(building => building.aliases.map(alias => [alias, building.id] as const));
 }
 
-/** Schools with a building table. Add one by exporting its table and listing it here. */
-const BUILDINGS: Record<string, readonly CampusBuilding[]> = { carleton, mcgill, mcmaster, ottawa, queensu, ubc, utsg, uwaterloo, uwo };
+/**
+ * The building tables this page has: the request school's, which the server
+ * sends with the page (`buildingTable` in `@/shared/campus/buildingTables.server`),
+ * so a school's events chunk never carries every other school's buildings.
+ */
+const BUILDINGS = new Map<string, readonly CampusBuilding[]>();
+const resolvers = new Map<string, BuildingResolver | null>();
+
+/** Makes `school`'s building table known to `buildingResolver`; null for a school with none. */
+export function registerBuildingTable(school: string, buildings: readonly CampusBuilding[] | null): void {
+  if (!buildings || BUILDINGS.get(school) === buildings) return;
+  BUILDINGS.set(school, buildings);
+  resolvers.delete(school);
+}
 
 /**
  * Finds the place a location's text names, or null. A short all-capital alias
@@ -73,12 +75,11 @@ export interface BuildingResolver {
   resolve: (location: string) => CampusBuilding | null;
 }
 
-const resolvers = new Map<string, BuildingResolver | null>();
 
-/** `school`'s buildings and the resolver for its locations, or null for a school with no building table. */
+/** `school`'s buildings and the resolver for its locations, or null for a school whose table this page does not have. */
 export function buildingResolver(school: string): BuildingResolver | null {
   if (resolvers.has(school)) return resolvers.get(school)!;
-  const buildings = BUILDINGS[school];
+  const buildings = BUILDINGS.get(school);
   let resolver: BuildingResolver | null = null;
   if (buildings) {
     const byId = new Map(buildings.map(building => [building.id, building]));
