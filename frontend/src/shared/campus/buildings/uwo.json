@@ -1,0 +1,633 @@
+[
+ {
+  "id": "3M",
+  "name": "3M Centre",
+  "code": "3M",
+  "aliases": [
+   "3M Centre"
+  ]
+ },
+ {
+  "id": "ACEB",
+  "name": "Amit Chakma Engineering Building",
+  "code": "ACEB",
+  "aliases": [
+   "ACEB",
+   "Amit Chakma"
+  ]
+ },
+ {
+  "id": "AFAR",
+  "name": "Advanced Facility For Avian Research",
+  "code": "AFAR",
+  "aliases": [
+   "AFAR"
+  ]
+ },
+ {
+  "id": "AH",
+  "name": "Alumni Hall",
+  "code": "AH",
+  "aliases": [
+   "AH",
+   "Alumni Hall"
+  ]
+ },
+ {
+  "id": "AHB",
+  "name": "Arts & Humanities Building",
+  "code": "AHB",
+  "aliases": [
+   "AHB",
+   "Arts & Humanities",
+   "Arts and Humanities Building"
+  ]
+ },
+ {
+  "id": "AUHR",
+  "name": "Ausable Hall Residence",
+  "code": "AUHR",
+  "aliases": [
+   "AUHR"
+  ]
+ },
+ {
+  "id": "BAHR",
+  "name": "Bayfield Hall Residence",
+  "code": "BAHR",
+  "aliases": [
+   "BAHR"
+  ]
+ },
+ {
+  "id": "BGSB",
+  "name": "Biological & Geological Sciences Building",
+  "code": "BGSB",
+  "aliases": [
+   "BGSB",
+   "BGS",
+   "Biological and Geological Sciences",
+   "Biological & Geological"
+  ]
+ },
+ {
+  "id": "BHR",
+  "name": "Beaver Hall Residence",
+  "code": "BHR",
+  "aliases": [
+   "BHR"
+  ]
+ },
+ {
+  "id": "BLWT",
+  "name": "Boundary Layer Wind Tunnel",
+  "code": "BLWT",
+  "aliases": [
+   "BLWT"
+  ]
+ },
+ {
+  "id": "BUC",
+  "name": "Brescia University College",
+  "code": "BUC",
+  "aliases": [
+   "BUC",
+   "Brescia"
+  ]
+ },
+ {
+  "id": "CHB",
+  "name": "Chemistry Building",
+  "code": "CHB",
+  "aliases": [
+   "CHB",
+   "Chemistry Building"
+  ]
+ },
+ {
+  "id": "CMLP",
+  "name": "Claudette Mackay-Lassonde Pavilion",
+  "code": "CMLP",
+  "aliases": [
+   "CMLP",
+   "Claudette MacKay-Lassonde",
+   "Claudette Mackay-Lassonde"
+  ]
+ },
+ {
+  "id": "CO",
+  "name": "Cronyn Observatory",
+  "code": "CO",
+  "aliases": [
+   "CO",
+   "Cronyn Observatory"
+  ]
+ },
+ {
+  "id": "CSB",
+  "name": "Dr. Don Rix Clinical Skills Learning Building",
+  "code": "CSB",
+  "aliases": [
+   "CSB"
+  ]
+ },
+ {
+  "id": "DHR",
+  "name": "Delaware Hall Residence",
+  "code": "DHR",
+  "aliases": [
+   "DHR",
+   "Delaware Hall"
+  ]
+ },
+ {
+  "id": "DSB",
+  "name": "Dental Sciences Building",
+  "code": "DSB",
+  "aliases": [
+   "DSB",
+   "Dental Sciences"
+  ]
+ },
+ {
+  "id": "EC",
+  "name": "Elborn College",
+  "code": "EC",
+  "aliases": [
+   "EC",
+   "Elborn College"
+  ]
+ },
+ {
+  "id": "EHR",
+  "name": "Essex Hall Residence",
+  "code": "EHR",
+  "aliases": [
+   "EHR",
+   "Essex Hall"
+  ]
+ },
+ {
+  "id": "FNB",
+  "name": "FIMS & Nursing Building",
+  "code": "FNB",
+  "aliases": [
+   "FNB",
+   "FIMS & Nursing",
+   "FIMS and Nursing"
+  ]
+ },
+ {
+  "id": "HSA",
+  "name": "Health Sciences Addition",
+  "code": "HSA",
+  "aliases": [
+   "HSA"
+  ]
+ },
+ {
+  "id": "HUC",
+  "name": "Huron University College",
+  "code": "HUC",
+  "aliases": [
+   "HUC",
+   "Huron University College",
+   "Huron College"
+  ]
+ },
+ {
+  "id": "IGAB",
+  "name": "International and Graduate Affairs Building",
+  "code": "IGAB",
+  "aliases": [
+   "IGAB",
+   "International and Graduate Affairs",
+   "International & Graduate Affairs"
+  ]
+ },
+ {
+  "id": "IVEY",
+  "name": "Richard Ivey Building",
+  "code": "IVEY",
+  "aliases": [
+   "IVEY",
+   "Ivey Business School",
+   "Richard Ivey",
+   "Ivey Building"
+  ]
+ },
+ {
+  "id": "KB",
+  "name": "Kresge Building",
+  "code": "KB",
+  "aliases": [
+   "KB",
+   "Kresge"
+  ]
+ },
+ {
+  "id": "LAHR",
+  "name": "Lambton Hall Residence",
+  "code": "LAHR",
+  "aliases": [
+   "LAHR"
+  ]
+ },
+ {
+  "id": "LOHR",
+  "name": "London Hall Residence",
+  "code": "LOHR",
+  "aliases": [
+   "LOHR",
+   "London Hall"
+  ]
+ },
+ {
+  "id": "LWH",
+  "name": "Lawson Hall",
+  "code": "LWH",
+  "aliases": [
+   "LWH",
+   "Lawson Hall"
+  ]
+ },
+ {
+  "id": "MB",
+  "name": "Music Building",
+  "code": "MB",
+  "aliases": [
+   "MB",
+   "Music Building",
+   "Don Wright Faculty of Music"
+  ]
+ },
+ {
+  "id": "MC",
+  "name": "Middlesex College",
+  "code": "MC",
+  "aliases": [
+   "MC",
+   "Middlesex College",
+   "Grad Club"
+  ]
+ },
+ {
+  "id": "MG",
+  "name": "McIntosh Gallery",
+  "code": "MG",
+  "aliases": [
+   "MG",
+   "McIntosh Gallery"
+  ]
+ },
+ {
+  "id": "MSA",
+  "name": "Material Science Addition",
+  "code": "MSA",
+  "aliases": [
+   "MSA"
+  ]
+ },
+ {
+  "id": "MSB",
+  "name": "Medical Sciences Building",
+  "code": "MSB",
+  "aliases": [
+   "MSB",
+   "Medical Sciences Building"
+  ]
+ },
+ {
+  "id": "NCB",
+  "name": "North Campus Building",
+  "code": "NCB",
+  "aliases": [
+   "NCB",
+   "North Campus Building"
+  ]
+ },
+ {
+  "id": "NSC",
+  "name": "Natural Sciences Centre",
+  "code": "NSC",
+  "aliases": [
+   "NSC",
+   "Natural Sciences Centre",
+   "Natural Sciences Building"
+  ]
+ },
+ {
+  "id": "OHR",
+  "name": "Ontario Hall Residence",
+  "code": "OHR",
+  "aliases": [
+   "OHR",
+   "Ontario Hall"
+  ]
+ },
+ {
+  "id": "PAB",
+  "name": "Physics & Astronomy Building",
+  "code": "PAB",
+  "aliases": [
+   "PAB",
+   "Physics and Astronomy",
+   "Physics & Astronomy"
+  ]
+ },
+ {
+  "id": "PHFM",
+  "name": "Western Centre for Public Health & Family Medicine",
+  "code": "PHFM",
+  "aliases": [
+   "PHFM"
+  ]
+ },
+ {
+  "id": "PHR",
+  "name": "Perth Hall Residence",
+  "code": "PHR",
+  "aliases": [
+   "PHR",
+   "Perth Hall"
+  ]
+ },
+ {
+  "id": "PP",
+  "name": "Power Plant",
+  "code": "PP",
+  "aliases": [
+   "PP"
+  ]
+ },
+ {
+  "id": "RRI",
+  "name": "Robarts Research Institute",
+  "code": "RRI",
+  "aliases": [
+   "RRI",
+   "Robarts Research"
+  ]
+ },
+ {
+  "id": "SEB",
+  "name": "Alexander Charles Spencer Engineering Building",
+  "code": "SEB",
+  "aliases": [
+   "SEB",
+   "Spencer Engineering"
+  ]
+ },
+ {
+  "id": "SEI",
+  "name": "(Ronald D.) Schmeichel Entrepreneurship and Innovation Bldg",
+  "code": "SEI",
+  "aliases": [
+   "SEI",
+   "Schmeichel"
+  ]
+ },
+ {
+  "id": "SH",
+  "name": "Somerville House",
+  "code": "SH",
+  "aliases": [
+   "SH",
+   "Somerville House"
+  ]
+ },
+ {
+  "id": "SMHR",
+  "name": "Saugeen-Maitland Hall Residence",
+  "code": "SMHR",
+  "aliases": [
+   "SMHR",
+   "Saugeen"
+  ]
+ },
+ {
+  "id": "SSB",
+  "name": "Support Services Building",
+  "code": "SSB",
+  "aliases": [
+   "SSB"
+  ]
+ },
+ {
+  "id": "SSC",
+  "name": "Social Science Centre",
+  "code": "SSC",
+  "aliases": [
+   "SSC",
+   "Social Science Centre",
+   "Social Science Center"
+  ]
+ },
+ {
+  "id": "STAB",
+  "name": "Staging Building",
+  "code": "STAB",
+  "aliases": [
+   "STAB"
+  ]
+ },
+ {
+  "id": "STVH",
+  "name": "Stevenson Hall",
+  "code": "STVH",
+  "aliases": [
+   "STVH",
+   "Stevenson Hall"
+  ]
+ },
+ {
+  "id": "TC",
+  "name": "Talbot College",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Talbot College"
+  ]
+ },
+ {
+  "id": "TEB",
+  "name": "Thompson Engineering Building",
+  "code": "TEB",
+  "aliases": [
+   "TEB",
+   "Thompson Engineering"
+  ]
+ },
+ {
+  "id": "TH",
+  "name": "Thames Hall",
+  "code": "TH",
+  "aliases": [
+   "TH",
+   "Thames Hall"
+  ]
+ },
+ {
+  "id": "TL",
+  "name": "The Allyn and Betty Taylor Library",
+  "code": "TL",
+  "aliases": [
+   "TL",
+   "Taylor Library"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "University College",
+  "code": "UC",
+  "aliases": [
+   "UC",
+   "University College",
+   "UC Hill"
+  ]
+ },
+ {
+  "id": "UCC",
+  "name": "University Community Centre",
+  "code": "UCC",
+  "aliases": [
+   "UCC",
+   "University Community Centre",
+   "Mustang Lounge",
+   "The Wave",
+   "The Spoke",
+   "Concrete Beach"
+  ]
+ },
+ {
+  "id": "VAC",
+  "name": "John Labatt Visual Arts Centre",
+  "code": "VAC",
+  "aliases": [
+   "VAC",
+   "Visual Arts Centre"
+  ]
+ },
+ {
+  "id": "WIRB",
+  "name": "Western Interdisciplinary Research Building",
+  "code": "WIRB",
+  "aliases": [
+   "WIRB",
+   "Western Interdisciplinary Research"
+  ]
+ },
+ {
+  "id": "WL",
+  "name": "The D.B. Weldon Library",
+  "code": "WL",
+  "aliases": [
+   "WL",
+   "Weldon Library",
+   "Weldon"
+  ]
+ },
+ {
+  "id": "WSRC",
+  "name": "Western Student Recreation Centre",
+  "code": "WSRC",
+  "aliases": [
+   "WSRC",
+   "Student Recreation Centre",
+   "Western Rec Centre"
+  ]
+ },
+ {
+  "id": "WSSB",
+  "name": "Western Student Services Building",
+  "code": "WSSB",
+  "aliases": [
+   "WSSB",
+   "Student Services Building"
+  ]
+ },
+ {
+  "id": "WVB",
+  "name": "West Valley Building",
+  "code": "WVB",
+  "aliases": [
+   "WVB",
+   "West Valley Building"
+  ]
+ },
+ {
+  "id": "HSB",
+  "name": "Arthur & Sonia Labatt Health Sciences Building",
+  "code": "HSB",
+  "aliases": [
+   "HSB",
+   "Health Sciences Building",
+   "Labatt Health Sciences"
+  ]
+ },
+ {
+  "id": "CB",
+  "name": "Collip Building",
+  "code": "CB",
+  "aliases": [
+   "CB",
+   "Collip"
+  ]
+ },
+ {
+  "id": "LB",
+  "name": "Josephine Spencer Niblett Law Building",
+  "code": "LB",
+  "aliases": [
+   "LB",
+   "Law Building",
+   "Western Law"
+  ]
+ },
+ {
+  "id": "TRAC",
+  "name": "J. Gordon Thompson Recreation and Athletics Centre",
+  "code": "TRAC",
+  "aliases": [
+   "TRAC",
+   "Thompson Arena",
+   "Thompson Recreation"
+  ]
+ },
+ {
+  "id": "BIO",
+  "name": "Biotron",
+  "code": "BIO",
+  "aliases": [
+   "BIO",
+   "Biotron"
+  ]
+ },
+ {
+  "id": "ELHR",
+  "name": "Elgin Hall Residence",
+  "code": "ELHR",
+  "aliases": [
+   "ELHR",
+   "Elgin Hall"
+  ]
+ },
+ {
+  "id": "MHR",
+  "name": "Medway Hall Residence",
+  "code": "MHR",
+  "aliases": [
+   "MHR",
+   "Medway Hall"
+  ]
+ },
+ {
+  "id": "SYHR",
+  "name": "Sydenham Hall Residence",
+  "code": "SYHR",
+  "aliases": [
+   "SYHR",
+   "Sydenham Hall"
+  ]
+ }
+]

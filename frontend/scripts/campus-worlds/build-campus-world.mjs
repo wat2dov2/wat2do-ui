@@ -240,6 +240,13 @@ for (const relation of relations) {
   const outer = relation.members.filter(member => member.type === "way" && ["outer", ""].includes(member.role)).map(member => member.ref);
   const inner = relation.members.filter(member => member.type === "way" && member.role === "inner").map(member => member.ref);
   if ("building" in tags) {
+    // A complex whose member buildings are places themselves (four halls joined as one
+    // learning centre) is drawn as those buildings, each with its own name.
+    const memberPlaces = outer.filter(id => places.has(`way/${id}`));
+    if (memberPlaces.length && places.has(`relation/${relation.id}`)) {
+      throw new Error(`relation/${relation.id} and its member ways ${memberPlaces.join(", ")} are all places: list one or the other`);
+    }
+    if (memberPlaces.length) continue;
     addBuilding(tags, joinRings(outer), joinRings(inner), relation.id, "relation");
     outer.forEach(id => relationWays.add(id));
   } else if (tags.natural === "water" || tags.amenity === "parking" || tags.leisure || tags.landuse) {

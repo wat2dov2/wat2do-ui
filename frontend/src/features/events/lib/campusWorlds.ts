@@ -14,6 +14,7 @@ const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   ubc: () => import("@/features/events/lib/campusWorlds/ubc"),
   utsg: () => import("@/features/events/lib/campusWorlds/utsg"),
   uwaterloo: () => import("@/features/events/lib/campusWorlds/uwaterloo"),
+  uwo: () => import("@/features/events/lib/campusWorlds/uwo"),
 };
 
 export function hasCampusWorld(school: string): boolean {
