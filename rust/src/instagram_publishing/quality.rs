@@ -217,6 +217,7 @@ fn packet(fixture: &Fixture, events: Vec<Candidate>, now: DateTime<Utc>) -> Pack
         open: Some(OpenPacket {
             window_start: now - Duration::days(1),
             caption_intro: fixture.caption_intro.clone(),
+            carried: Vec::new(),
             events,
             excluded_clubs: fixture.excluded_clubs.clone(),
         }),

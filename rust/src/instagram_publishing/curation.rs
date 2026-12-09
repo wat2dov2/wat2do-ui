@@ -9,6 +9,10 @@
 //! (its candidates, picks, the agent's notes on what it left out and why, and
 //! the outcome) is appended to `curations.jsonl` in the carousel state folder,
 //! so an empty or thin draft can be explained afterwards.
+//!
+//! Earlier picks not yet posted are carried into the draft as they were
+//! ([`super::drafts::carried_picks`]): the agent sees them as `already_picked`,
+//! judges only the other events, and fills only the slides left.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -20,10 +24,10 @@ use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
 use super::drafts::{
-    Candidate, NEEDS_REVIEW, Outcome, Packet, daily_batch, list_draft_candidates, local_date,
-    save_review_draft,
+    Candidate, NEEDS_REVIEW, OpenPacket, Outcome, Packet, daily_batch, list_draft_candidates,
+    local_date, save_review_draft,
 };
-use super::selection::{CAPTION_INTRO_LIMIT, DraftSelection, SelectionError};
+use super::selection::{CAPTION_INTRO_LIMIT, CarouselPick, DraftSelection, SelectionError};
 use super::source_posts::{self, SlideSource};
 use super::{Refused, append_log, carousel_log_path, error_message, isoformat};
 use super::{audit, posters};
@@ -138,7 +142,7 @@ pub async fn curate_school(db: &PgPool, packet: &Packet) -> Result<Outcome> {
     let save = async |answer: &Map<String, Value>| {
         save_answer(db, packet, language.as_str(), answer).await
     };
-    if open.events.is_empty() {
+    if open.events.is_empty() && open.carried.is_empty() {
         let empty = json!({
             "picks": [],
             "cover_body": "",
@@ -155,17 +159,18 @@ pub async fn curate_school(db: &PgPool, packet: &Packet) -> Result<Outcome> {
     let ask = async |prompt: &str| run(prompt, workdir.path(), claude::claude_environment()).await;
     let outcome = answer_with_retries(ask, save).await?;
     if outcome == Outcome::Saved {
-        audit_saved_draft(db, packet).await;
+        audit_saved_draft(db, packet, open).await;
     }
     Ok(outcome)
 }
 
 /// Check the draft just saved against the promotion rules before a sitting
 /// can post it; an audit that fails is logged and leaves the draft as saved.
-async fn audit_saved_draft(db: &PgPool, packet: &Packet) {
+async fn audit_saved_draft(db: &PgPool, packet: &Packet, open: &OpenPacket) {
     let day = local_date(packet.window_end);
+    let carried: Vec<i64> = open.carried.iter().map(|pick| pick.event.id).collect();
     let audited = match daily_batch(db, &packet.account_key, day).await {
-        Ok(Some((batch_id, _))) => audit::audit_draft(db, batch_id).await,
+        Ok(Some((batch_id, _))) => audit::audit_draft(db, batch_id, &carried).await,
         Ok(None) => Ok(()),
         Err(error) => Err(error),
     };
@@ -226,9 +231,10 @@ async fn save_answer(
     Ok(outcome)
 }
 
-/// One school's curation as `curations.jsonl` keeps it: the events it could
-/// pick from, the agent's picks and its notes on what it left out and why,
-/// and `result` (Tony, 2026-12-05: empty drafts left no trace of why).
+/// One school's curation as `curations.jsonl` keeps it: the earlier picks it
+/// carried, the events it could pick from, the agent's picks and its notes on
+/// what it left out and why, and `result` (Tony, 2026-12-05: empty drafts
+/// left no trace of why).
 fn curation_entry(packet: &Packet, answer: Option<&Map<String, Value>>, result: Value) -> Value {
     let candidates: Vec<i64> = packet
         .open
@@ -240,10 +246,16 @@ fn curation_entry(packet: &Packet, answer: Option<&Map<String, Value>>, result: 
         .and_then(Value::as_array)
         .map(|picks| picks.iter().map(|pick| pick["event_id"].clone()).collect())
         .unwrap_or_default();
+    let carried: Vec<i64> = packet
+        .open
+        .iter()
+        .flat_map(|open| open.carried.iter().map(|pick| pick.event.id))
+        .collect();
     json!({
         "at": isoformat(&chrono::Utc::now()),
         "school": packet.account_key,
         "local_date": packet.local_date.to_string(),
+        "carried": carried,
         "candidates": candidates,
         "picks": picks,
         "notes": answer.and_then(|answer| answer.get("notes")).cloned().unwrap_or(Value::Null),
@@ -256,9 +268,11 @@ fn log_curation(entry: &Value) {
     append_log(&carousel_log_path("curations.jsonl"), entry);
 }
 
-/// The answer as a selection, each pick short of `minimum_stickers_per_event`
-/// first topped up from its event's own facts (see [`topped_up`]); `language`
-/// is the school's, whose sticker list the agent was shown.
+/// The answer as a selection: the carried picks as they were, then the
+/// agent's new picks that fit the slides left ([`with_carried`]), each new
+/// pick short of `minimum_stickers_per_event` first topped up from its event's
+/// own facts (see [`topped_up`]); `language` is the school's, whose sticker
+/// list the agent was shown.
 pub(super) fn selection_from_answer(
     packet: &Packet,
     language: Option<&str>,
@@ -277,25 +291,15 @@ pub(super) fn selection_from_answer(
     let picks = topped_up(
         &open.events,
         sticker_labels(language),
-        answer.get("picks").unwrap_or(&Value::Null),
+        &not_carried(open, answer.get("picks").unwrap_or(&Value::Null)),
     );
-    let selection = DraftSelection::new(
+    let mut selection = DraftSelection::new(
         &packet.account_key,
         packet.window_end,
         python_strip(caption_intro),
         python_strip(cover_body),
         &picks,
     )?;
-    if let Some(post) = crowded_post(&open.events, &selection) {
-        return Err(Refused(format!(
-            "Too many picks come from the same Instagram post ({post}); \
-             pick at most {} event from any one source_post, or {} when each \
-             has its own poster",
-            INSTAGRAM_PUBLISHING.maximum_slides_per_post,
-            INSTAGRAM_PUBLISHING.maximum_slides_per_post_separate_posters,
-        ))
-        .into());
-    }
     if let Some(label) = unlisted_sticker(&selection) {
         return Err(Refused(format!(
             "Sticker \"{label}\" is not in packet.json's sticker_labels; \
@@ -303,7 +307,70 @@ pub(super) fn selection_from_answer(
         ))
         .into());
     }
+    selection.picks = with_carried(open, selection.picks);
+    if let Some(post) = crowded_post(open, &selection) {
+        return Err(Refused(format!(
+            "Too many picks come from the same Instagram post ({post}); \
+             pick at most {} event from any one source_post, or {} when each \
+             has its own poster, already_picked events included",
+            INSTAGRAM_PUBLISHING.maximum_slides_per_post,
+            INSTAGRAM_PUBLISHING.maximum_slides_per_post_separate_posters,
+        ))
+        .into());
+    }
     Ok(selection)
+}
+
+/// The agent's picks without any repeat of a carried one, which keeps the
+/// stickers it was saved with.
+fn not_carried(open: &OpenPacket, picks: &Value) -> Value {
+    let Value::Array(picks) = picks else {
+        return picks.clone();
+    };
+    let carried = |pick: &Value| {
+        let event_id = pick.get("event_id").and_then(Value::as_i64);
+        open.carried
+            .iter()
+            .any(|kept| Some(kept.event.id) == event_id)
+    };
+    Value::Array(
+        picks
+            .iter()
+            .filter(|pick| !carried(pick))
+            .cloned()
+            .collect(),
+    )
+}
+
+/// The carousel's slides: the carried picks first, in their order and with
+/// their stickers, then the agent's new picks. New picks beyond the slides
+/// left keep the soonest-starting ones, in the agent's order; the rest stay
+/// candidates for a later draft.
+fn with_carried(open: &OpenPacket, fresh: Vec<CarouselPick>) -> Vec<CarouselPick> {
+    let start = |pick: &CarouselPick| open.candidate(pick.event_id).map(|event| event.dtstart_utc);
+    let mut soonest: Vec<(Option<chrono::DateTime<chrono::Utc>>, usize)> = fresh
+        .iter()
+        .enumerate()
+        .map(|(index, pick)| (start(pick), index))
+        .collect();
+    // An unknown event sorts last; it is refused when the draft is saved.
+    soonest.sort_by_key(|(start, index)| (start.is_none(), *start, *index));
+    let fits: Vec<usize> = soonest
+        .into_iter()
+        .take(open.room())
+        .map(|(_, index)| index)
+        .collect();
+    open.carried
+        .iter()
+        .map(super::drafts::CarriedPick::pick)
+        .chain(
+            fresh
+                .into_iter()
+                .enumerate()
+                .filter(|(index, _)| fits.contains(index))
+                .map(|(_, pick)| pick),
+        )
+        .collect()
 }
 
 /// The fixed sticker list for a school language; English when it has none.
@@ -436,13 +503,15 @@ fn unlisted_sticker(selection: &DraftSelection) -> Option<&str> {
         .map(String::as_str)
 }
 
-/// A post more of the picks were read from than [`source_posts::over_cap`]
-/// allows: a club's one post would fill the carousel with one picture.
-fn crowded_post<'a>(events: &'a [Candidate], selection: &DraftSelection) -> Option<&'a str> {
+/// A post more of the new picks were read from than [`source_posts::over_cap`]
+/// allows, the carried picks before them counting too: a club's one post would
+/// fill the carousel with one picture. Carried picks over it are the draft
+/// audit's to take off, since the agent cannot change them.
+fn crowded_post<'a>(open: &'a OpenPacket, selection: &DraftSelection) -> Option<&'a str> {
     let picked: Vec<Option<&Candidate>> = selection
         .picks
         .iter()
-        .map(|pick| events.iter().find(|event| event.id == pick.event_id))
+        .map(|pick| open.candidate(pick.event_id))
         .collect();
     let sources: Vec<SlideSource<'_>> = picked
         .iter()
@@ -451,7 +520,10 @@ fn crowded_post<'a>(events: &'a [Candidate], selection: &DraftSelection) -> Opti
             poster: event.and_then(|event| event.source_image_url.as_deref()),
         })
         .collect();
-    let first = *source_posts::over_cap(&sources).first()?;
+    let carried = open.carried.len();
+    let first = source_posts::over_cap(&sources)
+        .into_iter()
+        .find(|index| *index >= carried)?;
     sources[first].post
 }
 
@@ -487,7 +559,8 @@ async fn write_packet(workdir: &Path, packet: &Packet, language: Value) -> Resul
 }
 
 /// `packet.json`'s text: the school, its language, the default intro, the
-/// slide count, each event with its poster file, and the excluded clubs.
+/// slides left for new picks, the carried picks with their stickers, each
+/// other event with its poster file, and the excluded clubs.
 pub(super) fn packet_document(
     packet: &Packet,
     language: Value,
@@ -507,13 +580,23 @@ pub(super) fn packet_document(
             Value::Object(summary)
         })
         .collect();
+    let already_picked: Vec<Value> = open
+        .carried
+        .iter()
+        .map(|pick| {
+            let mut summary = pick.event.packet_summary();
+            summary.insert("sticker_labels".into(), json!(pick.sticker_labels));
+            Value::Object(summary)
+        })
+        .collect();
     let stickers = sticker_labels(language.as_str());
     let content = json!({
         "school": packet.account_key,
         "language": language,
         "default_caption_intro": open.caption_intro,
-        "event_slides": INSTAGRAM_PUBLISHING.maximum_event_slides,
+        "event_slides": open.room(),
         "sticker_labels": stickers,
+        "already_picked": already_picked,
         "events": events,
         "excluded_clubs": open.excluded_clubs,
     });
@@ -624,6 +707,7 @@ mod tests {
             open: Some(OpenPacket {
                 window_start: now,
                 caption_intro: "Fresh events at uwaterloo".into(),
+                carried: Vec::new(),
                 events: Vec::new(),
                 excluded_clubs: Vec::new(),
             }),
@@ -800,6 +884,127 @@ mod tests {
             dtend_utc: None,
             tz: "America/Toronto".into(),
         }
+    }
+
+    /// A packet carrying `carried` (each with one admin-chosen sticker, which
+    /// is kept as it was) whose other candidates are `events`; each event
+    /// starts `id` days after the first.
+    fn carrying(carried: &[i64], events: &[i64]) -> Packet {
+        let mut packet = packet();
+        let open = packet.open.as_mut().unwrap();
+        let dated = |id: i64| {
+            let mut event = candidate(id);
+            event.dtstart_utc += chrono::Duration::days(id);
+            event
+        };
+        open.carried = carried
+            .iter()
+            .map(|id| crate::instagram_publishing::drafts::CarriedPick {
+                event: dated(*id),
+                sticker_labels: vec!["Live Music".into()],
+            })
+            .collect();
+        open.events = events.iter().map(|id| dated(*id)).collect();
+        packet
+    }
+
+    fn picking(ids: &[i64]) -> Map<String, Value> {
+        json!({
+            "picks": ids.iter().map(|id| json!({"event_id": id, "sticker_labels": ["Free Pizza", "Games"]})).collect::<Vec<_>>(),
+            "cover_body": "Karaoke and more",
+            "caption_intro": "",
+            "notes": "",
+        })
+        .as_object()
+        .unwrap()
+        .clone()
+    }
+
+    fn slides(selection: &DraftSelection) -> Vec<(i64, Vec<String>)> {
+        selection
+            .picks
+            .iter()
+            .map(|pick| (pick.event_id, pick.sticker_labels.clone()))
+            .collect()
+    }
+
+    #[test]
+    fn carried_picks_lead_the_carousel_with_their_stickers() {
+        let packet = carrying(&[3, 1], &[2, 4]);
+        // The agent repeats a carried pick: it keeps the stickers it was saved with.
+        let selection = selection_from_answer(&packet, None, &picking(&[4, 1, 2])).unwrap();
+        let ours = || vec!["Free Pizza".to_owned(), "Games".to_owned()];
+        assert_eq!(
+            slides(&selection),
+            [
+                (3, vec!["Live Music".to_owned()]),
+                (1, vec!["Live Music".to_owned()]),
+                (4, ours()),
+                (2, ours()),
+            ]
+        );
+        // Nothing new is still a carousel of the carried picks.
+        let selection = selection_from_answer(&packet, None, &picking(&[])).unwrap();
+        assert_eq!(
+            selection
+                .picks
+                .iter()
+                .map(|pick| pick.event_id)
+                .collect::<Vec<_>>(),
+            [3, 1]
+        );
+    }
+
+    #[test]
+    fn new_picks_beyond_the_slides_left_keep_the_soonest() {
+        let maximum = INSTAGRAM_PUBLISHING.maximum_event_slides as i64;
+        let carried: Vec<i64> = (10..10 + maximum - 2).collect();
+        let packet = carrying(&carried, &[1, 2, 3]);
+        assert_eq!(packet.open.as_ref().unwrap().room(), 2);
+        // Event 3 starts last, so it waits; the agent's order stays.
+        let selection = selection_from_answer(&packet, None, &picking(&[3, 2, 1])).unwrap();
+        let ids: Vec<i64> = selection.picks.iter().map(|pick| pick.event_id).collect();
+        assert_eq!(ids[..carried.len()], carried[..]);
+        assert_eq!(ids[carried.len()..], [2, 1]);
+    }
+
+    #[test]
+    fn a_new_pick_from_a_carried_picks_post_is_refused() {
+        let mut packet = carrying(&[1, 2], &[3, 4]);
+        let open = packet.open.as_mut().unwrap();
+        let post = "https://www.instagram.com/p/WEEK/";
+        // Two carried picks share a post and its poster: the agent cannot
+        // change them, so only the audit may take the second off.
+        for pick in &mut open.carried {
+            pick.event.source_url = Some(post.into());
+            pick.event.source_image_url = Some("https://media.test/week.jpg".into());
+        }
+        open.events[0].source_url = Some(post.into());
+        open.events[0].source_image_url = Some("https://media.test/week.jpg".into());
+        let refused = selection_from_answer(&packet, None, &picking(&[3])).unwrap_err();
+        assert!(refused.downcast_ref::<Refused>().unwrap().0.contains(post));
+        assert!(selection_from_answer(&packet, None, &picking(&[4])).is_ok());
+    }
+
+    #[test]
+    fn the_packet_shows_the_carried_picks_and_the_slides_left() {
+        let packet = carrying(&[5], &[6]);
+        let text = packet_document(&packet, "en".into(), &[None]).unwrap();
+        let document: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            document["event_slides"],
+            INSTAGRAM_PUBLISHING.maximum_event_slides - 1
+        );
+        assert_eq!(document["already_picked"][0]["id"], 5);
+        assert_eq!(
+            document["already_picked"][0]["sticker_labels"],
+            json!(["Live Music"])
+        );
+        assert_eq!(document["events"][0]["id"], 6);
+        let entry = curation_entry(&packet, Some(&picking(&[6])), json!({"outcome": "saved"}));
+        assert_eq!(entry["carried"], json!([5]));
+        assert_eq!(entry["candidates"], json!([6]));
+        assert_eq!(entry["picks"], json!([6]));
     }
 
     #[test]

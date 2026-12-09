@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::drafts::{self, Outcome};
+use super::drafts::{self, Outcome, Packet};
 use super::fake_http::{Reply, json_reply, serve};
 use super::publishing::{DraftOutcome, Publisher};
 use super::selection::DraftSelection;
@@ -314,7 +314,7 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     }
 
     let now = Utc::now();
-    let candidates = drafts::draft_candidates(&db, &slug, now - day, now)
+    let candidates = drafts::draft_candidates(&db, &slug, now - day, now, &[])
         .await
         .unwrap();
     let picked: Vec<i64> = candidates.iter().map(|event| event.id).collect();
@@ -1251,6 +1251,205 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
         1
     );
     let _ = std::fs::remove_file(log);
+}
+
+/// One morning's curation of the school at `at`, as the job runs it, with the
+/// agent picking `picks`: the packet it was shown and the draft saved.
+async fn curate_with(db: &PgPool, slug: &str, at: DateTime<Utc>, picks: &[i64]) -> (Packet, Uuid) {
+    let packet = drafts::list_draft_candidates(db, at)
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|packet| packet.account_key == slug)
+        .unwrap();
+    let answer = json!({
+        "picks": picks
+            .iter()
+            .map(|id| json!({"event_id": id, "sticker_labels": ["Free Pizza", "Games"]}))
+            .collect::<Vec<_>>(),
+        "cover_body": "Karaoke, a blizzard battle and more",
+        "caption_intro": "",
+        "notes": "",
+    });
+    let selection =
+        super::curation::selection_from_answer(&packet, None, answer.as_object().unwrap()).unwrap();
+    let (outcome, batch_id) = drafts::save_review_draft(db, &selection).await.unwrap();
+    assert_eq!(outcome, Outcome::Saved);
+    (packet, batch_id)
+}
+
+fn carried_ids(packet: &Packet) -> Vec<i64> {
+    let open = packet.open.as_ref().unwrap();
+    open.carried.iter().map(|pick| pick.event.id).collect()
+}
+
+async fn slide_ids(db: &PgPool, batch_id: Uuid) -> Vec<i64> {
+    batches::get_batch(db, batch_id)
+        .await
+        .unwrap()
+        .items
+        .iter()
+        .filter_map(|item| item.row.event_id.map(i64::from))
+        .collect()
+}
+
+#[tokio::test]
+async fn picks_accumulate_across_days_until_the_carousel_posts() {
+    // Tony, 2026-12-08: "featured events should accumulate, and the moment it
+    // hits 3 it gets published to a carousel and posted and essentially resets".
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    connect(&db, school, &slug, Duration::days(30)).await;
+    let now = Utc::now() - Duration::seconds(1);
+    let today = drafts::local_date(now);
+    // The account last posted a month ago, so this week's events are all new to it.
+    batch(
+        &db,
+        school,
+        &slug,
+        today - Duration::days(60),
+        "published",
+        &[],
+    )
+    .await;
+    let day = Duration::days(1);
+    let add = async |title: &str, starts_in: Duration| {
+        event(
+            &db,
+            school,
+            title,
+            -day * 3,
+            starts_in,
+            Some("Games & Recreation"),
+        )
+        .await
+    };
+    let blizzard = add("Blizzard Battle", day * 3).await;
+    let expiring = add("Starts within the lead time today", Duration::hours(2)).await;
+    let removed = add("Removed by an admin", day * 4).await;
+    let elsewhere = add("Posted in another carousel", day * 5).await;
+    let karaoke = add("Karaoke Night", day * 6).await;
+    let pancakes = add("Pancake Breakfast", day * 2).await;
+
+    // Two days ago the agent picked two events: a draft too thin to post.
+    let (first, monday) = curate_with(&db, &slug, now - day * 2, &[blizzard, expiring]).await;
+    assert!(carried_ids(&first).is_empty());
+    assert_eq!(slide_ids(&db, monday).await, [blizzard, expiring]);
+
+    // Yesterday they were carried without being judged again (the packet's
+    // events leave them out), and the agent added two more.
+    let (second, tuesday) = curate_with(&db, &slug, now - day, &[removed, elsewhere]).await;
+    assert_eq!(carried_ids(&second), [blizzard, expiring]);
+    let judged: Vec<i64> = second
+        .open
+        .as_ref()
+        .unwrap()
+        .events
+        .iter()
+        .map(|e| e.id)
+        .collect();
+    assert!(!judged.contains(&blizzard) && !judged.contains(&expiring));
+    assert_eq!(
+        slide_ids(&db, tuesday).await,
+        [blizzard, expiring, removed, elsewhere]
+    );
+    let stickers: Value = sqlx::query_scalar(
+        "SELECT sticker_selections FROM public.instagram_publish_batches WHERE id = $1",
+    )
+    .bind(tuesday)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        stickers[blizzard.to_string()],
+        json!(["Free Pizza", "Games"])
+    );
+    // An admin takes one slide off yesterday's draft, and another carousel
+    // posts another of its events.
+    let draft = batches::get_batch(&db, tuesday).await.unwrap();
+    batches::update_batch(
+        &db,
+        tuesday,
+        batches::DraftUpdate {
+            version: i64::from(draft.row.version),
+            caption_intro: draft.row.caption_intro.clone(),
+            cover_body: draft.row.cover_body.clone(),
+            event_ids: vec![blizzard, expiring, elsewhere],
+        },
+    )
+    .await
+    .unwrap();
+    let other = batch(
+        &db,
+        school,
+        &slug,
+        today - Duration::days(50),
+        "published",
+        &[elsewhere],
+    )
+    .await;
+    sqlx::query(
+        "UPDATE public.instagram_publish_items SET published_at = now() WHERE batch_id = $1",
+    )
+    .bind(other)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    // Today only the blizzard battle carries: the admin's removal is final, an
+    // event now starting within the lead time and a posted one are dropped.
+    // With the agent's two new picks the carousel reaches 3.
+    let (third, wednesday) = curate_with(&db, &slug, now, &[karaoke, pancakes]).await;
+    assert_eq!(carried_ids(&third), [blizzard]);
+    assert_eq!(
+        slide_ids(&db, wednesday).await,
+        [blizzard, karaoke, pancakes]
+    );
+
+    // The morning post puts it up like any ready draft.
+    let user_id = account_user_id(&db, &slug).await;
+    let image = jpeg();
+    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+    let graph = serve(move |request| {
+        if request.target.contains("/content_publishing_limit") {
+            return json_reply(
+                json!({"data": [{"quota_usage": 1, "config": {"quota_total": 50}}]}),
+            );
+        }
+        graph_reply(request, &user_id)
+    })
+    .await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
+    let log = std::env::temp_dir().join(format!("publish-all-{}.jsonl", Uuid::new_v4()));
+    let ours: Vec<_> = super::morning::ready_drafts(&db, now)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|draft| draft.batch_id == wednesday)
+        .collect();
+    assert_eq!(ours.len(), 1);
+    let lines = super::morning::publish_all(
+        &publisher,
+        ours,
+        &RestingSchools(Vec::new()),
+        now,
+        false,
+        &log,
+    )
+    .await;
+    assert_eq!(lines[0]["outcome"]["status"], "published");
+    assert_eq!(batch_status(&db, wednesday).await, "published");
+    let _ = std::fs::remove_file(log);
+
+    // Posted, the pool starts afresh: tomorrow carries nothing.
+    assert!(
+        drafts::carried_picks(&db, &slug, today + Duration::days(1))
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }
 
 /// Of `events`, the ones the events feed marks featured, in order.
