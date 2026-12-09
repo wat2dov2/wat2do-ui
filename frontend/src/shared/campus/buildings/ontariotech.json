@@ -1,0 +1,186 @@
+[
+ {
+  "id": "ACE",
+  "name": "ACE",
+  "code": "ACE",
+  "aliases": [
+   "ACE"
+  ]
+ },
+ {
+  "id": "BIT",
+  "name": "Business and Information Technology Building",
+  "code": "BIT",
+  "aliases": [
+   "BIT",
+   "Business and Information Technology",
+   "Business and Information Technology Building"
+  ]
+ },
+ {
+  "id": "CFH",
+  "name": "Campus Fieldhouse",
+  "code": "CFH",
+  "aliases": [
+   "CFH",
+   "Campus Fieldhouse"
+  ]
+ },
+ {
+  "id": "CIC",
+  "name": "Campus Ice Centre",
+  "code": "CIC",
+  "aliases": [
+   "CIC",
+   "Campus Ice Centre"
+  ]
+ },
+ {
+  "id": "CRWC",
+  "name": "Campus Recreation and Wellness Centre",
+  "code": "CRWC",
+  "aliases": [
+   "CRWC",
+   "Campus Recreation and Wellness",
+   "Campus Recreation and Wellness Centre"
+  ]
+ },
+ {
+  "id": "CFCE",
+  "name": "Centre For Collaborative Education",
+  "code": "CFCE",
+  "aliases": [
+   "CFCE",
+   "Centre For Collaborative Education"
+  ]
+ },
+ {
+  "id": "CIR",
+  "name": "Centre for Innovation and Research",
+  "code": "CIR",
+  "aliases": [
+   "CIR",
+   "Centre for Innovation and Research"
+  ]
+ },
+ {
+  "id": "CER",
+  "name": "Clean Energy Research Laboratory",
+  "code": "CER",
+  "aliases": [
+   "CER",
+   "Clean Energy Research Laboratory"
+  ]
+ },
+ {
+  "id": "EIC",
+  "name": "Energy Innovation Centre",
+  "code": "EIC",
+  "aliases": [
+   "EIC",
+   "Energy Innovation Centre"
+  ]
+ },
+ {
+  "id": "ERC",
+  "name": "Energy Research Centre",
+  "code": "ERC",
+  "aliases": [
+   "ERC",
+   "Energy Research Centre"
+  ]
+ },
+ {
+  "id": "LIB",
+  "name": "Library",
+  "code": "LIB",
+  "aliases": [
+   "Campus Library"
+  ]
+ },
+ {
+  "id": "ENG",
+  "name": "OPG Engineering Building",
+  "code": "ENG",
+  "aliases": [
+   "ENG",
+   "OPG Engineering",
+   "OPG Engineering Building"
+  ]
+ },
+ {
+  "id": "SCI",
+  "name": "Science Building",
+  "code": "SCI",
+  "aliases": [
+   "SCI",
+   "Science Building"
+  ]
+ },
+ {
+  "id": "SHA",
+  "name": "Shawenjigewining Hall",
+  "code": "SHA",
+  "aliases": [
+   "SHA",
+   "Shawenjigewining",
+   "Shawenjigewining Hall"
+  ]
+ },
+ {
+  "id": "SIV",
+  "name": "Simcoe Village Residence",
+  "code": "SIV",
+  "aliases": [
+   "SIV",
+   "Simcoe Village Residence"
+  ]
+ },
+ {
+  "id": "SIR",
+  "name": "Software and Informatics Research Centre",
+  "code": "SIR",
+  "aliases": [
+   "SIR",
+   "Software and Informatics",
+   "SIRC",
+   "Software and Informatics Research Centre"
+  ]
+ },
+ {
+  "id": "SOV",
+  "name": "South Village Residence",
+  "code": "SOV",
+  "aliases": [
+   "SOV",
+   "South Village Residence"
+  ]
+ },
+ {
+  "id": "SC",
+  "name": "Student Centre",
+  "code": "SC",
+  "aliases": [
+   "SC",
+   "Student Centre"
+  ]
+ },
+ {
+  "id": "SSB",
+  "name": "Student Services Building",
+  "code": "SSB",
+  "aliases": [
+   "SSB",
+   "Student Services Building"
+  ]
+ },
+ {
+  "id": "PAV",
+  "name": "University Pavilion",
+  "code": "PAV",
+  "aliases": [
+   "PAV",
+   "University Pavilion"
+  ]
+ }
+]

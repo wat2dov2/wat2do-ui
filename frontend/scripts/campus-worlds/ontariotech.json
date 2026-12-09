@@ -1,0 +1,29 @@
+{
+  "bbox": [43.9337, -78.9087, 43.9585, -78.8822],
+  "origin": [43.94612, -78.89544],
+  "pan_box": [-532, -845, 532, 846],
+  "home": { "x": -93.0, "z": 22.0, "distance": 540.0, "tilt": 52, "heading": 0 },
+  "places": [
+    { "osm": "way/227402764", "id": "ACE", "name": "ACE (ACE)" },
+    { "osm": "way/227402756", "id": "BIT", "name": "Business and Information Technology Building (BIT)" },
+    { "osm": "way/179162257", "id": "CFH", "name": "Campus Fieldhouse (CFH)" },
+    { "osm": "way/179076048", "id": "CIC", "name": "Campus Ice Centre (CIC)" },
+    { "osm": "way/227402769", "id": "CRWC", "name": "Campus Recreation and Wellness Centre (CRWC)" },
+    { "osm": "way/612396802", "id": "CFCE", "name": "Centre For Collaborative Education (CFCE)" },
+    { "osm": "way/76820123", "id": "CIR", "name": "Centre for Innovation and Research (CIR)" },
+    { "osm": "way/227402762", "id": "CER", "name": "Clean Energy Research Laboratory (CER)" },
+    { "osm": "way/1205358903", "id": "EIC", "name": "Energy Innovation Centre (EIC)" },
+    { "osm": "way/466188870", "id": "ERC", "name": "Energy Research Centre (ERC)" },
+    { "osm": "way/227401357", "id": "LIB", "name": "Library (LIB)" },
+    { "osm": "way/227402752", "id": "ENG", "name": "OPG Engineering Building (ENG)" },
+    { "osm": "way/227401356", "id": "SCI", "name": "Science Building (SCI)" },
+    { "osm": "way/227402791", "id": "SHA", "name": "Shawenjigewining Hall (SHA)" },
+    { "osm": "way/92829610", "id": "SIV", "name": "Simcoe Village Residence (SIV)" },
+    { "osm": "way/485582596", "id": "SIR", "name": "Software and Informatics Research Centre (SIR)" },
+    { "osm": "way/126254235", "id": "SOV", "name": "South Village Residence (SOV)" },
+    { "osm": "way/179161969", "id": "SC", "name": "Student Centre (SC)" },
+    { "osm": "way/227402749", "id": "SSB", "name": "Student Services Building (SSB)" },
+    { "osm": "way/227402783", "id": "PAV", "name": "University Pavilion (PAV)" }
+  ],
+  "points": []
+}
