@@ -208,4 +208,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("guelph", [
     "Mattamy Athletic Centre, Toronto, ON", "Guelph Gryphons Athletic Center (GGAC)", "PCH South Wing", "Shuttle stop, Gordon St", "MCKN 237", "The Bullring", "OVC Enhanced Clinical Learning, Room 1720",
   ])).toEqual({ AC: [2], UC: [3], MCKN: [5], BULL: [6], ECLA: [7] });
+  // Montreal postal codes start with H ("H3A 3H9"), so the Hall Building is named only by its room numbers; the Grey Nuns Annex is not the Grey Nuns Building.
+  expect(placedAt("concordia", [
+    "BNP Paribas offices, 2001 Blvd Robert-Bourassa, Montréal, QC H3A 3H9", "H-655 Conference Room", "H655.03", "Grey Nuns Annex, Room 2.221, 1211-1215 St-Mathieu St.", "4TH SPACE (LB-103)", "JMSB 5.275", "B-Annex Lounge", "Jane & Eric Molson Arena",
+  ])).toEqual({ H: [2, 3], LB: [5], MB: [6], B: [7] });
 });
