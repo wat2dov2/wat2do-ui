@@ -1,0 +1,337 @@
+[
+ {
+  "id": "ARC",
+  "name": "Architecture Building",
+  "code": "ARC",
+  "aliases": [
+   "ARC",
+   "325 Church",
+   "Architecture Building"
+  ]
+ },
+ {
+  "id": "CED",
+  "name": "The Chang School of Continuing Education (Heaslip House)",
+  "code": "CED",
+  "aliases": [
+   "CED",
+   "Heaslip",
+   "The Chang School of Continuing Education (Heaslip House)"
+  ]
+ },
+ {
+  "id": "CIS",
+  "name": "Creative Innovation Studio",
+  "code": "CIS",
+  "aliases": [
+   "CIS",
+   "Creative Innovation Studio"
+  ]
+ },
+ {
+  "id": "COP",
+  "name": "101 Gerrard Street East",
+  "code": "COP",
+  "aliases": [
+   "COP",
+   "101 Gerrard Street East"
+  ]
+ },
+ {
+  "id": "CUI",
+  "name": "Centre for Urban Innovation",
+  "code": "CUI",
+  "aliases": [
+   "CUI",
+   "Centre for Urban Innovation"
+  ]
+ },
+ {
+  "id": "DCC",
+  "name": "Daphne Cockwell Health Sciences Complex",
+  "code": "DCC",
+  "aliases": [
+   "DCC",
+   "Daphne Cockwell",
+   "288 Church",
+   "Daphne Cockwell Health Sciences Complex"
+  ]
+ },
+ {
+  "id": "ENG",
+  "name": "George Vari Engineering and Computing Centre",
+  "code": "ENG",
+  "aliases": [
+   "ENG",
+   "George Vari",
+   "245 Church",
+   "George Vari Engineering and Computing Centre"
+  ]
+ },
+ {
+  "id": "EPH",
+  "name": "Eric Palin Hall",
+  "code": "EPH",
+  "aliases": [
+   "EPH",
+   "87 Gerrard",
+   "Eric Palin Hall"
+  ]
+ },
+ {
+  "id": "HEI",
+  "name": "School of Graphic Communications Management (Heidelberg Centre)",
+  "code": "HEI",
+  "aliases": [
+   "HEI",
+   "125 Bond",
+   "Heidelberg",
+   "School of Graphic Communications Management (Heidelberg Centre)"
+  ]
+ },
+ {
+  "id": "ILC",
+  "name": "International Living/ Learning Centre",
+  "code": "ILC",
+  "aliases": [
+   "ILC",
+   "International Living/ Learning Centre"
+  ]
+ },
+ {
+  "id": "IMA",
+  "name": "School of Image Arts",
+  "code": "IMA",
+  "aliases": [
+   "IMA",
+   "Image Arts",
+   "122 Bond",
+   "School of Image Arts"
+  ]
+ },
+ {
+  "id": "IMC",
+  "name": "The Image Centre",
+  "code": "IMC",
+  "aliases": [
+   "IMC",
+   "Image Centre",
+   "The Image Centre"
+  ]
+ },
+ {
+  "id": "JOR",
+  "name": "Jorgenson Hall",
+  "code": "JOR",
+  "aliases": [
+   "JOR",
+   "Jorgenson",
+   "Jorgenson Hall"
+  ]
+ },
+ {
+  "id": "KHE",
+  "name": "Kerr Hall East",
+  "code": "KHE",
+  "aliases": [
+   "KHE",
+   "340 Church",
+   "Kerr Hall East"
+  ]
+ },
+ {
+  "id": "KHN",
+  "name": "Kerr Hall North",
+  "code": "KHN",
+  "aliases": [
+   "KHN",
+   "Kerr Hall North"
+  ]
+ },
+ {
+  "id": "KHS",
+  "name": "Kerr Hall South",
+  "code": "KHS",
+  "aliases": [
+   "KHS",
+   "Kerr Hall South"
+  ]
+ },
+ {
+  "id": "KHW",
+  "name": "Kerr Hall West",
+  "code": "KHW",
+  "aliases": [
+   "KHW",
+   "379 Victoria",
+   "Kerr Hall West"
+  ]
+ },
+ {
+  "id": "LIB",
+  "name": "Library Building",
+  "code": "LIB",
+  "aliases": [
+   "LIB",
+   "Library Building"
+  ]
+ },
+ {
+  "id": "MON",
+  "name": "Civil Engineering Building (Monetary Times)",
+  "code": "MON",
+  "aliases": [
+   "Civil Engineering Building (Monetary Times)"
+  ]
+ },
+ {
+  "id": "OAK",
+  "name": "Oakham House",
+  "code": "OAK",
+  "aliases": [
+   "OAK",
+   "Oakham",
+   "Thomas Lounge",
+   "63 Gould",
+   "Oakham House"
+  ]
+ },
+ {
+  "id": "OKF",
+  "name": "O’Keefe House",
+  "code": "OKF",
+  "aliases": [
+   "OKF",
+   "O’Keefe House"
+  ]
+ },
+ {
+  "id": "PIT",
+  "name": "Pitman Hall",
+  "code": "PIT",
+  "aliases": [
+   "Pitman",
+   "Pitman Hall"
+  ]
+ },
+ {
+  "id": "POD",
+  "name": "Podium",
+  "code": "POD",
+  "aliases": [
+   "POD",
+   "Podium"
+  ]
+ },
+ {
+  "id": "PRO",
+  "name": "112 Bond Street",
+  "code": "PRO",
+  "aliases": [
+   "112 Bond Street"
+  ]
+ },
+ {
+  "id": "RAC",
+  "name": "Recreation and Athletics Centre",
+  "code": "RAC",
+  "aliases": [
+   "RAC",
+   "Recreation and Athletics Centre"
+  ]
+ },
+ {
+  "id": "RCC",
+  "name": "Rogers Communications Centre",
+  "code": "RCC",
+  "aliases": [
+   "RCC",
+   "80 Gould",
+   "Rogers Communications Centre"
+  ]
+ },
+ {
+  "id": "SBB",
+  "name": "South Bond Building",
+  "code": "SBB",
+  "aliases": [
+   "SBB",
+   "105 Bond",
+   "South Bond Building"
+  ]
+ },
+ {
+  "id": "SCC",
+  "name": "Student Campus Centre",
+  "code": "SCC",
+  "aliases": [
+   "SCC",
+   "55 Gould",
+   "Student Campus Centre"
+  ]
+ },
+ {
+  "id": "SHE",
+  "name": "Sally Horsfall Eaton Centre for Studies in Community Health",
+  "code": "SHE",
+  "aliases": [
+   "SHE",
+   "Sally Horsfall Eaton",
+   "Sally Horsfall Eaton Centre for Studies in Community Health"
+  ]
+ },
+ {
+  "id": "SID",
+  "name": "School of Interior Design",
+  "code": "SID",
+  "aliases": [
+   "SID",
+   "School of Interior Design"
+  ]
+ },
+ {
+  "id": "SLC",
+  "name": "Sheldon & Tracy Levy Student Learning Centre",
+  "code": "SLC",
+  "aliases": [
+   "SLC",
+   "Student Learning Centre",
+   "341 Yonge",
+   "Sheldon & Tracy Levy Student Learning Centre"
+  ]
+ },
+ {
+  "id": "TRS",
+  "name": "Ted Rogers School of Management",
+  "code": "TRS",
+  "aliases": [
+   "TRS",
+   "TRSM",
+   "Ted Rogers",
+   "CPA Lounge",
+   "55 Dundas",
+   "Ted Rogers School of Management"
+  ]
+ },
+ {
+  "id": "VIC",
+  "name": "Victoria Building",
+  "code": "VIC",
+  "aliases": [
+   "VIC",
+   "285 Victoria",
+   "Victoria Building"
+  ]
+ },
+ {
+  "id": "MAC",
+  "name": "Mattamy Athletic Centre",
+  "code": "MAC",
+  "aliases": [
+   "MAC",
+   "Mattamy",
+   "50 Carlton",
+   "Mattamy Athletic Centre"
+  ]
+ }
+]
