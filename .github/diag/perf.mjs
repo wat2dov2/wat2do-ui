@@ -90,8 +90,10 @@ const OBSERVE = () => {
       skeleton: shown('[data-slot="discovery-loading"]') || shown('[data-slot="club-details-loading"]'),
       events: shown("[data-event-card]"),
       club: shown('[data-slot="club-details"]'),
+      // The events page's map (3D campus or flat map) once it has replaced its placeholder.
+      map: shown('main [data-slot="event-view-surface"]:not([role="status"])'),
     };
-    const key = `${+state.skeleton}${+state.events}${+state.club}`;
+    const key = `${+state.skeleton}${+state.events}${+state.club}${+state.map}`;
     if (key !== previous) {
       s.transitions.push({ t: Math.round(performance.now()), ...state });
       previous = key;
@@ -148,6 +150,7 @@ function analyse(observed, resources, kind, since) {
   const contentKey = kind === "events" ? "events" : "club";
   const firstSkeleton = transitions.find((x) => x.skeleton)?.t ?? null;
   const content = transitions.find((x) => x[contentKey] && !x.skeleton)?.t ?? null;
+  const mapShown = transitions.find((x) => x.map)?.t ?? null;
   const fcp = observed.paints.find((p) => p.name === "first-contentful-paint")?.t ?? null;
   const shifts = after(observed.shifts).filter((x) => !x.input);
   const longTasks = after(observed.longTasks);
@@ -155,6 +158,7 @@ function analyse(observed, resources, kind, since) {
   return {
     firstSkeleton: firstSkeleton === null ? null : firstSkeleton - since,
     content: content === null ? null : content - since,
+    map: mapShown === null ? null : mapShown - since,
     skeletonMs: content === null ? null : firstSkeleton === null ? 0 : content - firstSkeleton,
     blankMs: since === 0 && fcp !== null && content !== null ? Math.max(0, (firstSkeleton ?? content) - fcp) : null,
     fcp: since === 0 ? fcp : null,
@@ -221,6 +225,8 @@ for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
         const firstContent = scenario.kind === "events" || scenario.kind === "nav" ? 'a[href^="/events/"]' : '[data-slot="club-details"]';
         await page.locator(firstContent).first().waitFor({ state: "visible", timeout: 20000 });
         await page.waitForTimeout(scenario.kind.startsWith("nav") ? 4000 : 2500);
+        // The map view draws once every event and its code are in: give it the time a phone needs.
+        if (scenario.kind === "events" && await page.locator('main [data-slot="map-event-list"]').count()) await page.locator('main [data-slot="event-view-surface"]:not([role="status"])').first().waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
         let since = 0;
         let kind = scenario.kind;
         if (scenario.kind === "nav") {
@@ -268,7 +274,7 @@ for (const device of [DESKTOP, PHONE].filter((d) => DEVICES.includes(d.name))) {
       }
       await context.close();
       results.push(record);
-      console.log(`${variant.name} ${device.name} ${scenario.name} #${run}: content ${record.content ?? "-"} ms, skeleton ${record.skeletonMs ?? "-"} ms, blank ${record.blankMs ?? "-"} ms, ttfb ${record.ttfb ?? "-"}, lcp ${record.lcp ?? "-"}, cls ${record.cls ?? "-"}, tbt ${record.tbt ?? "-"}${record.error ? ` ERROR ${record.error}` : ""}`);
+      console.log(`${variant.name} ${device.name} ${scenario.name} #${run}: content ${record.content ?? "-"} ms, map ${record.map ?? "-"} ms, skeleton ${record.skeletonMs ?? "-"} ms, blank ${record.blankMs ?? "-"} ms, ttfb ${record.ttfb ?? "-"}, lcp ${record.lcp ?? "-"}, cls ${record.cls ?? "-"}, tbt ${record.tbt ?? "-"}${record.error ? ` ERROR ${record.error}` : ""}`);
     }
   }
 }
@@ -283,7 +289,7 @@ const table = Object.entries(summary).map(([key, records]) => {
   const pick = (field) => median(records.map((r) => r[field]));
   return {
     key, runs: records.length, errors: records.filter((r) => r.error).length,
-    ttfb: pick("ttfb"), fcp: pick("fcp"), firstSkeleton: pick("firstSkeleton"), content: pick("content"),
+    ttfb: pick("ttfb"), fcp: pick("fcp"), firstSkeleton: pick("firstSkeleton"), content: pick("content"), map: pick("map"),
     skeletonMs: pick("skeletonMs"), blankMs: pick("blankMs"), lcp: pick("lcp"), cls: median(records.map((r) => r.cls)),
     tbt: pick("tbt"), longTaskMs: pick("longTaskMs"), jsKB: pick("jsKB"), htmlKB: pick("htmlKB"), htmlRawKB: pick("htmlRawKB"), domNodes: pick("domNodes"),
   };

@@ -21,15 +21,15 @@ jobs:
         with:
           path: diag
 
-      # Main after #410, and the reveal-when-parsed script on top of it.
+      # Main after #436, and the events page opening on its map (#437) on top of it.
       - uses: actions/checkout@v4
         with:
-          ref: d7d15ae3a6be7a10eab9de4ff6563425802dd2d4
+          ref: 4babbd41657881af7c97bf4419e28c7f852dfc01
           path: before
 
       - uses: actions/checkout@v4
         with:
-          ref: b84a0d06eeae93eb231390c6f639639321f43b07
+          ref: 2de4f79b44580dea8d4259297e2258e427c3b19e
           path: after
 
       - uses: actions/setup-node@v4
@@ -74,11 +74,11 @@ jobs:
         working-directory: diag/.github/diag
         env:
           OUT: ab
-          RUNS: '7'
+          RUNS: '9'
           BLOCK_ANALYTICS: '1'
           BASES: before=http://uwaterloo.wat2do.localhost:3001,after=http://uwaterloo.wat2do.localhost:3002
           SMALL_CLUB_PATH: /clubs/6721
-          ONLY: events-hit,club-hit,small-club-hit,nav-events-to-club
+          ONLY: events-hit,events-miss
         run: node perf.mjs
 
       - name: Profile both on a phone
@@ -90,7 +90,7 @@ jobs:
           BLOCK_ANALYTICS: '1'
           DEVICES: phone
           BASES: before=http://uwaterloo.wat2do.localhost:3001,after=http://uwaterloo.wat2do.localhost:3002
-          ONLY: events-hit,club-hit
+          ONLY: events-hit
         run: node perf.mjs
 
       - uses: actions/upload-artifact@v4
