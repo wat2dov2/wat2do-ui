@@ -1,0 +1,258 @@
+[
+ {
+  "id": "AR",
+  "name": "Centre for Automotive Research",
+  "code": "AR",
+  "aliases": [
+   "AR",
+   "Centre for Automotive Research"
+  ]
+ },
+ {
+  "id": "BB",
+  "name": "Biology Building",
+  "code": "BB",
+  "aliases": [
+   "BB",
+   "Bio Building",
+   "Biology Building"
+  ]
+ },
+ {
+  "id": "CE",
+  "name": "Centre for Engineering Innovation",
+  "code": "CE",
+  "aliases": [
+   "CE",
+   "CEI",
+   "Ed Lumley",
+   "Centre for Engineering Innovation"
+  ]
+ },
+ {
+  "id": "CN",
+  "name": "Chrysler Hall North",
+  "code": "CN",
+  "aliases": [
+   "CN",
+   "Chrysler Hall North"
+  ]
+ },
+ {
+  "id": "CS",
+  "name": "Chrysler Hall South",
+  "code": "CS",
+  "aliases": [
+   "CS",
+   "Chrysler Hall South"
+  ]
+ },
+ {
+  "id": "DH",
+  "name": "Dillon Hall",
+  "code": "DH",
+  "aliases": [
+   "DH",
+   "Dillon Hall"
+  ]
+ },
+ {
+  "id": "ED",
+  "name": "Neal Education Building",
+  "code": "ED",
+  "aliases": [
+   "Neal Education",
+   "Neal Education Building"
+  ]
+ },
+ {
+  "id": "EH",
+  "name": "Essex Hall",
+  "code": "EH",
+  "aliases": [
+   "EH",
+   "Essex Hall"
+  ]
+ },
+ {
+  "id": "ER",
+  "name": "Erie Hall",
+  "code": "ER",
+  "aliases": [
+   "ER",
+   "Erie Hall"
+  ]
+ },
+ {
+  "id": "HK",
+  "name": "Human Kinetics Building",
+  "code": "HK",
+  "aliases": [
+   "HK",
+   "Human Kinetics Building"
+  ]
+ },
+ {
+  "id": "JC",
+  "name": "Jackman Dramatic Art Centre",
+  "code": "JC",
+  "aliases": [
+   "JC",
+   "Jackman",
+   "Jackman Dramatic Art Centre"
+  ]
+ },
+ {
+  "id": "LB",
+  "name": "Ianni Law Building",
+  "code": "LB",
+  "aliases": [
+   "LB",
+   "Ianni Law",
+   "Ianni Law Building"
+  ]
+ },
+ {
+  "id": "LL",
+  "name": "Leddy Library",
+  "code": "LL",
+  "aliases": [
+   "LL",
+   "Leddy",
+   "Leddy Library"
+  ]
+ },
+ {
+  "id": "LT",
+  "name": "Lambton Tower",
+  "code": "LT",
+  "aliases": [
+   "LT",
+   "Lambton Tower"
+  ]
+ },
+ {
+  "id": "MB",
+  "name": "O'Neil Medical Education Centre",
+  "code": "MB",
+  "aliases": [
+   "MB",
+   "O'Neil Medical",
+   "O'Neil Medical Education Centre"
+  ]
+ },
+ {
+  "id": "MH",
+  "name": "Memorial Hall",
+  "code": "MH",
+  "aliases": [
+   "MH",
+   "Memorial Hall"
+  ]
+ },
+ {
+  "id": "OB",
+  "name": "Odette Building",
+  "code": "OB",
+  "aliases": [
+   "OB",
+   "Odette",
+   "Odette School of Business",
+   "Odette Building"
+  ]
+ },
+ {
+  "id": "SD",
+  "name": "St. Denis Centre",
+  "code": "SD",
+  "aliases": [
+   "SD",
+   "Toldo Lancer",
+   "St. Denis Centre"
+  ]
+ },
+ {
+  "id": "TC",
+  "name": "Toldo Health Education Centre",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Toldo Health",
+   "Toldo Health Education Centre"
+  ]
+ },
+ {
+  "id": "UC",
+  "name": "CAW Student Centre",
+  "code": "UC",
+  "aliases": [
+   "UC",
+   "CAW",
+   "CAW Student Centre"
+  ]
+ },
+ {
+  "id": "laurier-hall",
+  "name": "Laurier Hall",
+  "code": null,
+  "aliases": [
+   "Laurier Hall"
+  ]
+ },
+ {
+  "id": "cartier-hall",
+  "name": "Cartier Hall",
+  "code": null,
+  "aliases": [
+   "Cartier Hall"
+  ]
+ },
+ {
+  "id": "macdonald-hall",
+  "name": "Macdonald Hall",
+  "code": null,
+  "aliases": [
+   "Macdonald Hall"
+  ]
+ },
+ {
+  "id": "alumni-hall",
+  "name": "Alumni Hall",
+  "code": null,
+  "aliases": [
+   "Alumni Hall"
+  ]
+ },
+ {
+  "id": "vanier-hall",
+  "name": "Vanier Hall",
+  "code": null,
+  "aliases": [
+   "Vanier Hall"
+  ]
+ },
+ {
+  "id": "assumption-hall",
+  "name": "Assumption Hall",
+  "code": null,
+  "aliases": [
+   "Assumption Hall"
+  ]
+ },
+ {
+  "id": "energy-conversion-centre",
+  "name": "Energy Conversion Centre",
+  "code": null,
+  "aliases": [
+   "Energy Conversion Centre"
+  ]
+ },
+ {
+  "id": "computer-centre",
+  "name": "Computer Centre",
+  "code": null,
+  "aliases": [
+   "Computer Centre"
+  ]
+ }
+]
