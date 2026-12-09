@@ -228,4 +228,8 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("ulaval", [
     "DKN-0450", "Grand salon du pavillon Moraud, 2275 rue de l'Université", "Grand Salon du Desjardins", "L'Exocytose du Vandry", "Stationnement du PEPS", "CEPSUM", "Pub Universitaire",
   ])).toEqual({ DKN: [1], PBM: [2], ADJ: [3, 7], VND: [4], PEPS: [5] });
+  // Dalhousie gives no codes but SUB, so places are named; "N Building" alone would match "Education Building", so only "the N Building" names it.
+  expect(placedAt("dalhousie", [
+    "Collaborative Health and Education Building (CHEB) Room C140", "N321 Enviro Lounge, 3rd Floor of the N Building", "McInnes Room, SUB", "Goldberg 430 (Slonim Room)", "Wickwire Field", "Tupper Theatre B", "Emera IDEA Building Atrium, Sexton Campus",
+  ])).toEqual({ "cheb": [1], "building-n": [2], "SUB": [3], "goldberg": [4], "tupper": [6], "emera-idea": [7] });
 });
