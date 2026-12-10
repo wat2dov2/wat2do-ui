@@ -101,6 +101,7 @@ pub async fn ingest(
             .and_then(Value::as_str)
             .unwrap_or(""),
     );
+    let description = own_description(post, source, &caption);
     let token = uuid::Uuid::new_v4().simple().to_string()[..12].to_owned();
     let _running = Running::start(&token);
     let workdir = tempfile::Builder::new().prefix(WORKDIR_PREFIX).tempdir()?;
@@ -133,10 +134,22 @@ pub async fn ingest(
     store_chosen_posters(pool, &token, &images).await?;
     cover_posterless_events(pool, source_url, &images, started).await?;
     link_registered_hosts(pool, source_url).await?;
-    changes::stamp_new_rows(pool, source_url, &caption, posted_at, started).await?;
-    changes::refresh_sources(pool, &refreshed, source_url, &caption, posted_at).await?;
+    changes::stamp_new_rows(pool, source_url, &description, posted_at, started).await?;
+    changes::refresh_sources(pool, &refreshed, source_url, &description, posted_at).await?;
     changes::drain(pool, false).await?;
     Ok(outcome? != "nothing")
+}
+
+/// The source's own words, which the rows it lists show as their description:
+/// a post's caption, or a directory page's own description. A directory page's
+/// text is the listing block its directory agent wrote for this agent (kind,
+/// title, dates, place and host before the description), never shown as is; a
+/// page with no description leaves the agent's own summary.
+fn own_description(post: &Value, source: &str, caption: &str) -> String {
+    if source == "directory" {
+        return normalize_scraped_text(post["details"]["description"].as_str().unwrap_or_default());
+    }
+    caption.to_owned()
 }
 
 pub fn is_instagram(source_url: &str) -> bool {
@@ -636,6 +649,42 @@ mod tests {
         assert_eq!(
             image_urls(&directory),
             vec!["https://d/1.png", "https://d/2.png"]
+        );
+    }
+
+    #[test]
+    fn a_directory_page_lists_its_own_description_never_its_listing_block() {
+        // ExploreTMU's page as the directory run queued it on 2026-12-09, whose
+        // whole listing block became the event's description.
+        let description = "TMU Bold women's hockey faces the Brock Badgers at the Mattamy Athletic Centre at 6:15pm. Admission is free. More information is on the TMU Bold website and Instagram, @TMUBold.";
+        let post = json!({
+            "url": "https://torontomu.campuslabs.ca/engage/event/332365",
+            "text": format!(
+                "Kind: event\nTitle: Women's Hockey vs. Brock Badgers\n\
+                 When: 2027-01-08T18:15 to 2027-01-08T20:15\nWhere: Mattamy Athletic Centre\n\
+                 Host: TMU Bold\nDescription: {description}"
+            ),
+            "details": {
+                "ends": ["2027-01-08T20:15"],
+                "host": "TMU Bold",
+                "title": "Women's Hockey vs. Brock Badgers",
+                "starts": ["2027-01-08T18:15"],
+                "location": "Mattamy Athletic Centre",
+                "description": description,
+            },
+        });
+        let caption = post["text"].as_str().unwrap();
+        assert_eq!(own_description(&post, "directory", caption), description);
+        // A page with no description of its own gives none, so the agent's summary stays.
+        let bare = json!({"text": "Kind: event\nTitle: MOMA Visit!\nWhen: 2026-11-20T15:00\nWhere: \nHost: \nDescription: ", "details": {"title": "MOMA Visit!"}});
+        assert_eq!(
+            own_description(&bare, "directory", bare["text"].as_str().unwrap()),
+            ""
+        );
+        // An Instagram post's rows show its caption.
+        assert_eq!(
+            own_description(&json!({"caption": "Jam night"}), "instagram", "Jam night"),
+            "Jam night"
         );
     }
 
