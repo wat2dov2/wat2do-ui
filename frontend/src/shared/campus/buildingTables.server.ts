@@ -24,8 +24,16 @@ import wlu from "@/shared/campus/buildings/wlu.json" with { type: "json" };
 import yorku from "@/shared/campus/buildings/yorku.json" with { type: "json" };
 import type { CampusBuilding } from "@/shared/lib/campusBuildings";
 
-/** Schools with a building table. Add one by exporting its table (with its campus world) and listing it here. */
-const TABLES: Record<string, readonly CampusBuilding[]> = { brocku, carleton, concordia, dalhousie, guelph, mcgill, mcmaster, mun, ocadu, ontariotech, ottawa, queensu, tmu, ubc, ulaval, uqam, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku };
+/**
+ * Schools with a building table. Add one by exporting its table (with its
+ * campus world), listing it here and in `rust/src/campus_buildings.rs`. Each
+ * building's `lat` and `lng` are for the map location worker, which places
+ * events at them; the page never needs them, so they stay on the server.
+ */
+const TABLES: Record<string, readonly CampusBuilding[]> = Object.fromEntries(
+  Object.entries({ brocku, carleton, concordia, dalhousie, guelph, mcgill, mcmaster, mun, ocadu, ontariotech, ottawa, queensu, tmu, ubc, ulaval, uqam, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
+    .map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
+);
 
 /**
  * `school`'s building table, or null when it has none. Server only: the page

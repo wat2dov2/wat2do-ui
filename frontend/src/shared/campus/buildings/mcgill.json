@@ -9,7 +9,9 @@
    "Arts Lounge",
    "Bar des Arts",
    "BDA"
-  ]
+  ],
+  "lat": 45.504586,
+  "lng": -73.578108
  },
  {
   "id": "ARTS",
@@ -19,7 +21,9 @@
    "ARTS",
    "Arts Building",
    "Moyse Hall"
-  ]
+  ],
+  "lat": 45.505256,
+  "lng": -73.57772
  },
  {
   "id": "BRONF",
@@ -28,7 +32,9 @@
   "aliases": [
    "BRONF",
    "Bronfman"
-  ]
+  ],
+  "lat": 45.502568,
+  "lng": -73.576428
  },
  {
   "id": "ENGMC",
@@ -42,7 +48,9 @@
    "EUS Common Room",
    "EUS Social Room",
    "Blues Pub"
-  ]
+  ],
+  "lat": 45.50596,
+  "lng": -73.576163
  },
  {
   "id": "ENGTR",
@@ -51,7 +59,9 @@
   "aliases": [
    "ENGTR",
    "Trottier"
-  ]
+  ],
+  "lat": 45.507379,
+  "lng": -73.579052
  },
  {
   "id": "ENGMD",
@@ -60,7 +70,9 @@
   "aliases": [
    "ENGMD",
    "Macdonald Engineering"
-  ]
+  ],
+  "lat": 45.505527,
+  "lng": -73.576461
  },
  {
   "id": "MDHAR",
@@ -70,7 +82,9 @@
    "MDHAR",
    "Macdonald-Harrington",
    "Macdonald Harrington"
-  ]
+  ],
+  "lat": 45.505364,
+  "lng": -73.575835
  },
  {
   "id": "ADAMS",
@@ -80,7 +94,9 @@
    "ADAMS",
    "Adams Building",
    "Frank Dawson Adams"
-  ]
+  ],
+  "lat": 45.505523,
+  "lng": -73.575363
  },
  {
   "id": "BURN",
@@ -89,7 +105,9 @@
   "aliases": [
    "BURN",
    "Burnside"
-  ]
+  ],
+  "lat": 45.504715,
+  "lng": -73.574942
  },
  {
   "id": "MAASS",
@@ -99,7 +117,9 @@
    "MAASS",
    "Otto Maass",
    "Maass Chemistry"
-  ]
+  ],
+  "lat": 45.504847,
+  "lng": -73.574238
  },
  {
   "id": "RPHYS",
@@ -108,7 +128,9 @@
   "aliases": [
    "RPHYS",
    "Rutherford Physics"
-  ]
+  ],
+  "lat": 45.507027,
+  "lng": -73.578449
  },
  {
   "id": "MCLIB",
@@ -117,7 +139,9 @@
   "aliases": [
    "MCLIB",
    "McLennan"
-  ]
+  ],
+  "lat": 45.503272,
+  "lng": -73.575931
  },
  {
   "id": "REDLIB",
@@ -126,7 +150,9 @@
   "aliases": [
    "REDLIB",
    "Redpath Library"
-  ]
+  ],
+  "lat": 45.503559,
+  "lng": -73.576752
  },
  {
   "id": "REDPTH",
@@ -135,7 +161,9 @@
   "aliases": [
    "REDPTH",
    "Redpath Hall"
-  ]
+  ],
+  "lat": 45.503801,
+  "lng": -73.577284
  },
  {
   "id": "REDMUS",
@@ -144,7 +172,9 @@
   "aliases": [
    "REDMUS",
    "Redpath Museum"
-  ]
+  ],
+  "lat": 45.504476,
+  "lng": -73.577525
  },
  {
   "id": "university-centre",
@@ -156,7 +186,9 @@
    "SSMU",
    "Shatner",
    "Gerts"
-  ]
+  ],
+  "lat": 45.503526,
+  "lng": -73.578179
  },
  {
   "id": "thomson-house",
@@ -164,7 +196,9 @@
   "code": null,
   "aliases": [
    "Thomson House"
-  ]
+  ],
+  "lat": 45.504259,
+  "lng": -73.579668
  },
  {
   "id": "EDUC",
@@ -173,7 +207,9 @@
   "aliases": [
    "EDUC",
    "Education Building"
-  ]
+  ],
+  "lat": 45.504385,
+  "lng": -73.580413
  },
  {
   "id": "MCMED",
@@ -183,7 +219,9 @@
    "MCMED",
    "McIntyre",
    "McMed"
-  ]
+  ],
+  "lat": 45.503053,
+  "lng": -73.582467
  },
  {
   "id": "STBIO",
@@ -192,7 +230,9 @@
   "aliases": [
    "STBIO",
    "Stewart Biology"
-  ]
+  ],
+  "lat": 45.502668,
+  "lng": -73.581513
  },
  {
   "id": "SADB",
@@ -201,7 +241,9 @@
   "aliases": [
    "SADB",
    "Strathcona Anatomy"
-  ]
+  ],
+  "lat": 45.507483,
+  "lng": -73.579852
  },
  {
   "id": "MUSIC",
@@ -210,7 +252,9 @@
   "aliases": [
    "Strathcona Music",
    "Pollack Hall"
-  ]
+  ],
+  "lat": 45.505901,
+  "lng": -73.573519
  },
  {
   "id": "wirth-music",
@@ -220,7 +264,9 @@
    "Elizabeth Wirth",
    "Tanna Schulich Hall",
    "New Music Building"
-  ]
+  ],
+  "lat": 45.506355,
+  "lng": -73.573259
  },
  {
   "id": "CURRIE",
@@ -232,7 +278,9 @@
    "McGill Sports Complex",
    "475 Pine Av",
    "475 avenue des Pins"
-  ]
+  ],
+  "lat": 45.510361,
+  "lng": -73.579533
  },
  {
   "id": "mcconnell-arena",
@@ -240,7 +288,9 @@
   "code": null,
   "aliases": [
    "McConnell Arena"
-  ]
+  ],
+  "lat": 45.511924,
+  "lng": -73.582577
  },
  {
   "id": "PETH",
@@ -249,7 +299,9 @@
   "aliases": [
    "PETH",
    "Peterson Hall"
-  ]
+  ],
+  "lat": 45.50329,
+  "lng": -73.577703
  },
  {
   "id": "PURVIS",
@@ -258,7 +310,9 @@
   "aliases": [
    "PURVIS",
    "Purvis Hall"
-  ]
+  ],
+  "lat": 45.50461,
+  "lng": -73.58142
  },
  {
   "id": "CDH",
@@ -267,7 +321,9 @@
   "aliases": [
    "CDH",
    "Chancellor Day Hall"
-  ]
+  ],
+  "lat": 45.503073,
+  "lng": -73.580695
  },
  {
   "id": "MOR",
@@ -276,7 +332,9 @@
   "aliases": [
    "MOR",
    "Morrice Hall"
-  ]
+  ],
+  "lat": 45.504014,
+  "lng": -73.577663
  },
  {
   "id": "BIRKS",
@@ -285,7 +343,9 @@
   "aliases": [
    "BIRKS",
    "Birks Building"
-  ]
+  ],
+  "lat": 45.506564,
+  "lng": -73.577382
  },
  {
   "id": "WILSON",
@@ -294,7 +354,9 @@
   "aliases": [
    "WILSON",
    "Wilson Hall"
-  ]
+  ],
+  "lat": 45.506331,
+  "lng": -73.576913
  },
  {
   "id": "WONG",
@@ -303,7 +365,9 @@
   "aliases": [
    "WONG",
    "Wong Building"
-  ]
+  ],
+  "lat": 45.506626,
+  "lng": -73.578748
  },
  {
   "id": "DUFF",
@@ -312,7 +376,9 @@
   "aliases": [
    "DUFF",
    "Duff Medical"
-  ]
+  ],
+  "lat": 45.508794,
+  "lng": -73.580564
  },
  {
   "id": "MNI",
@@ -321,7 +387,9 @@
   "aliases": [
    "MNI",
    "Montreal Neurological"
-  ]
+  ],
+  "lat": 45.509201,
+  "lng": -73.581299
  },
  {
   "id": "PE1085",
@@ -331,7 +399,9 @@
    "PE1085",
    "1085 Dr. Penfield",
    "1085 Penfield"
-  ]
+  ],
+  "lat": 45.503652,
+  "lng": -73.579358
  },
  {
   "id": "ferrier",
@@ -339,7 +409,9 @@
   "code": null,
   "aliases": [
    "Ferrier"
-  ]
+  ],
+  "lat": 45.50567,
+  "lng": -73.577998
  },
  {
   "id": "james-administration",
@@ -347,7 +419,9 @@
   "code": null,
   "aliases": [
    "James Administration"
-  ]
+  ],
+  "lat": 45.506167,
+  "lng": -73.577653
  },
  {
   "id": "royal-victoria-college",
@@ -356,7 +430,9 @@
   "aliases": [
    "Royal Victoria College",
    "RVC"
-  ]
+  ],
+  "lat": 45.505474,
+  "lng": -73.57394
  },
  {
   "id": "molson-hall",
@@ -364,7 +440,9 @@
   "code": null,
   "aliases": [
    "Molson Hall"
-  ]
+  ],
+  "lat": 45.51111,
+  "lng": -73.58387
  },
  {
   "id": "gardner-hall",
@@ -372,7 +450,9 @@
   "code": null,
   "aliases": [
    "Gardner Hall"
-  ]
+  ],
+  "lat": 45.510342,
+  "lng": -73.58423
  },
  {
   "id": "mcconnell-hall",
@@ -380,7 +460,9 @@
   "code": null,
   "aliases": [
    "McConnell Hall"
-  ]
+  ],
+  "lat": 45.510917,
+  "lng": -73.5831
  },
  {
   "id": "douglas-hall",
@@ -388,7 +470,9 @@
   "code": null,
   "aliases": [
    "Douglas Hall"
-  ]
+  ],
+  "lat": 45.510104,
+  "lng": -73.582439
  },
  {
   "id": "bishop-mountain-hall",
@@ -396,7 +480,9 @@
   "code": null,
   "aliases": [
    "Bishop Mountain"
-  ]
+  ],
+  "lat": 45.51064,
+  "lng": -73.583651
  },
  {
   "id": "faculty-club",
@@ -404,7 +490,9 @@
   "code": null,
   "aliases": [
    "Faculty Club"
-  ]
+  ],
+  "lat": 45.503181,
+  "lng": -73.577279
  },
  {
   "id": "HOSMER",
@@ -413,7 +501,9 @@
   "aliases": [
    "HOSMER",
    "Hosmer House"
-  ]
+  ],
+  "lat": 45.501953,
+  "lng": -73.582167
  },
  {
   "id": "DUGGAN",
@@ -422,7 +512,9 @@
   "aliases": [
    "DUGGAN",
    "Duggan House"
-  ]
+  ],
+  "lat": 45.504929,
+  "lng": -73.581072
  },
  {
   "id": "DAVIS",
@@ -431,7 +523,9 @@
   "aliases": [
    "DAVIS",
    "Davis House"
-  ]
+  ],
+  "lat": 45.502315,
+  "lng": -73.582778
  },
  {
   "id": "CMH",
@@ -440,7 +534,9 @@
   "aliases": [
    "CMH",
    "Charles Meredith"
-  ]
+  ],
+  "lat": 45.503908,
+  "lng": -73.582119
  },
  {
   "id": "macdonald-stewart-library",
@@ -448,7 +544,9 @@
   "code": null,
   "aliases": [
    "Macdonald Stewart Library"
-  ]
+  ],
+  "lat": 45.505062,
+  "lng": -73.57532
  },
  {
   "id": "pulp-and-paper",
@@ -456,7 +554,9 @@
   "code": null,
   "aliases": [
    "Pulp and Paper"
-  ]
+  ],
+  "lat": 45.505289,
+  "lng": -73.574789
  },
  {
   "id": "brown",
@@ -465,7 +565,9 @@
   "aliases": [
    "Brown Student Services",
    "Brown Building"
-  ]
+  ],
+  "lat": 45.503615,
+  "lng": -73.578701
  },
  {
   "id": "PL3475",
@@ -475,6 +577,8 @@
    "PL3475",
    "3475 Peel",
    "3475 Rue Peel"
-  ]
+  ],
+  "lat": 45.50304,
+  "lng": -73.578418
  }
 ]

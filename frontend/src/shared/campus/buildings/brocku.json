@@ -11,7 +11,9 @@
    "Gibson Library",
    "Schmon Tower",
    "Arthur Schmon Tower"
-  ]
+  ],
+  "lat": 43.119788,
+  "lng": -79.248974
  },
  {
   "id": "MC",
@@ -32,7 +34,9 @@
    "MCH",
    "MCJ",
    "Mackenzie Chown Complex"
-  ]
+  ],
+  "lat": 43.119593,
+  "lng": -79.248206
  },
  {
   "id": "TH",
@@ -45,7 +49,9 @@
    "Collabratorium",
    "Thistle",
    "Thistle Complex"
-  ]
+  ],
+  "lat": 43.119858,
+  "lng": -79.249576
  },
  {
   "id": "PLZ",
@@ -55,7 +61,9 @@
    "PLZ",
    "Campus Store",
    "Plaza Building"
-  ]
+  ],
+  "lat": 43.118644,
+  "lng": -79.247414
  },
  {
   "id": "GSB",
@@ -66,7 +74,9 @@
    "Goodman",
    "Taro Hall",
    "Goodman School of Business (Taro Hall)"
-  ]
+  ],
+  "lat": 43.119122,
+  "lng": -79.248116
  },
  {
   "id": "SC",
@@ -78,7 +88,9 @@
    "Isaac's",
    "Isaac’s",
    "Student-Alumni Centre"
-  ]
+  ],
+  "lat": 43.118598,
+  "lng": -79.248093
  },
  {
   "id": "WH",
@@ -89,7 +101,9 @@
    "Welch Hall",
    "Howes Theatre",
    "Robert S.K. Welch Hall"
-  ]
+  ],
+  "lat": 43.1189,
+  "lng": -79.250448
  },
  {
   "id": "IH",
@@ -99,7 +113,9 @@
    "IH",
    "Inniskillin",
    "Inniskillin Hall"
-  ]
+  ],
+  "lat": 43.120229,
+  "lng": -79.246172
  },
  {
   "id": "HH",
@@ -108,7 +124,9 @@
   "aliases": [
    "HH",
    "Harrison Hall"
-  ]
+  ],
+  "lat": 43.118046,
+  "lng": -79.251458
  },
  {
   "id": "CRN",
@@ -118,7 +136,9 @@
    "CRN",
    "Cairns",
    "Roy and Lois Cairns Health and Bioscience Research Complex"
-  ]
+  ],
+  "lat": 43.118623,
+  "lng": -79.246171
  },
  {
   "id": "EA",
@@ -127,7 +147,9 @@
   "aliases": [
    "EA",
    "East Academic"
-  ]
+  ],
+  "lat": 43.119105,
+  "lng": -79.241716
  },
  {
   "id": "STH",
@@ -136,7 +158,9 @@
   "aliases": [
    "STH",
    "South Block"
-  ]
+  ],
+  "lat": 43.118809,
+  "lng": -79.25111
  },
  {
   "id": "WC",
@@ -149,7 +173,9 @@
    "Bob Davis",
    "Ian Beddis",
    "Eleanor Misener"
-  ]
+  ],
+  "lat": 43.119366,
+  "lng": -79.251681
  },
  {
   "id": "SBH",
@@ -158,7 +184,9 @@
   "aliases": [
    "SBH",
    "Scotiabank Hall"
-  ]
+  ],
+  "lat": 43.119479,
+  "lng": -79.250543
  },
  {
   "id": "RFP",
@@ -168,7 +196,9 @@
    "RFP",
    "Rankin",
    "Rankin Family Pavilion"
-  ]
+  ],
+  "lat": 43.119479,
+  "lng": -79.248965
  },
  {
   "id": "DEC",
@@ -177,7 +207,9 @@
   "aliases": [
    "DeCew",
    "DeCew Residence"
-  ]
+  ],
+  "lat": 43.120609,
+  "lng": -79.247874
  },
  {
   "id": "LOW",
@@ -186,7 +218,9 @@
   "aliases": [
    "Lowenberger",
    "Arnie Lowenberger Residence"
-  ]
+  ],
+  "lat": 43.116883,
+  "lng": -79.251273
  },
  {
   "id": "ERP",
@@ -195,7 +229,9 @@
   "aliases": [
    "ERP",
    "Alan Earp Residence"
-  ]
+  ],
+  "lat": 43.120814,
+  "lng": -79.245511
  },
  {
   "id": "VAL",
@@ -204,7 +240,9 @@
   "aliases": [
    "Vallee",
    "Gordon and Betty Vallee Residence"
-  ]
+  ],
+  "lat": 43.120796,
+  "lng": -79.24647
  },
  {
   "id": "QV",
@@ -214,7 +252,9 @@
    "QV",
    "Quarry View",
    "Quarry View Residence"
-  ]
+  ],
+  "lat": 43.120375,
+  "lng": -79.241006
  },
  {
   "id": "GLN-B",
@@ -223,7 +263,9 @@
   "aliases": [
    "GLN-B",
    "International Centre"
-  ]
+  ],
+  "lat": 43.119747,
+  "lng": -79.24152
  },
  {
   "id": "SH",
@@ -232,7 +274,9 @@
   "aliases": [
    "SH",
    "Theal House"
-  ]
+  ],
+  "lat": 43.115843,
+  "lng": -79.247764
  },
  {
   "id": "RBC",
@@ -240,7 +284,9 @@
   "code": "RBC",
   "aliases": [
    "Rosalind Blauer Centre for Child Care"
-  ]
+  ],
+  "lat": 43.116445,
+  "lng": -79.250202
  },
  {
   "id": "CLS",
@@ -249,7 +295,9 @@
   "aliases": [
    "CLS",
    "Concordia Lutheran Seminary"
-  ]
+  ],
+  "lat": 43.121746,
+  "lng": -79.244615
  },
  {
   "id": "CUB",
@@ -257,7 +305,9 @@
   "code": "CUB",
   "aliases": [
    "Central Utilities Building"
-  ]
+  ],
+  "lat": 43.122132,
+  "lng": -79.245609
  },
  {
   "id": "KC",
@@ -266,6 +316,8 @@
   "aliases": [
    "KC",
    "Kenmore Centre"
-  ]
+  ],
+  "lat": 43.11801,
+  "lng": -79.251894
  }
 ]

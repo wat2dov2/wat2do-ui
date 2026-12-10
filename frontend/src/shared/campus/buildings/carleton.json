@@ -6,7 +6,9 @@
   "aliases": [
    "IH",
    "Ice House"
-  ]
+  ],
+  "lat": 45.385679,
+  "lng": -75.692679
  },
  {
   "id": "AH",
@@ -15,7 +17,9 @@
   "aliases": [
    "AH",
    "Alumni Hall"
-  ]
+  ],
+  "lat": 45.386539,
+  "lng": -75.693319
  },
  {
   "id": "AA",
@@ -24,7 +28,9 @@
   "aliases": [
    "AA",
    "Architecture Building"
-  ]
+  ],
+  "lat": 45.383998,
+  "lng": -75.697445
  },
  {
   "id": "AC",
@@ -33,7 +39,9 @@
   "aliases": [
    "AC",
    "Athletics Building"
-  ]
+  ],
+  "lat": 45.386252,
+  "lng": -75.694193
  },
  {
   "id": "AP",
@@ -42,7 +50,9 @@
   "aliases": [
    "AP",
    "Azrieli Pavilion"
-  ]
+  ],
+  "lat": 45.382869,
+  "lng": -75.698989
  },
  {
   "id": "AT",
@@ -51,7 +61,9 @@
   "aliases": [
    "AT",
    "Azrieli Theatre"
-  ]
+  ],
+  "lat": 45.383325,
+  "lng": -75.698732
  },
  {
   "id": "CB",
@@ -60,7 +72,9 @@
   "aliases": [
    "CB",
    "Canal Building"
-  ]
+  ],
+  "lat": 45.38415,
+  "lng": -75.698506
  },
  {
   "id": "TT",
@@ -69,7 +83,9 @@
   "aliases": [
    "TT",
    "Technology and Training Centre"
-  ]
+  ],
+  "lat": 45.3845,
+  "lng": -75.693636
  },
  {
   "id": "DH",
@@ -78,7 +94,9 @@
   "aliases": [
    "DH",
    "Dundas House"
-  ]
+  ],
+  "lat": 45.387868,
+  "lng": -75.697527
  },
  {
   "id": "DT",
@@ -88,7 +106,9 @@
    "DT",
    "Dunton Tower",
    "Dunton"
-  ]
+  ],
+  "lat": 45.38267,
+  "lng": -75.69931
  },
  {
   "id": "ED",
@@ -97,7 +117,9 @@
   "aliases": [
    "ED",
    "Engineering Design Centre"
-  ]
+  ],
+  "lat": 45.384883,
+  "lng": -75.698398
  },
  {
   "id": "FH",
@@ -107,7 +129,9 @@
    "FH",
    "Fieldhouse",
    "Field House"
-  ]
+  ],
+  "lat": 45.386928,
+  "lng": -75.694519
  },
  {
   "id": "FR",
@@ -116,7 +140,9 @@
   "aliases": [
    "FR",
    "Frontenac House"
-  ]
+  ],
+  "lat": 45.386026,
+  "lng": -75.698314
  },
  {
   "id": "GH",
@@ -125,7 +151,9 @@
   "aliases": [
    "GH",
    "Glengarry House"
-  ]
+  ],
+  "lat": 45.38669,
+  "lng": -75.697274
  },
  {
   "id": "GR",
@@ -134,7 +162,9 @@
   "aliases": [
    "GR",
    "Grenville House"
-  ]
+  ],
+  "lat": 45.3865,
+  "lng": -75.698488
  },
  {
   "id": "GY",
@@ -143,7 +173,9 @@
   "aliases": [
    "GY",
    "Norm Fenn Gym"
-  ]
+  ],
+  "lat": 45.385716,
+  "lng": -75.693366
  },
  {
   "id": "HS",
@@ -152,7 +184,9 @@
   "aliases": [
    "HS",
    "Health Sciences Building"
-  ]
+  ],
+  "lat": 45.383169,
+  "lng": -75.696546
  },
  {
   "id": "HP",
@@ -161,7 +195,9 @@
   "aliases": [
    "HP",
    "Herzberg"
-  ]
+  ],
+  "lat": 45.382107,
+  "lng": -75.697381
  },
  {
   "id": "HC",
@@ -170,7 +206,9 @@
   "aliases": [
    "HC",
    "Human Computer Interaction"
-  ]
+  ],
+  "lat": 45.380629,
+  "lng": -75.699756
  },
  {
   "id": "LH",
@@ -179,7 +217,9 @@
   "aliases": [
    "LH",
    "Lanark House"
-  ]
+  ],
+  "lat": 45.385747,
+  "lng": -75.698227
  },
  {
   "id": "LE",
@@ -188,7 +228,9 @@
   "aliases": [
    "LE",
    "Leeds House"
-  ]
+  ],
+  "lat": 45.387983,
+  "lng": -75.698682
  },
  {
   "id": "LX",
@@ -197,7 +239,9 @@
   "aliases": [
    "LX",
    "Lennox and Addington"
-  ]
+  ],
+  "lat": 45.386399,
+  "lng": -75.6971
  },
  {
   "id": "LA",
@@ -206,7 +250,9 @@
   "aliases": [
    "LA",
    "Loeb"
-  ]
+  ],
+  "lat": 45.380916,
+  "lng": -75.699072
  },
  {
   "id": "ME",
@@ -216,7 +262,9 @@
    "ME",
    "Mackenzie Building",
    "Leo's Lounge"
-  ]
+  ],
+  "lat": 45.384729,
+  "lng": -75.697841
  },
  {
   "id": "ML",
@@ -226,7 +274,9 @@
    "ML",
    "MacOdrum",
    "MacOdrum Library"
-  ]
+  ],
+  "lat": 45.381916,
+  "lng": -75.699719
  },
  {
   "id": "MB",
@@ -234,7 +284,9 @@
   "code": "MB",
   "aliases": [
    "MB"
-  ]
+  ],
+  "lat": 45.384334,
+  "lng": -75.694811
  },
  {
   "id": "MC",
@@ -244,7 +296,9 @@
    "MC",
    "Minto CASE",
    "Minto Centre"
-  ]
+  ],
+  "lat": 45.385144,
+  "lng": -75.696981
  },
  {
   "id": "NW",
@@ -252,7 +306,9 @@
   "code": "NW",
   "aliases": [
    "NW"
-  ]
+  ],
+  "lat": 45.384134,
+  "lng": -75.692662
  },
  {
   "id": "NB",
@@ -260,7 +316,9 @@
   "code": "NB",
   "aliases": [
    "NB"
-  ]
+  ],
+  "lat": 45.383932,
+  "lng": -75.693255
  },
  {
   "id": "NI",
@@ -271,7 +329,9 @@
    "Nicol Building",
    "Nicol 1",
    "Nicol Room"
-  ]
+  ],
+  "lat": 45.384264,
+  "lng": -75.696832
  },
  {
   "id": "NN",
@@ -286,7 +346,9 @@
    "Ollie's",
    "Rooster's",
    "Roosters"
-  ]
+  ],
+  "lat": 45.383364,
+  "lng": -75.697915
  },
  {
   "id": "PA",
@@ -296,7 +358,9 @@
    "PA",
    "Paterson Hall",
    "Paterson"
-  ]
+  ],
+  "lat": 45.381835,
+  "lng": -75.698466
  },
  {
   "id": "PK",
@@ -306,7 +370,9 @@
    "PK",
    "Pigiarvik",
    "Robertson Hall"
-  ]
+  ],
+  "lat": 45.383385,
+  "lng": -75.694357
  },
  {
   "id": "PH",
@@ -315,7 +381,9 @@
   "aliases": [
    "PH",
    "Prescott House"
-  ]
+  ],
+  "lat": 45.385776,
+  "lng": -75.697029
  },
  {
   "id": "RH",
@@ -323,7 +391,9 @@
   "code": "RH",
   "aliases": [
    "Renfrew House"
-  ]
+  ],
+  "lat": 45.386142,
+  "lng": -75.697172
  },
  {
   "id": "RB",
@@ -333,7 +403,9 @@
    "RB",
    "Richcraft",
    "River Building"
-  ]
+  ],
+  "lat": 45.382362,
+  "lng": -75.696259
  },
  {
   "id": "RI",
@@ -342,7 +414,9 @@
   "aliases": [
    "RI",
    "Rideau House"
-  ]
+  ],
+  "lat": 45.388456,
+  "lng": -75.697446
  },
  {
   "id": "RU",
@@ -351,7 +425,9 @@
   "aliases": [
    "RU",
    "Russell House"
-  ]
+  ],
+  "lat": 45.386939,
+  "lng": -75.698524
  },
  {
   "id": "SR",
@@ -361,7 +437,9 @@
    "SR",
    "Social Sciences Research",
    "SSRB"
-  ]
+  ],
+  "lat": 45.380417,
+  "lng": -75.69998
  },
  {
   "id": "SA",
@@ -371,7 +449,9 @@
    "SA",
    "Southam Hall",
    "Kailash Mital"
-  ]
+  ],
+  "lat": 45.381315,
+  "lng": -75.699496
  },
  {
   "id": "SP",
@@ -383,7 +463,9 @@
    "St Patrick's Building",
    "Carleton University Art Gallery",
    "CUAG"
-  ]
+  ],
+  "lat": 45.387457,
+  "lng": -75.69829
  },
  {
   "id": "SC",
@@ -392,7 +474,9 @@
   "aliases": [
    "SC",
    "Steacie"
-  ]
+  ],
+  "lat": 45.382769,
+  "lng": -75.696892
  },
  {
   "id": "SD",
@@ -401,7 +485,9 @@
   "aliases": [
    "SD",
    "Stormont House"
-  ]
+  ],
+  "lat": 45.387649,
+  "lng": -75.697148
  },
  {
   "id": "TD",
@@ -409,7 +495,9 @@
   "code": "TD",
   "aliases": [
    "Tennis Centre"
-  ]
+  ],
+  "lat": 45.388071,
+  "lng": -75.694979
  },
  {
   "id": "TC",
@@ -419,7 +507,9 @@
    "TC",
    "Teraanga",
    "Residence Commons"
-  ]
+  ],
+  "lat": 45.387073,
+  "lng": -75.697109
  },
  {
   "id": "TB",
@@ -430,7 +520,9 @@
    "Tory Building",
    "Tory Room",
    "Tory Bldg"
-  ]
+  ],
+  "lat": 45.382757,
+  "lng": -75.698222
  },
  {
   "id": "VS",
@@ -439,7 +531,9 @@
   "aliases": [
    "VS",
    "Visualization and Simulation"
-  ]
+  ],
+  "lat": 45.380543,
+  "lng": -75.700268
  },
  {
   "id": "AR",
@@ -448,6 +542,8 @@
   "aliases": [
    "AR",
    "ARISE"
-  ]
+  ],
+  "lat": 45.381264,
+  "lng": -75.698085
  }
 ]

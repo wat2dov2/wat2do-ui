@@ -6,7 +6,9 @@
   "aliases": [
    "CL",
    "CL Annex"
-  ]
+  ],
+  "lat": 45.494213,
+  "lng": -73.579284
  },
  {
   "id": "EV",
@@ -17,7 +19,9 @@
    "1515 Ste-Catherine",
    "1515 Sainte-Catherine",
    "Engineering, Computer Science and Visual Arts Integrated Complex"
-  ]
+  ],
+  "lat": 45.495638,
+  "lng": -73.577983
  },
  {
   "id": "FB",
@@ -26,7 +30,9 @@
   "aliases": [
    "FB",
    "Faubourg Building"
-  ]
+  ],
+  "lat": 45.494644,
+  "lng": -73.577614
  },
  {
   "id": "FG",
@@ -35,7 +41,9 @@
   "aliases": [
    "FG",
    "Faubourg Ste-Catherine Building"
-  ]
+  ],
+  "lat": 45.49415,
+  "lng": -73.578355
  },
  {
   "id": "GM",
@@ -44,7 +52,9 @@
   "aliases": [
    "GM",
    "Guy-De Maisonneuve Building"
-  ]
+  ],
+  "lat": 45.495876,
+  "lng": -73.578763
  },
  {
   "id": "GN",
@@ -53,7 +63,9 @@
   "aliases": [
    "GN",
    "Grey Nuns Building"
-  ]
+  ],
+  "lat": 45.493614,
+  "lng": -73.576801
  },
  {
   "id": "H",
@@ -176,7 +188,9 @@
    "H97",
    "H98",
    "H99"
-  ]
+  ],
+  "lat": 45.497271,
+  "lng": -73.578918
  },
  {
   "id": "LB",
@@ -190,7 +204,9 @@
    "McConnell",
    "1400 De Maisonneuve",
    "J.W. McConnell Building"
-  ]
+  ],
+  "lat": 45.496759,
+  "lng": -73.577919
  },
  {
   "id": "LS",
@@ -200,7 +216,9 @@
    "LS",
    "Learning Square",
    "Learning Square (LS Building)"
-  ]
+  ],
+  "lat": 45.496349,
+  "lng": -73.57948
  },
  {
   "id": "MB",
@@ -212,7 +230,9 @@
    "John Molson",
    "1450 Guy",
    "John Molson Building"
-  ]
+  ],
+  "lat": 45.495249,
+  "lng": -73.579019
  },
  {
   "id": "VA",
@@ -225,7 +245,9 @@
    "1395 Blvd. René-Lévesque",
    "1395 boul. René-Lévesque",
    "Visual Arts Building"
-  ]
+  ],
+  "lat": 45.495752,
+  "lng": -73.573864
  },
  {
   "id": "ER",
@@ -234,7 +256,9 @@
   "aliases": [
    "ER",
    "ER Building"
-  ]
+  ],
+  "lat": 45.496392,
+  "lng": -73.580002
  },
  {
   "id": "P",
@@ -242,7 +266,9 @@
   "code": "P",
   "aliases": [
    "P Annex"
-  ]
+  ],
+  "lat": 45.496652,
+  "lng": -73.579183
  },
  {
   "id": "Q",
@@ -250,7 +276,9 @@
   "code": "Q",
   "aliases": [
    "Q Annex"
-  ]
+  ],
+  "lat": 45.496616,
+  "lng": -73.579112
  },
  {
   "id": "RR",
@@ -259,7 +287,9 @@
   "aliases": [
    "RR",
    "RR Annex"
-  ]
+  ],
+  "lat": 45.496708,
+  "lng": -73.579357
  },
  {
   "id": "T",
@@ -267,7 +297,9 @@
   "code": "T",
   "aliases": [
    "T Annex"
-  ]
+  ],
+  "lat": 45.496688,
+  "lng": -73.57926
  },
  {
   "id": "V",
@@ -277,7 +309,9 @@
    "2110 Mackay",
    "2110 Rue Mackay",
    "V Annex"
-  ]
+  ],
+  "lat": 45.49691,
+  "lng": -73.579899
  },
  {
   "id": "B",
@@ -287,7 +321,9 @@
    "B-Annex",
    "2160 Bishop",
    "B Annex"
-  ]
+  ],
+  "lat": 45.49782,
+  "lng": -73.579513
  },
  {
   "id": "MI",
@@ -297,6 +333,8 @@
    "MI",
    "2130 Bishop",
    "MI Annex"
-  ]
+  ],
+  "lat": 45.497723,
+  "lng": -73.579274
  }
 ]

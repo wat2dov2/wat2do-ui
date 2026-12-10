@@ -7,7 +7,9 @@
    "ARC",
    "325 Church",
    "Architecture Building"
-  ]
+  ],
+  "lat": 43.659328,
+  "lng": -79.377919
  },
  {
   "id": "CED",
@@ -17,7 +19,9 @@
    "CED",
    "Heaslip",
    "The Chang School of Continuing Education (Heaslip House)"
-  ]
+  ],
+  "lat": 43.657246,
+  "lng": -79.379635
  },
  {
   "id": "CIS",
@@ -26,7 +30,9 @@
   "aliases": [
    "CIS",
    "Creative Innovation Studio"
-  ]
+  ],
+  "lat": 43.656746,
+  "lng": -79.378852
  },
  {
   "id": "COP",
@@ -35,7 +41,9 @@
   "aliases": [
    "COP",
    "101 Gerrard Street East"
-  ]
+  ],
+  "lat": 43.659976,
+  "lng": -79.376745
  },
  {
   "id": "CUI",
@@ -44,7 +52,9 @@
   "aliases": [
    "CUI",
    "Centre for Urban Innovation"
-  ]
+  ],
+  "lat": 43.660016,
+  "lng": -79.379751
  },
  {
   "id": "DCC",
@@ -55,7 +65,9 @@
    "Daphne Cockwell",
    "288 Church",
    "Daphne Cockwell Health Sciences Complex"
-  ]
+  ],
+  "lat": 43.657034,
+  "lng": -79.377707
  },
  {
   "id": "ENG",
@@ -66,7 +78,9 @@
    "George Vari",
    "245 Church",
    "George Vari Engineering and Computing Centre"
-  ]
+  ],
+  "lat": 43.65758,
+  "lng": -79.377218
  },
  {
   "id": "EPH",
@@ -76,7 +90,9 @@
    "EPH",
    "87 Gerrard",
    "Eric Palin Hall"
-  ]
+  ],
+  "lat": 43.659624,
+  "lng": -79.377437
  },
  {
   "id": "HEI",
@@ -87,7 +103,9 @@
    "125 Bond",
    "Heidelberg",
    "School of Graphic Communications Management (Heidelberg Centre)"
-  ]
+  ],
+  "lat": 43.65756,
+  "lng": -79.378472
  },
  {
   "id": "ILC",
@@ -96,7 +114,9 @@
   "aliases": [
    "ILC",
    "International Living/ Learning Centre"
-  ]
+  ],
+  "lat": 43.658707,
+  "lng": -79.375769
  },
  {
   "id": "IMA",
@@ -107,7 +127,9 @@
    "Image Arts",
    "122 Bond",
    "School of Image Arts"
-  ]
+  ],
+  "lat": 43.657355,
+  "lng": -79.379117
  },
  {
   "id": "IMC",
@@ -117,7 +139,9 @@
    "IMC",
    "Image Centre",
    "The Image Centre"
-  ]
+  ],
+  "lat": 43.657697,
+  "lng": -79.379281
  },
  {
   "id": "JOR",
@@ -127,7 +151,9 @@
    "JOR",
    "Jorgenson",
    "Jorgenson Hall"
-  ]
+  ],
+  "lat": 43.65906,
+  "lng": -79.381018
  },
  {
   "id": "KHE",
@@ -137,7 +163,9 @@
    "KHE",
    "340 Church",
    "Kerr Hall East"
-  ]
+  ],
+  "lat": 43.658939,
+  "lng": -79.378498
  },
  {
   "id": "KHN",
@@ -146,7 +174,9 @@
   "aliases": [
    "KHN",
    "Kerr Hall North"
-  ]
+  ],
+  "lat": 43.659353,
+  "lng": -79.379589
  },
  {
   "id": "KHS",
@@ -155,7 +185,9 @@
   "aliases": [
    "KHS",
    "Kerr Hall South"
-  ]
+  ],
+  "lat": 43.658158,
+  "lng": -79.379075
  },
  {
   "id": "KHW",
@@ -165,7 +197,9 @@
    "KHW",
    "379 Victoria",
    "Kerr Hall West"
-  ]
+  ],
+  "lat": 43.658625,
+  "lng": -79.380133
  },
  {
   "id": "LIB",
@@ -174,7 +208,9 @@
   "aliases": [
    "LIB",
    "Library Building"
-  ]
+  ],
+  "lat": 43.657902,
+  "lng": -79.380566
  },
  {
   "id": "MON",
@@ -182,7 +218,9 @@
   "code": "MON",
   "aliases": [
    "Civil Engineering Building (Monetary Times)"
-  ]
+  ],
+  "lat": 43.659758,
+  "lng": -79.378129
  },
  {
   "id": "OAK",
@@ -194,7 +232,9 @@
    "Thomas Lounge",
    "63 Gould",
    "Oakham House"
-  ]
+  ],
+  "lat": 43.657918,
+  "lng": -79.3781
  },
  {
   "id": "OKF",
@@ -203,7 +243,9 @@
   "aliases": [
    "OKF",
    "O’Keefe House"
-  ]
+  ],
+  "lat": 43.657811,
+  "lng": -79.378682
  },
  {
   "id": "PIT",
@@ -212,7 +254,9 @@
   "aliases": [
    "Pitman",
    "Pitman Hall"
-  ]
+  ],
+  "lat": 43.659246,
+  "lng": -79.377095
  },
  {
   "id": "POD",
@@ -221,7 +265,9 @@
   "aliases": [
    "POD",
    "Podium"
-  ]
+  ],
+  "lat": 43.658507,
+  "lng": -79.380821
  },
  {
   "id": "PRO",
@@ -229,7 +275,9 @@
   "code": "PRO",
   "aliases": [
    "112 Bond Street"
-  ]
+  ],
+  "lat": 43.656861,
+  "lng": -79.378828
  },
  {
   "id": "RAC",
@@ -238,7 +286,9 @@
   "aliases": [
    "RAC",
    "Recreation and Athletics Centre"
-  ]
+  ],
+  "lat": 43.65842,
+  "lng": -79.379207
  },
  {
   "id": "RCC",
@@ -248,7 +298,9 @@
    "RCC",
    "80 Gould",
    "Rogers Communications Centre"
-  ]
+  ],
+  "lat": 43.658671,
+  "lng": -79.37713
  },
  {
   "id": "SBB",
@@ -258,7 +310,9 @@
    "SBB",
    "105 Bond",
    "South Bond Building"
-  ]
+  ],
+  "lat": 43.656855,
+  "lng": -79.378179
  },
  {
   "id": "SCC",
@@ -268,7 +322,9 @@
    "SCC",
    "55 Gould",
    "Student Campus Centre"
-  ]
+  ],
+  "lat": 43.65775,
+  "lng": -79.378244
  },
  {
   "id": "SHE",
@@ -278,7 +334,9 @@
    "SHE",
    "Sally Horsfall Eaton",
    "Sally Horsfall Eaton Centre for Studies in Community Health"
-  ]
+  ],
+  "lat": 43.659747,
+  "lng": -79.377105
  },
  {
   "id": "SID",
@@ -287,7 +345,9 @@
   "aliases": [
    "SID",
    "School of Interior Design"
-  ]
+  ],
+  "lat": 43.657466,
+  "lng": -79.377886
  },
  {
   "id": "SLC",
@@ -298,7 +358,9 @@
    "Student Learning Centre",
    "341 Yonge",
    "Sheldon & Tracy Levy Student Learning Centre"
-  ]
+  ],
+  "lat": 43.657809,
+  "lng": -79.381159
  },
  {
   "id": "TRS",
@@ -311,7 +373,9 @@
    "CPA Lounge",
    "55 Dundas",
    "Ted Rogers School of Management"
-  ]
+  ],
+  "lat": 43.655397,
+  "lng": -79.382713
  },
  {
   "id": "VIC",
@@ -321,7 +385,9 @@
    "VIC",
    "285 Victoria",
    "Victoria Building"
-  ]
+  ],
+  "lat": 43.656891,
+  "lng": -79.379479
  },
  {
   "id": "MAC",
@@ -332,6 +398,8 @@
    "Mattamy",
    "50 Carlton",
    "Mattamy Athletic Centre"
-  ]
+  ],
+  "lat": 43.6622,
+  "lng": -79.380302
  }
 ]

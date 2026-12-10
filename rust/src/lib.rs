@@ -6,6 +6,7 @@
 
 pub mod api;
 pub mod automate_logs;
+pub mod campus_buildings;
 pub mod claude;
 pub mod constants;
 pub mod controlbox;

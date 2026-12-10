@@ -5,7 +5,9 @@
   "code": null,
   "aliases": [
    "Alumni House"
-  ]
+  ],
+  "lat": 43.265175,
+  "lng": -79.923015
  },
  {
   "id": "alumni-memorial-hall",
@@ -14,7 +16,9 @@
   "aliases": [
    "Alumni Memorial Hall",
    "University Club"
-  ]
+  ],
+  "lat": 43.263989,
+  "lng": -79.919654
  },
  {
   "id": "ABB",
@@ -25,7 +29,9 @@
    "Arthur Bourns",
    "Arthur N. Bourns",
    "Bourns"
-  ]
+  ],
+  "lat": 43.260607,
+  "lng": -79.92181
  },
  {
   "id": "bates-residence-building",
@@ -33,13 +39,17 @@
   "code": null,
   "aliases": [
    "Bates Residence"
-  ]
+  ],
+  "lat": 43.263964,
+  "lng": -79.922624
  },
  {
   "id": "biology-greenhouse",
   "name": "Biology Greenhouse",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 43.262975,
+  "lng": -79.920696
  },
  {
   "id": "brandon-hall",
@@ -47,7 +57,9 @@
   "code": null,
   "aliases": [
    "Brandon Hall"
-  ]
+  ],
+  "lat": 43.265942,
+  "lng": -79.919838
  },
  {
   "id": "BSB",
@@ -57,7 +69,9 @@
    "BSB",
    "Burke Science",
    "Burkes Science"
-  ]
+  ],
+  "lat": 43.262036,
+  "lng": -79.920323
  },
  {
   "id": "CNH",
@@ -66,7 +80,9 @@
   "aliases": [
    "CNH",
    "Chester New"
-  ]
+  ],
+  "lat": 43.263902,
+  "lng": -79.918411
  },
  {
   "id": "commons-building",
@@ -74,7 +90,9 @@
   "code": null,
   "aliases": [
    "Commons Building"
-  ]
+  ],
+  "lat": 43.265551,
+  "lng": -79.919309
  },
  {
   "id": "CRL",
@@ -83,7 +101,9 @@
   "aliases": [
    "CRL",
    "Communications Research"
-  ]
+  ],
+  "lat": 43.259159,
+  "lng": -79.919366
  },
  {
   "id": "DBAC",
@@ -92,7 +112,9 @@
   "aliases": [
    "DBAC",
    "David Braley Athletic"
-  ]
+  ],
+  "lat": 43.265077,
+  "lng": -79.916353
  },
  {
   "id": "DSB",
@@ -101,7 +123,9 @@
   "aliases": [
    "DSB",
    "DeGroote School of Business"
-  ]
+  ],
+  "lat": 43.263975,
+  "lng": -79.916588
  },
  {
   "id": "e-t-clarke-centre",
@@ -109,7 +133,9 @@
   "code": null,
   "aliases": [
    "E.T. Clarke"
-  ]
+  ],
+  "lat": 43.261739,
+  "lng": -79.922079
  },
  {
   "id": "edwards-hall",
@@ -117,7 +143,9 @@
   "code": null,
   "aliases": [
    "Edwards Hall"
-  ]
+  ],
+  "lat": 43.264111,
+  "lng": -79.918979
  },
  {
   "id": "ETB",
@@ -126,7 +154,9 @@
   "aliases": [
    "ETB",
    "Engineering Technology Building"
-  ]
+  ],
+  "lat": 43.258485,
+  "lng": -79.920116
  },
  {
   "id": "GSB",
@@ -135,7 +165,9 @@
   "aliases": [
    "GSB",
    "General Sciences"
-  ]
+  ],
+  "lat": 43.262332,
+  "lng": -79.921185
  },
  {
   "id": "GH",
@@ -144,7 +176,9 @@
   "aliases": [
    "GH",
    "Gilmour Hall"
-  ]
+  ],
+  "lat": 43.263414,
+  "lng": -79.918205
  },
  {
   "id": "h-g-thode-library-of-science-and-engineering",
@@ -152,7 +186,9 @@
   "code": null,
   "aliases": [
    "Thode"
-  ]
+  ],
+  "lat": 43.261093,
+  "lng": -79.922584
  },
  {
   "id": "HH",
@@ -161,13 +197,17 @@
   "aliases": [
    "HH",
    "Hamilton Hall"
-  ]
+  ],
+  "lat": 43.263143,
+  "lng": -79.920196
  },
  {
   "id": "health-sciences-complex-parking-structure",
   "name": "Health Sciences Complex Parking Structure",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 43.258495,
+  "lng": -79.917112
  },
  {
   "id": "hedden-hall",
@@ -175,7 +215,9 @@
   "code": null,
   "aliases": [
    "Hedden Hall"
-  ]
+  ],
+  "lat": 43.266409,
+  "lng": -79.918322
  },
  {
   "id": "ITB",
@@ -184,7 +226,9 @@
   "aliases": [
    "ITB",
    "Information Technology Building"
-  ]
+  ],
+  "lat": 43.258821,
+  "lng": -79.920941
  },
  {
   "id": "IAHS",
@@ -193,7 +237,9 @@
   "aliases": [
    "IAHS",
    "Institute for Applied Health Sciences"
-  ]
+  ],
+  "lat": 43.259665,
+  "lng": -79.920597
  },
  {
   "id": "IWC",
@@ -202,7 +248,9 @@
   "aliases": [
    "IWC",
    "Ivor Wynne"
-  ]
+  ],
+  "lat": 43.2656,
+  "lng": -79.915135
  },
  {
   "id": "JHE",
@@ -211,7 +259,9 @@
   "aliases": [
    "JHE",
    "John Hodgins"
-  ]
+  ],
+  "lat": 43.260751,
+  "lng": -79.920458
  },
  {
   "id": "KTH",
@@ -220,7 +270,9 @@
   "aliases": [
    "KTH",
    "Kenneth Taylor"
-  ]
+  ],
+  "lat": 43.264038,
+  "lng": -79.917013
  },
  {
   "id": "LRW",
@@ -230,7 +282,9 @@
    "LRW",
    "L.R. Wilson",
    "LR Wilson"
-  ]
+  ],
+  "lat": 43.261894,
+  "lng": -79.91671
  },
  {
   "id": "les-prince-hall",
@@ -238,7 +292,9 @@
   "code": null,
   "aliases": [
    "Les Prince"
-  ]
+  ],
+  "lat": 43.267449,
+  "lng": -79.917061
  },
  {
   "id": "LSB",
@@ -247,7 +303,9 @@
   "aliases": [
    "LSB",
    "Life Sciences Building"
-  ]
+  ],
+  "lat": 43.261032,
+  "lng": -79.91788
  },
  {
   "id": "mary-e-keyes-residence",
@@ -255,7 +313,9 @@
   "code": null,
   "aliases": [
    "Mary Keyes"
-  ]
+  ],
+  "lat": 43.262631,
+  "lng": -79.922793
  },
  {
   "id": "matthews-hall",
@@ -263,7 +323,9 @@
   "code": null,
   "aliases": [
    "Matthews Hall"
-  ]
+  ],
+  "lat": 43.262853,
+  "lng": -79.922198
  },
  {
   "id": "mckay-hall",
@@ -271,7 +333,9 @@
   "code": null,
   "aliases": [
    "McKay Hall"
-  ]
+  ],
+  "lat": 43.265127,
+  "lng": -79.919015
  },
  {
   "id": "MDC",
@@ -280,7 +344,9 @@
   "aliases": [
    "MDC",
    "Divinity College"
-  ]
+  ],
+  "lat": 43.261846,
+  "lng": -79.91813
  },
  {
   "id": "MUSC",
@@ -289,7 +355,9 @@
   "aliases": [
    "MUSC",
    "Student Centre"
-  ]
+  ],
+  "lat": 43.263441,
+  "lng": -79.91763
  },
  {
   "id": "MDCL",
@@ -298,7 +366,9 @@
   "aliases": [
    "MDCL",
    "Michael DeGroote Centre"
-  ]
+  ],
+  "lat": 43.261063,
+  "lng": -79.916848
  },
  {
   "id": "MML",
@@ -310,7 +380,9 @@
    "Mills Memorial",
    "Museum of Art",
    "Alvin A. Lee"
-  ]
+  ],
+  "lat": 43.26278,
+  "lng": -79.91765
  },
  {
   "id": "moulton-hall",
@@ -318,7 +390,9 @@
   "code": null,
   "aliases": [
    "Moulton Hall"
-  ]
+  ],
+  "lat": 43.26337,
+  "lng": -79.922194
  },
  {
   "id": "nuclear-reactor",
@@ -326,7 +400,9 @@
   "code": null,
   "aliases": [
    "Nuclear Reactor"
-  ]
+  ],
+  "lat": 43.261187,
+  "lng": -79.921488
  },
  {
   "id": "NRB",
@@ -335,7 +411,9 @@
   "aliases": [
    "NRB",
    "Nuclear Research Building"
-  ]
+  ],
+  "lat": 43.261458,
+  "lng": -79.921211
  },
  {
   "id": "PGCLL",
@@ -346,7 +424,9 @@
    "Peter George",
    "PG",
    "PGCL"
-  ]
+  ],
+  "lat": 43.265513,
+  "lng": -79.918124
  },
  {
   "id": "preliminary-laboratory",
@@ -354,7 +434,9 @@
   "code": null,
   "aliases": [
    "T13"
-  ]
+  ],
+  "lat": 43.258636,
+  "lng": -79.91953
  },
  {
   "id": "PC",
@@ -363,7 +445,9 @@
   "aliases": [
    "PC",
    "Psychology Building"
-  ]
+  ],
+  "lat": 43.25967,
+  "lng": -79.919558
  },
  {
   "id": "refectory",
@@ -375,19 +459,25 @@
    "Bridges Café",
    "The Phoenix",
    "Refectory"
-  ]
+  ],
+  "lat": 43.262882,
+  "lng": -79.921183
  },
  {
   "id": "tandem-accelerator-building",
   "name": "Tandem Accelerator Building",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 43.262045,
+  "lng": -79.921176
  },
  {
   "id": "temporary-lecture-theatre",
   "name": "Temporary Lecture Theatre",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 43.261407,
+  "lng": -79.917768
  },
  {
   "id": "TSH",
@@ -397,7 +487,9 @@
    "TSH",
    "Fitzhenry",
    "Togo Salmon"
-  ]
+  ],
+  "lat": 43.26431,
+  "lng": -79.917706
  },
  {
   "id": "UH",
@@ -406,7 +498,9 @@
   "aliases": [
    "UH",
    "University Hall"
-  ]
+  ],
+  "lat": 43.263494,
+  "lng": -79.919065
  },
  {
   "id": "wallingford-hall",
@@ -414,7 +508,9 @@
   "code": null,
   "aliases": [
    "Wallingford Hall"
-  ]
+  ],
+  "lat": 43.263036,
+  "lng": -79.921652
  },
  {
   "id": "whidden-hall",
@@ -422,7 +518,9 @@
   "code": null,
   "aliases": [
    "Whidden Hall"
-  ]
+  ],
+  "lat": 43.265044,
+  "lng": -79.919586
  },
  {
   "id": "woodstock-hall",
@@ -430,7 +528,9 @@
   "code": null,
   "aliases": [
    "Woodstock Hall"
-  ]
+  ],
+  "lat": 43.265966,
+  "lng": -79.919057
  },
  {
   "id": "HSC",
@@ -440,6 +540,8 @@
    "HSC",
    "Health Sciences Centre",
    "MUMC"
-  ]
+  ],
+  "lat": 43.259627,
+  "lng": -79.917573
  }
 ]

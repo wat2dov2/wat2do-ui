@@ -6,7 +6,9 @@
   "aliases": [
    "INQ",
    "Institut nordique du Québec"
-  ]
+  ],
+  "lat": 46.77878,
+  "lng": -71.280001
  },
  {
   "id": "EGR",
@@ -15,7 +17,9 @@
   "aliases": [
    "EGR",
    "Maison Eugène-Roberge"
-  ]
+  ],
+  "lat": 46.78042,
+  "lng": -71.271778
  },
  {
   "id": "MRS",
@@ -24,7 +28,9 @@
   "aliases": [
    "MRS",
    "Maison Marie-Sirois"
-  ]
+  ],
+  "lat": 46.779874,
+  "lng": -71.271092
  },
  {
   "id": "ABP",
@@ -34,7 +40,9 @@
    "ABP",
    "Abitibi-Price",
    "Pavillon Abitibi-Price"
-  ]
+  ],
+  "lat": 46.78041,
+  "lng": -71.279601
  },
  {
   "id": "PLT",
@@ -44,7 +52,9 @@
    "PLT",
    "Pouliot",
    "Pavillon Adrien-Pouliot"
-  ]
+  ],
+  "lat": 46.778749,
+  "lng": -71.274924
  },
  {
   "id": "LCT",
@@ -54,7 +64,9 @@
    "LCT",
    "Pavillon Agathe-Lacerte",
    "Agathe Lacerte"
-  ]
+  ],
+  "lat": 46.776236,
+  "lng": -71.27461
  },
  {
   "id": "VCH",
@@ -64,7 +76,9 @@
    "VCH",
    "Vachon",
    "Pavillon Alexandre-Vachon"
-  ]
+  ],
+  "lat": 46.780344,
+  "lng": -71.276802
  },
  {
   "id": "ADJ",
@@ -81,7 +95,9 @@
    "Pavillon Desjardins",
    "Alphonse Desjardins",
    "Le Cercle"
-  ]
+  ],
+  "lat": 46.778907,
+  "lng": -71.269781
  },
  {
   "id": "DKN",
@@ -93,7 +109,9 @@
    "de Koninck",
    "Pavillon Charles-De Koninck",
    "DNK"
-  ]
+  ],
+  "lat": 46.781193,
+  "lng": -71.27492
  },
  {
   "id": "CHM",
@@ -102,7 +120,9 @@
   "aliases": [
    "CHM",
    "Pavillon Charles-Eugène-Marchand"
-  ]
+  ],
+  "lat": 46.77959,
+  "lng": -71.278419
  },
  {
   "id": "PEPS",
@@ -111,7 +131,9 @@
   "aliases": [
    "PEPS",
    "Pavillon de l’Éducation physique et des sports"
-  ]
+  ],
+  "lat": 46.784741,
+  "lng": -71.27762
  },
  {
   "id": "MDE",
@@ -120,7 +142,9 @@
   "aliases": [
    "MDE",
    "Pavillon de la Médecine dentaire"
-  ]
+  ],
+  "lat": 46.780776,
+  "lng": -71.281927
  },
  {
   "id": "PSA",
@@ -129,7 +153,9 @@
   "aliases": [
    "PSA",
    "Pavillon des Services"
-  ]
+  ],
+  "lat": 46.776188,
+  "lng": -71.27942
  },
  {
   "id": "EVT",
@@ -139,7 +165,9 @@
    "EVT",
    "Envirotron",
    "Pavillon Envirotron"
-  ]
+  ],
+  "lat": 46.775374,
+  "lng": -71.281119
  },
  {
   "id": "FAS",
@@ -148,7 +176,9 @@
   "aliases": [
    "FAS",
    "Pavillon Félix-Antoine-Savard"
-  ]
+  ],
+  "lat": 46.781022,
+  "lng": -71.272658
  },
  {
   "id": "VND",
@@ -159,7 +189,9 @@
    "Exocytose",
    "Vandry",
    "Pavillon Ferdinand-Vandry"
-  ]
+  ],
+  "lat": 46.778484,
+  "lng": -71.278064
  },
  {
   "id": "GHK",
@@ -169,7 +201,9 @@
    "GHK",
    "Kruger",
    "Pavillon Gene-H. Kruger"
-  ]
+  ],
+  "lat": 46.779689,
+  "lng": -71.280789
  },
  {
   "id": "DES",
@@ -178,7 +212,9 @@
   "aliases": [
    "DES",
    "Pavillon J.-A.-DeSève"
-  ]
+  ],
+  "lat": 46.782304,
+  "lng": -71.274067
  },
  {
   "id": "BNF",
@@ -188,7 +224,9 @@
    "BNF",
    "Bonenfant",
    "Pavillon Jean-Charles-Bonenfant"
-  ]
+  ],
+  "lat": 46.780265,
+  "lng": -71.273789
  },
  {
   "id": "CSL",
@@ -198,7 +236,9 @@
    "CSL",
    "Casault",
    "Pavillon Louis-Jacques-Casault"
-  ]
+  ],
+  "lat": 46.78281,
+  "lng": -71.270344
  },
  {
   "id": "POL",
@@ -208,7 +248,9 @@
    "POL",
    "Pollack",
    "Pavillon Maurice-Pollack"
-  ]
+  ],
+  "lat": 46.77914,
+  "lng": -71.26922
  },
  {
   "id": "PAP",
@@ -218,7 +260,9 @@
    "PAP",
    "Palasis-Prince",
    "Pavillon Palasis-Prince"
-  ]
+  ],
+  "lat": 46.78319,
+  "lng": -71.274502
  },
  {
   "id": "CMT",
@@ -228,7 +272,9 @@
    "CMT",
    "Comtois",
    "Pavillon Paul-Comtois"
-  ]
+  ],
+  "lat": 46.776494,
+  "lng": -71.276799
  },
  {
   "id": "PBM",
@@ -238,7 +284,9 @@
    "PBM",
    "Pavillon H.-Biermans-L.-Moraud",
    "Moraud"
-  ]
+  ],
+  "lat": 46.7797,
+  "lng": -71.268104
  },
  {
   "id": "PRN",
@@ -248,7 +296,9 @@
    "PRN",
    "Pavillon Alphonse-Marie-Parent",
    "Marie-Parent"
-  ]
+  ],
+  "lat": 46.780377,
+  "lng": -71.267001
  },
  {
   "id": "LEM",
@@ -257,7 +307,9 @@
   "aliases": [
    "LEM",
    "Pavillon Ernest-Lemieux"
-  ]
+  ],
+  "lat": 46.778453,
+  "lng": -71.268635
  },
  {
   "id": "SSI",
@@ -268,7 +320,9 @@
    "Stade TELUS",
    "Stade Telus",
    "Stade TELUS-Université Laval"
-  ]
+  ],
+  "lat": 46.783105,
+  "lng": -71.280794
  },
  {
   "id": "LAU",
@@ -278,7 +332,9 @@
    "LAU",
    "Laurentienne",
    "Pavillon La Laurentienne"
-  ]
+  ],
+  "lat": 46.782657,
+  "lng": -71.273516
  },
  {
   "id": "COP",
@@ -287,6 +343,8 @@
   "aliases": [
    "COP",
    "Pavillon d’Optique-photonique"
-  ]
+  ],
+  "lat": 46.781314,
+  "lng": -71.277848
  }
 ]

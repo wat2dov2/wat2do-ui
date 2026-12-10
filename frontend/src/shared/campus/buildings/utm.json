@@ -7,7 +7,9 @@
    "CC",
    "CCT",
    "Communication, Culture, and Technology Building"
-  ]
+  ],
+  "lat": 43.549768,
+  "lng": -79.663087
  },
  {
   "id": "DH",
@@ -17,7 +19,9 @@
    "DH",
    "Deerfield",
    "Deerfield Hall"
-  ]
+  ],
+  "lat": 43.550422,
+  "lng": -79.666315
  },
  {
   "id": "DW",
@@ -26,7 +30,9 @@
   "aliases": [
    "DW",
    "Erindale Studio Theatre"
-  ]
+  ],
+  "lat": 43.549936,
+  "lng": -79.666314
  },
  {
   "id": "crime-scene-house",
@@ -35,7 +41,9 @@
   "aliases": [
    "Crime Scene House",
    "Forensic Crime Scene House"
-  ]
+  ],
+  "lat": 43.552958,
+  "lng": -79.66554
  },
  {
   "id": "innovation-complex",
@@ -43,7 +51,9 @@
   "code": null,
   "aliases": [
    "Innovation Complex"
-  ]
+  ],
+  "lat": 43.548457,
+  "lng": -79.662912
  },
  {
   "id": "IB",
@@ -52,7 +62,9 @@
   "aliases": [
    "IB",
    "Instructional Centre"
-  ]
+  ],
+  "lat": 43.551502,
+  "lng": -79.6639
  },
  {
   "id": "KN",
@@ -62,7 +74,9 @@
    "KN",
    "Kaneff",
    "Kaneff Centre"
-  ]
+  ],
+  "lat": 43.548269,
+  "lng": -79.66324
  },
  {
   "id": "MN",
@@ -72,7 +86,9 @@
    "MN",
    "Maanjiwe",
    "Maanjiwe nendamowinan"
-  ]
+  ],
+  "lat": 43.55103,
+  "lng": -79.665898
  },
  {
   "id": "new-science-building",
@@ -81,7 +97,9 @@
   "aliases": [
    "Science Building",
    "New science building"
-  ]
+  ],
+  "lat": 43.549027,
+  "lng": -79.661019
  },
  {
   "id": "paleomagnetism-lab",
@@ -89,7 +107,9 @@
   "code": null,
   "aliases": [
    "Paleomagnetism Lab"
-  ]
+  ],
+  "lat": 43.553801,
+  "lng": -79.665805
  },
  {
   "id": "BG",
@@ -98,7 +118,9 @@
   "aliases": [
    "BG",
    "Research Greenhouse"
-  ]
+  ],
+  "lat": 43.550846,
+  "lng": -79.662019
  },
  {
   "id": "HB",
@@ -109,7 +131,9 @@
    "Terrence Donnelly",
    "Health Sciences Complex",
    "Terrence Donnelly Health Sciences Complex"
-  ]
+  ],
+  "lat": 43.549591,
+  "lng": -79.661976
  },
  {
   "id": "DV",
@@ -121,7 +145,9 @@
    "Davis",
    "Spigel",
    "William G. Davis Building"
-  ]
+  ],
+  "lat": 43.548466,
+  "lng": -79.662053
  },
  {
   "id": "AX",
@@ -130,7 +156,9 @@
   "aliases": [
    "AX",
    "Academic Annex"
-  ]
+  ],
+  "lat": 43.548228,
+  "lng": -79.664421
  },
  {
   "id": "WC",
@@ -139,7 +167,9 @@
   "aliases": [
    "WC",
    "Alumni House"
-  ]
+  ],
+  "lat": 43.54471,
+  "lng": -79.660362
  },
  {
   "id": "HM",
@@ -150,7 +180,9 @@
    "Hazel McCallion",
    "HMALC",
    "Hazel McCallion Academic Learning Centre"
-  ]
+  ],
+  "lat": 43.550817,
+  "lng": -79.662862
  },
  {
   "id": "RA",
@@ -160,7 +192,9 @@
    "RA",
    "RAWC",
    "Recreation, Athletics and Wellness Centre (RAWC)"
-  ]
+  ],
+  "lat": 43.547966,
+  "lng": -79.660966
  },
  {
   "id": "XR",
@@ -172,7 +206,9 @@
    "Student Center",
    "Blind Duck",
    "Student Centre"
-  ]
+  ],
+  "lat": 43.548828,
+  "lng": -79.664006
  },
  {
   "id": "lislehurst",
@@ -181,7 +217,9 @@
   "aliases": [
    "Lislehurst",
    "The Principal's Residence: Lislehurst"
-  ]
+  ],
+  "lat": 43.55468,
+  "lng": -79.668747
  },
  {
   "id": "erindale-hall",
@@ -190,7 +228,9 @@
   "aliases": [
    "Erindale Hall",
    "Erindale Hall Residence"
-  ]
+  ],
+  "lat": 43.549554,
+  "lng": -79.665571
  },
  {
   "id": "oscar-peterson-hall",
@@ -199,7 +239,9 @@
   "aliases": [
    "Oscar Peterson",
    "Oscar Peterson Hall"
-  ]
+  ],
+  "lat": 43.548687,
+  "lng": -79.665777
  },
  {
   "id": "roy-ivor-hall",
@@ -209,7 +251,9 @@
    "Roy Ivor",
    "Roy Ivor Hall Residence",
    "Roy Ivor Hall"
-  ]
+  ],
+  "lat": 43.548093,
+  "lng": -79.666967
  },
  {
   "id": "GF",
@@ -218,6 +262,8 @@
   "aliases": [
    "GF",
    "Grounds Building"
-  ]
+  ],
+  "lat": 43.553542,
+  "lng": -79.665493
  }
 ]

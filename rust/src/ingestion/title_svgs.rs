@@ -34,9 +34,9 @@ use crate::api::events::store::{featured_events, still_on_at};
 use crate::claude::{self, Agent, Limited};
 use crate::controlbox::INGESTION;
 use crate::images::fetch_image;
-use crate::ingestion::prompt::title_svg_rules;
 use crate::instagram_publishing::audit::quality_environment;
 use crate::launch_agents::{atomic_write, claude_code_path};
+use crate::prompts;
 use crate::revalidation::revalidate_schools;
 
 /// The worker's status in the ingestion state folder, which the maintenance
@@ -563,6 +563,13 @@ async fn draw_once(event: &Waiting, feedback: Option<&str>) -> Result<Drawn> {
         return Ok(Drawn::Rejected(problem));
     }
     Ok(Drawn::Svg(svg.to_owned()))
+}
+
+/// How to draw an event's `title_svg` from its poster, read as it is now.
+fn title_svg_rules() -> Result<String> {
+    Ok(prompts::read("ingestion/title_svg_rules.md")?
+        .trim_end()
+        .to_owned())
 }
 
 fn prompt(file: &str, title: &str, feedback: Option<&str>) -> Result<String> {

@@ -5,7 +5,9 @@
   "code": null,
   "aliases": [
    "Central Services"
-  ]
+  ],
+  "lat": 44.636368,
+  "lng": -63.587856
  },
  {
   "id": "chemistry",
@@ -13,7 +15,9 @@
   "code": null,
   "aliases": [
    "Chemistry"
-  ]
+  ],
+  "lat": 44.63689,
+  "lng": -63.592135
  },
  {
   "id": "arts-centre",
@@ -22,7 +26,9 @@
   "aliases": [
    "Arts Centre",
    "Dalhousie Arts Centre"
-  ]
+  ],
+  "lat": 44.637909,
+  "lng": -63.588558
  },
  {
   "id": "goldberg",
@@ -33,7 +39,9 @@
    "Slonim Room",
    "Goldberg Computer Science Building",
    "Goldberg"
-  ]
+  ],
+  "lat": 44.63742,
+  "lng": -63.587198
  },
  {
   "id": "howe-hall",
@@ -41,7 +49,9 @@
   "code": null,
   "aliases": [
    "Howe Hall"
-  ]
+  ],
+  "lat": 44.63848,
+  "lng": -63.591149
  },
  {
   "id": "rowe",
@@ -51,7 +61,9 @@
    "Rowe",
    "Kenneth C. Rowe Management Building",
    "Management Building"
-  ]
+  ],
+  "lat": 44.637085,
+  "lng": -63.588206
  },
  {
   "id": "killam",
@@ -60,7 +72,9 @@
   "aliases": [
    "Killam",
    "Killam Library"
-  ]
+  ],
+  "lat": 44.637411,
+  "lng": -63.591057
  },
  {
   "id": "lemarchant-place",
@@ -68,7 +82,9 @@
   "code": null,
   "aliases": [
    "LeMarchant Place"
-  ]
+  ],
+  "lat": 44.636057,
+  "lng": -63.589884
  },
  {
   "id": "macdonald",
@@ -76,7 +92,9 @@
   "code": null,
   "aliases": [
    "Macdonald Building"
-  ]
+  ],
+  "lat": 44.63666,
+  "lng": -63.592567
  },
  {
   "id": "marion-mccain",
@@ -92,7 +110,9 @@
    "McCain Arts",
    "McCain room",
    "McCain Building"
-  ]
+  ],
+  "lat": 44.637631,
+  "lng": -63.589656
  },
  {
   "id": "mona-campbell",
@@ -101,7 +121,9 @@
   "aliases": [
    "Mona Campbell",
    "Mona Campbell Building"
-  ]
+  ],
+  "lat": 44.638925,
+  "lng": -63.590508
  },
  {
   "id": "risley-hall",
@@ -110,7 +132,9 @@
   "aliases": [
    "Risley",
    "Risley Hall"
-  ]
+  ],
+  "lat": 44.636218,
+  "lng": -63.588929
  },
  {
   "id": "dunn",
@@ -119,7 +143,9 @@
   "aliases": [
    "Dunn",
    "Sir James Dunn Building"
-  ]
+  ],
+  "lat": 44.63783,
+  "lng": -63.593478
  },
  {
   "id": "steele",
@@ -128,7 +154,9 @@
   "aliases": [
    "Steele Ocean Sciences Building",
    "Steele Ocean Sciences"
-  ]
+  ],
+  "lat": 44.635751,
+  "lng": -63.594946
  },
  {
   "id": "studley-gym",
@@ -136,7 +164,9 @@
   "code": null,
   "aliases": [
    "Studley Gym"
-  ]
+  ],
+  "lat": 44.63632,
+  "lng": -63.590611
  },
  {
   "id": "weldon",
@@ -146,7 +176,9 @@
    "Weldon",
    "Weldon Law Building & Law Library",
    "Weldon Law"
-  ]
+  ],
+  "lat": 44.638221,
+  "lng": -63.58763
  },
  {
   "id": "chase",
@@ -155,7 +187,9 @@
   "aliases": [
    "Chase",
    "Chase Building"
-  ]
+  ],
+  "lat": 44.637057,
+  "lng": -63.593236
  },
  {
   "id": "dalplex",
@@ -163,7 +197,9 @@
   "code": null,
   "aliases": [
    "Dalplex"
-  ]
+  ],
+  "lat": 44.63402,
+  "lng": -63.59127
  },
  {
   "id": "lsc",
@@ -172,7 +208,9 @@
   "aliases": [
    "LSC",
    "Life Sciences Centre"
-  ]
+  ],
+  "lat": 44.636274,
+  "lng": -63.594193
  },
  {
   "id": "SUB",
@@ -186,7 +224,9 @@
    "Abstract Café",
    "Student Union Building (SUB)",
    "DSU Building"
-  ]
+  ],
+  "lat": 44.636759,
+  "lng": -63.589166
  },
  {
   "id": "ae-cameron",
@@ -195,7 +235,9 @@
   "aliases": [
    "A.E. Cameron Building (P Building)",
    "A.E. Cameron"
-  ]
+  ],
+  "lat": 44.643088,
+  "lng": -63.573715
  },
  {
   "id": "bernard-cain",
@@ -204,7 +246,9 @@
   "aliases": [
    "Bernard Cain Building (Q Building)",
    "Bernard Cain"
-  ]
+  ],
+  "lat": 44.642287,
+  "lng": -63.57392
  },
  {
   "id": "building-c",
@@ -212,7 +256,9 @@
   "code": null,
   "aliases": [
    "C and C1 Building"
-  ]
+  ],
+  "lat": 44.641918,
+  "lng": -63.573463
  },
  {
   "id": "building-f",
@@ -220,7 +266,9 @@
   "code": null,
   "aliases": [
    "Chemical Engineering Building"
-  ]
+  ],
+  "lat": 44.643047,
+  "lng": -63.573927
  },
  {
   "id": "emera-idea",
@@ -231,7 +279,9 @@
    "IDEA Building",
    "Emera Idea Building",
    "Emera Idea"
-  ]
+  ],
+  "lat": 44.641829,
+  "lng": -63.573733
  },
  {
   "id": "gerard-hall",
@@ -239,7 +289,9 @@
   "code": null,
   "aliases": [
    "Gerard Hall"
-  ]
+  ],
+  "lat": 44.641425,
+  "lng": -63.574033
  },
  {
   "id": "gh-murray",
@@ -248,7 +300,9 @@
   "aliases": [
    "G.H. Murray Building (G Building)",
    "G.H. Murray"
-  ]
+  ],
+  "lat": 44.64282,
+  "lng": -63.574454
  },
  {
   "id": "hart-house",
@@ -257,7 +311,9 @@
   "aliases": [
    "Hart House (K Building)",
    "Hart House"
-  ]
+  ],
+  "lat": 44.642452,
+  "lng": -63.571862
  },
  {
   "id": "ira-mcnab",
@@ -266,7 +322,9 @@
   "aliases": [
    "Ira McNab Building (A)",
    "Ira McNab"
-  ]
+  ],
+  "lat": 44.642452,
+  "lng": -63.572915
  },
  {
   "id": "moren-house",
@@ -275,7 +333,9 @@
   "aliases": [
    "Moren House (L Building)",
    "Moren House"
-  ]
+  ],
+  "lat": 44.642303,
+  "lng": -63.571782
  },
  {
   "id": "building-n",
@@ -283,7 +343,9 @@
   "code": null,
   "aliases": [
    "the N Building"
-  ]
+  ],
+  "lat": 44.642479,
+  "lng": -63.574026
  },
  {
   "id": "obrien-hall",
@@ -292,7 +354,9 @@
   "aliases": [
    "O'Brien Hall (M Building)",
    "O'Brien Hall"
-  ]
+  ],
+  "lat": 44.641906,
+  "lng": -63.571765
  },
  {
   "id": "medjuck",
@@ -301,7 +365,9 @@
   "aliases": [
    "Medjuck",
    "Ralph M. Medjuck Building (H Building)"
-  ]
+  ],
+  "lat": 44.643209,
+  "lng": -63.574531
  },
  {
   "id": "design-building",
@@ -310,7 +376,9 @@
   "aliases": [
    "Richard Murray Design Building",
    "Design Building"
-  ]
+  ],
+  "lat": 44.641598,
+  "lng": -63.572917
  },
  {
   "id": "sexton-house",
@@ -319,7 +387,9 @@
   "aliases": [
    "Sexton House (E Building)",
    "Sexton House"
-  ]
+  ],
+  "lat": 44.642866,
+  "lng": -63.573429
  },
  {
   "id": "sexton-gym",
@@ -329,7 +399,9 @@
    "Sexton Gym",
    "Sexton Memorial Gymnasium (J Building)",
    "Sexton Memorial Gymnasium"
-  ]
+  ],
+  "lat": 44.64255,
+  "lng": -63.572267
  },
  {
   "id": "burbidge",
@@ -338,7 +410,9 @@
   "aliases": [
    "Burbidge",
    "Burbidge Building"
-  ]
+  ],
+  "lat": 44.639377,
+  "lng": -63.585305
  },
  {
   "id": "clinical-research",
@@ -346,7 +420,9 @@
   "code": null,
   "aliases": [
    "Clinical Research Centre"
-  ]
+  ],
+  "lat": 44.639062,
+  "lng": -63.583673
  },
  {
   "id": "cheb",
@@ -356,7 +432,9 @@
    "CHEB",
    "Collaborative Health Education Building",
    "Collaborative Health Education"
-  ]
+  ],
+  "lat": 44.639329,
+  "lng": -63.582913
  },
  {
   "id": "forrest",
@@ -365,7 +443,9 @@
   "aliases": [
    "Forrest Building",
    "Forrest"
-  ]
+  ],
+  "lat": 44.638956,
+  "lng": -63.584911
  },
  {
   "id": "lsri",
@@ -373,7 +453,9 @@
   "code": null,
   "aliases": [
    "Life Sciences Research Institute"
-  ]
+  ],
+  "lat": 44.639786,
+  "lng": -63.58318
  },
  {
   "id": "tupper",
@@ -383,7 +465,9 @@
    "Tupper",
    "Kellogg",
    "Tupper Building & Kellogg Library"
-  ]
+  ],
+  "lat": 44.639662,
+  "lng": -63.584137
  },
  {
   "id": "dentistry",
@@ -392,6 +476,8 @@
   "aliases": [
    "Dentistry Building",
    "Dentistry"
-  ]
+  ],
+  "lat": 44.638755,
+  "lng": -63.585501
  }
 ]

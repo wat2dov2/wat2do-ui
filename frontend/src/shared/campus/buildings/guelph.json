@@ -6,7 +6,9 @@
   "aliases": [
    "MINS",
    "Macdonald Institute"
-  ]
+  ],
+  "lat": 43.534395,
+  "lng": -80.232188
  },
  {
   "id": "MAC",
@@ -14,7 +16,9 @@
   "code": "MAC",
   "aliases": [
    "Macdonald Hall"
-  ]
+  ],
+  "lat": 43.534198,
+  "lng": -80.231058
  },
  {
   "id": "WATS",
@@ -23,7 +27,9 @@
   "aliases": [
    "WATS",
    "Watson Hall"
-  ]
+  ],
+  "lat": 43.535568,
+  "lng": -80.231076
  },
  {
   "id": "PRES",
@@ -31,7 +37,9 @@
   "code": "PRES",
   "aliases": [
    "President’s Residence"
-  ]
+  ],
+  "lat": 43.534298,
+  "lng": -80.229958
  },
  {
   "id": "CRLM",
@@ -41,7 +49,9 @@
    "CRLM",
    "Creelman",
    "Creelman Hall"
-  ]
+  ],
+  "lat": 43.533924,
+  "lng": -80.229431
  },
  {
   "id": "MILL",
@@ -50,7 +60,9 @@
   "aliases": [
    "MILL",
    "Mills Hall"
-  ]
+  ],
+  "lat": 43.533253,
+  "lng": -80.230446
  },
  {
   "id": "WMEM",
@@ -59,7 +71,9 @@
   "aliases": [
    "WMEM",
    "War Memorial Hall"
-  ]
+  ],
+  "lat": 43.532585,
+  "lng": -80.231364
  },
  {
   "id": "DREW",
@@ -68,7 +82,9 @@
   "aliases": [
    "DREW",
    "Drew Hall"
-  ]
+  ],
+  "lat": 43.533622,
+  "lng": -80.228784
  },
  {
   "id": "JH",
@@ -77,7 +93,9 @@
   "aliases": [
    "JH",
    "Johnston Hall"
-  ]
+  ],
+  "lat": 43.533116,
+  "lng": -80.22841
  },
  {
   "id": "CAF",
@@ -85,7 +103,9 @@
   "code": "CAF",
   "aliases": [
    "Central Animal Facility"
-  ]
+  ],
+  "lat": 43.528919,
+  "lng": -80.232808
  },
  {
   "id": "BWH",
@@ -94,7 +114,9 @@
   "aliases": [
    "BWH",
    "Blackwood Hall"
-  ]
+  ],
+  "lat": 43.532949,
+  "lng": -80.227075
  },
  {
   "id": "DH",
@@ -103,7 +125,9 @@
   "aliases": [
    "DH",
    "Day Hall"
-  ]
+  ],
+  "lat": 43.531897,
+  "lng": -80.226873
  },
  {
   "id": "RICH",
@@ -112,7 +136,9 @@
   "aliases": [
    "RICH",
    "Richards Building"
-  ]
+  ],
+  "lat": 43.531434,
+  "lng": -80.225283
  },
  {
   "id": "ZAV",
@@ -122,7 +148,9 @@
    "ZAV",
    "Zavitz",
    "Zavitz Hall"
-  ]
+  ],
+  "lat": 43.531016,
+  "lng": -80.227256
  },
  {
   "id": "RAIT",
@@ -131,7 +159,9 @@
   "aliases": [
    "RAIT",
    "Raithby House"
-  ]
+  ],
+  "lat": 43.531403,
+  "lng": -80.226551
  },
  {
   "id": "MACS",
@@ -141,7 +171,9 @@
    "MACS",
    "Macdonald Stewart",
    "Macdonald Stewart Hall"
-  ]
+  ],
+  "lat": 43.534319,
+  "lng": -80.23272
  },
  {
   "id": "MASS",
@@ -149,7 +181,9 @@
   "code": "MASS",
   "aliases": [
    "Massey Hall"
-  ]
+  ],
+  "lat": 43.531812,
+  "lng": -80.228468
  },
  {
   "id": "MCLN",
@@ -159,7 +193,9 @@
    "MCLN",
    "MacLachlan",
    "J. D. MacLachlan Building"
-  ]
+  ],
+  "lat": 43.531217,
+  "lng": -80.228656
  },
  {
   "id": "REYN",
@@ -168,7 +204,9 @@
   "aliases": [
    "REYN",
    "Reynolds Building"
-  ]
+  ],
+  "lat": 43.530766,
+  "lng": -80.229066
  },
  {
   "id": "HUTT",
@@ -178,7 +216,9 @@
    "HUTT",
    "Hutt Building",
    "H. L. Hutt Building"
-  ]
+  ],
+  "lat": 43.530223,
+  "lng": -80.227069
  },
  {
   "id": "ECLA",
@@ -189,7 +229,9 @@
    "Enhanced Clinical Learning Centre ECLC (OVC)",
    "Enhanced Clinical Learning",
    "ECLC"
-  ]
+  ],
+  "lat": 43.530871,
+  "lng": -80.231826
  },
  {
   "id": "ALEX",
@@ -198,7 +240,9 @@
   "aliases": [
    "ALEX",
    "Alexander Hall"
-  ]
+  ],
+  "lat": 43.529443,
+  "lng": -80.227582
  },
  {
   "id": "GRHM",
@@ -207,7 +251,9 @@
   "aliases": [
    "GRHM",
    "Graham Hall"
-  ]
+  ],
+  "lat": 43.528177,
+  "lng": -80.227912
  },
  {
   "id": "ZOOB",
@@ -216,7 +262,9 @@
   "aliases": [
    "ZOOB",
    "Zoology Annex 2"
-  ]
+  ],
+  "lat": 43.528329,
+  "lng": -80.228555
  },
  {
   "id": "DAIR",
@@ -225,7 +273,9 @@
   "aliases": [
    "DAIR",
    "Dairy Barn"
-  ]
+  ],
+  "lat": 43.528671,
+  "lng": -80.230635
  },
  {
   "id": "FS",
@@ -233,7 +283,9 @@
   "code": "FS",
   "aliases": [
    "Food Science"
-  ]
+  ],
+  "lat": 43.52987,
+  "lng": -80.230548
  },
  {
   "id": "CRIFS",
@@ -242,7 +294,9 @@
   "aliases": [
    "CRIFS",
    "Canadian Research Institute for Food Safety (CRIFS)"
-  ]
+  ],
+  "lat": 43.529413,
+  "lng": -80.232351
  },
  {
   "id": "FVMI",
@@ -251,7 +305,9 @@
   "aliases": [
    "FVMI",
    "Former VMI Building"
-  ]
+  ],
+  "lat": 43.529105,
+  "lng": -80.235135
  },
  {
   "id": "FEDB",
@@ -260,7 +316,9 @@
   "aliases": [
    "FEDB",
    "Federal Building"
-  ]
+  ],
+  "lat": 43.528474,
+  "lng": -80.226862
  },
  {
   "id": "FIRE",
@@ -268,7 +326,9 @@
   "code": "FIRE",
   "aliases": [
    "Old Fire Hall Building"
-  ]
+  ],
+  "lat": 43.532623,
+  "lng": -80.226656
  },
  {
   "id": "TRNT",
@@ -277,7 +337,9 @@
   "aliases": [
    "TRNT",
    "Trent Building"
-  ]
+  ],
+  "lat": 43.5338,
+  "lng": -80.228188
  },
  {
   "id": "HERS",
@@ -286,7 +348,9 @@
   "aliases": [
    "HERS",
    "J. C. Hersey Building"
-  ]
+  ],
+  "lat": 43.534139,
+  "lng": -80.228048
  },
  {
   "id": "HSKP",
@@ -295,7 +359,9 @@
   "aliases": [
    "HSKP",
    "Housekeeping Building"
-  ]
+  ],
+  "lat": 43.533906,
+  "lng": -80.228495
  },
  {
   "id": "MAID",
@@ -304,7 +370,9 @@
   "aliases": [
    "MAID",
    "Maids Hall"
-  ]
+  ],
+  "lat": 43.534113,
+  "lng": -80.228608
  },
  {
   "id": "AH",
@@ -312,7 +380,9 @@
   "code": "AH",
   "aliases": [
    "Alumni House"
-  ]
+  ],
+  "lat": 43.534782,
+  "lng": -80.222247
  },
  {
   "id": "LMBT",
@@ -321,7 +391,9 @@
   "aliases": [
    "LMBT",
    "Lambton Hall"
-  ]
+  ],
+  "lat": 43.53508,
+  "lng": -80.23029
  },
  {
   "id": "MCKN",
@@ -331,7 +403,9 @@
    "MCKN",
    "MacKinnon",
    "MacKinnon Building"
-  ]
+  ],
+  "lat": 43.532512,
+  "lng": -80.227358
  },
  {
   "id": "CRSC",
@@ -341,7 +415,9 @@
    "CRSC",
    "Crop Science",
    "Crop Science Building"
-  ]
+  ],
+  "lat": 43.531731,
+  "lng": -80.224438
  },
  {
   "id": "ANNU",
@@ -350,7 +426,9 @@
   "aliases": [
    "ANNU",
    "Animal Science and Nutrition"
-  ]
+  ],
+  "lat": 43.529341,
+  "lng": -80.229794
  },
  {
   "id": "MLIB",
@@ -359,7 +437,9 @@
   "aliases": [
    "MLIB",
    "McLaughlin Library"
-  ]
+  ],
+  "lat": 43.531521,
+  "lng": -80.227695
  },
  {
   "id": "MACN",
@@ -369,7 +449,9 @@
    "MACN",
    "MacNaughton",
    "MacNaughton Building"
-  ]
+  ],
+  "lat": 43.530615,
+  "lng": -80.22761
  },
  {
   "id": "CRSG",
@@ -378,7 +460,9 @@
   "aliases": [
    "CRSG",
    "Crop Science Greenhouse"
-  ]
+  ],
+  "lat": 43.531302,
+  "lng": -80.224255
  },
  {
   "id": "HHGH",
@@ -387,7 +471,9 @@
   "aliases": [
    "HHGH",
    "Header House/Greenhouses"
-  ]
+  ],
+  "lat": 43.5275,
+  "lng": -80.229268
  },
  {
   "id": "FEDA",
@@ -396,7 +482,9 @@
   "aliases": [
    "FEDA",
    "Federal Building Annex"
-  ]
+  ],
+  "lat": 43.528336,
+  "lng": -80.226551
  },
  {
   "id": "FSA",
@@ -405,7 +493,9 @@
   "aliases": [
    "FSA",
    "Food Science Addition"
-  ]
+  ],
+  "lat": 43.529621,
+  "lng": -80.230825
  },
  {
   "id": "PAHL",
@@ -414,7 +504,9 @@
   "aliases": [
    "PAHL",
    "OVC Pathobiology / Animal Health Lab Building"
-  ]
+  ],
+  "lat": 43.530381,
+  "lng": -80.231412
  },
  {
   "id": "LAIB",
@@ -423,7 +515,9 @@
   "aliases": [
    "LAIB",
    "OVC Large Animal Isolation Unit"
-  ]
+  ],
+  "lat": 43.528365,
+  "lng": -80.233751
  },
  {
   "id": "HAQL",
@@ -432,7 +526,9 @@
   "aliases": [
    "HAQL",
    "Hagen Aqualab"
-  ]
+  ],
+  "lat": 43.528863,
+  "lng": -80.226619
  },
  {
   "id": "RI",
@@ -440,7 +536,9 @@
   "code": "RI",
   "aliases": [
    "Research Innovation"
-  ]
+  ],
+  "lat": 43.528692,
+  "lng": -80.226064
  },
  {
   "id": "PHC",
@@ -449,7 +547,9 @@
   "aliases": [
    "PHC",
    "OVC Hills Pet Nutrition Primary Healthcare Centre"
-  ]
+  ],
+  "lat": 43.528078,
+  "lng": -80.234104
  },
  {
   "id": "GFH",
@@ -458,7 +558,9 @@
   "aliases": [
    "GFH",
    "Gryphon Field House"
-  ]
+  ],
+  "lat": 43.534299,
+  "lng": -80.225019
  },
  {
   "id": "ESRC",
@@ -467,7 +569,9 @@
   "aliases": [
    "ESRC",
    "Equine Sports Medicine and Reproduction Centre"
-  ]
+  ],
+  "lat": 43.527162,
+  "lng": -80.232862
  },
  {
   "id": "CBG",
@@ -476,7 +580,9 @@
   "aliases": [
    "CBG",
    "Centre for Biodiversity Genomics"
-  ]
+  ],
+  "lat": 43.528509,
+  "lng": -80.22905
  },
  {
   "id": "BIO",
@@ -484,7 +590,9 @@
   "code": "BIO",
   "aliases": [
    "Biodiversity Institute of Ontario"
-  ]
+  ],
+  "lat": 43.52815,
+  "lng": -80.228999
  },
  {
   "id": "SSC",
@@ -494,7 +602,9 @@
    "SSC",
    "Summerlee",
    "Summerlee Science Complex"
-  ]
+  ],
+  "lat": 43.530349,
+  "lng": -80.228556
  },
  {
   "id": "ROZH",
@@ -504,7 +614,9 @@
    "ROZH",
    "Rozanski",
    "Rozanski Hall"
-  ]
+  ],
+  "lat": 43.532248,
+  "lng": -80.225851
  },
  {
   "id": "CSB",
@@ -513,7 +625,9 @@
   "aliases": [
    "CSB",
    "Clinical Skills Building"
-  ]
+  ],
+  "lat": 43.528316,
+  "lng": -80.230399
  },
  {
   "id": "BIOC",
@@ -522,7 +636,9 @@
   "aliases": [
    "BIOC",
    "Bio Control Building"
-  ]
+  ],
+  "lat": 43.528002,
+  "lng": -80.228454
  },
  {
   "id": "UC",
@@ -536,7 +652,9 @@
    "BrassTaps",
    "University Club",
    "University Centre"
-  ]
+  ],
+  "lat": 43.530528,
+  "lng": -80.226259
  },
  {
   "id": "THRN",
@@ -546,7 +664,9 @@
    "THRN",
    "Thornbrough",
    "Albert A. Thornbrough Building"
-  ]
+  ],
+  "lat": 43.530591,
+  "lng": -80.225045
  },
  {
   "id": "LENN",
@@ -556,7 +676,9 @@
    "LENN",
    "Lennox",
    "Lennox / Addington Hall"
-  ]
+  ],
+  "lat": 43.53503,
+  "lng": -80.231668
  },
  {
   "id": "STDM",
@@ -565,7 +687,9 @@
   "aliases": [
    "STDM",
    "Alumni Stadium"
-  ]
+  ],
+  "lat": 43.534692,
+  "lng": -80.227143
  },
  {
   "id": "FIELD",
@@ -573,7 +697,9 @@
   "code": "FIELD",
   "aliases": [
    "Fielding House (Diversity and Human Rights)"
-  ]
+  ],
+  "lat": 43.534621,
+  "lng": -80.233367
  },
  {
   "id": "AAG",
@@ -582,7 +708,9 @@
   "aliases": [
    "AAG",
    "Art Gallery of Guelph"
-  ]
+  ],
+  "lat": 43.532956,
+  "lng": -80.232991
  },
  {
   "id": "AC",
@@ -594,7 +722,9 @@
    "W.F. Mitchell Athletics Centre",
    "GGAC",
    "Gryphons Athletic"
-  ]
+  ],
+  "lat": 43.533509,
+  "lng": -80.224411
  },
  {
   "id": "SRES",
@@ -604,7 +734,9 @@
    "SRES",
    "South Residences",
    "South Res"
-  ]
+  ],
+  "lat": 43.530344,
+  "lng": -80.222236
  },
  {
   "id": "GRC",
@@ -613,7 +745,9 @@
   "aliases": [
    "GRC",
    "Gryphon Centre"
-  ]
+  ],
+  "lat": 43.532329,
+  "lng": -80.223509
  },
  {
   "id": "JTP",
@@ -622,7 +756,9 @@
   "aliases": [
    "JTP",
    "John T. Powell Building"
-  ]
+  ],
+  "lat": 43.533427,
+  "lng": -80.223497
  },
  {
   "id": "BULL",
@@ -633,6 +769,8 @@
    "Bullring",
    "Bull Ring",
    "Bull Ring Pub"
-  ]
+  ],
+  "lat": 43.53187,
+  "lng": -80.226405
  }
 ]

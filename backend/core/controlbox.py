@@ -150,6 +150,9 @@ class MapGeocodingControl(_ControlModel):
     request_interval_seconds: float = Field(ge=1, le=60, allow_inf_nan=False)
     request_timeout_seconds: float = Field(gt=0, le=60, allow_inf_nan=False)
     search_radius_degrees: float = Field(gt=0, le=5, allow_inf_nan=False)
+    # Results of one street address this far apart mean a mailing address
+    # several campus buildings share, which never places one of them.
+    shared_address_metres: float = Field(gt=0, le=5000, allow_inf_nan=False)
     candidate_count: int = Field(ge=1, le=40)
     not_found_retry_days: int = Field(ge=1)
     # A claimed place is left to another worker once its lease lapses.
@@ -158,8 +161,10 @@ class MapGeocodingControl(_ControlModel):
     idle_poll_seconds: float = Field(gt=0, le=3600, allow_inf_nan=False)
     # Schools gaining pins have their feeds refreshed at most this often.
     feed_refresh_seconds: float = Field(gt=0, le=3600, allow_inf_nan=False)
-    # OpenStreetMap coordinates for campus buildings Nominatim cannot find by
-    # the name events use, keyed by school then building name.
+    # OpenStreetMap coordinates for campus places Nominatim cannot find by the
+    # name events use and the school's building table
+    # (frontend/src/shared/campus/buildings) does not name, keyed by school
+    # then place name.
     known_places: dict[
         Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*$")],
         dict[
