@@ -456,8 +456,10 @@ type RecordPageCopyBook = Record<
   (record: Pick<RecordFacts, "name" | "details">, schoolName: string) => SchoolPageCopy
 >;
 
-const EVENT_FACTS_EN = "Dates, times, place, cost and how to attend on Wat2Do.";
-const EVENT_FACTS_FR = "Dates, heures, lieu, prix et inscription sur Wat2Do.";
+const EVENT_FACTS: Record<SeoLanguage, string> = {
+  en: "Dates, times, place, cost and how to attend on Wat2Do.",
+  fr: "Dates, heures, lieu, prix et inscription sur Wat2Do.",
+};
 const CLUB_OFFER_EN = "its upcoming events, open exec roles and where to follow it. Updated daily.";
 const CLUB_OFFER_FR = "ses prochains événements, ses postes ouverts et où le suivre. Mis à jour chaque jour.";
 
@@ -471,9 +473,9 @@ const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
     event: ({ name, details }, school) => ({
       titles: [`${name} at ${school} | Wat2Do`, `${name} | Wat2Do`, name],
       descriptions: [
-        ...(details.length > 0 ? [`${name} at ${school}: ${details.join(", ")}. ${EVENT_FACTS_EN}`] : []),
-        `${name} at ${school}. ${EVENT_FACTS_EN}`,
-        `${name}. ${EVENT_FACTS_EN}`,
+        ...(details.length > 0 ? [`${name} at ${school}: ${details.join(", ")}. ${EVENT_FACTS.en}`] : []),
+        `${name} at ${school}. ${EVENT_FACTS.en}`,
+        `${name}. ${EVENT_FACTS.en}`,
       ],
     }),
     club: ({ name, details }, school) => ({
@@ -494,9 +496,9 @@ const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
     event: ({ name, details }, school) => ({
       titles: [`${name} ${frenchAt(school)} | Wat2Do`, `${name} | Wat2Do`, name],
       descriptions: [
-        ...(details.length > 0 ? [`${name} ${frenchAt(school)} : ${details.join(", ")}. ${EVENT_FACTS_FR}`] : []),
-        `${name} ${frenchAt(school)}. ${EVENT_FACTS_FR}`,
-        `${name}. ${EVENT_FACTS_FR}`,
+        ...(details.length > 0 ? [`${name} ${frenchAt(school)} : ${details.join(", ")}. ${EVENT_FACTS.fr}`] : []),
+        `${name} ${frenchAt(school)}. ${EVENT_FACTS.fr}`,
+        `${name}. ${EVENT_FACTS.fr}`,
       ],
     }),
     club: ({ name }, school) => ({
@@ -514,35 +516,85 @@ const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
   },
 };
 
-/** Pictographs, the joiners and variation selectors that build them, and decorative glyphs. */
-const DECORATION = /\p{Extended_Pictographic}|\u200d|\ufe0e|\ufe0f|[✦✧✮☆❮❯˚]/gu;
+/** Pictographs, the skin tones, joiners, variation selectors and keycaps that build them, and decorative glyphs. */
+const DECORATION = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0e|\ufe0f|\u20e3|[✦✧✮☆❮❯˚]/gu;
+
+/** Text as a search result shows it: no emoji or decorative glyphs, a plain dash for an em dash, one space between words. */
+function plainText(text: string): string {
+  return text.replace(DECORATION, " ").replace(/\u2014/g, "-").replace(/\s+/g, " ").trim();
+}
 
 /**
- * A record's name as a search result shows it: no emoji or decorative glyphs,
- * no hashtag or handle sign before a word, and a plain dash for an em dash.
- * A name that is only decoration stays as it is.
+ * A record's name as a search result shows it: plain text with no hashtag or
+ * handle sign before a word. A name that is only decoration stays as it is.
  */
 function cleanRecordName(name: string): string {
-  const cleaned = name
-    .replace(DECORATION, " ")
-    .replace(/\u2014/g, "-")
-    .replace(/(^|\s)[#@]+(?=\S)/gu, "$1")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^[\s,.;:!?|-]+|[\s,;:|-]+$/gu, "");
+  const cleaned = plainText(name.replace(/(^|\s)[#@]+(?=\S)/gu, "$1")).replace(/^[\s,.;:!?|-]+|[\s,;:|-]+$/gu, "");
   return cleaned || name.trim();
+}
+
+/** The listing block a directory agent wrote ahead of an event's own summary ("Kind: event Title: ... Description: "). */
+const LISTING_BLOCK = /^\s*Kind:[\s\S]*?\bDescription:\s*/u;
+/** A caption's own labels ("Where: SLC"), which read as an import's in a search result. */
+const LISTING_LABELS = /\b(?:Kind|Title|When|Where|Host|Source URL):\s*/gu;
+/** Words that go stale in a cached snippet: the day they mean moves on. */
+const RELATIVE_DAY = /\b(today|tonight|tomorrow|aujourd'hui|ce soir|demain)\b/iu;
+
+/**
+ * The space between sentences: after a closing mark, though not after a short
+ * abbreviation such as "Dec." or "U.S.", and before a capital or a number.
+ */
+const SENTENCE_BREAK = /(?<=[.!?]["')\]]*)(?<!\b\p{Lu}[\p{L}.]{0,3}\.)\s+(?=["'“‘([]?[\p{Lu}\p{N}])/u;
+
+/**
+ * A record's own words as sentences of plain text, without hashtags, the
+ * listing block or its labels, and without a sentence that names a relative
+ * day, which a cached page would carry past that day.
+ */
+function ownSentences(text: string): string[] {
+  const plain = plainText(
+    text
+      .replace(LISTING_BLOCK, "")
+      .replace(LISTING_LABELS, "")
+      .replace(/(^|\s)#[\p{L}\p{N}_]+/gu, "$1")
+      .replace(/#/g, "")
+      .replace(/(^|\s)@(?=[\p{L}\p{N}_])/gu, "$1"),
+  );
+  return plain
+    .split(SENTENCE_BREAK)
+    .filter((sentence) => /\p{L}/u.test(sentence) && !RELATIVE_DAY.test(sentence));
+}
+
+/**
+ * The opening `sentences` that fit a search result: whole sentences up to
+ * `maxCharacters`, unless they come to under `minCharacters` with more left,
+ * which is then cut at a word.
+ */
+function snippetOf(sentences: string[], minCharacters: number, maxCharacters: number): string {
+  let snippet = "";
+  for (const sentence of sentences) {
+    const longer = snippet ? `${snippet} ${sentence}` : sentence;
+    if (longer.length > maxCharacters) {
+      return snippet.length >= minCharacters ? snippet : firstThatFits([longer], maxCharacters);
+    }
+    snippet = longer;
+  }
+  return snippet;
 }
 
 /** What a record page's title and description say, in its school's language and within the limits. */
 export interface RecordPageCopy {
   title: string;
   description: string;
+  /** The record's own words in full, as plain text, for its structured data; else the description. */
+  summary: string;
 }
 
 /**
  * `page`'s title and description for `record` on `school`'s site, in the
  * school's language (its slug stands in for a name the directory cannot
- * give). The record's own words, when it has any, are its description.
+ * give). The record's own words, when it has any, open its description: a
+ * snippet too short to say much is followed by what the page holds.
  */
 export function buildRecordPageCopy(
   page: RecordPage,
@@ -550,16 +602,23 @@ export function buildRecordPageCopy(
   school: string,
   schoolRecord: Pick<School, "name" | "language"> | null,
 ): RecordPageCopy {
-  const copy = RECORD_PAGE_COPY[schoolRecord?.language ?? "en"][page](
+  const language = schoolRecord?.language ?? "en";
+  const copy = RECORD_PAGE_COPY[language][page](
     { name: cleanRecordName(record.name), details: record.details },
     schoolRecord?.name ?? school,
   );
-  const { titleMaxCharacters, descriptionMaxCharacters } = controlBox.socialPreviews;
+  const { titleMaxCharacters, descriptionMinCharacters, descriptionMaxCharacters } = controlBox.socialPreviews;
+  const sentences = record.description ? ownSentences(record.description) : [];
+  const own = snippetOf(sentences, descriptionMinCharacters, descriptionMaxCharacters);
+  const ownWithFacts = own.length >= descriptionMinCharacters ? own : `${own.replace(/[^.!?…]$/u, "$&.")} ${EVENT_FACTS[language]}`;
+  const description = firstThatFits(
+    own && ownWithFacts.length >= descriptionMinCharacters ? [ownWithFacts, ...copy.descriptions] : copy.descriptions,
+    descriptionMaxCharacters,
+  );
   return {
     title: firstThatFits(copy.titles, titleMaxCharacters),
-    description:
-      record.description?.replace(/\s+/g, " ").trim() ||
-      firstThatFits(copy.descriptions, descriptionMaxCharacters),
+    description,
+    summary: sentences.join(" ") || description,
   };
 }
 

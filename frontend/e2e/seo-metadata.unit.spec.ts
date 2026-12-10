@@ -141,8 +141,9 @@ test("an event's or club's page names it, then its school, in the school's langu
     locale: "en_US",
     index: true,
   });
-  // An event's own words are its description.
-  expect(recordSnippet("event", { ...boardGames, description: "  Pizza and\nboard games. " }, waterloo).description).toBe("Pizza and board games.");
+  // An event's own words open its description; words too few to say much are followed by what the page holds.
+  expect(recordSnippet("event", { ...boardGames, description: "  Pizza and\nboard games. " }, waterloo).description)
+    .toBe("Pizza and board games. Dates, times, place, cost and how to attend on Wat2Do.");
   expect(recordSnippet("club", { name: "Film Club", details: [] }, school("ocad", "OCAD University", "Toronto")).title)
     .toBe("Film Club Events and Positions at OCAD University | Wat2Do");
   expect(recordSnippet("club", { name: "Board Games Club", details: ["Games & Recreation"] }, waterloo)).toMatchObject({
@@ -187,6 +188,39 @@ test("an event's or club's title drops its decoration and falls back to fit, cut
         expect(`${title} ${description}`, title).not.toMatch(/\b(Discover|Explore|Browse)\b|\u2014/i);
       }
     }
+  }
+});
+
+test("an event's own words become a clean search snippet: whole sentences, no emoji, hashtags, import labels or relative days", () => {
+  const snippet = (description: string, record: School = waterloo) =>
+    recordSnippet("event", { name: "Board Game Social", details: ["MC Comfy Lounge"], description }, record).description!;
+  // A directory agent's listing block gives way to its summary, whole sentences within 160 characters.
+  expect(snippet("Kind: event\nTitle: Free Breakfast Club\nWhen: 2026-10-22T08:30 to 2026-10-22T11:00\nWhere: The Wing\nHost: CUSA\nDescription: Free weekly breakfast snacks from CUSA, including fresh fruit, granola bars, cereal, oatmeal, yogurt and cheese. Held Mondays and Thursdays until December 18, 2026, with no registration mentioned."))
+    .toBe("Free weekly breakfast snacks from CUSA, including fresh fruit, granola bars, cereal, oatmeal, yogurt and cheese.");
+  expect(snippet("😃 HOMEROOM DECEMBER WEEK EVENTS ARE HERE! 🥳 😮 All activities are ✨FREE✨ and open to every student \u2014 no sign-up needed. #homeroom #concordia"))
+    .toBe("HOMEROOM DECEMBER WEEK EVENTS ARE HERE! All activities are FREE and open to every student - no sign-up needed.");
+  // A sentence naming a relative day goes stale in a cached page, so it is left out.
+  expect(snippet("Breakfast Club is BACK!\n\nStarting this Tuesday September 22nd (Tomorrow!) we serve free breakfast in the SUB lobby. Fruit, bagels and coffee for everyone who stops by."))
+    .toBe("Breakfast Club is BACK! Fruit, bagels and coffee for everyone who stops by.");
+  // "p.m." and "Dec." end no sentence, and a skin tone goes with its emoji.
+  expect(snippet("Find us Thursdays from 6-9 p.m. in MWS 211 and on Dec. 4 in GSB 407 for all your trivia fun! 👋🏻 Bring a friend."))
+    .toBe("Find us Thursdays from 6-9 p.m. in MWS 211 and on Dec. 4 in GSB 407 for all your trivia fun! Bring a friend.");
+  // Too little before a long sentence: the long one is cut at a word instead.
+  expect(snippet(`Update! ${"Our weekly tutoring sessions move to the library for the rest of the term, with snacks and quiet rooms ".repeat(2)}for all.`))
+    .toMatch(/^Update! Our weekly tutoring sessions move to the library .*…$/);
+  expect(snippet("MORE DONK WORKSHOPS COMING!! Baby ALICE @alxcekim teaching some flirty/flowy choreo in Walker Memorial, open to all levels."))
+    .toBe("MORE DONK WORKSHOPS COMING!! Baby ALICE alxcekim teaching some flirty/flowy choreo in Walker Memorial, open to all levels.");
+  // One long sentence is cut at a word; words that say nothing leave the copy.
+  const long = snippet(`Join us ${"for an evening of games, snacks and new friends ".repeat(4)}in the lounge.`);
+  expect(long).toMatch(/^Join us for an evening of games, .*…$/);
+  expect(long.length).toBeLessThanOrEqual(160);
+  expect(snippet("See you tomorrow! 🎉 #fun")).toBe("Board Game Social at University of Waterloo: MC Comfy Lounge. Dates, times, place, cost and how to attend on Wat2Do.");
+  expect(snippet("BRING YOUR OWN MUG", montreal)).toBe("BRING YOUR OWN MUG. Dates, heures, lieu, prix et inscription sur Wat2Do.");
+  for (const description of ["📅 WEEK AT A GLANCE | NOV. 30 – DEC. 4 ❤️💙 December is here, Badgers! 🦡 We’ve got a full week of events.", "When: Friday 7pm Where: SLC Great Hall. Tonight only!", "#️⃣ #a #b"]) {
+    const text = snippet(description);
+    expect(text.length, text).toBeLessThanOrEqual(socialPreviews.description_max_characters);
+    expect(text.length, text).toBeGreaterThanOrEqual(socialPreviews.description_min_characters);
+    expect(text, text).not.toMatch(/[\p{Extended_Pictographic}#\u2014]|\b(Kind|Title|When|Where|Host|Source URL):|\b(today|tonight|tomorrow)\b/iu);
   }
 });
 

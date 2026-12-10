@@ -87,6 +87,7 @@ export const controlBox = {
     height: socialPreviews.height,
     cacheMaxAgeSeconds: socialPreviews.cache_max_age_seconds,
     titleMaxCharacters: socialPreviews.title_max_characters,
+    descriptionMinCharacters: socialPreviews.description_min_characters,
     descriptionMaxCharacters: socialPreviews.description_max_characters,
     eventStructuredDataMaxDates: socialPreviews.event_structured_data_max_dates,
     eventStructuredDataCampusRadiusMetres: socialPreviews.event_structured_data_campus_radius_metres,
