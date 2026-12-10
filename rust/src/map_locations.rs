@@ -529,41 +529,45 @@ fn first_venue(
     Ok(None)
 }
 
-/// The point of a street address among a query's results. An address that
-/// names a campus building must be that building's own: a single mapped
-/// building, never the campus itself (`amenity` `university` or `college`)
-/// nor a mailing address the campus's buildings share (its results lie more
-/// than `shared_address_metres` apart), so it never pins a building at
-/// another one.
+/// The point of a street address among a query's results, the one nearest
+/// the campus when several match (New York has a 721 Broadway in Manhattan and
+/// in Brooklyn). An address that names a campus building must be that
+/// building's own: a single mapped building, never the campus itself
+/// (`amenity` `university` or `college`) nor a mailing address the campus's
+/// buildings share (its results lie more than `shared_address_metres` apart),
+/// so it never pins a building at another one.
 fn address_point(
     queries: &Queries,
     address: &str,
     building_only: bool,
     results: &[Value],
+    center: Coordinates,
 ) -> Result<Option<Coordinates>> {
-    let matches: Vec<&Value> = results
+    let mut matches: Vec<(&Value, Coordinates)> = Vec::new();
+    for candidate in results {
+        if in_region(candidate, queries.region.as_deref())
+            && is_address(candidate, address)
+            && in_city(candidate, queries.city.as_deref())
+        {
+            matches.push((candidate, position(candidate)?));
+        }
+    }
+    let Some(&(first, point)) = matches
         .iter()
-        .filter(|candidate| {
-            in_region(candidate, queries.region.as_deref())
-                && is_address(candidate, address)
-                && in_city(candidate, queries.city.as_deref())
-        })
-        .collect();
-    let Some(first) = matches.first() else {
+        .min_by(|a, b| metres_apart(a.1, center).total_cmp(&metres_apart(b.1, center)))
+    else {
         return Ok(None);
     };
-    let point = position(first)?;
     if !building_only {
         return Ok(Some(point));
     }
-    let campus_wide = |candidate: &&Value| {
+    let campus_wide = |candidate: &Value| {
         text(candidate, "category") == Some("amenity")
             && matches!(text(candidate, "type"), Some("university" | "college"))
     };
-    let mut shared = matches.iter().any(campus_wide);
-    for candidate in &matches[1..] {
-        shared |= metres_apart(point, position(candidate)?) > control().shared_address_metres;
-    }
+    let shared = matches.iter().any(|&(candidate, other)| {
+        campus_wide(candidate) || metres_apart(point, other) > control().shared_address_metres
+    });
     let building = text(first, "category") == Some("building");
     Ok((building && !shared).then_some(point))
 }
@@ -667,7 +671,7 @@ where
             Accept::Address {
                 address,
                 building_only,
-            } => address_point(&queries, address, *building_only, &results)?
+            } => address_point(&queries, address, *building_only, &results, center)?
                 .map(|point| (point, PlacedBy::Address)),
         };
         if placed.is_some() {
@@ -1670,6 +1674,39 @@ mod tests {
             &[],
         );
         assert_eq!(found, Some((-75.6966, 45.4228)));
+    }
+
+    #[test]
+    fn takes_the_matching_address_nearest_the_campus() {
+        let house = |suburb: &str, lon: f64, lat: f64| {
+            place(
+                None,
+                lon,
+                lat,
+                "place",
+                "house",
+                "US-NY",
+                &[
+                    ("house_number", "721"),
+                    ("road", "Broadway"),
+                    ("suburb", suburb),
+                    ("city", "New York"),
+                ],
+            )
+        };
+        let (found, _) = run_locate(
+            "Shubert Theater, 721 Broadway, New York, NY",
+            NYU,
+            vec![(
+                "721 Broadway, New York, NY",
+                vec![
+                    house("Brooklyn", -73.9425, 40.7013),
+                    house("Manhattan", -73.9936, 40.7295),
+                ],
+            )],
+            &[],
+        );
+        assert_eq!(found, Some((-73.9936, 40.7295)));
     }
 
     #[test]
