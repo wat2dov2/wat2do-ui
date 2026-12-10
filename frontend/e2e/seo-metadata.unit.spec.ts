@@ -1,15 +1,19 @@
 import { expect, test } from "@playwright/test";
+import type { Metadata } from "next";
 import sharp from "sharp";
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 import type { School } from "../src/shared/api/schools.api";
 import {
   BRAND_SHARE_IMAGE,
   buildBrandStructuredData,
+  buildRecordPageMetadata,
   buildSchoolListIntro,
   buildSchoolPageMetadata,
   formatListUpdatedOn,
   hostServesSchool,
   selectSeoImage,
+  type RecordFacts,
+  type RecordPage,
   type SchoolPage,
 } from "../src/shared/lib/seo";
 
@@ -18,21 +22,33 @@ const image = {
   alt: "University of Waterloo · 195 upcoming events · Wat2Do",
 };
 const school = (slug: string, name: string, city: string | null, language: School["language"] = "en"): School => ({
-  slug, name, city, language, primary_color: "#000000", secondary_color: "#FED34C", timezone: "America/Toronto",
+  slug, name, city, language, primary_color: "#000000", secondary_color: "#FED34C", timezone: "America/Toronto", hidden: false,
 });
 const waterloo = school("uwaterloo", "University of Waterloo", "Waterloo");
 const montreal = school("udem", "Université de Montréal", "Montréal", "fr");
 const pages: SchoolPage[] = ["events", "clubs", "positions", "landing"];
 
-/** The title, description, canonical and Open Graph locale a school page declares. */
-function snippet(page: SchoolPage, record: School | null, slug = record?.slug ?? "uwaterloo") {
-  const metadata = buildSchoolPageMetadata({ page, school: slug, schoolRecord: record, image, index: true });
+/** The title, description, canonical, Open Graph locale and robots index a page's metadata declares. */
+function read(metadata: Metadata) {
   return {
     title: (metadata.title as { absolute: string }).absolute,
     description: metadata.description,
     canonical: metadata.alternates?.canonical,
     locale: (metadata.openGraph as { locale?: string }).locale,
+    index: (metadata.robots as { index: boolean }).index,
   };
+}
+
+/** What a school page declares, its robots index aside. */
+function snippet(page: SchoolPage, record: School | null, slug = record?.slug ?? "uwaterloo") {
+  const { title, description, canonical, locale } = read(buildSchoolPageMetadata({ page, school: slug, schoolRecord: record, image, index: true }));
+  return { title, description, canonical, locale };
+}
+
+/** What an event's or club's page declares. */
+function recordSnippet(page: RecordPage, record: RecordFacts, schoolRecord: School | null, index = true) {
+  const path = page === "event" ? "/events/7" : "/clubs/3";
+  return read(buildRecordPageMetadata({ page, record, school: schoolRecord?.slug ?? "uwaterloo", schoolRecord, path, image, index }));
 }
 
 test("Waterloo's pages say what a student gets there, on the school's own host", () => {
@@ -114,6 +130,75 @@ test("every school's copy fits a search result, with no live counts, stock verbs
       expect(`${title} ${description}`, title).not.toMatch(/\b(Discover|Explore|Browse)\b|\u2014/i);
     }
   }
+});
+
+test("an event's or club's page names it, then its school, in the school's language", () => {
+  const boardGames: RecordFacts = { name: "Board Game Social", details: ["MC Comfy Lounge", "Board Games Club"] };
+  expect(recordSnippet("event", boardGames, waterloo)).toEqual({
+    title: "Board Game Social at University of Waterloo | Wat2Do",
+    description: "Board Game Social at University of Waterloo: MC Comfy Lounge, Board Games Club. Dates, times, place, cost and how to attend on Wat2Do.",
+    canonical: "https://uwaterloo.wat2do.io/events/7",
+    locale: "en_US",
+    index: true,
+  });
+  // An event's own words are its description.
+  expect(recordSnippet("event", { ...boardGames, description: "  Pizza and\nboard games. " }, waterloo).description).toBe("Pizza and board games.");
+  expect(recordSnippet("club", { name: "Film Club", details: [] }, school("ocad", "OCAD University", "Toronto")).title)
+    .toBe("Film Club Events and Positions at OCAD University | Wat2Do");
+  expect(recordSnippet("club", { name: "Board Games Club", details: ["Games & Recreation"] }, waterloo)).toMatchObject({
+    title: "Board Games Club at University of Waterloo | Wat2Do",
+    description: "Board Games Club at University of Waterloo, a student club in Games & Recreation: its upcoming events, open exec roles and where to follow it. Updated daily.",
+  });
+
+  // udem's pages were en_US with English copy ("Club De Course at Université de Montréal", "Find upcoming events").
+  expect(recordSnippet("event", { name: "Club De Course", details: ["CEPSUM"] }, montreal)).toEqual({
+    title: "Club De Course à l'Université de Montréal | Wat2Do",
+    description: "Club De Course à l'Université de Montréal : CEPSUM. Dates, heures, lieu, prix et inscription sur Wat2Do.",
+    canonical: "https://udem.wat2do.io/events/7",
+    locale: "fr_CA",
+    index: true,
+  });
+  expect(recordSnippet("club", { name: "REDIH", details: ["Academics & Science"] }, montreal)).toEqual({
+    title: "REDIH à l'Université de Montréal | Wat2Do",
+    description: "REDIH à l'Université de Montréal : ses prochains événements, ses postes ouverts et où le suivre. Mis à jour chaque jour.",
+    canonical: "https://udem.wat2do.io/clubs/3",
+    locale: "fr_CA",
+    index: true,
+  });
+});
+
+test("an event's or club's title drops its decoration and falls back to fit, cut at a word only as a last resort", () => {
+  const event = (name: string) => recordSnippet("event", { name, details: [] }, school("columbia", "Columbia University", "New York")).title;
+  expect(event("CMTS Dogfight Tech Week & Performances")).toBe("CMTS Dogfight Tech Week & Performances | Wat2Do");
+  expect(event("🎄✨ Holiday Party ✨ #UWaterloo")).toBe("Holiday Party UWaterloo at Columbia University | Wat2Do");
+  expect(event("Spring Gala \u2014 Tickets")).toBe("Spring Gala - Tickets at Columbia University | Wat2Do");
+  expect(event("🎉🎉")).toBe("🎉🎉 at Columbia University | Wat2Do");
+  const long = event("The Annual Interdisciplinary Undergraduate Research Symposium and Poster Showcase");
+  expect(long).toBe("The Annual Interdisciplinary Undergraduate Research…");
+  expect(recordSnippet("club", { name: "@redih.udem", details: [] }, montreal).title).toBe("redih.udem à l'Université de Montréal | Wat2Do");
+  expect(recordSnippet("club", { name: "Ciné", details: [] }, school("uqam", "UQAM", "Montréal", "fr")).title)
+    .toBe("Ciné : événements et postes à l'UQAM | Wat2Do");
+  for (const name of ["A", "Board Games Club", "Waterloo Undergraduate Student Association Board Game Night Extravaganza Plus"]) {
+    for (const page of ["event", "club"] as const) {
+      for (const record of [waterloo, montreal, school("mit", "Massachusetts Institute of Technology", "Cambridge")]) {
+        const { title, description } = recordSnippet(page, { name, details: ["Games & Recreation"] }, record);
+        expect(title.length, title).toBeLessThanOrEqual(socialPreviews.title_max_characters);
+        expect(description!.length, description!).toBeLessThanOrEqual(socialPreviews.description_max_characters);
+        expect(`${title} ${description}`, title).not.toMatch(/\b(Discover|Explore|Browse)\b|\u2014/i);
+      }
+    }
+  }
+});
+
+test("a hidden school's pages stay out of search, whatever the page would say", () => {
+  const testu = { ...school("testu", "Test University", null), hidden: true };
+  expect(read(buildSchoolPageMetadata({ page: "landing", school: "testu", schoolRecord: testu, image, index: true })).index).toBe(false);
+  expect(recordSnippet("event", { name: "Board Game Social", details: [] }, testu).index).toBe(false);
+  expect(recordSnippet("club", { name: "Board Games Club", details: [] }, testu).index).toBe(false);
+  // A live school's pages keep what they say, and a school that cannot be read is no reason to hide one.
+  expect(read(buildSchoolPageMetadata({ page: "landing", school: "uwaterloo", schoolRecord: waterloo, image })).index).toBe(true);
+  expect(recordSnippet("event", { name: "Board Game Social", details: [] }, waterloo, false).index).toBe(false);
+  expect(recordSnippet("event", { name: "Board Game Social", details: [] }, null).index).toBe(true);
 });
 
 test("the brand's structured data names Wat2Do, its logo and every school's Instagram account", () => {

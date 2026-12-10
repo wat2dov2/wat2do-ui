@@ -24,12 +24,14 @@ const schoolsPath = "../src/shared/api/schools.server";
 const schoolsApi = require(schoolsPath);
 const schoolsModule = require.cache[require.resolve(schoolsPath)]!;
 let brandRequest = true;
+let requestSchool = "uwaterloo";
 let directory: () => Promise<SchoolSummary[]> = async () => schools;
 schoolsModule.exports = {
   ...schoolsApi,
-  getRequestSchool: async () => "uwaterloo",
+  getRequestSchool: async () => requestSchool,
   getSchoolDirectory: () => directory(),
   isBrandRequest: async () => brandRequest,
+  isListedSchool: async (school: string) => (await directory()).some((item) => item.slug === school),
 };
 const sitemap = require("../src/app/sitemap.xml/route") as typeof import("../src/app/sitemap.xml/route");
 const brandSitemap = require("../src/app/brand-sitemap.xml/route") as typeof import("../src/app/brand-sitemap.xml/route");
@@ -37,6 +39,7 @@ schoolsModule.exports = schoolsApi;
 
 test.afterEach(() => {
   brandRequest = true;
+  requestSchool = "uwaterloo";
   directory = async () => schools;
 });
 
@@ -115,6 +118,27 @@ test("the index answers 503 while the directory cannot be read, so a crawler nev
   } finally {
     console.error = log;
   }
+});
+
+test("a host with no live school, made up or hidden, has no sitemap; a school's site keeps its own while the directory cannot be read", async () => {
+  brandRequest = false;
+  for (const school of ["zzqseotest", "testu"]) {
+    requestSchool = school;
+    expect((await sitemap.GET()).status, school).toBe(404);
+  }
+  requestSchool = "uwaterloo";
+  directory = async () => { throw new Error("API unavailable"); };
+  const logged: unknown[] = [];
+  const log = console.error;
+  console.error = (message: unknown) => { logged.push(message); };
+  try {
+    const response = await sitemap.GET();
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("<loc>https://uwaterloo.wat2do.io/events</loc>");
+  } finally {
+    console.error = log;
+  }
+  expect(logged[0]).toBe("Sitemap could not read the school directory:");
 });
 
 test("Wat2Do's own pages have a sitemap on wat2do.io only", async () => {

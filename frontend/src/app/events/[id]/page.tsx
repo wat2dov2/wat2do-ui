@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getEventDetailSnapshot } from "@/features/events/api/eventFeed.server";
 import {
-  buildEventDescription,
   buildEventStructuredData,
+  eventRecordFacts,
   isEventIndexable,
 } from "@/features/events/lib/eventSeo";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
@@ -14,7 +14,7 @@ import { getSchool } from "@/shared/api/schools.server";
 import { parseRecordPageId } from "@/shared/constants/routes";
 import {
   buildNoIndexPageMetadata,
-  buildPublicPageMetadata,
+  buildRecordPageMetadata,
   getSchoolCanonicalUrl,
   hostServesSchool,
   selectSeoImage,
@@ -54,15 +54,12 @@ export async function generateMetadata({
   }
 
   const school = event.school ?? "uwaterloo";
-  const schoolRecord = await getSchool(school);
-  const schoolName = schoolRecord?.name ?? school;
-  const title = `${event.title} at ${schoolName} | Wat2Do`;
-  const description = buildEventDescription(event, schoolName);
-
-  return buildPublicPageMetadata({
-    title,
-    description,
-    canonicalUrl: getSchoolCanonicalUrl(school, eventPagePath(event.id)),
+  return buildRecordPageMetadata({
+    page: "event",
+    record: eventRecordFacts(event),
+    school,
+    schoolRecord: await getSchool(school),
+    path: eventPagePath(event.id),
     image: selectSeoImage(
       event.source_image_url,
       `${event.title} event poster`,

@@ -14,7 +14,7 @@ import { resolveSchool } from "@/shared/constants/schools";
 import { clubPagePath, parseRecordPageId } from "@/shared/constants/routes";
 import {
   buildNoIndexPageMetadata,
-  buildPublicPageMetadata,
+  buildRecordPageMetadata,
   getSchoolCanonicalUrl,
   hostServesSchool,
   selectSeoImage,
@@ -76,19 +76,12 @@ export async function generateMetadata({
     });
   }
 
-  const schoolRecord = await getSchool(club.school);
-  const schoolName = schoolRecord?.name ?? club.school;
-  const title = `${club.club_name} Events and Positions at ${schoolName} | Wat2Do`;
-  const categoryText = club.categories.join(", ");
-  const description = `Explore ${club.club_name} at ${schoolName}${categoryText ? `, a student club focused on ${categoryText}` : ""}. Find upcoming events, open positions, and verified ways to connect.`;
-
-  return buildPublicPageMetadata({
-    title,
-    description,
-    canonicalUrl: getSchoolCanonicalUrl(
-      club.school,
-      clubPagePath(club.id),
-    ),
+  return buildRecordPageMetadata({
+    page: "club",
+    record: { name: club.club_name, details: club.categories },
+    school: club.school,
+    schoolRecord: await getSchool(club.school),
+    path: clubPagePath(club.id),
     image: selectSeoImage(
       club.logo_url,
       `${club.club_name} logo`,

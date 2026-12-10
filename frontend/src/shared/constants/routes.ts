@@ -74,6 +74,14 @@ export const PUBLIC_PAGE_ROUTES: readonly string[] = [
   ROUTES.LOGIN,
 ];
 
+/**
+ * Whether a page opens on every host, one that names no live school included:
+ * a poster's QR code must reach its destination whatever address it carries.
+ */
+export function opensOnEveryHost(pathname: string): boolean {
+  return pathname === ROUTES.QR || pathname.startsWith(`${ROUTES.QR}/`);
+}
+
 /** The record an event's or club's page path names (`/events/<id>`, `/clubs/<id>`), or null when it names none. */
 export function parseRecordPageId(value: string): number | null {
   const id = Number(value);

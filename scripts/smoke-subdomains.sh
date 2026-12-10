@@ -76,7 +76,7 @@ fi
 #    the SEO playbook's rules (scripts/seo-check.mjs). Only the rules already
 #    shipped fail the deploy; the others are reported.
 SEO_SCHOOLS="${SMOKE_SEO_SCHOOLS:-uwaterloo,udem,ubc}"
-SEO_REQUIRED="${SMOKE_SEO_REQUIRED:-G1,G2,G3,G4,G7,G9,F2,D1,F3,S1,S2,S5}"
+SEO_REQUIRED="${SMOKE_SEO_REQUIRED:-G1,G2,G3,G4,G7,G9,G13,F2,D1,F3,S1,S2,S5}"
 if [ -s "$HOME/.nvm/nvm.sh" ]; then
   # The runner's own node may predate fetch; use Node 22 as the deploy does.
   set +u

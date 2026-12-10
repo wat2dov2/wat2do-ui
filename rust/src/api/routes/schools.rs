@@ -1,5 +1,7 @@
 //! `GET /schools` and `GET /schools/{slug}`: the public school directory
-//! (`routers/schools.py`, `services/school_service.py`).
+//! (`routers/schools.py`, `services/school_service.py`). The directory leaves
+//! hidden schools (the agent tests' testu) out; a hidden school's own profile
+//! still answers, marked hidden, so its site can tell it from a made-up address.
 
 use axum::Json;
 use axum::extract::State;
@@ -138,6 +140,8 @@ pub struct School {
     #[schema(value_type = Option<String>, format = Date)]
     #[serde(serialize_with = "crate::api::json::option_date")]
     pub semester_end: Option<NaiveDate>,
+    /// Left out of the directory and out of search: its site answers noindex.
+    pub hidden: bool,
 }
 
 /// `Literal["en", "fr"]`; any other stored value fails like pydantic's validation.
@@ -193,6 +197,7 @@ struct SchoolRow {
     recipient_id: Option<String>,
     semester_start: Option<NaiveDate>,
     semester_end: Option<NaiveDate>,
+    hidden: bool,
 }
 
 #[derive(sqlx::FromRow)]
@@ -392,8 +397,8 @@ pub async fn get_school(
     let row = read_with_retry(|| {
         sqlx::query_as::<_, SchoolRow>(
             "SELECT slug, name, city, primary_color, secondary_color, timezone, language, \
-             faculties, location_examples, recipient_id, semester_start, semester_end \
-             FROM public.schools WHERE slug = $1 AND NOT hidden LIMIT 1",
+             faculties, location_examples, recipient_id, semester_start, semester_end, hidden \
+             FROM public.schools WHERE slug = $1 LIMIT 1",
         )
         .bind(&slug)
         .fetch_optional(&state.db)
@@ -414,6 +419,7 @@ pub async fn get_school(
         location_examples: row.location_examples,
         semester_start: row.semester_start,
         semester_end: row.semester_end,
+        hidden: row.hidden,
     };
     Ok(cache_control::shared(
         Json(school),
@@ -543,5 +549,86 @@ mod tests {
         assert!(checked_recipient_id(Some("0123".into())).is_err());
         assert!(checked_recipient_id(Some("17841400000000000".into())).is_ok());
         assert!(checked_recipient_id(None).is_ok());
+    }
+}
+
+/// The school routes against a real Postgres loaded with our schema; they run
+/// only when `WAT2DO_TEST_DATABASE_URL` is set (CI's "Rust database tests" job).
+#[cfg(test)]
+mod database_tests {
+    use axum::body::Body as HttpBody;
+    use axum::http::{Request, header};
+    use http_body_util::BodyExt;
+    use serde_json::Value;
+    use tower::ServiceExt;
+    use uuid::Uuid;
+
+    use super::*;
+    use crate::api::client_ip::Peer;
+    use crate::api::router;
+    use crate::api::test_database::{database, peer};
+    use crate::settings::{Settings, test_settings};
+
+    /// An unsigned GET through the whole app: its status and JSON body.
+    async fn get(state: &AppState, uri: &str) -> (StatusCode, Value) {
+        let mut request = Request::builder()
+            .uri(uri)
+            .header(header::HOST, "testserver")
+            .body(HttpBody::empty())
+            .unwrap();
+        request.extensions_mut().insert(Peer(peer()));
+        let response = crate::api::app(router(state.clone()))
+            .oneshot(request)
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (
+            status,
+            serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_hidden_school_answers_marked_hidden_but_stays_out_of_the_directory() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        let tag = Uuid::new_v4().simple().to_string();
+        let (live, hidden) = (format!("live-{tag}"), format!("hidden-{tag}"));
+        for (slug, is_hidden) in [(&live, false), (&hidden, true)] {
+            sqlx::query(
+                "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
+                     url_with_semester_dates, hidden) \
+                 VALUES ($1, $1, 'America/Toronto', '#000000', '#ffffff', 'https://example.com', $2)",
+            )
+            .bind(slug)
+            .bind(is_hidden)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+
+        let (status, school) = get(&state, &format!("/schools/{live}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(school["hidden"], false);
+        let (status, school) = get(&state, &format!("/schools/{hidden}")).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            (school["slug"].as_str(), &school["hidden"]),
+            (Some(hidden.as_str()), &Value::Bool(true))
+        );
+        let (status, _) = get(&state, &format!("/schools/made-up-{tag}")).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let (status, directory) = get(&state, &format!("/schools?q={tag}&limit=50")).await;
+        assert_eq!(status, StatusCode::OK);
+        let slugs: Vec<&str> = directory
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|school| school["slug"].as_str())
+            .collect();
+        assert_eq!(slugs, [live.as_str()]);
     }
 }
