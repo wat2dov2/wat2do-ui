@@ -258,7 +258,7 @@ export function buildEventStructuredData(
   const details = {
     "@type": "Event",
     name: event.title,
-    description: buildRecordPageCopy("event", eventRecordFacts(event), school.slug, school).description,
+    description: buildRecordPageCopy("event", eventRecordFacts(event), school.slug, school).summary,
     url: canonicalUrl,
     ...(isHttpUrl(event.source_image_url) ? { image: [event.source_image_url] } : {}),
     eventStatus: event.cancelled

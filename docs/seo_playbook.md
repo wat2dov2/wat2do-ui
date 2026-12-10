@@ -269,7 +269,8 @@ Event and club pages of French schools declared `og:locale` `en_US` and English 
 - A host with no live school has no sitemap (404), and its robots.txt still disallows everything.
 - Event and club pages take their title and description from `RECORD_PAGE_COPY` in `frontend/src/shared/lib/seo.ts`, in the school's language with its `og:locale`, fullest form first within the 60 and 160 character limits.
 - A record's name loses its emoji, decorative glyphs and leading `#` or `@` in a title, and a name too long for any form is cut at its last whole word with an ellipsis.
-- An event's own description is still its page's description; events without one, and every club, get the copy's.
+- An event's own description opens its page's description as a snippet: plain text without emoji, hashtags, a directory listing's `Kind:`/`When:`/`Where:` labels or a sentence naming today, tonight or tomorrow, whole sentences up to 160 characters (else cut at a word), followed by the copy's "Dates, times, place, cost..." line when it comes to under 70 (`social_previews.json` `description_min_characters`).
+- The event's JSON-LD keeps all of its own words, cleaned the same way; events without a description, and every club, get the copy's.
 - `scripts/seo-check.mjs` checks both hosts on every page it reads (G13), and French titles and descriptions for English copy (G8); the deploy smoke now requires G13.
 
 Still open: French schools' server-rendered body text (navigation, the events count line) is English until the browser switches it to French, so G8 still fails on their `/events`.
@@ -366,8 +367,8 @@ Current title and description patterns, from `SCHOOL_PAGE_COPY` and `RECORD_PAGE
 | Organization directory | `[School] Clubs & Student Groups | Wat2Do` | `[School] clubs in one place: what each club does, its upcoming events, open exec roles and where to follow it. Updated daily.` |
 | Positions directory | `[School] Club Positions & Exec Roles | Wat2Do` | `Open club roles at [School] in one place: exec, committee and volunteer spots, paid positions and internships. Updated daily.` |
 | About | `About Wat2Do, Every Campus Club Event in One Place` | What Wat2Do tracks and who runs it. |
-| Event detail | `[Event name] at [School] | Wat2Do` | The event's own description, else `[Event name] at [School]: [place], [club]. Dates, times, place, cost and how to attend on Wat2Do.` |
-| Event detail (French) | `[Nom] à [l'École] | Wat2Do` | The event's own description, else `[Nom] à [l'École] : [lieu], [club]. Dates, heures, lieu, prix et inscription sur Wat2Do.` |
+| Event detail | `[Event name] at [School] | Wat2Do` | A clean snippet of the event's own description, else `[Event name] at [School]: [place], [club]. Dates, times, place, cost and how to attend on Wat2Do.` |
+| Event detail (French) | `[Nom] à [l'École] | Wat2Do` | A clean snippet of the event's own description, else `[Nom] à [l'École] : [lieu], [club]. Dates, heures, lieu, prix et inscription sur Wat2Do.` |
 | Organization detail | `[Organization name] Events and Positions at [School] | Wat2Do` | `[Organization name] at [School], a student club in [categories]: its upcoming events, open exec roles and where to follow it. Updated daily.` |
 | Organization detail (French) | `[Club] : événements et postes à [l'École] | Wat2Do` | `[Club] à [l'École] : ses prochains événements, ses postes ouverts et où le suivre. Mis à jour chaque jour.` |
 

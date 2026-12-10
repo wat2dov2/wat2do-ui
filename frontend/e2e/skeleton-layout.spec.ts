@@ -812,6 +812,15 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         await route.continue();
         lateCode.pending -= 1;
       });
+      // The badge's prefetch loads the club page's code as its answer is read, so
+      // its answer waits until that code is held; one that came back first left
+      // no code to arrive late (2026-12-09 and 12-10 flakes).
+      let releasePrefetch = () => {};
+      const prefetchHeld = new Promise<void>(resolve => { releasePrefetch = resolve; });
+      await page.route(url => url.pathname === "/clubs/1" && url.searchParams.has("_rsc"), async (route) => {
+        await prefetchHeld;
+        await route.fallback();
+      });
       await page.goto(`${BASE}/events`);
       // The events page opens on its map; the reader picks the grid, which unmounts the map before the club page's code is held.
       await showGrid(page);
@@ -832,6 +841,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         watch();
       });
       slowCode = true;
+      releasePrefetch();
       await page.locator("[data-event-card] a[data-slot=club-badge][href='/clubs/1']").first().click();
       await page.locator("[data-slot=club-details-loading]").first().waitFor();
       // The page's late code lands while its data is still held.
