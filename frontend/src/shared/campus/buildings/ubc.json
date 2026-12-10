@@ -6,7 +6,9 @@
   "aliases": [
    "BRCE",
    "Tallwood"
-  ]
+  ],
+  "lat": 49.269496,
+  "lng": -123.251376
  },
  {
   "id": "SCWH",
@@ -14,7 +16,9 @@
   "code": "SCWH",
   "aliases": [
    "SCWH"
-  ]
+  ],
+  "lat": 49.246251,
+  "lng": -123.231866
  },
  {
   "id": "LMHH",
@@ -22,7 +26,9 @@
   "code": "LMHH",
   "aliases": [
    "LMHH"
-  ]
+  ],
+  "lat": 49.260594,
+  "lng": -123.254801
  },
  {
   "id": "LMRS",
@@ -30,7 +36,9 @@
   "code": "LMRS",
   "aliases": [
    "LMRS"
-  ]
+  ],
+  "lat": 49.260542,
+  "lng": -123.255519
  },
  {
   "id": "SERC",
@@ -38,7 +46,9 @@
   "code": "SERC",
   "aliases": [
    "SERC"
-  ]
+  ],
+  "lat": 49.245386,
+  "lng": -123.228081
  },
  {
   "id": "USB",
@@ -46,7 +56,9 @@
   "code": "USB",
   "aliases": [
    "USB"
-  ]
+  ],
+  "lat": 49.261303,
+  "lng": -123.253779
  },
  {
   "id": "BON2",
@@ -54,7 +66,9 @@
   "code": "BON2",
   "aliases": [
    "BON2"
-  ]
+  ],
+  "lat": 49.249485,
+  "lng": -123.234484
  },
  {
   "id": "BON1",
@@ -62,7 +76,9 @@
   "code": "BON1",
   "aliases": [
    "BON1"
-  ]
+  ],
+  "lat": 49.249283,
+  "lng": -123.235122
  },
  {
   "id": "BARN",
@@ -70,7 +86,9 @@
   "code": "BARN",
   "aliases": [
    "BARN"
-  ]
+  ],
+  "lat": 49.26193,
+  "lng": -123.251123
  },
  {
   "id": "MAR6",
@@ -78,7 +96,9 @@
   "code": "MAR6",
   "aliases": [
    "MAR6"
-  ]
+  ],
+  "lat": 49.261076,
+  "lng": -123.256073
  },
  {
   "id": "LGCY",
@@ -86,7 +106,9 @@
   "code": "LGCY",
   "aliases": [
    "LGCY"
-  ]
+  ],
+  "lat": 49.257457,
+  "lng": -123.248017
  },
  {
   "id": "PROM",
@@ -94,7 +116,9 @@
   "code": "PROM",
   "aliases": [
    "PROM"
-  ]
+  ],
+  "lat": 49.255946,
+  "lng": -123.247568
  },
  {
   "id": "NINE",
@@ -102,7 +126,9 @@
   "code": "NINE",
   "aliases": [
    "NINE"
-  ]
+  ],
+  "lat": 49.259323,
+  "lng": -123.247043
  },
  {
   "id": "REFL",
@@ -110,7 +136,9 @@
   "code": "REFL",
   "aliases": [
    "REFL"
-  ]
+  ],
+  "lat": 49.258248,
+  "lng": -123.246896
  },
  {
   "id": "MOA",
@@ -118,7 +146,9 @@
   "code": "MOA",
   "aliases": [
    "MOA"
-  ]
+  ],
+  "lat": 49.269498,
+  "lng": -123.259391
  },
  {
   "id": "SOMS",
@@ -126,7 +156,9 @@
   "code": "SOMS",
   "aliases": [
    "SOMS"
-  ]
+  ],
+  "lat": 49.256421,
+  "lng": -123.248109
  },
  {
   "id": "HAWT",
@@ -134,7 +166,9 @@
   "code": "HAWT",
   "aliases": [
    "HAWT"
-  ]
+  ],
+  "lat": 49.258172,
+  "lng": -123.248584
  },
  {
   "id": "CLEM",
@@ -142,7 +176,9 @@
   "code": "CLEM",
   "aliases": [
    "CLEM"
-  ]
+  ],
+  "lat": 49.258213,
+  "lng": -123.245844
  },
  {
   "id": "CCP",
@@ -150,7 +186,9 @@
   "code": "CCP",
   "aliases": [
    "CCP"
-  ]
+  ],
+  "lat": 49.262359,
+  "lng": -123.253199
  },
  {
   "id": "CGPC",
@@ -158,7 +196,9 @@
   "code": "CGPC",
   "aliases": [
    "CGPC"
-  ]
+  ],
+  "lat": 49.270999,
+  "lng": -123.258473
  },
  {
   "id": "CGPH",
@@ -166,7 +206,9 @@
   "code": "CGPH",
   "aliases": [
    "CGPH"
-  ]
+  ],
+  "lat": 49.271375,
+  "lng": -123.257675
  },
  {
   "id": "INTL",
@@ -174,7 +216,9 @@
   "code": "INTL",
   "aliases": [
    "INTL"
-  ]
+  ],
+  "lat": 49.267805,
+  "lng": -123.258961
  },
  {
   "id": "BOT6",
@@ -182,7 +226,9 @@
   "code": "BOT6",
   "aliases": [
    "BOT6"
-  ]
+  ],
+  "lat": 49.254777,
+  "lng": -123.247637
  },
  {
   "id": "BOT8",
@@ -190,7 +236,9 @@
   "code": "BOT8",
   "aliases": [
    "BOT8"
-  ]
+  ],
+  "lat": 49.253644,
+  "lng": -123.245841
  },
  {
   "id": "GRN7",
@@ -198,7 +246,9 @@
   "code": "GRN7",
   "aliases": [
    "GRN7"
-  ]
+  ],
+  "lat": 49.271282,
+  "lng": -123.256255
  },
  {
   "id": "LOGN",
@@ -206,7 +256,9 @@
   "code": "LOGN",
   "aliases": [
    "LOGN"
-  ]
+  ],
+  "lat": 49.258794,
+  "lng": -123.245698
  },
  {
   "id": "FRM3",
@@ -214,7 +266,9 @@
   "code": "FRM3",
   "aliases": [
    "FRM3"
-  ]
+  ],
+  "lat": 49.251475,
+  "lng": -123.239792
  },
  {
   "id": "BRDF",
@@ -222,7 +276,9 @@
   "code": "BRDF",
   "aliases": [
    "BRDF"
-  ]
+  ],
+  "lat": 49.260296,
+  "lng": -123.254521
  },
  {
   "id": "PAPC",
@@ -230,7 +286,9 @@
   "code": "PAPC",
   "aliases": [
    "PAPC"
-  ]
+  ],
+  "lat": 49.261414,
+  "lng": -123.247581
  },
  {
   "id": "JOUR",
@@ -238,7 +296,9 @@
   "code": "JOUR",
   "aliases": [
    "JOUR"
-  ]
+  ],
+  "lat": 49.258032,
+  "lng": -123.247486
  },
  {
   "id": "GRN2",
@@ -246,7 +306,9 @@
   "code": "GRN2",
   "aliases": [
    "GRN2"
-  ]
+  ],
+  "lat": 49.270994,
+  "lng": -123.255576
  },
  {
   "id": "GRN6",
@@ -254,7 +316,9 @@
   "code": "GRN6",
   "aliases": [
    "GRN6"
-  ]
+  ],
+  "lat": 49.271147,
+  "lng": -123.256547
  },
  {
   "id": "GRN8",
@@ -262,7 +326,9 @@
   "code": "GRN8",
   "aliases": [
    "GRN8"
-  ]
+  ],
+  "lat": 49.271296,
+  "lng": -123.256695
  },
  {
   "id": "WMAX",
@@ -270,7 +336,9 @@
   "code": "WMAX",
   "aliases": [
    "WMAX"
-  ]
+  ],
+  "lat": 49.266245,
+  "lng": -123.257167
  },
  {
   "id": "WDL",
@@ -278,7 +346,9 @@
   "code": "WDL",
   "aliases": [
    "WDL"
-  ]
+  ],
+  "lat": 49.261453,
+  "lng": -123.252269
  },
  {
   "id": "BUTO",
@@ -287,7 +357,9 @@
   "aliases": [
    "BUTO",
    "Buchanan Tower"
-  ]
+  ],
+  "lat": 49.26858,
+  "lng": -123.253451
  },
  {
   "id": "HORT",
@@ -295,7 +367,9 @@
   "code": "HORT",
   "aliases": [
    "HORT"
-  ]
+  ],
+  "lat": 49.261395,
+  "lng": -123.252773
  },
  {
   "id": "STAO",
@@ -303,7 +377,9 @@
   "code": "STAO",
   "aliases": [
    "STAO"
-  ]
+  ],
+  "lat": 49.267829,
+  "lng": -123.257757
  },
  {
   "id": "PARC",
@@ -311,7 +387,9 @@
   "code": "PARC",
   "aliases": [
    "PARC"
-  ]
+  ],
+  "lat": 49.245085,
+  "lng": -123.229708
  },
  {
   "id": "MCDN",
@@ -319,7 +397,9 @@
   "code": "MCDN",
   "aliases": [
    "MCDN"
-  ]
+  ],
+  "lat": 49.265352,
+  "lng": -123.245328
  },
  {
   "id": "CSCA",
@@ -327,7 +407,9 @@
   "code": "CSCA",
   "aliases": [
    "CSCA"
-  ]
+  ],
+  "lat": 49.258465,
+  "lng": -123.249669
  },
  {
   "id": "VNR07",
@@ -335,7 +417,9 @@
   "code": "VNR07",
   "aliases": [
    "VNR07"
-  ]
+  ],
+  "lat": 49.265689,
+  "lng": -123.259145
  },
  {
   "id": "VNR09",
@@ -343,7 +427,9 @@
   "code": "VNR09",
   "aliases": [
    "VNR09"
-  ]
+  ],
+  "lat": 49.26532,
+  "lng": -123.259616
  },
  {
   "id": "VNR01",
@@ -351,7 +437,9 @@
   "code": "VNR01",
   "aliases": [
    "VNR01"
-  ]
+  ],
+  "lat": 49.265267,
+  "lng": -123.258796
  },
  {
   "id": "VNR04",
@@ -359,7 +447,9 @@
   "code": "VNR04",
   "aliases": [
    "VNR04"
-  ]
+  ],
+  "lat": 49.264858,
+  "lng": -123.259508
  },
  {
   "id": "VNR06",
@@ -367,7 +457,9 @@
   "code": "VNR06",
   "aliases": [
    "VNR06"
-  ]
+  ],
+  "lat": 49.26461,
+  "lng": -123.26001
  },
  {
   "id": "VNR12",
@@ -375,7 +467,9 @@
   "code": "VNR12",
   "aliases": [
    "VNR12"
-  ]
+  ],
+  "lat": 49.264032,
+  "lng": -123.259536
  },
  {
   "id": "VNR02",
@@ -383,7 +477,9 @@
   "code": "VNR02",
   "aliases": [
    "VNR02"
-  ]
+  ],
+  "lat": 49.263741,
+  "lng": -123.258973
  },
  {
   "id": "LAX",
@@ -391,7 +487,9 @@
   "code": "LAX",
   "aliases": [
    "LAX"
-  ]
+  ],
+  "lat": 49.260645,
+  "lng": -123.250075
  },
  {
   "id": "VNR05",
@@ -399,7 +497,9 @@
   "code": "VNR05",
   "aliases": [
    "VNR05"
-  ]
+  ],
+  "lat": 49.263878,
+  "lng": -123.257641
  },
  {
   "id": "VNR10",
@@ -407,7 +507,9 @@
   "code": "VNR10",
   "aliases": [
    "VNR10"
-  ]
+  ],
+  "lat": 49.263909,
+  "lng": -123.258435
  },
  {
   "id": "DPAV",
@@ -415,7 +517,9 @@
   "code": "DPAV",
   "aliases": [
    "DPAV"
-  ]
+  ],
+  "lat": 49.263557,
+  "lng": -123.244472
  },
  {
   "id": "KPAV",
@@ -423,7 +527,9 @@
   "code": "KPAV",
   "aliases": [
    "KPAV"
-  ]
+  ],
+  "lat": 49.264159,
+  "lng": -123.246013
  },
  {
   "id": "TRAN",
@@ -431,7 +537,9 @@
   "code": "TRAN",
   "aliases": [
    "TRAN"
-  ]
+  ],
+  "lat": 49.267757,
+  "lng": -123.24744
  },
  {
   "id": "TRF24",
@@ -439,7 +547,9 @@
   "code": "TRF24",
   "aliases": [
    "TRF24"
-  ]
+  ],
+  "lat": 49.246356,
+  "lng": -123.229174
  },
  {
   "id": "YURT",
@@ -447,7 +557,9 @@
   "code": "YURT",
   "aliases": [
    "YURT"
-  ]
+  ],
+  "lat": 49.251263,
+  "lng": -123.23993
  },
  {
   "id": "TRF22",
@@ -455,7 +567,9 @@
   "code": "TRF22",
   "aliases": [
    "TRF22"
-  ]
+  ],
+  "lat": 49.2469,
+  "lng": -123.230996
  },
  {
   "id": "TRF21",
@@ -463,7 +577,9 @@
   "code": "TRF21",
   "aliases": [
    "TRF21"
-  ]
+  ],
+  "lat": 49.24836,
+  "lng": -123.230536
  },
  {
   "id": "TRF20",
@@ -471,7 +587,9 @@
   "code": "TRF20",
   "aliases": [
    "TRF20"
-  ]
+  ],
+  "lat": 49.246184,
+  "lng": -123.229363
  },
  {
   "id": "EOS",
@@ -479,7 +597,9 @@
   "code": "EOS",
   "aliases": [
    "EOS"
-  ]
+  ],
+  "lat": 49.262568,
+  "lng": -123.252511
  },
  {
   "id": "CCM",
@@ -487,7 +607,9 @@
   "code": "CCM",
   "aliases": [
    "CCM"
-  ]
+  ],
+  "lat": 49.246787,
+  "lng": -123.233395
  },
  {
   "id": "CUNN",
@@ -495,7 +617,9 @@
   "code": "CUNN",
   "aliases": [
    "CUNN"
-  ]
+  ],
+  "lat": 49.264756,
+  "lng": -123.248726
  },
  {
   "id": "HEBB",
@@ -504,7 +628,9 @@
   "aliases": [
    "HEBB",
    "Hebb Building"
-  ]
+  ],
+  "lat": 49.26605,
+  "lng": -123.251776
  },
  {
   "id": "MCML",
@@ -514,7 +640,9 @@
    "MCML",
    "Agora Cafe",
    "MacMillan Building"
-  ]
+  ],
+  "lat": 49.261056,
+  "lng": -123.250722
  },
  {
   "id": "TRF15",
@@ -522,7 +650,9 @@
   "code": "TRF15",
   "aliases": [
    "TRF15"
-  ]
+  ],
+  "lat": 49.24601,
+  "lng": -123.229644
  },
  {
   "id": "TRF14",
@@ -530,7 +660,9 @@
   "code": "TRF14",
   "aliases": [
    "TRF14"
-  ]
+  ],
+  "lat": 49.247642,
+  "lng": -123.230594
  },
  {
   "id": "TRF12",
@@ -538,7 +670,9 @@
   "code": "TRF12",
   "aliases": [
    "TRF12"
-  ]
+  ],
+  "lat": 49.246376,
+  "lng": -123.229845
  },
  {
   "id": "MINL",
@@ -546,7 +680,9 @@
   "code": "MINL",
   "aliases": [
    "MINL"
-  ]
+  ],
+  "lat": 49.261131,
+  "lng": -123.252095
  },
  {
   "id": "TRF10",
@@ -554,7 +690,9 @@
   "code": "TRF10",
   "aliases": [
    "TRF10"
-  ]
+  ],
+  "lat": 49.248285,
+  "lng": -123.229386
  },
  {
   "id": "TRF09",
@@ -562,7 +700,9 @@
   "code": "TRF09",
   "aliases": [
    "TRF09"
-  ]
+  ],
+  "lat": 49.247861,
+  "lng": -123.229472
  },
  {
   "id": "ICCS",
@@ -570,7 +710,9 @@
   "code": "ICCS",
   "aliases": [
    "ICCS"
-  ]
+  ],
+  "lat": 49.261172,
+  "lng": -123.248807
  },
  {
   "id": "FNH",
@@ -578,7 +720,9 @@
   "code": "FNH",
   "aliases": [
    "FNH"
-  ]
+  ],
+  "lat": 49.263991,
+  "lng": -123.249716
  },
  {
   "id": "CSB",
@@ -586,7 +730,9 @@
   "code": "CSB",
   "aliases": [
    "CSB"
-  ]
+  ],
+  "lat": 49.263337,
+  "lng": -123.255022
  },
  {
   "id": "BRC",
@@ -594,7 +740,9 @@
   "code": "BRC",
   "aliases": [
    "BRC"
-  ]
+  ],
+  "lat": 49.26412,
+  "lng": -123.24719
  },
  {
   "id": "TRF06",
@@ -602,7 +750,9 @@
   "code": "TRF06",
   "aliases": [
    "TRF06"
-  ]
+  ],
+  "lat": 49.246743,
+  "lng": -123.230737
  },
  {
   "id": "AERL",
@@ -610,7 +760,9 @@
   "code": "AERL",
   "aliases": [
    "AERL"
-  ]
+  ],
+  "lat": 49.263744,
+  "lng": -123.250986
  },
  {
   "id": "GUNN",
@@ -618,7 +770,9 @@
   "code": "GUNN",
   "aliases": [
    "GUNN"
-  ]
+  ],
+  "lat": 49.260946,
+  "lng": -123.241661
  },
  {
   "id": "TRF04",
@@ -626,7 +780,9 @@
   "code": "TRF04",
   "aliases": [
    "TRF04"
-  ]
+  ],
+  "lat": 49.247496,
+  "lng": -123.230312
  },
  {
   "id": "MCLD",
@@ -635,7 +791,9 @@
   "aliases": [
    "MCLD",
    "MacLeod Building"
-  ]
+  ],
+  "lat": 49.261713,
+  "lng": -123.2494
  },
  {
   "id": "TRF01",
@@ -643,7 +801,9 @@
   "code": "TRF01",
   "aliases": [
    "TRF01"
-  ]
+  ],
+  "lat": 49.247704,
+  "lng": -123.230027
  },
  {
   "id": "TRF03",
@@ -651,7 +811,9 @@
   "code": "TRF03",
   "aliases": [
    "TRF03"
-  ]
+  ],
+  "lat": 49.246864,
+  "lng": -123.230165
  },
  {
   "id": "TRF05",
@@ -659,7 +821,9 @@
   "code": "TRF05",
   "aliases": [
    "TRF05"
-  ]
+  ],
+  "lat": 49.246658,
+  "lng": -123.229921
  },
  {
   "id": "SPPH",
@@ -667,7 +831,9 @@
   "code": "SPPH",
   "aliases": [
    "SPPH"
-  ]
+  ],
+  "lat": 49.264233,
+  "lng": -123.24842
  },
  {
   "id": "IRSC",
@@ -675,7 +841,9 @@
   "code": "IRSC",
   "aliases": [
    "IRSC"
-  ]
+  ],
+  "lat": 49.266987,
+  "lng": -123.25375
  },
  {
   "id": "PHRM",
@@ -684,7 +852,9 @@
   "aliases": [
    "PHRM",
    "Pharmaceutical Sciences"
-  ]
+  ],
+  "lat": 49.262256,
+  "lng": -123.243293
  },
  {
   "id": "TRF02",
@@ -692,7 +862,9 @@
   "code": "TRF02",
   "aliases": [
    "TRF02"
-  ]
+  ],
+  "lat": 49.247235,
+  "lng": -123.229418
  },
  {
   "id": "MEDC",
@@ -700,7 +872,9 @@
   "code": "MEDC",
   "aliases": [
    "MEDC"
-  ]
+  ],
+  "lat": 49.264944,
+  "lng": -123.24786
  },
  {
   "id": "PPAV",
@@ -708,7 +882,9 @@
   "code": "PPAV",
   "aliases": [
    "PPAV"
-  ]
+  ],
+  "lat": 49.263271,
+  "lng": -123.245942
  },
  {
   "id": "TEF3",
@@ -716,7 +892,9 @@
   "code": "TEF3",
   "aliases": [
    "TEF3"
-  ]
+  ],
+  "lat": 49.261149,
+  "lng": -123.246304
  },
  {
   "id": "GMCG",
@@ -724,7 +902,9 @@
   "code": "GMCG",
   "aliases": [
    "GMCG"
-  ]
+  ],
+  "lat": 49.261794,
+  "lng": -123.246783
  },
  {
   "id": "FRDM",
@@ -732,7 +912,9 @@
   "code": "FRDM",
   "aliases": [
    "FRDM"
-  ]
+  ],
+  "lat": 49.265342,
+  "lng": -123.246231
  },
  {
   "id": "CNTL",
@@ -740,7 +922,9 @@
   "code": "CNTL",
   "aliases": [
    "CNTL"
-  ]
+  ],
+  "lat": 49.266334,
+  "lng": -123.247255
  },
  {
   "id": "KENN",
@@ -748,7 +932,9 @@
   "code": "KENN",
   "aliases": [
    "KENN"
-  ]
+  ],
+  "lat": 49.263314,
+  "lng": -123.253861
  },
  {
   "id": "FOCL",
@@ -756,7 +942,9 @@
   "code": "FOCL",
   "aliases": [
    "FOCL"
-  ]
+  ],
+  "lat": 49.266177,
+  "lng": -123.248442
  },
  {
   "id": "RIX",
@@ -764,7 +952,9 @@
   "code": "RIX",
   "aliases": [
    "RIX"
-  ]
+  ],
+  "lat": 49.261969,
+  "lng": -123.246301
  },
  {
   "id": "STRG",
@@ -772,7 +962,9 @@
   "code": "STRG",
   "aliases": [
    "STRG"
-  ]
+  ],
+  "lat": 49.26583,
+  "lng": -123.246169
  },
  {
   "id": "LIU",
@@ -780,7 +972,9 @@
   "code": "LIU",
   "aliases": [
    "LIU"
-  ]
+  ],
+  "lat": 49.267557,
+  "lng": -123.259279
  },
  {
   "id": "MBOL",
@@ -788,7 +982,9 @@
   "code": "MBOL",
   "aliases": [
    "MBOL"
-  ]
+  ],
+  "lat": 49.270573,
+  "lng": -123.256025
  },
  {
   "id": "ANSO",
@@ -796,7 +992,9 @@
   "code": "ANSO",
   "aliases": [
    "ANSO"
-  ]
+  ],
+  "lat": 49.270265,
+  "lng": -123.257527
  },
  {
   "id": "TFPB",
@@ -804,7 +1002,9 @@
   "code": "TFPB",
   "aliases": [
    "TFPB"
-  ]
+  ],
+  "lat": 49.263901,
+  "lng": -123.253966
  },
  {
   "id": "ACEN",
@@ -813,7 +1013,9 @@
   "aliases": [
    "ACEN",
    "Asian Centre"
-  ]
+  ],
+  "lat": 49.266747,
+  "lng": -123.258708
  },
  {
   "id": "WLIB",
@@ -822,7 +1024,9 @@
   "aliases": [
    "WLIB",
    "Woodward Library"
-  ]
+  ],
+  "lat": 49.264553,
+  "lng": -123.247589
  },
  {
   "id": "WESB",
@@ -831,7 +1035,9 @@
   "aliases": [
    "WESB",
    "Wesbrook Building"
-  ]
+  ],
+  "lat": 49.265255,
+  "lng": -123.249234
  },
  {
   "id": "ENV6",
@@ -839,7 +1045,9 @@
   "code": "ENV6",
   "aliases": [
    "ENV6"
-  ]
+  ],
+  "lat": 49.243787,
+  "lng": -123.22869
  },
  {
   "id": "ENV3",
@@ -847,7 +1055,9 @@
   "code": "ENV3",
   "aliases": [
    "ENV3"
-  ]
+  ],
+  "lat": 49.243349,
+  "lng": -123.228145
  },
  {
   "id": "ENV5",
@@ -855,7 +1065,9 @@
   "code": "ENV5",
   "aliases": [
    "ENV5"
-  ]
+  ],
+  "lat": 49.243364,
+  "lng": -123.228067
  },
  {
   "id": "ENV1",
@@ -863,7 +1075,9 @@
   "code": "ENV1",
   "aliases": [
    "ENV1"
-  ]
+  ],
+  "lat": 49.243333,
+  "lng": -123.228669
  },
  {
   "id": "ENV4",
@@ -871,7 +1085,9 @@
   "code": "ENV4",
   "aliases": [
    "ENV4"
-  ]
+  ],
+  "lat": 49.24347,
+  "lng": -123.229002
  },
  {
   "id": "AYOH",
@@ -879,7 +1095,9 @@
   "code": "AYOH",
   "aliases": [
    "AYOH"
-  ]
+  ],
+  "lat": 49.26304,
+  "lng": -123.243423
  },
  {
   "id": "ORCH",
@@ -888,7 +1106,9 @@
   "aliases": [
    "ORCH",
    "Orchard Commons"
-  ]
+  ],
+  "lat": 49.260328,
+  "lng": -123.251126
  },
  {
   "id": "NSDC",
@@ -896,7 +1116,9 @@
   "code": "NSDC",
   "aliases": [
    "NSDC"
-  ]
+  ],
+  "lat": 49.257156,
+  "lng": -123.239959
  },
  {
   "id": "PLS2",
@@ -904,7 +1126,9 @@
   "code": "PLS2",
   "aliases": [
    "PLS2"
-  ]
+  ],
+  "lat": 49.256445,
+  "lng": -123.249275
  },
  {
   "id": "MAR4",
@@ -912,7 +1136,9 @@
   "code": "MAR4",
   "aliases": [
    "MAR4"
-  ]
+  ],
+  "lat": 49.261558,
+  "lng": -123.255355
  },
  {
   "id": "MAR5",
@@ -920,7 +1146,9 @@
   "code": "MAR5",
   "aliases": [
    "MAR5"
-  ]
+  ],
+  "lat": 49.261116,
+  "lng": -123.254909
  },
  {
   "id": "MAR1",
@@ -928,7 +1156,9 @@
   "code": "MAR1",
   "aliases": [
    "MAR1"
-  ]
+  ],
+  "lat": 49.262002,
+  "lng": -123.255886
  },
  {
   "id": "IBLC",
@@ -940,7 +1170,9 @@
    "Irving K. Barber",
    "Irving K Barber",
    "IKBLC"
-  ]
+  ],
+  "lat": 49.267577,
+  "lng": -123.252754
  },
  {
   "id": "GASG",
@@ -948,7 +1180,9 @@
   "code": "GASG",
   "aliases": [
    "GASG"
-  ]
+  ],
+  "lat": 49.256018,
+  "lng": -123.24604
  },
  {
   "id": "FNLH",
@@ -956,7 +1190,9 @@
   "code": "FNLH",
   "aliases": [
    "FNLH"
-  ]
+  ],
+  "lat": 49.265569,
+  "lng": -123.25741
  },
  {
   "id": "ANGU",
@@ -965,7 +1201,9 @@
   "aliases": [
    "ANGU",
    "Henry Angus"
-  ]
+  ],
+  "lat": 49.265089,
+  "lng": -123.253894
  },
  {
   "id": "MGYM",
@@ -974,7 +1212,9 @@
   "aliases": [
    "MGYM",
    "War Memorial Gym"
-  ]
+  ],
+  "lat": 49.26677,
+  "lng": -123.24765
  },
  {
   "id": "TENN",
@@ -982,7 +1222,9 @@
   "code": "TENN",
   "aliases": [
    "TENN"
-  ]
+  ],
+  "lat": 49.259392,
+  "lng": -123.243492
  },
  {
   "id": "ENV7",
@@ -990,7 +1232,9 @@
   "code": "ENV7",
   "aliases": [
    "ENV7"
-  ]
+  ],
+  "lat": 49.243445,
+  "lng": -123.228738
  },
  {
   "id": "BOT4",
@@ -998,7 +1242,9 @@
   "code": "BOT4",
   "aliases": [
    "BOT4"
-  ]
+  ],
+  "lat": 49.253248,
+  "lng": -123.247122
  },
  {
   "id": "AZAL",
@@ -1006,7 +1252,9 @@
   "code": "AZAL",
   "aliases": [
    "AZAL"
-  ]
+  ],
+  "lat": 49.25789,
+  "lng": -123.2495
  },
  {
   "id": "MAR2",
@@ -1014,7 +1262,9 @@
   "code": "MAR2",
   "aliases": [
    "MAR2"
-  ]
+  ],
+  "lat": 49.261875,
+  "lng": -123.256767
  },
  {
   "id": "BRCN",
@@ -1022,7 +1272,9 @@
   "code": "BRCN",
   "aliases": [
    "BRCN"
-  ]
+  ],
+  "lat": 49.269584,
+  "lng": -123.252638
  },
  {
   "id": "TAMK",
@@ -1030,7 +1282,9 @@
   "code": "TAMK",
   "aliases": [
    "TAMK"
-  ]
+  ],
+  "lat": 49.259606,
+  "lng": -123.246322
  },
  {
   "id": "RUGC",
@@ -1038,7 +1292,9 @@
   "code": "RUGC",
   "aliases": [
    "RUGC"
-  ]
+  ],
+  "lat": 49.259581,
+  "lng": -123.2413
  },
  {
   "id": "SUMA",
@@ -1046,7 +1302,9 @@
   "code": "SUMA",
   "aliases": [
    "SUMA"
-  ]
+  ],
+  "lat": 49.258277,
+  "lng": -123.250055
  },
  {
   "id": "RSCU",
@@ -1054,7 +1312,9 @@
   "code": "RSCU",
   "aliases": [
    "RSCU"
-  ]
+  ],
+  "lat": 49.267517,
+  "lng": -123.254507
  },
  {
   "id": "GEOG",
@@ -1063,7 +1323,9 @@
   "aliases": [
    "GEOG",
    "Geography Building"
-  ]
+  ],
+  "lat": 49.265979,
+  "lng": -123.256142
  },
  {
   "id": "PLS1",
@@ -1071,7 +1333,9 @@
   "code": "PLS1",
   "aliases": [
    "PLS1"
-  ]
+  ],
+  "lat": 49.256308,
+  "lng": -123.249502
  },
  {
   "id": "OBCC",
@@ -1079,7 +1343,9 @@
   "code": "OBCC",
   "aliases": [
    "OBCC"
-  ]
+  ],
+  "lat": 49.258907,
+  "lng": -123.248287
  },
  {
   "id": "PART",
@@ -1087,7 +1353,9 @@
   "code": "PART",
   "aliases": [
    "PART"
-  ]
+  ],
+  "lat": 49.26166,
+  "lng": -123.243051
  },
  {
   "id": "PARW",
@@ -1095,7 +1363,9 @@
   "code": "PARW",
   "aliases": [
    "PARW"
-  ]
+  ],
+  "lat": 49.262597,
+  "lng": -123.255025
  },
  {
   "id": "BOT2",
@@ -1103,7 +1373,9 @@
   "code": "BOT2",
   "aliases": [
    "BOT2"
-  ]
+  ],
+  "lat": 49.253884,
+  "lng": -123.251106
  },
  {
   "id": "BOT3",
@@ -1111,7 +1383,9 @@
   "code": "BOT3",
   "aliases": [
    "BOT3"
-  ]
+  ],
+  "lat": 49.254149,
+  "lng": -123.251242
  },
  {
   "id": "OSB2",
@@ -1119,7 +1393,9 @@
   "code": "OSB2",
   "aliases": [
    "OSB2"
-  ]
+  ],
+  "lat": 49.259969,
+  "lng": -123.244321
  },
  {
   "id": "OSB1",
@@ -1127,7 +1403,9 @@
   "code": "OSB1",
   "aliases": [
    "OSB1"
-  ]
+  ],
+  "lat": 49.260288,
+  "lng": -123.243723
  },
  {
   "id": "RUGB",
@@ -1135,7 +1413,9 @@
   "code": "RUGB",
   "aliases": [
    "RUGB"
-  ]
+  ],
+  "lat": 49.258668,
+  "lng": -123.244019
  },
  {
   "id": "THR4",
@@ -1143,7 +1423,9 @@
   "code": "THR4",
   "aliases": [
    "THR4"
-  ]
+  ],
+  "lat": 49.259144,
+  "lng": -123.250311
  },
  {
   "id": "THR5",
@@ -1151,7 +1433,9 @@
   "code": "THR5",
   "aliases": [
    "THR5"
-  ]
+  ],
+  "lat": 49.25949,
+  "lng": -123.250587
  },
  {
   "id": "THR2",
@@ -1159,7 +1443,9 @@
   "code": "THR2",
   "aliases": [
    "THR2"
-  ]
+  ],
+  "lat": 49.259901,
+  "lng": -123.24781
  },
  {
   "id": "GRN5",
@@ -1167,7 +1453,9 @@
   "code": "GRN5",
   "aliases": [
    "GRN5"
-  ]
+  ],
+  "lat": 49.270833,
+  "lng": -123.256
  },
  {
   "id": "GRN9",
@@ -1175,7 +1463,9 @@
   "code": "GRN9",
   "aliases": [
    "GRN9"
-  ]
+  ],
+  "lat": 49.270858,
+  "lng": -123.256524
  },
  {
   "id": "GRN10",
@@ -1183,7 +1473,9 @@
   "code": "GRN10",
   "aliases": [
    "GRN10"
-  ]
+  ],
+  "lat": 49.270904,
+  "lng": -123.256961
  },
  {
   "id": "THUN",
@@ -1194,7 +1486,9 @@
    "Doug Mitchell",
    "Thunderbird Arena",
    "Thunderbird Sports Centre"
-  ]
+  ],
+  "lat": 49.260611,
+  "lng": -123.242178
  },
  {
   "id": "GRN4",
@@ -1202,7 +1496,9 @@
   "code": "GRN4",
   "aliases": [
    "GRN4"
-  ]
+  ],
+  "lat": 49.270988,
+  "lng": -123.256318
  },
  {
   "id": "STAD",
@@ -1211,7 +1507,9 @@
   "aliases": [
    "STAD",
    "Thunderbird Stadium"
-  ]
+  ],
+  "lat": 49.254732,
+  "lng": -123.244688
  },
  {
   "id": "GRN1",
@@ -1219,7 +1517,9 @@
   "code": "GRN1",
   "aliases": [
    "GRN1"
-  ]
+  ],
+  "lat": 49.271155,
+  "lng": -123.25564
  },
  {
   "id": "VNR08",
@@ -1227,7 +1527,9 @@
   "code": "VNR08",
   "aliases": [
    "VNR08"
-  ]
+  ],
+  "lat": 49.26435,
+  "lng": -123.25778
  },
  {
   "id": "VNR13",
@@ -1235,7 +1537,9 @@
   "code": "VNR13",
   "aliases": [
    "VNR13"
-  ]
+  ],
+  "lat": 49.26348,
+  "lng": -123.258307
  },
  {
   "id": "GRN3",
@@ -1243,7 +1547,9 @@
   "code": "GRN3",
   "aliases": [
    "GRN3"
-  ]
+  ],
+  "lat": 49.270865,
+  "lng": -123.255267
  },
  {
   "id": "CGSQ",
@@ -1251,7 +1557,9 @@
   "code": "CGSQ",
   "aliases": [
    "CGSQ"
-  ]
+  ],
+  "lat": 49.271417,
+  "lng": -123.257058
  },
  {
   "id": "MCKH",
@@ -1259,7 +1567,9 @@
   "code": "MCKH",
   "aliases": [
    "MCKH"
-  ]
+  ],
+  "lat": 49.267617,
+  "lng": -123.261231
  },
  {
   "id": "FOOT",
@@ -1267,7 +1577,9 @@
   "code": "FOOT",
   "aliases": [
    "FOOT"
-  ]
+  ],
+  "lat": 49.255249,
+  "lng": -123.245035
  },
  {
   "id": "RITS",
@@ -1275,7 +1587,9 @@
   "code": "RITS",
   "aliases": [
    "RITS"
-  ]
+  ],
+  "lat": 49.260101,
+  "lng": -123.253004
  },
  {
   "id": "VNR11",
@@ -1283,7 +1597,9 @@
   "code": "VNR11",
   "aliases": [
    "VNR11"
-  ]
+  ],
+  "lat": 49.263393,
+  "lng": -123.257533
  },
  {
   "id": "AXIS",
@@ -1291,7 +1607,9 @@
   "code": "AXIS",
   "aliases": [
    "AXIS"
-  ]
+  ],
+  "lat": 49.27009,
+  "lng": -123.252183
  },
  {
   "id": "CLCK",
@@ -1299,7 +1617,9 @@
   "code": "CLCK",
   "aliases": [
    "CLCK"
-  ]
+  ],
+  "lat": 49.26735,
+  "lng": -123.253677
  },
  {
   "id": "UCEN",
@@ -1307,7 +1627,9 @@
   "code": "UCEN",
   "aliases": [
    "UCEN"
-  ]
+  ],
+  "lat": 49.26887,
+  "lng": -123.257263
  },
  {
   "id": "BOOK",
@@ -1315,7 +1637,9 @@
   "code": "BOOK",
   "aliases": [
    "BOOK"
-  ]
+  ],
+  "lat": 49.265025,
+  "lng": -123.250639
  },
  {
   "id": "ARGW",
@@ -1323,7 +1647,9 @@
   "code": "ARGW",
   "aliases": [
    "ARGW"
-  ]
+  ],
+  "lat": 49.27078,
+  "lng": -123.251353
  },
  {
   "id": "STIR",
@@ -1331,7 +1657,9 @@
   "code": "STIR",
   "aliases": [
    "STIR"
-  ]
+  ],
+  "lat": 49.270476,
+  "lng": -123.252467
  },
  {
   "id": "FSC",
@@ -1340,7 +1668,9 @@
   "aliases": [
    "FSC",
    "Forest Sciences Centre"
-  ]
+  ],
+  "lat": 49.260428,
+  "lng": -123.248314
  },
  {
   "id": "FORW",
@@ -1349,7 +1679,9 @@
   "aliases": [
    "FORW",
    "Frank Forward"
-  ]
+  ],
+  "lat": 49.261687,
+  "lng": -123.251707
  },
  {
   "id": "KAIS",
@@ -1359,7 +1691,9 @@
    "KAIS",
    "Fred Kaiser",
    "Kaiser"
-  ]
+  ],
+  "lat": 49.262358,
+  "lng": -123.250074
  },
  {
   "id": "FRWO",
@@ -1368,7 +1702,9 @@
   "aliases": [
    "FRWO",
    "Frederic Wood Theatre"
-  ]
+  ],
+  "lat": 49.268049,
+  "lng": -123.256947
  },
  {
   "id": "HENN",
@@ -1377,7 +1713,9 @@
   "aliases": [
    "HENN",
    "Hennings"
-  ]
+  ],
+  "lat": 49.266439,
+  "lng": -123.252214
  },
  {
   "id": "LSC",
@@ -1385,7 +1723,9 @@
   "code": "LSC",
   "aliases": [
    "LSC"
-  ]
+  ],
+  "lat": 49.262539,
+  "lng": -123.24512
  },
  {
   "id": "MSL",
@@ -1393,7 +1733,9 @@
   "code": "MSL",
   "aliases": [
    "MSL"
-  ]
+  ],
+  "lat": 49.264549,
+  "lng": -123.250247
  },
  {
   "id": "LASR",
@@ -1402,7 +1744,9 @@
   "aliases": [
    "LASR",
    "Lasserre"
-  ]
+  ],
+  "lat": 49.267585,
+  "lng": -123.255979
  },
  {
   "id": "OAB",
@@ -1410,7 +1754,9 @@
   "code": "OAB",
   "aliases": [
    "OAB"
-  ]
+  ],
+  "lat": 49.267102,
+  "lng": -123.255518
  },
  {
   "id": "EXCH",
@@ -1418,7 +1764,9 @@
   "code": "EXCH",
   "aliases": [
    "EXCH"
-  ]
+  ],
+  "lat": 49.268609,
+  "lng": -123.247724
  },
  {
   "id": "MATX",
@@ -1428,7 +1776,9 @@
    "MATX",
    "Math Annex",
    "Mathematics Annex"
-  ]
+  ],
+  "lat": 49.26609,
+  "lng": -123.25484
  },
  {
   "id": "MATH",
@@ -1436,7 +1786,9 @@
   "code": "MATH",
   "aliases": [
    "MATH"
-  ]
+  ],
+  "lat": 49.266449,
+  "lng": -123.255554
  },
  {
   "id": "BONR",
@@ -1444,7 +1796,9 @@
   "code": "BONR",
   "aliases": [
    "BONR"
-  ]
+  ],
+  "lat": 49.244522,
+  "lng": -123.229171
  },
  {
   "id": "CEC",
@@ -1452,7 +1806,9 @@
   "code": "CEC",
   "aliases": [
    "CEC"
-  ]
+  ],
+  "lat": 49.261655,
+  "lng": -123.245065
  },
  {
   "id": "COMP",
@@ -1460,7 +1816,9 @@
   "code": "COMP",
   "aliases": [
    "COMP"
-  ]
+  ],
+  "lat": 49.244884,
+  "lng": -123.228026
  },
  {
   "id": "ENV2",
@@ -1468,7 +1826,9 @@
   "code": "ENV2",
   "aliases": [
    "ENV2"
-  ]
+  ],
+  "lat": 49.243679,
+  "lng": -123.229024
  },
  {
   "id": "VNRP",
@@ -1476,7 +1836,9 @@
   "code": "VNRP",
   "aliases": [
    "VNRP"
-  ]
+  ],
+  "lat": 49.264816,
+  "lng": -123.260255
  },
  {
   "id": "BOSS",
@@ -1484,7 +1846,9 @@
   "code": "BOSS",
   "aliases": [
    "BOSS"
-  ]
+  ],
+  "lat": 49.262183,
+  "lng": -123.254417
  },
  {
   "id": "ALSC",
@@ -1494,7 +1858,9 @@
    "ALSC",
    "Abdul Ladha",
    "Ladha Science"
-  ]
+  ],
+  "lat": 49.266075,
+  "lng": -123.251372
  },
  {
   "id": "CHOI",
@@ -1502,7 +1868,9 @@
   "code": "CHOI",
   "aliases": [
    "CHOI"
-  ]
+  ],
+  "lat": 49.267265,
+  "lng": -123.257955
  },
  {
   "id": "ESC",
@@ -1511,7 +1879,9 @@
   "aliases": [
    "ESC",
    "Engineering Student Centre"
-  ]
+  ],
+  "lat": 49.262199,
+  "lng": -123.249288
  },
  {
   "id": "PCW",
@@ -1519,7 +1889,9 @@
   "code": "PCW",
   "aliases": [
    "PCW"
-  ]
+  ],
+  "lat": 49.263549,
+  "lng": -123.255462
  },
  {
   "id": "PCE",
@@ -1527,7 +1899,9 @@
   "code": "PCE",
   "aliases": [
    "PCE"
-  ]
+  ],
+  "lat": 49.263864,
+  "lng": -123.254492
  },
  {
   "id": "PCN",
@@ -1535,7 +1909,9 @@
   "code": "PCN",
   "aliases": [
    "PCN"
-  ]
+  ],
+  "lat": 49.26399,
+  "lng": -123.256066
  },
  {
   "id": "TPR2",
@@ -1543,7 +1919,9 @@
   "code": "TPR2",
   "aliases": [
    "TPR2"
-  ]
+  ],
+  "lat": 49.258697,
+  "lng": -123.253533
  },
  {
   "id": "BETY",
@@ -1552,7 +1930,9 @@
   "aliases": [
    "BETY",
    "Beaty Biodiversity"
-  ]
+  ],
+  "lat": 49.263459,
+  "lng": -123.25016
  },
  {
   "id": "PARH",
@@ -1560,7 +1940,9 @@
   "code": "PARH",
   "aliases": [
    "PARH"
-  ]
+  ],
+  "lat": 49.2634,
+  "lng": -123.247852
  },
  {
   "id": "THR3",
@@ -1568,7 +1950,9 @@
   "code": "THR3",
   "aliases": [
    "THR3"
-  ]
+  ],
+  "lat": 49.259395,
+  "lng": -123.249321
  },
  {
   "id": "TPR3",
@@ -1576,7 +1960,9 @@
   "code": "TPR3",
   "aliases": [
    "TPR3"
-  ]
+  ],
+  "lat": 49.25934,
+  "lng": -123.252326
  },
  {
   "id": "MAR3",
@@ -1584,7 +1970,9 @@
   "code": "MAR3",
   "aliases": [
    "MAR3"
-  ]
+  ],
+  "lat": 49.261406,
+  "lng": -123.25685
  },
  {
   "id": "VNR03",
@@ -1592,7 +1980,9 @@
   "code": "VNR03",
   "aliases": [
    "VNR03"
-  ]
+  ],
+  "lat": 49.264657,
+  "lng": -123.258579
  },
  {
   "id": "ALRD",
@@ -1601,7 +1991,9 @@
   "aliases": [
    "ALRD",
    "Allard Hall"
-  ]
+  ],
+  "lat": 49.270039,
+  "lng": -123.253313
  },
  {
   "id": "BIOL",
@@ -1610,7 +2002,9 @@
   "aliases": [
    "BIOL",
    "Biological Sciences Building"
-  ]
+  ],
+  "lat": 49.264465,
+  "lng": -123.251368
  },
  {
   "id": "BRCK",
@@ -1619,7 +2013,9 @@
   "aliases": [
    "BRCK",
    "Brock Hall"
-  ]
+  ],
+  "lat": 49.268642,
+  "lng": -123.252078
  },
  {
   "id": "TPR7",
@@ -1627,7 +2023,9 @@
   "code": "TPR7",
   "aliases": [
    "TPR7"
-  ]
+  ],
+  "lat": 49.256813,
+  "lng": -123.251641
  },
  {
   "id": "TPR5",
@@ -1635,7 +2033,9 @@
   "code": "TPR5",
   "aliases": [
    "TPR5"
-  ]
+  ],
+  "lat": 49.258566,
+  "lng": -123.251163
  },
  {
   "id": "TPR4",
@@ -1643,7 +2043,9 @@
   "code": "TPR4",
   "aliases": [
    "TPR4"
-  ]
+  ],
+  "lat": 49.259174,
+  "lng": -123.251515
  },
  {
   "id": "DLAM",
@@ -1651,7 +2053,9 @@
   "code": "DLAM",
   "aliases": [
    "DLAM"
-  ]
+  ],
+  "lat": 49.26571,
+  "lng": -123.254324
  },
  {
   "id": "PARN",
@@ -1659,7 +2063,9 @@
   "code": "PARN",
   "aliases": [
    "PARN"
-  ]
+  ],
+  "lat": 49.269041,
+  "lng": -123.250935
  },
  {
   "id": "BUCH",
@@ -1668,7 +2074,9 @@
   "aliases": [
    "BUCH",
    "Buchanan"
-  ]
+  ],
+  "lat": 49.268739,
+  "lng": -123.254332
  },
  {
   "id": "KLIB",
@@ -1677,7 +2085,9 @@
   "aliases": [
    "KLIB",
    "Koerner Library"
-  ]
+  ],
+  "lat": 49.266635,
+  "lng": -123.255146
  },
  {
   "id": "CEME",
@@ -1686,7 +2096,9 @@
   "aliases": [
    "CEME",
    "Civil and Mechanical Engineering"
-  ]
+  ],
+  "lat": 49.262559,
+  "lng": -123.248889
  },
  {
   "id": "THR1",
@@ -1694,7 +2106,9 @@
   "code": "THR1",
   "aliases": [
    "THR1"
-  ]
+  ],
+  "lat": 49.2603,
+  "lng": -123.246954
  },
  {
   "id": "TPR6",
@@ -1702,7 +2116,9 @@
   "code": "TPR6",
   "aliases": [
    "TPR6"
-  ]
+  ],
+  "lat": 49.257455,
+  "lng": -123.252932
  },
  {
   "id": "FPIN",
@@ -1710,7 +2126,9 @@
   "code": "FPIN",
   "aliases": [
    "FPIN"
-  ]
+  ],
+  "lat": 49.256808,
+  "lng": -123.244438
  },
  {
   "id": "BART",
@@ -1718,7 +2136,9 @@
   "code": "BART",
   "aliases": [
    "BART"
-  ]
+  ],
+  "lat": 49.268179,
+  "lng": -123.256196
  },
  {
   "id": "AUDI",
@@ -1727,7 +2147,9 @@
   "aliases": [
    "AUDI",
    "Old Auditorium"
-  ]
+  ],
+  "lat": 49.2669,
+  "lng": -123.256078
  },
  {
   "id": "AMBS",
@@ -1735,7 +2157,9 @@
   "code": "AMBS",
   "aliases": [
    "AMBS"
-  ]
+  ],
+  "lat": 49.263238,
+  "lng": -123.243604
  },
  {
   "id": "ARTC",
@@ -1744,7 +2168,9 @@
   "aliases": [
    "ARTC",
    "Arts Student Centre"
-  ]
+  ],
+  "lat": 49.269293,
+  "lng": -123.253077
  },
  {
   "id": "CHAN",
@@ -1753,7 +2179,9 @@
   "aliases": [
    "CHAN",
    "Chan Centre"
-  ]
+  ],
+  "lat": 49.269784,
+  "lng": -123.255099
  },
  {
   "id": "ESB",
@@ -1762,7 +2190,9 @@
   "aliases": [
    "ESB",
    "Earth Sciences Building"
-  ]
+  ],
+  "lat": 49.263046,
+  "lng": -123.252155
  },
  {
   "id": "CIRS",
@@ -1770,7 +2200,9 @@
   "code": "CIRS",
   "aliases": [
    "CIRS"
-  ]
+  ],
+  "lat": 49.262046,
+  "lng": -123.253112
  },
  {
   "id": "SCRF",
@@ -1779,7 +2211,9 @@
   "aliases": [
    "SCRF",
    "Scarfe"
-  ]
+  ],
+  "lat": 49.264009,
+  "lng": -123.253022
  },
  {
   "id": "SWNG",
@@ -1788,7 +2222,9 @@
   "aliases": [
    "SWNG",
    "Swing Space"
-  ]
+  ],
+  "lat": 49.262791,
+  "lng": -123.254388
  },
  {
   "id": "DSOM",
@@ -1796,7 +2232,9 @@
   "code": "DSOM",
   "aliases": [
    "DSOM"
-  ]
+  ],
+  "lat": 49.264697,
+  "lng": -123.254585
  },
  {
   "id": "LSK",
@@ -1806,7 +2244,9 @@
    "LSK",
    "Leonard S. Klinck",
    "Klinck Building"
-  ]
+  ],
+  "lat": 49.265431,
+  "lng": -123.255344
  },
  {
   "id": "BINN",
@@ -1814,7 +2254,9 @@
   "code": "BINN",
   "aliases": [
    "BINN"
-  ]
+  ],
+  "lat": 49.264606,
+  "lng": -123.254873
  },
  {
   "id": "CBH",
@@ -1822,7 +2264,9 @@
   "code": "CBH",
   "aliases": [
    "CBH"
-  ]
+  ],
+  "lat": 49.264286,
+  "lng": -123.244572
  },
  {
   "id": "SOWK",
@@ -1830,7 +2274,9 @@
   "code": "SOWK",
   "aliases": [
    "SOWK"
-  ]
+  ],
+  "lat": 49.264476,
+  "lng": -123.2551
  },
  {
   "id": "CHBE",
@@ -1838,7 +2284,9 @@
   "code": "CHBE",
   "aliases": [
    "CHBE"
-  ]
+  ],
+  "lat": 49.262474,
+  "lng": -123.247068
  },
  {
   "id": "HILL",
@@ -1846,7 +2294,9 @@
   "code": "HILL",
   "aliases": [
    "HILL"
-  ]
+  ],
+  "lat": 49.268608,
+  "lng": -123.251345
  },
  {
   "id": "NRC",
@@ -1854,7 +2304,9 @@
   "code": "NRC",
   "aliases": [
    "NRC"
-  ]
+  ],
+  "lat": 49.245192,
+  "lng": -123.232294
  },
  {
   "id": "STH",
@@ -1862,7 +2314,9 @@
   "code": "STH",
   "aliases": [
    "STH"
-  ]
+  ],
+  "lat": 49.270341,
+  "lng": -123.252009
  },
  {
   "id": "BRIM",
@@ -1870,7 +2324,9 @@
   "code": "BRIM",
   "aliases": [
    "BRIM"
-  ]
+  ],
+  "lat": 49.261864,
+  "lng": -123.248057
  },
  {
   "id": "ALUM",
@@ -1879,7 +2335,9 @@
   "aliases": [
    "ALUM",
    "Alumni Centre"
-  ]
+  ],
+  "lat": 49.265933,
+  "lng": -123.249928
  },
  {
   "id": "RESP",
@@ -1887,7 +2345,9 @@
   "code": "RESP",
   "aliases": [
    "RESP"
-  ]
+  ],
+  "lat": 49.247139,
+  "lng": -123.232714
  },
  {
   "id": "EDC",
@@ -1895,7 +2355,9 @@
   "code": "EDC",
   "aliases": [
    "EDC"
-  ]
+  ],
+  "lat": 49.262333,
+  "lng": -123.248171
  },
  {
   "id": "AQUA",
@@ -1904,7 +2366,9 @@
   "aliases": [
    "Aquatic Centre",
    "Aquatic Center"
-  ]
+  ],
+  "lat": 49.267799,
+  "lng": -123.248603
  },
  {
   "id": "BTC",
@@ -1912,7 +2376,9 @@
   "code": "BTC",
   "aliases": [
    "BTC"
-  ]
+  ],
+  "lat": 49.256204,
+  "lng": -123.239511
  },
  {
   "id": "LIFE",
@@ -1923,7 +2389,9 @@
    "Life Building",
    "UBC Life",
    "Norm Theatre"
-  ]
+  ],
+  "lat": 49.267438,
+  "lng": -123.250067
  },
  {
   "id": "SRC",
@@ -1932,7 +2400,9 @@
   "aliases": [
    "SRC",
    "Student Recreation Centre"
-  ]
+  ],
+  "lat": 49.268298,
+  "lng": -123.24898
  },
  {
   "id": "IRC",
@@ -1941,7 +2411,9 @@
   "aliases": [
    "IRC",
    "Woodward Instructional"
-  ]
+  ],
+  "lat": 49.264811,
+  "lng": -123.246867
  },
  {
   "id": "STRX",
@@ -1949,7 +2421,9 @@
   "code": "STRX",
   "aliases": [
    "STRX"
-  ]
+  ],
+  "lat": 49.261648,
+  "lng": -123.252373
  },
  {
   "id": "STJN",
@@ -1957,7 +2431,9 @@
   "code": "STJN",
   "aliases": [
    "STJN"
-  ]
+  ],
+  "lat": 49.255516,
+  "lng": -123.247345
  },
  {
   "id": "THEA",
@@ -1970,7 +2446,9 @@
    "Thea Koerner House",
    "Graduate Student Centre",
    "Koerner’s Pub"
-  ]
+  ],
+  "lat": 49.268317,
+  "lng": -123.257915
  },
  {
   "id": "PUMP",
@@ -1978,7 +2456,9 @@
   "code": "PUMP",
   "aliases": [
    "PUMP"
-  ]
+  ],
+  "lat": 49.264618,
+  "lng": -123.254175
  },
  {
   "id": "THSP",
@@ -1986,7 +2466,9 @@
   "code": "THSP",
   "aliases": [
    "THSP"
-  ]
+  ],
+  "lat": 49.263016,
+  "lng": -123.253282
  },
  {
   "id": "DMP",
@@ -1996,7 +2478,9 @@
    "DMP",
    "Hugh Dempster",
    "Dempster Pavilion"
-  ]
+  ],
+  "lat": 49.261242,
+  "lng": -123.248039
  },
  {
   "id": "MUSC",
@@ -2005,7 +2489,9 @@
   "aliases": [
    "MUSC",
    "Music Building"
-  ]
+  ],
+  "lat": 49.267433,
+  "lng": -123.256786
  },
  {
   "id": "TFS",
@@ -2013,7 +2499,9 @@
   "code": "TFS",
   "aliases": [
    "TFS"
-  ]
+  ],
+  "lat": 49.256139,
+  "lng": -123.249035
  },
  {
   "id": "TPR1",
@@ -2023,7 +2511,9 @@
    "TPR1",
    "Totem Park Commonsblock",
    "Totem Park Ballroom"
-  ]
+  ],
+  "lat": 49.258029,
+  "lng": -123.253016
  },
  {
   "id": "BOT7",
@@ -2031,7 +2521,9 @@
   "code": "BOT7",
   "aliases": [
    "BOT7"
-  ]
+  ],
+  "lat": 49.254078,
+  "lng": -123.251644
  },
  {
   "id": "NEST",
@@ -2055,7 +2547,9 @@
    "Nest Performance",
    "Performance Theatre, AMS Nest",
    "The Pit UBC"
-  ]
+  ],
+  "lat": 49.266562,
+  "lng": -123.249812
  },
  {
   "id": "CHPH",
@@ -2063,7 +2557,9 @@
   "code": "CHPH",
   "aliases": [
    "CHPH"
-  ]
+  ],
+  "lat": 49.265726,
+  "lng": -123.251521
  },
  {
   "id": "CHEM",
@@ -2072,7 +2568,9 @@
   "aliases": [
    "CHEM",
    "Chemistry Building"
-  ]
+  ],
+  "lat": 49.265911,
+  "lng": -123.252585
  },
  {
   "id": "PONA",
@@ -2080,7 +2578,9 @@
   "code": "PONA",
   "aliases": [
    "PONA"
-  ]
+  ],
+  "lat": 49.26517,
+  "lng": -123.256383
  },
  {
   "id": "PONB",
@@ -2088,7 +2588,9 @@
   "code": "PONB",
   "aliases": [
    "PONB"
-  ]
+  ],
+  "lat": 49.264842,
+  "lng": -123.255964
  },
  {
   "id": "PONC",
@@ -2096,7 +2598,9 @@
   "code": "PONC",
   "aliases": [
    "PONC"
-  ]
+  ],
+  "lat": 49.264857,
+  "lng": -123.256263
  },
  {
   "id": "PONE",
@@ -2104,7 +2608,9 @@
   "code": "PONE",
   "aliases": [
    "PONE"
-  ]
+  ],
+  "lat": 49.264675,
+  "lng": -123.2567
  },
  {
   "id": "PONF",
@@ -2112,7 +2618,9 @@
   "code": "PONF",
   "aliases": [
    "PONF"
-  ]
+  ],
+  "lat": 49.26492,
+  "lng": -123.257158
  },
  {
   "id": "PONG",
@@ -2120,7 +2628,9 @@
   "code": "PONG",
   "aliases": [
    "PONG"
-  ]
+  ],
+  "lat": 49.264488,
+  "lng": -123.256439
  },
  {
   "id": "CNSL",
@@ -2128,7 +2638,9 @@
   "code": "CNSL",
   "aliases": [
    "CNSL"
-  ]
+  ],
+  "lat": 49.268232,
+  "lng": -123.252013
  },
  {
   "id": "CEML",
@@ -2136,7 +2648,9 @@
   "code": "CEML",
   "aliases": [
    "CEML"
-  ]
+  ],
+  "lat": 49.263036,
+  "lng": -123.249416
  },
  {
   "id": "BRCS",
@@ -2144,7 +2658,9 @@
   "code": "BRCS",
   "aliases": [
    "BRCS"
-  ]
+  ],
+  "lat": 49.269082,
+  "lng": -123.252398
  },
  {
   "id": "SHRM",
@@ -2152,7 +2668,9 @@
   "code": "SHRM",
   "aliases": [
    "SHRM"
-  ]
+  ],
+  "lat": 49.265627,
+  "lng": -123.247393
  },
  {
   "id": "RCN",
@@ -2160,7 +2678,9 @@
   "code": "RCN",
   "aliases": [
    "RCN"
-  ]
+  ],
+  "lat": 49.267964,
+  "lng": -123.250499
  },
  {
   "id": "MIHB",
@@ -2168,6 +2688,8 @@
   "code": "MIHB",
   "aliases": [
    "MIHB"
-  ]
+  ],
+  "lat": 49.266748,
+  "lng": -123.246524
  }
 ]

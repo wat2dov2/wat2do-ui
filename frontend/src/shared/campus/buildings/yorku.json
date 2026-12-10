@@ -6,7 +6,9 @@
   "aliases": [
    "ACE",
    "Accolade East"
-  ]
+  ],
+  "lat": 43.772853,
+  "lng": -79.49986
  },
  {
   "id": "ACW",
@@ -15,7 +17,9 @@
   "aliases": [
    "ACW",
    "Accolade West"
-  ]
+  ],
+  "lat": 43.772514,
+  "lng": -79.502507
  },
  {
   "id": "ATK",
@@ -24,7 +28,9 @@
   "aliases": [
    "ATK",
    "Atkinson"
-  ]
+  ],
+  "lat": 43.77108,
+  "lng": -79.502393
  },
  {
   "id": "AR",
@@ -32,7 +38,9 @@
   "code": "AR",
   "aliases": [
    "Atkinson Apartment"
-  ]
+  ],
+  "lat": 43.771312,
+  "lng": -79.50172
  },
  {
   "id": "BSB",
@@ -41,7 +49,9 @@
   "aliases": [
    "BSB",
    "Behavioural Science Building"
-  ]
+  ],
+  "lat": 43.773572,
+  "lng": -79.503761
  },
  {
   "id": "BCS",
@@ -50,7 +60,9 @@
   "aliases": [
    "BCS",
    "Bennett Centre for Student Services / Admissions"
-  ]
+  ],
+  "lat": 43.772182,
+  "lng": -79.498356
  },
  {
   "id": "BRG",
@@ -60,7 +72,9 @@
    "BRG",
    "Bergeron",
    "Bergeron Centre for Engineering Excellence"
-  ]
+  ],
+  "lat": 43.772195,
+  "lng": -79.50659
  },
  {
   "id": "CMB",
@@ -69,7 +83,9 @@
   "aliases": [
    "CMB",
    "CMiC"
-  ]
+  ],
+  "lat": 43.778794,
+  "lng": -79.495405
  },
  {
   "id": "CC",
@@ -78,7 +94,9 @@
   "aliases": [
    "Calumet",
    "Calumet College"
-  ]
+  ],
+  "lat": 43.772809,
+  "lng": -79.509573
  },
  {
   "id": "CR",
@@ -86,7 +104,9 @@
   "code": "CR",
   "aliases": [
    "Calumet Residence"
-  ]
+  ],
+  "lat": 43.772335,
+  "lng": -79.509712
  },
  {
   "id": "CFT",
@@ -95,7 +115,9 @@
   "aliases": [
    "CFT",
    "Centre for Film & Theatre"
-  ]
+  ],
+  "lat": 43.772704,
+  "lng": -79.501198
  },
  {
   "id": "CB",
@@ -105,7 +127,9 @@
    "CB",
    "Chemistry Building",
    "Chemistry"
-  ]
+  ],
+  "lat": 43.773406,
+  "lng": -79.507817
  },
  {
   "id": "CLH",
@@ -115,7 +139,9 @@
    "CLH",
    "Curtis",
    "Curtis Lecture Halls"
-  ]
+  ],
+  "lat": 43.773167,
+  "lng": -79.505191
  },
  {
   "id": "ELC",
@@ -125,7 +151,9 @@
    "ELC",
    "Executive Learning Centre",
    "Dezsö J. Horváth Executive Learning Centre"
-  ]
+  ],
+  "lat": 43.772958,
+  "lng": -79.498106
  },
  {
   "id": "FSC",
@@ -135,7 +163,9 @@
    "FSC",
    "First Student Centre",
    "First Student Center"
-  ]
+  ],
+  "lat": 43.773892,
+  "lng": -79.50295
  },
  {
   "id": "FC",
@@ -144,7 +174,9 @@
   "aliases": [
    "Founders",
    "Founders College"
-  ]
+  ],
+  "lat": 43.775892,
+  "lng": -79.503291
  },
  {
   "id": "FR",
@@ -152,7 +184,9 @@
   "code": "FR",
   "aliases": [
    "Founders Residence"
-  ]
+  ],
+  "lat": 43.776068,
+  "lng": -79.50377
  },
  {
   "id": "HNE",
@@ -162,7 +196,9 @@
    "HNE",
    "HNES",
    "Health, Nursing & Environmental Studies"
-  ]
+  ],
+  "lat": 43.771335,
+  "lng": -79.504739
  },
  {
   "id": "HOH",
@@ -171,7 +207,9 @@
   "aliases": [
    "HOH",
    "Hoover House"
-  ]
+  ],
+  "lat": 43.768344,
+  "lng": -79.509217
  },
  {
   "id": "OSG",
@@ -184,7 +222,9 @@
    "Osgoode",
    "Ignat Kaneff Building, Osgoode Hall Law School",
    "IKB"
-  ]
+  ],
+  "lat": 43.770749,
+  "lng": -79.504531
  },
  {
   "id": "CFA",
@@ -194,7 +234,9 @@
    "CFA",
    "Goldfarb",
    "Joan & Martin Goldfarb Centre for Fine Arts"
-  ]
+  ],
+  "lat": 43.772061,
+  "lng": -79.502123
  },
  {
   "id": "KT",
@@ -203,7 +245,9 @@
   "aliases": [
    "KT",
    "Kaneff Tower"
-  ]
+  ],
+  "lat": 43.774943,
+  "lng": -79.500567
  },
  {
   "id": "LAS",
@@ -213,7 +257,9 @@
    "LAS",
    "Lassonde",
    "Lassonde Building"
-  ]
+  ],
+  "lat": 43.773919,
+  "lng": -79.505257
  },
  {
   "id": "LUM",
@@ -223,7 +269,9 @@
    "LUM",
    "Lumbers",
    "Leonard G. Lumbers Building"
-  ]
+  ],
+  "lat": 43.774698,
+  "lng": -79.504935
  },
  {
   "id": "LSB",
@@ -232,7 +280,9 @@
   "aliases": [
    "LSB",
    "Life Sciences Building"
-  ]
+  ],
+  "lat": 43.774133,
+  "lng": -79.507899
  },
  {
   "id": "HC",
@@ -240,7 +290,9 @@
   "code": "HC",
   "aliases": [
    "Lorna R Marsden Honour Court & Welcome Centre"
-  ]
+  ],
+  "lat": 43.77424,
+  "lng": -79.498466
  },
  {
   "id": "MC",
@@ -250,7 +302,9 @@
    "MC",
    "McLaughlin",
    "McLaughlin College"
-  ]
+  ],
+  "lat": 43.776748,
+  "lng": -79.502567
  },
  {
   "id": "BC",
@@ -259,7 +313,9 @@
   "aliases": [
    "Bethune",
    "Norman Bethune College"
-  ]
+  ],
+  "lat": 43.77314,
+  "lng": -79.508997
  },
  {
   "id": "BR",
@@ -268,7 +324,9 @@
   "aliases": [
    "Bethune Residence",
    "Norman Bethune Residence"
-  ]
+  ],
+  "lat": 43.773147,
+  "lng": -79.508451
  },
  {
   "id": "PSE",
@@ -278,7 +336,9 @@
    "PSE",
    "Petrie",
    "Petrie Science & Engineering"
-  ]
+  ],
+  "lat": 43.773639,
+  "lng": -79.506942
  },
  {
   "id": "PRB",
@@ -287,7 +347,9 @@
   "aliases": [
    "PRB",
    "Physical Resources Building"
-  ]
+  ],
+  "lat": 43.777893,
+  "lng": -79.496967
  },
  {
   "id": "MB",
@@ -296,7 +358,9 @@
   "aliases": [
    "McEwen",
    "Rob & Cheryl McEwen Graduate Study & Research Building"
-  ]
+  ],
+  "lat": 43.774055,
+  "lng": -79.497233
  },
  {
   "id": "SCS",
@@ -305,7 +369,9 @@
   "aliases": [
    "SCS",
    "School of Continuing Studies"
-  ]
+  ],
+  "lat": 43.771321,
+  "lng": -79.497685
  },
  {
   "id": "SCL",
@@ -314,7 +380,9 @@
   "aliases": [
    "SCL",
    "Scott Library"
-  ]
+  ],
+  "lat": 43.772428,
+  "lng": -79.505552
  },
  {
   "id": "SSC",
@@ -326,7 +394,9 @@
    "Second Student Center",
    "2nd Student Centre",
    "2nd Student Center"
-  ]
+  ],
+  "lat": 43.771453,
+  "lng": -79.503499
  },
  {
   "id": "SSB",
@@ -336,7 +406,9 @@
    "SSB",
    "Schulich",
    "Seymour Schulich Building"
-  ]
+  ],
+  "lat": 43.773412,
+  "lng": -79.498487
  },
  {
   "id": "SHR",
@@ -345,7 +417,9 @@
   "aliases": [
    "SHR",
    "Sherman Health Science Research Centre"
-  ]
+  ],
+  "lat": 43.775134,
+  "lng": -79.511913
  },
  {
   "id": "SKG",
@@ -354,7 +428,9 @@
   "aliases": [
    "SKG",
    "Skennen'ko:wa Gamig"
-  ]
+  ],
+  "lat": 43.770095,
+  "lng": -79.505051
  },
  {
   "id": "STL",
@@ -364,7 +440,9 @@
    "STL",
    "Steacie",
    "Steacie Science & Engineering Library"
-  ]
+  ],
+  "lat": 43.773734,
+  "lng": -79.506019
  },
  {
   "id": "SLH",
@@ -374,7 +452,9 @@
    "SLH",
    "Stedman",
    "Stedman Lecture Halls"
-  ]
+  ],
+  "lat": 43.774386,
+  "lng": -79.503164
  },
  {
   "id": "SB",
@@ -382,7 +462,9 @@
   "code": "SB",
   "aliases": [
    "Stong Barn"
-  ]
+  ],
+  "lat": 43.779791,
+  "lng": -79.497408
  },
  {
   "id": "SC",
@@ -391,7 +473,9 @@
   "aliases": [
    "Stong",
    "Stong College"
-  ]
+  ],
+  "lat": 43.772709,
+  "lng": -79.508475
  },
  {
   "id": "SH",
@@ -399,7 +483,9 @@
   "code": "SH",
   "aliases": [
    "Stong House"
-  ]
+  ],
+  "lat": 43.780485,
+  "lng": -79.497428
  },
  {
   "id": "SR",
@@ -407,7 +493,9 @@
   "code": "SR",
   "aliases": [
    "Stong Residence"
-  ]
+  ],
+  "lat": 43.772446,
+  "lng": -79.508604
  },
  {
   "id": "TM",
@@ -418,7 +506,9 @@
    "Tait",
    "Student Fieldhouse",
    "Tait McKenzie Centre"
-  ]
+  ],
+  "lat": 43.774491,
+  "lng": -79.509599
  },
  {
   "id": "TH",
@@ -426,7 +516,9 @@
   "code": "TH",
   "aliases": [
    "Tatham Hall"
-  ]
+  ],
+  "lat": 43.77711,
+  "lng": -79.502275
  },
  {
   "id": "PON",
@@ -435,7 +527,9 @@
   "aliases": [
    "PON",
    "The Pond Road Residence"
-  ]
+  ],
+  "lat": 43.770477,
+  "lng": -79.501699
  },
  {
   "id": "TFC",
@@ -446,7 +540,9 @@
    "Track & Field Centre",
    "Track and Field Centre",
    "Toronto Track & Field Centre"
-  ]
+  ],
+  "lat": 43.776645,
+  "lng": -79.506851
  },
  {
   "id": "VC",
@@ -456,7 +552,9 @@
    "VC",
    "Vanier",
    "Vanier College"
-  ]
+  ],
+  "lat": 43.775527,
+  "lng": -79.502228
  },
  {
   "id": "VR",
@@ -464,7 +562,9 @@
   "code": "VR",
   "aliases": [
    "Vanier Residence"
-  ]
+  ],
+  "lat": 43.775414,
+  "lng": -79.502714
  },
  {
   "id": "VH",
@@ -473,7 +573,9 @@
   "aliases": [
    "VH",
    "Vari Hall"
-  ]
+  ],
+  "lat": 43.772668,
+  "lng": -79.503383
  },
  {
   "id": "DB",
@@ -484,7 +586,9 @@
    "Dahdaleh",
    "Victor Phillip",
    "Victor Phillip Dahdaleh Building"
-  ]
+  ],
+  "lat": 43.771264,
+  "lng": -79.500727
  },
  {
   "id": "WOB",
@@ -493,7 +597,9 @@
   "aliases": [
    "WOB",
    "West Office Building"
-  ]
+  ],
+  "lat": 43.775284,
+  "lng": -79.508063
  },
  {
   "id": "WSC",
@@ -502,7 +608,9 @@
   "aliases": [
    "WSC",
    "William Small Centre"
-  ]
+  ],
+  "lat": 43.772976,
+  "lng": -79.507338
  },
  {
   "id": "WC",
@@ -512,7 +620,9 @@
    "Winters",
    "Winters College",
    "Winter's College"
-  ]
+  ],
+  "lat": 43.776238,
+  "lng": -79.502247
  },
  {
   "id": "WR",
@@ -520,7 +630,9 @@
   "code": "WR",
   "aliases": [
    "Winters Residence"
-  ]
+  ],
+  "lat": 43.776488,
+  "lng": -79.501232
  },
  {
   "id": "YL",
@@ -529,7 +641,9 @@
   "aliases": [
    "YL",
    "York Lanes"
-  ]
+  ],
+  "lat": 43.774316,
+  "lng": -79.501546
  },
  {
   "id": "CSQ",
@@ -539,7 +653,9 @@
    "CSQ",
    "Scott Religious Centre",
    "Central Square"
-  ]
+  ],
+  "lat": 43.772541,
+  "lng": -79.504748
  },
  {
   "id": "ross-building",
@@ -551,6 +667,8 @@
    "Ross S",
    "R N",
    "R S"
-  ]
+  ],
+  "lat": 43.772718,
+  "lng": -79.504126
  }
 ]

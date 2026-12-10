@@ -6,7 +6,9 @@
   "aliases": [
    "AR",
    "Centre for Automotive Research"
-  ]
+  ],
+  "lat": 42.303311,
+  "lng": -83.061818
  },
  {
   "id": "BB",
@@ -16,7 +18,9 @@
    "BB",
    "Bio Building",
    "Biology Building"
-  ]
+  ],
+  "lat": 42.305833,
+  "lng": -83.066444
  },
  {
   "id": "CE",
@@ -27,7 +31,9 @@
    "CEI",
    "Ed Lumley",
    "Centre for Engineering Innovation"
-  ]
+  ],
+  "lat": 42.304487,
+  "lng": -83.062066
  },
  {
   "id": "CN",
@@ -36,7 +42,9 @@
   "aliases": [
    "CN",
    "Chrysler Hall North"
-  ]
+  ],
+  "lat": 42.307177,
+  "lng": -83.066822
  },
  {
   "id": "CS",
@@ -45,7 +53,9 @@
   "aliases": [
    "CS",
    "Chrysler Hall South"
-  ]
+  ],
+  "lat": 42.306354,
+  "lng": -83.066182
  },
  {
   "id": "DH",
@@ -54,7 +64,9 @@
   "aliases": [
    "DH",
    "Dillon Hall"
-  ]
+  ],
+  "lat": 42.306349,
+  "lng": -83.067698
  },
  {
   "id": "ED",
@@ -63,7 +75,9 @@
   "aliases": [
    "Neal Education",
    "Neal Education Building"
-  ]
+  ],
+  "lat": 42.30732,
+  "lng": -83.065741
  },
  {
   "id": "EH",
@@ -72,7 +86,9 @@
   "aliases": [
    "EH",
    "Essex Hall"
-  ]
+  ],
+  "lat": 42.305036,
+  "lng": -83.066886
  },
  {
   "id": "ER",
@@ -81,7 +97,9 @@
   "aliases": [
    "ER",
    "Erie Hall"
-  ]
+  ],
+  "lat": 42.305144,
+  "lng": -83.065309
  },
  {
   "id": "HK",
@@ -90,7 +108,9 @@
   "aliases": [
    "HK",
    "Human Kinetics Building"
-  ]
+  ],
+  "lat": 42.299371,
+  "lng": -83.061818
  },
  {
   "id": "JC",
@@ -100,7 +120,9 @@
    "JC",
    "Jackman",
    "Jackman Dramatic Art Centre"
-  ]
+  ],
+  "lat": 42.30503,
+  "lng": -83.067417
  },
  {
   "id": "LB",
@@ -110,7 +132,9 @@
    "LB",
    "Ianni Law",
    "Ianni Law Building"
-  ]
+  ],
+  "lat": 42.308499,
+  "lng": -83.067767
  },
  {
   "id": "LL",
@@ -120,7 +144,9 @@
    "LL",
    "Leddy",
    "Leddy Library"
-  ]
+  ],
+  "lat": 42.307749,
+  "lng": -83.068046
  },
  {
   "id": "LT",
@@ -129,7 +155,9 @@
   "aliases": [
    "LT",
    "Lambton Tower"
-  ]
+  ],
+  "lat": 42.305429,
+  "lng": -83.065436
  },
  {
   "id": "MB",
@@ -139,7 +167,9 @@
    "MB",
    "O'Neil Medical",
    "O'Neil Medical Education Centre"
-  ]
+  ],
+  "lat": 42.306369,
+  "lng": -83.065051
  },
  {
   "id": "MH",
@@ -148,7 +178,9 @@
   "aliases": [
    "MH",
    "Memorial Hall"
-  ]
+  ],
+  "lat": 42.307045,
+  "lng": -83.068133
  },
  {
   "id": "OB",
@@ -159,7 +191,9 @@
    "Odette",
    "Odette School of Business",
    "Odette Building"
-  ]
+  ],
+  "lat": 42.305289,
+  "lng": -83.064366
  },
  {
   "id": "SD",
@@ -169,7 +203,9 @@
    "SD",
    "Toldo Lancer",
    "St. Denis Centre"
-  ]
+  ],
+  "lat": 42.298499,
+  "lng": -83.061075
  },
  {
   "id": "TC",
@@ -179,7 +215,9 @@
    "TC",
    "Toldo Health",
    "Toldo Health Education Centre"
-  ]
+  ],
+  "lat": 42.306626,
+  "lng": -83.065238
  },
  {
   "id": "UC",
@@ -189,7 +227,9 @@
    "UC",
    "CAW",
    "CAW Student Centre"
-  ]
+  ],
+  "lat": 42.306629,
+  "lng": -83.068489
  },
  {
   "id": "laurier-hall",
@@ -197,7 +237,9 @@
   "code": null,
   "aliases": [
    "Laurier Hall"
-  ]
+  ],
+  "lat": 42.30458,
+  "lng": -83.067671
  },
  {
   "id": "cartier-hall",
@@ -205,7 +247,9 @@
   "code": null,
   "aliases": [
    "Cartier Hall"
-  ]
+  ],
+  "lat": 42.303895,
+  "lng": -83.068072
  },
  {
   "id": "macdonald-hall",
@@ -213,7 +257,9 @@
   "code": null,
   "aliases": [
    "Macdonald Hall"
-  ]
+  ],
+  "lat": 42.304846,
+  "lng": -83.068544
  },
  {
   "id": "alumni-hall",
@@ -221,7 +267,9 @@
   "code": null,
   "aliases": [
    "Alumni Hall"
-  ]
+  ],
+  "lat": 42.302741,
+  "lng": -83.062914
  },
  {
   "id": "vanier-hall",
@@ -229,7 +277,9 @@
   "code": null,
   "aliases": [
    "Vanier Hall"
-  ]
+  ],
+  "lat": 42.304377,
+  "lng": -83.068256
  },
  {
   "id": "assumption-hall",
@@ -237,7 +287,9 @@
   "code": null,
   "aliases": [
    "Assumption Hall"
-  ]
+  ],
+  "lat": 42.306197,
+  "lng": -83.069438
  },
  {
   "id": "energy-conversion-centre",
@@ -245,7 +297,9 @@
   "code": null,
   "aliases": [
    "Energy Conversion Centre"
-  ]
+  ],
+  "lat": 42.30345,
+  "lng": -83.064807
  },
  {
   "id": "computer-centre",
@@ -253,6 +307,8 @@
   "code": null,
   "aliases": [
    "Computer Centre"
-  ]
+  ],
+  "lat": 42.306079,
+  "lng": -83.068177
  }
 ]

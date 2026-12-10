@@ -13,7 +13,9 @@
    "OCAD Main Entrance",
    "Sharp Centre for Design",
    "100 McCaul (Main Building)"
-  ]
+  ],
+  "lat": 43.653287,
+  "lng": -79.391481
  },
  {
   "id": "MCC",
@@ -24,7 +26,9 @@
    "113 McCaul",
    "Learning Zone",
    "Annex Building"
-  ]
+  ],
+  "lat": 43.653503,
+  "lng": -79.390168
  },
  {
   "id": "MCF",
@@ -33,7 +37,9 @@
   "aliases": [
    "MCF",
    "51 McCaul"
-  ]
+  ],
+  "lat": 43.651794,
+  "lng": -79.390177
  },
  {
   "id": "RHA",
@@ -43,7 +49,9 @@
    "RHA",
    "205 Richmond",
    "205 Richmond St. W."
-  ]
+  ],
+  "lat": 43.649335,
+  "lng": -79.388766
  },
  {
   "id": "RHB",
@@ -54,7 +62,9 @@
    "230 Richmond",
    "Student Living Room",
    "230 Richmond St. W."
-  ]
+  ],
+  "lat": 43.64982,
+  "lng": -79.388607
  },
  {
   "id": "RSP",
@@ -66,7 +76,9 @@
    "MCD",
    "Rosalie Sharp Pavilion",
    "Sharp Pavilion"
-  ]
+  ],
+  "lat": 43.654137,
+  "lng": -79.39114
  },
  {
   "id": "ONS",
@@ -76,6 +88,8 @@
    "Onsite Gallery",
    "199 Richmond",
    "RHD"
-  ]
+  ],
+  "lat": 43.649492,
+  "lng": -79.388112
  }
 ]

@@ -21,7 +21,9 @@
    "AA2",
    "AA3",
    "AA4"
-  ]
+  ],
+  "lat": 47.571228,
+  "lng": -52.73252
  },
  {
   "id": "HH",
@@ -31,7 +33,9 @@
    "HH",
    "Henrietta Harvey",
    "Mathematics (Henrietta Harvey)"
-  ]
+  ],
+  "lat": 47.571454,
+  "lng": -52.731038
  },
  {
   "id": "BN",
@@ -41,7 +45,9 @@
    "BN",
    "Business Administration",
    "Business Building"
-  ]
+  ],
+  "lat": 47.575462,
+  "lng": -52.734057
  },
  {
   "id": "BT",
@@ -50,7 +56,9 @@
   "aliases": [
    "BT",
    "Biotechnology"
-  ]
+  ],
+  "lat": 47.572577,
+  "lng": -52.733183
  },
  {
   "id": "J",
@@ -59,7 +67,9 @@
   "aliases": [
    "J-",
    "St. John's College"
-  ]
+  ],
+  "lat": 47.575355,
+  "lng": -52.732769
  },
  {
   "id": "C",
@@ -71,7 +81,9 @@
    "C3",
    "C4",
    "Chemistry-Physics"
-  ]
+  ],
+  "lat": 47.573146,
+  "lng": -52.733123
  },
  {
   "id": "CSF",
@@ -82,7 +94,9 @@
    "Core Science",
    "Whale Atrium",
    "Core Science Facility"
-  ]
+  ],
+  "lat": 47.572336,
+  "lng": -52.736887
  },
  {
   "id": "CS",
@@ -91,7 +105,9 @@
   "aliases": [
    "CS",
    "Computing Services"
-  ]
+  ],
+  "lat": 47.572125,
+  "lng": -52.732713
  },
  {
   "id": "PE",
@@ -100,7 +116,9 @@
   "aliases": [
    "PE",
    "Physical Education"
-  ]
+  ],
+  "lat": 47.570774,
+  "lng": -52.734161
  },
  {
   "id": "QC",
@@ -108,7 +126,9 @@
   "code": "QC",
   "aliases": [
    "Queen's College"
-  ]
+  ],
+  "lat": 47.577313,
+  "lng": -52.730576
  },
  {
   "id": "SN",
@@ -116,7 +136,9 @@
   "code": "SN",
   "aliases": [
    "SN"
-  ]
+  ],
+  "lat": 47.572398,
+  "lng": -52.731986
  },
  {
   "id": "ER",
@@ -127,7 +149,9 @@
    "EASC",
    "Alexander Murray",
    "Earth Sciences (Alexander Murray)"
-  ]
+  ],
+  "lat": 47.574093,
+  "lng": -52.734317
  },
  {
   "id": "IIC",
@@ -137,7 +161,9 @@
    "IIC",
    "Bruneau",
    "Bruneau Centre for Research and Innovation (INCO Innovation Centre)"
-  ]
+  ],
+  "lat": 47.571606,
+  "lng": -52.733233
  },
  {
   "id": "ED",
@@ -147,7 +173,9 @@
    "ED",
    "Hickman",
    "Education (G.A. Hickman)"
-  ]
+  ],
+  "lat": 47.571043,
+  "lng": -52.735888
  },
  {
   "id": "EN",
@@ -159,7 +187,9 @@
    "Engineering Building",
    "Engineering Lobby",
    "ENG"
-  ]
+  ],
+  "lat": 47.574896,
+  "lng": -52.73533
  },
  {
   "id": "MU",
@@ -168,7 +198,9 @@
   "aliases": [
    "MU",
    "Music (M.O. Morgan)"
-  ]
+  ],
+  "lat": 47.572256,
+  "lng": -52.730434
  },
  {
   "id": "UC",
@@ -182,7 +214,9 @@
    "Smallwood",
    "University Centre (Smallwood Centre)",
    "University Centre"
-  ]
+  ],
+  "lat": 47.573068,
+  "lng": -52.735091
  },
  {
   "id": "FH",
@@ -194,6 +228,8 @@
    "Fieldhouse",
    "The Works",
    "The Works - Field House"
-  ]
+  ],
+  "lat": 47.570047,
+  "lng": -52.734818
  }
 ]

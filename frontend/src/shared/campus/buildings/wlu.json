@@ -6,7 +6,9 @@
   "aliases": [
    "202 Regina",
    "202 Regina Street"
-  ]
+  ],
+  "lat": 43.474734,
+  "lng": -80.52239
  },
  {
   "id": "AH",
@@ -15,7 +17,9 @@
   "aliases": [
    "AH",
    "Alumni Hall"
-  ]
+  ],
+  "lat": 43.47296,
+  "lng": -80.528429
  },
  {
   "id": "C",
@@ -23,7 +27,9 @@
   "code": "C",
   "aliases": [
    "Arts C Wing"
-  ]
+  ],
+  "lat": 43.47371,
+  "lng": -80.529811
  },
  {
   "id": "E",
@@ -31,7 +37,9 @@
   "code": "E",
   "aliases": [
    "Arts E Wing"
-  ]
+  ],
+  "lat": 43.473796,
+  "lng": -80.529304
  },
  {
   "id": "AC",
@@ -41,7 +49,9 @@
    "AC",
    "Athletic Complex",
    "Athletics Complex"
-  ]
+  ],
+  "lat": 43.475221,
+  "lng": -80.525684
  },
  {
   "id": "bouckaert-hall-residence",
@@ -50,7 +60,9 @@
   "aliases": [
    "Bouckaert Hall Residence",
    "Bouckaert"
-  ]
+  ],
+  "lat": 43.472881,
+  "lng": -80.527139
  },
  {
   "id": "BA",
@@ -61,7 +73,9 @@
    "Bricker Academic",
    "BAB",
    "Bricker Academic Building"
-  ]
+  ],
+  "lat": 43.47268,
+  "lng": -80.526484
  },
  {
   "id": "bricker-residence",
@@ -69,7 +83,9 @@
   "code": null,
   "aliases": [
    "Bricker Residence"
-  ]
+  ],
+  "lat": 43.472456,
+  "lng": -80.527438
  },
  {
   "id": "CRW",
@@ -78,7 +94,9 @@
   "aliases": [
    "CRW",
    "Centre for Cold Regions and Water Science"
-  ]
+  ],
+  "lat": 43.47444,
+  "lng": -80.520922
  },
  {
   "id": "conrad-hall-residence",
@@ -87,7 +105,9 @@
   "aliases": [
    "Conrad Hall Residence",
    "Conrad Hall"
-  ]
+  ],
+  "lat": 43.474875,
+  "lng": -80.526784
  },
  {
   "id": "DAWB",
@@ -97,7 +117,9 @@
    "DAWB",
    "Alvin Woods",
    "Dr. Alvin Woods Building"
-  ]
+  ],
+  "lat": 43.473325,
+  "lng": -80.529431
  },
  {
   "id": "euler-residence",
@@ -106,7 +128,9 @@
   "aliases": [
    "Euler Residence",
    "Euler"
-  ]
+  ],
+  "lat": 43.472931,
+  "lng": -80.527945
  },
  {
   "id": "P",
@@ -116,7 +140,9 @@
    "P",
    "Peters Building",
    "Frank C. Peters Building"
-  ]
+  ],
+  "lat": 43.47362,
+  "lng": -80.530611
  },
  {
   "id": "FN",
@@ -132,7 +158,9 @@
    "Hawk's Nest",
    "Hawks Nest",
    "Wilf's"
-  ]
+  ],
+  "lat": 43.473447,
+  "lng": -80.528812
  },
  {
   "id": "king-street-residence",
@@ -140,7 +168,9 @@
   "code": null,
   "aliases": [
    "King Street Residence"
-  ]
+  ],
+  "lat": 43.474488,
+  "lng": -80.524116
  },
  {
   "id": "LH",
@@ -151,7 +181,9 @@
    "Lazaridis Hall",
    "Lazaridis",
    "LazSoc"
-  ]
+  ],
+  "lat": 43.475102,
+  "lng": -80.529502
  },
  {
   "id": "leupold-residence",
@@ -160,7 +192,9 @@
   "aliases": [
    "Leupold Residence",
    "Leupold"
-  ]
+  ],
+  "lat": 43.472645,
+  "lng": -80.528212
  },
  {
   "id": "L",
@@ -169,7 +203,9 @@
   "aliases": [
    "Laurier Library",
    "the library"
-  ]
+  ],
+  "lat": 43.472874,
+  "lng": -80.529967
  },
  {
   "id": "little-house-residence",
@@ -178,7 +214,9 @@
   "aliases": [
    "Little House Residence",
    "Little House"
-  ]
+  ],
+  "lat": 43.473333,
+  "lng": -80.527776
  },
  {
   "id": "LAB",
@@ -187,7 +225,9 @@
   "aliases": [
    "LAB",
    "Lodge Administration Building"
-  ]
+  ],
+  "lat": 43.474068,
+  "lng": -80.522135
  },
  {
   "id": "lucinda-house",
@@ -195,7 +235,9 @@
   "code": null,
   "aliases": [
    "Lucinda House"
-  ]
+  ],
+  "lat": 43.471347,
+  "lng": -80.529497
  },
  {
   "id": "MC",
@@ -204,7 +246,9 @@
   "aliases": [
    "Macdonald House Residence",
    "Mac House"
-  ]
+  ],
+  "lat": 43.473738,
+  "lng": -80.527934
  },
  {
   "id": "ML",
@@ -213,7 +257,9 @@
   "aliases": [
    "ML",
    "Martin Luther University College"
-  ]
+  ],
+  "lat": 43.472005,
+  "lng": -80.528891
  },
  {
   "id": "M",
@@ -228,7 +274,9 @@
    "M2",
    "M3",
    "M4"
-  ]
+  ],
+  "lat": 43.474472,
+  "lng": -80.528112
  },
  {
   "id": "SB",
@@ -238,7 +286,9 @@
    "SB",
    "Schlegel",
    "Schlegel Building"
-  ]
+  ],
+  "lat": 43.473254,
+  "lng": -80.530273
  },
  {
   "id": "N",
@@ -250,7 +300,9 @@
    "N1",
    "N2",
    "N3"
-  ]
+  ],
+  "lat": 43.473324,
+  "lng": -80.525253
  },
  {
   "id": "SR",
@@ -259,7 +311,9 @@
   "aliases": [
    "SR",
    "Science Research Centre"
-  ]
+  ],
+  "lat": 43.47302,
+  "lng": -80.525915
  },
  {
   "id": "student-services-building",
@@ -268,7 +322,9 @@
   "aliases": [
    "Student Services Building",
    "Student Services"
-  ]
+  ],
+  "lat": 43.473938,
+  "lng": -80.528677
  },
  {
   "id": "TA",
@@ -277,7 +333,9 @@
   "aliases": [
    "TA",
    "Theatre Auditorium"
-  ]
+  ],
+  "lat": 43.474169,
+  "lng": -80.527887
  },
  {
   "id": "waterloo-college-hall",
@@ -285,7 +343,9 @@
   "code": null,
   "aliases": [
    "Waterloo College Hall"
-  ]
+  ],
+  "lat": 43.471428,
+  "lng": -80.531708
  },
  {
   "id": "willison-hall-residence",
@@ -294,6 +354,8 @@
   "aliases": [
    "Willison Hall Residence",
    "Willison Hall"
-  ]
+  ],
+  "lat": 43.473629,
+  "lng": -80.526729
  }
 ]

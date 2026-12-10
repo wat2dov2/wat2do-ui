@@ -5,7 +5,9 @@
   "code": null,
   "aliases": [
    "Richardson Hall"
-  ]
+  ],
+  "lat": 44.226847,
+  "lng": -76.496062
  },
  {
   "id": "abramsky-hall",
@@ -13,7 +15,9 @@
   "code": null,
   "aliases": [
    "Abramsky Hall"
-  ]
+  ],
+  "lat": 44.225583,
+  "lng": -76.491414
  },
  {
   "id": "adelaide-hall",
@@ -21,7 +25,9 @@
   "code": null,
   "aliases": [
    "Adelaide Hall"
-  ]
+  ],
+  "lat": 44.224281,
+  "lng": -76.49607
  },
  {
   "id": "endaayaan-tkanonsote",
@@ -29,7 +35,9 @@
   "code": null,
   "aliases": [
    "Endaayaan"
-  ]
+  ],
+  "lat": 44.22633,
+  "lng": -76.500363
  },
  {
   "id": "ban-righ-centre",
@@ -37,13 +45,17 @@
   "code": null,
   "aliases": [
    "Ban Righ Centre"
-  ]
+  ],
+  "lat": 44.224746,
+  "lng": -76.496842
  },
  {
   "id": "grey-house",
   "name": "Grey House",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.225227,
+  "lng": -76.497686
  },
  {
   "id": "ban-righ-hall",
@@ -52,19 +64,25 @@
   "aliases": [
    "Ban Righ Hall",
    "Ban Righ Dining"
-  ]
+  ],
+  "lat": 44.224655,
+  "lng": -76.496247
  },
  {
   "id": "macklem-house",
   "name": "Macklem House",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.223035,
+  "lng": -76.490641
  },
  {
   "id": "abramsky-house",
   "name": "Abramsky House",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.225112,
+  "lng": -76.490931
  },
  {
   "id": "the-four-directions-indigenous-student-centre",
@@ -72,7 +90,9 @@
   "code": null,
   "aliases": [
    "Four Directions"
-  ]
+  ],
+  "lat": 44.227097,
+  "lng": -76.491085
  },
  {
   "id": "the-grad-club",
@@ -80,7 +100,9 @@
   "code": null,
   "aliases": [
    "Grad Club"
-  ]
+  ],
+  "lat": 44.227802,
+  "lng": -76.49114
  },
  {
   "id": "beamish-munro-hall",
@@ -91,7 +113,9 @@
    "Beamish Munro",
    "ILC",
    "Integrated Learning Centre"
-  ]
+  ],
+  "lat": 44.228187,
+  "lng": -76.492419
  },
  {
   "id": "biosciences-complex",
@@ -100,7 +124,9 @@
   "aliases": [
    "Biosciences Complex",
    "BioSci"
-  ]
+  ],
+  "lat": 44.226564,
+  "lng": -76.491454
  },
  {
   "id": "botterell-hall",
@@ -108,7 +134,9 @@
   "code": null,
   "aliases": [
    "Botterell"
-  ]
+  ],
+  "lat": 44.2244,
+  "lng": -76.491542
  },
  {
   "id": "brant-house",
@@ -116,13 +144,17 @@
   "code": null,
   "aliases": [
    "Brant House"
-  ]
+  ],
+  "lat": 44.223536,
+  "lng": -76.500086
  },
  {
   "id": "sinclair-cancer-research-institute",
   "name": "Sinclair Cancer Research Institute",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.22405,
+  "lng": -76.49119
  },
  {
   "id": "carruthers-hall",
@@ -130,13 +162,17 @@
   "code": null,
   "aliases": [
    "Carruthers Hall"
-  ]
+  ],
+  "lat": 44.226359,
+  "lng": -76.493701
  },
  {
   "id": "cataraqui-building",
   "name": "Cataraqui Building",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.225558,
+  "lng": -76.490941
  },
  {
   "id": "chernoff-hall",
@@ -144,7 +180,9 @@
   "code": null,
   "aliases": [
    "Chernoff Hall"
-  ]
+  ],
+  "lat": 44.224272,
+  "lng": -76.498812
  },
  {
   "id": "chown-hall",
@@ -152,7 +190,9 @@
   "code": null,
   "aliases": [
    "Chown Hall"
-  ]
+  ],
+  "lat": 44.224217,
+  "lng": -76.497011
  },
  {
   "id": "clark-hall",
@@ -160,7 +200,9 @@
   "code": null,
   "aliases": [
    "Clark Hall"
-  ]
+  ],
+  "lat": 44.226729,
+  "lng": -76.493787
  },
  {
   "id": "craine-building",
@@ -168,7 +210,9 @@
   "code": null,
   "aliases": [
    "Craine"
-  ]
+  ],
+  "lat": 44.226399,
+  "lng": -76.492041
  },
  {
   "id": "donald-gordon-conference-centre",
@@ -176,7 +220,9 @@
   "code": null,
   "aliases": [
    "Donald Gordon"
-  ]
+  ],
+  "lat": 44.225702,
+  "lng": -76.509965
  },
  {
   "id": "douglas-library",
@@ -184,7 +230,9 @@
   "code": null,
   "aliases": [
    "Douglas Library"
-  ]
+  ],
+  "lat": 44.227355,
+  "lng": -76.495038
  },
  {
   "id": "duncan-mcarthur-hall",
@@ -193,7 +241,9 @@
   "aliases": [
    "Duncan McArthur",
    "McArthur Hall"
-  ]
+  ],
+  "lat": 44.224475,
+  "lng": -76.51475
  },
  {
   "id": "dunning-hall",
@@ -201,7 +251,9 @@
   "code": null,
   "aliases": [
    "Dunning Hall"
-  ]
+  ],
+  "lat": 44.227504,
+  "lng": -76.49603
  },
  {
   "id": "dupuis-hall",
@@ -209,7 +261,9 @@
   "code": null,
   "aliases": [
    "Dupuis Hall"
-  ]
+  ],
+  "lat": 44.228562,
+  "lng": -76.492572
  },
  {
   "id": "ellis-hall",
@@ -218,7 +272,9 @@
   "aliases": [
    "Ellis Hall",
    "ELLIS"
-  ]
+  ],
+  "lat": 44.22634,
+  "lng": -76.496233
  },
  {
   "id": "the-law-building",
@@ -227,7 +283,9 @@
   "aliases": [
    "Law Building",
    "Macdonald Hall"
-  ]
+  ],
+  "lat": 44.227451,
+  "lng": -76.49682
  },
  {
   "id": "fleming-hall-jemmett-wing",
@@ -235,7 +293,9 @@
   "code": null,
   "aliases": [
    "Fleming Hall"
-  ]
+  ],
+  "lat": 44.226582,
+  "lng": -76.494317
  },
  {
   "id": "goodes-hall",
@@ -243,7 +303,9 @@
   "code": null,
   "aliases": [
    "Goodes"
-  ]
+  ],
+  "lat": 44.228162,
+  "lng": -76.497545
  },
  {
   "id": "goodwin-hall",
@@ -251,7 +313,9 @@
   "code": null,
   "aliases": [
    "Goodwin"
-  ]
+  ],
+  "lat": 44.227955,
+  "lng": -76.492323
  },
  {
   "id": "gordon-hall",
@@ -259,7 +323,9 @@
   "code": null,
   "aliases": [
    "Gordon Hall"
-  ]
+  ],
+  "lat": 44.227392,
+  "lng": -76.494453
  },
  {
   "id": "gordon-brockington-house",
@@ -267,7 +333,9 @@
   "code": null,
   "aliases": [
    "Gordon-Brockington"
-  ]
+  ],
+  "lat": 44.223328,
+  "lng": -76.500783
  },
  {
   "id": "grant-hall",
@@ -275,13 +343,17 @@
   "code": null,
   "aliases": [
    "Grant Hall"
-  ]
+  ],
+  "lat": 44.225958,
+  "lng": -76.495115
  },
  {
   "id": "harkness-hall",
   "name": "Harkness Hall",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.230078,
+  "lng": -76.497656
  },
  {
   "id": "harrison-lecaine-hall",
@@ -289,7 +361,9 @@
   "code": null,
   "aliases": [
    "Harrison-LeCaine"
-  ]
+  ],
+  "lat": 44.225326,
+  "lng": -76.496892
  },
  {
   "id": "humphrey-hall",
@@ -297,7 +371,9 @@
   "code": null,
   "aliases": [
    "Humphrey Hall"
-  ]
+  ],
+  "lat": 44.22685,
+  "lng": -76.492113
  },
  {
   "id": "isabel-bader-centre-for-the-performing-arts",
@@ -305,7 +381,9 @@
   "code": null,
   "aliases": [
    "Isabel Bader"
-  ]
+  ],
+  "lat": 44.220349,
+  "lng": -76.506522
  },
  {
   "id": "jackson-hall",
@@ -313,7 +391,9 @@
   "code": null,
   "aliases": [
    "Jackson Hall"
-  ]
+  ],
+  "lat": 44.226582,
+  "lng": -76.493022
  },
  {
   "id": "jean-royce-hall-1",
@@ -321,13 +401,17 @@
   "code": null,
   "aliases": [
    "Jean Royce"
-  ]
+  ],
+  "lat": 44.224219,
+  "lng": -76.515355
  },
  {
   "id": "jean-royce-hall-2",
   "name": "Jean Royce Hall 2",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.2247,
+  "lng": -76.516229
  },
  {
   "id": "jeffery-hall",
@@ -335,7 +419,9 @@
   "code": null,
   "aliases": [
    "Jeffery Hall"
-  ]
+  ],
+  "lat": 44.225914,
+  "lng": -76.496086
  },
  {
   "id": "john-deutsch-university-centre",
@@ -347,7 +433,9 @@
    "Queen's Pub",
    "Queen’s Pub",
    "Wallace Hall"
-  ]
+  ],
+  "lat": 44.228674,
+  "lng": -76.495185
  },
  {
   "id": "john-orr-tower",
@@ -355,7 +443,9 @@
   "code": null,
   "aliases": [
    "John Orr Tower"
-  ]
+  ],
+  "lat": 44.225906,
+  "lng": -76.514487
  },
  {
   "id": "kathleen-ryan-hall",
@@ -363,7 +453,9 @@
   "code": null,
   "aliases": [
    "Kathleen Ryan"
-  ]
+  ],
+  "lat": 44.226623,
+  "lng": -76.492435
  },
  {
   "id": "kinesiology-and-health-studies-building",
@@ -372,7 +464,9 @@
   "aliases": [
    "Kinesiology",
    "SKHS"
-  ]
+  ],
+  "lat": 44.228644,
+  "lng": -76.493363
  },
  {
   "id": "kingston-hall",
@@ -380,7 +474,9 @@
   "code": null,
   "aliases": [
    "Kingston Hall"
-  ]
+  ],
+  "lat": 44.225684,
+  "lng": -76.494852
  },
  {
   "id": "lasalle-building",
@@ -388,7 +484,9 @@
   "code": null,
   "aliases": [
    "LaSalle"
-  ]
+  ],
+  "lat": 44.223712,
+  "lng": -76.496015
  },
  {
   "id": "leggett-hall",
@@ -396,7 +494,9 @@
   "code": null,
   "aliases": [
    "Leggett Hall"
-  ]
+  ],
+  "lat": 44.223571,
+  "lng": -76.49747
  },
  {
   "id": "leonard-hall",
@@ -404,13 +504,17 @@
   "code": null,
   "aliases": [
    "Leonard Hall"
-  ]
+  ],
+  "lat": 44.224255,
+  "lng": -76.500698
  },
  {
   "id": "louise-d-acton-building",
   "name": "Louise D. Acton Building",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.223821,
+  "lng": -76.491503
  },
  {
   "id": "mackintosh-corry-hall",
@@ -421,13 +525,17 @@
    "Mackintosh-Corry",
    "MacCorry",
    "Mac Corry"
-  ]
+  ],
+  "lat": 44.226573,
+  "lng": -76.496934
  },
  {
   "id": "mclaughlin-hall",
   "name": "McLaughlin Hall",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.223751,
+  "lng": -76.495341
  },
  {
   "id": "mcneill-house",
@@ -435,7 +543,9 @@
   "code": null,
   "aliases": [
    "McNeill House"
-  ]
+  ],
+  "lat": 44.22395,
+  "lng": -76.499989
  },
  {
   "id": "miller-hall",
@@ -443,7 +553,9 @@
   "code": null,
   "aliases": [
    "Miller Hall"
-  ]
+  ],
+  "lat": 44.227377,
+  "lng": -76.492739
  },
  {
   "id": "mitchell-hall",
@@ -452,7 +564,9 @@
   "aliases": [
    "QUIC",
    "Mitchell Hall"
-  ]
+  ],
+  "lat": 44.228477,
+  "lng": -76.494251
  },
  {
   "id": "morris-hall",
@@ -460,7 +574,9 @@
   "code": null,
   "aliases": [
    "Morris Hall"
-  ]
+  ],
+  "lat": 44.223027,
+  "lng": -76.499883
  },
  {
   "id": "nicol-hall",
@@ -468,13 +584,17 @@
   "code": null,
   "aliases": [
    "Nicol Hall"
-  ]
+  ],
+  "lat": 44.227351,
+  "lng": -76.493781
  },
  {
   "id": "old-medical-building",
   "name": "Old Medical Building",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.226293,
+  "lng": -76.492925
  },
  {
   "id": "ontario-hall",
@@ -482,7 +602,9 @@
   "code": null,
   "aliases": [
    "Ontario Hall"
-  ]
+  ],
+  "lat": 44.226569,
+  "lng": -76.495049
  },
  {
   "id": "stirling-hall",
@@ -490,19 +612,25 @@
   "code": null,
   "aliases": [
    "Stirling Hall"
-  ]
+  ],
+  "lat": 44.224602,
+  "lng": -76.497699
  },
  {
   "id": "school-of-medicine",
   "name": "School of Medicine",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.225253,
+  "lng": -76.491291
  },
  {
   "id": "david-c-smith-house",
   "name": "David C. Smith House",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.223504,
+  "lng": -76.498982
  },
  {
   "id": "stauffer-library",
@@ -510,13 +638,17 @@
   "code": null,
   "aliases": [
    "Stauffer"
-  ]
+  ],
+  "lat": 44.228518,
+  "lng": -76.496181
  },
  {
   "id": "yellow-house",
   "name": "Yellow House",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.22389,
+  "lng": -76.495773
  },
  {
   "id": "summerhill",
@@ -524,7 +656,9 @@
   "code": null,
   "aliases": [
    "Summerhill"
-  ]
+  ],
+  "lat": 44.226028,
+  "lng": -76.49245
  },
  {
   "id": "robert-sutherland-hall",
@@ -532,7 +666,9 @@
   "code": null,
   "aliases": [
    "Robert Sutherland"
-  ]
+  ],
+  "lat": 44.227354,
+  "lng": -76.497364
  },
  {
   "id": "theological-hall",
@@ -540,7 +676,9 @@
   "code": null,
   "aliases": [
    "Theological"
-  ]
+  ],
+  "lat": 44.225676,
+  "lng": -76.493493
  },
  {
   "id": "the-university-club",
@@ -548,7 +686,9 @@
   "code": null,
   "aliases": [
    "University Club"
-  ]
+  ],
+  "lat": 44.223449,
+  "lng": -76.496564
  },
  {
   "id": "victoria-hall",
@@ -556,7 +696,9 @@
   "code": null,
   "aliases": [
    "Victoria Hall"
-  ]
+  ],
+  "lat": 44.225484,
+  "lng": -76.498637
  },
  {
   "id": "waldron-tower",
@@ -564,7 +706,9 @@
   "code": null,
   "aliases": [
    "Waldron Tower"
-  ]
+  ],
+  "lat": 44.22315,
+  "lng": -76.491371
  },
  {
   "id": "walter-light-hall",
@@ -572,7 +716,9 @@
   "code": null,
   "aliases": [
    "Walter Light"
-  ]
+  ],
+  "lat": 44.227991,
+  "lng": -76.491694
  },
  {
   "id": "john-watson-hall",
@@ -580,7 +726,9 @@
   "code": null,
   "aliases": [
    "Watson Hall"
-  ]
+  ],
+  "lat": 44.225587,
+  "lng": -76.497488
  },
  {
   "id": "watts-hall",
@@ -588,13 +736,17 @@
   "code": null,
   "aliases": [
    "Watts Hall"
-  ]
+  ],
+  "lat": 44.224111,
+  "lng": -76.499277
  },
  {
   "id": "bruce-wing",
   "name": "Bruce Wing",
   "code": null,
-  "aliases": []
+  "aliases": [],
+  "lat": 44.227113,
+  "lng": -76.493142
  },
  {
   "id": "rideau-building",
@@ -602,7 +754,9 @@
   "code": null,
   "aliases": [
    "Rideau Building"
-  ]
+  ],
+  "lat": 44.224065,
+  "lng": -76.49812
  },
  {
   "id": "chernoff-auditorium",
@@ -610,7 +764,9 @@
   "code": null,
   "aliases": [
    "Chernoff Auditorium"
-  ]
+  ],
+  "lat": 44.22444,
+  "lng": -76.498231
  },
  {
   "id": "athletics-and-recreation-centre",
@@ -620,6 +776,8 @@
    "ARC",
    "Athletics and Recreation Centre",
    "The Arc"
-  ]
+  ],
+  "lat": 44.229123,
+  "lng": -76.494017
  }
 ]

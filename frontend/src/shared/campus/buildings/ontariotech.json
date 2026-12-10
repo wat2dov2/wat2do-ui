@@ -5,7 +5,9 @@
   "code": "ACE",
   "aliases": [
    "ACE"
-  ]
+  ],
+  "lat": 43.945609,
+  "lng": -78.899175
  },
  {
   "id": "BIT",
@@ -15,7 +17,9 @@
    "BIT",
    "Business and Information Technology",
    "Business and Information Technology Building"
-  ]
+  ],
+  "lat": 43.945167,
+  "lng": -78.8961
  },
  {
   "id": "CFH",
@@ -24,7 +28,9 @@
   "aliases": [
    "CFH",
    "Campus Fieldhouse"
-  ]
+  ],
+  "lat": 43.948581,
+  "lng": -78.899138
  },
  {
   "id": "CIC",
@@ -33,7 +39,9 @@
   "aliases": [
    "CIC",
    "Campus Ice Centre"
-  ]
+  ],
+  "lat": 43.950691,
+  "lng": -78.89827
  },
  {
   "id": "CRWC",
@@ -43,7 +51,9 @@
    "CRWC",
    "Campus Recreation and Wellness",
    "Campus Recreation and Wellness Centre"
-  ]
+  ],
+  "lat": 43.944061,
+  "lng": -78.898624
  },
  {
   "id": "CFCE",
@@ -52,7 +62,9 @@
   "aliases": [
    "CFCE",
    "Centre For Collaborative Education"
-  ]
+  ],
+  "lat": 43.945979,
+  "lng": -78.89395
  },
  {
   "id": "CIR",
@@ -61,7 +73,9 @@
   "aliases": [
    "CIR",
    "Centre for Innovation and Research"
-  ]
+  ],
+  "lat": 43.945179,
+  "lng": -78.894748
  },
  {
   "id": "CER",
@@ -70,7 +84,9 @@
   "aliases": [
    "CER",
    "Clean Energy Research Laboratory"
-  ]
+  ],
+  "lat": 43.946576,
+  "lng": -78.90028
  },
  {
   "id": "EIC",
@@ -79,7 +95,9 @@
   "aliases": [
    "EIC",
    "Energy Innovation Centre"
-  ]
+  ],
+  "lat": 43.944952,
+  "lng": -78.894212
  },
  {
   "id": "ERC",
@@ -88,7 +106,9 @@
   "aliases": [
    "ERC",
    "Energy Research Centre"
-  ]
+  ],
+  "lat": 43.945661,
+  "lng": -78.896341
  },
  {
   "id": "LIB",
@@ -96,7 +116,9 @@
   "code": "LIB",
   "aliases": [
    "Campus Library"
-  ]
+  ],
+  "lat": 43.945866,
+  "lng": -78.897338
  },
  {
   "id": "ENG",
@@ -106,7 +128,9 @@
    "ENG",
    "OPG Engineering",
    "OPG Engineering Building"
-  ]
+  ],
+  "lat": 43.945829,
+  "lng": -78.898283
  },
  {
   "id": "SCI",
@@ -115,7 +139,9 @@
   "aliases": [
    "SCI",
    "Science Building"
-  ]
+  ],
+  "lat": 43.944516,
+  "lng": -78.896455
  },
  {
   "id": "SHA",
@@ -125,7 +151,9 @@
    "SHA",
    "Shawenjigewining",
    "Shawenjigewining Hall"
-  ]
+  ],
+  "lat": 43.946189,
+  "lng": -78.896539
  },
  {
   "id": "SIV",
@@ -134,7 +162,9 @@
   "aliases": [
    "SIV",
    "Simcoe Village Residence"
-  ]
+  ],
+  "lat": 43.944208,
+  "lng": -78.892118
  },
  {
   "id": "SIR",
@@ -145,7 +175,9 @@
    "Software and Informatics",
    "SIRC",
    "Software and Informatics Research Centre"
-  ]
+  ],
+  "lat": 43.947824,
+  "lng": -78.899086
  },
  {
   "id": "SOV",
@@ -154,7 +186,9 @@
   "aliases": [
    "SOV",
    "South Village Residence"
-  ]
+  ],
+  "lat": 43.941984,
+  "lng": -78.897191
  },
  {
   "id": "SC",
@@ -163,7 +197,9 @@
   "aliases": [
    "SC",
    "Student Centre"
-  ]
+  ],
+  "lat": 43.944193,
+  "lng": -78.894634
  },
  {
   "id": "SSB",
@@ -172,7 +208,9 @@
   "aliases": [
    "SSB",
    "Student Services Building"
-  ]
+  ],
+  "lat": 43.94491,
+  "lng": -78.893817
  },
  {
   "id": "PAV",
@@ -181,6 +219,8 @@
   "aliases": [
    "PAV",
    "University Pavilion"
-  ]
+  ],
+  "lat": 43.943181,
+  "lng": -78.898646
  }
 ]

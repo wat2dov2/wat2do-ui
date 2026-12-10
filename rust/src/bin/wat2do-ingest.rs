@@ -6,7 +6,8 @@
 //! `scrape-directories` runs the Haiku directory agents; `install-schedule`
 //! installs both as macOS LaunchAgents. `directory-dry-run` prints what one
 //! directory source's agent would queue without writing anything. `label-dry-run` shows what the Sonnet
-//! labeler would decide for recent events without writing anything.
+//! labeler would decide for recent (or chosen) events, and where it would put them on the map,
+//! without writing anything.
 
 use clap::{Parser, Subcommand};
 use serde::Serialize;
@@ -59,11 +60,15 @@ enum Command {
     /// Show the post sweep's night pass plan (read only): school order, handles per tier
     /// and the estimated finish, for the window open now or the next one
     SweepNightPlan,
-    /// Label the most recently listed events to come with the Sonnet labeler and print
-    /// each one's labels now and Sonnet's, writing nothing
+    /// Label the most recently listed events to come (or the `--event` ones) with the
+    /// Sonnet labeler and print each one's labels now and Sonnet's, with where Sonnet's
+    /// map location would be placed, writing nothing
     LabelDryRun {
         #[arg(long, default_value_t = 30)]
         limit: usize,
+        /// Label these events (by id) instead, if still to come
+        #[arg(long = "event")]
+        events: Vec<i32>,
     },
     /// Install both macOS LaunchAgents
     InstallSchedule,
@@ -153,11 +158,11 @@ async fn main() -> anyhow::Result<()> {
             );
             Ok(())
         }
-        Command::LabelDryRun { limit } => {
-            let pool = wat2do::db::connect(1).await?;
+        Command::LabelDryRun { limit, events } => {
+            let pool = wat2do::db::connect_read_only(2).await?;
             println!(
                 "{}",
-                serde_json::to_string_pretty(&labels::dry_run(&pool, limit).await?)?
+                serde_json::to_string_pretty(&labels::dry_run(&pool, &events, limit).await?)?
             );
             Ok(())
         }

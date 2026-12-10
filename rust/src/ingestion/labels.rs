@@ -11,6 +11,15 @@
 //! `free_food_on_campus`, `sports_game`, `campus_season_ids`, `promotable` and
 //! `food`, stamps `labelled_at`, and refreshes the changed events' school feeds.
 //!
+//! Sonnet also decides where the event is on the map (Tony, 2026-12-10: "the
+//! agent that also decides all the labels"): one of its school's campus
+//! buildings, listed with the school (`campus_buildings`), written as that
+//! building's map location; else a map search text for the venue (its own
+//! street address when known); else none, for an online, unannounced or private
+//! place. That becomes the event's `map_location`, the agent's being only a
+//! first guess, and the map location worker turns it into coordinates
+//! (`map_locations`): Sonnet never gives coordinates.
+//!
 //! A database trigger clears `labelled_at` whenever the agent writes the event
 //! again, so a later post about it is labelled afresh. A label is written only
 //! over the very text it was decided from, so an event the agent changed while
@@ -32,10 +41,12 @@ use tokio::time::Instant;
 
 use super::prompt::DISCOVERY_RULES;
 use super::stop::Stop;
+use crate::campus_buildings;
 use crate::claude::{self, Agent, Limited};
-use crate::constants::EVENT_CATEGORIES;
+use crate::constants::{EVENT_CATEGORIES, MAX_EVENT_LOCATION_LENGTH};
 use crate::controlbox::{EVENT_DISCOVERY, INGESTION};
 use crate::instagram_publishing::curation::promotion_rules;
+use crate::map_locations;
 use crate::prompts;
 use crate::revalidation::revalidate_schools;
 use crate::schools::campus_season_prompt;
@@ -54,7 +65,8 @@ const FOOD_ITEMS: usize = 12;
 const INPUTS: &str = "md5(row(e.title, e.club, e.description, e.price, e.registration, \
     e.location, e.map_location, e.food, e.source_url)::text)";
 
-/// The labels this worker owns, as the event has them or as Sonnet decided them.
+/// The labels this worker owns, as the event has them or as Sonnet decided them,
+/// with the place on the map.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Labels {
     pub category: Option<String>,
@@ -65,6 +77,7 @@ pub struct Labels {
     pub campus_season_ids: Option<Vec<String>>,
     pub promotable: Option<bool>,
     pub food: Value,
+    pub map_location: Option<String>,
 }
 
 /// An event to label, with what Sonnet reads and the labels it has now.
@@ -81,6 +94,8 @@ pub struct Event {
     registration: bool,
     location: String,
     map_location: Option<String>,
+    /// Whether the map location already has its coordinates.
+    pinned: bool,
     food: Option<Value>,
     category: Option<String>,
     competition: Option<bool>,
@@ -104,6 +119,7 @@ impl Event {
             campus_season_ids: self.campus_season_ids.clone(),
             promotable: self.promotable,
             food: self.food.clone().unwrap_or_else(|| json!([])),
+            map_location: self.map_location.clone(),
         }
     }
 }
@@ -121,6 +137,8 @@ pub(super) enum Pick<'a> {
     Due { except: &'a [i32] },
     /// The most recently listed events to come, labelled or not (a dry run).
     Recent,
+    /// These events, if still to come, labelled or not (a dry run).
+    Ids(&'a [i32]),
 }
 
 /// Up to `limit` events to come that ingestion listed, with what Sonnet reads.
@@ -131,6 +149,7 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
             "upcoming.starts, e.id",
         ),
         Pick::Recent => ("", "e.added_at DESC, e.id DESC"),
+        Pick::Ids(_) => ("AND e.id = ANY($2)", "e.id"),
     };
     let statement = format!(
         "WITH upcoming AS (\
@@ -146,7 +165,8 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
              e.club::text AS club, left(coalesce(e.description, ''), {TEXT_CHARACTERS}) AS description, \
              left(coalesce(i.post->>'caption', i.post->>'text', ''), {TEXT_CHARACTERS}) AS caption, \
              e.price, e.registration, e.location::text AS location, \
-             e.map_location::text AS map_location, e.food, e.category::text AS category, \
+             e.map_location::text AS map_location, e.map_coordinates IS NOT NULL AS pinned, \
+             e.food, e.category::text AS category, \
              e.competition, e.employers_on_campus, e.free_food_on_campus, e.sports_game, \
              e.campus_season_ids, e.promotable, \
              ARRAY(SELECT to_char(public.utc_to_local(d.dtstart_utc, s.timezone), \
@@ -165,6 +185,7 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
     let query = match pick {
         Pick::Due { except } => query.bind(except),
         Pick::Recent => query,
+        Pick::Ids(ids) => query.bind(ids),
     };
     Ok(query.fetch_all(db).await?)
 }
@@ -258,13 +279,13 @@ impl Labeler {
     }
 }
 
-/// Write Sonnet's labels and stamp the event labelled, unless the agent changed
-/// what they were decided from meanwhile; whether they were written.
+/// Write Sonnet's labels and place and stamp the event labelled, unless the
+/// agent changed what they were decided from meanwhile; whether they were written.
 pub(super) async fn save(db: &PgPool, event: &Event, labels: &Labels) -> Result<bool> {
     let statement = format!(
         "UPDATE public.events e SET category = $2, competition = $3, employers_on_campus = $4, \
              free_food_on_campus = $5, sports_game = $6, campus_season_ids = $7, \
-             promotable = $8, food = $9, labelled_at = now() \
+             promotable = $8, food = $9, map_location = $11, labelled_at = now() \
          WHERE e.id = $1 AND e.labelled_at IS NULL AND {INPUTS} = $10"
     );
     let written = sqlx::query(&statement)
@@ -278,6 +299,7 @@ pub(super) async fn save(db: &PgPool, event: &Event, labels: &Labels) -> Result<
         .bind(labels.promotable)
         .bind(&labels.food)
         .bind(&event.inputs)
+        .bind(&labels.map_location)
         .execute(db)
         .await?;
     Ok(written.rows_affected() == 1)
@@ -323,8 +345,8 @@ fn season_ids(school: &str) -> Vec<&'static str> {
         .unwrap_or_default()
 }
 
-/// The events grouped by school, each school with its campus seasons, then one
-/// JSON line per event numbered by its place in `events`.
+/// The events grouped by school, each school with its campus seasons and its
+/// campus buildings, then one JSON line per event numbered by its place in `events`.
 fn batch_input(events: &[Event], today: chrono::NaiveDate) -> String {
     let mut schools: Vec<&str> = Vec::new();
     for event in events {
@@ -342,6 +364,7 @@ fn batch_input(events: &[Event], today: chrono::NaiveDate) -> String {
             if lines.is_empty() {
                 lines.push(format!("## School {school} ({})", event.school_name));
                 lines.push(campus_season_prompt(school));
+                lines.extend(campus_buildings::prompt(school));
                 lines.push("Events (one JSON per line):".to_owned());
             }
             lines.push(event_line(index, event).to_string());
@@ -394,7 +417,7 @@ fn schema() -> Value {
                     "required": [
                         "i", "why", "category", "competition", "employers_on_campus",
                         "free_food_on_campus", "sports_game", "campus_season_ids",
-                        "promotable", "food"
+                        "promotable", "food", "place"
                     ],
                     "properties": {
                         "i": {"type": "integer"},
@@ -410,6 +433,7 @@ fn schema() -> Value {
                         },
                         "promotable": {"type": "boolean"},
                         "food": {"type": "array", "items": {"type": "string"}},
+                        "place": {"type": ["string", "null"]},
                     },
                 },
             },
@@ -441,7 +465,9 @@ async fn ask(input: &str) -> Result<Map<String, Value>> {
 
 /// Each event's labels from the answer; an event the answer leaves out, labels
 /// twice or gives a category we do not have gets none. Season IDs its school
-/// does not list are dropped, and food items are trimmed.
+/// does not list are dropped, food items are trimmed, and a place that cannot be
+/// used (a building its school does not list, or text too long for a map
+/// location) keeps the event's map location as it is.
 fn read_answer(answer: &Map<String, Value>, events: &[Event]) -> Result<Vec<Option<Decided>>> {
     let entries = answer
         .get("labels")
@@ -459,7 +485,7 @@ fn read_answer(answer: &Map<String, Value>, events: &[Event]) -> Result<Vec<Opti
             continue;
         };
         answered[index] += 1;
-        decided[index] = read_labels(entry, &events[index].school);
+        decided[index] = read_labels(entry, &events[index]);
     }
     Ok(decided
         .into_iter()
@@ -468,7 +494,35 @@ fn read_answer(answer: &Map<String, Value>, events: &[Event]) -> Result<Vec<Opti
         .collect())
 }
 
-fn read_labels(entry: &Value, school: &str) -> Option<Decided> {
+/// The map location of Sonnet's place: a listed building's own, its search text,
+/// or none. The event's own stays when the answer cannot be used, and when it
+/// is only another search text for a map location already placed, which a
+/// search might not find.
+fn read_place(place: &Value, event: &Event) -> Option<Option<String>> {
+    let place = match place {
+        Value::Null => return Some(None),
+        Value::String(place) => place.trim(),
+        _ => return None,
+    };
+    if let Some(building) = campus_buildings::picked(&event.school, place) {
+        return Some(Some(campus_buildings::map_location(
+            building,
+            &event.school_name,
+        )));
+    }
+    let usable = !event.pinned
+        && !place.is_empty()
+        && !place.starts_with(campus_buildings::PICK_PREFIX)
+        && place.chars().count() <= MAX_EVENT_LOCATION_LENGTH;
+    Some(if usable {
+        Some(place.to_owned())
+    } else {
+        event.map_location.clone()
+    })
+}
+
+fn read_labels(entry: &Value, event: &Event) -> Option<Decided> {
+    let school = event.school.as_str();
     let flag = |name: &str| match entry.get(name) {
         Some(Value::Bool(value)) => Some(Some(*value)),
         Some(Value::Null) => Some(None),
@@ -514,6 +568,7 @@ fn read_labels(entry: &Value, school: &str) -> Option<Decided> {
             campus_season_ids,
             promotable: Some(entry.get("promotable")?.as_bool()?),
             food: json!(food),
+            map_location: read_place(entry.get("place")?, event)?,
         },
         why: entry
             .get("why")
@@ -524,14 +579,31 @@ fn read_labels(entry: &Value, school: &str) -> Option<Decided> {
     })
 }
 
-/// A dry run: label the `limit` most recently listed events to come without
-/// writing anything; each event with its labels now and Sonnet's.
-pub async fn dry_run(db: &PgPool, limit: usize) -> Result<Vec<Value>> {
-    let events = read_events(db, Pick::Recent, limit).await?;
+/// A dry run: label `events` (by id) when given, else the `limit` most recently
+/// listed events to come, without writing anything; each event with its labels
+/// now and Sonnet's, and where Sonnet's map location would be placed
+/// (`map_locations::preview`).
+pub async fn dry_run(db: &PgPool, events: &[i32], limit: usize) -> Result<Vec<Value>> {
+    let pick = if events.is_empty() {
+        Pick::Recent
+    } else {
+        Pick::Ids(events)
+    };
+    let events = read_events(db, pick, limit.max(events.len())).await?;
+    let client = map_locations::client()?;
     let mut compared = Vec::new();
     for batch in events.chunks(INGESTION.label_batch_size.max(1)) {
         let decided = label(batch).await?;
         for (event, decided) in batch.iter().zip(decided) {
+            let place = match decided
+                .as_ref()
+                .and_then(|decided| decided.labels.map_location.as_deref())
+            {
+                Some(map_location) => {
+                    map_locations::preview(db, &client, &event.school, map_location).await?
+                }
+                None => Value::Null,
+            };
             compared.push(json!({
                 "id": event.id,
                 "school": event.school,
@@ -544,6 +616,7 @@ pub async fn dry_run(db: &PgPool, limit: usize) -> Result<Vec<Value>> {
                 "now": event.labels(),
                 "sonnet": decided.as_ref().map(|decided| &decided.labels),
                 "why": decided.as_ref().map(|decided| decided.why.as_str()),
+                "place": place,
             }));
         }
     }
@@ -564,6 +637,7 @@ pub(super) fn test_event(id: i32, school: &str, inputs: &str) -> Event {
         registration: false,
         location: "SLC 3223".into(),
         map_location: Some("Student Life Centre, Waterloo, ON".into()),
+        pinned: false,
         food: Some(json!(["Pizza"])),
         category: Some("Games & Recreation".into()),
         competition: Some(true),
@@ -582,7 +656,7 @@ mod tests {
     use chrono::NaiveDate;
     use serde_json::{Value, json};
 
-    use super::{batch_input, read_answer, schema, system_prompt, test_event};
+    use super::{batch_input, read_answer, read_place, schema, system_prompt, test_event};
     use crate::controlbox::INGESTION;
 
     fn entry(index: usize) -> Value {
@@ -597,6 +671,7 @@ mod tests {
             "campus_season_ids": ["holidays", "not-a-season", "holidays"],
             "promotable": true,
             "food": [" Pizza ", "", "Pizza", "Pop"],
+            "place": "building:SLC",
         })
     }
 
@@ -641,6 +716,8 @@ mod tests {
         let waterloo = input
             .find("## School uwaterloo (University of Waterloo)")
             .unwrap();
+        assert_eq!(input.matches("BUILDINGS AT uwaterloo").count(), 1);
+        assert!(input.contains("\nSLC: Student Life Centre (also Student Life Center, The Bomber, Bomber, Glow Centre)\n"));
         let mcgill = input.find("## School mcgill (McGill University)").unwrap();
         assert!(waterloo < mcgill);
         assert!(input.contains("CAMPUS SEASONS FOR uwaterloo:"));
@@ -691,7 +768,65 @@ mod tests {
             Some(vec!["holidays".to_owned()])
         );
         assert_eq!(first.labels.food, json!(["Pizza", "Pop"]));
+        assert_eq!(
+            first.labels.map_location.as_deref(),
+            Some("Student Life Centre, University of Waterloo")
+        );
         assert_eq!(first.why, "Free pizza in caption, SLC.");
+    }
+
+    #[test]
+    fn a_place_is_a_listed_building_a_search_text_or_none() {
+        let event = test_event(1, "uwaterloo", "a");
+        let placed = |place: Value| {
+            let mut answer = entry(0);
+            answer["place"] = place;
+            let answer = json!({"labels": [answer]});
+            read_answer(answer.as_object().unwrap(), std::slice::from_ref(&event)).unwrap()[0]
+                .as_ref()
+                .map(|decided| decided.labels.map_location.clone())
+        };
+        assert_eq!(
+            placed(json!("building:ML")),
+            Some(Some(
+                "Modern Languages, Theatre of the Arts, University of Waterloo".into()
+            ))
+        );
+        assert_eq!(
+            placed(json!(
+                " Kimmel Center, 60 Washington Square S, New York, NY "
+            )),
+            Some(Some(
+                "Kimmel Center, 60 Washington Square S, New York, NY".into()
+            ))
+        );
+        assert_eq!(placed(Value::Null), Some(None));
+        // A building its school does not list, an empty or overlong text: the
+        // agent's map location stays.
+        let kept = Some(Some("Student Life Centre, Waterloo, ON".to_owned()));
+        assert_eq!(placed(json!("building:NOPE")), kept);
+        assert_eq!(placed(json!("  ")), kept);
+        assert_eq!(placed(json!("x".repeat(501))), kept);
+        // A place of the wrong type makes the whole answer unusable.
+        assert_eq!(placed(json!(7)), None);
+    }
+
+    #[test]
+    fn a_placed_event_keeps_its_map_location_unless_sonnet_picks_a_building_or_none() {
+        let mut event = test_event(1, "uwaterloo", "a");
+        event.pinned = true;
+        let place = |answer: Value| read_place(&answer, &event).unwrap();
+        assert_eq!(
+            place(json!(
+                "Student Life Centre, University of Waterloo, Waterloo, ON"
+            )),
+            Some("Student Life Centre, Waterloo, ON".into())
+        );
+        assert_eq!(
+            place(json!("building:SLC")),
+            Some("Student Life Centre, University of Waterloo".into())
+        );
+        assert_eq!(place(Value::Null), None);
     }
 
     #[test]

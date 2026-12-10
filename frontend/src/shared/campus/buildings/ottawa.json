@@ -6,7 +6,9 @@
   "aliases": [
    "LRR",
    "100 Laurier"
-  ]
+  ],
+  "lat": 45.424144,
+  "lng": -75.685056
  },
  {
   "id": "MCE",
@@ -16,7 +18,9 @@
    "MCE",
    "100 Marie-Curie",
    "100 Marie Curie"
-  ]
+  ],
+  "lat": 45.421748,
+  "lng": -75.680372
  },
  {
   "id": "SMN",
@@ -26,7 +30,9 @@
    "SMN",
    "Academic Hall",
    "Salle académique"
-  ]
+  ],
+  "lat": 45.425293,
+  "lng": -75.686592
  },
  {
   "id": "ARC",
@@ -36,7 +42,9 @@
    "ARC",
    "Advanced Research Complex",
    "Complexe de recherche avancée"
-  ]
+  ],
+  "lat": 45.421152,
+  "lng": -75.678903
  },
  {
   "id": "BRS",
@@ -48,7 +56,9 @@
    "Pavillon Brooks",
    "Brooks Room",
    "Brooks, Room"
-  ]
+  ],
+  "lat": 45.423319,
+  "lng": -75.681866
  },
  {
   "id": "CBY",
@@ -59,7 +69,9 @@
    "Colonel-By",
    "Colonel By Hall",
    "Pavillon Colonel By"
-  ]
+  ],
+  "lat": 45.419748,
+  "lng": -75.679555
  },
  {
   "id": "DMS",
@@ -68,7 +80,9 @@
   "aliases": [
    "DMS",
    "Desmarais"
-  ]
+  ],
+  "lat": 45.423912,
+  "lng": -75.68724
  },
  {
   "id": "FTX",
@@ -77,7 +91,9 @@
   "aliases": [
    "FTX",
    "Fauteux"
-  ]
+  ],
+  "lat": 45.423792,
+  "lng": -75.682439
  },
  {
   "id": "GNN",
@@ -86,7 +102,9 @@
   "aliases": [
    "GNN",
    "Gendron"
-  ]
+  ],
+  "lat": 45.421103,
+  "lng": -75.681509
  },
  {
   "id": "HGN",
@@ -95,7 +113,9 @@
   "aliases": [
    "HGN",
    "Hagen"
-  ]
+  ],
+  "lat": 45.42515,
+  "lng": -75.686984
  },
  {
   "id": "MHN",
@@ -104,7 +124,9 @@
   "aliases": [
    "MHN",
    "Hamelin"
-  ]
+  ],
+  "lat": 45.423793,
+  "lng": -75.685907
  },
  {
   "id": "HNN",
@@ -113,7 +135,9 @@
   "aliases": [
    "HNN",
    "Henderson Residence"
-  ]
+  ],
+  "lat": 45.421468,
+  "lng": -75.678756
  },
  {
   "id": "UCU",
@@ -125,7 +149,9 @@
    "Jock Turcot",
    "Jock-Turcot",
    "Agora"
-  ]
+  ],
+  "lat": 45.422591,
+  "lng": -75.683796
  },
  {
   "id": "LMX",
@@ -135,7 +161,9 @@
    "LMX",
    "Lamoureux Hall",
    "Pavillon Lamoureux"
-  ]
+  ],
+  "lat": 45.421936,
+  "lng": -75.682031
  },
  {
   "id": "CRX",
@@ -145,7 +173,9 @@
    "CRX",
    "Learning Crossroads",
    "Carrefour des apprentissages"
-  ]
+  ],
+  "lat": 45.422082,
+  "lng": -75.681769
  },
  {
   "id": "LBC",
@@ -155,7 +185,9 @@
    "LBC",
    "Leblanc Residence",
    "LeBlanc Residence"
-  ]
+  ],
+  "lat": 45.424367,
+  "lng": -75.683019
  },
  {
   "id": "LPR",
@@ -165,7 +197,9 @@
    "LPR",
    "Louis-Pasteur",
    "Louis Pasteur"
-  ]
+  ],
+  "lat": 45.421305,
+  "lng": -75.680127
  },
  {
   "id": "MNN",
@@ -175,7 +209,9 @@
    "MNN",
    "Mann Residence",
    "45 Mann"
-  ]
+  ],
+  "lat": 45.420063,
+  "lng": -75.676173
  },
  {
   "id": "MRD",
@@ -184,7 +220,9 @@
   "aliases": [
    "MRD",
    "Marchand"
-  ]
+  ],
+  "lat": 45.421878,
+  "lng": -75.684417
  },
  {
   "id": "MRN",
@@ -194,7 +232,9 @@
    "MRN",
    "Marion Hall",
    "Pavillon Marion"
-  ]
+  ],
+  "lat": 45.42049,
+  "lng": -75.681331
  },
  {
   "id": "MNO",
@@ -205,7 +245,9 @@
    "Minto Sports",
    "Complexe sportif Minto",
    "Minto Multipurpose"
-  ]
+  ],
+  "lat": 45.419952,
+  "lng": -75.677415
  },
  {
   "id": "MNT",
@@ -214,7 +256,9 @@
   "aliases": [
    "MNT",
    "Montpetit"
-  ]
+  ],
+  "lat": 45.422684,
+  "lng": -75.682752
  },
  {
   "id": "MRT",
@@ -223,7 +267,9 @@
   "aliases": [
    "MRT",
    "Morisset"
-  ]
+  ],
+  "lat": 45.423187,
+  "lng": -75.684206
  },
  {
   "id": "CTE",
@@ -232,7 +278,9 @@
   "aliases": [
    "CTE",
    "Power Plant"
-  ]
+  ],
+  "lat": 45.420747,
+  "lng": -75.679593
  },
  {
   "id": "PRZ",
@@ -242,7 +290,9 @@
    "PRZ",
    "Pérez",
    "Perez"
-  ]
+  ],
+  "lat": 45.423797,
+  "lng": -75.684734
  },
  {
   "id": "STM",
@@ -255,7 +305,9 @@
    "Complexe STEM",
    "Pavillon STEM",
    "STEM"
-  ]
+  ],
+  "lat": 45.420247,
+  "lng": -75.680467
  },
  {
   "id": "SMD",
@@ -264,7 +316,9 @@
   "aliases": [
    "SMD",
    "Simard"
-  ]
+  ],
+  "lat": 45.423438,
+  "lng": -75.685719
  },
  {
   "id": "FSS",
@@ -276,7 +330,9 @@
    "Social Sciences Building",
    "Pavillon des sciences sociales",
    "Sciences sociales"
-  ]
+  ],
+  "lat": 45.421634,
+  "lng": -75.683775
  },
  {
   "id": "STN",
@@ -285,7 +341,9 @@
   "aliases": [
    "STN",
    "Stanton"
-  ]
+  ],
+  "lat": 45.422102,
+  "lng": -75.684784
  },
  {
   "id": "TBT",
@@ -294,7 +352,9 @@
   "aliases": [
    "TBT",
    "Tabaret"
-  ]
+  ],
+  "lat": 45.424514,
+  "lng": -75.686447
  },
  {
   "id": "THN",
@@ -303,7 +363,9 @@
   "aliases": [
    "THN",
    "Thompson Residence"
-  ]
+  ],
+  "lat": 45.42372,
+  "lng": -75.683627
  },
  {
   "id": "VNR",
@@ -313,7 +375,9 @@
    "VNR",
    "Vanier Hall",
    "Pavillon Vanier"
-  ]
+  ],
+  "lat": 45.421367,
+  "lng": -75.683015
  },
  {
   "id": "WCA",
@@ -322,7 +386,9 @@
   "aliases": [
    "WCA",
    "William Commanda"
-  ]
+  ],
+  "lat": 45.423943,
+  "lng": -75.685259
  },
  {
   "id": "BSC",
@@ -331,7 +397,9 @@
   "aliases": [
    "BSC",
    "Biosciences"
-  ]
+  ],
+  "lat": 45.421333,
+  "lng": -75.681104
  },
  {
   "id": "CRG",
@@ -340,7 +408,9 @@
   "aliases": [
    "CRG",
    "CAREG"
-  ]
+  ],
+  "lat": 45.421059,
+  "lng": -75.682034
  },
  {
   "id": "DRO",
@@ -350,7 +420,9 @@
    "DRO",
    "D'Iorio",
    "D’Iorio"
-  ]
+  ],
+  "lat": 45.42092,
+  "lng": -75.68113
  },
  {
   "id": "STE",
@@ -361,7 +433,9 @@
    "SITE Building",
    "SITE",
    "S.I.T.E."
-  ]
+  ],
+  "lat": 45.419323,
+  "lng": -75.678667
  },
  {
   "id": "ANX",
@@ -371,7 +445,9 @@
    "ANX",
    "Annex Residence",
    "Résidence Annexe"
-  ]
+  ],
+  "lat": 45.426766,
+  "lng": -75.680374
  },
  {
   "id": "HSY",
@@ -380,7 +456,9 @@
   "aliases": [
    "HSY",
    "Hyman Soloway"
-  ]
+  ],
+  "lat": 45.425131,
+  "lng": -75.684304
  },
  {
   "id": "WLD",
@@ -389,7 +467,9 @@
   "aliases": [
    "WLD",
    "200 Wilbrod"
-  ]
+  ],
+  "lat": 45.425709,
+  "lng": -75.6842
  },
  {
   "id": "STT",
@@ -398,7 +478,9 @@
   "aliases": [
    "STT",
    "1 Stewart"
-  ]
+  ],
+  "lat": 45.425807,
+  "lng": -75.687364
  },
  {
   "id": "SWT",
@@ -407,6 +489,8 @@
   "aliases": [
    "SWT",
    "30 Stewart"
-  ]
+  ],
+  "lat": 45.425676,
+  "lng": -75.68648
  }
 ]

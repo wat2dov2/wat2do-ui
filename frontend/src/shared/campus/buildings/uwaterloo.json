@@ -7,7 +7,9 @@
    "DC",
    "Davis Centre",
    "Davis Center"
-  ]
+  ],
+  "lat": 43.472581,
+  "lng": -80.542129
  },
  {
   "id": "MC",
@@ -18,7 +20,9 @@
    "Math and Computer",
    "Mathematics & Computer",
    "Mathematics and Computer"
-  ]
+  ],
+  "lat": 43.472073,
+  "lng": -80.543903
  },
  {
   "id": "SLC",
@@ -31,7 +35,9 @@
    "The Bomber",
    "Bomber",
    "Glow Centre"
-  ]
+  ],
+  "lat": 43.471889,
+  "lng": -80.545299
  },
  {
   "id": "E7",
@@ -42,7 +48,9 @@
    "PSE",
    "Pearl Sullivan",
    "Engineering 7"
-  ]
+  ],
+  "lat": 43.472945,
+  "lng": -80.539544
  },
  {
   "id": "QNC",
@@ -51,7 +59,9 @@
   "aliases": [
    "QNC",
    "Quantum Nano"
-  ]
+  ],
+  "lat": 43.471228,
+  "lng": -80.544126
  },
  {
   "id": "LIB",
@@ -61,7 +71,9 @@
    "LIB",
    "Dana Porter",
    "DP Library"
-  ]
+  ],
+  "lat": 43.469724,
+  "lng": -80.542264
  },
  {
   "id": "HH",
@@ -71,7 +83,9 @@
    "HH",
    "Hagey Hall",
    "Hagey"
-  ]
+  ],
+  "lat": 43.468029,
+  "lng": -80.541631
  },
  {
   "id": "PAC",
@@ -80,7 +94,9 @@
   "aliases": [
    "PAC",
    "Physical Activities"
-  ]
+  ],
+  "lat": 43.472322,
+  "lng": -80.546123
  },
  {
   "id": "M3",
@@ -90,7 +106,9 @@
    "M3",
    "Mathematics 3",
    "Math 3"
-  ]
+  ],
+  "lat": 43.473186,
+  "lng": -80.544076
  },
  {
   "id": "E5",
@@ -99,7 +117,9 @@
   "aliases": [
    "E5",
    "Engineering 5"
-  ]
+  ],
+  "lat": 43.472864,
+  "lng": -80.540029
  },
  {
   "id": "E6",
@@ -108,7 +128,9 @@
   "aliases": [
    "E6",
    "Engineering 6"
-  ]
+  ],
+  "lat": 43.472992,
+  "lng": -80.538678
  },
  {
   "id": "STC",
@@ -117,7 +139,9 @@
   "aliases": [
    "STC",
    "Science Teaching Complex"
-  ]
+  ],
+  "lat": 43.470552,
+  "lng": -80.543421
  },
  {
   "id": "NH",
@@ -126,7 +150,9 @@
   "aliases": [
    "NH",
    "Needles Hall"
-  ]
+  ],
+  "lat": 43.469807,
+  "lng": -80.543619
  },
  {
   "id": "CIF",
@@ -137,7 +163,9 @@
    "Columbia Icefield",
    "Icefield",
    "Ice Field"
-  ]
+  ],
+  "lat": 43.475424,
+  "lng": -80.548539
  },
  {
   "id": "AL",
@@ -146,7 +174,9 @@
   "aliases": [
    "AL",
    "Arts Lecture Hall"
-  ]
+  ],
+  "lat": 43.468864,
+  "lng": -80.54181
  },
  {
   "id": "ML",
@@ -155,7 +185,9 @@
   "aliases": [
    "ML",
    "Modern Languages"
-  ]
+  ],
+  "lat": 43.468936,
+  "lng": -80.542901
  },
  {
   "id": "RCH",
@@ -165,7 +197,9 @@
    "RCH",
    "J. R. Coutts",
    "Rod Coutts"
-  ]
+  ],
+  "lat": 43.470283,
+  "lng": -80.540714
  },
  {
   "id": "DWE",
@@ -174,7 +208,9 @@
   "aliases": [
    "DWE",
    "Douglas Wright"
-  ]
+  ],
+  "lat": 43.47007,
+  "lng": -80.539521
  },
  {
   "id": "PHY",
@@ -183,7 +219,9 @@
   "aliases": [
    "PHY",
    "Physics"
-  ]
+  ],
+  "lat": 43.470788,
+  "lng": -80.541591
  },
  {
   "id": "EV3",
@@ -192,7 +230,9 @@
   "aliases": [
    "EV3",
    "Environment 3"
-  ]
+  ],
+  "lat": 43.468038,
+  "lng": -80.543275
  },
  {
   "id": "E2",
@@ -201,7 +241,9 @@
   "aliases": [
    "E2",
    "Engineering 2"
-  ]
+  ],
+  "lat": 43.470922,
+  "lng": -80.540272
  },
  {
   "id": "EIT",
@@ -210,7 +252,9 @@
   "aliases": [
    "EIT",
    "Centre for Environmental and Information Technology"
-  ]
+  ],
+  "lat": 43.47151,
+  "lng": -80.542063
  },
  {
   "id": "GH",
@@ -221,7 +265,9 @@
    "Grad House",
    "Gradhouse",
    "Graduate House"
-  ]
+  ],
+  "lat": 43.469725,
+  "lng": -80.54094
  },
  {
   "id": "TC",
@@ -230,7 +276,9 @@
   "aliases": [
    "TC",
    "Tatham"
-  ]
+  ],
+  "lat": 43.468959,
+  "lng": -80.54125
  },
  {
   "id": "C2",
@@ -239,7 +287,9 @@
   "aliases": [
    "C2",
    "Chemistry 2"
-  ]
+  ],
+  "lat": 43.47207,
+  "lng": -80.542957
  },
  {
   "id": "B1",
@@ -248,7 +298,9 @@
   "aliases": [
    "B1",
    "Biology 1"
-  ]
+  ],
+  "lat": 43.470759,
+  "lng": -80.543004
  },
  {
   "id": "ESC",
@@ -259,7 +311,9 @@
    "Earth Sciences",
    "Earth Science",
    "Dino Pit"
-  ]
+  ],
+  "lat": 43.47133,
+  "lng": -80.542766
  },
  {
   "id": "CPH",
@@ -269,7 +323,9 @@
    "CPH",
    "Carl Pollock",
    "POETS"
-  ]
+  ],
+  "lat": 43.470944,
+  "lng": -80.539308
  },
  {
   "id": "V1",
@@ -278,7 +334,9 @@
   "aliases": [
    "V1",
    "Village 1"
-  ]
+  ],
+  "lat": 43.471581,
+  "lng": -80.549968
  },
  {
   "id": "REV",
@@ -287,7 +345,9 @@
   "aliases": [
    "REV",
    "Ron Eydt"
-  ]
+  ],
+  "lat": 43.470314,
+  "lng": -80.55423
  },
  {
   "id": "FED",
@@ -297,7 +357,9 @@
    "FED",
    "Fed Hall",
    "Federation Hall"
-  ]
+  ],
+  "lat": 43.473198,
+  "lng": -80.548602
  },
  {
   "id": "STJ",
@@ -311,7 +373,9 @@
    "St. Jerome",
    "Sweeney Hall",
    "Vanstone"
-  ]
+  ],
+  "lat": 43.46943,
+  "lng": -80.545824
  },
  {
   "id": "REN",
@@ -320,7 +384,9 @@
   "aliases": [
    "REN",
    "Renison"
-  ]
+  ],
+  "lat": 43.468938,
+  "lng": -80.547416
  },
  {
   "id": "CGR",
@@ -329,7 +395,9 @@
   "aliases": [
    "CGR",
    "Conrad Grebel"
-  ]
+  ],
+  "lat": 43.46643,
+  "lng": -80.545105
  },
  {
   "id": "UTD",
@@ -338,7 +406,9 @@
   "aliases": [
    "UTD",
    "United College"
-  ]
+  ],
+  "lat": 43.467715,
+  "lng": -80.546457
  },
  {
   "id": "OPT",
@@ -347,7 +417,9 @@
   "aliases": [
    "OPT",
    "Optometry"
-  ]
+  ],
+  "lat": 43.47581,
+  "lng": -80.545602
  },
  {
   "id": "LHI",
@@ -357,7 +429,9 @@
    "LHI",
    "LHN",
    "Lyle S. Hallman"
-  ]
+  ],
+  "lat": 43.473138,
+  "lng": -80.546059
  },
  {
   "id": "EC5",
@@ -365,7 +439,9 @@
   "code": "EC5",
   "aliases": [
    "EC5"
-  ]
+  ],
+  "lat": 43.475484,
+  "lng": -80.540621
  },
  {
   "id": "TH",
@@ -373,7 +449,9 @@
   "code": "TH",
   "aliases": [
    "TH"
-  ]
+  ],
+  "lat": 43.470663,
+  "lng": -80.552721
  },
  {
   "id": "E3",
@@ -382,7 +460,9 @@
   "aliases": [
    "E3",
    "Engineering 3"
-  ]
+  ],
+  "lat": 43.471627,
+  "lng": -80.540766
  },
  {
   "id": "PAS",
@@ -390,7 +470,9 @@
   "code": "PAS",
   "aliases": [
    "PAS"
-  ]
+  ],
+  "lat": 43.467231,
+  "lng": -80.542403
  },
  {
   "id": "MHR",
@@ -398,7 +480,9 @@
   "code": "MHR",
   "aliases": [
    "MHR"
-  ]
+  ],
+  "lat": 43.465799,
+  "lng": -80.542567
  },
  {
   "id": "HS",
@@ -406,7 +490,9 @@
   "code": "HS",
   "aliases": [
    "HS"
-  ]
+  ],
+  "lat": 43.470475,
+  "lng": -80.546094
  },
  {
   "id": "UC",
@@ -414,7 +500,9 @@
   "code": "UC",
   "aliases": [
    "UC"
-  ]
+  ],
+  "lat": 43.472338,
+  "lng": -80.547384
  },
  {
   "id": "B2",
@@ -422,7 +510,9 @@
   "code": "B2",
   "aliases": [
    "B2"
-  ]
+  ],
+  "lat": 43.470783,
+  "lng": -80.543723
  },
  {
   "id": "SCH",
@@ -431,7 +521,9 @@
   "aliases": [
    "SCH",
    "South Campus Hall"
-  ]
+  ],
+  "lat": 43.469239,
+  "lng": -80.540304
  },
  {
   "id": "CSB",
@@ -439,7 +531,9 @@
   "code": "CSB",
   "aliases": [
    "CSB"
-  ]
+  ],
+  "lat": 43.47376,
+  "lng": -80.543721
  },
  {
   "id": "COM",
@@ -447,7 +541,9 @@
   "code": "COM",
   "aliases": [
    "COM"
-  ]
+  ],
+  "lat": 43.474143,
+  "lng": -80.542911
  },
  {
   "id": "BMH",
@@ -455,7 +551,9 @@
   "code": "BMH",
   "aliases": [
    "BMH"
-  ]
+  ],
+  "lat": 43.473647,
+  "lng": -80.545493
  },
  {
   "id": "EV2",
@@ -463,7 +561,9 @@
   "code": "EV2",
   "aliases": [
    "EV2"
-  ]
+  ],
+  "lat": 43.467938,
+  "lng": -80.543219
  },
  {
   "id": "EV1",
@@ -471,7 +571,9 @@
   "code": "EV1",
   "aliases": [
    "EV1"
-  ]
+  ],
+  "lat": 43.468299,
+  "lng": -80.542526
  },
  {
   "id": "UWP",
@@ -479,7 +581,9 @@
   "code": "UWP",
   "aliases": [
    "UWP"
-  ]
+  ],
+  "lat": 43.47071,
+  "lng": -80.535165
  },
  {
   "id": "MKV",
@@ -487,7 +591,9 @@
   "code": "MKV",
   "aliases": [
    "MKV"
-  ]
+  ],
+  "lat": 43.471426,
+  "lng": -80.552517
  },
  {
   "id": "ERC",
@@ -495,7 +601,9 @@
   "code": "ERC",
   "aliases": [
    "ERC"
-  ]
+  ],
+  "lat": 43.473632,
+  "lng": -80.544383
  },
  {
   "id": "GSC",
@@ -503,7 +611,9 @@
   "code": "GSC",
   "aliases": [
    "GSC"
-  ]
+  ],
+  "lat": 43.473563,
+  "lng": -80.542884
  },
  {
   "id": "EXP",
@@ -512,7 +622,9 @@
   "aliases": [
    "EXP",
    "Health Expansion"
-  ]
+  ],
+  "lat": 43.473527,
+  "lng": -80.546224
  },
  {
   "id": "ECH",
@@ -521,7 +633,9 @@
   "aliases": [
    "ECH",
    "East Campus Hall"
-  ]
+  ],
+  "lat": 43.473718,
+  "lng": -80.53869
  },
  {
   "id": "EC1",
@@ -529,7 +643,9 @@
   "code": "EC1",
   "aliases": [
    "EC1"
-  ]
+  ],
+  "lat": 43.476156,
+  "lng": -80.540307
  },
  {
   "id": "EC2",
@@ -537,7 +653,9 @@
   "code": "EC2",
   "aliases": [
    "EC2"
-  ]
+  ],
+  "lat": 43.474557,
+  "lng": -80.541354
  },
  {
   "id": "EC3",
@@ -545,7 +663,9 @@
   "code": "EC3",
   "aliases": [
    "EC3"
-  ]
+  ],
+  "lat": 43.47561,
+  "lng": -80.542136
  },
  {
   "id": "EC4",
@@ -553,7 +673,9 @@
   "code": "EC4",
   "aliases": [
    "EC4"
-  ]
+  ],
+  "lat": 43.474839,
+  "lng": -80.539782
  },
  {
   "id": "TJB",
@@ -562,7 +684,9 @@
   "aliases": [
    "TJB",
    "Toby Jenkins"
-  ]
+  ],
+  "lat": 43.479148,
+  "lng": -80.548366
  },
  {
   "id": "CMH",
@@ -571,6 +695,8 @@
   "aliases": [
    "CMH",
    "Claudette Millar"
-  ]
+  ],
+  "lat": 43.470298,
+  "lng": -80.535835
  }
 ]

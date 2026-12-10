@@ -9,24 +9,13 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::constants::EVENT_CATEGORIES;
-use crate::instagram_publishing::curation::promotion_rules;
 use crate::prompts;
-use crate::schools::{
-    School, building_code_prompt, campus_season_prompt, lists_university_events, partner_accounts,
-};
+use crate::schools::{School, building_code_prompt, lists_university_events, partner_accounts};
 
 const PROMPT: &str = "ingestion/prompt.md";
 
-/// How to draw an event's `title_svg` from its poster, shared by this prompt and
-/// the title SVG backfill (`super::title_svgs`), read as it is now.
-pub fn title_svg_rules() -> Result<String> {
-    Ok(prompts::read("ingestion/title_svg_rules.md")?
-        .trim_end()
-        .to_owned())
-}
-
 /// `backend/schemas/event_discovery_fields.json`, which the event schema,
-/// the extraction prompt and this agent's prompt all read.
+/// the extraction prompt and the labeler's prompt (`super::labels`) all read.
 #[derive(Deserialize)]
 pub struct DiscoveryFields {
     pub heading: Vec<String>,
@@ -102,20 +91,10 @@ pub struct Source<'a> {
 
 /// The agent's prompt for `source`, from the prompt files as they are now.
 pub fn render(source: &Source) -> Result<String> {
-    let rules = Rules {
-        title_svg: title_svg_rules()?,
-        promotion: promotion_rules()?,
-    };
-    Ok(fill(&prompts::read(PROMPT)?, &rules, source))
+    Ok(fill(&prompts::read(PROMPT)?, source))
 }
 
-/// The shared rule files the prompt renders in place.
-struct Rules {
-    title_svg: String,
-    promotion: String,
-}
-
-fn fill(template: &str, rules: &Rules, source: &Source) -> String {
+fn fill(template: &str, source: &Source) -> String {
     let timezone = source.school.tz();
     let now = source.now.with_timezone(&timezone);
     let posted = source
@@ -211,10 +190,6 @@ fn fill(template: &str, rules: &Rules, source: &Source) -> String {
             },
         ),
         ("categories", categories),
-        ("discovery_rules", DISCOVERY_RULES.clone()),
-        ("title_svg_rules", rules.title_svg.clone()),
-        ("promotion_rules", rules.promotion.clone()),
-        ("campus_seasons", campus_season_prompt(&source.school.slug)),
         ("building_codes", building_code_prompt(&source.school.slug)),
     ];
     // Substituted in this order, like the Python loop over its values dict.
@@ -261,8 +236,6 @@ mod tests {
         assert!(!rendered.contains("{{"), "unfilled placeholder");
         assert!(rendered.contains("poster reference `pending:t0k3n/image-0`"));
         assert!(rendered.contains("carousel_requested_at = now()"));
-        assert!(rendered.contains("- competition:"));
-        assert!(rendered.contains("promotion_rules: Test fixture"));
         assert!(rendered.contains("partner_accounts: none\n"));
     }
 

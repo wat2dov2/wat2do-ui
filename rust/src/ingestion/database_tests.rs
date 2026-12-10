@@ -910,6 +910,7 @@ async fn the_labeler_labels_listed_events_to_come_until_the_agent_writes_them_ag
         campus_season_ids: Some(vec![]),
         promotable: Some(true),
         food: json!(["Pizza"]),
+        map_location: Some("Student Life Centre, University of Waterloo".into()),
     };
     // The agent changed the text after it was read, so the labels wait for the next pass.
     sqlx::query("UPDATE public.events SET title = 'Board Games Night' WHERE id = $1")
@@ -919,16 +920,28 @@ async fn the_labeler_labels_listed_events_to_come_until_the_agent_writes_them_ag
         .unwrap();
     assert!(!save(&db, &waiting[1], &labels).await.unwrap());
     assert!(save(&db, &waiting[0], &labels).await.unwrap());
-    let (category, competition, labelled): (String, bool, bool) = sqlx::query_as(
-        "SELECT category, competition, labelled_at IS NOT NULL FROM public.events WHERE id = $1",
-    )
-    .bind(events[1])
-    .fetch_one(&db)
-    .await
-    .unwrap();
+    let (category, competition, map_location, labelled): (String, bool, String, bool) =
+        sqlx::query_as(
+            "SELECT category, competition, map_location, labelled_at IS NOT NULL \
+             FROM public.events WHERE id = $1",
+        )
+        .bind(events[1])
+        .fetch_one(&db)
+        .await
+        .unwrap();
     assert_eq!(
-        (category.as_str(), competition, labelled),
-        ("Games & Recreation", false, true)
+        (
+            category.as_str(),
+            competition,
+            map_location.as_str(),
+            labelled
+        ),
+        (
+            "Games & Recreation",
+            false,
+            "Student Life Centre, University of Waterloo",
+            true
+        )
     );
     assert_eq!(
         due(vec![])

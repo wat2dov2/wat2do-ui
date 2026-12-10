@@ -799,7 +799,7 @@ pub struct Positions {
     pub undated_visibility_months: u32,
 }
 
-/// Map location lookups with OpenStreetMap's Nominatim (`map_location_service`).
+/// Map location lookups: campus buildings, then OpenStreetMap's Nominatim (`map_locations`).
 #[derive(Debug, Deserialize)]
 pub struct MapGeocoding {
     pub search_url: String,
@@ -807,12 +807,16 @@ pub struct MapGeocoding {
     pub request_interval_seconds: f64,
     pub request_timeout_seconds: f64,
     pub search_radius_degrees: f64,
+    /// Results of one street address this far apart mean a mailing address
+    /// several campus buildings share, which never places one of them.
+    pub shared_address_metres: f64,
     pub candidate_count: u32,
     pub not_found_retry_days: i64,
     pub claim_lease_seconds: i32,
     pub idle_poll_seconds: f64,
     pub feed_refresh_seconds: f64,
-    /// Per school, building name to `[longitude, latitude]`, in the file's order.
+    /// Per school, place name to `[longitude, latitude]`, in the file's order: places
+    /// its building table (`campus_buildings`) does not name.
     pub known_places: HashMap<String, IndexMap<String, (f64, f64)>>,
     /// Per school, building code to building name, in the file's order.
     pub building_codes: HashMap<String, IndexMap<String, String>>,

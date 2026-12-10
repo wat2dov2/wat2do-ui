@@ -5,7 +5,9 @@
   "code": "AB",
   "aliases": [
    "AB"
-  ]
+  ],
+  "lat": 43.660614,
+  "lng": -79.397546
  },
  {
   "id": "AD",
@@ -13,7 +15,9 @@
   "code": "AD",
   "aliases": [
    "AD"
-  ]
+  ],
+  "lat": 43.6681,
+  "lng": -79.40047
  },
  {
   "id": "AH",
@@ -22,7 +26,9 @@
   "aliases": [
    "AH",
    "Muzzo"
-  ]
+  ],
+  "lat": 43.664765,
+  "lng": -79.390119
  },
  {
   "id": "AN",
@@ -31,7 +37,9 @@
   "aliases": [
    "AN",
    "Annesley Hall"
-  ]
+  ],
+  "lat": 43.667821,
+  "lng": -79.392954
  },
  {
   "id": "AP",
@@ -40,7 +48,9 @@
   "aliases": [
    "AP",
    "Anthropology Building"
-  ]
+  ],
+  "lat": 43.659865,
+  "lng": -79.398469
  },
  {
   "id": "BA",
@@ -49,7 +59,9 @@
   "aliases": [
    "BA",
    "Bahen"
-  ]
+  ],
+  "lat": 43.659627,
+  "lng": -79.397454
  },
  {
   "id": "BC",
@@ -58,7 +70,9 @@
   "aliases": [
    "BC",
    "Birge-Carnegie"
-  ]
+  ],
+  "lat": 43.667109,
+  "lng": -79.392889
  },
  {
   "id": "BF",
@@ -67,7 +81,9 @@
   "aliases": [
    "BF",
    "Bancroft Building"
-  ]
+  ],
+  "lat": 43.660905,
+  "lng": -79.399899
  },
  {
   "id": "BL",
@@ -76,7 +92,9 @@
   "aliases": [
    "BL",
    "Bissell Building"
-  ]
+  ],
+  "lat": 43.665042,
+  "lng": -79.39933
  },
  {
   "id": "BN",
@@ -85,7 +103,9 @@
   "aliases": [
    "BN",
    "Clara Benson"
-  ]
+  ],
+  "lat": 43.662983,
+  "lng": -79.400258
  },
  {
   "id": "BR",
@@ -95,7 +115,9 @@
    "BR",
    "Brennan Hall",
    "The COOP"
-  ]
+  ],
+  "lat": 43.666391,
+  "lng": -79.389754
  },
  {
   "id": "BS",
@@ -104,7 +126,9 @@
   "aliases": [
    "BS",
    "St. Basil's Church"
-  ]
+  ],
+  "lat": 43.666373,
+  "lng": -79.389053
  },
  {
   "id": "BT",
@@ -113,7 +137,9 @@
   "aliases": [
    "BT",
    "Isabel Bader"
-  ]
+  ],
+  "lat": 43.667251,
+  "lng": -79.392359
  },
  {
   "id": "BW",
@@ -121,7 +147,9 @@
   "code": "BW",
   "aliases": [
    "BW"
-  ]
+  ],
+  "lat": 43.666852,
+  "lng": -79.390965
  },
  {
   "id": "CG",
@@ -129,7 +157,9 @@
   "code": "CG",
   "aliases": [
    "CG"
-  ]
+  ],
+  "lat": 43.661925,
+  "lng": -79.392948
  },
  {
   "id": "CH",
@@ -138,7 +168,9 @@
   "aliases": [
    "CH",
    "Convocation Hall"
-  ]
+  ],
+  "lat": 43.660784,
+  "lng": -79.395448
  },
  {
   "id": "CN",
@@ -147,7 +179,9 @@
   "aliases": [
    "Chestnut Residence",
    "89 Chestnut"
-  ]
+  ],
+  "lat": 43.654295,
+  "lng": -79.385183
  },
  {
   "id": "CO",
@@ -156,7 +190,9 @@
   "aliases": [
    "CO",
    "162 St. George"
-  ]
+  ],
+  "lat": 43.667082,
+  "lng": -79.400026
  },
  {
   "id": "CR",
@@ -165,7 +201,9 @@
   "aliases": [
    "CR",
    "Carr Hall"
-  ]
+  ],
+  "lat": 43.665236,
+  "lng": -79.390447
  },
  {
   "id": "CS",
@@ -173,7 +211,9 @@
   "code": "CS",
   "aliases": [
    "CS"
-  ]
+  ],
+  "lat": 43.666712,
+  "lng": -79.39997
  },
  {
   "id": "CU",
@@ -181,7 +221,9 @@
   "code": "CU",
   "aliases": [
    "CU"
-  ]
+  ],
+  "lat": 43.659461,
+  "lng": -79.395938
  },
  {
   "id": "CX",
@@ -189,7 +231,9 @@
   "code": "CX",
   "aliases": [
    "CX"
-  ]
+  ],
+  "lat": 43.658891,
+  "lng": -79.393568
  },
  {
   "id": "DA",
@@ -199,7 +243,9 @@
    "DA",
    "Daniels Building",
    "1 Spadina Crescent"
-  ]
+  ],
+  "lat": 43.659653,
+  "lng": -79.400709
  },
  {
   "id": "DN",
@@ -209,7 +255,9 @@
    "DN",
    "Dentistry Building",
    "Faculty of Dentistry"
-  ]
+  ],
+  "lat": 43.65629,
+  "lng": -79.387062
  },
  {
   "id": "DR",
@@ -217,7 +265,9 @@
   "code": "DR",
   "aliases": [
    "DR"
-  ]
+  ],
+  "lat": 43.662077,
+  "lng": -79.396764
  },
  {
   "id": "EA",
@@ -226,7 +276,9 @@
   "aliases": [
    "EA",
    "Engineering Annex"
-  ]
+  ],
+  "lat": 43.659606,
+  "lng": -79.395453
  },
  {
   "id": "EH",
@@ -235,7 +287,9 @@
   "aliases": [
    "EH",
    "Elmsley Hall"
-  ]
+  ],
+  "lat": 43.666722,
+  "lng": -79.390328
  },
  {
   "id": "EJ",
@@ -245,7 +299,9 @@
    "EJ",
    "Edward Johnson Building",
    "EJB"
-  ]
+  ],
+  "lat": 43.666608,
+  "lng": -79.394584
  },
  {
   "id": "EM",
@@ -254,7 +310,9 @@
   "aliases": [
    "EM",
    "Emmanuel College"
-  ]
+  ],
+  "lat": 43.666691,
+  "lng": -79.392699
  },
  {
   "id": "EP",
@@ -263,7 +321,9 @@
   "aliases": [
    "EP",
    "Stewart Building"
-  ]
+  ],
+  "lat": 43.659211,
+  "lng": -79.391993
  },
  {
   "id": "ER",
@@ -271,7 +331,9 @@
   "code": "ER",
   "aliases": [
    "ER"
-  ]
+  ],
+  "lat": 43.663936,
+  "lng": -79.401165
  },
  {
   "id": "ES",
@@ -280,7 +342,9 @@
   "aliases": [
    "ES",
    "Earth Sciences Centre"
-  ]
+  ],
+  "lat": 43.660764,
+  "lng": -79.399495
  },
  {
   "id": "FC",
@@ -288,7 +352,9 @@
   "code": "FC",
   "aliases": [
    "FC"
-  ]
+  ],
+  "lat": 43.661124,
+  "lng": -79.400538
  },
  {
   "id": "FG",
@@ -297,7 +363,9 @@
   "aliases": [
    "FG",
    "FitzGerald Building"
-  ]
+  ],
+  "lat": 43.660085,
+  "lng": -79.39238
  },
  {
   "id": "FH",
@@ -306,7 +374,9 @@
   "aliases": [
    "FH",
    "Falconer Hall"
-  ]
+  ],
+  "lat": 43.666713,
+  "lng": -79.393934
  },
  {
   "id": "FI",
@@ -315,7 +385,9 @@
   "aliases": [
    "FI",
    "Fields Institute"
-  ]
+  ],
+  "lat": 43.658802,
+  "lng": -79.397551
  },
  {
   "id": "GB",
@@ -324,7 +396,9 @@
   "aliases": [
    "GB",
    "Galbraith"
-  ]
+  ],
+  "lat": 43.659959,
+  "lng": -79.395967
  },
  {
   "id": "GC",
@@ -334,7 +408,9 @@
    "GC",
    "Goldring Student Centre",
    "Wymilwood"
-  ]
+  ],
+  "lat": 43.667755,
+  "lng": -79.392445
  },
  {
   "id": "GD",
@@ -343,7 +419,9 @@
   "aliases": [
    "GD",
    "Graduate House"
-  ]
+  ],
+  "lat": 43.663598,
+  "lng": -79.40177
  },
  {
   "id": "GE",
@@ -352,7 +430,9 @@
   "aliases": [
    "GE",
    "Max Gluskin House"
-  ]
+  ],
+  "lat": 43.666093,
+  "lng": -79.399784
  },
  {
   "id": "GI",
@@ -361,7 +441,9 @@
   "aliases": [
    "GI",
    "George Ignatieff"
-  ]
+  ],
+  "lat": 43.665845,
+  "lng": -79.397118
  },
  {
   "id": "GM",
@@ -370,7 +452,9 @@
   "aliases": [
    "GM",
    "Luella Massey"
-  ]
+  ],
+  "lat": 43.664357,
+  "lng": -79.401133
  },
  {
   "id": "GO",
@@ -380,7 +464,9 @@
    "GO",
    "Goldring Centre for High Performance Sport",
    "Goldring Centre"
-  ]
+  ],
+  "lat": 43.666976,
+  "lng": -79.398386
  },
  {
   "id": "GS",
@@ -389,7 +475,9 @@
   "aliases": [
    "GS",
    "School of Graduate Studies"
-  ]
+  ],
+  "lat": 43.662012,
+  "lng": -79.397186
  },
  {
   "id": "GU",
@@ -397,7 +485,9 @@
   "code": "GU",
   "aliases": [
    "GU"
-  ]
+  ],
+  "lat": 43.660811,
+  "lng": -79.400307
  },
  {
   "id": "HA",
@@ -406,7 +496,9 @@
   "aliases": [
    "HA",
    "Haultain"
-  ]
+  ],
+  "lat": 43.659923,
+  "lng": -79.393637
  },
  {
   "id": "HH",
@@ -415,7 +507,9 @@
   "aliases": [
    "HH",
    "Hart House"
-  ]
+  ],
+  "lat": 43.663925,
+  "lng": -79.39449
  },
  {
   "id": "HI",
@@ -424,7 +518,9 @@
   "aliases": [
    "HI",
    "St. Hilda's"
-  ]
+  ],
+  "lat": 43.665715,
+  "lng": -79.397942
  },
  {
   "id": "HS",
@@ -434,7 +530,9 @@
    "HS",
    "Health Sciences Building",
    "HSB"
-  ]
+  ],
+  "lat": 43.659082,
+  "lng": -79.392763
  },
  {
   "id": "IN",
@@ -444,7 +542,9 @@
    "IN",
    "Innis College",
    "Innis Town Hall"
-  ]
+  ],
+  "lat": 43.665588,
+  "lng": -79.399578
  },
  {
   "id": "IR",
@@ -452,7 +552,9 @@
   "code": "IR",
   "aliases": [
    "IR"
-  ]
+  ],
+  "lat": 43.66669,
+  "lng": -79.399093
  },
  {
   "id": "IS",
@@ -461,7 +563,9 @@
   "aliases": [
    "IS",
    "Innis Residence"
-  ]
+  ],
+  "lat": 43.665944,
+  "lng": -79.398707
  },
  {
   "id": "JH",
@@ -471,7 +575,9 @@
    "JH",
    "JHB",
    "Jackman Humanities"
-  ]
+  ],
+  "lat": 43.667707,
+  "lng": -79.400332
  },
  {
   "id": "KL",
@@ -480,7 +586,9 @@
   "aliases": [
    "KL",
    "Kelly Library"
-  ]
+  ],
+  "lat": 43.664853,
+  "lng": -79.38951
  },
  {
   "id": "KP",
@@ -491,7 +599,9 @@
    "Koffler House",
    "Multi-Faith Centre",
    "Multifaith Centre"
-  ]
+  ],
+  "lat": 43.660594,
+  "lng": -79.40063
  },
  {
   "id": "KS",
@@ -500,7 +610,9 @@
   "aliases": [
    "KS",
    "Koffler Student Services"
-  ]
+  ],
+  "lat": 43.659137,
+  "lng": -79.396931
  },
  {
   "id": "KX",
@@ -509,7 +621,9 @@
   "aliases": [
    "KX",
    "Knox College"
-  ]
+  ],
+  "lat": 43.661378,
+  "lng": -79.39666
  },
  {
   "id": "LA",
@@ -518,7 +632,9 @@
   "aliases": [
    "LA",
    "Larkin Building"
-  ]
+  ],
+  "lat": 43.665672,
+  "lng": -79.396948
  },
  {
   "id": "LC",
@@ -527,7 +643,9 @@
   "aliases": [
    "LC",
    "Loretto College"
-  ]
+  ],
+  "lat": 43.667371,
+  "lng": -79.390006
  },
  {
   "id": "LG",
@@ -535,7 +653,9 @@
   "code": "LG",
   "aliases": [
    "LG"
-  ]
+  ],
+  "lat": 43.664084,
+  "lng": -79.402077
  },
  {
   "id": "LI",
@@ -544,7 +664,9 @@
   "aliases": [
    "LI",
    "Lillian Massey"
-  ]
+  ],
+  "lat": 43.668391,
+  "lng": -79.393564
  },
  {
   "id": "LM",
@@ -553,7 +675,9 @@
   "aliases": [
    "LM",
    "Lash Miller"
-  ]
+  ],
+  "lat": 43.661523,
+  "lng": -79.39807
  },
  {
   "id": "LW",
@@ -562,7 +686,9 @@
   "aliases": [
    "LW",
    "Jackman Law Building"
-  ]
+  ],
+  "lat": 43.66576,
+  "lng": -79.393934
  },
  {
   "id": "MA",
@@ -571,7 +697,9 @@
   "aliases": [
    "MA",
    "Massey College"
-  ]
+  ],
+  "lat": 43.664857,
+  "lng": -79.397515
  },
  {
   "id": "MB",
@@ -581,7 +709,9 @@
    "MB",
    "Lassonde Mining",
    "Mining Building"
-  ]
+  ],
+  "lat": 43.659539,
+  "lng": -79.393491
  },
  {
   "id": "MC",
@@ -590,7 +720,9 @@
   "aliases": [
    "MC",
    "Mechanical Engineering Building"
-  ]
+  ],
+  "lat": 43.660104,
+  "lng": -79.393896
  },
  {
   "id": "MG",
@@ -599,7 +731,9 @@
   "aliases": [
    "MG",
    "Margaret Addison"
-  ]
+  ],
+  "lat": 43.668194,
+  "lng": -79.392445
  },
  {
   "id": "MO",
@@ -608,7 +742,9 @@
   "aliases": [
    "MO",
    "Morrison Hall"
-  ]
+  ],
+  "lat": 43.663113,
+  "lng": -79.397436
  },
  {
   "id": "MP",
@@ -617,7 +753,9 @@
   "aliases": [
    "MP",
    "McLennan Physical"
-  ]
+  ],
+  "lat": 43.660809,
+  "lng": -79.398416
  },
  {
   "id": "MR",
@@ -626,7 +764,9 @@
   "aliases": [
    "MR",
    "McMurrich"
-  ]
+  ],
+  "lat": 43.661264,
+  "lng": -79.392932
  },
  {
   "id": "MS",
@@ -637,7 +777,9 @@
    "Medical Sciences Building",
    "Medical Science Building",
    "MSB"
-  ]
+  ],
+  "lat": 43.660776,
+  "lng": -79.393517
  },
  {
   "id": "MY",
@@ -646,7 +788,9 @@
   "aliases": [
    "MY",
    "Myhal Centre"
-  ]
+  ],
+  "lat": 43.660763,
+  "lng": -79.396536
  },
  {
   "id": "NB",
@@ -655,7 +799,9 @@
   "aliases": [
    "NB",
    "North Borden"
-  ]
+  ],
+  "lat": 43.660415,
+  "lng": -79.40008
  },
  {
   "id": "NF",
@@ -664,7 +810,9 @@
   "aliases": [
    "NF",
    "Northrop Frye"
-  ]
+  ],
+  "lat": 43.666414,
+  "lng": -79.392146
  },
  {
   "id": "NL",
@@ -673,7 +821,9 @@
   "aliases": [
    "NL",
    "Naylor Building"
-  ]
+  ],
+  "lat": 43.660367,
+  "lng": -79.391882
  },
  {
   "id": "OH",
@@ -682,7 +832,9 @@
   "aliases": [
    "OH",
    "Odette Hall"
-  ]
+  ],
+  "lat": 43.666361,
+  "lng": -79.38865
  },
  {
   "id": "OI",
@@ -691,7 +843,9 @@
   "aliases": [
    "OI",
    "OISE"
-  ]
+  ],
+  "lat": 43.668439,
+  "lng": -79.398678
  },
  {
   "id": "PB",
@@ -701,7 +855,9 @@
    "PB",
    "Leslie Dan Pharmacy",
    "Pharmacy Building"
-  ]
+  ],
+  "lat": 43.65995,
+  "lng": -79.391778
  },
  {
   "id": "PR",
@@ -710,7 +866,9 @@
   "aliases": [
    "PR",
    "Pratt Library"
-  ]
+  ],
+  "lat": 43.666321,
+  "lng": -79.391293
  },
  {
   "id": "PT",
@@ -719,7 +877,9 @@
   "aliases": [
    "PT",
    "D.L. Pratt"
-  ]
+  ],
+  "lat": 43.659624,
+  "lng": -79.394828
  },
  {
   "id": "RB",
@@ -729,7 +889,9 @@
    "RB",
    "Thomas Fisher",
    "Fisher Rare Book"
-  ]
+  ],
+  "lat": 43.664082,
+  "lng": -79.398988
  },
  {
   "id": "RG",
@@ -737,7 +899,9 @@
   "code": "RG",
   "aliases": [
    "RG"
-  ]
+  ],
+  "lat": 43.664004,
+  "lng": -79.390268
  },
  {
   "id": "RJ",
@@ -746,7 +910,9 @@
   "aliases": [
    "RJ",
    "Rowell Jackman"
-  ]
+  ],
+  "lat": 43.667448,
+  "lng": -79.390798
  },
  {
   "id": "RL",
@@ -755,7 +921,9 @@
   "aliases": [
    "RL",
    "Robarts"
-  ]
+  ],
+  "lat": 43.664416,
+  "lng": -79.399666
  },
  {
   "id": "RS",
@@ -764,7 +932,9 @@
   "aliases": [
    "RS",
    "Rosebrugh"
-  ]
+  ],
+  "lat": 43.660064,
+  "lng": -79.39326
  },
  {
   "id": "RT",
@@ -773,7 +943,9 @@
   "aliases": [
    "RT",
    "Rotman"
-  ]
+  ],
+  "lat": 43.665358,
+  "lng": -79.398424
  },
  {
   "id": "RU",
@@ -781,7 +953,9 @@
   "code": "RU",
   "aliases": [
    "RU"
-  ]
+  ],
+  "lat": 43.65545,
+  "lng": -79.389164
  },
  {
   "id": "RW",
@@ -790,7 +964,9 @@
   "aliases": [
    "RW",
    "Ramsay Wright"
-  ]
+  ],
+  "lat": 43.663212,
+  "lng": -79.398998
  },
  {
   "id": "SB",
@@ -799,7 +975,9 @@
   "aliases": [
    "SB",
    "South Borden"
-  ]
+  ],
+  "lat": 43.660086,
+  "lng": -79.399755
  },
  {
   "id": "SC",
@@ -807,7 +985,9 @@
   "code": "SC",
   "aliases": [
    "SC"
-  ]
+  ],
+  "lat": 43.664858,
+  "lng": -79.400955
  },
  {
   "id": "SD",
@@ -816,7 +996,9 @@
   "aliases": [
    "SD",
    "Sir Daniel Wilson"
-  ]
+  ],
+  "lat": 43.662458,
+  "lng": -79.397313
  },
  {
   "id": "SF",
@@ -825,7 +1007,9 @@
   "aliases": [
    "SF",
    "Sandford Fleming"
-  ]
+  ],
+  "lat": 43.660125,
+  "lng": -79.395204
  },
  {
   "id": "SI",
@@ -834,7 +1018,9 @@
   "aliases": [
    "SI",
    "Simcoe Hall"
-  ]
+  ],
+  "lat": 43.660743,
+  "lng": -79.395949
  },
  {
   "id": "SK",
@@ -843,7 +1029,9 @@
   "aliases": [
    "SK",
    "Factor-Inwentash"
-  ]
+  ],
+  "lat": 43.6683,
+  "lng": -79.397768
  },
  {
   "id": "SM",
@@ -853,7 +1041,9 @@
    "SM",
    "Gerstein Library",
    "Gerstein Science"
-  ]
+  ],
+  "lat": 43.662103,
+  "lng": -79.393688
  },
  {
   "id": "SR",
@@ -862,7 +1052,9 @@
   "aliases": [
    "SR",
    "Sorbara"
-  ]
+  ],
+  "lat": 43.66572,
+  "lng": -79.388942
  },
  {
   "id": "SS",
@@ -871,7 +1063,9 @@
   "aliases": [
    "SS",
    "Sidney Smith"
-  ]
+  ],
+  "lat": 43.662482,
+  "lng": -79.398683
  },
  {
   "id": "SU",
@@ -882,7 +1076,9 @@
    "Student Commons",
    "UTSU Commons",
    "UTSU"
-  ]
+  ],
+  "lat": 43.658662,
+  "lng": -79.398018
  },
  {
   "id": "TC",
@@ -892,7 +1088,9 @@
    "TC",
    "Trinity College",
    "Seeley Hall"
-  ]
+  ],
+  "lat": 43.665396,
+  "lng": -79.395785
  },
  {
   "id": "TF",
@@ -901,7 +1099,9 @@
   "aliases": [
    "TF",
    "Teefy Hall"
-  ]
+  ],
+  "lat": 43.665368,
+  "lng": -79.390803
  },
  {
   "id": "TH",
@@ -909,7 +1109,9 @@
   "code": "TH",
   "aliases": [
    "TH"
-  ]
+  ],
+  "lat": 43.66477,
+  "lng": -79.390623
  },
  {
   "id": "TR",
@@ -919,7 +1121,9 @@
    "TR",
    "Soldiers' Tower",
    "Soldiers’ Tower"
-  ]
+  ],
+  "lat": 43.663544,
+  "lng": -79.395221
  },
  {
   "id": "UC",
@@ -929,7 +1133,9 @@
    "UC",
    "University College",
    "Laidlaw Wing"
-  ]
+  ],
+  "lat": 43.662903,
+  "lng": -79.395783
  },
  {
   "id": "UP",
@@ -939,7 +1145,9 @@
    "UP",
    "University College Union",
    "UC Union"
-  ]
+  ],
+  "lat": 43.663395,
+  "lng": -79.397552
  },
  {
   "id": "VA",
@@ -950,7 +1158,9 @@
    "Varsity Arena",
    "Varsity Centre",
    "Varsity Stadium"
-  ]
+  ],
+  "lat": 43.667053,
+  "lng": -79.396121
  },
  {
   "id": "VC",
@@ -960,7 +1170,9 @@
    "VC",
    "Victoria College",
    "Old Vic"
-  ]
+  ],
+  "lat": 43.666934,
+  "lng": -79.391958
  },
  {
   "id": "VP",
@@ -969,7 +1181,9 @@
   "aliases": [
    "VP",
    "Varsity Pavilion"
-  ]
+  ],
+  "lat": 43.666349,
+  "lng": -79.396777
  },
  {
   "id": "WB",
@@ -978,7 +1192,9 @@
   "aliases": [
    "WB",
    "Wallberg"
-  ]
+  ],
+  "lat": 43.659178,
+  "lng": -79.39528
  },
  {
   "id": "WE",
@@ -987,7 +1203,9 @@
   "aliases": [
    "WE",
    "Wetmore Hall"
-  ]
+  ],
+  "lat": 43.662213,
+  "lng": -79.400305
  },
  {
   "id": "WI",
@@ -996,7 +1214,9 @@
   "aliases": [
    "WI",
    "Wilson Hall"
-  ]
+  ],
+  "lat": 43.661805,
+  "lng": -79.400805
  },
  {
   "id": "WO",
@@ -1005,7 +1225,9 @@
   "aliases": [
    "WO",
    "Woodsworth College Residence"
-  ]
+  ],
+  "lat": 43.667317,
+  "lng": -79.399182
  },
  {
   "id": "WS",
@@ -1016,7 +1238,9 @@
    "Warren Stevens",
    "Athletic Centre",
    "Athletic Center"
-  ]
+  ],
+  "lat": 43.662757,
+  "lng": -79.401031
  },
  {
   "id": "WT",
@@ -1025,7 +1249,9 @@
   "aliases": [
    "WT",
    "Whitney Hall"
-  ]
+  ],
+  "lat": 43.663805,
+  "lng": -79.397807
  },
  {
   "id": "WY",
@@ -1034,7 +1260,9 @@
   "aliases": [
    "WY",
    "Wycliffe College"
-  ]
+  ],
+  "lat": 43.664494,
+  "lng": -79.394995
  },
  {
   "id": "WW",
@@ -1044,7 +1272,9 @@
    "WW",
    "Woodsworth College",
    "Kruger Hall"
-  ]
+  ],
+  "lat": 43.666602,
+  "lng": -79.398803
  },
  {
   "id": "NR",
@@ -1055,6 +1285,8 @@
    "William Doo",
    "45 Willcocks",
    "New College Residence"
-  ]
+  ],
+  "lat": 43.660975,
+  "lng": -79.400839
  }
 ]

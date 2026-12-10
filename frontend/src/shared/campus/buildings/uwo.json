@@ -5,7 +5,9 @@
   "code": "3M",
   "aliases": [
    "3M Centre"
-  ]
+  ],
+  "lat": 43.007205,
+  "lng": -81.274007
  },
  {
   "id": "ACEB",
@@ -14,7 +16,9 @@
   "aliases": [
    "ACEB",
    "Amit Chakma"
-  ]
+  ],
+  "lat": 43.004232,
+  "lng": -81.276304
  },
  {
   "id": "AFAR",
@@ -22,7 +26,9 @@
   "code": "AFAR",
   "aliases": [
    "AFAR"
-  ]
+  ],
+  "lat": 43.010351,
+  "lng": -81.280042
  },
  {
   "id": "AH",
@@ -31,7 +37,9 @@
   "aliases": [
    "AH",
    "Alumni Hall"
-  ]
+  ],
+  "lat": 43.005911,
+  "lng": -81.274555
  },
  {
   "id": "AHB",
@@ -41,7 +49,9 @@
    "AHB",
    "Arts & Humanities",
    "Arts and Humanities Building"
-  ]
+  ],
+  "lat": 43.007387,
+  "lng": -81.272882
  },
  {
   "id": "AUHR",
@@ -49,7 +59,9 @@
   "code": "AUHR",
   "aliases": [
    "AUHR"
-  ]
+  ],
+  "lat": 43.012111,
+  "lng": -81.280278
  },
  {
   "id": "BAHR",
@@ -57,7 +69,9 @@
   "code": "BAHR",
   "aliases": [
    "BAHR"
-  ]
+  ],
+  "lat": 43.012712,
+  "lng": -81.278696
  },
  {
   "id": "BGSB",
@@ -68,7 +82,9 @@
    "BGS",
    "Biological and Geological Sciences",
    "Biological & Geological"
-  ]
+  ],
+  "lat": 43.010712,
+  "lng": -81.272242
  },
  {
   "id": "BHR",
@@ -76,7 +92,9 @@
   "code": "BHR",
   "aliases": [
    "BHR"
-  ]
+  ],
+  "lat": 43.012222,
+  "lng": -81.279691
  },
  {
   "id": "BLWT",
@@ -84,7 +102,9 @@
   "code": "BLWT",
   "aliases": [
    "BLWT"
-  ]
+  ],
+  "lat": 43.00403,
+  "lng": -81.275772
  },
  {
   "id": "BUC",
@@ -93,7 +113,9 @@
   "aliases": [
    "BUC",
    "Brescia"
-  ]
+  ],
+  "lat": 43.003184,
+  "lng": -81.281913
  },
  {
   "id": "CHB",
@@ -102,7 +124,9 @@
   "aliases": [
    "CHB",
    "Chemistry Building"
-  ]
+  ],
+  "lat": 43.011464,
+  "lng": -81.272795
  },
  {
   "id": "CMLP",
@@ -112,7 +136,9 @@
    "CMLP",
    "Claudette MacKay-Lassonde",
    "Claudette Mackay-Lassonde"
-  ]
+  ],
+  "lat": 43.004986,
+  "lng": -81.275422
  },
  {
   "id": "CO",
@@ -121,7 +147,9 @@
   "aliases": [
    "CO",
    "Cronyn Observatory"
-  ]
+  ],
+  "lat": 43.005589,
+  "lng": -81.275226
  },
  {
   "id": "CSB",
@@ -129,7 +157,9 @@
   "code": "CSB",
   "aliases": [
    "CSB"
-  ]
+  ],
+  "lat": 43.010034,
+  "lng": -81.274943
  },
  {
   "id": "DHR",
@@ -138,7 +168,9 @@
   "aliases": [
    "DHR",
    "Delaware Hall"
-  ]
+  ],
+  "lat": 43.008652,
+  "lng": -81.26891
  },
  {
   "id": "DSB",
@@ -147,7 +179,9 @@
   "aliases": [
    "DSB",
    "Dental Sciences"
-  ]
+  ],
+  "lat": 43.011161,
+  "lng": -81.274638
  },
  {
   "id": "EC",
@@ -156,7 +190,9 @@
   "aliases": [
    "EC",
    "Elborn College"
-  ]
+  ],
+  "lat": 43.002812,
+  "lng": -81.278293
  },
  {
   "id": "EHR",
@@ -165,7 +201,9 @@
   "aliases": [
    "EHR",
    "Essex Hall"
-  ]
+  ],
+  "lat": 43.001309,
+  "lng": -81.275671
  },
  {
   "id": "FNB",
@@ -175,7 +213,9 @@
    "FNB",
    "FIMS & Nursing",
    "FIMS and Nursing"
-  ]
+  ],
+  "lat": 43.006062,
+  "lng": -81.272584
  },
  {
   "id": "HSA",
@@ -183,7 +223,9 @@
   "code": "HSA",
   "aliases": [
    "HSA"
-  ]
+  ],
+  "lat": 43.010879,
+  "lng": -81.273939
  },
  {
   "id": "HUC",
@@ -193,7 +235,9 @@
    "HUC",
    "Huron University College",
    "Huron College"
-  ]
+  ],
+  "lat": 43.008649,
+  "lng": -81.278214
  },
  {
   "id": "IGAB",
@@ -203,7 +247,9 @@
    "IGAB",
    "International and Graduate Affairs",
    "International & Graduate Affairs"
-  ]
+  ],
+  "lat": 43.007482,
+  "lng": -81.272274
  },
  {
   "id": "IVEY",
@@ -214,7 +260,9 @@
    "Ivey Business School",
    "Richard Ivey",
    "Ivey Building"
-  ]
+  ],
+  "lat": 43.00446,
+  "lng": -81.277937
  },
  {
   "id": "KB",
@@ -223,7 +271,9 @@
   "aliases": [
    "KB",
    "Kresge"
-  ]
+  ],
+  "lat": 43.010319,
+  "lng": -81.273797
  },
  {
   "id": "LAHR",
@@ -231,7 +281,9 @@
   "code": "LAHR",
   "aliases": [
    "LAHR"
-  ]
+  ],
+  "lat": 43.013492,
+  "lng": -81.277566
  },
  {
   "id": "LOHR",
@@ -240,7 +292,9 @@
   "aliases": [
    "LOHR",
    "London Hall"
-  ]
+  ],
+  "lat": 42.999975,
+  "lng": -81.275669
  },
  {
   "id": "LWH",
@@ -249,7 +303,9 @@
   "aliases": [
    "LWH",
    "Lawson Hall"
-  ]
+  ],
+  "lat": 43.00897,
+  "lng": -81.27391
  },
  {
   "id": "MB",
@@ -259,7 +315,9 @@
    "MB",
    "Music Building",
    "Don Wright Faculty of Music"
-  ]
+  ],
+  "lat": 43.006763,
+  "lng": -81.271034
  },
  {
   "id": "MC",
@@ -269,7 +327,9 @@
    "MC",
    "Middlesex College",
    "Grad Club"
-  ]
+  ],
+  "lat": 43.009439,
+  "lng": -81.270296
  },
  {
   "id": "MG",
@@ -278,7 +338,9 @@
   "aliases": [
    "MG",
    "McIntosh Gallery"
-  ]
+  ],
+  "lat": 43.009491,
+  "lng": -81.273435
  },
  {
   "id": "MSA",
@@ -286,7 +348,9 @@
   "code": "MSA",
   "aliases": [
    "MSA"
-  ]
+  ],
+  "lat": 43.011184,
+  "lng": -81.272499
  },
  {
   "id": "MSB",
@@ -295,7 +359,9 @@
   "aliases": [
    "MSB",
    "Medical Sciences Building"
-  ]
+  ],
+  "lat": 43.010329,
+  "lng": -81.274549
  },
  {
   "id": "NCB",
@@ -304,7 +370,9 @@
   "aliases": [
    "NCB",
    "North Campus Building"
-  ]
+  ],
+  "lat": 43.010397,
+  "lng": -81.269328
  },
  {
   "id": "NSC",
@@ -314,7 +382,9 @@
    "NSC",
    "Natural Sciences Centre",
    "Natural Sciences Building"
-  ]
+  ],
+  "lat": 43.010571,
+  "lng": -81.273138
  },
  {
   "id": "OHR",
@@ -323,7 +393,9 @@
   "aliases": [
    "OHR",
    "Ontario Hall"
-  ]
+  ],
+  "lat": 43.00052,
+  "lng": -81.279144
  },
  {
   "id": "PAB",
@@ -333,7 +405,9 @@
    "PAB",
    "Physics and Astronomy",
    "Physics & Astronomy"
-  ]
+  ],
+  "lat": 43.009774,
+  "lng": -81.27263
  },
  {
   "id": "PHFM",
@@ -341,7 +415,9 @@
   "code": "PHFM",
   "aliases": [
    "PHFM"
-  ]
+  ],
+  "lat": 43.014629,
+  "lng": -81.270391
  },
  {
   "id": "PHR",
@@ -350,7 +426,9 @@
   "aliases": [
    "PHR",
    "Perth Hall"
-  ]
+  ],
+  "lat": 42.999854,
+  "lng": -81.277074
  },
  {
   "id": "PP",
@@ -358,7 +436,9 @@
   "code": "PP",
   "aliases": [
    "PP"
-  ]
+  ],
+  "lat": 43.005985,
+  "lng": -81.273704
  },
  {
   "id": "RRI",
@@ -367,7 +447,9 @@
   "aliases": [
    "RRI",
    "Robarts Research"
-  ]
+  ],
+  "lat": 43.011841,
+  "lng": -81.273704
  },
  {
   "id": "SEB",
@@ -376,7 +458,9 @@
   "aliases": [
    "SEB",
    "Spencer Engineering"
-  ]
+  ],
+  "lat": 43.005222,
+  "lng": -81.275997
  },
  {
   "id": "SEI",
@@ -385,7 +469,9 @@
   "aliases": [
    "SEI",
    "Schmeichel"
-  ]
+  ],
+  "lat": 43.007302,
+  "lng": -81.276326
  },
  {
   "id": "SH",
@@ -394,7 +480,9 @@
   "aliases": [
    "SH",
    "Somerville House"
-  ]
+  ],
+  "lat": 43.007665,
+  "lng": -81.274133
  },
  {
   "id": "SMHR",
@@ -403,7 +491,9 @@
   "aliases": [
    "SMHR",
    "Saugeen"
-  ]
+  ],
+  "lat": 43.011477,
+  "lng": -81.279101
  },
  {
   "id": "SSB",
@@ -411,7 +501,9 @@
   "code": "SSB",
   "aliases": [
    "SSB"
-  ]
+  ],
+  "lat": 43.010556,
+  "lng": -81.278457
  },
  {
   "id": "SSC",
@@ -421,7 +513,9 @@
    "SSC",
    "Social Science Centre",
    "Social Science Center"
-  ]
+  ],
+  "lat": 43.009372,
+  "lng": -81.275253
  },
  {
   "id": "STAB",
@@ -429,7 +523,9 @@
   "code": "STAB",
   "aliases": [
    "STAB"
-  ]
+  ],
+  "lat": 43.00965,
+  "lng": -81.268727
  },
  {
   "id": "STVH",
@@ -438,7 +534,9 @@
   "aliases": [
    "STVH",
    "Stevenson Hall"
-  ]
+  ],
+  "lat": 43.008492,
+  "lng": -81.274143
  },
  {
   "id": "TC",
@@ -447,7 +545,9 @@
   "aliases": [
    "TC",
    "Talbot College"
-  ]
+  ],
+  "lat": 43.007323,
+  "lng": -81.270605
  },
  {
   "id": "TEB",
@@ -456,7 +556,9 @@
   "aliases": [
    "TEB",
    "Thompson Engineering"
-  ]
+  ],
+  "lat": 43.004258,
+  "lng": -81.27533
  },
  {
   "id": "TH",
@@ -465,7 +567,9 @@
   "aliases": [
    "TH",
    "Thames Hall"
-  ]
+  ],
+  "lat": 43.006866,
+  "lng": -81.274388
  },
  {
   "id": "TL",
@@ -474,7 +578,9 @@
   "aliases": [
    "TL",
    "Taylor Library"
-  ]
+  ],
+  "lat": 43.011096,
+  "lng": -81.2734
  },
  {
   "id": "UC",
@@ -484,7 +590,9 @@
    "UC",
    "University College",
    "UC Hill"
-  ]
+  ],
+  "lat": 43.008596,
+  "lng": -81.273263
  },
  {
   "id": "UCC",
@@ -497,7 +605,9 @@
    "The Wave",
    "The Spoke",
    "Concrete Beach"
-  ]
+  ],
+  "lat": 43.008722,
+  "lng": -81.276235
  },
  {
   "id": "VAC",
@@ -506,7 +616,9 @@
   "aliases": [
    "VAC",
    "Visual Arts Centre"
-  ]
+  ],
+  "lat": 43.01121,
+  "lng": -81.269945
  },
  {
   "id": "WIRB",
@@ -515,7 +627,9 @@
   "aliases": [
    "WIRB",
    "Western Interdisciplinary Research"
-  ]
+  ],
+  "lat": 43.011743,
+  "lng": -81.271001
  },
  {
   "id": "WL",
@@ -525,7 +639,9 @@
    "WL",
    "Weldon Library",
    "Weldon"
-  ]
+  ],
+  "lat": 43.007792,
+  "lng": -81.275616
  },
  {
   "id": "WSRC",
@@ -535,7 +651,9 @@
    "WSRC",
    "Student Recreation Centre",
    "Western Rec Centre"
-  ]
+  ],
+  "lat": 43.003199,
+  "lng": -81.274334
  },
  {
   "id": "WSSB",
@@ -544,7 +662,9 @@
   "aliases": [
    "WSSB",
    "Student Services Building"
-  ]
+  ],
+  "lat": 43.008243,
+  "lng": -81.276639
  },
  {
   "id": "WVB",
@@ -553,7 +673,9 @@
   "aliases": [
    "WVB",
    "West Valley Building"
-  ]
+  ],
+  "lat": 43.01137,
+  "lng": -81.276013
  },
  {
   "id": "HSB",
@@ -563,7 +685,9 @@
    "HSB",
    "Health Sciences Building",
    "Labatt Health Sciences"
-  ]
+  ],
+  "lat": 43.005366,
+  "lng": -81.27283
  },
  {
   "id": "CB",
@@ -572,7 +696,9 @@
   "aliases": [
    "CB",
    "Collip"
-  ]
+  ],
+  "lat": 43.010274,
+  "lng": -81.271462
  },
  {
   "id": "LB",
@@ -582,7 +708,9 @@
    "LB",
    "Law Building",
    "Western Law"
-  ]
+  ],
+  "lat": 43.006556,
+  "lng": -81.276166
  },
  {
   "id": "TRAC",
@@ -592,7 +720,9 @@
    "TRAC",
    "Thompson Arena",
    "Thompson Recreation"
-  ]
+  ],
+  "lat": 43.003058,
+  "lng": -81.275455
  },
  {
   "id": "BIO",
@@ -601,6 +731,8 @@
   "aliases": [
    "BIO",
    "Biotron"
-  ]
+  ],
+  "lat": 43.011234,
+  "lng": -81.271872
  }
 ]

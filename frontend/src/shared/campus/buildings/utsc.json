@@ -7,7 +7,9 @@
    "AA",
    "Arts and Administration",
    "Arts & Administration"
-  ]
+  ],
+  "lat": 43.784428,
+  "lng": -79.187405
  },
  {
   "id": "ML",
@@ -16,7 +18,9 @@
   "aliases": [
    "ML",
    "Miller Lash House"
-  ]
+  ],
+  "lat": 43.779961,
+  "lng": -79.185365
  },
  {
   "id": "JF",
@@ -25,7 +29,9 @@
   "aliases": [
    "JF",
    "Joan Foley Hall"
-  ]
+  ],
+  "lat": 43.782591,
+  "lng": -79.185217
  },
  {
   "id": "AC",
@@ -34,7 +40,9 @@
   "aliases": [
    "AC",
    "Academic Resource Centre"
-  ]
+  ],
+  "lat": 43.783991,
+  "lng": -79.18642
  },
  {
   "id": "aspen-hall",
@@ -43,7 +51,9 @@
   "aliases": [
    "Aspen Hall",
    "Aspen"
-  ]
+  ],
+  "lat": 43.783802,
+  "lng": -79.183856
  },
  {
   "id": "birch-hall",
@@ -52,7 +62,9 @@
   "aliases": [
    "Birch Hall",
    "Birch"
-  ]
+  ],
+  "lat": 43.783465,
+  "lng": -79.184079
  },
  {
   "id": "SL",
@@ -62,7 +74,9 @@
    "SL",
    "TV Lounge",
    "Student Centre"
-  ]
+  ],
+  "lat": 43.784983,
+  "lng": -79.186875
  },
  {
   "id": "cedar-hall",
@@ -71,7 +85,9 @@
   "aliases": [
    "Cedar Hall",
    "Cedar"
-  ]
+  ],
+  "lat": 43.783273,
+  "lng": -79.183634
  },
  {
   "id": "AQ",
@@ -82,7 +98,9 @@
    "TPASC",
    "Pan Am Sports Centre",
    "Toronto Pan Am Sports Centre"
-  ]
+  ],
+  "lat": 43.790631,
+  "lng": -79.193604
  },
  {
   "id": "SY",
@@ -91,7 +109,9 @@
   "aliases": [
    "SY",
    "Science Research"
-  ]
+  ],
+  "lat": 43.784132,
+  "lng": -79.189417
  },
  {
   "id": "dogwood-hall",
@@ -100,7 +120,9 @@
   "aliases": [
    "Dogwood Hall",
    "Dogwood"
-  ]
+  ],
+  "lat": 43.783074,
+  "lng": -79.184119
  },
  {
   "id": "SW",
@@ -110,7 +132,9 @@
    "SW",
    "Meeting Place",
    "Science Wing"
-  ]
+  ],
+  "lat": 43.783478,
+  "lng": -79.18846
  },
  {
   "id": "elm-hall",
@@ -118,7 +142,9 @@
   "code": null,
   "aliases": [
    "Elm Hall"
-  ]
+  ],
+  "lat": 43.783429,
+  "lng": -79.18454
  },
  {
   "id": "BV",
@@ -127,7 +153,9 @@
   "aliases": [
    "BV",
    "Bladen Wing"
-  ]
+  ],
+  "lat": 43.784187,
+  "lng": -79.186925
  },
  {
   "id": "SRC",
@@ -137,7 +165,9 @@
    "SRC",
    "Residence Centre",
    "Student Residence Centre"
-  ]
+  ],
+  "lat": 43.783303,
+  "lng": -79.185168
  },
  {
   "id": "CC",
@@ -145,7 +175,9 @@
   "code": "CC",
   "aliases": [
    "N’sheemaehn Child Care Centre"
-  ]
+  ],
+  "lat": 43.785657,
+  "lng": -79.188109
  },
  {
   "id": "grey-pine-hall",
@@ -154,7 +186,9 @@
   "aliases": [
    "Grey Pine Hall",
    "Grey Pine"
-  ]
+  ],
+  "lat": 43.782835,
+  "lng": -79.183648
  },
  {
   "id": "CH",
@@ -162,7 +196,9 @@
   "code": "CH",
   "aliases": [
    "Coach House"
-  ]
+  ],
+  "lat": 43.778848,
+  "lng": -79.184733
  },
  {
   "id": "hickory-hall",
@@ -171,7 +207,9 @@
   "aliases": [
    "Hickory Hall",
    "Hickory"
-  ]
+  ],
+  "lat": 43.782529,
+  "lng": -79.184218
  },
  {
   "id": "EV",
@@ -181,7 +219,9 @@
    "EV",
    "Environmental Science and Chemistry",
    "Environmental Science & Chemistry"
-  ]
+  ],
+  "lat": 43.787277,
+  "lng": -79.190576
  },
  {
   "id": "ironwood-hall",
@@ -190,7 +230,9 @@
   "aliases": [
    "Ironwood Hall",
    "Ironwood"
-  ]
+  ],
+  "lat": 43.782648,
+  "lng": -79.184524
  },
  {
   "id": "HH",
@@ -198,7 +240,9 @@
   "code": "HH",
   "aliases": [
    "Harbutt House"
-  ]
+  ],
+  "lat": 43.779307,
+  "lng": -79.181145
  },
  {
   "id": "HW",
@@ -207,7 +251,9 @@
   "aliases": [
    "HW",
    "Humanities Wing"
-  ]
+  ],
+  "lat": 43.783179,
+  "lng": -79.187071
  },
  {
   "id": "HL",
@@ -216,7 +262,9 @@
   "aliases": [
    "HL",
    "Highland Hall"
-  ]
+  ],
+  "lat": 43.784715,
+  "lng": -79.185935
  },
  {
   "id": "IA",
@@ -226,7 +274,9 @@
    "IA",
    "Ibrahim",
    "Sam Ibrahim Building"
-  ]
+  ],
+  "lat": 43.788375,
+  "lng": -79.191026
  },
  {
   "id": "maple-hall",
@@ -235,7 +285,9 @@
   "aliases": [
    "Maple Hall",
    "Maple"
-  ]
+  ],
+  "lat": 43.784699,
+  "lng": -79.188982
  },
  {
   "id": "IC",
@@ -244,7 +296,9 @@
   "aliases": [
    "IC",
    "Instructional Centre"
-  ]
+  ],
+  "lat": 43.786731,
+  "lng": -79.189748
  },
  {
   "id": "harmony-commons",
@@ -252,7 +306,9 @@
   "code": null,
   "aliases": [
    "Harmony Commons"
-  ]
+  ],
+  "lat": 43.787487,
+  "lng": -79.18696
  },
  {
   "id": "IH",
@@ -261,7 +317,9 @@
   "aliases": [
    "IH",
    "Indigenous House"
-  ]
+  ],
+  "lat": 43.786424,
+  "lng": -79.191226
  },
  {
   "id": "KW",
@@ -271,6 +329,8 @@
    "KW",
    "Kina Wiiya",
    "Kina Wiiya Enadong Building"
-  ]
+  ],
+  "lat": 43.78282,
+  "lng": -79.186042
  }
 ]

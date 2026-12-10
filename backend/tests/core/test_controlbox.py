@@ -1030,6 +1030,7 @@ def test_campus_world_controls_reject_invalid_configuration(tmp_path, field, val
         ("request_interval_seconds", 0.5),
         ("request_timeout_seconds", 0),
         ("search_radius_degrees", 0),
+        ("shared_address_metres", 0),
         ("candidate_count", 0),
         ("not_found_retry_days", 0),
         ("claim_lease_seconds", 30),

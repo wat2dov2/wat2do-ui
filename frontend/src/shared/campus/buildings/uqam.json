@@ -10,7 +10,9 @@
    "(A)",
    "Café Aquin",
    "Pavillon Hubert-Aquin"
-  ]
+  ],
+  "lat": 45.513727,
+  "lng": -73.559207
  },
  {
   "id": "AB",
@@ -21,7 +23,9 @@
    "1290 rue Saint-Denis",
    "Pavillon AB",
    "Pavillon Saint-Denis"
-  ]
+  ],
+  "lat": 45.513459,
+  "lng": -73.560442
  },
  {
   "id": "B",
@@ -33,7 +37,9 @@
    "B-M",
    "(B)",
    "Pavillon Maisonneuve"
-  ]
+  ],
+  "lat": 45.514719,
+  "lng": -73.561938
  },
  {
   "id": "CB",
@@ -42,7 +48,9 @@
   "aliases": [
    "CB",
    "Pavillon Richard-Béliveau"
-  ]
+  ],
+  "lat": 45.50904,
+  "lng": -73.569606
  },
  {
   "id": "CO",
@@ -51,7 +59,9 @@
   "aliases": [
    "CO",
    "Pavillon Cœur des sciences"
-  ]
+  ],
+  "lat": 45.509363,
+  "lng": -73.569344
  },
  {
   "id": "CS",
@@ -61,7 +71,9 @@
    "CS",
    "Centre sportif",
    "1212 rue Sanguinet"
-  ]
+  ],
+  "lat": 45.511957,
+  "lng": -73.559972
  },
  {
   "id": "D",
@@ -73,7 +85,9 @@
    "D-M",
    "(D)",
    "Pavillon Athanase-David"
-  ]
+  ],
+  "lat": 45.513619,
+  "lng": -73.561521
  },
  {
   "id": "DC",
@@ -82,7 +96,9 @@
   "aliases": [
    "DC",
    "Pavillon Du Faubourg"
-  ]
+  ],
+  "lat": 45.512769,
+  "lng": -73.561659
  },
  {
   "id": "DE",
@@ -93,7 +109,9 @@
    "Centre de design",
    "École de Design",
    "Pavillon de Design"
-  ]
+  ],
+  "lat": 45.512737,
+  "lng": -73.562146
  },
  {
   "id": "DM",
@@ -102,7 +120,9 @@
   "aliases": [
    "DM",
    "Pavillon de Mode"
-  ]
+  ],
+  "lat": 45.512496,
+  "lng": -73.561178
  },
  {
   "id": "DS",
@@ -111,7 +131,9 @@
   "aliases": [
    "DS",
    "Pavillon J.-A.-DeSève"
-  ]
+  ],
+  "lat": 45.512769,
+  "lng": -73.560335
  },
  {
   "id": "F",
@@ -123,7 +145,9 @@
    "F-M",
    "(F)",
    "Pavillon de Musique"
-  ]
+  ],
+  "lat": 45.513907,
+  "lng": -73.561929
  },
  {
   "id": "J",
@@ -138,7 +162,9 @@
    "Agora de l'UQAM",
    "Agora de l’UQAM",
    "Pavillon Judith-Jasmin"
-  ]
+  ],
+  "lat": 45.514538,
+  "lng": -73.560849
  },
  {
   "id": "KI",
@@ -147,7 +173,9 @@
   "aliases": [
    "KI",
    "Bibliothèque des sciences"
-  ]
+  ],
+  "lat": 45.509636,
+  "lng": -73.569119
  },
  {
   "id": "N",
@@ -162,7 +190,9 @@
    "Philanthrope",
    "Philantrope",
    "N-S"
-  ]
+  ],
+  "lat": 45.513194,
+  "lng": -73.55854
  },
  {
   "id": "PK",
@@ -171,7 +201,9 @@
   "aliases": [
    "PK",
    "Pavillon Président-Kennedy"
-  ]
+  ],
+  "lat": 45.508974,
+  "lng": -73.568609
  },
  {
   "id": "Q",
@@ -184,7 +216,9 @@
    "(Q)",
    "Salon orange",
    "Centre Pierre-Péladeau"
-  ]
+  ],
+  "lat": 45.5135,
+  "lng": -73.562212
  },
  {
   "id": "R",
@@ -196,7 +230,9 @@
    "R-M",
    "(R)",
    "Pavillon des Sciences de la gestion"
-  ]
+  ],
+  "lat": 45.513346,
+  "lng": -73.561174
  },
  {
   "id": "RL",
@@ -205,7 +241,9 @@
   "aliases": [
    "RL",
    "Résidences universitaires René-Lévesque"
-  ]
+  ],
+  "lat": 45.511676,
+  "lng": -73.559626
  },
  {
   "id": "RS",
@@ -214,7 +252,9 @@
   "aliases": [
    "RS",
    "Résidences universitaires Saint-Urbain"
-  ]
+  ],
+  "lat": 45.510454,
+  "lng": -73.56937
  },
  {
   "id": "SH",
@@ -223,7 +263,9 @@
   "aliases": [
    "SH",
    "Pavillon Sherbrooke"
-  ]
+  ],
+  "lat": 45.509721,
+  "lng": -73.570097
  },
  {
   "id": "SU",
@@ -232,7 +274,9 @@
   "aliases": [
    "SU",
    "Pavillon Adrien-Pinard"
-  ]
+  ],
+  "lat": 45.5106,
+  "lng": -73.569864
  },
  {
   "id": "V",
@@ -245,7 +289,9 @@
    "(V)",
    "Pavillon Sainte-Catherine",
    "Café Mot Dit"
-  ]
+  ],
+  "lat": 45.512083,
+  "lng": -73.562418
  },
  {
   "id": "VA",
@@ -254,7 +300,9 @@
   "aliases": [
    "VA",
    "Pavillon Hôtel-de-ville"
-  ]
+  ],
+  "lat": 45.511744,
+  "lng": -73.56187
  },
  {
   "id": "W",
@@ -266,7 +314,9 @@
    "W-M",
    "(W)",
    "Pavillon Thérèse-Casgrain"
-  ]
+  ],
+  "lat": 45.513539,
+  "lng": -73.558209
  },
  {
   "id": "AD",
@@ -275,7 +325,9 @@
   "aliases": [
    "AD",
    "Espace Quartier latin"
-  ]
+  ],
+  "lat": 45.513323,
+  "lng": -73.56026
  },
  {
   "id": "AR",
@@ -284,6 +336,8 @@
   "aliases": [
    "AR",
    "Clinique universitaire de santé globale"
-  ]
+  ],
+  "lat": 45.514615,
+  "lng": -73.558928
  }
 ]
