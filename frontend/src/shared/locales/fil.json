@@ -491,6 +491,10 @@
         "tooLong": "Gumamit ng {{maximum}} character o mas kaunti.",
         "messageTooLong": "Masyadong mahaba ang iyong mungkahi. Pakipaikli ang iyong mga sagot."
       }
+    },
+    "schools": {
+      "title": "Lahat ng campus sa Wat2Do",
+      "description": "Mga event ng club, libreng pagkain, party at bukas na posisyon sa mga club ng mga unibersidad sa Canada at US. Piliin ang campus mo para makita kung ano ang meron."
     }
   },
   "landing": {
@@ -606,7 +610,9 @@
     "dataPolicy": "Patakaran sa Data",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Gawa ng mga estudyante, para sa mga estudyante.",
-    "social": "Social"
+    "social": "Social",
+    "campuses": "Mga campus",
+    "allCampuses": "Lahat ng campus"
   },
   "notFound": {
     "title": "Hindi umiiral ang page na ito.",

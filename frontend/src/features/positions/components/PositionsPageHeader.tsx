@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { useRequestSchool } from "@/app/client-providers";
 import { POSITION_TYPES } from "@/features/positions/api/positions.api";
 import type { usePositionsPage } from "@/features/positions/hooks/usePositionsPage";
+import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
@@ -20,6 +22,10 @@ interface PositionsPageHeaderProps {
   state: PositionsHeaderState;
   /** Null while the directory loads. */
   count: number | null;
+  /** When the school's directory was read; null in the route's loading state. */
+  updatedAtMs: number | null;
+  /** The route's loading state draws this header in the page's place. */
+  placeholder?: boolean;
   latest: { item: ApiLatestAddedItem; onSelect: () => void } | null;
   disabled: boolean;
 }
@@ -28,10 +34,11 @@ interface PositionsPageHeaderProps {
  * The positions page's heading, search and filter row. The route's loading
  * state renders this same header, so nothing above the list moves when it arrives.
  */
-export function PositionsPageHeader({ state, count, latest, disabled }: PositionsPageHeaderProps) {
+export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, latest, disabled }: PositionsPageHeaderProps) {
   const { t } = useTranslation();
+  const intro = useSchoolListIntro("positions", useRequestSchool(), updatedAtMs);
   return (
-    <PageHeader variant="listing">
+    <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
         label={t("positions.position", { count: count ?? 2 })}

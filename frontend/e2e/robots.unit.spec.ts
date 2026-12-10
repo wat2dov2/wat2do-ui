@@ -6,10 +6,12 @@ const schoolsPath = "../src/shared/api/schools.server";
 const schoolsApi = require(schoolsPath);
 const schoolsModule = require.cache[require.resolve(schoolsPath)]!;
 let requestSchool = "uwaterloo";
+let brandRequest = false;
 let directory: () => Promise<string[]> = async () => ["uwaterloo", "udem"];
 schoolsModule.exports = {
   ...schoolsApi,
   getRequestSchool: async () => requestSchool,
+  isBrandRequest: async () => brandRequest,
   isListedSchool: async (school: string) => (await directory()).includes(school),
 };
 const { default: robots } = require("../src/app/robots") as typeof import("../src/app/robots");
@@ -17,6 +19,7 @@ schoolsModule.exports = schoolsApi;
 
 test.afterEach(() => {
   requestSchool = "uwaterloo";
+  brandRequest = false;
   directory = async () => ["uwaterloo", "udem"];
 });
 
@@ -32,6 +35,13 @@ test("a school's site lets crawlers render its pages and read its catalog, and k
     },
     sitemap: "https://udem.wat2do.io/sitemap.xml",
   });
+});
+
+test("Wat2Do's own address names the sitemap index of every school's site, though it serves the default school's lists", async () => {
+  brandRequest = true;
+  const rules = await robots();
+  expect(rules.sitemap).toBe("https://wat2do.io/sitemap.xml");
+  expect(rules.rules).toMatchObject({ allow: ["/", "/api/discovery"] });
 });
 
 test("a host with no live school, made up or hidden, keeps every crawler out and names no sitemap", async () => {

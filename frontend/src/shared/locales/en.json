@@ -485,6 +485,10 @@
         "tooLong": "Use {{maximum}} characters or fewer.",
         "messageTooLong": "Your nomination is too long. Please shorten your answers."
       }
+    },
+    "schools": {
+      "title": "Every campus on Wat2Do",
+      "description": "Club events, free food, parties and open club roles at universities across Canada and the US. Pick your campus to see what's on."
     }
   },
   "landing": {
@@ -593,7 +597,9 @@
     "dataPolicy": "Data Policy",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Made by students, for students.",
-    "social": "Social"
+    "social": "Social",
+    "campuses": "Campuses",
+    "allCampuses": "All campuses"
   },
   "notFound": {
     "title": "This page does not exist.",

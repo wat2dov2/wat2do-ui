@@ -46,6 +46,7 @@ export function EventsPageContainer({
     eventStats,
     goingEventsReady,
     latestAddedEvent,
+    updatedAtMs,
     currentTimeMs,
 
     filters,
@@ -120,6 +121,7 @@ export function EventsPageContainer({
           view={view}
           onViewChange={setView}
           count={listing?.total ?? null}
+          updatedAtMs={updatedAtMs}
           latest={latestAddedEvent ? { item: latestAddedEvent, onSelect: handleLatestAddedEventSearch } : null}
           currentTimeMs={currentTimeMs}
           disabled={isLoading || Boolean(error)}

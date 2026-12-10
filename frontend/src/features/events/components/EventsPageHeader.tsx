@@ -15,6 +15,7 @@ import { PageHeader } from "@/shared/layout";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { useUIStore } from "@/shared/store/ui.store";
+import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { Button } from "@/shared/ui/button";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
@@ -32,6 +33,10 @@ interface EventsPageHeaderProps {
   onViewChange: (view: EventBrowseView) => void;
   /** Null while the feed loads. */
   count: number | null;
+  /** When the school's feed was read; null in the route's loading state. */
+  updatedAtMs: number | null;
+  /** The route's loading state draws this header in the page's place. */
+  placeholder?: boolean;
   latest: { item: ApiLatestAddedItem; onSelect: () => void } | null;
   currentTimeMs?: number | null;
   disabled: boolean;
@@ -51,6 +56,8 @@ export function EventsPageHeader({
   view,
   onViewChange,
   count,
+  updatedAtMs,
+  placeholder,
   latest,
   currentTimeMs,
   disabled,
@@ -65,6 +72,7 @@ export function EventsPageHeader({
     { kind: "goingFilter" },
     { ready: goingEventsReady, isDone: () => filters.goingFilter, resume: () => filters.setGoingFilter(true) },
   );
+  const intro = useSchoolListIntro("events", school, updatedAtMs);
   const showFilterDropdown = useUIStore((s) => s.showFilterDropdown);
   const setShowFilterDropdown = useUIStore((s) => s.setShowFilterDropdown);
   const quickFilters = getEventQuickFilters({ profileCompleted, sportsGameAvailable: filters.sportsGameAvailable });
@@ -76,7 +84,7 @@ export function EventsPageHeader({
 
   return (
     // A school's 3D campus map runs under the filter bar, whose chips float over it.
-    <PageHeader variant="listing" overlaysContent={view === "map" && hasCampusWorld(school)}>
+    <PageHeader variant="listing" overlaysContent={view === "map" && hasCampusWorld(school)} placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
         label={t(filters.startFrom === START_FROM_NOW ? "events.upcomingEventCount" : "events.eventCount", { count: count ?? 2 })}

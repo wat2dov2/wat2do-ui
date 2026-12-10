@@ -50,6 +50,7 @@ export function ClubsPage({
       <ClubsPageHeader
         state={clubsPage}
         count={isLoading ? null : totalItems}
+        updatedAtMs={clubsPage.updatedAtMs}
         disabled={isLoading || isError}
       />
 

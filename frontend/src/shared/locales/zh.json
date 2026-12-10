@@ -485,6 +485,10 @@
         "tooLong": "请勿超过 {{maximum}} 个字符。",
         "messageTooLong": "你的推荐内容过长，请缩短回答。"
       }
+    },
+    "schools": {
+      "title": "Wat2Do 上的所有校园",
+      "description": "加拿大和美国各大学的社团活动、免费食物、派对和社团空缺职位。选择你的校园，看看有什么活动。"
     }
   },
   "landing": {
@@ -593,7 +597,9 @@
     "dataPolicy": "数据政策",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "由学生打造，为学生而生。",
-    "social": "社交媒体"
+    "social": "社交媒体",
+    "campuses": "校园",
+    "allCampuses": "所有校园"
   },
   "notFound": {
     "title": "此页面不存在。",

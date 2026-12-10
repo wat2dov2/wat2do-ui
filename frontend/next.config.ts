@@ -107,6 +107,7 @@ const cdnCachedPages = [
   "/clubs/:id(\\d+)",
   "/positions",
   "/about",
+  "/schools",
   "/support-local",
 ];
 

@@ -898,7 +898,10 @@ test("About loading preserves the carousel frame, greeting, caption and controls
   expect(html).toContain('aspect-[4/3]');
   expect(html).toContain('data-slot="skeleton"');
   expect(html).not.toContain('<img ');
-  expect(html.match(/<h1 /g)).toHaveLength(1);
+  // The loading state streams ahead of the page, so its greeting is no heading: the page's HTML holds one h1.
+  expect(html).not.toContain("<h1");
+  expect(html.match(/<p aria-hidden="true" class="min-w-0 break-words/g)).toHaveLength(1);
+  expect(render(SchoolPhotoCarousel, {}).match(/<h1 /g)).toHaveLength(1);
   expect(html).toContain('University of Waterloo');
   expect(html.match(/disabled=""/g)).toHaveLength(2);
 });

@@ -87,6 +87,8 @@ export function useClubsPage({
     refresh: () => void query.refetch(),
     toggleCategory,
     totalItems: clubs.length,
+    /** When the school's directory was read. */
+    updatedAtMs: query.data?.generated_at ?? null,
     activeTab,
     setActiveTab: (value: ClubScope) => setFilters({ activeTab: value }),
     canReset,

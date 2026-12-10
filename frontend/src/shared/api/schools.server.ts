@@ -3,6 +3,7 @@ import { readDiscoverySnapshot } from "@/shared/services/discoveryCache.server";
 import {
   getHostnameSchoolStatus,
   getSchoolFromRequestHost,
+  isBrandHostname,
   resolveSchool,
   type HostnameSchoolStatus,
 } from "@/shared/constants/schools";
@@ -24,15 +25,25 @@ export async function getRequestSchool(): Promise<string> {
   );
 }
 
+/** The hostname the request came to, without its port. */
+async function getRequestHostname(): Promise<string> {
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
+  return host.split(":")[0];
+}
+
+/** Whether the request came to Wat2Do's own address (wat2do.io) rather than a school's site. */
+export async function isBrandRequest(): Promise<boolean> {
+  return isBrandHostname(await getRequestHostname());
+}
+
 /**
  * The request host's school and the subdomain it was read from, so the server and
  * the browser make the same unknown-school decision (the browser's own hostname is
  * not available while rendering on the server).
  */
 export async function getRequestHostnameSchoolStatus(): Promise<HostnameSchoolStatus> {
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
-  return getHostnameSchoolStatus(host.split(":")[0]);
+  return getHostnameSchoolStatus(await getRequestHostname());
 }
 
 export async function buildSchoolSnapshot(

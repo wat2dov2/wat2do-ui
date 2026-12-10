@@ -354,6 +354,37 @@ test("discovery headings show one latest-item placeholder without exposing place
   expect(loaded).toMatch(/<span class="min-w-0 truncate">Campus lunch<\/span>/);
 });
 
+test("a list page's title is its one h1, above the bar that sticks, and its loading stand-in has none", () => {
+  const { PageHeader } = loadComponent("shared/layout/page-header") as typeof import("../src/shared/layout/page-header");
+  const render = (placeholder: boolean) => renderToStaticMarkup(createElement(PageHeader, {
+    variant: "listing", placeholder, title: "University of Waterloo events", description: "Club events at University of Waterloo.",
+  }, createElement("p", null, "64 upcoming events")));
+  const page = render(false);
+  expect(page.match(/<h1/g)).toHaveLength(1);
+  // The title and lead scroll away with the page; the sticky header keeps only the list's own controls.
+  expect(page).toMatch(/^<div data-slot="page-header-intro"[^>]*>.*<h1[^>]*>University of Waterloo events<\/h1>.*Club events at University of Waterloo\..*<\/div><header[^>]*sticky[^>]*>.*64 upcoming events.*<\/header>$/);
+  const loading = render(true);
+  expect(loading).not.toContain("<h1");
+  expect(loading).toMatch(/<div data-slot="page-header-title"[^>]*aria-hidden="true"[^>]*>University of Waterloo events<\/div>/);
+});
+
+test("the campus hub links each school's events page by that page's own title, on the school's site", () => {
+  const school = (slug: string, name: string, language: "en" | "fr" = "en") => ({ slug, name, language });
+  const { SchoolsPage } = loadComponent("features/contact/pages/SchoolsPage", {
+    "@/shared/hooks/useSchoolDirectory": {
+      useSchoolDirectory: () => ({ schools: [school("uwaterloo", "University of Waterloo"), school("udem", "Université de Montréal", "fr"), school("testu", "Test University")] }),
+    },
+    "@/shared/layout": Object.assign({}, ...["container", "form-grid", "page-header", "section", "stack"].map((name) => loadComponent(`shared/layout/${name}`))),
+  }) as typeof import("../src/features/contact/pages/SchoolsPage");
+  const html = renderToStaticMarkup(createElement(SchoolsPage));
+  expect(html.match(/<h1/g)).toHaveLength(1);
+  expect([...html.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((match) => match[1])).toEqual(["Ontario", "Quebec"]);
+  expect([...html.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((match) => [match[1], match[2]])).toEqual([
+    ["https://uwaterloo.wat2do.io/events", "University of Waterloo events"],
+    ["https://udem.wat2do.io/events", "Événements de l&#x27;Université de Montréal"],
+  ]);
+});
+
 test("server-rendered filter bars remain visibly disabled until controls can hydrate", () => {
   const { FilterBar } = loadComponent("shared/layout/filter-bar") as typeof import("../src/shared/layout/filter-bar");
   const { Button } = loadComponent("shared/ui/button") as typeof import("../src/shared/ui/button");

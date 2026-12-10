@@ -5,7 +5,9 @@ import type { School } from "../src/shared/api/schools.api";
 import {
   BRAND_SHARE_IMAGE,
   buildBrandStructuredData,
+  buildSchoolListIntro,
   buildSchoolPageMetadata,
+  formatListUpdatedOn,
   hostServesSchool,
   selectSeoImage,
   type SchoolPage,
@@ -169,4 +171,40 @@ test("a club or event page opens in place on any host that stands for its school
   // Hosts other than wat2do.io serve every school.
   expect(hostServesSchool("127.0.0.1:3000", "wlu")).toBe(true);
   expect(hostServesSchool(null, "wlu")).toBe(true);
+});
+
+test("each list page names its school in its heading and lead, in the school's own language", () => {
+  const intro = (page: "events" | "clubs" | "positions", record: School) => buildSchoolListIntro(page, record.slug, record);
+  expect(intro("events", waterloo)).toEqual({
+    heading: "University of Waterloo events",
+    leadBefore: "Club events, free food, parties, workshops and career nights at University of Waterloo, updated ",
+    leadAfter: ".",
+  });
+  expect(intro("clubs", waterloo).heading).toBe("University of Waterloo clubs");
+  expect(intro("positions", waterloo).heading).toBe("University of Waterloo club positions");
+  // French elides "de" before a vowel: de l'Université de Montréal.
+  expect(intro("events", montreal)).toEqual({
+    heading: "Événements de l'Université de Montréal",
+    leadBefore: "Les événements des clubs de l'Université de Montréal au même endroit : bouffe gratuite, partys, ateliers et réseautage, mis à jour le ",
+    leadAfter: ".",
+  });
+  expect(intro("clubs", montreal).heading).toBe("Clubs de l'Université de Montréal");
+  expect(intro("positions", montreal).heading).toBe("Postes dans les clubs de l'Université de Montréal");
+  for (const page of ["events", "clubs", "positions"] as const) {
+    for (const record of [waterloo, montreal]) {
+      const { leadBefore, leadAfter } = intro(page, record);
+      expect(leadBefore + leadAfter).toContain(record.name);
+      expect(`${leadBefore}${leadAfter}`).not.toContain("{updatedOn}");
+    }
+  }
+  // Before the directory loads, the slug stands in for the name.
+  expect(buildSchoolListIntro("events", "uwaterloo", null).heading).toBe("uwaterloo events");
+});
+
+test("a list's update date is the school's own calendar day, month and day only", () => {
+  // 03:30 UTC on December 10 is still December 9 in Toronto and Vancouver.
+  const lateEvening = Date.UTC(2026, 11, 10, 3, 30);
+  expect(formatListUpdatedOn(lateEvening, waterloo)).toBe("December 9");
+  expect(formatListUpdatedOn(lateEvening, montreal)).toBe("9 décembre");
+  expect(formatListUpdatedOn(lateEvening, { ...waterloo, timezone: "Europe/London" })).toBe("December 10");
 });

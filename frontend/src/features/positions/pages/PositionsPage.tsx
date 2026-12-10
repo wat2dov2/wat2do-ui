@@ -36,6 +36,7 @@ export function PositionsPage({
       <PositionsPageHeader
         state={positionsPage}
         count={positionsPage.isLoading ? null : positionsPage.total}
+        updatedAtMs={positionsPage.updatedAtMs}
         latest={positionsPage.latestAddedPosition ? { item: positionsPage.latestAddedPosition, onSelect: positionsPage.searchLatest } : null}
         disabled={positionsPage.isLoading || positionsPage.isError}
       />

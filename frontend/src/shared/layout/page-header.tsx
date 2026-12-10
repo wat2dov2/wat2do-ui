@@ -39,6 +39,12 @@ type PageHeaderProps = Omit<React.ComponentProps<"header">, "title"> & {
    * sticking, so the bar always covers the same top band of it.
    */
   overlaysContent?: boolean
+  /**
+   * A loading state's stand-in for the page's header. Its title is not a
+   * heading: the page streams in after its loading state, so the page's HTML
+   * holds both, and only the page's own title is its h1.
+   */
+  placeholder?: boolean
 }
 
 function PageHeader({
@@ -51,6 +57,7 @@ function PageHeader({
   icon: Icon,
   variant = "default",
   overlaysContent = false,
+  placeholder = false,
   children,
   className,
   ...props
@@ -77,6 +84,7 @@ function PageHeader({
     )
   ) : null
 
+  const Title = placeholder ? "div" : "h1"
   const heading = title || description || Icon ? (
     <Stack direction="horizontal" gap={3} align="center">
       {Icon ? (
@@ -95,13 +103,17 @@ function PageHeader({
             {/* A title sits in rows that shrink to fit the screen, so a word too long
                 for a line (a handle, an address) may break anywhere rather than hold
                 the row wider than the page. */}
-            <h1
+            <Title
               data-slot="page-header-title"
               data-skeleton-key="page-title"
-              className="text-2xl font-semibold text-foreground wrap-anywhere"
+              aria-hidden={placeholder || undefined}
+              className={cn(
+                "font-semibold text-foreground wrap-anywhere",
+                variant === "listing" ? "text-lg leading-snug" : "text-2xl",
+              )}
             >
               {title}
-            </h1>
+            </Title>
             {badge}
           </Stack>
         ) : null}
@@ -109,7 +121,7 @@ function PageHeader({
           <p
             data-slot="page-header-description"
             data-skeleton-key="page-description"
-            className="text-muted-foreground wrap-anywhere"
+            className={cn("text-muted-foreground wrap-anywhere", variant === "listing" && "text-sm")}
           >
             {description}
           </p>
@@ -131,8 +143,12 @@ function PageHeader({
     </Stack>
   ) : null
   const actionsBesideBack = Boolean(back && actionsPlacement === "back")
+  // A listing's title and the sentence under it lead into the page and scroll away with it,
+  // so the bar that sticks keeps only the listing's own controls.
+  const listingIntro = variant === "listing" ? heading : null
+  const headerHeading = listingIntro ? null : heading
 
-  return (
+  const header = (
     <header
       data-slot="page-header"
       data-variant={variant}
@@ -150,7 +166,9 @@ function PageHeader({
       data-overlays-content={overlaysContent || undefined}
       className={cn(
         variant === "listing" && KEPT_FILTERS_PENDING_HIDES_RESULTS,
-        variant === "listing" && "z-20 isolate m-0 shrink-0 bg-background pt-5 pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
+        variant === "listing" && "z-20 isolate m-0 shrink-0 bg-background pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
+        // Under its intro the bar keeps the room the intro already leaves above it.
+        variant === "listing" && (listingIntro ? "pt-3" : "pt-5"),
         variant === "listing" && !overlaysContent && "sticky top-0",
         variant === "listing" && overlaysContent && "relative pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",
         className,
@@ -171,7 +189,7 @@ function PageHeader({
             {actionsBesideBack ? actionGroup : null}
           </Stack>
         ) : null}
-        {heading || (!actionsBesideBack && actionGroup) ? (
+        {headerHeading || (!actionsBesideBack && actionGroup) ? (
           <Stack
             direction="horizontal"
             gap={4}
@@ -179,13 +197,24 @@ function PageHeader({
             justify="between"
             wrap
           >
-            {heading}
+            {headerHeading}
             {!actionsBesideBack ? actionGroup : null}
           </Stack>
         ) : null}
         {children}
       </Stack>
     </header>
+  )
+  if (!listingIntro) return header
+
+  return (
+    <>
+      {/* The listing header's own top padding, which PageFrame leaves to it, moves up to the intro. */}
+      <div data-slot="page-header-intro" className="pt-5">
+        {listingIntro}
+      </div>
+      {header}
+    </>
   )
 }
 

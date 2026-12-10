@@ -76,6 +76,8 @@ function EventsLoading() {
         view={view}
         onViewChange={ignore}
         count={null}
+        updatedAtMs={null}
+        placeholder
         latest={null}
         disabled
         eventStatsReady={false}
@@ -106,7 +108,7 @@ function ClubsLoading() {
   };
   return (
     <>
-      <ClubsPageHeader state={state} count={null} disabled />
+      <ClubsPageHeader state={state} count={null} updatedAtMs={null} placeholder disabled />
       <ClubList clubs={[]} savedClubIds={NO_IDS} isLoading />
     </>
   );
@@ -122,7 +124,7 @@ function PositionsLoading() {
   };
   return (
     <>
-      <PositionsPageHeader state={state} count={null} latest={null} disabled />
+      <PositionsPageHeader state={state} count={null} updatedAtMs={null} placeholder latest={null} disabled />
       <PositionListSkeleton />
     </>
   );

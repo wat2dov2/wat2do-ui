@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { useRequestSchool } from "@/app/client-providers";
 import type { useClubsPage } from "@/features/clubs/hooks/useClubsPage";
+import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
@@ -30,6 +32,10 @@ interface ClubsPageHeaderProps {
   state: ClubsHeaderState;
   /** Null while the directory loads. */
   count: number | null;
+  /** When the school's directory was read; null in the route's loading state. */
+  updatedAtMs: number | null;
+  /** The route's loading state draws this header in the page's place. */
+  placeholder?: boolean;
   disabled: boolean;
 }
 
@@ -37,8 +43,9 @@ interface ClubsPageHeaderProps {
  * The clubs page's heading, search and filter row. The route's loading state
  * renders this same header, so nothing above the directory moves when it arrives.
  */
-export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps) {
+export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabled }: ClubsPageHeaderProps) {
   const { t } = useTranslation();
+  const intro = useSchoolListIntro("clubs", useRequestSchool(), updatedAtMs);
   const tabOptions = [
     { value: "all" as const, label: t("clubs.allClubs") },
     { value: "followed" as const, label: t("clubs.followedClubs") },
@@ -48,7 +55,7 @@ export function ClubsPageHeader({ state, count, disabled }: ClubsPageHeaderProps
     tabOptions.find((option) => option.value === state.activeTab) ?? tabOptions[0]!;
 
   return (
-    <PageHeader variant="listing">
+    <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
         label={count === 1 ? t("clubs.clubLabel") : t("clubs.clubLabel_other")}

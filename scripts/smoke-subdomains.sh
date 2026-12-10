@@ -11,6 +11,7 @@
 # Both were invisible to unit tests and to a plain uptime check, because the
 # pages still returned HTTP 200 with the wrong data. This asserts the thing that
 # actually matters: a school subdomain must not serve another school's feed.
+# It then checks what crawlers read on three schools (scripts/seo-check.mjs).
 
 set -euo pipefail
 
@@ -69,6 +70,24 @@ if school_body="$(fetch "$SCHOOL_HOST")"; then
   fi
 else
   fail "$SCHOOL_HOST did not respond within ${TIMEOUT}s (rewrite loop signature)"
+fi
+
+# 5. What a crawler reads on three schools (English, French, and one in BC), by
+#    the SEO playbook's rules (scripts/seo-check.mjs). Only the rules already
+#    shipped fail the deploy; the others are reported.
+SEO_SCHOOLS="${SMOKE_SEO_SCHOOLS:-uwaterloo,udem,ubc}"
+SEO_REQUIRED="${SMOKE_SEO_REQUIRED:-G1,G2,G3,G4,G7,G9,F2,D1,F3,S1,S2,S5}"
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # The runner's own node may predate fetch; use Node 22 as the deploy does.
+  set +u
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null && nvm use 22 >/dev/null
+  set -u
+fi
+if node "$(dirname "$0")/seo-check.mjs" --origin "https://$APEX" --schools "$SEO_SCHOOLS" --require "$SEO_REQUIRED"; then
+  echo "ok: SEO rules $SEO_REQUIRED pass on $SEO_SCHOOLS"
+else
+  fail "SEO rules failed on $SEO_SCHOOLS (see the FAIL lines above)"
 fi
 
 if [ "$failures" -gt 0 ]; then
