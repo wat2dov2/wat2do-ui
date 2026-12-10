@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from services import instagram_worker as worker
+from services.instagram_emulator import device as emulator_device
 from services.instagram_follow.follows import FollowVisit
 
 DAY = datetime(2026, 10, 28, 14, 0).astimezone()
@@ -118,7 +119,12 @@ def due(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def restart_log(monkeypatch, tmp_path):
-    """Keep the worker's restart log out of the real one in the home folder."""
+    """Keep the worker's restart log, and the emulator's, out of the real ones in the home
+    folder (2026-12-09: a test run wrote two emulator restarts that never happened, which
+    the watchdog counts)."""
+    monkeypatch.setattr(
+        emulator_device, "RESTART_LOG", tmp_path / "instagram-emulator-restarts.log"
+    )
     path = tmp_path / "instagram-worker-restarts.log"
     monkeypatch.setattr(worker, "RESTART_LOG", path)
     return path
