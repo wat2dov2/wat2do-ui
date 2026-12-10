@@ -45,6 +45,82 @@ static REGION: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\A(?:[A-Z]{2,3}(?:\s+[A-Z0-9][A-Z0-9 -]*)?|Canada|USA|United States)\z")
         .expect("valid regex")
 });
+/// A country names no province or state.
+static COUNTRY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\A(?:Canada|US|USA|U\.S\.A?\.?|United States(?: of America)?)\z")
+        .expect("valid regex")
+});
+/// A Canadian postal code or a US ZIP code after a province or state's name.
+static POSTAL_CODE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)\A(?:[a-z]\d[a-z]\s?\d[a-z]\d|\d{5}(?:-\d{4})?)\z").expect("valid regex")
+});
+/// Provinces and states written out, as `words` reads them, with their codes.
+const REGION_NAMES: [(&str, &str); 64] = [
+    ("alberta", "AB"),
+    ("british columbia", "BC"),
+    ("manitoba", "MB"),
+    ("new brunswick", "NB"),
+    ("newfoundland and labrador", "NL"),
+    ("nova scotia", "NS"),
+    ("northwest territories", "NT"),
+    ("nunavut", "NU"),
+    ("ontario", "ON"),
+    ("prince edward island", "PE"),
+    ("quebec", "QC"),
+    ("saskatchewan", "SK"),
+    ("yukon", "YT"),
+    ("alabama", "AL"),
+    ("alaska", "AK"),
+    ("arizona", "AZ"),
+    ("arkansas", "AR"),
+    ("california", "CA"),
+    ("colorado", "CO"),
+    ("connecticut", "CT"),
+    ("delaware", "DE"),
+    ("district of columbia", "DC"),
+    ("florida", "FL"),
+    ("georgia", "GA"),
+    ("hawaii", "HI"),
+    ("idaho", "ID"),
+    ("illinois", "IL"),
+    ("indiana", "IN"),
+    ("iowa", "IA"),
+    ("kansas", "KS"),
+    ("kentucky", "KY"),
+    ("louisiana", "LA"),
+    ("maine", "ME"),
+    ("maryland", "MD"),
+    ("massachusetts", "MA"),
+    ("michigan", "MI"),
+    ("minnesota", "MN"),
+    ("mississippi", "MS"),
+    ("missouri", "MO"),
+    ("montana", "MT"),
+    ("nebraska", "NE"),
+    ("nevada", "NV"),
+    ("new hampshire", "NH"),
+    ("new jersey", "NJ"),
+    ("new mexico", "NM"),
+    ("new york", "NY"),
+    ("north carolina", "NC"),
+    ("north dakota", "ND"),
+    ("ohio", "OH"),
+    ("oklahoma", "OK"),
+    ("oregon", "OR"),
+    ("pennsylvania", "PA"),
+    ("rhode island", "RI"),
+    ("south carolina", "SC"),
+    ("south dakota", "SD"),
+    ("tennessee", "TN"),
+    ("texas", "TX"),
+    ("utah", "UT"),
+    ("vermont", "VT"),
+    ("virginia", "VA"),
+    ("washington", "WA"),
+    ("west virginia", "WV"),
+    ("wisconsin", "WI"),
+    ("wyoming", "WY"),
+];
 static ORDINAL: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\A(\d+)(?:st|nd|rd|th)\z").expect("valid regex"));
 static PARENTHESES: LazyLock<Regex> =
@@ -289,6 +365,45 @@ struct Queries {
     list: Vec<(String, Accept)>,
 }
 
+/// The province or state a map location's part names, as its code: "ON" and
+/// "CA 94720" anywhere, and in the last place before any country, where a
+/// province or state goes, "Ontario" and "Saskatchewan S7N 5A3" too (elsewhere
+/// "New York" is the city). A country never names one.
+fn region_code(part: &str, region_place: bool) -> Option<String> {
+    if COUNTRY.is_match(part) {
+        return None;
+    }
+    if REGION.is_match(part) {
+        let first_two: String = part.chars().take(2).collect();
+        return first_two
+            .chars()
+            .all(char::is_alphabetic)
+            .then_some(first_two);
+    }
+    if !region_place {
+        return None;
+    }
+    let plain = words_in_order(part);
+    REGION_NAMES.iter().find_map(|(name, code)| {
+        let rest = plain.strip_prefix(name)?;
+        (rest.is_empty() || rest.starts_with(' ') && POSTAL_CODE.is_match(rest.trim()))
+            .then(|| (*code).to_owned())
+    })
+}
+
+/// `value`'s words as `words` reads them, in their order, one space apart.
+fn words_in_order(value: &str) -> String {
+    value
+        .nfkd()
+        .filter(char::is_ascii)
+        .collect::<String>()
+        .to_lowercase()
+        .split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit())
+        .filter(|word| !word.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn queries(map_location: &str) -> Queries {
     let parts: Vec<&str> = map_location
         .split(',')
@@ -303,19 +418,27 @@ fn queries(map_location: &str) -> Queries {
         .filter(|part| !STREET_NUMBER.is_match(part) && !CAMPUS.is_match(part))
         .copied()
         .collect();
-    let city = locality
+    // Where a province or state written out goes: the last part before any country.
+    let region_at = parts.iter().rposition(|part| !COUNTRY.is_match(part));
+    let is_region = |at: usize, part: &str| {
+        REGION.is_match(part) || region_code(part, Some(at) == region_at).is_some()
+    };
+    let city = parts
         .iter()
+        .enumerate()
+        .skip(1)
         .rev()
-        .find(|part| !REGION.is_match(part))
-        .copied();
-    // "ON" or "CA 94720" names the province or state every result must be in.
-    let region = rest.iter().rev().find_map(|part| {
-        let first_two: String = part.chars().take(2).collect();
-        (REGION.is_match(part)
-            && !first_two.is_empty()
-            && first_two.chars().all(char::is_alphabetic))
-        .then_some(first_two)
-    });
+        .find(|(at, part)| {
+            !STREET_NUMBER.is_match(part) && !CAMPUS.is_match(part) && !is_region(*at, part)
+        })
+        .map(|(_, part)| *part);
+    // The province or state every result must be in.
+    let region = parts
+        .iter()
+        .enumerate()
+        .skip(1)
+        .rev()
+        .find_map(|(at, part)| region_code(part, Some(at) == region_at));
     // Nominatim searches inside a named campus or college, where most buildings are mapped.
     let campus = rest
         .iter()
@@ -1547,6 +1670,44 @@ mod tests {
             &[],
         );
         assert_eq!(found, Some((-75.6966, 45.4228)));
+    }
+
+    #[test]
+    fn reads_a_province_or_state_however_it_is_written_and_never_a_country() {
+        let read = |map_location: &str| {
+            let queries = queries(map_location);
+            (queries.city, queries.region)
+        };
+        let toronto = (Some("Toronto".to_owned()), Some("ON".to_owned()));
+        assert_eq!(read("720 Spadina Ave, Toronto, ON"), toronto);
+        assert_eq!(read("720 Spadina Ave, Toronto, Ontario"), toronto);
+        assert_eq!(read("720 Spadina Ave, Toronto, ON, Canada"), toronto);
+        assert_eq!(read("720 Spadina Ave, Toronto, Ontario, Canada"), toronto);
+        assert_eq!(
+            read("Louis', 93 Campus Drive, Saskatoon, Saskatchewan S7N 5A3"),
+            (Some("Saskatoon".to_owned()), Some("SK".to_owned()))
+        );
+        assert_eq!(
+            read("Kimmel Center, 60 Washington Square S, New York, New York"),
+            (Some("New York".to_owned()), Some("NY".to_owned()))
+        );
+        assert_eq!(
+            read("Kimmel Center, 60 Washington Square S, New York, NY 10012"),
+            (Some("New York".to_owned()), Some("NY".to_owned()))
+        );
+        assert_eq!(
+            read("Gates Hall, Cornell University, Ithaca, NY, USA"),
+            (Some("Ithaca".to_owned()), Some("NY".to_owned()))
+        );
+        assert_eq!(
+            read("Pavillon Desjardins, Université Laval, Québec, Québec"),
+            (Some("Québec".to_owned()), Some("QC".to_owned()))
+        );
+        // A name that only starts like a state is a place.
+        assert_eq!(
+            read("Bobst Library, New York University, New Yorker Hotel"),
+            (Some("New Yorker Hotel".to_owned()), None)
+        );
     }
 
     #[test]
