@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Checks the live site against the SEO playbook's rules (G, F, D, EV, S) the
+ * Checks the live site against the SEO playbook's rules (G, F, D, EV, C, S) the
  * way a crawler sees it: plain HTTP requests, no browser and no script run.
  *
  * For each school it reads /events, /clubs, /positions, two events and one
@@ -190,8 +190,13 @@ function checkIndexablePage(response, { school, kind, canonicalUrl, label }) {
   check("G3", where, page.robots.length === 1 && page.canonical.length === 1, `${page.robots.length} robots meta, ${page.canonical.length} canonical`);
 
   const headings = page.h1s.filter((h1) => h1.text);
-  check("G4", where, page.h1s.length === 1 && headings.length === 1 && /\p{L}/u.test(headings[0].text.replace(/^[\d,.\s]+/, "")),
+  // Whether the h1 names the list's school is F2 and D1; whether a record's name is clean is C2.
+  check("G4", where, page.h1s.length === 1 && headings.length === 1 && /[^\d\s,.]/.test(headings[0].text),
     page.h1s.length === 1 ? `one h1 ${quote(page.h1s[0].text)}` : `${page.h1s.length} h1 (${page.h1s.map((h1) => quote(h1.text, 40)).join(", ")})`);
+  if (kind === "club" && headings.length === 1) {
+    const name = headings[0].text;
+    check("C2", where, /\p{L}/u.test(name) && !BANNED_TITLE.test(name), `club name ${quote(name)}`);
+  }
 
   const title = page.title ?? "";
   check("G5", where, title.length > 0 && title.length <= 60 && !BANNED_TITLE.test(title), `${title.length} characters ${quote(title)}`);
@@ -332,7 +337,9 @@ async function checkSiteWide(liveSchools, checkedSchools) {
     check("G1", where, response.status === 200, `HTTP ${response.status}`);
     if (response.status !== 200) continue;
     const page = readPage(response.body);
-    const links = [...response.body.matchAll(/<a\b[^>]*href="https:\/\/([a-z0-9-]+)\.[^"/]+\/events"[^>]*>([\s\S]*?)<\/a>/gi)]
+    // The hub's own list, without the footer, whose Campuses column links a few schools again.
+    const list = response.body.replace(/<footer\b[\s\S]*?<\/footer>/gi, "");
+    const links = [...list.matchAll(/<a\b[^>]*href="https:\/\/([a-z0-9-]+)\.[^"/]+\/events"[^>]*>([\s\S]*?)<\/a>/gi)]
       .map((match) => ({ slug: match[1], text: textOf(match[2]) }));
     const linked = new Set(links.map((link) => link.slug));
     const missing = liveSchools.filter((school) => !linked.has(school.slug)).map((school) => school.slug);
