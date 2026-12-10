@@ -1132,6 +1132,8 @@ class MaintenanceControl(_ControlModel):
     notification_agent_error_ratio: float = Field(gt=0, lt=1, allow_inf_nan=False)
     notification_agent_min_reports: int = Field(ge=1)
     runners: tuple[Annotated[str, Field(pattern=r"^[A-Za-z0-9_.-]+$")], ...] = Field(min_length=1)
+    # Restarts in the emulator's restart log within 24 h past which the watchdog is red;
+    # the daily reclaim's restart is one of them.
     emulator_restarts_per_day: int = Field(ge=1)
     qemu_cpu_percent: int = Field(ge=50, le=2000)
     disk_free_gb_yellow: float = Field(gt=0, allow_inf_nan=False)

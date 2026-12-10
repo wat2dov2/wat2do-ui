@@ -74,6 +74,8 @@ EMULATOR_HELD = "WAT2DO_EMULATOR_HELD"
 _RESTART_POLL_SECONDS = 5
 # The Instagram app's API host: Android's ping of it tells its network works.
 _NETWORK_CHECK_HOST = "i.instagram.com"
+# How often a fresh boot's network is looked at while a restart waits for it.
+_NETWORK_POLL_SECONDS = 5
 # How often a wait reads the screen again; a read of a screen that has gone still is
 # almost free, and one still changing waits for it to settle first.
 _POLL_SECONDS = 0.5
@@ -306,6 +308,31 @@ class EmulatorDevice:
         except EmulatorError:
             return False
         return True
+
+    def network_after_boot(self) -> bool:
+        """Whether Android reaches Instagram within ``boot_network_wait_seconds`` of a boot,
+        with mobile data and Wi-Fi turned on once halfway through."""
+        started = self._monotonic()
+        radios_on = False
+        while not self.has_network():
+            waited = self._monotonic() - started
+            if waited >= CONTROL.boot_network_wait_seconds:
+                return False
+            if not radios_on and waited >= CONTROL.boot_network_wait_seconds / 2:
+                self.radios_on()
+                radios_on = True
+            self._sleep(_NETWORK_POLL_SECONDS)
+        return True
+
+    def radios_on(self) -> None:
+        """Turn mobile data and Wi-Fi back on: the emulator reaches the internet through its
+        emulated carrier, so data left off keeps it offline across restarts. Each command
+        does nothing when that radio is already on."""
+        for radio in ("data", "wifi"):
+            try:
+                self.adb("shell", "svc", radio, "enable")
+            except EmulatorError:
+                pass
 
     def adb(self, *args: str) -> str:
         try:
@@ -887,7 +914,7 @@ class EmulatorDevice:
             self._unstop(user)
         _RECLAIMED_PATH.parent.mkdir(parents=True, exist_ok=True)
         _RECLAIMED_PATH.touch()
-        self.restart()
+        self.restart("the daily reclaim (Instagram's caches deleted, qemu's memory given back)")
         return self.free_data_megabytes()
 
     def release_screen(self) -> None:
@@ -895,13 +922,22 @@ class EmulatorDevice:
         read the screen (only one UI automation connection is allowed at a time)."""
         self._reader.stop()
 
-    def restart(self) -> None:
-        """Stop the emulator and wait for the ``run`` LaunchAgent to boot a fresh one.
+    def restart(self, reason: str) -> None:
+        """Stop the emulator and wait for the ``run`` LaunchAgent to boot a fresh one, for
+        a job that holds the emulator's lock, until the new Android reaches Instagram
+        (``restart_until_online``, which logs ``reason``).
 
         The emulator's host process grows by about 3 GB a day with ``-gpu host`` and
         only gives the memory back when it exits. Its accounts live on the device's
         disk, so they stay logged in.
         """
+        if not restart_until_online(self, reason, self._stop_and_wait_for_boot):
+            raise EmulatorError("The emulator did not come back after a restart")
+
+    def _stop_and_wait_for_boot(self) -> bool:
+        """Stop the emulator and wait, at most ``restart_timeout_seconds``, until the
+        keep-alive has booted a fresh one whose first user runs unlocked; say whether it
+        got there."""
         self._reader.stop()
         self.adb("emu", "kill")
         deadline = self._monotonic() + CONTROL.restart_timeout_seconds
@@ -913,9 +949,9 @@ class EmulatorDevice:
             elif self.booted() and self.system_ready():
                 self._sleep(CONTROL.screen_wait_seconds)
                 self.wake()
-                return
+                return True
             self._sleep(_RESTART_POLL_SECONDS)
-        raise EmulatorError("The emulator did not come back after a restart")
+        return False
 
     def booted(self) -> bool:
         try:
@@ -1160,6 +1196,37 @@ class EmulatorDevice:
                 CONTROL.instagram_package,
             ]
         self.adb("shell", "am", "start", "--user", str(user), *target)
+
+
+def restart_until_online(
+    device: EmulatorDevice, reason: str, stop_and_boot: Callable[[], bool]
+) -> bool:
+    """Restart the emulator with ``stop_and_boot`` (which says whether the new Android got
+    ready), logging why, for a caller that holds the emulator's lock and keeps it until the
+    new Android reaches Instagram, so the job that takes the lock next finds the network
+    up; whether the last boot got ready.
+
+    The keep-alive's restarts and the worker's own (the daily reclaim, failed switches)
+    all come through here. A boot can come back with no network at all: on 2026-12-09
+    both restarts for qemu's memory leak came back with no eth0 or wlan0 ("Network is
+    unreachable"), and every Instagram step failed for about 15 minutes until the offline
+    restart, which came back fine. So a boot whose network is not up
+    ``boot_network_wait_seconds`` after it is ready is restarted again, at most
+    ``boot_network_restarts`` times; after that the lock is let go and the keep-alive's
+    offline restart takes over as for any other outage. A boot that never gets ready
+    skips the wait.
+    """
+    for _ in range(CONTROL.boot_network_restarts + 1):
+        log_restart(reason)
+        if not stop_and_boot():
+            return False
+        if device.network_after_boot():
+            return True
+        reason = (
+            "Android came back with no network after a restart "
+            f"(none {CONTROL.boot_network_wait_seconds} s after it booted)"
+        )
+    return True
 
 
 def log_restart(reason: str) -> None:

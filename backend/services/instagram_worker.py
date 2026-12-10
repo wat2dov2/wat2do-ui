@@ -61,7 +61,6 @@ from services.instagram_emulator.device import (
     EmulatorDevice,
     EmulatorError,
     exclusive,
-    log_restart,
     reclaim_due,
 )
 from services.instagram_follow import candidates, crawl, follows, scoring
@@ -383,9 +382,9 @@ def _switched(device: EmulatorDevice, school: str, now: datetime) -> bool:
         _switch_errors.append(f"{school} (Android user {user}): {exc}")
         if _switch_failures >= CONTROL.switch_failures_before_restart and _restart_helps(device):
             _switch_failures = 0
-            log_restart(" | ".join(_switch_errors))
+            reason = " | ".join(_switch_errors)
             _switch_errors.clear()
-            _step("emulator restart", device.restart)
+            _step("emulator restart", lambda: device.restart(reason))
         return False
     _switch_failures = 0
     _switch_errors.clear()

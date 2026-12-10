@@ -1,5 +1,6 @@
 import fcntl
 import io
+import itertools
 import os
 import random
 import re
@@ -459,6 +460,13 @@ def reclaimed_path(monkeypatch, tmp_path):
     return path
 
 
+@pytest.fixture(autouse=True)
+def restart_log(monkeypatch, tmp_path):
+    path = tmp_path / "restarts.log"
+    monkeypatch.setattr(module, "RESTART_LOG", path)
+    return path
+
+
 def test_reclaiming_waits_for_the_next_reclaim_hour(reclaimed_path) -> None:
     reclaimed_path.touch()
     commands = []
@@ -484,11 +492,12 @@ def test_the_reclaim_is_due_once_a_day_from_its_hour(reclaimed_path) -> None:
 
 
 def test_reclaiming_deletes_instagram_caches_and_leaves_it_out_of_the_stopped_state(
-    reclaimed_path,
+    reclaimed_path, restart_log
 ) -> None:
     users = sorted(set(module.CONTROL.android_user_by_school.values()))
     commands = []
-    restart = [(0, ""), (1, ""), (0, "1\n"), (0, "RUNNING_UNLOCKED\n"), (0, ""), (0, "")]
+    # kill; the old one is gone; the new one booted; wake; its network answers.
+    restart = [(0, ""), (1, ""), (0, "1\n"), (0, "RUNNING_UNLOCKED\n"), (0, ""), (0, ""), (0, "")]
     outputs = [(0, "")] * (2 * len(users)) + restart + [(0, _df(800_000))]
     assert _device(outputs, commands).reclaim_data() == 781
     for index, user in enumerate(users):
@@ -503,8 +512,12 @@ def test_reclaiming_deletes_instagram_caches_and_leaves_it_out_of_the_stopped_st
     # Nothing else is cleared: clearing Google Play services dropped the users' registration.
     assert not any("clear" in command for command in commands)
     assert reclaimed_path.exists()
-    # The emulator restarts last, after the record that stops tomorrow's repeat.
+    # The emulator restarts last, after the record that stops tomorrow's repeat, and the
+    # reclaim waits for the new Android's network like any other restart.
     assert commands[2 * len(users)][3:] == ["emu", "kill"]
+    assert commands[-2][3:5] == ["shell", "ping"]
+    (line,) = restart_log.read_text().splitlines()
+    assert "restart after: the daily reclaim" in line
 
 
 def _inbox(account):
@@ -802,6 +815,10 @@ def test_a_check_mark_is_read_from_the_icons_middle(checked) -> None:
     assert device.marked(icon) is checked
 
 
+_PING = ["shell", "ping", "-c", "1", "-W", "5", "i.instagram.com"]
+_RADIOS_ON = [["shell", "svc", "data", "enable"], ["shell", "svc", "wifi", "enable"]]
+
+
 def _restarting_device(outputs, commands, clock):
     def run(command, **_kwargs):
         commands.append(command[3:])
@@ -829,15 +846,17 @@ def test_restart_waits_for_the_old_emulator_to_exit_before_trusting_a_boot() -> 
         (0, "RUNNING_UNLOCKED\n"),
         (0, ""),
         (0, ""),
+        (0, ""),
     ]
-    _restarting_device(outputs, commands, [0.0]).restart()
+    _restarting_device(outputs, commands, [0.0]).restart("a test")
     assert commands[0] == ["emu", "kill"]
     assert commands.count(["get-state"]) == 2
     assert commands.count(["shell", "getprop", "sys.boot_completed"]) == 2
-    assert commands[-2:] == [
+    assert commands[-3:-1] == [
         ["shell", "input", "keyevent", "KEYCODE_WAKEUP"],
         ["shell", "wm", "dismiss-keyguard"],
     ]
+    assert commands[-1] == _PING
 
 
 def test_restart_waits_for_android_to_finish_starting_after_the_boot() -> None:
@@ -853,10 +872,11 @@ def test_restart_waits_for_android_to_finish_starting_after_the_boot() -> None:
         (0, "RUNNING_UNLOCKED\n"),
         (0, ""),
         (0, ""),
+        (0, ""),
     ]
-    _restarting_device(outputs, commands, [0.0]).restart()
+    _restarting_device(outputs, commands, [0.0]).restart("a test")
     assert commands.count(["shell", "am", "get-started-user-state", "0"]) == 2
-    assert commands[-2] == ["shell", "input", "keyevent", "KEYCODE_WAKEUP"]
+    assert commands[-3] == ["shell", "input", "keyevent", "KEYCODE_WAKEUP"]
 
 
 def test_a_challenge_is_seen_only_on_its_own_android_user() -> None:
@@ -881,9 +901,103 @@ def test_uptime_is_read_from_android() -> None:
     assert commands[0][-3:] == ["shell", "cat", "/proc/uptime"]
 
 
-def test_restart_gives_up_when_the_emulator_never_comes_back() -> None:
+def test_restart_gives_up_when_the_emulator_never_comes_back(restart_log) -> None:
+    commands = []
     with pytest.raises(module.EmulatorError, match="did not come back"):
-        _restarting_device([(0, "")], [], [0.0]).restart()
+        _restarting_device([(0, "")], commands, [0.0]).restart("a test")
+    # A boot that never got ready is not waited on for its network, nor restarted again.
+    assert _PING not in commands
+    assert commands.count(["emu", "kill"]) == 1
+    assert len(restart_log.read_text().splitlines()) == 1
+
+
+def _rebooting_device(failed_pings, commands, clock):
+    """An emulator the keep-alive boots again as soon as it is killed, whose Android is
+    ready at once; the n-th boot's pings of Instagram fail ``failed_pings[n]`` times
+    before one gets through (every one, for None)."""
+    pings = []
+
+    def run(command, **_kwargs):
+        args = command[3:]
+        commands.append(args)
+        returncode, stdout = 0, ""
+        if args == ["emu", "kill"]:
+            failures = failed_pings[len(pings)]
+            pings.append(iter([1] * failures) if failures is not None else itertools.repeat(1))
+        elif args == ["get-state"]:
+            returncode = 1
+        elif args == ["shell", "getprop", "sys.boot_completed"]:
+            stdout = "1\n"
+        elif args[:3] == ["shell", "am", "get-started-user-state"]:
+            stdout = "RUNNING_UNLOCKED\n"
+        elif args == _PING:
+            returncode = next(pings[-1], 0)
+        return subprocess.CompletedProcess(command, returncode, stdout=stdout, stderr="")
+
+    def sleep(seconds):
+        clock[0] += seconds
+
+    return module.EmulatorDevice(
+        run=run, sleep=sleep, monotonic=lambda: clock[0], rng=random.Random(4)
+    )
+
+
+def _network_looks():
+    """How many times a boot's network is looked at before it counts as down."""
+    return module.CONTROL.boot_network_wait_seconds // module._NETWORK_POLL_SECONDS + 1
+
+
+def test_a_restart_waits_until_the_new_android_reaches_instagram(restart_log) -> None:
+    # The worker's own restarts (the daily reclaim, failed switches) used to go on as soon
+    # as Android was unlocked, network or not.
+    commands = []
+    clock = [0.0]
+    _rebooting_device([3], commands, clock).restart("switches failed")
+    assert commands.count(["emu", "kill"]) == 1
+    assert commands.count(_PING) == 4
+    assert commands[-1] == _PING
+    # Up within the first half of the wait: the radios are left alone.
+    assert not any(command in _RADIOS_ON for command in commands)
+    (line,) = restart_log.read_text().splitlines()
+    assert line.endswith("restart after: switches failed")
+
+
+def test_a_restart_turns_the_radios_on_halfway_through_the_wait(restart_log) -> None:
+    halfway = module.CONTROL.boot_network_wait_seconds // 2 // module._NETWORK_POLL_SECONDS
+    commands = []
+    _rebooting_device([halfway + 3], commands, [0.0]).restart("switches failed")
+    assert commands.count(["emu", "kill"]) == 1
+    assert [command for command in commands if command in _RADIOS_ON] == _RADIOS_ON
+    assert commands[-1] == _PING
+    assert len(restart_log.read_text().splitlines()) == 1
+
+
+def test_a_restart_that_comes_back_with_no_network_is_restarted_again(restart_log) -> None:
+    # 2026-12-09: two restarts came back with no network interface, and every job failed
+    # for about 15 minutes until the keep-alive's offline restart.
+    commands = []
+    _rebooting_device([None, 0], commands, [0.0]).restart("the daily reclaim")
+    assert commands.count(["emu", "kill"]) == 2
+    assert commands.count(_PING) == _network_looks() + 1
+    assert commands[-1] == _PING
+    first, second = restart_log.read_text().splitlines()
+    assert first.endswith("restart after: the daily reclaim")
+    wait = module.CONTROL.boot_network_wait_seconds
+    assert second.endswith(
+        f"restart after: Android came back with no network after a restart (none {wait} s after it booted)"
+    )
+
+
+def test_restarts_for_a_network_that_never_comes_back_stop_at_the_cap(restart_log) -> None:
+    boots = 1 + module.CONTROL.boot_network_restarts
+    commands = []
+    # No error: the caller lets the lock go and the keep-alive's offline restart takes over.
+    _rebooting_device([None] * boots, commands, [0.0]).restart("switches failed")
+    assert commands.count(["emu", "kill"]) == boots
+    assert commands.count(_PING) == boots * _network_looks()
+    restarts = restart_log.read_text().splitlines()
+    assert len(restarts) == boots
+    assert all("came back with no network" in line for line in restarts[1:])
 
 
 def test_the_new_inbox_header_title_is_recognized():

@@ -9,7 +9,6 @@ from types import SimpleNamespace
 import pytest
 
 from services import instagram_worker as worker
-from services.instagram_emulator import device as emulator_device
 from services.instagram_follow.follows import FollowVisit
 
 DAY = datetime(2026, 10, 28, 14, 0).astimezone()
@@ -24,7 +23,8 @@ class _Device:
         self.starting = starting
         self.uptime = uptime
         self.challenged = set(challenged)
-        self.restarts = 0
+        # Why each restart was asked for.
+        self.restarts = []
 
     def adb(self, *args):
         return "0\n"
@@ -47,8 +47,8 @@ class _Device:
             raise worker.AccountChallenged("Instagram shows a challenge instead of the inbox")
         self.accounts.append(account)
 
-    def restart(self):
-        self.restarts += 1
+    def restart(self, reason):
+        self.restarts.append(reason)
 
     def system_ready(self):
         return not self.starting
@@ -63,7 +63,7 @@ def _follow_hours(monkeypatch, start: int, end: int) -> None:
 
 
 @pytest.fixture
-def due(monkeypatch, tmp_path):
+def due(monkeypatch):
     """What each step reports as due; the steps record what they did."""
     state = SimpleNamespace(
         sittings=[],
@@ -79,7 +79,6 @@ def due(monkeypatch, tmp_path):
     monkeypatch.setattr(worker, "_switch_rested_until", {})
     monkeypatch.setattr(worker, "_switch_failures", 0)
     monkeypatch.setattr(worker, "_switch_errors", [])
-    monkeypatch.setattr(emulator_device, "RESTART_LOG", tmp_path / "restarts.log")
     monkeypatch.setattr(worker.sitting, "due", lambda now=None: list(state.sittings))
     monkeypatch.setattr(worker.sitting, "first_pass_due", lambda school, now=None: False)
     monkeypatch.setattr(
@@ -182,13 +181,12 @@ def test_switches_failing_in_a_row_restart_the_emulator(due, monkeypatch):
     device = _Device(unreachable={f"wat2do.{school}" for school in stuck})
     for _ in range(in_a_row - 1):
         worker.visit_next(device, DAY)
-    assert device.restarts == 0
+    assert device.restarts == []
     worker.visit_next(device, DAY)
-    assert device.restarts == 1
-    # The restart is logged with each switch that led to it.
-    (line,) = emulator_device.RESTART_LOG.read_text().splitlines()
-    assert "restart after:" in line
-    assert all(f"{school} (Android user" in line for school in stuck)
+    # The restart (which logs its reason and waits for the network) names each switch
+    # that led to it.
+    (reason,) = device.restarts
+    assert all(f"{school} (Android user" in reason for school in stuck)
     # A switch that works starts the count over.
     worker.visit_next(device, DAY)
     assert device.accounts == [f"wat2do.{reachable}"]
@@ -204,7 +202,7 @@ def test_switches_failing_while_android_starts_neither_restart_nor_rest(due, mon
     device = _Device(unreachable={f"wat2do.{school}" for school in schools}, starting=True)
     for _ in range(in_a_row + 1):
         worker.visit_next(device, DAY)
-    assert device.restarts == 0
+    assert device.restarts == []
     assert worker._switch_failures == 0
     assert worker._switch_rested_until == {}
     # Once Android is up, the first school gets its sitting.
@@ -224,7 +222,7 @@ def test_switches_failing_soon_after_a_boot_never_restart_the_emulator(due, monk
     for _ in stuck:
         worker.visit_next(device, DAY)
     # Each account still rests, but Android has not been up long enough to call it stalled.
-    assert device.restarts == 0
+    assert device.restarts == []
     assert set(worker._switch_rested_until) == set(stuck)
 
 
@@ -237,7 +235,7 @@ def test_an_account_the_app_cannot_reach_never_restarts_the_emulator(due, monkey
     for _ in lost:
         worker.visit_next(device, DAY)
     # The emulator answered every step, so a restart could not help; each account rests.
-    assert device.restarts == 0
+    assert device.restarts == []
     assert set(worker._switch_rested_until) == set(lost)
 
 
@@ -250,7 +248,7 @@ def test_a_challenge_on_the_android_user_never_restarts_the_emulator(due, monkey
     for _ in stuck:
         worker.visit_next(device, DAY)
     # Only a person can clear Instagram's checkpoint; each account rests instead.
-    assert device.restarts == 0
+    assert device.restarts == []
     assert worker._switch_failures == 0
     assert set(worker._switch_rested_until) == set(stuck)
 

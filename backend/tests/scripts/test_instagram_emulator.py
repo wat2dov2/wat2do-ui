@@ -8,6 +8,7 @@ from contextlib import contextmanager
 import pytest
 
 from scripts import instagram_emulator as keep_alive
+from services.instagram_emulator import device as emulator_device
 
 
 class _Stop(Exception):
@@ -53,6 +54,16 @@ class _Device:
         if self.boot_log is not None:
             self.boot_log.append("online" if network else "offline")
         return network
+
+    # The real wait for a boot's network and the real radio switch, on the test's clock.
+    network_after_boot = emulator_device.EmulatorDevice.network_after_boot
+    radios_on = emulator_device.EmulatorDevice.radios_on
+
+    def _monotonic(self):
+        return keep_alive.time.monotonic()
+
+    def _sleep(self, seconds):
+        keep_alive.time.sleep(seconds)
 
     def adb(self, *args):
         if args == ("shell", "cat", "/proc/stat"):
@@ -238,7 +249,7 @@ _RADIOS_ON = [("shell", "svc", "data", "enable"), ("shell", "svc", "wifi", "enab
 
 def _network_looks():
     """How many times a boot's network is looked at before it counts as down."""
-    return keep_alive.CONTROL.boot_network_wait_seconds // keep_alive._NETWORK_POLL_SECONDS + 1
+    return keep_alive.CONTROL.boot_network_wait_seconds // emulator_device._NETWORK_POLL_SECONDS + 1
 
 
 def test_a_restart_whose_network_is_up_at_once_lets_the_lock_go(monkeypatch, clock, held):
@@ -257,7 +268,9 @@ def test_a_restart_whose_network_comes_up_after_the_radios_is_not_restarted_agai
     monkeypatch, clock, held
 ):
     _memory_restart_at_the_first_check(monkeypatch)
-    halfway = keep_alive.CONTROL.boot_network_wait_seconds // 2 // keep_alive._NETWORK_POLL_SECONDS
+    halfway = (
+        keep_alive.CONTROL.boot_network_wait_seconds // 2 // emulator_device._NETWORK_POLL_SECONDS
+    )
     device = _Device([True, True])
     # Online at the first check; after the boot, down past the halfway look, then up.
     device.network = iter([True] + [False] * (halfway + 3) + [True])

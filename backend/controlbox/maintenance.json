@@ -47,7 +47,7 @@
   "notification_agent_error_ratio": 0.3,
   "notification_agent_min_reports": 4,
   "runners": ["wat2do-mac-deploy", "wat2do-scraper-1", "wat2do-scraper-2"],
-  "emulator_restarts_per_day": 6,
+  "emulator_restarts_per_day": 7,
   "qemu_cpu_percent": 300,
   "disk_free_gb_yellow": 20,
   "disk_free_gb_red": 10,

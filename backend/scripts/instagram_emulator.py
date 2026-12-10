@@ -61,11 +61,11 @@ from services.instagram_emulator.device import (  # noqa: E402
     emulator_command,
     exclusive,
     log_restart,
+    restart_until_online,
 )
 
 LAUNCH_AGENT_LABEL = "io.wat2do.instagram-emulator"
 _BOOT_POLL_SECONDS = 5
-_NETWORK_POLL_SECONDS = 5
 
 
 def launch_agent_payload() -> dict[str, Any]:
@@ -120,29 +120,17 @@ def run() -> None:
 
 def restart(
     device: EmulatorDevice, emulator: subprocess.Popen[bytes] | None, reason: str
-) -> subprocess.Popen[bytes]:
-    """Stop the emulator, boot a fresh one and wait until Android reaches Instagram, for
-    a caller that holds the emulator's lock, so the job that takes it next finds the
-    network up.
+) -> subprocess.Popen[bytes] | None:
+    """Stop the emulator and boot a fresh one, for a caller that holds the emulator's
+    lock, until Android reaches Instagram (``restart_until_online``)."""
 
-    A boot can come back with no network at all: on 2026-12-09 both restarts for qemu's
-    memory leak came back with no eth0 or wlan0 ("Network is unreachable"), and every
-    Instagram step failed for about 15 minutes until the offline restart, which came
-    back fine. So a boot whose network is not up ``boot_network_wait_seconds`` after it
-    is ready is restarted again, at most ``boot_network_restarts`` times; after that the
-    lock is let go and ``OfflineWatch`` restarts it as for any other outage. A boot that
-    never gets ready is left to the next checks, as before.
-    """
-    for _ in range(CONTROL.boot_network_restarts + 1):
-        log_restart(reason)
+    def stop_and_boot() -> bool:
+        nonlocal emulator
         stop(device, emulator)
         emulator, ready = boot(device)
-        if not ready or network_after_boot(device):
-            return emulator
-        reason = (
-            "Android came back with no network after a restart "
-            f"(none {CONTROL.boot_network_wait_seconds} s after it booted)"
-        )
+        return ready
+
+    restart_until_online(device, reason, stop_and_boot)
     return emulator
 
 
@@ -158,22 +146,6 @@ def boot(device: EmulatorDevice) -> tuple[subprocess.Popen[bytes], bool]:
             return emulator, True
         time.sleep(_BOOT_POLL_SECONDS)
     return emulator, False
-
-
-def network_after_boot(device: EmulatorDevice) -> bool:
-    """Whether Android reaches Instagram within ``boot_network_wait_seconds`` of a boot,
-    with mobile data and Wi-Fi turned on once halfway through."""
-    started = time.monotonic()
-    radios_on = False
-    while not device.has_network():
-        waited = time.monotonic() - started
-        if waited >= CONTROL.boot_network_wait_seconds:
-            return False
-        if not radios_on and waited >= CONTROL.boot_network_wait_seconds / 2:
-            _radios_on(device)
-            radios_on = True
-        time.sleep(_NETWORK_POLL_SECONDS)
-    return True
 
 
 def stop(device: EmulatorDevice, emulator: subprocess.Popen[bytes] | None) -> None:
@@ -400,23 +372,12 @@ class OfflineWatch:
             return None
         if self._since is None:
             self._since = now
-            _radios_on(device)
+            device.radios_on()
         if now - self._since < CONTROL.offline_restart_seconds:
             return None
         minutes = round((now - self._since) / 60)
         self._since = None
         return f"Android had no network for {minutes} min"
-
-
-def _radios_on(device: EmulatorDevice) -> None:
-    """Turn mobile data and Wi-Fi back on: the emulator reaches the internet through its
-    emulated carrier, so data left off keeps it offline across restarts. Each command
-    does nothing when that radio is already on."""
-    for radio in ("data", "wifi"):
-        try:
-            device.adb("shell", "svc", radio, "enable")
-        except EmulatorError:
-            pass
 
 
 def _spinning(earlier: _Sample, later: _Sample) -> bool:
