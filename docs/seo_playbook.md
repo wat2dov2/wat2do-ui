@@ -268,7 +268,7 @@ Event and club pages of French schools declared `og:locale` `en_US` and English 
 - A hidden school's site still opens for the agent tests, but every page carries `X-Robots-Tag: noindex`, and its school, event and club pages say `noindex` in their robots meta too.
 - A host with no live school has no sitemap (404), and its robots.txt still disallows everything.
 - Event and club pages take their title and description from `RECORD_PAGE_COPY` in `frontend/src/shared/lib/seo.ts`, in the school's language with its `og:locale`, fullest form first within the 60 and 160 character limits.
-- A record's name loses its emoji, decorative glyphs and leading `#` or `@` in a title, and a name too long for any form is cut at its last whole word with an ellipsis.
+- A record's name loses its emoji, flags, decorative glyphs and `#` or leading `@` in a title, an `@` inside it reads as "at" ("à"), a name that is only decoration becomes "Event" or "Club" ("Événement"), and a name too long for any form is cut at its last whole word with an ellipsis.
 - An event's own description opens its page's description as a snippet: plain text without emoji, hashtags, a directory listing's `Kind:`/`When:`/`Where:` labels or a sentence naming today, tonight or tomorrow, whole sentences up to 160 characters (else cut at a word), followed by the copy's "Dates, times, place, cost..." line when it comes to under 70 (`social_previews.json` `description_min_characters`).
 - The event's JSON-LD keeps all of its own words, cleaned the same way; events without a description, and every club, get the copy's.
 - `scripts/seo-check.mjs` checks both hosts on every page it reads (G13), and French titles and descriptions for English copy (G8); the deploy smoke now requires G13.
