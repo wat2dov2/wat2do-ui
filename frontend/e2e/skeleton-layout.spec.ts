@@ -492,12 +492,14 @@ async function holdCompleteEventFeed(page: Page, gate: Gate) {
 /**
  * The events page opens on its map; the list's own cases pick the grid, as a
  * reader does. Returns when the grid has settled, so shifts from the switch
- * itself (the reader's own input) are left out of what follows.
+ * itself (the reader's own input) are left out of what follows. `onCards`
+ * runs as the first card shows, before the cards settle.
  */
-async function showGrid(page: Page): Promise<number> {
+async function showGrid(page: Page, onCards = () => {}): Promise<number> {
   await page.getByRole("combobox", { name: "Event view" }).click();
   await page.getByRole("option", { name: "Grid", exact: true }).click();
   await page.locator("main [data-event-card]").first().waitFor();
+  onCards();
   await settle(page);
   return page.evaluate(() => performance.now());
 }
@@ -801,20 +803,26 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     test("a club page opened from an event's club badge draws its skeleton at once, never a blank page", async ({ page, next }) => {
       const gates: Gates = { data: new Gate(), late: new Gate() };
       await installMocks(page, next, gates, path => path === "/clubs/1");
-      // The club page's code arrives late, as it does on a phone that has never opened one.
+      // The club page's code arrives late, as it does on a phone that has never opened one:
+      // code asked for once the cards show is held until the badge is clicked, then lands 500 ms later.
       let slowCode = false;
+      let badgeClicked = () => {};
+      const clicked = new Promise<void>(resolve => { badgeClicked = resolve; });
       const lateCode = { requested: 0, pending: 0 };
       await page.route("**/_next/static/chunks/**", async (route) => {
         if (!slowCode) return route.continue();
         lateCode.requested += 1;
         lateCode.pending += 1;
+        await clicked;
         await new Promise(resolve => setTimeout(resolve, 500));
         await route.continue();
         lateCode.pending -= 1;
       });
       await page.goto(`${BASE}/events`);
       // The events page opens on its map; the reader picks the grid, which unmounts the map before the club page's code is held.
-      await showGrid(page);
+      // The code is held from the first card on, since the badge's prefetch asks for it while the cards settle (12-09 and
+      // 12-10 flakes: it had landed before the click, so none arrived late).
+      await showGrid(page, () => { slowCode = true; });
 
       // What the page under the top bar shows, each time it changes, frame by frame.
       await page.evaluate(() => {
@@ -831,8 +839,8 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         };
         watch();
       });
-      slowCode = true;
       await page.locator("[data-event-card] a[data-slot=club-badge][href='/clubs/1']").first().click();
+      badgeClicked();
       await page.locator("[data-slot=club-details-loading]").first().waitFor();
       // The page's late code lands while its data is still held.
       await expect.poll(() => lateCode.requested > 0 && lateCode.pending === 0).toBe(true);
