@@ -22,6 +22,13 @@ const SCHOOL = {
 };
 // Waterloo's nearest campus, so its footer links it.
 const NEARBY_SCHOOL = { ...SCHOOL, slug: "wlu", name: "Wilfrid Laurier University", email_domains: ["mylaurier.ca"] };
+/** Each school's own profile (`/schools/<slug>`), the hidden test school's included; the directory lists only live ones. */
+const SCHOOL_PROFILES: Record<string, object> = {
+  uwaterloo: { ...SCHOOL, hidden: false },
+  wlu: { ...NEARBY_SCHOOL, hidden: false },
+  utm: { ...SCHOOL, slug: "utm", name: "University of Toronto Mississauga", hidden: false },
+  testu: { ...SCHOOL, slug: "testu", name: "Test University", hidden: true },
+};
 const startsAt = new Date(Date.now() + 2 * 86_400_000).toISOString();
 const EVENT = {
   id: 1, title: "Board Game Social", description: "Pizza and board games in the Comfy Lounge.", location: "MC Comfy Lounge",
@@ -59,7 +66,10 @@ async function installMocks(page: Page, next: NextFixture) {
     // page that streamed its metadata would already have closed its head without them.
     if (PAGE_DATA.test(path)) await new Promise(resolve => setTimeout(resolve, 500));
     if (path === "/schools") return json([SCHOOL, NEARBY_SCHOOL]);
-    if (path === "/schools/uwaterloo") return json(SCHOOL);
+    if (path.startsWith("/schools/")) {
+      const profile = SCHOOL_PROFILES[path.slice("/schools/".length)];
+      return profile ? json(profile) : json({ detail: "School not found" }, 404);
+    }
     if (path === "/site-banner") return json(null);
     if (path === "/events") return json(paginated([EVENT]));
     if (path === "/events/1") return json(EVENT);
@@ -123,6 +133,28 @@ test("an event or club opened on another school's site moves there for good", as
     expect(response.status(), path).toBe(308);
     expect(response.headers().location, path).toBe(`https://uwaterloo.wat2do.io${path}`);
   }
+});
+
+test("a made-up school's site answers 404 on every page; a hidden school's opens, out of search; neither has a sitemap", async ({ page, next, request, _nextWorker }) => {
+  await installMocks(page, next);
+  for (const path of ["/landing", "/events"]) {
+    const unknown = await fetchServerHtml(request, _nextWorker.proxyPort, path, { host: "zzqseotest.wat2do.io" });
+    expect(unknown.status(), path).toBe(404);
+    expect(await unknown.text(), path).toContain('<meta name="robots" content="noindex"');
+
+    const hidden = await fetchServerHtml(request, _nextWorker.proxyPort, path, { host: "testu.wat2do.io" });
+    expect(hidden.status(), path).toBe(200);
+    expect(hidden.headers()["x-robots-tag"], path).toBe("noindex");
+    expect(await hidden.text(), path).toMatch(/<meta name="robots" content="noindex, follow"/);
+  }
+  for (const host of ["zzqseotest.wat2do.io", "testu.wat2do.io"]) {
+    expect((await fetchServerHtml(request, _nextWorker.proxyPort, "/sitemap.xml", { host })).status(), host).toBe(404);
+    expect(await (await fetchServerHtml(request, _nextWorker.proxyPort, "/robots.txt", { host })).text(), host).toContain("Disallow: /");
+  }
+  // A live school's site stays in search.
+  const live = await fetchServerHtml(request, _nextWorker.proxyPort, "/events", { host: "uwaterloo.wat2do.io" });
+  expect(live.status()).toBe(200);
+  expect(live.headers()["x-robots-tag"]).toBeUndefined();
 });
 
 /** The text of every h1 in the HTML, tags stripped. */

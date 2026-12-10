@@ -8,8 +8,9 @@
  * once more as Chrome with a cache-busting query (so CloudFront renders a
  * fresh copy), plus its robots.txt, sitemap, a missing event (404) and an
  * event asked for on another school's site (308). Once per run it reads the
- * campus hub, the sitemap index, wat2do.io's robots.txt and two hosts with no
- * live school. Requests go out one at a time, a second apart by default.
+ * campus hub, the sitemap index, wat2do.io's robots.txt, a made-up school's
+ * host (404) and the hidden test school's (open, but noindex). Requests go out
+ * one at a time, a second apart by default.
  *
  * Every check prints one PASS or FAIL line. The run fails (exit 1) only when a
  * rule named in --require fails, so a deploy can gate on the rules already
@@ -53,8 +54,11 @@ const REQUIRED = new Set(options.require.split(",").map((rule) => rule.trim().to
 const DISALLOWED_PATHS = ["/admin/", "/api/", "/auth/", "/claim/", "/club-panel/", "/design-system", "/invite/"];
 // A record id no school will reach, for the missing-page check.
 const MISSING_RECORD_ID = 999999998;
-// Hosts with no live school: one made up, one hidden (G13).
-const UNLISTED_SCHOOLS = ["zzqseotest", "testu"];
+// G13: a made-up subdomain answers 404 on every page; a hidden school's site
+// (the agent tests' testu) opens, but stays out of search. Neither has a sitemap.
+const UNKNOWN_SCHOOL = "zzqseotest";
+const HIDDEN_SCHOOL = "testu";
+const UNLISTED_PAGES = ["/landing", "/events"];
 const MONTHS = /\b(Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|June?|July?|Aug(ust)?|Sep(t(ember)?)?|Oct(ober)?|Nov(ember)?|Dec(ember)?|janv(ier)?|févr(ier)?|mars|avr(il)?|mai|juin|juil(let)?|août|sept(embre)?|oct(obre)?|nov(embre)?|déc(embre)?)\b/i;
 const MONTH_AND_DAY = new RegExp(`(${MONTHS.source}\\.? \\d{1,2}\\b)|(\\b\\d{1,2}(er)? ${MONTHS.source})`, "i");
 
@@ -164,6 +168,8 @@ const BANNED_TITLE = /[\p{Extended_Pictographic}✦✧✮☆❮❯˚#@\u2014]/u;
 const BANNED_DESCRIPTION = /[\p{Extended_Pictographic}#\u2014]|\b(Kind|Title|When|Where|Host|Source URL):/u;
 const STOCK_OPENERS = /^(Discover|Explore|Browse)\b/i;
 const RELATIVE_DAYS = /\b(today|tonight|tomorrow|aujourd'hui|ce soir|demain)\b/i;
+// G8: the English copy seo.ts writes, which a French school's title or description must not carry.
+const ENGLISH_COPY = /\b(upcoming events|events and positions|dates, times|exec roles|updated daily|in one place)\b/i;
 
 /**
  * G1 to G11 on one fetch of an indexable page. `canonicalUrl` is the address
@@ -221,9 +227,11 @@ function checkIndexablePage(response, { school, kind, canonicalUrl, label }) {
 
   const french = school.language === "fr";
   const locale = page.ogLocale[0] ?? "";
+  const copy = `${title} ${description}`;
   const languageProblems = [
     page.htmlLang?.slice(0, 2) !== school.language ? `html lang ${page.htmlLang}` : null,
     locale.slice(0, 2) !== school.language ? `og:locale ${locale || "missing"}` : null,
+    french && (ENGLISH_COPY.test(copy) || copy.includes(` at ${school.name}`)) ? `English copy in the title or description ${quote(copy)}` : null,
     french && kind === "events" && /upcoming events/i.test(page.html) ? '"upcoming events" in the server HTML' : null,
   ].filter(Boolean);
   check("G8", where, languageProblems.length === 0, languageProblems.length ? languageProblems.join(", ") : `lang ${page.htmlLang}, og:locale ${locale}`);
@@ -370,13 +378,23 @@ async function checkSiteWide(liveSchools, checkedSchools) {
   const brandUrls = sitemapUrls(brand.body);
   check("S2", `${BRAND_HOST} /brand-sitemap.xml`, brand.status === 200 && brandUrls.includes(hubUrl), `HTTP ${brand.status}, ${brandUrls.length} URLs: ${brandUrls.map((url) => new URL(url).pathname).join(" ")}`);
 
-  for (const slug of UNLISTED_SCHOOLS) {
+  for (const slug of [UNKNOWN_SCHOOL, HIDDEN_SCHOOL]) {
     const host = schoolHost(slug);
-    const landing = await get(siteUrl(host, "/landing"));
-    const robotsMeta = tagsWhere(landing.body, "meta", "name", "robots").map((meta) => attribute(meta.tag, "content")).join(" ");
-    check("G13", `${slug} /landing`, landing.status === 404 && /noindex/.test(robotsMeta), `HTTP ${landing.status}, robots ${quote(robotsMeta)}`);
+    const wantStatus = slug === HIDDEN_SCHOOL ? 200 : 404;
+    for (const path of UNLISTED_PAGES) {
+      const response = await get(siteUrl(host, path));
+      const robotsMeta = tagsWhere(response.body, "meta", "name", "robots").map((meta) => attribute(meta.tag, "content")).join(" ");
+      const robotsHeader = response.headers.get("x-robots-tag") ?? "";
+      check("G13", `${slug} ${path}`, response.status === wantStatus && /noindex/.test(`${robotsHeader} ${robotsMeta}`),
+        `HTTP ${response.status} (want ${wantStatus}), X-Robots-Tag ${quote(robotsHeader)}, robots ${quote(robotsMeta)}`);
+    }
     const hostRobots = await get(siteUrl(host, "/robots.txt"));
     check("G13", `${slug} /robots.txt`, /^Disallow:\s*\/\s*$/m.test(hostRobots.body) && !/^Sitemap:/im.test(hostRobots.body), quote(hostRobots.body.trim().replace(/\n/g, " | ")));
+    const hostSitemap = await get(siteUrl(host, "/sitemap.xml"));
+    const listed = hostSitemap.status === 200 ? sitemapUrls(hostSitemap.body) : [];
+    check("G13", `${slug} /sitemap.xml`, listed.length === 0, `HTTP ${hostSitemap.status}, ${listed.length} URLs${listed.length ? `: ${some(listed)}` : ""}`);
+    const indexed = children.filter((url) => new URL(url).host === host);
+    check("G13", `${BRAND_HOST} /sitemap.xml names ${slug}`, indexed.length === 0, indexed.length ? `names ${some(indexed)}` : "not named");
   }
 }
 

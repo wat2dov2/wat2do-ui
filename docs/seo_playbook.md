@@ -257,6 +257,23 @@ The event feed, club and positions pages' only H1 was a count ("195 upcoming eve
 - Loading states render their title as a hidden stand-in, never an H1 (`PageHeader` `placeholder`), so each page's HTML holds exactly one.
 - `scripts/seo-check.mjs` checks these rules and the playbook's others over plain HTTP, as three crawlers, a second apart; `scripts/smoke-subdomains.sh` runs it on uwaterloo, udem and ubc after every deploy and fails the deploy on the rules already shipped.
 
+### Implementation update: December 10, 2026 (unknown hosts and French record pages)
+
+A made-up subdomain such as `zzqseotest.wat2do.io` answered 200 with an indexable "We do not have that campus yet." page, and so did the hidden test school's `testu.wat2do.io`.
+Event and club pages of French schools declared `og:locale` `en_US` and English copy ("Club De Course at Université de Montréal", "Explore ... Find upcoming events").
+
+- `frontend/src/proxy.ts` now runs on every page and reads the host's school (`GET /schools/<slug>`) before the first byte.
+- A subdomain that names no school answers 404 with the site's not-found page, on every page but a poster's QR code (`opensOnEveryHost`).
+- `GET /schools/<slug>` now answers for a hidden school too, marked `hidden`, while the directory (`GET /schools`) still leaves it out.
+- A hidden school's site still opens for the agent tests, but every page carries `X-Robots-Tag: noindex`, and its school, event and club pages say `noindex` in their robots meta too.
+- A host with no live school has no sitemap (404), and its robots.txt still disallows everything.
+- Event and club pages take their title and description from `RECORD_PAGE_COPY` in `frontend/src/shared/lib/seo.ts`, in the school's language with its `og:locale`, fullest form first within the 60 and 160 character limits.
+- A record's name loses its emoji, decorative glyphs and leading `#` or `@` in a title, and a name too long for any form is cut at its last whole word with an ellipsis.
+- An event's own description is still its page's description; events without one, and every club, get the copy's.
+- `scripts/seo-check.mjs` checks both hosts on every page it reads (G13), and French titles and descriptions for English copy (G8); the deploy smoke now requires G13.
+
+Still open: French schools' server-rendered body text (navigation, the events count line) is English until the browser switches it to French, so G8 still fails on their `/events`.
+
 ## ROI scoring heuristic
 
 Score every SEO proposal before it enters the committed backlog.
@@ -339,7 +356,7 @@ Priority bands:
 - Do not add a meta-keywords tag.
 - Do not repeat a keyword to meet a density target.
 
-Current title and description patterns, from `SCHOOL_PAGE_COPY` in `frontend/src/shared/lib/seo.ts` (fullest form first):
+Current title and description patterns, from `SCHOOL_PAGE_COPY` and `RECORD_PAGE_COPY` in `frontend/src/shared/lib/seo.ts` (fullest form first):
 
 | Page type | Title | Description |
 | --- | --- | --- |
@@ -349,8 +366,10 @@ Current title and description patterns, from `SCHOOL_PAGE_COPY` in `frontend/src
 | Organization directory | `[School] Clubs & Student Groups | Wat2Do` | `[School] clubs in one place: what each club does, its upcoming events, open exec roles and where to follow it. Updated daily.` |
 | Positions directory | `[School] Club Positions & Exec Roles | Wat2Do` | `Open club roles at [School] in one place: exec, committee and volunteer spots, paid positions and internships. Updated daily.` |
 | About | `About Wat2Do, Every Campus Club Event in One Place` | What Wat2Do tracks and who runs it. |
-| Event detail | `[Event name] at [School] | Wat2Do` | The event's own description. |
-| Organization detail | `[Organization name] Events and Positions at [School] | Wat2Do` | What the organization is and how to engage. |
+| Event detail | `[Event name] at [School] | Wat2Do` | The event's own description, else `[Event name] at [School]: [place], [club]. Dates, times, place, cost and how to attend on Wat2Do.` |
+| Event detail (French) | `[Nom] à [l'École] | Wat2Do` | The event's own description, else `[Nom] à [l'École] : [lieu], [club]. Dates, heures, lieu, prix et inscription sur Wat2Do.` |
+| Organization detail | `[Organization name] Events and Positions at [School] | Wat2Do` | `[Organization name] at [School], a student club in [categories]: its upcoming events, open exec roles and where to follow it. Updated daily.` |
+| Organization detail (French) | `[Club] : événements et postes à [l'École] | Wat2Do` | `[Club] à [l'École] : ses prochains événements, ses postes ouverts et où le suivre. Mis à jour chaque jour.` |
 
 A new school page type adds its copy to the same table in both languages rather than writing a title in its route file.
 

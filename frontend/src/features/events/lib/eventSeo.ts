@@ -8,7 +8,7 @@ import { campusCenter } from "@/shared/campus/campusLocations";
 import { buildingResolver, registerBuildingTable } from "@/shared/lib/campusBuildings";
 import { controlBox } from "@/shared/config/controlBox";
 import { clubPagePath } from "@/shared/constants/routes";
-import { getSchoolCanonicalUrl } from "@/shared/lib/seo";
+import { buildRecordPageCopy, getSchoolCanonicalUrl, type RecordFacts } from "@/shared/lib/seo";
 import type { School } from "@/shared/api/schools.api";
 import type { Event } from "@/shared/types";
 
@@ -57,8 +57,8 @@ interface StructuredLocation {
   addressCountry: CampusAddress["addressCountry"];
 }
 
-/** The school an event's markup is for: its site, name and clock. */
-type StructuredDataSchool = Pick<School, "slug" | "name" | "timezone">;
+/** The school an event's markup is for: its site, name, language and clock. */
+type StructuredDataSchool = Pick<School, "slug" | "name" | "language" | "timezone">;
 
 function isHttpUrl(value: string | null | undefined): value is string {
   if (!value) return false;
@@ -84,14 +84,15 @@ export function isEventIndexable(event: Event): boolean {
   );
 }
 
-export function buildEventDescription(event: Event, schoolName: string): string {
-  const description = event.description?.replace(/\s+/g, " ").trim();
-  if (description) return description;
-
-  const details = [event.location, event.club]
-    .map((value) => value?.trim())
-    .filter((value): value is string => Boolean(value));
-  return `${event.title} at ${schoolName}${details.length > 0 ? `. ${details.join(" - ")}.` : "."} View dates, times, location, cost, and attendance details on Wat2Do.`;
+/** What an event's page copy is made of: its title, its place and host club, and its own description. */
+export function eventRecordFacts(event: Event): RecordFacts {
+  return {
+    name: event.title,
+    details: [event.location, event.club]
+      .map((value) => value?.trim())
+      .filter((value): value is string => Boolean(value)),
+    description: event.description,
+  };
 }
 
 /** A province or state's two-letter code and the country it is in, from its code or (in Canada) its name. */
@@ -257,7 +258,7 @@ export function buildEventStructuredData(
   const details = {
     "@type": "Event",
     name: event.title,
-    description: buildEventDescription(event, school.name),
+    description: buildRecordPageCopy("event", eventRecordFacts(event), school.slug, school).description,
     url: canonicalUrl,
     ...(isHttpUrl(event.source_image_url) ? { image: [event.source_image_url] } : {}),
     eventStatus: event.cancelled

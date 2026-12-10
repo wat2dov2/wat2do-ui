@@ -5162,6 +5162,8 @@ export interface components {
             semester_start?: string | null;
             /** Format: date */
             semester_end?: string | null;
+            /** @description Left out of the directory and out of search: its site answers noindex. */
+            hidden: boolean;
         };
         SchoolEventSeason: {
             id: string;

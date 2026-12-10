@@ -12,7 +12,7 @@ import { SignupPrompt } from "@/features/auth/components/SignupPrompt";
 import { useUserEmail } from "@/features/auth/hooks/useAuthState";
 import { useEventsStore } from "@/features/events/store/events.store";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
-import { getRouteDocumentTitle, ROUTES } from "@/shared/constants/routes";
+import { getRouteDocumentTitle, opensOnEveryHost, ROUTES } from "@/shared/constants/routes";
 import {
   DEFAULT_SCHOOL,
   type HostnameSchoolStatus,
@@ -103,7 +103,7 @@ export function AppShell({
     isError: isSchoolDirectoryError,
   } = useSchoolDirectory();
   const isAuthFlow = AUTH_FLOW_ROUTES.has(pathname);
-  const skipSchoolCheck = routeMatches(pathname, ROUTES.QR);
+  const skipSchoolCheck = opensOnEveryHost(pathname);
   const toasterRequested = useToasterRequested();
 
   // Taken from the request on the server rather than window.location in the browser,

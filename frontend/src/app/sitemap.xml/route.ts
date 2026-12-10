@@ -4,7 +4,7 @@ import { getSchoolBrowseSnapshot } from "@/features/events/api/eventFeed.server"
 import { isEventIndexable } from "@/features/events/lib/eventSeo";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { getPositionDirectorySnapshot } from "@/features/positions/api/positionDirectory.server";
-import { getRequestSchool, getSchoolDirectory, isBrandRequest } from "@/shared/api/schools.server";
+import { getRequestSchool, getSchoolDirectory, isBrandRequest, isListedSchool } from "@/shared/api/schools.server";
 import { clubPagePath, ROUTES } from "@/shared/constants/routes";
 import { getBrandCanonicalUrl, getSchoolCanonicalUrl } from "@/shared/lib/seo";
 import {
@@ -93,7 +93,10 @@ async function schoolSitemapEntries(school: string): Promise<SitemapEntry[]> {
  * On Wat2Do's own address (wat2do.io), the sitemap index of every live
  * school's site and of Wat2Do's own pages; on a school's site, its sitemap.
  * An index that cannot read the directory answers 503, so a crawler comes
- * back for the whole index instead of keeping an empty one.
+ * back for the whole index instead of keeping an empty one. A host with no
+ * live school (made up, or hidden like testu) has no sitemap; when the
+ * directory cannot be read, a school's site keeps its own, as its robots.txt
+ * keeps naming it.
  */
 export async function GET(): Promise<Response> {
   if (await isBrandRequest()) {
@@ -104,5 +107,11 @@ export async function GET(): Promise<Response> {
       return new Response("The sitemap index is unavailable right now.", { status: 503, headers: { "Retry-After": "3600" } });
     }
   }
-  return sitemapResponse(renderUrlset(await schoolSitemapEntries(await getRequestSchool())));
+  const school = await getRequestSchool();
+  const listed = await isListedSchool(school).catch((error: unknown) => {
+    console.error("Sitemap could not read the school directory:", error);
+    return true;
+  });
+  if (!listed) return new Response("Not found", { status: 404 });
+  return sitemapResponse(renderUrlset(await schoolSitemapEntries(school)));
 }

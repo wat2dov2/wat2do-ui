@@ -384,9 +384,23 @@ export function formatListUpdatedOn(
   }).format(updatedAtMs);
 }
 
-/** The fullest candidate within `maxCharacters`, else the shortest one. */
+/**
+ * The fullest candidate within `maxCharacters`, else the shortest one cut at
+ * its last word that fits, with an ellipsis: an event or club's own name can
+ * run past any limit.
+ */
 function firstThatFits(candidates: readonly string[], maxCharacters: number): string {
-  return candidates.find((candidate) => candidate.length <= maxCharacters) ?? candidates[candidates.length - 1];
+  const fitting = candidates.find((candidate) => candidate.length <= maxCharacters);
+  if (fitting) return fitting;
+  const cut = candidates[candidates.length - 1].slice(0, maxCharacters - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const words = lastSpace > maxCharacters / 2 ? cut.slice(0, lastSpace) : cut;
+  return `${words.replace(/[\s,.;:!?-]+$/u, "")}…`;
+}
+
+/** Search keeps a page of a hidden school (the agent tests' testu) out, whatever the page itself would say. */
+function indexOnSchoolSite(schoolRecord: Pick<School, "hidden"> | null, index = true): boolean {
+  return index && !schoolRecord?.hidden;
 }
 
 interface SchoolPageMetadataOptions {
@@ -419,8 +433,166 @@ export function buildSchoolPageMetadata({
     description: firstThatFits(copy.descriptions, descriptionMaxCharacters),
     canonicalUrl: getSchoolCanonicalUrl(school, SCHOOL_PAGE_PATHS[page]),
     image,
-    index,
+    index: indexOnSchoolSite(schoolRecord, index),
     language,
+  });
+}
+
+/** An event's own page or a club's, titled by its name on its school's site. */
+export type RecordPage = "event" | "club";
+
+/** What a record page's copy is made of. */
+export interface RecordFacts {
+  /** The event's title or the club's name. */
+  name: string;
+  /** An event's place and host club; a club's categories. */
+  details: string[];
+  /** The record's own words (an event's description), which go ahead of the copy's description. */
+  description?: string | null;
+}
+
+type RecordPageCopyBook = Record<
+  RecordPage,
+  (record: Pick<RecordFacts, "name" | "details">, schoolName: string) => SchoolPageCopy
+>;
+
+const EVENT_FACTS_EN = "Dates, times, place, cost and how to attend on Wat2Do.";
+const EVENT_FACTS_FR = "Dates, heures, lieu, prix et inscription sur Wat2Do.";
+const CLUB_OFFER_EN = "its upcoming events, open exec roles and where to follow it. Updated daily.";
+const CLUB_OFFER_FR = "ses prochains événements, ses postes ouverts et où le suivre. Mis à jour chaque jour.";
+
+/**
+ * What an event's or a club's page says in search results and shared links,
+ * in its school's language, fullest form first. A club's categories are
+ * English labels, so French copy leaves them out.
+ */
+const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
+  en: {
+    event: ({ name, details }, school) => ({
+      titles: [`${name} at ${school} | Wat2Do`, `${name} | Wat2Do`, name],
+      descriptions: [
+        ...(details.length > 0 ? [`${name} at ${school}: ${details.join(", ")}. ${EVENT_FACTS_EN}`] : []),
+        `${name} at ${school}. ${EVENT_FACTS_EN}`,
+        `${name}. ${EVENT_FACTS_EN}`,
+      ],
+    }),
+    club: ({ name, details }, school) => ({
+      titles: [
+        `${name} Events and Positions at ${school} | Wat2Do`,
+        `${name} at ${school} | Wat2Do`,
+        `${name} | Wat2Do`,
+        name,
+      ],
+      descriptions: [
+        ...(details.length > 0 ? [`${name} at ${school}, a student club in ${details.join(" and ")}: ${CLUB_OFFER_EN}`] : []),
+        `${name} at ${school}: ${CLUB_OFFER_EN}`,
+        `${name}: ${CLUB_OFFER_EN}`,
+      ],
+    }),
+  },
+  fr: {
+    event: ({ name, details }, school) => ({
+      titles: [`${name} ${frenchAt(school)} | Wat2Do`, `${name} | Wat2Do`, name],
+      descriptions: [
+        ...(details.length > 0 ? [`${name} ${frenchAt(school)} : ${details.join(", ")}. ${EVENT_FACTS_FR}`] : []),
+        `${name} ${frenchAt(school)}. ${EVENT_FACTS_FR}`,
+        `${name}. ${EVENT_FACTS_FR}`,
+      ],
+    }),
+    club: ({ name }, school) => ({
+      titles: [
+        `${name} : événements et postes ${frenchAt(school)} | Wat2Do`,
+        `${name} ${frenchAt(school)} | Wat2Do`,
+        `${name} | Wat2Do`,
+        name,
+      ],
+      descriptions: [
+        `${name} ${frenchAt(school)} : ${CLUB_OFFER_FR}`,
+        `${name} : ${CLUB_OFFER_FR}`,
+      ],
+    }),
+  },
+};
+
+/** Pictographs, the joiners and variation selectors that build them, and decorative glyphs. */
+const DECORATION = /\p{Extended_Pictographic}|\u200d|\ufe0e|\ufe0f|[✦✧✮☆❮❯˚]/gu;
+
+/**
+ * A record's name as a search result shows it: no emoji or decorative glyphs,
+ * no hashtag or handle sign before a word, and a plain dash for an em dash.
+ * A name that is only decoration stays as it is.
+ */
+function cleanRecordName(name: string): string {
+  const cleaned = name
+    .replace(DECORATION, " ")
+    .replace(/\u2014/g, "-")
+    .replace(/(^|\s)[#@]+(?=\S)/gu, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[\s,.;:!?|-]+|[\s,;:|-]+$/gu, "");
+  return cleaned || name.trim();
+}
+
+/** What a record page's title and description say, in its school's language and within the limits. */
+export interface RecordPageCopy {
+  title: string;
+  description: string;
+}
+
+/**
+ * `page`'s title and description for `record` on `school`'s site, in the
+ * school's language (its slug stands in for a name the directory cannot
+ * give). The record's own words, when it has any, are its description.
+ */
+export function buildRecordPageCopy(
+  page: RecordPage,
+  record: RecordFacts,
+  school: string,
+  schoolRecord: Pick<School, "name" | "language"> | null,
+): RecordPageCopy {
+  const copy = RECORD_PAGE_COPY[schoolRecord?.language ?? "en"][page](
+    { name: cleanRecordName(record.name), details: record.details },
+    schoolRecord?.name ?? school,
+  );
+  const { titleMaxCharacters, descriptionMaxCharacters } = controlBox.socialPreviews;
+  return {
+    title: firstThatFits(copy.titles, titleMaxCharacters),
+    description:
+      record.description?.replace(/\s+/g, " ").trim() ||
+      firstThatFits(copy.descriptions, descriptionMaxCharacters),
+  };
+}
+
+interface RecordPageMetadataOptions {
+  page: RecordPage;
+  record: RecordFacts;
+  /** The record's school. */
+  school: string;
+  /** Its record, or null when the school cannot be read. */
+  schoolRecord: School | null;
+  path: string;
+  image: SeoImage;
+  index: boolean;
+}
+
+/** An event's or a club's page metadata, in its school's language, on its school's own host. */
+export function buildRecordPageMetadata({
+  page,
+  record,
+  school,
+  schoolRecord,
+  path,
+  image,
+  index,
+}: RecordPageMetadataOptions): Metadata {
+  const { title, description } = buildRecordPageCopy(page, record, school, schoolRecord);
+  return buildPublicPageMetadata({
+    title,
+    description,
+    canonicalUrl: getSchoolCanonicalUrl(school, path),
+    image,
+    index: indexOnSchoolSite(schoolRecord, index),
+    language: schoolRecord?.language ?? "en",
   });
 }
 
