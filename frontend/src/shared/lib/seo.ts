@@ -305,6 +305,85 @@ const SCHOOL_PAGE_COPY: Record<SeoLanguage, SchoolPageCopyBook> = {
   }),
 };
 
+/** The list pages, whose intro names the school in one H1 and sums the list up in one lead sentence. */
+export type SchoolListPage = Extract<SchoolPage, "events" | "clubs" | "positions">;
+
+/** Where a lead sentence says when its list was last updated. */
+const UPDATED_ON = "{updatedOn}";
+
+type SchoolListIntroCopyBook = (schoolName: string) => Record<SchoolListPage, { heading: string; lead: string }>;
+
+/**
+ * Each list page's H1 and lead sentence, in the school's language like its
+ * title, so the first words a crawler or AI reader meets after the H1 say what
+ * the page holds, where, and as of when. The lead names no count: the count
+ * line under it follows the reader's filters.
+ */
+const SCHOOL_LIST_INTRO_COPY: Record<SeoLanguage, SchoolListIntroCopyBook> = {
+  en: (name) => ({
+    events: {
+      heading: `${name} events`,
+      lead: `Club events, free food, parties, workshops and career nights at ${name}, updated ${UPDATED_ON}.`,
+    },
+    clubs: {
+      heading: `${name} clubs`,
+      lead: `Every club at ${name}, with its upcoming events, open roles and Instagram account, updated ${UPDATED_ON}.`,
+    },
+    positions: {
+      heading: `${name} club positions`,
+      lead: `Open exec, committee and volunteer roles in clubs at ${name}, updated ${UPDATED_ON}.`,
+    },
+  }),
+  fr: (name) => ({
+    events: {
+      heading: `Événements ${frenchOf(name)}`,
+      lead: `Les événements des clubs ${frenchOf(name)} au même endroit : bouffe gratuite, partys, ateliers et réseautage, mis à jour le ${UPDATED_ON}.`,
+    },
+    clubs: {
+      heading: `Clubs ${frenchOf(name)}`,
+      lead: `Tous les clubs ${frenchOf(name)}, avec leurs événements, leurs postes ouverts et leur compte Instagram, mis à jour le ${UPDATED_ON}.`,
+    },
+    positions: {
+      heading: `Postes dans les clubs ${frenchOf(name)}`,
+      lead: `Les postes ouverts dans les clubs ${frenchOf(name)} : exécutif, comités et bénévolat, mis à jour le ${UPDATED_ON}.`,
+    },
+  }),
+};
+
+/** A list page's intro: its H1, and its lead sentence split around the day the list was updated. */
+export interface SchoolListIntro {
+  heading: string;
+  leadBefore: string;
+  leadAfter: string;
+}
+
+/** `page`'s intro on `school`'s site, in the school's language (its slug stands in for a name the directory cannot give). */
+export function buildSchoolListIntro(
+  page: SchoolListPage,
+  school: string,
+  schoolRecord: Pick<SchoolSummary, "name" | "language"> | null,
+): SchoolListIntro {
+  const { heading, lead } = SCHOOL_LIST_INTRO_COPY[schoolRecord?.language ?? "en"](schoolRecord?.name ?? school)[page];
+  const [leadBefore = "", leadAfter = ""] = lead.split(UPDATED_ON);
+  return { heading, leadBefore, leadAfter };
+}
+
+/**
+ * The day a list was updated, as its lead sentence says it ("December 9", "9
+ * décembre"): a full month name, since an abbreviated French one ends in a
+ * period that would close the sentence twice.
+ */
+export function formatListUpdatedOn(
+  updatedAtMs: number,
+  schoolRecord: Pick<SchoolSummary, "language" | "timezone"> | null,
+): string {
+  return new Intl.DateTimeFormat(schoolRecord?.language === "fr" ? "fr-CA" : "en-CA", {
+    month: "long",
+    day: "numeric",
+    timeZone: schoolRecord?.timezone ?? "UTC",
+  }).format(updatedAtMs);
+}
+
 /** The fullest candidate within `maxCharacters`, else the shortest one. */
 function firstThatFits(candidates: readonly string[], maxCharacters: number): string {
   return candidates.find((candidate) => candidate.length <= maxCharacters) ?? candidates[candidates.length - 1];

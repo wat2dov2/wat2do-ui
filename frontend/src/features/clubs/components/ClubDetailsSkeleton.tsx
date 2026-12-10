@@ -42,6 +42,7 @@ export function ClubDetailsSkeleton() {
       <Stack gap={6} aria-busy="true">
         <PageHeader
           back={back}
+          placeholder
           title={
             <ClubHeaderTitle aria-hidden="true" logo={<Skeleton className="size-12 shrink-0 rounded-full" />}>
               <span className="w-64 max-w-full"><SkeletonLine /></span>

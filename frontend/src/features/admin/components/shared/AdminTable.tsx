@@ -38,7 +38,7 @@ export function AdminTable({ children, count, label, headers, className, paginat
     <Stack gap={3} data-slot="admin-table">
       <Stack direction="horizontal" align="center" justify="between" gap={3} data-slot="admin-table-header">
         <Stack grow className="min-w-0">
-          <PageCountHeading level={2} count={isLoading ? null : count} label={label} />
+          <PageCountHeading as="h2" count={isLoading ? null : count} label={label} />
         </Stack>
         {!isLoading && pagination && pagination.totalPages > 1 ? (
           <Stack className="shrink-0">

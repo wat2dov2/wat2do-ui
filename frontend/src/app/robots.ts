@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getRequestSchool, isListedSchool } from "@/shared/api/schools.server";
+import { getRequestSchool, isBrandRequest, isListedSchool } from "@/shared/api/schools.server";
 
-import { getSchoolCanonicalUrl } from "@/shared/lib/seo";
+import { getBrandCanonicalUrl, getSchoolCanonicalUrl } from "@/shared/lib/seo";
+import { SITEMAP_PATH } from "@/shared/lib/sitemaps";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,9 @@ export const dynamic = "force-dynamic";
  * disallowed here, where a crawler could never read that. A host with no live
  * school (made up, or hidden like testu) asks crawlers to stay out entirely;
  * when the directory cannot be read the host keeps its usual rules, since a
- * crawler may hold on to a robots.txt for a day.
+ * crawler may hold on to a robots.txt for a day. Wat2Do's own address
+ * (wat2do.io) names the sitemap index of every school's site; a school's site
+ * names its own sitemap.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const school = await getRequestSchool();
@@ -36,6 +39,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/invite/",
       ],
     },
-    sitemap: getSchoolCanonicalUrl(school, "/sitemap.xml"),
+    sitemap: await isBrandRequest() ? getBrandCanonicalUrl(SITEMAP_PATH) : getSchoolCanonicalUrl(school, SITEMAP_PATH),
   };
 }

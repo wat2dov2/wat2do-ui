@@ -119,6 +119,15 @@ export function isSchoolSiteHostname(hostname: string): boolean {
 }
 
 /**
+ * Whether `hostname` is Wat2Do's own address (wat2do.io, www.wat2do.io or the
+ * local wat2do.localhost) rather than one school's site. It serves the default
+ * school's pages too, but the campus hub and the sitemap index only there.
+ */
+export function isBrandHostname(hostname: string): boolean {
+  return isSchoolSiteHostname(hostname) && parseSchoolCandidateFromHostname(hostname) === null;
+}
+
+/**
  * Where a page of `school`'s site is linked from `currentSchool`'s: the bare
  * path on the same site, the full address on another school's.
  */

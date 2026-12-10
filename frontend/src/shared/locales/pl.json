@@ -503,6 +503,10 @@
         "tooLong": "Użyj maksymalnie {{maximum}} znaków.",
         "messageTooLong": "Twoje zgłoszenie jest za długie. Skróć odpowiedzi."
       }
+    },
+    "schools": {
+      "title": "Wszystkie kampusy na Wat2Do",
+      "description": "Wydarzenia klubów, darmowe jedzenie, imprezy i otwarte role w klubach na uczelniach w Kanadzie i USA. Wybierz swój kampus i zobacz, co się dzieje."
     }
   },
   "landing": {
@@ -632,7 +636,9 @@
     "dataPolicy": "Polityka danych",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Stworzone przez studentów, dla studentów.",
-    "social": "Media społecznościowe"
+    "social": "Media społecznościowe",
+    "campuses": "Kampusy",
+    "allCampuses": "Wszystkie kampusy"
   },
   "notFound": {
     "title": "Ta strona nie istnieje.",

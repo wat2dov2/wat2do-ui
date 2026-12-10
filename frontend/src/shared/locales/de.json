@@ -491,6 +491,10 @@
         "tooLong": "Verwende höchstens {{maximum}} Zeichen.",
         "messageTooLong": "Dein Vorschlag ist zu lang. Bitte kürze deine Antworten."
       }
+    },
+    "schools": {
+      "title": "Alle Campusse auf Wat2Do",
+      "description": "Club-Events, kostenloses Essen, Partys und offene Club-Posten an Hochschulen in Kanada und den USA. Wähle deinen Campus und sieh, was los ist."
     }
   },
   "landing": {
@@ -606,7 +610,9 @@
     "dataPolicy": "Datenrichtlinie",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Von Studierenden, für Studierende.",
-    "social": "Social Media"
+    "social": "Social Media",
+    "campuses": "Campusse",
+    "allCampuses": "Alle Campusse"
   },
   "notFound": {
     "title": "Diese Seite existiert nicht.",

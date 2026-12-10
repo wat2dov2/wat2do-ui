@@ -242,6 +242,21 @@ CloudFront keeps one copy of each page for every user agent, so this held for Go
 - `robots.txt` no longer disallows `/login`, `/onboarding` or `/profile`, whose own `noindex` crawlers must be able to read.
 - A host whose school the directory does not list (an unknown subdomain, or a hidden school such as `testu`) disallows everything and names no sitemap.
 
+### Implementation update: December 9, 2026 (campus hub and list headings)
+
+No page linked one school's site to another's, and `wat2do.io/sitemap.xml` was only Waterloo's sitemap, so a crawler that found one campus had no path to the other 36.
+The event feed, club and positions pages' only H1 was a count ("195 upcoming events"), and their loading state, which streams ahead of the page, carried a second one.
+
+- `https://wat2do.io/schools` (`frontend/src/app/schools/page.tsx`) lists every live school by province or state, each linking `https://<slug>.wat2do.io/events` by that page's own heading ("University of Waterloo events", "Événements de l'Université de Montréal"); the directory already leaves hidden schools such as `testu` out.
+- A school's site sends its `/schools` to the hub with a 308 (`frontend/src/proxy.ts`).
+- Every page's footer has a Campuses column: the hub and the four nearest campuses by distance between campus centres (`nearbySchools` in `frontend/src/shared/campus/campusLocations.ts`), as absolute links.
+  The event feed has no footer, by design.
+- On wat2do.io, `/sitemap.xml` is a sitemap index of `/brand-sitemap.xml` (the hub, about, promote, support-local and the legal pages) and every live school's sitemap, and `robots.txt` names it; a school's host serves its own sitemap as before (`frontend/src/app/sitemap.xml/route.ts`).
+- The events, clubs and positions pages open with an H1 naming the school ("University of Waterloo clubs") and a lead sentence that names it again and says when the list was updated, in a `<time datetime>` (`buildSchoolListIntro` in `frontend/src/shared/lib/seo.ts`, in the school's language).
+  They scroll away above the sticky bar of count, search and filters, whose count is now a plain line.
+- Loading states render their title as a hidden stand-in, never an H1 (`PageHeader` `placeholder`), so each page's HTML holds exactly one.
+- `scripts/seo-check.mjs` checks these rules and the playbook's others over plain HTTP, as three crawlers, a second apart; `scripts/smoke-subdomains.sh` runs it on uwaterloo, udem and ubc after every deploy and fails the deploy on the rules already shipped.
+
 ## ROI scoring heuristic
 
 Score every SEO proposal before it enters the committed backlog.

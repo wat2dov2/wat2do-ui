@@ -18,18 +18,21 @@ const PLACEHOLDER_COUNT = 100;
 interface PageCountHeadingProps {
   count: number | null;
   label: string;
-  level?: 1 | 2;
+  /**
+   * A list page's count is a line under the page's title, which names the
+   * school; a table's count is that table's heading.
+   */
+  as?: "p" | "h2";
   /** Reuse the feed's existing live clock for its arrival-age label. */
   currentTimeMs?: number | null;
   latest?: { item: ApiLatestAddedItem; onSelect: () => void } | null;
 }
 
-export function PageCountHeading({ count, label, latest, currentTimeMs, level = 1 }: PageCountHeadingProps) {
+export function PageCountHeading({ count, label, latest, currentTimeMs, as: Heading = "p" }: PageCountHeadingProps) {
   const { t, i18n } = useTranslation();
-  const Heading = level === 1 ? "h1" : "h2";
   return (
     <Stack gap={1} className="sm:gap-2">
-    <Heading data-skeleton-key="count-heading" aria-busy={count === null} aria-label={count === null ? label : `${count.toLocaleString(i18n.language)} ${label}`} className="inline-flex items-baseline gap-2 text-left text-2xl font-bold text-foreground sm:text-3xl">
+    <Heading data-skeleton-key="count-heading" aria-busy={count === null} className="inline-flex items-baseline gap-2 text-left text-2xl font-bold text-foreground sm:text-3xl">
       {/* Tabular digits keep the label still as the count changes. The placeholder is an invisible
           count, so it takes the real count's box; the bar covers the digits' cap height. */}
       {/* Plain text: an animated counter (number-flow) registered CSS properties on the
@@ -40,6 +43,8 @@ export function PageCountHeading({ count, label, latest, currentTimeMs, level = 
           <Skeleton className="absolute inset-x-0 h-[1cap]" />
         </span>
       ) : <span className={cn("tabular-nums", KEPT_FILTERS_PENDING_HIDDEN)}>{count.toLocaleString(i18n.language)}</span>}
+      {/* Flex lays out no white space between items, so the gap shows the space and the text keeps it ("76 upcoming events"). */}
+      {" "}
       <span data-skeleton-key="count-label">{label}</span>
     </Heading>
     {latest !== undefined && (count === null || latest) ? (

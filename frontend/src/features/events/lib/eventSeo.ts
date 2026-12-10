@@ -4,6 +4,7 @@ import { projectToWorld } from "@/features/events/lib/campusWorldGeometry";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { buildingTable } from "@/shared/campus/buildingTables.server";
 import { campusAddress, type CampusAddress } from "@/shared/campus/campusAddresses";
+import { campusCenter } from "@/shared/campus/campusLocations";
 import { buildingResolver, registerBuildingTable } from "@/shared/lib/campusBuildings";
 import { controlBox } from "@/shared/config/controlBox";
 import { clubPagePath } from "@/shared/constants/routes";
@@ -151,7 +152,7 @@ function parseStructuredLocation(location: string): StructuredLocation | null {
  * an off-campus venue the text ties to the school stays off campus.
  */
 function isOnCampus(event: Event, venues: readonly string[], school: StructuredDataSchool): boolean {
-  const center = (controlBox.eventDiscovery.views.map_campus_centers as Record<string, readonly number[] | undefined>)[school.slug];
+  const center = campusCenter(school.slug);
   if (event.map_coordinates && center) {
     const [longitude, latitude] = event.map_coordinates;
     const metresAway = Math.hypot(...projectToWorld(latitude, longitude, [center[1], center[0]]));

@@ -497,6 +497,10 @@
         "tooLong": "Use no máximo {{maximum}} caracteres.",
         "messageTooLong": "Sua indicação está muito longa. Encurte suas respostas."
       }
+    },
+    "schools": {
+      "title": "Todos os campi no Wat2Do",
+      "description": "Eventos de clubes, comida grátis, festas e vagas abertas em clubes de universidades do Canadá e dos EUA. Escolha o seu campus para ver o que está rolando."
     }
   },
   "landing": {
@@ -619,7 +623,9 @@
     "dataPolicy": "Política de dados",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Feito por estudantes, para estudantes.",
-    "social": "Redes sociais"
+    "social": "Redes sociais",
+    "campuses": "Campi",
+    "allCampuses": "Todos os campi"
   },
   "notFound": {
     "title": "Esta página não existe.",

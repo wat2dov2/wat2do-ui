@@ -58,6 +58,8 @@ export function usePositionsPage({
     positions,
     total,
     latestAddedPosition: query.data?.latest_added_position ?? null,
+    /** When the school's positions were read. */
+    updatedAtMs: query.data?.generated_at ?? null,
     searchLatest: () => {
       const latest = query.data?.latest_added_position;
       if (!latest) return;

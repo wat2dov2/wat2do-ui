@@ -7,10 +7,16 @@ import { useTranslation } from "react-i18next";
 import { useRequestSchool } from "@/app/client-providers";
 import { SUBMISSION_FORMS } from "@/app/TopNav";
 import { EventPixelMosaic } from "@/features/landing/components/EventPixelMosaic";
+import { nearbySchools } from "@/shared/campus/campusLocations";
 import { EXTERNAL_LINKS, schoolInstagramHandle, schoolInstagramUrl } from "@/shared/constants/links";
 import { ROUTES } from "@/shared/constants/routes";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Container, PageBleed, Stack } from "@/shared/layout";
+import { getBrandCanonicalUrl, getSchoolCanonicalUrl } from "@/shared/lib/seo";
 import { Link } from "@/shared/ui/link";
+
+/** How many nearby campuses the footer links, after the hub of every campus. */
+const NEARBY_CAMPUS_LINKS = 4;
 
 const FOOTER_LINK_GROUPS = [
   {
@@ -33,17 +39,47 @@ const FOOTER_LINK_GROUPS = [
   },
 ] as const;
 
+interface FooterLinkGroupProps {
+  id: string;
+  title: string;
+  links: readonly { label: string; href: string }[];
+}
+
+function FooterLinkGroup({ id, title, links }: FooterLinkGroupProps) {
+  return (
+    <nav aria-labelledby={id}>
+      <Stack gap={4}>
+        <p id={id} className="text-sm font-semibold text-foreground">
+          {title}
+        </p>
+        <Stack as="ul" gap={3}>
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link variant="subtle" href={link.href}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </Stack>
+      </Stack>
+    </nav>
+  );
+}
+
 /**
  * The close to every scrolling page, edge to edge and always dark, over the
  * landing page's mosaic of scraped posters: the goose beside this school's
  * Instagram handle with its social links beneath, the link columns on the
  * right, and the tagline and fine print below one rule. The events page has
  * none (Tony 12-07): its list keeps loading as you scroll.
+ * The Campuses column links the hub of every campus and the campuses nearest
+ * this one, so a crawler that reaches one school's site finds every other.
  */
 export function SiteFooter() {
   const pathname = usePathname();
   const { t } = useTranslation();
   const school = useRequestSchool();
+  const { schools } = useSchoolDirectory();
   const handle = schoolInstagramHandle(school);
   const instagramHref = schoolInstagramUrl(school);
   const socials = [
@@ -53,6 +89,25 @@ export function SiteFooter() {
 
   if (pathname === ROUTES.EVENTS) return null;
 
+  const linkGroups = [
+    ...FOOTER_LINK_GROUPS.map((group) => ({
+      id: `footer-${group.labelKey}`,
+      title: t(group.labelKey),
+      links: group.links.map((link) => ({ label: t(link.labelKey), href: link.href })),
+    })),
+    {
+      id: "footer-campuses",
+      title: t("footer.campuses"),
+      links: [
+        { label: t("footer.allCampuses"), href: getBrandCanonicalUrl(ROUTES.SCHOOLS) },
+        ...nearbySchools(school, schools, NEARBY_CAMPUS_LINKS).map((nearby) => ({
+          label: nearby.name,
+          href: getSchoolCanonicalUrl(nearby.slug, ROUTES.EVENTS),
+        })),
+      ],
+    },
+  ];
+
   return (
     // `dark` gives the footer the dark theme's tokens whatever the page's theme.
     <footer data-slot="site-footer" className="dark mt-16 sm:mt-24">
@@ -61,7 +116,8 @@ export function SiteFooter() {
         {/* The mosaic rises out of the band from the top, so its links sit on a calm surface. */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-b from-surface via-surface/70 to-surface/30" />
         <Container size="lg" className="relative px-2 sm:px-4">
-          <div className="grid gap-12 py-12 sm:py-16 md:grid-cols-[minmax(0,1fr)_auto] md:gap-24">
+          {/* The handle sits beside the three link columns only once both fit; until then it leads above them. */}
+          <div className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-24">
             <Stack gap={4}>
               <Stack direction="horizontal" gap={2} align="center">
                 <Image
@@ -92,24 +148,9 @@ export function SiteFooter() {
               </nav>
             </Stack>
 
-            <div className="grid grid-cols-2 gap-x-16 gap-y-10 sm:gap-x-24">
-              {FOOTER_LINK_GROUPS.map((group) => (
-                <nav key={group.labelKey} aria-labelledby={`footer-${group.labelKey}`}>
-                  <Stack gap={4}>
-                    <p id={`footer-${group.labelKey}`} className="text-sm font-semibold text-foreground">
-                      {t(group.labelKey)}
-                    </p>
-                    <Stack as="ul" gap={3}>
-                      {group.links.map((link) => (
-                        <li key={link.href}>
-                          <Link variant="subtle" href={link.href}>
-                            {t(link.labelKey)}
-                          </Link>
-                        </li>
-                      ))}
-                    </Stack>
-                  </Stack>
-                </nav>
+            <div className="grid grid-cols-2 gap-x-16 gap-y-10 sm:grid-cols-3 xl:gap-x-24">
+              {linkGroups.map((group) => (
+                <FooterLinkGroup key={group.id} {...group} />
               ))}
             </div>
           </div>

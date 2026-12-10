@@ -20,6 +20,8 @@ const SCHOOL = {
   slug: "uwaterloo", timezone: "America/Toronto", name: "University of Waterloo", primary_color: "#6b238e",
   secondary_color: "#ffd54f", email_domains: ["uwaterloo.ca"], language: "en", faculties: ["Engineering"], event_seasons: [],
 };
+// Waterloo's nearest campus, so its footer links it.
+const NEARBY_SCHOOL = { ...SCHOOL, slug: "wlu", name: "Wilfrid Laurier University", email_domains: ["mylaurier.ca"] };
 const startsAt = new Date(Date.now() + 2 * 86_400_000).toISOString();
 const EVENT = {
   id: 1, title: "Board Game Social", description: "Pizza and board games in the Comfy Lounge.", location: "MC Comfy Lounge",
@@ -56,7 +58,7 @@ async function installMocks(page: Page, next: NextFixture) {
     // The page's own records arrive well after the layout's, as they can from the real API, so a
     // page that streamed its metadata would already have closed its head without them.
     if (PAGE_DATA.test(path)) await new Promise(resolve => setTimeout(resolve, 500));
-    if (path === "/schools") return json([SCHOOL]);
+    if (path === "/schools") return json([SCHOOL, NEARBY_SCHOOL]);
     if (path === "/schools/uwaterloo") return json(SCHOOL);
     if (path === "/site-banner") return json(null);
     if (path === "/events") return json(paginated([EVENT]));
@@ -122,3 +124,74 @@ test("an event or club opened on another school's site moves there for good", as
     expect(response.headers().location, path).toBe(`https://uwaterloo.wat2do.io${path}`);
   }
 });
+
+/** The text of every h1 in the HTML, tags stripped. */
+function headings(html: string): string[] {
+  return [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map(match => match[1].replace(/<[^>]+>/g, ""));
+}
+
+test("each list page has one h1 naming its school, then a dated lead naming it again", async ({ page, next, request, _nextWorker }) => {
+  await installMocks(page, next);
+  for (const [path, heading] of [
+    ["/events", "University of Waterloo events"],
+    ["/clubs", "University of Waterloo clubs"],
+    ["/positions", "University of Waterloo club positions"],
+  ]) {
+    const html = await (await fetchServerHtml(request, _nextWorker.proxyPort, path)).text();
+    expect(headings(html), path).toEqual([heading]);
+    const afterHeading = html.slice(html.indexOf("</h1>"));
+    expect(afterHeading.replace(/<[^>]+>/g, "").slice(0, 200), path).toMatch(/at University of Waterloo.*, updated /);
+    expect(afterHeading.slice(0, 2000), path).toMatch(/<time dateTime="\d{4}-\d{2}-\d{2}T[^"]+"[^>]*>[A-Z][a-z]+ \d{1,2}<\/time>/i);
+  }
+  // An event's or club's loading state streams ahead of the page with no heading of its own.
+  for (const path of ["/events/1", "/clubs/1"]) {
+    expect(headings(await (await fetchServerHtml(request, _nextWorker.proxyPort, path)).text()), path).toHaveLength(1);
+  }
+});
+
+test("every school page's footer links the campus hub and the nearest campuses", async ({ page, next, request, _nextWorker }) => {
+  await installMocks(page, next);
+  const html = await (await fetchServerHtml(request, _nextWorker.proxyPort, "/clubs")).text();
+  expect(html).toContain('href="https://wat2do.io/schools"');
+  expect(html).toContain('href="https://wlu.wat2do.io/events"');
+});
+
+test("the campus hub lists every school on wat2do.io, and a school's site sends its /schools there", async ({ page, next, request, _nextWorker }) => {
+  await installMocks(page, next);
+  const hub = await fetchServerHtml(request, _nextWorker.proxyPort, "/schools", { host: "wat2do.io" });
+  expect(hub.status()).toBe(200);
+  const html = await hub.text();
+  expect(html).toContain('<link rel="canonical" href="https://wat2do.io/schools"/>');
+  expect(headings(html)).toEqual(["Every campus on Wat2Do"]);
+  expect(html).toContain('href="https://uwaterloo.wat2do.io/events">University of Waterloo events</a>');
+  expect(html).toContain('href="https://wlu.wat2do.io/events">Wilfrid Laurier University events</a>');
+
+  const moved = await fetchServerHtml(request, _nextWorker.proxyPort, "/schools", { host: "uwaterloo.wat2do.io" });
+  expect(moved.status()).toBe(308);
+  expect(moved.headers().location).toBe("https://wat2do.io/schools");
+});
+
+test("wat2do.io's robots.txt and sitemap.xml lead to every school's sitemap; a school's own lead to its pages", async ({ page, next, request, _nextWorker }) => {
+  await installMocks(page, next);
+  const fetchText = async (path: string, host: string) => {
+    const response = await fetchServerHtml(request, _nextWorker.proxyPort, path, { host });
+    expect(response.status(), `${host}${path}`).toBe(200);
+    return response.text();
+  };
+  expect(await fetchText("/robots.txt", "wat2do.io")).toContain("Sitemap: https://wat2do.io/sitemap.xml");
+  const index = await fetchText("/sitemap.xml", "wat2do.io");
+  expect([...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])).toEqual([
+    "https://wat2do.io/brand-sitemap.xml",
+    "https://uwaterloo.wat2do.io/sitemap.xml",
+    "https://wlu.wat2do.io/sitemap.xml",
+  ]);
+  expect(await fetchText("/brand-sitemap.xml", "wat2do.io")).toContain("<loc>https://wat2do.io/schools</loc>");
+
+  expect(await fetchText("/robots.txt", "uwaterloo.wat2do.io")).toContain("Sitemap: https://uwaterloo.wat2do.io/sitemap.xml");
+  const schoolSitemap = await fetchText("/sitemap.xml", "uwaterloo.wat2do.io");
+  expect(schoolSitemap).toContain("<urlset");
+  expect(schoolSitemap).toContain("<loc>https://uwaterloo.wat2do.io/events/1</loc>");
+  const noBrandSitemap = await fetchServerHtml(request, _nextWorker.proxyPort, "/brand-sitemap.xml", { host: "uwaterloo.wat2do.io" });
+  expect(noBrandSitemap.status()).toBe(404);
+});
+

@@ -736,7 +736,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
 
       gates.data.open();
       await expect(page.locator("main [data-event-card]")).toHaveCount(7);
-      await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveAttribute("aria-label", /^7 /);
+      await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveText(/^7 /);
     });
 
     test("events list keeps its first screen in place when the complete feed fails, and offers to try again", async ({ page, next }) => {
@@ -776,7 +776,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await notice.getByRole("button").click();
       await expect(page.locator("main [data-event-card]")).toHaveCount(7);
       await expect(notice).toHaveCount(0);
-      await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveAttribute("aria-label", /^7 /);
+      await expect(page.locator("[data-skeleton-key=count-heading]")).toHaveText(/^7 /);
     });
 
     test("an in-app navigation keeps its layout when the next page replaces its loading state", async ({ page, next }) => {

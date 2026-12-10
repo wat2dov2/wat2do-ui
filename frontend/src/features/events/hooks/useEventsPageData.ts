@@ -196,6 +196,8 @@ export function useEventsPageData({
     eventStats,
     goingEventsReady,
     latestAddedEvent,
+    /** When the school's feed was read: the complete feed's snapshot, else the server's first screen. */
+    updatedAtMs: feed?.generated_at ?? serverFirstScreen?.listedAtMs ?? null,
     filters,
     /** Null while the reader's results wait for the complete feed. */
     listing,

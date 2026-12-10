@@ -485,6 +485,10 @@
         "tooLong": "{{maximum}}자 이내로 입력해 주세요.",
         "messageTooLong": "추천 내용이 너무 깁니다. 답변을 줄여 주세요."
       }
+    },
+    "schools": {
+      "title": "Wat2Do의 모든 캠퍼스",
+      "description": "캐나다와 미국 대학의 동아리 행사, 무료 음식, 파티, 동아리 모집 포지션. 캠퍼스를 골라 무슨 일이 있는지 확인하세요."
     }
   },
   "landing": {
@@ -593,7 +597,9 @@
     "dataPolicy": "데이터 정책",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "학생이 만들고, 학생을 위해.",
-    "social": "소셜"
+    "social": "소셜",
+    "campuses": "캠퍼스",
+    "allCampuses": "모든 캠퍼스"
   },
   "notFound": {
     "title": "존재하지 않는 페이지입니다.",

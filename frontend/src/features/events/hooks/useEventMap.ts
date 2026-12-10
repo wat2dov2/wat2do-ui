@@ -1,8 +1,8 @@
 import { useMemo } from "react";
-import { controlBox } from "@/shared/config/controlBox";
+import { campusCenter, type CampusCenter } from "@/shared/campus/campusLocations";
 import type { Event } from "@/shared/types";
 
-export type MapCoordinates = [longitude: number, latitude: number];
+export type MapCoordinates = CampusCenter;
 
 export interface EventMapVenue {
   coordinates: MapCoordinates;
@@ -11,9 +11,7 @@ export interface EventMapVenue {
 
 /** Group events by the coordinates the feed stores with each one; the original location is display text. */
 export function useEventMap(events: Event[], schoolSlug: string) {
-  // Every campus center is fixed in the event discovery control box.
-  const configured = (controlBox.eventDiscovery.views.map_campus_centers as Record<string, number[] | undefined>)[schoolSlug];
-  const center: MapCoordinates | undefined = configured && [configured[0], configured[1]];
+  const center = campusCenter(schoolSlug) ?? undefined;
   const venues = useMemo(() => {
     const byCoordinates = new Map<string, EventMapVenue>();
     for (const event of events) {

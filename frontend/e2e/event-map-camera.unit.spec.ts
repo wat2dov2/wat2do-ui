@@ -242,7 +242,7 @@ test("map pins each event at the coordinates stored with it in the feed", () => 
   const exports = {} as { useEventMap: (events: Event[], school: string) => { venues: { coordinates: number[]; events: unknown[] }[]; center?: number[] } };
   runInNewContext(source, { exports, require: (id: string) => {
     if (id === "react") return { useMemo: (fn: () => unknown) => fn() };
-    if (id.endsWith("controlBox")) return { controlBox: { eventDiscovery: { views: { map_campus_centers: { uwaterloo: [5, 6] } } } } };
+    if (id === "@/shared/campus/campusLocations") return { campusCenter: (school: string) => (school === "uwaterloo" ? [5, 6] : null) };
     throw new Error(`The map must not load anything else: ${id}`);
   } });
   const { venues, center } = exports.useEventMap([listing, second, sameBuilding, online, unlocated], "uwaterloo");

@@ -45,6 +45,7 @@ const schoolPhotos = [
 export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean }) {
   const { t } = useTranslation();
   const school = useRequestSchool();
+  const Title = isLoading ? "p" : "h1";
   const photos = useMemo(() => [
     ...schoolPhotos.filter(photo => photo.schoolSlug === school),
     ...schoolPhotos.filter(photo => photo.schoolSlug !== school),
@@ -120,9 +121,10 @@ export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean
             )}
           />
           <BadgeMask variant="bottom-left" cutout containerRef={registerCorner("bottom-left")}>
-            <h1 className="min-w-0 break-words px-3 py-2 font-sans text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
+            {/* The loading state streams ahead of the page, so its copy of the title is no heading: the page has one h1. */}
+            <Title aria-hidden={isLoading || undefined} className="min-w-0 break-words px-3 py-2 font-sans text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
               {t("contact.hero.line1")} {t("contact.hero.line2")}
-            </h1>
+            </Title>
           </BadgeMask>
         </div>
         <Stack direction="horizontal" align="center" justify="between" gap={3}>

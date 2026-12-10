@@ -21,6 +21,8 @@ export const ROUTES = {
   ONBOARDING: "/onboarding",
   ONBOARDING_DEMO: "/onboarding-demo",
   ABOUT: "/about",
+  /** Every campus's site, on Wat2Do's own address (wat2do.io). */
+  SCHOOLS: "/schools",
   SUPPORT_LOCAL: "/support-local",
   CLUBS: "/clubs",
   POSITIONS: "/positions",

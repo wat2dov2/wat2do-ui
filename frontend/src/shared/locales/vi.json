@@ -485,6 +485,10 @@
         "tooLong": "Sử dụng tối đa {{maximum}} ký tự.",
         "messageTooLong": "Đề cử của bạn quá dài. Vui lòng rút ngắn các câu trả lời."
       }
+    },
+    "schools": {
+      "title": "Tất cả khuôn viên trên Wat2Do",
+      "description": "Sự kiện câu lạc bộ, đồ ăn miễn phí, tiệc tùng và vị trí đang tuyển trong các câu lạc bộ ở các trường đại học tại Canada và Mỹ. Chọn trường của bạn để xem có gì đang diễn ra."
     }
   },
   "landing": {
@@ -593,7 +597,9 @@
     "dataPolicy": "Chính sách dữ liệu",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Do sinh viên làm, dành cho sinh viên.",
-    "social": "Mạng xã hội"
+    "social": "Mạng xã hội",
+    "campuses": "Khuôn viên",
+    "allCampuses": "Tất cả khuôn viên"
   },
   "notFound": {
     "title": "Trang này không tồn tại.",
