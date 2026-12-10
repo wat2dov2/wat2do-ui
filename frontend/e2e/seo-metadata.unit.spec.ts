@@ -173,7 +173,15 @@ test("an event's or club's title drops its decoration and falls back to fit, cut
   expect(event("CMTS Dogfight Tech Week & Performances")).toBe("CMTS Dogfight Tech Week & Performances | Wat2Do");
   expect(event("🎄✨ Holiday Party ✨ #UWaterloo")).toBe("Holiday Party UWaterloo at Columbia University | Wat2Do");
   expect(event("Spring Gala \u2014 Tickets")).toBe("Spring Gala - Tickets at Columbia University | Wat2Do");
-  expect(event("🎉🎉")).toBe("🎉🎉 at Columbia University | Wat2Do");
+  expect(event("🎉🎉")).toBe("Event at Columbia University | Wat2Do");
+  // Flags go too, and an "@" inside a name reads as "at" (G5 and C2 on 12-10: "🇺🇦 Ukraine@MIT 🇺🇦", "180 Degrees Consulting @ UofA", "🐟").
+  const club = (name: string, record: School) => recordSnippet("club", { name, details: [] }, record).title;
+  const mit = school("mit", "Massachusetts Institute of Technology", "Cambridge");
+  expect(club("🇺🇦 Ukraine@MIT 🇺🇦", mit)).toBe("Ukraine at MIT | Wat2Do");
+  expect(club("180 Degrees Consulting @ UofA", school("ualberta", "University of Alberta", "Edmonton"))).toBe("180 Degrees Consulting at UofA | Wat2Do");
+  expect(club("🐟", school("ubc", "University of British Columbia", "Vancouver"))).toBe("Club at University of British Columbia | Wat2Do");
+  expect(club("🏴󠁧󠁢󠁳󠁣󠁴󠁿", montreal)).toBe("Club à l'Université de Montréal | Wat2Do");
+  expect(club("Club@UdeM", montreal)).toBe("Club à UdeM à l'Université de Montréal | Wat2Do");
   const long = event("The Annual Interdisciplinary Undergraduate Research Symposium and Poster Showcase");
   expect(long).toBe("The Annual Interdisciplinary Undergraduate Research…");
   expect(recordSnippet("club", { name: "@redih.udem", details: [] }, montreal).title).toBe("redih.udem à l'Université de Montréal | Wat2Do");

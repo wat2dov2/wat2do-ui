@@ -516,21 +516,35 @@ const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
   },
 };
 
-/** Pictographs, the skin tones, joiners, variation selectors and keycaps that build them, and decorative glyphs. */
-const DECORATION = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0e|\ufe0f|\u20e3|[✦✧✮☆❮❯˚]/gu;
+/** Pictographs, flags, the skin tones, joiners, variation selectors, keycaps and tags that build them, and decorative glyphs. */
+const DECORATION = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200d|\ufe0e|\ufe0f|\u20e3|[\u{e0020}-\u{e007f}]|[✦✧✮☆❮❯˚]/gu;
 
 /** Text as a search result shows it: no emoji or decorative glyphs, a plain dash for an em dash, one space between words. */
 function plainText(text: string): string {
   return text.replace(DECORATION, " ").replace(/\u2014/g, "-").replace(/\s+/g, " ").trim();
 }
 
+/** What a record's page calls it when its name is only decoration (a club named "🐟"). */
+const UNNAMED_RECORD: Record<SeoLanguage, Record<RecordPage, string>> = {
+  en: { event: "Event", club: "Club" },
+  fr: { event: "Événement", club: "Club" },
+};
+/** The word an "@" stands for inside a name ("Ukraine@MIT"). */
+const AT_WORD: Record<SeoLanguage, string> = { en: "at", fr: "à" };
+
 /**
  * A record's name as a search result shows it: plain text with no hashtag or
- * handle sign before a word. A name that is only decoration stays as it is.
+ * handle sign, an "@" inside it read as "at", and a plain word for a name
+ * that is only decoration.
  */
-function cleanRecordName(name: string): string {
-  const cleaned = plainText(name.replace(/(^|\s)[#@]+(?=\S)/gu, "$1")).replace(/^[\s,.;:!?|-]+|[\s,;:|-]+$/gu, "");
-  return cleaned || name.trim();
+function cleanRecordName(name: string, page: RecordPage, language: SeoLanguage): string {
+  const cleaned = plainText(
+    name
+      .replace(/(^|\s)[#@]+(?=\S)/gu, "$1")
+      .replace(/\s*@\s*/gu, ` ${AT_WORD[language]} `)
+      .replace(/#/g, ""),
+  ).replace(/^[\s,.;:!?|-]+|[\s,;:|-]+$/gu, "");
+  return /\p{L}|\p{N}/u.test(cleaned) ? cleaned : UNNAMED_RECORD[language][page];
 }
 
 /** The listing block a directory agent wrote ahead of an event's own summary ("Kind: event Title: ... Description: "). */
@@ -604,7 +618,7 @@ export function buildRecordPageCopy(
 ): RecordPageCopy {
   const language = schoolRecord?.language ?? "en";
   const copy = RECORD_PAGE_COPY[language][page](
-    { name: cleanRecordName(record.name), details: record.details },
+    { name: cleanRecordName(record.name, page, language), details: record.details },
     schoolRecord?.name ?? school,
   );
   const { titleMaxCharacters, descriptionMinCharacters, descriptionMaxCharacters } = controlBox.socialPreviews;
