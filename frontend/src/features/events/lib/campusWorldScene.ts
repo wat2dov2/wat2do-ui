@@ -883,10 +883,9 @@ export class CampusWorldScene {
 
   // ---------- input ----------
 
-  private on<K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void, options?: AddEventListenerOptions) {
-    const { canvas } = this.options;
-    canvas.addEventListener(type, handler, options);
-    this.cleanups.push(() => canvas.removeEventListener(type, handler, options));
+  private on<K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void, options?: AddEventListenerOptions, target: HTMLElement = this.options.canvas) {
+    target.addEventListener(type, handler, options);
+    this.cleanups.push(() => target.removeEventListener(type, handler, options));
   }
 
   private listen() {
@@ -898,6 +897,8 @@ export class CampusWorldScene {
     this.on("pointercancel", event => this.pointerEnd(event));
     this.on("pointerleave", event => { if (event.pointerType === "mouse" && !this.pointers.size) this.setHovered(-1); });
     this.on("wheel", event => this.wheel(event), { passive: false });
+    // Building names float over the canvas, so a scroll over one zooms the map too instead of scrolling the page.
+    this.on("wheel", event => this.wheel(event), { passive: false }, this.options.overlay);
     this.on("keydown", event => this.key(event));
     const contextLost = (event: Event) => { event.preventDefault(); this.options.onContextLost(); };
     canvas.addEventListener("webglcontextlost", contextLost);
