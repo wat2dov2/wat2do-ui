@@ -1,0 +1,721 @@
+[
+ {
+  "id": "JMHH",
+  "name": "Jon M. Huntsman Hall",
+  "code": "JMHH",
+  "aliases": [
+   "JMHH",
+   "Huntsman Hall",
+   "Huntsman",
+   "Jon M. Huntsman Hall"
+  ],
+  "lat": 39.952957,
+  "lng": -75.198216
+ },
+ {
+  "id": "SHDH",
+  "name": "Steinberg Hall Dietrich Hall",
+  "code": "SHDH",
+  "aliases": [
+   "SHDH",
+   "Steinberg Hall",
+   "Steinberg-Dietrich",
+   "Steinberg Hall Dietrich Hall"
+  ],
+  "lat": 39.951804,
+  "lng": -75.196359
+ },
+ {
+  "id": "houston-hall",
+  "name": "Houston Hall",
+  "code": null,
+  "aliases": [
+   "Houston Hall",
+   "Hall of Flags",
+   "Houston Market"
+  ],
+  "lat": 39.950938,
+  "lng": -75.193881
+ },
+ {
+  "id": "palestra",
+  "name": "Palestra",
+  "code": null,
+  "aliases": [
+   "Palestra"
+  ],
+  "lat": 39.951403,
+  "lng": -75.188638
+ },
+ {
+  "id": "gutmann-house",
+  "name": "Gutmann College House",
+  "code": null,
+  "aliases": [
+   "Gutmann",
+   "Gutmann College House"
+  ],
+  "lat": 39.953532,
+  "lng": -75.202163
+ },
+ {
+  "id": "AGH",
+  "name": "Amy Gutmann Hall",
+  "code": "AGH",
+  "aliases": [
+   "AGH",
+   "Amy Gutmann Hall"
+  ],
+  "lat": 39.954495,
+  "lng": -75.191161
+ },
+ {
+  "id": "ARCH",
+  "name": "Arts Research Culture House",
+  "code": "ARCH",
+  "aliases": [
+   "ARCH",
+   "The ARCH",
+   "Casa Latina",
+   "La Casa Latina",
+   "PAACH",
+   "Makuu",
+   "Arts Research Culture House"
+  ],
+  "lat": 39.95228,
+  "lng": -75.195225
+ },
+ {
+  "id": "TOWN",
+  "name": "Towne Building",
+  "code": "TOWN",
+  "aliases": [
+   "TOWN",
+   "Towne",
+   "Towne Building"
+  ],
+  "lat": 39.951786,
+  "lng": -75.190971
+ },
+ {
+  "id": "FAGN",
+  "name": "Claire M. Fagin Hall",
+  "code": "FAGN",
+  "aliases": [
+   "FAGN",
+   "Fagin Hall",
+   "Fagin",
+   "Claire M. Fagin Hall"
+  ],
+  "lat": 39.949071,
+  "lng": -75.196045
+ },
+ {
+  "id": "TANG",
+  "name": "Tangen Hall",
+  "code": "TANG",
+  "aliases": [
+   "TANG",
+   "Tangen",
+   "Tangen Hall"
+  ],
+  "lat": 39.955028,
+  "lng": -75.20211
+ },
+ {
+  "id": "STIT",
+  "name": "Stiteler Hall",
+  "code": "STIT",
+  "aliases": [
+   "STIT",
+   "Stiteler",
+   "Stiteler Hall"
+  ],
+  "lat": 39.952769,
+  "lng": -75.197124
+ },
+ {
+  "id": "WILL",
+  "name": "Williams Hall",
+  "code": "WILL",
+  "aliases": [
+   "WILL",
+   "Williams Hall"
+  ],
+  "lat": 39.950972,
+  "lng": -75.194812
+ },
+ {
+  "id": "hill-house",
+  "name": "Hill House, Robert C.",
+  "code": null,
+  "aliases": [
+   "Hill House",
+   "Hill College House",
+   "Hill House, Robert C."
+  ],
+  "lat": 39.952995,
+  "lng": -75.19062
+ },
+ {
+  "id": "IR",
+  "name": "Irvine Auditorium",
+  "code": "IR",
+  "aliases": [
+   "IR",
+   "Irvine",
+   "Irvine Auditorium"
+  ],
+  "lat": 39.950896,
+  "lng": -75.192985
+ },
+ {
+  "id": "ANNC",
+  "name": "Annenberg Center for Performing Arts",
+  "code": "ANNC",
+  "aliases": [
+   "ANNC",
+   "Annenberg Center",
+   "Harold Prince Theat",
+   "Zellerbach Theat",
+   "Annenberg Center for Performing Arts",
+   "Prince Theatre",
+   "Prince Theater"
+  ],
+  "lat": 39.95294,
+  "lng": -75.196471
+ },
+ {
+  "id": "pottruck",
+  "name": "Pottruck Health & Fitness Center",
+  "code": null,
+  "aliases": [
+   "Pottruck",
+   "Pottruck Health & Fitness Center",
+   "Sheerr Pool"
+  ],
+  "lat": 39.953866,
+  "lng": -75.19711
+ },
+ {
+  "id": "VANP",
+  "name": "Van Pelt Library",
+  "code": "VANP",
+  "aliases": [
+   "VANP",
+   "Van Pelt",
+   "Van Pelt Library"
+  ],
+  "lat": 39.952701,
+  "lng": -75.193913
+ },
+ {
+  "id": "PWH",
+  "name": "Perry World House",
+  "code": "PWH",
+  "aliases": [
+   "PWH",
+   "Perry World House"
+  ],
+  "lat": 39.952891,
+  "lng": -75.199252
+ },
+ {
+  "id": "KWH",
+  "name": "Kelly Writers House",
+  "code": "KWH",
+  "aliases": [
+   "KWH",
+   "Kelly Writers House",
+   "Writers House"
+  ],
+  "lat": 39.952894,
+  "lng": -75.199535
+ },
+ {
+  "id": "DRLB",
+  "name": "David Rittenhouse Laboratory",
+  "code": "DRLB",
+  "aliases": [
+   "DRLB",
+   "David Rittenhouse",
+   "DRL",
+   "David Rittenhouse Laboratory"
+  ],
+  "lat": 39.952086,
+  "lng": -75.189339
+ },
+ {
+  "id": "LEVH",
+  "name": "Levine Hall",
+  "code": "LEVH",
+  "aliases": [
+   "LEVH",
+   "Levine Hall",
+   "Wu and Chen",
+   "Wu & Chen"
+  ],
+  "lat": 39.952179,
+  "lng": -75.191096
+ },
+ {
+  "id": "MEYH",
+  "name": "Meyerson Hall",
+  "code": "MEYH",
+  "aliases": [
+   "MEYH",
+   "Meyerson",
+   "Meyerson Hall"
+  ],
+  "lat": 39.952241,
+  "lng": -75.192656
+ },
+ {
+  "id": "COHN",
+  "name": "Claudia Cohen Hall",
+  "code": "COHN",
+  "aliases": [
+   "COHN",
+   "Cohen Hall",
+   "Claudia Cohen Hall"
+  ],
+  "lat": 39.951361,
+  "lng": -75.194743
+ },
+ {
+  "id": "MCNB",
+  "name": "McNeil Building",
+  "code": "MCNB",
+  "aliases": [
+   "MCNB",
+   "McNeil",
+   "McNeil Building"
+  ],
+  "lat": 39.952011,
+  "lng": -75.197896
+ },
+ {
+  "id": "BENN",
+  "name": "Fisher-Bennett Hall",
+  "code": "BENN",
+  "aliases": [
+   "BENN",
+   "Fisher-Bennett",
+   "Fisher Bennett",
+   "Fisher-Bennett Hall"
+  ],
+  "lat": 39.952479,
+  "lng": -75.191619
+ },
+ {
+  "id": "COLL",
+  "name": "College Hall",
+  "code": "COLL",
+  "aliases": [
+   "COLL",
+   "College Hall"
+  ],
+  "lat": 39.95148,
+  "lng": -75.193753
+ },
+ {
+  "id": "ANNS",
+  "name": "Annenberg School",
+  "code": "ANNS",
+  "aliases": [
+   "ANNS",
+   "Annenberg School"
+  ],
+  "lat": 39.95292,
+  "lng": -75.195774
+ },
+ {
+  "id": "PCPE",
+  "name": "Perelman Center for Political Science & Economics",
+  "code": "PCPE",
+  "aliases": [
+   "PCPE",
+   "Perelman Center for Political Science",
+   "Perelman Center for Political Science & Economics"
+  ],
+  "lat": 39.953673,
+  "lng": -75.194421
+ },
+ {
+  "id": "MUSE",
+  "name": "University Museum",
+  "code": "MUSE",
+  "aliases": [
+   "MUSE",
+   "University Museum",
+   "Penn Museum"
+  ],
+  "lat": 39.949174,
+  "lng": -75.191435
+ },
+ {
+  "id": "VLEST",
+  "name": "Vagelos Laboratories for Energy Science & Technology",
+  "code": "VLEST",
+  "aliases": [
+   "VLEST",
+   "Vagelos Lab",
+   "Vagelos Laboratories for Energy Science & Technology"
+  ],
+  "lat": 39.951969,
+  "lng": -75.188172
+ },
+ {
+  "id": "SKIR",
+  "name": "Skirkanich Hall",
+  "code": "SKIR",
+  "aliases": [
+   "SKIR",
+   "Skirkanich",
+   "Skirkanich Hall"
+  ],
+  "lat": 39.952046,
+  "lng": -75.190508
+ },
+ {
+  "id": "MOOR",
+  "name": "Moore Building",
+  "code": "MOOR",
+  "aliases": [
+   "MOOR",
+   "Moore School",
+   "Moore Building"
+  ],
+  "lat": 39.952337,
+  "lng": -75.190502
+ },
+ {
+  "id": "LLAB",
+  "name": "Leidy Laboratories",
+  "code": "LLAB",
+  "aliases": [
+   "LLAB",
+   "Leidy Lab",
+   "Leidy Laboratories"
+  ],
+  "lat": 39.949904,
+  "lng": -75.199021
+ },
+ {
+  "id": "CHEM",
+  "name": "Chemistry Building: 1973 Wing",
+  "code": "CHEM",
+  "aliases": [
+   "CHEM",
+   "Chemistry Building",
+   "Chemistry Building: 1973 Wing"
+  ],
+  "lat": 39.950795,
+  "lng": -75.192175
+ },
+ {
+  "id": "HAYD",
+  "name": "Hayden Hall",
+  "code": "HAYD",
+  "aliases": [
+   "HAYD",
+   "Hayden Hall"
+  ],
+  "lat": 39.951256,
+  "lng": -75.191293
+ },
+ {
+  "id": "ADDM",
+  "name": "Charles Addams Fine Arts Hall",
+  "code": "ADDM",
+  "aliases": [
+   "ADDM",
+   "Addams Hall",
+   "Addams Fine Arts",
+   "Charles Addams Fine Arts Hall"
+  ],
+  "lat": 39.952945,
+  "lng": -75.195133
+ },
+ {
+  "id": "JAFF",
+  "name": "Jaffe History of Art Building",
+  "code": "JAFF",
+  "aliases": [
+   "JAFF",
+   "Jaffe",
+   "Jaffe History of Art Building"
+  ],
+  "lat": 39.952732,
+  "lng": -75.192944
+ },
+ {
+  "id": "LERN",
+  "name": "Lerner Center Music Building",
+  "code": "LERN",
+  "aliases": [
+   "LERN",
+   "Lerner Center",
+   "Lerner Center Music Building"
+  ],
+  "lat": 39.952113,
+  "lng": -75.191848
+ },
+ {
+  "id": "VANC",
+  "name": "Vance Hall",
+  "code": "VANC",
+  "aliases": [
+   "VANC",
+   "Vance Hall"
+  ],
+  "lat": 39.951325,
+  "lng": -75.19784
+ },
+ {
+  "id": "CAST",
+  "name": "Caster Building",
+  "code": "CAST",
+  "aliases": [
+   "CAST",
+   "Caster Building"
+  ],
+  "lat": 39.952524,
+  "lng": -75.197532
+ },
+ {
+  "id": "FELS",
+  "name": "Fox-Fels Hall",
+  "code": "FELS",
+  "aliases": [
+   "FELS",
+   "Fox-Fels",
+   "Fox-Fels Hall"
+  ],
+  "lat": 39.953449,
+  "lng": -75.200008
+ },
+ {
+  "id": "GK",
+  "name": "Golkin Hall",
+  "code": "GK",
+  "aliases": [
+   "GK",
+   "Golkin",
+   "Golkin Hall"
+  ],
+  "lat": 39.953891,
+  "lng": -75.192988
+ },
+ {
+  "id": "HARN",
+  "name": "Harnwell College House",
+  "code": "HARN",
+  "aliases": [
+   "HARN",
+   "Harnwell",
+   "Harnwell College House"
+  ],
+  "lat": 39.952349,
+  "lng": -75.200163
+ },
+ {
+  "id": "HARR",
+  "name": "Harrison College House",
+  "code": "HARR",
+  "aliases": [
+   "HARR",
+   "Harrison College House"
+  ],
+  "lat": 39.951894,
+  "lng": -75.201112
+ },
+ {
+  "id": "RODN",
+  "name": "Rodin College House",
+  "code": "RODN",
+  "aliases": [
+   "RODN",
+   "Rodin College House",
+   "Rodin College",
+   "Rodin Rooftop",
+   "Rodin First",
+   "Rodin Movie",
+   "Rodin Lounge"
+  ],
+  "lat": 39.953132,
+  "lng": -75.201348
+ },
+ {
+  "id": "LDCH",
+  "name": "Lauder College House",
+  "code": "LDCH",
+  "aliases": [
+   "LDCH",
+   "Lauder College House",
+   "Lauder Media Room"
+  ],
+  "lat": 39.953938,
+  "lng": -75.191139
+ },
+ {
+  "id": "du-bois",
+  "name": "Du Bois House",
+  "code": null,
+  "aliases": [
+   "Du Bois",
+   "Du Bois House"
+  ],
+  "lat": 39.953708,
+  "lng": -75.201014
+ },
+ {
+  "id": "kings-court",
+  "name": "Kings Court",
+  "code": null,
+  "aliases": [
+   "Kings Court",
+   "King's Court",
+   "KCECH"
+  ],
+  "lat": 39.954231,
+  "lng": -75.194266
+ },
+ {
+  "id": "gregory",
+  "name": "Class of 1925 House",
+  "code": null,
+  "aliases": [
+   "Gregory College House",
+   "Class of 1925 House"
+  ],
+  "lat": 39.952463,
+  "lng": -75.20255
+ },
+ {
+  "id": "stouffer",
+  "name": "Stouffer Triangle",
+  "code": null,
+  "aliases": [
+   "Stouffer",
+   "Stouffer Triangle"
+  ],
+  "lat": 39.950838,
+  "lng": -75.198641
+ },
+ {
+  "id": "commons-1920",
+  "name": "Class of 1920 Commons",
+  "code": null,
+  "aliases": [
+   "1920 Commons",
+   "Class of 1920 Commons"
+  ],
+  "lat": 39.951971,
+  "lng": -75.199482
+ },
+ {
+  "id": "gsc",
+  "name": "Graduate Student Center",
+  "code": null,
+  "aliases": [
+   "Graduate Student Center"
+  ],
+  "lat": 39.95234,
+  "lng": -75.195656
+ },
+ {
+  "id": "greenfield",
+  "name": "Greenfield Intercultural Center",
+  "code": null,
+  "aliases": [
+   "Greenfield Intercultural",
+   "Greenfield Intercultural Center"
+  ],
+  "lat": 39.954708,
+  "lng": -75.197114
+ },
+ {
+  "id": "HOLL",
+  "name": "Hollenback Center",
+  "code": "HOLL",
+  "aliases": [
+   "HOLL",
+   "Hollenback",
+   "Hollenback Center"
+  ],
+  "lat": 39.947548,
+  "lng": -75.188451
+ },
+ {
+  "id": "CVHS",
+  "name": "Civic House",
+  "code": "CVHS",
+  "aliases": [
+   "CVHS",
+   "Civic House"
+  ],
+  "lat": 39.952462,
+  "lng": -75.20151
+ },
+ {
+  "id": "singh",
+  "name": "Singh Nanotechnology Center",
+  "code": null,
+  "aliases": [
+   "Singh Center",
+   "Singh Nanotechnology Center"
+  ],
+  "lat": 39.952843,
+  "lng": -75.188843
+ },
+ {
+  "id": "RADI",
+  "name": "The Radian",
+  "code": "RADI",
+  "aliases": [
+   "RADI",
+   "The Radian",
+   "Radian"
+  ],
+  "lat": 39.954328,
+  "lng": -75.201422
+ },
+ {
+  "id": "locust-house",
+  "name": "Locust House",
+  "code": null,
+  "aliases": [
+   "Penn Women's Center",
+   "Women's Center",
+   "Locust House"
+  ],
+  "lat": 39.95242,
+  "lng": -75.196782
+ },
+ {
+  "id": "PSYL",
+  "name": "Solomon Laboratories",
+  "code": "PSYL",
+  "aliases": [
+   "PSYL",
+   "Solomon Hall",
+   "Solomon Lab",
+   "Solomon Laboratories"
+  ],
+  "lat": 39.952909,
+  "lng": -75.197717
+ },
+ {
+  "id": "carriage-house",
+  "name": "MA Carriage House",
+  "code": null,
+  "aliases": [
+   "LGBT Center",
+   "MA Carriage House",
+   "Carriage House"
+  ],
+  "lat": 39.952133,
+  "lng": -75.201775
+ }
+]

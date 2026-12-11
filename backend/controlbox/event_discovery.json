@@ -79,8 +79,7 @@
     "feed_refresh_seconds": 60,
     "known_places": {
       "berkeley": {
-        "Cal Alumni House": [-122.26114, 37.86975],
-        "Genetics & Plant Biology Building": [-122.2647, 37.87343]
+        "Cal Alumni House": [-122.26114, 37.86975]
       },
       "ubc": {
         "Acadia Park": [-123.23705, 49.26294]

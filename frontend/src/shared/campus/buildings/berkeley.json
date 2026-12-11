@@ -1,0 +1,766 @@
+[
+ {
+  "id": "wheeler",
+  "name": "Wheeler Hall",
+  "code": null,
+  "aliases": [
+   "Wheeler",
+   "Wheeler Hall"
+  ],
+  "lat": 37.871308,
+  "lng": -122.259168
+ },
+ {
+  "id": "dwinelle",
+  "name": "Dwinelle Hall",
+  "code": null,
+  "aliases": [
+   "Dwinelle",
+   "Dwinelle Hall"
+  ],
+  "lat": 37.870723,
+  "lng": -122.260646
+ },
+ {
+  "id": "haas-pavilion",
+  "name": "Haas Pavilion",
+  "code": null,
+  "aliases": [
+   "Haas Pavilion"
+  ],
+  "lat": 37.869394,
+  "lng": -122.262213
+ },
+ {
+  "id": "zellerbach",
+  "name": "Zellerbach Hall",
+  "code": null,
+  "aliases": [
+   "Zellerbach",
+   "Zellerbach Hall"
+  ],
+  "lat": 37.869106,
+  "lng": -122.260802
+ },
+ {
+  "id": "mlk",
+  "name": "Martin Luther King, Jr. Student Union",
+  "code": null,
+  "aliases": [
+   "MLK",
+   "Martin Luther King Jr. Student Union",
+   "Pauley Ballroom",
+   "Martin Luther King, Jr. Student Union",
+   "MLK Student Union",
+   "Lower Sproul",
+   "Student Union",
+   "SERC",
+   "bNorth"
+  ],
+  "lat": 37.869117,
+  "lng": -122.259673
+ },
+ {
+  "id": "eshleman",
+  "name": "Eshleman Hall",
+  "code": null,
+  "aliases": [
+   "Eshleman",
+   "Senate Chambers",
+   "Eshleman Hall"
+  ],
+  "lat": 37.868762,
+  "lng": -122.260394
+ },
+ {
+  "id": "socs",
+  "name": "Social Sciences Building",
+  "code": null,
+  "aliases": [
+   "SOCS",
+   "Social Sciences Building",
+   "Barrows Hall"
+  ],
+  "lat": 37.870092,
+  "lng": -122.25798
+ },
+ {
+  "id": "latimer",
+  "name": "Latimer Hall",
+  "code": null,
+  "aliases": [
+   "Latimer",
+   "Latimer Hall"
+  ],
+  "lat": 37.873117,
+  "lng": -122.255918
+ },
+ {
+  "id": "hertz",
+  "name": "Hertz Hall",
+  "code": null,
+  "aliases": [
+   "Hertz Hall"
+  ],
+  "lat": 37.871098,
+  "lng": -122.255732
+ },
+ {
+  "id": "stephens",
+  "name": "Stephens Hall",
+  "code": null,
+  "aliases": [
+   "Stephens Hall"
+  ],
+  "lat": 37.871327,
+  "lng": -122.257569
+ },
+ {
+  "id": "hfa",
+  "name": "Hearst Field Annex",
+  "code": null,
+  "aliases": [
+   "HFA",
+   "Hearst Field Annex",
+   "QARC",
+   "Fannie Lou Hamer"
+  ],
+  "lat": 37.869429,
+  "lng": -122.258179
+ },
+ {
+  "id": "spieker",
+  "name": "Spieker Aquatics Complex",
+  "code": null,
+  "aliases": [
+   "Spieker",
+   "Spieker Aquatics Complex",
+   "Spieker Aquatics"
+  ],
+  "lat": 37.868727,
+  "lng": -122.262012
+ },
+ {
+  "id": "law",
+  "name": "Law Building",
+  "code": null,
+  "aliases": [
+   "Law Building",
+   "Boalt Hall",
+   "Berkeley Law"
+  ],
+  "lat": 37.869928,
+  "lng": -122.253461
+ },
+ {
+  "id": "alumni-house",
+  "name": "Alumni House",
+  "code": null,
+  "aliases": [
+   "Alumni House"
+  ],
+  "lat": 37.86971,
+  "lng": -122.261312
+ },
+ {
+  "id": "jacobs",
+  "name": "Jacobs Hall",
+  "code": null,
+  "aliases": [
+   "Jacobs Hall"
+  ],
+  "lat": 37.876036,
+  "lng": -122.258809
+ },
+ {
+  "id": "doe",
+  "name": "Doe Memorial Library",
+  "code": null,
+  "aliases": [
+   "Doe Library",
+   "Doe Memorial Library"
+  ],
+  "lat": 37.87219,
+  "lng": -122.259498
+ },
+ {
+  "id": "gateway",
+  "name": "Barbara and Gerson Bakar Gateway",
+  "code": null,
+  "aliases": [
+   "Bakar Gateway",
+   "Gateway 1",
+   "Gateway Building",
+   "Gateway -",
+   "Barbara and Gerson Bakar Gateway",
+   "Gateway"
+  ],
+  "lat": 37.874126,
+  "lng": -122.263573
+ },
+ {
+  "id": "chou",
+  "name": "Chou Hall",
+  "code": null,
+  "aliases": [
+   "Chou Hall",
+   "Haas School of Business"
+  ],
+  "lat": 37.872379,
+  "lng": -122.254365
+ },
+ {
+  "id": "cheit",
+  "name": "Cheit Hall",
+  "code": null,
+  "aliases": [
+   "Cheit Hall"
+  ],
+  "lat": 37.871815,
+  "lng": -122.25428
+ },
+ {
+  "id": "rsf",
+  "name": "Recreational Sports Facility",
+  "code": null,
+  "aliases": [
+   "RSF",
+   "Recreational Sports Facility"
+  ],
+  "lat": 37.868658,
+  "lng": -122.262781
+ },
+ {
+  "id": "sproul-hall",
+  "name": "Sproul Hall",
+  "code": null,
+  "aliases": [
+   "Sproul Hall",
+   "Upper Sproul",
+   "Sproul Plaza",
+   "Savio Steps"
+  ],
+  "lat": 37.869598,
+  "lng": -122.258785
+ },
+ {
+  "id": "evans",
+  "name": "Evans Hall",
+  "code": null,
+  "aliases": [
+   "Evans Hall",
+   "Evans 1",
+   "Evans 2",
+   "Evans 3",
+   "Evans 4",
+   "Evans 5",
+   "Evans 6",
+   "Evans 7",
+   "Evans 8",
+   "Evans 9"
+  ],
+  "lat": 37.873622,
+  "lng": -122.257844
+ },
+ {
+  "id": "vlsb",
+  "name": "Valley Life Sciences Building",
+  "code": null,
+  "aliases": [
+   "Valley Life Sciences",
+   "VLSB",
+   "Valley Life Sciences Building"
+  ],
+  "lat": 37.871476,
+  "lng": -122.262129
+ },
+ {
+  "id": "pimentel",
+  "name": "Pimentel Hall",
+  "code": null,
+  "aliases": [
+   "Pimentel",
+   "Pimentel Hall"
+  ],
+  "lat": 37.873419,
+  "lng": -122.256034
+ },
+ {
+  "id": "soda",
+  "name": "Soda Hall",
+  "code": null,
+  "aliases": [
+   "Soda Hall"
+  ],
+  "lat": 37.875674,
+  "lng": -122.258724
+ },
+ {
+  "id": "cory",
+  "name": "Cory Hall",
+  "code": null,
+  "aliases": [
+   "Cory Hall"
+  ],
+  "lat": 37.875065,
+  "lng": -122.257585
+ },
+ {
+  "id": "etcheverry",
+  "name": "Etcheverry Hall",
+  "code": null,
+  "aliases": [
+   "Etcheverry",
+   "Etcheverry Hall"
+  ],
+  "lat": 37.875683,
+  "lng": -122.259276
+ },
+ {
+  "id": "sutardja-dai",
+  "name": "Sutardja Dai Hall",
+  "code": null,
+  "aliases": [
+   "Sutardja Dai",
+   "Sutardja Dai Hall"
+  ],
+  "lat": 37.874863,
+  "lng": -122.258375
+ },
+ {
+  "id": "moffitt",
+  "name": "Moffitt Library",
+  "code": null,
+  "aliases": [
+   "Moffitt",
+   "Moffitt Library"
+  ],
+  "lat": 37.872552,
+  "lng": -122.260855
+ },
+ {
+  "id": "morrison",
+  "name": "Morrison Hall",
+  "code": null,
+  "aliases": [
+   "Morrison Hall"
+  ],
+  "lat": 37.870864,
+  "lng": -122.256467
+ },
+ {
+  "id": "hearst-gym",
+  "name": "Hearst Memorial Gymnasium",
+  "code": null,
+  "aliases": [
+   "Hearst Gym",
+   "Hearst Memorial Gymnasium"
+  ],
+  "lat": 37.869555,
+  "lng": -122.256887
+ },
+ {
+  "id": "hearst-mining",
+  "name": "Hearst Memorial Mining Building",
+  "code": null,
+  "aliases": [
+   "Hearst Mining",
+   "Hearst Memorial Mining Building",
+   "Hearst Mining Building"
+  ],
+  "lat": 37.87445,
+  "lng": -122.257272
+ },
+ {
+  "id": "campbell",
+  "name": "Campbell Hall",
+  "code": null,
+  "aliases": [
+   "Campbell Hall"
+  ],
+  "lat": 37.872977,
+  "lng": -122.257094
+ },
+ {
+  "id": "physics",
+  "name": "Physics North and South",
+  "code": null,
+  "aliases": [
+   "Physics North",
+   "Physics South",
+   "LeConte",
+   "Physics North and South"
+  ],
+  "lat": 37.872597,
+  "lng": -122.257122
+ },
+ {
+  "id": "stanley",
+  "name": "Stanley Hall",
+  "code": null,
+  "aliases": [
+   "Stanley Hall"
+  ],
+  "lat": 37.873998,
+  "lng": -122.256125
+ },
+ {
+  "id": "li-ka-shing",
+  "name": "Li Ka Shing Center",
+  "code": null,
+  "aliases": [
+   "Li Ka Shing",
+   "Li Ka Shing Center"
+  ],
+  "lat": 37.872997,
+  "lng": -122.265336
+ },
+ {
+  "id": "wurster",
+  "name": "Bauer Wurster Hall",
+  "code": null,
+  "aliases": [
+   "Wurster",
+   "Bauer Wurster Hall",
+   "Wurster Hall"
+  ],
+  "lat": 37.870617,
+  "lng": -122.254768
+ },
+ {
+  "id": "kroeber",
+  "name": "Anthropology and Art Practice building",
+  "code": null,
+  "aliases": [
+   "Kroeber",
+   "Anthropology and Art Practice",
+   "Anthropology and Art Practice building"
+  ],
+  "lat": 37.869879,
+  "lng": -122.255338
+ },
+ {
+  "id": "bampfa",
+  "name": "Berkeley Art Museum and Pacific Film Archive",
+  "code": null,
+  "aliases": [
+   "BAMPFA",
+   "Berkeley Art Museum",
+   "Berkeley Art Museum and Pacific Film Archive"
+  ],
+  "lat": 37.870914,
+  "lng": -122.266404
+ },
+ {
+  "id": "i-house",
+  "name": "International House",
+  "code": null,
+  "aliases": [
+   "I-House",
+   "International House"
+  ],
+  "lat": 37.869655,
+  "lng": -122.251597
+ },
+ {
+  "id": "greek-theatre",
+  "name": "Hearst Greek Theatre",
+  "code": null,
+  "aliases": [
+   "Greek Theatre",
+   "Hearst Greek Theatre"
+  ],
+  "lat": 37.87371,
+  "lng": -122.254228
+ },
+ {
+  "id": "uab",
+  "name": "Undergraduate Academic Building",
+  "code": null,
+  "aliases": [
+   "Undergraduate Academic Building"
+  ],
+  "lat": 37.870862,
+  "lng": -122.261589
+ },
+ {
+  "id": "haviland",
+  "name": "Haviland Hall",
+  "code": null,
+  "aliases": [
+   "Haviland",
+   "Haviland Hall"
+  ],
+  "lat": 37.873734,
+  "lng": -122.261083
+ },
+ {
+  "id": "california-hall",
+  "name": "California Hall",
+  "code": null,
+  "aliases": [
+   "California Hall"
+  ],
+  "lat": 37.871884,
+  "lng": -122.260369
+ },
+ {
+  "id": "giannini",
+  "name": "Giannini Hall",
+  "code": null,
+  "aliases": [
+   "Giannini",
+   "Giannini Hall"
+  ],
+  "lat": 37.87354,
+  "lng": -122.262378
+ },
+ {
+  "id": "mulford",
+  "name": "Mulford Hall",
+  "code": null,
+  "aliases": [
+   "Mulford",
+   "Mulford Hall"
+  ],
+  "lat": 37.87265,
+  "lng": -122.26449
+ },
+ {
+  "id": "barker",
+  "name": "Barker Hall",
+  "code": null,
+  "aliases": [
+   "Barker Hall"
+  ],
+  "lat": 37.873963,
+  "lng": -122.265481
+ },
+ {
+  "id": "tan",
+  "name": "Tan Hall",
+  "code": null,
+  "aliases": [
+   "Tan Hall"
+  ],
+  "lat": 37.873111,
+  "lng": -122.256455
+ },
+ {
+  "id": "gpb",
+  "name": "Genetics and Plant Biology",
+  "code": null,
+  "aliases": [
+   "Genetics and Plant Biology",
+   "GPB"
+  ],
+  "lat": 37.873425,
+  "lng": -122.26475
+ },
+ {
+  "id": "simon",
+  "name": "Simon Hall",
+  "code": null,
+  "aliases": [
+   "Simon Hall"
+  ],
+  "lat": 37.869842,
+  "lng": -122.252736
+ },
+ {
+  "id": "tang",
+  "name": "Tang Center",
+  "code": null,
+  "aliases": [
+   "Tang Center"
+  ],
+  "lat": 37.867623,
+  "lng": -122.264332
+ },
+ {
+  "id": "moses",
+  "name": "Philosophy Hall",
+  "code": null,
+  "aliases": [
+   "Moses Hall",
+   "Philosophy Hall"
+  ],
+  "lat": 37.870949,
+  "lng": -122.258106
+ },
+ {
+  "id": "south-hall",
+  "name": "South Hall",
+  "code": null,
+  "aliases": [
+   "South Hall"
+  ],
+  "lat": 37.871341,
+  "lng": -122.258538
+ },
+ {
+  "id": "north-gate",
+  "name": "North Gate Hall",
+  "code": null,
+  "aliases": [
+   "North Gate Hall"
+  ],
+  "lat": 37.87491,
+  "lng": -122.259627
+ },
+ {
+  "id": "faculty-club",
+  "name": "Faculty Club",
+  "code": null,
+  "aliases": [
+   "Faculty Club"
+  ],
+  "lat": 37.87178,
+  "lng": -122.255835
+ },
+ {
+  "id": "campanile",
+  "name": "Campanile (Sather Tower)",
+  "code": null,
+  "aliases": [
+   "Campanile",
+   "Sather Tower",
+   "Campanile (Sather Tower)"
+  ],
+  "lat": 37.87206,
+  "lng": -122.257832
+ },
+ {
+  "id": "anna-head",
+  "name": "Anna Head Alumnae Hall",
+  "code": null,
+  "aliases": [
+   "Anna Head",
+   "Anna Head Alumnae Hall"
+  ],
+  "lat": 37.86667,
+  "lng": -122.256831
+ },
+ {
+  "id": "bancroft",
+  "name": "Bancroft Library",
+  "code": null,
+  "aliases": [
+   "Bancroft Library"
+  ],
+  "lat": 37.87225,
+  "lng": -122.258876
+ },
+ {
+  "id": "hargrove",
+  "name": "Hargrove Music Library",
+  "code": null,
+  "aliases": [
+   "Hargrove",
+   "Hargrove Music Library"
+  ],
+  "lat": 37.870451,
+  "lng": -122.25614
+ },
+ {
+  "id": "womens-faculty-club",
+  "name": "Women’s Faculty Club",
+  "code": null,
+  "aliases": [
+   "Women's Faculty Club",
+   "Women’s Faculty Club"
+  ],
+  "lat": 37.87205,
+  "lng": -122.254903
+ },
+ {
+  "id": "bww",
+  "name": "Berkeley Way West",
+  "code": null,
+  "aliases": [
+   "Berkeley Way West",
+   "BWW"
+  ],
+  "lat": 37.873548,
+  "lng": -122.267945
+ },
+ {
+  "id": "davis-hall",
+  "name": "Davis Hall",
+  "code": null,
+  "aliases": [
+   "Davis Hall",
+   "Davis 1",
+   "Davis 2",
+   "Davis 3",
+   "Davis 4",
+   "Davis 5",
+   "Davis 6"
+  ],
+  "lat": 37.874515,
+  "lng": -122.258278
+ },
+ {
+  "id": "bowles",
+  "name": "Bowles Hall",
+  "code": null,
+  "aliases": [
+   "Bowles Hall"
+  ],
+  "lat": 37.873355,
+  "lng": -122.253056
+ },
+ {
+  "id": "stern",
+  "name": "Stern Hall",
+  "code": null,
+  "aliases": [
+   "Stern Hall",
+   "Cal Esports Center"
+  ],
+  "lat": 37.874835,
+  "lng": -122.255139
+ },
+ {
+  "id": "blackwell",
+  "name": "Blackwell Hall",
+  "code": null,
+  "aliases": [
+   "Blackwell",
+   "Blackwell Hall"
+  ],
+  "lat": 37.868079,
+  "lng": -122.261073
+ },
+ {
+  "id": "weill",
+  "name": "Weill Hall",
+  "code": null,
+  "aliases": [
+   "Weill Hall"
+  ],
+  "lat": 37.871408,
+  "lng": -122.263265
+ },
+ {
+  "id": "blum",
+  "name": "Blum Hall",
+  "code": null,
+  "aliases": [
+   "Blum Hall"
+  ],
+  "lat": 37.875021,
+  "lng": -122.258833
+ },
+ {
+  "id": "arf",
+  "name": "Archaeological Research Facility",
+  "code": null,
+  "aliases": [
+   "Archaeological Research Facility",
+   "2251 College"
+  ],
+  "lat": 37.870202,
+  "lng": -122.253852
+ }
+]

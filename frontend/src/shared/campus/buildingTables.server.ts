@@ -1,11 +1,14 @@
+import berkeley from "@/shared/campus/buildings/berkeley.json" with { type: "json" };
 import brocku from "@/shared/campus/buildings/brocku.json" with { type: "json" };
 import carleton from "@/shared/campus/buildings/carleton.json" with { type: "json" };
+import columbia from "@/shared/campus/buildings/columbia.json" with { type: "json" };
 import concordia from "@/shared/campus/buildings/concordia.json" with { type: "json" };
 import dalhousie from "@/shared/campus/buildings/dalhousie.json" with { type: "json" };
 import guelph from "@/shared/campus/buildings/guelph.json" with { type: "json" };
 import mcgill from "@/shared/campus/buildings/mcgill.json" with { type: "json" };
 import mcmaster from "@/shared/campus/buildings/mcmaster.json" with { type: "json" };
 import mun from "@/shared/campus/buildings/mun.json" with { type: "json" };
+import nyu from "@/shared/campus/buildings/nyu.json" with { type: "json" };
 import ocadu from "@/shared/campus/buildings/ocadu.json" with { type: "json" };
 import ontariotech from "@/shared/campus/buildings/ontariotech.json" with { type: "json" };
 import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" };
@@ -16,6 +19,8 @@ import ubc from "@/shared/campus/buildings/ubc.json" with { type: "json" };
 import ucalgary from "@/shared/campus/buildings/ucalgary.json" with { type: "json" };
 import ulaval from "@/shared/campus/buildings/ulaval.json" with { type: "json" };
 import umanitoba from "@/shared/campus/buildings/umanitoba.json" with { type: "json" };
+import umich from "@/shared/campus/buildings/umich.json" with { type: "json" };
+import upenn from "@/shared/campus/buildings/upenn.json" with { type: "json" };
 import uqam from "@/shared/campus/buildings/uqam.json" with { type: "json" };
 import usask from "@/shared/campus/buildings/usask.json" with { type: "json" };
 import utm from "@/shared/campus/buildings/utm.json" with { type: "json" };
@@ -35,7 +40,7 @@ import type { CampusBuilding } from "@/shared/lib/campusBuildings";
  * events at them; the page never needs them, so they stay on the server.
  */
 const TABLES: Record<string, readonly CampusBuilding[]> = Object.fromEntries(
-  Object.entries({ brocku, carleton, concordia, dalhousie, guelph, mcgill, mcmaster, mun, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
+  Object.entries({ berkeley, brocku, carleton, columbia, concordia, dalhousie, guelph, mcgill, mcmaster, mun, nyu, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, umich, upenn, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
     .map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
 );
 
