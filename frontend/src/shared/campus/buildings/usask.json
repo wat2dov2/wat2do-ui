@@ -1,0 +1,462 @@
+[
+ {
+  "id": "ARTS",
+  "name": "Arts",
+  "code": "ARTS",
+  "aliases": [
+   "ARTS",
+   "Arts Tunnel",
+   "Arts Building",
+   "Arts 1",
+   "Arts 2",
+   "Arts 3",
+   "Arts 7",
+   "Arts Room"
+  ],
+  "lat": 52.13234,
+  "lng": -106.637726
+ },
+ {
+  "id": "ENG",
+  "name": "Engineering",
+  "code": "ENG",
+  "aliases": [
+   "ENG",
+   "Engineering Building",
+   "Engineering"
+  ],
+  "lat": 52.132348,
+  "lng": -106.629128
+ },
+ {
+  "id": "ARCH",
+  "name": "Archaeology",
+  "code": "ARCH",
+  "aliases": [
+   "ARCH",
+   "Archaeology"
+  ],
+  "lat": 52.131828,
+  "lng": -106.63076
+ },
+ {
+  "id": "PHYSIC",
+  "name": "Physics",
+  "code": "PHYSIC",
+  "aliases": [
+   "Physics Building",
+   "Physics"
+  ],
+  "lat": 52.131528,
+  "lng": -106.632992
+ },
+ {
+  "id": "THORV",
+  "name": "Thorvaldson",
+  "code": "THORV",
+  "aliases": [
+   "THORV",
+   "Thorvaldson",
+   "Spinks"
+  ],
+  "lat": 52.132459,
+  "lng": -106.635565
+ },
+ {
+  "id": "EDUC",
+  "name": "Education",
+  "code": "EDUC",
+  "aliases": [
+   "EDUC",
+   "Education Building",
+   "Education Gym",
+   "Education Lounge"
+  ],
+  "lat": 52.135139,
+  "lng": -106.637091
+ },
+ {
+  "id": "DIEF",
+  "name": "Diefenbaker Canada Centre",
+  "code": "DIEF",
+  "aliases": [
+   "DIEF",
+   "Diefenbaker Canada Centre"
+  ],
+  "lat": 52.133902,
+  "lng": -106.640066
+ },
+ {
+  "id": "KIRK",
+  "name": "Kirk Hall",
+  "code": "KIRK",
+  "aliases": [
+   "KIRK",
+   "Kirk Hall"
+  ],
+  "lat": 52.132565,
+  "lng": -106.632161
+ },
+ {
+  "id": "WCVM",
+  "name": "Western College of Veterinary Medicine",
+  "code": "WCVM",
+  "aliases": [
+   "WCVM",
+   "Western College of Veterinary Medicine"
+  ],
+  "lat": 52.13418,
+  "lng": -106.62972
+ },
+ {
+  "id": "DENT",
+  "name": "Dental Clinic",
+  "code": "DENT",
+  "aliases": [
+   "DENT",
+   "Dental Clinic"
+  ],
+  "lat": 52.130148,
+  "lng": -106.639363
+ },
+ {
+  "id": "HLTH",
+  "name": "Health Sciences",
+  "code": "HLTH",
+  "aliases": [
+   "HLTH",
+   "Health Sciences Building",
+   "Health Sciences",
+   "Health Science"
+  ],
+  "lat": 52.131062,
+  "lng": -106.63918
+ },
+ {
+  "id": "MCLN",
+  "name": "McLean Hall",
+  "code": "MCLN",
+  "aliases": [
+   "MCLN",
+   "McLean Hall"
+  ],
+  "lat": 52.129889,
+  "lng": -106.63785
+ },
+ {
+  "id": "MURRY",
+  "name": "Murray",
+  "code": "MURRY",
+  "aliases": [
+   "MURRY",
+   "Murray Library",
+   "Murray"
+  ],
+  "lat": 52.131143,
+  "lng": -106.636693
+ },
+ {
+  "id": "BIOL",
+  "name": "W.P. Thompson",
+  "code": "BIOL",
+  "aliases": [
+   "BIOL",
+   "W.P. Thompson",
+   "WP Thompson"
+  ],
+  "lat": 52.13221,
+  "lng": -106.634084
+ },
+ {
+  "id": "ESB",
+  "name": "Edwards School of Business",
+  "code": "ESB",
+  "aliases": [
+   "ESB",
+   "Edwards School of Business",
+   "Edwards Student Lounge",
+   "Edward’s School",
+   "Edwards Room"
+  ],
+  "lat": 52.133173,
+  "lng": -106.638128
+ },
+ {
+  "id": "LAW",
+  "name": "Law",
+  "code": "LAW",
+  "aliases": [
+   "LAW",
+   "Law Building"
+  ],
+  "lat": 52.132842,
+  "lng": -106.639027
+ },
+ {
+  "id": "PAC",
+  "name": "Physical Activity Complex (PAC)",
+  "code": "PAC",
+  "aliases": [
+   "PAC",
+   "Physical Activity Complex",
+   "Physical Activity Complex (PAC)",
+   "Physical Education Complex"
+  ],
+  "lat": 52.129955,
+  "lng": -106.631133
+ },
+ {
+  "id": "geology",
+  "name": "Geology",
+  "code": null,
+  "aliases": [
+   "Geology Building",
+   "Geology",
+   "Geol "
+  ],
+  "lat": 52.131828,
+  "lng": -106.634466
+ },
+ {
+  "id": "john-mitchell",
+  "name": "John Mitchell",
+  "code": null,
+  "aliases": [
+   "John Mitchell"
+  ],
+  "lat": 52.131922,
+  "lng": -106.631463
+ },
+ {
+  "id": "administration",
+  "name": "Administration",
+  "code": null,
+  "aliases": [],
+  "lat": 52.13043,
+  "lng": -106.632277
+ },
+ {
+  "id": "place-riel",
+  "name": "Place Riel Student Centre",
+  "code": null,
+  "aliases": [
+   "Place Riel",
+   "Place Riel Student Centre",
+   "Campus Club Space",
+   "Campus Club Room"
+  ],
+  "lat": 52.130711,
+  "lng": -106.636539
+ },
+ {
+  "id": "mub",
+  "name": "Memorial Union Building (MUB) Louis'",
+  "code": null,
+  "aliases": [
+   "Memorial Union Building",
+   "MUB",
+   "Louis'",
+   "Louis’",
+   "Memorial Union Building (MUB) Louis'",
+   "93 Campus Drive",
+   "93 Campus Dr"
+  ],
+  "lat": 52.129846,
+  "lng": -106.635011
+ },
+ {
+  "id": "red-bear",
+  "name": "Gordon Oakes Red Bear Student Centre",
+  "code": null,
+  "aliases": [
+   "Gordon Oakes Red Bear",
+   "Gordon Oakes Red Bear Student Centre"
+  ],
+  "lat": 52.131511,
+  "lng": -106.637698
+ },
+ {
+  "id": "csrb",
+  "name": "Collaborative Science Research Building",
+  "code": null,
+  "aliases": [
+   "Collaborative Science Research",
+   "Collaborative Science Research Building",
+   "Collaborative Science"
+  ],
+  "lat": 52.132587,
+  "lng": -106.633872
+ },
+ {
+  "id": "merlis-belsher",
+  "name": "Merlis Belsher Place",
+  "code": null,
+  "aliases": [
+   "Merlis Belsher",
+   "Merlis Belcher",
+   "Merlis Belsher Place"
+  ],
+  "lat": 52.126293,
+  "lng": -106.62717
+ },
+ {
+  "id": "field-house",
+  "name": "Saskatoon Field House",
+  "code": null,
+  "aliases": [
+   "Saskatoon Field House",
+   "Saskatoon Fieldhouse",
+   "Field House"
+  ],
+  "lat": 52.127398,
+  "lng": -106.62704
+ },
+ {
+  "id": "peter-mackinnon",
+  "name": "Peter Mackinnon",
+  "code": null,
+  "aliases": [
+   "Peter Mackinnon",
+   "Peter MacKinnon"
+  ],
+  "lat": 52.130648,
+  "lng": -106.632667
+ },
+ {
+  "id": "marquis-hall",
+  "name": "Marquis Hall",
+  "code": null,
+  "aliases": [
+   "Marquis Hall"
+  ],
+  "lat": 52.130847,
+  "lng": -106.635525
+ },
+ {
+  "id": "quappelle-hall",
+  "name": "Qu'Appelle Hall",
+  "code": null,
+  "aliases": [
+   "Qu'Appelle Hall"
+  ],
+  "lat": 52.130437,
+  "lng": -106.634998
+ },
+ {
+  "id": "saskatchewan-hall",
+  "name": "Saskatchewan Hall",
+  "code": null,
+  "aliases": [
+   "Saskatchewan Hall"
+  ],
+  "lat": 52.130312,
+  "lng": -106.634096
+ },
+ {
+  "id": "athabasca-hall",
+  "name": "Athabasca Hall",
+  "code": null,
+  "aliases": [
+   "Athabasca Hall"
+  ],
+  "lat": 52.129893,
+  "lng": -106.633665
+ },
+ {
+  "id": "emmanuel-st-chad",
+  "name": "College of Emmanuel & St. Chad",
+  "code": null,
+  "aliases": [
+   "College of Emmanuel & St. Chad",
+   "Emmanuel & St. Chad",
+   "GSA Commons",
+   "Emmanuel and St. Chad"
+  ],
+  "lat": 52.129614,
+  "lng": -106.637814
+ },
+ {
+  "id": "stm",
+  "name": "St. Thomas More College",
+  "code": null,
+  "aliases": [
+   "St. Thomas More",
+   "STM College",
+   "St. Thomas More College",
+   "STM Student Lounge"
+  ],
+  "lat": 52.129456,
+  "lng": -106.636649
+ },
+ {
+  "id": "st-andrews",
+  "name": "St. Andrew's College",
+  "code": null,
+  "aliases": [
+   "St. Andrew's College",
+   "St. Andrew's"
+  ],
+  "lat": 52.129313,
+  "lng": -106.641959
+ },
+ {
+  "id": "ellis-hall",
+  "name": "Ellis Hall",
+  "code": null,
+  "aliases": [
+   "Ellis Hall"
+  ],
+  "lat": 52.130814,
+  "lng": -106.642883
+ },
+ {
+  "id": "pine-hall",
+  "name": "Pine Hall",
+  "code": null,
+  "aliases": [
+   "Pine Hall"
+  ],
+  "lat": 52.126481,
+  "lng": -106.632344
+ },
+ {
+  "id": "birch-hall",
+  "name": "Birch Hall",
+  "code": null,
+  "aliases": [
+   "Birch Hall"
+  ],
+  "lat": 52.126438,
+  "lng": -106.631387
+ },
+ {
+  "id": "aspen-hall",
+  "name": "Aspen Hall",
+  "code": null,
+  "aliases": [
+   "Aspen Hall"
+  ],
+  "lat": 52.125246,
+  "lng": -106.632346
+ },
+ {
+  "id": "spruce-hall",
+  "name": "Spruce Hall",
+  "code": null,
+  "aliases": [
+   "Spruce Hall"
+  ],
+  "lat": 52.125213,
+  "lng": -106.631398
+ },
+ {
+  "id": "graduate-house",
+  "name": "Graduate House",
+  "code": null,
+  "aliases": [
+   "Graduate House"
+  ],
+  "lat": 52.125173,
+  "lng": -106.633208
+ }
+]

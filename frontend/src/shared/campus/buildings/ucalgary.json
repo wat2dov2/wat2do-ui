@@ -1,0 +1,562 @@
+[
+ {
+  "id": "AD",
+  "name": "Administration",
+  "code": "AD",
+  "aliases": [
+   "AD",
+   "Administration Building",
+   "Administration"
+  ],
+  "lat": 51.078156,
+  "lng": -114.127135
+ },
+ {
+  "id": "AU",
+  "name": "Aurora Hall",
+  "code": "AU",
+  "aliases": [
+   "AU",
+   "Aurora Hall"
+  ],
+  "lat": 51.074925,
+  "lng": -114.134131
+ },
+ {
+  "id": "BI",
+  "name": "Biological Sciences",
+  "code": "BI",
+  "aliases": [
+   "BI",
+   "Biological Sciences",
+   "Biological Science"
+  ],
+  "lat": 51.079935,
+  "lng": -114.125624
+ },
+ {
+  "id": "CCIT",
+  "name": "Calgary Centre for Innovative Technology",
+  "code": "CCIT",
+  "aliases": [
+   "CCIT",
+   "Calgary Centre for Innovative Technology"
+  ],
+  "lat": 51.080358,
+  "lng": -114.133542
+ },
+ {
+  "id": "CD",
+  "name": "Cascade Hall",
+  "code": "CD",
+  "aliases": [
+   "CD",
+   "Cascade Hall"
+  ],
+  "lat": 51.076012,
+  "lng": -114.137462
+ },
+ {
+  "id": "CH",
+  "name": "Craigie Hall Blocks C-G",
+  "code": "CH",
+  "aliases": [
+   "CH",
+   "Craigie Hall",
+   "Craigie Hall Blocks C-G"
+  ],
+  "lat": 51.076641,
+  "lng": -114.129846
+ },
+ {
+  "id": "CR",
+  "name": "Crowsnest Hall",
+  "code": "CR",
+  "aliases": [
+   "CR",
+   "Crowsnest Hall"
+  ],
+  "lat": 51.07919,
+  "lng": -114.134956
+ },
+ {
+  "id": "CSSH",
+  "name": "Cenovus Spo’pi Solar House",
+  "code": "CSSH",
+  "aliases": [
+   "CSSH",
+   "Cenovus Spo’pi Solar House"
+  ],
+  "lat": 51.079755,
+  "lng": -114.133657
+ },
+ {
+  "id": "DC",
+  "name": "Dining Centre",
+  "code": "DC",
+  "aliases": [
+   "DC",
+   "Dining Centre",
+   "Vitruvian"
+  ],
+  "lat": 51.075838,
+  "lng": -114.133466
+ },
+ {
+  "id": "EDC",
+  "name": "Education Classrooms",
+  "code": "EDC",
+  "aliases": [
+   "EDC",
+   "Education Classrooms"
+  ],
+  "lat": 51.076719,
+  "lng": -114.126573
+ },
+ {
+  "id": "EDT",
+  "name": "Education Tower",
+  "code": "EDT",
+  "aliases": [
+   "EDT",
+   "Education Tower"
+  ],
+  "lat": 51.077041,
+  "lng": -114.126113
+ },
+ {
+  "id": "EEEL",
+  "name": "Energy Environment Experiential Learning",
+  "code": "EEEL",
+  "aliases": [
+   "EEEL",
+   "Energy Environment Experiential Learning"
+  ],
+  "lat": 51.081063,
+  "lng": -114.129453
+ },
+ {
+  "id": "ENA",
+  "name": "Engineering Block A",
+  "code": "ENA",
+  "aliases": [
+   "ENA",
+   "Engineering Block A"
+  ],
+  "lat": 51.080296,
+  "lng": -114.131429
+ },
+ {
+  "id": "ENB",
+  "name": "Engineering Block B",
+  "code": "ENB",
+  "aliases": [
+   "ENB",
+   "Engineering Block B"
+  ],
+  "lat": 51.080687,
+  "lng": -114.131524
+ },
+ {
+  "id": "ENC",
+  "name": "Engineering Block C",
+  "code": "ENC",
+  "aliases": [
+   "ENC",
+   "Engineering Block C"
+  ],
+  "lat": 51.080894,
+  "lng": -114.131823
+ },
+ {
+  "id": "END",
+  "name": "Engineering Block D",
+  "code": "END",
+  "aliases": [
+   "END",
+   "Engineering Block D"
+  ],
+  "lat": 51.080541,
+  "lng": -114.132609
+ },
+ {
+  "id": "ENE",
+  "name": "Engineering Block E",
+  "code": "ENE",
+  "aliases": [
+   "ENE",
+   "Engineering Block E"
+  ],
+  "lat": 51.079944,
+  "lng": -114.132518
+ },
+ {
+  "id": "ENF",
+  "name": "Engineering Block F",
+  "code": "ENF",
+  "aliases": [
+   "ENF",
+   "Engineering Block F"
+  ],
+  "lat": 51.079426,
+  "lng": -114.132565
+ },
+ {
+  "id": "ENG",
+  "name": "Engineering Block G",
+  "code": "ENG",
+  "aliases": [
+   "ENG",
+   "Engineering Block G"
+  ],
+  "lat": 51.080287,
+  "lng": -114.132001
+ },
+ {
+  "id": "ES",
+  "name": "Earth Sciences",
+  "code": "ES",
+  "aliases": [
+   "ES",
+   "Earth Sciences",
+   "Earth Science"
+  ],
+  "lat": 51.080197,
+  "lng": -114.129108
+ },
+ {
+  "id": "GL",
+  "name": "Glacier Hall",
+  "code": "GL",
+  "aliases": [
+   "GL",
+   "Glacier Hall"
+  ],
+  "lat": 51.075666,
+  "lng": -114.135989
+ },
+ {
+  "id": "HNSC",
+  "name": "Hunter Student Commons",
+  "code": "HNSC",
+  "aliases": [
+   "HNSC",
+   "Hunter Student Commons",
+   "HSNC"
+  ],
+  "lat": 51.077975,
+  "lng": -114.129032
+ },
+ {
+  "id": "ICT",
+  "name": "Information & Communications Technology",
+  "code": "ICT",
+  "aliases": [
+   "ICT",
+   "ICT Building",
+   "Information and Communications Technology",
+   "Information & Communications Technology"
+  ],
+  "lat": 51.080206,
+  "lng": -114.130373
+ },
+ {
+  "id": "IH",
+  "name": "International House",
+  "code": "IH",
+  "aliases": [
+   "IH",
+   "International House"
+  ],
+  "lat": 51.076171,
+  "lng": -114.132802
+ },
+ {
+  "id": "KA",
+  "name": "Kananaskis Hall",
+  "code": "KA",
+  "aliases": [
+   "KA",
+   "Kananaskis Hall"
+  ],
+  "lat": 51.075362,
+  "lng": -114.134773
+ },
+ {
+  "id": "KNA",
+  "name": "Kinesiology Block A",
+  "code": "KNA",
+  "aliases": [
+   "KNA",
+   "Kinesiology Block A",
+   "Red Gym",
+   "Gold Gym"
+  ],
+  "lat": 51.077126,
+  "lng": -114.132981
+ },
+ {
+  "id": "KNB",
+  "name": "Kinesiology Block B",
+  "code": "KNB",
+  "aliases": [
+   "KNB",
+   "Kinesiology Block B",
+   "Jack Simpson"
+  ],
+  "lat": 51.077958,
+  "lng": -114.133761
+ },
+ {
+  "id": "MEB",
+  "name": "Suncor Building",
+  "code": "MEB",
+  "aliases": [
+   "MEB",
+   "Mechanical Engineering Building",
+   "Suncor Building"
+  ],
+  "lat": 51.08227,
+  "lng": -114.130159
+ },
+ {
+  "id": "MFH",
+  "name": "Murray Fraser Hall",
+  "code": "MFH",
+  "aliases": [
+   "MFH",
+   "Murray Fraser Hall"
+  ],
+  "lat": 51.07706,
+  "lng": -114.12843
+ },
+ {
+  "id": "MH",
+  "name": "MacEwan Hall",
+  "code": "MH",
+  "aliases": [
+   "MH",
+   "Mac Hall",
+   "MacHall",
+   "MacEwan Hall",
+   "The Den",
+   "Black Lounge"
+  ],
+  "lat": 51.078604,
+  "lng": -114.130433
+ },
+ {
+  "id": "MS",
+  "name": "Mathematical Sciences",
+  "code": "MS",
+  "aliases": [
+   "MS",
+   "Mathematical Sciences"
+  ],
+  "lat": 51.079984,
+  "lng": -114.127843
+ },
+ {
+  "id": "MSC",
+  "name": "MacEwan Student Centre",
+  "code": "MSC",
+  "aliases": [
+   "MSC",
+   "MacEwan Student Centre",
+   "That Empty Space"
+  ],
+  "lat": 51.078206,
+  "lng": -114.131735
+ },
+ {
+  "id": "MT",
+  "name": "MacKimmie Tower",
+  "code": "MT",
+  "aliases": [
+   "MT",
+   "MacKimmie",
+   "MacKimmie Tower",
+   "McKimmie Tower"
+  ],
+  "lat": 51.077482,
+  "lng": -114.128877
+ },
+ {
+  "id": "MTH",
+  "name": "Mathison Hall",
+  "code": "MTH",
+  "aliases": [
+   "MTH",
+   "Mathison Hall"
+  ],
+  "lat": 51.076766,
+  "lng": -114.124711
+ },
+ {
+  "id": "OL",
+  "name": "Olympus Hall",
+  "code": "OL",
+  "aliases": [
+   "OL",
+   "Olympus Hall"
+  ],
+  "lat": 51.075006,
+  "lng": -114.135743
+ },
+ {
+  "id": "OO",
+  "name": "Olympic Oval",
+  "code": "OO",
+  "aliases": [
+   "OO",
+   "Olympic Oval"
+  ],
+  "lat": 51.077033,
+  "lng": -114.135704
+ },
+ {
+  "id": "PF",
+  "name": "Professional Faculties",
+  "code": "PF",
+  "aliases": [
+   "PF",
+   "Professional Faculties"
+  ],
+  "lat": 51.077405,
+  "lng": -114.126919
+ },
+ {
+  "id": "RC",
+  "name": "Rozsa Centre",
+  "code": "RC",
+  "aliases": [
+   "RC",
+   "Rozsa Centre"
+  ],
+  "lat": 51.076389,
+  "lng": -114.131494
+ },
+ {
+  "id": "RT",
+  "name": "Reeve Theatre",
+  "code": "RT",
+  "aliases": [
+   "RT",
+   "Reeve Theatre"
+  ],
+  "lat": 51.076275,
+  "lng": -114.130817
+ },
+ {
+  "id": "RU",
+  "name": "Rundle Hall",
+  "code": "RU",
+  "aliases": [
+   "RU",
+   "Rundle Hall"
+  ],
+  "lat": 51.075027,
+  "lng": -114.13281
+ },
+ {
+  "id": "SA",
+  "name": "Science A",
+  "code": "SA",
+  "aliases": [
+   "SA",
+   "Science A"
+  ],
+  "lat": 51.079136,
+  "lng": -114.128195
+ },
+ {
+  "id": "SB",
+  "name": "Science B",
+  "code": "SB",
+  "aliases": [
+   "SB",
+   "Science B"
+  ],
+  "lat": 51.079406,
+  "lng": -114.129436
+ },
+ {
+  "id": "SH",
+  "name": "Scurfield Hall",
+  "code": "SH",
+  "aliases": [
+   "SH",
+   "Scurfield Hall"
+  ],
+  "lat": 51.077361,
+  "lng": -114.12478
+ },
+ {
+  "id": "SS",
+  "name": "Social Sciences",
+  "code": "SS",
+  "aliases": [
+   "SS",
+   "Social Sciences",
+   "Arts Lounge"
+  ],
+  "lat": 51.079135,
+  "lng": -114.126977
+ },
+ {
+  "id": "ST",
+  "name": "Science Theatres",
+  "code": "ST",
+  "aliases": [
+   "ST",
+   "Science Theatres"
+  ],
+  "lat": 51.079639,
+  "lng": -114.127197
+ },
+ {
+  "id": "TFDL",
+  "name": "Taylor Family Digital Library",
+  "code": "TFDL",
+  "aliases": [
+   "TFDL",
+   "Taylor Family Digital Library"
+  ],
+  "lat": 51.077452,
+  "lng": -114.129928
+ },
+ {
+  "id": "TI",
+  "name": "Taylor Institute for Teaching & Learning",
+  "code": "TI",
+  "aliases": [
+   "TI",
+   "Taylor Institute",
+   "Taylor Institute for Teaching & Learning"
+  ],
+  "lat": 51.07912,
+  "lng": -114.131254
+ },
+ {
+  "id": "YA",
+  "name": "Yamnuska Hall",
+  "code": "YA",
+  "aliases": [
+   "YA",
+   "Yamnuska Hall"
+  ],
+  "lat": 51.075077,
+  "lng": -114.137258
+ },
+ {
+  "id": "bauer-arena",
+  "name": "Father David Bauer Arena",
+  "code": null,
+  "aliases": [
+   "Bauer Arena",
+   "Father David Bauer Arena"
+  ],
+  "lat": 51.073791,
+  "lng": -114.126442
+ }
+]

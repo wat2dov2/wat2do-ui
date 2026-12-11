@@ -1,0 +1,531 @@
+[
+ {
+  "id": "university-centre",
+  "name": "UMSU University Centre",
+  "code": null,
+  "aliases": [
+   "UMSU",
+   "University Centre",
+   "VW Social Club",
+   "MPR",
+   "UMSU Commons",
+   "UMSU University Centre"
+  ],
+  "lat": 49.809394,
+  "lng": -97.134556
+ },
+ {
+  "id": "armes",
+  "name": "Armes Building",
+  "code": null,
+  "aliases": [
+   "SSA Lounge",
+   "Armes Building",
+   "Armes"
+  ],
+  "lat": 49.810966,
+  "lng": -97.133843
+ },
+ {
+  "id": "fletcher-argue",
+  "name": "Fletcher Argue Building",
+  "code": null,
+  "aliases": [
+   "Fletcher Argue Building",
+   "Fletcher Argue"
+  ],
+  "lat": 49.809748,
+  "lng": -97.131192
+ },
+ {
+  "id": "tier",
+  "name": "Tier Building",
+  "code": null,
+  "aliases": [
+   "Tier Building",
+   "Tier 1",
+   "Tier 2",
+   "Tier 3",
+   "Tier 4",
+   "Tier 5"
+  ],
+  "lat": 49.809238,
+  "lng": -97.130989
+ },
+ {
+  "id": "helen-glass",
+  "name": "Helen Glass Centre for Nursing",
+  "code": null,
+  "aliases": [
+   "Helen Glass Centre for Nursing",
+   "Helen Glass"
+  ],
+  "lat": 49.809061,
+  "lng": -97.135584
+ },
+ {
+  "id": "eitc-e1",
+  "name": "E.I.T.C. 1 (Engineering)",
+  "code": null,
+  "aliases": [
+   "EITC E1",
+   "EITC-E1",
+   "E1-",
+   "E.I.T.C. 1 (Engineering)",
+   "E.I.T.C. 1"
+  ],
+  "lat": 49.808313,
+  "lng": -97.133504
+ },
+ {
+  "id": "eitc-e2",
+  "name": "E.I.T.C. 2 (Engineering)",
+  "code": null,
+  "aliases": [
+   "EITC E2",
+   "EITC-E2",
+   "E2-",
+   "EITC",
+   "Engineering Atrium",
+   "EITC Atrium",
+   "E.I.T.C. 2 (Engineering)",
+   "E.I.T.C. 2",
+   "E2 Room",
+   "E2 (Engineering"
+  ],
+  "lat": 49.80867,
+  "lng": -97.133784
+ },
+ {
+  "id": "eitc-e3",
+  "name": "E.I.T.C. 3 (Engineering)",
+  "code": null,
+  "aliases": [
+   "EITC E3",
+   "EITC-E3",
+   "E3-",
+   "E.I.T.C. 3 (Engineering)",
+   "E.I.T.C. 3"
+  ],
+  "lat": 49.808385,
+  "lng": -97.134498
+ },
+ {
+  "id": "spe",
+  "name": "Stanley Pauley Engineering Building",
+  "code": null,
+  "aliases": [
+   "Stanley Pauley Engineering Building",
+   "Stanley Pauley Engineering"
+  ],
+  "lat": 49.807838,
+  "lng": -97.134394
+ },
+ {
+  "id": "agriculture",
+  "name": "Agriculture Building",
+  "code": null,
+  "aliases": [
+   "Agriculture Atrium",
+   "Agriculture Building",
+   "Agriculture"
+  ],
+  "lat": 49.806817,
+  "lng": -97.135309
+ },
+ {
+  "id": "agriculture-lecture",
+  "name": "Agriculture Lecture Block",
+  "code": null,
+  "aliases": [
+   "Agriculture Lecture Block"
+  ],
+  "lat": 49.806431,
+  "lng": -97.136772
+ },
+ {
+  "id": "allen",
+  "name": "Allen Building",
+  "code": null,
+  "aliases": [
+   "Allen Building",
+   "Allen Physics",
+   "Allen 1",
+   "Allen 5",
+   "1 Allen",
+   "6 Allen"
+  ],
+  "lat": 49.8107,
+  "lng": -97.134626
+ },
+ {
+  "id": "buller",
+  "name": "Buller Building",
+  "code": null,
+  "aliases": [
+   "Buller Building",
+   "Buller"
+  ],
+  "lat": 49.810515,
+  "lng": -97.133481
+ },
+ {
+  "id": "machray",
+  "name": "Machray Hall",
+  "code": null,
+  "aliases": [
+   "Machray Hall"
+  ],
+  "lat": 49.811285,
+  "lng": -97.133382
+ },
+ {
+  "id": "parker",
+  "name": "Parker Building",
+  "code": null,
+  "aliases": [
+   "Parker Building",
+   "Parker"
+  ],
+  "lat": 49.811325,
+  "lng": -97.134559
+ },
+ {
+  "id": "wallace",
+  "name": "Wallace Building",
+  "code": null,
+  "aliases": [
+   "Wallace Building",
+   "Wallace"
+  ],
+  "lat": 49.811791,
+  "lng": -97.135851
+ },
+ {
+  "id": "isbister",
+  "name": "Isbister Building",
+  "code": null,
+  "aliases": [
+   "Isbister Building",
+   "Isbister"
+  ],
+  "lat": 49.809395,
+  "lng": -97.130538
+ },
+ {
+  "id": "duff-roblin",
+  "name": "Duff Roblin",
+  "code": null,
+  "aliases": [
+   "Duff Roblin"
+  ],
+  "lat": 49.811088,
+  "lng": -97.132388
+ },
+ {
+  "id": "biological-sciences",
+  "name": "Biological Sciences",
+  "code": null,
+  "aliases": [
+   "Biological Sciences"
+  ],
+  "lat": 49.810214,
+  "lng": -97.134786
+ },
+ {
+  "id": "robson-hall",
+  "name": "Robson Hall",
+  "code": null,
+  "aliases": [
+   "Moot Court",
+   "Robson Hall"
+  ],
+  "lat": 49.811914,
+  "lng": -97.130572
+ },
+ {
+  "id": "drake",
+  "name": "Drake Centre",
+  "code": null,
+  "aliases": [
+   "Drake Centre",
+   "Drake 1",
+   "Drake 2",
+   "Drake 3",
+   "DRAKE"
+  ],
+  "lat": 49.808048,
+  "lng": -97.130178
+ },
+ {
+  "id": "education",
+  "name": "Education Building",
+  "code": null,
+  "aliases": [
+   "Education Building",
+   "Education"
+  ],
+  "lat": 49.808813,
+  "lng": -97.136868
+ },
+ {
+  "id": "dafoe-library",
+  "name": "Elizabeth Dafoe Library",
+  "code": null,
+  "aliases": [
+   "Elizabeth Dafoe Library",
+   "Dafoe Library"
+  ],
+  "lat": 49.810284,
+  "lng": -97.131571
+ },
+ {
+  "id": "administration",
+  "name": "Administration",
+  "code": null,
+  "aliases": [
+   "Administration"
+  ],
+  "lat": 49.809584,
+  "lng": -97.132713
+ },
+ {
+  "id": "human-ecology",
+  "name": "Human Ecology Building",
+  "code": null,
+  "aliases": [
+   "Human Ecology Building",
+   "Human Ecology"
+  ],
+  "lat": 49.81081,
+  "lng": -97.132043
+ },
+ {
+  "id": "extended-education",
+  "name": "Extended Education Complex",
+  "code": null,
+  "aliases": [
+   "Extended Education Complex",
+   "Extended Education"
+  ],
+  "lat": 49.807428,
+  "lng": -97.138697
+ },
+ {
+  "id": "russell",
+  "name": "Russell Building",
+  "code": null,
+  "aliases": [
+   "Russell Building",
+   "Russell",
+   "Russel Atrium"
+  ],
+  "lat": 49.808058,
+  "lng": -97.13535
+ },
+ {
+  "id": "architecture-2",
+  "name": "Architecture 2",
+  "code": null,
+  "aliases": [
+   "Architecture 2"
+  ],
+  "lat": 49.807851,
+  "lng": -97.136524
+ },
+ {
+  "id": "igac",
+  "name": "Investors Group Athletic Centre",
+  "code": null,
+  "aliases": [
+   "IG Wealth Management Centre",
+   "Investors Group Athletic Centre",
+   "Athletic Centre"
+  ],
+  "lat": 49.8091,
+  "lng": -97.139662
+ },
+ {
+  "id": "max-bell",
+  "name": "Max Bell Centre",
+  "code": null,
+  "aliases": [
+   "Wayne Fleming Arena",
+   "WFA",
+   "James Daly Fieldhouse",
+   "Max Bell Centre"
+  ],
+  "lat": 49.808304,
+  "lng": -97.139298
+ },
+ {
+  "id": "frank-kennedy",
+  "name": "Frank Kennedy Centre",
+  "code": null,
+  "aliases": [
+   "Frank Kennedy Centre",
+   "Frank Kennedy"
+  ],
+  "lat": 49.807001,
+  "lng": -97.138548
+ },
+ {
+  "id": "active-living",
+  "name": "Active Living Centre",
+  "code": null,
+  "aliases": [
+   "Active Living Centre"
+  ],
+  "lat": 49.806607,
+  "lng": -97.138246
+ },
+ {
+  "id": "fromson-pool",
+  "name": "Joyce Fromson Pool",
+  "code": null,
+  "aliases": [
+   "Joyce Fromson Pool",
+   "Fromson Pool"
+  ],
+  "lat": 49.807172,
+  "lng": -97.137804
+ },
+ {
+  "id": "university-college",
+  "name": "University College",
+  "code": null,
+  "aliases": [
+   "Lockhart Planetarium",
+   "University College"
+  ],
+  "lat": 49.811325,
+  "lng": -97.131265
+ },
+ {
+  "id": "uc-residence",
+  "name": "University College Residence",
+  "code": null,
+  "aliases": [
+   "University College Residence",
+   "College Residence"
+  ],
+  "lat": 49.811445,
+  "lng": -97.130118
+ },
+ {
+  "id": "speechly",
+  "name": "Mary Speechly Hall",
+  "code": null,
+  "aliases": [
+   "Mary Speechly Hall"
+  ],
+  "lat": 49.807036,
+  "lng": -97.131596
+ },
+ {
+  "id": "pembina",
+  "name": "Pembina Hall Residence",
+  "code": null,
+  "aliases": [
+   "Pembina Hall Residence",
+   "Pembina Hall"
+  ],
+  "lat": 49.80749,
+  "lng": -97.131195
+ },
+ {
+  "id": "mauro",
+  "name": "Arthur V. Mauro Residence",
+  "code": null,
+  "aliases": [
+   "Arthur V. Mauro Residence",
+   "Mauro Residence"
+  ],
+  "lat": 49.807297,
+  "lng": -97.132972
+ },
+ {
+  "id": "migizii-agamik",
+  "name": "Migizii Agamik – Bald Eagle Lodge",
+  "code": null,
+  "aliases": [
+   "Migizii Agamik – Bald Eagle Lodge",
+   "Migizii Agamik"
+  ],
+  "lat": 49.808359,
+  "lng": -97.137614
+ },
+ {
+  "id": "tache-1",
+  "name": "Taché Arts Complex–T1",
+  "code": null,
+  "aliases": [
+   "Taché Arts Complex–T1",
+   "Taché Arts"
+  ],
+  "lat": 49.808056,
+  "lng": -97.131584
+ },
+ {
+  "id": "sinnott",
+  "name": "Sinnott",
+  "code": null,
+  "aliases": [
+   "Sinnott"
+  ],
+  "lat": 49.810127,
+  "lng": -97.138501
+ },
+ {
+  "id": "ellis",
+  "name": "Ellis Building",
+  "code": null,
+  "aliases": [
+   "Ellis Building"
+  ],
+  "lat": 49.804913,
+  "lng": -97.136816
+ },
+ {
+  "id": "animal-science",
+  "name": "Animal Science/Entomology",
+  "code": null,
+  "aliases": [
+   "Animal Science/Entomology",
+   "Animal Science"
+  ],
+  "lat": 49.805941,
+  "lng": -97.137684
+ },
+ {
+  "id": "welcome-centre",
+  "name": "Welcome Centre",
+  "code": null,
+  "aliases": [
+   "Welcome Centre"
+  ],
+  "lat": 49.806035,
+  "lng": -97.139715
+ },
+ {
+  "id": "artlab",
+  "name": "ARTlab",
+  "code": null,
+  "aliases": [
+   "ARTlab"
+  ],
+  "lat": 49.808573,
+  "lng": -97.130222
+ },
+ {
+  "id": "mim",
+  "name": "Manitoba Institute for Materials (M.I.M.)",
+  "code": null,
+  "aliases": [
+   "Manitoba Institute for Materials (M.I.M.)",
+   "Institute for Materials"
+  ],
+  "lat": 49.810939,
+  "lng": -97.135173
+ }
+]
