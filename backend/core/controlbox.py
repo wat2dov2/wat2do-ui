@@ -161,10 +161,12 @@ class MapGeocodingControl(_ControlModel):
     idle_poll_seconds: float = Field(gt=0, le=3600, allow_inf_nan=False)
     # Schools gaining pins have their feeds refreshed at most this often.
     feed_refresh_seconds: float = Field(gt=0, le=3600, allow_inf_nan=False)
-    # OpenStreetMap coordinates for campus places Nominatim cannot find by the
-    # name events use and the school's building table
-    # (frontend/src/shared/campus/buildings) does not name, keyed by school
-    # then place name.
+    # Coordinates (an OpenStreetMap footprint's, or the school's official campus
+    # map's) for places a school's events use that Nominatim cannot find by that
+    # name and the school's building table (frontend/src/shared/campus/buildings)
+    # does not name, such as a building of another campus (York's Glendon York
+    # Hall) or of a neighbouring school (Waterloo's Student Life Centre, where
+    # Laurier clubs meet), keyed by school then place name.
     known_places: dict[
         Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*$")],
         dict[
