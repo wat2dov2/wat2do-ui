@@ -18,6 +18,8 @@ function event(id: number, startsInHours: number, overrides: Partial<Event> = {}
     category: "Arts & Culture", price: 0, food: [], registration: false, campus_season_ids: [],
     source_image_url: `https://media.wat2do.io/event-images/${id}.jpg`,
     featured: false, cancelled: false, is_directory_event: false, cohosts: [],
+    // Drawn, as the API's title worker draws every event the featured row may hold.
+    title_svg: `<svg viewBox="0 0 400 80"><text x="200" y="60">EVENT ${id}</text></svg>`,
     ...overrides,
   } as Event;
 }
@@ -103,6 +105,18 @@ test("the featured row leaves out what ended, was cancelled or has no poster, an
   // lead, the sooner first. Event 7 is on now, so it still counts and comes first
   // among the plain ones; 8 starts too late and 9 recurs, so neither tops the row up.
   expect(featuredIds(events)).toEqual([5, 3, 7, 6]);
+});
+
+test("only events whose title is drawn join the featured row, featured or topping it up", () => {
+  const events = [
+    event(1, 2, { featured: true, title_svg: null }),
+    event(2, 3, { featured: true }),
+    event(3, 4, { employers_on_campus: true, title_svg: null }),
+    // A drawing that spells some other lettering on the poster is no drawing of its title.
+    event(4, 5, { competition: true, title_svg: "<svg viewBox=\"0 0 400 80\"><text>WEEK AHEAD</text></svg>" }),
+    event(5, 6),
+  ];
+  expect(featuredIds(events)).toEqual([2, 5]);
 });
 
 test("a club appears in the featured row once, with its highest-ranked event", () => {

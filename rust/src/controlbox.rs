@@ -609,6 +609,16 @@ pub struct EventDiscovery {
     pub campus_seasons: CampusSeasons,
     pub map_geocoding: MapGeocoding,
     pub views: EventViews,
+    pub highlights: EventHighlights,
+}
+
+/// The events page's featured row, which the title worker keeps drawn.
+#[derive(Debug, Deserialize)]
+pub struct EventHighlights {
+    /// The row's length: a school with fewer featured events tops it up.
+    pub featured_count: i64,
+    /// How soon an event that tops the row up must start.
+    pub featured_window_days: i64,
 }
 
 /// The map views' campus centers (`[longitude, latitude]` per school).

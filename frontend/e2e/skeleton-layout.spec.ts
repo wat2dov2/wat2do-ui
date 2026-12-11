@@ -111,9 +111,12 @@ function makeEvent(index: number) {
   const id = index + 1;
   const startsAt = startTime(index < 40 ? index : index * 90);
   const club = CLUB_NAMES[index % CLUB_NAMES.length]!;
+  const title = EVENT_TITLES[index % EVENT_TITLES.length]!;
   return {
     id,
-    title: EVENT_TITLES[index % EVENT_TITLES.length]!,
+    title,
+    // Drawn, as the API's title worker draws the events that fill the featured row (only drawn ones join it).
+    title_svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 90"><text x="200" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="32">${title}</text></svg>`,
     description: index === 0
       ? "Join us for an evening of food, music and friends.\nBring your student card."
       : null,

@@ -1,3 +1,4 @@
+import { drawnTitleSvg } from "@/features/events/lib/titleSvg";
 import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
@@ -58,13 +59,16 @@ function featuredScore(event: Event): number {
  * has a poster, those of verified clubs (clubs that onboarded) first, each
  * group soonest first. A school with fewer than `featuredCount` of them tops
  * the row up with one-off events that start within the window, ranked by their
- * signals, then soonest first, one per club.
+ * signals, then soonest first, one per club. Only events whose title is drawn
+ * (`drawnTitleSvg`) join the row (Tony, 2026-12-10: every featured card shows
+ * its poster's lettering): the API's title worker draws the featured events and
+ * the ones that top up each school's row before they can show here.
  */
 function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: number): Event[] {
   const { featuredCount, featuredWindowMs } = controlBox.eventDiscovery.highlights;
   const featured = soonestFirst
     .map(({ event }) => event)
-    .filter(event => event.featured === true && Boolean(event.source_image_url));
+    .filter(event => event.featured === true && Boolean(event.source_image_url) && drawnTitleSvg(event) !== null);
   const picked = verifiedFirst(featured);
   if (picked.length >= featuredCount) return picked;
 
@@ -75,6 +79,7 @@ function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: numbe
       event.featured !== true
       && startMs <= nowMs + featuredWindowMs
       && Boolean(event.source_image_url)
+      && drawnTitleSvg(event) !== null
       && !recursAtLeastThreeWeeks(event))
     .map(({ event }) => ({ event, score: featuredScore(event) }))
     // Stable: equal scores keep their soonest-first order.

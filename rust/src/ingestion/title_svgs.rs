@@ -30,9 +30,11 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::agent::extension;
 use super::title_svg_rendering::rendering_problem;
-use crate::api::events::store::{featured_events, still_on_at};
+use crate::api::events::store::{
+    featured_events, few_dates, promotable_event, showable_poster, still_on_at,
+};
 use crate::claude::{self, Agent, Limited};
-use crate::controlbox::INGESTION;
+use crate::controlbox::{EVENT_DISCOVERY, INGESTION};
 use crate::images::fetch_image;
 use crate::instagram_publishing::audit::quality_environment;
 use crate::launch_agents::{atomic_write, claude_code_path};
@@ -145,6 +147,9 @@ pub(super) struct Waiting {
     school: String,
     title: String,
     poster: String,
+    /// Not featured, but one of the events that top up its school's featured row,
+    /// which joins the row only once drawn (so the watchdog never waits on it).
+    pub fill: bool,
 }
 
 enum Drawn {
@@ -282,6 +287,7 @@ impl Status {
             .collect();
         self.waiting = events
             .iter()
+            .filter(|(event, _)| !event.fill)
             .map(|(event, _)| {
                 let earlier = before.get(&event.id);
                 WaitingStatus {
@@ -397,33 +403,77 @@ fn drawing_key(drawing: &str, title: &str) -> u64 {
     hasher.finish()
 }
 
+/// [`featured_to_draw`]'s query: `$1` the featured row's window in days, `$2` its
+/// length, `$3` how many events past its free places are drawn as well.
+fn to_draw_sql() -> String {
+    format!(
+        "WITH upcoming AS (SELECT e.id, s.slug, s.hidden, e.title, e.source_image_url, \
+         md5(e.title_svg) AS drawing, next.starts, \
+         coalesce('id:' || e.club_id, 'name:' || e.club, 'event:' || e.id) AS club_key, \
+         2 * coalesce(e.employers_on_campus, false)::int + coalesce(e.competition, false)::int \
+         + coalesce(e.sports_game, false)::int + least(cardinality(e.cohost_club_ids), 2) AS score \
+         FROM public.events e \
+         JOIN public.schools s ON s.id = e.school_id \
+         JOIN LATERAL (SELECT min(d.dtstart_utc) AS starts FROM public.event_dates d \
+         WHERE d.event_id = e.id AND {on}) next ON true \
+         WHERE next.starts IS NOT NULL AND NOT e.cancelled AND e.source_image_url LIKE 'https://%'), \
+         featured AS (SELECT id, slug FROM upcoming WHERE id IN ({featured})), \
+         candidates AS (SELECT DISTINCT ON (u.slug, u.club_key) u.id, u.slug, u.score, u.starts \
+         FROM upcoming u JOIN public.events fe ON fe.id = u.id \
+         WHERE NOT u.hidden AND u.id NOT IN (SELECT id FROM featured) \
+         AND u.starts <= now() + make_interval(days => $1::int) \
+         AND {promotable} AND {few_dates} AND {poster} \
+         ORDER BY u.slug, u.club_key, u.score DESC, u.starts, u.id), \
+         ranked AS (SELECT id, slug, row_number() OVER (PARTITION BY slug ORDER BY score DESC, starts, id) AS place \
+         FROM candidates), \
+         fill AS (SELECT r.id FROM ranked r \
+         WHERE r.place <= $2 - (SELECT count(*) FROM featured f WHERE f.slug = r.slug) + $3 \
+         AND (SELECT count(*) FROM featured f WHERE f.slug = r.slug) < $2) \
+         SELECT id::bigint, slug, title, source_image_url, drawing, id NOT IN (SELECT id FROM featured) AS fill \
+         FROM upcoming WHERE id IN (SELECT id FROM featured) OR id IN (SELECT id FROM fill) \
+         ORDER BY fill, starts, id",
+        on = still_on_at("now()"),
+        featured = featured_events!("ARRAY(SELECT id FROM upcoming)"),
+        promotable = promotable_event!("fe"),
+        few_dates = few_dates!("fe"),
+        poster = showable_poster!("fe"),
+    )
+}
+
+/// How many events past a school's featured row's free places are drawn as well,
+/// so the row stays full when a drawing fails or an event drops out of it.
+const FILL_SPARE: i64 = 2;
+
 /// The featured events still on (picked for a carousel draft or hosted by a claimed
 /// club, exactly as the events feed marks them, [`featured_events`], and still on
 /// by the rule the site lists by, [`still_on_at`]) with a poster but no drawing that
 /// spells their title and renders cleanly, soonest first, each with its school and
-/// its drawing's md5.
+/// its drawing's md5; then, the same way, the events that top up the featured row
+/// of each visible school with fewer than `featured_count` featured events
+/// (Tony, 2026-12-10: every card in the row shows its drawn title, drawn before
+/// it shows). Those are ranked as the site ranks them (`pickFeaturedEvents` in
+/// `frontend/src/features/events/lib/eventHighlights.ts`): promotable one-off or
+/// two-day events with a showable poster, starting within `featured_window_days`,
+/// employers on campus counting two, a competition, a varsity game and each of up
+/// to two co-hosts one, then soonest first, one per club, as many as the row's
+/// free places and [`FILL_SPARE`] more. The site tops the row up only with drawn
+/// events, so a ranking that differs a little leaves a place empty, never undrawn.
 pub(super) async fn featured_to_draw(
     db: &PgPool,
     checked: &mut Checked,
 ) -> Result<Vec<(Waiting, Option<String>)>> {
-    let events: Vec<(i64, String, String, String, Option<String>)> = sqlx::query_as(&format!(
-        "WITH upcoming AS (SELECT e.id, s.slug, e.title, e.source_image_url, \
-         md5(e.title_svg) AS drawing, next.starts FROM public.events e \
-         JOIN public.schools s ON s.id = e.school_id \
-         JOIN LATERAL (SELECT min(d.dtstart_utc) AS starts FROM public.event_dates d \
-         WHERE d.event_id = e.id AND {on}) next ON true \
-         WHERE next.starts IS NOT NULL AND NOT e.cancelled AND e.source_image_url LIKE 'https://%') \
-         SELECT id::bigint, slug, title, source_image_url, drawing FROM upcoming WHERE id IN ({featured}) \
-         ORDER BY starts, id",
-        on = still_on_at("now()"),
-        featured = featured_events!("ARRAY(SELECT id FROM upcoming)"),
-    ))
-    .fetch_all(db)
-    .await?;
+    let highlights = &EVENT_DISCOVERY.highlights;
+    let events: Vec<(i64, String, String, String, Option<String>, bool)> =
+        sqlx::query_as(&to_draw_sql())
+            .bind(i32::try_from(highlights.featured_window_days)?)
+            .bind(highlights.featured_count)
+            .bind(FILL_SPARE)
+            .fetch_all(db)
+            .await?;
     // Read and lay out only the drawings not seen before, off the async threads.
     let unseen: Vec<i64> = events
         .iter()
-        .filter(|(_, _, title, _, drawing)| {
+        .filter(|(_, _, title, _, drawing, _)| {
             drawing
                 .as_deref()
                 .is_some_and(|drawing| !checked.0.contains_key(&drawing_key(drawing, title)))
@@ -452,7 +502,7 @@ pub(super) async fn featured_to_draw(
     }
     Ok(events
         .into_iter()
-        .filter(|(_, _, title, _, drawing)| {
+        .filter(|(_, _, title, _, drawing, _)| {
             !drawing.as_deref().is_some_and(|drawing| {
                 checked
                     .0
@@ -461,13 +511,14 @@ pub(super) async fn featured_to_draw(
                     .unwrap_or(false)
             })
         })
-        .map(|(id, school, title, poster, drawing)| {
+        .map(|(id, school, title, poster, drawing, fill)| {
             (
                 Waiting {
                     id,
                     school,
                     title,
                     poster,
+                    fill,
                 },
                 drawing,
             )
