@@ -252,4 +252,24 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("ualberta", [
     "KHRA 2-150", "ECHA/KHRA", "Dewey's", "Muttart Conservatory", "Tory 2-58", "Carruthers Student Commons", "Online (MS Teams)", "ETLC Solarium",
   ])).toEqual({ khra: [1, 2], NPP: [3], tory: [5], BUS: [6], ETLC: [8] });
+  // U-M names: Mason Hall rooms by MH, Ross rooms by their R-number; "The Diag" is open ground, not a building.
+  expect(placedAt("umich", [
+    "MH 1449", "3463 Mason Hall", "R1220", "Trotter Multicultural Center", "The Diag", "NUB 1528", "Michigan Union, Pendleton Room", "Online (Zoom)",
+  ])).toEqual({ "mason-hall": [1, 2], ross: [3], trotter: [4], nub: [6], "michigan-union": [7] });
+  // Penn's codes (JMHH, SHDH) and house names; Casa Latina is in the ARCH, and the Rodin Museum is not Rodin College House.
+  expect(placedAt("upenn", [
+    "JMHH F55", "SHDH 1201", "Gutmann 5th Floor Kitchen", "Casa Latina", "Rodin Museum", "Houston Hall, Bodek Lounge", "Penn Women's Center", "Rodin Rooftop Lounge",
+  ])).toEqual({ JMHH: [1], SHDH: [2], "gutmann-house": [3], ARCH: [4], "houston-hall": [6], "locust-house": [7], RODN: [8] });
+  // Columbia: Rennert Hall is the Kraft Center, but Robert K. Kraft Field is at Baker; "Hamilton Heights" is not Hamilton Hall.
+  expect(placedAt("columbia", [
+    "Lerner Satow Room", "Hamilton 702", "Rennert", "Robert K Kraft Field", "Hamilton Heights", "IAB 1501", "Postcrypt Coffeehouse", "Schiller Court at Levien Gymnasium",
+  ])).toEqual({ lerner: [1], hamilton: [2], kraft: [3], iab: [6], "st-pauls": [7], "university-hall": [8] });
+  // Berkeley: HFA rooms and the QARC are in Hearst Field Annex, SERC in the Student Union; "Sproul Rooms" at I-House is not Sproul Plaza.
+  expect(placedAt("berkeley", [
+    "HFA D33", "QARC", "SERC Space, MLK BNorth", "Sproul Rooms, International House", "Upper Sproul", "Dwinelle 145", "UC Davis", "SOCS 151",
+  ])).toEqual({ hfa: [1, 2], mlk: [3], "i-house": [4], "sproul-hall": [5], dwinelle: [6], socs: [8] });
+  // NYU: The NEST is in Kimmel (Abu Dhabi's "The Nest" in building A5 is not), UC/LC rooms are Tisch Hall's, and Paulson Auditorium is in KMC, not the Paulson Center.
+  expect(placedAt("nyu", [
+    "The NEST", "KMC 2-60", "UC-25", "Paulson Auditorium", "The Nest, room 204, Social Science Building A5", "GCASL 461", "Espacio de Culturas, 53 Washington Square South", "Bobst Library", "370 Jay St",
+  ])).toEqual({ KIMM: [1], KMEC: [2, 4], TISC: [3], GCASL: [6], KJCC: [7], BOBS: [8] });
 });

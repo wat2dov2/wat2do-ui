@@ -52,15 +52,18 @@ macro_rules! tables {
     };
 }
 
-const TABLES: [(&str, &str); 28] = tables!(
+const TABLES: [(&str, &str); 33] = tables!(
+    "berkeley",
     "brocku",
     "carleton",
+    "columbia",
     "concordia",
     "dalhousie",
     "guelph",
     "mcgill",
     "mcmaster",
     "mun",
+    "nyu",
     "ocadu",
     "ontariotech",
     "ottawa",
@@ -71,6 +74,8 @@ const TABLES: [(&str, &str); 28] = tables!(
     "ucalgary",
     "ulaval",
     "umanitoba",
+    "umich",
+    "upenn",
     "uqam",
     "usask",
     "utm",
@@ -195,7 +200,7 @@ mod tests {
         );
         assert!(picked("uwaterloo", "building:NOPE").is_none());
         assert!(picked("uwaterloo", "DC").is_none());
-        assert!(picked("columbia", "building:DC").is_none());
+        assert!(picked("testu", "building:DC").is_none());
     }
 
     #[test]
@@ -210,6 +215,6 @@ mod tests {
         ));
         assert!(prompt.contains("\nE7: Engineering 7 (also PSE, Pearl Sullivan)\n"));
         assert!(prompt.contains("\nE5: Engineering 5\n"));
-        assert!(super::prompt("columbia").is_none());
+        assert!(super::prompt("testu").is_none());
     }
 }

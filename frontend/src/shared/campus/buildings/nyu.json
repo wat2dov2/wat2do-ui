@@ -1,0 +1,422 @@
+[
+ {
+  "id": "KIMM",
+  "name": "Helen and Martin Kimmel University Center",
+  "code": "KIMM",
+  "aliases": [
+   "KIMM",
+   "Kimmel",
+   "KC ",
+   "NEST",
+   "Helen and Martin Kimmel University Center",
+   "Kimmel University Center"
+  ],
+  "lat": 40.729785,
+  "lng": -73.997904
+ },
+ {
+  "id": "GCASL",
+  "name": "Global Center for Academic and Spiritual Life",
+  "code": "GCASL",
+  "aliases": [
+   "GCASL",
+   "Global Center for Academic",
+   "Global Center for Academic and Spiritual Life"
+  ],
+  "lat": 40.729884,
+  "lng": -73.998188
+ },
+ {
+  "id": "KMEC",
+  "name": "Henry Kaufman Management Education Center",
+  "code": "KMEC",
+  "aliases": [
+   "KMEC",
+   "KMC",
+   "Kaufman Management",
+   "Henry Kaufman Management Education Center",
+   "Paulson Auditorium"
+  ],
+  "lat": 40.729108,
+  "lng": -73.996552
+ },
+ {
+  "id": "TISC",
+  "name": "Tisch Hall",
+  "code": "TISC",
+  "aliases": [
+   "TISC",
+   "Tisch Hall",
+   "T-2",
+   "UC-2",
+   "LC-2"
+  ],
+  "lat": 40.728781,
+  "lng": -73.99622
+ },
+ {
+  "id": "PLSS",
+  "name": "Pless Building",
+  "code": "PLSS",
+  "aliases": [
+   "PLSS",
+   "Pless Hall",
+   "Pless Building"
+  ],
+  "lat": 40.729889,
+  "lng": -73.996023
+ },
+ {
+  "id": "PANX",
+  "name": "Pless Annex",
+  "code": "PANX",
+  "aliases": [
+   "PANX",
+   "Pless Annex"
+  ],
+  "lat": 40.729815,
+  "lng": -73.995847
+ },
+ {
+  "id": "BRNF",
+  "name": "Bronfman Center",
+  "code": "BRNF",
+  "aliases": [
+   "BRNF",
+   "Bronfman",
+   "Bronfman Center"
+  ],
+  "lat": 40.73329,
+  "lng": -73.994618
+ },
+ {
+  "id": "20CS",
+  "name": "20 Cooper Square",
+  "code": "20CS",
+  "aliases": [
+   "20CS",
+   "20 Cooper Square"
+  ],
+  "lat": 40.727915,
+  "lng": -73.991755
+ },
+ {
+  "id": "25W4",
+  "name": "25 West 4th Street",
+  "code": "25W4",
+  "aliases": [
+   "25W4",
+   "25 W 4th",
+   "25 West 4th",
+   "25 W Fourth",
+   "25 West Fourth",
+   "25 West 4th Street"
+  ],
+  "lat": 40.729192,
+  "lng": -73.99536
+ },
+ {
+  "id": "181M",
+  "name": "Paulson Center",
+  "code": "181M",
+  "aliases": [
+   "181M",
+   "Paulson",
+   "181 Mercer",
+   "Paulson Center"
+  ],
+  "lat": 40.726569,
+  "lng": -73.997478
+ },
+ {
+  "id": "721B",
+  "name": "721 Broadway",
+  "code": "721B",
+  "aliases": [
+   "721B",
+   "721 Broadway"
+  ],
+  "lat": 40.729617,
+  "lng": -73.993833
+ },
+ {
+  "id": "SILV",
+  "name": "Silver Center for Arts & Science",
+  "code": "SILV",
+  "aliases": [
+   "SILV",
+   "Silver Center",
+   "Silver Building",
+   "Silver Center for Arts & Science"
+  ],
+  "lat": 40.730344,
+  "lng": -73.9956
+ },
+ {
+  "id": "BOBS",
+  "name": "Bobst Library",
+  "code": "BOBS",
+  "aliases": [
+   "BOBS",
+   "Bobst",
+   "Bobst Library"
+  ],
+  "lat": 40.729429,
+  "lng": -73.997218
+ },
+ {
+  "id": "CIWW",
+  "name": "Courant Institute / Warren Weaver Hall",
+  "code": "CIWW",
+  "aliases": [
+   "CIWW",
+   "Warren Weaver",
+   "Courant Institute",
+   "Courant Institute / Warren Weaver Hall",
+   "Warren Weaver Hall"
+  ],
+  "lat": 40.728671,
+  "lng": -73.995673
+ },
+ {
+  "id": "MEYR",
+  "name": "Meyer Hall",
+  "code": "MEYR",
+  "aliases": [
+   "MEYR",
+   "Meyer Hall"
+  ],
+  "lat": 40.72899,
+  "lng": -73.99414
+ },
+ {
+  "id": "FURH",
+  "name": "J. Furman Hall",
+  "code": "FURH",
+  "aliases": [
+   "FURH",
+   "Furman Hall",
+   "J. Furman Hall"
+  ],
+  "lat": 40.730037,
+  "lng": -73.998786
+ },
+ {
+  "id": "VAND",
+  "name": "Vanderbilt Hall",
+  "code": "VAND",
+  "aliases": [
+   "VAND",
+   "Vanderbilt Hall"
+  ],
+  "lat": 40.730545,
+  "lng": -73.99949
+ },
+ {
+  "id": "KIMB",
+  "name": "Kimball Hall",
+  "code": "KIMB",
+  "aliases": [
+   "KIMB",
+   "Kimball Hall"
+  ],
+  "lat": 40.730114,
+  "lng": -73.99481
+ },
+ {
+  "id": "WAVE",
+  "name": "Waverly Building",
+  "code": "WAVE",
+  "aliases": [
+   "WAVE",
+   "Waverly Building"
+  ],
+  "lat": 40.730308,
+  "lng": -73.995175
+ },
+ {
+  "id": "BRWN",
+  "name": "Brown Building",
+  "code": "BRWN",
+  "aliases": [
+   "BRWN",
+   "Brown Building"
+  ],
+  "lat": 40.73008,
+  "lng": -73.99537
+ },
+ {
+  "id": "665B",
+  "name": "665 Broadway",
+  "code": "665B",
+  "aliases": [
+   "665B",
+   "665 Broadway"
+  ],
+  "lat": 40.72743,
+  "lng": -73.995686
+ },
+ {
+  "id": "BRTN",
+  "name": "Brittany Hall",
+  "code": "BRTN",
+  "aliases": [
+   "BRTN",
+   "Brittany Hall"
+  ],
+  "lat": 40.732087,
+  "lng": -73.991817
+ },
+ {
+  "id": "RUBN",
+  "name": "Rubin Hall",
+  "code": "RUBN",
+  "aliases": [
+   "RUBN",
+   "Rubin Hall"
+  ],
+  "lat": 40.733452,
+  "lng": -73.995022
+ },
+ {
+  "id": "WEIN",
+  "name": "Weinstein Residence Hall",
+  "code": "WEIN",
+  "aliases": [
+   "WEIN",
+   "Weinstein",
+   "Weinstein Residence Hall"
+  ],
+  "lat": 40.7309,
+  "lng": -73.994649
+ },
+ {
+  "id": "FOUN",
+  "name": "Founders Hall",
+  "code": "FOUN",
+  "aliases": [
+   "FOUN",
+   "Founders Hall"
+  ],
+  "lat": 40.732046,
+  "lng": -73.989293
+ },
+ {
+  "id": "KJCC",
+  "name": "King Juan Carlos Center",
+  "code": "KJCC",
+  "aliases": [
+   "KJCC",
+   "King Juan Carlos",
+   "Espacio de Culturas",
+   "53 Washington Square South",
+   "King Juan Carlos Center"
+  ],
+  "lat": 40.730348,
+  "lng": -73.998634
+ },
+ {
+  "id": "CANT",
+  "name": "Cantor Film Center",
+  "code": "CANT",
+  "aliases": [
+   "CANT",
+   "Cantor Film",
+   "Cantor Film Center"
+  ],
+  "lat": 40.731185,
+  "lng": -73.994442
+ },
+ {
+  "id": "GODD",
+  "name": "Goddard Hall",
+  "code": "GODD",
+  "aliases": [
+   "GODD",
+   "Goddard Hall"
+  ],
+  "lat": 40.729631,
+  "lng": -73.996212
+ },
+ {
+  "id": "HADY",
+  "name": "Hayden Hall",
+  "code": "HADY",
+  "aliases": [
+   "HADY",
+   "Hayden Hall"
+  ],
+  "lat": 40.727729,
+  "lng": -73.995357
+ },
+ {
+  "id": "KEVO",
+  "name": "Kevorkian Center",
+  "code": "KEVO",
+  "aliases": [
+   "KEVO",
+   "Kevorkian",
+   "Kevorkian Center"
+  ],
+  "lat": 40.730442,
+  "lng": -73.998873
+ },
+ {
+  "id": "DEUT",
+  "name": "Deutsches Haus (German House)",
+  "code": "DEUT",
+  "aliases": [
+   "DEUT",
+   "Deutsches Haus",
+   "Deutsches Haus (German House)"
+  ],
+  "lat": 40.731385,
+  "lng": -73.99518
+ },
+ {
+  "id": "PALL",
+  "name": "The Palladium Residence Hall",
+  "code": "PALL",
+  "aliases": [
+   "PALL",
+   "Palladium",
+   "The Palladium Residence Hall"
+  ],
+  "lat": 40.733307,
+  "lng": -73.988407
+ },
+ {
+  "id": "ALUM",
+  "name": "Alumni Hall",
+  "code": "ALUM",
+  "aliases": [
+   "ALUM",
+   "Alumni Hall"
+  ],
+  "lat": 40.730132,
+  "lng": -73.988943
+ },
+ {
+  "id": "12WV",
+  "name": "12 Waverly Place",
+  "code": "12WV",
+  "aliases": [
+   "12WV",
+   "12 Waverly",
+   "12 Waverly Place"
+  ],
+  "lat": 40.729906,
+  "lng": -73.994391
+ },
+ {
+  "id": "1WSN",
+  "name": "1 Washington Square North",
+  "code": "1WSN",
+  "aliases": [
+   "1WSN",
+   "1 Washington Square North"
+  ],
+  "lat": 40.730994,
+  "lng": -73.995516
+ }
+]

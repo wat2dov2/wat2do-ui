@@ -1,0 +1,632 @@
+[
+ {
+  "id": "mason-hall",
+  "name": "Mason Hall",
+  "code": null,
+  "aliases": [
+   "MH",
+   "Mason Hall"
+  ],
+  "lat": 42.277058,
+  "lng": -83.7395
+ },
+ {
+  "id": "angell-hall",
+  "name": "Angell Hall and Tisch Hall",
+  "code": null,
+  "aliases": [
+   "Angell Hall",
+   "AH",
+   "Tisch Hall",
+   "Angell Hall and Tisch Hall"
+  ],
+  "lat": 42.276701,
+  "lng": -83.739859
+ },
+ {
+  "id": "haven-hall",
+  "name": "Haven Hall",
+  "code": null,
+  "aliases": [
+   "Haven Hall"
+  ],
+  "lat": 42.276457,
+  "lng": -83.739228
+ },
+ {
+  "id": "michigan-union",
+  "name": "Michigan Union",
+  "code": null,
+  "aliases": [
+   "Michigan Union",
+   "The Union",
+   "Union Ballroom"
+  ],
+  "lat": 42.275164,
+  "lng": -83.741565
+ },
+ {
+  "id": "michigan-league",
+  "name": "Michigan League",
+  "code": null,
+  "aliases": [
+   "Michigan League",
+   "The League",
+   "Lydia Mendelssohn",
+   "League Ballroom"
+  ],
+  "lat": 42.279313,
+  "lng": -83.737575
+ },
+ {
+  "id": "rackham",
+  "name": "Rackham",
+  "code": null,
+  "aliases": [
+   "Rackham"
+  ],
+  "lat": 42.280842,
+  "lng": -83.738285
+ },
+ {
+  "id": "east-hall",
+  "name": "East Hall",
+  "code": null,
+  "aliases": [
+   "EH",
+   "East Hall"
+  ],
+  "lat": 42.275755,
+  "lng": -83.735204
+ },
+ {
+  "id": "west-hall",
+  "name": "West Hall",
+  "code": null,
+  "aliases": [
+   "WH",
+   "West Hall"
+  ],
+  "lat": 42.275901,
+  "lng": -83.736353
+ },
+ {
+  "id": "palmer-commons",
+  "name": "Palmer Commons",
+  "code": null,
+  "aliases": [
+   "Palmer Commons"
+  ],
+  "lat": 42.280689,
+  "lng": -83.733875
+ },
+ {
+  "id": "east-quad",
+  "name": "East Quad",
+  "code": null,
+  "aliases": [
+   "East Quad"
+  ],
+  "lat": 42.27302,
+  "lng": -83.735151
+ },
+ {
+  "id": "west-quad",
+  "name": "West Quad",
+  "code": null,
+  "aliases": [
+   "West Quad"
+  ],
+  "lat": 42.274976,
+  "lng": -83.742574
+ },
+ {
+  "id": "south-quad",
+  "name": "South Quad",
+  "code": null,
+  "aliases": [
+   "South Quad"
+  ],
+  "lat": 42.273691,
+  "lng": -83.742134
+ },
+ {
+  "id": "north-quad",
+  "name": "North Quad Complex",
+  "code": null,
+  "aliases": [
+   "North Quad",
+   "NQ",
+   "North Quad Complex"
+  ],
+  "lat": 42.280539,
+  "lng": -83.740319
+ },
+ {
+  "id": "crisler",
+  "name": "Crisler Center",
+  "code": null,
+  "aliases": [
+   "Crisler",
+   "Crisler Center"
+  ],
+  "lat": 42.265015,
+  "lng": -83.746688
+ },
+ {
+  "id": "yost",
+  "name": "Yost Ice Arena",
+  "code": null,
+  "aliases": [
+   "Yost",
+   "Yost Ice Arena"
+  ],
+  "lat": 42.267615,
+  "lng": -83.741025
+ },
+ {
+  "id": "michigan-stadium",
+  "name": "Michigan Stadium",
+  "code": null,
+  "aliases": [
+   "Michigan Stadium",
+   "The Big House"
+  ],
+  "lat": 42.264799,
+  "lng": -83.747924
+ },
+ {
+  "id": "SAB",
+  "name": "Student Activities Building",
+  "code": "SAB",
+  "aliases": [
+   "SAB",
+   "Student Activities Building"
+  ],
+  "lat": 42.276583,
+  "lng": -83.742576
+ },
+ {
+  "id": "skb",
+  "name": "School of Kinesiology Building",
+  "code": null,
+  "aliases": [
+   "SKB",
+   "Kinesiology Building",
+   "School of Kinesiology",
+   "School of Kinesiology Building"
+  ],
+  "lat": 42.278077,
+  "lng": -83.738919
+ },
+ {
+  "id": "ross",
+  "name": "Ross School of Business",
+  "code": null,
+  "aliases": [
+   "ROSS",
+   "Ross School of Business",
+   "Ross Business School",
+   "Blau Hall",
+   "Ross R",
+   "R0",
+   "R1",
+   "R2",
+   "R3",
+   "R4",
+   "R5",
+   "Robertson Auditorium",
+   "Tauber Colloquium"
+  ],
+  "lat": 42.272674,
+  "lng": -83.737597
+ },
+ {
+  "id": "ginsberg",
+  "name": "Ginsberg Building",
+  "code": null,
+  "aliases": [
+   "Ginsberg",
+   "Ginsberg Building"
+  ],
+  "lat": 42.271755,
+  "lng": -83.736061
+ },
+ {
+  "id": "taubman-library",
+  "name": "Taubman Health Sciences Library",
+  "code": null,
+  "aliases": [
+   "Taubman Health Sciences Library",
+   "Taubman Library",
+   "Taubman Health Sciences"
+  ],
+  "lat": 42.283583,
+  "lng": -83.734536
+ },
+ {
+  "id": "hill-auditorium",
+  "name": "Hill Auditorium",
+  "code": null,
+  "aliases": [
+   "Hill Auditorium"
+  ],
+  "lat": 42.279145,
+  "lng": -83.739068
+ },
+ {
+  "id": "weill-hall",
+  "name": "Weill Hall",
+  "code": null,
+  "aliases": [
+   "Weill Hall",
+   "Ford School",
+   "FSPP",
+   "Betty Ford Room"
+  ],
+  "lat": 42.272398,
+  "lng": -83.740173
+ },
+ {
+  "id": "school-of-education",
+  "name": "School of Education",
+  "code": null,
+  "aliases": [
+   "School of Education",
+   "SEB",
+   "Marsal"
+  ],
+  "lat": 42.27387,
+  "lng": -83.736422
+ },
+ {
+  "id": "shapiro",
+  "name": "Shapiro Library",
+  "code": null,
+  "aliases": [
+   "Shapiro",
+   "UGLi",
+   "Shapiro Library"
+  ],
+  "lat": 42.275621,
+  "lng": -83.737183
+ },
+ {
+  "id": "power-center",
+  "name": "Power Center",
+  "code": null,
+  "aliases": [
+   "Power Center"
+  ],
+  "lat": 42.2808,
+  "lng": -83.735798
+ },
+ {
+  "id": "imsb",
+  "name": "Intramural Sports",
+  "code": null,
+  "aliases": [
+   "IMSB",
+   "Intramural Sports Building",
+   "IM Building",
+   "Intramural Sports"
+  ],
+  "lat": 42.269391,
+  "lng": -83.742236
+ },
+ {
+  "id": "USB",
+  "name": "Undergraduate Science Building",
+  "code": "USB",
+  "aliases": [
+   "USB",
+   "Undergraduate Science Building"
+  ],
+  "lat": 42.279907,
+  "lng": -83.73506
+ },
+ {
+  "id": "cccb",
+  "name": "Central Campus Classroom Building",
+  "code": null,
+  "aliases": [
+   "CCCB",
+   "Central Campus Classroom",
+   "Central Campus Classroom Building"
+  ],
+  "lat": 42.277943,
+  "lng": -83.73397
+ },
+ {
+  "id": "bsb",
+  "name": "Biological Science Building",
+  "code": null,
+  "aliases": [
+   "BSB",
+   "Biological Science Building",
+   "Biological Sciences Building"
+  ],
+  "lat": 42.278973,
+  "lng": -83.734458
+ },
+ {
+  "id": "trotter",
+  "name": "Trotter William Monroe Multicultural Center",
+  "code": null,
+  "aliases": [
+   "Trotter",
+   "Trotter William Monroe Multicultural Center"
+  ],
+  "lat": 42.277087,
+  "lng": -83.741102
+ },
+ {
+  "id": "dana",
+  "name": "Dana Building",
+  "code": null,
+  "aliases": [
+   "DANA",
+   "Dana Building"
+  ],
+  "lat": 42.277322,
+  "lng": -83.736609
+ },
+ {
+  "id": "lsa",
+  "name": "Literature Science & Arts Building",
+  "code": null,
+  "aliases": [
+   "LSA Building",
+   "Literature Science & Arts Building",
+   "LSA",
+   "Literature Science & Arts"
+  ],
+  "lat": 42.2762,
+  "lng": -83.741357
+ },
+ {
+  "id": "chemistry",
+  "name": "Chemistry & Dow Lab.",
+  "code": null,
+  "aliases": [
+   "Chemistry Building",
+   "CHEM",
+   "Chemistry & Dow Lab.",
+   "Chemistry"
+  ],
+  "lat": 42.27805,
+  "lng": -83.737025
+ },
+ {
+  "id": "weiser-hall",
+  "name": "Weiser Hall",
+  "code": null,
+  "aliases": [
+   "Weiser Hall"
+  ],
+  "lat": 42.276493,
+  "lng": -83.735009
+ },
+ {
+  "id": "randall",
+  "name": "Randall Lab",
+  "code": null,
+  "aliases": [
+   "Randall Lab"
+  ],
+  "lat": 42.276781,
+  "lng": -83.73635
+ },
+ {
+  "id": "lorch-hall",
+  "name": "Lorch Hall",
+  "code": null,
+  "aliases": [
+   "Lorch Hall"
+  ],
+  "lat": 42.273744,
+  "lng": -83.737455
+ },
+ {
+  "id": "lane-hall",
+  "name": "Lane Hall",
+  "code": null,
+  "aliases": [
+   "Lane Hall"
+  ],
+  "lat": 42.279951,
+  "lng": -83.741241
+ },
+ {
+  "id": "hatcher",
+  "name": "Hatcher - North",
+  "code": null,
+  "aliases": [
+   "Hatcher",
+   "Hatcher - North"
+  ],
+  "lat": 42.276205,
+  "lng": -83.738195
+ },
+ {
+  "id": "hutchins-hall",
+  "name": "Hutchins Hall",
+  "code": null,
+  "aliases": [
+   "Hutchins Hall"
+  ],
+  "lat": 42.273689,
+  "lng": -83.739891
+ },
+ {
+  "id": "law-library",
+  "name": "Cook Legal Research (Law Library )",
+  "code": null,
+  "aliases": [
+   "Law Library",
+   "Cook Legal Research (Law Library )"
+  ],
+  "lat": 42.273826,
+  "lng": -83.739369
+ },
+ {
+  "id": "burton-tower",
+  "name": "Burton Tower",
+  "code": null,
+  "aliases": [
+   "Burton Tower",
+   "Burton Memorial Tower"
+  ],
+  "lat": 42.279447,
+  "lng": -83.738714
+ },
+ {
+  "id": "alice-lloyd",
+  "name": "Alice Lloyd",
+  "code": null,
+  "aliases": [
+   "Alice Lloyd"
+  ],
+  "lat": 42.281259,
+  "lng": -83.731684
+ },
+ {
+  "id": "mosher-jordan",
+  "name": "Mosher-Jordan",
+  "code": null,
+  "aliases": [
+   "Mosher-Jordan",
+   "Mosher Jordan"
+  ],
+  "lat": 42.280108,
+  "lng": -83.731514
+ },
+ {
+  "id": "couzens",
+  "name": "Couzens Hall",
+  "code": null,
+  "aliases": [
+   "Couzens",
+   "Couzens Hall"
+  ],
+  "lat": 42.281925,
+  "lng": -83.732553
+ },
+ {
+  "id": "munger",
+  "name": "Munger Graduate Residences",
+  "code": null,
+  "aliases": [
+   "Munger",
+   "Munger Graduate Residences"
+  ],
+  "lat": 42.27472,
+  "lng": -83.743709
+ },
+ {
+  "id": "schembechler",
+  "name": "Schembechler Hall",
+  "code": null,
+  "aliases": [
+   "Schembechler",
+   "Schembechler Hall"
+  ],
+  "lat": 42.266044,
+  "lng": -83.74114
+ },
+ {
+  "id": "glick",
+  "name": "Al Glick Field House",
+  "code": null,
+  "aliases": [
+   "Glick Field House",
+   "Al Glick Field House"
+  ],
+  "lat": 42.265216,
+  "lng": -83.741105
+ },
+ {
+  "id": "coliseum",
+  "name": "Sports Coliseum",
+  "code": null,
+  "aliases": [
+   "Sports Coliseum"
+  ],
+  "lat": 42.272039,
+  "lng": -83.745949
+ },
+ {
+  "id": "keen-arena",
+  "name": "Keen Arena",
+  "code": null,
+  "aliases": [
+   "Keen Arena"
+  ],
+  "lat": 42.269366,
+  "lng": -83.741272
+ },
+ {
+  "id": "stockwell",
+  "name": "Stockwell Hall",
+  "code": null,
+  "aliases": [
+   "Stockwell",
+   "Stockwell Hall"
+  ],
+  "lat": 42.278791,
+  "lng": -83.731623
+ },
+ {
+  "id": "newberry",
+  "name": "Helen Newberry",
+  "code": null,
+  "aliases": [
+   "Helen Newberry"
+  ],
+  "lat": 42.27694,
+  "lng": -83.741558
+ },
+ {
+  "id": "martha-cook",
+  "name": "Martha Cook",
+  "code": null,
+  "aliases": [
+   "Martha Cook"
+  ],
+  "lat": 42.27454,
+  "lng": -83.737964
+ },
+ {
+  "id": "ross-academic",
+  "name": "Ross Academic Center",
+  "code": null,
+  "aliases": [
+   "Ross Academic Center"
+  ],
+  "lat": 42.268593,
+  "lng": -83.740993
+ },
+ {
+  "id": "social-work",
+  "name": "School of Social Work",
+  "code": null,
+  "aliases": [
+   "School of Social Work",
+   "SSWB"
+  ],
+  "lat": 42.274598,
+  "lng": -83.736462
+ },
+ {
+  "id": "nub",
+  "name": "1100 North University Building",
+  "code": null,
+  "aliases": [
+   "NUB",
+   "North University Building",
+   "1100 North University Building"
+  ],
+  "lat": 42.277385,
+  "lng": -83.735315
+ }
+]

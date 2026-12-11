@@ -1,0 +1,519 @@
+[
+ {
+  "id": "lerner",
+  "name": "Alfred J. Lerner Hall",
+  "code": null,
+  "aliases": [
+   "Lerner",
+   "Wang Pavilion",
+   "Wang Pavillion",
+   "Satow",
+   "Roone",
+   "Ferris Booth",
+   "Alfred J. Lerner Hall",
+   "Lerner Hall"
+  ],
+  "lat": 40.806857,
+  "lng": -73.964025
+ },
+ {
+  "id": "hamilton",
+  "name": "Hamilton Hall",
+  "code": null,
+  "aliases": [
+   "Hamilton Hall",
+   "HAM ",
+   "Hamilton 1",
+   "Hamilton 2",
+   "Hamilton 3",
+   "Hamilton 4",
+   "Hamilton 5",
+   "Hamilton 6",
+   "Hamilton 7",
+   "Hamilton Lobby"
+  ],
+  "lat": 40.806823,
+  "lng": -73.961666
+ },
+ {
+  "id": "uris",
+  "name": "Uris Hall",
+  "code": null,
+  "aliases": [
+   "Uris",
+   "URIS",
+   "Uris Hall"
+  ],
+  "lat": 40.808967,
+  "lng": -73.96129
+ },
+ {
+  "id": "geffen",
+  "name": "David Geffen Hall",
+  "code": null,
+  "aliases": [
+   "Geffen",
+   "David Geffen Hall"
+  ],
+  "lat": 40.817719,
+  "lng": -73.958252
+ },
+ {
+  "id": "kravis",
+  "name": "Henry R. Kravis Hall",
+  "code": null,
+  "aliases": [
+   "Kravis",
+   "Henry R. Kravis Hall",
+   "Kravis Hall"
+  ],
+  "lat": 40.818245,
+  "lng": -73.959526
+ },
+ {
+  "id": "mudd",
+  "name": "Mudd Building",
+  "code": null,
+  "aliases": [
+   "Mudd",
+   "MUDD",
+   "Mudd Building"
+  ],
+  "lat": 40.809356,
+  "lng": -73.959967
+ },
+ {
+  "id": "pupin",
+  "name": "Pupin Hall",
+  "code": null,
+  "aliases": [
+   "Pupin",
+   "Pupin Hall"
+  ],
+  "lat": 40.809993,
+  "lng": -73.961389
+ },
+ {
+  "id": "iab",
+  "name": "International Affairs Building",
+  "code": null,
+  "aliases": [
+   "IAB",
+   "International Affairs",
+   "SIPA",
+   "International Affairs Building"
+  ],
+  "lat": 40.807503,
+  "lng": -73.959745
+ },
+ {
+  "id": "st-pauls",
+  "name": "St. Paul's Chapel",
+  "code": null,
+  "aliases": [
+   "St. Paul's Chapel",
+   "St Paul's Chapel",
+   "Saint Paul's Chapel",
+   "Postcrypt"
+  ],
+  "lat": 40.807848,
+  "lng": -73.960944
+ },
+ {
+  "id": "earl-hall",
+  "name": "Earl Hall",
+  "code": null,
+  "aliases": [
+   "Earl Hall"
+  ],
+  "lat": 40.80859,
+  "lng": -73.962699
+ },
+ {
+  "id": "kraft",
+  "name": "Kraft Center",
+  "code": null,
+  "aliases": [
+   "Kraft Center",
+   "Kraft Family Center",
+   "Rennert"
+  ],
+  "lat": 40.807446,
+  "lng": -73.965244
+ },
+ {
+  "id": "chandler",
+  "name": "Chandler Hall",
+  "code": null,
+  "aliases": [
+   "Chandler",
+   "Chandler Hall"
+  ],
+  "lat": 40.809624,
+  "lng": -73.962284
+ },
+ {
+  "id": "mathematics",
+  "name": "Mathematics",
+  "code": null,
+  "aliases": [
+   "Math Building",
+   "Mathematics Building",
+   "Mathematics",
+   "Math 1",
+   "Math 2",
+   "Math 3",
+   "Math 4",
+   "Math 5",
+   "Math 6"
+  ],
+  "lat": 40.809017,
+  "lng": -73.962734
+ },
+ {
+  "id": "schermerhorn",
+  "name": "Schermerhorn Hall",
+  "code": null,
+  "aliases": [
+   "Schermerhorn",
+   "Schermerhorn Hall"
+  ],
+  "lat": 40.808541,
+  "lng": -73.960417
+ },
+ {
+  "id": "schermerhorn-ext",
+  "name": "Schermerhorn Extension",
+  "code": null,
+  "aliases": [
+   "Schermerhorn Extension"
+  ],
+  "lat": 40.808681,
+  "lng": -73.960036
+ },
+ {
+  "id": "university-hall",
+  "name": "University Hall",
+  "code": null,
+  "aliases": [
+   "Levien",
+   "Dodge Fitness",
+   "Dodge Physical Fitness",
+   "University Hall"
+  ],
+  "lat": 40.809262,
+  "lng": -73.961077
+ },
+ {
+  "id": "butler",
+  "name": "Butler Library",
+  "code": null,
+  "aliases": [
+   "Butler",
+   "Butler Library"
+  ],
+  "lat": 40.80637,
+  "lng": -73.963189
+ },
+ {
+  "id": "low",
+  "name": "Low Library",
+  "code": null,
+  "aliases": [
+   "Low Library",
+   "Low Memorial",
+   "Low Plaza",
+   "Low Steps",
+   "Low Library Steps"
+  ],
+  "lat": 40.808224,
+  "lng": -73.961836
+ },
+ {
+  "id": "philosophy",
+  "name": "Philosophy Hall",
+  "code": null,
+  "aliases": [
+   "Philosophy Hall"
+  ],
+  "lat": 40.807438,
+  "lng": -73.960938
+ },
+ {
+  "id": "dodge-hall",
+  "name": "Dodge Hall",
+  "code": null,
+  "aliases": [
+   "Dodge Hall",
+   "Miller Theatre"
+  ],
+  "lat": 40.807973,
+  "lng": -73.963191
+ },
+ {
+  "id": "lewisohn",
+  "name": "Lewisohn Hall",
+  "code": null,
+  "aliases": [
+   "Lewisohn",
+   "Lewisohn Hall"
+  ],
+  "lat": 40.808391,
+  "lng": -73.963194
+ },
+ {
+  "id": "pulitzer",
+  "name": "Pulitzer Hall",
+  "code": null,
+  "aliases": [
+   "Pulitzer Hall"
+  ],
+  "lat": 40.807581,
+  "lng": -73.963468
+ },
+ {
+  "id": "fayerweather",
+  "name": "Fayerweather Hall",
+  "code": null,
+  "aliases": [
+   "Fayerweather",
+   "Fayerweather Hall"
+  ],
+  "lat": 40.808065,
+  "lng": -73.960469
+ },
+ {
+  "id": "avery",
+  "name": "Avery Hall",
+  "code": null,
+  "aliases": [
+   "Avery Hall",
+   "Avery Library",
+   "Avery 1",
+   "Avery 2",
+   "Avery 3",
+   "Avery 4",
+   "Avery 5",
+   "Avery 6"
+  ],
+  "lat": 40.808268,
+  "lng": -73.960949
+ },
+ {
+  "id": "kent",
+  "name": "Kent Hall",
+  "code": null,
+  "aliases": [
+   "Kent Hall"
+  ],
+  "lat": 40.807219,
+  "lng": -73.961397
+ },
+ {
+  "id": "knox",
+  "name": "Knox Hall",
+  "code": null,
+  "aliases": [
+   "Knox Hall"
+  ],
+  "lat": 40.811949,
+  "lng": -73.961836
+ },
+ {
+  "id": "havemeyer",
+  "name": "Havemeyer Hall",
+  "code": null,
+  "aliases": [
+   "Havemeyer",
+   "Havemeyer Hall"
+  ],
+  "lat": 40.809322,
+  "lng": -73.96215
+ },
+ {
+  "id": "cepsr",
+  "name": "Schapiro CEPSR",
+  "code": null,
+  "aliases": [
+   "CEPSR",
+   "Schapiro CEPSR"
+  ],
+  "lat": 40.809624,
+  "lng": -73.960812
+ },
+ {
+  "id": "nwc",
+  "name": "Northwest Corner Building",
+  "code": null,
+  "aliases": [
+   "Northwest Corner",
+   "NWC",
+   "Northwest Corner Building",
+   "DSI Lounge",
+   "Data Science Institute"
+  ],
+  "lat": 40.810026,
+  "lng": -73.961982
+ },
+ {
+  "id": "fairchild",
+  "name": "Fairchild Center",
+  "code": null,
+  "aliases": [
+   "Fairchild",
+   "Fairchild Center"
+  ],
+  "lat": 40.809092,
+  "lng": -73.960366
+ },
+ {
+  "id": "computer-science",
+  "name": "Computer Science",
+  "code": null,
+  "aliases": [
+   "Computer Science",
+   "CSB",
+   "Computer Science Building"
+  ],
+  "lat": 40.80903,
+  "lng": -73.959911
+ },
+ {
+  "id": "jerome-greene",
+  "name": "Jerome Greene Hall",
+  "code": null,
+  "aliases": [
+   "Jerome Greene Hall"
+  ],
+  "lat": 40.807005,
+  "lng": -73.960295
+ },
+ {
+  "id": "warren-hall",
+  "name": "William and June Warren Hall",
+  "code": null,
+  "aliases": [
+   "Warren Hall",
+   "William and June Warren Hall"
+  ],
+  "lat": 40.806201,
+  "lng": -73.961091
+ },
+ {
+  "id": "faculty-house",
+  "name": "Faculty House",
+  "code": null,
+  "aliases": [
+   "Faculty House"
+  ],
+  "lat": 40.806728,
+  "lng": -73.959317
+ },
+ {
+  "id": "casa-italiana",
+  "name": "Casa Italiana",
+  "code": null,
+  "aliases": [
+   "Casa Italiana"
+  ],
+  "lat": 40.807588,
+  "lng": -73.960204
+ },
+ {
+  "id": "casa-hispanica",
+  "name": "Casa Hispanica",
+  "code": null,
+  "aliases": [
+   "Casa Hispanica",
+   "Casa Hispánica"
+  ],
+  "lat": 40.808207,
+  "lng": -73.965049
+ },
+ {
+  "id": "buell",
+  "name": "Buell Hall",
+  "code": null,
+  "aliases": [
+   "Buell Hall"
+  ],
+  "lat": 40.807704,
+  "lng": -73.961418
+ },
+ {
+  "id": "lenfest",
+  "name": "Lenfest Center for the Arts",
+  "code": null,
+  "aliases": [
+   "Lenfest",
+   "Lenfest Center for the Arts",
+   "Lenfest Center"
+  ],
+  "lat": 40.817234,
+  "lng": -73.958696
+ },
+ {
+  "id": "forum",
+  "name": "Lee C. Bollinger Forum",
+  "code": null,
+  "aliases": [
+   "The Forum",
+   "Bollinger Forum",
+   "Lee C. Bollinger Forum",
+   "Forum"
+  ],
+  "lat": 40.816351,
+  "lng": -73.95848
+ },
+ {
+  "id": "greene-science",
+  "name": "Jerome L. Greene Science Center",
+  "code": null,
+  "aliases": [
+   "Greene Science Center",
+   "Jerome L. Greene Science Center"
+  ],
+  "lat": 40.816873,
+  "lng": -73.958211
+ },
+ {
+  "id": "prentis",
+  "name": "Prentis Hall",
+  "code": null,
+  "aliases": [
+   "Prentis Hall"
+  ],
+  "lat": 40.81649,
+  "lng": -73.95955
+ },
+ {
+  "id": "social-work",
+  "name": "School of Social Work",
+  "code": null,
+  "aliases": [
+   "School of Social Work"
+  ],
+  "lat": 40.810227,
+  "lng": -73.958167
+ },
+ {
+  "id": "wien",
+  "name": "Wien Hall",
+  "code": null,
+  "aliases": [
+   "Wien Hall"
+  ],
+  "lat": 40.806739,
+  "lng": -73.95968
+ },
+ {
+  "id": "east-campus",
+  "name": "East Campus",
+  "code": null,
+  "aliases": [
+   "East Campus"
+  ],
+  "lat": 40.807185,
+  "lng": -73.959095
+ }
+]

@@ -10,14 +10,17 @@ interface CampusWorldModule {
  * its building table (what events call each place) in `shared/lib/campusBuildings.ts`.
  */
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
+  berkeley: () => import("@/features/events/lib/campusWorlds/berkeley"),
   brocku: () => import("@/features/events/lib/campusWorlds/brocku"),
   carleton: () => import("@/features/events/lib/campusWorlds/carleton"),
+  columbia: () => import("@/features/events/lib/campusWorlds/columbia"),
   concordia: () => import("@/features/events/lib/campusWorlds/concordia"),
   dalhousie: () => import("@/features/events/lib/campusWorlds/dalhousie"),
   guelph: () => import("@/features/events/lib/campusWorlds/guelph"),
   mcgill: () => import("@/features/events/lib/campusWorlds/mcgill"),
   mcmaster: () => import("@/features/events/lib/campusWorlds/mcmaster"),
   mun: () => import("@/features/events/lib/campusWorlds/mun"),
+  nyu: () => import("@/features/events/lib/campusWorlds/nyu"),
   ocadu: () => import("@/features/events/lib/campusWorlds/ocadu"),
   ontariotech: () => import("@/features/events/lib/campusWorlds/ontariotech"),
   ottawa: () => import("@/features/events/lib/campusWorlds/ottawa"),
@@ -28,6 +31,8 @@ const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {
   ucalgary: () => import("@/features/events/lib/campusWorlds/ucalgary"),
   ulaval: () => import("@/features/events/lib/campusWorlds/ulaval"),
   umanitoba: () => import("@/features/events/lib/campusWorlds/umanitoba"),
+  umich: () => import("@/features/events/lib/campusWorlds/umich"),
+  upenn: () => import("@/features/events/lib/campusWorlds/upenn"),
   uqam: () => import("@/features/events/lib/campusWorlds/uqam"),
   usask: () => import("@/features/events/lib/campusWorlds/usask"),
   utm: () => import("@/features/events/lib/campusWorlds/utm"),
