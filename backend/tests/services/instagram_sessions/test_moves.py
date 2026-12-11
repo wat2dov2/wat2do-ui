@@ -577,7 +577,11 @@ def agent(monkeypatch, tmp_path, reader):
 
 def _logged(move, thread="TMU Pre-Vet Club", minutes_ago=5, **extra):
     moves.LOG_DIR.mkdir(parents=True, exist_ok=True)
-    ended = moves.datetime.now(moves.timezone.utc) - moves.timedelta(minutes=minutes_ago)
+    # Earlier today, never before midnight in Toronto (the day the caps count by), so a
+    # run in the first minutes after midnight still logs the move to today.
+    now = moves.datetime.now(moves.TORONTO)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    ended = max(now - moves.timedelta(minutes=minutes_ago), midnight)
     entry = {
         "school": "tmu",
         "move": move,
