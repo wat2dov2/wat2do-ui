@@ -1,0 +1,1133 @@
+[
+ {
+  "id": "1",
+  "name": "Pierce Laboratory",
+  "code": "1",
+  "aliases": [
+   "Building 1,",
+   "Building 1 ",
+   "Bldg 1,",
+   "Bldg 1 ",
+   "Bldg. 1,",
+   "Bldg. 1 ",
+   "1-",
+   "Pierce Laboratory"
+  ],
+  "lat": 42.358101,
+  "lng": -71.092343
+ },
+ {
+  "id": "2",
+  "name": "The Simons Building",
+  "code": "2",
+  "aliases": [
+   "Building 2,",
+   "Building 2 ",
+   "Bldg 2,",
+   "Bldg 2 ",
+   "Bldg. 2,",
+   "Bldg. 2 ",
+   "2-",
+   "The Simons Building",
+   "Simons Building"
+  ],
+  "lat": 42.358836,
+  "lng": -71.090186
+ },
+ {
+  "id": "3",
+  "name": "Maclaurin Buildings (3)",
+  "code": "3",
+  "aliases": [
+   "Building 3,",
+   "Building 3 ",
+   "Bldg 3,",
+   "Bldg 3 ",
+   "Bldg. 3,",
+   "Bldg. 3 ",
+   "3-",
+   "Maclaurin Buildings (3)"
+  ],
+  "lat": 42.359029,
+  "lng": -71.092403
+ },
+ {
+  "id": "4",
+  "name": "Maclaurin Buildings (4)",
+  "code": "4",
+  "aliases": [
+   "Building 4,",
+   "Building 4 ",
+   "Bldg 4,",
+   "Bldg 4 ",
+   "Bldg. 4,",
+   "Bldg. 4 ",
+   "4-",
+   "Maclaurin Buildings (4)"
+  ],
+  "lat": 42.359481,
+  "lng": -71.091103
+ },
+ {
+  "id": "5",
+  "name": "Pratt School",
+  "code": "5",
+  "aliases": [
+   "Building 5,",
+   "Building 5 ",
+   "Bldg 5,",
+   "Bldg 5 ",
+   "Bldg. 5,",
+   "Bldg. 5 ",
+   "5-",
+   "Pratt School"
+  ],
+  "lat": 42.35871,
+  "lng": -71.092918
+ },
+ {
+  "id": "6",
+  "name": "Eastman Laboratories",
+  "code": "6",
+  "aliases": [
+   "Building 6,",
+   "Building 6 ",
+   "Bldg 6,",
+   "Bldg 6 ",
+   "Bldg. 6,",
+   "Bldg. 6 ",
+   "6-",
+   "Chipman Room",
+   "Eastman Laboratories"
+  ],
+  "lat": 42.359565,
+  "lng": -71.090454
+ },
+ {
+  "id": "7",
+  "name": "Rogers Building",
+  "code": "7",
+  "aliases": [
+   "Building 7,",
+   "Building 7 ",
+   "Bldg 7,",
+   "Bldg 7 ",
+   "Bldg. 7,",
+   "Bldg. 7 ",
+   "7-",
+   "Lobby 7",
+   "Rogers Building"
+  ],
+  "lat": 42.359295,
+  "lng": -71.093178
+ },
+ {
+  "id": "8",
+  "name": "Building 8",
+  "code": "8",
+  "aliases": [
+   "Building 8,",
+   "Building 8 ",
+   "Bldg 8,",
+   "Bldg 8 ",
+   "Bldg. 8,",
+   "Bldg. 8 ",
+   "8-",
+   "Building 8"
+  ],
+  "lat": 42.360005,
+  "lng": -71.090864
+ },
+ {
+  "id": "9",
+  "name": "Samuel Tak Lee Building",
+  "code": "9",
+  "aliases": [
+   "Building 9,",
+   "Building 9 ",
+   "Bldg 9,",
+   "Bldg 9 ",
+   "Bldg. 9,",
+   "Bldg. 9 ",
+   "9-",
+   "Samuel Tak Lee Building"
+  ],
+  "lat": 42.35976,
+  "lng": -71.093567
+ },
+ {
+  "id": "10",
+  "name": "Maclaurin Buildings (10)",
+  "code": "10",
+  "aliases": [
+   "Building 10",
+   "Bldg 10",
+   "Bldg. 10",
+   "10-",
+   "Lobby 10",
+   "Bush Room",
+   "Emma Rogers Room",
+   "Barker Library",
+   "Maclaurin Buildings (10)"
+  ],
+  "lat": 42.359682,
+  "lng": -71.092015
+ },
+ {
+  "id": "11",
+  "name": "Homberg Building",
+  "code": "11",
+  "aliases": [
+   "Building 11",
+   "Bldg 11",
+   "Bldg. 11",
+   "11-",
+   "Homberg Building"
+  ],
+  "lat": 42.35953,
+  "lng": -71.092769
+ },
+ {
+  "id": "12",
+  "name": "Lisa T. Su Building",
+  "code": "12",
+  "aliases": [
+   "Building 12",
+   "Bldg 12",
+   "Bldg. 12",
+   "12-",
+   "Lisa T. Su Building"
+  ],
+  "lat": 42.36027,
+  "lng": -71.091469
+ },
+ {
+  "id": "13",
+  "name": "Bush Building",
+  "code": "13",
+  "aliases": [
+   "Building 13",
+   "Bldg 13",
+   "Bldg. 13",
+   "13-",
+   "Lobby 13",
+   "Bush Building"
+  ],
+  "lat": 42.35995,
+  "lng": -71.092546
+ },
+ {
+  "id": "14",
+  "name": "Hayden Memorial Library",
+  "code": "14",
+  "aliases": [
+   "Building 14",
+   "Bldg 14",
+   "Bldg. 14",
+   "14-",
+   "14N-",
+   "14S-",
+   "14E-",
+   "14W-",
+   "Hayden Library",
+   "Maihaugen Gallery",
+   "Lewis Music Library",
+   "Hayden Memorial Library"
+  ],
+  "lat": 42.359196,
+  "lng": -71.089307
+ },
+ {
+  "id": "16",
+  "name": "Dorrance Building",
+  "code": "16",
+  "aliases": [
+   "Building 16",
+   "Bldg 16",
+   "Bldg. 16",
+   "16-",
+   "Dorrance Building"
+  ],
+  "lat": 42.360443,
+  "lng": -71.090584
+ },
+ {
+  "id": "17",
+  "name": "Wright Brothers Wind Tunnel",
+  "code": "17",
+  "aliases": [
+   "Building 17",
+   "Bldg 17",
+   "Bldg. 17",
+   "17-",
+   "Wright Brothers Wind Tunnel"
+  ],
+  "lat": 42.360198,
+  "lng": -71.093558
+ },
+ {
+  "id": "18",
+  "name": "Dreyfus Building",
+  "code": "18",
+  "aliases": [
+   "Building 18",
+   "Bldg 18",
+   "Bldg. 18",
+   "18-",
+   "Dreyfus Building"
+  ],
+  "lat": 42.360075,
+  "lng": -71.089817
+ },
+ {
+  "id": "24",
+  "name": "Building 24",
+  "code": "24",
+  "aliases": [
+   "Building 24",
+   "Bldg 24",
+   "Bldg. 24",
+   "24-"
+  ],
+  "lat": 42.360678,
+  "lng": -71.092002
+ },
+ {
+  "id": "26",
+  "name": "Compton Laboratories",
+  "code": "26",
+  "aliases": [
+   "Building 26",
+   "Bldg 26",
+   "Bldg. 26",
+   "26-",
+   "Kolker Room",
+   "Compton Laboratories"
+  ],
+  "lat": 42.360862,
+  "lng": -71.091143
+ },
+ {
+  "id": "31",
+  "name": "Sloan Laboratories",
+  "code": "31",
+  "aliases": [
+   "Building 31",
+   "Bldg 31",
+   "Bldg. 31",
+   "31-",
+   "Sloan Laboratories"
+  ],
+  "lat": 42.360381,
+  "lng": -71.093073
+ },
+ {
+  "id": "32",
+  "name": "Ray and Maria Stata Center",
+  "code": "32",
+  "aliases": [
+   "Building 32",
+   "Bldg 32",
+   "Bldg. 32",
+   "32-",
+   "Stata",
+   "Kirsch Auditorium",
+   "Ray and Maria Stata Center",
+   "Stata Center"
+  ],
+  "lat": 42.361621,
+  "lng": -71.090569
+ },
+ {
+  "id": "33",
+  "name": "Guggenheim Laboratory",
+  "code": "33",
+  "aliases": [
+   "Building 33",
+   "Bldg 33",
+   "Bldg. 33",
+   "33-",
+   "Guggenheim Laboratory"
+  ],
+  "lat": 42.360138,
+  "lng": -71.093778
+ },
+ {
+  "id": "34",
+  "name": "EG&G Education Center",
+  "code": "34",
+  "aliases": [
+   "Building 34",
+   "Bldg 34",
+   "Bldg. 34",
+   "34-",
+   "Grier Room",
+   "EG&G Education Center"
+  ],
+  "lat": 42.36115,
+  "lng": -71.091944
+ },
+ {
+  "id": "35",
+  "name": "Sloan Laboratory",
+  "code": "35",
+  "aliases": [
+   "Building 35",
+   "Bldg 35",
+   "Bldg. 35",
+   "35-",
+   "Sloan Laboratory"
+  ],
+  "lat": 42.360387,
+  "lng": -71.094038
+ },
+ {
+  "id": "36",
+  "name": "Fairchild Building (36)",
+  "code": "36",
+  "aliases": [
+   "Building 36",
+   "Bldg 36",
+   "Bldg. 36",
+   "36-",
+   "Fairchild Building (36)"
+  ],
+  "lat": 42.361443,
+  "lng": -71.091662
+ },
+ {
+  "id": "37",
+  "name": "McNair Building",
+  "code": "37",
+  "aliases": [
+   "Building 37",
+   "Bldg 37",
+   "Bldg. 37",
+   "37-",
+   "McNair Building"
+  ],
+  "lat": 42.360693,
+  "lng": -71.093248
+ },
+ {
+  "id": "38",
+  "name": "Fairchild Building (38)",
+  "code": "38",
+  "aliases": [
+   "Building 38",
+   "Bldg 38",
+   "Bldg. 38",
+   "38-",
+   "Fairchild Building (38)"
+  ],
+  "lat": 42.361094,
+  "lng": -71.092342
+ },
+ {
+  "id": "39",
+  "name": "Brown Building",
+  "code": "39",
+  "aliases": [
+   "Building 39",
+   "Bldg 39",
+   "Bldg. 39",
+   "39-",
+   "Brown Building"
+  ],
+  "lat": 42.360866,
+  "lng": -71.092723
+ },
+ {
+  "id": "41",
+  "name": "Building 41",
+  "code": "41",
+  "aliases": [
+   "Building 41",
+   "Bldg 41",
+   "Bldg. 41",
+   "41-"
+  ],
+  "lat": 42.360768,
+  "lng": -71.094166
+ },
+ {
+  "id": "42",
+  "name": "Power Plant",
+  "code": "42",
+  "aliases": [
+   "Building 42",
+   "Bldg 42",
+   "Bldg. 42",
+   "42-"
+  ],
+  "lat": 42.361116,
+  "lng": -71.093514
+ },
+ {
+  "id": "43",
+  "name": "Power Plant Annex",
+  "code": "43",
+  "aliases": [
+   "Building 43",
+   "Bldg 43",
+   "Bldg. 43",
+   "43-",
+   "Power Plant Annex"
+  ],
+  "lat": 42.361159,
+  "lng": -71.093209
+ },
+ {
+  "id": "45",
+  "name": "Schwarzman College of Computing",
+  "code": "45",
+  "aliases": [
+   "Building 45",
+   "Bldg 45",
+   "Bldg. 45",
+   "45-",
+   "Schwarzman College",
+   "Schwarzman College of Computing"
+  ],
+  "lat": 42.361663,
+  "lng": -71.092373
+ },
+ {
+  "id": "46",
+  "name": "Brain and Cognitive Sciences (BCS)",
+  "code": "46",
+  "aliases": [
+   "Building 46",
+   "Bldg 46",
+   "Bldg. 46",
+   "46-",
+   "Singleton Auditorium",
+   "Brain and Cognitive Sciences (BCS)",
+   "Brain and Cognitive Sciences"
+  ],
+  "lat": 42.362333,
+  "lng": -71.091666
+ },
+ {
+  "id": "48",
+  "name": "Parsons Laboratory",
+  "code": "48",
+  "aliases": [
+   "Building 48",
+   "Bldg 48",
+   "Bldg. 48",
+   "48-",
+   "Parsons Laboratory"
+  ],
+  "lat": 42.36244,
+  "lng": -71.090673
+ },
+ {
+  "id": "50",
+  "name": "Walker Memorial",
+  "code": "50",
+  "aliases": [
+   "Building 50",
+   "Bldg 50",
+   "Bldg. 50",
+   "50-",
+   "Rainbow Lounge",
+   "Morss Hall",
+   "BSU Lounge",
+   "Walker Memorial"
+  ],
+  "lat": 42.359366,
+  "lng": -71.0883
+ },
+ {
+  "id": "54",
+  "name": "Green Building",
+  "code": "54",
+  "aliases": [
+   "Building 54",
+   "Bldg 54",
+   "Bldg. 54",
+   "54-"
+  ],
+  "lat": 42.360318,
+  "lng": -71.089339
+ },
+ {
+  "id": "56",
+  "name": "Whitaker Building",
+  "code": "56",
+  "aliases": [
+   "Building 56",
+   "Bldg 56",
+   "Bldg. 56",
+   "56-",
+   "Whitaker Building"
+  ],
+  "lat": 42.360706,
+  "lng": -71.089852
+ },
+ {
+  "id": "57",
+  "name": "Wang Fitness Center and Alumni Pool",
+  "code": "57",
+  "aliases": [
+   "Building 57",
+   "Bldg 57",
+   "Bldg. 57",
+   "57-",
+   "Wang Fitness Center and Alumni Pool"
+  ],
+  "lat": 42.361156,
+  "lng": -71.090136
+ },
+ {
+  "id": "66",
+  "name": "Landau Building",
+  "code": "66",
+  "aliases": [
+   "Building 66",
+   "Bldg 66",
+   "Bldg. 66",
+   "66-",
+   "Landau Building"
+  ],
+  "lat": 42.360925,
+  "lng": -71.089026
+ },
+ {
+  "id": "68",
+  "name": "Koch Biology Building",
+  "code": "68",
+  "aliases": [
+   "Building 68",
+   "Bldg 68",
+   "Bldg. 68",
+   "68-",
+   "Koch Biology",
+   "Koch Biology Building"
+  ],
+  "lat": 42.361631,
+  "lng": -71.088631
+ },
+ {
+  "id": "76",
+  "name": "The David H. Koch Institute for Integrative Cancer Research at MIT",
+  "code": "76",
+  "aliases": [
+   "Building 76",
+   "Bldg 76",
+   "Bldg. 76",
+   "76-",
+   "Luria Auditorium",
+   "Koch Institute",
+   "The David H. Koch Institute for Integrative Cancer Research at MIT"
+  ],
+  "lat": 42.362305,
+  "lng": -71.089265
+ },
+ {
+  "id": "E14",
+  "name": "E14",
+  "code": "E14",
+  "aliases": [
+   "E14",
+   "Building E14",
+   "Bldg E14",
+   "Media Lab"
+  ],
+  "lat": 42.360468,
+  "lng": -71.08733
+ },
+ {
+  "id": "E15",
+  "name": "Wiesner Building",
+  "code": "E15",
+  "aliases": [
+   "E15",
+   "Building E15",
+   "Bldg E15",
+   "List Visual Arts Center",
+   "List Center",
+   "Bartos Theat",
+   "Wiesner Building"
+  ],
+  "lat": 42.360845,
+  "lng": -71.08763
+ },
+ {
+  "id": "E17",
+  "name": "Mudd Building",
+  "code": "E17",
+  "aliases": [
+   "E17",
+   "Building E17",
+   "Bldg E17",
+   "Mudd Building"
+  ],
+  "lat": 42.361493,
+  "lng": -71.087891
+ },
+ {
+  "id": "E19",
+  "name": "Ford Building (E19)",
+  "code": "E19",
+  "aliases": [
+   "E19",
+   "Building E19",
+   "Bldg E19",
+   "Ford Building (E19)"
+  ],
+  "lat": 42.362144,
+  "lng": -71.087953
+ },
+ {
+  "id": "E23",
+  "name": "MIT Health",
+  "code": "E23",
+  "aliases": [
+   "E23",
+   "Building E23",
+   "Bldg E23",
+   "MIT Health"
+  ],
+  "lat": 42.361034,
+  "lng": -71.086627
+ },
+ {
+  "id": "E25",
+  "name": "Whitaker College",
+  "code": "E25",
+  "aliases": [
+   "E25",
+   "Building E25",
+   "Bldg E25",
+   "Whitaker College"
+  ],
+  "lat": 42.361672,
+  "lng": -71.086927
+ },
+ {
+  "id": "E28",
+  "name": "E28",
+  "code": "E28",
+  "aliases": [
+   "E28",
+   "Building E28",
+   "Bldg E28",
+   "MIT Museum",
+   "Gambrill Center"
+  ],
+  "lat": 42.362117,
+  "lng": -71.086664
+ },
+ {
+  "id": "E38",
+  "name": "Building E38",
+  "code": "E38",
+  "aliases": [
+   "E38",
+   "Building E38",
+   "Bldg E38",
+   "Welcome Center",
+   "MIT Welcome Center"
+  ],
+  "lat": 42.362038,
+  "lng": -71.085801
+ },
+ {
+  "id": "E40",
+  "name": "Muckley Building",
+  "code": "E40",
+  "aliases": [
+   "E40",
+   "Building E40",
+   "Bldg E40",
+   "Pye Room",
+   "Muckley Building"
+  ],
+  "lat": 42.361172,
+  "lng": -71.084854
+ },
+ {
+  "id": "E51",
+  "name": "Tang Center",
+  "code": "E51",
+  "aliases": [
+   "E51",
+   "Building E51",
+   "Bldg E51",
+   "Wong Auditorium",
+   "Tang Center"
+  ],
+  "lat": 42.360552,
+  "lng": -71.084496
+ },
+ {
+  "id": "E52",
+  "name": "Morris and Sophie Chang Building",
+  "code": "E52",
+  "aliases": [
+   "E52",
+   "Building E52",
+   "Bldg E52",
+   "Morris and Sophie Chang Building",
+   "Chang Building"
+  ],
+  "lat": 42.360742,
+  "lng": -71.083679
+ },
+ {
+  "id": "E62",
+  "name": "MIT Sloan",
+  "code": "E62",
+  "aliases": [
+   "E62",
+   "Building E62",
+   "Bldg E62"
+  ],
+  "lat": 42.361339,
+  "lng": -71.082677
+ },
+ {
+  "id": "NE49",
+  "name": "600 Technology Square",
+  "code": "NE49",
+  "aliases": [
+   "NE49",
+   "Building NE49",
+   "Bldg NE49",
+   "600 Technology Square"
+  ],
+  "lat": 42.363409,
+  "lng": -71.093114
+ },
+ {
+  "id": "W1",
+  "name": "Fariborz Maseeh Hall",
+  "code": "W1",
+  "aliases": [
+   "W1",
+   "Building W1",
+   "Bldg W1",
+   "Maseeh",
+   "Fariborz Maseeh Hall",
+   "Maseeh Hall"
+  ],
+  "lat": 42.357623,
+  "lng": -71.093513
+ },
+ {
+  "id": "W4",
+  "name": "McCormick Hall",
+  "code": "W4",
+  "aliases": [
+   "W4",
+   "Building W4",
+   "Bldg W4",
+   "McCormick Hall"
+  ],
+  "lat": 42.357185,
+  "lng": -71.094409
+ },
+ {
+  "id": "W7",
+  "name": "Baker House",
+  "code": "W7",
+  "aliases": [
+   "W7",
+   "Building W7",
+   "Bldg W7",
+   "Baker House"
+  ],
+  "lat": 42.356693,
+  "lng": -71.095848
+ },
+ {
+  "id": "W11",
+  "name": "Building W11",
+  "code": "W11",
+  "aliases": [
+   "W11",
+   "Building W11",
+   "Bldg W11",
+   "Musalla",
+   "Religious Activities Center"
+  ],
+  "lat": 42.358268,
+  "lng": -71.093531
+ },
+ {
+  "id": "W15",
+  "name": "Chapel",
+  "code": "W15",
+  "aliases": [
+   "W15",
+   "Building W15",
+   "Bldg W15",
+   "MIT Chapel"
+  ],
+  "lat": 42.358331,
+  "lng": -71.094128
+ },
+ {
+  "id": "W16",
+  "name": "Kresge Auditorium",
+  "code": "W16",
+  "aliases": [
+   "W16",
+   "Building W16",
+   "Bldg W16",
+   "Kresge Auditorium",
+   "Kresge Little Theater"
+  ],
+  "lat": 42.358142,
+  "lng": -71.095056
+ },
+ {
+  "id": "W18",
+  "name": "Edward and Joyce Linde Music Building",
+  "code": "W18",
+  "aliases": [
+   "W18",
+   "Building W18",
+   "Bldg W18",
+   "Thomas Tull Concert Hall",
+   "Tull Concert Hall",
+   "Linde Music",
+   "Edward and Joyce Linde Music Building",
+   "Linde Music Building"
+  ],
+  "lat": 42.357719,
+  "lng": -71.095809
+ },
+ {
+  "id": "W20",
+  "name": "Stratton Student Center",
+  "code": "W20",
+  "aliases": [
+   "W20",
+   "Building W20",
+   "Bldg W20",
+   "Student Center",
+   "STUD",
+   "Stud ",
+   "Lobdell",
+   "Wellbeing Lab",
+   "Wellbeing Lounge",
+   "Sala de Puerto Rico",
+   "Mezzanine Lounge",
+   "Stratton Student Center"
+  ],
+  "lat": 42.359043,
+  "lng": -71.09477
+ },
+ {
+  "id": "W31",
+  "name": "Du Pont Athletic Gymnasium",
+  "code": "W31",
+  "aliases": [
+   "W31",
+   "Building W31",
+   "Bldg W31",
+   "duPont Gym",
+   "Du Pont Athletic Gymnasium"
+  ],
+  "lat": 42.359633,
+  "lng": -71.095178
+ },
+ {
+  "id": "W32",
+  "name": "Du Pont Athletic Center",
+  "code": "W32",
+  "aliases": [
+   "W32",
+   "Building W32",
+   "Bldg W32",
+   "duPont Athletic Center",
+   "Du Pont Athletic Center"
+  ],
+  "lat": 42.359369,
+  "lng": -71.095109
+ },
+ {
+  "id": "W33",
+  "name": "Rockwell Cage",
+  "code": "W33",
+  "aliases": [
+   "W33",
+   "Building W33",
+   "Bldg W33",
+   "Rockwell Cage"
+  ],
+  "lat": 42.359204,
+  "lng": -71.095967
+ },
+ {
+  "id": "W35",
+  "name": "Zesiger Sports and Fitness Center",
+  "code": "W35",
+  "aliases": [
+   "W35",
+   "Building W35",
+   "Bldg W35",
+   "Zesiger",
+   "T-Club",
+   "Z Center",
+   "Zesiger Sports and Fitness Center"
+  ],
+  "lat": 42.35871,
+  "lng": -71.095755
+ },
+ {
+  "id": "W41",
+  "name": "Building W41",
+  "code": "W41",
+  "aliases": [
+   "W41",
+   "Building W41",
+   "Bldg W41",
+   "MET Warehouse",
+   "Metropolitan Storage Warehouse",
+   "Sidara Auditorium"
+  ],
+  "lat": 42.359832,
+  "lng": -71.096064
+ },
+ {
+  "id": "W46",
+  "name": "New Vassar",
+  "code": "W46",
+  "aliases": [
+   "W46",
+   "Building W46",
+   "Bldg W46",
+   "New Vassar"
+  ],
+  "lat": 42.358837,
+  "lng": -71.098123
+ },
+ {
+  "id": "W51",
+  "name": "Burton-Conner House",
+  "code": "W51",
+  "aliases": [
+   "W51",
+   "Building W51",
+   "Bldg W51",
+   "Burton Conner",
+   "Burton Connor",
+   "Burton-Conner",
+   "Burton-Conner House"
+  ],
+  "lat": 42.355985,
+  "lng": -71.098116
+ },
+ {
+  "id": "W61",
+  "name": "MacGregor House",
+  "code": "W61",
+  "aliases": [
+   "W61",
+   "Building W61",
+   "Bldg W61",
+   "MacGregor",
+   "MacGregor House"
+  ],
+  "lat": 42.355473,
+  "lng": -71.099542
+ },
+ {
+  "id": "W71",
+  "name": "Next House",
+  "code": "W71",
+  "aliases": [
+   "W71",
+   "Building W71",
+   "Bldg W71",
+   "Next House"
+  ],
+  "lat": 42.35471,
+  "lng": -71.101924
+ },
+ {
+  "id": "W79",
+  "name": "Simmons Hall",
+  "code": "W79",
+  "aliases": [
+   "W79",
+   "Building W79",
+   "Bldg W79",
+   "Simmons Hall"
+  ],
+  "lat": 42.357113,
+  "lng": -71.101521
+ },
+ {
+  "id": "W84",
+  "name": "Tang Hall",
+  "code": "W84",
+  "aliases": [
+   "W84",
+   "Building W84",
+   "Bldg W84",
+   "Tang Hall"
+  ],
+  "lat": 42.354351,
+  "lng": -71.103479
+ },
+ {
+  "id": "W97",
+  "name": "Building W97",
+  "code": "W97",
+  "aliases": [
+   "W97",
+   "Building W97",
+   "Bldg W97"
+  ],
+  "lat": 42.354659,
+  "lng": -71.106566
+ },
+ {
+  "id": "NW35",
+  "name": "Ashdown House",
+  "code": "NW35",
+  "aliases": [
+   "NW35",
+   "Building NW35",
+   "Bldg NW35",
+   "Ashdown",
+   "Ashdown House"
+  ],
+  "lat": 42.3588,
+  "lng": -71.10145
+ },
+ {
+  "id": "NW86",
+  "name": "Sidney Pacific",
+  "code": "NW86",
+  "aliases": [
+   "NW86",
+   "Building NW86",
+   "Bldg NW86",
+   "Sidney Pacific"
+  ],
+  "lat": 42.359742,
+  "lng": -71.102217
+ },
+ {
+  "id": "51",
+  "name": "Wood Sailing Pavilion",
+  "code": "51",
+  "aliases": [
+   "51",
+   "Building 51",
+   "Bldg 51",
+   "Bldg. 51",
+   "51-",
+   "Sailing Pavilion",
+   "Wood Sailing Pavilion"
+  ],
+  "lat": 42.358526,
+  "lng": -71.087732
+ }
+]

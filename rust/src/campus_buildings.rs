@@ -52,7 +52,7 @@ macro_rules! tables {
     };
 }
 
-const TABLES: [(&str, &str); 33] = tables!(
+const TABLES: [(&str, &str); 34] = tables!(
     "berkeley",
     "brocku",
     "carleton",
@@ -62,6 +62,7 @@ const TABLES: [(&str, &str); 33] = tables!(
     "guelph",
     "mcgill",
     "mcmaster",
+    "mit",
     "mun",
     "nyu",
     "ocadu",
