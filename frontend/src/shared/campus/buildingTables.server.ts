@@ -11,9 +11,13 @@ import ontariotech from "@/shared/campus/buildings/ontariotech.json" with { type
 import ottawa from "@/shared/campus/buildings/ottawa.json" with { type: "json" };
 import queensu from "@/shared/campus/buildings/queensu.json" with { type: "json" };
 import tmu from "@/shared/campus/buildings/tmu.json" with { type: "json" };
+import ualberta from "@/shared/campus/buildings/ualberta.json" with { type: "json" };
 import ubc from "@/shared/campus/buildings/ubc.json" with { type: "json" };
+import ucalgary from "@/shared/campus/buildings/ucalgary.json" with { type: "json" };
 import ulaval from "@/shared/campus/buildings/ulaval.json" with { type: "json" };
+import umanitoba from "@/shared/campus/buildings/umanitoba.json" with { type: "json" };
 import uqam from "@/shared/campus/buildings/uqam.json" with { type: "json" };
+import usask from "@/shared/campus/buildings/usask.json" with { type: "json" };
 import utm from "@/shared/campus/buildings/utm.json" with { type: "json" };
 import utsc from "@/shared/campus/buildings/utsc.json" with { type: "json" };
 import utsg from "@/shared/campus/buildings/utsg.json" with { type: "json" };
@@ -31,7 +35,7 @@ import type { CampusBuilding } from "@/shared/lib/campusBuildings";
  * events at them; the page never needs them, so they stay on the server.
  */
 const TABLES: Record<string, readonly CampusBuilding[]> = Object.fromEntries(
-  Object.entries({ brocku, carleton, concordia, dalhousie, guelph, mcgill, mcmaster, mun, ocadu, ontariotech, ottawa, queensu, tmu, ubc, ulaval, uqam, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
+  Object.entries({ brocku, carleton, concordia, dalhousie, guelph, mcgill, mcmaster, mun, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
     .map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
 );
 

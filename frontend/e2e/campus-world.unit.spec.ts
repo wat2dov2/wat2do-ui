@@ -236,4 +236,20 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("mun", [
     "Québec City, QC", "The Works Field House", "The Loft (UC-3013)", "SN-2109", "EN 3002", "En ligne", "AA 1045", "Great Hall, Queen's College", "Health Sciences Centre (Faculty of Nursing Entrance)",
   ])).toEqual({ FH: [2], UC: [3], SN: [4], EN: [5], A: [7], QC: [8] });
+  // "Earth Science" is not Science B, and "AB" is Alberta, never a building.
+  expect(placedAt("ucalgary", [
+    "Mac Hall, The Den", "Earth Science 162", "ICT 102", "Taylor Family Digital Library", "Calgary, AB", "Science B 148", "Red Gym", "Online (Zoom)",
+  ])).toEqual({ MH: [1], ES: [2], ICT: [3], TFDL: [4], SB: [6], KNA: [7] });
+  // Spinks is Thorvaldson's addition and the GSA Commons is in the Emmanuel & St. Chad building; the Huskies' games at Winnipeg's Duckworth Centre are not on campus.
+  expect(placedAt("usask", [
+    "Arts Tunnel", "Louis' Pub", "Thorv S311 (Spinks addition)", "GSA Commons", "Duckworth Centre, Winnipeg, MB", "Health Sciences Room 1B21", "Merlis Belcher Place - Community Rink", "Holiday Inn on College Drive (bus departs 4 PM)",
+  ])).toEqual({ ARTS: [1], mub: [2], THORV: [3], "emmanuel-st-chad": [4], HLTH: [6], "merlis-belsher": [7] });
+  // EITC rooms name their wing, VW Social Club is in University Centre, and "Frontier" is not the Tier Building.
+  expect(placedAt("umanitoba", [
+    "EITC E2-229", "E3-270", "SSA Lounge (209 Armes)", "VW Social Club", "Tier 313", "Frontier College", "IG Wealth Management Centre", "Wayne Fleming Arena",
+  ])).toEqual({ "eitc-e2": [1], "eitc-e3": [2], armes: [3], "university-centre": [4], tier: [5], igac: [7], "max-bell": [8] });
+  // KHRA (once ECHA) is the Kipnes Academy, Dewey's is in the North Power Plant, and "Muttart Conservatory" is not the Tory Building.
+  expect(placedAt("ualberta", [
+    "KHRA 2-150", "ECHA/KHRA", "Dewey's", "Muttart Conservatory", "Tory 2-58", "Carruthers Student Commons", "Online (MS Teams)", "ETLC Solarium",
+  ])).toEqual({ khra: [1, 2], NPP: [3], tory: [5], BUS: [6], ETLC: [8] });
 });

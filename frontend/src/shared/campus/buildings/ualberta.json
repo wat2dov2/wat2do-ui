@@ -1,0 +1,733 @@
+[
+ {
+  "id": "CAB",
+  "name": "Central Academic Building",
+  "code": "CAB",
+  "aliases": [
+   "CAB",
+   "Central Academic Building"
+  ],
+  "lat": 53.526562,
+  "lng": -113.524778
+ },
+ {
+  "id": "CCIS",
+  "name": "Centennial Centre for Interdisciplinary Science",
+  "code": "CCIS",
+  "aliases": [
+   "CCIS",
+   "Centennial Centre for Interdisciplinary Science"
+  ],
+  "lat": 53.528188,
+  "lng": -113.525676
+ },
+ {
+  "id": "tory",
+  "name": "Tory Building, Henry Marshall",
+  "code": null,
+  "aliases": [
+   "Tory Building",
+   "HM Tory",
+   "Tory Atrium",
+   "Tory Building, Henry Marshall",
+   "Tory 1-",
+   "Tory 10",
+   "Tory 11",
+   "Tory 12",
+   "Tory 13",
+   "Tory 14",
+   "Tory 2-",
+   "Tory 3-",
+   "Tory B-",
+   "TORY",
+   "Tory Attr",
+   "Tory Breezeway",
+   "Tory Marshall",
+   "Tory (",
+   "Tory and",
+   "Tory Business",
+   "Business/Tory",
+   "BTG",
+   "Tory D"
+  ],
+  "lat": 53.527873,
+  "lng": -113.522006
+ },
+ {
+  "id": "TL",
+  "name": "Tory Lecture Theatres",
+  "code": "TL",
+  "aliases": [
+   "TL",
+   "Tory Lecture Theatres",
+   "Tory Lecture"
+  ],
+  "lat": 53.528226,
+  "lng": -113.521452
+ },
+ {
+  "id": "chemistry",
+  "name": "Gunning/Lemieux Chemistry Centre",
+  "code": null,
+  "aliases": [
+   "Chemistry Centre",
+   "Gunning/Lemieux",
+   "Gunning Lemieux",
+   "Gunning/Lemieux Chemistry Centre"
+  ],
+  "lat": 53.527397,
+  "lng": -113.524658
+ },
+ {
+  "id": "arts-convocation",
+  "name": "Arts and Convocation Hall",
+  "code": null,
+  "aliases": [
+   "Convocation Hall",
+   "Arts and Convocation Hall"
+  ],
+  "lat": 53.526709,
+  "lng": -113.522655
+ },
+ {
+  "id": "v-wing",
+  "name": "V-Wing",
+  "code": null,
+  "aliases": [
+   "V-Wing",
+   "V Wing"
+  ],
+  "lat": 53.527399,
+  "lng": -113.525108
+ },
+ {
+  "id": "ETLC",
+  "name": "Engineering Teaching and Learning Complex",
+  "code": "ETLC",
+  "aliases": [
+   "ETLC",
+   "Engineering Teaching and Learning",
+   "Engineering Teaching and Learning Complex"
+  ],
+  "lat": 53.52738,
+  "lng": -113.529185
+ },
+ {
+  "id": "ECERF",
+  "name": "Electrical and Computer Engineering Research Facility",
+  "code": "ECERF",
+  "aliases": [
+   "ECERF",
+   "Electrical and Computer Engineering Research Facility"
+  ],
+  "lat": 53.527372,
+  "lng": -113.529983
+ },
+ {
+  "id": "dice",
+  "name": "Donadeo Innovation Centre for Engineering",
+  "code": null,
+  "aliases": [
+   "DICE",
+   "Donadeo",
+   "Donadeo Innovation Centre for Engineering",
+   "Donadeo Innovation Centre"
+  ],
+  "lat": 53.528212,
+  "lng": -113.529557
+ },
+ {
+  "id": "ED",
+  "name": "Education Centre North",
+  "code": "ED",
+  "aliases": [
+   "ED",
+   "Education Centre North",
+   "Education North",
+   "ED North"
+  ],
+  "lat": 53.523805,
+  "lng": -113.523205
+ },
+ {
+  "id": "ed-south",
+  "name": "Education Centre South",
+  "code": null,
+  "aliases": [
+   "Education Centre South",
+   "Education South",
+   "ED South",
+   "Education Gym"
+  ],
+  "lat": 53.523248,
+  "lng": -113.523469
+ },
+ {
+  "id": "BUS",
+  "name": "Business, Alberta School of",
+  "code": "BUS",
+  "aliases": [
+   "BUS",
+   "Business Building",
+   "Alberta School of Business",
+   "Business, Alberta School of",
+   "Carruthers"
+  ],
+  "lat": 53.527423,
+  "lng": -113.521916
+ },
+ {
+  "id": "LC",
+  "name": "Law Centre",
+  "code": "LC",
+  "aliases": [
+   "LC",
+   "Law Centre",
+   "Weir Memorial Law Library"
+  ],
+  "lat": 53.524285,
+  "lng": -113.518649
+ },
+ {
+  "id": "ESB",
+  "name": "Earth Sciences",
+  "code": "ESB",
+  "aliases": [
+   "ESB",
+   "Earth Sciences Building",
+   "Earth Sciences",
+   "Earth Science"
+  ],
+  "lat": 53.528148,
+  "lng": -113.523495
+ },
+ {
+  "id": "SUB",
+  "name": "Students' Union Building",
+  "code": "SUB",
+  "aliases": [
+   "SUB",
+   "Students' Union Building",
+   "Student Union Building",
+   "Students’ Union Building",
+   "Myer Horowitz",
+   "Cascade Room",
+   "Dinwoodie",
+   "The Gateway, 3rd"
+  ],
+  "lat": 53.525277,
+  "lng": -113.527184
+ },
+ {
+  "id": "HUB",
+  "name": "HUB Mall",
+  "code": "HUB",
+  "aliases": [
+   "HUB",
+   "HUB Mall"
+  ],
+  "lat": 53.526213,
+  "lng": -113.520714
+ },
+ {
+  "id": "ucomm",
+  "name": "University Commons",
+  "code": null,
+  "aliases": [
+   "UCOMM",
+   "University Commons",
+   "Ucomm"
+  ],
+  "lat": 53.525445,
+  "lng": -113.523371
+ },
+ {
+  "id": "VVC",
+  "name": "Van Vliet Complex",
+  "code": "VVC",
+  "aliases": [
+   "VVC",
+   "Van Vliet",
+   "Main Gym",
+   "Dorothy Harris",
+   "Van Vliet Complex"
+  ],
+  "lat": 53.523885,
+  "lng": -113.526512
+ },
+ {
+  "id": "HC",
+  "name": "Humanities Centre",
+  "code": "HC",
+  "aliases": [
+   "HC",
+   "Humanities Centre"
+  ],
+  "lat": 53.527048,
+  "lng": -113.519694
+ },
+ {
+  "id": "FAB",
+  "name": "Fine Arts Building",
+  "code": "FAB",
+  "aliases": [
+   "FAB",
+   "Fine Arts Building"
+  ],
+  "lat": 53.524348,
+  "lng": -113.520043
+ },
+ {
+  "id": "GSB",
+  "name": "General Services Building",
+  "code": "GSB",
+  "aliases": [
+   "GSB",
+   "General Services Building"
+  ],
+  "lat": 53.526011,
+  "lng": -113.529457
+ },
+ {
+  "id": "MEC",
+  "name": "Mechanical Engineering",
+  "code": "MEC",
+  "aliases": [
+   "MEC",
+   "Mechanical Engineering"
+  ],
+  "lat": 53.527726,
+  "lng": -113.527893
+ },
+ {
+  "id": "NRE",
+  "name": "Natural Resources Engineering Facility, Markin/CNRL",
+  "code": "NRE",
+  "aliases": [
+   "NRE",
+   "Markin/CNRL",
+   "NREF",
+   "Natural Resources Engineering Facility, Markin/CNRL"
+  ],
+  "lat": 53.526562,
+  "lng": -113.529606
+ },
+ {
+  "id": "CME",
+  "name": "Chemical/Materials Engineering",
+  "code": "CME",
+  "aliases": [
+   "CME",
+   "Chemical/Materials Engineering"
+  ],
+  "lat": 53.52799,
+  "lng": -113.529527
+ },
+ {
+  "id": "CSC",
+  "name": "Computing Science Centre",
+  "code": "CSC",
+  "aliases": [
+   "CSC",
+   "Computing Science Centre"
+  ],
+  "lat": 53.526791,
+  "lng": -113.527142
+ },
+ {
+  "id": "BS",
+  "name": "Biological Sciences Centre",
+  "code": "BS",
+  "aliases": [
+   "BS",
+   "Biological Sciences",
+   "Biological Sciences Centre",
+   "CW-4",
+   "CW-3",
+   "CW-2",
+   "CW-1"
+  ],
+  "lat": 53.529102,
+  "lng": -113.526216
+ },
+ {
+  "id": "AF",
+  "name": "Agriculture/Forestry Centre",
+  "code": "AF",
+  "aliases": [
+   "AF",
+   "Ag/For",
+   "Ag-For",
+   "Ag For",
+   "Agriculture/Forestry",
+   "Agriculture-Forestry",
+   "Agriculture/Forestry Centre"
+  ],
+  "lat": 53.526122,
+  "lng": -113.528033
+ },
+ {
+  "id": "ASH",
+  "name": "Assiniboia Hall",
+  "code": "ASH",
+  "aliases": [
+   "ASH",
+   "Assiniboia Hall"
+  ],
+  "lat": 53.527475,
+  "lng": -113.526614
+ },
+ {
+  "id": "ATH",
+  "name": "Athabasca Hall",
+  "code": "ATH",
+  "aliases": [
+   "ATH",
+   "Athabasca Hall"
+  ],
+  "lat": 53.526704,
+  "lng": -113.526613
+ },
+ {
+  "id": "PB",
+  "name": "Pembina Hall",
+  "code": "PB",
+  "aliases": [
+   "PB",
+   "Pembina Hall"
+  ],
+  "lat": 53.525931,
+  "lng": -113.526614
+ },
+ {
+  "id": "UNH",
+  "name": "University Hall",
+  "code": "UNH",
+  "aliases": [
+   "UNH",
+   "University Hall"
+  ],
+  "lat": 53.524441,
+  "lng": -113.526403
+ },
+ {
+  "id": "SAB",
+  "name": "South Academic Building",
+  "code": "SAB",
+  "aliases": [
+   "SAB",
+   "South Academic Building"
+  ],
+  "lat": 53.525698,
+  "lng": -113.524594
+ },
+ {
+  "id": "TC",
+  "name": "Timms Centre for the Arts",
+  "code": "TC",
+  "aliases": [
+   "TC",
+   "Timms Centre",
+   "Timms Centre for the Arts"
+  ],
+  "lat": 53.523517,
+  "lng": -113.519984
+ },
+ {
+  "id": "CL",
+  "name": "Cameron Library",
+  "code": "CL",
+  "aliases": [
+   "CL",
+   "Cameron Library"
+  ],
+  "lat": 53.526783,
+  "lng": -113.523726
+ },
+ {
+  "id": "rutherford",
+  "name": "Rutherford Library North",
+  "code": null,
+  "aliases": [
+   "Rutherford",
+   "Rutherford Library North",
+   "Rutherford Library"
+  ],
+  "lat": 53.525902,
+  "lng": -113.52171
+ },
+ {
+  "id": "KATZ",
+  "name": "Katz Group Centre for Pharmacy and Health Research",
+  "code": "KATZ",
+  "aliases": [
+   "KATZ",
+   "Katz Group Centre",
+   "Katz Building",
+   "Katz Group Centre for Pharmacy and Health Research"
+  ],
+  "lat": 53.522444,
+  "lng": -113.524499
+ },
+ {
+  "id": "MS",
+  "name": "Medical Sciences",
+  "code": "MS",
+  "aliases": [
+   "Medical Sciences Building",
+   "MSB",
+   "Medical Sciences"
+  ],
+  "lat": 53.52203,
+  "lng": -113.524382
+ },
+ {
+  "id": "LKS",
+  "name": "Li Ka Shing Centre for Health Research Innovation",
+  "code": "LKS",
+  "aliases": [
+   "LKS",
+   "Li Ka Shing",
+   "Li Ka Shing Centre for Health Research Innovation"
+  ],
+  "lat": 53.522365,
+  "lng": -113.521512
+ },
+ {
+  "id": "HMRC",
+  "name": "Heritage Medical Research Centre",
+  "code": "HMRC",
+  "aliases": [
+   "HMRC",
+   "Heritage Medical Research Centre"
+  ],
+  "lat": 53.522522,
+  "lng": -113.522624
+ },
+ {
+  "id": "khra",
+  "name": "Diane and Irving Kipnes Health Research Academy (Kipnes Academy)",
+  "code": null,
+  "aliases": [
+   "KHRA",
+   "KRHA",
+   "ECHA",
+   "Kipnes",
+   "Edmonton Clinic Health Academy",
+   "Diane and Irving Kipnes Health Research Academy (Kipnes Academy)",
+   "Kipnes Academy"
+  ],
+  "lat": 53.52151,
+  "lng": -113.526488
+ },
+ {
+  "id": "WMC",
+  "name": "University Hospital (Walter C Mackenzie Health Sciences Centre)",
+  "code": "WMC",
+  "aliases": [
+   "WMC",
+   "University Hospital (Walter C Mackenzie Health Sciences Centre)"
+  ],
+  "lat": 53.520813,
+  "lng": -113.523963
+ },
+ {
+  "id": "PAV",
+  "name": "Universiade Pavilion (Butterdome)",
+  "code": "PAV",
+  "aliases": [
+   "PAV",
+   "Butterdome",
+   "Universiade Pavilion",
+   "Universiade Pavilion (Butterdome)"
+  ],
+  "lat": 53.523421,
+  "lng": -113.52796
+ },
+ {
+  "id": "clare-drake",
+  "name": "Clare Drake Arena",
+  "code": null,
+  "aliases": [
+   "Clare Drake",
+   "Clare Drake Arena"
+  ],
+  "lat": 53.52451,
+  "lng": -113.528401
+ },
+ {
+  "id": "LH",
+  "name": "Lister Centre",
+  "code": "LH",
+  "aliases": [
+   "LH",
+   "Lister Centre",
+   "Lister Hall"
+  ],
+  "lat": 53.521925,
+  "lng": -113.530587
+ },
+ {
+  "id": "lougheed-hall",
+  "name": "Peter Lougheed Hall",
+  "code": null,
+  "aliases": [
+   "Peter Lougheed",
+   "Peter Lougheed Hall"
+  ],
+  "lat": 53.526026,
+  "lng": -113.517018
+ },
+ {
+  "id": "faculty-club",
+  "name": "Faculty Club",
+  "code": null,
+  "aliases": [
+   "Faculty Club"
+  ],
+  "lat": 53.529998,
+  "lng": -113.528375
+ },
+ {
+  "id": "TEL",
+  "name": "Telus International Centre",
+  "code": "TEL",
+  "aliases": [
+   "TEL",
+   "Telus Centre",
+   "Telus International Centre"
+  ],
+  "lat": 53.5234,
+  "lng": -113.518648
+ },
+ {
+  "id": "hanson",
+  "name": "Hanson Fitness & Lifestyle Centre",
+  "code": null,
+  "aliases": [
+   "Hanson Fitness",
+   "PAW Centre",
+   "Hanson Fitness & Lifestyle Centre"
+  ],
+  "lat": 53.523338,
+  "lng": -113.526455
+ },
+ {
+  "id": "NPP",
+  "name": "North Power Plant",
+  "code": "NPP",
+  "aliases": [
+   "NPP",
+   "Dewey's",
+   "Deweys",
+   "North Power Plant"
+  ],
+  "lat": 53.526014,
+  "lng": -113.523334
+ },
+ {
+  "id": "SJ",
+  "name": "St. Joseph's College",
+  "code": "SJ",
+  "aliases": [
+   "SJ",
+   "St. Joseph's College",
+   "St Joseph's College"
+  ],
+  "lat": 53.524429,
+  "lng": -113.524607
+ },
+ {
+  "id": "SS",
+  "name": "St. Stephen's College",
+  "code": "SS",
+  "aliases": [
+   "SS",
+   "St. Stephen's College"
+  ],
+  "lat": 53.52396,
+  "lng": -113.521484
+ },
+ {
+  "id": "international-house",
+  "name": "International House",
+  "code": null,
+  "aliases": [
+   "International House"
+  ],
+  "lat": 53.524108,
+  "lng": -113.517355
+ },
+ {
+  "id": "TH",
+  "name": "Triffo Hall",
+  "code": "TH",
+  "aliases": [
+   "Triffo Hall"
+  ],
+  "lat": 53.526392,
+  "lng": -113.523609
+ },
+ {
+  "id": "HEB",
+  "name": "Human Ecology",
+  "code": "HEB",
+  "aliases": [
+   "HEB",
+   "Human Ecology"
+  ],
+  "lat": 53.525323,
+  "lng": -113.530275
+ },
+ {
+  "id": "CT",
+  "name": "Campus Tower",
+  "code": "CT",
+  "aliases": [
+   "CT",
+   "Campus Tower"
+  ],
+  "lat": 53.522667,
+  "lng": -113.520023
+ },
+ {
+  "id": "schaffer-hall",
+  "name": "Schaffer Hall",
+  "code": null,
+  "aliases": [
+   "Schaffer Hall"
+  ],
+  "lat": 53.522513,
+  "lng": -113.531638
+ },
+ {
+  "id": "chalifoux-hall",
+  "name": "Thelma Chalifoux Hall",
+  "code": null,
+  "aliases": [
+   "Thelma Chalifoux Hall"
+  ],
+  "lat": 53.520662,
+  "lng": -113.531175
+ },
+ {
+  "id": "kelsey-hall",
+  "name": "Kelsey Hall",
+  "code": null,
+  "aliases": [
+   "Kelsey Hall"
+  ],
+  "lat": 53.521966,
+  "lng": -113.531743
+ },
+ {
+  "id": "henday-hall",
+  "name": "Henday Hall",
+  "code": null,
+  "aliases": [
+   "Henday Hall"
+  ],
+  "lat": 53.521183,
+  "lng": -113.530566
+ }
+]
