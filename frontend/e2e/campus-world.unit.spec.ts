@@ -272,4 +272,9 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("nyu", [
     "The NEST", "KMC 2-60", "UC-25", "Paulson Auditorium", "The Nest, room 204, Social Science Building A5", "GCASL 461", "Espacio de Culturas, 53 Washington Square South", "Bobst Library", "370 Jay St",
   ])).toEqual({ KIMM: [1], KMEC: [2, 4], TISC: [3], GCASL: [6], KJCC: [7], BOBS: [8] });
+  // MIT names buildings by number: room 32-124 is Stata's, not building 2's, and "Building 26" is not "Building 2". The Johnson
+  // Athletics Center is left off the table: the geocoder's fallback point for MIT falls inside it.
+  expect(placedAt("mit", [
+    "10-250", "Room 1-246", "32-124", "Building 26, Kolker Room 414", "Building 2, Room 449", "Stud 407", "E40-496 (Pye Room)", "Harvard Science Center, Room 507", "Rainbow Lounge (50-250)", "MIT Johnson Ice Rink",
+  ])).toEqual({ 10: [1], 1: [2], 32: [3], 26: [4], 2: [5], W20: [6], E40: [7], 50: [9] });
 });

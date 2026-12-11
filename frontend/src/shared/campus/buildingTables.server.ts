@@ -7,6 +7,7 @@ import dalhousie from "@/shared/campus/buildings/dalhousie.json" with { type: "j
 import guelph from "@/shared/campus/buildings/guelph.json" with { type: "json" };
 import mcgill from "@/shared/campus/buildings/mcgill.json" with { type: "json" };
 import mcmaster from "@/shared/campus/buildings/mcmaster.json" with { type: "json" };
+import mit from "@/shared/campus/buildings/mit.json" with { type: "json" };
 import mun from "@/shared/campus/buildings/mun.json" with { type: "json" };
 import nyu from "@/shared/campus/buildings/nyu.json" with { type: "json" };
 import ocadu from "@/shared/campus/buildings/ocadu.json" with { type: "json" };
@@ -40,7 +41,7 @@ import type { CampusBuilding } from "@/shared/lib/campusBuildings";
  * events at them; the page never needs them, so they stay on the server.
  */
 const TABLES: Record<string, readonly CampusBuilding[]> = Object.fromEntries(
-  Object.entries({ berkeley, brocku, carleton, columbia, concordia, dalhousie, guelph, mcgill, mcmaster, mun, nyu, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, umich, upenn, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
+  Object.entries({ berkeley, brocku, carleton, columbia, concordia, dalhousie, guelph, mcgill, mcmaster, mit, mun, nyu, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, umich, upenn, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
     .map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
 );
 
