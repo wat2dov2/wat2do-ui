@@ -94,6 +94,12 @@
       },
       "uwo": {
         "Social Science Building": [-81.27511, 43.00931]
+      },
+      "wlu": {
+        "Student Life Centre": [-80.5453, 43.47189]
+      },
+      "yorku": {
+        "York Hall": [-79.37798, 43.72764]
       }
     },
     "building_codes": {

@@ -8,7 +8,8 @@
 //! outstanding across all of them, so the whole app keeps to Nominatim's one
 //! request a second. Nothing is placed far from its campus (outside the
 //! `search_radius_degrees` box around it) unless the map location gives its
-//! street address. Stored coordinates reach every event at that place through
+//! street address, and only an address one of its events' posts gave counts
+//! (`sourced`). Stored coordinates reach every event at that place through
 //! the database; schools whose feeds gain pins are refreshed together at most
 //! once per `feed_refresh_seconds`.
 
@@ -234,17 +235,35 @@ fn place_key(name: &str) -> BTreeSet<String> {
 /// A street's words, with types and directions spelled out and ordinals as
 /// numbers ("W 3rd St" is "West 3 Street", as is OpenStreetMap's "West 3rd Street").
 fn street(value: &str) -> BTreeSet<String> {
-    words(value)
-        .into_iter()
-        .map(|word| {
-            if let Some(number) = ORDINAL.captures(&word) {
-                return number[1].to_owned();
-            }
-            STREET_WORDS
-                .iter()
-                .find(|(short, _)| *short == word)
-                .map_or(word, |(_, long)| (*long).to_owned())
-        })
+    words(value).into_iter().map(street_word).collect()
+}
+
+/// Ordinals spelled out, as street names use them ("Second Avenue").
+const SPELLED_ORDINALS: [&str; 10] = [
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth",
+];
+
+/// One word as `street` reads it.
+fn street_word(word: String) -> String {
+    if let Some(number) = ORDINAL.captures(&word) {
+        return number[1].to_owned();
+    }
+    if let Some(at) = SPELLED_ORDINALS.iter().position(|ordinal| *ordinal == word) {
+        return (at + 1).to_string();
+    }
+    STREET_WORDS
+        .iter()
+        .find(|(short, _)| *short == word)
+        .map_or(word, |(_, long)| (*long).to_owned())
+}
+
+/// `value`'s words as `street` reads them, in their order, with apostrophes
+/// joining ("Chancellor's" is "chancellors").
+fn street_words_in_order(value: &str) -> Vec<String> {
+    words_in_order(&value.replace('\'', ""))
+        .split(' ')
+        .filter(|word| !word.is_empty())
+        .map(|word| street_word(word.to_owned()))
         .collect()
 }
 
@@ -506,6 +525,119 @@ fn queries(map_location: &str) -> Queries {
     }
 }
 
+/// How many words past its number and street name a text may spread a street
+/// address ("2325, rue de l'Université", "75 University Ave. West").
+const ADDRESS_SPREAD_WORDS: usize = 3;
+/// Words a text may leave out of a street's name, besides its type, its
+/// direction and `STOP_WORDS`: "Saint" ("St-Hubert", read as a street type)
+/// and directions written as two letters ("114 St NW").
+const STREET_NAME_FILLER: [&str; 11] = [
+    "saint",
+    "sainte",
+    "ste",
+    "nw",
+    "ne",
+    "sw",
+    "se",
+    "northwest",
+    "northeast",
+    "southwest",
+    "southeast",
+];
+
+/// Whether a text (its `street_words_in_order`) gives `address`
+/// ("66 Chancellors Circle"): its number, then within a few words the words
+/// that name its street, however its type, direction and "Saint" are written.
+fn gives_address(text: &[String], address: &str) -> bool {
+    let (number, street_name) = address
+        .split_once(char::is_whitespace)
+        .unwrap_or((address, ""));
+    let number = street_words_in_order(number);
+    let spelled = street_words_in_order(street_name);
+    let named: Vec<&String> = spelled
+        .iter()
+        .filter(|word| {
+            !STREET_WORDS.iter().any(|(_, long)| long == word)
+                && !STREET_NAME_FILLER.contains(&word.as_str())
+                && !STOP_WORDS.contains(&word.as_str())
+        })
+        .collect();
+    let named = if named.is_empty() {
+        spelled.iter().collect()
+    } else {
+        named
+    };
+    if number.is_empty() {
+        return false;
+    }
+    let reach = named.len() + ADDRESS_SPREAD_WORDS;
+    (0..text.len()).any(|at| {
+        text[at..].starts_with(&number) && {
+            let after = &text[at + number.len()..];
+            let after = &after[..reach.min(after.len())];
+            named.iter().all(|word| after.contains(word))
+        }
+    })
+}
+
+/// `map_location` without the street addresses that none of `sources` (what
+/// its events were read from, `address_sources`) gives. The ingestion agent
+/// writes addresses no post gave ("66 Chancellors Circle" for every UManitoba
+/// building), and a street address is placed wherever it is, without the
+/// near-campus check a venue gets; without it the venue is searched near the
+/// campus. `None` when such an address was all it named.
+fn sourced(map_location: &str, sources: &[String]) -> Option<String> {
+    let texts: Vec<Vec<String>> = sources
+        .iter()
+        .map(|source| street_words_in_order(source))
+        .collect();
+    let unsourced = |part: &&str| {
+        STREET_NUMBER.is_match(part) && !texts.iter().any(|text| gives_address(text, part))
+    };
+    let parts: Vec<&str> = map_location
+        .split(',')
+        .map(strip)
+        .filter(|part| !part.is_empty())
+        .collect();
+    if !parts.iter().any(unsourced) {
+        return Some(map_location.to_owned());
+    }
+    if parts.first().is_some_and(unsourced) {
+        return None;
+    }
+    let kept: Vec<&str> = parts.into_iter().filter(|part| !unsourced(part)).collect();
+    Some(kept.join(", "))
+}
+
+/// What a map location's street address must come from, for each event at
+/// it: its listing's location and its post's text (an Instagram caption or a
+/// directory page), as the ingestion agent read them; a listing a person
+/// wrote is its own source.
+const ADDRESS_SOURCE: &str = "CASE WHEN e.ingestion_source IN ('instagram_scraper', 'directory') \
+    THEN concat_ws(' ', e.location, i.post->>'caption', i.post->>'text') \
+    ELSE e.map_location END";
+
+/// The `ADDRESS_SOURCE` of every event at `map_location` of school
+/// `school_id`, and of `event` (one about to move there).
+async fn address_sources(
+    db: &PgPool,
+    school_id: i32,
+    map_location: &str,
+    event: Option<i32>,
+) -> Result<Vec<String>> {
+    let sources: Vec<Option<String>> = sqlx::query_scalar(&format!(
+        "SELECT {ADDRESS_SOURCE} FROM public.events e \
+         LEFT JOIN public.ingestion_items i ON i.source_url = e.source_url \
+         WHERE (e.school_id = $1 AND e.map_location = $2) OR e.id = $3"
+    ))
+    .bind(school_id)
+    .bind(map_location)
+    .bind(event)
+    .fetch_all(db)
+    .await?;
+    Ok(sources.into_iter().flatten().collect())
+}
+
 /// The point of the first result that is the venue a query asks for. When the
 /// map location gives a street address, a result with a street address of its
 /// own must be at it: a chain's other branch shares its name.
@@ -750,6 +882,17 @@ where
     let Some(place) = claimed else {
         return Ok(None);
     };
+    look_up(db, &place, search).await.map(Some)
+}
+
+/// Look up and store one claimed place, without the street addresses its
+/// events' posts never gave (`sourced`). Returns its school and whether it
+/// was found.
+async fn look_up<F, Fut>(db: &PgPool, place: &Claimed, mut search: F) -> Result<(String, bool)>
+where
+    F: FnMut(String, Coordinates) -> Fut,
+    Fut: Future<Output = Result<Vec<Value>>>,
+{
     let slug: Option<String> = sqlx::query_scalar("SELECT slug FROM public.schools WHERE id = $1")
         .bind(place.school_id)
         .fetch_optional(db)
@@ -757,15 +900,18 @@ where
     let slug = slug.unwrap_or_default();
     let coordinates = match EVENT_DISCOVERY.views.map_campus_centers.get(&slug) {
         Some(&center) => {
-            let mut search = search;
-            locate(
-                &place.map_location,
-                center,
-                |query| search(query, center),
-                &named_places(&slug),
-            )
-            .await?
-            .map(|(coordinates, _)| coordinates)
+            let sources = address_sources(db, place.school_id, &place.map_location, None).await?;
+            match sourced(&place.map_location, &sources) {
+                Some(map_location) => locate(
+                    &map_location,
+                    center,
+                    |query| search(query, center),
+                    &named_places(&slug),
+                )
+                .await?
+                .map(|(coordinates, _)| coordinates),
+                None => None,
+            }
         }
         None => None,
     };
@@ -778,7 +924,7 @@ where
     .bind(coordinates.map(|(longitude, latitude)| vec![longitude, latitude]))
     .execute(db)
     .await?;
-    Ok(Some((slug, coordinates.is_some())))
+    Ok((slug, coordinates.is_some()))
 }
 
 /// `_FeedRefresh`: schools whose feeds gain pins, refreshed together at most
@@ -892,32 +1038,45 @@ async fn search_in_turn(
     result
 }
 
-/// Where `map_location` would be placed for `school`, writing nothing: the
-/// coordinates a lookup already stored for it (`cached`), else a lookup as the
-/// worker would make it now, each Nominatim query in turn with the workers'.
-/// With how far from the campus it lands, or why the lookup failed.
+/// Where `map_location` would be placed for `event` of `school`, writing
+/// nothing: the coordinates a lookup already stored for it (`cached`), else a
+/// lookup as the worker would make it once the event is there, each Nominatim
+/// query in turn with the workers'. With how far from the campus it lands, the
+/// map location searched when street addresses no post gave were dropped
+/// (`sourced`), or why the lookup failed.
 pub async fn preview(
     db: &PgPool,
     client: &wreq::Client,
+    event: i32,
     school: &str,
     map_location: &str,
 ) -> Result<Value> {
     let Some(&center) = EVENT_DISCOVERY.views.map_campus_centers.get(school) else {
         return Ok(serde_json::json!({"map_location": map_location, "coordinates": null}));
     };
+    let school_id: i32 = sqlx::query_scalar("SELECT id FROM public.schools WHERE slug = $1")
+        .bind(school)
+        .fetch_one(db)
+        .await?;
     let stored: Option<Vec<f64>> = sqlx::query_scalar(
-        "SELECT place.coordinates FROM public.map_locations place \
-         JOIN public.schools s ON s.id = place.school_id \
-         WHERE s.slug = $1 AND place.map_location = $2 AND place.coordinates IS NOT NULL",
+        "SELECT coordinates FROM public.map_locations \
+         WHERE school_id = $1 AND map_location = $2 AND coordinates IS NOT NULL",
     )
-    .bind(school)
+    .bind(school_id)
     .bind(map_location)
     .fetch_optional(db)
     .await?;
-    let placed = match stored.as_deref() {
-        Some(&[longitude, latitude]) => Some(((longitude, latitude), "cached")),
-        _ => match locate(
-            map_location,
+    let sources = address_sources(db, school_id, map_location, Some(event)).await?;
+    let searched = sourced(map_location, &sources);
+    let mut preview = serde_json::json!({"map_location": map_location, "coordinates": null});
+    if searched.as_deref() != Some(map_location) {
+        preview["searched"] = serde_json::json!(searched);
+    }
+    let placed = match (stored.as_deref(), searched.as_deref()) {
+        (Some(&[longitude, latitude]), _) => Some(((longitude, latitude), "cached")),
+        (_, None) => None,
+        (_, Some(searched)) => match locate(
+            searched,
             center,
             |query| async move { search_in_turn(db, client, &query, center).await },
             &named_places(school),
@@ -926,23 +1085,18 @@ pub async fn preview(
         {
             Ok(placed) => placed.map(|(point, by)| (point, by.name())),
             Err(error) => {
-                return Ok(serde_json::json!({
-                    "map_location": map_location,
-                    "coordinates": null,
-                    "error": format!("{error:#}"),
-                }));
+                preview["error"] = serde_json::json!(format!("{error:#}"));
+                return Ok(preview);
             }
         },
     };
-    Ok(match placed {
-        Some((point, by)) => serde_json::json!({
-            "map_location": map_location,
-            "coordinates": [point.0, point.1],
-            "placed_by": by,
-            "km_from_campus": (metres_apart(point, center) / 100.0).round() / 10.0,
-        }),
-        None => serde_json::json!({"map_location": map_location, "coordinates": null}),
-    })
+    if let Some((point, by)) = placed {
+        preview["coordinates"] = serde_json::json!([point.0, point.1]);
+        preview["placed_by"] = serde_json::json!(by);
+        preview["km_from_campus"] =
+            serde_json::json!((metres_apart(point, center) / 100.0).round() / 10.0);
+    }
+    Ok(preview)
 }
 
 /// `run`: look up waiting places until `stopping` turns true, refreshing the
@@ -1484,11 +1638,65 @@ mod tests {
                 "PAS",
             ),
             ("uwaterloo", "SLC, University of Waterloo", "SLC"),
+            // Rooms and halls clubs name, each inside its building.
+            (
+                "brocku",
+                "Brock Makerspace, Brock University, St. Catharines, ON",
+                "RFP",
+            ),
+            (
+                "carleton",
+                "Ravens' Nest, Carleton University, 1125 Colonel By Dr, Ottawa, ON",
+                "AH",
+            ),
+            (
+                "uwindsor",
+                "Toldo Lancer Centre, University of Windsor, 2555 College Ave, Windsor, ON",
+                "SD",
+            ),
+            (
+                "uwindsor",
+                "Lancer Commons, University of Windsor, Windsor, ON",
+                "SD",
+            ),
+            (
+                "queensu",
+                "Smith School of Business, Queen's University, 143 Union St, Kingston, ON",
+                "goodes-hall",
+            ),
+            (
+                "ottawa",
+                "UCU Terminus, University of Ottawa, 85 University Private, Ottawa, ON",
+                "UCU",
+            ),
         ] {
             let (found, asked) =
                 run_locate(location, center(school), vec![], &named_places(school));
             assert_eq!(found, building_at(school, id), "{location}");
             assert!(found.is_some() && asked.is_empty(), "{location}");
+        }
+        // Places no building table names: Glendon's York Hall, and Waterloo's
+        // Student Life Centre, where Laurier clubs meet.
+        for (school, location, name) in [
+            (
+                "yorku",
+                "York Hall, Glendon Campus, York University, Toronto, Ontario",
+                "York Hall",
+            ),
+            (
+                "wlu",
+                "Student Life Centre, Wilfrid Laurier University, 75 University Ave W, Waterloo, ON",
+                "Student Life Centre",
+            ),
+        ] {
+            let (found, asked) =
+                run_locate(location, center(school), vec![], &named_places(school));
+            assert_eq!(
+                found,
+                Some(control().known_places[school][name]),
+                "{location}"
+            );
+            assert!(asked.is_empty(), "{location}");
         }
         // A code names a building only as the first part, and rooms or other
         // words are not its name: these are searched instead.
@@ -1754,6 +1962,132 @@ mod tests {
     }
 
     #[test]
+    fn drops_a_street_address_no_post_gave() {
+        let location =
+            "Engineering Building, University of Manitoba, 66 Chancellors Circle, Winnipeg, MB";
+        let dropped = Some("Engineering Building, University of Manitoba, Winnipeg, MB");
+        for sources in [
+            vec![],
+            vec!["Study night in the Engineering Building, room 101! Free pizza.".to_owned()],
+            // The number elsewhere in the text is not the address.
+            vec!["Only 66 seats left, so come early to Chancellors Hall!".to_owned()],
+            vec!["66 Main St".to_owned(), "Chancellors Circle".to_owned()],
+        ] {
+            assert_eq!(
+                sourced(location, &sources).as_deref(),
+                dropped,
+                "{sources:?}"
+            );
+        }
+        // The agent's number for the Kraft Center was not the post's.
+        assert_eq!(
+            sourced(
+                "Kraft Center, Columbia University, 615 W 113th St, New York, NY",
+                &["Kraft Center, 606 W 115th St, room 4C".to_owned()],
+            )
+            .as_deref(),
+            Some("Kraft Center, Columbia University, New York, NY")
+        );
+        // Nothing is left to place when the address was all it named.
+        assert_eq!(sourced("66 Chancellors Circle, Winnipeg, MB", &[]), None);
+        // A map location with no street address stays as it is.
+        let named = "Davis Centre, University of Waterloo, Waterloo, ON";
+        assert_eq!(sourced(named, &[]).as_deref(), Some(named));
+    }
+
+    #[test]
+    fn keeps_a_street_address_its_post_gives_however_it_is_written() {
+        for (location, source) in [
+            (
+                "Toldo Lancer Centre, University of Windsor, 2555 College Ave, Windsor, ON",
+                "Toldo Lancer Centre, 2555 College Ave",
+            ),
+            (
+                "Kimmel Center, 60 Washington Square S, New York, NY",
+                "📍 Kimmel (60 Washington Sq. South), room 905",
+            ),
+            (
+                "Cafe Lune, 80 West 3rd Street, New York, NY",
+                "at 80 W. 3rd St.",
+            ),
+            (
+                "Pavillon Desjardins, 2325 Rue de l'Université, Québec, QC",
+                "au 2325, rue de l’Université",
+            ),
+            (
+                "The Duke, 12-14 Main St, Hamilton, ON",
+                "12-14 Main Street East",
+            ),
+            (
+                "Pub, 66 Chancellors Circle, Winnipeg, MB",
+                "at 66 Chancellor's Circle",
+            ),
+            ("Union, 1 Avenue Rd, Toronto, ON", "1 Avenue Road"),
+            (
+                "Party, 4450 Rue Saint-Hubert, Montréal, QC",
+                "4450 Rue St-Hubert, Montreal",
+            ),
+            (
+                "Salle 3036, 7077 Avenue du Parc, Montréal, QC",
+                "Salle 3036, 7077 Av Parc",
+            ),
+            (
+                "Tree Sale, 8203 114 St NW, Edmonton, AB",
+                "Corbett Hall Parking Lot, 8203-114 St.",
+            ),
+            (
+                "Studio, 111 Second Avenue, New York, NY",
+                "Normandy studio, 111 2nd ave",
+            ),
+        ] {
+            let sources = ["Games night!".to_owned(), source.to_owned()];
+            assert_eq!(
+                sourced(location, &sources).as_deref(),
+                Some(location),
+                "{source}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_dropped_address_leaves_the_venue_to_the_near_campus_check() {
+        let location = "Nuvo Event Hall, 1 Nuvo Way, Brampton, ON";
+        let addressed = place(
+            Some("Nuvo Event Hall"),
+            -79.7624,
+            43.7315,
+            "amenity",
+            "events_venue",
+            "CA-ON",
+            &[
+                ("house_number", "1"),
+                ("road", "Nuvo Way"),
+                ("city", "Brampton"),
+            ],
+        );
+        let results = || {
+            vec![
+                (location, vec![addressed.clone()]),
+                ("Nuvo Event Hall, Brampton, ON", vec![addressed.clone()]),
+                ("1 Nuvo Way, Brampton, ON", vec![addressed.clone()]),
+            ]
+        };
+        let given = ["Formal at Nuvo Event Hall, 1 Nuvo Way!".to_owned()];
+        let kept = sourced(location, &given).unwrap();
+        let (found, _) = run_locate(&kept, WESTERN, results(), &[]);
+        assert_eq!(found, Some((-79.7624, 43.7315)));
+        // Without the address, the hall is too far from Western to be placed.
+        let searched = sourced(location, &["Formal at Nuvo Event Hall!".to_owned()]).unwrap();
+        assert_eq!(searched, "Nuvo Event Hall, Brampton, ON");
+        let (found, asked) = run_locate(&searched, WESTERN, results(), &[]);
+        assert_eq!(found, None);
+        assert!(
+            asked.iter().all(|query| !query.contains("Nuvo Way")),
+            "{asked:?}"
+        );
+    }
+
+    #[test]
     fn says_how_a_place_was_found() {
         let found = futures_util::FutureExt::now_or_never(locate(
             "Davis Centre",
@@ -1840,5 +2174,237 @@ mod tests {
             place_key("Mathematics & Computer (MC)"),
             place_key("Mathematics and Computer Building")
         );
+    }
+}
+
+#[cfg(test)]
+mod database_tests {
+    //! The map location worker against a real Postgres loaded with our schema
+    //! (see `crate::api::test_database`). Every test names places nobody else
+    //! uses, so the tests run in parallel without seeing each other's rows.
+
+    use std::sync::Mutex;
+
+    use serde_json::{Value, json};
+    use sqlx::PgPool;
+    use uuid::Uuid;
+
+    use super::{Claimed, address_sources, look_up, sourced};
+    use crate::api::test_database::database;
+
+    async fn waterloo(db: &PgPool) -> i32 {
+        sqlx::query_scalar("SELECT id FROM public.schools WHERE slug = 'uwaterloo'")
+            .fetch_one(db)
+            .await
+            .unwrap()
+    }
+
+    /// A map location at a room nobody else names, with this street address.
+    fn games_room(address: &str) -> String {
+        let token = &Uuid::new_v4().simple().to_string()[..12];
+        format!("Games Room {token}, University of Waterloo, {address}, Waterloo, ON")
+    }
+
+    /// An event at `map_location` listed by `source` (`instagram_scraper`,
+    /// `directory` or `manual`) at `location`, from a post reading `post`.
+    async fn listed(
+        db: &PgPool,
+        source: &str,
+        location: &str,
+        map_location: &str,
+        post: Option<Value>,
+    ) -> i32 {
+        let school = waterloo(db).await;
+        let source_url = format!(
+            "https://www.instagram.com/p/{}/",
+            &Uuid::new_v4().simple().to_string()[..11]
+        );
+        if let Some(post) = post {
+            sqlx::query(
+                "INSERT INTO public.ingestion_items (source_url, school_id, source, status, post) \
+                 VALUES ($1, $2, 'instagram', 'done', $3)",
+            )
+            .bind(&source_url)
+            .bind(school)
+            .bind(post)
+            .execute(db)
+            .await
+            .unwrap();
+        }
+        sqlx::query_scalar(
+            "INSERT INTO public.events (title, location, club, school_id, source_url, \
+                 ingestion_source, map_location) \
+             VALUES ('Games Night', $1, 'Games Club', $2, $3, $4, $5) RETURNING id",
+        )
+        .bind(location)
+        .bind(school)
+        .bind(&source_url)
+        .bind(source)
+        .bind(map_location)
+        .fetch_one(db)
+        .await
+        .unwrap()
+    }
+
+    async fn searched(db: &PgPool, map_location: &str, event: Option<i32>) -> Option<String> {
+        let sources = address_sources(db, waterloo(db).await, map_location, event)
+            .await
+            .unwrap();
+        sourced(map_location, &sources)
+    }
+
+    #[tokio::test]
+    async fn a_street_address_counts_only_when_a_post_or_a_person_gave_it() {
+        let Some(db) = database() else { return };
+        let caption = |text: &str| Some(json!({"caption": text}));
+        let page = |text: &str| Some(json!({"text": text, "details": {}}));
+        let without = |map_location: &str| map_location.replace(", 66 Chancellors Circle", "");
+
+        // The agent's own address, which neither the caption nor the location gives.
+        let invented = games_room("66 Chancellors Circle");
+        listed(
+            &db,
+            "instagram_scraper",
+            "Games Room",
+            &invented,
+            caption("Games night, 7pm in the games room!"),
+        )
+        .await;
+        listed(&db, "instagram_scraper", "Games Room", &invented, None).await;
+        assert_eq!(
+            searched(&db, &invented, None).await,
+            Some(without(&invented))
+        );
+
+        // Any event at the place whose location, caption or directory page gives it.
+        for (source, location, post) in [
+            (
+                "instagram_scraper",
+                "Games Room, 66 Chancellors Circle",
+                caption("Games night!"),
+            ),
+            (
+                "instagram_scraper",
+                "Games Room",
+                caption("Games night at 66 Chancellor's Circle"),
+            ),
+            (
+                "directory",
+                "Games Room",
+                page("Where: Games Room (66 Chancellors Cir.)"),
+            ),
+            // A listing a person wrote gives its own map location.
+            ("manual", "Games Room", None),
+        ] {
+            let given = games_room("66 Chancellors Circle");
+            listed(
+                &db,
+                "instagram_scraper",
+                "Games Room",
+                &given,
+                caption("Games night!"),
+            )
+            .await;
+            listed(&db, source, location, &given, post).await;
+            assert_eq!(
+                searched(&db, &given, None).await,
+                Some(given.clone()),
+                "{source} {location}"
+            );
+        }
+
+        // A dry run counts the event about to move to the place.
+        let moving = games_room("66 Chancellors Circle");
+        let event = listed(
+            &db,
+            "instagram_scraper",
+            "Games Room, 66 Chancellors Circle",
+            &games_room("1 Elsewhere St"),
+            None,
+        )
+        .await;
+        assert_eq!(searched(&db, &moving, None).await, Some(without(&moving)));
+        assert_eq!(
+            searched(&db, &moving, Some(event)).await,
+            Some(moving.clone())
+        );
+    }
+
+    #[tokio::test]
+    async fn the_worker_never_searches_a_street_address_no_post_gave() {
+        let Some(db) = database() else { return };
+        let school = waterloo(&db).await;
+        // Nominatim would place the address 1,400 km away: a street address skips the near-campus check.
+        let answer = |query: &str| -> Vec<Value> {
+            if !query.starts_with("66 Chancellors Circle") {
+                return vec![];
+            }
+            vec![json!({
+                "lon": "-97.1360", "lat": "49.8090", "category": "building", "type": "university",
+                "address": {"house_number": "66", "road": "Chancellors Circle", "city": "Waterloo",
+                            "ISO3166-2-lvl4": "CA-ON"},
+            })]
+        };
+        let stored = |map_location: String| {
+            let db = db.clone();
+            async move {
+                sqlx::query_as::<_, (Option<Vec<f64>>, bool)>(
+                    "SELECT coordinates, looked_up_at IS NOT NULL FROM public.map_locations \
+                     WHERE school_id = $1 AND map_location = $2",
+                )
+                .bind(school)
+                .bind(map_location)
+                .fetch_one(&db)
+                .await
+                .unwrap()
+            }
+        };
+
+        for (caption, found) in [
+            ("Games night in the games room!", None),
+            (
+                "Games night at 66 Chancellors Circle!",
+                Some(vec![-97.136, 49.809]),
+            ),
+        ] {
+            let map_location = games_room("66 Chancellors Circle");
+            listed(
+                &db,
+                "instagram_scraper",
+                "Games Room",
+                &map_location,
+                Some(json!({"caption": caption})),
+            )
+            .await;
+            let asked = Mutex::new(Vec::new());
+            let place = Claimed {
+                school_id: school,
+                map_location: map_location.clone(),
+            };
+            let looked_up = look_up(&db, &place, |query, _| {
+                asked.lock().unwrap().push(query.clone());
+                let results = answer(&query);
+                async move { Ok(results) }
+            })
+            .await
+            .unwrap();
+            assert_eq!(
+                looked_up,
+                ("uwaterloo".to_owned(), found.is_some()),
+                "{caption}"
+            );
+            assert_eq!(
+                stored(map_location).await,
+                (found.clone(), true),
+                "{caption}"
+            );
+            let asked = asked.into_inner().unwrap();
+            assert!(!asked.is_empty(), "{caption}");
+            assert_eq!(
+                asked.iter().any(|query| query.contains("Chancellors")),
+                found.is_some(),
+                "{caption}: {asked:?}"
+            );
+        }
     }
 }

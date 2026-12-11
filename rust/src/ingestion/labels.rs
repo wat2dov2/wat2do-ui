@@ -582,7 +582,9 @@ fn read_labels(entry: &Value, event: &Event) -> Option<Decided> {
 /// A dry run: label `events` (by id) when given, else the `limit` most recently
 /// listed events to come, without writing anything; each event with its labels
 /// now and Sonnet's, and where Sonnet's map location would be placed
-/// (`map_locations::preview`).
+/// (`map_locations::preview`). A lookup that fails ends the run at that event:
+/// Nominatim refuses a client that goes on asking after it said no (HTTP 429,
+/// 403 or 629), and the map location workers share this machine's address.
 pub async fn dry_run(db: &PgPool, events: &[i32], limit: usize) -> Result<Vec<Value>> {
     let pick = if events.is_empty() {
         Pick::Recent
@@ -600,7 +602,8 @@ pub async fn dry_run(db: &PgPool, events: &[i32], limit: usize) -> Result<Vec<Va
                 .and_then(|decided| decided.labels.map_location.as_deref())
             {
                 Some(map_location) => {
-                    map_locations::preview(db, &client, &event.school, map_location).await?
+                    map_locations::preview(db, &client, event.id, &event.school, map_location)
+                        .await?
                 }
                 None => Value::Null,
             };
@@ -618,6 +621,9 @@ pub async fn dry_run(db: &PgPool, events: &[i32], limit: usize) -> Result<Vec<Va
                 "why": decided.as_ref().map(|decided| decided.why.as_str()),
                 "place": place,
             }));
+            if place.get("error").is_some() {
+                return Ok(compared);
+            }
         }
     }
     Ok(compared)

@@ -168,14 +168,14 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("utsg", [
     "Bahen Centre, Room 1230", "SS 2118", "MSB 3227", "CN Tower", "William Doo Auditorium, 45 Willcocks Street", "UC Union", "UC 163", "Hart House Great Hall",
   ])).toEqual({ BA: [1], SS: [2], MS: [3], NR: [5], UP: [6], UC: [7], HH: [8] });
-  // TD Place is a stadium downtown, not Carleton's Tennis Centre (TD); a history lounge is not the Tory Building.
+  // TD Place is a stadium downtown, not Carleton's Tennis Centre (TD); a history lounge is not the Tory Building; the Ravens' Nest is Alumni Hall's gym.
   expect(placedAt("carleton", [
-    "Ollie's Pub & Patio, 1st floor, Nideyinàn", "TD Place", "History lounge, Paterson 433", "Leo's Lounge, Mackenzie Building", "Mackenzie King Estate & Abbey Ruins", "Tory Building, room 446",
-  ])).toEqual({ NN: [1], PA: [3], ME: [4], TB: [6] });
-  // Hamelin Hall is MHN on uOttawa's list; Minto Park and the Brookstreet Hotel are elsewhere in Ottawa.
+    "Ollie's Pub & Patio, 1st floor, Nideyinàn", "TD Place", "History lounge, Paterson 433", "Leo's Lounge, Mackenzie Building", "Mackenzie King Estate & Abbey Ruins", "Tory Building, room 446", "Ravens' Nest", "Carleton Raven's Nest",
+  ])).toEqual({ NN: [1], PA: [3], ME: [4], TB: [6], AH: [7, 8] });
+  // Hamelin Hall is MHN on uOttawa's list; Minto Park and the Brookstreet Hotel are elsewhere in Ottawa; the Terminus is the University Centre's second floor.
   expect(placedAt("ottawa", [
-    "Pavillon Hamelin (MHN) Salle 509", "Parc Minto", "Minto Sports Complex (MNO)", "Brookstreet Hotel, Ottawa", "Brooks, Room 314", "Learning Crossroads (CRX), room 307",
-  ])).toEqual({ MHN: [1], MNO: [3], BRS: [5], CRX: [6] });
+    "Pavillon Hamelin (MHN) Salle 509", "Parc Minto", "Minto Sports Complex (MNO)", "Brookstreet Hotel, Ottawa", "Brooks, Room 314", "Learning Crossroads (CRX), room 307", "Terminus, uOttawa",
+  ])).toEqual({ MHN: [1], MNO: [3], BRS: [5], CRX: [6], UCU: [7] });
   // Spigel Hall and the Blind Duck are inside the Davis Building and the Student Centre; "KNL1220" is not Kaneff (KN).
   expect(placedAt("utm", [
     "Spigel Hall", "UTMSU Board Room", "The Blind Duck, UTM", "KNL1220", "MN 1170", "Deerfield Hall (RH A)",
@@ -196,10 +196,10 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("wlu", [
     "Kentucky Bourbon & BBQ, 103 King St N, Waterloo", "Room N1059", "MC 4020", "The Turret", "Peters P-327", "Maureen Forrester Recital Hall",
   ])).toEqual({ N: [2], FN: [4], P: [5], M: [6] });
-  // The Toldo Lancer Centre is the St. Denis Centre's addition, not the Toldo Health Education Centre (TC); "CC" is not Canterbury College.
+  // The Toldo Lancer Centre (with Lancer Commons, its lobby) is the St. Denis Centre's addition, not the Toldo Health Education Centre (TC); "CC" is not Canterbury College.
   expect(placedAt("uwindsor", [
-    "Toldo Lancer Centre, 2555 College Ave", "Toldo Health Education Centre Room 204", "CAW Commons", "CEI 2102", "CC 2150", "Odette Room 123",
-  ])).toEqual({ SD: [1], TC: [2], UC: [3], CE: [4], OB: [6] });
+    "Toldo Lancer Centre, 2555 College Ave", "Toldo Health Education Centre Room 204", "CAW Commons", "CEI 2102", "CC 2150", "Odette Room 123", "Lancer Commons",
+  ])).toEqual({ SD: [1, 7], TC: [2], UC: [3], CE: [4], OB: [6] });
   // TMU's "LIB 072" is not the Campus Library (LIB); downtown Charles Hall (CHA) has no building in the north campus world.
   expect(placedAt("ontariotech", [
     "LIB 072, Podium Building, 350 Victoria St, Toronto, ON", "North Campus Library, First Floor", "SHA 131", "CHA 105 | Downtown Campus", "BIT Mezzanine", "SCI2240",
@@ -220,10 +220,10 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("uqam", [
     "Café Aquin (A-2030)", "J-M400", "Centre Pierre-Péladeau (Q), Salon orange", "DS-1950, Pavillon J.-A.-DeSève", "Plan B: Parc Lafontaine", "Love Competition Hall", "Gymnase Mitchell", "Café Le Philanthrope (N-S1100)",
   ])).toEqual({ A: [1], J: [2], Q: [3], DS: [4], N: [8] });
-  // Brock's room forms name their building ("MCC303" is Mackenzie Chown C Block); "St. Catharines" and the Canada Games Park are not Brock buildings.
+  // Brock's room forms name their building ("MCC303" is Mackenzie Chown C Block); "St. Catharines" and the Canada Games Park are not Brock buildings; the Makerspace is RFP 203.
   expect(placedAt("brocku", [
-    "Pond Inlet, Brock University", "Mackenzie Chown C Block Room 303 (MCC303)", "Club House (TH 252A)", "Goodman Atrium", "118 Glenridge Ave, St. Catharines, ON", "Canada Games Park", "DEC 12 at the Warehouse",
-  ])).toEqual({ MC: [1, 2], TH: [3], GSB: [4] });
+    "Pond Inlet, Brock University", "Mackenzie Chown C Block Room 303 (MCC303)", "Club House (TH 252A)", "Goodman Atrium", "118 Glenridge Ave, St. Catharines, ON", "Canada Games Park", "DEC 12 at the Warehouse", "Brock Makerspace",
+  ])).toEqual({ MC: [1, 2], TH: [3], GSB: [4], RFP: [8] });
   // Laval has a Grand Salon in the Moraud pavilion too, so only its pavilion names it; Montréal's CEPSUM is not on Laval's campus.
   expect(placedAt("ulaval", [
     "DKN-0450", "Grand salon du pavillon Moraud, 2275 rue de l'Université", "Grand Salon du Desjardins", "L'Exocytose du Vandry", "Stationnement du PEPS", "CEPSUM", "Pub Universitaire",
