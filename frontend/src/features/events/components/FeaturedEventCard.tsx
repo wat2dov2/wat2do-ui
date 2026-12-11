@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { PosterTitleArt } from "@/features/events/components/PosterTitleArt";
-import { centerTitleSvg, eventTitleSvg } from "@/features/events/lib/titleSvg";
+import { centerTitleSvg, drawnTitleSvg } from "@/features/events/lib/titleSvg";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
@@ -33,7 +33,8 @@ interface FeaturedEventCardProps {
 export function FeaturedEventCard({ event, onEventClick, priority = false }: FeaturedEventCardProps) {
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
-  const titleSvg = eventTitleSvg(event);
+  // The row holds only events with a drawn title (`pickFeaturedEvents`), the ones topping it up included.
+  const titleSvg = drawnTitleSvg(event);
   const posterSrc = event.source_image_url ? posterThumbnailUrl(event.source_image_url) : null;
   const timezone = getSchoolTimezone(event.school);
   const language = i18n.language || "en-US";

@@ -38,14 +38,21 @@ export function titleSvgSpellsTitle(svg: string, title: string): boolean {
     .every(word => drawn.includes(word));
 }
 
+/** An event's drawing when it has one that spells its title, featured or not, else null. */
+export function drawnTitleSvg(event: { title: string; title_svg?: string | null }): string | null {
+  if (!event.title_svg) return null;
+  return titleSvgSpellsTitle(event.title_svg, event.title) ? event.title_svg : null;
+}
+
 /**
  * The drawing an event's title shows as, or null when it has none, it does not
  * spell the title, or the event is not featured: only featured events show a
- * drawn title (Tony, 2026-11-27), wherever they appear.
+ * drawn title (Tony, 2026-11-27), wherever they appear. The featured row's cards
+ * show theirs whether or not the event is featured (`drawnTitleSvg`), since the
+ * row only holds events with one.
  */
 export function eventTitleSvg(event: { title: string; title_svg?: string | null; featured?: boolean }): string | null {
-  if (!event.featured || !event.title_svg) return null;
-  return titleSvgSpellsTitle(event.title_svg, event.title) ? event.title_svg : null;
+  return event.featured ? drawnTitleSvg(event) : null;
 }
 
 const TAG = /<(\/?)([a-zA-Z]+)\b([^>]*?)(\/?)>/g;

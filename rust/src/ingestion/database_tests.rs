@@ -488,6 +488,119 @@ async fn featured_events_to_come_are_drawn_until_a_drawing_spells_their_title_an
     assert_eq!(featured, drawn_or_due);
 }
 
+#[tokio::test]
+async fn the_events_that_top_up_a_short_featured_row_are_drawn_after_the_featured_ones() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    let event = |club: &'static str, starts_in: TimeDelta, dates: i32| {
+        let db = db.clone();
+        async move {
+            let id = listed(
+                &db,
+                school,
+                &instagram_post(),
+                "https://example.com/poster.jpg",
+            )
+            .await;
+            sqlx::query("UPDATE public.events SET club = $2 WHERE id = $1")
+                .bind(id)
+                .bind(club)
+                .execute(&db)
+                .await
+                .unwrap();
+            sqlx::query(
+                "INSERT INTO public.event_dates (event_id, dtstart_utc, dtend_utc) \
+                 SELECT $1, now() + $2 + make_interval(days => 7 * week), \
+                     now() + $2 + make_interval(days => 7 * week) + interval '2 hours' \
+                 FROM generate_series(0, $3 - 1) AS week",
+            )
+            .bind(id)
+            .bind(starts_in)
+            .bind(dates)
+            .execute(&db)
+            .await
+            .unwrap();
+            id
+        }
+    };
+    let day = TimeDelta::days(1);
+    // One featured event (on a carousel), so the row has seven free places.
+    let featured = event("Featured Club", day * 3, 1).await;
+    let plain = event("Plain Club", day, 1).await;
+    let employer = event("Career Club", day * 2, 1).await;
+    sqlx::query("UPDATE public.events SET employers_on_campus = true WHERE id = $1")
+        .bind(employer)
+        .execute(&db)
+        .await
+        .unwrap();
+    // A club tops the row up once, with its best event.
+    let same_club = event("Plain Club", day * 4, 1).await;
+    // Not within the row's window, a weekly series, or judged not promotable.
+    let late = event("Late Club", day * 30, 1).await;
+    let weekly = event("Weekly Club", day, 4).await;
+    let unpromotable = event("Niche Club", day, 1).await;
+    sqlx::query("UPDATE public.events SET promotable = false WHERE id = $1")
+        .bind(unpromotable)
+        .execute(&db)
+        .await
+        .unwrap();
+    // Drawn already, with a drawing that spells its title: nothing to do.
+    let drawn = event("Drawn Club", day * 2, 1).await;
+    sqlx::query("UPDATE public.events SET title_svg = $2 WHERE id = $1")
+        .bind(drawn)
+        .bind(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 90"><text x="200" y="66" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="56" fill="#ffd400" textLength="330" lengthAdjust="spacingAndGlyphs">GAMES NIGHT</text></svg>"##)
+        .execute(&db)
+        .await
+        .unwrap();
+    let carousel: Uuid = sqlx::query_scalar(
+        "INSERT INTO public.instagram_publish_batches (account_key, school_id, local_date, \
+             window_start, window_end, status, caption_intro, cover_body) \
+         VALUES ($1, $2, current_date, now() - interval '2 days', now() - interval '1 day', \
+             'publishing', 'Our picks', 'Good things') RETURNING id",
+    )
+    .bind(&slug)
+    .bind(school)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO public.instagram_publish_items \
+             (batch_id, account_key, event_id, position, published_at) \
+         VALUES ($1, $2, $3, 1, now())",
+    )
+    .bind(carousel)
+    .bind(&slug)
+    .bind(featured)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let ours = [
+        featured,
+        plain,
+        employer,
+        same_club,
+        late,
+        weekly,
+        unpromotable,
+        drawn,
+    ]
+    .map(i64::from);
+    let due: Vec<(i64, bool)> = featured_to_draw(&db, &mut Checked::default())
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|(event, _)| ours.contains(&event.id))
+        .map(|(event, _)| (event.id, event.fill))
+        .collect();
+    // The featured event first, then the events that top its row up, soonest first.
+    let i = i64::from;
+    assert_eq!(
+        due,
+        [(i(featured), false), (i(plain), true), (i(employer), true)]
+    );
+}
+
 async fn follow(db: &PgPool, school: i32, handle: &str, status: &str, days_ago: i64) {
     sqlx::query(
         "INSERT INTO public.instagram_follow_candidates (school_id, handle, source, status, followed_at) \
