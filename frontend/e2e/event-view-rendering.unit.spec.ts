@@ -362,7 +362,7 @@ test("a list page's title is its one h1, above the bar that sticks, and its load
   const page = render(false);
   expect(page.match(/<h1/g)).toHaveLength(1);
   // The title and lead scroll away with the page; the sticky header keeps only the list's own controls.
-  expect(page).toMatch(/^<div data-slot="page-header-intro"[^>]*>.*<h1[^>]*>University of Waterloo events<\/h1>.*Club events at University of Waterloo\..*<\/div><header[^>]*sticky[^>]*>.*64 upcoming events.*<\/header>$/);
+  expect(page).toMatch(/^<div data-slot="page-header-intro" class="sr-only"[^>]*>.*<h1[^>]*>University of Waterloo events<\/h1>.*Club events at University of Waterloo\..*<\/div><header[^>]*sticky[^>]*>.*64 upcoming events.*<\/header>$/);
   const loading = render(true);
   expect(loading).not.toContain("<h1");
   expect(loading).toMatch(/<div data-slot="page-header-title"[^>]*aria-hidden="true"[^>]*>University of Waterloo events<\/div>/);

@@ -167,8 +167,7 @@ function PageHeader({
       className={cn(
         variant === "listing" && KEPT_FILTERS_PENDING_HIDES_RESULTS,
         variant === "listing" && "z-20 isolate m-0 shrink-0 bg-background pb-2 before:pointer-events-none before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-background before:content-['']",
-        // Under its intro the bar keeps the room the intro already leaves above it.
-        variant === "listing" && (listingIntro ? "pt-3" : "pt-5"),
+        variant === "listing" && "pt-5",
         variant === "listing" && !overlaysContent && "sticky top-0",
         variant === "listing" && overlaysContent && "relative pointer-events-none -mb-(--listing-overlay-rise) bg-transparent [--listing-overlay-backdrop:3.5rem] [--listing-overlay-rise:4rem] before:bottom-(--listing-overlay-backdrop) *:pointer-events-auto [&_[data-skeleton-key=filter-bar]]:px-3 [&_[data-skeleton-key=filter-bar]]:pt-3.5",
         className,
@@ -209,8 +208,9 @@ function PageHeader({
 
   return (
     <>
-      {/* The listing header's own top padding, which PageFrame leaves to it, moves up to the intro. */}
-      <div data-slot="page-header-intro" className="pt-5">
+      {/* A listing's intro (its H1 and dated lead) is for crawlers and screen readers only:
+          on screen the list starts with its count and filters. */}
+      <div data-slot="page-header-intro" className="sr-only">
         {listingIntro}
       </div>
       {header}
