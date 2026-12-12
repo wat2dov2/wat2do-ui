@@ -215,15 +215,16 @@ pub struct MeResponse {
     #[serde(flatten)]
     pub user: UserResponse,
     /// Whether the events page shows this account its grid beside the 3D
-    /// campus map: admins and the accounts the API's settings list, while it
-    /// is tried out.
+    /// campus map: only the accounts the API's settings list, while it is
+    /// tried out.
     pub side_by_side_map: bool,
 }
 
-/// While the side-by-side events map is tried out, only admins and the
-/// accounts `SIDE_BY_SIDE_MAP_USER_IDS` lists see it (Tony, 2026-12-11).
+/// While the side-by-side events map is tried out, exactly the accounts
+/// `SIDE_BY_SIDE_MAP_USER_IDS` lists see it, whatever their role (Tony,
+/// 2026-12-11: his and Erica's accounts only).
 fn sees_side_by_side_map(user: &UserResponse, listed: &[Uuid]) -> bool {
-    user.role == ROLE_ADMIN || listed.contains(&user.id)
+    listed.contains(&user.id)
 }
 
 #[utoipa::path(
@@ -919,7 +920,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn admins_and_listed_accounts_see_the_side_by_side_map() {
+    fn only_listed_accounts_see_the_side_by_side_map() {
         let user = |role: &str, id: Uuid| UserResponse {
             email: "reader@example.com".to_owned(),
             full_name: None,
@@ -938,8 +939,10 @@ mod tests {
         };
         let listed = Uuid::from_u128(1);
         let other = Uuid::from_u128(2);
-        assert!(sees_side_by_side_map(&user(ROLE_ADMIN, other), &[]));
         assert!(sees_side_by_side_map(&user("user", listed), &[listed]));
+        assert!(sees_side_by_side_map(&user(ROLE_ADMIN, listed), &[listed]));
+        // An admin the list leaves out does not see it either.
+        assert!(!sees_side_by_side_map(&user(ROLE_ADMIN, other), &[listed]));
         assert!(!sees_side_by_side_map(&user("user", other), &[listed]));
         assert!(!sees_side_by_side_map(&user("user", other), &[]));
         // The flag rides along with the account's own fields.
