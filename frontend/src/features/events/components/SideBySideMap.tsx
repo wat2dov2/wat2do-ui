@@ -7,9 +7,7 @@ import { useCampusWorldScene } from "@/features/events/hooks/useCampusWorldScene
 import type { WorldView } from "@/features/events/lib/campusWorldGeometry";
 import { chosenMapPlaces, mapFocus, toggleMapPlace } from "@/features/events/lib/sideBySideMap";
 import type { LocationOption } from "@/features/search/api/searchService";
-import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event } from "@/shared/types";
-import { formatCardDate, formatCardTime } from "@/shared/utils/date";
 import "./campus-world-map.css";
 
 interface SideBySideMapProps {
@@ -20,7 +18,7 @@ interface SideBySideMapProps {
   selectedLocations: string[];
   locationOptions: LocationOption[];
   onLocationsChange: (locations: string[]) => void;
-  /** The event the details drawer shows, flown to with a callout; null while it is closed. */
+  /** The event the details drawer shows, flown to; null while it is closed. */
   shownEvent: Event | null;
 }
 
@@ -30,7 +28,7 @@ interface SideBySideMapProps {
  * and the buildings the location filter picked stand out, flown to as they are
  * picked. Pressing a building toggles it in the location filter, so the grid
  * shows its events and the location chip names it. The event open in the drawer
- * is flown to with a callout over its building, or noted as not on the map;
+ * is flown to (no card over its building, Tony 2026-12-12), or noted as not on the map;
  * closing the drawer flies back to where the map was.
  */
 export function SideBySideMap(props: SideBySideMapProps) {
@@ -115,26 +113,12 @@ function SideBySideWorld({ school, events, selectedLocations, locationOptions, o
         <div ref={overlayRef} className="campus-world-overlay">
           {[...pins].map(([placeId, placed]) => {
             const place = places.get(placeId);
-            return place ? <CampusPin key={placeId} place={place} count={placed.length} onPick={togglePlace} callout={focus && placeId === focusPlaceId ? <EventCallout event={focus.event} /> : undefined} /> : null;
+            return place ? <CampusPin key={placeId} place={place} count={placed.length} onPick={togglePlace} /> : null;
           })}
         </div>
       </div>
       {focus && !focusPlaceId ? <p className="campus-world-note" role="status">{t("events.views.notOnCampusMap")}</p> : null}
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
     </EventViewSurface>
-  );
-}
-
-/** The open event over its building: its title, when and where, as its card says them. */
-function EventCallout({ event }: { event: Event }) {
-  const { i18n } = useTranslation();
-  const { getSchoolTimezone } = useSchoolDirectory();
-  const timezone = getSchoolTimezone(event.school);
-  return (
-    <span className="campus-world-callout" aria-hidden="true">
-      <strong>{event.title}</strong>
-      <span>{[formatCardDate(event, timezone, i18n.language), formatCardTime(event, timezone, i18n.language)].filter(Boolean).join(", ")}</span>
-      {event.location ? <span>{event.location}</span> : null}
-    </span>
   );
 }
