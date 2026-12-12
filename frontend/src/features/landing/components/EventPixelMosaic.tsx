@@ -15,10 +15,12 @@ import { useDarkMode } from "@/shared/hooks/useDarkMode";
 import { cn } from "@/shared/lib/utils";
 
 /**
- * Small squares with half-pixel gutters, many changing every second. The atlas
- * holds 32 px posters, over twice the square, so squares stay crisp on 2x and 3x screens.
+ * Small squares with half-pixel gutters, a few changing every second: each square
+ * keeps its poster about 20 s on average (Tony, 2026-12-12: the events making up the
+ * logo changed too often at 40% of squares a second). The atlas holds 32 px posters,
+ * over twice the square, so squares stay crisp on 2x and 3x screens.
  */
-const LOOK: MosaicLook = { tileSize: 12, gutter: 0.5, swapsPerSecond: 0.4 };
+const LOOK: MosaicLook = { tileSize: 12, gutter: 0.5, swapsPerSecond: 0.05 };
 
 interface EventPixelMosaicProps {
   /**
