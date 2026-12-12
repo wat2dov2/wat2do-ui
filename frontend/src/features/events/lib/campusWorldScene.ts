@@ -135,16 +135,18 @@ const KITS: Record<"golden" | "night", Kit> = {
 };
 /** The halo reaches this far past an event building's footprint, in metres. */
 const HALO_METRES = 30;
-const FOLLOW = { dragging: 0.1, settling: 0.35, flying: 0.5 } as const;
+/** Seconds the camera takes to catch up with its goal; a scroll or pinch zoom catches up faster (Tony, 2026-12-12: zooming was too slow). */
+const FOLLOW = { dragging: 0.1, zooming: 0.15, settling: 0.35, flying: 0.5 } as const;
 /** A flick's speed carries the goal on for this long after release. */
 const FLICK_SECONDS = 0.3;
 /** A drag moves the map this share of the way the pointer goes (Tony, 2026-12-08: one to one felt too fast). */
 const PAN_SPEED = 0.5;
 /**
  * Each wheel or trackpad scroll event zooms the camera by this ratio from where it is now, so a long or fast
- * scroll keeps the pace of its first tick (Tony, 2026-12-08: it used to pick up pace).
+ * scroll keeps the pace of its first tick (Tony, 2026-12-08: it used to pick up pace). With FOLLOW.zooming a
+ * second of trackpad scrolling zooms about 10 times, against about 2 at 1.25 and 0.35 s (Tony, 2026-12-12: too slow).
  */
-const WHEEL_STEP = Math.log(1.25);
+const WHEEL_STEP = Math.log(1.4);
 /** A trackpad pinch (Ctrl + wheel) follows the fingers: the distance scales by e^(delta × this) per pixel. */
 const PINCH_WHEEL_ZOOM = 0.01;
 /** Wall colour at the foot of a building, against its top: a soft contact shadow. */
@@ -1035,13 +1037,13 @@ export class CampusWorldScene {
     const anchor = this.groundAt(event.clientX, event.clientY);
     if (event.ctrlKey) {
       const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
-      this.setGoal(this.zoomedToward(this.goal, Math.exp(clamp(delta, -200, 200) * PINCH_WHEEL_ZOOM), anchor), FOLLOW.settling);
+      this.setGoal(this.zoomedToward(this.goal, Math.exp(clamp(delta, -200, 200) * PINCH_WHEEL_ZOOM), anchor), FOLLOW.zooming);
       return;
     }
     // A sideways swipe is not a zoom.
     if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
     const { x, z, distance } = this.view;
-    this.setGoal(this.zoomedToward({ ...this.goal, x, z, distance }, Math.exp(Math.sign(event.deltaY) * WHEEL_STEP), anchor), FOLLOW.settling);
+    this.setGoal(this.zoomedToward({ ...this.goal, x, z, distance }, Math.exp(Math.sign(event.deltaY) * WHEEL_STEP), anchor), FOLLOW.zooming);
   }
 
   /** `view` with its distance scaled by `ratio`, moved so the ground point `anchor` stays under the same spot on screen. */
