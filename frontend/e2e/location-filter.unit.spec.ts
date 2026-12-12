@@ -150,3 +150,11 @@ test("All picks every place; unpicking one keeps the others, and picking them al
   expect(chooseLocations([MC], [MC], false, options)).toEqual([]);
 });
 
+test("after All is cleared, a tap picks just that place", () => {
+  const options = buildLocationOptions(campus, NOW, [], "uwaterloo");
+  expect(chooseLocations([], [SLC], true, options, true)).toEqual([SLC]);
+  expect(chooseLocations([], [SLC, MC], true, options, true)).toEqual([SLC, MC]);
+  // Picking every place by hand from none is All again.
+  expect(chooseLocations([], options.map(option => option.value), true, options, true)).toEqual([]);
+});
+
