@@ -273,7 +273,9 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
     // Since 2026-12-11 the login wall carries profile tags of its own (og:title
     // "Login • Instagram"), so a page whose profile is the login page is still a wall.
     if is_login_title(&title) {
-        return Err(FetchBlocked(format!("Instagram rendered its login wall ({title})")));
+        return Err(FetchBlocked(format!(
+            "Instagram rendered its login wall ({title})"
+        )));
     }
     let name = title
         .strip_suffix(TITLE_SUFFIX)
