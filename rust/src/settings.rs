@@ -69,9 +69,9 @@ pub struct Settings {
     /// uvicorn's `FORWARDED_ALLOW_IPS`: peers whose `X-Forwarded-For` and
     /// `X-Forwarded-Proto` rewrite the request's client and scheme.
     pub forwarded_allow_ips: Vec<String>,
-    /// `SIDE_BY_SIDE_MAP_USER_IDS`: the accounts, besides admins, that see the
-    /// events page's grid beside the 3D campus map while it is tried out, as a
-    /// JSON list of `users.id`. It names people, so it lives with the other
+    /// `SIDE_BY_SIDE_MAP_USER_IDS`: the only accounts that see the events
+    /// page's grid beside the 3D campus map while it is tried out, as a JSON
+    /// list of `users.id`. It names people, so it lives with the other
     /// settings rather than in the repository. Only Rust reads it.
     pub side_by_side_map_user_ids: Vec<Uuid>,
 }

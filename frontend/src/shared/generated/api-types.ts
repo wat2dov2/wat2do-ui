@@ -4140,8 +4140,8 @@ export interface components {
         MeResponse: components["schemas"]["UserResponse"] & {
             /**
              * @description Whether the events page shows this account its grid beside the 3D
-             *     campus map: admins and the accounts the API's settings list, while it
-             *     is tried out.
+             *     campus map: only the accounts the API's settings list, while it is
+             *     tried out.
              */
             side_by_side_map: boolean;
         };

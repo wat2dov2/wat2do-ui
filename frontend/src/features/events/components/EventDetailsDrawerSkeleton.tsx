@@ -2,8 +2,10 @@ import { useTranslation } from "react-i18next";
 import { ClubBadgeSkeleton } from "@/features/clubs/components/ClubBadgeLink";
 import {
   EVENT_DETAILS_LAYOUT,
+  EVENT_DETAILS_TITLE,
   EventActionsPlaceholder,
   EventRegistrationPrompt,
+  type EventDetailsLayout,
 } from "@/features/events/components/EventDetailsSections";
 import { DrawerBody, FormGrid, Section, Stack } from "@/shared/layout";
 import { Card, CardDescription } from "@/shared/ui/card";
@@ -13,7 +15,7 @@ import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
 
 const ignore = () => {};
 
-export function EventDetailsDrawerSkeleton() {
+export function EventDetailsDrawerSkeleton({ layout }: { layout?: EventDetailsLayout }) {
   return (
     <>
       <DrawerHeader className="text-left" navigation={{}}>
@@ -25,7 +27,7 @@ export function EventDetailsDrawerSkeleton() {
       <Separator />
 
       <DrawerBody aria-hidden="true">
-        <EventDetailsBodySkeleton />
+        <EventDetailsBodySkeleton layout={layout} />
       </DrawerBody>
     </>
   );
@@ -50,18 +52,19 @@ function FactSkeleton({ lines }: { lines: 1 | 2 }) {
  * me card, the description and the host. Section headings and the Notify me
  * card are the real ones, since they do not depend on the event.
  */
-export function EventDetailsBodySkeleton() {
+export function EventDetailsBodySkeleton({ layout: layoutName = "columns" }: { layout?: EventDetailsLayout }) {
   const { t } = useTranslation();
+  const layout = EVENT_DETAILS_LAYOUT[layoutName];
   return (
-    <div data-slot="event-details-loading" aria-busy="true" className={EVENT_DETAILS_LAYOUT.grid}>
-      <div className={EVENT_DETAILS_LAYOUT.poster}>
+    <div data-slot="event-details-loading" aria-busy="true" className={layout.grid}>
+      <div className={layout.poster}>
         <Skeleton data-skeleton-key="event-poster" className="aspect-square w-full rounded-xl" />
       </div>
 
-      <div className={EVENT_DETAILS_LAYOUT.details}>
+      <div className={layout.details}>
         <Stack gap={2} className="order-1" data-skeleton-key="event-title">
           {/* Titles usually take two lines on a phone and one beside the poster. */}
-          <div className={EVENT_DETAILS_LAYOUT.title}>
+          <div className={EVENT_DETAILS_TITLE}>
             <SkeletonLine className="w-4/5" />
             <div className="md:hidden"><SkeletonLine className="w-1/2" /></div>
           </div>
@@ -92,7 +95,7 @@ export function EventDetailsBodySkeleton() {
         </Stack>
       </div>
 
-      <Stack gap={6} className={EVENT_DETAILS_LAYOUT.sidebar} data-skeleton-key="event-host">
+      <Stack gap={6} className={layout.sidebar} data-skeleton-key="event-host">
         <Section variant="divided" title={t("events.hostedBy")}>
           <ClubBadgeSkeleton />
         </Section>

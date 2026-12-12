@@ -122,11 +122,9 @@ export function EventsPageContainer({
     <LoadFailureNotice message={t("events.loadFailed")} onRetry={refreshEvents} retrying={isRefreshing} />
   ) : undefined;
 
-  const page = (
-    <Stack gap={2}>
-      {showHighlights ? (
-        <EventHighlightSections highlights={highlights} eventStats={eventStats} onEventClick={handleEventClick} />
-      ) : null}
+  // The list: its header (count, search and filters) and the events it finds.
+  const list = (
+    <>
       <EventsPageHeader
         filters={filters}
         school={initialSchool}
@@ -173,25 +171,31 @@ export function EventsPageContainer({
           />
         )}
       </Stack>
-    </Stack>
+    </>
   );
 
   return (
     <>
-      {sideBySide ? (
-        <PageSplit aside={mapEvents ? (
-          <SideBySideMap
-            school={initialSchool}
-            events={mapEvents}
-            selectedLocations={filters.selectedLocations}
-            locationOptions={filters.locationOptions}
-            onLocationsChange={filters.setSelectedLocations}
-            shownEvent={shownEvent}
-          />
-        ) : <EventViewSkeleton variant="beside" />}>
-          {page}
-        </PageSplit>
-      ) : page}
+      <Stack gap={2}>
+        {showHighlights ? (
+          <EventHighlightSections highlights={highlights} eventStats={eventStats} onEventClick={handleEventClick} />
+        ) : null}
+        {/* The highlights keep the page's width; the map stands beside the list alone, in view while it scrolls. */}
+        {sideBySide ? (
+          <PageSplit aside={mapEvents ? (
+            <SideBySideMap
+              school={initialSchool}
+              events={mapEvents}
+              selectedLocations={filters.selectedLocations}
+              locationOptions={filters.locationOptions}
+              onLocationsChange={filters.setSelectedLocations}
+              shownEvent={shownEvent}
+            />
+          ) : <EventViewSkeleton variant="beside" />}>
+            <Stack gap={2}>{list}</Stack>
+          </PageSplit>
+        ) : list}
+      </Stack>
       {hasOpenedDetails ? (
         <EventDetailsModal
           eventId={selectedEventId}

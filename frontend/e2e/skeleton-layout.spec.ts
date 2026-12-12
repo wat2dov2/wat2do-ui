@@ -1,19 +1,17 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
-import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { writeFile } from "node:fs/promises";
-import sharp from "sharp";
-import { mockApi } from "./api-fixture";
-import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
+import {
+  ADMIN, EVENTS, EXECUTIVE, Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, settle, type Gates,
+} from "./campus-fixture";
 
 /*
  * Loading states must hold the exact layout of what replaces them.
  *
- * Fixtures follow what a campus usually shows: three-digit counts, event
- * titles that wrap to two lines on a card, club names with a handle, short
- * position titles, and clubs with a full screen of events. Loading states are
- * drawn for that usual case, so content far from it (a one-event club, a very
- * long description) can still differ below the first lines.
+ * The campus fixture (campus-fixture.ts) follows what a campus usually shows,
+ * and loading states are drawn for that usual case, so content far from it (a
+ * one-event club, a very long description) can still differ below the first
+ * lines.
  *
  * Each surface is opened with its data held back, so the loading state paints
  * first; then the data is released. A page whose title waits on its data sends
@@ -30,313 +28,12 @@ import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
  */
 
 const BASE = process.env.SKELETON_LAYOUT_BASE_URL ?? "http://127.0.0.1:3000";
-const VIEWPORTS = {
-  mobile: { width: 390, height: 844 },
-  desktop: { width: 1440, height: 900 },
-} as const;
 const TOLERANCE_PX = 1;
 const REPORT_ONLY = process.env.SKELETON_LAYOUT_REPORT === "1";
-
-const SCHOOL = {
-  slug: "uwaterloo", timezone: "America/Toronto", name: "University of Waterloo", primary_color: "#6b238e",
-  secondary_color: "#ffd54f", email_domains: ["uwaterloo.ca"], language: "en", faculties: ["Engineering"],
-  // A season on the calendar today, so its chip must already be in the server's and the loading filter row.
-  event_seasons: [{
-    id: "reading-week", classification_id: "reading_week", labels: { en: "Reading week" },
-    display_windows: [{ start_date: new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10), end_date: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) }],
-  }],
-};
-// The backend's categories, which the app also ships as its first-paint fallback.
-const CATEGORIES = [
-  "Arts & Culture", "Academics & Science", "Business", "Community Service", "Environment",
-  "Games & Recreation", "Health", "Media & Web", "Politics & Advocacy", "Religion & Spirituality",
-];
-const EVENT_CATEGORIES = CATEGORIES;
-const CLUB_CATEGORIES = CATEGORIES;
-const MEDIA = "https://media.skeleton.test";
-
-const EVENT_TITLES = [
-  "Fall Formal Ticket Sales and Info Night",
-  "Intro to Machine Learning Workshop",
-  "Diwali Night Cultural Showcase 2026",
-  "Resume Review with Industry Mentors",
-  "Board Game Social and Pizza Night",
-  "Women in Engineering Networking Mixer",
-  "Hack the North Info Session",
-  "Midterm Study Session: Calculus 1",
-  "Salsa Dance Lessons for Beginners",
-  "Varsity Volleyball Home Opener",
-  "Open Mic Night at the Bombshelter",
-  "Startup Pitch Practice Evening",
-  "Mental Health Awareness Week Kickoff",
-  "Photography Walk Around Campus",
-  "Chess Club Weekly Blitz Tournament",
-  "Bubble Tea Social with the Korean Students Association",
-];
-const LOCATIONS = ["SLC Great Hall", "E7 4053", "MC Comfy Lounge", "DC 1350", "PAC Gym 2", "STC 0050"];
-const CLUB_NAMES = [
-  "Waterloo Engineering Society", "UW Computer Science Club", "Korean Students Association",
-  "Dance Club", "Chess Club", "Photography Club", "UW Robotics Team", "Bubble Tea Appreciation Society",
-  "Women in Computer Science", "Debate Society", "Outdoors Club", "Film Society",
-  "Investment Club", "Formula Electric", "Climbing Club", "Anime Club",
-];
 
 /** A landmark's box; `label` names a filter control in reports and is not compared. */
 type Box = { x: number; y: number; w: number; h: number; label?: string };
 type Shift = { value: number; hadRecentInput: boolean; t: number; sources: { node: string; prev: Box; cur: Box }[] };
-
-/** Next's own route handlers stay real; everything else under /api is the backend. */
-const NEXT_ROUTES = ["/api/discovery", "/api/revalidate-events"];
-
-function apiPath(url: URL): string | null {
-  if (!url.pathname.startsWith("/api/") || NEXT_ROUTES.some(route => url.pathname.startsWith(route))) return null;
-  const path = url.pathname.slice("/api".length);
-  return path.endsWith("/") && path !== "/" ? path.slice(0, -1) : path;
-}
-
-function startTime(index: number) {
-  // Every early event shares one date section, so the first screen is one section like the loading grid.
-  // They start at 17:00 UTC (noon or 1 PM in Toronto) on the school's next day, so the event page's
-  // date always reads "Tomorrow". Starting a fixed time from now made runs between 8 and 10 PM Toronto
-  // cross midnight and split the section; starting on the next UTC day made runs after 8 PM Toronto
-  // land two days out, where a long weekday ("Wednesday, November 25") wrapped the date onto a second
-  // line on phones.
-  const schoolToday = new Intl.DateTimeFormat("en-CA", { timeZone: SCHOOL.timezone }).format(new Date());
-  const base = new Date(`${schoolToday}T17:00:00Z`);
-  base.setUTCDate(base.getUTCDate() + 1);
-  return new Date(base.getTime() + index * 60_000).toISOString();
-}
-
-function makeEvent(index: number) {
-  const id = index + 1;
-  const startsAt = startTime(index < 40 ? index : index * 90);
-  const club = CLUB_NAMES[index % CLUB_NAMES.length]!;
-  const title = EVENT_TITLES[index % EVENT_TITLES.length]!;
-  return {
-    id,
-    title,
-    // Drawn, as the API's title worker draws the events that fill the featured row (only drawn ones join it).
-    title_svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 90"><text x="200" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="32">${title}</text></svg>`,
-    description: index === 0
-      ? "Join us for an evening of food, music and friends.\nBring your student card."
-      : null,
-    location: LOCATIONS[index % LOCATIONS.length],
-    map_location: null,
-    occurrences: [{ id: id * 10, event_id: id, dtstart_utc: startsAt, dtend_utc: new Date(Date.parse(startsAt) + 2 * 3600_000).toISOString() }],
-    price: index % 3 === 0 ? 0 : index % 3 === 1 ? null : 5,
-    food: index % 4 === 0 ? ["Pizza"] : [],
-    registration: false,
-    source_image_url: `${MEDIA}/poster-${id % 4}.png`,
-    club_logo_url: `${MEDIA}/logo.png`,
-    category: EVENT_CATEGORIES[index % EVENT_CATEGORIES.length],
-    club_id: (index % CLUB_NAMES.length) + 1,
-    club,
-    club_page: "https://example.com/club",
-    club_ig: "club",
-    school: "uwaterloo",
-    featured: false,
-    is_directory_event: false,
-    added_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
-    campus_season_ids: [],
-  };
-}
-
-const EVENTS = Array.from({ length: 120 }, (_, index) => makeEvent(index));
-
-const CLUBS = Array.from({ length: 140 }, (_, index) => ({
-  id: index + 1,
-  club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
-  status: "approved",
-  categories: [CLUB_CATEGORIES[index % CLUB_CATEGORIES.length]!],
-  club_page: "https://example.com/club",
-  ig: `club_${index + 1}`,
-  discord: index % 2 === 1 ? "https://discord.gg/club" : null,
-  club_type: "wusa",
-  logo_url: `${MEDIA}/logo.png`,
-  school: "uwaterloo",
-  event_count: 12 + index,
-  // Most clubs have no open position.
-  position_count: index % 10 === 0 ? 1 : 0,
-  created_at: new Date(Date.now() - (index + 3) * 86_400_000).toISOString(),
-}));
-
-const POSITIONS = Array.from({ length: 110 }, (_, index) => ({
-  id: index + 1,
-  title: ["VP Events", "Marketing Lead", "Photographer", "Treasurer", "Designer"][index % 5]!,
-  description: "Plan and run our weekly events, work with sponsors and lead a team of volunteers through the term.",
-  position_type: (["executive", "committee", "volunteer", "staff", "internship"] as const)[index % 5],
-  requirements: [],
-  club_id: (index % CLUB_NAMES.length) + 1,
-  club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
-  club_logo_url: `${MEDIA}/logo.png`,
-  source_url: "https://instagram.com/p/example",
-  source_image_url: `${MEDIA}/poster-${index % 4}.png`,
-  is_active: true,
-  added_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
-  updated_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
-  school: "uwaterloo",
-}));
-
-function paginated<T>(items: T[], extra: Record<string, unknown> = {}) {
-  return { items, total: items.length, page: 1, page_size: 100, total_pages: 1, ...extra };
-}
-
-class Gate {
-  private release!: () => void;
-  readonly opened = new Promise<void>((resolve) => { this.release = resolve; });
-  open() { this.release(); }
-}
-
-interface Gates {
-  /** Held until the loading state has been measured. */
-  data: Gate;
-  /** Secondary client data (stats, attendees) that real visitors receive a beat later. */
-  late: Gate;
-}
-
-let posterImages: Buffer[] | null = null;
-async function images() {
-  if (posterImages) return posterImages;
-  const sizes: [number, number][] = [[1080, 1350], [1080, 1080], [1080, 1920], [1350, 1080]];
-  posterImages = await Promise.all(sizes.map(([width, height], index) => sharp({
-    create: { width, height, channels: 3, background: { r: 40 + index * 50, g: 90, b: 160 } },
-  }).png().toBuffer()));
-  return posterImages;
-}
-
-/** A signed-in visitor: the API restores their session and lists the club they run. */
-interface Visitor {
-  email: string;
-  role: "user" | "admin";
-  club: (typeof CLUBS)[number] | null;
-}
-
-/** Runs club 1, which hosts event 1. */
-const EXECUTIVE: Visitor = { email: "exec@uwaterloo.ca", role: "user", club: CLUBS[0]! };
-/** Runs club 2, so event 1 is someone else's. */
-const OTHER_CLUBS_EXECUTIVE: Visitor = { email: "member@uwaterloo.ca", role: "user", club: CLUBS[1]! };
-const ADMIN: Visitor = { email: "admin@wat2do.io", role: "admin", club: null };
-
-interface MockOptions {
-  /** Signed in as this visitor; signed out without one. */
-  visitor?: Visitor;
-  /** Fields that event 1 carries in this test only. */
-  firstEvent?: Partial<(typeof EVENTS)[number]>;
-}
-
-async function installMocks(
-  page: Page,
-  next: NextFixture,
-  gates: Gates,
-  held: (path: string, url: URL) => boolean,
-  { visitor, firstEvent }: MockOptions = {},
-) {
-  const posters = await images();
-  await page.route(`${MEDIA}/**`, async (route) => {
-    const name = new URL(route.request().url()).pathname;
-    const match = /poster-(\d)/.exec(name);
-    await route.fulfill({ contentType: "image/png", body: match ? posters[Number(match[1])]! : posters[1]! });
-  });
-  await page.route(/googletagmanager\.com|google-analytics\.com/, route => route.abort());
-  await page.route("https://www.google.com/maps/embed/**", route => route.fulfill({ contentType: "text/html", body: "<html><body></body></html>" }));
-
-  const json = (body: unknown, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
-  await mockApi(page, next, url => apiPath(url) !== null, async (request) => {
-    const url = new URL(request.url);
-    const path = apiPath(url)!;
-    if (held(path, url)) await gates.data.opened;
-
-    if (path === "/meta/constants") {
-      return json({
-        event_categories: EVENT_CATEGORIES, club_categories: CLUB_CATEGORIES, interests: [],
-        interest_to_categories: {}, report_statuses: ["pending", "resolved", "dismissed"],
-      });
-    }
-    if (path === "/schools") return json([SCHOOL]);
-    if (path === "/schools/uwaterloo") return json(SCHOOL);
-    if (path === "/site-banner") return json(null);
-    if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
-    if (path === "/auth/refresh") {
-      return visitor
-        ? json({ access_token: "token", token_type: "bearer", expires_in: 900, user_id: "auth-1" })
-        : json({ detail: "Not authenticated" }, 401);
-    }
-    if (path === "/users/me") {
-      return visitor
-        ? json({ id: "user-1", email: visitor.email, school: "uwaterloo", role: visitor.role, interests: [] })
-        : json({ detail: "Not authenticated" }, 401);
-    }
-    if (path === "/clubs/mine") return json(visitor?.club ? [visitor.club] : []);
-    // An event whose tickets are off, at a club that has not connected payouts.
-    if (/^\/events\/\d+\/ticketing$/.test(path)) return json(null);
-    if (/^\/clubs\/\d+\/payouts$/.test(path)) {
-      return json({
-        paid_tickets_enabled: false, connected: false, charges_enabled: false, payouts_enabled: false,
-        details_submitted: false, requirements_due: [], country: "CA", currency: "cad",
-      });
-    }
-    if (path === "/going-events" || path === "/saved-clubs" || path === "/v1/saved-events") return json([]);
-    if (path === "/notifications") return json({ unread_count: 0, notifications: [] });
-    if (path === "/events/stats") {
-      await gates.late.opened;
-      return json(Object.fromEntries(EVENTS.map(event => [String(event.id), { click_count: 10 + event.id, going_count: event.id % 3 }])));
-    }
-    if (path === "/positions/stats") {
-      await gates.late.opened;
-      return json(Object.fromEntries(POSITIONS.map(position => [String(position.id), { click_count: 5 + position.id }])));
-    }
-    if (/^\/going-events\/\d+\/attendees$/.test(path)) {
-      await gates.late.opened;
-      return json({ going_count: 0, attendees: [] });
-    }
-    if (path === "/events") {
-      const clubId = url.searchParams.get("club_ids");
-      const items = clubId ? EVENTS.slice(0, 30).map(event => ({ ...event, club_id: Number(clubId) })) : EVENTS;
-      const latest = EVENTS[0]!;
-      return json(paginated(items, { latest_added_event: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club, club_logo_url: latest.club_logo_url } }));
-    }
-    const eventMatch = /^\/events\/(\d+)$/.exec(path);
-    if (eventMatch) {
-      const event = EVENTS.find(item => item.id === Number(eventMatch[1]));
-      if (!event) return json({ detail: "Not found" }, 404);
-      return json(event.id === 1 ? { ...event, ...firstEvent } : event);
-    }
-    if (path === "/clubs") return json(paginated(CLUBS));
-    const clubMatch = /^\/clubs\/(\d+)$/.exec(path);
-    if (clubMatch) {
-      const club = CLUBS.find(item => item.id === Number(clubMatch[1]));
-      return club ? json(club) : json({ detail: "Not found" }, 404);
-    }
-    if (path === "/positions") {
-      const clubId = url.searchParams.get("club_id");
-      const items = clubId ? POSITIONS.filter(position => position.club_id === Number(clubId)) : POSITIONS;
-      const latest = POSITIONS[0]!;
-      return json(paginated(items, { latest_added_position: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club_name, club_logo_url: latest.club_logo_url } }));
-    }
-    console.log(`[skeleton-layout] unmocked ${request.method} ${path}${url.search}`);
-    return json({ detail: "Not mocked" }, 404);
-  });
-}
-
-/**
- * A returning visitor: their sign-in is cached in this browser, as it is after
- * any earlier visit, so the page can draw them signed in from its first frame.
- */
-async function cacheSignIn(page: Page, visitor: Visitor) {
-  const clubs = visitor.club ? [{ id: visitor.club.id, club_name: visitor.club.club_name, school: visitor.club.school }] : [];
-  await page.addInitScript(([emailKey, profileKey, profile]) => {
-    localStorage.setItem(emailKey, JSON.stringify(profile.email));
-    localStorage.setItem(profileKey, JSON.stringify(profile.cached));
-  }, [STORAGE_KEYS.USER_EMAIL, STORAGE_KEYS.USER_PROFILE, {
-    email: visitor.email,
-    cached: {
-      id: "user-1", fullName: null, avatarUrl: null, faculty: "", interests: [], isFirstYear: false,
-      school: "uwaterloo", role: visitor.role, hasClub: clubs.length > 0, clubs,
-      clubId: clubs[0]?.id ?? null, clubName: clubs[0]?.club_name ?? null,
-      payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null,
-    },
-  }] as const);
-}
 
 const OBSERVE_SHIFTS = () => {
   const describe = (node: Node | null): string => {
@@ -376,31 +73,6 @@ async function landmarks(page: Page, within?: string): Promise<Record<string, Bo
     }
     return result;
   }, within ?? null);
-}
-
-/** Lets fonts, lazy chunks, images and entrance animations finish before measuring. */
-async function settle(page: Page) {
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    const finite = () => document.getAnimations().filter(animation => {
-      const timing = animation.effect?.getComputedTiming();
-      return animation.playState === "running" && timing && Number.isFinite(timing.endTime as number);
-    });
-    for (let attempt = 0; attempt < 40 && finite().length > 0; attempt += 1) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    // Lazy images below the fold never load; only the first screen's matter.
-    const pending = [...document.images].filter(image => !image.complete && image.getBoundingClientRect().top < innerHeight);
-    await Promise.race([
-      Promise.all(pending.map(image => new Promise(resolve => {
-        image.addEventListener("load", resolve, { once: true });
-        image.addEventListener("error", resolve, { once: true });
-      }))),
-      new Promise(resolve => setTimeout(resolve, 3000)),
-    ]);
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  });
-  await page.waitForTimeout(300);
 }
 
 /** A name or school runs as wide as its text, which no placeholder can know; everything else is exact. */

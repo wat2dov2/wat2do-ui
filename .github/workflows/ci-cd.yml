@@ -145,6 +145,14 @@ jobs:
           done
           npx playwright test e2e/skeleton-layout.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
 
+      - name: The events map stands beside the list alone, for the accounts trying it
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+        # Its own output folder, so the skeleton measurements above are kept.
+        run: npx playwright test e2e/side-by-side-map.spec.ts --project=chromium --workers=1 --output=test-results/side-by-side-map || { tail -50 next.log; exit 1; }
+
       - name: Server HTML puts metadata in the head and answers with real status codes
         if: ${{ !cancelled() }}
         working-directory: frontend
