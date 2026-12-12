@@ -103,6 +103,10 @@
       "message": "我们希望通过在这里免费宣传，支持{{schoolName}}附近商家。",
       "cta": "填写表单"
     },
+    "examSeason": {
+      "message": "{{schoolName}}的同学们，考试加油！🍀",
+      "cta": "查看考试减压活动"
+    },
     "localUniversity": "你的大学",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快闪店：{{when}}，地点：{{venue}}。使用优惠码 {{code}} 立省 {{discount}}。",

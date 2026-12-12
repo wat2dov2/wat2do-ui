@@ -10,6 +10,7 @@ import type { SiteBannerContent } from "../src/app/SiteBannerStrip";
 import type { PartnerEventBanner, PartnerEventLink } from "../src/features/events/lib/partnerEventBanner";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import frenchCopy from "../src/shared/locales/fr.json" with { type: "json" };
+import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "../src/features/search/api/filterService";
 
 const require = createRequire(import.meta.url);
 const headers = require("next/headers");
@@ -57,6 +58,8 @@ const i18n: typeof import("../src/shared/lib/i18n").default = require("../src/sh
 const { Trans }: typeof import("react-i18next") = require("react-i18next");
 const { SiteBanner }: typeof import("../src/app/SiteBanner") = require("../src/app/SiteBanner");
 
+const linkClicks = new Map<string, () => void>();
+
 // Playwright's JSX transform creates browser component-test descriptors, so the
 // strip is compiled with the real React JSX runtime to render it, on the Events page.
 const { outputText } = ts.transpileModule(
@@ -80,8 +83,17 @@ runInNewContext(outputText, {
     if (id === "@/app/hooks/useAppNavigation") return { prefetchPublicPage() {} };
     if (id === "@/shared/ui/link") {
       return {
-        Link: ({ href, target, rel, children }: { href: string; target?: string; rel?: string; children: ReactNode }) =>
-          createElement("a", { href, target, rel }, children),
+        Link: ({ href, target, rel, onClick, children }: {
+          href: string;
+          target?: string;
+          rel?: string;
+          onClick?: () => void;
+          children: ReactNode;
+        }) => {
+          // A static render drops click handlers, so each link's is kept to be clicked here.
+          if (onClick) linkClicks.set(href, onClick);
+          return createElement("a", { href, target, rel }, children);
+        },
       };
     }
     if (id.startsWith("@/")) return require(new URL(`../src/${id.slice(2)}`, import.meta.url).pathname);
@@ -89,6 +101,8 @@ runInNewContext(outputText, {
   },
 });
 const { SiteBannerStrip } = stripModule.exports;
+const { useSearchStore }: typeof import("../src/features/search/store/search.store") =
+  require("../src/features/search/store/search.store");
 
 const school = (slug: string, name: string): SchoolSummary => ({
   slug,
@@ -101,10 +115,26 @@ const school = (slug: string, name: string): SchoolSummary => ({
 const mcgill = school("mcgill", "McGill University");
 const tmu = school("tmu", "Toronto Metropolitan University");
 
+/** A school whose finals window runs from two days ago to two days from now, whatever today is. */
+const DAY = 24 * 60 * 60 * 1000;
+const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+const inFinals = (summary: SchoolSummary, timezone = summary.timezone): SchoolSummary => ({
+  ...summary,
+  timezone,
+  event_seasons: [{
+    id: "finals_prep",
+    classification_id: "finals_prep",
+    labels: { en: "Finals prep" },
+    display_windows: [{ start_date: isoDay(-2), end_date: isoDay(2) }],
+  }],
+});
+
 test.beforeEach(async () => {
   banner = { ...campaign };
   partnerEvent = null;
   partnerLookups.length = 0;
+  linkClicks.clear();
+  useSearchStore.getState().resetFilters();
   await i18n.changeLanguage("en");
 });
 
@@ -216,5 +246,41 @@ test("the partner strip follows the visitor's language and its date and number f
   const markup = renderStrip(partnerStrip("Victoria Park Hub")).replace(/[\u00a0\u202f]/g, " ");
   expect(markup).toContain(
     `Pop-up ${postLink("Dip &amp; Drink")} : samedi 23 nov., 11:00-20:00, Victoria Park Hub. 20 % de réduction avec le code WAT2DO. ${postLink("Voir la publication")}`,
+  );
+});
+
+test("a Canadian school's finals window wishes its students luck in place of the global banner, after any partner event", async () => {
+  expect((await SiteBanner({ school: inFinals(mcgill) }))?.props).toEqual({
+    content: { kind: "examSeason", schoolName: "McGill University" },
+    ctaHref: "/events",
+  });
+  // Shown while the global banner is off too.
+  banner = null;
+  expect((await SiteBanner({ school: inFinals(mcgill) }))?.props.content.kind).toBe("examSeason");
+  banner = { ...campaign };
+  // A partner's event at the school still comes first.
+  partnerEvent = popUp;
+  expect((await SiteBanner({ school: inFinals(tmu) }))?.props.content.kind).toBe("partnerEvent");
+  partnerEvent = null;
+  // An American school with the same window, or a Canadian one outside it, keeps the global banner.
+  const columbia = inFinals(school("columbia", "Columbia University"), "America/New_York");
+  expect((await SiteBanner({ school: columbia }))?.props.content.kind).toBe("announcement");
+  expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("announcement");
+});
+
+test("the exam strip names the school and its call to action opens the events page on its exam de-stress events", async () => {
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, searchQuery: "pizza", campusSeasonIds: ["finals_prep"] });
+  const markup = renderStrip({ kind: "examSeason", schoolName: "McGill University" }, "/events");
+  expect(markup).toContain('<p>Good luck on exams, McGill University! 🍀 <a href="/events">See de-stress events</a></p>');
+  linkClicks.get("/events")!();
+  expect(storeStatesToFilterState(useSearchStore.getState())).toEqual({
+    ...EMPTY_FILTER_STATE,
+    campusSeasonIds: ["exam_destress"],
+  });
+
+  i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
+  await i18n.changeLanguage("fr");
+  expect(renderStrip({ kind: "examSeason", schoolName: "Université Laval" }, "/events").replace(/[\u00a0\u202f]/g, " ")).toContain(
+    '<p>Bonne chance pour vos examens, Université Laval ! 🍀 <a href="/events">Voir les activités pour décompresser</a></p>',
   );
 });

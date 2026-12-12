@@ -103,6 +103,10 @@
       "message": "{{schoolName}} 근처의 가게를 이곳에 무료로 홍보하여 돕고 싶습니다.",
       "cta": "추천 양식 작성하기"
     },
+    "examSeason": {
+      "message": "{{schoolName}} 학생 여러분, 시험 잘 보세요! 🍀",
+      "cta": "시험 스트레스 해소 이벤트 보기"
+    },
     "localUniversity": "여러분의 대학교",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}, {{venue}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",

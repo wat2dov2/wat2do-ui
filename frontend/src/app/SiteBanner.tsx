@@ -1,7 +1,9 @@
 import { SiteBannerStrip } from "@/app/SiteBannerStrip";
 import { getSchoolPartnerEventBanner } from "@/features/events/api/eventFeed.server";
+import { showsExamSeasonBanner } from "@/features/events/lib/examSeasonBanner";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { getSiteBanner } from "@/shared/api/siteBanner.server";
+import { ROUTES } from "@/shared/constants/routes";
 import { sanitizeHref } from "@/shared/utils/url";
 
 /**
@@ -21,7 +23,9 @@ function resolveCtaHref(href: string): string {
  * The site-wide announcement strip, pinned above the navigation on every page.
  * While a partner business's event at this school is on or coming up
  * (`backend/controlbox/partners.json`), the strip promotes it instead, linking
- * to the partner's Instagram post about it.
+ * to the partner's Instagram post about it. Otherwise, during a Canadian
+ * school's final exams, it wishes the school's students luck and links to the
+ * events page's exam de-stress events, in place of the global announcement.
  *
  * A server component, so the copy is part of the first paint rather than
  * appearing after hydration. The database stores stable translation keys while
@@ -48,6 +52,10 @@ export async function SiteBanner({ school }: { school?: SchoolSummary }) {
         ctaHref={partnerEvent.link.href}
       />
     );
+  }
+
+  if (school && showsExamSeasonBanner(school)) {
+    return <SiteBannerStrip content={{ kind: "examSeason", schoolName: school.name }} ctaHref={ROUTES.EVENTS} />;
   }
 
   const banner = await getSiteBanner();

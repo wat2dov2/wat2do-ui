@@ -112,6 +112,10 @@
       "message": "Мы хотим поддержать бизнес рядом с {{schoolName}}, разместив здесь его рекламу бесплатно.",
       "cta": "Заполнить форму"
     },
+    "examSeason": {
+      "message": "{{schoolName}}, удачи на экзаменах! 🍀",
+      "cta": "Открыть события для снятия стресса"
+    },
     "localUniversity": "вашего университета",
     "partnerEvent": {
       "message": "Поп-ап <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Скидка {{discount}} по промокоду {{code}}.",

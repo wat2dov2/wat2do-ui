@@ -103,6 +103,10 @@
       "message": "我哋想透過喺呢度免費宣傳，支持{{schoolName}}附近嘅商戶。",
       "cta": "填寫表格"
     },
+    "examSeason": {
+      "message": "{{schoolName}}嘅同學，考試加油！🍀",
+      "cta": "睇考試減壓活動"
+    },
     "localUniversity": "你嘅大學",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}，地點：{{venue}}。用優惠碼 {{code}} 即慳 {{discount}}。",

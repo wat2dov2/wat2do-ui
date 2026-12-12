@@ -118,6 +118,10 @@
       "message": "نريد دعم مشروع بالقرب من {{schoolName}} عبر الإعلان عنه هنا مجانًا.",
       "cta": "إرسال نموذج"
     },
+    "examSeason": {
+      "message": "بالتوفيق في الاختبارات يا طلاب {{schoolName}}! 🍀",
+      "cta": "عرض فعاليات تخفيف التوتر"
+    },
     "localUniversity": "جامعتك",
     "partnerEvent": {
       "message": "متجر <partnerLink>{{partner}}</partnerLink> المؤقت: {{when}}، في {{venue}}. خصم {{discount}} باستخدام الرمز {{code}}.",
