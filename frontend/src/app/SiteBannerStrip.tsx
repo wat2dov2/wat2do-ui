@@ -41,8 +41,8 @@ export type SiteBannerContent =
       linksTo: PartnerEventLink["kind"];
     }
   | {
+      /** No school name: the strip says it on the school's own site (Tony, 2026-12-12). */
       kind: "examSeason";
-      schoolName: string;
     };
 
 interface SiteBannerStripProps {
@@ -73,7 +73,7 @@ function useStripCopy(
   }
   if (content.kind === "examSeason") {
     return {
-      message: t("siteBanner.examSeason.message", { schoolName: content.schoolName }),
+      message: t("siteBanner.examSeason.message"),
       ctaLabel: t("siteBanner.examSeason.cta"),
     };
   }

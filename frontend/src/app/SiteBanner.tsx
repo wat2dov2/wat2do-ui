@@ -55,7 +55,7 @@ export async function SiteBanner({ school }: { school?: SchoolSummary }) {
   }
 
   if (school && showsExamSeasonBanner(school)) {
-    return <SiteBannerStrip content={{ kind: "examSeason", schoolName: school.name }} ctaHref={ROUTES.EVENTS} />;
+    return <SiteBannerStrip content={{ kind: "examSeason" }} ctaHref={ROUTES.EVENTS} />;
   }
 
   const banner = await getSiteBanner();
