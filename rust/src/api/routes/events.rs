@@ -532,6 +532,8 @@ mod tests {
 /// tests" job).
 #[cfg(test)]
 mod database_tests {
+    use std::collections::HashMap;
+
     use axum::body::Body as HttpBody;
     use axum::http::{Request, header};
     use chrono::Duration;
@@ -678,6 +680,95 @@ mod database_tests {
                 "event {gone} was over before today"
             );
             assert!(stats.get(gone.to_string()).is_none(), "{stats}");
+        }
+    }
+
+    /// The site tops a featured row up with any event to come that has a drawn
+    /// title, so the feed gives an event its drawing only while it may be
+    /// featured (`featurable_event!`): never once it is judged not promotable,
+    /// its club opts out of carousels or it becomes a weekly series, whenever it
+    /// was drawn (Tony, 2026-12-12: "i thought i told you to unfeature this event").
+    #[tokio::test]
+    async fn the_feed_gives_a_drawn_title_only_to_an_event_that_may_be_featured() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        let tag = Uuid::new_v4().simple().to_string();
+        let drawing = r#"<svg viewBox="0 0 400 80"><text>HOLIDAY PARTY</text></svg>"#;
+        let mut ids = Vec::new();
+        for (kind, dates) in [
+            ("promotable", 1),
+            ("unpromotable", 1),
+            ("opted out", 1),
+            ("weekly", 4),
+        ] {
+            let event: i32 = sqlx::query_scalar(
+                "INSERT INTO public.events (title, location, club, school_id, title_svg) \
+                 SELECT $1, 'SLC', 'Feed Club', id, $2 FROM public.schools WHERE slug = 'uwaterloo' \
+                 RETURNING id",
+            )
+            .bind(format!("Holiday Party {kind} {tag}"))
+            .bind(drawing)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            sqlx::query(
+                "INSERT INTO public.event_dates (event_id, dtstart_utc, dtend_utc) \
+                 SELECT $1, now() + make_interval(days => 1 + 7 * week), \
+                     now() + make_interval(days => 1 + 7 * week, hours => 2) \
+                 FROM generate_series(0, $2 - 1) AS week",
+            )
+            .bind(event)
+            .bind(dates)
+            .execute(&db)
+            .await
+            .unwrap();
+            ids.push(i64::from(event));
+        }
+        let [promotable, unpromotable, opted_out, weekly] = ids[..] else {
+            unreachable!("four events")
+        };
+        sqlx::query("UPDATE public.events SET promotable = false WHERE id = $1")
+            .bind(unpromotable)
+            .execute(&db)
+            .await
+            .unwrap();
+        let handle = format!("optout{}", &tag[..12]);
+        sqlx::query("UPDATE public.events SET ig_handle = $2 WHERE id = $1")
+            .bind(opted_out)
+            .bind(format!("@{handle}"))
+            .execute(&db)
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO public.instagram_excluded_clubs (ig_handle) VALUES ($1)")
+            .bind(&handle)
+            .execute(&db)
+            .await
+            .unwrap();
+
+        let mut drawings = HashMap::new();
+        for page in 1.. {
+            let feed = get(
+                &state,
+                &format!("/events/?school=uwaterloo&page={page}&page_size=100"),
+            )
+            .await;
+            let items = feed["items"].as_array().unwrap();
+            for item in items {
+                let id = item["id"].as_i64().unwrap();
+                if ids.contains(&id) {
+                    drawings.insert(id, item["title_svg"].as_str().map(str::to_owned));
+                }
+            }
+            if items.len() < 100 {
+                break;
+            }
+        }
+
+        assert_eq!(drawings.len(), 4, "every event is listed: {drawings:?}");
+        assert_eq!(drawings[&promotable].as_deref(), Some(drawing));
+        for unfeaturable in [unpromotable, opted_out, weekly] {
+            assert_eq!(drawings[&unfeaturable], None, "event {unfeaturable}");
         }
     }
 }

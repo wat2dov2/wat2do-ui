@@ -62,7 +62,11 @@ function featuredScore(event: Event): number {
  * signals, then soonest first, one per club. Only events whose title is drawn
  * (`drawnTitleSvg`) join the row (Tony, 2026-12-10: every featured card shows
  * its poster's lettering): the API's title worker draws the featured events and
- * the ones that top up each school's row before they can show here.
+ * the ones that top up each school's row before they can show here. The feed
+ * carries an event's drawing only while it may be featured (promotable, one-off
+ * or two-day, with a showable poster: `featurable_event!` in
+ * `rust/src/api/events/store.rs`), so an event drawn before it stopped being
+ * promotable never tops the row up (Tony, 2026-12-12).
  */
 function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: number): Event[] {
   const { featuredCount, featuredWindowMs } = controlBox.eventDiscovery.highlights;

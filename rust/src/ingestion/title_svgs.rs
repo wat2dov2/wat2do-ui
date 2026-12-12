@@ -30,9 +30,7 @@ use unicode_normalization::UnicodeNormalization;
 
 use super::agent::extension;
 use super::title_svg_rendering::rendering_problem;
-use crate::api::events::store::{
-    featured_events, few_dates, promotable_event, showable_poster, still_on_at,
-};
+use crate::api::events::store::{featurable_event, featured_events, still_on_at};
 use crate::claude::{self, Agent, Limited};
 use crate::controlbox::{EVENT_DISCOVERY, INGESTION};
 use crate::images::fetch_image;
@@ -404,7 +402,9 @@ fn drawing_key(drawing: &str, title: &str) -> u64 {
 }
 
 /// [`featured_to_draw`]'s query: `$1` the featured row's window in days, `$2` its
-/// length, `$3` how many events past its free places are drawn as well.
+/// length, `$3` how many events past its free places are drawn as well. A top-up
+/// must pass [`featurable_event`], the gate the events feed carries a drawing
+/// under, so one that stops passing it leaves the row though its drawing stays.
 fn to_draw_sql() -> String {
     format!(
         "WITH upcoming AS (SELECT e.id, s.slug, s.hidden, e.title, e.source_image_url, \
@@ -422,7 +422,7 @@ fn to_draw_sql() -> String {
          FROM upcoming u JOIN public.events fe ON fe.id = u.id \
          WHERE NOT u.hidden AND u.id NOT IN (SELECT id FROM featured) \
          AND u.starts <= now() + make_interval(days => $1::int) \
-         AND {promotable} AND {few_dates} AND {poster} \
+         AND {featurable} \
          ORDER BY u.slug, u.club_key, u.score DESC, u.starts, u.id), \
          ranked AS (SELECT id, slug, row_number() OVER (PARTITION BY slug ORDER BY score DESC, starts, id) AS place \
          FROM candidates), \
@@ -434,9 +434,7 @@ fn to_draw_sql() -> String {
          ORDER BY fill, starts, id",
         on = still_on_at("now()"),
         featured = featured_events!("ARRAY(SELECT id FROM upcoming)"),
-        promotable = promotable_event!("fe"),
-        few_dates = few_dates!("fe"),
-        poster = showable_poster!("fe"),
+        featurable = featurable_event!("fe"),
     )
 }
 
@@ -452,12 +450,15 @@ const FILL_SPARE: i64 = 2;
 /// of each visible school with fewer than `featured_count` featured events
 /// (Tony, 2026-12-10: every card in the row shows its drawn title, drawn before
 /// it shows). Those are ranked as the site ranks them (`pickFeaturedEvents` in
-/// `frontend/src/features/events/lib/eventHighlights.ts`): promotable one-off or
-/// two-day events with a showable poster, starting within `featured_window_days`,
+/// `frontend/src/features/events/lib/eventHighlights.ts`): events that may be
+/// featured ([`featurable_event`]: promotable, one-off or two-day, with a showable
+/// poster), starting within `featured_window_days`,
 /// employers on campus counting two, a competition, a varsity game and each of up
 /// to two co-hosts one, then soonest first, one per club, as many as the row's
-/// free places and [`FILL_SPARE`] more. The site tops the row up only with drawn
-/// events, so a ranking that differs a little leaves a place empty, never undrawn.
+/// free places and [`FILL_SPARE`] more. The site tops the row up only with events
+/// the feed gives a drawing, and the feed gives one only while the event may be
+/// featured, so a ranking that differs a little leaves a place empty, never
+/// undrawn, and an event drawn before it stopped being promotable never shows.
 pub(super) async fn featured_to_draw(
     db: &PgPool,
     checked: &mut Checked,
