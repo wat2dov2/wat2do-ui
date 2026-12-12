@@ -32,7 +32,10 @@ interface EventDetailsModalProps {
   navigationEvents?: readonly Event[] | null;
   /** When true, the More events section is hidden (e.g. in admin panel). */
   hideSimilarEvents?: boolean;
-  /** The drawer leaves the window's end half clear on wide screens, for what stands beside the page (its campus map). */
+  /**
+   * The drawer leaves the window's end half clear on wide screens, for what stands beside the page (its campus map),
+   * dims nothing, and stacks the poster above the details in the half it keeps.
+   */
   beside?: boolean;
   /** Told the event the drawer shows (its arrows and More events change it), and null once it closes. */
   onShownEventChange?: (event: Event | null) => void;
@@ -109,6 +112,7 @@ export function EventDetailsModal({
   const navigationIndex = navigationEvents.findIndex((item) => item.id === displayedEvent?.id);
   const previousEvent = navigationIndex > 0 ? navigationEvents[navigationIndex - 1] : undefined;
   const nextEvent = navigationIndex >= 0 ? navigationEvents[navigationIndex + 1] : undefined;
+  const layout = beside ? "stacked" : "columns";
 
   return (
     <Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
@@ -120,7 +124,7 @@ export function EventDetailsModal({
           {showSkeleton ? (
             <>
               <DrawerTitle className="sr-only">{t("common.loading")}</DrawerTitle>
-              <EventDetailsDrawerSkeleton />
+              <EventDetailsDrawerSkeleton layout={layout} />
             </>
           ) : displayedEvent ? (
             <>
@@ -152,6 +156,7 @@ export function EventDetailsModal({
                   school={displayedEvent.school}
                   isFetchingDetails={isFetchingEvent}
                   onClubNavigate={onClose}
+                  layout={layout}
                   renderTitle={(title) => (
                     <DrawerTitle className="text-left text-2xl font-bold leading-tight sm:text-3xl">
                       {title}

@@ -13,6 +13,10 @@ Use Node 22, matching CI.
   The events page's HTML carries only its first screen, so the spec also holds the browser's request for the complete feed (`/api/discovery`) and checks that nothing moves when it replaces that first screen, and that a search made before it arrives waits for it.
   It also fails that request: after its retries the first screen must stay, nothing may move when the Try again notice appears, and Try again must recover.
 
+- `side-by-side-map.spec.ts` opens the events page as an account the API lets see the grid beside the 3D campus map (`/users/me` `side_by_side_map`), at 1440x900 and 390x844: the highlights keep the page's width, the map stands beside the list alone and stays in view while it scrolls, an event opened there keeps to the list's half with no dark backdrop and its poster above its details, and a phone or any other reader keeps today's page.
+  CI runs it after the skeleton spec, against the same build, and keeps its screenshots with the run's artifacts for a person to look at.
+  Both specs share one campus's API fixtures (`campus-fixture.ts`).
+
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.
 Agents must follow the browser/server restrictions in `AGENTS.md`.

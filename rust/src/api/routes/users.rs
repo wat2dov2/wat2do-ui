@@ -222,7 +222,7 @@ pub struct MeResponse {
 
 /// While the side-by-side events map is tried out, exactly the accounts
 /// `SIDE_BY_SIDE_MAP_USER_IDS` lists see it, whatever their role (Tony,
-/// 2026-12-11: his and Erica's accounts only).
+/// 2026-12-12: only his own accounts).
 fn sees_side_by_side_map(user: &UserResponse, listed: &[Uuid]) -> bool {
     listed.contains(&user.id)
 }
