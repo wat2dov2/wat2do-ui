@@ -135,32 +135,39 @@ test.describe("events page beside the campus map (desktop)", () => {
     });
   }
 
-  test("a view kept on a narrower window never takes the grid's place beside the map, and stays kept", async ({ page, next }) => {
-    await keepView(page, "calendar");
-    await openEvents(page, next, TESTER);
-    await page.locator("[data-slot=page-split]").waitFor();
-    await expect(page.getByRole("combobox", { name: "Event view" })).toHaveCount(0);
-    await page.locator("[data-slot=page-split-content] main [data-event-card]").first().waitFor();
-    await expect(page.locator(".rbc-calendar")).toHaveCount(0);
-    expect(await keptView(page)).toBe("calendar");
-  });
+  for (const view of ["map", "calendar"] as const) {
+    test(`a ${view} view kept on a narrower window never takes the grid's place beside the map, and stays kept`, async ({ page, next }) => {
+      await keepView(page, view);
+      await openEvents(page, next, TESTER);
+      await page.locator("[data-slot=page-split]").waitFor();
+      await expect(page.getByRole("combobox", { name: "Event view" })).toHaveCount(0);
+      await page.locator("[data-slot=page-split-content] main [data-event-card]").first().waitFor();
+      // The only map is the one beside the list, and no calendar takes the grid's place.
+      await expect(page.locator("main [data-slot=event-view-surface]")).toHaveCount(0);
+      await expect(page.locator(".rbc-calendar")).toHaveCount(0);
+      expect(await keptView(page)).toBe(view);
+    });
+  }
 
   test("a reader the map beside the list leaves out gets the view they picked back on a reload, without that map", async ({ page, next }) => {
     await openEvents(page, next);
+    // The page opens on the grid, which keeps nothing.
     const views = page.getByRole("combobox", { name: "Event view" });
-    await expect(views).toHaveText("Map");
+    await expect(views).toHaveText("Grid");
+    expect(await keptView(page)).toBeNull();
     await views.click();
-    await page.getByRole("option", { name: "Grid", exact: true }).click();
-    await page.locator("main [data-event-card]").first().waitFor();
-    expect(await keptView(page)).toBe("grid");
+    await page.getByRole("option", { name: "Map", exact: true }).click();
+    await page.locator("main [data-slot=event-view-surface][data-view=map]").waitFor();
+    expect(await keptView(page)).toBe("map");
 
     await page.reload();
-    await expect(views).toHaveText("Grid");
-    await page.locator("main [data-event-card]").first().waitFor();
+    await expect(views).toHaveText("Map");
+    await page.locator("main [data-slot=event-view-surface][data-view=map]").waitFor();
+    await expect(page.locator("main [data-event-card]")).toHaveCount(0);
     await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
     // The page put the kept view back, so nothing waits hidden.
     await expect(page.locator("html")).not.toHaveAttribute("data-kept-filters");
-    expect(await keptView(page)).toBe("grid");
+    expect(await keptView(page)).toBe("map");
   });
 });
 
@@ -175,11 +182,11 @@ test.describe("events page beside the campus map (mobile)", () => {
   });
 
   test("a phone opens on the view this browser kept, and the map never stands beside it", async ({ page, next }) => {
-    await keepView(page, "grid");
+    await keepView(page, "map");
     await openEvents(page, next, TESTER);
-    await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Grid");
-    await page.locator("main [data-event-card]").first().waitFor();
+    await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Map");
+    await page.locator("main [data-slot=event-view-surface][data-view=map]").waitFor();
     await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
-    expect(await keptView(page)).toBe("grid");
+    expect(await keptView(page)).toBe("map");
   });
 });

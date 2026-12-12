@@ -113,15 +113,15 @@ test("the events filters and view come back on a reload, and a handoff made firs
   const before = loadEvents();
   before.useSearchStore.getState().keepFor("uwaterloo");
   before.useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, searchQuery: "pizza", freeFoodOnCampus: true, locations: ["building:dc"] });
-  before.useSearchStore.getState().setView("grid");
-  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { searchQuery: "pizza", freeFoodOnCampus: true, locations: ["building:dc"], view: "grid" } });
+  before.useSearchStore.getState().setView("map");
+  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { searchQuery: "pizza", freeFoodOnCampus: true, locations: ["building:dc"], view: "map" } });
 
   const after = loadEvents();
-  // The server's page: the default view until the page names its school.
-  expect(after.useSearchStore.getState().view).toBe(DEFAULT_EVENT_VIEW);
+  // The server's page: the default view, the grid (Tony, 2026-12-12), until the page names its school.
+  expect(after.useSearchStore.getState().view).toBe("grid");
   after.useSearchStore.getState().keepFor("uwaterloo");
   expect(after.useSearchStore.getState()).toMatchObject({
-    searchQuery: "pizza", freeFoodOnCampus: true, selectedLocations: ["building:dc"], view: "grid", queryRevision: 0,
+    searchQuery: "pizza", freeFoodOnCampus: true, selectedLocations: ["building:dc"], view: "map", queryRevision: 0,
   });
   expect(after.eventFiltersChanged(after.useSearchStore.getState())).toBe(true);
 
@@ -130,8 +130,8 @@ test("the events filters and view come back on a reload, and a handoff made firs
   const handedOff = loadEvents();
   handedOff.useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, featured: true });
   handedOff.useSearchStore.getState().keepFor("uwaterloo");
-  expect(handedOff.useSearchStore.getState()).toMatchObject({ featured: true, freeFoodOnCampus: false, searchQuery: "", view: "grid" });
-  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { featured: true, freeFoodOnCampus: false, view: "grid" } });
+  expect(handedOff.useSearchStore.getState()).toMatchObject({ featured: true, freeFoodOnCampus: false, searchQuery: "", view: "map" });
+  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { featured: true, freeFoodOnCampus: false, view: "map" } });
   // A sign-in coming back puts its own view back after the page named its school, and that is kept.
   handedOff.useSearchStore.getState().setView("calendar");
   expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { featured: true, view: "calendar" } });
@@ -155,6 +155,13 @@ test("a view alone is kept, without filters, and the default view keeps nothing"
   const reloaded = loadEvents();
   reloaded.useSearchStore.getState().keepFor("uwaterloo");
   expect(reloaded.useSearchStore.getState().view).toBe(DEFAULT_EVENT_VIEW);
+
+  // A grid kept while the map was the default (12-12) opens the grid, the default now, and keeps nothing more.
+  storage.set(STORAGE_KEYS.EVENT_FILTERS, JSON.stringify({ uwaterloo: { view: "grid" } }));
+  const keptBefore = loadEvents();
+  keptBefore.useSearchStore.getState().keepFor("uwaterloo");
+  expect(keptBefore.useSearchStore.getState().view).toBe("grid");
+  expect(storage.has(STORAGE_KEYS.EVENT_FILTERS)).toBe(false);
 });
 
 test("a school's kept filters never reach another school's page", () => {
@@ -179,13 +186,13 @@ test("a school's kept filters never reach another school's page", () => {
   expect(events.getState().selectedLocations).toEqual(["building:dc"]);
 
   // The view too: each school opens on its own, or the default.
-  events.getState().setView("grid");
+  events.getState().setView("map");
   events.getState().keepFor("ubc");
   expect(events.getState().view).toBe(DEFAULT_EVENT_VIEW);
   events.getState().setView("calendar");
   events.getState().keepFor("uwaterloo");
-  expect(events.getState().view).toBe("grid");
-  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { view: "grid" }, ubc: { view: "calendar" } });
+  expect(events.getState().view).toBe("map");
+  expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { view: "map" }, ubc: { view: "calendar" } });
   const mcgill = loadEvents().useSearchStore;
   mcgill.getState().keepFor("mcgill");
   expect(mcgill.getState().view).toBe(DEFAULT_EVENT_VIEW);
@@ -289,7 +296,7 @@ test("signing out forgets every school's kept filters and view", () => {
   const events = loadEvents().useSearchStore;
   events.getState().keepFor("uwaterloo");
   events.getState().setFilterState({ ...EMPTY_FILTER_STATE, recurring: true });
-  events.getState().setView("grid");
+  events.getState().setView("map");
   storage.set(STORAGE_KEYS.EVENT_FILTERS, JSON.stringify({ ...kept(STORAGE_KEYS.EVENT_FILTERS), ubc: { view: "calendar" } }));
   expect(storage.size).toBe(2);
 
@@ -356,7 +363,7 @@ test("a reload hides the server's default results only while this school's kept 
   expect(run(null, "uwaterloo").attributes).toEqual({});
   expect(run("{oops", "uwaterloo").attributes).toEqual({});
   // A kept view alone waits too: the server drew the default one.
-  expect(run(JSON.stringify({ uwaterloo: { view: "grid" } }), "uwaterloo").attributes).toEqual({ "data-kept-filters": "pending" });
+  expect(run(JSON.stringify({ uwaterloo: { view: "map" } }), "uwaterloo").attributes).toEqual({ "data-kept-filters": "pending" });
 
   // The page lifts the mark once it has put them back.
   html.set("data-kept-filters", "pending");

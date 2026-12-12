@@ -275,6 +275,12 @@ Event and club pages of French schools declared `og:locale` `en_US` and English 
 
 Still open: French schools' server-rendered body text (navigation, the events count line) is English until the browser switches it to French, so G8 still fails on their `/events`.
 
+### Implementation update: December 12, 2026
+
+The event feed opens on its grid again (Tony, 2026-12-12), so its server HTML holds the grid's first screen of event cards, each title a link to its event page, as before December 8.
+Only a reader who picked the map on an earlier visit opens on it, once the page has hydrated; the map's visually hidden list stays its text alternative for screen readers.
+The highlights rows and the `Organization` and `WebSite` JSON-LD are unchanged.
+
 ## ROI scoring heuristic
 
 Score every SEO proposal before it enters the committed backlog.

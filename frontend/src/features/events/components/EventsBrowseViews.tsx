@@ -70,11 +70,11 @@ function ExplorationView({ view, school, ...listProps }: Omit<EventsBrowseViewsP
 
 /**
  * The map's events as text, visually hidden: what screen readers read in place
- * of the map (which names only its places until one is picked), and what search
- * engines and AI crawlers read, since the map draws in the browser alone. It is
- * in the server's HTML with the first screen of events, and lists every event
- * the map shows once they arrive. Its links are left out of the tab order, so a
- * keyboard never lands on an invisible link.
+ * of the map (which names only its places until one is picked), and what
+ * rendering crawlers read, since the map draws in the browser alone. It lists
+ * the first screen of events while the rest load, then every event the map
+ * shows. Its links are left out of the tab order, so a keyboard never lands on
+ * an invisible link.
  */
 const MapEventsText = memo(function MapEventsText({ events, totalCount }: { events: Event[]; totalCount?: number }) {
   const { t, i18n } = useTranslation();

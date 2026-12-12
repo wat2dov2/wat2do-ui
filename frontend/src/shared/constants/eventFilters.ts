@@ -19,10 +19,11 @@ export function getEventFilterCategories(categories: readonly string[]): string[
 export const START_FROM_NOW = "now";
 
 /**
- * The view the events page opens on: the map (a school's 3D campus where it has
- * one), until the reader picks another, which is kept for that school (keptFilters).
+ * The view the events page opens on: the grid (Tony, 2026-12-12: "i want grid
+ * to be default view"), until the reader picks another, which is kept for that
+ * school (keptFilters).
  */
-export const DEFAULT_EVENT_VIEW: EventBrowseView = "map";
+export const DEFAULT_EVENT_VIEW: EventBrowseView = "grid";
 
 const EVENT_BROWSE_VIEWS: readonly unknown[] = ["grid", "map", "calendar"] satisfies EventBrowseView[];
 
