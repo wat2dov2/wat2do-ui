@@ -152,15 +152,18 @@ export function matchesLocationSearch(option: LocationOption, search: string): b
  * The places chosen after the reader picks or unpicks `values`. None chosen
  * means every place ("All locations"), so every place shows as picked; unpicking
  * one then keeps all the others, and picking every place by hand is All again.
+ * After the reader clears All (`cleared`), none chosen starts from no place
+ * picked, so a tap picks just that place.
  */
 export function chooseLocations(
   selected: readonly string[],
   values: readonly string[],
   pick: boolean,
   options: readonly LocationOption[],
+  cleared = false,
 ): string[] {
   const keys = new Set(values.map(locationChoiceKey));
-  const from = selected.length === 0 ? options.map(option => option.value) : selected;
+  const from = selected.length === 0 && !cleared ? options.map(option => option.value) : selected;
   const next = pick
     ? [...from, ...values.filter(value => !from.some(chosen => locationChoiceKey(chosen) === locationChoiceKey(value)))]
     : from.filter(value => !keys.has(locationChoiceKey(value)));

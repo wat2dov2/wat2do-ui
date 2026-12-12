@@ -27,7 +27,8 @@ interface LocationPickerProps extends LocationControls {
 
 /**
  * Type to find a place, tap places to pick any number of them. "All locations"
- * picks every place (each shows picked); unpicking one keeps the others, and a
+ * picks every place (each shows picked), and tapping it again clears every
+ * place so the next tap picks just one; unpicking one keeps the others, and a
  * search that finds several places can pick them all. At a school with a
  * building table the places are its buildings, and locations no building
  * names wait under "Other places".
@@ -37,7 +38,9 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
   const listId = useId();
   const [search, setSearch] = useState("");
   const [otherOpen, setOtherOpen] = useState(false);
-  const all = selected.length === 0;
+  // None chosen filters nothing; `cleared` only changes how that looks: every place unpicked instead of every place picked.
+  const [cleared, setCleared] = useState(false);
+  const all = selected.length === 0 && !cleared;
   const chosenKeys = useMemo(() => new Set(selected.map(locationChoiceKey)), [selected]);
   const matches = useMemo(() => options.filter(option => matchesLocationSearch(option, search)), [options, search]);
   const searching = search.trim().length > 0;
@@ -45,7 +48,16 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
   const unpickedMatches = matches.filter(option => !picked(option));
   const others = matches.filter(option => option.other);
   const showOthers = otherOpen || searching;
-  const choose = (values: string[], pick: boolean) => onChange(chooseLocations(selected, values, pick, options));
+  const choose = (values: string[], pick: boolean) => {
+    const next = chooseLocations(selected, values, pick, options, cleared && selected.length === 0);
+    // Unpicking the last chosen place leaves none picked, not every place.
+    setCleared(!pick && next.length === 0);
+    onChange(next);
+  };
+  const toggleAll = () => {
+    setCleared(all);
+    if (!all) onChange([]);
+  };
 
   const row = (option: LocationOption) => (
     <Button
@@ -88,7 +100,7 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
             </Button>
           ) : null
         ) : (
-          <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} onClick={() => onChange([])}>
+          <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} onClick={toggleAll}>
             {t("filters.allLocations")}
           </Button>
         )}
