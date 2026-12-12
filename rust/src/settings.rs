@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 
 use anyhow::{Context, Result};
 use regex::Regex;
+use uuid::Uuid;
 
 pub struct Settings {
     /// "development", "testing" or "production".
@@ -68,6 +69,11 @@ pub struct Settings {
     /// uvicorn's `FORWARDED_ALLOW_IPS`: peers whose `X-Forwarded-For` and
     /// `X-Forwarded-Proto` rewrite the request's client and scheme.
     pub forwarded_allow_ips: Vec<String>,
+    /// `SIDE_BY_SIDE_MAP_USER_IDS`: the accounts, besides admins, that see the
+    /// events page's grid beside the 3D campus map while it is tried out, as a
+    /// JSON list of `users.id`. It names people, so it lives with the other
+    /// settings rather than in the repository. Only Rust reads it.
+    pub side_by_side_map_user_ids: Vec<Uuid>,
 }
 
 /// The defaults `core/config.py` uses when a variable is unset.
@@ -167,6 +173,11 @@ impl Settings {
                 .split(',')
                 .map(|host| host.trim().to_owned())
                 .collect(),
+            side_by_side_map_user_ids: list("SIDE_BY_SIDE_MAP_USER_IDS", &[])?
+                .iter()
+                .map(|id| Uuid::parse_str(id.trim()))
+                .collect::<Result<_, _>>()
+                .context("SIDE_BY_SIDE_MAP_USER_IDS must list user ids")?,
         })
     }
 
@@ -309,5 +320,22 @@ mod tests {
         let unanchored = test_settings(&[("CORS_ORIGIN_REGEX", "https://a[.]io")]);
         assert!(!unanchored.is_allowed_origin(Some("https://a.io.evil")));
         assert!(unanchored.is_allowed_origin(Some("https://a.io")));
+    }
+
+    #[test]
+    fn side_by_side_map_accounts_are_a_json_list_of_user_ids() {
+        assert!(test_settings(&[]).side_by_side_map_user_ids.is_empty());
+        let id = "6f1c8a1e-0d7b-4c55-9a43-2b8e8f0c1d2e";
+        let settings = test_settings(&[("SIDE_BY_SIDE_MAP_USER_IDS", &format!(r#"[" {id} "]"#))]);
+        assert_eq!(
+            settings.side_by_side_map_user_ids,
+            [Uuid::parse_str(id).unwrap()]
+        );
+        let lookup = |name: &str| match name {
+            "DATABASE_URL" => Some("postgres://localhost/wat2do".to_owned()),
+            "SIDE_BY_SIDE_MAP_USER_IDS" => Some(r#"["not-an-id"]"#.to_owned()),
+            _ => None,
+        };
+        assert!(Settings::from_lookup(lookup).is_err());
     }
 }

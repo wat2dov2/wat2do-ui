@@ -178,6 +178,7 @@
       "clusterNear_other": "{{count}} eventos perto de {{location}}",
       "campusWorld": "Mapa 3D do campus",
       "mapCredit": "© colaboradores do OpenStreetMap",
+      "notOnCampusMap": "Fora do mapa do campus",
       "placeEvents": "{{count}} evento",
       "placeEvents_one": "{{count}} evento",
       "placeEvents_many": "{{count}} eventos",

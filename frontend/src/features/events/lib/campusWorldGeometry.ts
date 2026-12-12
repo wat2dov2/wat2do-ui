@@ -71,6 +71,25 @@ export function clampView(view: WorldView, limits: WorldViewLimits): WorldView {
   };
 }
 
+const DEG = Math.PI / 180;
+
+/**
+ * Where the camera goes to show these places: one up close (closer still on a
+ * wide map), several all in view around the middle of their box. Tilt stays
+ * between 45 and 60 degrees; heading is kept. Null for no place.
+ */
+export function viewOfPlaces(points: readonly WorldPoint[], current: Pick<WorldView, "distance" | "tilt">, narrow: boolean): Pick<WorldView, "x" | "z" | "distance" | "tilt"> | null {
+  if (points.length === 0) return null;
+  const tilt = clamp(current.tilt, 45 * DEG, 60 * DEG);
+  if (points.length === 1) {
+    const nearest = narrow ? 480 : 300;
+    return { x: points[0][0], z: points[0][1], distance: clamp(Math.max(current.distance * 0.6, nearest), nearest, 700), tilt };
+  }
+  const xs = points.map(point => point[0]), zs = points.map(point => point[1]);
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, distance: clamp(Math.max(x1 - x0, z1 - z0) * 1.6 + 300, 300, 1600), tilt };
+}
+
 /** How much of a map floating things cover, in pixels: a band over its top, a panel on its right, a sheet at its bottom. */
 export interface MapCover {
   top: number;

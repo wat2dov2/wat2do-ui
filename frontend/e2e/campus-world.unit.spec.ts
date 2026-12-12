@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { Event } from "../src/shared/types";
-import { filterEvents } from "../src/features/search/api/searchService";
+import { buildLocationOptions, filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
-import { campusPlaces, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
+import { campusPlaces, eventPlacer, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
 import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
-import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
+import { clampView, clearViewOffset, projectToWorld, viewOfPlaces, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
+import { chosenMapPlaces, mapFocus, showsSideBySideMap, SIDE_BY_SIDE_MEDIA, toggleMapPlace } from "../src/features/events/lib/sideBySideMap";
 
 const ORIGIN: [number, number] = [43.47275, -80.5495];
 /** A 20 m square in half metres, centred on (x, z) metres. */
@@ -86,7 +87,8 @@ test("each filtered event is counted at its building, and the rest are left off 
   ];
   const places = campusPlaces(WORLD);
   const others = otherBuildings(WORLD);
-  const all = placeEvents(events, WORLD, places, others, ALIASES, 30);
+  const placeOf = eventPlacer(WORLD, places, others, ALIASES, 30);
+  const all = placeEvents(events, placeOf);
   // Zoom names no place, and an alias of a place the world does not have never pins anything: 5 and 8 stay off the map.
   expect(Object.fromEntries([...all].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
 
@@ -94,7 +96,7 @@ test("each filtered event is counted at its building, and the rest are left off 
   const freeFood = filterEvents(events, {
     ...filterStateToStoreValues({ ...EMPTY_FILTER_STATE, freeFoodOnCampus: true }), startFrom: "", goingEventIds: [], campusSeasonOptions: [],
   }, () => "America/Toronto");
-  const filtered = placeEvents(freeFood, WORLD, places, others, ALIASES, 30);
+  const filtered = placeEvents(freeFood, placeOf);
   expect(Object.fromEntries([...filtered].map(([id, placed]) => [id, placed.length]))).toEqual({ DC: 2, SLC: 1, MC: 1, LAKE: 1 });
 });
 
@@ -157,7 +159,7 @@ test("real locations clubs wrote land on the right buildings", () => {
   const placedAt = (school: string, locations: string[]) => {
     const world = readWorld(school);
     const aliases = buildingAliases(buildingResolver(school)!.buildings);
-    const placed = placeEvents(locations.map((location, index) => event(index + 1, location)), world, campusPlaces(world), otherBuildings(world), aliases, 30);
+    const placed = placeEvents(locations.map((location, index) => event(index + 1, location)), eventPlacer(world, campusPlaces(world), otherBuildings(world), aliases, 30));
     return Object.fromEntries([...placed].map(([id, items]) => [id, items.map(item => item.id)]));
   };
   // "Online (Discord)" stays off the map.
@@ -277,4 +279,117 @@ test("real locations clubs wrote land on the right buildings", () => {
   expect(placedAt("mit", [
     "10-250", "Room 1-246", "32-124", "Building 26, Kolker Room 414", "Building 2, Room 449", "Stud 407", "E40-496 (Pye Room)", "Harvard Science Center, Room 507", "Rainbow Lounge (50-250)", "MIT Johnson Ice Rink",
   ])).toEqual({ 10: [1], 1: [2], 32: [3], 26: [4], 2: [5], W20: [6], E40: [7], 50: [9] });
+});
+
+test("pressing a building on the map beside the list toggles it in the location filter", () => {
+  const events = [
+    event(1, "DC 1351"),
+    event(2, "Davis Centre"),
+    event(3, "SLC Great Hall"),
+    event(4, "MC 4020"),
+    event(5, "Columbia Lake fields"),
+    event(6, "Zoom"),
+  ];
+  const byPlace = placeEvents(events, eventPlacer(WORLD, campusPlaces(WORLD), otherBuildings(WORLD), ALIASES, 30));
+  const options = buildLocationOptions(events, null, [], "uwaterloo");
+  const press = (selected: string[], placeId: string) => toggleMapPlace(selected, byPlace.get(placeId) ?? [], options);
+
+  // All locations becomes just the building pressed; both of DC's spellings are the one building.
+  expect(press([], "DC")).toEqual(["building:DC"]);
+  expect(press(["building:DC"], "SLC")).toEqual(["building:DC", "building:SLC"]);
+  expect(press(["building:DC", "building:SLC"], "DC")).toEqual(["building:SLC"]);
+  // Unpicking the last one is All locations again.
+  expect(press(["building:SLC"], "SLC")).toEqual([]);
+  // A place no building names is picked by its own text.
+  expect(press([], "LAKE")).toEqual(["Columbia Lake fields"]);
+  // Picking every place by hand is All again.
+  const allButMc = options.map(option => option.value).filter(value => value !== "building:MC");
+  expect(press(allButMc, "MC")).toEqual([]);
+
+  // The filter's places stand out on the map: none while it holds All.
+  expect(chosenMapPlaces([], byPlace)).toEqual([]);
+  expect(chosenMapPlaces(["building:DC", "Columbia Lake fields"], byPlace)).toEqual(["DC", "LAKE"]);
+  expect(chosenMapPlaces(["Zoom"], byPlace)).toEqual([]);
+});
+
+test("the event open in the drawer is flown to at its building, or noted as not on the map", () => {
+  const placeOf = eventPlacer(WORLD, campusPlaces(WORLD), otherBuildings(WORLD), ALIASES, 30);
+  const atDc = event(1, "DC 1351");
+  const geocoded = event(2, "Room 101", { map_coordinates: coordinatesAt(100, 5) } as Partial<Event>);
+  const online = event(3, "Zoom");
+  const tba = event(4, null);
+  expect(mapFocus(atDc, placeOf)).toEqual({ event: atDc, placeId: "DC" });
+  expect(mapFocus(geocoded, placeOf)).toEqual({ event: geocoded, placeId: "MC" });
+  expect(mapFocus(online, placeOf)).toEqual({ event: online, placeId: null });
+  expect(mapFocus(tba, placeOf)).toEqual({ event: tba, placeId: null });
+  // Nothing open, or the world still loading, shows nothing.
+  expect(mapFocus(null, placeOf)).toBeNull();
+  expect(mapFocus(atDc, null)).toBeNull();
+
+  // One place is flown to up close, several are all brought into view around the middle of their box.
+  const current = { distance: 1500, tilt: 1 };
+  expect(viewOfPlaces([], current, false)).toBeNull();
+  expect(viewOfPlaces([[100, 0]], current, false)).toEqual({ x: 100, z: 0, distance: 700, tilt: 1 });
+  expect(viewOfPlaces([[0, 0], [100, 0], [0, 100]], current, false)).toEqual({ x: 50, z: 50, distance: 460, tilt: 1 });
+  expect(viewOfPlaces([[-600, 0], [600, 0]], current, false)?.distance).toBe(1600);
+});
+
+test("the map beside the list is only for wide windows, campuses with a world, and the accounts trying it", () => {
+  expect(showsSideBySideMap({ wide: true, school: "uwaterloo", allowed: true })).toBe(true);
+  // A narrow window keeps today's page.
+  expect(showsSideBySideMap({ wide: false, school: "uwaterloo", allowed: true })).toBe(false);
+  // A school without a 3D campus keeps today's page.
+  expect(hasCampusWorld("testu")).toBe(false);
+  expect(showsSideBySideMap({ wide: true, school: "testu", allowed: true })).toBe(false);
+  // Everyone the API does not let see it, signed out included, keeps today's page.
+  expect(showsSideBySideMap({ wide: true, school: "uwaterloo", allowed: false })).toBe(false);
+  // "Wide" is the site's desktop breakpoint, where the top bar becomes the desktop one.
+  const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+  expect(css).toContain("--breakpoint-nav: 64rem;");
+  expect(SIDE_BY_SIDE_MEDIA).toBe("(min-width: 64rem)");
+});
+
+test("the events page never downloads the 3D campus with its own code: only the reader who gets the map loads it", () => {
+  const source = new URL("../src/", import.meta.url);
+  const resolve = (from: URL, specifier: string): URL | null => {
+    const base = specifier.startsWith("@/") ? new URL(specifier.slice(2), source) : specifier.startsWith(".") ? new URL(specifier, from) : null;
+    if (!base) return null;
+    for (const suffix of ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]) {
+      const candidate = new URL(base.href + suffix);
+      if (/\.(ts|tsx|json|css)$/.test(candidate.pathname) && existsSync(candidate)) return candidate;
+    }
+    throw new Error(`cannot resolve ${specifier} from ${from.pathname}`);
+  };
+  /** Every module a file imports statically, as the bundler puts them in its own chunks: files under src/ and packages. */
+  const staticImports = (entry: string) => {
+    const reached = new Set<string>();
+    const packages = new Set<string>();
+    const visit = (file: URL) => {
+      if (reached.has(file.href)) return;
+      reached.add(file.href);
+      if (!/\.tsx?$/.test(file.pathname)) return;
+      const imports = readFileSync(file, "utf8").matchAll(/^\s*(?:import|export)\s+(?!type\s)(?:[^;]*?\sfrom\s+)?["']([^"']+)["']/gm);
+      for (const [, specifier] of imports) {
+        const target = resolve(file, specifier);
+        if (target) visit(target);
+        else packages.add(specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0]);
+      }
+    };
+    visit(new URL(entry, source));
+    return { files: [...reached].map(href => href.slice(source.href.length)), packages };
+  };
+  const THREE_D = /SideBySideMap\.tsx|CampusWorldMap|campusWorldScene|useCampusWorld|campus-worlds\//;
+
+  const page = staticImports("features/events/pages/EventsPageContainer.tsx");
+  expect(page.files).toEqual(expect.arrayContaining([
+    "features/events/hooks/useSideBySideMap.ts",
+    "features/events/components/EventsBrowseViews.tsx",
+    "features/events/components/EventDetailsModal.tsx",
+  ]));
+  expect(page.files.filter(file => THREE_D.test(file))).toEqual([]);
+  expect(page.packages.has("three")).toBe(false);
+  // The map beside the list, loaded on its own, is what brings three.js.
+  const map = staticImports("features/events/components/SideBySideMap.tsx");
+  expect(map.files.filter(file => THREE_D.test(file)).length).toBeGreaterThan(0);
+  expect(map.packages.has("three")).toBe(true);
 });

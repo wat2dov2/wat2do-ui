@@ -170,6 +170,7 @@
       "clusterNear_other": "{{location}} کے قریب {{count}} تقریبات",
       "campusWorld": "کیمپس کا 3D نقشہ",
       "mapCredit": "© OpenStreetMap کے معاونین",
+      "notOnCampusMap": "کیمپس کے نقشے پر نہیں",
       "placeEvents": "{{count}} ایونٹ",
       "placeEvents_one": "{{count}} ایونٹ",
       "placeEvents_other": "{{count}} ایونٹس",

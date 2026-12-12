@@ -34,7 +34,7 @@ import {
   type Ray,
 } from "three";
 import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
-import { clampView, clearViewOffset, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
+import { clampView, clearViewOffset, pointInRing, viewOfPlaces, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
 
 export interface CampusWorldSceneOptions {
   canvas: HTMLCanvasElement;
@@ -277,8 +277,9 @@ export class CampusWorldScene {
   private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide }));
   private active = new Set<number>();
   private hovered = -1;
-  private selected = -1;
-  private selectedPlace: string | null = null;
+  /** The picked places' buildings, in the picked colours, and their pins, in the picked pill. */
+  private selected = new Set<number>();
+  private selectedPlaces = new Set<string>();
   /** The panel or sheet cover the view is centred clear of: `inset` eases toward `insetGoal` with the camera. */
   private inset = { right: 0, bottom: 0 };
   private insetGoal = { right: 0, bottom: 0 };
@@ -357,18 +358,15 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  /** Highlights a place (or none) and, when `fly`, brings the camera to it. */
-  select(placeId: string | null, fly: boolean) {
-    const place = placeId ? this.options.places.get(placeId) : undefined;
-    this.selectedPlace = place?.id ?? null;
+  /** Highlights these places (or none) and, when `fly`, brings the camera to them: one up close, several all in view. */
+  select(placeIds: readonly string[], fly: boolean) {
+    const places = placeIds.flatMap(id => this.options.places.get(id) ?? []);
     const previous = this.selected;
-    this.selected = place?.building ?? -1;
-    if (previous >= 0) this.paint(previous);
-    if (this.selected >= 0) this.paint(this.selected);
-    if (place && fly) {
-      const nearest = this.width < 640 ? 480 : 300;
-      this.flyTo({ x: place.x, z: place.z, distance: clamp(Math.max(this.view.distance * 0.6, nearest), nearest, 700), tilt: clamp(this.view.tilt, 45 * DEG, 60 * DEG) });
-    }
+    this.selectedPlaces = new Set(places.map(place => place.id));
+    this.selected = new Set(places.map(place => place.building).filter(index => index >= 0));
+    for (const index of new Set([...previous, ...this.selected])) this.paint(index);
+    const goal = fly ? viewOfPlaces(places.map(place => [place.x, place.z] as const), this.view, this.width < 640) : null;
+    if (goal) this.flyTo(goal);
     this.requestRender();
   }
 
@@ -538,7 +536,7 @@ export class CampusWorldScene {
   private paint(index: number) {
     const building = this.buildings[index];
     const isEvent = this.active.has(index);
-    const look = index === this.selected ? this.kit.selected : !isEvent ? this.kit.building : index === this.hovered ? this.kit.hovered : this.kit.event;
+    const look = this.selected.has(index) ? this.kit.selected : !isEvent ? this.kit.building : index === this.hovered ? this.kit.hovered : this.kit.event;
     const wallA = new Color(look.wallA), wallB = new Color(look.wallB), roof = new Color(look.roof), mixed = new Color();
     const glow = isEvent ? this.kit.glow : 0;
     const walls = this.wallGeometry.attributes.color as BufferAttribute, roofs = this.roofGeometry.attributes.color as BufferAttribute;
@@ -729,7 +727,8 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  private flyTo(target: Partial<WorldView>) { this.setGoal(target, FOLLOW.flying); }
+  /** Flies the camera to a view, such as one `currentView` gave before. */
+  flyTo(target: Partial<WorldView>) { this.setGoal(target, FOLLOW.flying); }
 
   /** Moves `view` toward `goal` for dt seconds; whether it is still moving. */
   private follow(dt: number): boolean {
@@ -800,7 +799,7 @@ export class CampusWorldScene {
       const onScreen = screen.visible && screen.x > -80 && screen.x < this.width + 80 && y >= this.pinHeight && screen.y < this.height + 40;
       element.hidden = !onScreen;
       if (!onScreen) continue;
-      const selected = this.selectedPlace === place.id;
+      const selected = this.selectedPlaces.has(place.id);
       element.dataset.selected = selected ? "true" : "false";
       element.style.transform = `translate3d(${screen.x}px, ${y}px, 0) translate(-50%, -100%)`;
       const distance = this.camera.position.distanceTo(this.projected.set(place.x, place.top, place.z));

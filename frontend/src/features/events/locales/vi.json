@@ -162,6 +162,7 @@
       "clusterNear_other": "{{count}} sự kiện gần {{location}}",
       "campusWorld": "Bản đồ 3D khuôn viên",
       "mapCredit": "© Những người đóng góp OpenStreetMap",
+      "notOnCampusMap": "Không có trên bản đồ khuôn viên",
       "placeEvents": "{{count}} sự kiện",
       "placeEvents_other": "{{count}} sự kiện",
       "sheetHandle": "Hiện thêm hoặc bớt sự kiện"

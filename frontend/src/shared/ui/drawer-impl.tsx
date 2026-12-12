@@ -42,13 +42,14 @@ function DrawerPortal({
 
 const DrawerOverlay = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay> & { beside?: boolean }
+>(({ className, beside, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
     data-slot="drawer-overlay"
     className={cn(
       "fixed inset-0 z-modal bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+      beside && "lg:end-1/2",
       className
     )}
     {...props}
@@ -58,8 +59,16 @@ DrawerOverlay.displayName = "DrawerOverlay"
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { size?: "default" | "wide" | "detail" }
->(({ className, children, size = "default", ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & {
+    size?: "default" | "wide" | "detail"
+    /**
+     * On wide screens a bottom drawer keeps to the window's start half, its
+     * overlay dimming only that half, so what stands in the end half (the
+     * events page's campus map) stays in sight beside it.
+     */
+    beside?: boolean
+  }
+>(({ className, children, size = "default", beside = false, ...props }, ref) => {
   // Opening a drawer moves focus to the first focusable child. When that is a
   // text field on a touch device, the keyboard opens and the browser scales the
   // page into the field before the user has chosen to type. Hold focus outside
@@ -84,7 +93,7 @@ const DrawerContent = React.forwardRef<
 
   return (
       <DrawerPortal data-slot="drawer-portal">
-        <DrawerOverlay />
+        <DrawerOverlay beside={beside} />
         <DrawerPrimitive.Content
           ref={setRefs}
           data-slot="drawer-content"
@@ -101,6 +110,8 @@ const DrawerContent = React.forwardRef<
             "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
             size === "wide" && "data-[vaul-drawer-direction=bottom]:max-w-screen-2xl lg:data-[vaul-drawer-direction=bottom]:h-[85dvh]",
             size === "detail" && "p-0 [&_[data-slot=drawer-handle]]:hidden data-[vaul-drawer-direction=bottom]:max-w-screen-lg",
+            // Centred in the start half: a quarter of the window in, as wide as that half at most.
+            beside && "lg:data-[vaul-drawer-direction=bottom]:max-w-1/2 lg:ltr:data-[vaul-drawer-direction=bottom]:left-1/4 lg:rtl:data-[vaul-drawer-direction=bottom]:left-3/4",
             className
           )}
           {...props}

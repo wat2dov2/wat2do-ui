@@ -4136,6 +4136,15 @@ export interface components {
             /** Club Logo Url */
             club_logo_url?: string | null;
         };
+        /** @description The signed-in account, with what it alone sees. */
+        MeResponse: components["schemas"]["UserResponse"] & {
+            /**
+             * @description Whether the events page shows this account its grid beside the 3D
+             *     campus map: admins and the accounts the API's settings list, while it
+             *     is tried out.
+             */
+            side_by_side_map: boolean;
+        };
         /** @description `Union[ClubMemberResponse, ClubInvitationResponse]`. */
         MemberOrInvitation: components["schemas"]["ClubMemberResponse"] | components["schemas"]["ClubInvitationResponse"];
         MessageResponse: {
@@ -10051,7 +10060,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponse"];
+                    "application/json": components["schemas"]["MeResponse"];
                 };
             };
         };

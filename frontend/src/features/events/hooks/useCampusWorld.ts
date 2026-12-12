@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { campusPlaces, otherBuildings, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
+import { campusPlaces, eventPlacer, otherBuildings, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { loadCampusWorldModule } from "@/features/events/lib/campusWorlds";
 import { controlBox } from "@/shared/config/controlBox";
 import { buildingAliases, buildingResolver } from "@/shared/lib/campusBuildings";
@@ -31,13 +31,14 @@ export function prefetchCampusWorld(school: string): Promise<void> {
   return getQueryClient().prefetchQuery(campusWorldQueryOptions(school));
 }
 
-/** A school's 3D campus world, and the given (already filtered) events pinned to its places. */
+/** A school's 3D campus world, the place any event is at (`placeOf`), and the given (already filtered) events pinned to its places. */
 export function useCampusWorld(school: string, events: Event[]) {
   const query = useQuery(campusWorldQueryOptions(school));
   const data = query.data;
-  const byPlace = useMemo(
-    () => data ? placeEvents(events, data.world, data.places, data.others, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
-    [data, events],
+  const placeOf = useMemo(
+    () => data ? eventPlacer(data.world, data.places, data.others, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
+    [data],
   );
-  return { world: data?.world, places: data?.places, byPlace, failed: query.isError };
+  const byPlace = useMemo(() => placeOf ? placeEvents(events, placeOf) : null, [placeOf, events]);
+  return { world: data?.world, places: data?.places, placeOf, byPlace, failed: query.isError };
 }

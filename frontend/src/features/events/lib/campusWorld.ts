@@ -98,28 +98,33 @@ export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, o
 }
 
 /**
- * The events at each place, in the order given: each is pinned by the place
- * its location names, else by the point the feed geocoded it to; one neither
- * finds (online, off campus, a place the world lacks) is left off the map.
- * The aliases name buildings (the school's building table); a place that is
- * not a building, such as a lake, is named by its own name.
+ * The place an event is at: the place its location names, else the point the
+ * feed geocoded it to; null for one neither finds (online, off campus, a place
+ * the world lacks). The aliases name buildings (the school's building table); a
+ * place that is not a building, such as a lake, is named by its own name.
  */
-export function placeEvents(
-  events: readonly Event[],
+export function eventPlacer(
   world: Pick<CampusWorldAsset, "origin">,
   places: Map<string, CampusPlace>,
   others: readonly (readonly WorldPoint[])[],
   aliases: readonly CampusPlaceAlias[],
   snapMetres: number,
-): Map<string, Event[]> {
+): (event: Event) => string | null {
   const landmarks = [...places.values()].filter(place => place.building < 0).map(place => [place.name, place.id] as const);
   const known: CampusPlaceAlias[] = [...aliases, ...landmarks].filter(([, id]) => places.has(id));
   const placeNamedIn = placeMatcher(known);
+  return event => {
+    const coordinates = event.map_coordinates;
+    return placeNamedIn(event.location?.trim() ?? "")
+      ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), others, snapMetres) : null);
+  };
+}
+
+/** The events at each place (`eventPlacer`), in the order given; those at none are left off the map. */
+export function placeEvents(events: readonly Event[], placeOf: (event: Event) => string | null): Map<string, Event[]> {
   const byPlace = new Map<string, Event[]>();
   for (const event of events) {
-    const coordinates = event.map_coordinates;
-    const placeId = placeNamedIn(event.location?.trim() ?? "")
-      ?? (coordinates ? placeAtPoint(projectToWorld(coordinates[1], coordinates[0], world.origin), places.values(), others, snapMetres) : null);
+    const placeId = placeOf(event);
     if (!placeId) continue;
     const placed = byPlace.get(placeId);
     if (placed) placed.push(event);

@@ -170,6 +170,7 @@
       "clusterNear_other": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ",
       "campusWorld": "ਕੈਂਪਸ ਦਾ 3D ਨਕਸ਼ਾ",
       "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
+      "notOnCampusMap": "ਕੈਂਪਸ ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਨਹੀਂ",
       "placeEvents": "{{count}} ਇਵੈਂਟ",
       "placeEvents_one": "{{count}} ਇਵੈਂਟ",
       "placeEvents_other": "{{count}} ਇਵੈਂਟ",

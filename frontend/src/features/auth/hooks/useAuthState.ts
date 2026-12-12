@@ -40,6 +40,8 @@ export interface AuthState {
   promoterTosVersion: string | null;
   /** Role from the cached profile; defaults to `"user"`. */
   role: "user" | "admin";
+  /** The events page shows this account its grid beside the 3D campus map. */
+  sideBySideMap: boolean;
 }
 
 const SERVER_AUTH_STATE: AuthState = Object.freeze({
@@ -59,6 +61,7 @@ const SERVER_AUTH_STATE: AuthState = Object.freeze({
   promoterTosAcceptedAt: null,
   promoterTosVersion: null,
   role: "user",
+  sideBySideMap: false,
 });
 
 /**
@@ -107,6 +110,8 @@ function computeSnapshot(): AuthState {
     promoterTosAcceptedAt: authed ? profile?.promoterTosAcceptedAt ?? null : null,
     promoterTosVersion: authed ? profile?.promoterTosVersion ?? null : null,
     role,
+    // A profile cached before the API sent the flag has none.
+    sideBySideMap: authed && profile?.sideBySideMap === true,
   });
 }
 
