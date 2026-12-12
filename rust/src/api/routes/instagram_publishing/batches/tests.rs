@@ -282,17 +282,26 @@ fn a_carousel_promotes_the_next_date_in_its_lead_window() {
     assert_eq!(start(&event), Some(hours(72)));
     event.occurrences.reverse();
     assert_eq!(start(&event), Some(hours(72)));
+    // Weeks away still counts (Tony, 2026-12-12: a hackathon and a 3v3
+    // tournament announced in December for late January and early February
+    // belong in that day's carousel), ahead of a date inside the lead time.
+    event.occurrences = vec![
+        occurrence(20, hours(2), None),
+        occurrence(20, hours(24 * 55), None),
+    ];
+    assert_eq!(start(&event), Some(hours(24 * 55)));
     // None in the window: the next to start, however soon or far.
     event.occurrences = vec![
         occurrence(20, hours(-24), None),
         occurrence(20, hours(2), None),
     ];
     assert_eq!(start(&event), Some(hours(2)));
+    let beyond = hours(24 * (INSTAGRAM_PUBLISHING.maximum_lead_days + 9));
     event.occurrences = vec![
         occurrence(20, hours(-24), None),
-        occurrence(20, hours(24 * 30), None),
+        occurrence(20, beyond, None),
     ];
-    assert_eq!(start(&event), Some(hours(24 * 30)));
+    assert_eq!(start(&event), Some(beyond));
     // Only one still under way: that one; none left: nothing to print.
     event.occurrences = vec![
         occurrence(20, hours(-48), None),
