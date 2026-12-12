@@ -65,7 +65,7 @@ export function useEventsPageData({
   withMap = false,
 }: UseEventsPageDataOptions) {
   const schoolFilter = resolveSchool(initialSchool);
-  // The search and filters the reader left on this school's page come back before it paints.
+  // The search, filters and view the reader left on this school's page come back before it paints.
   useKeptFilters(useSearchStore, schoolFilter);
   // The complete feed comes from the edge right after the page paints. Until it
   // arrives, the server's first screen stands in for the start of the default list,

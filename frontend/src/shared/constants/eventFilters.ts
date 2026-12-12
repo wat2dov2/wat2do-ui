@@ -18,7 +18,10 @@ export function getEventFilterCategories(categories: readonly string[]): string[
 /** The default start filter: the clock, so the list begins with what is still on. */
 export const START_FROM_NOW = "now";
 
-/** The view the events page opens on: the map (a school's 3D campus where it has one). */
+/**
+ * The view the events page opens on: the map (a school's 3D campus where it has
+ * one), until the reader picks another, which is kept for that school (keptFilters).
+ */
 export const DEFAULT_EVENT_VIEW: EventBrowseView = "map";
 
 const EVENT_BROWSE_VIEWS: readonly unknown[] = ["grid", "map", "calendar"] satisfies EventBrowseView[];

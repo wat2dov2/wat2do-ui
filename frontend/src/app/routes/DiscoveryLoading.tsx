@@ -34,8 +34,8 @@ const NO_IDS: number[] = [];
 /*
  * Route fallbacks render each list page's own header and its own loading grid,
  * so the page that replaces them keeps every box in place. Controls start at
- * the values the page itself starts with (the search and filters the reader
- * left, kept in their stores and put back here as on the page), and no feed
+ * the values the page itself starts with (the search, filters and view the
+ * reader left, kept in their stores and put back here as on the page), and no feed
  * request is made here.
  */
 
@@ -65,7 +65,7 @@ function EventsLoading() {
   ).options;
   // A feed and directory this visit already holds decide which highlights hold places.
   const highlights = useMemo(() => feed ? buildEventHighlights(feed.items, currentTimeMs) : null, [feed, currentTimeMs]);
-  // The view the page will open on: the one the reader left it in this visit, else the default.
+  // The view the page will open on: the one the reader left it in (kept per school), else the default.
   const view = useSearchStore((state) => state.view);
   return (
     <>

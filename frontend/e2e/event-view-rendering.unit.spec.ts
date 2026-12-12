@@ -9,6 +9,7 @@ import { Calendar, type CalendarProps } from "react-big-calendar";
 import type { CalendarEvent } from "../src/features/events/lib/calendarEvents";
 import type { Event } from "../src/shared/types";
 import { controlBox } from "../src/shared/config/controlBox";
+import { KEPT_FILTERS_PENDING_HIDDEN } from "../src/shared/lib/keptFiltersInitScript";
 
 type UIStoreModule = typeof import("../src/shared/store/ui.store");
 const componentModules = new Map<string, object>();
@@ -397,12 +398,14 @@ test("server-rendered filter bars remain visibly disabled until controls can hyd
   expect(html).not.toContain("shrink-0 pb-1");
 });
 
-test("the view selector keeps its label before hydration, like the day filter", () => {
+test("the view selector keeps its label before hydration, like the day filter, hidden while a kept view may replace it", () => {
   const { EventViewSelect } = loadComponent("features/events/components/EventViewSelect") as typeof import("../src/features/events/components/EventViewSelect");
   const { DateFilterSelect } = loadComponent("features/events/components/DateFilterSelect") as typeof import("../src/features/events/components/DateFilterSelect");
   const view = renderToStaticMarkup(createElement(EventViewSelect, { value: "map", onChange() {} }));
   const date = renderToStaticMarkup(createElement(DateFilterSelect, { school: "uwaterloo", value: "any", customDate: "", onChange() {} }));
   expect(view).toContain("events.views.map</span>");
+  // The server names the default view: on a reload that kept another, the name waits for it (keptFiltersInitScript).
+  expect(view).toContain(`<span class="${KEPT_FILTERS_PENDING_HIDDEN}">events.views.map</span>`);
   expect(date).toContain("events.dateFilter.any");
   expect(view).not.toContain('data-slot="skeleton"');
 });

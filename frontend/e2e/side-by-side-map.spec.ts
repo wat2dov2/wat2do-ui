@@ -2,6 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, settle, type Gates, type Visitor } from "./campus-fixture";
+import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
 /*
  * The events page beside the 3D campus map, for the accounts the API lets try
@@ -11,7 +12,10 @@ import { Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, sett
  * stands beside the list alone: below the highlights at first, then in view
  * while the list scrolls. An event opened there opens in the list's half,
  * dims nothing and stacks its poster above its details. A phone, and every
- * reader the API leaves out, keep today's page.
+ * reader the API leaves out, keep today's page. The view a reader picked is
+ * kept for the school and comes back on a reload, but it never brings the map
+ * beside the list: beside it the list is always the grid, and the kept view
+ * waits, untouched, for a narrower window.
  *
  * Each case also keeps a screenshot of what it checked (test-results), for a
  * person to look at; nothing compares them.
@@ -34,6 +38,19 @@ async function openEvents(page: Page, next: NextFixture, visitor?: Visitor) {
   await completeFeed;
   await profile;
   await settle(page);
+}
+
+/** This browser kept `view` for Waterloo's events page, as a reader who picked it on an earlier visit left it. */
+async function keepView(page: Page, view: string) {
+  await page.addInitScript(([key, kept]) => localStorage.setItem(key, kept), [STORAGE_KEYS.EVENT_FILTERS, JSON.stringify({ uwaterloo: { view } })] as const);
+}
+
+/** The view this browser keeps for Waterloo's events page, or null. */
+async function keptView(page: Page) {
+  return page.evaluate(key => {
+    const kept = JSON.parse(localStorage.getItem(key) ?? "null") as Record<string, { view?: string }> | null;
+    return kept?.uwaterloo?.view ?? null;
+  }, STORAGE_KEYS.EVENT_FILTERS);
 }
 
 async function box(page: Page, selector: string) {
@@ -117,6 +134,34 @@ test.describe("events page beside the campus map (desktop)", () => {
       await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
     });
   }
+
+  test("a view kept on a narrower window never takes the grid's place beside the map, and stays kept", async ({ page, next }) => {
+    await keepView(page, "calendar");
+    await openEvents(page, next, TESTER);
+    await page.locator("[data-slot=page-split]").waitFor();
+    await expect(page.getByRole("combobox", { name: "Event view" })).toHaveCount(0);
+    await page.locator("[data-slot=page-split-content] main [data-event-card]").first().waitFor();
+    await expect(page.locator(".rbc-calendar")).toHaveCount(0);
+    expect(await keptView(page)).toBe("calendar");
+  });
+
+  test("a reader the map beside the list leaves out gets the view they picked back on a reload, without that map", async ({ page, next }) => {
+    await openEvents(page, next);
+    const views = page.getByRole("combobox", { name: "Event view" });
+    await expect(views).toHaveText("Map");
+    await views.click();
+    await page.getByRole("option", { name: "Grid", exact: true }).click();
+    await page.locator("main [data-event-card]").first().waitFor();
+    expect(await keptView(page)).toBe("grid");
+
+    await page.reload();
+    await expect(views).toHaveText("Grid");
+    await page.locator("main [data-event-card]").first().waitFor();
+    await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
+    // The page put the kept view back, so nothing waits hidden.
+    await expect(page.locator("html")).not.toHaveAttribute("data-kept-filters");
+    expect(await keptView(page)).toBe("grid");
+  });
 });
 
 test.describe("events page beside the campus map (mobile)", () => {
@@ -127,5 +172,14 @@ test.describe("events page beside the campus map (mobile)", () => {
     await expect(page.getByRole("combobox", { name: "Event view" })).toBeVisible();
     await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
     await screenshot(page, "mobile");
+  });
+
+  test("a phone opens on the view this browser kept, and the map never stands beside it", async ({ page, next }) => {
+    await keepView(page, "grid");
+    await openEvents(page, next, TESTER);
+    await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Grid");
+    await page.locator("main [data-event-card]").first().waitFor();
+    await expect(page.locator("[data-slot=page-split]")).toHaveCount(0);
+    expect(await keptView(page)).toBe("grid");
   });
 });
