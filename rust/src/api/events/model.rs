@@ -94,7 +94,8 @@ pub struct EventRow {
     pub registration: bool,
     pub source_image_url: Option<String>,
     pub source_video_url: Option<String>,
-    /// The title as the poster sets it, drawn as an SVG.
+    /// The title as the poster sets it, drawn as an SVG; none once the event may
+    /// not be featured (`featurable_event!`), so it never tops up a featured row.
     pub title_svg: Option<String>,
     pub source_url: Option<String>,
     pub category: Option<String>,
@@ -146,7 +147,8 @@ pub struct Event {
     pub registration: bool,
     pub source_image_url: Option<String>,
     pub source_video_url: Option<String>,
-    /// The title as the poster sets it, drawn as an SVG.
+    /// The title as the poster sets it, drawn as an SVG; none once the event may
+    /// not be featured (`featurable_event!`), so it never tops up a featured row.
     pub title_svg: Option<String>,
     pub source_url: Option<String>,
     pub category: Option<String>,

@@ -267,6 +267,28 @@ macro_rules! showable_poster {
 }
 pub(crate) use showable_poster;
 
+/// Whether the event `$event` may be in a featured row, featured or topping it
+/// up: it is promotable ([`promotable_event`]), has at most two dates
+/// ([`few_dates`]) and a showable poster ([`showable_poster`]). The featured
+/// events, the events the title worker draws to top a row up, and the drawings
+/// the events feed carries all go by it, so an event drawn while it could be
+/// featured leaves the row once it no longer can, though its drawing stays
+/// (Tony, 2026-12-12: "i thought i told you to unfeature this event").
+macro_rules! featurable_event {
+    ($event:literal) => {
+        concat!(
+            "(",
+            $crate::api::events::store::promotable_event!($event),
+            " AND ",
+            $crate::api::events::store::few_dates!($event),
+            " AND ",
+            $crate::api::events::store::showable_poster!($event),
+            ")"
+        )
+    };
+}
+pub(crate) use featurable_event;
+
 /// The ids (`event_id`) of the events Wat2Do features, those whose id is one of
 /// `$ids` (an SQL array): every event the daily curation picked for a school's
 /// Instagram carousel ([`curated_batch`]), whether or not the carousel went up,
@@ -281,7 +303,8 @@ pub(crate) use showable_poster;
 /// group of students, or of little appeal to a typical one), is never featured.
 /// Nor is a recurring event with more than two dates (a weekly
 /// practice would otherwise stay featured all term; Tony 2026-11-28), nor one
-/// read from a video or whose poster shows no event details ([`showable_poster`]).
+/// read from a video or whose poster shows no event details ([`showable_poster`];
+/// all of these are [`featurable_event`]).
 /// Featuring lasts [`featured_for`] from the first time the event was picked (the
 /// earliest curated or posted draft holding it), or from the claimed club's listing,
 /// so an event with dates weeks apart is not featured all term (Tony, 2026-12-01),
@@ -305,11 +328,7 @@ macro_rules! featured_events {
             ")) >= now() - ",
             $crate::api::events::store::featured_for!(),
             " AND ",
-            $crate::api::events::store::promotable_event!("fe"),
-            " AND ",
-            $crate::api::events::store::few_dates!("fe"),
-            " AND ",
-            $crate::api::events::store::showable_poster!("fe"),
+            $crate::api::events::store::featurable_event!("fe"),
             " UNION SELECT fe.id FROM public.events fe JOIN public.clubs c ON c.id = fe.club_id ",
             "WHERE fe.id = ANY(",
             $ids,
@@ -318,11 +337,7 @@ macro_rules! featured_events {
             " AND fe.added_at >= now() - ",
             $crate::api::events::store::featured_for!(),
             " AND ",
-            $crate::api::events::store::promotable_event!("fe"),
-            " AND ",
-            $crate::api::events::store::few_dates!("fe"),
-            " AND ",
-            $crate::api::events::store::showable_poster!("fe")
+            $crate::api::events::store::featurable_event!("fe")
         )
     };
 }
@@ -365,13 +380,18 @@ macro_rules! few_dates {
 pub(crate) use few_dates;
 
 /// One hydrated event as JSON (`json_build_object` takes at most 100 arguments).
+/// Its `title_svg` only while it may be featured ([`featurable_event`]): the
+/// featured row takes any event to come with a drawing, and an event keeps the
+/// drawing it got while featured or topping a row up after it no longer may be.
 const EVENT_OBJECT: &str = concat!(
     "json_build_object(",
     "'id', e.id, 'club_id', e.club_id, 'title', e.title, 'description', e.description, ",
     "'location', e.location, 'map_location', e.map_location, 'map_coordinates', e.map_coordinates, ",
     "'price', e.price, 'food', e.food, 'registration', e.registration, ",
     "'source_image_url', e.source_image_url, 'source_video_url', e.source_video_url, ",
-    "'title_svg', e.title_svg, ",
+    "'title_svg', CASE WHEN e.title_svg IS NOT NULL AND ",
+    featurable_event!("e"),
+    " THEN e.title_svg END, ",
     "'source_url', e.source_url, 'category', e.category, 'club', e.club, 'ig_handle', e.ig_handle, ",
     "'cancelled', e.cancelled, 'added_at', ",
     micros!("e.added_at"),
