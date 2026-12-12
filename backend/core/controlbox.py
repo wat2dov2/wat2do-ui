@@ -1121,9 +1121,12 @@ class MaintenanceControl(_ControlModel):
     # Refused Following reads (429, refused, a page in place of JSON, a login wall) per
     # account in an hour at or over this turn the following_guard check red.
     following_errors_per_account_hour: int = Field(ge=1)
-    # Instagram is quiet at night: silence between local midnight and
-    # `recorder_quiet_until_hour` does not count toward `recorder_silence_minutes`.
+    # Instagram is quiet at night: silence between `recorder_quiet_from_hour` (24 means
+    # local midnight) and `recorder_quiet_until_hour` does not count toward
+    # `recorder_silence_minutes`. Evenings often go quiet from 22:00 to 23:50
+    # (2026-12-03 to 12-11), which turned the recorder red until morning.
     recorder_silence_minutes: int = Field(ge=10, le=1440)
+    recorder_quiet_from_hour: int = Field(default=24, ge=13, le=24)
     recorder_quiet_until_hour: int = Field(ge=0, le=12)
     recorder_user_silence_hours: int = Field(ge=1, le=72)
     digest_silence_hours: int = Field(ge=1, le=96)

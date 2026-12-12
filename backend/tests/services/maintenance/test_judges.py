@@ -488,6 +488,12 @@ def test_night_silence_does_not_count():
     assert readings.awake_minutes(at(21, 13, 28), at(21, 15), 8) == 92
     # The fall-back night is 9 elapsed hours, all of them quiet.
     assert readings.awake_minutes(at(1, 0), at(1, 8), 8) == 0
+    # A night from 23:00: 22:05 to 00:31 counts only the 55 minutes before 23:00.
+    assert readings.awake_minutes(at(11, 22, 5), at(12, 0, 31), 8, 23) == 55
+    # Silence that starts inside the evening's quiet counts from 8:00.
+    assert readings.awake_minutes(at(11, 23, 30), at(12, 9), 8, 23) == 60
+    # Two days lose two 9-hour nights.
+    assert readings.awake_minutes(at(17, 12), at(19, 12), 8, 23) == (48 - 18) * 60
 
 
 def test_no_digest_for_too_long_is_red():
