@@ -66,7 +66,8 @@ export function EventsPageContainer({
     initialSchool,
     withMap: sideBySide,
   });
-  // Kept with the filters, so it outlasts a visit to another page. Beside the map the list is the grid.
+  // Kept with the filters, per school, so a reload or a later visit opens on it. Beside the map the list is
+  // the grid whatever view is kept: the view never decides who gets the map beside the list, and stays kept.
   const storedView = useSearchStore((state) => state.view);
   const setView = useSearchStore((state) => state.setView);
   const view = sideBySide ? "grid" : storedView;

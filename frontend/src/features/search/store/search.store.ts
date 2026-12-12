@@ -9,9 +9,11 @@
  * counts) stays in useSearch where it can depend on the events array passed in
  * by the caller.
  *
- * The search and filters (not the view, which opens on the default each visit)
- * are kept per school in this browser (keptFilters), so a reload or a later
- * visit finds them as the reader left them, until they reset them.
+ * The search, filters and view are kept per school in this browser
+ * (keptFilters), so a reload or a later visit finds them as the reader left
+ * them (Tony, 2026-12-12: "view should be saved"). Reset starts the search and
+ * filters over and leaves the view, which is how the results show, not which
+ * ones; signing out forgets all of it.
  *
  * Never use `useSearchStore()` without a selector - an unselected
  * subscription re-renders on every keystroke.
@@ -20,7 +22,7 @@
 import { startTransition } from "react";
 import { create } from "zustand";
 import type { EventBrowseView, FilterState } from "@/shared/types/filter.types";
-import { DEFAULT_EVENT_VIEW } from "@/shared/constants/eventFilters";
+import { DEFAULT_EVENT_VIEW, isEventBrowseView } from "@/shared/constants/eventFilters";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { keepFiltersPerSchool, keptNewlyAddedSince } from "@/shared/store/keptFilters";
 import {
@@ -41,9 +43,9 @@ interface SearchStoreState extends SearchStoreFilterValues {
   // Bulk operations
   setFilterState: (filters: FilterState, source?: FilterUpdateSource) => void;
   setView: (view: EventBrowseView) => void;
-  /** Starts the search, filters and sort over, and forgets the kept copy. */
+  /** Starts the search, filters and sort over, and forgets them in the kept copy; the view stays, and stays kept. */
   resetFilters: () => void;
-  /** Keeps the search and filters for `school` (useKeptFilters). */
+  /** Keeps the search, filters and view for `school` (useKeptFilters). */
   keepFor: (school: string) => void;
 }
 
@@ -52,6 +54,11 @@ const emptyFilters = filterStateToStoreValues(EMPTY_FILTER_STATE);
 /** Whether the events page shows anything but the default list: a search, a filter or another sort. */
 export function eventFiltersChanged(state: SearchStoreFilterValues): boolean {
   return !isSameFilterState(storeStatesToFilterState(state), EMPTY_FILTER_STATE);
+}
+
+/** A kept view as it comes back: one of the page's views, else nothing. */
+function keptView(kept: Record<string, unknown>): { view: EventBrowseView } | null {
+  return isEventBrowseView(kept.view) ? { view: kept.view } : null;
 }
 
 export const useSearchStore = create<SearchStoreState>((set, _get, api) => ({
@@ -66,19 +73,33 @@ export const useSearchStore = create<SearchStoreState>((set, _get, api) => ({
   resetFilters: () => startTransition(() => set((state) => ({
     ...emptyFilters, queryRevision: state.queryRevision + 1,
   }))),
+  // One copy per school: the filters' values when they differ from the defaults, and `view` when it does.
   keepFor: keepFiltersPerSchool(api, {
     storageKey: STORAGE_KEYS.EVENT_FILTERS,
-    keep: (state) => eventFiltersChanged(state) ? storeStatesToFilterState(state) : null,
-    restore: (kept) => filterStateToStoreValues({
-      ...normalizeFilterState(kept),
-      addedSince: keptNewlyAddedSince(kept.addedSince) ?? "",
+    keep: (state) => {
+      const kept = {
+        ...(eventFiltersChanged(state) ? storeStatesToFilterState(state) : {}),
+        ...(state.view !== DEFAULT_EVENT_VIEW ? { view: state.view } : {}),
+      };
+      return Object.keys(kept).length > 0 ? kept : null;
+    },
+    restore: (kept) => ({
+      ...filterStateToStoreValues({
+        ...normalizeFilterState(kept),
+        addedSince: keptNewlyAddedSince(kept.addedSince) ?? "",
+      }),
+      view: keptView(kept)?.view ?? DEFAULT_EVENT_VIEW,
     }),
+    // A poster's link or a landing preview filters, but the reader's view still comes back.
+    restoreView: keptView,
   }),
 }));
 
-// Listening to auth broadcasts
+// Signing out starts the search, filters and view over (keepFiltersPerSchool forgets their kept copies).
 if (typeof window !== "undefined") {
   window.addEventListener("auth-user-logout", () => {
-    useSearchStore.getState().resetFilters();
+    startTransition(() => useSearchStore.setState((state) => ({
+      ...emptyFilters, view: DEFAULT_EVENT_VIEW, queryRevision: state.queryRevision + 1,
+    })));
   });
 }
