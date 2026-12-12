@@ -251,7 +251,7 @@ test("the partner strip follows the visitor's language and its date and number f
 
 test("a Canadian school's finals window wishes its students luck in place of the global banner, after any partner event", async () => {
   expect((await SiteBanner({ school: inFinals(mcgill) }))?.props).toEqual({
-    content: { kind: "examSeason", schoolName: "McGill University" },
+    content: { kind: "examSeason" },
     ctaHref: "/events",
   });
   // Shown while the global banner is off too.
@@ -268,10 +268,10 @@ test("a Canadian school's finals window wishes its students luck in place of the
   expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("announcement");
 });
 
-test("the exam strip names the school and its call to action opens the events page on its exam de-stress events", async () => {
+test("the exam strip wishes luck without the school's name and its call to action opens the events page on its exam de-stress events", async () => {
   useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, searchQuery: "pizza", campusSeasonIds: ["finals_prep"] });
-  const markup = renderStrip({ kind: "examSeason", schoolName: "McGill University" }, "/events");
-  expect(markup).toContain('<p>Good luck on exams, McGill University! 🍀 <a href="/events">See de-stress events</a></p>');
+  const markup = renderStrip({ kind: "examSeason" }, "/events");
+  expect(markup).toContain('<p>Good luck on exams! 🍀 <a href="/events">See de-stress events</a></p>');
   linkClicks.get("/events")!();
   expect(storeStatesToFilterState(useSearchStore.getState())).toEqual({
     ...EMPTY_FILTER_STATE,
@@ -280,7 +280,7 @@ test("the exam strip names the school and its call to action opens the events pa
 
   i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
   await i18n.changeLanguage("fr");
-  expect(renderStrip({ kind: "examSeason", schoolName: "Université Laval" }, "/events").replace(/[\u00a0\u202f]/g, " ")).toContain(
-    '<p>Bonne chance pour vos examens, Université Laval ! 🍀 <a href="/events">Voir les activités pour décompresser</a></p>',
+  expect(renderStrip({ kind: "examSeason" }, "/events").replace(/[\u00a0\u202f]/g, " ")).toContain(
+    '<p>Bonne chance pour vos examens ! 🍀 <a href="/events">Voir les activités pour décompresser</a></p>',
   );
 });
