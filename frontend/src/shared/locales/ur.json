@@ -106,6 +106,10 @@
       "message": "ہم {{schoolName}} کے قریب ایک کاروبار کی یہاں مفت تشہیر کرکے مدد کرنا چاہتے ہیں۔",
       "cta": "فارم جمع کریں"
     },
+    "examSeason": {
+      "message": "{{schoolName}} کے طلبہ، امتحانات کے لیے نیک تمنائیں! 🍀",
+      "cta": "تناؤ کم کرنے والے ایونٹس دیکھیں"
+    },
     "localUniversity": "آپ کی یونیورسٹی",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> پاپ اپ: {{when}}، {{venue}}۔ کوڈ {{code}} استعمال کرنے پر {{discount}} رعایت۔",

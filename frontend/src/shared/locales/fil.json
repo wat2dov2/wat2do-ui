@@ -106,6 +106,10 @@
       "message": "Gusto naming suportahan ang isang negosyo malapit sa {{schoolName}} sa pamamagitan ng libreng pag-advertise rito.",
       "cta": "Magsumite ng form"
     },
+    "examSeason": {
+      "message": "Good luck sa exams, {{schoolName}}! 🍀",
+      "cta": "Tingnan ang mga kaganapang pampawala ng stress"
+    },
     "localUniversity": "iyong unibersidad",
     "partnerEvent": {
       "message": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}, sa {{venue}}. {{discount}} diskwento gamit ang code na {{code}}.",

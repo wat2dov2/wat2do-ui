@@ -5,7 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Trans, useTranslation } from "react-i18next";
 
 import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
+import { EXAM_DESTRESS_SEASON } from "@/features/events/lib/examSeasonBanner";
 import type { PartnerEventLink } from "@/features/events/lib/partnerEventBanner";
+import { EMPTY_FILTER_STATE } from "@/features/search/api/filterService";
+import { useSearchStore } from "@/features/search/store/search.store";
 import { ROUTES } from "@/shared/constants/routes";
 import { Link } from "@/shared/ui/link";
 import { formatOccurrence, type Occurrence } from "@/shared/utils/date";
@@ -13,7 +16,10 @@ import { formatOccurrence, type Occurrence } from "@/shared/utils/date";
 /** The strip shows on the browse pages only, never over a detail page, a form or a chromeless flow. */
 const BANNER_ROUTES = new Set<string>([ROUTES.EVENTS, ROUTES.CLUBS, ROUTES.POSITIONS]);
 
-/** What the strip says: the site-wide announcement, or a partner business's next event at this school. */
+/**
+ * What the strip says: the site-wide announcement, a partner business's next
+ * event at this school, or good luck to the school's students on their exams.
+ */
 export type SiteBannerContent =
   | {
       kind: "announcement";
@@ -33,6 +39,10 @@ export type SiteBannerContent =
       timeZone: string;
       /** What the partner's name and the call to action open. */
       linksTo: PartnerEventLink["kind"];
+    }
+  | {
+      kind: "examSeason";
+      schoolName: string;
     };
 
 interface SiteBannerStripProps {
@@ -59,6 +69,12 @@ function useStripCopy(
         schoolName: content.schoolName?.trim() || t("siteBanner.localUniversity"),
       }),
       ctaLabel: t(content.ctaLabelTranslationKey),
+    };
+  }
+  if (content.kind === "examSeason") {
+    return {
+      message: t("siteBanner.examSeason.message", { schoolName: content.schoolName }),
+      ctaLabel: t("siteBanner.examSeason.cta"),
     };
   }
   const values = {
@@ -89,15 +105,26 @@ function useStripCopy(
   };
 }
 
+/**
+ * Opens the events page on its exam de-stress events alone, as the landing
+ * page's Free food chip does with its filter. The events page drops the filter
+ * again while the school has no such event to come, leaving its full list.
+ */
+function showExamDestressEvents() {
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, campusSeasonIds: [EXAM_DESTRESS_SEASON] });
+}
+
 interface StripLinkProps {
   href: string;
   /** A post on Instagram, which opens in a new tab like every link off the site. */
   offSite: boolean;
+  /** What following the link sets up on the page it opens, such as that page's filters. */
+  onClick?: () => void;
   children?: ReactNode;
 }
 
 /** One of the strip's links; a page here is warmed as soon as the visitor reaches for it. */
-function StripLink({ href, offSite, children }: StripLinkProps) {
+function StripLink({ href, offSite, onClick, children }: StripLinkProps) {
   const router = useRouter();
   const warm = () => prefetchPublicPage(router, href);
   return (
@@ -105,6 +132,7 @@ function StripLink({ href, offSite, children }: StripLinkProps) {
       variant="announcement"
       href={href}
       prefetch={false}
+      onClick={onClick}
       {...(offSite
         ? { target: "_blank", rel: "noopener noreferrer" }
         : { onPointerEnter: warm, onFocus: warm, onTouchStart: warm })}
@@ -152,7 +180,11 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
     >
       <p>
         {copy.message}{" "}
-        <StripLink href={ctaHref} offSite={offSite}>
+        <StripLink
+          href={ctaHref}
+          offSite={offSite}
+          onClick={content.kind === "examSeason" ? showExamDestressEvents : undefined}
+        >
           {copy.ctaLabel}
         </StripLink>
       </p>

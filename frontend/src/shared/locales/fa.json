@@ -106,6 +106,10 @@
       "message": "می‌خواهیم با تبلیغ رایگان در اینجا از کسب‌وکاری نزدیک {{schoolName}} حمایت کنیم.",
       "cta": "ارسال فرم"
     },
+    "examSeason": {
+      "message": "دانشجویان {{schoolName}}، در امتحانات موفق باشید! 🍀",
+      "cta": "مشاهده رویدادهای کاهش استرس"
+    },
     "localUniversity": "دانشگاه شما",
     "partnerEvent": {
       "message": "فروشگاه موقت <partnerLink>{{partner}}</partnerLink>: {{when}}، {{venue}}. {{discount}} تخفیف با کد {{code}}.",

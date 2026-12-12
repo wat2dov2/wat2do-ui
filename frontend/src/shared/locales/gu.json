@@ -106,6 +106,10 @@
       "message": "અમે {{schoolName}} નજીક એક વ્યવસાયની અહીં મફતમાં જાહેરાત કરીને મદદ કરવા માગીએ છીએ.",
       "cta": "ફોર્મ મોકલો"
     },
+    "examSeason": {
+      "message": "{{schoolName}} ના વિદ્યાર્થીઓ, પરીક્ષા માટે શુભેચ્છાઓ! 🍀",
+      "cta": "તણાવ ઘટાડતી ઇવેન્ટ જુઓ"
+    },
     "localUniversity": "તમારી યુનિવર્સિટી",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> પૉપ-અપ: {{when}}, {{venue}}. કોડ {{code}} વાપરીને {{discount}} ડિસ્કાઉન્ટ.",

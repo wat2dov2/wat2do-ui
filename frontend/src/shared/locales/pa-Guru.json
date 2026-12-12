@@ -106,6 +106,10 @@
       "message": "ਅਸੀਂ {{schoolName}} ਨੇੜੇ ਕਿਸੇ ਕਾਰੋਬਾਰ ਦੀ ਇੱਥੇ ਮੁਫ਼ਤ ਮਸ਼ਹੂਰੀ ਕਰਕੇ ਮਦਦ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹਾਂ।",
       "cta": "ਫਾਰਮ ਜਮ੍ਹਾਂ ਕਰੋ"
     },
+    "examSeason": {
+      "message": "{{schoolName}} ਦੇ ਵਿਦਿਆਰਥੀਓ, ਪ੍ਰੀਖਿਆਵਾਂ ਲਈ ਸ਼ੁੱਭਕਾਮਨਾਵਾਂ! 🍀",
+      "cta": "ਤਣਾਅ ਘਟਾਉਣ ਵਾਲੇ ਇਵੈਂਟ ਦੇਖੋ"
+    },
     "localUniversity": "ਤੁਹਾਡੀ ਯੂਨੀਵਰਸਿਟੀ",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> ਪੌਪ-ਅੱਪ: {{when}}, {{venue}}। ਕੋਡ {{code}} ਨਾਲ {{discount}} ਛੋਟ।",

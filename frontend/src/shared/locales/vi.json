@@ -103,6 +103,10 @@
       "message": "Chúng tôi muốn hỗ trợ một doanh nghiệp gần {{schoolName}} bằng cách quảng bá miễn phí tại đây.",
       "cta": "Gửi biểu mẫu"
     },
+    "examSeason": {
+      "message": "Chúc các bạn {{schoolName}} thi thật tốt! 🍀",
+      "cta": "Xem sự kiện giảm căng thẳng"
+    },
     "localUniversity": "trường đại học của bạn",
     "partnerEvent": {
       "message": "Pop-up của <partnerLink>{{partner}}</partnerLink>: {{when}}, tại {{venue}}. Giảm {{discount}} với mã {{code}}.",

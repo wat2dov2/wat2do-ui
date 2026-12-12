@@ -109,6 +109,10 @@
       "message": "Vogliamo sostenere un’attività vicino a {{schoolName}} pubblicizzandola qui gratuitamente.",
       "cta": "Compila un modulo"
     },
+    "examSeason": {
+      "message": "In bocca al lupo per gli esami, {{schoolName}}! 🍀",
+      "cta": "Vedi gli eventi per staccare la spina"
+    },
     "localUniversity": "la tua università",
     "partnerEvent": {
       "message": "Pop-up di <partnerLink>{{partner}}</partnerLink>: {{when}}, presso {{venue}}. {{discount}} di sconto con il codice {{code}}.",

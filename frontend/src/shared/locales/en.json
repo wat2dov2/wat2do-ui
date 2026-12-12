@@ -103,6 +103,10 @@
       "message": "We want to support a business near {{schoolName}} by advertising it here for free.",
       "cta": "Submit a form"
     },
+    "examSeason": {
+      "message": "Good luck on exams, {{schoolName}}! 🍀",
+      "cta": "See de-stress events"
+    },
     "localUniversity": "your university",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}} at {{venue}}. {{discount}} off with code {{code}}.",
