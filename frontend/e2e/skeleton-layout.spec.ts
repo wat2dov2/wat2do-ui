@@ -4,6 +4,7 @@ import { writeFile } from "node:fs/promises";
 import {
   ADMIN, EVENTS, EXECUTIVE, Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, settle, type Gates,
 } from "./campus-fixture";
+import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
 /*
  * Loading states must hold the exact layout of what replaces them.
@@ -164,21 +165,6 @@ async function holdCompleteEventFeed(page: Page, gate: Gate) {
   return { requested };
 }
 
-/**
- * The events page opens on its map; the list's own cases pick the grid, as a
- * reader does. Returns when the grid has settled, so shifts from the switch
- * itself (the reader's own input) are left out of what follows. `onCards`
- * runs as the first card shows, before the cards settle.
- */
-async function showGrid(page: Page, onCards = () => {}): Promise<number> {
-  await page.getByRole("combobox", { name: "Event view" }).click();
-  await page.getByRole("option", { name: "Grid", exact: true }).click();
-  await page.locator("main [data-event-card]").first().waitFor();
-  onCards();
-  await settle(page);
-  return page.evaluate(() => performance.now());
-}
-
 /** The map, or its notice when the browser cannot draw it, once it has replaced its loading placeholder. */
 const MAP_SHOWN = "main [data-slot=event-view-surface]:not([role=status]), main [data-slot=empty-state]";
 
@@ -270,7 +256,7 @@ interface RouteSurface {
   name: string;
   /** The page the reader starts on. */
   from: string;
-  /** The link they follow there; the map's list and its links are for screen readers, so present but unseen. */
+  /** The link they follow there. */
   link: string;
   /** Which API requests hold back the content (server and browser) once they follow it. */
   held: (path: string, url: URL) => boolean;
@@ -278,17 +264,15 @@ interface RouteSurface {
   loading: string;
   /** Present once the real content has replaced it. */
   loaded: string;
-  /** What the reader does on the first page before the link shows. */
-  prepare?: (page: Page) => Promise<unknown>;
 }
 
 const ROUTE_SURFACES: RouteSurface[] = [
   { name: "events-list", from: "/clubs", link: "a[href='/events']", held: path => path === "/events", loading: "[data-slot=discovery-loading]", loaded: "[data-event-card]" },
   { name: "clubs-list", from: "/positions", link: "a[href='/clubs']", held: path => path === "/clubs", loading: "[data-slot=discovery-loading]", loaded: "[data-club-card]" },
   { name: "positions-list", from: "/clubs", link: "a[href='/positions']", held: path => path === "/positions", loading: "[data-slot=discovery-loading]", loaded: "[data-slot=card-grid] article" },
-  { name: "event-page", from: "/events", link: "[data-slot=map-event-list] a[href='/events/1']", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
+  { name: "event-page", from: "/events", link: "main [data-event-card] a[href='/events/1']", held: path => path === "/events/1", loading: "[data-slot=event-details-loading]", loaded: "[data-slot=event-host]" },
   // Club 1, whose page the loading state is drawn for, from its event's badge on the events grid.
-  { name: "club-page", from: "/events", prepare: showGrid, link: "[data-event-card] a[data-slot=club-badge][href='/clubs/1']", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
+  { name: "club-page", from: "/events", link: "[data-event-card] a[data-slot=club-badge][href='/clubs/1']", held: path => path === "/clubs/1", loading: "[data-slot=club-details-loading]", loaded: "[data-slot=club-details]" },
 ];
 
 for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
@@ -297,15 +281,12 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
 
     for (const surface of ROUTE_SURFACES) {
       test(`${surface.name} keeps its layout when content replaces the loading state`, async ({ page, next }) => {
-        // The events page opens on the 3D campus, which a throttled CPU takes a while to draw.
-        if (surface.from === "/events" || surface.name === "events-list") test.slow();
         const gates: Gates = { data: new Gate(), late: new Gate() };
         // The page the reader starts on loads in full; only the one they open waits.
         let following = false;
         await installMocks(page, next, gates, (path, url) => following && surface.held(path, url));
         await page.addInitScript(OBSERVE_SHIFTS);
         await page.goto(`${BASE}${surface.from}`);
-        await surface.prepare?.(page);
         await page.locator(surface.link).first().waitFor({ state: "attached" });
         await settle(page);
         await throttleCpu(page);
@@ -344,30 +325,34 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator("[data-slot=club-details] [data-event-card] [data-slot=event-image-face] img").first()).toHaveAttribute("decoding", "sync");
     });
 
-    test("events map keeps its layout when the complete feed replaces the server's first screen", async ({ page, next }) => {
+    test("a kept events map keeps its layout when the complete feed replaces the first screen", async ({ page, next }) => {
       test.slow();
       const gates: Gates = { data: new Gate(), late: new Gate() };
       // The server reads the feed at once; only the browser's request for all of it waits.
       await installMocks(page, next, gates, () => false);
       const completeFeed = await holdCompleteEventFeed(page, gates.data);
+      // A reader who picked the map on an earlier visit: the page opens on it, not the grid.
+      await page.addInitScript(([key, kept]) => localStorage.setItem(key, kept), [STORAGE_KEYS.EVENT_FILTERS, JSON.stringify({ uwaterloo: { view: "map" } })] as const);
       await throttleCpu(page);
       await page.addInitScript(OBSERVE_SHIFTS);
 
       await page.goto(`${BASE}/events`, { waitUntil: "commit" });
-      // The server's first screen: the map waits for every event, and already lists its first ones as text.
+      // The first screen: the map waits for every event, and already lists its first ones as text.
       await page.locator("main [data-slot=map-event-list] li").first().waitFor({ state: "attached" });
       await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Map");
       // Streaming can leave a hidden copy of the server's placeholder in the DOM for a moment; only the shown one counts.
       await expect(page.locator("main [data-slot=event-view-surface][role=status]:visible")).toBeVisible();
       await completeFeed.requested;
+      // The server drew the default grid, hidden until the kept map replaced it; shifts count from the map's placeholder on.
+      const since = await page.evaluate(() => performance.now());
       const name = `events-map-first-screen-${viewportName}`;
-      const { cls, shifts, comparison } = await measureSwap(page, gates, MAP_SHOWN, name, viewport.height);
+      const { cls, shifts, comparison } = await measureSwap(page, gates, MAP_SHOWN, name, viewport.height, since);
       await report(name, comparison, cls, shifts);
       // Every event, once they have all arrived.
       await expect(page.locator("main [data-slot=map-event-list] li")).toHaveCount(EVENTS.length);
     });
 
-    test("events list keeps its layout when the complete feed replaces the first screen", async ({ page, next }) => {
+    test("events list keeps its layout when the complete feed replaces the server's first screen", async ({ page, next }) => {
       const gates: Gates = { data: new Gate(), late: new Gate() };
       // The server reads the feed at once; only the browser's request for all of it waits.
       await installMocks(page, next, gates, () => false);
@@ -376,11 +361,12 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await page.addInitScript(OBSERVE_SHIFTS);
 
       await page.goto(`${BASE}/events`, { waitUntil: "commit" });
+      // The server's first screen: the grid's first cards (the page opens on the grid).
+      await page.locator("main [data-event-card]").first().waitFor();
+      await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Grid");
       await completeFeed.requested;
-      // The reader picks the grid before the rest of the feed arrives.
-      const since = await showGrid(page);
       const name = `events-first-screen-${viewportName}`;
-      const { cls, shifts, comparison } = await measureSwap(page, gates, "main [data-event-card]", name, viewport.height, since);
+      const { cls, shifts, comparison } = await measureSwap(page, gates, "main [data-event-card]", name, viewport.height);
       await report(name, comparison, cls, shifts);
     });
 
@@ -392,9 +378,10 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await page.addInitScript(OBSERVE_SHIFTS);
       await page.goto(`${BASE}/events`);
       await completeFeed.requested;
-      // The events page opens on its map; the reader picks the grid.
-      await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Map");
-      const since = await showGrid(page);
+      // The events page opens on its grid.
+      await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Grid");
+      await page.locator("main [data-event-card]").first().waitFor();
+      await settle(page);
       const header = await landmarks(page, "[data-slot=page-header]");
 
       // Seven events are Varsity games, and only one of them is on the first screen.
@@ -409,7 +396,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       const waiting = compare(header, await landmarks(page, "[data-slot=page-header]"), viewport.height);
       expect(waiting.mismatched, "the header holds still while the search waits").toEqual([]);
       expect([...waiting.loadingOnly, ...waiting.loadedOnly]).toEqual([]);
-      expect((await shiftsSince(page, since)).cls, "waiting for the feed moves nothing").toBe(0);
+      expect((await shiftsSince(page)).cls, "waiting for the feed moves nothing").toBe(0);
 
       gates.data.open();
       await expect(page.locator("main [data-event-card]")).toHaveCount(7);
@@ -423,7 +410,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       const completeFeed = await failCompleteEventFeed(page);
       await page.addInitScript(OBSERVE_SHIFTS);
       await page.goto(`${BASE}/events`);
-      const since = await showGrid(page);
+      await page.locator("main [data-event-card]").first().waitFor();
       // The row still waiting for the rest of the list is where the notice will appear.
       await page.locator("[data-testid=event-list-sentinel]").scrollIntoViewIfNeeded();
       await settle(page);
@@ -437,7 +424,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator("main [data-event-card]")).toHaveCount(16);
       await settle(page);
       const name = `events-feed-failed-${viewportName}`;
-      const { cls, shifts } = await shiftsSince(page, since);
+      const { cls, shifts } = await shiftsSince(page);
       await report(name, compare(waiting, await landmarks(page), viewport.height), cls, shifts);
 
       // The header still works: a search waits in its loading state, under the same notice.
@@ -493,11 +480,16 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
         await route.continue();
         lateCode.pending -= 1;
       });
+      // The page asks for its complete feed once it has hydrated.
+      const hydrated = page.waitForRequest(request => new URL(request.url()).pathname === "/api/discovery");
       await page.goto(`${BASE}/events`);
-      // The events page opens on its map; the reader picks the grid, which unmounts the map before the club page's code is held.
-      // The code is held from the first card on, since the badge's prefetch asks for it while the cards settle (12-09 and
-      // 12-10 flakes: it had landed before the click, so none arrived late).
-      await showGrid(page, () => { slowCode = true; });
+      // The events page opens on its grid, whose first cards come with the server's HTML. The code is held from the
+      // hydrated page on, since the badge's prefetch can ask for it while the cards settle (12-09 and 12-10 flakes: it
+      // had landed before the click, so none arrived late).
+      await hydrated;
+      slowCode = true;
+      await page.locator("main [data-event-card]").first().waitFor();
+      await settle(page);
 
       // What the page under the top bar shows, each time it changes, frame by frame.
       await page.evaluate(() => {
@@ -534,7 +526,8 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       const completeFeed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/discovery");
       await page.goto(`${BASE}/events`);
       await completeFeed;
-      await showGrid(page);
+      await page.locator("main [data-event-card]").first().waitFor();
+      await settle(page);
 
       const openedAt = await page.evaluate(() => {
         // Cards open on mouse down with a mouse and on click with touch; send both, untrusted, like a script would.
