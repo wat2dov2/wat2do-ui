@@ -49,6 +49,7 @@ const DEFAULT_PROFILE: UserProfile = {
   payoutEmail: null,
   promoterTosAcceptedAt: null,
   promoterTosVersion: null,
+  sideBySideMap: false,
 };
 
 export interface AppearanceSettingsDraft {

@@ -170,6 +170,7 @@
       "clusterNear_other": "{{location}} அருகே {{count}} நிகழ்வுகள்",
       "campusWorld": "வளாகத்தின் 3D வரைபடம்",
       "mapCredit": "© OpenStreetMap பங்களிப்பாளர்கள்",
+      "notOnCampusMap": "வளாக வரைபடத்தில் இல்லை",
       "placeEvents": "{{count}} நிகழ்வு",
       "placeEvents_one": "{{count}} நிகழ்வு",
       "placeEvents_other": "{{count}} நிகழ்வுகள்",

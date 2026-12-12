@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -32,6 +32,10 @@ interface EventDetailsModalProps {
   navigationEvents?: readonly Event[] | null;
   /** When true, the More events section is hidden (e.g. in admin panel). */
   hideSimilarEvents?: boolean;
+  /** The drawer leaves the window's end half clear on wide screens, for what stands beside the page (its campus map). */
+  beside?: boolean;
+  /** Told the event the drawer shows (its arrows and More events change it), and null once it closes. */
+  onShownEventChange?: (event: Event | null) => void;
 }
 
 export function EventDetailsModal({
@@ -41,6 +45,8 @@ export function EventDetailsModal({
   allEvents,
   navigationEvents: row = null,
   hideSimilarEvents = false,
+  beside = false,
+  onShownEventChange,
 }: EventDetailsModalProps) {
   const { t } = useTranslation();
   const [overrideEvent, setOverrideEvent] = useState<Event | null>(null);
@@ -78,6 +84,10 @@ export function EventDetailsModal({
   }
   const showSkeleton =
     drawerOpen && displayedEvent == null && !isFetchError && isFetchingEvent;
+  const shownEvent = drawerOpen ? displayedEvent : null;
+  useEffect(() => {
+    onShownEventChange?.(shownEvent);
+  }, [onShownEventChange, shownEvent]);
 
   const handleSimilarEventClick = useCallback((clickedEvent: Event) => {
     setOverrideEvent(clickedEvent);
@@ -102,7 +112,7 @@ export function EventDetailsModal({
 
   return (
     <Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
-      <DrawerContent size="detail">
+      <DrawerContent size="detail" beside={beside}>
         <div
           ref={contentRef}
           className="flex min-h-0 flex-1 flex-col"

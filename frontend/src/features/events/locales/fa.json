@@ -170,6 +170,7 @@
       "clusterNear_other": "{{count}} رویداد نزدیک {{location}}",
       "campusWorld": "نقشه سه‌بعدی پردیس",
       "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
+      "notOnCampusMap": "روی نقشه پردیس نیست",
       "placeEvents": "{{count}} رویداد",
       "placeEvents_one": "{{count}} رویداد",
       "placeEvents_other": "{{count}} رویداد",

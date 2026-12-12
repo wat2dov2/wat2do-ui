@@ -7594,7 +7594,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "$ref": "#/components/schemas/MeResponse"
                 }
               }
             }
@@ -13702,6 +13702,26 @@
           "added_at"
         ],
         "title": "LatestAddedItem"
+      },
+      "MeResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/UserResponse"
+          },
+          {
+            "type": "object",
+            "required": [
+              "side_by_side_map"
+            ],
+            "properties": {
+              "side_by_side_map": {
+                "type": "boolean",
+                "description": "Whether the events page shows this account its grid beside the 3D\ncampus map: admins and the accounts the API's settings list, while it\nis tried out."
+              }
+            }
+          }
+        ],
+        "description": "The signed-in account, with what it alone sees."
       },
       "MemberOrInvitation": {
         "oneOf": [

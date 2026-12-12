@@ -162,6 +162,7 @@
       "clusterNear_other": "{{location}} 附近有 {{count}} 个活动",
       "campusWorld": "3D 校园地图",
       "mapCredit": "© OpenStreetMap 贡献者",
+      "notOnCampusMap": "不在校园地图上",
       "placeEvents": "{{count}} 个活动",
       "placeEvents_other": "{{count}} 个活动",
       "sheetHandle": "显示更多或更少活动"

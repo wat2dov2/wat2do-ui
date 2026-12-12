@@ -170,6 +170,7 @@
       "clusterNear_other": "{{location}} के पास {{count}} कार्यक्रम",
       "campusWorld": "कैंपस का 3D मानचित्र",
       "mapCredit": "© OpenStreetMap योगदानकर्ता",
+      "notOnCampusMap": "कैंपस के मानचित्र पर नहीं",
       "placeEvents": "{{count}} इवेंट",
       "placeEvents_one": "{{count}} इवेंट",
       "placeEvents_other": "{{count}} इवेंट",

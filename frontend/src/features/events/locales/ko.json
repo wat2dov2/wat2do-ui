@@ -162,6 +162,7 @@
       "clusterNear_other": "{{location}} 근처 이벤트 {{count}}개",
       "campusWorld": "3D 캠퍼스 지도",
       "mapCredit": "© OpenStreetMap 기여자",
+      "notOnCampusMap": "캠퍼스 지도에 없음",
       "placeEvents": "이벤트 {{count}}개",
       "placeEvents_other": "이벤트 {{count}}개",
       "sheetHandle": "이벤트 더 보기 또는 줄이기"

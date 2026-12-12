@@ -170,6 +170,7 @@
       "clusterNear_other": "{{location}} નજીક {{count}} ઇવેન્ટ",
       "campusWorld": "કેમ્પસનો 3D નકશો",
       "mapCredit": "© OpenStreetMap યોગદાનકર્તાઓ",
+      "notOnCampusMap": "કેમ્પસના નકશા પર નથી",
       "placeEvents": "{{count}} ઇવેન્ટ",
       "placeEvents_one": "{{count}} ઇવેન્ટ",
       "placeEvents_other": "{{count}} ઇવેન્ટ્સ",

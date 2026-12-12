@@ -170,6 +170,7 @@
       "clusterNear_other": "{{count}} kaganapan malapit sa {{location}}",
       "campusWorld": "3D na mapa ng campus",
       "mapCredit": "© mga contributor ng OpenStreetMap",
+      "notOnCampusMap": "Wala sa mapa ng campus",
       "placeEvents": "{{count}} event",
       "placeEvents_one": "{{count}} event",
       "placeEvents_other": "{{count}} na event",

@@ -21,7 +21,7 @@ import {
 } from "@/features/auth/api/userRepository";
 import type {
   ApiTokenResponse,
-  ApiUserResponse,
+  ApiMeResponse,
   ApiClubResponse,
 } from "@/shared/generated";
 
@@ -206,7 +206,7 @@ export async function fetchProfileAPI(): Promise<UserProfile | null> {
     // Fetch profile and club ownership in parallel.
     // Club fetch failures degrade gracefully to hasClub=false.
     const [data, clubs] = await Promise.all([
-      api.get<ApiUserResponse>("/users/me"),
+      api.get<ApiMeResponse>("/users/me"),
       api.get<ApiClubResponse[]>("/clubs/mine").catch((err) => {
         console.error("Failed to fetch user clubs, defaulting hasClub to false:", err);
         return [] as ApiClubResponse[];
@@ -241,6 +241,7 @@ export async function fetchProfileAPI(): Promise<UserProfile | null> {
       payoutEmail: data.payout_email ?? null,
       promoterTosAcceptedAt: data.promoter_tos_accepted_at ?? null,
       promoterTosVersion: data.promoter_tos_version ?? null,
+      sideBySideMap: data.side_by_side_map,
     };
     saveUserProfile(profile);
     if (data.email) saveUserEmail(data.email);

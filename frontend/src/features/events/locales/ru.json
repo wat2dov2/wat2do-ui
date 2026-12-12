@@ -186,6 +186,7 @@
       "clusterNear_other": "{{count}} события рядом с {{location}}",
       "campusWorld": "3D-карта кампуса",
       "mapCredit": "© участники OpenStreetMap",
+      "notOnCampusMap": "Нет на карте кампуса",
       "placeEvents": "{{count}} событие",
       "placeEvents_one": "{{count}} событие",
       "placeEvents_few": "{{count}} события",

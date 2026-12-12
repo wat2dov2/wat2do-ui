@@ -26,6 +26,8 @@ interface UseSearchOptions {
   goingCounts: Readonly<Record<string, { going_count: number }>> | null;
   school: string;
   currentTimeMs: number | null;
+  /** Also list what every filter but the location keeps (`anyLocationEvents`). */
+  withAnyLocation?: boolean;
 }
 
 export function useSearch({
@@ -35,6 +37,7 @@ export function useSearch({
   goingCounts,
   school,
   currentTimeMs,
+  withAnyLocation = false,
 }: UseSearchOptions) {
   const { getSchoolTimezone, schoolBySlug } = useSchoolDirectory();
   const { t, i18n } = useTranslation();
@@ -63,39 +66,34 @@ export function useSearch({
     }
   }, [varsityGames, filterState.sportsGame, setSportsGame]);
 
-  const filteredEvents = useMemo(() => {
-    const filtered = filterEvents(events, {
-      searchQuery: filterState.searchQuery,
-      goingFilter: filterState.goingFilter,
-      hasFoodFilter: filterState.hasFoodFilter,
-      employersOnCampus: filterState.employersOnCampus,
-      freeFoodOnCampus: filterState.freeFoodOnCampus,
-      competitions: filterState.competitions,
-      featured: filterState.featured,
-      sportsGame: varsityGames.selected,
-      recurring: filterState.recurring,
-      campusSeasonIds: campusSeasons.selectedIds,
-      campusSeasonOptions: campusSeasons.options,
-      selectedDays: filterState.selectedDays,
-      minPrice: filterState.minPrice,
-      maxPrice: filterState.maxPrice,
-      minGoing: filterState.minGoing,
-      selectedLocations: filterState.selectedLocations,
-      selectedFoods: filterState.selectedFoods,
-      selectedCategories: filterState.selectedCategories,
-      registration: filterState.registration,
-      goingEventIds,
-      selectedClubs: filterState.selectedClubs,
-      addedSince: filterState.addedSince,
-      dateFilter: filterState.dateFilter,
-      customDate: filterState.customDate,
-      startFrom: filterState.startFrom,
-      startNowMs: currentTimeMs,
-    }, getSchoolTimezone, goingCounts ?? {});
-    return sortEvents(filtered, { sortBy: filterState.sortBy, sortOrder: filterState.sortOrder });
-  }, [
-    events,
-    getSchoolTimezone,
+  const searchFilters = useMemo(() => ({
+    searchQuery: filterState.searchQuery,
+    goingFilter: filterState.goingFilter,
+    hasFoodFilter: filterState.hasFoodFilter,
+    employersOnCampus: filterState.employersOnCampus,
+    freeFoodOnCampus: filterState.freeFoodOnCampus,
+    competitions: filterState.competitions,
+    featured: filterState.featured,
+    sportsGame: varsityGames.selected,
+    recurring: filterState.recurring,
+    campusSeasonIds: campusSeasons.selectedIds,
+    campusSeasonOptions: campusSeasons.options,
+    selectedDays: filterState.selectedDays,
+    minPrice: filterState.minPrice,
+    maxPrice: filterState.maxPrice,
+    minGoing: filterState.minGoing,
+    selectedLocations: filterState.selectedLocations,
+    selectedFoods: filterState.selectedFoods,
+    selectedCategories: filterState.selectedCategories,
+    registration: filterState.registration,
+    goingEventIds,
+    selectedClubs: filterState.selectedClubs,
+    addedSince: filterState.addedSince,
+    dateFilter: filterState.dateFilter,
+    customDate: filterState.customDate,
+    startFrom: filterState.startFrom,
+    startNowMs: currentTimeMs,
+  }), [
     filterState.searchQuery,
     filterState.hasFoodFilter,
     filterState.employersOnCampus,
@@ -110,15 +108,12 @@ export function useSearch({
     filterState.minPrice,
     filterState.maxPrice,
     filterState.minGoing,
-    goingCounts,
     filterState.selectedLocations,
     filterState.selectedFoods,
     filterState.selectedCategories,
     filterState.registration,
     filterState.goingFilter,
     goingEventIds,
-    filterState.sortBy,
-    filterState.sortOrder,
     filterState.selectedClubs,
     filterState.addedSince,
     filterState.dateFilter,
@@ -126,6 +121,18 @@ export function useSearch({
     filterState.startFrom,
     currentTimeMs,
   ]);
+
+  const filteredEvents = useMemo(
+    () => sortEvents(filterEvents(events, searchFilters, getSchoolTimezone, goingCounts ?? {}), { sortBy: filterState.sortBy, sortOrder: filterState.sortOrder }),
+    [events, searchFilters, getSchoolTimezone, goingCounts, filterState.sortBy, filterState.sortOrder],
+  );
+
+  // Every filter but the location: the places a map beside the list offers to pick (null unless asked for).
+  const anyLocationEvents = useMemo(() => {
+    if (!withAnyLocation) return null;
+    if (searchFilters.selectedLocations.length === 0) return filteredEvents;
+    return filterEvents(events, { ...searchFilters, selectedLocations: [] }, getSchoolTimezone, goingCounts ?? {});
+  }, [withAnyLocation, events, searchFilters, getSchoolTimezone, goingCounts, filteredEvents]);
 
   const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, campusSeasonIds: campusSeasons.selectedIds });
 
@@ -167,6 +174,7 @@ export function useSearch({
     locationOptions,
     dayOptions,
     filteredEvents,
+    anyLocationEvents,
     filterCount,
     startNowMs: currentTimeMs,
   };

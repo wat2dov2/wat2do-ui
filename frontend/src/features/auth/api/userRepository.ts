@@ -56,6 +56,8 @@ export interface UserProfile {
   promoterTosAcceptedAt: string | null;
   /** Accepted promoter Terms version. */
   promoterTosVersion: string | null;
+  /** The events page shows this account its grid beside the 3D campus map (`/users/me` `side_by_side_map`). */
+  sideBySideMap: boolean;
 }
 
 // ── In-memory caches ────────────────────────────────────────────────

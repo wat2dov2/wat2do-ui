@@ -327,12 +327,18 @@ body:has([data-slot="site-banner"]) [data-slot="top-nav"] {
 }
 
 body:has([data-slot="site-banner"]) .main-content-grid {
-  margin-top: calc(3rem + var(--site-banner-height));
+  margin-top: var(--page-scroller-top);
 }
 
 :root {
   /* Reserve room before hydration; the strip measures wrapped/localized copy. */
   --site-banner-height: 6rem;
+  /* Where the page's scroller starts down the window: under the navigation, and the strip when it shows. */
+  --page-scroller-top: 3rem;
+}
+
+body:has([data-slot="site-banner"]) {
+  --page-scroller-top: calc(3rem + var(--site-banner-height));
 }
 
 @media (min-width: 640px) {

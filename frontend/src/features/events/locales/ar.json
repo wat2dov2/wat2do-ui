@@ -202,6 +202,7 @@
       "clusterNear_other": "{{count}} فعالية قرب {{location}}",
       "campusWorld": "خريطة الحرم الجامعي ثلاثية الأبعاد",
       "mapCredit": "© المساهمون في OpenStreetMap",
+      "notOnCampusMap": "ليست على خريطة الحرم الجامعي",
       "placeEvents": "{{count}} فعالية",
       "placeEvents_zero": "{{count}} فعالية",
       "placeEvents_one": "{{count}} فعالية",

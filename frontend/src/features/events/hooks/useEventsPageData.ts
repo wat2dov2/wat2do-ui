@@ -37,6 +37,8 @@ interface UseEventsPageDataOptions {
   /** The server's first screen of the feed, or null when it could not read the feed. */
   firstScreen: EventFeedFirstScreen | null;
   initialSchool: string;
+  /** Also list what every filter but the location keeps (`mapEvents`), for the campus map beside the list. */
+  withMap?: boolean;
 }
 
 /** What the page lists for the reader's query. */
@@ -60,6 +62,7 @@ export interface EventListing {
 export function useEventsPageData({
   firstScreen: serverFirstScreen,
   initialSchool,
+  withMap = false,
 }: UseEventsPageDataOptions) {
   const schoolFilter = resolveSchool(initialSchool);
   // The search and filters the reader left on this school's page come back before it paints.
@@ -151,6 +154,7 @@ export function useEventsPageData({
     // Until the browser clock starts, the time the data was cut decides which
     // calendar chips show, so the server's filter row already has them.
     currentTimeMs: listTimeMs ?? (feed ? feed.generated_at : firstScreen?.listedAtMs) ?? null,
+    withAnyLocation: withMap,
   });
 
   const orderedEvents = useMemo(
@@ -205,6 +209,11 @@ export function useEventsPageData({
     highlights,
     /** Every event the page holds, past events the start filter reached included. */
     allEvents: listedEvents,
+    /**
+     * What every filter but the location keeps, for the campus map beside the list (`withMap`), which names
+     * each of their buildings, picked or not; null without it, and while the list waits for the complete feed.
+     */
+    mapEvents: listing?.complete ? filters.anyLocationEvents : null,
   };
 }
 

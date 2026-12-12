@@ -209,18 +209,35 @@ pub async fn get_user_by_email(
     .await?)
 }
 
+/// The signed-in account, with what it alone sees.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct MeResponse {
+    #[serde(flatten)]
+    pub user: UserResponse,
+    /// Whether the events page shows this account its grid beside the 3D
+    /// campus map: admins and the accounts the API's settings list, while it
+    /// is tried out.
+    pub side_by_side_map: bool,
+}
+
+/// While the side-by-side events map is tried out, only admins and the
+/// accounts `SIDE_BY_SIDE_MAP_USER_IDS` lists see it (Tony, 2026-12-11).
+fn sees_side_by_side_map(user: &UserResponse, listed: &[Uuid]) -> bool {
+    user.role == ROLE_ADMIN || listed.contains(&user.id)
+}
+
 #[utoipa::path(
     get,
     path = "/users/me",
     tag = "users",
     operation_id = "get_me_users_me_get",
     summary = "Get Me",
-    responses((status = 200, description = "Successful Response", body = UserResponse))
+    responses((status = 200, description = "Successful Response", body = MeResponse))
 )]
 pub async fn get_me(
     State(state): State<AppState>,
     CurrentUser(auth_user): CurrentUser,
-) -> Result<Json<UserResponse>, ApiError> {
+) -> Result<Json<MeResponse>, ApiError> {
     let sql = user_query("u.auth_id = $1 LIMIT 1");
     let user = read_with_retry(|| {
         sqlx::query_as::<_, UserResponse>(&sql)
@@ -228,7 +245,12 @@ pub async fn get_me(
             .fetch_optional(&state.db)
     })
     .await?;
-    Ok(Json(get_or_404(user, USER_PROFILE_NOT_FOUND)?))
+    let user = get_or_404(user, USER_PROFILE_NOT_FOUND)?;
+    let side_by_side_map = sees_side_by_side_map(&user, &state.settings.side_by_side_map_user_ids);
+    Ok(Json(MeResponse {
+        user,
+        side_by_side_map,
+    }))
 }
 
 /// A validated `UserUpdate`; each field is `Missing` unless sent.
@@ -895,6 +917,40 @@ pub struct PromoterEnrollmentUpdate {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn admins_and_listed_accounts_see_the_side_by_side_map() {
+        let user = |role: &str, id: Uuid| UserResponse {
+            email: "reader@example.com".to_owned(),
+            full_name: None,
+            avatar_url: None,
+            id,
+            faculty: None,
+            school: None,
+            interests: None,
+            is_first_year: false,
+            role: role.to_owned(),
+            payout_email: None,
+            promoter_tos_accepted_at: None,
+            promoter_tos_version: None,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        };
+        let listed = Uuid::from_u128(1);
+        let other = Uuid::from_u128(2);
+        assert!(sees_side_by_side_map(&user(ROLE_ADMIN, other), &[]));
+        assert!(sees_side_by_side_map(&user("user", listed), &[listed]));
+        assert!(!sees_side_by_side_map(&user("user", other), &[listed]));
+        assert!(!sees_side_by_side_map(&user("user", other), &[]));
+        // The flag rides along with the account's own fields.
+        let me = serde_json::to_value(MeResponse {
+            user: user("user", listed),
+            side_by_side_map: true,
+        })
+        .unwrap();
+        assert_eq!(me["side_by_side_map"], json!(true));
+        assert_eq!(me["role"], json!("user"));
+    }
 
     #[test]
     fn identicons_match_python() {

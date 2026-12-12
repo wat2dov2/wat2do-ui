@@ -30,7 +30,8 @@ interface EventsPageHeaderProps {
   filters: ReturnType<typeof useSearch>;
   school: string;
   view: EventBrowseView;
-  onViewChange: (view: EventBrowseView) => void;
+  /** Absent while the page shows one view only (the grid beside its campus map), which has no view picker. */
+  onViewChange?: (view: EventBrowseView) => void;
   /** Null while the feed loads. */
   count: number | null;
   /** When the school's feed was read; null in the route's loading state. */
@@ -97,7 +98,7 @@ export function EventsPageHeader({
         onSearchClear={() => filters.setSearchQuery("")}
       />
       <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
-        <EventViewSelect value={view} onChange={onViewChange} />
+        {onViewChange ? <EventViewSelect value={view} onChange={onViewChange} /> : null}
         {quickFilters.map(config => {
           switch (config.id) {
             case "new":

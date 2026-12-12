@@ -88,11 +88,25 @@ export interface LocationOption {
   searchText: string;
 }
 
-/** The location filter's key for an event's place: its building's at a school with a building table, else its text's. */
-function eventLocationKeys(event: Event): string[] {
+/** An event's place as the location filter reads it: its text, and the building it names at a school with a building table. */
+function eventPlace(event: Event): { label: string; building: CampusBuilding | null } {
   const label = event.location?.replace(/\s+/g, " ").trim() ?? "";
-  const building = label ? buildingResolver(event.school)?.resolve(label) : null;
-  return building ? [buildingLocationValue(building.id), locationKey(label)] : [locationKey(label)];
+  return { label, building: label ? buildingResolver(event.school)?.resolve(label) ?? null : null };
+}
+
+/**
+ * Whether an event is at one of the chosen places (their `locationChoiceKey`s):
+ * its building's, at a school with a building table, or its text's.
+ */
+export function isAtChosenLocation(event: Event, chosenKeys: ReadonlySet<string>): boolean {
+  const { label, building } = eventPlace(event);
+  return (building !== null && chosenKeys.has(buildingLocationValue(building.id))) || chosenKeys.has(locationKey(label));
+}
+
+/** What choosing an event's place keeps in the location filter: its building's value, else its text; null when it has no place. */
+export function eventLocationValue(event: Event): string | null {
+  const { label, building } = eventPlace(event);
+  return building ? buildingLocationValue(building.id) : label || null;
 }
 
 /**
@@ -399,7 +413,7 @@ export function filterEvents(
     if (price < minPrice || price > maxPrice) return false;
 
     // Any of the chosen places.
-    if (locationKeys.size > 0 && !eventLocationKeys(event).some(key => locationKeys.has(key))) return false;
+    if (locationKeys.size > 0 && !isAtChosenLocation(event, locationKeys)) return false;
 
     if (foods.length > 0) {
       const availableFoods = food.map((item) => item.toLocaleLowerCase());
