@@ -105,9 +105,9 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
 /**
  * A building's name over the map. Pressing it picks the building at once, so the press never reaches the
  * map to pan it; a key press on a focused name clicks it. Memoised: a filter change redraws only the
- * names whose count changed. A `callout` stands over the name (the open event, on the map beside the list).
+ * names whose count changed.
  */
-export const CampusPin = memo(function CampusPin({ place, count, onPick, callout }: { place: CampusPlace; count: number; onPick: (placeId: string) => void; callout?: ReactNode }) {
+export const CampusPin = memo(function CampusPin({ place, count, onPick }: { place: CampusPlace; count: number; onPick: (placeId: string) => void }) {
   const { t } = useTranslation();
   return <Button activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={place.id} hidden aria-label={t("events.views.clusterAt", { count, location: place.name })}
     onPointerDown={event => {
@@ -115,7 +115,6 @@ export const CampusPin = memo(function CampusPin({ place, count, onPick, callout
       if (event.button === 0) onPick(place.id);
     }}
     onClick={event => { if (event.detail === 0) onPick(place.id); }}>
-    {callout}
     <span data-detail="near">{`${place.title} (${count})`}</span>
     <span data-detail="far">{`${place.short} (${count})`}</span>
   </Button>;

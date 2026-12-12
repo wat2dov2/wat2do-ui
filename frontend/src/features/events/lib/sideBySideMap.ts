@@ -55,8 +55,8 @@ export function chosenMapPlaces(selected: readonly string[], byPlace: ReadonlyMa
 }
 
 /**
- * What the map shows of the event open in the drawer: its place, flown to with
- * a callout, or that it is not on the map (online, off campus, no place yet).
+ * What the map shows of the event open in the drawer: its place, flown to,
+ * or that it is not on the map (online, off campus, no place yet).
  */
 export function mapFocus(event: Event | null, placeOf: ((event: Event) => string | null) | null): { event: Event; placeId: string | null } | null {
   if (!event || !placeOf) return null;
