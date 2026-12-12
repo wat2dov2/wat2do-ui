@@ -270,6 +270,11 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
             "Instagram rendered no profile ({page_title})"
         )));
     };
+    // Since 2026-12-11 the login wall carries profile tags of its own (og:title
+    // "Login • Instagram"), so a page whose profile is the login page is still a wall.
+    if is_login_title(&title) {
+        return Err(FetchBlocked(format!("Instagram rendered its login wall ({title})")));
+    }
     let name = title
         .strip_suffix(TITLE_SUFFIX)
         .unwrap_or(&title)
@@ -286,6 +291,14 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
             .map(|picture| picture.trim().to_owned())
             .filter(|picture| !picture.is_empty() && !picture.contains(DEFAULT_PICTURE)),
     })
+}
+
+/// Whether a page or profile title is Instagram's login page ("Login • Instagram").
+fn is_login_title(title: &str) -> bool {
+    title
+        .trim()
+        .strip_suffix("Instagram")
+        .is_some_and(|rest| rest.trim_end().trim_end_matches('•').trim() == "Login")
 }
 
 /// The fullest embedded copy of this post; the page also embeds other posts.
@@ -567,5 +580,19 @@ mod tests {
             Profile::default()
         );
         assert!(rendered_profile("<title>Login • Instagram</title>", "club").is_err());
+        // The wall as Lightpanda rendered it on 2026-12-11: profile tags naming the login page.
+        let wall = r#"<title>Login • Instagram</title><meta property="og:title" content="Login • Instagram" />"#;
+        assert!(rendered_profile(wall, "club").is_err());
+        assert!(rendered_profile(wall, "instagram").is_err());
+        // A club whose own name starts with Login is still a profile.
+        assert_eq!(
+            rendered_profile(
+                r#"<meta property="og:title" content="Login Club (@loginclub) • Instagram photos and videos" />"#,
+                "loginclub"
+            )
+            .unwrap()
+            .name,
+            Some("Login Club".into())
+        );
     }
 }
