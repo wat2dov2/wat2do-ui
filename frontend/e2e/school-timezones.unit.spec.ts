@@ -12,6 +12,7 @@ import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE } from "../src/features/search/api/filterService";
 import { formatRelativeTime, formatRelativeTimeCompact } from "../src/shared/utils/relativeTime";
 import { promotedOccurrence } from "../src/features/admin/lib/instagramCarousel";
+import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 
 test("future and invalid catalog arrivals never display just now", () => {
   const originalNow = Date.now;
@@ -178,9 +179,13 @@ test("carousel slides print the date the carousel promotes, never a passed one",
   // next one in the window, however the dates are stored.
   expect(start(dated([hours(-24), hours(-21)], [hours(2), null], [hours(72), null]))).toBe(hours(72));
   expect(start(dated([hours(72), null], [hours(-24), null]))).toBe(hours(72));
+  // Weeks away still counts (Tony, 2026-12-12: ElleHacks and a 3v3 tournament
+  // announced in December), ahead of a date inside the lead time.
+  expect(start(dated([hours(2), null], [hours(24 * 55), null]))).toBe(hours(24 * 55));
   // None in the window: the next to start; only one under way: that one.
   expect(start(dated([hours(-24), null], [hours(2), null]))).toBe(hours(2));
-  expect(start(dated([hours(-24), null], [hours(24 * 30), null]))).toBe(hours(24 * 30));
+  const beyond = hours(24 * (instagramPublishing.maximum_lead_days + 9));
+  expect(start(dated([hours(-24), null], [beyond, null]))).toBe(beyond);
   expect(start(dated([hours(-2), hours(1)]))).toBe(hours(-2));
   expect(start(dated([hours(-48), hours(-47)]))).toBeUndefined();
 });
