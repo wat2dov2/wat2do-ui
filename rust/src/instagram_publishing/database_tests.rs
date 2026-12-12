@@ -1640,7 +1640,10 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
         &[generating],
     )
     .await;
-    // A week counts from the curation for a draft never posted, from the post for one posted.
+    // A week counts from the first draft that picked the event, posted or not (Tony,
+    // 2026-12-12): a pick carried into today's draft, or posted a day ago from a draft
+    // curated eight days ago, is no longer featured.
+    let carried = new("Karaoke night").await;
     let old = batch(
         &db,
         school,
@@ -1659,13 +1662,33 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
         &[posted_late],
     )
     .await;
+    // The carried pick: first curated eight days ago (below), still in today's draft.
+    let carried_first = batch(
+        &db,
+        school,
+        &slug,
+        unique_day(),
+        "ready_for_review",
+        &[carried],
+    )
+    .await;
+    batch(
+        &db,
+        school,
+        &slug,
+        unique_day(),
+        "ready_for_review",
+        &[carried],
+    )
+    .await;
     sqlx::query(
         "UPDATE public.instagram_publish_batches SET created_at = now() - interval '8 days', \
              published_at = CASE WHEN id = $2 THEN now() - interval '1 day' END \
-         WHERE id = ANY(ARRAY[$1, $2])",
+         WHERE id = ANY(ARRAY[$1, $2, $3])",
     )
     .bind(old)
     .bind(late)
+    .bind(carried_first)
     .execute(&db)
     .await
     .unwrap();
@@ -1680,10 +1703,11 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
                 generating,
                 stale,
                 posted_late,
+                carried,
                 never_picked
             ]
         )
         .await,
-        [kept, failed, posted_late]
+        [kept, failed]
     );
 }

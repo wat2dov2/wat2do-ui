@@ -282,9 +282,12 @@ pub(crate) use showable_poster;
 /// Nor is a recurring event with more than two dates (a weekly
 /// practice would otherwise stay featured all term; Tony 2026-11-28), nor one
 /// read from a video or whose poster shows no event details ([`showable_poster`]).
-/// Featuring lasts [`featured_for`]: from the carousel's post, or from its draft's
-/// curation when it never posted, or from the claimed club's listing, so an
-/// event with dates weeks apart is not featured all term (Tony, 2026-12-01).
+/// Featuring lasts [`featured_for`] from the first time the event was picked (the
+/// earliest curated or posted draft holding it), or from the claimed club's listing,
+/// so an event with dates weeks apart is not featured all term (Tony, 2026-12-01),
+/// and a pick carried into each morning's new draft, or posted days after it was
+/// curated, does not start a new week (Tony, 2026-12-12: "featured events only stay
+/// featured up to 7 days").
 macro_rules! featured_events {
     ($ids:literal) => {
         concat!(
@@ -295,7 +298,11 @@ macro_rules! featured_events {
             $ids,
             ") AND (i.published_at IS NOT NULL OR ",
             $crate::api::events::store::curated_batch!("b"),
-            ") AND coalesce(i.published_at, b.published_at, b.created_at) >= now() - ",
+            ") AND (SELECT min(fb.created_at) FROM public.instagram_publish_items fi ",
+            "JOIN public.instagram_publish_batches fb ON fb.id = fi.batch_id ",
+            "WHERE fi.event_id = i.event_id AND (fi.published_at IS NOT NULL OR ",
+            $crate::api::events::store::curated_batch!("fb"),
+            ")) >= now() - ",
             $crate::api::events::store::featured_for!(),
             " AND ",
             $crate::api::events::store::promotable_event!("fe"),
@@ -334,9 +341,9 @@ macro_rules! curated_batch {
 }
 pub(crate) use curated_batch;
 
-/// How long an event stays featured (an SQL interval) once it is: a week after its
-/// carousel posted (or its draft was curated, if it never posted), or after a
-/// claimed club listed it.
+/// How long an event stays featured (an SQL interval) once it is: a week after the
+/// first draft that picked it was curated (whenever, or whether, it posted), or after
+/// a claimed club listed it.
 macro_rules! featured_for {
     () => {
         "interval '7 days'"
