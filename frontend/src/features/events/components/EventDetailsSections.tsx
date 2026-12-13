@@ -42,7 +42,7 @@ import { cn } from "@/shared/lib/utils";
 import { PosterTitleArt } from "@/features/events/components/PosterTitleArt";
 import { eventTitleSvg } from "@/features/events/lib/titleSvg";
 import { EventLocationMap } from "@/features/events/components/EventLocationMap";
-import { ClubBadgeLink } from "@/features/clubs";
+import { ClubBadgeLink, useIsCampusClub } from "@/features/clubs";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { GoingOccurrencePickerContent } from "@/features/events/components/GoingOccurrencePickerContent";
@@ -909,6 +909,7 @@ export function EventDetailsBody({
   const { getSchoolTimezone } = useSchoolDirectory();
   const titleSvg = eventTitleSvg(event);
   const layout = EVENT_DETAILS_LAYOUT[layoutName];
+  const campusOffice = useIsCampusClub(event.club_id, event.school);
   return (
     <div className={layout.grid}>
       <div
@@ -965,6 +966,7 @@ export function EventDetailsBody({
               clubLogoUrl={event.club_logo_url}
               cohosts={event.cohosts}
               verified={event.verified}
+              campusOffice={campusOffice}
               onNavigate={onClubNavigate}
             />
         </Section>

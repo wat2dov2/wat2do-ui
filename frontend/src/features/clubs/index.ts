@@ -25,6 +25,7 @@ export { normalizeClub } from "./api/clubService";
 export { useOpenClubPanel } from "./hooks/useOpenClubPanel";
 export { useSavedClubsStore } from "./store/savedClubs.store";
 export { useActiveClub, useOwnClub } from "./hooks/useActiveClub";
+export { useCampusClubIds, useIsCampusClub } from "./hooks/useCampusClubs";
 
 // The club panel's school site
 export { CLUB_PANEL_CLUB_PARAM, clubPanelUrlElsewhere, makeActiveClub } from "./lib/clubPanelSite";

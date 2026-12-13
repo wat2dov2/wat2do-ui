@@ -569,6 +569,31 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
+test("Clubs only leaves the campus's events out, and only a reader trying campus events out has the chip", () => {
+  const hosted = [
+    { ...events[0], id: 301, club_id: 7 },
+    { ...events[0], id: 302, club_id: 8 },
+    { ...events[0], id: 303, club_id: null },
+  ] as Event[];
+  const ids = (filters: { clubsOnly: boolean; campusClubIds: ReadonlySet<number> | null }) => filterEvents(hosted, {
+    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], ...filters,
+  }, () => "America/Toronto").map(event => event.id);
+  const campus = new Set([7]);
+  expect(ids({ clubsOnly: true, campusClubIds: campus })).toEqual([302, 303]);
+  expect(ids({ clubsOnly: false, campusClubIds: campus })).toEqual([301, 302, 303]);
+  // Every other reader sees every club as a club, so the filter keeps everything.
+  expect(ids({ clubsOnly: true, campusClubIds: null })).toEqual([301, 302, 303]);
+  expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).not.toContain("clubsOnly");
+  expect(getEventQuickFilters({ clubsOnlyAvailable: true }).map(filter => filter.id).slice(0, 3)).toEqual(["date", "location", "clubsOnly"]);
+  // Kept per school like the other quick filters.
+  expect(normalizeFilterState({ clubsOnly: true }).clubsOnly).toBe(true);
+  expect(normalizeFilterState({}).clubsOnly).toBe(false);
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, clubsOnly: true });
+  expect(storeStatesToFilterState(useSearchStore.getState()).clubsOnly).toBe(true);
+  expect(getFilterCounts(useSearchStore.getState())).toBe(1);
+  expect(eventFiltersChanged(useSearchStore.getState())).toBe(true);
+});
+
 test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New and the rest, with More filters last", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
     "date",

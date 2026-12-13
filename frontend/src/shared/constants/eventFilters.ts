@@ -37,6 +37,8 @@ const eventQuickFilters = [
   // sits at the far right end of the row, after the category chips (the header renders it last).
   { id: "date", labelKey: "events.dateFilter.any" },
   { id: "location", labelKey: "filters.allLocations" },
+  // Only for readers trying campus events out (Tony, 2026-12-12: right after the places).
+  { id: "clubsOnly", labelKey: "filters.clubsOnly", value: "clubsOnly", action: "setClubsOnly" },
   { id: "going", labelKey: "filters.going", value: "goingFilter", action: "setGoingFilter", requiresProfile: true },
   // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first among the
   // chips; they share their labels and fields with the events page's rows.
@@ -59,9 +61,11 @@ const eventQuickFilters = [
 export function getEventQuickFilters({
   profileCompleted = false,
   sportsGameAvailable = false,
-}: { profileCompleted?: boolean; sportsGameAvailable?: boolean } = {}) {
+  clubsOnlyAvailable = false,
+}: { profileCompleted?: boolean; sportsGameAvailable?: boolean; clubsOnlyAvailable?: boolean } = {}) {
   return eventQuickFilters.filter(config =>
     (!("requiresProfile" in config) || profileCompleted) &&
-    (config.id !== "sportsGame" || sportsGameAvailable),
+    (config.id !== "sportsGame" || sportsGameAvailable) &&
+    (config.id !== "clubsOnly" || clubsOnlyAvailable),
   );
 }

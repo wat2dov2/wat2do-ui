@@ -1,5 +1,6 @@
 import { drawnTitleSvg } from "@/features/events/lib/titleSvg";
 import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
+import { isCampusClub } from "@/features/clubs/lib/campusClubs";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence, hasActiveEventOccurrence } from "@/shared/utils/date";
@@ -130,4 +131,14 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number): E
     competition: topicRow(TOPIC_ROWS.competition),
     food: topicRow(TOPIC_ROWS.food),
   };
+}
+
+/**
+ * `highlights` for a reader trying campus events out (`campusClubIds`,
+ * `useCampusClubIds`): the featured row stays student-led, so the campus's
+ * events leave it (Tony, 2026-12-12). Every other reader (null) gets them as cut.
+ */
+export function withoutCampusFeatured(highlights: EventHighlights, campusClubIds: ReadonlySet<number> | null): EventHighlights {
+  if (campusClubIds === null) return highlights;
+  return { ...highlights, featured: highlights.featured.filter(event => !isCampusClub(event.club_id, campusClubIds)) };
 }

@@ -86,6 +86,7 @@ export type ApiClubExistsResponse = components["schemas"]["ClubExistsResponse"];
 export type ApiAdminClubResponse = components["schemas"]["AdminClubResponse"];
 export type ApiClubClaimLinkResponse = components["schemas"]["ClubClaimLinkResponse"];
 export type ApiPaginatedClubsResponse = components["schemas"]["PaginatedResponse_ClubResponse_"];
+export type ApiCampusClubs = components["schemas"]["CampusClubs"];
 export type ApiPaginatedAdminClubsResponse =
   components["schemas"]["PaginatedResponse_AdminClubResponse_"];
 

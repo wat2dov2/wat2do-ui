@@ -2,10 +2,12 @@
 //! and the management team (`routers/clubs.py`, `services/club_service.py`,
 //! `services/admin_query.py`).
 //!
-//! `members`, `invitations`, `claims` and `counts` hold the team routes, and
-//! `removal` an admin's removal of a club added by mistake; this module holds
+//! `members`, `invitations`, `claims` and `counts` hold the team routes,
+//! `removal` an admin's removal of a club added by mistake, and `campus` the
+//! clubs the campus runs, for the accounts trying campus events out; this module holds
 //! the club itself and the reads they share.
 
+pub mod campus;
 pub mod claim_links;
 pub mod claims;
 pub mod counts;

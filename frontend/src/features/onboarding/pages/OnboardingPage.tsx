@@ -77,6 +77,7 @@ export function OnboardingPage() {
         promoterTosAcceptedAt: currentProfile?.promoterTosAcceptedAt ?? null,
         promoterTosVersion: currentProfile?.promoterTosVersion ?? null,
         sideBySideMap: currentProfile?.sideBySideMap ?? false,
+        campusEvents: currentProfile?.campusEvents ?? false,
       };
 
       // Persist to localStorage before navigate so `useAuthState` sees

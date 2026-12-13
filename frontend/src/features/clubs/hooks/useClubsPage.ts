@@ -13,6 +13,8 @@ import { clubDirectoryQueryOptions } from "@/features/clubs/api/clubs.api";
 import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
+import { useCampusClubIds } from "@/features/clubs/hooks/useCampusClubs";
+import { isCampusClub } from "@/features/clubs/lib/campusClubs";
 
 interface UseClubsPageOptions {
   initialDirectory: PaginatedClubsResponse | null;
@@ -43,14 +45,20 @@ export function useClubsPage({
     ...clubDirectoryQueryOptions(resolvedSchoolFilter),
     ...discoverySnapshotSeed(initialDirectory),
   });
-  const clubs = useMemo(() => sortClubsByEvents(filterClubs(query.data?.items ?? [], {
+  // The directory lists student clubs and governments; a reader trying campus events out finds the campus's pages through its events.
+  const campusClubIds = useCampusClubIds(resolvedSchoolFilter);
+  const listedClubs = useMemo(
+    () => (query.data?.items ?? []).filter((club) => activeTab !== "all" || !isCampusClub(club.id, campusClubIds)),
+    [query.data, activeTab, campusClubIds],
+  );
+  const clubs = useMemo(() => sortClubsByEvents(filterClubs(listedClubs, {
     search: submittedSearch,
     categories: selectedCategories,
     minEvents,
     addedSince,
     ids: activeTab === "all" ? undefined : !isAuthenticated ? []
       : activeTab === "followed" ? savedClubIds : claimedClubIds,
-  })), [query.data, submittedSearch, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
+  })), [listedClubs, submittedSearch, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
 
   useDiscoveryQueryTracking({
     school: resolvedSchoolFilter,

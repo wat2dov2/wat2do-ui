@@ -75,6 +75,7 @@ export function useFilterState() {
       featured: s.featured,
       sportsGame: s.sportsGame,
       recurring: s.recurring,
+      clubsOnly: s.clubsOnly,
       campusSeasonIds: s.campusSeasonIds,
       selectedClubs: s.selectedClubs,
       goingFilter: s.goingFilter,
@@ -159,6 +160,10 @@ export function useFilterState() {
     (value: boolean) => updateFilterState({ recurring: value }),
     [updateFilterState],
   );
+  const setClubsOnly = useCallback(
+    (value: boolean) => updateFilterState({ clubsOnly: value }),
+    [updateFilterState],
+  );
   const setCampusSeasonIds = useCallback(
     (value: string[], source?: FilterUpdateSource) => updateFilterState({ campusSeasonIds: value }, source),
     [updateFilterState],
@@ -212,6 +217,7 @@ export function useFilterState() {
     setFeatured,
     setSportsGame,
     setRecurring,
+    setClubsOnly,
     setCampusSeasonIds,
     toggleCampusSeason,
     setGoingFilter,

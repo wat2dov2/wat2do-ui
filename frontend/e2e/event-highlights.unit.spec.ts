@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
-import { buildEventHighlights } from "../src/features/events/lib/eventHighlights";
+import { buildEventHighlights, withoutCampusFeatured } from "../src/features/events/lib/eventHighlights";
 import { controlBox } from "../src/shared/config/controlBox";
 import { isNetworkingEvent } from "../src/shared/utils/event";
 
@@ -172,4 +172,17 @@ test("the new row leaves out what the featured row already shows", () => {
 test("the highlights are plain data, so the server can hand them to the page", () => {
   const highlights = buildEventHighlights([event(1, 2, { featured: true }), event(2, 3, { category: "Business" })], NOW_MS);
   expect(JSON.parse(JSON.stringify(highlights))).toEqual(highlights);
+});
+
+test("a reader trying campus events out gets the featured row without the campus's events, and everyone else gets it as cut", () => {
+  const highlights = buildEventHighlights([
+    event(1, 3, { featured: true }),
+    event(2, 4, { featured: true, sports_game: true }),
+    event(3, 5, { featured: true }),
+  ], NOW_MS);
+  expect(highlights.featured.map(item => item.id)).toEqual([1, 2, 3]);
+  expect(withoutCampusFeatured(highlights, null)).toBe(highlights);
+  const preview = withoutCampusFeatured(highlights, new Set([2]));
+  expect(preview.featured.map(item => item.id)).toEqual([1, 3]);
+  expect(preview.fresh).toBe(highlights.fresh);
 });

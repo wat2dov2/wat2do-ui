@@ -1010,6 +1010,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/clubs/campus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campus Clubs
+         * @description The school's clubs its campus runs, for the accounts trying campus events out; 404 for every other account.
+         */
+        get: operations["list_campus_clubs_clubs_campus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clubs/claims": {
         parameters: {
             query?: never;
@@ -2565,6 +2585,11 @@ export interface components {
             token: string;
             /** Feed Url */
             feed_url: string;
+        };
+        /** @description The clubs a school's campus runs. */
+        CampusClubs: {
+            /** @description The school's approved clubs whose organizer is the campus, by id. */
+            club_ids: number[];
         };
         /** @description `CampusCoverageCell`: one rounded map cell, with no poster or owner id. */
         CampusCoverageCell: {
@@ -4144,6 +4169,12 @@ export interface components {
              *     tried out.
              */
             side_by_side_map: boolean;
+            /**
+             * @description Whether the site shows this account which clubs the campus runs
+             *     (`GET /clubs/campus`): only the accounts the API's settings list,
+             *     while campus events are tried out.
+             */
+            campus_events: boolean;
         };
         /** @description `Union[ClubMemberResponse, ClubInvitationResponse]`. */
         MemberOrInvitation: components["schemas"]["ClubMemberResponse"] | components["schemas"]["ClubInvitationResponse"];
@@ -7677,6 +7708,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClubResponse"][];
+                };
+            };
+        };
+    };
+    list_campus_clubs_clubs_campus_get: {
+        parameters: {
+            query: {
+                school: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampusClubs"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

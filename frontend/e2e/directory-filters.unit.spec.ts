@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
+import { isCampusClub } from "../src/features/clubs/lib/campusClubs";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
@@ -110,8 +111,9 @@ test("signing out starts a directory's search and filters over", () => {
   expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { kind: "all" } });
 });
 
-test("coming back to the clubs directory keeps its search, categories, minimum and scope", () => {
-  const page = loadPageHook<typeof import("../src/features/clubs/hooks/useClubsPage").useClubsPage>(
+/** The clubs directory's hook, for a reader who sees the clubs `campusClubIds` names as the campus's (null: every club is a club). */
+function loadClubsPage(campusClubIds: ReadonlySet<number> | null = null) {
+  return loadPageHook<typeof import("../src/features/clubs/hooks/useClubsPage").useClubsPage>(
     "../src/features/clubs/hooks/useClubsPage.ts", "useClubsPage", {
       "@/shared/hooks/useAppConstants": { useAppConstants: () => ({ club_categories: ["Social", "Technology"] }) },
       "@/features/clubs/store/savedClubs.store": { useSavedClubsStore: (select: (s: unknown) => unknown) => select({ savedClubIds: [1, 3], hasLoaded: true }) },
@@ -120,8 +122,14 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
       "@tanstack/react-query": { useQuery: () => ({ data: { items: clubs }, isLoading: false, isLoadingError: false }) },
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
       "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
+      "@/features/clubs/hooks/useCampusClubs": { useCampusClubIds: () => campusClubIds },
+      "@/features/clubs/lib/campusClubs": { isCampusClub },
     },
   );
+}
+
+test("coming back to the clubs directory keeps its search, categories, minimum and scope", () => {
+  const page = loadClubsPage();
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };
 
   page.mount();
@@ -149,6 +157,20 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
   directory.setActiveTab("all");
   page.mount();
   expect(page.render(options).clubs.map(club => club.id)).toEqual([1, 2, 3]);
+});
+
+test("a reader trying campus events out finds only student clubs and governments in the directory, and still their followed campus pages", () => {
+  useClubFiltersStore.getState().resetFilters();
+  const page = loadClubsPage(new Set([2, 3]));
+  const options = { initialDirectory: null, initialSchool: "uwaterloo" };
+  page.mount();
+  let directory = page.render(options);
+  expect(directory.clubs.map(club => club.id)).toEqual([1]);
+  expect(directory.totalItems).toBe(1);
+  directory.setActiveTab("followed");
+  directory = page.render(options);
+  expect(directory.clubs.map(club => club.id)).toEqual([1, 3]);
+  directory.setActiveTab("all");
 });
 
 test("coming back to the positions directory keeps its search and role type, never the open position", () => {

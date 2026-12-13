@@ -50,6 +50,7 @@ const DEFAULT_PROFILE: UserProfile = {
   promoterTosAcceptedAt: null,
   promoterTosVersion: null,
   sideBySideMap: false,
+  campusEvents: false,
 };
 
 export interface AppearanceSettingsDraft {

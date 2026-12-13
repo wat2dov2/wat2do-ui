@@ -28,6 +28,12 @@ export interface FilterState {
   featured: boolean;
   sportsGame: boolean;
   recurring: boolean;
+  /**
+   * Leave out the events the campus runs (`clubs.organizer_kind` campus).
+   * Only readers trying campus events out see the chip; for anyone else it
+   * keeps nothing out.
+   */
+  clubsOnly: boolean;
   campusSeasonIds: string[];
   going: boolean;
   sortBy: string;
