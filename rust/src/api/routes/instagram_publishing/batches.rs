@@ -441,30 +441,21 @@ pub(crate) async fn recent_event_ids_at(
     Ok(ids.into_iter().collect())
 }
 
-/// The hours before `window_end` whose new events the cover's big number
-/// counts. The cover keeps its look from before 2026-12-04 whatever the
-/// window (Tony, 2026-12-05: "the cover shouldn't change at all"); the outro
-/// still lists the whole window.
-const COVER_COUNT_HOURS: i64 = 24;
-
-/// `_summarize_recent_events`: the cover's event count, and for a batch not
-/// yet posted the window's upcoming events without a slide (the outro).
+/// `_summarize_recent_events`: the cover's event count (the window's new
+/// events), and for a batch not yet posted the window's upcoming events
+/// without a slide (the outro).
 async fn summarize_recent(
     db: &PgPool,
     row: &BatchRow,
     items: &[ItemRow],
 ) -> Result<(i64, Vec<Event>), ApiError> {
     let recent = recent_event_ids(db, row).await?;
-    let counted = recent_event_ids_at(
-        db,
-        i64::from(row.school_id),
-        &row.batch_kind,
-        row.window_end - Duration::hours(COVER_COUNT_HOURS),
-        row.window_end,
-    )
-    .await?;
     let carousel: HashSet<i64> = items.iter().filter_map(ItemRow::event_id).collect();
-    let new_event_count = counted.len().max(carousel.len()) as i64;
+    // The cover's big number counts the whole window, every new event since the
+    // school's last post, as the caption's "New events added since" line does
+    // (Tony, 2026-12-12: "since our posts now cover events since the last post
+    // date, it should reflect that"; until then it counted the last 24 hours).
+    let new_event_count = recent.len().max(carousel.len()) as i64;
     if !(is_editable(&row.status) || row.status == STATUS_PUBLISHING) {
         return Ok((new_event_count, Vec::new()));
     }

@@ -115,6 +115,51 @@ fn slide_ids(batch: &batches::Batch) -> Vec<i32> {
         .collect()
 }
 
+/// The cover's big number counts every event added since the school's last
+/// post, the batch's whole window, not only its last day (Tony, 2026-12-12).
+#[tokio::test]
+async fn the_cover_counts_every_event_added_since_the_last_post() {
+    let Some(db) = database() else { return };
+    let school = uwaterloo(&db).await;
+    // A three-day window in a past no other test writes to.
+    let offset = (Uuid::new_v4().as_u128() % 200_000) as i64;
+    let start = NaiveDate::from_ymd_opt(1000, 1, 1)
+        .unwrap()
+        .and_hms_opt(0, 0, 0)
+        .unwrap()
+        .and_utc()
+        + chrono::Duration::days(offset);
+    let end = start + chrono::Duration::days(3);
+    for (title, added) in [
+        ("First Day Social", start + chrono::Duration::hours(12)),
+        ("Last Day Social", end - chrono::Duration::hours(12)),
+        ("After The Post", end + chrono::Duration::hours(1)),
+    ] {
+        let id = event(&db, school, title, 5).await;
+        sqlx::query("UPDATE public.events SET added_at = $1 WHERE id = $2")
+            .bind(added)
+            .bind(id as i32)
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+    let id: Uuid = sqlx::query_scalar(
+        "INSERT INTO public.instagram_publish_batches \
+             (account_key, school_id, local_date, window_start, window_end, status) \
+         VALUES ('uwaterloo', $1, $2, $3, $4, 'published') RETURNING id",
+    )
+    .bind(school)
+    .bind(unique_day())
+    .bind(start)
+    .bind(end)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let batch = batches::get_batch(&db, id).await.unwrap();
+    // Both events of the window, the first day's included; not the one after it.
+    assert_eq!(batch.new_event_count, 2);
+}
+
 #[tokio::test]
 async fn a_draft_is_read_saved_and_claimed_as_python_did() {
     let Some(db) = database() else { return };
