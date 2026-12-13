@@ -784,3 +784,85 @@ async fn a_finished_carousel_edit_drops_the_slide_and_keeps_the_new_caption() {
             .unwrap();
     assert_eq!((status.as_str(), item), ("done", None));
 }
+
+#[tokio::test]
+async fn only_listed_accounts_learn_which_clubs_the_campus_runs() {
+    let Some(db) = database() else { return };
+    let (listed, _, listed_token) = user(&db, "user").await;
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let setting = format!(r#"["{listed}"]"#);
+    let settings: &'static Settings = Box::leak(Box::new(test_settings(&[(
+        "CAMPUS_EVENTS_USER_IDS",
+        &setting,
+    )])));
+    let state = AppState::new(settings, db.clone(), None).unwrap();
+    let (varsity, _) = club(&db, "Varsity team").await;
+    let (union, _) = club(&db, "Students' union").await;
+    let (student, _) = club(&db, "Student club").await;
+    for (id, kind) in [(varsity, "campus"), (union, "student_gov")] {
+        sqlx::query("UPDATE public.clubs SET organizer_kind = $2 WHERE id = $1")
+            .bind(id)
+            .bind(kind)
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+
+    // The listed account learns the campus's clubs, and is told it previews them.
+    let (status, campus) = get(
+        &state,
+        "/clubs/campus?school=UWaterloo",
+        Some(&listed_token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{campus}");
+    let ids: Vec<i64> = serde_json::from_value(campus["club_ids"].clone()).unwrap();
+    assert!(ids.contains(&i64::from(varsity)), "{campus}");
+    assert!(
+        !ids.contains(&i64::from(union)) && !ids.contains(&i64::from(student)),
+        "{campus}"
+    );
+    let (_, me) = get(&state, "/users/me", Some(&listed_token)).await;
+    assert_eq!(me["campus_events"], true, "{me}");
+
+    // Any other account, an admin included, is answered as if the route did not exist.
+    let (status, body) = get(&state, "/clubs/campus?school=uwaterloo", Some(&admin_token)).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body, json!({"detail": "Not Found"}));
+    let (_, me) = get(&state, "/users/me", Some(&admin_token)).await;
+    assert_eq!(me["campus_events"], false, "{me}");
+
+    // An admin's claims list embeds the club as stored, its kind left out.
+    sqlx::query(
+        "INSERT INTO public.club_claims (club_id, user_id, executive_role) VALUES ($1, $2, 'Coach')",
+    )
+    .bind(varsity)
+    .bind(listed)
+    .execute(&db)
+    .await
+    .unwrap();
+    let (status, claims) = get(&state, "/clubs/claims?page_size=100", Some(&admin_token)).await;
+    assert_eq!(status, StatusCode::OK, "{claims}");
+    let claim = claims["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|claim| claim["club_id"] == varsity)
+        .unwrap_or_else(|| panic!("{claims}"));
+    assert_eq!(claim["clubs"]["id"], varsity, "{claim}");
+    assert!(claim["clubs"].get("organizer_kind").is_none(), "{claim}");
+
+    // Public reads never tell a club's kind.
+    for token in [None, Some(listed_token.as_str())] {
+        let (_, page) = get(&state, &format!("/clubs/{varsity}"), token).await;
+        assert!(page.get("organizer_kind").is_none(), "{page}");
+        let (_, page) = get(
+            &state,
+            &format!("/clubs/?school=uwaterloo&ids={varsity}"),
+            token,
+        )
+        .await;
+        assert_eq!(page["items"][0]["id"], varsity, "{page}");
+        assert!(page["items"][0].get("organizer_kind").is_none(), "{page}");
+    }
+}

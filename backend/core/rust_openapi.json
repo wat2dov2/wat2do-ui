@@ -3539,6 +3539,50 @@
         }
       }
     },
+    "/clubs/campus": {
+      "get": {
+        "tags": [
+          "clubs"
+        ],
+        "summary": "List Campus Clubs",
+        "description": "The school's clubs its campus runs, for the accounts trying campus events out; 404 for every other account.",
+        "operationId": "list_campus_clubs_clubs_campus_get",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusClubs"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/clubs/claims": {
       "get": {
         "tags": [
@@ -9131,6 +9175,23 @@
         "title": "CalendarTokenResponse",
         "description": "Returned by GET /calendar/token and POST /calendar/token/regenerate."
       },
+      "CampusClubs": {
+        "type": "object",
+        "description": "The clubs a school's campus runs.",
+        "required": [
+          "club_ids"
+        ],
+        "properties": {
+          "club_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The school's approved clubs whose organizer is the campus, by id."
+          }
+        }
+      },
       "CampusCoverageCell": {
         "type": "object",
         "description": "`CampusCoverageCell`: one rounded map cell, with no poster or owner id.",
@@ -13706,12 +13767,17 @@
           {
             "type": "object",
             "required": [
-              "side_by_side_map"
+              "side_by_side_map",
+              "campus_events"
             ],
             "properties": {
               "side_by_side_map": {
                 "type": "boolean",
                 "description": "Whether the events page shows this account its grid beside the 3D\ncampus map: only the accounts the API's settings list, while it is\ntried out."
+              },
+              "campus_events": {
+                "type": "boolean",
+                "description": "Whether the site shows this account which clubs the campus runs\n(`GET /clubs/campus`): only the accounts the API's settings list,\nwhile campus events are tried out."
               }
             }
           }

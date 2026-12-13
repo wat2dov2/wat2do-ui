@@ -5,6 +5,7 @@
 
 import type { Club } from "@/shared/types";
 import type {
+  ApiCampusClubs,
   ApiClubClaimLinkResponse,
   ApiClubExistsResponse,
   ApiClubResponse,
@@ -31,6 +32,20 @@ export function clubDirectoryQueryOptions(school: string | null | undefined) {
 export type PaginatedClubsResponse = Omit<ApiPaginatedClubsResponse, "items"> & DiscoverySnapshotMetadata & {
   items: Club[];
 };
+
+/**
+ * The clubs `school`'s campus runs, by id. The API tells only the accounts
+ * trying campus events out (`/users/me` `campus_events`), so only they ask.
+ */
+export function campusClubsQueryOptions(school: string, userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.clubs.campus(school, userId),
+    queryFn: async (): Promise<ReadonlySet<number>> => {
+      const { club_ids } = await api.get<ApiCampusClubs>(`/clubs/campus?school=${encodeURIComponent(school)}`);
+      return new Set(club_ids);
+    },
+  });
+}
 
 export async function getMyClubs(): Promise<Club[]> {
   const rawOrgs = await api.get<ApiClubResponse[]>("/clubs/mine");

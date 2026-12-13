@@ -18,13 +18,15 @@ import { isClaimRequested } from "@/features/clubs/lib/claimClub";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
+import { CampusOfficeBadge } from "@/features/clubs/components/CampusOfficeBadge";
+import { useIsCampusClub } from "@/features/clubs/hooks/useCampusClubs";
 import { ClubEventsGrid } from "@/features/events/components/ClubEventsGrid";
 import { ClubPositionsGrid } from "@/features/positions/components/ClubPositionsGrid";
 import { getClubById } from "@/features/clubs/api/clubs.api";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
 import { QP } from "@/shared/constants/queryParams";
 import { ROUTES } from "@/shared/constants/routes";
-import { Container, PageHeader, Stack } from "@/shared/layout";
+import { Container, PageHeader, Section, Stack } from "@/shared/layout";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { usePageBack } from "@/shared/hooks/usePageBack";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
@@ -80,10 +82,12 @@ function ClubDetailsContent({
   const isSaved = !preview && savedClubIds.includes(club.id);
   // Whoever created or claimed a club joins its team, and the API lets its team manage it.
   const managesClub = !preview && clubs.some((managedClub) => managedClub.id === club.id);
+  // A page the campus runs is a simpler campus office page: no claim, team or positions, only what is to come.
+  const campusOffice = useIsCampusClub(club.id, club.school);
   const clubPageHref = sanitizeHref(club.club_page);
   const discordHref = sanitizeHref(club.discord ?? "");
   // A claim link (`?claim=1`, offered after sending an event for this club) opens the claim form.
-  const claimRequested = !preview && !managesClub && isClaimRequested(searchParams);
+  const claimRequested = !preview && !managesClub && !campusOffice && isClaimRequested(searchParams);
   const closeClaimModal = () => {
     setShowClaimModal(false);
     if (!claimRequested) return;
@@ -113,6 +117,7 @@ function ClubDetailsContent({
                   {club.verified ? <ClubVerifiedCheck clubName={club.club_name} size="heading" /> : null}
                 </ClubHeaderTitle>
               }
+              badge={campusOffice ? <CampusOfficeBadge /> : undefined}
               description={schoolName}
               actionsPlacement="heading"
               actions={
@@ -124,7 +129,7 @@ function ClubDetailsContent({
                   justify="end"
                 >
                   <ClubFollowButton club={club} isSaved={isSaved} managesClub={managesClub} />
-                  {managesClub ? null : (
+                  {managesClub || campusOffice ? null : (
                     <Button
                       type="button"
                       variant="outline"
@@ -186,7 +191,11 @@ function ClubDetailsContent({
 
           <Separator />
 
-          <Tabs defaultValue={openTab}>
+          {campusOffice ? (
+            <Section variant="plain" title={t("clubs.upcomingEvents")} data-slot="club-upcoming-events">
+              <PreviewInert preview={preview}>{events}</PreviewInert>
+            </Section>
+          ) : <Tabs defaultValue={openTab}>
             <TabsList data-skeleton-key="club-tabs" aria-label={t("clubs.activityTabsLabel")}>
               <TabsTrigger value="events">{t("navigation.events")}</TabsTrigger>
               <TabsTrigger value="positions">
@@ -199,7 +208,7 @@ function ClubDetailsContent({
             <TabsContent value="positions" className="mt-6">
               <PreviewInert preview={preview}>{positions}</PreviewInert>
             </TabsContent>
-          </Tabs>
+          </Tabs>}
         </Stack>
       </Container>
 

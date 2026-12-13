@@ -76,7 +76,11 @@ export function EventsPageHeader({
   const intro = useSchoolListIntro("events", school, updatedAtMs);
   const showFilterDropdown = useUIStore((s) => s.showFilterDropdown);
   const setShowFilterDropdown = useUIStore((s) => s.setShowFilterDropdown);
-  const quickFilters = getEventQuickFilters({ profileCompleted, sportsGameAvailable: filters.sportsGameAvailable });
+  const quickFilters = getEventQuickFilters({
+    profileCompleted,
+    sportsGameAvailable: filters.sportsGameAvailable,
+    clubsOnlyAvailable: filters.campusClubIds !== null,
+  });
   const renderSeasonChip = (season: CampusSeasonFilterOption) => (
     <Button activation="click" key={season.id} variant={filters.campusSeasonIds.includes(season.id) ? "primary" : "outline"} size="sm" onClick={() => filters.toggleCampusSeason(season.id)} aria-pressed={filters.campusSeasonIds.includes(season.id)}>
       {season.label}

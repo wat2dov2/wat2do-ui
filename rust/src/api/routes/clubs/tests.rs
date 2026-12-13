@@ -74,6 +74,7 @@ async fn signed_in_routes_need_a_token() {
     // test_*_requires_auth across the ported routers.
     for (method, path) in [
         (Method::GET, "/clubs/mine"),
+        (Method::GET, "/clubs/campus?school=tmu"),
         (Method::GET, "/clubs/admin"),
         (Method::GET, "/clubs/review"),
         (Method::GET, "/clubs/claims"),

@@ -9,6 +9,7 @@ import { fetchClubEvents } from "@/features/events/api/events.api";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
+import { useIsCampusClub } from "@/features/clubs/hooks/useCampusClubs";
 import { controlBox } from "@/shared/config/controlBox";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";
@@ -27,6 +28,7 @@ interface ClubEventsGridProps {
  * no date-section headings. The backend returns one flat date-ascending list,
  * which would open the page on the host's oldest event; ordering here puts what
  * is still to come first (soonest first), then history (most recent first).
+ * A campus office's page lists only what is still to come (`useIsCampusClub`).
  */
 export function ClubEventsGrid({
   clubId,
@@ -42,6 +44,7 @@ export function ClubEventsGrid({
   });
   const { data: eventStatsData, isSuccess: eventStatsReady } = useEventStats(school);
   const currentTimeMs = useCurrentTime();
+  const upcomingOnly = useIsCampusClub(clubId, school);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
   // `initialEvents` arrives from the server already in this order, so the
@@ -51,8 +54,8 @@ export function ClubEventsGrid({
     const all = events ?? [];
     return currentTimeMs === null
       ? all
-      : orderClubEvents(all, currentTimeMs);
-  }, [currentTimeMs, events]);
+      : orderClubEvents(all, currentTimeMs, { upcomingOnly });
+  }, [currentTimeMs, events, upcomingOnly]);
   const selectedEvent = useMemo(
     () => clubEvents.find((event) => event.id === selectedEventId) ?? null,
     [clubEvents, selectedEventId],

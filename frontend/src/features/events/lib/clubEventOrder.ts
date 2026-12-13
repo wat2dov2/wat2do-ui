@@ -1,8 +1,8 @@
 import { getPrimaryOccurrence, hasActiveEventOccurrence } from "@/shared/utils/date";
 import type { Event } from "@/shared/types";
 
-/** Upcoming events first, then newest history, independent of input order. */
-export function orderClubEvents(events: Event[], nowMs: number): Event[] {
+/** Upcoming events first, then newest history (none with `upcomingOnly`), independent of input order. */
+export function orderClubEvents(events: Event[], nowMs: number, { upcomingOnly = false } = {}): Event[] {
   const upcoming: Event[] = [];
   const past: Event[] = [];
 
@@ -15,5 +15,5 @@ export function orderClubEvents(events: Event[], nowMs: number): Event[] {
     (hasActiveEventOccurrence(event, nowMs) ? upcoming : past).push(event);
   }
 
-  return [...upcoming, ...past.reverse()];
+  return upcomingOnly ? upcoming : [...upcoming, ...past.reverse()];
 }

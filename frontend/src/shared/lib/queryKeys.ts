@@ -24,6 +24,7 @@ export const queryKeys = {
     claimLink: (token: string) => [...queryKeys.clubs.all, "claim-link", token] as const,
     mine: (userId: string) => [...queryKeys.clubs.all, "mine", userId] as const,
     counts: (clubId: number) => [...queryKeys.clubs.all, "counts", clubId] as const,
+    campus: (school: string, userId: string) => [...queryKeys.clubs.all, "campus", school, userId] as const,
   },
   positions: {
     stats: (school: string) => [...queryKeys.positions.all, "stats", school] as const,

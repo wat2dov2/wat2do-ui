@@ -8,6 +8,7 @@ import { availableDays, getEventFilterCategories } from "@/shared/constants/even
 import { translateCategory } from "@/shared/utils/event";
 import type { Event } from "@/shared/types";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { useCampusClubIds } from "@/features/clubs/hooks/useCampusClubs";
 import {
   resolveCampusSeasonFilters,
   resolveVarsityGamesFilter,
@@ -44,6 +45,9 @@ export function useSearch({
   const { event_categories: eventCategories } = useAppConstants();
 
   const filterState = useFilterState();
+  // Only a reader trying campus events out can leave the campus's events out; for anyone else Clubs only keeps everything.
+  const campusClubIds = useCampusClubIds(school);
+  const clubsOnly = filterState.clubsOnly && campusClubIds !== null;
   const varsityGames = useMemo(
     () => resolveVarsityGamesFilter(availability, currentTimeMs, filterState.sportsGame),
     [availability, currentTimeMs, filterState.sportsGame],
@@ -76,6 +80,8 @@ export function useSearch({
     featured: filterState.featured,
     sportsGame: varsityGames.selected,
     recurring: filterState.recurring,
+    clubsOnly,
+    campusClubIds,
     campusSeasonIds: campusSeasons.selectedIds,
     campusSeasonOptions: campusSeasons.options,
     selectedDays: filterState.selectedDays,
@@ -102,6 +108,8 @@ export function useSearch({
     filterState.featured,
     varsityGames.selected,
     filterState.recurring,
+    clubsOnly,
+    campusClubIds,
     campusSeasons.selectedIds,
     campusSeasons.options,
     filterState.selectedDays,
@@ -134,7 +142,7 @@ export function useSearch({
     return filterEvents(events, { ...searchFilters, selectedLocations: [] }, getSchoolTimezone, goingCounts ?? {});
   }, [withAnyLocation, events, searchFilters, getSchoolTimezone, goingCounts, filteredEvents]);
 
-  const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, campusSeasonIds: campusSeasons.selectedIds });
+  const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, clubsOnly, campusSeasonIds: campusSeasons.selectedIds });
 
   // The places of the school's events still on, for the location filter.
   const locationOptions = useMemo(
@@ -168,6 +176,9 @@ export function useSearch({
     ...filterState,
     sportsGame: varsityGames.selected,
     sportsGameAvailable: varsityGames.available,
+    clubsOnly,
+    /** The school's campus clubs while the reader tries campus events out, else null (`useCampusClubIds`). */
+    campusClubIds,
     campusSeasonIds: campusSeasons.selectedIds,
     campusSeasonOptions: campusSeasons.options,
     categoryOptions,

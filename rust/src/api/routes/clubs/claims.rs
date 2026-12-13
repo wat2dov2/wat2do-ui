@@ -147,12 +147,13 @@ pub async fn list_claims(
     let filters = AdminFilters::new("claims", search, school, status);
     // The club and the claimant come embedded as stored, like `clubs(*)` and
     // `users(*)`: no owner email, event count or generated avatar, only
-    // whether the club is already claimed.
+    // whether the club is already claimed. A club's organizer kind stays out
+    // while only the campus events preview may read it (`campus.rs`).
     let sql = admin_page_sql(
         filters.resource,
         &format!(
             "SELECT entries.position, {CLAIM_COLUMNS}, \
-             (SELECT to_jsonb(c) || jsonb_build_object('school', NULLIF(s.slug, ''), \
+             (SELECT (to_jsonb(c) - 'organizer_kind') || jsonb_build_object('school', NULLIF(s.slug, ''), \
                      'verified', {CLAIMED}) \
               FROM public.clubs c LEFT JOIN public.schools s ON s.id = c.school_id \
               WHERE c.id = cc.club_id) AS clubs, \

@@ -42,6 +42,8 @@ export interface AuthState {
   role: "user" | "admin";
   /** The events page shows this account its grid beside the 3D campus map. */
   sideBySideMap: boolean;
+  /** The site shows this account which clubs the campus runs (Campus tags, Clubs only, campus office pages). */
+  campusEvents: boolean;
 }
 
 const SERVER_AUTH_STATE: AuthState = Object.freeze({
@@ -62,6 +64,7 @@ const SERVER_AUTH_STATE: AuthState = Object.freeze({
   promoterTosVersion: null,
   role: "user",
   sideBySideMap: false,
+  campusEvents: false,
 });
 
 /**
@@ -112,6 +115,7 @@ function computeSnapshot(): AuthState {
     role,
     // A profile cached before the API sent the flag has none.
     sideBySideMap: authed && profile?.sideBySideMap === true,
+    campusEvents: authed && profile?.campusEvents === true,
   });
 }
 

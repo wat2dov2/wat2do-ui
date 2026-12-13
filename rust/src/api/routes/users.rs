@@ -27,6 +27,7 @@ use crate::api::messages::{
     USER_HAS_TICKET_ORDERS, USER_NOT_FOUND, USER_PROFILE_NOT_FOUND,
 };
 use crate::api::routes::clubs::SCHOOL_NOT_REGISTERED;
+use crate::api::routes::clubs::campus::previews_campus_events;
 use crate::api::validation::{Limits, PathParams, QueryParams, Validator};
 use crate::constants::{
     MAX_AVATAR_URL_LENGTH, MAX_FACULTY_LENGTH, MAX_FULL_NAME_LENGTH, MAX_INTEREST_LENGTH,
@@ -218,6 +219,10 @@ pub struct MeResponse {
     /// campus map: only the accounts the API's settings list, while it is
     /// tried out.
     pub side_by_side_map: bool,
+    /// Whether the site shows this account which clubs the campus runs
+    /// (`GET /clubs/campus`): only the accounts the API's settings list,
+    /// while campus events are tried out.
+    pub campus_events: bool,
 }
 
 /// While the side-by-side events map is tried out, exactly the accounts
@@ -248,9 +253,11 @@ pub async fn get_me(
     .await?;
     let user = get_or_404(user, USER_PROFILE_NOT_FOUND)?;
     let side_by_side_map = sees_side_by_side_map(&user, &state.settings.side_by_side_map_user_ids);
+    let campus_events = previews_campus_events(user.id, &state.settings.campus_events_user_ids);
     Ok(Json(MeResponse {
         user,
         side_by_side_map,
+        campus_events,
     }))
 }
 
@@ -945,13 +952,15 @@ mod tests {
         assert!(!sees_side_by_side_map(&user(ROLE_ADMIN, other), &[listed]));
         assert!(!sees_side_by_side_map(&user("user", other), &[listed]));
         assert!(!sees_side_by_side_map(&user("user", other), &[]));
-        // The flag rides along with the account's own fields.
+        // The flags ride along with the account's own fields.
         let me = serde_json::to_value(MeResponse {
             user: user("user", listed),
             side_by_side_map: true,
+            campus_events: false,
         })
         .unwrap();
         assert_eq!(me["side_by_side_map"], json!(true));
+        assert_eq!(me["campus_events"], json!(false));
         assert_eq!(me["role"], json!("user"));
     }
 

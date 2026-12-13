@@ -209,6 +209,7 @@
     "anyPrice": "Любая цена",
     "clearSection": "Очистить: {{section}}",
     "allLocations": "Все места",
+    "clubsOnly": "Только организации",
     "otherPlaces": "Другие места",
     "searchLocations": "Поиск мест",
     "noLocations": "Пока нет мест",

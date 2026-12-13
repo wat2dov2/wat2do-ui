@@ -111,6 +111,13 @@ WHERE NOT EXISTS (
       AND existing.club_name = club_seed.club_name
 );
 
+-- Campus Recreation runs intramurals, so the local site has a campus
+-- organizer for the campus events preview (CAMPUS_EVENTS_USER_IDS).
+UPDATE public.clubs
+SET organizer_kind = 'campus'
+WHERE school_id = (SELECT id FROM public.schools WHERE slug = 'uwaterloo')
+  AND club_name = 'UW Intramurals';
+
 UPDATE public.events AS event
 SET
     club_id = club.id,

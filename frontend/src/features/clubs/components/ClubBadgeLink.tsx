@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import { Landmark } from "lucide-react";
 import { clubPagePath } from "@/shared/constants/routes";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { Badge } from "@/shared/ui/badge";
@@ -21,6 +22,27 @@ const CLUB_NAME_CLASS = "max-w-56 flex-1 font-bold";
 const CLUB_BADGE_CLASS = "tracking-normal flex min-w-0 max-w-full items-center gap-1";
 // Pressed like a Button: it eases down to 0.97 (scale-* sets the scale property, so that is what transitions).
 const PRESSABLE_CLUB_BADGE_CLASS = `${CLUB_BADGE_CLASS} cursor-pointer transition-[background-color,scale] hover:bg-surface-hover active:scale-[0.97]`;
+
+/** A campus organizer's picture in place of a club logo: the campus, not a club, runs it. */
+function CampusAvatar() {
+  return <AvatarStack size="sm" decorative avatars={[{ src: null }]} fallback={<Landmark aria-hidden="true" className="size-3 text-muted-foreground" />} />;
+}
+
+/**
+ * The plain tag an event the campus runs shows where its club's badge would be
+ * (Tony, 2026-12-12), for a reader trying campus events out (`useIsCampusClub`).
+ */
+export function CampusTag() {
+  const { t } = useTranslation();
+  return (
+    <Badge asChild variant="plain" size="inline" className={`${CLUB_BADGE_CLASS} text-muted-foreground`}>
+      <span data-slot="club-badge" data-organizer-kind="campus">
+        <CampusAvatar />
+        <span className="truncate">{t("clubs.campus")}</span>
+      </span>
+    </Badge>
+  );
+}
 
 /** The host badge before its event loads: the logo and a name-length line. */
 export function ClubBadgeSkeleton() {
@@ -45,6 +67,11 @@ interface ClubBadgeLinkProps {
   clubLogoUrl?: string | null;
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
+  /**
+   * The campus runs the club (`useIsCampusClub`): the campus's picture stands
+   * for its logo and "Campus office" follows its name.
+   */
+  campusOffice?: boolean;
   disabled?: boolean;
   /** Eager on the first screen, so the logos arrive with the page instead of after it. */
   logoLoading?: "eager" | "lazy";
@@ -60,6 +87,7 @@ export function ClubBadgeLink({
   cohosts = [],
   clubLogoUrl,
   verified = false,
+  campusOffice = false,
   disabled = false,
   logoLoading,
   onNavigate,
@@ -73,9 +101,10 @@ export function ClubBadgeLink({
     ...cohosts.map((club) => ({ name: club.club_name, src: club.logo_url ?? "" })),
   ];
   const content = <>
-    <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />
+    {campusOffice ? <CampusAvatar /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
+    {campusOffice ? <span className="shrink-0 font-normal text-muted-foreground">· {t("clubs.campusOffice")}</span> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}
   </>;
 

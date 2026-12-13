@@ -337,6 +337,8 @@ test("club ordering is stable after server hydration and out-of-order mutation r
   const expected = [soonest, later, recent, oldest];
   expect(orderClubEvents([later, oldest, soonest, recent], now)).toEqual(expected);
   expect(orderClubEvents(expected, now)).toEqual(expected);
+  // A campus office's page lists only what is still to come.
+  expect(orderClubEvents([later, oldest, soonest, recent], now, { upcomingOnly: true })).toEqual([soonest, later]);
   const client = getQueryClient();
   const key = queryKeys.events.byClub(9, "uwaterloo");
   client.setQueryData(key, [later, recent, oldest]);

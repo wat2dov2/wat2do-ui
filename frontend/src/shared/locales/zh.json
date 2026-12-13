@@ -200,6 +200,7 @@
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
     "allLocations": "所有地点",
+    "clubsOnly": "仅组织",
     "otherPlaces": "其他地点",
     "searchLocations": "搜索地点",
     "noLocations": "暂无地点",
