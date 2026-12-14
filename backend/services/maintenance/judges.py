@@ -77,6 +77,7 @@ def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     # 2026-11-26: uwaterloo got 2 items in a day against its usual 60-96.
     dark: list[str] = []
     uncovered: list[str] = []
+    waiting = reading.get("waiting") or {}
     for school, counts in sorted(reading["schools"].items()):
         baseline = _median(counts["baseline"])
         if baseline < control.school_dark_min_baseline:
@@ -87,7 +88,10 @@ def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         elif (
             school in reading["no_digest"] and counts["today"] < control.school_low_ratio * baseline
         ):
-            uncovered.append(line)
+            if school in waiting:
+                yellow.append(f"few items: {line}, waiting: {waiting[school]}")
+            else:
+                uncovered.append(line)
     if dark:
         red.append(f"nearly dark in the last 24 h: {', '.join(dark)}")
     if uncovered:

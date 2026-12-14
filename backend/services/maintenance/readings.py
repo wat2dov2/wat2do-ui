@@ -302,7 +302,12 @@ def database(context: Context) -> dict[str, Any]:
 
 
 def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
+    """Items per hour and per school. A school the agent diagnosed as quiet on its own (an
+    exam-season drop while the sweep reads all its handles) is in ``ACCOUNT_WAITS`` as
+    "<school> ingestion": its low-volume line turns yellow, so it stays listed without
+    starting the agent again every debounce window. A nearly dark school stays red."""
     control = context.control
+    waits = account_waits(context)
     hours = {int(hour): count for hour, count in rows["hours"].items()}
 
     def total(start: int, length: int) -> int:
@@ -323,6 +328,11 @@ def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
                 "baseline": [per_school[slug].get(day, 0) for day in days],
             }
             for slug in rows["schools"]
+        },
+        "waiting": {
+            slug: waits[f"{slug} ingestion"]
+            for slug in rows["schools"]
+            if f"{slug} ingestion" in waits
         },
     }
 

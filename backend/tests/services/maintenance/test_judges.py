@@ -104,6 +104,16 @@ def test_a_school_without_a_digest_is_red_only_when_the_post_sweep_misses_it_too
     assert _ingestion(schools=covered, no_digest=["uwaterloo"]).status == "green"
 
 
+def test_a_low_school_the_agent_is_waiting_on_is_yellow_but_a_dark_one_stays_red():
+    low = {"uwaterloo": {"today": 12, "baseline": [60] * 7}}
+    waiting = {"uwaterloo": "exam-season drop"}
+    check = _ingestion(schools=low, no_digest=["uwaterloo"], waiting=waiting)
+    assert check.status == "yellow"
+    assert "waiting: exam-season drop" in check.summary
+    dark = {"uwaterloo": {"today": 2, "baseline": [60] * 7}}
+    assert _ingestion(schools=dark, no_digest=["uwaterloo"], waiting=waiting).status == "red"
+
+
 def _coverage_day(day, *, final, notified=100, within=96, refusals=0, reads_per_minute=15.0):
     return {
         "day": day,
