@@ -26,6 +26,7 @@
   "post_sweep_backlog_red": 15000,
   "post_sweep_refusals_yellow": 4,
   "post_sweep_refusals_red": 12,
+  "post_sweep_refusals_calm_hours": 3,
   "brave_heartbeat_max_seconds": 600,
   "brave_window_hours": 3,
   "brave_job_failure_ratio": 0.3,

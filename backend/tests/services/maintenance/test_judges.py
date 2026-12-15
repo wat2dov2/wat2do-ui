@@ -3,6 +3,8 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+import pytest
+
 from core.controlbox import controlbox
 from services.maintenance import coverage, judges, readings
 
@@ -150,6 +152,7 @@ def _post_sweep(**changes):
         "lanes": 4,
         "read_delay_seconds": 20.0,
         "refusals_day": 1,
+        "refusal_age_hours": 0.5,
         "coverage": [_coverage_day("2026-11-28", final=True)],
         "digests_off": False,
     }
@@ -190,7 +193,19 @@ def test_logged_out_refusals_are_yellow_then_red():
     refused = _post_sweep(refusals_day=CONTROL.post_sweep_refusals_red, step=0, lanes=2)
     assert refused.status == "red"
     assert "now step 0: 2 lanes" in refused.summary
-    assert _post_sweep(refusals_day=None, lanes=None).status == "yellow"
+    assert _post_sweep(refusals_day=None, refusal_age_hours=None, lanes=None).status == "yellow"
+
+
+def test_a_wall_that_ended_hours_ago_is_yellow_however_many_reads_it_refused():
+    calm = CONTROL.post_sweep_refusals_calm_hours
+    many = CONTROL.post_sweep_refusals_red * 2
+    assert _post_sweep(refusals_day=many, refusal_age_hours=calm - 0.1).status == "red"
+    ended = _post_sweep(refusals_day=many, refusal_age_hours=calm)
+    assert ended.status == "yellow"
+    assert f"{many} refused logged-out reads in 24 h, the last {calm:.1f} h ago" in ended.summary
+    # A sweep that stopped reading is still red, whatever the refusals' age.
+    stalled = _post_sweep(refusals_day=many, refusal_age_hours=calm, reads_hour=3, due_now=5000)
+    assert stalled.status == "red"
 
 
 def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
@@ -216,6 +231,7 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         "lanes": top.lanes,
         "read_delay_seconds": top.read_delay_seconds,
         "refusals_day": 1,
+        "refusal_age_hours": pytest.approx(24 - 60 / 3600),
         "digests_off": controlbox.instagram_digest.sweep_replaces_digests,
     }
 

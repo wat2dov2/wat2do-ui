@@ -436,6 +436,11 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     reading["refusals_day"] = (
         sum(1 for at in state["refusals"] if at > since) if state is not None else None
     )
+    reading["refusal_age_hours"] = (
+        (context.now.timestamp() - max(state["refusals"])) / 3600
+        if state is not None and state["refusals"]
+        else None
+    )
     reading["digests_off"] = controlbox.instagram_digest.sweep_replaces_digests
     return reading
 

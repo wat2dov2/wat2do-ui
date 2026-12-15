@@ -164,7 +164,9 @@ def following_guard(reading: dict[str, Any], control: MaintenanceControl) -> Che
 
 def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """The logged-out post sweep: reading while handles are due, its backlog of overdue
-    handles, and how often Instagram refused logged-out reads in the last day."""
+    handles, and how often Instagram refused logged-out reads in the last day. A day over
+    the red line is yellow once no read was refused for `post_sweep_refusals_calm_hours`:
+    the wall is over, and its old count would spend the agent's extra runs for a day."""
     red: list[str] = []
     yellow: list[str] = []
     reads, due = reading["reads_hour"], reading["due_now"]
@@ -189,10 +191,16 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     )
     if refusals is None:
         yellow.append("post sweep has no lane state yet (post_sweep.json)")
-    elif refusals >= control.post_sweep_refusals_red:
+    elif (
+        refusals >= control.post_sweep_refusals_red
+        and reading["refusal_age_hours"] < control.post_sweep_refusals_calm_hours
+    ):
         red.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
     elif refusals >= control.post_sweep_refusals_yellow:
-        yellow.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
+        yellow.append(
+            f"{refusals} refused logged-out reads in 24 h, the last "
+            f"{reading['refusal_age_hours']:.1f} h ago (now {pace})"
+        )
     switch = "digests OFF (sweep replaces them)" if reading["digests_off"] else "digests on"
     numbers = (
         f"{reads} profiles read in the last hour ({reading['reads_per_minute']}/min over 10 min, "

@@ -1106,13 +1106,15 @@ class MaintenanceControl(_ControlModel):
     # The post sweep is red when it read fewer profiles than this in the last hour while at
     # least as many are due; a handle overdue by the overdue hours (or never read) counts
     # toward its backlog, yellow and red at those sizes; refused logged-out reads in the
-    # last day turn it yellow and red at those counts.
+    # last day turn it yellow and red at those counts, red only while the newest is under
+    # the calm hours old.
     post_sweep_min_reads_per_hour: int = Field(ge=1)
     post_sweep_overdue_hours: int = Field(ge=1, le=168)
     post_sweep_backlog_yellow: int = Field(ge=1)
     post_sweep_backlog_red: int = Field(ge=1)
     post_sweep_refusals_yellow: int = Field(ge=1)
     post_sweep_refusals_red: int = Field(ge=1)
+    post_sweep_refusals_calm_hours: float = Field(gt=0)
     brave_heartbeat_max_seconds: int = Field(ge=30, le=7200)
     brave_window_hours: int = Field(ge=1, le=48)
     brave_job_failure_ratio: float = Field(gt=0, lt=1, allow_inf_nan=False)
