@@ -436,6 +436,10 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     reading["refusals_day"] = (
         sum(1 for at in state["refusals"] if at > since) if state is not None else None
     )
+    recent = context.now.timestamp() - context.control.post_sweep_refusals_calm_hours * 3600
+    reading["refusals_recent"] = (
+        sum(1 for at in state["refusals"] if at > recent) if state is not None else None
+    )
     reading["refusal_age_hours"] = (
         (context.now.timestamp() - max(state["refusals"])) / 3600
         if state is not None and state["refusals"]

@@ -152,6 +152,7 @@ def _post_sweep(**changes):
         "lanes": 4,
         "read_delay_seconds": 20.0,
         "refusals_day": 1,
+        "refusals_recent": 1,
         "refusal_age_hours": 0.5,
         "coverage": [_coverage_day("2026-11-28", final=True)],
         "digests_off": False,
@@ -190,7 +191,12 @@ def test_a_post_sweep_backlog_is_yellow_then_red():
 
 def test_logged_out_refusals_are_yellow_then_red():
     assert _post_sweep(refusals_day=CONTROL.post_sweep_refusals_yellow).status == "yellow"
-    refused = _post_sweep(refusals_day=CONTROL.post_sweep_refusals_red, step=0, lanes=2)
+    refused = _post_sweep(
+        refusals_day=CONTROL.post_sweep_refusals_red,
+        refusals_recent=CONTROL.post_sweep_refusals_yellow,
+        step=0,
+        lanes=2,
+    )
     assert refused.status == "red"
     assert "now step 0: 2 lanes" in refused.summary
     assert _post_sweep(refusals_day=None, refusal_age_hours=None, lanes=None).status == "yellow"
@@ -199,12 +205,15 @@ def test_logged_out_refusals_are_yellow_then_red():
 def test_a_wall_that_ended_hours_ago_is_yellow_however_many_reads_it_refused():
     calm = CONTROL.post_sweep_refusals_calm_hours
     many = CONTROL.post_sweep_refusals_red * 2
-    assert _post_sweep(refusals_day=many, refusal_age_hours=calm - 0.1).status == "red"
-    ended = _post_sweep(refusals_day=many, refusal_age_hours=calm)
+    wall = CONTROL.post_sweep_refusals_yellow
+    assert _post_sweep(refusals_day=many, refusals_recent=wall).status == "red"
+    # One blank page long after the wall (12-15, 08:23) does not bring the red back.
+    assert _post_sweep(refusals_day=many, refusals_recent=wall - 1).status == "yellow"
+    ended = _post_sweep(refusals_day=many, refusals_recent=0, refusal_age_hours=calm)
     assert ended.status == "yellow"
     assert f"{many} refused logged-out reads in 24 h, the last {calm:.1f} h ago" in ended.summary
     # A sweep that stopped reading is still red, whatever the refusals' age.
-    stalled = _post_sweep(refusals_day=many, refusal_age_hours=calm, reads_hour=3, due_now=5000)
+    stalled = _post_sweep(refusals_day=many, refusals_recent=0, reads_hour=3, due_now=5000)
     assert stalled.status == "red"
 
 
@@ -217,9 +226,15 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
     (tmp_path / "ingestion").mkdir()
     day_ago = NOW.timestamp() - 24 * 3600
     (tmp_path / "ingestion/post_sweep.json").write_text(
-        json.dumps({"step": 99, "changed_at": 0, "refusals": [day_ago - 60, day_ago + 60]})
+        json.dumps(
+            {
+                "step": 99,
+                "changed_at": 0,
+                "refusals": [day_ago - 60, day_ago + 60, NOW.timestamp() - 3600],
+            }
+        )
     )
-    context = SimpleNamespace(now=NOW)
+    context = SimpleNamespace(now=NOW, control=CONTROL)
     monkeypatch.setattr(readings, "NIGHT_SWEEP_LOG", tmp_path / "none.jsonl")
     reading = readings.post_sweep({"post_sweep": {"reads_hour": 5}}, context)
     top = controlbox.post_sweep.steps[-1]
@@ -230,8 +245,9 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         "step": 99,
         "lanes": top.lanes,
         "read_delay_seconds": top.read_delay_seconds,
-        "refusals_day": 1,
-        "refusal_age_hours": pytest.approx(24 - 60 / 3600),
+        "refusals_day": 2,
+        "refusals_recent": 1,
+        "refusal_age_hours": pytest.approx(1),
         "digests_off": controlbox.instagram_digest.sweep_replaces_digests,
     }
 
@@ -1062,7 +1078,7 @@ def test_post_sweep_state_from_before_the_step_ramp_reads_as_none(tmp_path, monk
     (tmp_path / "ingestion/post_sweep.json").write_text(
         json.dumps({"lanes": 2, "changed_at": 0, "refusals": []})
     )
-    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW))
+    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW, control=CONTROL))
     assert (reading["step"], reading["lanes"], reading["refusals_day"]) == (None, None, None)
 
 
@@ -1090,7 +1106,7 @@ def test_inside_the_night_window_the_post_sweep_reads_the_nights_step_and_last_n
         "below_target": ["upenn"],
     }
     (tmp_path / "night-sweep.jsonl").write_text(json.dumps(report) + "\n")
-    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW))
+    reading = readings.post_sweep({"post_sweep": {}}, SimpleNamespace(now=NOW, control=CONTROL))
     nightly = controlbox.post_sweep.night.steps[3]
     assert reading["night_open"] is True
     assert (reading["lanes"], reading["read_delay_seconds"]) == (
