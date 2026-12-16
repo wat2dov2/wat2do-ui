@@ -134,3 +134,10 @@ pub const CLAUDE_LOGINS_FILE: &str = ".local/state/wat2do/claude-logins.json";
 /// `core.constants.claude.CLAUDE_LOGIN_HOLD_SECONDS`: how long a login is passed over
 /// when its limit gives no reset time, or it is logged out.
 pub const CLAUDE_LOGIN_HOLD_SECONDS: i64 = 3600;
+
+/// `core.constants.claude.CLAUDE_LOGGED_OUT_ANSWERS`: how Claude Code's answer begins when
+/// a person must sign the login in again (no credentials, or expired ones).
+pub const CLAUDE_LOGGED_OUT_ANSWERS: [&str; 2] = [
+    "Not logged in",
+    "Failed to authenticate: this login reached its time limit",
+];

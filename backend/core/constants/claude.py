@@ -14,3 +14,9 @@ CLAUDE_LOGINS = ("~/.claude", "~/.claude-second")
 CLAUDE_LOGINS_FILE = ".local/state/wat2do/claude-logins.json"
 # How long a login is passed over when its limit gives no reset time, or it is logged out.
 CLAUDE_LOGIN_HOLD_SECONDS = 3600
+# How Claude Code's answer begins when a person must sign the login in again: it has no
+# credentials, or they expired (first seen 2026-12-16).
+CLAUDE_LOGGED_OUT_ANSWERS = (
+    "Not logged in",
+    "Failed to authenticate: this login reached its time limit",
+)

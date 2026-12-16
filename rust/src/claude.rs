@@ -30,8 +30,8 @@ use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
 use crate::constants::{
-    CLAUDE_LOGIN_HOLD_SECONDS, CLAUDE_LOGINS, CLAUDE_LOGINS_FILE, CLAUDE_RUNS_DIRECTORY,
-    CLAUDE_RUNS_KEEP_DAYS,
+    CLAUDE_LOGGED_OUT_ANSWERS, CLAUDE_LOGIN_HOLD_SECONDS, CLAUDE_LOGINS, CLAUDE_LOGINS_FILE,
+    CLAUDE_RUNS_DIRECTORY, CLAUDE_RUNS_KEEP_DAYS,
 };
 use crate::launch_agents::home;
 use crate::time_zones::Tz;
@@ -76,7 +76,8 @@ impl std::fmt::Display for Limited {
 
 impl std::error::Error for Limited {}
 
-/// The login has no saved credentials ("Not logged in"); a person must /login.
+/// The login has no credentials, or they expired (`CLAUDE_LOGGED_OUT_ANSWERS`); a person
+/// must /login.
 #[derive(Debug)]
 struct LoggedOut {
     agent: &'static str,
@@ -368,7 +369,11 @@ fn answer(name: &'static str, status: ExitStatus, printed: &Value) -> Result<Map
         && printed
             .get("result")
             .and_then(Value::as_str)
-            .is_some_and(|result| result.starts_with("Not logged in"))
+            .is_some_and(|result| {
+                CLAUDE_LOGGED_OUT_ANSWERS
+                    .iter()
+                    .any(|answer| result.starts_with(answer))
+            })
     {
         return Err(LoggedOut { agent: name }.into());
     }
@@ -999,6 +1004,39 @@ mod tests {
                 ("~/.claude-second", false)
             ]
         );
+    }
+
+    #[tokio::test]
+    async fn a_login_whose_time_ran_out_hands_the_run_to_the_other() {
+        let directory = tempfile::tempdir().unwrap();
+        let (state, bin, work) = (
+            directory.path().join("home"),
+            directory.path().join("bin"),
+            directory.path().join("work"),
+        );
+        for folder in [&state, &bin, &work] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        let log = directory.path().join("ran.log");
+        // What Claude Code printed on 2026-12-16 for an expired login.
+        let expired = json!({
+            "is_error": true,
+            "api_error_status": null,
+            "result": "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again",
+        });
+        let answered = json!({ "structured_output": { "ok": true } });
+        fake_claude(&bin, &expired, &answered);
+        let schema = json!({});
+        let answer = run_agent_from(
+            &state,
+            "prompt",
+            &work,
+            agent(&schema, fake_env(&bin, &log)),
+        )
+        .await
+        .unwrap();
+        assert_eq!(answer.get("ok"), Some(&json!(true)));
+        assert_eq!(ran(&log), ["default", "second"]);
     }
 
     #[tokio::test]

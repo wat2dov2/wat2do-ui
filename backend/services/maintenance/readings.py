@@ -31,6 +31,7 @@ from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
 from services.claude_code import (
     claude_environment,
+    logged_out,
     on_login,
     printed_result,
     record_run,
@@ -983,7 +984,7 @@ def _probe_answer(printed: dict, result: subprocess.CompletedProcess[str]) -> st
     words = f"{printed.get('result') or ''} {result.stderr[-300:]}"
     if printed.get("api_error_status") == 429:
         return f"limited ({printed.get('result') or 'usage limit'})"
-    if "not logged in" in words.lower() or "/login" in words:
+    if logged_out(printed) or "not logged in" in words.lower() or "/login" in words:
         return "logged out"
     if result.returncode or printed.get("is_error"):
         return f"failing (exit {result.returncode})"

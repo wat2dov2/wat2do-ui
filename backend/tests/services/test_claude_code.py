@@ -380,6 +380,12 @@ LOGGED_OUT = {
     "api_error_status": None,
     "result": "Not logged in · Please run /login",
 }
+# What it printed on 2026-12-16 for a login whose time ran out.
+EXPIRED = {
+    **LOGGED_OUT,
+    "result": "Failed to authenticate: this login reached its time limit and cannot be renewed. "
+    "Run `claude auth login` to sign in again",
+}
 NOW = datetime(2026, 11, 7, 9, 29, 45, tzinfo=timezone.utc)
 
 
@@ -478,6 +484,17 @@ def test_both_logins_limited_raises_the_limit_that_lifts_first(monkeypatch, tmp_
     with pytest.raises(claude_code.ClaudeLimited):
         claude_code.run_agent("prompt", **agent)
     assert ran == ["~/.claude-second"]
+
+
+def test_an_expired_login_hands_the_run_to_the_other(monkeypatch, tmp_path):
+    answered = {"structured_output": {"ok": True}}
+    ran = _fake_claude(
+        monkeypatch, tmp_path, {"~/.claude": [EXPIRED], "~/.claude-second": [answered]}
+    )
+
+    assert claude_code.run_agent("prompt", **_agent(tmp_path, {"PATH": "/usr/bin"})) == {"ok": True}
+    assert ran == ["~/.claude", "~/.claude-second"]
+    assert json.loads(claude_code.LOGINS_FILE.read_text())["~/.claude"]["why"] == "logged out"
 
 
 def test_a_logged_out_other_login_keeps_the_limit(monkeypatch, tmp_path):

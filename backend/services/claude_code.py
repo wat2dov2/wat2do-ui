@@ -34,6 +34,7 @@ from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from core.constants.claude import (
+    CLAUDE_LOGGED_OUT_ANSWERS,
     CLAUDE_LOGIN_HOLD_SECONDS,
     CLAUDE_LOGINS,
     CLAUDE_LOGINS_FILE,
@@ -74,7 +75,8 @@ class ClaudeLimited(ClaudeCodeError):
 
 
 class ClaudeLoggedOut(ClaudeCodeError):
-    """The login has no saved credentials ("Not logged in"); a person must /login."""
+    """The login has no credentials, or they expired (``CLAUDE_LOGGED_OUT_ANSWERS``); a
+    person must /login."""
 
 
 def run_agent(
@@ -226,13 +228,19 @@ def printed_result(stdout: str) -> dict[str, Any]:
     return printed if isinstance(printed, dict) else {}
 
 
+def logged_out(printed: Mapping[str, Any]) -> bool:
+    """Whether the login turned the run away until a person signs it in again."""
+    answer = str(printed.get("result") or "")
+    return bool(printed.get("is_error")) and answer.startswith(CLAUDE_LOGGED_OUT_ANSWERS)
+
+
 def _answer(printed: dict[str, Any], result: subprocess.CompletedProcess[str]) -> dict[str, Any]:
     if printed.get("api_error_status") == 429:
         message = str(printed.get("result") or "")
         raise ClaudeLimited(
             f"hit Claude's usage limit ({message})", resets_at=reset_time(message, _now())
         )
-    if printed.get("is_error") and str(printed.get("result") or "").startswith("Not logged in"):
+    if logged_out(printed):
         raise ClaudeLoggedOut("is not logged in")
     detail = f"{printed.get('subtype') or ''} {printed.get('result') or ''} {result.stderr[-1000:]}"
     if result.returncode:

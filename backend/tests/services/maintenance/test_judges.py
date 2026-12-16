@@ -1,5 +1,6 @@
 """The watchdog's thresholds: each judge against hand-made readings."""
 
+import subprocess
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -1046,6 +1047,15 @@ def test_claude_logins():
     both = judges.claude_logins({"main": "limited (resets 5am)", "second": "logged out"}, CONTROL)
     assert both.status == "red"
     assert "main" in both.summary and "second" in both.summary
+
+
+def test_an_expired_claude_login_reads_as_logged_out():
+    printed = {
+        "is_error": True,
+        "result": "Failed to authenticate: this login reached its time limit and cannot be renewed.",
+    }
+    result = subprocess.CompletedProcess([], 1, "", "")
+    assert readings._probe_answer(printed, result) == "logged out"
 
 
 def test_worst_and_unreadable():
