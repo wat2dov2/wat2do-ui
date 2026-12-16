@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { isCanadianSchool, showsExamSeasonBanner } from "../src/features/events/lib/examSeasonBanner";
+import { showsExamSeasonBanner } from "../src/features/events/lib/examSeasonBanner";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 
 type Season = NonNullable<SchoolSummary["event_seasons"]>[number];
@@ -28,10 +28,18 @@ test("a Canadian school shows the banner through its finals window, both ends in
   expect(showsExamSeasonBanner(mcgill, at("2026-12-23T12:00:00Z"))).toBe(false);
 });
 
-test("an American school never shows it, even on the same clock and windows", () => {
-  for (const timezone of ["America/New_York", "America/Detroit", "America/Los_Angeles", "America/Chicago"]) {
-    expect(showsExamSeasonBanner(school(timezone), at("2026-12-12T17:00:00Z"))).toBe(false);
-  }
+test("an American school shows it through its own finals window too", () => {
+  // Berkeley (Los Angeles, UTC-08:00): Fall 2026 finals window Nov 30 to Dec 18.
+  const berkeley = school("America/Los_Angeles", [season("finals_prep", [["2026-11-30", "2026-12-18"]])]);
+  expect(showsExamSeasonBanner(berkeley, at("2026-12-15T20:00:00Z"))).toBe(true);
+  // 11 PM on Dec 18 in Berkeley is already Dec 19 in UTC: still on.
+  expect(showsExamSeasonBanner(berkeley, at("2026-12-19T07:00:00Z"))).toBe(true);
+  expect(showsExamSeasonBanner(berkeley, at("2026-12-19T08:00:00Z"))).toBe(false);
+  expect(showsExamSeasonBanner(berkeley, at("2026-11-29T20:00:00Z"))).toBe(false);
+  // Columbia (New York): Dec 3 to Dec 23.
+  const columbia = school("America/New_York", [season("finals_prep", [["2026-12-03", "2026-12-23"]])]);
+  expect(showsExamSeasonBanner(columbia, at("2026-12-23T12:00:00Z"))).toBe(true);
+  expect(showsExamSeasonBanner(columbia, at("2026-12-24T12:00:00Z"))).toBe(false);
 });
 
 test("only the finals window counts: midterm de-stress weeks and a school with no verified finals window show nothing", () => {
@@ -70,24 +78,4 @@ test("the day is the school's own: the banner turns on and off at its local midn
   const dalhousie = school("America/Halifax", [season("finals_prep", [["2026-11-27", "2026-12-20"]])]);
   expect(showsExamSeasonBanner(dalhousie, at("2026-12-21T03:59:00Z"))).toBe(true);
   expect(showsExamSeasonBanner(dalhousie, at("2026-12-21T04:00:00Z"))).toBe(false);
-});
-
-test("every Canadian campus zone counts as Canada, older names included, and no other zone does", () => {
-  for (const timezone of [
-    "America/Toronto",
-    "America/Montreal",
-    "America/Vancouver",
-    "America/Edmonton",
-    "America/Winnipeg",
-    "America/Regina",
-    "America/Halifax",
-    "America/Moncton",
-    "America/St_Johns",
-    "Canada/Eastern",
-  ]) {
-    expect(isCanadianSchool({ timezone }), timezone).toBe(true);
-  }
-  for (const timezone of ["America/New_York", "America/Detroit", "America/Denver", "America/Phoenix", "Europe/London", "UTC", ""]) {
-    expect(isCanadianSchool({ timezone }), timezone).toBe(false);
-  }
 });

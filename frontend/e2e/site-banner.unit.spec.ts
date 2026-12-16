@@ -249,7 +249,7 @@ test("the partner strip follows the visitor's language and its date and number f
   );
 });
 
-test("a Canadian school's finals window wishes its students luck in place of the global banner, after any partner event", async () => {
+test("a school's finals window wishes its students luck in place of the global banner, after any partner event", async () => {
   expect((await SiteBanner({ school: inFinals(mcgill) }))?.props).toEqual({
     content: { kind: "examSeason" },
     ctaHref: "/events",
@@ -262,9 +262,10 @@ test("a Canadian school's finals window wishes its students luck in place of the
   partnerEvent = popUp;
   expect((await SiteBanner({ school: inFinals(tmu) }))?.props.content.kind).toBe("partnerEvent");
   partnerEvent = null;
-  // An American school with the same window, or a Canadian one outside it, keeps the global banner.
+  // An American school in its finals window wishes its students luck too (Tony, 2026-12-15).
   const columbia = inFinals(school("columbia", "Columbia University"), "America/New_York");
-  expect((await SiteBanner({ school: columbia }))?.props.content.kind).toBe("announcement");
+  expect((await SiteBanner({ school: columbia }))?.props.content.kind).toBe("examSeason");
+  // A school outside its window keeps the global banner.
   expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("announcement");
 });
 

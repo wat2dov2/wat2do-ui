@@ -23,7 +23,7 @@ function resolveCtaHref(href: string): string {
  * The site-wide announcement strip, pinned above the navigation on every page.
  * While a partner business's event at this school is on or coming up
  * (`backend/controlbox/partners.json`), the strip promotes it instead, linking
- * to the partner's Instagram post about it. Otherwise, during a Canadian
+ * to the partner's Instagram post about it. Otherwise, during the
  * school's final exams, it wishes the school's students luck and links to the
  * events page's exam de-stress events, in place of the global announcement.
  *
