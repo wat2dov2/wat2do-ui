@@ -23,6 +23,19 @@
   "rest_seconds": 600,
   "follows_per_account_per_day": 150,
   "follows_per_account_per_hour": 40,
+  "new_account_ramps": {
+    "ucf": {
+      "start_date": "2026-12-18",
+      "end_date": "2027-01-15",
+      "follows_per_day": [
+        20,
+        30,
+        40,
+        50
+      ],
+      "follows_per_hour": 6
+    }
+  },
   "school_names": {
     "berkeley": [
       "ucb",

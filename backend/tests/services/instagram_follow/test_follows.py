@@ -1,7 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
+from core.controlbox import FollowRampControl
 from services.instagram_emulator.device import EmulatorError
 from services.instagram_emulator.following import (
     ActionBlocked,
@@ -40,7 +41,7 @@ def world(monkeypatch, tmp_path):
     looked = {}
     monkeypatch.setattr(module, "BLOCKS_PATH", tmp_path / "blocked.json")
     monkeypatch.setattr(module.school_service, "get_school_id", lambda school: 7)
-    monkeypatch.setattr(module, "_left", lambda school_id: (2, 40))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (2, 40))
     monkeypatch.setattr(
         module.candidates,
         "approved",
@@ -195,10 +196,10 @@ def test_follows_are_due_while_accounts_wait_and_the_day_allows(world, monkeypat
     world()
     assert module.follows_due("utsg") is True
 
-    monkeypatch.setattr(module, "_left", lambda school_id: (0, 40))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (0, 40))
     assert module.follows_due("utsg") is False
 
-    monkeypatch.setattr(module, "_left", lambda school_id: (2, 40))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (2, 40))
     monkeypatch.setattr(module.candidates, "approved", lambda school_id, limit: [])
     assert module.follows_due("utsg") is False
 
@@ -207,13 +208,13 @@ def test_follows_wait_until_the_hour_has_room_for_a_whole_visit(world, monkeypat
     world()
     visit = min(module.EMULATOR.follows_per_visit, module.CONTROL.follows_per_account_per_hour)
     # The hour frees up one follow at a time; a visit for one or two is not worth the switch.
-    monkeypatch.setattr(module, "_left", lambda school_id: (100, visit - 1))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (100, visit - 1))
     assert module.follows_due("utsg") is False
     assert module.unfollows_due("utsg") is False
-    monkeypatch.setattr(module, "_left", lambda school_id: (100, visit))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (100, visit))
     assert module.follows_due("utsg") is True
     # Near the end of the day, what is left of it is a whole visit.
-    monkeypatch.setattr(module, "_left", lambda school_id: (3, 5))
+    monkeypatch.setattr(module, "_left", lambda school, school_id, now: (3, 5))
     assert module.follows_due("utsg") is True
 
 
@@ -246,7 +247,7 @@ def test_todays_follows_and_unfollows_count_against_the_daily_cap(fake_sb, patch
     )
 
     # Sixty follows and sixty unfollows today, none in the last hour.
-    assert module._allowance(7) == module.CONTROL.follows_per_account_per_day - 120
+    assert module._allowance("utsg", 7) == module.CONTROL.follows_per_account_per_day - 120
     # Every follow made today counts, including one whose bell step failed after it.
     assert all(call.args[0] != "status" for call in fake_sb.eq.call_args_list)
 
@@ -263,7 +264,7 @@ def test_follows_in_the_last_hour_count_against_the_hourly_cap(fake_sb, patch_sb
     )
 
     # The hour has room for one more, though the day has plenty left.
-    assert module._allowance(7) == 1
+    assert module._allowance("utsg", 7) == 1
 
 
 def test_just_after_midnight_the_hourly_cap_still_counts_the_hour_before(
@@ -275,7 +276,117 @@ def test_just_after_midnight_the_hourly_cap_still_counts_the_hour_before(
     hourly = module.CONTROL.follows_per_account_per_hour
     fake_sb.set_response(data=[clock.acted("followed_at", minutes=30)] * hourly)
 
-    assert module._allowance(7) == 0
+    assert module._allowance("utsg", 7) == 0
+
+
+# A new account's ramp: 20, 30, 40, then 50 a day, and 6 an hour, for a made-up school.
+RAMP = FollowRampControl(
+    start_date=date(2026, 12, 18),
+    end_date=date(2027, 1, 15),
+    follows_per_day=[20, 30, 40, 50],
+    follows_per_hour=6,
+)
+NORMAL = module._Limits(
+    module.CONTROL.follows_per_account_per_day, module.CONTROL.follows_per_account_per_hour
+)
+
+
+def _ramp(monkeypatch, start: date = RAMP.start_date) -> None:
+    ramp = RAMP.model_copy(
+        update={"start_date": start, "end_date": start + (RAMP.end_date - RAMP.start_date)}
+    )
+    control = module.CONTROL.model_copy(update={"new_account_ramps": {"newu": ramp}})
+    monkeypatch.setattr(module, "CONTROL", control)
+
+
+@pytest.mark.parametrize(
+    ("day", "per_day"),
+    [
+        (date(2026, 12, 18), 20),
+        (date(2026, 12, 19), 30),
+        (date(2026, 12, 20), 40),
+        (date(2026, 12, 21), 50),
+        (date(2027, 1, 2), 50),
+        # Its last day.
+        (date(2027, 1, 15), 50),
+    ],
+)
+def test_a_new_account_follows_more_each_day_of_its_ramp(monkeypatch, day, per_day):
+    _ramp(monkeypatch)
+    assert module._limits("newu", day) == module._Limits(per_day, 6)
+
+
+def test_a_new_account_follows_nothing_before_its_ramp_starts(monkeypatch):
+    _ramp(monkeypatch)
+    assert module._limits("newu", date(2026, 12, 17)) == module._Limits(0, 0)
+
+
+def test_after_its_ramp_a_new_account_gets_the_normal_limits(monkeypatch):
+    _ramp(monkeypatch)
+    assert module._limits("newu", date(2027, 1, 16)) == NORMAL
+
+
+def test_a_school_without_a_ramp_keeps_the_normal_limits(monkeypatch):
+    _ramp(monkeypatch)
+    for day in (date(2026, 12, 17), date(2026, 12, 18), date(2027, 1, 16)):
+        assert module._limits("utsg", day) == NORMAL
+
+
+def test_the_ramp_day_counts_todays_follows_and_unfollows(fake_sb, patch_sb, monkeypatch):
+    patch_sb("services.instagram_follow.follows")
+    clock = _At(hour=15)
+    monkeypatch.setattr(module, "datetime", clock)
+    # Day 3 of the ramp allows 40 a day.
+    _ramp(monkeypatch, start=clock.moment.date() - timedelta(days=2))
+    fake_sb.set_response(
+        data=[clock.acted("followed_at", hours=5)] * 30
+        + [clock.acted("unfollowed_at", hours=3)] * 5
+    )
+
+    assert module._left("newu", 7, clock.moment) == (5, 6)
+    assert module._allowance("newu", 7) == 5
+
+
+def test_a_ramp_holds_the_last_hour_to_its_own_cap(fake_sb, patch_sb, monkeypatch):
+    patch_sb("services.instagram_follow.follows")
+    clock = _At(hour=15)
+    monkeypatch.setattr(module, "datetime", clock)
+    _ramp(monkeypatch, start=clock.moment.date())
+    fake_sb.set_response(
+        data=[clock.acted("followed_at", minutes=20)] * 2
+        + [clock.acted("unfollowed_at", minutes=50)]
+        + [clock.acted("followed_at", minutes=70)] * 6
+    )
+
+    # Nine today, three of them in the last hour: three more this hour, not the day's 11.
+    assert module._left("newu", 7, clock.moment) == (11, 3)
+    assert module._allowance("newu", 7) == 3
+    assert module._room_for_a_visit("newu", 7) is False
+
+
+def test_a_ramp_of_six_an_hour_still_lets_a_whole_visit_happen(fake_sb, patch_sb, monkeypatch):
+    patch_sb("services.instagram_follow.follows")
+    clock = _At(hour=15)
+    monkeypatch.setattr(module, "datetime", clock)
+    _ramp(monkeypatch, start=clock.moment.date())
+    # The last visit's six follows were just over an hour ago.
+    fake_sb.set_response(data=[clock.acted("followed_at", minutes=61)] * 6)
+
+    assert module._left("newu", 7, clock.moment) == (14, 6)
+    assert module._room_for_a_visit("newu", 7) is True
+    assert module._allowance("newu", 7) == 6
+
+
+def test_a_ramp_below_what_the_account_did_today_leaves_nothing(fake_sb, patch_sb, monkeypatch):
+    patch_sb("services.instagram_follow.follows")
+    clock = _At(hour=15)
+    monkeypatch.setattr(module, "datetime", clock)
+    _ramp(monkeypatch, start=clock.moment.date())
+    fake_sb.set_response(data=[clock.acted("followed_at", hours=3)] * 30)
+
+    assert module._left("newu", 7, clock.moment) == (0, 6)
+    assert module._allowance("newu", 7) == 0
+    assert module._room_for_a_visit("newu", 7) is False
 
 
 def test_accounts_already_followed_are_confirmed_without_using_the_allowance(world):

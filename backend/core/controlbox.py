@@ -1542,6 +1542,27 @@ class IngestionControl(_ControlModel):
         return self
 
 
+class FollowRampControl(_ControlModel):
+    """A new school account's gentle start, in place of the normal follow limits.
+
+    On the ramp's nth day from start_date (Toronto time, the Mac's clock) the account
+    follows or unfollows at most follows_per_day[n], the last value every day after,
+    and follows_per_hour within any hour, through end_date; the normal limits apply
+    after it, and nothing is followed before it starts.
+    """
+
+    start_date: date
+    end_date: date
+    follows_per_day: list[Annotated[int, Field(ge=1, le=200)]] = Field(min_length=1)
+    follows_per_hour: int = Field(ge=1, le=200)
+
+    @model_validator(mode="after")
+    def _ends_after_it_starts(self) -> "FollowRampControl":
+        if self.end_date <= self.start_date:
+            raise ValueError("a follow ramp must end after it starts")
+        return self
+
+
 class InstagramFollowControl(_ControlModel):
     """Finding clubs a school account should follow, reviewing them, and following them."""
 
@@ -1597,6 +1618,9 @@ class InstagramFollowControl(_ControlModel):
     # this many within any hour, so a fast emulator never makes an account follow in bursts.
     follows_per_account_per_day: int = Field(ge=1, le=200)
     follows_per_account_per_hour: int = Field(ge=1, le=200)
+    # A brand-new account's ramp, by school slug, holds it below those two limits while
+    # it lasts: following a whole club list within days risks a checkpoint.
+    new_account_ramps: dict[Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]*$")], FollowRampControl]
 
     # Names clubs use for their school besides its slug, searched in Following lists.
     # UofT's campuses list each other: a club named for one campus often runs on another.
@@ -1611,6 +1635,15 @@ class InstagramFollowControl(_ControlModel):
             raise ValueError("profile_read_delay_min_seconds must not exceed the maximum")
         if self.crawl_poll_seconds > self.crawl_poll_max_seconds:
             raise ValueError("crawl_poll_seconds must not exceed crawl_poll_max_seconds")
+        return self
+
+    @model_validator(mode="after")
+    def _ramps_stay_below_the_normal_limits(self) -> "InstagramFollowControl":
+        for ramp in self.new_account_ramps.values():
+            if max(ramp.follows_per_day) > self.follows_per_account_per_day:
+                raise ValueError("a follow ramp must not exceed follows_per_account_per_day")
+            if ramp.follows_per_hour > self.follows_per_account_per_hour:
+                raise ValueError("a follow ramp must not exceed follows_per_account_per_hour")
         return self
 
 

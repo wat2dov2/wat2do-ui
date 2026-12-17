@@ -1355,6 +1355,31 @@ def test_follow_control_names_every_uoft_campus_for_the_others() -> None:
     assert controlbox.instagram_follow.follows_per_account_per_day == 150
 
 
+@pytest.mark.parametrize(
+    ("ramp", "error"),
+    [
+        ({"end_date": "2026-12-18"}, "must end after it starts"),
+        ({"follows_per_day": []}, "at least 1 item"),
+        ({"follows_per_day": [20, 151]}, "follows_per_account_per_day"),
+        ({"follows_per_hour": 41}, "follows_per_account_per_hour"),
+    ],
+)
+def test_a_follow_ramp_must_be_a_gentle_start(tmp_path: Path, ramp: dict, error: str) -> None:
+    gentle = {
+        "start_date": "2026-12-18",
+        "end_date": "2027-01-15",
+        "follows_per_day": [20, 30, 40, 50],
+        "follows_per_hour": 6,
+    }
+    path = _write_control(
+        tmp_path,
+        "instagram_follow",
+        lambda payload: payload.update({"new_account_ramps": {"newu": gentle | ramp}}),
+    )
+    with pytest.raises(ValidationError, match=error):
+        load_controlbox(path)
+
+
 def test_following_reads_are_paced_by_the_browser_controls() -> None:
     control = controlbox.instagram_browser
     # The prototype's proven page size; the hourly cap spaces reads at least

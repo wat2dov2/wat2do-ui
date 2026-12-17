@@ -5,11 +5,12 @@ The emulator worker asks ``follows_due`` from the database alone, then calls
 follow this visit; the visit stops early once the worker needs the emulator for a
 carousel waiting for its song. A school account follows at most
 ``follows_per_account_per_day`` a day and ``follows_per_account_per_hour`` within any
-hour. Each follow turns the account's post notifications to All so ingestion hears
-about its posts; an account the school already follows is only marked followed, after
-its bell is checked. Instagram's "Try again later" pauses the account's follows for a
-day, and so do three Follow taps in a row that never stick (Instagram's silent limit);
-either also rests the whole account (``notification.pause``);
+hour, or less while its new account's ramp (``new_account_ramps``) lasts. Each follow
+turns the account's post notifications to All so ingestion hears about its posts; an
+account the school already follows is only marked followed, after its bell is checked.
+Instagram's "Try again later" pauses the account's follows for a day, and so do three
+Follow taps in a row that never stick (Instagram's silent limit); either also rests
+the whole account (``notification.pause``);
 a follow that fails otherwise stays approved for later, and ``failures_before_rest``
 failing in a row end the visit so the worker rests the account's follows.
 
@@ -27,7 +28,7 @@ import logging
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -78,7 +79,7 @@ def follows_due(school: str) -> bool:
     school_id = school_service.get_school_id(school)
     if school_id is None or _blocked(school):
         return False
-    return _room_for_a_visit(school_id) and bool(candidates.approved(school_id, 1))
+    return _room_for_a_visit(school, school_id) and bool(candidates.approved(school_id, 1))
 
 
 def unfollows_due(school: str) -> bool:
@@ -86,7 +87,7 @@ def unfollows_due(school: str) -> bool:
     school_id = school_service.get_school_id(school)
     if school_id is None or _blocked(school):
         return False
-    return _room_for_a_visit(school_id) and bool(candidates.to_unfollow(school_id, 1))
+    return _room_for_a_visit(school, school_id) and bool(candidates.to_unfollow(school_id, 1))
 
 
 def unfollow_due(
@@ -102,7 +103,7 @@ def unfollow_due(
     if school_id is None or _blocked(school):
         return FollowVisit(0, 0, _blocked(school))
     reader = _reader(device, school)
-    allowed = min(limit, _allowance(school_id))
+    allowed = min(limit, _allowance(school, school_id))
     unfollowed = confirmed = failed = 0
     for row in candidates.to_unfollow(school_id, allowed * PROFILES_PER_FOLLOW):
         if unfollowed >= allowed or (stop is not None and stop()):
@@ -160,7 +161,7 @@ def follow_due(
         return FollowVisit(0, 0, _blocked(school))
     reader = _reader(device, school)
     # Only a real follow counts toward the visit's limit and the allowance.
-    allowed = min(limit, _allowance(school_id))
+    allowed = min(limit, _allowance(school, school_id))
     followed = confirmed = unconfirmed = failed = 0
     for row in candidates.approved(school_id, allowed * PROFILES_PER_FOLLOW):
         if followed >= allowed or (stop is not None and stop()):
@@ -212,24 +213,25 @@ def _failing(school: str, followed: int, confirmed: int) -> FollowVisit:
     return FollowVisit(followed, confirmed, False, failing=True)
 
 
-def _allowance(school_id: int) -> int:
+def _allowance(school: str, school_id: int) -> int:
     """Follows and unfollows share the allowance: what is left of today's, and of the
     last hour's, whichever is smaller."""
-    return min(_left(school_id))
+    return min(_left(school, school_id, datetime.now().astimezone()))
 
 
-def _room_for_a_visit(school_id: int) -> bool:
+def _room_for_a_visit(school: str, school_id: int) -> bool:
     """Whether the last hour leaves room for a whole visit's follows, or for all that is
     left of today's, so the worker never switches accounts for a follow or two while
     the hour's allowance frees up one follow at a time."""
-    today, hour = _left(school_id)
-    whole_visit = min(EMULATOR.follows_per_visit, CONTROL.follows_per_account_per_hour, today)
+    now = datetime.now().astimezone()
+    today, hour = _left(school, school_id, now)
+    per_hour = _limits(school, now.date()).per_hour
+    whole_visit = min(EMULATOR.follows_per_visit, per_hour, today)
     return today > 0 and hour >= whole_visit
 
 
-def _left(school_id: int) -> tuple[int, int]:
+def _left(school: str, school_id: int, now: datetime) -> tuple[int, int]:
     """How many follows and unfollows are left today, and within the last hour."""
-    now = datetime.now().astimezone()
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     hour_ago = now - timedelta(hours=1)
     since = min(midnight, hour_ago).isoformat()
@@ -249,10 +251,27 @@ def _left(school_id: int) -> tuple[int, int]:
     ]
     today = sum(1 for at in done if at >= midnight)
     last_hour = sum(1 for at in done if at >= hour_ago)
-    return (
-        CONTROL.follows_per_account_per_day - today,
-        CONTROL.follows_per_account_per_hour - last_hour,
-    )
+    limits = _limits(school, now.date())
+    # A ramp can hold an account below what it already did today or this hour.
+    return max(0, limits.per_day - today), max(0, limits.per_hour - last_hour)
+
+
+@dataclass(frozen=True)
+class _Limits:
+    per_day: int
+    per_hour: int
+
+
+def _limits(school: str, day: date) -> _Limits:
+    """The school account's follow limits on ``day``: its new account's ramp while it
+    lasts (nothing before it starts), else the normal ones."""
+    ramp = CONTROL.new_account_ramps.get(school)
+    if ramp is None or day > ramp.end_date:
+        return _Limits(CONTROL.follows_per_account_per_day, CONTROL.follows_per_account_per_hour)
+    if day < ramp.start_date:
+        return _Limits(0, 0)
+    step = min((day - ramp.start_date).days, len(ramp.follows_per_day) - 1)
+    return _Limits(ramp.follows_per_day[step], ramp.follows_per_hour)
 
 
 def _blocks() -> dict[str, Any]:
