@@ -432,8 +432,7 @@
         "posted": "Der Originalbeitrag jeder Veranstaltung wurde in der Story geteilt.",
         "partial": "In der Story geteilt, einige Beiträge fehlen: {{reason}}",
         "failed": "Nicht in der Story geteilt: {{reason}}",
-        "none": "Dieses Karussell wurde veröffentlicht, bevor Beiträge von Veranstaltungen in die Story gingen.",
-        "noEvents": "Dieser Beitrag hat keine Veranstaltungsfolien, daher wird kein Veranstaltungsbeitrag in der Story geteilt."
+        "none": "Dieses Karussell wurde veröffentlicht, bevor Beiträge von Veranstaltungen in die Story gingen."
       }
     },
     "socialAccounts": {

@@ -432,8 +432,7 @@
         "posted": "Oryginalny post każdego wydarzenia został udostępniony w relacji.",
         "partial": "Udostępniono w relacji, ale bez niektórych postów: {{reason}}",
         "failed": "Nie udostępniono w relacji: {{reason}}",
-        "none": "Ta karuzela została opublikowana, zanim posty wydarzeń zaczęły trafiać do relacji.",
-        "noEvents": "Ten post nie ma slajdów wydarzeń, więc żaden post wydarzenia nie trafia do relacji."
+        "none": "Ta karuzela została opublikowana, zanim posty wydarzeń zaczęły trafiać do relacji."
       }
     },
     "socialAccounts": {

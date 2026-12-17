@@ -432,8 +432,7 @@
         "posted": "La publicación original de cada evento se compartió en la historia.",
         "partial": "Compartido en la historia, sin algunas publicaciones: {{reason}}",
         "failed": "No se compartió en la historia: {{reason}}",
-        "none": "Este carrusel se publicó antes de que las publicaciones de los eventos fueran a la historia.",
-        "noEvents": "Esta publicación no tiene diapositivas de eventos, así que ninguna publicación de evento se comparte en la historia."
+        "none": "Este carrusel se publicó antes de que las publicaciones de los eventos fueran a la historia."
       }
     },
     "socialAccounts": {

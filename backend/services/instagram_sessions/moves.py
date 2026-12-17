@@ -267,9 +267,7 @@ def _plan(
     story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
     ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
     2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
-    them for the carousel that pass ``left`` even once its song is set. An outro-only post
-    (``outro_only``, Tony 2026-12-17) is one picture listing the window's new events: no
-    event slide to tag, no first event for the GIF and no story."""
+    them for the carousel that pass ``left`` even once its song is set."""
     if batch is None:
         return None
     left_here = left is not None and left["id"] == batch["id"]
@@ -288,7 +286,6 @@ def _plan(
         "song_due": song,
         "engage_due": engage,
         "story_due": story_due,
-        "outro_only": _slides(batch["id"]) == 0,
     }
     if song:
         plan.update(

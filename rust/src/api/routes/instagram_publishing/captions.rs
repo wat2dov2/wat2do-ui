@@ -224,12 +224,7 @@ pub fn build_caption(
     } else {
         format!("{follow}\n{intro}{separator}")
     };
-    // An outro-only post has no event slide, so no entries: the footer follows the intro.
-    let caption = if body.is_empty() {
-        format!("{prefix}{footer}")
-    } else {
-        format!("{prefix}{body}{separator}{footer}")
-    };
+    let caption = format!("{prefix}{body}{separator}{footer}");
     if char_len(&caption) <= INSTAGRAM_CAPTION_LIMIT {
         return Ok(caption);
     }
@@ -297,19 +292,6 @@ mod tests {
         assert_eq!(
             caption,
             "Follow us to stay up to date on events on campus!\n\n1. Midnight Breakfast - @verifiedclub\n   🗓 Fri, Jul 24 · 7:30 PM\n   📍 Student Life Centre\n\n\
-             Which one are you going to?\n\nFor final, up-to-date dates, times, locations, registration details, \
-             and event changes, visit utm.wat2do.io.\n\n#utm #CampusEvents #Wat2Do"
-        );
-    }
-
-    #[test]
-    fn an_outro_only_post_has_no_entries_and_no_gap_for_them() {
-        // Tony, 2026-12-17: a day with no featured event posts its outro alone.
-        let intro = default_caption_intro(&school("utm", false), "events", since());
-        let caption = build_caption(&[], &school("utm", false), &intro).unwrap();
-        assert_eq!(
-            caption,
-            "New events added since Tue, Dec 1! Follow us to stay up to date on events on campus!\n\n\
              Which one are you going to?\n\nFor final, up-to-date dates, times, locations, registration details, \
              and event changes, visit utm.wat2do.io.\n\n#utm #CampusEvents #Wat2Do"
         );

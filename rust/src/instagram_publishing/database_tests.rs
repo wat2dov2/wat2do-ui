@@ -566,217 +566,6 @@ async fn a_school_with_nothing_new_saves_an_empty_checkpoint() {
     assert_eq!(status, "empty");
 }
 
-#[tokio::test]
-async fn a_day_with_no_pick_posts_its_new_events_as_an_outro_only_draft() {
-    // Tony, 2026-12-17: "we should always post even if there's like just one
-    // new event that day", with no cover when there is no featured event.
-    let Some(db) = database() else { return };
-    let (busy_school, slug) = school(&db).await;
-    // An event the agent did not pick (or could not: a recurring or far-off one).
-    let social = event(
-        &db,
-        busy_school,
-        "Study Social",
-        -Duration::hours(1),
-        Duration::days(30),
-        Some("Games & Recreation"),
-    )
-    .await;
-    let (outcome, id) = drafts::save_review_draft(&db, &selection(&slug, json!([])))
-        .await
-        .unwrap();
-    assert_eq!(outcome, Outcome::OutroOnly);
-    let draft = batches::get_batch(&db, id).await.unwrap();
-    assert_eq!(draft.row.status, "ready_for_review");
-    assert!(draft.items.is_empty());
-    assert_eq!(
-        draft
-            .other_events
-            .iter()
-            .map(|event| event.id)
-            .collect::<Vec<_>>(),
-        [social]
-    );
-    // No entries: the footer follows the intro.
-    assert!(
-        draft.row.caption.starts_with(&format!(
-            "{}\nYour next campus plans\n\nWhich one are you going to?\n\n",
-            crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
-        )),
-        "{}",
-        draft.row.caption
-    );
-    assert_eq!(draft.row.caption, batch_caption(&db, id).await);
-
-    // With nothing new an outro would list (one event over already, one in a
-    // category the outro leaves out), the day stays empty.
-    let (quiet_school, quiet) = school(&db).await;
-    event(
-        &db,
-        quiet_school,
-        "Yesterday's Social",
-        -Duration::hours(1),
-        -Duration::days(1),
-        Some("Games & Recreation"),
-    )
-    .await;
-    event(
-        &db,
-        quiet_school,
-        "Prayer Circle",
-        -Duration::hours(1),
-        Duration::days(2),
-        Some("Religion & Spirituality"),
-    )
-    .await;
-    let (outcome, id) = drafts::save_review_draft(&db, &selection(&quiet, json!([])))
-        .await
-        .unwrap();
-    assert_eq!(outcome, Outcome::Empty);
-    assert_eq!(batch_status(&db, id).await, "empty");
-}
-
-async fn batch_caption(db: &PgPool, batch_id: Uuid) -> String {
-    sqlx::query_scalar("SELECT caption FROM public.instagram_publish_batches WHERE id = $1")
-        .bind(batch_id)
-        .fetch_one(db)
-        .await
-        .unwrap()
-}
-
-/// An event added inside the window `batch` gives a draft (a month ago),
-/// starting `starts_in` from now.
-async fn window_event(db: &PgPool, school: i32, title: &str, starts_in: Duration) -> i64 {
-    event(
-        db,
-        school,
-        title,
-        -Duration::days(29) - Duration::hours(12),
-        starts_in,
-        Some("Games & Recreation"),
-    )
-    .await
-}
-
-#[tokio::test]
-async fn an_outro_only_draft_posts_its_outro_alone_as_one_photo() {
-    let Some(db) = database() else { return };
-    let (school, slug) = school(&db).await;
-    connect(&db, school, &slug, Duration::days(30)).await;
-    let user_id = account_user_id(&db, &slug).await;
-    let social = window_event(&db, school, "Study Social", Duration::days(2)).await;
-    let id = batch(&db, school, &slug, unique_day(), "ready_for_review", &[]).await;
-
-    let image = jpeg();
-    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
-    let graph_user = user_id.clone();
-    let graph = serve(move |request| graph_reply(request, &graph_user)).await;
-    let settings = settings(&site.url);
-    let (storage, _) = recording::storage("media", "https://media.test");
-    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
-    batches::claim_batch(&db, KEY, id, 1).await.unwrap();
-    assert_eq!(publisher.publish_batch(id).await.unwrap(), "published");
-
-    // No cover and no event slide: the outro alone, saying it is the whole post.
-    let renders: Vec<Value> = site
-        .recorded()
-        .iter()
-        .map(|request| request.json())
-        .collect();
-    assert_eq!(renders.len(), 1);
-    assert_eq!(renders[0]["kind"], "outro");
-    assert_eq!(renders[0]["standalone"], true);
-    assert_eq!(renders[0]["events"][0]["id"], social);
-    // One photo with its caption, never a carousel (which needs two slides).
-    let posts: Vec<_> = graph
-        .recorded()
-        .into_iter()
-        .filter(|request| request.method == "POST")
-        .collect();
-    let published = batches::get_batch(&db, id).await.unwrap();
-    assert_eq!(posts.len(), 2);
-    let photo = posts[0].text();
-    assert!(
-        photo.starts_with("image_url=https%3A%2F%2Fmedia.test%2F"),
-        "{photo}"
-    );
-    assert!(photo.ends_with(&format!(
-        "&caption={}",
-        &super::meta::urlencode(&[("c", &published.row.caption)])[2..]
-    )));
-    assert!(!photo.contains("is_carousel_item"));
-    assert_eq!(
-        posts[1].text(),
-        format!("creation_id=container-{}", posts[0].body.len())
-    );
-    assert_eq!(published.row.status, "published");
-    assert_eq!(published.row.meta_media_id.as_deref(), Some("media-1"));
-    assert_eq!(published.row.published_cover_url, None);
-    assert!(published.row.published_outro_url.is_some());
-    // Its song waits for the sitting; with no event's post to share, no story does.
-    assert_eq!(published.row.music_status.as_deref(), Some("pending"));
-    assert_eq!(published.row.story_status, None);
-}
-
-#[tokio::test]
-async fn the_morning_post_puts_up_an_outro_only_draft_and_leaves_a_bare_one() {
-    let Some(db) = database() else { return };
-    let day = unique_day();
-    let (outro_school, outro) = school(&db).await;
-    connect(&db, outro_school, &outro, Duration::days(30)).await;
-    window_event(&db, outro_school, "Study Social", Duration::days(2)).await;
-    let outro_draft = batch(&db, outro_school, &outro, day, "ready_for_review", &[]).await;
-    let (bare_school, bare) = school(&db).await;
-    connect(&db, bare_school, &bare, Duration::days(30)).await;
-    let bare_draft = batch(&db, bare_school, &bare, day, "ready_for_review", &[]).await;
-
-    let user_id = account_user_id(&db, &outro).await;
-    let image = jpeg();
-    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
-    let graph = serve(move |request| {
-        if request.target.contains("/content_publishing_limit") {
-            return json_reply(
-                json!({"data": [{"quota_usage": 1, "config": {"quota_total": 50}}]}),
-            );
-        }
-        graph_reply(request, &user_id)
-    })
-    .await;
-    let settings = settings(&site.url);
-    let (storage, _) = recording::storage("media", "https://media.test");
-    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
-    let rests = RestingSchools(Vec::new());
-    let log = std::env::temp_dir().join(format!("publish-all-{}.jsonl", Uuid::new_v4()));
-
-    let drafts: Vec<_> = super::morning::ready_drafts(&db, during(day))
-        .await
-        .unwrap()
-        .into_iter()
-        .filter(|draft| [outro_draft, bare_draft].contains(&draft.batch_id))
-        .collect();
-    assert_eq!(drafts.len(), 2);
-    assert!(drafts.iter().all(|draft| draft.slides == 0));
-    let lines =
-        super::morning::publish_all(&publisher, drafts, &rests, during(day), false, &log).await;
-    let line = |batch: Uuid| {
-        lines
-            .iter()
-            .find(|line| line["batch_id"] == json!(batch))
-            .unwrap()
-            .clone()
-    };
-    assert_eq!(line(outro_draft)["plan"], "post");
-    assert_eq!(line(outro_draft)["outcome"]["status"], "published");
-    assert_eq!(batch_status(&db, outro_draft).await, "published");
-    // Its claim refuses the bare draft, which stays in review.
-    assert_eq!(
-        line(bare_draft)["outcome"],
-        json!({"status": "skipped", "error": "Instagram publishing batch has no publishable slides"})
-    );
-    assert_eq!(batch_status(&db, bare_draft).await, "ready_for_review");
-    let _ = std::fs::remove_file(log);
-}
-
 /// A Graph API stand-in that accepts every container and the carousel.
 fn graph_reply(request: &super::fake_http::Recorded, user_id: &str) -> Reply {
     let target = request.target.as_str();
@@ -1169,15 +958,13 @@ async fn a_thin_or_unclaimable_school_draft_stays_in_review() {
         publisher.publish_draft(&thin, during(day)).await.unwrap(),
         DraftOutcome::NoDraft
     );
-    // One featured event is enough to post (Tony, 2026-12-17) and a draft
-    // without a slide posts its outro alone, so only a draft with no slide and
-    // no new event to list is too thin: its claim refuses it.
-    connect(&db, thin_school, &thin, Duration::days(30)).await;
+    // One featured event is enough to post (Tony, 2026-12-17): only a draft
+    // without a slide is too thin.
     let thin_draft = batch(&db, thin_school, &thin, day, "ready_for_review", &[]).await;
     assert_eq!(
         publisher.publish_draft(&thin, during(day)).await.unwrap(),
-        DraftOutcome::Skipped {
-            error: "Instagram publishing batch has no publishable slides".into()
+        DraftOutcome::TooFewEvents {
+            batch_id: thin_draft
         }
     );
 
@@ -1451,19 +1238,19 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
     let Some(db) = database() else { return };
     let day = unique_day();
     let mut schools = Vec::new();
-    for _ in 0..3 {
+    for _ in 0..4 {
         let (school, slug) = school(&db).await;
         connect(&db, school, &slug, Duration::days(30)).await;
         let mut ids = Vec::new();
         fill_to_minimum(&db, school, &mut ids).await;
         schools.push((school, slug, ids));
     }
-    // A resting account and a hidden school are left out (a draft with no
-    // slide: `the_morning_post_puts_up_an_outro_only_draft_and_leaves_a_bare_one`).
-    let [ready, resting, hidden] = &schools[..] else {
+    // A thin draft, a resting account and a hidden school are left out.
+    let [ready, thin, resting, hidden] = &schools[..] else {
         unreachable!()
     };
     let ready_draft = batch(&db, ready.0, &ready.1, day, "ready_for_review", &ready.2).await;
+    let thin_draft = batch(&db, thin.0, &thin.1, day, "ready_for_review", &[]).await;
     let resting_draft = batch(
         &db,
         resting.0,
@@ -1503,7 +1290,7 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
         .unwrap();
     let listed: Vec<Uuid> = drafts.iter().map(|draft| draft.batch_id).collect();
     assert!(!listed.contains(&hidden_draft));
-    assert_eq!(listed.len(), 2);
+    assert_eq!(listed.len(), 3);
     // The plan posts nothing.
     let plan =
         super::morning::publish_all(&publisher, drafts.clone(), &rests, during(day), true, &log)
@@ -1516,6 +1303,7 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
             .clone()
     };
     assert_eq!(verdict(&plan, ready_draft)["plan"], "post");
+    assert_eq!(verdict(&plan, thin_draft)["plan"], "skip");
     assert_eq!(
         verdict(&plan, resting_draft)["reason"],
         "the account rests: a checkpoint"
@@ -1529,10 +1317,10 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
         "published"
     );
     assert_eq!(batch_status(&db, ready_draft).await, "published");
-    for draft in [resting_draft, hidden_draft] {
+    for draft in [thin_draft, resting_draft, hidden_draft] {
         assert_eq!(batch_status(&db, draft).await, "ready_for_review");
     }
-    assert_eq!(std::fs::read_to_string(&log).unwrap().lines().count(), 2);
+    assert_eq!(std::fs::read_to_string(&log).unwrap().lines().count(), 3);
     // Posted, it is no draft anymore: the next run finds nothing of it to post.
     let again = super::morning::ready_drafts(&db, during(day))
         .await
