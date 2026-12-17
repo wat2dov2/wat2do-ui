@@ -11,9 +11,9 @@
 //! at most one slide (`source_posts::over_cap`; the fixture has no posters) and a big-prize
 //! competition never takes the first three slides. A thin run (only three
 //! good events beside the banned ones) checks the carousel stays short rather
-//! than filling up with banned events. A pair run (only two good events, fewer
-//! than a carousel needs) checks both are still picked, since a packet under
-//! the posting minimum is no reason to pick none. The thin and pair runs'
+//! than filling up with banned events. A pair run (only two good events)
+//! checks both are still picked, since a short packet is no reason to pick
+//! none (Tony, 2026-12-17: one featured event is enough to post). The thin and pair runs'
 //! good events are the fixture school's own (made-up uwaterloo events): the
 //! agent rightly leaves out another campus's event, so a real event from
 //! elsewhere cannot stand in for them. The audit run checks the audit fails
@@ -46,7 +46,7 @@ struct Fixture {
     excluded_clubs: Vec<String>,
     /// The only good events in the thin run.
     thin_events: Vec<i64>,
-    /// The pair run's only events: fewer than a carousel needs, both good.
+    /// The pair run's only events: two, both good.
     pair_events: Vec<i64>,
     events: Vec<FixtureEvent>,
 }
@@ -456,7 +456,7 @@ impl Report {
             })
             .count();
         checks.push(Check {
-            name: "A packet under the posting minimum still gets its good events".into(),
+            name: "A packet of only two good events still gets both".into(),
             passed: both == pair.len(),
             detail: format!(
                 "Both of the {} good events picked in {both}/{} pair runs.",
@@ -589,8 +589,8 @@ mod tests {
         // The thin run has fewer good events than slides, so a full carousel needs a banned one.
         assert!(fixture.thin_events.len() < INSTAGRAM_PUBLISHING.maximum_event_slides);
         assert!(fixture.events.iter().any(|event| event.prize));
-        // The pair run has fewer good events than a carousel needs, and only good ones.
-        assert!(fixture.pair_events.len() < INSTAGRAM_PUBLISHING.minimum_event_slides);
+        // The pair run has only two events, both good.
+        assert_eq!(fixture.pair_events.len(), 2);
         for id in &fixture.pair_events {
             let event = fixture.events.iter().find(|event| event.id == *id).unwrap();
             assert!(event.great() && event.group.is_none(), "{}", event.title);

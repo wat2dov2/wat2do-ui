@@ -1593,7 +1593,7 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
     let posted_late = new("Dance night").await;
     let never_picked = new("Quiz night").await;
 
-    // Today's draft has two slides, fewer than the morning post needs, so it stays in review.
+    // Today's draft has two slides and stays in review until a post claims it.
     let (outcome, draft) = drafts::save_review_draft(
         &db,
         &selection(
@@ -1607,7 +1607,6 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
     .await
     .unwrap();
     assert_eq!(outcome, Outcome::Saved);
-    assert!(2 < INSTAGRAM_PUBLISHING.minimum_event_slides);
     assert_eq!(
         featured(&db, &[kept, removed, never_picked]).await,
         [kept, removed]
