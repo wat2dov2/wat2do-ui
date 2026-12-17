@@ -164,36 +164,12 @@ impl MetaClient {
     /// the same slides were taken minutes later), so that answer is asked
     /// again a few times before the carousel fails.
     pub async fn create_image_container(&self, user_id: &str, image_url: &str) -> Result<String> {
-        self.create_image(user_id, image_url, ("is_carousel_item", "true"))
-            .await
-    }
-
-    /// A single photo post's container, with its caption: an outro-only post
-    /// has one slide (Tony, 2026-12-17), and a carousel needs at least two.
-    pub async fn create_photo_container(
-        &self,
-        user_id: &str,
-        image_url: &str,
-        caption: &str,
-    ) -> Result<String> {
-        self.create_image(user_id, image_url, ("caption", caption))
-            .await
-    }
-
-    /// An image's container, `field` beside its URL; a download Meta could
-    /// not make is asked again (`create_image_container`).
-    async fn create_image(
-        &self,
-        user_id: &str,
-        image_url: &str,
-        field: (&str, &str),
-    ) -> Result<String> {
         let mut attempt = 1;
         loop {
             let created = self
                 .post(
                     &format!("/{user_id}/media"),
-                    &[("image_url", image_url), field],
+                    &[("image_url", image_url), ("is_carousel_item", "true")],
                 )
                 .await;
             match created {
@@ -535,10 +511,6 @@ mod tests {
             .create_carousel_container("1784", &["c1".into(), "c2".into()], "Hi ~ *you*")
             .await
             .unwrap();
-        client
-            .create_photo_container("1784", "https://media.test/outro.jpg", "New events")
-            .await
-            .unwrap();
         client.publish("1784", "carousel-1").await.unwrap();
         client.wait_until_ready("container-1").await.unwrap();
         let requests = graph.recorded();
@@ -556,11 +528,6 @@ mod tests {
                 (
                     "/v25.0/1784/media".to_owned(),
                     "media_type=CAROUSEL&children=c1%2Cc2&caption=Hi+~+%2Ayou%2A".to_owned()
-                ),
-                // A single photo carries its caption, and is no carousel item.
-                (
-                    "/v25.0/1784/media".to_owned(),
-                    "image_url=https%3A%2F%2Fmedia.test%2Foutro.jpg&caption=New+events".to_owned()
                 ),
                 (
                     "/v25.0/1784/media_publish".to_owned(),

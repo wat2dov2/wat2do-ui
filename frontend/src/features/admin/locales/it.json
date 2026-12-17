@@ -432,8 +432,7 @@
         "posted": "Il post originale di ogni evento è stato condiviso nella storia.",
         "partial": "Condiviso nella storia, senza alcuni post: {{reason}}",
         "failed": "Non condiviso nella storia: {{reason}}",
-        "none": "Questo carosello è stato pubblicato prima che i post degli eventi andassero nella storia.",
-        "noEvents": "Questo post non ha slide di eventi, quindi nessun post di un evento viene condiviso nella storia."
+        "none": "Questo carosello è stato pubblicato prima che i post degli eventi andassero nella storia."
       }
     },
     "socialAccounts": {

@@ -100,11 +100,10 @@ export function InstagramCarouselDrawer({
   // the preview once the draft is saved and the batch comes back.
   const slideEvents = useMemo(() => carouselSlideEvents(batch), [batch]);
   // A published run shows the PNGs Instagram was given, not a fresh render of
-  // events that have moved on since. Slide 0 is the cover, except on a draft
-  // with no event slide, which posts its outro alone (Tony, 2026-12-17).
+  // events that have moved on since. Slide 0 is the cover.
   const publishedAssets = useMemo(() => publishedCarouselAssets(batch), [batch]);
-  const draftSlides: (number | null)[] = eventIds.length ? [null, ...eventIds] : [];
-  const previewEventIds = publishedAssets.length ? publishedAssets.map(() => null) : draftSlides;
+  const previewEventIds: (number | null)[] = publishedAssets.length
+    ? publishedAssets.map(() => null) : [null, ...eventIds];
   const slideCount = previewEventIds.length;
   const coverTiles = useMemo(
     () =>
@@ -381,7 +380,7 @@ export function InstagramCarouselDrawer({
                     </Stack>
                   </Stack>
                 </form>
-            ) : currentEventId == null && eventIds.length > 0 ? (
+            ) : currentEventId == null ? (
                 <Stack gap={2}>
                   <Label htmlFor="instagram-cover-body">
                     {t("admin.instagramPublishing.coverBody")}

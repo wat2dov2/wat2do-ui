@@ -398,7 +398,6 @@ export function buildOutroSlideModel({
   colors,
   batchKind = "events",
   windowHours = DAY_WINDOW_HOURS,
-  standalone = false,
   events,
   posters,
 }: {
@@ -408,11 +407,6 @@ export function buildOutroSlideModel({
   batchKind?: ApiInstagramPublishBatchResponse["batch_kind"];
   /** The batch's window (`window_end - window_start`) in hours; a day when unknown. */
   windowHours?: number;
-  /**
-   * The outro is the whole post: a draft with no event slide goes up as its
-   * outro alone (Tony, 2026-12-17), so its headline does not say "also".
-   */
-  standalone?: boolean;
   events: SlideEvent[];
   posters?: string[];
 }): OutroSlideModel {
@@ -436,7 +430,7 @@ export function buildOutroSlideModel({
     headline: cards.length
       ? employers
         ? (language === "fr" ? "AUTRES OCCASIONS DE RÉSEAUTAGE" : "MORE NETWORKING")
-        : `${outroNewLabel(language, standalone)} ${formatWindowPhrase(windowHours, language).toUpperCase()}`
+        : `${language === "fr" ? "AUSSI AJOUTÉS" : "ALSO NEW"} ${formatWindowPhrase(windowHours, language).toUpperCase()}`
       : employers
         ? (language === "fr" ? "DÉCOUVREZ TOUTES LES OCCASIONS" : "CHECK OUT EVERY ONE")
         : (language === "fr" ? "DÉCOUVREZ TOUS LES ÉVÉNEMENTS" : "CHECK OUT EVERY EVENT"),
@@ -446,12 +440,6 @@ export function buildOutroSlideModel({
     siteName,
     siteLine: `${language === "fr" ? "Plus d’infos sur" : "More info on"} ${siteName}`,
   };
-}
-
-/** The outro headline's lead: "ALSO NEW" after event slides, "NEW" on its own. */
-function outroNewLabel(language: "en" | "fr", standalone: boolean): string {
-  if (language === "fr") return standalone ? "AJOUTÉS" : "AUSSI AJOUTÉS";
-  return standalone ? "NEW" : "ALSO NEW";
 }
 
 /** "Thu, Oct 22 · 10:00 PM": the start only, in the event's own zone. */

@@ -78,18 +78,6 @@ async fn batch(db: &PgPool, school: i32, status: &str, events: &[i64]) -> (Uuid,
     (id, day)
 }
 
-/// A three-day window in a past no other test writes to.
-fn past_window() -> (DateTime<Utc>, DateTime<Utc>) {
-    let offset = (Uuid::new_v4().as_u128() % 200_000) as i64;
-    let start = NaiveDate::from_ymd_opt(1000, 1, 1)
-        .unwrap()
-        .and_hms_opt(0, 0, 0)
-        .unwrap()
-        .and_utc()
-        + chrono::Duration::days(offset);
-    (start, start + chrono::Duration::days(3))
-}
-
 async fn add_item(db: &PgPool, batch: Uuid, event: i64, position: i32) {
     sqlx::query(
         "INSERT INTO public.instagram_publish_items (batch_id, account_key, event_id, position) \
@@ -133,7 +121,15 @@ fn slide_ids(batch: &batches::Batch) -> Vec<i32> {
 async fn the_cover_counts_every_event_added_since_the_last_post() {
     let Some(db) = database() else { return };
     let school = uwaterloo(&db).await;
-    let (start, end) = past_window();
+    // A three-day window in a past no other test writes to.
+    let offset = (Uuid::new_v4().as_u128() % 200_000) as i64;
+    let start = NaiveDate::from_ymd_opt(1000, 1, 1)
+        .unwrap()
+        .and_hms_opt(0, 0, 0)
+        .unwrap()
+        .and_utc()
+        + chrono::Duration::days(offset);
+    let end = start + chrono::Duration::days(3);
     for (title, added) in [
         ("First Day Social", start + chrono::Duration::hours(12)),
         ("Last Day Social", end - chrono::Duration::hours(12)),
@@ -317,21 +313,9 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
 async fn too_few_slides_or_an_unreadable_key_are_never_claimed() {
     let Some(db) = database() else { return };
     let school = uwaterloo(&db).await;
-    // One featured event is enough to post (Tony, 2026-12-17), and a batch
-    // without a slide posts its outro alone, so only one whose window has no
-    // new event to list is too thin.
+    // One featured event is enough to post (Tony, 2026-12-17), so only a batch
+    // without a slide is too thin.
     let (id, _) = batch(&db, school, "failed", &[]).await;
-    let (start, end) = past_window();
-    sqlx::query(
-        "UPDATE public.instagram_publish_batches SET window_start = $2, window_end = $3 \
-         WHERE id = $1",
-    )
-    .bind(id)
-    .bind(start)
-    .bind(end)
-    .execute(&db)
-    .await
-    .unwrap();
     connect_account(&db, school).await;
     let refused = batches::claim_batch(&db, KEY, id, 1).await;
     assert!(

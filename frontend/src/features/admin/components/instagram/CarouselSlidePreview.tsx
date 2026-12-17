@@ -27,7 +27,7 @@ interface CarouselSlidePreviewProps {
   removeDisabled?: boolean;
   selected?: boolean;
   onSelect?: () => void;
-  /** Slide 0 is the cover (unless it is the outro of an outro-only post); the rest are event slides in carousel order. */
+  /** Slide 0 is the cover; the rest are event slides in carousel order. */
   slideIndex: number;
   slideCount: number;
   /** The slide's event, or `null` on the cover and on an unloadable slide. */
@@ -35,7 +35,7 @@ interface CarouselSlidePreviewProps {
   stickerLabels?: string[];
   cover: Omit<Parameters<typeof buildCoverSlideModel>[0], "colors">;
   coverColors: SchoolColors | null;
-  /** Set on the outro, the last slide: the scrape's other events it lists. */
+  /** Set on the draft's last slide: the scrape's other events it lists. */
   outroEvents?: Event[];
   /** The batch's window in hours, which the outro's headline names. */
   windowHours?: number;
@@ -80,8 +80,8 @@ const SlideCanvas = memo(function SlideCanvas({
   const school = schoolBySlug.get(event?.school ?? cover.school);
   const [posterResult, setPosterResult] = useState<{ src: string; width: number; height: number } | null>(null);
   const poster = posterResult?.src === event?.source_image_url ? posterResult : undefined;
+  const isCover = slideIndex === COVER_INDEX;
   const isOutro = outroEvents !== undefined;
-  const isCover = slideIndex === COVER_INDEX && !isOutro;
   const previewRef = useRef<HTMLDivElement>(null);
   const [previewWidth, setPreviewWidth] = useState(PREVIEW_WIDTH);
   const previewScale = previewWidth / SLIDE_WIDTH;
@@ -151,8 +151,6 @@ const SlideCanvas = memo(function SlideCanvas({
                   colors: coverColors,
                   batchKind: cover.batchKind,
                   windowHours,
-                  // With no event slide the outro is the whole post.
-                  standalone: cover.eventCount === 0,
                   // Publishing lists each event on the occurrence the carousel promotes, as event slides do.
                   events: outroEvents.map(event => ({ ...event, ...promotedOccurrence(event), id: event.id, tz: getSchoolTimezone(event.school) })),
                 })} renderPoster={renderPoster} />
@@ -189,8 +187,8 @@ export function CarouselSlidePreview({
   removeDisabled,
 }: CarouselSlidePreviewProps) {
   const { t } = useTranslation();
+  const isCover = slideIndex === COVER_INDEX;
   const isOutro = outroEvents !== undefined;
-  const isCover = slideIndex === COVER_INDEX && !isOutro;
 
   return (
     <div className="relative isolate flex max-w-full flex-col gap-2" style={{ width: PREVIEW_WIDTH }}>

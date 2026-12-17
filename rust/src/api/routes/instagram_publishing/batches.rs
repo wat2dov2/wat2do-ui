@@ -272,15 +272,6 @@ pub fn is_publishable(event: &Event, now: DateTime<Utc>, batch_kind: &str) -> bo
         && (batch_kind != KIND_EMPLOYERS || event.employers_on_campus == Some(true))
 }
 
-/// Whether a draft of `slides` event slides is too thin to post. A carousel
-/// needs at least `minimum_event_slides`; a draft with none is an outro-only
-/// post, one picture listing the window's new events (Tony, 2026-12-17: "if
-/// there's no feature events then we should remove the cover slide"), which its
-/// claim allows only while that outro lists an event.
-pub fn too_few_slides(slides: usize) -> bool {
-    slides > 0 && slides < INSTAGRAM_PUBLISHING.minimum_event_slides
-}
-
 /// When an occurrence must start for a carousel posted `now` to promote it:
 /// at least `minimum_lead_hours` and at most `maximum_lead_days` away.
 pub fn lead_window(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {
@@ -468,37 +459,12 @@ async fn summarize_recent(
     if !(is_editable(&row.status) || row.status == STATUS_PUBLISHING) {
         return Ok((new_event_count, Vec::new()));
     }
-    let others = outro_events_among(db, &recent, &carousel, Utc::now()).await?;
-    Ok((new_event_count, others))
-}
-
-/// The events an outro-only post of the school's window would list: every
-/// event its outro lists while no event has a slide. A draft with no pick is
-/// saved for posting only when there is one (Tony, 2026-12-17: a school with no
-/// featured event still posts when its window has new events).
-pub(crate) async fn window_outro_events(
-    db: &PgPool,
-    school_id: i64,
-    window_start: DateTime<Utc>,
-    window_end: DateTime<Utc>,
-) -> Result<Vec<Event>, ApiError> {
-    let recent = recent_event_ids_at(db, school_id, KIND_EVENTS, window_start, window_end).await?;
-    outro_events_among(db, &recent, &HashSet::new(), Utc::now()).await
-}
-
-/// Of `recent` (a window's new events), the ones the outro lists: those
-/// without a slide on the `carousel`, by [`outro_events`].
-async fn outro_events_among(
-    db: &PgPool,
-    recent: &HashSet<i64>,
-    carousel: &HashSet<i64>,
-    now: DateTime<Utc>,
-) -> Result<Vec<Event>, ApiError> {
+    let now = Utc::now();
     let excluded = excluded_club_handles(db).await?;
-    let mut others: Vec<i64> = recent.difference(carousel).copied().collect();
+    let mut others: Vec<i64> = recent.difference(&carousel).copied().collect();
     others.sort_unstable();
     let others = slide_events(db, &others).await?;
-    Ok(outro_events(others, &excluded, now))
+    Ok((new_event_count, outro_events(others, &excluded, now)))
 }
 
 /// The outro's events: still upcoming or ongoing, not from a club that
@@ -856,14 +822,13 @@ pub async fn claim_batch(
         ));
     }
     let slides = batch.items.len();
-    // With no event slide the post is its outro alone, so it needs an event to list.
-    if slides == 0 && batch.other_events.is_empty() {
+    if slides == 0 {
         return Err(ApiError::validation(
             "Instagram publishing batch has no publishable slides",
         ));
     }
     let control = &*INSTAGRAM_PUBLISHING;
-    if too_few_slides(slides) {
+    if slides < control.minimum_event_slides {
         return Err(ApiError::validation(format!(
             "Choose at least {} event slides before publishing",
             control.minimum_event_slides

@@ -7,9 +7,7 @@
 //!
 //! Schools go in the order the sittings take them, the biggest wat2do audience
 //! first, `publish_parallel_posts` at a time, each started
-//! `publish_start_spacing_seconds` after the last. A draft with no slide is an
-//! outro-only post (Tony, 2026-12-17), posted as one photo while its outro
-//! lists an event. A school is left out, and
+//! `publish_start_spacing_seconds` after the last. A school is left out, and
 //! why is printed and logged, when its draft has fewer than
 //! `minimum_event_slides` slides, its account rests (its account-guard breaker
 //! is open, or its notification handling rests after an Instagram challenge),
@@ -30,9 +28,7 @@ use uuid::Uuid;
 
 use super::publishing::Publisher;
 use super::{append_log, carousel_log_path, drafts, error_message, isoformat};
-use crate::api::routes::instagram_publishing::batches::{
-    KIND_EVENTS, STATUS_READY_FOR_REVIEW, too_few_slides,
-};
+use crate::api::routes::instagram_publishing::batches::{KIND_EVENTS, STATUS_READY_FOR_REVIEW};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 
 /// One school's ready draft for today, as the morning post found it.
@@ -145,10 +141,8 @@ pub async fn ready_drafts(db: &PgPool, now: DateTime<Utc>) -> Result<Vec<Draft>>
 }
 
 /// Whether the draft goes up, or why not, before asking Instagram anything.
-/// A draft with no slide goes up as its outro alone; its claim refuses it
-/// when that outro would list no event.
 pub fn verdict(draft: &Draft, rests: &dyn Rests, now: DateTime<Utc>) -> Verdict {
-    if too_few_slides(draft.slides as usize) {
+    if draft.slides < INSTAGRAM_PUBLISHING.minimum_event_slides as i64 {
         return Verdict::Skip(format!(
             "too few events: {} slides, at least {} needed",
             draft.slides, INSTAGRAM_PUBLISHING.minimum_event_slides
@@ -300,15 +294,13 @@ mod tests {
             verdict(&draft(Some("wat2do.mit"), enough), &rests, now),
             Verdict::Post
         );
-        // A carousel short of the minimum (none while one featured event is enough).
-        for slides in 1..enough {
-            assert_eq!(
-                verdict(&draft(Some("wat2do.mit"), slides), &rests, now),
-                Verdict::Skip(format!(
-                    "too few events: {slides} slides, at least {enough} needed"
-                ))
-            );
-        }
+        assert_eq!(
+            verdict(&draft(Some("wat2do.mit"), enough - 1), &rests, now),
+            Verdict::Skip(format!(
+                "too few events: {} slides, at least {enough} needed",
+                enough - 1
+            ))
+        );
         assert_eq!(
             verdict(&draft(Some("wat2do.upenn"), enough), &rests, now),
             Verdict::Skip("the account rests: a checkpoint".into())
@@ -316,15 +308,6 @@ mod tests {
         assert_eq!(
             verdict(&draft(None, enough), &rests, now),
             Verdict::Skip("no Instagram account is connected".into())
-        );
-        // Tony, 2026-12-17: with no featured event, the draft posts its outro alone.
-        assert_eq!(
-            verdict(&draft(Some("wat2do.mit"), 0), &rests, now),
-            Verdict::Post
-        );
-        assert_eq!(
-            verdict(&draft(Some("wat2do.upenn"), 0), &rests, now),
-            Verdict::Skip("the account rests: a checkpoint".into())
         );
     }
 

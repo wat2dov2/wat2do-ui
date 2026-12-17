@@ -908,10 +908,8 @@ def carousel(monkeypatch):
         songs=[],
         stories=[],
         gifs=[],
-        slides=2,
     )
     monkeypatch.setattr(moves, "_todays_draft", lambda: None)
-    monkeypatch.setattr(moves, "_slides", lambda batch_id: state.slides)
     monkeypatch.setattr(moves.hand_post, "prepared", lambda school: None)
     monkeypatch.setattr(moves.stories, "hidden_school_story_posts", lambda _batch_id: None)
     monkeypatch.setattr(moves, "_waiting_carousel", lambda: state.waiting)
@@ -961,21 +959,6 @@ def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
     ]
     assert plan["gif"]["first_event"] == {"title": "Chess Night"}
     assert plan["story_posts"] == ["https://www.instagram.com/p/X/"]
-    assert plan["outro_only"] is False
-
-
-def test_an_outro_only_post_is_planned_without_slides_or_story(carousel, monkeypatch):
-    # Tony, 2026-12-17: a day with no featured event posts its outro alone, and its post
-    # records no story to share (story_status stays empty).
-    carousel.slides = 0
-    carousel.story = None
-    monkeypatch.setattr(moves.music, "slide_tags", lambda batch_id: [])
-    monkeypatch.setattr(moves.music, "first_event", lambda batch_id: None)
-    plan = moves.status(None, SimpleNamespace())["carousel_plan"]
-    assert plan["outro_only"] is True
-    assert plan["song_due"] and plan["engage_due"] and not plan["story_due"]
-    assert plan["slide_tags"] == [] and "story_posts" not in plan
-    assert plan["gif"]["first_event"] is None
 
 
 def test_a_retried_song_gets_no_second_gif_and_a_done_story_is_not_planned(carousel):

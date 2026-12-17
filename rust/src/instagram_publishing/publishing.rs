@@ -6,8 +6,7 @@
 //! the API claimed (`publish-batch`).
 //!
 //! The slides are drawn from the events' live data at this moment, uploaded,
-//! and handed to Meta as one carousel, or as a single photo when the batch has
-//! no event slide (an outro-only post, Tony 2026-12-17). Once posted, the batch keeps the
+//! and handed to Meta as one carousel. Once posted, the batch keeps the
 //! images it posted, and its song and story wait for the emulator worker. A
 //! failed carousel is recorded on the batch, which an admin can publish
 //! again.
@@ -155,7 +154,7 @@ impl<'a> Publisher<'a> {
         let Some((batch_id, version, slides)) = draft else {
             return Ok(Err(DraftOutcome::NoDraft));
         };
-        if batches::too_few_slides(slides as usize) {
+        if slides < INSTAGRAM_PUBLISHING.minimum_event_slides as i64 {
             return Ok(Err(DraftOutcome::TooFewEvents { batch_id }));
         }
         let claimed =
@@ -231,33 +230,34 @@ impl<'a> Publisher<'a> {
             .graph(&credentials.access_token)?
             .list_recent_media(RECENT_MEDIA)
             .await?;
-        let Some(found) = posted_media(
-            &media,
-            prepared.media_type(),
-            prepared.prepared_at,
-            permalink,
-        ) else {
+        let Some(found) = posted_media(&media, prepared.prepared_at, permalink) else {
             return Err(Refused(
-                "Instagram's API lists no post made since the draft was prepared yet; \
+                "Instagram's API lists no carousel posted since the draft was prepared yet; \
                  try again in a minute"
                     .into(),
             )
             .into());
         };
-        let link = found.permalink.clone();
-        let posted = PostedCarousel::new(
-            found.id,
-            Some(found.permalink),
-            prepared.slides.clone(),
-            prepared.asset_urls.clone(),
-            found.posted_at,
-        )
-        .ok_or_else(|| Refused("The prepared draft has no slides".into()))?;
+        let (Some(cover), Some(outro)) = (prepared.slides.first(), prepared.slides.last()) else {
+            return Err(Refused("The prepared draft has no slides".into()).into());
+        };
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
-        self.record_published(&batch, &items, posted).await?;
+        self.record_published(
+            &batch,
+            &items,
+            PostedCarousel {
+                media_id: found.id,
+                permalink: Some(found.permalink.clone()),
+                cover_url: cover.clone(),
+                outro_url: outro.clone(),
+                asset_urls: prepared.asset_urls.clone(),
+                published_at: found.posted_at,
+            },
+        )
+        .await?;
         crate::revalidation::revalidate_schools(&schools_of(&batch), &["events"]).await;
-        Ok(link)
+        Ok(found.permalink)
     }
 
     /// `release-draft`: hand a prepared draft that was never posted back to
@@ -344,10 +344,8 @@ impl<'a> Publisher<'a> {
         Ok(())
     }
 
-    /// `_publish_claimed_batch`: draw the slides, post them and keep what was
-    /// posted: a carousel, or a single photo for an outro-only post, since a
-    /// carousel needs at least two slides. The error says whether Instagram
-    /// already has the post.
+    /// `_publish_claimed_batch`: draw the slides, post the carousel and keep
+    /// what was posted. The error says whether Instagram already has the post.
     async fn post(&self, access_token: &str, batch: &Batch) -> Result<(), (bool, anyhow::Error)> {
         let before = |error: anyhow::Error| (false, error);
         let client = self.graph(access_token).map_err(before)?;
@@ -360,35 +358,30 @@ impl<'a> Publisher<'a> {
             .await
             .map_err(before)?;
         let posted = async {
-            let container = match slides.as_slice() {
-                [photo] => client
-                    .create_photo_container(user_id, &photo.url, &row.caption)
-                    .await
-                    .with_context(|| format!("the post's only slide ({})", photo.url))?,
-                _ => {
-                    let mut child_ids = Vec::new();
-                    for (index, slide) in slides.iter().enumerate() {
-                        // Name the slide Meta refused, so a failed batch says which image it was.
-                        let child = async {
-                            let child = client.create_image_container(user_id, &slide.url).await?;
-                            client.wait_until_ready(&child).await?;
-                            anyhow::Ok(child)
-                        }
-                        .await
-                        .with_context(|| {
-                            format!("slide {} of {} ({})", index + 1, slides.len(), slide.url)
-                        })?;
-                        child_ids.push(child);
-                    }
-                    client
-                        .create_carousel_container(user_id, &child_ids, &row.caption)
-                        .await?
+            let mut child_ids = Vec::new();
+            for (index, slide) in slides.iter().enumerate() {
+                // Name the slide Meta refused, so a failed batch says which image it was.
+                let child = async {
+                    let child = client.create_image_container(user_id, &slide.url).await?;
+                    client.wait_until_ready(&child).await?;
+                    anyhow::Ok(child)
                 }
-            };
-            client.wait_until_ready(&container).await?;
-            client.publish(user_id, &container).await
+                .await
+                .with_context(|| {
+                    format!("slide {} of {} ({})", index + 1, slides.len(), slide.url)
+                })?;
+                child_ids.push(child);
+            }
+            let carousel = client
+                .create_carousel_container(user_id, &child_ids, &row.caption)
+                .await?;
+            client.wait_until_ready(&carousel).await?;
+            client.publish(user_id, &carousel).await
         };
         let media_id = posted.await.map_err(before)?;
+        let (Some(cover), Some(outro)) = (slides.first(), slides.last()) else {
+            unreachable!("a carousel has a cover and an outro");
+        };
         let published_at = Utc::now();
         let permalink = match client.get_permalink(&media_id).await {
             Ok(permalink) => Some(permalink),
@@ -398,19 +391,26 @@ impl<'a> Publisher<'a> {
                 None
             }
         };
-        let urls = slides.into_iter().map(|slide| slide.url).collect();
-        let posted = PostedCarousel::new(media_id, permalink, urls, asset_urls, published_at)
-            .expect("every post ends with its outro");
-        self.record_published(batch, &items, posted)
-            .await
-            .map_err(|error| (true, error))
+        self.record_published(
+            batch,
+            &items,
+            PostedCarousel {
+                media_id,
+                permalink,
+                cover_url: cover.url.clone(),
+                outro_url: outro.url.clone(),
+                asset_urls,
+                published_at,
+            },
+        )
+        .await
+        .map_err(|error| (true, error))
     }
 
     /// Every slide drawn from the events as they are now and uploaded, in
     /// posting order (the cover, each event by position, the outro), each
     /// event on the occurrence a carousel posted `now` promotes, and each
-    /// event's slide address. A batch with no event slide is an outro-only
-    /// post: its outro alone, with no cover (Tony, 2026-12-17).
+    /// event's slide address.
     async fn render_slides(
         &self,
         batch: &Batch,
@@ -427,21 +427,18 @@ impl<'a> Publisher<'a> {
                 .ok_or_else(|| anyhow!("slide {} has no event", item.row.id))?;
             events.push(event_slide(self.db, batch, event, now).await?);
         }
-        let mut slides = Vec::new();
-        if !events.is_empty() {
-            slides.push(
-                self.renderer
-                    .cover(
-                        &events,
-                        &row.school,
-                        &row.cover_body,
-                        &row.local_date.to_string(),
-                        batch.new_event_count,
-                        &row.batch_kind,
-                    )
-                    .await?,
-            );
-        }
+        let mut slides = vec![
+            self.renderer
+                .cover(
+                    &events,
+                    &row.school,
+                    &row.cover_body,
+                    &row.local_date.to_string(),
+                    batch.new_event_count,
+                    &row.batch_kind,
+                )
+                .await?,
+        ];
         let mut asset_urls = Vec::new();
         for event in &events {
             let slide = self.renderer.event(event).await?;
@@ -462,7 +459,6 @@ impl<'a> Publisher<'a> {
                     &row.school,
                     &row.batch_kind,
                     (row.window_end - row.window_start).num_minutes() as f64 / 60.0,
-                    events.is_empty(),
                 )
                 .await?,
         );
@@ -495,9 +491,8 @@ impl<'a> Publisher<'a> {
             .execute(self.db)
             .await?;
         }
-        // The story shares each event slide's original post, so an outro-only
-        // post has none to share.
-        let story_status = (INSTAGRAM_PUBLISHING.share_event_posts_to_story && !items.is_empty())
+        let story_status = INSTAGRAM_PUBLISHING
+            .share_event_posts_to_story
             .then_some(STORY_PENDING);
         let (music_status, music_error) = match posted.permalink {
             Some(_) => (MUSIC_PENDING, None),
@@ -576,24 +571,11 @@ const CLOCK_SLACK_MINUTES: i64 = 2;
 pub struct Prepared {
     pub batch_id: Uuid,
     pub caption: String,
-    /// Every slide's image in posting order: the cover, the events, the outro
-    /// (an outro-only post's outro alone).
+    /// Every slide's image in posting order: the cover, the events, the outro.
     pub slides: Vec<String>,
     /// Each event's slide image, by event ID.
     pub asset_urls: Vec<(i64, String)>,
     pub prepared_at: DateTime<Utc>,
-}
-
-impl Prepared {
-    /// How Instagram's API lists its post: an outro-only post, with no event
-    /// slide, is a single photo.
-    fn media_type(&self) -> &'static str {
-        if self.asset_urls.is_empty() {
-            "IMAGE"
-        } else {
-            "CAROUSEL_ALBUM"
-        }
-    }
 }
 
 /// What `prepare_draft` did with a school's draft for today.
@@ -638,12 +620,10 @@ pub struct PostedMedia {
     pub posted_at: DateTime<Utc>,
 }
 
-/// The newest post of `media_type` (a carousel's `CAROUSEL_ALBUM`, an
-/// outro-only post's `IMAGE`) in `media` (the API's `/me/media` list) posted
-/// since `since`, the one at `permalink` when given.
+/// The newest carousel in `media` (the API's `/me/media` list) posted since
+/// `since`, the one at `permalink` when given.
 pub fn posted_media(
     media: &[Value],
-    media_type: &str,
     since: DateTime<Utc>,
     permalink: Option<&str>,
 ) -> Option<PostedMedia> {
@@ -652,7 +632,7 @@ pub fn posted_media(
     media
         .iter()
         .filter_map(|item| {
-            if item["media_type"].as_str() != Some(media_type) {
+            if item["media_type"].as_str() != Some("CAROUSEL_ALBUM") {
                 return None;
             }
             let link = item["permalink"].as_str()?;
@@ -793,43 +773,13 @@ async fn event_slide(
 }
 
 /// What Instagram now shows for a batch.
-#[derive(Debug, PartialEq)]
 struct PostedCarousel {
     media_id: String,
     permalink: Option<String>,
-    /// None for an outro-only post, which has no cover.
-    cover_url: Option<String>,
+    cover_url: String,
     outro_url: String,
     asset_urls: Vec<(i64, String)>,
     published_at: DateTime<Utc>,
-}
-
-impl PostedCarousel {
-    /// The post of `slides` (in posting order) and each event's slide
-    /// (`asset_urls`): its cover first when it has event slides, its outro
-    /// last; None without a slide.
-    fn new(
-        media_id: String,
-        permalink: Option<String>,
-        mut slides: Vec<String>,
-        asset_urls: Vec<(i64, String)>,
-        published_at: DateTime<Utc>,
-    ) -> Option<Self> {
-        let outro_url = slides.pop()?;
-        let cover_url = if asset_urls.is_empty() {
-            None
-        } else {
-            slides.into_iter().next()
-        };
-        Some(Self {
-            media_id,
-            permalink,
-            cover_url,
-            outro_url,
-            asset_urls,
-            published_at,
-        })
-    }
 }
 
 /// `_slide_payload`: the event as the renderer reads it, flattened onto the
@@ -903,8 +853,6 @@ mod tests {
         );
     }
 
-    const CAROUSEL: &str = "CAROUSEL_ALBUM";
-
     fn media(id: &str, kind: &str, code: &str, timestamp: &str) -> Value {
         json!({
             "id": id,
@@ -932,7 +880,7 @@ mod tests {
                 "2026-12-01T14:40:00+0000",
             ),
         ];
-        let found = posted_media(&listed, CAROUSEL, at("2026-12-02T14:40:00Z"), None).unwrap();
+        let found = posted_media(&listed, at("2026-12-02T14:40:00Z"), None).unwrap();
         assert_eq!(
             found,
             PostedMedia {
@@ -942,18 +890,11 @@ mod tests {
             }
         );
         // Instagram's clock may read a minute behind the Mac's.
-        assert!(posted_media(&listed, CAROUSEL, at("2026-12-02T14:45:00Z"), None).is_some());
+        assert!(posted_media(&listed, at("2026-12-02T14:45:00Z"), None).is_some());
         // Nothing posted since: yesterday's carousel is never taken for today's.
         assert_eq!(
-            posted_media(&listed, CAROUSEL, at("2026-12-02T14:50:00Z"), None),
+            posted_media(&listed, at("2026-12-02T14:50:00Z"), None),
             None
-        );
-        // An outro-only post is a single photo, so its own type is looked for.
-        assert_eq!(
-            posted_media(&listed, "IMAGE", at("2026-12-02T14:40:00Z"), None)
-                .unwrap()
-                .id,
-            "3"
         );
     }
 
@@ -966,51 +907,12 @@ mod tests {
         let since = at("2026-12-02T14:40:00Z");
         let mine = posted_media(
             &listed,
-            CAROUSEL,
             since,
             Some("https://www.instagram.com/p/MINE/?igsh=abc123"),
         );
         assert_eq!(mine.unwrap().id, "4");
         assert_eq!(
-            posted_media(
-                &listed,
-                CAROUSEL,
-                since,
-                Some("https://www.instagram.com/p/GONE/")
-            ),
-            None
-        );
-    }
-
-    #[test]
-    fn a_post_keeps_its_cover_and_outro_and_an_outro_only_post_has_no_cover() {
-        let at = at("2026-12-17T14:35:00Z");
-        let urls = |names: &[&str]| -> Vec<String> {
-            names
-                .iter()
-                .map(|name| format!("https://media.test/{name}.jpg"))
-                .collect()
-        };
-        let carousel = PostedCarousel::new(
-            "1".into(),
-            None,
-            urls(&["cover", "7", "outro"]),
-            vec![(7, "https://media.test/7.jpg".into())],
-            at,
-        )
-        .unwrap();
-        assert_eq!(
-            carousel.cover_url.as_deref(),
-            Some("https://media.test/cover.jpg")
-        );
-        assert_eq!(carousel.outro_url, "https://media.test/outro.jpg");
-        // Tony, 2026-12-17: with no featured event, the post is its outro alone.
-        let outro_only =
-            PostedCarousel::new("2".into(), None, urls(&["outro"]), Vec::new(), at).unwrap();
-        assert_eq!(outro_only.cover_url, None);
-        assert_eq!(outro_only.outro_url, "https://media.test/outro.jpg");
-        assert_eq!(
-            PostedCarousel::new("3".into(), None, Vec::new(), Vec::new(), at),
+            posted_media(&listed, since, Some("https://www.instagram.com/p/GONE/")),
             None
         );
     }
@@ -1033,13 +935,6 @@ mod tests {
         assert_eq!(line["slides"][1], "https://media.test/outro.jpg");
         // record-post reads the same line back from the file the sitting saved.
         assert_eq!(serde_json::from_value::<Prepared>(line).unwrap(), prepared);
-        assert_eq!(prepared.media_type(), "CAROUSEL_ALBUM");
-        let outro_only = Prepared {
-            slides: vec!["https://media.test/outro.jpg".into()],
-            asset_urls: Vec::new(),
-            ..prepared
-        };
-        assert_eq!(outro_only.media_type(), "IMAGE");
         assert_eq!(
             PrepareOutcome::NotClaimed(DraftOutcome::NoDraft).to_json(),
             json!({"status": "none"})

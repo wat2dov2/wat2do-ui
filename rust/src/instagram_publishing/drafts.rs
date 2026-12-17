@@ -13,10 +13,6 @@
 //! candidate rule ([`carried_picks`]). An admin's edit of that draft is what
 //! carries, so a slide taken off it is carried no more; a posted carousel
 //! carries nothing.
-//!
-//! A day with no pick still posts while the window has new events to come
-//! (Tony, 2026-12-17): its draft has no slide, and goes up as its outro alone.
-//! Only a day with neither is marked empty.
 
 use std::collections::{HashMap, HashSet};
 
@@ -589,11 +585,7 @@ pub enum Outcome {
     /// The school already had a draft today; nothing was written.
     Existing,
     Saved,
-    /// No picks, but the window has new events to come: a draft with no
-    /// slide, posted as its outro alone (Tony, 2026-12-17: "we should always
-    /// post even if there's like just one new event that day").
-    OutroOnly,
-    /// No picks and nothing new to list: today is marked done with an empty batch.
+    /// No picks: today is marked done with an empty batch.
     Empty,
 }
 
@@ -602,7 +594,6 @@ impl Outcome {
         match self {
             Self::Existing => "existing",
             Self::Saved => "saved",
-            Self::OutroOnly => "outro_only",
             Self::Empty => "empty",
         }
     }
@@ -647,11 +638,6 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
         .filter_map(|pick| candidates.iter().find(|event| event.id == pick.event_id))
         .collect();
     let caption_intro = &selection.caption_intro;
-    let window = Window {
-        school_id,
-        start: window_start,
-        end: now,
-    };
     let batch_id: Uuid = sqlx::query_scalar(
         "INSERT INTO public.instagram_publish_batches (account_key, batch_kind, \
              instagram_user_id, school_id, local_date, window_start, window_end, status, \
@@ -675,64 +661,46 @@ pub async fn save_review_draft(db: &PgPool, selection: &DraftSelection) -> Resul
     .fetch_optional(db)
     .await?
     .ok_or_else(|| anyhow!("Could not create Instagram draft for {account_key}"))?;
-    match fill_draft(
+    if let Err(error) = fill_draft(
         db,
         batch_id,
         account_key,
-        &window,
         selection,
         caption_intro,
         &selected,
     )
     .await
     {
-        Ok(outcome) => Ok((outcome, batch_id)),
-        Err(error) => {
-            tracing::error!("Instagram draft save failed for account={account_key}: {error:#}");
-            sqlx::query(
-                "UPDATE public.instagram_publish_batches \
-                 SET status = $2, error_message = $3, updated_at = now() WHERE id = $1",
-            )
-            .bind(batch_id)
-            .bind(STATUS_FAILED)
-            .bind(error_message(&error))
-            .execute(db)
-            .await?;
-            Err(error)
-        }
+        tracing::error!("Instagram draft save failed for account={account_key}: {error:#}");
+        sqlx::query(
+            "UPDATE public.instagram_publish_batches \
+             SET status = $2, error_message = $3, updated_at = now() WHERE id = $1",
+        )
+        .bind(batch_id)
+        .bind(STATUS_FAILED)
+        .bind(error_message(&error))
+        .execute(db)
+        .await?;
+        return Err(error);
     }
+    let outcome = if selected.is_empty() {
+        Outcome::Empty
+    } else {
+        Outcome::Saved
+    };
+    Ok((outcome, batch_id))
 }
 
-/// The school and the window a new draft covers.
-struct Window {
-    school_id: i64,
-    start: DateTime<Utc>,
-    end: DateTime<Utc>,
-}
-
-/// The new batch's slides, caption and stickers, or its empty mark when it
-/// has no pick and its window no new event an outro-only post would list.
+/// The new batch's slides, caption and stickers, or its empty mark.
 async fn fill_draft(
     db: &PgPool,
     batch_id: Uuid,
     account_key: &str,
-    window: &Window,
     selection: &DraftSelection,
     caption_intro: &str,
     selected: &[&Candidate],
-) -> Result<Outcome> {
-    let outcome = if !selected.is_empty() {
-        Outcome::Saved
-    } else if batches::window_outro_events(db, window.school_id, window.start, window.end)
-        .await
-        .map_err(job_error)?
-        .is_empty()
-    {
-        Outcome::Empty
-    } else {
-        Outcome::OutroOnly
-    };
-    if outcome == Outcome::Empty {
+) -> Result<()> {
+    if selected.is_empty() {
         sqlx::query(
             "UPDATE public.instagram_publish_batches \
              SET status = $2, error_message = NULL, updated_at = now() WHERE id = $1",
@@ -741,7 +709,7 @@ async fn fill_draft(
         .bind(STATUS_EMPTY)
         .execute(db)
         .await?;
-        return Ok(outcome);
+        return Ok(());
     }
     let event_ids: Vec<i32> = selected.iter().map(|event| event.id as i32).collect();
     sqlx::query(
@@ -790,7 +758,7 @@ async fn fill_draft(
     .bind(Value::Object(stickers))
     .execute(db)
     .await?;
-    Ok(outcome)
+    Ok(())
 }
 
 #[cfg(test)]
