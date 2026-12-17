@@ -312,6 +312,12 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     device.tap(caption_field)
     time.sleep(1)
     chunks = _caption_chunks(caption)
+    if slides == 1:
+        # A single photo's caption is typed on the post's own screen, where the hashtag
+        # suggestions the closing tag opens cover Share, unseen by the screen reader
+        # (testu 2026-12-17: Share's tap picked "#wat2doentertainments"); a space after
+        # the tag closes them.
+        chunks = [*chunks, " "]
     device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
     # Back closes the keyboard; the caption screen's OK leads to the post's last screen and
     # its Share. A tap while the keyboard is still closing can be lost, so OK is tapped
