@@ -958,16 +958,9 @@ async fn a_thin_or_unclaimable_school_draft_stays_in_review() {
         publisher.publish_draft(&thin, during(day)).await.unwrap(),
         DraftOutcome::NoDraft
     );
-    let only = event(
-        &db,
-        thin_school,
-        "Alone",
-        -Duration::hours(1),
-        Duration::days(2),
-        Some("Health"),
-    )
-    .await;
-    let thin_draft = batch(&db, thin_school, &thin, day, "ready_for_review", &[only]).await;
+    // One featured event is enough to post (Tony, 2026-12-17): only a draft
+    // without a slide is too thin.
+    let thin_draft = batch(&db, thin_school, &thin, day, "ready_for_review", &[]).await;
     assert_eq!(
         publisher.publish_draft(&thin, during(day)).await.unwrap(),
         DraftOutcome::TooFewEvents {
@@ -1257,7 +1250,7 @@ async fn the_morning_post_puts_up_every_ready_draft_once() {
         unreachable!()
     };
     let ready_draft = batch(&db, ready.0, &ready.1, day, "ready_for_review", &ready.2).await;
-    let thin_draft = batch(&db, thin.0, &thin.1, day, "ready_for_review", &thin.2[..1]).await;
+    let thin_draft = batch(&db, thin.0, &thin.1, day, "ready_for_review", &[]).await;
     let resting_draft = batch(
         &db,
         resting.0,
@@ -1593,7 +1586,7 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
     let posted_late = new("Dance night").await;
     let never_picked = new("Quiz night").await;
 
-    // Today's draft has two slides, fewer than the morning post needs, so it stays in review.
+    // Today's draft has two slides and stays in review until a post claims it.
     let (outcome, draft) = drafts::save_review_draft(
         &db,
         &selection(
@@ -1607,7 +1600,6 @@ async fn a_curated_draft_features_its_events_without_waiting_for_instagram() {
     .await
     .unwrap();
     assert_eq!(outcome, Outcome::Saved);
-    assert!(2 < INSTAGRAM_PUBLISHING.minimum_event_slides);
     assert_eq!(
         featured(&db, &[kept, removed, never_picked]).await,
         [kept, removed]

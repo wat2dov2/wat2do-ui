@@ -313,15 +313,16 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
 async fn too_few_slides_or_an_unreadable_key_are_never_claimed() {
     let Some(db) = database() else { return };
     let school = uwaterloo(&db).await;
-    let first = event(&db, school, "Board Games", 3).await;
-    let (id, _) = batch(&db, school, "failed", &[first]).await;
+    // One featured event is enough to post (Tony, 2026-12-17), so only a batch
+    // without a slide is too thin.
+    let (id, _) = batch(&db, school, "failed", &[]).await;
     connect_account(&db, school).await;
     let refused = batches::claim_batch(&db, KEY, id, 1).await;
     assert!(
-        matches!(refused, Err(ApiError::Validation { ref detail, .. }) if *detail == format!("Choose at least {} event slides before publishing", INSTAGRAM_PUBLISHING.minimum_event_slides))
+        matches!(refused, Err(ApiError::Validation { ref detail, .. }) if detail == "Instagram publishing batch has no publishable slides")
     );
-    let second = event(&db, school, "Study Hall", 4).await;
-    add_item(&db, id, second, 2).await;
+    let first = event(&db, school, "Board Games", 3).await;
+    add_item(&db, id, first, 1).await;
     let wrong_key =
         batches::claim_batch(&db, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", id, 1).await;
     assert!(
