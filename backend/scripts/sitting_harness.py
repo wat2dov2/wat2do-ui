@@ -97,6 +97,8 @@ BATCH_COLUMNS = (
 )
 # How long the app gets to draw a screen the check opened.
 SETTLE_SECONDS = 4
+# A post's header in the feed: "<account> posted a photo in <place> 4 minutes ago".
+_POST_HEADER = re.compile(r" posted an? (?:photo|carousel|video|reel)\b")
 REPORT_KEYS = {"posted", "finished", "stories", "claims_sent", "problems"}
 
 
@@ -373,7 +375,8 @@ def check_on_screen(
                 return seen
             device.tap(newest)
         time.sleep(SETTLE_SECONDS)
-        seen["post"] = _keep(device, folder, f"{prefix}post")
+        post = _keep(device, folder, f"{prefix}post")
+        seen["post"] = post | {"texts": _first_post(post["texts"])}
         comments = _node(device.screen(), "Comment")
         if comments is not None:
             device.tap(comments)
@@ -436,6 +439,14 @@ def _keep(device: EmulatorDevice, folder: Path, name: str) -> dict[str, Any]:
     (folder / f"check-{name}.png").write_bytes(device.screenshot())
     texts = [text for node in nodes for text in (node.text, node.description) if text]
     return {"screenshot": f"check-{name}.png", "texts": texts}
+
+
+def _first_post(texts: list[str]) -> list[str]:
+    """The opened post's texts alone: the feed below it goes on to older posts, whose
+    song and like are not its own (testu 2026-12-17: a second outro-only post passed
+    "song on the post" on the song of the one before it)."""
+    headers = [index for index, text in enumerate(texts) if _POST_HEADER.search(text)]
+    return texts[: headers[1]] if len(headers) > 1 else texts
 
 
 def _newest_post(nodes: list[Node]) -> Node | None:
