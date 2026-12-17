@@ -780,6 +780,32 @@ test.describe("Instagram raster preparation", () => {
     }
   });
 
+  test("an outro posted on its own lists the new events without saying also", async () => {
+    // Tony, 2026-12-17: a day with no featured event posts its outro alone, with no cover.
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const events = Array.from({ length: 3 }, (_, index) => ({
+      id: index + 10, tz: "America/Toronto", title: `New event ${index + 1}`, ig_handle: "uwclub",
+      location: "Student Life Centre", dtstart_utc: "2026-12-19T23:00:00Z", source_image_url: posterUrl,
+    }));
+    const expected = { en: "NEW IN THE LAST 3 DAYS", fr: "AJOUTÉS DANS LES 3 DERNIERS JOURS" } as const;
+    try {
+      for (const language of ["en", "fr"] as const) {
+        slideSchoolLanguage = language;
+        const response = await POST(request({ kind: "outro", school: "uwaterloo", events, window_hours: 71.78, standalone: true }));
+        expect(response.status).toBe(200);
+        const markup = renderToStaticMarkup(renderedSlide!);
+        expect(markup).toContain(expected[language]);
+        expect(markup).not.toMatch(/ALSO|AUSSI/);
+        const artifact = test.info().outputPath(`outro-standalone-${language}.png`);
+        writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
+        await test.info().attach(`outro-standalone-${language}`, { path: artifact, contentType: "image/png" });
+      }
+    } finally {
+      slideSchoolLanguage = "en";
+    }
+  });
+
   test("an outro with no other events points to the school's site", async () => {
     const response = await POST(request({ kind: "outro", school: "uwaterloo", events: [] }));
     expect(response.status).toBe(200);

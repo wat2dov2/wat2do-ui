@@ -432,7 +432,8 @@
         "posted": "Every event's original post was shared to the story.",
         "partial": "Shared to the story, with some posts left out: {{reason}}",
         "failed": "Not shared to the story: {{reason}}",
-        "none": "This carousel was published before events' posts went to the story."
+        "none": "This carousel was published before events' posts went to the story.",
+        "noEvents": "This post has no event slides, so no event's post goes to the story."
       }
     },
     "socialAccounts": {

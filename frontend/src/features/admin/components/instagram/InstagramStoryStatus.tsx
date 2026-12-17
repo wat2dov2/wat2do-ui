@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { ApiInstagramPublishBatchResponse } from "@/shared/generated";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 
-type Batch = Pick<ApiInstagramPublishBatchResponse, "status" | "story_status" | "story_error">;
+type Batch = Pick<ApiInstagramPublishBatchResponse, "status" | "story_status" | "story_error" | "items">;
 
 /** Where the published carousel's story stands: the emulator shares each event's original post to the account's story after it publishes. */
 export function InstagramStoryStatus({ batch }: { batch: Batch }) {
@@ -17,7 +17,10 @@ export function InstagramStoryStatus({ batch }: { batch: Batch }) {
         ? t("admin.instagramPublishing.story.failed", { reason: batch.story_error })
         : batch.story_status === "pending"
           ? t("admin.instagramPublishing.story.pending")
-          : t("admin.instagramPublishing.story.none");
+          // An outro-only post has no event slide whose post could be shared.
+          : batch.items.length === 0
+            ? t("admin.instagramPublishing.story.noEvents")
+            : t("admin.instagramPublishing.story.none");
   return (
     <Card>
       <CardHeader>

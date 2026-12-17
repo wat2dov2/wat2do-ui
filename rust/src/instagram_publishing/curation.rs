@@ -8,7 +8,7 @@
 //! access to that folder and no application secrets. Every school's curation
 //! (its candidates, picks, the agent's notes on what it left out and why, and
 //! the outcome) is appended to `curations.jsonl` in the carousel state folder,
-//! so an empty or thin draft can be explained afterwards.
+//! so an empty, outro-only or thin draft can be explained afterwards.
 //!
 //! Earlier picks not yet posted are carried into the draft as they were
 //! ([`super::drafts::carried_picks`]): the agent sees them as `already_picked`,

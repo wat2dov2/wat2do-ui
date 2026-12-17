@@ -14,6 +14,8 @@ call either, so its stand-in posts the draft from code through the app's compose
 test account, slides in order and caption typed, and records it like an API post: the
 sitting then finds a fresh carousel with no place, tags, song, like, repost or GIF, exactly
 as after a real ``ig post``. The composer's crop does not matter on the test account.
+A draft with no event slide is an outro-only post (Tony, 2026-12-17): one picture, its
+outro, posted as a single photo with no cover and no story, as the API posts it.
 """
 
 from __future__ import annotations
@@ -93,7 +95,9 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
         .data
         or []
     )
-    slides = [batch["published_cover_url"]] + [item["published_asset_url"] for item in items]
+    # An outro-only draft (no event slide) has no cover: its outro is the whole post.
+    cover = [batch["published_cover_url"]] if items else []
+    slides = cover + [item["published_asset_url"] for item in items]
     if batch.get("published_outro_url"):
         slides.append(batch["published_outro_url"])
     return batch, items, slides
@@ -104,6 +108,8 @@ def _prepare(school: str) -> dict[str, Any]:
     if draft is None:
         return {"status": "no_draft"}
     batch, items, slides = draft
+    if not slides:
+        return {"status": "skipped", "error": _NO_SLIDES}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)
@@ -127,8 +133,12 @@ def _record(prepared_path: str, permalink: str | None) -> dict[str, Any]:
 
 
 def _published(batch_id: str, link: str) -> None:
-    """Record the batch as posted, as the API's post records it: song and story waiting."""
+    """Record the batch as posted, as the API's post records it: song and story waiting,
+    no story for an outro-only post, which has no event's post to share."""
     now = datetime.now(timezone.utc).isoformat()
+    items = (
+        get_sb().table(INSTAGRAM_PUBLISH_ITEMS).select("id").eq("batch_id", batch_id).execute()
+    ).data
     _set(
         batch_id,
         status=INSTAGRAM_BATCH_PUBLISHED,
@@ -138,7 +148,7 @@ def _published(batch_id: str, link: str) -> None:
         music_attempts=0,
         music_track=None,
         music_error=None,
-        story_status="pending",
+        story_status="pending" if items else None,
         story_error=None,
     )
     get_sb().table(INSTAGRAM_PUBLISH_ITEMS).update({"published_at": now}).eq(
@@ -184,6 +194,8 @@ _SELECTED = re.compile(r"^Selected media number (\d+) ")
 # A logged-out render of the profile (the post sweep's Lightpanda) lists its grid's posts.
 _RENDER_TRIES = 6
 _RENDER_WAIT_SECONDS = 10
+# What the claim answers for a draft with no event slide and no outro to post alone.
+_NO_SLIDES = "Instagram publishing batch has no publishable slides"
 
 
 def _publish(school: str) -> dict[str, Any]:
@@ -193,8 +205,10 @@ def _publish(school: str) -> dict[str, Any]:
     if draft is None:
         return {"status": "none"}
     batch, items, slides = draft
-    if len(items) < controlbox.instagram_publishing.minimum_event_slides:
+    if 0 < len(items) < controlbox.instagram_publishing.minimum_event_slides:
         return {"status": "too_few_events", "batch_id": batch["id"]}
+    if not slides:
+        return {"status": "skipped", "error": _NO_SLIDES}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)
@@ -270,37 +284,19 @@ def _posts(nodes: list[Node]) -> int | None:
 
 def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> None:
     """From the profile: a new post with the gallery's newest ``slides`` pictures (the
-    slides, put there in order) selected oldest first, the caption typed, Share."""
+    slides, put there in order) selected oldest first, the caption typed, Share. One
+    slide (an outro-only post) is a single photo: the newest picture, no multiple
+    selection."""
     # Our own profile from the tab bar: a profile opened by its link shows no Create button.
     device.reset_app(user)
     device.open_instagram(user)
     device.tap_when(_PROFILE_TAB, seconds=_SCREEN_SECONDS)
     device.tap_when(_CREATE, seconds=_SCREEN_SECONDS)
     device.tap_when(_NEW_POST, seconds=_SCREEN_SECONDS)
-    _select_multiple(device)
-    thumbnails = device.watch(
-        lambda nodes: found if len(found := _thumbnails(nodes)) >= slides else None,
-        seconds=_SCREEN_SECONDS,
-    )
-    if not thumbnails:
-        raise EmulatorError(f"The gallery did not show the {slides} slides")
-    # Multiple selection starts with the newest picture (the last slide) as number 1: the
-    # other slides are added oldest first, then the newest is taken out and added again,
-    # so it comes last. A tap on a selected picture may only show it first, so the order
-    # is read after every tap on the newest until it is right.
-    numbers = _numbers(device.screen(), slides)
-    for index in reversed(range(1, slides)):
-        numbers = _tap_and_read(device, index, slides, numbers)
-    wanted = list(range(slides, 0, -1))
-    for _ in range(4):
-        if numbers == wanted:
-            break
-        newest_first = numbers[0] == 1 and numbers[1:] == list(range(slides, 1, -1))
-        if numbers[0] is not None and not newest_first:
-            break
-        numbers = _tap_and_read(device, 0, slides, numbers)
-    if numbers != wanted:
-        raise EmulatorError(f"The slides were selected out of order: {numbers}")
+    if slides == 1:
+        _select_newest(device)
+    else:
+        _select_slides(device, slides)
     device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
     device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
 
@@ -332,6 +328,54 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
             device.tap(seen)
         time.sleep(2)
     raise EmulatorError("The caption screen never led to Share")
+
+
+def _select_slides(device: EmulatorDevice, slides: int) -> None:
+    """Select the gallery's newest ``slides`` pictures, oldest first."""
+    _select_multiple(device)
+    thumbnails = device.watch(
+        lambda nodes: found if len(found := _thumbnails(nodes)) >= slides else None,
+        seconds=_SCREEN_SECONDS,
+    )
+    if not thumbnails:
+        raise EmulatorError(f"The gallery did not show the {slides} slides")
+    # Multiple selection starts with the newest picture (the last slide) as number 1: the
+    # other slides are added oldest first, then the newest is taken out and added again,
+    # so it comes last. A tap on a selected picture may only show it first, so the order
+    # is read after every tap on the newest until it is right.
+    numbers = _numbers(device.screen(), slides)
+    for index in reversed(range(1, slides)):
+        numbers = _tap_and_read(device, index, slides, numbers)
+    wanted = list(range(slides, 0, -1))
+    for _ in range(4):
+        if numbers == wanted:
+            break
+        newest_first = numbers[0] == 1 and numbers[1:] == list(range(slides, 1, -1))
+        if numbers[0] is not None and not newest_first:
+            break
+        numbers = _tap_and_read(device, 0, slides, numbers)
+    if numbers != wanted:
+        raise EmulatorError(f"The slides were selected out of order: {numbers}")
+
+
+def _select_newest(device: EmulatorDevice) -> None:
+    """Select the gallery's newest picture alone, the single photo of an outro-only post.
+    Multiple selection, when the composer kept it on, starts with the newest picture as
+    number 1; anything else selected turns it off first, and a tap then shows the newest
+    picture as the post."""
+    nodes = device.watch(
+        lambda nodes: nodes if _thumbnails(nodes) else None, seconds=_SCREEN_SECONDS
+    )
+    if not nodes:
+        raise EmulatorError("The gallery did not show the slide")
+    numbers = _numbers(nodes, len(_thumbnails(nodes)))
+    if numbers[0] == 1 and not any(numbers[1:]):
+        return
+    if any(numbers):
+        device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
+        time.sleep(1)
+    device.tap(_thumbnails(device.screen())[0])
+    time.sleep(1)
 
 
 def _numbers(nodes: list[Node], slides: int) -> list[int | None]:

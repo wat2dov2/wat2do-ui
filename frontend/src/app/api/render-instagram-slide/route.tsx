@@ -55,6 +55,8 @@ interface OutroSlideRequest {
   school: string;
   /** The batch's window (`window_end - window_start`) in hours; a day when absent. */
   window_hours?: number | null;
+  /** The outro is the whole post: the batch has no event slide. */
+  standalone?: boolean | null;
 }
 
 type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest;
@@ -169,6 +171,7 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
           colors: getSchoolColors(schoolRecord),
           batchKind: slide.batch_kind,
           windowHours: slide.window_hours ?? undefined,
+          standalone: slide.standalone ?? false,
           events: slide.events,
           posters,
         })}

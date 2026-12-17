@@ -432,7 +432,8 @@
         "posted": "La publication d'origine de chaque événement a été partagée dans la story.",
         "partial": "Partagé dans la story, sans certaines publications : {{reason}}",
         "failed": "Non partagé dans la story : {{reason}}",
-        "none": "Ce carrousel a été publié avant que les publications des événements aillent dans la story."
+        "none": "Ce carrousel a été publié avant que les publications des événements aillent dans la story.",
+        "noEvents": "Cette publication n'a aucune diapositive d'événement, donc aucune publication d'événement ne va dans la story."
       }
     },
     "socialAccounts": {
