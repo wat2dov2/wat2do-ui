@@ -135,7 +135,8 @@ function EventDateCell({ event }: { event: Event }) {
   const extraOccurrences = event.occurrences?.filter((occ) => occ !== primaryOccurrence) ?? [];
 
   return (
-    <Stack direction="horizontal" gap={3} align="center">
+    // Tiles sit at the top of their row (Tony, 2026-12-17: "icons squares should be top aligned").
+    <Stack direction="horizontal" gap={3} align="start">
       <DateTile dtstartUtc={primaryOccurrence.dtstart_utc} locale={locale} timeZone={timeZone} />
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">{formatCardDate(event, timeZone, locale)}</p>
@@ -173,9 +174,10 @@ function EventDateCell({ event }: { event: Event }) {
 /** One fact in the details grid, beside its icon tile. */
 function EventFact({ icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <Stack direction="horizontal" gap={3} align="center">
+    <Stack direction="horizontal" gap={3} align="start">
       <IconTile icon={icon} />
-      <p className="min-w-0 text-sm font-semibold text-foreground">{children}</p>
+      {/* One line stays centred on the tile; a longer value starts at its top. */}
+      <p className="flex min-h-10 min-w-0 items-center text-sm font-semibold text-foreground">{children}</p>
     </Stack>
   );
 }
