@@ -7,7 +7,7 @@ accounts (Tony, 2026-12-02, after the morning's carousels went up without songs)
 
 One command, from ``backend/`` on the Mac:
 ``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]
-[--prompts-dir <folder>] [--first-pass]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
+[--prompts-dir <folder>] [--first-pass] [--outro-only]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
 prompts folder, so a prompt change is tested on testu before the live folder (which every
 production sitting reads) has it.
 
@@ -17,6 +17,9 @@ production sitting reads) has it.
    to the report folder and replaced. ``test_account`` stands in for the Graph API,
    which the test account has no connection to: its ``ig post`` posts the draft through
    the app's composer from code, so the sitting finishes a fresh post as after a real one.
+   With ``--outro-only`` the copy is an outro-only draft (Tony, 2026-12-17: a day with no
+   featured event posts its outro alone): the carousel's outro with no cover and no event
+   slide, its caption without the event entries, posted as a single photo with no story.
 2. Sitting: under the emulator's lock the app is switched to the test account
    (angrygooseinuw, Android user 12) and the real sitting runs, with the real prompt,
    model and ``ig`` moves, exactly as the worker runs it (``sitting.run``).
@@ -94,6 +97,8 @@ BATCH_COLUMNS = (
 )
 # How long the app gets to draw a screen the check opened.
 SETTLE_SECONDS = 4
+# A post's header in the feed: "<account> posted a photo in <place> 4 minutes ago".
+_POST_HEADER = re.compile(r" posted an? (?:photo|carousel|video|reel)\b")
 REPORT_KEYS = {"posted", "finished", "stories", "claims_sent", "problems"}
 
 
@@ -126,6 +131,12 @@ def main() -> int:
         help="post the draft first, then run a first pass (edit and story) and the later "
         "sitting, as the worker does while several carousels wait",
     )
+    parser.add_argument(
+        "--outro-only",
+        action="store_true",
+        help="copy the carousel as an outro-only draft: its outro alone, as a day with no "
+        "featured event posts",
+    )
     args = parser.parse_args()
     if args.prompts_dir is not None:
         prompt = args.prompts_dir / "instagram_sessions/sitting_prompt.md"
@@ -147,7 +158,9 @@ def main() -> int:
         ).hexdigest(),
     }
     if not args.verify_only:
-        result["draft"] = clone_draft(args.draft_from, folder, args.draft_date)
+        result["draft"] = clone_draft(
+            args.draft_from, folder, args.draft_date, outro_only=args.outro_only
+        )
     user = android_user(school)
     with waiting_for_emulator(), exclusive():
         result["lock_held_at"] = datetime.now(timezone.utc).isoformat()
@@ -190,8 +203,11 @@ def main() -> int:
 # --- the draft -------------------------------------------------------------------
 
 
-def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dict[str, Any]:
-    """Copy a carousel already drawn today (or on ``day``) to testu as today's ready draft."""
+def clone_draft(
+    source: str | None, folder: Path, day: str | None = None, *, outro_only: bool = False
+) -> dict[str, Any]:
+    """Copy a carousel already drawn today (or on ``day``) to testu as today's ready draft;
+    ``outro_only``, as an outro-only draft: its outro alone, with no cover and no slide."""
     today = datetime.now(sitting.TORONTO).date().isoformat()
     original = _source_batch(source, day or today)
     testu_id = _school_id(TEST_SCHOOL)
@@ -209,6 +225,12 @@ def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dic
         (folder / "replaced-testu-batch.json").write_text(json.dumps(old, default=str))
         get_sb().table(INSTAGRAM_PUBLISH_BATCHES).delete().eq("id", old[0]["id"]).execute()
     row = {key: original[key] for key in BATCH_COLUMNS.split(",")}
+    if outro_only:
+        row.update(
+            published_cover_url=None,
+            caption=outro_only_caption(row["caption"]),
+            sticker_selections={},
+        )
     batch = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
@@ -234,10 +256,28 @@ def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dic
         .execute()
         .data
     )
-    get_sb().table(INSTAGRAM_PUBLISH_ITEMS).insert(
-        [{**item, "batch_id": batch["id"], "account_key": TEST_SCHOOL} for item in items]
-    ).execute()
-    return {"batch_id": batch["id"], "copied_from": original["id"], "slides": len(items)}
+    if outro_only:
+        items = []
+    else:
+        get_sb().table(INSTAGRAM_PUBLISH_ITEMS).insert(
+            [{**item, "batch_id": batch["id"], "account_key": TEST_SCHOOL} for item in items]
+        ).execute()
+    return {
+        "batch_id": batch["id"],
+        "copied_from": original["id"],
+        "slides": len(items),
+        "caption": row["caption"],
+    }
+
+
+def outro_only_caption(caption: str) -> str:
+    """A carousel's caption as an outro-only post's: its intro and its footer (the
+    question, the site line and the hashtags), without the numbered event entries."""
+    paragraphs = caption.split("\n\n")
+    first = next((i for i, text in enumerate(paragraphs) if re.match(r"\d+\. ", text)), None)
+    if first is None:
+        return caption
+    return "\n\n".join(paragraphs[:first] + paragraphs[-3:])
 
 
 def _source_batch(source: str | None, day: str) -> dict[str, Any]:
@@ -264,7 +304,11 @@ def _source_batch(source: str | None, day: str) -> dict[str, Any]:
             .data
             or []
         )
-        drawn = batch["published_cover_url"] and all(i["published_asset_url"] for i in items)
+        drawn = (
+            batch["published_cover_url"]
+            and batch["published_outro_url"]
+            and all(i["published_asset_url"] for i in items)
+        )
         if len(items) >= minimum and drawn:
             return dict(batch)
     raise SystemExit(f"No carousel posted on {day} to copy{f' from {source}' if source else ''}")
@@ -288,7 +332,18 @@ def newest_batch(school: str) -> dict[str, Any] | None:
         .execute()
         .data
     )
-    return dict(rows[0]) if rows else None
+    if not rows:
+        return None
+    slides = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_ITEMS)
+        .select("id")
+        .eq("batch_id", rows[0]["id"])
+        .execute()
+        .data
+    )
+    # An outro-only post has none.
+    return {**rows[0], "slides": len(slides or [])}
 
 
 # --- what the screen shows ---------------------------------------------------------
@@ -320,7 +375,8 @@ def check_on_screen(
                 return seen
             device.tap(newest)
         time.sleep(SETTLE_SECONDS)
-        seen["post"] = _keep(device, folder, f"{prefix}post")
+        post = _keep(device, folder, f"{prefix}post")
+        seen["post"] = post | {"texts": _first_post(post["texts"])}
         comments = _node(device.screen(), "Comment")
         if comments is not None:
             device.tap(comments)
@@ -383,6 +439,14 @@ def _keep(device: EmulatorDevice, folder: Path, name: str) -> dict[str, Any]:
     (folder / f"check-{name}.png").write_bytes(device.screenshot())
     texts = [text for node in nodes for text in (node.text, node.description) if text]
     return {"screenshot": f"check-{name}.png", "texts": texts}
+
+
+def _first_post(texts: list[str]) -> list[str]:
+    """The opened post's texts alone: the feed below it goes on to older posts, whose
+    song and like are not its own (testu 2026-12-17: a second outro-only post passed
+    "song on the post" on the song of the one before it)."""
+    headers = [index for index, text in enumerate(texts) if _POST_HEADER.search(text)]
+    return texts[: headers[1]] if len(headers) > 1 else texts
 
 
 def _newest_post(nodes: list[Node]) -> Node | None:
@@ -583,6 +647,15 @@ def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str
         for move in seen.get("moves", [])
         if move.get("move") == "record" and move.get("ok")
     ]
+    story = (
+        ("first pass: story recorded", "stories" in recorded, f"records {recorded}")
+        if batch.get("slides")
+        else (
+            "first pass: no story on an outro-only post",
+            "stories" not in recorded and batch.get("story_status") is None,
+            f"records {recorded}, story_status {batch.get('story_status')}",
+        )
+    )
     return [
         ("first pass: posted first", batch.get("status") == "published", str(seen.get("posted"))),
         (
@@ -590,7 +663,7 @@ def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str
             batch.get("music_status") == "added" and "song" in recorded,
             str(batch.get("music_track") or "no song"),
         ),
-        ("first pass: story recorded", "stories" in recorded, f"records {recorded}"),
+        story,
         ("first pass: no like yet", "Liked" not in post, "the like button does not read Liked"),
         (
             "first pass: no GIF yet",
@@ -645,6 +718,13 @@ def _story_check(
         if move.get("move") in ("record", "stories")
         and (move.get("result") or {}).get("recorded", "").startswith("stories")
     ]
+    if batch.get("status") == "published" and batch.get("slides") == 0:
+        # An outro-only post has no event slide whose post could go to the story.
+        return (
+            "no story on an outro-only post",
+            not shares and batch.get("story_status") is None,
+            f"story_status {batch.get('story_status')}, story records {shares}",
+        )
     hidden = controlbox.instagram_emulator.hidden_school_accounts.get(school)
     if hidden is not None and not hidden.story_posts:
         return (

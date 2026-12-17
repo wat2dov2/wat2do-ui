@@ -202,3 +202,23 @@ def test_the_test_post_mentions_no_club():
     assert test_account.without_mentions(caption) == (
         "1. Coffee House - pennfriars\n(uw.club) mail team@wat2do.io"
     )
+
+
+def test_the_test_accounts_outro_only_draft_is_its_outro_alone_with_no_story(fake_sb, patch_sb):
+    """Tony, 2026-12-17: a draft with no event slide posts its outro alone, with no cover,
+    and its post records no story (there is no event's post to share)."""
+    patch_sb("services.instagram_sessions.test_account")
+    batch = {
+        "id": "b1",
+        "caption": "New events",
+        "published_cover_url": "https://media.test/cover.jpg",
+        "published_outro_url": "https://media.test/outro.jpg",
+    }
+    fake_sb.queue_responses([[batch], []])
+    assert test_account._ready_draft("testu") == (batch, [], ["https://media.test/outro.jpg"])
+    fake_sb.queue_responses([[], None])
+    test_account._published("b1", "https://www.instagram.com/p/X/")
+    assert fake_sb.update.call_args_list[0].args[0]["story_status"] is None
+    fake_sb.queue_responses([[{"id": 1}], None, None])
+    test_account._published("b1", "https://www.instagram.com/p/X/")
+    assert fake_sb.update.call_args_list[-2].args[0]["story_status"] == "pending"

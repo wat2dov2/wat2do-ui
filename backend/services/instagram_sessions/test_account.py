@@ -14,6 +14,8 @@ call either, so its stand-in posts the draft from code through the app's compose
 test account, slides in order and caption typed, and records it like an API post: the
 sitting then finds a fresh carousel with no place, tags, song, like, repost or GIF, exactly
 as after a real ``ig post``. The composer's crop does not matter on the test account.
+A draft with no event slide is an outro-only post (Tony, 2026-12-17): one picture, its
+outro, posted as a single photo with no cover and no story, as the API posts it.
 """
 
 from __future__ import annotations
@@ -93,7 +95,9 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
         .data
         or []
     )
-    slides = [batch["published_cover_url"]] + [item["published_asset_url"] for item in items]
+    # An outro-only draft (no event slide) has no cover: its outro is the whole post.
+    cover = [batch["published_cover_url"]] if items else []
+    slides = cover + [item["published_asset_url"] for item in items]
     if batch.get("published_outro_url"):
         slides.append(batch["published_outro_url"])
     return batch, items, slides
@@ -104,6 +108,8 @@ def _prepare(school: str) -> dict[str, Any]:
     if draft is None:
         return {"status": "no_draft"}
     batch, items, slides = draft
+    if not slides:
+        return {"status": "skipped", "error": _NO_SLIDES}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)
@@ -127,8 +133,12 @@ def _record(prepared_path: str, permalink: str | None) -> dict[str, Any]:
 
 
 def _published(batch_id: str, link: str) -> None:
-    """Record the batch as posted, as the API's post records it: song and story waiting."""
+    """Record the batch as posted, as the API's post records it: song and story waiting,
+    no story for an outro-only post, which has no event's post to share."""
     now = datetime.now(timezone.utc).isoformat()
+    items = (
+        get_sb().table(INSTAGRAM_PUBLISH_ITEMS).select("id").eq("batch_id", batch_id).execute()
+    ).data
     _set(
         batch_id,
         status=INSTAGRAM_BATCH_PUBLISHED,
@@ -138,7 +148,7 @@ def _published(batch_id: str, link: str) -> None:
         music_attempts=0,
         music_track=None,
         music_error=None,
-        story_status="pending",
+        story_status="pending" if items else None,
         story_error=None,
     )
     get_sb().table(INSTAGRAM_PUBLISH_ITEMS).update({"published_at": now}).eq(
@@ -184,6 +194,8 @@ _SELECTED = re.compile(r"^Selected media number (\d+) ")
 # A logged-out render of the profile (the post sweep's Lightpanda) lists its grid's posts.
 _RENDER_TRIES = 6
 _RENDER_WAIT_SECONDS = 10
+# What the claim answers for a draft with no event slide and no outro to post alone.
+_NO_SLIDES = "Instagram publishing batch has no publishable slides"
 
 
 def _publish(school: str) -> dict[str, Any]:
@@ -193,8 +205,10 @@ def _publish(school: str) -> dict[str, Any]:
     if draft is None:
         return {"status": "none"}
     batch, items, slides = draft
-    if len(items) < controlbox.instagram_publishing.minimum_event_slides:
+    if 0 < len(items) < controlbox.instagram_publishing.minimum_event_slides:
         return {"status": "too_few_events", "batch_id": batch["id"]}
+    if not slides:
+        return {"status": "skipped", "error": _NO_SLIDES}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)
@@ -270,13 +284,62 @@ def _posts(nodes: list[Node]) -> int | None:
 
 def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> None:
     """From the profile: a new post with the gallery's newest ``slides`` pictures (the
-    slides, put there in order) selected oldest first, the caption typed, Share."""
+    slides, put there in order) selected oldest first, the caption typed, Share. One
+    slide (an outro-only post) is a single photo: the newest picture, no multiple
+    selection."""
     # Our own profile from the tab bar: a profile opened by its link shows no Create button.
     device.reset_app(user)
     device.open_instagram(user)
     device.tap_when(_PROFILE_TAB, seconds=_SCREEN_SECONDS)
     device.tap_when(_CREATE, seconds=_SCREEN_SECONDS)
     device.tap_when(_NEW_POST, seconds=_SCREEN_SECONDS)
+    if slides == 1:
+        _select_newest(device)
+    else:
+        _select_slides(device, slides)
+    device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
+    device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
+
+    def caption_or_sheet(nodes: list[Node]) -> Node | None:
+        found = device.find(_CAPTION, nodes)
+        if found is None:
+            _dismiss_sheet(device, nodes)
+        return found
+
+    caption_field = device.watch(caption_or_sheet, seconds=_SCREEN_SECONDS)
+    if caption_field is None:
+        raise EmulatorError("The composer never showed its caption field")
+    device.tap(caption_field)
+    time.sleep(1)
+    chunks = _caption_chunks(caption)
+    if slides == 1:
+        # A single photo's caption is typed on the post's own screen, where the hashtag
+        # suggestions the closing tag opens cover Share, unseen by the screen reader
+        # (testu 2026-12-17: Share's tap picked "#wat2doentertainments"); a space after
+        # the tag closes them.
+        chunks = [*chunks, " "]
+    device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
+    # Back closes the keyboard; the caption screen's OK leads to the post's last screen and
+    # its Share. A tap while the keyboard is still closing can be lost, so OK is tapped
+    # again until Share shows. A Back with no keyboard up leaves the post's screen
+    # (testu 2026-12-17, a single photo: back to the photo editor), so only while it shows.
+    if _keyboard_up(device) is not False:
+        device.back()
+    for _ in range(3):
+        seen = device.watch(
+            lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes), seconds=10
+        )
+        if seen is not None and seen.labelled(_SHARE):
+            device.tap(seen)
+            return
+        if seen is not None:
+            device.tap(seen)
+        time.sleep(2)
+    raise EmulatorError("The caption screen never led to Share")
+
+
+def _select_slides(device: EmulatorDevice, slides: int) -> None:
+    """Select the gallery's newest ``slides`` pictures, oldest first."""
     _select_multiple(device)
     thumbnails = device.watch(
         lambda nodes: found if len(found := _thumbnails(nodes)) >= slides else None,
@@ -301,37 +364,26 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
         numbers = _tap_and_read(device, 0, slides, numbers)
     if numbers != wanted:
         raise EmulatorError(f"The slides were selected out of order: {numbers}")
-    device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
-    device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
 
-    def caption_or_sheet(nodes: list[Node]) -> Node | None:
-        found = device.find(_CAPTION, nodes)
-        if found is None:
-            _dismiss_sheet(device, nodes)
-        return found
 
-    caption_field = device.watch(caption_or_sheet, seconds=_SCREEN_SECONDS)
-    if caption_field is None:
-        raise EmulatorError("The composer never showed its caption field")
-    device.tap(caption_field)
+def _select_newest(device: EmulatorDevice) -> None:
+    """Select the gallery's newest picture alone, the single photo of an outro-only post.
+    Multiple selection, when the composer kept it on, starts with the newest picture as
+    number 1; anything else selected turns it off first, and a tap then shows the newest
+    picture as the post."""
+    nodes = device.watch(
+        lambda nodes: nodes if _thumbnails(nodes) else None, seconds=_SCREEN_SECONDS
+    )
+    if not nodes:
+        raise EmulatorError("The gallery did not show the slide")
+    numbers = _numbers(nodes, len(_thumbnails(nodes)))
+    if numbers[0] == 1 and not any(numbers[1:]):
+        return
+    if any(numbers):
+        device.tap_when(_MULTI_SELECT, seconds=_SCREEN_SECONDS)
+        time.sleep(1)
+    device.tap(_thumbnails(device.screen())[0])
     time.sleep(1)
-    chunks = _caption_chunks(caption)
-    device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
-    # Back closes the keyboard; the caption screen's OK leads to the post's last screen and
-    # its Share. A tap while the keyboard is still closing can be lost, so OK is tapped
-    # again until Share shows.
-    device.back()
-    for _ in range(3):
-        seen = device.watch(
-            lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes), seconds=10
-        )
-        if seen is not None and seen.labelled(_SHARE):
-            device.tap(seen)
-            return
-        if seen is not None:
-            device.tap(seen)
-        time.sleep(2)
-    raise EmulatorError("The caption screen never led to Share")
 
 
 def _numbers(nodes: list[Node], slides: int) -> list[int | None]:
@@ -401,6 +453,12 @@ def _caption_ok(device: EmulatorDevice, nodes: list[Node]) -> Node | None:
     return next(
         (node for node in nodes if node.labelled(_NEXT) and node.label.strip() == "OK"), None
     )
+
+
+def _keyboard_up(device: EmulatorDevice) -> bool | None:
+    from services.instagram_sessions.moves import keyboard_up
+
+    return keyboard_up(device)
 
 
 def _caption_chunks(caption: str) -> list[str]:

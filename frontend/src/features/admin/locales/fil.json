@@ -432,7 +432,8 @@
         "posted": "Naibahagi sa story ang orihinal na post ng bawat event.",
         "partial": "Naibahagi sa story, pero may ilang post na hindi kasama: {{reason}}",
         "failed": "Hindi naibahagi sa story: {{reason}}",
-        "none": "Nailathala ang carousel na ito bago pa ibinabahagi sa story ang mga post ng event."
+        "none": "Nailathala ang carousel na ito bago pa ibinabahagi sa story ang mga post ng event.",
+        "noEvents": "Walang event slide ang post na ito, kaya walang post ng event na ibinabahagi sa story."
       }
     },
     "socialAccounts": {

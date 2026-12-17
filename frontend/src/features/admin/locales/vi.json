@@ -432,7 +432,8 @@
         "posted": "Đã chia sẻ bài đăng gốc của mọi sự kiện lên tin.",
         "partial": "Đã chia sẻ lên tin nhưng thiếu một số bài: {{reason}}",
         "failed": "Chưa chia sẻ lên tin: {{reason}}",
-        "none": "Băng chuyền này được đăng trước khi bài đăng của sự kiện được đưa lên tin."
+        "none": "Băng chuyền này được đăng trước khi bài đăng của sự kiện được đưa lên tin.",
+        "noEvents": "Bài đăng này không có trang sự kiện nào, nên không có bài đăng sự kiện nào được chia sẻ lên tin."
       }
     },
     "socialAccounts": {
