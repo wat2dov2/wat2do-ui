@@ -430,5 +430,17 @@
     "secondary_hex": "#FDB515",
     "secondary_name": "Secondary brand color",
     "notes": "Primary is the background; secondary is the Wat2Do mark."
+  },
+  {
+    "slug": "ucf",
+    "official_name": "University of Central Florida",
+    "confidence": "high",
+    "source_url": "https://www.ucf.edu/brand/visual-expression/",
+    "file": "ucf.jpg",
+    "primary_hex": "#000000",
+    "primary_name": "Black",
+    "secondary_hex": "#FFC904",
+    "secondary_name": "Bright Gold",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Bright Gold is UCF's Pantone 7406 in its pre-2026 web mix; the 2026 brand calls the same Pantone Bold Gold (#EDB80D), and the wat2do.ucf Instagram avatar already uses #FFC904."
   }
 ]

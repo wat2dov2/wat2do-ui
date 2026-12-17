@@ -27,6 +27,7 @@ const SCHOOL_ICON_SLUGS: ReadonlySet<string> = new Set([
   "ualberta",
   "ubc",
   "ucalgary",
+  "ucf",
   "udem",
   "ulaval",
   "umanitoba",
