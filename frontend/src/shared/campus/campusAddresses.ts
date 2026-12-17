@@ -61,6 +61,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   ubc: { streetAddress: "6200 University Blvd", addressLocality: "Vancouver", addressRegion: "BC", postalCode: "V6T 1Z4", addressCountry: "CA" },
   // SOURCE: https://www.ucalgary.ca/
   ucalgary: { streetAddress: "2500 University Drive NW", addressLocality: "Calgary", addressRegion: "AB", postalCode: "T2N 1N4", addressCountry: "CA" },
+  // SOURCE: https://www.ucf.edu/ (site footer)
+  ucf: { streetAddress: "4000 Central Florida Blvd.", addressLocality: "Orlando", addressRegion: "FL", postalCode: "32816", addressCountry: "US" },
   // SOURCE: https://www.umontreal.ca/
   udem: { streetAddress: "2900, boul. Édouard-Montpetit", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H3T 1J4", addressCountry: "CA" },
   // SOURCE: https://www.ulaval.ca/

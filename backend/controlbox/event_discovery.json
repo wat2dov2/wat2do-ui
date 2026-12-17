@@ -48,6 +48,7 @@
       "ualberta": [-113.5263, 53.5232],
       "ubc": [-123.246, 49.2606],
       "ucalgary": [-114.13, 51.0784],
+      "ucf": [-81.1971, 28.5996],
       "udem": [-73.6152, 45.5031],
       "ulaval": [-71.2747, 46.7817],
       "umanitoba": [-97.1366, 49.8075],
@@ -3110,6 +3111,89 @@
                 "start_date": "2026-11-30",
                 "end_date": "2026-12-21",
                 "source_url": "https://bulletin.engin.umich.edu/academic-calendar-and-deadlines/academic-calendar/"
+              }
+            ]
+          }
+        ]
+      },
+      "ucf": {
+        "instructions": "University of Central Florida, main campus in Orlando. Use America/New_York local dates. Fall 2026 classes began August 24 and final exams ran December 4-10; Spring 2027 classes begin January 11, spring break is March 15-21 and final exams run April 28 to May 4. UCF Downtown and the Rosen College of Hospitality Management are UCF's own Orlando campuses. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UCF Homecoming; the academic calendar lists the Homecoming game against BYU on 2026-10-24. The editorial display span starts 14 days before it. Tag only an explicit homecoming event, such as a named Homecoming week event, Spirit Splash or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-10",
+                "end_date": "2026-10-24",
+                "source_url": "https://calendar.ucf.edu/2026/fall"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-12",
+                "source_url": "https://calendar.ucf.edu/2026/fall",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as Weeks of Welcome or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://calendar.ucf.edu/2026/fall"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-20",
+                "end_date": "2026-12-10",
+                "source_url": "https://calendar.ucf.edu/2026/fall"
+              },
+              {
+                "start_date": "2027-04-14",
+                "end_date": "2027-05-04",
+                "source_url": "https://calendar.ucf.edu/2027/spring"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final examinations run 2026-12-04 to 2026-12-10 in Fall 2026 and 2027-04-28 to 2027-05-04 in Spring 2027. Display begins 14 days before the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-20",
+                "end_date": "2026-12-10",
+                "source_url": "https://calendar.ucf.edu/2026/fall"
+              },
+              {
+                "start_date": "2027-04-14",
+                "end_date": "2027-05-04",
+                "source_url": "https://calendar.ucf.edu/2027/spring"
               }
             ]
           }
