@@ -315,8 +315,10 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     device.type_unicode(user, chunks, pause=_CAPTION_PAUSE_SECONDS)
     # Back closes the keyboard; the caption screen's OK leads to the post's last screen and
     # its Share. A tap while the keyboard is still closing can be lost, so OK is tapped
-    # again until Share shows.
-    device.back()
+    # again until Share shows. A Back with no keyboard up leaves the post's screen
+    # (testu 2026-12-17, a single photo: back to the photo editor), so only while it shows.
+    if _keyboard_up(device) is not False:
+        device.back()
     for _ in range(3):
         seen = device.watch(
             lambda nodes: device.find(_SHARE, nodes) or _caption_ok(device, nodes), seconds=10
@@ -445,6 +447,12 @@ def _caption_ok(device: EmulatorDevice, nodes: list[Node]) -> Node | None:
     return next(
         (node for node in nodes if node.labelled(_NEXT) and node.label.strip() == "OK"), None
     )
+
+
+def _keyboard_up(device: EmulatorDevice) -> bool | None:
+    from services.instagram_sessions.moves import keyboard_up
+
+    return keyboard_up(device)
 
 
 def _caption_chunks(caption: str) -> list[str]:
