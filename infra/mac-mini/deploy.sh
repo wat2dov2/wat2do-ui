@@ -198,7 +198,12 @@ aws s3 sync "$open_next/assets/_next/static" "s3://$web_bucket/_assets/_next/sta
   --only-show-errors --cache-control "public, max-age=31536000, immutable"
 aws s3 sync "$open_next/assets" "s3://$web_bucket/_assets" --exclude "_next/static/*" \
   --only-show-errors --cache-control "public, max-age=0, s-maxage=31536000, must-revalidate"
-aws s3 sync "$open_next/cache" "s3://$web_bucket/_cache" --only-show-errors
+# Not the build's data snapshots (__fetch): the build read them before this
+# release's migrations ran, or reused ~/wat2do-build's copy up to an hour old,
+# and the new site would serve them as fresh for up to an hour (2026-12-17: the
+# school directory a build shipped left ucf, added by migration, off wat2do.io/schools).
+# The site reads each snapshot from the API on its first request instead.
+aws s3 sync "$open_next/cache" "s3://$web_bucket/_cache" --exclude "__fetch/*" --only-show-errors
 
 log "deploying $sha to the website's functions"
 # Each bundle goes through the web bucket: S3 retries a slow upload in parts,
