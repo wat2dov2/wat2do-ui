@@ -153,6 +153,7 @@ def database(context: Context) -> dict[str, Any]:
         ), batches as (
           select b.*, s.slug from instagram_publish_batches b left join schools s on s.id = b.school_id
           where b.local_date = (now() at time zone 'America/Toronto')::date
+            and not coalesce(s.hidden, false)  -- the test school's harness drafts are no outage
         )
         select json_build_object(
           'read_only', current_setting('default_transaction_read_only'),
