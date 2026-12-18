@@ -49,6 +49,9 @@ const AdminCompetitorPainPointsPage = lazy(() =>
 const AdminOutreachPage = lazy(() =>
   import("@/features/admin/pages/AdminOutreachPage").then(m => ({ default: m.AdminOutreachPage }))
 );
+const AdminCampusPartnersPage = lazy(() =>
+  import("@/features/admin/pages/AdminCampusPartnersPage").then(m => ({ default: m.AdminCampusPartnersPage }))
+);
 const AdminSocialAccountsPage = lazy(() =>
   import("@/features/admin/pages/AdminSocialAccountsPage").then(m => ({ default: m.AdminSocialAccountsPage }))
 );
@@ -142,6 +145,10 @@ export function AdminCompetitorPainPointsRoute() {
 
 export function AdminOutreachRoute() {
   return <AdminSuspense><AdminOutreachPage /></AdminSuspense>;
+}
+
+export function AdminCampusPartnersRoute() {
+  return <AdminSuspense><AdminCampusPartnersPage /></AdminSuspense>;
 }
 
 export function AdminSponsorsRoute() {

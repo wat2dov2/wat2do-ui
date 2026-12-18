@@ -62,9 +62,10 @@ function PageHeader({
   className,
   ...props
 }: PageHeaderProps) {
+  // A page's controls (back, actions) are of no use on paper, so a printed page shows only its heading.
   const backButton = back ? (
     "href" in back ? (
-      <Button asChild variant="outline" size="sm" data-slot="page-back" data-skeleton-key="page-back">
+      <Button asChild variant="outline" size="sm" data-slot="page-back" data-skeleton-key="page-back" className="print:hidden">
         <Link href={back.href}>
           <ArrowLeft />
           {back.label}
@@ -76,6 +77,7 @@ function PageHeader({
         variant="outline"
         size="sm"
         data-slot="page-back"
+        className="print:hidden"
         onClick={back.onClick}
       >
         <ArrowLeft />
@@ -138,6 +140,7 @@ function PageHeader({
       gap={2}
       align="center"
       wrap
+      className="print:hidden"
     >
       {actions}
     </Stack>

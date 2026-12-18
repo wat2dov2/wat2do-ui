@@ -49,6 +49,12 @@ export const queryKeys = {
     reports: (page: number) => [...queryKeys.competitorPainPoints.all, "reports", page] as const,
     features: (status: string) => [...queryKeys.competitorPainPoints.all, "features", status] as const,
   },
+  campusPartners: {
+    all: ["campus-partners"] as const,
+    list: () => [...queryKeys.campusPartners.all, "list"] as const,
+    page: (school: string, slug: string) => [...queryKeys.campusPartners.all, "page", school, slug] as const,
+    report: (token: string, month: string | null) => [...queryKeys.campusPartners.all, "report", token, month ?? ""] as const,
+  },
   outreach: {
     all: ["outreach"] as const,
     leads: (page: number, filters: object) => [...queryKeys.outreach.all, "leads", page, filters] as const,

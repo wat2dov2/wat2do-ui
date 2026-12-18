@@ -1,5 +1,9 @@
 //! Claims to manage a club: `POST /clubs/{club_id}/claims`, and the admin
 //! queue at `/clubs/claims`.
+//!
+//! A claim sent from a campus partner's page names the partner
+//! (`campus_partner`, its page's slug), and the claim keeps it: the clubs a
+//! partner onboarded are those with an approved claim from its page.
 
 use axum::Json;
 use axum::body::Bytes;
@@ -16,8 +20,8 @@ use uuid::Uuid;
 
 use super::members::{AddError, add_member};
 use super::{
-    AdminFilters, ClubResponse, admin_page_sql, club_id_into, emails, get_club, is_club_member,
-    merge_err,
+    AdminFilters, CLUB_RESOURCES, ClubResponse, admin_page_sql, club_id_into, emails, get_club,
+    is_club_member, merge_err, revalidate,
 };
 use crate::api::AppState;
 use crate::api::auth::{AdminUser, DbUser};
@@ -26,6 +30,7 @@ use crate::api::errors::ApiError;
 use crate::api::json;
 use crate::api::messages::CLUB_NOT_FOUND;
 use crate::api::pagination::{Paginated, Pagination};
+use crate::api::routes::campus_partners::{CAMPUS_PARTNER_NOT_FOUND, PARTNER_CLUB_ALREADY_RUN};
 use crate::api::routes::users::UserResponse;
 use crate::api::validation::{Length, PathParams, QueryParams, Validator};
 use crate::constants::{MAX_SCHOOL_LENGTH, MAX_SEARCH_QUERY_LENGTH};
@@ -55,6 +60,9 @@ pub struct ClubClaimResponse {
     pub proof_url: Option<String>,
     pub status: String,
     pub rejection_reason: Option<String>,
+    /// The name of the campus partner whose page the claim was sent from.
+    #[schema(required = true)]
+    pub campus_partner: Option<String>,
     #[schema(value_type = String, format = DateTime)]
     #[serde(serialize_with = "json::datetime")]
     pub created_at: DateTime<Utc>,
@@ -72,7 +80,9 @@ crate::paginated_schema!(
 );
 
 const CLAIM_COLUMNS: &str = "cc.id, cc.club_id, cc.user_id, cc.executive_role, cc.proof_url, cc.status, \
-     cc.rejection_reason, cc.created_at, cc.updated_at";
+     cc.rejection_reason, \
+     (SELECT p.name FROM public.campus_partners p WHERE p.id = cc.partner_id) AS campus_partner, \
+     cc.created_at, cc.updated_at";
 
 impl ClubClaimResponse {
     /// A row of `CLAIM_COLUMNS`, with the embedded club and user (as `clubs`
@@ -101,6 +111,7 @@ impl ClubClaimResponse {
             proof_url: row.try_get("proof_url")?,
             status: row.try_get("status")?,
             rejection_reason: row.try_get("rejection_reason")?,
+            campus_partner: row.try_get("campus_partner")?,
             created_at: row.try_get("created_at")?,
             updated_at: row.try_get("updated_at")?,
             clubs,
@@ -189,6 +200,9 @@ pub struct ClubClaimCreate {
     executive_role: String,
     #[schema(max_length = 500)]
     proof_url: Option<String>,
+    /// The slug of the campus partner whose page the claim is sent from.
+    #[schema(max_length = 60)]
+    campus_partner: Option<String>,
 }
 
 #[utoipa::path(
@@ -213,14 +227,15 @@ pub async fn create_claim(
 ) -> Result<Response, ApiError> {
     let mut check = Validator::default();
     let id = club_id_into(&mut check, &path);
-    let (role, proof_url) = match Body::parse(&bytes, &headers, Extra::Ignore) {
+    let (role, proof_url, partner) = match Body::parse(&bytes, &headers, Extra::Ignore) {
         Ok(mut body) => {
             let role = body.required_string("executive_role", &Str::new().min(2).max(100));
             let proof_url = body.string("proof_url", &Str::new().max(500)).value();
+            let partner = body.string("campus_partner", &Str::new().max(60)).value();
             match body.finish() {
                 Ok(()) => {
                     check.finish()?;
-                    (role.unwrap_or_default(), proof_url)
+                    (role.unwrap_or_default(), proof_url, partner)
                 }
                 Err(error) => return Err(merge_err(check, error)),
             }
@@ -233,17 +248,22 @@ pub async fn create_claim(
     if is_club_member(&state.db, id, user.id).await {
         return Err(ApiError::conflict(ALREADY_MANAGED));
     }
+    let partner_id = match &partner {
+        Some(slug) => Some(club_partner(&state.db, id, slug).await?),
+        None => None,
+    };
     let now = Utc::now();
     let row = sqlx::query(&format!(
         "INSERT INTO public.club_claims AS cc \
-             (club_id, user_id, executive_role, proof_url, status, created_at, updated_at) \
-         VALUES ($1, $2, $3, $4, 'pending', $5, $5) RETURNING {CLAIM_COLUMNS}"
+             (club_id, user_id, executive_role, proof_url, status, partner_id, created_at, updated_at) \
+         VALUES ($1, $2, $3, $4, 'pending', $6, $5, $5) RETURNING {CLAIM_COLUMNS}"
     ))
     .bind(id)
     .bind(user.id)
     .bind(&role)
     .bind(&proof_url)
     .bind(now)
+    .bind(partner_id)
     .fetch_one(&state.db)
     .await?;
     Ok((
@@ -251,6 +271,30 @@ pub async fn create_claim(
         Json(ClubClaimResponse::from_row(&row)?),
     )
         .into_response())
+}
+
+/// The campus partner of the club's own school whose page is `slug`. A partner
+/// onboards clubs nobody runs yet, so a claim of a club that already has a team
+/// names none, and a slug the school has no partner for is refused: no claim
+/// names a partner it was not sent from.
+async fn club_partner(db: &sqlx::PgPool, club_id: i64, slug: &str) -> Result<Uuid, ApiError> {
+    let sql = format!(
+        "SELECT p.id, {} AS claimed FROM public.campus_partners p \
+         JOIN public.clubs c ON c.school_id = p.school_id WHERE c.id = $1 AND p.slug = $2",
+        crate::api::events::store::claimed_club!("c")
+    );
+    let row = read_with_retry(|| {
+        sqlx::query(&sql)
+            .bind(club_id)
+            .bind(slug)
+            .fetch_optional(db)
+    })
+    .await?
+    .ok_or_else(|| ApiError::not_found(CAMPUS_PARTNER_NOT_FOUND))?;
+    if row.try_get::<bool, _>("claimed")? {
+        return Err(ApiError::conflict(PARTNER_CLUB_ALREADY_RUN));
+    }
+    Ok(row.try_get("id")?)
 }
 
 #[allow(dead_code)]
@@ -328,6 +372,11 @@ pub async fn update_claim(
         match add_member(&state.db, i64::from(claim.club_id), claim.user_id).await {
             Ok(_) | Err(AddError::AlreadyMember) => {}
             Err(AddError::Api(error)) => return Err(error),
+        }
+        // The club now has a team, so its school's club directory (and the
+        // campus partner pages built on it) must show it claimed.
+        if let Some(club) = get_club(&state.db, i64::from(claim.club_id)).await? {
+            revalidate(std::slice::from_ref(&club.school), CLUB_RESOURCES).await;
         }
     }
     if super::decision_changed(&previous, &status) {

@@ -110,7 +110,56 @@
       "differentClub": "ਇਹ ਕੋਈ ਹੋਰ ਕਲੱਬ ਹੈ"
     },
     "resultsLabel": "{{count}} ਸੰਸਥਾਵਾਂ ਮਿਲੀਆਂ",
-    "cardLabel": "ਸੰਸਥਾ: {{name}}"
+    "cardLabel": "ਸੰਸਥਾ: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "{{school}} ਦੇ ਸਾਰੇ ਕਲੱਬ ਇੱਕ ਥਾਂ। ਆਪਣਾ ਕਲੱਬ ਕਲੇਮ ਕਰੋ ਤਾਂ ਜੋ ਇਵੈਂਟ ਪੋਸਟ ਕਰ ਸਕੋ, Wat2Do ਦੇ Instagram ਉੱਤੇ ਫ਼ੀਚਰ ਹੋਵੋ ਅਤੇ ਵੇਖੋ ਕੌਣ ਆ ਰਿਹਾ ਹੈ।",
+      "claimVia": "{{partner}} ਦੇ ਪੇਜ ਤੋਂ ਭੇਜਿਆ",
+      "clubsOnWat2do": "Wat2Do ਉੱਤੇ {{school}} ਦੇ ਕਲੱਬ",
+      "clubsClaimed": "ਆਪਣੀ ਟੀਮ ਵੱਲੋਂ ਚਲਾਏ ਜਾਂਦੇ",
+      "eventsThisWeek": "ਇਸ ਹਫ਼ਤੇ ਦੇ ਇਵੈਂਟ",
+      "findYourClub": "ਆਪਣਾ ਕਲੱਬ ਲੱਭੋ",
+      "findYourClubDescription": "{{partner}} ਨੇ ਸਾਂਝਾ ਕੀਤਾ। ਇਹ ਮੁਫ਼ਤ ਹੈ ਅਤੇ ਇੱਕ ਮਿੰਟ ਲੱਗਦਾ ਹੈ: ਆਪਣੀ ਭੂਮਿਕਾ ਦੱਸੋ ਅਤੇ ਇੱਕ ਐਡਮਿਨ ਇਸ ਨੂੰ ਜਾਂਚੇਗਾ।",
+      "tabUnclaimed": "ਹਾਲੇ ਕਲੇਮ ਨਹੀਂ ਹੋਏ",
+      "tabClaimed": "ਕਲੇਮ ਹੋਏ",
+      "searchClubs": "ਕਲੱਬ ਲੱਭੋ",
+      "noClubs": "ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਕਲੱਬ ਨਹੀਂ ਮਿਲਦਾ।",
+      "notClaimed": "ਹਾਲੇ ਕਲੇਮ ਨਹੀਂ ਹੋਇਆ",
+      "runByTeam": "Wat2Do ਉੱਤੇ ਆਪਣੀ ਟੀਮ ਵੱਲੋਂ ਚਲਾਇਆ ਜਾਂਦਾ",
+      "claim": "ਇਹ ਕਲੱਬ ਕਲੇਮ ਕਰੋ",
+      "viewClub": "ਪੇਜ ਵੇਖੋ",
+      "thisWeek": "ਇਸ ਹਫ਼ਤੇ {{school}} ਵਿੱਚ",
+      "noEventsThisWeek": "ਇਸ ਹਫ਼ਤੇ ਦੇ ਬਾਕੀ ਦਿਨਾਂ ਲਈ ਹਾਲੇ ਕੁਝ ਨਹੀਂ।",
+      "missingTitle": "ਇਹ ਪਾਰਟਨਰ ਪੇਜ ਮੌਜੂਦ ਨਹੀਂ",
+      "missingDescription": "ਹੋ ਸਕਦਾ ਹੈ ਲਿੰਕ ਗਲਤ ਲਿਖਿਆ ਹੋਵੇ, ਜਾਂ ਪੇਜ ਕਿਸੇ ਹੋਰ ਸਕੂਲ ਦੀ ਸਾਈਟ ਦਾ ਹੋਵੇ।",
+      "report": {
+        "subtitle": "{{month}} ਦੀ ਮਾਸਿਕ ਰਿਪੋਰਟ",
+        "subtitleToDate": "{{month}} ਦੀ ਮਾਸਿਕ ਰਿਪੋਰਟ (ਹੁਣ ਤੱਕ)",
+        "previousMonth": "ਪਿਛਲਾ ਮਹੀਨਾ",
+        "nextMonth": "ਅਗਲਾ ਮਹੀਨਾ",
+        "print": "ਪ੍ਰਿੰਟ ਕਰੋ ਜਾਂ PDF ਵਜੋਂ ਸੰਭਾਲੋ",
+        "stats": {
+          "clubs_onboarded": "ਜੁੜੇ ਕਲੱਬ",
+          "events_listed": "ਲਿਸਟ ਕੀਤੇ ਇਵੈਂਟ",
+          "rsvps": "RSVP",
+          "check_ins": "ਚੈੱਕ-ਇਨ"
+        },
+        "same": "{{month}} ਜਿੰਨਾ",
+        "up": "{{month}} ਨਾਲੋਂ {{number}} ਵੱਧ ({{percent}}%)",
+        "upFromNone": "{{month}} ਵਿੱਚ ਸਿਫ਼ਰ ਦੇ ਮੁਕਾਬਲੇ {{number}} ਵੱਧ",
+        "down": "{{month}} ਨਾਲੋਂ {{number}} ਘੱਟ ({{percent}}%)",
+        "onboardedToDate": "{{month}} ਦੇ ਅੰਤ ਤੱਕ {{partner}} ਰਾਹੀਂ ਜੁੜੇ ਕਲੱਬ: {{number}}",
+        "onboardedSoFar": "ਹੁਣ ਤੱਕ {{partner}} ਰਾਹੀਂ ਜੁੜੇ ਕਲੱਬ: {{number}}",
+        "schoolClaimed": "ਅੱਜ ਸਕੂਲ ਦੇ {{total}} ਵਿੱਚੋਂ {{claimed}} ਕਲੱਬ Wat2Do ਉੱਤੇ ਆਪਣੀ ਟੀਮ ਵੱਲੋਂ ਚਲਾਏ ਜਾਂਦੇ ਹਨ।",
+        "activeClubs": "ਸਭ ਤੋਂ ਸਰਗਰਮ ਕਲੱਬ",
+        "activeClubsDescription": "{{month}} ਵਿੱਚ ਚੈੱਕ-ਇਨ, ਫਿਰ RSVP ਦੇ ਕ੍ਰਮ ਵਿੱਚ। ਹਰ ਅੰਕੜਾ Wat2Do ਦੇ ਰਿਕਾਰਡ ਤੋਂ ਆਉਂਦਾ ਹੈ: ਤੁਹਾਡੇ ਪੇਜ ਤੋਂ ਮਨਜ਼ੂਰ ਕਲੇਮ, ਉਨ੍ਹਾਂ ਕਲੱਬਾਂ ਦੇ ਇਵੈਂਟ, ਅਤੇ ਉਨ੍ਹਾਂ ਦੇ ਇਵੈਂਟਾਂ ਵਿੱਚ RSVP ਅਤੇ ਟਿਕਟ ਚੈੱਕ-ਇਨ।",
+        "club": "ਕਲੱਬ",
+        "onboardedOn": "{{date}} ਨੂੰ ਜੁੜਿਆ",
+        "noClubs": "ਇਸ ਪੇਜ ਤੋਂ ਹਾਲੇ ਕੋਈ ਕਲੱਬ ਨਹੀਂ ਜੁੜਿਆ।",
+        "missingTitle": "ਇਹ ਰਿਪੋਰਟ ਲਿੰਕ ਕੰਮ ਨਹੀਂ ਕਰਦਾ",
+        "missingDescription": "ਆਪਣੀ ਮਾਸਿਕ ਰਿਪੋਰਟ ਦੇ ਨਵੇਂ ਲਿੰਕ ਲਈ Wat2Do ਨੂੰ ਕਹੋ।"
+      }
+    }
   },
   "inviteLanding": {
     "validating": "ਸੱਦਾ ਲਿੰਕ ਪ੍ਰਮਾਣਿਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ...",

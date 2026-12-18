@@ -107,7 +107,56 @@
       "differentClub": "呢個係另一個學會"
     },
     "resultsLabel": "搵到 {{count}} 個組織",
-    "cardLabel": "組織：{{name}}"
+    "cardLabel": "組織：{{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "{{school}} 所有學會，一個地方睇晒。認領你嘅學會就可以發佈活動、登上 Wat2Do 嘅 Instagram，同埋睇到邊個會嚟。",
+      "claimVia": "由 {{partner}} 嘅頁面發出",
+      "clubsOnWat2do": "Wat2Do 上嘅 {{school}} 學會",
+      "clubsClaimed": "由團隊管理",
+      "eventsThisWeek": "今個星期嘅活動",
+      "findYourClub": "搵你嘅學會",
+      "findYourClubDescription": "由 {{partner}} 分享。免費，一分鐘搞掂：話我哋知你嘅職位，管理員會核實。",
+      "tabUnclaimed": "未認領",
+      "tabClaimed": "已認領",
+      "searchClubs": "搜尋學會",
+      "noClubs": "冇學會符合你嘅搜尋。",
+      "notClaimed": "未認領",
+      "runByTeam": "由團隊喺 Wat2Do 管理",
+      "claim": "認領呢個學會",
+      "viewClub": "睇頁面",
+      "thisWeek": "今個星期喺 {{school}}",
+      "noEventsThisWeek": "今個星期餘下嘅日子暫時未有活動。",
+      "missingTitle": "呢個合作夥伴頁面唔存在",
+      "missingDescription": "條連結可能打錯，或者個頁面屬於另一間學校嘅網站。",
+      "report": {
+        "subtitle": "{{month}} 每月報告",
+        "subtitleToDate": "{{month}} 每月報告（本月截至目前）",
+        "previousMonth": "上個月",
+        "nextMonth": "下個月",
+        "print": "列印或儲存為 PDF",
+        "stats": {
+          "clubs_onboarded": "加入嘅學會",
+          "events_listed": "發佈嘅活動",
+          "rsvps": "報名人數",
+          "check_ins": "簽到"
+        },
+        "same": "同 {{month}} 一樣",
+        "up": "比 {{month}} 多 {{number}}（{{percent}}%）",
+        "upFromNone": "比 {{month}} 嘅零多 {{number}}",
+        "down": "比 {{month}} 少 {{number}}（{{percent}}%）",
+        "onboardedToDate": "截至 {{month}} 月尾經 {{partner}} 加入嘅學會：{{number}}",
+        "onboardedSoFar": "至今經 {{partner}} 加入嘅學會：{{number}}",
+        "schoolClaimed": "而家學校 {{total}} 個學會之中有 {{claimed}} 個由團隊喺 Wat2Do 管理。",
+        "activeClubs": "最活躍嘅學會",
+        "activeClubsDescription": "{{month}} 按簽到排，其次按報名。每個數字都嚟自 Wat2Do 嘅紀錄：經你頁面批准嘅認領、呢啲學會嘅活動，同埋佢哋活動嘅報名同門票簽到。",
+        "club": "學會",
+        "onboardedOn": "{{date}} 加入",
+        "noClubs": "暫時未有學會經呢個頁面加入。",
+        "missingTitle": "呢條報告連結用唔到",
+        "missingDescription": "請向 Wat2Do 攞條新嘅每月報告連結。"
+      }
+    }
   },
   "inviteLanding": {
     "validating": "正在驗證邀請連結…",

@@ -732,6 +732,44 @@
       "ownerId": "ID del propietario: {{id}}"
     },
     "followCandidatesTab": "Cuentas para seguir",
-    "automatedFollowsTab": "Seguimientos automáticos"
+    "automatedFollowsTab": "Seguimientos automáticos",
+    "campusPartners": {
+      "title": "Socios del campus",
+      "titleOne": "Socio del campus",
+      "description": "La oficina de cada escuela que llega a todos los clubes: comparte su página de marca compartida con los clubes y envíale un informe mensual.",
+      "cardDescription": "Páginas de marca compartida, informes mensuales y clubes incorporados por socio",
+      "add": "Añadir socio",
+      "createTitle": "Añadir un socio del campus",
+      "createDescription": "Su nombre da la dirección de su página en el sitio de la escuela, como /partners/wusa-clubs.",
+      "chooseSchool": "Elige una escuela",
+      "name": "Nombre",
+      "namePlaceholder": "p. ej., WUSA Clubs",
+      "kind": "Tipo",
+      "kinds": {
+        "clubs_office": "Oficina de clubes",
+        "residence_life": "Vida en residencias",
+        "orientation": "Orientación"
+      },
+      "created": "{{name}} añadido",
+      "nameTaken": "Esta escuela ya tiene un socio con ese nombre.",
+      "createFailed": "No se pudo añadir el socio.",
+      "stats": {
+        "partners": "Socios",
+        "clubsOnboarded": "Clubes incorporados",
+        "clubsPerPartner": "Clubes incorporados por socio",
+        "clubsPerPartnerNote": "Reclamaciones aprobadas enviadas desde páginas de socios"
+      },
+      "emptyTitle": "Todavía no hay socios del campus",
+      "emptyDescription": "Añade la oficina de clubes de una escuela para darle una página de marca compartida y un informe mensual.",
+      "partner": "Socio",
+      "claimsPending": "Reclamaciones pendientes",
+      "copyPageLink": "Copiar enlace de la página",
+      "copyReportLink": "Copiar enlace del informe",
+      "openReport": "Abrir informe",
+      "linkCopied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar el enlace.",
+      "claimVia": "Socio del campus",
+      "viaPartner": "vía {{partner}}"
+    }
   }
 }

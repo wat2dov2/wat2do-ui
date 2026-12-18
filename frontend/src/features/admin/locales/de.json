@@ -732,6 +732,44 @@
       "ownerId": "Inhaber-ID: {{id}}"
     },
     "followCandidatesTab": "Konten zum Folgen",
-    "automatedFollowsTab": "Automatische Follows"
+    "automatedFollowsTab": "Automatische Follows",
+    "campusPartners": {
+      "title": "Campus-Partner",
+      "titleOne": "Campus-Partner",
+      "description": "Die Stelle an jeder Hochschule, die alle Clubs erreicht: Teile ihre Co-Branding-Seite mit den Clubs und schicke ihr einen Monatsbericht.",
+      "cardDescription": "Co-Branding-Seiten, Monatsberichte und aufgenommene Clubs pro Partner",
+      "add": "Partner hinzufügen",
+      "createTitle": "Campus-Partner hinzufügen",
+      "createDescription": "Sein Name ergibt die Adresse seiner Seite auf der Website der Hochschule, etwa /partners/wusa-clubs.",
+      "chooseSchool": "Hochschule wählen",
+      "name": "Name",
+      "namePlaceholder": "z. B. WUSA Clubs",
+      "kind": "Art",
+      "kinds": {
+        "clubs_office": "Clubbüro",
+        "residence_life": "Wohnheimleben",
+        "orientation": "Orientierung"
+      },
+      "created": "{{name}} hinzugefügt",
+      "nameTaken": "Diese Hochschule hat schon einen Partner mit diesem Namen.",
+      "createFailed": "Partner konnte nicht hinzugefügt werden.",
+      "stats": {
+        "partners": "Partner",
+        "clubsOnboarded": "Aufgenommene Clubs",
+        "clubsPerPartner": "Aufgenommene Clubs pro Partner",
+        "clubsPerPartnerNote": "Genehmigte Ansprüche über Partnerseiten"
+      },
+      "emptyTitle": "Noch keine Campus-Partner",
+      "emptyDescription": "Füge das Clubbüro einer Hochschule hinzu, um ihm eine Co-Branding-Seite und einen Monatsbericht zu geben.",
+      "partner": "Partner",
+      "claimsPending": "Offene Ansprüche",
+      "copyPageLink": "Seitenlink kopieren",
+      "copyReportLink": "Berichtslink kopieren",
+      "openReport": "Bericht öffnen",
+      "linkCopied": "Link kopiert",
+      "copyFailed": "Link konnte nicht kopiert werden.",
+      "claimVia": "Campus-Partner",
+      "viaPartner": "über {{partner}}"
+    }
   }
 }

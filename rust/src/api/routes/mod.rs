@@ -5,6 +5,7 @@ mod admin_tools_database_tests;
 pub mod ai;
 pub mod auth;
 pub mod calendar;
+pub mod campus_partners;
 pub mod clubs;
 pub mod competitor_pain_points;
 pub mod contact;

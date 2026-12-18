@@ -732,6 +732,44 @@
       "ownerId": "所有者 ID：{{id}}"
     },
     "followCandidatesTab": "待关注账号",
-    "automatedFollowsTab": "自动关注"
+    "automatedFollowsTab": "自动关注",
+    "campusPartners": {
+      "title": "校园合作伙伴",
+      "titleOne": "校园合作伙伴",
+      "description": "每所学校里能联系到所有社团的部门：把联名页面分享给社团，并每月发送报告。",
+      "cardDescription": "联名页面、月度报告和每个合作伙伴带来的社团",
+      "add": "添加合作伙伴",
+      "createTitle": "添加校园合作伙伴",
+      "createDescription": "名称决定其页面在学校网站上的地址，例如 /partners/wusa-clubs。",
+      "chooseSchool": "选择学校",
+      "name": "名称",
+      "namePlaceholder": "例如 WUSA Clubs",
+      "kind": "类型",
+      "kinds": {
+        "clubs_office": "社团办公室",
+        "residence_life": "宿舍生活",
+        "orientation": "迎新"
+      },
+      "created": "已添加 {{name}}",
+      "nameTaken": "这所学校已有同名的合作伙伴。",
+      "createFailed": "无法添加合作伙伴。",
+      "stats": {
+        "partners": "合作伙伴",
+        "clubsOnboarded": "加入的社团",
+        "clubsPerPartner": "每个合作伙伴带来的社团",
+        "clubsPerPartnerNote": "从合作伙伴页面发出并获批准的认领"
+      },
+      "emptyTitle": "还没有校园合作伙伴",
+      "emptyDescription": "添加一所学校的社团办公室，为其提供联名页面和月度报告。",
+      "partner": "合作伙伴",
+      "claimsPending": "待处理的认领",
+      "copyPageLink": "复制页面链接",
+      "copyReportLink": "复制报告链接",
+      "openReport": "打开报告",
+      "linkCopied": "链接已复制",
+      "copyFailed": "无法复制链接。",
+      "claimVia": "校园合作伙伴",
+      "viaPartner": "经由 {{partner}}"
+    }
   }
 }

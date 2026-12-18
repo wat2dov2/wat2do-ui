@@ -57,6 +57,10 @@ SKIPPED_GET_ROUTES = {
     "/clubs/{club_id}/payouts": (
         "May refresh the club's Stripe account, which writes its stored state."
     ),
+    "/campus-partners/{school}/{slug}": (
+        "Needs a campus partner at the profiled school, and an admin creates each one."
+    ),
+    "/campus-partner-reports/{token}": "Requires a campus partner's private report token.",
 }
 
 
@@ -142,6 +146,7 @@ AUTHENTICATED_ENDPOINTS = (
     Endpoint("/clubs/admin", "/clubs/admin?page=1&page_size=20", True),
     Endpoint("/notifications/", "/notifications/", True),
     Endpoint("/clubs/claims", "/clubs/claims", True),
+    Endpoint("/campus-partners/", "/campus-partners/", True),
     Endpoint("/clubs/mine", "/clubs/mine", True),
     Endpoint(
         "/clubs/review",

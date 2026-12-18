@@ -110,7 +110,56 @@
       "differentClub": "यह कोई दूसरा क्लब है"
     },
     "resultsLabel": "{{count}} संगठन मिले",
-    "cardLabel": "संगठन: {{name}}"
+    "cardLabel": "संगठन: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "{{school}} के सभी क्लब एक जगह। अपना क्लब क्लेम करें ताकि आप इवेंट पोस्ट कर सकें, Wat2Do के Instagram पर फ़ीचर हों और देखें कौन आ रहा है।",
+      "claimVia": "{{partner}} के पेज से भेजा गया",
+      "clubsOnWat2do": "Wat2Do पर {{school}} के क्लब",
+      "clubsClaimed": "अपनी टीम द्वारा चलाए जाते हैं",
+      "eventsThisWeek": "इस हफ़्ते के इवेंट",
+      "findYourClub": "अपना क्लब खोजें",
+      "findYourClubDescription": "{{partner}} ने साझा किया। यह मुफ़्त है और एक मिनट लगता है: अपनी भूमिका बताएँ और एक एडमिन उसे जाँचेगा।",
+      "tabUnclaimed": "अभी क्लेम नहीं हुए",
+      "tabClaimed": "क्लेम किए गए",
+      "searchClubs": "क्लब खोजें",
+      "noClubs": "आपकी खोज से कोई क्लब मेल नहीं खाता।",
+      "notClaimed": "अभी क्लेम नहीं हुआ",
+      "runByTeam": "Wat2Do पर अपनी टीम द्वारा चलाया जाता है",
+      "claim": "इस क्लब को क्लेम करें",
+      "viewClub": "पेज देखें",
+      "thisWeek": "इस हफ़्ते {{school}} में",
+      "noEventsThisWeek": "इस हफ़्ते के बाकी दिनों के लिए अभी कुछ नहीं है।",
+      "missingTitle": "यह पार्टनर पेज मौजूद नहीं है",
+      "missingDescription": "हो सकता है लिंक गलत लिखा हो, या पेज किसी दूसरे स्कूल की साइट का हो।",
+      "report": {
+        "subtitle": "{{month}} की मासिक रिपोर्ट",
+        "subtitleToDate": "{{month}} की मासिक रिपोर्ट (अब तक)",
+        "previousMonth": "पिछला महीना",
+        "nextMonth": "अगला महीना",
+        "print": "प्रिंट करें या PDF के रूप में सहेजें",
+        "stats": {
+          "clubs_onboarded": "जुड़े क्लब",
+          "events_listed": "लिस्ट किए गए इवेंट",
+          "rsvps": "RSVP",
+          "check_ins": "चेक-इन"
+        },
+        "same": "{{month}} जितना",
+        "up": "{{month}} से {{number}} ज़्यादा ({{percent}}%)",
+        "upFromNone": "{{month}} में शून्य के मुकाबले {{number}} ज़्यादा",
+        "down": "{{month}} से {{number}} कम ({{percent}}%)",
+        "onboardedToDate": "{{month}} के अंत तक {{partner}} के ज़रिए जुड़े क्लब: {{number}}",
+        "onboardedSoFar": "अब तक {{partner}} के ज़रिए जुड़े क्लब: {{number}}",
+        "schoolClaimed": "आज स्कूल के {{total}} में से {{claimed}} क्लब Wat2Do पर अपनी टीम द्वारा चलाए जाते हैं।",
+        "activeClubs": "सबसे सक्रिय क्लब",
+        "activeClubsDescription": "{{month}} में चेक-इन, फिर RSVP के क्रम में। हर संख्या Wat2Do के रिकॉर्ड से आती है: आपके पेज से मंज़ूर क्लेम, उन क्लबों के इवेंट, और उनके इवेंट में RSVP और टिकट चेक-इन।",
+        "club": "क्लब",
+        "onboardedOn": "{{date}} को जुड़ा",
+        "noClubs": "इस पेज से अभी तक कोई क्लब नहीं जुड़ा।",
+        "missingTitle": "यह रिपोर्ट लिंक काम नहीं कर रहा",
+        "missingDescription": "अपनी मासिक रिपोर्ट के नए लिंक के लिए Wat2Do से कहें।"
+      }
+    }
   },
   "inviteLanding": {
     "validating": "आमंत्रण लिंक मान्य किया जा रहा है...",

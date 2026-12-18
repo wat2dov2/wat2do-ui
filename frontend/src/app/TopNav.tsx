@@ -248,7 +248,7 @@ export function TopNav() {
     <header
       data-slot="top-nav"
       data-scrolled={scrolledPastBand ? true : undefined}
-      className="fixed top-0 left-0 right-0 z-nav flex h-12 items-center justify-between gap-1.5 border-b border-border bg-surface px-2 transition-[background-color,border-color] duration-200 sm:gap-2 sm:px-4 group-has-[[data-under-nav]]/app:not-data-scrolled:border-transparent group-has-[[data-under-nav]]/app:not-data-scrolled:bg-transparent"
+      className="print:hidden fixed top-0 left-0 right-0 z-nav flex h-12 items-center justify-between gap-1.5 border-b border-border bg-surface px-2 transition-[background-color,border-color] duration-200 sm:gap-2 sm:px-4 group-has-[[data-under-nav]]/app:not-data-scrolled:border-transparent group-has-[[data-under-nav]]/app:not-data-scrolled:bg-transparent"
     >
       <ParsedBeforePaint id={TOP_NAV_END_ID}>
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">

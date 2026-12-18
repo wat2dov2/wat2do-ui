@@ -176,7 +176,7 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
     <div
       ref={strip}
       data-slot="site-banner"
-      className="fixed inset-x-0 top-0 z-nav border-b border-border bg-surface px-4 py-2 text-center text-xs leading-relaxed text-foreground sm:text-sm"
+      className="print:hidden fixed inset-x-0 top-0 z-nav border-b border-border bg-surface px-4 py-2 text-center text-xs leading-relaxed text-foreground sm:text-sm"
     >
       <p>
         {copy.message}{" "}

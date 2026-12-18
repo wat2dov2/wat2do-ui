@@ -21,7 +21,8 @@ export function AppLayout({ children }: AppLayoutProps) {
   const backToTopHidden = pathname === ROUTES.EVENTS && eventsView !== "grid";
 
   return (
-    <div className="group/app flex h-dvh flex-col overflow-hidden">
+    // On paper the page runs its full length: the window-high shell and its scroller let it.
+    <div className="group/app flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
       <TopNav />
 
       {/* `relative` makes the scroller the containing block, so absolutely
@@ -29,7 +30,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           the page instead of staying pinned to the viewport. A band under the
           navigation starts the scroller at the top of the window. */}
       <PageFrame
-        className="main-content-grid relative mt-12 min-h-0 flex-1 overflow-x-hidden overflow-y-auto has-[[data-under-nav]]:mt-0"
+        className="main-content-grid relative mt-12 min-h-0 flex-1 overflow-x-hidden overflow-y-auto has-[[data-under-nav]]:mt-0 print:mt-0 print:overflow-visible"
         footer={<SiteFooter />}
       >
         {children}
@@ -40,7 +41,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           metrics it inherits, and the corner moved as they settled.
           A panel that holds the bottom-right corner while it shows (the 3D
           map's place card and sheet) marks itself data-hides-back-to-top. */}
-      <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden">
+      <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden print:hidden">
         <BackToTopButton hidden={backToTopHidden} />
       </div>
     </div>

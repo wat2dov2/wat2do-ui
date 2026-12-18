@@ -113,61 +113,65 @@
   --font-family-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
 }
 
-.dark {
-  color-scheme: dark;
+/* Paper is white and printers drop page backgrounds, so print always takes the
+   light theme (the `dark:` variant in index.css skips print too). */
+@media not print {
+  .dark {
+    color-scheme: dark;
 
-  --app-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.12);
-  --app-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.16);
-  --app-shadow-md: 0 4px 16px -2px rgb(0 0 0 / 0.24);
-  --app-shadow-lg: 0 8px 32px -4px rgb(0 0 0 / 0.32);
-  --app-shadow-xl: 0 16px 48px -8px rgb(0 0 0 / 0.4);
-  --app-shadow-floating:
-    0 1px 3px 0 rgb(0 0 0 / 0.16),
-    0 8px 32px -4px rgb(0 0 0 / 0.32);
-  --app-shadow-control:
-    0 1px 2px 0 rgb(0 0 0 / 0.12),
-    0 4px 12px -4px rgb(0 0 0 / 0.28);
+    --app-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.12);
+    --app-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.16);
+    --app-shadow-md: 0 4px 16px -2px rgb(0 0 0 / 0.24);
+    --app-shadow-lg: 0 8px 32px -4px rgb(0 0 0 / 0.32);
+    --app-shadow-xl: 0 16px 48px -8px rgb(0 0 0 / 0.4);
+    --app-shadow-floating:
+      0 1px 3px 0 rgb(0 0 0 / 0.16),
+      0 8px 32px -4px rgb(0 0 0 / 0.32);
+    --app-shadow-control:
+      0 1px 2px 0 rgb(0 0 0 / 0.12),
+      0 4px 12px -4px rgb(0 0 0 / 0.28);
 
-  --background: oklch(0.170 0 0);
-  --foreground: oklch(0.970 0 0);
-  --surface: oklch(0.204 0 0);
-  --surface-hover: oklch(from var(--surface) calc(l + 0.03) c h);
-  --surface-active: oklch(from var(--surface) calc(l + 0.05) c h);
-  --surface-elevated: oklch(0.227 0 0);
+    --background: oklch(0.170 0 0);
+    --foreground: oklch(0.970 0 0);
+    --surface: oklch(0.204 0 0);
+    --surface-hover: oklch(from var(--surface) calc(l + 0.03) c h);
+    --surface-active: oklch(from var(--surface) calc(l + 0.05) c h);
+    --surface-elevated: oklch(0.227 0 0);
 
-  --primary: oklch(0.970 0 0);
-  --primary-hover: oklch(from var(--primary) calc(l - 0.05) c h);
-  --primary-active: oklch(from var(--primary) calc(l - 0.08) c h);
-  --primary-foreground: oklch(0.193 0 0);
+    --primary: oklch(0.970 0 0);
+    --primary-hover: oklch(from var(--primary) calc(l - 0.05) c h);
+    --primary-active: oklch(from var(--primary) calc(l - 0.08) c h);
+    --primary-foreground: oklch(0.193 0 0);
 
-  --secondary: oklch(0.259 0 0);
-  --secondary-hover: oklch(from var(--secondary) calc(l + 0.04) c h);
-  --secondary-active: oklch(from var(--secondary) calc(l + 0.06) c h);
-  --secondary-foreground: oklch(0.908 0 0);
+    --secondary: oklch(0.259 0 0);
+    --secondary-hover: oklch(from var(--secondary) calc(l + 0.04) c h);
+    --secondary-active: oklch(from var(--secondary) calc(l + 0.06) c h);
+    --secondary-foreground: oklch(0.908 0 0);
 
-  --selected: var(--primary);
-  --selected-hover: var(--primary-hover);
-  --selected-border: var(--primary);
-  --selected-foreground: var(--primary-foreground);
+    --selected: var(--primary);
+    --selected-hover: var(--primary-hover);
+    --selected-border: var(--primary);
+    --selected-foreground: var(--primary-foreground);
 
-  --muted: oklch(0.280 0 0);
-  --muted-hover: oklch(from var(--muted) calc(l + 0.04) c h);
-  --muted-active: oklch(from var(--muted) calc(l + 0.06) c h);
-  --muted-foreground: oklch(0.666 0 0);
+    --muted: oklch(0.280 0 0);
+    --muted-hover: oklch(from var(--muted) calc(l + 0.04) c h);
+    --muted-active: oklch(from var(--muted) calc(l + 0.06) c h);
+    --muted-foreground: oklch(0.666 0 0);
 
-  --control-track: oklch(0.235 0 0);
-  --control-thumb: oklch(0.335 0 0);
+    --control-track: oklch(0.235 0 0);
+    --control-thumb: oklch(0.335 0 0);
 
-  --border: oklch(0.280 0 0);
-  --border-hover: oklch(from var(--border) calc(l + 0.06) c h);
-  --input: oklch(0.259 0 0);
-  --ring: oklch(0.528 0 0);
+    --border: oklch(0.280 0 0);
+    --border-hover: oklch(from var(--border) calc(l + 0.06) c h);
+    --input: oklch(0.259 0 0);
+    --ring: oklch(0.528 0 0);
 
-  --info: oklch(0.781 0 0);
-  --info-foreground: oklch(0.193 0 0);
+    --info: oklch(0.781 0 0);
+    --info-foreground: oklch(0.193 0 0);
 
-  --scrollbar-thumb: oklch(0.399 0 0);
-  --scrollbar-track: oklch(0.216 0 0);
+    --scrollbar-thumb: oklch(0.399 0 0);
+    --scrollbar-track: oklch(0.216 0 0);
+  }
 }
 
 /* Display-size notches for a surface that carries large badges (the landing

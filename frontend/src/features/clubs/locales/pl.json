@@ -116,7 +116,56 @@
       "differentClub": "To inny klub"
     },
     "resultsLabel": "Znaleziono {{count}} organizacji",
-    "cardLabel": "Organizacja: {{name}}"
+    "cardLabel": "Organizacja: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Wszystkie kluby {{school}} w jednym miejscu. Przejmij swój klub, aby publikować wydarzenia, trafić na Instagram Wat2Do i widzieć, kto przyjdzie.",
+      "claimVia": "Wysłano ze strony {{partner}}",
+      "clubsOnWat2do": "Kluby {{school}} na Wat2Do",
+      "clubsClaimed": "Prowadzone przez swoje zespoły",
+      "eventsThisWeek": "Wydarzenia w tym tygodniu",
+      "findYourClub": "Znajdź swój klub",
+      "findYourClubDescription": "Udostępnione przez {{partner}}. To nic nie kosztuje i zajmuje minutę: podaj swoją rolę, a administrator ją sprawdzi.",
+      "tabUnclaimed": "Jeszcze nieprzejęte",
+      "tabClaimed": "Przejęte",
+      "searchClubs": "Szukaj klubów",
+      "noClubs": "Żaden klub nie pasuje do wyszukiwania.",
+      "notClaimed": "Jeszcze nieprzejęty",
+      "runByTeam": "Prowadzony przez swój zespół na Wat2Do",
+      "claim": "Przejmij ten klub",
+      "viewClub": "Zobacz stronę",
+      "thisWeek": "Ten tydzień w {{school}}",
+      "noEventsThisWeek": "Na resztę tygodnia nic jeszcze nie ma.",
+      "missingTitle": "Ta strona partnera nie istnieje",
+      "missingDescription": "Link może zawierać błąd albo strona należy do witryny innej uczelni.",
+      "report": {
+        "subtitle": "Raport miesięczny: {{month}}",
+        "subtitleToDate": "Raport miesięczny: {{month}} (miesiąc w toku)",
+        "previousMonth": "Poprzedni miesiąc",
+        "nextMonth": "Następny miesiąc",
+        "print": "Drukuj lub zapisz jako PDF",
+        "stats": {
+          "clubs_onboarded": "Dołączone kluby",
+          "events_listed": "Dodane wydarzenia",
+          "rsvps": "Zapisy na wydarzenia",
+          "check_ins": "Wejścia"
+        },
+        "same": "Tak samo jak w okresie {{month}}",
+        "up": "Więcej o {{number}} ({{percent}}%) niż w okresie {{month}}",
+        "upFromNone": "Więcej o {{number}}, wobec zera w okresie {{month}}",
+        "down": "Mniej o {{number}} ({{percent}}%) niż w okresie {{month}}",
+        "onboardedToDate": "Kluby dołączone przez {{partner}} do końca okresu {{month}}: {{number}}",
+        "onboardedSoFar": "Kluby dołączone dotąd przez {{partner}}: {{number}}",
+        "schoolClaimed": "Dziś {{claimed}} z {{total}} klubów uczelni prowadzą ich zespoły na Wat2Do.",
+        "activeClubs": "Najaktywniejsze kluby",
+        "activeClubsDescription": "Według wejść, potem zapisów, w okresie {{month}}. Każda liczba pochodzi z danych Wat2Do: zatwierdzonych zgłoszeń z Twojej strony, wydarzeń tych klubów oraz zapisów i wejść na ich wydarzenia.",
+        "club": "Klub",
+        "onboardedOn": "Dołączył {{date}}",
+        "noClubs": "Przez tę stronę nie dołączył jeszcze żaden klub.",
+        "missingTitle": "Ten link do raportu nie działa",
+        "missingDescription": "Poproś Wat2Do o nowy link do raportu miesięcznego."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Sprawdzanie linku zaproszenia...",

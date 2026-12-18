@@ -46,6 +46,12 @@ export const QP = {
   /** Opens a club page with its claim form open (`/clubs/<id>?claim=1`) */
   CLAIM_CLUB: "claim",
 
+  /** The campus partner whose page a claim link came from (`/clubs/<id>?claim=1&partner=<slug>`) */
+  CAMPUS_PARTNER: "partner",
+
+  /** The month a campus partner's report shows (`/partner-reports/<token>?month=2026-12`) */
+  MONTH: "month",
+
   /**
    * Opens the events page on its newly added events, at the list (`/events?new=1`,
    * where the morning email's notification leads: Rust `rendering::new_events_url`)

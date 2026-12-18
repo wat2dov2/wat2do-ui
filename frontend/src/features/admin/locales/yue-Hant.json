@@ -732,6 +732,44 @@
       "ownerId": "擁有人 ID：{{id}}"
     },
     "followCandidatesTab": "待追蹤帳號",
-    "automatedFollowsTab": "自動關注"
+    "automatedFollowsTab": "自動關注",
+    "campusPartners": {
+      "title": "校園合作夥伴",
+      "titleOne": "校園合作夥伴",
+      "description": "每間學校入面聯絡到所有學會嘅部門：將聯名頁面分享畀學會，同每個月寄報告畀佢哋。",
+      "cardDescription": "聯名頁面、每月報告同每個合作夥伴帶嚟嘅學會",
+      "add": "新增合作夥伴",
+      "createTitle": "新增校園合作夥伴",
+      "createDescription": "名稱會決定佢喺學校網站嘅頁面地址，例如 /partners/wusa-clubs。",
+      "chooseSchool": "揀學校",
+      "name": "名稱",
+      "namePlaceholder": "例如 WUSA Clubs",
+      "kind": "類型",
+      "kinds": {
+        "clubs_office": "學會辦公室",
+        "residence_life": "宿舍生活",
+        "orientation": "迎新"
+      },
+      "created": "已新增 {{name}}",
+      "nameTaken": "呢間學校已經有同名嘅合作夥伴。",
+      "createFailed": "新增唔到合作夥伴。",
+      "stats": {
+        "partners": "合作夥伴",
+        "clubsOnboarded": "加入嘅學會",
+        "clubsPerPartner": "每個合作夥伴帶嚟嘅學會",
+        "clubsPerPartnerNote": "經合作夥伴頁面發出並獲批准嘅認領"
+      },
+      "emptyTitle": "暫時未有校園合作夥伴",
+      "emptyDescription": "新增一間學校嘅學會辦公室，畀佢一個聯名頁面同每月報告。",
+      "partner": "合作夥伴",
+      "claimsPending": "等緊嘅認領",
+      "copyPageLink": "複製頁面連結",
+      "copyReportLink": "複製報告連結",
+      "openReport": "打開報告",
+      "linkCopied": "已複製連結",
+      "copyFailed": "複製唔到連結。",
+      "claimVia": "校園合作夥伴",
+      "viaPartner": "經 {{partner}}"
+    }
   }
 }

@@ -107,7 +107,56 @@
       "differentClub": "这是另一个社团"
     },
     "resultsLabel": "找到 {{count}} 个组织",
-    "cardLabel": "组织：{{name}}"
+    "cardLabel": "组织：{{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "{{school}} 的所有社团，尽在一处。认领你的社团即可发布活动、登上 Wat2Do 的 Instagram，并看到谁会来。",
+      "claimVia": "来自 {{partner}} 的页面",
+      "clubsOnWat2do": "Wat2Do 上的 {{school}} 社团",
+      "clubsClaimed": "由团队管理",
+      "eventsThisWeek": "本周活动",
+      "findYourClub": "找到你的社团",
+      "findYourClubDescription": "由 {{partner}} 分享。免费，只需一分钟：告诉我们你的职位，管理员会核实。",
+      "tabUnclaimed": "尚未认领",
+      "tabClaimed": "已认领",
+      "searchClubs": "搜索社团",
+      "noClubs": "没有符合搜索的社团。",
+      "notClaimed": "尚未认领",
+      "runByTeam": "由团队在 Wat2Do 上管理",
+      "claim": "认领这个社团",
+      "viewClub": "查看页面",
+      "thisWeek": "本周 {{school}}",
+      "noEventsThisWeek": "本周余下时间还没有活动。",
+      "missingTitle": "这个合作伙伴页面不存在",
+      "missingDescription": "链接可能有误，或者该页面属于另一所学校的网站。",
+      "report": {
+        "subtitle": "{{month}} 月度报告",
+        "subtitleToDate": "{{month}} 月度报告（本月截至目前）",
+        "previousMonth": "上个月",
+        "nextMonth": "下个月",
+        "print": "打印或另存为 PDF",
+        "stats": {
+          "clubs_onboarded": "加入的社团",
+          "events_listed": "发布的活动",
+          "rsvps": "报名人数",
+          "check_ins": "签到"
+        },
+        "same": "与 {{month}} 持平",
+        "up": "比 {{month}} 增加 {{number}}（{{percent}}%）",
+        "upFromNone": "比 {{month}} 的零增加 {{number}}",
+        "down": "比 {{month}} 减少 {{number}}（{{percent}}%）",
+        "onboardedToDate": "截至 {{month}} 月底通过 {{partner}} 加入的社团：{{number}}",
+        "onboardedSoFar": "目前通过 {{partner}} 加入的社团：{{number}}",
+        "schoolClaimed": "目前学校的 {{total}} 个社团中有 {{claimed}} 个由团队在 Wat2Do 上管理。",
+        "activeClubs": "最活跃的社团",
+        "activeClubsDescription": "{{month}} 按签到排序，其次按报名。每个数字都来自 Wat2Do 的记录：从你的页面批准的认领、这些社团发布的活动，以及其活动的报名和门票签到。",
+        "club": "社团",
+        "onboardedOn": "{{date}} 加入",
+        "noClubs": "还没有社团通过这个页面加入。",
+        "missingTitle": "这个报告链接无效",
+        "missingDescription": "请向 Wat2Do 索取月度报告的新链接。"
+      }
+    }
   },
   "inviteLanding": {
     "validating": "正在验证邀请链接...",

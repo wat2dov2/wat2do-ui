@@ -831,6 +831,22 @@ FROM public.clubs WHERE club_name = 'UW Board Games Club'
 ORDER BY id LIMIT 1
 ON CONFLICT (id) DO NOTHING;
 
+-- Local example for the admin Campus partners page: Waterloo's clubs office, with
+-- one claim sent from its co-branded page (/partners/wusa-clubs) waiting for review.
+INSERT INTO public.campus_partners (id, school_id, slug, name, kind, report_token)
+SELECT '99999999-9999-4999-8999-999999999994', id, 'wusa-clubs', 'WUSA Clubs', 'clubs_office',
+    '99999999-9999-4999-8999-999999999995'
+FROM public.schools WHERE slug = 'uwaterloo'
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.club_claims (id, club_id, user_id, executive_role, partner_id)
+SELECT md5('wat2do-local-partner-claim-uwaterloo')::uuid, id,
+    md5('wat2do-local-moderation-user-uwaterloo-1')::uuid, 'President',
+    '99999999-9999-4999-8999-999999999994'
+FROM public.clubs WHERE club_name = 'UW Board Games Club'
+ORDER BY id LIMIT 1
+ON CONFLICT (id) DO NOTHING;
+
 COMMIT;
 
 -- Give seeded draft carousels a safe, non-time-sensitive example sticker.

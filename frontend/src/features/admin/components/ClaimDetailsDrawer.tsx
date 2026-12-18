@@ -21,6 +21,7 @@ export function ClaimDetailsDrawer({ claim, onClose }: { claim: ClubClaim; onClo
           {claim.clubs && <Section title={t("navigation.clubs")}><p>{claim.clubs.club_name} ({claim.clubs.school})</p></Section>}
           {claim.users && <Section title={t("admin.submittedBy")}><p>{claim.users.full_name}</p><p>{claim.users.email}</p></Section>}
           <Section title={t("admin.executiveRole")}><p>{claim.executive_role}</p></Section>
+          {claim.campus_partner && <Section title={t("admin.campusPartners.claimVia")}><p>{claim.campus_partner}</p></Section>}
           <Section title={t("admin.proofUrl")}>
             {claim.proof_url ? <Link href={claim.proof_url} target="_blank" rel="noopener noreferrer">{t("admin.viewProof")}</Link> : <p>{t("admin.noProofProvided")}</p>}
           </Section>

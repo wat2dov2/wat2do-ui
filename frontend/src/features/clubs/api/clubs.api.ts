@@ -6,6 +6,8 @@
 import type { Club } from "@/shared/types";
 import type {
   ApiCampusClubs,
+  ApiCampusPartnerReportResponse,
+  ApiCampusPartnerResponse,
   ApiClubClaimLinkResponse,
   ApiClubExistsResponse,
   ApiClubResponse,
@@ -134,6 +136,31 @@ export function claimLinkQueryOptions(token: string) {
   return queryOptions({
     queryKey: queryKeys.clubs.claimLink(token),
     queryFn: () => api.get<ClubClaimLink>(`/clubs/claim-links/${token}`),
+    retry: false,
+  });
+}
+
+/** A school's campus partner, whose co-branded page shares the school's clubs with every club. */
+export type CampusPartner = ApiCampusPartnerResponse;
+
+export function campusPartnerQueryOptions(school: string, slug: string) {
+  return queryOptions({
+    queryKey: queryKeys.campusPartners.page(school, slug),
+    queryFn: () => api.get<CampusPartner>(`/campus-partners/${encodeURIComponent(school)}/${encodeURIComponent(slug)}`),
+    retry: false,
+  });
+}
+
+/** One month of a campus partner's clubs, read with the partner's report link. */
+export type CampusPartnerReport = ApiCampusPartnerReportResponse;
+
+/** `month` (`YYYY-MM`) defaults to the school's current month. */
+export function campusPartnerReportQueryOptions(token: string, month: string | null) {
+  return queryOptions({
+    queryKey: queryKeys.campusPartners.report(token, month),
+    queryFn: () => api.get<CampusPartnerReport>(
+      `/campus-partner-reports/${encodeURIComponent(token)}${month ? `?month=${month}` : ""}`,
+    ),
     retry: false,
   });
 }

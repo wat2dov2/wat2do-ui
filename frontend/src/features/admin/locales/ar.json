@@ -732,6 +732,44 @@
       "ownerId": "معرّف المالك: {{id}}"
     },
     "followCandidatesTab": "حسابات للمتابعة",
-    "automatedFollowsTab": "المتابعات التلقائية"
+    "automatedFollowsTab": "المتابعات التلقائية",
+    "campusPartners": {
+      "title": "شركاء الحرم الجامعي",
+      "titleOne": "شريك الحرم الجامعي",
+      "description": "المكتب في كل مدرسة الذي يصل إلى كل الأندية: شارك صفحته المشتركة مع الأندية وأرسل إليه تقريرًا شهريًا.",
+      "cardDescription": "صفحات مشتركة وتقارير شهرية والأندية المنضمة لكل شريك",
+      "add": "إضافة شريك",
+      "createTitle": "إضافة شريك من الحرم الجامعي",
+      "createDescription": "يحدد اسمه عنوان صفحته على موقع المدرسة، مثل /partners/wusa-clubs.",
+      "chooseSchool": "اختر مدرسة",
+      "name": "الاسم",
+      "namePlaceholder": "مثلًا WUSA Clubs",
+      "kind": "النوع",
+      "kinds": {
+        "clubs_office": "مكتب الأندية",
+        "residence_life": "الحياة السكنية",
+        "orientation": "التوجيه"
+      },
+      "created": "تمت إضافة {{name}}",
+      "nameTaken": "لدى هذه المدرسة شريك بهذا الاسم بالفعل.",
+      "createFailed": "تعذرت إضافة الشريك.",
+      "stats": {
+        "partners": "الشركاء",
+        "clubsOnboarded": "الأندية المنضمة",
+        "clubsPerPartner": "الأندية المنضمة لكل شريك",
+        "clubsPerPartnerNote": "الطلبات المعتمدة المرسلة من صفحات الشركاء"
+      },
+      "emptyTitle": "لا يوجد شركاء بعد",
+      "emptyDescription": "أضف مكتب الأندية في مدرسة لتمنحه صفحة مشتركة وتقريرًا شهريًا.",
+      "partner": "الشريك",
+      "claimsPending": "طلبات قيد الانتظار",
+      "copyPageLink": "نسخ رابط الصفحة",
+      "copyReportLink": "نسخ رابط التقرير",
+      "openReport": "فتح التقرير",
+      "linkCopied": "تم نسخ الرابط",
+      "copyFailed": "تعذر نسخ الرابط.",
+      "claimVia": "شريك الحرم الجامعي",
+      "viaPartner": "عبر {{partner}}"
+    }
   }
 }

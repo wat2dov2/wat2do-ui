@@ -107,7 +107,56 @@
       "differentClub": "It's a different club"
     },
     "resultsLabel": "{{count}} clubs found",
-    "cardLabel": "Club: {{name}}"
+    "cardLabel": "Club: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Every club at {{school}}, in one place. Claim your club to post events, get featured on Wat2Do's Instagram and see who's coming.",
+      "claimVia": "Sent from the {{partner}} page",
+      "clubsOnWat2do": "{{school}} clubs on Wat2Do",
+      "clubsClaimed": "Run by their teams",
+      "eventsThisWeek": "Events this week",
+      "findYourClub": "Find your club",
+      "findYourClubDescription": "Shared by {{partner}}. Claiming is free and takes a minute: tell us your role and an admin checks it.",
+      "tabUnclaimed": "Not claimed yet",
+      "tabClaimed": "Claimed",
+      "searchClubs": "Search clubs",
+      "noClubs": "No clubs match your search.",
+      "notClaimed": "Not claimed yet",
+      "runByTeam": "Run by its team on Wat2Do",
+      "claim": "Claim this club",
+      "viewClub": "View page",
+      "thisWeek": "This week at {{school}}",
+      "noEventsThisWeek": "Nothing is listed for the rest of this week yet.",
+      "missingTitle": "This partner page doesn't exist",
+      "missingDescription": "The link may be mistyped, or the page may belong to another school's site.",
+      "report": {
+        "subtitle": "Monthly report for {{month}}",
+        "subtitleToDate": "Monthly report for {{month}} (month to date)",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "print": "Print or save as PDF",
+        "stats": {
+          "clubs_onboarded": "Clubs onboarded",
+          "events_listed": "Events listed",
+          "rsvps": "RSVPs",
+          "check_ins": "Check-ins"
+        },
+        "same": "Same as {{month}}",
+        "up": "Up {{number}} ({{percent}}%) from {{month}}",
+        "upFromNone": "Up {{number}} from none in {{month}}",
+        "down": "Down {{number}} ({{percent}}%) from {{month}}",
+        "onboardedToDate": "Clubs onboarded through {{partner}} by the end of {{month}}: {{number}}",
+        "onboardedSoFar": "Clubs onboarded through {{partner}} so far: {{number}}",
+        "schoolClaimed": "Today, {{claimed}} of {{total}} clubs at the school are run by their teams on Wat2Do.",
+        "activeClubs": "Most active clubs",
+        "activeClubsDescription": "Ranked by check-ins, then RSVPs, in {{month}}. Every number comes from what Wat2Do records: approved claims from your page, the events those clubs list, and RSVPs and ticket check-ins at their events.",
+        "club": "Club",
+        "onboardedOn": "Onboarded {{date}}",
+        "noClubs": "No clubs onboarded through this page yet.",
+        "missingTitle": "This report link doesn't work",
+        "missingDescription": "Ask Wat2Do for a fresh link to your monthly report."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Validating invitation link...",

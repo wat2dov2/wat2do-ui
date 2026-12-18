@@ -2401,6 +2401,70 @@ export interface paths {
         patch: operations["update_lead_outreach_leads__lead_id__patch"];
         trace?: never;
     };
+    "/campus-partners/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campus Partners
+         * @description Admin: every campus partner, the most clubs onboarded first.
+         */
+        get: operations["list_campus_partners_campus_partners__get"];
+        put?: never;
+        /**
+         * Create Campus Partner
+         * @description Admin: add a school's campus partner; its page's address comes from its name.
+         */
+        post: operations["create_campus_partner_campus_partners__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campus-partners/{school}/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Campus Partner
+         * @description Public: the partner whose co-branded page is `/partners/<slug>` on the school's site.
+         */
+        get: operations["get_campus_partner_campus_partners__school___slug__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campus-partner-reports/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Campus Partner Report
+         * @description Public to whoever holds the partner's report link: one month of its clubs, by default the school's current month.
+         */
+        get: operations["get_campus_partner_report_campus_partner_reports__token__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/webhooks/automate": {
         parameters: {
             query?: never;
@@ -2459,6 +2523,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description A partner as admins read it: its report link and the clubs it onboarded. */
+        AdminCampusPartnerResponse: components["schemas"]["CampusPartnerResponse"] & {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Opens the partner's monthly report: `/partner-reports/<report_token>`.
+             */
+            report_token: string;
+            /**
+             * Format: int64
+             * @description Clubs with an approved claim sent from the partner's page.
+             */
+            clubs_onboarded: number;
+            /**
+             * Format: int64
+             * @description Claims sent from the partner's page still waiting for review.
+             */
+            claims_pending: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         /**
          * @description A club with the account that owns it, the one that created or claimed it
          *     (`AdminClubResponse`). Only admins read it.
@@ -2613,6 +2699,48 @@ export interface components {
             quiet_after_days: number;
             cells: components["schemas"]["CampusCoverageCell"][];
         };
+        CampusPartnerCreate: {
+            /** @description The school's slug. */
+            school: string;
+            name: string;
+            /** @enum {string} */
+            kind: "clubs_office" | "residence_life" | "orientation";
+        };
+        /** @description A partner's month. */
+        CampusPartnerReportResponse: {
+            partner: components["schemas"]["CampusPartnerResponse"];
+            /** @description The month reported, `YYYY-MM`, in the school's time zone. */
+            month: string;
+            /** @description The month the partner was added, the first a report can show. */
+            first_month: string;
+            /** @description The month is still under way, so its numbers are month to date. */
+            month_to_date: boolean;
+            current: components["schemas"]["PartnerMonthTotals"];
+            /** @description The month before, for the change. */
+            previous: components["schemas"]["PartnerMonthTotals"];
+            /**
+             * Format: int64
+             * @description The school's clubs on Wat2Do, and how many someone runs now.
+             */
+            school_clubs: number;
+            /** Format: int64 */
+            school_clubs_claimed: number;
+            /**
+             * @description Every club the partner onboarded by the month's end, the most active
+             *     first: most check-ins, then RSVPs, then events.
+             */
+            clubs: components["schemas"]["PartnerClubActivity"][];
+        };
+        /** @description A partner as its co-branded page shows it. */
+        CampusPartnerResponse: {
+            /** @description The page's address on its school's site: `/partners/<slug>`. */
+            slug: string;
+            name: string;
+            /** @enum {string} */
+            kind: "clubs_office" | "residence_life" | "orientation";
+            /** @description The school's slug, whose site serves the page. */
+            school: string;
+        };
         CampusSeasonWindow: {
             /** Format: date */
             start_date: string;
@@ -2627,6 +2755,8 @@ export interface components {
         ClubClaimCreate: {
             executive_role: string;
             proof_url?: string | null;
+            /** @description The slug of the campus partner whose page the claim is sent from. */
+            campus_partner?: string | null;
         };
         /** @description The club a claim link would hand over. */
         ClubClaimLinkResponse: {
@@ -2647,6 +2777,8 @@ export interface components {
             proof_url: string | null;
             status: string;
             rejection_reason?: string | null;
+            /** @description The name of the campus partner whose page the claim was sent from. */
+            campus_partner: string | null;
             /** Format: date-time */
             created_at: string;
             /** Format: date-time */
@@ -4676,6 +4808,47 @@ export interface components {
             last_seen: string;
             /** Format: date-time */
             updated_at: string;
+        };
+        /** @description One of the partner's clubs and its month. */
+        PartnerClubActivity: {
+            /** Format: int32 */
+            club_id: number;
+            club_name: string;
+            logo_url?: string | null;
+            /**
+             * Format: date-time
+             * @description When its claim from the partner's page was approved.
+             */
+            onboarded_at: string;
+            /** Format: int64 */
+            events_listed: number;
+            /** Format: int64 */
+            rsvps: number;
+            /** Format: int64 */
+            check_ins: number;
+        };
+        /** @description One month's numbers for a partner's clubs. */
+        PartnerMonthTotals: {
+            /**
+             * Format: int64
+             * @description Clubs whose claim from the partner's page was approved this month.
+             */
+            clubs_onboarded: number;
+            /**
+             * Format: int64
+             * @description Events the partner's clubs listed or cohosted.
+             */
+            events_listed: number;
+            /**
+             * Format: int64
+             * @description RSVPs (going) to those clubs' events.
+             */
+            rsvps: number;
+            /**
+             * Format: int64
+             * @description Tickets checked in at those clubs' events.
+             */
+            check_ins: number;
         };
         /** @description `PayoutCsvExportResponse`. */
         PayoutCsvExportResponse: {
@@ -10729,6 +10902,124 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OutreachLeadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campus_partners_campus_partners__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCampusPartnerResponse"][];
+                };
+            };
+        };
+    };
+    create_campus_partner_campus_partners__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampusPartnerCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCampusPartnerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campus_partner_campus_partners__school___slug__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                school: string;
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampusPartnerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_campus_partner_report_campus_partner_reports__token__get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampusPartnerReportResponse"];
                 };
             };
             /** @description Validation Error */

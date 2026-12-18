@@ -110,7 +110,56 @@
       "differentClub": "باشگاه دیگری است"
     },
     "resultsLabel": "{{count}} سازمان پیدا شد",
-    "cardLabel": "سازمان: {{name}}"
+    "cardLabel": "سازمان: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "همه باشگاه‌های {{school}} در یک جا. باشگاهتان را ادعا کنید تا رویداد منتشر کنید، در اینستاگرام Wat2Do معرفی شوید و ببینید چه کسی می‌آید.",
+      "claimVia": "ارسال‌شده از صفحه {{partner}}",
+      "clubsOnWat2do": "باشگاه‌های {{school}} در Wat2Do",
+      "clubsClaimed": "اداره‌شده توسط تیمشان",
+      "eventsThisWeek": "رویدادهای این هفته",
+      "findYourClub": "باشگاهتان را پیدا کنید",
+      "findYourClubDescription": "به اشتراک گذاشته‌شده توسط {{partner}}. رایگان است و یک دقیقه طول می‌کشد: نقشتان را بگویید تا یک مدیر بررسی کند.",
+      "tabUnclaimed": "هنوز ادعا نشده",
+      "tabClaimed": "ادعاشده",
+      "searchClubs": "جستجوی باشگاه‌ها",
+      "noClubs": "هیچ باشگاهی با جستجوی شما مطابقت ندارد.",
+      "notClaimed": "هنوز ادعا نشده",
+      "runByTeam": "اداره‌شده توسط تیمش در Wat2Do",
+      "claim": "ادعای این باشگاه",
+      "viewClub": "مشاهده صفحه",
+      "thisWeek": "این هفته در {{school}}",
+      "noEventsThisWeek": "هنوز برای بقیه این هفته چیزی ثبت نشده است.",
+      "missingTitle": "این صفحه شریک وجود ندارد",
+      "missingDescription": "ممکن است پیوند اشتباه تایپ شده باشد یا صفحه متعلق به سایت دانشگاه دیگری باشد.",
+      "report": {
+        "subtitle": "گزارش ماهانه {{month}}",
+        "subtitleToDate": "گزارش ماهانه {{month}} (تا امروز)",
+        "previousMonth": "ماه قبل",
+        "nextMonth": "ماه بعد",
+        "print": "چاپ یا ذخیره به‌صورت PDF",
+        "stats": {
+          "clubs_onboarded": "باشگاه‌های پیوسته",
+          "events_listed": "رویدادهای ثبت‌شده",
+          "rsvps": "اعلام حضورها",
+          "check_ins": "ورودهای ثبت‌شده"
+        },
+        "same": "مانند {{month}}",
+        "up": "{{number}} بیشتر ({{percent}}٪) نسبت به {{month}}",
+        "upFromNone": "{{number}} بیشتر، در برابر هیچ در {{month}}",
+        "down": "{{number}} کمتر ({{percent}}٪) نسبت به {{month}}",
+        "onboardedToDate": "باشگاه‌های پیوسته از طریق {{partner}} تا پایان {{month}}: {{number}}",
+        "onboardedSoFar": "باشگاه‌های پیوسته از طریق {{partner}} تا کنون: {{number}}",
+        "schoolClaimed": "امروز {{claimed}} از {{total}} باشگاه دانشگاه را تیمشان در Wat2Do اداره می‌کند.",
+        "activeClubs": "فعال‌ترین باشگاه‌ها",
+        "activeClubsDescription": "به ترتیب ورودها و سپس اعلام حضورها در {{month}}. هر عدد از داده‌های Wat2Do می‌آید: ادعاهای تأییدشده از صفحه شما، رویدادهای این باشگاه‌ها و اعلام حضورها و ورود با بلیت در رویدادهایشان.",
+        "club": "باشگاه",
+        "onboardedOn": "پیوسته در {{date}}",
+        "noClubs": "هنوز هیچ باشگاهی از طریق این صفحه نپیوسته است.",
+        "missingTitle": "این پیوند گزارش کار نمی‌کند",
+        "missingDescription": "از Wat2Do یک پیوند تازه به گزارش ماهانه‌تان بخواهید."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "در حال اعتبارسنجی لینک دعوت...",

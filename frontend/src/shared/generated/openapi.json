@@ -8667,6 +8667,178 @@
         }
       }
     },
+    "/campus-partners/": {
+      "get": {
+        "tags": [
+          "campus-partners"
+        ],
+        "summary": "List Campus Partners",
+        "description": "Admin: every campus partner, the most clubs onboarded first.",
+        "operationId": "list_campus_partners_campus_partners__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCampusPartnerResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "campus-partners"
+        ],
+        "summary": "Create Campus Partner",
+        "description": "Admin: add a school's campus partner; its page's address comes from its name.",
+        "operationId": "create_campus_partner_campus_partners__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampusPartnerCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCampusPartnerResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/campus-partners/{school}/{slug}": {
+      "get": {
+        "tags": [
+          "campus-partners"
+        ],
+        "summary": "Get Campus Partner",
+        "description": "Public: the partner whose co-branded page is `/partners/<slug>` on the school's site.",
+        "operationId": "get_campus_partner_campus_partners__school___slug__get",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusPartnerResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/campus-partner-reports/{token}": {
+      "get": {
+        "tags": [
+          "campus-partners"
+        ],
+        "summary": "Get Campus Partner Report",
+        "description": "Public to whoever holds the partner's report link: one month of its clubs, by default the school's current month.",
+        "operationId": "get_campus_partner_report_campus_partner_reports__token__get",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusPartnerReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/webhooks/automate": {
       "post": {
         "tags": [
@@ -8780,6 +8952,49 @@
   },
   "components": {
     "schemas": {
+      "AdminCampusPartnerResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CampusPartnerResponse"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "report_token",
+              "clubs_onboarded",
+              "claims_pending",
+              "created_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "report_token": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Opens the partner's monthly report: `/partner-reports/<report_token>`."
+              },
+              "clubs_onboarded": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Clubs with an approved claim sent from the partner's page."
+              },
+              "claims_pending": {
+                "type": "integer",
+                "format": "int64",
+                "description": "Claims sent from the partner's page still waiting for review."
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ],
+        "description": "A partner as admins read it: its report link and the clubs it onboarded."
+      },
       "AdminClubResponse": {
         "allOf": [
           {
@@ -9264,6 +9479,120 @@
           }
         }
       },
+      "CampusPartnerCreate": {
+        "type": "object",
+        "required": [
+          "school",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "school": {
+            "type": "string",
+            "description": "The school's slug.",
+            "maxLength": 255
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clubs_office",
+              "residence_life",
+              "orientation"
+            ]
+          }
+        }
+      },
+      "CampusPartnerReportResponse": {
+        "type": "object",
+        "description": "A partner's month.",
+        "required": [
+          "partner",
+          "month",
+          "first_month",
+          "month_to_date",
+          "current",
+          "previous",
+          "school_clubs",
+          "school_clubs_claimed",
+          "clubs"
+        ],
+        "properties": {
+          "partner": {
+            "$ref": "#/components/schemas/CampusPartnerResponse"
+          },
+          "month": {
+            "type": "string",
+            "description": "The month reported, `YYYY-MM`, in the school's time zone."
+          },
+          "first_month": {
+            "type": "string",
+            "description": "The month the partner was added, the first a report can show."
+          },
+          "month_to_date": {
+            "type": "boolean",
+            "description": "The month is still under way, so its numbers are month to date."
+          },
+          "current": {
+            "$ref": "#/components/schemas/PartnerMonthTotals"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/PartnerMonthTotals",
+            "description": "The month before, for the change."
+          },
+          "school_clubs": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The school's clubs on Wat2Do, and how many someone runs now."
+          },
+          "school_clubs_claimed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "clubs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PartnerClubActivity"
+            },
+            "description": "Every club the partner onboarded by the month's end, the most active\nfirst: most check-ins, then RSVPs, then events."
+          }
+        }
+      },
+      "CampusPartnerResponse": {
+        "type": "object",
+        "description": "A partner as its co-branded page shows it.",
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "school"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The page's address on its school's site: `/partners/<slug>`."
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clubs_office",
+              "residence_life",
+              "orientation"
+            ]
+          },
+          "school": {
+            "type": "string",
+            "description": "The school's slug, whose site serves the page."
+          }
+        }
+      },
       "CampusSeasonWindow": {
         "type": "object",
         "required": [
@@ -9311,6 +9640,14 @@
               "null"
             ],
             "maxLength": 500
+          },
+          "campus_partner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The slug of the campus partner whose page the claim is sent from.",
+            "maxLength": 60
           }
         }
       },
@@ -9345,6 +9682,7 @@
           "executive_role",
           "proof_url",
           "status",
+          "campus_partner",
           "created_at",
           "updated_at"
         ],
@@ -9378,6 +9716,13 @@
               "string",
               "null"
             ]
+          },
+          "campus_partner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The name of the campus partner whose page the claim was sent from."
           },
           "created_at": {
             "type": "string",
@@ -15298,6 +15643,82 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PartnerClubActivity": {
+        "type": "object",
+        "description": "One of the partner's clubs and its month.",
+        "required": [
+          "club_id",
+          "club_name",
+          "onboarded_at",
+          "events_listed",
+          "rsvps",
+          "check_ins"
+        ],
+        "properties": {
+          "club_id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "club_name": {
+            "type": "string"
+          },
+          "logo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "onboarded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When its claim from the partner's page was approved."
+          },
+          "events_listed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rsvps": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "check_ins": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PartnerMonthTotals": {
+        "type": "object",
+        "description": "One month's numbers for a partner's clubs.",
+        "required": [
+          "clubs_onboarded",
+          "events_listed",
+          "rsvps",
+          "check_ins"
+        ],
+        "properties": {
+          "clubs_onboarded": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Clubs whose claim from the partner's page was approved this month."
+          },
+          "events_listed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Events the partner's clubs listed or cohosted."
+          },
+          "rsvps": {
+            "type": "integer",
+            "format": "int64",
+            "description": "RSVPs (going) to those clubs' events."
+          },
+          "check_ins": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Tickets checked in at those clubs' events."
           }
         }
       },

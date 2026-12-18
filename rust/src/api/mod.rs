@@ -347,6 +347,15 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         // routers/outreach.py
         .routes(routes!(routes::outreach::list_leads))
         .routes(routes!(routes::outreach::update_lead))
+        // Campus partners: their co-branded pages, claims and monthly reports.
+        .routes(routes!(
+            routes::campus_partners::list_campus_partners,
+            routes::campus_partners::create_campus_partner
+        ))
+        .routes(routes!(routes::campus_partners::get_campus_partner))
+        .routes(routes!(
+            routes::campus_partners::report::get_campus_partner_report
+        ))
         // routers/webhooks.py
         .routes(routes!(routes::webhooks::receive_automate_log))
         .routes(routes!(routes::webhooks::send_event_change_alerts))

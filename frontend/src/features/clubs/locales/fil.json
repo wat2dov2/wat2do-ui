@@ -110,7 +110,56 @@
       "differentClub": "Ibang club ito"
     },
     "resultsLabel": "{{count}} organisasyon ang nahanap",
-    "cardLabel": "Organisasyon: {{name}}"
+    "cardLabel": "Organisasyon: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Lahat ng club sa {{school}}, nasa iisang lugar. I-claim ang club mo para mag-post ng events, ma-feature sa Instagram ng Wat2Do at makita kung sino ang pupunta.",
+      "claimVia": "Ipinadala mula sa page ng {{partner}}",
+      "clubsOnWat2do": "Mga club ng {{school}} sa Wat2Do",
+      "clubsClaimed": "Pinapatakbo ng kanilang team",
+      "eventsThisWeek": "Events ngayong linggo",
+      "findYourClub": "Hanapin ang club mo",
+      "findYourClubDescription": "Ibinahagi ng {{partner}}. Libre ito at isang minuto lang: sabihin ang role mo at titingnan ito ng admin.",
+      "tabUnclaimed": "Hindi pa na-claim",
+      "tabClaimed": "Na-claim na",
+      "searchClubs": "Maghanap ng club",
+      "noClubs": "Walang club na tugma sa hinanap mo.",
+      "notClaimed": "Hindi pa na-claim",
+      "runByTeam": "Pinapatakbo ng team nito sa Wat2Do",
+      "claim": "I-claim ang club na ito",
+      "viewClub": "Tingnan ang page",
+      "thisWeek": "Ngayong linggo sa {{school}}",
+      "noEventsThisWeek": "Wala pang nakalista para sa natitirang bahagi ng linggo.",
+      "missingTitle": "Wala ang partner page na ito",
+      "missingDescription": "Baka mali ang pagkaka-type ng link, o nasa site ng ibang school ang page.",
+      "report": {
+        "subtitle": "Buwanang ulat para sa {{month}}",
+        "subtitleToDate": "Buwanang ulat para sa {{month}} (hanggang ngayon)",
+        "previousMonth": "Nakaraang buwan",
+        "nextMonth": "Susunod na buwan",
+        "print": "I-print o i-save bilang PDF",
+        "stats": {
+          "clubs_onboarded": "Mga club na sumali",
+          "events_listed": "Mga event na nailista",
+          "rsvps": "Mga RSVP",
+          "check_ins": "Mga check-in"
+        },
+        "same": "Kapareho ng {{month}}",
+        "up": "Tumaas nang {{number}} ({{percent}}%) mula {{month}}",
+        "upFromNone": "Tumaas nang {{number}} mula sa wala noong {{month}}",
+        "down": "Bumaba nang {{number}} ({{percent}}%) mula {{month}}",
+        "onboardedToDate": "Mga club na sumali sa pamamagitan ng {{partner}} hanggang katapusan ng {{month}}: {{number}}",
+        "onboardedSoFar": "Mga club na sumali sa pamamagitan ng {{partner}} sa ngayon: {{number}}",
+        "schoolClaimed": "Sa ngayon, {{claimed}} sa {{total}} club ng school ang pinapatakbo ng kanilang team sa Wat2Do.",
+        "activeClubs": "Pinakaaktibong mga club",
+        "activeClubsDescription": "Ayon sa check-ins, saka RSVPs, noong {{month}}. Galing ang bawat numero sa naitatala ng Wat2Do: mga aprubadong claim mula sa page mo, ang events ng mga club na iyon, at ang RSVPs at ticket check-ins sa kanilang events.",
+        "club": "Club",
+        "onboardedOn": "Sumali noong {{date}}",
+        "noClubs": "Wala pang club na sumali mula sa page na ito.",
+        "missingTitle": "Hindi gumagana ang link ng ulat na ito",
+        "missingDescription": "Humingi sa Wat2Do ng bagong link sa buwanang ulat mo."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Vini-validate ang link ng imbitasyon...",
