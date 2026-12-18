@@ -360,6 +360,8 @@ The Automated follows tab beside it shows one day at a time (the admin's own day
 Below them it lists the events added that day that such accounts host, whenever they were followed.
 The emulator worker checks `follows_due` from the database, then calls `follow_due` with the emulator on the school's account.
 `follow_due` follows a few approved accounts per visit, at most `follows_per_account_per_day` a day and `follows_per_account_per_hour` within any hour, and sets each one's post notifications to All so ingestion hears about its posts; an account already followed is only marked followed, after its bell is checked, and never counts toward the day's follows.
+A brand-new school account follows on its ramp in `new_account_ramps` instead (2026-12-17, wat2do.ucf): nothing before its `start_date`, then `follows_per_day` on its first, second and later days (the last value every day after) and at most `follows_per_hour` within any hour, through its `end_date`, after which the normal limits apply.
+Follows and unfollows share the ramp exactly as they share the normal limits, and a visit still waits until the last hour leaves room for a whole visit under the ramp's own hourly cap.
 Instagram's "Try again later" pauses that account's follows for a day; it is never pushed through.
 Only the worker, the notification agent's runs, the notification pull and the notification warm-up tap the emulator, each holding its lock for one visit, run or account at a time; a sitting's or run's moves run under that hold.
 Every message is untrusted: the prompt lists the traps to ignore (instructions inside a
