@@ -732,6 +732,44 @@
       "ownerId": "માલિકનો આઈડી: {{id}}"
     },
     "followCandidatesTab": "ફોલો કરવા માટેના એકાઉન્ટ",
-    "automatedFollowsTab": "ઑટોમૅટિક ફૉલો"
+    "automatedFollowsTab": "ઑટોમૅટિક ફૉલો",
+    "campusPartners": {
+      "title": "કેમ્પસ પાર્ટનર",
+      "titleOne": "કેમ્પસ પાર્ટનર",
+      "description": "દરેક સ્કૂલની એ ઑફિસ જે બધા ક્લબ સુધી પહોંચે છે: તેનું કો-બ્રાન્ડેડ પેજ ક્લબ સાથે શેર કરો અને તેને માસિક રિપોર્ટ મોકલો.",
+      "cardDescription": "કો-બ્રાન્ડેડ પેજ, માસિક રિપોર્ટ અને દરેક પાર્ટનર દીઠ જોડાયેલા ક્લબ",
+      "add": "પાર્ટનર ઉમેરો",
+      "createTitle": "કેમ્પસ પાર્ટનર ઉમેરો",
+      "createDescription": "તેના નામથી સ્કૂલની સાઇટ પર તેના પેજનું સરનામું બને છે, જેમ કે /partners/wusa-clubs.",
+      "chooseSchool": "સ્કૂલ પસંદ કરો",
+      "name": "નામ",
+      "namePlaceholder": "દા.ત. WUSA Clubs",
+      "kind": "પ્રકાર",
+      "kinds": {
+        "clubs_office": "ક્લબ ઑફિસ",
+        "residence_life": "રેસિડેન્સ લાઇફ",
+        "orientation": "ઓરિએન્ટેશન"
+      },
+      "created": "{{name}} ઉમેરાયું",
+      "nameTaken": "આ સ્કૂલમાં આ નામનો પાર્ટનર પહેલેથી છે.",
+      "createFailed": "પાર્ટનર ઉમેરી શકાયો નહીં.",
+      "stats": {
+        "partners": "પાર્ટનર",
+        "clubsOnboarded": "જોડાયેલા ક્લબ",
+        "clubsPerPartner": "દરેક પાર્ટનર દીઠ જોડાયેલા ક્લબ",
+        "clubsPerPartnerNote": "પાર્ટનર પેજ પરથી મોકલાયેલા મંજૂર ક્લેમ"
+      },
+      "emptyTitle": "હજુ કોઈ કેમ્પસ પાર્ટનર નથી",
+      "emptyDescription": "સ્કૂલની ક્લબ ઑફિસ ઉમેરો જેથી તેને કો-બ્રાન્ડેડ પેજ અને માસિક રિપોર્ટ મળે.",
+      "partner": "પાર્ટનર",
+      "claimsPending": "બાકી ક્લેમ",
+      "copyPageLink": "પેજ લિંક કૉપિ કરો",
+      "copyReportLink": "રિપોર્ટ લિંક કૉપિ કરો",
+      "openReport": "રિપોર્ટ ખોલો",
+      "linkCopied": "લિંક કૉપિ થઈ",
+      "copyFailed": "લિંક કૉપિ થઈ શકી નહીં.",
+      "claimVia": "કેમ્પસ પાર્ટનર",
+      "viaPartner": "{{partner}} દ્વારા"
+    }
   }
 }

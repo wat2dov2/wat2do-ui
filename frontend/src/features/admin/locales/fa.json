@@ -732,6 +732,44 @@
       "ownerId": "شناسه مالک: {{id}}"
     },
     "followCandidatesTab": "حساب‌ها برای دنبال کردن",
-    "automatedFollowsTab": "دنبال‌کردن‌های خودکار"
+    "automatedFollowsTab": "دنبال‌کردن‌های خودکار",
+    "campusPartners": {
+      "title": "شرکای دانشگاه",
+      "titleOne": "شریک دانشگاه",
+      "description": "دفتری در هر دانشگاه که به همه باشگاه‌ها دسترسی دارد: صفحه مشترک آن را با باشگاه‌ها به اشتراک بگذارید و برایش گزارش ماهانه بفرستید.",
+      "cardDescription": "صفحه‌های مشترک، گزارش‌های ماهانه و باشگاه‌های پیوسته به ازای هر شریک",
+      "add": "افزودن شریک",
+      "createTitle": "افزودن شریک دانشگاه",
+      "createDescription": "نام آن نشانی صفحه‌اش را در سایت دانشگاه می‌سازد، مانند /partners/wusa-clubs.",
+      "chooseSchool": "انتخاب دانشگاه",
+      "name": "نام",
+      "namePlaceholder": "مثلاً WUSA Clubs",
+      "kind": "نوع",
+      "kinds": {
+        "clubs_office": "دفتر باشگاه‌ها",
+        "residence_life": "زندگی خوابگاهی",
+        "orientation": "آشنایی ورودی‌ها"
+      },
+      "created": "{{name}} افزوده شد",
+      "nameTaken": "این دانشگاه از قبل شریکی با این نام دارد.",
+      "createFailed": "افزودن شریک ممکن نشد.",
+      "stats": {
+        "partners": "شرکا",
+        "clubsOnboarded": "باشگاه‌های پیوسته",
+        "clubsPerPartner": "باشگاه‌های پیوسته به ازای هر شریک",
+        "clubsPerPartnerNote": "ادعاهای تأییدشده ارسالی از صفحه‌های شرکا"
+      },
+      "emptyTitle": "هنوز شریکی نیست",
+      "emptyDescription": "دفتر باشگاه‌های یک دانشگاه را اضافه کنید تا صفحه مشترک و گزارش ماهانه بگیرد.",
+      "partner": "شریک",
+      "claimsPending": "ادعاهای در انتظار",
+      "copyPageLink": "کپی پیوند صفحه",
+      "copyReportLink": "کپی پیوند گزارش",
+      "openReport": "باز کردن گزارش",
+      "linkCopied": "پیوند کپی شد",
+      "copyFailed": "کپی پیوند ممکن نشد.",
+      "claimVia": "شریک دانشگاه",
+      "viaPartner": "از طریق {{partner}}"
+    }
   }
 }

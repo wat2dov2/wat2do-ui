@@ -732,6 +732,44 @@
       "ownerId": "ID del proprietario: {{id}}"
     },
     "followCandidatesTab": "Account da seguire",
-    "automatedFollowsTab": "Follow automatici"
+    "automatedFollowsTab": "Follow automatici",
+    "campusPartners": {
+      "title": "Partner del campus",
+      "titleOne": "Partner del campus",
+      "description": "L'ufficio di ogni scuola che raggiunge tutti i club: condividi la sua pagina co-brandizzata con i club e inviagli un report mensile.",
+      "cardDescription": "Pagine co-brandizzate, report mensili e club aggiunti per partner",
+      "add": "Aggiungi partner",
+      "createTitle": "Aggiungi un partner del campus",
+      "createDescription": "Il suo nome dà l'indirizzo della sua pagina sul sito della scuola, ad esempio /partners/wusa-clubs.",
+      "chooseSchool": "Scegli una scuola",
+      "name": "Nome",
+      "namePlaceholder": "ad es. WUSA Clubs",
+      "kind": "Tipo",
+      "kinds": {
+        "clubs_office": "Ufficio club",
+        "residence_life": "Vita in residenza",
+        "orientation": "Orientamento"
+      },
+      "created": "{{name}} aggiunto",
+      "nameTaken": "Questa scuola ha già un partner con quel nome.",
+      "createFailed": "Impossibile aggiungere il partner.",
+      "stats": {
+        "partners": "Partner",
+        "clubsOnboarded": "Club aggiunti",
+        "clubsPerPartner": "Club aggiunti per partner",
+        "clubsPerPartnerNote": "Rivendicazioni approvate inviate dalle pagine partner"
+      },
+      "emptyTitle": "Ancora nessun partner del campus",
+      "emptyDescription": "Aggiungi l'ufficio club di una scuola per dargli una pagina co-brandizzata e un report mensile.",
+      "partner": "Partner",
+      "claimsPending": "Rivendicazioni in attesa",
+      "copyPageLink": "Copia link della pagina",
+      "copyReportLink": "Copia link del report",
+      "openReport": "Apri report",
+      "linkCopied": "Link copiato",
+      "copyFailed": "Impossibile copiare il link.",
+      "claimVia": "Partner del campus",
+      "viaPartner": "tramite {{partner}}"
+    }
   }
 }

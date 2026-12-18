@@ -732,6 +732,44 @@
       "ownerId": "소유자 ID: {{id}}"
     },
     "followCandidatesTab": "팔로우할 계정",
-    "automatedFollowsTab": "자동 팔로우"
+    "automatedFollowsTab": "자동 팔로우",
+    "campusPartners": {
+      "title": "캠퍼스 파트너",
+      "titleOne": "캠퍼스 파트너",
+      "description": "모든 동아리와 닿아 있는 학교별 부서예요. 공동 브랜드 페이지를 동아리에 공유하고 월간 보고서를 보내세요.",
+      "cardDescription": "공동 브랜드 페이지, 월간 보고서, 파트너당 합류 동아리",
+      "add": "파트너 추가",
+      "createTitle": "캠퍼스 파트너 추가",
+      "createDescription": "이름으로 학교 사이트의 페이지 주소가 정해져요. 예: /partners/wusa-clubs.",
+      "chooseSchool": "학교 선택",
+      "name": "이름",
+      "namePlaceholder": "예: WUSA Clubs",
+      "kind": "유형",
+      "kinds": {
+        "clubs_office": "동아리 사무국",
+        "residence_life": "기숙사 생활",
+        "orientation": "오리엔테이션"
+      },
+      "created": "{{name}} 추가됨",
+      "nameTaken": "이 학교에는 이미 같은 이름의 파트너가 있어요.",
+      "createFailed": "파트너를 추가하지 못했어요.",
+      "stats": {
+        "partners": "파트너",
+        "clubsOnboarded": "합류한 동아리",
+        "clubsPerPartner": "파트너당 합류 동아리",
+        "clubsPerPartnerNote": "파트너 페이지에서 보낸 승인된 등록"
+      },
+      "emptyTitle": "아직 캠퍼스 파트너가 없어요",
+      "emptyDescription": "학교의 동아리 사무국을 추가해 공동 브랜드 페이지와 월간 보고서를 제공하세요.",
+      "partner": "파트너",
+      "claimsPending": "대기 중인 등록",
+      "copyPageLink": "페이지 링크 복사",
+      "copyReportLink": "보고서 링크 복사",
+      "openReport": "보고서 열기",
+      "linkCopied": "링크를 복사했어요",
+      "copyFailed": "링크를 복사하지 못했어요.",
+      "claimVia": "캠퍼스 파트너",
+      "viaPartner": "{{partner}} 경유"
+    }
   }
 }

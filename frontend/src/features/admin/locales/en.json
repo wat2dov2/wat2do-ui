@@ -732,6 +732,44 @@
       "ownerId": "Owner ID: {{id}}"
     },
     "followCandidatesTab": "Follow candidates",
-    "automatedFollowsTab": "Automated follows"
+    "automatedFollowsTab": "Automated follows",
+    "campusPartners": {
+      "title": "Campus partners",
+      "titleOne": "Campus partner",
+      "description": "The office at each school that reaches every club: share its co-branded page with clubs and send it a monthly report.",
+      "cardDescription": "Co-branded pages, monthly reports and clubs onboarded per partner",
+      "add": "Add partner",
+      "createTitle": "Add a campus partner",
+      "createDescription": "Its name gives its page's address on the school's site, such as /partners/wusa-clubs.",
+      "chooseSchool": "Choose a school",
+      "name": "Name",
+      "namePlaceholder": "e.g. WUSA Clubs",
+      "kind": "Kind",
+      "kinds": {
+        "clubs_office": "Clubs office",
+        "residence_life": "Residence life",
+        "orientation": "Orientation"
+      },
+      "created": "{{name}} added",
+      "nameTaken": "This school already has a partner with that name.",
+      "createFailed": "Couldn't add the partner.",
+      "stats": {
+        "partners": "Partners",
+        "clubsOnboarded": "Clubs onboarded",
+        "clubsPerPartner": "Clubs onboarded per partner",
+        "clubsPerPartnerNote": "Approved claims sent from partner pages"
+      },
+      "emptyTitle": "No campus partners yet",
+      "emptyDescription": "Add the clubs office at a school to give it a co-branded page and a monthly report.",
+      "partner": "Partner",
+      "claimsPending": "Claims waiting",
+      "copyPageLink": "Copy page link",
+      "copyReportLink": "Copy report link",
+      "openReport": "Open report",
+      "linkCopied": "Link copied",
+      "copyFailed": "Couldn't copy the link.",
+      "claimVia": "Campus partner",
+      "viaPartner": "via {{partner}}"
+    }
   }
 }

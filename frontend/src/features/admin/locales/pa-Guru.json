@@ -732,6 +732,44 @@
       "ownerId": "ਮਾਲਕ ਦੀ ਆਈਡੀ: {{id}}"
     },
     "followCandidatesTab": "ਫਾਲੋ ਕਰਨ ਲਈ ਖਾਤੇ",
-    "automatedFollowsTab": "ਆਟੋਮੈਟਿਕ ਫਾਲੋ"
+    "automatedFollowsTab": "ਆਟੋਮੈਟਿਕ ਫਾਲੋ",
+    "campusPartners": {
+      "title": "ਕੈਂਪਸ ਪਾਰਟਨਰ",
+      "titleOne": "ਕੈਂਪਸ ਪਾਰਟਨਰ",
+      "description": "ਹਰ ਸਕੂਲ ਦਾ ਉਹ ਦਫ਼ਤਰ ਜੋ ਸਾਰੇ ਕਲੱਬਾਂ ਤੱਕ ਪਹੁੰਚਦਾ ਹੈ: ਇਸ ਦਾ ਕੋ-ਬ੍ਰਾਂਡਿਡ ਪੇਜ ਕਲੱਬਾਂ ਨਾਲ ਸਾਂਝਾ ਕਰੋ ਅਤੇ ਇਸ ਨੂੰ ਮਾਸਿਕ ਰਿਪੋਰਟ ਭੇਜੋ।",
+      "cardDescription": "ਕੋ-ਬ੍ਰਾਂਡਿਡ ਪੇਜ, ਮਾਸਿਕ ਰਿਪੋਰਟਾਂ ਅਤੇ ਪ੍ਰਤੀ ਪਾਰਟਨਰ ਜੁੜੇ ਕਲੱਬ",
+      "add": "ਪਾਰਟਨਰ ਜੋੜੋ",
+      "createTitle": "ਕੈਂਪਸ ਪਾਰਟਨਰ ਜੋੜੋ",
+      "createDescription": "ਇਸ ਦੇ ਨਾਂ ਨਾਲ ਸਕੂਲ ਦੀ ਸਾਈਟ ਉੱਤੇ ਇਸ ਦੇ ਪੇਜ ਦਾ ਪਤਾ ਬਣਦਾ ਹੈ, ਜਿਵੇਂ /partners/wusa-clubs।",
+      "chooseSchool": "ਸਕੂਲ ਚੁਣੋ",
+      "name": "ਨਾਂ",
+      "namePlaceholder": "ਜਿਵੇਂ WUSA Clubs",
+      "kind": "ਕਿਸਮ",
+      "kinds": {
+        "clubs_office": "ਕਲੱਬ ਦਫ਼ਤਰ",
+        "residence_life": "ਰਿਹਾਇਸ਼ੀ ਜੀਵਨ",
+        "orientation": "ਓਰੀਐਂਟੇਸ਼ਨ"
+      },
+      "created": "{{name}} ਜੋੜਿਆ ਗਿਆ",
+      "nameTaken": "ਇਸ ਸਕੂਲ ਵਿੱਚ ਇਸ ਨਾਂ ਦਾ ਪਾਰਟਨਰ ਪਹਿਲਾਂ ਹੀ ਹੈ।",
+      "createFailed": "ਪਾਰਟਨਰ ਨਹੀਂ ਜੋੜਿਆ ਜਾ ਸਕਿਆ।",
+      "stats": {
+        "partners": "ਪਾਰਟਨਰ",
+        "clubsOnboarded": "ਜੁੜੇ ਕਲੱਬ",
+        "clubsPerPartner": "ਪ੍ਰਤੀ ਪਾਰਟਨਰ ਜੁੜੇ ਕਲੱਬ",
+        "clubsPerPartnerNote": "ਪਾਰਟਨਰ ਪੇਜਾਂ ਤੋਂ ਭੇਜੇ ਮਨਜ਼ੂਰ ਕਲੇਮ"
+      },
+      "emptyTitle": "ਹਾਲੇ ਕੋਈ ਕੈਂਪਸ ਪਾਰਟਨਰ ਨਹੀਂ",
+      "emptyDescription": "ਕਿਸੇ ਸਕੂਲ ਦਾ ਕਲੱਬ ਦਫ਼ਤਰ ਜੋੜੋ ਤਾਂ ਜੋ ਇਸ ਨੂੰ ਕੋ-ਬ੍ਰਾਂਡਿਡ ਪੇਜ ਅਤੇ ਮਾਸਿਕ ਰਿਪੋਰਟ ਮਿਲੇ।",
+      "partner": "ਪਾਰਟਨਰ",
+      "claimsPending": "ਬਕਾਇਆ ਕਲੇਮ",
+      "copyPageLink": "ਪੇਜ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+      "copyReportLink": "ਰਿਪੋਰਟ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+      "openReport": "ਰਿਪੋਰਟ ਖੋਲ੍ਹੋ",
+      "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋਇਆ",
+      "copyFailed": "ਲਿੰਕ ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+      "claimVia": "ਕੈਂਪਸ ਪਾਰਟਨਰ",
+      "viaPartner": "{{partner}} ਰਾਹੀਂ"
+    }
   }
 }

@@ -732,6 +732,44 @@
       "ownerId": "ID do proprietário: {{id}}"
     },
     "followCandidatesTab": "Contas para seguir",
-    "automatedFollowsTab": "Seguimentos automáticos"
+    "automatedFollowsTab": "Seguimentos automáticos",
+    "campusPartners": {
+      "title": "Parceiros do campus",
+      "titleOne": "Parceiro do campus",
+      "description": "O setor de cada escola que alcança todos os clubes: compartilhe a página co-branded com os clubes e envie um relatório mensal.",
+      "cardDescription": "Páginas co-branded, relatórios mensais e clubes integrados por parceiro",
+      "add": "Adicionar parceiro",
+      "createTitle": "Adicionar um parceiro do campus",
+      "createDescription": "O nome define o endereço da página no site da escola, como /partners/wusa-clubs.",
+      "chooseSchool": "Escolha uma escola",
+      "name": "Nome",
+      "namePlaceholder": "ex.: WUSA Clubs",
+      "kind": "Tipo",
+      "kinds": {
+        "clubs_office": "Setor de clubes",
+        "residence_life": "Vida nas residências",
+        "orientation": "Orientação"
+      },
+      "created": "{{name}} adicionado",
+      "nameTaken": "Esta escola já tem um parceiro com esse nome.",
+      "createFailed": "Não foi possível adicionar o parceiro.",
+      "stats": {
+        "partners": "Parceiros",
+        "clubsOnboarded": "Clubes integrados",
+        "clubsPerPartner": "Clubes integrados por parceiro",
+        "clubsPerPartnerNote": "Reivindicações aprovadas enviadas das páginas de parceiros"
+      },
+      "emptyTitle": "Ainda não há parceiros do campus",
+      "emptyDescription": "Adicione o setor de clubes de uma escola para lhe dar uma página co-branded e um relatório mensal.",
+      "partner": "Parceiro",
+      "claimsPending": "Reivindicações pendentes",
+      "copyPageLink": "Copiar link da página",
+      "copyReportLink": "Copiar link do relatório",
+      "openReport": "Abrir relatório",
+      "linkCopied": "Link copiado",
+      "copyFailed": "Não foi possível copiar o link.",
+      "claimVia": "Parceiro do campus",
+      "viaPartner": "via {{partner}}"
+    }
   }
 }

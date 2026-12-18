@@ -732,6 +732,44 @@
       "ownerId": "Identifiant du propriétaire : {{id}}"
     },
     "followCandidatesTab": "Comptes à suivre",
-    "automatedFollowsTab": "Abonnements automatiques"
+    "automatedFollowsTab": "Abonnements automatiques",
+    "campusPartners": {
+      "title": "Partenaires de campus",
+      "titleOne": "Partenaire de campus",
+      "description": "Le service de chaque école qui joint tous les clubs : partagez sa page co-marquée avec les clubs et envoyez-lui un rapport mensuel.",
+      "cardDescription": "Pages co-marquées, rapports mensuels et clubs intégrés par partenaire",
+      "add": "Ajouter un partenaire",
+      "createTitle": "Ajouter un partenaire de campus",
+      "createDescription": "Son nom donne l'adresse de sa page sur le site de l'école, par exemple /partners/wusa-clubs.",
+      "chooseSchool": "Choisir une école",
+      "name": "Nom",
+      "namePlaceholder": "p. ex. WUSA Clubs",
+      "kind": "Type",
+      "kinds": {
+        "clubs_office": "Bureau des clubs",
+        "residence_life": "Vie en résidence",
+        "orientation": "Accueil et intégration"
+      },
+      "created": "{{name}} ajouté",
+      "nameTaken": "Cette école a déjà un partenaire de ce nom.",
+      "createFailed": "Impossible d'ajouter le partenaire.",
+      "stats": {
+        "partners": "Partenaires",
+        "clubsOnboarded": "Clubs intégrés",
+        "clubsPerPartner": "Clubs intégrés par partenaire",
+        "clubsPerPartnerNote": "Réclamations approuvées envoyées depuis les pages partenaires"
+      },
+      "emptyTitle": "Aucun partenaire de campus pour l'instant",
+      "emptyDescription": "Ajoutez le bureau des clubs d'une école pour lui donner une page co-marquée et un rapport mensuel.",
+      "partner": "Partenaire",
+      "claimsPending": "Réclamations en attente",
+      "copyPageLink": "Copier le lien de la page",
+      "copyReportLink": "Copier le lien du rapport",
+      "openReport": "Ouvrir le rapport",
+      "linkCopied": "Lien copié",
+      "copyFailed": "Impossible de copier le lien.",
+      "claimVia": "Partenaire de campus",
+      "viaPartner": "via {{partner}}"
+    }
   }
 }

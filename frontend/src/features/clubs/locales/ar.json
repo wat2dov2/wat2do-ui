@@ -122,7 +122,56 @@
       "differentClub": "إنه نادٍ مختلف"
     },
     "resultsLabel": "تم العثور على {{count}} منظمة",
-    "cardLabel": "المنظمة: {{name}}"
+    "cardLabel": "المنظمة: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "كل أندية {{school}} في مكان واحد. اطلب ملكية ناديك لتنشر فعالياته وتظهر على إنستغرام Wat2Do وترى من سيحضر.",
+      "claimVia": "أُرسل من صفحة {{partner}}",
+      "clubsOnWat2do": "أندية {{school}} على Wat2Do",
+      "clubsClaimed": "تديرها فرقها",
+      "eventsThisWeek": "فعاليات هذا الأسبوع",
+      "findYourClub": "ابحث عن ناديك",
+      "findYourClubDescription": "شاركها {{partner}}. الطلب مجاني ويستغرق دقيقة: أخبرنا بدورك وسيتحقق منه أحد المشرفين.",
+      "tabUnclaimed": "لم تُطلب بعد",
+      "tabClaimed": "مطلوبة",
+      "searchClubs": "ابحث عن الأندية",
+      "noClubs": "لا توجد أندية تطابق بحثك.",
+      "notClaimed": "لم يُطلب بعد",
+      "runByTeam": "يديره فريقه على Wat2Do",
+      "claim": "اطلب ملكية هذا النادي",
+      "viewClub": "عرض الصفحة",
+      "thisWeek": "هذا الأسبوع في {{school}}",
+      "noEventsThisWeek": "لا شيء مُدرج لبقية هذا الأسبوع بعد.",
+      "missingTitle": "صفحة الشريك هذه غير موجودة",
+      "missingDescription": "ربما كُتب الرابط خطأً، أو أن الصفحة تتبع موقع مدرسة أخرى.",
+      "report": {
+        "subtitle": "التقرير الشهري لشهر {{month}}",
+        "subtitleToDate": "التقرير الشهري لشهر {{month}} (حتى الآن)",
+        "previousMonth": "الشهر السابق",
+        "nextMonth": "الشهر التالي",
+        "print": "اطبع أو احفظ بصيغة PDF",
+        "stats": {
+          "clubs_onboarded": "الأندية المنضمة",
+          "events_listed": "الفعاليات المُدرجة",
+          "rsvps": "تأكيدات الحضور",
+          "check_ins": "تسجيلات الدخول"
+        },
+        "same": "مثل {{month}}",
+        "up": "زيادة {{number}} ({{percent}}%) عن {{month}}",
+        "upFromNone": "زيادة {{number}} مقابل لا شيء في {{month}}",
+        "down": "انخفاض {{number}} ({{percent}}%) عن {{month}}",
+        "onboardedToDate": "الأندية المنضمة عبر {{partner}} حتى نهاية {{month}}: {{number}}",
+        "onboardedSoFar": "الأندية المنضمة عبر {{partner}} حتى الآن: {{number}}",
+        "schoolClaimed": "اليوم، {{claimed}} من أصل {{total}} ناديًا في المدرسة تديرها فرقها على Wat2Do.",
+        "activeClubs": "الأندية الأكثر نشاطًا",
+        "activeClubsDescription": "مرتبة حسب تسجيلات الدخول ثم تأكيدات الحضور في {{month}}. كل رقم مصدره ما يسجله Wat2Do: الطلبات المعتمدة من صفحتك، وفعاليات هذه الأندية، وتأكيدات الحضور وتسجيلات دخول التذاكر في فعالياتها.",
+        "club": "النادي",
+        "onboardedOn": "انضم في {{date}}",
+        "noClubs": "لم ينضم أي نادٍ عبر هذه الصفحة بعد.",
+        "missingTitle": "رابط التقرير هذا لا يعمل",
+        "missingDescription": "اطلب من Wat2Do رابطًا جديدًا لتقريرك الشهري."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "جارٍ التحقق من رابط الدعوة...",

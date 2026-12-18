@@ -732,6 +732,44 @@
       "ownerId": "ID właściciela: {{id}}"
     },
     "followCandidatesTab": "Konta do obserwowania",
-    "automatedFollowsTab": "Automatyczne obserwowania"
+    "automatedFollowsTab": "Automatyczne obserwowania",
+    "campusPartners": {
+      "title": "Partnerzy kampusu",
+      "titleOne": "Partner kampusu",
+      "description": "Biuro na każdej uczelni, które dociera do wszystkich klubów: udostępnij klubom jego wspólną stronę i wysyłaj mu raport miesięczny.",
+      "cardDescription": "Wspólne strony, raporty miesięczne i kluby dołączone na partnera",
+      "add": "Dodaj partnera",
+      "createTitle": "Dodaj partnera kampusu",
+      "createDescription": "Nazwa tworzy adres strony w witrynie uczelni, np. /partners/wusa-clubs.",
+      "chooseSchool": "Wybierz uczelnię",
+      "name": "Nazwa",
+      "namePlaceholder": "np. WUSA Clubs",
+      "kind": "Rodzaj",
+      "kinds": {
+        "clubs_office": "Biuro klubów",
+        "residence_life": "Życie w akademikach",
+        "orientation": "Orientacja"
+      },
+      "created": "Dodano: {{name}}",
+      "nameTaken": "Ta uczelnia ma już partnera o tej nazwie.",
+      "createFailed": "Nie udało się dodać partnera.",
+      "stats": {
+        "partners": "Partnerzy",
+        "clubsOnboarded": "Dołączone kluby",
+        "clubsPerPartner": "Kluby dołączone na partnera",
+        "clubsPerPartnerNote": "Zatwierdzone zgłoszenia ze stron partnerów"
+      },
+      "emptyTitle": "Nie ma jeszcze partnerów kampusu",
+      "emptyDescription": "Dodaj biuro klubów uczelni, aby dać mu wspólną stronę i raport miesięczny.",
+      "partner": "Partner",
+      "claimsPending": "Oczekujące zgłoszenia",
+      "copyPageLink": "Kopiuj link do strony",
+      "copyReportLink": "Kopiuj link do raportu",
+      "openReport": "Otwórz raport",
+      "linkCopied": "Skopiowano link",
+      "copyFailed": "Nie udało się skopiować linku.",
+      "claimVia": "Partner kampusu",
+      "viaPartner": "przez {{partner}}"
+    }
   }
 }

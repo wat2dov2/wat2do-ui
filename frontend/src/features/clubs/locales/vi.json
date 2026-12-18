@@ -107,7 +107,56 @@
       "differentClub": "Đây là câu lạc bộ khác"
     },
     "resultsLabel": "Tìm thấy {{count}} tổ chức",
-    "cardLabel": "Tổ chức: {{name}}"
+    "cardLabel": "Tổ chức: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Mọi câu lạc bộ ở {{school}} tại một nơi. Nhận câu lạc bộ của bạn để đăng sự kiện, được giới thiệu trên Instagram của Wat2Do và biết ai sẽ đến.",
+      "claimVia": "Gửi từ trang của {{partner}}",
+      "clubsOnWat2do": "Câu lạc bộ {{school}} trên Wat2Do",
+      "clubsClaimed": "Do đội ngũ của họ quản lý",
+      "eventsThisWeek": "Sự kiện tuần này",
+      "findYourClub": "Tìm câu lạc bộ của bạn",
+      "findYourClubDescription": "Do {{partner}} chia sẻ. Miễn phí và chỉ mất một phút: cho chúng tôi biết vai trò của bạn và quản trị viên sẽ kiểm tra.",
+      "tabUnclaimed": "Chưa được nhận",
+      "tabClaimed": "Đã được nhận",
+      "searchClubs": "Tìm câu lạc bộ",
+      "noClubs": "Không có câu lạc bộ nào khớp với tìm kiếm.",
+      "notClaimed": "Chưa được nhận",
+      "runByTeam": "Do đội ngũ quản lý trên Wat2Do",
+      "claim": "Nhận câu lạc bộ này",
+      "viewClub": "Xem trang",
+      "thisWeek": "Tuần này tại {{school}}",
+      "noEventsThisWeek": "Chưa có sự kiện nào cho phần còn lại của tuần.",
+      "missingTitle": "Trang đối tác này không tồn tại",
+      "missingDescription": "Có thể liên kết bị gõ sai, hoặc trang thuộc trang web của trường khác.",
+      "report": {
+        "subtitle": "Báo cáo tháng {{month}}",
+        "subtitleToDate": "Báo cáo tháng {{month}} (tính đến hôm nay)",
+        "previousMonth": "Tháng trước",
+        "nextMonth": "Tháng sau",
+        "print": "In hoặc lưu thành PDF",
+        "stats": {
+          "clubs_onboarded": "Câu lạc bộ đã tham gia",
+          "events_listed": "Sự kiện đã đăng",
+          "rsvps": "Lượt đăng ký tham dự",
+          "check_ins": "Lượt check-in"
+        },
+        "same": "Bằng {{month}}",
+        "up": "Tăng {{number}} ({{percent}}%) so với {{month}}",
+        "upFromNone": "Tăng {{number}}, so với không có trong {{month}}",
+        "down": "Giảm {{number}} ({{percent}}%) so với {{month}}",
+        "onboardedToDate": "Câu lạc bộ tham gia qua {{partner}} tính đến cuối {{month}}: {{number}}",
+        "onboardedSoFar": "Câu lạc bộ tham gia qua {{partner}} tính đến nay: {{number}}",
+        "schoolClaimed": "Hiện nay {{claimed}} trên {{total}} câu lạc bộ của trường do đội ngũ của họ quản lý trên Wat2Do.",
+        "activeClubs": "Câu lạc bộ sôi nổi nhất",
+        "activeClubsDescription": "Xếp theo lượt check-in, rồi lượt đăng ký, trong {{month}}. Mọi con số đều đến từ dữ liệu Wat2Do ghi nhận: yêu cầu nhận được duyệt từ trang của bạn, sự kiện của các câu lạc bộ đó, lượt đăng ký và check-in tại sự kiện của họ.",
+        "club": "Câu lạc bộ",
+        "onboardedOn": "Tham gia ngày {{date}}",
+        "noClubs": "Chưa có câu lạc bộ nào tham gia qua trang này.",
+        "missingTitle": "Liên kết báo cáo này không hoạt động",
+        "missingDescription": "Hãy xin Wat2Do một liên kết mới tới báo cáo tháng của bạn."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Đang xác thực liên kết mời...",

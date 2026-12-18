@@ -37,7 +37,7 @@ interface EventCarouselRowProps {
 }
 
 /** A row of real event cards; a row with nothing in it is left out. */
-function EventCarouselRow({ title, sticker, events, eventStats, onEventClick }: EventCarouselRowProps) {
+export function EventCarouselRow({ title, sticker, events, eventStats, onEventClick }: EventCarouselRowProps) {
   if (events !== null && events.length === 0) return null;
   return (
     <CardCarousel title={title} sticker={sticker} busy={events === null}>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -9,6 +10,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/shared/ui/dialog";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { Input } from "@/shared/ui/input";
@@ -25,6 +27,7 @@ import type { Club } from "@/shared/types";
 import { api } from "@/shared/services/apiClient";
 import { useRequireSignIn } from "@/features/auth/hooks/useSignInGate";
 import { useClaimProof } from "@/features/clubs/hooks/useClaimProof";
+import { campusPartnerQueryOptions } from "@/features/clubs/api/clubs.api";
 
 /**
  * The words of each request. A club nobody runs yet is claimed by its owner or
@@ -60,9 +63,11 @@ interface ClaimClubModalProps {
   isOpen: boolean;
   onClose: () => void;
   club: Club;
+  /** The slug of the campus partner whose page sent the claim, which the claim records. */
+  campusPartner?: string | null;
 }
 
-export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
+export function ClaimClubModal({ isOpen, onClose, club, campusPartner = null }: ClaimClubModalProps) {
   const { t } = useTranslation();
   const [role, setRole] = useState("");
   const proof = useClaimProof();
@@ -70,6 +75,10 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const requireSignIn = useRequireSignIn();
   const copy = club.verified ? MEMBER_COPY : CLAIM_COPY;
+  const partner = useQuery({
+    ...campusPartnerQueryOptions(club.school, campusPartner ?? ""),
+    enabled: isOpen && Boolean(campusPartner),
+  });
 
   // Reset form when modal state changes
   useEffect(() => {
@@ -99,6 +108,7 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
       await api.post(`/clubs/${club.id}/claims`, {
         executive_role: role.trim(),
         proof_url: uploadedUrl,
+        campus_partner: campusPartner,
       });
 
       toast({
@@ -131,6 +141,11 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
               <>{t("clubs.claimOwnershipDesc")} <strong>{club.club_name}</strong>.</>
             )}
           </DialogDescription>
+          {partner.data ? (
+            <Badge variant="tint-new" size="lg">
+              {t("clubs.campusPartners.claimVia", { partner: partner.data.name })}
+            </Badge>
+          ) : null}
         </DialogHeader>
 
         <form onSubmit={handleSubmit}>

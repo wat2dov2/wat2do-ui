@@ -116,7 +116,56 @@
       "differentClub": "Это другой клуб"
     },
     "resultsLabel": "Найдено организаций: {{count}}",
-    "cardLabel": "Организация: {{name}}"
+    "cardLabel": "Организация: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Все клубы {{school}} в одном месте. Подтвердите свой клуб, чтобы публиковать события, попадать в Instagram Wat2Do и видеть, кто придёт.",
+      "claimVia": "Отправлено со страницы {{partner}}",
+      "clubsOnWat2do": "Клубы {{school}} на Wat2Do",
+      "clubsClaimed": "Ведутся своими командами",
+      "eventsThisWeek": "События на этой неделе",
+      "findYourClub": "Найдите свой клуб",
+      "findYourClubDescription": "Страницей поделился {{partner}}. Это бесплатно и занимает минуту: укажите свою роль, и администратор её проверит.",
+      "tabUnclaimed": "Ещё не подтверждены",
+      "tabClaimed": "Подтверждены",
+      "searchClubs": "Поиск клубов",
+      "noClubs": "Ни один клуб не подходит под запрос.",
+      "notClaimed": "Ещё не подтверждён",
+      "runByTeam": "Ведётся своей командой на Wat2Do",
+      "claim": "Подтвердить клуб",
+      "viewClub": "Открыть страницу",
+      "thisWeek": "Эта неделя в {{school}}",
+      "noEventsThisWeek": "На остаток недели пока ничего нет.",
+      "missingTitle": "Такой страницы партнёра нет",
+      "missingDescription": "Возможно, в ссылке опечатка или страница находится на сайте другого вуза.",
+      "report": {
+        "subtitle": "Ежемесячный отчёт: {{month}}",
+        "subtitleToDate": "Ежемесячный отчёт: {{month}} (месяц ещё идёт)",
+        "previousMonth": "Предыдущий месяц",
+        "nextMonth": "Следующий месяц",
+        "print": "Распечатать или сохранить в PDF",
+        "stats": {
+          "clubs_onboarded": "Подключено клубов",
+          "events_listed": "Опубликовано событий",
+          "rsvps": "Записи на события",
+          "check_ins": "Отметки на входе"
+        },
+        "same": "Как в периоде {{month}}",
+        "up": "Больше на {{number}} ({{percent}}%), чем в периоде {{month}}",
+        "upFromNone": "Больше на {{number}}; в периоде {{month}} было ноль",
+        "down": "Меньше на {{number}} ({{percent}}%), чем в периоде {{month}}",
+        "onboardedToDate": "Клубов, подключённых через {{partner}} к концу периода {{month}}: {{number}}",
+        "onboardedSoFar": "Клубов, подключённых через {{partner}} на сегодня: {{number}}",
+        "schoolClaimed": "Сегодня {{claimed}} из {{total}} клубов вуза ведут свои команды на Wat2Do.",
+        "activeClubs": "Самые активные клубы",
+        "activeClubsDescription": "По отметкам на входе, затем по записям, за {{month}}. Все цифры взяты из данных Wat2Do: одобренные заявки с вашей страницы, события этих клубов, записи и отметки на их событиях.",
+        "club": "Клуб",
+        "onboardedOn": "Подключён {{date}}",
+        "noClubs": "Через эту страницу пока не подключён ни один клуб.",
+        "missingTitle": "Эта ссылка на отчёт не работает",
+        "missingDescription": "Попросите Wat2Do прислать новую ссылку на ежемесячный отчёт."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Проверка ссылки приглашения...",

@@ -732,6 +732,44 @@
       "ownerId": "ID chủ sở hữu: {{id}}"
     },
     "followCandidatesTab": "Tài khoản cần theo dõi",
-    "automatedFollowsTab": "Theo dõi tự động"
+    "automatedFollowsTab": "Theo dõi tự động",
+    "campusPartners": {
+      "title": "Đối tác trong trường",
+      "titleOne": "Đối tác trong trường",
+      "description": "Văn phòng ở mỗi trường tiếp cận mọi câu lạc bộ: chia sẻ trang đồng thương hiệu với các câu lạc bộ và gửi họ báo cáo hằng tháng.",
+      "cardDescription": "Trang đồng thương hiệu, báo cáo tháng và số câu lạc bộ tham gia trên mỗi đối tác",
+      "add": "Thêm đối tác",
+      "createTitle": "Thêm đối tác trong trường",
+      "createDescription": "Tên sẽ tạo địa chỉ trang trên trang web của trường, ví dụ /partners/wusa-clubs.",
+      "chooseSchool": "Chọn trường",
+      "name": "Tên",
+      "namePlaceholder": "ví dụ: WUSA Clubs",
+      "kind": "Loại",
+      "kinds": {
+        "clubs_office": "Văn phòng câu lạc bộ",
+        "residence_life": "Đời sống ký túc xá",
+        "orientation": "Định hướng tân sinh viên"
+      },
+      "created": "Đã thêm {{name}}",
+      "nameTaken": "Trường này đã có đối tác trùng tên.",
+      "createFailed": "Không thể thêm đối tác.",
+      "stats": {
+        "partners": "Đối tác",
+        "clubsOnboarded": "Câu lạc bộ đã tham gia",
+        "clubsPerPartner": "Câu lạc bộ tham gia trên mỗi đối tác",
+        "clubsPerPartnerNote": "Yêu cầu nhận được duyệt gửi từ trang đối tác"
+      },
+      "emptyTitle": "Chưa có đối tác nào",
+      "emptyDescription": "Thêm văn phòng câu lạc bộ của một trường để có trang đồng thương hiệu và báo cáo tháng.",
+      "partner": "Đối tác",
+      "claimsPending": "Yêu cầu đang chờ",
+      "copyPageLink": "Sao chép liên kết trang",
+      "copyReportLink": "Sao chép liên kết báo cáo",
+      "openReport": "Mở báo cáo",
+      "linkCopied": "Đã sao chép liên kết",
+      "copyFailed": "Không thể sao chép liên kết.",
+      "claimVia": "Đối tác trong trường",
+      "viaPartner": "qua {{partner}}"
+    }
   }
 }

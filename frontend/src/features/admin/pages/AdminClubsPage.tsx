@@ -51,6 +51,7 @@ import {
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useMutableSearchParams } from "@/shared/hooks/useMutableSearchParams";
 import { QP } from "@/shared/constants/queryParams";
+import { ItemDescription } from "@/shared/ui/item";
 
 const ALL_CLUB_TYPES_VALUE = "__all_club_types__";
 type ClubsTab = "clubs" | "claims" | "submissions" | "followCandidates" | "automatedFollows";
@@ -505,6 +506,9 @@ export function AdminClubsPage() {
                       <span className="text-xs px-2 py-0.5 bg-primary/10 rounded text-primary font-medium">
                         {claim.executive_role}
                       </span>
+                      {claim.campus_partner ? (
+                        <ItemDescription>{t("admin.campusPartners.viaPartner", { partner: claim.campus_partner })}</ItemDescription>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       {claim.proof_url ? (

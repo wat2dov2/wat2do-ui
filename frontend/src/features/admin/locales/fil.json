@@ -732,6 +732,44 @@
       "ownerId": "ID ng may-ari: {{id}}"
     },
     "followCandidatesTab": "Mga account na ifa-follow",
-    "automatedFollowsTab": "Mga awtomatikong follow"
+    "automatedFollowsTab": "Mga awtomatikong follow",
+    "campusPartners": {
+      "title": "Mga campus partner",
+      "titleOne": "Campus partner",
+      "description": "Ang opisina sa bawat school na umaabot sa lahat ng club: ibahagi ang co-branded page nito sa mga club at padalhan ito ng buwanang ulat.",
+      "cardDescription": "Mga co-branded page, buwanang ulat at mga club na sumali bawat partner",
+      "add": "Magdagdag ng partner",
+      "createTitle": "Magdagdag ng campus partner",
+      "createDescription": "Ang pangalan nito ang magiging address ng page nito sa site ng school, gaya ng /partners/wusa-clubs.",
+      "chooseSchool": "Pumili ng school",
+      "name": "Pangalan",
+      "namePlaceholder": "hal. WUSA Clubs",
+      "kind": "Uri",
+      "kinds": {
+        "clubs_office": "Clubs office",
+        "residence_life": "Residence life",
+        "orientation": "Orientation"
+      },
+      "created": "Naidagdag ang {{name}}",
+      "nameTaken": "May partner na ang school na ito na may ganyang pangalan.",
+      "createFailed": "Hindi naidagdag ang partner.",
+      "stats": {
+        "partners": "Mga partner",
+        "clubsOnboarded": "Mga club na sumali",
+        "clubsPerPartner": "Mga club na sumali bawat partner",
+        "clubsPerPartnerNote": "Mga aprubadong claim mula sa mga partner page"
+      },
+      "emptyTitle": "Wala pang campus partner",
+      "emptyDescription": "Idagdag ang clubs office ng isang school para bigyan ito ng co-branded page at buwanang ulat.",
+      "partner": "Partner",
+      "claimsPending": "Mga claim na naghihintay",
+      "copyPageLink": "Kopyahin ang link ng page",
+      "copyReportLink": "Kopyahin ang link ng ulat",
+      "openReport": "Buksan ang ulat",
+      "linkCopied": "Nakopya ang link",
+      "copyFailed": "Hindi nakopya ang link.",
+      "claimVia": "Campus partner",
+      "viaPartner": "sa pamamagitan ng {{partner}}"
+    }
   }
 }

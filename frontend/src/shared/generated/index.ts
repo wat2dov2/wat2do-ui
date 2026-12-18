@@ -90,6 +90,10 @@ export type ApiCampusClubs = components["schemas"]["CampusClubs"];
 export type ApiPaginatedAdminClubsResponse =
   components["schemas"]["PaginatedResponse_AdminClubResponse_"];
 
+// ── Campus partners ─────────────────────────────────────────────────
+export type ApiCampusPartnerResponse = components["schemas"]["CampusPartnerResponse"];
+export type ApiCampusPartnerReportResponse = components["schemas"]["CampusPartnerReportResponse"];
+
 // ── Reports ─────────────────────────────────────────────────────────
 export type ApiReportResponse = components["schemas"]["ReportResponse"];
 

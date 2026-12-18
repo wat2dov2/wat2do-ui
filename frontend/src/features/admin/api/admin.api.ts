@@ -546,6 +546,19 @@ export function updateOutreachLead(id: string, update: OutreachLeadUpdate) {
   return api.patch<OutreachLead>("/outreach/leads/" + id, update);
 }
 
+export type AdminCampusPartner = components["schemas"]["AdminCampusPartnerResponse"];
+export type CampusPartnerCreate = components["schemas"]["CampusPartnerCreate"];
+export type CampusPartnerKind = CampusPartnerCreate["kind"];
+
+/** Every campus partner, the most clubs onboarded first. */
+export function getCampusPartners() {
+  return api.get<AdminCampusPartner[]>("/campus-partners/");
+}
+
+export function createCampusPartner(partner: CampusPartnerCreate) {
+  return api.post<AdminCampusPartner>("/campus-partners/", partner);
+}
+
 export function reviewCompetitorPainPoint(id: string, status: CompetitorPainPoint["status"]) {
   return api.patch<CompetitorPainPoint>("/competitor-pain-points/" + id, { status });
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PageShellHeader } from "@/shared/layout/page-shell-header";
 import { ROUTES } from "@/shared/constants/routes";
-import { BarChart3, Building2, Users, Calendar, Instagram, Mail, Megaphone, MessageCircle, Settings } from "lucide-react";
+import { BarChart3, Building2, Users, Calendar, Handshake, Instagram, Mail, Megaphone, MessageCircle, Settings } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { AdminCard } from "@/shared/ui/AdminCard";
 import { Stack } from "@/shared/layout/stack";
@@ -53,6 +53,8 @@ export function AdminPanel({ onNavigate }: AdminPanelProps) {
           onClick={() => onNavigate("admin-pain-points")} />
         <AdminCard icon={Mail} title={t("admin.outreach.title")} description={t("admin.outreach.cardDescription")}
           onClick={() => onNavigate("admin-outreach")} />
+        <AdminCard icon={Handshake} title={t("admin.campusPartners.title")} description={t("admin.campusPartners.cardDescription")}
+          onClick={() => onNavigate("admin-partners")} />
         <AdminCard icon={Instagram} title={t("admin.instagramPublishing.title")} description={t("admin.instagramPublishing.cardDescription")}
           onClick={() => onNavigate("admin-instagram")} />
         <AdminCard icon={BarChart3} title={t("admin.socialAccounts.title")} description={t("admin.socialAccounts.cardDescription")}

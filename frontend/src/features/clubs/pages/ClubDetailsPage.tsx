@@ -14,7 +14,7 @@ import { IconLink } from "@/shared/ui/link";
 import { Separator } from "@/shared/ui/separator";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { ClaimClubModal } from "@/features/clubs/components/ClaimClubModal";
-import { isClaimRequested } from "@/features/clubs/lib/claimClub";
+import { claimCampusPartner, isClaimRequested } from "@/features/clubs/lib/claimClub";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
@@ -88,11 +88,14 @@ function ClubDetailsContent({
   const discordHref = sanitizeHref(club.discord ?? "");
   // A claim link (`?claim=1`, offered after sending an event for this club) opens the claim form.
   const claimRequested = !preview && !managesClub && !campusOffice && isClaimRequested(searchParams);
+  // From a campus partner's page (`&partner=<slug>`), a claim of a club nobody runs yet names the partner.
+  const campusPartner = claimRequested && !club.verified ? claimCampusPartner(searchParams) : null;
   const closeClaimModal = () => {
     setShowClaimModal(false);
     if (!claimRequested) return;
     const rest = new URLSearchParams(searchParams.toString());
     rest.delete(QP.CLAIM_CLUB);
+    rest.delete(QP.CAMPUS_PARTNER);
     router.replace(rest.size > 0 ? `${pathname}?${rest}` : pathname, { scroll: false });
   };
 
@@ -216,6 +219,7 @@ function ClubDetailsContent({
         isOpen={showClaimModal || claimRequested}
         onClose={closeClaimModal}
         club={club}
+        campusPartner={campusPartner}
       />
     </>
   );

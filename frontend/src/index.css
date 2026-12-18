@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @import "./styles/design-tokens.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Print always takes the light theme (see functional-tokens.css). */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   /* Functional colors */

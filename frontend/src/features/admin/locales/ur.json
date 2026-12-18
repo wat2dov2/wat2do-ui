@@ -732,6 +732,44 @@
       "ownerId": "مالک کی شناخت: {{id}}"
     },
     "followCandidatesTab": "فالو کرنے کے لیے اکاؤنٹس",
-    "automatedFollowsTab": "خودکار فالوز"
+    "automatedFollowsTab": "خودکار فالوز",
+    "campusPartners": {
+      "title": "کیمپس پارٹنرز",
+      "titleOne": "کیمپس پارٹنر",
+      "description": "ہر اسکول کا وہ دفتر جو تمام کلبوں تک پہنچتا ہے: اس کا مشترکہ صفحہ کلبوں سے شیئر کریں اور اسے ماہانہ رپورٹ بھیجیں۔",
+      "cardDescription": "مشترکہ صفحات، ماہانہ رپورٹس اور فی پارٹنر شامل ہونے والے کلب",
+      "add": "پارٹنر شامل کریں",
+      "createTitle": "کیمپس پارٹنر شامل کریں",
+      "createDescription": "اس کا نام اسکول کی سائٹ پر اس کے صفحے کا پتہ بناتا ہے، جیسے /partners/wusa-clubs۔",
+      "chooseSchool": "اسکول منتخب کریں",
+      "name": "نام",
+      "namePlaceholder": "مثلاً WUSA Clubs",
+      "kind": "قسم",
+      "kinds": {
+        "clubs_office": "کلبز آفس",
+        "residence_life": "رہائشی زندگی",
+        "orientation": "اورینٹیشن"
+      },
+      "created": "{{name}} شامل ہو گیا",
+      "nameTaken": "اس اسکول میں اس نام کا پارٹنر پہلے سے موجود ہے۔",
+      "createFailed": "پارٹنر شامل نہیں ہو سکا۔",
+      "stats": {
+        "partners": "پارٹنرز",
+        "clubsOnboarded": "شامل ہونے والے کلب",
+        "clubsPerPartner": "فی پارٹنر شامل ہونے والے کلب",
+        "clubsPerPartnerNote": "پارٹنر صفحات سے بھیجے گئے منظور شدہ دعوے"
+      },
+      "emptyTitle": "ابھی کوئی کیمپس پارٹنر نہیں",
+      "emptyDescription": "کسی اسکول کا کلبز آفس شامل کریں تاکہ اسے مشترکہ صفحہ اور ماہانہ رپورٹ ملے۔",
+      "partner": "پارٹنر",
+      "claimsPending": "زیرِ التوا دعوے",
+      "copyPageLink": "صفحے کا لنک کاپی کریں",
+      "copyReportLink": "رپورٹ کا لنک کاپی کریں",
+      "openReport": "رپورٹ کھولیں",
+      "linkCopied": "لنک کاپی ہو گیا",
+      "copyFailed": "لنک کاپی نہیں ہو سکا۔",
+      "claimVia": "کیمپس پارٹنر",
+      "viaPartner": "{{partner}} کے ذریعے"
+    }
   }
 }

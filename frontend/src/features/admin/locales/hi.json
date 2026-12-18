@@ -732,6 +732,44 @@
       "ownerId": "मालिक की आईडी: {{id}}"
     },
     "followCandidatesTab": "फ़ॉलो करने के लिए अकाउंट",
-    "automatedFollowsTab": "स्वचालित फ़ॉलो"
+    "automatedFollowsTab": "स्वचालित फ़ॉलो",
+    "campusPartners": {
+      "title": "कैंपस पार्टनर",
+      "titleOne": "कैंपस पार्टनर",
+      "description": "हर स्कूल का वह दफ़्तर जो सभी क्लबों तक पहुँचता है: उसका को-ब्रांडेड पेज क्लबों से साझा करें और उसे मासिक रिपोर्ट भेजें।",
+      "cardDescription": "को-ब्रांडेड पेज, मासिक रिपोर्ट और प्रति पार्टनर जुड़े क्लब",
+      "add": "पार्टनर जोड़ें",
+      "createTitle": "कैंपस पार्टनर जोड़ें",
+      "createDescription": "इसके नाम से स्कूल की साइट पर इसके पेज का पता बनता है, जैसे /partners/wusa-clubs।",
+      "chooseSchool": "स्कूल चुनें",
+      "name": "नाम",
+      "namePlaceholder": "जैसे WUSA Clubs",
+      "kind": "प्रकार",
+      "kinds": {
+        "clubs_office": "क्लब ऑफ़िस",
+        "residence_life": "रेज़िडेंस लाइफ़",
+        "orientation": "ओरिएंटेशन"
+      },
+      "created": "{{name}} जोड़ा गया",
+      "nameTaken": "इस स्कूल में इस नाम का पार्टनर पहले से है।",
+      "createFailed": "पार्टनर नहीं जोड़ा जा सका।",
+      "stats": {
+        "partners": "पार्टनर",
+        "clubsOnboarded": "जुड़े क्लब",
+        "clubsPerPartner": "प्रति पार्टनर जुड़े क्लब",
+        "clubsPerPartnerNote": "पार्टनर पेज से भेजे गए मंज़ूर क्लेम"
+      },
+      "emptyTitle": "अभी कोई कैंपस पार्टनर नहीं",
+      "emptyDescription": "किसी स्कूल का क्लब ऑफ़िस जोड़ें ताकि उसे को-ब्रांडेड पेज और मासिक रिपोर्ट मिले।",
+      "partner": "पार्टनर",
+      "claimsPending": "लंबित क्लेम",
+      "copyPageLink": "पेज लिंक कॉपी करें",
+      "copyReportLink": "रिपोर्ट लिंक कॉपी करें",
+      "openReport": "रिपोर्ट खोलें",
+      "linkCopied": "लिंक कॉपी हुआ",
+      "copyFailed": "लिंक कॉपी नहीं हो सका।",
+      "claimVia": "कैंपस पार्टनर",
+      "viaPartner": "{{partner}} के ज़रिए"
+    }
   }
 }

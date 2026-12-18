@@ -110,7 +110,7 @@ export function SiteFooter() {
 
   return (
     // `dark` gives the footer the dark theme's tokens whatever the page's theme.
-    <footer data-slot="site-footer" className="dark mt-16 sm:mt-24">
+    <footer data-slot="site-footer" className="dark mt-16 sm:mt-24 print:hidden">
       <PageBleed className="overflow-hidden bg-surface text-foreground">
         <EventPixelMosaic />
         {/* The mosaic rises out of the band from the top, so its links sit on a calm surface. */}

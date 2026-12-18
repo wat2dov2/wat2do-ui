@@ -113,7 +113,56 @@
       "differentClub": "É outro clube"
     },
     "resultsLabel": "{{count}} organizações encontradas",
-    "cardLabel": "Organização: {{name}}"
+    "cardLabel": "Organização: {{name}}",
+    "campusPartners": {
+      "pageTitle": "Wat2Do x {{partner}}",
+      "pageDescription": "Todos os clubes de {{school}}, num só lugar. Reivindique seu clube para publicar eventos, aparecer no Instagram do Wat2Do e ver quem vai.",
+      "claimVia": "Enviado pela página de {{partner}}",
+      "clubsOnWat2do": "Clubes de {{school}} no Wat2Do",
+      "clubsClaimed": "Geridos pelas suas equipes",
+      "eventsThisWeek": "Eventos esta semana",
+      "findYourClub": "Encontre seu clube",
+      "findYourClubDescription": "Compartilhado por {{partner}}. É grátis e leva um minuto: diga seu cargo e um administrador confere.",
+      "tabUnclaimed": "Ainda não reivindicados",
+      "tabClaimed": "Reivindicados",
+      "searchClubs": "Buscar clubes",
+      "noClubs": "Nenhum clube corresponde à sua busca.",
+      "notClaimed": "Ainda não reivindicado",
+      "runByTeam": "Gerido pela sua equipe no Wat2Do",
+      "claim": "Reivindicar este clube",
+      "viewClub": "Ver página",
+      "thisWeek": "Esta semana em {{school}}",
+      "noEventsThisWeek": "Ainda não há nada para o resto desta semana.",
+      "missingTitle": "Esta página de parceiro não existe",
+      "missingDescription": "O link pode estar errado, ou a página pode ser do site de outra escola.",
+      "report": {
+        "subtitle": "Relatório mensal de {{month}}",
+        "subtitleToDate": "Relatório mensal de {{month}} (mês em curso)",
+        "previousMonth": "Mês anterior",
+        "nextMonth": "Próximo mês",
+        "print": "Imprimir ou salvar em PDF",
+        "stats": {
+          "clubs_onboarded": "Clubes integrados",
+          "events_listed": "Eventos publicados",
+          "rsvps": "Confirmações de presença",
+          "check_ins": "Check-ins"
+        },
+        "same": "Igual a {{month}}",
+        "up": "Mais {{number}} ({{percent}}%) que em {{month}}",
+        "upFromNone": "Mais {{number}}, contra nenhum em {{month}}",
+        "down": "Menos {{number}} ({{percent}}%) que em {{month}}",
+        "onboardedToDate": "Clubes integrados por meio de {{partner}} até o fim de {{month}}: {{number}}",
+        "onboardedSoFar": "Clubes integrados por meio de {{partner}} até agora: {{number}}",
+        "schoolClaimed": "Hoje, {{claimed}} de {{total}} clubes da escola são geridos pelas suas equipes no Wat2Do.",
+        "activeClubs": "Clubes mais ativos",
+        "activeClubsDescription": "Ordenados por check-ins e depois por confirmações, em {{month}}. Cada número vem do que o Wat2Do registra: reivindicações aprovadas da sua página, os eventos desses clubes e as confirmações e check-ins nos seus eventos.",
+        "club": "Clube",
+        "onboardedOn": "Integrado em {{date}}",
+        "noClubs": "Nenhum clube integrado por esta página ainda.",
+        "missingTitle": "Este link de relatório não funciona",
+        "missingDescription": "Peça ao Wat2Do um novo link para o seu relatório mensal."
+      }
+    }
   },
   "inviteLanding": {
     "validating": "Validando link de convite...",

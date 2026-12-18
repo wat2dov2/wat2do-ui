@@ -39,6 +39,10 @@ export const ROUTES = {
   QR: "/qr",
   DATA_POLICY: "/data-policy",
   CLUB_PAYOUT_TERMS: "/club-payout-terms",
+  /** A campus partner's co-branded page on its school's site (`/partners/<slug>`). */
+  PARTNERS: "/partners",
+  /** A campus partner's monthly report, behind its own link (`/partner-reports/<token>`). */
+  PARTNER_REPORTS: "/partner-reports",
 
   // Admin
   ADMIN: "/admin",
@@ -46,6 +50,7 @@ export const ROUTES = {
   ADMIN_SPONSORS: "/admin/sponsors",
   ADMIN_PAIN_POINTS: "/admin/pain-points",
   ADMIN_OUTREACH: "/admin/outreach",
+  ADMIN_PARTNERS: "/admin/partners",
   ADMIN_POSITIONS: "/admin/positions",
   ADMIN_CLUBS: "/admin/clubs",
   ADMIN_POSTERS: "/admin/posters",
@@ -97,6 +102,14 @@ export function clubPositionsPath(clubId: number): string {
   return `${clubPagePath(clubId)}?${QP.TAB}=positions`;
 }
 
+export function campusPartnerPath(slug: string): string {
+  return `${ROUTES.PARTNERS}/${slug}`;
+}
+
+export function campusPartnerReportPath(token: string): string {
+  return `${ROUTES.PARTNER_REPORTS}/${token}`;
+}
+
 /** One ticket's page: its holder's QR code, and check-in for the club's team. */
 export function ticketPath(code: string): string {
   return `${ROUTES.TICKETS}/${code}`;
@@ -143,6 +156,7 @@ const ROUTE_PAGE_TITLES: Partial<
   [ROUTES.ADMIN_EVENTS]: "Admin Events",
   [ROUTES.ADMIN_POSITIONS]: "Admin Positions",
   [ROUTES.ADMIN_CLUBS]: "Admin Clubs",
+  [ROUTES.ADMIN_PARTNERS]: "Campus Partners",
   [ROUTES.ADMIN_POSTERS]: "Admin Posters",
   [ROUTES.ADMIN_INSTAGRAM]: "Instagram Publishing",
   [ROUTES.ADMIN_SOCIAL]: "Social Accounts",
@@ -175,6 +189,14 @@ export function getRouteDocumentTitle(pathname: string): string {
     normalizedPathname.startsWith(`${ROUTES.CLUBS}/`)
   ) {
     return buildDocumentTitle("Club");
+  }
+
+  if (normalizedPathname.startsWith(`${ROUTES.PARTNERS}/`)) {
+    return buildDocumentTitle("Campus Partner");
+  }
+
+  if (normalizedPathname.startsWith(`${ROUTES.PARTNER_REPORTS}/`)) {
+    return buildDocumentTitle("Partner Report");
   }
 
   if (normalizedPathname.startsWith(`${ROUTES.TICKETS}/`)) {
@@ -225,6 +247,7 @@ export const ADMIN_ROUTE_MAP = {
   "admin-sponsors": ROUTES.ADMIN_SPONSORS,
   "admin-pain-points": ROUTES.ADMIN_PAIN_POINTS,
   "admin-outreach": ROUTES.ADMIN_OUTREACH,
+  "admin-partners": ROUTES.ADMIN_PARTNERS,
   "admin-positions": ROUTES.ADMIN_POSITIONS,
   "admin-clubs": ROUTES.ADMIN_CLUBS,
   "admin-posters": ROUTES.ADMIN_POSTERS,
