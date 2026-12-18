@@ -33,6 +33,7 @@
       "concordia": [-73.579, 45.4973],
       "cornell": [-76.4735, 42.4534],
       "dalhousie": [-63.5917, 44.6366],
+      "fiu": [-80.3763, 25.7554],
       "guelph": [-80.2262, 43.5321],
       "mcgill": [-73.5772, 45.5048],
       "mcmaster": [-79.9192, 43.2609],
@@ -3194,6 +3195,89 @@
                 "start_date": "2027-04-14",
                 "end_date": "2027-05-04",
                 "source_url": "https://calendar.ucf.edu/2027/spring"
+              }
+            ]
+          }
+        ]
+      },
+      "fiu": {
+        "instructions": "Florida International University, main campus (Modesto A. Maidique Campus, University Park) in Miami. Use America/New_York local dates. Fall 2026 classes began August 24 and finals week ran December 7-12; Spring 2027 classes begin January 11, spring break is March 1-7 and finals week runs April 26 to May 1. The Biscayne Bay Campus (North Miami), FIU Downtown on Brickell, FIU at I-75 and the Engineering Center are FIU's own campuses. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "FIU Homecoming Week runs October 30 to November 7, 2026, ending with the Homecoming game against Missouri State at Pitbull Stadium on 2026-11-07. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming Week event, the uncaging or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-24",
+                "end_date": "2026-11-07",
+                "source_url": "https://dasa.fiu.edu/all-departments/homecoming/"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-12",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-23",
+                "end_date": "2026-12-12",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/"
+              },
+              {
+                "start_date": "2027-04-12",
+                "end_date": "2027-05-01",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Finals week runs 2026-12-07 to 2026-12-12 in Fall 2026 and 2027-04-26 to 2027-05-01 in Spring 2027. Display begins 14 days before the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-23",
+                "end_date": "2026-12-12",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/"
+              },
+              {
+                "start_date": "2027-04-12",
+                "end_date": "2027-05-01",
+                "source_url": "https://onestop.fiu.edu/academic-calendar/"
               }
             ]
           }

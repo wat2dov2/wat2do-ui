@@ -442,5 +442,17 @@
     "secondary_hex": "#FFC904",
     "secondary_name": "Bright Gold",
     "notes": "Primary is the background; secondary is the Wat2Do mark. Bright Gold is UCF's Pantone 7406 in its pre-2026 web mix; the 2026 brand calls the same Pantone Bold Gold (#EDB80D), and the wat2do.ucf Instagram avatar already uses #FFC904."
+  },
+  {
+    "slug": "fiu",
+    "official_name": "Florida International University",
+    "confidence": "high",
+    "source_url": "https://brand.fiu.edu/visual-styles/colors/",
+    "file": "fiu.jpg",
+    "primary_hex": "#081E3F",
+    "primary_name": "FIU Blue",
+    "secondary_hex": "#D1A644",
+    "secondary_name": "FIU Gold",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the digital values on FIU's brand color page (Pantone 289C and 7407C); the wat2do.fiu Instagram avatar uses the same pair."
   }
 ]

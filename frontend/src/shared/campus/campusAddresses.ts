@@ -31,6 +31,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   cornell: { streetAddress: "616 Thurston Ave.", addressLocality: "Ithaca", addressRegion: "NY", postalCode: "14853", addressCountry: "US" },
   // SOURCE: https://www.dal.ca/about/leadership-governance/our-leadership/president/contact-us.html (Henry Hicks Building, formerly 6299 South St.)
   dalhousie: { streetAddress: "6283 Alumni Crescent", addressLocality: "Halifax", addressRegion: "NS", postalCode: "B3H 4R2", addressCountry: "CA" },
+  // SOURCE: https://www.fiu.edu/about/contact-us/ (Modesto A. Maidique Campus)
+  fiu: { streetAddress: "11200 SW 8th Street", addressLocality: "Miami", addressRegion: "FL", postalCode: "33199", addressCountry: "US" },
   // SOURCE: https://www.uoguelph.ca/admission/undergraduate/contact
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
   // SOURCE: https://www.mcgill.ca/
