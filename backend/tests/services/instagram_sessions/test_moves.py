@@ -1065,12 +1065,25 @@ def test_record_gif_none_keeps_the_search_and_why(carousel):
     assert carousel.gifs == ["keanu reeves sigh"]
 
 
+def test_record_gif_none_needs_no_search_when_the_gif_was_skipped(carousel):
+    """2026-12-18: tmu's sitting skipped the GIF for a religious first event, ran no
+    search, and the record refused its skip for want of --query."""
+    result = _record(["gif", "--none", "religious first event, skipped"])
+    assert result == {
+        "recorded": "gif",
+        "query": None,
+        "posted": False,
+        "why": "religious first event, skipped",
+    }
+    assert carousel.gifs == []
+
+
 def test_record_gif_says_posted_or_none(carousel):
-    for argv in (["--query", "x sigh"], ["--query", "x sigh", "--posted", "--none", "y"]):
+    for argv in (["--query", "x sigh"], ["--query", "x sigh", "--posted", "--none", "y"], []):
         with pytest.raises(moves.MoveError, match="--posted"):
             _record(["gif", *argv])
     with pytest.raises(moves.MoveError, match="--query"):
-        _record(["gif", "--none", "no results"])
+        _record_on(_comments_sheet("wat2do.tmu", "2 seconds ago", "Author"), ["gif", "--posted"])
     assert carousel.gifs == []
 
 
