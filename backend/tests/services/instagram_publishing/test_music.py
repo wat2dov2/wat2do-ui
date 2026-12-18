@@ -361,6 +361,89 @@ def test_the_scene_picker_sees_recent_searches_and_each_new_one_is_remembered(
     ]
 
 
+# utsg's ig status on 2026-12-18: every allowed search was in it, oldest first.
+_RECENT_12_18 = [
+    "stanley hudson sigh",
+    *["larry david sigh"] * 3,
+    *["chandler bing sigh"] * 2,
+    "gordon ramsay sigh",
+    *["ross geller sigh"] * 2,
+    "gordon ramsay sigh",
+    "jim halpert sigh",
+    *["tom hanks sigh"] * 2,
+    "jim halpert sigh",
+    "stanley hudson sigh",
+    "jim halpert sigh",
+    "larry david sigh",
+    *["michael scott sigh"] * 2,
+    "chandler bing sigh",
+    "ross geller sigh",
+    *["jim halpert stare"] * 2,
+    "kevin malone sigh",
+    *["jim halpert stare"] * 2,
+    "ron swanson sigh",
+    "jim halpert stare",
+    "ron swanson sigh",
+    *["mr bean sigh"] * 4,
+    "harrison ford sigh",
+    "cillian murphy sigh",
+    "nick miller sigh",
+    "tom hanks sigh",
+    *["mr bean sigh"] * 3,
+]
+
+
+@pytest.fixture
+def recent_gifs(monkeypatch, tmp_path):
+    recent_path = tmp_path / "recent.json"
+    monkeypatch.setattr(music, "RECENT_GIFS_PATH", recent_path)
+    return recent_path
+
+
+def test_gif_searches_go_by_the_one_used_longest_ago(recent_gifs):
+    """2026-12-18: the agents read this oldest-first list as newest first, and every
+    sitting searched "nick miller sigh", "cillian murphy sigh" and "harrison ford sigh",
+    the ones used last, instead of "gordon ramsay sigh"."""
+    recent_gifs.write_text(json.dumps(_RECENT_12_18))
+    assert music.gif_searches_to_try() == [
+        "gordon ramsay sigh",
+        "stanley hudson sigh",
+        "jim halpert sigh",
+    ]
+
+
+def test_gif_searches_not_used_lately_come_first_in_the_lists_order(recent_gifs):
+    assert music.gif_searches_to_try() == list(music.GIF_SEARCHES[:3])
+    # Case and word order do not matter: a name typed last is the same search.
+    recent_gifs.write_text(json.dumps(["Sigh Cillian Murphy", "michael scott sigh"]))
+    assert music.gif_searches_to_try() == [
+        "jim halpert stare",
+        "jim halpert sigh",
+        "ron swanson sigh",
+    ]
+
+
+def test_the_searches_made_before_the_last_go_to_the_back_too(recent_gifs):
+    """2026-12-18: only a sitting's last search was kept, so the ones that showed nothing
+    safe stayed first for every sitting."""
+    recent_gifs.write_text(json.dumps(_RECENT_12_18))
+    music.remember_gif_search("jim halpert  sigh")
+    kept = json.loads(recent_gifs.read_text())
+    assert kept[-3:] == ["gordon ramsay sigh", "stanley hudson sigh", "jim halpert sigh"]
+    assert len(kept) == music._CONTROL.gif_recent_searches
+    assert music.gif_searches_to_try() == [
+        "larry david sigh",
+        "michael scott sigh",
+        "chandler bing sigh",
+    ]
+    # The first search posted: nothing else was searched.
+    music.remember_gif_search("sigh larry david")
+    assert json.loads(recent_gifs.read_text())[-2:] == ["jim halpert sigh", "sigh larry david"]
+    # A search off the planned ones is kept alone.
+    music.remember_gif_search("mr bean sigh")
+    assert json.loads(recent_gifs.read_text())[-2:] == ["sigh larry david", "mr bean sigh"]
+
+
 def test_the_picker_reads_numbered_results(monkeypatch):
     import io
 

@@ -62,6 +62,28 @@ _CONTROL = controlbox.instagram_publishing
 WORKDIR_PREFIX = "wat2do-music-"
 # The GIF searches used lately, so 37 schools' carousels do not all get the same scene.
 RECENT_GIFS_PATH = Path.home() / ".local/state/wat2do/instagram-gifs/recent.json"
+# The only GIPHY searches a sitting's GIF comment uses (Tony, 2026-12-07: a made-up "sigh
+# Emma Stone" search posted a glamour shot of an attractive woman), each checked on GIPHY
+# for plain, clothed, everyday scenes. The sitting prompt lists the same searches.
+GIF_SEARCHES = (
+    "cillian murphy sigh",
+    "michael scott sigh",
+    "jim halpert stare",
+    "jim halpert sigh",
+    "ron swanson sigh",
+    "stanley hudson sigh",
+    "larry david sigh",
+    "gordon ramsay sigh",
+    "kevin malone sigh",
+    "mr bean sigh",
+    "chandler bing sigh",
+    "ross geller sigh",
+    "tom hanks sigh",
+    "harrison ford sigh",
+    "nick miller sigh",
+)
+# How many of them a sitting searches at most before it posts no GIF.
+GIF_SEARCHES_A_SITTING = 3
 GIF_QUERY_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {"query": {"type": ["string", "null"]}, "reason": {"type": "string"}},
@@ -246,11 +268,12 @@ def gif_comment(batch_id: str) -> GifComment | None:
     query = " ".join(str(answer.get("query") or "").split())[:60]
     if not query:
         return None
-    _remember_gif_search(recent, query)
+    _remember_gif_searches(recent, [query])
     return GifComment(query, lambda screenshot, boxes: pick_gif(event, query, screenshot, boxes))
 
 
 def recent_gif_searches() -> list[str]:
+    """The GIF searches used lately, oldest first."""
     try:
         searches = json.loads(RECENT_GIFS_PATH.read_text())
     except (OSError, ValueError):
@@ -258,21 +281,48 @@ def recent_gif_searches() -> list[str]:
     return [str(search) for search in searches][-_CONTROL.gif_recent_searches :]
 
 
+def gif_searches_to_try() -> list[str]:
+    """The searches a sitting makes for its GIF, in order, until one shows a clip safe to
+    post: the allowed searches not used lately first, in the list's order, then the one
+    whose latest use is furthest back (2026-12-18: the sitting agents rotated by
+    themselves, read the oldest-first recent searches as newest first, and every sitting
+    tried "nick miller sigh", "cillian murphy sigh" and "harrison ford sigh", the ones used
+    last; their results were interview clips, and 3 of 5 sittings posted no GIF)."""
+    last_use = {_search_key(search): at for at, search in enumerate(recent_gif_searches())}
+    in_turn = sorted(GIF_SEARCHES, key=lambda search: last_use.get(_search_key(search), -1))
+    return in_turn[:GIF_SEARCHES_A_SITTING]
+
+
 def remember_gif_search(query: str) -> None:
-    """Keep a GIF search the sitting agent used, so the next carousels pick other scenes."""
+    """Keep the GIF searches a sitting made, ending with ``query`` (the one it posted from,
+    or its last), so the next carousels pick other scenes. A sitting makes the searches
+    ``gif_searches_to_try`` gives in order, so the ones before ``query`` showed nothing
+    safe: they go to the back of the rotation too (2026-12-18: only the last search was
+    kept, so the searches that showed nothing safe stayed first for every sitting)."""
     query = " ".join(query.split())[:60]
-    if query:
-        _remember_gif_search(recent_gif_searches(), query)
+    if not query:
+        return
+    planned = gif_searches_to_try()
+    keys = [_search_key(search) for search in planned]
+    key = _search_key(query)
+    made_before = planned[: keys.index(key)] if key in keys else []
+    _remember_gif_searches(recent_gif_searches(), [*made_before, query])
 
 
-def _remember_gif_search(recent: list[str], query: str) -> None:
+def _search_key(search: str) -> tuple[str, ...]:
+    """A search's words, ignoring case and word order ("sigh Michael Scott" is "michael
+    scott sigh": a sitting types the name last when the keyboard changed it)."""
+    return tuple(sorted(search.lower().split()))
+
+
+def _remember_gif_searches(recent: list[str], searches: list[str]) -> None:
     try:
         RECENT_GIFS_PATH.parent.mkdir(parents=True, exist_ok=True)
         RECENT_GIFS_PATH.write_text(
-            json.dumps([*recent, query][-_CONTROL.gif_recent_searches :], ensure_ascii=False)
+            json.dumps([*recent, *searches][-_CONTROL.gif_recent_searches :], ensure_ascii=False)
         )
     except OSError:
-        log.warning("Could not remember the GIF search %r", query, exc_info=True)
+        log.warning("Could not remember the GIF searches %r", searches, exc_info=True)
 
 
 def pick_gif(
