@@ -364,17 +364,21 @@ _ROW_PIXELS = 60
 
 
 def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
-    """Record the GIF step: the search is remembered either way, so the next carousels
-    pick other scenes. ``--posted`` is believed only when the open comments sheet shows a
-    comment of ours that just went up (2026-12-02: usask's sitting recorded its search
-    after GIPHY found nothing, and the record read as a GIF that was never there)."""
-    if not args.query:
-        raise MoveError("Give the GIPHY search with --query")
+    """Record the GIF step: a search, when one was made, is remembered either way, so the
+    next carousels pick other scenes. A GIF skipped before any search records only
+    ``--none "<why>"`` (2026-12-18: tmu's sitting skipped it for a religious first event,
+    and the record refused it for want of a search). ``--posted`` needs the search and is
+    believed only when the open comments sheet shows a comment of ours that just went up
+    (2026-12-02: usask's sitting recorded its search after GIPHY found nothing, and the
+    record read as a GIF that was never there)."""
     if bool(args.posted) == bool(args.none):
         raise MoveError(
             'Say --posted (our GIF comment shows in the open comments sheet) or --none "<why>"'
         )
-    result: dict[str, Any] = {"recorded": "gif", "query": args.query, "posted": bool(args.posted)}
+    query = " ".join((args.query or "").split()) or None
+    if args.posted and query is None:
+        raise MoveError("Give the GIPHY search you posted from with --query")
+    result: dict[str, Any] = {"recorded": "gif", "query": query, "posted": bool(args.posted)}
     if args.posted:
         seen = own_fresh_comment(device.screen(), school_account_username(school()))
         if seen is None:
@@ -386,7 +390,8 @@ def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, A
         result["seen"] = seen
     else:
         result["why"] = " ".join(str(args.none).split())[:200]
-    music.remember_gif_search(args.query)
+    if query is not None:
+        music.remember_gif_search(query)
     return result
 
 
@@ -1711,7 +1716,7 @@ def parser() -> argparse.ArgumentParser:
     keep.add_argument("--track", help="song: the track set, as Instagram lists it")
     keep.add_argument("--not-found", action="store_true", help="song: Instagram had none")
     keep.add_argument("--failed", help="song: why it could not be set; stories: what failed")
-    keep.add_argument("--query", help="gif: the GIPHY search used")
+    keep.add_argument("--query", help="gif: the GIPHY search used (left out when none was made)")
     keep.add_argument(
         "--posted",
         action="store_true",
