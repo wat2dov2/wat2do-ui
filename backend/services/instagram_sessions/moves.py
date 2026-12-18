@@ -263,7 +263,7 @@ def _plan(
 ) -> dict[str, Any] | None:
     """What the sitting agent needs to finish a posted carousel by hand (Tony,
     2026-12-02): its link, the songs in play order, the place, each slide's club, the first
-    event for the GIF and the GIF searches used lately, and the posts to share to the
+    event for the GIF and the GIF searches to make in turn, and the posts to share to the
     story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
     ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
     2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
@@ -296,17 +296,22 @@ def _plan(
         # One GIF a carousel: a retried song's sitting gets none, unless the first pass
         # left the GIF for it.
         first_try = int(batch.get("music_attempts") or 0) == 0 or left_here
-        plan["gif"] = (
-            {
-                "first_event": music.first_event(batch["id"]),
-                "recent_searches": music.recent_gif_searches(),
-            }
-            if first_try and PUBLISHING.gif_comments
-            else None
-        )
+        plan["gif"] = _gif_plan(batch["id"]) if first_try and PUBLISHING.gif_comments else None
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
     return plan
+
+
+def _gif_plan(batch_id: str) -> dict[str, Any]:
+    """The first event, which may keep the GIF off, and the searches to make in turn:
+    ``next_search``, then each of ``then`` until one shows a clip safe to post. Code picks
+    them, since the agents misread the rotation (``music.gif_searches_to_try``)."""
+    searches = music.gif_searches_to_try()
+    return {
+        "first_event": music.first_event(batch_id),
+        "next_search": searches[0],
+        "then": searches[1:],
+    }
 
 
 def _tagging_plan(batch_id: str, record: Any) -> dict[str, Any]:
@@ -364,8 +369,8 @@ _ROW_PIXELS = 60
 
 
 def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
-    """Record the GIF step: a search, when one was made, is remembered either way, so the
-    next carousels pick other scenes. A GIF skipped before any search records only
+    """Record the GIF step: a search, when one was made, is remembered either way (with the
+    planned searches made before it), so the next carousels pick other scenes. A GIF skipped before any search records only
     ``--none "<why>"`` (2026-12-18: tmu's sitting skipped it for a religious first event,
     and the record refused it for want of a search). ``--posted`` needs the search and is
     believed only when the open comments sheet shows a comment of ours that just went up

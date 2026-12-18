@@ -957,7 +957,12 @@ def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
         {"slide": 2, "handle": "tmuprevet"},
         {"slide": 4, "handle": "tmuchess"},
     ]
-    assert plan["gif"]["first_event"] == {"title": "Chess Night"}
+    # Code picks the GIF searches: the ones not used lately first, in the list's order.
+    assert plan["gif"] == {
+        "first_event": {"title": "Chess Night"},
+        "next_search": "michael scott sigh",
+        "then": ["jim halpert stare", "jim halpert sigh"],
+    }
     assert plan["story_posts"] == ["https://www.instagram.com/p/X/"]
 
 
