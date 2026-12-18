@@ -1126,7 +1126,9 @@ class MaintenanceControl(_ControlModel):
     # Instagram is quiet at night: silence between `recorder_quiet_from_hour` (24 means
     # local midnight) and `recorder_quiet_until_hour` does not count toward
     # `recorder_silence_minutes`. Evenings often go quiet from 22:00 to 23:50
-    # (2026-12-03 to 12-11), which turned the recorder red until morning.
+    # (2026-12-03 to 12-11), which turned the recorder red until morning. Winter-break
+    # mornings stay quiet until 09:20 to 09:45 (first push after 09:20 on 6 of 8 days to
+    # 2026-12-18), so the night runs to 10:00.
     recorder_silence_minutes: int = Field(ge=10, le=1440)
     recorder_quiet_from_hour: int = Field(default=24, ge=13, le=24)
     recorder_quiet_until_hour: int = Field(ge=0, le=12)

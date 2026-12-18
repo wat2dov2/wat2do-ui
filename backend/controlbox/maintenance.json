@@ -35,7 +35,7 @@
   "following_errors_per_account_hour": 4,
   "recorder_silence_minutes": 90,
   "recorder_quiet_from_hour": 23,
-  "recorder_quiet_until_hour": 8,
+  "recorder_quiet_until_hour": 10,
   "recorder_user_silence_hours": 14,
   "digest_silence_hours": 30,
   "account_silence_hours": 24,
