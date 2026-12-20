@@ -1129,6 +1129,9 @@ class MaintenanceControl(_ControlModel):
     # (2026-12-03 to 12-11), which turned the recorder red until morning. Winter-break
     # mornings stay quiet until 09:20 to 09:45 (first push after 09:20 on 6 of 8 days to
     # 2026-12-18), so the night runs to 10:00.
+    # Daytime pushes fell to about 60 a day over winter break, and natural gaps of 90 to
+    # 160 min came 10 times from 2026-12-10 to 12-20 (none a recorder fault: no unrecorded
+    # device record, no undelivered FCM message), so the silence limit is 180 min.
     recorder_silence_minutes: int = Field(ge=10, le=1440)
     recorder_quiet_from_hour: int = Field(default=24, ge=13, le=24)
     recorder_quiet_until_hour: int = Field(ge=0, le=12)
