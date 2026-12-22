@@ -14,12 +14,13 @@ productive when it turns up an account the school has no row for yet, so an acco
 admin rejected is never offered again. The crawl ends once ``crawl_miss_streak`` seeds
 in a row turn up nothing new, or when no seed is left.
 
-Crawling never stops. A crawl under way goes first, then schools never crawled, then
-the school whose last crawl finished longest ago (``last_crawl_finished``), so a school
-whose crawl ends is crawled again once the schools that finished before it have had
-their turn. A crawl still reading the school's own list goes before the other running
-crawls, so what the school really follows is recorded as soon as a crawl starts. Each
-crawl starts over from the school's own Following list, so it also
+Crawling never stops. A school's first crawl goes before every other school's, then the
+crawls under way, then the school whose last crawl finished longest ago
+(``last_crawl_finished``), so a new school never waits for the others' long crawls to
+end, and a school whose crawl ends is crawled again once the schools that finished
+before it have had their turn. A crawl still reading the school's own list goes before
+the other running crawls, so what the school really follows is recorded as soon as a
+crawl starts. Each crawl starts over from the school's own Following list, so it also
 reads the clubs the school followed since and finds accounts created since, and takes
 the seeds in a new random order, so a crawl the miss streak ends early still reaches
 clubs the last one never did. What the school's own list shows is recorded
@@ -114,6 +115,8 @@ _known: dict[int, set[str]] = {}
 _next_check: dict[str, tuple[float, float]] = {}
 # When each school's crawl last queued a read (time.monotonic), so running crawls take turns.
 _last_turn: dict[str, float] = {}
+# When each school's newest finished crawl ended (None: none has), once asked.
+_finished_at: dict[str, datetime | None] = {}
 # How many Following reads the worker runs at once, and when it was last asked.
 _READERS_SECONDS = 60
 _readers_checked: dict[str, float] = {"at": float("-inf"), "count": 1}
@@ -164,18 +167,21 @@ def crawl_running(school: str) -> bool:
 
 
 def last_crawl_finished(school: str) -> datetime | None:
-    """When the school's newest finished crawl ended, or None when none has finished yet."""
-    latest = (
-        get_sb()
-        .table(INSTAGRAM_FOLLOW_CRAWLS)
-        .select("finished_at")
-        .eq("school_id", _school_id(school))
-        .eq("status", CRAWL_FINISHED)
-        .order("finished_at", desc=True)
-        .limit(1)
-        .execute()
-    ).data
-    return datetime.fromisoformat(latest[0]["finished_at"]) if latest else None
+    """When the school's newest finished crawl ended, or None when none has finished yet.
+    Read once, then kept up by ``_finish``, since every step asks it of every school."""
+    if school not in _finished_at:
+        latest = (
+            get_sb()
+            .table(INSTAGRAM_FOLLOW_CRAWLS)
+            .select("finished_at")
+            .eq("school_id", _school_id(school))
+            .eq("status", CRAWL_FINISHED)
+            .order("finished_at", desc=True)
+            .limit(1)
+            .execute()
+        ).data
+        _finished_at[school] = datetime.fromisoformat(latest[0]["finished_at"]) if latest else None
+    return _finished_at[school]
 
 
 # How often the scorer is started even when a crawl step found nothing new.
@@ -214,33 +220,32 @@ def advance() -> int:
 
 
 def next_schools(count: int) -> list[str]:
-    """Up to ``count`` schools to crawl now. Crawls already under way come first and take
-    turns a read at a time: one still waiting for its read keeps its place, then the one
-    that queued a read longest ago, so with fewer readers than crawls every running crawl
-    keeps moving instead of waiting for the others to finish. Then schools never crawled,
-    then the ones whose last crawl finished longest ago. A crawl still reading the
-    school's own list goes before the other running crawls. A crawl resting after
-    failures waits its turn."""
+    """Up to ``count`` schools to crawl now. A crawl still waiting for its read keeps its
+    place. Then come the schools whose first crawl has not finished, under way or not
+    started, since a new school would otherwise wait until fewer crawls run than the
+    worker has readers (2026-12-22: ucf and fiu were never crawled behind 30 running
+    crawls and two readers). Then the other crawls under way take turns a read at a time,
+    the one that queued a read longest ago first, so with fewer readers than crawls every
+    one keeps moving instead of waiting for the others to finish. Then the schools whose
+    last crawl finished longest ago. A crawl still reading the school's own list goes
+    before the other running crawls beside it. A crawl resting after failures waits its
+    turn."""
     now = time.monotonic()
     ready = [
         school for school in EMULATOR.android_user_by_school if _rested_until.get(school, 0) <= now
     ]
-    running = sorted(
-        (school for school in ready if crawl_running(school)),
-        key=lambda school: (
-            not _read_waiting(school),
-            _seeded(school),
-            _last_turn.get(school, 0.0),
-        ),
-    )
-    if len(running) >= count:
-        return running[:count]
-    never = datetime.min.replace(tzinfo=timezone.utc)
-    waiting = sorted(
-        (school for school in ready if school not in running),
-        key=lambda school: last_crawl_finished(school) or never,
-    )
-    return running + waiting[: count - len(running)]
+    return sorted(ready, key=_turn)[:count]
+
+
+def _turn(school: str) -> tuple[bool, bool, bool, bool, float]:
+    """Where the school stands among those to crawl now, lowest first."""
+    finished = last_crawl_finished(school)
+    running = crawl_running(school)
+    if running:
+        since = _last_turn.get(school, 0.0)
+    else:
+        since = finished.timestamp() if finished else 0.0
+    return (not _read_waiting(school), finished is not None, not running, _seeded(school), since)
 
 
 def _readers() -> int:
@@ -648,7 +653,7 @@ def _record_progress(state: dict[str, Any], **extra: Any) -> None:
 
 
 def _finish(school: str, state: dict[str, Any]) -> None:
-    _record_progress(
-        state, status=CRAWL_FINISHED, finished_at=datetime.now(timezone.utc).isoformat()
-    )
+    finished_at = datetime.now(timezone.utc)
+    _record_progress(state, status=CRAWL_FINISHED, finished_at=finished_at.isoformat())
+    _finished_at[school] = finished_at
     _state_path(school).unlink(missing_ok=True)
