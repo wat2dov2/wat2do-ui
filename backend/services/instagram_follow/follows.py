@@ -12,7 +12,11 @@ Instagram's "Try again later" pauses the account's follows for a day, and so do 
 Follow taps in a row that never stick (Instagram's silent limit); either also rests
 the whole account (``notification.pause``);
 a follow that fails otherwise stays approved for later, and ``failures_before_rest``
-failing in a row end the visit so the worker rests the account's follows.
+failing in a row end the visit so the worker rests the account's follows. An account
+is given up as gone (``candidates.reject_gone``) only once two looks
+``follow_retry_hours`` apart both find its profile gone or hidden, since one look can be
+wrong (2026-12-21: the reader took a dead handle's page, still on screen, for the next
+profile's, and 17 live ucf and fiu clubs were rejected as gone).
 
 Accounts waiting in ``unfollow`` (rejected, but still followed) are unfollowed the
 same way, from the same daily allowance, before any new follow. An unfollow is done
@@ -62,6 +66,8 @@ PROFILES_PER_FOLLOW = 4
 SILENT_BLOCK_AFTER = 3
 # The first look at an account to unfollow found no follow to undo.
 NOTHING_TO_UNFOLLOW = "Instagram showed no follow to undo"
+# The first look at an account to follow found its profile gone or hidden.
+LOOKED_GONE = "Instagram showed the profile as gone or hidden"
 
 
 @dataclass(frozen=True)
@@ -124,15 +130,22 @@ def unfollow_due(
         if tapped:
             candidates.mark_unfollowed(row["id"], tapped=True)
             unfollowed += 1
-        elif row["follow_error"] == NOTHING_TO_UNFOLLOW:
-            # A second look, at least follow_retry_hours later, still finds no follow.
+        elif _seen_twice(row, NOTHING_TO_UNFOLLOW):
+            # The profile showed Follow, or is gone or hidden (a renamed account shows
+            # nothing under its old handle), at two looks.
             candidates.mark_unfollowed(row["id"], tapped=False)
             confirmed += 1
-        else:
-            # The profile showed Follow, or is gone or hidden (a renamed account shows
-            # nothing under its old handle): looked at again later before it counts.
-            candidates.mark_follow_failed(row["id"], NOTHING_TO_UNFOLLOW)
     return FollowVisit(unfollowed, confirmed, False)
+
+
+def _seen_twice(row: dict[str, Any], seen: str) -> bool:
+    """Whether the row's last try, at least ``follow_retry_hours`` ago, saw ``seen`` too.
+    When it did not, this first sight is recorded as the try's failure, so a later try
+    looks again before anything is concluded from it."""
+    if row["follow_error"] == seen:
+        return True
+    candidates.mark_follow_failed(row["id"], seen)
+    return False
 
 
 def _reader(device: EmulatorDevice, school: str) -> FollowingReader:
@@ -197,7 +210,8 @@ def follow_due(
             continue
         failed = 0
         if outcome is None:
-            candidates.reject_gone(row["id"])
+            if _seen_twice(row, LOOKED_GONE):
+                candidates.reject_gone(row["id"])
             continue
         candidates.mark_followed(row["id"], tapped=outcome.tapped)
         unconfirmed = 0

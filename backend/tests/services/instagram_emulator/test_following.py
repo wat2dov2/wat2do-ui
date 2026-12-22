@@ -74,6 +74,29 @@ def _reader(device):
     return FollowingReader(device, 0, profile_wait_seconds=30)
 
 
+class _LaggingDevice(_Device):
+    """Keeps showing the page from before a link for the first read after it opens, as the
+    app does."""
+
+    def __init__(self, screens):
+        super().__init__(screens)
+        self.last_page = None
+        self.stale_reads = 0
+
+    def open_instagram(self, user, url=None):
+        self.last_page, self.stale_reads = self.screens[0], 1
+        super().open_instagram(user, url)
+
+    def screen(self):
+        if self.stale_reads:
+            self.stale_reads -= 1
+            return self.last_page
+        return super().screen()
+
+
+GONE = [_node("User not found"), _node(description="Profile picture")]
+
+
 def test_a_private_account_we_do_not_follow_is_requested_not_given_up() -> None:
     private = [_node("This account is private"), *_profile("private.club")]
     device = _Device([HOME, private, _profile("private.club", button="Requested")])
@@ -91,6 +114,28 @@ def test_a_gone_profile_has_nothing_to_follow() -> None:
     device = _Device([HOME, [_node("Sorry, this page isn't available")]])
 
     assert _reader(device).follow("gone.club") is None
+
+
+def test_the_last_gone_page_still_showing_is_not_taken_for_the_next_profile() -> None:
+    # 2026-12-21: each live club opened right after a dead handle was rejected as gone.
+    following = _profile("dgcucf", button="Following")
+    device = _LaggingDevice([GONE, _profile("dgcucf"), following, _bell("All"), following])
+
+    assert _reader(device).follow("dgcucf") == FollowOutcome("Following", tapped=True)
+
+
+def test_a_gone_profile_after_another_is_still_gone() -> None:
+    device = _Device([GONE, list(GONE)])
+
+    assert _reader(device).follow("gone.club") is None
+
+
+def test_another_accounts_private_page_is_not_taken_for_this_one() -> None:
+    requested = [_node("This account is private"), *_profile("private.club", button="Requested")]
+    device = _Device([HOME, requested])
+
+    with pytest.raises(EmulatorError, match="never loaded"):
+        _reader(device).follow("club")
 
 
 def test_following_turns_post_notifications_to_all() -> None:

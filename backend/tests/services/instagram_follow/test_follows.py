@@ -37,7 +37,7 @@ class _Reader:
 @pytest.fixture
 def world(monkeypatch, tmp_path):
     marks = []
-    # The error each account to unfollow carries from its last try.
+    # The error each account carries from its last try.
     looked = {}
     monkeypatch.setattr(module, "BLOCKS_PATH", tmp_path / "blocked.json")
     monkeypatch.setattr(module.school_service, "get_school_id", lambda school: 7)
@@ -45,7 +45,10 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr(
         module.candidates,
         "approved",
-        lambda school_id, limit: [{"id": str(n), "handle": f"club{n}"} for n in range(limit)],
+        lambda school_id, limit: [
+            {"id": str(n), "handle": f"club{n}", "follow_error": looked.get(f"club{n}")}
+            for n in range(limit)
+        ],
     )
     monkeypatch.setattr(
         module.candidates,
@@ -77,7 +80,7 @@ def world(monkeypatch, tmp_path):
                 "followed without bell"
                 if tapped
                 else "looked"
-                if error == module.NOTHING_TO_UNFOLLOW
+                if error in (module.NOTHING_TO_UNFOLLOW, module.LOOKED_GONE)
                 else "failed",
                 candidate_id,
             )
@@ -85,7 +88,9 @@ def world(monkeypatch, tmp_path):
     )
 
     monkeypatch.setattr(
-        module.candidates, "reject_gone", lambda candidate_id: marks.append(("gone", candidate_id))
+        module.candidates,
+        "reject_gone",
+        lambda candidate_id: marks.append(("rejected", candidate_id)),
     )
 
     def use(results=None, errors=None):
@@ -119,8 +124,26 @@ def test_a_failed_follow_stays_approved_for_the_next_try(world):
 
     # A failure takes no follow slot, so the visit moves on to the next accounts.
     assert module.follow_due(object(), "utsg", 5) == FollowVisit(2, 0, False)
-    # A profile that is gone is rejected for good; any other failure is tried again.
-    assert marks == [("failed", "0"), ("gone", "1"), ("followed", "2"), ("followed", "3")]
+    # A profile that looks gone is only looked at again later, like any other failure.
+    assert marks == [("failed", "0"), ("looked", "1"), ("followed", "2"), ("followed", "3")]
+
+
+def test_a_profile_is_rejected_as_gone_only_at_a_second_look(world):
+    # club0 and club1 look gone now; club1 looked gone at an earlier try too, and club2
+    # did then but loads now. club3 failed otherwise before and looks gone now.
+    reader, marks = world(
+        {"club0": None, "club1": None, "club3": None},
+        {"club1": module.LOOKED_GONE, "club2": module.LOOKED_GONE, "club3": "never loaded"},
+    )
+
+    assert module.follow_due(object(), "utsg", 2) == FollowVisit(2, 0, False)
+    assert marks == [
+        ("looked", "0"),
+        ("rejected", "1"),
+        ("followed", "2"),
+        ("looked", "3"),
+        ("followed", "4"),
+    ]
 
 
 def test_profiles_failing_in_a_row_end_the_visit(world):
