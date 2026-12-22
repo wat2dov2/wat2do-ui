@@ -36,8 +36,8 @@ _MUTED_ROWS = (_POSTS, re.compile(r"^Stories$"), re.compile(r"^Reels$"))
 _UNFOLLOW = labels("Unfollow", "Cancel request", "Cancel Request")
 _FOLLOWED_LABELS = ("Message", "Following", "Requested")
 _UNFOLLOWED_LABELS = ("Follow", "Follow back")
-# An unfollow taps the menu's Unfollow, then a private account's second question.
-_UNFOLLOW_QUESTIONS = 2
+# What Instagram asks after the menu's Unfollow for a private account, over the menu.
+_PRIVATE_UNFOLLOW_QUESTION = re.compile(r"^If you change your mind")
 # The longest a changed bell setting waits for its sheet to close.
 _SETTLE_SECONDS = 3
 # The longest the page shown before a profile's link stays on screen after it opens.
@@ -220,24 +220,39 @@ class FollowingReader:
         """Answer what Instagram asks until the account shows as not followed: nothing when a
         pending request is withdrawn, the menu's Unfollow, then for a private account a second
         question with its own Unfollow (2026-12-22: private accounts were never unfollowed)."""
-        answered: Node | None = None
+        for asked in (_UNFOLLOW, _PRIVATE_UNFOLLOW_QUESTION):
+            if not self._answer_unfollow(asked):
+                return
+        self._wait_for_button(_UNFOLLOWED_LABELS, "Instagram never confirmed the unfollow")
+
+    def _answer_unfollow(self, asked: re.Pattern[str]) -> bool:
+        """Tap Unfollow once ``asked`` is on screen; False when the account already shows as
+        not followed.
+
+        The second question is known by its words, never by another Unfollow: the menu slides
+        as it closes, and its own Unfollow, moved a few pixels, was once tapped again on the
+        page under it (2026-12-22). The question's Unfollow lies above the menu's.
+        """
 
         def look(nodes: list[Node]) -> Node | None:
             self._raise_if_blocked(nodes)
             button = self._device.find(_FOLLOW_BUTTON, nodes)
             if button is not None and button.text in _UNFOLLOWED_LABELS:
                 return button
-            # The menu stays on screen a moment after its Unfollow is tapped.
-            return self._device.find(_UNFOLLOW, [node for node in nodes if node != answered])
+            if self._device.find(asked, nodes) is None:
+                return None
+            answers = [node for node in nodes if node.labelled(_UNFOLLOW)]
+            return min(answers, key=lambda node: node.bounds[1], default=None)
 
-        for _ in range(_UNFOLLOW_QUESTIONS + 1):
-            answered = self._device.watch(look, seconds=self._profile_wait_seconds)
-            if answered is None:
-                break
-            if answered.text in _UNFOLLOWED_LABELS:
-                return
-            self._device.tap(answered)
-        raise EmulatorError("Instagram never confirmed the unfollow")
+        # Whatever opens slides in, so it is read after a person's pause, where it ended up.
+        self._device.pause()
+        answer = self._device.watch(look, seconds=self._profile_wait_seconds)
+        if answer is None:
+            raise EmulatorError("Instagram never confirmed the unfollow")
+        if answer.text in _UNFOLLOWED_LABELS:
+            return False
+        self._device.tap(answer)
+        return True
 
     def _show_bell(self, username: str) -> None:
         """Instagram often leaves the bell off a followed profile's first load; the next open shows it."""

@@ -288,6 +288,35 @@ def test_a_followed_private_account_is_unfollowed_past_instagrams_second_questio
     assert device.actions[-3:] == ["Following", "Unfollow", "Unfollow"]
 
 
+class _ClosingMenuDevice(_Device):
+    """Keeps showing the menu, a few pixels lower, for the first read after its Unfollow is
+    tapped, as the app does while the menu slides shut."""
+
+    def __init__(self, screens):
+        super().__init__(screens)
+        self.closing = None
+
+    def _press(self, node, hold_ms):
+        if node.text == "Unfollow":
+            self.closing = _profile("club", button="Following") + [
+                _node("Unfollow", top=node.bounds[1] + 7, bottom=node.bounds[3] + 7)
+            ]
+        super()._press(node, hold_ms)
+
+    def screen(self):
+        closing, self.closing = self.closing, None
+        return closing or super().screen()
+
+
+def test_a_menu_still_closing_is_not_instagrams_second_question() -> None:
+    sheet = _profile("club", button="Following") + [_node("Unfollow")]
+    device = _ClosingMenuDevice(
+        [HOME, _profile("club", button="Following"), sheet, _profile("club"), HOME]
+    )
+    assert _reader(device).unfollow("club") is True
+    assert device.actions[-2:] == ["Following", "Unfollow"]
+
+
 def test_a_request_withdrawn_by_the_first_tap_needs_no_menu() -> None:
     device = _Device([HOME, _profile("club", button="Requested"), _profile("club")])
     assert _reader(device).unfollow("club") is True
