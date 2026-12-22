@@ -18,6 +18,10 @@ def _user(username, name="", private=False):
     }
 
 
+# The fixture below stands in for it.
+_last_crawl_finished = module.last_crawl_finished
+
+
 class _Brave:
     """The Brave worker's queue: each Following read finishes at once from ``lists``.
 
@@ -99,6 +103,7 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr(module, "_known", {})
     monkeypatch.setattr(module, "_next_check", {})
     monkeypatch.setattr(module, "_last_turn", {})
+    monkeypatch.setattr(module, "_finished_at", {})
     monkeypatch.setattr(module, "_readers_checked", {"at": float("-inf"), "count": 1})
     monkeypatch.setattr(module.school_service, "get_school_id", lambda school: 7)
     monkeypatch.setattr(
@@ -593,11 +598,48 @@ def test_crawling_goes_round_every_school_in_turn(world, monkeypatch):
     # Never crawled first, then the crawl that finished longest ago.
     assert module.next_schools(1) == ["utm"]
     assert module.next_schools(4) == ["utm", "sfu", "ubc"]
+    # A crawl under way goes before the ones to start, but after a school's first.
     module._save("ubc", {"running": True})
+    assert module.next_schools(4) == ["utm", "ubc", "sfu"]
+    module._rested_until["utm"] = module.time.monotonic() + 600
     assert module.next_schools(1) == ["ubc"]
-    assert module.next_schools(2) == ["ubc", "utm"]
-    module._rested_until["ubc"] = module.time.monotonic() + 600
-    assert module.next_schools(1) == ["utm"]
+
+
+def test_a_schools_first_crawl_goes_before_other_schools_running_crawls(world, monkeypatch):
+    monkeypatch.setattr(
+        module,
+        "EMULATOR",
+        module.EMULATOR.model_copy(
+            update={"android_user_by_school": {"ubc": 0, "sfu": 0, "ucf": 0}}
+        ),
+    )
+    finished = {
+        "ubc": datetime(2026, 11, 1, tzinfo=timezone.utc),
+        "sfu": datetime(2026, 11, 2, tzinfo=timezone.utc),
+    }
+    monkeypatch.setattr(module, "last_crawl_finished", finished.get)
+    world({})
+    # As many crawls run as there are readers, and the new school still starts...
+    module._save("ubc", {"job": None, "seeded": True})
+    module._save("sfu", {"job": None, "seeded": True})
+    assert module.next_schools(2) == ["ucf", "ubc"]
+    # ...without taking the place of a read already waited for...
+    module._save("ubc", {"job": "read-1", "seeded": True})
+    assert module.next_schools(1) == ["ubc"]
+    # ...and goes on first until its first crawl ends, even just after its turn.
+    module._save("ubc", {"job": None, "seeded": True})
+    module._save("ucf", {"job": None, "seeded": True})
+    module._last_turn["ucf"] = module.time.monotonic()
+    assert module.next_schools(1) == ["ucf"]
+    finished["ucf"] = datetime(2026, 12, 22, tzinfo=timezone.utc)
+    assert module.next_schools(2) == ["ubc", "sfu"]
+
+
+def test_a_crawl_that_ends_is_remembered_as_the_schools_newest(world):
+    world({})
+    module._finished_at["utm"] = None
+    module._finish("utm", module._load("utm"))
+    assert _last_crawl_finished("utm") is not None
 
 
 def test_running_crawls_take_turns_a_read_at_a_time(world, monkeypatch):
@@ -752,9 +794,12 @@ def test_a_schools_last_crawl_finished_when_its_newest_finished_crawl_ended(
     fake_sb, patch_sb, monkeypatch, latest, finished
 ):
     patch_sb("services.instagram_follow.crawl")
+    monkeypatch.setattr(module, "_finished_at", {})
     monkeypatch.setattr(module.school_service, "get_school_id", lambda school: 7)
     fake_sb.set_response(data=latest)
 
+    assert module.last_crawl_finished("utm") == finished
+    # Every step asks it of every school, so the database is read once.
     assert module.last_crawl_finished("utm") == finished
     # A crawl still under way has not finished, so it never counts.
     fake_sb.eq.assert_any_call("school_id", 7)
