@@ -1159,6 +1159,10 @@ class MaintenanceControl(_ControlModel):
     disk_free_gb_yellow: float = Field(gt=0, allow_inf_nan=False)
     disk_free_gb_red: float = Field(gt=0, allow_inf_nan=False)
     swap_used_gb_red: float = Field(gt=0, allow_inf_nan=False)
+    # How much of macOS's app serial numbers, which only a restart resets, may be used:
+    # once they run out, no newly opened app (Brave included) can be controlled.
+    app_serials_percent_yellow: float = Field(gt=0, lt=100, allow_inf_nan=False)
+    app_serials_percent_red: float = Field(gt=0, lt=100, allow_inf_nan=False)
     # LaunchAgents that must always have a process, and timers that must stay loaded
     # with a clean last exit.
     keep_alive_agents: tuple[Annotated[str, Field(pattern=r"^[A-Za-z0-9_.-]+$")], ...]
@@ -1201,6 +1205,8 @@ class MaintenanceControl(_ControlModel):
             raise ValueError("school_dark_ratio must be below school_low_ratio")
         if self.disk_free_gb_red >= self.disk_free_gb_yellow:
             raise ValueError("disk_free_gb_red must be below disk_free_gb_yellow")
+        if self.app_serials_percent_yellow >= self.app_serials_percent_red:
+            raise ValueError("app_serials_percent_yellow must be below app_serials_percent_red")
         if set(self.keep_alive_agents) & set(self.scheduled_agents):
             raise ValueError("a LaunchAgent is either kept alive or scheduled")
         if self.title_svg_yellow_minutes >= self.title_svg_red_minutes:

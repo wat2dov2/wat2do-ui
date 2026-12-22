@@ -901,6 +901,32 @@ def host(context: Context) -> dict[str, float]:
     return {"disk_free_gb": shutil.disk_usage(Path.home()).free / 1024**3, "swap_used_gb": used_gb}
 
 
+def app_serials(context: Context) -> dict[str, Any]:
+    """How far launchservicesd's app serial number has climbed (every process that checks
+    in, each osascript run included, takes one), and whether System Events sits stopped,
+    as every app opened after the number runs out does."""
+    lines = context.run(
+        [
+            "/usr/bin/log",
+            "show",
+            "--style",
+            "compact",
+            "--last",
+            "5m",
+            "--predicate",
+            'process == "launchservicesd" AND eventMessage CONTAINS "CHECKIN:0x0-0x"',
+        ]
+    )
+    serials = [int(low, 16) for low in re.findall(r"CHECKIN:0x0-0x([0-9a-f]+)", lines)]
+    processes = context.run(["ps", "-Axo", "stat=,comm="]).splitlines()
+    return {
+        "used_percent": serials[-1] / 2**32 * 100 if serials else None,
+        "system_events_stopped": any(
+            line.startswith("T") and line.endswith("/System Events") for line in processes
+        ),
+    }
+
+
 def sittings(context: Context) -> dict[str, Any]:
     folder = STATE / "instagram-sittings"
     today = context.local.date().isoformat()

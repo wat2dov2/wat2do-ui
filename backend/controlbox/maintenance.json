@@ -54,6 +54,8 @@
   "disk_free_gb_yellow": 20,
   "disk_free_gb_red": 10,
   "swap_used_gb_red": 12,
+  "app_serials_percent_yellow": 75,
+  "app_serials_percent_red": 88,
   "keep_alive_agents": [
     "io.wat2do.ingestion.process",
     "io.wat2do.instagram-browser.worker",
