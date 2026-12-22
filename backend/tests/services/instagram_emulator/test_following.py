@@ -274,6 +274,26 @@ def test_a_private_account_has_its_request_withdrawn() -> None:
     assert device.actions[-1] == "Cancel request"
 
 
+def test_a_followed_private_account_is_unfollowed_past_instagrams_second_question() -> None:
+    sheet = _profile("club", button="Following") + [_node("Unfollow")]
+    question = [
+        _node("If you change your mind, you'll have to request to follow club again."),
+        _node("Unfollow", top=500, bottom=600),
+        _node("Cancel", top=600, bottom=700),
+    ]
+    device = _Device(
+        [HOME, _profile("club", button="Following"), sheet, question, _profile("club")]
+    )
+    assert _reader(device).unfollow("club") is True
+    assert device.actions[-3:] == ["Following", "Unfollow", "Unfollow"]
+
+
+def test_a_request_withdrawn_by_the_first_tap_needs_no_menu() -> None:
+    device = _Device([HOME, _profile("club", button="Requested"), _profile("club")])
+    assert _reader(device).unfollow("club") is True
+    assert device.actions[-1] == "Requested"
+
+
 def test_an_unfollow_instagram_never_confirms_raises() -> None:
     sheet = _profile("club", button="Following") + [_node("Unfollow")]
     device = _Device(

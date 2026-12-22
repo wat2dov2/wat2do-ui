@@ -36,6 +36,8 @@ _MUTED_ROWS = (_POSTS, re.compile(r"^Stories$"), re.compile(r"^Reels$"))
 _UNFOLLOW = labels("Unfollow", "Cancel request", "Cancel Request")
 _FOLLOWED_LABELS = ("Message", "Following", "Requested")
 _UNFOLLOWED_LABELS = ("Follow", "Follow back")
+# An unfollow taps the menu's Unfollow, then a private account's second question.
+_UNFOLLOW_QUESTIONS = 2
 # The longest a changed bell setting waits for its sheet to close.
 _SETTLE_SECONDS = 3
 # The longest the page shown before a profile's link stays on screen after it opens.
@@ -121,8 +123,7 @@ class FollowingReader:
             if button.text in _UNFOLLOWED_LABELS:
                 return False
             self._device.tap(button)
-            self._device.tap_when(_UNFOLLOW)
-            self._wait_for_button(_UNFOLLOWED_LABELS, "Instagram never confirmed the unfollow")
+            self._confirm_unfollow()
             return True
 
     def mute(self, username: str) -> str:
@@ -214,6 +215,29 @@ class FollowingReader:
         if button is None:
             raise EmulatorError(error)
         return button
+
+    def _confirm_unfollow(self) -> None:
+        """Answer what Instagram asks until the account shows as not followed: nothing when a
+        pending request is withdrawn, the menu's Unfollow, then for a private account a second
+        question with its own Unfollow (2026-12-22: private accounts were never unfollowed)."""
+        answered: Node | None = None
+
+        def look(nodes: list[Node]) -> Node | None:
+            self._raise_if_blocked(nodes)
+            button = self._device.find(_FOLLOW_BUTTON, nodes)
+            if button is not None and button.text in _UNFOLLOWED_LABELS:
+                return button
+            # The menu stays on screen a moment after its Unfollow is tapped.
+            return self._device.find(_UNFOLLOW, [node for node in nodes if node != answered])
+
+        for _ in range(_UNFOLLOW_QUESTIONS + 1):
+            answered = self._device.watch(look, seconds=self._profile_wait_seconds)
+            if answered is None:
+                break
+            if answered.text in _UNFOLLOWED_LABELS:
+                return
+            self._device.tap(answered)
+        raise EmulatorError("Instagram never confirmed the unfollow")
 
     def _show_bell(self, username: str) -> None:
         """Instagram often leaves the bell off a followed profile's first load; the next open shows it."""
