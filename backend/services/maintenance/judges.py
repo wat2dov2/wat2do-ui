@@ -442,6 +442,29 @@ def host(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     )
 
 
+def app_serials(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """macOS's app serial numbers, used up about two weeks after a restart (2026-11-21 and
+    2026-12-10): from then on every newly opened app is stopped at launch, so the Brave
+    worker cannot come back once Brave closes. Only a person can restart the Mac, so this
+    never starts the agent early."""
+    red: list[str] = []
+    yellow: list[str] = []
+    if reading["system_events_stopped"]:
+        red.append("System Events is stopped: newly opened apps cannot run, restart the Mac")
+    used = reading["used_percent"]
+    if used is None:
+        yellow.append("no app checked in within 5 minutes, so the serial number is unknown")
+        return replace(verdict("app_serials", red, yellow), triggers=False)
+    if used >= control.app_serials_percent_red:
+        red.append(f"{used:.0f}% of macOS's app serial numbers used, restart the Mac now")
+    elif used >= control.app_serials_percent_yellow:
+        yellow.append(f"{used:.0f}% of macOS's app serial numbers used, plan a Mac restart")
+    return replace(
+        verdict("app_serials", red, yellow, f"{used:.0f}% of app serial numbers used"),
+        triggers=False,
+    )
+
+
 def launch_agents(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """Every always-on job has a process, every timer is loaded, the retry agent ran lately."""
     red: list[str] = []
@@ -671,6 +694,7 @@ JUDGES = {
     "runners": runners,
     "emulator": emulator,
     "host": host,
+    "app_serials": app_serials,
     "launch_agents": launch_agents,
     "sittings": sittings,
     "carousels": carousels,

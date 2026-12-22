@@ -41,6 +41,8 @@ CONTROL = controlbox.maintenance.model_copy(
         "disk_free_gb_yellow": 20,
         "disk_free_gb_red": 10,
         "swap_used_gb_red": 12,
+        "app_serials_percent_yellow": 75,
+        "app_serials_percent_red": 88,
         "keep_alive_agents": ("io.wat2do.worker",),
         "scheduled_agents": ("io.wat2do.timer",),
         "retry_log_max_minutes": 30,
@@ -683,6 +685,32 @@ def test_disk_and_swap_thresholds():
     assert judges.host({"disk_free_gb": 15, "swap_used_gb": 6}, CONTROL).status == "yellow"
     assert judges.host({"disk_free_gb": 8, "swap_used_gb": 6}, CONTROL).status == "red"
     assert judges.host({"disk_free_gb": 40, "swap_used_gb": 13}, CONTROL).status == "red"
+
+
+def test_app_serials_ask_for_a_restart_before_they_run_out():
+    def check(used, stopped=False):
+        return judges.app_serials({"used_percent": used, "system_events_stopped": stopped}, CONTROL)
+
+    assert check(56.2).status == "green"
+    assert check(75.0).status == "yellow"
+    assert check(88.0).status == "red"
+    assert check(None).status == "yellow"
+    # After they run out the number starts over, so only the stopped app shows it.
+    assert check(24.0, stopped=True).status == "red"
+    assert not any(check(used).triggers for used in (56.2, 75.0, 88.0, None))
+
+
+def test_app_serials_reads_the_newest_check_in(monkeypatch):
+    outputs = {
+        "/usr/bin/log": "x CHECKIN:0x0-0x7fffffff 1 (null)\nx CHECKIN:0x0-0x80000000 2 (null)\n",
+        "ps": "Ss   /usr/libexec/logd\nT    /System/Library/CoreServices/System Events.app"
+        "/Contents/MacOS/System Events\n",
+    }
+    context = readings.Context(CONTROL, {}, NOW)
+    monkeypatch.setattr(context, "run", lambda command, **_: outputs[command[0]])
+    assert readings.app_serials(context) == {"used_percent": 50.0, "system_events_stopped": True}
+    outputs.update({"/usr/bin/log": "", "ps": "S    /Applications/System Events\n"})
+    assert readings.app_serials(context) == {"used_percent": None, "system_events_stopped": False}
 
 
 def _agents(worker=None, timer=None, retry_minutes=5, blocked=None):

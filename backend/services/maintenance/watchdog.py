@@ -54,6 +54,7 @@ def _readers(context: readings.Context) -> dict[str, Callable[[], Any]]:
         "runners": lambda: readings.runners(context),
         "emulator": lambda: readings.emulator(context),
         "host": lambda: readings.host(context),
+        "app_serials": lambda: readings.app_serials(context),
         "launch_agents": lambda: readings.launch_agents(context),
         "sittings": lambda: readings.sittings(context),
         "carousels": database(readings.carousels),
