@@ -241,13 +241,14 @@ def test_todays_follows_and_unfollows_count_against_the_daily_cap(fake_sb, patch
     patch_sb("services.instagram_follow.follows")
     clock = _At(hour=23)
     monkeypatch.setattr(module, "datetime", clock)
+    half = (module.CONTROL.follows_per_account_per_day - 10) // 2
     fake_sb.set_response(
-        data=[clock.acted("followed_at", hours=5)] * 60
-        + [clock.acted("unfollowed_at", hours=3)] * 60
+        data=[clock.acted("followed_at", hours=5)] * half
+        + [clock.acted("unfollowed_at", hours=3)] * half
     )
 
-    # Sixty follows and sixty unfollows today, none in the last hour.
-    assert module._allowance("utsg", 7) == module.CONTROL.follows_per_account_per_day - 120
+    # Nearly a day's worth of follows and unfollows today, none in the last hour.
+    assert module._allowance("utsg", 7) == module.CONTROL.follows_per_account_per_day - 2 * half
     # Every follow made today counts, including one whose bell step failed after it.
     assert all(call.args[0] != "status" for call in fake_sb.eq.call_args_list)
 

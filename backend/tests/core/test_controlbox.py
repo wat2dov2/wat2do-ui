@@ -1352,7 +1352,7 @@ def test_follow_control_names_every_uoft_campus_for_the_others() -> None:
     assert {"uoft", "utsc", "utsg"} <= set(names["utm"])
     assert controlbox.instagram_follow.crawl_miss_streak == 20
     assert controlbox.instagram_follow.crawl_mutual_follow_threshold == 3
-    assert controlbox.instagram_follow.follows_per_account_per_day == 150
+    assert controlbox.instagram_follow.follows_per_account_per_day == 300
 
 
 @pytest.mark.parametrize(
@@ -1360,7 +1360,7 @@ def test_follow_control_names_every_uoft_campus_for_the_others() -> None:
     [
         ({"end_date": "2026-12-18"}, "must end after it starts"),
         ({"follows_per_day": []}, "at least 1 item"),
-        ({"follows_per_day": [20, 151]}, "follows_per_account_per_day"),
+        ({"follows_per_day": [20, 301]}, "follows_per_account_per_day"),
         ({"follows_per_hour": 41}, "follows_per_account_per_hour"),
     ],
 )
