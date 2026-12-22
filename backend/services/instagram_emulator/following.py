@@ -38,6 +38,8 @@ _FOLLOWED_LABELS = ("Message", "Following", "Requested")
 _UNFOLLOWED_LABELS = ("Follow", "Follow back")
 # The longest a changed bell setting waits for its sheet to close.
 _SETTLE_SECONDS = 3
+# The longest the page shown before a profile's link stays on screen after it opens.
+_LAST_PAGE_SECONDS = 5
 
 
 class ActionBlocked(EmulatorError):
@@ -164,7 +166,13 @@ class FollowingReader:
 
     def _open_profile(self, username: str, control: re.Pattern[str]) -> Node | None:
         """The profile's ``control`` once the profile shows; None when it is gone or hidden."""
+        last_page = self._device.screen()
         self._device.open_instagram(self._user, f"instagram://user?username={username}")
+        # The page shown before stays a moment after the link opens, and a gone profile's
+        # page names no account, so it would pass for this one's (2026-12-21: 17 live ucf
+        # and fiu clubs were each rejected as gone the second after a dead handle). A next
+        # gone profile looks the same, so it shows once the wait is over.
+        self._device.watch(lambda nodes: nodes != last_page, seconds=_LAST_PAGE_SECONDS)
         loaded = self._device.watch(
             lambda nodes: self._loaded(nodes, username, control),
             seconds=self._profile_wait_seconds,
@@ -178,11 +186,15 @@ class FollowingReader:
     ) -> _Profile | None:
         self._raise_if_blocked(nodes)
         title = self._device.find(_PROFILE_TITLE, nodes)
+        shown = title.text.strip().casefold() if title is not None else ""
         node = self._device.find(control, nodes)
         # A private account we do not follow says "This account is private" above its Follow
         # button, which sends a request: the control decides before the notice does.
-        if title is not None and title.text.strip().casefold() == username and node is not None:
+        if shown == username and node is not None:
             return _Profile(node)
+        if shown and shown != username:
+            # Another account's page, still showing: its notice says nothing of this one.
+            return None
         if self._device.find(_HIDDEN, nodes) is not None:
             if not self._device.has_network():
                 # Offline, a profile can read as unavailable; that is no reason to give it up.
