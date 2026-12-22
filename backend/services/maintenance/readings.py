@@ -249,17 +249,15 @@ def database(context: Context) -> dict[str, Any]:
                     and coalesce(decided_at, updated_at) < now() - interval '{control.follow_backlog_days} days'),
                'followed_without_club', (select count(*) from instagram_follow_candidates
                   where status = 'followed' and club_id is null and verdict = 'approve'),
-               'logos_missing', (select coalesce(json_agg(slug || ' @' || handle), '[]') from (
-                  select s.slug, lower(trim(both '@' from c.ig)) handle
+               'logo_less_clubs', (select coalesce(json_agg(json_build_object(
+                    'club', slug || ' @' || handle, 'handle', handle, 'created', created)), '[]') from (
+                  select s.slug, lower(trim(both '@' from c.ig)) handle,
+                         extract(epoch from c.created_at)::float8 created
                   from public.clubs c join schools s on s.id = c.school_id
                   join instagram_post_sweep r on r.handle = lower(trim(both '@' from c.ig))
                   where c.logo_url is null and r.outcome = 'read' and r.newest_post_at is not null
                     and coalesce(c.created_at, now() - interval '1 year') < now() - interval '24 hours'
-                  order by c.created_at desc nulls last limit 20) x),
-               'logos_missing_count', (select count(*)
-                  from public.clubs c join instagram_post_sweep r on r.handle = lower(trim(both '@' from c.ig))
-                  where c.logo_url is null and r.outcome = 'read' and r.newest_post_at is not null
-                    and coalesce(c.created_at, now() - interval '1 year') < now() - interval '24 hours')
+                  order by c.created_at desc nulls last limit 2000) x)
              )),
           'post_sweep', (with followed as (
                select distinct f.handle
@@ -394,8 +392,23 @@ def posted_carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
 def follows(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     """The follow queue's numbers. A claimed club the agent diagnosed as out of its reach
     (the club blocked the school account) is in ``ACCOUNT_WAITS`` as "<school> @<handle>":
-    it moves to ``claimed_waiting`` so it stays listed without starting the agent again."""
+    it moves to ``claimed_waiting`` so it stays listed without starting the agent again.
+
+    A logo-less club whose handle the club logo lane read after the club was added
+    (`ingestion/club_logos.json`, handle to the epoch of its last read) has no picture on
+    Instagram (the default avatar), so it does not count as the lane falling behind."""
     reading = dict(rows["follows"])
+    try:
+        read_at = json.loads((STATE / "ingestion/club_logos.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        read_at = {}
+    missing = [
+        club["club"]
+        for club in reading.pop("logo_less_clubs", None) or []
+        if club["handle"] not in read_at or read_at[club["handle"]] < (club["created"] or 0)
+    ]
+    reading["logos_missing"] = missing[:20]
+    reading["logos_missing_count"] = len(missing)
     waits = account_waits(context)
     claimed: list[str] = []
     waiting: dict[str, str] = {}

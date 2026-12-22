@@ -995,6 +995,29 @@ def test_a_claimed_club_in_account_waits_is_waiting_not_red(tmp_path, monkeypatc
     assert reading["claimed_waiting"] == {"uwo @club (rejected)": "blocked"}
 
 
+def test_a_club_the_logo_lane_read_after_it_was_added_is_not_a_missing_logo(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    monkeypatch.setattr(readings, "ACCOUNT_WAITS", tmp_path / "account_waits.json")
+    (tmp_path / "ingestion").mkdir()
+    (tmp_path / "ingestion/club_logos.json").write_text(
+        json.dumps({"avatar": 200.0, "stale": 50.0}), encoding="utf-8"
+    )
+    clubs = [
+        {"club": "uwo @avatar", "handle": "avatar", "created": 100.0},
+        {"club": "uwo @stale", "handle": "stale", "created": 100.0},
+        {"club": "uwo @unread", "handle": "unread", "created": None},
+    ]
+    rows = {"follows": {"logo_less_clubs": clubs}}
+
+    reading = readings.follows(rows, readings.Context(CONTROL, {}, NOW))
+
+    assert reading["logos_missing"] == ["uwo @stale", "uwo @unread"]
+    assert reading["logos_missing_count"] == 2
+    assert "logo_less_clubs" not in reading
+
+
 def test_token_problems_are_red_but_never_start_the_agent():
     check = judges.graph_tokens(
         {
