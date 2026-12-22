@@ -437,6 +437,9 @@ fn run_line(
 /// Append one line to `<directory>/<today>.jsonl`. The first line of a day also
 /// deletes the day files older than `CLAUDE_RUNS_KEEP_DAYS`. Never fails the run:
 /// a log that cannot be written only warns.
+///
+/// The line goes out in one write: `writeln!` on a `Value` writes it piece by piece, so
+/// runs ending in the same second mixed theirs (2026-12-22: 6 unreadable lines).
 fn record_run(directory: &Path, today: NaiveDate, line: &Value) {
     let path = directory.join(format!("{today}.jsonl"));
     let new_day = !path.exists();
@@ -445,7 +448,7 @@ fn record_run(directory: &Path, today: NaiveDate, line: &Value) {
             .create(true)
             .append(true)
             .open(&path)?;
-        writeln!(file, "{line}")
+        file.write_all(format!("{line}\n").as_bytes())
     });
     if let Err(error) = written {
         tracing::warn!("Could not write {}: {error}", path.display());
@@ -863,6 +866,28 @@ mod tests {
                 json!({"job": "directory", "ok": false})
             ]
         );
+    }
+
+    #[test]
+    fn runs_ending_together_keep_their_lines_whole() {
+        let directory = tempfile::tempdir().unwrap();
+        let today: NaiveDate = "2026-12-22".parse().unwrap();
+        std::thread::scope(|scope| {
+            for run in 0..8 {
+                let runs = directory.path();
+                scope.spawn(move || {
+                    for turn in 0..50 {
+                        let line = json!({"job": "curate", "run": run, "num_turns": turn});
+                        record_run(runs, today, &line);
+                    }
+                });
+            }
+        });
+        let log = std::fs::read_to_string(directory.path().join("2026-12-22.jsonl")).unwrap();
+        assert_eq!(log.lines().count(), 400);
+        for line in log.lines() {
+            serde_json::from_str::<Value>(line).unwrap();
+        }
     }
 
     #[test]
