@@ -1558,7 +1558,7 @@ class FollowRampControl(_ControlModel):
 
     start_date: date
     end_date: date
-    follows_per_day: list[Annotated[int, Field(ge=1, le=200)]] = Field(min_length=1)
+    follows_per_day: list[Annotated[int, Field(ge=1, le=400)]] = Field(min_length=1)
     follows_per_hour: int = Field(ge=1, le=200)
 
     @model_validator(mode="after")
@@ -1621,7 +1621,7 @@ class InstagramFollowControl(_ControlModel):
 
     # Each school account follows (or unfollows) at most this many accounts a day, and
     # this many within any hour, so a fast emulator never makes an account follow in bursts.
-    follows_per_account_per_day: int = Field(ge=1, le=200)
+    follows_per_account_per_day: int = Field(ge=1, le=400)
     follows_per_account_per_hour: int = Field(ge=1, le=200)
     # A brand-new account's ramp, by school slug, holds it below those two limits while
     # it lasts: following a whole club list within days risks a checkpoint.
