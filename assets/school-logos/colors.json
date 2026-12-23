@@ -454,5 +454,17 @@
     "secondary_hex": "#D1A644",
     "secondary_name": "FIU Gold",
     "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the digital values on FIU's brand color page (Pantone 289C and 7407C); the wat2do.fiu Instagram avatar uses the same pair."
+  },
+  {
+    "slug": "kennesaw",
+    "official_name": "Kennesaw State University",
+    "confidence": "high",
+    "source_url": "https://campus.kennesaw.edu/offices-services/stratcomm/branding/docs/brand-standards-06-26.pdf",
+    "file": "kennesaw.jpg",
+    "primary_hex": "#FFC629",
+    "primary_name": "KSU Gold",
+    "secondary_hex": "#000000",
+    "secondary_name": "Black",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values in KSU's June 2026 brand standards (Pantone 123C and Black C). Gold sits behind the mark, not black, so the avatar does not look like UCF's or Waterloo's; the wat2do.kennesaw Instagram avatar uses the same pair."
   }
 ]
