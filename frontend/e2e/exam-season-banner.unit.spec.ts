@@ -11,7 +11,7 @@ const season = (classificationId: string, windows: Array<[string, string]>, id =
   display_windows: windows.map(([start_date, end_date]) => ({ start_date, end_date })),
 });
 
-// McGill's Fall 2026 windows: midterm de-stress, then finals from two weeks before the first exam.
+// Example windows, longer than the real ones: midterm de-stress, then finals.
 const mcgillSeasons = [
   season("exam_destress", [["2026-09-21", "2026-11-08"], ["2026-11-23", "2026-12-22"]]),
   season("finals_prep", [["2026-11-23", "2026-12-22"]]),
@@ -45,7 +45,7 @@ test("an American school shows it through its own finals window too", () => {
 test("only the finals window counts: midterm de-stress weeks and a school with no verified finals window show nothing", () => {
   const midterms = at("2026-10-15T16:00:00Z");
   expect(showsExamSeasonBanner(school("America/Toronto"), midterms)).toBe(false);
-  // UdeM has de-stress weeks for midterms but no verified finals window.
+  // A school with de-stress weeks for midterms but no verified finals window.
   const udem = school("America/Toronto", [season("exam_destress", [["2026-09-22", "2026-11-09"]]), season("finals_prep", [])]);
   expect(showsExamSeasonBanner(udem, at("2026-12-12T17:00:00Z"))).toBe(false);
   expect(showsExamSeasonBanner(udem, at("2026-10-15T16:00:00Z"))).toBe(false);

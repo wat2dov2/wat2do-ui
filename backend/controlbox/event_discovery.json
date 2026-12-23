@@ -404,24 +404,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://uwaterloo.ca/important-dates/undergraduate"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://uwaterloo.ca/important-dates/undergraduate"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://uwaterloo.ca/important-dates/undergraduate"
               }
             ]
@@ -476,24 +471,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.trinity.utoronto.ca/news-and-events/important-dates/"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.trinity.utoronto.ca/news-and-events/important-dates/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.trinity.utoronto.ca/news-and-events/important-dates/"
               }
             ]
@@ -548,24 +538,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.utsc.utoronto.ca/registrar/fall-2026-winter-2027-academic-dates"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.utsc.utoronto.ca/registrar/fall-2026-winter-2027-academic-dates"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.utsc.utoronto.ca/registrar/fall-2026-winter-2027-academic-dates"
               }
             ]
@@ -620,24 +605,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.utm.utoronto.ca/hospitality/ImportantSMPDatesDeadlines"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.utm.utoronto.ca/hospitality/ImportantSMPDatesDeadlines"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.utm.utoronto.ca/hospitality/ImportantSMPDatesDeadlines"
               }
             ]
@@ -698,24 +678,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-21",
-                "end_date": "2026-11-08",
-                "source_url": "https://www.mcgill.ca/importantdates/key-dates"
-              },
-              {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-22",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://www.mcgill.ca/importantdates/key-dates"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-07 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-07 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-22",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://www.mcgill.ca/importantdates/key-dates"
               }
             ]
@@ -776,24 +751,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://registrar.mcmaster.ca/dates-and-deadlines/"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://registrar.mcmaster.ca/dates-and-deadlines/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://registrar.mcmaster.ca/dates-and-deadlines/"
               }
             ]
@@ -854,24 +824,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://www.uwo.ca/philosophy/undergraduate/important%20dates.html"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.uwo.ca/philosophy/undergraduate/important%20dates.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.uwo.ca/philosophy/undergraduate/important%20dates.html"
               }
             ]
@@ -932,24 +897,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.queensu.ca/registrar/sites/uregwww/files/uploaded_files/pdfs/Sessional%20Dates/2026-27/OURCoreAcadSessionalDates_2026_27.pdf"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.queensu.ca/registrar/key-dates"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.queensu.ca/registrar/key-dates"
               }
             ]
@@ -1010,24 +970,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://calendar.carleton.ca/academicyear/"
-              },
-              {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://calendar.carleton.ca/academicyear/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://calendar.carleton.ca/academicyear/"
               }
             ]
@@ -1088,24 +1043,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://brocku.ca/important-dates/academic-term/"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://brocku.ca/important-dates/academic-term/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://brocku.ca/important-dates/academic-term/"
               }
             ]
@@ -1166,24 +1116,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-10-01",
-                "end_date": "2026-11-18",
-                "source_url": "https://students.wlu.ca/academics/support-and-advising/calendars-and-petitions/important-dates-and-deadlines.html"
-              },
-              {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://students.wlu.ca/academics/support-and-advising/calendars-and-petitions/important-dates-and-deadlines.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://students.wlu.ca/academics/support-and-advising/calendars-and-petitions/important-dates-and-deadlines.html"
               }
             ]
@@ -1238,24 +1183,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://registrar.yorku.ca/enrol/dates/2026-2027/fall-winter"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://registrar.yorku.ca/enrol/dates/2026-2027/fall-winter"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://registrar.yorku.ca/enrol/dates/2026-2027/fall-winter"
               }
             ]
@@ -1310,24 +1250,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.torontomu.ca/calendar/2026-2027/dates/"
-              },
-              {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.torontomu.ca/calendar/2026-2027/dates/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-20. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-20. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.torontomu.ca/calendar/2026-2027/dates/"
               }
             ]
@@ -1388,24 +1323,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://www.uottawa.ca/study/important-academic-dates-deadlines"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.uottawa.ca/study/important-academic-dates-deadlines"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "General final examination period: 2026-12-10 to 2026-12-22. Display begins 14 days before the first listed exam date and does not override program schedules.",
+            "instructions": "General final examination period: 2026-12-10 to 2026-12-22. The display window is the week up to the first exam day and does not override program schedules.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.uottawa.ca/study/important-academic-dates-deadlines"
               }
             ]
@@ -1460,24 +1390,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://www.ocadu.ca/student-services/office-registrar/dates-and-deadlines"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.ocadu.ca/student-services/office-registrar/dates-and-deadlines"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-20. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-20. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.ocadu.ca/student-services/office-registrar/dates-and-deadlines"
               }
             ]
@@ -1532,24 +1457,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-22",
-                "end_date": "2026-11-09",
-                "source_url": "https://www.ualberta.ca/en/admissions/media-library/uai-assets/docs/viewbook-2026-27/handbook-parents-2026-27-web.pdf"
-              },
-              {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.ualberta.ca/en/registrar/examinations/exam-schedules/exam-schedule-change-faq.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Current central Registrar final examination period; evening-course exams may remain in the last regular class period: 2026-12-09 to 2026-12-22. Display begins 14 days before the first listed exam date and does not override program schedules.",
+            "instructions": "Current central Registrar final examination period; evening-course exams may remain in the last regular class period: 2026-12-09 to 2026-12-22. The display window is the week up to the first exam day and does not override program schedules.",
             "display_windows": [
               {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.ualberta.ca/en/registrar/examinations/exam-schedules/exam-schedule-change-faq.html"
               }
             ]
@@ -1604,24 +1524,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-21",
-                "end_date": "2026-11-08",
-                "source_url": "https://www.ulaval.ca/calendrier-ulaval/session-dautomne-2026-du-31-aout-au-11-decembre-excluant-la-semaine-dexamens-prevue-au-calendrier"
-              },
-              {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://www.ulaval.ca/sites/default/files/notre-universite/direction-gouv/Documents_officiels/Calendrier_universitaire/Calendrier_universitaire_2026-2027.pdf"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Reserved examination week for exams outside normal class times and rooms; in-class and faculty assessments can occur earlier: 2026-12-14 to 2026-12-20. Display begins 14 days before the first listed exam date and does not override program schedules.",
+            "instructions": "Reserved examination week for exams outside normal class times and rooms; in-class and faculty assessments can occur earlier: 2026-12-14 to 2026-12-20. The display window is the week up to the first exam day and does not override program schedules.",
             "display_windows": [
               {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://www.ulaval.ca/sites/default/files/notre-universite/direction-gouv/Documents_officiels/Calendrier_universitaire/Calendrier_universitaire_2026-2027.pdf"
               }
             ]
@@ -1676,24 +1591,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://www.mun.ca/university-calendar/diary-of-important-dates/"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.mun.ca/university-calendar/diary-of-important-dates/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-18. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-18. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://www.mun.ca/university-calendar/diary-of-important-dates/"
               }
             ]
@@ -1748,24 +1658,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://www.sfu.ca/students/calendar/2026/fall.html"
-              },
-              {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.sfu.ca/students/calendar/2026/fall.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-20. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-20. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.sfu.ca/students/calendar/2026/fall.html"
               }
             ]
@@ -1818,13 +1723,7 @@
           {
             "id": "exam_destress",
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
-            "display_windows": [
-              {
-                "start_date": "2026-09-22",
-                "end_date": "2026-11-09",
-                "source_url": "https://registraire.umontreal.ca/dates-importantes/calendriers-universitaires/"
-              }
-            ]
+            "display_windows": []
           },
           {
             "id": "finals_prep",
@@ -1887,24 +1786,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://catalog.umanitoba.ca/undergraduate-studies/academic-schedule/"
-              },
-              {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://catalog.umanitoba.ca/undergraduate-studies/academic-schedule/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-12 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-28",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
                 "source_url": "https://catalog.umanitoba.ca/undergraduate-studies/academic-schedule/"
               }
             ]
@@ -1965,24 +1859,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.concordia.ca/students/registration/term-dates-deadlines.html"
-              },
-              {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.concordia.ca/students/registration/term-dates-deadlines.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://www.concordia.ca/students/registration/term-dates-deadlines.html"
               }
             ]
@@ -2043,24 +1932,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://www.dal.ca/study/plan-your-degree/important-dates.html"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.dal.ca/study/plan-your-degree/important-dates.html"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-20. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-20. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-20",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.dal.ca/study/plan-your-degree/important-dates.html"
               }
             ]
@@ -2121,24 +2005,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-10-01",
-                "end_date": "2026-11-18",
-                "source_url": "https://calendar.uoguelph.ca/undergraduate-calendar/schedule-dates/fall-semester/"
-              },
-              {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-22",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://calendar.uoguelph.ca/undergraduate-calendar/schedule-dates/fall-semester/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-07 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-07 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-22",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://calendar.uoguelph.ca/undergraduate-calendar/schedule-dates/fall-semester/"
               }
             ]
@@ -2193,24 +2072,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-22",
-                "end_date": "2026-11-09",
-                "source_url": "https://ucalgary.ca/registrar/dates"
-              },
-              {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://ucalgary.ca/registrar/dates"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-08 to 2026-12-18. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-08 to 2026-12-18. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://ucalgary.ca/registrar/dates"
               }
             ]
@@ -2271,24 +2145,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-23",
-                "end_date": "2026-11-10",
-                "source_url": "https://students.usask.ca/academic-calendar/documents/academic-calendar-2026-2027.pdf"
-              },
-              {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://students.usask.ca/academic-calendar/documents/academic-calendar-2026-2027.pdf"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-08 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-08 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://students.usask.ca/academic-calendar/documents/academic-calendar-2026-2027.pdf"
               }
             ]
@@ -2343,24 +2212,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-10-01",
-                "end_date": "2026-11-18",
-                "source_url": "https://www.uwindsor.ca/registrar/event-calendar/2026-12"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.uwindsor.ca/registrar/event-calendar/2026-12"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://www.uwindsor.ca/registrar/event-calendar/2026-12"
               }
             ]
@@ -2413,13 +2277,7 @@
           {
             "id": "exam_destress",
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
-            "display_windows": [
-              {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://etudier.uqam.ca/calendriers"
-              }
-            ]
+            "display_windows": []
           },
           {
             "id": "finals_prep",
@@ -2482,24 +2340,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://registrar.ontariotechu.ca/academic-schedule/ug-academic-schedule.php"
-              },
-              {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-19",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://registrar.ontariotechu.ca/academic-schedule/ug-academic-schedule.php"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-19. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-09 to 2026-12-19. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-25",
-                "end_date": "2026-12-19",
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
                 "source_url": "https://registrar.ontariotechu.ca/academic-schedule/ug-academic-schedule.php"
               }
             ]
@@ -2560,24 +2413,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-14",
-                "end_date": "2026-11-01",
-                "source_url": "https://catalog.cornell.edu/enrollment-credit-requirements/academic-calendar/"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-19",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://catalog.cornell.edu/enrollment-credit-requirements/academic-calendar/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-19. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-19. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-19",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://catalog.cornell.edu/enrollment-credit-requirements/academic-calendar/"
               }
             ]
@@ -2632,24 +2480,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-23",
-                "end_date": "2026-11-10",
-                "source_url": "https://bulletins.nyu.edu/nyu/academic-calendar/"
-              },
-              {
-                "start_date": "2026-12-02",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-09",
+                "end_date": "2026-12-16",
                 "source_url": "https://bulletins.nyu.edu/nyu/academic-calendar/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-16 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-16 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-12-02",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-09",
+                "end_date": "2026-12-16",
                 "source_url": "https://bulletins.nyu.edu/nyu/academic-calendar/"
               }
             ]
@@ -2710,24 +2553,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-15",
-                "end_date": "2026-11-02",
-                "source_url": "https://almanac.upenn.edu/penn-academic-calendar"
-              },
-              {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-17",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://almanac.upenn.edu/penn-academic-calendar"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-17. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-10 to 2026-12-17. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-26",
-                "end_date": "2026-12-17",
+                "start_date": "2026-12-03",
+                "end_date": "2026-12-10",
                 "source_url": "https://almanac.upenn.edu/penn-academic-calendar"
               }
             ]
@@ -2788,24 +2626,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://bulletin.columbia.edu/columbia-college/academic-calendar/"
-              },
-              {
-                "start_date": "2026-12-03",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-10",
+                "end_date": "2026-12-17",
                 "source_url": "https://bulletin.columbia.edu/columbia-college/academic-calendar/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-17 to 2026-12-23. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-17 to 2026-12-23. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-12-03",
-                "end_date": "2026-12-23",
+                "start_date": "2026-12-10",
+                "end_date": "2026-12-17",
                 "source_url": "https://bulletin.columbia.edu/columbia-college/academic-calendar/"
               }
             ]
@@ -2860,24 +2693,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-30",
-                "end_date": "2026-11-17",
-                "source_url": "https://registrar.mit.edu/calendar/current-key-dates"
-              },
-              {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://registrar.mit.edu/calendar/current-key-dates"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-14 to 2026-12-18. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-14 to 2026-12-18. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://registrar.mit.edu/calendar/current-key-dates"
               }
             ]
@@ -2938,24 +2766,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-29",
-                "end_date": "2026-11-16",
-                "source_url": "https://students.ubc.ca/enrolment/dates-deadlines/"
-              },
-              {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://students.ubc.ca/enrolment/dates-deadlines/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-11 to 2026-12-22. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-27",
-                "end_date": "2026-12-22",
+                "start_date": "2026-12-04",
+                "end_date": "2026-12-11",
                 "source_url": "https://students.ubc.ca/enrolment/dates-deadlines/"
               }
             ]
@@ -3016,24 +2839,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-16",
-                "end_date": "2026-11-03",
-                "source_url": "https://registrar.berkeley.edu/wp-content/uploads/UCB_AcademicCalendar_2026-27.pdf"
-              },
-              {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://registrar.berkeley.edu/wp-content/uploads/UCB_AcademicCalendar_2026-27.pdf"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-14 to 2026-12-18. The editorial filter begins 14 days earlier. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Fall 2026 general finals or formal assessments run 2026-12-14 to 2026-12-18. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-18",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://registrar.berkeley.edu/wp-content/uploads/UCB_AcademicCalendar_2026-27.pdf"
               }
             ]
@@ -3094,24 +2912,19 @@
             "instructions": "Editorial visibility during this school's verified-term preparation periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-09-21",
-                "end_date": "2026-11-08",
-                "source_url": "https://bulletin.engin.umich.edu/academic-calendar-and-deadlines/academic-calendar/"
-              },
-              {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-21",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://bulletin.engin.umich.edu/academic-calendar-and-deadlines/academic-calendar/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Ann Arbor examinations December 14-18 and December 21; December 19-20 are included only for continuous editorial visibility: 2026-12-14 to 2026-12-21. Display begins 14 days before the first listed exam date and does not override program schedules.",
+            "instructions": "Ann Arbor examinations December 14-18 and December 21; December 19-20 are included only for continuous editorial visibility: 2026-12-14 to 2026-12-21. The display window is the week up to the first exam day and does not override program schedules.",
             "display_windows": [
               {
-                "start_date": "2026-11-30",
-                "end_date": "2026-12-21",
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
                 "source_url": "https://bulletin.engin.umich.edu/academic-calendar-and-deadlines/academic-calendar/"
               }
             ]
@@ -3172,29 +2985,29 @@
             "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-11-20",
-                "end_date": "2026-12-10",
+                "start_date": "2026-11-27",
+                "end_date": "2026-12-04",
                 "source_url": "https://calendar.ucf.edu/2026/fall"
               },
               {
-                "start_date": "2027-04-14",
-                "end_date": "2027-05-04",
+                "start_date": "2027-04-21",
+                "end_date": "2027-04-28",
                 "source_url": "https://calendar.ucf.edu/2027/spring"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Final examinations run 2026-12-04 to 2026-12-10 in Fall 2026 and 2027-04-28 to 2027-05-04 in Spring 2027. Display begins 14 days before the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Final examinations run 2026-12-04 to 2026-12-10 in Fall 2026 and 2027-04-28 to 2027-05-04 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-20",
-                "end_date": "2026-12-10",
+                "start_date": "2026-11-27",
+                "end_date": "2026-12-04",
                 "source_url": "https://calendar.ucf.edu/2026/fall"
               },
               {
-                "start_date": "2027-04-14",
-                "end_date": "2027-05-04",
+                "start_date": "2027-04-21",
+                "end_date": "2027-04-28",
                 "source_url": "https://calendar.ucf.edu/2027/spring"
               }
             ]
@@ -3255,29 +3068,29 @@
             "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-12",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://onestop.fiu.edu/academic-calendar/"
               },
               {
-                "start_date": "2027-04-12",
-                "end_date": "2027-05-01",
+                "start_date": "2027-04-19",
+                "end_date": "2027-04-26",
                 "source_url": "https://onestop.fiu.edu/academic-calendar/"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Finals week runs 2026-12-07 to 2026-12-12 in Fall 2026 and 2027-04-26 to 2027-05-01 in Spring 2027. Display begins 14 days before the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Finals week runs 2026-12-07 to 2026-12-12 in Fall 2026 and 2027-04-26 to 2027-05-01 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-23",
-                "end_date": "2026-12-12",
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
                 "source_url": "https://onestop.fiu.edu/academic-calendar/"
               },
               {
-                "start_date": "2027-04-12",
-                "end_date": "2027-05-01",
+                "start_date": "2027-04-19",
+                "end_date": "2027-04-26",
                 "source_url": "https://onestop.fiu.edu/academic-calendar/"
               }
             ]
@@ -3338,29 +3151,29 @@
             "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
             "display_windows": [
               {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-14",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
               },
               {
-                "start_date": "2027-04-13",
-                "end_date": "2027-05-03",
+                "start_date": "2027-04-20",
+                "end_date": "2027-04-27",
                 "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
               }
             ]
           },
           {
             "id": "finals_prep",
-            "instructions": "Final exams ran 2026-12-08 to 2026-12-14 in Fall 2026 and run 2027-04-27 to 2027-05-03 in Spring 2027. Display begins 14 days before the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "instructions": "Final exams ran 2026-12-08 to 2026-12-14 in Fall 2026 and run 2027-04-27 to 2027-05-03 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
             "display_windows": [
               {
-                "start_date": "2026-11-24",
-                "end_date": "2026-12-14",
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
                 "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
               },
               {
-                "start_date": "2027-04-13",
-                "end_date": "2027-05-03",
+                "start_date": "2027-04-20",
+                "end_date": "2027-04-27",
                 "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
               }
             ]
