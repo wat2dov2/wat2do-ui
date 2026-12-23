@@ -14,6 +14,7 @@ const SCHOOL_ICON_SLUGS: ReadonlySet<string> = new Set([
   "dalhousie",
   "fiu",
   "guelph",
+  "kennesaw",
   "mcgill",
   "mcmaster",
   "mit",

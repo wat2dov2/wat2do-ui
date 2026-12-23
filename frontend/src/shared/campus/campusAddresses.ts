@@ -35,6 +35,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   fiu: { streetAddress: "11200 SW 8th Street", addressLocality: "Miami", addressRegion: "FL", postalCode: "33199", addressCountry: "US" },
   // SOURCE: https://www.uoguelph.ca/admission/undergraduate/contact
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
+  // SOURCE: https://www.kennesaw.edu/ (site footer, Kennesaw Campus)
+  kennesaw: { streetAddress: "1000 Chastain Road", addressLocality: "Kennesaw", addressRegion: "GA", postalCode: "30144", addressCountry: "US" },
   // SOURCE: https://www.mcgill.ca/
   mcgill: { streetAddress: "845 Sherbrooke Street West", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H3A 0G4", addressCountry: "CA" },
   // SOURCE: https://future.mcmaster.ca/contact-us/
