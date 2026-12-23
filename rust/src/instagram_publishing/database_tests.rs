@@ -180,7 +180,7 @@ fn jpeg() -> Vec<u8> {
 }
 
 #[tokio::test]
-async fn candidates_are_only_the_events_added_since_the_last_carousel() {
+async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_carousel() {
     // test_load_candidates_*
     let Some(db) = database() else { return };
     let (school, slug) = school(&db).await;
@@ -205,6 +205,42 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
         .await
         .unwrap();
     let earlier = event(&db, school, "Earlier", -day * 10, day * 5, Some("Health")).await;
+    // Announced long ahead: offered when its first date comes within reach,
+    // not before, and not again for a later date of a run already under way.
+    let reach = day * INSTAGRAM_PUBLISHING.maximum_lead_days as i32;
+    let within_reach = event(
+        &db,
+        school,
+        "Ski trip",
+        -day * 10,
+        reach - hour,
+        Some("Health"),
+    )
+    .await;
+    let out_of_reach = event(
+        &db,
+        school,
+        "Spring ball",
+        -hour,
+        reach + day,
+        Some("Health"),
+    )
+    .await;
+    let under_way = event(
+        &db,
+        school,
+        "Weekly run",
+        -day * 10,
+        -day * 7,
+        Some("Health"),
+    )
+    .await;
+    sqlx::query("INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, now() + $2)")
+        .bind(under_way as i32)
+        .bind(reach - hour)
+        .execute(&db)
+        .await
+        .unwrap();
     let posted = event(&db, school, "Posted", -hour, day * 2, Some("Health")).await;
     let posted_batch = batch(&db, school, &slug, unique_day(), "published", &[posted]).await;
     sqlx::query(
@@ -321,9 +357,12 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     // Soonest first. Left out: no category, starting too soon, already
     // posted, a club that opted out, an event not promotable, one not yet
     // labelled, one read from a video, one whose poster failed its check,
-    // and the earlier event, collected before this window, which never comes
-    // back to fill the carousel.
-    assert_eq!(picked, [sooner, later, requested, mixed, new_poster]);
+    // and the earlier event, collected before this window and within reach
+    // then, which never comes back to fill the carousel.
+    assert_eq!(
+        picked,
+        [sooner, later, requested, mixed, new_poster, within_reach]
+    );
     assert_eq!(
         super::source_posts::video_sourced_ids(&db, &[reel, video_carousel, mixed, sooner])
             .await
@@ -341,6 +380,8 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
         video_carousel,
         bare_poster,
         earlier,
+        out_of_reach,
+        under_way,
     ] {
         assert!(!picked.contains(&left_out));
     }
@@ -350,8 +391,8 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     assert_eq!(first.packet_summary()["title"], "Sooner");
 
     // Every registered school gets a packet; this one has no draft today. Its
-    // last carousel's window ended 29 days ago, so the earlier event is new
-    // to it.
+    // last carousel's window ended 29 days ago, so the events added 10 days ago
+    // are new to it.
     let packets = drafts::list_draft_candidates(&db, now).await.unwrap();
     let packet = packets
         .iter()
@@ -377,7 +418,16 @@ async fn candidates_are_only_the_events_added_since_the_last_carousel() {
     );
     assert_eq!(
         open.events.iter().map(|event| event.id).collect::<Vec<_>>(),
-        [sooner, later, requested, earlier, mixed, new_poster]
+        [
+            sooner,
+            later,
+            requested,
+            earlier,
+            mixed,
+            new_poster,
+            within_reach,
+            under_way
+        ]
     );
 }
 
