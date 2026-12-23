@@ -44,6 +44,20 @@ def test_checked_in_controlbox_is_valid() -> None:
     assert controlbox.competitor_pain_points.sources["forum"] == []
 
 
+def test_exam_windows_last_about_a_week() -> None:
+    """The exam banner and its two filters stay up for the week to the first exam (Tony, 2026-12-23)."""
+    schools = load_controlbox().event_discovery.campus_seasons.schools
+    for slug, school in schools.items():
+        windows = {
+            season.id: season.display_windows
+            for season in school.seasons
+            if season.id in ("exam_destress", "finals_prep")
+        }
+        assert windows["exam_destress"] == windows["finals_prep"], slug
+        for window in windows["finals_prep"]:
+            assert (window.end_date - window.start_date).days <= 7, slug
+
+
 def test_notification_retry_control_is_loaded() -> None:
     control = controlbox.notification_retry
     # Failed runs are reran within minutes of the worker recovering, not once a day.

@@ -130,6 +130,7 @@ Campus-season event filters are configured in `backend/controlbox/event_discover
 Definitions own translated labels and thematic classification guidance; each school's entry chooses its season IDs, adds school-specific prompt guidance, and supplies inclusive `start_date`/`end_date` display windows in that school's local timezone.
 The initial windows cover fall 2026 and are editorial discovery periods anchored to the official calendar linked by each window's `source_url`, not claims that every day is an official campus event.
 Add explicitly dated windows for later terms after checking that school's calendar; windows do not repeat automatically, and an empty window list keeps a season hidden.
+`exam_destress` and `finals_prep` share one window, the week up to the first exam day.
 The public school snapshot exposes labels and windows, while both extraction passes receive the school-specific prompt guidance.
 Event content must establish the theme regardless of today's filter visibility; `campus_season_ids: null` means unreviewed and `[]` means reviewed with no match.
 Existing event rows remain unreviewed until explicitly classified or processed again; the schema migration does not guess season tags from event dates.
