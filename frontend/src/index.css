@@ -331,7 +331,8 @@ body:has([data-slot="site-banner"]) .main-content-grid {
 }
 
 :root {
-  /* Reserve room before hydration; the strip measures wrapped/localized copy. */
+  /* A guess for a browser that runs no scripts: the strip's real height replaces
+     it before the first paint (app/siteBannerHeight.ts). */
   --site-banner-height: 6rem;
   /* Where the page's scroller starts down the window: under the navigation, and the strip when it shows. */
   --page-scroller-top: 3rem;

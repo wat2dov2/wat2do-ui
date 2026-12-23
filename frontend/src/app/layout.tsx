@@ -7,6 +7,7 @@ import { ClientProviders } from "@/app/client-providers";
 import { buildingTable } from "@/shared/campus/buildingTables.server";
 import { GoogleAnalytics } from "@/app/GoogleAnalytics";
 import { SiteBanner } from "@/app/SiteBanner";
+import { siteBannerHeightInitScript } from "@/app/siteBannerHeight";
 import {
   getRequestHostnameSchoolStatus,
   getRequestSchool,
@@ -159,6 +160,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           initialBuildings={buildingTable(initialSchool)}
         >
           <SiteBanner school={school} />
+          <script
+            id="site-banner-height-init"
+            dangerouslySetInnerHTML={{ __html: siteBannerHeightInitScript }}
+          />
           <AppShell hostnameSchoolStatus={hostnameSchoolStatus}>{children}</AppShell>
         </ClientProviders>
         {process.env.NODE_ENV === "production" && googleAnalytics.measurement_id ? (

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Trans, useTranslation } from "react-i18next";
 
 import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
+import { SITE_BANNER_HEIGHT_PROPERTY, SITE_BANNER_SLOT, siteBannerHeight } from "@/app/siteBannerHeight";
 import { EXAM_DESTRESS_SEASON } from "@/features/events/lib/examSeasonBanner";
 import type { PartnerEventLink } from "@/features/events/lib/partnerEventBanner";
 import { EMPTY_FILTER_STATE } from "@/features/search/api/filterService";
@@ -156,17 +157,14 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
     const element = strip.current;
     const root = document.documentElement;
     const measure = () => {
-      root.style.setProperty(
-        "--site-banner-height",
-        `${Math.ceil(element.getBoundingClientRect().height)}px`,
-      );
+      root.style.setProperty(SITE_BANNER_HEIGHT_PROPERTY, siteBannerHeight(element));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => {
       observer.disconnect();
-      root.style.removeProperty("--site-banner-height");
+      root.style.removeProperty(SITE_BANNER_HEIGHT_PROPERTY);
     };
   }, [isVisible]);
 
@@ -175,7 +173,7 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
   return (
     <div
       ref={strip}
-      data-slot="site-banner"
+      data-slot={SITE_BANNER_SLOT}
       className="fixed inset-x-0 top-0 z-nav border-b border-border bg-surface px-4 py-2 text-center text-xs leading-relaxed text-foreground sm:text-sm"
     >
       <p>
