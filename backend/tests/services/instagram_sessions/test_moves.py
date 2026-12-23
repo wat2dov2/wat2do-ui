@@ -1114,6 +1114,18 @@ def test_all_stories_shared_records_no_error_and_none_shared_fails(carousel):
     ]
 
 
+def test_a_carousel_with_no_post_to_share_records_its_story_done(carousel):
+    """brocku 2026-12-23: its one event came from a school directory, so the plan listed
+    no story posts; 0 of 0 is done, not a failed story."""
+    carousel.started = dict(WAITING)
+    _record(["stories", "--shared", "0", "--of", "0"])
+    _record(["stories", "--shared", "0", "--of", "0", "--failed", "offline"])
+    assert [(status, error) for _, status, error in carousel.stories] == [
+        ("posted", None),
+        ("failed", "0 of 0 posts shared. Not shared: offline"),
+    ]
+
+
 def test_sticker_puts_the_schools_featured_sticker_in_the_gallery(monkeypatch):
     put = []
     device = SimpleNamespace(put_photo=lambda user, path: put.append((user, path.name)) or "x.png")

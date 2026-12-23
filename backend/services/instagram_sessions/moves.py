@@ -474,7 +474,10 @@ def _record_stories(args: argparse.Namespace) -> dict[str, Any]:
         error = f"{shared} of {args.of} posts shared." + (
             f" Not shared: {failed}" if failed else ""
         )
-    stories.record(batch["id"], stories.STORY_POSTED if shared else stories.STORY_FAILED, error)
+    # A carousel whose events have no Instagram post (all from a school directory) has
+    # nothing to share: that story is done, not failed (brocku, 2026-12-23).
+    done = shared > 0 or (args.of == 0 and not failed)
+    stories.record(batch["id"], stories.STORY_POSTED if done else stories.STORY_FAILED, error)
     return {"recorded": "stories", "shared": shared, "of": args.of}
 
 
