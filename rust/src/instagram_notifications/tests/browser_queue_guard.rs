@@ -417,6 +417,41 @@ fn a_brave_read_with_no_guess_is_counted_against_the_account_brave_shows() {
 }
 
 #[test]
+fn a_finished_digest_hands_the_waiting_reads_to_its_account() {
+    // 12-22: every read waited on wat2do.mcgill, its day spent, while Brave showed others.
+    let (_directory, host, queue) = setup();
+    let (daily, _) = allowance(&CONTROL, UDEM, None, host.time());
+    queue
+        .set_setting(
+            "account_guard:wat2do.udem",
+            json!({"day_start": host.time() - 60.0, "day_reads": daily as u32,
+                   "last_read_at": host.time() - 60.0}),
+        )
+        .unwrap();
+    queue.set_setting("following_reader", json!(UDEM)).unwrap();
+    following(&queue, "club.one");
+    assert!(queue.claim_next(None, false).unwrap().is_none());
+
+    // A digest that failed says nothing of the account Brave shows.
+    queue.enqueue_digest("101", YORKU, "first").unwrap();
+    let digest = queue.claim_next(None, false).unwrap().unwrap();
+    queue.finish(&digest, Finish::error("unavailable")).unwrap();
+    host.advance(HOURS);
+    assert!(queue.claim_next(None, false).unwrap().is_none());
+
+    queue.enqueue_digest("101", YORKU, "second").unwrap();
+    let digest = queue.claim_next(None, false).unwrap().unwrap();
+    queue
+        .finish(&digest, Finish::result(json!({"posts": []})))
+        .unwrap();
+    host.advance(HOURS);
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(claimed.kind, "following");
+    assert_eq!(reads_today(&queue, YORKU), 1);
+    assert_eq!(reads_today(&queue, UDEM), daily as u64);
+}
+
+#[test]
 fn a_brave_read_never_goes_out_as_an_account_past_its_share() {
     let (_directory, host, queue) = setup();
     let (daily, _) = allowance(&CONTROL, YORKU, None, host.time());

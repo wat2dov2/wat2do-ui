@@ -168,7 +168,8 @@ fn dump(queue: &BrowserJobQueue) -> Value {
         .unwrap()
     {
         let (key, value) = row.unwrap();
-        if key != "worker" && key != "delivery_generation" {
+        // Python never read Following lists, so it kept no reader for them.
+        if !["worker", "delivery_generation", "following_reader"].contains(&key.as_str()) {
             settings.insert(key, Value::from(value));
         }
     }

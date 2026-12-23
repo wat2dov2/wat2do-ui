@@ -1667,6 +1667,14 @@ impl BrowserJobQueue {
                     pace_following(db, now)?;
                     guard_brave_read(db, result.as_ref(), error.as_deref(), now)?;
                 }
+            } else if changed > 0 && lane.is_none() && state == "succeeded" {
+                // Its account is the one Brave shows now, so the next Following read is
+                // gated as it, not as an earlier reader whose day may be spent.
+                write_setting(
+                    db,
+                    account_guard::BRAVE_READER,
+                    &json!(stored_job.account_username),
+                )?;
             }
             // The lane's reads pace and hold their own accounts, never Brave's.
             if changed > 0
@@ -2265,8 +2273,8 @@ fn select_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJo
     if now < ready_at {
         return Ok(None);
     }
-    // Guarded like any reader: the account Brave last read as, until a read shows
-    // another.
+    // Guarded like any reader: the account Brave last read or did another job as, until
+    // a read shows another.
     if let Some(reader) = brave_reader(db)?
         && account_guard::gate(db, &reader, now)? != Gate::Open
     {
@@ -2275,7 +2283,7 @@ fn select_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJo
     Ok(Some(job))
 }
 
-/// The account Brave last read a Following list as.
+/// The account Brave last read a Following list or finished another job as.
 fn brave_reader(db: &Connection) -> BrowserResult<Option<String>> {
     Ok(stored_setting(db, account_guard::BRAVE_READER)?
         .as_str()
