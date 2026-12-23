@@ -71,7 +71,10 @@ export function ThemeToggle() {
       aria-pressed={isDarkMode}
       onClick={handleThemeChange}
     >
-      {isDarkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      {/* The theme class on <html> picks the icon, not state: the server cannot know the
+          visitor's theme, so its HTML would show the moon in dark mode until the page woke up. */}
+      <Sun aria-hidden="true" className="hidden dark:block" />
+      <Moon aria-hidden="true" className="dark:hidden" />
     </Button>
   );
 }
