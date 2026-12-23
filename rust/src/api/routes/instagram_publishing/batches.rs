@@ -120,6 +120,11 @@ impl BatchRow {
         is_editable(&self.status)
     }
 
+    /// Whether the batch still gets its outro: not once it has posted.
+    fn lists_other_events(&self) -> bool {
+        self.editable() || self.status == STATUS_PUBLISHING
+    }
+
     /// The stored sticker choices (`dict[str, list[str]]`).
     fn stored_stickers(&self) -> Result<IndexMap<String, Vec<String>>, ApiError> {
         serde_json::from_value(self.sticker_selections.clone()).map_err(|error| {
@@ -441,30 +446,25 @@ pub(crate) async fn recent_event_ids_at(
     Ok(ids.into_iter().collect())
 }
 
-/// `_summarize_recent_events`: the cover's event count (the window's new
-/// events), and for a batch not yet posted the window's upcoming events
-/// without a slide (the outro).
-async fn summarize_recent(
+/// `_summarize_recent_events`: the window's events without a slide that the
+/// outro lists. A posted batch gives the ones still to come when it was posted.
+async fn events_without_a_slide(
     db: &PgPool,
     row: &BatchRow,
     items: &[ItemRow],
-) -> Result<(i64, Vec<Event>), ApiError> {
-    let recent = recent_event_ids(db, row).await?;
+) -> Result<Vec<Event>, ApiError> {
     let carousel: HashSet<i64> = items.iter().filter_map(ItemRow::event_id).collect();
-    // The cover's big number counts the whole window, every new event since the
-    // school's last post, as the caption's "New events added since" line does
-    // (Tony, 2026-12-12: "since our posts now cover events since the last post
-    // date, it should reflect that"; until then it counted the last 24 hours).
-    let new_event_count = recent.len().max(carousel.len()) as i64;
-    if !(is_editable(&row.status) || row.status == STATUS_PUBLISHING) {
-        return Ok((new_event_count, Vec::new()));
-    }
-    let now = Utc::now();
-    let excluded = excluded_club_handles(db).await?;
+    let recent = recent_event_ids(db, row).await?;
     let mut others: Vec<i64> = recent.difference(&carousel).copied().collect();
     others.sort_unstable();
-    let others = slide_events(db, &others).await?;
-    Ok((new_event_count, outro_events(others, &excluded, now)))
+    let (excluded, others) =
+        tokio::try_join!(excluded_club_handles(db), slide_events(db, &others))?;
+    let at = if row.lists_other_events() {
+        Utc::now()
+    } else {
+        row.published_at.unwrap_or(row.window_end)
+    };
+    Ok(outro_events(others, &excluded, at))
 }
 
 /// The outro's events: still upcoming or ongoing, not from a club that
@@ -539,9 +539,19 @@ fn draft_stickers(
 async fn hydrate(db: &PgPool, row: BatchRow) -> Result<Batch, ApiError> {
     let items = load_items(db, &[row.id]).await?;
     let ids: Vec<i64> = items.iter().filter_map(ItemRow::event_id).collect();
-    let (events, (new_event_count, other_events)) =
-        tokio::try_join!(slide_events(db, &ids), summarize_recent(db, &row, &items))?;
+    let (events, mut other_events) = tokio::try_join!(
+        slide_events(db, &ids),
+        events_without_a_slide(db, &row, &items)
+    )?;
     let items = visible_items(&row, items, &events, Utc::now());
+    // The cover's big number is what the post shows, its slides and the
+    // outro's list, over the whole window since the school's last post (Tony,
+    // 2026-12-12). Events already over are not in it (Tony, 2026-12-23: a
+    // Guelph cover promised 40 new events and 15 were still to come).
+    let new_event_count = (items.len() + other_events.len()) as i64;
+    if !row.lists_other_events() {
+        other_events.clear();
+    }
     let mut sticker_selections = row.stored_stickers()?;
     let mut row = row;
     if row.editable() {
