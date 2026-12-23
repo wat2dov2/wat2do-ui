@@ -125,6 +125,7 @@ const nextConfig: NextConfig = {
       event_without_end_visibility_minutes: eventDiscovery.event_without_end_visibility_minutes,
       initial_render_count: eventDiscovery.initial_render_count,
       server_feed_page_size: eventDiscovery.server_feed_page_size,
+      campus_events_per_day: eventDiscovery.campus_events_per_day,
       highlights: eventDiscovery.highlights,
       views: eventDiscovery.views,
     }),

@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "सभी फ़िल्टर साफ़ करें",
     "seePastEvents": "पिछले इवेंट देखें",
+    "moreOnCampus": "कैंपस में {{number}} और",
+    "showFewer": "कम दिखाएँ",
     "dateSections": {
       "today": "आज",
       "tomorrow": "कल",

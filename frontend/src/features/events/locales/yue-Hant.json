@@ -65,6 +65,8 @@
     },
     "clearAllFilters": "清除所有篩選條件",
     "seePastEvents": "睇過去的活動",
+    "moreOnCampus": "校園內仲有 {{number}} 個",
+    "showFewer": "顯示較少",
     "dateSections": {
       "today": "今日",
       "tomorrow": "明日",

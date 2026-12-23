@@ -70,6 +70,8 @@
     },
     "clearAllFilters": "مسح جميع الفلاتر",
     "seePastEvents": "عرض الفعاليات السابقة",
+    "moreOnCampus": "{{number}} أخرى في الحرم الجامعي",
+    "showFewer": "عرض أقل",
     "dateSections": {
       "today": "اليوم",
       "tomorrow": "غدًا",

@@ -68,6 +68,8 @@
     },
     "clearAllFilters": "Wyczyść wszystkie filtry",
     "seePastEvents": "Zobacz minione wydarzenia",
+    "moreOnCampus": "Jeszcze {{number}} na kampusie",
+    "showFewer": "Pokaż mniej",
     "dateSections": {
       "today": "Dziś",
       "tomorrow": "Jutro",

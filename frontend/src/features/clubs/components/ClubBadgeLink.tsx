@@ -28,22 +28,6 @@ function CampusAvatar() {
   return <AvatarStack size="sm" decorative avatars={[{ src: null }]} fallback={<Landmark aria-hidden="true" className="size-3 text-muted-foreground" />} />;
 }
 
-/**
- * The plain tag an event the campus runs shows where its club's badge would be
- * (Tony, 2026-12-12), for a reader trying campus events out (`useIsCampusClub`).
- */
-export function CampusTag() {
-  const { t } = useTranslation();
-  return (
-    <Badge asChild variant="plain" size="inline" className={`${CLUB_BADGE_CLASS} text-muted-foreground`}>
-      <span data-slot="club-badge" data-organizer-kind="campus">
-        <CampusAvatar />
-        <span className="truncate">{t("clubs.campus")}</span>
-      </span>
-    </Badge>
-  );
-}
-
 /** The host badge before its event loads: the logo and a name-length line. */
 export function ClubBadgeSkeleton() {
   return (
@@ -68,8 +52,8 @@ interface ClubBadgeLinkProps {
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
   /**
-   * The campus runs the club (`useIsCampusClub`): the campus's picture stands
-   * for its logo and "Campus office" follows its name.
+   * The campus runs the event (`useEventHosts`): a building stands for the
+   * host's logo, and its real name follows as a club's would (Tony, 2026-12-23).
    */
   campusOffice?: boolean;
   disabled?: boolean;
@@ -104,7 +88,6 @@ export function ClubBadgeLink({
     {campusOffice ? <CampusAvatar /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
-    {campusOffice ? <span className="shrink-0 font-normal text-muted-foreground">· {t("clubs.campusOffice")}</span> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}
   </>;
 

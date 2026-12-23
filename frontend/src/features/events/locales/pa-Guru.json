@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "ਸਾਰੇ ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ",
     "seePastEvents": "ਪਿਛਲੇ ਇਵੈਂਟ ਵੇਖੋ",
+    "moreOnCampus": "ਕੈਂਪਸ ਵਿੱਚ {{number}} ਹੋਰ",
+    "showFewer": "ਘੱਟ ਵੇਖੋ",
     "dateSections": {
       "today": "ਅੱਜ",
       "tomorrow": "ਕੱਲ੍ਹ",

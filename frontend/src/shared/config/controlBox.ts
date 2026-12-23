@@ -37,6 +37,7 @@ export const controlBox = {
     ),
     initialRenderCount: eventDiscovery.initial_render_count,
     serverFeedPageSize: eventDiscovery.server_feed_page_size,
+    campusEventsPerDay: eventDiscovery.campus_events_per_day,
     highlights: {
       featuredCount: eventDiscovery.highlights.featured_count,
       featuredWindowMs: hoursToMilliseconds(eventDiscovery.highlights.featured_window_days * 24),

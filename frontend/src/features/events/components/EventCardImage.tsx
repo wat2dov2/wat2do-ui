@@ -10,8 +10,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import { CampusTag, ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
-import { useIsCampusClub } from "@/features/clubs/hooks/useCampusClubs";
+import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
+import { useEventHosts } from "@/features/clubs/hooks/useCampusClubs";
 import { useCurrentTime, useGoingEvents } from "@/features/events/hooks/useGoingEvents";
 import {
   formatStartsIn,
@@ -64,7 +64,7 @@ export function EventCardImage({
   const canExpandImage = variant === "detail" && imageSrc && !event.source_video_url && !isProfileFallback;
   const eagerImage = variant === "detail" || priority;
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
-  const campusEvent = useIsCampusClub(event.club_id, event.school);
+  const { hosts, campusEvent } = useEventHosts(event);
 
   // Null on the server and while hydrating: cached HTML must never carry a stale
   // countdown, so it appears after mount and ticks with the clock from then on.
@@ -174,20 +174,21 @@ export function EventCardImage({
           </BadgeMask>
         )}
 
-        {event.club && !(variant === "detail" && event.source_video_url) && (
+        {hosts.club && !(variant === "detail" && event.source_video_url) && (
           <BadgeMask variant="bottom-left" cutout containerRef={registerCorner("bottom-left")}>
-            {campusEvent ? <CampusTag /> : <ClubBadgeLink
-              clubId={event.club_id}
-              clubName={event.club}
-              clubLogoUrl={event.club_logo_url}
-              cohosts={event.cohosts}
-              verified={event.verified}
+            <ClubBadgeLink
+              clubId={hosts.club_id}
+              clubName={hosts.club}
+              clubLogoUrl={hosts.club_logo_url}
+              cohosts={hosts.cohosts}
+              verified={hosts.verified}
+              campusOffice={campusEvent}
               disabled={!interactive}
               logoLoading={eagerImage ? "eager" : "lazy"}
               onNavigate={onClubNavigate}
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
-            />}
+            />
           </BadgeMask>
         )}
       </div>

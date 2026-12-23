@@ -200,6 +200,9 @@ class EventDiscoveryControl(_ControlModel):
     event_without_end_visibility_minutes: int = Field(gt=0)
     initial_render_count: int = Field(gt=0, le=100)
     server_feed_page_size: int = Field(gt=0, le=100)
+    # The events list shows this many of a day's campus events (events the campus
+    # runs, not a club) and folds the rest under one row, so clubs stay in view.
+    campus_events_per_day: int = Field(ge=1, le=20)
     highlights: EventHighlightsControl
     campus_seasons: CampusSeasonsControl
     views: EventViewsControl

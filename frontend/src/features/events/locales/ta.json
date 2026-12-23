@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "அனைத்து வடிகட்டிகளையும் நீக்கவும்",
     "seePastEvents": "கடந்த நிகழ்வுகளைப் பார்",
+    "moreOnCampus": "வளாகத்தில் மேலும் {{number}}",
+    "showFewer": "குறைவாகக் காட்டு",
     "dateSections": {
       "today": "இன்று",
       "tomorrow": "நாளை",

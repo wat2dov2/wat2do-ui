@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
-import { buildEventHighlights, withoutCampusFeatured } from "../src/features/events/lib/eventHighlights";
+import { buildEventHighlights, withoutCampusEvents } from "../src/features/events/lib/eventHighlights";
 import { controlBox } from "../src/shared/config/controlBox";
 import { isNetworkingEvent } from "../src/shared/utils/event";
 
@@ -174,15 +174,27 @@ test("the highlights are plain data, so the server can hand them to the page", (
   expect(JSON.parse(JSON.stringify(highlights))).toEqual(highlights);
 });
 
-test("a reader trying campus events out gets the featured row without the campus's events, and everyone else gets it as cut", () => {
-  const highlights = buildEventHighlights([
+test("a reader trying campus events out gets featured and new rows of club events alone, and everyone else gets every event", () => {
+  const events = [
     event(1, 3, { featured: true }),
     event(2, 4, { featured: true, sports_game: true }),
     event(3, 5, { featured: true }),
-  ], NOW_MS);
-  expect(highlights.featured.map(item => item.id)).toEqual([1, 2, 3]);
-  expect(withoutCampusFeatured(highlights, null)).toBe(highlights);
-  const preview = withoutCampusFeatured(highlights, new Set([2]));
-  expect(preview.featured.map(item => item.id)).toEqual([1, 3]);
-  expect(preview.fresh).toBe(highlights.fresh);
+    event(4, 6, { source_image_url: null }),
+    event(5, 7, { source_image_url: null }),
+  ];
+  const campus = new Set([2, 5]);
+  const ids = (highlights: ReturnType<typeof buildEventHighlights>) => [highlights.featured, highlights.fresh].map(row => row.map(item => item.id));
+  const everyone = buildEventHighlights(events, NOW_MS);
+  expect(ids(everyone)).toEqual([[1, 2, 3], [5, 4]]);
+  expect(ids(buildEventHighlights(events, NOW_MS, campus))).toEqual([[1, 3], [4]]);
+  // The server's cut knows no reader, so the same events leave it in the browser.
+  expect(ids(withoutCampusEvents(everyone, campus))).toEqual([[1, 3], [4]]);
+  expect(withoutCampusEvents(everyone, null)).toBe(everyone);
+});
+
+test("a day of new campus events never empties the new row", () => {
+  const added = (id: number, hoursAgo: number) => event(id, id, { source_image_url: null, added_at: new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString() });
+  const campus = Array.from({ length: rowCardCount + 3 }, (_, index) => added(100 + index, 1));
+  const fresh = buildEventHighlights([...campus, added(1, 30), added(2, 40)], NOW_MS, new Set(campus.map(item => item.club_id!))).fresh;
+  expect(fresh.map(item => item.id)).toEqual([1, 2]);
 });

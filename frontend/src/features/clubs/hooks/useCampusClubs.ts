@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { campusClubsQueryOptions } from "@/features/clubs/api/clubs.api";
-import { isCampusClub } from "@/features/clubs/lib/campusClubs";
+import { clubsFirst, isCampusClub, isCampusEvent, type EventHostBadge } from "@/features/clubs/lib/campusClubs";
 import { resolveSchool } from "@/shared/constants/schools";
 
 const NO_CLUBS: ReadonlySet<number> = new Set();
@@ -26,4 +26,10 @@ export function useCampusClubIds(school: string | null | undefined): ReadonlySet
 export function useIsCampusClub(clubId: number | null | undefined, school: string | null | undefined): boolean {
   const campusClubIds = useCampusClubIds(school);
   return isCampusClub(clubId, campusClubIds);
+}
+
+/** Who `event`'s badge names, and whether the event is the campus's own, as the reader may see it. */
+export function useEventHosts(event: EventHostBadge & { school?: string | null }): { hosts: EventHostBadge; campusEvent: boolean } {
+  const campusClubIds = useCampusClubIds(event.school);
+  return { hosts: clubsFirst(event, campusClubIds), campusEvent: isCampusEvent(event, campusClubIds) };
 }

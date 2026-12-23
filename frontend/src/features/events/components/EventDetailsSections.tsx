@@ -42,7 +42,7 @@ import { cn } from "@/shared/lib/utils";
 import { PosterTitleArt } from "@/features/events/components/PosterTitleArt";
 import { eventTitleSvg } from "@/features/events/lib/titleSvg";
 import { EventLocationMap } from "@/features/events/components/EventLocationMap";
-import { ClubBadgeLink, useIsCampusClub } from "@/features/clubs";
+import { ClubBadgeLink, useEventHosts } from "@/features/clubs";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { GoingOccurrencePickerContent } from "@/features/events/components/GoingOccurrencePickerContent";
@@ -911,7 +911,7 @@ export function EventDetailsBody({
   const { getSchoolTimezone } = useSchoolDirectory();
   const titleSvg = eventTitleSvg(event);
   const layout = EVENT_DETAILS_LAYOUT[layoutName];
-  const campusOffice = useIsCampusClub(event.club_id, event.school);
+  const { hosts, campusEvent } = useEventHosts(event);
   return (
     <div className={layout.grid}>
       <div
@@ -954,7 +954,8 @@ export function EventDetailsBody({
         <Stack gap={6} className="order-4" data-skeleton-key="event-about">
           <EventAboutSection event={event} isFetchingDetails={isFetchingDetails} />
 
-          <EventSourceSection event={event} />
+          {/* A campus event names its host, never where Wat2Do found it (Tony, 2026-12-23). */}
+          {campusEvent ? null : <EventSourceSection event={event} />}
 
           <EventMapSection event={event} school={school} />
         </Stack>
@@ -963,12 +964,12 @@ export function EventDetailsBody({
       <Stack gap={6} className={layout.sidebar} data-skeleton-key="event-host">
         <Section variant="divided" title={t("events.hostedBy")} data-slot="event-host">
             <ClubBadgeLink
-              clubId={event.club_id}
-              clubName={event.club}
-              clubLogoUrl={event.club_logo_url}
-              cohosts={event.cohosts}
-              verified={event.verified}
-              campusOffice={campusOffice}
+              clubId={hosts.club_id}
+              clubName={hosts.club}
+              clubLogoUrl={hosts.club_logo_url}
+              cohosts={hosts.cohosts}
+              verified={hosts.verified}
+              campusOffice={campusEvent}
               onNavigate={onClubNavigate}
             />
         </Section>

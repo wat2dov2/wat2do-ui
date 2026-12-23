@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "Linisin ang lahat ng mga filter",
     "seePastEvents": "Tingnan ang mga nakaraang kaganapan",
+    "moreOnCampus": "{{number}} pa sa campus",
+    "showFewer": "Ipakita ang mas kaunti",
     "dateSections": {
       "today": "Ngayon",
       "tomorrow": "Bukas",

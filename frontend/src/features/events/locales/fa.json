@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "پاک کردن همه فیلترها",
     "seePastEvents": "دیدن رویدادهای گذشته",
+    "moreOnCampus": "{{number}} مورد دیگر در پردیس",
+    "showFewer": "نمایش کمتر",
     "dateSections": {
       "today": "امروز",
       "tomorrow": "فردا",
