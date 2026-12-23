@@ -115,10 +115,11 @@ fn slide_ids(batch: &batches::Batch) -> Vec<i32> {
         .collect()
 }
 
-/// The cover's big number counts every event added since the school's last
-/// post, the batch's whole window, not only its last day (Tony, 2026-12-12).
+/// The cover's big number counts the events added since the school's last
+/// post, the batch's whole window and not only its last day (Tony,
+/// 2026-12-12), that were not over when it posted (Tony, 2026-12-23).
 #[tokio::test]
-async fn the_cover_counts_every_event_added_since_the_last_post() {
+async fn the_cover_counts_the_events_to_come_added_since_the_last_post() {
     let Some(db) = database() else { return };
     let school = uwaterloo(&db).await;
     // A three-day window in a past no other test writes to.
@@ -143,6 +144,22 @@ async fn the_cover_counts_every_event_added_since_the_last_post() {
             .await
             .unwrap();
     }
+    let over = event(&db, school, "Over Before The Post", 5).await;
+    sqlx::query("UPDATE public.events SET added_at = $1 WHERE id = $2")
+        .bind(start + chrono::Duration::hours(1))
+        .bind(over as i32)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE public.event_dates SET dtstart_utc = $1, dtend_utc = $1 + interval '2 hours' \
+         WHERE event_id = $2",
+    )
+    .bind(start + chrono::Duration::hours(5))
+    .bind(over as i32)
+    .execute(&db)
+    .await
+    .unwrap();
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO public.instagram_publish_batches \
              (account_key, school_id, local_date, window_start, window_end, status) \
@@ -156,7 +173,8 @@ async fn the_cover_counts_every_event_added_since_the_last_post() {
     .await
     .unwrap();
     let batch = batches::get_batch(&db, id).await.unwrap();
-    // Both events of the window, the first day's included; not the one after it.
+    // Both events of the window still to come, the first day's included; not
+    // the one over by then, nor the one added after it.
     assert_eq!(batch.new_event_count, 2);
 }
 
@@ -187,7 +205,11 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         crate::api::routes::instagram_publishing::captions::FOLLOW_LINE_EN
     )));
     assert!(draft.row.caption.contains("uwaterloo.wat2do.io"));
-    assert!(draft.new_event_count >= 4);
+    // The three slides shown, and whatever else the window's outro lists.
+    assert_eq!(
+        draft.new_event_count,
+        (draft.items.len() + draft.other_events.len()) as i64
+    );
     let json = serde_json::to_value(&draft).unwrap();
     assert_eq!(json["items"][0]["event"]["title"], "Mahjong Night");
 
