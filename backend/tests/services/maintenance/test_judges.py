@@ -432,6 +432,14 @@ def test_a_silent_recorder_or_android_user_is_red():
     assert _recorder(user_hours={"0": 0.1, "10": 1.5, "11": 3.0}).status == "red"
 
 
+def test_a_quiet_android_user_the_agent_checked_waits_as_yellow():
+    quiet = {"0": 0.1, "10": 1.5, "11": 15.0, "12": 0.5}
+    check = _recorder(user_hours=quiet, waiting={"android user 11": "clean, quiet day"})
+    assert check.status == "yellow"
+    assert "Android user 11 recorded nothing for 15.0 h, waiting: clean, quiet day" in check.summary
+    assert _recorder(user_hours=quiet, waiting={"android user 12": "x"}).status == "red"
+
+
 def test_a_recorder_silent_only_through_the_night_is_green():
     assert _recorder(last_any_minutes=280, awake_silence_minutes=10).status == "green"
 

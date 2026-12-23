@@ -694,6 +694,11 @@ def recorder(context: Context) -> dict[str, Any]:
         if last_digest is None
         else (context.now - last_digest).total_seconds() / 3600,
         "dispatch_waiting": len(dispatch.get("waiting") or []),
+        "waiting": {
+            key: reason
+            for key, reason in account_waits(context).items()
+            if key.startswith("android user ")
+        },
     }
 
 
@@ -702,7 +707,8 @@ def recorder(context: Context) -> dict[str, Any]:
 # lists them as waiting (yellow) instead of starting the agent again and again. A key
 # "<school> @<handle>" does the same for a claimed club the follows check lists,
 # "<school> carousel" for a failed carousel the carousels check lists, and
-# "<school> carousel <date>" for a posted carousel no longer on Instagram.
+# "<school> carousel <date>" for a posted carousel no longer on Instagram, and
+# "android user <u>" for an Android user the recorder check finds quiet but clean.
 ACCOUNT_WAITS = STATE / "maintenance/account_waits.json"
 
 

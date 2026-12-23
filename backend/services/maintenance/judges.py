@@ -275,13 +275,18 @@ def recorder(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         red.append(
             "nothing recorded ever" if last is None else f"nothing recorded for {last:.0f} min"
         )
+    waiting = reading.get("waiting") or {}
     for user in reading["expected_users"]:
         hours = reading["user_hours"].get(str(user))
         if hours is None or hours > control.recorder_user_silence_hours:
-            red.append(
-                f"Android user {user} recorded nothing"
-                + ("" if hours is None else f" for {hours:.1f} h")
+            silence = f"Android user {user} recorded nothing" + (
+                "" if hours is None else f" for {hours:.1f} h"
             )
+            reason = waiting.get(f"android user {user}")
+            if reason:
+                yellow.append(f"{silence}, waiting: {reason}")
+            else:
+                red.append(silence)
     digest = reading["digest_hours"]
     if digest is None or digest > control.digest_silence_hours:
         red.append(
