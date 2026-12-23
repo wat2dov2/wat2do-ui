@@ -391,8 +391,8 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
     assert_eq!(first.packet_summary()["title"], "Sooner");
 
     // Every registered school gets a packet; this one has no draft today. Its
-    // last carousel's window ended 29 days ago, so the earlier event is new
-    // to it.
+    // last carousel's window ended 29 days ago, so the events added 10 days ago
+    // are new to it.
     let packets = drafts::list_draft_candidates(&db, now).await.unwrap();
     let packet = packets
         .iter()
@@ -418,7 +418,16 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
     );
     assert_eq!(
         open.events.iter().map(|event| event.id).collect::<Vec<_>>(),
-        [sooner, later, requested, earlier, mixed, new_poster]
+        [
+            sooner,
+            later,
+            requested,
+            earlier,
+            mixed,
+            new_poster,
+            within_reach,
+            under_way
+        ]
     );
 }
 
