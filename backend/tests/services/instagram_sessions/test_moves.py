@@ -1126,6 +1126,20 @@ def test_a_carousel_with_no_post_to_share_records_its_story_done(carousel):
     ]
 
 
+def test_nothing_to_share_is_recorded_without_starting(carousel, monkeypatch):
+    """brocku 2026-12-23: with no post to share there is no first share to mark, yet the
+    record was refused for want of --started. A carousel with a post still needs it."""
+    with pytest.raises(moves.MoveError, match="--started"):
+        _record(["stories", "--shared", "0", "--of", "0"])
+    assert carousel.stories == []
+    monkeypatch.setattr(moves.stories, "original_posts", lambda batch_id: [])
+    _record(["stories", "--shared", "0", "--of", "0"])
+    assert carousel.stories == [("b1", "posted", None)]
+    carousel.story = None
+    with pytest.raises(moves.MoveError, match="--started"):
+        _record(["stories", "--shared", "0", "--of", "0"])
+
+
 def test_sticker_puts_the_schools_featured_sticker_in_the_gallery(monkeypatch):
     put = []
     device = SimpleNamespace(put_photo=lambda user, path: put.append((user, path.name)) or "x.png")
