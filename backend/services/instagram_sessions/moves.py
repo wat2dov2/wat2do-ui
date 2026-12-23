@@ -465,6 +465,11 @@ def _record_stories(args: argparse.Namespace) -> dict[str, Any]:
     if args.shared is None or args.of is None:
         raise MoveError("Give --started before the first share, or --shared N --of M after")
     batch = _story_started_carousel()
+    if batch is None and args.of == 0:
+        # With no post to share there is no first share to mark (brocku, 2026-12-23).
+        waiting = _story_carousel()
+        if waiting is not None and not stories.original_posts(waiting["id"]):
+            batch = waiting
     if batch is None:
         raise MoveError("Run `ig record stories --started` before the first share")
     shared = max(0, min(args.shared, args.of))
