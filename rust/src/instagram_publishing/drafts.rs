@@ -499,9 +499,10 @@ async fn published_ids(db: &PgPool, account_key: &str, ids: &[i64]) -> Result<Ha
     Ok(rows.into_iter().collect())
 }
 
-/// `_draft_candidates`: the school's events added in the window, asked for in
-/// our DMs however long ago, or `carried` from an earlier draft, that the
-/// account never posted, that were not read from a video and have no failed
+/// `_draft_candidates`: the school's events added in the window, whose first
+/// date came within `maximum_lead_days` during it, asked for in our DMs
+/// however long ago, or `carried` from an earlier draft, that the account never
+/// posted, that were not read from a video and have no failed
 /// poster check, and that have a postable occurrence with a known place and
 /// start time; soonest first, the newer event first on a tie. Only events the
 /// Sonnet labeler has judged as they are now (`labelled_at` set) count, since
@@ -517,6 +518,13 @@ pub async fn draft_candidates(
     let Some(school_id) = store::school_id(db, account_key).await.map_err(job_error)? else {
         return Ok(Vec::new());
     };
+    let (from, to) = lead_window(window_end);
+    // An event announced more than `maximum_lead_days` ahead was too far off
+    // when it was new, so it is offered once its first date comes within reach
+    // (Tony, 2026-12-23: Guelph's January trip and clubs fair, announced in
+    // early December, were never offered). One already within reach at the
+    // last carousel had its turn and never comes back.
+    let (_, already_in_reach) = lead_window(window_start);
     // A club that asked to stay out of carousels, an event judged not
     // promotable or not yet labelled, one read from a video and one whose poster shows no event
     // details never reach Claude's picks.
@@ -525,7 +533,11 @@ pub async fn draft_candidates(
          WHERE e.school_id = $1 AND e.cancelled = false AND {promotable} AND {poster} \
            AND e.labelled_at IS NOT NULL \
            AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL \
-                OR e.id = ANY($4)) \
+                OR e.id = ANY($4) \
+                OR (e.added_at < $2 AND (SELECT min(d.dtstart_utc) FROM public.event_dates d \
+                        WHERE d.event_id = e.id) > $5 \
+                    AND EXISTS (SELECT 1 FROM public.event_dates d \
+                        WHERE d.event_id = e.id AND d.dtstart_utc <= $6))) \
          ORDER BY e.added_at DESC, e.id",
         promotable = store::promotable_event!("e"),
         poster = store::showable_poster!("e"),
@@ -534,6 +546,8 @@ pub async fn draft_candidates(
     .bind(window_start)
     .bind(window_end)
     .bind(carried.iter().map(|id| *id as i32).collect::<Vec<i32>>())
+    .bind(already_in_reach)
+    .bind(to)
     .fetch_all(db)
     .await?;
     if events.is_empty() {
@@ -541,7 +555,6 @@ pub async fn draft_candidates(
     }
     let ids: Vec<i64> = events.iter().map(|event| event.id).collect();
     let published = published_ids(db, account_key, &ids).await?;
-    let (from, to) = lead_window(window_end);
     let ids32: Vec<i32> = ids.iter().map(|id| *id as i32).collect();
     let occurrences: Vec<Occurrence> = sqlx::query_as(
         "SELECT event_id::int8 AS event_id, dtstart_utc, dtend_utc FROM public.event_dates \
