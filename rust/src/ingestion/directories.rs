@@ -27,9 +27,10 @@ use sqlx::PgPool;
 use super::campus::{self, CampusEvent, Host, Organization};
 use super::club_directories;
 use super::engage;
-use super::page_image::{download, fetch_event_poster};
+use super::page_image::{download, event_page, extract_poster};
 use super::robots::Robots;
 use super::state_directory;
+use super::stated_year::is_another_year;
 use crate::claude::{self, Agent, Limited, claude_environment, remove_leftovers};
 use crate::controlbox::INGESTION;
 use crate::prompts;
@@ -287,31 +288,49 @@ pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Val
         }
         return Ok(json!({"source_id": source.id, "skipped": skipped, "items": items}));
     }
-    let prepared = prepare(pool, &source, now).await?;
+    let mut prepared = prepare(pool, &source, now).await?;
     std::fs::create_dir_all(folder)?;
     prepared.write_files(folder)?;
     std::fs::write(folder.join("prompt.md"), &prepared.prompt)?;
     let reported = read_listing(&prepared).await?;
+    let mut robots = std::mem::take(&mut prepared.robots);
     let statuses = prepared.statuses();
     let page = prepared.page();
     let host = listing_host(&source);
+    let timezone = prepared.school.tz();
     let mut items = Vec::new();
     for item in reported.iter().take(INGESTION.directory_items_per_run) {
-        let (_, decision) = decide(item, &statuses, &page, &host);
+        let (url, decision) = decide(item, &statuses, &page, &host);
         let mut shown = item.clone();
         shown.insert("decision".into(), json!(format!("{decision:?}")));
-        if decision == Decision::Campus {
-            match prepared.campus_event(item, &source, now) {
+        match decision {
+            Decision::Campus => match prepared.campus_event(item, &source, now) {
                 Ok(event) => {
-                    let outcome =
-                        campus::outcome(pool, prepared.school.id, &source, &event).await?;
-                    shown.insert("decision".into(), json!(outcome.key()));
-                    shown.insert("event".into(), json!(event));
+                    let (kept, posters) =
+                        campus::read_pages(vec![event], &timezone, &mut robots).await;
+                    let outcome = match kept.first() {
+                        Some(event) => campus::outcome(pool, prepared.school.id, &source, event)
+                            .await?
+                            .key(),
+                        None => "campus_another_year",
+                    };
+                    shown.insert("decision".into(), json!(outcome));
+                    shown.insert("event".into(), json!(kept.first()));
+                    shown.insert("poster".into(), json!(posters.get(&url)));
                 }
                 Err(reason) => {
                     shown.insert("decision".into(), json!(reason));
                 }
+            },
+            Decision::Queue | Decision::Changed => {
+                let page = event_page(&url).await.unwrap_or_default();
+                if let Some(reason) =
+                    wrong_time(item, &url, &page, &timezone, now, prepared.horizon)
+                {
+                    shown.insert("decision".into(), json!(reason));
+                }
             }
+            _ => {}
         }
         items.push(Value::Object(shown));
     }
@@ -731,6 +750,37 @@ fn decide(
     (url, decision)
 }
 
+/// Why an event's reported dates cannot be its own: all of them outside the
+/// window it was looked for in, where a date just past lands when it is moved to
+/// next year, or one in another year than its address or page states. It is not
+/// remembered, so the listing can still correct itself.
+fn wrong_time(
+    item: &Map<String, Value>,
+    url: &str,
+    page: &str,
+    timezone: &Tz,
+    now: DateTime<Utc>,
+    horizon: DateTime<Utc>,
+) -> Option<&'static str> {
+    let days: Vec<_> = item
+        .get("starts")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter_map(|start| start.as_str()?.get(..10)?.parse::<chrono::NaiveDate>().ok())
+        .collect();
+    let day = |time: DateTime<Utc>| time.with_timezone(timezone).date_naive();
+    if !days.is_empty()
+        && !days
+            .iter()
+            .any(|date| (day(now)..=day(horizon)).contains(date))
+    {
+        return Some("outside_window");
+    }
+    days.iter()
+        .any(|date| is_another_year(url, page, *date))
+        .then_some("another_year")
+}
+
 /// The host a source's listing is on.
 fn listing_host(source: &Source) -> String {
     urlsplit(&source.url, "")
@@ -776,15 +826,28 @@ async fn save(
                 }
                 continue;
             }
-            Decision::Changed => {
-                let poster = fetch_event_poster(&url).await;
-                update_ready(pool, &url, &post(&url, item, poster)).await?;
-                "changed"
-            }
-            Decision::Queue => {
-                let poster = fetch_event_poster(&url).await;
-                remember("ready", Some(post(&url, item, poster))).await?;
-                "queued"
+            Decision::Changed | Decision::Queue => {
+                let page = event_page(&url).await.unwrap_or_default();
+                match wrong_time(
+                    item,
+                    &url,
+                    &page,
+                    &prepared.school.tz(),
+                    now,
+                    prepared.horizon,
+                ) {
+                    Some(reason) => reason,
+                    None => {
+                        let post = post(&url, item, extract_poster(&page, &url));
+                        if decision == Decision::Changed {
+                            update_ready(pool, &url, &post).await?;
+                            "changed"
+                        } else {
+                            remember("ready", Some(post)).await?;
+                            "queued"
+                        }
+                    }
+                }
             }
             Decision::AlreadyListed => {
                 remember("done", Some(post(&url, item, None))).await?;
@@ -801,21 +864,32 @@ async fn save(
         return Ok(counts);
     }
     let (events, posts): (Vec<_>, Vec<_>) = campus_events.into_iter().unzip();
-    let posters = campus::posters(&events, &mut prepared.robots).await;
+    let read = events.len();
+    let (events, posters) =
+        campus::read_pages(events, &prepared.school.tz(), &mut prepared.robots).await;
+    if events.len() < read {
+        counts.insert(
+            "campus_another_year".to_owned(),
+            (read - events.len()) as u64,
+        );
+    }
     add(
         &mut counts,
         list_campus_events(pool, &prepared.school, source, &events, &posters).await?,
     );
-    for (event, post) in events.iter().zip(posts) {
-        insert(
-            pool,
-            &event.url,
-            prepared.school.id,
-            source.id,
-            "done",
-            Some(post),
-        )
-        .await?;
+    for post in posts {
+        let url = post["url"].as_str().unwrap_or_default().to_owned();
+        if events.iter().any(|event| event.url == url) {
+            insert(
+                pool,
+                &url,
+                prepared.school.id,
+                source.id,
+                "done",
+                Some(post),
+            )
+            .await?;
+        }
     }
     Ok(counts)
 }
@@ -993,6 +1067,43 @@ mod tests {
                 Decision::Skip,
             ]
         );
+    }
+
+    #[test]
+    fn a_date_just_past_is_never_moved_to_next_year() {
+        let at = |text: &str| text.parse::<DateTime<Utc>>().unwrap();
+        let reason = |url: &str, page: &str, start: &str| {
+            wrong_time(
+                &item(json!({"starts": [start]})),
+                url,
+                page,
+                &Tz::AMERICA_TORONTO,
+                at("2026-12-24T05:00:00Z"),
+                at("2027-01-23T05:00:00Z"),
+            )
+        };
+        let page = "https://clubs.example.edu/events/jam";
+        // "December 20", read on December 24.
+        assert_eq!(reason(page, "", "2027-12-20T19:00"), Some("outside_window"));
+        // "January 9", from last January.
+        let stated = "Friday, January 9, 2026";
+        assert_eq!(
+            reason(page, stated, "2027-01-09T19:00"),
+            Some("another_year")
+        );
+        let dated = "https://clubs.example.edu/calendar/2026-01-09";
+        assert_eq!(reason(dated, "", "2027-01-09T19:00"), Some("another_year"));
+        assert_eq!(reason(page, "January 9", "2027-01-09T19:00"), None);
+        // A position has no dates to be wrong.
+        let position = wrong_time(
+            &item(json!({"title": "Treasurer"})),
+            page,
+            stated,
+            &Tz::AMERICA_TORONTO,
+            at("2026-12-24T05:00:00Z"),
+            at("2027-01-23T05:00:00Z"),
+        );
+        assert_eq!(position, None);
     }
 
     #[test]

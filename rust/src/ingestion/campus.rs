@@ -24,8 +24,9 @@ use sqlx::PgPool;
 use tokio::time::sleep;
 
 use super::directories::{Counts, Source, extension};
-use super::page_image::{download, extract_poster};
+use super::page_image::{download, event_page, extract_poster};
 use super::robots::Robots;
+use super::stated_year::is_another_year;
 use super::varsity;
 use crate::constants::{BUCKET_EVENT_IMAGES, MAX_EVENT_LOCATION_LENGTH};
 use crate::controlbox::INGESTION;
@@ -657,34 +658,43 @@ pub async fn drop_doubles(pool: &PgPool, school_id: i32) -> Result<u64> {
 
 // ── Posters ─────────────────────────────────────────────────────────────────
 
-/// The poster each event's own page advertises, by the page's address. A picture
+/// Read each event's own page: the events left once those it dates in another
+/// year are out, and the poster each page advertises, by its address. A picture
 /// several events share is the site's own, not a poster.
-pub async fn posters(events: &[CampusEvent], robots: &mut Robots) -> HashMap<String, String> {
+pub async fn read_pages(
+    events: Vec<CampusEvent>,
+    timezone: &Tz,
+    robots: &mut Robots,
+) -> (Vec<CampusEvent>, HashMap<String, String>) {
+    let mut kept = Vec::new();
     let mut posters: HashMap<String, String> = HashMap::new();
-    let mut titles: HashMap<String, HashSet<&str>> = HashMap::new();
+    let mut titles: HashMap<String, HashSet<String>> = HashMap::new();
     for event in events {
         let rules = robots.rules(&event.url).await;
-        if !rules.allows(&event.url) {
+        let page = if rules.allows(&event.url) {
+            sleep(pause().max(rules.crawl_delay)).await;
+            event_page(&event.url).await.unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let another_year = event.dates.iter().any(|(start, _)| {
+            let day = start.with_timezone(timezone).date_naive();
+            is_another_year(&event.url, &page, day)
+        });
+        if another_year {
             continue;
         }
-        sleep(pause().max(rules.crawl_delay)).await;
-        let page = download(
-            &event.url,
-            Duration::from_secs_f64(INGESTION.fetch_timeout_seconds),
-            INGESTION.directory_listing_max_bytes,
-        )
-        .await
-        .unwrap_or_default();
-        if let Some(poster) = extract_poster(&String::from_utf8_lossy(&page), &event.url) {
+        if let Some(poster) = extract_poster(&page, &event.url) {
             titles
                 .entry(poster.clone())
                 .or_default()
-                .insert(event.title.as_str());
+                .insert(event.title.clone());
             posters.insert(event.url.clone(), poster);
         }
+        kept.push(event);
     }
     posters.retain(|_, poster| titles[poster].len() == 1);
-    posters
+    (kept, posters)
 }
 
 /// Our own copy of a poster, standing: event cards are 3:4.

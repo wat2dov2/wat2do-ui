@@ -142,14 +142,14 @@ where
     bail!("too many redirects")
 }
 
-/// The absolute https poster URL a scraped event page advertises, or None.
-pub async fn fetch_event_poster(url: &str) -> Option<String> {
+/// An event's own page, or None when it cannot be read.
+pub async fn event_page(url: &str) -> Option<String> {
     let lower = url.to_lowercase();
     if !(lower.starts_with("http://") || lower.starts_with("https://")) {
         return None;
     }
     let page = download(url, FETCH_TIMEOUT, MAX_PAGE_BYTES).await.ok()?;
-    extract_poster(&String::from_utf8_lossy(&page), url)
+    Some(String::from_utf8_lossy(&page).into_owned())
 }
 
 /// og:image, then twitter:image, then a JSON-LD image, resolved against

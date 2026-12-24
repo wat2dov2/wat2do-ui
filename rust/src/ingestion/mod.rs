@@ -22,6 +22,7 @@ pub mod processor;
 pub mod prompt;
 mod robots;
 pub mod schedule;
+mod stated_year;
 pub mod stop;
 mod title_svg_rendering;
 pub mod title_svgs;
