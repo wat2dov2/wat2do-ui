@@ -5,11 +5,7 @@
 -- publish time, and this column holds the image URL that was handed to Meta. It
 -- is null for a carousel posted without one.
 
-begin;
-
 alter table public.instagram_publish_batches
   add column if not exists published_positions_url text;
 
 notify pgrst, 'reload schema';
-
-commit;
