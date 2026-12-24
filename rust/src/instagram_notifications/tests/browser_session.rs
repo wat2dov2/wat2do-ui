@@ -636,6 +636,27 @@ fn test_account_switch_control_sources_parse() {
     }
 }
 
+/// Instagram drew More as a link until 2026-12-24, then as a button: every account switch
+/// stopped at "missing" that day.
+#[test]
+fn test_more_opens_whether_instagram_draws_it_as_a_link_or_a_button() {
+    setup();
+    let icon = "<span><svg aria-label='Settings'></svg></span>";
+    for more in [
+        format!("<a id='more' role='link'>{icon}</a>"),
+        format!("<div id='more' role='button' aria-label='More' aria-haspopup='menu'>{icon}</div>"),
+    ] {
+        let html = format!("<nav><a id='home' role='link' href='/'></a>{more}</nav>");
+        let Some(result) = evaluate_on_page(&html, scripts::OPEN_MORE) else {
+            return;
+        };
+        assert_eq!(result, json!({"status": "clicked", "clicks": ["more"]}));
+    }
+    if let Some(result) = evaluate_on_page("<nav></nav>", scripts::OPEN_MORE) {
+        assert_eq!(result, json!({"status": "missing", "clicks": []}));
+    }
+}
+
 #[test]
 fn test_viewed_profile_avatar_is_unreadable_until_own_navigation_profile_loads() {
     setup();
