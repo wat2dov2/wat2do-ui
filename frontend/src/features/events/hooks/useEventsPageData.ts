@@ -9,6 +9,7 @@ import {
   isSameFilterState,
   resolveStartFromMs,
 } from "@/features/search/api/filterService";
+import { useCampusCalendarEvents } from "@/features/events/hooks/useCampusCalendarEvents";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import {
   useCurrentTime,
@@ -115,9 +116,15 @@ export function useEventsPageData({
     enabled: readsPast,
   });
   const pastEvents = readsPast ? pastQuery.data : undefined;
+  // Department calendar events join the list alone, once the feed is complete: the "new" line,
+  // the highlights and the counts beside them are cut from the feed.
+  const calendarEvents = useCampusCalendarEvents(schoolFilter);
   const listedEvents = useMemo(
-    () => pastEvents ? getUniqueEvents([...events, ...pastEvents]) : events,
-    [events, pastEvents],
+    () => {
+      const listed = feed && calendarEvents.length > 0 ? [...events, ...calendarEvents] : events;
+      return pastEvents ? getUniqueEvents([...listed, ...pastEvents]) : listed;
+    },
+    [events, feed, calendarEvents, pastEvents],
   );
   // The snapshot's events still on at the list's time, whatever the start filter
   // reaches: the "new" line, the highlights and their map only ever show these.

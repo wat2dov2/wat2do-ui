@@ -236,6 +236,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/events/campus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Campus Calendar Events
+         * @description The events still to come on the school's department calendars, for the accounts trying campus events out; 404 for every other account.
+         */
+        get: operations["list_campus_calendar_events_events_campus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/events/stats": {
         parameters: {
             query?: never;
@@ -2585,6 +2605,34 @@ export interface components {
             token: string;
             /** Feed Url */
             feed_url: string;
+        };
+        /** @description A school's department calendar events still to come. */
+        CampusCalendar: {
+            events: components["schemas"]["CampusCalendarEvent"][];
+        };
+        /** @description One date of a department calendar's event. */
+        CampusCalendarDate: {
+            /** Format: date-time */
+            dtstart_utc: string;
+            /** Format: date-time */
+            dtend_utc: string | null;
+        };
+        /** @description An event of a department's calendar. Where it was found is never told. */
+        CampusCalendarEvent: {
+            /**
+             * Format: int32
+             * @description Its own numbering: not the id of an event `/events/{event_id}` serves.
+             */
+            id: number;
+            title: string;
+            /** @description The office that runs it. */
+            host: string;
+            description: string | null;
+            location: string;
+            category: string;
+            occurrences: components["schemas"]["CampusCalendarDate"][];
+            /** Format: date-time */
+            added_at: string;
         };
         /** @description The clubs a school's campus runs. */
         CampusClubs: {
@@ -6058,6 +6106,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedResponse_EventSummaryResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_campus_calendar_events_events_campus_get: {
+        parameters: {
+            query: {
+                school: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampusCalendar"];
                 };
             };
             /** @description Validation Error */

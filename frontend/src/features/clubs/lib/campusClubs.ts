@@ -1,7 +1,7 @@
 import type { Event } from "@/shared/types";
 
-/** Who hosts an event: the club that lists it, and the clubs that run it with it. */
-export type EventHosts = Pick<Event, "club_id" | "cohosts">;
+/** Who hosts an event: the club that lists it and the clubs that run it with it, or the office whose calendar has it. */
+export type EventHosts = Pick<Event, "club_id" | "cohosts" | "campus_calendar">;
 
 /**
  * Whether the campus runs club `clubId`, as `campusClubIds` (the school's
@@ -13,11 +13,12 @@ export function isCampusClub(clubId: number | null | undefined, campusClubIds: R
 }
 
 /**
- * Whether `event` is the campus's own: the campus runs its host and no club
- * runs it too. An event a club and the campus run together is the club's
+ * Whether `event` is the campus's own: an office's calendar has it, or the
+ * campus runs its host and no club runs it too. An event a club and the campus run together is the club's
  * (Tony, 2026-12-23).
  */
 export function isCampusEvent(event: EventHosts, campusClubIds: ReadonlySet<number> | null): boolean {
+  if (event.campus_calendar) return campusClubIds !== null;
   return isCampusClub(event.club_id, campusClubIds) && (event.cohosts ?? []).every(club => isCampusClub(club.id, campusClubIds));
 }
 

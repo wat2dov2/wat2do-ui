@@ -568,6 +568,50 @@
         }
       }
     },
+    "/events/campus": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "List Campus Calendar Events",
+        "description": "The events still to come on the school's department calendars, for the accounts trying campus events out; 404 for every other account.",
+        "operationId": "list_campus_calendar_events_events_campus_get",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusCalendar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/stats": {
       "get": {
         "tags": [
@@ -9179,6 +9223,92 @@
         ],
         "title": "CalendarTokenResponse",
         "description": "Returned by GET /calendar/token and POST /calendar/token/regenerate."
+      },
+      "CampusCalendar": {
+        "type": "object",
+        "description": "A school's department calendar events still to come.",
+        "required": [
+          "events"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampusCalendarEvent"
+            }
+          }
+        }
+      },
+      "CampusCalendarDate": {
+        "type": "object",
+        "description": "One date of a department calendar's event.",
+        "required": [
+          "dtstart_utc",
+          "dtend_utc"
+        ],
+        "properties": {
+          "dtstart_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dtend_utc": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "CampusCalendarEvent": {
+        "type": "object",
+        "description": "An event of a department's calendar. Where it was found is never told.",
+        "required": [
+          "id",
+          "title",
+          "host",
+          "description",
+          "location",
+          "category",
+          "occurrences",
+          "added_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Its own numbering: not the id of an event `/events/{event_id}` serves."
+          },
+          "title": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string",
+            "description": "The office that runs it."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampusCalendarDate"
+            }
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "CampusClubs": {
         "type": "object",

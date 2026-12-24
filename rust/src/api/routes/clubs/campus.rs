@@ -23,7 +23,7 @@ use crate::schools::normalize_slug;
 
 /// What the route answers an account that is not trying campus events out:
 /// the same as a path the API does not serve.
-const NOT_SERVED: &str = "Not Found";
+pub const NOT_SERVED: &str = "Not Found";
 
 /// While campus events are tried out, exactly the accounts
 /// `CAMPUS_EVENTS_USER_IDS` lists see which clubs the campus runs, whatever

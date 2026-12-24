@@ -8,6 +8,7 @@ import type { Event, EventFormData, FilterState } from "@/shared/types";
 import { getDefaultEventCategory } from "@/shared/data/eventCategories";
 import { eventHostClubIds } from "@/shared/utils/event";
 import type {
+  ApiCampusCalendar,
   ApiEventAttendeesResponse,
   ApiEventFeedResponse,
   ApiLatestAddedItem,
@@ -28,6 +29,7 @@ import { getSessionEmail } from "@/features/auth/api/auth.api";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { collectPaginatedPages } from "@/shared/lib/pagination";
+import { campusCalendarEvent } from "@/features/events/lib/campusCalendar";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
 import { controlBox } from "@/shared/config/controlBox";
 import { resolveSchool } from "@/shared/constants/schools";
@@ -298,6 +300,20 @@ function isLatestEvent(latest: LatestAddedEvent, event: Event | undefined): bool
 
 function latestAddedFrom(event: Event): NonNullable<LatestAddedEvent> {
   return { title: event.title, added_at: event.added_at, club_name: event.club, club_logo_url: event.club_logo_url };
+}
+
+/**
+ * The events still to come on `school`'s department calendars. The API tells only the accounts
+ * trying campus events out (`/users/me` `campus_events`), so only they ask.
+ */
+export function campusCalendarQueryOptions(school: string, userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.events.campusCalendar(school, userId),
+    queryFn: async (): Promise<Event[]> => {
+      const { events } = await api.get<ApiCampusCalendar>(`/events/campus?school=${encodeURIComponent(school)}`);
+      return events.map(event => campusCalendarEvent(event, school));
+    },
+  });
 }
 
 /**

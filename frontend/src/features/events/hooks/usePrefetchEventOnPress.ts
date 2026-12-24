@@ -30,12 +30,14 @@ export function usePrefetchEventOnPress(eventId: number) {
   const touch = useRef<{ timer: number; x: number; y: number } | null>(null);
 
   const prefetch = useCallback(() => {
+    void preloadDrawer();
+    // A department calendar's event has nothing more to load, and no page of its own.
+    if (eventId <= 0) return;
     void queryClient.prefetchQuery({
       queryKey: queryKeys.events.detail(eventId),
       queryFn: () => fetchEventById(eventId),
       staleTime: controlBox.clientCache.liveEventDataStaleMs,
     });
-    void preloadDrawer();
     router.prefetch(eventPagePath(eventId));
   }, [eventId, queryClient, router]);
 
