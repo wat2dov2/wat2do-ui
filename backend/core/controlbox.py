@@ -203,6 +203,7 @@ class EventDiscoveryControl(_ControlModel):
     # The events list shows this many of a day's campus events (events the campus
     # runs, not a club) and folds the rest under one row, so clubs stay in view.
     campus_events_per_day: int = Field(ge=1, le=20)
+    varsity_games_with_clubs: bool
     highlights: EventHighlightsControl
     campus_seasons: CampusSeasonsControl
     views: EventViewsControl
