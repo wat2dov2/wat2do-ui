@@ -809,8 +809,8 @@ export function EventActions({
       </Button>
     </EventCalendarDownloadMenu>
   );
-  // A department calendar's event has no page to share, save or report.
-  if (event.campus_calendar) return addToCalendar;
+  // A campus event not open to everyone yet has no page to share, save or report.
+  if (event.preview) return addToCalendar;
 
   return (
     <Stack direction="horizontal" gap={2} wrap data-slot="event-actions">
@@ -932,8 +932,8 @@ export function EventDetailsBody({
             <EventRegistrationCell event={event} />
           </FormGrid>
 
-          {/* No reminder can be kept for a department calendar's event: nothing is saved behind it. */}
-          {event.campus_calendar ? null : <EventAdmissionCard event={event} school={school} />}
+          {/* No reminder can be kept for a campus event not open to everyone yet. */}
+          {event.preview ? null : <EventAdmissionCard event={event} school={school} />}
         </Stack>
 
         <Stack gap={6} className="order-4" data-skeleton-key="event-about">

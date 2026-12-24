@@ -10,7 +10,7 @@ import {
   resolveStartFromMs,
 } from "@/features/search/api/filterService";
 import { isInHostScope } from "@/features/clubs/lib/nonClubHosts";
-import { useCampusCalendarEvents } from "@/features/events/hooks/useCampusCalendarEvents";
+import { usePreviewEvents } from "@/features/events/hooks/usePreviewEvents";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import {
   useCurrentTime,
@@ -114,15 +114,15 @@ export function useEventsPageData({
     enabled: readsPast,
   });
   const pastEvents = readsPast ? pastQuery.data : undefined;
-  // Department calendar events join the list alone, once the feed is complete: the "new" line,
+  // Campus events not open to everyone yet join the list alone, once the feed is complete: the "new" line,
   // the highlights and the counts beside them are cut from the feed.
-  const calendarEvents = useCampusCalendarEvents(schoolFilter);
+  const previewEvents = usePreviewEvents(schoolFilter);
   const listedEvents = useMemo(
     () => {
-      const listed = feed && calendarEvents.length > 0 ? [...events, ...calendarEvents] : events;
+      const listed = feed && previewEvents.length > 0 ? [...events, ...previewEvents] : events;
       return pastEvents ? getUniqueEvents([...listed, ...pastEvents]) : listed;
     },
-    [events, feed, calendarEvents, pastEvents],
+    [events, feed, previewEvents, pastEvents],
   );
   // The snapshot's events still on at the list's time, whatever the start filter
   // reaches: the "new" line, the highlights and their map only ever show these.

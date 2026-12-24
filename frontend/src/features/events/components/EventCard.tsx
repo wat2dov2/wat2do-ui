@@ -84,7 +84,7 @@ function EventCardComponent({
   stats,
   onEventClick,
   interactive = true,
-  titleHref = interactive && !event.campus_calendar ? eventPagePath(event.id) : undefined,
+  titleHref = interactive && !event.preview ? eventPagePath(event.id) : undefined,
   imagePriority = false,
   className,
 }: EventCardProps) {
@@ -97,7 +97,7 @@ function EventCardComponent({
   const cardTime = formatCardTime(event, getSchoolTimezone(event.school), i18n.language);
 
   const handleCardActivate = useCallback(() => onEventClick?.(event), [event, onEventClick]);
-  const pressPrefetch = usePrefetchEventOnPress(event.id);
+  const pressPrefetch = usePrefetchEventOnPress(event.preview ? null : event.id);
 
   const preferClickPress = useMobileClickActivation();
 

@@ -244,10 +244,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Campus Calendar Events
-         * @description The events still to come on the school's department calendars, for the accounts trying campus events out; 404 for every other account.
+         * List Campus Events
+         * @description The school's campus events still to come that are not open to everyone yet, soonest first, for the accounts trying campus events out; 404 for every other account.
          */
-        get: operations["list_campus_calendar_events_events_campus_get"];
+        get: operations["list_campus_events_events_campus_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2606,43 +2606,6 @@ export interface components {
             /** Feed Url */
             feed_url: string;
         };
-        /** @description A school's department calendar events still to come. */
-        CampusCalendar: {
-            events: components["schemas"]["CampusCalendarEvent"][];
-        };
-        /** @description One date of a department calendar's event. */
-        CampusCalendarDate: {
-            /** Format: date-time */
-            dtstart_utc: string;
-            /** Format: date-time */
-            dtend_utc: string | null;
-        };
-        /** @description An event of a department's calendar. Where it was found is never told. */
-        CampusCalendarEvent: {
-            /**
-             * Format: int32
-             * @description Its own numbering: not the id of an event `/events/{event_id}` serves.
-             */
-            id: number;
-            title: string;
-            /**
-             * Format: int32
-             * @description The organization that runs it. Whether the event is a club's or the
-             *     campus's is its organization's to say (`/clubs/campus`), as for every
-             *     other event.
-             */
-            club_id: number;
-            host: string;
-            club_logo_url: string | null;
-            description: string | null;
-            location: string;
-            category: string;
-            occurrences: components["schemas"]["CampusCalendarDate"][];
-            /** @description Its poster in our own storage; null when its page has no picture of it. */
-            image_url: string | null;
-            /** Format: date-time */
-            added_at: string;
-        };
         /** @description A school's hosts that are not student clubs, by club id. */
         CampusClubs: {
             /** @description Those the campus runs. */
@@ -2650,9 +2613,9 @@ export interface components {
             /** @description Its student unions, graduate and college ones included. */
             student_gov_ids: number[];
             /**
-             * @description The hosts of its department calendars that no public page or list has
-             *     yet (`preview`), each with how many of those calendars' events it runs;
-             *     `club_ids` has them too.
+             * @description The offices no public page or list has yet (`preview`), each with how
+             *     many events it runs that are not open to everyone yet; `club_ids` has
+             *     them too.
              */
             preview_clubs: components["schemas"]["ClubResponse"][];
         };
@@ -2677,6 +2640,11 @@ export interface components {
             /** Format: int64 */
             quiet_after_days: number;
             cells: components["schemas"]["CampusCoverageCell"][];
+        };
+        /** CampusEventsResponse */
+        CampusEventsResponse: {
+            /** Events */
+            events: components["schemas"]["EventPublicResponse"][];
         };
         CampusSeasonWindow: {
             /** Format: date */
@@ -6155,7 +6123,7 @@ export interface operations {
             };
         };
     };
-    list_campus_calendar_events_events_campus_get: {
+    list_campus_events_events_campus_get: {
         parameters: {
             query: {
                 school: string;
@@ -6172,7 +6140,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CampusCalendar"];
+                    "application/json": components["schemas"]["CampusEventsResponse"];
                 };
             };
             /** @description Validation Error */

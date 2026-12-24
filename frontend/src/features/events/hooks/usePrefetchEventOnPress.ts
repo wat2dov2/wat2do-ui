@@ -24,15 +24,15 @@ const TOUCH_MOVE_TOLERANCE_PX = 8;
  * fetches nothing. A press on a link in the card that leads elsewhere (its
  * club's badge) fetches nothing, so that page's own loading has the press to itself.
  */
-export function usePrefetchEventOnPress(eventId: number) {
+export function usePrefetchEventOnPress(eventId: number | null) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const touch = useRef<{ timer: number; x: number; y: number } | null>(null);
 
   const prefetch = useCallback(() => {
     void preloadDrawer();
-    // A department calendar's event has nothing more to load, and no page of its own.
-    if (eventId <= 0) return;
+    // A campus event not open to everyone yet has nothing more to load, and no page of its own.
+    if (eventId === null) return;
     void queryClient.prefetchQuery({
       queryKey: queryKeys.events.detail(eventId),
       queryFn: () => fetchEventById(eventId),

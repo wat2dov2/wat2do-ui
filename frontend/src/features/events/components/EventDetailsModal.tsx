@@ -51,8 +51,8 @@ export function EventDetailsModal({
   // the detail fetch below fills in the missing fields once it resolves.
   const baseEvent = activeOverride ?? listEvent ?? null;
   const detailEventId = baseEvent?.id ?? resolvedEventId;
-  // A department calendar's event came whole with the list.
-  const hasDetail = !baseEvent?.campus_calendar;
+  // A campus event not open to everyone yet came whole with the list.
+  const hasDetail = !baseEvent?.preview;
 
   const { data: fetchedEvent, isPending: isFetchingEvent, isError: isFetchError } = useQuery({
     queryKey: queryKeys.events.detail(detailEventId ?? 0),

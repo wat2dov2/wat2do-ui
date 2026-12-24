@@ -16,6 +16,8 @@ let requestSchool = "uwaterloo";
 let slideSchoolLanguage: "en" | "fr" = "en";
 let goingSelections: { event_id: number }[] = [];
 let currentTimeMs: number | null = null;
+/** The one host the campus runs; every other is a club. */
+const CAMPUS_OFFICE_ID = 900;
 
 // Match the existing server-rendering specs: use React's JSX runtime rather
 // than Playwright's browser component-test descriptors. No browser is needed.
@@ -51,7 +53,7 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
       if (id === "@/features/events/components/CampusEventCover") return loadComponent(id.slice(2));
-      if (id === "@/features/clubs/hooks/useNonClubHosts") return { useEventHosts: (event: object) => ({ hosts: event, nonClub: null }) };
+      if (id === "@/features/clubs/hooks/useNonClubHosts") return { useEventHosts: (event: { club_id?: number }) => ({ hosts: event, nonClub: event.club_id === CAMPUS_OFFICE_ID ? "campus" : null }) };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };
       if (id.endsWith(".webp")) return { src: `/_next/static/media/${id.split("/").pop()}`, width: 1280, height: 960, blurDataURL: "data:image/webp;base64,UklGRg==" };
       if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) };
@@ -933,10 +935,10 @@ for (const variant of ["card", "detail"]) {
   });
 }
 
-test("a campus calendar event shows its poster, or a cover with its title and its category's icon when it has none", () => {
+test("a campus event shows its poster, or a cover with its title and its category's icon when it has none", () => {
   const event = {
-    id: -2, title: "Free Store Drop-In", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false,
-    campus_calendar: true, category: "Environment", club: "Sustainability Office", club_id: 7,
+    id: 2, title: "Free Store Drop-In", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false,
+    category: "Environment", club: "Sustainability Office", club_id: CAMPUS_OFFICE_ID,
   };
   const cover = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: null } });
   expect(cover).toContain('data-slot="campus-event-cover"');

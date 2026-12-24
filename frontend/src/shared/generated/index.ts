@@ -87,8 +87,7 @@ export type ApiAdminClubResponse = components["schemas"]["AdminClubResponse"];
 export type ApiClubClaimLinkResponse = components["schemas"]["ClubClaimLinkResponse"];
 export type ApiPaginatedClubsResponse = components["schemas"]["PaginatedResponse_ClubResponse_"];
 export type ApiCampusClubs = components["schemas"]["CampusClubs"];
-export type ApiCampusCalendar = components["schemas"]["CampusCalendar"];
-export type ApiCampusCalendarEvent = components["schemas"]["CampusCalendarEvent"];
+export type ApiCampusEventsResponse = components["schemas"]["CampusEventsResponse"];
 export type ApiPaginatedAdminClubsResponse =
   components["schemas"]["PaginatedResponse_AdminClubResponse_"];
 
