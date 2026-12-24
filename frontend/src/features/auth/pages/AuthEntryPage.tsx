@@ -12,9 +12,9 @@ import {
 } from "@/features/auth/utils/returnTo";
 import { AuthPageLayout } from "@/features/auth/components/AuthPageLayout";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { SkipSignInButton } from "@/features/auth/components/SkipSignInButton";
 import { ROUTES } from "@/shared/constants/routes";
 import { QP } from "@/shared/constants/queryParams";
-import { Button } from "@/shared/ui/button";
 
 interface AuthEntryPageProps {
   isPending?: boolean;
@@ -79,19 +79,14 @@ export function AuthEntryPage({
               })}`,
           );
         }}
-        requestFooter={
-          <Button
-            type="button"
-            disabled={isPending}
-            variant="outline"
-            onClick={() =>
+        requestFooter={(email) => (
+          <SkipSignInButton
+            email={email}
+            onSkip={() =>
               router.push(appendSafeReturnTo(ROUTES.ONBOARDING, returnTo))
             }
-            className="w-full"
-          >
-            {t("auth.skipToOnboarding")}
-          </Button>
-        }
+          />
+        )}
       />
     </AuthPageLayout>
   );
