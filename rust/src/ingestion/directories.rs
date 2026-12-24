@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use chrono::{DateTime, NaiveDateTime, Offset, TimeDelta, TimeZone, Utc};
+use chrono::{DateTime, NaiveDateTime, NaiveTime, Offset, TimeDelta, TimeZone, Utc};
 use fs2::FileExt;
 use futures_util::{StreamExt, stream};
 use serde::Deserialize;
@@ -84,6 +84,8 @@ static CAMPUS_REPORT_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
     if let Some(verdicts) = item["verdict"]["enum"].as_array_mut() {
         verdicts.push(json!("campus_event"));
     }
+    // Read by people alone, in a dry run's list of what was left out.
+    item["reason"] = json!({"type": "string"});
     item["organization_id"] = json!({"type": "integer"});
     item["price"] = json!({"type": "number"});
     item["registration"] = json!({"type": "boolean"});
@@ -384,7 +386,7 @@ impl Prepared {
     fn page(&self) -> String {
         self.listing
             .iter()
-            .map(|(_, page)| htmlize::unescape(String::from_utf8_lossy(page)).into_owned())
+            .map(|(_, page)| listing_text(&String::from_utf8_lossy(page)))
             .collect::<Vec<_>>()
             .join("\n")
     }
@@ -419,6 +421,8 @@ impl Prepared {
     }
 }
 
+const LAST_SECOND: NaiveTime = NaiveTime::from_hms_opt(23, 59, 59).expect("a valid time");
+
 /// The source's school, the time there, and the end of the window it is read for.
 async fn school_window(
     pool: &PgPool,
@@ -433,11 +437,9 @@ async fn school_window(
         .parse()
         .map_err(|_| anyhow!("Unknown timezone"))?;
     let local_now = now.with_timezone(&timezone);
-    let horizon = add_wall_days(
-        &timezone,
-        local_now.naive_local(),
-        INGESTION.directory_horizon_days,
-    );
+    // The agent is told the window's last day, so the whole of it counts.
+    let day_end = local_now.date_naive().and_time(LAST_SECOND);
+    let horizon = add_wall_days(&timezone, day_end, INGESTION.directory_horizon_days);
     Ok((school, local_now, horizon.with_timezone(&Utc)))
 }
 
@@ -894,6 +896,17 @@ async fn save(
     Ok(counts)
 }
 
+/// A listing as its reader sees its URLs: an HTML page's entities decoded, a JSON
+/// feed's slashes unescaped (`https:\/\/`) and an iCalendar feed's lines unfolded.
+fn listing_text(listing: &str) -> String {
+    let text = htmlize::unescape(listing).replace("\\/", "/");
+    if text.trim_start().starts_with("BEGIN:VCALENDAR") {
+        text.replace("\r\n ", "").replace("\n ", "")
+    } else {
+        text
+    }
+}
+
 /// A reported URL must appear in the listing or live on the directory's own site.
 pub(super) fn plausible(url: &str, page: &str, listing_host: &str) -> bool {
     let Ok(parts) = urlsplit(url, "") else {
@@ -1165,6 +1178,21 @@ mod tests {
         assert!(!plausible("https:///x", "https:///x", host));
         assert!(!plausible("", "", host));
         assert!(!plausible("https://[::1/x", "https://[::1/x", host));
+    }
+
+    #[test]
+    fn a_url_is_found_however_the_listing_writes_it() {
+        let url = "https://tickets.example.com/e/spring-gala-1?a=1&b=2";
+        for listing in [
+            r#"[{"url":"https:\/\/tickets.example.com\/e\/spring-gala-1?a=1&b=2"}]"#,
+            r#"<a href="https://tickets.example.com/e/spring-gala-1?a=1&amp;b=2">Gala</a>"#,
+            "BEGIN:VCALENDAR\r\nURL:https://tickets.example.com/e/spring-ga\r\n la-1?a=1&b=2\r\n",
+        ] {
+            assert!(
+                plausible(url, &listing_text(listing), "clubs.example.edu"),
+                "{listing}"
+            );
+        }
     }
 
     #[test]
