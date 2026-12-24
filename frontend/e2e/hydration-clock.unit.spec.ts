@@ -9,7 +9,8 @@ import nextConfig from "../next.config";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import type { Club, Event, Position } from "../src/shared/types";
 
-Object.assign(process.env, nextConfig.env);
+// The one setting these pages lack here. The whole env holds artwork past what Linux lets a test worker inherit.
+process.env.NEXT_PUBLIC_PROMOTER_PROGRAM = nextConfig.env?.NEXT_PUBLIC_PROMOTER_PROGRAM;
 
 const nodeRequire = createRequire(import.meta.url);
 const React = nodeRequire("react") as typeof import("react");
