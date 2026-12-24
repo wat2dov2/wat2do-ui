@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
-import { nonClubKind, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import { isClubInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
+import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "../src/features/search/api/filterService";
+import { useSearchStore } from "../src/features/search/store/search.store";
+import { DEFAULT_HOST_SCOPE } from "../src/shared/constants/eventFilters";
 import { createDirectoryFiltersStore, directoryFiltersChanged } from "../src/shared/store/directoryFilters.store";
 import type { ApiClubResponse } from "../src/shared/generated";
 import type { Position } from "../src/shared/types";
@@ -123,7 +126,12 @@ function loadClubsPage(nonClubs: NonClubHosts | null = null) {
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
       "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
       "@/features/clubs/hooks/useNonClubHosts": { useNonClubHosts: () => nonClubs },
-      "@/features/clubs/lib/nonClubHosts": { nonClubKind },
+      "@/features/clubs/lib/nonClubHosts": { isClubInHostScope },
+      "@/features/search/api/filterService": { EMPTY_FILTER_STATE, storeStatesToFilterState },
+      "@/features/search/store/search.store": {
+        useSearchStore: Object.assign((select: (s: unknown) => unknown) => select(useSearchStore.getState()), { getState: useSearchStore.getState }),
+      },
+      "@/shared/constants/eventFilters": { DEFAULT_HOST_SCOPE },
     },
   );
 }
@@ -159,18 +167,61 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
   expect(page.render(options).clubs.map(club => club.id)).toEqual([1, 2, 3]);
 });
 
-test("a reader trying campus events out finds only student clubs in the directory, and still the campus and union pages they follow", () => {
+test("a reader trying campus events out picks whose pages the directory lists, one choice with the events page's", () => {
   useClubFiltersStore.getState().resetFilters();
-  const page = loadClubsPage({ campus: new Set([2]), studentGov: new Set([3]) });
+  useSearchStore.getState().resetFilters();
+  // 2 is the campus's, 3 the union, and the campus has an office with no page yet.
+  const office = { ...clubs[0]!, id: 40, club_name: "Sustainability Office", status: "preview" as const, event_count: 1 };
+  const page = loadClubsPage({ campus: new Set([2, 40]), studentGov: new Set([3]), preview: [office] });
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };
+  const ids = () => page.render(options).clubs.map(club => club.id);
   page.mount();
   let directory = page.render(options);
-  expect(directory.clubs.map(club => club.id)).toEqual([1]);
-  expect(directory.totalItems).toBe(1);
+  expect(directory).toMatchObject({ hostScope: "clubs", canReset: false, totalItems: 1 });
+  expect(ids()).toEqual([1]);
+
+  directory.setHostScope("institutional");
+  directory = page.render(options);
+  expect(directory).toMatchObject({ hostScope: "institutional", canReset: true, totalItems: 3 });
+  expect(ids()).toEqual([2, 40, 3]);
+  expect(useSearchStore.getState().hostScope).toBe("institutional");
+  // The search follows the choice.
+  directory.setSearchQuery("tech");
+  page.render(options).submitSearch();
+  expect(ids()).toEqual([3]);
+  directory.clearSearch();
+  // Picked on the events page, it holds here too.
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "all" });
+  expect(ids()).toEqual([1, 2, 40, 3]);
+
+  // The clubs a reader follows are listed whatever the choice, which is not offered there.
+  directory.setHostScope("clubs");
   directory.setActiveTab("followed");
   directory = page.render(options);
-  expect(directory.clubs.map(club => club.id)).toEqual([1, 3]);
+  expect(directory.hostScope).toBeNull();
+  expect(ids()).toEqual([1, 3]);
   directory.setActiveTab("all");
+
+  // Reset starts the choice over with the rest.
+  directory.setHostScope("all");
+  page.render(options).resetFilters();
+  expect(page.render(options)).toMatchObject({ hostScope: "clubs", canReset: false });
+  // An office with no page opens its events, whose list keeps the choice.
+  directory.setHostScope("institutional");
+  directory.searchEventsOf(office);
+  expect(useSearchStore.getState()).toMatchObject({ searchQuery: "Sustainability Office", hostScope: "institutional" });
+  useSearchStore.getState().resetFilters();
+});
+
+test("every other reader has no such choice, and the directory lists every host whatever the events page's holds", () => {
+  useClubFiltersStore.getState().resetFilters();
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "institutional" });
+  const page = loadClubsPage();
+  page.mount();
+  const directory = page.render({ initialDirectory: null, initialSchool: "uwaterloo" });
+  expect(directory).toMatchObject({ hostScope: null, canReset: false });
+  expect(directory.clubs.map(club => club.id)).toEqual([1, 2, 3]);
+  useSearchStore.getState().resetFilters();
 });
 
 test("coming back to the positions directory keeps its search and role type, never the open position", () => {

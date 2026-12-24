@@ -76,7 +76,8 @@ pub async fn ensure_handle_free(
 /// Refuse a club name its school already lists, and, unless the sender said it
 /// is a different club (`allow_similar`), one like it. The school's clubs are
 /// read once (by `ix_clubs_school_name`, about 1,700 names at the largest school)
-/// and compared here; a rejected club never blocks one.
+/// and compared here; a rejected club never blocks one, nor a `preview` one,
+/// which the answer would name.
 pub async fn ensure_name_new(
     db: &sqlx::PgPool,
     school_slug: &str,
@@ -87,7 +88,7 @@ pub async fn ensure_name_new(
         sqlx::query_as(
             "SELECT s.name, c.id, c.club_name FROM public.clubs c \
              JOIN public.schools s ON s.id = c.school_id \
-             WHERE s.slug = $1 AND c.status IS DISTINCT FROM 'rejected' \
+             WHERE s.slug = $1 AND c.status NOT IN ('rejected', 'preview') \
              ORDER BY c.id",
         )
         .bind(school_slug)

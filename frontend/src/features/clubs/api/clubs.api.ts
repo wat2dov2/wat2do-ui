@@ -43,8 +43,8 @@ export function nonClubHostsQueryOptions(school: string, userId: string) {
   return queryOptions({
     queryKey: queryKeys.clubs.campus(school, userId),
     queryFn: async (): Promise<NonClubHosts> => {
-      const { club_ids, student_gov_ids } = await api.get<ApiCampusClubs>(`/clubs/campus?school=${encodeURIComponent(school)}`);
-      return { campus: new Set(club_ids), studentGov: new Set(student_gov_ids) };
+      const { club_ids, student_gov_ids, preview_clubs } = await api.get<ApiCampusClubs>(`/clubs/campus?school=${encodeURIComponent(school)}`);
+      return { campus: new Set(club_ids), studentGov: new Set(student_gov_ids), preview: preview_clubs.map(normalizeClub) };
     },
   });
 }

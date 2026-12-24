@@ -5,6 +5,7 @@ import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
+import { HostScopeSelect } from "@/shared/ui/host-scope-select";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading } from "@/shared/ui/page-count-heading";
@@ -25,7 +26,7 @@ export type ClubsHeaderState = Pick<
   | "appliedQueryKey" | "addedSince" | "setAddedSince" | "clearNew"
   | "searchQuery" | "setSearchQuery" | "submitSearch" | "clearSearch"
   | "minEvents" | "setMinEvents" | "selectedCategories" | "toggleCategory"
-  | "allCategories" | "activeTab" | "setActiveTab" | "canReset" | "resetFilters"
+  | "allCategories" | "activeTab" | "setActiveTab" | "hostScope" | "setHostScope" | "canReset" | "resetFilters"
 >;
 
 interface ClubsPageHeaderProps {
@@ -37,6 +38,13 @@ interface ClubsPageHeaderProps {
   /** The route's loading state draws this header in the page's place. */
   placeholder?: boolean;
   disabled: boolean;
+}
+
+/** What the count counts, as the host choice has it: clubs, institutions or both. */
+function countLabelKey(count: number | null, hostScope: ClubsHeaderState["hostScope"]) {
+  if (hostScope === "institutional") return count === 1 ? "clubs.institutionLabel" : "clubs.institutionsLabel";
+  if (hostScope === "all") return "clubs.clubsAndInstitutionsLabel";
+  return count === 1 ? "clubs.clubLabel" : "clubs.clubLabel_other";
 }
 
 /**
@@ -58,7 +66,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
-        label={count === 1 ? t("clubs.clubLabel") : t("clubs.clubLabel_other")}
+        label={t(countLabelKey(count, state.hostScope))}
       />
 
       <SubmittedSearchInput
@@ -90,6 +98,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
             ))}
           </SelectContent>
         </Select>
+        {state.hostScope ? <HostScopeSelect value={state.hostScope} onChange={state.setHostScope} /> : null}
         <NewlyAddedFilterButton
           value={state.addedSince}
           onValueChange={state.setAddedSince}

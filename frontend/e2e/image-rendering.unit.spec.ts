@@ -936,7 +936,7 @@ for (const variant of ["card", "detail"]) {
 test("a campus calendar event shows its poster, or a cover with its title and its category's icon when it has none", () => {
   const event = {
     id: -2, title: "Free Store Drop-In", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false,
-    campus_calendar: true, category: "Environment", club: "Sustainability Office", club_id: null,
+    campus_calendar: true, category: "Environment", club: "Sustainability Office", club_id: 7,
   };
   const cover = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: null } });
   expect(cover).toContain('data-slot="campus-event-cover"');

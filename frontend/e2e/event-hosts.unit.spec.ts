@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clubsFirst, eventNonClubKind, isCampusEvent, isInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import { clubsFirst, eventNonClubKind, isCampusEvent, isClubInHostScope, isInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { clubsHostEvent, eventHostClubIds } from "../src/shared/utils/event";
 
 const cohost = (id: number) => ({ id, club_name: `Club ${id}`, logo_url: null });
@@ -26,7 +26,7 @@ test("Going is off for the team of the event's club or a cohost, and for no one 
 });
 
 /** 1 and 2 are the campus's, 5 is the student union; every other id is a club. */
-const HOSTS: NonClubHosts = { campus: new Set([1, 2]), studentGov: new Set([5]) };
+const HOSTS: NonClubHosts = { campus: new Set([1, 2]), studentGov: new Set([5]), preview: [] };
 
 test("an event is no club's only when no club runs it too, and its host says whose it is", () => {
   expect(eventNonClubKind({ club_id: 1 }, HOSTS)).toBe("campus");
@@ -61,6 +61,16 @@ test("the host choice splits every event between the clubs and the institution",
   expect(listed("institutional", null)).toEqual(Object.keys(events));
 });
 
+test("the clubs directory follows the same choice by the same rule as the events", () => {
+  const listed = (scope: Parameters<typeof isClubInHostScope>[1], hosts: NonClubHosts | null = HOSTS) =>
+    [1, 3, 5].filter(id => isClubInHostScope(id, scope, hosts));
+  expect(listed("clubs")).toEqual([3]);
+  expect(listed("institutional")).toEqual([1, 5]);
+  expect(listed("all")).toEqual([1, 3, 5]);
+  expect(listed("clubs", null)).toEqual([1, 3, 5]);
+  expect(listed("institutional", null)).toEqual([1, 3, 5]);
+});
+
 test("a club goes before the campus or the union on the badge of an event they run together", () => {
   const event = { club_id: 1, club: "Athletics", club_logo_url: "a.png", verified: true, cohosts: [cohost(2), cohost(3)] };
   const together = {
@@ -68,10 +78,10 @@ test("a club goes before the campus or the union on the badge of an event they r
     cohosts: [{ id: 1, club_name: "Athletics", logo_url: "a.png" }, cohost(2)],
   };
   expect(clubsFirst(event, HOSTS)).toEqual(together);
-  expect(clubsFirst(event, { campus: new Set([2]), studentGov: new Set([1]) })).toEqual(together);
+  expect(clubsFirst(event, { ...HOSTS, campus: new Set([2]), studentGov: new Set([1]) })).toEqual(together);
   // Every other badge names its hosts as listed.
   const none: ReadonlySet<number> = new Set();
   expect(clubsFirst(event, null)).toBe(event);
-  expect(clubsFirst(event, { campus: new Set([1, 2]), studentGov: new Set([3]) })).toBe(event);
-  expect(clubsFirst(event, { campus: new Set([2]), studentGov: none })).toBe(event);
+  expect(clubsFirst(event, { ...HOSTS, studentGov: new Set([3]) })).toBe(event);
+  expect(clubsFirst(event, { ...HOSTS, campus: new Set([2]), studentGov: none })).toBe(event);
 });

@@ -579,7 +579,7 @@ test("the host choice lists clubs' events, everyone's or the institution's, and 
     { ...events[0], id: 304, club_id: 7, cohosts: [{ id: 9, club_name: "Chess Club", logo_url: null }] },
     { ...events[0], id: 305, club_id: 6 },
   ] as Event[];
-  const hosts: NonClubHosts = { campus: new Set([7]), studentGov: new Set([6]) };
+  const hosts: NonClubHosts = { campus: new Set([7]), studentGov: new Set([6]), preview: [] };
   const ids = (hostScope: EventHostScope, options: { nonClubs?: NonClubHosts | null; sportsGame?: boolean } = {}) => filterEvents(hosted, {
     ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], hostScope, nonClubs: hosts, ...options,
   }, () => "America/Toronto").map(event => event.id);
@@ -611,7 +611,7 @@ test("a morning email's link lists exactly the events it named, new or not and w
     { ...events[0], id: 503, club_id: 8, announced_at: new Date(Date.now()).toISOString() },
   ] as Event[];
   const shown = () => filterEvents(listed, {
-    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: { campus: new Set([7]), studentGov: new Set() },
+    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: { campus: new Set([7]), studentGov: new Set(), preview: [] },
   }, () => "America/Toronto").map(event => event.id);
   // The link's own reading of `?emailed=501,502`; anything that is not an event's id is dropped.
   useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, emailedEventIds: "501,502,502,x,,-3".split(",").map(Number) });

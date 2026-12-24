@@ -12,7 +12,8 @@ import {
 import { useClubsPage } from "@/features/clubs/hooks/useClubsPage";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
-import { clubPagePath } from "@/shared/constants/routes";
+import { clubPagePath, ROUTES } from "@/shared/constants/routes";
+import type { Club } from "@/shared/types";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { Stack } from "@/shared/layout";
 import { ClubsPageHeader } from "@/features/clubs/components/ClubsPageHeader";
@@ -32,11 +33,19 @@ export function ClubsPage({
   const { isAuthenticated: authed } = useAuthState();
 
   const clubsPage = useClubsPage({ initialDirectory, initialSchool });
-  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab } = clubsPage;
+  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, setHostScope } = clubsPage;
+  const institutionalOnly = hostScope === "institutional";
 
   const savedClubIds = useSavedClubsStore(
     useShallow((state) => state.savedClubIds),
   );
+
+  const openClub = (club: Club) => {
+    if (club.status !== "preview") return router.push(clubPagePath(club.id));
+    // An office with no page yet opens the events page on its own events.
+    clubsPage.searchEventsOf(club);
+    router.push(ROUTES.EVENTS);
+  };
 
   const showSignInPrompt =
     (activeTab === "followed" || activeTab === "claimed") && !authed;
@@ -93,11 +102,10 @@ export function ClubsPage({
         <ClubList
           clubs={clubs}
           savedClubIds={savedClubIds}
+          nonClubs={clubsPage.nonClubs}
           isLoading={isLoading}
           resetKey={clubsPage.appliedQueryKey}
-          onClubClick={(club) =>
-            router.push(clubPagePath(club.id))
-          }
+          onClubClick={openClub}
           onCategoryClick={toggleCategory}
         />
       ) : null}
@@ -109,14 +117,14 @@ export function ClubsPage({
               ? t("clubs.noFollowedClubs")
               : activeTab === "claimed"
                 ? t("clubs.noClaimedClubs")
-                : t("clubs.noClubsFound")
+                : institutionalOnly ? t("clubs.noInstitutionsFound") : t("clubs.noClubsFound")
           }
           description={
             activeTab === "followed"
               ? t("clubs.emptyClubsDesc")
               : activeTab === "claimed"
                 ? t("clubs.emptyClaimedClubsDesc")
-                : t("clubs.noClubsFoundDesc")
+                : institutionalOnly ? t("clubs.noInstitutionsFoundDesc") : t("clubs.noClubsFoundDesc")
           }
           icon={
             activeTab === "followed" ? (
@@ -127,6 +135,11 @@ export function ClubsPage({
               <Search className="size-8 text-muted-foreground" />
             )
           }
+          action={hostScope && hostScope !== "all" ? (
+            <Button variant="outline" onClick={() => setHostScope("all")}>
+              {t("filters.hostScope.all")}
+            </Button>
+          ) : undefined}
         />
       )}
     </Stack>

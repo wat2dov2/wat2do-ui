@@ -11,7 +11,7 @@ import {
 } from "@/features/clubs/lib/nonClubHosts";
 import { resolveSchool } from "@/shared/constants/schools";
 
-const NONE_YET: NonClubHosts = { campus: new Set(), studentGov: new Set() };
+const NONE_YET: NonClubHosts = { campus: new Set(), studentGov: new Set(), preview: [] };
 
 /**
  * `school`'s hosts that are not student clubs, while the reader tries campus
@@ -34,8 +34,14 @@ export function useIsCampusClub(clubId: number | null | undefined, school: strin
   return nonClubKind(clubId, useNonClubHosts(school)) === "campus";
 }
 
-/** Who `event`'s badge names, and why no club runs the event (null when one does), as the reader may see it. */
+/**
+ * Who `event`'s badge names, and why no club runs the event (null when one
+ * does), as the reader may see it. A host with no page yet is named with no
+ * link to one.
+ */
 export function useEventHosts(event: EventHostBadge & { school?: string | null }): { hosts: EventHostBadge; nonClub: NonClubKind | null } {
   const nonClubs = useNonClubHosts(event.school);
-  return { hosts: clubsFirst(event, nonClubs), nonClub: eventNonClubKind(event, nonClubs) };
+  const hosts = clubsFirst(event, nonClubs);
+  const hasNoPage = nonClubs?.preview.some(club => club.id === hosts.club_id) ?? false;
+  return { hosts: hasNoPage ? { ...hosts, club_id: null } : hosts, nonClub: eventNonClubKind(event, nonClubs) };
 }

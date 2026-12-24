@@ -79,7 +79,7 @@ static SUBMISSIONS: LazyLock<RateLimiter> =
 pub struct ClubResponse {
     pub id: i32,
     pub club_name: String,
-    #[schema(value_type = ClubStatus, inline)]
+    #[schema(value_type = ClubStanding, inline)]
     pub status: String,
     #[schema(value_type = Option<Vec<String>>)]
     #[serde(serialize_with = "json::option_value", default)]
@@ -106,12 +106,25 @@ pub struct ClubResponse {
     pub verified: bool,
 }
 
+/// What a review makes of a club.
 #[derive(Debug, Clone, Copy, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum ClubStatus {
     Pending,
     Approved,
     Rejected,
+}
+
+/// Where a club stands (`clubs.status`): a review's answer, or `preview`, a
+/// campus office only the accounts trying campus events out are told of
+/// (`/clubs/campus`).
+#[derive(Debug, Clone, Copy, Serialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum ClubStanding {
+    Pending,
+    Approved,
+    Rejected,
+    Preview,
 }
 
 /// A club with the account that owns it, the one that created or claimed it
@@ -263,10 +276,10 @@ fn club_id_into(check: &mut Validator, path: &PathParams) -> i64 {
     check.path(path, "club_id").int(Limits::default())
 }
 
-/// `club_service.get_club`.
+/// `club_service.get_club`; a `preview` club is not found (`ClubStanding`).
 pub async fn get_club(db: &sqlx::PgPool, id: i64) -> Result<Option<ClubResponse>, ApiError> {
     let sql = format!(
-        "SELECT {} FROM public.clubs c {CLUB_JOINS} WHERE c.id = $1",
+        "SELECT {} FROM public.clubs c {CLUB_JOINS} WHERE c.id = $1 AND c.status <> 'preview'",
         club_columns(Computed::PUBLIC)
     );
     let row = read_with_retry(|| sqlx::query(&sql).bind(id).fetch_optional(db)).await?;

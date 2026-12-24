@@ -184,7 +184,7 @@ test("a reader trying campus events out gets featured and new rows of club event
     event(5, 7, { source_image_url: null }),
   ];
   // One is the campus's, the other the student union's.
-  const campus = { campus: new Set([2]), studentGov: new Set([5]) };
+  const campus = { campus: new Set([2]), studentGov: new Set([5]), preview: [] };
   const ids = (highlights: ReturnType<typeof buildEventHighlights>) => [highlights.featured, highlights.fresh].map(row => row.map(item => item.id));
   const everyone = buildEventHighlights(events, NOW_MS);
   expect(ids(everyone)).toEqual([[1, 2, 3], [5, 4]]);
@@ -214,6 +214,6 @@ test("the new row holds only what clubs posted in the last 24 hours, however few
 test("a day of new campus events never empties the new row", () => {
   const added = (id: number, hoursAgo: number) => event(id, id, { source_image_url: null, announced_at: new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString() });
   const campus = Array.from({ length: rowCardCount + 3 }, (_, index) => added(100 + index, 1));
-  const fresh = buildEventHighlights([...campus, added(1, 20), added(2, 22)], NOW_MS, { campus: new Set(campus.map(item => item.club_id!)), studentGov: new Set() }).fresh;
+  const fresh = buildEventHighlights([...campus, added(1, 20), added(2, 22)], NOW_MS, { campus: new Set(campus.map(item => item.club_id!)), studentGov: new Set(), preview: [] }).fresh;
   expect(fresh.map(item => item.id)).toEqual([1, 2]);
 });
