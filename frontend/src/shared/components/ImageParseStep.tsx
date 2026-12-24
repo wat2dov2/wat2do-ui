@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { ImageUploadField } from "@/shared/ui/image-upload-field";
 import { Section, Stack } from "@/shared/layout";
+import { ImageParseReport } from "@/shared/components/ImageParseReport";
 import type { ImageParse } from "@/shared/hooks/useImageParse";
 
 interface ImageParseStepProps {
@@ -26,7 +27,9 @@ export function ImageParseStep({
       <Stack align="center" gap={4}>
         <h2 className="text-center text-lg font-semibold text-foreground">{title}</h2>
 
-        {imageParse.isParsing ? (
+        {imageParse.progress ? (
+          <ImageParseReport imageParse={imageParse} />
+        ) : imageParse.isParsing ? (
           <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-secondary/30 py-8">
             <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             <p className="text-sm font-medium text-foreground">{processingLabel}</p>

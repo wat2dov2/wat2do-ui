@@ -1,13 +1,19 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TicketStatusBadge } from "@/features/tickets/components/TicketStatusBadge";
-import { useTicketCheckIn, useTicketRefunds } from "@/features/tickets/hooks/useTickets";
+import {
+  useDoorListCheckIn,
+  useDoorTaps,
+  useTicketCheckIn,
+  useTicketRefunds,
+} from "@/features/tickets/hooks/useTickets";
 import { formatTicketCode, refundRequestState } from "@/features/tickets/lib/ticketFormat";
 import type { ApiTicketAttendee } from "@/shared/generated";
 import { EmptyState } from "@/shared/feedback";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { toast } from "@/shared/hooks/use-toast";
 import { Stack } from "@/shared/layout";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import {
@@ -45,11 +51,30 @@ interface TicketDoorListProps {
 export function TicketDoorList({ eventId, school, currency, attendees, dates }: TicketDoorListProps) {
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
+  const quickUi = useQuickUi();
   const checkIn = useTicketCheckIn(eventId);
+  const doorCheckIn = useDoorListCheckIn(eventId);
+  const unanswered = new Set(useDoorTaps(eventId).map((tap) => tap.code));
+  /** The last tap, said for a screen reader; a refusal says itself in its toast. */
+  const [said, setSaid] = useState("");
   const { refundOne, declineRequest } = useTicketRefunds(eventId);
   const [query, setQuery] = useState("");
   const [refunding, setRefunding] = useState<ApiTicketAttendee | null>(null);
   const [declining, setDeclining] = useState<ApiTicketAttendee | null>(null);
+  const tap = (attendee: ApiTicketAttendee) => {
+    const checkedIn = !attendee.checked_in_at;
+    if (!quickUi) {
+      checkIn.mutate({ code: attendee.code, checkedIn });
+      return;
+    }
+    doorCheckIn.mutate({
+      code: attendee.code,
+      checkedIn,
+      holderName: attendee.holder_name,
+      tappedAt: new Date().toISOString(),
+    });
+    setSaid(`${attendee.holder_name}: ${t(checkedIn ? "tickets.status.checkedIn" : "tickets.door.results.undone")}`);
+  };
   const showDates = dates.length > 1;
   const dateLabels = useMemo(
     () =>
@@ -86,6 +111,7 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
+      {quickUi ? <p role="status" className="sr-only">{said}</p> : null}
       <Table>
         <TableHeader>
           <TableRow>
@@ -132,10 +158,8 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
                       type="button"
                       size="sm"
                       variant={attendee.checked_in_at ? "outline" : "primary"}
-                      disabled={checkIn.isPending}
-                      onClick={() =>
-                        checkIn.mutate({ code: attendee.code, checkedIn: !attendee.checked_in_at })
-                      }
+                      disabled={quickUi ? unanswered.has(attendee.code) : checkIn.isPending}
+                      onClick={() => tap(attendee)}
                     >
                       {attendee.checked_in_at ? t("tickets.door.undo") : t("tickets.door.checkIn")}
                     </Button>

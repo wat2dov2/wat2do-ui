@@ -16,15 +16,18 @@ import { Button } from "@/shared/ui/button";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { translateCategory } from "@/shared/utils/event";
 import { FormDateTimePicker, FormInput, FormSelect, FormTextarea } from "@/shared/ui/form-field";
+import { FormLinkInput, FormPriceInput } from "@/shared/ui/typed-field";
 import { TagInput } from "@/shared/ui/tag-input";
 import { ImageUploadField } from "@/shared/ui/image-upload-field";
 import { ClubInput } from "@/features/clubs";
 import { EventTicketsFieldSet } from "@/features/tickets";
 import { useEventFormContext } from "@/features/events/components/EventForm/EventForm/EventFormContext";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 
 export function EventFormFields() {
   const registrationId = useId();
+  const quickUi = useQuickUi();
   const { getSchoolTimezone } = useSchoolDirectory();
   const { event_categories: eventCategories } = useAppConstants();
   const { t } = useTranslation();
@@ -168,14 +171,26 @@ export function EventFormFields() {
             rows={2}
           />
 
-          <FormInput
-            name="source_url"
-            label={t("forms.sourceUrl")}
-            value={formData.source_url ?? ""}
-            onChange={(value) => updateField("source_url", (value as string) || null)}
-            placeholder={t("forms.sourceUrlPlaceholder")}
-            labelIcon={<ExternalLink className="size-4" />}
-          />
+          {quickUi ? (
+            <FormLinkInput
+              name="source_url"
+              label={t("forms.sourceUrl")}
+              value={formData.source_url ?? ""}
+              onChange={(value) => updateField("source_url", value || null)}
+              placeholder={t("forms.sourceUrlPlaceholder")}
+              labelIcon={<ExternalLink className="size-4" />}
+              touched={touched.source_url}
+            />
+          ) : (
+            <FormInput
+              name="source_url"
+              label={t("forms.sourceUrl")}
+              value={formData.source_url ?? ""}
+              onChange={(value) => updateField("source_url", (value as string) || null)}
+              placeholder={t("forms.sourceUrlPlaceholder")}
+              labelIcon={<ExternalLink className="size-4" />}
+            />
+          )}
 
           <FormGrid>
             <FormSelect
@@ -188,7 +203,19 @@ export function EventFormFields() {
             />
 
             {/* An event with tickets costs what its tickets cost. */}
-            {formData.tickets.enabled ? null : (
+            {formData.tickets.enabled ? null : quickUi ? (
+              <FormPriceInput
+                name="price"
+                label={t("filters.price")}
+                value={formData.price}
+                onChange={(value) => updateField("price", value)}
+                placeholder={t("forms.pricePlaceholder")}
+                prefix="$"
+                labelIcon={<DollarSign className="size-4" />}
+                inputClassName="text-secondary-foreground"
+                touched={touched.price}
+              />
+            ) : (
               <FormInput
                 name="price"
                 label={t("filters.price")}

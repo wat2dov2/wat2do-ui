@@ -105,5 +105,7 @@ export function markAllFieldsTouched(): Record<string, boolean> {
     occurrences: true,
     location: true,
     tickets: true,
+    source_url: true,
+    price: true,
   };
 }

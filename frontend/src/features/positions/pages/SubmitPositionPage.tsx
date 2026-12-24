@@ -9,10 +9,12 @@ import { Container, FormActions, FormGrid, FormLayout, Stack } from "@/shared/la
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { FormInput, FormSelect, FormTextarea } from "@/shared/ui/form-field";
+import { FormLinkInput } from "@/shared/ui/typed-field";
 import { Field, FieldError, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { ClubInput } from "@/features/clubs";
 import { ImageUploadField } from "@/shared/ui/image-upload-field";
+import { ImageParseReport } from "@/shared/components/ImageParseReport";
 import { ImageParseStep } from "@/shared/components/ImageParseStep";
 import { ROUTES } from "@/shared/constants/routes";
 import type { PositionType } from "@/shared/types";
@@ -43,6 +45,7 @@ export function SubmitPositionPage() {
           <FormLayout onSubmit={form.submit}>
             <fieldset disabled={form.busy}>
               <Stack gap={5}>
+                <ImageParseReport imageParse={form.imageParse} />
                 <ImageUploadField label={t("forms.clickToUploadImage")} imagePreview={form.image.imagePreview || undefined} onImageUpload={form.image.onImageUpload} onRemoveImage={form.image.onRemoveImage} previewVariant="poster" />
                 <Field>
                   <ClubInput value={data.club_id || null} clubs={clubs} locked={form.isClubFixed} onChange={clubId => form.edit({ club_id: clubId ?? 0 })} touched />
@@ -58,7 +61,11 @@ export function SubmitPositionPage() {
                   <FormInput name="position-location" placeholder={t("forms.locationPlaceholder")} label={t("positions.locationLabel")} value={data.location ?? ""} onChange={value => form.edit({ location: String(value) || null })} />
                   <FormInput name="position-contact" placeholder={t("positions.placeholders.contact")} type="email" label={t("positions.contactLabel")} value={data.contact_email ?? ""} onChange={value => form.edit({ contact_email: String(value) || null })} />
                   <Field><FieldLabel htmlFor="position-deadline">{t("positions.deadlineLabel")}</FieldLabel><Input id="position-deadline" type="date" value={data.deadline_date ?? ""} onChange={event => form.edit({ deadline_date: event.target.value || null, deadline_at: null })} /></Field>
-                  <FormInput name="position-source" placeholder={t("forms.sourceUrlPlaceholder")} type="url" label={t("forms.sourceUrl")} required value={data.source_url} onChange={value => form.edit({ source_url: String(value) })} />
+                  {form.readsLink ? (
+                    <FormLinkInput name="position-source" placeholder={t("forms.sourceUrlPlaceholder")} label={t("forms.sourceUrl")} required value={data.source_url} onChange={source_url => form.edit({ source_url })} touched={form.linkTouched} />
+                  ) : (
+                    <FormInput name="position-source" placeholder={t("forms.sourceUrlPlaceholder")} type="url" label={t("forms.sourceUrl")} required value={data.source_url} onChange={value => form.edit({ source_url: String(value) })} />
+                  )}
                 </FormGrid>
                 <FormTextarea name="position-requirements" placeholder={t("positions.placeholders.requirements")} label={t("positions.requirements")} value={(data.requirements ?? []).join("\n")} onChange={value => form.edit({ requirements: value.split("\n") })} />
                 {form.error ? <FieldError role="alert">{form.error}</FieldError> : null}
