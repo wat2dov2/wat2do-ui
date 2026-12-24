@@ -53,6 +53,8 @@
     "past": "Đã qua",
     "noEventsScheduled": "Không có sự kiện nào được lên lịch",
     "noEventsScheduledDesc": "Hiện tại không có sự kiện nào được lên lịch. Hãy quay lại sau!",
+    "noInstitutionalEvents": "Chưa có sự kiện nào của nhà trường",
+    "noInstitutionalEventsDesc": "Nhà trường và hội sinh viên chưa có gì sắp diễn ra. Hãy quay lại sau!",
     "dateFilter": {
       "label": "Ngày diễn ra sự kiện",
       "any": "Bất kỳ ngày nào",
@@ -164,7 +166,6 @@
       "clusterNear_other": "{{count}} sự kiện gần {{location}}",
       "campusWorld": "Bản đồ 3D khuôn viên",
       "mapCredit": "© Những người đóng góp OpenStreetMap",
-      "notOnCampusMap": "Không có trên bản đồ khuôn viên",
       "placeEvents": "{{count}} sự kiện",
       "placeEvents_other": "{{count}} sự kiện",
       "sheetHandle": "Hiện thêm hoặc bớt sự kiện"

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { expect, test } from "@playwright/test";
-import type { Event } from "../src/shared/types";
+import type { NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import type { Event, EventHostScope } from "../src/shared/types";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, isPickedStartFrom, normalizeFilterState, resolveCampusSeasonFilters, resolveVarsityGamesFilter, storeStatesToFilterState } from "../src/features/search/api/filterService";
@@ -11,7 +12,7 @@ import { useEventsStore } from "../src/features/events/store/events.store";
 import { getFilterCounts } from "../src/shared/utils/filter";
 import { controlBox } from "../src/shared/config/controlBox";
 import { hasActiveEventOccurrence } from "../src/shared/utils/date";
-import { getEventFilterCategories, getEventQuickFilters, START_FROM_NOW } from "../src/shared/constants/eventFilters";
+import { EVENT_HOST_SCOPES, getEventFilterCategories, getEventQuickFilters, START_FROM_NOW } from "../src/shared/constants/eventFilters";
 
 const events = [
   { id: 1, location: "Student Centre", price: 0, food: ["Pizza"] },
@@ -123,7 +124,7 @@ const discoveryEvents = [
 ].map(event => ({ ...event, location: "Student Centre", school: "uwaterloo", occurrences: [] }) as unknown as Event);
 
 function discoveryResults() {
-  return filterEvents(discoveryEvents, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [] }, () => "America/Toronto")
+  return filterEvents(discoveryEvents, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto")
     .map(event => event.id);
 }
 
@@ -287,7 +288,7 @@ test("a school without Varsity games clears stale narrowing and telemetry withou
   const varsity = resolveVarsityGamesFilter(feedFilterAvailability(events, "uwaterloo"), Date.now(), state.sportsGame);
   expect(varsity.ready).toBe(true);
   const effective = { ...state, sportsGame: varsity.selected };
-  expect(filterEvents(events, { ...effective, goingEventIds: [], campusSeasonOptions: [] }, () => "America/Toronto")).toHaveLength(events.length);
+  expect(filterEvents(events, { ...effective, goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto")).toHaveLength(events.length);
   expect(getFilterCounts(effective)).toBe(0);
   expect(storeStatesToFilterState(effective).sportsGame).toBe(false);
   state.setFilterState(storeStatesToFilterState(effective), "normalization");
@@ -403,7 +404,7 @@ test("expired and other-school selections stop narrowing results, counts, and te
   expect(expired.ready).toBe(true);
   expect(expired.selectedIds).toEqual([]);
   const effective = { ...useSearchStore.getState(), campusSeasonIds: expired.selectedIds };
-  expect(filterEvents(events, { ...effective, goingEventIds: [], campusSeasonOptions: [] }, () => campusSchool.timezone)).toHaveLength(events.length);
+  expect(filterEvents(events, { ...effective, goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => campusSchool.timezone)).toHaveLength(events.length);
   expect(getFilterCounts(effective)).toBe(0);
   expect(storeStatesToFilterState(effective).campusSeasonIds).toEqual([]);
   const expiredQuery = `${effective.queryRevision}:${JSON.stringify(storeStatesToFilterState(effective))}`;
@@ -537,7 +538,7 @@ test("Competitions and Featured intersect, survive handoff, and clear together",
   ];
   useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, competitions: true, featured: true });
   const state = useSearchStore.getState();
-  const options = { ...state, goingEventIds: [], campusSeasonOptions: [] };
+  const options = { ...state, goingEventIds: [], campusSeasonOptions: [], nonClubs: null };
   expect(filterEvents(candidates, options, () => "America/Toronto", {}).map(event => event.id)).toEqual([90]);
   expect(getFilterCounts(state)).toBe(2);
   const handoff = storeStatesToFilterState(state);
@@ -549,7 +550,7 @@ test("Competitions and Featured intersect, survive handoff, and clear together",
 
 test("cohost names and Instagram handles match cached event search and club filters", () => {
   const shared = { ...events[0], cohosts: [{ id: 9, club_name: "Campus Makers", ig: "campusmakers" }] };
-  const options = { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [] };
+  const options = { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null };
   expect(filterEvents([shared], { ...options, searchQuery: "@campusmakers" }, () => "America/Toronto", {})).toHaveLength(1);
   expect(filterEvents([shared], { ...options, selectedClubs: ["Campus Makers"] }, () => "America/Toronto", {})).toHaveLength(1);
 });
@@ -561,7 +562,7 @@ test("Featured reads publication metadata from the cached feed and clears withou
     { ...events[0], id: 101, featured: false },
     { ...events[0], id: 102, featured: true },
   ];
-  const options = { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [] };
+  const options = { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null };
   expect(filterEvents(cached, { ...options, featured: true }, () => "America/Toronto", {}).map(event => event.id)).toEqual([102]);
   expect(filterEvents(cached, { ...options, featured: false }, () => "America/Toronto", {}).map(event => event.id)).toEqual([100, 101, 102]);
   const refreshed = cached.map(event => ({ ...event, featured: false }));
@@ -569,31 +570,45 @@ test("Featured reads publication metadata from the cached feed and clears withou
 });
 
 
-test("Clubs only leaves the campus's events out, and only a reader trying campus events out has the chip", () => {
+test("the host choice lists clubs' events, everyone's or the institution's, and only a reader trying campus events out has it", () => {
   const hosted = [
-    { ...events[0], id: 301, club_id: 7 },
+    { ...events[0], id: 301, club_id: 7, sports_game: true },
     { ...events[0], id: 302, club_id: 8 },
     { ...events[0], id: 303, club_id: null },
     // A club runs it with the campus, so it is the club's event.
     { ...events[0], id: 304, club_id: 7, cohosts: [{ id: 9, club_name: "Chess Club", logo_url: null }] },
+    { ...events[0], id: 305, club_id: 6 },
   ] as Event[];
-  const ids = (filters: { clubsOnly: boolean; campusClubIds: ReadonlySet<number> | null }) => filterEvents(hosted, {
-    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], ...filters,
+  const hosts: NonClubHosts = { campus: new Set([7]), studentGov: new Set([6]) };
+  const ids = (hostScope: EventHostScope, options: { nonClubs?: NonClubHosts | null; sportsGame?: boolean } = {}) => filterEvents(hosted, {
+    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], hostScope, nonClubs: hosts, ...options,
   }, () => "America/Toronto").map(event => event.id);
-  const campus = new Set([7]);
-  expect(ids({ clubsOnly: true, campusClubIds: campus })).toEqual([302, 303, 304]);
-  expect(ids({ clubsOnly: false, campusClubIds: campus })).toEqual([301, 302, 303, 304]);
-  // Every other reader sees every club as a club, so the filter keeps everything.
-  expect(ids({ clubsOnly: true, campusClubIds: null })).toEqual([301, 302, 303, 304]);
-  expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).not.toContain("clubsOnly");
-  expect(getEventQuickFilters({ clubsOnlyAvailable: true }).map(filter => filter.id).slice(0, 3)).toEqual(["date", "location", "clubsOnly"]);
-  // Kept per school like the other quick filters.
-  expect(normalizeFilterState({ clubsOnly: true }).clubsOnly).toBe(true);
-  expect(normalizeFilterState({}).clubsOnly).toBe(false);
-  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, clubsOnly: true });
-  expect(storeStatesToFilterState(useSearchStore.getState()).clubsOnly).toBe(true);
+  expect(ids("clubs")).toEqual([302, 303, 304]);
+  expect(ids("all")).toEqual([301, 302, 303, 304, 305]);
+  expect(ids("institutional")).toEqual([301, 305]);
+  // Varsity games are the campus's own, so their chip finds them under Clubs only too.
+  expect(ids("clubs", { sportsGame: true })).toEqual([301]);
+  // Every other reader sees every host as a club, so the choice keeps everything.
+  expect(ids("clubs", { nonClubs: null })).toEqual([301, 302, 303, 304, 305]);
+  expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).not.toContain("hostScope");
+  expect(getEventQuickFilters({ hostScopeAvailable: true }).map(filter => filter.id).slice(0, 3)).toEqual(["date", "location", "hostScope"]);
+  expect(EVENT_HOST_SCOPES).toEqual(["clubs", "all", "institutional"]);
+});
+
+test("the host choice starts at Clubs only, narrows nothing by itself, and outlives clearing the filters but not a reset", () => {
+  expect(EMPTY_FILTER_STATE.hostScope).toBe("clubs");
+  expect(normalizeFilterState({}).hostScope).toBe("clubs");
+  expect(normalizeFilterState({ hostScope: "everyone" }).hostScope).toBe("clubs");
+  expect(normalizeFilterState({ hostScope: "institutional" }).hostScope).toBe("institutional");
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "all", featured: true });
   expect(getFilterCounts(useSearchStore.getState())).toBe(1);
+  expect(clearNarrowingFilterState(storeStatesToFilterState(useSearchStore.getState()))).toEqual({ ...EMPTY_FILTER_STATE, hostScope: "all" });
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "all" });
+  // With nothing else picked no filter is on, so each day's campus events still fold; Reset is offered.
+  expect(getFilterCounts(useSearchStore.getState())).toBe(0);
   expect(eventFiltersChanged(useSearchStore.getState())).toBe(true);
+  useSearchStore.getState().setFilterState(EMPTY_FILTER_STATE);
+  expect(eventFiltersChanged(useSearchStore.getState())).toBe(false);
 });
 
 test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New and the rest, with More filters last", () => {
@@ -628,7 +643,7 @@ test("Free food matches the free_food_on_campus flag, apart from Food and price,
     { ...events[0], id: 204, free_food_on_campus: null, price: null },
     { ...events[0], id: 205, price: 0 },
   ] as Event[];
-  const results = () => filterEvents(candidates, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [] }, () => "America/Toronto").map(event => event.id);
+  const results = () => filterEvents(candidates, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto").map(event => event.id);
   const filename = new URL("../src/features/search/hooks/useFilterState.ts", import.meta.url);
   const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },

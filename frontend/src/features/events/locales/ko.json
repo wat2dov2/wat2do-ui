@@ -53,6 +53,8 @@
     "past": "종료됨",
     "noEventsScheduled": "예정된 이벤트 없음",
     "noEventsScheduledDesc": "현재 예정된 이벤트가 없습니다. 나중에 다시 확인하세요!",
+    "noInstitutionalEvents": "아직 대학 이벤트가 없습니다",
+    "noInstitutionalEventsDesc": "대학이나 총학생회의 예정된 이벤트가 없습니다. 나중에 다시 확인하세요!",
     "dateFilter": {
       "label": "이벤트 날짜",
       "any": "모든 날짜",
@@ -164,7 +166,6 @@
       "clusterNear_other": "{{location}} 근처 이벤트 {{count}}개",
       "campusWorld": "3D 캠퍼스 지도",
       "mapCredit": "© OpenStreetMap 기여자",
-      "notOnCampusMap": "캠퍼스 지도에 없음",
       "placeEvents": "이벤트 {{count}}개",
       "placeEvents_other": "이벤트 {{count}}개",
       "sheetHandle": "이벤트 더 보기 또는 줄이기"

@@ -55,6 +55,8 @@
     "past": "Passato",
     "noEventsScheduled": "Nessun evento programmato",
     "noEventsScheduledDesc": "Al momento non ci sono eventi programmati. Riprova più tardi!",
+    "noInstitutionalEvents": "Ancora nessun evento istituzionale",
+    "noInstitutionalEventsDesc": "Niente in programma dall'università o dalla sua unione studentesca. Torna più tardi!",
     "dateFilter": {
       "label": "Data dell’evento",
       "any": "Qualsiasi giorno",
@@ -180,7 +182,6 @@
       "clusterNear_other": "{{count}} eventi vicino a {{location}}",
       "campusWorld": "Mappa 3D del campus",
       "mapCredit": "© collaboratori di OpenStreetMap",
-      "notOnCampusMap": "Non è sulla mappa del campus",
       "placeEvents": "{{count}} evento",
       "placeEvents_one": "{{count}} evento",
       "placeEvents_many": "{{count}} eventi",

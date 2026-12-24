@@ -19,7 +19,7 @@ import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck
 import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { ClubCategoryBadges } from "@/features/clubs/components/ClubCategoryBadges";
 import { CampusOfficeBadge } from "@/features/clubs/components/CampusOfficeBadge";
-import { useIsCampusClub } from "@/features/clubs/hooks/useCampusClubs";
+import { useIsCampusClub } from "@/features/clubs/hooks/useNonClubHosts";
 import { ClubEventsGrid } from "@/features/events/components/ClubEventsGrid";
 import { ClubPositionsGrid } from "@/features/positions/components/ClubPositionsGrid";
 import { getClubById } from "@/features/clubs/api/clubs.api";

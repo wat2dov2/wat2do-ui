@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Landmark, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EventCard } from "@/features/events/components/EventCard";
+import type { NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import type { Event } from "@/shared/types";
 import { formatCardDate, formatEventDateSectionRange, type EventDateSection } from "@/shared/utils/date";
 import { foldCampusEvents, type CampusDayFold, type FoldedDateSectionGroup } from "@/features/events/lib/campusEventFolds";
@@ -35,16 +36,20 @@ interface EventListProps {
    * the start filter so past events matching the same query load.
    */
   onShowPastEvents?: () => void;
+  /** The list holds only the institution's events, which the empty state then says there are none of. */
+  institutionalOnly?: boolean;
+  /** Offered when nothing is found while the reader's host choice leaves some hosts out: lists everyone's events. */
+  onShowAllHosts?: () => void;
   /** `null` until the live stats query succeeds. */
   eventStats: Record<string, EventStats> | null;
   isLoading?: boolean;
   groupByDateSections?: boolean;
   /**
-   * The school's campus clubs, for a list that shows only a few of each day's
+   * The school's hosts that are not clubs, for a list that shows only a few of each day's
    * campus events and folds the rest under one row (`foldCampusEvents`); null
    * for a list that shows every event it holds.
    */
-  foldedCampusClubIds?: ReadonlySet<number> | null;
+  foldedNonClubs?: NonClubHosts | null;
   /** The reader's query (search, filters, sort); only a change here returns the list to its first batch. */
   resetKey?: string;
   /**
@@ -135,10 +140,12 @@ export function EventList({
   hasActiveFilters = false,
   includePast = false,
   onShowPastEvents,
+  institutionalOnly = false,
+  onShowAllHosts,
   eventStats,
   isLoading = false,
   groupByDateSections = true,
-  foldedCampusClubIds = null,
+  foldedNonClubs = null,
   resetKey,
   totalCount,
   loadFailureNotice,
@@ -156,9 +163,9 @@ export function EventList({
   }, []);
   const dateSectionGroups = useMemo(
     () => groupByDateSections
-      ? foldCampusEvents(groupEventsByDateSection(events, getSchoolTimezone, new Date(), includePast), foldedCampusClubIds, openCampusDays, getSchoolTimezone)
+      ? foldCampusEvents(groupEventsByDateSection(events, getSchoolTimezone, new Date(), includePast), foldedNonClubs, openCampusDays, getSchoolTimezone)
       : [],
-    [events, foldedCampusClubIds, getSchoolTimezone, groupByDateSections, includePast, openCampusDays],
+    [events, foldedNonClubs, getSchoolTimezone, groupByDateSections, includePast, openCampusDays],
   );
   const sectionOrderedEvents = useMemo(
     () =>
@@ -218,24 +225,29 @@ export function EventList({
         title={
           hasActiveFilters
             ? t("events.noEventsFound")
-            : t("events.noEventsScheduled")
+            : institutionalOnly ? t("events.noInstitutionalEvents") : t("events.noEventsScheduled")
         }
         description={
           hasActiveFilters
             ? t("events.noEventsFoundDesc")
-            : t("events.noEventsScheduledDesc")
+            : institutionalOnly ? t("events.noInstitutionalEventsDesc") : t("events.noEventsScheduledDesc")
         }
         action={
-          hasActiveFilters && (onClearFilters || onShowPastEvents) ? (
+          onShowAllHosts || (hasActiveFilters && (onClearFilters || onShowPastEvents)) ? (
             <Stack direction="horizontal" gap={2} justify="center" wrap>
-              {onClearFilters ? (
+              {hasActiveFilters && onClearFilters ? (
                 <Button variant="outline" onMouseDown={onClearFilters}>
                   {t("events.clearAllFilters")}
                 </Button>
               ) : null}
-              {onShowPastEvents ? (
+              {hasActiveFilters && onShowPastEvents ? (
                 <Button variant="outline" onClick={onShowPastEvents}>
                   {t("events.seePastEvents")}
+                </Button>
+              ) : null}
+              {onShowAllHosts ? (
+                <Button variant="outline" onClick={onShowAllHosts}>
+                  {t("filters.hostScope.all")}
                 </Button>
               ) : null}
             </Stack>

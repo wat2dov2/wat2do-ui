@@ -522,7 +522,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await installMocks(page, next, gates, (path) => path === "/events/1");
       await page.addInitScript(OBSERVE_SHIFTS);
       gates.late.open();
-      // More events draws from the complete feed, which the page loads after its first screen.
+      // The drawer's arrows step through the complete feed, which the page loads after its first screen.
       const completeFeed = page.waitForResponse(response => new URL(response.url()).pathname === "/api/discovery");
       await page.goto(`${BASE}/events`);
       await completeFeed;

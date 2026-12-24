@@ -215,21 +215,10 @@ pub async fn get_user_by_email(
 pub struct MeResponse {
     #[serde(flatten)]
     pub user: UserResponse,
-    /// Whether the events page shows this account its grid beside the 3D
-    /// campus map: only the accounts the API's settings list, while it is
-    /// tried out.
-    pub side_by_side_map: bool,
-    /// Whether the site shows this account which clubs the campus runs
+    /// Whether the site shows this account which hosts are not student clubs
     /// (`GET /clubs/campus`): only the accounts the API's settings list,
     /// while campus events are tried out.
     pub campus_events: bool,
-}
-
-/// While the side-by-side events map is tried out, exactly the accounts
-/// `SIDE_BY_SIDE_MAP_USER_IDS` lists see it, whatever their role (Tony,
-/// 2026-12-12: only his own accounts).
-fn sees_side_by_side_map(user: &UserResponse, listed: &[Uuid]) -> bool {
-    listed.contains(&user.id)
 }
 
 #[utoipa::path(
@@ -252,11 +241,9 @@ pub async fn get_me(
     })
     .await?;
     let user = get_or_404(user, USER_PROFILE_NOT_FOUND)?;
-    let side_by_side_map = sees_side_by_side_map(&user, &state.settings.side_by_side_map_user_ids);
     let campus_events = previews_campus_events(user.id, &state.settings.campus_events_user_ids);
     Ok(Json(MeResponse {
         user,
-        side_by_side_map,
         campus_events,
     }))
 }
@@ -927,40 +914,29 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_listed_accounts_see_the_side_by_side_map() {
-        let user = |role: &str, id: Uuid| UserResponse {
+    fn the_campus_events_flag_rides_along_with_the_accounts_own_fields() {
+        let user = UserResponse {
             email: "reader@example.com".to_owned(),
             full_name: None,
             avatar_url: None,
-            id,
+            id: Uuid::from_u128(1),
             faculty: None,
             school: None,
             interests: None,
             is_first_year: false,
-            role: role.to_owned(),
+            role: "user".to_owned(),
             payout_email: None,
             promoter_tos_accepted_at: None,
             promoter_tos_version: None,
             created_at: Utc::now(),
             updated_at: Utc::now(),
         };
-        let listed = Uuid::from_u128(1);
-        let other = Uuid::from_u128(2);
-        assert!(sees_side_by_side_map(&user("user", listed), &[listed]));
-        assert!(sees_side_by_side_map(&user(ROLE_ADMIN, listed), &[listed]));
-        // An admin the list leaves out does not see it either.
-        assert!(!sees_side_by_side_map(&user(ROLE_ADMIN, other), &[listed]));
-        assert!(!sees_side_by_side_map(&user("user", other), &[listed]));
-        assert!(!sees_side_by_side_map(&user("user", other), &[]));
-        // The flags ride along with the account's own fields.
         let me = serde_json::to_value(MeResponse {
-            user: user("user", listed),
-            side_by_side_map: true,
-            campus_events: false,
+            user,
+            campus_events: true,
         })
         .unwrap();
-        assert_eq!(me["side_by_side_map"], json!(true));
-        assert_eq!(me["campus_events"], json!(false));
+        assert_eq!(me["campus_events"], json!(true));
         assert_eq!(me["role"], json!("user"));
     }
 

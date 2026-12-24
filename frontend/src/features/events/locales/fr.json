@@ -55,6 +55,8 @@
     "past": "Passé",
     "noEventsScheduled": "Aucun événement prévu",
     "noEventsScheduledDesc": "Aucun événement n'est actuellement prévu. Revenez plus tard !",
+    "noInstitutionalEvents": "Aucun événement institutionnel pour l'instant",
+    "noInstitutionalEventsDesc": "Rien de prévu par l'université ou son association étudiante. Revenez plus tard !",
     "dateFilter": {
       "label": "Date de l’événement",
       "any": "N’importe quel jour",
@@ -180,7 +182,6 @@
       "clusterNear_other": "{{count}} événements près de {{location}}",
       "campusWorld": "Carte 3D du campus",
       "mapCredit": "© les contributeurs d’OpenStreetMap",
-      "notOnCampusMap": "Absent de la carte du campus",
       "placeEvents": "{{count}} événement",
       "placeEvents_one": "{{count}} événement",
       "placeEvents_many": "{{count}} événements",

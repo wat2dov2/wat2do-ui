@@ -55,7 +55,7 @@ export function buildEventFeedFirstScreen(
 ): EventFeedFirstScreen {
   const stillOnEvents = feed.items.filter((event) => hasActiveEventOccurrence(event, nowMs));
   const listedEvents = sortEvents(
-    filterEvents(feed.items, { ...DEFAULT_QUERY, goingEventIds: [], campusSeasonOptions: [], campusClubIds: null, startNowMs: nowMs }, getSchoolTimezone),
+    filterEvents(feed.items, { ...DEFAULT_QUERY, goingEventIds: [], campusSeasonOptions: [], nonClubs: null, startNowMs: nowMs }, getSchoolTimezone),
     DEFAULT_QUERY,
   );
   const sections = groupEventsByDateSection(getUniqueEvents(listedEvents), getSchoolTimezone, new Date(nowMs));

@@ -53,6 +53,8 @@
     "past": "Past",
     "noEventsScheduled": "No events scheduled",
     "noEventsScheduledDesc": "No events are currently scheduled. Check back later!",
+    "noInstitutionalEvents": "No institutional events yet",
+    "noInstitutionalEventsDesc": "Nothing from the university or its student union is coming up. Check back later!",
     "dateFilter": {
       "label": "Event date",
       "any": "Any day",
@@ -167,7 +169,6 @@
       "clusterNear_other": "{{count}} events near {{location}}",
       "campusWorld": "3D campus map",
       "mapCredit": "© OpenStreetMap contributors",
-      "notOnCampusMap": "Not on the campus map",
       "placeEvents": "{{count}} event",
       "placeEvents_one": "{{count}} event",
       "placeEvents_other": "{{count}} events",

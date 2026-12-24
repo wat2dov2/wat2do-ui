@@ -56,6 +56,8 @@
     "past": "Прошедшее",
     "noEventsScheduled": "События не запланированы",
     "noEventsScheduledDesc": "В данный момент события не запланированы. Загляните позже!",
+    "noInstitutionalEvents": "Пока нет мероприятий университета",
+    "noInstitutionalEventsDesc": "Университет и студенческий союз пока ничего не планируют. Загляните позже!",
     "dateFilter": {
       "label": "Дата события",
       "any": "Любой день",
@@ -188,7 +190,6 @@
       "clusterNear_other": "{{count}} события рядом с {{location}}",
       "campusWorld": "3D-карта кампуса",
       "mapCredit": "© участники OpenStreetMap",
-      "notOnCampusMap": "Нет на карте кампуса",
       "placeEvents": "{{count}} событие",
       "placeEvents_one": "{{count}} событие",
       "placeEvents_few": "{{count}} события",

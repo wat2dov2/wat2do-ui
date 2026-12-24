@@ -17,13 +17,13 @@ import {
 } from "@/shared/utils/date";
 import { getEventCategory } from "@/shared/utils/event";
 import { buildingResolver, type CampusBuilding } from "@/shared/lib/campusBuildings";
-import { isCampusEvent } from "@/features/clubs/lib/campusClubs";
+import { isInHostScope, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 
 interface SearchFilters extends Omit<SearchStoreFilterValues, "sortBy" | "sortOrder"> {
   goingEventIds: number[];
   campusSeasonOptions: readonly CampusSeasonFilterOption[];
-  /** The school's campus clubs while the reader tries campus events out (`useCampusClubIds`), else null. */
-  campusClubIds: ReadonlySet<number> | null;
+  /** The school's hosts that are not clubs while the reader tries campus events out (`useNonClubHosts`), else null. */
+  nonClubs: NonClubHosts | null;
   /** The moment the default start ("now") stands for: the time the list is drawn at, else the clock. */
   startNowMs?: number | null;
 }
@@ -91,25 +91,11 @@ export interface LocationOption {
   searchText: string;
 }
 
-/** An event's place as the location filter reads it: its text, and the building it names at a school with a building table. */
-function eventPlace(event: Event): { label: string; building: CampusBuilding | null } {
+/** The location filter's key for an event's place: its building's at a school with a building table, else its text's. */
+function eventLocationKeys(event: Event): string[] {
   const label = event.location?.replace(/\s+/g, " ").trim() ?? "";
-  return { label, building: label ? buildingResolver(event.school)?.resolve(label) ?? null : null };
-}
-
-/**
- * Whether an event is at one of the chosen places (their `locationChoiceKey`s):
- * its building's, at a school with a building table, or its text's.
- */
-export function isAtChosenLocation(event: Event, chosenKeys: ReadonlySet<string>): boolean {
-  const { label, building } = eventPlace(event);
-  return (building !== null && chosenKeys.has(buildingLocationValue(building.id))) || chosenKeys.has(locationKey(label));
-}
-
-/** What choosing an event's place keeps in the location filter: its building's value, else its text; null when it has no place. */
-export function eventLocationValue(event: Event): string | null {
-  const { label, building } = eventPlace(event);
-  return building ? buildingLocationValue(building.id) : label || null;
+  const building = label ? buildingResolver(event.school)?.resolve(label) : null;
+  return building ? [buildingLocationValue(building.id), locationKey(label)] : [locationKey(label)];
 }
 
 /**
@@ -394,7 +380,8 @@ export function filterEvents(
     if (filters.competitions && event.competition !== true) return false;
     if (filters.featured && event.featured !== true) return false;
     if (filters.sportsGame && event.sports_game !== true) return false;
-    if (filters.clubsOnly && isCampusEvent(event, filters.campusClubIds)) return false;
+    // Varsity games are the campus's own, so asking for them finds them in every host choice.
+    if (!filters.sportsGame && !isInHostScope(event, filters.hostScope, filters.nonClubs)) return false;
     if (recurringIds && !recurringIds.has(event.id)) return false;
 
 
@@ -417,7 +404,7 @@ export function filterEvents(
     if (price < minPrice || price > maxPrice) return false;
 
     // Any of the chosen places.
-    if (locationKeys.size > 0 && !isAtChosenLocation(event, locationKeys)) return false;
+    if (locationKeys.size > 0 && !eventLocationKeys(event).some(key => locationKeys.has(key))) return false;
 
     if (foods.length > 0) {
       const availableFoods = food.map((item) => item.toLocaleLowerCase());

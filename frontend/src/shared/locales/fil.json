@@ -203,7 +203,12 @@
     "anyPrice": "Anumang presyo",
     "clearSection": "I-clear ang {{section}}",
     "allLocations": "Lahat ng lugar",
-    "clubsOnly": "Mga organisasyon lang",
+    "hostScope": {
+      "label": "Sino ang nagpapatakbo ng mga event",
+      "clubs": "Mga organisasyon lang",
+      "all": "Mga organisasyon at unibersidad",
+      "institutional": "Unibersidad lang"
+    },
     "otherPlaces": "Iba pang lugar",
     "searchLocations": "Maghanap ng lugar",
     "noLocations": "Wala pang lugar",

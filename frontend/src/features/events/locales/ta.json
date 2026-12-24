@@ -54,6 +54,8 @@
     "past": "கடந்தது",
     "noEventsScheduled": "நிகழ்வுகள் திட்டமிடப்படவில்லை",
     "noEventsScheduledDesc": "தற்போது எந்த நிகழ்வுகளும் திட்டமிடப்படவில்லை. பின்னர் மீண்டும் சரிபார்க்கவும்!",
+    "noInstitutionalEvents": "இன்னும் பல்கலைக்கழக நிகழ்வுகள் இல்லை",
+    "noInstitutionalEventsDesc": "பல்கலைக்கழகம் அல்லது மாணவர் சங்கத்திடமிருந்து இப்போது எதுவும் இல்லை. பின்னர் மீண்டும் பாருங்கள்!",
     "dateFilter": {
       "label": "நிகழ்வு தேதி",
       "any": "எந்த நாளும்",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{location}} அருகே {{count}} நிகழ்வுகள்",
       "campusWorld": "வளாகத்தின் 3D வரைபடம்",
       "mapCredit": "© OpenStreetMap பங்களிப்பாளர்கள்",
-      "notOnCampusMap": "வளாக வரைபடத்தில் இல்லை",
       "placeEvents": "{{count}} நிகழ்வு",
       "placeEvents_one": "{{count}} நிகழ்வு",
       "placeEvents_other": "{{count}} நிகழ்வுகள்",

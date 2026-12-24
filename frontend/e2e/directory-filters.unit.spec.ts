@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
-import { isCampusClub } from "../src/features/clubs/lib/campusClubs";
+import { nonClubKind, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
@@ -111,8 +111,8 @@ test("signing out starts a directory's search and filters over", () => {
   expect(store.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { kind: "all" } });
 });
 
-/** The clubs directory's hook, for a reader who sees the clubs `campusClubIds` names as the campus's (null: every club is a club). */
-function loadClubsPage(campusClubIds: ReadonlySet<number> | null = null) {
+/** The clubs directory's hook, for a reader who sees the hosts `nonClubs` names as no clubs (null: every host is a club). */
+function loadClubsPage(nonClubs: NonClubHosts | null = null) {
   return loadPageHook<typeof import("../src/features/clubs/hooks/useClubsPage").useClubsPage>(
     "../src/features/clubs/hooks/useClubsPage.ts", "useClubsPage", {
       "@/shared/hooks/useAppConstants": { useAppConstants: () => ({ club_categories: ["Social", "Technology"] }) },
@@ -122,8 +122,8 @@ function loadClubsPage(campusClubIds: ReadonlySet<number> | null = null) {
       "@tanstack/react-query": { useQuery: () => ({ data: { items: clubs }, isLoading: false, isLoadingError: false }) },
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
       "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
-      "@/features/clubs/hooks/useCampusClubs": { useCampusClubIds: () => campusClubIds },
-      "@/features/clubs/lib/campusClubs": { isCampusClub },
+      "@/features/clubs/hooks/useNonClubHosts": { useNonClubHosts: () => nonClubs },
+      "@/features/clubs/lib/nonClubHosts": { nonClubKind },
     },
   );
 }
@@ -159,9 +159,9 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
   expect(page.render(options).clubs.map(club => club.id)).toEqual([1, 2, 3]);
 });
 
-test("a reader trying campus events out finds only student clubs and governments in the directory, and still their followed campus pages", () => {
+test("a reader trying campus events out finds only student clubs in the directory, and still the campus and union pages they follow", () => {
   useClubFiltersStore.getState().resetFilters();
-  const page = loadClubsPage(new Set([2, 3]));
+  const page = loadClubsPage({ campus: new Set([2]), studentGov: new Set([3]) });
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };
   page.mount();
   let directory = page.render(options);

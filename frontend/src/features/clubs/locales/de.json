@@ -72,6 +72,8 @@
     "clubLabel_one": "Organisation",
     "badgeMenuLabel": "{{club}} und weitere Organisationen",
     "campusOffice": "Von der Universität betrieben",
+    "campusHostTooltip": "Von der Universität betrieben, kein Studierendenclub",
+    "studentUnionTooltip": "Studierendenvertretung, kein Club",
     "upcomingEvents": "Kommende Veranstaltungen",
     "eventCount_one": "{{count}} Veranstaltung",
     "positionCount_one": "{{count}} Position",

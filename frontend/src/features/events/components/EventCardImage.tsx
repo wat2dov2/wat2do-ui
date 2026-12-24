@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
-import { useEventHosts } from "@/features/clubs/hooks/useCampusClubs";
+import { useEventHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import { useCurrentTime, useGoingEvents } from "@/features/events/hooks/useGoingEvents";
 import {
   formatStartsIn,
@@ -64,7 +64,7 @@ export function EventCardImage({
   const canExpandImage = variant === "detail" && imageSrc && !event.source_video_url && !isProfileFallback;
   const eagerImage = variant === "detail" || priority;
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
-  const { hosts, campusEvent } = useEventHosts(event);
+  const { hosts, nonClub } = useEventHosts(event);
 
   // Null on the server and while hydrating: cached HTML must never carry a stale
   // countdown, so it appears after mount and ticks with the clock from then on.
@@ -182,7 +182,7 @@ export function EventCardImage({
               clubLogoUrl={hosts.club_logo_url}
               cohosts={hosts.cohosts}
               verified={hosts.verified}
-              campusOffice={campusEvent}
+              nonClub={nonClub}
               disabled={!interactive}
               logoLoading={eagerImage ? "eager" : "lazy"}
               onNavigate={onClubNavigate}

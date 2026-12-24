@@ -56,6 +56,8 @@
     "past": "Minione",
     "noEventsScheduled": "Brak zaplanowanych wydarzeń",
     "noEventsScheduledDesc": "Obecnie nie ma zaplanowanych wydarzeń. Sprawdź później!",
+    "noInstitutionalEvents": "Brak wydarzeń uczelni",
+    "noInstitutionalEventsDesc": "Uczelnia ani samorząd studencki nic teraz nie planują. Zajrzyj później!",
     "dateFilter": {
       "label": "Data wydarzenia",
       "any": "Dowolny dzień",
@@ -188,7 +190,6 @@
       "clusterNear_other": "{{count}} wydarzenia w pobliżu {{location}}",
       "campusWorld": "Mapa 3D kampusu",
       "mapCredit": "© współtwórcy OpenStreetMap",
-      "notOnCampusMap": "Poza mapą kampusu",
       "placeEvents": "{{count}} wydarzenie",
       "placeEvents_one": "{{count}} wydarzenie",
       "placeEvents_few": "{{count}} wydarzenia",

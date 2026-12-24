@@ -72,6 +72,8 @@
     "clubLabel_one": "संगठन",
     "badgeMenuLabel": "{{club}} और अन्य संगठन",
     "campusOffice": "विश्वविद्यालय द्वारा संचालित",
+    "campusHostTooltip": "विश्वविद्यालय द्वारा संचालित, यह क्लब नहीं है",
+    "studentUnionTooltip": "छात्र संघ, यह क्लब नहीं है",
     "upcomingEvents": "आगामी कार्यक्रम",
     "eventCount_one": "{{count}} घटना",
     "positionCount_one": "{{count}} पद",

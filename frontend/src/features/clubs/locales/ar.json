@@ -82,6 +82,8 @@
     "clubLabel_many": "منظمة",
     "badgeMenuLabel": "{{club}} ومنظمات أخرى",
     "campusOffice": "تديره الجامعة",
+    "campusHostTooltip": "تديره الجامعة، وليس ناديًا طلابيًا",
+    "studentUnionTooltip": "اتحاد الطلبة، وليس ناديًا طلابيًا",
     "upcomingEvents": "الفعاليات القادمة",
     "positionCount_zero": "{{count}} مناصب",
     "positionCount_two": "{{count}} منصبان",

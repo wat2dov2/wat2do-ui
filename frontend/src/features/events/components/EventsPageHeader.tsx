@@ -8,6 +8,7 @@ import { FilterDropdown } from "@/features/search/components/FilterDropdown";
 import { LocationFilter } from "@/features/search/components/LocationFilter";
 import { DateFilterSelect } from "@/features/events/components/DateFilterSelect";
 import { EventViewSelect } from "@/features/events/components/EventViewSelect";
+import { HostScopeSelect } from "@/features/events/components/HostScopeSelect";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
 import { getEventQuickFilters, START_FROM_NOW } from "@/shared/constants/eventFilters";
@@ -30,8 +31,7 @@ interface EventsPageHeaderProps {
   filters: ReturnType<typeof useSearch>;
   school: string;
   view: EventBrowseView;
-  /** Absent while the page shows one view only (the grid beside its campus map), which has no view picker. */
-  onViewChange?: (view: EventBrowseView) => void;
+  onViewChange: (view: EventBrowseView) => void;
   /** Null while the feed loads. */
   count: number | null;
   /** When the school's feed was read; null in the route's loading state. */
@@ -79,7 +79,7 @@ export function EventsPageHeader({
   const quickFilters = getEventQuickFilters({
     profileCompleted,
     sportsGameAvailable: filters.sportsGameAvailable,
-    clubsOnlyAvailable: filters.campusClubIds !== null,
+    hostScopeAvailable: filters.nonClubs !== null,
   });
   const renderSeasonChip = (season: CampusSeasonFilterOption) => (
     <Button activation="click" key={season.id} variant={filters.campusSeasonIds.includes(season.id) ? "primary" : "outline"} size="sm" onClick={() => filters.toggleCampusSeason(season.id)} aria-pressed={filters.campusSeasonIds.includes(season.id)}>
@@ -102,7 +102,7 @@ export function EventsPageHeader({
         onSearchClear={() => filters.setSearchQuery("")}
       />
       <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
-        {onViewChange ? <EventViewSelect value={view} onChange={onViewChange} /> : null}
+        <EventViewSelect value={view} onChange={onViewChange} />
         {quickFilters.map(config => {
           switch (config.id) {
             case "new":
@@ -117,6 +117,8 @@ export function EventsPageHeader({
               return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} onChange={filters.setDateFilter} />;
             case "location":
               return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
+            case "hostScope":
+              return <HostScopeSelect key={config.id} value={filters.hostScope} onChange={filters.setHostScope} />;
             case "moreFilters":
               // Rendered after the category chips, at the row's far right end.
               return null;

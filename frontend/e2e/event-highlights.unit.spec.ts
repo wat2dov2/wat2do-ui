@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
-import { buildEventHighlights, withoutCampusEvents } from "../src/features/events/lib/eventHighlights";
+import { buildEventHighlights, withoutNonClubEvents } from "../src/features/events/lib/eventHighlights";
 import { controlBox } from "../src/shared/config/controlBox";
 import { isNetworkingEvent } from "../src/shared/utils/event";
 
@@ -182,19 +182,20 @@ test("a reader trying campus events out gets featured and new rows of club event
     event(4, 6, { source_image_url: null }),
     event(5, 7, { source_image_url: null }),
   ];
-  const campus = new Set([2, 5]);
+  // One is the campus's, the other the student union's.
+  const campus = { campus: new Set([2]), studentGov: new Set([5]) };
   const ids = (highlights: ReturnType<typeof buildEventHighlights>) => [highlights.featured, highlights.fresh].map(row => row.map(item => item.id));
   const everyone = buildEventHighlights(events, NOW_MS);
   expect(ids(everyone)).toEqual([[1, 2, 3], [5, 4]]);
   expect(ids(buildEventHighlights(events, NOW_MS, campus))).toEqual([[1, 3], [4]]);
   // The server's cut knows no reader, so the same events leave it in the browser.
-  expect(ids(withoutCampusEvents(everyone, campus))).toEqual([[1, 3], [4]]);
-  expect(withoutCampusEvents(everyone, null)).toBe(everyone);
+  expect(ids(withoutNonClubEvents(everyone, campus))).toEqual([[1, 3], [4]]);
+  expect(withoutNonClubEvents(everyone, null)).toBe(everyone);
 });
 
 test("a day of new campus events never empties the new row", () => {
   const added = (id: number, hoursAgo: number) => event(id, id, { source_image_url: null, added_at: new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString() });
   const campus = Array.from({ length: rowCardCount + 3 }, (_, index) => added(100 + index, 1));
-  const fresh = buildEventHighlights([...campus, added(1, 30), added(2, 40)], NOW_MS, new Set(campus.map(item => item.club_id!))).fresh;
+  const fresh = buildEventHighlights([...campus, added(1, 30), added(2, 40)], NOW_MS, { campus: new Set(campus.map(item => item.club_id!)), studentGov: new Set() }).fresh;
   expect(fresh.map(item => item.id)).toEqual([1, 2]);
 });

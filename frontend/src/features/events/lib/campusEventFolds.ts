@@ -1,5 +1,5 @@
 import type { DateSectionGroup } from "@/features/events/lib/eventDateSections";
-import { isCampusEvent } from "@/features/clubs/lib/campusClubs";
+import { isCampusEvent, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence, schoolCalendarDate } from "@/shared/utils/date";
@@ -27,23 +27,24 @@ function eventDayKey(event: Event, group: DateSectionGroup, timeZone: string, no
 /**
  * Clubs lead the events list, so it shows at most `campusEventsPerDay` of a
  * day's campus events (`isCampusEvent`), the soonest, and folds the rest under
- * one row for that day (Tony, 2026-12-23). Club events and events that already
- * ended never fold, and a day whose row is open (`openDays`) shows them all in
- * their time order. Without `campusClubIds`, nothing folds.
+ * one row for that day (Tony, 2026-12-23). Club events, student union events
+ * and events that already ended never fold, and a day whose row is open
+ * (`openDays`) shows them all in their time order. Without `nonClubs`, nothing
+ * folds.
  */
 export function foldCampusEvents(
   groups: readonly DateSectionGroup[],
-  campusClubIds: ReadonlySet<number> | null,
+  nonClubs: NonClubHosts | null,
   openDays: ReadonlySet<string>,
   getSchoolTimezone: (school: Event["school"]) => string,
   now: Date = new Date(),
 ): FoldedDateSectionGroup[] {
   return groups.map((group) => {
-    if (campusClubIds === null || group.section.kind === "past") return { ...group, folds: [] };
+    if (nonClubs === null || group.section.kind === "past") return { ...group, folds: [] };
     const shownPerDay = new Map<string, number>();
     const folds = new Map<string, CampusDayFold>();
     const events = group.events.filter((event) => {
-      if (!isCampusEvent(event, campusClubIds)) return true;
+      if (!isCampusEvent(event, nonClubs)) return true;
       const key = eventDayKey(event, group, getSchoolTimezone(event.school), now);
       const shown = shownPerDay.get(key) ?? 0;
       if (shown < controlBox.eventDiscovery.campusEventsPerDay) {

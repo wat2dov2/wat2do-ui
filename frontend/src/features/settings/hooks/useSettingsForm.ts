@@ -49,7 +49,6 @@ const DEFAULT_PROFILE: UserProfile = {
   payoutEmail: null,
   promoterTosAcceptedAt: null,
   promoterTosVersion: null,
-  sideBySideMap: false,
   campusEvents: false,
 };
 

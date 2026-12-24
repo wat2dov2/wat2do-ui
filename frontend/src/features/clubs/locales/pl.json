@@ -74,6 +74,8 @@
     "clubLabel_many": "organizacji",
     "badgeMenuLabel": "{{club}} i inne organizacje",
     "campusOffice": "Prowadzone przez uczelnię",
+    "campusHostTooltip": "Prowadzone przez uczelnię, to nie klub",
+    "studentUnionTooltip": "Samorząd studencki, to nie klub",
     "upcomingEvents": "Nadchodzące wydarzenia",
     "eventCount_one": "{{count}} wydarzenie",
     "eventCount_few": "{{count}} wydarzenia",

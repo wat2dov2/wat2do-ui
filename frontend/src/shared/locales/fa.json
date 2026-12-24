@@ -203,7 +203,12 @@
     "anyPrice": "هر قیمتی",
     "clearSection": "پاک کردن {{section}}",
     "allLocations": "همه‌ی مکان‌ها",
-    "clubsOnly": "فقط سازمان‌ها",
+    "hostScope": {
+      "label": "برگزارکننده رویدادها",
+      "clubs": "فقط سازمان‌ها",
+      "all": "سازمان‌ها و دانشگاه",
+      "institutional": "فقط دانشگاه"
+    },
     "otherPlaces": "مکان‌های دیگر",
     "searchLocations": "جستجوی مکان",
     "noLocations": "هنوز مکانی نیست",

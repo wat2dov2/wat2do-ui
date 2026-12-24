@@ -1039,7 +1039,7 @@ export interface paths {
         };
         /**
          * List Campus Clubs
-         * @description The school's clubs its campus runs, for the accounts trying campus events out; 404 for every other account.
+         * @description The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.
          */
         get: operations["list_campus_clubs_clubs_campus_get"];
         put?: never;
@@ -2634,10 +2634,12 @@ export interface components {
             /** Format: date-time */
             added_at: string;
         };
-        /** @description The clubs a school's campus runs. */
+        /** @description A school's approved hosts that are not student clubs, by club id. */
         CampusClubs: {
-            /** @description The school's approved clubs whose organizer is the campus, by id. */
+            /** @description Those the campus runs. */
             club_ids: number[];
+            /** @description Its student unions, graduate and college ones included. */
+            student_gov_ids: number[];
         };
         /** @description `CampusCoverageCell`: one rounded map cell, with no poster or owner id. */
         CampusCoverageCell: {
@@ -4212,13 +4214,7 @@ export interface components {
         /** @description The signed-in account, with what it alone sees. */
         MeResponse: components["schemas"]["UserResponse"] & {
             /**
-             * @description Whether the events page shows this account its grid beside the 3D
-             *     campus map: only the accounts the API's settings list, while it is
-             *     tried out.
-             */
-            side_by_side_map: boolean;
-            /**
-             * @description Whether the site shows this account which clubs the campus runs
+             * @description Whether the site shows this account which hosts are not student clubs
              *     (`GET /clubs/campus`): only the accounts the API's settings list,
              *     while campus events are tried out.
              */

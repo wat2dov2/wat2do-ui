@@ -32,6 +32,8 @@
     "clubLabel_other": "个组织",
     "badgeMenuLabel": "{{club}} 及其他组织",
     "campusOffice": "由校方主办",
+    "campusHostTooltip": "由校方主办，不是社团",
+    "studentUnionTooltip": "学生会，不是社团",
     "upcomingEvents": "即将举行的活动",
     "noClubsFound": "未找到组织",
     "noClubsFoundDesc": "找不到符合您当前筛选条件的组织。请尝试调整搜索或清除某些筛选条件。",

@@ -58,6 +58,8 @@
     "past": "سابقة",
     "noEventsScheduled": "لا توجد فعاليات مجدولة",
     "noEventsScheduledDesc": "لا توجد فعاليات مجدولة حاليا. تحقق لاحقًا!",
+    "noInstitutionalEvents": "لا توجد فعاليات جامعية بعد",
+    "noInstitutionalEventsDesc": "لا يوجد شيء قادم من الجامعة أو اتحاد الطلبة. عد لاحقًا!",
     "dateFilter": {
       "label": "تاريخ الفعالية",
       "any": "أي يوم",
@@ -204,7 +206,6 @@
       "clusterNear_other": "{{count}} فعالية قرب {{location}}",
       "campusWorld": "خريطة الحرم الجامعي ثلاثية الأبعاد",
       "mapCredit": "© المساهمون في OpenStreetMap",
-      "notOnCampusMap": "ليست على خريطة الحرم الجامعي",
       "placeEvents": "{{count}} فعالية",
       "placeEvents_zero": "{{count}} فعالية",
       "placeEvents_one": "{{count}} فعالية",

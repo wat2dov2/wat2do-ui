@@ -19,7 +19,6 @@ export function getFilterCounts(filters: {
   featured: boolean;
   sportsGame: boolean;
   recurring: boolean;
-  clubsOnly: boolean;
   campusSeasonIds: string[];
   goingFilter: boolean;
   addedSince?: string;
@@ -44,7 +43,6 @@ export function getFilterCounts(filters: {
     (filters.featured ? 1 : 0) +
     (filters.sportsGame ? 1 : 0) +
     (filters.recurring ? 1 : 0) +
-    (filters.clubsOnly ? 1 : 0) +
     filters.campusSeasonIds.length +
     (filters.goingFilter ? 1 : 0) +
     (filters.addedSince ? 1 : 0) +

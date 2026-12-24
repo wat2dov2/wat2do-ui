@@ -72,6 +72,8 @@
     "clubLabel_one": "سازمان",
     "badgeMenuLabel": "{{club}} و سازمان‌های دیگر",
     "campusOffice": "زیر نظر دانشگاه",
+    "campusHostTooltip": "زیر نظر دانشگاه، نه یک انجمن دانشجویی",
+    "studentUnionTooltip": "اتحادیه دانشجویان، نه یک انجمن دانشجویی",
     "upcomingEvents": "رویدادهای آینده",
     "eventCount_one": "{{count}} رویداد",
     "positionCount_one": "{{count}} موقعیت",

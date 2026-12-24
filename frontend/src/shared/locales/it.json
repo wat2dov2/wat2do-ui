@@ -206,7 +206,12 @@
     "anyPrice": "Qualsiasi prezzo",
     "clearSection": "Cancella {{section}}",
     "allLocations": "Tutti i luoghi",
-    "clubsOnly": "Solo organizzazioni",
+    "hostScope": {
+      "label": "Chi organizza gli eventi",
+      "clubs": "Solo organizzazioni",
+      "all": "Organizzazioni e istituzione",
+      "institutional": "Solo istituzione"
+    },
     "otherPlaces": "Altri luoghi",
     "searchLocations": "Cerca luoghi",
     "noLocations": "Ancora nessun luogo",

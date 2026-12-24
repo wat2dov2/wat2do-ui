@@ -200,7 +200,12 @@
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
     "allLocations": "所有地点",
-    "clubsOnly": "仅组织",
+    "hostScope": {
+      "label": "活动主办方",
+      "clubs": "仅组织",
+      "all": "组织和校方",
+      "institutional": "仅校方"
+    },
     "otherPlaces": "其他地点",
     "searchLocations": "搜索地点",
     "noLocations": "暂无地点",

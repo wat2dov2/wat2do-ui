@@ -72,6 +72,8 @@
     "clubLabel_one": "સંસ્થા",
     "badgeMenuLabel": "{{club}} અને અન્ય સંસ્થાઓ",
     "campusOffice": "યુનિવર્સિટી દ્વારા સંચાલિત",
+    "campusHostTooltip": "યુનિવર્સિટી દ્વારા સંચાલિત, આ ક્લબ નથી",
+    "studentUnionTooltip": "વિદ્યાર્થી સંઘ, આ ક્લબ નથી",
     "upcomingEvents": "આગામી ઇવેન્ટ્સ",
     "eventCount_one": "{{count}} ઇવેન્ટ",
     "positionCount_one": "{{count}} હોદ્દો",

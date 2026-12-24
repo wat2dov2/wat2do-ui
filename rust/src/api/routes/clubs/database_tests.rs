@@ -786,7 +786,7 @@ async fn a_finished_carousel_edit_drops_the_slide_and_keeps_the_new_caption() {
 }
 
 #[tokio::test]
-async fn only_listed_accounts_learn_which_clubs_the_campus_runs() {
+async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
     let Some(db) = database() else { return };
     let (listed, _, listed_token) = user(&db, "user").await;
     let (_, _, admin_token) = user(&db, "admin").await;
@@ -808,7 +808,7 @@ async fn only_listed_accounts_learn_which_clubs_the_campus_runs() {
             .unwrap();
     }
 
-    // The listed account learns the campus's clubs, and is told it previews them.
+    // The listed account learns the campus's clubs and the unions, and is told it previews them.
     let (status, campus) = get(
         &state,
         "/clubs/campus?school=UWaterloo",
@@ -816,12 +816,12 @@ async fn only_listed_accounts_learn_which_clubs_the_campus_runs() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{campus}");
-    let ids: Vec<i64> = serde_json::from_value(campus["club_ids"].clone()).unwrap();
-    assert!(ids.contains(&i64::from(varsity)), "{campus}");
-    assert!(
-        !ids.contains(&i64::from(union)) && !ids.contains(&i64::from(student)),
-        "{campus}"
-    );
+    for (field, host) in [("club_ids", varsity), ("student_gov_ids", union)] {
+        let ids: Vec<i64> = serde_json::from_value(campus[field].clone()).unwrap();
+        for id in [varsity, union, student] {
+            assert_eq!(ids.contains(&i64::from(id)), id == host, "{field} {campus}");
+        }
+    }
     let (_, me) = get(&state, "/users/me", Some(&listed_token)).await;
     assert_eq!(me["campus_events"], true, "{me}");
 

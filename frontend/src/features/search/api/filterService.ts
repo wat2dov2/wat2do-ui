@@ -2,7 +2,7 @@ import type { Event, EventDateFilter, FilterState } from "@/shared/types";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { fromZonedTime } from "date-fns-tz";
 import { eventVisibleUntilMs, parseLocalDateValue, schoolCalendarDate } from "@/shared/utils/date";
-import { getEventFilterCategories, START_FROM_NOW } from "@/shared/constants/eventFilters";
+import { DEFAULT_HOST_SCOPE, EVENT_HOST_SCOPES, getEventFilterCategories, START_FROM_NOW } from "@/shared/constants/eventFilters";
 
 // Shared normalization for visual filters and QR handoff.
 
@@ -27,7 +27,7 @@ export const EMPTY_FILTER_STATE: FilterState = {
   featured: false,
   sportsGame: false,
   recurring: false,
-  clubsOnly: false,
+  hostScope: DEFAULT_HOST_SCOPE,
   campusSeasonIds: [],
   going: false,
   sortBy: DEFAULT_FILTER_SORT_BY,
@@ -150,7 +150,7 @@ export function normalizeFilterState(filters: FilterStateInput): FilterState {
     featured: filters.featured === true,
     sportsGame: filters.sportsGame === true,
     recurring: filters.recurring === true,
-    clubsOnly: filters.clubsOnly === true,
+    hostScope: EVENT_HOST_SCOPES.find(scope => scope === filters.hostScope) ?? DEFAULT_HOST_SCOPE,
     campusSeasonIds: [...new Set(stringArray(filters.campusSeasonIds).map(id => id.trim()).filter(Boolean))],
     going: filters.going === true,
     sortBy: stringFrom(filters.sortBy) || DEFAULT_FILTER_SORT_BY,
@@ -183,7 +183,7 @@ export function filterStateToStoreValues(filters: FilterState): SearchStoreFilte
     featured: normalized.featured,
     sportsGame: normalized.sportsGame,
     recurring: normalized.recurring,
-    clubsOnly: normalized.clubsOnly,
+    hostScope: normalized.hostScope,
     campusSeasonIds: normalized.campusSeasonIds,
     goingFilter: normalized.going,
     sortBy: normalized.sortBy,
@@ -217,7 +217,7 @@ export function storeStatesToFilterState(
     featured: values.featured,
     sportsGame: values.sportsGame,
     recurring: values.recurring,
-    clubsOnly: values.clubsOnly,
+    hostScope: values.hostScope,
     campusSeasonIds: values.campusSeasonIds,
     going: values.goingFilter,
     sortBy: values.sortBy,
@@ -234,6 +234,8 @@ export function clearNarrowingFilterState(current: FilterState): FilterState {
     ...EMPTY_FILTER_STATE,
     sortBy: current.sortBy,
     sortOrder: current.sortOrder,
+    // Whose events show is the reader's standing choice, like the sort.
+    hostScope: current.hostScope,
   });
 }
 

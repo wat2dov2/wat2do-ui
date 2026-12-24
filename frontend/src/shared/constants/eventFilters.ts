@@ -1,4 +1,4 @@
-import type { EventBrowseView } from "@/shared/types/filter.types";
+import type { EventBrowseView, EventHostScope } from "@/shared/types/filter.types";
 
 export const availableDays = [
   "Monday",
@@ -31,6 +31,11 @@ export function isEventBrowseView(value: unknown): value is EventBrowseView {
   return EVENT_BROWSE_VIEWS.includes(value);
 }
 
+/** In the order the host choice lists them (Tony, 2026-12-23). */
+export const EVENT_HOST_SCOPES: readonly EventHostScope[] = ["clubs", "all", "institutional"];
+
+export const DEFAULT_HOST_SCOPE: EventHostScope = "clubs";
+
 /** Shared by the live filter controls and their initial loading shell, in the order the row shows them. */
 const eventQuickFilters = [
   // Tony's order (12-08): right after the view come the day and the places, then the chips; More filters
@@ -38,7 +43,7 @@ const eventQuickFilters = [
   { id: "date", labelKey: "events.dateFilter.any" },
   { id: "location", labelKey: "filters.allLocations" },
   // Only for readers trying campus events out (Tony, 2026-12-12: right after the places).
-  { id: "clubsOnly", labelKey: "filters.clubsOnly", value: "clubsOnly", action: "setClubsOnly" },
+  { id: "hostScope", labelKey: "filters.hostScope.clubs" },
   { id: "going", labelKey: "filters.going", value: "goingFilter", action: "setGoingFilter", requiresProfile: true },
   // Tony's order (11-28): Free food, Competitions, Featured, New and Networking events come first among the
   // chips; they share their labels and fields with the events page's rows.
@@ -61,11 +66,11 @@ const eventQuickFilters = [
 export function getEventQuickFilters({
   profileCompleted = false,
   sportsGameAvailable = false,
-  clubsOnlyAvailable = false,
-}: { profileCompleted?: boolean; sportsGameAvailable?: boolean; clubsOnlyAvailable?: boolean } = {}) {
+  hostScopeAvailable = false,
+}: { profileCompleted?: boolean; sportsGameAvailable?: boolean; hostScopeAvailable?: boolean } = {}) {
   return eventQuickFilters.filter(config =>
     (!("requiresProfile" in config) || profileCompleted) &&
     (config.id !== "sportsGame" || sportsGameAvailable) &&
-    (config.id !== "clubsOnly" || clubsOnlyAvailable),
+    (config.id !== "hostScope" || hostScopeAvailable),
   );
 }

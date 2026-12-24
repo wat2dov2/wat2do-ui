@@ -250,7 +250,7 @@ test.describe("Positions UI", () => {
     await expect(page).toHaveURL(/\/clubs\/7$/);
   });
 
-  test("keeps filters click-based and navigates more positions on mouse down", async ({ page }) => {
+  test("keeps filters click-based and steps through positions on mouse down", async ({ page }) => {
     await page.goto("/positions");
     const paid = page.getByRole("button", { name: "Paid", exact: true });
     await paid.hover();
@@ -263,11 +263,10 @@ test.describe("Positions UI", () => {
 
     await page.getByRole("button", { name: "View Design Lead position details" }).click();
     const drawer = page.getByRole("dialog");
-    await expect(drawer.getByRole("heading", { name: "More positions", exact: true })).toBeVisible();
-    await expect(drawer.getByRole("button", { name: "View Design Lead position details" })).toHaveCount(0);
-    await drawer.getByRole("button", { name: "View Operations Assistant position details" }).click();
+    // The drawer holds the position alone; its arrows step to the others (Tony, 2026-12-23).
+    await expect(drawer.getByRole("button", { name: /^View .* position details$/ })).toHaveCount(0);
+    await drawer.getByRole("button", { name: "Next", exact: true }).click();
     await expect(drawer.getByRole("heading", { name: "Operations Assistant", exact: true })).toBeVisible();
-    await expect(drawer.getByRole("button", { name: "View Design Lead position details" })).toBeVisible();
 
     await drawer.getByRole("button", { name: "Previous", exact: true }).hover();
     await page.mouse.down();
