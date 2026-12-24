@@ -48,6 +48,9 @@ pub struct CampusCalendarEvent {
     pub category: String,
     #[schema(value_type = Vec<CampusCalendarDate>)]
     pub occurrences: Jsonb<Vec<CampusCalendarDate>>,
+    /// Its poster in our own storage; null when its page has no picture of it.
+    #[schema(required = true)]
+    pub image_url: Option<String>,
     #[serde(serialize_with = "json::datetime")]
     #[schema(value_type = String, format = DateTime)]
     pub added_at: DateTime<Utc>,
@@ -89,7 +92,7 @@ pub async fn list_campus_calendar_events(
     let events = read_with_retry(|| {
         sqlx::query_as::<_, CampusCalendarEvent>(
             "SELECT e.id, e.title, e.host, e.description, e.location, e.category, \
-                 e.occurrences, e.added_at \
+                 e.occurrences, e.image_url, e.added_at \
              FROM public.campus_calendar_events e JOIN public.schools s ON s.id = e.school_id \
              WHERE s.slug = $1 AND EXISTS (\
                  SELECT 1 FROM jsonb_to_recordset(e.occurrences) \

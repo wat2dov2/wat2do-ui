@@ -9,6 +9,7 @@ import {
   isSameFilterState,
   resolveStartFromMs,
 } from "@/features/search/api/filterService";
+import { isInHostScope } from "@/features/clubs/lib/nonClubHosts";
 import { useCampusCalendarEvents } from "@/features/events/hooks/useCampusCalendarEvents";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import {
@@ -129,12 +130,6 @@ export function useEventsPageData({
     () => listTimeMs === null ? events : events.filter((event) => hasActiveEventOccurrence(event, listTimeMs)),
     [events, listTimeMs],
   );
-  const latestAddedEvent = useMemo(
-    () => feed
-      ? latestVisibleAddedEvent(feed.latest_added_event, events, upcomingEvents)
-      : firstScreen?.latestAddedEvent ?? null,
-    [events, feed, firstScreen, upcomingEvents],
-  );
   const filterAvailability = useMemo(
     () => feed ? feedFilterAvailability(feed.items, schoolFilter) : firstScreen?.filterAvailability ?? null,
     [feed, firstScreen, schoolFilter],
@@ -158,12 +153,23 @@ export function useEventsPageData({
   // Cut from the complete feed once it arrives, at the list's own time, so the
   // highlights change only when the list does; until then, the server's cut.
   const highlightsTimeMs = listTimeMs ?? feed?.generated_at ?? serverFirstScreen?.listedAtMs ?? null;
-  const { nonClubs } = filters;
+  const { nonClubs, hostScope } = filters;
   const highlights = useMemo(
     () => feed
       ? highlightsTimeMs === null ? null : buildEventHighlights(upcomingEvents, highlightsTimeMs, nonClubs)
       : firstScreen ? withoutNonClubEvents(firstScreen.highlights, nonClubs) : null,
     [feed, firstScreen, highlightsTimeMs, upcomingEvents, nonClubs],
+  );
+  // The newest event the reader's host choice lists, since selecting it searches the list.
+  const latestAddedEvent = useMemo(
+    () => feed
+      ? latestVisibleAddedEvent(
+        feed.latest_added_event,
+        events,
+        upcomingEvents.filter((event) => isInHostScope(event, hostScope, nonClubs)),
+      )
+      : nonClubs === null ? firstScreen?.latestAddedEvent ?? null : null,
+    [events, feed, firstScreen, upcomingEvents, hostScope, nonClubs],
   );
 
   const appliedFilterState = storeStatesToFilterState(filters);

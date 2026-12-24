@@ -2631,6 +2631,8 @@ export interface components {
             location: string;
             category: string;
             occurrences: components["schemas"]["CampusCalendarDate"][];
+            /** @description Its poster in our own storage; null when its page has no picture of it. */
+            image_url: string | null;
             /** Format: date-time */
             added_at: string;
         };

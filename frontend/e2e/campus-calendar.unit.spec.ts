@@ -14,10 +14,11 @@ const calendar = campusCalendarEvent({
   id: 12, title: "Speed Friending", host: "Renison Student Experience", description: "Meet people", location: "REN Atrium",
   category: "Games & Recreation", added_at: "2027-01-11T13:00:00Z",
   occurrences: [{ dtstart_utc: "2027-01-12T20:30:00Z", dtend_utc: "2027-01-12T21:30:00Z" }],
+  image_url: "https://media.wat2do.io/event-images/speed.jpg",
 }, "uwaterloo");
 
 test("a department calendar's event names its host and is never taken for a saved event", () => {
-  expect(calendar).toMatchObject({ id: -12, club: "Renison Student Experience", club_id: null, campus_calendar: true, registration: false });
+  expect(calendar).toMatchObject({ id: -12, club: "Renison Student Experience", club_id: null, campus_calendar: true, registration: false, source_image_url: "https://media.wat2do.io/event-images/speed.jpg" });
   expect(calendar).not.toHaveProperty("source_url");
   expect(new Set(calendar.occurrences!.map(occurrence => occurrence.id)).size).toBe(1);
 });

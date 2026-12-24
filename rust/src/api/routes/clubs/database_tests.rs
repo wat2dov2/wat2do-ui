@@ -883,10 +883,12 @@ async fn department_calendar_events_reach_only_listed_accounts() {
     for (name, days) in [(title.clone(), 7), (format!("Past {title}"), -7)] {
         sqlx::query(
             "INSERT INTO public.campus_calendar_events \
-                 (school_id, source_url, title, host, location, category, occurrences) \
+                 (school_id, source_url, title, host, location, category, occurrences, \
+                  image_url, image_source_url) \
              SELECT s.id, $1, $1, 'Residence Life', 'Atrium', 'Games & Recreation', \
                  jsonb_build_array(jsonb_build_object( \
-                     'dtstart_utc', now() + make_interval(days => $2), 'dtend_utc', NULL)) \
+                     'dtstart_utc', now() + make_interval(days => $2), 'dtend_utc', NULL)), \
+                 'https://media.example.com/poster.jpg', 'https://office.example.com/poster.jpg' \
              FROM public.schools s WHERE s.slug = 'uwaterloo'",
         )
         .bind(&name)
@@ -896,7 +898,7 @@ async fn department_calendar_events_reach_only_listed_accounts() {
         .unwrap();
     }
 
-    // The listed account gets the one still to come, host named, its source left out.
+    // The listed account gets the one still to come, host named and with its poster, its source left out.
     let (status, campus) = get(
         &state,
         "/events/campus?school=UWaterloo",
@@ -912,7 +914,10 @@ async fn department_calendar_events_reach_only_listed_accounts() {
         .collect();
     assert_eq!(mine.len(), 1, "{campus}");
     assert_eq!(mine[0]["host"], "Residence Life");
-    assert!(mine[0].get("source_url").is_none(), "{campus}");
+    assert_eq!(mine[0]["image_url"], "https://media.example.com/poster.jpg");
+    for hidden in ["source_url", "image_source_url"] {
+        assert!(mine[0].get(hidden).is_none(), "{campus}");
+    }
     assert_eq!(mine[0]["occurrences"].as_array().unwrap().len(), 1);
 
     // Any other account, an admin included, is answered as if the route did not exist.
