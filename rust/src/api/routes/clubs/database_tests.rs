@@ -201,7 +201,8 @@ async fn event(
     .unwrap();
 }
 
-/// A position `host` posts with `cohosts`, open until `deadline` days from today.
+/// A position `host` posts with `cohosts`, open until `deadline` days from today
+/// (UTC's, which can be a day ahead of the school's).
 async fn position(
     db: &PgPool,
     school: i32,
@@ -254,7 +255,7 @@ async fn a_clubs_team_reads_its_upcoming_events_open_positions_and_members() {
     // Open and co-hosted positions count; a closed or withdrawn one does not.
     position(&db, school, counted, &[], 7, true).await;
     position(&db, school, partner, &[counted], 7, true).await;
-    position(&db, school, counted, &[], -1, true).await;
+    position(&db, school, counted, &[], -2, true).await;
     position(&db, school, counted, &[], 7, false).await;
 
     let path = format!("/clubs/{counted}/counts");

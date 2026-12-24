@@ -41,7 +41,7 @@ pub async fn club_counts(db: &sqlx::PgPool, club: i64) -> Result<ClubCounts, Api
     let row = read_with_retry(|| {
         sqlx::query(&sql)
             .bind(club)
-            .bind(open.today)
+            .bind(open.now)
             .bind(open.cutoff)
             .fetch_one(db)
     })

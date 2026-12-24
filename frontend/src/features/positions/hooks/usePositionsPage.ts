@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { PaginatedPositionsResponse } from "@/features/positions/api/positions.api";
 import { positionDirectoryQueryOptions } from "@/features/positions/api/positions.api";
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { resolveSchool } from "@/shared/constants/schools";
 import { filterPositions } from "@/features/positions/api/positionService";
 import type { Position } from "@/shared/types";
@@ -30,6 +31,7 @@ export function usePositionsPage({
   const canReset = usePositionFiltersStore(directoryFiltersChanged);
   const { positionType, addedSince } = filters;
   const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
+  const { getSchoolTimezone } = useSchoolDirectory();
   const query = useQuery({
     ...positionDirectoryQueryOptions(school),
     ...discoverySnapshotSeed(initialDirectory),
@@ -39,8 +41,8 @@ export function usePositionsPage({
       search: submittedSearch,
       positionType,
       addedSince,
-    }),
-    [query.data, submittedSearch, positionType, addedSince],
+    }, getSchoolTimezone(school)),
+    [query.data, submittedSearch, positionType, addedSince, getSchoolTimezone, school],
   );
   const selectedPosition = query.data?.items.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;

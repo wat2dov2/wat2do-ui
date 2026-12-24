@@ -200,31 +200,16 @@ pub async fn prepare_otp_email(
         Err(error) => tracing::warn!("Failed to check if user exists: {error}"),
     }
 
-    if let Err(error) = sqlx::query("DELETE FROM public.verification_tokens WHERE identifier = $1")
-        .bind(&email)
-        .execute(db)
-        .await
-    {
-        tracing::warn!("Failed to delete old verification tokens: {error}");
-    }
     let expires = Utc::now() + Duration::minutes(AUTHENTICATION.verification_token_minutes);
     // One six-digit code to type and one link token to click; only digests are stored.
     let code = new_code();
     let link_token = crate::api::secrets::token_urlsafe(32);
-    sqlx::query(
-        "INSERT INTO public.verification_tokens (identifier, token, expires) \
-         VALUES ($1, $2, $4), ($1, $3, $4)",
-    )
-    .bind(&email)
-    .bind(sha256_hex(&link_token))
-    .bind(sha256_hex(&code))
-    .bind(expires)
-    .execute(db)
-    .await
-    .map_err(|error| {
-        tracing::error!("Failed to insert verification tokens: {error}");
-        service_error(FAILED_TO_SAVE_TOKEN)
-    })?;
+    stage_login(db, &email, &link_token, &code, expires)
+        .await
+        .map_err(|error| {
+            tracing::error!("Failed to save verification tokens: {error}");
+            service_error(FAILED_TO_SAVE_TOKEN)
+        })?;
 
     let base_url =
         crate::schools::frontend_url(&settings.frontend_url, recipient_school.as_deref())?;
@@ -234,6 +219,45 @@ pub async fn prepare_otp_email(
     }
     let callback_url = format!("{base_url}/auth/callback?{}", urlencode(&params));
     Ok(login_email(&email, &code, &callback_url))
+}
+
+/// Store one login email's link and code, both expiring at `expires`, which is
+/// how the address's emails are told apart. Its earlier ones keep signing in
+/// (an email can arrive minutes after the next was asked for; Tony,
+/// 2026-12-23), up to the `live_login_emails` latest; older and expired ones
+/// go. The new rows are stored first, so emails asked for at the same moment
+/// are counted too.
+async fn stage_login(
+    db: &PgPool,
+    email: &str,
+    link_token: &str,
+    code: &str,
+    expires: DateTime<Utc>,
+) -> Result<(), sqlx::Error> {
+    // An earlier live email can hold the same code by chance: it is then this one's too.
+    sqlx::query(
+        "INSERT INTO public.verification_tokens (identifier, token, expires) \
+         VALUES ($1, $2, $4), ($1, $3, $4) \
+         ON CONFLICT (identifier, token) DO UPDATE SET expires = EXCLUDED.expires",
+    )
+    .bind(email)
+    .bind(sha256_hex(link_token))
+    .bind(sha256_hex(code))
+    .bind(expires)
+    .execute(db)
+    .await?;
+    sqlx::query(
+        "DELETE FROM public.verification_tokens WHERE identifier = $1 \
+         AND (expires <= $2 OR expires NOT IN ( \
+             SELECT DISTINCT expires FROM public.verification_tokens \
+             WHERE identifier = $1 ORDER BY expires DESC LIMIT $3))",
+    )
+    .bind(email)
+    .bind(Utc::now())
+    .bind(AUTHENTICATION.live_login_emails)
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 /// The school of the club a pending, unexpired invitation for `email` is to.
@@ -270,17 +294,18 @@ async fn invitation_school(
     Ok(Some(club.and_then(|club| club.school)))
 }
 
-/// `verify_otp`: accept the six-digit code or the link token from the latest
-/// login email. Code attempts count toward the address's lockout; link
-/// tokens carry 256 random bits and are exempt.
+/// `verify_otp`: accept the six-digit code or the link token from any of the
+/// address's live login emails (`stage_login`), and end them all. Code
+/// attempts count toward the address's lockout, however many codes are live;
+/// link tokens carry 256 random bits and are exempt.
 ///
 /// Two deliberate changes from Python, which had both gaps:
 /// - A code attempt is recorded before the window is counted (Python counted
 ///   first and recorded only misses), so concurrent wrong codes cannot all
 ///   read a count under the limit.
-/// - The matching token is consumed in the statement that finds it (Python
-///   read it, then deleted the address's tokens), so two requests with the
-///   same code or link cannot both sign in.
+/// - The address's tokens are consumed in the statement that finds the match
+///   (Python read it, then deleted them), so of two requests with its codes
+///   or links only one signs in, the same one twice or two different ones.
 pub async fn verify_otp(
     db: &PgPool,
     tokens: &AccessTokens,
@@ -303,19 +328,27 @@ pub async fn verify_otp(
             )
             .await?;
     }
-    let consumed = sqlx::query_scalar::<_, i32>(
-        "DELETE FROM public.verification_tokens \
-         WHERE identifier = $1 AND token = $2 AND expires > $3 RETURNING 1",
+    // Every request locks the address's tokens in the same order, so a second one
+    // waits for the first and then finds none.
+    let consumed = sqlx::query_scalar::<_, bool>(
+        "WITH live AS MATERIALIZED ( \
+             SELECT token, expires FROM public.verification_tokens \
+             WHERE identifier = $1 ORDER BY token FOR UPDATE), \
+         used AS (SELECT 1 FROM live WHERE token = $2 AND expires > $3), \
+         ended AS ( \
+             DELETE FROM public.verification_tokens \
+             WHERE identifier = $1 AND EXISTS (SELECT 1 FROM used)) \
+         SELECT EXISTS (SELECT 1 FROM used)",
     )
     .bind(&email)
     .bind(sha256_hex(secret))
     .bind(now)
-    .fetch_optional(db)
+    .fetch_one(db)
     .await;
     match consumed {
-        Ok(Some(_)) => {}
+        Ok(true) => {}
         // A wrong code's attempt stays recorded: it is the miss.
-        Ok(None) => return Err(ApiError::authentication(INVALID_OR_EXPIRED_TOKEN)),
+        Ok(false) => return Err(ApiError::authentication(INVALID_OR_EXPIRED_TOKEN)),
         Err(error) => {
             // Nothing was checked, so the attempt is not a miss.
             tracing::error!("Failed to query verification token: {error}");
@@ -325,23 +358,16 @@ pub async fn verify_otp(
             return Err(ApiError::authentication(INVALID_OR_EXPIRED_TOKEN));
         }
     }
-    if let Err(error) = clear_login_state(db, &email).await {
-        tracing::warn!("Failed to delete used verification tokens: {error}");
+    // The address's recorded misses go with a sign-in.
+    if let Err(error) =
+        sqlx::query("DELETE FROM public.verification_failures WHERE identifier = $1")
+            .bind(&email)
+            .execute(db)
+            .await
+    {
+        tracing::warn!("Failed to clear the misses of a signed-in address: {error}");
     }
     complete_session(db, tokens, &email, now, signup_school).await
-}
-
-/// The address's other tokens and its recorded misses go with a sign-in.
-async fn clear_login_state(db: &PgPool, email: &str) -> Result<(), sqlx::Error> {
-    sqlx::query("DELETE FROM public.verification_tokens WHERE identifier = $1")
-        .bind(email)
-        .execute(db)
-        .await?;
-    sqlx::query("DELETE FROM public.verification_failures WHERE identifier = $1")
-        .bind(email)
-        .execute(db)
-        .await?;
-    Ok(())
 }
 
 fn guess_window() -> Duration {
