@@ -149,8 +149,6 @@ export interface OutroSlideModel {
   logoSrc: string;
   doodleIcons: string[];
   headline: string;
-  /** A quieter line under the headline; only the positions slide has one. */
-  subline?: string;
   /** The scrape's other events or recruiting posts, soonest first; an outro has none when the scrape found no more. */
   cards: OutroSlideCard[];
   /** Events or posts without a card; the grid's last cell counts them when non-zero. */
@@ -481,13 +479,12 @@ export function buildPositionsSlideModel({
     colors,
     logoSrc: buildInstagramCoverLogo(colors),
     doodleIcons: getClubCategoryDoodleDataUris(colors.secondary, 42),
-    headline: language === "fr" ? "NOUVEAUX POSTES" : "NEW POSITIONS",
-    subline: language === "fr" ? "Des clubs cherchent du monde" : "Clubs looking for people",
+    headline: language === "fr" ? "NOUVEAUX POSTES DANS LES CLUBS" : "NEW CLUB POSITIONS",
     cards,
     hiddenCount: posts.length - cards.length,
     moreLabel: `+${hiddenClubs} ${hiddenClubs === 1 ? "club" : "clubs"}`,
     siteName,
-    siteLine: `${language === "fr" ? "Postulez sur" : "Apply on"} ${siteName}`,
+    siteLine: `${language === "fr" ? "Voir tous les postes sur" : "See all positions on"} ${siteName}`,
   };
 }
 
@@ -496,8 +493,8 @@ function positionPostClub(post: ApiInstagramPositionPostResponse): string {
   return handle ? `@${handle}` : text(post.club);
 }
 
-/** About as many characters of role names as a card's two title lines hold. */
-const ROLE_LIST_CHARACTERS = 38;
+/** About as many characters of role names as two title lines of the smallest card hold, so a role after the first is rarely cut short. */
+const ROLE_LIST_CHARACTERS = 30;
 
 /** The first roles of a post that fit its card, always at least one. */
 function rolesThatFit(roles: string[]): string[] {

@@ -471,7 +471,7 @@ The grid holds ten cards; when there are more events, the last cell becomes a "+
 When there are none, the outro points to the school's site instead.
 The admin drawer previews the outro from the batch's `other_events`, and a published batch keeps the posted image in `published_outro_url`.
 
-When clubs recruited in the same window, the very last slide, after the outro, is headed "NEW POSITIONS" (Tony, 2026-12-24).
+When clubs recruited in the same window, the very last slide, after the outro, is headed "NEW CLUB POSITIONS" (Tony, 2026-12-24).
 It uses the outro's grid with one card per recruiting post: the poster, the club's handle, the first roles, the last day to apply and how many more roles the post has.
 A post's positions share its `source_url`, so they are one card; more than ten posts leave the last cell to a "+N clubs" card pointing to the school's positions page.
 It lists the active positions added from `window_start` to `window_end`, so each post is shown once (`rust/src/api/routes/instagram_publishing/positions.rs`).
@@ -481,7 +481,10 @@ With no such post there is no slide, and positions alone never make a carousel: 
 The admin drawer previews the slide from the batch's `position_posts`, and a published batch keeps the posted image in `published_positions_url`.
 A full carousel is eleven images: the cover, `maximum_event_slides` (eight) events, the outro and the positions.
 The Graph API takes up to twenty (v25.0, tested 2026-12-24: twenty reached `FINISHED`, 21 were refused).
-A child image already used in another carousel container is refused, so every try draws and uploads its slides again.
+Meta's guide says twenty too, but its error list still has a refusal for more than ten (code 100, subcode 2207028).
+So a carousel Instagram refuses with its positions slide is offered once more without it, in the same run and with new containers, since a child already used in another carousel container is refused.
+It is never offered again when the first may be up (no answer, or trouble on Meta's side, once it was asked to publish) or when Meta refused the account itself (suspected spam, the daily limit, a restriction, the token).
+A positions slide that cannot be drawn is left out the same way, and the morning post's line in `publish-all.jsonl` says why (`positions_left_out`).
 
 The event artwork and cover share school colors and the translucent doodle field.
 Event frames are inset on all four sides, and the former comment footer remains white with only the selected stickers.

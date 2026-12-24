@@ -11,7 +11,7 @@ import uploads from "../../backend/controlbox/uploads.json" with { type: "json" 
 import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 
-let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; subline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
+let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
 let requestSchool = "uwaterloo";
 let slideSchoolLanguage: "en" | "fr" = "en";
 let goingSelections: { event_id: number }[] = [];
@@ -791,11 +791,11 @@ test.describe("Instagram raster preparation", () => {
     ];
     const expected = {
       en: {
-        headline: "NEW POSITIONS", subline: "Clubs looking for people", siteLine: "Apply on uwaterloo.wat2do.io/positions",
+        headline: "NEW CLUB POSITIONS", siteLine: "See all positions on uwaterloo.wat2do.io/positions",
         first: { club: "@uwrobotics", title: "VP Finance, VP Marketing", when: "Apply by Tue, Jan 5", location: "+3 more roles" }, more: "+1 more role",
       },
       fr: {
-        headline: "NOUVEAUX POSTES", subline: "Des clubs cherchent du monde", siteLine: "Postulez sur uwaterloo.wat2do.io/positions",
+        headline: "NOUVEAUX POSTES DANS LES CLUBS", siteLine: "Voir tous les postes sur uwaterloo.wat2do.io/positions",
         first: { club: "@uwrobotics", title: "VP Finance, VP Marketing", when: "Avant le mar. 5 janv.", location: "+3 autres postes" }, more: "+1 autre poste",
       },
     } as const;
@@ -811,7 +811,7 @@ test.describe("Instagram raster preparation", () => {
         expect(model.cards![0]).toMatchObject(first);
         // No handle, deadline or poster: the club's name, no date line and its monogram.
         expect(model.cards![1]).toMatchObject({ club: "Debate Society", title: posts[1].roles[0], when: "", location: more, posterSrc: "" });
-        expect(renderToStaticMarkup(renderedSlide!)).toContain(copy.subline);
+        expect(renderToStaticMarkup(renderedSlide!)).toContain(copy.siteLine);
         await attachSlide(`positions-${language}`, response);
       }
     } finally {
@@ -834,6 +834,41 @@ test.describe("Instagram raster preparation", () => {
     const repeated = [...posts.slice(0, cells), { ...posts[cells - 1], roles: ["Secretary"] }];
     await POST(request({ kind: "positions", school: "uwaterloo", posts: repeated }));
     expect(renderedSlide!.props.model).toMatchObject({ hiddenCount: 2, moreLabel: "+1 club" });
+  });
+
+  test("both grids start right under the headline, each card's text level with its poster", async () => {
+    // Tony, 2026-12-24: "for the grid card make them top aligned".
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const event = { id: 1, tz: "America/Toronto", title: "Chess", ig_handle: "club1", dtstart_utc: "2027-01-05T23:00:00Z", source_image_url: posterUrl };
+    for (const count of [1, 3, 6, 10]) {
+      for (const body of [
+        { kind: "outro", events: Array.from({ length: count }, (_, index) => ({ ...event, id: index + 1 })) },
+        { kind: "positions", posts: recruitingPosts(count) },
+      ]) {
+        const response = await POST(request({ ...body, school: "uwaterloo" }));
+        expect(response.status).toBe(200);
+        const { data, info } = await sharp(Buffer.from(await response.arrayBuffer())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        /** The first row at or under `from` with a pixel of `matches` between two columns. */
+        const firstRow = (from: number, left: number, right: number, matches: (red: number, green: number, blue: number) => boolean) => {
+          for (let row = from; row < info.height; row += 1) {
+            for (let column = left; column < right; column += 1) {
+              const at = (row * info.width + column) * 3;
+              if (matches(data[at], data[at + 1], data[at + 2])) return row;
+            }
+          }
+          throw new Error("no such pixel");
+        };
+        const label = `${body.kind} with ${count}`;
+        const card = firstRow(200, 120, 140, (red, green, blue) => red > 245 && green > 245 && blue > 245);
+        expect(card, label).toBeLessThanOrEqual(236);
+        const posterTop = firstRow(card, 120, 140, (red, green, blue) => red > 220 && green < 110 && blue < 60);
+        // The handle is grey: its letters start a few pixels into its line, which grows with the card.
+        const textTop = firstRow(card, count > 5 ? 230 : 330, 500, (red, green, blue) => red < 140 && Math.abs(red - green) < 12 && Math.abs(green - blue) < 12);
+        expect(textTop - posterTop, label).toBeGreaterThanOrEqual(0);
+        expect(textTop - posterTop, label).toBeLessThanOrEqual(14);
+      }
+    }
   });
 
   test("a positions slide with no posts is refused", async () => {

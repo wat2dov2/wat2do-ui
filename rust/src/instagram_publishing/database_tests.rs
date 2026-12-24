@@ -1126,7 +1126,8 @@ async fn a_full_carousel_ends_with_its_windows_positions_and_a_retry_uploads_eve
         (ids.len() + draft.other_events.len()) as i64
     );
 
-    // Meta numbers every container, and refuses the first carousel of them.
+    // Meta numbers every container. It turns the first try down over the
+    // account, which is not offered a second carousel, and an admin retries.
     let image = jpeg();
     let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
     let containers = std::sync::atomic::AtomicUsize::new(0);
@@ -1138,7 +1139,7 @@ async fn a_full_carousel_ends_with_its_windows_positions_and_a_retry_uploads_eve
             return graph_reply(request, &user_id);
         }
         if request.text().starts_with("media_type=CAROUSEL") && !refused.swap(true, SeqCst) {
-            let error = br#"{"error": {"message": "Try again"}}"#;
+            let error = br#"{"error": {"message": "Suspected spam", "code": 4}}"#;
             return (400, "application/json", error.to_vec());
         }
         json_reply(json!({"id": format!("c{}", containers.fetch_add(1, SeqCst))}))
@@ -1204,6 +1205,48 @@ async fn a_full_carousel_ends_with_its_windows_positions_and_a_retry_uploads_eve
         Some(2 * images - 1)
     );
     assert!(posted.position_posts.is_empty());
+}
+
+#[tokio::test]
+async fn a_positions_slide_that_cannot_be_drawn_leaves_the_carousel_without_it() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    connect(&db, school, &slug, Duration::days(30)).await;
+    let user_id = account_user_id(&db, &slug).await;
+    let mut ids = Vec::new();
+    fill_to_minimum(&db, school, &mut ids).await;
+    let inside = Duration::hours(29 * 24 + 12);
+    recruiting_post(
+        &db,
+        school,
+        "drama",
+        "student_club",
+        inside,
+        None,
+        &["Actor"],
+    )
+    .await;
+    let day = unique_day();
+    let id = batch(&db, school, &slug, day, "ready_for_review", &ids).await;
+    let image = jpeg();
+    // A website from before the slide refuses its kind.
+    let site = serve(move |request| match request.json()["kind"].as_str() {
+        Some("positions") => (400, "application/json", b"{}".to_vec()),
+        _ => (200, "image/jpeg", image.clone()),
+    })
+    .await;
+    let graph = serve(move |request| graph_reply(request, &user_id)).await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
+    let outcome = publisher.publish_draft(&slug, during(day)).await.unwrap();
+    let line = outcome.to_json();
+    assert_eq!(line["status"], "published");
+    // The morning post's log says why.
+    assert!(line["positions_left_out"].is_string(), "{line}");
+    let posted = batches::get_batch(&db, id).await.unwrap().row;
+    assert!(posted.published_outro_url.is_some());
+    assert_eq!(posted.published_positions_url, None);
 }
 
 /// A moment on `day` in Toronto, when its drafts are today's.
@@ -1344,6 +1387,7 @@ async fn a_school_draft_is_posted_on_its_own_day_once() {
             status: "published".into(),
             batch_id: draft,
             permalink: Some("https://www.instagram.com/p/ABC123/".into()),
+            positions_left_out: None,
         }
     );
     // Posted, it is no draft anymore: a second run posts nothing, and

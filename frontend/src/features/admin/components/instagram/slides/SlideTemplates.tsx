@@ -504,7 +504,8 @@ function OutroCard({ card, colors, layout, renderPoster }: { card: OutroSlideMod
       >
         {card.posterSrc ? renderPoster({ src: card.posterSrc, width: poster.width, height: poster.height }) : slideInitials(card.club || card.title)}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 5 * scale, flex: 1, minWidth: 0 }}>
+      {/* Every card's text starts level with its poster's top edge (Tony, 2026-12-24). */}
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-start", gap: 5 * scale, flex: 1, minWidth: 0 }}>
         <p style={{ ...detail, fontWeight: 700 }}>{card.club}</p>
         <p style={{ ...clampText(2), fontSize: 26 * scale, fontWeight: 700, lineHeight: 1.15, maxHeight: 60 * scale }}>{card.title}</p>
         {card.when ? <p style={detail}>{card.when}</p> : null}
@@ -538,20 +539,19 @@ export function OutroSlideTemplate({ model, renderPoster = renderSlidePoster }: 
           padding: `${COVER_MARGIN}px ${COVER_MARGIN}px 0 ${COVER_MARGIN}px`,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: COVER_CONTENT_WIDTH - COVER_LOGO_SIZE }}>
-          <div style={{ display: "flex", fontSize: 56, fontWeight: 700, lineHeight: 1.05 }}>{model.headline}</div>
-          {model.subline ? <div style={{ display: "flex", fontSize: 32, fontWeight: 500, lineHeight: 1.2 }}>{model.subline}</div> : null}
+        <div style={{ display: "flex", fontSize: 56, fontWeight: 700, lineHeight: 1.05, maxWidth: COVER_CONTENT_WIDTH - COVER_LOGO_SIZE }}>
+          {model.headline}
         </div>
         <CoverLogo src={model.logoSrc} />
       </div>
 
       {model.cards.length ? (
-        // A short list is centred in the grid area rather than hanging from its top.
+        // The grid starts right under the headline, however few cards it has.
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
+            justifyContent: "flex-start",
             position: "absolute",
             top: OUTRO_GRID_TOP,
             left: COVER_MARGIN,
