@@ -5,9 +5,9 @@
 //! friend test of `ingestion/campus_directory_prompt.md`; or `varsity`, an
 //! athletics schedule's home games (`varsity`, no model). A club's event found
 //! on any of them goes through the ingestion queue like every club event. The
-//! campus's own are written here: hosted by a `campus` or `student_gov`
-//! organization, and previews (`all_events.preview`) at a school whose campus
-//! events are not open yet.
+//! campus's own are written here. One hosted by a `campus` organization is a
+//! preview (`all_events.preview`) at a school whose campus events are not open
+//! yet; a student union's (`student_gov`) is everyone's to see, like its posts.
 
 use std::collections::{HashMap, HashSet};
 use std::io::Cursor;
@@ -632,8 +632,10 @@ pub async fn list(
                 "INSERT INTO public.all_events (title, description, location, club, club_id, \
                      school_id, price, registration, source_url, source_image_url, \
                      ingestion_source, preview) \
-                 SELECT $2, $3, $4, $5, $6, s.id, $7, $8, $9, $10, $11, NOT s.campus_events_open \
-                 FROM public.schools s WHERE s.id = $1 RETURNING id",
+                 SELECT $2, $3, $4, $5, host.id, s.id, $7, $8, $9, $10, $11, \
+                     host.organizer_kind = 'campus' AND NOT s.campus_events_open \
+                 FROM public.schools s JOIN public.clubs host ON host.id = $6 \
+                 WHERE s.id = $1 RETURNING id",
             )
             .bind(school.id)
             .bind(&event.title)
@@ -758,6 +760,18 @@ async fn write_dates(
         .execute(&mut *transaction)
         .await?;
     Ok(())
+}
+
+/// Whether everyone sees any of the events these pages give dates of.
+pub async fn seen(pool: &PgPool, school_id: i32, pages: &[String]) -> Result<bool> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM public.events e JOIN public.event_dates d ON d.event_id = e.id \
+         WHERE e.school_id = $1 AND d.source_url = ANY($2))",
+    )
+    .bind(school_id)
+    .bind(pages)
+    .fetch_one(pool)
+    .await?)
 }
 
 /// Take back the dates of the school's previews that a club, a union or a team

@@ -12,7 +12,7 @@ use tokio::time::Instant;
 use uuid::Uuid;
 
 use super::agent::{ingest, link_registered_hosts, removed_from_school};
-use super::campus::{CampusEvent, Host, Outcome, drop_doubles, list, organizations};
+use super::campus::{CampusEvent, Host, Outcome, drop_doubles, list, organizations, seen};
 use super::club_directories::queue;
 use super::directories::{Reads, Source, list_sources};
 use super::fetch::GridPost;
@@ -1550,6 +1550,94 @@ async fn the_nights_of_a_show_are_dates_of_one_event_and_none_is_lost() {
         .unwrap();
     assert_eq!(drop_doubles(&db, school_id).await.unwrap(), 1);
     assert_eq!(shows(&db, school_id).await[3], gala(vec![all[0], all[2]]));
+}
+
+#[tokio::test]
+async fn a_unions_event_is_everyones_to_see_at_a_closed_school() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Student Life Office").await;
+    let union: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, school_id, organizer_kind, status) \
+         VALUES ('Students'' Union', $1, 'student_gov', 'approved') RETURNING id",
+    )
+    .bind(school_id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let source = Source {
+        default_club: "Student Life Office".into(),
+        default_club_id: Some(office),
+        ..Source::default()
+    };
+    let starts = Utc.with_ymd_and_hms(2099, 1, 9, 0, 30, 0).unwrap();
+    let page = |name: &str| format!("https://campus.example.edu/{slug}/{name}");
+    let listed = |event: CampusEvent| {
+        let (db, school, source) = (db.clone(), school.clone(), source.clone());
+        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+    };
+    let public = || {
+        let db = db.clone();
+        async move {
+            sqlx::query_as::<_, (String, bool)>(
+                "SELECT e.title::text, EXISTS (SELECT 1 FROM public.events p WHERE p.id = e.id) \
+                 FROM public.all_events e WHERE e.school_id = $1 ORDER BY e.title, e.id",
+            )
+            .bind(school_id)
+            .fetch_all(&db)
+            .await
+            .unwrap()
+        }
+    };
+
+    let carnival = campus_event(&page("carnival"), "Winter Carnival", union, starts);
+    let fair = campus_event(&page("fair"), "Career Fair", office, starts);
+    assert_eq!(listed(carnival).await, Outcome::Listed);
+    assert_eq!(listed(fair).await, Outcome::Listed);
+    let expected = [
+        ("Career Fair".to_owned(), false),
+        ("Winter Carnival".to_owned(), true),
+    ];
+    assert_eq!(public().await, expected);
+    // The site reads the school's feed again for the union's only.
+    assert!(!seen(&db, school_id, &[page("fair")]).await.unwrap());
+    let both = [page("fair"), page("carnival")];
+    assert!(seen(&db, school_id, &both).await.unwrap());
+
+    // An office lists the carnival from another calendar: it is on wat2do already.
+    let again = campus_event(&page("life/carnival"), "Winter Carnival", office, starts);
+    assert_eq!(listed(again).await, Outcome::AlreadyListed);
+    // Taking doubles back never touches what everyone sees.
+    assert_eq!(drop_doubles(&db, school_id).await.unwrap(), 0);
+    assert_eq!(public().await, expected);
+
+    // The union lists what an office's calendar had first: the preview goes, the union's stays.
+    let gala = |name: &str, host: i32| campus_event(&page(name), "Snow Gala", host, starts);
+    assert_eq!(listed(gala("life/gala", office)).await, Outcome::Listed);
+    let posted: i32 = sqlx::query_scalar(
+        "INSERT INTO public.events (title, location, club, club_id, school_id) \
+         VALUES ('Snow Gala', 'Great Hall', 'Students'' Union', $1, $2) RETURNING id",
+    )
+    .bind(union)
+    .bind(school_id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    for day in 0..2 {
+        sqlx::query("INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, $2)")
+            .bind(posted)
+            .bind(starts + TimeDelta::days(day))
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+    assert_eq!(drop_doubles(&db, school_id).await.unwrap(), 2);
+    let gala = ("Snow Gala".to_owned(), true);
+    assert_eq!(
+        public().await,
+        [&expected[..1], &[gala], &expected[1..]].concat()
+    );
 }
 
 #[tokio::test]
