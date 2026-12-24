@@ -46,3 +46,12 @@ export function stripTrailingSlash(url: string): string {
 export function nameInitial(name: string): string {
   return name.replace(/^@/, "").slice(0, 1).toUpperCase();
 }
+
+/**
+ * Text compared without its accents or capitals.
+ *
+ * Example: "Café Émilie" -> "cafe emilie"
+ */
+export function foldText(text: string): string {
+  return text.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+}

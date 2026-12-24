@@ -199,6 +199,9 @@
     "noClubs": "Không có tổ chức nào khả dụng",
     "anyPrice": "Mọi mức giá",
     "clearSection": "Xóa {{section}}",
+    "more": "Thêm",
+    "showOnly": "Chỉ hiện",
+    "hasFood": "Có đồ ăn",
     "allLocations": "Tất cả địa điểm",
     "hostScope": {
       "label": "Ai tổ chức sự kiện",
@@ -358,7 +361,8 @@
   "search": {
     "placeholder": "Tìm kiếm sự kiện",
     "clear": "Xóa tìm kiếm sự kiện",
-    "ariaLabel": "Danh sách sự kiện"
+    "ariaLabel": "Danh sách sự kiện",
+    "suggestions": "Sự kiện và tổ chức phù hợp"
   },
   "schools": {
     "school": "Trường học",

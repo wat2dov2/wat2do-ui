@@ -131,6 +131,7 @@ export function EventsPageContainer({
           eventStatsReady={eventStats !== null}
           goingEventsReady={goingEventsReady}
           appliedQueryKey={appliedQueryKey}
+          onEventClick={handleEventClick}
         />
 
         <Stack

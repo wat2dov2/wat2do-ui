@@ -38,6 +38,18 @@ interface UpcomingEvent {
   startMs: number;
 }
 
+/** The events still on at `nowMs`, each once, soonest first; cancelled ones are out. */
+export function soonestEvents(events: readonly Event[], nowMs: number): UpcomingEvent[] {
+  const now = new Date(nowMs);
+  return getUniqueEvents([...events])
+    .filter(event => !event.cancelled && hasActiveEventOccurrence(event, nowMs))
+    .map((event): UpcomingEvent => ({
+      event,
+      startMs: Date.parse(getPrimaryOccurrence(event, now)?.dtstart_utc ?? "") || Number.POSITIVE_INFINITY,
+    }))
+    .sort((a, b) => a.startMs - b.startMs || a.event.id - b.event.id);
+}
+
 /**
  * Points an event earns toward topping up the featured row, one entry per
  * signal the feed carries: employers on campus weigh most, then competitions
@@ -107,13 +119,7 @@ function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: numbe
  */
 export function buildEventHighlights(events: readonly Event[], nowMs: number, nonClubs: NonClubHosts | null = null): EventHighlights {
   const now = new Date(nowMs);
-  const soonestFirst = getUniqueEvents([...events])
-    .filter(event => !event.cancelled && hasActiveEventOccurrence(event, nowMs))
-    .map((event): UpcomingEvent => ({
-      event,
-      startMs: Date.parse(getPrimaryOccurrence(event, now)?.dtstart_utc ?? "") || Number.POSITIVE_INFINITY,
-    }))
-    .sort((a, b) => a.startMs - b.startMs || a.event.id - b.event.id);
+  const soonestFirst = soonestEvents(events, nowMs);
   const { rowCardCount } = controlBox.eventDiscovery.highlights;
   const clubEvents = soonestFirst.filter(({ event }) => eventNonClubKind(event, nonClubs) === null);
   const featured = pickFeaturedEvents(clubEvents, nowMs);

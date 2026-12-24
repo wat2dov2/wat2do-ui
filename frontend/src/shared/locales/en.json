@@ -199,6 +199,9 @@
     "noClubs": "No clubs available",
     "anyPrice": "Any price",
     "clearSection": "Clear {{section}}",
+    "more": "More",
+    "showOnly": "Show only",
+    "hasFood": "Has food",
     "allLocations": "All locations",
     "hostScope": {
       "label": "Who runs the events",
@@ -358,7 +361,8 @@
   "search": {
     "placeholder": "Search events",
     "clear": "Clear event search",
-    "ariaLabel": "Events list"
+    "ariaLabel": "Events list",
+    "suggestions": "Matching events and clubs"
   },
   "schools": {
     "school": "School",

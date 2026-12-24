@@ -202,6 +202,9 @@
     "noClubs": "Walang magagamit na mga organisasyon",
     "anyPrice": "Anumang presyo",
     "clearSection": "I-clear ang {{section}}",
+    "more": "Higit pa",
+    "showOnly": "Ipakita lang",
+    "hasFood": "May pagkain",
     "allLocations": "Lahat ng lugar",
     "hostScope": {
       "label": "Sino ang nagpapatakbo ng mga event",
@@ -363,7 +366,8 @@
   "search": {
     "placeholder": "Maghanap ng mga kaganapan",
     "clear": "I-clear ang paghahanap ng kaganapan",
-    "ariaLabel": "Listahan ng mga kaganapan"
+    "ariaLabel": "Listahan ng mga kaganapan",
+    "suggestions": "Mga tugmang kaganapan at organisasyon"
   },
   "schools": {
     "school": "Paaralan",

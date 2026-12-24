@@ -202,6 +202,9 @@
     "noClubs": "Keine Organisationen verfügbar",
     "anyPrice": "Beliebiger Preis",
     "clearSection": "{{section}} löschen",
+    "more": "Mehr",
+    "showOnly": "Nur anzeigen",
+    "hasFood": "Mit Essen",
     "allLocations": "Alle Orte",
     "hostScope": {
       "label": "Wer die Events veranstaltet",
@@ -363,7 +366,8 @@
   "search": {
     "placeholder": "Veranstaltungen suchen",
     "clear": "Veranstaltungssuche löschen",
-    "ariaLabel": "Veranstaltungsliste"
+    "ariaLabel": "Veranstaltungsliste",
+    "suggestions": "Passende Veranstaltungen und Organisationen"
   },
   "schools": {
     "school": "Schule",

@@ -202,6 +202,9 @@
     "noClubs": "કોઈ સંસ્થાઓ ઉપલબ્ધ નથી",
     "anyPrice": "કોઈપણ કિંમત",
     "clearSection": "{{section}} સાફ કરો",
+    "more": "વધુ",
+    "showOnly": "ફક્ત આ બતાવો",
+    "hasFood": "ભોજન સાથે",
     "allLocations": "બધાં સ્થળો",
     "hostScope": {
       "label": "ઇવેન્ટ્સ કોણ યોજે છે",
@@ -363,7 +366,8 @@
   "search": {
     "placeholder": "ઇવેન્ટ્સ શોધો",
     "clear": "ઇવેન્ટ શોધ સાફ કરો",
-    "ariaLabel": "ઇવેન્ટ્સ યાદી"
+    "ariaLabel": "ઇવેન્ટ્સ યાદી",
+    "suggestions": "મેળ ખાતી ઇવેન્ટ્સ અને સંસ્થાઓ"
   },
   "schools": {
     "school": "શાળા",
