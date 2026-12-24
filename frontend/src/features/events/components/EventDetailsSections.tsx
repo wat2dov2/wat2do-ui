@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { sanitizeHref } from "@/shared/utils/url";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import {
   formatCardDate,
@@ -112,7 +113,9 @@ function EventDateCell({ event }: { event: Event }) {
   const { t, i18n } = useTranslation();
   const [extraDatesOpen, setExtraDatesOpen] = useState(false);
   const locale = i18n.language || "en-US";
-  const primaryOccurrence = getPrimaryOccurrence(event);
+  const pageClock = usePageClock();
+  const drawnAt = new Date(pageClock());
+  const primaryOccurrence = getPrimaryOccurrence(event, drawnAt);
   if (!primaryOccurrence) return null;
   const extraOccurrences = event.occurrences?.filter((occ) => occ !== primaryOccurrence) ?? [];
 
@@ -121,8 +124,8 @@ function EventDateCell({ event }: { event: Event }) {
     <Stack direction="horizontal" gap={3} align="start">
       <DateTile dtstartUtc={primaryOccurrence.dtstart_utc} locale={locale} timeZone={timeZone} />
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-foreground">{formatCardDate(event, timeZone, locale)}</p>
-        <p className="text-sm text-muted-foreground">{formatCardTime(event, timeZone, locale)}</p>
+        <p className="text-sm font-semibold text-foreground">{formatCardDate(event, timeZone, locale, drawnAt)}</p>
+        <p className="text-sm text-muted-foreground">{formatCardTime(event, timeZone, locale, drawnAt)}</p>
         {extraOccurrences.length > 0 && (
           <Tooltip open={extraDatesOpen} onOpenChange={setExtraDatesOpen}>
             <TooltipTrigger asChild>
@@ -141,7 +144,7 @@ function EventDateCell({ event }: { event: Event }) {
               <div className="space-y-0.5">
                 {extraOccurrences.map((occ) => (
                   <p key={occ.id || `${occ.dtstart_utc}-${occ.dtend_utc}`}>
-                    {formatOccurrence(occ, timeZone, locale)}
+                    {formatOccurrence(occ, timeZone, locale, drawnAt)}
                   </p>
                 ))}
               </div>

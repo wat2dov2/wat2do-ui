@@ -22,6 +22,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { DEFAULT_SCHOOL } from "@/shared/constants/schools";
 import { registerBuildingTable, type CampusBuilding } from "@/shared/lib/campusBuildings";
+import { ServerClockContext } from "@/shared/hooks/usePageClock";
 import { NavigationProgress } from "@/shared/ui/navigation-progress";
 
 const DevClickToComponent =
@@ -82,6 +83,8 @@ interface ClientProvidersProps {
   initialSchools?: SchoolSummary[];
   /** The request school's building table (null when it has none), for the location filter and the campus map. */
   initialBuildings: readonly CampusBuilding[] | null;
+  /** When the server drew this HTML, which `usePageClock` stands at until the page hydrates. */
+  renderedAtMs: number;
 }
 
 export function ClientProviders({
@@ -89,8 +92,10 @@ export function ClientProviders({
   initialSchool,
   initialSchools,
   initialBuildings,
+  renderedAtMs,
 }: ClientProvidersProps) {
   const [authReady, setAuthReady] = useState(false);
+  const [serverClock] = useState(() => () => renderedAtMs);
   const [queryClient] = useState(() => {
     // What the server rendered the page with, known before anything below renders.
     registerBuildingTable(initialSchool, initialBuildings);
@@ -192,7 +197,7 @@ export function ClientProviders({
                   <DevClickToComponent />
                 </Suspense>
               ) : null}
-              {children}
+              <ServerClockContext.Provider value={serverClock}>{children}</ServerClockContext.Provider>
             </AuthReadyContext.Provider>
           </RequestSchoolContext.Provider>
         </TooltipProvider>

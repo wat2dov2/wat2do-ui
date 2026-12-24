@@ -22,6 +22,7 @@ import {
 } from "@/shared/utils/date";
 import { getEventImageStatus } from "@/shared/utils/event";
 import { cn } from "@/shared/lib/utils";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import type { Event } from "@/shared/types";
 import { EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 
@@ -70,10 +71,11 @@ export function EventCardImage({
   // Null on the server and while hydrating: cached HTML must never carry a stale
   // countdown, so it appears after mount and ticks with the clock from then on.
   const nowMs = useCurrentTime(event.occurrences);
-  const now = nowMs === null ? undefined : new Date(nowMs);
-  const isLive = isEventHappeningNow(event, now);
+  const pageClock = usePageClock();
+  const drawnAt = new Date(nowMs ?? pageClock());
+  const isLive = isEventHappeningNow(event, drawnAt);
   // Ended events are listed only where the reader asked for history (a club page, a start before now).
-  const isPast = hasEventEnded(event, nowMs ?? undefined);
+  const isPast = hasEventEnded(event, drawnAt.getTime());
   const startsInMinutes = nowMs === null ? null : minutesUntilSoonStart(event, nowMs);
 
   const { data: goingSelections } = useGoingEvents();
@@ -81,7 +83,7 @@ export function EventCardImage({
     () => (goingSelections ?? []).some((selection) => selection.event_id === event.id),
     [goingSelections, event.id],
   );
-  const status = getEventImageStatus(event, isGoing);
+  const status = getEventImageStatus(event, isGoing, drawnAt);
   // Pulse the Subscribed badge only when the reader turns Notify me on here, not
   // for events it was already on for when the selections loaded.
   const selectionsLoaded = goingSelections !== undefined;

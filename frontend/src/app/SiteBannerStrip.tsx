@@ -11,6 +11,7 @@ import type { PartnerEventLink } from "@/features/events/lib/partnerEventBanner"
 import { EMPTY_FILTER_STATE } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { ROUTES } from "@/shared/constants/routes";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { Link } from "@/shared/ui/link";
 import { formatOccurrence, type Occurrence } from "@/shared/utils/date";
 
@@ -60,6 +61,7 @@ function useStripCopy(
   nameLink: ReactElement,
 ): { message: ReactNode; ctaLabel: string } | null {
   const { t, i18n } = useTranslation();
+  const pageClock = usePageClock();
   if (content.kind === "announcement") {
     // A stale banner snapshot must not expose untranslated internal keys.
     if (!i18n.exists(content.messageTranslationKey) || !i18n.exists(content.ctaLabelTranslationKey)) {
@@ -80,7 +82,7 @@ function useStripCopy(
   }
   const values = {
     partner: content.partnerName,
-    when: formatOccurrence(content.occurrence, content.timeZone, i18n.language),
+    when: formatOccurrence(content.occurrence, content.timeZone, i18n.language, new Date(pageClock())),
     discount: new Intl.NumberFormat(i18n.language, { style: "percent" }).format(
       content.discountPercent / 100,
     ),

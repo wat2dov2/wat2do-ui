@@ -123,6 +123,9 @@ export const viewport: Viewport = {
   ],
 };
 
+/** When this HTML is drawn: the layout renders once for each document, on the server alone. */
+const drawnAtMs = () => Date.now();
+
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const initialSchool = await getRequestSchool();
   const hostnameSchoolStatus = await getRequestHostnameSchoolStatus();
@@ -158,6 +161,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           initialSchool={initialSchool}
           initialSchools={initialSchools}
           initialBuildings={buildingTable(initialSchool)}
+          renderedAtMs={drawnAtMs()}
         >
           <SiteBanner school={school} />
           <script

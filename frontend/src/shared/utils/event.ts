@@ -11,9 +11,10 @@ import { translateFood, translateFoods } from "@/shared/utils/foodTranslation";
 export function getEventImageStatus(
   event: Pick<Event, "announced_at" | "added_at" | "last_source_changed_at">,
   isGoing: boolean,
+  currentDate: Date = new Date(),
 ) {
   if (isGoing) return "going";
-  return getRecencyBadge({ announcedAt: event.announced_at, addedAt: event.added_at, updatedAt: event.last_source_changed_at });
+  return getRecencyBadge({ announcedAt: event.announced_at, addedAt: event.added_at, updatedAt: event.last_source_changed_at }, currentDate);
 }
 
 /** Shared badge content for cards, previews, and published artwork. */

@@ -60,6 +60,7 @@ export function buildEventFeedFirstScreen(
   const listedEvents = sortEvents(
     filterEvents(feed.items, { ...DEFAULT_QUERY, goingEventIds: [], campusSeasonOptions: [], nonClubs, startNowMs: nowMs }, getSchoolTimezone),
     DEFAULT_QUERY,
+    nowMs,
   );
   const sections = groupEventsByDateSection(getUniqueEvents(listedEvents), getSchoolTimezone, new Date(nowMs));
   return {

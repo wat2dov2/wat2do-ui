@@ -7,6 +7,7 @@ import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { availableDays, getEventFilterCategories } from "@/shared/constants/eventFilters";
 import { translateCategory } from "@/shared/utils/event";
 import type { Event } from "@/shared/types";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import {
@@ -39,6 +40,7 @@ export function useSearch({
 }: UseSearchOptions) {
   const { getSchoolTimezone, schoolBySlug } = useSchoolDirectory();
   const { t, i18n } = useTranslation();
+  const pageClock = usePageClock();
   const { event_categories: eventCategories } = useAppConstants();
 
   const filterState = useFilterState();
@@ -98,7 +100,7 @@ export function useSearch({
       startFrom: filterState.startFrom,
       startNowMs: currentTimeMs,
     }, getSchoolTimezone, goingCounts ?? {});
-    return sortEvents(filtered, { sortBy: filterState.sortBy, sortOrder: filterState.sortOrder });
+    return sortEvents(filtered, { sortBy: filterState.sortBy, sortOrder: filterState.sortOrder }, pageClock());
   }, [
     events,
     getSchoolTimezone,
@@ -134,6 +136,7 @@ export function useSearch({
     filterState.customDate,
     filterState.startFrom,
     currentTimeMs,
+    pageClock,
   ]);
 
   const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, campusSeasonIds: campusSeasons.selectedIds });

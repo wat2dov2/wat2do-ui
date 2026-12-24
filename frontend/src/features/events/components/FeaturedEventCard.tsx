@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { PosterTitleArt } from "@/features/events/components/PosterTitleArt";
 import { centerTitleSvg, drawnTitleSvg } from "@/features/events/lib/titleSvg";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
@@ -33,6 +34,7 @@ interface FeaturedEventCardProps {
 export function FeaturedEventCard({ event, onEventClick, priority = false }: FeaturedEventCardProps) {
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
   // The row holds only events with a drawn title (`pickFeaturedEvents`), the ones topping it up included.
   const titleSvg = drawnTitleSvg(event);
   const posterSrc = event.source_image_url ? posterThumbnailUrl(event.source_image_url) : null;
@@ -45,7 +47,7 @@ export function FeaturedEventCard({ event, onEventClick, priority = false }: Fea
   const hostName = event.club?.trim() ?? "";
   const cohostNames = (event.cohosts ?? []).map(club => club.club_name).filter(Boolean).join(", ");
   // The day and the place; the time waits on the event itself.
-  const facts = [formatCardDate(event, timezone, language), event.location?.trim()].filter(Boolean);
+  const facts = [formatCardDate(event, timezone, language, new Date(pageClock())), event.location?.trim()].filter(Boolean);
 
   return (
     <article data-slot="featured-event-card" className={CARD_CLASS}>

@@ -5,6 +5,7 @@ import { EventList } from "@/features/events/components/EventList";
 import { EventViewSkeleton } from "@/features/events/components/EventViewSurface";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event, EventBrowseView } from "@/shared/types";
 import { Link } from "@/shared/ui/link";
@@ -79,14 +80,16 @@ function ExplorationView({ view, school, ...listProps }: Omit<EventsBrowseViewsP
 const MapEventsText = memo(function MapEventsText({ events, totalCount }: { events: Event[]; totalCount?: number }) {
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
   // A filter redraws the map first; this list follows when the browser is free.
   const listed = useDeferredValue(events);
   if (listed.length === 0) return null;
+  const drawnAt = new Date(pageClock());
   return (
     <ul data-slot="map-event-list" className="sr-only" aria-label={t("events.resultsLabel", { count: totalCount ?? listed.length })}>
       {listed.map(event => {
         const timezone = getSchoolTimezone(event.school);
-        const details = [formatCardDate(event, timezone, i18n.language), formatCardTime(event, timezone, i18n.language), event.location, event.club];
+        const details = [formatCardDate(event, timezone, i18n.language, drawnAt), formatCardTime(event, timezone, i18n.language, drawnAt), event.location, event.club];
         return (
           <li key={event.id}>
             <Link variant="navigation" href={eventPagePath(event.id)} prefetch={false} tabIndex={-1}>{event.title}</Link>

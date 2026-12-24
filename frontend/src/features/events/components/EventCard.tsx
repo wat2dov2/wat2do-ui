@@ -11,6 +11,7 @@ import { formatCardDate, formatCardTime } from "@/shared/utils/date";
 import { useEventBadges } from "@/features/events/hooks/useEventBadges";
 import { usePrefetchEventOnPress } from "@/features/events/hooks/usePrefetchEventOnPress";
 import { useCardMouseDownActivate, useMobileClickActivation } from "@/shared/hooks";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { cn } from "@/shared/lib/utils";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { buildEventStatsLabel } from "@/features/events/lib/eventStatsLabel";
@@ -93,8 +94,10 @@ function EventCardComponent({
 
   const badges = useEventBadges(event);
 
-  const cardDate = formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US");
-  const cardTime = formatCardTime(event, getSchoolTimezone(event.school), i18n.language);
+  const pageClock = usePageClock();
+  const drawnAt = new Date(pageClock());
+  const cardDate = formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US", drawnAt);
+  const cardTime = formatCardTime(event, getSchoolTimezone(event.school), i18n.language, drawnAt);
 
   const handleCardActivate = useCallback(() => onEventClick?.(event), [event, onEventClick]);
   const pressPrefetch = usePrefetchEventOnPress(event.preview ? null : event.id);
