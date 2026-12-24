@@ -143,7 +143,7 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
             sleep 1
           done
-          npx playwright test e2e/skeleton-layout.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
+          npx playwright test e2e/skeleton-layout.spec.ts e2e/open-school.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
 
       - name: Server HTML puts metadata in the head and answers with real status codes
         if: ${{ !cancelled() }}
