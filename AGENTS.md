@@ -325,6 +325,7 @@ The emulator finds every control by its accessibility label, taps at a random po
 inside it after a random pause, types one character at a time, and never types a
 password.
 It reads each screen through `ScreenReader.java` (`backend/services/instagram_emulator`), `uiautomator dump` kept running while the emulator is held, rebuilt into the committed `screen-reader.jar` by `scripts/build_emulator_jars.py`, which builds the notification recorder's `notification-reader.jar` too.
+Android's XML writer refuses text that Instagram cut in the middle of an emoji ("... more") and ends `uiautomator dump`, so the reader then writes the same tree itself, with a replacement character for the half (2026-12-24: @lift.church's bio kept four accounts from unfollowing it for two days).
 Each message is confirmed by seeing it in the thread's composer before Send, and `ig tap` can never tap Send.
 The emulator also likes, reposts and adds music to our own carousels right after the API
 posts them, since the API can do none of these: the sitting's `ig finish` opens the live post, likes it, reposts it unless the Repost icon already shows its check mark, then
