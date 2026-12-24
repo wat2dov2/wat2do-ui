@@ -18,7 +18,7 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: "en",
-    lng: getStoredLanguage(),
+    lng: "en", // As the server draws every page; ClientProviders switches to the reader's language.
     interpolation: {
       escapeValue: false, // React already escapes values
     },
@@ -26,6 +26,9 @@ i18n
     returnEmptyString: false, // Return key if translation is missing
     returnNull: false, // Return key if translation is missing
   });
+
+/** The same translations, always in English: what a page is drawn with until the reader's language is on. Only the default export changes language. */
+export const englishI18n = i18n.cloneInstance({ lng: "en" });
 
 i18n.on("languageChanged", (lng: string) => {
   if (isSupportedLanguage(lng)) {
