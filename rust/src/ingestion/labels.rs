@@ -157,8 +157,8 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
              WHERE coalesce(d.dtend_utc, d.dtstart_utc) >= now() GROUP BY d.event_id), \
          picked AS (\
              SELECT e.id, row_number() OVER (ORDER BY {order}) AS rank \
-             FROM upcoming JOIN public.events e ON e.id = upcoming.event_id \
-             WHERE e.ingestion_source IN ('instagram_scraper', 'directory') AND NOT e.cancelled \
+             FROM upcoming JOIN public.all_events e ON e.id = upcoming.event_id \
+             WHERE e.ingestion_source IN ('instagram_scraper', 'directory', 'campus_calendar') AND NOT e.cancelled \
                  AND NOT public.is_ticketed_event(e.id) {filter} \
              ORDER BY {order} LIMIT $1) \
          SELECT e.id, s.slug AS school, s.name AS school_name, e.title::text AS title, \
@@ -175,7 +175,7 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
                  WHERE d.event_id = e.id AND coalesce(d.dtend_utc, d.dtstart_utc) >= now() \
                  ORDER BY d.dtstart_utc) AS dates, \
              {INPUTS} AS inputs \
-         FROM picked JOIN public.events e ON e.id = picked.id \
+         FROM picked JOIN public.all_events e ON e.id = picked.id \
          JOIN public.schools s ON s.id = e.school_id \
          LEFT JOIN public.ingestion_items i ON i.source_url = e.source_url \
          ORDER BY picked.rank"
@@ -283,7 +283,7 @@ impl Labeler {
 /// agent changed what they were decided from meanwhile; whether they were written.
 pub(super) async fn save(db: &PgPool, event: &Event, labels: &Labels) -> Result<bool> {
     let statement = format!(
-        "UPDATE public.events e SET category = $2, competition = $3, employers_on_campus = $4, \
+        "UPDATE public.all_events e SET category = $2, competition = $3, employers_on_campus = $4, \
              free_food_on_campus = $5, sports_game = $6, campus_season_ids = $7, \
              promotable = $8, food = $9, map_location = $11, labelled_at = now() \
          WHERE e.id = $1 AND e.labelled_at IS NULL AND {INPUTS} = $10"

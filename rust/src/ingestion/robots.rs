@@ -1,0 +1,173 @@
+//! What a site's robots.txt asks of every reader (`User-agent: *`), kept by the
+//! campus calendars' reader: the paths it leaves out and the seconds between requests.
+//!
+//! A site without the file allows everything; one that refuses to show it, or
+//! answers with a page of its own instead, is taken to refuse its pages too.
+
+use std::collections::HashMap;
+use std::time::Duration;
+
+use regex::Regex;
+use url::Url;
+
+use super::page_image::download;
+
+const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
+const MAX_BYTES: usize = 500_000;
+
+/// One site's rules for `User-agent: *`.
+#[derive(Debug, Clone, Default)]
+pub struct Rules {
+    /// Whether nothing on the site may be read.
+    closed: bool,
+    /// Path patterns, and whether each allows.
+    paths: Vec<(String, bool)>,
+    pub crawl_delay: Duration,
+}
+
+impl Rules {
+    fn closed() -> Self {
+        Self {
+            closed: true,
+            ..Self::default()
+        }
+    }
+
+    /// The rules of the groups for every reader in a robots.txt.
+    fn parse(text: &str) -> Self {
+        let mut rules = Self::default();
+        let (mut ours, mut naming) = (false, false);
+        for line in text.lines() {
+            let line = line.split('#').next().unwrap_or_default();
+            let Some((field, value)) = line.split_once(':') else {
+                continue;
+            };
+            let (field, value) = (field.trim().to_ascii_lowercase(), value.trim());
+            if field == "user-agent" {
+                // Names on consecutive lines share the rules after them.
+                ours = value == "*" || (naming && ours);
+                naming = true;
+                continue;
+            }
+            naming = false;
+            if !ours {
+                continue;
+            }
+            match field.as_str() {
+                "allow" | "disallow" if !value.is_empty() => {
+                    rules.paths.push((value.to_owned(), field == "allow"));
+                }
+                "crawl-delay" => {
+                    if let Some(delay) = value
+                        .parse()
+                        .ok()
+                        .and_then(|seconds| Duration::try_from_secs_f64(seconds).ok())
+                    {
+                        rules.crawl_delay = delay;
+                    }
+                }
+                _ => {}
+            }
+        }
+        rules
+    }
+
+    /// Whether `url` may be read: the longest pattern that matches it decides, `Allow` on a tie.
+    pub fn allows(&self, url: &str) -> bool {
+        let Ok(url) = Url::parse(url) else {
+            return false;
+        };
+        if self.closed {
+            return false;
+        }
+        let target = match url.query() {
+            Some(query) => format!("{}?{query}", url.path()),
+            None => url.path().to_owned(),
+        };
+        self.paths
+            .iter()
+            .filter(|(pattern, _)| matches(pattern, &target))
+            .max_by_key(|(pattern, allows)| (pattern.len(), *allows))
+            .is_none_or(|(_, allows)| *allows)
+    }
+}
+
+/// A robots.txt path pattern: a prefix in which `*` is anything and a final `$` the end.
+fn matches(pattern: &str, target: &str) -> bool {
+    let (pattern, end) = match pattern.strip_suffix('$') {
+        Some(pattern) => (pattern, "$"),
+        None => (pattern, ""),
+    };
+    let parts: Vec<String> = pattern.split('*').map(regex::escape).collect();
+    Regex::new(&format!("^{}{end}", parts.join(".*"))).is_ok_and(|pattern| pattern.is_match(target))
+}
+
+/// The rules of the sites one run reads, each asked for once.
+#[derive(Default)]
+pub struct Robots {
+    sites: HashMap<String, Rules>,
+}
+
+impl Robots {
+    /// The rules of the site `url` is on.
+    pub async fn rules(&mut self, url: &str) -> Rules {
+        let Some(site) = Url::parse(url)
+            .ok()
+            .map(|url| url.origin().ascii_serialization())
+        else {
+            return Rules::closed();
+        };
+        if let Some(rules) = self.sites.get(&site) {
+            return rules.clone();
+        }
+        let answer = download(&format!("{site}/robots.txt"), FETCH_TIMEOUT, MAX_BYTES).await;
+        let rules = match answer {
+            // A site's own "not found" page served as a success is no robots.txt.
+            Ok(body) => Rules::parse(&String::from_utf8_lossy(&body)),
+            Err(error) if ["HTTP 404", "HTTP 410"].contains(&error.to_string().as_str()) => {
+                Rules::default()
+            }
+            Err(_) => Rules::closed(),
+        };
+        self.sites.insert(site, rules.clone());
+        rules
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FILE: &str = "# Everyone\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: Bingbot\nUser-agent: *\n\
+Disallow: /search/\nDisallow: /core/\nAllow: /core/*.css\nDisallow: /*.pdf$\nDisallow:\nCrawl-delay: 30\n\n\
+User-agent: Slurp\nCrawl-delay: 600\nDisallow: /events/";
+
+    #[test]
+    fn a_page_is_read_only_where_the_site_lets_every_reader_in() {
+        let rules = Rules::parse(FILE);
+        for (path, allowed) in [
+            ("/events/spring-fair", true),
+            ("/search/node?keys=fair", false),
+            ("/core/install.php", false),
+            ("/core/themes/site.css", true),
+            ("/files/map.pdf", false),
+            ("/files/map.pdf?page=2", true),
+        ] {
+            assert_eq!(
+                rules.allows(&format!("https://campus.example.edu{path}")),
+                allowed,
+                "{path}"
+            );
+        }
+        assert_eq!(rules.crawl_delay, Duration::from_secs(30));
+        assert!(!rules.allows("not an address"));
+    }
+
+    #[test]
+    fn a_site_without_rules_for_everyone_is_open_and_one_that_refuses_is_closed() {
+        let page = Rules::parse("<!doctype html><p>Page not found</p>");
+        assert!(page.allows("https://campus.example.edu/events"));
+        assert_eq!(page.crawl_delay, Duration::ZERO);
+        assert!(!Rules::closed().allows("https://campus.example.edu/events"));
+    }
+}

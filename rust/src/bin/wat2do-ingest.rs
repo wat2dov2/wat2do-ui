@@ -36,8 +36,8 @@ enum Command {
         #[arg(long = "source")]
         sources: Vec<i64>,
     },
-    /// Run one directory source's agent (registered or not) and print what it would
-    /// queue, writing nothing; the agent's files stay in `--out`
+    /// Read one directory source (registered or not) and print what it would queue or
+    /// list, writing nothing; the agent's files stay in `--out`
     DirectoryDryRun {
         #[arg(long)]
         school: String,
@@ -45,6 +45,9 @@ enum Command {
         name: String,
         #[arg(long)]
         url: String,
+        /// The other `directory_sources` columns of a source not registered yet, as JSON
+        #[arg(long, default_value = "{}")]
+        columns: String,
         #[arg(long)]
         out: std::path::PathBuf,
     },
@@ -114,14 +117,19 @@ async fn main() -> anyhow::Result<()> {
             school,
             name,
             url,
+            columns,
             out,
         } => {
             let pool = wat2do::db::connect(1).await?;
+            let source = directories::Source {
+                school,
+                name,
+                url,
+                ..serde_json::from_str(&columns)?
+            };
             println!(
                 "{}",
-                serde_json::to_string_pretty(
-                    &directories::dry_run(&pool, &school, &name, &url, &out).await?
-                )?
+                serde_json::to_string_pretty(&directories::dry_run(&pool, source, &out).await?)?
             );
             Ok(())
         }

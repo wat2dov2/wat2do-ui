@@ -12,7 +12,9 @@ use tokio::time::Instant;
 use uuid::Uuid;
 
 use super::agent::{ingest, link_registered_hosts, removed_from_school};
+use super::campus::{CampusEvent, Host, Outcome, drop_doubles, list, organizations};
 use super::club_directories::queue;
+use super::directories::{Reads, Source, list_sources};
 use super::fetch::GridPost;
 use super::items::Item;
 use super::labels::{Labels, Pick, read_events, save};
@@ -20,6 +22,7 @@ use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sight
 use super::presort::{Batches, Verdict, settle};
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
+use crate::schools;
 use crate::time_zones::Tz;
 
 /// A school of its own, so no other test's listings meet this one's.
@@ -1280,4 +1283,176 @@ async fn nothing_is_listed_from_an_account_an_admin_removed_from_the_school() {
         .await
         .unwrap();
     assert_eq!(listed, 0);
+}
+
+/// A campus office of `school`, told to the accounts trying campus events out only.
+async fn office(db: &PgPool, school: i32, name: &str) -> i32 {
+    sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, school_id, organizer_kind, status) \
+         VALUES ($1, $2, 'campus', 'preview') RETURNING id",
+    )
+    .bind(name)
+    .bind(school)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
+fn campus_event(url: &str, title: &str, office: i32, starts: DateTime<Utc>) -> CampusEvent {
+    CampusEvent {
+        url: url.to_owned(),
+        title: title.to_owned(),
+        host: Some(Host {
+            name: "Student Life Office".to_owned(),
+            organization_id: Some(office),
+        }),
+        location: "Great Hall".to_owned(),
+        description: "Games and food.".to_owned(),
+        dates: vec![(starts, None), (starts + TimeDelta::days(1), None)],
+        price: Some(0.0),
+        registration: false,
+    }
+}
+
+async fn date_rows(db: &PgPool, url: &str) -> Vec<(Uuid, DateTime<Utc>)> {
+    sqlx::query_as(
+        "SELECT d.id, d.dtstart_utc FROM public.event_dates d \
+         JOIN public.all_events e ON e.id = d.event_id WHERE e.source_url = $1 \
+         ORDER BY d.dtstart_utc",
+    )
+    .bind(url)
+    .fetch_all(db)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn a_campus_event_is_a_preview_until_its_school_opens() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Student Life Office").await;
+    let hosts = organizations(&db, school_id).await.unwrap();
+    assert_eq!(
+        hosts.iter().map(|host| host.id).collect::<Vec<_>>(),
+        [office]
+    );
+
+    let source = Source::default();
+    let starts = Utc.with_ymd_and_hms(2099, 1, 9, 0, 30, 0).unwrap();
+    let url = format!("https://campus.example.edu/{slug}/fair");
+    let mut fair = campus_event(&url, "Winter Fair", office, starts);
+    let listed = |event: CampusEvent| {
+        let (db, school, source) = (db.clone(), school.clone(), source.clone());
+        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+    };
+    assert_eq!(listed(fair.clone()).await, Outcome::Listed);
+    assert_eq!(listed(fair.clone()).await, Outcome::Unchanged);
+    let seen = |table: &'static str| {
+        let (db, url) = (db.clone(), url.clone());
+        async move {
+            sqlx::query_scalar::<_, i64>(&format!(
+                "SELECT count(*) FROM public.{table} WHERE source_url = $1"
+            ))
+            .bind(url)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        }
+    };
+    assert_eq!((seen("all_events").await, seen("events").await), (1, 0));
+    // It is labelled while it is a preview, so it is ready when the school opens.
+    let id: i32 = sqlx::query_scalar("SELECT id FROM public.all_events WHERE source_url = $1")
+        .bind(&url)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    let unlabelled = read_events(&db, Pick::Ids(&[id]), 1).await.unwrap();
+    assert!(
+        save(&db, &unlabelled[0], &unlabelled[0].labels())
+            .await
+            .unwrap()
+    );
+
+    // A moved date keeps its row, so people going to it stay; one taken off is gone.
+    let before = date_rows(&db, &url).await;
+    fair.dates = vec![(starts + TimeDelta::hours(1), None)];
+    assert_eq!(listed(fair.clone()).await, Outcome::Updated);
+    assert_eq!(
+        date_rows(&db, &url).await,
+        [(before[0].0, starts + TimeDelta::hours(1))]
+    );
+
+    // The same fair on another calendar is listed once.
+    let mut elsewhere = fair.clone();
+    elsewhere.url = format!("https://campus.example.edu/{slug}/arts/fair");
+    assert_eq!(listed(elsewhere).await, Outcome::AlreadyListed);
+
+    // A club lists it: the preview goes.
+    let club_event: i32 = sqlx::query_scalar(
+        "INSERT INTO public.events (title, location, club, school_id) \
+         VALUES ('Winter Fair with Games Club', 'Great Hall', 'Games Club', $1) RETURNING id",
+    )
+    .bind(school_id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, $2)")
+        .bind(club_event)
+        .bind(starts + TimeDelta::hours(1))
+        .execute(&db)
+        .await
+        .unwrap();
+    assert_eq!(drop_doubles(&db, school_id).await.unwrap(), 1);
+    assert_eq!(seen("all_events").await, 0);
+
+    // Once the school is open, a campus event is listed for everyone.
+    sqlx::query("UPDATE public.schools SET campus_events_open = true WHERE id = $1")
+        .bind(school_id)
+        .execute(&db)
+        .await
+        .unwrap();
+    let carnival = campus_event(&url, "Snow Carnival", office, starts + TimeDelta::days(9));
+    assert_eq!(listed(carnival).await, Outcome::Listed);
+    assert_eq!((seen("all_events").await, seen("events").await), (1, 1));
+}
+
+#[tokio::test]
+async fn a_source_says_what_it_is_read_for() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let office = office(&db, school_id, "Gryphon Athletics").await;
+    sqlx::query(
+        "INSERT INTO public.directory_sources (school_id, name, url, default_club) \
+         VALUES ($1, 'Union events', $2 || '/union', 'Student Union')",
+    )
+    .bind(school_id)
+    .bind(format!("https://campus.example.edu/{slug}"))
+    .execute(&db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO public.directory_sources \
+             (school_id, name, url, default_club, reads, default_club_id, home_places) \
+         VALUES ($1, 'Games', $2 || '/games', 'Gryphon Athletics', 'varsity', $3, ARRAY['Guelph'])",
+    )
+    .bind(school_id)
+    .bind(format!("https://campus.example.edu/{slug}"))
+    .bind(office)
+    .execute(&db)
+    .await
+    .unwrap();
+    let sources: Vec<Source> = list_sources(&db)
+        .await
+        .unwrap()
+        .into_iter()
+        .filter(|source| source.school == slug)
+        .collect();
+    assert_eq!(sources[0].reads, Reads::Clubs);
+    assert_eq!(sources[1].reads, Reads::Varsity);
+    assert_eq!(sources[1].home_places, ["Guelph"]);
+    assert_eq!(
+        sources[1].default_host().unwrap().organization_id,
+        Some(office)
+    );
 }

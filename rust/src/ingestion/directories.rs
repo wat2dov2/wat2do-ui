@@ -6,7 +6,8 @@
 //! or is already listed, and reports finished event and position details. Those
 //! become `ready` rows in the ingestion queue for the processor to reconcile;
 //! pages that are not events are remembered as `not_event` so no later run
-//! looks at them again.
+//! looks at them again. A source that is also read for the campus's own events
+//! (`reads`) has those listed by [`campus`] instead.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
@@ -19,23 +20,30 @@ use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, NaiveDateTime, Offset, TimeDelta, TimeZone, Utc};
 use fs2::FileExt;
 use futures_util::{StreamExt, stream};
+use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 
+use super::campus::{self, CampusEvent, Host, Organization};
 use super::club_directories;
 use super::engage;
-use super::page_image::{download, fetch_event_poster};
+use super::page_image::{download, event_page, extract_poster};
+use super::robots::Robots;
 use super::state_directory;
+use super::stated_year::is_another_year;
 use crate::claude::{self, Agent, Limited, claude_environment, remove_leftovers};
 use crate::controlbox::INGESTION;
 use crate::prompts;
 use crate::pyjson::dumps;
-use crate::schools;
+use crate::revalidation::revalidate_schools;
+use crate::schools::{self, School};
 use crate::time_zones::Tz;
 use crate::urls::urlsplit;
 
 pub const WORKDIR_PREFIX: &str = "wat2do-directory-";
 const PROMPT: &str = "ingestion/directory_prompt.md";
+/// The prompt of a source read for the campus's own events too.
+const CAMPUS_PROMPT: &str = "ingestion/campus_directory_prompt.md";
 const DETAIL_FIELDS: [&str; 6] = ["title", "starts", "ends", "location", "host", "description"];
 
 static REPORT_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
@@ -68,21 +76,70 @@ static REPORT_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
     })
 });
 
+/// What the agent of a source read for the campus's own events answers with: a
+/// `campus_event` also has its host's organization, its price and whether it takes sign-ups.
+static CAMPUS_REPORT_SCHEMA: LazyLock<Value> = LazyLock::new(|| {
+    let mut schema = REPORT_SCHEMA.clone();
+    let item = &mut schema["properties"]["items"]["items"]["properties"];
+    if let Some(verdicts) = item["verdict"]["enum"].as_array_mut() {
+        verdicts.push(json!("campus_event"));
+    }
+    item["organization_id"] = json!({"type": "integer"});
+    item["price"] = json!({"type": "number"});
+    item["registration"] = json!({"type": "boolean"});
+    schema
+});
+
 /// Run totals, printed with sorted keys like the Python script's JSON.
 pub type Counts = BTreeMap<String, u64>;
 
-/// One row of `public.directory_sources`.
-#[derive(Debug, Clone, sqlx::FromRow)]
+/// Whose events a source is read for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, sqlx::Type)]
+#[serde(rename_all = "snake_case")]
+#[sqlx(type_name = "text", rename_all = "snake_case")]
+pub enum Reads {
+    /// What students run.
+    #[default]
+    Clubs,
+    /// What students run, and what the campus runs.
+    Campus,
+    /// An athletics schedule's home games.
+    Varsity,
+}
+
+/// One row of `public.directory_sources`; the columns say what each is for.
+#[derive(Debug, Clone, Default, sqlx::FromRow, Deserialize)]
+#[serde(default)]
 pub struct Source {
     pub id: i64,
     pub school: String,
     pub name: String,
     pub url: String,
+    pub default_club: String,
+    pub default_club_id: Option<i32>,
+    pub reads: Reads,
+    pub pages: Vec<String>,
+    pub utc_times: bool,
+    pub feed_name: String,
+    pub home_places: Vec<String>,
+    pub notes: String,
+}
+
+impl Source {
+    /// Who runs a campus event whose own host has no organization here.
+    pub fn default_host(&self) -> Option<Host> {
+        (!self.default_club.is_empty()).then(|| Host {
+            name: self.default_club.clone(),
+            organization_id: self.default_club_id,
+        })
+    }
 }
 
 pub async fn list_sources(pool: &PgPool) -> Result<Vec<Source>> {
     Ok(sqlx::query_as(
-        "SELECT source.id, coalesce(school.slug, '') AS school, source.name, source.url \
+        "SELECT source.id, coalesce(school.slug, '') AS school, source.name, source.url::text AS url, \
+             source.default_club, source.default_club_id, source.reads, source.pages, \
+             source.utc_times, source.feed_name, source.home_places, source.notes \
          FROM public.directory_sources AS source \
          LEFT JOIN public.schools AS school ON school.id = source.school_id \
          ORDER BY source.id",
@@ -150,10 +207,57 @@ async fn scrape_safely(pool: &PgPool, source: Source, limited: &AtomicBool) -> C
 }
 
 async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
-    let prepared = prepare(pool, source, Utc::now()).await?;
+    let now = Utc::now();
+    if source.reads == Reads::Varsity {
+        return scrape_schedule(pool, source, now).await;
+    }
+    let mut prepared = prepare(pool, source, now).await?;
     let reported = read_listing(&prepared).await?;
-    let mut counts = save(pool, source, &prepared, &reported).await?;
+    let mut counts = save(pool, source, &mut prepared, &reported).await?;
     add(&mut counts, prepared.skipped.clone());
+    Ok(counts)
+}
+
+/// List a schedule's home games, with no agent.
+async fn scrape_schedule(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Result<Counts> {
+    let (school, _, horizon) = school_window(pool, source, now).await?;
+    let (games, mut counts) = campus::home_games(pool, &school, source, now, horizon).await?;
+    add(
+        &mut counts,
+        list_campus_events(pool, &school, source, &games, &HashMap::new()).await?,
+    );
+    Ok(counts)
+}
+
+/// List the campus events, take back the previews a club has listed since, and
+/// have the site read the school's feed again when what everyone sees changed.
+async fn list_campus_events(
+    pool: &PgPool,
+    school: &School,
+    source: &Source,
+    events: &[CampusEvent],
+    posters: &HashMap<String, String>,
+) -> Result<Counts> {
+    let mut counts = Counts::new();
+    let mut changed = false;
+    for event in events {
+        let poster = posters.get(&event.url).cloned();
+        let outcome = campus::list(pool, school, source, event, poster).await?;
+        changed |= matches!(outcome, campus::Outcome::Listed | campus::Outcome::Updated);
+        *counts.entry(outcome.key().to_owned()).or_default() += 1;
+    }
+    let doubles = campus::drop_doubles(pool, school.id).await?;
+    if doubles > 0 {
+        counts.insert("campus_doubles_dropped".to_owned(), doubles);
+    }
+    let open: bool =
+        sqlx::query_scalar("SELECT campus_events_open FROM public.schools WHERE id = $1")
+            .bind(school.id)
+            .fetch_one(pool)
+            .await?;
+    if changed && open {
+        revalidate_schools(std::slice::from_ref(&school.slug), &["events"]).await;
+    }
     Ok(counts)
 }
 
@@ -161,77 +265,145 @@ async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
 pub async fn read_listing(prepared: &Prepared) -> Result<Vec<Map<String, Value>>> {
     let workdir = tempfile::Builder::new().prefix(WORKDIR_PREFIX).tempdir()?;
     prepared.write_files(workdir.path())?;
-    run(&prepared.prompt, workdir.path()).await
+    run(prepared, workdir.path()).await
 }
 
-/// Run one source's agent the way a scrape does, for a source that need not be
-/// registered yet, and return what it reported without queueing or remembering
-/// anything. `folder` keeps the agent's files.
-pub async fn dry_run(
-    pool: &PgPool,
-    school: &str,
-    name: &str,
-    url: &str,
-    folder: &Path,
-) -> Result<Value> {
-    let registered = list_sources(pool)
+/// Read one source the way a scrape does, registered (by its URL) or not, and
+/// return what it would list, queue or leave out, writing nothing. `folder`
+/// keeps the agent's files.
+pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Value> {
+    let now = Utc::now();
+    let source = list_sources(pool)
         .await?
         .into_iter()
-        .find(|source| source.url == url);
-    let source = registered.unwrap_or_else(|| Source {
-        id: 0,
-        school: school.to_owned(),
-        name: name.to_owned(),
-        url: url.to_owned(),
-    });
-    let prepared = prepare(pool, &source, Utc::now()).await?;
+        .find(|registered| registered.url == source.url)
+        .unwrap_or(source);
+    if source.reads == Reads::Varsity {
+        let (school, _, horizon) = school_window(pool, &source, now).await?;
+        let (games, skipped) = campus::home_games(pool, &school, &source, now, horizon).await?;
+        let mut items = Vec::new();
+        for game in &games {
+            let outcome = campus::outcome(pool, school.id, &source, game).await?;
+            items.push(json!({"decision": outcome.key(), "event": game}));
+        }
+        return Ok(json!({"source_id": source.id, "skipped": skipped, "items": items}));
+    }
+    let mut prepared = prepare(pool, &source, now).await?;
     std::fs::create_dir_all(folder)?;
     prepared.write_files(folder)?;
     std::fs::write(folder.join("prompt.md"), &prepared.prompt)?;
     let reported = read_listing(&prepared).await?;
+    let mut robots = std::mem::take(&mut prepared.robots);
     let statuses = prepared.statuses();
-    let page = htmlize::unescape(String::from_utf8_lossy(&prepared.listing)).into_owned();
-    let host = urlsplit(&source.url, "")
-        .ok()
-        .and_then(|split| split.hostname())
-        .unwrap_or_default();
-    let items: Vec<Value> = reported
-        .iter()
-        .take(INGESTION.directory_items_per_run)
-        .map(|item| {
-            let (_, decision) = decide(item, &statuses, &page, &host);
-            let mut item = item.clone();
-            item.insert("decision".into(), json!(format!("{decision:?}")));
-            Value::Object(item)
-        })
-        .collect();
+    let page = prepared.page();
+    let host = listing_host(&source);
+    let timezone = prepared.school.tz();
+    let mut items = Vec::new();
+    for item in reported.iter().take(INGESTION.directory_items_per_run) {
+        let (url, decision) = decide(item, &statuses, &page, &host);
+        let mut shown = item.clone();
+        shown.insert("decision".into(), json!(format!("{decision:?}")));
+        match decision {
+            Decision::Campus => match prepared.campus_event(item, &source, now) {
+                Ok(event) => {
+                    let (kept, posters) =
+                        campus::read_pages(vec![event], &timezone, &mut robots).await;
+                    let outcome = match kept.first() {
+                        Some(event) => campus::outcome(pool, prepared.school.id, &source, event)
+                            .await?
+                            .key(),
+                        None => "campus_another_year",
+                    };
+                    shown.insert("decision".into(), json!(outcome));
+                    shown.insert("event".into(), json!(kept.first()));
+                    shown.insert("poster".into(), json!(posters.get(&url)));
+                }
+                Err(reason) => {
+                    shown.insert("decision".into(), json!(reason));
+                }
+            },
+            Decision::Queue | Decision::Changed => {
+                let page = event_page(&url).await.unwrap_or_default();
+                if let Some(reason) =
+                    wrong_time(item, &url, &page, &timezone, now, prepared.horizon)
+                {
+                    shown.insert("decision".into(), json!(reason));
+                }
+            }
+            _ => {}
+        }
+        items.push(Value::Object(shown));
+    }
     Ok(json!({"source_id": source.id, "skipped": prepared.skipped, "items": items}))
 }
 
 /// Everything an agent is given for one source, gathered before it starts.
 pub struct Prepared {
-    pub school_id: i32,
-    pub listing: Vec<u8>,
-    pub listing_file: String,
+    pub school: School,
+    /// The listing's pages: each file's name and what is in it.
+    pub listing: Vec<(String, Vec<u8>)>,
     /// URLs already handled from this source, with their status and details.
     pub handled: Vec<Value>,
     /// Events and positions already on wat2do for the school in the window.
     pub listed: Value,
+    /// Who can host a campus event, for a source read for those.
+    organizations: Vec<Organization>,
     pub prompt: String,
+    /// Whether the agent answers for the campus's own events too.
+    campus: bool,
+    /// Whether the agent may open event pages itself.
+    opens_pages: bool,
+    robots: Robots,
+    horizon: DateTime<Utc>,
     /// Events code left out before the agent, by reason (Engage).
     pub skipped: Counts,
 }
 
 impl Prepared {
-    /// The agent's folder: the listing, `handled.json` and `listed.json`.
+    /// The agent's folder: the listing, `handled.json`, `listed.json` and, for a
+    /// campus source, `organizations.json`.
     pub fn write_files(&self, folder: &Path) -> Result<()> {
-        std::fs::write(folder.join(&self.listing_file), &self.listing)?;
+        for (name, page) in &self.listing {
+            std::fs::write(folder.join(name), page)?;
+        }
+        if self.campus {
+            std::fs::write(
+                folder.join("organizations.json"),
+                dumps(&json!(self.organizations), Some(1)),
+            )?;
+        }
         std::fs::write(
             folder.join("handled.json"),
             dumps(&Value::Array(self.handled.clone()), Some(1)),
         )?;
         std::fs::write(folder.join("listed.json"), dumps(&self.listed, Some(1)))?;
         Ok(())
+    }
+
+    /// The listing's text, for looking a reported URL up in.
+    fn page(&self) -> String {
+        self.listing
+            .iter()
+            .map(|(_, page)| htmlize::unescape(String::from_utf8_lossy(page)).into_owned())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// The campus event `item` reports, or why it is none.
+    fn campus_event(
+        &self,
+        item: &Map<String, Value>,
+        source: &Source,
+        now: DateTime<Utc>,
+    ) -> Result<CampusEvent, &'static str> {
+        campus::reported(
+            item,
+            source,
+            &self.organizations,
+            &self.school.tz(),
+            now,
+            self.horizon,
+        )
     }
 
     fn statuses(&self) -> HashMap<&str, &str> {
@@ -247,9 +419,12 @@ impl Prepared {
     }
 }
 
-/// Read the school, what this source already handled, the listing and what is
-/// listed, and render the agent's prompt.
-pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Result<Prepared> {
+/// The source's school, the time there, and the end of the window it is read for.
+async fn school_window(
+    pool: &PgPool,
+    source: &Source,
+    now: DateTime<Utc>,
+) -> Result<(School, DateTime<Tz>, DateTime<Utc>)> {
     let Some(school) = schools::by_slug(pool, &source.school).await? else {
         bail!("School is not registered");
     };
@@ -263,12 +438,28 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         local_now.naive_local(),
         INGESTION.directory_horizon_days,
     );
+    Ok((school, local_now, horizon.with_timezone(&Utc)))
+}
+
+/// Read the school, what this source already handled, the listing and what is
+/// listed, and render the agent's prompt.
+pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Result<Prepared> {
+    let (school, local_now, horizon) = school_window(pool, source, now).await?;
+    let timezone = school.tz();
+    let last_day = horizon.with_timezone(&timezone);
+    let campus = source.reads == Reads::Campus;
     let handled = handled(pool, source.id).await?;
-    let (listing, skipped) = if engage::is_engage(&source.url) {
-        let engage = engage::listing(&source.url, now, horizon.with_timezone(&Utc), &timezone)
+    let mut robots = Robots::default();
+    let mut skipped = Counts::new();
+    let listing = if engage::is_engage(&source.url) {
+        let engage = engage::listing(&source.url, now, horizon, &timezone)
             .await
             .context("Engage listing failed")?;
-        (engage.json, engage.skipped)
+        skipped = engage.skipped;
+        vec![(format!("listing{}", extension(&engage.json)), engage.json)]
+    } else if campus {
+        let (from, to) = (local_now.date_naive(), last_day.date_naive());
+        campus::listing(source, from, to, &timezone, &mut robots).await?
     } else {
         let listing = download(
             &source.url,
@@ -277,34 +468,57 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
         )
         .await
         .context("listing download failed")?;
-        (listing, Counts::new())
+        vec![(format!("listing{}", extension(&listing)), listing)]
     };
-    let listing_file = format!("listing{}", extension(&listing));
-    let listed = listed(pool, school.id, horizon.with_timezone(&Utc), &timezone).await?;
+    // The prompt names the file as `./{{listing_file}}`; several read as a list of such names.
+    let listing_file = listing
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .collect::<Vec<_>>()
+        .join("`, `./");
+    let listed = listed(pool, school.id, horizon, &timezone, campus).await?;
+    let (organizations, opens_pages) = if campus {
+        (
+            campus::organizations(pool, school.id).await?,
+            campus::opens_pages(source, &mut robots).await,
+        )
+    } else {
+        (Vec::new(), true)
+    };
     let prompt = prompts::fill(
-        &prompts::read(PROMPT)?,
+        &prompts::read(if campus { CAMPUS_PROMPT } else { PROMPT })?,
         &[
             ("name", source.name.clone()),
             ("school", source.school.clone()),
+            ("school_name", school.name.clone()),
             (
                 "lists_university_events",
                 schools::lists_university_events(&source.school).to_owned(),
             ),
             ("listing_url", source.url.clone()),
-            ("listing_file", listing_file.clone()),
+            ("listing_file", listing_file),
             ("today", local_now.format("%A %Y-%m-%d").to_string()),
             ("timezone", school.timezone.clone()),
-            ("horizon_end", horizon.format("%A %Y-%m-%d").to_string()),
+            ("horizon_end", last_day.format("%A %Y-%m-%d").to_string()),
             ("max_items", INGESTION.directory_items_per_run.to_string()),
+            ("notes", source.notes.clone()),
+            (
+                "opens_pages",
+                if opens_pages { "yes" } else { "no" }.to_owned(),
+            ),
         ],
     );
     Ok(Prepared {
-        school_id: school.id,
+        school,
         listing,
-        listing_file,
         handled,
         listed,
+        organizations,
         prompt,
+        campus,
+        opens_pages,
+        robots,
+        horizon,
         skipped,
     })
 }
@@ -394,14 +608,17 @@ async fn listed(
     school_id: i32,
     horizon: DateTime<Utc>,
     timezone: &Tz,
+    previews: bool,
 ) -> Result<Value> {
-    let dates: Vec<ListedDate> = sqlx::query_as(
+    // Only a campus source is told of the campus events not everyone sees yet.
+    let events = if previews { "all_events" } else { "events" };
+    let dates: Vec<ListedDate> = sqlx::query_as(&format!(
         "SELECT date.dtstart_utc, event.id, event.title::text, event.location::text, \
                 event.club::text, event.source_url::text, event.school_id \
-         FROM public.event_dates AS date JOIN public.events AS event ON event.id = date.event_id \
+         FROM public.event_dates AS date JOIN public.{events} AS event ON event.id = date.event_id \
          WHERE event.school_id = $1 AND date.dtstart_utc >= now() AND date.dtstart_utc <= $2 \
          ORDER BY date.dtstart_utc, event.id, date.id",
-    )
+    ))
     .bind(school_id)
     .bind(horizon)
     .fetch_all(pool)
@@ -443,9 +660,17 @@ async fn listed(
     Ok(json!({"events": events, "positions": positions}))
 }
 
-async fn run(prompt: &str, workdir: &Path) -> Result<Vec<Map<String, Value>>> {
+async fn run(prepared: &Prepared, workdir: &Path) -> Result<Vec<Map<String, Value>>> {
+    let (tools, allowed_tools): (&[&str], &[&str]) = if prepared.opens_pages {
+        (
+            &["Read", "Grep", "WebFetch"],
+            &["Read(./**)", "Grep(./**)", "WebFetch"],
+        )
+    } else {
+        (&["Read", "Grep"], &["Read(./**)", "Grep(./**)"])
+    };
     let answer = claude::run_agent(
-        prompt,
+        &prepared.prompt,
         workdir,
         Agent {
             name: "Directory agent",
@@ -453,9 +678,13 @@ async fn run(prompt: &str, workdir: &Path) -> Result<Vec<Map<String, Value>>> {
             model: &INGESTION.model,
             effort: None,
             system_prompt: None,
-            tools: &["Read", "Grep", "WebFetch"],
-            allowed_tools: &["Read(./**)", "Grep(./**)", "WebFetch"],
-            schema: &REPORT_SCHEMA,
+            tools,
+            allowed_tools,
+            schema: if prepared.campus {
+                &CAMPUS_REPORT_SCHEMA
+            } else {
+                &REPORT_SCHEMA
+            },
             timeout: Duration::from_secs(INGESTION.directory_model_timeout_seconds),
             env: claude_environment(),
         },
@@ -481,6 +710,8 @@ enum Decision {
     Skip,
     Changed,
     Queue,
+    /// Listed here, as the campus's own event.
+    Campus,
     AlreadyListed,
     NotEvent,
 }
@@ -511,6 +742,7 @@ fn decide(
     } else {
         match verdict {
             Some("event" | "position") => Decision::Queue,
+            Some("campus_event") => Decision::Campus,
             Some("already_listed") => Decision::AlreadyListed,
             _ => Decision::NotEvent,
         }
@@ -518,37 +750,104 @@ fn decide(
     (url, decision)
 }
 
-/// Queue what the agent found; remember everything it decided about.
+/// Why an event's reported dates cannot be its own: all of them outside the
+/// window it was looked for in, where a date just past lands when it is moved to
+/// next year, or one in another year than its address or page states. It is not
+/// remembered, so the listing can still correct itself.
+fn wrong_time(
+    item: &Map<String, Value>,
+    url: &str,
+    page: &str,
+    timezone: &Tz,
+    now: DateTime<Utc>,
+    horizon: DateTime<Utc>,
+) -> Option<&'static str> {
+    let days: Vec<_> = item
+        .get("starts")
+        .and_then(Value::as_array)?
+        .iter()
+        .filter_map(|start| start.as_str()?.get(..10)?.parse::<chrono::NaiveDate>().ok())
+        .collect();
+    let day = |time: DateTime<Utc>| time.with_timezone(timezone).date_naive();
+    if !days.is_empty()
+        && !days
+            .iter()
+            .any(|date| (day(now)..=day(horizon)).contains(date))
+    {
+        return Some("outside_window");
+    }
+    days.iter()
+        .any(|date| is_another_year(url, page, *date))
+        .then_some("another_year")
+}
+
+/// The host a source's listing is on.
+fn listing_host(source: &Source) -> String {
+    urlsplit(&source.url, "")
+        .ok()
+        .and_then(|split| split.hostname())
+        .unwrap_or_default()
+}
+
+/// Queue what the agent found, list the campus's own events, and remember
+/// everything it decided about; a campus event not listed yet for want of a
+/// time or a host is asked about again.
 async fn save(
     pool: &PgPool,
     source: &Source,
-    prepared: &Prepared,
+    prepared: &mut Prepared,
     reported: &[Map<String, Value>],
 ) -> Result<Counts> {
     let mut counts = Counts::new();
+    let now = Utc::now();
     let statuses = prepared.statuses();
-    let page = htmlize::unescape(String::from_utf8_lossy(&prepared.listing)).into_owned();
-    let host = urlsplit(&source.url, "")
-        .ok()
-        .and_then(|split| split.hostname())
-        .unwrap_or_default();
+    let page = prepared.page();
+    let host = listing_host(source);
+    let mut campus_events = Vec::new();
     for item in reported.iter().take(INGESTION.directory_items_per_run) {
         let (url, decision) = decide(item, &statuses, &page, &host);
         let remember = |status: &'static str, post: Option<Value>| {
-            insert(pool, &url, prepared.school_id, source.id, status, post)
+            insert(pool, &url, prepared.school.id, source.id, status, post)
         };
         let counted = match decision {
             Decision::Invented => "invented_urls",
             Decision::Skip => continue,
-            Decision::Changed => {
-                let poster = fetch_event_poster(&url).await;
-                update_ready(pool, &url, &post(&url, item, poster)).await?;
-                "changed"
+            Decision::Campus => {
+                match prepared.campus_event(item, source, now) {
+                    Ok(event) => campus_events.push((event, post(&url, item, None))),
+                    Err(reason) => *counts.entry(reason.to_owned()).or_default() += 1,
+                }
+                continue;
             }
-            Decision::Queue => {
-                let poster = fetch_event_poster(&url).await;
-                remember("ready", Some(post(&url, item, poster))).await?;
-                "queued"
+            Decision::Changed if campus::lists(pool, prepared.school.id, &url).await? => {
+                match prepared.campus_event(item, source, now) {
+                    Ok(event) => campus_events.push((event, post(&url, item, None))),
+                    Err(reason) => *counts.entry(reason.to_owned()).or_default() += 1,
+                }
+                continue;
+            }
+            Decision::Changed | Decision::Queue => {
+                let page = event_page(&url).await.unwrap_or_default();
+                match wrong_time(
+                    item,
+                    &url,
+                    &page,
+                    &prepared.school.tz(),
+                    now,
+                    prepared.horizon,
+                ) {
+                    Some(reason) => reason,
+                    None => {
+                        let post = post(&url, item, extract_poster(&page, &url));
+                        if decision == Decision::Changed {
+                            update_ready(pool, &url, &post).await?;
+                            "changed"
+                        } else {
+                            remember("ready", Some(post)).await?;
+                            "queued"
+                        }
+                    }
+                }
             }
             Decision::AlreadyListed => {
                 remember("done", Some(post(&url, item, None))).await?;
@@ -560,6 +859,37 @@ async fn save(
             }
         };
         *counts.entry(counted.to_owned()).or_default() += 1;
+    }
+    if campus_events.is_empty() {
+        return Ok(counts);
+    }
+    let (events, posts): (Vec<_>, Vec<_>) = campus_events.into_iter().unzip();
+    let read = events.len();
+    let (events, posters) =
+        campus::read_pages(events, &prepared.school.tz(), &mut prepared.robots).await;
+    if events.len() < read {
+        counts.insert(
+            "campus_another_year".to_owned(),
+            (read - events.len()) as u64,
+        );
+    }
+    add(
+        &mut counts,
+        list_campus_events(pool, &prepared.school, source, &events, &posters).await?,
+    );
+    for post in posts {
+        let url = post["url"].as_str().unwrap_or_default().to_owned();
+        if events.iter().any(|event| event.url == url) {
+            insert(
+                pool,
+                &url,
+                prepared.school.id,
+                source.id,
+                "done",
+                Some(post),
+            )
+            .await?;
+        }
     }
     Ok(counts)
 }
@@ -740,6 +1070,43 @@ mod tests {
     }
 
     #[test]
+    fn a_date_just_past_is_never_moved_to_next_year() {
+        let at = |text: &str| text.parse::<DateTime<Utc>>().unwrap();
+        let reason = |url: &str, page: &str, start: &str| {
+            wrong_time(
+                &item(json!({"starts": [start]})),
+                url,
+                page,
+                &Tz::AMERICA_TORONTO,
+                at("2026-12-24T05:00:00Z"),
+                at("2027-01-23T05:00:00Z"),
+            )
+        };
+        let page = "https://clubs.example.edu/events/jam";
+        // "December 20", read on December 24.
+        assert_eq!(reason(page, "", "2027-12-20T19:00"), Some("outside_window"));
+        // "January 9", from last January.
+        let stated = "Friday, January 9, 2026";
+        assert_eq!(
+            reason(page, stated, "2027-01-09T19:00"),
+            Some("another_year")
+        );
+        let dated = "https://clubs.example.edu/calendar/2026-01-09";
+        assert_eq!(reason(dated, "", "2027-01-09T19:00"), Some("another_year"));
+        assert_eq!(reason(page, "January 9", "2027-01-09T19:00"), None);
+        // A position has no dates to be wrong.
+        let position = wrong_time(
+            &item(json!({"title": "Treasurer"})),
+            page,
+            stated,
+            &Tz::AMERICA_TORONTO,
+            at("2026-12-24T05:00:00Z"),
+            at("2027-01-23T05:00:00Z"),
+        );
+        assert_eq!(position, None);
+    }
+
+    #[test]
     fn a_change_is_only_queued_for_a_finished_row() {
         let reported = [
             json!({"url": "https://clubs.example.edu/events/jam", "verdict": "changed"}),
@@ -892,6 +1259,28 @@ mod tests {
     }
 
     #[test]
+    fn the_campus_prompt_fills_every_placeholder() {
+        let prompt = prompts::fill(
+            &prompts::read(CAMPUS_PROMPT).unwrap(),
+            &[
+                ("name", "Campus calendar"),
+                ("school", "upenn"),
+                ("school_name", "University of Pennsylvania"),
+                ("listing_url", LISTING_URL),
+                ("listing_file", "listing-1.json`, `./listing-2.json"),
+                ("today", "Monday 2026-11-02"),
+                ("timezone", "America/New_York"),
+                ("horizon_end", "Wednesday 2026-12-02"),
+                ("max_items", "40"),
+                ("notes", "Drop the academic dates."),
+                ("opens_pages", "no"),
+            ],
+        );
+        assert!(prompt.contains("opens_pages: no"));
+        assert!(!prompt.contains("{{"));
+    }
+
+    #[test]
     fn the_window_ends_at_the_same_wall_time_across_a_dst_change() {
         let toronto: Tz = "America/Toronto".parse().unwrap();
         // 2026-10-20 12:00 EDT + 30 days is 2026-11-19 12:00 EST.
@@ -940,6 +1329,21 @@ mod tests {
         let verdicts =
             &REPORT_SCHEMA["properties"]["items"]["items"]["properties"]["verdict"]["enum"];
         assert_eq!(verdicts.as_array().unwrap().len(), 5);
+        // Only a campus source's agent can report the campus's own event.
+        assert!(
+            !verdicts
+                .as_array()
+                .unwrap()
+                .contains(&json!("campus_event"))
+        );
+        let campus = &CAMPUS_REPORT_SCHEMA["properties"]["items"]["items"]["properties"];
+        assert!(
+            campus["verdict"]["enum"]
+                .as_array()
+                .unwrap()
+                .contains(&json!("campus_event"))
+        );
+        assert_eq!(campus["organization_id"], json!({"type": "integer"}));
         let environment = claude_environment();
         assert!(environment.keys().all(|name| !name.starts_with("PG")));
         assert!(!environment.contains_key("DATA_API_KEY"));
