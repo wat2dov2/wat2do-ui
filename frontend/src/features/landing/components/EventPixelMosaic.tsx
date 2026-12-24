@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import Image from "next/image";
 import navLogo from "@/assets/wat2do-logo-nav.webp";
+import type { MosaicEventCard } from "@/features/landing/components/MosaicEventCard";
+import { useHeldSquare } from "@/features/landing/hooks/useHeldSquare";
 import { loadFullAtlas, loadMosaicManifest, loadPreviewAtlas, previewAtlasUrl } from "@/features/landing/lib/eventMosaicAtlas";
 import {
   startEventPixelMosaic,
@@ -62,6 +64,8 @@ interface EventPixelMosaicProps {
     hover: number | null;
     onLayout: (layout: MosaicButtonLayout | null) => void;
   };
+  /** Resting the mouse on a square shows the event its poster is from, as its event card. */
+  eventCards?: boolean;
 }
 
 /** How long each headline phrase stays, long enough to read without the words feeling restless. */
@@ -71,12 +75,20 @@ const PHRASE_MS = 9000;
  * A grid of real scraped event posters. Fills its positioned parent and is
  * decorative. Nothing downloads until it nears the viewport; an 8 px copy
  * paints first and the sharp atlas follows. Under reduced motion it is a still
- * mosaic.
+ * mosaic. The event cards, and the events they show, load once the mouse
+ * first reaches a mosaic that has them.
  */
-export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, fullColour = false, logoRegion, title, buttons }: EventPixelMosaicProps) {
+export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, fullColour = false, logoRegion, title, buttons, eventCards = false }: EventPixelMosaicProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<MosaicController | null>(null);
   const [ready, setReady] = useState(false);
+  const { held, release, onPointerMove } = useHeldSquare(controllerRef);
+  const [Card, setCard] = useState<typeof MosaicEventCard | null>(null);
+  // Without the cards the mosaic is only a backdrop, so a failed load is left for the next visit of the mouse.
+  const loadCard = (event: ReactPointerEvent) => {
+    if (Card || event.pointerType === "touch") return;
+    import("@/features/landing/components/MosaicEventCard").then((module) => setCard(() => module.MosaicEventCard), () => {});
+  };
   // A theme switch redraws the mosaic, so the headline's posters always stand out from the page.
   const { isDarkMode } = useDarkMode();
   const titleRef = useRef(title);
@@ -133,6 +145,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
           region: () => regionOf(spelledButtons.region.current),
           onLayout: (layout) => buttonsRef.current?.onLayout(layout),
         },
+        onRelayout: release,
       });
       controllerRef.current = controller;
       controller.setHover(buttonsRef.current?.hover ?? null);
@@ -158,12 +171,16 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
       controller?.stop();
     };
     // titleWords stands in for the headline and buttons, which are read through refs.
-  }, [logoRegion, titleWords, isDarkMode, tileSize, fullColour]);
+  }, [logoRegion, titleWords, isDarkMode, tileSize, fullColour, release]);
 
   return (
     // Until the first atlas paints, the face is a plain card in the skeleton tone the rest
     // of the app loads with, with the Wat2Do logo in its centre.
-    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 overflow-hidden", !ready && "bg-muted")}>
+    <div
+      aria-hidden="true"
+      className={cn("absolute inset-0 overflow-hidden", !eventCards && "pointer-events-none", !ready && "bg-muted")}
+      {...(eventCards && { onPointerEnter: loadCard, onPointerMove, onPointerLeave: release })}
+    >
       {/* React hoists this into the page's head. */}
       {priority ? <link rel="preload" as="image" href={previewAtlasUrl} /> : null}
       {ready ? null : (
@@ -176,6 +193,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
         data-slot="event-pixel-mosaic"
         className={cn("block motion-safe:transition-opacity motion-safe:duration-150", ready ? "opacity-100" : "opacity-0")}
       />
+      {held && Card ? <Card square={held} /> : null}
     </div>
   );
 }

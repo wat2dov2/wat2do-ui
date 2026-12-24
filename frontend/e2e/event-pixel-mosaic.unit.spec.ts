@@ -2,10 +2,18 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import details from "../src/assets/event-mosaic-uwaterloo-events.json" with { type: "json" };
 import manifest from "../src/assets/event-mosaic-uwaterloo.json" with { type: "json" };
+import { mosaicCardWidth, placeMosaicCard, squareOutline } from "../src/features/landing/lib/mosaicCardPlacement";
 
 type Draw = { source: unknown; sx: number; sy: number; pixels: number; x: number; y: number; size: number; alpha: number };
-type Controller = { stop: () => void; setHover: (button: number | null) => void };
+type Square = { index: number; left: number; top: number; size: number };
+type Controller = {
+  stop: () => void;
+  setHover: (button: number | null) => void;
+  squareAt: (x: number, y: number) => Square | null;
+  hold: (square: number | null) => number | null;
+};
 type Title = {
   titleColumns: (lead: string, phrases: readonly string[]) => number;
   rasterizeTitle: (line: string, columns: number) => Uint8Array;
@@ -38,7 +46,7 @@ function loadTitle(): Title {
 function loadMosaic(width = 240, height = 120) {
   const draws: Draw[] = [];
   const frames: ((now: number) => void)[] = [];
-  const observers: { intersect?: (entries: { isIntersecting: boolean }[]) => void } = {};
+  const observers: { intersect?: (entries: { isIntersecting: boolean }[]) => void; resize?: () => void } = {};
   const contexts: { imageSmoothingEnabled: boolean; imageSmoothingQuality: string }[] = [];
   const context = () => {
     const state = { globalAlpha: 1, imageSmoothingEnabled: true, imageSmoothingQuality: "low" };
@@ -64,7 +72,11 @@ function loadMosaic(width = 240, height = 120) {
     performance: { now: () => clock.now },
     requestAnimationFrame: (callback: (now: number) => void) => frames.push(callback),
     cancelAnimationFrame: () => {},
-    ResizeObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class {
+      constructor(callback: () => void) { observers.resize = callback; }
+      observe() {}
+      disconnect() {}
+    },
     IntersectionObserver: class {
       constructor(callback: (entries: { isIntersecting: boolean }[]) => void) { observers.intersect = callback; }
       observe() {}
@@ -350,4 +362,158 @@ test("a hovered button's label glides by fading its squares, never moving them, 
   const back = run(12);
   expect(back.slice(0, 10).every((draws) => draws.length > 0)).toBe(true);
   expect(back.slice(10).every((draws) => draws.length === 0)).toBe(true);
+});
+
+/** The atlas number of the poster a draw shows. */
+const posterOf = (draw: Draw) => (draw.sy / manifest.tilePixels) * manifest.columns + draw.sx / manifest.tilePixels;
+
+test("every poster carries the event it is from: its title, its poster and dates that are over", () => {
+  expect(details.school).toBe(manifest.school);
+  expect(details.events).toHaveLength(manifest.posters.length);
+  expect(new Set(details.events.map((event) => event.id)).size).toBe(details.events.length);
+  for (const event of details.events) {
+    expect(event.title.trim()).not.toBe("");
+    expect(event.source_image_url).toMatch(/^https:\/\//);
+    expect(event.occurrences.length).toBeGreaterThan(0);
+    for (const { dtstart_utc } of event.occurrences) expect(Date.parse(dtstart_utc)).toBeLessThan(Date.now());
+  }
+});
+
+test("a point finds the square drawn there, whole grid squares and split logo squares alike, and the poster on it", () => {
+  const mosaic = loadMosaic(480, 480);
+  const controller = mosaic.start(false, () => ({ left: 0, top: 0, width: 480, height: 480 }), true);
+  const squares = mosaic.draws.filter((draw) => draw.pixels === manifest.tilePixels);
+  const found = new Set<number>();
+  const sizes = new Set<number>();
+  for (const draw of squares) {
+    // Draws are in the 2x backing store's pixels; points and squares in CSS pixels.
+    const square = controller.squareAt((draw.x + draw.size / 2) / 2, (draw.y + draw.size / 2) / 2)!;
+    expect(square).toMatchObject({ left: draw.x / 2, top: draw.y / 2, size: draw.size / 2 });
+    expect(controller.hold(square.index)).toBe(posterOf(draw));
+    found.add(square.index);
+    sizes.add(square.size);
+  }
+  expect(found.size).toBe(squares.length);
+  // 24 and 12 px squares, less the gutter's share.
+  expect([...sizes].sort((a, b) => a - b)).toEqual([11.5, 23]);
+  expect(controller.squareAt(-1, 10)).toBeNull();
+  expect(controller.squareAt(10, 481)).toBeNull();
+});
+
+test("a held square stands out in full colour, and fades back once let go", () => {
+  const mosaic = loadMosaic();
+  const controller = mosaic.start(false, undefined, true);
+  const [first, second] = [controller.squareAt(60, 60)!, controller.squareAt(180, 60)!];
+  mosaic.draws.length = 0;
+  controller.hold(first.index);
+  controller.hold(second.index);
+  controller.hold(null);
+  expect(mosaic.draws.map((draw) => [draw.x / 2, draw.alpha])).toEqual([
+    [first.left, 1],
+    [first.left, 0.2], [second.left, 1],
+    [second.left, 0.2],
+  ]);
+});
+
+test("a held square keeps its poster while the rest keep changing, and changes again once let go", () => {
+  const mosaic = loadMosaic();
+  clock.now = 0;
+  const controller = mosaic.engine.startEventPixelMosaic(mosaic.canvas, mosaic.atlas, { tileSize: 24, gutter: 1, swapsPerSecond: 2, fullColour: true }, true, {
+    posters: manifest.posters,
+    logoMask: manifest.logoMask,
+    logoColours: manifest.logoColours,
+    onDark: false,
+  });
+  /** Every draw of the next `seconds`, 50 ms a frame. */
+  const run = (seconds: number) => {
+    mosaic.draws.length = 0;
+    for (let step = 0; step < seconds * 20; step += 1) {
+      clock.now += 50;
+      mosaic.frames.shift()!(clock.now);
+    }
+    return mosaic.draws;
+  };
+  // Some squares are mid-crossfade by now: a held one settles on the poster it was already turning to.
+  run(1);
+  const square = controller.squareAt(60, 60)!;
+  const poster = controller.hold(square.index);
+  run(1);
+  const here = (draw: Draw) => draw.x === square.left * 2 && draw.y === square.top * 2;
+  const held = run(20);
+  expect(held.filter(here)).toHaveLength(0);
+  expect(new Set(held.map((draw) => `${draw.x},${draw.y}`)).size).toBe(49);
+  expect(controller.hold(square.index)).toBe(poster);
+
+  controller.hold(null);
+  expect(run(20).filter(here).length).toBeGreaterThan(0);
+});
+
+test("a new layout lets the held square go and tells the page, whose card would point at another poster", () => {
+  const mosaic = loadMosaic();
+  clock.now = 0;
+  let relayouts = 0;
+  const controller = mosaic.engine.startEventPixelMosaic(mosaic.canvas, mosaic.atlas, { tileSize: 24, gutter: 1, swapsPerSecond: 2 }, true, {
+    posters: manifest.posters,
+    logoMask: manifest.logoMask,
+    logoColours: manifest.logoColours,
+    onDark: false,
+    onRelayout: () => { relayouts += 1; },
+  });
+  const square = controller.squareAt(60, 60)!;
+  controller.hold(square.index);
+  relayouts = 0;
+  mosaic.observers.resize!();
+  expect(relayouts).toBe(1);
+  mosaic.draws.length = 0;
+  for (let step = 0; step < 400; step += 1) {
+    clock.now += 50;
+    mosaic.frames.shift()!(clock.now);
+  }
+  expect(mosaic.draws.some((draw) => draw.x === square.left * 2 && draw.y === square.top * 2)).toBe(true);
+});
+
+test("a square's card sits beside it, never on it, and whole inside the panel, wherever the square is", () => {
+  const height = 392;
+  // The sign-in panel at 1024 (its narrowest), 1440 and 2560 px windows, and one scrolled so its top is off screen.
+  const areas = [
+    { left: 0, top: 0, width: 490, height: 768 },
+    { left: 0, top: 0, width: 690, height: 900 },
+    { left: 0, top: 0, width: 1228, height: 1400 },
+    { left: 0, top: 200, width: 690, height: 600 },
+  ];
+  for (const area of areas) {
+    const width = mosaicCardWidth(area);
+    expect(width).toBeGreaterThanOrEqual(200);
+    expect(width).toBeLessThanOrEqual(256);
+    const misplaced: unknown[] = [];
+    for (const size of [11.75, 23.5]) {
+      for (let x = 0; x < area.width; x += 12) {
+        for (let y = area.top; y < area.top + area.height; y += 12) {
+          const { left, top } = placeMosaicCard({ left: x, top: y, size }, { width, height }, area);
+          const beside = left >= x + size || left + width <= x;
+          const inside = left > 0 && left + width < area.width && top > area.top && top + height < area.top + area.height;
+          if (!beside || !inside) misplaced.push({ x, y, size, left, top });
+        }
+      }
+    }
+    expect(misplaced).toEqual([]);
+  }
+});
+
+test("a card goes right of its square and level with it, and only turns left where the right has no room", () => {
+  const area = { left: 0, top: 0, width: 690, height: 900 };
+  const card = { width: 256, height: 392 };
+  expect(placeMosaicCard({ left: 240, top: 432, size: 24 }, card, area)).toEqual({ left: 274, top: 248 });
+  expect(placeMosaicCard({ left: 432, top: 432, size: 24 }, card, area)).toEqual({ left: 166, top: 248 });
+  // In a corner it slides along the edge instead of past it.
+  expect(placeMosaicCard({ left: 0, top: 0, size: 24 }, card, area)).toEqual({ left: 34, top: 12 });
+  expect(placeMosaicCard({ left: 672, top: 888, size: 24 }, card, area)).toEqual({ left: 406, top: 496 });
+});
+
+test("the outline goes around the square, and stays whole where the square touches the panel's edge", () => {
+  const area = { left: 0, top: 0, width: 690, height: 900 };
+  expect(squareOutline({ left: 240, top: 432, size: 23.5 }, area)).toEqual({ left: 240, top: 432, width: 23.5, height: 23.5 });
+  expect(squareOutline({ left: 0, top: 0, size: 23.5 }, area)).toEqual({ left: 4, top: 4, width: 19.5, height: 19.5 });
+  // The last column and row run past the panel.
+  expect(squareOutline({ left: 672, top: 888, size: 23.5 }, area)).toEqual({ left: 672, top: 888, width: 14, height: 8 });
 });

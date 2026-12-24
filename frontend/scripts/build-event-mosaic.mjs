@@ -5,9 +5,12 @@
  * first paint, and a manifest with each poster's dominant colour, plus the
  * Wat2Do logo as a colour mask. The page
  * draws from these files only, so it never downloads posters one by one.
+ * A fourth file holds what each poster's event card shows, in the same order,
+ * and loads only once a square is hovered.
  *
- * Reads the public events API (every event, past ones included) and each
- * poster's stored thumbnail; it writes nothing anywhere but the three assets.
+ * Reads the public events API (every event that is over: its date, place and
+ * title no longer change, so a card built from these files stays right) and each
+ * poster's stored thumbnail; it writes nothing anywhere but the four assets.
  *
  *   npm run build-event-mosaic                      # uwaterloo from production
  *   npm run build-event-mosaic -- --school utsg --api http://127.0.0.1:8000
@@ -42,6 +45,8 @@ const LOGO_MATCH_DISTANCE = 90;
 /** The logo mask's width in samples; its height follows the logo's shape. */
 const LOGO_MASK_WIDTH = 240;
 const PAGE_SIZE = 100;
+/** How long after its last date ends (or starts, with no end) an event counts as over. */
+const OVER_AFTER_MS = 24 * 60 * 60 * 1000;
 const DOWNLOAD_CONCURRENCY = 16;
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -82,6 +87,35 @@ function eventTopic(event) {
   return "other";
 }
 
+/** Whether every date of an event is over; an event without a date is not. */
+function isOver(event) {
+  const occurrences = event.occurrences ?? [];
+  return occurrences.length > 0
+    && occurrences.every(({ dtstart_utc, dtend_utc }) => Date.parse(dtend_utc ?? dtstart_utc) + OVER_AFTER_MS < Date.now());
+}
+
+/** What the event's card shows, under the API's own names; what is empty is left out (see mosaicEvents.ts). */
+function cardDetails(event) {
+  const details = {
+    title: event.title,
+    location: event.location,
+    price: event.price,
+    food: event.food,
+    registration: event.registration,
+    source_image_url: event.source_image_url,
+    club_id: event.club_id,
+    club: event.club,
+    club_logo_url: event.club_logo_url,
+    cohosts: event.cohosts,
+    verified: event.verified,
+  };
+  return {
+    id: event.id,
+    ...Object.fromEntries(Object.entries(details).filter(([, value]) => value && !(Array.isArray(value) && value.length === 0))),
+    occurrences: event.occurrences.map(({ dtstart_utc, dtend_utc }) => ({ dtstart_utc, ...(dtend_utc && { dtend_utc }) })),
+  };
+}
+
 /** One event per poster, newest event first, with only what its public card already shows. */
 async function collectPosterEvents() {
   const byImage = new Map();
@@ -89,45 +123,17 @@ async function collectPosterEvents() {
     const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE), school: options.school, include_past: "true" });
     const body = await fetchJson(`${options.api.replace(/\/$/, "")}/events/?${params}`);
     for (const event of body.items) {
-      const occurrence = event.occurrences?.[0];
-      if (!event.source_image_url || event.cancelled || !occurrence?.dtstart_utc) continue;
+      if (!event.source_image_url || event.cancelled || !isOver(event)) continue;
       const known = byImage.get(event.source_image_url);
       if (known && known.id > event.id) continue;
       byImage.set(event.source_image_url, {
         id: event.id,
-        kind: "event",
         topic: eventTopic(event),
-        title: event.title,
-        club: event.club ?? null,
-        start: occurrence.dtstart_utc,
-        end: occurrence.dtend_utc ?? null,
         image: event.source_image_url,
+        details: cardDetails(event),
       });
     }
     if (page >= body.total_pages) return { total: body.total, events: [...byImage.values()].sort((a, b) => b.id - a.id) };
-  }
-}
-
-/** Every open club position with a poster, as the positions page lists them. */
-async function collectPositions() {
-  const positions = [];
-  for (let page = 1; ; page += 1) {
-    const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE), school: options.school });
-    const body = await fetchJson(`${options.api.replace(/\/$/, "")}/positions/?${params}`);
-    for (const position of body.items) {
-      if (!position.source_image_url) continue;
-      positions.push({
-        id: position.id,
-        kind: "position",
-        topic: "position",
-        title: position.title,
-        club: position.club_name ?? null,
-        start: position.deadline_at ?? null,
-        end: null,
-        image: position.source_image_url,
-      });
-    }
-    if (page >= body.total_pages) return positions.sort((a, b) => b.id - a.id);
   }
 }
 
@@ -149,22 +155,20 @@ async function shrinkPoster(url) {
   return null;
 }
 
-/** Shrinks posters in order until `quota` are read, keeping each tile beside its event. */
-async function shrinkAll(events, quota) {
+/** Shrinks every poster that can be read, keeping each tile beside its event. */
+async function shrinkAll(events) {
   const results = new Array(events.length);
   let next = 0;
   async function worker() {
     while (next < events.length) {
       const index = next++;
-      if (quota !== Infinity && results.slice(0, index).filter(Boolean).length >= quota) return;
       results[index] = await shrinkPoster(events[index].image);
     }
   }
   await Promise.all(Array.from({ length: DOWNLOAD_CONCURRENCY }, worker));
   return events
     .map((event, index) => ({ event, tile: results[index] }))
-    .filter(({ tile }) => tile)
-    .slice(0, quota);
+    .filter(({ tile }) => tile);
 }
 
 async function writeAtlas(tiles, tilePixels, fileName, quality) {
@@ -276,12 +280,11 @@ function dominantColour(tile) {
 const LOGO_RGB = Object.fromEntries(Object.entries(LOGO_COLOURS).map(([letter, value]) => [letter, [1, 3, 5].map((start) => Number.parseInt(value.slice(start, start + 2), 16))]));
 
 /**
- * Every open position, then the posters that best wear each logo colour, then
- * the newest of each headline topic, then the newest of the rest, up to
- * TOTAL_POSTERS, each once.
+ * The posters that best wear each logo colour, then the newest of each
+ * headline topic, then the newest of the rest, up to TOTAL_POSTERS, each once.
  */
-function choosePosters(events, positions) {
-  const chosen = new Set(positions);
+function choosePosters(events) {
+  const chosen = new Set();
   for (const [letter, target] of Object.entries(LOGO_RGB)) {
     events
       .filter((entry) => !chosen.has(entry))
@@ -300,14 +303,11 @@ function choosePosters(events, positions) {
 }
 
 const { total, events } = await collectPosterEvents();
-const positions = await collectPositions();
-console.log(`${total} ${options.school} events, ${events.length} distinct posters with a date, ${positions.length} open positions with a poster`);
+console.log(`${total} ${options.school} events, ${events.length} distinct posters of events that are over`);
 // Every poster is read, so the logo colours are chosen from the whole collection.
-const withColour = (read) => read.map((entry) => ({ ...entry, dominant: dominantColour(entry.tile) }));
-const readEvents = withColour(await shrinkAll(events, Infinity));
-const readPositions = withColour(await shrinkAll(positions, Infinity));
-console.log(`read ${readEvents.length} event posters and ${readPositions.length} position posters`);
-const packed = choosePosters(readEvents, readPositions);
+const readEvents = (await shrinkAll(events)).map((entry) => ({ ...entry, dominant: dominantColour(entry.tile) }));
+console.log(`read ${readEvents.length} event posters`);
+const packed = choosePosters(readEvents);
 if (packed.length === 0) throw new Error("No posters could be read");
 const tiles = packed.map(({ tile }) => tile);
 
@@ -326,6 +326,10 @@ await writeFile(
     // Each poster's dominant colour and the share of the poster it covers: all the page needs to place it.
     posters: packed.map(({ dominant }) => ({ colour: dominant.colour, share: dominant.share })),
   })}\n`,
+);
+await writeFile(
+  path.join(assetsDirectory, `event-mosaic-${options.school}-events.json`),
+  `${JSON.stringify({ school: options.school, events: packed.map(({ event }) => event.details) })}\n`,
 );
 console.log(`Packed ${packed.length} posters`);
 for (const [letter, target] of Object.entries(LOGO_RGB)) {
