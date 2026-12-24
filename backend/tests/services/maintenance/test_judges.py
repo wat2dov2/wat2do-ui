@@ -745,21 +745,20 @@ def test_launch_agents():
     assert _agents(blocked="the Instagram browser worker is paused").status == "red"
 
 
+def _sittings(**changes):
+    reading = {"hour": 14, "sat": [], "due": ["tmu"], "failed_moves": 0, "resting": {}}
+    return judges.sittings({**reading, **changes}, CONTROL)
+
+
 def test_sittings_are_judged_only_after_their_hour():
-    assert (
-        judges.sittings({"hour": 10, "sat": [], "failed_moves": 0, "resting": {}}, CONTROL).status
-        == "green"
-    )
-    assert (
-        judges.sittings({"hour": 14, "sat": [], "failed_moves": 0, "resting": {}}, CONTROL).status
-        == "red"
-    )
-    assert (
-        judges.sittings(
-            {"hour": 14, "sat": ["tmu"], "failed_moves": 3, "resting": {}}, CONTROL
-        ).status
-        == "yellow"
-    )
+    assert _sittings(hour=10).status == "green"
+    assert _sittings().status == "red"
+    assert _sittings(sat=["tmu"], due=[], failed_moves=3).status == "yellow"
+
+
+def test_a_day_with_no_carousel_to_post_or_finish_needs_no_sitting():
+    # 2026-12-21: every school's draft was empty, so no school had anything to do.
+    assert _sittings(due=[]).status == "green"
 
 
 def _carousels(**changes):
@@ -1256,6 +1255,7 @@ def test_a_resting_account_shows_as_yellow_sittings():
         {
             "hour": 14,
             "sat": ["tmu"],
+            "due": [],
             "failed_moves": 0,
             "resting": {"ubc": {"until": "2026-12-06T21:43:14+00:00", "shown": "Try Again Later"}},
         },

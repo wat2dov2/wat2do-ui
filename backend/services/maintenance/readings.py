@@ -968,6 +968,8 @@ def sittings(context: Context) -> dict[str, Any]:
     return {
         "hour": context.local.hour,
         "sat": sat,
+        # Schools with something to do; the others get no sitting (``sitting.due``).
+        "due": sitting.left_to_do(context.now),
         "failed_moves": failed,
         "resting": notification.resting(now=context.now),
     }

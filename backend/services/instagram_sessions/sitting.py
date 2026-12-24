@@ -3,9 +3,12 @@
 The morning post (``wat2do-instagram publish-all``, Tony 2026-12-04: "post all drafts at
 9:35") puts every school's ready draft up through Instagram's API at once, and each posted
 carousel still waiting for its song brings its school's sitting forward, soonest posted
-first. From the control box's start time, just after that post, every school account
-also gets one sitting a day, schools with a carousel still to post first, the biggest
-wat2do audience first (Tony 2026-11-29: TMU, UTSC and UTSG before the rest). Claude Code
+first. From the control box's start time, just after that post, a school account with
+anything left to do also gets one sitting a day, schools with a carousel still to post
+first, the biggest wat2do audience first (Tony 2026-11-29: TMU, UTSC and UTSG before the
+rest). A school with no draft to post and nothing to finish gets none (``_has_work``):
+through 12-23 about 35 sittings a day switched the emulator to an account and started
+Claude only to read that there was nothing to do. Claude Code
 takes the emulator on that account and does everything in one go
 (``instagram_sessions/sitting_prompt.md`` in the local prompts folder): it posts the day's
 carousel if it is still a draft, likes and reposts it, sets its song, place and club tags, comments a GIF, shares
@@ -70,6 +73,7 @@ from services.claude_code import ClaudeCodeError, ClaudeLimited, claude_environm
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import EmulatorDevice, adb_path
 from services.instagram_publishing import music
+from services.instagram_publishing.stories import STORY_PENDING
 from services.instagram_sessions import hand_post
 
 log = logging.getLogger(__name__)
@@ -99,14 +103,23 @@ def due(now: datetime | None = None) -> list[str]:
     """Schools whose sitting is due, most urgent first: a posted carousel (the morning
     post's, or an admin's) that still waits for its like and song, soonest posted first,
     then from the start time each
-    school not yet sat today, schools with a carousel ready to post first, and within
-    each the school whose wat2do account has the most followers first."""
+    school not yet sat today that has something to do, schools with a carousel ready to
+    post first, and within each the school whose wat2do account has the most followers
+    first. A school with nothing to do is not marked as sat, so a draft that becomes ready
+    later in the day still gets its sitting."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     if not EMULATOR.action_start_hour <= moment.hour < EMULATOR.action_end_hour:
         return []
     if _paused_until() > moment:
         # Claude's usage limit turned the last sitting away; every sitting waits it out.
         return []
+    return left_to_do(moment)
+
+
+def left_to_do(now: datetime) -> list[str]:
+    """The schools ``due`` lists, whatever the hour and even while Claude's limit pauses
+    the sittings: the watchdog asks this, so work the pause holds up still shows."""
+    moment = now.astimezone(TORONTO)
     schools = [
         school for school in waiting_carousels(moment) if school in EMULATOR.android_user_by_school
     ]
@@ -115,8 +128,13 @@ def due(now: datetime | None = None) -> list[str]:
         ready = _ready_drafts(moment.date())
         followers = _followers(moment.date())
         left = _left_for_later(moment.date())
+        work = ready | set(left) | _stories_due(moment)
         morning = sorted(
-            (school for school in EMULATOR.android_user_by_school if school not in sat),
+            (
+                school
+                for school in EMULATOR.android_user_by_school
+                if school not in sat and _has_work(school, work)
+            ),
             key=lambda school: (
                 school not in ready,
                 school not in left,
@@ -406,6 +424,28 @@ def _ready_drafts(day: date) -> set[str]:
         .execute()
     ).data or []
     return {school_service.with_school_slug(row)["school"] for row in rows}
+
+
+def _stories_due(moment: datetime) -> set[str]:
+    """Schools with a posted carousel whose events are not on the story yet, young enough
+    to share (what ``ig status`` plans as ``story_due``)."""
+    oldest = moment - timedelta(hours=PUBLISHING.story_max_age_hours)
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select(f"id,{school_service.SCHOOL_SLUG_EMBED}")
+        .eq("status", INSTAGRAM_BATCH_PUBLISHED)
+        .eq("story_status", STORY_PENDING)
+        .gte("published_at", oldest.isoformat())
+        .execute()
+    ).data or []
+    return {school_service.with_school_slug(row)["school"] for row in rows}
+
+
+def _has_work(school: str, work: set[str]) -> bool:
+    """Whether a sitting would find anything to do: a draft to post, a carousel or story to
+    finish, or a draft an earlier sitting claimed and never recorded."""
+    return school in work or hand_post.prepared(school) is not None
 
 
 def _state() -> dict[str, Any]:

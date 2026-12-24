@@ -26,10 +26,12 @@ class _Table:
 @pytest.fixture
 def state(monkeypatch, tmp_path):
     """Which schools have a carousel waiting and a draft ready; sittings kept in tmp."""
-    tables = {"waiting": [], "ready": [], "followers": {}}
+    tables = {"waiting": [], "ready": [], "stories": [], "followers": {}}
     monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
     monkeypatch.setattr(sitting, "waiting_carousels", lambda moment: list(tables["waiting"]))
     monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
+    monkeypatch.setattr(sitting, "_stories_due", lambda moment: set(tables["stories"]))
+    monkeypatch.setattr(sitting.hand_post, "PREPARED_DIR", tmp_path / "prepared")
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
     monkeypatch.setattr(sitting.hand_post, "settle", lambda school: None)
@@ -41,23 +43,59 @@ def test_before_the_start_time_only_carousels_posted_outside_a_sitting_are_due(s
     assert sitting.due(EARLY) == ["uwo"]
 
 
-def test_from_the_start_time_every_school_sits_once_posting_schools_first(state):
+def test_from_the_start_time_a_school_with_a_draft_sits_once(state):
     state["ready"] = ["uwo", "carleton"]
-    due = sitting.due(MORNING)
-    assert due[:2] == ["carleton", "uwo"]
-    assert set(due) == set(sitting.EMULATOR.android_user_by_school)
+    assert sitting.due(MORNING) == ["carleton", "uwo"]
     sitting._mark_sat("carleton", MORNING.date())
-    assert sitting.due(MORNING)[0] == "uwo"
-    assert "carleton" not in sitting.due(MORNING)
+    assert sitting.due(MORNING) == ["uwo"]
+
+
+def test_a_school_with_nothing_to_do_gets_no_sitting_until_it_has(state):
+    # 2026-12-23: 35 of 43 sittings only read that the draft was empty.
+    assert sitting.due(MORNING) == []
+    state["ready"] = ["uqam"]
+    assert sitting.due(MORNING) == ["uqam"]
+
+
+def test_a_story_left_to_share_or_a_draft_left_claimed_still_gets_its_sitting(state):
+    state["stories"] = ["ubc"]
+    assert sitting.due(MORNING) == ["ubc"]
+    state["stories"] = []
+    path = sitting.hand_post._path("tmu")
+    path.parent.mkdir(parents=True)
+    path.write_text('{"batch_id": "b-tmu"}')
+    assert sitting.due(MORNING) == ["tmu"]
+
+
+def test_a_story_is_due_only_while_it_can_still_be_shared(monkeypatch):
+    asked = []
+
+    class Table(_Table):
+        def __getattr__(self, name):
+            return lambda *args, **kwargs: (asked.append((name, args)), self)[1]
+
+    rows = [{"id": "b1", "schools": {"slug": "ubc"}}]
+    monkeypatch.setattr(sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: Table(rows)))
+    monkeypatch.setattr(sitting.school_service, "with_school_slug", lambda row: {"school": "ubc"})
+    assert sitting._stories_due(MORNING) == {"ubc"}
+    assert ("eq", ("status", "published")) in asked and ("eq", ("story_status", "pending")) in asked
+    oldest = MORNING - timedelta(hours=sitting.PUBLISHING.story_max_age_hours)
+    assert ("gte", ("published_at", oldest.isoformat())) in asked
+
+
+def test_the_watchdog_still_sees_work_that_claudes_limit_holds_up(state):
+    state["ready"] = ["uwo"]
+    sitting._pause(MORNING + timedelta(minutes=30))
+    assert sitting.due(MORNING) == []
+    assert sitting.left_to_do(MORNING) == ["uwo"]
 
 
 def test_posting_schools_go_biggest_audience_first(state):
     state["ready"] = ["carleton", "tmu", "uwaterloo"]
     state["followers"] = {"tmu": 194, "uwaterloo": 65, "carleton": 43, "utsc": 153}
-    due = sitting.due(MORNING)
-    assert due[:3] == ["tmu", "uwaterloo", "carleton"]
-    # Schools without a carousel follow, also biggest audience first.
-    assert due[3] == "utsc"
+    # Schools with only a story left follow, also biggest audience first.
+    state["stories"] = ["ubc", "utsc"]
+    assert sitting.due(MORNING) == ["tmu", "uwaterloo", "carleton", "utsc", "ubc"]
 
 
 def test_follower_counts_come_from_each_accounts_newest_stats_run(monkeypatch):
@@ -73,15 +111,16 @@ def test_follower_counts_come_from_each_accounts_newest_stats_run(monkeypatch):
 def test_a_waiting_carousel_comes_before_the_morning_round(state):
     state["waiting"] = ["yorku"]
     state["ready"] = ["carleton"]
-    assert sitting.due(MORNING)[:2] == ["yorku", "carleton"]
+    assert sitting.due(MORNING) == ["yorku", "carleton"]
 
 
 def test_the_morning_posts_are_finished_soonest_posted_first(state):
     # The morning post put every ready draft up; each school's sitting finishes its
     # carousel in the order they went up, before any school without one.
     state["waiting"] = ["utsc", "tmu", "uwaterloo"]
+    state["stories"] = ["yorku"]
     state["followers"] = {"tmu": 194, "utsc": 153, "uwaterloo": 65, "yorku": 120}
-    assert sitting.due(MORNING)[:4] == ["utsc", "tmu", "uwaterloo", "yorku"]
+    assert sitting.due(MORNING) == ["utsc", "tmu", "uwaterloo", "yorku"]
 
 
 def test_a_waiting_carousel_gets_a_first_pass_only_while_another_waits_too(state, monkeypatch):
@@ -104,8 +143,9 @@ def test_schools_whose_first_pass_left_work_sit_before_the_rest(state, monkeypat
     state["followers"] = {"tmu": 194, "utsc": 153, "ubc": 2}
     sitting.run(_Device(), "ubc", MORNING, first_pass=True)
     # The first pass is not the day's sitting: ubc stays due, ahead of bigger accounts
-    # with nothing left to finish.
-    assert sitting.due(MORNING)[:3] == ["ubc", "tmu", "utsc"]
+    # with only a story left.
+    state["stories"] = ["tmu", "utsc"]
+    assert sitting.due(MORNING) == ["ubc", "tmu", "utsc"]
     assert sitting._left_for_later(MORNING.date()) == {"ubc": "b-ubc"}
 
 
@@ -252,6 +292,7 @@ def test_a_sitting_that_breaks_off_is_tried_again_then_given_up(monkeypatch, sta
 
     monkeypatch.setattr(sitting, "run_agent", broken)
     monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    state["ready"] = ["uwo"]
     for attempt in range(1, sitting.CONTROL.sitting_attempts + 1):
         assert "uwo" in sitting.due(MORNING)
         report = sitting.run(_Device(), "uwo", MORNING)
