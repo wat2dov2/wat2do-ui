@@ -50,6 +50,7 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "@/app/client-providers") return { useRequestSchool: () => requestSchool };
       if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
+      if (id === "@/features/events/components/CampusEventCover") return loadComponent(id.slice(2));
       if (id === "@/features/clubs/hooks/useNonClubHosts") return { useEventHosts: (event: object) => ({ hosts: event, nonClub: null }) };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };
       if (id.endsWith(".webp")) return { src: `/_next/static/media/${id.split("/").pop()}`, width: 1280, height: 960, blurDataURL: "data:image/webp;base64,UklGRg==" };
@@ -931,6 +932,20 @@ for (const variant of ["card", "detail"]) {
     expect(html).not.toContain('cursor-zoom-in');
   });
 }
+
+test("a campus calendar event shows its poster, or a cover with its title and its category's icon when it has none", () => {
+  const event = {
+    id: -2, title: "Free Store Drop-In", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false,
+    campus_calendar: true, category: "Environment", club: "Sustainability Office", club_id: null,
+  };
+  const cover = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: null } });
+  expect(cover).toContain('data-slot="campus-event-cover"');
+  expect(cover).toContain("Free Store Drop-In");
+  expect(cover).toContain("/icons/club-categories/environment.svg");
+  const poster = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: posterUrl } });
+  expect(poster).toContain(`src="${posterThumbnailUrl}"`);
+  expect(poster).not.toContain('data-slot="campus-event-cover"');
+});
 
 test("ordinary events retain their event poster even with a club profile picture", () => {
   const logo = "https://media.wat2do.io/organization-logos/club.jpg";

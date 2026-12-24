@@ -9271,6 +9271,7 @@
           "location",
           "category",
           "occurrences",
+          "image_url",
           "added_at"
         ],
         "properties": {
@@ -9303,6 +9304,13 @@
             "items": {
               "$ref": "#/components/schemas/CampusCalendarDate"
             }
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its poster in our own storage; null when its page has no picture of it."
           },
           "added_at": {
             "type": "string",

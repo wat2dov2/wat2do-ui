@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/shared/ui/dialog";
+import { CampusEventCover } from "@/features/events/components/CampusEventCover";
 import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
 import { useEventHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import { useCurrentTime, useGoingEvents } from "@/features/events/hooks/useGoingEvents";
@@ -113,12 +114,14 @@ export function EventCardImage({
           videoSrc={variant === "detail" ? event.source_video_url : undefined}
           imageAlt={event.title}
           imageLoading={eagerImage ? "eager" : "lazy"}
-          imageFallback={
+          imageFallback={event.campus_calendar ? (
+            <CampusEventCover title={event.title} category={event.category} />
+          ) : (
             <div data-slot="event-poster-fallback" className="flex size-full flex-col items-center justify-center gap-3 px-8 py-10 text-center">
               <Calendar aria-hidden="true" className="size-8 text-primary" />
               <span className="line-clamp-3 text-lg font-semibold leading-tight text-foreground">{event.title}</span>
             </div>
-          }
+          )}
           cutouts={cutouts}
           box={box}
           className="absolute inset-0"
