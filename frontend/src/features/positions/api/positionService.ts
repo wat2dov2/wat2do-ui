@@ -1,6 +1,7 @@
 import { undatedPositionCutoff } from "@/features/positions/lib/positionDates";
 import type { ApiPositionResponse } from "@/shared/generated";
 import type { Position, PositionType } from "@/shared/types";
+import { toLocalDateTimeInput } from "@/shared/utils/date";
 
 export function normalizePosition(raw: ApiPositionResponse): Position {
   return {
@@ -9,7 +10,10 @@ export function normalizePosition(raw: ApiPositionResponse): Position {
   };
 }
 
-/** Filter the complete cached directory without making requests. */
+/**
+ * Filter the complete cached directory of one school, in `timeZone`, without
+ * making requests. A position stays until its due date ends there.
+ */
 export function filterPositions(
   positions: Position[],
   filters: {
@@ -17,10 +21,11 @@ export function filterPositions(
     positionType: PositionType | "all";
     addedSince: string | null;
   },
+  timeZone: string,
   now = Date.now(),
 ): Position[] {
   const search = filters.search.trim().toLowerCase();
-  const today = new Date(now).toISOString().slice(0, 10);
+  const today = toLocalDateTimeInput(now, timeZone).slice(0, 10);
   const undatedCutoff = undatedPositionCutoff(now);
   return positions.filter((position) => {
     // A long-lived snapshot must not keep showing roles after their deadline.

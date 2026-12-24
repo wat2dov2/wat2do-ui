@@ -34,19 +34,23 @@ const POSITION_TYPES: &[&str] = &[
 ];
 const SORT_ORDERS: &[&str] = &["asc", "desc"];
 
-/// When a position counts as open: active, and either its deadline is today
-/// or later or, undated, it was added within `undated_visibility_months`.
+/// When a position counts as open: active, and either its deadline is today or
+/// later on its own school's calendar (it closes at that school's midnight) or,
+/// undated, it was added within `undated_visibility_months`.
 #[derive(Debug, Clone, Copy)]
 pub struct OpenWindow {
-    pub today: NaiveDate,
+    pub now: DateTime<Utc>,
     pub cutoff: DateTime<Utc>,
 }
 
 impl OpenWindow {
     pub fn now() -> Self {
-        let now = Utc::now();
+        Self::at(Utc::now())
+    }
+
+    fn at(now: DateTime<Utc>) -> Self {
         Self {
-            today: now.date_naive(),
+            now,
             // Like relativedelta, a month back from the 31st lands on the month's last day.
             cutoff: now
                 .checked_sub_months(Months::new(POSITIONS.undated_visibility_months))
@@ -54,11 +58,13 @@ impl OpenWindow {
         }
     }
 
-    /// `_apply_open_filter` on positions `alias`, with `today` and `cutoff`
+    /// Whether position `alias` is open, with the window's `now` and `cutoff`
     /// bound to the given placeholders.
-    pub fn sql(alias: &str, today: &str, cutoff: &str) -> String {
+    pub fn sql(alias: &str, now: &str, cutoff: &str) -> String {
         format!(
-            "{alias}.is_active AND ({alias}.deadline_date >= {today} \
+            "{alias}.is_active AND ({alias}.deadline_date >= \
+                 (SELECT ({now}::timestamptz AT TIME ZONE zone.timezone)::date \
+                  FROM public.schools zone WHERE zone.id = {alias}.school_id) \
              OR ({alias}.deadline_date IS NULL AND {alias}.added_at >= {cutoff}))"
         )
     }
@@ -339,7 +345,7 @@ pub async fn list_positions(
             .bind(club_id)
             .bind(&term)
             .bind(include_closed)
-            .bind(open.today)
+            .bind(open.now)
             .bind(open.cutoff)
             .bind(pagination.page == 1)
             .fetch_all(&state.db)
@@ -418,7 +424,7 @@ pub async fn get_position_stats(
         sqlx::query_scalar::<_, i32>(&sql)
             .bind(&slug)
             .bind(&name)
-            .bind(open.today)
+            .bind(open.now)
             .bind(open.cutoff)
             .bind(DEFAULT_MAX_ROWS as i64 + 1)
             .fetch_all(&state.db)
@@ -495,17 +501,69 @@ mod tests {
     fn undated_positions_stay_open_four_calendar_months() {
         // test_no_deadline_expiry_uses_four_calendar_months_for_all_open_reads
         assert_eq!(POSITIONS.undated_visibility_months, 4);
-        let window = OpenWindow::now();
-        assert_eq!(window.today, Utc::now().date_naive());
-        let months = (window
-            .today
-            .signed_duration_since(window.cutoff.date_naive()))
-        .num_days();
-        assert!((118..=124).contains(&months), "{months}");
-        assert_eq!(
-            OpenWindow::sql("p", "$1", "$2"),
-            "p.is_active AND (p.deadline_date >= $1 OR (p.deadline_date IS NULL AND p.added_at >= $2))"
-        );
+        let at = |instant: &str| OpenWindow::at(instant.parse().unwrap()).cutoff.to_rfc3339();
+        assert_eq!(at("2027-01-15T12:00:00Z"), "2026-09-15T12:00:00+00:00");
+        // From the 30th to a February without one.
+        assert_eq!(at("2027-06-30T12:00:00Z"), "2027-02-28T12:00:00+00:00");
+    }
+
+    #[tokio::test]
+    async fn a_position_closes_at_its_own_schools_midnight() {
+        let Some(db) = crate::api::test_database::database() else {
+            return;
+        };
+        // Due January 15 at a school on Eastern time and at one on Pacific time.
+        let mut due = Vec::new();
+        for school in ["uwaterloo", "ubc"] {
+            let id: i32 = sqlx::query_scalar(
+                "WITH host AS ( \
+                     INSERT INTO public.clubs (club_name, school_id, status) \
+                     SELECT $1, id, 'approved' FROM public.schools WHERE slug = $2 \
+                     RETURNING id, school_id) \
+                 INSERT INTO public.positions (club_id, school_id, title, description, \
+                     position_type, source_url, deadline_date) \
+                 SELECT id, school_id, 'Treasurer', 'Keeps the books.', 'executive', $3, \
+                     DATE '2027-01-15' FROM host RETURNING id",
+            )
+            .bind(format!("Midnight club {}", uuid::Uuid::new_v4().simple()))
+            .bind(school)
+            .bind(format!(
+                "https://example.com/{}",
+                uuid::Uuid::new_v4().simple()
+            ))
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            due.push((id, school));
+        }
+        let ids: Vec<i32> = due.iter().map(|(id, _)| *id).collect();
+        for (instant, open) in [
+            // 7:30 PM in Waterloo, when UTC is already on the 16th.
+            ("2027-01-16T00:30:00Z", &["uwaterloo", "ubc"][..]),
+            // 11:30 PM and 12:30 AM in Waterloo, then the same in Vancouver.
+            ("2027-01-16T04:30:00Z", &["uwaterloo", "ubc"][..]),
+            ("2027-01-16T05:30:00Z", &["ubc"][..]),
+            ("2027-01-16T07:30:00Z", &["ubc"][..]),
+            ("2027-01-16T08:30:00Z", &[][..]),
+        ] {
+            let window = OpenWindow::at(instant.parse().unwrap());
+            let listed: Vec<i32> = sqlx::query_scalar(&format!(
+                "SELECT p.id FROM public.positions p WHERE p.id = ANY($1) AND {} ORDER BY p.id",
+                OpenWindow::sql("p", "$2", "$3")
+            ))
+            .bind(&ids)
+            .bind(window.now)
+            .bind(window.cutoff)
+            .fetch_all(&db)
+            .await
+            .unwrap();
+            let listed: Vec<&str> = due
+                .iter()
+                .filter(|(id, _)| listed.contains(id))
+                .map(|(_, school)| *school)
+                .collect();
+            assert_eq!(listed, open, "{instant}");
+        }
     }
 
     #[test]
