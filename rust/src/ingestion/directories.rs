@@ -241,26 +241,23 @@ async fn list_campus_events(
     posters: &HashMap<String, String>,
 ) -> Result<Counts> {
     let mut counts = Counts::new();
-    let mut changed = false;
+    let mut changed = Vec::new();
     for event in events {
         let poster = posters.get(&event.url).cloned();
         let outcome = campus::list(pool, school, source, event, poster).await?;
-        changed |= !matches!(
+        if !matches!(
             outcome,
             campus::Outcome::Unchanged | campus::Outcome::AlreadyListed
-        );
+        ) {
+            changed.push(event.url.clone());
+        }
         *counts.entry(outcome.key().to_owned()).or_default() += 1;
     }
     let doubles = campus::drop_doubles(pool, school.id).await?;
     if doubles > 0 {
         counts.insert("campus_doubles_dropped".to_owned(), doubles);
     }
-    let open: bool =
-        sqlx::query_scalar("SELECT campus_events_open FROM public.schools WHERE id = $1")
-            .bind(school.id)
-            .fetch_one(pool)
-            .await?;
-    if changed && open {
+    if campus::seen(pool, school.id, &changed).await? {
         revalidate_schools(std::slice::from_ref(&school.slug), &["events"]).await;
     }
     Ok(counts)
@@ -462,7 +459,7 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
             .context("Engage listing failed")?;
         skipped = engage.skipped;
         vec![(format!("listing{}", extension(&engage.json)), engage.json)]
-    } else if campus {
+    } else if campus || !source.pages.is_empty() {
         let (from, to) = (local_now.date_naive(), last_day.date_naive());
         campus::listing(source, from, to, &timezone, &mut robots).await?
     } else {
@@ -857,7 +854,13 @@ async fn save(
             insert(pool, &url, prepared.school.id, source.id, status, post)
         };
         let counted = match decision {
-            Decision::Invented => "invented_urls",
+            Decision::Invented => {
+                tracing::warn!(
+                    "Directory source {} reported {url}, which its listing does not hold",
+                    source.id
+                );
+                "invented_urls"
+            }
             Decision::Skip => continue,
             Decision::Campus => {
                 match prepared.campus_event(item, source, now) {
