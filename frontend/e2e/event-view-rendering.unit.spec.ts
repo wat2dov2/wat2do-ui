@@ -323,7 +323,7 @@ test("login loading preserves the real form structure and disables unfinished ro
     expect(html).toContain("auth.heading");
     expect(html).toContain("auth.continueWithGoogle");
     expect(html).toContain('type="email"');
-    // Drawn only once the one allowed email is typed (skip-sign-in.unit.spec.ts).
+    // Drawn only once the one allowed email is typed (preview-account.unit.spec.ts).
     expect(html).not.toContain("auth.skipToOnboarding");
     expect(html).toContain('data-testid="auth-hero-mosaic"');
     expect(html).toContain('data-slot="event-pixel-mosaic"');
