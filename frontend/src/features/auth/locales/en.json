@@ -5,6 +5,15 @@
     "description": "Sign in or create an account to save events, personalize your feed, and discover what's happening on campus.",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "Add the @ and your school, like @{{example}}",
+      "oneAt": "Keep only one @",
+      "space": "Take out the space",
+      "start": "Add the part before the @",
+      "dots": "Check the dots and commas",
+      "school": "Finish the part after the @, like {{example}}",
+      "ending": "Add the ending, like {{example}}"
+    },
     "continue": "Continue",
     "continueWithGoogle": "Continue with Google",
     "googleRedirecting": "Opening Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Resend code",
     "otpLabel": "Verification code",
     "otpDescription": "We sent a 6-digit login code to {{email}}. Enter it below to sign in.",
+    "codeWait": {
+      "expect": "It usually takes a minute or two",
+      "nextIn": "New code in {{time}}",
+      "spam": "Not there? Check your spam folder.",
+      "sending": "Sending",
+      "sent": "Sent a new code"
+    },
     "invalidOtp": "This login code is invalid or has expired.",
     "invalidLoginLink": "This login link is invalid or has expired.",
     "genericError": "Something went wrong. Please try again.",
@@ -72,6 +88,16 @@
       "noEvents": "No events right now.",
       "noEventsAvailable": "No events right now. You can continue without selecting.",
       "selectAriaLabel": "Select events that catch your eye"
+    },
+    "emails": {
+      "turnedOn": "You're in! We turned these on. Change them any time.",
+      "current": "These are the emails we send. Change them any time.",
+      "done": "See what's on",
+      "morningWhen": "Every day at {{time}}",
+      "morningWhat": "New events and positions at your school",
+      "reminderWhen": "{{time}} before",
+      "changeWhen": "If the time or place changes",
+      "pickedEvents": "An email about events you pick"
     }
   }
 }
