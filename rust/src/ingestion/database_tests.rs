@@ -14,7 +14,7 @@ use uuid::Uuid;
 use super::agent::{ingest, link_registered_hosts, removed_from_school};
 use super::campus::{CampusEvent, Host, Outcome, drop_doubles, list, organizations, seen};
 use super::club_directories::queue;
-use super::directories::{Reads, Source, list_sources};
+use super::directories::{Reads, Source, list_sources, mark_read};
 use super::fetch::GridPost;
 use super::items::Item;
 use super::labels::{Labels, Pick, read_events, save};
@@ -1678,4 +1678,39 @@ async fn a_source_says_what_it_is_read_for() {
         sources[1].default_host().unwrap().organization_id,
         Some(office)
     );
+}
+
+#[tokio::test]
+async fn the_source_read_longest_ago_comes_first() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let mut ids: Vec<i64> = Vec::new();
+    for name in ["one", "two", "three"] {
+        let id = sqlx::query_scalar(
+            "INSERT INTO public.directory_sources (school_id, name, url, default_club) \
+             VALUES ($1, $2, $3, 'Student Union') RETURNING id",
+        )
+        .bind(school_id)
+        .bind(name)
+        .bind(format!("https://campus.example.edu/{slug}/{name}"))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        ids.push(id);
+    }
+    let order = || async {
+        list_sources(&db)
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|source| source.school == slug)
+            .map(|source| source.id)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(order().await, ids);
+
+    // The usage limit ended a run after its first two sources: the third is next.
+    mark_read(&db, ids[0]).await.unwrap();
+    mark_read(&db, ids[1]).await.unwrap();
+    assert_eq!(order().await, [ids[2], ids[0], ids[1]]);
 }

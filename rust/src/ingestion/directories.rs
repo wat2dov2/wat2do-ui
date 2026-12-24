@@ -137,6 +137,7 @@ impl Source {
     }
 }
 
+/// Every source, the one read longest ago first.
 pub async fn list_sources(pool: &PgPool) -> Result<Vec<Source>> {
     Ok(sqlx::query_as(
         "SELECT source.id, coalesce(school.slug, '') AS school, source.name, source.url::text AS url, \
@@ -144,7 +145,7 @@ pub async fn list_sources(pool: &PgPool) -> Result<Vec<Source>> {
              source.utc_times, source.feed_name, source.home_places, source.notes \
          FROM public.directory_sources AS source \
          LEFT JOIN public.schools AS school ON school.id = source.school_id \
-         ORDER BY source.id",
+         ORDER BY source.read_at NULLS FIRST, source.id",
     )
     .fetch_all(pool)
     .await?)
@@ -152,7 +153,7 @@ pub async fn list_sources(pool: &PgPool) -> Result<Vec<Source>> {
 
 /// Run one agent per directory source, a few at a time, then the club
 /// directory agents, until Claude's usage limit turns one away; the sources
-/// left wait for the next run. With `only` set, run just those sources (by
+/// left come first in the next run. With `only` set, run just those sources (by
 /// id) and no club directory, to read a newly added source at once.
 pub async fn scrape_directories(pool: &PgPool, only: &[i64]) -> Result<Counts> {
     let directory = state_directory();
@@ -197,15 +198,35 @@ async fn scrape_safely(pool: &PgPool, source: Source, limited: &AtomicBool) -> C
     if limited.load(Ordering::Relaxed) {
         return Counts::from([("skipped_sources".to_owned(), 1)]);
     }
-    match scrape_source(pool, &source).await {
+    let counts = match scrape_source(pool, &source).await {
         Ok(counts) => counts,
         Err(error) => {
-            // One unreachable directory never stops the others; the usage limit stops them all.
-            limited.fetch_or(error.is::<Limited>(), Ordering::Relaxed);
             tracing::warn!("Directory source {} failed ({error})", source.id);
-            Counts::from([("failed_sources".to_owned(), 1)])
+            let failed = Counts::from([("failed_sources".to_owned(), 1)]);
+            // One unreachable directory never stops the others; the usage limit stops them all.
+            if error.is::<Limited>() {
+                limited.store(true, Ordering::Relaxed);
+                return failed;
+            }
+            failed
         }
+    };
+    if let Err(error) = mark_read(pool, source.id).await {
+        tracing::warn!(
+            "Directory source {} not marked as read ({error})",
+            source.id
+        );
     }
+    counts
+}
+
+/// Put a source behind those not read since, also when it could not be reached.
+pub(super) async fn mark_read(pool: &PgPool, source_id: i64) -> Result<()> {
+    sqlx::query("UPDATE public.directory_sources SET read_at = now() WHERE id = $1")
+        .bind(source_id)
+        .execute(pool)
+        .await?;
+    Ok(())
 }
 
 async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
