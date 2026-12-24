@@ -38,6 +38,8 @@ export const DEFAULT_HOST_SCOPE: EventHostScope = "clubs";
 
 /** Shared by the live filter controls and their initial loading shell, in the order the row shows them. */
 const eventQuickFilters = [
+  // Only while a morning email's link lists the events it named; pressing it lists every event again.
+  { id: "emailed", labelKey: "settings.notifications.morningEmail" },
   // Tony's order (12-08): right after the view come the day and the places, then the chips; More filters
   // sits at the far right end of the row, after the category chips (the header renders it last).
   { id: "date", labelKey: "events.dateFilter.any" },
@@ -67,10 +69,12 @@ export function getEventQuickFilters({
   profileCompleted = false,
   sportsGameAvailable = false,
   hostScopeAvailable = false,
-}: { profileCompleted?: boolean; sportsGameAvailable?: boolean; hostScopeAvailable?: boolean } = {}) {
+  emailedEventsListed = false,
+}: { profileCompleted?: boolean; sportsGameAvailable?: boolean; hostScopeAvailable?: boolean; emailedEventsListed?: boolean } = {}) {
   return eventQuickFilters.filter(config =>
     (!("requiresProfile" in config) || profileCompleted) &&
     (config.id !== "sportsGame" || sportsGameAvailable) &&
-    (config.id !== "hostScope" || hostScopeAvailable),
+    (config.id !== "hostScope" || hostScopeAvailable) &&
+    (config.id !== "emailed" || emailedEventsListed),
   );
 }

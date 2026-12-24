@@ -240,58 +240,36 @@ export function isEventHappeningNow(
   return now <= end.getTime();
 }
 
-/** When the "new" window starts: the newly added filter keeps what was added since then. */
+/** When the "new" window starts: the New filters keep what became new since then. */
 export function newlyAddedSince(currentDate: Date = new Date()): string {
   return new Date(currentDate.getTime() - controlBox.eventDiscovery.newEventWindowMs).toISOString();
 }
 
-export function wasAddedWithinLast24Hours(
-  event: { added_at?: string | null },
-  currentDate: Date = new Date()
-): boolean {
-  if (!event.added_at) return false;
-
-  const addedAt = new Date(event.added_at);
-  if (Number.isNaN(addedAt.getTime())) return false;
-
-  const ageMs = currentDate.getTime() - addedAt.getTime();
+/** Whether `at` falls in the "new" window, the last `new_event_window_hours`. No known time never does. */
+export function isWithinNewWindow(at: string | null | undefined, currentDate: Date = new Date()): boolean {
+  const ageMs = currentDate.getTime() - Date.parse(at ?? "");
   return ageMs >= 0 && ageMs <= controlBox.eventDiscovery.newEventWindowMs;
 }
 
-export function wasUpdatedWithinLast24Hours(
-  updatedAt: string | null | undefined,
-  addedAt: string | null | undefined,
-  currentDate: Date = new Date()
-): boolean {
-  if (!updatedAt) return false;
-
-  const updated = new Date(updatedAt);
-  if (Number.isNaN(updated.getTime())) return false;
-
-  const ageMs = currentDate.getTime() - updated.getTime();
-  if (ageMs < 0 || ageMs > controlBox.eventDiscovery.newEventWindowMs) return false;
-
-  // Creation is not an update: a row last changed when it was added (or earlier)
-  // keeps the "New" treatment instead of also claiming "Updated".
-  if (addedAt) {
-    const added = new Date(addedAt);
-    if (!Number.isNaN(added.getTime()) && updated.getTime() <= added.getTime()) return false;
-  }
-  return true;
+interface ListingTimes {
+  /** When its club announced it (the API's `announced_at`): what "New" counts from. */
+  announcedAt: string | null | undefined;
+  addedAt: string | null | undefined;
+  updatedAt: string | null | undefined;
 }
 
 /**
- * The one recency badge a card shows, or undefined. "New" (added within the window)
- * always wins over "Updated" (changed within the window), so a brand-new card never
- * shows both.
+ * The one recency badge a card shows, or undefined. "New" is only what was
+ * announced within the window (Tony, 2026-12-23): a post we found a day late is
+ * not new. It wins over "Updated", a change within the window to a listing added
+ * before it, so what we added within the window is never called updated either.
  */
 export function getRecencyBadge(
-  addedAt: string | null | undefined,
-  updatedAt: string | null | undefined,
-  currentDate: Date = new Date()
+  { announcedAt, addedAt, updatedAt }: ListingTimes,
+  currentDate: Date = new Date(),
 ): "new" | "updated" | undefined {
-  if (wasAddedWithinLast24Hours({ added_at: addedAt }, currentDate)) return "new";
-  if (wasUpdatedWithinLast24Hours(updatedAt, addedAt, currentDate)) return "updated";
+  if (isWithinNewWindow(announcedAt, currentDate)) return "new";
+  if (isWithinNewWindow(updatedAt, currentDate) && !isWithinNewWindow(addedAt, currentDate)) return "updated";
   return undefined;
 }
 

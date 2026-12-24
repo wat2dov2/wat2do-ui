@@ -833,7 +833,7 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
       const html = render(EventCardImage, { event: {
         id: 42, title: "Campus event", occurrences: [], source_image_url: posterUrl,
         source_video_url: variant === "detail" ? "https://media.wat2do.io/event.mp4" : undefined,
-        added_at: new Date().toISOString(),
+        announced_at: new Date().toISOString(),
       }, variant });
       expect(html).toContain("events.going");
       expect(html).toContain("absolute top-0 left-0");
@@ -845,7 +845,7 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
   }
   const fresh = render(EventCardImage, { event: {
     id: 42, title: "Campus event", occurrences: [], source_image_url: posterUrl,
-    added_at: new Date().toISOString(),
+    announced_at: new Date().toISOString(),
   }, variant: "card" });
   expect(fresh).toContain("events.new");
   expect(fresh).not.toContain("events.going");

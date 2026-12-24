@@ -489,6 +489,9 @@ Candidate requirements:
 
 Positions must be active, at the user's school, and added inside the same window.
 
+The "See all new events" button and the inbox notice open the events page on exactly the events the email named, by id (`/events?emailed=41,42`).
+They do not use the page's New filter, because "New" on the site (the card badge, the New row and the filter) counts from when the club posted, or when someone submitted the event by hand (`announced_at`), so an event posted 25 hours ago is emailed once but is not New.
+
 Email colors use semantic roles matching the application's light design tokens.
 
 ### Sending

@@ -88,8 +88,10 @@ export const useSearchStore = create<SearchStoreState>((set, _get, api) => ({
   keepFor: keepFiltersPerSchool(api, {
     storageKey: STORAGE_KEYS.EVENT_FILTERS,
     keep: (state) => {
+      // The list an email's link opened lasts that visit alone.
+      const lasting = { ...state, emailedEventIds: [] };
       const kept = {
-        ...(eventFiltersChanged(state) ? storeStatesToFilterState(state) : {}),
+        ...(eventFiltersChanged(lasting) ? storeStatesToFilterState(lasting) : {}),
         ...(state.view !== DEFAULT_EVENT_VIEW ? { view: state.view } : {}),
       };
       return Object.keys(kept).length > 0 ? kept : null;

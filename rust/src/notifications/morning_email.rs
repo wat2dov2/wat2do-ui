@@ -515,8 +515,8 @@ async fn send(
     Ok(if sent { Outcome::Sent } else { Outcome::Failed })
 }
 
-/// The inbox's copy of the email, leading to what it was about: the school's
-/// newly added events, or its positions when it held no events.
+/// The inbox's copy of the email, leading to what it was about: the events it
+/// named, or the school's positions when it held no events.
 fn inbox_notice(
     user: &Recipient,
     digest: &SchoolDigest,
@@ -526,7 +526,7 @@ fn inbox_notice(
     let link = if digest.events.is_empty() {
         format!("{site}/positions")
     } else {
-        rendering::new_events_url(&site)
+        rendering::emailed_events_url(&site, &digest.events)
     };
     Ok(Notice {
         kind: NotificationKind::MorningEmail,
@@ -718,12 +718,12 @@ mod tests {
     }
 
     #[test]
-    fn its_notification_opens_the_new_events_or_else_the_positions() {
+    fn its_notification_opens_the_events_it_named_or_else_the_positions() {
         let user = user(1, Some("America/Toronto"));
         let link = |digest: &SchoolDigest| inbox_notice(&user, digest, &links("s")).unwrap().link;
         assert_eq!(
             link(&digest()).as_deref(),
-            Some("https://uwaterloo.wat2do.io/events?new=1")
+            Some("https://uwaterloo.wat2do.io/events?emailed=42")
         );
         let positions_only = SchoolDigest {
             events: Vec::new(),

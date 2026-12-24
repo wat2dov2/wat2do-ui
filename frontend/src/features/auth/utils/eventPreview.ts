@@ -5,7 +5,7 @@
 import type { Event } from "@/shared/types";
 import type { TFunction } from "i18next";
 import type { PreviewEventData } from "@/features/auth/components/PreviewStyleEventCard";
-import { formatCardDate, formatCardTime, isEventHappeningNow, wasAddedWithinLast24Hours } from "@/shared/utils/date";
+import { formatCardDate, formatCardTime, isEventHappeningNow, isWithinNewWindow } from "@/shared/utils/date";
 import { computeEventBadges, getEventCategory } from "@/shared/utils/event";
 
 export function eventToPreview(event: Event, timeZone: string, locale: string, t: TFunction): PreviewEventData {
@@ -19,6 +19,6 @@ export function eventToPreview(event: Event, timeZone: string, locale: string, t
     location: event.location ?? "",
     badges: computeEventBadges(event, t),
     isLive: isEventHappeningNow(event),
-    isNew: wasAddedWithinLast24Hours(event),
+    isNew: isWithinNewWindow(event.announced_at),
   };
 }

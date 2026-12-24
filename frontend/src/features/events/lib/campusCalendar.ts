@@ -27,6 +27,8 @@ export function campusCalendarEvent(event: ApiCampusCalendarEvent, school: strin
     verified: false,
     cancelled: false,
     added_at: event.added_at,
+    // A department's calendar never says when it listed an event, so none is new.
+    announced_at: null,
     is_directory_event: false,
     featured: false,
     title_svg: null,

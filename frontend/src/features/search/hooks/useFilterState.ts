@@ -82,6 +82,7 @@ export function useFilterState() {
       sortBy: s.sortBy,
       sortOrder: s.sortOrder,
       addedSince: s.addedSince,
+      emailedEventIds: s.emailedEventIds,
       dateFilter: s.dateFilter,
       customDate: s.customDate,
       startFrom: s.startFrom,
@@ -176,6 +177,10 @@ export function useFilterState() {
     (value: string) => updateFilterState({ addedSince: value }),
     [updateFilterState],
   );
+  const clearEmailedEvents = useCallback(
+    () => updateFilterState({ emailedEventIds: [] }),
+    [updateFilterState],
+  );
   const setDateFilter = useCallback(
     (value: EventDateFilter, selectedDate = "") =>
       updateFilterState({ dateFilter: value, customDate: selectedDate }),
@@ -222,6 +227,7 @@ export function useFilterState() {
     toggleCampusSeason,
     setGoingFilter,
     setAddedSince,
+    clearEmailedEvents,
     setDateFilter,
     setStartFrom,
     toggleCategory,

@@ -379,6 +379,31 @@ macro_rules! few_dates {
 }
 pub(crate) use few_dates;
 
+/// When event or position `$listing` was announced, the moment "New" counts from
+/// (Tony, 2026-12-23: "new only should include like in the last 24 hours"): when
+/// its post, at SQL `$posted_at`, went up, and never after it was added, so a
+/// newer post about an old listing does not make it new again. One submitted by
+/// hand counts from when it was added. Null when nothing says (a directory page
+/// that names no time), and such a listing is never new.
+macro_rules! announced_at {
+    ($listing:literal, $posted_at:literal) => {
+        concat!(
+            "(CASE WHEN ",
+            $posted_at,
+            " IS NOT NULL THEN LEAST(",
+            $listing,
+            ".added_at, ",
+            $posted_at,
+            ") WHEN ",
+            $listing,
+            ".ingestion_source IN ('manual', 'submission') THEN ",
+            $listing,
+            ".added_at END)"
+        )
+    };
+}
+pub(crate) use announced_at;
+
 /// One hydrated event as JSON (`json_build_object` takes at most 100 arguments).
 /// Its `title_svg` only while it may be featured ([`featurable_event`]): the
 /// featured row takes any event to come with a drawing, and an event keeps the
@@ -395,6 +420,8 @@ const EVENT_OBJECT: &str = concat!(
     "'source_url', e.source_url, 'category', e.category, 'club', e.club, 'ig_handle', e.ig_handle, ",
     "'cancelled', e.cancelled, 'added_at', ",
     micros!("e.added_at"),
+    ", 'announced_at', ",
+    micros!(announced_at!("e", "e.source_posted_at")),
     ", 'last_source_changed_at', ",
     micros!("e.last_source_changed_at"),
     ", 'competition', e.competition, 'employers_on_campus', e.employers_on_campus, ",
@@ -495,6 +522,7 @@ struct EventJson {
     ig_handle: Option<String>,
     cancelled: bool,
     added_at: i64,
+    announced_at: Option<i64>,
     last_source_changed_at: Option<i64>,
     competition: Option<bool>,
     employers_on_campus: Option<bool>,
@@ -543,6 +571,7 @@ impl EventJson {
             ig_handle: self.ig_handle,
             cancelled: self.cancelled,
             added_at: from_micros(self.added_at)?,
+            announced_at: self.announced_at.map(from_micros).transpose()?,
             last_source_changed_at: self.last_source_changed_at.map(from_micros).transpose()?,
             competition: self.competition,
             employers_on_campus: self.employers_on_campus,
@@ -1046,7 +1075,8 @@ pub struct ScanFilters {
     pub event_ids: Option<Vec<i64>>,
     /// Each club must host or cohost the event (`_load_club_event_ids`).
     pub club_ids: Vec<i64>,
-    pub added_since: Option<DateTime<Utc>>,
+    /// Announced since then ([`announced_at`]).
+    pub announced_since: Option<DateTime<Utc>>,
     pub categories: Vec<String>,
     /// Sanitized club name terms, each matched with `ilike %term%`.
     pub club_terms: Vec<String>,
@@ -1127,8 +1157,12 @@ fn scan_sql(filters: &ScanFilters, binds: &mut Binds) -> String {
     for club_id in &filters.club_ids {
         conditions.push(hosted_by(&binds.push(Bind::Int(*club_id))));
     }
-    if let Some(since) = filters.added_since {
-        conditions.push(format!("e.added_at >= {}", binds.push(Bind::Time(since))));
+    if let Some(since) = filters.announced_since {
+        conditions.push(format!(
+            "{} >= {}",
+            announced_at!("e", "e.source_posted_at"),
+            binds.push(Bind::Time(since))
+        ));
     }
     if !filters.categories.is_empty() {
         conditions.push(format!(
@@ -1401,6 +1435,22 @@ mod tests {
         );
         assert!(history.contains(&format!("strpos({}, $1) > 0", ascii_search_document())));
         assert!(matches!(binds.values.as_slice(), [Bind::Text(text)] if text == "hackathon"));
+    }
+
+    #[test]
+    fn the_new_filter_counts_from_the_post_and_never_from_the_day_we_added_it() {
+        let since = "2026-12-22T17:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let mut binds = Binds::default();
+        let sql = scan_sql(
+            &ScanFilters {
+                announced_since: Some(since),
+                ..ScanFilters::default()
+            },
+            &mut binds,
+        );
+        assert!(sql.contains(concat!(announced_at!("e", "e.source_posted_at"), " >= $1")));
+        assert!(!sql.contains(" e.added_at >="));
+        assert!(matches!(binds.values.as_slice(), [Bind::Time(at)] if *at == since));
     }
 
     #[test]

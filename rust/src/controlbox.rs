@@ -603,9 +603,11 @@ pub struct FollowerTier {
     pub factor: f64,
 }
 
-/// The campus seasons, map views and map geocoding in `controlbox/event_discovery.json`.
+/// The new window, campus seasons, map views and map geocoding in `controlbox/event_discovery.json`.
 #[derive(Debug, Deserialize)]
 pub struct EventDiscovery {
+    /// How long an event stays new once it is announced (`announced_at!`).
+    pub new_event_window_hours: i64,
     /// How long an occurrence without an end stays listed after it starts.
     pub event_without_end_visibility_minutes: i64,
     pub campus_seasons: CampusSeasons,

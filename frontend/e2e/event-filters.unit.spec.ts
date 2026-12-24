@@ -11,7 +11,7 @@ import { eventFiltersChanged, useSearchStore } from "../src/features/search/stor
 import { useEventsStore } from "../src/features/events/store/events.store";
 import { getFilterCounts } from "../src/shared/utils/filter";
 import { controlBox } from "../src/shared/config/controlBox";
-import { hasActiveEventOccurrence } from "../src/shared/utils/date";
+import { hasActiveEventOccurrence, newlyAddedSince } from "../src/shared/utils/date";
 import { EVENT_HOST_SCOPES, getEventFilterCategories, getEventQuickFilters, START_FROM_NOW } from "../src/shared/constants/eventFilters";
 
 const events = [
@@ -593,6 +593,36 @@ test("the host choice lists clubs' events, everyone's or the institution's, and 
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).not.toContain("hostScope");
   expect(getEventQuickFilters({ hostScopeAvailable: true }).map(filter => filter.id).slice(0, 3)).toEqual(["date", "location", "hostScope"]);
   expect(EVENT_HOST_SCOPES).toEqual(["clubs", "all", "institutional"]);
+});
+
+test("the New filter keeps what clubs posted in the last 24 hours, and nothing with no known post time", () => {
+  const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  const listed = ([[401, 23], [402, 25], [403, null]] as const).map(([id, hours]) =>
+    ({ ...events[0], id, added_at: hoursAgo(1), announced_at: hours === null ? null : hoursAgo(hours) }) as Event);
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, addedSince: newlyAddedSince(new Date(Date.now())) });
+  const shown = filterEvents(listed, { ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto");
+  expect(shown.map(event => event.id)).toEqual([401]);
+});
+
+test("a morning email's link lists exactly the events it named, new or not and whoever hosts them, until it is cleared", () => {
+  const listed = [
+    { ...events[0], id: 501, club_id: 7, announced_at: null },
+    { ...events[0], id: 502, club_id: 8, announced_at: new Date(Date.now() - 40 * 3_600_000).toISOString() },
+    { ...events[0], id: 503, club_id: 8, announced_at: new Date(Date.now()).toISOString() },
+  ] as Event[];
+  const shown = () => filterEvents(listed, {
+    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: { campus: new Set([7]), studentGov: new Set() },
+  }, () => "America/Toronto").map(event => event.id);
+  // The link's own reading of `?emailed=501,502`; anything that is not an event's id is dropped.
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, emailedEventIds: "501,502,502,x,,-3".split(",").map(Number) });
+  expect(useSearchStore.getState().emailedEventIds).toEqual([501, 502]);
+  expect(shown()).toEqual([501, 502]);
+  expect(getFilterCounts(useSearchStore.getState())).toBe(1);
+  expect(eventFiltersChanged(useSearchStore.getState())).toBe(true);
+  // Its chip leads the row while it is on.
+  expect(getEventQuickFilters({ emailedEventsListed: true }).map(filter => filter.id)[0]).toBe("emailed");
+  expect(getEventQuickFilters().map(filter => filter.id)).not.toContain("emailed");
+  expect(clearNarrowingFilterState(storeStatesToFilterState(useSearchStore.getState()))).toEqual(EMPTY_FILTER_STATE);
 });
 
 test("the host choice starts at Clubs only, narrows nothing by itself, and outlives clearing the filters but not a reset", () => {

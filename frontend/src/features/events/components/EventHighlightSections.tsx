@@ -140,7 +140,7 @@ export function EventHighlightSectionsSkeleton({ highlights }: EventHighlightSec
   return (
     <Stack gap={8} data-slot="event-highlights" className={SECTIONS_CLASS}>
       {highlights === null || highlights.featured.length > 0 ? <FeaturedRow events={null} onEventClick={ignoreEvent} /> : null}
-      {/* Unknown highlights still hold the new row's place: any upcoming event beyond the featured ones fills it. */}
+      {/* Unknown highlights still hold the new row's place: in term nearly every school announces something each day. */}
       {highlights === null || highlights.fresh.length > 0 ? (
         <EventCarouselRow title={t("events.highlights.fresh")} sticker={STICKERS.fresh} events={null} eventStats={null} onEventClick={ignoreEvent} />
       ) : null}

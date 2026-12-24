@@ -137,6 +137,18 @@ test("the events filters and view come back on a reload, and a handoff made firs
   expect(kept(STORAGE_KEYS.EVENT_FILTERS)).toMatchObject({ uwaterloo: { featured: true, view: "calendar" } });
 });
 
+test("the list a morning email's link opened lasts that visit alone", () => {
+  const before = loadEvents();
+  before.useSearchStore.getState().keepFor("uwaterloo");
+  before.useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, emailedEventIds: [41, 42] });
+  expect(storage.has(STORAGE_KEYS.EVENT_FILTERS)).toBe(false);
+  // A filter picked on that list is kept, without the list.
+  before.useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, emailedEventIds: [41, 42], featured: true });
+  const after = loadEvents();
+  after.useSearchStore.getState().keepFor("uwaterloo");
+  expect(after.useSearchStore.getState()).toMatchObject({ featured: true, emailedEventIds: [] });
+});
+
 test("a view alone is kept, without filters, and the default view keeps nothing", () => {
   const before = loadEvents();
   before.useSearchStore.getState().keepFor("uwaterloo");

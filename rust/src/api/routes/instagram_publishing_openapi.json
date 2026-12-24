@@ -991,6 +991,19 @@
           "format": "date-time",
           "title": "Added At"
         },
+        "announced_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Announced At",
+          "description": "When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What \"New\" counts from"
+        },
         "last_source_changed_at": {
           "anyOf": [
             {

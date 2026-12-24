@@ -38,7 +38,7 @@ export function filterPositions(
     }
     if (
       filters.addedSince &&
-      !(Date.parse(position.added_at) >= Date.parse(filters.addedSince))
+      !(Date.parse(position.announced_at ?? "") >= Date.parse(filters.addedSince))
     ) {
       return false;
     }
