@@ -4,6 +4,7 @@
   "event_without_end_visibility_minutes": 180,
   "initial_render_count": 16,
   "server_feed_page_size": 100,
+  "campus_events_per_day": 3,
   "highlights": {
     "featured_count": 8,
     "featured_window_days": 14,

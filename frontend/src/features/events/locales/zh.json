@@ -65,6 +65,8 @@
     },
     "clearAllFilters": "清除所有筛选",
     "seePastEvents": "查看过去的活动",
+    "moreOnCampus": "校园内还有 {{number}} 个",
+    "showFewer": "收起",
     "dateSections": {
       "today": "今天",
       "tomorrow": "明天",

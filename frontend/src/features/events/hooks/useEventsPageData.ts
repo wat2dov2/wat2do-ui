@@ -29,7 +29,7 @@ import {
   latestVisibleAddedEvent,
 } from "@/features/events/api/events.api";
 import { keepDrawnEvents, type EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
-import { buildEventHighlights, withoutCampusFeatured } from "@/features/events/lib/eventHighlights";
+import { buildEventHighlights, withoutCampusEvents } from "@/features/events/lib/eventHighlights";
 
 const NO_EVENTS: Event[] = [];
 
@@ -158,8 +158,8 @@ export function useEventsPageData({
   const { campusClubIds } = filters;
   const highlights = useMemo(
     () => feed
-      ? highlightsTimeMs === null ? null : withoutCampusFeatured(buildEventHighlights(upcomingEvents, highlightsTimeMs), campusClubIds)
-      : firstScreen ? withoutCampusFeatured(firstScreen.highlights, campusClubIds) : null,
+      ? highlightsTimeMs === null ? null : buildEventHighlights(upcomingEvents, highlightsTimeMs, campusClubIds)
+      : firstScreen ? withoutCampusEvents(firstScreen.highlights, campusClubIds) : null,
     [feed, firstScreen, highlightsTimeMs, upcomingEvents, campusClubIds],
   );
 

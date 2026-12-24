@@ -66,6 +66,8 @@
     },
     "clearAllFilters": "تمام فلٹرز صاف کریں",
     "seePastEvents": "گزشتہ ایونٹس دیکھیں",
+    "moreOnCampus": "کیمپس پر مزید {{number}}",
+    "showFewer": "کم دکھائیں",
     "dateSections": {
       "today": "آج",
       "tomorrow": "کل",

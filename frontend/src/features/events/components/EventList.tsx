@@ -1,10 +1,11 @@
-import { useMemo, type ReactNode } from "react";
-import { Search } from "lucide-react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown, Landmark, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EventCard } from "@/features/events/components/EventCard";
 import type { Event } from "@/shared/types";
-import { formatEventDateSectionRange, type EventDateSection } from "@/shared/utils/date";
-import { groupEventsByDateSection, type DateSectionGroup } from "@/features/events/lib/eventDateSections";
+import { formatCardDate, formatEventDateSectionRange, type EventDateSection } from "@/shared/utils/date";
+import { foldCampusEvents, type CampusDayFold, type FoldedDateSectionGroup } from "@/features/events/lib/campusEventFolds";
+import { groupEventsByDateSection } from "@/features/events/lib/eventDateSections";
 import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { DATE_SECTION_HEADING_CLASS, EventListSkeleton } from "@/features/events/components/EventListSkeleton";
 import type { EventStats } from "@/features/events/api/events.api";
@@ -15,8 +16,11 @@ import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { CardEntrance } from "@/shared/ui/card-entrance";
 import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
+import { cn } from "@/shared/lib/utils";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import imageDelivery from "../../../../../backend/controlbox/image_delivery.json" with { type: "json" };
+
+const NO_DAYS: ReadonlySet<string> = new Set();
 
 interface EventListProps {
   events: Event[];
@@ -35,6 +39,12 @@ interface EventListProps {
   eventStats: Record<string, EventStats> | null;
   isLoading?: boolean;
   groupByDateSections?: boolean;
+  /**
+   * The school's campus clubs, for a list that shows only a few of each day's
+   * campus events and folds the rest under one row (`foldCampusEvents`); null
+   * for a list that shows every event it holds.
+   */
+  foldedCampusClubIds?: ReadonlySet<number> | null;
   /** The reader's query (search, filters, sort); only a change here returns the list to its first batch. */
   resetKey?: string;
   /**
@@ -83,6 +93,34 @@ function EventCardsGrid({
   );
 }
 
+interface CampusDayFoldRowProps {
+  fold: CampusDayFold;
+  /** The day it folds, for a section that spans several. */
+  day: string | null;
+  open: boolean;
+  onToggle: (key: string) => void;
+}
+
+/** The row under a section's cards that opens (or folds again) one day's other campus events. */
+function CampusDayFoldRow({ fold, day, open, onToggle }: CampusDayFoldRowProps) {
+  const { t, i18n } = useTranslation();
+  return (
+    <Button
+      variant="outline"
+      size="lg"
+      className="w-full justify-start"
+      aria-expanded={open}
+      data-slot="campus-day-fold"
+      onClick={() => onToggle(fold.key)}
+    >
+      <Landmark aria-hidden="true" className="text-muted-foreground" />
+      {open ? t("events.showFewer") : t("events.moreOnCampus", { number: fold.count.toLocaleString(i18n.language) })}
+      {day ? <span className="truncate font-normal text-muted-foreground">{day}</span> : null}
+      <ChevronDown aria-hidden="true" className={cn("ml-auto text-muted-foreground transition-transform", open && "rotate-180")} />
+    </Button>
+  );
+}
+
 /**
  * Event list component.
  *
@@ -100,6 +138,7 @@ export function EventList({
   eventStats,
   isLoading = false,
   groupByDateSections = true,
+  foldedCampusClubIds = null,
   resetKey,
   totalCount,
   loadFailureNotice,
@@ -107,9 +146,19 @@ export function EventList({
   const { getSchoolTimezone } = useSchoolDirectory();
   const { t, i18n } = useTranslation();
   const locale = i18n.language || "en-US";
+  const [openCampusDays, setOpenCampusDays] = useState<ReadonlySet<string>>(NO_DAYS);
+  const toggleCampusDay = useCallback((key: string) => {
+    setOpenCampusDays((days) => {
+      const next = new Set(days);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }, []);
   const dateSectionGroups = useMemo(
-    () => groupByDateSections ? groupEventsByDateSection(events, getSchoolTimezone, new Date(), includePast) : [],
-    [events, getSchoolTimezone, groupByDateSections, includePast],
+    () => groupByDateSections
+      ? foldCampusEvents(groupEventsByDateSection(events, getSchoolTimezone, new Date(), includePast), foldedCampusClubIds, openCampusDays, getSchoolTimezone)
+      : [],
+    [events, foldedCampusClubIds, getSchoolTimezone, groupByDateSections, includePast, openCampusDays],
   );
   const sectionOrderedEvents = useMemo(
     () =>
@@ -125,12 +174,13 @@ export function EventList({
   const visibleDateSectionGroups = useMemo(
     () => {
       let remaining = visibleEventCount;
-      const groups: DateSectionGroup[] = [];
+      const groups: FoldedDateSectionGroup[] = [];
       for (const group of dateSectionGroups) {
         if (remaining <= 0) break;
         const sectionEvents = group.events.slice(0, remaining);
         remaining -= sectionEvents.length;
-        groups.push({ ...group, events: sectionEvents });
+        // A section's fold rows close it, so they wait for its last card.
+        groups.push({ ...group, events: sectionEvents, folds: sectionEvents.length === group.events.length ? group.folds : [] });
       }
       return groups;
     },
@@ -212,6 +262,15 @@ export function EventList({
                 priorityImageIds={priorityImageIds}
                 onEventClick={onEventClick}
               />
+              {group.folds.map((fold) => (
+                <CampusDayFoldRow
+                  key={fold.key}
+                  fold={fold}
+                  day={group.section.kind === "range" ? formatCardDate(fold.first, getSchoolTimezone(fold.first.school), locale) : null}
+                  open={openCampusDays.has(fold.key)}
+                  onToggle={toggleCampusDay}
+                />
+              ))}
             </section>
           );
         })

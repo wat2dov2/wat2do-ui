@@ -182,6 +182,7 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.discovery_cache.cdn_stale_while_revalidate_seconds == 3600
     assert controlbox.discovery_cache.page_minimum_ttl_seconds == 60
     assert controlbox.event_discovery.initial_render_count == 16
+    assert controlbox.event_discovery.campus_events_per_day == 3
     assert controlbox.event_discovery.highlights.featured_count == 8
     assert controlbox.event_discovery.highlights.featured_window_days == 14
     assert controlbox.event_discovery.highlights.row_card_count == 12

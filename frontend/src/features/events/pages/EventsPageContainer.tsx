@@ -160,6 +160,8 @@ export function EventsPageContainer({
             onEventClick={handleEventClick}
             onClearFilters={filters.clearAllFilters}
             hasActiveFilters={hasActiveFilters}
+            // A search or a filter asks for particular events, so its answer folds none.
+            foldedCampusClubIds={hasActiveFilters ? null : filters.campusClubIds}
             includePast={filters.startFrom !== START_FROM_NOW}
             onShowPastEvents={filters.startFrom ? showPastEvents : undefined}
             eventStats={eventStats}

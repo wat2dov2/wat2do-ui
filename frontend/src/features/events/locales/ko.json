@@ -65,6 +65,8 @@
     },
     "clearAllFilters": "모든 필터 해제",
     "seePastEvents": "지난 이벤트 보기",
+    "moreOnCampus": "캠퍼스에 {{number}}개 더",
+    "showFewer": "간단히 보기",
     "dateSections": {
       "today": "오늘",
       "tomorrow": "내일",

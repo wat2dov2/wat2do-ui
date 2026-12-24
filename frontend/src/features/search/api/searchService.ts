@@ -17,7 +17,7 @@ import {
 } from "@/shared/utils/date";
 import { getEventCategory } from "@/shared/utils/event";
 import { buildingResolver, type CampusBuilding } from "@/shared/lib/campusBuildings";
-import { isCampusClub } from "@/features/clubs/lib/campusClubs";
+import { isCampusEvent } from "@/features/clubs/lib/campusClubs";
 
 interface SearchFilters extends Omit<SearchStoreFilterValues, "sortBy" | "sortOrder"> {
   goingEventIds: number[];
@@ -394,7 +394,7 @@ export function filterEvents(
     if (filters.competitions && event.competition !== true) return false;
     if (filters.featured && event.featured !== true) return false;
     if (filters.sportsGame && event.sports_game !== true) return false;
-    if (filters.clubsOnly && isCampusClub(event.club_id, filters.campusClubIds)) return false;
+    if (filters.clubsOnly && isCampusEvent(event, filters.campusClubIds)) return false;
     if (recurringIds && !recurringIds.has(event.id)) return false;
 
 

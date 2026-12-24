@@ -574,15 +574,17 @@ test("Clubs only leaves the campus's events out, and only a reader trying campus
     { ...events[0], id: 301, club_id: 7 },
     { ...events[0], id: 302, club_id: 8 },
     { ...events[0], id: 303, club_id: null },
+    // A club runs it with the campus, so it is the club's event.
+    { ...events[0], id: 304, club_id: 7, cohosts: [{ id: 9, club_name: "Chess Club", logo_url: null }] },
   ] as Event[];
   const ids = (filters: { clubsOnly: boolean; campusClubIds: ReadonlySet<number> | null }) => filterEvents(hosted, {
     ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], ...filters,
   }, () => "America/Toronto").map(event => event.id);
   const campus = new Set([7]);
-  expect(ids({ clubsOnly: true, campusClubIds: campus })).toEqual([302, 303]);
-  expect(ids({ clubsOnly: false, campusClubIds: campus })).toEqual([301, 302, 303]);
+  expect(ids({ clubsOnly: true, campusClubIds: campus })).toEqual([302, 303, 304]);
+  expect(ids({ clubsOnly: false, campusClubIds: campus })).toEqual([301, 302, 303, 304]);
   // Every other reader sees every club as a club, so the filter keeps everything.
-  expect(ids({ clubsOnly: true, campusClubIds: null })).toEqual([301, 302, 303]);
+  expect(ids({ clubsOnly: true, campusClubIds: null })).toEqual([301, 302, 303, 304]);
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).not.toContain("clubsOnly");
   expect(getEventQuickFilters({ clubsOnlyAvailable: true }).map(filter => filter.id).slice(0, 3)).toEqual(["date", "location", "clubsOnly"]);
   // Kept per school like the other quick filters.

@@ -68,6 +68,8 @@
     },
     "clearAllFilters": "Сбросить все фильтры",
     "seePastEvents": "Посмотреть прошедшие события",
+    "moreOnCampus": "Ещё {{number}} на кампусе",
+    "showFewer": "Показать меньше",
     "dateSections": {
       "today": "Сегодня",
       "tomorrow": "Завтра",

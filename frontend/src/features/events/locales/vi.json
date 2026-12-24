@@ -65,6 +65,8 @@
     },
     "clearAllFilters": "Xóa tất cả bộ lọc",
     "seePastEvents": "Xem sự kiện đã qua",
+    "moreOnCampus": "Thêm {{number}} ở trường",
+    "showFewer": "Thu gọn",
     "dateSections": {
       "today": "Hôm nay",
       "tomorrow": "Ngày mai",
