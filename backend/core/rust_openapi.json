@@ -13949,6 +13949,32 @@
           }
         }
       },
+      "NonClubHosts": {
+        "type": "object",
+        "description": "A school's hosts that are not student clubs, by club id.",
+        "required": [
+          "campus",
+          "student_gov"
+        ],
+        "properties": {
+          "campus": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Those the campus runs: its offices, varsity athletics and the like."
+          },
+          "student_gov": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Its student unions, graduate and college ones included."
+          }
+        }
+      },
       "NotificationDetails": {
         "type": "object",
         "description": "What a notification's words need; each kind fills only its own.",
@@ -17526,6 +17552,17 @@
             "items": {
               "type": "string"
             }
+          },
+          "non_club_hosts": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NonClubHosts",
+                "description": "Its hosts that are not student clubs, once its campus events are open to\neveryone (`schools.campus_events_open`); left out until then, when only\nthe accounts trying them out are told (`/clubs/campus`)."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },

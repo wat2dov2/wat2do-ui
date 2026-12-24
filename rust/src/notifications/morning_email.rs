@@ -21,6 +21,7 @@ use super::email_images::email_image;
 use super::inbox::{Notice, NotificationDetails, NotificationKind};
 use super::rendering::{self, CardMedia, Event, EventCard, PositionCard};
 use super::{Addressing, LinkSettings, Outcome, Recipient, Stats, load_recipients, preferences};
+use crate::api::events::store::campus_event_kept_out;
 use crate::constants::{NOTIFICATION_STATUS_SENT, NOTIFICATION_TYPE_MORNING_EMAIL};
 use crate::controlbox::{EMAIL_DELIVERY, MORNING_EMAIL};
 use crate::email::{EmailMessage, InlineImage, layout};
@@ -171,19 +172,21 @@ type EventRow = (
 );
 
 /// Uncancelled events added in the window that still have an occurrence ahead,
-/// newest first, each carrying its earliest upcoming occurrence.
+/// the campus's own left out ([`campus_event_kept_out`]), newest first, each carrying its earliest upcoming occurrence.
 async fn load_new_events(
     pool: &PgPool,
     school_id: i32,
     window_start: DateTime<Utc>,
     now: DateTime<Utc>,
 ) -> Result<Vec<NewItem<Event>>> {
-    let rows: Vec<EventRow> = sqlx::query_as(
+    let rows: Vec<EventRow> = sqlx::query_as(concat!(
         "SELECT e.id, e.title, e.location, e.source_url, e.source_image_url, e.club, c.logo_url \
          FROM public.events e LEFT JOIN public.clubs c ON c.id = e.club_id \
          WHERE e.school_id = $1 AND NOT e.cancelled AND e.added_at > $2 AND e.added_at <= $3 \
-         ORDER BY e.added_at DESC, e.id",
-    )
+         AND NOT ",
+        campus_event_kept_out!("e"),
+        " ORDER BY e.added_at DESC, e.id"
+    ))
     .bind(school_id)
     .bind(window_start)
     .bind(now)
@@ -858,5 +861,63 @@ mod tests {
             (None, None)
         );
         assert_eq!(media.club_name.as_deref(), Some("Esports"));
+    }
+}
+
+/// These run in CI's "Rust database tests" job (`crate::api::test_database`).
+#[cfg(test)]
+mod database_tests {
+    use super::*;
+    use crate::api::test_database::database;
+
+    #[tokio::test]
+    async fn once_campus_events_are_open_the_email_keeps_to_the_clubs_and_the_unions() {
+        let Some(db) = database() else { return };
+        let slug = format!("morning-{}", &Uuid::new_v4().simple().to_string()[..12]);
+        let school: i32 = sqlx::query_scalar(
+            "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
+                 url_with_semester_dates) \
+             VALUES ($1, $1, 'America/Toronto', '#000000', '#ffffff', 'https://example.com') \
+             RETURNING id",
+        )
+        .bind(&slug)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        for kind in ["student_club", "student_gov", "campus"] {
+            sqlx::query(
+                "WITH host AS (INSERT INTO public.clubs (club_name, school_id, status, organizer_kind) \
+                     VALUES ($1 || $2, $2, 'approved', $1) RETURNING id), \
+                 event AS (INSERT INTO public.events (title, location, club, club_id, school_id) \
+                     SELECT $1, 'SLC', $1, id, $2 FROM host RETURNING id) \
+                 INSERT INTO public.event_dates (event_id, dtstart_utc) \
+                 SELECT id, now() + interval '2 days' FROM event",
+            )
+            .bind(kind)
+            .bind(school)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+        for (open, listed) in [
+            (false, vec!["campus", "student_club", "student_gov"]),
+            (true, vec!["student_club", "student_gov"]),
+        ] {
+            sqlx::query("UPDATE public.schools SET campus_events_open = $2 WHERE id = $1")
+                .bind(school)
+                .bind(open)
+                .execute(&db)
+                .await
+                .unwrap();
+            let now = Utc::now() + Duration::minutes(1);
+            let mut clubs: Vec<String> = load_new_events(&db, school, now - Duration::days(1), now)
+                .await
+                .unwrap()
+                .into_iter()
+                .filter_map(|event| event.club_name)
+                .collect();
+            clubs.sort();
+            assert_eq!(clubs, listed, "open: {open}");
+        }
     }
 }

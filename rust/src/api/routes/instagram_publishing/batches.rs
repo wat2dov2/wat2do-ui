@@ -22,7 +22,7 @@ use super::captions::{CaptionEvent, CaptionSchool, build_caption};
 use super::credentials::load_account_credentials;
 use crate::api::errors::ApiError;
 use crate::api::events::model::{Event, Occurrence};
-use crate::api::events::store;
+use crate::api::events::store::{self, campus_event_kept_out};
 use crate::api::json;
 use crate::api::messages::{
     INSTAGRAM_PUBLISH_BATCH_NOT_EDITABLE, INSTAGRAM_PUBLISH_BATCH_NOT_FOUND,
@@ -423,7 +423,8 @@ async fn recent_event_ids(db: &PgPool, row: &BatchRow) -> Result<HashSet<i64>, A
 /// The school's active events (of the batch kind) added in
 /// [`window_start`, `window_end`). A draft's window starts where the last
 /// posted carousel's ended, so the outro lists every event added since then,
-/// however many daily drafts went unposted (Tony, 2026-12-04).
+/// however many daily drafts went unposted (Tony, 2026-12-04), except the
+/// campus's own ([`campus_event_kept_out`]).
 pub(crate) async fn recent_event_ids_at(
     db: &PgPool,
     school_id: i64,
@@ -432,10 +433,12 @@ pub(crate) async fn recent_event_ids_at(
     window_end: DateTime<Utc>,
 ) -> Result<HashSet<i64>, ApiError> {
     let ids: Vec<i64> = read_with_retry(|| {
-        sqlx::query_scalar(
-            "SELECT id::int8 FROM public.events WHERE school_id = $1 AND cancelled = false \
-             AND added_at >= $2 AND added_at < $3 AND (NOT $4 OR employers_on_campus = true)",
-        )
+        sqlx::query_scalar(concat!(
+            "SELECT e.id::int8 FROM public.events e WHERE e.school_id = $1 AND NOT e.cancelled \
+             AND e.added_at >= $2 AND e.added_at < $3 AND (NOT $4 OR e.employers_on_campus = true) \
+             AND NOT ",
+            campus_event_kept_out!("e")
+        ))
         .bind(school_id as i32)
         .bind(window_start)
         .bind(window_end)
