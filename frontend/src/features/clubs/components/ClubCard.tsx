@@ -32,6 +32,7 @@ export const CLUB_CARD_CLASSES = {
   // Room for a two-line name and its handle (2 x 22px + 4px + 20px), so short names keep the card's height.
   name: "flex min-h-[4.25rem] min-w-0 flex-col gap-1",
   title: "line-clamp-2 text-base leading-snug font-medium tracking-[-0.01em] text-balance",
+  handleRow: "flex items-center gap-1.5",
   handle: "truncate text-sm text-muted-foreground",
   // One line on every card: the category shortens before the counts, so a row never grows when
   // one club's counts run long and the loading grid can hold every card's exact height.
@@ -44,7 +45,7 @@ const CARD_ACTION_SELECTOR = "[data-club-card-action]";
 interface ClubCardProps {
   club: Club;
   isSaved?: boolean;
-  /** Why it is not a student club (`nonClubKind`): the icon its events' badges have follows its name. */
+  /** Why it is not a student club (`nonClubKind`): the icon its events' badges have stands under its name, where a long name never hides it. */
   nonClub?: NonClubKind | null;
   onClubClick?: (club: Club) => void;
   onCategoryClick?: (category: string) => void;
@@ -142,17 +143,21 @@ function ClubCardComponent({
               {club.club_name}
             </NextLink>
           ) : club.club_name}
-          {nonClub ? (
-            <span data-club-card-action className="ml-1.5 inline-block align-[-0.25em]">
-              <NonClubHostIcon kind={nonClub} badgeFocused={false} />
-            </span>
-          ) : null}
           {club.verified ? <>{" "}<ClubVerifiedCheck clubName={club.club_name} size="title" /></> : null}
         </h3>
-        {showHandle ? (
-          <p data-slot="club-card-handle" className={CLUB_CARD_CLASSES.handle}>
-            {socialHandle}
-          </p>
+        {nonClub || showHandle ? (
+          <div className={CLUB_CARD_CLASSES.handleRow}>
+            {nonClub ? (
+              <span data-club-card-action>
+                <NonClubHostIcon kind={nonClub} badgeFocused={false} />
+              </span>
+            ) : null}
+            {showHandle ? (
+              <p data-slot="club-card-handle" className={CLUB_CARD_CLASSES.handle}>
+                {socialHandle}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
