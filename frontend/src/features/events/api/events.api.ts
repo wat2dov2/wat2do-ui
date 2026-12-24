@@ -9,7 +9,7 @@ import { getDefaultEventCategory } from "@/shared/data/eventCategories";
 import { isWithinNewWindow } from "@/shared/utils/date";
 import { eventHostClubIds } from "@/shared/utils/event";
 import type {
-  ApiCampusCalendar,
+  ApiCampusEventsResponse,
   ApiEventAttendeesResponse,
   ApiEventFeedResponse,
   ApiLatestAddedItem,
@@ -30,7 +30,6 @@ import { getSessionEmail } from "@/features/auth/api/auth.api";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { collectPaginatedPages } from "@/shared/lib/pagination";
-import { campusCalendarEvent } from "@/features/events/lib/campusCalendar";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
 import { controlBox } from "@/shared/config/controlBox";
 import { resolveSchool } from "@/shared/constants/schools";
@@ -304,15 +303,15 @@ function latestAddedFrom(event: Event): NonNullable<LatestAddedEvent> {
 }
 
 /**
- * The events still to come on `school`'s department calendars. The API tells only the accounts
- * trying campus events out (`/users/me` `campus_events`), so only they ask.
+ * `school`'s campus events still to come that are not open to everyone yet. The API tells only the
+ * accounts trying them out (`/users/me` `campus_events`), so only they ask.
  */
-export function campusCalendarQueryOptions(school: string, userId: string) {
+export function previewEventsQueryOptions(school: string, userId: string) {
   return queryOptions({
-    queryKey: queryKeys.events.campusCalendar(school, userId),
+    queryKey: queryKeys.events.preview(school, userId),
     queryFn: async (): Promise<Event[]> => {
-      const { events } = await api.get<ApiCampusCalendar>(`/events/campus?school=${encodeURIComponent(school)}`);
-      return events.map(event => campusCalendarEvent(event, school));
+      const { events } = await api.get<ApiCampusEventsResponse>(`/events/campus?school=${encodeURIComponent(school)}`);
+      return events.map(event => ({ ...event, preview: true }));
     },
   });
 }

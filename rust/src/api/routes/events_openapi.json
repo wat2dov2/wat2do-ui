@@ -205,6 +205,51 @@
         }
       }
     },
+    "/events/campus": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "List Campus Events",
+        "description": "The school's campus events still to come that are not open to everyone yet, soonest first, for the accounts trying campus events out; 404 for every other account.",
+        "operationId": "list_campus_events_events_campus_get",
+        "parameters": [
+          {
+            "name": "school",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "School"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusEventsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/events/stats": {
       "get": {
         "tags": [
@@ -1392,6 +1437,22 @@
       ],
       "title": "CalendarTokenResponse",
       "description": "Returned by GET /calendar/token and POST /calendar/token/regenerate."
+    },
+    "CampusEventsResponse": {
+      "properties": {
+        "events": {
+          "items": {
+            "$ref": "#/components/schemas/EventPublicResponse"
+          },
+          "type": "array",
+          "title": "Events"
+        }
+      },
+      "type": "object",
+      "required": [
+        "events"
+      ],
+      "title": "CampusEventsResponse"
     },
     "ClubCohostResponse": {
       "properties": {

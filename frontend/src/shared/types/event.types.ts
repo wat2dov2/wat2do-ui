@@ -34,10 +34,10 @@ interface EventViewOnlyFields {
   club_ig?: ApiEventSummaryResponse["club_ig"];
   club_discord?: ApiEventSummaryResponse["club_discord"];
   /**
-   * From a department's own calendar (`GET /events/campus`), which only the accounts trying campus events
-   * out can read. No saved event stands behind it, so its id is negative and nothing keyed by an event's id works.
+   * A campus event not open to everyone yet (`GET /events/campus`), which only the accounts trying campus
+   * events out can read: it has no page to link, share or load, and no reminder can be kept for it.
    */
-  campus_calendar?: true;
+  preview?: true;
 }
 
 export type Event = EventApiShape & EventViewOnlyFields;

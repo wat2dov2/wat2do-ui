@@ -114,7 +114,7 @@ export function EventCardImage({
           videoSrc={variant === "detail" ? event.source_video_url : undefined}
           imageAlt={event.title}
           imageLoading={eagerImage ? "eager" : "lazy"}
-          imageFallback={event.campus_calendar ? (
+          imageFallback={nonClub === "campus" ? (
             <CampusEventCover title={event.title} category={event.category} />
           ) : (
             <div data-slot="event-poster-fallback" className="flex size-full flex-col items-center justify-center gap-3 px-8 py-10 text-center">

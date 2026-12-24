@@ -237,6 +237,10 @@ pub fn hydrate(
 ) -> Result<Event, ApiError> {
     let id = row.id;
     let is_directory_event = row.ingestion_source.as_deref() == Some("directory");
+    // A campus calendar's event names its organization, never where it was found (Tony, 2026-12-23).
+    let source_url = row
+        .source_url
+        .filter(|_| row.ingestion_source.as_deref() != Some("campus_calendar"));
     let mut club_logo_url = row.club_logo_url;
     if needs_directory_logo(is_directory_event, row.club_id, club_logo_url.as_deref()) {
         club_logo_url = directory_logo;
@@ -261,7 +265,7 @@ pub fn hydrate(
         source_image_url: row.source_image_url,
         source_video_url: row.source_video_url,
         title_svg: row.title_svg,
-        source_url: row.source_url,
+        source_url,
         category: row.category,
         club: row.club,
         club_logo_url,

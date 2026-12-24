@@ -114,9 +114,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         .routes(routes!(routes::calendar::regenerate_calendar_token))
         .routes(routes!(routes::calendar::get_calendar_feed))
         .routes(routes!(routes::events::list_admin_events))
-        .routes(routes!(
-            routes::campus_calendar::list_campus_calendar_events
-        ))
+        .routes(routes!(routes::campus_calendar::list_campus_events))
         .routes(routes!(routes::events::get_event_stats))
         .routes(routes!(
             routes::events::list_events,

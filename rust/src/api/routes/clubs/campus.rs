@@ -42,17 +42,17 @@ pub struct CampusClubs {
     pub club_ids: Vec<i64>,
     /// Its student unions, graduate and college ones included.
     pub student_gov_ids: Vec<i64>,
-    /// The hosts of its department calendars that no public page or list has
-    /// yet (`preview`), each with how many of those calendars' events it runs;
-    /// `club_ids` has them too.
+    /// The offices no public page or list has yet (`preview`), each with how
+    /// many events it runs that are not open to everyone yet; `club_ids` has
+    /// them too.
     pub preview_clubs: Vec<ClubResponse>,
 }
 
 /// The `preview` hosts of `school` (a slug).
 async fn preview_clubs(db: &sqlx::PgPool, school: &str) -> Result<Vec<ClubResponse>, ApiError> {
     let sql = format!(
-        "SELECT {}, (SELECT count(*) FROM public.campus_calendar_events e \
-                     WHERE e.club_id = c.id) AS calendar_event_count \
+        "SELECT {}, (SELECT count(*) FROM public.all_events e \
+                     WHERE e.preview AND e.club_id = c.id) AS preview_event_count \
          FROM public.clubs c {CLUB_JOINS} \
          WHERE s.slug = $1 AND c.status = 'preview' ORDER BY c.id",
         club_columns(Computed {
@@ -65,7 +65,7 @@ async fn preview_clubs(db: &sqlx::PgPool, school: &str) -> Result<Vec<ClubRespon
         .iter()
         .map(|row| {
             Ok(ClubResponse {
-                event_count: row.try_get("calendar_event_count")?,
+                event_count: row.try_get("preview_event_count")?,
                 ..ClubResponse::from_row(row)?
             })
         })

@@ -573,9 +573,9 @@
         "tags": [
           "events"
         ],
-        "summary": "List Campus Calendar Events",
-        "description": "The events still to come on the school's department calendars, for the accounts trying campus events out; 404 for every other account.",
-        "operationId": "list_campus_calendar_events_events_campus_get",
+        "summary": "List Campus Events",
+        "description": "The school's campus events still to come that are not open to everyone yet, soonest first, for the accounts trying campus events out; 404 for every other account.",
+        "operationId": "list_campus_events_events_campus_get",
         "parameters": [
           {
             "name": "school",
@@ -583,8 +583,9 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 255,
-              "minLength": 1
+              "title": "School"
             }
           }
         ],
@@ -594,7 +595,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CampusCalendar"
+                  "$ref": "#/components/schemas/CampusEventsResponse"
                 }
               }
             }
@@ -9225,112 +9226,6 @@
         "title": "CalendarTokenResponse",
         "description": "Returned by GET /calendar/token and POST /calendar/token/regenerate."
       },
-      "CampusCalendar": {
-        "type": "object",
-        "description": "A school's department calendar events still to come.",
-        "required": [
-          "events"
-        ],
-        "properties": {
-          "events": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CampusCalendarEvent"
-            }
-          }
-        }
-      },
-      "CampusCalendarDate": {
-        "type": "object",
-        "description": "One date of a department calendar's event.",
-        "required": [
-          "dtstart_utc",
-          "dtend_utc"
-        ],
-        "properties": {
-          "dtstart_utc": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "dtend_utc": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          }
-        }
-      },
-      "CampusCalendarEvent": {
-        "type": "object",
-        "description": "An event of a department's calendar. Where it was found is never told.",
-        "required": [
-          "id",
-          "title",
-          "club_id",
-          "host",
-          "club_logo_url",
-          "description",
-          "location",
-          "category",
-          "occurrences",
-          "image_url",
-          "added_at"
-        ],
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Its own numbering: not the id of an event `/events/{event_id}` serves."
-          },
-          "title": {
-            "type": "string"
-          },
-          "club_id": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The organization that runs it. Whether the event is a club's or the\ncampus's is its organization's to say (`/clubs/campus`), as for every\nother event."
-          },
-          "host": {
-            "type": "string"
-          },
-          "club_logo_url": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "location": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "occurrences": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CampusCalendarDate"
-            }
-          },
-          "image_url": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Its poster in our own storage; null when its page has no picture of it."
-          },
-          "added_at": {
-            "type": "string",
-            "format": "date-time"
-          }
-        }
-      },
       "CampusClubs": {
         "type": "object",
         "description": "A school's hosts that are not student clubs, by club id.",
@@ -9361,7 +9256,7 @@
             "items": {
               "$ref": "#/components/schemas/ClubResponse"
             },
-            "description": "The hosts of its department calendars that no public page or list has\nyet (`preview`), each with how many of those calendars' events it runs;\n`club_ids` has them too."
+            "description": "The offices no public page or list has yet (`preview`), each with how\nmany events it runs that are not open to everyone yet; `club_ids` has\nthem too."
           }
         }
       },
@@ -9431,6 +9326,22 @@
             }
           }
         }
+      },
+      "CampusEventsResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventPublicResponse"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "title": "CampusEventsResponse"
       },
       "CampusSeasonWindow": {
         "type": "object",

@@ -809,7 +809,7 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
             .unwrap();
     }
 
-    // An office of a department calendar that only the preview has, with an event on that calendar.
+    // An office that only the preview has, with an event not open to everyone yet.
     let (office, school) = club(&db, "Sustainability Office").await;
     sqlx::query(
         "UPDATE public.clubs SET organizer_kind = 'campus', status = 'preview' WHERE id = $1",
@@ -818,7 +818,7 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
     .execute(&db)
     .await
     .unwrap();
-    calendar_event(&db, school, office, "Free Store", 7).await;
+    preview_event(&db, school, office, "Free Store", 7).await;
 
     // The listed account learns the campus's clubs and the unions, and is told it previews them.
     let (status, campus) = get(
@@ -921,29 +921,36 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
     );
 }
 
-/// An event of `host` on a department calendar of `school`, `days` from now.
-async fn calendar_event(db: &PgPool, school: i32, host: i32, title: &str, days: i32) {
-    sqlx::query(
-        "INSERT INTO public.campus_calendar_events \
-             (school_id, club_id, source_url, title, host, location, category, occurrences, \
-              image_url, image_source_url) \
-         VALUES ($1, $2, $3, $4, 'The office as its calendar names it', 'Atrium', \
-             'Games & Recreation', jsonb_build_array(jsonb_build_object( \
-                 'dtstart_utc', now() + make_interval(days => $5), 'dtend_utc', NULL)), \
-             'https://media.example.com/poster.jpg', 'https://office.example.com/poster.jpg')",
+/// A campus event of `host`, `days` from now, that is not open to everyone yet.
+async fn preview_event(db: &PgPool, school: i32, host: i32, title: &str, days: i32) -> i32 {
+    let event: i32 = sqlx::query_scalar(
+        "INSERT INTO public.all_events \
+             (school_id, club_id, club, title, location, category, source_url, source_image_url, \
+              ingestion_source, preview) \
+         VALUES ($1, $2, 'Residence Life', $3, 'Atrium', 'Games & Recreation', $4, \
+             'https://media.example.com/poster.jpg', 'campus_calendar', true) RETURNING id",
     )
     .bind(school)
     .bind(host)
-    .bind(format!("https://office.example.com/{}", Uuid::new_v4()))
     .bind(title)
+    .bind(format!("https://office.example.com/{}", Uuid::new_v4()))
+    .fetch_one(db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO public.event_dates (event_id, dtstart_utc, tz) \
+         VALUES ($1, now() + make_interval(days => $2), 'America/Toronto')",
+    )
+    .bind(event)
     .bind(days)
     .execute(db)
     .await
     .unwrap();
+    event
 }
 
 #[tokio::test]
-async fn department_calendar_events_reach_only_listed_accounts() {
+async fn preview_events_reach_only_listed_accounts() {
     let Some(db) = database() else { return };
     let (listed, _, listed_token) = user(&db, "user").await;
     let (_, _, admin_token) = user(&db, "admin").await;
@@ -955,8 +962,8 @@ async fn department_calendar_events_reach_only_listed_accounts() {
     let state = AppState::new(settings, db.clone(), None).unwrap();
     let title = format!("Speed friending {}", Uuid::new_v4());
     let (residence, school) = club(&db, "Residence Life").await;
-    calendar_event(&db, school, residence, &title, 7).await;
-    calendar_event(&db, school, residence, &format!("Past {title}"), -7).await;
+    let event = preview_event(&db, school, residence, &title, 7).await;
+    preview_event(&db, school, residence, &format!("Past {title}"), -7).await;
 
     // The listed account gets the one still to come, host named and with its poster, its source left out.
     let (status, campus) = get(
@@ -973,13 +980,14 @@ async fn department_calendar_events_reach_only_listed_accounts() {
         .filter(|event| event["title"].as_str().unwrap().ends_with(&title))
         .collect();
     assert_eq!(mine.len(), 1, "{campus}");
-    let host = mine[0]["host"].as_str().unwrap();
-    assert!(host.starts_with("Residence Life"), "{campus}");
+    assert_eq!(mine[0]["id"], event);
     assert_eq!(mine[0]["club_id"], residence);
-    assert_eq!(mine[0]["image_url"], "https://media.example.com/poster.jpg");
-    for hidden in ["source_url", "image_source_url"] {
-        assert!(mine[0].get(hidden).is_none(), "{campus}");
-    }
+    assert_eq!(
+        mine[0]["source_image_url"],
+        "https://media.example.com/poster.jpg"
+    );
+    assert_eq!(mine[0]["source_url"], json!(null), "{campus}");
+    assert_eq!(mine[0]["announced_at"], json!(null), "{campus}");
     assert_eq!(mine[0]["occurrences"].as_array().unwrap().len(), 1);
 
     // Any other account, an admin included, is answered as if the route did not exist.
@@ -994,20 +1002,98 @@ async fn department_calendar_events_reach_only_listed_accounts() {
     let (status, _) = get(&state, "/events/campus?school=uwaterloo", None).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 
-    // The feed never has it, not even for the listed account.
+    // No list, page or count has it, not even for the listed account.
     let search = title.replace(' ', "%20");
+    let feeds = [
+        format!("/events/?school=uwaterloo&include_past=true&search={search}"),
+        format!("/events/?include_past=true&search={search}"),
+        format!("/events/?school=uwaterloo&club_id={residence}"),
+    ];
     for token in [
         None,
         Some(listed_token.as_str()),
         Some(admin_token.as_str()),
     ] {
-        let (status, feed) = get(
-            &state,
-            &format!("/events/?school=uwaterloo&include_past=true&search={search}"),
-            token,
-        )
-        .await;
-        assert_eq!(status, StatusCode::OK, "{feed}");
-        assert_eq!(feed["items"], json!([]), "{feed}");
+        for path in &feeds {
+            let (status, feed) = get(&state, path, token).await;
+            assert_eq!(status, StatusCode::OK, "{path} {feed}");
+            assert!(!feed.to_string().contains(&title), "{path} {feed}");
+        }
+        let (status, page) = get(&state, &format!("/events/{event}"), token).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{page}");
     }
+    let (status, page) = get(
+        &state,
+        &format!("/events/admin?search={search}"),
+        Some(&admin_token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["items"], json!([]), "{page}");
+    let (status, counts) = get(
+        &state,
+        &format!("/clubs/{residence}/counts"),
+        Some(&admin_token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{counts}");
+    assert_eq!(counts["upcoming_events"], 0, "{counts}");
+
+    // Open to everyone, it is an event like any other, and still never says where it was found.
+    sqlx::query("UPDATE public.all_events SET preview = false WHERE id = $1")
+        .bind(event)
+        .execute(&db)
+        .await
+        .unwrap();
+    let (status, page) = get(&state, &format!("/events/{event}"), None).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert_eq!(page["title"], title);
+    assert_eq!(page["source_url"], json!(null), "{page}");
+}
+
+/// Everything that names `events` reads the view, so its columns must stay the
+/// table's: a column added to one alone would be missing from every read.
+#[tokio::test]
+async fn the_events_view_has_every_column_but_preview() {
+    let Some(db) = database() else { return };
+    let missing: Vec<String> = sqlx::query_scalar(
+        "SELECT column_name::text FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = 'all_events' \
+         EXCEPT SELECT column_name::text FROM information_schema.columns \
+         WHERE table_schema = 'public' AND table_name = 'events'",
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(missing, ["preview"]);
+}
+
+/// The ingestion agent reads untrusted posts, so it is not told of a preview
+/// event, and cannot change one.
+#[tokio::test]
+async fn the_ingestion_agent_cannot_meet_a_preview_event() {
+    let Some(db) = database() else { return };
+    let (host, school) = club(&db, "Sustainability Office").await;
+    let event = preview_event(&db, school, host, "Free Store", 7).await;
+    let mut agent = db.begin().await.unwrap();
+    sqlx::query("SET LOCAL ROLE wat2do_ingest_agent")
+        .execute(&mut *agent)
+        .await
+        .unwrap();
+    let seen: i64 = sqlx::query_scalar("SELECT count(*) FROM public.events WHERE id = $1")
+        .bind(event)
+        .fetch_one(&mut *agent)
+        .await
+        .unwrap();
+    assert_eq!(seen, 0);
+    let changed = sqlx::query("UPDATE public.events SET title = 'Changed' WHERE id = $1")
+        .bind(event)
+        .execute(&mut *agent)
+        .await
+        .unwrap();
+    assert_eq!(changed.rows_affected(), 0);
+    let refused = sqlx::query("SELECT 1 FROM public.all_events LIMIT 1")
+        .execute(&mut *agent)
+        .await;
+    assert!(refused.is_err());
 }

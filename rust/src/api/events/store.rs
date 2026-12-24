@@ -458,9 +458,7 @@ const HYDRATE_CTES: &str = concat!(
     "events_json AS (SELECT COALESCE(json_agg(",
 );
 
-const HYDRATE_FROM: &str = concat!(
-    " ORDER BY page.ord), '[]') AS events FROM page ",
-    "JOIN public.events e ON e.id = page.id ",
+const HYDRATE_JOINS: &str = concat!(
     "JOIN public.schools s ON s.id = e.school_id ",
     "LEFT JOIN public.clubs c ON c.id = e.club_id ",
     "LEFT JOIN featured f ON f.event_id = e.id ",
@@ -470,7 +468,14 @@ const HYDRATE_FROM: &str = concat!(
 /// `WITH {page_ctes}, <hydration>`: the full CTE list for a statement whose
 /// `page_ctes` define `page(id, ord)`.
 pub fn with_hydration(page_ctes: &str) -> String {
-    format!("WITH {page_ctes}, {HYDRATE_CTES}{EVENT_OBJECT}{HYDRATE_FROM}")
+    hydration_of("public.events", page_ctes)
+}
+
+fn hydration_of(table: &str, page_ctes: &str) -> String {
+    format!(
+        "WITH {page_ctes}, {HYDRATE_CTES}{EVENT_OBJECT} ORDER BY page.ord), '[]') AS events \
+         FROM page JOIN {table} e ON e.id = page.id {HYDRATE_JOINS}"
+    )
 }
 
 #[derive(Debug, Deserialize)]
@@ -645,6 +650,28 @@ pub async fn events_by_ids(db: &PgPool, ids: &[i64]) -> Result<HashMap<i64, Even
         }
     }
     Ok(found)
+}
+
+/// The campus events of a school that are not open to everyone yet
+/// (`all_events.preview`) and have not ended, soonest first. Every other read
+/// goes through the `events` view, which leaves them out.
+pub async fn preview_events(db: &PgPool, school_id: i64) -> Result<Vec<Event>, ApiError> {
+    let sql = format!(
+        "{} SELECT events FROM events_json",
+        hydration_of(
+            "public.all_events",
+            &format!(
+                "page AS (SELECT e.id::int8 AS id, \
+                     row_number() OVER (ORDER BY min(d.dtstart_utc), e.id) AS ord \
+                 FROM public.all_events e JOIN public.event_dates d ON d.event_id = e.id \
+                 WHERE e.preview AND e.school_id = $1 AND NOT e.cancelled AND {} GROUP BY e.id)",
+                still_on_at("now()")
+            ),
+        )
+    );
+    let events: serde_json::Value =
+        read_with_retry(|| sqlx::query_scalar(&sql).bind(school_id).fetch_one(db)).await?;
+    hydrate_json(db, events).await
 }
 
 /// `event_service.get_event`: one hydrated event, or `None`.
