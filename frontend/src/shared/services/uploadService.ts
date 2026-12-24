@@ -14,10 +14,19 @@ interface UploadErrorResponse {
   detail?: string;
 }
 
+/** Told how much of the file has been sent, from 0 to 1; 1 once all of it has. */
+export type UploadProgress = (sent: number) => void;
+
+interface UploadRequest {
+  method: "POST";
+  headers: Record<string, string>;
+  body: FormData;
+}
+
 function createUploadRequest(
   file: File,
   authentication: "session" | "none",
-): RequestInit {
+): UploadRequest {
   const form = new FormData();
   form.append("file", file);
 
@@ -36,6 +45,27 @@ function createUploadRequest(
   };
 }
 
+/** `fetch` for an upload that also says how much of it has been sent, which fetch cannot. */
+function fetchWithProgress(
+  url: string,
+  { method, headers, body }: UploadRequest,
+  onProgress: UploadProgress,
+): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(method, url);
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
+    request.upload.onprogress = ({ lengthComputable, loaded, total }) => {
+      if (lengthComputable && loaded < total) onProgress(loaded / total);
+    };
+    request.upload.onload = () => onProgress(1);
+    request.onload = () => resolve(new Response(request.responseText, { status: request.status }));
+    // What fetch throws when the server cannot be reached.
+    request.onerror = () => reject(new TypeError("Failed to fetch"));
+    request.send(body);
+  });
+}
+
 async function getUploadErrorMessage(
   response: Response,
   failureLabel: string,
@@ -52,14 +82,19 @@ async function requestFileUpload<T>(
   file: File,
   failureLabel: string,
   authentication: "session" | "none" = "session",
+  onProgress?: UploadProgress,
 ): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
-  let response = await fetch(url, createUploadRequest(file, authentication));
+  const send = () => {
+    const request = createUploadRequest(file, authentication);
+    return onProgress ? fetchWithProgress(url, request, onProgress) : fetch(url, request);
+  };
+  let response = await send();
 
   if (response.status === 401 && authentication === "session") {
     const refreshOutcome = await refreshAccessToken();
     if (refreshOutcome === "refreshed") {
-      response = await fetch(url, createUploadRequest(file, authentication));
+      response = await send();
       if (response.status === 401) {
         throw new Error(`${failureLabel} failed: session expired`);
       }
@@ -98,15 +133,30 @@ export async function uploadClaimProof(file: File): Promise<string> {
   return uploadFile("/uploads/claim-proof", file);
 }
 
-export async function parseEventImage(file: File, school: string): Promise<EventFormData> {
+export async function parseEventImage(
+  file: File,
+  school: string,
+  onProgress?: UploadProgress,
+): Promise<EventFormData> {
   return requestFileUpload<EventFormData>(
     "/ai/parse-event-image?school=" + encodeURIComponent(school),
     file,
     "AI parsing",
     "none",
+    onProgress,
   );
 }
 
-export async function parsePositionImage(file: File, school: string): Promise<ApiPositionImageResponse> {
-  return requestFileUpload<ApiPositionImageResponse>("/ai/parse-position-image?school=" + encodeURIComponent(school), file, "AI parsing", "none");
+export async function parsePositionImage(
+  file: File,
+  school: string,
+  onProgress?: UploadProgress,
+): Promise<ApiPositionImageResponse> {
+  return requestFileUpload<ApiPositionImageResponse>(
+    "/ai/parse-position-image?school=" + encodeURIComponent(school),
+    file,
+    "AI parsing",
+    "none",
+    onProgress,
+  );
 }

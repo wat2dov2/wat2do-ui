@@ -11,6 +11,8 @@ import { FormActions, FormLayout } from "@/shared/layout";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { SaveBar } from "@/shared/ui/save-bar";
 import { FieldGroup } from "@/shared/ui/field";
+import { ImageParseReport } from "@/shared/components/ImageParseReport";
+import type { ImageParse } from "@/shared/hooks/useImageParse";
 import { EventFormPreview } from "@/features/events/components/EventForm/EventForm/EventFormPreview";
 import { EventFormFields } from "@/features/events/components/EventForm/EventForm/EventFormFields";
 import { EventFormProvider } from "@/features/events/components/EventForm/EventForm/EventFormContext";
@@ -54,6 +56,8 @@ interface EventFormStepProps {
     | "isDirty"
     | "discard"
   >;
+  /** Reading the poster this form was filled from, or one pasted into it. */
+  imageParse: ImageParse;
   isDarkMode: boolean;
   /** Absent when the form is an always-present panel with nothing to dismiss. */
   onBack?: () => void;
@@ -79,6 +83,7 @@ export function EventFormStep({
   isSubmitting,
   onSubmit,
   eventForm,
+  imageParse,
   isDarkMode,
   onBack,
   showHeading = true,
@@ -211,6 +216,7 @@ export function EventFormStep({
 
           <FormLayout noValidate onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
             <FieldGroup>
+              <ImageParseReport imageParse={imageParse} />
               <EventFormFields />
               {showSubmit && !isEditMode ? (
                 <FormActions align="start">

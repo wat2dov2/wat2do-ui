@@ -8,9 +8,12 @@ import { parsePositionImage, submitPosition } from "@/features/positions/api/pos
 import { getCurrentSchool, resolveSchool } from "@/shared/constants/schools";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
-import { uploadEventImageUnsigned } from "@/shared/services/uploadService";
+import { uploadEventImageUnsigned, type UploadProgress } from "@/shared/services/uploadService";
 import { useImageFile } from "@/shared/hooks/useImageFile";
 import { useImageParse } from "@/shared/hooks/useImageParse";
+import { useQuickUi } from "@/shared/store/quickUi.store";
+import { positionPosterDetails } from "@/shared/utils/posterDetails";
+import { completeLink } from "@/shared/utils/url";
 import type { ApiPositionCreate } from "@/shared/generated";
 
 interface SubmissionState {
@@ -22,6 +25,8 @@ interface SubmissionState {
   published: boolean;
   /** The form opens once an image was read or the upload was skipped. */
   formOpen: boolean;
+  /** A submit read the source link, so what is wrong with it shows. */
+  linkTouched: boolean;
 }
 type Action = { type: "edit"; data: Partial<ApiPositionCreate> } | { type: "state"; value: Partial<Omit<SubmissionState, "data">> };
 function reducer(state: SubmissionState, action: Action): SubmissionState {
@@ -29,7 +34,9 @@ function reducer(state: SubmissionState, action: Action): SubmissionState {
 }
 
 export function usePositionSubmission() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // The form reads the source link itself, completing one without https, instead of the browser refusing it.
+  const readsLink = useQuickUi();
   const requireSignIn = useRequireSignIn();
   const schoolFilter = useEventsStore(state => state.schoolFilter);
   const school = resolveSchool(schoolFilter ?? getCurrentSchool());
@@ -39,7 +46,7 @@ export function usePositionSubmission() {
   const ownClubId = ownClub?.clubId ?? null;
   const [state, dispatch] = useReducer(reducer, {
     data: { club_id: ownClubId ?? 0, title: "", description: "", position_type: "general", requirements: [], source_url: "", is_paid: null },
-    busy: false, error: null, submitted: false, published: false, formOpen: false,
+    busy: false, error: null, submitted: false, published: false, formOpen: false, linkTouched: false,
   });
   const schoolClubs = useQuery({
     ...clubDirectoryQueryOptions(school),
@@ -59,11 +66,12 @@ export function usePositionSubmission() {
   const openForm = useCallback(() => dispatch({ type: "state", value: { formOpen: true } }), []);
   const image = useImageFile();
   const { resetImage } = image;
-  const parse = useCallback(async (file: File) => {
-    const { source_image_url: sourceImageUrl, ...details } = await parsePositionImage(file, school);
+  const parse = useCallback(async (file: File, onProgress?: UploadProgress) => {
+    const { source_image_url: sourceImageUrl, ...details } = await parsePositionImage(file, school, onProgress);
     edit(details);
     resetImage(sourceImageUrl ?? "");
-  }, [edit, resetImage, school]);
+    if (onProgress) return positionPosterDetails(details, i18n.language);
+  }, [edit, i18n.language, resetImage, school]);
   const parseCopy = useMemo(() => ({
     failedTitle: t("positions.imageParseFailed"),
     failedDescription: t("positions.imageParseFailedDescription"),
@@ -72,14 +80,22 @@ export function usePositionSubmission() {
   const imageParse = useImageParse({ active: !state.submitted, copy: parseCopy, parse, onSettled: openForm });
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    let data = state.data;
+    if (readsLink) {
+      const link = completeLink(data.source_url);
+      dispatch({ type: "state", value: { linkTouched: true } });
+      if (!link?.url) return;
+      data = { ...data, source_url: link.url };
+      edit({ source_url: link.url });
+    }
     // An unknown handle is already marked on its field, which the form brings into view.
-    if (state.busy || !clubs.some(club => club.id === state.data.club_id)) return;
+    if (state.busy || !clubs.some(club => club.id === data.club_id)) return;
     // Anyone can fill in a position; it is sent by a signed-in account.
     if (!(await requireSignIn())) return;
     dispatch({ type: "state", value: { busy: true, error: null } });
     try {
       const sourceImageUrl = image.imageFile ? await uploadEventImageUnsigned(image.imageFile) : image.imagePreview || null;
-      const submission = await submitPosition({ ...state.data, source_image_url: sourceImageUrl, requirements: state.data.requirements?.map(value => value.trim()).filter(Boolean) });
+      const submission = await submitPosition({ ...data, source_image_url: sourceImageUrl, requirements: data.requirements?.map(value => value.trim()).filter(Boolean) });
       const published = submission.status === "approved";
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: published ? queryKeys.positions.all : queryKeys.positionSubmissions.all }),
@@ -93,5 +109,5 @@ export function usePositionSubmission() {
       dispatch({ type: "state", value: { busy: false } });
     }
   };
-  return { ...state, school, clubs, isClubFixed: ownClubId != null, clubsFailed: schoolClubs.isError, retryClubs: schoolClubs.refetch, edit, image, imageParse, openForm, submit };
+  return { ...state, school, clubs, isClubFixed: ownClubId != null, clubsFailed: schoolClubs.isError, retryClubs: schoolClubs.refetch, edit, image, imageParse, openForm, readsLink, submit };
 }

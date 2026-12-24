@@ -9,6 +9,7 @@ import { cachedEvent, fetchEventById } from "@/features/events/api/events.api";
 import {
   TicketDeskStats,
   TicketDoorList,
+  useDeskWithDoorTaps,
   useEventTicketing,
   useTicketDesk,
   useTicketRefunds,
@@ -44,6 +45,7 @@ export function ClubPanelEventTicketsPage() {
   });
   const ticketing = useEventTicketing(eventId);
   const desk = useTicketDesk(eventId, Boolean(ticketing.data));
+  const deskData = useDeskWithDoorTaps(eventId, desk.data);
   const { refundRemaining } = useTicketRefunds(eventId);
 
   if (eventId > 0 && event.isPending) {
@@ -76,7 +78,6 @@ export function ClubPanelEventTicketsPage() {
     );
   }
 
-  const deskData = desk.data;
   if (!deskData) {
     return (
       <Stack gap={6}>

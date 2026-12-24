@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority"
+import { Check } from "lucide-react"
 
 import { cn } from "@/shared/lib/utils"
 import { Label } from "@/shared/ui/label"
@@ -203,6 +204,24 @@ function FieldError({
   )
 }
 
+/**
+ * What the form did with the value in the box above, ticked. The status box
+ * stays while it is empty (taking no room), so a screen reader hears the words
+ * when they arrive.
+ */
+function FieldNote({ id, children }: { id?: string; children: string }) {
+  return (
+    <div role="status" className="contents">
+      {children ? (
+        <p id={id} data-slot="field-note" className="flex items-center gap-1.5 text-xs text-foreground">
+          <Check aria-hidden className="size-3.5 shrink-0 text-success" />
+          {children}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export {
   Field,
   FieldLabel,
@@ -210,6 +229,7 @@ export {
   FieldError,
   FieldGroup,
   FieldLegend,
+  FieldNote,
   FieldSeparator,
   FieldSet,
 }

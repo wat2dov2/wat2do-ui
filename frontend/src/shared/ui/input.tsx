@@ -14,8 +14,14 @@ const PICKER_TYPES = new Set(["date", "time", "datetime-local", "month", "week"]
 
 type InputProps = Omit<React.ComponentProps<"input">, "size"> & {
   size?: "default" | "lg" | "compact"
-  format?: "integer"
+  /** "link" is a web address the form reads itself: the browser never refuses one, not even an empty required one. */
+  format?: "integer" | "link"
 }
+
+/** The phone keyboard for a web address, with no capital or corrected first word. */
+const LINK_INPUT_PROPS = {
+  type: "text", inputMode: "url", autoCapitalize: "none", autoCorrect: "off", spellCheck: false, required: false,
+} as const
 
 function Input({ className, type, size = "default", format, onChange, ...props }: InputProps) {
   const lastValidValue = React.useRef(String(props.value ?? props.defaultValue ?? ""))
@@ -43,6 +49,7 @@ function Input({ className, type, size = "default", format, onChange, ...props }
         lastValidValue.current = value
         onChange?.(event)
       }}
+      {...(format === "link" ? { ...LINK_INPUT_PROPS, "aria-required": props.required } : null)}
     />
   )
 }
