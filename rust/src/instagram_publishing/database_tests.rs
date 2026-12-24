@@ -180,6 +180,84 @@ fn jpeg() -> Vec<u8> {
 }
 
 #[tokio::test]
+async fn once_campus_events_are_open_carousels_keep_to_the_clubs_and_the_unions() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    let mut hosts = Vec::new();
+    for kind in ["student_club", "student_gov", "campus"] {
+        let host: i32 = sqlx::query_scalar(
+            "INSERT INTO public.clubs (club_name, school_id, status, organizer_kind) \
+             VALUES ($1 || $2, $2, 'approved', $1) RETURNING id",
+        )
+        .bind(kind)
+        .bind(school)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        hosts.push(host);
+    }
+    let [club, union, campus] = hosts[..] else {
+        unreachable!()
+    };
+    let mut events = Vec::new();
+    // The last is one a club runs with the campus: the club's.
+    for (title, host, cohosts) in [
+        ("Board games", club, vec![]),
+        ("Union fair", union, vec![]),
+        ("Basketball game", campus, vec![]),
+        ("Career night", campus, vec![club]),
+    ] {
+        let id = event(
+            &db,
+            school,
+            title,
+            -Duration::hours(1),
+            Duration::days(3),
+            Some("Business"),
+        )
+        .await;
+        sqlx::query("UPDATE public.events SET club_id = $2, cohost_club_ids = $3 WHERE id = $1")
+            .bind(id as i32)
+            .bind(host)
+            .bind(&cohosts)
+            .execute(&db)
+            .await
+            .unwrap();
+        events.push(id);
+    }
+    let now = Utc::now() + Duration::minutes(1);
+    let window = (now - Duration::days(1), now);
+    for (open, kept) in [
+        (false, events.clone()),
+        (true, vec![events[0], events[1], events[3]]),
+    ] {
+        sqlx::query("UPDATE public.schools SET campus_events_open = $2 WHERE id = $1")
+            .bind(school)
+            .bind(open)
+            .execute(&db)
+            .await
+            .unwrap();
+        let mut picks: Vec<i64> = drafts::draft_candidates(&db, &slug, window.0, window.1, &[])
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|candidate| candidate.id)
+            .collect();
+        picks.sort_unstable();
+        assert_eq!(picks, kept, "candidates, open: {open}");
+        // Nor does the last slide list it among the other new events.
+        let mut others: Vec<i64> =
+            batches::recent_event_ids_at(&db, i64::from(school), "events", window.0, window.1)
+                .await
+                .unwrap()
+                .into_iter()
+                .collect();
+        others.sort_unstable();
+        assert_eq!(others, kept, "the last slide, open: {open}");
+    }
+}
+
+#[tokio::test]
 async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_carousel() {
     // test_load_candidates_*
     let Some(db) = database() else { return };

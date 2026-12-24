@@ -9,7 +9,7 @@ use axum::http::StatusCode;
 use axum::response::Response;
 use chrono::NaiveDate;
 use indexmap::IndexMap;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 use utoipa::ToSchema;
 
@@ -114,6 +114,21 @@ pub struct SchoolSummary {
     pub event_seasons: Vec<SchoolEventSeason>,
     #[schema(required = false)]
     pub email_domains: Vec<String>,
+    /// Its hosts that are not student clubs, once its campus events are open to
+    /// everyone (`schools.campus_events_open`); left out until then, when only
+    /// the accounts trying them out are told (`/clubs/campus`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(required = false)]
+    pub non_club_hosts: Option<NonClubHosts>,
+}
+
+/// A school's hosts that are not student clubs, by club id.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct NonClubHosts {
+    /// Those the campus runs: its offices, varsity athletics and the like.
+    pub campus: Vec<i64>,
+    /// Its student unions, graduate and college ones included.
+    pub student_gov: Vec<i64>,
 }
 
 /// One school's public profile.
@@ -213,6 +228,7 @@ struct SummaryRow {
     location_examples: Vec<String>,
     /// (domain, is_primary) pairs.
     domains: sqlx::types::Json<Vec<(String, bool)>>,
+    non_club_hosts: Option<sqlx::types::Json<NonClubHosts>>,
 }
 
 /// Python's `" ".join(unicodedata.normalize("NFKC", text).casefold().split())`.
@@ -316,6 +332,7 @@ fn rank(rows: Vec<SummaryRow>, query: &str, limit: usize) -> Result<Vec<SchoolSu
             timezone: row.timezone,
             faculties: row.faculties,
             location_examples: row.location_examples,
+            non_club_hosts: row.non_club_hosts.map(|hosts| hosts.0),
         };
         ranked.push((key, school));
     }
@@ -360,7 +377,14 @@ pub async fn search_schools(
             "SELECT s.slug, s.name, s.city, s.primary_color, s.secondary_color, s.timezone, \
              s.language, s.faculties, s.location_examples, \
              COALESCE((SELECT json_agg(json_build_array(d.domain, d.is_primary)) \
-                       FROM public.school_email_domains d WHERE d.school_id = s.id), '[]') AS domains \
+                       FROM public.school_email_domains d WHERE d.school_id = s.id), '[]') AS domains, \
+             CASE WHEN s.campus_events_open THEN (SELECT json_build_object( \
+                 'campus', COALESCE(json_agg(c.id ORDER BY c.id) \
+                     FILTER (WHERE c.organizer_kind = 'campus'), '[]'), \
+                 'student_gov', COALESCE(json_agg(c.id ORDER BY c.id) \
+                     FILTER (WHERE c.organizer_kind = 'student_gov'), '[]')) \
+                 FROM public.clubs c WHERE c.school_id = s.id AND c.status = 'approved') \
+             END AS non_club_hosts \
              FROM public.schools s WHERE NOT s.hidden ORDER BY s.name",
         )
         .fetch_all(&state.db)
@@ -443,6 +467,7 @@ mod tests {
             faculties: vec![],
             location_examples: vec![],
             domains: sqlx::types::Json(domains.iter().map(|d| ((*d).to_owned(), false)).collect()),
+            non_club_hosts: None,
         }
     }
 
@@ -630,5 +655,60 @@ mod database_tests {
             .filter_map(|school| school["slug"].as_str())
             .collect();
         assert_eq!(slugs, [live.as_str()]);
+    }
+
+    #[tokio::test]
+    async fn the_directory_names_the_hosts_that_are_not_clubs_only_once_a_school_is_open() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        let slug = format!("open-{}", &Uuid::new_v4().simple().to_string()[..12]);
+        let school: i32 = sqlx::query_scalar(
+            "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
+                 url_with_semester_dates) \
+             VALUES ($1, $1, 'America/Toronto', '#000000', '#ffffff', 'https://example.com') \
+             RETURNING id",
+        )
+        .bind(&slug)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        let mut hosts = Vec::new();
+        for (name, kind, status) in [
+            ("Varsity team", "campus", "approved"),
+            ("Students' union", "student_gov", "approved"),
+            ("Student club", "student_club", "approved"),
+            ("Office", "campus", "preview"),
+        ] {
+            let host: i32 = sqlx::query_scalar(
+                "INSERT INTO public.clubs (club_name, school_id, status, organizer_kind) \
+                 VALUES ($1, $2, $3, $4) RETURNING id",
+            )
+            .bind(format!("{name} {slug}"))
+            .bind(school)
+            .bind(status)
+            .bind(kind)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            hosts.push(host);
+        }
+        let path = format!("/schools?q={slug}");
+        let (_, closed) = get(&state, &path).await;
+        assert_eq!(closed[0]["slug"], slug, "{closed}");
+        assert!(closed[0].get("non_club_hosts").is_none(), "{closed}");
+
+        sqlx::query("UPDATE public.schools SET campus_events_open = true WHERE id = $1")
+            .bind(school)
+            .execute(&db)
+            .await
+            .unwrap();
+        // An office not yet approved is still told to no one.
+        let (_, open) = get(&state, &path).await;
+        assert_eq!(
+            open[0]["non_club_hosts"],
+            serde_json::json!({"campus": [hosts[0]], "student_gov": [hosts[1]]}),
+            "{open}"
+        );
     }
 }

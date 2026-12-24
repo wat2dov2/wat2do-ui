@@ -202,16 +202,37 @@ macro_rules! claimed_club {
 }
 pub(crate) use claimed_club;
 
+/// Whether the event `$event` is the campus's own (a varsity game, an office's
+/// fair) at a school whose campus events are open to everyone: what Wat2Do picks
+/// and sends (featured events, carousels, the morning email) stays the clubs' and
+/// the unions' (Tony, 2026-12-23). None is while the school's are not open.
+macro_rules! campus_event_kept_out {
+    ($event:literal) => {
+        concat!(
+            "public.campus_event_kept_out(",
+            $event,
+            ".school_id, ",
+            $event,
+            ".club_id, ",
+            $event,
+            ".cohost_club_ids)"
+        )
+    };
+}
+pub(crate) use campus_event_kept_out;
+
 /// Whether Wat2Do may promote the event `$event` (an alias of `public.events`):
-/// its club has not asked to stay out of carousels, and the ingestion agent did
-/// not judge it unpromotable by `instagram_publishing/promotion_rules.md` (null,
-/// never judged, counts as promotable). Carousel candidates and featured events
-/// both use it.
+/// its club has not asked to stay out of carousels, it is not the campus's own
+/// ([`campus_event_kept_out`]), and the ingestion agent did not judge it
+/// unpromotable by `instagram_publishing/promotion_rules.md` (null, never judged,
+/// counts as promotable). Carousel candidates and featured events both use it.
 macro_rules! promotable_event {
     ($event:literal) => {
         concat!(
             "(NOT ",
             $crate::api::events::store::excluded_club!($event),
+            " AND NOT ",
+            $crate::api::events::store::campus_event_kept_out!($event),
             " AND ",
             $event,
             ".promotable IS NOT FALSE)"

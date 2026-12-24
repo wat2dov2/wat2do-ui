@@ -4233,6 +4233,13 @@ export interface components {
             positions: components["schemas"]["SubmittedPosition"][];
             clubs: components["schemas"]["SubmittedClub"][];
         };
+        /** @description A school's hosts that are not student clubs, by club id. */
+        NonClubHosts: {
+            /** @description Those the campus runs: its offices, varsity athletics and the like. */
+            campus: number[];
+            /** @description Its student unions, graduate and college ones included. */
+            student_gov: number[];
+        };
         /** @description What a notification's words need; each kind fills only its own. */
         NotificationDetails: {
             /** @description The event's title, or the club's name. */
@@ -5291,6 +5298,7 @@ export interface components {
             location_examples?: string[];
             event_seasons?: components["schemas"]["SchoolEventSeason"][];
             email_domains?: string[];
+            non_club_hosts?: components["schemas"]["NonClubHosts"] | null;
         };
         SendOtpRequest: {
             /** Format: email */
