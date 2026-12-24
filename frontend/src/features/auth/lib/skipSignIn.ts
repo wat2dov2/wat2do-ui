@@ -1,0 +1,18 @@
+/**
+ * SHA-256 of the one address that may open onboarding without signing in, to
+ * preview it (Tony, 2026-12-24). Hashed so the site's code never prints it.
+ */
+const SKIP_SIGN_IN_EMAIL_HASH =
+  "bafbf89a54be701f709d2034ccb120235b2d99304871a2a78b73224e8a6a8421";
+
+export async function maySkipSignIn(
+  email: string,
+  allowedHash = SKIP_SIGN_IN_EMAIL_HASH,
+): Promise<boolean> {
+  const bytes = new TextEncoder().encode(email.trim().toLowerCase());
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const hash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  return hash === allowedHash;
+}
