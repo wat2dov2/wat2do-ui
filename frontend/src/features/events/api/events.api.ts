@@ -317,8 +317,9 @@ export function campusCalendarQueryOptions(school: string, userId: string) {
 }
 
 /**
- * The feed's latest added event, or the newest visible event once it has ended.
- * Selecting it searches the visible events, so an ended one would find nothing.
+ * The feed's latest added event, or the newest visible event once it has ended
+ * or the reader's host choice leaves it out. Selecting it searches the visible
+ * events, so one that is not among them would find nothing.
  */
 export function latestVisibleAddedEvent(
   latest: LatestAddedEvent,
