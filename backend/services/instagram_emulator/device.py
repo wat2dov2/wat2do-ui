@@ -62,6 +62,8 @@ _BROADCAST_OK = "result=-1"
 # Touched after each reclaim; the caches it deletes refill as the app is used, so
 # clearing them on every visit only keeps the disk busy.
 _RECLAIMED_PATH = Path.home() / ".local/state/wat2do/instagram-emulator-reclaimed"
+# Deleting one Android user's caches (over 1 GB) took more than 30 s on a busy Mac (2026-12-24).
+_RECLAIM_SECONDS = 300
 # One line per emulator restart the worker or the keep-alive asks for, with why; their
 # own output goes nowhere, and a restart costs every school's pushes while it is down.
 RESTART_LOG = Path.home() / ".local/state/wat2do/instagram-emulator-restarts.log"
@@ -334,13 +336,13 @@ class EmulatorDevice:
             except EmulatorError:
                 pass
 
-    def adb(self, *args: str) -> str:
+    def adb(self, *args: str, seconds: float = CONTROL.adb_timeout_seconds) -> str:
         try:
             completed = self._run(
                 [self._adb, "-s", CONTROL.serial, *args],
                 capture_output=True,
                 text=True,
-                timeout=CONTROL.adb_timeout_seconds,
+                timeout=seconds,
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
@@ -911,12 +913,13 @@ class EmulatorDevice:
                 "sh",
                 "-c",
                 shlex.quote(f"am force-stop --user {user} {package} && rm -rf {paths}"),
+                seconds=_RECLAIM_SECONDS,
             )
             self._unstop(user)
         # The emulator exits as soon as it is told to, and whatever Android has not written
         # to its disk by then is undone at the next boot: on 2026-12-23 and 12-24 every
         # deleted file was back after the restart.
-        self.adb("shell", "sync")
+        self.adb("shell", "sync", seconds=_RECLAIM_SECONDS)
         deleted = self.free_data_megabytes()
         _RECLAIMED_PATH.parent.mkdir(parents=True, exist_ok=True)
         _RECLAIMED_PATH.touch()
