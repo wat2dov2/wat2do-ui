@@ -1,6 +1,6 @@
 import { drawnTitleSvg } from "@/features/events/lib/titleSvg";
 import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
-import { isCampusEvent } from "@/features/clubs/lib/campusClubs";
+import { eventNonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence, hasActiveEventOccurrence } from "@/shared/utils/date";
@@ -102,10 +102,10 @@ function pickFeaturedEvents(soonestFirst: readonly UpcomingEvent[], nowMs: numbe
  * The events page's highlights as of `nowMs`. The server cuts them into the
  * page's first screen and the browser cuts them again from the complete feed,
  * through this one function, so both draw the same highlights. For a reader
- * trying campus events out (`campusClubIds`, `useCampusClubIds`), the featured
+ * trying campus events out (`nonClubs`, `useNonClubHosts`), the featured
  * and new rows are cut from club events alone (Tony, 2026-12-23).
  */
-export function buildEventHighlights(events: readonly Event[], nowMs: number, campusClubIds: ReadonlySet<number> | null = null): EventHighlights {
+export function buildEventHighlights(events: readonly Event[], nowMs: number, nonClubs: NonClubHosts | null = null): EventHighlights {
   const now = new Date(nowMs);
   const soonestFirst = getUniqueEvents([...events])
     .filter(event => !event.cancelled && hasActiveEventOccurrence(event, nowMs))
@@ -115,7 +115,7 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number, ca
     }))
     .sort((a, b) => a.startMs - b.startMs || a.event.id - b.event.id);
   const { rowCardCount } = controlBox.eventDiscovery.highlights;
-  const clubEvents = soonestFirst.filter(({ event }) => !isCampusEvent(event, campusClubIds));
+  const clubEvents = soonestFirst.filter(({ event }) => eventNonClubKind(event, nonClubs) === null);
   const featured = pickFeaturedEvents(clubEvents, nowMs);
   const shown = new Set(featured.map(event => event.id));
   const upcoming = soonestFirst.map(({ event }) => event);
@@ -138,11 +138,11 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number, ca
 
 /**
  * The server's cut of the highlights, for a reader trying campus events out:
- * it knows no reader, so the campus's events leave its featured and new rows
+ * it knows no reader, so the events no club runs leave its featured and new rows
  * here. Every other reader (null) gets them as cut.
  */
-export function withoutCampusEvents(highlights: EventHighlights, campusClubIds: ReadonlySet<number> | null): EventHighlights {
-  if (campusClubIds === null) return highlights;
-  const clubEvents = (events: Event[]) => events.filter(event => !isCampusEvent(event, campusClubIds));
+export function withoutNonClubEvents(highlights: EventHighlights, nonClubs: NonClubHosts | null): EventHighlights {
+  if (nonClubs === null) return highlights;
+  const clubEvents = (events: Event[]) => events.filter(event => eventNonClubKind(event, nonClubs) === null);
   return { ...highlights, featured: clubEvents(highlights.featured), fresh: clubEvents(highlights.fresh) };
 }

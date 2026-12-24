@@ -203,7 +203,12 @@
     "anyPrice": "कोई भी कीमत",
     "clearSection": "{{section}} साफ़ करें",
     "allLocations": "सभी जगहें",
-    "clubsOnly": "केवल संगठन",
+    "hostScope": {
+      "label": "कार्यक्रम कौन आयोजित करता है",
+      "clubs": "केवल संगठन",
+      "all": "संगठन और विश्वविद्यालय",
+      "institutional": "केवल विश्वविद्यालय"
+    },
     "otherPlaces": "अन्य जगहें",
     "searchLocations": "जगह खोजें",
     "noLocations": "अभी कोई जगह नहीं",

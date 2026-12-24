@@ -96,32 +96,14 @@ const AdminDeleteDialog = lazy(() =>
  * /events/[id] page so both surfaces render event data one way.
  */
 
-/**
- * How the details lay out: `columns` puts the poster and host beside the
- * details from `md` (one column on a phone); `stacked` keeps one column at
- * every width, the poster above the details, for a drawer that keeps to half
- * the window beside the events page's campus map.
- */
-export type EventDetailsLayout = "columns" | "stacked";
-
 /** The details layout, shared with its loading skeleton so both take the same boxes. */
 export const EVENT_DETAILS_LAYOUT = {
-  columns: {
-    grid: "grid grid-cols-1 gap-6 md:grid-cols-[320px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8",
-    poster: "mx-auto w-full max-w-sm select-none md:col-start-1 md:mx-0",
-    details: "contents md:col-start-2 md:row-span-2 md:row-start-1 md:flex md:flex-col md:gap-6",
-    sidebar: "order-2 md:col-start-1",
-  },
-  stacked: {
-    grid: "grid grid-cols-1 gap-6",
-    poster: "mx-auto w-full max-w-sm select-none",
-    details: "contents",
-    sidebar: "order-2",
-  },
-} satisfies Record<EventDetailsLayout, Record<"grid" | "poster" | "details" | "sidebar", string>>;
-
-/** The event's title, set in type where its poster draws none. */
-export const EVENT_DETAILS_TITLE = "text-2xl font-bold leading-tight sm:text-3xl";
+  grid: "grid grid-cols-1 gap-6 md:grid-cols-[320px_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-8",
+  poster: "mx-auto w-full max-w-sm select-none md:col-start-1 md:mx-0",
+  details: "contents md:col-start-2 md:row-span-2 md:row-start-1 md:flex md:flex-col md:gap-6",
+  title: "text-2xl font-bold leading-tight sm:text-3xl",
+  sidebar: "order-2 md:col-start-1",
+};
 
 /** Date cell: primary occurrence plus a "+N dates" chip listing the rest. */
 function EventDateCell({ event }: { event: Event }) {
@@ -900,7 +882,6 @@ export function EventDetailsBody({
   isFetchingDetails = false,
   renderTitle,
   onClubNavigate,
-  layout: layoutName = "columns",
 }: {
   event: Event;
   school: string | null | undefined;
@@ -909,19 +890,16 @@ export function EventDetailsBody({
   renderTitle?: (title: string) => React.ReactNode;
   /** Lets drawer composition close after its club filter is applied. */
   onClubNavigate?: () => void;
-  /** Stacked in a drawer that keeps to half the window; columns everywhere else. */
-  layout?: EventDetailsLayout;
 }) {
   useEventView(event.id, event.school);
   const { t } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
   const titleSvg = eventTitleSvg(event);
-  const layout = EVENT_DETAILS_LAYOUT[layoutName];
-  const { hosts, campusEvent } = useEventHosts(event);
+  const { hosts, nonClub } = useEventHosts(event);
   return (
-    <div className={layout.grid}>
+    <div className={EVENT_DETAILS_LAYOUT.grid}>
       <div
-        className={layout.poster}
+        className={EVENT_DETAILS_LAYOUT.poster}
         onDragStart={(dragEvent) => dragEvent.preventDefault()}
       >
         <EventCardImage
@@ -931,7 +909,7 @@ export function EventDetailsBody({
         />
       </div>
 
-      <div className={layout.details}>
+      <div className={EVENT_DETAILS_LAYOUT.details}>
         <Stack gap={2} className="order-1" data-skeleton-key="event-title">
           {/* A title its poster sets is shown as the poster sets it; the heading stays for screen readers. */}
           {titleSvg ? <PosterTitleArt svg={titleSvg} variant="heading" /> : null}
@@ -939,7 +917,7 @@ export function EventDetailsBody({
             {renderTitle ? (
               renderTitle(event.title)
             ) : (
-              <h1 className={EVENT_DETAILS_TITLE}>{event.title}</h1>
+              <h1 className={EVENT_DETAILS_LAYOUT.title}>{event.title}</h1>
             )}
           </div>
           <AddedAt value={event.added_at} timeZone={getSchoolTimezone(event.school)} />
@@ -962,13 +940,13 @@ export function EventDetailsBody({
           <EventAboutSection event={event} isFetchingDetails={isFetchingDetails} />
 
           {/* A campus event names its host, never where Wat2Do found it (Tony, 2026-12-23). */}
-          {campusEvent ? null : <EventSourceSection event={event} />}
+          {nonClub === "campus" ? null : <EventSourceSection event={event} />}
 
           <EventMapSection event={event} school={school} />
         </Stack>
       </div>
 
-      <Stack gap={6} className={layout.sidebar} data-skeleton-key="event-host">
+      <Stack gap={6} className={EVENT_DETAILS_LAYOUT.sidebar} data-skeleton-key="event-host">
         <Section variant="divided" title={t("events.hostedBy")} data-slot="event-host">
             <ClubBadgeLink
               clubId={hosts.club_id}
@@ -976,7 +954,7 @@ export function EventDetailsBody({
               clubLogoUrl={hosts.club_logo_url}
               cohosts={hosts.cohosts}
               verified={hosts.verified}
-              campusOffice={campusEvent}
+              nonClub={nonClub}
               onNavigate={onClubNavigate}
             />
         </Section>

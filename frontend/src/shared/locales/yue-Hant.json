@@ -200,7 +200,12 @@
     "anyPrice": "不限價錢",
     "clearSection": "清除{{section}}",
     "allLocations": "所有地點",
-    "clubsOnly": "只睇組織",
+    "hostScope": {
+      "label": "活動主辦方",
+      "clubs": "只睇組織",
+      "all": "組織同校方",
+      "institutional": "只睇校方"
+    },
     "otherPlaces": "其他地方",
     "searchLocations": "搜尋地點",
     "noLocations": "暫時未有地點",

@@ -72,6 +72,8 @@
     "clubLabel_one": "ਸੰਸਥਾ",
     "badgeMenuLabel": "{{club}} ਅਤੇ ਹੋਰ ਸੰਸਥਾਵਾਂ",
     "campusOffice": "ਯੂਨੀਵਰਸਿਟੀ ਦੁਆਰਾ ਸੰਚਾਲਿਤ",
+    "campusHostTooltip": "ਯੂਨੀਵਰਸਿਟੀ ਦੁਆਰਾ ਸੰਚਾਲਿਤ, ਇਹ ਕਲੱਬ ਨਹੀਂ ਹੈ",
+    "studentUnionTooltip": "ਵਿਦਿਆਰਥੀ ਯੂਨੀਅਨ, ਇਹ ਕਲੱਬ ਨਹੀਂ ਹੈ",
     "upcomingEvents": "ਆਉਣ ਵਾਲੇ ਇਵੈਂਟ",
     "eventCount_one": "{{count}} ਇਵੈਂਟ",
     "positionCount_one": "{{count}} ਅਹੁਦਾ",

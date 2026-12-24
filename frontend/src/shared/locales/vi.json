@@ -200,7 +200,12 @@
     "anyPrice": "Mọi mức giá",
     "clearSection": "Xóa {{section}}",
     "allLocations": "Tất cả địa điểm",
-    "clubsOnly": "Chỉ tổ chức",
+    "hostScope": {
+      "label": "Ai tổ chức sự kiện",
+      "clubs": "Chỉ tổ chức",
+      "all": "Tổ chức và nhà trường",
+      "institutional": "Chỉ nhà trường"
+    },
     "otherPlaces": "Địa điểm khác",
     "searchLocations": "Tìm địa điểm",
     "noLocations": "Chưa có địa điểm",

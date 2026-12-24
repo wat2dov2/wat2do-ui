@@ -21,7 +21,8 @@
 
 import { startTransition } from "react";
 import { create } from "zustand";
-import type { EventBrowseView, FilterState } from "@/shared/types/filter.types";
+import { loadUserProfile } from "@/features/auth/api/userRepository";
+import type { EventBrowseView, EventHostScope, FilterState } from "@/shared/types/filter.types";
 import { DEFAULT_EVENT_VIEW, isEventBrowseView } from "@/shared/constants/eventFilters";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { keepFiltersPerSchool, keptNewlyAddedSince } from "@/shared/store/keptFilters";
@@ -61,6 +62,16 @@ function keptView(kept: Record<string, unknown>): { view: EventBrowseView } | nu
   return isEventBrowseView(kept.view) ? { view: kept.view } : null;
 }
 
+/**
+ * The host choice in a copy kept while it was an on/off Clubs only chip (until
+ * 2026-12-23): off meant everyone's events. Every copy recorded an off, so only
+ * an account that had the chip (trying campus events out) can have chosen it.
+ */
+function keptClubsOnlyChip(kept: Record<string, unknown>): { hostScope?: EventHostScope } {
+  const chosenOff = kept.hostScope === undefined && kept.clubsOnly === false && loadUserProfile()?.campusEvents === true;
+  return chosenOff ? { hostScope: "all" } : {};
+}
+
 export const useSearchStore = create<SearchStoreState>((set, _get, api) => ({
   ...emptyFilters,
   queryRevision: 0,
@@ -86,6 +97,7 @@ export const useSearchStore = create<SearchStoreState>((set, _get, api) => ({
     restore: (kept) => ({
       ...filterStateToStoreValues({
         ...normalizeFilterState(kept),
+        ...keptClubsOnlyChip(kept),
         addedSince: keptNewlyAddedSince(kept.addedSince) ?? "",
       }),
       view: keptView(kept)?.view ?? DEFAULT_EVENT_VIEW,

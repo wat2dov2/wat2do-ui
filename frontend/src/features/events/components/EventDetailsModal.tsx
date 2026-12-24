@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -13,8 +13,6 @@ import { EventDetailsDrawerSkeleton } from "@/features/events/components/EventDe
 import {
   EventActions,
   EventDetailsBody,
-  EventDetailsSimilarEvents,
-  EventDetailsSimilarEventsSkeleton,
 } from "@/features/events/components/EventDetailsSections";
 import { DrawerBody, Stack } from "@/shared/layout";
 import { fetchEventById } from "@/features/events/api/events.api";
@@ -26,19 +24,10 @@ interface EventDetailsModalProps {
   eventId?: number | null;
   event: Event | null;
   onClose: () => void;
-  /** The list the drawer steps through and draws More events from; null while that list is still loading. */
+  /** The list the drawer's arrows step through; null while it is still loading. */
   allEvents: Event[] | null;
   /** The row the event was opened from, such as the featured cards, which the arrows step through instead. */
   navigationEvents?: readonly Event[] | null;
-  /** When true, the More events section is hidden (e.g. in admin panel). */
-  hideSimilarEvents?: boolean;
-  /**
-   * The drawer leaves the window's end half clear on wide screens, for what stands beside the page (its campus map),
-   * dims nothing, and stacks the poster above the details in the half it keeps.
-   */
-  beside?: boolean;
-  /** Told the event the drawer shows (its arrows and More events change it), and null once it closes. */
-  onShownEventChange?: (event: Event | null) => void;
 }
 
 export function EventDetailsModal({
@@ -47,9 +36,6 @@ export function EventDetailsModal({
   onClose,
   allEvents,
   navigationEvents: row = null,
-  hideSimilarEvents = false,
-  beside = false,
-  onShownEventChange,
 }: EventDetailsModalProps) {
   const { t } = useTranslation();
   const [overrideEvent, setOverrideEvent] = useState<Event | null>(null);
@@ -89,13 +75,9 @@ export function EventDetailsModal({
   }
   const showSkeleton =
     drawerOpen && displayedEvent == null && !isFetchError && isFetchingEvent;
-  const shownEvent = drawerOpen ? displayedEvent : null;
-  useEffect(() => {
-    onShownEventChange?.(shownEvent);
-  }, [onShownEventChange, shownEvent]);
 
-  const handleSimilarEventClick = useCallback((clickedEvent: Event) => {
-    setOverrideEvent(clickedEvent);
+  const showEvent = useCallback((shownEvent: Event) => {
+    setOverrideEvent(shownEvent);
     setOverrideForEventId(resolvedEventId);
     contentRef.current
       ?.querySelector<HTMLElement>("[data-slot='drawer-body']")
@@ -114,11 +96,10 @@ export function EventDetailsModal({
   const navigationIndex = navigationEvents.findIndex((item) => item.id === displayedEvent?.id);
   const previousEvent = navigationIndex > 0 ? navigationEvents[navigationIndex - 1] : undefined;
   const nextEvent = navigationIndex >= 0 ? navigationEvents[navigationIndex + 1] : undefined;
-  const layout = beside ? "stacked" : "columns";
 
   return (
     <Drawer open={drawerOpen} onOpenChange={handleDrawerOpenChange}>
-      <DrawerContent size="detail" beside={beside}>
+      <DrawerContent size="detail">
         <div
           ref={contentRef}
           className="flex min-h-0 flex-1 flex-col"
@@ -126,11 +107,11 @@ export function EventDetailsModal({
           {showSkeleton ? (
             <>
               <DrawerTitle className="sr-only">{t("common.loading")}</DrawerTitle>
-              <EventDetailsDrawerSkeleton layout={layout} />
+              <EventDetailsDrawerSkeleton />
             </>
           ) : displayedEvent ? (
             <>
-              <DrawerHeader className="text-left" navigation={{ previous: previousEvent ? () => handleSimilarEventClick(previousEvent) : undefined, next: nextEvent ? () => handleSimilarEventClick(nextEvent) : undefined }}>
+              <DrawerHeader className="text-left" navigation={{ previous: previousEvent ? () => showEvent(previousEvent) : undefined, next: nextEvent ? () => showEvent(nextEvent) : undefined }}>
                 <Stack
                   direction="horizontal"
                   justify="end"
@@ -158,23 +139,12 @@ export function EventDetailsModal({
                   school={displayedEvent.school}
                   isFetchingDetails={hasDetail && isFetchingEvent}
                   onClubNavigate={onClose}
-                  layout={layout}
                   renderTitle={(title) => (
                     <DrawerTitle className="text-left text-2xl font-bold leading-tight sm:text-3xl">
                       {title}
                     </DrawerTitle>
                   )}
                 />
-
-                {hideSimilarEvents ? null : allEvents ? (
-                  <EventDetailsSimilarEvents
-                    event={displayedEvent}
-                    events={allEvents}
-                    onEventClick={handleSimilarEventClick}
-                  />
-                ) : (
-                  <EventDetailsSimilarEventsSkeleton />
-                )}
               </DrawerBody>
             </>
           ) : isFetchError ? (

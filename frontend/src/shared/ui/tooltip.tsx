@@ -56,6 +56,8 @@ interface TapTooltipProps {
   content: React.ReactNode
   /** The trigger: one button (or the box around a disabled one), which a tap, click, Enter or Space presses. */
   children: React.ReactElement
+  /** Shows it whatever the pointer does, for a trigger inside a control that holds the keyboard's focus for it. */
+  shown?: boolean
 }
 
 /**
@@ -68,7 +70,7 @@ interface TapTooltipProps {
  * an open tooltip or menu elsewhere sees it and closes; cards already leave clicks
  * on their own buttons alone.
  */
-function TapTooltip({ content, children }: TapTooltipProps) {
+function TapTooltip({ content, children, shown = false }: TapTooltipProps) {
   const [open, setOpen] = React.useState(false)
   const trigger = React.useRef<HTMLButtonElement>(null)
   const hideTimer = React.useRef<number | undefined>(undefined)
@@ -85,7 +87,7 @@ function TapTooltip({ content, children }: TapTooltipProps) {
   }
 
   return (
-    <Tooltip open={open} onOpenChange={changeOpen}>
+    <Tooltip open={open || shown} onOpenChange={changeOpen}>
       <TooltipTrigger
         asChild
         ref={trigger}

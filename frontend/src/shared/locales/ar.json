@@ -215,7 +215,12 @@
     "anyPrice": "أي سعر",
     "clearSection": "مسح {{section}}",
     "allLocations": "كل الأماكن",
-    "clubsOnly": "المنظمات فقط",
+    "hostScope": {
+      "label": "الجهة المنظمة للفعاليات",
+      "clubs": "المنظمات فقط",
+      "all": "المنظمات والجامعة",
+      "institutional": "الجامعة فقط"
+    },
     "otherPlaces": "أماكن أخرى",
     "searchLocations": "ابحث عن مكان",
     "noLocations": "لا توجد أماكن بعد",

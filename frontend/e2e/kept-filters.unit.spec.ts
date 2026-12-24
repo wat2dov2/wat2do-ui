@@ -255,6 +255,30 @@ test("kept copies are validated: unknown or invalid values are dropped, and a br
   }
 });
 
+test("the host choice comes back, and an off Clubs only chip is read as everyone's events for the accounts that had the chip", () => {
+  const picked = loadEvents().useSearchStore;
+  picked.getState().keepFor("uwaterloo");
+  picked.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "institutional" });
+  const reloaded = loadEvents().useSearchStore;
+  reloaded.getState().keepFor("uwaterloo");
+  expect(reloaded.getState().hostScope).toBe("institutional");
+
+  // What a copy kept until 2026-12-23 comes back as.
+  const reopened = (copy: object, campusEvents: boolean) => {
+    storage.set(STORAGE_KEYS.EVENT_FILTERS, JSON.stringify({ uwaterloo: copy }));
+    const events = loadFresh<SearchStoreModule>("features/search/store/search.store.ts", {
+      "@/features/auth/api/userRepository": { loadUserProfile: () => ({ campusEvents }) },
+    }).useSearchStore;
+    events.getState().keepFor("uwaterloo");
+    return events.getState();
+  };
+  expect(reopened({ clubsOnly: true }, true).hostScope).toBe("clubs");
+  expect(reopened({ featured: true, clubsOnly: false }, true)).toMatchObject({ featured: true, hostScope: "all" });
+  expect(reopened({ featured: true }, true).hostScope).toBe("clubs");
+  // Every other reader's copy recorded an off nobody chose.
+  expect(reopened({ featured: true, clubsOnly: false }, false)).toMatchObject({ featured: true, hostScope: "clubs" });
+});
+
 test("reset starts the page over and forgets its school's kept copy, and filters back at the defaults keep none", () => {
   const positions = loadPositions();
   positions.getState().keepFor("ubc");

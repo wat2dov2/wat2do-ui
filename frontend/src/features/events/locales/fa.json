@@ -54,6 +54,8 @@
     "past": "گذشته",
     "noEventsScheduled": "هیچ رویدادی برنامه‌ریزی نشده است",
     "noEventsScheduledDesc": "در حال حاضر هیچ رویدادی برنامه‌ریزی نشده است. بعداً دوباره بررسی کنید!",
+    "noInstitutionalEvents": "هنوز رویداد دانشگاهی وجود ندارد",
+    "noInstitutionalEventsDesc": "فعلاً برنامه‌ای از دانشگاه یا اتحادیه دانشجویان در راه نیست. بعداً سر بزنید!",
     "dateFilter": {
       "label": "تاریخ رویداد",
       "any": "هر روزی",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{count}} رویداد نزدیک {{location}}",
       "campusWorld": "نقشه سه‌بعدی پردیس",
       "mapCredit": "© مشارکت‌کنندگان OpenStreetMap",
-      "notOnCampusMap": "روی نقشه پردیس نیست",
       "placeEvents": "{{count}} رویداد",
       "placeEvents_one": "{{count}} رویداد",
       "placeEvents_other": "{{count}} رویداد",

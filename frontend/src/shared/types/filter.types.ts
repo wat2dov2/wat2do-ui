@@ -10,6 +10,13 @@ export type EventDateFilter =
 /** How the events page shows its events: cards, a map of the campus, or a calendar. */
 export type EventBrowseView = "grid" | "map" | "calendar";
 
+/**
+ * Whose events the page lists: student clubs' alone, everyone's, or only the
+ * institution's (the campus's own and the student union's,
+ * `clubs.organizer_kind`).
+ */
+export type EventHostScope = "clubs" | "all" | "institutional";
+
 export interface FilterState {
   searchQuery: string;
   categories: string[];
@@ -29,11 +36,10 @@ export interface FilterState {
   sportsGame: boolean;
   recurring: boolean;
   /**
-   * Leave out the events the campus runs (`clubs.organizer_kind` campus).
-   * Only readers trying campus events out see the chip; for anyone else it
-   * keeps nothing out.
+   * Clubs only until the reader picks another (Tony, 2026-12-23). Only readers
+   * trying campus events out can pick; anyone else gets every event.
    */
-  clubsOnly: boolean;
+  hostScope: EventHostScope;
   campusSeasonIds: string[];
   going: boolean;
   sortBy: string;

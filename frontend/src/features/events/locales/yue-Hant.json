@@ -53,6 +53,8 @@
     "past": "已完結",
     "noEventsScheduled": "沒有排定的活動",
     "noEventsScheduledDesc": "目前沒有安排任何活動。請稍後再查看！",
+    "noInstitutionalEvents": "暫時未有校方活動",
+    "noInstitutionalEventsDesc": "校方同學生會近期未有活動。遲啲再返嚟睇下！",
     "dateFilter": {
       "label": "活動日期",
       "any": "任何日子",
@@ -164,7 +166,6 @@
       "clusterNear_other": "{{location}} 附近有 {{count}} 個活動",
       "campusWorld": "3D 校園地圖",
       "mapCredit": "© OpenStreetMap 貢獻者",
-      "notOnCampusMap": "唔喺校園地圖上",
       "placeEvents": "{{count}} 個活動",
       "placeEvents_other": "{{count}} 個活動",
       "sheetHandle": "顯示更多或更少活動"

@@ -241,7 +241,6 @@ export async function fetchProfileAPI(): Promise<UserProfile | null> {
       payoutEmail: data.payout_email ?? null,
       promoterTosAcceptedAt: data.promoter_tos_accepted_at ?? null,
       promoterTosVersion: data.promoter_tos_version ?? null,
-      sideBySideMap: data.side_by_side_map,
       campusEvents: data.campus_events,
     };
     saveUserProfile(profile);

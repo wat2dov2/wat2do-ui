@@ -54,6 +54,8 @@
     "past": "पिछला",
     "noEventsScheduled": "कोई कार्यक्रम निर्धारित नहीं है",
     "noEventsScheduledDesc": "इस समय किसी आयोजन की योजना नहीं है। बाद में पुनः जाँचें!",
+    "noInstitutionalEvents": "अभी विश्वविद्यालय का कोई कार्यक्रम नहीं",
+    "noInstitutionalEventsDesc": "विश्वविद्यालय या उसके छात्र संघ की ओर से अभी कुछ नहीं है। बाद में फिर देखें!",
     "dateFilter": {
       "label": "इवेंट की तारीख",
       "any": "कोई भी दिन",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{location}} के पास {{count}} कार्यक्रम",
       "campusWorld": "कैंपस का 3D मानचित्र",
       "mapCredit": "© OpenStreetMap योगदानकर्ता",
-      "notOnCampusMap": "कैंपस के मानचित्र पर नहीं",
       "placeEvents": "{{count}} इवेंट",
       "placeEvents_one": "{{count}} इवेंट",
       "placeEvents_other": "{{count}} इवेंट",

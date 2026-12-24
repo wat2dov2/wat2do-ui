@@ -209,7 +209,12 @@
     "anyPrice": "Dowolna cena",
     "clearSection": "Wyczyść: {{section}}",
     "allLocations": "Wszystkie miejsca",
-    "clubsOnly": "Tylko organizacje",
+    "hostScope": {
+      "label": "Kto organizuje wydarzenia",
+      "clubs": "Tylko organizacje",
+      "all": "Organizacje i uczelnia",
+      "institutional": "Tylko uczelnia"
+    },
     "otherPlaces": "Inne miejsca",
     "searchLocations": "Szukaj miejsc",
     "noLocations": "Na razie brak miejsc",

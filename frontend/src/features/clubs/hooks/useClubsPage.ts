@@ -13,8 +13,8 @@ import { clubDirectoryQueryOptions } from "@/features/clubs/api/clubs.api";
 import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
-import { useCampusClubIds } from "@/features/clubs/hooks/useCampusClubs";
-import { isCampusClub } from "@/features/clubs/lib/campusClubs";
+import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
+import { nonClubKind } from "@/features/clubs/lib/nonClubHosts";
 
 interface UseClubsPageOptions {
   initialDirectory: PaginatedClubsResponse | null;
@@ -45,11 +45,11 @@ export function useClubsPage({
     ...clubDirectoryQueryOptions(resolvedSchoolFilter),
     ...discoverySnapshotSeed(initialDirectory),
   });
-  // The directory lists student clubs and governments; a reader trying campus events out finds the campus's pages through its events.
-  const campusClubIds = useCampusClubIds(resolvedSchoolFilter);
+  // The directory lists student clubs; a reader trying campus events out finds the campus's and the student union's pages through their events.
+  const nonClubs = useNonClubHosts(resolvedSchoolFilter);
   const listedClubs = useMemo(
-    () => (query.data?.items ?? []).filter((club) => activeTab !== "all" || !isCampusClub(club.id, campusClubIds)),
-    [query.data, activeTab, campusClubIds],
+    () => (query.data?.items ?? []).filter((club) => activeTab !== "all" || nonClubKind(club.id, nonClubs) === null),
+    [query.data, activeTab, nonClubs],
   );
   const clubs = useMemo(() => sortClubsByEvents(filterClubs(listedClubs, {
     search: submittedSearch,

@@ -30,7 +30,7 @@ import {
   latestVisibleAddedEvent,
 } from "@/features/events/api/events.api";
 import { keepDrawnEvents, type EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
-import { buildEventHighlights, withoutCampusEvents } from "@/features/events/lib/eventHighlights";
+import { buildEventHighlights, withoutNonClubEvents } from "@/features/events/lib/eventHighlights";
 
 const NO_EVENTS: Event[] = [];
 
@@ -38,8 +38,6 @@ interface UseEventsPageDataOptions {
   /** The server's first screen of the feed, or null when it could not read the feed. */
   firstScreen: EventFeedFirstScreen | null;
   initialSchool: string;
-  /** Also list what every filter but the location keeps (`mapEvents`), for the campus map beside the list. */
-  withMap?: boolean;
 }
 
 /** What the page lists for the reader's query. */
@@ -50,7 +48,7 @@ export interface EventListing {
   total: number;
   /**
    * False while `events` is only the server's first screen of the default list;
-   * the map, the calendar and More events wait for the rest.
+   * the map, the calendar and the drawer's arrows wait for the rest.
    */
   complete: boolean;
 }
@@ -63,7 +61,6 @@ export interface EventListing {
 export function useEventsPageData({
   firstScreen: serverFirstScreen,
   initialSchool,
-  withMap = false,
 }: UseEventsPageDataOptions) {
   const schoolFilter = resolveSchool(initialSchool);
   // The search, filters and view the reader left on this school's page come back before it paints.
@@ -152,7 +149,6 @@ export function useEventsPageData({
     // Until the browser clock starts, the time the data was cut decides which
     // calendar chips show, so the server's filter row already has them.
     currentTimeMs: listTimeMs ?? (feed ? feed.generated_at : firstScreen?.listedAtMs) ?? null,
-    withAnyLocation: withMap,
   });
 
   const orderedEvents = useMemo(
@@ -162,12 +158,12 @@ export function useEventsPageData({
   // Cut from the complete feed once it arrives, at the list's own time, so the
   // highlights change only when the list does; until then, the server's cut.
   const highlightsTimeMs = listTimeMs ?? feed?.generated_at ?? serverFirstScreen?.listedAtMs ?? null;
-  const { campusClubIds } = filters;
+  const { nonClubs } = filters;
   const highlights = useMemo(
     () => feed
-      ? highlightsTimeMs === null ? null : buildEventHighlights(upcomingEvents, highlightsTimeMs, campusClubIds)
-      : firstScreen ? withoutCampusEvents(firstScreen.highlights, campusClubIds) : null,
-    [feed, firstScreen, highlightsTimeMs, upcomingEvents, campusClubIds],
+      ? highlightsTimeMs === null ? null : buildEventHighlights(upcomingEvents, highlightsTimeMs, nonClubs)
+      : firstScreen ? withoutNonClubEvents(firstScreen.highlights, nonClubs) : null,
+    [feed, firstScreen, highlightsTimeMs, upcomingEvents, nonClubs],
   );
 
   const appliedFilterState = storeStatesToFilterState(filters);
@@ -184,7 +180,8 @@ export function useEventsPageData({
   // start before now waits for the past events it reaches too.
   const listing: EventListing | null = feed && (!readsPast || pastEvents)
     ? { events: orderedEvents, total: filters.filteredEvents.length, complete: true }
-    : firstScreen && isSameFilterState(appliedFilterState, EMPTY_FILTER_STATE)
+    // The first screen counts every host's events as clubs', so the host choice waits for the complete feed too.
+    : firstScreen && filters.nonClubs === null && isSameFilterState(appliedFilterState, EMPTY_FILTER_STATE)
       ? { events: orderedEvents, total: firstScreen.total, complete: false }
       : null;
   const pastLoadFailed = readsPast && pastQuery.isLoadingError;
@@ -217,11 +214,6 @@ export function useEventsPageData({
     highlights,
     /** Every event the page holds, past events the start filter reached included. */
     allEvents: listedEvents,
-    /**
-     * What every filter but the location keeps, for the campus map beside the list (`withMap`), which names
-     * each of their buildings, picked or not; null without it, and while the list waits for the complete feed.
-     */
-    mapEvents: listing?.complete ? filters.anyLocationEvents : null,
   };
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clubsFirst, isCampusEvent } from "../src/features/clubs/lib/campusClubs";
+import { clubsFirst, eventNonClubKind, isCampusEvent, isInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { clubsHostEvent, eventHostClubIds } from "../src/shared/utils/event";
 
 const cohost = (id: number) => ({ id, club_name: `Club ${id}`, logo_url: null });
@@ -25,26 +25,53 @@ test("Going is off for the team of the event's club or a cohost, and for no one 
   expect(clubsHostEvent([{ id: 1 }], { club_id: null })).toBe(false);
 });
 
-test("an event is the campus's only when no club runs it too", () => {
-  const campus = new Set([1, 2]);
-  expect(isCampusEvent({ club_id: 1 }, campus)).toBe(true);
-  expect(isCampusEvent({ club_id: 1, cohosts: [cohost(2)] }, campus)).toBe(true);
-  expect(isCampusEvent({ club_id: 1, cohosts: [cohost(2), cohost(3)] }, campus)).toBe(false);
-  expect(isCampusEvent({ club_id: 3, cohosts: [cohost(1)] }, campus)).toBe(false);
-  // An event no club is known for is not the campus's, and for every other reader nothing is.
-  expect(isCampusEvent({ club_id: null }, campus)).toBe(false);
+/** 1 and 2 are the campus's, 5 is the student union; every other id is a club. */
+const HOSTS: NonClubHosts = { campus: new Set([1, 2]), studentGov: new Set([5]) };
+
+test("an event is no club's only when no club runs it too, and its host says whose it is", () => {
+  expect(eventNonClubKind({ club_id: 1 }, HOSTS)).toBe("campus");
+  expect(eventNonClubKind({ club_id: 1, cohosts: [cohost(2)] }, HOSTS)).toBe("campus");
+  expect(eventNonClubKind({ club_id: 5 }, HOSTS)).toBe("student_gov");
+  expect(eventNonClubKind({ club_id: 5, cohosts: [cohost(1)] }, HOSTS)).toBe("student_gov");
+  expect(eventNonClubKind({ club_id: 1, cohosts: [cohost(2), cohost(3)] }, HOSTS)).toBeNull();
+  expect(eventNonClubKind({ club_id: 5, cohosts: [cohost(3)] }, HOSTS)).toBeNull();
+  expect(eventNonClubKind({ club_id: 3, cohosts: [cohost(1)] }, HOSTS)).toBeNull();
+  // An event no host is known for is a club's, and for every other reader everything is.
+  expect(eventNonClubKind({ club_id: null }, HOSTS)).toBeNull();
+  expect(eventNonClubKind({ club_id: 1 }, null)).toBeNull();
+  expect(eventNonClubKind({ club_id: 5 }, null)).toBeNull();
+});
+
+test("only events the campus runs alone count as its own: the union's do not, nor one they run together", () => {
+  expect(isCampusEvent({ club_id: 1, cohosts: [cohost(2)] }, HOSTS)).toBe(true);
+  expect(isCampusEvent({ club_id: 5 }, HOSTS)).toBe(false);
+  expect(isCampusEvent({ club_id: 1, cohosts: [cohost(5)] }, HOSTS)).toBe(false);
   expect(isCampusEvent({ club_id: 1 }, null)).toBe(false);
 });
 
-test("a club goes before the campus on the badge of an event both run", () => {
+test("the host choice splits every event between the clubs and the institution", () => {
+  const events = { office: { club_id: 1 }, union: { club_id: 5 }, club: { club_id: 3 }, together: { club_id: 5, cohosts: [cohost(3)] } };
+  const listed = (scope: Parameters<typeof isInHostScope>[1], hosts: NonClubHosts | null = HOSTS) =>
+    Object.entries(events).filter(([, event]) => isInHostScope(event, scope, hosts)).map(([name]) => name);
+  expect(listed("clubs")).toEqual(["club", "together"]);
+  expect(listed("institutional")).toEqual(["office", "union"]);
+  expect(listed("all")).toEqual(Object.keys(events));
+  // To every other reader each host is a club, so no choice leaves anything out.
+  expect(listed("clubs", null)).toEqual(Object.keys(events));
+  expect(listed("institutional", null)).toEqual(Object.keys(events));
+});
+
+test("a club goes before the campus or the union on the badge of an event they run together", () => {
   const event = { club_id: 1, club: "Athletics", club_logo_url: "a.png", verified: true, cohosts: [cohost(2), cohost(3)] };
-  const campus = new Set([1, 2]);
-  expect(clubsFirst(event, campus)).toEqual({
+  const together = {
     club_id: 3, club: "Club 3", club_logo_url: null, verified: false,
     cohosts: [{ id: 1, club_name: "Athletics", logo_url: "a.png" }, cohost(2)],
-  });
+  };
+  expect(clubsFirst(event, HOSTS)).toEqual(together);
+  expect(clubsFirst(event, { campus: new Set([2]), studentGov: new Set([1]) })).toEqual(together);
   // Every other badge names its hosts as listed.
+  const none: ReadonlySet<number> = new Set();
   expect(clubsFirst(event, null)).toBe(event);
-  expect(clubsFirst(event, new Set([1, 2, 3]))).toBe(event);
-  expect(clubsFirst(event, new Set([2]))).toBe(event);
+  expect(clubsFirst(event, { campus: new Set([1, 2]), studentGov: new Set([3]) })).toBe(event);
+  expect(clubsFirst(event, { campus: new Set([2]), studentGov: none })).toBe(event);
 });

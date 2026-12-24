@@ -72,6 +72,8 @@
     "clubLabel_one": "تنظیم",
     "badgeMenuLabel": "{{club}} اور دیگر تنظیمیں",
     "campusOffice": "یونیورسٹی کے زیر انتظام",
+    "campusHostTooltip": "یونیورسٹی کے زیر انتظام، یہ کوئی کلب نہیں",
+    "studentUnionTooltip": "طلبہ یونین، یہ کوئی کلب نہیں",
     "upcomingEvents": "آنے والے ایونٹس",
     "eventCount_one": "{{count}} تقریب",
     "positionCount_one": "{{count}} عہدہ",

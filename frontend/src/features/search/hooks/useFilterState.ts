@@ -5,7 +5,7 @@ import {
   clearNarrowingFilterState,
 } from "@/features/search/api/filterService";
 import { eventFiltersChanged, useSearchStore, type FilterUpdateSource } from "@/features/search/store/search.store";
-import type { EventDateFilter, FilterState } from "@/shared/types";
+import type { EventDateFilter, EventHostScope, FilterState } from "@/shared/types";
 
 type FilterStateUpdater = FilterState | ((current: FilterState) => FilterState);
 
@@ -75,7 +75,7 @@ export function useFilterState() {
       featured: s.featured,
       sportsGame: s.sportsGame,
       recurring: s.recurring,
-      clubsOnly: s.clubsOnly,
+      hostScope: s.hostScope,
       campusSeasonIds: s.campusSeasonIds,
       selectedClubs: s.selectedClubs,
       goingFilter: s.goingFilter,
@@ -160,8 +160,8 @@ export function useFilterState() {
     (value: boolean) => updateFilterState({ recurring: value }),
     [updateFilterState],
   );
-  const setClubsOnly = useCallback(
-    (value: boolean) => updateFilterState({ clubsOnly: value }),
+  const setHostScope = useCallback(
+    (value: EventHostScope) => updateFilterState({ hostScope: value }),
     [updateFilterState],
   );
   const setCampusSeasonIds = useCallback(
@@ -217,7 +217,7 @@ export function useFilterState() {
     setFeatured,
     setSportsGame,
     setRecurring,
-    setClubsOnly,
+    setHostScope,
     setCampusSeasonIds,
     toggleCampusSeason,
     setGoingFilter,

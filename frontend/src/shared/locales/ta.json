@@ -203,7 +203,12 @@
     "anyPrice": "எந்த விலையும்",
     "clearSection": "{{section}} அழி",
     "allLocations": "எல்லா இடங்களும்",
-    "clubsOnly": "அமைப்புகள் மட்டும்",
+    "hostScope": {
+      "label": "நிகழ்வுகளை நடத்துவது யார்",
+      "clubs": "அமைப்புகள் மட்டும்",
+      "all": "அமைப்புகளும் பல்கலைக்கழகமும்",
+      "institutional": "பல்கலைக்கழகம் மட்டும்"
+    },
     "otherPlaces": "பிற இடங்கள்",
     "searchLocations": "இடங்களைத் தேடு",
     "noLocations": "இன்னும் இடங்கள் இல்லை",

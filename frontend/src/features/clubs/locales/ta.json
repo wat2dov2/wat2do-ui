@@ -72,6 +72,8 @@
     "clubLabel_one": "அமைப்பு",
     "badgeMenuLabel": "{{club}} மற்றும் பிற அமைப்புகள்",
     "campusOffice": "பல்கலைக்கழகம் நடத்துகிறது",
+    "campusHostTooltip": "பல்கலைக்கழகம் நடத்துகிறது, இது கிளப் அல்ல",
+    "studentUnionTooltip": "மாணவர் சங்கம், இது கிளப் அல்ல",
     "upcomingEvents": "வரவிருக்கும் நிகழ்வுகள்",
     "eventCount_one": "{{count}} நிகழ்வு",
     "positionCount_one": "{{count}} பதவி",

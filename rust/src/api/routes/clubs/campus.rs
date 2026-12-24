@@ -1,11 +1,12 @@
-//! `/clubs/campus`: the clubs a school's campus runs (`clubs.organizer_kind`
-//! `campus`: its offices, varsity athletics, careers, residence, student
-//! life), for the accounts trying campus events out.
+//! `/clubs/campus`: a school's hosts that are not student clubs
+//! (`clubs.organizer_kind`): those its campus runs (`campus`: its offices,
+//! varsity athletics, careers, residence, student life) and its student
+//! unions (`student_gov`), for the accounts trying campus events out.
 //!
 //! While campus events are tried out (Tony, 2026-12-12: only his own
 //! account), the kind is told to no one else: every public response reads
 //! as it did before clubs had kinds, and this route answers 404 to any other
-//! account, so the site shows campus organizers only to the listed accounts.
+//! account, so only the listed accounts see which hosts are not clubs.
 
 use axum::Json;
 use axum::extract::State;
@@ -26,32 +27,41 @@ use crate::schools::normalize_slug;
 pub const NOT_SERVED: &str = "Not Found";
 
 /// While campus events are tried out, exactly the accounts
-/// `CAMPUS_EVENTS_USER_IDS` lists see which clubs the campus runs, whatever
-/// their role.
+/// `CAMPUS_EVENTS_USER_IDS` lists see which hosts are not student clubs,
+/// whatever their role.
 pub fn previews_campus_events(user: Uuid, listed: &[Uuid]) -> bool {
     listed.contains(&user)
 }
 
-/// The clubs a school's campus runs.
+/// A school's approved hosts that are not student clubs, by club id.
 #[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
 pub struct CampusClubs {
-    /// The school's approved clubs whose organizer is the campus, by id.
+    /// Those the campus runs.
     pub club_ids: Vec<i64>,
+    /// Its student unions, graduate and college ones included.
+    pub student_gov_ids: Vec<i64>,
 }
 
-/// The approved clubs of `school` (a slug) that its campus runs, by id.
-pub async fn campus_club_ids(db: &sqlx::PgPool, school: &str) -> Result<Vec<i64>, ApiError> {
-    let ids = read_with_retry(|| {
-        sqlx::query_scalar::<_, i32>(
-            "SELECT c.id FROM public.clubs c JOIN public.schools s ON s.id = c.school_id \
-             WHERE s.slug = $1 AND c.status = 'approved' AND c.organizer_kind = 'campus' \
-             ORDER BY c.id",
+/// The approved hosts of `school` (a slug) that are not student clubs.
+async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, ApiError> {
+    let (club_ids, student_gov_ids) = read_with_retry(|| {
+        sqlx::query_as::<_, (Vec<i64>, Vec<i64>)>(
+            "SELECT \
+                 COALESCE(array_agg(c.id::bigint ORDER BY c.id) \
+                     FILTER (WHERE c.organizer_kind = 'campus'), '{}'), \
+                 COALESCE(array_agg(c.id::bigint ORDER BY c.id) \
+                     FILTER (WHERE c.organizer_kind = 'student_gov'), '{}') \
+             FROM public.clubs c JOIN public.schools s ON s.id = c.school_id \
+             WHERE s.slug = $1 AND c.status = 'approved'",
         )
         .bind(school)
-        .fetch_all(db)
+        .fetch_one(db)
     })
     .await?;
-    Ok(ids.into_iter().map(i64::from).collect())
+    Ok(CampusClubs {
+        club_ids,
+        student_gov_ids,
+    })
 }
 
 #[utoipa::path(
@@ -60,7 +70,7 @@ pub async fn campus_club_ids(db: &sqlx::PgPool, school: &str) -> Result<Vec<i64>
     tag = "clubs",
     operation_id = "list_campus_clubs_clubs_campus_get",
     summary = "List Campus Clubs",
-    description = "The school's clubs its campus runs, for the accounts trying campus events out; 404 for every other account.",
+    description = "The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.",
     params(("school" = String, Query, min_length = 1, max_length = 255)),
     responses(
         (status = 200, description = "Successful Response", body = CampusClubs),
@@ -80,8 +90,9 @@ pub async fn list_campus_clubs(
         .query(&query, "school")
         .string(Length::default().min(1).max(MAX_SCHOOL_LENGTH));
     check.finish()?;
-    let club_ids = campus_club_ids(&state.db, &normalize_slug(&school)).await?;
-    Ok(Json(CampusClubs { club_ids }))
+    campus_clubs(&state.db, &normalize_slug(&school))
+        .await
+        .map(Json)
 }
 
 #[cfg(test)]

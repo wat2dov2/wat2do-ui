@@ -54,6 +54,8 @@
     "past": "ਪਿਛਲਾ",
     "noEventsScheduled": "ਕੋਈ ਇਵੈਂਟ ਨਿਯਤ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ",
     "noEventsScheduledDesc": "ਵਰਤਮਾਨ ਵਿੱਚ ਕੋਈ ਸਮਾਗਮ ਨਿਯਤ ਨਹੀਂ ਹਨ। ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਜਾਂਚ ਕਰੋ!",
+    "noInstitutionalEvents": "ਅਜੇ ਯੂਨੀਵਰਸਿਟੀ ਦਾ ਕੋਈ ਇਵੈਂਟ ਨਹੀਂ",
+    "noInstitutionalEventsDesc": "ਯੂਨੀਵਰਸਿਟੀ ਜਾਂ ਵਿਦਿਆਰਥੀ ਯੂਨੀਅਨ ਵੱਲੋਂ ਹਾਲੇ ਕੁਝ ਨਹੀਂ ਹੈ। ਬਾਅਦ ਵਿੱਚ ਮੁੜ ਵੇਖੋ!",
     "dateFilter": {
       "label": "ਇਵੈਂਟ ਦੀ ਤਾਰੀਖ",
       "any": "ਕੋਈ ਵੀ ਦਿਨ",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{location}} ਦੇ ਨੇੜੇ {{count}} ਸਮਾਗਮ",
       "campusWorld": "ਕੈਂਪਸ ਦਾ 3D ਨਕਸ਼ਾ",
       "mapCredit": "© OpenStreetMap ਯੋਗਦਾਨੀ",
-      "notOnCampusMap": "ਕੈਂਪਸ ਦੇ ਨਕਸ਼ੇ ਉੱਤੇ ਨਹੀਂ",
       "placeEvents": "{{count}} ਇਵੈਂਟ",
       "placeEvents_one": "{{count}} ਇਵੈਂਟ",
       "placeEvents_other": "{{count}} ਇਵੈਂਟ",

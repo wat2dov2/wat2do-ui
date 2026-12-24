@@ -3594,7 +3594,7 @@
           "clubs"
         ],
         "summary": "List Campus Clubs",
-        "description": "The school's clubs its campus runs, for the accounts trying campus events out; 404 for every other account.",
+        "description": "The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.",
         "operationId": "list_campus_clubs_clubs_campus_get",
         "parameters": [
           {
@@ -9312,9 +9312,10 @@
       },
       "CampusClubs": {
         "type": "object",
-        "description": "The clubs a school's campus runs.",
+        "description": "A school's approved hosts that are not student clubs, by club id.",
         "required": [
-          "club_ids"
+          "club_ids",
+          "student_gov_ids"
         ],
         "properties": {
           "club_ids": {
@@ -9323,7 +9324,15 @@
               "type": "integer",
               "format": "int64"
             },
-            "description": "The school's approved clubs whose organizer is the campus, by id."
+            "description": "Those the campus runs."
+          },
+          "student_gov_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Its student unions, graduate and college ones included."
           }
         }
       },
@@ -13902,17 +13911,12 @@
           {
             "type": "object",
             "required": [
-              "side_by_side_map",
               "campus_events"
             ],
             "properties": {
-              "side_by_side_map": {
-                "type": "boolean",
-                "description": "Whether the events page shows this account its grid beside the 3D\ncampus map: only the accounts the API's settings list, while it is\ntried out."
-              },
               "campus_events": {
                 "type": "boolean",
-                "description": "Whether the site shows this account which clubs the campus runs\n(`GET /clubs/campus`): only the accounts the API's settings list,\nwhile campus events are tried out."
+                "description": "Whether the site shows this account which hosts are not student clubs\n(`GET /clubs/campus`): only the accounts the API's settings list,\nwhile campus events are tried out."
               }
             }
           }

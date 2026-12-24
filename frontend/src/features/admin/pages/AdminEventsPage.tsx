@@ -445,7 +445,7 @@ export function AdminEventsPage() {
             />
           </Stack>
         </TabsContent>
-        <EventDetailsModal eventId={selectedEventId} event={selectedEvent} onClose={clearSelectedEvent} allEvents={events} hideSimilarEvents />
+        <EventDetailsModal eventId={selectedEventId} event={selectedEvent} onClose={clearSelectedEvent} allEvents={events} />
       </Stack>
     </Tabs>
   );

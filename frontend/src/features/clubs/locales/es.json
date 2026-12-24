@@ -73,6 +73,8 @@
     "clubLabel_many": "organizaciones",
     "badgeMenuLabel": "{{club}} y otras organizaciones",
     "campusOffice": "A cargo de la universidad",
+    "campusHostTooltip": "A cargo de la universidad, no es un club",
+    "studentUnionTooltip": "Sindicato estudiantil, no es un club",
     "upcomingEvents": "Próximos eventos",
     "eventCount_one": "{{count}} evento",
     "eventCount_many": "{{count}} eventos",

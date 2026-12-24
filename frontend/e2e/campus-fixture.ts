@@ -186,8 +186,6 @@ export interface Visitor {
   email: string;
   role: "user" | "admin";
   club: (typeof CLUBS)[number] | null;
-  /** The API lets them see the events grid beside the 3D campus map (`/users/me` `side_by_side_map`). */
-  sideBySideMap?: boolean;
 }
 
 /** Runs club 1, which hosts event 1. */
@@ -242,7 +240,7 @@ export async function installMocks(
     }
     if (path === "/users/me") {
       return visitor
-        ? json({ id: "user-1", email: visitor.email, school: "uwaterloo", role: visitor.role, interests: [], side_by_side_map: visitor.sideBySideMap === true, campus_events: false })
+        ? json({ id: "user-1", email: visitor.email, school: "uwaterloo", role: visitor.role, interests: [], campus_events: false })
         : json({ detail: "Not authenticated" }, 401);
     }
     if (path === "/clubs/mine") return json(visitor?.club ? [visitor.club] : []);
@@ -312,7 +310,7 @@ export async function cacheSignIn(page: Page, visitor: Visitor) {
       id: "user-1", fullName: null, avatarUrl: null, faculty: "", interests: [], isFirstYear: false,
       school: "uwaterloo", role: visitor.role, hasClub: clubs.length > 0, clubs,
       clubId: clubs[0]?.id ?? null, clubName: clubs[0]?.club_name ?? null,
-      payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null, sideBySideMap: visitor.sideBySideMap === true, campusEvents: false,
+      payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null, campusEvents: false,
     },
   }] as const);
 }

@@ -76,7 +76,6 @@ export function OnboardingPage() {
         payoutEmail: currentProfile?.payoutEmail ?? null,
         promoterTosAcceptedAt: currentProfile?.promoterTosAcceptedAt ?? null,
         promoterTosVersion: currentProfile?.promoterTosVersion ?? null,
-        sideBySideMap: currentProfile?.sideBySideMap ?? false,
         campusEvents: currentProfile?.campusEvents ?? false,
       };
 

@@ -4,6 +4,7 @@
  */
 
 import type { Club } from "@/shared/types";
+import type { NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import type {
   ApiCampusClubs,
   ApiClubClaimLinkResponse,
@@ -34,15 +35,16 @@ export type PaginatedClubsResponse = Omit<ApiPaginatedClubsResponse, "items"> & 
 };
 
 /**
- * The clubs `school`'s campus runs, by id. The API tells only the accounts
- * trying campus events out (`/users/me` `campus_events`), so only they ask.
+ * `school`'s hosts that are not student clubs, by club id. The API tells only
+ * the accounts trying campus events out (`/users/me` `campus_events`), so only
+ * they ask.
  */
-export function campusClubsQueryOptions(school: string, userId: string) {
+export function nonClubHostsQueryOptions(school: string, userId: string) {
   return queryOptions({
     queryKey: queryKeys.clubs.campus(school, userId),
-    queryFn: async (): Promise<ReadonlySet<number>> => {
-      const { club_ids } = await api.get<ApiCampusClubs>(`/clubs/campus?school=${encodeURIComponent(school)}`);
-      return new Set(club_ids);
+    queryFn: async (): Promise<NonClubHosts> => {
+      const { club_ids, student_gov_ids } = await api.get<ApiCampusClubs>(`/clubs/campus?school=${encodeURIComponent(school)}`);
+      return { campus: new Set(club_ids), studentGov: new Set(student_gov_ids) };
     },
   });
 }

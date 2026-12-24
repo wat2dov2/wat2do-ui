@@ -203,7 +203,12 @@
     "anyPrice": "کوئی بھی قیمت",
     "clearSection": "{{section}} صاف کریں",
     "allLocations": "تمام مقامات",
-    "clubsOnly": "صرف تنظیمیں",
+    "hostScope": {
+      "label": "تقریبات کون منعقد کرتا ہے",
+      "clubs": "صرف تنظیمیں",
+      "all": "تنظیمیں اور یونیورسٹی",
+      "institutional": "صرف یونیورسٹی"
+    },
     "otherPlaces": "دیگر جگہیں",
     "searchLocations": "مقام تلاش کریں",
     "noLocations": "ابھی کوئی مقام نہیں",

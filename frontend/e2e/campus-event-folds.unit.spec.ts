@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { foldCampusEvents } from "../src/features/events/lib/campusEventFolds";
 import { groupEventsByDateSection } from "../src/features/events/lib/eventDateSections";
 import { controlBox } from "../src/shared/config/controlBox";
@@ -7,7 +8,7 @@ import type { Event } from "../src/shared/types";
 const TIMEZONE = () => "America/Toronto";
 // Monday, January 11, 2027, 9:00 AM in Toronto.
 const NOW = new Date("2027-01-11T14:00:00Z");
-const CAMPUS = new Set([1]);
+const HOSTS: NonClubHosts = { campus: new Set([1]), studentGov: new Set([2]) };
 const NO_DAYS: ReadonlySet<string> = new Set();
 const perDay = controlBox.eventDiscovery.campusEventsPerDay;
 
@@ -19,9 +20,9 @@ function event(id: number, start: string, clubId: number, cohostIds: number[] = 
   } as unknown as Event;
 }
 
-function fold(events: Event[], options: { campus?: ReadonlySet<number> | null; open?: ReadonlySet<string>; includePast?: boolean } = {}) {
+function fold(events: Event[], options: { hosts?: NonClubHosts | null; open?: ReadonlySet<string>; includePast?: boolean } = {}) {
   const groups = groupEventsByDateSection(events, TIMEZONE, NOW, options.includePast);
-  return foldCampusEvents(groups, options.campus === undefined ? CAMPUS : options.campus, options.open ?? NO_DAYS, TIMEZONE, NOW);
+  return foldCampusEvents(groups, options.hosts === undefined ? HOSTS : options.hosts, options.open ?? NO_DAYS, TIMEZONE, NOW);
 }
 
 test("a day shows its first few campus events in time order and folds the rest under one row", () => {
@@ -50,6 +51,14 @@ test("a week's section folds each of its days on its own, by the school's calend
   expect(opened.events).toHaveLength(thursday.length + 1 + friday.length);
 });
 
+test("student union events are neither counted nor folded, alone or with the campus", () => {
+  const union = Array.from({ length: perDay + 2 }, (_, index) => event(index + 1, `2027-01-12T${13 + index}:00:00Z`, 2, index % 2 ? [1] : []));
+  const campus = Array.from({ length: perDay + 1 }, (_, index) => event(40 + index, `2027-01-12T${19 + index}:00:00Z`, 1));
+  const [tomorrow] = fold([...union, ...campus]);
+  expect(tomorrow.events.map(item => item.id)).toEqual([...union, ...campus.slice(0, perDay)].map(item => item.id));
+  expect(tomorrow.folds.map(item => item.count)).toEqual([1]);
+});
+
 test("club events, a club's event with the campus, and past events never fold", () => {
   const clubs = Array.from({ length: perDay + 3 }, (_, index) => event(index + 1, `2027-01-12T${15 + index}:00:00Z`, 9));
   const shared = Array.from({ length: perDay + 1 }, (_, index) => event(40 + index, `2027-01-12T${15 + index}:30:00Z`, 1, [9]));
@@ -65,7 +74,7 @@ test("club events, a club's event with the campus, and past events never fold", 
 
 test("every other reader, and a list that asks for particular events, sees every event", () => {
   const today = Array.from({ length: perDay + 4 }, (_, index) => event(index + 1, `2027-01-11T${15 + index}:00:00Z`, 1));
-  const [group] = fold(today, { campus: null });
+  const [group] = fold(today, { hosts: null });
   expect(group.events).toHaveLength(today.length);
   expect(group.folds).toEqual([]);
 });

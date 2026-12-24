@@ -54,6 +54,8 @@
     "past": "گزشتہ",
     "noEventsScheduled": "کوئی ایونٹ شیڈول نہیں",
     "noEventsScheduledDesc": "فی الحال کوئی ایونٹ شیڈول نہیں ہے۔ بعد میں دوبارہ چیک کریں!",
+    "noInstitutionalEvents": "ابھی یونیورسٹی کی کوئی تقریب نہیں",
+    "noInstitutionalEventsDesc": "یونیورسٹی یا طلبہ یونین کی طرف سے فی الحال کچھ نہیں۔ بعد میں دوبارہ دیکھیں!",
     "dateFilter": {
       "label": "ایونٹ کی تاریخ",
       "any": "کوئی بھی دن",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{location}} کے قریب {{count}} تقریبات",
       "campusWorld": "کیمپس کا 3D نقشہ",
       "mapCredit": "© OpenStreetMap کے معاونین",
-      "notOnCampusMap": "کیمپس کے نقشے پر نہیں",
       "placeEvents": "{{count}} ایونٹ",
       "placeEvents_one": "{{count}} ایونٹ",
       "placeEvents_other": "{{count}} ایونٹس",

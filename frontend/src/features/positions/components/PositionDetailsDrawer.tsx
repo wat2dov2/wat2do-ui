@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, Clock, DollarSign, ExternalLink, MapPin, Mail } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { PositionList } from "@/features/positions/components/PositionList";
 import { PositionCardImage } from "@/features/positions/components/PositionCardImage";
 import { SavePositionButton } from "@/features/positions/components/SavePositionButton";
 import { formatPositionDeadline } from "@/features/positions/lib/positionDates";
@@ -73,10 +72,6 @@ export function PositionDetailsDrawer({
   const deadline = useMemo(
     () => (position ? formatPositionDeadline(position, i18n.language, getSchoolTimezone(position.school)) : null),
     [i18n.language, position, getSchoolTimezone],
-  );
-  const morePositions = useMemo(
-    () => positions.filter((item) => item.id !== position?.id).slice(0, 4),
-    [position?.id, positions],
   );
   const sourceHref = sanitizeHref(position?.source_url ?? "");
   const index = positions.findIndex((item) => item.id === position?.id);
@@ -203,18 +198,6 @@ export function PositionDetailsDrawer({
                   ) : null}
                 </Stack>
               </FormGrid>
-              {morePositions.length > 0 ? (
-                <>
-                  <Separator />
-                  <Section title={t("positions.morePositions")}>
-                    <PositionList
-                      positions={morePositions}
-                      isLoading={false}
-                      onPositionClick={onSelect}
-                    />
-                  </Section>
-                </>
-              ) : null}
             </DrawerBody>
           </>
         ) : null}

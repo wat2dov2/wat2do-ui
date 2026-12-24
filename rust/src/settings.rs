@@ -69,14 +69,11 @@ pub struct Settings {
     /// uvicorn's `FORWARDED_ALLOW_IPS`: peers whose `X-Forwarded-For` and
     /// `X-Forwarded-Proto` rewrite the request's client and scheme.
     pub forwarded_allow_ips: Vec<String>,
-    /// `SIDE_BY_SIDE_MAP_USER_IDS`: the only accounts that see the events
-    /// page's grid beside the 3D campus map while it is tried out, as a JSON
-    /// list of `users.id`. It names people, so it lives with the other
-    /// settings rather than in the repository. Only Rust reads it.
-    pub side_by_side_map_user_ids: Vec<Uuid>,
-    /// `CAMPUS_EVENTS_USER_IDS`: the only accounts that see which clubs the
-    /// campus runs (`clubs.organizer_kind`) while campus events are tried
-    /// out, as a JSON list of `users.id`, kept like the list above.
+    /// `CAMPUS_EVENTS_USER_IDS`: the only accounts that see which hosts are
+    /// not student clubs (`clubs.organizer_kind`) while campus events are
+    /// tried out, as a JSON list of `users.id`. It names people, so it lives
+    /// with the other settings rather than in the repository. Only Rust reads
+    /// it.
     pub campus_events_user_ids: Vec<Uuid>,
 }
 
@@ -185,7 +182,6 @@ impl Settings {
                 .split(',')
                 .map(|host| host.trim().to_owned())
                 .collect(),
-            side_by_side_map_user_ids: user_ids("SIDE_BY_SIDE_MAP_USER_IDS")?,
             campus_events_user_ids: user_ids("CAMPUS_EVENTS_USER_IDS")?,
         })
     }
@@ -332,31 +328,19 @@ mod tests {
     }
 
     #[test]
-    fn preview_accounts_are_json_lists_of_user_ids() {
-        let unset = test_settings(&[]);
-        assert!(unset.side_by_side_map_user_ids.is_empty());
-        assert!(unset.campus_events_user_ids.is_empty());
+    fn preview_accounts_are_a_json_list_of_user_ids() {
+        assert!(test_settings(&[]).campus_events_user_ids.is_empty());
         let id = "6f1c8a1e-0d7b-4c55-9a43-2b8e8f0c1d2e";
-        let other = "0b5e6a43-9f0e-4d3c-8a9b-6c1d2e3f4a5b";
-        let settings = test_settings(&[
-            ("SIDE_BY_SIDE_MAP_USER_IDS", &format!(r#"[" {id} "]"#)),
-            ("CAMPUS_EVENTS_USER_IDS", &format!(r#"["{other}"]"#)),
-        ]);
-        assert_eq!(
-            settings.side_by_side_map_user_ids,
-            [Uuid::parse_str(id).unwrap()]
-        );
+        let settings = test_settings(&[("CAMPUS_EVENTS_USER_IDS", &format!(r#"[" {id} "]"#))]);
         assert_eq!(
             settings.campus_events_user_ids,
-            [Uuid::parse_str(other).unwrap()]
+            [Uuid::parse_str(id).unwrap()]
         );
-        for name in ["SIDE_BY_SIDE_MAP_USER_IDS", "CAMPUS_EVENTS_USER_IDS"] {
-            let lookup = |variable: &str| match variable {
-                "DATABASE_URL" => Some("postgres://localhost/wat2do".to_owned()),
-                listed if listed == name => Some(r#"["not-an-id"]"#.to_owned()),
-                _ => None,
-            };
-            assert!(Settings::from_lookup(lookup).is_err());
-        }
+        let lookup = |variable: &str| match variable {
+            "DATABASE_URL" => Some("postgres://localhost/wat2do".to_owned()),
+            "CAMPUS_EVENTS_USER_IDS" => Some(r#"["not-an-id"]"#.to_owned()),
+            _ => None,
+        };
+        assert!(Settings::from_lookup(lookup).is_err());
     }
 }

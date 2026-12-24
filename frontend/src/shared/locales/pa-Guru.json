@@ -203,7 +203,12 @@
     "anyPrice": "ਕੋਈ ਵੀ ਕੀਮਤ",
     "clearSection": "{{section}} ਸਾਫ਼ ਕਰੋ",
     "allLocations": "ਸਾਰੀਆਂ ਥਾਵਾਂ",
-    "clubsOnly": "ਸਿਰਫ਼ ਸੰਸਥਾਵਾਂ",
+    "hostScope": {
+      "label": "ਇਵੈਂਟ ਕੌਣ ਕਰਵਾਉਂਦਾ ਹੈ",
+      "clubs": "ਸਿਰਫ਼ ਸੰਸਥਾਵਾਂ",
+      "all": "ਸੰਸਥਾਵਾਂ ਅਤੇ ਯੂਨੀਵਰਸਿਟੀ",
+      "institutional": "ਸਿਰਫ਼ ਯੂਨੀਵਰਸਿਟੀ"
+    },
     "otherPlaces": "ਹੋਰ ਥਾਵਾਂ",
     "searchLocations": "ਥਾਂ ਲੱਭੋ",
     "noLocations": "ਹਾਲੇ ਕੋਈ ਥਾਂ ਨਹੀਂ",

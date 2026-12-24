@@ -72,6 +72,8 @@
     "clubLabel_one": "organisasyon",
     "badgeMenuLabel": "{{club}} at iba pang organisasyon",
     "campusOffice": "Pinapatakbo ng unibersidad",
+    "campusHostTooltip": "Pinapatakbo ng unibersidad, hindi isang club",
+    "studentUnionTooltip": "Unyon ng mga mag-aaral, hindi isang club",
     "upcomingEvents": "Mga paparating na kaganapan",
     "eventCount_one": "{{count}} kaganapan",
     "positionCount_one": "{{count}} posisyon",

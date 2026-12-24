@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useState, type FocusEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { Landmark } from "lucide-react";
 import { clubPagePath } from "@/shared/constants/routes";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
+import { NonClubHostIcon } from "@/features/clubs/components/NonClubHostIcon";
+import type { NonClubKind } from "@/features/clubs/lib/nonClubHosts";
 import { Badge } from "@/shared/ui/badge";
 import { Link } from "@/shared/ui/link";
 import { TruncatedText } from "@/shared/ui/truncated-text";
@@ -22,11 +23,6 @@ const CLUB_NAME_CLASS = "max-w-56 flex-1 font-bold";
 const CLUB_BADGE_CLASS = "tracking-normal flex min-w-0 max-w-full items-center gap-1";
 // Pressed like a Button: it eases down to 0.97 (scale-* sets the scale property, so that is what transitions).
 const PRESSABLE_CLUB_BADGE_CLASS = `${CLUB_BADGE_CLASS} cursor-pointer transition-[background-color,scale] hover:bg-surface-hover active:scale-[0.97]`;
-
-/** A campus organizer's picture in place of a club logo: the campus, not a club, runs it. */
-function CampusAvatar() {
-  return <AvatarStack size="sm" decorative avatars={[{ src: null }]} fallback={<Landmark aria-hidden="true" className="size-3 text-muted-foreground" />} />;
-}
 
 /** The host badge before its event loads: the logo and a name-length line. */
 export function ClubBadgeSkeleton() {
@@ -52,10 +48,11 @@ interface ClubBadgeLinkProps {
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
   /**
-   * The campus runs the event (`useEventHosts`): a building stands for the
-   * host's logo, and its real name follows as a club's would (Tony, 2026-12-23).
+   * Why no club runs the event (`useEventHosts`), null when one does: an icon
+   * that says so stands for the host's logo, and its real name follows as a
+   * club's would (Tony, 2026-12-23).
    */
-  campusOffice?: boolean;
+  nonClub?: NonClubKind | null;
   disabled?: boolean;
   /** Eager on the first screen, so the logos arrive with the page instead of after it. */
   logoLoading?: "eager" | "lazy";
@@ -71,7 +68,7 @@ export function ClubBadgeLink({
   cohosts = [],
   clubLogoUrl,
   verified = false,
-  campusOffice = false,
+  nonClub = null,
   disabled = false,
   logoLoading,
   onNavigate,
@@ -79,13 +76,18 @@ export function ClubBadgeLink({
   onClick,
 }: ClubBadgeLinkProps) {
   const { t } = useTranslation();
+  const [focused, setFocused] = useState(false);
+  const focusHandlers = {
+    onFocus: (event: FocusEvent) => setFocused(event.currentTarget.matches(":focus-visible")),
+    onBlur: () => setFocused(false),
+  };
 
   const avatars = [
     { name: clubName, src: clubLogoUrl ?? "" },
     ...cohosts.map((club) => ({ name: club.club_name, src: club.logo_url ?? "" })),
   ];
   const content = <>
-    {campusOffice ? <CampusAvatar /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
+    {nonClub ? <NonClubHostIcon kind={nonClub} badgeFocused={focused} /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}
@@ -100,6 +102,7 @@ export function ClubBadgeLink({
         onNavigate={onNavigate}
         onMouseDown={onMouseDown}
         onClick={onClick}
+        {...focusHandlers}
       >
         {content}
       </ClubBadgeMenu>
@@ -140,6 +143,7 @@ export function ClubBadgeLink({
           onClick?.(event);
           onNavigate?.();
         }}
+        {...focusHandlers}
       >
         {content}
       </Link>
@@ -154,6 +158,8 @@ interface ClubBadgeMenuProps {
   onNavigate?: () => void;
   onMouseDown?: React.MouseEventHandler;
   onClick?: React.MouseEventHandler;
+  onFocus?: React.FocusEventHandler;
+  onBlur?: React.FocusEventHandler;
 }
 
 /**
@@ -161,11 +167,11 @@ interface ClubBadgeMenuProps {
  * that club's page, as a single club's badge does. The press stops at the badge
  * and its menu, so the card around it does not open too.
  */
-function ClubBadgeMenu({ clubs, label, children, onNavigate, onMouseDown, onClick }: ClubBadgeMenuProps) {
+function ClubBadgeMenu({ clubs, label, children, onNavigate, onMouseDown, onClick, onFocus, onBlur }: ClubBadgeMenuProps) {
   const router = useRouter();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild onMouseDown={onMouseDown} onClick={onClick}>
+      <DropdownMenuTrigger asChild onMouseDown={onMouseDown} onClick={onClick} onFocus={onFocus} onBlur={onBlur}>
         <Badge asChild variant="plain" size="inline" className={PRESSABLE_CLUB_BADGE_CLASS}>
           <button type="button" data-slot="club-badge" aria-label={label}>
             {children}

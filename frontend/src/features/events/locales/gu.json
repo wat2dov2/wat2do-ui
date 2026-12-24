@@ -54,6 +54,8 @@
     "past": "ભૂતકાળ",
     "noEventsScheduled": "કોઈ ઇવેન્ટ શેડ્યૂલ નથી",
     "noEventsScheduledDesc": "હાલમાં કોઈ ઇવેન્ટ શેડ્યૂલ કરેલ નથી. પછીથી ફરી તપાસો!",
+    "noInstitutionalEvents": "હજી યુનિવર્સિટીની કોઈ ઇવેન્ટ નથી",
+    "noInstitutionalEventsDesc": "યુનિવર્સિટી કે વિદ્યાર્થી સંઘ તરફથી હાલ કંઈ નથી. પછી ફરી જુઓ!",
     "dateFilter": {
       "label": "ઇવેન્ટની તારીખ",
       "any": "કોઈપણ દિવસ",
@@ -172,7 +174,6 @@
       "clusterNear_other": "{{location}} નજીક {{count}} ઇવેન્ટ",
       "campusWorld": "કેમ્પસનો 3D નકશો",
       "mapCredit": "© OpenStreetMap યોગદાનકર્તાઓ",
-      "notOnCampusMap": "કેમ્પસના નકશા પર નથી",
       "placeEvents": "{{count}} ઇવેન્ટ",
       "placeEvents_one": "{{count}} ઇવેન્ટ",
       "placeEvents_other": "{{count}} ઇવેન્ટ્સ",

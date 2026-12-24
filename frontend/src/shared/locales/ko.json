@@ -200,7 +200,12 @@
     "anyPrice": "모든 가격",
     "clearSection": "{{section}} 지우기",
     "allLocations": "모든 장소",
-    "clubsOnly": "조직만",
+    "hostScope": {
+      "label": "이벤트 주최",
+      "clubs": "조직만",
+      "all": "조직 및 대학",
+      "institutional": "대학만"
+    },
     "otherPlaces": "기타 장소",
     "searchLocations": "장소 검색",
     "noLocations": "아직 장소가 없어요",

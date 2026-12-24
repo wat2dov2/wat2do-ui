@@ -200,7 +200,12 @@
     "anyPrice": "Any price",
     "clearSection": "Clear {{section}}",
     "allLocations": "All locations",
-    "clubsOnly": "Clubs only",
+    "hostScope": {
+      "label": "Who runs the events",
+      "clubs": "Clubs only",
+      "all": "Clubs and institutional",
+      "institutional": "Institutional only"
+    },
     "otherPlaces": "Other places",
     "searchLocations": "Search locations",
     "noLocations": "No locations yet",

@@ -9,7 +9,7 @@ import { fetchClubEvents } from "@/features/events/api/events.api";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
-import { useIsCampusClub } from "@/features/clubs/hooks/useCampusClubs";
+import { useIsCampusClub } from "@/features/clubs/hooks/useNonClubHosts";
 import { controlBox } from "@/shared/config/controlBox";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";

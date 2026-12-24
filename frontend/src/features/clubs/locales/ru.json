@@ -74,6 +74,8 @@
     "clubLabel_many": "организаций",
     "badgeMenuLabel": "{{club}} и другие организации",
     "campusOffice": "Проводит университет",
+    "campusHostTooltip": "Проводит университет, это не клуб",
+    "studentUnionTooltip": "Студенческий союз, это не клуб",
     "upcomingEvents": "Предстоящие мероприятия",
     "eventCount_one": "{{count}} событие",
     "eventCount_few": "{{count}} события",
