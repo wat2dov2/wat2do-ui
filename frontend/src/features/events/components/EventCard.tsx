@@ -84,7 +84,7 @@ function EventCardComponent({
   stats,
   onEventClick,
   interactive = true,
-  titleHref = interactive ? eventPagePath(event.id) : undefined,
+  titleHref = interactive && !event.campus_calendar ? eventPagePath(event.id) : undefined,
   imagePriority = false,
   className,
 }: EventCardProps) {

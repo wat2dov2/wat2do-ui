@@ -48,6 +48,7 @@ SKIPPED_GET_ROUTES = {
         "Answers only the accounts trying campus events out (CAMPUS_EVENTS_USER_IDS), "
         "so the profiling account gets a 404."
     ),
+    "/events/campus": "Answers only the accounts trying campus events out, as /clubs/campus does.",
     "/qr/{qr_code_id}": "Records a scan and is intentionally excluded from profiling.",
     "/tickets/{code}": "Requires a private ticket code.",
     "/tickets/orders/{order_id}": "Requires one of the profiling account's own ticket orders.",

@@ -819,14 +819,20 @@ export function EventActions({
     }
   }, [event.id, onDeleted, router, t]);
 
+  const addToCalendar = (
+    <EventCalendarDownloadMenu event={event}>
+      <Button type="button" variant="outline" size="sm">
+        <Calendar className="size-4" />
+        {t("common.addToCalendar")}
+      </Button>
+    </EventCalendarDownloadMenu>
+  );
+  // A department calendar's event has no page to share, save or report.
+  if (event.campus_calendar) return addToCalendar;
+
   return (
     <Stack direction="horizontal" gap={2} wrap data-slot="event-actions">
-      <EventCalendarDownloadMenu event={event}>
-        <Button type="button" variant="outline" size="sm">
-          <Calendar className="size-4" />
-          {t("common.addToCalendar")}
-        </Button>
-      </EventCalendarDownloadMenu>
+      {addToCalendar}
       {/* Admins and the hosting club's own members can edit and delete it; the server checks the same. */}
       <ClubManagerView clubId={event.club_id}>
         <Button type="button" variant="outline" size="sm" onClick={handleEdit}>
@@ -948,7 +954,8 @@ export function EventDetailsBody({
             <EventRegistrationCell event={event} />
           </FormGrid>
 
-          <EventAdmissionCard event={event} school={school} />
+          {/* No reminder can be kept for a department calendar's event: nothing is saved behind it. */}
+          {event.campus_calendar ? null : <EventAdmissionCard event={event} school={school} />}
         </Stack>
 
         <Stack gap={6} className="order-4" data-skeleton-key="event-about">

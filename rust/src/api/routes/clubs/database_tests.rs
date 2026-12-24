@@ -866,3 +866,80 @@ async fn only_listed_accounts_learn_which_clubs_the_campus_runs() {
         assert!(page["items"][0].get("organizer_kind").is_none(), "{page}");
     }
 }
+
+#[tokio::test]
+async fn department_calendar_events_reach_only_listed_accounts() {
+    let Some(db) = database() else { return };
+    let (listed, _, listed_token) = user(&db, "user").await;
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let setting = format!(r#"["{listed}"]"#);
+    let settings: &'static Settings = Box::leak(Box::new(test_settings(&[(
+        "CAMPUS_EVENTS_USER_IDS",
+        &setting,
+    )])));
+    let state = AppState::new(settings, db.clone(), None).unwrap();
+    let title = format!("Speed friending {}", Uuid::new_v4());
+    for (name, days) in [(title.clone(), 7), (format!("Past {title}"), -7)] {
+        sqlx::query(
+            "INSERT INTO public.campus_calendar_events \
+                 (school_id, source_url, title, host, location, category, occurrences) \
+             SELECT s.id, $1, $1, 'Residence Life', 'Atrium', 'Games & Recreation', \
+                 jsonb_build_array(jsonb_build_object( \
+                     'dtstart_utc', now() + make_interval(days => $2), 'dtend_utc', NULL)) \
+             FROM public.schools s WHERE s.slug = 'uwaterloo'",
+        )
+        .bind(&name)
+        .bind(days)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+
+    // The listed account gets the one still to come, host named, its source left out.
+    let (status, campus) = get(
+        &state,
+        "/events/campus?school=UWaterloo",
+        Some(&listed_token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{campus}");
+    let mine: Vec<&serde_json::Value> = campus["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|event| event["title"].as_str().unwrap().ends_with(&title))
+        .collect();
+    assert_eq!(mine.len(), 1, "{campus}");
+    assert_eq!(mine[0]["host"], "Residence Life");
+    assert!(mine[0].get("source_url").is_none(), "{campus}");
+    assert_eq!(mine[0]["occurrences"].as_array().unwrap().len(), 1);
+
+    // Any other account, an admin included, is answered as if the route did not exist.
+    let (status, body) = get(
+        &state,
+        "/events/campus?school=uwaterloo",
+        Some(&admin_token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body, json!({"detail": "Not Found"}));
+    let (status, _) = get(&state, "/events/campus?school=uwaterloo", None).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    // The feed never has it, not even for the listed account.
+    let search = title.replace(' ', "%20");
+    for token in [
+        None,
+        Some(listed_token.as_str()),
+        Some(admin_token.as_str()),
+    ] {
+        let (status, feed) = get(
+            &state,
+            &format!("/events/?school=uwaterloo&include_past=true&search={search}"),
+            token,
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{feed}");
+        assert_eq!(feed["items"], json!([]), "{feed}");
+    }
+}
