@@ -136,7 +136,7 @@ FROM (VALUES
     ('uwo', 'Western Events Calendar', 'https://www.uwo.ca/events/', 'campus', 'Western University', '', ARRAY['https://www.uwo.ca/events/_data/current.rss'], false, '', '{}'::text[], 'ev:startdate is the start. A recurring entry appears once, dated at its first time, with its repeat rule in the description: weekly gatherings are not events. Filter5 names the host.'),
     ('carleton', 'Carleton Events', 'https://events.carleton.ca/', 'campus', 'Carleton University', '', ARRAY['https://events.carleton.ca/wp-json/wp/v2/cu_event?per_page=100'], false, '', '{}'::text[], 'An event''s date is acf.cu_event_start_date and cu_event_end_date, never the entry''s own date, which is when it was published; its page is link.'),
     ('carleton', 'Student Experience Office events', 'https://carleton.ca/seo/events/', 'campus', 'Carleton Student Experience Office', '', ARRAY['https://carleton.ca/seo/wp-json/wp/v2/cu_event?per_page=50'], false, '', '{}'::text[], 'Orientation and Campus Activity Board nights. An event''s date is acf.cu_event_start_date, never the entry''s own date, which is when it was published; its page is link.'),
-    ('dalhousie', 'Dalhousie Event Calendar', 'https://events.dal.ca/', 'campus', 'Dalhousie University', '', ARRAY['https://events.dal.ca/live/json/events'], false, '', '{}'::text[], 'date_iso is the start, date2_iso the end. The listing gives no place: open the event''s page for it. A repeating event is one entry a day: report it once with all its dates.'),
+    ('dalhousie', 'Dalhousie Event Calendar', 'https://events.dal.ca/', 'campus', 'Dalhousie University', '', ARRAY['https://events.dal.ca/live/json/events/start_date/{from}/end_date/{to}/response_fields/location,group_title,summary?page={page:1-2}'], false, '', '{}'::text[], 'date_iso is the start, date2_iso the end. A repeating event is one entry a day: report it once with all its dates.'),
     ('dalhousie', 'Dalhousie Art Gallery', 'https://artgallery.dal.ca/events', 'campus', 'Dalhousie Art Gallery', '', '{}'::text[], false, '', '{}'::text[], 'Upcoming events are at the top of the page; dates read dd/mm/yyyy.'),
     ('nyu', 'NYU Skirball Center', 'https://nyuskirball.org/whats-on/', 'campus', 'NYU Skirball', '', ARRAY['https://nyuskirball.org/wp-json/wp/v2/performance?per_page=50&_fields=title,link,meta'], false, '', '{}'::text[], 'Showtimes are in meta.performance_times (date and time); every show is at NYU Skirball, 566 LaGuardia Place.'),
     ('nyu', 'Grey Art Museum events', 'https://greyartmuseum.nyu.edu/events/', 'campus', 'Grey Art Museum', '', '{}'::text[], false, '', '{}'::text[], 'Exhibitions on view are on the same page: only their openings and one-time events count.'),
@@ -179,15 +179,15 @@ SET reads = 'campus', default_club = v.default_club, default_club_id = host.id, 
 FROM (VALUES
     ('mcmaster', 'https://news.mcmaster.ca/events/', 'McMaster University', 'mcmasterhum', 'The main calendar.'),
     ('wlu', 'https://events.wlu.ca/_data/current-live.json', 'Wilfrid Laurier University', '', 'The main calendar.'),
-    ('yorku', 'https://events.yorku.ca/wp-json/wp/v2/mec-events?per_page=50', 'York University', '', 'The main calendar.'),
+    ('yorku', 'https://events.yorku.ca/wp-json/wp/v2/mec-events?per_page=50', 'York University', '', 'The main calendar. date is when an entry was posted, not when it takes place: open the event''s page for that.'),
     ('tmu', 'https://www.torontomu.ca/news-events/events/', 'Toronto Metropolitan University', '', 'The main calendar.'),
     ('ottawa', 'https://www.uottawa.ca/campus-life/events-all/all', 'University of Ottawa', '', 'The main calendar of campus life.'),
     ('sfu', 'https://events.sfu.ca/live/json/events', 'Simon Fraser University', '', 'The main calendar. date_iso is the start, date2_iso the end.'),
     ('concordia', 'https://www.concordia.ca/events.html', 'Concordia University', '', 'The main calendar.'),
     ('guelph', 'https://news.uoguelph.ca/wp-json/tribe/events/v1/events?per_page=50', 'University of Guelph', '', 'The main calendar. start_date is local time.'),
     ('uqam', 'https://evenements.uqam.ca/', 'UQAM', '', 'The main calendar, in French.'),
-    ('nyu', 'https://events.nyu.edu/live/json/events', 'New York University', '', 'The main calendar. date_iso is the start, date2_iso the end. Varsity home games are read from the athletics schedule elsewhere: report every game as already_listed or leave it out.'),
-    ('berkeley', 'https://events.berkeley.edu/live/json/events', 'UC Berkeley', '', 'The main calendar. date_iso is the start, date2_iso the end. Varsity home games are read from the athletics schedule elsewhere: report every game as already_listed or leave it out.')
+    ('nyu', 'https://events.nyu.edu/live/json/events', 'New York University', '', 'The main calendar. date_iso is the start, date2_iso the end; group_title is who posted it, ''NYU Engage'' being the site where student groups post theirs. Varsity home games are read from the athletics schedule elsewhere: report every game as already_listed or leave it out.'),
+    ('berkeley', 'https://events.berkeley.edu/live/json/events', 'UC Berkeley', '', 'The main calendar. date_iso is the start, date2_iso the end; group_title is who posted it. Varsity home games are read from the athletics schedule elsewhere: report every game as already_listed or leave it out.')
 ) AS v (school, url, default_club, handle, notes)
 JOIN public.schools AS school ON school.slug = v.school
 LEFT JOIN LATERAL (
@@ -214,6 +214,24 @@ FROM (VALUES
     ('https://pennclubs.com/events/', 'https://pennclubs.com/events/', ARRAY['https://pennclubs.com/api/events/?format=json&latest_start_time__gte={from}T00:00:00Z'])
 ) AS v (was, url, pages)
 WHERE source.url::text = v.was;
+
+-- Calendars whose address gives only the first part of the 30 days, read to the end.
+-- York's newest entries come first, whatever day they are for. Berkeley's recreation
+-- department posts its opening hours as events and has a calendar of its own.
+UPDATE public.directory_sources AS source
+SET pages = ARRAY[v.page]
+FROM (VALUES
+    ('https://events.nyu.edu/live/json/events', 'https://events.nyu.edu/live/json/events/start_date/{from}/end_date/{to}/response_fields/location,group_title,summary?page={page:1-5}'),
+    ('https://events.berkeley.edu/live/json/events', 'https://events.berkeley.edu/live/json/events/start_date/{from}/end_date/{to}/exclude_group/Recreational%20Sports/response_fields/location,group_title,summary?page={page:1-5}'),
+    ('https://www.uottawa.ca/campus-life/events-all/all', 'https://www.uottawa.ca/campus-life/events-all/all?page={page:0-7}'),
+    ('https://evenements.uqam.ca/', 'https://evenements.uqam.ca/?page={page:1-7}'),
+    ('https://events.yorku.ca/wp-json/wp/v2/mec-events?per_page=50', 'https://events.yorku.ca/wp-json/wp/v2/mec-events?per_page=100&_fields=link,date,title,excerpt&page={page:1-2}'),
+    ('https://wusa.ca/events/', 'https://wusa.ca/wp-json/tribe/events/v1/events?per_page=50&start_date={from}&end_date={to}'),
+    ('https://su.ucalgary.ca/calendar/', 'https://su.ucalgary.ca/wp-json/tribe/events/v1/events?per_page=50&start_date={from}&end_date={to}'),
+    ('https://ussu.ca/events/', 'https://ussu.ca/wp-json/tribe/events/v1/events?per_page=50&start_date={from}&end_date={to}'),
+    ('https://www.ams.ubc.ca/events/', 'https://www.ams.ubc.ca/wp-json/tribe/events/v1/events?per_page=50&start_date={from}&end_date={to}')
+) AS v (url, page)
+WHERE source.url::text = v.url;
 
 -- Calendars that cannot be read: CUSA's is a Google calendar whose robots.txt
 -- refuses readers, UWSA's page is gone (the University of Windsor's calendar is read
