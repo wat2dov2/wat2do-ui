@@ -45,7 +45,10 @@ def timer(label: str, script: str, **schedule: object) -> dict[str, object]:
     return {
         "Label": label,
         "ProgramArguments": [str(CURRENT / script)],
-        "ProcessType": "Background",
+        # Never Background: on a busy Mac that priority kept an event-reminders run waiting for
+        # minutes and another without a database connection (2026-12-24).
+        "ProcessType": "Standard",
+        "Nice": 10,
         "StandardOutPath": "/dev/null",
         "StandardErrorPath": str(LOGS / f"{label.removeprefix('io.wat2do.')}.log"),
         **schedule,
