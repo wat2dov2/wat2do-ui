@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Briefcase } from "lucide-react";
-import { formatPositionDeadlineBadge, PositionDetailsDrawer } from "@/features/positions";
+import { formatPositionDeadlineBadge, PositionDetailsDrawer, positionUrgencyKey } from "@/features/positions";
 import { ProfileListSection, ProfileRow } from "@/features/profile/components/ProfileListSection";
 import { rowImage } from "@/features/profile/hooks/useProfileEvents";
 import { ROUTES } from "@/shared/constants/routes";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import type { Position } from "@/shared/types";
 import { ImageTile } from "@/shared/ui/tile";
 
@@ -13,6 +15,8 @@ import { ImageTile } from "@/shared/ui/tile";
 export function ProfilePositionSection({ positions, isPending }: { positions: Position[]; isPending: boolean }) {
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
+  const quickUi = useQuickUi();
+  const pageClock = usePageClock();
   const [openId, setOpenId] = useState<number | null>(null);
   const open = positions.find((position) => position.id === openId) ?? null;
 
@@ -25,13 +29,16 @@ export function ProfilePositionSection({ positions, isPending }: { positions: Po
         empty={{ icon: Briefcase, text: t("positions.saved.emptyDescription"), action: { label: t("positions.allPositions"), href: ROUTES.POSITIONS } }}
         rowKey={(position) => position.id}
         renderRow={(position) => {
-          const deadline = formatPositionDeadlineBadge(position, i18n.language, getSchoolTimezone(position.school));
+          const timeZone = getSchoolTimezone(position.school);
+          const deadline = formatPositionDeadlineBadge(position, i18n.language, timeZone);
+          // Quick UI: a saved position that has closed, or is about to, says so instead of its date.
+          const urgency = quickUi ? positionUrgencyKey(position, timeZone, pageClock()) : null;
           const image = rowImage(position.source_image_url, position.club_logo_url);
           return (
             <ProfileRow
               media={<ImageTile src={image?.src ?? null} kind={image?.kind ?? "poster"} fallback={<Briefcase aria-hidden="true" className="size-4" />} />}
               title={position.title}
-              description={[position.club_name, deadline ? t("profile.positions.deadline", { date: deadline }) : null].filter(Boolean).join(" · ")}
+              description={[position.club_name, urgency ? t(urgency) : deadline ? t("profile.positions.deadline", { date: deadline }) : null].filter(Boolean).join(" · ")}
               target={{ onOpen: () => setOpenId(position.id) }}
             />
           );
