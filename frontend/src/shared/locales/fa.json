@@ -202,6 +202,9 @@
     "noClubs": "هیچ سازمانی موجود نیست",
     "anyPrice": "هر قیمتی",
     "clearSection": "پاک کردن {{section}}",
+    "more": "بیشتر",
+    "showOnly": "فقط نشان بده",
+    "hasFood": "با غذا",
     "allLocations": "همه‌ی مکان‌ها",
     "hostScope": {
       "label": "برگزارکننده رویدادها",
@@ -363,7 +366,8 @@
   "search": {
     "placeholder": "جستجوی رویدادها",
     "clear": "پاک کردن جستجوی رویداد",
-    "ariaLabel": "لیست رویدادها"
+    "ariaLabel": "لیست رویدادها",
+    "suggestions": "رویدادها و سازمان‌های منطبق"
   },
   "schools": {
     "school": "مدرسه",

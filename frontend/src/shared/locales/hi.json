@@ -202,6 +202,9 @@
     "noClubs": "कोई संगठन उपलब्ध नहीं",
     "anyPrice": "कोई भी कीमत",
     "clearSection": "{{section}} साफ़ करें",
+    "more": "अधिक",
+    "showOnly": "सिर्फ़ ये दिखाएँ",
+    "hasFood": "भोजन वाले",
     "allLocations": "सभी जगहें",
     "hostScope": {
       "label": "कार्यक्रम कौन आयोजित करता है",
@@ -363,7 +366,8 @@
   "search": {
     "placeholder": "ईवेंट खोजें",
     "clear": "ईवेंट खोज साफ़ करें",
-    "ariaLabel": "ईवेंट सूची"
+    "ariaLabel": "ईवेंट सूची",
+    "suggestions": "मिलते-जुलते ईवेंट और संगठन"
   },
   "schools": {
     "school": "विद्यालय",

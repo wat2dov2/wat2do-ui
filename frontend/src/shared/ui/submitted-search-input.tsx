@@ -3,7 +3,8 @@ import { useEnterKeySubmit } from "@/shared/hooks";
 import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress";
 import { cn } from "@/shared/lib/utils";
 import { OUTLINE_CONTROL_STYLES } from "@/shared/ui/button";
-import type { KeyboardEvent } from "react";
+import type { SuggestionComboboxProps } from "@/shared/ui/suggestion-input";
+import type { FocusEventHandler, KeyboardEvent, Ref } from "react";
 
 interface SubmittedSearchInputProps {
   value: string;
@@ -15,7 +16,13 @@ interface SubmittedSearchInputProps {
   clearLabel: string;
   size?: "default" | "lg";
   className?: string;
+  /** Runs before Enter submits: preventing its default keeps the key from submitting. */
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onFocus?: FocusEventHandler<HTMLInputElement>;
+  /** The whole box, which a suggestion list sits under. */
+  boxRef?: Ref<HTMLDivElement>;
+  /** Given while the box has a suggestion list. */
+  combobox?: SuggestionComboboxProps;
   disabled?: boolean;
 }
 
@@ -30,6 +37,9 @@ export function SubmittedSearchInput({
   size = "lg",
   className,
   onKeyDown,
+  onFocus,
+  boxRef,
+  combobox,
   disabled = false,
 }: SubmittedSearchInputProps) {
   const handleEnterSubmit = useEnterKeySubmit<HTMLInputElement>({
@@ -38,6 +48,7 @@ export function SubmittedSearchInput({
 
   return (
     <div
+      ref={boxRef}
       className={cn(
         OUTLINE_CONTROL_STYLES,
         "relative min-w-0 flex-1 overflow-hidden rounded-xl transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
@@ -54,10 +65,12 @@ export function SubmittedSearchInput({
         data-search-input=""
         placeholder={placeholder}
         value={value}
+        {...combobox}
         onChange={(event) => onChange(event.target.value)}
+        onFocus={onFocus}
         onKeyDown={(event) => {
-          handleEnterSubmit(event);
           onKeyDown?.(event);
+          if (!event.defaultPrevented) handleEnterSubmit(event);
         }}
         className={cn(
           "block h-full w-full min-w-0 rounded-none bg-transparent px-3 py-2 text-foreground outline-none placeholder:text-muted-foreground",

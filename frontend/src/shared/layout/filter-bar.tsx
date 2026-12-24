@@ -17,6 +17,8 @@ interface FilterBarProps {
    * button then sits pinned over the row's end and starts them over.
    */
   onReset?: () => void;
+  /** A control that stays in view next to the scrolling chips, however many there are. */
+  beside?: ReactNode;
   "aria-label"?: string;
   "data-testid"?: string;
 }
@@ -82,9 +84,10 @@ function useResetWidth(shown: boolean) {
  * the rest. The one thing pinned is the reset button, over the row's end while
  * the filters differ from the defaults: the chips fade out just before it and
  * scroll under it, and the row ends with room for it, so scrolled to the end
- * the last chip shows in full beside it.
+ * the last chip shows in full beside it. A row given `beside` keeps that
+ * control next to its chips, always in view, and the reset button after it.
  */
-export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, ...props }: FilterBarProps) {
+export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, beside, ...props }: FilterBarProps) {
   const { t } = useTranslation();
   const barRef = useRef<HTMLFieldSetElement>(null);
   const previousQueryKey = useRef(appliedQueryKey);
@@ -98,37 +101,52 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
   const unavailable = disabled || !hydrated;
   const { scrollRef, scrollEndRef, showScrollFade, syncScrollFade,
     syncScrollFadeAfterWheel, dragScrollProps } = useHorizontalScrollFade({ refreshKey });
-  const { resetRef, resetWidth } = useResetWidth(Boolean(onReset));
+  const { resetRef, resetWidth } = useResetWidth(Boolean(onReset) && !beside);
+  const chips = (
+    // Clips sideways only: a row stretched past an end by a drag slides under its own edges.
+    <div className="relative min-w-0 overflow-x-clip" style={{ "--filter-bar-reset": `${resetWidth}px` } as CSSProperties}>
+      <HorizontalScrollFade
+        ref={scrollRef}
+        visible={showScrollFade}
+        coveredEnd={beside ? 0 : resetWidth || undefined}
+        {...dragScrollProps}
+        {...props}
+        role="group"
+        onScroll={syncScrollFade}
+        onWheel={syncScrollFadeAfterWheel}
+        onTouchEnd={syncScrollFade}
+        className="no-visible-scrollbar flex min-w-0 cursor-grab flex-nowrap items-center gap-2 overflow-x-auto pb-1 active:cursor-grabbing"
+      >
+        {children}
+        {/* The row's end: as wide as the reset button over it, so the last chip scrolls clear of it. */}
+        <span ref={scrollEndRef} aria-hidden="true" className="h-px w-(--filter-bar-reset) min-w-px shrink-0" />
+      </HorizontalScrollFade>
+      {onReset && !beside ? (
+        <div ref={resetRef} className="absolute end-0 top-0 bottom-1 flex items-center animate-in fade-in-0 zoom-in-(--motion-enter-scale) duration-(--motion-base) ease-out motion-reduce:animate-none">
+          {/* A chip-sized control: the hit area gives it a fingertip's 44px on touch screens. */}
+          <Button activation="click" variant="outline" size="sm" className="hit-area" aria-label={t("filters.resetFilters")} onClick={onReset}>
+            <RotateCcw aria-hidden="true" />
+            {t("filters.reset")}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <fieldset ref={barRef} data-skeleton-key="filter-bar" data-activation="click" disabled={unavailable} aria-busy={unavailable} className="min-w-0 border-0 p-0 disabled:pointer-events-none">
-      {/* Clips sideways only: a row stretched past an end by a drag slides under its own edges. */}
-      <div className="relative min-w-0 overflow-x-clip" style={{ "--filter-bar-reset": `${resetWidth}px` } as CSSProperties}>
-        <HorizontalScrollFade
-          ref={scrollRef}
-          visible={showScrollFade}
-          coveredEnd={resetWidth}
-          {...dragScrollProps}
-          {...props}
-          role="group"
-          onScroll={syncScrollFade}
-          onWheel={syncScrollFadeAfterWheel}
-          onTouchEnd={syncScrollFade}
-          className="no-visible-scrollbar flex min-w-0 cursor-grab flex-nowrap items-center gap-2 overflow-x-auto pb-1 active:cursor-grabbing"
-        >
-          {children}
-          {/* The row's end: as wide as the reset button over it, so the last chip scrolls clear of it. */}
-          <span ref={scrollEndRef} aria-hidden="true" className="h-px w-(--filter-bar-reset) min-w-px shrink-0" />
-        </HorizontalScrollFade>
-        {onReset ? (
-          <div ref={resetRef} className="absolute end-0 top-0 bottom-1 flex items-center animate-in fade-in-0 zoom-in-(--motion-enter-scale) duration-(--motion-base) ease-out motion-reduce:animate-none">
-            {/* A chip-sized control: the hit area gives it a fingertip's 44px on touch screens. */}
-            <Button activation="click" variant="outline" size="sm" className="hit-area" aria-label={t("filters.resetFilters")} onClick={onReset}>
+      {beside ? (
+        <div className="flex min-w-0 items-start gap-2">
+          {chips}
+          <div className="shrink-0">{beside}</div>
+          {onReset ? (
+            <Button activation="click" variant="outline" size="sm" className="hit-area ms-auto" aria-label={t("filters.resetFilters")} onClick={onReset}>
               <RotateCcw aria-hidden="true" />
-              {t("filters.reset")}
+              {/* A phone's row has no room for the word beside the chips. */}
+              <span className="max-sm:hidden">{t("filters.reset")}</span>
             </Button>
-          </div>
-        ) : null}
-      </div>
+          ) : null}
+        </div>
+      ) : chips}
     </fieldset>
   );
 }

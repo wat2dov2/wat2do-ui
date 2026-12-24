@@ -199,6 +199,9 @@
     "noClubs": "사용 가능한 조직이 없습니다",
     "anyPrice": "모든 가격",
     "clearSection": "{{section}} 지우기",
+    "more": "더보기",
+    "showOnly": "이것만 보기",
+    "hasFood": "음식 제공",
     "allLocations": "모든 장소",
     "hostScope": {
       "label": "이벤트 주최",
@@ -358,7 +361,8 @@
   "search": {
     "placeholder": "이벤트 검색",
     "clear": "이벤트 검색 지우기",
-    "ariaLabel": "이벤트 목록"
+    "ariaLabel": "이벤트 목록",
+    "suggestions": "일치하는 이벤트와 조직"
   },
   "schools": {
     "school": "학교",

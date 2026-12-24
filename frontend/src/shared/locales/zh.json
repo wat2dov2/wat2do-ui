@@ -199,6 +199,9 @@
     "noClubs": "暂无组织",
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
+    "more": "更多",
+    "showOnly": "仅显示",
+    "hasFood": "有食物",
     "allLocations": "所有地点",
     "hostScope": {
       "label": "活动主办方",
@@ -358,7 +361,8 @@
   "search": {
     "placeholder": "搜索活动",
     "clear": "清除活动搜索",
-    "ariaLabel": "活动列表"
+    "ariaLabel": "活动列表",
+    "suggestions": "匹配的活动和组织"
   },
   "schools": {
     "school": "学校",

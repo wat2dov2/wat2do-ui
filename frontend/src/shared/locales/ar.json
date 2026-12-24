@@ -214,6 +214,9 @@
     "noClubs": "لا توجد منظمات متاحة",
     "anyPrice": "أي سعر",
     "clearSection": "مسح {{section}}",
+    "more": "المزيد",
+    "showOnly": "عرض فقط",
+    "hasFood": "مع طعام",
     "allLocations": "كل الأماكن",
     "hostScope": {
       "label": "الجهة المنظمة للفعاليات",
@@ -383,7 +386,8 @@
   "search": {
     "placeholder": "ابحث عن الأحداث",
     "clear": "مسح بحث الأحداث",
-    "ariaLabel": "قائمة الأحداث"
+    "ariaLabel": "قائمة الأحداث",
+    "suggestions": "الفعاليات والمنظمات المطابقة"
   },
   "schools": {
     "school": "المدرسة",

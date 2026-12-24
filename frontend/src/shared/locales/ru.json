@@ -208,6 +208,9 @@
     "noClubs": "Нет доступных организаций",
     "anyPrice": "Любая цена",
     "clearSection": "Очистить: {{section}}",
+    "more": "Ещё",
+    "showOnly": "Показывать только",
+    "hasFood": "С едой",
     "allLocations": "Все места",
     "hostScope": {
       "label": "Кто проводит мероприятия",
@@ -373,7 +376,8 @@
   "search": {
     "placeholder": "Поиск событий",
     "clear": "Очистить поиск событий",
-    "ariaLabel": "Список событий"
+    "ariaLabel": "Список событий",
+    "suggestions": "Подходящие события и организации"
   },
   "schools": {
     "school": "Школа",
