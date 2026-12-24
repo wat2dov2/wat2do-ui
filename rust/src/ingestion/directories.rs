@@ -17,7 +17,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
-use chrono::{DateTime, NaiveDateTime, Offset, TimeDelta, TimeZone, Utc};
+use chrono::{DateTime, NaiveDateTime, NaiveTime, Offset, TimeDelta, TimeZone, Utc};
 use fs2::FileExt;
 use futures_util::{StreamExt, stream};
 use serde::Deserialize;
@@ -421,6 +421,8 @@ impl Prepared {
     }
 }
 
+const LAST_SECOND: NaiveTime = NaiveTime::from_hms_opt(23, 59, 59).expect("a valid time");
+
 /// The source's school, the time there, and the end of the window it is read for.
 async fn school_window(
     pool: &PgPool,
@@ -435,11 +437,9 @@ async fn school_window(
         .parse()
         .map_err(|_| anyhow!("Unknown timezone"))?;
     let local_now = now.with_timezone(&timezone);
-    let horizon = add_wall_days(
-        &timezone,
-        local_now.naive_local(),
-        INGESTION.directory_horizon_days,
-    );
+    // The agent is told the window's last day, so the whole of it counts.
+    let day_end = local_now.date_naive().and_time(LAST_SECOND);
+    let horizon = add_wall_days(&timezone, day_end, INGESTION.directory_horizon_days);
     Ok((school, local_now, horizon.with_timezone(&Utc)))
 }
 
