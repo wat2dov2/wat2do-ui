@@ -501,8 +501,12 @@ def launch_agents(reading: dict[str, Any], control: MaintenanceControl) -> Check
 def sittings(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     red: list[str] = []
     yellow: list[str] = []
-    if reading["hour"] >= control.sittings_check_hour and not reading["sat"]:
-        red.append(f"no school has had its sitting today by {control.sittings_check_hour}:00")
+    # A day with no carousel anywhere needs no sitting, so only work left undone is a fault.
+    if reading["hour"] >= control.sittings_check_hour and reading["due"] and not reading["sat"]:
+        red.append(
+            f"no school has had its sitting today by {control.sittings_check_hour}:00 "
+            f"while {len(reading['due'])} have one due"
+        )
     if reading["failed_moves"]:
         yellow.append(f"{reading['failed_moves']} sitting moves failed today")
     # An account resting after "Try Again Later" or a challenge gets no sitting, post,
