@@ -143,23 +143,52 @@ fn venue(place: &str) -> String {
         .map_or_else(|| place.to_owned(), |parts| parts[1].trim().to_owned())
 }
 
-/// The words of a sport or a team's name that tell teams apart.
+/// Sports whose men's and women's teams train as one and share a page.
+const SHARED: [&str; 8] = [
+    "cross",
+    "fencing",
+    "rowing",
+    "skiing",
+    "squash",
+    "swimming",
+    "track",
+    "wrestling",
+];
+
+/// The words of a sport or a team's name that tell teams apart, with the
+/// abbreviations teams go by ("WBB", "T&F/XC") and the names some have for
+/// their men's and women's teams written out.
 fn words(name: &str) -> HashSet<String> {
     name.to_lowercase()
         .replace(['\'', '\u{2019}'], "")
+        .replace("t&f", "tf")
+        .replace("golden bears", "men")
         .split(|letter: char| !letter.is_alphanumeric())
-        .filter(|word| !matches!(*word, "" | "and" | "ice"))
-        .map(|word| match word {
-            "womens" => "women".to_owned(),
-            "mens" => "men".to_owned(),
-            word => word.to_owned(),
+        .flat_map(|word| match word {
+            "" | "and" | "ice" => vec![],
+            "womens" | "pandas" | "martlets" => vec!["women"],
+            "mens" => vec!["men"],
+            "bball" => vec!["basketball"],
+            "wbb" => vec!["women", "basketball"],
+            "mbb" => vec!["men", "basketball"],
+            "wvb" => vec!["women", "volleyball"],
+            "mvb" => vec!["men", "volleyball"],
+            "whky" => vec!["women", "hockey"],
+            "mhky" => vec!["men", "hockey"],
+            "swim" => vec!["swimming"],
+            "dive" => vec!["diving"],
+            "tf" => vec!["track", "field"],
+            "xc" => vec!["cross", "country"],
+            word => vec![word],
         })
+        .map(str::to_owned)
         .collect()
 }
 
 /// The organization of the team that plays `sport`: the one named for every word
-/// of it, or, when only one of the men's and women's teams plays here, the one
-/// named for the sport alone.
+/// of it, or the one named for the sport alone when that can only be this team's:
+/// the men's and women's teams share it, the other team has a page of its own, or
+/// only this one plays here.
 fn team<'a>(
     sport: &str,
     organizations: &'a [Organization],
@@ -188,7 +217,20 @@ fn team<'a>(
         return None;
     }
     let gendered = bare.len() < sport.len();
-    named(&sport, gendered).or_else(|| (gendered && one_team).then(|| named(&bare, false))?)
+    let other: HashSet<String> = sport
+        .iter()
+        .map(|word| match word.as_str() {
+            "men" => "women".to_owned(),
+            "women" => "men".to_owned(),
+            word => word.to_owned(),
+        })
+        .collect();
+    named(&sport, gendered).or_else(|| {
+        let its_own = one_team
+            || SHARED.iter().any(|shared| bare.contains(*shared))
+            || named(&other, true).is_some();
+        (gendered && its_own).then(|| named(&bare, false))?
+    })
 }
 
 /// The home games of `calendar` that start between `now` and `horizon`, and how
@@ -215,6 +257,11 @@ pub fn home_games(
             skip("away");
             continue;
         };
+        // Sidearm's heading for what is no team's game.
+        if sport.trim() == "General" {
+            skip("no_sport");
+            continue;
+        }
         let Some(starts) = entry.starts else {
             skip("without_time");
             continue;
@@ -342,6 +389,10 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
             organization(4, "Gryphon Football", "campus"),
             organization(5, "Gryphon Sprint Football", "campus"),
             organization(6, "Basketball Men's Student Union", "student_gov"),
+            organization(7, "Guelph Gryphons WBB", "campus"),
+            organization(8, "Gryphons T&F/XC", "campus"),
+            organization(9, "Gryphon Hockey", "campus"),
+            organization(10, "Guelph Swim & Dive", "campus"),
         ];
         let at = |text: &str| text.parse::<DateTime<Utc>>().unwrap();
         home_games(
@@ -434,9 +485,27 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
         assert_eq!(hosts(&["Basketball (M)", "Football"]), [Some(1), Some(4)]);
         assert_eq!(hosts(&["Women's Volleyball"]), [Some(3)]);
         assert_eq!(
+            hosts(&["Basketball - Women", "Track and Field"]),
+            [Some(7), Some(8)]
+        );
+        assert_eq!(
             hosts(&["Women's Volleyball", "Men's Volleyball"]),
             [Some(1), Some(1)]
         );
+        // The women's hockey team has its own page, so the other one is the men's.
+        assert_eq!(
+            hosts(&["Hockey - Women", "Hockey - Men"]),
+            [Some(2), Some(9)]
+        );
+        assert_eq!(
+            hosts(&["Men's Swimming and Diving", "Women's Swimming & Diving"]),
+            [Some(10), Some(10)]
+        );
+        assert_eq!(
+            hosts(&["Martlets Basketball", "Golden Bears Volleyball"]),
+            [Some(7), Some(3)]
+        );
+        assert_eq!(hosts(&["General"]), []);
     }
 
     #[test]

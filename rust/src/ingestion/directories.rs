@@ -214,7 +214,7 @@ async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
         return scrape_schedule(pool, source, now).await;
     }
     let mut prepared = prepare(pool, source, now).await?;
-    let reported = read_listing(&prepared).await?;
+    let reported = one_per_address(read_listing(&prepared).await?);
     let mut counts = save(pool, source, &mut prepared, &reported).await?;
     add(&mut counts, prepared.skipped.clone());
     Ok(counts)
@@ -241,23 +241,23 @@ async fn list_campus_events(
     posters: &HashMap<String, String>,
 ) -> Result<Counts> {
     let mut counts = Counts::new();
-    let mut changed = false;
+    let mut changed = Vec::new();
     for event in events {
         let poster = posters.get(&event.url).cloned();
         let outcome = campus::list(pool, school, source, event, poster).await?;
-        changed |= matches!(outcome, campus::Outcome::Listed | campus::Outcome::Updated);
+        if !matches!(
+            outcome,
+            campus::Outcome::Unchanged | campus::Outcome::AlreadyListed
+        ) {
+            changed.push(event.url.clone());
+        }
         *counts.entry(outcome.key().to_owned()).or_default() += 1;
     }
     let doubles = campus::drop_doubles(pool, school.id).await?;
     if doubles > 0 {
         counts.insert("campus_doubles_dropped".to_owned(), doubles);
     }
-    let open: bool =
-        sqlx::query_scalar("SELECT campus_events_open FROM public.schools WHERE id = $1")
-            .bind(school.id)
-            .fetch_one(pool)
-            .await?;
-    if changed && open {
+    if campus::seen(pool, school.id, &changed).await? {
         revalidate_schools(std::slice::from_ref(&school.slug), &["events"]).await;
     }
     Ok(counts)
@@ -294,7 +294,7 @@ pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Val
     std::fs::create_dir_all(folder)?;
     prepared.write_files(folder)?;
     std::fs::write(folder.join("prompt.md"), &prepared.prompt)?;
-    let reported = read_listing(&prepared).await?;
+    let reported = one_per_address(read_listing(&prepared).await?);
     let mut robots = std::mem::take(&mut prepared.robots);
     let statuses = prepared.statuses();
     let page = prepared.page();
@@ -459,7 +459,7 @@ pub async fn prepare(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Resu
             .context("Engage listing failed")?;
         skipped = engage.skipped;
         vec![(format!("listing{}", extension(&engage.json)), engage.json)]
-    } else if campus {
+    } else if campus || !source.pages.is_empty() {
         let (from, to) = (local_now.date_naive(), last_day.date_naive());
         campus::listing(source, from, to, &timezone, &mut robots).await?
     } else {
@@ -705,6 +705,48 @@ fn report_items(answer: &Map<String, Value>) -> Result<Vec<Map<String, Value>>> 
         .collect())
 }
 
+/// The reported items, one for each address: an event reported once for each of
+/// its days is one item with all of them, and a page with an event in each of
+/// several places keeps them apart, the second one's address ending in `#2`.
+fn one_per_address(reported: Vec<Map<String, Value>>) -> Vec<Map<String, Value>> {
+    let text = |item: &Map<String, Value>, field: &str| {
+        let text = item.get(field).and_then(Value::as_str).unwrap_or_default();
+        text.trim().to_lowercase()
+    };
+    let times = |item: &Map<String, Value>, field: &str| {
+        let times = item.get(field).and_then(Value::as_array);
+        times.cloned().unwrap_or_default()
+    };
+    // Each address's items, and in how many places it has one.
+    let mut items: Vec<(String, Map<String, Value>)> = Vec::new();
+    for mut item in reported {
+        let url = item.get("url").and_then(Value::as_str).unwrap_or_default();
+        let url = url.trim().to_owned();
+        let places = items.iter().filter(|(of, _)| *of == url).count();
+        let same = items.iter_mut().find(|(of, had)| {
+            *of == url
+                && ["title", "location"]
+                    .iter()
+                    .all(|field| text(had, field) == text(&item, field))
+        });
+        if let Some((_, had)) = same {
+            let (mut starts, mut ends) = (times(had, "starts"), times(had, "ends"));
+            ends.resize(starts.len(), Value::from(""));
+            starts.extend(times(&item, "starts"));
+            ends.extend(times(&item, "ends"));
+            had.insert("starts".into(), Value::Array(starts));
+            had.insert("ends".into(), Value::Array(ends));
+            continue;
+        }
+        if places > 0 {
+            let mark = if url.contains('#') { '-' } else { '#' };
+            item.insert("url".into(), json!(format!("{url}{mark}{}", places + 1)));
+        }
+        items.push((url, item));
+    }
+    items.into_iter().map(|(_, item)| item).collect()
+}
+
 /// What `save` does with one reported item.
 #[derive(Debug, PartialEq)]
 enum Decision {
@@ -812,7 +854,13 @@ async fn save(
             insert(pool, &url, prepared.school.id, source.id, status, post)
         };
         let counted = match decision {
-            Decision::Invented => "invented_urls",
+            Decision::Invented => {
+                tracing::warn!(
+                    "Directory source {} reported {url}, which its listing does not hold",
+                    source.id
+                );
+                "invented_urls"
+            }
             Decision::Skip => continue,
             Decision::Campus => {
                 match prepared.campus_event(item, source, now) {
@@ -882,14 +930,19 @@ async fn save(
     for post in posts {
         let url = post["url"].as_str().unwrap_or_default().to_owned();
         if events.iter().any(|event| event.url == url) {
-            insert(
-                pool,
-                &url,
-                prepared.school.id,
-                source.id,
-                "done",
-                Some(post),
+            // With the details of a change, so that it is not reported again.
+            sqlx::query(
+                "INSERT INTO public.ingestion_items \
+                     (source_url, school_id, source, directory_source_id, status, post) \
+                 VALUES ($1, $2, 'directory', $3, 'done', $4) \
+                 ON CONFLICT (source_url) DO UPDATE SET post = excluded.post, updated_at = now() \
+                     WHERE ingestion_items.status = 'done'",
             )
+            .bind(&url)
+            .bind(prepared.school.id)
+            .bind(source.id)
+            .bind(post)
+            .execute(pool)
             .await?;
         }
     }
@@ -918,6 +971,8 @@ pub(super) fn plausible(url: &str, page: &str, listing_host: &str) -> bool {
     if parts.scheme != "https" {
         return false;
     }
+    // An event without a page of its own has its listing's address and a fragment.
+    let url = url.split('#').next().unwrap_or(url);
     if page.contains(url) || page.contains(url.trim_end_matches('/')) {
         return true;
     }
@@ -1043,6 +1098,53 @@ mod tests {
 
     fn item(value: Value) -> Map<String, Value> {
         value.as_object().cloned().expect("an object")
+    }
+
+    #[test]
+    fn an_address_reported_for_several_days_or_places_loses_none() {
+        let night = |place: &str, day: &str, ends: Value| {
+            item(json!({
+                "url": "https://clubs.example.edu/events/gala", "title": "Gala", "location": place,
+                "starts": [format!("2027-01-{day}T19:00")], "ends": ends, "verdict": "campus_event",
+            }))
+        };
+        let items = one_per_address(vec![
+            night("Great Hall", "14", json!([])),
+            night("great hall ", "15", json!(["2027-01-15T21:00"])),
+            night("Church", "16", json!([])),
+            night("Church", "17", json!([])),
+        ]);
+        let shown: Vec<_> = items
+            .iter()
+            .map(|item| {
+                (
+                    item["url"].as_str().unwrap(),
+                    &item["starts"],
+                    &item["ends"],
+                )
+            })
+            .collect();
+        let days = |days: [&str; 2]| json!(days.map(|day| format!("2027-01-{day}T19:00")));
+        assert_eq!(
+            shown,
+            [
+                (
+                    "https://clubs.example.edu/events/gala",
+                    &days(["14", "15"]),
+                    &json!(["", "2027-01-15T21:00"])
+                ),
+                (
+                    "https://clubs.example.edu/events/gala#2",
+                    &days(["16", "17"]),
+                    &json!([""])
+                ),
+            ]
+        );
+        // Both are on the listing, also when it links to another site.
+        for item in &items {
+            let url = item["url"].as_str().unwrap();
+            assert!(plausible(url, LISTING, "calendar.other.org"), "{url}");
+        }
     }
 
     fn decisions(handled: &[(&str, &str)], reported: &[Value]) -> Vec<Decision> {

@@ -5,9 +5,9 @@
 //! friend test of `ingestion/campus_directory_prompt.md`; or `varsity`, an
 //! athletics schedule's home games (`varsity`, no model). A club's event found
 //! on any of them goes through the ingestion queue like every club event. The
-//! campus's own are written here: hosted by a `campus` or `student_gov`
-//! organization, and previews (`all_events.preview`) at a school whose campus
-//! events are not open yet.
+//! campus's own are written here. One hosted by a `campus` organization is a
+//! preview (`all_events.preview`) at a school whose campus events are not open
+//! yet; a student union's (`student_gov`) is everyone's to see, like its posts.
 
 use std::collections::{HashMap, HashSet};
 use std::io::Cursor;
@@ -85,7 +85,10 @@ impl Host {
     }
 }
 
-/// A campus event as its calendar gives it.
+/// A date's start and, when stated, its end.
+pub type Occurrence = (DateTime<Utc>, Option<DateTime<Utc>>);
+
+/// A campus event as one page of its calendar gives it.
 #[derive(Debug, Clone, Serialize)]
 pub struct CampusEvent {
     pub url: String,
@@ -93,8 +96,7 @@ pub struct CampusEvent {
     pub host: Option<Host>,
     pub location: String,
     pub description: String,
-    /// Each date's start and, when stated, its end.
-    pub dates: Vec<(DateTime<Utc>, Option<DateTime<Utc>>)>,
+    pub dates: Vec<Occurrence>,
     pub price: Option<f64>,
     pub registration: bool,
 }
@@ -103,6 +105,8 @@ pub struct CampusEvent {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
     Listed,
+    /// More dates of an event listed here from another page.
+    DatesAdded,
     Updated,
     Unchanged,
     /// Another source's listing of it is on wat2do already.
@@ -113,6 +117,7 @@ impl Outcome {
     pub fn key(self) -> &'static str {
         match self {
             Self::Listed => "campus_listed",
+            Self::DatesAdded => "campus_dates_added",
             Self::Updated => "campus_updated",
             Self::Unchanged => "campus_unchanged",
             Self::AlreadyListed => "campus_already_listed",
@@ -385,8 +390,12 @@ fn local_time(text: &str, timezone: &Tz) -> Option<DateTime<Utc>> {
 /// An event on wat2do that starts when a campus event does.
 #[derive(Debug, sqlx::FromRow)]
 struct Neighbour {
+    /// The campus event's start.
+    starts: DateTime<Utc>,
     title: String,
     club_id: Option<i32>,
+    /// Whether it came from a campus calendar too.
+    campus: bool,
 }
 
 /// Whether two titles that start together name one event: they share at least
@@ -416,28 +425,27 @@ fn same_title(one: &str, other: &str) -> bool {
     shared > 0 && 2 * shared >= one.len().min(other.len())
 }
 
-/// Whether wat2do already lists `event` from somewhere else: an event of the
-/// school that starts when it does, with its title or from its own team.
-async fn listed_elsewhere(
+/// The dates of `event` wat2do does not list from somewhere else yet: at the
+/// others, an event of the school starts with its title, or one its team posted.
+async fn new_dates(
     pool: &PgPool,
     school_id: i32,
     source: &Source,
     event: &CampusEvent,
-) -> Result<bool> {
+) -> Result<Vec<Occurrence>> {
     let starts: Vec<DateTime<Utc>> = event.dates.iter().map(|(start, _)| *start).collect();
     let neighbours: Vec<Neighbour> = sqlx::query_as(
-        "SELECT DISTINCT e.title::text AS title, e.club_id FROM public.all_events e \
+        "SELECT DISTINCT own.starts, e.title::text AS title, e.club_id, \
+             coalesce(e.ingestion_source = $4, false) AS campus FROM public.all_events e \
          JOIN public.event_dates d ON d.event_id = e.id \
          JOIN unnest($2::timestamptz[]) AS own(starts) \
              ON d.dtstart_utc BETWEEN own.starts - $3 AND own.starts + $3 \
-         WHERE e.school_id = $1 AND NOT e.cancelled \
-             AND (e.ingestion_source <> $4 OR e.source_url IS DISTINCT FROM $5)",
+         WHERE e.school_id = $1 AND NOT e.cancelled",
     )
     .bind(school_id)
     .bind(&starts)
     .bind(SAME_START)
     .bind(INGESTION_SOURCE)
-    .bind(&event.url)
     .fetch_all(pool)
     .await?;
     let team = event
@@ -445,19 +453,126 @@ async fn listed_elsewhere(
         .as_ref()
         .and_then(|host| host.organization_id)
         .filter(|id| Some(*id) != source.default_club_id);
-    Ok(neighbours.iter().any(|neighbour| {
-        same_title(&event.title, &neighbour.title) || (team.is_some() && neighbour.club_id == team)
-    }))
+    let listed: HashSet<DateTime<Utc>> = neighbours
+        .into_iter()
+        .filter(|neighbour| {
+            same_title(&event.title, &neighbour.title)
+                || (team.is_some() && neighbour.club_id == team && !neighbour.campus)
+        })
+        .map(|neighbour| neighbour.starts)
+        .collect();
+    let mut dates = event.dates.clone();
+    dates.retain(|(start, _)| !listed.contains(start));
+    Ok(dates)
 }
 
-/// The event this source listed from `event`'s page before, with its dates.
+/// The event listed here from a page, with the dates to come the page gives it.
 #[derive(Debug, sqlx::FromRow)]
 struct Known {
     id: i32,
     title: String,
     location: String,
+    /// Whether other pages give it dates to come too.
+    shared: bool,
     starts: Vec<DateTime<Utc>>,
     ends: Vec<Option<DateTime<Utc>>>,
+}
+
+impl Known {
+    fn names(&self, event: &CampusEvent) -> bool {
+        self.title == event.title && self.location == event.location
+    }
+
+    fn shows(&self, event: &CampusEvent) -> bool {
+        let dates: Vec<_> = self
+            .starts
+            .iter()
+            .copied()
+            .zip(self.ends.iter().copied())
+            .collect();
+        self.names(event) && dates == event.dates
+    }
+}
+
+async fn known(pool: &PgPool, school_id: i32, url: &str) -> Result<Option<Known>> {
+    Ok(sqlx::query_as(
+        "SELECT e.id, e.title::text AS title, e.location::text AS location, \
+             EXISTS (SELECT 1 FROM public.event_dates other WHERE other.event_id = e.id \
+                 AND other.source_url <> $2 AND other.dtstart_utc >= now()) AS shared, \
+             coalesce(array_agg(d.dtstart_utc ORDER BY d.dtstart_utc) \
+                 FILTER (WHERE d.dtstart_utc >= now()), '{}') AS starts, \
+             coalesce(array_agg(d.dtend_utc ORDER BY d.dtstart_utc) \
+                 FILTER (WHERE d.dtstart_utc >= now()), '{}') AS ends \
+         FROM public.all_events e JOIN public.event_dates d ON d.event_id = e.id \
+         WHERE e.school_id = $1 AND d.source_url = $2 AND e.ingestion_source = $3 \
+         GROUP BY e.id ORDER BY e.id DESC LIMIT 1",
+    )
+    .bind(school_id)
+    .bind(url)
+    .bind(INGESTION_SOURCE)
+    .fetch_optional(pool)
+    .await?)
+}
+
+/// The event to come listed here from another page with `event`'s title, place
+/// and host: a calendar that gives each night of a show a page of its own.
+async fn same_show(pool: &PgPool, school_id: i32, event: &CampusEvent) -> Result<Option<i32>> {
+    Ok(sqlx::query_scalar(
+        "SELECT e.id FROM public.all_events e \
+         WHERE e.school_id = $1 AND e.ingestion_source = $2 AND NOT e.cancelled \
+             AND lower(e.title) = lower($3) AND lower(e.location) = lower($4) AND e.club_id = $5 \
+             AND EXISTS (SELECT 1 FROM public.event_dates d \
+                 WHERE d.event_id = e.id AND d.dtstart_utc >= now()) \
+         ORDER BY e.id LIMIT 1",
+    )
+    .bind(school_id)
+    .bind(INGESTION_SOURCE)
+    .bind(&event.title)
+    .bind(&event.location)
+    .bind(event.host.as_ref().and_then(|host| host.organization_id))
+    .fetch_optional(pool)
+    .await?)
+}
+
+/// What a run does with a campus event: to the event `id` here, or to a new one.
+struct Plan {
+    outcome: Outcome,
+    id: Option<i32>,
+    /// The event whose dates from this page the new one takes along.
+    leaves: Option<i32>,
+    dates: Vec<Occurrence>,
+}
+
+async fn plan(pool: &PgPool, school_id: i32, source: &Source, event: &CampusEvent) -> Result<Plan> {
+    let mut plan = Plan {
+        outcome: Outcome::Updated,
+        id: None,
+        leaves: None,
+        dates: event.dates.clone(),
+    };
+    if let Some(known) = known(pool, school_id, &event.url).await? {
+        if known.shows(event) {
+            plan.outcome = Outcome::Unchanged;
+        }
+        // A page that no longer says what the event's other pages do is an event of its own.
+        if known.shared && !known.names(event) {
+            plan.leaves = Some(known.id);
+        } else {
+            plan.id = Some(known.id);
+        }
+        return Ok(plan);
+    }
+    plan.dates = new_dates(pool, school_id, source, event).await?;
+    if plan.dates.is_empty() {
+        plan.outcome = Outcome::AlreadyListed;
+        return Ok(plan);
+    }
+    plan.id = same_show(pool, school_id, event).await?;
+    plan.outcome = match plan.id {
+        Some(_) => Outcome::DatesAdded,
+        None => Outcome::Listed,
+    };
+    Ok(plan)
 }
 
 /// What a run would do with `event`, reading only.
@@ -467,45 +582,12 @@ pub async fn outcome(
     source: &Source,
     event: &CampusEvent,
 ) -> Result<Outcome> {
-    Ok(match known(pool, school_id, &event.url).await? {
-        Some(known) if known.shows(event) => Outcome::Unchanged,
-        Some(_) => Outcome::Updated,
-        None if listed_elsewhere(pool, school_id, source, event).await? => Outcome::AlreadyListed,
-        None => Outcome::Listed,
-    })
+    Ok(plan(pool, school_id, source, event).await?.outcome)
 }
 
 /// Whether the event on `url` is one of the campus events listed here.
 pub async fn lists(pool: &PgPool, school_id: i32, url: &str) -> Result<bool> {
     Ok(known(pool, school_id, url).await?.is_some())
-}
-
-async fn known(pool: &PgPool, school_id: i32, url: &str) -> Result<Option<Known>> {
-    Ok(sqlx::query_as(
-        "SELECT e.id, e.title::text AS title, e.location::text AS location, \
-             array_agg(d.dtstart_utc ORDER BY d.dtstart_utc) AS starts, \
-             array_agg(d.dtend_utc ORDER BY d.dtstart_utc) AS ends \
-         FROM public.all_events e JOIN public.event_dates d ON d.event_id = e.id \
-         WHERE e.school_id = $1 AND e.source_url = $2 AND e.ingestion_source = $3 \
-         GROUP BY e.id ORDER BY e.id LIMIT 1",
-    )
-    .bind(school_id)
-    .bind(url)
-    .bind(INGESTION_SOURCE)
-    .fetch_optional(pool)
-    .await?)
-}
-
-impl Known {
-    fn shows(&self, event: &CampusEvent) -> bool {
-        let dates: Vec<_> = self
-            .starts
-            .iter()
-            .copied()
-            .zip(self.ends.iter().copied())
-            .collect();
-        self.title == event.title && self.location == event.location && dates == event.dates
-    }
 }
 
 /// List `event`, or bring the listing it already has up to date. `poster` is
@@ -524,33 +606,36 @@ pub async fn list(
     else {
         bail!("a campus event needs an organization to host it");
     };
-    let outcome = outcome(pool, school.id, source, event).await?;
-    if matches!(outcome, Outcome::Unchanged | Outcome::AlreadyListed) {
-        return Ok(outcome);
+    let plan = plan(pool, school.id, source, event).await?;
+    if matches!(plan.outcome, Outcome::Unchanged | Outcome::AlreadyListed) {
+        return Ok(plan.outcome);
     }
     let image = match poster {
-        Some(poster) if outcome == Outcome::Listed => poster_image(&poster).await,
+        Some(poster) if plan.id.is_none() => poster_image(&poster).await,
         _ => None,
     };
-    let known = known(pool, school.id, &event.url).await?;
     let mut transaction = pool.begin().await?;
-    let id = match known {
-        Some(known) => {
-            sqlx::query("UPDATE public.all_events SET title = $2, location = $3 WHERE id = $1")
-                .bind(known.id)
-                .bind(&event.title)
-                .bind(&event.location)
-                .execute(&mut *transaction)
-                .await?;
-            known.id
+    let id = match plan.id {
+        Some(id) => {
+            if plan.outcome == Outcome::Updated {
+                sqlx::query("UPDATE public.all_events SET title = $2, location = $3 WHERE id = $1")
+                    .bind(id)
+                    .bind(&event.title)
+                    .bind(&event.location)
+                    .execute(&mut *transaction)
+                    .await?;
+            }
+            id
         }
         None => {
             sqlx::query_scalar(
                 "INSERT INTO public.all_events (title, description, location, club, club_id, \
                      school_id, price, registration, source_url, source_image_url, \
                      ingestion_source, preview) \
-                 SELECT $2, $3, $4, $5, $6, s.id, $7, $8, $9, $10, $11, NOT s.campus_events_open \
-                 FROM public.schools s WHERE s.id = $1 RETURNING id",
+                 SELECT $2, $3, $4, $5, host.id, s.id, $7, $8, $9, $10, $11, \
+                     host.organizer_kind = 'campus' AND NOT s.campus_events_open \
+                 FROM public.schools s JOIN public.clubs host ON host.id = $6 \
+                 WHERE s.id = $1 RETURNING id",
             )
             .bind(school.id)
             .bind(&event.title)
@@ -567,28 +652,83 @@ pub async fn list(
             .await?
         }
     };
-    write_dates(&mut transaction, id, &event.dates, &school.timezone).await?;
+    if let Some(former) = plan.leaves {
+        move_dates(&mut transaction, former, id, &event.url).await?;
+    }
+    write_dates(
+        &mut transaction,
+        id,
+        &event.url,
+        &plan.dates,
+        &school.timezone,
+    )
+    .await?;
     transaction.commit().await?;
-    Ok(outcome)
+    Ok(plan.outcome)
 }
 
-/// Give the event these dates, keeping the rows of the dates it already had so
-/// that people going to them stay.
+/// Take the dates `page` gives from one event to another, with who goes to them.
+async fn move_dates(
+    transaction: &mut sqlx::PgConnection,
+    from: i32,
+    to: i32,
+    page: &str,
+) -> Result<()> {
+    // One statement: a date and the people going to it name the same event at its end.
+    sqlx::query(
+        "WITH going AS (UPDATE public.user_going_events g SET event_id = $2 \
+             FROM public.event_dates d \
+             WHERE d.id = g.event_date_id AND d.event_id = $1 AND d.source_url = $3) \
+         UPDATE public.event_dates SET event_id = $2 WHERE event_id = $1 AND source_url = $3",
+    )
+    .bind(from)
+    .bind(to)
+    .bind(page)
+    .execute(&mut *transaction)
+    .await?;
+    // The event left behind opens a page that still gives it a date.
+    sqlx::query(
+        "UPDATE public.all_events e SET source_url = d.source_url FROM public.event_dates d \
+         WHERE e.id = $1 AND e.source_url = $2 AND d.id = (SELECT id FROM public.event_dates \
+             WHERE event_id = $1 ORDER BY dtstart_utc DESC LIMIT 1)",
+    )
+    .bind(from)
+    .bind(page)
+    .execute(&mut *transaction)
+    .await?;
+    Ok(())
+}
+
+/// Make `dates` the event's dates to come from `page`. A date it already has
+/// keeps its row and a moved one takes it along, so that people going to it
+/// stay; dates past or from other pages are left alone.
 async fn write_dates(
     transaction: &mut sqlx::PgConnection,
     event_id: i32,
-    dates: &[(DateTime<Utc>, Option<DateTime<Utc>>)],
+    page: &str,
+    dates: &[Occurrence],
     timezone: &str,
 ) -> Result<()> {
-    let rows: Vec<uuid::Uuid> = sqlx::query_scalar(
-        "SELECT id FROM public.event_dates WHERE event_id = $1 ORDER BY dtstart_utc",
+    let rows: Vec<(uuid::Uuid, DateTime<Utc>)> = sqlx::query_as(
+        "SELECT id, dtstart_utc FROM public.event_dates \
+         WHERE event_id = $1 AND source_url = $2 AND dtstart_utc >= now() ORDER BY dtstart_utc",
     )
     .bind(event_id)
+    .bind(page)
     .fetch_all(&mut *transaction)
     .await?;
-    for (index, (start, end)) in dates.iter().enumerate() {
-        match rows.get(index) {
-            Some(row) => {
+    let (staying, mut left): (Vec<_>, Vec<_>) = rows
+        .into_iter()
+        .partition(|(_, had)| dates.iter().any(|(start, _)| start == had));
+    left.reverse();
+    for (start, end) in dates {
+        let row = staying
+            .iter()
+            .find(|(_, had)| had == start)
+            .copied()
+            .or_else(|| left.pop());
+        match row {
+            Some((row, _)) => {
                 sqlx::query(
                     "UPDATE public.event_dates SET dtstart_utc = $2, dtend_utc = $3 WHERE id = $1",
                 )
@@ -600,36 +740,51 @@ async fn write_dates(
             }
             None => {
                 sqlx::query(
-                    "INSERT INTO public.event_dates (event_id, dtstart_utc, dtend_utc, tz) \
-                     VALUES ($1, $2, $3, $4)",
+                    "INSERT INTO public.event_dates \
+                         (event_id, dtstart_utc, dtend_utc, tz, source_url) \
+                     VALUES ($1, $2, $3, $4, $5)",
                 )
                 .bind(event_id)
                 .bind(start)
                 .bind(end)
                 .bind(timezone)
+                .bind(page)
                 .execute(&mut *transaction)
                 .await?;
             }
         }
     }
+    let gone: Vec<uuid::Uuid> = left.into_iter().map(|(row, _)| row).collect();
     sqlx::query("DELETE FROM public.event_dates WHERE id = ANY($1)")
-        .bind(rows.get(dates.len()..).unwrap_or_default())
+        .bind(gone)
         .execute(&mut *transaction)
         .await?;
     Ok(())
 }
 
-/// Take back the school's previews of events a club, a union or a team has
-/// listed since; how many.
+/// Whether everyone sees any of the events these pages give dates of.
+pub async fn seen(pool: &PgPool, school_id: i32, pages: &[String]) -> Result<bool> {
+    Ok(sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM public.events e JOIN public.event_dates d ON d.event_id = e.id \
+         WHERE e.school_id = $1 AND d.source_url = ANY($2))",
+    )
+    .bind(school_id)
+    .bind(pages)
+    .fetch_one(pool)
+    .await?)
+}
+
+/// Take back the dates of the school's previews that a club, a union or a team
+/// has listed since, and the previews left without one; how many dates.
 pub async fn drop_doubles(pool: &PgPool, school_id: i32) -> Result<u64> {
     #[derive(sqlx::FromRow)]
     struct Pair {
-        id: i32,
+        date: uuid::Uuid,
         title: String,
         public_title: String,
     }
     let pairs: Vec<Pair> = sqlx::query_as(
-        "SELECT p.id, p.title::text AS title, e.title::text AS public_title \
+        "SELECT pd.id AS date, p.title::text AS title, e.title::text AS public_title \
          FROM public.all_events p JOIN public.event_dates pd ON pd.event_id = p.id \
          JOIN public.events e ON e.school_id = p.school_id AND NOT e.cancelled \
          JOIN public.event_dates d ON d.event_id = e.id \
@@ -642,18 +797,26 @@ pub async fn drop_doubles(pool: &PgPool, school_id: i32) -> Result<u64> {
     .bind(SAME_START)
     .fetch_all(pool)
     .await?;
-    let doubles: Vec<i32> = pairs
+    let doubles: Vec<uuid::Uuid> = pairs
         .into_iter()
         .filter(|pair| same_title(&pair.title, &pair.public_title))
-        .map(|pair| pair.id)
+        .map(|pair| pair.date)
         .collect();
-    Ok(
-        sqlx::query("DELETE FROM public.all_events WHERE id = ANY($1) AND preview")
+    let mut transaction = pool.begin().await?;
+    let events: Vec<i32> =
+        sqlx::query_scalar("DELETE FROM public.event_dates WHERE id = ANY($1) RETURNING event_id")
             .bind(doubles)
-            .execute(pool)
-            .await?
-            .rows_affected(),
+            .fetch_all(&mut *transaction)
+            .await?;
+    sqlx::query(
+        "DELETE FROM public.all_events e WHERE e.id = ANY($1) AND e.preview \
+             AND NOT EXISTS (SELECT 1 FROM public.event_dates d WHERE d.event_id = e.id)",
     )
+    .bind(&events)
+    .execute(&mut *transaction)
+    .await?;
+    transaction.commit().await?;
+    Ok(events.len() as u64)
 }
 
 // ── Posters ─────────────────────────────────────────────────────────────────
