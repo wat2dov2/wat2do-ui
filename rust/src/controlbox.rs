@@ -434,6 +434,9 @@ pub struct InstagramPublishing {
     pub curation_poster_pixels: u32,
     pub curation_hours: Vec<u32>,
     pub curation_minute: u32,
+    /// Whether a ready draft goes up by itself, through the morning post and the
+    /// sittings. Off, only the admin page's Publish button posts one.
+    pub post_drafts_automatically: bool,
     /// The morning post (`publish-all`) puts every school's ready draft up
     /// through the Graph API at this Toronto time, this many at a time, each
     /// started this many seconds after the last.

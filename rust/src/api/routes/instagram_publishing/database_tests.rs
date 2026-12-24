@@ -277,6 +277,26 @@ async fn a_draft_is_read_saved_and_claimed_as_python_did() {
         matches!(ineligible, Err(ApiError::Validation { ref detail, .. }) if detail.starts_with(&format!("Cannot add or save event IDs: {ended}.")))
     );
 
+    // A draft curation left empty still lists the new events, and saving some
+    // of them on it makes it ready for review.
+    let (left_empty, _) = batch(&db, school, "empty", &[]).await;
+    let open = batches::get_batch(&db, left_empty).await.unwrap();
+    assert!(open.items.is_empty());
+    let picked = batches::update_batch(
+        &db,
+        left_empty,
+        batches::DraftUpdate {
+            version: open.row.version.into(),
+            caption_intro: String::new(),
+            cover_body: String::new(),
+            event_ids: vec![second],
+        },
+    )
+    .await
+    .unwrap();
+    assert_eq!(picked.row.status, "ready_for_review");
+    assert_eq!(slide_ids(&picked), [second as i32]);
+
     // The claim locks the draft and drops the slide it will not post. Enough
     // events fill the rest to reach the carousel minimum.
     add_item(&db, id, ended, 4).await;

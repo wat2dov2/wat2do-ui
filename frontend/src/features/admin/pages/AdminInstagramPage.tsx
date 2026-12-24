@@ -6,6 +6,7 @@ import { InstagramSongsPanel } from "@/features/admin/components/instagram/Insta
 import { PageShellHeader } from "@/shared/layout/page-shell-header";
 import { ROUTES } from "@/shared/constants/routes";
 import { useInstagramPublishing } from "@/features/admin/hooks/useInstagramPublishing";
+import { nextUndecided } from "@/features/admin/lib/instagramCarousel";
 import { DrawerBody, Section, Stack } from "@/shared/layout";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
 import { Button } from "@/shared/ui/button";
@@ -15,7 +16,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { toast } from "@/shared/hooks/use-toast";
 
 
-const BATCHES_PER_PAGE = 25;
+/** Every school's draft of the day fits on the first page. */
+const BATCHES_PER_PAGE = 50;
 
 export function AdminInstagramPage() {
   const { t } = useTranslation();
@@ -38,6 +40,7 @@ export function AdminInstagramPage() {
   } = useInstagramPublishing(pageNumber, BATCHES_PER_PAGE, openBatchId);
   const batches = page?.items ?? [];
   const selectedBatch = batches.find(batch => batch.id === openBatchId);
+  const nextBatch = openBatch ? nextUndecided(batches, openBatch) : undefined;
 
   return (
     <>
@@ -131,6 +134,7 @@ export function AdminInstagramPage() {
           isSaving={updatingBatchId === openBatch.id}
           isPublishing={publishingBatchId === openBatch.id}
           onClose={() => setOpenBatchId(null)}
+          onNext={nextBatch && (() => setOpenBatchId(nextBatch.id))}
           onSaveDraft={async ({ coverBody, captionIntro, eventIds }) => {
             const saved = await updateBatch({
               id: openBatch.id,

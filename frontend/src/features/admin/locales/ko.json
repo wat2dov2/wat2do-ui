@@ -392,6 +392,11 @@
       "coverBody": "표지 본문 텍스트",
       "slideOf": "슬라이드 {{index}} / {{count}}",
       "undoRemoveSlide": "슬라이드 삭제 취소",
+      "pickTab": "이벤트 고르기",
+      "slidesTab": "슬라이드",
+      "pickHelp": "소개할 만한 이벤트를 누르세요. 숫자는 슬라이드 순서입니다. 최대 {{count}}개.",
+      "pickNone": "새 이벤트가 없습니다.",
+      "next": "다음 학교",
       "tabs": {
         "carousels": "캐러셀",
         "songs": "노래"

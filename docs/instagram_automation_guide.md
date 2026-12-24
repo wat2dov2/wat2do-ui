@@ -499,6 +499,8 @@ The renderer no longer requests maps or club hiring data.
 
 ### Daily publishing schedule
 
+While `post_drafts_automatically` in `backend/controlbox/instagram_publishing.json` is off, nothing below posts by itself: an admin picks each school's events and presses Publish on the admin's Instagram page, and the school's sitting then finishes that carousel.
+
 The `io.wat2do.instagram.curate` LaunchAgent on the Mac mini runs `wat2do-instagram curate` daily at each of the `curation_hours`, at `curation_minute`, in `backend/controlbox/instagram_publishing.json` (9 a.m., then 11 a.m., 1 p.m. and 3 p.m. Toronto).
 Install or update it with `cargo run --release --bin wat2do-instagram -- install-schedule` in `rust/` of the runtime checkout; the same command removes the retired 9:35 `io.wat2do.instagram.publish` LaunchAgent.
 It runs `cargo run --release` against the checkout that installed it, from its `backend/` folder (for `backend/.env`).

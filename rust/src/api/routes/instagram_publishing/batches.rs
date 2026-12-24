@@ -139,8 +139,10 @@ impl BatchRow {
     }
 }
 
+/// A draft an admin may still change. An empty one too, where curation picked
+/// nothing: saving events on it makes it ready for review (Tony, 2026-12-24).
 fn is_editable(status: &str) -> bool {
-    status == STATUS_READY_FOR_REVIEW || status == STATUS_FAILED
+    [STATUS_READY_FOR_REVIEW, STATUS_FAILED, STATUS_EMPTY].contains(&status)
 }
 
 /// One `instagram_publish_items` row.
