@@ -893,14 +893,13 @@ fn latest_sql(school_parameter: Option<&str>) -> String {
              WHERE e.school_id = {parameter} AND {not_ended} ORDER BY e.added_at DESC LIMIT 1"
         ),
         // Across schools, each school's newest through its (school_id, added_at)
-        // index instead of reading every event; ties go to the lowest row
-        // position, the row Postgres' full scan keeps.
+        // index instead of reading every event; ties go to the lowest id.
         None => format!(
             "SELECT newest_of_school.title, newest_of_school.added_at, newest_of_school.club_id \
-             FROM public.schools s CROSS JOIN LATERAL (SELECT e.title, e.added_at, e.club_id, e.ctid \
+             FROM public.schools s CROSS JOIN LATERAL (SELECT e.title, e.added_at, e.club_id, e.id \
              FROM public.events e WHERE e.school_id = s.id AND {not_ended} \
-             ORDER BY e.added_at DESC, e.ctid LIMIT 1) \
-             newest_of_school ORDER BY newest_of_school.added_at DESC, newest_of_school.ctid LIMIT 1"
+             ORDER BY e.added_at DESC, e.id LIMIT 1) \
+             newest_of_school ORDER BY newest_of_school.added_at DESC, newest_of_school.id LIMIT 1"
         ),
     };
     format!(
@@ -1034,16 +1033,10 @@ pub async fn date_page(
     } else {
         "NULL::json".to_owned()
     };
-    // Every occurrence has its event (a foreign key), so only a school
-    // filter needs the events table.
-    let join = if window.school_id.is_some() {
-        "JOIN public.events e ON e.id = d.event_id "
-    } else {
-        ""
-    };
+    // Always through the events table, so a date counts only while its event is listed there.
     let page_ctes = format!(
         "matching AS MATERIALIZED (SELECT d.event_id, d.dtstart_utc, d.id FROM public.event_dates d \
-         {join}WHERE {conditions}), \
+         JOIN public.events e ON e.id = d.event_id WHERE {conditions}), \
          firsts AS (SELECT scanned.event_id, min(scanned.dtstart_utc) AS first_start FROM \
          (SELECT matching.event_id, matching.dtstart_utc FROM matching \
          ORDER BY matching.dtstart_utc, matching.event_id, matching.id LIMIT {scan}) scanned \
