@@ -12,11 +12,13 @@ import {
   buildCoverSlideModel,
   buildEventSlideModel,
   buildOutroSlideModel,
+  buildPositionsSlideModel,
   fitEventSlidePoster,
   type EventSlideModel,
 } from "@/features/admin/lib/instagramSlides";
 import { promotedOccurrence } from "@/features/admin/lib/instagramCarousel";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import type { ApiInstagramPositionPostResponse } from "@/shared/generated";
 import type { Event } from "@/shared/types";
 import type { SchoolColors } from "@/shared/lib/schoolBranding";
 
@@ -35,10 +37,10 @@ interface CarouselSlidePreviewProps {
   stickerLabels?: string[];
   cover: Omit<Parameters<typeof buildCoverSlideModel>[0], "colors">;
   coverColors: SchoolColors | null;
-  /** Set on the draft's last slide: the scrape's other events it lists. */
+  /** Set on the outro: the scrape's other events it lists. */
   outroEvents?: Event[];
-  /** The batch's window in hours, which the outro's headline names. */
-  windowHours?: number;
+  /** Set on the positions slide: the recruiting posts it lists. */
+  positionPosts?: ApiInstagramPositionPostResponse[];
   /**
    * The PNG this slide published as, once the run is live.
    *
@@ -54,7 +56,7 @@ const PREVIEW_WIDTH = 288;
 
 type SlideCanvasProps = Pick<
   CarouselSlidePreviewProps,
-  "slideIndex" | "event" | "stickerLabels" | "cover" | "coverColors" | "outroEvents" | "windowHours" | "publishedAssetUrl"
+  "slideIndex" | "event" | "stickerLabels" | "cover" | "coverColors" | "outroEvents" | "positionPosts" | "publishedAssetUrl"
 >;
 
 /**
@@ -63,7 +65,8 @@ type SlideCanvasProps = Pick<
  * Memoized so editing copy or selecting another slide, which re-renders the
  * drawer, does not re-render every slide's template. It only re-renders when the
  * data it draws from changes, so its inputs must stay referentially stable
- * (`cover`, `coverColors` and `outroEvents` are memoized by the drawer).
+ * (`cover` and `coverColors` are memoized by the drawer; `outroEvents` and
+ * `positionPosts` come from the batch as they are).
  */
 const SlideCanvas = memo(function SlideCanvas({
   slideIndex,
@@ -72,7 +75,7 @@ const SlideCanvas = memo(function SlideCanvas({
   cover,
   coverColors,
   outroEvents,
-  windowHours,
+  positionPosts,
   publishedAssetUrl,
 }: SlideCanvasProps) {
   const { t } = useTranslation();
@@ -82,6 +85,7 @@ const SlideCanvas = memo(function SlideCanvas({
   const poster = posterResult?.src === event?.source_image_url ? posterResult : undefined;
   const isCover = slideIndex === COVER_INDEX;
   const isOutro = outroEvents !== undefined;
+  const isPositions = positionPosts !== undefined;
   const previewRef = useRef<HTMLDivElement>(null);
   const [previewWidth, setPreviewWidth] = useState(PREVIEW_WIDTH);
   const previewScale = previewWidth / SLIDE_WIDTH;
@@ -127,7 +131,7 @@ const SlideCanvas = memo(function SlideCanvas({
 
   return (
     <div ref={previewRef} className="w-full">
-      {publishedAssetUrl || ((isCover || isOutro) && coverColors) || (!isCover && slideModel) ? (
+      {publishedAssetUrl || ((isCover || isOutro || isPositions) && coverColors) || (!isCover && slideModel) ? (
         <div
           className="relative overflow-hidden rounded-xl border border-border bg-surface"
           style={{ width: "100%", height: SLIDE_HEIGHT * previewScale }}
@@ -150,16 +154,22 @@ const SlideCanvas = memo(function SlideCanvas({
                   language: cover.language,
                   colors: coverColors,
                   batchKind: cover.batchKind,
-                  windowHours,
                   // Publishing lists each event on the occurrence the carousel promotes, as event slides do.
                   events: outroEvents.map(event => ({ ...event, ...promotedOccurrence(event), id: event.id, tz: getSchoolTimezone(event.school) })),
                 })} renderPoster={renderPoster} />
-                : slideModel ? <EventSlideTemplate model={slideModel} renderPoster={renderPoster} /> : null}
+                : isPositions && coverColors
+                  ? <OutroSlideTemplate model={buildPositionsSlideModel({
+                    school: cover.school,
+                    language: cover.language,
+                    colors: coverColors,
+                    posts: positionPosts,
+                  })} renderPoster={renderPoster} />
+                  : slideModel ? <EventSlideTemplate model={slideModel} renderPoster={renderPoster} /> : null}
           </div>}
         </div>
       ) : (
         <p className="py-12 text-center text-sm text-muted-foreground">
-          {modelError ? t("common.error") : isCover || isOutro || event
+          {modelError ? t("common.error") : isCover || isOutro || isPositions || event
             ? t("common.loading")
             : t("admin.instagramPublishing.slideEventUnavailable")}
         </p>
@@ -177,7 +187,7 @@ export function CarouselSlidePreview({
   cover,
   coverColors,
   outroEvents,
-  windowHours,
+  positionPosts,
   publishedAssetUrl,
   selected,
   onSelect,
@@ -188,7 +198,7 @@ export function CarouselSlidePreview({
 }: CarouselSlidePreviewProps) {
   const { t } = useTranslation();
   const isCover = slideIndex === COVER_INDEX;
-  const isOutro = outroEvents !== undefined;
+  const caption = isCover ? "coverSlide" : outroEvents ? "outroSlide" : positionPosts ? "positionsSlide" : null;
 
   return (
     <div className="relative isolate flex max-w-full flex-col gap-2" style={{ width: PREVIEW_WIDTH }}>
@@ -216,12 +226,12 @@ export function CarouselSlidePreview({
         cover={cover}
         coverColors={coverColors}
         outroEvents={outroEvents}
-        windowHours={windowHours}
+        positionPosts={positionPosts}
         publishedAssetUrl={publishedAssetUrl}
       />
-      {(isCover || isOutro) && (
+      {caption && (
         <figcaption className="text-xs text-muted-foreground">
-          {t(isCover ? "admin.instagramPublishing.coverSlide" : "admin.instagramPublishing.outroSlide")}
+          {t(`admin.instagramPublishing.${caption}`)}
         </figcaption>
       )}
     </figure>

@@ -3,6 +3,8 @@
 //! hidden schools (the agent tests' testu) out; a hidden school's own profile
 //! still answers, marked hidden, so its site can tell it from a made-up address.
 
+use std::str::FromStr;
+
 use axum::Json;
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -167,10 +169,10 @@ pub enum Language {
     Fr,
 }
 
-impl TryFrom<&str> for Language {
-    type Error = ApiError;
+impl FromStr for Language {
+    type Err = ApiError;
 
-    fn try_from(value: &str) -> Result<Self, ApiError> {
+    fn from_str(value: &str) -> Result<Self, ApiError> {
         match value {
             "en" => Ok(Self::En),
             "fr" => Ok(Self::Fr),
@@ -323,7 +325,7 @@ fn rank(rows: Vec<SummaryRow>, query: &str, limit: usize) -> Result<Vec<SchoolSu
         let school = SchoolSummary {
             email_domains: ordered_email_domains(&row.domains),
             event_seasons: event_seasons(&row.slug),
-            language: Language::try_from(row.language.as_str())?,
+            language: row.language.parse()?,
             slug: row.slug,
             name: row.name,
             city: row.city,
@@ -431,7 +433,7 @@ pub async fn get_school(
     .ok_or_else(|| ApiError::http(StatusCode::NOT_FOUND, SCHOOL_NOT_FOUND))?;
     let school = School {
         event_seasons: event_seasons(&row.slug),
-        language: Language::try_from(row.language.as_str())?,
+        language: row.language.parse()?,
         recipient_id: checked_recipient_id(row.recipient_id)?,
         slug: row.slug,
         name: row.name,
@@ -570,7 +572,7 @@ mod tests {
 
     #[test]
     fn stored_values_outside_the_schema_fail_the_response() {
-        assert!(Language::try_from("de").is_err());
+        assert!("de".parse::<Language>().is_err());
         assert!(checked_recipient_id(Some("0123".into())).is_err());
         assert!(checked_recipient_id(Some("17841400000000000".into())).is_ok());
         assert!(checked_recipient_id(None).is_ok());

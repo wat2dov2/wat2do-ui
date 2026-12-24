@@ -331,10 +331,20 @@ const MEDIA_DOWNLOAD_FAILED_MESSAGE: &str = "Only photo or video can be accepted
 const MEDIA_FETCH_ATTEMPTS: usize = 4;
 const MEDIA_FETCH_RETRY_DELAY: Duration = Duration::from_secs(10);
 
-/// An error answer from the Graph API: Meta's error code, if it gave one, and
-/// its message, which is all the error says.
+/// Meta's codes for turning a request down over the account, whatever it
+/// asked for: suspected spam (4), the daily limit (9), a missing permission
+/// (10, 200), a restricted account (25) and a token that no longer works (190).
+const ACCOUNT_REFUSALS: [i64; 6] = [4, 9, 10, 25, 190, 200];
+/// Meta's codes for trouble on its own side, after which a post it was asked
+/// to publish may still go up.
+const SERVER_TROUBLE: [i64; 4] = [-2, -1, 1, 2];
+
+/// An error answer from the Graph API: whether it blames the request (HTTP
+/// 4xx), Meta's error code, if it gave one, and its message, which is all the
+/// error says.
 #[derive(Debug)]
 struct GraphError {
+    client_error: bool,
     code: Option<i64>,
     message: String,
 }
@@ -352,6 +362,28 @@ fn not_ready(error: &anyhow::Error) -> bool {
     error
         .downcast_ref::<GraphError>()
         .is_some_and(|error| error.code == Some(MEDIA_NOT_READY))
+}
+
+/// Whether Meta refused the account itself, so that offering another post now
+/// is pointless, or pushes against a restriction.
+pub fn account_refused(error: &anyhow::Error) -> bool {
+    error.downcast_ref::<GraphError>().is_some_and(|error| {
+        error
+            .code
+            .is_some_and(|code| ACCOUNT_REFUSALS.contains(&code))
+    })
+}
+
+/// Whether Meta clearly refused to publish this post for what it is, so that
+/// nothing went up. No answer, or trouble on Meta's side, says neither.
+pub fn post_refused(error: &anyhow::Error) -> bool {
+    !account_refused(error)
+        && error.downcast_ref::<GraphError>().is_some_and(|error| {
+            error.client_error
+                && error
+                    .code
+                    .is_some_and(|code| !SERVER_TROUBLE.contains(&code))
+        })
 }
 
 /// Whether Meta refused an image only because it could not download it.
@@ -383,6 +415,7 @@ async fn response_json(
             .filter(|message| crate::pyjson::truthy(message))
             .map(crate::pyjson::str);
         return Err(GraphError {
+            client_error: status.is_client_error(),
             code: error
                 .and_then(|error| error.get("code"))
                 .and_then(Value::as_i64),

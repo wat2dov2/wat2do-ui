@@ -655,7 +655,8 @@ class InstagramPublishingControl(_ControlModel):
     fallback_window_hours: int = Field(gt=0)
     minimum_lead_hours: int = Field(ge=0)
     maximum_lead_days: int = Field(gt=0)
-    # Instagram takes ten images: the cover, the event slides and the outro.
+    # With the cover, the outro and the positions slide, a full carousel is eleven images.
+    # The Graph API takes up to twenty (v25.0, tested 2026-12-24: twenty finished, 21 refused).
     maximum_event_slides: int = Field(gt=0, le=8)
     # A carousel with fewer event slides is never published.
     minimum_event_slides: int = Field(ge=1, le=8)

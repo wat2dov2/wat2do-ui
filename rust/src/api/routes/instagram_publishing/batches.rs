@@ -20,6 +20,7 @@ use uuid::Uuid;
 
 use super::captions::{CaptionEvent, CaptionSchool, build_caption};
 use super::credentials::load_account_credentials;
+use super::positions::{PositionPost, position_posts};
 use crate::api::errors::ApiError;
 use crate::api::events::model::{Event, Occurrence};
 use crate::api::events::store::{self, campus_event_kept_out};
@@ -53,9 +54,9 @@ pub const STATUSES: &[&str] = &[
 /// The daily drafts' kind; employer carousels are only ever read.
 pub const KIND_EVENTS: &str = "events";
 const KIND_EMPLOYERS: &str = "employers_on_campus";
-/// The outro is listed without an editor, so it leaves out whole categories
-/// the carousel never posts.
-const OUTRO_HIDDEN_CATEGORIES: [&str; 2] = ["Politics & Advocacy", "Religion & Spirituality"];
+/// The outro and the positions slide are listed without an editor, so they
+/// leave out whole categories the carousel never posts.
+pub(super) const HIDDEN_CATEGORIES: [&str; 2] = ["Politics & Advocacy", "Religion & Spirituality"];
 
 /// The binary that publishes a claimed batch (`wat2do-instagram
 /// publish-batch <id>`): it renders the slides, uploads them and posts the
@@ -95,6 +96,7 @@ pub struct BatchRow {
     pub story_error: Option<String>,
     pub published_cover_url: Option<String>,
     pub published_outro_url: Option<String>,
+    pub published_positions_url: Option<String>,
     #[serde(serialize_with = "json::datetime")]
     pub created_at: DateTime<Utc>,
     #[serde(serialize_with = "json::datetime")]
@@ -112,7 +114,7 @@ const BATCH_COLUMNS: &str = "b.id, b.account_key, b.instagram_user_id, b.batch_k
      s.slug AS school, b.local_date, b.window_start, b.window_end, b.status, b.caption, \
      b.caption_intro, b.cover_body, b.version, b.error_message, b.meta_media_id, b.permalink, \
      b.music_status, b.music_track, b.music_error, b.story_status, b.story_error, \
-     b.published_cover_url, b.published_outro_url, \
+     b.published_cover_url, b.published_outro_url, b.published_positions_url, \
      b.created_at, b.updated_at, b.published_at, b.school_id, b.sticker_selections";
 
 impl BatchRow {
@@ -120,8 +122,9 @@ impl BatchRow {
         is_editable(&self.status)
     }
 
-    /// Whether the batch still gets its outro: not once it has posted.
-    fn lists_other_events(&self) -> bool {
+    /// Whether the batch still gets its outro and positions slide: not once it
+    /// has posted.
+    pub(super) fn lists_closing_slides(&self) -> bool {
         self.editable() || self.status == STATUS_PUBLISHING
     }
 
@@ -210,6 +213,7 @@ pub struct Batch {
     pub sticker_selections: IndexMap<String, Vec<String>>,
     pub new_event_count: i64,
     pub other_events: Vec<Event>,
+    pub position_posts: Vec<PositionPost>,
     pub items: Vec<Item>,
 }
 
@@ -223,6 +227,7 @@ impl Serialize for Batch {
             new_event_count: i64,
             #[serde(serialize_with = "summaries")]
             other_events: &'a [Event],
+            position_posts: &'a [PositionPost],
             items: Vec<ItemResponse<'a>>,
         }
         Response {
@@ -230,6 +235,7 @@ impl Serialize for Batch {
             sticker_selections: &self.sticker_selections,
             new_event_count: self.new_event_count,
             other_events: &self.other_events,
+            position_posts: &self.position_posts,
             items: self
                 .items
                 .iter()
@@ -319,7 +325,7 @@ async fn slide_events(db: &PgPool, ids: &[i64]) -> Result<HashMap<i64, Event>, A
 }
 
 /// `_club_handle`.
-fn club_handle(handle: Option<&str>) -> String {
+pub(super) fn club_handle(handle: Option<&str>) -> String {
     python_strip(handle.unwrap_or_default())
         .trim_start_matches('@')
         .to_lowercase()
@@ -462,7 +468,7 @@ async fn events_without_a_slide(
     others.sort_unstable();
     let (excluded, others) =
         tokio::try_join!(excluded_club_handles(db), slide_events(db, &others))?;
-    let at = if row.lists_other_events() {
+    let at = if row.lists_closing_slides() {
         Utc::now()
     } else {
         row.published_at.unwrap_or(row.window_end)
@@ -486,7 +492,7 @@ fn outro_events(
                 && !event
                     .category
                     .as_deref()
-                    .is_some_and(|category| OUTRO_HIDDEN_CATEGORIES.contains(&category))
+                    .is_some_and(|category| HIDDEN_CATEGORIES.contains(&category))
         })
         .collect();
     others.sort_by_key(|event| {
@@ -537,14 +543,16 @@ fn draft_stickers(
         .collect()
 }
 
-/// `_hydrate_batch`: the slides with their live events, the cover count and
-/// outro events, and for a draft its current caption and stickers.
+/// `_hydrate_batch`: the slides with their live events, the cover count, the
+/// outro's events and the positions slide's posts, and for a draft its current
+/// caption and stickers.
 async fn hydrate(db: &PgPool, row: BatchRow) -> Result<Batch, ApiError> {
     let items = load_items(db, &[row.id]).await?;
     let ids: Vec<i64> = items.iter().filter_map(ItemRow::event_id).collect();
-    let (events, mut other_events) = tokio::try_join!(
+    let (events, mut other_events, position_posts) = tokio::try_join!(
         slide_events(db, &ids),
-        events_without_a_slide(db, &row, &items)
+        events_without_a_slide(db, &row, &items),
+        position_posts(db, &row)
     )?;
     let items = visible_items(&row, items, &events, Utc::now());
     // The cover's big number is what the post shows, its slides and the
@@ -552,7 +560,7 @@ async fn hydrate(db: &PgPool, row: BatchRow) -> Result<Batch, ApiError> {
     // 2026-12-12). Events already over are not in it (Tony, 2026-12-23: a
     // Guelph cover promised 40 new events and 15 were still to come).
     let new_event_count = (items.len() + other_events.len()) as i64;
-    if !row.lists_other_events() {
+    if !row.lists_closing_slides() {
         other_events.clear();
     }
     let mut sticker_selections = row.stored_stickers()?;
@@ -570,6 +578,7 @@ async fn hydrate(db: &PgPool, row: BatchRow) -> Result<Batch, ApiError> {
         sticker_selections,
         new_event_count,
         other_events,
+        position_posts,
         items,
     })
 }

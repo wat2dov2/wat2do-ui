@@ -1100,7 +1100,9 @@ test.describe("Auth Page", () => {
     await expect(
       page.getByRole("button", { name: "Continue", exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue without signing in" })).toBeVisible();
+    // Only one address may skip sign-in, so any other never sees the button.
+    await page.getByRole("textbox", { name: "Email address" }).fill(TEST_EMAIL);
+    await expect(page.getByRole("button", { name: "Continue without signing in" })).toHaveCount(0);
   });
 
   test("login hides the poster mosaic below the large breakpoint", async ({ page }) => {

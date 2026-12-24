@@ -41,6 +41,8 @@ export type ApiPositionSubmissionPage = components["schemas"]["PaginatedResponse
 export type ApiPositionImageResponse = components["schemas"]["PositionImageResponse"];
 
 // ── Instagram Publishing ───────────────────────────────────────────
+export type ApiInstagramPositionPostResponse =
+  components["schemas"]["InstagramPositionPostResponse"];
 export type ApiInstagramPublishBatchResponse =
   components["schemas"]["InstagramPublishBatchResponse"];
 export type ApiInstagramPublishBatchSummaryResponse =

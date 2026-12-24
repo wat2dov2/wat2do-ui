@@ -7,14 +7,16 @@ accounts (Tony, 2026-12-02, after the morning's carousels went up without songs)
 
 One command, from ``backend/`` on the Mac:
 ``.venv/bin/python scripts/sitting_harness.py [--draft-from <school>] [--verify-only]
-[--prompts-dir <folder>] [--first-pass]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
+[--prompts-dir <folder>] [--first-pass] [--positions-slide <url>]``. ``--prompts-dir`` runs the sitting with a candidate copy of the
 prompts folder, so a prompt change is tested on testu before the live folder (which every
 production sitting reads) has it.
 
 1. Draft: today's carousel of ``--draft-from`` (by default the newest one posted today
    with at least the minimum slides) is copied to testu as a ready draft, its slides
    the ones already drawn for it; a testu draft left from an earlier test today is saved
-   to the report folder and replaced. ``test_account`` stands in for the Graph API,
+   to the report folder and replaced. ``--positions-slide`` gives the draft the image of a
+   positions slide when the copied carousel posted none, so a full carousel of eleven
+   images can be tested on any day. ``test_account`` stands in for the Graph API,
    which the test account has no connection to: its ``ig post`` posts the draft through
    the app's composer from code, so the sitting finishes a fresh post as after a real one.
 2. Sitting: under the emulator's lock the app is switched to the test account
@@ -90,7 +92,7 @@ MOVES_LOG = Path.home() / ".local/state/wat2do/instagram-sittings"
 CLAUDE_RUNS = Path.home() / ".local/state/wat2do/claude-runs"
 BATCH_COLUMNS = (
     "caption,caption_intro,cover_body,window_start,window_end,sticker_selections,"
-    "published_cover_url,published_outro_url"
+    "published_cover_url,published_outro_url,published_positions_url"
 )
 # How long the app gets to draw a screen the check opened.
 SETTLE_SECONDS = 4
@@ -126,6 +128,10 @@ def main() -> int:
         help="post the draft first, then run a first pass (edit and story) and the later "
         "sitting, as the worker does while several carousels wait",
     )
+    parser.add_argument(
+        "--positions-slide",
+        help="the image (its address) testu's draft posts last, as its positions slide",
+    )
     args = parser.parse_args()
     if args.prompts_dir is not None:
         prompt = args.prompts_dir / "instagram_sessions/sitting_prompt.md"
@@ -147,7 +153,9 @@ def main() -> int:
         ).hexdigest(),
     }
     if not args.verify_only:
-        result["draft"] = clone_draft(args.draft_from, folder, args.draft_date)
+        result["draft"] = clone_draft(
+            args.draft_from, folder, args.draft_date, args.positions_slide
+        )
     user = android_user(school)
     with waiting_for_emulator(), exclusive():
         result["lock_held_at"] = datetime.now(timezone.utc).isoformat()
@@ -190,8 +198,11 @@ def main() -> int:
 # --- the draft -------------------------------------------------------------------
 
 
-def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dict[str, Any]:
-    """Copy a carousel already drawn today (or on ``day``) to testu as today's ready draft."""
+def clone_draft(
+    source: str | None, folder: Path, day: str | None = None, positions_slide: str | None = None
+) -> dict[str, Any]:
+    """Copy a carousel already drawn today (or on ``day``) to testu as today's ready draft,
+    with ``positions_slide`` as its positions slide when given."""
     today = datetime.now(sitting.TORONTO).date().isoformat()
     original = _source_batch(source, day or today)
     testu_id = _school_id(TEST_SCHOOL)
@@ -209,6 +220,8 @@ def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dic
         (folder / "replaced-testu-batch.json").write_text(json.dumps(old, default=str))
         get_sb().table(INSTAGRAM_PUBLISH_BATCHES).delete().eq("id", old[0]["id"]).execute()
     row = {key: original[key] for key in BATCH_COLUMNS.split(",")}
+    if positions_slide:
+        row["published_positions_url"] = positions_slide
     batch = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
@@ -237,7 +250,13 @@ def clone_draft(source: str | None, folder: Path, day: str | None = None) -> dic
     get_sb().table(INSTAGRAM_PUBLISH_ITEMS).insert(
         [{**item, "batch_id": batch["id"], "account_key": TEST_SCHOOL} for item in items]
     ).execute()
-    return {"batch_id": batch["id"], "copied_from": original["id"], "slides": len(items)}
+    others = ("published_cover_url", "published_outro_url", "published_positions_url")
+    return {
+        "batch_id": batch["id"],
+        "copied_from": original["id"],
+        "slides": len(items),
+        "images": len(items) + sum(bool(row[key]) for key in others),
+    }
 
 
 def _source_batch(source: str | None, day: str) -> dict[str, Any]:
@@ -559,6 +578,7 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
                 before is not None and after == before + 1,
                 f"{before} posts before, {after} after",
             ),
+            _images_check(result["draft"]["images"], post),
             ("report schema", REPORT_KEYS <= set(report), f"keys {sorted(report)}"),
             ("no failed moves", not failures, f"{len(failures)} failed"),
             ("no denied tool calls", not denied, f"{len(denied)} runs with denials"),
@@ -569,6 +589,13 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
         {"name": name, "ok": None if ok is None else bool(ok), "detail": detail}
         for name, ok, detail in checks
     ]
+
+
+def _images_check(drawn: int, post: str) -> tuple[str, bool, str]:
+    """The post shows every image of the draft ("Photo 1 of 11 by ...")."""
+    shown = re.search(r"(?:Photo|Video) \d+ of (\d+) ", post)
+    count = int(shown.group(1)) if shown else None
+    return ("every image on the post", count == drawn, f"{count} shown, {drawn} drawn")
 
 
 def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str]]:

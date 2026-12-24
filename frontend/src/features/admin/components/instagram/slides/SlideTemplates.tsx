@@ -504,7 +504,8 @@ function OutroCard({ card, colors, layout, renderPoster }: { card: OutroSlideMod
       >
         {card.posterSrc ? renderPoster({ src: card.posterSrc, width: poster.width, height: poster.height }) : slideInitials(card.club || card.title)}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 5 * scale, flex: 1, minWidth: 0 }}>
+      {/* Every card's text starts level with its poster's top edge (Tony, 2026-12-24). */}
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-start", gap: 5 * scale, flex: 1, minWidth: 0 }}>
         <p style={{ ...detail, fontWeight: 700 }}>{card.club}</p>
         <p style={{ ...clampText(2), fontSize: 26 * scale, fontWeight: 700, lineHeight: 1.15, maxHeight: 60 * scale }}>{card.title}</p>
         {card.when ? <p style={detail}>{card.when}</p> : null}
@@ -515,7 +516,8 @@ function OutroCard({ card, colors, layout, renderPoster }: { card: OutroSlideMod
 }
 
 /**
- * The carousel's last slide: the scrape's other events, or the school's site.
+ * The outro: the scrape's other events, or the school's site. The slide of new
+ * positions after it draws its recruiting posts the same way.
  *
  * It shares the cover's colours, doodles and logo, and shows each event as a
  * miniature card in a two-column grid; any events that do not fit are counted
@@ -544,12 +546,12 @@ export function OutroSlideTemplate({ model, renderPoster = renderSlidePoster }: 
       </div>
 
       {model.cards.length ? (
-        // A short list is centred in the grid area rather than hanging from its top.
+        // The grid starts right under the headline, however few cards it has.
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            justifyContent: "center",
+            justifyContent: "flex-start",
             position: "absolute",
             top: OUTRO_GRID_TOP,
             left: COVER_MARGIN,

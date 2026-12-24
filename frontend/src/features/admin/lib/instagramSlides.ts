@@ -16,7 +16,7 @@ import { getSchoolColors, type SchoolColors } from "@/shared/lib/schoolBranding"
 import { buildInstagramCoverLogo } from "@/shared/lib/instagramCoverLogo";
 import { createInstance, type i18n } from "i18next";
 import type { School } from "@/shared/api/schools.api";
-import type { ApiInstagramPublishBatchResponse } from "@/shared/generated";
+import type { ApiInstagramPositionPostResponse, ApiInstagramPublishBatchResponse } from "@/shared/generated";
 import { formatCardTime } from "@/shared/utils/date";
 import { computeEventBadges, translateCategory } from "@/shared/utils/event";
 import sharedEnglish from "@/shared/locales/en.json" with { type: "json" };
@@ -136,8 +136,9 @@ const OUTRO_GRID_CELLS = OUTRO_GRID_COLUMNS * OUTRO_GRID_ROWS;
 export interface OutroSlideCard {
   title: string;
   club: string;
-  /** "Thu, Oct 22 · 10:00 PM" in the event's own zone. */
+  /** "Thu, Oct 22 · 10:00 PM" in the event's own zone, or "Apply by Tue, Jan 5". */
   when: string;
+  /** The event's place, or how many more roles a recruiting post has. */
   location: string;
   /** Poster to print; empty shows the card's blank poster well. */
   posterSrc: string;
@@ -148,12 +149,12 @@ export interface OutroSlideModel {
   logoSrc: string;
   doodleIcons: string[];
   headline: string;
-  /** The scrape's other events, soonest first; empty when it found none. */
+  /** The scrape's other events or recruiting posts, soonest first; an outro has none when the scrape found no more. */
   cards: OutroSlideCard[];
-  /** Events without a card; the grid's last cell counts them when non-zero. */
+  /** Events or posts without a card; the grid's last cell counts them when non-zero. */
   hiddenCount: number;
   moreLabel: string;
-  /** The school's own origin, which the slide points to in either case. */
+  /** The school's own site, or its positions page, which the slide points to in either case. */
   siteName: string;
   siteLine: string;
 }
@@ -363,7 +364,9 @@ export function buildCoverSlideModel({
     newEventCount,
     headline: batchKind === "employers_on_campus"
       ? (language === "fr" ? "OCCASIONS DE RÉSEAUTAGE" : "NETWORKING OPPORTUNITIES")
-      : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE"),
+      : newEventCount === 1
+        ? (language === "fr" ? "NOUVEL ÉVÉNEMENT À DÉCOUVRIR" : "NEW EVENT TO EXPLORE")
+        : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE"),
     body: text(body, batchKind === "employers_on_campus"
       ? (language === "fr" ? `${eventCount} occasions de réseauter` : `${eventCount} chances to meet people who can help your career`)
       : defaultCoverBody(eventCount, language)),
@@ -384,7 +387,7 @@ export function selectOutroEvents<T>(events: T[]): T[] {
 }
 
 /**
- * The carousel's last slide, compiled from the scrape's other events.
+ * The slide after the event slides, compiled from the scrape's other events.
  *
  * The backend sends every upcoming event from the cover's scrape window that did
  * not get a slide of its own, soonest first. The slide shows them as a grid of
@@ -397,7 +400,6 @@ export function buildOutroSlideModel({
   language,
   colors,
   batchKind = "events",
-  windowHours = DAY_WINDOW_HOURS,
   events,
   posters,
 }: {
@@ -405,8 +407,6 @@ export function buildOutroSlideModel({
   language: "en" | "fr";
   colors: SchoolColors;
   batchKind?: ApiInstagramPublishBatchResponse["batch_kind"];
-  /** The batch's window (`window_end - window_start`) in hours; a day when unknown. */
-  windowHours?: number;
   events: SlideEvent[];
   posters?: string[];
 }): OutroSlideModel {
@@ -430,7 +430,7 @@ export function buildOutroSlideModel({
     headline: cards.length
       ? employers
         ? (language === "fr" ? "AUTRES OCCASIONS DE RÉSEAUTAGE" : "MORE NETWORKING")
-        : `${language === "fr" ? "AUSSI AJOUTÉS" : "ALSO NEW"} ${formatWindowPhrase(windowHours, language).toUpperCase()}`
+        : (language === "fr" ? "PLUS DE NOUVEAUX ÉVÉNEMENTS" : "MORE NEW EVENTS")
       : employers
         ? (language === "fr" ? "DÉCOUVREZ TOUTES LES OCCASIONS" : "CHECK OUT EVERY ONE")
         : (language === "fr" ? "DÉCOUVREZ TOUS LES ÉVÉNEMENTS" : "CHECK OUT EVERY EVENT"),
@@ -442,6 +442,85 @@ export function buildOutroSlideModel({
   };
 }
 
+/**
+ * The carousel's last slide when clubs are recruiting: the outro's grid with one
+ * card per recruiting post (Tony, 2026-12-24). A post's roles share its poster,
+ * so a card per role would print the same poster up to a dozen times.
+ *
+ * The backend sends the posts in card order, soonest deadline first, and none
+ * means no slide. `posters` aligns with `selectOutroEvents(posts)`, as on the outro.
+ */
+export function buildPositionsSlideModel({
+  school,
+  language,
+  colors,
+  posts,
+  posters,
+}: {
+  school: string;
+  language: "en" | "fr";
+  colors: SchoolColors;
+  posts: ApiInstagramPositionPostResponse[];
+  posters?: string[];
+}): OutroSlideModel {
+  const siteName = `${getSchoolPublicUrl(school)}/positions`;
+  const shownPosts = selectOutroEvents(posts);
+  const cards = shownPosts.map((post, index): OutroSlideCard => {
+    const roles = rolesThatFit(post.roles);
+    return {
+      club: positionPostClub(post),
+      title: roles.join(", "),
+      when: formatApplyBy(post.deadline, language),
+      location: formatMoreRoles(post.roles.length - roles.length, language),
+      posterSrc: posters ? posters[index] ?? "" : text(post.source_image_url),
+    };
+  });
+  // A club can have two recruiting posts in one window, so its name counts once.
+  const hiddenClubs = new Set(posts.slice(shownPosts.length).map(positionPostClub)).size;
+  return {
+    colors,
+    logoSrc: buildInstagramCoverLogo(colors),
+    doodleIcons: getClubCategoryDoodleDataUris(colors.secondary, 42),
+    headline: language === "fr" ? "NOUVEAUX POSTES DANS LES CLUBS" : "NEW CLUB POSITIONS",
+    cards,
+    hiddenCount: posts.length - cards.length,
+    moreLabel: `+${hiddenClubs} ${hiddenClubs === 1 ? "club" : "clubs"}`,
+    siteName,
+    siteLine: `${language === "fr" ? "Voir tous les postes sur" : "See all positions on"} ${siteName}`,
+  };
+}
+
+function positionPostClub(post: ApiInstagramPositionPostResponse): string {
+  const handle = normalizeInstagramHandle(post.ig_handle);
+  return handle ? `@${handle}` : text(post.club);
+}
+
+/** About as many characters of role names as two title lines of the smallest card hold, so a role after the first is rarely cut short. */
+const ROLE_LIST_CHARACTERS = 30;
+
+/** The first roles of a post that fit its card, always at least one. */
+function rolesThatFit(roles: string[]): string[] {
+  const names = roles.map(role => text(role));
+  let count = 1;
+  while (count < names.length && names.slice(0, count + 1).join(", ").length <= ROLE_LIST_CHARACTERS) count += 1;
+  return names.slice(0, count);
+}
+
+/** "+3 more roles", or nothing when the card names them all. */
+function formatMoreRoles(count: number, language: "en" | "fr"): string {
+  if (count <= 0) return "";
+  if (language === "fr") return `+${count} ${count === 1 ? "autre poste" : "autres postes"}`;
+  return `+${count} more ${count === 1 ? "role" : "roles"}`;
+}
+
+/** "Apply by Tue, Jan 5", from a calendar date with no time zone. */
+function formatApplyBy(deadline: string | null | undefined, language: "en" | "fr"): string {
+  const day = deadline ? new Date(`${deadline}T00:00:00Z`) : null;
+  if (!day || Number.isNaN(day.getTime())) return "";
+  const date = new Intl.DateTimeFormat(language, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(day);
+  return language === "fr" ? `Avant le ${date}` : `Apply by ${date}`;
+}
+
 /** "Thu, Oct 22 · 10:00 PM": the start only, in the event's own zone. */
 function formatOutroWhen(event: SlideEvent, locale: string): string {
   const start = event.dtstart_utc ? new Date(event.dtstart_utc) : null;
@@ -451,32 +530,8 @@ function formatOutroWhen(event: SlideEvent, locale: string): string {
   return `${format({ weekday: "short", month: "short", day: "numeric" })} · ${format({ hour: "numeric", minute: "2-digit" })}`;
 }
 
-/** A daily draft's window: the last carousel posted a day earlier. */
-const DAY_WINDOW_HOURS = 24;
-/** The longest window still read as "the last 24 hours". */
-const DAY_WINDOW_MAX_HOURS = 30;
-
-/**
- * How long a batch's window reads ("in the last 24 hours", "in the last 3
- * days"), the same wording as the caption's count line
- * (`captions.rs` `window_phrase`): unposted days widen the window, and the
- * slides must not call three days of events "today" (Tony, 2026-12-04).
- */
-export function formatWindowPhrase(windowHours: number, language: "en" | "fr"): string {
-  if (!Number.isFinite(windowHours) || windowHours <= DAY_WINDOW_MAX_HOURS) {
-    return language === "fr" ? "dans les dernières 24 heures" : "in the last 24 hours";
-  }
-  const days = Math.max(2, Math.round(windowHours / 24));
-  return language === "fr" ? `dans les ${days} derniers jours` : `in the last ${days} days`;
-}
-
-/** A batch's window in hours, from its `window_start` and `window_end`. */
-export function batchWindowHours(windowStart: string, windowEnd: string): number {
-  const hours = (Date.parse(windowEnd) - Date.parse(windowStart)) / 3_600_000;
-  return Number.isFinite(hours) ? hours : DAY_WINDOW_HOURS;
-}
-
 export function defaultCoverBody(eventCount: number, language: "en" | "fr"): string {
+  if (eventCount === 1) return language === "fr" ? "Un événement sur le campus à découvrir" : "Here is one you should know about";
   return language === "fr" ? `${eventCount} événements sur le campus à découvrir` : `Here are the ${eventCount} you should know about`;
 }
 

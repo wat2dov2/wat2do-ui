@@ -71,7 +71,7 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
-        .select("id,caption,published_cover_url,published_outro_url")
+        .select("id,caption,published_cover_url,published_outro_url,published_positions_url")
         .eq("account_key", school)
         .eq("batch_kind", "events")
         .eq("local_date", today)
@@ -94,8 +94,8 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
         or []
     )
     slides = [batch["published_cover_url"]] + [item["published_asset_url"] for item in items]
-    if batch.get("published_outro_url"):
-        slides.append(batch["published_outro_url"])
+    closing = [batch[key] for key in ("published_outro_url", "published_positions_url")]
+    slides += [url for url in closing if url]
     return batch, items, slides
 
 

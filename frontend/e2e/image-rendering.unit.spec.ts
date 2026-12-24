@@ -11,7 +11,7 @@ import uploads from "../../backend/controlbox/uploads.json" with { type: "json" 
 import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 
-let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; poster: { width: number; height: number } } }> | undefined;
+let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
 let requestSchool = "uwaterloo";
 let slideSchoolLanguage: "en" | "fr" = "en";
 let goingSelections: { event_id: number }[] = [];
@@ -79,6 +79,13 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
     },
   });
   return componentModule.exports;
+}
+
+/** Keep a drawn slide with the test's results, to look at. */
+async function attachSlide(name: string, response: Response) {
+  const artifact = test.info().outputPath(`${name}.jpg`);
+  writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
+  await test.info().attach(name, { path: artifact, contentType: "image/jpeg" });
 }
 
 const require = createRequire(import.meta.url);
@@ -739,48 +746,154 @@ test.describe("Instagram raster preparation", () => {
     await test.info().attach("outro-overfull-slide", { path: artifact, contentType: "image/png" });
   });
 
-  test("a cover and outro for a window of several days name it in days, never today", async () => {
-    // TMU 2026-12-04: two drafts never posted, so the window ran from Dec 1
-    // 09:13 to Dec 4 09:00 (71.8 hours) with 29 new events and 4 slides.
-    const { formatWindowPhrase } = slideLayout();
-    expect(formatWindowPhrase(24, "en")).toBe("in the last 24 hours");
-    expect(formatWindowPhrase(30, "fr")).toBe("dans les dernières 24 heures");
-    expect(formatWindowPhrase(31, "en")).toBe("in the last 2 days");
-    expect(formatWindowPhrase(71.8, "fr")).toBe("dans les 3 derniers jours");
+  test("an outro and cover never name the window their events were added in", async () => {
+    // TMU 2026-12-04: two drafts never posted, so the window was 71.8 hours,
+    // which "today" and "24 hours" got wrong. The outro says only that there are
+    // more new events (Tony, 2026-12-24).
     const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
     globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
     const others = Array.from({ length: 10 }, (_, index) => ({
       id: index + 10, tz: "America/Toronto", title: `Other event ${index + 1}`, ig_handle: "tmuclub",
       location: "Student Learning Centre", dtstart_utc: "2026-12-05T23:00:00Z", source_image_url: posterUrl,
     }));
-    const expected = {
-      en: { day: "ALSO NEW IN THE LAST 24 HOURS", days: "ALSO NEW IN THE LAST 3 DAYS" },
-      fr: { day: "AUSSI AJOUTÉS DANS LES DERNIÈRES 24 HEURES", days: "AUSSI AJOUTÉS DANS LES 3 DERNIERS JOURS" },
-    } as const;
+    const headline = { en: "MORE NEW EVENTS", fr: "PLUS DE NOUVEAUX ÉVÉNEMENTS" } as const;
     try {
       for (const language of ["en", "fr"] as const) {
         slideSchoolLanguage = language;
-        for (const [window, hours] of [["day", 24], ["days", 71.78]] as const) {
-          const response = await POST(request({ kind: "outro", school: "uwaterloo", events: others, window_hours: hours }));
-          expect(response.status).toBe(200);
-          const markup = renderToStaticMarkup(renderedSlide!);
-          expect(markup).toContain(expected[language][window]);
-          expect(markup).not.toMatch(/TODAY|AUJOURD/);
-          const artifact = test.info().outputPath(`outro-${language}-${window}.png`);
-          writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
-          await test.info().attach(`outro-${language}-${window}`, { path: artifact, contentType: "image/png" });
-        }
-        const events = Array.from({ length: 4 }, (_, index) => ({ id: index + 1, source_image_url: posterUrl }));
-        const response = await POST(request({ kind: "cover", school: "uwaterloo", local_date: "2026-12-04", new_event_count: 29, events }));
-        expect(response.status).toBe(200);
+        const outro = await POST(request({ kind: "outro", school: "uwaterloo", events: others }));
+        expect(outro.status).toBe(200);
+        expect(renderedSlide!.props.model.headline).toBe(headline[language]);
         expect(renderToStaticMarkup(renderedSlide!)).not.toMatch(/24 H|TODAY|AUJOURD/i);
-        const artifact = test.info().outputPath(`cover-${language}-29.png`);
-        writeFileSync(artifact, Buffer.from(await response.arrayBuffer()));
-        await test.info().attach(`cover-${language}-29`, { path: artifact, contentType: "image/png" });
+        await attachSlide(`outro-${language}`, outro);
+        const events = Array.from({ length: 4 }, (_, index) => ({ id: index + 1, source_image_url: posterUrl }));
+        const cover = await POST(request({ kind: "cover", school: "uwaterloo", local_date: "2026-12-04", new_event_count: 29, events }));
+        expect(cover.status).toBe(200);
+        expect(renderToStaticMarkup(renderedSlide!)).not.toMatch(/24 H|TODAY|AUJOURD/i);
+        await attachSlide(`cover-${language}-29`, cover);
       }
     } finally {
       slideSchoolLanguage = "en";
     }
+  });
+
+  test("a cover with one new event names it in the singular", async () => {
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const copy = {
+      en: { headline: "NEW EVENT TO EXPLORE", body: "Here is one you should know about" },
+      fr: { headline: "NOUVEL ÉVÉNEMENT À DÉCOUVRIR", body: "Un événement sur le campus à découvrir" },
+    } as const;
+    try {
+      for (const language of ["en", "fr"] as const) {
+        slideSchoolLanguage = language;
+        const cover = await POST(request({ kind: "cover", school: "uwaterloo", local_date: "2026-12-24", new_event_count: 1, events: [{ id: 1, source_image_url: posterUrl }] }));
+        expect(cover.status).toBe(200);
+        expect(renderedSlide!.props.model).toMatchObject(copy[language]);
+        await attachSlide(`cover-${language}-1`, cover);
+      }
+    } finally {
+      slideSchoolLanguage = "en";
+    }
+  });
+
+  /** Recruiting posts as the backend sends them, one per club. */
+  const recruitingPosts = (count: number) => Array.from({ length: count }, (_, index) => ({
+    club: `Club ${index + 1}`, ig_handle: `club${index + 1}`, roles: ["Treasurer"], deadline: "2027-01-05", source_image_url: posterUrl,
+  }));
+
+  test("the positions slide shows one card per recruiting post with its first roles and last day to apply", async () => {
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const posts = [
+      { club: "UW Robotics", ig_handle: "@uwrobotics", roles: ["VP Finance", "VP Marketing", "Events Director", "Webmaster", "First Year Rep"], deadline: "2027-01-05", source_image_url: posterUrl },
+      { club: "Debate Society", ig_handle: null, roles: ["A role whose name alone is longer than a card's two title lines can hold", "Judge"], deadline: null, source_image_url: null },
+      ...recruitingPosts(8),
+    ];
+    const expected = {
+      en: {
+        headline: "NEW CLUB POSITIONS", siteLine: "See all positions on uwaterloo.wat2do.io/positions",
+        first: { club: "@uwrobotics", title: "VP Finance, VP Marketing", when: "Apply by Tue, Jan 5", location: "+3 more roles" }, more: "+1 more role",
+      },
+      fr: {
+        headline: "NOUVEAUX POSTES DANS LES CLUBS", siteLine: "Voir tous les postes sur uwaterloo.wat2do.io/positions",
+        first: { club: "@uwrobotics", title: "VP Finance, VP Marketing", when: "Avant le mar. 5 janv.", location: "+3 autres postes" }, more: "+1 autre poste",
+      },
+    } as const;
+    try {
+      for (const language of ["en", "fr"] as const) {
+        slideSchoolLanguage = language;
+        const response = await POST(request({ kind: "positions", school: "uwaterloo", posts }));
+        expect(response.status).toBe(200);
+        const model = renderedSlide!.props.model;
+        const { first, more, ...copy } = expected[language];
+        expect(model).toMatchObject({ ...copy, hiddenCount: 0 });
+        expect(model.cards).toHaveLength(posts.length);
+        expect(model.cards![0]).toMatchObject(first);
+        // No handle, deadline or poster: the club's name, no date line and its monogram.
+        expect(model.cards![1]).toMatchObject({ club: "Debate Society", title: posts[1].roles[0], when: "", location: more, posterSrc: "" });
+        expect(renderToStaticMarkup(renderedSlide!)).toContain(copy.siteLine);
+        await attachSlide(`positions-${language}`, response);
+      }
+    } finally {
+      slideSchoolLanguage = "en";
+    }
+  });
+
+  test("more recruiting posts than cards leave the last cell to counting their clubs once each", async () => {
+    globalThis.fetch = async () => new Response(null, { status: 404 });
+    const { OUTRO_GRID_COLUMNS, OUTRO_GRID_ROWS } = slideLayout();
+    const cells = OUTRO_GRID_COLUMNS * OUTRO_GRID_ROWS;
+    const posts = recruitingPosts(cells + 2);
+    const response = await POST(request({ kind: "positions", school: "uwaterloo", posts }));
+    expect(response.status).toBe(200);
+    expect(renderedSlide!.props.model.cards).toHaveLength(cells - 1);
+    expect(renderedSlide!.props.model).toMatchObject({ hiddenCount: 3, moreLabel: "+3 clubs" });
+    await attachSlide("positions-overfull", response);
+
+    // Two posts of one club are one club more to see.
+    const repeated = [...posts.slice(0, cells), { ...posts[cells - 1], roles: ["Secretary"] }];
+    await POST(request({ kind: "positions", school: "uwaterloo", posts: repeated }));
+    expect(renderedSlide!.props.model).toMatchObject({ hiddenCount: 2, moreLabel: "+1 club" });
+  });
+
+  test("both grids start right under the headline, each card's text level with its poster", async () => {
+    // Tony, 2026-12-24: "for the grid card make them top aligned".
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const event = { id: 1, tz: "America/Toronto", title: "Chess", ig_handle: "club1", dtstart_utc: "2027-01-05T23:00:00Z", source_image_url: posterUrl };
+    for (const count of [1, 3, 6, 10]) {
+      for (const body of [
+        { kind: "outro", events: Array.from({ length: count }, (_, index) => ({ ...event, id: index + 1 })) },
+        { kind: "positions", posts: recruitingPosts(count) },
+      ]) {
+        const response = await POST(request({ ...body, school: "uwaterloo" }));
+        expect(response.status).toBe(200);
+        const { data, info } = await sharp(Buffer.from(await response.arrayBuffer())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        /** The first row at or under `from` with a pixel of `matches` between two columns. */
+        const firstRow = (from: number, left: number, right: number, matches: (red: number, green: number, blue: number) => boolean) => {
+          for (let row = from; row < info.height; row += 1) {
+            for (let column = left; column < right; column += 1) {
+              const at = (row * info.width + column) * 3;
+              if (matches(data[at], data[at + 1], data[at + 2])) return row;
+            }
+          }
+          throw new Error("no such pixel");
+        };
+        const label = `${body.kind} with ${count}`;
+        const card = firstRow(200, 120, 140, (red, green, blue) => red > 245 && green > 245 && blue > 245);
+        expect(card, label).toBeLessThanOrEqual(236);
+        const posterTop = firstRow(card, 120, 140, (red, green, blue) => red > 220 && green < 110 && blue < 60);
+        // The handle is grey: its letters start a few pixels into its line, which grows with the card.
+        const textTop = firstRow(card, count > 5 ? 230 : 330, 500, (red, green, blue) => red < 140 && Math.abs(red - green) < 12 && Math.abs(green - blue) < 12);
+        expect(textTop - posterTop, label).toBeGreaterThanOrEqual(0);
+        expect(textTop - posterTop, label).toBeLessThanOrEqual(14);
+      }
+    }
+  });
+
+  test("a positions slide with no posts is refused", async () => {
+    expect((await POST(request({ kind: "positions", school: "uwaterloo", posts: [] }))).status).toBe(400);
+    expect((await POST(request({ kind: "positions", school: "uwaterloo" }))).status).toBe(400);
   });
 
   test("an outro with no other events points to the school's site", async () => {
