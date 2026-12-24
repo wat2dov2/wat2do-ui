@@ -1,3 +1,5 @@
+import type { SchoolSummary } from "@/shared/api/schools.api";
+import { controlBox } from "@/shared/config/controlBox";
 import type { Club, Event, EventHostScope } from "@/shared/types";
 
 /** Why a host is not a student club (`clubs.organizer_kind`): the campus runs it, or it is the student union. */
@@ -11,6 +13,24 @@ export interface NonClubHosts {
   studentGov: ReadonlySet<number>;
   /** The hosts no public list or page has yet, with their events counted; `campus` has their ids too. */
   preview: readonly Club[];
+}
+
+/** Each school's hosts as sets, kept by what the directory names, so every reader of one school shares them. */
+const openHosts = new WeakMap<object, NonClubHosts>();
+
+/**
+ * `school`'s hosts that are not student clubs, which the school directory names
+ * once its campus events are open to everyone (`schools.campus_events_open`);
+ * null until then.
+ */
+export function openNonClubHosts(school: SchoolSummary | null | undefined): NonClubHosts | null {
+  const named = school?.non_club_hosts;
+  if (!named) return null;
+  const known = openHosts.get(named);
+  if (known) return known;
+  const hosts: NonClubHosts = { campus: new Set(named.campus), studentGov: new Set(named.student_gov), preview: [] };
+  openHosts.set(named, hosts);
+  return hosts;
 }
 
 /** Who hosts an event: the club that lists it and the clubs that run it with it. */
@@ -53,10 +73,23 @@ function isKindInScope(kind: NonClubKind | null, scope: EventHostScope): boolean
 /**
  * Whether the reader's host choice lists `event`. An event a club runs with
  * the institution is the club's, and while the reader sees every host as a
- * club (`nonClubs` null) every event is listed.
+ * club (`nonClubs` null) every event is listed. Varsity games are the
+ * institution's, unless `varsity_games_with_clubs`
+ * (`controlbox/event_discovery.json`) lists them with the clubs' too.
  */
-export function isInHostScope(event: EventHosts, scope: EventHostScope, nonClubs: NonClubHosts | null): boolean {
-  return nonClubs === null || isKindInScope(eventNonClubKind(event, nonClubs), scope);
+export function isInHostScope(
+  event: EventHosts & Partial<Pick<Event, "sports_game">>,
+  scope: EventHostScope,
+  nonClubs: NonClubHosts | null,
+  gamesWithClubs: boolean = controlBox.eventDiscovery.varsityGamesWithClubs,
+): boolean {
+  if (nonClubs === null || (gamesWithClubs && scope === "clubs" && event.sports_game === true)) return true;
+  return isKindInScope(eventNonClubKind(event, nonClubs), scope);
+}
+
+/** The events a reader who chose nothing is shown (Clubs only): what a page's numbers and previews count. */
+export function defaultHostEvents<T extends EventHosts & Partial<Pick<Event, "sports_game">>>(events: readonly T[], nonClubs: NonClubHosts | null): T[] {
+  return events.filter(event => isInHostScope(event, "clubs", nonClubs));
 }
 
 /** Whether the reader's host choice lists club `clubId` in the clubs directory, by the same rule as its events. */

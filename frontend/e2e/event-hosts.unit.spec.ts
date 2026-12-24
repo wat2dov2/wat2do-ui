@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { clubsFirst, eventNonClubKind, isCampusEvent, isClubInHostScope, isInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import { clubsFirst, defaultHostEvents, eventNonClubKind, isCampusEvent, isClubInHostScope, isInHostScope, openNonClubHosts, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import type { SchoolSummary } from "../src/shared/api/schools.api";
 import { clubsHostEvent, eventHostClubIds } from "../src/shared/utils/event";
 
 const cohost = (id: number) => ({ id, club_name: `Club ${id}`, logo_url: null });
@@ -84,4 +85,28 @@ test("a club goes before the campus or the union on the badge of an event they r
   expect(clubsFirst(event, null)).toBe(event);
   expect(clubsFirst(event, { ...HOSTS, studentGov: new Set([3]) })).toBe(event);
   expect(clubsFirst(event, { ...HOSTS, campus: new Set([2]), studentGov: none })).toBe(event);
+});
+
+test("the directory tells everyone a school's other hosts only once its campus events are open", () => {
+  expect(openNonClubHosts({ slug: "tmu" } as SchoolSummary)).toBeNull();
+  expect(openNonClubHosts(undefined)).toBeNull();
+  const open = { slug: "tmu", non_club_hosts: { campus: [1, 2], student_gov: [5] } } as unknown as SchoolSummary;
+  expect(openNonClubHosts(open)).toEqual(HOSTS);
+  // One set per school, so cards that compare it are not drawn again.
+  expect(openNonClubHosts(open)).toBe(openNonClubHosts(open));
+});
+
+test("a page's numbers count what its default list shows", () => {
+  const events = [{ club_id: 1, sports_game: true }, { club_id: 5 }, { club_id: 3 }, { club_id: 1, cohosts: [cohost(3)] }];
+  expect(defaultHostEvents(events, HOSTS)).toEqual([events[2], events[3]]);
+  expect(defaultHostEvents(events, null)).toEqual(events);
+});
+
+test("varsity games stay the institution's unless the setting lists them with the clubs'", () => {
+  const game = { club_id: 1, sports_game: true };
+  expect(isInHostScope(game, "clubs", HOSTS)).toBe(false);
+  expect(isInHostScope(game, "clubs", HOSTS, true)).toBe(true);
+  expect(isInHostScope(game, "institutional", HOSTS, true)).toBe(true);
+  // Only the games: an office's fair stays out.
+  expect(isInHostScope({ club_id: 1, sports_game: false }, "clubs", HOSTS, true)).toBe(false);
 });

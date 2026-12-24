@@ -38,6 +38,8 @@ export const controlBox = {
     initialRenderCount: eventDiscovery.initial_render_count,
     serverFeedPageSize: eventDiscovery.server_feed_page_size,
     campusEventsPerDay: eventDiscovery.campus_events_per_day,
+    /** Whether the Clubs only host choice lists varsity games too. */
+    varsityGamesWithClubs: eventDiscovery.varsity_games_with_clubs,
     highlights: {
       featuredCount: eventDiscovery.highlights.featured_count,
       featuredWindowMs: hoursToMilliseconds(eventDiscovery.highlights.featured_window_days * 24),

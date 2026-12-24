@@ -2,6 +2,7 @@ import { readDiscoverySnapshot } from "@/shared/services/discoveryCache.server";
 import { collectPaginatedPages } from "@/shared/lib/pagination";
 import type { Event } from "@/shared/types";
 import type { PaginatedEventsResponse } from "@/features/events/api/events.api";
+import { defaultHostEvents, openNonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
 import {
   buildEventFeedFirstScreen,
@@ -17,6 +18,7 @@ import {
   buildSchoolShareImage,
 } from "@/features/events/lib/schoolShareCard";
 import type { School, SchoolSummary } from "@/shared/api/schools.api";
+import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { controlBox } from "@/shared/config/controlBox";
 import { BRAND_SHARE_IMAGE, type SeoImage } from "@/shared/lib/seo";
 import { lookupSchoolTimezone, resolveSchool } from "@/shared/constants/schools";
@@ -104,7 +106,14 @@ export function getEventFeedFirstScreen(
     resolveSchool(school),
     (eventSchool) => lookupSchoolTimezone(schoolBySlug, eventSchool),
     Date.now(),
+    openNonClubHosts(schoolBySlug.get(resolveSchool(school))),
   );
+}
+
+/** The events of `school`'s feed its events page lists to a reader who chose nothing. */
+export async function getDefaultListEvents(school: string): Promise<Event[]> {
+  const [feed, schools] = await Promise.all([getSchoolBrowseSnapshot(school), getSchoolDirectoryOrNone()]);
+  return defaultHostEvents(feed.items, openNonClubHosts(schools.find((record) => record.slug === resolveSchool(school))));
 }
 
 /**
@@ -115,10 +124,9 @@ export function getEventFeedFirstScreen(
 export async function getSchoolShareImage(school: School | null): Promise<SeoImage> {
   if (!school) return BRAND_SHARE_IMAGE;
   try {
-    const feed = await getSchoolBrowseSnapshot(school.slug);
     return buildSchoolShareImage(
       school.slug,
-      buildSchoolShareCard(school, feed.items, Date.now()),
+      buildSchoolShareCard(school, await getDefaultListEvents(school.slug), Date.now()),
     );
   } catch (error) {
     console.error("School share image feed fetch failed:", error);

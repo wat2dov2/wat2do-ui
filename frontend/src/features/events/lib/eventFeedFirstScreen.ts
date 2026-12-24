@@ -4,6 +4,7 @@ import {
   type LatestAddedEvent,
   type PaginatedEventsResponse,
 } from "@/features/events/api/events.api";
+import { defaultHostEvents, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { groupEventsByDateSection } from "@/features/events/lib/eventDateSections";
 import { buildEventHighlights, type EventHighlights } from "@/features/events/lib/eventHighlights";
 import {
@@ -45,17 +46,19 @@ const DEFAULT_QUERY = filterStateToStoreValues(EMPTY_FILTER_STATE);
 /**
  * The first screen as of `nowMs`, through the same steps the page takes for a
  * reader who has not searched or filtered: filter (the default start drops what
- * has ended), sort, then lay the list out in date sections.
+ * has ended, and the default host choice what no club runs, once `nonClubs`
+ * tells them apart for everyone), sort, then lay the list out in date sections.
  */
 export function buildEventFeedFirstScreen(
   feed: PaginatedEventsResponse,
   school: string,
   getSchoolTimezone: (school: Event["school"]) => string,
   nowMs: number,
+  nonClubs: NonClubHosts | null = null,
 ): EventFeedFirstScreen {
   const stillOnEvents = feed.items.filter((event) => hasActiveEventOccurrence(event, nowMs));
   const listedEvents = sortEvents(
-    filterEvents(feed.items, { ...DEFAULT_QUERY, goingEventIds: [], campusSeasonOptions: [], nonClubs: null, startNowMs: nowMs }, getSchoolTimezone),
+    filterEvents(feed.items, { ...DEFAULT_QUERY, goingEventIds: [], campusSeasonOptions: [], nonClubs, startNowMs: nowMs }, getSchoolTimezone),
     DEFAULT_QUERY,
   );
   const sections = groupEventsByDateSection(getUniqueEvents(listedEvents), getSchoolTimezone, new Date(nowMs));
@@ -64,8 +67,8 @@ export function buildEventFeedFirstScreen(
       .flatMap((section) => section.events)
       .slice(0, controlBox.eventDiscovery.initialRenderCount),
     total: listedEvents.length,
-    highlights: buildEventHighlights(stillOnEvents, nowMs),
-    latestAddedEvent: newestAnnouncedEvent(stillOnEvents, nowMs),
+    highlights: buildEventHighlights(stillOnEvents, nowMs, nonClubs),
+    latestAddedEvent: newestAnnouncedEvent(defaultHostEvents(stillOnEvents, nonClubs), nowMs),
     filterAvailability: feedFilterAvailability(feed.items, school),
     listedAtMs: nowMs,
   };

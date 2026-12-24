@@ -1,7 +1,10 @@
 import { getClubDirectorySnapshot } from "@/features/clubs/api/clubDirectory.server";
-import { getSchoolBrowseSnapshot } from "@/features/events/api/eventFeed.server";
+import { isClubInHostScope, openNonClubHosts } from "@/features/clubs/lib/nonClubHosts";
+import { getDefaultListEvents } from "@/features/events/api/eventFeed.server";
 import { getPositionDirectorySnapshot } from "@/features/positions/api/positionDirectory.server";
 import { FREE_FOOD_PREVIEW_COUNT, isFreeFoodEvent, nicheClubs, upcomingEvents } from "@/features/landing/lib/landingEvents";
+import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
+import { resolveSchool } from "@/shared/constants/schools";
 import type { Club, Event } from "@/shared/types";
 import { isNetworkingEvent } from "@/shared/utils/event";
 
@@ -47,13 +50,18 @@ async function readOrNull<T>(label: string, read: () => Promise<T>): Promise<T |
 
 /**
  * Reads the same published snapshots as the events, clubs and positions pages,
- * so the landing page's views and numbers always match what students will find.
+ * so the landing page's views and numbers always match what students will find
+ * there: what clubs run, once the school's other hosts are told apart.
  */
 export async function getLandingSnapshot(school: string): Promise<LandingSnapshot> {
   const now = Date.now();
   const [events, clubs, positions] = await Promise.all([
-    readOrNull("event feed", async () => upcomingEvents((await getSchoolBrowseSnapshot(school)).items, now)),
-    readOrNull("club directory", async () => (await getClubDirectorySnapshot(school)).items),
+    readOrNull("event feed", async () => upcomingEvents(await getDefaultListEvents(school), now)),
+    readOrNull("club directory", async () => {
+      const [directory, schools] = await Promise.all([getClubDirectorySnapshot(school), getSchoolDirectoryOrNone()]);
+      const nonClubs = openNonClubHosts(schools.find((record) => record.slug === resolveSchool(school)));
+      return directory.items.filter((club) => isClubInHostScope(club.id, "clubs", nonClubs));
+    }),
     readOrNull("position directory", async () => (await getPositionDirectorySnapshot(school)).items),
   ]);
   const countEvents = (matches: (event: Event) => boolean) => (events ? events.filter(matches).length : null);

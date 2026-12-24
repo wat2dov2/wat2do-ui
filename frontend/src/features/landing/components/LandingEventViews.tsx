@@ -4,6 +4,8 @@ import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useRequestSchool } from "@/app/client-providers";
+import { useNonClubHosts } from "@/features/clubs";
+import { defaultHostEvents } from "@/features/clubs/lib/nonClubHosts";
 import { EventsBrowseViews, eventFeedQueryOptions, useCurrentTime } from "@/features/events";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { upcomingEvents } from "@/features/landing/lib/landingEvents";
@@ -35,9 +37,10 @@ export function LandingEventViews({ view }: { view: LandingEventView }) {
   const ready = useWhenIdle(near, VIEWS_IDLE_TIMEOUT_MS);
   const { data: feed, isError } = useQuery({ ...eventFeedQueryOptions(school), enabled: ready });
   const currentTimeMs = useCurrentTime();
+  const nonClubs = useNonClubHosts(school);
   const events = useMemo(
-    () => (currentTimeMs === null ? [] : upcomingEvents(feed?.items ?? [], currentTimeMs)),
-    [currentTimeMs, feed],
+    () => (currentTimeMs === null ? [] : upcomingEvents(defaultHostEvents(feed?.items ?? [], nonClubs), currentTimeMs)),
+    [currentTimeMs, feed, nonClubs],
   );
   const openEvent = useCallback((event: Event) => router.push(eventPagePath(event.id)), [router]);
 
