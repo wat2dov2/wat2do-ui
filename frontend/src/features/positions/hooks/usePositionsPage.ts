@@ -6,7 +6,7 @@ import { positionDirectoryQueryOptions } from "@/features/positions/api/position
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { resolveSchool } from "@/shared/constants/schools";
-import { filterPositions } from "@/features/positions/api/positionService";
+import { filterPositions, newestAnnouncedPosition } from "@/features/positions/api/positionService";
 import type { Position } from "@/shared/types";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 import { NO_POSITION_FILTERS, usePositionFiltersStore, type PositionFilters } from "@/features/positions/store/positionFilters.store";
@@ -46,6 +46,16 @@ export function usePositionsPage({
   );
   const selectedPosition = query.data?.items.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;
+  // Of every open position, since selecting it clears the filters.
+  const latestAddedPosition = useMemo(
+    () => query.data
+      ? newestAnnouncedPosition(
+        filterPositions(query.data.items, { search: "", positionType: "all", addedSince: null }, getSchoolTimezone(school)),
+        query.data.generated_at,
+      )
+      : null,
+    [query.data, getSchoolTimezone, school],
+  );
 
   useDiscoveryQueryTracking({
     school,
@@ -59,13 +69,12 @@ export function usePositionsPage({
     appliedQueryKey: String(queryRevision),
     positions,
     total,
-    latestAddedPosition: query.data?.latest_added_position ?? null,
+    latestAddedPosition,
     /** When the school's positions were read. */
     updatedAtMs: query.data?.generated_at ?? null,
     searchLatest: () => {
-      const latest = query.data?.latest_added_position;
-      if (!latest) return;
-      searchFor(latest.title, NO_POSITION_FILTERS);
+      if (!latestAddedPosition) return;
+      searchFor(latestAddedPosition.title, NO_POSITION_FILTERS);
     },
     searchQuery,
     setSearchQuery,

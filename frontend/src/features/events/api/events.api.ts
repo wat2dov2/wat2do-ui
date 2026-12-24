@@ -6,6 +6,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Event, EventFormData, FilterState } from "@/shared/types";
 import { getDefaultEventCategory } from "@/shared/data/eventCategories";
+import { isWithinNewWindow } from "@/shared/utils/date";
 import { eventHostClubIds } from "@/shared/utils/event";
 import type {
   ApiCampusCalendar,
@@ -317,19 +318,15 @@ export function campusCalendarQueryOptions(school: string, userId: string) {
 }
 
 /**
- * The feed's latest added event, or the newest visible event once it has ended
- * or the reader's host choice leaves it out. Selecting it searches the visible
- * events, so one that is not among them would find nothing.
+ * The event the page's "New" line names: the one last announced within the new
+ * window (Tony, 2026-12-23), or null when none was. Only of `visibleEvents`,
+ * since selecting the line searches those.
  */
-export function latestVisibleAddedEvent(
-  latest: LatestAddedEvent,
-  events: Event[],
-  visibleEvents: Event[],
-): LatestAddedEvent {
-  const isFeedEvent = events.some(event => isLatestEvent(latest, event));
-  if (!isFeedEvent || visibleEvents.some(event => isLatestEvent(latest, event))) return latest;
+export function newestAnnouncedEvent(visibleEvents: Event[], nowMs: number): LatestAddedEvent {
+  const now = new Date(nowMs);
   const newest = visibleEvents.reduce<Event | null>(
-    (found, event) => (!found || Date.parse(event.added_at) > Date.parse(found.added_at) ? event : found),
+    (found, event) => isWithinNewWindow(event.announced_at, now)
+      && (!found || Date.parse(event.announced_at ?? "") > Date.parse(found.announced_at ?? "")) ? event : found,
     null,
   );
   return newest && latestAddedFrom(newest);

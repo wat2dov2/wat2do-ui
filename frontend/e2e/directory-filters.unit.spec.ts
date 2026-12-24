@@ -5,7 +5,7 @@ import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
 import { isClubInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
-import { filterPositions } from "../src/features/positions/api/positionService";
+import { filterPositions, newestAnnouncedPosition } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
 import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "../src/features/search/api/filterService";
 import { useSearchStore } from "../src/features/search/store/search.store";
@@ -24,7 +24,9 @@ const positions = [
   { id: 1, title: "Design lead", position_type: "committee" },
   { id: 2, title: "Design volunteer", position_type: "volunteer" },
   { id: 3, title: "Treasurer", position_type: "committee" },
-].map(position => ({ ...position, description: "Join us", is_active: true, added_at: new Date().toISOString(), deadline_date: null }) as Position);
+].map(position => ({ ...position, description: "Join us", is_active: true, added_at: new Date().toISOString(), announced_at: null as string | null, deadline_date: null }) as Position);
+// The one its club posted today; the others came from a page that never says when.
+positions[2]!.announced_at = new Date(Date.now() - 3_600_000).toISOString();
 
 /**
  * Loads a directory page hook with React stubbed out: each `mount()` starts with
@@ -231,9 +233,9 @@ test("coming back to the positions directory keeps its search and role type, nev
         NO_POSITION_FILTERS,
         usePositionFiltersStore: (select: (s: unknown) => unknown) => select(usePositionFiltersStore.getState()),
       },
-      "@tanstack/react-query": { useQuery: () => ({ data: { items: positions, latest_added_position: { title: "Treasurer" } }, isLoading: false, isLoadingError: false }) },
+      "@tanstack/react-query": { useQuery: () => ({ data: { items: positions, generated_at: Date.now() }, isLoading: false, isLoadingError: false }) },
       "@/features/positions/api/positions.api": { positionDirectoryQueryOptions: () => ({}) },
-      "@/features/positions/api/positionService": { filterPositions },
+      "@/features/positions/api/positionService": { filterPositions, newestAnnouncedPosition },
       "@/shared/hooks/useSchoolDirectory": { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) },
     },
   );
@@ -257,6 +259,7 @@ test("coming back to the positions directory keeps its search and role type, nev
   expect(directory.positions.map(position => position.id)).toEqual([1]);
   expect(directory.selectedPosition).toBeNull();
 
+  expect(directory.latestAddedPosition?.title).toBe("Treasurer");
   directory.searchLatest();
   page.mount();
   directory = page.render(options);

@@ -1,7 +1,7 @@
 import { undatedPositionCutoff } from "@/features/positions/lib/positionDates";
-import type { ApiPositionResponse } from "@/shared/generated";
+import type { ApiLatestAddedItem, ApiPositionResponse } from "@/shared/generated";
 import type { Position, PositionType } from "@/shared/types";
-import { toLocalDateTimeInput } from "@/shared/utils/date";
+import { isWithinNewWindow, toLocalDateTimeInput } from "@/shared/utils/date";
 
 export function normalizePosition(raw: ApiPositionResponse): Position {
   return {
@@ -45,4 +45,15 @@ export function filterPositions(
     return !search || [position.title, position.description, position.commitment, position.location]
       .some((value) => value?.toLowerCase().includes(search));
   });
+}
+
+/** The position the page's "New" line names: the one last announced within the new window, or null when none was. */
+export function newestAnnouncedPosition(positions: Position[], nowMs: number): ApiLatestAddedItem | null {
+  const now = new Date(nowMs);
+  const newest = positions.reduce<Position | null>(
+    (found, position) => isWithinNewWindow(position.announced_at, now)
+      && (!found || Date.parse(position.announced_at ?? "") > Date.parse(found.announced_at ?? "")) ? position : found,
+    null,
+  );
+  return newest && { title: newest.title, added_at: newest.added_at, club_name: newest.club_name, club_logo_url: newest.club_logo_url };
 }

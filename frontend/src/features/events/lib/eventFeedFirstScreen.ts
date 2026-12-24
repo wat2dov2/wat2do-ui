@@ -1,6 +1,6 @@
 import { replaceEqualDeep } from "@tanstack/react-query";
 import {
-  latestVisibleAddedEvent,
+  newestAnnouncedEvent,
   type LatestAddedEvent,
   type PaginatedEventsResponse,
 } from "@/features/events/api/events.api";
@@ -65,7 +65,7 @@ export function buildEventFeedFirstScreen(
       .slice(0, controlBox.eventDiscovery.initialRenderCount),
     total: listedEvents.length,
     highlights: buildEventHighlights(stillOnEvents, nowMs),
-    latestAddedEvent: latestVisibleAddedEvent(feed.latest_added_event, feed.items, stillOnEvents),
+    latestAddedEvent: newestAnnouncedEvent(stillOnEvents, nowMs),
     filterAvailability: feedFilterAvailability(feed.items, school),
     listedAtMs: nowMs,
   };
