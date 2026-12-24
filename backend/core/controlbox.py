@@ -681,6 +681,10 @@ class InstagramPublishingControl(_ControlModel):
     # Later runs draft only schools still missing today's draft, so one failed run is retried.
     curation_hours: tuple[Annotated[int, Field(ge=0, le=23)], ...] = Field(min_length=1)
     curation_minute: int = Field(ge=0, le=59)
+    # Whether a ready draft goes up by itself, through the morning post and the sittings.
+    # Off (Tony, 2026-12-24: he looks through the events himself), only the admin page's
+    # Publish button posts one, and a sitting still finishes it.
+    post_drafts_automatically: bool
     # The morning post (wat2do-instagram publish-all) puts every school's ready draft up
     # through the Graph API at this Toronto time (Tony, 2026-12-04: "post all drafts at
     # 9:35"), this many at a time, each started this many seconds after the last; the

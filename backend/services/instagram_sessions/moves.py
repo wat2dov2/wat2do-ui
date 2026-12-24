@@ -97,7 +97,7 @@ from services.instagram_emulator.following import FollowingReader
 from services.instagram_emulator.inbox import open_row, read_inbox
 from services.instagram_emulator.story import share_to_story
 from services.instagram_publishing import milestones, music, stories
-from services.instagram_sessions import hand_post, notification
+from services.instagram_sessions import hand_post, notification, test_account
 
 EMULATOR = controlbox.instagram_emulator
 DMS = controlbox.instagram_dms
@@ -1573,10 +1573,19 @@ def _slides(batch_id: str) -> int:
 
 
 def _todays_draft() -> dict[str, Any] | None:
+    """Today's carousel as the sitting sees it. While drafts wait for a person
+    (``post_drafts_automatically`` off) one still in review is none of its business; the
+    test school's drafts always post, since nobody reviews them."""
     rows = _batches(local_date=_today())
     if not rows:
         return None
     row = rows[0]
+    if (
+        row.get("status") == test_account.READY
+        and not PUBLISHING.post_drafts_automatically
+        and not test_account.is_test_school(school())
+    ):
+        return None
     return {**row, "slides": _slides(row["id"])}
 
 

@@ -392,6 +392,11 @@
       "coverBody": "Teksto ng katawan ng pabalat",
       "slideOf": "Slide {{index}} ng {{count}}",
       "undoRemoveSlide": "Ibalik ang inalis na slide",
+      "pickTab": "Pumili ng events",
+      "slidesTab": "Mga slide",
+      "pickHelp": "I-tap ang mga event na sulit i-feature. Ang numero ay ang ayos ng slide. Hanggang {{count}} lang.",
+      "pickNone": "Walang bagong event dito.",
+      "next": "Susunod na paaralan",
       "tabs": {
         "carousels": "Mga carousel",
         "songs": "Mga kanta"

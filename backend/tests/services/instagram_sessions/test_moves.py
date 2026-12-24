@@ -1510,3 +1510,26 @@ def test_a_resting_account_posts_and_shares_nothing(monkeypatch, capsys):
     for move in ("post", "finish", "stories", "prepare", "caption"):
         assert moves.main([move]) == 1
         assert "Refused" in json.loads(capsys.readouterr().out)["error"]
+
+
+@pytest.mark.parametrize(
+    ("automatically", "slug", "status", "shown"),
+    [
+        (False, "tmu", "ready_for_review", False),
+        (False, "tmu", "published", True),
+        (False, "testu", "ready_for_review", True),
+        (True, "tmu", "ready_for_review", True),
+    ],
+)
+def test_a_sitting_never_sees_a_draft_that_waits_for_a_person(
+    monkeypatch, automatically, slug, status, shown
+):
+    monkeypatch.setenv("WAT2DO_SITTING_SCHOOL", slug)
+    monkeypatch.setattr(
+        moves,
+        "PUBLISHING",
+        moves.PUBLISHING.model_copy(update={"post_drafts_automatically": automatically}),
+    )
+    monkeypatch.setattr(moves, "_batches", lambda **_filters: [{"id": "b1", "status": status}])
+    monkeypatch.setattr(moves, "_slides", lambda _batch_id: 3)
+    assert (moves._todays_draft() is not None) is shown

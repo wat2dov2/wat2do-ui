@@ -392,6 +392,11 @@
       "coverBody": "Tekst główny na okładce",
       "slideOf": "Slajd {{index}} z {{count}}",
       "undoRemoveSlide": "Cofnij usunięcie slajdu",
+      "pickTab": "Wybierz wydarzenia",
+      "slidesTab": "Slajdy",
+      "pickHelp": "Dotknij wydarzeń wartych wyróżnienia. Numer to kolejność slajdów. Najwyżej {{count}}.",
+      "pickNone": "Brak nowych wydarzeń.",
+      "next": "Następna uczelnia",
       "tabs": {
         "carousels": "Karuzele",
         "songs": "Utwory"
