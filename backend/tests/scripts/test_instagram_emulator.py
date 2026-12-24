@@ -163,6 +163,11 @@ def _run(monkeypatch, device):
     return started
 
 
+def test_qemu_starts_from_an_interactive_agent():
+    # A Standard agent's children stay on the slow cores of a busy Mac.
+    assert keep_alive.launch_agent_payload()["ProcessType"] == "Interactive"
+
+
 def test_an_android_that_stops_answering_is_stopped_once_the_wait_is_over(monkeypatch, clock):
     checks = keep_alive.CONTROL.unresponsive_restart_seconds // (
         keep_alive.CONTROL.keep_alive_check_seconds

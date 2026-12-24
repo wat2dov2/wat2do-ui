@@ -74,9 +74,10 @@ def launch_agent_payload() -> dict[str, Any]:
         "ProgramArguments": [sys.executable, str(Path(__file__).resolve()), "run"],
         "WorkingDirectory": str(BACKEND_DIRECTORY),
         "KeepAlive": True,
-        # Standard, not Background: launchd runs a Background agent and its children (qemu, adb) at the lowest
-        # CPU priority, beside Spotlight's indexers, and on 2026-11-23 a busy Mac starved Android until it rebooted.
-        "ProcessType": "Standard",
+        # Interactive, not Standard: launchd holds a Standard agent and its children (qemu) at priority 20, which
+        # macOS keeps on the slow cores beside Spotlight and malware scans. On 2026-12-24 qemu got 1.3 of the 4
+        # cores it asked for while 40% of the Mac was idle, and Android's system_server hung and restarted 3 times.
+        "ProcessType": "Interactive",
         "StandardOutPath": "/dev/null",
         "StandardErrorPath": "/dev/null",
     }
