@@ -81,6 +81,14 @@ export interface MosaicButtonLayout {
   rects: MosaicRect[];
 }
 
+/** One square as it is drawn: its number, its corner and side in CSS pixels on the canvas. */
+export interface MosaicSquare {
+  index: number;
+  left: number;
+  top: number;
+  size: number;
+}
+
 /** What the mosaic needs to know about each poster and about the shapes it can draw. */
 export interface MosaicContent {
   /** Each poster's dominant colour (#rrggbb) and the share of the poster it covers, in atlas order. */
@@ -114,6 +122,8 @@ export interface MosaicContent {
     region: () => MosaicRect | null;
     onLayout: (layout: MosaicButtonLayout | null) => void;
   };
+  /** Told whenever the squares are laid out afresh, with new places, posters and numbers; nothing is held any more. */
+  onRelayout?: () => void;
 }
 
 export interface MosaicController {
@@ -122,6 +132,10 @@ export interface MosaicController {
   setAtlas: (atlas: MosaicAtlas) => void;
   /** Respells a button as hovered (by its index), or every button as at rest (null). */
   setHover: (button: number | null) => void;
+  /** The square drawn at a point of the canvas, in CSS pixels, or null off the grid. */
+  squareAt: (x: number, y: number) => MosaicSquare | null;
+  /** Keeps a square's poster, which it returns, in full colour until another square or none (null) is held. */
+  hold: (square: number | null) => number | null;
 }
 
 /** How long one square takes to crossfade to its next poster. */
@@ -269,7 +283,7 @@ export function startEventPixelMosaic(
 ): MosaicController {
   const context = canvas.getContext("2d");
   const parent = canvas.parentElement;
-  if (!context || !parent) return { stop: () => {}, setAtlas: () => {}, setHover: () => {} };
+  if (!context || !parent) return { stop: () => {}, setAtlas: () => {}, setHover: () => {}, squareAt: () => null, hold: () => null };
 
   let atlas = firstAtlas;
   /** What muted cells are drawn from, and how strongly: grey, or the posters' own colours faded. */
@@ -361,6 +375,8 @@ export function startEventPixelMosaic(
    */
   let buttonPosition: number[] = [];
   let hover: number | null = null;
+  /** The square that keeps its poster while the page shows what is on it. */
+  let held: number | null = null;
   let lastTick = 0;
   /** Squares mid-swap, by index, to the poster they are leaving, whether it was in colour, and when they started. */
   const fading = new Map<number, { from: number; fromColour: number; start: number }>();
@@ -368,8 +384,8 @@ export function startEventPixelMosaic(
   let lastSwap = 0;
   let visible = true;
 
-  /** Squares on the logo or a headline letter are drawn in full colour; every other square is muted. */
-  const isColour = (index: number) => logo[index] !== 0 || ink[index] === 1;
+  /** Squares on the logo or a headline letter, and a held one, are drawn in full colour; every other square is muted. */
+  const isColour = (index: number) => logo[index] !== 0 || ink[index] === 1 || index === held;
   /** How much of a square's colour shows, 0 muted to 1 full; a button square blends its label's two nearest frames. */
   const colourOf = (index: number) => {
     const button = buttonOf[index];
@@ -562,12 +578,14 @@ export function startEventPixelMosaic(
     phraseInk = title.phrases.map((phrase) => spell(phrase, LINE_ROWS));
   }
 
+  /** A square's poster's side in CSS pixels. The gutter shrinks with the square, so split logo squares keep the grid's proportions. */
+  const posterSize = (index: number) => cellSize[index] * (1 - look.gutter / tile);
+
   /** Draws a poster at `alpha`, `colour` of the way from muted (0) to full colour (1). */
   function drawPoster(index: number, poster: number, alpha: number, colour: number) {
     const x = cellX[index] * scale;
     const y = cellY[index] * scale;
-    // The gutter shrinks with the square, so split logo squares keep the grid's proportions.
-    const size = cellSize[index] * (1 - look.gutter / tile) * scale;
+    const size = posterSize(index) * scale;
     const { tilePixels, columns: atlasColumns } = atlas;
     const layer = (image: CanvasImageSource, layerAlpha: number) => {
       if (layerAlpha <= 0) return;
@@ -597,7 +615,7 @@ export function startEventPixelMosaic(
 
   /** Swaps one square to a new poster for its shape, starting its crossfade. */
   function swap(index: number, now: number) {
-    if (hidden[index] || fading.has(index)) return;
+    if (hidden[index] || index === held || fading.has(index)) return;
     const from = posters[index];
     const fromColour = colourOf(index);
     place(index, pick(index));
@@ -726,7 +744,9 @@ export function startEventPixelMosaic(
     }
     respelling.clear();
     fading.clear();
+    held = null;
     drawAll();
+    content.onRelayout?.();
   }
 
   /** Turns the headline to its next phrase: the squares that differ respell, each at its own moment. */
@@ -762,7 +782,7 @@ export function startEventPixelMosaic(
     lastTick = now;
     // Squares whose letter changed with the phrase, each at its own moment.
     for (const [index, at] of respelling) {
-      if (at > now || fading.has(index)) continue;
+      if (at > now || index === held || fading.has(index)) continue;
       const from = posters[index];
       const fromColour = colourOf(index);
       ink[index] = respellTarget[index];
@@ -828,6 +848,18 @@ export function startEventPixelMosaic(
       }
       buttonPosition = buttonInk.map((_, index) => targetFrame(index));
       buttonInk.forEach((_, index) => drawButton(index));
+    },
+    squareAt: (x, y) => {
+      const index = cellSize.findIndex((size, square) =>
+        !hidden[square] && x >= cellX[square] && x < cellX[square] + size && y >= cellY[square] && y < cellY[square] + size);
+      return index < 0 ? null : { index, left: cellX[index], top: cellY[index], size: posterSize(index) };
+    },
+    hold: (square) => {
+      const letGo = held;
+      held = square;
+      // A square mid-crossfade is redrawn by its next frame.
+      for (const index of [letGo, square]) if (index !== null && !fading.has(index)) drawCell(index);
+      return square === null ? null : posters[square];
     },
   };
 }

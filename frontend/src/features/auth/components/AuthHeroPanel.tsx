@@ -12,8 +12,9 @@ const TILE_SIZE = 24;
 /**
  * The poster mosaic beside the sign-in card: the landing hero's pixel mosaic
  * of real event posters, edge to edge, spelling the Wat2Do logo in its middle
- * the way the landing does (Tony, 2026-12-07), with no headline or buttons. It
- * is decorative, and hidden below `lg`, where its atlas is never fetched.
+ * the way the landing does (Tony, 2026-12-07), with no headline or buttons.
+ * Hovering a square shows its event's card beside it (Tony, 2026-12-23). It is
+ * decorative, and hidden below `lg`, where its atlas is never fetched.
  */
 export function AuthHeroPanel() {
   const logoRegion = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ export function AuthHeroPanel() {
       data-testid="auth-hero-mosaic"
       className="hidden lg:block relative flex-1 min-h-full border-l border-border bg-surface-elevated overflow-hidden"
     >
-      <EventPixelMosaic tileSize={TILE_SIZE} fullColour logoRegion={logoRegion} />
+      <EventPixelMosaic tileSize={TILE_SIZE} fullColour logoRegion={logoRegion} eventCards />
       {/* Where the mosaic draws the logo: centred, most of the panel's width, in the logo's own proportions. */}
       <div
         ref={logoRegion}
