@@ -3224,6 +3224,11 @@ export interface components {
              * Format: date-time
              */
             added_at: string;
+            /**
+             * Announced At
+             * @description When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What "New" counts from
+             */
+            announced_at?: string | null;
             /** Last Source Changed At */
             last_source_changed_at?: string | null;
         };
@@ -3344,6 +3349,11 @@ export interface components {
              * Format: date-time
              */
             added_at: string;
+            /**
+             * Announced At
+             * @description When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What "New" counts from
+             */
+            announced_at?: string | null;
             /** Last Source Changed At */
             last_source_changed_at?: string | null;
             /** Created By */
@@ -3493,6 +3503,11 @@ export interface components {
              * Format: date-time
              */
             added_at: string;
+            /**
+             * Announced At
+             * @description When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What "New" counts from
+             */
+            announced_at?: string | null;
             /** Last Source Changed At */
             last_source_changed_at?: string | null;
         };
@@ -4862,6 +4877,11 @@ export interface components {
             is_active: boolean;
             /** Format: date-time */
             added_at: string;
+            /**
+             * Format: date-time
+             * @description When its post went up, or when it was submitted by hand; null when neither is known. What "New" counts from.
+             */
+            announced_at?: string | null;
             /** Format: date-time */
             updated_at: string;
             club_name: string;

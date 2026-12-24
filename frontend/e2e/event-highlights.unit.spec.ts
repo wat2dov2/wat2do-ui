@@ -14,6 +14,7 @@ function event(id: number, startsInHours: number, overrides: Partial<Event> = {}
   return {
     id, title: `Event ${id}`, school: "uwaterloo", club: `Club ${id}`, club_id: id,
     added_at: new Date(NOW_MS - DAY_MS).toISOString(),
+    announced_at: new Date(NOW_MS - DAY_MS).toISOString(),
     occurrences: [{ id: id * 10, event_id: id, dtstart_utc: new Date(startMs).toISOString(), dtend_utc: new Date(startMs + HOUR_MS).toISOString() }],
     category: "Arts & Culture", price: 0, food: [], registration: false, campus_season_ids: [],
     source_image_url: `https://media.wat2do.io/event-images/${id}.jpg`,
@@ -128,16 +129,16 @@ test("a club appears in the featured row once, with its highest-ranked event", (
   expect(featuredIds(events)).toEqual([2, 3]);
 });
 
-test("the rows hold the newest additions and the career, competition and food events, up to a row's length", () => {
-  const added = (hoursAgo: number) => new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString();
+test("the rows hold what clubs just announced and the career, competition and food events, up to a row's length", () => {
+  const announced = (hoursAgo: number) => new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString();
   const events = [
-    event(1, 50, { employers_on_campus: true, added_at: added(5), source_image_url: null }),
-    event(2, 5, { employers_on_campus: true, competition: true, added_at: added(1), source_image_url: null }),
-    event(3, 1, { free_food_on_campus: true, added_at: added(3), source_image_url: null }),
+    event(1, 50, { employers_on_campus: true, announced_at: announced(5), source_image_url: null }),
+    event(2, 5, { employers_on_campus: true, competition: true, announced_at: announced(1), source_image_url: null }),
+    event(3, 1, { free_food_on_campus: true, announced_at: announced(3), source_image_url: null }),
     // A Business event is not a career event unless it carries the flag, as the Networking events filter finds it.
-    event(4, 20, { category: "Business", competition: true, added_at: added(2), source_image_url: null }),
-    event(5, 2, { free_food_on_campus: true, employers_on_campus: false, added_at: added(4), source_image_url: null }),
-    event(6, 3, { employers_on_campus: true, competition: true, free_food_on_campus: true, cancelled: true, added_at: added(0) }),
+    event(4, 20, { category: "Business", competition: true, announced_at: announced(2), source_image_url: null }),
+    event(5, 2, { free_food_on_campus: true, employers_on_campus: false, announced_at: announced(4), source_image_url: null }),
+    event(6, 3, { employers_on_campus: true, competition: true, free_food_on_campus: true, cancelled: true, announced_at: announced(0) }),
   ];
   const highlights = buildEventHighlights(events, NOW_MS);
   expect(highlights.career.map(item => item.id)).toEqual([2, 1]);
@@ -193,9 +194,26 @@ test("a reader trying campus events out gets featured and new rows of club event
   expect(withoutNonClubEvents(everyone, null)).toBe(everyone);
 });
 
+test("the new row holds only what clubs posted in the last 24 hours, however few, and is empty when nothing was", () => {
+  const listed = (id: number, addedHoursAgo: number, announcedHoursAgo: number | null) => event(id, id, {
+    source_image_url: null,
+    added_at: new Date(NOW_MS - addedHoursAgo * HOUR_MS).toISOString(),
+    announced_at: announcedHoursAgo === null ? null : new Date(NOW_MS - announcedHoursAgo * HOUR_MS).toISOString(),
+  });
+  const stale = [
+    listed(1, 1, 25), // Found an hour ago, posted yesterday.
+    listed(2, 1, null), // A directory page that names no time.
+    listed(3, 72, 72), // An old event with a newer post still counts from when it was added.
+  ];
+  const fresh = (events: Event[]) => buildEventHighlights(events, NOW_MS).fresh.map(item => item.id);
+  expect(fresh([...stale, listed(4, 1, 23), listed(5, 2, 2)])).toEqual([5, 4]);
+  expect(fresh([...stale, listed(4, 1, 23)])).toEqual([4]);
+  expect(fresh(stale)).toEqual([]);
+});
+
 test("a day of new campus events never empties the new row", () => {
-  const added = (id: number, hoursAgo: number) => event(id, id, { source_image_url: null, added_at: new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString() });
+  const added = (id: number, hoursAgo: number) => event(id, id, { source_image_url: null, announced_at: new Date(NOW_MS - hoursAgo * HOUR_MS).toISOString() });
   const campus = Array.from({ length: rowCardCount + 3 }, (_, index) => added(100 + index, 1));
-  const fresh = buildEventHighlights([...campus, added(1, 30), added(2, 40)], NOW_MS, { campus: new Set(campus.map(item => item.club_id!)), studentGov: new Set() }).fresh;
+  const fresh = buildEventHighlights([...campus, added(1, 20), added(2, 22)], NOW_MS, { campus: new Set(campus.map(item => item.club_id!)), studentGov: new Set() }).fresh;
   expect(fresh.map(item => item.id)).toEqual([1, 2]);
 });

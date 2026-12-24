@@ -9,10 +9,11 @@ import { translateFood, translateFoods } from "@/shared/utils/foodTranslation";
 
 /** On event artwork attendance wins over new, and new wins over recently updated. */
 export function getEventImageStatus(
-  event: Pick<Event, "added_at" | "last_source_changed_at">,
+  event: Pick<Event, "announced_at" | "added_at" | "last_source_changed_at">,
   isGoing: boolean,
 ) {
-  return isGoing ? "going" : getRecencyBadge(event.added_at, event.last_source_changed_at);
+  if (isGoing) return "going";
+  return getRecencyBadge({ announcedAt: event.announced_at, addedAt: event.added_at, updatedAt: event.last_source_changed_at });
 }
 
 /** Shared badge content for cards, previews, and published artwork. */

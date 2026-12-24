@@ -5,12 +5,14 @@ import { buildEventHighlights } from "../src/features/events/lib/eventHighlights
 import { filterEvents } from "../src/features/search/api/searchService";
 import { useSearchStore } from "../src/features/search/store/search.store";
 import type { Event, EventHostScope } from "../src/shared/types";
+import { getRecencyBadge, newlyAddedSince } from "../src/shared/utils/date";
+import { getEventImageStatus } from "../src/shared/utils/event";
 
 const NOW_MS = Date.parse("2027-01-11T14:00:00Z");
 const NO_NON_CLUBS: NonClubHosts = { campus: new Set(), studentGov: new Set() };
 const calendar = campusCalendarEvent({
   id: 12, title: "Speed Friending", host: "Renison Student Experience", description: "Meet people", location: "REN Atrium",
-  category: "Games & Recreation", added_at: "2027-01-10T14:00:00Z",
+  category: "Games & Recreation", added_at: "2027-01-11T13:00:00Z",
   occurrences: [{ dtstart_utc: "2027-01-12T20:30:00Z", dtend_utc: "2027-01-12T21:30:00Z" }],
 }, "uwaterloo");
 
@@ -18,6 +20,16 @@ test("a department calendar's event names its host and is never taken for a save
   expect(calendar).toMatchObject({ id: -12, club: "Renison Student Experience", club_id: null, campus_calendar: true, registration: false });
   expect(calendar).not.toHaveProperty("source_url");
   expect(new Set(calendar.occurrences!.map(occurrence => occurrence.id)).size).toBe(1);
+});
+
+test("a department calendar's event is never new, though it was loaded an hour ago", () => {
+  expect(getEventImageStatus(calendar, false)).toBeUndefined();
+  expect(getRecencyBadge({ announcedAt: calendar.announced_at, addedAt: calendar.added_at, updatedAt: null }, new Date(NOW_MS))).toBeUndefined();
+  expect(buildEventHighlights([calendar], NOW_MS, null).fresh).toEqual([]);
+  expect(filterEvents([calendar], {
+    ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [], nonClubs: null, hostScope: "all",
+    addedSince: newlyAddedSince(new Date(NOW_MS)), startNowMs: NOW_MS,
+  }, () => "America/Toronto")).toEqual([]);
 });
 
 test("it is the campus's own for the accounts trying campus events out, at a school with no campus club too", () => {

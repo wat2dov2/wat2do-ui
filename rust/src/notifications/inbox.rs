@@ -102,7 +102,7 @@ pub struct Notice {
     pub details: NotificationDetails,
     /// The exact page it is about, on the right school's site: the event, the
     /// ticket or order, the club panel's ticket desk, the published listing, or
-    /// the morning email's new events (`rendering::new_events_url`).
+    /// the events the morning email named (`rendering::emailed_events_url`).
     pub link: Option<String>,
 }
 

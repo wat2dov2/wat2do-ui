@@ -22,6 +22,7 @@ export function getFilterCounts(filters: {
   campusSeasonIds: string[];
   goingFilter: boolean;
   addedSince?: string;
+  emailedEventIds: number[];
   dateFilter?: EventDateFilter;
   startFrom: string;
 }): number {
@@ -46,6 +47,7 @@ export function getFilterCounts(filters: {
     filters.campusSeasonIds.length +
     (filters.goingFilter ? 1 : 0) +
     (filters.addedSince ? 1 : 0) +
+    (filters.emailedEventIds.length > 0 ? 1 : 0) +
     (filters.dateFilter && filters.dateFilter !== "any" ? 1 : 0) +
     // The start counts once the reader moves it off the clock; by default it is silent.
     (filters.startFrom !== START_FROM_NOW ? 1 : 0)

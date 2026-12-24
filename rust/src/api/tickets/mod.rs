@@ -91,6 +91,7 @@ pub(crate) mod tests {
             school: Some("uwaterloo".into()),
             cancelled: false,
             added_at: Utc.with_ymd_and_hms(2026, 11, 1, 0, 0, 0).unwrap(),
+            announced_at: None,
             last_source_changed_at: None,
             created_by: None,
         }

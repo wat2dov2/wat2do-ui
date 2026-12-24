@@ -173,7 +173,10 @@ pub fn render_morning_email_html(
             "See all positions",
         )
     } else {
-        layout::button(&new_events_url(links.frontend_url), "See all new events")
+        layout::button(
+            &emailed_events_url(links.frontend_url, events),
+            "See all new events",
+        )
     };
     layout::shell(subject, &content, &footer_links(links))
 }
@@ -241,10 +244,16 @@ pub fn event_url(id: i64, frontend_url: &str) -> String {
     format!("{frontend_url}/events/{id}")
 }
 
-/// The school's events page with its newly added filter on, opened at the
-/// list (the frontend's `QP.NEW_EVENTS`).
-pub fn new_events_url(frontend_url: &str) -> String {
-    format!("{frontend_url}/events?new=1")
+/// The school's events page listing exactly the events an email named, opened
+/// at the list (the frontend's `QP.EMAILED_EVENTS`). It names them by id because
+/// the page's New filter counts from when an event was announced, and the
+/// morning email from when it was added.
+pub fn emailed_events_url(frontend_url: &str, events: &[EventCard]) -> String {
+    let ids: Vec<String> = events
+        .iter()
+        .map(|card| card.event.id.to_string())
+        .collect();
+    format!("{frontend_url}/events?emailed={}", ids.join(","))
 }
 
 /// Two cards per row on every screen, like the app's event grid (Tony, 2026-12-01: phones
@@ -527,7 +536,7 @@ mod tests {
         assert!(html.contains("SLC &amp; DC"));
         assert!(html.contains(r#"src="cid:event-42""#));
         assert!(html.contains("background:#ffffff"));
-        assert!(html.contains(r#"href="https://uwaterloo.wat2do.io/events?new=1""#));
+        assert!(html.contains(r#"href="https://uwaterloo.wat2do.io/events?emailed=42""#));
         assert!(html.contains(">See all new events</a>"));
         assert!(html.contains(r#"href="https://uwaterloo.wat2do.io/events/42""#));
         assert!(!html.contains("New positions"));

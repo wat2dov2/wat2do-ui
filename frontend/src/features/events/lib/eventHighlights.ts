@@ -3,14 +3,14 @@ import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
 import { eventNonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
-import { getPrimaryOccurrence, hasActiveEventOccurrence } from "@/shared/utils/date";
+import { getPrimaryOccurrence, hasActiveEventOccurrence, isWithinNewWindow } from "@/shared/utils/date";
 import { getUniqueEvents } from "@/shared/utils/event";
 
 /** What the events page shows above its grid, cut from the events still on. */
 export interface EventHighlights {
   /** The featured row at the top of the page, most important first. */
   featured: Event[];
-  /** Events most recently added to Wat2Do, newest first. */
+  /** Events their clubs announced within the "new" window, newest first; often none on a quiet day. */
   fresh: Event[];
   /** "Networking events": events with a career element (`employers_on_campus`). */
   career: Event[];
@@ -124,11 +124,11 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number, no
 
   return {
     featured,
-    // The newest additions the featured row doesn't already show.
+    // What is new, the same as the New badge, that the featured row doesn't already show.
     fresh: clubEvents
       .map(({ event }) => event)
-      .filter(event => !shown.has(event.id))
-      .sort((a, b) => Date.parse(b.added_at) - Date.parse(a.added_at) || b.id - a.id)
+      .filter(event => !shown.has(event.id) && isWithinNewWindow(event.announced_at, now))
+      .sort((a, b) => Date.parse(b.announced_at ?? "") - Date.parse(a.announced_at ?? "") || b.id - a.id)
       .slice(0, rowCardCount),
     career: topicRow(TOPIC_ROWS.career),
     competition: topicRow(TOPIC_ROWS.competition),

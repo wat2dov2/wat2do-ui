@@ -7,7 +7,7 @@ const TORONTO = "America/Toronto";
 const now = Date.parse("2026-09-30T12:00:00Z");
 const position = (added_at: string, deadline_date: string | null = null) => ({
   id: 1, title: "Design lead", description: "Join our team", position_type: "committee",
-  is_active: true, added_at, deadline_date,
+  is_active: true, added_at, announced_at: added_at, deadline_date,
 }) as Position;
 
 test("cached roles without a deadline disappear after four calendar months without inventing deadlines", () => {
@@ -52,6 +52,10 @@ test("cached position search, role type and arrival filters compose without muta
   expect(filterPositions(directory, { ...filters, search: "room bookings" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
   expect(filterPositions(directory, { ...filters, positionType: "staff" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
   expect(filterPositions(directory, { ...filters, addedSince: "2026-08-01T18:00:00Z" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
+  // New counts from the post, not from the day we found it; a role with no known post time is never new.
+  const found = (announced_at: string | null) => filterPositions([{ ...directory[1], announced_at }], { ...filters, addedSince: "2026-08-01T18:00:00Z" }, TORONTO, filterTime);
+  expect(found("2026-08-01T17:00:00Z")).toEqual([]);
+  expect(found(null)).toEqual([]);
   expect(filterPositions(directory, filters, TORONTO, Date.parse("2026-09-06T12:00:00Z"))).toEqual([]);
   expect(directory.map(item => item.id)).toEqual([1, 2]);
 });

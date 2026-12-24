@@ -33,6 +33,7 @@ export const EMPTY_FILTER_STATE: FilterState = {
   sortBy: DEFAULT_FILTER_SORT_BY,
   sortOrder: DEFAULT_FILTER_SORT_ORDER,
   addedSince: "",
+  emailedEventIds: [],
   dateFilter: "any",
   customDate: "",
   startFrom: START_FROM_NOW,
@@ -62,6 +63,12 @@ function stringArray(value: unknown): string[] {
 
 function stringFrom(value: unknown): string {
   return typeof value === "string" ? value : "";
+}
+
+function eventIdsFrom(value: unknown): number[] {
+  return Array.isArray(value)
+    ? [...new Set(value.filter((id): id is number => Number.isSafeInteger(id) && id > 0))]
+    : [];
 }
 
 function sortOrderFrom(value: unknown): FilterState["sortOrder"] {
@@ -156,6 +163,7 @@ export function normalizeFilterState(filters: FilterStateInput): FilterState {
     sortBy: stringFrom(filters.sortBy) || DEFAULT_FILTER_SORT_BY,
     sortOrder: sortOrderFrom(filters.sortOrder),
     addedSince: isoTimestampFrom(filters.addedSince),
+    emailedEventIds: eventIdsFrom(filters.emailedEventIds),
     dateFilter,
     customDate: dateFilter === "custom" ? customDate : "",
     startFrom: startFromValue(filters.startFrom),
@@ -189,6 +197,7 @@ export function filterStateToStoreValues(filters: FilterState): SearchStoreFilte
     sortBy: normalized.sortBy,
     sortOrder: normalized.sortOrder,
     addedSince: normalized.addedSince,
+    emailedEventIds: normalized.emailedEventIds,
     dateFilter: normalized.dateFilter,
     customDate: normalized.customDate,
     startFrom: normalized.startFrom,
@@ -223,6 +232,7 @@ export function storeStatesToFilterState(
     sortBy: values.sortBy,
     sortOrder: values.sortOrder,
     addedSince: values.addedSince,
+    emailedEventIds: values.emailedEventIds,
     dateFilter: values.dateFilter,
     customDate: values.customDate,
     startFrom: values.startFrom,

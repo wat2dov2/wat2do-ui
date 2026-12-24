@@ -103,6 +103,8 @@ pub struct EventRow {
     pub ig_handle: Option<String>,
     pub cancelled: bool,
     pub added_at: DateTime<Utc>,
+    /// When it was announced (`announced_at!`): what "New" counts from.
+    pub announced_at: Option<DateTime<Utc>>,
     pub last_source_changed_at: Option<DateTime<Utc>>,
     pub competition: Option<bool>,
     pub employers_on_campus: Option<bool>,
@@ -165,6 +167,8 @@ pub struct Event {
     pub school: Option<String>,
     pub cancelled: bool,
     pub added_at: DateTime<Utc>,
+    /// When it was announced (`announced_at!`): what "New" counts from.
+    pub announced_at: Option<DateTime<Utc>>,
     pub last_source_changed_at: Option<DateTime<Utc>>,
     pub created_by: Option<Uuid>,
 }
@@ -272,6 +276,7 @@ pub fn hydrate(
         school: row.school,
         cancelled: row.cancelled,
         added_at: row.added_at,
+        announced_at: row.announced_at,
         last_source_changed_at: row.last_source_changed_at,
         created_by: row.created_by,
     })
@@ -328,6 +333,8 @@ pub struct EventSummaryResponse<'a> {
     #[serde(serialize_with = "json::datetime")]
     pub added_at: DateTime<Utc>,
     #[serde(serialize_with = "json::option_datetime")]
+    pub announced_at: Option<DateTime<Utc>>,
+    #[serde(serialize_with = "json::option_datetime")]
     pub last_source_changed_at: Option<DateTime<Utc>>,
 }
 
@@ -368,6 +375,8 @@ pub struct EventResponse<'a> {
     pub cancelled: bool,
     #[serde(serialize_with = "json::datetime")]
     pub added_at: DateTime<Utc>,
+    #[serde(serialize_with = "json::option_datetime")]
+    pub announced_at: Option<DateTime<Utc>>,
     #[serde(serialize_with = "json::option_datetime")]
     pub last_source_changed_at: Option<DateTime<Utc>>,
     #[serde(skip_serializing_if = "Hidden::is_hidden")]
@@ -433,6 +442,7 @@ impl Event {
             school: &self.school,
             cancelled: self.cancelled,
             added_at: self.added_at,
+            announced_at: self.announced_at,
             last_source_changed_at: self.last_source_changed_at,
         }
     }
@@ -470,6 +480,7 @@ impl Event {
             ig_handle: &self.ig_handle,
             cancelled: self.cancelled,
             added_at: self.added_at,
+            announced_at: self.announced_at,
             last_source_changed_at: self.last_source_changed_at,
             created_by,
         }

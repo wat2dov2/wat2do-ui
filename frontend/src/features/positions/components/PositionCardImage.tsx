@@ -36,7 +36,7 @@ export function PositionCardImage({
     () => formatPositionDeadlineBadge(position, i18n.language, getSchoolTimezone(position.school)),
     [i18n.language, position, getSchoolTimezone],
   );
-  const recencyStatus = getRecencyBadge(position.added_at, position.updated_at);
+  const recencyStatus = getRecencyBadge({ announcedAt: position.announced_at, addedAt: position.added_at, updatedAt: position.updated_at });
   return (
     <div
       ref={surfaceRef}

@@ -44,7 +44,10 @@ export interface FilterState {
   going: boolean;
   sortBy: string;
   sortOrder: "asc" | "desc";
+  /** The New filter: only what clubs announced since then (`announced_at`), or `""`. */
   addedSince: string;
+  /** The events an email named, while its link lists them alone; else empty. */
+  emailedEventIds: number[];
   dateFilter: EventDateFilter;
   customDate: string;
   /**

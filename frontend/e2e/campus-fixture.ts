@@ -114,6 +114,7 @@ function makeEvent(index: number) {
     featured: false,
     is_directory_event: false,
     added_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
+    announced_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
     campus_season_ids: [],
   };
 }
@@ -150,6 +151,7 @@ const POSITIONS = Array.from({ length: 110 }, (_, index) => ({
   source_image_url: `${MEDIA}/poster-${index % 4}.png`,
   is_active: true,
   added_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
+  announced_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
   updated_at: new Date(Date.now() - (index + 3) * 3600_000).toISOString(),
   school: "uwaterloo",
 }));

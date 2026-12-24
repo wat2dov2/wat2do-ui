@@ -5,7 +5,7 @@ import { EventsPageHeader } from "@/features/events/components/EventsPageHeader"
 import { EventHighlightSections } from "@/features/events/components/EventHighlightSections";
 import { Button } from "@/shared/ui/button";
 import { useEventsPageData } from "@/features/events/hooks/useEventsPageData";
-import { useNewEventsLink } from "@/features/events/hooks/useNewEventsLink";
+import { useEmailedEventsLink } from "@/features/events/hooks/useEmailedEventsLink";
 import type { Event } from "@/shared/types";
 import { usePosterLandingConfirmation } from "@/features/qrcode/hooks/usePosterLandingConfirmation";
 import { EmptyState, LoadFailureNotice } from "@/shared/feedback";
@@ -31,7 +31,7 @@ export function EventsPageContainer({
   initialSchool,
 }: EventsPageContainerProps) {
   usePosterLandingConfirmation();
-  useNewEventsLink();
+  useEmailedEventsLink();
 
   const { t } = useTranslation();
 

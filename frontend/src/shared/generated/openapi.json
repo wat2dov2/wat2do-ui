@@ -11096,6 +11096,19 @@
             "format": "date-time",
             "title": "Added At"
           },
+          "announced_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced At",
+            "description": "When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What \"New\" counts from"
+          },
           "last_source_changed_at": {
             "anyOf": [
               {
@@ -11431,6 +11444,19 @@
             "type": "string",
             "format": "date-time",
             "title": "Added At"
+          },
+          "announced_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced At",
+            "description": "When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What \"New\" counts from"
           },
           "last_source_changed_at": {
             "anyOf": [
@@ -11828,6 +11854,19 @@
             "type": "string",
             "format": "date-time",
             "title": "Added At"
+          },
+          "announced_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Announced At",
+            "description": "When its post went up (never after it was added), or when it was submitted by hand; null when neither is known. What \"New\" counts from"
           },
           "last_source_changed_at": {
             "anyOf": [
@@ -16024,6 +16063,14 @@
           "added_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "announced_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When its post went up, or when it was submitted by hand; null when neither is known. What \"New\" counts from."
           },
           "updated_at": {
             "type": "string",

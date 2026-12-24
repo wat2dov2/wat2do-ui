@@ -22,7 +22,7 @@ use crate::api::tickets::refunds;
 use crate::api::validation::{FloatLimits, Length, PathParams, PyInt, QueryParams, Validator};
 
 use crate::constants::{MAX_EVENT_PRICE, MAX_LIST_LIMIT, MAX_SEARCH_QUERY_LENGTH};
-use crate::controlbox::API_CACHE;
+use crate::controlbox::{API_CACHE, EVENT_DISCOVERY};
 
 /// The `school` filter's length bound (`MAX_EVENT_SCHOOL_LENGTH`).
 const MAX_EVENT_SCHOOL_LENGTH: usize = 255;
@@ -346,9 +346,9 @@ async fn filtered_feed(
         window,
         event_ids,
         club_ids,
-        added_since: feed
+        announced_since: feed
             .added_within_24h
-            .then(|| Utc::now() - chrono::Duration::hours(24)),
+            .then(|| Utc::now() - chrono::Duration::hours(EVENT_DISCOVERY.new_event_window_hours)),
         categories: feed.categories.clone().unwrap_or_default(),
         club_terms: feed
             .clubs
@@ -536,7 +536,7 @@ mod database_tests {
 
     use axum::body::Body as HttpBody;
     use axum::http::{Request, header};
-    use chrono::Duration;
+    use chrono::{DateTime, Duration};
     use http_body_util::BodyExt;
     use serde_json::Value;
     use tower::ServiceExt;
@@ -680,6 +680,128 @@ mod database_tests {
                 "event {gone} was over before today"
             );
             assert!(stats.get(gone.to_string()).is_none(), "{stats}");
+        }
+    }
+
+    /// New counts from when the club posted, not from when the event was added
+    /// (Tony, 2026-12-23: "new only should include like in the last 24 hours"),
+    /// for events and positions alike (`announced_at!`).
+    #[tokio::test]
+    async fn new_means_added_and_posted_within_the_window() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        let tag = Uuid::new_v4().simple().to_string();
+        let club: i32 = sqlx::query_scalar(
+            "INSERT INTO public.clubs (club_name, school_id, status) \
+             SELECT $1, id, 'approved' FROM public.schools WHERE slug = 'uwaterloo' RETURNING id",
+        )
+        .bind(format!("New Club {tag}"))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        // (source, hours since it was added, hours since its post went up,
+        // hours since it was announced, whether it is new).
+        let cases = [
+            ("instagram_scraper", 2, Some(23), Some(23), true),
+            ("instagram_scraper", 2, Some(25), Some(25), false),
+            // A newer post about an old event does not make it new again.
+            ("instagram_scraper", 72, Some(1), Some(72), false),
+            ("instagram_scraper", 2, None, None, false),
+            ("directory", 2, None, None, false),
+            ("directory", 2, Some(3), Some(3), true),
+            ("manual", 23, None, Some(23), true),
+            ("manual", 25, None, Some(25), false),
+        ];
+        let mut expected = HashMap::new();
+        for (index, (source, added, posted, announced, new)) in cases.into_iter().enumerate() {
+            let event: i32 = sqlx::query_scalar(
+                "INSERT INTO public.events \
+                     (title, location, club, school_id, ingestion_source, added_at, source_posted_at) \
+                 SELECT $1, 'SLC', 'New Club', id, $2, now() - make_interval(hours => $3), \
+                     now() - make_interval(hours => $4) \
+                 FROM public.schools WHERE slug = 'uwaterloo' RETURNING id",
+            )
+            .bind(format!("New night {index} {tag}"))
+            .bind(source)
+            .bind(added)
+            .bind(posted)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            sqlx::query(
+                "INSERT INTO public.event_dates (event_id, dtstart_utc) \
+                 VALUES ($1, now() + interval '2 days')",
+            )
+            .bind(event)
+            .execute(&db)
+            .await
+            .unwrap();
+            // A position reads its post time from the post it came from.
+            let source_url = format!("https://example.com/{tag}/{index}");
+            sqlx::query(
+                "INSERT INTO public.ingestion_items (source_url, school_id, source, status, post) \
+                 SELECT $1, id, 'instagram', 'done', jsonb_strip_nulls(jsonb_build_object( \
+                     'timestamp', now() - make_interval(hours => $2))) \
+                 FROM public.schools WHERE slug = 'uwaterloo'",
+            )
+            .bind(&source_url)
+            .bind(posted)
+            .execute(&db)
+            .await
+            .unwrap();
+            let position: i64 = sqlx::query_scalar(
+                "INSERT INTO public.positions (club_id, school_id, title, description, \
+                     position_type, source_url, ingestion_source, added_at) \
+                 SELECT $1, school_id, $2, 'Help out', 'general', $3, $4, \
+                     now() - make_interval(hours => $5) \
+                 FROM public.clubs WHERE id = $1 RETURNING id",
+            )
+            .bind(club)
+            .bind(format!("New role {index} {tag}"))
+            .bind(&source_url)
+            .bind(source)
+            .bind(added)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            expected.insert(i64::from(event), (position, announced, new));
+        }
+
+        let hours_since = |item: &Value| {
+            item["announced_at"].as_str().map(|at| {
+                let at = DateTime::parse_from_rfc3339(at).unwrap();
+                (Utc::now() - at.to_utc()).num_hours()
+            })
+        };
+        let by_id = |page: &Value| -> HashMap<i64, Value> {
+            page["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| (item["id"].as_i64().unwrap(), item.clone()))
+                .collect()
+        };
+        let search = format!("school=uwaterloo&search={tag}&page_size=100");
+        let events = by_id(&get(&state, &format!("/events/?{search}")).await);
+        let only_new =
+            by_id(&get(&state, &format!("/events/?{search}&added_within_24h=true")).await);
+        let positions = by_id(&get(&state, &format!("/positions/?{search}")).await);
+        assert_eq!(events.len(), expected.len());
+        for (event, (position, announced, new)) in expected {
+            assert_eq!(
+                hours_since(&events[&event]),
+                announced,
+                "{}",
+                events[&event]
+            );
+            assert_eq!(only_new.contains_key(&event), new, "{}", events[&event]);
+            assert_eq!(
+                hours_since(&positions[&position]),
+                announced,
+                "{}",
+                positions[&position]
+            );
         }
     }
 

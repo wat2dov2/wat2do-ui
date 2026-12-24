@@ -307,6 +307,7 @@ export function filterEvents(
   const q = filters.searchQuery ? normalizeSearchQuery(filters.searchQuery) : "";
   const isRandomSearch = q === RANDOM_EVENT_SEARCH_QUERY;
   const goingSet = filters.goingFilter ? new Set(filters.goingEventIds) : null;
+  const emailedSet = filters.emailedEventIds.length > 0 ? new Set(filters.emailedEventIds) : null;
   const recurringIds = filters.recurring
     ? new Set(events.filter(recursAtLeastThreeWeeks).map(event => event.id))
     : null;
@@ -380,8 +381,9 @@ export function filterEvents(
     if (filters.competitions && event.competition !== true) return false;
     if (filters.featured && event.featured !== true) return false;
     if (filters.sportsGame && event.sports_game !== true) return false;
-    // Varsity games are the campus's own, so asking for them finds them in every host choice.
-    if (!filters.sportsGame && !isInHostScope(event, filters.hostScope, filters.nonClubs)) return false;
+    if (emailedSet && !emailedSet.has(event.id)) return false;
+    // Varsity games are the campus's own, so asking for them finds them in every host choice; an email names every host's events.
+    if (!filters.sportsGame && !emailedSet && !isInHostScope(event, filters.hostScope, filters.nonClubs)) return false;
     if (recurringIds && !recurringIds.has(event.id)) return false;
 
 
@@ -390,8 +392,9 @@ export function filterEvents(
     }
 
     if (!Number.isNaN(addedSinceTime)) {
-      const addedTime = new Date(event.added_at).getTime();
-      if (Number.isNaN(addedTime) || addedTime < addedSinceTime) {
+      // An event nobody can say was announced since then is not new.
+      const announcedTime = Date.parse(event.announced_at ?? "");
+      if (Number.isNaN(announcedTime) || announcedTime < addedSinceTime) {
         return false;
       }
     }

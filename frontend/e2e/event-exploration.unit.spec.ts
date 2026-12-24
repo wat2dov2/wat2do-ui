@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
+import type { TFunction } from "i18next";
 import type { Event } from "../src/shared/types";
+import { eventToPreview } from "../src/features/auth/utils/eventPreview";
 import { toCalendarEvents } from "../src/features/events/lib/calendarEvents";
 import { controlBox } from "../src/shared/config/controlBox";
 import { getEventStreetAddress } from "../src/shared/utils/event";
@@ -52,19 +54,46 @@ test("getRecencyBadge prefers new, then updated, then nothing", () => {
   const now = new Date("2026-11-01T12:00:00Z");
   const recent = "2026-11-01T06:00:00Z"; // 6h ago, inside the 24h window
   const old = "2026-10-20T12:00:00Z"; // ~12 days ago, outside the window
+  const badge = (announcedAt: string | null, addedAt: string, updatedAt: string | null) =>
+    getRecencyBadge({ announcedAt, addedAt, updatedAt }, now);
 
-  // Added within the window wins, even when it was also just changed.
-  expect(getRecencyBadge(recent, null, now)).toBe("new");
-  expect(getRecencyBadge(recent, recent, now)).toBe("new");
-  expect(getRecencyBadge(recent, old, now)).toBe("new");
+  // Announced within the window wins, even when it was also just changed.
+  expect(badge(recent, recent, null)).toBe("new");
+  expect(badge(recent, recent, recent)).toBe("new");
+  expect(badge(recent, recent, old)).toBe("new");
 
   // Added long ago but changed within the window shows updated.
-  expect(getRecencyBadge(old, recent, now)).toBe("updated");
+  expect(badge(old, old, recent)).toBe("updated");
 
   // Never changed, or changed long ago, shows no recency badge.
-  expect(getRecencyBadge(old, null, now)).toBeUndefined();
-  expect(getRecencyBadge(old, old, now)).toBeUndefined();
+  expect(badge(old, old, null)).toBeUndefined();
+  expect(badge(old, old, old)).toBeUndefined();
 
   // A stamp at or before creation is not an edit (positions start updated_at == added_at).
-  expect(getRecencyBadge(old, "2026-10-20T11:59:00Z", now)).toBeUndefined();
+  expect(badge(old, old, "2026-10-20T11:59:00Z")).toBeUndefined();
+});
+
+test("New counts from when the club posted, up to 24 hours, and a late find is neither new nor updated", () => {
+  const now = new Date("2026-12-23T20:00:00Z");
+  const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
+  const badge = (announcedAt: string | null, updatedAt: string | null = null) =>
+    getRecencyBadge({ announcedAt, addedAt: hoursAgo(2), updatedAt }, now);
+
+  expect(badge(hoursAgo(23))).toBe("new");
+  expect(badge(hoursAgo(24))).toBe("new");
+  expect(badge(hoursAgo(25))).toBeUndefined();
+  // Nothing says when a directory page or a department's calendar listed it.
+  expect(badge(null)).toBeUndefined();
+  // We added it two hours ago, so a change since then is not an update of something the reader knew.
+  expect(badge(hoursAgo(25), hoursAgo(1))).toBeUndefined();
+  expect(badge(null, hoursAgo(1))).toBeUndefined();
+
+  // The login and landing previews show the same badge.
+  const preview = (announced_at: string | null) => eventToPreview(
+    { id: 1, title: "Chess night", occurrences: [], registration: false, added_at: new Date().toISOString(), announced_at } as unknown as Event,
+    "America/Toronto", "en", ((key: string) => key) as unknown as TFunction,
+  ).isNew;
+  expect(preview(new Date(Date.now() - 23 * 3_600_000).toISOString())).toBe(true);
+  expect(preview(new Date(Date.now() - 25 * 3_600_000).toISOString())).toBe(false);
+  expect(preview(null)).toBe(false);
 });

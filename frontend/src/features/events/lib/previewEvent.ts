@@ -72,6 +72,7 @@ export function buildPreviewEvent({
     verified: club?.verified ?? base?.verified ?? false,
     cancelled: base?.cancelled ?? false,
     added_at: base?.added_at ?? now,
+    announced_at: base ? base.announced_at : now,
   };
 }
 
@@ -127,6 +128,7 @@ export function buildSubmittedPreviewEvent({
     verified: club?.verified ?? false,
     cancelled: eventData.cancelled ?? false,
     added_at: submittedAt,
+    announced_at: submittedAt,
     // Only ingestion lists directory events, and only a featured event shows a drawn title.
     is_directory_event: false,
     featured: false,

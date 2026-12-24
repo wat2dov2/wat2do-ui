@@ -120,7 +120,7 @@ class EventSummaryResponse(EventDiscoveryFields):
     cancelled: bool = False
     added_at: datetime
     # Set when a later source post changes this listing, null until one does. Drives
-    # the "Updated" card badge, as ``added_at`` drives "New".
+    # the "Updated" card badge, as the API's ``announced_at`` drives "New".
     last_source_changed_at: datetime | None = None
 
     model_config = {"from_attributes": True}

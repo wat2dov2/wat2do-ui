@@ -14,6 +14,7 @@ use utoipa::ToSchema;
 use crate::api::AppState;
 use crate::api::cache_control;
 use crate::api::errors::{ApiError, get_or_404};
+use crate::api::events::store::announced_at;
 use crate::api::json;
 use crate::api::messages::POSITION_NOT_FOUND;
 use crate::api::pagination::{DEFAULT_MAX_ROWS, Pagination};
@@ -112,6 +113,10 @@ pub struct PositionResponse {
     #[schema(value_type = String, format = DateTime)]
     #[serde(serialize_with = "json::datetime")]
     pub added_at: DateTime<Utc>,
+    /// When its post went up, or when it was submitted by hand; null when neither is known. What "New" counts from.
+    #[schema(value_type = Option<String>, format = DateTime)]
+    #[serde(serialize_with = "json::option_datetime")]
+    pub announced_at: Option<DateTime<Utc>>,
     #[schema(value_type = String, format = DateTime)]
     #[serde(serialize_with = "json::datetime")]
     pub updated_at: DateTime<Utc>,
@@ -171,20 +176,27 @@ pub struct PositionDirectoryResponse {
 }
 
 /// The columns `PositionResponse::from_row` reads, for positions `p`.
-const POSITION_COLUMNS: &str = "p.title, p.description, p.position_type, p.requirements, \
+const POSITION_COLUMNS: &str = concat!(
+    "p.title, p.description, p.position_type, p.requirements, \
      p.commitment, p.compensation, p.is_paid, p.location, p.contact_email, p.deadline_date, \
      p.deadline_at, p.source_video_url, p.id, p.club_id, p.source_url, p.source_image_url, \
-     p.is_active, p.added_at, p.updated_at, \
+     p.is_active, p.added_at, ",
+    announced_at!("p", "post.posted_at"),
+    " AS announced_at, p.updated_at, \
      c.club_name, c.logo_url AS club_logo_url, c.club_page, c.ig AS club_ig, \
      c.discord AS club_discord, NULLIF(s.slug, '') AS school, \
      COALESCE((SELECT json_agg(json_build_object('id', h.id, 'club_name', h.club_name, \
          'logo_url', h.logo_url, 'club_page', h.club_page, \
          'ig', h.ig, 'discord', h.discord) ORDER BY h.id) \
-       FROM public.clubs h WHERE h.id = ANY(p.cohost_club_ids)), '[]') AS cohosts";
+       FROM public.clubs h WHERE h.id = ANY(p.cohost_club_ids)), '[]') AS cohosts"
+);
 
-/// Joins for `POSITION_COLUMNS`.
+/// Joins for `POSITION_COLUMNS`. A position keeps no post time of its own, so
+/// it is read from the post it came from (a directory page has none).
 const POSITION_JOINS: &str = "LEFT JOIN public.clubs c ON c.id = p.club_id \
-     LEFT JOIN public.schools s ON s.id = p.school_id";
+     LEFT JOIN public.schools s ON s.id = p.school_id \
+     LEFT JOIN LATERAL (SELECT (item.post->>'timestamp')::timestamptz AS posted_at \
+         FROM public.ingestion_items item WHERE item.source_url = p.source_url) post ON true";
 
 impl PositionResponse {
     fn from_row(row: &PgRow) -> Result<Self, ApiError> {
@@ -214,6 +226,7 @@ impl PositionResponse {
             source_image_url: row.try_get("source_image_url")?,
             is_active: row.try_get("is_active")?,
             added_at: row.try_get("added_at")?,
+            announced_at: row.try_get("announced_at")?,
             updated_at: row.try_get("updated_at")?,
             club_name: required(row.try_get("club_name")?, "club")?,
             club_logo_url: row.try_get("club_logo_url")?,

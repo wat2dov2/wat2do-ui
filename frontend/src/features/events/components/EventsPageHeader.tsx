@@ -80,6 +80,7 @@ export function EventsPageHeader({
     profileCompleted,
     sportsGameAvailable: filters.sportsGameAvailable,
     hostScopeAvailable: filters.nonClubs !== null,
+    emailedEventsListed: filters.emailedEventIds.length > 0,
   });
   const renderSeasonChip = (season: CampusSeasonFilterOption) => (
     <Button activation="click" key={season.id} variant={filters.campusSeasonIds.includes(season.id) ? "primary" : "outline"} size="sm" onClick={() => filters.toggleCampusSeason(season.id)} aria-pressed={filters.campusSeasonIds.includes(season.id)}>
@@ -105,6 +106,8 @@ export function EventsPageHeader({
         <EventViewSelect value={view} onChange={onViewChange} />
         {quickFilters.map(config => {
           switch (config.id) {
+            case "emailed":
+              return <Button activation="click" key={config.id} variant="primary" size="sm" onClick={filters.clearEmailedEvents} aria-pressed>{t(config.labelKey)}</Button>;
             case "new":
               return <NewlyAddedFilterButton key={config.id} value={filters.addedSince || null} onValueChange={filters.setAddedSince} onClear={() => filters.setAddedSince("")} />;
             case "price":

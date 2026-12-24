@@ -2165,27 +2165,37 @@ test.describe("Events Page", () => {
     await expect(latest).toContainText(/1 minute ago/i);
   });
 
-  test("a link to the new events opens the list with only the new filter on", async ({ page, next }) => {
+  test("a morning email's link lists exactly the events it named, whenever their clubs posted them", async ({ page, next }) => {
     const startsAt = new Date(Date.now() + 3_600_000).toISOString();
-    const event = (id: number, title: string, addedAt: string) => ({
+    const event = (id: number, title: string, announcedHoursAgo: number) => ({
       id, title, club: "Cooking Club", club_id: 1, location: "SLC", price: 0, category: "Arts & Culture",
-      school: "uwaterloo", added_at: addedAt, food: [], registration: false,
+      school: "uwaterloo", added_at: new Date(Date.now() - 3_600_000).toISOString(),
+      announced_at: new Date(Date.now() - announcedHoursAgo * 3_600_000).toISOString(), food: [], registration: false,
       occurrences: [{ id: `occurrence-${id}`, event_id: id, dtstart_utc: startsAt, dtend_utc: null }],
     });
     const items = [
-      event(9101, "Fresh pottery night", new Date().toISOString()),
-      event(9102, "Older chess night", new Date(Date.now() - 3 * 86_400_000).toISOString()),
+      event(9101, "Pottery night, posted 30 hours ago", 30),
+      event(9102, "Chess night, posted an hour ago", 1),
     ];
     await mockApi(page, next, url => apiPath(url) === "/events" ||
       (apiPath(url) === "/discovery" && url.searchParams.get("resource") === "events"),
     async () => ({ json: { items, total: 2, page: 1, page_size: 2, total_pages: 1 } }));
-    await page.goto(`${BASE}/events?new=1`);
+    await page.goto(`${BASE}/events?emailed=9101`);
     const filters = page.getByTestId("event-quick-filter-scroll");
-    await expect(filters.getByRole("button", { name: "New", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator('article[data-event-id="9101"]')).toBeVisible();
-    await expect(page.locator('article[data-event-id="9102"]')).toHaveCount(0);
+    const emailed = filters.getByRole("button", { name: "Morning email", exact: true });
+    await expect(emailed).toHaveAttribute("aria-pressed", "true");
+    // The New row above the list holds its own cards.
+    const list = page.getByRole("main");
+    await expect(list.locator('article[data-event-id="9101"]')).toBeVisible();
+    await expect(list.locator('article[data-event-id="9102"]')).toHaveCount(0);
     // The marker leaves the address, so a reload is an ordinary visit.
     await expect(page).toHaveURL(/\/events$/);
+    // New is the club's own last day: only the one posted an hour ago.
+    await emailed.click();
+    await expect(emailed).toHaveCount(0);
+    await filters.getByRole("button", { name: "New", exact: true }).click();
+    await expect(list.locator('article[data-event-id="9102"]')).toBeVisible();
+    await expect(list.locator('article[data-event-id="9101"]')).toHaveCount(0);
   });
 
   test("UTSG mobile filtering and navigation preserve the campus feed", async ({ page, next }) => {

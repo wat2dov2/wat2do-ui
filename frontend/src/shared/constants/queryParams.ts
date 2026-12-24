@@ -47,8 +47,9 @@ export const QP = {
   CLAIM_CLUB: "claim",
 
   /**
-   * Opens the events page on its newly added events, at the list (`/events?new=1`,
-   * where the morning email's notification leads: Rust `rendering::new_events_url`)
+   * Opens the events page on the events an email named, at the list
+   * (`/events?emailed=41,42`, where the morning email and its notification lead:
+   * Rust `rendering::emailed_events_url`)
    */
-  NEW_EVENTS: "new",
+  EMAILED_EVENTS: "emailed",
 } as const;

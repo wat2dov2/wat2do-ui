@@ -412,9 +412,9 @@ test("the view selector keeps its label before hydration, like the day filter, h
 
 test("map clusters fan real event posters with attendance borders and club avatars in the sheet", () => {
   const posters = [
-    { ...event, id: 1, title: "New event", added_at: new Date().toISOString(), featured: false },
-    { ...event, id: 2, title: "Going event", added_at: new Date().toISOString(), featured: false },
-    { ...event, id: 3, title: "Featured event", added_at: "2026-01-01T00:00:00Z", featured: true },
+    { ...event, id: 1, title: "New event", announced_at: new Date().toISOString(), featured: false },
+    { ...event, id: 2, title: "Going event", announced_at: new Date().toISOString(), featured: false },
+    { ...event, id: 3, title: "Featured event", announced_at: "2026-01-01T00:00:00Z", featured: true },
   ].map((item, index) => ({ ...item, source_image_url: `/poster-${index}.png`, club_logo_url: "/club.png", cohosts: [] }));
   const children = ({ children }: { children?: React.ReactNode }) => createElement("div", null, children);
   const require = createRequire(import.meta.url);
