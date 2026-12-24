@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { PaginatedPositionsResponse } from "@/features/positions/api/positions.api";
 import { positionDirectoryQueryOptions } from "@/features/positions/api/positions.api";
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { resolveSchool } from "@/shared/constants/schools";
 import { filterPositions, newestAnnouncedPosition } from "@/features/positions/api/positionService";
@@ -32,6 +33,7 @@ export function usePositionsPage({
   const { positionType, addedSince } = filters;
   const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
   const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
   const query = useQuery({
     ...positionDirectoryQueryOptions(school),
     ...discoverySnapshotSeed(initialDirectory),
@@ -41,8 +43,8 @@ export function usePositionsPage({
       search: submittedSearch,
       positionType,
       addedSince,
-    }, getSchoolTimezone(school)),
-    [query.data, submittedSearch, positionType, addedSince, getSchoolTimezone, school],
+    }, getSchoolTimezone(school), pageClock()),
+    [query.data, submittedSearch, positionType, addedSince, getSchoolTimezone, school, pageClock],
   );
   const selectedPosition = query.data?.items.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;
@@ -50,11 +52,11 @@ export function usePositionsPage({
   const latestAddedPosition = useMemo(
     () => query.data
       ? newestAnnouncedPosition(
-        filterPositions(query.data.items, { search: "", positionType: "all", addedSince: null }, getSchoolTimezone(school)),
+        filterPositions(query.data.items, { search: "", positionType: "all", addedSince: null }, getSchoolTimezone(school), pageClock()),
         query.data.generated_at,
       )
       : null,
-    [query.data, getSchoolTimezone, school],
+    [query.data, getSchoolTimezone, school, pageClock],
   );
 
   useDiscoveryQueryTracking({

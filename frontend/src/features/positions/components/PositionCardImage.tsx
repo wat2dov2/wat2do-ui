@@ -1,3 +1,4 @@
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,12 +32,13 @@ export function PositionCardImage({
   const usesProfileImage = Boolean(imageSrc && imageSrc === position.club_logo_url);
   const { t, i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
   const deadlineDate = useMemo(
     () => formatPositionDeadlineBadge(position, i18n.language, getSchoolTimezone(position.school)),
     [i18n.language, position, getSchoolTimezone],
   );
-  const recencyStatus = getRecencyBadge({ announcedAt: position.announced_at, addedAt: position.added_at, updatedAt: position.updated_at });
+  const recencyStatus = getRecencyBadge({ announcedAt: position.announced_at, addedAt: position.added_at, updatedAt: position.updated_at }, new Date(pageClock()));
   return (
     <div
       ref={surfaceRef}

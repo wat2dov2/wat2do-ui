@@ -1,9 +1,9 @@
 "use client";
 
 import "@/app/english-locale";
-import { createContext, lazy, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
-import "@/shared/lib/i18n";
-import i18n, { getStoredLanguage } from "@/shared/lib/i18n";
+import { createContext, lazy, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { I18nextProvider } from "react-i18next";
+import i18n, { englishI18n, getStoredLanguage } from "@/shared/lib/i18n";
 import { loadLanguage } from "@/shared/lib/loadLanguage";
 import ErrorBoundary from "@/app/ErrorBoundary";
 import {
@@ -22,6 +22,7 @@ import { queryKeys } from "@/shared/lib/queryKeys";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { DEFAULT_SCHOOL } from "@/shared/constants/schools";
 import { registerBuildingTable, type CampusBuilding } from "@/shared/lib/campusBuildings";
+import { ServerClockContext } from "@/shared/hooks/usePageClock";
 import { NavigationProgress } from "@/shared/ui/navigation-progress";
 
 const DevClickToComponent =
@@ -76,12 +77,20 @@ export function useRequestSchool() {
   return useContext(RequestSchoolContext);
 }
 
+function subscribeToLanguage(onChange: () => void) {
+  i18n.on("languageChanged", onChange);
+  return () => { i18n.off("languageChanged", onChange); };
+}
+const pageTranslations = () => (i18n.language === "en" ? englishI18n : i18n);
+
 interface ClientProvidersProps {
   children: ReactNode;
   initialSchool: string;
   initialSchools?: SchoolSummary[];
   /** The request school's building table (null when it has none), for the location filter and the campus map. */
   initialBuildings: readonly CampusBuilding[] | null;
+  /** When the server drew this HTML, which `usePageClock` stands at until the page hydrates. */
+  renderedAtMs: number;
 }
 
 export function ClientProviders({
@@ -89,8 +98,14 @@ export function ClientProviders({
   initialSchool,
   initialSchools,
   initialBuildings,
+  renderedAtMs,
 }: ClientProvidersProps) {
   const [authReady, setAuthReady] = useState(false);
+  const [serverClock] = useState(() => () => renderedAtMs);
+  // The page's content arrives after the shell and can hydrate once the reader's
+  // language is on. Told of the switch by context, React never hydrates the
+  // server's English as another language (error #418).
+  const translations = useSyncExternalStore(subscribeToLanguage, pageTranslations, () => englishI18n);
   const [queryClient] = useState(() => {
     // What the server rendered the page with, known before anything below renders.
     registerBuildingTable(initialSchool, initialBuildings);
@@ -192,7 +207,9 @@ export function ClientProviders({
                   <DevClickToComponent />
                 </Suspense>
               ) : null}
-              {children}
+              <ServerClockContext.Provider value={serverClock}>
+                <I18nextProvider i18n={translations}>{children}</I18nextProvider>
+              </ServerClockContext.Provider>
             </AuthReadyContext.Provider>
           </RequestSchoolContext.Provider>
         </TooltipProvider>

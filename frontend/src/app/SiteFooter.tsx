@@ -10,6 +10,7 @@ import { EventPixelMosaic } from "@/features/landing/components/EventPixelMosaic
 import { nearbySchools } from "@/shared/campus/campusLocations";
 import { EXTERNAL_LINKS, schoolInstagramHandle, schoolInstagramUrl } from "@/shared/constants/links";
 import { ROUTES } from "@/shared/constants/routes";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Container, PageBleed, Stack } from "@/shared/layout";
 import { getBrandCanonicalUrl, getSchoolCanonicalUrl } from "@/shared/lib/seo";
@@ -80,6 +81,7 @@ export function SiteFooter() {
   const { t } = useTranslation();
   const school = useRequestSchool();
   const { schools } = useSchoolDirectory();
+  const pageClock = usePageClock();
   const handle = schoolInstagramHandle(school);
   const instagramHref = schoolInstagramUrl(school);
   const socials = [
@@ -158,7 +160,8 @@ export function SiteFooter() {
           <div className="flex flex-col gap-2 border-t border-border py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <p className="text-pretty">{t("footer.tagline")}</p>
             <p className="tabular-nums">
-              {t("footer.copyright", { year: new Date().getFullYear() })}
+              {/* The server's own year is UTC's, so the browser reads the same one. */}
+              {t("footer.copyright", { year: new Date(pageClock()).getUTCFullYear() })}
               <span aria-hidden="true"> · </span>
               {t("footer.madeBy")}
             </p>

@@ -12,7 +12,7 @@ export const FREE_FOOD_PREVIEW_COUNT = 4;
  * began, which may be over by now.
  */
 export function upcomingEvents(feed: readonly Event[], nowMs: number): Event[] {
-  return sortEvents(feed.filter((event) => hasActiveEventOccurrence(event, nowMs)), EMPTY_FILTER_STATE);
+  return sortEvents(feed.filter((event) => hasActiveEventOccurrence(event, nowMs)), EMPTY_FILTER_STATE, nowMs);
 }
 
 /** An event with free food on campus, as the feed's "Free food" filter and row find it. */

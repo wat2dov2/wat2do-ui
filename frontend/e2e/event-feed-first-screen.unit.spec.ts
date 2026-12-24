@@ -8,7 +8,6 @@ import { controlBox } from "../src/shared/config/controlBox";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 
 const HOUR_MS = 3_600_000;
-// Sorting and date sections read the real clock, so the feed is laid out around it.
 const NOW_MS = Date.now();
 const FIRST_SCREEN = controlBox.eventDiscovery.initialRenderCount;
 const timezone = () => "America/Toronto";

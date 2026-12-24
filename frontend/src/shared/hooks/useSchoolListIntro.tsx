@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { buildSchoolListIntro, formatListUpdatedOn, type SchoolListPage } from "@/shared/lib/seo";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -24,8 +25,8 @@ export function useSchoolListIntro(
   const { schoolBySlug } = useSchoolDirectory();
   const schoolRecord = schoolBySlug.get(school) ?? null;
   const { heading, leadBefore, leadAfter } = buildSchoolListIntro(page, school, schoolRecord);
-  const [renderedAtMs] = useState(() => Date.now());
-  const updatedOn = formatListUpdatedOn(updatedAtMs ?? renderedAtMs, schoolRecord);
+  const pageClock = usePageClock();
+  const updatedOn = formatListUpdatedOn(updatedAtMs ?? pageClock(), schoolRecord);
 
   return {
     title: heading,
