@@ -7,13 +7,17 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { CodeResend } from "@/features/auth/components/CodeResend";
+import { useEmailHint } from "@/features/auth/hooks/useEmailHint";
 import {
   useEmailOtpFlow,
   type VerifiedOtpSession,
 } from "@/features/auth/hooks/useEmailOtpFlow";
 import type { AccountAction } from "@/features/auth/lib/accountActions";
+import type { EmailProblem } from "@/features/auth/lib/emailHint";
 import { rememberPendingAction } from "@/features/auth/store/signupPrompt.store";
 import { Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
@@ -31,6 +35,17 @@ import { cn } from "@/shared/lib/utils";
 import { getCurrentSchool, resolveSchool } from "@/shared/constants/schools";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
+import { useQuickUi } from "@/shared/store/quickUi.store";
+
+const EMAIL_HINT_KEYS: Record<EmailProblem, string> = {
+  at: "auth.emailHint.at",
+  oneAt: "auth.emailHint.oneAt",
+  space: "auth.emailHint.space",
+  start: "auth.emailHint.start",
+  dots: "auth.emailHint.dots",
+  school: "auth.emailHint.school",
+  ending: "auth.emailHint.ending",
+};
 
 interface EmailOtpFormProps extends Omit<ComponentProps<"form">, "onSubmit"> {
   disabled?: boolean;
@@ -100,13 +115,16 @@ export function EmailOtpForm({
   const [hostnameSchool, setHostnameSchool] = useState<string | null>(null);
   const [isCompletingAction, setIsCompletingAction] = useState(false);
   const { schoolBySlug } = useSchoolDirectory();
+  const quickUi = useQuickUi();
   const flow = useEmailOtpFlow({
     initialEmail,
     invitationToken,
     returnTo,
   });
   const emailId = `${fieldId}-email`;
+  const emailHintId = `${fieldId}-email-hint`;
   const otpId = `${fieldId}-otp`;
+  const codeWaitId = `${fieldId}-code-wait`;
   const isBusy = flow.isLoading || isCompletingAction;
   // Absent rather than false while nothing is refused, so the attributes stay off the DOM.
   const refused = flow.isRefused || undefined;
@@ -132,6 +150,12 @@ export function EmailOtpForm({
     school || hostnameSchool ? resolveSchool(school ?? hostnameSchool) : "";
   const emailDomain =
     schoolBySlug.get(schoolSlug)?.email_domains?.[0] ?? "school.edu";
+  const { hint, ...emailField } = useEmailHint({
+    email: flow.email,
+    schoolDomain: emailDomain,
+    enabled: quickUi && !flow.emailSent && !isEmailLocked,
+  });
+  const emailInvalid = refused || (hint ? true : undefined);
 
   useEffect(() => {
     setHostnameSchool(getCurrentSchool());
@@ -176,13 +200,21 @@ export function EmailOtpForm({
       <FieldSet disabled={disabled || isBusy} className="gap-4">
         {/* A refused email or code turns its field red and shakes it once. */}
         {!flow.emailSent ? (
-          <Field data-invalid={refused}>
+          <Field data-invalid={emailInvalid}>
             <FieldLabel htmlFor={emailId}>{t("auth.emailLabel")}</FieldLabel>
             <Input
               id={emailId}
               type="email"
               value={flow.email}
-              onChange={(event) => flow.onEmailChange(event.target.value)}
+              onChange={(event) => {
+                flow.onEmailChange(event.target.value);
+                emailField.onEdit(event.target.value);
+              }}
+              onFocus={emailField.onEnterField}
+              onBlur={emailField.onLeaveField}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") emailField.showNow();
+              }}
               placeholder={t("auth.emailPlaceholder", {
                 domain: emailDomain,
               })}
@@ -190,9 +222,25 @@ export function EmailOtpForm({
               autoComplete="email"
               autoFocus={autoFocusFields}
               required
-              aria-invalid={refused}
+              aria-invalid={emailInvalid}
+              aria-describedby={hint ? emailHintId : undefined}
               className={cn(refused && "animate-shake")}
             />
+            {quickUi ? (
+              // Empty, it takes no room: its margin gives back the field's gap.
+              <p
+                id={emailHintId}
+                aria-live="polite"
+                className="flex items-center gap-1.5 text-sm text-destructive empty:-mt-2"
+              >
+                {hint ? (
+                  <>
+                    <AlertCircle className="size-4 shrink-0" aria-hidden />
+                    {t(EMAIL_HINT_KEYS[hint.problem], { example: hint.example })}
+                  </>
+                ) : null}
+              </p>
+            ) : null}
           </Field>
         ) : (
           <Field data-invalid={refused}>
@@ -209,6 +257,7 @@ export function EmailOtpForm({
                 disabled={isBusy}
                 autoComplete="one-time-code"
                 aria-label={t("auth.otpLabel")}
+                aria-describedby={quickUi ? codeWaitId : undefined}
                 autoFocus={autoFocusFields}
                 aria-invalid={refused}
               >
@@ -237,7 +286,9 @@ export function EmailOtpForm({
           {flow.emailSent ? resolvedActionLabel : resolvedRequestCodeLabel}
         </LoadingButton>
 
-        {flow.emailSent ? (
+        {!flow.emailSent ? null : quickUi ? (
+          <CodeResend expectId={codeWaitId} onResend={flow.sendAnotherCode} />
+        ) : (
           <Stack align="center" gap={2}>
             <Button
               type="button"
@@ -249,7 +300,7 @@ export function EmailOtpForm({
               {t("auth.resendOtp")}
             </Button>
           </Stack>
-        ) : null}
+        )}
 
         {!flow.emailSent ? requestFooter?.(flow.email) : null}
         {footer}

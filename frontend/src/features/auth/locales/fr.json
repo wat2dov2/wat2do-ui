@@ -5,6 +5,15 @@
     "description": "Connectez-vous ou créez un compte pour enregistrer des événements, personnaliser votre fil d'actualités et découvrir ce qui se passe sur le campus.",
     "emailLabel": "Adresse e-mail",
     "emailPlaceholder": "vous@{{domain}}",
+    "emailHint": {
+      "at": "Ajoutez le @ et votre établissement, comme @{{example}}",
+      "oneAt": "Gardez un seul @",
+      "space": "Retirez l’espace",
+      "start": "Ajoutez la partie avant le @",
+      "dots": "Vérifiez les points et les virgules",
+      "school": "Complétez la partie après le @, comme {{example}}",
+      "ending": "Ajoutez la fin, comme {{example}}"
+    },
     "continue": "Continuer",
     "continueWithGoogle": "Continuer avec Google",
     "googleRedirecting": "Ouverture de Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Renvoyer le code",
     "otpLabel": "Code de vérification",
     "otpDescription": "Nous avons envoyé un code de connexion à 6 chiffres à {{email}}. Saisissez-le ci-dessous pour vous connecter.",
+    "codeWait": {
+      "expect": "Cela prend généralement une minute ou deux",
+      "nextIn": "Nouveau code dans {{time}}",
+      "spam": "Rien reçu ? Regardez dans vos indésirables.",
+      "sending": "Envoi en cours",
+      "sent": "Nouveau code envoyé"
+    },
     "invalidOtp": "Ce code de connexion est invalide ou a expiré.",
     "invalidLoginLink": "Ce lien de connexion est invalide ou a expiré.",
     "genericError": "Une erreur est survenue. Veuillez réessayer.",
@@ -72,6 +88,16 @@
       "noEvents": "Pas d'événements pour le moment.",
       "noEventsAvailable": "Pas d'événements pour le moment. Tu peux continuer sans sélectionner.",
       "selectAriaLabel": "Sélectionne les événements qui attirent ton attention"
+    },
+    "emails": {
+      "turnedOn": "C'est fait ! Nous avons activé ces e-mails. Change-les quand tu veux.",
+      "current": "Voici les e-mails que nous envoyons. Change-les quand tu veux.",
+      "done": "Voir les événements",
+      "morningWhen": "Tous les jours à {{time}}",
+      "morningWhat": "Les nouveaux événements et postes de ton établissement",
+      "reminderWhen": "{{time}} avant",
+      "changeWhen": "Si l'heure ou le lieu change",
+      "pickedEvents": "Un e-mail sur les événements que tu choisis"
     }
   }
 }

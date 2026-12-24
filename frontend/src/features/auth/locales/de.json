@@ -5,6 +5,15 @@
     "description": "Melde dich an oder erstelle ein Konto, um Veranstaltungen zu speichern, deinen Feed zu personalisieren und zu entdecken, was auf dem Campus passiert.",
     "emailLabel": "E-Mail-Adresse",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "Ergänze das @ und deine Hochschule, z. B. @{{example}}",
+      "oneAt": "Lass nur ein @ stehen",
+      "space": "Entferne das Leerzeichen",
+      "start": "Ergänze den Teil vor dem @",
+      "dots": "Prüfe die Punkte und Kommas",
+      "school": "Vervollständige den Teil nach dem @, z. B. {{example}}",
+      "ending": "Ergänze die Endung, z. B. {{example}}"
+    },
     "continue": "Fortfahren",
     "continueWithGoogle": "Mit Google fortfahren",
     "googleRedirecting": "Google wird geöffnet...",
@@ -19,6 +28,13 @@
     "resendOtp": "Code erneut senden",
     "otpLabel": "Verifizierungscode",
     "otpDescription": "Wir haben einen 6-stelligen Login-Code an {{email}} gesendet. Geben Sie ihn unten ein, um sich anzumelden.",
+    "codeWait": {
+      "expect": "Das dauert meist ein bis zwei Minuten",
+      "nextIn": "Neuer Code in {{time}}",
+      "spam": "Nicht da? Sieh im Spam-Ordner nach.",
+      "sending": "Wird gesendet",
+      "sent": "Neuer Code gesendet"
+    },
     "invalidOtp": "Dieser Login-Code ist ungültig oder abgelaufen.",
     "invalidLoginLink": "Dieser Login-Link ist ungültig oder abgelaufen.",
     "genericError": "Etwas ist schief gelaufen. Bitte versuchen Sie es erneut.",
@@ -72,6 +88,16 @@
       "noEvents": "Zurzeit gibt es keine Veranstaltungen.",
       "noEventsAvailable": "Zurzeit gibt es keine Veranstaltungen. Du kannst ohne Auswahl fortfahren.",
       "selectAriaLabel": "Wähle Veranstaltungen, die dir gefallen"
+    },
+    "emails": {
+      "turnedOn": "Du bist dabei! Wir haben diese E-Mails eingeschaltet. Du kannst sie jederzeit ändern.",
+      "current": "Diese E-Mails senden wir. Du kannst sie jederzeit ändern.",
+      "done": "Sieh, was los ist",
+      "morningWhen": "Jeden Tag um {{time}}",
+      "morningWhat": "Neue Veranstaltungen und Positionen an deiner Hochschule",
+      "reminderWhen": "{{time}} vorher",
+      "changeWhen": "Wenn sich Zeit oder Ort ändert",
+      "pickedEvents": "Eine E-Mail zu Veranstaltungen, die du auswählst"
     }
   }
 }

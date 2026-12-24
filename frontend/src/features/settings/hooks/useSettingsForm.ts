@@ -278,6 +278,12 @@ export function useSettingsForm() {
     saveMutation.mutate(nextValues);
   });
 
+  /** Saves as `save` does, then goes on; a failure says so and stays, with the changes kept. */
+  const saveThen = (onSaved: () => void) =>
+    void form.handleSubmit((nextValues) => {
+      saveMutation.mutate(nextValues, { onSuccess: onSaved });
+    })();
+
   return {
     values: {
       profile,
@@ -287,6 +293,8 @@ export function useSettingsForm() {
     avatarPreviewUrl,
     isDirty,
     isProfileLoading: profileQuery.isLoading,
+    /** The account's saved choices, without the edits on screen; undefined until they load. */
+    savedNotifications: notificationQuery.data,
     isNotificationLoading: notificationQuery.isLoading,
     isNotificationError: notificationQuery.isError,
     isSaving: saveMutation.isPending,
@@ -297,6 +305,7 @@ export function useSettingsForm() {
     retryNotifications: notificationQuery.refetch,
     cancel,
     save,
+    saveThen,
   };
 }
 

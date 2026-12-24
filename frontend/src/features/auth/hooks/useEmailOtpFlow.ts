@@ -49,6 +49,13 @@ function linkReturnTo(returnTo: string | undefined): string | undefined {
   return returnTo ?? readPendingAction()?.returnTo;
 }
 
+/** What asking for another code came to. */
+export interface CodeSendResult {
+  sent: boolean;
+  /** How long the API asked to wait when it refused one more code, else null. */
+  retryAfterSeconds: number | null;
+}
+
 export type VerifiedOtpSession = Awaited<ReturnType<typeof verifyOtpAPI>>;
 
 export function useEmailOtpFlow({
@@ -107,6 +114,21 @@ export function useEmailOtpFlow({
     }
   }, [email, handleError, invitationToken, isLoading, returnTo]);
 
+  /**
+   * Asks for another code while the code field keeps working, since the one
+   * already on its way still signs them in (`live_login_emails`).
+   */
+  const sendAnotherCode = useCallback(async (): Promise<CodeSendResult> => {
+    setError(null);
+    try {
+      await sendOtpAPI(email.trim(), invitationToken, linkReturnTo(returnTo));
+      return { sent: true, retryAfterSeconds: null };
+    } catch (err) {
+      handleError("Resend OTP failed:", err);
+      return { sent: false, retryAfterSeconds: isApiError(err) ? err.retryAfterSeconds : null };
+    }
+  }, [email, handleError, invitationToken, returnTo]);
+
   const handleSubmit = useCallback(async (): Promise<VerifiedOtpSession | null> => {
     if (!isFormValid || isLoading || authRequestInFlightRef.current) {
       return null;
@@ -156,5 +178,6 @@ export function useEmailOtpFlow({
     onOtpChange: handleOtpChange,
     onSubmit: handleSubmit,
     onResend: handleResend,
+    sendAnotherCode,
   };
 }

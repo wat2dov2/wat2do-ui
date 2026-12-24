@@ -5,6 +5,15 @@
     "description": "登录或创建账号以保存活动、个性化您的订阅源，并探索校园里正在发生的事情。",
     "emailLabel": "电子邮箱",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "加上 @ 和你的学校，例如 @{{example}}",
+      "oneAt": "只保留一个 @",
+      "space": "去掉空格",
+      "start": "加上 @ 前面的部分",
+      "dots": "检查一下点和逗号",
+      "school": "补全 @ 后面的部分，例如 {{example}}",
+      "ending": "加上结尾，例如 {{example}}"
+    },
     "continue": "继续",
     "continueWithGoogle": "使用 Google 继续",
     "googleRedirecting": "正在打开 Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "重新发送验证码",
     "otpLabel": "验证码",
     "otpDescription": "我们向 {{email}} 发送了 6 位数的登录验证码。在下方输入以登录。",
+    "codeWait": {
+      "expect": "通常需要一两分钟",
+      "nextIn": "{{time}} 后可获取新验证码",
+      "spam": "没收到？看看垃圾邮件文件夹。",
+      "sending": "正在发送",
+      "sent": "新验证码已发送"
+    },
     "invalidOtp": "此登录验证码无效或已过期。",
     "invalidLoginLink": "此登录链接无效或已过期。",
     "genericError": "发生了一些错误。请稍后重试。",
@@ -72,6 +88,16 @@
       "noEvents": "目前没有活动。",
       "noEventsAvailable": "目前没有可选活动。您可以直接继续。",
       "selectAriaLabel": "选择您感兴趣的活动"
+    },
+    "emails": {
+      "turnedOn": "加入成功！我们已为你开启这些邮件。随时可以更改。",
+      "current": "这些是我们会发送的邮件。随时可以更改。",
+      "done": "看看有什么活动",
+      "morningWhen": "每天{{time}}",
+      "morningWhat": "你学校的新活动和职位",
+      "reminderWhen": "提前{{time}}",
+      "changeWhen": "时间或地点有变时",
+      "pickedEvents": "关于你所选活动的邮件"
     }
   }
 }

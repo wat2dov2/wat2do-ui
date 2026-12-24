@@ -3,6 +3,7 @@ import { Button } from "@/shared/ui/button";
 import { GOOSE_IMAGE_PATH } from "../constants";
 import { useTypewriter } from "@/shared/hooks/useTypewriter";
 import { SkeletonLine } from "@/shared/ui/skeleton";
+import { Spinner } from "@/shared/ui/spinner";
 
 interface GooseDialogueProps {
   /** What the goose says, typed out; a placeholder line until there is one. */
@@ -11,6 +12,8 @@ interface GooseDialogueProps {
   onNext: () => void;
   nextLabel?: string;
   showBack?: boolean;
+  /** Going on is under way (a save), so the button turns until it is done. */
+  isNextBusy?: boolean;
 }
 
 export function GooseDialogue({
@@ -19,6 +22,7 @@ export function GooseDialogue({
   onNext,
   nextLabel,
   showBack = true,
+  isNextBusy = false,
 }: GooseDialogueProps) {
   const { t } = useTranslation();
   const { displayed, done, skip } = useTypewriter(message ?? "");
@@ -68,8 +72,10 @@ export function GooseDialogue({
           <Button
             type="button"
             size="sm"
+            disabled={isNextBusy}
             onMouseDown={onNext}
           >
+            {isNextBusy ? <Spinner aria-hidden /> : null}
             {resolvedNextLabel}
           </Button>
         </div>
