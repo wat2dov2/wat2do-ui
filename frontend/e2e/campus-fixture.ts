@@ -121,7 +121,7 @@ function makeEvent(index: number) {
 
 export const EVENTS = Array.from({ length: 120 }, (_, index) => makeEvent(index));
 
-const CLUBS = Array.from({ length: 140 }, (_, index) => ({
+export const CLUBS = Array.from({ length: 140 }, (_, index) => ({
   id: index + 1,
   club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
   status: "approved",
@@ -201,6 +201,8 @@ interface MockOptions {
   visitor?: Visitor;
   /** Fields that event 1 carries in this test only. */
   firstEvent?: Partial<(typeof EVENTS)[number]>;
+  /** The school's campus events are open to everyone, and these hosts are not student clubs. */
+  nonClubHosts?: { campus: number[]; student_gov: number[] };
 }
 
 export async function installMocks(
@@ -208,7 +210,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { visitor, firstEvent }: MockOptions = {},
+  { visitor, firstEvent, nonClubHosts }: MockOptions = {},
 ) {
   const posters = await images();
   await page.route(`${MEDIA}/**`, async (route) => {
@@ -231,7 +233,7 @@ export async function installMocks(
         interest_to_categories: {}, report_statuses: ["pending", "resolved", "dismissed"],
       });
     }
-    if (path === "/schools") return json([SCHOOL]);
+    if (path === "/schools") return json([{ ...SCHOOL, non_club_hosts: nonClubHosts }]);
     if (path === "/schools/uwaterloo") return json(SCHOOL);
     if (path === "/site-banner") return json(null);
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };

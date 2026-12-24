@@ -13,6 +13,9 @@ Use Node 22, matching CI.
   The events page's HTML carries only its first screen, so the spec also holds the browser's request for the complete feed (`/api/discovery`) and checks that nothing moves when it replaces that first screen, and that a search made before it arrives waits for it.
   It also fails that request: after its retries the first screen must stay, nothing may move when the Try again notice appears, and Try again must recover.
 
+- `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
+  CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
+
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.
 Agents must follow the browser/server restrictions in `AGENTS.md`.
