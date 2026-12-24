@@ -776,6 +776,26 @@ test.describe("Instagram raster preparation", () => {
     }
   });
 
+  test("a cover with one new event names it in the singular", async () => {
+    const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
+    globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
+    const copy = {
+      en: { headline: "NEW EVENT TO EXPLORE", body: "Here is one you should know about" },
+      fr: { headline: "NOUVEL ÉVÉNEMENT À DÉCOUVRIR", body: "Un événement sur le campus à découvrir" },
+    } as const;
+    try {
+      for (const language of ["en", "fr"] as const) {
+        slideSchoolLanguage = language;
+        const cover = await POST(request({ kind: "cover", school: "uwaterloo", local_date: "2026-12-24", new_event_count: 1, events: [{ id: 1, source_image_url: posterUrl }] }));
+        expect(cover.status).toBe(200);
+        expect(renderedSlide!.props.model).toMatchObject(copy[language]);
+        await attachSlide(`cover-${language}-1`, cover);
+      }
+    } finally {
+      slideSchoolLanguage = "en";
+    }
+  });
+
   /** Recruiting posts as the backend sends them, one per club. */
   const recruitingPosts = (count: number) => Array.from({ length: count }, (_, index) => ({
     club: `Club ${index + 1}`, ig_handle: `club${index + 1}`, roles: ["Treasurer"], deadline: "2027-01-05", source_image_url: posterUrl,

@@ -364,7 +364,9 @@ export function buildCoverSlideModel({
     newEventCount,
     headline: batchKind === "employers_on_campus"
       ? (language === "fr" ? "OCCASIONS DE RÉSEAUTAGE" : "NETWORKING OPPORTUNITIES")
-      : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE"),
+      : newEventCount === 1
+        ? (language === "fr" ? "NOUVEL ÉVÉNEMENT À DÉCOUVRIR" : "NEW EVENT TO EXPLORE")
+        : (language === "fr" ? "NOUVEAUX ÉVÉNEMENTS À DÉCOUVRIR" : "NEW EVENTS TO EXPLORE"),
     body: text(body, batchKind === "employers_on_campus"
       ? (language === "fr" ? `${eventCount} occasions de réseauter` : `${eventCount} chances to meet people who can help your career`)
       : defaultCoverBody(eventCount, language)),
@@ -529,6 +531,7 @@ function formatOutroWhen(event: SlideEvent, locale: string): string {
 }
 
 export function defaultCoverBody(eventCount: number, language: "en" | "fr"): string {
+  if (eventCount === 1) return language === "fr" ? "Un événement sur le campus à découvrir" : "Here is one you should know about";
   return language === "fr" ? `${eventCount} événements sur le campus à découvrir` : `Here are the ${eventCount} you should know about`;
 }
 
