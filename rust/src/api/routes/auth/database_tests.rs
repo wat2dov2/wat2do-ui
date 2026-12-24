@@ -524,6 +524,131 @@ async fn concurrent_wrong_codes_never_get_more_than_the_limit() {
     assert_eq!(misses(&db, &email).await, 0);
 }
 
+/// Ask for `emails` login emails to `email`; each one's code and link, oldest first.
+async fn login_emails(state: &AppState, email: &str, emails: usize) -> Vec<(String, String)> {
+    let mut sent = Vec::new();
+    for _ in 0..emails {
+        assert_eq!(send_otp(state, email, ORIGIN).await.status, StatusCode::OK);
+        sent.push(login_email(email));
+    }
+    sent
+}
+
+#[tokio::test]
+async fn every_live_login_email_signs_in_and_all_end_once_one_is_used() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let live = AUTHENTICATION.live_login_emails as usize;
+    // Whichever of the live emails arrives first: its code and its link, the oldest to the newest.
+    for used in 0..live {
+        for use_link in [false, true] {
+            let email = address("live");
+            let sent = login_emails(&state, &email, live).await;
+            let secret = |(code, link): &(String, String)| {
+                if use_link { link.clone() } else { code.clone() }
+            };
+            let reply = verify(&state, &email, &secret(&sent[used]), ORIGIN).await;
+            assert_eq!(
+                reply.status,
+                StatusCode::OK,
+                "email {used}, link {use_link}: {}",
+                reply.body
+            );
+            assert_eq!(tokens_held(&db, &email).await, 0);
+            // Neither it nor any of the others signs in again. (Links, so the lockout stays out of it.)
+            for (_, link) in &sent {
+                let again = verify(&state, &email, link, ORIGIN).await;
+                assert_eq!(again.status, StatusCode::UNAUTHORIZED, "{}", again.body);
+            }
+            let (code, _) = &sent[(used + 1) % live];
+            let other = verify(&state, &email, code, ORIGIN).await;
+            assert_eq!(other.status, StatusCode::UNAUTHORIZED, "{}", other.body);
+        }
+    }
+}
+
+#[tokio::test]
+async fn only_the_latest_unexpired_login_emails_stay_live() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let live = AUTHENTICATION.live_login_emails as usize;
+
+    // One more than stay live: the oldest has ended, the next still signs in.
+    let email = address("oldest");
+    let sent = login_emails(&state, &email, live + 1).await;
+    assert_eq!(tokens_held(&db, &email).await, 2 * live as i64);
+    let (code, link) = &sent[0];
+    for secret in [code, link] {
+        let ended = verify(&state, &email, secret, ORIGIN).await;
+        assert_eq!(ended.status, StatusCode::UNAUTHORIZED, "{}", ended.body);
+    }
+    let next = verify(&state, &email, &sent[1].0, ORIGIN).await;
+    assert_eq!(next.status, StatusCode::OK, "{}", next.body);
+
+    // Asking again never makes an expired email work, and sweeps it away.
+    let email = address("expired");
+    let sent = login_emails(&state, &email, 1).await;
+    sqlx::query(
+        "UPDATE public.verification_tokens SET expires = now() - interval '1 second' \
+         WHERE identifier = $1",
+    )
+    .bind(&email)
+    .execute(&db)
+    .await
+    .unwrap();
+    let (code, link) = &sent[0];
+    let expired = verify(&state, &email, code, ORIGIN).await;
+    assert_eq!(expired.status, StatusCode::UNAUTHORIZED, "{}", expired.body);
+    let fresh = login_emails(&state, &email, 1).await;
+    assert_eq!(tokens_held(&db, &email).await, 2);
+    let expired = verify(&state, &email, link, ORIGIN).await;
+    assert_eq!(expired.status, StatusCode::UNAUTHORIZED, "{}", expired.body);
+    let signed_in = verify(&state, &email, &fresh[0].0, ORIGIN).await;
+    assert_eq!(signed_in.status, StatusCode::OK, "{}", signed_in.body);
+}
+
+#[tokio::test]
+async fn more_live_codes_never_allow_more_guesses() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let limit = AUTHENTICATION.code_guess_limit;
+    let email = address("lockout");
+    let sent = login_emails(&state, &email, AUTHENTICATION.live_login_emails as usize).await;
+    let wrong: Vec<String> = (0..)
+        .map(|index| wrong_code(&sent[0].0, index))
+        .filter(|guess| sent.iter().all(|(code, _)| code != guess))
+        .take(limit)
+        .collect();
+    for guess in &wrong {
+        let reply = verify(&state, &email, guess, ORIGIN).await;
+        assert_eq!(reply.status, StatusCode::UNAUTHORIZED, "{}", reply.body);
+    }
+    // Every live code is locked, not only the latest, and another email unlocks none.
+    for (code, _) in &sent {
+        let locked = verify(&state, &email, code, ORIGIN).await;
+        assert_eq!(locked.status, StatusCode::TOO_MANY_REQUESTS);
+    }
+    let (code, _) = &login_emails(&state, &email, 1).await[0];
+    let locked = verify(&state, &email, code, ORIGIN).await;
+    assert_eq!(locked.status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(misses(&db, &email).await, limit as i64);
+}
+
+#[tokio::test]
+async fn two_live_codes_at_once_sign_in_only_once() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let email = address("two-codes");
+    let sent = login_emails(&state, &email, 2).await;
+    let (first, second) = tokio::join!(
+        verify(&state, &email, &sent[0].0, ORIGIN),
+        verify(&state, &email, &sent[1].0, ORIGIN)
+    );
+    let mut statuses = [first.status, second.status];
+    statuses.sort();
+    assert_eq!(statuses, [StatusCode::OK, StatusCode::UNAUTHORIZED]);
+}
+
 #[tokio::test]
 async fn a_code_or_link_signs_in_only_once_however_many_try_at_once() {
     let Some(db) = database() else { return };
@@ -670,7 +795,10 @@ async fn one_address_gets_a_limited_number_of_login_emails() {
         }
     };
     assert_eq!(sends(email.clone()).await, limit as i64);
-    assert_eq!(tokens_held(&db, &email).await, 2);
+    assert_eq!(
+        tokens_held(&db, &email).await,
+        2 * AUTHENTICATION.live_login_emails
+    );
     assert_eq!(
         verify(&state, &email, &code, ORIGIN).await.status,
         StatusCode::OK

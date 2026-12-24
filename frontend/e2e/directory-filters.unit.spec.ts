@@ -183,6 +183,7 @@ test("coming back to the positions directory keeps its search and role type, nev
       "@tanstack/react-query": { useQuery: () => ({ data: { items: positions, latest_added_position: { title: "Treasurer" } }, isLoading: false, isLoadingError: false }) },
       "@/features/positions/api/positions.api": { positionDirectoryQueryOptions: () => ({}) },
       "@/features/positions/api/positionService": { filterPositions },
+      "@/shared/hooks/useSchoolDirectory": { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) },
     },
   );
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };

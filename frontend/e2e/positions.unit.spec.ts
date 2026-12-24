@@ -3,6 +3,7 @@ import { filterPositions } from "../src/features/positions/api/positionService";
 import type { Position } from "../src/shared/types";
 
 const filters = { search: "", positionType: "all" as const, addedSince: null };
+const TORONTO = "America/Toronto";
 const now = Date.parse("2026-09-30T12:00:00Z");
 const position = (added_at: string, deadline_date: string | null = null) => ({
   id: 1, title: "Design lead", description: "Join our team", position_type: "committee",
@@ -12,7 +13,7 @@ const position = (added_at: string, deadline_date: string | null = null) => ({
 test("cached roles without a deadline disappear after four calendar months without inventing deadlines", () => {
   const stale = position("2026-05-30T11:59:59Z");
   const boundary = position("2026-05-30T12:00:00Z");
-  expect(filterPositions([stale, boundary], filters, now)).toEqual([boundary]);
+  expect(filterPositions([stale, boundary], filters, TORONTO, now)).toEqual([boundary]);
   expect(stale.deadline_date).toBeNull();
   expect(boundary.deadline_date).toBeNull();
 });
@@ -20,15 +21,25 @@ test("cached roles without a deadline disappear after four calendar months witho
 test("known deadlines keep their own expiry rather than inheriting the undated age limit", () => {
   const open = position("2026-01-01T00:00:00Z", "2026-10-01");
   const closed = position("2026-09-01T00:00:00Z", "2026-09-29");
-  expect(filterPositions([open, closed], filters, now)).toEqual([open]);
+  expect(filterPositions([open, closed], filters, TORONTO, now)).toEqual([open]);
 });
 
+test("a position due today stays until its school's midnight, not UTC's", () => {
+  const due = position("2026-12-01T00:00:00Z", "2026-12-23");
+  const listed = (instant: string, timeZone: string) => filterPositions([due], filters, timeZone, Date.parse(instant)).length === 1;
+  // 7:30 PM, 11:30 PM, then 12:30 AM in Toronto.
+  expect(listed("2026-12-24T00:30:00Z", TORONTO)).toBe(true);
+  expect(listed("2026-12-24T04:30:00Z", TORONTO)).toBe(true);
+  expect(listed("2026-12-24T05:30:00Z", TORONTO)).toBe(false);
+  // The same instant is still the 23rd in Vancouver.
+  expect(listed("2026-12-24T05:30:00Z", "America/Vancouver")).toBe(true);
+});
 
 test("four-month expiry clamps short months and keeps the same UTC instant across DST", () => {
   const instant = Date.parse("2026-06-30T12:00:00Z");
   const before = position("2026-02-28T11:59:59Z");
   const boundary = position("2026-02-28T12:00:00Z");
-  expect(filterPositions([before, boundary], filters, instant)).toEqual([boundary]);
+  expect(filterPositions([before, boundary], filters, TORONTO, instant)).toEqual([boundary]);
 });
 
 test("cached position search, role type and arrival filters compose without mutating the directory", () => {
@@ -37,10 +48,10 @@ test("cached position search, role type and arrival filters compose without muta
     { ...position("2026-08-02T12:00:00Z", "2026-09-05"), id: 2, title: "Operations Assistant", description: "Support room bookings.", position_type: "staff" as const },
   ];
   const filterTime = Date.parse("2026-08-02T18:00:00Z");
-  expect(filterPositions(directory, { ...filters, search: "DESIGN" }, filterTime).map(item => item.id)).toEqual([1]);
-  expect(filterPositions(directory, { ...filters, search: "room bookings" }, filterTime).map(item => item.id)).toEqual([2]);
-  expect(filterPositions(directory, { ...filters, positionType: "staff" }, filterTime).map(item => item.id)).toEqual([2]);
-  expect(filterPositions(directory, { ...filters, addedSince: "2026-08-01T18:00:00Z" }, filterTime).map(item => item.id)).toEqual([2]);
-  expect(filterPositions(directory, filters, Date.parse("2026-09-06T12:00:00Z"))).toEqual([]);
+  expect(filterPositions(directory, { ...filters, search: "DESIGN" }, TORONTO, filterTime).map(item => item.id)).toEqual([1]);
+  expect(filterPositions(directory, { ...filters, search: "room bookings" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
+  expect(filterPositions(directory, { ...filters, positionType: "staff" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
+  expect(filterPositions(directory, { ...filters, addedSince: "2026-08-01T18:00:00Z" }, TORONTO, filterTime).map(item => item.id)).toEqual([2]);
+  expect(filterPositions(directory, filters, TORONTO, Date.parse("2026-09-06T12:00:00Z"))).toEqual([]);
   expect(directory.map(item => item.id)).toEqual([1, 2]);
 });

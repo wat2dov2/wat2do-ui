@@ -203,12 +203,12 @@ pub fn club_columns(computed: Computed) -> String {
 pub const CLUB_JOINS: &str = "LEFT JOIN public.schools s ON s.id = c.school_id";
 
 /// How many open positions the club whose id is SQL `club` hosts or co-hosts,
-/// with the open window's `today` and `cutoff` bound to those placeholders.
-pub fn open_position_count(club: &str, today: &str, cutoff: &str) -> String {
+/// with the open window's `now` and `cutoff` bound to those placeholders.
+pub fn open_position_count(club: &str, now: &str, cutoff: &str) -> String {
     format!(
         "(SELECT count(*) FROM public.positions p \
           WHERE (p.club_id = {club} OR p.cohost_club_ids @> ARRAY[{club}]) AND {})",
-        OpenWindow::sql("p", today, cutoff)
+        OpenWindow::sql("p", now, cutoff)
     )
 }
 
@@ -527,7 +527,7 @@ async fn directory<T>(
             .bind(&filters.term)
             .bind(&filters.categories)
             .bind(filters.min_events)
-            .bind(open.today)
+            .bind(open.now)
             .bind(open.cutoff)
             .fetch_all(db)
     })
