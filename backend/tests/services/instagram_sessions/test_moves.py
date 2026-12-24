@@ -993,6 +993,49 @@ def test_the_later_sitting_gets_the_like_gif_and_repost_its_first_pass_left(caro
     assert "songs" not in plan
 
 
+def test_the_like_gif_and_repost_stay_due_after_the_song_is_recorded(
+    carousel, monkeypatch, tmp_path
+):
+    # 2026-12-24, on the test account: the sitting read its plan again after recording the
+    # song, saw nothing due but the story, and never liked, commented or reposted.
+    monkeypatch.undo()
+    monkeypatch.setenv("WAT2DO_SITTING_SCHOOL", "tmu")
+    monkeypatch.setenv("WAT2DO_SITTING_DIR", str(tmp_path))
+    monkeypatch.delenv("WAT2DO_SITTING_LEFT_FOR_LATER", raising=False)
+    monkeypatch.setattr(moves, "_batches", lambda **_: [dict(WAITING, music_attempts=1)])
+    monkeypatch.setattr(moves.music, "first_event", lambda batch_id: {"title": "Chess Night"})
+    monkeypatch.setattr(moves.music, "recent_gif_searches", list)
+    monkeypatch.setattr(moves.music, "remember_gif_search", lambda query: None)
+    assert moves._left_for_later_carousel() is None
+
+    def plan(batch):
+        left = moves._left_for_later_carousel()
+        return moves._plan(batch or left, None, song=False, story=None, left=left, first_pass=False)
+
+    moves._keep_engagement(WAITING["id"], gif_due=True)
+    again = plan(None)
+    assert again["engage_due"] and again["gif"]["first_event"] == {"title": "Chess Night"}
+    moves._record_gif(None, SimpleNamespace(posted=False, none="a memorial", query=None))
+    # The repost, which comes last, is still due; a second GIF never is.
+    after = plan(None)
+    assert after["engage_due"] and after["gif"] is None
+
+
+def test_the_plan_remembers_what_it_gave_only_when_it_gave_the_like(
+    carousel, monkeypatch, tmp_path
+):
+    monkeypatch.setenv("WAT2DO_SITTING_DIR", str(tmp_path))
+    monkeypatch.setenv("WAT2DO_SITTING_FIRST_PASS", "1")
+    moves.status(None, SimpleNamespace())
+    assert moves._kept_engagement() is None
+    monkeypatch.delenv("WAT2DO_SITTING_FIRST_PASS")
+    # A retried song's sitting was given no GIF, and reading the plan again brings none.
+    carousel.waiting["music_attempts"] = 1
+    for _ in range(2):
+        assert moves.status(None, SimpleNamespace())["carousel_plan"]["gif"] is None
+    assert moves._kept_engagement() == {"batch_id": WAITING["id"], "gif_due": False}
+
+
 def test_status_plans_nothing_without_a_posted_carousel(carousel):
     carousel.waiting = carousel.story = None
     assert moves.status(None, SimpleNamespace())["carousel_plan"] is None

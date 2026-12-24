@@ -149,6 +149,22 @@ def test_schools_whose_first_pass_left_work_sit_before_the_rest(state, monkeypat
     assert sitting._left_for_later(MORNING.date()) == {"ubc": "b-ubc"}
 
 
+def test_a_carousel_posted_after_the_days_sitting_still_gets_what_its_first_pass_left(
+    state, monkeypatch
+):
+    # 2026-12-17: 12 carousels published from noon on, after their schools had sat, got
+    # their song and story in a first pass and never their like, GIF and repost.
+    report = {"posted": False, "finished": True, "stories": "3 of 3", "claims_sent": 0}
+    monkeypatch.setattr(sitting, "run_agent", lambda prompt, **options: dict(report))
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    sitting._mark_sat("ubc", MORNING.date())
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: ("b-ubc", 0))
+    sitting.run(_Device(), "ubc", MORNING, first_pass=True)
+    assert sitting.due(MORNING) == ["ubc"]
+    sitting.run(_Device(), "ubc", MORNING)
+    assert sitting.due(MORNING) == []
+
+
 def test_a_first_pass_says_so_and_the_later_sitting_gets_what_it_left(state, monkeypatch):
     envs = []
 
