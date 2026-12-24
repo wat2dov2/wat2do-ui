@@ -143,17 +143,29 @@ fn venue(place: &str) -> String {
         .map_or_else(|| place.to_owned(), |parts| parts[1].trim().to_owned())
 }
 
-/// The words of a sport or a team's name that tell teams apart.
+/// The words of a sport or a team's name that tell teams apart, with the
+/// abbreviations teams go by ("WBB", "T&F/XC") written out.
 fn words(name: &str) -> HashSet<String> {
     name.to_lowercase()
         .replace(['\'', '\u{2019}'], "")
+        .replace("t&f", "tf")
         .split(|letter: char| !letter.is_alphanumeric())
-        .filter(|word| !matches!(*word, "" | "and" | "ice"))
-        .map(|word| match word {
-            "womens" => "women".to_owned(),
-            "mens" => "men".to_owned(),
-            word => word.to_owned(),
+        .flat_map(|word| match word {
+            "" | "and" | "ice" => vec![],
+            "womens" => vec!["women"],
+            "mens" => vec!["men"],
+            "bball" => vec!["basketball"],
+            "wbb" => vec!["women", "basketball"],
+            "mbb" => vec!["men", "basketball"],
+            "wvb" => vec!["women", "volleyball"],
+            "mvb" => vec!["men", "volleyball"],
+            "whky" => vec!["women", "hockey"],
+            "mhky" => vec!["men", "hockey"],
+            "tf" => vec!["track", "field"],
+            "xc" => vec!["cross", "country"],
+            word => vec![word],
         })
+        .map(str::to_owned)
         .collect()
 }
 
@@ -342,6 +354,8 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
             organization(4, "Gryphon Football", "campus"),
             organization(5, "Gryphon Sprint Football", "campus"),
             organization(6, "Basketball Men's Student Union", "student_gov"),
+            organization(7, "Guelph Gryphons WBB", "campus"),
+            organization(8, "Gryphons T&F/XC", "campus"),
         ];
         let at = |text: &str| text.parse::<DateTime<Utc>>().unwrap();
         home_games(
@@ -433,6 +447,10 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
         // The union is no team; "Volleyball" is one team's page only when just one team plays here.
         assert_eq!(hosts(&["Basketball (M)", "Football"]), [Some(1), Some(4)]);
         assert_eq!(hosts(&["Women's Volleyball"]), [Some(3)]);
+        assert_eq!(
+            hosts(&["Basketball - Women", "Track and Field"]),
+            [Some(7), Some(8)]
+        );
         assert_eq!(
             hosts(&["Women's Volleyball", "Men's Volleyball"]),
             [Some(1), Some(1)]

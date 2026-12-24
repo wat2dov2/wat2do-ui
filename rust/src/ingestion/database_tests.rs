@@ -1417,6 +1417,141 @@ async fn a_campus_event_is_a_preview_until_its_school_opens() {
     assert_eq!((seen("all_events").await, seen("events").await), (1, 1));
 }
 
+/// The school's campus events: each one's title and page, and its dates with the page of each.
+async fn shows(db: &PgPool, school: i32) -> Vec<(String, String, Vec<DateTime<Utc>>, Vec<String>)> {
+    sqlx::query_as(
+        "SELECT e.title::text, e.source_url::text, array_agg(d.dtstart_utc ORDER BY d.dtstart_utc), \
+             array_agg(d.source_url ORDER BY d.dtstart_utc) \
+         FROM public.all_events e JOIN public.event_dates d ON d.event_id = e.id \
+         WHERE e.school_id = $1 AND e.ingestion_source = 'campus_calendar' \
+         GROUP BY e.id ORDER BY e.id",
+    )
+    .bind(school)
+    .fetch_all(db)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn the_nights_of_a_show_are_dates_of_one_event_and_none_is_lost() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Student Life Office").await;
+    let source = Source::default();
+    let first = Utc.with_ymd_and_hms(2099, 1, 12, 22, 0, 0).unwrap();
+    let second = first + TimeDelta::days(1);
+    let page = |name: &str| format!("https://campus.example.edu/{slug}/{name}");
+    let night = |name: &str, starts: DateTime<Utc>| CampusEvent {
+        dates: vec![(starts, None)],
+        ..campus_event(&page(name), "Film Night", office, starts)
+    };
+    let listed = |event: CampusEvent| {
+        let (db, school, source) = (db.clone(), school.clone(), source.clone());
+        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+    };
+    let show = |title: &str, dates: &[(DateTime<Utc>, &str)]| {
+        (
+            title.to_owned(),
+            page(dates[0].1),
+            dates.iter().map(|(starts, _)| *starts).collect::<Vec<_>>(),
+            dates.iter().map(|(_, name)| page(name)).collect::<Vec<_>>(),
+        )
+    };
+
+    // Two pages, one title, one place: one event with two dates.
+    assert_eq!(listed(night("film", first)).await, Outcome::Listed);
+    assert_eq!(listed(night("film-1", second)).await, Outcome::DatesAdded);
+    assert_eq!(listed(night("film-1", second)).await, Outcome::Unchanged);
+    assert_eq!(
+        shows(&db, school_id).await,
+        [show("Film Night", &[(first, "film"), (second, "film-1")])]
+    );
+
+    // In another hall it is an event of its own.
+    let elsewhere = CampusEvent {
+        location: "Church".to_owned(),
+        ..night("film-2", first + TimeDelta::days(2))
+    };
+    assert_eq!(listed(elsewhere).await, Outcome::Listed);
+    assert_eq!(shows(&db, school_id).await.len(), 2);
+
+    // The first night starts later: the second one stays as it is.
+    let later = first + TimeDelta::hours(1);
+    assert_eq!(listed(night("film", later)).await, Outcome::Updated);
+    assert_eq!(
+        shows(&db, school_id).await[0],
+        show("Film Night", &[(later, "film"), (second, "film-1")])
+    );
+
+    // The first night moves to another place, with the people going to it.
+    let user = Uuid::new_v4();
+    sqlx::query("INSERT INTO public.users (id, email, auth_id) VALUES ($1, $1::text || '@example.edu', $1::text)")
+        .bind(user)
+        .execute(&db)
+        .await
+        .unwrap();
+    let row = date_rows(&db, &page("film")).await[0].0;
+    sqlx::query(
+        "INSERT INTO public.user_going_events (user_id, event_id, event_date_id) \
+         SELECT $1, event_id, id FROM public.event_dates WHERE id = $2",
+    )
+    .bind(user)
+    .bind(row)
+    .execute(&db)
+    .await
+    .unwrap();
+    let moved = CampusEvent {
+        location: "Library".to_owned(),
+        ..night("film", later)
+    };
+    assert_eq!(listed(moved).await, Outcome::Updated);
+    let now = shows(&db, school_id).await;
+    assert_eq!(now[0], show("Film Night", &[(second, "film-1")]));
+    assert_eq!(now[2], show("Film Night", &[(later, "film")]));
+    let going: (Uuid, String) = sqlx::query_as(
+        "SELECT g.event_date_id, e.location::text FROM public.user_going_events g \
+         JOIN public.all_events e ON e.id = g.event_id WHERE g.user_id = $1",
+    )
+    .bind(user)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(going, (row, "Library".to_owned()));
+
+    // One page with two dates, the first of them on wat2do already: the second is listed.
+    let gala = campus_event(&page("gala"), "Winter Gala", office, first);
+    assert_eq!(listed(gala.clone()).await, Outcome::Listed);
+    let longer = CampusEvent {
+        url: page("arts-gala"),
+        dates: vec![(first, None), (first + TimeDelta::days(5), None)],
+        ..gala
+    };
+    assert_eq!(listed(longer).await, Outcome::DatesAdded);
+    let gala = |dates: Vec<(DateTime<Utc>, &str)>| show("Winter Gala", &dates);
+    let fifth = first + TimeDelta::days(5);
+    let all = [(first, "gala"), (second, "gala"), (fifth, "arts-gala")];
+    assert_eq!(shows(&db, school_id).await[3], gala(all.to_vec()));
+
+    // A club lists the second date: only that one is taken back.
+    let club_event: i32 = sqlx::query_scalar(
+        "INSERT INTO public.events (title, location, club, school_id) \
+         VALUES ('Winter Gala', 'Great Hall', 'Dance Club', $1) RETURNING id",
+    )
+    .bind(school_id)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, $2)")
+        .bind(club_event)
+        .bind(second)
+        .execute(&db)
+        .await
+        .unwrap();
+    assert_eq!(drop_doubles(&db, school_id).await.unwrap(), 1);
+    assert_eq!(shows(&db, school_id).await[3], gala(vec![all[0], all[2]]));
+}
+
 #[tokio::test]
 async fn a_source_says_what_it_is_read_for() {
     let Some(db) = database() else { return };
