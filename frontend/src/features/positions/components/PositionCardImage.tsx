@@ -2,6 +2,7 @@ import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Clock, Lock } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { BadgeMask } from "@/shared/ui/badge-mask";
 import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
@@ -11,7 +12,8 @@ import {
 } from "@/shared/ui/event-image-cutout";
 import { EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 import { SavePositionBadge } from "@/features/positions/components/SavePositionButton";
-import { formatPositionDeadlineBadge } from "@/features/positions/lib/positionDates";
+import { formatPositionDeadlineBadge, positionUrgencyKey } from "@/features/positions/lib/positionDates";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import { getRecencyBadge } from "@/shared/utils/date";
 import type { Position } from "@/shared/types";
 
@@ -38,6 +40,10 @@ export function PositionCardImage({
     () => formatPositionDeadlineBadge(position, i18n.language, getSchoolTimezone(position.school)),
     [i18n.language, position, getSchoolTimezone],
   );
+  // Quick UI: a deadline a day away or past is said in words, with an icon.
+  const quickUi = useQuickUi();
+  const urgency = quickUi ? positionUrgencyKey(position, getSchoolTimezone(position.school), pageClock()) : null;
+  const UrgencyIcon = urgency === "positions.closed" ? Lock : Clock;
   const recencyStatus = getRecencyBadge({ announcedAt: position.announced_at, addedAt: position.added_at, updatedAt: position.updated_at }, new Date(pageClock()));
   return (
     <div
@@ -90,9 +96,17 @@ export function PositionCardImage({
           cutout
           containerRef={registerCorner("top-right")}
         >
-          <Badge variant="soon" size="md">
-            {t("positions.due", { date: deadlineDate })}
-          </Badge>
+          {urgency ? (
+            <Badge variant={urgency === "positions.closed" ? "muted" : "soon"} size="md">
+              {/* A phone's card has room beside a New badge for the words alone. */}
+              {variant === "card" && recencyStatus ? null : <UrgencyIcon aria-hidden="true" />}
+              {t(urgency)}
+            </Badge>
+          ) : (
+            <Badge variant="soon" size="md">
+              {t("positions.due", { date: deadlineDate })}
+            </Badge>
+          )}
         </BadgeMask>
       ) : null}
 

@@ -1,7 +1,10 @@
 import positionsControl from "../../../../../backend/controlbox/positions.json" with { type: "json" };
 import type { Position } from "@/shared/types";
+import { schoolCalendarDate } from "@/shared/utils/date";
 
-function positionDeadline(position: Position): Date | null {
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function positionDeadline(position: Pick<Position, "deadline_at" | "deadline_date">): Date | null {
   const rawDeadline = position.deadline_at
     ? position.deadline_at
     : position.deadline_date
@@ -42,6 +45,28 @@ export function formatPositionDeadline(
   ).format(deadline);
 }
 
+/** The words for a deadline that has passed or is about to, in place of its date. */
+export type PositionUrgencyKey = "positions.closed" | "positions.dueToday" | "positions.dueTomorrow";
+
+/**
+ * Those words for one position on the school's calendar, or null while its
+ * deadline is further off or it has none. A deadline with a time closes at that
+ * time; one with only a date stays open through that day.
+ */
+export function positionUrgencyKey(
+  position: Pick<Position, "deadline_at" | "deadline_date">,
+  timeZone: string,
+  now: number,
+): PositionUrgencyKey | null {
+  const deadline = positionDeadline(position);
+  if (!deadline) return null;
+  if (position.deadline_at && deadline.getTime() <= now) return "positions.closed";
+  const lastDay = position.deadline_at ? schoolCalendarDate(deadline, timeZone) : deadline;
+  const daysLeft = (lastDay.getTime() - schoolCalendarDate(now, timeZone).getTime()) / DAY_MS;
+  if (daysLeft < 0) return "positions.closed";
+  if (daysLeft === 0) return "positions.dueToday";
+  return daysLeft === 1 ? "positions.dueTomorrow" : null;
+}
 
 /** Match the backend's UTC calendar-month expiry, including short months and DST. */
 export function undatedPositionCutoff(now: number): number {

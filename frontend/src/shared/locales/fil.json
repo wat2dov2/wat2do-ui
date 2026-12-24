@@ -202,6 +202,9 @@
     "noClubs": "Walang magagamit na mga organisasyon",
     "anyPrice": "Anumang presyo",
     "clearSection": "I-clear ang {{section}}",
+    "more": "Higit pa",
+    "showOnly": "Ipakita lang",
+    "hasFood": "May pagkain",
     "allLocations": "Lahat ng lugar",
     "hostScope": {
       "label": "Sino ang nagpapatakbo ng mga event",
@@ -270,6 +273,20 @@
     "descriptionPlaceholder": "Sabihin sa mga tao kung tungkol saan ang iyong kaganapan...",
     "sourceUrl": "Link ng pinagkunan",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Kailangan itong maging link, tulad ng instagram.com/p/abc.",
+    "linkHttpsAdded": "Idinagdag namin ang https para sa iyo",
+    "priceUnreadable": "Hindi namin mabasa ang presyong ito. Isulat ito gaya ng 12.50, o libre.",
+    "poster": {
+      "uploading": "Ina-upload ang poster",
+      "reading": "Binabasa ang poster",
+      "filled": "Pinunan namin ang mga ito. Suriin muna, saka isumite.",
+      "title": "Pamagat",
+      "date": "Petsa",
+      "place": "Lugar",
+      "deadline": "Mag-apply bago ang",
+      "missing": "Wala sa poster",
+      "unsure": "{{value}}. Suriin ito, baka wala ito sa poster."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "hal., Pizza, Meryenda",
     "posterNamePlaceholder": "hal., Main Campus Poster #1",
@@ -363,7 +380,8 @@
   "search": {
     "placeholder": "Maghanap ng mga kaganapan",
     "clear": "I-clear ang paghahanap ng kaganapan",
-    "ariaLabel": "Listahan ng mga kaganapan"
+    "ariaLabel": "Listahan ng mga kaganapan",
+    "suggestions": "Mga tugmang kaganapan at organisasyon"
   },
   "schools": {
     "school": "Paaralan",

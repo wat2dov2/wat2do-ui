@@ -202,6 +202,9 @@
     "noClubs": "هیچ سازمانی موجود نیست",
     "anyPrice": "هر قیمتی",
     "clearSection": "پاک کردن {{section}}",
+    "more": "بیشتر",
+    "showOnly": "فقط نشان بده",
+    "hasFood": "با غذا",
     "allLocations": "همه‌ی مکان‌ها",
     "hostScope": {
       "label": "برگزارکننده رویدادها",
@@ -270,6 +273,20 @@
     "descriptionPlaceholder": "به مردم بگویید رویداد شما درباره چیست...",
     "sourceUrl": "لینک منبع",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "اینجا باید یک لینک باشد، مثل instagram.com/p/abc.",
+    "linkHttpsAdded": "ما https را برای شما اضافه کردیم",
+    "priceUnreadable": "نمی‌توانیم این قیمت را بخوانیم. آن را مثل 12.50 یا رایگان بنویسید.",
+    "poster": {
+      "uploading": "در حال بارگذاری پوستر",
+      "reading": "در حال خواندن پوستر",
+      "filled": "این‌ها را پر کردیم. بررسی کنید و سپس بفرستید.",
+      "title": "عنوان",
+      "date": "تاریخ",
+      "place": "مکان",
+      "deadline": "مهلت درخواست",
+      "missing": "روی پوستر نیست",
+      "unsure": "{{value}}. بررسی کنید، شاید روی پوستر نباشد."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "مثلاً، پیتزا، تنقلات",
     "posterNamePlaceholder": "مثلاً، پوستر پردیس اصلی #1",
@@ -363,7 +380,8 @@
   "search": {
     "placeholder": "جستجوی رویدادها",
     "clear": "پاک کردن جستجوی رویداد",
-    "ariaLabel": "لیست رویدادها"
+    "ariaLabel": "لیست رویدادها",
+    "suggestions": "رویدادها و سازمان‌های منطبق"
   },
   "schools": {
     "school": "مدرسه",

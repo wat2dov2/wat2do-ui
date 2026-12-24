@@ -5,6 +5,15 @@
     "description": "Faça login ou crie uma conta para salvar eventos, personalizar seu feed e descobrir o que está acontecendo no campus.",
     "emailLabel": "Endereço de e-mail",
     "emailPlaceholder": "você@{{domain}}",
+    "emailHint": {
+      "at": "Adicione o @ e a sua universidade, como @{{example}}",
+      "oneAt": "Deixe só um @",
+      "space": "Tire o espaço",
+      "start": "Adicione a parte antes do @",
+      "dots": "Confira os pontos e as vírgulas",
+      "school": "Complete a parte depois do @, como {{example}}",
+      "ending": "Adicione o final, como {{example}}"
+    },
     "continue": "Continuar",
     "continueWithGoogle": "Continuar com o Google",
     "googleRedirecting": "Abrindo o Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Reenviar código",
     "otpLabel": "Código de verificação",
     "otpDescription": "Enviamos um código de login de 6 dígitos para {{email}}. Digite-o abaixo para entrar.",
+    "codeWait": {
+      "expect": "Costuma levar um ou dois minutos",
+      "nextIn": "Novo código em {{time}}",
+      "spam": "Não chegou? Olhe a pasta de spam.",
+      "sending": "Enviando",
+      "sent": "Novo código enviado"
+    },
     "invalidOtp": "Este código de login é inválido ou expirou.",
     "invalidLoginLink": "Este link de login é inválido ou expirou.",
     "genericError": "Algo deu errado. Por favor, tente novamente.",
@@ -72,6 +88,16 @@
       "noEvents": "Nenhum evento no momento.",
       "noEventsAvailable": "Nenhum evento no momento. Você pode continuar sem selecionar.",
       "selectAriaLabel": "Selecione os eventos que chamarem sua atenção"
+    },
+    "emails": {
+      "turnedOn": "Você entrou! Ativamos estes e-mails. Mude quando quiser.",
+      "current": "Estes são os e-mails que enviamos. Mude quando quiser.",
+      "done": "Veja o que está rolando",
+      "morningWhen": "Todos os dias às {{time}}",
+      "morningWhat": "Novos eventos e vagas na sua universidade",
+      "reminderWhen": "{{time}} antes",
+      "changeWhen": "Se a hora ou o lugar mudar",
+      "pickedEvents": "Um e-mail sobre os eventos que você escolher"
     }
   }
 }

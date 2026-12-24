@@ -5,6 +5,15 @@
     "description": "Đăng nhập hoặc tạo tài khoản để lưu sự kiện, cá nhân hóa nguồn cấp dữ liệu của bạn và khám phá những gì đang diễn ra trên khuôn viên trường.",
     "emailLabel": "Địa chỉ email",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "Thêm @ và trường của bạn, ví dụ @{{example}}",
+      "oneAt": "Chỉ giữ một dấu @",
+      "space": "Bỏ dấu cách",
+      "start": "Thêm phần trước dấu @",
+      "dots": "Kiểm tra dấu chấm và dấu phẩy",
+      "school": "Điền nốt phần sau dấu @, ví dụ {{example}}",
+      "ending": "Thêm phần đuôi, ví dụ {{example}}"
+    },
     "continue": "Tiếp tục",
     "continueWithGoogle": "Tiếp tục với Google",
     "googleRedirecting": "Đang mở Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Gửi lại mã",
     "otpLabel": "Mã xác minh",
     "otpDescription": "Chúng tôi đã gửi một mã đăng nhập 6 chữ số tới {{email}}. Nhập nó bên dưới để đăng nhập.",
+    "codeWait": {
+      "expect": "Thường mất một hoặc hai phút",
+      "nextIn": "Mã mới sau {{time}}",
+      "spam": "Chưa thấy? Hãy xem thư mục thư rác.",
+      "sending": "Đang gửi",
+      "sent": "Đã gửi mã mới"
+    },
     "invalidOtp": "Mã đăng nhập này không hợp lệ hoặc đã hết hạn.",
     "invalidLoginLink": "Liên kết đăng nhập này không hợp lệ hoặc đã hết hạn.",
     "genericError": "Đã xảy ra lỗi. Vui lòng thử lại.",
@@ -72,6 +88,16 @@
       "noEvents": "Hiện tại không có sự kiện nào.",
       "noEventsAvailable": "Hiện tại không có sự kiện nào. Bạn có thể tiếp tục mà không cần chọn.",
       "selectAriaLabel": "Chọn những sự kiện thu hút bạn"
+    },
+    "emails": {
+      "turnedOn": "Bạn đã tham gia! Chúng tôi đã bật các email này. Thay đổi bất cứ lúc nào.",
+      "current": "Đây là các email chúng tôi gửi. Thay đổi bất cứ lúc nào.",
+      "done": "Xem có gì đang diễn ra",
+      "morningWhen": "Mỗi ngày lúc {{time}}",
+      "morningWhat": "Sự kiện và vị trí mới tại trường của bạn",
+      "reminderWhen": "Trước {{time}}",
+      "changeWhen": "Nếu thời gian hoặc địa điểm thay đổi",
+      "pickedEvents": "Email về các sự kiện bạn chọn"
     }
   }
 }

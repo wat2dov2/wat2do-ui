@@ -5,6 +5,15 @@
     "description": "Inicia sesión o crea una cuenta para guardar eventos, personalizar tu feed y descubrir lo que está sucediendo en el campus.",
     "emailLabel": "Dirección de correo electrónico",
     "emailPlaceholder": "tú@{{domain}}",
+    "emailHint": {
+      "at": "Añade la @ y tu universidad, como @{{example}}",
+      "oneAt": "Deja solo una @",
+      "space": "Quita el espacio",
+      "start": "Añade la parte antes de la @",
+      "dots": "Revisa los puntos y las comas",
+      "school": "Completa la parte después de la @, como {{example}}",
+      "ending": "Añade el final, como {{example}}"
+    },
     "continue": "Continuar",
     "continueWithGoogle": "Continuar con Google",
     "googleRedirecting": "Abriendo Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Reenviar código",
     "otpLabel": "Código de verificación",
     "otpDescription": "Hemos enviado un código de inicio de sesión de 6 dígitos a {{email}}. Introdúcelo abajo para iniciar sesión.",
+    "codeWait": {
+      "expect": "Suele tardar uno o dos minutos",
+      "nextIn": "Nuevo código en {{time}}",
+      "spam": "¿No está? Mira en tu carpeta de spam.",
+      "sending": "Enviando",
+      "sent": "Nuevo código enviado"
+    },
     "invalidOtp": "Este código de inicio de sesión no es válido o ha caducado.",
     "invalidLoginLink": "Este enlace de inicio de sesión no es válido o ha caducado.",
     "genericError": "Algo salió mal. Por favor, inténtalo de nuevo.",
@@ -72,6 +88,16 @@
       "noEvents": "No hay eventos por ahora.",
       "noEventsAvailable": "No hay eventos por ahora. Puedes continuar sin seleccionar.",
       "selectAriaLabel": "Selecciona los eventos que llamen tu atención"
+    },
+    "emails": {
+      "turnedOn": "¡Ya estás dentro! Activamos estos correos. Cámbialos cuando quieras.",
+      "current": "Estos son los correos que enviamos. Cámbialos cuando quieras.",
+      "done": "Ver qué hay",
+      "morningWhen": "Todos los días a las {{time}}",
+      "morningWhat": "Nuevos eventos y puestos en tu universidad",
+      "reminderWhen": "{{time}} antes",
+      "changeWhen": "Si cambia la hora o el lugar",
+      "pickedEvents": "Un correo sobre los eventos que elijas"
     }
   }
 }

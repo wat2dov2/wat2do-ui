@@ -202,6 +202,9 @@
     "noClubs": "કોઈ સંસ્થાઓ ઉપલબ્ધ નથી",
     "anyPrice": "કોઈપણ કિંમત",
     "clearSection": "{{section}} સાફ કરો",
+    "more": "વધુ",
+    "showOnly": "ફક્ત આ બતાવો",
+    "hasFood": "ભોજન સાથે",
     "allLocations": "બધાં સ્થળો",
     "hostScope": {
       "label": "ઇવેન્ટ્સ કોણ યોજે છે",
@@ -270,6 +273,20 @@
     "descriptionPlaceholder": "લોકોને જણાવો કે તમારી ઈવેન્ટ વિષે શું છે...",
     "sourceUrl": "સોર્સ લિંક",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "આ એક લિંક હોવી જોઈએ, જેમ કે instagram.com/p/abc.",
+    "linkHttpsAdded": "અમે તમારા માટે https ઉમેર્યું",
+    "priceUnreadable": "અમે આ કિંમત વાંચી શકતા નથી. તેને 12.50 અથવા મફત તરીકે લખો.",
+    "poster": {
+      "uploading": "પોસ્ટર અપલોડ થઈ રહ્યું છે",
+      "reading": "પોસ્ટર વંચાઈ રહ્યું છે",
+      "filled": "અમે આ ભરી દીધું છે. તપાસો, પછી સબમિટ કરો.",
+      "title": "શીર્ષક",
+      "date": "તારીખ",
+      "place": "સ્થળ",
+      "deadline": "અરજીની છેલ્લી તારીખ",
+      "missing": "પોસ્ટર પર નથી",
+      "unsure": "{{value}}. તપાસો, કદાચ પોસ્ટર પર ન લખ્યું હોય."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "જેવી કે, પિઝા, નાસ્તો",
     "posterNamePlaceholder": "જેવી કે, મુખ્ય કેમ્પસ પોસ્ટર #1",
@@ -363,7 +380,8 @@
   "search": {
     "placeholder": "ઇવેન્ટ્સ શોધો",
     "clear": "ઇવેન્ટ શોધ સાફ કરો",
-    "ariaLabel": "ઇવેન્ટ્સ યાદી"
+    "ariaLabel": "ઇવેન્ટ્સ યાદી",
+    "suggestions": "મેળ ખાતી ઇવેન્ટ્સ અને સંસ્થાઓ"
   },
   "schools": {
     "school": "શાળા",

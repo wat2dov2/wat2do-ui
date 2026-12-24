@@ -14,6 +14,7 @@ export { eventTicketsErrors } from "./lib/eventTicketsForm";
 export { currentTicketPriceCents } from "./lib/ticketFormat";
 export {
   useClubPayouts,
+  useDeskWithDoorTaps,
   useEventTicketing,
   useFreeTicket,
   useMyTickets,

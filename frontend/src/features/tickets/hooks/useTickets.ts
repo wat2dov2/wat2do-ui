@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthState } from "@/features/auth";
 import {
@@ -21,13 +21,16 @@ import {
   takeFreeTicket,
 } from "@/features/tickets/api/tickets.api";
 import { eventTicketingUpdate } from "@/features/tickets/lib/eventTicketsForm";
+import { withAttendee, withDoorTaps, type DoorTap } from "@/features/tickets/lib/ticketDesk";
 import {
+  formatClock,
   formatOnSale,
   ticketsOnSaleAt,
   ticketUnavailableReason,
   type TicketUnavailable,
 } from "@/features/tickets/lib/ticketFormat";
 import type {
+  ApiEventTicketDeskResponse,
   ApiEventTicketingResponse,
   ApiTicketCheckInResponse,
   ApiTicketOrderResponse,
@@ -35,7 +38,7 @@ import type {
 import { toast } from "@/shared/hooks/use-toast";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { queryKeys } from "@/shared/lib/queryKeys";
-import { getApiErrorMessage } from "@/shared/services/apiClient";
+import { getApiErrorMessage, isApiError } from "@/shared/services/apiClient";
 import type { Event, EventFormData } from "@/shared/types";
 
 // Stripe usually reports a payment within seconds; the order page checks this often.
@@ -287,6 +290,62 @@ export function useTicketCheckIn(eventId: number, { showsResults = false } = {})
       return invalidate();
     },
     onError: showError,
+  });
+}
+
+const doorTapKey = (eventId: number) => [...queryKeys.tickets.desk(eventId), "tap"] as const;
+
+/** The door list's taps on this event that the server has not answered yet. */
+export function useDoorTaps(eventId: number): DoorTap[] {
+  return useMutationState({
+    filters: { mutationKey: doorTapKey(eventId), status: "pending" },
+    select: (mutation) => mutation.state.variables as DoorTap,
+  });
+}
+
+/** The desk with those taps already showing, so its counts and its rows agree. */
+export function useDeskWithDoorTaps(eventId: number, desk: ApiEventTicketDeskResponse | undefined) {
+  const taps = useDoorTaps(eventId);
+  return useMemo(() => desk && withDoorTaps(desk, taps), [desk, taps]);
+}
+
+/**
+ * Check in or undo from the door list without waiting: the tapped row turns at
+ * once (`useDoorTaps`) while the other rows stay ready for the next person. A
+ * tap the server refuses puts its row back as the server has it, and says why.
+ */
+export function useDoorListCheckIn(eventId: number) {
+  const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateEventTickets();
+  const refuse = (tap: DoorTap, reason: string) =>
+    toast({ title: tap.holderName, description: reason, variant: "destructive" });
+  return useMutation({
+    mutationKey: doorTapKey(eventId),
+    // Without a connection a tap fails at once, rather than showing somebody as in until it returns.
+    networkMode: "always",
+    mutationFn: ({ code, checkedIn }: DoorTap) => setTicketCheckIn(eventId, code, checkedIn),
+    onSuccess: ({ result, attendee }, tap) => {
+      if (attendee) {
+        queryClient.setQueryData<ApiEventTicketDeskResponse>(
+          queryKeys.tickets.desk(eventId),
+          (desk) => desk && withAttendee(desk, attendee),
+        );
+      }
+      const refreshed = invalidate();
+      // The row keeps its tap until the list is read again, so a double tap never undoes its own check-in.
+      if (result === "checked_in" || result === "undone") return refreshed;
+      const reason = t(`tickets.door.results.${result}`);
+      const admittedAt = result === "already_checked_in" && attendee?.checked_in_at;
+      refuse(tap, admittedAt
+        ? `${reason} · ${t("tickets.door.checkedInAt", { time: formatClock(admittedAt, i18n.language) })}`
+        : reason);
+    },
+    onError: (error, tap) => {
+      refuse(tap, isApiError(error) ? getApiErrorMessage(error) : t("tickets.errors.generic"));
+      // The answer may be what got lost, not the check-in.
+      void invalidate();
+    },
   });
 }
 

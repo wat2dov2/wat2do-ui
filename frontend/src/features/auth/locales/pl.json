@@ -5,6 +5,15 @@
     "description": "Zaloguj się lub załóż konto, aby zapisywać wydarzenia, personalizować swój feed i odkrywać, co dzieje się na kampusie.",
     "emailLabel": "Adres e-mail",
     "emailPlaceholder": "ty@{{domain}}",
+    "emailHint": {
+      "at": "Dodaj @ i swoją uczelnię, np. @{{example}}",
+      "oneAt": "Zostaw tylko jeden znak @",
+      "space": "Usuń spację",
+      "start": "Dodaj część przed @",
+      "dots": "Sprawdź kropki i przecinki",
+      "school": "Dokończ część po @, np. {{example}}",
+      "ending": "Dodaj końcówkę, np. {{example}}"
+    },
     "continue": "Kontynuuj",
     "continueWithGoogle": "Kontynuuj z Google",
     "googleRedirecting": "Otwieranie Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Wyślij kod ponownie",
     "otpLabel": "Kod weryfikacyjny",
     "otpDescription": "Wysłaliśmy 6-cyfrowy kod logowania na {{email}}. Wprowadź go poniżej, aby się zalogować.",
+    "codeWait": {
+      "expect": "Zwykle trwa to minutę lub dwie",
+      "nextIn": "Nowy kod za {{time}}",
+      "spam": "Nie ma? Sprawdź folder ze spamem.",
+      "sending": "Wysyłanie",
+      "sent": "Wysłano nowy kod"
+    },
     "invalidOtp": "Ten kod logowania jest nieprawidłowy lub wygasł.",
     "invalidLoginLink": "Ten link do logowania jest nieprawidłowy lub wygasł.",
     "genericError": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -72,6 +88,16 @@
       "noEvents": "Brak wydarzeń w tej chwili.",
       "noEventsAvailable": "Brak wydarzeń w tej chwili. Możesz kontynuować bez wyboru.",
       "selectAriaLabel": "Wybierz wydarzenia, które przyciągają Twoją uwagę"
+    },
+    "emails": {
+      "turnedOn": "Gotowe! Włączyliśmy te e-maile. Możesz je zmienić w każdej chwili.",
+      "current": "Oto e-maile, które wysyłamy. Możesz je zmienić w każdej chwili.",
+      "done": "Zobacz, co się dzieje",
+      "morningWhen": "Codziennie o {{time}}",
+      "morningWhat": "Nowe wydarzenia i stanowiska na Twojej uczelni",
+      "reminderWhen": "{{time}} przed",
+      "changeWhen": "Gdy zmieni się czas lub miejsce",
+      "pickedEvents": "E-mail o wydarzeniach, które wybierzesz"
     }
   }
 }

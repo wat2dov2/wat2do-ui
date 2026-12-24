@@ -199,6 +199,9 @@
     "noClubs": "No clubs available",
     "anyPrice": "Any price",
     "clearSection": "Clear {{section}}",
+    "more": "More",
+    "showOnly": "Show only",
+    "hasFood": "Has food",
     "allLocations": "All locations",
     "hostScope": {
       "label": "Who runs the events",
@@ -265,6 +268,20 @@
     "descriptionPlaceholder": "Tell people what your event is about...",
     "sourceUrl": "Source link",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "This needs to be a link, like instagram.com/p/abc.",
+    "linkHttpsAdded": "We added the https for you",
+    "priceUnreadable": "We can't read this price. Write it like 12.50, or free.",
+    "poster": {
+      "uploading": "Uploading the poster",
+      "reading": "Reading the poster",
+      "filled": "We filled these in. Check them, then submit.",
+      "title": "Title",
+      "date": "Date",
+      "place": "Place",
+      "deadline": "Apply by",
+      "missing": "Not on the poster",
+      "unsure": "{{value}}. Check it, the poster may not say."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "e.g., Pizza, Snacks",
     "posterNamePlaceholder": "e.g., Main Campus Poster #1",
@@ -358,7 +375,8 @@
   "search": {
     "placeholder": "Search events",
     "clear": "Clear event search",
-    "ariaLabel": "Events list"
+    "ariaLabel": "Events list",
+    "suggestions": "Matching events and clubs"
   },
   "schools": {
     "school": "School",

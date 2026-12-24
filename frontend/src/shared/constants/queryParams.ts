@@ -25,6 +25,9 @@ export const QP = {
   /** Initial school selection for auth redirects / deep links */
   SCHOOL: "school",
 
+  /** Opens onboarding at its last step, the email switches (`/onboarding?step=emails`) */
+  ONBOARDING_STEP: "step",
+
   /** Same-origin path restored after sign-in and onboarding */
   RETURN_TO: "returnTo",
 

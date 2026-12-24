@@ -80,3 +80,32 @@ export function instagramPostUrl(url: string | null | undefined): string | null 
   const post = /^(?:www\.)?instagram\.com$/.test(hostname) ? INSTAGRAM_POST_PATH.exec(pathname) : null;
   return post ? `https://www.instagram.com/${post[1]}/${post[2]}/` : null;
 }
+
+/** A link as the site saves it, and whether `completeLink` had to add its https. */
+interface CompletedLink {
+  url: string;
+  addedHttps: boolean;
+}
+
+/** A site's name as people type it: words with dots between them, ending in letters. */
+const SITE_NAME = /^(?:[a-z0-9_-]+\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i;
+
+/**
+ * The link somebody typed or pasted, completed: spaces around it dropped, https
+ * added when it has none ("instagram.com/p/abc"), and an Instagram link without
+ * its share tracker ("?igsh=..."). The rest stays as typed. An empty box stays
+ * empty; null when the text is not a link to a web page.
+ */
+export function completeLink(typed: string): CompletedLink | null {
+  const text = typed.trim();
+  if (!text) return { url: "", addedHttps: false };
+  if (/\s/.test(text)) return null;
+  const addedHttps = !/^[a-z][a-z0-9+.-]*:\/\//i.test(text);
+  const url = addedHttps ? `https://${text.replace(/^\/+/, "")}` : text;
+  if (!isSafeUrl(url)) return null;
+  const { hostname, username, password } = new URL(url);
+  // An email address reads as a site with a user name in front of it.
+  if (username || password || !SITE_NAME.test(hostname)) return null;
+  const isInstagram = /^(?:www\.|m\.)?instagram\.com$/i.test(hostname);
+  return { url: isInstagram ? url.replace(/[?#].*$/, "") : url, addedHttps };
+}

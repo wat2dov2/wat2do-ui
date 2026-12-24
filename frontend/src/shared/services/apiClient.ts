@@ -31,7 +31,9 @@ export function isAuthSessionInvalid(): boolean {
 class ApiError extends Error {
   status: number;
   body: unknown;
-  constructor(status: number, body: unknown) {
+  /** How long a 429 asks the caller to wait (`Retry-After`), or null. */
+  retryAfterSeconds: number | null;
+  constructor(status: number, body: unknown, retryAfterSeconds: number | null = null) {
     let msg = `Request failed with status ${status}`;
     if (typeof body === "object" && body !== null && "detail" in body) {
       const detail = (body as { detail: unknown }).detail;
@@ -55,7 +57,13 @@ class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.body = body;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+function retryAfterSeconds(res: Response): number | null {
+  const seconds = Number(res.headers.get("Retry-After"));
+  return seconds > 0 ? seconds : null;
 }
 
 export function isApiError(err: unknown): err is ApiError {
@@ -269,7 +277,7 @@ async function request<T>(
       }
     }
 
-    throw new ApiError(res.status, body);
+    throw new ApiError(res.status, body, retryAfterSeconds(res));
   }
 
   return body as T;

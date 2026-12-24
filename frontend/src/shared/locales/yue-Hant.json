@@ -199,6 +199,9 @@
     "noClubs": "沒有可用的組織",
     "anyPrice": "不限價錢",
     "clearSection": "清除{{section}}",
+    "more": "更多",
+    "showOnly": "只顯示",
+    "hasFood": "有嘢食",
     "allLocations": "所有地點",
     "hostScope": {
       "label": "活動主辦方",
@@ -265,6 +268,20 @@
     "descriptionPlaceholder": "告訴大家你的活動是關於什麼...",
     "sourceUrl": "來源連結",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "呢度要填連結，例如 instagram.com/p/abc。",
+    "linkHttpsAdded": "我哋幫你加咗 https",
+    "priceUnreadable": "我哋睇唔明呢個價錢。請寫成 12.50 或者免費。",
+    "poster": {
+      "uploading": "上載緊海報",
+      "reading": "讀緊海報",
+      "filled": "我哋幫你填咗呢啲。請檢查完再提交。",
+      "title": "標題",
+      "date": "日期",
+      "place": "地點",
+      "deadline": "申請截止",
+      "missing": "海報上面冇寫",
+      "unsure": "{{value}}。請檢查，海報可能冇寫。"
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "例如：薄餅、小食",
     "posterNamePlaceholder": "例如：主校園海報 #1",
@@ -358,7 +375,8 @@
   "search": {
     "placeholder": "搜尋活動",
     "clear": "清除活動搜尋",
-    "ariaLabel": "活動列表"
+    "ariaLabel": "活動列表",
+    "suggestions": "相符嘅活動同組織"
   },
   "schools": {
     "school": "學校",

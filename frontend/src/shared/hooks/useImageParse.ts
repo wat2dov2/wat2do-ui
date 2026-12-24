@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 import { useTranslation } from "react-i18next";
 import { controlBox } from "@/shared/config/controlBox";
 import { toast } from "@/shared/hooks/use-toast";
+import type { UploadProgress } from "@/shared/services/uploadService";
+import { useQuickUi } from "@/shared/store/quickUi.store";
+import type { PosterDetail } from "@/shared/utils/posterDetails";
 
 // The picker, the paste handler, and the server all read the same control-box
 // contract, so a file the browser lets through is one the server will accept.
@@ -21,12 +24,21 @@ interface ImageParseCopy {
   extracted: string;
 }
 
+/** The image being read: a preview of it, and how much of it has been sent, from 0 to 1. */
+export interface ImageParseProgress {
+  preview: string;
+  sent: number;
+}
+
 interface UseImageParseOptions {
   /** Inactive forms retain drafts without handling clipboard input. */
   active: boolean;
   copy: ImageParseCopy;
-  /** Reads the image and fills the form; throws when nothing could be read. */
-  parse: (file: File) => Promise<void>;
+  /**
+   * Reads the image and fills the form; throws when nothing could be read.
+   * Asked for its progress, it also answers with what the image said.
+   */
+  parse: (file: File, onProgress?: UploadProgress) => Promise<PosterDetail[] | void>;
   /** Runs after every extraction attempt, so the form opens either way. */
   onSettled: () => void;
 }
@@ -37,7 +49,10 @@ interface UseImageParseOptions {
  */
 export function useImageParse({ active, copy, parse, onSettled }: UseImageParseOptions) {
   const { t } = useTranslation();
+  const quickUi = useQuickUi();
   const [isParsing, setIsParsing] = useState(false);
+  const [progress, setProgress] = useState<ImageParseProgress | null>(null);
+  const [details, setDetails] = useState<PosterDetail[] | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const parseFile = useCallback(
@@ -53,10 +68,14 @@ export function useImageParse({ active, copy, parse, onSettled }: UseImageParseO
         return;
       }
 
+      const preview = quickUi ? URL.createObjectURL(file) : null;
       setIsParsing(true);
+      setProgress(preview ? { preview, sent: 0 } : null);
+      setDetails(null);
       try {
-        await parse(file);
-        toast({ title: t("common.success"), description: copy.extracted });
+        const read = await parse(file, preview ? (sent) => setProgress({ preview, sent }) : undefined);
+        if (read) setDetails(read);
+        else toast({ title: t("common.success"), description: copy.extracted });
       } catch (error) {
         console.error("AI image parse error:", error);
         toast({
@@ -66,10 +85,12 @@ export function useImageParse({ active, copy, parse, onSettled }: UseImageParseO
         });
       } finally {
         setIsParsing(false);
+        setProgress(null);
+        if (preview) URL.revokeObjectURL(preview);
         onSettled();
       }
     },
-    [copy, parse, onSettled, t],
+    [copy, parse, onSettled, quickUi, t],
   );
 
   const onImageUpload = useCallback(
@@ -102,7 +123,7 @@ export function useImageParse({ active, copy, parse, onSettled }: UseImageParseO
     return () => window.removeEventListener("paste", handlePaste);
   }, [active, isParsing, parseFile]);
 
-  return { isParsing, fileInputRef, accept: IMAGE_ACCEPT, onImageUpload };
+  return { isParsing, progress, details, fileInputRef, accept: IMAGE_ACCEPT, onImageUpload };
 }
 
 export type ImageParse = ReturnType<typeof useImageParse>;

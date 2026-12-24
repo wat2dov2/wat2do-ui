@@ -199,6 +199,9 @@
     "noClubs": "暂无组织",
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
+    "more": "更多",
+    "showOnly": "仅显示",
+    "hasFood": "有食物",
     "allLocations": "所有地点",
     "hostScope": {
       "label": "活动主办方",
@@ -265,6 +268,20 @@
     "descriptionPlaceholder": "向大家介绍您的活动内容...",
     "sourceUrl": "来源链接",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "这里需要一个链接，例如 instagram.com/p/abc。",
+    "linkHttpsAdded": "我们已为你补上 https",
+    "priceUnreadable": "我们看不懂这个价格。请写成 12.50 或免费。",
+    "poster": {
+      "uploading": "正在上传海报",
+      "reading": "正在读取海报",
+      "filled": "我们已填好这些内容。请检查后再提交。",
+      "title": "标题",
+      "date": "日期",
+      "place": "地点",
+      "deadline": "申请截止",
+      "missing": "海报上没有",
+      "unsure": "{{value}}。请检查，海报上可能没有写。"
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "例如：比萨、小吃",
     "posterNamePlaceholder": "例如：主校区海报 #1",
@@ -358,7 +375,8 @@
   "search": {
     "placeholder": "搜索活动",
     "clear": "清除活动搜索",
-    "ariaLabel": "活动列表"
+    "ariaLabel": "活动列表",
+    "suggestions": "匹配的活动和组织"
   },
   "schools": {
     "school": "学校",

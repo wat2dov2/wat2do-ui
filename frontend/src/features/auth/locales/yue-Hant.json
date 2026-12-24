@@ -5,6 +5,15 @@
     "description": "登入或建立帳戶以儲存活動、個人化你的資訊流，並探索校園內的活動。",
     "emailLabel": "電郵地址",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "加返 @ 同你間學校，例如 @{{example}}",
+      "oneAt": "淨係留一個 @",
+      "space": "刪走個空格",
+      "start": "加返 @ 前面嗰部分",
+      "dots": "睇下啲點同逗號",
+      "school": "填埋 @ 後面嗰部分，例如 {{example}}",
+      "ending": "加返個結尾，例如 {{example}}"
+    },
     "continue": "繼續",
     "continueWithGoogle": "用 Google 繼續",
     "googleRedirecting": "正在開啟 Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "重新發送驗證碼",
     "otpLabel": "驗證碼",
     "otpDescription": "我們已經將一個6位數的登入碼發送到 {{email}}。請在下方輸入以登入。",
+    "codeWait": {
+      "expect": "通常要一兩分鐘",
+      "nextIn": "{{time}} 後可以攞新驗證碼",
+      "spam": "未收到？睇下你個垃圾郵件夾。",
+      "sending": "傳送緊",
+      "sent": "已傳送新驗證碼"
+    },
     "invalidOtp": "此登入碼無效或已過期。",
     "invalidLoginLink": "此登入連結無效或已過期。",
     "genericError": "出錯了。請再試一次。",
@@ -72,6 +88,16 @@
       "noEvents": "目前冇活動。",
       "noEventsAvailable": "目前冇活動，你可以唔揀繼續。",
       "selectAriaLabel": "揀啲吸引你嘅活動"
+    },
+    "emails": {
+      "turnedOn": "搞掂！我哋已經開咗呢啲電郵。隨時都可以改。",
+      "current": "呢啲係我哋會寄嘅電郵。隨時都可以改。",
+      "done": "睇下有咩活動",
+      "morningWhen": "每日{{time}}",
+      "morningWhat": "你學校嘅新活動同職位",
+      "reminderWhen": "提前 {{time}}",
+      "changeWhen": "如果時間或者地點有變",
+      "pickedEvents": "關於你揀咗嘅活動嘅電郵"
     }
   }
 }
