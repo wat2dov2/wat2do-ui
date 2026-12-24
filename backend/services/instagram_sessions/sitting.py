@@ -128,12 +128,15 @@ def left_to_do(now: datetime) -> list[str]:
         ready = _ready_drafts(moment.date())
         followers = _followers(moment.date())
         left = _left_for_later(moment.date())
-        work = ready | set(left) | _stories_due(moment)
+        work = ready | _stories_due(moment)
         morning = sorted(
             (
                 school
                 for school in EMULATOR.android_user_by_school
-                if school not in sat and _has_work(school, work)
+                # What a first pass left is still due after the day's sitting too: a
+                # carousel can go up after it (2026-12-17: 12 carousels published from
+                # noon on got their song and story, but never their like, GIF and repost).
+                if school in left or (school not in sat and _has_work(school, work))
             ),
             key=lambda school: (
                 school not in ready,
@@ -443,8 +446,8 @@ def _stories_due(moment: datetime) -> set[str]:
 
 
 def _has_work(school: str, work: set[str]) -> bool:
-    """Whether a sitting would find anything to do: a draft to post, a carousel or story to
-    finish, or a draft an earlier sitting claimed and never recorded."""
+    """Whether the day's sitting would find anything to do: a draft to post, a story still
+    to share, or a draft an earlier sitting claimed and never recorded."""
     return school in work or hand_post.prepared(school) is not None
 
 

@@ -175,6 +175,8 @@ _READING = frozenset(
 # Left in the run's folder once the account rests: the ``adb`` next to ``ig`` then
 # refuses every input but Back.
 RESTING_MARKER = ".resting"
+# In the sitting's folder: the carousel it was given the like, GIF and repost of.
+_ENGAGEMENT_FILE = ".engagement.json"
 # How many songs ``ig status`` gives the sitting agent to try, in play order.
 _PLANNED_SONGS = 8
 # How many of the account's newest posts ``ig comments`` reads.
@@ -267,7 +269,8 @@ def _plan(
     story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
     ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
     2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
-    them for the carousel that pass ``left`` even once its song is set."""
+    them for the carousel that pass ``left`` even once its song is set. Given once, they
+    stay due for the whole sitting (``_keep_engagement``), the GIF until it is recorded."""
     if batch is None:
         return None
     left_here = left is not None and left["id"] == batch["id"]
@@ -295,11 +298,38 @@ def _plan(
     if engage:
         # One GIF a carousel: a retried song's sitting gets none, unless the first pass
         # left the GIF for it.
-        first_try = int(batch.get("music_attempts") or 0) == 0 or left_here
-        plan["gif"] = _gif_plan(batch["id"]) if first_try and PUBLISHING.gif_comments else None
+        kept = _kept_engagement()
+        if kept is not None and kept["batch_id"] == batch["id"]:
+            gif_due = kept["gif_due"]
+        else:
+            gif_due = int(batch.get("music_attempts") or 0) == 0 or left_here
+            _keep_engagement(batch["id"], gif_due)
+        plan["gif"] = _gif_plan(batch["id"]) if gif_due and PUBLISHING.gif_comments else None
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
     return plan
+
+
+def _kept_engagement() -> dict[str, Any] | None:
+    """The carousel this sitting was given the like, GIF and repost of, and whether its GIF
+    is still due; None before its first plan with them."""
+    folder = os.environ.get("WAT2DO_SITTING_DIR")
+    path = Path(folder) / _ENGAGEMENT_FILE if folder else None
+    if path is None or not path.exists():
+        return None
+    kept: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return kept
+
+
+def _keep_engagement(batch_id: str, gif_due: bool) -> None:
+    """Remember it for the rest of the sitting. A recorded song is no longer due, and with
+    it went the like, GIF and repost: an agent that read ``ig status`` again before them
+    skipped all three (2026-12-24, on the test account)."""
+    folder = os.environ.get("WAT2DO_SITTING_DIR")
+    if folder:
+        (Path(folder) / _ENGAGEMENT_FILE).write_text(
+            json.dumps({"batch_id": batch_id, "gif_due": gif_due}), encoding="utf-8"
+        )
 
 
 def _gif_plan(batch_id: str) -> dict[str, Any]:
@@ -397,6 +427,9 @@ def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, A
         result["why"] = " ".join(str(args.none).split())[:200]
     if query is not None:
         music.remember_gif_search(query)
+    kept = _kept_engagement()
+    if kept is not None:
+        _keep_engagement(kept["batch_id"], gif_due=False)
     return result
 
 
@@ -1574,8 +1607,10 @@ def _story_carousel() -> dict[str, Any] | None:
 
 def _left_for_later_carousel() -> dict[str, Any] | None:
     """The posted carousel whose like, GIF and repost this school's first pass today left
-    for this sitting (``sitting``, ``WAT2DO_SITTING_LEFT_FOR_LATER``)."""
-    batch_id = os.environ.get("WAT2DO_SITTING_LEFT_FOR_LATER")
+    for this sitting (``sitting``, ``WAT2DO_SITTING_LEFT_FOR_LATER``), or whose plan this
+    sitting already had with them (``_keep_engagement``)."""
+    kept = _kept_engagement()
+    batch_id = kept["batch_id"] if kept else os.environ.get("WAT2DO_SITTING_LEFT_FOR_LATER")
     if not batch_id:
         return None
     rows = [row for row in _batches(status=INSTAGRAM_BATCH_PUBLISHED) if row["id"] == batch_id]
