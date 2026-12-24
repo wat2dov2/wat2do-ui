@@ -17,7 +17,8 @@ const NON_CLUB_HOSTS = { campus: [1, 2], student_gov: [3] };
 const NON_CLUB_IDS = [...NON_CLUB_HOSTS.campus, ...NON_CLUB_HOSTS.student_gov];
 const institutionalEvents = EVENTS.filter(event => NON_CLUB_IDS.includes(event.club_id)).length;
 
-const COUNT = "[data-skeleton-key=count-heading]";
+/** The heading on screen: while the page streams, its HTML holds a hidden copy too. */
+const COUNT = "[data-skeleton-key=count-heading]:visible";
 const BADGE = "[data-event-card] a[data-slot=club-badge]";
 const HOST_ICON = "[data-event-card] [data-slot=non-club-host]";
 
