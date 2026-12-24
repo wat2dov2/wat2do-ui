@@ -57,7 +57,8 @@ export function isBatchEditable(batch: Batch): boolean {
 
 /**
  * The images a published run posted, indexed by slide: 0 is the cover, then the
- * event slides in carousel order, then the outro when the run posted one.
+ * event slides in carousel order, then the outro and the positions slide when
+ * the run posted them.
  *
  * Empty until the run publishes, which is what makes the editor fall back to
  * rendering the templates from live event data.
@@ -68,5 +69,6 @@ export function publishedCarouselAssets(batch: Batch): (string | null)[] {
     batch.published_cover_url,
     ...carouselItems(batch).map((item) => item.published_asset_url ?? null),
     ...(batch.published_outro_url ? [batch.published_outro_url] : []),
+    ...(batch.published_positions_url ? [batch.published_positions_url] : []),
   ];
 }

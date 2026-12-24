@@ -13009,6 +13009,67 @@
         ],
         "title": "InstagramFollowerCountResponse"
       },
+      "InstagramPositionPostResponse": {
+        "properties": {
+          "club": {
+            "type": "string",
+            "title": "Club"
+          },
+          "ig_handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ig Handle"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles",
+            "description": "The post's roles that are still open"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline",
+            "description": "The soonest last day to apply among the roles"
+          },
+          "source_image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Image Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "club",
+          "ig_handle",
+          "roles",
+          "deadline",
+          "source_image_url"
+        ],
+        "title": "InstagramPositionPostResponse",
+        "description": "A club's recruiting post on a carousel's last slide."
+      },
       "InstagramPublishBatchPublish": {
         "properties": {
           "version": {
@@ -13221,6 +13282,17 @@
             ],
             "title": "Published Outro Url"
           },
+          "published_positions_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Positions Url"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -13264,6 +13336,13 @@
             },
             "type": "array",
             "title": "Other Events"
+          },
+          "position_posts": {
+            "items": {
+              "$ref": "#/components/schemas/InstagramPositionPostResponse"
+            },
+            "type": "array",
+            "title": "Position Posts"
           },
           "items": {
             "items": {
@@ -13486,6 +13565,17 @@
               }
             ],
             "title": "Published Outro Url"
+          },
+          "published_positions_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published Positions Url"
           },
           "created_at": {
             "type": "string",

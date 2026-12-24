@@ -15,9 +15,9 @@ changed.
 The new caption is built from the one the batch keeps, never read off the screen; the
 test school's posts carry it without mentions, as they were posted. Once the post shows
 as many slides fewer, ``finish_carousel_edit`` drops the slides from the batch, so the
-database matches the post. A carousel that would keep no event slide (only its cover and
-outro) is never edited: its rows wait as ``needs_decision`` for a person. A failed edit is
-tried again ``carousel_edit_retry_minutes`` later, ``carousel_edit_attempts`` times in
+database matches the post. A carousel that would keep no event slide (only its cover,
+outro and positions) is never edited: its rows wait as ``needs_decision`` for a person. A
+failed edit is tried again ``carousel_edit_retry_minutes`` later, ``carousel_edit_attempts`` times in
 all; Instagram's "Try Again Later" or any other challenge rests the whole account
 (``notification.pause``, as every emulator step does; 2026-12-05: five accounts were told
 so when saving edits) and the try does not count. Each edit is a line in the day's
@@ -176,7 +176,7 @@ def edit_carousel(
         if not plan["remove"]:
             entry.update(ok=True, result="nothing left to remove")
         elif len(plan["urls"]) - len(plan["remove"]) <= plan["frames"]:
-            reason = "Only the cover and outro would be left; a person decides (delete the post?)"
+            reason = "No event slide would be left; a person decides (delete the post?)"
             _set(plan["edit_ids"], status=NEEDS_DECISION, error=reason)
             entry.update(ok=False, needs_decision=reason)
         else:
@@ -227,7 +227,8 @@ def _plan(batch_id: str, edits: list[dict[str, Any]]) -> dict[str, Any]:
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
         .select(
-            f"permalink,caption,published_cover_url,published_outro_url,{school_service.SCHOOL_SLUG_EMBED}"
+            "permalink,caption,published_cover_url,published_outro_url,published_positions_url,"
+            f"{school_service.SCHOOL_SLUG_EMBED}"
         )
         .eq("id", batch_id)
         .single()
@@ -243,10 +244,10 @@ def _plan(batch_id: str, edits: list[dict[str, Any]]) -> dict[str, Any]:
     ).data or []
     school = school_service.with_school_slug(batch)["school"]
     urls = [batch["published_cover_url"], *(item["published_asset_url"] for item in items)]
-    frames = 1
-    if batch.get("published_outro_url"):
-        urls.append(batch["published_outro_url"])
-        frames += 1
+    # The outro and the positions slide, which come after the event slides.
+    closing = [batch[key] for key in ("published_outro_url", "published_positions_url")]
+    closing = [url for url in closing if url]
+    urls += closing
     rank = {item["id"]: number for number, item in enumerate(items, start=1)}
     caption = str(batch["caption"])
     live = [edit for edit in edits if edit.get("item_id") in rank]
@@ -259,7 +260,8 @@ def _plan(batch_id: str, edits: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "permalink": batch["permalink"],
         "urls": urls,
-        "frames": frames,
+        # The slides that show no event of their own: the cover and the closing slides.
+        "frames": 1 + len(closing),
         # Index 0 is the cover, so an event slide's index is its rank.
         "remove": sorted(rank[edit["item_id"]] for edit in live),
         "edit_ids": [edit["id"] for edit in live],

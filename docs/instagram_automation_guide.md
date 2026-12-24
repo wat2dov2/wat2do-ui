@@ -464,13 +464,24 @@ Each named highlight and perk must be supported by a selected event's title and 
 An events cover shows the number of the school's events added in the 24 hours before `window_end` (at least the carousel's size) over "NEW EVENTS TO EXPLORE", whatever the window; its look is fixed (Tony, 2026-12-05: "the cover shouldn't change at all").
 Only the caption says the events were added since the window's first day.
 
-Every carousel ends with an outro slide after the event slides.
+An outro slide, headed "MORE NEW EVENTS" (Tony, 2026-12-24), follows the event slides in every carousel.
 It lists the upcoming events from the batch's whole window from `window_start` (where the last posted carousel's window ended) to `window_end`, that did not get a slide of their own, soonest first.
 It lays them out as a two-column grid of miniature event cards, each with the poster, club, title, date, time and location.
 The grid holds ten cards; when there are more events, the last cell becomes a "+N more" card pointing to the school's site.
 When there are none, the outro points to the school's site instead.
-Cover, event slides and outro must fit Instagram's ten-image carousel, so `maximum_event_slides` is eight.
 The admin drawer previews the outro from the batch's `other_events`, and a published batch keeps the posted image in `published_outro_url`.
+
+When clubs recruited in the same window, the very last slide, after the outro, is headed "NEW POSITIONS" (Tony, 2026-12-24).
+It uses the outro's grid with one card per recruiting post: the poster, the club's handle, the first roles, the last day to apply and how many more roles the post has.
+A post's positions share its `source_url`, so they are one card; more than ten posts leave the last cell to a "+N clubs" card pointing to the school's positions page.
+It lists the active positions added from `window_start` to `window_end`, so each post is shown once (`rust/src/api/routes/instagram_publishing/positions.rs`).
+Only student clubs' posts count (`clubs.organizer_kind`), never those of a club in `instagram_excluded_clubs` or of a club with Politics & Advocacy or Religion & Spirituality among its categories.
+A role with a deadline is listed only while that date is tomorrow or later in the school's zone when the carousel posts; the soonest deadline comes first and posts without one last.
+With no such post there is no slide, and positions alone never make a carousel: the cover, its number, the caption and `minimum_event_slides` count events only.
+The admin drawer previews the slide from the batch's `position_posts`, and a published batch keeps the posted image in `published_positions_url`.
+A full carousel is eleven images: the cover, `maximum_event_slides` (eight) events, the outro and the positions.
+The Graph API takes up to twenty (v25.0, tested 2026-12-24: twenty reached `FINISHED`, 21 were refused).
+A child image already used in another carousel container is refused, so every try draws and uploads its slides again.
 
 The event artwork and cover share school colors and the translucent doodle field.
 Event frames are inset on all four sides, and the former comment footer remains white with only the selected stickers.

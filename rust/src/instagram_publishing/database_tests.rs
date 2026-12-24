@@ -860,6 +860,8 @@ async fn a_claimed_batch_is_drawn_from_live_events_and_posted() {
             .starts_with("https://media.test/event-images/")
     );
     assert!(published.row.published_outro_url.is_some());
+    // Nobody recruited in its window, so it has no positions slide.
+    assert_eq!(published.row.published_positions_url, None);
     assert!(
         published
             .items
@@ -1038,6 +1040,170 @@ async fn a_failed_post_is_recorded_on_the_batch() {
     assert!(message.starts_with("slide 1 of "), "{message}");
     assert!(message.contains("(https://media.test/"), "{message}");
     assert!(message.ends_with("): Invalid image"), "{message}");
+}
+
+/// A recruiting post `code` by a new club of `kind`: its roles, added
+/// `added_ago`, close `closes_in` days from today in Toronto (never, if `None`).
+async fn recruiting_post(
+    db: &PgPool,
+    school: i32,
+    code: &str,
+    kind: &str,
+    added_ago: Duration,
+    closes_in: Option<i64>,
+    roles: &[&str],
+) {
+    let club: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, school_id, status, organizer_kind, ig, categories) \
+         VALUES ($1, $2, 'approved', $3, $1, '[\"Business\"]') RETURNING id",
+    )
+    .bind(format!("{code}{school}"))
+    .bind(school)
+    .bind(kind)
+    .fetch_one(db)
+    .await
+    .unwrap();
+    let toronto: crate::time_zones::Tz = "America/Toronto".parse().unwrap();
+    let deadline = closes_in
+        .map(|days| Utc::now().with_timezone(&toronto).date_naive() + Duration::days(days));
+    for role in roles {
+        sqlx::query(
+            "INSERT INTO public.positions (club_id, school_id, title, description, position_type, \
+                 requirements, source_url, source_image_url, ingestion_source, is_active, \
+                 deadline_date, added_at) \
+             VALUES ($1, $2, $3, 'Join us', 'executive', '[]', $4, \
+                 'https://example.com/roles.jpg', 'instagram_scraper', true, $5, now() - $6)",
+        )
+        .bind(club)
+        .bind(school)
+        .bind(role)
+        .bind(format!("https://www.instagram.com/p/{code}{school}/"))
+        .bind(deadline)
+        .bind(added_ago)
+        .execute(db)
+        .await
+        .unwrap();
+    }
+}
+
+#[tokio::test]
+async fn a_full_carousel_ends_with_its_windows_positions_and_a_retry_uploads_every_slide_again() {
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    connect(&db, school, &slug, Duration::days(30)).await;
+    let user_id = account_user_id(&db, &slug).await;
+    let mut ids = Vec::new();
+    for number in 1..=INSTAGRAM_PUBLISHING.maximum_event_slides {
+        let title = format!("Event {number}");
+        let starts_in = Duration::days(2);
+        let added = -Duration::hours(1);
+        ids.push(event(&db, school, &title, added, starts_in, Some("Health")).await);
+    }
+    // The batch's window is the day between 30 and 29 days ago.
+    let inside = Duration::hours(29 * 24 + 12);
+    let club = "student_club";
+    let roles: &[&str] = &["Treasurer", "Webmaster"];
+    recruiting_post(&db, school, "undated", club, inside, None, roles).await;
+    recruiting_post(&db, school, "tomorrow", club, inside, Some(1), roles).await;
+    recruiting_post(&db, school, "today", club, inside, Some(0), roles).await;
+    recruiting_post(&db, school, "union", "student_gov", inside, None, roles).await;
+    recruiting_post(&db, school, "before", club, Duration::days(31), None, roles).await;
+    recruiting_post(&db, school, "after", club, Duration::days(28), None, roles).await;
+    let id = batch(&db, school, &slug, unique_day(), "ready_for_review", &ids).await;
+
+    let draft = batches::get_batch(&db, id).await.unwrap();
+    let handles: Vec<&str> = draft
+        .position_posts
+        .iter()
+        .filter_map(|post| post.ig_handle.as_deref())
+        .collect();
+    let handle = |code: &str| format!("{code}{school}");
+    assert_eq!(handles, [handle("tomorrow"), handle("undated")]);
+    assert_eq!(draft.position_posts[0].roles, ["Treasurer", "Webmaster"]);
+    // The cover counts events only.
+    assert_eq!(
+        draft.new_event_count,
+        (ids.len() + draft.other_events.len()) as i64
+    );
+
+    // Meta numbers every container, and refuses the first carousel of them.
+    let image = jpeg();
+    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+    let containers = std::sync::atomic::AtomicUsize::new(0);
+    let refused = std::sync::atomic::AtomicBool::new(false);
+    let graph = serve(move |request| {
+        use std::sync::atomic::Ordering::SeqCst;
+        let publishes = request.target.ends_with("/media_publish");
+        if request.method != "POST" || publishes {
+            return graph_reply(request, &user_id);
+        }
+        if request.text().starts_with("media_type=CAROUSEL") && !refused.swap(true, SeqCst) {
+            let error = br#"{"error": {"message": "Try again"}}"#;
+            return (400, "application/json", error.to_vec());
+        }
+        json_reply(json!({"id": format!("c{}", containers.fetch_add(1, SeqCst))}))
+    })
+    .await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_graph(&graph.url);
+    let mut version = 1;
+    for status in ["failed", "published"] {
+        batches::claim_batch(&db, KEY, id, version).await.unwrap();
+        assert_eq!(publisher.publish_batch(id).await.unwrap(), status);
+        version = i64::from(batches::get_batch(&db, id).await.unwrap().row.version);
+    }
+
+    let images = ids.len() + 3;
+    assert_eq!(images, 11);
+    let renders: Vec<Value> = site
+        .recorded()
+        .iter()
+        .map(|request| request.json())
+        .collect();
+    assert_eq!(renders.len(), 2 * images);
+    assert_eq!(renders[images - 2]["kind"], "outro");
+    let last = &renders[images - 1];
+    assert_eq!(last["kind"], "positions");
+    assert_eq!(last["school"], slug.as_str());
+    assert_eq!(last["posts"][0]["ig_handle"], handle("tomorrow").as_str());
+
+    let sent: Vec<String> = graph
+        .recorded()
+        .iter()
+        .map(|request| request.text())
+        .collect();
+    let uploads: Vec<&String> = sent
+        .iter()
+        .filter(|body| body.starts_with("image_url="))
+        .collect();
+    let distinct: std::collections::HashSet<&&String> = uploads.iter().collect();
+    // A child already in a container cannot be used again: a retry makes its own.
+    assert_eq!((uploads.len(), distinct.len()), (2 * images, 2 * images));
+    let carousels: Vec<Vec<&str>> = sent
+        .iter()
+        .filter_map(|body| body.strip_prefix("media_type=CAROUSEL&children="))
+        .map(|rest| rest.split('&').next().unwrap().split("%2C").collect())
+        .collect();
+    assert_eq!([carousels[0].len(), carousels[1].len()], [images, images]);
+    assert!(carousels[1].iter().all(|id| !carousels[0].contains(id)));
+
+    // The two closing slides are kept apart, and what was posted is history.
+    let posted = batches::get_batch(&db, id).await.unwrap();
+    let uploaded = |url: &Option<String>| {
+        let url = super::meta::urlencode(&[("image_url", url.as_deref().unwrap())]);
+        uploads.iter().position(|body| body.starts_with(&url))
+    };
+    assert_eq!(uploaded(&posted.row.published_cover_url), Some(images));
+    assert_eq!(
+        uploaded(&posted.row.published_outro_url),
+        Some(2 * images - 2)
+    );
+    assert_eq!(
+        uploaded(&posted.row.published_positions_url),
+        Some(2 * images - 1)
+    );
+    assert!(posted.position_posts.is_empty());
 }
 
 /// A moment on `day` in Toronto, when its drafts are today's.

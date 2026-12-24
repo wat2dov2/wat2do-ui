@@ -515,7 +515,8 @@ function OutroCard({ card, colors, layout, renderPoster }: { card: OutroSlideMod
 }
 
 /**
- * The carousel's last slide: the scrape's other events, or the school's site.
+ * The outro: the scrape's other events, or the school's site. The slide of new
+ * positions after it draws its recruiting posts the same way.
  *
  * It shares the cover's colours, doodles and logo, and shows each event as a
  * miniature card in a two-column grid; any events that do not fit are counted
@@ -537,8 +538,9 @@ export function OutroSlideTemplate({ model, renderPoster = renderSlidePoster }: 
           padding: `${COVER_MARGIN}px ${COVER_MARGIN}px 0 ${COVER_MARGIN}px`,
         }}
       >
-        <div style={{ display: "flex", fontSize: 56, fontWeight: 700, lineHeight: 1.05, maxWidth: COVER_CONTENT_WIDTH - COVER_LOGO_SIZE }}>
-          {model.headline}
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: COVER_CONTENT_WIDTH - COVER_LOGO_SIZE }}>
+          <div style={{ display: "flex", fontSize: 56, fontWeight: 700, lineHeight: 1.05 }}>{model.headline}</div>
+          {model.subline ? <div style={{ display: "flex", fontSize: 32, fontWeight: 500, lineHeight: 1.2 }}>{model.subline}</div> : null}
         </div>
         <CoverLogo src={model.logoSrc} />
       </div>

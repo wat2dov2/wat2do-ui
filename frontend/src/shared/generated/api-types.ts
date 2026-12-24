@@ -3858,6 +3858,28 @@ export interface components {
             /** Followers Count */
             followers_count: number;
         };
+        /**
+         * InstagramPositionPostResponse
+         * @description A club's recruiting post on a carousel's last slide.
+         */
+        InstagramPositionPostResponse: {
+            /** Club */
+            club: string;
+            /** Ig Handle */
+            ig_handle: string | null;
+            /**
+             * Roles
+             * @description The post's roles that are still open
+             */
+            roles: string[];
+            /**
+             * Deadline
+             * @description The soonest last day to apply among the roles
+             */
+            deadline: string | null;
+            /** Source Image Url */
+            source_image_url: string | null;
+        };
         /** InstagramPublishBatchPublish */
         InstagramPublishBatchPublish: {
             /** Version */
@@ -3942,6 +3964,8 @@ export interface components {
             published_cover_url?: string | null;
             /** Published Outro Url */
             published_outro_url?: string | null;
+            /** Published Positions Url */
+            published_positions_url?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -3965,6 +3989,8 @@ export interface components {
             new_event_count: number;
             /** Other Events */
             other_events?: components["schemas"]["EventSummaryResponse"][];
+            /** Position Posts */
+            position_posts?: components["schemas"]["InstagramPositionPostResponse"][];
             /** Items */
             items: components["schemas"]["InstagramPublishItemResponse"][];
         };
@@ -4047,6 +4073,8 @@ export interface components {
             published_cover_url?: string | null;
             /** Published Outro Url */
             published_outro_url?: string | null;
+            /** Published Positions Url */
+            published_positions_url?: string | null;
             /**
              * Created At
              * Format: date-time

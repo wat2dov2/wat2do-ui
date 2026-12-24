@@ -68,6 +68,7 @@ fn row(status: &str) -> BatchRow {
         story_error: None,
         published_cover_url: None,
         published_outro_url: None,
+        published_positions_url: None,
         created_at: at(2026, 7, 26),
         updated_at: at(2026, 7, 26),
         published_at: None,
@@ -340,6 +341,7 @@ fn batches_serialize_in_the_response_models_order() {
             "story_error",
             "published_cover_url",
             "published_outro_url",
+            "published_positions_url",
             "created_at",
             "updated_at",
             "published_at",
@@ -361,22 +363,40 @@ fn batches_serialize_in_the_response_models_order() {
         row,
         new_event_count: 4,
         other_events: vec![event(11)],
+        position_posts: vec![PositionPost {
+            club: "Robotics".into(),
+            ig_handle: Some("uwrobotics".into()),
+            roles: vec!["VP Finance".into()],
+            deadline: NaiveDate::from_ymd_opt(2027, 1, 5),
+            source_image_url: None,
+        }],
         items,
     };
     let detail = serde_json::to_value(&batch).unwrap();
     let keys: Vec<&String> = detail.as_object().unwrap().keys().collect();
     assert_eq!(
-        &keys[keys.len() - 5..],
+        &keys[keys.len() - 6..],
         [
             "published_at",
             "sticker_selections",
             "new_event_count",
             "other_events",
+            "position_posts",
             "items"
         ]
     );
     assert_eq!(detail["sticker_selections"], json!({"1": ["free food"]}));
     assert_eq!(detail["other_events"][0]["id"], 11);
+    assert_eq!(
+        detail["position_posts"],
+        json!([{
+            "club": "Robotics",
+            "ig_handle": "uwrobotics",
+            "roles": ["VP Finance"],
+            "deadline": "2027-01-05",
+            "source_image_url": null,
+        }])
+    );
     let item = &detail["items"][0];
     assert_eq!(
         item.as_object().unwrap().keys().collect::<Vec<_>>(),
