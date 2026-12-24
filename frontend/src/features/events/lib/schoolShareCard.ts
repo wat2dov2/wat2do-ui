@@ -20,6 +20,11 @@ export interface SchoolShareCard {
   schoolName: string;
   /** How many listed events have not ended, or what the feed offers when none. */
   eventsLine: string;
+  /**
+   * The day that count was true, since a preview stays in a chat long after it
+   * was drawn (Tony, 2026-12-23); null when the card shows no count.
+   */
+  asOfLine: string | null;
   /** The school's own Wat2Do address. */
   siteLine: string;
 }
@@ -34,6 +39,19 @@ function describeUpcomingEvents(count: number, language: School["language"]): st
   return `${count} upcoming ${count === 1 ? "event" : "events"}`;
 }
 
+/** "As of Dec 23, 2026", on the school's own calendar and in its language. */
+function describeAsOf(now: number, { timezone, language }: Pick<School, "timezone" | "language">): string {
+  const french = language === "fr";
+  const date = new Intl.DateTimeFormat(french ? "fr-CA" : "en-US", {
+    timeZone: timezone,
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(now);
+  // French writes the first of the month as an ordinal, which Intl does not.
+  return french ? `En date du ${date.replace(/^1(?=\s)/, "1er")}` : `As of ${date}`;
+}
+
 /** The card for a school's event feed, as of `now`. */
 export function buildSchoolShareCard(
   school: School,
@@ -45,6 +63,7 @@ export function buildSchoolShareCard(
     colors: getSchoolColors(school),
     schoolName: school.name,
     eventsLine: describeUpcomingEvents(upcomingCount, school.language),
+    asOfLine: upcomingCount === 0 ? null : describeAsOf(now, school),
     siteLine: getSchoolPublicUrl(school.slug),
   };
 }
@@ -52,7 +71,8 @@ export function buildSchoolShareCard(
 /**
  * The page metadata image for a school's card. Its URL carries a hash of what
  * the card draws, so link previews (and the CDN) fetch a new image exactly
- * when the card changes, and its alt text reads out the card's own words.
+ * when the card changes, at least daily with its date, and its alt text reads
+ * out the card's own words.
  */
 export function buildSchoolShareImage(school: string, card: SchoolShareCard): SeoImage {
   const version = createHash("sha256")
@@ -61,7 +81,7 @@ export function buildSchoolShareImage(school: string, card: SchoolShareCard): Se
     .slice(0, 12);
   return {
     url: `${getSchoolCanonicalUrl(school, SCHOOL_SHARE_IMAGE_PATH)}?v=${version}`,
-    alt: `${card.schoolName} · ${card.eventsLine} · Wat2Do`,
+    alt: [card.schoolName, card.eventsLine, card.asOfLine, "Wat2Do"].filter(Boolean).join(" · "),
     width: controlBox.socialPreviews.width,
     height: controlBox.socialPreviews.height,
     type: "image/png",

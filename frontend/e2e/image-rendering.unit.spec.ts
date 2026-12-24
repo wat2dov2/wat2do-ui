@@ -56,11 +56,11 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) };
       if (id === "@/shared/layout") return loadComponent("shared/layout/stack");
       // The school link preview counts the feed's upcoming events; slides never read it.
-      if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getSchoolBrowseSnapshot: async () => ({ items: [] }) };
+      if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getSchoolBrowseSnapshot: async () => ({ items: [{ id: 1, occurrences: [{ dtstart_utc: "2999-01-01T18:00:00Z", dtend_utc: "2999-01-01T20:00:00Z" }] }] }) };
       if (id === "@/features/clubs/api/clubDirectory.server" || id === "@/features/events/api/eventFeed.server") throw new Error("Slide rendering must not request club activity");
       if (id === "@/shared/api/schools.server") return {
         getRequestSchool: async () => requestSchool,
-        getSchool: async () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, primary_color: "#6b238e", secondary_color: "#ffd54f" }),
+        getSchool: async () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, timezone: "America/Toronto", primary_color: "#6b238e", secondary_color: "#ffd54f" }),
       };
       if (id === "@/features/admin/components/instagram/slides/SlideTemplates" || id === "@/features/events/components/SchoolShareImage") return loadComponent(id.slice(2));
       if (id === "satori") {
@@ -1015,7 +1015,7 @@ test.describe("School link preview", () => {
     // The school's primary colour fills the card, including behind the wordmark's square.
     expect(pixel(2, 2)).toEqual([0x6b, 0x23, 0x8e]);
     expect(pixel(socialPreviews.width - 3, socialPreviews.height - 3)).toEqual([0x6b, 0x23, 0x8e]);
-    // The name, the events line, the address and the wordmark are drawn in the secondary colour.
+    // The name, the events line with its date, the address and the wordmark are drawn in the secondary colour.
     let secondary = 0;
     for (let offset = 0; offset < data.length; offset += 3) {
       if (Math.abs(data[offset] - 0xff) + Math.abs(data[offset + 1] - 0xd5) + Math.abs(data[offset + 2] - 0x4f) < 12) secondary += 1;
