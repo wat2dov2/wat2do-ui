@@ -207,12 +207,12 @@ WHERE item.directory_source_id = source.id AND source.reads = 'campus'
 
 -- Calendars that brought nothing, read at an address that says more.
 UPDATE public.directory_sources AS source
-SET url = v.url
+SET url = v.url, pages = v.pages
 FROM (VALUES
-    ('https://sop.utoronto.ca/events/', 'https://sop.utoronto.ca/wp-json/tribe/events/v1/events?per_page=50'),
-    ('https://www.myams.org/events/', 'https://www.myams.org/wp-json/tribe/events/v1/events?per_page=50'),
-    ('https://pennclubs.com/events/', 'https://pennclubs.com/api/events/?format=json&latest_start_time__gte=2026-12-24T00:00:00Z')
-) AS v (was, url)
+    ('https://sop.utoronto.ca/events/', 'https://sop.utoronto.ca/wp-json/tribe/events/v1/events?per_page=50', '{}'::text[]),
+    ('https://www.myams.org/events/', 'https://www.myams.org/wp-json/tribe/events/v1/events?per_page=50', '{}'),
+    ('https://pennclubs.com/events/', 'https://pennclubs.com/events/', ARRAY['https://pennclubs.com/api/events/?format=json&latest_start_time__gte={from}T00:00:00Z'])
+) AS v (was, url, pages)
 WHERE source.url::text = v.was;
 
 -- Calendars that cannot be read: CUSA's is a Google calendar whose robots.txt
