@@ -202,6 +202,9 @@
     "noClubs": "ਕੋਈ ਸੰਸਥਾਵਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ",
     "anyPrice": "ਕੋਈ ਵੀ ਕੀਮਤ",
     "clearSection": "{{section}} ਸਾਫ਼ ਕਰੋ",
+    "more": "ਹੋਰ",
+    "showOnly": "ਸਿਰਫ਼ ਇਹ ਵੇਖਾਓ",
+    "hasFood": "ਭੋਜਨ ਵਾਲੇ",
     "allLocations": "ਸਾਰੀਆਂ ਥਾਵਾਂ",
     "hostScope": {
       "label": "ਇਵੈਂਟ ਕੌਣ ਕਰਵਾਉਂਦਾ ਹੈ",
@@ -270,6 +273,20 @@
     "descriptionPlaceholder": "ਲੋਕਾਂ ਨੂੰ ਦੱਸੋ ਕਿ ਤੁਹਾਡਾ ਇਵੈਂਟ ਕਿਸ ਬਾਰੇ ਹੈ...",
     "sourceUrl": "ਸਰੋਤ ਲਿੰਕ",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "ਇਹ ਇੱਕ ਲਿੰਕ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ, ਜਿਵੇਂ instagram.com/p/abc।",
+    "linkHttpsAdded": "ਅਸੀਂ ਤੁਹਾਡੇ ਲਈ https ਜੋੜ ਦਿੱਤਾ ਹੈ",
+    "priceUnreadable": "ਅਸੀਂ ਇਹ ਕੀਮਤ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦੇ। ਇਸਨੂੰ 12.50 ਜਾਂ ਮੁਫ਼ਤ ਵਾਂਗ ਲਿਖੋ।",
+    "poster": {
+      "uploading": "ਪੋਸਟਰ ਅੱਪਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
+      "reading": "ਪੋਸਟਰ ਪੜ੍ਹਿਆ ਜਾ ਰਿਹਾ ਹੈ",
+      "filled": "ਅਸੀਂ ਇਹ ਭਰ ਦਿੱਤੇ ਹਨ। ਇਹਨਾਂ ਨੂੰ ਜਾਂਚੋ, ਫਿਰ ਜਮ੍ਹਾਂ ਕਰੋ।",
+      "title": "ਸਿਰਲੇਖ",
+      "date": "ਮਿਤੀ",
+      "place": "ਥਾਂ",
+      "deadline": "ਅਰਜ਼ੀ ਦੀ ਆਖਰੀ ਮਿਤੀ",
+      "missing": "ਪੋਸਟਰ 'ਤੇ ਨਹੀਂ ਹੈ",
+      "unsure": "{{value}}। ਜਾਂਚੋ, ਸ਼ਾਇਦ ਪੋਸਟਰ 'ਤੇ ਨਾ ਲਿਖਿਆ ਹੋਵੇ।"
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "ਉਦਾਹਰਨ ਲਈ, ਪੀਜ਼ਾ, ਸਨੈਕਸ",
     "posterNamePlaceholder": "ਉਦਾਹਰਨ ਲਈ, ਮੁੱਖ ਕੈਂਪਸ ਪੋਸਟਰ #1",
@@ -363,7 +380,8 @@
   "search": {
     "placeholder": "ਸਮਾਗਮਾਂ ਦੀ ਖੋਜ ਕਰੋ",
     "clear": "ਇਵੈਂਟ ਖੋਜ ਨੂੰ ਸਾਫ਼ ਕਰੋ",
-    "ariaLabel": "ਸਮਾਗਮਾਂ ਦੀ ਸੂਚੀ"
+    "ariaLabel": "ਸਮਾਗਮਾਂ ਦੀ ਸੂਚੀ",
+    "suggestions": "ਮੇਲ ਖਾਂਦੇ ਸਮਾਗਮ ਅਤੇ ਸੰਸਥਾਵਾਂ"
   },
   "schools": {
     "school": "ਸਕੂਲ",

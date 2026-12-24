@@ -151,6 +151,12 @@ export function parseLocalDateValue(value: string): Date | undefined {
     : undefined;
 }
 
+/** "Fri, Jan 29" for a date-only value read off a poster; null when it is not a date. */
+export function formatPosterDay(value: string, locale: string): string | null {
+  const day = parseLocalDateValue(value);
+  return day ? dateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric" }).format(day) : null;
+}
+
 /**
  * Resolve the primary occurrence from an event's occurrences list.
  * Earliest active or future occurrence wins; only falls back after all sessions end.

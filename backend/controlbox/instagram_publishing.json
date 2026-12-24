@@ -31,6 +31,7 @@
   "curation_poster_pixels": 512,
   "curation_hours": [9, 11, 13, 15],
   "curation_minute": 0,
+  "post_drafts_automatically": false,
   "publish_hour": 9,
   "publish_minute": 35,
   "publish_parallel_posts": 6,

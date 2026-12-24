@@ -205,6 +205,9 @@
     "noClubs": "Aucune organisation disponible",
     "anyPrice": "Tous les prix",
     "clearSection": "Effacer {{section}}",
+    "more": "Plus",
+    "showOnly": "Afficher seulement",
+    "hasFood": "Avec nourriture",
     "allLocations": "Tous les lieux",
     "hostScope": {
       "label": "Qui organise les événements",
@@ -275,6 +278,20 @@
     "descriptionPlaceholder": "Dites aux gens de quoi parle votre événement...",
     "sourceUrl": "Lien source",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Il faut un lien, comme instagram.com/p/abc.",
+    "linkHttpsAdded": "Nous avons ajouté le https pour vous",
+    "priceUnreadable": "Nous ne pouvons pas lire ce prix. Écrivez-le comme 12,50, ou gratuit.",
+    "poster": {
+      "uploading": "Envoi de l'affiche",
+      "reading": "Lecture de l'affiche",
+      "filled": "Nous avons rempli ces champs. Vérifiez-les, puis envoyez.",
+      "title": "Titre",
+      "date": "Date",
+      "place": "Lieu",
+      "deadline": "Postuler avant le",
+      "missing": "Pas sur l'affiche",
+      "unsure": "{{value}}. Vérifiez, l'affiche ne le dit peut-être pas."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "par ex., Pizza, Collations",
     "posterNamePlaceholder": "par ex., Affiche du campus principal #1",
@@ -368,7 +385,8 @@
   "search": {
     "placeholder": "Rechercher des événements",
     "clear": "Effacer la recherche d'événements",
-    "ariaLabel": "Liste des événements"
+    "ariaLabel": "Liste des événements",
+    "suggestions": "Événements et organisations correspondants"
   },
   "schools": {
     "school": "École",

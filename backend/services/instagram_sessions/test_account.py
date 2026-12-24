@@ -167,6 +167,9 @@ _GALLERY_GAP_SECONDS = 1.1
 # Between two lines of the caption, as a person pausing.
 _CAPTION_PAUSE_SECONDS = (0.45, 1.8)
 _SCREEN_SECONDS = 30
+# The edit screen opens once every slide is loaded: 11 slides took over 30 s on a busy Mac
+# (2026-12-24, its Next button showed just after the wait ended).
+_EDITOR_SECONDS = 120
 # How long Instagram may take to upload the carousel after Share.
 _UPLOAD_SECONDS = 420
 _PROFILE_TAB = labels("profile_tab")
@@ -302,7 +305,7 @@ def _compose(device: EmulatorDevice, user: int, slides: int, caption: str) -> No
     if numbers != wanted:
         raise EmulatorError(f"The slides were selected out of order: {numbers}")
     device.tap_when(_NEXT, seconds=_SCREEN_SECONDS)
-    device.tap_when(_EDIT_NEXT, seconds=_SCREEN_SECONDS)
+    device.tap_when(_EDIT_NEXT, seconds=_EDITOR_SECONDS)
 
     def caption_or_sheet(nodes: list[Node]) -> Node | None:
         found = device.find(_CAPTION, nodes)

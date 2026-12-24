@@ -392,6 +392,11 @@
       "coverBody": "Texto do corpo da capa",
       "slideOf": "Slide {{index}} de {{count}}",
       "undoRemoveSlide": "Desfazer remoção do slide",
+      "pickTab": "Escolher eventos",
+      "slidesTab": "Slides",
+      "pickHelp": "Toque nos eventos que valem destaque. O número é a ordem do slide. No máximo {{count}}.",
+      "pickNone": "Nenhum evento novo aqui.",
+      "next": "Próxima universidade",
       "tabs": {
         "carousels": "Carrosséis",
         "songs": "Músicas"

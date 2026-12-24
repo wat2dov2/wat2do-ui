@@ -14,7 +14,8 @@
  *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out)
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
- * never opens again by itself, on any school's subdomain).
+ * never opens again by itself, on any school's subdomain), and whether this
+ * browser tries the ten fast-app changes out (Tony, 2026-12-24).
  */
 
 export const STORAGE_KEYS = {
@@ -28,6 +29,8 @@ export const STORAGE_KEYS = {
 
   // "1" once this browser dismissed the sign-up popup (a site-wide cookie).
   SIGNUP_PROMPT_DISMISSED: "wat2do_signup_dismissed",
+  // "1" while this browser tries the ten fast-app changes out (quickUi.store).
+  QUICK_UI: "wat2do_quick_ui",
   // What a signed-out visitor asked for (Save, Notify me...), until they sign in.
   PENDING_ACCOUNT_ACTION: "wat2do:pending-account-action",
   // Each list page's search and filters (and the events view) as the reader left them, one copy per school (keptFilters).

@@ -417,6 +417,9 @@ def _followers(day: date) -> dict[str, int]:
 
 
 def _ready_drafts(day: date) -> set[str]:
+    """Schools whose draft a sitting would post: none while drafts wait for a person."""
+    if not PUBLISHING.post_drafts_automatically:
+        return set()
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)

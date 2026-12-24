@@ -26,6 +26,7 @@ use clap::{Parser, Subcommand};
 use fs2::FileExt;
 use serde_json::{Value, json};
 use wat2do::api::routes::instagram_publishing::batches;
+use wat2do::controlbox::INSTAGRAM_PUBLISHING;
 use wat2do::instagram_publishing::meta::GRAPH_HOST;
 use wat2do::instagram_publishing::publishing::{Prepared, Publisher};
 use wat2do::instagram_publishing::selection::DraftSelection;
@@ -102,6 +103,17 @@ fn has(counts: &std::collections::BTreeMap<String, i64>, key: &str) -> bool {
     counts.get(key).is_some_and(|count| *count > 0)
 }
 
+/// Refuses to post a draft nobody published on the admin page while
+/// `post_drafts_automatically` is off (Tony, 2026-12-24: he looks through the
+/// events himself). The page's button runs `publish-batch`, which never asks.
+fn drafts_post_themselves() -> anyhow::Result<()> {
+    anyhow::ensure!(
+        INSTAGRAM_PUBLISHING.post_drafts_automatically,
+        "Drafts wait for a person: publish this one on the admin's Instagram page"
+    );
+    Ok(())
+}
+
 /// Curation and publishing take turns, so a publish run never misses a draft
 /// that is still being written.
 async fn carousel_lock() -> anyhow::Result<std::fs::File> {
@@ -173,6 +185,7 @@ async fn main() -> anyhow::Result<ExitCode> {
         }
         Command::PublishDraft { school } => {
             // Like publish-batch: what happened is printed; a nonzero exit means a crash.
+            drafts_post_themselves()?;
             let _lock = carousel_lock().await?;
             let storage = wat2do::storage::shared()?;
             let outcome = Publisher::new(&db, settings, storage)
@@ -185,6 +198,9 @@ async fn main() -> anyhow::Result<ExitCode> {
             // Taken only while listing: a draft still being written is waited
             // for, while each post's own claim keeps a sitting's or an admin's
             // post of the same draft from going up twice.
+            if !plan {
+                drafts_post_themselves()?;
+            }
             let lock = carousel_lock().await?;
             let ready = morning::ready_drafts(&db, Utc::now()).await?;
             drop(lock);
@@ -216,6 +232,7 @@ async fn main() -> anyhow::Result<ExitCode> {
         }
         Command::PrepareDraft { school } => {
             // Like publish-draft: what happened is printed; a nonzero exit means a crash.
+            drafts_post_themselves()?;
             let _lock = carousel_lock().await?;
             let storage = wat2do::storage::shared()?;
             let outcome = Publisher::new(&db, settings, storage)

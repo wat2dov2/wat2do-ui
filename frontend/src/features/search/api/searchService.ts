@@ -16,6 +16,7 @@ import {
   localDateTimeToUtc,
 } from "@/shared/utils/date";
 import { getEventCategory } from "@/shared/utils/event";
+import { foldText } from "@/shared/utils/string";
 import { buildingResolver, type CampusBuilding } from "@/shared/lib/campusBuildings";
 import { isInHostScope, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 
@@ -56,7 +57,7 @@ function normalizeSearchQuery(query: string): string {
  * spellings of one place ("ML 354", "ml354", "Café" and "Cafe") are one choice.
  */
 export function locationKey(location: string): string {
-  return location.normalize("NFKD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  return foldText(location).replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
 /** A building's value in the location filter; any other value is a place's own text. */

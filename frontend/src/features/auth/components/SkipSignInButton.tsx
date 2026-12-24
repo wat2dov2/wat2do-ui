@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { maySkipSignIn } from "@/features/auth/lib/skipSignIn";
+import { isPreviewAccount } from "@/features/auth/lib/previewAccount";
+import { setQuickUi } from "@/shared/store/quickUi.store";
 import { Button } from "@/shared/ui/button";
 
 interface SkipSignInButtonProps {
@@ -16,8 +17,10 @@ export function SkipSignInButton({ email, onSkip }: SkipSignInButtonProps) {
 
   useEffect(() => {
     let current = true;
-    void maySkipSignIn(email).then((allowed) => {
-      if (current) setAllowedEmail(allowed ? email : null);
+    void isPreviewAccount(email).then((allowed) => {
+      if (!current) return;
+      setAllowedEmail(allowed ? email : null);
+      if (allowed) setQuickUi(true);
     });
     return () => {
       current = false;

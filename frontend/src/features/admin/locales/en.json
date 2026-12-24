@@ -392,6 +392,11 @@
       "coverBody": "Cover body text",
       "slideOf": "Slide {{index}} of {{count}}",
       "undoRemoveSlide": "Undo remove slide",
+      "pickTab": "Pick events",
+      "slidesTab": "Slides",
+      "pickHelp": "Tap the events worth featuring. The number is the slide order. {{count}} at most.",
+      "pickNone": "No new events here.",
+      "next": "Next school",
       "tabs": {
         "carousels": "Carousels",
         "songs": "Songs"

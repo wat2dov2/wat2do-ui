@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { LoadingButton } from "@/shared/ui/loading-button";
+import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
 import { Label } from "@/shared/ui/label";
 import {
@@ -21,9 +22,11 @@ import { getApiErrorMessage } from "@/shared/services/apiClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { getSchoolColors } from "@/shared/lib/schoolBranding";
+import { cn } from "@/shared/lib/utils";
 import { InstagramMusicStatus } from "./InstagramMusicStatus";
 import { InstagramStoryStatus } from "./InstagramStoryStatus";
 import { InstagramEventEditor } from "./InstagramEventEditor";
+import { InstagramEventPicker } from "./InstagramEventPicker";
 import { fetchEventById, updateEventAPI } from "@/features/events/api/events.api";
 import type { ApiInstagramPositionPostResponse, ApiInstagramPublishBatchResponse } from "@/shared/generated";
 import type { Event, EventFormData } from "@/shared/types";
@@ -31,7 +34,9 @@ import {
   carouselEventIds,
   carouselSlideEvents,
   isBatchEditable,
+  pickableEvents,
   publishedCarouselAssets,
+  togglePick,
 } from "@/features/admin/lib/instagramCarousel";
 import { CarouselSlidePreview } from "@/features/admin/components/instagram/CarouselSlidePreview";
 import { defaultCoverBody } from "@/features/admin/lib/instagramSlides";
@@ -51,6 +56,8 @@ interface InstagramCarouselDrawerProps {
     eventIds: number[];
   }) => Promise<Batch>;
   onPublish: (version: number) => Promise<void>;
+  /** Opens the day's next school still to be decided, when there is one. */
+  onNext?: () => void;
 }
 
 /** The cover is slide 0; event slides follow in carousel order. */
@@ -66,6 +73,7 @@ export function InstagramCarouselDrawer({
   onClose,
   onSaveDraft,
   onPublish,
+  onNext,
 }: InstagramCarouselDrawerProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -82,6 +90,11 @@ export function InstagramCarouselDrawer({
   const [isSavingSlide, setIsSavingSlide] = useState(false);
 
   const editable = isBatchEditable(batch);
+  // A draft opens on the school's new events to pick from; a posted run has only its slides.
+  const [view, setView] = useState<"pick" | "slides">(editable ? "pick" : "slides");
+  const picking = editable && view === "pick";
+  // Listed as they were when it opened, so nothing moves under a finger as events are picked.
+  const [newEvents] = useState(() => pickableEvents(batch));
   const savedIntro = batch.caption_intro.trim();
   const generatedCaption = savedIntro && caption.startsWith(`${savedIntro}\n\n`)
     ? caption.slice(savedIntro.length + 2)
@@ -135,6 +148,11 @@ export function InstagramCarouselDrawer({
     saveRef: MutableRefObject<(() => Promise<boolean>) | null>;
   }>>([]);
   const [liveSlides, setLiveSlides] = useState<Record<number, Event>>({});
+  // The new events, then the ones added by ID.
+  const events = useMemo(() => {
+    const listed = new Set(newEvents.map((event) => event.id));
+    return [...newEvents, ...Object.values(liveSlides).filter((event) => !listed.has(event.id))];
+  }, [newEvents, liveSlides]);
   const openEditor = useCallback((eventId: number | null) => {
     if (eventId == null) return;
     setEditors((current) => current.some((editor) => editor.eventId === eventId)
@@ -197,6 +215,13 @@ export function InstagramCarouselDrawer({
       });
     });
   }, [handleAddEventId, t]);
+
+  /** A tap on an event puts it on the carousel, or takes it off again. */
+  const handleTogglePick = useCallback((event: Event) => {
+    if (!liveSlides[event.id] && !slideEvents[event.id]) handlePreviewEventChange(event.id, event);
+    setEventIds((current) => togglePick(current, event.id));
+    setSlideIndex(COVER_INDEX);
+  }, [liveSlides, slideEvents, handlePreviewEventChange]);
 
   /** Removing a slide only changes this unsaved carousel. */
   const handleRemoveSlide = useCallback((removedEventId: number) => {
@@ -263,7 +288,12 @@ export function InstagramCarouselDrawer({
       });
   }, [handleSaveDraft, onPublish, t]);
 
-  const canSave = editable && !busy && eventIds.length > 0 && caption.trim().length > 0;
+  const canSave = editable && !busy && eventIds.length > 0;
+  // The closing slide lists every new event without a slide of its own.
+  const outroEvents = useMemo(
+    () => editable ? events.filter((event) => !eventIds.includes(event.id)) : batch.other_events ?? EMPTY_EVENTS,
+    [editable, events, eventIds, batch.other_events],
+  );
 
   const startAddingEvent = () => {
     if (!busy) setAddingEvent(true);
@@ -292,9 +322,23 @@ export function InstagramCarouselDrawer({
             <DrawerTitle>{batch.school}</DrawerTitle>
             <DrawerDescription>{t(`admin.instagramPublishing.kind.${batch.batch_kind}`)} · {batch.local_date}</DrawerDescription>
           </Stack>
+          {editable && (
+            <Tabs value={view} onValueChange={(next) => setView(next === "slides" ? "slides" : "pick")}>
+              <TabsList>
+                <TabsTrigger value="pick">{t("admin.instagramPublishing.pickTab")}</TabsTrigger>
+                <TabsTrigger value="slides">{t("admin.instagramPublishing.slidesTab")}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
         </DrawerHeader>
 
-        <DrawerBody scroll="columns">
+        {picking && (
+          <DrawerBody>
+            <InstagramEventPicker events={events} pickedIds={eventIds} disabled={busy} onToggle={handleTogglePick} />
+          </DrawerBody>
+        )}
+        {/* Kept mounted while picking: its event forms hold unsaved edits. */}
+        <DrawerBody scroll="columns" className={cn(picking && "hidden")}>
           <FormGrid columns="split">
             <FormGrid columns="gallery">
               {previewEventIds.map((eventId, index) => (
@@ -327,7 +371,7 @@ export function InstagramCarouselDrawer({
                   event={null}
                   coverColors={coverColors}
                   cover={cover}
-                  outroEvents={batch.other_events ?? EMPTY_EVENTS}
+                  outroEvents={outroEvents}
                 />
               )}
               {/* The very last slide lists the clubs recruiting in the same window; with none there is no slide. */}
@@ -452,17 +496,20 @@ export function InstagramCarouselDrawer({
 
         <DrawerFooter>
           <Stack direction="horizontal" justify="end" gap={2} wrap>
-            {editable && <Button variant="outline" disabled={busy || removedSlides.length === 0} onClick={undoRemoveSlide}>
+            {!picking && editable && <Button variant="outline" disabled={busy || removedSlides.length === 0} onClick={undoRemoveSlide}>
               {t("admin.instagramPublishing.undoRemoveSlide")}
             </Button>}
-            <Button
+            {!picking && <Button
               type="button"
               disabled={!editable || busy}
               onClick={() => void startAddingEvent()}
             >
               <Plus className="size-4" />
               {t("admin.instagramPublishing.addEventId")}
-            </Button>
+            </Button>}
+            {onNext && <Button variant="outline" disabled={busy} onClick={onNext}>
+              {t("admin.instagramPublishing.next")}
+            </Button>}
             <LoadingButton
               variant="outline"
               isLoading={isSaving || isSavingSlide}

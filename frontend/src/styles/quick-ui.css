@@ -1,0 +1,333 @@
+/*
+ * Design polish that only a browser with the quick UI on sees: every rule sits
+ * under `:root[data-quick-ui]`, an attribute QuickUiPreview sets once the page
+ * has hydrated, so everyone else's page stays as it was.
+ *
+ * These rules are in no layer, so they win over Tailwind's utilities. The base
+ * layer turns every box-shadow off with !important (index.css), so the few
+ * shadows here are set in that layer.
+ */
+
+/* ---- One hue for the shades: shadows in the text's own neutral, not a blue one ---- */
+:root[data-quick-ui]:not(.dark) {
+  --app-shadow-xs: 0 1px 2px 0 rgb(23 23 23 / 0.06);
+  --app-shadow-sm: 0 1px 3px 0 rgb(23 23 23 / 0.08);
+  --app-shadow-md: 0 4px 16px -2px rgb(23 23 23 / 0.12);
+  --app-shadow-lg: 0 8px 32px -4px rgb(23 23 23 / 0.16);
+  --app-shadow-xl: 0 16px 48px -8px rgb(23 23 23 / 0.2);
+  --app-shadow-floating:
+    0 1px 3px 0 rgb(23 23 23 / 0.08),
+    0 8px 32px -4px rgb(23 23 23 / 0.16);
+  --app-shadow-control:
+    0 1px 2px 0 rgb(23 23 23 / 0.06),
+    0 4px 12px -4px rgb(23 23 23 / 0.12);
+}
+
+/* ---- In the dark, what is in front is lighter ----
+   One token per layer, 0.045 of lightness apart: the page (--background 0.170),
+   a card (--surface), a pop-up (--surface-elevated) and a control on a pop-up
+   (--secondary, inside one). Inside a pop-up every surface token is its layer,
+   so whatever shade a drawer or a toast asked for, it gets the pop-up's. */
+:root[data-quick-ui].dark {
+  --surface: oklch(0.215 0 0);
+  --surface-elevated: oklch(0.26 0 0);
+}
+:root[data-quick-ui].dark
+  :is(
+    [data-slot="drawer-content"],
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="floating-bar"],
+    [data-slot="mosaic-event-card"],
+    [data-sonner-toaster],
+    .campus-place-card,
+    .event-map-sheet
+  ) {
+  --layer: oklch(0.26 0 0);
+  --secondary: oklch(0.305 0 0);
+  --muted: oklch(0.345 0 0);
+  --muted-foreground: oklch(0.74 0 0);
+  --border: oklch(0.345 0 0);
+  --control-thumb: oklch(0.385 0 0);
+}
+/* A card in a drawer or dialog, and a menu opened from a drawer, are in front of it: one step more. */
+:root[data-quick-ui].dark
+  :is([data-slot="drawer-content"], [data-slot="dialog-content"].bg-surface-elevated)
+  :is(
+    [data-slot="card"],
+    [data-slot="item-group"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="floating-bar"]
+  ) {
+  --layer: oklch(0.305 0 0);
+  --secondary: oklch(0.35 0 0);
+  --muted: oklch(0.385 0 0);
+  --muted-foreground: oklch(0.77 0 0);
+  --border: oklch(0.39 0 0);
+  --control-thumb: oklch(0.43 0 0);
+}
+/* The tokens made from a layer's own, worked out again where the layer changes. */
+:root[data-quick-ui].dark
+  :is(
+    [data-slot="drawer-content"],
+    [data-slot="dialog-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"],
+    [data-slot="floating-bar"],
+    [data-slot="mosaic-event-card"],
+    [data-sonner-toaster],
+    .campus-place-card,
+    .event-map-sheet,
+    [data-slot="drawer-content"] [data-slot="card"],
+    [data-slot="drawer-content"] [data-slot="item-group"],
+    [data-slot="dialog-content"].bg-surface-elevated [data-slot="card"],
+    [data-slot="dialog-content"].bg-surface-elevated [data-slot="item-group"]
+  ) {
+  --background: var(--layer);
+  --surface: var(--layer);
+  --surface-elevated: var(--layer);
+  --surface-hover: oklch(from var(--layer) calc(l + 0.03) c h);
+  --surface-active: oklch(from var(--layer) calc(l + 0.05) c h);
+  --secondary-hover: oklch(from var(--secondary) calc(l + 0.04) c h);
+  --secondary-active: oklch(from var(--secondary) calc(l + 0.06) c h);
+  --muted-hover: oklch(from var(--muted) calc(l + 0.04) c h);
+  --muted-active: oklch(from var(--muted) calc(l + 0.06) c h);
+  --border-hover: oklch(from var(--border) calc(l + 0.06) c h);
+  --input: var(--secondary);
+  --control-track: var(--secondary);
+  --ring: oklch(0.62 0 0);
+  --scrollbar-thumb: oklch(0.48 0 0);
+  --scrollbar-track: var(--layer);
+}
+/* Sonner paints its toasts black from its own variables, which its stylesheet sets past Tailwind's classes. */
+:root[data-quick-ui].dark [data-sonner-toaster] {
+  --normal-bg: var(--layer);
+  --normal-bg-hover: var(--surface-hover);
+  --normal-border: var(--border);
+  --normal-border-hover: var(--border-hover);
+  --normal-text: var(--foreground);
+}
+/* Red words keep 4.5:1 on the lighter layers; red buttons keep their red. */
+:root[data-quick-ui].dark :is(.text-destructive, [data-slot="dropdown-menu-item"][data-variant="destructive"]) {
+  color: oklch(from var(--destructive) 0.72 0.17 h);
+}
+
+/* ---- Fewer left edges ---- */
+/* The logo picture starts where the page's content does; its box centred it 3px in. */
+:root[data-quick-ui] :is([data-slot="top-nav"], [data-slot="drawer-body"]:has(> nav)) a[data-slot="link"]:has(> img) {
+  justify-content: flex-start;
+}
+/* The side menu's icons line up with its logo, button and rules (1px border + 12px
+   padding), and the open page's highlight sticks out past them instead. */
+:root[data-quick-ui] [data-slot="drawer-body"] > nav > [data-slot] {
+  width: calc(100% + 26px);
+  margin-inline: -13px;
+}
+/* A picture's own 2px border no longer sets it in from the text under it. */
+:root[data-quick-ui] :is([data-club-card], [data-slot="club-header-title"], [data-slot="event-attendees"]) [data-slot="avatar-stack"] {
+  margin-inline-start: -2px;
+}
+:root[data-quick-ui] [data-slot="command-input-wrapper"] {
+  padding-inline: 1rem;
+}
+
+/* ---- Motion by transform and opacity only ---- */
+:root[data-quick-ui] [data-slot="button"] {
+  transition-property: color, background-color, border-color, opacity, transform, translate, scale, rotate, filter;
+}
+/* A live event's pulse is a ring that grows and fades, in the badge's own red;
+   the shadow it replaces was repainted on every frame. */
+:root[data-quick-ui] .animate-pulse-live {
+  animation: none;
+  box-shadow: none;
+}
+:root[data-quick-ui] .animate-pulse-live:not(.event-map-poster) {
+  position: relative;
+}
+:root[data-quick-ui] .animate-pulse-live::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--destructive);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+/* About 5px past each side: a badge is near 41 by 20px, a map poster 64px square. */
+:root[data-quick-ui] .animate-pulse-live {
+  --live-ring-scale: 1.24 1.5;
+}
+:root[data-quick-ui] .event-map-poster.animate-pulse-live {
+  --live-ring-scale: 1.16;
+}
+@keyframes quick-ui-live-ring {
+  0% {
+    opacity: 0.89;
+    scale: 1;
+  }
+  35%,
+  100% {
+    opacity: 0;
+    scale: var(--live-ring-scale);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-quick-ui] .animate-pulse-live::after {
+    animation: quick-ui-live-ring 4s ease-in-out infinite;
+  }
+  :root[data-quick-ui] .event-map-poster-stack > .event-map-poster[data-live="true"] {
+    animation: event-map-fan-enter 280ms ease-out;
+  }
+}
+
+/* ---- Eased gradients: several stops along a curve, so no edge shows where a fade starts or ends ---- */
+/* The scrim under a featured poster's copy: solid to 48%, then a smoothstep. */
+:root[data-quick-ui] [data-slot="featured-event-card"] > div[aria-hidden="true"] {
+  background-image: linear-gradient(
+    to top in oklab,
+    var(--media-scrim) 48%,
+    color-mix(in oklab, var(--media-scrim) 95%, transparent) 55%,
+    color-mix(in oklab, var(--media-scrim) 86%, transparent) 60%,
+    color-mix(in oklab, var(--media-scrim) 75%, transparent) 65%,
+    color-mix(in oklab, var(--media-scrim) 61%, transparent) 70%,
+    color-mix(in oklab, var(--media-scrim) 47%, transparent) 75%,
+    color-mix(in oklab, var(--media-scrim) 33%, transparent) 80%,
+    color-mix(in oklab, var(--media-scrim) 20%, transparent) 85%,
+    color-mix(in oklab, var(--media-scrim) 10%, transparent) 90%,
+    color-mix(in oklab, var(--media-scrim) 3%, transparent) 95%,
+    transparent 100%
+  );
+}
+/* The footer's mosaic rises out of the page: never thinner than the old fade, so its links read as well. */
+:root[data-quick-ui] [data-slot="site-footer"] div[aria-hidden="true"].bg-linear-to-b {
+  background-image: linear-gradient(
+    to bottom in oklab,
+    var(--surface) 0%,
+    color-mix(in oklab, var(--surface) 97.5%, transparent) 12.5%,
+    color-mix(in oklab, var(--surface) 92.4%, transparent) 25%,
+    color-mix(in oklab, var(--surface) 85.4%, transparent) 37.5%,
+    color-mix(in oklab, var(--surface) 76.9%, transparent) 50%,
+    color-mix(in oklab, var(--surface) 67%, transparent) 62.5%,
+    color-mix(in oklab, var(--surface) 55.8%, transparent) 75%,
+    color-mix(in oklab, var(--surface) 43.5%, transparent) 87.5%,
+    color-mix(in oklab, var(--surface) 30%, transparent) 100%
+  );
+}
+/* Text scrolling under a dialog's header or footer. */
+:root[data-quick-ui] [data-slot="dialog-body"] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(0 0 0 / 0.16) 4px,
+    rgb(0 0 0 / 0.5) 8px,
+    rgb(0 0 0 / 0.84) 12px,
+    #000 16px,
+    #000 calc(100% - 16px),
+    rgb(0 0 0 / 0.84) calc(100% - 12px),
+    rgb(0 0 0 / 0.5) calc(100% - 8px),
+    rgb(0 0 0 / 0.16) calc(100% - 4px),
+    transparent
+  );
+}
+
+/* ---- The system's shades instead of one-off colours ---- */
+:root[data-quick-ui] [data-slot="dialog-content"] .bg-zinc-600 {
+  background-color: var(--muted-foreground);
+  color: var(--surface);
+}
+
+/* ---- The keyboard's focus ring ----
+   Every `ring-*` class is a box-shadow, which the base layer turns off, so
+   focus showed as a hairline or not at all. An outline is not a shadow. */
+:root[data-quick-ui]
+  :is(a, button, summary, select, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* Fields already have a border, so the ring lies over it. */
+:root[data-quick-ui] :is([data-slot="input"], [data-slot="textarea"]):focus-visible,
+:root[data-quick-ui] [data-skeleton-key="search"]:has([data-search-input]:focus-visible),
+:root[data-quick-ui] [data-slot="input-otp-slot"][data-active="true"],
+:root[data-quick-ui] label:has(> div > input[type="radio"].sr-only:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+/* Inside, where the box around it would cut the ring off. */
+:root[data-quick-ui]
+  :is([data-slot="tabs-list"], [data-scroll-fade], [data-skeleton-key="search"], [data-slot="drawer-body"] > nav)
+  :is(a, button):focus-visible,
+:root[data-quick-ui] .campus-world-canvas:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+/* A row whose link covers it shows the ring around the row, as a featured card does around the card. */
+:root[data-quick-ui] [data-slot="item"]:has([data-slot="item-link"]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+:root[data-quick-ui] [data-slot="featured-event-card"]:has(> [data-card-surface]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+:root[data-quick-ui] :is([data-slot="item-link"], [data-card-surface]):focus-visible {
+  outline: none;
+}
+/* Room at a carousel's ends for its first card's ring; the cards stay where they are. */
+:root[data-quick-ui] [data-slot="card-carousel"] {
+  margin-inline: -4px;
+  padding-inline: 4px;
+  scroll-padding-inline: 4px;
+}
+/* The landing page's buttons are drawn from posters of every colour, so their ring is the text's. */
+:root[data-quick-ui] a.absolute.rounded-xs:focus-visible {
+  outline-color: var(--foreground);
+}
+
+/* ---- Nothing widens the page ----
+   Text straight inside a flex or grid box keeps its longest word's width, so a
+   long link pushed past the edge of a phone. */
+:root[data-quick-ui]
+  :is([data-slot="item-title"], [data-slot="card-title"], [data-slot="card-description"], [data-slot="alert-description"]),
+:root[data-quick-ui] [data-skeleton-key="event-facts"] p {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Full screens measured with the browser's bars showing ---- */
+:root[data-quick-ui] main:is(.min-h-screen, .min-h-dvh),
+:root[data-quick-ui] main.min-h-screen > .min-h-screen {
+  min-height: 100svh;
+}
+:root[data-quick-ui] [data-slot="event-view-surface"][data-view="calendar"] {
+  height: min(75svh, 44rem);
+}
+
+/* ---- Quote marks hang outside the text's left edge (Satoshi's “ is 0.44em wide) ---- */
+:root[data-quick-ui] .font-italic-satoshi {
+  display: block;
+  text-indent: -0.44em;
+}
+
+/* ---- Shadows tinted by the ground they fall on: the 3D school map's pink land, or its night blue ---- */
+@layer base {
+  :root[data-quick-ui] .campus-world-pin[data-slot="button"][data-selected="true"] {
+    box-shadow: 0 0 0 2px var(--campus-label-halo), 0 4px 8px -2px rgb(20 19 74 / 0.45) !important;
+  }
+  :root[data-quick-ui] .campus-place-card {
+    box-shadow: 0 1px 3px 0 rgb(156 111 147 / 0.3), 0 8px 32px -4px rgb(156 111 147 / 0.55) !important;
+  }
+  :root[data-quick-ui].dark .campus-place-card {
+    box-shadow: 0 1px 3px 0 rgb(7 6 42 / 0.4), 0 8px 32px -4px rgb(7 6 42 / 0.7) !important;
+  }
+  /* The second tone of the outline around a square picked in the mosaic. */
+  :root[data-quick-ui] [data-slot="mosaic-held-square"] {
+    box-shadow: 0 0 0 2px var(--background) !important;
+  }
+}

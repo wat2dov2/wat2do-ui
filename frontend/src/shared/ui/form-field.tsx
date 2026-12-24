@@ -14,6 +14,7 @@ import {
   Field,
   FieldLabel,
   FieldError,
+  FieldNote,
 } from "@/shared/ui/field";
 import { cn } from "@/shared/lib/utils";
 
@@ -31,8 +32,8 @@ interface BaseFormFieldProps {
 interface FormInputProps extends BaseFormFieldProps {
   disabled?: boolean;
   type?: "text" | "email" | "number" | "time" | "tel" | "url";
-  /** Digits only, as typed; unlike type "number", clearing it leaves it empty. */
-  format?: "integer";
+  /** "integer" is digits only, as typed; unlike type "number", clearing it leaves it empty. */
+  format?: ComponentProps<typeof Input>["format"];
   inputMode?: ComponentProps<"input">["inputMode"];
   value: string | number;
   onChange: (value: string | number) => void;
@@ -43,6 +44,8 @@ interface FormInputProps extends BaseFormFieldProps {
   inputClassName?: string;
   /** A dropdown of matches for what is typed, picked with a click or the keyboard. */
   suggestions?: InputSuggestions;
+  /** What the form did with the typed value, said under the box; empty while there is nothing to say. */
+  note?: string;
 }
 
 interface FormSelectProps extends BaseFormFieldProps {
@@ -87,10 +90,13 @@ export function FormInput({
   className,
   inputClassName,
   suggestions,
+  note,
 }: FormInputProps) {
   const hasError = touched && error;
   const instanceId = useId();
   const id = `field-${name}-${instanceId}`;
+  // A field that explains what it read ties its line under the box to the box.
+  const messageId = note === undefined ? undefined : `${id}-message`;
 
   const inputProps = {
     id,
@@ -113,6 +119,7 @@ export function FormInput({
     step,
     min,
     "aria-invalid": hasError ? true : undefined,
+    "aria-describedby": hasError || note ? messageId : undefined,
     className: cn(
       "w-full",
       prefix && "pl-7",
@@ -144,7 +151,10 @@ export function FormInput({
         inputElement
       )}
       {hasError && (
-        <FieldError className="text-xs">{error}</FieldError>
+        <FieldError id={messageId} className="text-xs">{error}</FieldError>
+      )}
+      {note === undefined ? null : (
+        <FieldNote id={messageId}>{hasError ? "" : note}</FieldNote>
       )}
     </Field>
   );

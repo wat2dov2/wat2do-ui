@@ -392,6 +392,11 @@
       "coverBody": "Văn bản nội dung bìa",
       "slideOf": "Slide {{index}} của {{count}}",
       "undoRemoveSlide": "Hoàn tác xóa trang chiếu",
+      "pickTab": "Chọn sự kiện",
+      "slidesTab": "Trang chiếu",
+      "pickHelp": "Chạm vào sự kiện đáng giới thiệu. Con số là thứ tự trang. Tối đa {{count}}.",
+      "pickNone": "Không có sự kiện mới ở đây.",
+      "next": "Trường tiếp theo",
       "tabs": {
         "carousels": "Băng chuyền",
         "songs": "Bài hát"

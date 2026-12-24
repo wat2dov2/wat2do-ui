@@ -16,6 +16,8 @@ import {
   mapEventInputToFormData,
   withLocation,
 } from "@/features/events/hooks/useEventForm.utils";
+import { typedFieldsRead, withCompletedSourceLink } from "@/features/events/lib/typedFields";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { getCurrentSchool } from "@/shared/constants/schools";
 
@@ -35,6 +37,7 @@ interface UseEventFormOptions {
 
 export function useEventForm(options: UseEventFormOptions) {
   const { getSchoolTimezone } = useSchoolDirectory();
+  const quickUi = useQuickUi();
   const { initialData, isEditMode = false, isOpen, fixedClub } = options;
   const fixedClubId = fixedClub?.clubId ?? null;
   const fixedClubSchool = fixedClub?.club?.school;
@@ -199,8 +202,9 @@ export function useEventForm(options: UseEventFormOptions) {
     () =>
       isEventFormValid(form.formData, errors, rules) &&
       Object.keys(eventTicketsErrors(form.formData)).length === 0 &&
+      (!quickUi || typedFieldsRead(form.formData, initialData)) &&
       (isEditMode || Boolean(imagePreview)),
-    [form.formData, errors, imagePreview, isEditMode, rules],
+    [form.formData, errors, imagePreview, initialData, isEditMode, quickUi, rules],
   );
 
   /** Fills the form from a read flyer. A club owner's own club stays, whichever club the flyer names. */
@@ -231,6 +235,14 @@ export function useEventForm(options: UseEventFormOptions) {
     resetFood();
     resetImage(initialData?.source_image_url ?? "");
   }, [resetForm, resetFood, resetImage, initialData?.source_image_url]);
+
+  /** What a save sends. A submit can come before the link box was left, so its link is completed here too, in its box as well. */
+  const takeFormData = useCallback(() => {
+    if (!quickUi) return form.formData;
+    const taken = withCompletedSourceLink(form.formData, initialData);
+    if (taken !== form.formData) setFormData(taken);
+    return taken;
+  }, [quickUi, form.formData, initialData, setFormData]);
 
   const markAllFieldsTouched = useCallback(() => {
     // useForm does not expose setTouched; touch each required field via handleBlur.
@@ -270,6 +282,7 @@ export function useEventForm(options: UseEventFormOptions) {
     onImageUpload,
     onRemoveImage,
 
+    takeFormData,
     markAllFieldsTouched,
   };
 }

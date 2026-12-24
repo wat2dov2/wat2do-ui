@@ -392,6 +392,11 @@
       "coverBody": "Testo del corpo copertina",
       "slideOf": "Diapositiva {{index}} di {{count}}",
       "undoRemoveSlide": "Annulla rimozione diapositiva",
+      "pickTab": "Scegli eventi",
+      "slidesTab": "Diapositive",
+      "pickHelp": "Tocca gli eventi da mettere in evidenza. Il numero è l'ordine delle diapositive. Al massimo {{count}}.",
+      "pickNone": "Nessun nuovo evento qui.",
+      "next": "Prossima università",
       "tabs": {
         "carousels": "Caroselli",
         "songs": "Brani"

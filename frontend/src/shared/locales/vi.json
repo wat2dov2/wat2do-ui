@@ -199,6 +199,9 @@
     "noClubs": "Không có tổ chức nào khả dụng",
     "anyPrice": "Mọi mức giá",
     "clearSection": "Xóa {{section}}",
+    "more": "Thêm",
+    "showOnly": "Chỉ hiện",
+    "hasFood": "Có đồ ăn",
     "allLocations": "Tất cả địa điểm",
     "hostScope": {
       "label": "Ai tổ chức sự kiện",
@@ -265,6 +268,20 @@
     "descriptionPlaceholder": "Cho mọi người biết về sự kiện của bạn...",
     "sourceUrl": "Liên kết nguồn",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Đây phải là một liên kết, ví dụ instagram.com/p/abc.",
+    "linkHttpsAdded": "Chúng tôi đã thêm https cho bạn",
+    "priceUnreadable": "Chúng tôi không đọc được giá này. Hãy viết như 12.50 hoặc miễn phí.",
+    "poster": {
+      "uploading": "Đang tải poster lên",
+      "reading": "Đang đọc poster",
+      "filled": "Chúng tôi đã điền các mục này. Hãy kiểm tra rồi gửi.",
+      "title": "Tiêu đề",
+      "date": "Ngày",
+      "place": "Địa điểm",
+      "deadline": "Hạn nộp đơn",
+      "missing": "Không có trên poster",
+      "unsure": "{{value}}. Hãy kiểm tra, có thể poster không ghi."
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "ví dụ, Pizza, Đồ ăn nhẹ",
     "posterNamePlaceholder": "ví dụ, Poster Chính tại Cơ sở #1",
@@ -358,7 +375,8 @@
   "search": {
     "placeholder": "Tìm kiếm sự kiện",
     "clear": "Xóa tìm kiếm sự kiện",
-    "ariaLabel": "Danh sách sự kiện"
+    "ariaLabel": "Danh sách sự kiện",
+    "suggestions": "Sự kiện và tổ chức phù hợp"
   },
   "schools": {
     "school": "Trường học",

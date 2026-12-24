@@ -1,7 +1,8 @@
 //! The carousel LaunchAgents: `curate` at each of the control box's
 //! `curation_hours`, and the morning post (`publish-all`, `morning.rs`) at
 //! `publish_hour`:`publish_minute`, which puts every school's ready draft up
-//! at once for the sittings to finish.
+//! at once for the sittings to finish. With `post_drafts_automatically` off the
+//! morning post is not installed, and an installed one is removed.
 //!
 //! It runs `cargo run --release` against the checkout this binary was built
 //! from, as the ingestion agents do, so a moved runtime checkout runs its own
@@ -16,7 +17,7 @@ use crate::controlbox::INSTAGRAM_PUBLISHING;
 use crate::host::RealHost;
 use crate::launch_agents::{
     Launchctl, Plist, agent_path, claude_code_path, home, install_launch_agent,
-    repository_directory,
+    remove_launch_agent, repository_directory,
 };
 
 pub const CURATE_LABEL: &str = "io.wat2do.instagram.curate";
@@ -107,11 +108,22 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
     ]))
 }
 
-/// Install each job's LaunchAgent, replacing the loaded one.
+/// Whether the job runs at all: the morning post only while drafts post themselves.
+fn wanted(job: &Job, post_drafts_automatically: bool) -> bool {
+    job.label != PUBLISH_LABEL || post_drafts_automatically
+}
+
+/// Install each job's LaunchAgent, replacing the loaded one, or remove the
+/// morning post's while drafts wait for a person.
 pub fn install_schedule(launchctl: &Launchctl) -> Result<()> {
     for job in jobs() {
         // An interrupt between agents leaves the next one as it was.
         launchctl.check_interrupted()?;
+        if !wanted(&job, INSTAGRAM_PUBLISHING.post_drafts_automatically) {
+            remove_launch_agent(&agent_path(job.label), job.label, launchctl)?;
+            println!("Not installed: {} (drafts wait for a person)", job.label);
+            continue;
+        }
         install_launch_agent(
             &agent_path(job.label),
             job.label,
@@ -201,5 +213,14 @@ mod tests {
             panic!("no arguments");
         };
         assert_eq!(arguments.last(), Some(&Plist::from("publish-all")));
+    }
+
+    #[test]
+    fn the_morning_post_is_installed_only_while_drafts_post_themselves() {
+        let [curate, publish] = jobs();
+        assert!(wanted(&curate, false));
+        assert!(wanted(&curate, true));
+        assert!(!wanted(&publish, false));
+        assert!(wanted(&publish, true));
     }
 }

@@ -51,8 +51,36 @@ export function carouselSlideEvents(batch: Batch): Record<number, Event> {
   );
 }
 
-export function isBatchEditable(batch: Batch): boolean {
-  return batch.status === "ready_for_review" || batch.status === "failed";
+/** A draft an admin may still change; an empty one becomes ready once events are picked for it. */
+export function isBatchEditable(batch: Pick<Batch, "status">): boolean {
+  return batch.status === "ready_for_review" || batch.status === "failed" || batch.status === "empty";
+}
+
+/**
+ * Every event the carousel can hold: the draft's own slides first, then the
+ * school's other new events, soonest first.
+ */
+export function pickableEvents(batch: Batch): Event[] {
+  const slides = carouselSlideEvents(batch);
+  const picked = carouselEventIds(batch).flatMap((id) => slides[id] ? [slides[id]] : []);
+  return [...picked, ...(batch.other_events ?? []).filter((event) => !(event.id in slides))];
+}
+
+/** `eventIds` with `eventId` taken off, or added last while there is room for it. */
+export function togglePick(eventIds: number[], eventId: number): number[] {
+  if (eventIds.includes(eventId)) return eventIds.filter((id) => id !== eventId);
+  return eventIds.length < instagramPublishing.maximum_event_slides ? [...eventIds, eventId] : eventIds;
+}
+
+/** The next draft of the same day still to be decided, in the list's order; back to its start after the last. */
+export function nextUndecided<Row extends Pick<Batch, "id" | "status" | "local_date">>(
+  rows: Row[],
+  current: Pick<Batch, "id" | "local_date">,
+): Row | undefined {
+  const at = rows.findIndex((row) => row.id === current.id);
+  return [...rows.slice(at + 1), ...rows.slice(0, Math.max(at, 0))].find(
+    (row) => row.local_date === current.local_date && isBatchEditable(row),
+  );
 }
 
 /**

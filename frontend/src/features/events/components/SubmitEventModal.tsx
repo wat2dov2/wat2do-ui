@@ -15,7 +15,8 @@ import {
 } from "@/shared/ui/drawer";
 import { ImageParseStep } from "@/shared/components/ImageParseStep";
 import { useImageParse } from "@/shared/hooks/useImageParse";
-import { parseEventImage } from "@/shared/services/uploadService";
+import { parseEventImage, type UploadProgress } from "@/shared/services/uploadService";
+import { eventPosterDetails } from "@/shared/utils/posterDetails";
 import { getCurrentSchool } from "@/shared/constants/schools";
 import { useEventForm } from "@/features/events/hooks/useEventForm";
 import {
@@ -94,7 +95,7 @@ export function SubmitEventFlow({
   saveRef,
   showSubmit = true,
 }: SubmitEventFlowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isDarkMode } = useDarkMode();
   const [submitResult, setSubmitResult] = useState<{
     createdEventId: number | null;
@@ -130,10 +131,13 @@ export function SubmitEventFlow({
 
   const { applyParsedEvent } = eventForm;
   const parseFlyer = useCallback(
-    async (file: File) => {
-      applyParsedEvent(await parseEventImage(file, getCurrentSchool()));
+    async (file: File, onProgress?: UploadProgress) => {
+      const askedAt = Date.now();
+      const parsed = await parseEventImage(file, getCurrentSchool(), onProgress);
+      applyParsedEvent(parsed);
+      if (onProgress) return eventPosterDetails(parsed, { askedAt, answeredAt: Date.now() }, i18n.language);
     },
-    [applyParsedEvent],
+    [applyParsedEvent, i18n.language],
   );
 
   const imageParse = useImageParse({
@@ -147,6 +151,7 @@ export function SubmitEventFlow({
     setSubmitResult({ createdEventId: eventId });
   }, []);
 
+  const { imageFile, isValid, markAllFieldsTouched, takeFormData } = eventForm;
   const { isSubmitting, handleSubmit: submitEvent } = useSubmitEvent({
     isEditMode,
     editEventId,
@@ -158,20 +163,8 @@ export function SubmitEventFlow({
   });
 
   const handleSubmit = useCallback(
-    () =>
-      submitEvent(
-        eventForm.formData,
-        eventForm.imageFile,
-        eventForm.markAllFieldsTouched,
-        eventForm.isValid,
-      ),
-    [
-      eventForm.formData,
-      eventForm.imageFile,
-      eventForm.markAllFieldsTouched,
-      eventForm.isValid,
-      submitEvent,
-    ],
+    () => submitEvent(takeFormData(), imageFile, markAllFieldsTouched, isValid),
+    [imageFile, isValid, markAllFieldsTouched, submitEvent, takeFormData],
   );
 
   // A host that owns the save button (the carousel drawer's Save draft) needs
@@ -227,6 +220,7 @@ export function SubmitEventFlow({
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit}
         eventForm={eventForm}
+        imageParse={imageParse}
         isDarkMode={isDarkMode}
         onBack={onBack}
         showHeading={showHeading}

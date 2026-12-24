@@ -5,6 +5,15 @@
     "description": "Accedi o crea un account per salvare eventi, personalizzare il tuo feed e scoprire cosa sta succedendo nel campus.",
     "emailLabel": "Indirizzo email",
     "emailPlaceholder": "tuo@{{domain}}",
+    "emailHint": {
+      "at": "Aggiungi la @ e la tua università, come @{{example}}",
+      "oneAt": "Lascia una sola @",
+      "space": "Togli lo spazio",
+      "start": "Aggiungi la parte prima della @",
+      "dots": "Controlla i punti e le virgole",
+      "school": "Completa la parte dopo la @, come {{example}}",
+      "ending": "Aggiungi la fine, come {{example}}"
+    },
     "continue": "Continua",
     "continueWithGoogle": "Continua con Google",
     "googleRedirecting": "Apertura di Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Reinvia codice",
     "otpLabel": "Codice di verifica",
     "otpDescription": "Abbiamo inviato un codice di accesso di 6 cifre a {{email}}. Inseriscilo qui sotto per accedere.",
+    "codeWait": {
+      "expect": "Di solito ci vogliono uno o due minuti",
+      "nextIn": "Nuovo codice tra {{time}}",
+      "spam": "Non c'è? Controlla la cartella spam.",
+      "sending": "Invio in corso",
+      "sent": "Nuovo codice inviato"
+    },
     "invalidOtp": "Questo codice di accesso non è valido o è scaduto.",
     "invalidLoginLink": "Questo link di accesso non è valido o è scaduto.",
     "genericError": "Qualcosa è andato storto. Per favore riprova.",
@@ -72,6 +88,16 @@
       "noEvents": "Nessun evento al momento.",
       "noEventsAvailable": "Nessun evento al momento. Puoi continuare senza selezionare.",
       "selectAriaLabel": "Seleziona gli eventi che attirano la tua attenzione"
+    },
+    "emails": {
+      "turnedOn": "Ci sei! Abbiamo attivato queste email. Cambiale quando vuoi.",
+      "current": "Queste sono le email che inviamo. Cambiale quando vuoi.",
+      "done": "Scopri cosa c'è",
+      "morningWhen": "Ogni giorno alle {{time}}",
+      "morningWhat": "Nuovi eventi e posizioni nella tua università",
+      "reminderWhen": "{{time}} prima",
+      "changeWhen": "Se cambia l'ora o il luogo",
+      "pickedEvents": "Un'email sugli eventi che scegli"
     }
   }
 }

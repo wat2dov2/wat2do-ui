@@ -202,6 +202,9 @@
     "noClubs": "कोई संगठन उपलब्ध नहीं",
     "anyPrice": "कोई भी कीमत",
     "clearSection": "{{section}} साफ़ करें",
+    "more": "अधिक",
+    "showOnly": "सिर्फ़ ये दिखाएँ",
+    "hasFood": "भोजन वाले",
     "allLocations": "सभी जगहें",
     "hostScope": {
       "label": "कार्यक्रम कौन आयोजित करता है",
@@ -270,6 +273,20 @@
     "descriptionPlaceholder": "लोगों को बताएं कि आपका इवेंट किस बारे में है...",
     "sourceUrl": "स्रोत लिंक",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "यह एक लिंक होना चाहिए, जैसे instagram.com/p/abc।",
+    "linkHttpsAdded": "हमने आपके लिए https जोड़ दिया",
+    "priceUnreadable": "हम यह कीमत नहीं पढ़ पा रहे हैं। इसे 12.50 या मुफ़्त जैसा लिखें।",
+    "poster": {
+      "uploading": "पोस्टर अपलोड हो रहा है",
+      "reading": "पोस्टर पढ़ा जा रहा है",
+      "filled": "हमने ये भर दिए हैं। इन्हें जाँचें, फिर सबमिट करें।",
+      "title": "शीर्षक",
+      "date": "तारीख",
+      "place": "जगह",
+      "deadline": "आवेदन की अंतिम तारीख",
+      "missing": "पोस्टर पर नहीं है",
+      "unsure": "{{value}}। इसे जाँचें, शायद पोस्टर पर न लिखा हो।"
+    },
     "pricePlaceholder": "0",
     "foodPlaceholder": "उदाहरण: पिज्जा, स्नैक्स",
     "posterNamePlaceholder": "उदा., मुख्य परिसर पोस्टर #1",
@@ -363,7 +380,8 @@
   "search": {
     "placeholder": "ईवेंट खोजें",
     "clear": "ईवेंट खोज साफ़ करें",
-    "ariaLabel": "ईवेंट सूची"
+    "ariaLabel": "ईवेंट सूची",
+    "suggestions": "मिलते-जुलते ईवेंट और संगठन"
   },
   "schools": {
     "school": "विद्यालय",

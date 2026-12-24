@@ -392,6 +392,11 @@
       "coverBody": "Texte principal de la couverture",
       "slideOf": "Diapositive {{index}} sur {{count}}",
       "undoRemoveSlide": "Annuler le retrait de la diapositive",
+      "pickTab": "Choisir les événements",
+      "slidesTab": "Diapositives",
+      "pickHelp": "Touchez les événements à mettre en vedette. Le numéro est l'ordre des diapositives. {{count}} au maximum.",
+      "pickNone": "Aucun nouvel événement ici.",
+      "next": "Université suivante",
       "tabs": {
         "carousels": "Carrousels",
         "songs": "Chansons"

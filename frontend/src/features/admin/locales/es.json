@@ -392,6 +392,11 @@
       "coverBody": "Texto del cuerpo de la portada",
       "slideOf": "Diapositiva {{index}} de {{count}}",
       "undoRemoveSlide": "Deshacer eliminación de diapositiva",
+      "pickTab": "Elegir eventos",
+      "slidesTab": "Diapositivas",
+      "pickHelp": "Toca los eventos que vale la pena destacar. El número es el orden de la diapositiva. Máximo {{count}}.",
+      "pickNone": "No hay eventos nuevos aquí.",
+      "next": "Siguiente universidad",
       "tabs": {
         "carousels": "Carruseles",
         "songs": "Canciones"

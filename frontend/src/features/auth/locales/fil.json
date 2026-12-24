@@ -5,6 +5,15 @@
     "description": "Mag-sign in o gumawa ng account upang i-save ang mga kaganapan, i-personalize ang iyong feed, at tuklasin kung ano ang nangyayari sa campus.",
     "emailLabel": "Email address",
     "emailPlaceholder": "ikaw@{{domain}}",
+    "emailHint": {
+      "at": "Idagdag ang @ at ang paaralan mo, tulad ng @{{example}}",
+      "oneAt": "Isang @ lang ang iwan",
+      "space": "Alisin ang espasyo",
+      "start": "Idagdag ang bahagi bago ang @",
+      "dots": "Tingnan ang mga tuldok at kuwit",
+      "school": "Tapusin ang bahagi pagkatapos ng @, tulad ng {{example}}",
+      "ending": "Idagdag ang dulo, tulad ng {{example}}"
+    },
     "continue": "Magpatuloy",
     "continueWithGoogle": "Magpatuloy gamit ang Google",
     "googleRedirecting": "Binubuksan ang Google...",
@@ -19,6 +28,13 @@
     "resendOtp": "Muling ipadala ang code",
     "otpLabel": "Kodigo sa Pagpapatunay",
     "otpDescription": "Nagpadala kami ng 6-digit na kodigo sa pag-login sa {{email}}. Ipasok ito sa ibaba para makapag-sign in.",
+    "codeWait": {
+      "expect": "Karaniwang tumatagal ito nang isa o dalawang minuto",
+      "nextIn": "Bagong code pagkalipas ng {{time}}",
+      "spam": "Wala pa? Tingnan ang spam folder mo.",
+      "sending": "Ipinapadala",
+      "sent": "Naipadala ang bagong code"
+    },
     "invalidOtp": "Ang kodigo sa pag-login na ito ay hindi wasto o nag-expire na.",
     "invalidLoginLink": "Ang link na ito sa pag-login ay hindi wasto o nag-expire na.",
     "genericError": "May nagkamaling nangyari. Pakisubukang muli.",
@@ -72,6 +88,16 @@
       "noEvents": "Walang mga kaganapan sa ngayon.",
       "noEventsAvailable": "Walang mga kaganapan sa ngayon. Maaari kang magpatuloy nang hindi pumipili.",
       "selectAriaLabel": "Piliin ang mga kaganapan na nakakuha ng atensyon mo"
+    },
+    "emails": {
+      "turnedOn": "Kasali ka na! Binuksan namin ang mga email na ito. Baguhin ang mga ito kahit kailan.",
+      "current": "Ito ang mga email na ipinapadala namin. Baguhin ang mga ito kahit kailan.",
+      "done": "Tingnan ang mga kaganapan",
+      "morningWhen": "Araw-araw nang {{time}}",
+      "morningWhat": "Mga bagong event at posisyon sa paaralan mo",
+      "reminderWhen": "{{time}} bago magsimula",
+      "changeWhen": "Kung magbago ang oras o lugar",
+      "pickedEvents": "Email tungkol sa mga event na pinili mo"
     }
   }
 }

@@ -392,6 +392,11 @@
       "coverBody": "Text auf der Titelfolie",
       "slideOf": "Folie {{index}} von {{count}}",
       "undoRemoveSlide": "Entfernen der Folie rückgängig machen",
+      "pickTab": "Events auswählen",
+      "slidesTab": "Folien",
+      "pickHelp": "Tippe auf die Events, die sich lohnen. Die Zahl ist die Reihenfolge der Folien. Höchstens {{count}}.",
+      "pickNone": "Hier gibt es keine neuen Events.",
+      "next": "Nächste Uni",
       "tabs": {
         "carousels": "Karussells",
         "songs": "Songs"

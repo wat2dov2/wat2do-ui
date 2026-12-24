@@ -392,6 +392,11 @@
       "coverBody": "封面正文",
       "slideOf": "第 {{index}} 张，共 {{count}} 张",
       "undoRemoveSlide": "撤销移除幻灯片",
+      "pickTab": "选择活动",
+      "slidesTab": "幻灯片",
+      "pickHelp": "点按值得推荐的活动。数字是幻灯片顺序。最多 {{count}} 个。",
+      "pickNone": "这里没有新活动。",
+      "next": "下一所学校",
       "tabs": {
         "carousels": "轮播帖",
         "songs": "歌曲"

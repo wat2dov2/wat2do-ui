@@ -5,6 +5,15 @@
     "description": "이벤트를 저장하고, 피드를 개인화하며, 캠퍼스의 소식을 알아보려면 로그인하거나 계정을 만드세요.",
     "emailLabel": "이메일 주소",
     "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "@와 학교를 추가하세요. 예: @{{example}}",
+      "oneAt": "@는 하나만 남기세요",
+      "space": "띄어쓰기를 지우세요",
+      "start": "@ 앞부분을 추가하세요",
+      "dots": "점과 쉼표를 확인하세요",
+      "school": "@ 뒷부분을 완성하세요. 예: {{example}}",
+      "ending": "끝부분을 추가하세요. 예: {{example}}"
+    },
     "continue": "계속",
     "continueWithGoogle": "Google로 계속하기",
     "googleRedirecting": "Google을 여는 중...",
@@ -19,6 +28,13 @@
     "resendOtp": "코드 재전송",
     "otpLabel": "인증 코드",
     "otpDescription": "6자리 로그인 코드를 {{email}}로 보냈습니다. 아래에 입력하여 로그인하세요.",
+    "codeWait": {
+      "expect": "보통 1~2분 정도 걸려요",
+      "nextIn": "{{time}} 후 새 코드 받기",
+      "spam": "안 왔나요? 스팸함을 확인해 보세요.",
+      "sending": "보내는 중",
+      "sent": "새 코드를 보냈어요"
+    },
     "invalidOtp": "이 로그인 코드는 유효하지 않거나 만료되었습니다.",
     "invalidLoginLink": "이 로그인 링크는 유효하지 않거나 만료되었습니다.",
     "genericError": "문제가 발생했습니다. 다시 시도하세요.",
@@ -72,6 +88,16 @@
       "noEvents": "지금 이벤트가 없어요.",
       "noEventsAvailable": "지금 이벤트가 없어요. 선택하지 않고 계속할 수 있어요.",
       "selectAriaLabel": "눈에 띄는 이벤트를 선택하세요"
+    },
+    "emails": {
+      "turnedOn": "가입됐어요! 이 이메일들을 켜 두었어요. 언제든지 바꿀 수 있어요.",
+      "current": "저희가 보내는 이메일이에요. 언제든지 바꿀 수 있어요.",
+      "done": "무슨 일이 있는지 보기",
+      "morningWhen": "매일 {{time}}",
+      "morningWhat": "학교의 새 이벤트와 포지션",
+      "reminderWhen": "{{time}} 전",
+      "changeWhen": "시간이나 장소가 바뀌면",
+      "pickedEvents": "선택한 이벤트에 대한 이메일"
     }
   }
 }

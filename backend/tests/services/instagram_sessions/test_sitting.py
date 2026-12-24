@@ -446,3 +446,16 @@ def test_sweeps_never_wait_for_a_resting_account(monkeypatch, tmp_path):
     assert sitting.sweeps_wait_for(moment) == ["uwo"]
     notification.pause("uwo", "Try Again Later", now=moment.astimezone(timezone.utc))
     assert sitting.sweeps_wait_for(moment) == []
+
+
+def test_a_draft_waiting_for_a_person_brings_no_sitting(monkeypatch):
+    # Tony, 2026-12-24: he looks through the events and posts the carousels himself.
+    reads = []
+    monkeypatch.setattr(sitting, "get_sb", lambda: reads.append("read"))
+    monkeypatch.setattr(
+        sitting,
+        "PUBLISHING",
+        sitting.PUBLISHING.model_copy(update={"post_drafts_automatically": False}),
+    )
+    assert sitting._ready_drafts(MORNING.date()) == set()
+    assert reads == []
