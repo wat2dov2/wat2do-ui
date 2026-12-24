@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
@@ -23,6 +23,7 @@ import { feedFilterAvailability, resolveCampusSeasonFilters } from "@/features/s
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
 import { useKeptFilters } from "@/shared/store/keptFilters";
@@ -46,8 +47,8 @@ function EventsLoading() {
   useKeptFilters(useSearchStore, school);
   const { schoolBySlug } = useSchoolDirectory();
   // Season chips are decided by the day, so the server's clock gives the same row the browser's will.
-  const [renderedAtMs] = useState(() => Date.now());
-  const currentTimeMs = useCurrentTime() ?? renderedAtMs;
+  const pageClock = usePageClock();
+  const currentTimeMs = useCurrentTime() ?? pageClock();
   // A feed this visit already holds decides the same chips the page will show; nothing is fetched here.
   const { data: feed } = useQuery({ ...eventFeedQueryOptions(school), enabled: false });
   const availability = useMemo(() => feed ? feedFilterAvailability(feed.items, school) : null, [feed, school]);

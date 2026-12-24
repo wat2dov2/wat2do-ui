@@ -314,8 +314,8 @@ export function formatCardDate(
  */
 export function formatCardTime(event: {
   occurrences?: Occurrence[];
-}, timeZone: string, locale = "en-US"): string {
-  const primary = getPrimaryOccurrence(event);
+}, timeZone: string, locale = "en-US", currentDate: Date = new Date()): string {
+  const primary = getPrimaryOccurrence(event, currentDate);
   if (primary && primary.dtstart_utc) {
     const start = new Date(primary.dtstart_utc);
     const parsedEnd = primary.dtend_utc ? new Date(primary.dtend_utc) : null;
@@ -454,13 +454,14 @@ export function formatEventDateSectionRange(
 export function formatOccurrence(
   occurrence: { dtstart_utc: string; dtend_utc?: string | null },
   timeZone: string,
-  locale: string = "en-US"
+  locale: string = "en-US",
+  currentDate: Date = new Date(),
 ): string {
   const start = new Date(occurrence.dtstart_utc);
   if (isNaN(start.getTime())) return "";
 
   const event = { occurrences: [occurrence] };
-  return `${formatCardDate(event, timeZone, locale)}, ${formatCardTime(event, timeZone, locale)}`;
+  return `${formatCardDate(event, timeZone, locale, currentDate)}, ${formatCardTime(event, timeZone, locale, currentDate)}`;
 }
 
 /** A day of the month as a sentence says it: "15th" in English, the number in the language's own digits elsewhere. */

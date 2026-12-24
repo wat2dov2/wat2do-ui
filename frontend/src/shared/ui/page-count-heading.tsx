@@ -4,6 +4,7 @@ import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Skeleton, SkeletonLine } from "@/shared/ui/skeleton";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { formatRelativeTime } from "@/shared/utils/relativeTime";
 import { KEPT_FILTERS_PENDING_HIDDEN } from "@/shared/lib/keptFiltersInitScript";
 import { cn } from "@/shared/lib/utils";
@@ -30,6 +31,7 @@ interface PageCountHeadingProps {
 
 export function PageCountHeading({ count, label, latest, currentTimeMs, as: Heading = "p" }: PageCountHeadingProps) {
   const { t, i18n } = useTranslation();
+  const pageClock = usePageClock();
   return (
     <Stack gap={1} className="sm:gap-2">
     <Heading data-skeleton-key="count-heading" aria-busy={count === null} className="inline-flex items-baseline gap-2 text-left text-2xl font-bold text-foreground sm:text-3xl">
@@ -63,7 +65,7 @@ export function PageCountHeading({ count, label, latest, currentTimeMs, as: Head
                   translation's spaces between parts, so the gap stands in for them. The age is secondary,
                   so it takes the muted shade and the title keeps the link colour. */}
               <span className="flex min-w-0 items-baseline gap-[0.3em] whitespace-nowrap">
-                <Trans i18nKey="common.latestAddedItem" values={{ title: latest.item.title, time: formatRelativeTime(latest.item.added_at, t, { alwaysAgo: true, locale: i18n.language, now: currentTimeMs ?? undefined }) }} components={{ addedPrefix: <span className="shrink-0 empty:hidden" />, eventTitle: <span className="min-w-0 truncate" />, addedTime: <span className="shrink-0 text-muted-foreground" /> }} />
+                <Trans i18nKey="common.latestAddedItem" values={{ title: latest.item.title, time: formatRelativeTime(latest.item.added_at, t, { alwaysAgo: true, locale: i18n.language, now: currentTimeMs ?? pageClock() }) }} components={{ addedPrefix: <span className="shrink-0 empty:hidden" />, eventTitle: <span className="min-w-0 truncate" />, addedTime: <span className="shrink-0 text-muted-foreground" /> }} />
               </span>
             </Button>
           </Stack>

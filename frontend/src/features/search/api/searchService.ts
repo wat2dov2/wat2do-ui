@@ -443,10 +443,10 @@ export function filterEvents(
   return randomEvent ? [randomEvent] : [];
 }
 
-function eventSortValue(event: Event, sortBy: string): string | number {
+function eventSortValue(event: Event, sortBy: string, now: Date): string | number {
   switch (sortBy) {
     case "date": {
-      const primary = getPrimaryOccurrence(event);
+      const primary = getPrimaryOccurrence(event, now);
       const timestamp = primary?.dtstart_utc
         ? new Date(primary.dtstart_utc).getTime()
         : Number.NaN;
@@ -467,13 +467,16 @@ function eventSortValue(event: Event, sortBy: string): string | number {
   }
 }
 
+/** `events` in the reader's order as of `nowMs`, when an event's date is its next session's. */
 export function sortEvents(
   events: Event[],
   { sortBy, sortOrder }: SortOptions,
+  nowMs: number,
 ): Event[] {
+  const now = new Date(nowMs);
   const ranked = events.map((event) => ({
     event,
-    value: eventSortValue(event, sortBy),
+    value: eventSortValue(event, sortBy, now),
   }));
   ranked.sort((a, b) => {
     const comparison = typeof a.value === "string" && typeof b.value === "string"

@@ -18,6 +18,7 @@ import { CardEntrance } from "@/shared/ui/card-entrance";
 import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
 import { cn } from "@/shared/lib/utils";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import imageDelivery from "../../../../../backend/controlbox/image_delivery.json" with { type: "json" };
 
@@ -151,6 +152,7 @@ export function EventList({
   loadFailureNotice,
 }: EventListProps) {
   const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
   const { t, i18n } = useTranslation();
   const locale = i18n.language || "en-US";
   const [openCampusDays, setOpenCampusDays] = useState<ReadonlySet<string>>(NO_DAYS);
@@ -162,10 +164,12 @@ export function EventList({
     });
   }, []);
   const dateSectionGroups = useMemo(
-    () => groupByDateSections
-      ? foldCampusEvents(groupEventsByDateSection(events, getSchoolTimezone, new Date(), includePast), foldedNonClubs, openCampusDays, getSchoolTimezone)
-      : [],
-    [events, foldedNonClubs, getSchoolTimezone, groupByDateSections, includePast, openCampusDays],
+    () => {
+      if (!groupByDateSections) return [];
+      const now = new Date(pageClock());
+      return foldCampusEvents(groupEventsByDateSection(events, getSchoolTimezone, now, includePast), foldedNonClubs, openCampusDays, getSchoolTimezone, now);
+    },
+    [events, foldedNonClubs, getSchoolTimezone, groupByDateSections, includePast, openCampusDays, pageClock],
   );
   const sectionOrderedEvents = useMemo(
     () =>
@@ -278,7 +282,7 @@ export function EventList({
                 <CampusDayFoldRow
                   key={fold.key}
                   fold={fold}
-                  day={group.section.kind === "range" ? formatCardDate(fold.first, getSchoolTimezone(fold.first.school), locale) : null}
+                  day={group.section.kind === "range" ? formatCardDate(fold.first, getSchoolTimezone(fold.first.school), locale, new Date(pageClock())) : null}
                   open={openCampusDays.has(fold.key)}
                   onToggle={toggleCampusDay}
                 />

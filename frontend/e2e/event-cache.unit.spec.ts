@@ -109,6 +109,7 @@ for (const transition of ["explicit logout", "rejected session", "cross-tab logo
         if (id === "@/shared/lib/queryKeys") return { queryKeys };
         if (id === "@/shared/services/apiClient") return { setOnAfterRefresh: () => undefined };
         if (id === "@/shared/lib/campusBuildings") return { registerBuildingTable: () => undefined };
+        if (id === "@/shared/hooks/usePageClock") return { ServerClockContext: {} };
         if (id === "@/features/auth/api/userRepository") return { AUTH_STATE_REFRESH_EVENT: "auth-state-refresh" };
         if (id === "@/features/auth/api/auth.api") return {
           getSessionEmail: () => session.email,
@@ -117,7 +118,7 @@ for (const transition of ["explicit logout", "rejected session", "cross-tab logo
         return {};
       },
     });
-    providerModule.exports.ClientProviders({ initialSchool: "uwaterloo", initialBuildings: null, children: null });
+    providerModule.exports.ClientProviders({ initialSchool: "uwaterloo", initialBuildings: null, renderedAtMs: Date.now(), children: null });
     const cleanup = effects[0]();
 
     // A profile refresh for the same identity must not throw useful cached data away.
