@@ -103,6 +103,7 @@ for (const transition of ["explicit logout", "rejected session", "cross-tab logo
           ...require("react"),
           useState: (initial: unknown) => [typeof initial === "function" ? initial() : initial, () => undefined],
           useEffect: (callback: () => void | (() => void)) => effects.push(callback),
+          useSyncExternalStore: () => undefined,
         };
         if (id === "react/jsx-runtime") return { jsx: () => null, jsxs: () => null };
         if (id === "@/shared/lib/queryClient") return { getQueryClient: () => client };

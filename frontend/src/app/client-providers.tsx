@@ -1,9 +1,9 @@
 "use client";
 
 import "@/app/english-locale";
-import { createContext, lazy, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
-import "@/shared/lib/i18n";
-import i18n, { getStoredLanguage } from "@/shared/lib/i18n";
+import { createContext, lazy, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { I18nextProvider } from "react-i18next";
+import i18n, { englishI18n, getStoredLanguage } from "@/shared/lib/i18n";
 import { loadLanguage } from "@/shared/lib/loadLanguage";
 import ErrorBoundary from "@/app/ErrorBoundary";
 import {
@@ -77,6 +77,12 @@ export function useRequestSchool() {
   return useContext(RequestSchoolContext);
 }
 
+function subscribeToLanguage(onChange: () => void) {
+  i18n.on("languageChanged", onChange);
+  return () => { i18n.off("languageChanged", onChange); };
+}
+const pageTranslations = () => (i18n.language === "en" ? englishI18n : i18n);
+
 interface ClientProvidersProps {
   children: ReactNode;
   initialSchool: string;
@@ -96,6 +102,10 @@ export function ClientProviders({
 }: ClientProvidersProps) {
   const [authReady, setAuthReady] = useState(false);
   const [serverClock] = useState(() => () => renderedAtMs);
+  // The page's content arrives after the shell and can hydrate once the reader's
+  // language is on. Told of the switch by context, React never hydrates the
+  // server's English as another language (error #418).
+  const translations = useSyncExternalStore(subscribeToLanguage, pageTranslations, () => englishI18n);
   const [queryClient] = useState(() => {
     // What the server rendered the page with, known before anything below renders.
     registerBuildingTable(initialSchool, initialBuildings);
@@ -197,7 +207,9 @@ export function ClientProviders({
                   <DevClickToComponent />
                 </Suspense>
               ) : null}
-              <ServerClockContext.Provider value={serverClock}>{children}</ServerClockContext.Provider>
+              <ServerClockContext.Provider value={serverClock}>
+                <I18nextProvider i18n={translations}>{children}</I18nextProvider>
+              </ServerClockContext.Provider>
             </AuthReadyContext.Provider>
           </RequestSchoolContext.Provider>
         </TooltipProvider>

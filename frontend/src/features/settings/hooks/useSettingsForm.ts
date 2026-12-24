@@ -28,6 +28,7 @@ import {
   type SupportedLanguage,
 } from "@/shared/constants/languages";
 import { toast } from "@/shared/hooks/use-toast";
+import appI18n from "@/shared/lib/i18n";
 import { loadLanguage } from "@/shared/lib/loadLanguage";
 import { saveLanguage } from "@/shared/services/preferencesStorage";
 import { queryKeys } from "@/shared/lib/queryKeys";
@@ -78,13 +79,12 @@ export function useSettingsForm() {
   const auth = useAuthState();
   const queryClient = useQueryClient();
   const [cachedProfile] = useState(() => loadProfile());
-  const [initialAppearance] = useState<AppearanceSettingsDraft>(() => ({
-    language: resolveLanguage(i18n.resolvedLanguage ?? i18n.language),
-  }));
+  // English until the reader's own language has loaded.
+  const pageLanguage = resolveLanguage(i18n.resolvedLanguage ?? i18n.language);
   const [initialValues] = useState<SettingsFormValues>(() => ({
     profile: cachedProfile ?? DEFAULT_PROFILE,
     notifications: DEFAULT_NOTIFICATION_PREFERENCES,
-    appearance: initialAppearance,
+    appearance: { language: pageLanguage },
     avatarFile: null,
   }));
   const initialValuesRef = useRef(initialValues);
@@ -139,17 +139,18 @@ export function useSettingsForm() {
   }, []);
 
   useEffect(() => {
-    if (!profileQuery.data && !notificationQuery.data) return;
     const hydratedValues: SettingsFormValues = {
       ...initialValuesRef.current,
       profile: profileQuery.data ?? initialValuesRef.current.profile,
       notifications: notificationQuery.data ?? initialValuesRef.current.notifications,
+      appearance: { language: pageLanguage },
     };
     initialValuesRef.current = hydratedValues;
     form.reset(hydratedValues, { keepDirtyValues: true });
   }, [
     form,
     notificationQuery.data,
+    pageLanguage,
     profileQuery.data,
   ]);
 
@@ -182,7 +183,7 @@ export function useSettingsForm() {
 
       if (appearanceChanged) {
         await loadLanguage(nextValues.appearance.language);
-        await i18n.changeLanguage(nextValues.appearance.language);
+        await appI18n.changeLanguage(nextValues.appearance.language);
         saveLanguage(nextValues.appearance.language);
       }
 

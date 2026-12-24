@@ -78,6 +78,7 @@ const { ClubEventsGrid } = source<typeof import("../src/features/events/componen
 const { PositionsPage } = source<typeof import("../src/features/positions/pages/PositionsPage")>("features/positions/pages/PositionsPage");
 const { ClubPositionsGrid } = source<typeof import("../src/features/positions/components/ClubPositionsGrid")>("features/positions/components/ClubPositionsGrid");
 const { DiscoveryLoading } = source<typeof import("../src/app/routes/DiscoveryLoading")>("app/routes/DiscoveryLoading");
+const { default: i18n, englishI18n } = source<typeof import("../src/shared/lib/i18n")>("shared/lib/i18n");
 const { buildEventFeedFirstScreen } = source<typeof import("../src/features/events/lib/eventFeedFirstScreen")>("features/events/lib/eventFeedFirstScreen");
 
 const HOUR_MS = 3_600_000;
@@ -151,15 +152,42 @@ function html(nowMs: number, path: string, page: () => ReactNode, renderedAtMs =
   })));
 }
 
+/** Runs `read` in a browser already in French, as it is when a page's content arrives after the reader's language. */
+function inFrench<Result>(read: () => Result): Result {
+  void i18n.changeLanguage("fr");
+  try {
+    return read();
+  } finally {
+    void i18n.changeLanguage("en");
+  }
+}
+
+/** Runs `read` as on a page that has hydrated: its clock and language are the browser's. */
+function onceHydrated<Result>(read: () => Result): Result {
+  const { useSyncExternalStore } = pageReact;
+  // Those two snapshots alone: the others read a document, which there is none of here.
+  pageReact.useSyncExternalStore = (_subscribe, getSnapshot, getServerSnapshot) => {
+    const server = getServerSnapshot!();
+    return typeof server === "function" || server === englishI18n ? getSnapshot() : server;
+  };
+  try {
+    return read();
+  } finally {
+    pageReact.useSyncExternalStore = useSyncExternalStore;
+  }
+}
+
 /** What a reader sees, one piece of text per line, so a failure names the words that differ. */
 const words = (markup: string) => markup.replaceAll("<!-- -->", "").split(/<[^>]*>/).filter((text) => text.trim());
 
 /** While it hydrates, React reads the same server snapshots a server render does, so the browser's first pass is one more. */
 function expectSameHtml(path: string, page: () => ReactNode, drawnAt = DRAWN_AT) {
   const server = html(drawnAt, path, page, drawnAt);
-  const browser = html(drawnAt + CACHED_MS, path, page, drawnAt);
-  expect(words(browser)).toEqual(words(server));
-  expect(browser).toBe(server);
+  const browser = () => html(drawnAt + CACHED_MS, path, page, drawnAt);
+  for (const firstPass of [browser(), inFrench(browser)]) {
+    expect(words(firstPass)).toEqual(words(server));
+    expect(firstPass).toBe(server);
+  }
   return server;
 }
 
@@ -190,19 +218,15 @@ test("the events page hydrates two hours later to the very HTML the server drew"
 });
 
 test("once it has hydrated, the events page reads the browser's clock", () => {
-  const { useSyncExternalStore } = pageReact;
-  // The clock's browser snapshot alone: the others read a document, which there is none of here.
-  pageReact.useSyncExternalStore = (_subscribe, getSnapshot, getServerSnapshot) => {
-    const server = getServerSnapshot!();
-    return typeof server === "function" ? getSnapshot() : server;
-  };
-  try {
-    const mounted = html(DRAWN_AT + CACHED_MS, "/events", eventsPage);
-    expect(words(mounted)).toEqual(words(html(DRAWN_AT + CACHED_MS, "/events", eventsPage, DRAWN_AT + CACHED_MS)));
-    expect(words(mounted)).toContain("added 1 day ago");
-  } finally {
-    pageReact.useSyncExternalStore = useSyncExternalStore;
-  }
+  const now = DRAWN_AT + CACHED_MS;
+  const mounted = onceHydrated(() => html(now, "/events", eventsPage));
+  expect(words(mounted)).toEqual(words(html(now, "/events", eventsPage, now)));
+  expect(words(mounted)).toContain("added 1 day ago");
+});
+
+test("once it has hydrated, the events page is in the reader's language", () => {
+  const mounted = inFrench(() => onceHydrated(() => html(DRAWN_AT, "/events", eventsPage)));
+  expect(words(mounted)).toEqual(expect.arrayContaining(["Français", "Demain", "dimanche 13 déc."]));
 });
 
 test("the events page's loading state hydrates to the server's HTML", () => {
