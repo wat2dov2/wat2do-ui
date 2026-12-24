@@ -61,7 +61,7 @@ export function InstagramEventPicker({ events, pickedIds, disabled, onToggle }: 
                   {slide}
                 </span>
               </span>
-              <span className="min-w-0 px-1">
+              <span className="w-full px-1">
                 <span className="line-clamp-2 text-sm font-medium">{event.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">
                   {[formatCardDate(event, getSchoolTimezone(event.school), i18n.language), event.club]
