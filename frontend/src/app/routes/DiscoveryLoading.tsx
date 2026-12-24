@@ -13,6 +13,7 @@ import { buildEventHighlights } from "@/features/events/lib/eventHighlights";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
 import { ClubList } from "@/features/clubs/components/ClubList";
 import { ClubsPageHeader, type ClubsHeaderState } from "@/features/clubs/components/ClubsPageHeader";
+import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import { useClubFiltersStore } from "@/features/clubs/store/clubFilters.store";
 import { PositionListSkeleton } from "@/features/positions/components/PositionList";
 import { PositionsPageHeader, type PositionsHeaderState } from "@/features/positions/components/PositionsPageHeader";
@@ -97,13 +98,18 @@ function EventsLoading() {
 
 function ClubsLoading() {
   const { club_categories: allCategories } = useAppConstants();
-  useKeptFilters(useClubFiltersStore, useRequestSchool());
+  const school = useRequestSchool();
+  useKeptFilters(useClubFiltersStore, school);
+  useKeptFilters(useSearchStore, school);
   const { searchQuery, filters } = useClubFiltersStore(useShallow(({ searchQuery, filters }) => ({ searchQuery, filters })));
   const canReset = useClubFiltersStore(directoryFiltersChanged);
+  const nonClubs = useNonClubHosts(school);
+  const hostScope = useSearchStore((state) => state.hostScope);
   const state: ClubsHeaderState = {
     ...filters, appliedQueryKey: "", setAddedSince: ignore, clearNew: ignore,
     searchQuery, setSearchQuery: ignore, submitSearch: ignore, clearSearch: ignore,
     setMinEvents: ignore, toggleCategory: ignore, allCategories, setActiveTab: ignore,
+    hostScope: nonClubs !== null && filters.activeTab === "all" ? hostScope : null, setHostScope: ignore,
     canReset, resetFilters: ignore,
   };
   return (

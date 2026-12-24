@@ -809,6 +809,17 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
             .unwrap();
     }
 
+    // An office of a department calendar that only the preview has, with an event on that calendar.
+    let (office, school) = club(&db, "Sustainability Office").await;
+    sqlx::query(
+        "UPDATE public.clubs SET organizer_kind = 'campus', status = 'preview' WHERE id = $1",
+    )
+    .bind(office)
+    .execute(&db)
+    .await
+    .unwrap();
+    calendar_event(&db, school, office, "Free Store", 7).await;
+
     // The listed account learns the campus's clubs and the unions, and is told it previews them.
     let (status, campus) = get(
         &state,
@@ -822,7 +833,25 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
         for id in [varsity, union, student] {
             assert_eq!(ids.contains(&i64::from(id)), id == host, "{field} {campus}");
         }
+        assert_eq!(
+            ids.contains(&i64::from(office)),
+            host == varsity,
+            "{field} {campus}"
+        );
     }
+    let previewed: Vec<&serde_json::Value> = campus["preview_clubs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|club| {
+            [varsity, union, student, office]
+                .iter()
+                .any(|id| club["id"] == *id)
+        })
+        .collect();
+    assert_eq!(previewed.len(), 1, "{campus}");
+    assert_eq!(previewed[0]["id"], office, "{campus}");
+    assert_eq!(previewed[0]["event_count"], 1, "{campus}");
     let (_, me) = get(&state, "/users/me", Some(&listed_token)).await;
     assert_eq!(me["campus_events"], true, "{me}");
 
@@ -866,6 +895,51 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
         assert_eq!(page["items"][0]["id"], varsity, "{page}");
         assert!(page["items"][0].get("organizer_kind").is_none(), "{page}");
     }
+
+    // The previewed office has no page and is in no list, for the listed account too.
+    for token in [
+        None,
+        Some(admin_token.as_str()),
+        Some(listed_token.as_str()),
+    ] {
+        let (status, page) = get(&state, &format!("/clubs/{office}"), token).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{page}");
+        let path = format!("/clubs/?school=uwaterloo&ids={office}");
+        let (_, page) = get(&state, &path, token).await;
+        assert_eq!(page["items"], json!([]), "{page}");
+    }
+    // Nor does it block, and so name itself to, someone adding a club of its name.
+    let name: String = sqlx::query_scalar("SELECT club_name FROM public.clubs WHERE id = $1")
+        .bind(office)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert!(
+        super::duplicates::ensure_name_new(&db, "uwaterloo", &name, false)
+            .await
+            .is_ok()
+    );
+}
+
+/// An event of `host` on a department calendar of `school`, `days` from now.
+async fn calendar_event(db: &PgPool, school: i32, host: i32, title: &str, days: i32) {
+    sqlx::query(
+        "INSERT INTO public.campus_calendar_events \
+             (school_id, club_id, source_url, title, host, location, category, occurrences, \
+              image_url, image_source_url) \
+         VALUES ($1, $2, $3, $4, 'The office as its calendar names it', 'Atrium', \
+             'Games & Recreation', jsonb_build_array(jsonb_build_object( \
+                 'dtstart_utc', now() + make_interval(days => $5), 'dtend_utc', NULL)), \
+             'https://media.example.com/poster.jpg', 'https://office.example.com/poster.jpg')",
+    )
+    .bind(school)
+    .bind(host)
+    .bind(format!("https://office.example.com/{}", Uuid::new_v4()))
+    .bind(title)
+    .bind(days)
+    .execute(db)
+    .await
+    .unwrap();
 }
 
 #[tokio::test]
@@ -880,23 +954,9 @@ async fn department_calendar_events_reach_only_listed_accounts() {
     )])));
     let state = AppState::new(settings, db.clone(), None).unwrap();
     let title = format!("Speed friending {}", Uuid::new_v4());
-    for (name, days) in [(title.clone(), 7), (format!("Past {title}"), -7)] {
-        sqlx::query(
-            "INSERT INTO public.campus_calendar_events \
-                 (school_id, source_url, title, host, location, category, occurrences, \
-                  image_url, image_source_url) \
-             SELECT s.id, $1, $1, 'Residence Life', 'Atrium', 'Games & Recreation', \
-                 jsonb_build_array(jsonb_build_object( \
-                     'dtstart_utc', now() + make_interval(days => $2), 'dtend_utc', NULL)), \
-                 'https://media.example.com/poster.jpg', 'https://office.example.com/poster.jpg' \
-             FROM public.schools s WHERE s.slug = 'uwaterloo'",
-        )
-        .bind(&name)
-        .bind(days)
-        .execute(&db)
-        .await
-        .unwrap();
-    }
+    let (residence, school) = club(&db, "Residence Life").await;
+    calendar_event(&db, school, residence, &title, 7).await;
+    calendar_event(&db, school, residence, &format!("Past {title}"), -7).await;
 
     // The listed account gets the one still to come, host named and with its poster, its source left out.
     let (status, campus) = get(
@@ -913,7 +973,9 @@ async fn department_calendar_events_reach_only_listed_accounts() {
         .filter(|event| event["title"].as_str().unwrap().ends_with(&title))
         .collect();
     assert_eq!(mine.len(), 1, "{campus}");
-    assert_eq!(mine[0]["host"], "Residence Life");
+    let host = mine[0]["host"].as_str().unwrap();
+    assert!(host.starts_with("Residence Life"), "{campus}");
+    assert_eq!(mine[0]["club_id"], residence);
     assert_eq!(mine[0]["image_url"], "https://media.example.com/poster.jpg");
     for hidden in ["source_url", "image_source_url"] {
         assert!(mine[0].get(hidden).is_none(), "{campus}");

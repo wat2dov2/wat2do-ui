@@ -6,11 +6,14 @@ import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { CardEntrance } from "@/shared/ui/card-entrance";
 import { ClubCard } from "@/features/clubs/components/ClubCard";
 import { ClubCardSkeleton } from "@/features/clubs/components/ClubCardSkeleton";
+import { nonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import type { Club } from "@/shared/types";
 
 interface ClubListProps {
   clubs: Club[];
   savedClubIds: number[];
+  /** The school's hosts that are not student clubs, as the reader may see them (`useNonClubHosts`). */
+  nonClubs?: NonClubHosts | null;
   isLoading?: boolean;
   onClubClick?: (club: Club) => void;
   onCategoryClick?: (category: string) => void;
@@ -21,6 +24,7 @@ interface ClubListProps {
 export function ClubList({
   clubs,
   savedClubIds,
+  nonClubs = null,
   isLoading = false,
   onClubClick,
   onCategoryClick,
@@ -62,6 +66,7 @@ export function ClubList({
           <ClubCard
             club={club}
             isSaved={savedSet.has(club.id)}
+            nonClub={nonClubKind(club.id, nonClubs)}
             onClubClick={onClubClick}
             onCategoryClick={onCategoryClick}
             // The first batch is the server-rendered first screen.
@@ -78,10 +83,12 @@ export function ClubListEmptyState({
   title,
   description,
   icon,
+  action,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 px-4">
@@ -90,6 +97,7 @@ export function ClubListEmptyState({
       </div>
       <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
       <p className="text-sm text-muted-foreground text-center max-w-md">{description}</p>
+      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }

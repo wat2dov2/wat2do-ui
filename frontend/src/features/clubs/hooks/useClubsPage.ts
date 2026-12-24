@@ -14,7 +14,23 @@ import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
-import { nonClubKind } from "@/features/clubs/lib/nonClubHosts";
+import { isClubInHostScope } from "@/features/clubs/lib/nonClubHosts";
+import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "@/features/search/api/filterService";
+import { useSearchStore } from "@/features/search/store/search.store";
+import { DEFAULT_HOST_SCOPE } from "@/shared/constants/eventFilters";
+import type { Club, EventHostScope } from "@/shared/types";
+
+/** Sets the host choice the clubs and events pages share, kept with the events page's filters. */
+function setHostScope(hostScope: EventHostScope) {
+  const store = useSearchStore.getState();
+  store.setFilterState({ ...storeStatesToFilterState(store), hostScope });
+}
+
+/** Starts the events page over on `club`'s events, found by its name, whoever they are listed with. */
+function searchEventsOf(club: Club) {
+  const { hostScope, setFilterState } = useSearchStore.getState();
+  setFilterState({ ...EMPTY_FILTER_STATE, searchQuery: club.club_name, hostScope });
+}
 
 interface UseClubsPageOptions {
   initialDirectory: PaginatedClubsResponse | null;
@@ -32,9 +48,10 @@ export function useClubsPage({
   // The search and filters outlive the page, so a club's "All clubs" link or Back finds them as they were,
   // and a reload or a later visit to this school's directory too.
   useKeptFilters(useClubFiltersStore, resolvedSchoolFilter);
+  useKeptFilters(useSearchStore, resolvedSchoolFilter);
   const { searchQuery, submittedSearch, queryRevision, filters, setSearchQuery, submitSearch, clearSearch, setFilters, resetFilters } =
     useClubFiltersStore(useShallow((s) => s));
-  const canReset = useClubFiltersStore(directoryFiltersChanged);
+  const filtersChanged = useClubFiltersStore(directoryFiltersChanged);
   const { activeTab, selectedCategories, minEvents, addedSince } = filters;
 
   const { club_categories: allCategories } = useAppConstants();
@@ -45,11 +62,15 @@ export function useClubsPage({
     ...clubDirectoryQueryOptions(resolvedSchoolFilter),
     ...discoverySnapshotSeed(initialDirectory),
   });
-  // The directory lists student clubs; a reader trying campus events out finds the campus's and the student union's pages through their events.
+  // A reader trying campus events out chooses whose pages the directory lists, one choice with the events page's
+  // (Tony, 2026-12-23). The clubs they follow or manage are listed whatever it is, so the choice shows for "all" alone.
   const nonClubs = useNonClubHosts(resolvedSchoolFilter);
+  const { hostScope, hostScopeRevision } = useSearchStore(useShallow((s) => ({ hostScope: s.hostScope, hostScopeRevision: s.queryRevision })));
+  const choosesHosts = nonClubs !== null && activeTab === "all";
   const listedClubs = useMemo(
-    () => (query.data?.items ?? []).filter((club) => activeTab !== "all" || nonClubKind(club.id, nonClubs) === null),
-    [query.data, activeTab, nonClubs],
+    () => [...(query.data?.items ?? []), ...(nonClubs?.preview ?? [])]
+      .filter((club) => activeTab !== "all" || isClubInHostScope(club.id, hostScope, nonClubs)),
+    [query.data, activeTab, hostScope, nonClubs],
   );
   const clubs = useMemo(() => sortClubsByEvents(filterClubs(listedClubs, {
     search: submittedSearch,
@@ -77,7 +98,10 @@ export function useClubsPage({
 
   return {
     // Moves only with the reader's own query, never when kept filters come back.
-    appliedQueryKey: String(queryRevision),
+    appliedQueryKey: choosesHosts ? `${queryRevision}-${hostScopeRevision}` : String(queryRevision),
+    /** Whose pages the directory lists; null for a reader with no such choice, who sees every host as a club. */
+    hostScope: choosesHosts ? hostScope : null,
+    setHostScope,
     addedSince,
     setAddedSince: (value: string | null) => setFilters({ addedSince: value }),
     clearNew: () => setFilters({ addedSince: null }),
@@ -99,7 +123,12 @@ export function useClubsPage({
     updatedAtMs: query.data?.generated_at ?? null,
     activeTab,
     setActiveTab: (value: ClubScope) => setFilters({ activeTab: value }),
-    canReset,
-    resetFilters,
+    canReset: filtersChanged || (choosesHosts && hostScope !== DEFAULT_HOST_SCOPE),
+    resetFilters: () => {
+      resetFilters();
+      if (choosesHosts) setHostScope(DEFAULT_HOST_SCOPE);
+    },
+    nonClubs,
+    searchEventsOf,
   };
 }

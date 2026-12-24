@@ -8,7 +8,7 @@ import type { Event } from "../src/shared/types";
 const TIMEZONE = () => "America/Toronto";
 // Monday, January 11, 2027, 9:00 AM in Toronto.
 const NOW = new Date("2027-01-11T14:00:00Z");
-const HOSTS: NonClubHosts = { campus: new Set([1]), studentGov: new Set([2]) };
+const HOSTS: NonClubHosts = { campus: new Set([1]), studentGov: new Set([2]), preview: [] };
 const NO_DAYS: ReadonlySet<string> = new Set();
 const perDay = controlBox.eventDiscovery.campusEventsPerDay;
 

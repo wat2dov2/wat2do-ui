@@ -11,12 +11,14 @@
 use axum::Json;
 use axum::extract::State;
 use serde::Serialize;
+use sqlx::Row;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::api::AppState;
 use crate::api::auth::DbUser;
 use crate::api::errors::ApiError;
+use crate::api::routes::clubs::{CLUB_JOINS, ClubResponse, Computed, club_columns};
 use crate::api::validation::{Length, QueryParams, Validator};
 use crate::constants::MAX_SCHOOL_LENGTH;
 use crate::db::read_with_retry;
@@ -33,16 +35,45 @@ pub fn previews_campus_events(user: Uuid, listed: &[Uuid]) -> bool {
     listed.contains(&user)
 }
 
-/// A school's approved hosts that are not student clubs, by club id.
+/// A school's hosts that are not student clubs, by club id.
 #[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
 pub struct CampusClubs {
     /// Those the campus runs.
     pub club_ids: Vec<i64>,
     /// Its student unions, graduate and college ones included.
     pub student_gov_ids: Vec<i64>,
+    /// The hosts of its department calendars that no public page or list has
+    /// yet (`preview`), each with how many of those calendars' events it runs;
+    /// `club_ids` has them too.
+    pub preview_clubs: Vec<ClubResponse>,
 }
 
-/// The approved hosts of `school` (a slug) that are not student clubs.
+/// The `preview` hosts of `school` (a slug).
+async fn preview_clubs(db: &sqlx::PgPool, school: &str) -> Result<Vec<ClubResponse>, ApiError> {
+    let sql = format!(
+        "SELECT {}, (SELECT count(*) FROM public.campus_calendar_events e \
+                     WHERE e.club_id = c.id) AS calendar_event_count \
+         FROM public.clubs c {CLUB_JOINS} \
+         WHERE s.slug = $1 AND c.status = 'preview' ORDER BY c.id",
+        club_columns(Computed {
+            owner: false,
+            event_count: false,
+        })
+    );
+    let rows = read_with_retry(|| sqlx::query(&sql).bind(school).fetch_all(db)).await?;
+    let clubs: Result<Vec<_>, sqlx::Error> = rows
+        .iter()
+        .map(|row| {
+            Ok(ClubResponse {
+                event_count: row.try_get("calendar_event_count")?,
+                ..ClubResponse::from_row(row)?
+            })
+        })
+        .collect();
+    Ok(clubs?)
+}
+
+/// The hosts of `school` (a slug) that are not student clubs.
 async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, ApiError> {
     let (club_ids, student_gov_ids) = read_with_retry(|| {
         sqlx::query_as::<_, (Vec<i64>, Vec<i64>)>(
@@ -52,7 +83,7 @@ async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, Ap
                  COALESCE(array_agg(c.id::bigint ORDER BY c.id) \
                      FILTER (WHERE c.organizer_kind = 'student_gov'), '{}') \
              FROM public.clubs c JOIN public.schools s ON s.id = c.school_id \
-             WHERE s.slug = $1 AND c.status = 'approved'",
+             WHERE s.slug = $1 AND c.status IN ('approved', 'preview')",
         )
         .bind(school)
         .fetch_one(db)
@@ -61,6 +92,7 @@ async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, Ap
     Ok(CampusClubs {
         club_ids,
         student_gov_ids,
+        preview_clubs: preview_clubs(db, school).await?,
     })
 }
 

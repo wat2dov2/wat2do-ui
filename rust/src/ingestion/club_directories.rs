@@ -602,6 +602,7 @@ pub(super) async fn queue(
          SELECT $1, $2, $3, $4, ARRAY[$5], 'pending', \
                 (SELECT min(club.id) FROM public.clubs AS club \
                  WHERE club.school_id = $1 AND coalesce(btrim(club.ig), '') = '' \
+                   AND club.status <> 'preview' \
                    AND (club.club_page = $6 \
                         OR lower(btrim(club.club_name)) = lower(btrim($3))) \
                  HAVING count(*) = 1) \

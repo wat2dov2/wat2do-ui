@@ -40,8 +40,13 @@ pub struct CampusCalendarEvent {
     /// Its own numbering: not the id of an event `/events/{event_id}` serves.
     pub id: i32,
     pub title: String,
-    /// The office that runs it.
+    /// The organization that runs it. Whether the event is a club's or the
+    /// campus's is its organization's to say (`/clubs/campus`), as for every
+    /// other event.
+    pub club_id: i32,
     pub host: String,
+    #[schema(required = true)]
+    pub club_logo_url: Option<String>,
     #[schema(required = true)]
     pub description: Option<String>,
     pub location: String,
@@ -91,9 +96,10 @@ pub async fn list_campus_calendar_events(
     let school = normalize_slug(&school);
     let events = read_with_retry(|| {
         sqlx::query_as::<_, CampusCalendarEvent>(
-            "SELECT e.id, e.title, e.host, e.description, e.location, e.category, \
-                 e.occurrences, e.image_url, e.added_at \
+            "SELECT e.id, e.title, e.club_id, c.club_name AS host, c.logo_url AS club_logo_url, \
+                 e.description, e.location, e.category, e.occurrences, e.image_url, e.added_at \
              FROM public.campus_calendar_events e JOIN public.schools s ON s.id = e.school_id \
+                 JOIN public.clubs c ON c.id = e.club_id \
              WHERE s.slug = $1 AND EXISTS (\
                  SELECT 1 FROM jsonb_to_recordset(e.occurrences) \
                      AS d(dtstart_utc timestamptz, dtend_utc timestamptz) \

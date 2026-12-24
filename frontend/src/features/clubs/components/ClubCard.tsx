@@ -5,6 +5,8 @@ import { cn } from "@/shared/lib/utils";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
+import { NonClubHostIcon } from "@/features/clubs/components/NonClubHostIcon";
+import type { NonClubKind } from "@/features/clubs/lib/nonClubHosts";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { getClubCategoryConfig } from "@/shared/data/clubCategoryStyles";
 import { translateCategory } from "@/shared/utils/event";
@@ -42,6 +44,8 @@ const CARD_ACTION_SELECTOR = "[data-club-card-action]";
 interface ClubCardProps {
   club: Club;
   isSaved?: boolean;
+  /** Why it is not a student club (`nonClubKind`): the icon its events' badges have follows its name. */
+  nonClub?: NonClubKind | null;
   onClubClick?: (club: Club) => void;
   onCategoryClick?: (category: string) => void;
   /** The card is on the first screen, so its logo loads with the page. */
@@ -51,6 +55,7 @@ interface ClubCardProps {
 function ClubCardComponent({
   club,
   isSaved = false,
+  nonClub = null,
   onClubClick,
   onCategoryClick,
   logoPriority = false,
@@ -58,6 +63,8 @@ function ClubCardComponent({
   const { t } = useTranslation();
   const { clubs } = useAuthState();
   const managesClub = clubs.some((managedClub) => managedClub.id === club.id);
+  // An office with no page yet has nothing to link to or follow; its card opens its events.
+  const hasPage = club.status !== "preview";
   const preferClickPress = useMobileClickActivation();
 
   const category = club.categories[0] ?? "";
@@ -121,16 +128,25 @@ function ClubCardComponent({
           loading={logoPriority ? "eager" : "lazy"}
           avatars={[{ src: club.logo_url ?? "", name: club.club_name }]}
         />
-        <div data-club-card-action className={CLUB_CARD_CLASSES.action} {...stopCardActivation}>
-          <ClubFollowButton club={club} isSaved={isSaved} managesClub={managesClub} size="sm" />
-        </div>
+        {hasPage ? (
+          <div data-club-card-action className={CLUB_CARD_CLASSES.action} {...stopCardActivation}>
+            <ClubFollowButton club={club} isSaved={isSaved} managesClub={managesClub} size="sm" />
+          </div>
+        ) : null}
       </div>
 
       <div className={CLUB_CARD_CLASSES.name}>
         <h3 className={CLUB_CARD_CLASSES.title}>
-          <NextLink href={clubPagePath(club.id)} className="outline-none">
-            {club.club_name}
-          </NextLink>
+          {hasPage ? (
+            <NextLink href={clubPagePath(club.id)} className="outline-none">
+              {club.club_name}
+            </NextLink>
+          ) : club.club_name}
+          {nonClub ? (
+            <span data-club-card-action className="ml-1.5 inline-block align-[-0.25em]">
+              <NonClubHostIcon kind={nonClub} badgeFocused={false} />
+            </span>
+          ) : null}
           {club.verified ? <>{" "}<ClubVerifiedCheck clubName={club.club_name} size="title" /></> : null}
         </h3>
         {showHandle ? (

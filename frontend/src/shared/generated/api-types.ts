@@ -2625,8 +2625,15 @@ export interface components {
              */
             id: number;
             title: string;
-            /** @description The office that runs it. */
+            /**
+             * Format: int32
+             * @description The organization that runs it. Whether the event is a club's or the
+             *     campus's is its organization's to say (`/clubs/campus`), as for every
+             *     other event.
+             */
+            club_id: number;
             host: string;
+            club_logo_url: string | null;
             description: string | null;
             location: string;
             category: string;
@@ -2636,12 +2643,18 @@ export interface components {
             /** Format: date-time */
             added_at: string;
         };
-        /** @description A school's approved hosts that are not student clubs, by club id. */
+        /** @description A school's hosts that are not student clubs, by club id. */
         CampusClubs: {
             /** @description Those the campus runs. */
             club_ids: number[];
             /** @description Its student unions, graduate and college ones included. */
             student_gov_ids: number[];
+            /**
+             * @description The hosts of its department calendars that no public page or list has
+             *     yet (`preview`), each with how many of those calendars' events it runs;
+             *     `club_ids` has them too.
+             */
+            preview_clubs: components["schemas"]["ClubResponse"][];
         };
         /** @description `CampusCoverageCell`: one rounded map cell, with no poster or owner id. */
         CampusCoverageCell: {
@@ -2860,8 +2873,13 @@ export interface components {
             /** Format: int32 */
             id: number;
             club_name: string;
-            /** @enum {string} */
-            status: "pending" | "approved" | "rejected";
+            /**
+             * @description Where a club stands (`clubs.status`): a review's answer, or `preview`, a
+             *     campus office only the accounts trying campus events out are told of
+             *     (`/clubs/campus`).
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "preview";
             categories?: string[] | null;
             club_page?: string | null;
             ig?: string | null;

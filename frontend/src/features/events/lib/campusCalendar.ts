@@ -2,8 +2,9 @@ import type { ApiCampusCalendarEvent } from "@/shared/generated";
 import type { Event } from "@/shared/types";
 
 /**
- * A department calendar's event as the cards and the drawer show it: its host
- * named with no club behind it. Without a poster it gets a drawn cover
+ * A department calendar's event as the cards and the drawer show it. Whether it
+ * is a club's or the campus's is its host's to say, as for every other event
+ * (`eventNonClubKind`). Without a poster it gets a drawn cover
  * (`CampusEventCover`). Its id is the calendar's own made negative, so it is
  * never taken for a saved event's.
  */
@@ -24,7 +25,8 @@ export function campusCalendarEvent(event: ApiCampusCalendarEvent, school: strin
     source_image_url: event.image_url,
     category: event.category,
     club: event.host,
-    club_id: null,
+    club_id: event.club_id,
+    club_logo_url: event.club_logo_url,
     verified: false,
     cancelled: false,
     added_at: event.added_at,

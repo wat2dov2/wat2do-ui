@@ -3474,6 +3474,7 @@
               "oneOf": [
                 {
                   "type": "string",
+                  "description": "What a review makes of a club.",
                   "enum": [
                     "pending",
                     "approved",
@@ -9261,7 +9262,9 @@
         "required": [
           "id",
           "title",
+          "club_id",
           "host",
+          "club_logo_url",
           "description",
           "location",
           "category",
@@ -9278,9 +9281,19 @@
           "title": {
             "type": "string"
           },
+          "club_id": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The organization that runs it. Whether the event is a club's or the\ncampus's is its organization's to say (`/clubs/campus`), as for every\nother event."
+          },
           "host": {
-            "type": "string",
-            "description": "The office that runs it."
+            "type": "string"
+          },
+          "club_logo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "description": {
             "type": [
@@ -9315,10 +9328,11 @@
       },
       "CampusClubs": {
         "type": "object",
-        "description": "A school's approved hosts that are not student clubs, by club id.",
+        "description": "A school's hosts that are not student clubs, by club id.",
         "required": [
           "club_ids",
-          "student_gov_ids"
+          "student_gov_ids",
+          "preview_clubs"
         ],
         "properties": {
           "club_ids": {
@@ -9336,6 +9350,13 @@
               "format": "int64"
             },
             "description": "Its student unions, graduate and college ones included."
+          },
+          "preview_clubs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClubResponse"
+            },
+            "description": "The hosts of its department calendars that no public page or list has\nyet (`preview`), each with how many of those calendars' events it runs;\n`club_ids` has them too."
           }
         }
       },
@@ -10006,10 +10027,12 @@
           },
           "status": {
             "type": "string",
+            "description": "Where a club stands (`clubs.status`): a review's answer, or `preview`, a\ncampus office only the accounts trying campus events out are told of\n(`/clubs/campus`).",
             "enum": [
               "pending",
               "approved",
-              "rejected"
+              "rejected",
+              "preview"
             ]
           },
           "categories": {

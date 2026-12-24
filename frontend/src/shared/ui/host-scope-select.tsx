@@ -11,7 +11,11 @@ interface HostScopeSelectProps {
   onChange: (scope: EventHostScope) => void;
 }
 
-/** The filter row's host chip: whose events the page lists, clubs' alone until the reader picks another. */
+/**
+ * The host chip of the events and clubs pages' filter rows: whose events, or
+ * which organizations, the page lists, the clubs' alone until the reader picks
+ * another. Both pages show the one choice (`hostScope` in the search store).
+ */
 export function HostScopeSelect({ value, onChange }: HostScopeSelectProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

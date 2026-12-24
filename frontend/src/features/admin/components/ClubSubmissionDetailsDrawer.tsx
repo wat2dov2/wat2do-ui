@@ -8,6 +8,7 @@ import { Link } from "@/shared/ui/link";
 import { isSafeUrl, normalizeInstagramHandle } from "@/shared/utils/url";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import type { SubmissionStatus } from "@/shared/types";
 
 export function ClubSubmissionDetailsDrawer({ submission, onClose }: { submission: ClubSubmission; onClose: () => void }) {
   const { t } = useTranslation();
@@ -29,7 +30,8 @@ export function ClubSubmissionDetailsDrawer({ submission, onClose }: { submissio
         <DrawerBody>
           <Stack direction="horizontal" align="center" gap={3}>
             <AvatarStack avatars={[{ name: submission.club_name, src: submission.logo_url ?? "" }]} />
-            <AdminStatusBadge status={submission.status} />
+            {/* A preview office was never submitted, so this queue holds none. */}
+            <AdminStatusBadge status={submission.status as SubmissionStatus} />
           </Stack>
           <Section title={t("schools.school")}><p>{getSchoolName(submission.school)}</p></Section>
           <Section title={t("forms.ownerEmail")}><p>{submission.owner_email || "-"}</p></Section>
