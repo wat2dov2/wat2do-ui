@@ -55,7 +55,7 @@ function load(path: string): object {
       if (id === "@/shared/hooks/usePageBack") return { usePageBack: (fallback: object) => fallback };
       if (id === "@/features/events/components/ClubEventsGrid") return { ClubEventsGrid: () => null };
       if (id === "@/features/positions/components/ClubPositionsGrid") return { ClubPositionsGrid: () => null };
-      if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolName: () => "UTSC" }) };
+      if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolName: () => "UTSC", schoolBySlug: new Map() }) };
       if (id.startsWith("@/") && sourceFile(id.slice(2))) return load(id.slice(2));
       if (id.startsWith(".")) {
         const relative = new URL(id, filename).pathname.split("/src/")[1];

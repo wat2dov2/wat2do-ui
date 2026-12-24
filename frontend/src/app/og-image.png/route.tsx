@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getSchoolBrowseSnapshot } from "@/features/events/api/eventFeed.server";
+import { getDefaultListEvents } from "@/features/events/api/eventFeed.server";
 import { SchoolShareImage } from "@/features/events/components/SchoolShareImage";
 import { buildSchoolShareCard } from "@/features/events/lib/schoolShareCard";
 import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
@@ -23,11 +23,11 @@ export async function GET() {
     });
   }
 
-  const [snapshot, fonts] = await Promise.all([
-    getSchoolBrowseSnapshot(schoolRecord.slug),
+  const [events, fonts] = await Promise.all([
+    getDefaultListEvents(schoolRecord.slug),
     loadImageFonts(),
   ]);
-  const card = buildSchoolShareCard(schoolRecord, snapshot.items, Date.now());
+  const card = buildSchoolShareCard(schoolRecord, events, Date.now());
   const { width, height, cacheMaxAgeSeconds } = controlBox.socialPreviews;
   return new ImageResponse(
     <SchoolShareImage card={card} logoSrc={buildInstagramCoverLogo(card.colors)} />,

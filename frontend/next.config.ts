@@ -126,6 +126,7 @@ const nextConfig: NextConfig = {
       initial_render_count: eventDiscovery.initial_render_count,
       server_feed_page_size: eventDiscovery.server_feed_page_size,
       campus_events_per_day: eventDiscovery.campus_events_per_day,
+      varsity_games_with_clubs: eventDiscovery.varsity_games_with_clubs,
       highlights: eventDiscovery.highlights,
       views: eventDiscovery.views,
     }),

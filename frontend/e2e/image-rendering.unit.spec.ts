@@ -59,7 +59,7 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) };
       if (id === "@/shared/layout") return loadComponent("shared/layout/stack");
       // The school link preview counts the feed's upcoming events; slides never read it.
-      if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getSchoolBrowseSnapshot: async () => ({ items: [{ id: 1, occurrences: [{ dtstart_utc: "2999-01-01T18:00:00Z", dtend_utc: "2999-01-01T20:00:00Z" }] }] }) };
+      if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getDefaultListEvents: async () => ([{ id: 1, occurrences: [{ dtstart_utc: "2999-01-01T18:00:00Z", dtend_utc: "2999-01-01T20:00:00Z" }] }]) };
       if (id === "@/features/clubs/api/clubDirectory.server" || id === "@/features/events/api/eventFeed.server") throw new Error("Slide rendering must not request club activity");
       if (id === "@/shared/api/schools.server") return {
         getRequestSchool: async () => requestSchool,

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Event } from "../src/shared/types";
 import type { PaginatedEventsResponse } from "../src/features/events/api/events.api";
+import { openNonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { buildEventFeedFirstScreen, keepDrawnEvents } from "../src/features/events/lib/eventFeedFirstScreen";
 import { resolveCampusSeasonFilters, resolveVarsityGamesFilter } from "../src/features/search/api/filterService";
 import { controlBox } from "../src/shared/config/controlBox";
@@ -130,4 +131,24 @@ test("the complete feed keeps the first screen's objects for the events it drew 
   expect(kept.generated_at).toBe(loaded.generated_at);
   expect(keepDrawnEvents(undefined, drawn)).toBeUndefined();
   expect(keepDrawnEvents(loaded, null)).toBe(loaded);
+});
+
+test("once a school's other hosts are told apart, its first screen is what Clubs only lists", () => {
+  // 7 is an office, 8 the student union; every other host is a club.
+  const hosts = openNonClubHosts({ slug: "uwaterloo", non_club_hosts: { campus: [7], student_gov: [8] } } as unknown as SchoolSummary);
+  const recent = new Date(NOW_MS - HOUR_MS).toISOString();
+  const items = [
+    event(1, 1, { club_id: 7, announced_at: recent }), event(2, 2, { club_id: 5 }), event(3, 3, { club_id: 8 }),
+    event(4, 4, { club_id: 7, cohosts: [{ id: 5 }] as Event["cohosts"] }),
+  ];
+  const open = buildEventFeedFirstScreen(feed(items, null), "uwaterloo", timezone, NOW_MS, hosts);
+  expect(open.events.map(item => item.id)).toEqual([2, 4]);
+  expect(open.total).toBe(2);
+  expect(open.latestAddedEvent).toBeNull();
+  expect(open.highlights.fresh).toEqual([]);
+
+  const closed = buildEventFeedFirstScreen(feed(items, null), "uwaterloo", timezone, NOW_MS, openNonClubHosts({ slug: "uwaterloo" } as SchoolSummary));
+  expect(closed.events.map(item => item.id)).toEqual([1, 2, 3, 4]);
+  expect(closed.total).toBe(4);
+  expect(closed.latestAddedEvent?.title).toBe("Event 1");
 });

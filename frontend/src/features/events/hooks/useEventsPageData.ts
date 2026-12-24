@@ -9,7 +9,7 @@ import {
   isSameFilterState,
   resolveStartFromMs,
 } from "@/features/search/api/filterService";
-import { isInHostScope } from "@/features/clubs/lib/nonClubHosts";
+import { isInHostScope, openNonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { usePreviewEvents } from "@/features/events/hooks/usePreviewEvents";
 import { useEventStats } from "@/features/events/hooks/useEventStats";
 import {
@@ -104,7 +104,7 @@ export function useEventsPageData({
   const listTimeMs = useListTime(currentTimeMs, queryRevision);
   // The start filter decides what is listed. A start before now reaches events the
   // snapshot does not hold, so those are read from the API, narrowed by the query.
-  const { getSchoolTimezone } = useSchoolDirectory();
+  const { getSchoolTimezone, schoolBySlug } = useSchoolDirectory();
   const startFrom = useSearchStore((state) => state.startFrom);
   const storedQuery = useSearchStore(useShallow(storeStatesToFilterState));
   const startMs = resolveStartFromMs(startFrom, listTimeMs, getSchoolTimezone(schoolFilter));
@@ -154,6 +154,8 @@ export function useEventsPageData({
   // highlights change only when the list does; until then, the server's cut.
   const highlightsTimeMs = listTimeMs ?? feed?.generated_at ?? serverFirstScreen?.listedAtMs ?? null;
   const { nonClubs, hostScope } = filters;
+  // The server cut the first screen by the hosts it knows are not clubs, not by those told to this reader alone.
+  const firstScreenKnowsHosts = nonClubs === null || openNonClubHosts(schoolBySlug.get(schoolFilter)) !== null;
   const highlights = useMemo(
     () => feed
       ? highlightsTimeMs === null ? null : buildEventHighlights(upcomingEvents, highlightsTimeMs, nonClubs)
@@ -167,8 +169,8 @@ export function useEventsPageData({
         upcomingEvents.filter((event) => isInHostScope(event, hostScope, nonClubs)),
         highlightsTimeMs,
       )
-      : nonClubs === null ? firstScreen?.latestAddedEvent ?? null : null,
-    [feed, firstScreen, highlightsTimeMs, upcomingEvents, hostScope, nonClubs],
+      : firstScreenKnowsHosts ? firstScreen?.latestAddedEvent ?? null : null,
+    [feed, firstScreen, firstScreenKnowsHosts, highlightsTimeMs, upcomingEvents, hostScope, nonClubs],
   );
 
   const appliedFilterState = storeStatesToFilterState(filters);
@@ -185,8 +187,8 @@ export function useEventsPageData({
   // start before now waits for the past events it reaches too.
   const listing: EventListing | null = feed && (!readsPast || pastEvents)
     ? { events: orderedEvents, total: filters.filteredEvents.length, complete: true }
-    // The first screen counts every host's events as clubs', so the host choice waits for the complete feed too.
-    : firstScreen && filters.nonClubs === null && isSameFilterState(appliedFilterState, EMPTY_FILTER_STATE)
+    // One that counts every host's events as clubs' leaves the host choice waiting for the complete feed too.
+    : firstScreen && firstScreenKnowsHosts && isSameFilterState(appliedFilterState, EMPTY_FILTER_STATE)
       ? { events: orderedEvents, total: firstScreen.total, complete: false }
       : null;
   const pastLoadFailed = readsPast && pastQuery.isLoadingError;
