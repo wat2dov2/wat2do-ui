@@ -63,7 +63,10 @@ def launch_agent_payloads() -> list[dict]:
             "ProgramArguments": [sys.executable, str(Path(__file__).resolve()), "watchdog"],
             "StartInterval": CONTROL.watchdog_interval_minutes * 60,
             "RunAtLoad": True,
-            "ProcessType": "Background",
+            # A busy Mac is what it must report: as a Background job one check took over 35
+            # minutes there (2026-12-24).
+            "ProcessType": "Standard",
+            "Nice": 10,
             "StandardOutPath": str(LOG_DIRECTORY / "watchdog.stdout.log"),
             "StandardErrorPath": str(LOG_DIRECTORY / "watchdog.stderr.log"),
         },
