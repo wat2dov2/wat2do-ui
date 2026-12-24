@@ -12,6 +12,7 @@ pub mod captions;
 pub mod credentials;
 pub mod follow_candidates;
 pub mod follows;
+pub mod positions;
 pub mod songs;
 
 use std::sync::LazyLock;

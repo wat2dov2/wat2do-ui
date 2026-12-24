@@ -17,12 +17,14 @@ import {
   buildCoverSlideModel,
   buildEventSlideModel,
   buildOutroSlideModel,
+  buildPositionsSlideModel,
   eventSlideAuthorWidth,
   fitEventSlidePoster,
   selectOutroEvents,
   type SlideEvent,
 } from "@/features/admin/lib/instagramSlides";
 import { getSchool } from "@/shared/api/schools.server";
+import type { ApiInstagramPositionPostResponse } from "@/shared/generated";
 import { getSchoolColors } from "@/shared/lib/schoolBranding";
 import { fitImageText, loadImageFonts } from "@/shared/services/imageFonts.server";
 import instagramPublishing from "../../../../../backend/controlbox/instagram_publishing.json" with { type: "json" };
@@ -53,11 +55,16 @@ interface OutroSlideRequest {
   /** The scrape window's other upcoming events, soonest first; may be empty. */
   events: SlideEvent[];
   school: string;
-  /** The batch's window (`window_end - window_start`) in hours; a day when absent. */
-  window_hours?: number | null;
 }
 
-type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest;
+interface PositionsSlideRequest {
+  kind: "positions";
+  /** The scrape window's recruiting posts, soonest deadline first; never empty. */
+  posts: ApiInstagramPositionPostResponse[];
+  school: string;
+}
+
+type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest | PositionsSlideRequest;
 
 const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
 // Next hot reloads this route while retaining the WASM package instance.
@@ -131,10 +138,15 @@ async function inlineImage(sourceUrl: string | null | undefined, kind: keyof typ
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
+/** A grid's poster images. An unavailable poster leaves only its own card's poster well blank. */
+function inlineCardPosters(cards: { source_image_url?: string | null }[]): Promise<string[]> {
+  return Promise.all(selectOutroEvents(cards).map(card => inlineImage(card.source_image_url, "outro").catch(() => "")));
+}
+
 async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
   const school = slide.kind === "event"
     ? slide.event.school ?? slide.school ?? ""
-    : slide.kind === "outro"
+    : slide.kind === "outro" || slide.kind === "positions"
       ? slide.school
       : slide.school ?? slide.events[0]?.school ?? "";
   const schoolRecord = await getSchool(school);
@@ -157,10 +169,6 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
   }
 
   if (slide.kind === "outro") {
-    // An unavailable poster leaves only its own card's poster well blank.
-    const posters = await Promise.all(
-      selectOutroEvents(slide.events).map(event => inlineImage(event.source_image_url, "outro").catch(() => "")),
-    );
     return (
       <OutroSlideTemplate
         model={buildOutroSlideModel({
@@ -168,9 +176,22 @@ async function buildSlide(slide: SlideRequest): Promise<React.ReactElement> {
           language: schoolRecord.language ?? "en",
           colors: getSchoolColors(schoolRecord),
           batchKind: slide.batch_kind,
-          windowHours: slide.window_hours ?? undefined,
           events: slide.events,
-          posters,
+          posters: await inlineCardPosters(slide.events),
+        })}
+      />
+    );
+  }
+
+  if (slide.kind === "positions") {
+    return (
+      <OutroSlideTemplate
+        model={buildPositionsSlideModel({
+          school,
+          language: schoolRecord.language ?? "en",
+          colors: getSchoolColors(schoolRecord),
+          posts: slide.posts,
+          posters: await inlineCardPosters(slide.posts),
         })}
       />
     );
@@ -211,6 +232,10 @@ function isSlideRequest(value: unknown): value is SlideRequest {
     const outro = slide as OutroSlideRequest;
     return Array.isArray(outro.events) && typeof outro.school === "string";
   }
+  if (slide.kind === "positions") {
+    const positions = slide as PositionsSlideRequest;
+    return Array.isArray(positions.posts) && typeof positions.school === "string";
+  }
   return false;
 }
 
@@ -229,6 +254,9 @@ export async function POST(request: NextRequest) {
   }
   if (body.kind === "cover" && body.events.length === 0) {
     return NextResponse.json({ error: "A cover needs at least one event" }, { status: 400 });
+  }
+  if (body.kind === "positions" && body.posts.length === 0) {
+    return NextResponse.json({ error: "A positions slide needs at least one post" }, { status: 400 });
   }
 
   const [fonts, , slide] = await Promise.all([loadImageFonts(), loadRenderer(), buildSlide(body)]);

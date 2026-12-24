@@ -1,5 +1,8 @@
 """The caption a carousel keeps once a removed club's slides come off it."""
 
+from types import SimpleNamespace
+
+from services.instagram_publishing import carousel_edits
 from services.instagram_publishing.carousel_edits import caption_without
 
 ENGLISH = (
@@ -181,3 +184,50 @@ def test_strip_matches_must_keep_the_carousel_order():
     assert strip_in_order([1, 2, 4])
     assert not strip_in_order([2, 1])
     assert not strip_in_order([3, 3])
+
+
+class _Rows:
+    """The one supabase query chain the plan reads a table with."""
+
+    def __init__(self, data):
+        self.data = data
+
+    def __getattr__(self, name):
+        return lambda *args: self
+
+    def execute(self):
+        return self
+
+
+def _plan_of(monkeypatch, *, items: int, removed: list[int], **images: str | None):
+    batch = {
+        "permalink": "https://www.instagram.com/p/ABC/",
+        "caption": "1. A\n\n2. B\n\nBye",
+        "published_cover_url": "cover",
+        "published_outro_url": "outro",
+        "published_positions_url": None,
+        "school_record": {"slug": "uwaterloo"},
+        **images,
+    }
+    slides = [
+        {"id": f"item-{n}", "position": n, "published_asset_url": f"event-{n}"}
+        for n in range(1, items + 1)
+    ]
+    tables = {
+        carousel_edits.INSTAGRAM_PUBLISH_BATCHES: batch,
+        carousel_edits.INSTAGRAM_PUBLISH_ITEMS: slides,
+    }
+    sb = SimpleNamespace(table=lambda name: _Rows(tables[name]))
+    monkeypatch.setattr(carousel_edits, "get_sb", lambda: sb)
+    edits = [{"id": n, "item_id": f"item-{n}", "caption_entry": None} for n in removed]
+    return carousel_edits._plan("b1", edits)
+
+
+def test_the_positions_slide_comes_after_the_outro_and_is_no_event_slide(monkeypatch):
+    plan = _plan_of(monkeypatch, items=2, removed=[1], published_positions_url="positions")
+    assert plan["urls"] == ["cover", "event-1", "event-2", "outro", "positions"]
+    assert plan["remove"] == [1]
+    # Taking both events off would leave only the cover, the outro and the positions.
+    assert plan["frames"] == 3
+    assert _plan_of(monkeypatch, items=2, removed=[1])["frames"] == 2
+    assert _plan_of(monkeypatch, items=2, removed=[1], published_outro_url=None)["frames"] == 1

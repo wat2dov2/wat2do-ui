@@ -169,6 +169,34 @@ def test_the_test_account_posts_an_api_post_through_the_composer(monkeypatch):
     assert "no Instagram API" in test_account.run("refresh-tokens", "testu")["error"]
 
 
+def test_the_test_draft_ends_with_the_outro_and_then_the_positions_slide(monkeypatch):
+    batch = {
+        "id": "b1",
+        "caption": "Hi",
+        "published_cover_url": "cover",
+        "published_outro_url": "outro",
+        "published_positions_url": "positions",
+    }
+    items = [{"event_id": 7, "position": 1, "published_asset_url": "event-7"}]
+
+    class Rows:
+        def __init__(self, data):
+            self.data = data
+
+        def __getattr__(self, name):
+            return lambda *args: self
+
+    tables = {
+        test_account.INSTAGRAM_PUBLISH_BATCHES: [batch],
+        test_account.INSTAGRAM_PUBLISH_ITEMS: items,
+    }
+    sb = SimpleNamespace(table=lambda name: Rows(tables[name]))
+    monkeypatch.setattr(test_account, "get_sb", lambda: sb)
+    assert test_account._ready_draft("testu")[2] == ["cover", "event-7", "outro", "positions"]
+    batch["published_positions_url"] = None
+    assert test_account._ready_draft("testu")[2] == ["cover", "event-7", "outro"]
+
+
 def _thumb(selected: str, x: int, y: int) -> Node:
     return Node(
         "",

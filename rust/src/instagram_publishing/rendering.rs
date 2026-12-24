@@ -13,6 +13,7 @@ use futures_util::StreamExt;
 use serde_json::{Value, json};
 
 use crate::api::json::httpx_json;
+use crate::api::routes::instagram_publishing::positions::PositionPost;
 use crate::constants::BUCKET_EVENT_IMAGES;
 use crate::settings::Settings;
 use crate::storage::Storage;
@@ -80,24 +81,27 @@ impl<'a> Renderer<'a> {
         .await
     }
 
-    /// `render_outro_asset`: the last slide, listing the window's other
-    /// events; its headline names the window ("in the last 3 days"), so
-    /// `window_hours` is the batch's `window_end - window_start`.
+    /// `render_outro_asset`: the slide after the events, listing the window's
+    /// other events.
     pub async fn outro(
         &self,
         events: &[Value],
         school: &str,
         batch_kind: &str,
-        window_hours: f64,
     ) -> Result<Rendered> {
         self.upload(json!({
             "kind": "outro",
             "batch_kind": batch_kind,
             "events": events,
             "school": school,
-            "window_hours": window_hours,
         }))
         .await
+    }
+
+    /// The very last slide: the clubs recruiting in the window, a card per post.
+    pub async fn positions(&self, posts: &[PositionPost], school: &str) -> Result<Rendered> {
+        self.upload(json!({"kind": "positions", "posts": posts, "school": school}))
+            .await
     }
 
     async fn upload(&self, slide: Value) -> Result<Rendered> {
@@ -289,24 +293,36 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn outros_and_employer_covers_name_their_kind() {
+    async fn outros_positions_and_employer_covers_name_their_kind() {
         // test_employer_cover_passes_its_kind_to_the_shared_renderer and
         // test_render_outro_asset_posts_the_other_events_even_when_there_are_none
         let site = serve(|_| (200, "image/jpeg", vec![0xff, 0xd8])).await;
         let (storage, _) = recording::storage("media", "https://media.test");
         let renderer = renderer(&site.url, &storage);
         // The recording storage cannot thumbnail these bytes; the request is what matters.
-        let _ = renderer.outro(&[], "uwaterloo", "events", 71.75).await;
+        let _ = renderer.outro(&[], "uwaterloo", "events").await;
         let _ = renderer
-            .outro(&[event(3)], "uwaterloo", "employers_on_campus", 24.0)
+            .outro(&[event(3)], "uwaterloo", "employers_on_campus")
             .await;
         let _ = renderer
             .cover(&[event(1)], "uwaterloo", "", "", 0, "employers_on_campus")
             .await;
+        let post = PositionPost {
+            club: "Robotics".into(),
+            ig_handle: None,
+            roles: vec!["VP Finance".into(), "Webmaster".into()],
+            deadline: chrono::NaiveDate::from_ymd_opt(2027, 1, 5),
+            source_image_url: Some("https://media.test/a.jpg".into()),
+        };
+        let _ = renderer.positions(&[post], "uwaterloo").await;
         let requests = site.recorded();
         assert_eq!(
+            requests[3].text(),
+            r#"{"kind":"positions","posts":[{"club":"Robotics","ig_handle":null,"roles":["VP Finance","Webmaster"],"deadline":"2027-01-05","source_image_url":"https://media.test/a.jpg"}],"school":"uwaterloo"}"#
+        );
+        assert_eq!(
             requests[0].text(),
-            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo","window_hours":71.75}"#
+            r#"{"kind":"outro","batch_kind":"events","events":[],"school":"uwaterloo"}"#
         );
         assert_eq!(requests[1].json()["events"][0]["id"], 3);
         assert_eq!(requests[1].json()["batch_kind"], "employers_on_campus");

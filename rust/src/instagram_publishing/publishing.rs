@@ -20,8 +20,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::meta::{GRAPH_HOST, MetaClient, PublishingQuota};
-use super::rendering::{Rendered, Renderer};
+use super::meta::{GRAPH_HOST, MetaClient, PublishingQuota, account_refused, post_refused};
+use super::rendering::Renderer;
 use super::{Refused, error_message, isoformat, job_error};
 use crate::api::events::model::Event;
 use crate::api::events::store;
@@ -119,7 +119,7 @@ impl<'a> Publisher<'a> {
             Err(outcome) => return Ok(outcome),
         };
         let batch_id = batch.row.id;
-        self.publish_claimed(batch).await?;
+        let positions_left_out = self.publish_claimed(batch).await?;
         let posted = batches::get_batch(self.db, batch_id)
             .await
             .map_err(job_error)?
@@ -128,6 +128,7 @@ impl<'a> Publisher<'a> {
             status: posted.status,
             batch_id,
             permalink: posted.permalink,
+            positions_left_out,
         })
     }
 
@@ -181,11 +182,11 @@ impl<'a> Publisher<'a> {
         }
         .await;
         match drawn {
-            Ok((slides, asset_urls)) => Ok(PrepareOutcome::Prepared(Prepared {
+            Ok(drawn) => Ok(PrepareOutcome::Prepared(Prepared {
                 batch_id,
                 caption: batch.row.caption.clone(),
-                slides: slides.into_iter().map(|slide| slide.url).collect(),
-                asset_urls,
+                slides: drawn.in_order().into_iter().map(str::to_owned).collect(),
+                asset_urls: drawn.events,
                 prepared_at: now,
             })),
             Err(error) => {
@@ -238,8 +239,8 @@ impl<'a> Publisher<'a> {
             )
             .into());
         };
-        let (Some(cover), Some(outro)) = (prepared.slides.first(), prepared.slides.last()) else {
-            return Err(Refused("The prepared draft has no slides".into()).into());
+        let Some(drawn) = prepared.drawn() else {
+            return Err(Refused("The prepared draft is missing slides".into()).into());
         };
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
@@ -249,9 +250,7 @@ impl<'a> Publisher<'a> {
             PostedCarousel {
                 media_id: found.id,
                 permalink: Some(found.permalink.clone()),
-                cover_url: cover.clone(),
-                outro_url: outro.clone(),
-                asset_urls: prepared.asset_urls.clone(),
+                drawn,
                 published_at: found.posted_at,
             },
         )
@@ -278,14 +277,16 @@ impl<'a> Publisher<'a> {
     }
 
     /// `publish_claimed_batch`: post a claimed batch; any failure marks it
-    /// failed with the reason.
-    async fn publish_claimed(&self, batch: Batch) -> Result<()> {
-        let batch_id = batch.row.id;
-        let error = match self.try_publish(&batch).await {
-            Ok(()) => return Ok(()),
-            Err(error) => error,
-        };
-        self.mark_failed(batch_id, &error).await
+    /// failed with the reason. Returns why it went up without its positions
+    /// slide, if it did.
+    async fn publish_claimed(&self, batch: Batch) -> Result<Option<String>> {
+        match self.try_publish(&batch).await {
+            Ok(positions_left_out) => Ok(positions_left_out),
+            Err(error) => {
+                self.mark_failed(batch.row.id, &error).await?;
+                Ok(None)
+            }
+        }
     }
 
     async fn mark_failed(&self, batch_id: Uuid, error: &anyhow::Error) -> Result<()> {
@@ -303,7 +304,7 @@ impl<'a> Publisher<'a> {
         Ok(())
     }
 
-    async fn try_publish(&self, batch: &Batch) -> Result<()> {
+    async fn try_publish(&self, batch: &Batch) -> Result<Option<String>> {
         let credentials = load_account_credentials(
             self.db,
             &self.encryption_key,
@@ -345,43 +346,27 @@ impl<'a> Publisher<'a> {
     }
 
     /// `_publish_claimed_batch`: draw the slides, post the carousel and keep
-    /// what was posted. The error says whether Instagram already has the post.
-    async fn post(&self, access_token: &str, batch: &Batch) -> Result<(), (bool, anyhow::Error)> {
+    /// what was posted. Returns why it has no positions slide, if one was left
+    /// out. The error says whether Instagram already has the post.
+    async fn post(
+        &self,
+        access_token: &str,
+        batch: &Batch,
+    ) -> Result<Option<String>, (bool, anyhow::Error)> {
         let before = |error: anyhow::Error| (false, error);
         let client = self.graph(access_token).map_err(before)?;
         let row = &batch.row;
         let user_id = row.instagram_user_id.as_deref().unwrap_or_default();
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
-        let (slides, asset_urls) = self
+        let mut drawn = self
             .render_slides(batch, Utc::now())
             .await
             .map_err(before)?;
-        let posted = async {
-            let mut child_ids = Vec::new();
-            for (index, slide) in slides.iter().enumerate() {
-                // Name the slide Meta refused, so a failed batch says which image it was.
-                let child = async {
-                    let child = client.create_image_container(user_id, &slide.url).await?;
-                    client.wait_until_ready(&child).await?;
-                    anyhow::Ok(child)
-                }
-                .await
-                .with_context(|| {
-                    format!("slide {} of {} ({})", index + 1, slides.len(), slide.url)
-                })?;
-                child_ids.push(child);
-            }
-            let carousel = client
-                .create_carousel_container(user_id, &child_ids, &row.caption)
-                .await?;
-            client.wait_until_ready(&carousel).await?;
-            client.publish(user_id, &carousel).await
-        };
-        let media_id = posted.await.map_err(before)?;
-        let (Some(cover), Some(outro)) = (slides.first(), slides.last()) else {
-            unreachable!("a carousel has a cover and an outro");
-        };
+        let media_id = post_drawn(&client, user_id, &mut drawn, &row.caption)
+            .await
+            .map_err(before)?;
+        let positions_left_out = drawn.positions_left_out.clone();
         let published_at = Utc::now();
         let permalink = match client.get_permalink(&media_id).await {
             Ok(permalink) => Some(permalink),
@@ -397,25 +382,18 @@ impl<'a> Publisher<'a> {
             PostedCarousel {
                 media_id,
                 permalink,
-                cover_url: cover.url.clone(),
-                outro_url: outro.url.clone(),
-                asset_urls,
+                drawn,
                 published_at,
             },
         )
         .await
-        .map_err(|error| (true, error))
+        .map_err(|error| (true, error))?;
+        Ok(positions_left_out)
     }
 
-    /// Every slide drawn from the events as they are now and uploaded, in
-    /// posting order (the cover, each event by position, the outro), each
-    /// event on the occurrence a carousel posted `now` promotes, and each
-    /// event's slide address.
-    async fn render_slides(
-        &self,
-        batch: &Batch,
-        now: DateTime<Utc>,
-    ) -> Result<(Vec<Rendered>, Vec<(i64, String)>)> {
+    /// Every slide drawn from the events and positions as they are now and
+    /// uploaded, each event on the occurrence a carousel posted `now` promotes.
+    async fn render_slides(&self, batch: &Batch, now: DateTime<Utc>) -> Result<Drawn> {
         let row = &batch.row;
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
@@ -427,23 +405,21 @@ impl<'a> Publisher<'a> {
                 .ok_or_else(|| anyhow!("slide {} has no event", item.row.id))?;
             events.push(event_slide(self.db, batch, event, now).await?);
         }
-        let mut slides = vec![
-            self.renderer
-                .cover(
-                    &events,
-                    &row.school,
-                    &row.cover_body,
-                    &row.local_date.to_string(),
-                    batch.new_event_count,
-                    &row.batch_kind,
-                )
-                .await?,
-        ];
-        let mut asset_urls = Vec::new();
+        let cover = self
+            .renderer
+            .cover(
+                &events,
+                &row.school,
+                &row.cover_body,
+                &row.local_date.to_string(),
+                batch.new_event_count,
+                &row.batch_kind,
+            )
+            .await?;
+        let mut event_slides = Vec::new();
         for event in &events {
             let slide = self.renderer.event(event).await?;
-            asset_urls.push((event["id"].as_i64().unwrap_or_default(), slide.url.clone()));
-            slides.push(slide);
+            event_slides.push((event["id"].as_i64().unwrap_or_default(), slide.url));
         }
         let mut others = Vec::new();
         // An event that ended since the batch was read has no date left to list.
@@ -452,17 +428,28 @@ impl<'a> Publisher<'a> {
                 others.push(Value::Object(slide_payload(self.db, event, now).await?));
             }
         }
-        slides.push(
-            self.renderer
-                .outro(
-                    &others,
-                    &row.school,
-                    &row.batch_kind,
-                    (row.window_end - row.window_start).num_minutes() as f64 / 60.0,
-                )
-                .await?,
-        );
-        Ok((slides, asset_urls))
+        let outro = self
+            .renderer
+            .outro(&others, &row.school, &row.batch_kind)
+            .await?;
+        let mut drawn = Drawn {
+            cover: cover.url,
+            events: event_slides,
+            outro: outro.url,
+            positions: None,
+            positions_left_out: None,
+        };
+        if !batch.position_posts.is_empty() {
+            let slide = self
+                .renderer
+                .positions(&batch.position_posts, &row.school)
+                .await;
+            match slide {
+                Ok(slide) => drawn.positions = Some(slide.url),
+                Err(error) => drawn.leave_out_positions(&error),
+            }
+        }
+        Ok(drawn)
     }
 
     /// The slides are history now: the batch keeps the images it posted
@@ -476,7 +463,8 @@ impl<'a> Publisher<'a> {
         for item in items {
             let asset_url = item.row.event_id.and_then(|id| {
                 posted
-                    .asset_urls
+                    .drawn
+                    .events
                     .iter()
                     .find(|(event_id, _)| *event_id == i64::from(id))
                     .map(|(_, url)| url.clone())
@@ -504,8 +492,9 @@ impl<'a> Publisher<'a> {
         sqlx::query(
             "UPDATE public.instagram_publish_batches SET status = $2, meta_media_id = $3, \
              permalink = $4, music_status = $5, music_error = $6, published_cover_url = $7, \
-             published_outro_url = $8, published_at = $9, updated_at = $9, error_message = NULL, \
-             story_status = $10, story_error = NULL WHERE id = $1",
+             published_outro_url = $8, published_positions_url = $9, published_at = $10, \
+             updated_at = $10, error_message = NULL, story_status = $11, story_error = NULL \
+             WHERE id = $1",
         )
         .bind(batch.row.id)
         .bind(STATUS_PUBLISHED)
@@ -513,8 +502,9 @@ impl<'a> Publisher<'a> {
         .bind(&posted.permalink)
         .bind(music_status)
         .bind(music_error)
-        .bind(&posted.cover_url)
-        .bind(&posted.outro_url)
+        .bind(&posted.drawn.cover)
+        .bind(&posted.drawn.outro)
+        .bind(&posted.drawn.positions)
         .bind(posted.published_at)
         .bind(story_status)
         .execute(self.db)
@@ -538,6 +528,8 @@ pub enum DraftOutcome {
         status: String,
         batch_id: Uuid,
         permalink: Option<String>,
+        /// Why it went up without its positions slide, if it did.
+        positions_left_out: Option<String>,
     },
 }
 
@@ -554,9 +546,130 @@ impl DraftOutcome {
                 status,
                 batch_id,
                 permalink,
-            } => json!({"status": status, "batch_id": batch_id, "permalink": permalink}),
+                positions_left_out,
+            } => {
+                let mut line =
+                    json!({"status": status, "batch_id": batch_id, "permalink": permalink});
+                if let Some(reason) = positions_left_out {
+                    line["positions_left_out"] = json!(reason);
+                }
+                line
+            }
         }
     }
+}
+
+/// A carousel's drawn slides, each image by what it shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Drawn {
+    cover: String,
+    /// Each event's slide, by event ID, in carousel order.
+    events: Vec<(i64, String)>,
+    outro: String,
+    /// The slide of new positions, when a club is recruiting.
+    positions: Option<String>,
+    /// Why the carousel goes up without that slide though a club is recruiting.
+    positions_left_out: Option<String>,
+}
+
+impl Drawn {
+    /// An extra slide never costs the school its post: go on without it.
+    fn leave_out_positions(&mut self, error: &anyhow::Error) {
+        tracing::warn!("The carousel goes up without its positions slide: {error:#}");
+        self.positions = None;
+        self.positions_left_out = Some(error_message(error));
+    }
+
+    /// Every image in posting order: the cover, the events, the outro, the positions.
+    fn in_order(&self) -> Vec<&str> {
+        std::iter::once(&self.cover)
+            .chain(self.events.iter().map(|(_, url)| url))
+            .chain([&self.outro])
+            .chain(&self.positions)
+            .map(String::as_str)
+            .collect()
+    }
+}
+
+/// Why Instagram has no post from a carousel it was offered.
+struct Unposted {
+    error: anyhow::Error,
+    /// Instagram had been asked to publish it, not only to take its slides.
+    asked_to_publish: bool,
+}
+
+impl Unposted {
+    /// Whether other slides may be offered instead: only when nothing can have
+    /// gone up (the school would have two posts) and Instagram did not refuse
+    /// the account itself.
+    fn may_offer_again(&self) -> bool {
+        if self.asked_to_publish {
+            post_refused(&self.error)
+        } else {
+            !account_refused(&self.error)
+        }
+    }
+}
+
+/// Offer Instagram a carousel of `slides`, each in a new container (one that
+/// is already in a carousel is refused), and publish it. Returns its media ID.
+async fn offer(
+    client: &MetaClient,
+    user_id: &str,
+    slides: &[&str],
+    caption: &str,
+) -> Result<String, Unposted> {
+    let carousel = async {
+        let mut child_ids = Vec::new();
+        for (index, slide) in slides.iter().enumerate() {
+            // Name the slide Meta refused, so a failed batch says which image it was.
+            let child = async {
+                let child = client.create_image_container(user_id, slide).await?;
+                client.wait_until_ready(&child).await?;
+                anyhow::Ok(child)
+            }
+            .await
+            .with_context(|| format!("slide {} of {} ({slide})", index + 1, slides.len()))?;
+            child_ids.push(child);
+        }
+        let carousel = client
+            .create_carousel_container(user_id, &child_ids, caption)
+            .await?;
+        client.wait_until_ready(&carousel).await?;
+        anyhow::Ok(carousel)
+    }
+    .await
+    .map_err(|error| Unposted {
+        error,
+        asked_to_publish: false,
+    })?;
+    client
+        .publish(user_id, &carousel)
+        .await
+        .map_err(|error| Unposted {
+            error,
+            asked_to_publish: true,
+        })
+}
+
+/// Post the drawn carousel and return its media ID. Meta's guide allows twenty
+/// images, but its error list still has one for more than ten (code 100,
+/// subcode 2207028), so a carousel refused with its positions slide is offered
+/// once more without it (Tony, 2026-12-24).
+async fn post_drawn(
+    client: &MetaClient,
+    user_id: &str,
+    drawn: &mut Drawn,
+    caption: &str,
+) -> Result<String> {
+    match offer(client, user_id, &drawn.in_order(), caption).await {
+        Err(refused) if drawn.positions.is_some() && refused.may_offer_again() => {
+            drawn.leave_out_positions(&refused.error);
+            offer(client, user_id, &drawn.in_order(), caption).await
+        }
+        offered => offered,
+    }
+    .map_err(|unposted| unposted.error)
 }
 
 /// How many of the account's newest posts `record_post` looks through.
@@ -571,11 +684,27 @@ const CLOCK_SLACK_MINUTES: i64 = 2;
 pub struct Prepared {
     pub batch_id: Uuid,
     pub caption: String,
-    /// Every slide's image in posting order: the cover, the events, the outro.
+    /// Every slide's image in posting order (`Drawn::in_order`).
     pub slides: Vec<String>,
     /// Each event's slide image, by event ID.
     pub asset_urls: Vec<(i64, String)>,
     pub prepared_at: DateTime<Utc>,
+}
+
+impl Prepared {
+    /// The slides by what they show, or `None` when one is missing.
+    fn drawn(&self) -> Option<Drawn> {
+        let mut slides = self.slides.iter().cloned();
+        let cover = slides.next()?;
+        let mut closing = slides.skip(self.asset_urls.len());
+        Some(Drawn {
+            cover,
+            events: self.asset_urls.clone(),
+            outro: closing.next()?,
+            positions: closing.next(),
+            positions_left_out: None,
+        })
+    }
 }
 
 /// What `prepare_draft` did with a school's draft for today.
@@ -678,7 +807,7 @@ fn schools_of(batch: &Batch) -> Vec<String> {
 pub struct RefreshedSlide {
     /// The slide's place in the posted carousel, the cover being 0.
     pub slide: usize,
-    /// How many slides the carousel has, cover and outro included.
+    /// How many slides the carousel has, cover, outro and positions included.
     pub slides: usize,
     /// The corrected slide's image.
     pub url: String,
@@ -746,7 +875,7 @@ impl Publisher<'_> {
         .await?;
         Ok(RefreshedSlide {
             slide: index + 1,
-            slides: items.len() + 2,
+            slides: items.len() + 2 + usize::from(batch.row.published_positions_url.is_some()),
             url: slide.url,
             caption,
         })
@@ -776,9 +905,7 @@ async fn event_slide(
 struct PostedCarousel {
     media_id: String,
     permalink: Option<String>,
-    cover_url: String,
-    outro_url: String,
-    asset_urls: Vec<(i64, String)>,
+    drawn: Drawn,
     published_at: DateTime<Utc>,
 }
 
@@ -817,6 +944,7 @@ pub async fn slide_payload(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::instagram_publishing::fake_http::{FakeServer, Recorded, Reply, json_reply, serve};
     use crate::pyjson::dumps_sorted;
 
     #[test]
@@ -839,6 +967,7 @@ mod tests {
                 status: "published".into(),
                 batch_id,
                 permalink: Some("https://www.instagram.com/p/ABC123/".into()),
+                positions_left_out: None,
             }),
             r#"{"batch_id": "00000000-0000-0000-0000-000000000000", "permalink": "https://www.instagram.com/p/ABC123/", "status": "published"}"#
         );
@@ -848,9 +977,18 @@ mod tests {
                 status: "failed".into(),
                 batch_id,
                 permalink: None,
+                positions_left_out: None,
             }),
             r#"{"batch_id": "00000000-0000-0000-0000-000000000000", "permalink": null, "status": "failed"}"#
         );
+        let line = DraftOutcome::Posted {
+            status: "published".into(),
+            batch_id,
+            permalink: None,
+            positions_left_out: Some("Invalid parameter".into()),
+        }
+        .to_json();
+        assert_eq!(line["positions_left_out"], "Invalid parameter");
     }
 
     fn media(id: &str, kind: &str, code: &str, timestamp: &str) -> Value {
@@ -925,6 +1063,7 @@ mod tests {
             caption: "Fresh events 👀\n🗓 Fri".into(),
             slides: vec![
                 "https://media.test/cover.jpg".into(),
+                "https://media.test/7.jpg".into(),
                 "https://media.test/outro.jpg".into(),
             ],
             asset_urls: vec![(7, "https://media.test/7.jpg".into())],
@@ -932,12 +1071,209 @@ mod tests {
         };
         let line = PrepareOutcome::Prepared(prepared.clone()).to_json();
         assert_eq!(line["status"], "prepared");
-        assert_eq!(line["slides"][1], "https://media.test/outro.jpg");
+        assert_eq!(line["slides"][2], "https://media.test/outro.jpg");
         // record-post reads the same line back from the file the sitting saved.
         assert_eq!(serde_json::from_value::<Prepared>(line).unwrap(), prepared);
         assert_eq!(
             PrepareOutcome::NotClaimed(DraftOutcome::NoDraft).to_json(),
             json!({"status": "none"})
         );
+    }
+
+    /// A full carousel's drawn slides: the cover, eight events and the outro,
+    /// then `positions`.
+    fn drawn(positions: Option<&str>) -> Drawn {
+        Drawn {
+            cover: "cover".into(),
+            events: (1..=8).map(|id| (id, format!("event-{id}"))).collect(),
+            outro: "outro".into(),
+            positions: positions.map(Into::into),
+            positions_left_out: None,
+        }
+    }
+
+    #[test]
+    fn a_prepared_draft_tells_its_outro_from_its_positions_slide() {
+        let prepared = |drawn: &Drawn| Prepared {
+            batch_id: Uuid::nil(),
+            caption: String::new(),
+            slides: drawn.in_order().into_iter().map(str::to_owned).collect(),
+            asset_urls: drawn.events.clone(),
+            prepared_at: at("2026-12-24T14:40:00Z"),
+        };
+        let full = drawn(Some("positions"));
+        assert_eq!(full.in_order().len(), 11);
+        assert_eq!(full.in_order()[9..], ["outro", "positions"]);
+        assert_eq!(prepared(&full).drawn(), Some(full));
+        let without = drawn(None);
+        assert_eq!(prepared(&without).drawn(), Some(without));
+        // A list cut short has no outro to record.
+        let mut short = prepared(&drawn(None));
+        short.slides.pop();
+        assert_eq!(short.drawn(), None);
+    }
+
+    /// A Graph API stand-in that numbers its containers and answers through
+    /// `refuse` first, which is told how many children the carousel offered
+    /// has (none while its slides are still being taken).
+    async fn graph(
+        refuse: impl Fn(&Recorded, usize) -> Option<Reply> + Send + Sync + 'static,
+    ) -> FakeServer {
+        let made = std::sync::atomic::AtomicUsize::new(0);
+        let children = std::sync::atomic::AtomicUsize::new(0);
+        serve(move |request| {
+            use std::sync::atomic::Ordering::SeqCst;
+            let body = request.text();
+            if body.starts_with("media_type=CAROUSEL") {
+                children.store(body.matches("%2C").count() + 1, SeqCst);
+            } else if body.starts_with("image_url=") {
+                children.store(0, SeqCst);
+            }
+            if let Some(reply) = refuse(request, children.load(SeqCst)) {
+                return reply;
+            }
+            if request.method == "GET" {
+                return json_reply(json!({"status_code": "FINISHED"}));
+            }
+            if is_publish(request) {
+                return json_reply(json!({"id": "media-1"}));
+            }
+            json_reply(json!({"id": format!("c{}", made.fetch_add(1, SeqCst))}))
+        })
+        .await
+    }
+
+    fn error(status: u16, code: i64, message: &str) -> Reply {
+        let body = json!({"error": {"message": message, "code": code}});
+        (status, "application/json", body.to_string().into_bytes())
+    }
+
+    async fn post_to(graph: &FakeServer, drawn: &mut Drawn) -> Result<String> {
+        let client = MetaClient::with_host(&graph.url, "token")
+            .unwrap()
+            .poll_interval(Duration::ZERO)
+            .fetch_retry_delay(Duration::ZERO);
+        post_drawn(&client, "1784", drawn, "Hi").await
+    }
+
+    /// The children of each carousel Instagram was offered, in order.
+    fn offered(graph: &FakeServer) -> Vec<Vec<String>> {
+        let children = |body: String| {
+            let rest = body.strip_prefix("media_type=CAROUSEL&children=")?;
+            let ids = rest.split('&').next()?.split("%2C");
+            Some(ids.map(str::to_owned).collect())
+        };
+        graph
+            .recorded()
+            .iter()
+            .filter_map(|request| children(request.text()))
+            .collect()
+    }
+
+    fn publishes(graph: &FakeServer) -> usize {
+        graph.recorded().iter().filter(|r| is_publish(r)).count()
+    }
+
+    fn is_publish(request: &Recorded) -> bool {
+        request.target.ends_with("/media_publish")
+    }
+
+    #[tokio::test]
+    async fn eleven_slides_go_up_as_they_are_when_instagram_takes_them() {
+        let graph = graph(|_, _| None).await;
+        let mut full = drawn(Some("positions"));
+        assert_eq!(post_to(&graph, &mut full).await.unwrap(), "media-1");
+        assert_eq!(full, drawn(Some("positions")));
+        assert_eq!(offered(&graph)[0].len(), 11);
+        assert_eq!((offered(&graph).len(), publishes(&graph)), (1, 1));
+    }
+
+    #[tokio::test]
+    async fn a_carousel_refused_with_its_positions_slide_goes_up_without_it() {
+        const TOO_MANY: &str = "Your post won't work as a carousel.";
+        // Refused as a container, once it is processed, or when it is published.
+        let as_container = graph(|request, children| {
+            let carousel = request.text().starts_with("media_type=CAROUSEL");
+            (carousel && children > 10).then(|| error(400, 100, TOO_MANY))
+        })
+        .await;
+        let once_processed = graph(|request, children| {
+            let failed = json!({"status_code": "ERROR", "status": TOO_MANY});
+            (request.method == "GET" && children > 10).then(|| json_reply(failed))
+        })
+        .await;
+        let when_published = graph(|request, children| {
+            (is_publish(request) && children > 10).then(|| error(400, 100, TOO_MANY))
+        })
+        .await;
+        for (graph, asked) in [(as_container, 1), (once_processed, 1), (when_published, 2)] {
+            let mut full = drawn(Some("positions"));
+            assert_eq!(post_to(&graph, &mut full).await.unwrap(), "media-1");
+            assert_eq!(full.positions, None);
+            assert!(full.positions_left_out.unwrap().contains(TOO_MANY));
+            let offered = offered(&graph);
+            assert_eq!([offered[0].len(), offered[1].len()], [11, 10]);
+            // A child already in a carousel is refused, so none is offered twice.
+            assert!(offered[1].iter().all(|id| !offered[0].contains(id)));
+            assert_eq!((offered.len(), publishes(&graph)), (2, asked));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_positions_image_instagram_cannot_take_leaves_the_post_without_it() {
+        let graph = graph(|request, _| {
+            let positions = request.text().starts_with("image_url=positions");
+            positions.then(|| error(400, 36003, "Invalid aspect ratio"))
+        })
+        .await;
+        let mut full = drawn(Some("positions"));
+        assert_eq!(post_to(&graph, &mut full).await.unwrap(), "media-1");
+        assert_eq!(full.positions, None);
+        assert_eq!(offered(&graph)[0].len(), 10);
+        assert_eq!((offered(&graph).len(), publishes(&graph)), (1, 1));
+    }
+
+    #[tokio::test]
+    async fn a_post_that_may_be_up_is_never_offered_again() {
+        // No word from Instagram, or trouble on its side: the post may still go up.
+        for reply in [
+            (502, "text/html", b"<html>".to_vec()),
+            error(500, 2, "Please retry your request later."),
+            error(400, -1, "Instagram server error"),
+        ] {
+            let graph = graph(move |request, _| is_publish(request).then(|| reply.clone())).await;
+            let mut full = drawn(Some("positions"));
+            assert!(post_to(&graph, &mut full).await.is_err());
+            assert_eq!((offered(&graph).len(), publishes(&graph)), (1, 1));
+        }
+    }
+
+    #[tokio::test]
+    async fn an_account_instagram_refuses_is_not_pushed_with_a_second_carousel() {
+        for code in [4, 9, 25, 190] {
+            let refusal = move || error(400, code, "We restrict certain activity");
+            let first_slide =
+                graph(move |request, _| request.text().starts_with("image_url=").then(refusal))
+                    .await;
+            let published = graph(move |request, _| is_publish(request).then(refusal)).await;
+            for (graph, asked) in [(first_slide, 0), (published, 1)] {
+                let mut full = drawn(Some("positions"));
+                assert!(post_to(&graph, &mut full).await.is_err());
+                assert_eq!(publishes(&graph), asked);
+                assert!(offered(&graph).len() <= 1);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_carousel_without_positions_fails_as_it_did() {
+        let graph =
+            graph(|request, _| is_publish(request).then(|| error(400, 100, "Invalid parameter")))
+                .await;
+        let mut plain = drawn(None);
+        let error = post_to(&graph, &mut plain).await.unwrap_err();
+        assert_eq!(error.to_string(), "Invalid parameter");
+        assert_eq!((offered(&graph).len(), publishes(&graph)), (1, 1));
+        assert_eq!(plain, drawn(None));
     }
 }

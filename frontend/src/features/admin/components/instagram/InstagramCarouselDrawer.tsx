@@ -25,7 +25,7 @@ import { InstagramMusicStatus } from "./InstagramMusicStatus";
 import { InstagramStoryStatus } from "./InstagramStoryStatus";
 import { InstagramEventEditor } from "./InstagramEventEditor";
 import { fetchEventById, updateEventAPI } from "@/features/events/api/events.api";
-import type { ApiInstagramPublishBatchResponse } from "@/shared/generated";
+import type { ApiInstagramPositionPostResponse, ApiInstagramPublishBatchResponse } from "@/shared/generated";
 import type { Event, EventFormData } from "@/shared/types";
 import {
   carouselEventIds,
@@ -34,7 +34,7 @@ import {
   publishedCarouselAssets,
 } from "@/features/admin/lib/instagramCarousel";
 import { CarouselSlidePreview } from "@/features/admin/components/instagram/CarouselSlidePreview";
-import { batchWindowHours, defaultCoverBody } from "@/features/admin/lib/instagramSlides";
+import { defaultCoverBody } from "@/features/admin/lib/instagramSlides";
 import instagramPublishingControl from "../../../../../../backend/controlbox/instagram_publishing.json";
 
 type Batch = ApiInstagramPublishBatchResponse;
@@ -55,8 +55,9 @@ interface InstagramCarouselDrawerProps {
 
 /** The cover is slide 0; event slides follow in carousel order. */
 const COVER_INDEX = 0;
-/** Stable empty list so a slide with no outro events keeps a steady prop identity. */
+/** Stable empty lists so an outro or positions slide with nothing to draw keeps a steady prop identity. */
 const EMPTY_EVENTS: Event[] = [];
+const EMPTY_POSTS: ApiInstagramPositionPostResponse[] = [];
 
 export function InstagramCarouselDrawer({
   batch,
@@ -311,11 +312,13 @@ export function InstagramCarouselDrawer({
                 stickerLabels={eventId == null ? undefined : batch.sticker_selections?.[String(eventId)]}
                 coverColors={coverColors}
                 cover={cover}
-                outroEvents={batch.published_outro_url && index === publishedAssets.length - 1 ? EMPTY_EVENTS : undefined}
+                // A published slide shows its image; the empty lists only name the slide.
+                outroEvents={publishedAssets[index] && publishedAssets[index] === batch.published_outro_url ? EMPTY_EVENTS : undefined}
+                positionPosts={publishedAssets[index] && publishedAssets[index] === batch.published_positions_url ? EMPTY_POSTS : undefined}
                 publishedAssetUrl={publishedAssets[index] ?? null}
               />
               ))}
-              {/* A draft's last slide lists the scrape's events that have no slide; it is not editable. */}
+              {/* A draft's outro lists the scrape's events that have no slide; it is not editable. */}
               {!publishedAssets.length && (
                 <CarouselSlidePreview
                   key="outro"
@@ -325,7 +328,18 @@ export function InstagramCarouselDrawer({
                   coverColors={coverColors}
                   cover={cover}
                   outroEvents={batch.other_events ?? EMPTY_EVENTS}
-                  windowHours={batchWindowHours(batch.window_start, batch.window_end)}
+                />
+              )}
+              {/* The very last slide lists the clubs recruiting in the same window; with none there is no slide. */}
+              {!publishedAssets.length && Boolean(batch.position_posts?.length) && (
+                <CarouselSlidePreview
+                  key="positions"
+                  slideIndex={slideCount + 1}
+                  slideCount={slideCount}
+                  event={null}
+                  coverColors={coverColors}
+                  cover={cover}
+                  positionPosts={batch.position_posts}
                 />
               )}
             </FormGrid>
