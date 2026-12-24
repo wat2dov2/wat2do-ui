@@ -1,18 +1,22 @@
+import { sportIcon } from "@/features/events/lib/sportIcon";
 import { clubCategoryInk, getClubCategoryConfig } from "@/shared/data/clubCategoryStyles";
 
 interface CampusEventCoverProps {
   title: string;
   category: string | null | undefined;
+  /** A varsity game: its sport's icon instead of its category's. */
+  sportsGame: boolean;
 }
 
 /**
  * The poster of a campus event whose page has no picture: its title on its
- * category's colour, with the category's icon (Tony, 2026-12-23). The host's
- * badge sits in the corner below it, as on every poster. The colour is a fixed
- * light one, so its ink is too, in both themes.
+ * category's colour, with the category's icon, or its sport's for a varsity game
+ * (Tony, 2026-12-23). The host's badge sits in the corner below it, as on every
+ * poster. The colour is a fixed light one, so its ink is too, in both themes.
  */
-export function CampusEventCover({ title, category }: CampusEventCoverProps) {
-  const { color, icon } = getClubCategoryConfig(category);
+export function CampusEventCover({ title, category, sportsGame }: CampusEventCoverProps) {
+  const { color, icon: categoryIcon } = getClubCategoryConfig(category);
+  const icon = sportsGame ? sportIcon(title) : categoryIcon;
   return (
     <div
       data-slot="campus-event-cover"
