@@ -24,9 +24,10 @@ static MONTH_FIRST: LazyLock<Regex> =
 static DAY_FIRST: LazyLock<Regex> = LazyLock::new(|| {
     pattern(r"(?i)\b(\d{1,2})(?:st|nd|rd|th|er)?\s+(\p{L}{3,9})\.?,?\s+(20\d\d)\b")
 });
-/// A year in an address, with the month and day after it: "/2026/09/08", "2026-09", "gala-2026".
+/// A date in an address, its day or not: "/2026/09/08", "2026-09". A year alone can be
+/// a season's, a prize's or a class's, and says nothing about the day.
 static ADDRESS: LazyLock<Regex> =
-    LazyLock::new(|| pattern(r"\b(20[2-9]\d)(?:[-/](\d{1,2})\b(?:[-/](\d{1,2})\b)?)?(?:\b|$)"));
+    LazyLock::new(|| pattern(r"\b(20[2-9]\d)[-/](\d{1,2})\b(?:[-/](\d{1,2})\b)?"));
 /// An address dated this long before its event can be the day it was announced.
 const ANNOUNCED: TimeDelta = TimeDelta::days(180);
 
@@ -78,7 +79,7 @@ fn years_of_that_day(page: &str, date: NaiveDate) -> Vec<i32> {
         .collect()
 }
 
-/// Whether each year in the address is the year of `date`. A day not long before
+/// Whether each date in the address is of the year of `date`. A day not long before
 /// it says nothing: many sites file an event under the day they announced it.
 fn address_years(url: &str, date: NaiveDate) -> Vec<bool> {
     let Ok(url) = Url::parse(url) else {
@@ -90,9 +91,8 @@ fn address_years(url: &str, date: NaiveDate) -> Vec<bool> {
         .filter_map(|found| {
             let year: i32 = found[1].parse().ok()?;
             let part = |index: usize| found.get(index)?.as_str().parse::<u32>().ok();
-            let day = part(2)
-                .and_then(|month| NaiveDate::from_ymd_opt(year, month, part(3).unwrap_or(1)));
-            let announced = day.is_some_and(|day| day <= date && date - day <= ANNOUNCED);
+            let day = NaiveDate::from_ymd_opt(year, part(2)?, part(3).unwrap_or(1))?;
+            let announced = day <= date && date - day <= ANNOUNCED;
             (year == date.year() || !announced).then_some(year == date.year())
         })
         .collect()
@@ -117,7 +117,7 @@ mod tests {
     }
 
     #[test]
-    fn a_year_in_the_address_wins() {
+    fn a_date_in_the_address_wins() {
         for (path, date, is_another) in [
             // Both were listed a year late in 2026.
             (
@@ -136,11 +136,18 @@ mod tests {
                 "2027-01-09",
                 true,
             ),
-            ("a.example/winter-gala-2026", "2027-01-09", true),
             // Announced in December for January.
             ("a.example/2026/12/15/winter-fair", "2027-01-09", false),
             ("a.example/2026/12/winter-fair", "2027-01-09", false),
+            // Not a date.
+            (
+                "a.example/featuring-2026-nobel-laureate",
+                "2027-01-22",
+                false,
+            ),
+            ("a.example/class-of-2026-reunion", "2027-01-09", false),
             ("a.example/2026-2027-season/show", "2027-01-09", false),
+            ("a.example/2026-27-season/show", "2027-01-09", false),
             ("a.example/events/6072", "2027-01-09", false),
         ] {
             assert_eq!(
