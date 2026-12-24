@@ -895,10 +895,11 @@ class EmulatorDevice:
         stopped state (``_unstop``). No other app's data is cleared: clearing Google Play
         services dropped the Android user's device and push registration. The emulator is
         then restarted, since its host process leaks memory. It runs once a day, when
-        ``reclaim_due`` says so.
+        ``reclaim_due`` says so, and leaves in ``_RECLAIMED_PATH`` what it freed.
         """
+        before = self.free_data_megabytes()
         if not reclaim_due():
-            return self.free_data_megabytes()
+            return before
         package = CONTROL.instagram_package
         for user in sorted(set(CONTROL.android_users_by_account())):
             folder = f"/data/user/{user}/{package}"
@@ -912,10 +913,19 @@ class EmulatorDevice:
                 shlex.quote(f"am force-stop --user {user} {package} && rm -rf {paths}"),
             )
             self._unstop(user)
+        # The emulator exits as soon as it is told to, and whatever Android has not written
+        # to its disk by then is undone at the next boot: on 2026-12-23 and 12-24 every
+        # deleted file was back after the restart.
+        self.adb("shell", "sync")
+        deleted = self.free_data_megabytes()
         _RECLAIMED_PATH.parent.mkdir(parents=True, exist_ok=True)
         _RECLAIMED_PATH.touch()
         self.restart("the daily reclaim (Instagram's caches deleted, qemu's memory given back)")
-        return self.free_data_megabytes()
+        free = self.free_data_megabytes()
+        _RECLAIMED_PATH.write_text(
+            f"MB free: {before} before, {deleted} after deleting, {free} after the restart\n"
+        )
+        return free
 
     def release_screen(self) -> None:
         """Stop this process's screen reader, so another process on the emulator can

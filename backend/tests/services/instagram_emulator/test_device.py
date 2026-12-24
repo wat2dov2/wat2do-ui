@@ -498,8 +498,10 @@ def test_reclaiming_deletes_instagram_caches_and_leaves_it_out_of_the_stopped_st
     commands = []
     # kill; the old one is gone; the new one booted; wake; its network answers.
     restart = [(0, ""), (1, ""), (0, "1\n"), (0, "RUNNING_UNLOCKED\n"), (0, ""), (0, ""), (0, "")]
-    outputs = [(0, "")] * (2 * len(users)) + restart + [(0, _df(800_000))]
+    outputs = [(0, _df(200_000))] + [(0, "")] * (2 * len(users) + 1) + [(0, _df(900_000))]
+    outputs += restart + [(0, _df(800_000))]
     assert _device(outputs, commands).reclaim_data() == 781
+    del commands[0]
     for index, user in enumerate(users):
         delete, unstop = commands[2 * index : 2 * index + 2]
         assert delete[3:8] == ["shell", "su", "0", "sh", "-c"]
@@ -511,10 +513,14 @@ def test_reclaiming_deletes_instagram_caches_and_leaves_it_out_of_the_stopped_st
         assert unstop[3:] == ["shell", "pm", "unstop", "--user", str(user), "com.instagram.android"]
     # Nothing else is cleared: clearing Google Play services dropped the users' registration.
     assert not any("clear" in command for command in commands)
-    assert reclaimed_path.exists()
-    # The emulator restarts last, after the record that stops tomorrow's repeat, and the
-    # reclaim waits for the new Android's network like any other restart.
-    assert commands[2 * len(users)][3:] == ["emu", "kill"]
+    # What it freed, before and after the restart, so files that came back are seen.
+    assert reclaimed_path.read_text() == (
+        "MB free: 195 before, 878 after deleting, 781 after the restart\n"
+    )
+    # The deletions are written to the disk before the emulator is stopped, or its next boot
+    # undoes them. The restart comes last, and waits for the new Android's network like any other.
+    sync, _free, kill = commands[2 * len(users) : 2 * len(users) + 3]
+    assert sync[3:] == ["shell", "sync"] and kill[3:] == ["emu", "kill"]
     assert commands[-2][3:5] == ["shell", "ping"]
     (line,) = restart_log.read_text().splitlines()
     assert "restart after: the daily reclaim" in line
