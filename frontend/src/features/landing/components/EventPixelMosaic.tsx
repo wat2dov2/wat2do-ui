@@ -84,10 +84,17 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
   const [ready, setReady] = useState(false);
   const { held, release, onPointerMove } = useHeldSquare(controllerRef);
   const [Card, setCard] = useState<typeof MosaicEventCard | null>(null);
-  // Without the cards the mosaic is only a backdrop, so a failed load is left for the next visit of the mouse.
-  const loadCard = (event: ReactPointerEvent) => {
-    if (Card || event.pointerType === "touch") return;
-    import("@/features/landing/components/MosaicEventCard").then((module) => setCard(() => module.MosaicEventCard), () => {});
+  const cardRequested = useRef(false);
+  // The card loads at the mouse's first move, not as it enters: a mouse already over the mosaic
+  // when the page becomes interactive never enters it. Without the cards the mosaic is only a
+  // backdrop, so a failed load is let go. A touch cannot rest on a square, so it shows none.
+  const trackPointer = (event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+    if (!cardRequested.current) {
+      cardRequested.current = true;
+      import("@/features/landing/components/MosaicEventCard").then((module) => setCard(() => module.MosaicEventCard), () => {});
+    }
+    onPointerMove(event);
   };
   // A theme switch redraws the mosaic, so the headline's posters always stand out from the page.
   const { isDarkMode } = useDarkMode();
@@ -179,7 +186,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
     <div
       aria-hidden="true"
       className={cn("absolute inset-0 overflow-hidden", !eventCards && "pointer-events-none", !ready && "bg-muted")}
-      {...(eventCards && { onPointerEnter: loadCard, onPointerMove, onPointerLeave: release })}
+      {...(eventCards && { onPointerMove: trackPointer, onPointerLeave: release })}
     >
       {/* React hoists this into the page's head. */}
       {priority ? <link rel="preload" as="image" href={previewAtlasUrl} /> : null}

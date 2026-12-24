@@ -33,7 +33,7 @@ function visibleArea(mosaic: DOMRect): MosaicRect {
 /**
  * Which of a mosaic's squares the pointer rests on. The square stops swapping
  * posters from the moment it is held, so what the page says about it stays
- * true. A touch cannot rest, so it holds nothing.
+ * true.
  */
 export function useHeldSquare(controllerRef: RefObject<MosaicController | null>) {
   const [held, setHeld] = useState<HeldSquare | null>(null);
@@ -51,7 +51,6 @@ export function useHeldSquare(controllerRef: RefObject<MosaicController | null>)
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onPointerMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === "touch") return;
     const mosaic = event.currentTarget.getBoundingClientRect();
     const square = controllerRef.current?.squareAt(event.clientX - mosaic.left, event.clientY - mosaic.top);
     if (!square) {
