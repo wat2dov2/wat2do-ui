@@ -51,7 +51,8 @@ interface EmailOtpFormProps extends Omit<ComponentProps<"form">, "onSubmit"> {
   isSubmitDisabled?: boolean;
   /** Explain a host-owned requirement on the disabled submit control. */
   submitDisabledReason?: string;
-  requestFooter?: ReactNode;
+  /** Drawn under the first step's button, from the email typed so far. */
+  requestFooter?: (email: string) => ReactNode;
   footer?: ReactNode;
   /**
    * Keeps the first step's button pressable before an email is typed and runs
@@ -250,7 +251,7 @@ export function EmailOtpForm({
           </Stack>
         ) : null}
 
-        {!flow.emailSent ? requestFooter : null}
+        {!flow.emailSent ? requestFooter?.(flow.email) : null}
         {footer}
       </FieldSet>
     </form>
