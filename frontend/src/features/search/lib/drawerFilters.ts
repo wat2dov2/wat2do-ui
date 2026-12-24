@@ -36,18 +36,16 @@ export function showOnlyFilters(filters: SearchFilters, { profileCompleted, requ
     sportsGameAvailable: filters.sportsGameAvailable,
   }).flatMap((config): DrawerFilter[] => {
     switch (config.id) {
-      // In the row.
+      // Left out: those in the row, those in a drawer group of their own, and exam de-stress, one of the campus seasons.
       case "emailed":
       case "date":
       case "location":
       case "freeFoodOnCampus":
       case "moreFilters":
-      // In a group of their own in the drawer.
       case "hostScope":
       case "minGoing":
       case "price":
       case "hasFood":
-      // Among the campus seasons.
       case "examDestress":
         return [];
       case "campusSeasons":

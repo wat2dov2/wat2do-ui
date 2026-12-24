@@ -20,7 +20,7 @@ function load<T>(path: string, modules: Record<string, unknown>, globals: Record
 }
 
 /** One hook, its state, effects and timers, and the time they run on. */
-function stage<Args extends unknown[], Result>(useHook: (react: object, clock: object) => (...args: Args) => Result) {
+function stage<Args extends unknown[], Result>(makeHook: (react: object, clock: object) => (...args: Args) => Result) {
   let now = START;
   const timers = new Map<number, { at: number; every: number | null; run: () => void }>();
   const slots: { value?: unknown; deps?: unknown[]; cleanup?: () => void }[] = [];
@@ -51,7 +51,7 @@ function stage<Args extends unknown[], Result>(useHook: (react: object, clock: o
   };
   const stop = (id: number) => timers.delete(id);
   const window = { setTimeout: start(false), setInterval: start(true), clearTimeout: stop, clearInterval: stop };
-  const hook = useHook(react, { window, Date: { now: () => now } });
+  const hook = makeHook(react, { window, Date: { now: () => now } });
   let args: Args;
   let result: Result;
   function render(...next: Args): Result {

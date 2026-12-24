@@ -8,6 +8,7 @@ import type { NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { findableClubs, findableEvents, suggestFor } from "@/features/search/lib/searchSuggestions";
 import { clubPagePath } from "@/shared/constants/routes";
+import { SEARCH_INPUT_SELECTOR } from "@/shared/constants/ui";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event, EventHostScope } from "@/shared/types";
 import { ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
@@ -56,7 +57,7 @@ export function SearchSuggestions({ school, hostScope, nonClubs, currentTimeMs, 
   const router = useRouter();
   const { getSchoolTimezone } = useSchoolDirectory();
   // The box may already hold the focus by the time this has loaded.
-  const [focusedFirst] = useState(() => boxRef.current?.contains(document.activeElement) ?? false);
+  const [focusedFirst] = useState(() => document.activeElement?.matches(SEARCH_INPUT_SELECTOR) ?? false);
   const [used, setUsed] = useState(focusedFirst);
   const { data: feed } = useQuery({ ...eventFeedQueryOptions(school), enabled: false });
   const { data: directory } = useQuery({ ...clubDirectoryQueryOptions(school), enabled: used });
