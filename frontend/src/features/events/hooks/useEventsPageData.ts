@@ -28,7 +28,7 @@ import i18n from "@/shared/lib/i18n";
 import {
   eventFeedQueryOptions,
   pastEventsQueryOptions,
-  latestVisibleAddedEvent,
+  newestAnnouncedEvent,
 } from "@/features/events/api/events.api";
 import { keepDrawnEvents, type EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { buildEventHighlights, withoutNonClubEvents } from "@/features/events/lib/eventHighlights";
@@ -160,16 +160,15 @@ export function useEventsPageData({
       : firstScreen ? withoutNonClubEvents(firstScreen.highlights, nonClubs) : null,
     [feed, firstScreen, highlightsTimeMs, upcomingEvents, nonClubs],
   );
-  // The newest event the reader's host choice lists, since selecting it searches the list.
+  // Of the events the reader's host choice lists, since selecting it searches the list.
   const latestAddedEvent = useMemo(
     () => feed
-      ? latestVisibleAddedEvent(
-        feed.latest_added_event,
-        events,
+      ? highlightsTimeMs === null ? null : newestAnnouncedEvent(
         upcomingEvents.filter((event) => isInHostScope(event, hostScope, nonClubs)),
+        highlightsTimeMs,
       )
       : nonClubs === null ? firstScreen?.latestAddedEvent ?? null : null,
-    [events, feed, firstScreen, upcomingEvents, hostScope, nonClubs],
+    [feed, firstScreen, highlightsTimeMs, upcomingEvents, hostScope, nonClubs],
   );
 
   const appliedFilterState = storeStatesToFilterState(filters);

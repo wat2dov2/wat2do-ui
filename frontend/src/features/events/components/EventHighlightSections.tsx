@@ -53,9 +53,10 @@ function EventCarouselRow({ title, sticker, events, eventStats, onEventClick }: 
 /*
  * PageFrame drops its top padding for the events page's sticky listing header,
  * which brings its own; these sections sit above that header, so they take the
- * same top padding (`pt-5`) to clear the navigation.
+ * same top padding (`pt-5`) to clear the navigation. With no row to show, the
+ * box goes too, or its padding would leave a gap above the page's title.
  */
-const SECTIONS_CLASS = "pt-5";
+const SECTIONS_CLASS = "pt-5 empty:hidden";
 
 interface EventHighlightSectionsProps {
   /** Null while the feed loads with no first screen; the skeleton holds the rows' places until then. */

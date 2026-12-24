@@ -78,15 +78,14 @@ test("the default list is one start-time order, whatever each event's category",
   expect(firstScreen.events.map(item => item.id)).toEqual([4, 1, 5, 6, 2, 3]);
 });
 
-test("the new line falls back to the newest event still on once the feed's latest has ended", () => {
-  const finished = event(1, -3, { added_at: new Date(NOW_MS - 600_000).toISOString() });
-  const items = [finished, event(2, 4), event(3, 30), event(4, 2)];
-  const firstScreen = buildEventFeedFirstScreen(feed(items, finished), "uwaterloo", timezone, NOW_MS);
-  // Of the events still on, event 2 was added last.
-  expect(firstScreen.latestAddedEvent?.title).toBe("Event 2");
-
-  const current = buildEventFeedFirstScreen(feed(items, items[2]!), "uwaterloo", timezone, NOW_MS);
-  expect(current.latestAddedEvent?.title).toBe("Event 3");
+test("the new line names the event still on that was announced last, whatever was added last", () => {
+  const announced = (hours: number) => ({ announced_at: new Date(NOW_MS - hours * HOUR_MS).toISOString() });
+  const finished = event(1, -3, announced(0.5));
+  const items = [finished, event(2, 4), event(3, 30, announced(5)), event(4, 2, announced(9))];
+  expect(buildEventFeedFirstScreen(feed(items, finished), "uwaterloo", timezone, NOW_MS).latestAddedEvent?.title).toBe("Event 3");
+  // Nothing announced in the last day: no line.
+  const quiet = [event(2, 4), event(5, 8, announced(30))];
+  expect(buildEventFeedFirstScreen(feed(quiet, quiet[0]!), "uwaterloo", timezone, NOW_MS).latestAddedEvent).toBeNull();
 });
 
 test("the filter row's feed-wide chips see past the first screen", () => {
