@@ -1062,6 +1062,20 @@ test("a campus event shows its poster, or a cover with its title and its categor
   expect(poster).not.toContain('data-slot="campus-event-cover"');
 });
 
+test("a varsity game without a poster shows its sport's icon, and a trophy for a sport without one", () => {
+  for (const [title, icon] of [
+    ["Women's Basketball vs Oregon", "basketball"], ["Men's Ice Hockey vs Laurier", "hockey"], ["Volleyball contre McGill", "volleyball"],
+    ["Men's Water Polo vs Pacific", "swimming"], ["Women's Squash vs Tufts", "other"],
+  ]) {
+    const html = render(EventCardImage, { variant: "card", event: {
+      id: 3, title, occurrences: [], added_at: "2026-12-24T00:00:00Z", is_directory_event: false, sports_game: true,
+      category: "Games & Recreation", club: "Athletics", club_id: CAMPUS_OFFICE_ID, source_image_url: null,
+    }});
+    expect(html).toContain(`/icons/sports/${icon}.svg`);
+    expect(html).not.toContain("/icons/club-categories/");
+  }
+});
+
 test("ordinary events retain their event poster even with a club profile picture", () => {
   const logo = "https://media.wat2do.io/organization-logos/club.jpg";
   const html = render(EventCardImage, { variant: "card", event: {
