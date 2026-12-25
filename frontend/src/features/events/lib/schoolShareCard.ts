@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import type { School } from "@/shared/api/schools.api";
+import { shareImageVersion } from "@/features/events/lib/shareImage";
 import { controlBox } from "@/shared/config/controlBox";
 import { getSchoolPublicUrl } from "@/shared/constants/schools";
 import { getSchoolColors, type SchoolColors } from "@/shared/lib/schoolBranding";
@@ -75,12 +75,8 @@ export function buildSchoolShareCard(
  * out the card's own words.
  */
 export function buildSchoolShareImage(school: string, card: SchoolShareCard): SeoImage {
-  const version = createHash("sha256")
-    .update(JSON.stringify(card))
-    .digest("base64url")
-    .slice(0, 12);
   return {
-    url: `${getSchoolCanonicalUrl(school, SCHOOL_SHARE_IMAGE_PATH)}?v=${version}`,
+    url: `${getSchoolCanonicalUrl(school, SCHOOL_SHARE_IMAGE_PATH)}?v=${shareImageVersion(card)}`,
     alt: [card.schoolName, card.eventsLine, card.asOfLine, "Wat2Do"].filter(Boolean).join(" · "),
     width: controlBox.socialPreviews.width,
     height: controlBox.socialPreviews.height,

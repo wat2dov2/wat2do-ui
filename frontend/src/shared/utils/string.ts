@@ -47,6 +47,14 @@ export function nameInitial(name: string): string {
   return name.replace(/^@/, "").slice(0, 1).toUpperCase();
 }
 
+/** Pictographs, flags, the skin tones, joiners, variation selectors, keycaps and tags that build them, and decorative glyphs. */
+const DECORATION = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200d|\ufe0e|\ufe0f|\u20e3|[\u{e0020}-\u{e007f}]|[✦✧✮☆❮❯˚]/gu;
+
+/** Text as search results and shared links show it: no emoji or decorative glyphs, a plain dash for an em dash, one space between words. */
+export function plainText(text: string): string {
+  return text.replace(DECORATION, " ").replace(/\u2014/g, "-").replace(/\s+/g, " ").trim();
+}
+
 /**
  * Text compared without its accents or capitals.
  *

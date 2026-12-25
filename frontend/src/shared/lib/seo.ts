@@ -5,6 +5,7 @@ import { controlBox } from "@/shared/config/controlBox";
 import { EXTERNAL_LINKS, schoolInstagramUrl } from "@/shared/constants/links";
 import { ROUTES } from "@/shared/constants/routes";
 import { getSchoolFromRequestHost, getSchoolPublicUrl, resolveSchool } from "@/shared/constants/schools";
+import { plainText } from "@/shared/utils/string";
 
 const SITE_NAME = "Wat2Do";
 const PRODUCTION_ORIGIN = "https://wat2do.io";
@@ -47,6 +48,8 @@ interface PublicPageMetadataOptions {
   image?: SeoImage;
   index?: boolean;
   language?: SeoLanguage;
+  /** What a shared link says, when that is not what a search result says. */
+  preview?: { title: string; description: string };
 }
 
 interface NoIndexMetadataOptions {
@@ -110,6 +113,7 @@ export function buildPublicPageMetadata({
   image = BRAND_SHARE_IMAGE,
   index = true,
   language = "en",
+  preview = { title, description },
 }: PublicPageMetadataOptions): Metadata {
   return {
     title: { absolute: title },
@@ -128,8 +132,7 @@ export function buildPublicPageMetadata({
     },
     openGraph: {
       type: "website",
-      title,
-      description,
+      ...preview,
       url: canonicalUrl,
       siteName: SITE_NAME,
       locale: OPEN_GRAPH_LOCALES[language],
@@ -137,8 +140,7 @@ export function buildPublicPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
+      ...preview,
       images: [image],
     },
   };
@@ -516,14 +518,6 @@ const RECORD_PAGE_COPY: Record<SeoLanguage, RecordPageCopyBook> = {
   },
 };
 
-/** Pictographs, flags, the skin tones, joiners, variation selectors, keycaps and tags that build them, and decorative glyphs. */
-const DECORATION = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200d|\ufe0e|\ufe0f|\u20e3|[\u{e0020}-\u{e007f}]|[✦✧✮☆❮❯˚]/gu;
-
-/** Text as a search result shows it: no emoji or decorative glyphs, a plain dash for an em dash, one space between words. */
-function plainText(text: string): string {
-  return text.replace(DECORATION, " ").replace(/\u2014/g, "-").replace(/\s+/g, " ").trim();
-}
-
 /** What a record's page calls it when its name is only decoration (a club named "🐟"). */
 const UNNAMED_RECORD: Record<SeoLanguage, Record<RecordPage, string>> = {
   en: { event: "Event", club: "Club" },
@@ -646,6 +640,8 @@ interface RecordPageMetadataOptions {
   path: string;
   image: SeoImage;
   index: boolean;
+  /** What a shared link to it says instead of the page's own title and description. */
+  preview?: { title: string; description: string };
 }
 
 /** An event's or a club's page metadata, in its school's language, on its school's own host. */
@@ -657,6 +653,7 @@ export function buildRecordPageMetadata({
   path,
   image,
   index,
+  preview,
 }: RecordPageMetadataOptions): Metadata {
   const { title, description } = buildRecordPageCopy(page, record, school, schoolRecord);
   return buildPublicPageMetadata({
@@ -666,6 +663,7 @@ export function buildRecordPageMetadata({
     image,
     index: indexOnSchoolSite(schoolRecord, index),
     language: schoolRecord?.language ?? "en",
+    preview,
   });
 }
 
