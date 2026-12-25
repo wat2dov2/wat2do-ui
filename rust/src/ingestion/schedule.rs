@@ -111,9 +111,11 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
         ("RunAtLoad".to_owned(), Plist::Bool(true)),
         // Never Background: launchd throttles such a job's disk reads too, so on a Mac short of
         // memory a label run that takes 14 s hit its 7 min limit nine times out of nine
-        // (2026-12-24). Nice keeps the emulator, a Standard process, ahead of it.
+        // (2026-12-24). Nice keeps the emulator, a Standard process, ahead of it, and 5
+        // keeps this ahead of the builds (nice 10): at 15 a build left every profile
+        // load to time out for three hours (2026-12-25).
         ("ProcessType".to_owned(), "Standard".into()),
-        ("Nice".to_owned(), Plist::Integer(15)),
+        ("Nice".to_owned(), Plist::Integer(5)),
         ("StandardOutPath".to_owned(), log_path(job.stdout).into()),
         ("StandardErrorPath".to_owned(), log_path(job.stderr).into()),
     ]);
@@ -231,7 +233,7 @@ mod tests {
             );
             assert_eq!(payload["RunAtLoad"], Plist::Bool(true));
             assert_eq!(payload["ProcessType"], Plist::from("Standard"));
-            assert_eq!(payload["Nice"], Plist::Integer(15));
+            assert_eq!(payload["Nice"], Plist::Integer(5));
             let Plist::Dict(environment) = &payload["EnvironmentVariables"] else {
                 panic!("no environment");
             };
