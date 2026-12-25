@@ -2083,6 +2083,34 @@ class PartnersControl(_ControlModel):
         return self
 
 
+class TeamPhotosTeamControl(_ControlModel):
+    """The photos one varsity team's games take turns with when they have no picture."""
+
+    school: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
+    # As the school's schedule names it, without whose team it is ("Track & Field").
+    sport: str = Field(min_length=1, max_length=60)
+    # "any" when the schedule does not say whose team plays.
+    players: Literal["men", "women", "any"]
+    # Looked at one by one, cut to 3:4 and kept in our own storage.
+    photos: list[
+        Annotated[str, Field(pattern=r"^https://media\.wat2do\.io/event-images/[0-9a-f]{32}\.jpg$")]
+    ] = Field(min_length=1, max_length=12)
+
+
+class TeamPhotosControl(_ControlModel):
+    teams: list[TeamPhotosTeamControl]
+
+    @model_validator(mode="after")
+    def _validate_teams(self) -> "TeamPhotosControl":
+        teams = [(team.school, team.sport.lower(), team.players) for team in self.teams]
+        if len(set(teams)) != len(teams):
+            raise ValueError("each team must be listed once")
+        photos = [photo for team in self.teams for photo in team.photos]
+        if len(set(photos)) != len(photos):
+            raise ValueError("a photo must belong to one team")
+        return self
+
+
 class OutreachControl(_ControlModel):
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     agent_timeout_seconds: int = Field(gt=0, le=3600)
@@ -2530,6 +2558,7 @@ class ControlBox(_ControlModel):
     club_payouts: ClubPayoutsControl
     legal: LegalControl
     partners: PartnersControl
+    team_photos: TeamPhotosControl
     instagram_follow: InstagramFollowControl
     instagram_dms: InstagramDmsControl
     instagram_sessions: InstagramSessionsControl

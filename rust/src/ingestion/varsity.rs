@@ -158,7 +158,7 @@ const SHARED: [&str; 8] = [
 /// The words of a sport or a team's name that tell teams apart, with the
 /// abbreviations teams go by ("WBB", "T&F/XC") and the names some have for
 /// their men's and women's teams written out.
-fn words(name: &str) -> HashSet<String> {
+pub(super) fn words(name: &str) -> HashSet<String> {
     name.to_lowercase()
         .replace(['\'', '\u{2019}'], "")
         .replace("t&f", "tf")

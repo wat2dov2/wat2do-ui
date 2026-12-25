@@ -22,8 +22,10 @@ use super::items::Item;
 use super::labels::{Labels, Pick, read_events, save};
 use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sightings};
 use super::presort::{Batches, Verdict, settle};
+use super::team_photos::give;
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
+use crate::controlbox::{Players, TeamPhotos};
 use crate::schools;
 use crate::time_zones::Tz;
 
@@ -1856,4 +1858,84 @@ async fn a_source_fills_only_its_institutions_events_that_have_no_picture() {
             .await
             .unwrap();
     assert_eq!(stored, new);
+}
+
+#[tokio::test]
+async fn games_without_a_picture_get_their_own_teams_photos() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Gryphon Athletics").await;
+    let starts = Utc.with_ymd_and_hms(2099, 2, 1, 17, 0, 0).unwrap();
+    let games: Vec<CampusEvent> = [
+        "Women's Hockey vs York Lions",
+        "Men's Hockey vs York Lions",
+        "Women's Hockey vs Brock Badgers",
+        "Women's Hockey vs Western Mustangs",
+        "Women's Hockey vs Queen's Gaels",
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(index, title)| {
+        let starts = starts + TimeDelta::days(index as i64 * 7);
+        CampusEvent {
+            dates: vec![(starts, None)],
+            ..campus_event(
+                &format!("https://gryphons.example.ca/{slug}/{index}"),
+                title,
+                office,
+                starts,
+            )
+        }
+    })
+    .collect();
+    for game in &games {
+        let outcome = list(&db, &school, &Source::default(), game, &[]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Listed);
+    }
+    let own = "https://media.example.edu/own.jpg";
+    sqlx::query("UPDATE public.all_events SET source_image_url = $2 WHERE source_url = $1")
+        .bind(&games[2].url)
+        .bind(own)
+        .execute(&db)
+        .await
+        .unwrap();
+
+    let photo = |name: &str| format!("https://media.example.edu/{name}.jpg");
+    let team = |school: &str, players: Players, photos: &[&str]| TeamPhotos {
+        school: school.to_owned(),
+        sport: "Hockey".to_owned(),
+        players,
+        photos: photos.iter().map(|name| photo(name)).collect(),
+    };
+    let teams = [
+        team("another-school", Players::Men, &["theirs"]),
+        team(&slug, Players::Women, &["first", "second"]),
+    ];
+    let shown = || async {
+        let mut pictures = Vec::new();
+        for game in &games {
+            let picture: Option<String> = sqlx::query_scalar(
+                "SELECT source_image_url::text FROM public.all_events WHERE source_url = $1",
+            )
+            .bind(&game.url)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            pictures.push(picture);
+        }
+        pictures
+    };
+    assert_eq!(give(&db, &school, &games, &teams).await.unwrap(), 3);
+    let expected = [
+        Some(photo("first")),
+        None,
+        Some(own.to_owned()),
+        Some(photo("second")),
+        Some(photo("first")),
+    ];
+    assert_eq!(shown().await, expected);
+    // The next read of the schedule changes nothing.
+    assert_eq!(give(&db, &school, &games, &teams).await.unwrap(), 0);
+    assert_eq!(shown().await, expected);
 }
