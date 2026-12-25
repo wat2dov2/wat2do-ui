@@ -35,9 +35,9 @@ const POSITION_TYPES: &[&str] = &[
 ];
 const SORT_ORDERS: &[&str] = &["asc", "desc"];
 
-/// When a position counts as open: active, and either its deadline is today or
-/// later on its own school's calendar (it closes at that school's midnight) or,
-/// undated, it was added within `undated_visibility_months`.
+/// When a position counts as open: active, and either its deadline is still ahead
+/// (the exact time when it states one, else the end of its day at its own school)
+/// or, undated, it was added within `undated_visibility_months`.
 #[derive(Debug, Clone, Copy)]
 pub struct OpenWindow {
     pub now: DateTime<Utc>,
@@ -63,7 +63,9 @@ impl OpenWindow {
     /// bound to the given placeholders.
     pub fn sql(alias: &str, now: &str, cutoff: &str) -> String {
         format!(
-            "{alias}.is_active AND ({alias}.deadline_date >= \
+            "{alias}.is_active \
+             AND ({alias}.deadline_at IS NULL OR {alias}.deadline_at > {now}::timestamptz) \
+             AND ({alias}.deadline_date >= \
                  (SELECT ({now}::timestamptz AT TIME ZONE zone.timezone)::date \
                   FROM public.schools zone WHERE zone.id = {alias}.school_id) \
              OR ({alias}.deadline_date IS NULL AND {alias}.added_at >= {cutoff}))"
@@ -577,6 +579,64 @@ mod tests {
                 .collect();
             assert_eq!(listed, open, "{instant}");
         }
+    }
+
+    #[tokio::test]
+    async fn an_exact_deadline_closes_at_its_time_and_never_outlives_its_day() {
+        let Some(db) = crate::api::test_database::database() else {
+            return;
+        };
+        // Due January 15 at 5 PM in Waterloo.
+        let id: i32 = sqlx::query_scalar(
+            "WITH host AS ( \
+                 INSERT INTO public.clubs (club_name, school_id, status) \
+                 SELECT $1, id, 'approved' FROM public.schools WHERE slug = 'uwaterloo' \
+                 RETURNING id, school_id) \
+             INSERT INTO public.positions (club_id, school_id, title, description, \
+                 position_type, source_url, deadline_date, deadline_at) \
+             SELECT id, school_id, 'Treasurer', 'Keeps the books.', 'executive', $2, \
+                 DATE '2027-01-15', '2027-01-15T22:00:00Z' FROM host RETURNING id",
+        )
+        .bind(format!("Timed club {}", uuid::Uuid::new_v4().simple()))
+        .bind(format!(
+            "https://example.com/{}",
+            uuid::Uuid::new_v4().simple()
+        ))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        let listed = async |instant: &str| -> bool {
+            let window = OpenWindow::at(instant.parse().unwrap());
+            sqlx::query_scalar(&format!(
+                "SELECT {} FROM public.positions p WHERE p.id = $1",
+                OpenWindow::sql("p", "$2", "$3")
+            ))
+            .bind(id)
+            .bind(window.now)
+            .bind(window.cutoff)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        };
+        assert!(listed("2027-01-15T21:59:00Z").await);
+        assert!(!listed("2027-01-15T22:00:00Z").await);
+
+        // The day alone is rewritten: first to the time's own day, which keeps the
+        // time, then to a later one, whose old time must not close it early.
+        let kept_time = async |day: &str| -> bool {
+            sqlx::query_scalar(
+                "UPDATE public.positions SET deadline_date = $2::date WHERE id = $1 \
+                 RETURNING deadline_at IS NOT NULL",
+            )
+            .bind(id)
+            .bind(day)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        };
+        assert!(kept_time("2027-01-15").await);
+        assert!(!kept_time("2027-02-20").await);
+        assert!(listed("2027-01-15T22:00:00Z").await);
     }
 
     #[test]

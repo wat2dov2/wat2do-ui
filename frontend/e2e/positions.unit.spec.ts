@@ -35,6 +35,14 @@ test("a position due today stays until its school's midnight, not UTC's", () => 
   expect(listed("2026-12-24T05:30:00Z", "America/Vancouver")).toBe(true);
 });
 
+test("a position with an exact deadline leaves the list at that time, so none is listed as closed", () => {
+  const due = { ...position("2026-12-01T00:00:00Z", "2026-12-23"), deadline_at: "2026-12-23T22:00:00Z" } as Position;
+  const listed = (instant: string) => filterPositions([due], filters, TORONTO, Date.parse(instant)).length === 1;
+  // 4:59 PM, then 5 PM in Toronto on the day it is due.
+  expect(listed("2026-12-23T21:59:00Z")).toBe(true);
+  expect(listed("2026-12-23T22:00:00Z")).toBe(false);
+});
+
 test("four-month expiry clamps short months and keeps the same UTC instant across DST", () => {
   const instant = Date.parse("2026-06-30T12:00:00Z");
   const before = position("2026-02-28T11:59:59Z");
