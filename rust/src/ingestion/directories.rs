@@ -31,8 +31,9 @@ use super::page_image::{ListingEntry, download, event_page, extract_poster, list
 use super::robots::Robots;
 use super::state_directory;
 use super::stated_year::is_another_year;
+use super::team_photos;
 use crate::claude::{self, Agent, Limited, claude_environment, remove_leftovers};
-use crate::controlbox::INGESTION;
+use crate::controlbox::{INGESTION, TEAM_PHOTOS};
 use crate::prompts;
 use crate::pyjson::dumps;
 use crate::revalidation::revalidate_schools;
@@ -268,7 +269,8 @@ async fn fill_pictures(
     Ok(())
 }
 
-/// List a schedule's home games, with no agent.
+/// List a schedule's home games, with no agent, and give those without a picture
+/// one of their team's photos.
 async fn scrape_schedule(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Result<Counts> {
     let (school, _, horizon) = school_window(pool, source, now).await?;
     let (games, mut counts) = campus::home_games(pool, &school, source, now, horizon).await?;
@@ -276,6 +278,11 @@ async fn scrape_schedule(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> 
         &mut counts,
         list_campus_events(pool, &school, source, &games, &HashMap::new()).await?,
     );
+    let given = team_photos::give(pool, &school, &games, &TEAM_PHOTOS.teams).await?;
+    if given > 0 {
+        revalidate_schools(std::slice::from_ref(&school.slug), &["events"]).await;
+        counts.insert("team_photos_given".to_owned(), given);
+    }
     Ok(counts)
 }
 
