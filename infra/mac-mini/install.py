@@ -96,11 +96,12 @@ JOBS: dict[str, dict[str, object]] = {
         "instagram-account-stats",
         StartCalendarInterval={"Hour": 6, "Minute": 0},
     ),
-    # At night, well before the morning's carousels; it can take its time.
+    # At night, well before the morning's carousels. Interactive, since a Standard job got next to
+    # no CPU for hours while this Mac was building (2026-12-25).
     "io.wat2do.event-mosaics": timer(
         "io.wat2do.event-mosaics",
         "event-mosaics",
-        Nice=15,
+        ProcessType="Interactive",
         StartCalendarInterval={"Hour": 3, "Minute": 0},
     ),
 }
