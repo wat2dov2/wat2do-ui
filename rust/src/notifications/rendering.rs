@@ -54,6 +54,10 @@ const FOOTER: &str = "wat2do helps students discover campus events.";
 const GRID_GUTTER_PX: u32 = 8;
 /// Space under each row of digest cards.
 const GRID_ROW_GAP_PX: u32 = 10;
+/// How much text a digest card holds on two lines on a phone, at the 16px Outlook draws it in
+/// (9 in 10 club names cut here, and 96 in 100 titles and places, take no third line).
+const CLUB_NAME_CHARS: usize = 30;
+const CARD_LINE_CHARS: usize = 36;
 const REMINDER_INTRO: &str = "You're going to this event. It starts in about an hour.";
 
 fn or<'a>(value: &'a str, fallback: &'a str) -> &'a str {
@@ -298,9 +302,8 @@ fn grid_card(href: &str, media: &CardMedia, title: &str, details: &[String]) -> 
         .iter()
         .map(|detail| {
             format!(
-                r#"<div class="w2d-muted" style="color:{MUTED_FOREGROUND};font:14px/20px {FONT};{}">{}</div>"#,
-                two_lines(20),
-                escape(detail)
+                r#"<div class="w2d-muted" style="color:{MUTED_FOREGROUND};font:14px/20px {FONT};{TWO_LINES}">{}</div>"#,
+                escape(&shorten(detail, CARD_LINE_CHARS))
             )
         })
         .collect();
@@ -314,20 +317,30 @@ fn grid_card(href: &str, media: &CardMedia, title: &str, details: &[String]) -> 
         image = image,
         club = club_line(media),
         font = FONT,
-        title = escape(title),
-        clamp = two_lines(22),
+        title = escape(&shorten(title, CARD_LINE_CHARS)),
+        clamp = TWO_LINES,
         details = detail_lines,
     )
 }
 
-/// Cuts a digest card's text at two lines with an ellipsis (Tony, 2026-12-03: a long club
-/// name ran to five lines). Clients without line-clamp, such as Gmail, still stop at two
-/// lines through the max-height, just without the ellipsis.
-fn two_lines(line_height_px: u32) -> String {
-    format!(
-        "display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;max-height:{}px;",
-        line_height_px * 2
-    )
+/// Cuts a digest card's text at two lines with an ellipsis where a mail app can (Tony,
+/// 2026-12-03: a long club name ran to five lines). [`shorten`] does it for the others. Never a
+/// max-height: Outlook on a phone ignores the font sizes, and sliced the second line in half.
+const TWO_LINES: &str = "display:block;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;";
+
+/// `text` in at most `limit` characters, cut after a whole word where there is one, with an ellipsis.
+fn shorten(text: &str, limit: usize) -> String {
+    if text.chars().count() <= limit {
+        return text.to_owned();
+    }
+    let head: String = text.chars().take(limit - 1).collect();
+    let cuts_a_word = !text.chars().nth(limit - 1).is_some_and(char::is_whitespace);
+    let whole: &str = match head.rfind(char::is_whitespace) {
+        Some(space) if cuts_a_word && space >= head.len() / 2 => &head[..space],
+        _ => &head,
+    };
+    let kept = whole.trim_end_matches(|c: char| !c.is_alphanumeric() && !")!?".contains(c));
+    format!("{}\u{2026}", if kept.is_empty() { whole } else { kept })
 }
 
 /// The posting club's round profile picture and name, under the card's poster.
@@ -355,8 +368,8 @@ fn club_line(media: &CardMedia) -> String {
         logo = logo,
         muted = MUTED_FOREGROUND,
         font = FONT,
-        clamp = two_lines(18),
-        name = escape(club_name),
+        clamp = TWO_LINES,
+        name = escape(&shorten(club_name, CLUB_NAME_CHARS)),
     )
 }
 
@@ -574,19 +587,50 @@ mod tests {
         long.event.location = "Federation Hall & Main Campus".to_owned();
         long.media.club_name = Some("Graduate Student Association & Co".to_owned());
         let html = render_morning_email_html("1 new event", &[long], &[], TORONTO, &LINKS);
-        let clamp = "-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;";
         assert!(html.contains(&format!(
-            r#"font:700 16px/22px {FONT};display:block;display:-webkit-box;{clamp}text-overflow:ellipsis;max-height:44px;">Winter &lt;Formal&gt;</div>"#
+            r#"font:700 16px/22px {FONT};{TWO_LINES}">Winter &lt;Formal&gt;</div>"#
         )));
         assert!(html.contains(&format!(
-            r#"{clamp}text-overflow:ellipsis;max-height:36px;">Graduate Student Association &amp; Co</div></td>"#
+            r#"{TWO_LINES}">Graduate Student Association…</div></td>"#
         )));
         assert!(html.contains(&format!(
-            r#"{clamp}text-overflow:ellipsis;max-height:40px;">Federation Hall &amp; Main Campus</div>"#
+            r#"{TWO_LINES}">Federation Hall &amp; Main Campus</div>"#
         )));
+        // A fixed height slices a line in half wherever the mail app picks its own text size.
+        assert!(!html.contains("max-height"));
         // Half the old spacing: 8px between the two columns, 10px under each row.
         assert!(html.contains("padding:0 4px 10px 0;"));
         assert!(html.contains("padding:0 0 10px 4px;"));
+    }
+
+    #[test]
+    fn card_text_is_shortened_after_a_whole_word() {
+        let club = |name: &str| shorten(name, CLUB_NAME_CHARS);
+        assert_eq!(club("Creators Collective"), "Creators Collective");
+        assert_eq!(
+            club("The Islamic Information Center of the University Waterloo (IICUW)"),
+            "The Islamic Information\u{2026}"
+        );
+        assert_eq!(
+            club("Association of Korean Canadian Scientists and Engineers"),
+            "Association of Korean\u{2026}"
+        );
+        // Exactly at the limit stays, a word that ends there is kept, a dash before the cut is not.
+        assert_eq!(shorten("Tea and Talk", 12), "Tea and Talk");
+        assert_eq!(shorten("Tea and Talk Night", 13), "Tea and Talk\u{2026}");
+        assert_eq!(shorten("Tea Night - Winter", 13), "Tea Night\u{2026}");
+        // No space to cut at, and letters longer than one byte.
+        assert_eq!(
+            shorten("\u{c9}tudiantsInternationaux", 10),
+            "\u{c9}tudiants\u{2026}"
+        );
+        assert_eq!(
+            shorten("\u{1f389}\u{1f389}\u{1f389}\u{1f389}", 3),
+            "\u{1f389}\u{1f389}\u{2026}"
+        );
+        // The longest date line is never cut.
+        let date = "Wed, Sep 30 \u{b7} 11:30 AM - 12:30 PM";
+        assert_eq!(shorten(date, CARD_LINE_CHARS), date);
     }
 
     #[test]
