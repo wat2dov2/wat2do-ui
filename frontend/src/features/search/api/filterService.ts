@@ -36,6 +36,7 @@ export const EMPTY_FILTER_STATE: FilterState = {
   emailedEventIds: [],
   dateFilter: "any",
   customDate: "",
+  customDateEnd: "",
   startFrom: START_FROM_NOW,
 };
 
@@ -93,6 +94,12 @@ const EVENT_DATE_FILTERS = new Set<EventDateFilter>([
 
 function localDateFrom(value: unknown): string {
   return typeof value === "string" && parseLocalDateValue(value) ? value : "";
+}
+
+/** The last day picked. A copy kept before the filter took two days has only its first, and is that day alone. */
+function lastDateFrom(value: unknown, firstDate: string): string {
+  const lastDate = localDateFrom(value);
+  return lastDate > firstDate ? lastDate : firstDate;
 }
 
 const LOCAL_DATE_TIME = /^(\d{4})-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/;
@@ -166,6 +173,7 @@ export function normalizeFilterState(filters: FilterStateInput): FilterState {
     emailedEventIds: eventIdsFrom(filters.emailedEventIds),
     dateFilter,
     customDate: dateFilter === "custom" ? customDate : "",
+    customDateEnd: dateFilter === "custom" ? lastDateFrom(filters.customDateEnd, customDate) : "",
     startFrom: startFromValue(filters.startFrom),
   };
 }
@@ -200,6 +208,7 @@ export function filterStateToStoreValues(filters: FilterState): SearchStoreFilte
     emailedEventIds: normalized.emailedEventIds,
     dateFilter: normalized.dateFilter,
     customDate: normalized.customDate,
+    customDateEnd: normalized.customDateEnd,
     startFrom: normalized.startFrom,
   };
 }
@@ -235,6 +244,7 @@ export function storeStatesToFilterState(
     emailedEventIds: values.emailedEventIds,
     dateFilter: values.dateFilter,
     customDate: values.customDate,
+    customDateEnd: values.customDateEnd,
     startFrom: values.startFrom,
   };
 }

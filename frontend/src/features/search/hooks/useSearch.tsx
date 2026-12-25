@@ -97,6 +97,7 @@ export function useSearch({
       emailedEventIds: filterState.emailedEventIds,
       dateFilter: filterState.dateFilter,
       customDate: filterState.customDate,
+      customDateEnd: filterState.customDateEnd,
       startFrom: filterState.startFrom,
       startNowMs: currentTimeMs,
     }, getSchoolTimezone, goingCounts ?? {});
@@ -134,6 +135,7 @@ export function useSearch({
     filterState.emailedEventIds,
     filterState.dateFilter,
     filterState.customDate,
+    filterState.customDateEnd,
     filterState.startFrom,
     currentTimeMs,
     pageClock,

@@ -120,7 +120,7 @@ test("a cross-school date filter evaluates each event in its own school", () => 
     occurrences: [{ ...event.occurrences[0], dtstart_utc: "2035-01-15T05:30:00Z", dtend_utc: null }],
   }));
   const filtered = filterEvents(events, {
-    ...EMPTY_FILTER_STATE, dateFilter: "custom", customDate: "2035-01-14",
+    ...EMPTY_FILTER_STATE, dateFilter: "custom", customDate: "2035-01-14", customDateEnd: "2035-01-14",
     selectedCategories: [], selectedLocations: [], selectedFoods: [], selectedDays: [], selectedClubs: [],
     hasFoodFilter: false, goingFilter: false, goingEventIds: [], campusSeasonOptions: [],
   }, school => school === "ualberta" ? timeZone : "America/Toronto");

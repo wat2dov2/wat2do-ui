@@ -110,7 +110,7 @@ export function EventsPageHeader({
           case "examDestress":
             return <Fragment key={config.id}>{filters.campusSeasonOptions.filter(season => season.classificationId === EXAM_DESTRESS_SEASON).map(renderSeasonChip)}</Fragment>;
           case "date":
-            return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} onChange={filters.setDateFilter} />;
+            return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} customDateEnd={filters.customDateEnd} onChange={filters.setDateFilter} />;
           case "location":
             return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
           case "hostScope":

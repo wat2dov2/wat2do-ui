@@ -64,7 +64,9 @@
       "thisWeek": "Ngayong linggo",
       "thisWeekend": "Ngayong weekend",
       "nextWeek": "Susunod na linggo",
-      "custom": "Pumili ng petsa"
+      "custom": "Pumili ng petsa",
+      "firstDay": "Piliin ang unang araw",
+      "lastDay": "Piliin ang huling araw, o ang parehong araw ulit"
     },
     "clearAllFilters": "Linisin ang lahat ng mga filter",
     "seePastEvents": "Tingnan ang mga nakaraang kaganapan",

@@ -4177,7 +4177,11 @@ test.describe("Events Page", () => {
       tomorrow.setDate(tomorrow.getDate() + 1);
       return tomorrow.toLocaleDateString();
     });
+    // The same day twice is that day alone; the first pick keeps the calendar open for the second.
     await page.locator(`button[data-day="${tomorrowDataDay}"]`).click();
+    await expect(page.locator('[data-slot="calendar"]')).toBeVisible();
+    await page.locator(`button[data-day="${tomorrowDataDay}"]`).click();
+    await expect(page.locator('[data-slot="calendar"]')).toHaveCount(0);
 
     await expect(dateFilter).not.toContainText("Custom");
     await expect(page.getByRole("button", { name: "Event: Tech Career Fair", exact: true })).toBeVisible();
