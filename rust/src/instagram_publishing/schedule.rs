@@ -102,7 +102,9 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
             Plist::Dict(BTreeMap::from([("PATH".to_owned(), path.into())])),
         ),
         ("StartCalendarInterval".to_owned(), Plist::Array(times)),
-        ("ProcessType".to_owned(), "Background".into()),
+        // The day's posts wait for these drafts. As Background the job got 0.14 s of
+        // processor time in 50 minutes on a busy Mac (2026-12-25).
+        ("ProcessType".to_owned(), "Interactive".into()),
         ("StandardOutPath".to_owned(), "/dev/null".into()),
         ("StandardErrorPath".to_owned(), "/dev/null".into()),
     ]))
@@ -189,7 +191,7 @@ mod tests {
         assert!(arguments.contains(&Plist::from("wat2do-instagram")));
         assert_eq!(payload["StandardOutPath"], Plist::from("/dev/null"));
         assert_eq!(payload["StandardErrorPath"], Plist::from("/dev/null"));
-        assert_eq!(payload["ProcessType"], Plist::from("Background"));
+        assert_eq!(payload["ProcessType"], Plist::from("Interactive"));
         assert!(!payload.contains_key("RunAtLoad"));
         assert_eq!(
             payload["WorkingDirectory"],
