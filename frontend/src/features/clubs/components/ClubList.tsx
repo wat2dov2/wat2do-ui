@@ -83,12 +83,10 @@ export function ClubListEmptyState({
   title,
   description,
   icon,
-  action,
 }: {
   title: string;
   description: string;
   icon: ReactNode;
-  action?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 px-4">
@@ -97,7 +95,6 @@ export function ClubListEmptyState({
       </div>
       <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
       <p className="text-sm text-muted-foreground text-center max-w-md">{description}</p>
-      {action ? <div className="mt-6">{action}</div> : null}
     </div>
   );
 }

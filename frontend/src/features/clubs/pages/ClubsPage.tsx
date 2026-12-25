@@ -33,7 +33,7 @@ export function ClubsPage({
   const { isAuthenticated: authed } = useAuthState();
 
   const clubsPage = useClubsPage({ initialDirectory, initialSchool });
-  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, setHostScope } = clubsPage;
+  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope } = clubsPage;
   const institutionalOnly = hostScope === "institutional";
 
   const savedClubIds = useSavedClubsStore(
@@ -135,11 +135,6 @@ export function ClubsPage({
               <Search className="size-8 text-muted-foreground" />
             )
           }
-          action={hostScope && hostScope !== "all" ? (
-            <Button variant="outline" onClick={() => setHostScope("all")}>
-              {t("filters.hostScope.all")}
-            </Button>
-          ) : undefined}
         />
       )}
     </Stack>
