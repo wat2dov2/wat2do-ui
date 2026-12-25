@@ -125,11 +125,11 @@ pub async fn sort(posts: &[&Value]) -> Result<Vec<Verdict>> {
 /// skipped it, else `ready` for its agent.
 pub async fn settle(pool: &PgPool, batch: &[Waiting], verdicts: &[Verdict]) -> Result<()> {
     for (waiting, verdict) in batch.iter().zip(verdicts) {
-        let status = match verdict {
-            Verdict::Keep => "ready",
-            Verdict::Skip => "not_event",
+        let (status, note) = match verdict {
+            Verdict::Keep => ("ready", None),
+            Verdict::Skip => ("not_event", Some("Skipped by the caption check")),
         };
-        items::settle_fetched(pool, &waiting.item, &waiting.post, status).await?;
+        items::settle_fetched(pool, &waiting.item, &waiting.post, status, note).await?;
     }
     Ok(())
 }

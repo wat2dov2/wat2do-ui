@@ -54,6 +54,7 @@ Budget no more than three Instagram accounts per device and scale horizontally b
 adding devices.
 The workflow records exact post URLs in the notification ledger, and a
 database trigger adds each post to `public.ingestion_items`, the only ingestion queue.
+A finished row keeps the reader's own reason in `result_note`, so a missed event can be traced to the rule that turned its post down.
 The repository and its Actions logs are public: the workflow's binary processes only `post` and `subscription_daily_digest` notifications, its `route` job hands an `instagram_interaction` dispatch to the notification agent's job and ends every other category (the phones' direct messages included) with a notice naming only the category, and a notification payload (a message's text, a sender's name) never enters an `env:` block, a run name, a log line or an artifact.
 The Mac's always-on processor reads each queued post logged out, with no account,
 cookie or session ID, then owns extraction and database writes.
