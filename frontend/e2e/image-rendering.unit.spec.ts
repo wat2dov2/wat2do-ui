@@ -1208,12 +1208,12 @@ test.describe("Event link previews and story pictures", () => {
     const { serveEventPicture } = loadComponent("features/events/lib/eventPictureResponse.server") as unknown as typeof import("../src/features/events/lib/eventPictureResponse.server");
     return serveEventPicture(new Request(url), id, new URL(url).pathname.split("/").pop() as Picture);
   }
-  /** The colour at a point of a served picture, and whether a channel is within a JPEG's rounding of another. */
+  /** A served picture, and whether its colour at a point is `colour`, by default within a JPEG's rounding. */
   async function decode(response: Response) {
     const jpeg = Buffer.from(await response.arrayBuffer());
     const { data, info } = await sharp(jpeg).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
-    const near = (x: number, y: number, colour: number[]) => at(x, y).every((channel, index) => Math.abs(channel - colour[index]) <= 6);
+    const near = (x: number, y: number, colour: number[], within = 6) => at(x, y).every((channel, index) => Math.abs(channel - colour[index]) <= within);
     return { bytes: jpeg.length, info, near };
   }
 
@@ -1263,8 +1263,15 @@ test.describe("Event link previews and story pictures", () => {
     // The poster itself starts under the header; only its dim copy is behind that.
     expect(near(storyWidth / 2, socialPreviews.event_story_clear_top - 4, poster)).toBe(false);
     expect(near(storyWidth / 2, socialPreviews.event_story_clear_top + 40, poster)).toBe(true);
-    for (let y = storyHeight - socialPreviews.event_story_clear_bottom; y < storyHeight; y += 20)
-      for (let x = 10; x < storyWidth; x += 20) expect(near(x, y, [0x6b, 0x23, 0x8e])).toBe(true);
+    // The panel's faint drawings are within 14 levels of its colour, and its words over 100 away.
+    const wordsBetween = (top: number, bottom: number) => {
+      let found = 0;
+      for (let y = top; y < bottom; y += 4) for (let x = 2; x < storyWidth; x += 4) if (!near(x, y, [0x6b, 0x23, 0x8e], 40)) found += 1;
+      return found;
+    };
+    const clearFrom = storyHeight - socialPreviews.event_story_clear_bottom;
+    expect(wordsBetween(clearFrom - 100, clearFrom)).toBeGreaterThan(50);
+    expect(wordsBetween(clearFrom, storyHeight)).toBe(0);
   });
 
   test("a poster that cannot be read leaves the date in its place, and is tried again soon", async () => {
