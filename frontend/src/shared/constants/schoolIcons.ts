@@ -5,6 +5,7 @@
  * here (a new school, or the hidden test school) shows a neutral tile instead.
  */
 const SCHOOL_ICON_SLUGS: ReadonlySet<string> = new Set([
+  "baruch",
   "berkeley",
   "brocku",
   "carleton",
@@ -17,6 +18,7 @@ const SCHOOL_ICON_SLUGS: ReadonlySet<string> = new Set([
   "fiu",
   "guelph",
   "houston",
+  "hunter",
   "kennesaw",
   "mcgill",
   "mcmaster",
@@ -27,8 +29,10 @@ const SCHOOL_ICON_SLUGS: ReadonlySet<string> = new Set([
   "ontariotech",
   "ottawa",
   "queensu",
+  "rutgers",
   "sfu",
   "sjsu",
+  "temple",
   "tmu",
   "ualberta",
   "ubc",

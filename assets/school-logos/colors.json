@@ -514,5 +514,53 @@
     "secondary_hex": "#E5A823",
     "secondary_name": "Gold",
     "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the web values on SJSU's brand color page."
+  },
+  {
+    "slug": "baruch",
+    "official_name": "Baruch College",
+    "confidence": "high",
+    "source_url": "https://toolkit.baruch.cuny.edu/wp-content/uploads/sites/11/2022/08/Final-BrandIdentityGuidelines.pdf",
+    "file": "baruch.jpg",
+    "primary_hex": "#05336B",
+    "primary_name": "Baruch Blue",
+    "secondary_hex": "#6CACE4",
+    "secondary_name": "Light Blue",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values in Baruch's brand identity guidelines."
+  },
+  {
+    "slug": "hunter",
+    "official_name": "Hunter College",
+    "confidence": "high",
+    "source_url": "https://www.hunter.cuny.edu/wp-content/uploads/hunter-visual-identity-2020.pdf",
+    "file": "hunter.jpg",
+    "primary_hex": "#5F259F",
+    "primary_name": "Hunter Purple",
+    "secondary_hex": "#FFC72A",
+    "secondary_name": "Gold",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values in Hunter's visual identity guide, which advises against yellow on purple for its own site and academic publications; purple and white would look like NYU's."
+  },
+  {
+    "slug": "rutgers",
+    "official_name": "Rutgers University-New Brunswick",
+    "confidence": "high",
+    "source_url": "https://it.rutgers.edu/digital-accessibility/accessible-web-content/rutgers-branding-color-compatibility-tool/",
+    "file": "rutgers.jpg",
+    "primary_hex": "#CC0033",
+    "primary_name": "Rutgers Red",
+    "secondary_hex": "#000000",
+    "secondary_name": "Black",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. The red is the hex value in Rutgers' own color tool, which pairs it with black or white; black keeps it apart from Houston and Simon Fraser."
+  },
+  {
+    "slug": "temple",
+    "official_name": "Temple University",
+    "confidence": "high",
+    "source_url": "https://cph.temple.edu/sites/cph/files/images/Logos/Temple%20University%20Color%20Palette.pdf",
+    "file": "temple.jpg",
+    "primary_hex": "#A41E35",
+    "primary_name": "Cherry",
+    "secondary_hex": "#FFFFFF",
+    "secondary_name": "White",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Cherry and white are Temple's two primary colors, and the hex is the one in its palette and on temple.edu. It is close to MIT's red."
   }
 ]

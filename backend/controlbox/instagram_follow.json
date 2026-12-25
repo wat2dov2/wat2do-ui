@@ -25,6 +25,9 @@
   "follows_per_account_per_hour": 40,
   "new_account_ramps": {},
   "school_names": {
+    "baruch": [
+      "zicklin"
+    ],
     "berkeley": [
       "ucb",
       "asuc"
@@ -53,6 +56,9 @@
       "uofh",
       "coogs"
     ],
+    "hunter": [
+      "silberman"
+    ],
     "kennesaw": [
       "ksu"
     ],
@@ -76,8 +82,14 @@
     "queensu": [
       "queen"
     ],
+    "rutgers": [
+      "ru"
+    ],
     "sjsu": [
       "sanjosestate"
+    ],
+    "temple": [
+      "tu"
     ],
     "tmu": [
       "ryerson",
@@ -148,6 +160,7 @@
     ]
   },
   "confusable_schools": {
+    "baruch": "the other CUNY colleges, whose clubs and names are often alike: Hunter, City College (CCNY), Brooklyn College, Queens College, John Jay, Lehman, York, City Tech, Medgar Evers, the College of Staten Island (CSI), BMCC, LaGuardia, Hostos, Kingsborough, Queensborough, Guttman, Bronx Community College, the CUNY Graduate Center and CUNY Law; the other New York schools: NYU, Columbia, Barnard, Fordham, Pace, The New School, Marymount Manhattan and St. John's; Baruch College Campus High School, another school; people whose first or last name is Baruch, and Hebrew blessings that begin with \"Baruch\"; other Bearcats: Cincinnati and Binghamton; the Zicklin School of Business, the Weissman School and the Marxe School are Baruch's own",
     "berkeley": "Berklee College of Music (Boston), Berkeley College (New York and New Jersey), Berkeley City College (a community college in Berkeley), Berkeley high schools, and the other University of California campuses (UCLA, UC San Diego, UC Davis, UC Santa Cruz and so on); \"Cal\" also names Cal State and Cal Poly schools",
     "brocku": "SUNY Brockport (New York), Niagara College, also in the Niagara region, and Brock-named high schools",
     "carleton": "Carleton College (Northfield, Minnesota), the University of Ottawa and Algonquin College, also in Ottawa",
@@ -160,6 +173,7 @@
     "fiu": "the University of Miami (UM, \"the U\", the Hurricanes, Coral Gables), Miami Dade College (MDC), Florida Memorial University, St. Thomas University, Barry University and Nova Southeastern (NSU); Florida Atlantic (FAU, Boca Raton), the University of Florida (UF), Florida State (FSU), UCF, USF, Florida A&M (FAMU), Florida Tech (FIT), FGCU and UNF; and other Panthers: Pitt, Georgia State, Northern Iowa (UNI), Prairie View A&M and Chapman; the Biscayne Bay Campus (BBC, North Miami), FIU Downtown on Brickell, FIU at I-75 and the Engineering Center are FIU's own Miami campuses",
     "guelph": "the University of Guelph-Humber in Toronto and the Ridgetown campus; Conestoga College has a Guelph campus",
     "houston": "the University of Hawaii, which is also UH (UH Manoa, UH Hilo and UH West Oahu, the Rainbow Warriors and Vulcans); the UH System's other universities, which are not UH's own campuses: UH-Downtown (UHD, the Gators), UH-Clear Lake (UHCL, the Hawks) and UH-Victoria (UHV, the Jaguars); the other Houston schools: Rice, Texas Southern (TSU), Houston Christian (HCU, once Houston Baptist, HBU), the University of St. Thomas, UTHealth Houston, Baylor College of Medicine, Houston Community College (HCC), San Jacinto College and Lone Star College; Sam Houston State (SHSU, Huntsville) and Huston-Tillotson; other Texas schools: UT Austin, Texas A&M, Texas State and Texas Tech; other Cougars, also \"Coogs\" or \"Cougs\": BYU, Washington State (WSU), the College of Charleston and Chicago State; the city's own businesses, churches, high schools and offices; UH at Sugar Land and UH at Katy are UH's own",
+    "hunter": "the other CUNY colleges, whose clubs and names are often alike: Baruch, City College (CCNY), Brooklyn College, Queens College, John Jay, Lehman, York, City Tech, Medgar Evers, the College of Staten Island (CSI), BMCC, LaGuardia, Hostos, Kingsborough, Queensborough, Guttman, Bronx Community College, the CUNY Graduate Center and CUNY Law; the other New York schools: NYU, Columbia, Barnard, Fordham, Pace, The New School, Marymount Manhattan and St. John's; Hunter College High School (HCHS) and Hunter College Elementary School, other schools on East 94th Street; people whose first or last name is Hunter; hunting, and places and businesses named Hunter, such as Hunter Mountain and the town of Hunter in New York; Hunter in Newcastle, Australia; other Hawks: Saint Joseph's, Iowa (the Hawkeyes) and Hartford; the Silberman School of Social Work, the Hunter-Bellevue School of Nursing and the Brookdale campus are Hunter's own",
     "kennesaw": "Kansas State University (Manhattan, Kansas), which is also KSU but calls itself K-State, the Wildcats; Kent State (Ohio) and Kentucky State, also sometimes KSU; King Saud University (KSU, Riyadh); the other Atlanta area and Georgia schools: Georgia State (GSU, the Panthers), Georgia Tech (GT), Emory, Clark Atlanta, Morehouse, Spelman, Life University (Marietta), Chattahoochee Tech, Georgia Highlands, the University of West Georgia, Georgia Southern and the University of Georgia (UGA); other Owls: Florida Atlantic (FAU), Temple, Rice and Southern Connecticut; Kennesaw Mountain High School, North Cobb High School and the businesses, churches and city offices of Kennesaw and Marietta; the Marietta Campus is KSU's own (Southern Polytechnic State University, SPSU, until 2015)",
     "mcgill": "McGill-named high schools and the other Montreal schools (Concordia, UdeM, UQAM, Polytechnique, HEC) and CEGEPs (Dawson, Vanier, Marianopolis, John Abbott)",
     "mcmaster": "Mohawk College and Redeemer University, also in Hamilton; \"Mac\" also means MacEwan University (Edmonton), Macalester College (Minnesota) and Macquarie University (Sydney)",
@@ -170,8 +184,10 @@
     "ontariotech": "Durham College, which shares the Oshawa campus but is another school, and Trent University's Durham campus",
     "ottawa": "Carleton University, also in Ottawa, Ottawa University (Kansas and Arizona), Algonquin College and La Cité collégiale",
     "queensu": "Queen's University Belfast, Queens College (CUNY, New York), Queens University of Charlotte and Queens (New York) high schools; the Royal Military College (RMC) and St. Lawrence College are other Kingston schools",
+    "rutgers": "Rutgers' other campuses, which are not New Brunswick: Rutgers University-Newark (RU-N, runewark, the Scarlet Raiders), Rutgers University-Camden (RUC, RU-Camden, the Scarlet Raptors) and the Rutgers Health schools in Newark and Blackwood (the New Jersey Medical School, the School of Dental Medicine, the School of Health Professions); Rutgers Prep (Rutgers Preparatory School) in Somerset; the other New Jersey schools: Princeton, Rowan, Rider, NJIT, Montclair State, Kean, Stockton, Seton Hall, TCNJ (The College of New Jersey), Stevens and Middlesex College; other schools that are RU: Radford, Regis, Roosevelt and Ryerson (now TMU); the province of New Brunswick in Canada and its University of New Brunswick (UNB); the city of New Brunswick's own businesses, churches, high schools and offices; Piscataway's Busch and Livingston campuses, College Avenue, Cook and Douglass are Rutgers-New Brunswick's own",
     "sfu": "UBC, BCIT, Langara, Douglas College, Kwantlen (KPU), Capilano and the other Vancouver-area schools; SFU's Burnaby, Surrey and Vancouver campuses are all SFU",
     "sjsu": "the other San Jose schools: San José City College (SJCC, the Jaguars), Evergreen Valley College, Santa Clara University (SCU, the Broncos), Lincoln Law School and the city's high schools, businesses, churches and offices; other places called San Jose (Costa Rica, the Philippines); the other Bay Area schools: San Francisco State (SFSU), Cal State East Bay (CSUEB), Stanford, UC Berkeley, UC Santa Cruz (UCSC), De Anza, Foothill and West Valley; the other Cal States: San Diego State (SDSU), Sacramento State, Fresno State and Cal Poly SLO; other Spartans: Michigan State (MSU), UNC Greensboro (UNCG), Norfolk State, the University of Tampa and Case Western",
+    "temple": "temples and places of worship, and businesses named Temple; Temple College and the city of Temple, Texas; Temple University Japan (TUJ, Tokyo and Kyoto) and Temple Rome, which are not the Philadelphia campuses; Temple Health and Temple University Hospital's own offices; the other Philadelphia schools: Penn (UPenn), Drexel, Saint Joseph's (SJU), La Salle, Villanova, Thomas Jefferson, the Community College of Philadelphia (CCP), Moore College of Art, Chestnut Hill and Holy Family; other schools that are TU: Tulane, Towson, Trinity and the University of Tulsa; other Owls: Rice, Florida Atlantic (FAU), Kennesaw State, Southern Connecticut and Bryn Mawr; Temple's Main, Ambler, Center City (TUCC) and Health Sciences campuses, the School of Podiatric Medicine (TUSPM), Fox, Klein, Tyler, Boyer and Beasley (Temple Law) are its own",
     "tmu": "Taipei Medical University and other TMUs, and Toronto's other schools (U of T, York, OCAD U, George Brown, Humber); TMU was Ryerson, so a Ryerson-named account is TMU",
     "ualberta": "the Augustana Campus (Camrose) is another campus; MacEwan University, NAIT, NorQuest College and Concordia University of Edmonton are other Edmonton schools",
     "ubc": "UBC Okanagan (UBCO, Kelowna, the Heat) is another campus; SFU, BCIT, Langara, Douglas, Kwantlen, Capilano and Emily Carr are other Vancouver-area schools; the University of Northern British Columbia (UNBC) and Okanagan College",
