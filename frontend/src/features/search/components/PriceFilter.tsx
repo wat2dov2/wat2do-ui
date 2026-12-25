@@ -6,7 +6,6 @@ import { Button } from "@/shared/ui/button";
 import { ChevronDown } from "lucide-react";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
-import { priceRangeLabel } from "@/shared/utils/filter";
 
 interface PriceRangeControls {
   minPrice: string;
@@ -26,37 +25,35 @@ export function PriceRangeFields({ minPrice, maxPrice, setMinPrice, setMaxPrice 
   );
 }
 
-/** Only the free events: the range from nothing to zero, in one tap. */
-export function FreeOnlyButton({ minPrice, maxPrice, setMinPrice, setMaxPrice, onToggled }: PriceRangeControls & { onToggled?: () => void }) {
-  const { t } = useTranslation();
-  const freeOnly = minPrice === "" && maxPrice === "0";
-  return (
-    <Button activation="click" size="sm" variant="outline" selected={freeOnly} selectionIndicator="none" onClick={() => {
-      setMinPrice("");
-      setMaxPrice(freeOnly ? "" : "0");
-      onToggled?.();
-    }}>
-      {t("common.free")}
-    </Button>
-  );
-}
-
 export function PriceFilter(controls: PriceRangeControls) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const label = priceRangeLabel(controls.minPrice, controls.maxPrice, t("common.free"));
+  const { minPrice, maxPrice, setMinPrice, setMaxPrice } = controls;
+  const active = minPrice !== "" || maxPrice !== "";
+  const freeOnly = minPrice === "" && maxPrice === "0";
+  const label = freeOnly ? t("common.free")
+    : minPrice !== "" && maxPrice !== "" ? `$${Number(minPrice)} - $${Number(maxPrice)}`
+    : minPrice !== "" ? `≥ $${Number(minPrice)}`
+    : maxPrice !== "" ? `≤ $${Number(maxPrice)}`
+    : t("filters.anyPrice");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger activation="click" asChild>
-        <Button activation="click" size="sm" variant="outline" selected={label !== null} selectionIndicator="none" aria-expanded={open}>
-          {label ?? t("filters.anyPrice")}
+        <Button activation="click" size="sm" variant="outline" selected={active} selectionIndicator="none" aria-expanded={open}>
+          {label}
           <ChevronDown aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label={t("filters.price")}>
         <Stack gap={3}>
-          <FreeOnlyButton {...controls} onToggled={() => setOpen(false)} />
+          <Button activation="click" size="sm" variant="outline" selected={freeOnly} selectionIndicator="none" onClick={() => {
+            setMinPrice("");
+            setMaxPrice(freeOnly ? "" : "0");
+            setOpen(false);
+          }}>
+            {t("common.free")}
+          </Button>
           <PriceRangeFields {...controls} />
         </Stack>
       </PopoverContent>

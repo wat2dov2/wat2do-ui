@@ -8,8 +8,6 @@ interface MultiSelectProps {
   className?: string;
   translationKeyPrefix?: string;
   getLabel?: (value: string) => string;
-  /** An option that cannot be picked yet. */
-  isDisabled?: (value: string) => boolean;
 }
 
 export function MultiSelect({
@@ -19,7 +17,6 @@ export function MultiSelect({
   className = "",
   translationKeyPrefix,
   getLabel,
-  isDisabled,
 }: MultiSelectProps) {
   const translatedOptions = useTranslatedOptions(options, translationKeyPrefix);
   const labeledOptions = getLabel
@@ -37,7 +34,6 @@ export function MultiSelect({
               key={value}
               type="button"
               size="sm"
-              disabled={isDisabled?.(value)}
               onClick={() => onToggle(value)}
               variant={isSelected ? "primary" : "outline"}
               aria-pressed={isSelected}

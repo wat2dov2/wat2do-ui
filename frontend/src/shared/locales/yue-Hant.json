@@ -199,9 +199,6 @@
     "noClubs": "沒有可用的組織",
     "anyPrice": "不限價錢",
     "clearSection": "清除{{section}}",
-    "more": "更多",
-    "showOnly": "只顯示",
-    "hasFood": "有嘢食",
     "allLocations": "所有地點",
     "hostScope": {
       "label": "活動主辦方",

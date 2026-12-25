@@ -53,11 +53,3 @@ export function getFilterCounts(filters: {
     (filters.startFrom !== START_FROM_NOW ? 1 : 0)
   );
 }
-
-/** How a price range reads on its chip: "Free", "≥ $5", "≤ $20" or "$5 - $20"; null for any price. */
-export function priceRangeLabel(minPrice: string, maxPrice: string, free: string): string | null {
-  if (minPrice === "" && maxPrice === "0") return free;
-  if (minPrice !== "" && maxPrice !== "") return `$${Number(minPrice)} - $${Number(maxPrice)}`;
-  if (minPrice !== "") return `≥ $${Number(minPrice)}`;
-  return maxPrice !== "" ? `≤ $${Number(maxPrice)}` : null;
-}

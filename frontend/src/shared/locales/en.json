@@ -199,9 +199,6 @@
     "noClubs": "No clubs available",
     "anyPrice": "Any price",
     "clearSection": "Clear {{section}}",
-    "more": "More",
-    "showOnly": "Show only",
-    "hasFood": "Has food",
     "allLocations": "All locations",
     "hostScope": {
       "label": "Who runs the events",

@@ -214,9 +214,6 @@
     "noClubs": "لا توجد منظمات متاحة",
     "anyPrice": "أي سعر",
     "clearSection": "مسح {{section}}",
-    "more": "المزيد",
-    "showOnly": "عرض فقط",
-    "hasFood": "مع طعام",
     "allLocations": "كل الأماكن",
     "hostScope": {
       "label": "الجهة المنظمة للفعاليات",

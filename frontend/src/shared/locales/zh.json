@@ -199,9 +199,6 @@
     "noClubs": "暂无组织",
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
-    "more": "更多",
-    "showOnly": "仅显示",
-    "hasFood": "有食物",
     "allLocations": "所有地点",
     "hostScope": {
       "label": "活动主办方",

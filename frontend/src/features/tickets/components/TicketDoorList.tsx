@@ -102,6 +102,17 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
   const refundAmount =
     refunding && currency ? formatCents(refunding.amount_cents, currency, i18n.language) : "";
 
+  const renderStatus = (attendee: ApiTicketAttendee) => (
+    <Stack direction="horizontal" gap={2} align="center" wrap>
+      <TicketStatusBadge status={attendee.status} checkedInAt={attendee.checked_in_at} />
+      {refundRequestState(attendee) === "waiting" ? (
+        <Badge variant="warning">{t("tickets.desk.refundRequested")}</Badge>
+      ) : null}
+    </Stack>
+  );
+  // A phone has no room for four columns: the date and status go under the name, so the buttons stay whole.
+  const wideOnly = quickUi ? "max-sm:hidden" : undefined;
+
   return (
     <Stack gap={3}>
       <Input
@@ -116,8 +127,8 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
         <TableHeader>
           <TableRow>
             <TableHead>{t("tickets.desk.columns.holder")}</TableHead>
-            {showDates ? <TableHead>{t("tickets.desk.columns.date")}</TableHead> : null}
-            <TableHead>{t("tickets.desk.columns.status")}</TableHead>
+            {showDates ? <TableHead className={wideOnly}>{t("tickets.desk.columns.date")}</TableHead> : null}
+            <TableHead className={wideOnly}>{t("tickets.desk.columns.status")}</TableHead>
             <TableHead>{t("tickets.desk.columns.actions")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -129,7 +140,7 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
           )}
           {visible.map((attendee) => (
             <TableRow key={attendee.id}>
-              <TableCell>
+              <TableCell className={quickUi ? "max-sm:whitespace-normal max-sm:wrap-anywhere" : undefined}>
                 <Stack gap={1}>
                   <span>{attendee.holder_name}</span>
                   <span className="text-xs text-muted-foreground">
@@ -140,20 +151,21 @@ export function TicketDoorList({ eventId, school, currency, attendees, dates }: 
                       {`“${attendee.refund_request_note}”`}
                     </span>
                   ) : null}
-                </Stack>
-              </TableCell>
-              {showDates ? <TableCell>{dateLabels.get(attendee.event_date_id)}</TableCell> : null}
-              <TableCell>
-                <Stack direction="horizontal" gap={2} align="center" wrap>
-                  <TicketStatusBadge status={attendee.status} checkedInAt={attendee.checked_in_at} />
-                  {refundRequestState(attendee) === "waiting" ? (
-                    <Badge variant="warning">{t("tickets.desk.refundRequested")}</Badge>
+                  {quickUi ? (
+                    <Stack gap={1} className="sm:hidden">
+                      {showDates ? <span className="text-xs text-muted-foreground">{dateLabels.get(attendee.event_date_id)}</span> : null}
+                      {renderStatus(attendee)}
+                    </Stack>
                   ) : null}
                 </Stack>
               </TableCell>
+              {showDates ? <TableCell className={wideOnly}>{dateLabels.get(attendee.event_date_id)}</TableCell> : null}
+              <TableCell className={wideOnly}>
+                {renderStatus(attendee)}
+              </TableCell>
               <TableCell>
                 {attendee.status === "valid" ? (
-                  <Stack direction="horizontal" gap={2}>
+                  <Stack direction="horizontal" gap={2} className={quickUi ? "max-sm:flex-col max-sm:items-stretch" : undefined}>
                     <Button
                       type="button"
                       size="sm"

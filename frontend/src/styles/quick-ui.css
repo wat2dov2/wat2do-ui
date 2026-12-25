@@ -120,6 +120,11 @@
   color: oklch(from var(--destructive) 0.72 0.17 h);
 }
 
+/* The six boxes of a sign-in code are drawn in their own fill's color, so they ran into one. */
+:root[data-quick-ui].dark [data-slot="input-otp-slot"]:not([aria-invalid="true"]) {
+  border-color: oklch(from var(--secondary) calc(l + 0.16) c h);
+}
+
 /* ---- Fewer left edges ---- */
 /* The logo picture starts where the page's content does; its box centred it 3px in. */
 :root[data-quick-ui] :is([data-slot="top-nav"], [data-slot="drawer-body"]:has(> nav)) a[data-slot="link"]:has(> img) {
