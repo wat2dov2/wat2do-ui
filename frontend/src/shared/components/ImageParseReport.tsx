@@ -81,7 +81,7 @@ function PosterDetails({ details }: { details: PosterDetail[] }) {
     <div ref={box} role="group" aria-labelledby={titleId} tabIndex={-1} className="outline-none">
       <Alert variant="success" role={undefined}>
         <CheckCircle2 aria-hidden />
-        <AlertTitle id={titleId}>{t("forms.poster.filled")}</AlertTitle>
+        <AlertTitle id={titleId} className="leading-snug">{t("forms.poster.filled")}</AlertTitle>
         <AlertDescription>
           <dl className="mt-1 grid gap-1">
             {details.map(({ field, value, unsure }) => (
