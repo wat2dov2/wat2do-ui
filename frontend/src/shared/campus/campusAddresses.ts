@@ -17,6 +17,8 @@ export interface CampusAddress {
  * central administration building's address instead.
  */
 const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
+  // SOURCE: https://www.baruch.cuny.edu/ (site footer)
+  baruch: { streetAddress: "55 Lexington Avenue", addressLocality: "New York", addressRegion: "NY", postalCode: "10010", addressCountry: "US" },
   // SOURCE: https://chancellor.berkeley.edu/ ("200 California Hall # 1500, Berkeley, CA 94720-1500")
   berkeley: { streetAddress: "200 California Hall", addressLocality: "Berkeley", addressRegion: "CA", postalCode: "94720", addressCountry: "US" },
   // SOURCE: https://brocku.ca/contact/
@@ -41,6 +43,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
   // SOURCE: https://www.uh.edu/class/english/about/contact/index.php (uh.edu's own footer gives only "Houston, Texas 77204")
   houston: { streetAddress: "4800 Calhoun Rd.", addressLocality: "Houston", addressRegion: "TX", postalCode: "77204", addressCountry: "US" },
+  // SOURCE: https://hunter.cuny.edu/ (site footer)
+  hunter: { streetAddress: "695 Park Avenue", addressLocality: "New York", addressRegion: "NY", postalCode: "10065", addressCountry: "US" },
   // SOURCE: https://www.kennesaw.edu/ (site footer, Kennesaw Campus)
   kennesaw: { streetAddress: "1000 Chastain Road", addressLocality: "Kennesaw", addressRegion: "GA", postalCode: "30144", addressCountry: "US" },
   // SOURCE: https://www.mcgill.ca/
@@ -61,10 +65,14 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   ottawa: { streetAddress: "550 Cumberland Street", addressLocality: "Ottawa", addressRegion: "ON", postalCode: "K1N 6N5", addressCountry: "CA" },
   // SOURCE: https://www.queensu.ca/contacts (Kingston Campus)
   queensu: { streetAddress: "99 University Avenue", addressLocality: "Kingston", addressRegion: "ON", postalCode: "K7L 3N6", addressCountry: "CA" },
+  // SOURCE: https://www.rutgers.edu/ (the page's own organization data)
+  rutgers: { streetAddress: "57 US Highway 1", addressLocality: "New Brunswick", addressRegion: "NJ", postalCode: "08901-8554", addressCountry: "US" },
   // SOURCE: https://www.sfu.ca/contact/burnaby.html (Burnaby Mountain Campus)
   sfu: { streetAddress: "8888 University Drive", addressLocality: "Burnaby", addressRegion: "BC", postalCode: "V5A 1S6", addressCountry: "CA" },
   // SOURCE: https://www.sjsu.edu/ (site footer, "One Washington Square")
   sjsu: { streetAddress: "1 Washington Square", addressLocality: "San José", addressRegion: "CA", postalCode: "95192", addressCountry: "US" },
+  // SOURCE: https://www.temple.edu/ (site footer)
+  temple: { streetAddress: "1801 N. Broad Street", addressLocality: "Philadelphia", addressRegion: "PA", postalCode: "19122", addressCountry: "US" },
   // SOURCE: https://www.torontomu.ca/
   tmu: { streetAddress: "350 Victoria Street", addressLocality: "Toronto", addressRegion: "ON", postalCode: "M5B 2K3", addressCountry: "CA" },
   // SOURCE: https://www.ualberta.ca/en/about/contact.html (North Campus)
