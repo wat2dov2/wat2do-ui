@@ -17,6 +17,7 @@ export function PosterTitleArt({ svg, variant }: { svg: string; variant: keyof t
     <img
       alt=""
       data-slot="poster-title"
+      data-variant={variant}
       src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`}
       className={cn("object-contain", VARIANTS[variant])}
     />

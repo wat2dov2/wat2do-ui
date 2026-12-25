@@ -64,7 +64,7 @@ export function CodeResend({ expectId, onResend }: CodeResendProps) {
       {/* The bar and the line that follows it share one slot, so the button above stays put. */}
       <div aria-live="polite" className="flex min-h-5 w-full items-center justify-center text-center text-sm text-muted-foreground">
         {isWaiting ? (
-          <span aria-hidden className="h-1 w-40 overflow-hidden rounded-full bg-secondary">
+          <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-secondary">
             <span
               className="block h-full origin-left rounded-full bg-primary transition-transform duration-300 motion-reduce:transition-none rtl:origin-right"
               style={{ transform: `scaleX(${left.share})` }}

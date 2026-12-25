@@ -314,6 +314,12 @@
   height: min(75svh, 44rem);
 }
 
+/* ---- A poster's lettering on a light page ----
+   Many posters set their title in white or cream, which a light event page swallows: a hairline of the page's own ink around it. */
+:root[data-quick-ui]:not(.dark) [data-slot="poster-title"][data-variant="heading"] {
+  filter: drop-shadow(0 0 1px var(--foreground)) drop-shadow(0 0 1px var(--foreground)) drop-shadow(0 0 1px var(--foreground));
+}
+
 /* ---- Quote marks hang outside the text's left edge (Satoshi's “ is 0.44em wide) ---- */
 :root[data-quick-ui] .font-italic-satoshi {
   display: block;
