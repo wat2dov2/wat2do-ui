@@ -12,7 +12,7 @@ interface SearchBarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
   onSearchClear: () => void;
-  /** Given, matching events and clubs show under the box as the reader types; Enter still searches. */
+  /** Given, matching events show under the box as the reader types; Enter still searches. */
   suggestions?: SuggestionSource;
 }
 
