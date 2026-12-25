@@ -8,8 +8,6 @@
 //! Each step is its own statement, in Python's order, so a failure leaves the
 //! same state behind.
 
-use std::sync::Arc;
-
 use chrono::{DateTime, Duration, Utc};
 use serde::Serialize;
 use sqlx::PgPool;
@@ -790,7 +788,10 @@ pub async fn logout(
     Ok(())
 }
 
-/// `_login_email`: the six-digit code and the sign-in link.
+/// The six-digit code and the sign-in link. The code leads the subject, so it is
+/// read from the notification. The message carries no picture or web font, to
+/// leave a university's mail filter as little as possible to check: half of
+/// Waterloo's sign-ins took over a minute (Tony, 2026-12-25).
 pub fn login_email(email: &str, code: &str, callback_url: &str) -> EmailMessage {
     let minutes = AUTHENTICATION.verification_token_minutes;
     let expiry = format!(
@@ -799,15 +800,14 @@ pub fn login_email(email: &str, code: &str, callback_url: &str) -> EmailMessage 
     );
     EmailMessage {
         to: vec![email.to_owned()],
-        subject: "Your wat2do login code and link".to_owned(),
-        body_html: layout::shell(
+        subject: format!("{code} is your wat2do login code"),
+        body_html: layout::light_shell(
             "Log in to wat2do",
             &(layout::paragraph("Here is your 6-digit login code:", false)
                 + &layout::code(code)
                 + &layout::paragraph("Or open this link to sign in:", true)
                 + &layout::button(callback_url, "Open sign-in link")
                 + &layout::note(&escape(&expiry))),
-            &[],
         ),
         body_text: [
             "Log in to wat2do".to_owned(),
@@ -819,7 +819,6 @@ pub fn login_email(email: &str, code: &str, callback_url: &str) -> EmailMessage 
             expiry,
         ]
         .join("\n"),
-        inline_images: vec![Arc::clone(&layout::LOGO)],
         ..EmailMessage::default()
     }
 }
@@ -841,7 +840,7 @@ mod tests {
         );
         let message = login_email("student@uwaterloo.ca", "123456", &callback);
         assert_eq!(message.to, ["student@uwaterloo.ca"]);
-        assert_eq!(message.subject, "Your wat2do login code and link");
+        assert_eq!(message.subject, "123456 is your wat2do login code");
         assert!(
             message
                 .body_html
@@ -854,9 +853,10 @@ mod tests {
         );
         assert!(message.body_text.contains("email=student%40uwaterloo.ca"));
         assert!(message.body_html.contains(">123456</div>"));
-        assert!(message.body_html.contains(r#"<img src="cid:wat2do-logo""#));
-        assert_eq!(message.inline_images.len(), 1);
-        assert_eq!(message.inline_images[0].content_id, "wat2do-logo");
+        // Nothing for a mail filter to fetch or scan but the sign-in link.
+        assert!(!message.body_html.contains("<img"));
+        assert!(!message.body_html.contains("@import"));
+        assert!(message.inline_images.is_empty());
         assert!(message.body_text.contains("expire in 15 minutes"));
         assert!(message.sender.is_none());
     }

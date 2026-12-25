@@ -34,7 +34,13 @@ const DARK_THEME: [(&str, &str, &str); 7] = [
 /// that ignore web fonts, like Gmail, fall back to the site's system stack.
 pub const FONT: &str =
     "Satoshi,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
-static HEAD: LazyLock<String> = LazyLock::new(|| {
+const FONT_IMPORT: &str =
+    "@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap');";
+static HEAD: LazyLock<String> = LazyLock::new(|| head(FONT_IMPORT));
+static LIGHT_HEAD: LazyLock<String> = LazyLock::new(|| head(""));
+
+/// The meta tags and the style sheet: `font_import`, then the dark theme.
+fn head(font_import: &str) -> String {
     let rule = |prefix: &str, (class, property, value): &(&str, &str, &str)| {
         format!("{prefix}.{class}{{{property}:{value}!important;}}")
     };
@@ -51,14 +57,15 @@ static HEAD: LazyLock<String> = LazyLock::new(|| {
         concat!(
             r#"<meta name="color-scheme" content="light dark">"#,
             r#"<meta name="supported-color-schemes" content="light dark">"#,
-            "<style>@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700,800&display=swap');",
+            "<style>{font_import}",
             ":root{{color-scheme:light dark;supported-color-schemes:light dark;}}",
             "@media (prefers-color-scheme:dark){{{dark}}}{outlook}</style>",
         ),
+        font_import = font_import,
         dark = dark,
         outlook = outlook,
     )
-});
+}
 
 /// Embedded in every email; the shell shows it as `cid:wat2do-logo`.
 pub static LOGO: LazyLock<Arc<InlineImage>> = LazyLock::new(|| {
@@ -90,6 +97,29 @@ pub fn escape(value: &str) -> String {
 /// muted footer with its links, in one centred column with no card around it.
 /// Send with [`LOGO`] inline.
 pub fn shell(heading: &str, content: &str, footer_links: &[(&str, &str)]) -> String {
+    let logo = format!(
+        concat!(
+            r#"<img src="cid:{}" alt="wat2do" width="45" height="32" "#,
+            r#"style="display:block;width:45px;height:32px;margin:0 0 32px;border:0;">"#,
+        ),
+        LOGO.content_id
+    );
+    page(&HEAD, &logo, heading, content, footer_links)
+}
+
+/// [`shell`] with no logo and no web font, so the message carries nothing but
+/// its words: for a login code, which a mail filter must not hold up.
+pub fn light_shell(heading: &str, content: &str) -> String {
+    page(&LIGHT_HEAD, "", heading, content, &[])
+}
+
+fn page(
+    head: &str,
+    logo: &str,
+    heading: &str,
+    content: &str,
+    footer_links: &[(&str, &str)],
+) -> String {
     let links: String = footer_links
         .iter()
         .map(|(label, url)| link(url, label))
@@ -108,8 +138,7 @@ pub fn shell(heading: &str, content: &str, footer_links: &[(&str, &str)]) -> Str
             r#"<td align="center" style="padding:20px 12px;">"#,
             r#"<table role="presentation" width="100%" cellpadding="0" cellspacing="0" "#,
             r#"style="border-collapse:collapse;max-width:560px;"><tr><td style="text-align:left;">"#,
-            r#"<img src="cid:{logo}" alt="wat2do" width="45" height="32" "#,
-            r#"style="display:block;width:45px;height:32px;margin:0 0 32px;border:0;">"#,
+            "{logo}",
             r#"<h1 class="w2d-fg" style="margin:0 0 20px;color:{foreground};"#,
             r#"font:700 30px/1.15 {font};letter-spacing:-0.01em;">{heading}</h1>"#,
             "{content}",
@@ -119,9 +148,9 @@ pub fn shell(heading: &str, content: &str, footer_links: &[(&str, &str)]) -> Str
             r#"font:13px/1.5 {font};">wat2do helps students discover campus events.{links}</p>"#,
             "</td></tr></table></td></tr></table>",
         ),
-        head = HEAD.as_str(),
+        head = head,
         surface = SURFACE,
-        logo = LOGO.content_id,
+        logo = logo,
         foreground = FOREGROUND,
         font = FONT,
         heading = escape(heading),

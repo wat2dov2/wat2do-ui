@@ -50,6 +50,12 @@ pub struct EmailMessage {
 }
 
 impl EmailMessage {
+    /// The subject with every digit masked: a login email's holds its code.
+    fn loggable_subject(&self) -> String {
+        self.subject
+            .replace(|character: char| character.is_ascii_digit(), "#")
+    }
+
     /// The `From` address: the message's own sender or `EMAIL_FROM`.
     pub fn sender(&self) -> anyhow::Result<String> {
         Ok(match &self.sender {
@@ -114,12 +120,13 @@ pub async fn send(message: &EmailMessage) -> Result<(), SendError> {
         tracing::info!(
             "[email][dry-run] to={:?} subject={:?} idempotency_key={}",
             message.to,
-            message.subject,
+            message.loggable_subject(),
             message.idempotency_key.as_deref().unwrap_or("None")
         );
         return Ok(());
     }
     let raw = mime::build(message, &sender);
+    let started = std::time::Instant::now();
     let result = ses()
         .await?
         .send_email()
@@ -141,7 +148,16 @@ pub async fn send(message: &EmailMessage) -> Result<(), SendError> {
         .send()
         .await;
     match result {
-        Ok(_) => Ok(()),
+        Ok(accepted) => {
+            // With SES's own id, AWS can say when the recipient's server took it.
+            tracing::info!(
+                "SES accepted {:?} in {} ms as {}",
+                message.loggable_subject(),
+                started.elapsed().as_millis(),
+                accepted.message_id().unwrap_or("unknown")
+            );
+            Ok(())
+        }
         Err(SdkError::ServiceError(error)) => Err(SendError::Rejected(
             error.err().code().unwrap_or("unknown").to_owned(),
         )),
@@ -214,7 +230,7 @@ where
             Ok(()) => then().await,
             Err(error) => tracing::error!(
                 "Background email dispatch failed for subject={:?}: {error}",
-                message.subject
+                message.loggable_subject()
             ),
         }
     });

@@ -48,9 +48,9 @@ interface ClubBadgeLinkProps {
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
   /**
-   * Why no club runs the event (`useEventHosts`), null when one does: an icon
-   * that says so stands for the host's logo, and its real name follows as a
-   * club's would (Tony, 2026-12-23).
+   * Why no club runs the event (`useEventHosts`), null when one does: a building
+   * stands for a campus host's logo and says so, a student union's own logo says
+   * so too, and the real name follows as a club's would (Tony, 2026-12-23).
    */
   nonClub?: NonClubKind | null;
   disabled?: boolean;
@@ -87,7 +87,7 @@ export function ClubBadgeLink({
     ...cohosts.map((club) => ({ name: club.club_name, src: club.logo_url ?? "" })),
   ];
   const content = <>
-    {nonClub ? <NonClubHostIcon kind={nonClub} badgeFocused={focused} /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
+    {nonClub ? <NonClubHostIcon kind={nonClub} avatars={avatars} badgeFocused={focused} /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}
