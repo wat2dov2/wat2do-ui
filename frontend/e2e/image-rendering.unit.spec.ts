@@ -52,7 +52,6 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "@/app/client-providers") return { useRequestSchool: () => requestSchool };
       if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
-      if (id === "@/features/events/components/CampusEventCover") return loadComponent(id.slice(2));
       if (id === "@/features/clubs/hooks/useNonClubHosts") return { useEventHosts: (event: { club_id?: number }) => ({ hosts: event, nonClub: event.club_id === CAMPUS_OFFICE_ID ? "campus" : null }) };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };
       if (id.endsWith(".webp")) return { src: `/_next/static/media/${id.split("/").pop()}`, width: 1280, height: 960, blurDataURL: "data:image/webp;base64,UklGRg==" };
@@ -1033,7 +1032,7 @@ for (const variant of ["card", "detail"]) {
     }});
     expect(html).toContain(`src="${logo}"`);
     expect(html).toContain("object-contain");
-    expect(html).toContain("size-24");
+    expect(html).toContain("size-32");
     expect(html).not.toContain("cursor-zoom-in");
   });
 
@@ -1048,32 +1047,19 @@ for (const variant of ["card", "detail"]) {
   });
 }
 
-test("a campus event shows its poster, or a cover with its title and its category's icon when it has none", () => {
+test("a campus event shows its poster, or its host's own picture when it has none, never a drawn one", () => {
   const event = {
-    id: 2, title: "Free Store Drop-In", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false,
-    category: "Environment", club: "Sustainability Office", club_id: CAMPUS_OFFICE_ID,
+    id: 2, title: "Women's Hockey vs Laurier", occurrences: [], added_at: "2026-12-23T00:00:00Z", is_directory_event: false, sports_game: true,
+    category: "Games & Recreation", club: "Athletics", club_id: CAMPUS_OFFICE_ID, club_logo_url: "https://media.wat2do.io/organization-logos/team.jpg",
   };
-  const cover = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: null } });
-  expect(cover).toContain('data-slot="campus-event-cover"');
-  expect(cover).toContain("Free Store Drop-In");
-  expect(cover).toContain("/icons/club-categories/environment.svg");
+  const hosted = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: null } });
+  expect(hosted).toContain('src="https://media.wat2do.io/organization-logos/team.jpg"');
+  expect(hosted).toContain("object-contain");
   const poster = render(EventCardImage, { variant: "card", event: { ...event, source_image_url: posterUrl } });
   expect(poster).toContain(`src="${posterThumbnailUrl}"`);
-  expect(poster).not.toContain('data-slot="campus-event-cover"');
-});
-
-test("a varsity game without a poster shows its sport's icon, and a trophy for a sport without one", () => {
-  for (const [title, icon] of [
-    ["Women's Basketball vs Oregon", "basketball"], ["Men's Ice Hockey vs Laurier", "hockey"], ["Volleyball contre McGill", "volleyball"],
-    ["Men's Water Polo vs Pacific", "swimming"], ["Women's Squash vs Tufts", "other"],
-  ]) {
-    const html = render(EventCardImage, { variant: "card", event: {
-      id: 3, title, occurrences: [], added_at: "2026-12-24T00:00:00Z", is_directory_event: false, sports_game: true,
-      category: "Games & Recreation", club: "Athletics", club_id: CAMPUS_OFFICE_ID, source_image_url: null,
-    }});
-    expect(html).toContain(`/icons/sports/${icon}.svg`);
-    expect(html).not.toContain("/icons/club-categories/");
-  }
+  expect(poster).not.toContain("organization-logos");
+  const plain = render(EventCardImage, { variant: "card", event: { ...event, club_logo_url: null, source_image_url: null } });
+  expect(plain).toContain('data-slot="event-poster-fallback"');
 });
 
 test("ordinary events retain their event poster even with a club profile picture", () => {

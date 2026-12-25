@@ -10,7 +10,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import { CampusEventCover } from "@/features/events/components/CampusEventCover";
 import { ClubBadgeLink } from "@/features/clubs/components/ClubBadgeLink";
 import { useEventHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import { useCurrentTime, useGoingEvents } from "@/features/events/hooks/useGoingEvents";
@@ -61,12 +60,13 @@ export function EventCardImage({
 }: EventCardImageProps) {
   const { t, i18n } = useTranslation();
   const [imageOpen, setImageOpen] = useState(false);
-  const isProfileFallback = event.is_directory_event && !event.source_image_url;
-  const imageSrc = isProfileFallback ? event.club_logo_url : event.source_image_url;
-  const canExpandImage = variant === "detail" && imageSrc && !event.source_video_url && !isProfileFallback;
   const eagerImage = variant === "detail" || priority;
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
   const { hosts, nonClub } = useEventHosts(event);
+  // With no poster, a directory's or the campus's event shows its host's own picture, never a drawn one (Tony, 2026-12-25).
+  const isProfileFallback = !event.source_image_url && (event.is_directory_event || nonClub === "campus");
+  const imageSrc = isProfileFallback ? event.club_logo_url : event.source_image_url;
+  const canExpandImage = variant === "detail" && imageSrc && !event.source_video_url && !isProfileFallback;
 
   // Null on the server and while hydrating: cached HTML must never carry a stale
   // countdown, so it appears after mount and ticks with the clock from then on.
@@ -116,14 +116,12 @@ export function EventCardImage({
           videoSrc={variant === "detail" ? event.source_video_url : undefined}
           imageAlt={event.title}
           imageLoading={eagerImage ? "eager" : "lazy"}
-          imageFallback={nonClub === "campus" ? (
-            <CampusEventCover title={event.title} category={event.category} sportsGame={event.sports_game === true} />
-          ) : (
+          imageFallback={
             <div data-slot="event-poster-fallback" className="flex size-full flex-col items-center justify-center gap-3 px-8 py-10 text-center">
               <Calendar aria-hidden="true" className="size-8 text-primary" />
               <span className="line-clamp-3 text-lg font-semibold leading-tight text-foreground">{event.title}</span>
             </div>
-          )}
+          }
           cutouts={cutouts}
           box={box}
           className="absolute inset-0"

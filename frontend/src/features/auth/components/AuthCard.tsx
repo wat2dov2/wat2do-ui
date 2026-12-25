@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { PageHeader, type PageHeaderBack } from "@/shared/layout";
-import { ShineBorder } from "@/registry/magicui/shine-border";
 
 interface AuthCardProps {
   heading: string;
@@ -18,8 +17,7 @@ interface AuthCardProps {
  */
 export function AuthCard({ heading, description, back, media, children }: AuthCardProps) {
   return (
-    <Card className="relative w-full max-w-[440px] overflow-hidden gap-0">
-      <ShineBorder shineColor="var(--primary)" />
+    <Card className="w-full max-w-[440px] overflow-hidden gap-0">
       <CardContent className="space-y-6 p-8">
         {back ? <PageHeader back={back} /> : null}
         {media}
