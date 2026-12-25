@@ -357,8 +357,8 @@ def check_on_screen(
 
 def first_pass(device: EmulatorDevice, school: str, user: int, folder: Path) -> dict[str, Any]:
     """Post the draft as the morning post does (the test account's stand-in), run the
-    sitting's first pass on it, and look at the post after it: the song and story set,
-    no like and no GIF comment yet."""
+    sitting's first pass on it, and look at the post after it: the song set, no story, no
+    like and no GIF comment yet."""
     started = datetime.now(timezone.utc)
     seen: dict[str, Any] = {"posted": test_account.run("publish-draft", school)}
     seen["report"] = sitting.run(device, school, first_pass=True)
@@ -599,8 +599,8 @@ def _images_check(drawn: int, post: str) -> tuple[str, bool, str]:
 
 
 def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str]]:
-    """The first pass set the song and shared the story, and left the like, the GIF and
-    the repost for the later sitting."""
+    """The first pass set the song and left the story, the like, the GIF and the repost
+    for the later sitting."""
     batch = seen.get("batch") or {}
     screen = seen.get("screen") or {}
     post = (screen.get("post") or {}).get("texts", [])
@@ -617,7 +617,7 @@ def _first_pass_checks(seen: dict[str, Any]) -> list[tuple[str, bool | None, str
             batch.get("music_status") == "added" and "song" in recorded,
             str(batch.get("music_track") or "no song"),
         ),
-        ("first pass: story recorded", "stories" in recorded, f"records {recorded}"),
+        ("first pass: no story yet", "stories" not in recorded, f"records {recorded}"),
         ("first pass: no like yet", "Liked" not in post, "the like button does not read Liked"),
         (
             "first pass: no GIF yet",

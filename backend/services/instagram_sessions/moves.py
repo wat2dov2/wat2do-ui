@@ -268,9 +268,10 @@ def _plan(
     event for the GIF and the GIF searches to make in turn, and the posts to share to the
     story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
     ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
-    2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
-    them for the carousel that pass ``left`` even once its song is set. Given once, they
-    stay due for the whole sitting (``_keep_engagement``), the GIF until it is recorded."""
+    2026-12-07) leaves the story, like, GIF and repost to the school's later sitting, which
+    gets them for the carousel that pass ``left`` even once its song is set. Given once,
+    the last three stay due for the whole sitting (``_keep_engagement``), the GIF until it
+    is recorded."""
     if batch is None:
         return None
     left_here = left is not None and left["id"] == batch["id"]
@@ -278,7 +279,8 @@ def _plan(
     # The test account (a hidden school) never shares real clubs' events to its story,
     # only its stand-in posts when it has some.
     story_due = (
-        story is not None
+        not first_pass
+        and story is not None
         and story["id"] == batch["id"]
         and stories.hidden_school_story_posts(batch["id"]) != ()
     )
