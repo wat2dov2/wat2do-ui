@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 import type { KeyboardEvent } from "react";
 import ts from "typescript";
 import type { NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
-import { findableClubs, findableEvents, suggestFor } from "../src/features/search/lib/searchSuggestions";
-import type { Club, Event, EventHostScope } from "../src/shared/types";
+import { findableEvents, suggestFor } from "../src/features/search/lib/searchSuggestions";
+import type { Event, EventHostScope } from "../src/shared/types";
 
 type SuggestionInputModule = typeof import("../src/shared/ui/suggestion-input");
 
@@ -57,45 +57,32 @@ function event(id: number, title: string, startsInHours: number, overrides: Part
   } as Event;
 }
 
-const club = (id: number, club_name: string, event_count = 0) => ({ id, club_name, event_count }) as Club;
-
-function suggested(query: string, { events = [], clubs = [], scope = "clubs", nonClubs = null }: {
-  events?: Event[]; clubs?: Club[]; scope?: EventHostScope; nonClubs?: NonClubHosts | null;
-}) {
-  const found = suggestFor(query, findableEvents(events, NOW_MS, scope, nonClubs), findableClubs(clubs, scope, nonClubs));
-  return { events: found.events.map((item) => item.id), clubs: found.clubs.map((item) => item.id) };
+function suggested(query: string, events: Event[], { scope = "clubs", nonClubs = null }: { scope?: EventHostScope; nonClubs?: NonClubHosts | null } = {}) {
+  return suggestFor(query, findableEvents(events, NOW_MS, scope, nonClubs)).map((item) => item.id);
 }
 
-test("the first letter already finds events and clubs by the start of any word, the names that lead with it first", () => {
+test("the first letter already finds events by the start of any word, the titles that lead with it first", () => {
   const events = [event(1, "Salsa for Beginners", 1), event(2, "Board Games Night", 5), event(3, "Bubble Tea", 3), event(4, "Tabletop", 2)];
-  const clubs = [club(10, "UW Badminton", 4), club(11, "Baking Club", 1), club(12, "Chess Club", 9)];
   // Titles that start with it come first, the soonest first in each half; "Tabletop" only holds a b.
-  expect(suggested("b", { events, clubs })).toEqual({ events: [3, 2, 1], clubs: [11, 10] });
-  expect(suggested("able", { events, clubs })).toEqual({ events: [], clubs: [] });
+  expect(suggested("b", events)).toEqual([3, 2, 1]);
+  expect(suggested("able", events)).toEqual([]);
 });
 
 test("accents, capitals, apostrophes and punctuation never hide a match", () => {
   const events = [event(1, "Soirée Québécoise", 1), event(2, "Women's Hip-Hop Social", 2)];
-  const clubs = [club(10, "Société d'Études")];
-  expect(suggested("soiree QUEB", { events })).toEqual({ events: [1], clubs: [] });
-  expect(suggested("womens hop", { events })).toEqual({ events: [2], clubs: [] });
-  expect(suggested("SOCIETE", { clubs })).toEqual({ events: [], clubs: [10] });
+  expect(suggested("SOIREE queb", events)).toEqual([1]);
+  expect(suggested("womens hop", events)).toEqual([2]);
 });
 
-test("every typed word must start a word of the name", () => {
+test("every typed word must start a word of the title", () => {
   const events = [event(1, "Board Games Night", 1), event(2, "Board Meeting", 2)];
-  expect(suggested("night boa", { events }).events).toEqual([1]);
-  expect(suggested("board x", { events }).events).toEqual([]);
+  expect(suggested("night boa", events)).toEqual([1]);
+  expect(suggested("board x", events)).toEqual([]);
 });
 
-test("six at most, and clubs that match always keep up to two of them", () => {
+test("six at most, the soonest", () => {
   const events = Array.from({ length: 9 }, (_, index) => event(index + 1, `Dance ${index}`, index + 1));
-  const clubs = [club(10, "Dance A", 5), club(11, "Dance B", 4), club(12, "Dance C", 3)];
-  expect(suggested("dan", { events })).toEqual({ events: [1, 2, 3, 4, 5, 6], clubs: [] });
-  expect(suggested("dan", { events, clubs: clubs.slice(0, 1) })).toEqual({ events: [1, 2, 3, 4, 5], clubs: [10] });
-  expect(suggested("dan", { events, clubs })).toEqual({ events: [1, 2, 3, 4], clubs: [10, 11] });
-  // Places events leave free go to more clubs.
-  expect(suggested("dan", { events: events.slice(0, 1), clubs })).toEqual({ events: [1], clubs: [10, 11, 12] });
+  expect(suggested("dan", events)).toEqual([1, 2, 3, 4, 5, 6]);
 });
 
 test("before anything is typed the three soonest featured events show, and punctuation alone finds nothing", () => {
@@ -103,8 +90,8 @@ test("before anything is typed the three soonest featured events show, and punct
     event(1, "Later", 9, { featured: true }), event(2, "Not featured", 1), event(3, "Soon", 2, { featured: true }),
     event(4, "Next", 4, { featured: true }), event(5, "Then", 6, { featured: true }),
   ];
-  expect(suggested("  ", { events, clubs: [club(10, "Chess Club")] })).toEqual({ events: [3, 4, 5], clubs: [] });
-  expect(suggested("!", { events })).toEqual({ events: [], clubs: [] });
+  expect(suggested("  ", events)).toEqual([3, 4, 5]);
+  expect(suggested("!", events)).toEqual([]);
 });
 
 test("under a search box Enter searches until an arrow key reaches a suggestion", () => {
@@ -144,14 +131,13 @@ test("in a form's field the best suggestion is highlighted from the start, so En
 
 test("ended and cancelled events are never suggested", () => {
   const events = [event(1, "Trivia", -5), event(2, "Trivia", 3, { cancelled: true }), event(3, "Trivia", 4)];
-  expect(suggested("trivia", { events }).events).toEqual([3]);
+  expect(suggested("trivia", events)).toEqual([3]);
 });
 
 test("the reader's host choice decides the suggestions as it decides the page", () => {
   const nonClubs: NonClubHosts = { campus: new Set([2]), studentGov: new Set(), preview: [] };
   const events = [event(1, "Swim meet", 1), event(2, "Swim lessons", 2)];
-  const clubs = [club(1, "Swim Club"), club(2, "Swim Centre")];
-  expect(suggested("swim", { events, clubs, nonClubs })).toEqual({ events: [1], clubs: [1] });
-  expect(suggested("swim", { events, clubs, nonClubs, scope: "institutional" })).toEqual({ events: [2], clubs: [2] });
-  expect(suggested("swim", { events, clubs, nonClubs, scope: "all" })).toEqual({ events: [1, 2], clubs: [2, 1] });
+  expect(suggested("swim", events, { nonClubs })).toEqual([1]);
+  expect(suggested("swim", events, { nonClubs, scope: "institutional" })).toEqual([2]);
+  expect(suggested("swim", events, { nonClubs, scope: "all" })).toEqual([1, 2]);
 });
