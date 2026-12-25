@@ -500,8 +500,9 @@ async fn published_ids(db: &PgPool, account_key: &str, ids: &[i64]) -> Result<Ha
 }
 
 /// `_draft_candidates`: the school's events added in the window, whose first
-/// date came within `maximum_lead_days` during it, asked for in our DMs
-/// however long ago, or `carried` from an earlier draft, that the account never
+/// date came within `maximum_lead_days` during it, put back on offer during
+/// it (`event_reopenings`: not promotable until then, so never offered),
+/// asked for in our DMs however long ago, or `carried` from an earlier draft, that the account never
 /// posted, that were not read from a video and have no failed
 /// poster check, and that have a postable occurrence with a known place and
 /// start time; soonest first, the newer event first on a tie. Only events the
@@ -534,6 +535,8 @@ pub async fn draft_candidates(
            AND e.labelled_at IS NOT NULL \
            AND ((e.added_at >= $2 AND e.added_at < $3) OR e.carousel_requested_at IS NOT NULL \
                 OR e.id = ANY($4) \
+                OR EXISTS (SELECT 1 FROM public.event_reopenings r \
+                        WHERE r.event_id = e.id AND r.reopened_at >= $2) \
                 OR (e.added_at < $2 AND (SELECT min(d.dtstart_utc) FROM public.event_dates d \
                         WHERE d.event_id = e.id) > $5 \
                     AND EXISTS (SELECT 1 FROM public.event_dates d \

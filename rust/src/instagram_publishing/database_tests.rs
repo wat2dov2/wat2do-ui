@@ -283,6 +283,27 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
         .await
         .unwrap();
     let earlier = event(&db, school, "Earlier", -day * 10, day * 5, Some("Health")).await;
+    // Judged not promotable while it was new, and put back on offer since: it
+    // gets the turn it never had. One reopened before the last carousel had it.
+    let [reopened, reopened_before] = [("Reopened", day * 8), ("Reopened before", day * 9)]
+        .map(|(title, start)| event(&db, school, title, -day * 10, start, Some("Health")));
+    let (reopened, reopened_before) = (reopened.await, reopened_before.await);
+    for promotable in [false, true] {
+        sqlx::query("UPDATE public.events SET promotable = $2 WHERE id = ANY($1)")
+            .bind([reopened as i32, reopened_before as i32])
+            .bind(promotable)
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+    sqlx::query(
+        "UPDATE public.event_reopenings SET reopened_at = now() - interval '2 days' \
+         WHERE event_id = $1",
+    )
+    .bind(reopened_before as i32)
+    .execute(&db)
+    .await
+    .unwrap();
     // Announced long ahead: offered when its first date comes within reach,
     // not before, and not again for a later date of a run already under way.
     let reach = day * INSTAGRAM_PUBLISHING.maximum_lead_days as i32;
@@ -435,11 +456,19 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
     // Soonest first. Left out: no category, starting too soon, already
     // posted, a club that opted out, an event not promotable, one not yet
     // labelled, one read from a video, one whose poster failed its check,
-    // and the earlier event, collected before this window and within reach
-    // then, which never comes back to fill the carousel.
+    // and the earlier events, collected before this window and on offer and
+    // within reach then, which never come back to fill the carousel.
     assert_eq!(
         picked,
-        [sooner, later, requested, mixed, new_poster, within_reach]
+        [
+            sooner,
+            later,
+            requested,
+            mixed,
+            new_poster,
+            reopened,
+            within_reach
+        ]
     );
     assert_eq!(
         super::source_posts::video_sourced_ids(&db, &[reel, video_carousel, mixed, sooner])
@@ -458,6 +487,7 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
         video_carousel,
         bare_poster,
         earlier,
+        reopened_before,
         out_of_reach,
         under_way,
     ] {
