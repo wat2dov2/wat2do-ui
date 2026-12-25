@@ -48,11 +48,14 @@ export function eventShareText(message: EventShareMessage): string {
 const X_LIMIT = 280;
 /** X counts every link as this many characters, however long it is. */
 const X_LINK_LENGTH = 23;
-/** The characters X counts once; it counts every other one twice. https://docs.x.com/fundamentals/counting-characters */
-const X_SINGLE = /[\u{0}-\u{10ff}\u{2000}-\u{200d}\u{2010}-\u{201f}\u{2032}-\u{2037}]/u;
+/** The code points X counts once, from and to; it counts every other one twice. https://docs.x.com/fundamentals/counting-characters */
+const X_SINGLE = [[0, 0x10ff], [0x2000, 0x200d], [0x2010, 0x201f], [0x2032, 0x2037]] as const;
 
 function lengthOnX(text: string): number {
-  return [...text.normalize("NFC")].reduce((sum, character) => sum + (X_SINGLE.test(character) ? 1 : 2), 0);
+  return [...text.normalize("NFC")].reduce((sum, character) => {
+    const code = character.codePointAt(0)!;
+    return sum + (X_SINGLE.some(([from, to]) => code >= from && code <= to) ? 1 : 2);
+  }, 0);
 }
 
 /**

@@ -1,9 +1,12 @@
 /**
  * The part of satori's font engine (`@shuding/opentype.js`, which ships no
- * types) that image renderers use to measure text exactly as satori does.
+ * types) that image renderers use to measure text exactly as satori does, and
+ * to tell which characters a face has.
  */
 declare module "@shuding/opentype.js" {
   export interface Font {
+    /** 0 for a character the font lacks. */
+    charToGlyphIndex(character: string): number;
     getAdvanceWidth(text: string, fontSize: number, options?: { kerning?: boolean; letterSpacing?: number }): number;
   }
   export function parse(buffer: ArrayBufferLike, options?: { lowMemory?: boolean }): Font;

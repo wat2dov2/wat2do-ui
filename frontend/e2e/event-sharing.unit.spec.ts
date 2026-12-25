@@ -91,8 +91,8 @@ test.describe("What is said about a shared event", () => {
   });
 
   test("a post on X fits 280 characters, counted as X counts them, and keeps the date and the link", () => {
-    /** Links count 23, and Chinese, Japanese and Korean characters count 2. */
-    const length = (text: string) => [...text.replace(url, "x".repeat(23))].reduce((sum, character) => sum + (/[\u{0}-\u{10ff}\u{2000}-\u{200d}\u{2010}-\u{201f}\u{2032}-\u{2037}]/u.test(character) ? 1 : 2), 0);
+    /** Links count 23, and a Chinese character or "…" counts 2. */
+    const length = (text: string) => [...text.replace(url, "x".repeat(23))].reduce((sum, character) => sum + (/[\p{Script=Han}…]/u.test(character) ? 2 : 1), 0);
     const post = (changes: Partial<EventShareMessage>) => eventShareTextForX({ ...message, ...changes });
     expect(post({})).toBe(eventShareText(message));
 

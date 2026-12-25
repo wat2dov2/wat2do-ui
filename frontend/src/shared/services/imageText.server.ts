@@ -1,5 +1,6 @@
 import { loadImageFace, loadImageFonts, type ImageFontWeight } from "@/shared/services/imageFonts.server";
 import { measureSvg, outlineSvg } from "@/shared/services/imageRenderer.server";
+import { plainText } from "@/shared/utils/string";
 
 /**
  * Text set for server-drawn images: broken into even lines, sized to fit, and
@@ -62,8 +63,8 @@ const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 const SCRIPT_LINE_HEIGHT = { arabic: 1.5, other: 1.2 };
 /** Characters a line may break after without a space. */
 const BREAKS_ANYWHERE = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
-/** Emoji, and what joins them; the letter-like © ® ™ stay. */
-const EMOJI = /(?![©®™])[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u200d\ufe0f\u20e3]/gu;
+/** Marks a line as reading from right to left, which resvg otherwise takes every line's punctuation and order not to. */
+const asRightToLeft = (line: string) => `\u202b${line}\u202c`;
 const ELLIPSIS = "…";
 /** The dot between two facts, which a line break replaces. */
 const SEPARATOR_AT_BREAK = /^· | ·$/gu;
@@ -72,12 +73,12 @@ const BLEED = 0.4;
 
 const graphemes = (text: string) => [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(({ segment }) => segment);
 
-/** `text` as a picture can carry it: plain letters for styled ones ("𝗙𝗿𝗲𝗲"), no emoji, single spaces, and nothing no face here can draw. */
+/** `text` as a picture can carry it: plain letters for styled ones ("𝗙𝗿𝗲𝗲"), no emoji, and nothing no face here can draw. */
 async function drawableText(text: string, withScripts: boolean): Promise<{ text: string; scriptFamilies: string[] }> {
   const face = await loadImageFace(400);
   const families = new Set<string>();
   let drawable = "";
-  const plain = text.normalize("NFKC").replace(EMOJI, " ");
+  const plain = plainText(text).normalize("NFKC");
   for (const grapheme of graphemes(plain)) {
     if ([...grapheme].every((character) => /\s/u.test(character) || face.charToGlyphIndex(character) > 0)) {
       drawable += grapheme;
@@ -211,10 +212,11 @@ export async function setImageText(text: string, options: ImageTextOptions): Pro
     : wrapAndCut(pieces, maxWidth / wanted, Math.max(1, Math.min(maxLines, Math.floor(maxHeight / (wanted * lineHeight)))), widthOf)
   ).map((line) => line.replace(SEPARATOR_AT_BREAK, ""));
 
+  const rightToLeft = RIGHT_TO_LEFT.test(graphemes(drawable).find((grapheme) => /\p{L}/u.test(grapheme)) ?? "");
   const fonts = scripted ? scriptFontData : (await loadImageFonts()).map((font) => font.data);
   const family = (scripted ? scriptFamilies : ["Satoshi"]).map((name) => `'${name}'`).join(", ");
   const frame = (line: string, size: number, x: number, y: number, width: number, height: number) =>
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${fontWeight}" letter-spacing="${letterSpacing * size}" fill="${color}"${options.struckThrough ? ' text-decoration="line-through"' : ""}>${line.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</text></svg>`;
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${fontWeight}" letter-spacing="${letterSpacing * size}" fill="${color}"${options.struckThrough ? ' text-decoration="line-through"' : ""}>${(rightToLeft ? asRightToLeft(line) : line).replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</text></svg>`;
 
   const inks = await Promise.all(lines.map(async (line) => await measureSvg(frame(line, wanted, 0, wanted, maxWidth, wanted * 2), fonts) ?? { x: 0, width: maxWidth }));
   // Where the estimate fell short of the real letters, the block shrinks to its width.
@@ -227,7 +229,7 @@ export async function setImageText(text: string, options: ImageTextOptions): Pro
   return {
     lineHeight: height,
     bleed,
-    rightToLeft: RIGHT_TO_LEFT.test(graphemes(drawable).find((grapheme) => /\p{L}/u.test(grapheme)) ?? ""),
+    rightToLeft,
     lines: await Promise.all(lines.map(async (line, index) => {
       const width = Math.ceil(inks[index].width * scale);
       const outlines = await outlineSvg(frame(line, size, -inks[index].x * scale, baseline, width, height + bleed * 2), fonts);
