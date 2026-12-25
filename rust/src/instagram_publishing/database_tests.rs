@@ -533,6 +533,8 @@ async fn candidates_are_the_events_new_or_newly_within_reach_since_the_last_caro
             earlier,
             mixed,
             new_poster,
+            reopened,
+            reopened_before,
             within_reach,
             under_way
         ]
