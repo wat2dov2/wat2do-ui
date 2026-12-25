@@ -605,7 +605,7 @@ pub fn retry_launch_agent_payload(binary: &Path, state_directory: &Path, checkou
             "StartInterval".to_owned(),
             Plist::Integer(i64::from(retry.interval_minutes) * 60),
         ),
-        ("ProcessType".to_owned(), "Background".into()),
+        ("ProcessType".to_owned(), "Standard".into()),
         ("StandardOutPath".to_owned(), log("retry.stdout.log")),
         ("StandardErrorPath".to_owned(), log("retry.stderr.log")),
     ]))
