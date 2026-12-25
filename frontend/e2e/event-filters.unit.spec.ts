@@ -223,6 +223,30 @@ test("the start filter hides ended events by default, counts only once moved, an
   expect(isPickedStartFrom("2026-09-27T18:30")).toBe(true);
 });
 
+test("a custom date filter lists every event from its first day to its last, and the same day twice is that day alone", () => {
+  const days = ["2035-01-13", "2035-01-14", "2035-01-15", "2035-01-16", "2035-01-17"];
+  const dated = days.map((day, index) => ({
+    ...events[0], id: 60 + index, occurrences: [{ id: 60 + index, dtstart_utc: `${day}T23:30:00Z`, dtend_utc: null }],
+  }) as unknown as Event);
+  const listed = (customDate: string, customDateEnd: string) => {
+    useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, dateFilter: "custom", customDate, customDateEnd });
+    return filterEvents(dated, {
+      ...useSearchStore.getState(), goingEventIds: [], campusSeasonOptions: [],
+    }, () => "America/Toronto").map(event => event.id);
+  };
+  expect(listed("2035-01-14", "2035-01-16")).toEqual([61, 62, 63]);
+  expect(listed("2035-01-15", "2035-01-15")).toEqual([62]);
+  expect(getFilterCounts(useSearchStore.getState())).toBe(1);
+
+  const kept = (customDateEnd?: unknown) =>
+    normalizeFilterState({ dateFilter: "custom", customDate: "2035-01-14", customDateEnd }).customDateEnd;
+  expect(kept("2035-01-16")).toBe("2035-01-16");
+  // Kept before the filter took two days, or not a day after the first: the first day alone.
+  for (const value of [undefined, "", "2035-01-13", "2035-02-30", 5]) expect(kept(value)).toBe("2035-01-14");
+  expect(normalizeFilterState({ dateFilter: "today", customDate: "2035-01-14", customDateEnd: "2035-01-16" }))
+    .toMatchObject({ customDate: "", customDateEnd: "" });
+});
+
 test("Recurring keeps only events whose occurrences span at least three weeks", () => {
   const recurringResults = () =>
     // Drawn before the first session, so the default start lists every series.

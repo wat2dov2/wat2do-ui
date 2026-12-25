@@ -63,7 +63,9 @@
       "thisWeek": "本周",
       "thisWeekend": "本周末",
       "nextWeek": "下周",
-      "custom": "自定义日期"
+      "custom": "自定义日期",
+      "firstDay": "选择第一天",
+      "lastDay": "选择最后一天，或再次选择同一天"
     },
     "clearAllFilters": "清除所有筛选",
     "seePastEvents": "查看过去的活动",

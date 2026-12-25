@@ -49,7 +49,9 @@ export interface FilterState {
   /** The events an email named, while its link lists them alone; else empty. */
   emailedEventIds: number[];
   dateFilter: EventDateFilter;
+  /** The first and last day of a `custom` date filter, both listed: the same day twice is that day alone. */
   customDate: string;
+  customDateEnd: string;
   /**
    * The start date and time the list begins at: events still on at that moment
    * or later. `"now"` (the default) follows the clock, which is what keeps

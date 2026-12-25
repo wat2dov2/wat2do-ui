@@ -63,7 +63,9 @@
       "thisWeek": "Tuần này",
       "thisWeekend": "Cuối tuần này",
       "nextWeek": "Tuần sau",
-      "custom": "Chọn ngày"
+      "custom": "Chọn ngày",
+      "firstDay": "Chọn ngày đầu tiên",
+      "lastDay": "Chọn ngày cuối cùng, hoặc chọn lại cùng ngày"
     },
     "clearAllFilters": "Xóa tất cả bộ lọc",
     "seePastEvents": "Xem sự kiện đã qua",

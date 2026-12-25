@@ -63,7 +63,9 @@
       "thisWeek": "This week",
       "thisWeekend": "This weekend",
       "nextWeek": "Next week",
-      "custom": "Custom"
+      "custom": "Custom",
+      "firstDay": "Pick the first day",
+      "lastDay": "Pick the last day, or the same day again"
     },
     "clearAllFilters": "Clear all filters",
     "seePastEvents": "See past events",

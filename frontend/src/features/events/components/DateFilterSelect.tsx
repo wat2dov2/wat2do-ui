@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/shared/ui/button";
@@ -10,14 +10,17 @@ import {
   PopoverTrigger,
 } from "@/shared/ui/popover";
 import type { EventDateFilter } from "@/shared/types";
+import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
 import { parseLocalDateValue, schoolCalendarDate } from "@/shared/utils/date";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 
 interface DateFilterSelectProps {
   school: string;
   value: EventDateFilter;
+  /** The first and last day picked under Custom; the same day twice is that day alone. */
   customDate: string;
-  onChange: (value: EventDateFilter, customDate?: string) => void;
+  customDateEnd: string;
+  onChange: (value: EventDateFilter, firstDate?: string, lastDate?: string) => void;
 }
 
 const DATE_FILTER_OPTIONS: EventDateFilter[] = [
@@ -30,10 +33,24 @@ const DATE_FILTER_OPTIONS: EventDateFilter[] = [
   "custom",
 ];
 
+const dateValue = (day: Date) => format(day, "yyyy-MM-dd");
+
+/** Two picked days in calendar order, whichever was picked first. */
+function inOrder(day: Date, other: Date): [Date, Date] {
+  return other < day ? [other, day] : [day, other];
+}
+
+/** The days as the calendar marks them; a day alone has no `to`, so it shows as one picked day. */
+function calendarRange(day: Date, other: Date) {
+  const [from, to] = inOrder(day, other);
+  return { from, to: dateValue(from) === dateValue(to) ? undefined : to };
+}
+
 export function DateFilterSelect({
   school,
   value,
   customDate,
+  customDateEnd,
   onChange,
 }: DateFilterSelectProps) {
   const { t, i18n } = useTranslation();
@@ -44,28 +61,29 @@ export function DateFilterSelect({
     : undefined;
   const [open, setOpen] = useState(false);
   const [showCustomPicker, setShowCustomPicker] = useState(false);
-  const selectedCustomDate = useMemo(
-    () => parseLocalDateValue(customDate),
-    [customDate],
-  );
+  // The day picked first, until the second one ends the choice.
+  const [firstDay, setFirstDay] = useState<Date>();
+  const [pointedDay, setPointedDay] = useState<Date>();
+  const coarsePointer = useCoarsePointer();
+  const pickedFirst = parseLocalDateValue(customDate);
+  const pickedLast = parseLocalDateValue(customDateEnd);
   const active = value !== "any";
-  const customLabel = selectedCustomDate
-    ? new Intl.DateTimeFormat(i18n.language || "en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }).format(selectedCustomDate)
-    : t("events.dateFilter.custom");
-  const selectedLabel =
-    value === "custom"
-      ? customLabel
-      : t(`events.dateFilter.${value}`);
+  const dayFormat = new Intl.DateTimeFormat(i18n.language || "en-US", { month: "short", day: "numeric", year: "numeric" });
+  const selectedLabel = value === "custom" && pickedFirst && pickedLast
+    ? dayFormat.formatRange(pickedFirst, pickedLast).replace(/\s*[\u2013\u2014]\s*/g, " - ")
+    : t(`events.dateFilter.${value}`);
+
+  const pickDays = (day: Date, other: Date) => {
+    const [first, last] = inOrder(day, other);
+    onChange("custom", dateValue(first), dateValue(last));
+    setFirstDay(undefined);
+  };
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen);
-    if (!nextOpen) {
-      setShowCustomPicker(false);
-    }
+    if (nextOpen) setShowCustomPicker(false);
+    // Closed after one day: that day is the choice.
+    else if (firstDay) pickDays(firstDay, firstDay);
   };
 
   const handleOptionSelect = (nextValue: EventDateFilter) => {
@@ -77,9 +95,13 @@ export function DateFilterSelect({
     setOpen(false);
   };
 
-  const handleCustomDateSelect = (date: Date | undefined) => {
-    if (!date) return;
-    onChange("custom", format(date, "yyyy-MM-dd"));
+  const handleDayPick = (day: Date) => {
+    if (!firstDay) {
+      setFirstDay(day);
+      setPointedDay(undefined);
+      return;
+    }
+    pickDays(firstDay, day);
     setOpen(false);
   };
 
@@ -107,14 +129,24 @@ export function DateFilterSelect({
         align="start"
       >
         {showCustomPicker ? (
-          <Calendar
-            mode="single"
-            selected={selectedCustomDate}
-            onSelect={handleCustomDateSelect}
-            defaultMonth={selectedCustomDate}
-            disabled={firstSelectableDate ? { before: firstSelectableDate } : undefined}
-            autoFocus
-          />
+          <>
+            <Calendar
+              mode="range"
+              selected={firstDay
+                ? calendarRange(firstDay, pointedDay ?? firstDay)
+                : pickedFirst && pickedLast && calendarRange(pickedFirst, pickedLast)}
+              onSelect={(_, day) => handleDayPick(day)}
+              // Once a day is picked, the days up to the one under the mouse show as the range they would make.
+              onDayMouseEnter={coarsePointer ? undefined : setPointedDay}
+              defaultMonth={pickedFirst}
+              disabled={firstSelectableDate ? { before: firstSelectableDate } : undefined}
+              autoFocus
+            />
+            {/* As wide as the calendar, however long the words are. */}
+            <p aria-live="polite" className="w-0 min-w-full px-3 pb-3 text-center text-xs text-muted-foreground">
+              {t(firstDay ? "events.dateFilter.lastDay" : "events.dateFilter.firstDay")}
+            </p>
+          </>
         ) : (
           <div role="listbox" aria-label={t("events.dateFilter.label")}>
             {DATE_FILTER_OPTIONS.map((option) => (

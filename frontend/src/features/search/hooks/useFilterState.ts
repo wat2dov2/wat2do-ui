@@ -85,6 +85,7 @@ export function useFilterState() {
       emailedEventIds: s.emailedEventIds,
       dateFilter: s.dateFilter,
       customDate: s.customDate,
+      customDateEnd: s.customDateEnd,
       startFrom: s.startFrom,
     })),
   );
@@ -182,8 +183,8 @@ export function useFilterState() {
     [updateFilterState],
   );
   const setDateFilter = useCallback(
-    (value: EventDateFilter, selectedDate = "") =>
-      updateFilterState({ dateFilter: value, customDate: selectedDate }),
+    (value: EventDateFilter, firstDate = "", lastDate = firstDate) =>
+      updateFilterState({ dateFilter: value, customDate: firstDate, customDateEnd: lastDate }),
     [updateFilterState],
   );
   const setStartFrom = useCallback(

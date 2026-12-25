@@ -63,7 +63,9 @@
       "thisWeek": "今個星期",
       "thisWeekend": "今個週末",
       "nextWeek": "下個星期",
-      "custom": "自訂日期"
+      "custom": "自訂日期",
+      "firstDay": "選擇第一日",
+      "lastDay": "選擇最後一日，或者再選同一日"
     },
     "clearAllFilters": "清除所有篩選條件",
     "seePastEvents": "睇過去的活動",

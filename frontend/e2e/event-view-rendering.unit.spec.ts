@@ -438,7 +438,7 @@ test("the view selector keeps its label before hydration, like the day filter, h
   const { EventViewSelect } = loadComponent("features/events/components/EventViewSelect") as typeof import("../src/features/events/components/EventViewSelect");
   const { DateFilterSelect } = loadComponent("features/events/components/DateFilterSelect") as typeof import("../src/features/events/components/DateFilterSelect");
   const view = renderToStaticMarkup(createElement(EventViewSelect, { value: "grid", onChange() {} }));
-  const date = renderToStaticMarkup(createElement(DateFilterSelect, { school: "uwaterloo", value: "any", customDate: "", onChange() {} }));
+  const date = renderToStaticMarkup(createElement(DateFilterSelect, { school: "uwaterloo", value: "any", customDate: "", customDateEnd: "", onChange() {} }));
   expect(view).toContain("events.views.grid</span>");
   // The server names the default view: on a reload that kept another, the name waits for it (keptFiltersInitScript).
   expect(view).toContain(`<span class="${KEPT_FILTERS_PENDING_HIDDEN}">events.views.grid</span>`);

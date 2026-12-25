@@ -63,7 +63,9 @@
       "thisWeek": "이번 주",
       "thisWeekend": "이번 주말",
       "nextWeek": "다음 주",
-      "custom": "날짜 선택"
+      "custom": "날짜 선택",
+      "firstDay": "첫날을 선택하세요",
+      "lastDay": "마지막 날을 선택하거나 같은 날을 다시 선택하세요"
     },
     "clearAllFilters": "모든 필터 해제",
     "seePastEvents": "지난 이벤트 보기",

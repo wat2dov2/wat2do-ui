@@ -189,6 +189,7 @@ interface DateFilterRange {
 function resolveDateFilterRange(
   dateFilter: EventDateFilter,
   customDate: string,
+  customDateEnd: string,
   currentDate: Date,
   timeZone: string,
 ): DateFilterRange | null {
@@ -227,10 +228,9 @@ function resolveDateFilterRange(
       break;
     }
     case "custom": {
-      const selectedDate = parseLocalDateValue(customDate);
-      if (!selectedDate) return null;
+      if (!parseLocalDateValue(customDate) || !parseLocalDateValue(customDateEnd)) return null;
       start = new Date(`${customDate}T00:00:00Z`);
-      end = addCalendarDays(start, 1);
+      end = addCalendarDays(new Date(`${customDateEnd}T00:00:00Z`), 1);
       break;
     }
   }
@@ -344,7 +344,7 @@ export function filterEvents(
     ? started.map((event) => {
       const timeZone = getSchoolTimezone(event.school);
       if (!dateRanges.has(timeZone)) {
-        dateRanges.set(timeZone, resolveDateFilterRange(filters.dateFilter, filters.customDate, currentDate, timeZone));
+        dateRanges.set(timeZone, resolveDateFilterRange(filters.dateFilter, filters.customDate, filters.customDateEnd, currentDate, timeZone));
       }
       const dateRange = dateRanges.get(timeZone);
       if (!dateRange) return event;

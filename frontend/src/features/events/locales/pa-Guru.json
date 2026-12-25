@@ -64,7 +64,9 @@
       "thisWeek": "ਇਸ ਹਫ਼ਤੇ",
       "thisWeekend": "ਇਸ ਹਫ਼ਤੇ ਦੇ ਅੰਤ",
       "nextWeek": "ਅਗਲੇ ਹਫ਼ਤੇ",
-      "custom": "ਆਪਣੀ ਤਾਰੀਖ"
+      "custom": "ਆਪਣੀ ਤਾਰੀਖ",
+      "firstDay": "ਪਹਿਲਾ ਦਿਨ ਚੁਣੋ",
+      "lastDay": "ਆਖਰੀ ਦਿਨ ਚੁਣੋ, ਜਾਂ ਉਹੀ ਦਿਨ ਦੁਬਾਰਾ"
     },
     "clearAllFilters": "ਸਾਰੇ ਫਿਲਟਰ ਸਾਫ਼ ਕਰੋ",
     "seePastEvents": "ਪਿਛਲੇ ਇਵੈਂਟ ਵੇਖੋ",
