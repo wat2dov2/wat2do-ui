@@ -88,6 +88,8 @@ static SRCSET: LazyLock<Regex> =
 static MAIN_PART: LazyLock<Regex> = LazyLock::new(|| insensitive(r"(?:^|[\s_-])main(?:$|[\s_-])"));
 static BESIDE: LazyLock<Regex> =
     LazyLock::new(|| insensitive(r"related|sidebar|sponsor|partner|breadcrumb|menu|footer|logo"));
+// What a title has in brackets: the campus or date that tells one of a series from another.
+static IN_BRACKETS: LazyLock<Regex> = LazyLock::new(|| insensitive(r"\([^()]*\)"));
 
 // A listing's entries: a feed's items, a calendar's events and a page's cards.
 static ENTRY_START: LazyLock<Regex> =
@@ -247,23 +249,21 @@ pub fn event_pictures(html: &str, url: &str, entries: &[ListingEntry]) -> Vec<St
     {
         candidates.extend(entry.pictures.iter().cloned());
     }
-    candidates.extend(main_pictures(html));
+    candidates.extend(main_pictures(html, &address));
     usable(url, candidates)
 }
 
-/// The pictures offered under more than one title: the site's own, not any event's.
+/// The pictures offered under more than one title: the site's own, not any
+/// event's. Titles that differ only in brackets are one series, whose picture it is.
 pub fn shared_by_titles<'a>(
     offered: impl IntoIterator<Item = (&'a str, &'a [String])>,
 ) -> HashSet<String> {
-    let mut first: HashMap<&str, &str> = HashMap::new();
+    let mut first: HashMap<&str, String> = HashMap::new();
     let mut shared = HashSet::new();
     for (title, pictures) in offered {
+        let series = IN_BRACKETS.replace_all(title, "").trim().to_lowercase();
         for picture in pictures {
-            if !first
-                .entry(picture)
-                .or_insert(title)
-                .eq_ignore_ascii_case(title)
-            {
+            if *first.entry(picture).or_insert_with(|| series.clone()) != series {
                 shared.insert(picture.clone());
             }
         }
@@ -415,10 +415,12 @@ struct Element {
     main: bool,
     /// Whether it holds what stands beside the content: menus, related events, sponsors.
     beside: bool,
+    /// Whether it is a link to another page, whose picture is that page's.
+    away: bool,
 }
 
 impl Element {
-    fn new(name: String, attributes: &str) -> Self {
+    fn new(name: String, attributes: &str, page: &Url) -> Self {
         let named = format!(
             "{} {}",
             attribute(attributes, "class").unwrap_or_default(),
@@ -427,17 +429,31 @@ impl Element {
         let main = matches!(name.as_str(), "main" | "article")
             || attribute(attributes, "role") == Some("main")
             || (!matches!(name.as_str(), "html" | "body") && MAIN_PART.is_match(&named));
+        let away =
+            name == "a" && attribute(attributes, "href").is_some_and(|href| leads_away(href, page));
         Self {
             beside: BESIDE.is_match(&named),
+            away,
             main,
             name,
         }
     }
 }
 
-/// The pictures in the page's main part, leaving out the site's and the page's
-/// own furniture.
-fn main_pictures(html: &str) -> Vec<String> {
+/// Whether a link goes to another page: not to a picture file, nor to this one.
+fn leads_away(href: &str, page: &Url) -> bool {
+    let Ok(mut target) = page.join(&htmlize::unescape(href.trim())) else {
+        return false;
+    };
+    target.set_fragment(None);
+    matches!(target.scheme(), "http" | "https")
+        && !PICTURE_FILE.is_match(target.as_str())
+        && target.as_str().trim_end_matches('/') != page.as_str().trim_end_matches('/')
+}
+
+/// The pictures in the main part of the page at `page`, leaving out the site's
+/// and the page's own furniture.
+fn main_pictures(html: &str, page: &Url) -> Vec<String> {
     let markup = NOT_MARKUP.replace_all(html, " ");
     let mut open: Vec<Element> = Vec::new();
     let mut pictures = Vec::new();
@@ -453,7 +469,7 @@ fn main_pictures(html: &str) -> Vec<String> {
                 pictures.extend(image_source(attributes));
             }
         } else if !VOID_ELEMENTS.contains(&name.as_str()) && !attributes.trim_end().ends_with('/') {
-            open.push(Element::new(name, attributes));
+            open.push(Element::new(name, attributes, page));
         }
     }
     pictures
@@ -466,7 +482,7 @@ fn in_content(open: &[Element]) -> bool {
     };
     !open
         .iter()
-        .any(|element| matches!(element.name.as_str(), "nav" | "footer" | "aside"))
+        .any(|element| element.away || matches!(element.name.as_str(), "nav" | "footer" | "aside"))
         && !open[main + 1..].iter().any(|element| element.beside)
 }
 
@@ -1143,10 +1159,44 @@ mod tests {
         assert!(
             shared.contains("https://vieetudiante.umontreal.ca/images/services-vie-etudiante.jpg")
         );
-        // The nights of one show share its picture.
-        let night = ["https://events.example.edu/show.jpg".to_owned()];
+        // The nights of one show share its picture, and so does a series told
+        // apart in brackets (Laurier's two campuses).
+        let night = ["https://events.wlu.ca/images/2026/snack-social.png".to_owned()];
         assert!(
-            shared_by_titles([("Film Night", &night[..]), ("Film night", &night[..])]).is_empty()
+            shared_by_titles([
+                ("International Snacks Social (Waterloo)", &night[..]),
+                ("International Snacks Social (Brantford)", &night[..]),
+                ("International snacks social", &night[..]),
+            ])
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_picture_inside_a_link_to_another_page_is_that_pages() {
+        // The Doris McCarthy Gallery's own photo, and the exhibition it links beside it.
+        let page = r#"
+            <main class="site-main">
+              <div class="splash-image"><figure><img src="/media/02-collectores2-1800x.jpg"></figure></div>
+              <a href="/media/02-collectores2-full.jpg"><img src="/media/opening.jpg"></a>
+              <div class="block">
+                <a href="https://dorismccarthygallery.utoronto.ca/exhibitions/we-the-hydra">
+                  <div class="block-image">
+                    <img data-src="/media/pages/exhibitions/we-the-hydra/9f0fbb20df-1795121599/03-ora-600x.jpg" class="lazy">
+                  </div>
+                </a>
+              </div>
+            </main>"#;
+        assert_eq!(
+            event_pictures(
+                page,
+                "https://dorismccarthygallery.utoronto.ca/programming/events-programs/we-the-hydra-opening-reception",
+                &[]
+            ),
+            [
+                "https://dorismccarthygallery.utoronto.ca/media/02-collectores2-1800x.jpg",
+                "https://dorismccarthygallery.utoronto.ca/media/opening.jpg"
+            ]
         );
     }
 

@@ -261,11 +261,9 @@ async fn fill_pictures(
         &mut prepared.robots,
     )
     .await?;
-    if campus::seen(pool, prepared.school.id, &filled).await? {
+    if filled > 0 {
         revalidate_schools(std::slice::from_ref(&prepared.school.slug), &["events"]).await;
-    }
-    if !filled.is_empty() {
-        counts.insert("pictures_filled".to_owned(), filled.len() as u64);
+        counts.insert("pictures_filled".to_owned(), filled);
     }
     Ok(())
 }

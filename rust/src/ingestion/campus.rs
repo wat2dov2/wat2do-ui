@@ -979,7 +979,7 @@ pub async fn give_picture(pool: &PgPool, event_id: i32, picture: &str) -> Result
 }
 
 /// Read the pages of [`unpictured`] events again and give each the picture its
-/// page or `listing` now offers. The pages of the events that got one.
+/// page or `listing` now offers. How many got one.
 pub async fn fill_pictures(
     pool: &PgPool,
     school_id: i32,
@@ -987,7 +987,7 @@ pub async fn fill_pictures(
     since: DateTime<Utc>,
     listing: &[ListingEntry],
     robots: &mut Robots,
-) -> Result<Vec<String>> {
+) -> Result<u64> {
     let events = unpictured(pool, school_id, source_id, since).await?;
     let mut offered = Vec::new();
     for event in &events {
@@ -999,7 +999,7 @@ pub async fn fill_pictures(
         ));
     }
     let pictures = own_pictures(offered, listing, robots).await;
-    let mut filled = Vec::new();
+    let mut filled = 0;
     for event in events {
         let Some(found) = pictures.get(&event.url) else {
             continue;
@@ -1007,7 +1007,7 @@ pub async fn fill_pictures(
         if let Some(image) = poster_image(found).await
             && give_picture(pool, event.id, &image).await?
         {
-            filled.push(event.url);
+            filled += 1;
         }
     }
     Ok(filled)
