@@ -34,9 +34,12 @@
       "columbia": [-73.9626, 40.8075],
       "concordia": [-73.579, 45.4973],
       "cornell": [-76.4735, 42.4534],
+      "csuf": [-117.8852, 33.8831],
+      "csulb": [-118.1152, 33.7818],
       "dalhousie": [-63.5917, 44.6366],
       "fiu": [-80.3763, 25.7554],
       "guelph": [-80.2262, 43.5321],
+      "houston": [-95.3441, 29.7208],
       "kennesaw": [-84.5831, 34.0383],
       "mcgill": [-73.5772, 45.5048],
       "mcmaster": [-79.9192, 43.2609],
@@ -48,6 +51,7 @@
       "ottawa": [-75.6831, 45.4231],
       "queensu": [-76.4951, 44.2253],
       "sfu": [-122.9199, 49.2781],
+      "sjsu": [-121.8812, 37.3352],
       "tmu": [-79.3788, 43.6577],
       "ualberta": [-113.5263, 53.5232],
       "ubc": [-123.246, 49.2606],
@@ -3177,6 +3181,316 @@
                 "start_date": "2027-04-20",
                 "end_date": "2027-04-27",
                 "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
+              }
+            ]
+          }
+        ]
+      },
+      "csuf": {
+        "instructions": "California State University, Fullerton (Cal State Fullerton, CSUF, the Titans), Fullerton, Orange County, California. Use America/Los_Angeles local dates. Fall 2026 classes began August 22 (most of them on August 24), fall recess was November 23-27 and final exams ran December 12-18; Spring 2027 classes begin January 23, spring recess is March 29 to April 4 and final exams run May 15-21. Fullerton College, next door, is another school. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-18",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 22; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-08",
+                "end_date": "2026-08-30",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html"
+              },
+              {
+                "start_date": "2027-05-08",
+                "end_date": "2027-05-15",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-12 to 2026-12-18 in Fall 2026 and run 2027-05-15 to 2027-05-21 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html"
+              },
+              {
+                "start_date": "2027-05-08",
+                "end_date": "2027-05-15",
+                "source_url": "https://www.fullerton.edu/titan-hub/key-dates-and-deadlines/index.html"
+              }
+            ]
+          }
+        ]
+      },
+      "csulb": {
+        "instructions": "California State University, Long Beach (Cal State Long Beach, CSULB, Long Beach State or LBSU, the Beach), Long Beach, California. Use America/Los_Angeles local dates. Fall 2026 classes began August 24, fall break and Thanksgiving were November 23-29 and final exams ran December 14-19; Spring 2027 classes begin January 21, spring recess is March 29 to April 4 and final exams run May 10-15. Long Beach City College is another school. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-19",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-14 to 2026-12-19 in Fall 2026 and run 2027-05-10 to 2027-05-15 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-07",
+                "end_date": "2026-12-14",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+              }
+            ]
+          }
+        ]
+      },
+      "houston": {
+        "instructions": "University of Houston (UH, the Cougars or Coogs), Houston, Texas. Use America/Chicago local dates. Fall 2026 classes began August 24, the Thanksgiving break was November 25-29 and final exams ran December 8-14; Spring 2027 classes begin January 19, spring break is March 15-21 and final exams run May 5-11. UH-Downtown, UH-Clear Lake and UH-Victoria are other universities; UH at Sugar Land and UH at Katy are UH's own. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UH Homecoming week (Houston We're Home) ran November 1-7, 2026, with the Homecoming game against Cincinnati at TDECU Stadium on 2026-11-07. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event, the Homecoming court or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-24",
+                "end_date": "2026-11-08",
+                "source_url": "https://uhcougars.com/news/2026/11/3/football-preview-17-houston-hosts-cincinnati-for-homecoming"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-14",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/fall/index.php",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/fall/index.php"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/fall/index.php"
+              },
+              {
+                "start_date": "2027-04-28",
+                "end_date": "2027-05-05",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/spring/index.php"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-08 to 2026-12-14 in Fall 2026 and run 2027-05-05 to 2027-05-11 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/fall/index.php"
+              },
+              {
+                "start_date": "2027-04-28",
+                "end_date": "2027-05-05",
+                "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/spring/index.php"
+              }
+            ]
+          }
+        ]
+      },
+      "sjsu": {
+        "instructions": "San José State University (SJSU, the Spartans), San José, California. Use America/Los_Angeles local dates. Fall 2026 classes began August 19, there were no classes November 25-27 and final exams ran December 9-15; Spring 2027 classes begin January 27, spring recess is March 29 to April 2 and final exams run May 19-25. San José City College is another school. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "SJSU Homecoming week ran October 5-9, 2026, with Fire on the Fountain on October 8 and the Homecoming game against Wyoming at CEFCU Stadium on 2026-10-09. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event, Fire on the Fountain, the Homecoming parade or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-09-25",
+                "end_date": "2026-10-10",
+                "source_url": "https://sjsuspartans.com/news/2026/10/5/spartans-host-wyoming-on-homecoming-presented-by-rotten-robbie"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-15",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 19; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-05",
+                "end_date": "2026-08-23",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
+              },
+              {
+                "start_date": "2027-05-12",
+                "end_date": "2027-05-19",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-09 to 2026-12-15 in Fall 2026 and run 2027-05-19 to 2027-05-25 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
+              },
+              {
+                "start_date": "2027-05-12",
+                "end_date": "2027-05-19",
+                "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
               }
             ]
           }

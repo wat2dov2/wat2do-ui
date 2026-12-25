@@ -466,5 +466,53 @@
     "secondary_hex": "#000000",
     "secondary_name": "Black",
     "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values in KSU's June 2026 brand standards (Pantone 123C and Black C). Gold sits behind the mark, not black, so the avatar does not look like UCF's or Waterloo's; the wat2do.kennesaw Instagram avatar uses the same pair."
+  },
+  {
+    "slug": "csuf",
+    "official_name": "California State University, Fullerton",
+    "confidence": "high",
+    "source_url": "https://brand.fullerton.edu/colors/",
+    "file": "csuf.jpg",
+    "primary_hex": "#00244E",
+    "primary_name": "Titan Blue",
+    "secondary_hex": "#FF7900",
+    "secondary_name": "Titan Orange",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values on CSUF's brand color page."
+  },
+  {
+    "slug": "csulb",
+    "official_name": "California State University, Long Beach",
+    "confidence": "medium",
+    "source_url": "https://www.csulb.edu/college-of-business/office-of-the-dean/branding",
+    "file": "csulb.jpg",
+    "primary_hex": "#EBA91B",
+    "primary_name": "Long Beach Gold",
+    "secondary_hex": "#000000",
+    "secondary_name": "Black",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. The university's licensing booklet names Long Beach Gold (Pantone 124C) and black as its colors without hex values; the gold's hex is the one its College of Business gives for 124C, which longbeachstate.com also uses. Gold sits behind the mark, not black, so the avatar does not look like UCF's or Waterloo's."
+  },
+  {
+    "slug": "houston",
+    "official_name": "University of Houston",
+    "confidence": "high",
+    "source_url": "https://www.uh.edu/brand/brand-identity/style-guide/index.php",
+    "file": "houston.jpg",
+    "primary_hex": "#C8102E",
+    "primary_name": "Red",
+    "secondary_hex": "#FFFFFF",
+    "secondary_name": "White",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Red and white are UH's official colors, and the red is the hex value in its style guide."
+  },
+  {
+    "slug": "sjsu",
+    "official_name": "San José State University",
+    "confidence": "high",
+    "source_url": "https://www.sjsu.edu/communications/brand/visual-style/color/web.php",
+    "file": "sjsu.jpg",
+    "primary_hex": "#0055A2",
+    "primary_name": "Blue",
+    "secondary_hex": "#E5A823",
+    "secondary_name": "Gold",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the web values on SJSU's brand color page."
   }
 ]

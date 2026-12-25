@@ -36,11 +36,22 @@
       "sprott",
       "cusa"
     ],
+    "csuf": [
+      "fullerton"
+    ],
+    "csulb": [
+      "lbsu"
+    ],
     "dalhousie": [
       "dal"
     ],
     "guelph": [
       "uofg"
+    ],
+    "houston": [
+      "uh",
+      "uofh",
+      "coogs"
     ],
     "kennesaw": [
       "ksu"
@@ -64,6 +75,9 @@
     ],
     "queensu": [
       "queen"
+    ],
+    "sjsu": [
+      "sanjosestate"
     ],
     "tmu": [
       "ryerson",
@@ -140,9 +154,12 @@
     "columbia": "the University of British Columbia (UBC), Columbia College Chicago, Columbia College Hollywood, Columbia College (Missouri), Columbia Southern, Columbia Basin College, the University of Missouri (Columbia, Missouri) and the University of South Carolina (Columbia, South Carolina); NYU, Fordham, The New School and CUNY are other New York schools",
     "concordia": "Concordia University Irvine, Chicago, Wisconsin, St. Paul, Texas and Nebraska, Concordia University of Edmonton, and the other Montreal schools (McGill, UdeM, UQAM) and CEGEPs (Dawson, Vanier, Marianopolis)",
     "cornell": "Cornell College (Mount Vernon, Iowa) and Ithaca College, also in Ithaca; Weill Cornell Medicine and Cornell Tech in New York City are other campuses",
+    "csuf": "Fullerton College (FC, the Hornets), a community college next door, and the city of Fullerton's high schools, businesses, churches and offices; California State University, Fresno (Fresno State, the Bulldogs), which is also sometimes CSUF; the other Cal States, often written the same way: CSULB (Long Beach), CSUN (Northridge), Cal State LA, CSU Dominguez Hills (CSUDH), Cal Poly Pomona, CSU San Bernardino (CSUSB), CSU San Marcos (CSUSM), CSU Channel Islands (CSUCI) and San Francisco State; other schools nearby: UC Irvine (UCI), Chapman, Hope International University, Cypress College, Santa Ana College and Biola; other Titans: Illinois Wesleyan, the University of Detroit Mercy, Westminster and UW-Oshkosh",
+    "csulb": "Long Beach City College (LBCC, the Vikings), the city of Long Beach's high schools, businesses, churches and offices, and the other places called Long Beach (New York, Mississippi, Washington); the other Cal States, often written the same way: CSUF (Fullerton), CSUN (Northridge), CSU Dominguez Hills (CSUDH), Cal State LA, Cal Poly Pomona, CSU San Bernardino (CSUSB), CSU Bakersfield (CSUB) and San Diego State; other schools nearby: UC Irvine (UCI), UCLA, USC, Cerritos College, Golden West College and El Camino College; \"the Beach\" and \"Long Beach State\" (LBSU, once the 49ers and the Dirtbags) are CSULB's own names",
     "dalhousie": "Dalhousie's Agricultural Campus in Truro is another campus; NSCAD University, Saint Mary's University (SMU), Mount Saint Vincent, the University of King's College and NSCC are other Halifax schools",
     "fiu": "the University of Miami (UM, \"the U\", the Hurricanes, Coral Gables), Miami Dade College (MDC), Florida Memorial University, St. Thomas University, Barry University and Nova Southeastern (NSU); Florida Atlantic (FAU, Boca Raton), the University of Florida (UF), Florida State (FSU), UCF, USF, Florida A&M (FAMU), Florida Tech (FIT), FGCU and UNF; and other Panthers: Pitt, Georgia State, Northern Iowa (UNI), Prairie View A&M and Chapman; the Biscayne Bay Campus (BBC, North Miami), FIU Downtown on Brickell, FIU at I-75 and the Engineering Center are FIU's own Miami campuses",
     "guelph": "the University of Guelph-Humber in Toronto and the Ridgetown campus; Conestoga College has a Guelph campus",
+    "houston": "the University of Hawaii, which is also UH (UH Manoa, UH Hilo and UH West Oahu, the Rainbow Warriors and Vulcans); the UH System's other universities, which are not UH's own campuses: UH-Downtown (UHD, the Gators), UH-Clear Lake (UHCL, the Hawks) and UH-Victoria (UHV, the Jaguars); the other Houston schools: Rice, Texas Southern (TSU), Houston Christian (HCU, once Houston Baptist, HBU), the University of St. Thomas, UTHealth Houston, Baylor College of Medicine, Houston Community College (HCC), San Jacinto College and Lone Star College; Sam Houston State (SHSU, Huntsville) and Huston-Tillotson; other Texas schools: UT Austin, Texas A&M, Texas State and Texas Tech; other Cougars, also \"Coogs\" or \"Cougs\": BYU, Washington State (WSU), the College of Charleston and Chicago State; the city's own businesses, churches, high schools and offices; UH at Sugar Land and UH at Katy are UH's own",
     "kennesaw": "Kansas State University (Manhattan, Kansas), which is also KSU but calls itself K-State, the Wildcats; Kent State (Ohio) and Kentucky State, also sometimes KSU; King Saud University (KSU, Riyadh); the other Atlanta area and Georgia schools: Georgia State (GSU, the Panthers), Georgia Tech (GT), Emory, Clark Atlanta, Morehouse, Spelman, Life University (Marietta), Chattahoochee Tech, Georgia Highlands, the University of West Georgia, Georgia Southern and the University of Georgia (UGA); other Owls: Florida Atlantic (FAU), Temple, Rice and Southern Connecticut; Kennesaw Mountain High School, North Cobb High School and the businesses, churches and city offices of Kennesaw and Marietta; the Marietta Campus is KSU's own (Southern Polytechnic State University, SPSU, until 2015)",
     "mcgill": "McGill-named high schools and the other Montreal schools (Concordia, UdeM, UQAM, Polytechnique, HEC) and CEGEPs (Dawson, Vanier, Marianopolis, John Abbott)",
     "mcmaster": "Mohawk College and Redeemer University, also in Hamilton; \"Mac\" also means MacEwan University (Edmonton), Macalester College (Minnesota) and Macquarie University (Sydney)",
@@ -154,6 +171,7 @@
     "ottawa": "Carleton University, also in Ottawa, Ottawa University (Kansas and Arizona), Algonquin College and La Cité collégiale",
     "queensu": "Queen's University Belfast, Queens College (CUNY, New York), Queens University of Charlotte and Queens (New York) high schools; the Royal Military College (RMC) and St. Lawrence College are other Kingston schools",
     "sfu": "UBC, BCIT, Langara, Douglas College, Kwantlen (KPU), Capilano and the other Vancouver-area schools; SFU's Burnaby, Surrey and Vancouver campuses are all SFU",
+    "sjsu": "the other San Jose schools: San José City College (SJCC, the Jaguars), Evergreen Valley College, Santa Clara University (SCU, the Broncos), Lincoln Law School and the city's high schools, businesses, churches and offices; other places called San Jose (Costa Rica, the Philippines); the other Bay Area schools: San Francisco State (SFSU), Cal State East Bay (CSUEB), Stanford, UC Berkeley, UC Santa Cruz (UCSC), De Anza, Foothill and West Valley; the other Cal States: San Diego State (SDSU), Sacramento State, Fresno State and Cal Poly SLO; other Spartans: Michigan State (MSU), UNC Greensboro (UNCG), Norfolk State, the University of Tampa and Case Western",
     "tmu": "Taipei Medical University and other TMUs, and Toronto's other schools (U of T, York, OCAD U, George Brown, Humber); TMU was Ryerson, so a Ryerson-named account is TMU",
     "ualberta": "the Augustana Campus (Camrose) is another campus; MacEwan University, NAIT, NorQuest College and Concordia University of Edmonton are other Edmonton schools",
     "ubc": "UBC Okanagan (UBCO, Kelowna, the Heat) is another campus; SFU, BCIT, Langara, Douglas, Kwantlen, Capilano and Emily Carr are other Vancouver-area schools; the University of Northern British Columbia (UNBC) and Okanagan College",

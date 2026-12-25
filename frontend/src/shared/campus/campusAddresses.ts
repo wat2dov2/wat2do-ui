@@ -29,12 +29,18 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   concordia: { streetAddress: "1455 De Maisonneuve Blvd. W.", addressLocality: "Montreal", addressRegion: "QC", postalCode: "H3G 1M8", addressCountry: "CA" },
   // SOURCE: https://www.cornell.edu/contact/ (Martin Y. Tang Welcome Center)
   cornell: { streetAddress: "616 Thurston Ave.", addressLocality: "Ithaca", addressRegion: "NY", postalCode: "14853", addressCountry: "US" },
+  // SOURCE: https://www.fullerton.edu/
+  csuf: { streetAddress: "800 N. State College Blvd.", addressLocality: "Fullerton", addressRegion: "CA", postalCode: "92831", addressCountry: "US" },
+  // SOURCE: https://www.csulb.edu/ (site footer)
+  csulb: { streetAddress: "1250 Bellflower Boulevard", addressLocality: "Long Beach", addressRegion: "CA", postalCode: "90840", addressCountry: "US" },
   // SOURCE: https://www.dal.ca/about/leadership-governance/our-leadership/president/contact-us.html (Henry Hicks Building, formerly 6299 South St.)
   dalhousie: { streetAddress: "6283 Alumni Crescent", addressLocality: "Halifax", addressRegion: "NS", postalCode: "B3H 4R2", addressCountry: "CA" },
   // SOURCE: https://www.fiu.edu/about/contact-us/ (Modesto A. Maidique Campus)
   fiu: { streetAddress: "11200 SW 8th Street", addressLocality: "Miami", addressRegion: "FL", postalCode: "33199", addressCountry: "US" },
   // SOURCE: https://www.uoguelph.ca/admission/undergraduate/contact
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
+  // SOURCE: https://www.uh.edu/class/english/about/contact/index.php (uh.edu's own footer gives only "Houston, Texas 77204")
+  houston: { streetAddress: "4800 Calhoun Rd.", addressLocality: "Houston", addressRegion: "TX", postalCode: "77204", addressCountry: "US" },
   // SOURCE: https://www.kennesaw.edu/ (site footer, Kennesaw Campus)
   kennesaw: { streetAddress: "1000 Chastain Road", addressLocality: "Kennesaw", addressRegion: "GA", postalCode: "30144", addressCountry: "US" },
   // SOURCE: https://www.mcgill.ca/
@@ -57,6 +63,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   queensu: { streetAddress: "99 University Avenue", addressLocality: "Kingston", addressRegion: "ON", postalCode: "K7L 3N6", addressCountry: "CA" },
   // SOURCE: https://www.sfu.ca/contact/burnaby.html (Burnaby Mountain Campus)
   sfu: { streetAddress: "8888 University Drive", addressLocality: "Burnaby", addressRegion: "BC", postalCode: "V5A 1S6", addressCountry: "CA" },
+  // SOURCE: https://www.sjsu.edu/ (site footer, "One Washington Square")
+  sjsu: { streetAddress: "1 Washington Square", addressLocality: "San José", addressRegion: "CA", postalCode: "95192", addressCountry: "US" },
   // SOURCE: https://www.torontomu.ca/
   tmu: { streetAddress: "350 Victoria Street", addressLocality: "Toronto", addressRegion: "ON", postalCode: "M5B 2K3", addressCountry: "CA" },
   // SOURCE: https://www.ualberta.ca/en/about/contact.html (North Campus)
