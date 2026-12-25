@@ -102,6 +102,16 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
   return componentModule.exports;
 }
 
+/** The wordmark and doodles next.config.ts puts in the build. */
+function provideDrawings() {
+  const assetsRoot = new URL("../public/", import.meta.url);
+  process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG = readFileSync(new URL("instagram-cover-logo.svg", assetsRoot), "utf8");
+  const doodles = new URL("icons/club-categories/", assetsRoot);
+  process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS = JSON.stringify(Object.fromEntries(
+    readdirSync(doodles).filter(name => name.endsWith(".svg")).map(name => [`/icons/club-categories/${name}`, readFileSync(new URL(name, doodles), "utf8")]),
+  ));
+}
+
 /** Keep a drawn slide with the test's results, to look at. */
 async function attachSlide(name: string, response: Response) {
   const artifact = test.info().outputPath(`${name}.jpg`);
@@ -362,12 +372,7 @@ test.describe("Instagram raster preparation", () => {
   let POST: typeof import("../src/app/api/render-instagram-slide/route").POST;
 
   test.beforeAll(() => {
-    const assetsRoot = new URL("../public/", import.meta.url);
-    process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG = readFileSync(new URL("instagram-cover-logo.svg", assetsRoot), "utf8");
-    const doodles = new URL("icons/club-categories/", assetsRoot);
-    process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS = JSON.stringify(Object.fromEntries(
-      readdirSync(doodles).filter(name => name.endsWith(".svg")).map(name => [`/icons/club-categories/${name}`, readFileSync(new URL(name, doodles), "utf8")]),
-    ));
+    provideDrawings();
     POST = loadComponent("app/api/render-instagram-slide/route").POST as unknown as typeof POST;
   });
   test.afterAll(() => {
@@ -1210,11 +1215,7 @@ test.describe("Event link previews and story pictures", () => {
     return { bytes: jpeg.length, info, near };
   }
 
-  test.beforeAll(() => {
-    const assetsRoot = new URL("../public/", import.meta.url);
-    process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG = readFileSync(new URL("instagram-cover-logo.svg", assetsRoot), "utf8");
-    process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS = "{}";
-  });
+  test.beforeAll(provideDrawings);
   test.afterAll(() => {
     restore("NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG", originals.logo);
     restore("NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS", originals.doodles);
