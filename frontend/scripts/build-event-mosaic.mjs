@@ -1,30 +1,39 @@
 /**
- * Builds the landing page's event mosaic from a school's scraped events: over
- * a thousand posters, chosen so the logo's colours and the dark headline letters
- * have deep pools, packed into one small-tile WebP atlas, a tiny copy of it for
- * first paint, and a manifest with each poster's dominant colour, plus the
- * Wat2Do logo as a colour mask. The page
- * draws from these files only, so it never downloads posters one by one.
- * A fourth file holds what each poster's event card shows, in the same order,
- * and loads only once a square is hovered.
+ * Builds each school's event mosaic from that school's own posters: its events
+ * that are over and its positions, up to TOTAL_POSTERS of them, chosen so the
+ * logo's colours and the dark headline letters have deep pools. For each school
+ * it writes into `<folder>/site`, which is served at /images/event-mosaics:
  *
- * Reads the public events API (every event that is over: its date, place and
- * title no longer change, so a card built from these files stays right) and each
- * poster's stored thumbnail; it writes nothing anywhere but the four assets.
+ *   <school>.json                    what the page reads first: the version, each
+ *                                    poster's dominant colour and a tiny copy of
+ *                                    the atlas for first paint; replaced in place
+ *   <school>-<version>.webp          the atlas, one small tile a poster
+ *   <school>-<version>-events.json   what each poster's event card shows, in the
+ *                                    same order, loaded once a square is hovered
  *
- *   npm run build-event-mosaic                      # uwaterloo from production
- *   npm run build-event-mosaic -- --school utsg --api http://127.0.0.1:8000
+ * The version is a hash of the two files that carry it, so they never change. A
+ * school whose posters cannot spell the logo gets a <school>.json with none, and
+ * the page draws plain squares in the school's colours instead.
+ *
+ * Reads the public API (every event that is over: its date, place and title no
+ * longer change, so a card built from these files stays right) and each poster's
+ * stored thumbnail, once: `<folder>/tiles` keeps the shrunk posters between runs.
+ *
+ *   npm run build-event-mosaic -- --folder ~/wat2do-data/event-mosaics
+ *   npm run build-event-mosaic -- --folder /tmp/mosaics --school utsg --school ocadu
  */
-import { writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
 import imageDelivery from "../../backend/controlbox/image_delivery.json" with { type: "json" };
 import uploads from "../../backend/controlbox/uploads.json" with { type: "json" };
+import logo from "../src/assets/wat2do-logo-mask.json" with { type: "json" };
 
 /** Pixels per poster side: twice the largest cell the page draws (16 CSS px, the closing card), so every cell is crisp on a 2x screen. */
 const TILE_PIXELS = 32;
+const TILE_BYTES = TILE_PIXELS * TILE_PIXELS * 3;
 /** Pixels per poster side in the first-paint atlas, drawn smoothed until the full one arrives. */
 const PREVIEW_TILE_PIXELS = 8;
 /** Posters per atlas row. */
@@ -40,25 +49,29 @@ const TOTAL_POSTERS = 1200;
 const LOGO_PICKS = { b: 260, k: 340, n: 140 };
 /** Then the newest of each headline topic, so the grid shows them too. */
 const TOPIC_PICKS = { networking: 120, social: 120 };
-/** How near (RGB distance) a dominant colour must be to count as matching a logo colour, for the build's report. */
-const LOGO_MATCH_DISTANCE = 90;
-/** The logo mask's width in samples; its height follows the logo's shape. */
-const LOGO_MASK_WIDTH = 240;
+/** How near (RGB distance) a dominant colour must be to stand for a logo colour: the page's own limit (LOGO_MATCH_DISTANCE in eventPixelMosaic.ts). */
+const LOGO_MATCH_DISTANCE = 120;
+/** Fewer posters than this near any one of the logo's colours cannot spell it, so the school shows none. */
+const LOGO_MIN_POSTERS = 4;
+/** Fewer posters than this in all look like one wallpaper repeated, so the school shows none. */
+const MIN_POSTERS = 100;
 const PAGE_SIZE = 100;
 /** How long after its last date ends (or starts, with no end) an event counts as over. */
 const OVER_AFTER_MS = 24 * 60 * 60 * 1000;
-const DOWNLOAD_CONCURRENCY = 16;
-
-const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const frontendDirectory = path.resolve(scriptDirectory, "..");
-const assetsDirectory = path.join(frontendDirectory, "src", "assets");
+const DOWNLOAD_CONCURRENCY = 8;
+/** How long a replaced version stays up, for pages still open on it and copies of the .json still cached. */
+const KEEP_OLD_VERSIONS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const { values: options } = parseArgs({
   options: {
-    school: { type: "string", default: "uwaterloo" },
+    folder: { type: "string" },
+    school: { type: "string", multiple: true },
     api: { type: "string", default: "https://api.wat2do.io" },
   },
 });
+if (!options.folder) throw new Error("--folder says where the mosaics go");
+const siteFolder = path.join(options.folder, "site");
+const tilesFolder = path.join(options.folder, "tiles");
 
 /** The stored thumbnail beside an uploaded poster (see `posterThumbnailUrl` in src/shared/utils/media.ts). */
 function thumbnailUrl(src) {
@@ -70,10 +83,21 @@ function thumbnailUrl(src) {
   return `${url.origin}${folder}${stem}${uploads.thumbnail_suffix}`;
 }
 
-async function fetchJson(url) {
+async function fetchJson(route, params) {
+  const url = `${options.api.replace(/\/$/, "")}${route}?${new URLSearchParams(params)}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
+}
+
+/** Every item of one of the API's paged lists. */
+async function fetchAll(route, params) {
+  const items = [];
+  for (let page = 1; ; page += 1) {
+    const body = await fetchJson(route, { ...params, page: String(page), page_size: String(PAGE_SIZE) });
+    items.push(...body.items);
+    if (page >= body.total_pages) return items;
+  }
 }
 
 /**
@@ -116,30 +140,28 @@ function cardDetails(event) {
   };
 }
 
-/** One event per poster, newest event first, with only what its public card already shows. */
-async function collectPosterEvents() {
+/**
+ * The school's posters, each once, newest event first, then the positions'. A
+ * position's poster has no event card (`details` null): its deadline can still
+ * move, and a poster an event shares is the event's.
+ */
+async function collectPosters(school) {
   const byImage = new Map();
-  for (let page = 1; ; page += 1) {
-    const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE), school: options.school, include_past: "true" });
-    const body = await fetchJson(`${options.api.replace(/\/$/, "")}/events/?${params}`);
-    for (const event of body.items) {
-      if (!event.source_image_url || event.cancelled || !isOver(event)) continue;
-      const known = byImage.get(event.source_image_url);
-      if (known && known.id > event.id) continue;
-      byImage.set(event.source_image_url, {
-        id: event.id,
-        topic: eventTopic(event),
-        image: event.source_image_url,
-        details: cardDetails(event),
-      });
-    }
-    if (page >= body.total_pages) return { total: body.total, events: [...byImage.values()].sort((a, b) => b.id - a.id) };
+  for (const event of await fetchAll("/events/", { school, include_past: "true" })) {
+    if (!event.source_image_url || event.cancelled || !isOver(event)) continue;
+    if (byImage.get(event.source_image_url)?.id > event.id) continue;
+    byImage.set(event.source_image_url, { id: event.id, topic: eventTopic(event), details: cardDetails(event) });
   }
+  const events = [...byImage].map(([image, event]) => ({ image, ...event })).sort((a, b) => b.id - a.id);
+  const positions = new Set((await fetchAll("/positions/", { school, include_closed: "true" }))
+    .filter((position) => position.is_active && position.source_image_url && !byImage.has(position.source_image_url))
+    .map((position) => position.source_image_url));
+  return [...events, ...[...positions].map((image) => ({ image, topic: "other", details: null }))];
 }
 
 /** One poster as TILE_PIXELS square raw RGB, or null when it cannot be read. */
 async function shrinkPoster(url) {
-  for (const candidate of [thumbnailUrl(url), url]) {
+  for (const candidate of new Set([thumbnailUrl(url), url])) {
     try {
       const response = await fetch(candidate);
       if (!response.ok) continue;
@@ -155,26 +177,49 @@ async function shrinkPoster(url) {
   return null;
 }
 
-/** Shrinks every poster that can be read, keeping each tile beside its event. */
-async function shrinkAll(events) {
-  const results = new Array(events.length);
-  let next = 0;
-  async function worker() {
-    while (next < events.length) {
-      const index = next++;
-      results[index] = await shrinkPoster(events[index].image);
-    }
+/** The posters an earlier run already shrunk, by address. */
+async function keptTiles(school) {
+  try {
+    const images = JSON.parse(await readFile(path.join(tilesFolder, `${school}.json`), "utf8"));
+    const tiles = await readFile(path.join(tilesFolder, `${school}.rgb`));
+    return new Map(images.map((image, index) => [image, tiles.subarray(index * TILE_BYTES, (index + 1) * TILE_BYTES)]));
+  } catch {
+    // The school's first run, or a file cut short: every poster is read again.
+    return new Map();
   }
-  await Promise.all(Array.from({ length: DOWNLOAD_CONCURRENCY }, worker));
-  return events
-    .map((event, index) => ({ event, tile: results[index] }))
-    .filter(({ tile }) => tile);
 }
 
-async function writeAtlas(tiles, tilePixels, fileName, quality) {
+/** Writes a file whole or not at all, so a run that stops halfway never leaves half of one. */
+async function replaceFile(file, data) {
+  await writeFile(`${file}.partial`, data);
+  await rename(`${file}.partial`, file);
+}
+
+/** Every poster that can be read with its tile, reading only those no earlier run did. */
+async function shrinkAll(school, posters) {
+  const kept = await keptTiles(school);
+  const unread = posters.filter(({ image }) => !kept.has(image));
+  async function worker() {
+    for (let poster = unread.shift(); poster; poster = unread.shift()) {
+      const tile = await shrinkPoster(poster.image);
+      if (tile) kept.set(poster.image, tile);
+    }
+  }
+  const added = unread.length;
+  await Promise.all(Array.from({ length: DOWNLOAD_CONCURRENCY }, worker));
+  const readable = posters.filter(({ image }) => kept.has(image)).map((poster) => ({ ...poster, tile: kept.get(poster.image) }));
+  if (added > 0) {
+    await replaceFile(path.join(tilesFolder, `${school}.rgb`), Buffer.concat(readable.map(({ tile }) => tile)));
+    await replaceFile(path.join(tilesFolder, `${school}.json`), JSON.stringify(readable.map(({ image }) => image)));
+  }
+  return readable;
+}
+
+/** The tiles packed into one WebP, each `tilePixels` a side. */
+function packAtlas(tiles, tilePixels, quality) {
   const rows = Math.ceil(tiles.length / ATLAS_COLUMNS);
   const width = ATLAS_COLUMNS * TILE_PIXELS;
-  const atlas = Buffer.alloc(width * rows * TILE_PIXELS * 3);
+  const atlas = Buffer.alloc(width * rows * TILE_BYTES / TILE_PIXELS);
   tiles.forEach((tile, index) => {
     const left = (index % ATLAS_COLUMNS) * TILE_PIXELS;
     const top = Math.floor(index / ATLAS_COLUMNS) * TILE_PIXELS;
@@ -182,67 +227,13 @@ async function writeAtlas(tiles, tilePixels, fileName, quality) {
       tile.copy(atlas, ((top + y) * width + left) * 3, y * TILE_PIXELS * 3, (y + 1) * TILE_PIXELS * 3);
     }
   });
-  const output = path.join(assetsDirectory, fileName);
-  const info = await sharp(atlas, { raw: { width, height: rows * TILE_PIXELS, channels: 3 } })
+  return sharp(atlas, { raw: { width, height: rows * TILE_PIXELS, channels: 3 } })
     .resize(ATLAS_COLUMNS * tilePixels, rows * tilePixels, { kernel: "lanczos3" })
     .webp({ quality, effort: 6, smartSubsample: true })
-    .toFile(output);
-  console.log(`${fileName}: ${info.width}x${info.height}, ${Math.round(info.size / 1024)} KB`);
-}
-
-/**
- * The Wat2Do logo's own colours (the strokes in public/wat2do-logo.svg), by the
- * letter the mask uses for each. The beak's grey reads as the head's black.
- */
-const LOGO_COLOURS = { b: "#0056D6", k: "#1E1E1E", n: "#835B40" };
-const LOGO_PALETTE = [
-  ["b", [0x00, 0x56, 0xd6]],
-  ["k", [0x1e, 0x1e, 0x1e]],
-  ["k", [0x47, 0x47, 0x47]],
-  ["n", [0x83, 0x5b, 0x40]],
-  [".", [0xff, 0xff, 0xff]],
-];
-/** Pixels sampled per mask cell side, so each cell takes the colour most of it is. */
-const LOGO_SUPERSAMPLE = 4;
-
-/**
- * The logo as rows of colour letters, one per sample: "b" blue lettering, "k"
- * the goose's black, "n" its brown, "." paper (the logo's white counters and
- * cheek are paper too). Small enough to ship in the manifest.
- */
-async function logoMask() {
-  const logo = path.join(frontendDirectory, "public", "wat2do-logo.svg");
-  const { width, height } = await sharp(logo).metadata();
-  const maskHeight = Math.round((LOGO_MASK_WIDTH * height) / width);
-  const sampleWidth = LOGO_MASK_WIDTH * LOGO_SUPERSAMPLE;
-  const pixels = await sharp(logo, { density: 216 })
-    .flatten({ background: "#ffffff" })
-    .resize(sampleWidth, maskHeight * LOGO_SUPERSAMPLE, { fit: "fill" })
-    .removeAlpha()
-    .raw()
     .toBuffer();
-  const nearest = (offset) => {
-    let best = ".";
-    let distance = Infinity;
-    for (const [letter, [r, g, b]] of LOGO_PALETTE) {
-      const d = (pixels[offset] - r) ** 2 + (pixels[offset + 1] - g) ** 2 + (pixels[offset + 2] - b) ** 2;
-      if (d < distance) [best, distance] = [letter, d];
-    }
-    return best;
-  };
-  return Array.from({ length: maskHeight }, (_, y) => Array.from({ length: LOGO_MASK_WIDTH }, (_, x) => {
-    const votes = {};
-    for (let sy = 0; sy < LOGO_SUPERSAMPLE; sy += 1) {
-      for (let sx = 0; sx < LOGO_SUPERSAMPLE; sx += 1) {
-        const letter = nearest(((y * LOGO_SUPERSAMPLE + sy) * sampleWidth + x * LOGO_SUPERSAMPLE + sx) * 3);
-        votes[letter] = (votes[letter] ?? 0) + 1;
-      }
-    }
-    return Object.entries(votes).sort((a, b) => b[1] - a[1])[0][0];
-  }).join(""));
 }
 
-const hex = (rgb) => `#${rgb.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+const hex = (rgb) => `#${rgb.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /**
@@ -274,65 +265,96 @@ function dominantColour(tile) {
       : centre);
   }
   const largest = members.reduce((best, cluster, index) => (cluster.length > members[best].length ? index : best), 0);
-  return { colour: hex(centres[largest]), share: Math.round((members[largest].length / pixels.length) * 100) / 100, rgb: centres[largest] };
+  // Rounded, so the build judges the same colours the page reads.
+  const rgb = centres[largest].map(Math.round);
+  return { colour: hex(rgb), share: Math.round((members[largest].length / pixels.length) * 100) / 100, rgb };
 }
 
-const LOGO_RGB = Object.fromEntries(Object.entries(LOGO_COLOURS).map(([letter, value]) => [letter, [1, 3, 5].map((start) => Number.parseInt(value.slice(start, start + 2), 16))]));
+const LOGO_RGB = Object.fromEntries(Object.entries(logo.colours).map(([letter, value]) => [letter, [1, 3, 5].map((start) => Number.parseInt(value.slice(start, start + 2), 16))]));
 
 /**
  * The posters that best wear each logo colour, then the newest of each
  * headline topic, then the newest of the rest, up to TOTAL_POSTERS, each once.
  */
-function choosePosters(events) {
+function choosePosters(posters) {
   const chosen = new Set();
   for (const [letter, target] of Object.entries(LOGO_RGB)) {
-    events
+    posters
       .filter((entry) => !chosen.has(entry))
       .sort((a, b) => distance(a.dominant.rgb, target) / a.dominant.share - distance(b.dominant.rgb, target) / b.dominant.share)
       .slice(0, LOGO_PICKS[letter])
       .forEach((entry) => chosen.add(entry));
   }
   for (const [topic, picks] of Object.entries(TOPIC_PICKS)) {
-    events.filter((entry) => entry.event.topic === topic && !chosen.has(entry)).slice(0, picks).forEach((entry) => chosen.add(entry));
+    posters.filter((entry) => entry.topic === topic && !chosen.has(entry)).slice(0, picks).forEach((entry) => chosen.add(entry));
   }
-  for (const entry of events) {
+  for (const entry of posters) {
     if (chosen.size >= TOTAL_POSTERS) break;
     chosen.add(entry);
   }
   return [...chosen];
 }
 
-const { total, events } = await collectPosterEvents();
-console.log(`${total} ${options.school} events, ${events.length} distinct posters of events that are over`);
-// Every poster is read, so the logo colours are chosen from the whole collection.
-const readEvents = (await shrinkAll(events)).map((entry) => ({ ...entry, dominant: dominantColour(entry.tile) }));
-console.log(`read ${readEvents.length} event posters`);
-const packed = choosePosters(readEvents);
-if (packed.length === 0) throw new Error("No posters could be read");
-const tiles = packed.map(({ tile }) => tile);
+/** How many posters stand for each of the logo's colours. */
+const logoPosters = (posters) => Object.fromEntries(Object.entries(LOGO_RGB)
+  .map(([letter, target]) => [letter, posters.filter(({ dominant }) => distance(dominant.rgb, target) <= LOGO_MATCH_DISTANCE).length]));
 
-await writeAtlas(tiles, TILE_PIXELS, `event-mosaic-${options.school}.webp`, 70);
-await writeAtlas(tiles, PREVIEW_TILE_PIXELS, `event-mosaic-${options.school}-preview.webp`, 70);
-await writeFile(
-  path.join(assetsDirectory, `event-mosaic-${options.school}.json`),
-  `${JSON.stringify({
-    school: options.school,
+/** Drops the versions replaced over a week ago. */
+async function dropOldVersions(school, version) {
+  for (const file of await readdir(siteFolder)) {
+    if (!file.startsWith(`${school}-`) || file.startsWith(`${school}-${version}`)) continue;
+    const { mtimeMs } = await stat(path.join(siteFolder, file));
+    if (mtimeMs + KEEP_OLD_VERSIONS_MS < Date.now()) await rm(path.join(siteFolder, file));
+  }
+}
+
+async function buildSchool(school) {
+  const posters = await collectPosters(school);
+  const readable = (await shrinkAll(school, posters)).map((entry) => ({ ...entry, dominant: dominantColour(entry.tile) }));
+  // A few posters are always gone; most of them missing means the media host is not answering.
+  if (readable.length < posters.length / 2) throw new Error(`only ${readable.length} of ${posters.length} posters could be read`);
+  const packed = choosePosters(readable);
+  const near = logoPosters(packed);
+  const summary = `${school}: ${posters.length} posters (${posters.filter(({ details }) => !details).length} positions), ${packed.length} packed, logo blue ${near.b} black ${near.k} brown ${near.n}`;
+  const pointer = path.join(siteFolder, `${school}.json`);
+  if (packed.length < MIN_POSTERS || Object.values(near).some((count) => count < LOGO_MIN_POSTERS)) {
+    await replaceFile(pointer, JSON.stringify({ posters: [] }));
+    console.log(`${summary}; too few, plain squares`);
+    return;
+  }
+
+  const tiles = packed.map(({ tile }) => tile);
+  const atlas = await packAtlas(tiles, TILE_PIXELS, 70);
+  const preview = await packAtlas(tiles, PREVIEW_TILE_PIXELS, 70);
+  const events = JSON.stringify({ school, events: packed.map(({ details }) => details) });
+  const version = createHash("sha256").update(atlas).update(events).digest("hex").slice(0, 12);
+  await writeFile(path.join(siteFolder, `${school}-${version}.webp`), atlas);
+  await writeFile(path.join(siteFolder, `${school}-${version}-events.json`), events);
+  // Last, so it never names files that are not there.
+  const manifest = JSON.stringify({
+    version,
     tilePixels: TILE_PIXELS,
     previewTilePixels: PREVIEW_TILE_PIXELS,
     columns: ATLAS_COLUMNS,
-    eventCount: total,
-    logoColours: LOGO_COLOURS,
-    logoMask: await logoMask(),
+    preview: `data:image/webp;base64,${preview.toString("base64")}`,
     // Each poster's dominant colour and the share of the poster it covers: all the page needs to place it.
     posters: packed.map(({ dominant }) => ({ colour: dominant.colour, share: dominant.share })),
-  })}\n`,
-);
-await writeFile(
-  path.join(assetsDirectory, `event-mosaic-${options.school}-events.json`),
-  `${JSON.stringify({ school: options.school, events: packed.map(({ event }) => event.details) })}\n`,
-);
-console.log(`Packed ${packed.length} posters`);
-for (const [letter, target] of Object.entries(LOGO_RGB)) {
-  const near = packed.filter(({ dominant }) => distance(dominant.rgb, target) < LOGO_MATCH_DISTANCE).length;
-  console.log(`posters whose dominant colour is near logo "${letter}": ${near}`);
+  });
+  await replaceFile(pointer, manifest);
+  await dropOldVersions(school, version);
+  const kilobytes = (data) => Math.round(data.length / 1024);
+  console.log(`${summary}; atlas ${kilobytes(atlas)} KB, ${school}.json ${kilobytes(manifest)} KB, events ${kilobytes(events)} KB`);
+}
+
+await mkdir(siteFolder, { recursive: true });
+await mkdir(tilesFolder, { recursive: true });
+const schools = options.school ?? (await fetchJson("/schools", { q: "", limit: "50" })).map(({ slug }) => slug);
+for (const school of schools) {
+  try {
+    await buildSchool(school);
+  } catch (error) {
+    // One school's failure leaves its last mosaic up and the others still build.
+    console.error(`${school}: ${error.message}`);
+    process.exitCode = 1;
+  }
 }

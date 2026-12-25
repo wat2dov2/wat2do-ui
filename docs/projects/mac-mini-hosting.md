@@ -28,6 +28,7 @@ The aim is a site that is fast and costs close to nothing: nothing runs all the 
 | Database | Postgres 17, data in `~/wat2do-data/postgres`, ICU en-US |
 | Event change alerts | launchd timer every minute |
 | Log pruning | launchd timer daily |
+| School mosaics | launchd timer nightly at 3:00 (`infra/mac-mini/bin/event-mosaics`): builds each school's poster mosaic from its own events and positions (`frontend/scripts/build-event-mosaic.mjs`) in `~/wat2do-data/event-mosaics` and uploads it to `_assets/images/event-mosaics` in the web bucket, which deploys leave alone |
 | Email | SES in AWS account 291667884807 |
 | AWS access from the Mac | IAM user `wat2do-api` (SES send), whose key is in `~/wat2do-data/config/backend.env`; IAM user `wat2do-web-deploy` (the web bucket, the functions' code, CloudFront invalidations), AWS CLI profile `wat2do-deploy` |
 | Spend alert | AWS budget `wat2do-monthly`: email at 80% of $30 actual and at a forecast above $30 |

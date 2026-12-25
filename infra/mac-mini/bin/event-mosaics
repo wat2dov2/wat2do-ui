@@ -1,0 +1,62 @@
+#!/bin/bash
+# Nightly: rebuild each school's event mosaic from its own posters
+# (frontend/scripts/build-event-mosaic.mjs) and put the files where the site
+# reads them, at /images/event-mosaics on every school's address. Deploys never
+# touch that folder, so this also runs by hand, before a deploy that needs new files.
+#
+# Usage: event-mosaics [build|upload]
+# `build` only writes ~/wat2do-data/event-mosaics and changes nothing live;
+# `upload` sends what is there. With neither it does both.
+#
+# Runs the checkout it is in, or ~/wat2do-build from a release, which has no frontend.
+set -euo pipefail
+
+case "${1:-all}" in
+  build | upload | all) mode="${1:-all}" ;;
+  *) echo "usage: event-mosaics [build|upload]" >&2; exit 2 ;;
+esac
+folder="$HOME/wat2do-data/event-mosaics"
+frontend="$(cd "$(dirname "$0")/../../.." && pwd -P)/frontend"
+[ -d "$frontend/node_modules" ] || frontend="$HOME/wat2do-build/frontend"
+export AWS_PROFILE=wat2do-deploy AWS_REGION=ca-central-1 AWS_PAGER=""
+stored="s3://wat2do-web-291667884807/_assets/images/event-mosaics"
+site="https://wat2do.io/images/event-mosaics"
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+failed=0
+if [ "$mode" != upload ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh" >/dev/null
+  nvm use 22 >/dev/null
+  # A school that fails keeps its last mosaic; the others still go up.
+  (cd "$frontend" && node scripts/build-event-mosaic.mjs --folder "$folder") || failed=1
+fi
+[ "$mode" != build ] || exit "$failed"
+
+# The files that carry a version never change, and go first: a school's .json
+# then never names one that is not there. Same name, same content, so the size is enough.
+versioned=(--exclude "*" --include "*-????????????.webp" --include "*-????????????-events.json")
+aws s3 sync "$folder/site" "$stored" "${versioned[@]}" --size-only \
+  --only-show-errors --cache-control "public, max-age=31536000, immutable"
+aws s3 sync "$folder/site" "$stored" --exclude "*.webp" --exclude "*-events.json" --exclude "*.partial" \
+  --only-show-errors --cache-control "public, max-age=3600"
+
+# What a visitor's page will ask for, asked of the live site.
+loads() { curl --silent --fail --head --max-time 30 --retry 2 -o /dev/null "$site/$1"; }
+schools=0
+for pointer in "$folder/site"/*.json; do
+  name="$(basename "$pointer" .json)"
+  case "$name" in *-events) continue ;; esac
+  schools=$((schools + 1))
+  version="$(sed -n 's/^{"version":"\([0-9a-f]*\)".*/\1/p' "$pointer")"
+  if ! loads "$name.json" \
+    || { [ -n "$version" ] && ! { loads "$name-$version.webp" && loads "$name-$version-events.json"; }; }; then
+    echo "event-mosaics: $name does not load from $site" >&2
+    failed=1
+  fi
+done
+[ "$failed" = 0 ] || exit 1
+
+# Only once every school's new files load: the versions the build dropped after a week.
+aws s3 sync "$folder/site" "$stored" "${versioned[@]}" --size-only --delete --only-show-errors
+echo "event-mosaics: $schools schools load from $site"
