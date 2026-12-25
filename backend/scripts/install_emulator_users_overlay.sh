@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the emulator's users overlay (services/instagram_emulator/users_overlay) and
-# install it as a static overlay on the product partition, so Android keeps all four
-# Android users that hold the school accounts running, and never stops one on a timer.
+# install it as a static overlay on the product partition, so Android allows more than
+# four users, keeps every one that holds school accounts running, and never stops one on
+# a timer.
 #
 # The emulator must be running with -writable-system (controlbox emulator_arguments):
 # the overlay lives in the writable system's scratch space, so an emulator started
@@ -52,3 +53,4 @@ fi
 sleep 20
 boot
 "$ADB" -s "$SERIAL" shell dumpsys activity users | grep -E "mMaxRunningUsers|mBackgroundUserScheduledStopTimeSecs"
+"$ADB" -s "$SERIAL" shell pm get-max-users
