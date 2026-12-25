@@ -53,6 +53,8 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
     URL,
     Buffer,
     AbortSignal,
+    atob,
+    btoa,
     Response,
     console,
     process,
