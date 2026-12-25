@@ -436,6 +436,7 @@ def _grid_posts(account: str) -> list[str]:
     try:
         page = subprocess.run(
             [str(renderer), "fetch", "--dump", "html", "--wait-until", "networkidle"]
+            + ["--wait-ms", str(controlbox.ingestion.profile_render_wait_ms)]
             + [f"https://www.instagram.com/{account}/"],
             capture_output=True,
             text=True,

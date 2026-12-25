@@ -1528,6 +1528,9 @@ class IngestionControl(_ControlModel):
     club_logo_relist_minutes: int = Field(ge=1, le=1440)
     # Lightpanda, relative to the home folder; it renders club profiles logged out.
     profile_renderer: str = Field(min_length=1, max_length=200)
+    # It prints the page as it stands once this has passed, which is an empty one when the
+    # Mac is too busy to load it sooner; the timeout then stops a render that hangs.
+    profile_render_wait_ms: int = Field(ge=1000, le=240000)
     profile_render_timeout_seconds: float = Field(gt=0, le=300, allow_inf_nan=False)
     launch_agent_timeout_seconds: float = Field(gt=0, le=120, allow_inf_nan=False)
     # The API server draws the title of every featured event to come (title_svgs.rs), this
@@ -1560,6 +1563,8 @@ class IngestionControl(_ControlModel):
             raise ValueError("Ingestion claims must outlive one model call")
         if self.claim_lease_seconds <= self.presort_wait_seconds + self.presort_timeout_seconds:
             raise ValueError("Ingestion claims must outlive a presort batch's wait and call")
+        if self.profile_render_wait_ms >= self.profile_render_timeout_seconds * 1000:
+            raise ValueError("A profile render must end its wait before it is stopped")
         names = [directory.name for directory in self.club_directories]
         if len(set(names)) != len(names):
             raise ValueError("Club directory names must be unique")
