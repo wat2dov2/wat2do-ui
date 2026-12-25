@@ -103,10 +103,9 @@ export function EventsPageContainer({
   // The highlights stay above every view through any search or filter (the filter
   // bar keeps the results in view), so the reader can always scroll back up to
   // them. They hold club events alone, so they leave with the clubs.
-  const { nonClubs, hostScope, setHostScope } = filters;
+  const { nonClubs, hostScope } = filters;
   const institutionalOnly = nonClubs !== null && hostScope === "institutional";
   const showHighlights = !error && !institutionalOnly;
-  const showAllHosts = useCallback(() => setHostScope("all"), [setHostScope]);
   // Everything waiting for the rest of the feed says so the same way, with a way to try again.
   const loadFailureNotice = restLoadFailed ? (
     <LoadFailureNotice message={t("events.loadFailed")} onRetry={refreshEvents} retrying={isRefreshing} />
@@ -156,7 +155,6 @@ export function EventsPageContainer({
               // A search, a filter or Institutional only asks for particular events, so its answer folds none.
               foldedNonClubs={hasActiveFilters || hostScope !== "all" ? null : nonClubs}
               institutionalOnly={institutionalOnly}
-              onShowAllHosts={nonClubs !== null && hostScope !== "all" ? showAllHosts : undefined}
               includePast={filters.startFrom !== START_FROM_NOW}
               onShowPastEvents={filters.startFrom ? showPastEvents : undefined}
               eventStats={eventStats}

@@ -39,8 +39,6 @@ interface EventListProps {
   onShowPastEvents?: () => void;
   /** The list holds only the institution's events, which the empty state then says there are none of. */
   institutionalOnly?: boolean;
-  /** Offered when nothing is found while the reader's host choice leaves some hosts out: lists everyone's events. */
-  onShowAllHosts?: () => void;
   /** `null` until the live stats query succeeds. */
   eventStats: Record<string, EventStats> | null;
   isLoading?: boolean;
@@ -142,7 +140,6 @@ export function EventList({
   includePast = false,
   onShowPastEvents,
   institutionalOnly = false,
-  onShowAllHosts,
   eventStats,
   isLoading = false,
   groupByDateSections = true,
@@ -237,21 +234,16 @@ export function EventList({
             : institutionalOnly ? t("events.noInstitutionalEventsDesc") : t("events.noEventsScheduledDesc")
         }
         action={
-          onShowAllHosts || (hasActiveFilters && (onClearFilters || onShowPastEvents)) ? (
+          hasActiveFilters && (onClearFilters || onShowPastEvents) ? (
             <Stack direction="horizontal" gap={2} justify="center" wrap>
-              {hasActiveFilters && onClearFilters ? (
+              {onClearFilters ? (
                 <Button variant="outline" onMouseDown={onClearFilters}>
                   {t("events.clearAllFilters")}
                 </Button>
               ) : null}
-              {hasActiveFilters && onShowPastEvents ? (
+              {onShowPastEvents ? (
                 <Button variant="outline" onClick={onShowPastEvents}>
                   {t("events.seePastEvents")}
-                </Button>
-              ) : null}
-              {onShowAllHosts ? (
-                <Button variant="outline" onClick={onShowAllHosts}>
-                  {t("filters.hostScope.all")}
                 </Button>
               ) : null}
             </Stack>
