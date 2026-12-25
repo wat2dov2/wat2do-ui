@@ -8,6 +8,8 @@ import {
   eventRecordFacts,
   isEventIndexable,
 } from "@/features/events/lib/eventSeo";
+import { buildEventShareImage, CANCELLED_LABEL, eventShareLocale } from "@/features/events/lib/eventShareCard";
+import { buildEventShareMessage } from "@/features/events/lib/eventShareText";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { EventDetailsPageContainer } from "@/features/events/pages/EventDetailsPageContainer";
 import { getSchool } from "@/shared/api/schools.server";
@@ -54,17 +56,31 @@ export async function generateMetadata({
   }
 
   const school = event.school ?? "uwaterloo";
-  return buildRecordPageMetadata({
+  const schoolRecord = await getSchool(school);
+  const page = {
     page: "event",
     record: eventRecordFacts(event),
     school,
-    schoolRecord: await getSchool(school),
+    schoolRecord,
     path: eventPagePath(event.id),
-    image: selectSeoImage(
-      event.source_image_url,
-      `${event.title} event poster`,
-    ),
     index: isEventIndexable(event),
+  } as const;
+  if (!schoolRecord) {
+    return buildRecordPageMetadata({
+      ...page,
+      image: selectSeoImage(event.source_image_url, `${event.title} event poster`),
+    });
+  }
+
+  const { title, facts } = buildEventShareMessage(event, {
+    timeZone: schoolRecord.timezone,
+    locale: eventShareLocale(schoolRecord),
+    cancelledLabel: CANCELLED_LABEL[schoolRecord.language],
+  });
+  return buildRecordPageMetadata({
+    ...page,
+    image: buildEventShareImage(event, schoolRecord),
+    preview: facts.length > 0 ? { title, description: facts.join(" · ") } : undefined,
   });
 }
 

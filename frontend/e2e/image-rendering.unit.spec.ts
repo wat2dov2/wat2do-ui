@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
@@ -10,10 +10,15 @@ import imageDelivery from "../../backend/controlbox/image_delivery.json" with { 
 import uploads from "../../backend/controlbox/uploads.json" with { type: "json" };
 import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
+import { buildEventShareCard, eventSharePicturePath } from "../src/features/events/lib/eventShareCard";
+import type { Event } from "../src/shared/types";
 
 let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
 let requestSchool = "uwaterloo";
 let slideSchoolLanguage: "en" | "fr" = "en";
+const renderedSchool = () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, timezone: "America/Toronto", primary_color: "#6b238e", secondary_color: "#ffd54f" });
+let picturedEvent: Event | null = null;
+let schoolReadFails = false;
 let goingSelections: { event_id: number }[] = [];
 let currentTimeMs: number | null = null;
 /** The one host the campus runs; every other is a club. */
@@ -22,10 +27,21 @@ const CAMPUS_OFFICE_ID = 900;
 // Match the existing server-rendering specs: use React's JSX runtime rather
 // than Playwright's browser component-test descriptors. No browser is needed.
 const compiledModules = new Map<string, object>();
+/** Modules with JSX, and the renderer they share: its WebAssembly may only be set up once. */
+const LOADED_HERE = new Set([
+  "@/features/admin/components/instagram/slides/SlideTemplates",
+  "@/features/events/components/EventShareImage",
+  "@/features/events/components/SchoolShareImage",
+  "@/features/events/components/ShareArtwork",
+  "@/features/events/lib/eventShareImage.server",
+  "@/shared/services/imageRenderer.server",
+  "@/shared/services/imageText.server",
+]);
 function loadComponent(path: string): Record<string, React.ComponentType<Record<string, unknown>>> {
   const cached = compiledModules.get(path);
   if (cached) return cached as ReturnType<typeof loadComponent>;
-  const filename = new URL(`../src/${path}.tsx`, import.meta.url);
+  const component = new URL(`../src/${path}.tsx`, import.meta.url);
+  const filename = existsSync(component) ? component : new URL(`../src/${path}.ts`, import.meta.url);
   const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
     compilerOptions: { target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   });
@@ -37,6 +53,8 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
     URL,
     Buffer,
     AbortSignal,
+    Response,
+    console,
     process,
     fetch: (...args: Parameters<typeof fetch>) => globalThis.fetch(...args),
     require: (id: string) => {
@@ -59,12 +77,16 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       if (id === "@/shared/layout") return loadComponent("shared/layout/stack");
       // The school link preview counts the feed's upcoming events; slides never read it.
       if (id === "@/features/events/api/eventFeed.server" && path === "app/og-image.png/route") return { getDefaultListEvents: async () => ([{ id: 1, occurrences: [{ dtstart_utc: "2999-01-01T18:00:00Z", dtend_utc: "2999-01-01T20:00:00Z" }] }]) };
+      if (id === "@/features/events/api/eventFeed.server" && path === "features/events/lib/eventPictureResponse.server") return { getEventDetailSnapshot: async (eventId: number) => (picturedEvent?.id === eventId ? picturedEvent : null) };
       if (id === "@/features/clubs/api/clubDirectory.server" || id === "@/features/events/api/eventFeed.server") throw new Error("Slide rendering must not request club activity");
       if (id === "@/shared/api/schools.server") return {
         getRequestSchool: async () => requestSchool,
-        getSchool: async () => ({ slug: "uwaterloo", name: "University of Waterloo", language: slideSchoolLanguage, timezone: "America/Toronto", primary_color: "#6b238e", secondary_color: "#ffd54f" }),
+        getSchool: async () => {
+          if (schoolReadFails) throw new Error("schools unavailable");
+          return renderedSchool();
+        },
       };
-      if (id === "@/features/admin/components/instagram/slides/SlideTemplates" || id === "@/features/events/components/SchoolShareImage") return loadComponent(id.slice(2));
+      if (LOADED_HERE.has(id)) return loadComponent(id.slice(2));
       if (id === "satori") {
         const satori = require(id).default;
         return async (element: typeof renderedSlide, options: object) => {
@@ -1151,5 +1173,143 @@ test.describe("School link preview", () => {
       if (Math.abs(data[offset] - 0xff) + Math.abs(data[offset + 1] - 0xd5) + Math.abs(data[offset + 2] - 0x4f) < 12) secondary += 1;
     }
     expect(secondary).toBeGreaterThan(20_000);
+  });
+});
+
+test.describe("Event link previews and story pictures", () => {
+  const { width, height, event_story_width: storyWidth, event_story_height: storyHeight } = socialPreviews;
+  const originals = { fetch: globalThis.fetch, storage: process.env.STORAGE_PUBLIC_BASE_URL, logo: process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG, doodles: process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS };
+  const concert = {
+    id: 41,
+    school: "uwaterloo",
+    title: "Winter Concert",
+    location: "Humanities Theatre",
+    club: "Concert Band",
+    club_logo_url: null,
+    source_image_url: "https://media.wat2do.io/event-images/concert.png",
+    cancelled: false,
+    occurrences: [{ dtstart_utc: "2999-12-08T23:00:00Z", dtend_utc: "2999-12-09T01:00:00Z" }],
+  } as unknown as Event;
+  type Picture = Parameters<typeof eventSharePicturePath>[2];
+  const versionedUrl = (picture: Picture) => `https://uwaterloo.wat2do.io${eventSharePicturePath(41, buildEventShareCard(picturedEvent!, renderedSchool()), picture)}`;
+
+  function restore(name: string, value: string | undefined) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  async function serve(url: string, id = "41"): Promise<Response> {
+    const { serveEventPicture } = loadComponent("features/events/lib/eventPictureResponse.server") as unknown as typeof import("../src/features/events/lib/eventPictureResponse.server");
+    return serveEventPicture(new Request(url), id, new URL(url).pathname.split("/").pop() as Picture);
+  }
+  /** The colour at a point of a served picture, and whether a channel is within a JPEG's rounding of another. */
+  async function decode(response: Response) {
+    const jpeg = Buffer.from(await response.arrayBuffer());
+    const { data, info } = await sharp(jpeg).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
+    const near = (x: number, y: number, colour: number[]) => at(x, y).every((channel, index) => Math.abs(channel - colour[index]) <= 6);
+    return { bytes: jpeg.length, info, near };
+  }
+
+  test.beforeAll(() => {
+    const assetsRoot = new URL("../public/", import.meta.url);
+    process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG = readFileSync(new URL("instagram-cover-logo.svg", assetsRoot), "utf8");
+    process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS = "{}";
+  });
+  test.afterAll(() => {
+    restore("NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG", originals.logo);
+    restore("NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS", originals.doodles);
+  });
+  test.beforeEach(async () => {
+    process.env.STORAGE_PUBLIC_BASE_URL = "https://media.wat2do.io";
+    slideSchoolLanguage = "en";
+    schoolReadFails = false;
+    picturedEvent = concert;
+    const poster = await sharp({ create: { width: 800, height: 1000, channels: 3, background: "#00aa55" } }).png().toBuffer();
+    globalThis.fetch = async (url) => String(url) === concert.source_image_url
+      ? new Response(new Uint8Array(poster), { headers: { "Content-Type": "image/png" } })
+      : Promise.reject(new Error(`Unexpected request: ${url}`));
+  });
+  test.afterEach(() => {
+    globalThis.fetch = originals.fetch;
+    restore("STORAGE_PUBLIC_BASE_URL", originals.storage);
+  });
+
+  test("the poster fills its half beside the school's panel, and the picture is kept while its version is current", async () => {
+    const response = await serve(versionedUrl("share.jpg"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/jpeg");
+    expect(response.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_current_max_age_seconds}`);
+    const { bytes, info, near } = await decode(response);
+    expect(info).toMatchObject({ width, height });
+    expect(bytes).toBeLessThan(socialPreviews.event_image_max_bytes);
+    // A 4:5 poster fits exactly: its colour runs from the top left corner to the bottom of its edge.
+    expect(near(3, 3, [0x00, 0xaa, 0x55])).toBe(true);
+    expect(near(500, height - 4, [0x00, 0xaa, 0x55])).toBe(true);
+    expect(near(width - 4, height - 4, [0x6b, 0x23, 0x8e])).toBe(true);
+
+    // A link to an older version shows the event as it is now, and is asked for again soon.
+    const outdated = await serve("https://uwaterloo.wat2do.io/events/41/share.jpg?v=000000000000");
+    expect(outdated.status).toBe(200);
+    expect(outdated.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_stale_max_age_seconds}`);
+  });
+
+  test("a story keeps the parts Instagram covers free of the poster and the words", async () => {
+    const { info, near } = await decode(await serve(versionedUrl("story.jpg")));
+    expect(info).toMatchObject({ width: storyWidth, height: storyHeight });
+    const poster = [0x00, 0xaa, 0x55];
+    // The poster itself starts under the header; only its dim copy is behind that.
+    expect(near(storyWidth / 2, socialPreviews.event_story_clear_top - 4, poster)).toBe(false);
+    expect(near(storyWidth / 2, socialPreviews.event_story_clear_top + 40, poster)).toBe(true);
+    for (let y = storyHeight - socialPreviews.event_story_clear_bottom; y < storyHeight; y += 20)
+      for (let x = 10; x < storyWidth; x += 20) expect(near(x, y, [0x6b, 0x23, 0x8e])).toBe(true);
+  });
+
+  test("a poster that cannot be read leaves the date in its place, and is tried again soon", async () => {
+    globalThis.fetch = async () => { throw new Error("storage is down"); };
+    const response = await serve(versionedUrl("share.jpg"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_stale_max_age_seconds}`);
+    const { near } = await decode(response);
+    expect(near(3, 3, [0xff, 0xd5, 0x4f])).toBe(true);
+    expect(near(width - 4, height - 4, [0x6b, 0x23, 0x8e])).toBe(true);
+  });
+
+  test("an event that is not there has no picture, and one that cannot be read shows Wat2Do's own", async () => {
+    expect((await serve("https://uwaterloo.wat2do.io/events/42/share.jpg", "42")).status).toBe(404);
+    expect((await serve("https://uwaterloo.wat2do.io/events/abc/share.jpg", "abc")).status).toBe(404);
+    schoolReadFails = true;
+    const response = await serve(versionedUrl("share.jpg"));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toMatch(/^https:\/\/.+\.(png|jpg)$/);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+
+  test("text is set in its largest size that fits, and says only what can be drawn", async () => {
+    const { setImageText } = loadComponent("shared/services/imageText.server") as unknown as typeof import("../src/shared/services/imageText.server");
+    const missingFonts: unknown[] = [];
+    const set = (text: string, changes: Partial<Parameters<typeof setImageText>[1]> = {}) => setImageText(text, {
+      maxWidth: 400, maxLines: 2, fontSizes: [60, 40, 30], lineHeight: 1, fontWeight: 700, color: "#ffffff", fontTimeoutMs: 1000,
+      onFontError: (error) => missingFonts.push(error), ...changes,
+    });
+    const lines = async (text: string, changes?: Parameters<typeof set>[1]) => (await set(text, changes))?.lines.map((line) => line.text);
+
+    expect(await set("Winter Concert")).toMatchObject({ lineHeight: 60, rightToLeft: false });
+    expect(await lines("Winter Concert")).toEqual(["Winter", "Concert"]);
+    expect((await set("Winter Concert at Humanities"))!.lineHeight).toBeLessThan(60);
+    const cut = (await lines("A very long name that goes on and on without ever coming to its end, however small it is set"))!;
+    expect(cut).toHaveLength(2);
+    expect(cut[1]).toMatch(/…$/);
+    // The dot between two facts goes when they stand on two lines.
+    expect(await lines("Tuesday · 6:00-8:00 PM", { fontSizes: [40], maxWidth: 300 })).toEqual(["Tuesday", "6:00-8:00 PM"]);
+    expect(await lines("🎉 𝗙𝗿𝗲𝗲 Pizza 🍕")).toEqual(["Free Pizza"]);
+
+    // The script's font cannot be fetched here: what Satoshi writes stays, unless little of it is left.
+    expect(await lines("UofT x UBC 대항전")).toEqual(["UofT x UBC"]);
+    expect(missingFonts).toHaveLength(1);
+    expect(await set("서울주막 1호점 (서초구 B1)")).toBeNull();
+    // Indic letters are never asked for: their vowel signs cannot be drawn.
+    missingFonts.length = 0;
+    expect(await set("होली मिलन 2026")).toBeNull();
+    expect(missingFonts).toEqual([]);
   });
 });

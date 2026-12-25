@@ -20,7 +20,7 @@ const FONT_FILES = [
   { file: "Satoshi-700.ttf", weight: 700 as const },
 ];
 
-type ImageFontWeight = (typeof FONT_FILES)[number]["weight"];
+export type ImageFontWeight = (typeof FONT_FILES)[number]["weight"];
 
 let fontsPromise: Promise<
   { name: string; data: Buffer; weight: ImageFontWeight; style: "normal" }[]
@@ -44,12 +44,15 @@ export function loadImageFonts() {
 /** The faces satori parses from the same files, keyed by weight. */
 let facesPromise: Promise<Map<ImageFontWeight, Font>> | null = null;
 
-function loadImageFaces() {
-  facesPromise ??= loadImageFonts().then(fonts => new Map(fonts.map(({ weight, data }) => [
-    weight,
-    parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), { lowMemory: true }),
+/** One weight of Satoshi, to measure text as satori lays it out. */
+export async function loadImageFace(weight: ImageFontWeight): Promise<Font> {
+  facesPromise ??= loadImageFonts().then(fonts => new Map(fonts.map((font) => [
+    font.weight,
+    parse(font.data.buffer.slice(font.data.byteOffset, font.data.byteOffset + font.data.byteLength), { lowMemory: true }),
   ])));
-  return facesPromise;
+  const face = (await facesPromise).get(weight);
+  if (!face) throw new Error(`Satoshi ${weight} is not loaded for image text`);
+  return face;
 }
 
 const ELLIPSIS = "…";
@@ -69,8 +72,7 @@ export async function fitImageText(
   maxWidth: number,
   { fontSize, fontWeight }: { fontSize: number; fontWeight: ImageFontWeight },
 ): Promise<string> {
-  const face = (await loadImageFaces()).get(fontWeight);
-  if (!face) throw new Error(`Satoshi ${fontWeight} is not loaded for image text`);
+  const face = await loadImageFace(fontWeight);
   const graphemes = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(({ segment }) => segment);
   const widths = graphemes.map(grapheme => face.getAdvanceWidth(grapheme, fontSize));
   if (widths.reduce((sum, width) => sum + width, 0) <= maxWidth) return text;

@@ -1,11 +1,12 @@
+import { getSchoolCanonicalUrl } from "@/shared/lib/seo";
+import type { Event } from "@/shared/types";
+
 /** Path of the dedicated event page. */
 export function eventPagePath(eventId: number): string {
   return `/events/${eventId}`;
 }
 
-/** Absolute shareable URL for the dedicated event page. */
-export function buildEventShareUrl(eventId: number): string {
-  const eventPath = eventPagePath(eventId);
-  if (typeof window === "undefined") return eventPath;
-  return `${window.location.origin}${eventPath}`;
+/** The event page's address on its school's own site, wherever it is shared from: every other host only sends people on. */
+export function buildEventShareUrl(event: Pick<Event, "id" | "school">): string {
+  return getSchoolCanonicalUrl(event.school ?? "", eventPagePath(event.id));
 }

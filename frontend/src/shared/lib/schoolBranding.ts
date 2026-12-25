@@ -18,6 +18,20 @@ export function getSchoolColors(school: SchoolBrandingSource): SchoolColors {
   };
 }
 
+/** WCAG relative luminance of a "#RRGGBB" colour. */
+function luminance(hex: string): number {
+  const [red, green, blue] = [1, 3, 5].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/** What large text on the school's primary colour is set in: white, or its secondary colour on a primary too light for white. */
+export function getSchoolInk({ primary, secondary }: SchoolColors): string {
+  return 1.05 / (luminance(primary) + 0.05) >= 3 ? "#FFFFFF" : secondary;
+}
+
 /** Page tokens share the school directory already embedded in the document. */
 export function getSchoolThemeStyle(school?: SchoolBrandingSource): CSSProperties | undefined {
   if (!school) return undefined;

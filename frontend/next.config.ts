@@ -111,6 +111,12 @@ const cdnCachedPages = [
   "/support-local",
 ];
 
+/** What imageRenderer.server.ts reads from disk while it draws. */
+const imageRendererFiles = [
+  "./public/fonts/slides/*.ttf",
+  "./node_modules/@resvg/resvg-wasm/index_bg.wasm",
+];
+
 const nextConfig: NextConfig = {
   experimental: { testProxy: process.env.PLAYWRIGHT_TEST === "1" },
   htmlLimitedBots: /.*/,
@@ -140,10 +146,9 @@ const nextConfig: NextConfig = {
   // binary) from disk at request time, so dependency tracing cannot see them
   // and the standalone image would ship without them.
   outputFileTracingIncludes: {
-    "/api/render-instagram-slide": [
-      "./public/fonts/slides/*.ttf",
-      "./node_modules/@resvg/resvg-wasm/index_bg.wasm",
-    ],
+    "/api/render-instagram-slide": imageRendererFiles,
+    "/events/\\[id\\]/share.jpg": imageRendererFiles,
+    "/events/\\[id\\]/story.jpg": imageRendererFiles,
     "/og-image.png": ["./public/fonts/slides/*.ttf"],
   },
   reactStrictMode: true,

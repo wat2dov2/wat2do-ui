@@ -1,8 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { Resvg, initWasm } from "@resvg/resvg-wasm";
-import satori from "satori";
 import sharp from "sharp";
 import {
   CoverSlideTemplate,
@@ -26,7 +22,8 @@ import {
 import { getSchool } from "@/shared/api/schools.server";
 import type { ApiInstagramPositionPostResponse } from "@/shared/generated";
 import { getSchoolColors } from "@/shared/lib/schoolBranding";
-import { fitImageText, loadImageFonts } from "@/shared/services/imageFonts.server";
+import { fitImageText } from "@/shared/services/imageFonts.server";
+import { fetchMediaImage, inlineArtworkImage, renderImageJpeg } from "@/shared/services/imageRenderer.server";
 import instagramPublishing from "../../../../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 
 export const runtime = "nodejs";
@@ -66,76 +63,19 @@ interface PositionsSlideRequest {
 
 type SlideRequest = EventSlideRequest | CoverSlideRequest | OutroSlideRequest | PositionsSlideRequest;
 
-const MAX_SOURCE_IMAGE_BYTES = 15 * 1024 * 1024;
-// Next hot reloads this route while retaining the WASM package instance.
-// Keep its one-time initialization promise alive across route reloads too.
-const rendererState = globalThis as typeof globalThis & {
-  instagramSlideRenderer?: Promise<void>;
-};
-
-function loadRenderer() {
-  rendererState.instagramSlideRenderer ??= readFile(
-    path.join(process.cwd(), "node_modules", "@resvg", "resvg-wasm", "index_bg.wasm"),
-  ).then((wasm) => initWasm(wasm));
-  return rendererState.instagramSlideRenderer;
-}
-
 function getBearerSecret(request: NextRequest): string | null {
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("Bearer ")) return null;
   return authorization.slice("Bearer ".length).trim();
 }
 
-/**
- * Inline slide artwork as a data URI.
- *
- * Slide images are only ever our own media files (STORAGE_PUBLIC_BASE_URL); anything else is
- * rejected rather than fetched, so this route can never be pointed at an
- * internal host.
- */
+/** Slide artwork as a data URI, at the size its template draws it. */
 async function inlineImage(sourceUrl: string | null | undefined, kind: keyof typeof SLIDE_POSTER_REGIONS): Promise<string> {
   if (!sourceUrl) return "";
-  const storageBase = (() => {
-    try {
-      return new URL(process.env.STORAGE_PUBLIC_BASE_URL ?? "");
-    } catch {
-      return null;
-    }
-  })();
-  if (!storageBase) throw new Error("STORAGE_PUBLIC_BASE_URL is not configured for slide rendering");
-
-  let parsed: URL;
-  try {
-    parsed = new URL(sourceUrl);
-  } catch {
-    throw new Error("Slide image URL is invalid");
-  }
-  const storagePathPrefix = `${storageBase.pathname.replace(/\/$/, "")}/`;
-  if (
-    parsed.protocol !== "https:" ||
-    parsed.origin !== storageBase.origin ||
-    !parsed.pathname.startsWith(storagePathPrefix)
-  ) {
-    throw new Error("Slide image URL is outside the configured storage origin");
-  }
-
-  const response = await fetch(parsed, { redirect: "error" });
-  if (!response.ok) throw new Error(`Slide image download failed: HTTP ${response.status}`);
-  const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.startsWith("image/")) throw new Error("Slide image download did not return an image");
-
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.byteLength === 0 || bytes.byteLength > MAX_SOURCE_IMAGE_BYTES) {
-    throw new Error("Slide image download is empty or exceeds the image size limit");
-  }
-  // Resvg's WASM rasterizer silently omits WebP images. Decode every image
-  // before embedding it so unsupported formats cannot publish as blank slides.
-  const png = await sharp(bytes).autoOrient().resize({
+  return inlineArtworkImage(await fetchMediaImage(sourceUrl), {
     ...SLIDE_POSTER_REGIONS[kind],
     fit: kind === "event" ? "inside" : "cover",
-    withoutEnlargement: true,
-  }).png().toBuffer();
-  return `data:image/png;base64,${png.toString("base64")}`;
+  });
 }
 
 /** A grid's poster images. An unavailable poster leaves only its own card's poster well blank. */
@@ -259,20 +199,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "A positions slide needs at least one post" }, { status: 400 });
   }
 
-  const [fonts, , slide] = await Promise.all([loadImageFonts(), loadRenderer(), buildSlide(body)]);
-  const svg = await satori(slide, {
-    width: SLIDE_WIDTH,
-    height: SLIDE_HEIGHT,
-    fonts,
-  });
-  const png = new Resvg(svg, { fitTo: { mode: "width", value: SLIDE_WIDTH } })
-    .render()
-    .asPng();
   // Meta downloads every slide from our media host while publishing; a JPEG is
   // about a sixth of the PNG, so several carousels can publish at once.
-  const jpeg = await sharp(png).jpeg({ quality: 95, mozjpeg: true, chromaSubsampling: "4:4:4" }).toBuffer();
+  const jpeg = await renderImageJpeg(await buildSlide(body), { width: SLIDE_WIDTH, height: SLIDE_HEIGHT }, { quality: 95 });
 
-  return new NextResponse(new Uint8Array(jpeg), {
+  return new NextResponse(jpeg, {
     headers: {
       "content-type": "image/jpeg",
       "cache-control": "no-store",

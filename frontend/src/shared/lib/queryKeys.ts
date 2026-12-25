@@ -101,6 +101,8 @@ export const queryKeys = {
       [...queryKeys.events.allAttendees(), eventId] as const,
     stats: (school: string) =>
       [...queryKeys.events.all, "stats", school] as const,
+    sharePicture: (src: string) =>
+      [...queryKeys.events.all, "share-picture", src] as const,
     lists: () => [...queryKeys.events.all, "list"] as const,
     feeds: () => [...queryKeys.events.all, "feed"] as const,
     bySchool: (school: string) =>

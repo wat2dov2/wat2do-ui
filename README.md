@@ -151,6 +151,7 @@ Each object carries its validated `Content-Type`, an immutable `Cache-Control` h
 Each event image and raster club logo also gets a WebP thumbnail beside it at upload (`<name>.thumb.webp`, Rust's `storage::Thumbnail` and `backend/services/image_thumbnails.py`), which event cards and small logos show, so nothing resizes images on request; `backend/scripts/make_event_image_thumbnails.py` makes missing poster thumbnails in a local copy of the bucket, and `backend/scripts/make_club_logo_thumbnails.py` makes missing logo thumbnails in the bucket itself.
 Discovery snapshots live in Next's data cache, which every Lambda instance and deployment shares through S3 and DynamoDB (`frontend/src/shared/services/discoveryCache.server.ts`).
 Each school's link preview is drawn by the frontend on request (`frontend/src/app/og-image.png/route.tsx`) with Next.js `ImageResponse`, from the school and its event feed, with no browser.
+Each event's link preview and story picture (`/events/<id>/share.jpg` and `story.jpg`) are drawn the way carousel slides are, with satori, resvg and sharp (`frontend/src/features/events/lib/eventShareImage.server.tsx`), as JPEGs small enough for every chat app.
 DNS is on Cloudflare.
 Email goes out through Amazon SES, and the API and ingestion write media to S3, both with one key limited to sending email and to the media bucket's objects, in the Mac's `~/wat2do-data/config/backend.env`.
 Production secrets live in that file and the other files under `~/wat2do-data/config`, never in the repository.

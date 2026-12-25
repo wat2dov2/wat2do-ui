@@ -200,6 +200,14 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.social_previews.width == 1200
     assert controlbox.social_previews.height == 630
     assert controlbox.social_previews.cache_max_age_seconds == 86400
+    assert controlbox.social_previews.event_story_width == 1080
+    assert controlbox.social_previews.event_story_height == 1920
+    assert controlbox.social_previews.event_story_clear_top == 250
+    assert controlbox.social_previews.event_story_clear_bottom == 340
+    assert controlbox.social_previews.event_image_max_bytes == 280_000
+    assert controlbox.social_previews.event_image_source_timeout_ms == 3000
+    assert controlbox.social_previews.event_image_current_max_age_seconds == 31_536_000
+    assert controlbox.social_previews.event_image_stale_max_age_seconds == 300
     assert controlbox.social_previews.title_max_characters == 60
     assert controlbox.social_previews.description_min_characters == 70
     assert controlbox.social_previews.description_max_characters == 160
