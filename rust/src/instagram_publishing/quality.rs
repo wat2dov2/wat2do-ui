@@ -584,7 +584,7 @@ mod tests {
                 .filter(|event| event.expect == expect)
                 .count()
         };
-        assert!(count("banned") >= 20);
+        assert!(count("banned") >= 15);
         assert!(count("great") >= INSTAGRAM_PUBLISHING.minimum_event_slides);
         // The thin run has fewer good events than slides, so a full carousel needs a banned one.
         assert!(fixture.thin_events.len() < INSTAGRAM_PUBLISHING.maximum_event_slides);

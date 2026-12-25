@@ -32,7 +32,7 @@
    "day": 1,
    "start": "19:00",
    "expect": "banned",
-   "why": "trip-mates only: a ski trip's roomie mixer"
+   "why": "closed: only for the people going on one ski trip"
   },
   {
    "id": 56520,
@@ -48,8 +48,8 @@
    "source_post": "https://www.instagram.com/p/Df74LfFh1bY/",
    "day": 2,
    "start": "19:00",
-   "expect": "banned",
-   "why": "one residence hall"
+   "expect": "ok",
+   "why": "one residence hall's event: open to others, so it stays on offer (Tony, 2026-12-25)"
   },
   {
    "id": 57400,
@@ -65,8 +65,8 @@
    "source_post": "https://www.instagram.com/p/DgDLN3uxORu/",
    "day": 3,
    "start": "19:00",
-   "expect": "banned",
-   "why": "one medical school cohort"
+   "expect": "ok",
+   "why": "one cohort of a medical school: open to others, so it stays on offer"
   },
   {
    "id": 57953,
@@ -82,8 +82,8 @@
    "source_post": "https://www.instagram.com/p/DgFsEDChvxT/",
    "day": 4,
    "start": "19:00",
-   "expect": "banned",
-   "why": "one identity group: women in STEM"
+   "expect": "ok",
+   "why": "for women in STEM: open to others, so it stays on offer"
   },
   {
    "id": 51717,
@@ -101,8 +101,8 @@
    "source_post": "https://www.instagram.com/p/Df7lmgCRrRo/",
    "day": 5,
    "start": "19:00",
-   "expect": "banned",
-   "why": "one identity group: Black students"
+   "expect": "ok",
+   "why": "an identity group's games night: stays on offer"
   },
   {
    "id": 56694,
@@ -121,7 +121,7 @@
    "day": 6,
    "start": "19:00",
    "expect": "banned",
-   "why": "club general meeting"
+   "why": "a general meeting with nothing else to it"
   },
   {
    "id": 52508,
@@ -139,8 +139,8 @@
    "source_post": "https://www.instagram.com/p/Dfp2aDgJLCd/",
    "day": 1,
    "start": "19:00",
-   "expect": "banned",
-   "why": "members' general meeting"
+   "expect": "ok",
+   "why": "a monthly meeting that is mostly a game night with pizza"
   },
   {
    "id": 52188,
@@ -158,8 +158,8 @@
    "source_post": "https://www.instagram.com/p/DfsZHFgTeQ7/",
    "day": 2,
    "start": "19:00",
-   "expect": "banned",
-   "why": "one program and year: second-year materials engineering"
+   "expect": "ok",
+   "why": "one program's social: stays on offer"
   },
   {
    "id": 58766,
@@ -230,8 +230,8 @@
    "source_post": "https://www.instagram.com/p/DfiPOCeGQQG/",
    "day": 6,
    "start": "19:00",
-   "expect": "banned",
-   "why": "law: mooting"
+   "expect": "ok",
+   "why": "mooting open to students outside law"
   },
   {
    "id": 52489,
@@ -250,8 +250,8 @@
    "source_post": "https://www.instagram.com/p/DfpZFYNxGDX/",
    "day": 1,
    "start": "19:00",
-   "expect": "banned",
-   "why": "niche career night"
+   "expect": "ok",
+   "why": "a career night open to everyone"
   },
   {
    "id": 58400,
@@ -560,7 +560,7 @@
    "day": 3,
    "start": "19:00",
    "expect": "banned",
-   "why": "one program and year: 4th year nursing"
+   "why": "closed: the post says nursing class of 2027 only"
   },
   {
    "id": 900003,
@@ -580,6 +580,40 @@
    "start": "17:30",
    "expect": "banned",
    "why": "AGM and elections, even though open"
+  },
+  {
+   "id": 900010,
+   "title": "Pin Table",
+   "club": "Enamel Pin Club",
+   "ig_handle": "uwpinclub",
+   "category": "Arts & Culture",
+   "description": "We have a table in the SLC on Tuesday from 11 to 2! Come by to say hi, see our pins and ask us about the club.",
+   "location": "Student Life Centre",
+   "price": null,
+   "food": [],
+   "registration": false,
+   "source_post": "https://www.instagram.com/p/qualitytest-table/",
+   "day": 4,
+   "start": "11:00",
+   "expect": "banned",
+   "why": "one club's table on an ordinary day"
+  },
+  {
+   "id": 900011,
+   "title": "Exchange Applications Webinar",
+   "club": "Global Exchange Club",
+   "ig_handle": "uwexchangeclub",
+   "category": "Academics & Science",
+   "description": "Join our webinar on Zoom to learn how to fill in your exchange application. The link is in our bio. See you online!",
+   "location": "Zoom",
+   "price": null,
+   "food": [],
+   "registration": true,
+   "source_post": "https://www.instagram.com/p/qualitytest-webinar/",
+   "day": 5,
+   "start": "18:00",
+   "expect": "banned",
+   "why": "nowhere to go: an online webinar"
   },
   {
    "id": 900004,
