@@ -31,7 +31,7 @@ import { cn } from "@/shared/lib/utils";
 import { tracker } from "@/shared/services/trackingService";
 import { resolveSchool } from "@/shared/constants/schools";
 import { EventStoryShare, canSharePictures } from "@/features/events/components/EventStoryShare";
-import { buildEventShareCard, eventSharePicturePath } from "@/features/events/lib/eventShareCard";
+import { buildEventShareCard, eventShareLocale, eventSharePicturePath } from "@/features/events/lib/eventShareCard";
 import {
   buildEventShareMessage,
   eventShareHref,
@@ -133,7 +133,7 @@ export function EventShareDialog({
   const card = useMemo(() => (school ? buildEventShareCard(event, school) : null), [event, school]);
   const message = buildEventShareMessage(event, {
     timeZone: getSchoolTimezone(event.school),
-    locale: i18n.language,
+    locale: eventShareLocale(i18n.language),
     cancelledLabel: t("common.cancelled"),
   });
   const hasShareSheet = isTouch && typeof navigator.share === "function";
@@ -209,7 +209,8 @@ export function EventShareDialog({
           </DrawerDescription>
         </DrawerHeader>
 
-        <DrawerBody className="mx-auto w-full max-w-md gap-4 py-0 sm:py-0">
+        {/* A scrollbar would push the body out of line with the link below it. */}
+        <DrawerBody className="no-visible-scrollbar mx-auto w-full max-w-md gap-4 pb-1 pt-0 sm:pb-1 sm:pt-0">
           {panel === "story" && card ? (
             <EventStoryShare
               eventId={event.id}
@@ -220,7 +221,7 @@ export function EventShareDialog({
             <Stack align="center" gap={4} className="py-2 text-center">
               <div
                 data-slot="wechat-share-qr"
-                className="rounded-xl border border-border bg-background p-3"
+                className="rounded-xl border border-border bg-white p-3"
               >
                 <QRCodeSVG value={message.url} size={176} level="M" />
               </div>
@@ -258,7 +259,7 @@ export function EventShareDialog({
         </DrawerBody>
 
         {/* The link stays in reach however far the rest scrolls. */}
-        <DrawerFooter className="mx-auto w-full max-w-md">
+        <DrawerFooter className="mx-auto w-full max-w-md sm:py-4">
           <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/50 p-1.5 ps-3">
             <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
               {message.url.replace("https://", "")}

@@ -74,7 +74,7 @@ export async function generateMetadata({
 
   const { title, facts } = buildEventShareMessage(event, {
     timeZone: schoolRecord.timezone,
-    locale: eventShareLocale(schoolRecord),
+    locale: eventShareLocale(schoolRecord.language),
     cancelledLabel: CANCELLED_LABEL[schoolRecord.language],
   });
   return buildRecordPageMetadata({

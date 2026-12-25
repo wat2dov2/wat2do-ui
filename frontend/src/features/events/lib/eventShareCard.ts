@@ -34,14 +34,14 @@ export type EventSharePicture = "share.jpg" | "story.jpg";
 
 export const CANCELLED_LABEL: Record<SchoolSummary["language"], string> = { en: "Cancelled", fr: "Annulé" };
 
-/** The locale an event's shared words are in: its school's language, as it is written there. */
-export function eventShareLocale(school: Pick<SchoolSummary, "language"> | null): string {
-  return school?.language === "fr" ? "fr-CA" : "en-US";
+/** `language` as shared dates and times are written in it: French as in Québec, where its schools are ("12 h 45"). */
+export function eventShareLocale(language: string): string {
+  return language === "fr" ? "fr-CA" : language;
 }
 
 /** An event's card, as of `now`. */
 export function buildEventShareCard(event: Event, school: EventShareSchool, now: Date = new Date()): EventShareCard {
-  const when = describeEventWhen(event, school.timezone, eventShareLocale(school), now);
+  const when = describeEventWhen(event, school.timezone, eventShareLocale(school.language), now);
   const host = event.club?.trim();
   const cancelled = event.cancelled ?? false;
   return {
