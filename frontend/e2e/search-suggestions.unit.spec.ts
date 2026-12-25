@@ -141,6 +141,3 @@ test("the reader's host choice decides the suggestions as it decides the page", 
   expect(suggested("swim", events, { nonClubs, scope: "institutional" })).toEqual([2]);
   expect(suggested("swim", events, { nonClubs, scope: "all" })).toEqual([1, 2]);
 });
-  expect(suggested("swim", { events, clubs, nonClubs, scope: "institutional" })).toEqual({ events: [2], clubs: [2] });
-  expect(suggested("swim", { events, clubs, nonClubs, scope: "all" })).toEqual({ events: [1, 2], clubs: [2, 1] });
-});
