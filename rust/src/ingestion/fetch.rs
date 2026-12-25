@@ -115,7 +115,8 @@ pub fn profile_renderer() -> std::path::PathBuf {
 }
 
 /// `fetch_profile`: the profile, empty when it is renamed or deleted, or None when
-/// Lightpanda did not render the page (it timed out or failed), so nothing is known.
+/// Lightpanda did not render the page (it timed out, failed or printed an empty one), so
+/// nothing is known.
 ///
 /// Instagram stopped serving profile embeds in November 2026 (every `/embed/` page
 /// is an error page now), and a plain request gets only the app shell, so the
@@ -125,13 +126,14 @@ pub async fn fetch_profile(handle: &str) -> Result<Option<Profile>, FetchBlocked
     let Some(html) = render_profile(handle).await else {
         return Ok(None);
     };
-    rendered_profile(&html, handle).map(Some)
+    rendered_profile(&html, handle)
 }
 
 /// The public profile page as Lightpanda renders it logged out, or None when it did not.
 async fn render_profile(handle: &str) -> Option<String> {
     let render = tokio::process::Command::new(profile_renderer())
         .args(["fetch", "--dump", "html", "--wait-until", "networkidle"])
+        .args(["--wait-ms", &INGESTION.profile_render_wait_ms.to_string()])
         .arg(format!("https://www.instagram.com/{handle}/"))
         .stdin(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -172,8 +174,7 @@ pub async fn fetch_profile_posts(handle: &str) -> Result<Option<Vec<GridPost>>, 
         return Ok(None);
     };
     // The same check fetch_profile makes: a page without profile tags is a wall.
-    rendered_profile(&html, handle)?;
-    Ok(Some(grid_posts(&html)))
+    Ok(rendered_profile(&html, handle)?.map(|_| grid_posts(&html)))
 }
 
 static GRID_POST: LazyLock<Regex> = LazyLock::new(|| {
@@ -246,8 +247,10 @@ static TITLE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"<title>([^<]*)").expect("valid regex"));
 const TITLE_SUFFIX: &str = " • Instagram photos and videos";
 
-/// The profile in a rendered page; blocked when Instagram showed its login wall.
-fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
+/// The profile in a rendered page, or None when the page is empty: Lightpanda prints a bare
+/// doctype when its wait ran out before the page came, as on 2026-12-24 while the Mac was
+/// building. Blocked when Instagram showed its login wall, which always has a title.
+fn rendered_profile(html: &str, handle: &str) -> Result<Option<Profile>, FetchBlocked> {
     let mut title = None;
     let mut image = None;
     for captures in OG_TAG.captures_iter(html) {
@@ -262,9 +265,12 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
             .captures(html)
             .map(|captures| captures[1].trim().to_owned())
             .unwrap_or_default();
+        if page_title.is_empty() {
+            return Ok(None);
+        }
         // A gone handle names itself; anything else without profile tags is a wall.
         if page_title.starts_with("Profile isn't available") {
-            return Ok(Profile::default());
+            return Ok(Some(Profile::default()));
         }
         return Err(FetchBlocked(format!(
             "Instagram rendered no profile ({page_title})"
@@ -285,14 +291,14 @@ fn rendered_profile(html: &str, handle: &str) -> Result<Profile, FetchBlocked> {
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .map(str::to_owned);
-    Ok(Profile {
+    Ok(Some(Profile {
         name,
         // A profile with no picture renders an empty og:image (seen 2026-12): no picture,
         // not one to copy, or its handle would be read again every few hours.
         picture_url: image
             .map(|picture| picture.trim().to_owned())
             .filter(|picture| !picture.is_empty() && !picture.contains(DEFAULT_PICTURE)),
-    })
+    }))
 }
 
 /// Whether a page or profile title is Instagram's login page ("Login • Instagram").
@@ -547,10 +553,10 @@ mod tests {
                 "uw.dance"
             )
             .unwrap(),
-            Profile {
+            Some(Profile {
                 name: Some("Dance & Co".into()),
                 picture_url: Some("https://x/a.jpg?a=1&b=2".into())
-            }
+            })
         );
         assert_eq!(
             rendered_profile(
@@ -561,7 +567,7 @@ mod tests {
                 "uw.dance"
             )
             .unwrap(),
-            Profile::default()
+            Some(Profile::default())
         );
         assert_eq!(
             rendered_profile(
@@ -572,15 +578,23 @@ mod tests {
                 "michiganvisuals"
             )
             .unwrap(),
-            Profile {
+            Some(Profile {
                 name: Some("Michigan Visuals".into()),
                 picture_url: None
-            }
+            })
         );
         assert_eq!(
             rendered_profile("<title>Profile isn't available • Instagram</title>", "gone").unwrap(),
-            Profile::default()
+            Some(Profile::default())
         );
+        // An empty page says nothing about Instagram: neither a wall nor a gone handle.
+        for empty in [
+            "<!DOCTYPE html>\n",
+            "<html><head></head><body></body></html>",
+            "",
+        ] {
+            assert_eq!(rendered_profile(empty, "club").unwrap(), None);
+        }
         assert!(rendered_profile("<title>Login • Instagram</title>", "club").is_err());
         // The wall as Lightpanda rendered it on 2026-12-11: profile tags naming the login page.
         let wall = r#"<title>Login • Instagram</title><meta property="og:title" content="Login • Instagram" />"#;
@@ -593,7 +607,7 @@ mod tests {
                 "loginclub"
             )
             .unwrap()
-            .name,
+            .and_then(|profile| profile.name),
             Some("Login Club".into())
         );
     }

@@ -183,6 +183,7 @@ pub struct Ingestion {
     pub club_logo_failed_retry_hours: u64,
     pub club_logo_relist_minutes: u64,
     pub profile_renderer: String,
+    pub profile_render_wait_ms: u64,
     pub profile_render_timeout_seconds: f64,
     pub launch_agent_timeout_seconds: f64,
     pub title_svg_lanes: usize,
