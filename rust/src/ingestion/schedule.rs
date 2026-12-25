@@ -109,12 +109,11 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
             Plist::Dict(BTreeMap::from([("PATH".to_owned(), path.into())])),
         ),
         ("RunAtLoad".to_owned(), Plist::Bool(true)),
-        // Never Background: launchd throttles such a job's disk reads too, so on a Mac short of
-        // memory a label run that takes 14 s hit its 7 min limit nine times out of nine
-        // (2026-12-24). Nice keeps the emulator, a Standard process, ahead of it, and 5
-        // keeps this ahead of the builds (nice 10): at 15 a build left every profile
-        // load to time out for three hours (2026-12-25).
-        ("ProcessType".to_owned(), "Standard".into()),
+        // Interactive: launchd holds a Background job's disk reads back (a 14 s label run hit
+        // its 7 min limit, 2026-12-24) and starts a Standard one at priority 20, under any
+        // build's 31, so while a build ran the sweep's profile loads got no processor time
+        // and timed out for three hours (2026-12-25). Nice keeps the emulator ahead of it.
+        ("ProcessType".to_owned(), "Interactive".into()),
         ("Nice".to_owned(), Plist::Integer(5)),
         ("StandardOutPath".to_owned(), log_path(job.stdout).into()),
         ("StandardErrorPath".to_owned(), log_path(job.stderr).into()),
@@ -232,7 +231,7 @@ mod tests {
                 )
             );
             assert_eq!(payload["RunAtLoad"], Plist::Bool(true));
-            assert_eq!(payload["ProcessType"], Plist::from("Standard"));
+            assert_eq!(payload["ProcessType"], Plist::from("Interactive"));
             assert_eq!(payload["Nice"], Plist::Integer(5));
             let Plist::Dict(environment) = &payload["EnvironmentVariables"] else {
                 panic!("no environment");
