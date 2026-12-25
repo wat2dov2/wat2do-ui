@@ -239,7 +239,7 @@
 }
 
 /* ---- The system's shades instead of one-off colours ---- */
-:root[data-quick-ui] [data-slot="dialog-content"] .bg-zinc-600 {
+:root[data-quick-ui] [data-slot="drawer-content"] .bg-zinc-600 {
   background-color: var(--muted-foreground);
   color: var(--surface);
 }
