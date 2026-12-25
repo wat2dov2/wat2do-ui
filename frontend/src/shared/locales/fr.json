@@ -205,9 +205,6 @@
     "noClubs": "Aucune organisation disponible",
     "anyPrice": "Tous les prix",
     "clearSection": "Effacer {{section}}",
-    "more": "Plus",
-    "showOnly": "Afficher seulement",
-    "hasFood": "Avec nourriture",
     "allLocations": "Tous les lieux",
     "hostScope": {
       "label": "Qui organise les événements",

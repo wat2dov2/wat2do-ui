@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense } from "react";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { PriceFilter, type useSearch } from "@/features/search";
 import type { CampusSeasonFilterOption } from "@/features/search/api/filterService";
@@ -24,10 +24,6 @@ import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading } from "@/shared/ui/page-count-heading";
 import type { ApiLatestAddedItem } from "@/shared/generated";
 import type { Event, EventBrowseView } from "@/shared/types";
-
-const ShortEventFilters = lazy(() =>
-  import("@/features/events/components/ShortEventFilters").then((module) => ({ default: module.ShortEventFilters })),
-);
 
 // Exam de-stress leaves the season group to sit with the other one-off chips, after the campus seasons.
 const EXAM_DESTRESS_SEASON = "exam_destress";
@@ -97,10 +93,9 @@ export function EventsPageHeader({
       {season.label}
     </Button>
   );
-  const viewQueryKey = `${view}:${appliedQueryKey}`;
 
   const filterBar = (
-    <FilterBar appliedQueryKey={viewQueryKey} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
+    <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
       <EventViewSelect value={view} onChange={onViewChange} />
       {quickFilters.map(config => {
         switch (config.id) {
@@ -181,22 +176,7 @@ export function EventsPageHeader({
           onEventClick,
         } : undefined}
       />
-      {quickUi ? (
-        <Suspense fallback={filterBar}>
-          <ShortEventFilters
-            filters={filters}
-            school={school}
-            view={view}
-            onViewChange={onViewChange}
-            profileCompleted={profileCompleted}
-            requestGoing={requestGoing}
-            goingPending={goingPending}
-            eventStatsReady={eventStatsReady}
-            disabled={disabled}
-            appliedQueryKey={viewQueryKey}
-          />
-        </Suspense>
-      ) : filterBar}
+      {filterBar}
     </PageHeader>
   );
 }

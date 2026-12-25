@@ -5,14 +5,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import type { TFunction } from "i18next";
 import { Calendar, type CalendarProps } from "react-big-calendar";
-import { showOnlyFilters } from "../src/features/search/lib/drawerFilters";
 import type { CalendarEvent } from "../src/features/events/lib/calendarEvents";
 import type { Event } from "../src/shared/types";
 import { controlBox } from "../src/shared/config/controlBox";
 import { KEPT_FILTERS_PENDING_HIDDEN } from "../src/shared/lib/keptFiltersInitScript";
-import { filtersWith, type SearchFilters } from "./search-filters-fixture";
 
 type UIStoreModule = typeof import("../src/shared/store/ui.store");
 const componentModules = new Map<string, object>();
@@ -401,68 +398,6 @@ test("server-rendered filter bars remain visibly disabled until controls can hyd
   // Nothing is pinned outside the scrolling row: every control, the first one included, scrolls inside it.
   expect(html).toMatch(/role="group"[^>]*>.*All clubs.*New/);
   expect(html).not.toContain("shrink-0 pb-1");
-});
-
-test("a filter bar with a control beside its chips keeps it, then the reset button, out of the scrolling row", () => {
-  const { FilterBar } = loadComponent("shared/layout/filter-bar") as typeof import("../src/shared/layout/filter-bar");
-  const { Button } = loadComponent("shared/ui/button") as typeof import("../src/shared/ui/button");
-  const html = renderToStaticMarkup(createElement(FilterBar, {
-    beside: createElement(Button, { children: "More" }), onReset: () => {}, children: createElement(Button, { children: "Free food" }),
-  }));
-  // The row closes (its end marker, itself, the box it slides in) before More and Reset.
-  expect(html).toMatch(/role="group"[^>]*>.*Free food.*<\/span><\/div><\/div><div class="shrink-0"><button[^>]*>More<\/button><\/div><button[^>]*aria-label="filters.resetFilters"/);
-  expect(html.match(/filters\.resetFilters/g)).toHaveLength(1);
-});
-
-test("the short filter row holds the view, the day, the place, Free food, what is on, and More with its count", () => {
-  const { ShortEventFilters } = loadComponent("features/events/components/ShortEventFilters") as typeof import("../src/features/events/components/ShortEventFilters");
-  const render = (overrides: Partial<SearchFilters> = {}) => renderToStaticMarkup(createElement(ShortEventFilters, {
-    filters: filtersWith(overrides).filters, school: "uwaterloo", view: "grid", onViewChange() {},
-    profileCompleted: true, requestGoing: (turnOn: () => void) => turnOn(), goingPending: false, eventStatsReady: true,
-    disabled: false, appliedQueryKey: "grid:",
-  }));
-  const labels = (html: string) => [...html.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((match) => match[1].replace(/<[^>]+>/g, ""));
-  const plain = render();
-  expect(labels(plain)).toEqual(["events.views.grid", "events.dateFilter.any", "filters.allLocations", "filters.freeFoodOnCampus", "filters.more"]);
-  expect(plain).toContain('aria-label="common.moreFilters"');
-  expect(plain).toContain('aria-haspopup="dialog"');
-
-  const on = render({ competitions: true, selectedCategories: ["Music"], freeFood: true, canReset: true });
-  expect(labels(on)).toEqual(["events.views.grid", "events.dateFilter.any", "filters.allLocations", "filters.freeFoodOnCampus",
-    "filters.competitions", "Music", "filters.more2", "filters.reset"]);
-  // Free food is the row's own, so More counts only what its drawer holds.
-  expect(on).toContain('aria-label="common.moreFilters (2)"');
-  expect(on.match(/aria-pressed="true"/g)).toHaveLength(3);
-});
-
-test("the short row's drawer lists every other filter in short groups, each once", () => {
-  const { MoreFilterGroups } = loadComponent("features/search/components/MoreFilterGroups") as typeof import("../src/features/search/components/MoreFilterGroups");
-  const render = (overrides: Partial<SearchFilters> = {}, props: { goingPending?: boolean; eventStatsReady?: boolean } = {}) => {
-    const { filters } = filtersWith(overrides);
-    const showOnly = showOnlyFilters(filters, { profileCompleted: true, requestGoing: () => {}, t: ((key: string) => key) as TFunction });
-    return renderToStaticMarkup(createElement(MoreFilterGroups, { school: "uwaterloo", filters, showOnly, goingPending: false, eventStatsReady: true, ...props }));
-  };
-  const titles = (html: string) => [...html.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map((match) => match[1]);
-  const html = render();
-  expect(titles(html)).toEqual(["filters.showOnly", "filters.category", "filters.food", "filters.price", "filters.dayOfWeek",
-    "filters.startsFrom", "events.minimumGoing", "filters.club"]);
-  expect(html).toContain("filters.registration");
-  const chips = [...html.matchAll(/<button[^>]*aria-pressed="(?:true|false)"[^>]*>([^<]+)<\/button>/g)].map((match) => match[1]);
-  expect(chips).toEqual(["filters.going", "filters.competitions", "filters.featured", "common.newlyAddedFilter.last24Hours",
-    "filters.employersOnCampus", "Finals", "Exam de-stress", "filters.recurring", "filters.sportsGame", "Sports", "Music",
-    "filters.hasFood", "common.free", "Mon", "Fri"]);
-  // Free food, the day and the place stay in the row alone.
-  expect(html).not.toContain("filters.freeFoodOnCampus");
-  expect(html).not.toContain("filters.location");
-
-  // Only a reader whose events have hosts that are not clubs chooses between them.
-  expect(titles(render({ nonClubs: { campus: new Set(), studentGov: new Set(), preview: [] } }))).toContain("filters.hostScope.label");
-  // What still loads cannot be used yet.
-  const loading = render({}, { goingPending: true, eventStatsReady: false });
-  expect(loading).toMatch(/<button[^>]*disabled=""[^>]*>filters\.going</);
-  expect(loading).toMatch(/<input[^>]*disabled=""[^>]*aria-label="events\.minimumGoing"|<input[^>]*aria-label="events\.minimumGoing"[^>]*disabled=""/);
-  // Has food and a food by name are one group, counted and cleared together.
-  expect(render({ hasFoodFilter: true, selectedFoods: ["Pizza"] })).toMatch(/filters\.food<\/h3><button[^>]*>.*?<\/svg>2<\/button>/);
 });
 
 test("an event's map box is as it was without the new look, and with it draws streets and a pin until the map has loaded", () => {

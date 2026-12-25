@@ -202,9 +202,6 @@
     "noClubs": "Walang magagamit na mga organisasyon",
     "anyPrice": "Anumang presyo",
     "clearSection": "I-clear ang {{section}}",
-    "more": "Higit pa",
-    "showOnly": "Ipakita lang",
-    "hasFood": "May pagkain",
     "allLocations": "Lahat ng lugar",
     "hostScope": {
       "label": "Sino ang nagpapatakbo ng mga event",

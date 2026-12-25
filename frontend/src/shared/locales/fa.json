@@ -202,9 +202,6 @@
     "noClubs": "هیچ سازمانی موجود نیست",
     "anyPrice": "هر قیمتی",
     "clearSection": "پاک کردن {{section}}",
-    "more": "بیشتر",
-    "showOnly": "فقط نشان بده",
-    "hasFood": "با غذا",
     "allLocations": "همه‌ی مکان‌ها",
     "hostScope": {
       "label": "برگزارکننده رویدادها",

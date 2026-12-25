@@ -202,9 +202,6 @@
     "noClubs": "Keine Organisationen verfügbar",
     "anyPrice": "Beliebiger Preis",
     "clearSection": "{{section}} löschen",
-    "more": "Mehr",
-    "showOnly": "Nur anzeigen",
-    "hasFood": "Mit Essen",
     "allLocations": "Alle Orte",
     "hostScope": {
       "label": "Wer die Events veranstaltet",
