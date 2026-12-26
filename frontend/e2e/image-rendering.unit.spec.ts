@@ -808,8 +808,8 @@ test.describe("Instagram raster preparation", () => {
     const poster = await sharp({ create: { width: 1600, height: 2000, channels: 3, background: "#ef5014" } }).webp().toBuffer();
     globalThis.fetch = async () => new Response(poster, { headers: { "content-type": "image/webp" } });
     const copy = {
-      en: { headline: "NEW EVENT TO EXPLORE", body: "Here is one you should know about" },
-      fr: { headline: "NOUVEL ÉVÉNEMENT À DÉCOUVRIR", body: "Un événement sur le campus à découvrir" },
+      en: { headline: "NEW EVENT TO EXPLORE", body: "Here is one you should know about", swipeLine: "Swipe to see the event" },
+      fr: { headline: "NOUVEL ÉVÉNEMENT À DÉCOUVRIR", body: "Un événement sur le campus à découvrir", swipeLine: "Voir l’événement" },
     } as const;
     try {
       for (const language of ["en", "fr"] as const) {
