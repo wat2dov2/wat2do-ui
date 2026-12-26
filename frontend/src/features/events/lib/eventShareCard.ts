@@ -1,12 +1,12 @@
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { controlBox } from "@/shared/config/controlBox";
 import { buildEventShareUrl, eventPagePath } from "@/features/events/lib/eventUrls";
-import { describeEventWhen } from "@/features/events/lib/eventShareWhen";
+import { describeEventWhen, type EventShareWhen } from "@/features/events/lib/eventShareWhen";
 import { shareImageVersion } from "@/features/events/lib/shareImage";
-import { getSchoolPublicUrl } from "@/shared/constants/schools";
 import { getSchoolColors, type SchoolColors } from "@/shared/lib/schoolBranding";
 import type { SeoImage } from "@/shared/lib/seo";
 import type { Event } from "@/shared/types";
+import { isUnannouncedLocation } from "@/shared/utils/event";
 
 /** What an event's shared pictures need of its school. */
 export type EventShareSchool = Pick<SchoolSummary, "slug" | "primary_color" | "secondary_color" | "timezone" | "language">;
@@ -15,22 +15,23 @@ export type EventShareSchool = Pick<SchoolSummary, "slug" | "primary_color" | "s
 export interface EventShareCard {
   colors: SchoolColors;
   posterUrl: string | null;
-  cancelled: boolean;
-  /** The day in large type, or that the event is cancelled. */
-  headline: string | null;
-  /** The weekday and time, or the whole date when the headline says it is cancelled. */
-  detail: string | null;
-  /** "+4 dates", after the detail, for an event that comes back. */
-  moreDates: string | null;
+  /** The poster's print leans one way for every other event, so a feed of them looks pinned up by hand. */
+  leansLeft: boolean;
+  /** "Cancelled", when it is. */
+  cancelled: string | null;
+  date: Pick<EventShareWhen, "day" | "beside"> | null;
   title: string;
+  /** The building or venue, without its street or room. */
   place: string | null;
-  host: { name: string; logoUrl: string | null } | null;
-  /** The school's own Wat2Do address. */
-  siteLine: string;
+  host: string | null;
 }
 
-/** The pictures made of an event, by the file its page serves each as. */
-export type EventSharePicture = "share.jpg" | "story.jpg";
+/** How an event's story can look, in the order the share window turns them: its poster small under a title that fills the screen, as a print on a wall, or as the whole screen. */
+export const EVENT_STORY_LOOKS = ["title", "print", "poster"] as const;
+export type EventStoryLook = (typeof EVENT_STORY_LOOKS)[number];
+
+/** The pictures made of an event: its link's preview, and a story in each look. */
+export type EventSharePicture = "link" | EventStoryLook;
 
 export const CANCELLED_LABEL: Record<SchoolSummary["language"], string> = { en: "Cancelled", fr: "Annulé" };
 
@@ -42,34 +43,37 @@ export function eventShareLocale(language: string): string {
 /** An event's card, as of `now`. */
 export function buildEventShareCard(event: Event, school: EventShareSchool, now: Date = new Date()): EventShareCard {
   const when = describeEventWhen(event, school.timezone, eventShareLocale(school.language), now);
-  const host = event.club?.trim();
-  const cancelled = event.cancelled ?? false;
+  const place = event.location?.split(",")[0].trim();
   return {
     colors: getSchoolColors(school),
     posterUrl: event.source_image_url ?? null,
-    cancelled,
-    headline: cancelled ? CANCELLED_LABEL[school.language] : when?.day ?? null,
-    detail: (cancelled ? when?.line : when?.detail) ?? null,
-    // The same words in English and French.
-    moreDates: when?.moreDates && !cancelled ? `+${when.moreDates} ${when.moreDates === 1 ? "date" : "dates"}` : null,
+    leansLeft: event.id % 2 === 1,
+    cancelled: event.cancelled ? CANCELLED_LABEL[school.language] : null,
+    date: when && { day: when.day, beside: when.beside },
     title: event.title.trim(),
-    place: event.location?.trim() || null,
-    host: host ? { name: host, logoUrl: event.club_logo_url ?? null } : null,
-    siteLine: getSchoolPublicUrl(school.slug),
+    place: place && !isUnannouncedLocation(place) ? place : null,
+    host: event.club?.trim() || null,
   };
+}
+
+/** The looks an event's story comes in; without a poster, all of them are the same one. */
+export function eventStoryLooks({ posterUrl }: EventShareCard): readonly EventStoryLook[] {
+  return posterUrl ? EVENT_STORY_LOOKS : ["title"];
 }
 
 /** Where a picture of an event is served, on any host: its page's path, and the version of what it draws. */
 export function eventSharePicturePath(eventId: number, card: EventShareCard, picture: EventSharePicture): string {
-  return `${eventPagePath(eventId)}/${picture}?v=${shareImageVersion(card)}`;
+  const version = `v=${shareImageVersion(card)}`;
+  return `${eventPagePath(eventId)}/${picture === "link" ? `share.jpg?${version}` : `story.jpg?look=${picture}&${version}`}`;
 }
 
 /** An event page's metadata image: its card on its school's own host, whose alt text reads out the card's words. */
 export function buildEventShareImage(event: Event, school: EventShareSchool, now?: Date): SeoImage {
   const card = buildEventShareCard(event, school, now);
+  const when = describeEventWhen(event, school.timezone, eventShareLocale(school.language), now)?.line;
   return {
-    url: new URL(eventSharePicturePath(event.id, card, "share.jpg"), buildEventShareUrl(event)).toString(),
-    alt: [card.title, card.headline, card.detail, card.place, card.host?.name].filter(Boolean).join(" · "),
+    url: new URL(eventSharePicturePath(event.id, card, "link"), buildEventShareUrl(event)).toString(),
+    alt: [card.title, card.cancelled, when, card.place, card.host].filter(Boolean).join(" · "),
     width: controlBox.socialPreviews.width,
     height: controlBox.socialPreviews.height,
     type: "image/jpeg",

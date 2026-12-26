@@ -11,6 +11,7 @@ export * from "./useEnterKeySubmit";
 export * from "./useHorizontalScrollFade";
 export * from "./useMutableSearchParams";
 export * from "./useMouseDownPress";
+export * from "./useMediaQuery";
 export * from "./useCoarsePointer";
 export * from "./useSchoolDirectory";
 export * from "./useTurnOnPop";

@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import { cn } from "@/shared/lib/utils"
+import { overlayTitleClasses, type OverlayTitleSize } from "@/shared/ui/overlay-title"
 
 function isNestedPortalTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
@@ -50,6 +51,8 @@ const dialogVariantClasses = {
   // The content is a card of its own (the sign-in card), which draws the surface;
   // a card taller than a short phone screen scrolls inside the dialog.
   card: "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
+  // Two halves edge to edge, each with an inset of its own: a picture on a stage, and what to do with it.
+  split: "h-[min(40rem,calc(100dvh-2rem))] max-w-[55rem] grid-cols-2 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[26px] bg-surface",
 } as const
 
 type DialogVariant = keyof typeof dialogVariantClasses
@@ -181,12 +184,13 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 function DialogTitle({
   className,
+  size = "default",
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Title>) {
+}: React.ComponentProps<typeof DialogPrimitive.Title> & { size?: OverlayTitleSize }) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg leading-none font-semibold", className)}
+      className={cn(overlayTitleClasses[size], className)}
       {...props}
     />
   )

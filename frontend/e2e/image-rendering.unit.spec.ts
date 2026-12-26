@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import sharp from "sharp";
@@ -11,6 +12,8 @@ import uploads from "../../backend/controlbox/uploads.json" with { type: "json" 
 import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 import { buildEventShareCard, eventSharePicturePath } from "../src/features/events/lib/eventShareCard";
+import { parseFace } from "../src/shared/services/imageFonts.server";
+import { cutLine, DISPLAY_FACE, imageTextSvg, JOINED_SCRIPTS, prepareImageText, setImageText, stackImageText, wholeLine, type ImageText } from "../src/shared/services/imageText.server";
 import type { Event } from "../src/shared/types";
 
 let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
@@ -30,12 +33,9 @@ const compiledModules = new Map<string, object>();
 /** Modules with JSX, and the renderer they share: its WebAssembly may only be set up once. */
 const LOADED_HERE = new Set([
   "@/features/admin/components/instagram/slides/SlideTemplates",
-  "@/features/events/components/EventShareImage",
   "@/features/events/components/SchoolShareImage",
   "@/features/events/components/ShareArtwork",
-  "@/features/events/lib/eventShareImage.server",
   "@/shared/services/imageRenderer.server",
-  "@/shared/services/imageText.server",
 ]);
 function loadComponent(path: string): Record<string, React.ComponentType<Record<string, unknown>>> {
   const cached = compiledModules.get(path);
@@ -1201,7 +1201,7 @@ test.describe("School link preview", () => {
 
 test.describe("Event link previews and story pictures", () => {
   const { width, height, event_story_width: storyWidth, event_story_height: storyHeight } = socialPreviews;
-  const originals = { fetch: globalThis.fetch, storage: process.env.STORAGE_PUBLIC_BASE_URL, logo: process.env.NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG, doodles: process.env.NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS };
+  const originals = { fetch: globalThis.fetch, storage: process.env.STORAGE_PUBLIC_BASE_URL };
   const concert = {
     id: 41,
     school: "uwaterloo",
@@ -1214,15 +1214,12 @@ test.describe("Event link previews and story pictures", () => {
     occurrences: [{ dtstart_utc: "2999-12-08T23:00:00Z", dtend_utc: "2999-12-09T01:00:00Z" }],
   } as unknown as Event;
   type Picture = Parameters<typeof eventSharePicturePath>[2];
+  const poster = [0x00, 0xaa, 0x55];
   const versionedUrl = (picture: Picture) => `https://uwaterloo.wat2do.io${eventSharePicturePath(41, buildEventShareCard(picturedEvent!, renderedSchool()), picture)}`;
 
-  function restore(name: string, value: string | undefined) {
-    if (value === undefined) delete process.env[name];
-    else process.env[name] = value;
-  }
-  async function serve(url: string, id = "41"): Promise<Response> {
+  async function serve(picture: Picture, url = versionedUrl(picture), id = "41"): Promise<Response> {
     const { serveEventPicture } = loadComponent("features/events/lib/eventPictureResponse.server") as unknown as typeof import("../src/features/events/lib/eventPictureResponse.server");
-    return serveEventPicture(new Request(url), id, new URL(url).pathname.split("/").pop() as Picture);
+    return serveEventPicture(new Request(url), id, picture);
   }
   /** A served picture, and whether its colour at a point is `colour`, by default within a JPEG's rounding. */
   async function decode(response: Response) {
@@ -1230,112 +1227,177 @@ test.describe("Event link previews and story pictures", () => {
     const { data, info } = await sharp(jpeg).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const at = (x: number, y: number) => [...data.subarray((y * info.width + x) * 3, (y * info.width + x) * 3 + 3)];
     const near = (x: number, y: number, colour: number[], within = 6) => at(x, y).every((channel, index) => Math.abs(channel - colour[index]) <= within);
-    return { bytes: jpeg.length, info, near };
+    /** How many of the points in an area are another colour than the picture's lower right corner, which every ground runs into. */
+    const inked = (left: number, top: number, right: number, bottom: number) => {
+      const ground = at(info.width - 4, info.height - 4);
+      let found = 0;
+      for (let y = top; y < bottom; y += 4) for (let x = left; x < right; x += 4) if (!near(x, y, ground, 40)) found += 1;
+      return found;
+    };
+    return { bytes: jpeg.length, info, near, inked };
   }
 
-  test.beforeAll(provideDrawings);
-  test.afterAll(() => {
-    restore("NEXT_PUBLIC_INSTAGRAM_COVER_LOGO_SVG", originals.logo);
-    restore("NEXT_PUBLIC_CLUB_CATEGORY_DOODLE_SVGS", originals.doodles);
-  });
   test.beforeEach(async () => {
     process.env.STORAGE_PUBLIC_BASE_URL = "https://media.wat2do.io";
     slideSchoolLanguage = "en";
     schoolReadFails = false;
     picturedEvent = concert;
-    const poster = await sharp({ create: { width: 800, height: 1000, channels: 3, background: "#00aa55" } }).png().toBuffer();
+    const file = await sharp({ create: { width: 800, height: 1000, channels: 3, background: "#00aa55" } }).png().toBuffer();
     globalThis.fetch = async (url) => String(url) === concert.source_image_url
-      ? new Response(new Uint8Array(poster), { headers: { "Content-Type": "image/png" } })
+      ? new Response(new Uint8Array(file), { headers: { "Content-Type": "image/png" } })
       : Promise.reject(new Error(`Unexpected request: ${url}`));
   });
   test.afterEach(() => {
     globalThis.fetch = originals.fetch;
-    restore("STORAGE_PUBLIC_BASE_URL", originals.storage);
+    if (originals.storage === undefined) delete process.env.STORAGE_PUBLIC_BASE_URL;
+    else process.env.STORAGE_PUBLIC_BASE_URL = originals.storage;
   });
 
-  test("the poster fills its half beside the school's panel, and the picture is kept while its version is current", async () => {
-    const response = await serve(versionedUrl("share.jpg"));
+  test("a link preview shows the date and title beside the poster, and is kept while its version is current", async () => {
+    const response = await serve("link");
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/jpeg");
     expect(response.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_current_max_age_seconds}`);
-    const { bytes, info, near } = await decode(response);
+    const { bytes, info, near, inked } = await decode(response);
     expect(info).toMatchObject({ width, height });
     expect(bytes).toBeLessThan(socialPreviews.event_image_max_bytes);
-    // A 4:5 poster fits exactly: its colour runs from the top left corner to the bottom of its edge.
-    expect(near(3, 3, [0x00, 0xaa, 0x55])).toBe(true);
-    expect(near(500, height - 4, [0x00, 0xaa, 0x55])).toBe(true);
-    expect(near(width - 4, height - 4, [0x6b, 0x23, 0x8e])).toBe(true);
+    expect(near(920, 315, poster)).toBe(true);
+    // The date over the title, both well inside their half.
+    expect(inked(40, 56, 600, 324)).toBeGreaterThan(2000);
+    expect(inked(40, 362, 660, 580)).toBeGreaterThan(800);
+    expect(inked(0, 0, 36, height)).toBe(0);
 
     // A link to an older version shows the event as it is now, and is asked for again soon.
-    const outdated = await serve("https://uwaterloo.wat2do.io/events/41/share.jpg?v=000000000000");
+    const outdated = await serve("link", "https://uwaterloo.wat2do.io/events/41/share.jpg?v=000000000000");
     expect(outdated.status).toBe(200);
     expect(outdated.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_stale_max_age_seconds}`);
   });
 
-  test("a story keeps the parts Instagram covers free of the poster and the words", async () => {
-    const { info, near } = await decode(await serve(versionedUrl("story.jpg")));
-    expect(info).toMatchObject({ width: storyWidth, height: storyHeight });
-    const poster = [0x00, 0xaa, 0x55];
-    // The poster itself starts under the header; only its dim copy is behind that.
-    expect(near(storyWidth / 2, socialPreviews.event_story_clear_top - 4, poster)).toBe(false);
-    expect(near(storyWidth / 2, socialPreviews.event_story_clear_top + 40, poster)).toBe(true);
-    // The panel's faint drawings are within 14 levels of its colour, and its words over 100 away.
-    const wordsBetween = (top: number, bottom: number) => {
-      let found = 0;
-      for (let y = top; y < bottom; y += 4) for (let x = 2; x < storyWidth; x += 4) if (!near(x, y, [0x6b, 0x23, 0x8e], 40)) found += 1;
-      return found;
-    };
-    const clearFrom = storyHeight - socialPreviews.event_story_clear_bottom;
-    expect(wordsBetween(clearFrom - 100, clearFrom)).toBeGreaterThan(50);
-    expect(wordsBetween(clearFrom, storyHeight)).toBe(0);
+  test("a story comes in three looks, each with the poster, the words and the mark, clear of the parts Instagram covers", async () => {
+    for (const [look, x, y] of [["print", 540, 700], ["poster", 540, 700], ["title", 860, 1400]] as const) {
+      const { bytes, info, near, inked } = await decode(await serve(look));
+      expect(info).toMatchObject({ width: storyWidth, height: storyHeight });
+      expect(bytes).toBeLessThan(socialPreviews.event_story_max_bytes);
+      expect(near(x, y, poster), look).toBe(true);
+      // Where it is and who runs it, beside the mark.
+      expect(inked(60, 1676, 700, 1790), look).toBeGreaterThan(150);
+      expect(inked(860, 1676, 1020, 1830), look).toBeGreaterThan(200);
+      expect(inked(0, 1840, storyWidth, storyHeight), look).toBe(0);
+    }
   });
 
-  test("a poster that cannot be read leaves the date in its place, and is tried again soon", async () => {
+  test("a poster that cannot be read leaves the title and date, and is tried again soon", async () => {
     globalThis.fetch = async () => { throw new Error("storage is down"); };
-    const response = await serve(versionedUrl("share.jpg"));
-    expect(response.status).toBe(200);
-    expect(response.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_stale_max_age_seconds}`);
-    const { near } = await decode(response);
-    expect(near(3, 3, [0xff, 0xd5, 0x4f])).toBe(true);
-    expect(near(width - 4, height - 4, [0x6b, 0x23, 0x8e])).toBe(true);
+    for (const picture of ["link", "print", "poster", "title"] as const) {
+      const response = await serve(picture);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe(`public, max-age=${socialPreviews.event_image_stale_max_age_seconds}`);
+      const { near, inked, info } = await decode(response);
+      expect(near(3, 3, [0x6b, 0x23, 0x8e])).toBe(true);
+      expect(inked(40, 40, info.width - 40, info.height - 40)).toBeGreaterThan(5000);
+    }
   });
 
   test("an event that is not there has no picture, and one that cannot be read shows Wat2Do's own", async () => {
-    expect((await serve("https://uwaterloo.wat2do.io/events/42/share.jpg", "42")).status).toBe(404);
-    expect((await serve("https://uwaterloo.wat2do.io/events/abc/share.jpg", "abc")).status).toBe(404);
+    expect((await serve("link", "https://uwaterloo.wat2do.io/events/42/share.jpg", "42")).status).toBe(404);
+    expect((await serve("link", "https://uwaterloo.wat2do.io/events/abc/share.jpg", "abc")).status).toBe(404);
     schoolReadFails = true;
-    const response = await serve(versionedUrl("share.jpg"));
+    const response = await serve("link");
     expect(response.status).toBe(302);
     expect(response.headers.get("location")).toMatch(/^https:\/\/.+\.(png|jpg)$/);
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
+});
 
-  test("text is set in its largest size that fits, and says only what can be drawn", async () => {
-    const { setImageText } = loadComponent("shared/services/imageText.server") as unknown as typeof import("../src/shared/services/imageText.server");
-    const missingFonts: unknown[] = [];
-    const set = (text: string, changes: Partial<Parameters<typeof setImageText>[1]> = {}) => setImageText(text, {
-      maxWidth: 400, maxLines: 2, fontSizes: [60, 40, 30], lineHeight: 1, fontWeight: 700, color: "#ffffff", fontTimeoutMs: 1000,
-      onFontError: (error) => missingFonts.push(error), ...changes,
-    });
-    const lines = async (text: string, changes?: Parameters<typeof set>[1]) => (await set(text, changes))?.lines.map((line) => line.text);
-
-    expect(await set("Winter Concert")).toMatchObject({ lineHeight: 60, rightToLeft: false });
-    expect(await lines("Winter Concert")).toEqual(["Winter", "Concert"]);
-    expect((await set("Winter Concert at Humanities"))!.lineHeight).toBeLessThan(60);
-    const cut = (await lines("A very long name that goes on and on without ever coming to its end, however small it is set"))!;
-    expect(cut).toHaveLength(2);
-    expect(cut[1]).toMatch(/…$/);
-    // The dot between two facts goes when they stand on two lines.
-    expect(await lines("Tuesday · 6:00-8:00 PM", { fontSizes: [40], maxWidth: 300 })).toEqual(["Tuesday", "6:00-8:00 PM"]);
-    expect(await lines("🎉 𝗙𝗿𝗲𝗲 Pizza 🍕")).toEqual(["Free Pizza"]);
-
-    // The script's font cannot be fetched here: what Satoshi writes stays, unless little of it is left.
-    expect(await lines("UofT x UBC 대항전")).toEqual(["UofT x UBC"]);
-    expect(missingFonts).toHaveLength(1);
-    expect(await set("서울주막 1호점 (서초구 B1)")).toBeNull();
-    // Indic letters are never asked for: their vowel signs cannot be drawn.
+test.describe("Text in shared pictures", () => {
+  const originalFetch = globalThis.fetch;
+  const missingFonts: unknown[] = [];
+  const prepare = async (text: string) => prepareImageText(text, DISPLAY_FACE, { fontTimeoutMs: 1000, onFontError: (error) => missingFonts.push(error) });
+  const drawn = (text: ImageText | null) => text && wholeLine(text).text;
+  test.beforeEach(() => {
     missingFonts.length = 0;
-    expect(await set("होली मिलन 2026")).toBeNull();
+    globalThis.fetch = async () => { throw new Error("Google Fonts is out of reach"); };
+  });
+  test.afterEach(() => { globalThis.fetch = originalFetch; });
+
+  test("is set in its largest size that fits, broken where its lines come out even", async () => {
+    const room = { width: 400, height: 130, most: 60, least: 30, lineHeight: 1, spill: 0 };
+    const set = async (text: string, changes = {}) => {
+      const { lines, ...rest } = setImageText((await prepare(text))!, { ...room, ...changes });
+      return { ...rest, lines: lines.map((line) => line.text) };
+    };
+    expect(await set("Winter Concert")).toEqual({ lines: ["Winter Concert"], size: 60, lineHeight: 60, cut: false });
+    expect((await set("The Winter Concert at Humanities")).lines).toEqual(["The Winter Concert", "at Humanities"]);
+    expect((await set("One word")).size).toBe(60);
+    const long = await set("A very long name that goes on and on without ever coming to its end, however small it is set, and then goes on a little more, and on, and on, until nobody reads it any longer, not even the club");
+    expect(long).toMatchObject({ size: 30, cut: true });
+    expect(long.lines).toHaveLength(4);
+    expect(long.lines[3]).toMatch(/…$/);
+  });
+
+  test("leaves out the brackets a name ends in before it is cut", async () => {
+    const name = (await prepare("Tamil Students' Association (UTSG TSA)"))!;
+    const short = (await prepare("Tamil Students' Association"))!;
+    expect(cutLine(name, wholeLine(name).width).text).toBe("Tamil Students' Association (UTSG TSA)");
+    expect(cutLine(name, wholeLine(name).width - 0.1).text).toBe("Tamil Students' Association");
+    expect(cutLine(name, wholeLine(short).width - 0.1).text).toMatch(/^Tamil Students' Associ\p{L}*…$/u);
+  });
+
+  test("stacks a title as a poster does, no small word shouting", async () => {
+    const { lines, height } = stackImageText((await prepare("Salon de la SAAC"))!, { width: 640, height: 480, lineHeight: 0.8 })!;
+    expect(lines.map((line) => line.text)).toEqual(["Salon", "de la SAAC"]);
+    expect(lines[0].size).toBeGreaterThan(lines[1].size);
+    expect(height).toBeLessThanOrEqual(480);
+    expect(stackImageText((await prepare("one two three four five six seven eight nine ten eleven twelve thirteen"))!, { width: 640, height: 480, lineHeight: 0.8 })).toBeNull();
+  });
+
+  test("a stacked title keeps one word from outgrowing the rest, and its tails clear of the line below", async () => {
+    const stack = async (title: string) => stackImageText((await prepare(title))!, { width: 940, height: 640, lineHeight: 0.8 })!.lines;
+    const workshop = await stack("AI Entrepreneurship & AI Agent Winter Workshop");
+    const sizes = workshop.map((line) => line.size);
+    expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(5.5);
+    // Nor does the largest line only go on from the one before.
+    expect(workshop[sizes.indexOf(Math.max(...sizes))].text).not.toMatch(/^&/);
+    const [lounge, lizards] = await stack("Lounge of Lizards");
+    expect(lounge.text).toBe("Lounge");
+    expect(lizards.gap).toBeGreaterThan(0);
+    expect((await stack("Salon de la SAAC"))[1].gap).toBe(0);
+  });
+
+  test("says only what can be drawn", async () => {
+    expect(drawn(await prepare("🎉 𝗙𝗿𝗲𝗲 Pizza 🍕"))).toBe("Free Pizza");
     expect(missingFonts).toEqual([]);
+    // The script's font cannot be fetched here: what our own face writes stays, unless little of it is left.
+    expect(drawn(await prepare("UofT x UBC 대항전"))).toBe("UofT x UBC");
+    expect(missingFonts).toHaveLength(1);
+    expect(await prepare("春节联欢晚会 2026")).toBeNull();
+  });
+
+  const SAMPLES: Record<(typeof JOINED_SCRIPTS)[number], string> = {
+    Arabic: "أمسية الشعر گپ ٹھیک", Hebrew: "ערב שירה", Devanagari: "होली मिलन", Bengali: "নববর্ষ উৎসব", Gurmukhi: "ਵਿਸਾਖੀ ਮੇਲਾ", Gujarati: "નવરાત્રી ગરબા",
+    Tamil: "பொங்கல் விழா", Telugu: "ఉగాది వేడుక", Kannada: "ರಾಜ್ಯೋತ್ಸವ", Malayalam: "ഓണാഘോഷം", Sinhala: "අලුත් අවුරුද්ද", Thai: "งานสงกรานต์",
+  };
+
+  test("writes a script whose letters join with the font packaged for it", async () => {
+    for (const script of JOINED_SCRIPTS) {
+      const face = parseFace(readFileSync(join(process.cwd(), "public/fonts/slides", `NotoSans${script}-900.ttf`)));
+      for (const letter of SAMPLES[script].replaceAll(" ", "")) expect(face.charToGlyphIndex(letter), `${script} ${letter}`).toBeGreaterThan(0);
+      expect(drawn(await prepare(SAMPLES[script]))).toBe(SAMPLES[script]);
+    }
+    expect(missingFonts).toEqual([]);
+  });
+
+  test("looks the same however many pictures were drawn before it", async () => {
+    // Pango keeps the fonts a thread first found: a font added later came out as boxes on the threads that had drawn.
+    const render = async (title: string) => {
+      const text = (await prepare(title))!;
+      const line = imageTextSvg(text, wholeLine(text).text, { x: text.rightToLeft ? 980 : 20, top: 20, lineHeight: 120, size: 90, color: "#fff" });
+      return (await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="160">${line}</svg>`)).raw().toBuffer()).toString("base64");
+    };
+    await Promise.all(Array.from({ length: 12 }, (_, index) => render(`Winter Concert ${index}`)));
+    for (const script of ["Arabic", "Devanagari", "Thai"] as const) {
+      const pictures = await Promise.all(Array.from({ length: 12 }, () => render(SAMPLES[script])));
+      expect(new Set(pictures).size, script).toBe(1);
+    }
   });
 });
