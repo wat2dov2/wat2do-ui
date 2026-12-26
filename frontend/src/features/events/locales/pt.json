@@ -55,7 +55,7 @@
     "past": "Passado",
     "noEventsScheduled": "Nenhum evento agendado",
     "noEventsScheduledDesc": "Nenhum evento está agendado no momento. Volte mais tarde!",
-    "noInstitutionalEvents": "Ainda não há eventos institucionais",
+    "noInstitutionalEvents": "Ainda não há eventos da universidade",
     "noInstitutionalEventsDesc": "Nada previsto da universidade ou da sua união estudantil. Volte mais tarde!",
     "dateFilter": {
       "label": "Data do evento",

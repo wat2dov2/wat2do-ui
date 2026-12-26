@@ -209,8 +209,8 @@
     "hostScope": {
       "label": "Chi organizza gli eventi",
       "clubs": "Solo organizzazioni",
-      "all": "Organizzazioni e istituzione",
-      "institutional": "Solo istituzione"
+      "all": "Organizzazioni e università",
+      "institutional": "Solo università"
     },
     "otherPlaces": "Altri luoghi",
     "searchLocations": "Cerca luoghi",
