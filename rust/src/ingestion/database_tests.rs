@@ -761,6 +761,7 @@ async fn the_sweep_remembers_when_it_first_saw_each_post() {
     let post = |code: &str, posted_at| GridPost {
         url: format!("https://www.instagram.com/p/{code}{tag}/"),
         posted_at,
+        caption: String::new(),
     };
     let (first, reel) = (post("A", Some(posted)), post("R", None));
     remember_sightings(&db, "club", &[&first, &reel])

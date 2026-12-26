@@ -222,6 +222,7 @@ pub struct PostSweepControl {
     pub failed_retry_hours: u64,
     pub min_post_days: i64,
     pub max_post_days: i64,
+    pub older_post_days: i64,
     /// The nightly pass over every followed handle; none keeps the day's rules all day.
     #[serde(default)]
     pub night: Option<PostSweepNight>,

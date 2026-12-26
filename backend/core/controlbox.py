@@ -1453,6 +1453,9 @@ class PostSweepControl(_ControlModel):
     # maximum days back.
     min_post_days: int = Field(ge=1, le=14)
     max_post_days: int = Field(ge=1, le=30)
+    # Older posts in the grid, up to this many days back, are queued too when their caption
+    # can still announce something to come (rust/src/ingestion/older_posts.rs).
+    older_post_days: int = Field(ge=1, le=180)
     # The nightly pass over every followed handle; absent, the day's rules hold all day.
     night: PostSweepNightControl | None = None
 

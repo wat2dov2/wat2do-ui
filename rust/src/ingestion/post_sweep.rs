@@ -60,6 +60,7 @@ use sqlx::PgPool;
 use super::club_logos::normalize_handle;
 use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
 use super::items::{queue_instagram, shortcode};
+use super::older_posts::may_still_come;
 use crate::controlbox::{
     INGESTION, PostSweepControl, PostSweepNight, PostSweepStep, post_sweep as controls,
 };
@@ -313,11 +314,18 @@ pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
     };
     let now = Utc::now();
     let seen = posts_since(&posts, window_start(due.read_at, now));
-    let queued = if seen.is_empty() {
+    if !seen.is_empty() {
+        remember_sightings(pool, &due.handle, &seen).await?;
+    }
+    let older = older_posts_to_come(&posts, window_start(due.read_at, now), now);
+    let urls: Vec<String> = seen
+        .into_iter()
+        .chain(older)
+        .map(|post| post.url.clone())
+        .collect();
+    let queued = if urls.is_empty() {
         0
     } else {
-        remember_sightings(pool, &due.handle, &seen).await?;
-        let urls: Vec<String> = seen.iter().map(|post| post.url.clone()).collect();
         queue_instagram(pool, &urls, &due.school).await?
     };
     Ok(Read::Profile {
@@ -452,6 +460,27 @@ fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
         }
     }
     seen
+}
+
+/// The grid's posts from before `since`, at most `older_post_days` days old, whose caption
+/// can still announce something to come (`older_posts`). A post already in the queue keeps
+/// its row, so each is read once, whichever read of the club finds it first.
+fn older_posts_to_come(
+    posts: &[GridPost],
+    since: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Vec<&GridPost> {
+    let oldest = now - TimeDelta::days(controls().older_post_days);
+    posts
+        .iter()
+        .filter(|post| {
+            post.posted_at.is_some_and(|at| {
+                at < since
+                    && at >= oldest
+                    && may_still_come(&post.caption, at.date_naive(), now.date_naive())
+            })
+        })
+        .collect()
 }
 
 /// Every handle a school that is not hidden follows that is due a read (never one of a
@@ -985,6 +1014,7 @@ mod tests {
         GridPost {
             url: format!("https://www.instagram.com/p/{code}/"),
             posted_at: posted_at.map(at),
+            caption: String::new(),
         }
     }
 
@@ -1026,6 +1056,33 @@ mod tests {
         assert_eq!(
             urls(posts_since(&grid, at("2026-11-14T00:00:00Z"))),
             ["https://www.instagram.com/p/A/"]
+        );
+    }
+
+    #[test]
+    fn an_older_post_is_queued_only_when_it_can_still_announce_something() {
+        let now = at("2026-12-26T12:00:00Z");
+        let since = now - TimeDelta::days(2);
+        let older = |code: &str, days: i64, caption: &str| GridPost {
+            posted_at: Some(now - TimeDelta::days(days)),
+            caption: caption.into(),
+            ..post(code, None)
+        };
+        let days = controls().older_post_days;
+        let grid = [
+            older("PINNED", days + 1, "Ski trip on January 22"),
+            older("FRESH", 1, "Ski trip on January 22"),
+            older("TRIP", 40, "Ski trip on January 22"),
+            older("TEAM", 40, "Meet our 2026-2027 team"),
+            post("REEL", None),
+            older("OLDEST", days, "Ski trip on January 22"),
+        ];
+        assert_eq!(
+            urls(older_posts_to_come(&grid, since, now)),
+            [
+                "https://www.instagram.com/p/TRIP/",
+                "https://www.instagram.com/p/OLDEST/",
+            ]
         );
     }
 

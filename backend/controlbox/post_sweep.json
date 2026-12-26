@@ -19,6 +19,7 @@
   "failed_retry_hours": 3,
   "min_post_days": 2,
   "max_post_days": 7,
+  "older_post_days": 75,
   "night": {
     "enabled": true,
     "start": "14:00",
