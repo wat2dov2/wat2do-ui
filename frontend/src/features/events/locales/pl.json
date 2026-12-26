@@ -129,6 +129,7 @@
     },
     "new": "NOWE",
     "updated": "ZAKTUALIZOWANO",
+    "featured": "Polecane",
     "goingCount": "{{count}} osoby idą",
     "goingCount_one": "{{count}} osoba idzie",
     "goingCount_other": "{{count}} osoby idą",

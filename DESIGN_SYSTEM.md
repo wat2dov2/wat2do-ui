@@ -314,6 +314,7 @@ Badge style:
 Common badge meanings:
 
 - `new`: primary blue.
+- `featured`: a dark star alone on gold (`icon` size), named by its label and tooltip.
 - `live`: error red with pulse.
 - `warning`: deadlines or urgency.
 - Category badges: category background/text pair.

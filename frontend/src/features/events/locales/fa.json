@@ -127,6 +127,7 @@
     },
     "new": "جدید",
     "updated": "به‌روز شد",
+    "featured": "ویژه",
     "goingCount": "{{count}} شرکت‌کننده",
     "goingCount_one": "{{count}} شرکت‌کننده",
     "goingCount_other": "{{count}} شرکت‌کننده",

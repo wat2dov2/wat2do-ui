@@ -128,6 +128,7 @@
     },
     "new": "NOUVEAU",
     "updated": "MIS À JOUR",
+    "featured": "En vedette",
     "goingCount": "{{count}} participants",
     "goingCount_one": "{{count}} participant",
     "goingCount_other": "{{count}} participants",

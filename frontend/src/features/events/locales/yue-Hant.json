@@ -126,6 +126,7 @@
     },
     "new": "最新",
     "updated": "已更新",
+    "featured": "精選",
     "goingCount": "{{count}} 人會去",
     "goingCount_other": "{{count}} 人會去",
     "andOthersCount": "以及 {{count}} 位其他人",

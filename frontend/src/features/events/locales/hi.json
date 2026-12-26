@@ -127,6 +127,7 @@
     },
     "new": "नया",
     "updated": "अपडेटेड",
+    "featured": "विशेष",
     "goingCount": "{{count}} जा रहे हैं",
     "goingCount_one": "{{count}} जा रहा है",
     "goingCount_other": "{{count}} जा रहे हैं",

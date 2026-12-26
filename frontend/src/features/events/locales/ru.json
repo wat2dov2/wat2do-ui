@@ -129,6 +129,7 @@
     },
     "new": "НОВОЕ",
     "updated": "ОБНОВЛЕНО",
+    "featured": "Избранное",
     "goingCount": "{{count}} участников",
     "goingCount_one": "{{count}} участник",
     "goingCount_other": "{{count}} участника",

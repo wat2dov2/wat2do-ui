@@ -467,7 +467,7 @@ test("map clusters fan real event posters with attendance borders and club avata
   expect(html).toContain('class="event-map-poster-stack" data-count="3"');
   expect(html.match(/class="event-map-poster" data-status="new"/g)).toHaveLength(2);
   expect(html.match(/class="event-map-poster" data-status="going"/g)).toHaveLength(2);
-  expect(html.match(/class="event-map-poster" data-featured="true"/g)).toHaveLength(2);
+  expect(html.match(/class="event-map-poster" data-status="featured" data-featured="true"/g)).toHaveLength(2);
   expect(html.match(/data-slot="avatar-stack"/g)).toHaveLength(3);
   for (let index = 0; index < 3; index++) expect(html).toContain(`poster-${index}.png`);
   expect(html).not.toContain('data-slot="select-trigger"');

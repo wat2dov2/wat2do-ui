@@ -20,6 +20,7 @@ const ICON_SIZE: Record<BadgeSize, number> = {
   xl: 18,
   display: 16,
   count: 10,
+  icon: 12,
 };
 
 interface ClubCategoryBadgeProps {

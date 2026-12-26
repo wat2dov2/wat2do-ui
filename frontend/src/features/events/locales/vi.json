@@ -126,6 +126,7 @@
     },
     "new": "MỚI",
     "updated": "ĐÃ CẬP NHẬT",
+    "featured": "Nổi bật",
     "goingCount": "{{count}} người sẽ đi",
     "goingCount_other": "{{count}} người sẽ đi",
     "andOthersCount": "và {{count}} người khác",
