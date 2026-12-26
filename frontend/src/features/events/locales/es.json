@@ -128,6 +128,7 @@
     },
     "new": "NUEVO",
     "updated": "ACTUALIZADO",
+    "featured": "Destacado",
     "goingCount": "{{count}} van",
     "goingCount_one": "{{count}} va",
     "goingCount_other": "{{count}} van",

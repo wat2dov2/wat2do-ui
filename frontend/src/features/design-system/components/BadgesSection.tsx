@@ -1,4 +1,4 @@
-import { LogIn } from "lucide-react";
+import { LogIn, Star } from "lucide-react";
 import { Section, Stack } from "@/shared/layout";
 import { Badge } from "@/shared/ui/badge";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
@@ -19,6 +19,7 @@ const BADGE_VARIANTS = [
   "soon",
   "new",
   "going",
+  "featured",
   "starts",
 ] as const;
 
@@ -60,6 +61,9 @@ export function BadgesSection() {
             <Badge size="md">Medium</Badge>
             <Badge size="lg">Large</Badge>
             <Badge size="stacked">Stacked</Badge>
+            <Badge variant="featured" size="icon" role="img" aria-label="Featured">
+              <Star aria-hidden className="fill-current" />
+            </Badge>
           </Stack>
         </ShowcaseBlock>
 

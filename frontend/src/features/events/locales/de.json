@@ -127,6 +127,7 @@
     },
     "new": "NEU",
     "updated": "AKTUALISIERT",
+    "featured": "Empfohlen",
     "goingCount": "{{count}} sind dabei",
     "goingCount_one": "{{count}} ist dabei",
     "goingCount_other": "{{count}} sind dabei",

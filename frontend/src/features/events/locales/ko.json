@@ -126,6 +126,7 @@
     },
     "new": "신규",
     "updated": "업데이트됨",
+    "featured": "추천",
     "goingCount": "{{count}}명 참석",
     "goingCount_other": "{{count}}명 참석",
     "andOthersCount": "외 {{count}}명",

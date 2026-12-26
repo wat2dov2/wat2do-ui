@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BadgeMask } from "@/shared/ui/badge-mask";
 import { EventImageCutout, useEventImageCutouts } from "@/shared/ui/event-image-cutout";
-import { Calendar } from "lucide-react";
+import { Calendar, Star } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
+import { TapTooltip } from "@/shared/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -33,8 +34,9 @@ interface EventCardImageProps {
    */
   variant: "card" | "detail";
   /**
-   * Renders the club badge inert. The submit form's live preview shows
-   * the badge but must not let its menu filter the feed and leave the form.
+   * Renders the club badge and the featured star inert. The submit form's live
+   * preview shows the club badge but must not let its menu filter the feed and
+   * leave the form.
    */
   interactive?: boolean;
   /** Runs after the club badge applies its feed filter. */
@@ -43,9 +45,26 @@ interface EventCardImageProps {
   priority?: boolean;
 }
 
+/** The featured badge is a gold star with no word (Tony, 2026-12-26), so a hover, focus or tap says what it means. */
+function FeaturedBadge({ interactive }: { interactive: boolean }) {
+  const { t } = useTranslation();
+  const label = t("events.featured");
+  const star = <Star aria-hidden="true" className="fill-current" />;
+  if (!interactive) {
+    return <Badge variant="featured" size="icon" role="img" aria-label={label} data-settle="">{star}</Badge>;
+  }
+  return (
+    <TapTooltip content={label}>
+      <Badge asChild variant="featured" size="icon" data-settle="">
+        <button type="button" aria-label={label}>{star}</button>
+      </Badge>
+    </TapTooltip>
+  );
+}
+
 /**
- * Event poster with its corner badges: Notify me on (Subscribed) or new; live,
- * starts in (within 6 hours) or past; and club.
+ * Event poster with its corner badges: Notify me on (Subscribed), featured or
+ * new; live, starts in (within 6 hours) or past; and club.
  *
  * Every surface that shows an event's artwork shows the same badges in the same
  * corners, so the grid card, the details drawer, and the event page all render
@@ -142,14 +161,18 @@ export function EventCardImage({
 
         {status && (
           <BadgeMask variant="top-left" cutout containerRef={registerCorner("top-left")}>
-            <Badge
-              variant={status}
-              size="md"
-              data-settle=""
-              className={cn(justWentGoing && status === "going" && "animate-success-pulse")}
-            >
-              {t(`events.${status}`)}
-            </Badge>
+            {status === "featured" ? (
+              <FeaturedBadge interactive={interactive} />
+            ) : (
+              <Badge
+                variant={status}
+                size="md"
+                data-settle=""
+                className={cn(justWentGoing && status === "going" && "animate-success-pulse")}
+              >
+                {t(`events.${status}`)}
+              </Badge>
+            )}
           </BadgeMask>
         )}
 
