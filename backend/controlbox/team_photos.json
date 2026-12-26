@@ -1,0 +1,1329 @@
+{
+  "teams": [
+    {
+      "school": "berkeley",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/e66d88056af340b9bb58f7cbb384757a.jpg",
+        "https://media.wat2do.io/event-images/40306ed53ed64141a7e70c475ce4e088.jpg",
+        "https://media.wat2do.io/event-images/ef115303a21f44dfa11bb5bc9ab504ad.jpg",
+        "https://media.wat2do.io/event-images/cad1a047c2fa4608ba163e98fdf9c9b0.jpg",
+        "https://media.wat2do.io/event-images/b11d2b35958e4715a4620fd7a5ece90a.jpg",
+        "https://media.wat2do.io/event-images/15b01c85bc974c0d82d394f030994deb.jpg"
+      ]
+    },
+    {
+      "school": "berkeley",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/58e82a52297f474b8584f9730250f0a8.jpg",
+        "https://media.wat2do.io/event-images/adcc1e8ded65425f90b178522bc3daa8.jpg"
+      ]
+    },
+    {
+      "school": "berkeley",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/e9cc0559bf5240668f143ac806cc801a.jpg",
+        "https://media.wat2do.io/event-images/a0e49a0877bf4f1e90358eb10538cc40.jpg",
+        "https://media.wat2do.io/event-images/eb58838727e54c92bb7efc3fb667e19f.jpg",
+        "https://media.wat2do.io/event-images/6ab14613004042a5a52ed6cc3cda48ff.jpg",
+        "https://media.wat2do.io/event-images/0b0901f873f74f0c938c08096ff03286.jpg",
+        "https://media.wat2do.io/event-images/9ae9a16f8e97409492fdb15662473403.jpg"
+      ]
+    },
+    {
+      "school": "berkeley",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3e02167ac92d4972aef8b438deb9b44e.jpg",
+        "https://media.wat2do.io/event-images/57282c6c0e8b47a1bd965fb99f4cdca0.jpg"
+      ]
+    },
+    {
+      "school": "berkeley",
+      "sport": "Tennis",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/30b624a6174b4a03b4edea03cc15cc0c.jpg",
+        "https://media.wat2do.io/event-images/922852586ba44ed7b2706a5c89b360a9.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/a6e6bcaf33324bd2a38b38f95712d352.jpg",
+        "https://media.wat2do.io/event-images/54524b40e85e4169bf525799d0e1f343.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/e97de8c4cf5d4298a89bd0c181a2eb1e.jpg",
+        "https://media.wat2do.io/event-images/00a4d9ffc36e41e6b6953f08a2e19988.jpg",
+        "https://media.wat2do.io/event-images/633058df40c84b83a9860e5493c61c2e.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/448d77e4665f4847b5c6bacdd02d5f74.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4cc527b3838041d58a98a4e992d441c9.jpg",
+        "https://media.wat2do.io/event-images/ccca9d2a2e7042859539425cf91fa261.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/d6071972e96341a5b0e109ba4d17c32d.jpg"
+      ]
+    },
+    {
+      "school": "brocku",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/04deedba822b46158d83ff1586cb7ac3.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/89cc99f209af483fb2a2a00971539b00.jpg",
+        "https://media.wat2do.io/event-images/6cb8d73d9c4e4af8bf0025d6799091d7.jpg",
+        "https://media.wat2do.io/event-images/2939369f73974e9c80636f9f127bb81a.jpg",
+        "https://media.wat2do.io/event-images/c84b008cb6a94aa8b3ed29a697e6598c.jpg",
+        "https://media.wat2do.io/event-images/2067d8b5f49248938f742196c12bfbc5.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Squash",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/b059bb8960d74b5f93eb8c7b377be213.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/4a603c156fe649ea8fe2302d34f5ce61.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Wrestling",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/6a520a8b8f7a45348e9011340495b14d.jpg",
+        "https://media.wat2do.io/event-images/e8501ac510b14eabb5a55ba86965b3cf.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/84ab26e53e4041cfaf1abbb88427dd61.jpg",
+        "https://media.wat2do.io/event-images/4320175ef18e4537a8a53bf476b7ebb8.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Squash",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3db50bdeaeb74018a976ac5e23cc82b0.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4aacfcca180c44ed89f456089c30c6fa.jpg"
+      ]
+    },
+    {
+      "school": "columbia",
+      "sport": "Tennis",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/07d15e9af78f463bb81914245b1c2a07.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Wrestling",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/23912f7c41134b0aab75af57d1c43556.jpg",
+        "https://media.wat2do.io/event-images/c104615d196f47298369dd2f4e957cbf.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ca3ebf4a75b948f79fcfc0d758ad9b87.jpg",
+        "https://media.wat2do.io/event-images/add1035860d145a5b4dbe910d7d3562d.jpg",
+        "https://media.wat2do.io/event-images/4ebbd824fff649c891e38fc310f83d1c.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/6d9361a48c054dbf947fa075ccd5ee6d.jpg",
+        "https://media.wat2do.io/event-images/26261333662c449299539dc77b36230c.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/0f89e03d86644df7b81eaa173c5e5c50.jpg",
+        "https://media.wat2do.io/event-images/a7d5529cc98f4d50b759b50e0bba0a3b.jpg",
+        "https://media.wat2do.io/event-images/b0a1f5f4d67d40a9a5b35406873e6b3f.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Gymnastics",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/31f424ddc99043479ddfcc5383dcd56c.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/47fe1b688a7f4dbd8f8baec852363b82.jpg",
+        "https://media.wat2do.io/event-images/884af8b1fb9641979715d17059be77ca.jpg",
+        "https://media.wat2do.io/event-images/e0f4ad9882a2494eb4906fb1d5a051d5.jpg",
+        "https://media.wat2do.io/event-images/ec306963151b44cba5022e5a4de14a1e.jpg"
+      ]
+    },
+    {
+      "school": "cornell",
+      "sport": "Tennis",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4f3407f0f3d642a49c7648977e330a0d.jpg",
+        "https://media.wat2do.io/event-images/6b1111a483924c0f8c50f429e7da6af1.jpg",
+        "https://media.wat2do.io/event-images/f060252ae57c46289253748460f1beeb.jpg"
+      ]
+    },
+    {
+      "school": "fiu",
+      "sport": "Swimming & Diving",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/51930de04e294d69ba8417b1305abd6b.jpg"
+      ]
+    },
+    {
+      "school": "fiu",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/59bfcff416c34eb5a9b6c0c93f7b097d.jpg",
+        "https://media.wat2do.io/event-images/1711aa1116a1416fae5397607a7bb32e.jpg",
+        "https://media.wat2do.io/event-images/1c828d9d1b684370913b81992d2c361a.jpg"
+      ]
+    },
+    {
+      "school": "fiu",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/24747606779b4363a30b05bcb2ee3575.jpg",
+        "https://media.wat2do.io/event-images/a57e416009a04564b3b1c13bc2d33da0.jpg",
+        "https://media.wat2do.io/event-images/79b49f2d1b1c49a0bae520e07c534b09.jpg",
+        "https://media.wat2do.io/event-images/a561910893104ee480750eba18c546e6.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/675e4ac767ba4fcea4ead2065cb1bad2.jpg",
+        "https://media.wat2do.io/event-images/c872475562e0410396ed3f7cf6823c05.jpg",
+        "https://media.wat2do.io/event-images/0059c8852bfa492cbccbd8f494b13a2b.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/967a9bb76d6940448bafef401b0fab53.jpg",
+        "https://media.wat2do.io/event-images/06cf6276fd444ad19d0596889b497620.jpg",
+        "https://media.wat2do.io/event-images/eaed2f005aa24d6eae2eb244f3c80594.jpg",
+        "https://media.wat2do.io/event-images/5e61a3d325374de5bfc45a17b70f372f.jpg",
+        "https://media.wat2do.io/event-images/abfb56cff032461aa0db1b3ca004a1b7.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/4d09a9d33f5c4fa181553c6fa61c786a.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/5b9ef720e72f4e1aa33c349ccbb038e0.jpg",
+        "https://media.wat2do.io/event-images/ac225abda1b94617a29c5dde3f6eb665.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/5a17d4c9be6f4bfc815cf388cbc473a5.jpg"
+      ]
+    },
+    {
+      "school": "guelph",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3d59f1be5c6f438e9e39ec913b466d17.jpg",
+        "https://media.wat2do.io/event-images/32277c9815e946cb9547cd7314f370b4.jpg"
+      ]
+    },
+    {
+      "school": "kennesaw",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ef449d03c6fd4caf8b93b5281cc6cb8d.jpg",
+        "https://media.wat2do.io/event-images/e521fe9857a24715997dc8829fed5a59.jpg",
+        "https://media.wat2do.io/event-images/cf81da90f052483c81c835b596cf0a9b.jpg",
+        "https://media.wat2do.io/event-images/a4626b2e18494142a86fb33c76f9162d.jpg",
+        "https://media.wat2do.io/event-images/29ec3093a5b244548f481b71ecd5a025.jpg"
+      ]
+    },
+    {
+      "school": "kennesaw",
+      "sport": "Tennis",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/fdbcbcb1a7c54a578cfe434aefe43f16.jpg"
+      ]
+    },
+    {
+      "school": "kennesaw",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/7bc4716571c44124aad090d5e0217a2f.jpg",
+        "https://media.wat2do.io/event-images/3b16de82b8f440b69726cfb845fb497e.jpg"
+      ]
+    },
+    {
+      "school": "mcgill",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ce62edd090b04064bfcf5681dcb2113c.jpg",
+        "https://media.wat2do.io/event-images/25b158c0a4c242c8bc035763045f0d69.jpg"
+      ]
+    },
+    {
+      "school": "mcgill",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/8cc4b8a8a45e4961aeaade6ca3ddc086.jpg",
+        "https://media.wat2do.io/event-images/4de0cf6f82dd45b4a11ecde179222b9f.jpg"
+      ]
+    },
+    {
+      "school": "mcgill",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/9e3bae29a6ae4d74b040dff429e47cb1.jpg",
+        "https://media.wat2do.io/event-images/5e5babef9c0e49bbb60387c0aad5cadf.jpg"
+      ]
+    },
+    {
+      "school": "mcgill",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/f2ee272e90e64c8094909ab8a634891c.jpg",
+        "https://media.wat2do.io/event-images/4c996e81f2834dc4aed95897428905d1.jpg"
+      ]
+    },
+    {
+      "school": "mcgill",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/83867ecac2d844c29700e2d270fe8be7.jpg"
+      ]
+    },
+    {
+      "school": "mcmaster",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/993b672ef80b421189093fe17427c4e5.jpg"
+      ]
+    },
+    {
+      "school": "mcmaster",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/1e5ff3482cd44a3e99e9e97d38e2c55f.jpg",
+        "https://media.wat2do.io/event-images/05be666e7dc94f5fb0b9f7944e12bc92.jpg"
+      ]
+    },
+    {
+      "school": "mcmaster",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/9e09ecc171a74cb0a95080d8dec5f53b.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/c41fec5643324224b86566ff2a9c10de.jpg",
+        "https://media.wat2do.io/event-images/89363b8a9bdb4600a3455b265b8cefe9.jpg",
+        "https://media.wat2do.io/event-images/6de3e506b421457f9d029dd3af347b68.jpg",
+        "https://media.wat2do.io/event-images/7c64de910665428fbf78a2ae157ac87b.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Squash",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/dde09e04140748679dbabadf4685a681.jpg",
+        "https://media.wat2do.io/event-images/6fdc5d785aa24925b9a991f017933abb.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/1779ad54e1a84341a3e11aaddd62bf78.jpg",
+        "https://media.wat2do.io/event-images/54fd0fb4145c470283af512c988e509a.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/073da4402eb64b149cabc2462765a41e.jpg",
+        "https://media.wat2do.io/event-images/a289806963874e73bea4c2409e0ca7a5.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/93c96656c2d4426e9eb086d317619dbd.jpg",
+        "https://media.wat2do.io/event-images/19a3496c2fab489e9b03f0a835b351e9.jpg",
+        "https://media.wat2do.io/event-images/2ba44aa0deec4fbaa29bff34feb07479.jpg",
+        "https://media.wat2do.io/event-images/60e73e8f82534a01b11d4a8343761fd8.jpg",
+        "https://media.wat2do.io/event-images/f8344abb73ef4b4a8412161a6763e185.jpg"
+      ]
+    },
+    {
+      "school": "mit",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4cd416844f7a42faafa88b8012d81b3c.jpg",
+        "https://media.wat2do.io/event-images/4465adc49cea46d38081c455f3e0af2f.jpg"
+      ]
+    },
+    {
+      "school": "nyu",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/3de6d8c9ec994fa7a2b572f5dd20432e.jpg",
+        "https://media.wat2do.io/event-images/3df5fb28811644f4b131cd7b7e6e91c9.jpg",
+        "https://media.wat2do.io/event-images/a5f10d4b8e2b40e684d181abd965a8f6.jpg",
+        "https://media.wat2do.io/event-images/ed15844363084e7dbd336ab88248984c.jpg",
+        "https://media.wat2do.io/event-images/31a7b5daa3ff48dcb74b670884afe479.jpg",
+        "https://media.wat2do.io/event-images/b7760ae93f764512ae4e94ef0c75f74e.jpg"
+      ]
+    },
+    {
+      "school": "nyu",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/fbe74a123817492c8e182a66e257927f.jpg",
+        "https://media.wat2do.io/event-images/7dd8299f47f144bf8d0f973954c9e1dc.jpg"
+      ]
+    },
+    {
+      "school": "nyu",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/b5d740560c97434da8817973f931f64e.jpg"
+      ]
+    },
+    {
+      "school": "nyu",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3972a445d4054cf89c8417f9354624d0.jpg",
+        "https://media.wat2do.io/event-images/14847da2cf634288b56c2ed3300dc571.jpg",
+        "https://media.wat2do.io/event-images/233f4a55971240fbab983a33bbf6a419.jpg",
+        "https://media.wat2do.io/event-images/cddc2833a3e344b09edfa90ba0211502.jpg",
+        "https://media.wat2do.io/event-images/5383d1ee31474bcdafae3a805f7a3196.jpg",
+        "https://media.wat2do.io/event-images/76bc01ec22314c4d8c20026d9acaaf9c.jpg"
+      ]
+    },
+    {
+      "school": "nyu",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4b7d48e4b2ba42d4ae30617a914b349f.jpg",
+        "https://media.wat2do.io/event-images/5ae68b97bc3147fdbc7356ae6283863e.jpg"
+      ]
+    },
+    {
+      "school": "queensu",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/6fbaa3dbed8b419383cb45754da78f92.jpg"
+      ]
+    },
+    {
+      "school": "sfu",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/0858fe44fb274865a91d9a7552a30801.jpg"
+      ]
+    },
+    {
+      "school": "sfu",
+      "sport": "Wrestling",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/590b4b0edbd4410a9af3763b9a5b0f21.jpg"
+      ]
+    },
+    {
+      "school": "tmu",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/89be6d4ec8614331bde8f7c587415a03.jpg"
+      ]
+    },
+    {
+      "school": "tmu",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/2ec56b5e222940c3a33b6d9d585e3e3e.jpg"
+      ]
+    },
+    {
+      "school": "tmu",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/f54f41eaadbe43818f9c7495922a9dca.jpg"
+      ]
+    },
+    {
+      "school": "ualberta",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/3db9ccc13a1948e2bd0ce862297eae53.jpg",
+        "https://media.wat2do.io/event-images/3a652b7b134c4be4af3a43dd3e2816b3.jpg"
+      ]
+    },
+    {
+      "school": "ualberta",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/69460f1f581a40a690c08105fbb515c1.jpg",
+        "https://media.wat2do.io/event-images/58c1e8d0c82d483fa28bde0fa4df2268.jpg"
+      ]
+    },
+    {
+      "school": "ualberta",
+      "sport": "Wrestling",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ede7a7f7512e41e382d96f1cba5727a5.jpg"
+      ]
+    },
+    {
+      "school": "ualberta",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/c48c32a6cd2e4bf48243bac72894ef09.jpg"
+      ]
+    },
+    {
+      "school": "ualberta",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/770d3f703da14541a481894f43fb6d3c.jpg",
+        "https://media.wat2do.io/event-images/931cbdea08444c3e994759d06eb99f84.jpg",
+        "https://media.wat2do.io/event-images/dc9e8144b2a44ba4829528426b0df6bc.jpg",
+        "https://media.wat2do.io/event-images/4f9ebcf946904f73926ace4f72e2547a.jpg",
+        "https://media.wat2do.io/event-images/eceefc846b794f0aa3a4684c3f443435.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/90731e19b73c40a2969af809d7cdfac8.jpg",
+        "https://media.wat2do.io/event-images/1101bd9e39874019ba8af40d842495ae.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/c91e5219b9a84f639c4df3a4c34c1027.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Rugby",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/e9a15bbb80c74dc4a6338fe288e0a2ea.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/14102b250da34775a2eaaa9abab548fc.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/34f66396285e47ff9d99f83455f9fa4d.jpg",
+        "https://media.wat2do.io/event-images/0735af7637534d549fbcf7b0407494dd.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/e8b02b512d62446d88ceace3003f157b.jpg"
+      ]
+    },
+    {
+      "school": "ubc",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/a4c7170acd9a49528c8273475de4629c.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Track & Field",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/68d157ae0dbc444a914f581e584ab164.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/3c64dd5b2d7749489c932240a68f44fe.jpg",
+        "https://media.wat2do.io/event-images/3d5a546b09114bea83992eb3a6caa02b.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/502a9d6ddee440d2be55d8b3d81d1296.jpg",
+        "https://media.wat2do.io/event-images/7d8e4de9b69a425592607dc790c8b5af.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/eceda4b048404554a1a144a001719917.jpg",
+        "https://media.wat2do.io/event-images/5490a245d71e4542b995d9f8453c1bfe.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/ee2c95d262144c85bd327f11a4a1c848.jpg",
+        "https://media.wat2do.io/event-images/2183cad1d3fb44eaa933eade0ff125d3.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/6714c67f63b4489ea42894706dc30406.jpg",
+        "https://media.wat2do.io/event-images/fc388d45cec64484bcae3f3d2488e598.jpg"
+      ]
+    },
+    {
+      "school": "ucalgary",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/9c02e69c8e6547909650b44c62e608cd.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ab55af0f42f44115b62e9150622c9d85.jpg",
+        "https://media.wat2do.io/event-images/bd216210ebcf4a7aaf00a0c97de6f432.jpg",
+        "https://media.wat2do.io/event-images/d9f2cd2926474f119c16509de6b70c3c.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/e79d230850cc4742bb613d2b7e82d596.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/9360b4ba4f584dc094c722691ef48b2a.jpg",
+        "https://media.wat2do.io/event-images/70979e800993454490bb4ad384b76c4a.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/9e009c98493d4e46b3c227be7d3b9209.jpg",
+        "https://media.wat2do.io/event-images/8477d5030903486fb65ac40d8919def7.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/ae4a98aaa636470686313e958c64350d.jpg",
+        "https://media.wat2do.io/event-images/a7e8bf6aedac4faf8c76d4dad02bf3f9.jpg"
+      ]
+    },
+    {
+      "school": "umanitoba",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/6f44e830b8d54c22999c45f64a5a9e79.jpg",
+        "https://media.wat2do.io/event-images/d968b648639e47f3a90d2ac25b77d5ec.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Hockey",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/0453fddfcc96455da13535edb3b20f95.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Wrestling",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/0a61745af62e42ae88d498eb1802c793.jpg",
+        "https://media.wat2do.io/event-images/f763fe28a941407a860c0402fba1acaa.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/afe34e151f52465c84a9cb568d65c6dd.jpg",
+        "https://media.wat2do.io/event-images/bcbe7c7e38854e12a914cfdd6b6b0ee3.jpg",
+        "https://media.wat2do.io/event-images/fc137389cf0d42a78f515f72f4213415.jpg",
+        "https://media.wat2do.io/event-images/f06186c3777544fb91e2a4ff62144589.jpg",
+        "https://media.wat2do.io/event-images/61f8f71bb7f44df1be89ce4d452f6a4a.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Gymnastics",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ec6391b65412433cab6db6ffdff7b512.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Lacrosse",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/220ca48682ce4ef3831e8c98ebf95950.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/c9471991c7334864905f81cd03060b0f.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Tennis",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/c7ff4c2d597b47c18c696ffbc6ed792d.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Track & Field",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/163afa2f248149f19f7cc78b078a11a4.jpg",
+        "https://media.wat2do.io/event-images/add0d0e3511247e29c2e7c350922c4ab.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/0185b9143bb24951bfc9bb8780695fdb.jpg",
+        "https://media.wat2do.io/event-images/90fd6204d9954d10b85c5ea1d3ca6175.jpg",
+        "https://media.wat2do.io/event-images/c64ee8dcdcd64c57baa8f09827722257.jpg",
+        "https://media.wat2do.io/event-images/c1cc90087da94c618c0b26c99111f6a5.jpg",
+        "https://media.wat2do.io/event-images/722d9f5e6d5642549caa66e522e5c74f.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/c339ddf924944e9cb9df5eae164bcd0a.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Tennis",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3742ca9682934ea9994c9af830518911.jpg",
+        "https://media.wat2do.io/event-images/257d2d933d71490ba9d6bdbb13330373.jpg",
+        "https://media.wat2do.io/event-images/2a329aab58ef435789f74bdd4d23951f.jpg"
+      ]
+    },
+    {
+      "school": "umich",
+      "sport": "Track & Field",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4afc0928bbe04532afdd638cbda97f3f.jpg",
+        "https://media.wat2do.io/event-images/62c6964a737845218e8cd422aeadcb4c.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/2494bca9c7184ce7a6e957b36f47cb88.jpg",
+        "https://media.wat2do.io/event-images/8b9f72c9472d4631898b852f40009c53.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Squash",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/5ca10afd749947d1b204a832bf20fd0a.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Swimming & Diving",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/e09e051a86ea4dbe803aa99a69340d0c.jpg",
+        "https://media.wat2do.io/event-images/69ad46d3cfd84538bd7bf818e83096e3.jpg",
+        "https://media.wat2do.io/event-images/0c8f9f22e5c349f4b54a75c8d1e255ff.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Tennis",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/0291f11a077e4895baf41fa00e4e973b.jpg",
+        "https://media.wat2do.io/event-images/fc231dec32f0468bbed6f753eb3a613f.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/62aaf9cdffff411e9a83b16d54a047d4.jpg",
+        "https://media.wat2do.io/event-images/e03dc46d359b45f688de13bf9b532807.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Squash",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/f0bf06a5dc5b430c919419976b0bf305.jpg"
+      ]
+    },
+    {
+      "school": "upenn",
+      "sport": "Swimming & Diving",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/57e04a7a613648be900a3a0eb214bc56.jpg",
+        "https://media.wat2do.io/event-images/9b394a9b34254c7ba145434434901aec.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/142bd7d852914811a1421e4539269a7e.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/298de39a0e274a82b553e349450bff28.jpg",
+        "https://media.wat2do.io/event-images/afcee284169c4096971ff635573a28d5.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/5a2aa42d41c04973b4e61277fe783b04.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/00a70b8a641046abaaab299d06de0b29.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/ddef6e9970ee4cde801dc0720d05f18e.jpg"
+      ]
+    },
+    {
+      "school": "usask",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/0bf4f24b9ed74f94880136ff4f8e1e30.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Swimming",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/809e9ee88bd14548b4ee74ecfee37144.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Track & Field",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/2d435a831bb94ff79cf76ad772b11128.jpg",
+        "https://media.wat2do.io/event-images/a37233fd025240c98b3c2bd84145f238.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/811e5c3b11314606ab507049f86574c7.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/93734fc65c854bd68a43ee7ee80dc470.jpg",
+        "https://media.wat2do.io/event-images/628947bbb77341c5b0f872887750b18a.jpg",
+        "https://media.wat2do.io/event-images/7840589e223f454999688c49c1ceaf57.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/210eeaaaad91498f9c02d828dce15b41.jpg",
+        "https://media.wat2do.io/event-images/d2619c72c0ab4003b86e5cc89d79efc8.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/3c67fddea33b4774a3a7f8f4be478df9.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/8a8e3379ac544a748b4563273f2e5e5d.jpg",
+        "https://media.wat2do.io/event-images/196c208f8a1a474c9cc7a105f21bd92d.jpg",
+        "https://media.wat2do.io/event-images/06d2a9c61a6e4eff9cf3b8e5b2b3d76e.jpg"
+      ]
+    },
+    {
+      "school": "utsg",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/085986643d7b42498ce4b2f99ddde99c.jpg",
+        "https://media.wat2do.io/event-images/78a607d4b4084b9a80129b93509f2a0d.jpg"
+      ]
+    },
+    {
+      "school": "uwaterloo",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/85e9584668214d4c901c6121396888be.jpg",
+        "https://media.wat2do.io/event-images/81fe80c0e5114888a30f5194cc50353c.jpg"
+      ]
+    },
+    {
+      "school": "uwaterloo",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/ea981e86d61e4cda8fd9591ac49a531d.jpg",
+        "https://media.wat2do.io/event-images/739d40f0c08d4e84ada4d75238f71457.jpg"
+      ]
+    },
+    {
+      "school": "uwaterloo",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/8d020a030fba45d885f37ad0e6ba7ba0.jpg"
+      ]
+    },
+    {
+      "school": "uwaterloo",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/7ac52bfb28f742dc90e01b7319e65ae8.jpg",
+        "https://media.wat2do.io/event-images/c5a0265555ee4ca69829d901ecaaf9ee.jpg"
+      ]
+    },
+    {
+      "school": "uwaterloo",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/854cddba5bd0467f8adb4ff93d87761e.jpg",
+        "https://media.wat2do.io/event-images/aed52ebd7ae4455daa01d104017fe1be.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/fa3e731f84fd4a98b89b9d9eef7466ed.jpg",
+        "https://media.wat2do.io/event-images/a487315c79bc4fa29fdc0658a6532461.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/d1f037eb9b5147fea035f26febc74631.jpg",
+        "https://media.wat2do.io/event-images/32b31f52d88e451aad2da58f2417da7c.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/36c9e22a26c8405bacf2d193825fb9b7.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/0955d7445a0e4e11926a0b5a9b60aea8.jpg",
+        "https://media.wat2do.io/event-images/863d5858f0cf48619a5b0df5b299e61d.jpg",
+        "https://media.wat2do.io/event-images/4678d6c7e5734097ad4339dc7bd619c6.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/29bcabd8b1c64c1782d27ce3d78515be.jpg",
+        "https://media.wat2do.io/event-images/2b5b3ba5eb2a4d38acea91eb18464175.jpg"
+      ]
+    },
+    {
+      "school": "uwindsor",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/4c00538a79cb4532a336a1dd0519cf0b.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/4a4959709ba142da8fd4daac584a9114.jpg",
+        "https://media.wat2do.io/event-images/fae39a049e654842946366fe5867f9a5.jpg",
+        "https://media.wat2do.io/event-images/6485c4e8206d4c2e8afc276ddb22108f.jpg",
+        "https://media.wat2do.io/event-images/544db66aa59a48f5a58c5ad6d0ae06a2.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/fba01024781742a0979a819f083647f3.jpg",
+        "https://media.wat2do.io/event-images/1ae3ba45dba849bf88c4c717136de3e0.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Volleyball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/245aea2683424e7aaa6b7368d143b324.jpg",
+        "https://media.wat2do.io/event-images/c57c2b192856426c90421acb7347f19f.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/e969d0c104a5436b9000514c63685cc1.jpg",
+        "https://media.wat2do.io/event-images/e32f40d8425b478b970dcd7d19ea7149.jpg",
+        "https://media.wat2do.io/event-images/dce3feefa3314158a3be0451044a7eab.jpg",
+        "https://media.wat2do.io/event-images/0335cc3df1d04cd38bf4aaac3558dea3.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/785af2361dd8412792e24e2512653107.jpg",
+        "https://media.wat2do.io/event-images/db82821835e74c259b659b23d7d41b8f.jpg"
+      ]
+    },
+    {
+      "school": "uwo",
+      "sport": "Volleyball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/d1192e51071545319f388c8cae30daf2.jpg",
+        "https://media.wat2do.io/event-images/7653192fbb4a496b865085f3c5c0c5cc.jpg"
+      ]
+    },
+    {
+      "school": "wlu",
+      "sport": "Ringette",
+      "players": "any",
+      "photos": [
+        "https://media.wat2do.io/event-images/5759076c30fb4b8387d8e604f42d7665.jpg"
+      ]
+    },
+    {
+      "school": "wlu",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/c57082f5b7b040dd97c2f01049b6a392.jpg",
+        "https://media.wat2do.io/event-images/97641e2f779947b893452216b2fba2b8.jpg",
+        "https://media.wat2do.io/event-images/c4fae7c5e80a408bb48e9793b05b68f2.jpg"
+      ]
+    },
+    {
+      "school": "wlu",
+      "sport": "Hockey",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/641af11bbf4f47ebb38ae9ebd8086a23.jpg"
+      ]
+    },
+    {
+      "school": "wlu",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/8596aa70c0ca460d87b9734d66f06f33.jpg",
+        "https://media.wat2do.io/event-images/77c4d2ebb94d42da8ccd82f2be1c3dba.jpg"
+      ]
+    },
+    {
+      "school": "wlu",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/c84d02a16951414eb6393cec91361325.jpg"
+      ]
+    },
+    {
+      "school": "yorku",
+      "sport": "Basketball",
+      "players": "men",
+      "photos": [
+        "https://media.wat2do.io/event-images/b84618d87e374bd99ad9c33849474f3a.jpg",
+        "https://media.wat2do.io/event-images/012b2c3e16034488a860e28616f0ca88.jpg",
+        "https://media.wat2do.io/event-images/190c207f39014dc3a588fe13952f9e8c.jpg",
+        "https://media.wat2do.io/event-images/b868c30468c94f9b81426f194bbb6fd9.jpg"
+      ]
+    },
+    {
+      "school": "yorku",
+      "sport": "Basketball",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/c1203a12575a4fbb8142ecfe9b3389c3.jpg",
+        "https://media.wat2do.io/event-images/13a7546245fc42cc965c835aa98f5f51.jpg",
+        "https://media.wat2do.io/event-images/087fa97381f8445fbe36f5a1c5430fa0.jpg",
+        "https://media.wat2do.io/event-images/7d663bf19d054bdfadc40bf53bb635ce.jpg"
+      ]
+    },
+    {
+      "school": "yorku",
+      "sport": "Hockey",
+      "players": "women",
+      "photos": [
+        "https://media.wat2do.io/event-images/309955ce0edf4af38c62fac17080599e.jpg",
+        "https://media.wat2do.io/event-images/eb54e8a2ce84478584b706dd453c7525.jpg",
+        "https://media.wat2do.io/event-images/a6821b7e93ff45288cdf595a89d0d040.jpg",
+        "https://media.wat2do.io/event-images/8dc87b7f3c8040df8f3cfa3a3fa60cd3.jpg"
+      ]
+    }
+  ]
+}

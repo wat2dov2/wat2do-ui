@@ -816,6 +816,34 @@ pub struct Partner {
     pub schools: Vec<String>,
 }
 
+/// `controlbox/team_photos.json`: the photos varsity games without a picture show.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TeamPhotosLibrary {
+    pub teams: Vec<TeamPhotos>,
+}
+
+/// One varsity team's photos, in our own storage.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TeamPhotos {
+    /// The school's slug.
+    pub school: String,
+    /// As the school's schedule names it, without whose team it is: "Track & Field".
+    pub sport: String,
+    pub players: Players,
+    pub photos: Vec<String>,
+}
+
+/// Whose team it is; `Any` when the schedule does not say.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Players {
+    Men,
+    Women,
+    Any,
+}
+
 /// `controlbox/positions.json`, every field.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1072,6 +1100,12 @@ pub static PARTNERS: LazyLock<Partners> = LazyLock::new(|| {
     parse(
         "partners",
         include_str!("../../backend/controlbox/partners.json"),
+    )
+});
+pub static TEAM_PHOTOS: LazyLock<TeamPhotosLibrary> = LazyLock::new(|| {
+    parse(
+        "team_photos",
+        include_str!("../../backend/controlbox/team_photos.json"),
     )
 });
 pub static POSITIONS: LazyLock<Positions> = LazyLock::new(|| {
@@ -1383,6 +1417,7 @@ mod tests {
                 .iter()
                 .all(|partner| !partner.schools.is_empty())
         );
+        assert!(TEAM_PHOTOS.teams.iter().all(|team| !team.photos.is_empty()));
         assert!(OUTREACH.club_url_template.contains("{club_id}"));
         assert!(OUTREACH.payout_terms_url_template.contains("{school}"));
         assert!(!NOTIFICATION_DEFAULTS.enabled("unknown_type"));

@@ -12,7 +12,9 @@ use tokio::time::Instant;
 use uuid::Uuid;
 
 use super::agent::{ingest, link_registered_hosts, removed_from_school};
-use super::campus::{CampusEvent, Host, Outcome, drop_doubles, list, organizations, seen};
+use super::campus::{
+    CampusEvent, Host, Outcome, drop_doubles, give_picture, list, organizations, seen, unpictured,
+};
 use super::club_directories::queue;
 use super::directories::{Reads, Source, list_sources, mark_read};
 use super::fetch::GridPost;
@@ -20,8 +22,10 @@ use super::items::Item;
 use super::labels::{Labels, Pick, read_events, save};
 use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sightings};
 use super::presort::{Batches, Verdict, settle};
+use super::team_photos::give;
 use super::title_svgs::{Checked, featured_to_draw};
 use crate::api::test_database::database;
+use crate::controlbox::{Players, TeamPhotos};
 use crate::schools;
 use crate::time_zones::Tz;
 
@@ -1449,7 +1453,7 @@ async fn a_campus_event_is_a_preview_until_its_school_opens() {
     let mut fair = campus_event(&url, "Winter Fair", office, starts);
     let listed = |event: CampusEvent| {
         let (db, school, source) = (db.clone(), school.clone(), source.clone());
-        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+        async move { list(&db, &school, &source, &event, &[]).await.unwrap() }
     };
     assert_eq!(listed(fair.clone()).await, Outcome::Listed);
     assert_eq!(listed(fair.clone()).await, Outcome::Unchanged);
@@ -1553,7 +1557,7 @@ async fn the_nights_of_a_show_are_dates_of_one_event_and_none_is_lost() {
     };
     let listed = |event: CampusEvent| {
         let (db, school, source) = (db.clone(), school.clone(), source.clone());
-        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+        async move { list(&db, &school, &source, &event, &[]).await.unwrap() }
     };
     let show = |title: &str, dates: &[(DateTime<Utc>, &str)]| {
         (
@@ -1680,7 +1684,7 @@ async fn a_unions_event_is_everyones_to_see_at_a_closed_school() {
     let page = |name: &str| format!("https://campus.example.edu/{slug}/{name}");
     let listed = |event: CampusEvent| {
         let (db, school, source) = (db.clone(), school.clone(), source.clone());
-        async move { list(&db, &school, &source, &event, None).await.unwrap() }
+        async move { list(&db, &school, &source, &event, &[]).await.unwrap() }
     };
     let public = || {
         let db = db.clone();
@@ -1818,4 +1822,225 @@ async fn the_source_read_longest_ago_comes_first() {
     mark_read(&db, ids[0]).await.unwrap();
     mark_read(&db, ids[1]).await.unwrap();
     assert_eq!(order().await, [ids[2], ids[0], ids[1]]);
+}
+
+#[tokio::test]
+async fn a_source_fills_only_its_institutions_events_that_have_no_picture() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Student Life Office").await;
+    let host = |name: &'static str, kind: &'static str| {
+        let db = db.clone();
+        async move {
+            sqlx::query_scalar::<_, i32>(
+                "INSERT INTO public.clubs (club_name, school_id, organizer_kind, status) \
+                 VALUES ($1, $2, $3, 'approved') RETURNING id",
+            )
+            .bind(name)
+            .bind(school_id)
+            .bind(kind)
+            .fetch_one(&db)
+            .await
+            .unwrap()
+        }
+    };
+    let union = host("Student Union", "student_gov").await;
+    let club = host("Chess Club", "student_club").await;
+    let source: i64 = sqlx::query_scalar(
+        "INSERT INTO public.directory_sources (school_id, name, url, default_club) \
+         VALUES ($1, 'Calendar', $2, 'Student Union') RETURNING id",
+    )
+    .bind(school_id)
+    .bind(format!("https://campus.example.edu/{slug}"))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let page = |name: &str| format!("https://campus.example.edu/{slug}/{name}");
+    let remember = |url: String| {
+        let db = db.clone();
+        async move {
+            sqlx::query(
+                "INSERT INTO public.ingestion_items \
+                     (source_url, school_id, source, directory_source_id, status) \
+                 VALUES ($1, $2, 'directory', $3, 'done')",
+            )
+            .bind(url)
+            .bind(school_id)
+            .bind(source)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+    };
+
+    // The campus's own, written by the calendar reader.
+    let starts = Utc.with_ymd_and_hms(2099, 2, 1, 17, 0, 0).unwrap();
+    let own = [
+        ("fair", "Winter Fair"),
+        ("chess", "Chess Night"),
+        ("poetry", "Poetry Reading"),
+    ];
+    for (index, (name, title)) in own.into_iter().enumerate() {
+        let starts = starts + TimeDelta::days(index as i64 * 7);
+        let event = CampusEvent {
+            dates: vec![(starts, None)],
+            ..campus_event(&page(name), title, office, starts)
+        };
+        let outcome = list(&db, &school, &Source::default(), &event, &[]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Listed);
+        remember(page(name)).await;
+    }
+    for (statement, name) in [
+        (
+            "source_image_url = 'https://media.example.edu/own.jpg'",
+            "chess",
+        ),
+        ("sports_game = true", "poetry"),
+    ] {
+        sqlx::query(&format!(
+            "UPDATE public.all_events SET {statement} WHERE source_url = $1"
+        ))
+        .bind(page(name))
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    // The queue's: the date carries no page, the event does.
+    for (name, host, cohosts) in [
+        ("gala", union, vec![]),
+        ("open", club, vec![]),
+        ("mixer", union, vec![club]),
+    ] {
+        let id: i32 = sqlx::query_scalar(
+            "INSERT INTO public.events \
+                 (title, location, club, school_id, club_id, cohost_club_ids, source_url) \
+             VALUES ($1, 'Great Hall', 'Host', $2, $3, $4, $5) RETURNING id",
+        )
+        .bind(name)
+        .bind(school_id)
+        .bind(host)
+        .bind(cohosts)
+        .bind(page(name))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        sqlx::query("INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, $2)")
+            .bind(id)
+            .bind(starts)
+            .execute(&db)
+            .await
+            .unwrap();
+        remember(page(name)).await;
+    }
+
+    let after = Utc::now() + TimeDelta::minutes(1);
+    let waiting = unpictured(&db, school_id, source, after).await.unwrap();
+    let mut pages: Vec<&str> = waiting.iter().map(|event| event.url.as_str()).collect();
+    pages.sort_unstable();
+    assert_eq!(pages, [page("fair"), page("gala")]);
+    // What this run listed waits for the next one.
+    let before = after - TimeDelta::hours(1);
+    assert!(
+        unpictured(&db, school_id, source, before)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+
+    // A picture is written once and never replaced.
+    let new = "https://media.example.edu/new.jpg";
+    assert!(give_picture(&db, waiting[0].id, new).await.unwrap());
+    assert!(
+        !give_picture(&db, waiting[0].id, "https://media.example.edu/other.jpg")
+            .await
+            .unwrap()
+    );
+    let stored: String =
+        sqlx::query_scalar("SELECT source_image_url FROM public.all_events WHERE id = $1")
+            .bind(waiting[0].id)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(stored, new);
+}
+
+#[tokio::test]
+async fn games_without_a_picture_get_their_own_teams_photos() {
+    let Some(db) = database() else { return };
+    let (school_id, slug) = school(&db).await;
+    let school = schools::by_slug(&db, &slug).await.unwrap().unwrap();
+    let office = office(&db, school_id, "Gryphon Athletics").await;
+    let starts = Utc.with_ymd_and_hms(2099, 2, 1, 17, 0, 0).unwrap();
+    let games: Vec<CampusEvent> = [
+        "Women's Hockey vs York Lions",
+        "Men's Hockey vs York Lions",
+        "Women's Hockey vs Brock Badgers",
+        "Women's Hockey vs Western Mustangs",
+        "Women's Hockey vs Queen's Gaels",
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(index, title)| {
+        let starts = starts + TimeDelta::days(index as i64 * 7);
+        CampusEvent {
+            dates: vec![(starts, None)],
+            ..campus_event(
+                &format!("https://gryphons.example.ca/{slug}/{index}"),
+                title,
+                office,
+                starts,
+            )
+        }
+    })
+    .collect();
+    for game in &games {
+        let outcome = list(&db, &school, &Source::default(), game, &[]).await;
+        assert_eq!(outcome.unwrap(), Outcome::Listed);
+    }
+    let own = "https://media.example.edu/own.jpg";
+    sqlx::query("UPDATE public.all_events SET source_image_url = $2 WHERE source_url = $1")
+        .bind(&games[2].url)
+        .bind(own)
+        .execute(&db)
+        .await
+        .unwrap();
+
+    let photo = |name: &str| format!("https://media.example.edu/{name}.jpg");
+    let team = |school: &str, players: Players, photos: &[&str]| TeamPhotos {
+        school: school.to_owned(),
+        sport: "Hockey".to_owned(),
+        players,
+        photos: photos.iter().map(|name| photo(name)).collect(),
+    };
+    let teams = [
+        team("another-school", Players::Men, &["theirs"]),
+        team(&slug, Players::Women, &["first", "second"]),
+    ];
+    let shown = || async {
+        let mut pictures = Vec::new();
+        for game in &games {
+            let picture: Option<String> = sqlx::query_scalar(
+                "SELECT source_image_url::text FROM public.all_events WHERE source_url = $1",
+            )
+            .bind(&game.url)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+            pictures.push(picture);
+        }
+        pictures
+    };
+    assert_eq!(give(&db, &school, &games, &teams).await.unwrap(), 3);
+    let expected = [
+        Some(photo("first")),
+        None,
+        Some(own.to_owned()),
+        Some(photo("second")),
+        Some(photo("first")),
+    ];
+    assert_eq!(shown().await, expected);
+    // The next read of the schedule changes nothing.
+    assert_eq!(give(&db, &school, &games, &teams).await.unwrap(), 0);
+    assert_eq!(shown().await, expected);
 }

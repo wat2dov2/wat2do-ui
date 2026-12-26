@@ -1345,6 +1345,49 @@ def test_partners_reject_unusable_settings(tmp_path: Path, patch: dict) -> None:
         load_controlbox(path)
 
 
+def _team_photos(**changes) -> dict:
+    photo = f"https://media.wat2do.io/event-images/{0:032x}.jpg"
+    team = {"school": "guelph", "sport": "Hockey", "players": "women", "photos": [photo]}
+    return {**team, **changes}
+
+
+def _with_teams(tmp_path: Path, *teams: dict) -> Path:
+    return _write_control(
+        tmp_path, "team_photos", lambda payload: payload.update(teams=list(teams))
+    )
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"school": "Guelph"},
+        {"sport": ""},
+        {"players": "mixed"},
+        {"photos": []},
+        # Only copies in our own storage: an athletics site's address may change or refuse.
+        {"photos": ["https://images.sidearmdev.com/fit?url=photo.jpg"]},
+        {"photos": ["https://media.wat2do.io/organization-logos/logo.jpg"]},
+    ],
+)
+def test_team_photos_reject_unusable_teams(tmp_path: Path, patch: dict) -> None:
+    with pytest.raises(ValidationError):
+        load_controlbox(_with_teams(tmp_path, _team_photos(**patch)))
+
+
+def test_a_team_is_listed_once_and_a_photo_shows_one_team(tmp_path: Path) -> None:
+    (photo,) = _team_photos()["photos"]
+    other = photo.replace("0.jpg", "1.jpg")
+    men = _team_photos(players="men", photos=[other])
+    assert (
+        len(load_controlbox(_with_teams(tmp_path / "a", _team_photos(), men)).team_photos.teams)
+        == 2
+    )
+    with pytest.raises(ValidationError, match="listed once"):
+        load_controlbox(_with_teams(tmp_path / "b", _team_photos(), _team_photos(photos=[other])))
+    with pytest.raises(ValidationError, match="one team"):
+        load_controlbox(_with_teams(tmp_path / "c", _team_photos(), _team_photos(players="men")))
+
+
 def test_a_partner_is_listed_once(tmp_path: Path) -> None:
     path = _write_control(
         tmp_path,

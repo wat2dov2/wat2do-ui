@@ -25,6 +25,7 @@ mod robots;
 pub mod schedule;
 mod stated_year;
 pub mod stop;
+mod team_photos;
 mod title_svg_rendering;
 pub mod title_svgs;
 mod varsity;

@@ -27,12 +27,13 @@ use sqlx::PgPool;
 use super::campus::{self, CampusEvent, Host, Organization};
 use super::club_directories;
 use super::engage;
-use super::page_image::{download, event_page, extract_poster};
+use super::page_image::{ListingEntry, download, event_page, extract_poster, listing_entries};
 use super::robots::Robots;
 use super::state_directory;
 use super::stated_year::is_another_year;
+use super::team_photos;
 use crate::claude::{self, Agent, Limited, claude_environment, remove_leftovers};
-use crate::controlbox::INGESTION;
+use crate::controlbox::{INGESTION, TEAM_PHOTOS};
 use crate::prompts;
 use crate::pyjson::dumps;
 use crate::revalidation::revalidate_schools;
@@ -237,11 +238,39 @@ async fn scrape_source(pool: &PgPool, source: &Source) -> Result<Counts> {
     let mut prepared = prepare(pool, source, now).await?;
     let reported = one_per_address(read_listing(&prepared).await?);
     let mut counts = save(pool, source, &mut prepared, &reported).await?;
+    fill_pictures(pool, source, &mut prepared, now, &mut counts).await?;
     add(&mut counts, prepared.skipped.clone());
     Ok(counts)
 }
 
-/// List a schedule's home games, with no agent.
+/// Give the institutional events this source listed in earlier runs, and that
+/// still have no picture, the one their page or its listing now offers.
+async fn fill_pictures(
+    pool: &PgPool,
+    source: &Source,
+    prepared: &mut Prepared,
+    run_started: DateTime<Utc>,
+    counts: &mut Counts,
+) -> Result<()> {
+    let entries = prepared.entries(source);
+    let filled = campus::fill_pictures(
+        pool,
+        prepared.school.id,
+        source.id,
+        run_started,
+        &entries,
+        &mut prepared.robots,
+    )
+    .await?;
+    if filled > 0 {
+        revalidate_schools(std::slice::from_ref(&prepared.school.slug), &["events"]).await;
+        counts.insert("pictures_filled".to_owned(), filled);
+    }
+    Ok(())
+}
+
+/// List a schedule's home games, with no agent, and give those without a picture
+/// one of their team's photos.
 async fn scrape_schedule(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> Result<Counts> {
     let (school, _, horizon) = school_window(pool, source, now).await?;
     let (games, mut counts) = campus::home_games(pool, &school, source, now, horizon).await?;
@@ -249,6 +278,11 @@ async fn scrape_schedule(pool: &PgPool, source: &Source, now: DateTime<Utc>) -> 
         &mut counts,
         list_campus_events(pool, &school, source, &games, &HashMap::new()).await?,
     );
+    let given = team_photos::give(pool, &school, &games, &TEAM_PHOTOS.teams).await?;
+    if given > 0 {
+        revalidate_schools(std::slice::from_ref(&school.slug), &["events"]).await;
+        counts.insert("team_photos_given".to_owned(), given);
+    }
     Ok(counts)
 }
 
@@ -259,13 +293,13 @@ async fn list_campus_events(
     school: &School,
     source: &Source,
     events: &[CampusEvent],
-    posters: &HashMap<String, String>,
+    pictures: &campus::Pictures,
 ) -> Result<Counts> {
     let mut counts = Counts::new();
     let mut changed = Vec::new();
     for event in events {
-        let poster = posters.get(&event.url).cloned();
-        let outcome = campus::list(pool, school, source, event, poster).await?;
+        let pictures = pictures.get(&event.url).map_or(&[][..], Vec::as_slice);
+        let outcome = campus::list(pool, school, source, event, pictures).await?;
         if !matches!(
             outcome,
             campus::Outcome::Unchanged | campus::Outcome::AlreadyListed
@@ -321,6 +355,7 @@ pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Val
     let page = prepared.page();
     let host = listing_host(&source);
     let timezone = prepared.school.tz();
+    let entries = prepared.entries(&source);
     let mut items = Vec::new();
     for item in reported.iter().take(INGESTION.directory_items_per_run) {
         let (url, decision) = decide(item, &statuses, &page, &host);
@@ -329,8 +364,8 @@ pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Val
         match decision {
             Decision::Campus => match prepared.campus_event(item, &source, now) {
                 Ok(event) => {
-                    let (kept, posters) =
-                        campus::read_pages(vec![event], &timezone, &mut robots).await;
+                    let (kept, pictures) =
+                        campus::read_pages(vec![event], &timezone, &entries, &mut robots).await;
                     let outcome = match kept.first() {
                         Some(event) => campus::outcome(pool, prepared.school.id, &source, event)
                             .await?
@@ -339,7 +374,9 @@ pub async fn dry_run(pool: &PgPool, source: Source, folder: &Path) -> Result<Val
                     };
                     shown.insert("decision".into(), json!(outcome));
                     shown.insert("event".into(), json!(kept.first()));
-                    shown.insert("poster".into(), json!(posters.get(&url)));
+                    let found = pictures.get(&url).into_iter().flatten();
+                    let addresses: Vec<&String> = found.map(|(address, _)| address).collect();
+                    shown.insert("pictures".into(), json!(addresses));
                 }
                 Err(reason) => {
                     shown.insert("decision".into(), json!(reason));
@@ -401,6 +438,14 @@ impl Prepared {
         )?;
         std::fs::write(folder.join("listed.json"), dumps(&self.listed, Some(1)))?;
         Ok(())
+    }
+
+    /// The listing's entries that carry a picture.
+    fn entries(&self, source: &Source) -> Vec<ListingEntry> {
+        self.listing
+            .iter()
+            .flat_map(|(_, page)| listing_entries(&String::from_utf8_lossy(page), &source.url))
+            .collect()
     }
 
     /// The listing's text, for looking a reported URL up in.
@@ -936,8 +981,14 @@ async fn save(
     }
     let (events, posts): (Vec<_>, Vec<_>) = campus_events.into_iter().unzip();
     let read = events.len();
-    let (events, posters) =
-        campus::read_pages(events, &prepared.school.tz(), &mut prepared.robots).await;
+    let entries = prepared.entries(source);
+    let (events, pictures) = campus::read_pages(
+        events,
+        &prepared.school.tz(),
+        &entries,
+        &mut prepared.robots,
+    )
+    .await;
     if events.len() < read {
         counts.insert(
             "campus_another_year".to_owned(),
@@ -946,7 +997,7 @@ async fn save(
     }
     add(
         &mut counts,
-        list_campus_events(pool, &prepared.school, source, &events, &posters).await?,
+        list_campus_events(pool, &prepared.school, source, &events, &pictures).await?,
     );
     for post in posts {
         let url = post["url"].as_str().unwrap_or_default().to_owned();
