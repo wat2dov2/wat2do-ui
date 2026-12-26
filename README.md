@@ -152,7 +152,7 @@ Each event image and raster club logo also gets a WebP thumbnail beside it at up
 Discovery snapshots live in Next's data cache, which every Lambda instance and deployment shares through S3 and DynamoDB (`frontend/src/shared/services/discoveryCache.server.ts`).
 Each school's link preview is drawn by the frontend on request (`frontend/src/app/og-image.png/route.tsx`) with Next.js `ImageResponse`, from the school and its event feed, with no browser.
 Each event's link preview (`/events/<id>/share.jpg`) and story picture in three looks (`story.jpg?look=print`, `poster` or `title`) are drawn with sharp, words included (`frontend/src/features/events/lib/eventShareImage.server.ts`), as JPEGs small enough for every chat app.
-Sharp's text engine, Pango, finds only the fonts `frontend/public/fonts/slides/fonts.conf` names; a title in another script gets its font from Google Fonts while it is drawn.
+Their letters are drawn as outlines, with a font from Google Fonts for a title in Chinese, Korean or another script ours lacks; only scripts whose letters join (Arabic, Hindi) are written by sharp's text engine, with the fonts `frontend/public/fonts/slides/fonts.conf` names.
 DNS is on Cloudflare.
 Email goes out through Amazon SES, and the API and ingestion write media to S3, both with one key limited to sending email and to the media bucket's objects, in the Mac's `~/wat2do-data/config/backend.env`.
 Production secrets live in that file and the other files under `~/wat2do-data/config`, never in the repository.

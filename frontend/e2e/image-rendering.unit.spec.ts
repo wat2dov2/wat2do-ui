@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import sharp from "sharp";
@@ -11,7 +12,8 @@ import uploads from "../../backend/controlbox/uploads.json" with { type: "json" 
 import instagramPublishing from "../../backend/controlbox/instagram_publishing.json" with { type: "json" };
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 import { buildEventShareCard, eventSharePicturePath } from "../src/features/events/lib/eventShareCard";
-import { DISPLAY_FACE, prepareImageText, setImageText, stackImageText, wholeLine, type ImageText } from "../src/shared/services/imageText.server";
+import { parseFace } from "../src/shared/services/imageFonts.server";
+import { DISPLAY_FACE, imageTextSvg, JOINED_SCRIPTS, prepareImageText, setImageText, stackImageText, wholeLine, type ImageText } from "../src/shared/services/imageText.server";
 import type { Event } from "../src/shared/types";
 
 let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
@@ -1325,7 +1327,7 @@ test.describe("Text in shared pictures", () => {
       return { ...rest, lines: lines.map((line) => line.text) };
     };
     expect(await set("Winter Concert")).toEqual({ lines: ["Winter Concert"], size: 60, lineHeight: 60, cut: false });
-    expect((await set("The Winter Concert at Humanities")).lines).toEqual(["The Winter", "Concert at Humanities"]);
+    expect((await set("The Winter Concert at Humanities")).lines).toEqual(["The Winter Concert", "at Humanities"]);
     expect((await set("One word")).size).toBe(60);
     const long = await set("A very long name that goes on and on without ever coming to its end, however small it is set, and then goes on a little more, and on, and on, until nobody reads it any longer, not even the club");
     expect(long).toMatchObject({ size: 30, cut: true });
@@ -1347,6 +1349,34 @@ test.describe("Text in shared pictures", () => {
     // The script's font cannot be fetched here: what our own face writes stays, unless little of it is left.
     expect(drawn(await prepare("UofT x UBC 대항전"))).toBe("UofT x UBC");
     expect(missingFonts).toHaveLength(1);
-    expect(await prepare("होली मिलन 2026")).toBeNull();
+    expect(await prepare("春节联欢晚会 2026")).toBeNull();
+  });
+
+  const SAMPLES: Record<(typeof JOINED_SCRIPTS)[number], string> = {
+    Arabic: "أمسية الشعر گپ ٹھیک", Hebrew: "ערב שירה", Devanagari: "होली मिलन", Bengali: "নববর্ষ উৎসব", Gurmukhi: "ਵਿਸਾਖੀ ਮੇਲਾ", Gujarati: "નવરાત્રી ગરબા",
+    Tamil: "பொங்கல் விழா", Telugu: "ఉగాది వేడుక", Kannada: "ರಾಜ್ಯೋತ್ಸವ", Malayalam: "ഓണാഘോഷം", Sinhala: "අලුත් අවුරුද්ද", Thai: "งานสงกรานต์",
+  };
+
+  test("writes a script whose letters join with the font packaged for it", async () => {
+    for (const script of JOINED_SCRIPTS) {
+      const face = parseFace(readFileSync(join(process.cwd(), "public/fonts/slides", `NotoSans${script}-900.ttf`)));
+      for (const letter of SAMPLES[script].replaceAll(" ", "")) expect(face.charToGlyphIndex(letter), `${script} ${letter}`).toBeGreaterThan(0);
+      expect(drawn(await prepare(SAMPLES[script]))).toBe(SAMPLES[script]);
+    }
+    expect(missingFonts).toEqual([]);
+  });
+
+  test("looks the same however many pictures were drawn before it", async () => {
+    // Pango keeps the fonts a thread first found: a font added later came out as boxes on the threads that had drawn.
+    const render = async (title: string) => {
+      const text = (await prepare(title))!;
+      const line = imageTextSvg(text, wholeLine(text).text, { x: text.rightToLeft ? 980 : 20, top: 20, lineHeight: 120, size: 90, color: "#fff" });
+      return (await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="160">${line}</svg>`)).raw().toBuffer()).toString("base64");
+    };
+    await Promise.all(Array.from({ length: 12 }, (_, index) => render(`Winter Concert ${index}`)));
+    for (const script of ["Arabic", "Devanagari", "Thai"] as const) {
+      const pictures = await Promise.all(Array.from({ length: 12 }, () => render(SAMPLES[script])));
+      expect(new Set(pictures).size, script).toBe(1);
+    }
   });
 });

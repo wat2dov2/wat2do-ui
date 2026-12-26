@@ -11,7 +11,10 @@ declare module "@shuding/opentype.js" {
     descender: number;
     /** 0 for a character the font lacks. */
     charToGlyphIndex(character: string): number;
+    /** `letterSpacing` is in ems. */
     getAdvanceWidth(text: string, fontSize: number, options?: { kerning?: boolean; letterSpacing?: number }): number;
+    /** The outlines of `text`, its pen starting at `x` on the baseline `y`. */
+    getPath(text: string, x: number, y: number, fontSize: number, options?: { letterSpacing?: number }): { toPathData(decimalPlaces: number): string };
   }
   export function parse(buffer: ArrayBufferLike, options?: { lowMemory?: boolean }): Font;
 }

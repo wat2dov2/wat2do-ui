@@ -41,7 +41,8 @@ export function loadImageFonts() {
   return fontsPromise;
 }
 
-const parseFace = (data: Buffer) => parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), { lowMemory: true });
+/** A font file, to measure text with and draw its letters' outlines. */
+export const parseFace = (data: Buffer) => parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), { lowMemory: true });
 
 /** The faces satori parses from the same files, keyed by weight. */
 let facesPromise: Promise<Map<ImageFontWeight, Font>> | null = null;

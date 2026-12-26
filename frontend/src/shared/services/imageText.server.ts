@@ -1,19 +1,18 @@
-import { randomUUID } from "node:crypto";
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { loadDisplayFace, loadImageFace, type ImageFontWeight } from "@/shared/services/imageFonts.server";
+import { loadDisplayFace, loadImageFace, parseFace, type ImageFontWeight } from "@/shared/services/imageFonts.server";
 import { plainText } from "@/shared/utils/string";
 
 /**
  * Text for pictures drawn as SVG: measured, broken into even lines and sized to
- * fit, in our own faces, with a matching one of Google's for a script they lack
- * (a Hindi, Arabic or Korean title).
+ * fit, in our own faces, and in Google's Noto Sans for a script they lack.
  *
- * sharp draws SVG text with Pango, which joins, orders and stacks the letters
- * of every script. It finds fonts only through fontconfig, which must be told
- * where ours are, on a Mac too, before the first text is drawn.
+ * Letters are drawn as the outlines their font gives, so they need no font
+ * where the picture is drawn. Only a script whose letters change shape, order
+ * or place beside each other (Arabic, Hindi, Thai) is written as SVG text,
+ * which sharp draws with Pango. Pango looks for fonts once in each thread that
+ * draws and never learns of a later one, so all of its fonts are packaged and
+ * fontconfig is told where they are, on a Mac too, before the first is drawn.
  */
 process.env.PANGOCAIRO_BACKEND = "fontconfig";
 process.env.FONTCONFIG_FILE = path.join(process.cwd(), "public", "fonts", "slides", "fonts.conf");
@@ -37,23 +36,25 @@ export function satoshiFace(weight: ImageFontWeight): ImageTextFace {
   return { family: "Satoshi", weight, scriptWeight: weight, letterSpacing: 0, load: () => loadImageFace(weight) };
 }
 
-/** The scripts whose Google font is "Noto Sans" and their name, read whole: their letters change shape beside each other. */
-const JOINED_SCRIPTS = ["Arabic", "Hebrew", "Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Tamil", "Telugu", "Kannada", "Malayalam", "Sinhala", "Thai", "Armenian", "Georgian", "Ethiopic"];
 interface ScriptFont {
   script: RegExp;
   family: string;
-  /** Too large to read whole, so only the text's own characters are. */
-  subset?: boolean;
+  /** Whether its letters change beside each other, so that Pango draws them, in the packaged font. */
+  joined: boolean;
   /** The least line height its letters need, in ems. */
   lineHeight: number;
 }
+/** The scripts packaged beside our own faces, as `NotoSans<script>-900.ttf`. */
+export const JOINED_SCRIPTS = ["Arabic", "Hebrew", "Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Tamil", "Telugu", "Kannada", "Malayalam", "Sinhala", "Thai"] as const;
 const SCRIPT_FONTS: readonly ScriptFont[] = [
-  { script: /[\p{Script=Hiragana}\p{Script=Katakana}]/u, family: "Noto Sans JP", subset: true, lineHeight: 1.04 },
-  { script: /\p{Script=Hangul}/u, family: "Noto Sans KR", subset: true, lineHeight: 1.04 },
-  { script: /\p{Script=Han}/u, family: "Noto Sans SC", subset: true, lineHeight: 1.04 },
-  ...JOINED_SCRIPTS.map((name) => ({ script: new RegExp(`\\p{Script=${name}}`, "u"), family: `Noto Sans ${name}`, lineHeight: 1.24 })),
-  { script: /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u, family: "Noto Sans", lineHeight: 0 },
+  ...JOINED_SCRIPTS.map((name) => ({ script: new RegExp(`\\p{Script=${name}}`, "u"), family: `Noto Sans ${name}`, joined: true, lineHeight: 1.24 })),
+  { script: /[\p{Script=Hiragana}\p{Script=Katakana}]/u, family: "Noto Sans JP", joined: false, lineHeight: 1.04 },
+  { script: /\p{Script=Hangul}/u, family: "Noto Sans KR", joined: false, lineHeight: 1.04 },
+  { script: /\p{Script=Han}/u, family: "Noto Sans SC", joined: false, lineHeight: 1.04 },
+  ...["Armenian", "Georgian", "Ethiopic"].map((name) => ({ script: new RegExp(`\\p{Script=${name}}`, "u"), family: `Noto Sans ${name}`, joined: false, lineHeight: 1.24 })),
+  { script: /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u, family: "Noto Sans", joined: false, lineHeight: 0 },
 ];
+const PACKAGED_FONTS = SCRIPT_FONTS.filter(({ joined }) => joined);
 const RIGHT_TO_LEFT = /[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 /** Written without spaces, so a line may break between any two words of it. */
 const UNSPACED = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\p{Script=Thai}]/u;
@@ -63,18 +64,19 @@ const EM = 100;
 
 const segments = (text: string, granularity: "grapheme" | "word") => [...new Intl.Segmenter(undefined, { granularity }).segment(text)].map(({ segment }) => segment);
 const escapeXml = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+const has = (face: Face, grapheme: string) => [...grapheme].every((character) => face.charToGlyphIndex(character) > 0);
 
-/** `text` as a picture can carry it: plain letters for styled ones ("𝗙𝗿𝗲𝗲"), no emoji, and nothing no font here can draw. */
-function drawableText(text: string, face: Face, withScripts: boolean): { text: string; scripts: ScriptFont[] } {
+/** `text` as a picture can carry it: plain letters for styled ones ("𝗙𝗿𝗲𝗲"), no emoji, and nothing that neither `face` nor one of `fonts` can draw. */
+function drawableText(text: string, face: Face, fonts: readonly ScriptFont[]): { text: string; scripts: ScriptFont[] } {
   const scripts = new Set<ScriptFont>();
   let drawable = "";
   const plain = plainText(text).normalize("NFKC");
   for (const grapheme of segments(plain, "grapheme")) {
-    if ([...grapheme].every((character) => /\s/u.test(character) || face.charToGlyphIndex(character) > 0)) {
+    if (/^\s+$/u.test(grapheme) || has(face, grapheme)) {
       drawable += grapheme;
       continue;
     }
-    const font = withScripts ? SCRIPT_FONTS.find(({ script }) => script.test(grapheme)) : undefined;
+    const font = fonts.find(({ script }) => script.test(grapheme));
     if (font) scripts.add(font);
     drawable += font ? grapheme : " ";
   }
@@ -82,6 +84,43 @@ function drawableText(text: string, face: Face, withScripts: boolean): { text: s
   // What is left of an address or name that lost most of its letters ("1 (37 42 B1)") says nothing by itself.
   const letters = (value: string) => value.match(/\p{L}/gu)?.length ?? 0;
   return { text: letters(left) < letters(plain) / 2 ? "" : left, scripts: [...scripts] };
+}
+
+/** How text is measured, in ems, and drawn as SVG with its pen starting at `x` on the baseline. */
+interface Hand {
+  widthOf: (value: string) => Promise<number> | number;
+  /** How far apart `word` and the next one stand. */
+  spaceAfter: (word: string) => Promise<number> | number;
+  draw: (value: string, place: { x: number; baseline: number; size: number; letterSpacing: number }) => string;
+}
+
+/** Draws each letter as the outline the first of `faces` that has it gives. */
+function outlineHand(faces: readonly Face[], ownSpacing: number): Hand {
+  function runsOf(value: string): { face: Face; text: string }[] {
+    const runs: { face: Face; text: string }[] = [];
+    for (const grapheme of segments(value, "grapheme")) {
+      const face = faces.find((candidate) => has(candidate, grapheme)) ?? faces[0];
+      const last = runs.at(-1);
+      if (last?.face === face) last.text += grapheme;
+      else runs.push({ face, text: grapheme });
+    }
+    return runs;
+  }
+  const advance = ({ face, text }: { face: Face; text: string }, letterSpacing: number) => face.getAdvanceWidth(text, EM, { letterSpacing }) / EM;
+  const widthOf = (value: string) => runsOf(value).reduce((width, run) => width + advance(run, ownSpacing), 0);
+  return {
+    widthOf,
+    spaceAfter: () => widthOf(" "),
+    draw(value, { x, baseline, size, letterSpacing }) {
+      let pen = x;
+      const outlines = runsOf(value).map((run) => {
+        const outline = run.face.getPath(run.text, pen, baseline, size, { letterSpacing }).toPathData(2);
+        pen += advance(run, letterSpacing) * size;
+        return outline;
+      });
+      return `<path d="${outlines.join("")}"/>`;
+    },
+  };
 }
 
 /** How wide the ink of `text` comes out with Pango, in ems. */
@@ -92,56 +131,49 @@ async function inkWidth(text: string, families: readonly string[], weight: numbe
 }
 
 const PROOF = "Wat2Do";
-const facesFound = new Map<string, Promise<void>>();
+let packagedFontsFound: Promise<void> | null = null;
 /**
- * Fails unless Pango draws with `face` itself. Where it finds no font it draws
- * nothing, or another face, and says so nowhere: a picture without its words
+ * Fails unless Pango draws with the packaged fonts. Where it finds none it
+ * draws boxes, or nothing, and says so nowhere: a picture without its words
  * would be stored as a good one.
  */
-function requireFace(face: ImageTextFace, font: Face): Promise<void> {
-  const name = `${face.family} ${face.weight}`;
-  let found = facesFound.get(name);
-  if (!found) {
-    found = inkWidth(PROOF, [face.family], face.weight).then((width) => {
-      const expected = font.getAdvanceWidth(PROOF, 1);
-      if (Math.abs(width - expected) > expected * 0.05) throw new Error(`Image text is not drawn in ${name}: ${width} ems wide, not ${expected}`);
-    }).catch((error: unknown) => {
-      facesFound.delete(name);
-      throw error;
-    });
-    facesFound.set(name, found);
-  }
-  return found;
+function requirePackagedFonts(): Promise<void> {
+  packagedFontsFound ??= (async () => {
+    const { family, weight, load } = DISPLAY_FACE;
+    const [width, face] = await Promise.all([inkWidth(PROOF, [family], weight), load()]);
+    const expected = face.getAdvanceWidth(PROOF, 1);
+    if (Math.abs(width - expected) > expected * 0.05) throw new Error(`Pango does not find the packaged fonts: ${PROOF} is ${width} ems wide, not ${expected}`);
+  })().catch((error: unknown) => {
+    packagedFontsFound = null;
+    throw error;
+  });
+  return packagedFontsFound;
 }
 
-let fontFolder: Promise<string> | null = null;
-const scriptFonts = new Map<string, Promise<void>>();
+/** Has Pango write `text`, joining, ordering and stacking its letters. */
+async function pangoHand(face: ImageTextFace, scripts: readonly ScriptFont[], rightToLeft: boolean): Promise<Hand> {
+  await requirePackagedFonts();
+  const families = [face.family, ...scripts.map(({ family }) => family)];
+  // Only Pango knows how wide joined letters come out; it gives the width of their ink, a little less than their advance.
+  const widthOf = async (value: string) => await inkWidth(value, families, face.scriptWeight) + 0.05;
+  return {
+    widthOf,
+    spaceAfter: async (word) => await widthOf(`${word} ${word}`) - 2 * await widthOf(word),
+    draw: (value, { x, baseline, size, letterSpacing }) =>
+      `<text x="${x.toFixed(2)}" y="${baseline.toFixed(2)}"${rightToLeft ? ' direction="rtl"' : ""} font-family="${families.map((family) => `'${family}'`).join(", ")}" font-weight="${face.scriptWeight}" font-size="${size.toFixed(2)}" letter-spacing="${(letterSpacing * size).toFixed(3)}">${escapeXml(value)}</text>`,
+  };
+}
 
-/** Gives Pango `font` as TrueType, which Google Fonts serves to a client that names no newer format. */
-function provideScriptFont(font: ScriptFont, weight: number, text: string, timeoutMs: number): Promise<void> {
-  const characters = font.subset ? `&text=${encodeURIComponent([...new Set(text)].sort().join(""))}` : "";
-  const url = `https://fonts.googleapis.com/css2?family=${font.family.replaceAll(" ", "+")}:wght@${weight}${characters}`;
-  let provided = scriptFonts.get(url);
-  if (!provided) {
-    provided = (async () => {
-      const signal = AbortSignal.timeout(timeoutMs);
-      const stylesheet = await fetch(url, { signal });
-      const source = /src: url\(([^)]+)\) format\('truetype'\)/.exec(await stylesheet.text())?.[1];
-      if (!source) throw new Error(`${font.family} is not available for image text: HTTP ${stylesheet.status}`);
-      const file = await fetch(source, { signal });
-      if (!file.ok) throw new Error(`${font.family} could not be read for image text: HTTP ${file.status}`);
-      fontFolder ??= mkdtemp(path.join(tmpdir(), "image-fonts-"));
-      const fontfile = path.join(await fontFolder, `${randomUUID()}.ttf`);
-      await writeFile(fontfile, Buffer.from(await file.arrayBuffer()));
-      // Drawing anything with a font file adds it to the fonts all later text may use.
-      await sharp({ text: { text: "a", fontfile, rgba: true } }).png().toBuffer();
-    })().catch((error: unknown) => {
-      scriptFonts.delete(url);
-      throw error;
-    });
-    scriptFonts.set(url, provided);
-  }
-  return provided;
+/** The letters `text` needs of a font too large to package, as TrueType, which Google Fonts serves to a client that names no newer format. */
+async function fetchScriptFace({ family }: ScriptFont, weight: number, text: string, timeoutMs: number): Promise<Face> {
+  const signal = AbortSignal.timeout(timeoutMs);
+  const characters = [...new Set(text)].sort().join("");
+  const stylesheet = await fetch(`https://fonts.googleapis.com/css2?family=${family.replaceAll(" ", "+")}:wght@${weight}&text=${encodeURIComponent(characters)}`, { signal });
+  const source = /src: url\(([^)]+)\) format\('truetype'\)/.exec(await stylesheet.text())?.[1];
+  if (!source) throw new Error(`${family} is not available for image text: HTTP ${stylesheet.status}`);
+  const file = await fetch(source, { signal });
+  if (!file.ok) throw new Error(`${family} could not be read for image text: HTTP ${file.status}`);
+  return parseFace(Buffer.from(await file.arrayBuffer()));
 }
 
 /** A piece of text that is never broken; a `spaced` one follows a space. */
@@ -160,7 +192,6 @@ export interface ImageTextLine {
 
 /** Text ready to be set. */
 export interface ImageText {
-  face: ImageTextFace;
   pieces: Piece[];
   space: number;
   ellipsis: number;
@@ -169,10 +200,8 @@ export interface ImageText {
   /** How far below a line's middle its baseline stands, in ems, where CSS puts it. */
   baseline: number;
   rightToLeft: boolean;
-  /** The faces it is drawn with and their weight. */
-  families: string;
-  weight: number;
   letterSpacing: number;
+  draw: Hand["draw"];
 }
 
 function unbroken(text: string): Omit<Piece, "width">[] {
@@ -200,34 +229,37 @@ export interface ImageTextSource {
 /** `text` measured in `face`, or null when nothing of it can be drawn. */
 export async function prepareImageText(text: string, face: ImageTextFace, { fontTimeoutMs, onFontError }: ImageTextSource): Promise<ImageText | null> {
   const font = await face.load();
-  await requireFace(face, font);
-  let drawable = drawableText(text, font, true);
-  try {
-    await Promise.all(drawable.scripts.map((script) => provideScriptFont(script, face.scriptWeight, `${drawable.text}${ELLIPSIS}`, fontTimeoutMs)));
-  } catch (error) {
-    onFontError(error);
-    drawable = drawableText(text, font, false);
+  let drawable = drawableText(text, font, SCRIPT_FONTS);
+  const joined = drawable.scripts.some((script) => script.joined);
+  // One hand writes a text, and only Pango can write a joined script: next to one, the letters of a font it lacks are left out.
+  if (joined) drawable = drawableText(text, font, PACKAGED_FONTS);
+  let scriptFaces: Face[] = [];
+  if (!joined && drawable.scripts.length > 0) {
+    try {
+      scriptFaces = await Promise.all(drawable.scripts.map((script) => fetchScriptFace(script, face.scriptWeight, drawable.text, fontTimeoutMs)));
+    } catch (error) {
+      onFontError(error);
+      drawable = drawableText(text, font, []);
+    }
   }
   if (!drawable.text) return null;
 
-  const scripted = drawable.scripts.length > 0;
-  const letterSpacing = scripted ? 0 : face.letterSpacing;
-  const weight = scripted ? face.scriptWeight : face.weight;
-  const families = [face.family, ...drawable.scripts.map(({ family }) => family)];
-  const advance = (value: string) => font.getAdvanceWidth(value, EM) / EM + [...value].length * letterSpacing;
-  // Only Pango knows how wide joined letters come out; it gives the width of their ink, a little less than their advance.
-  const widthOf = async (value: string) => (scripted ? await inkWidth(value, families, weight) + 0.05 : advance(value));
+  const letterSpacing = drawable.scripts.length > 0 ? 0 : face.letterSpacing;
+  const rightToLeft = RIGHT_TO_LEFT.test(/\p{L}/u.exec(drawable.text)?.[0] ?? "");
+  const own = outlineHand([font, ...scriptFaces], letterSpacing);
+  const hand = joined ? await pangoHand(face, drawable.scripts, rightToLeft) : own;
+  const pieces = unbroken(drawable.text);
+  // The space has its script's width, not ours.
+  const word = pieces.find((piece) => drawable.scripts.some(({ script }) => script.test(piece.text))) ?? pieces[0];
   return {
-    face,
-    pieces: await Promise.all(unbroken(drawable.text).map(async (piece) => ({ ...piece, width: await widthOf(piece.text) }))),
-    space: advance(" "),
-    ellipsis: advance(ELLIPSIS),
+    pieces: await Promise.all(pieces.map(async (piece) => ({ ...piece, width: await hand.widthOf(piece.text) }))),
+    space: await hand.spaceAfter(word.text),
+    ellipsis: await own.widthOf(ELLIPSIS),
     lineHeight: Math.max(0, ...drawable.scripts.map(({ lineHeight }) => lineHeight)),
     baseline: (font.ascender + font.descender) / 2 / font.unitsPerEm,
-    rightToLeft: RIGHT_TO_LEFT.test(/\p{L}/u.exec(drawable.text)?.[0] ?? ""),
-    families: families.map((family) => `'${family}'`).join(", "),
-    weight,
+    rightToLeft,
     letterSpacing,
+    draw: hand.draw,
   };
 }
 
@@ -394,11 +426,11 @@ export interface ImageTextPlace {
   letterSpacing?: number;
 }
 
-/** A Mac's browser, where these pictures are designed, spreads the ink of its letters by a hair, in pixels; Pango does not. */
+/** A Mac's browser, where these pictures are designed, spreads the ink of its letters by a hair, in pixels; sharp does not. */
 const INK_SPREAD = 0.9;
 
 /** One line of `text` as an SVG element. */
 export function imageTextSvg(text: ImageText, line: string, { x, top, lineHeight, size, color, letterSpacing = text.letterSpacing }: ImageTextPlace): string {
   const baseline = top + lineHeight / 2 + text.baseline * size;
-  return `<text x="${x.toFixed(2)}" y="${baseline.toFixed(2)}"${text.rightToLeft ? ' direction="rtl"' : ""} font-family="${text.families}" font-weight="${text.weight}" font-size="${size.toFixed(2)}" letter-spacing="${(letterSpacing * size).toFixed(3)}" fill="${color}" stroke="${color}" stroke-width="${INK_SPREAD}">${escapeXml(line)}</text>`;
+  return `<g fill="${color}" stroke="${color}" stroke-width="${INK_SPREAD}">${text.draw(line, { x, baseline, size, letterSpacing })}</g>`;
 }

@@ -201,10 +201,10 @@ test.describe("Posters in shared pictures", () => {
   };
 
   test("a video frame loses its bars", async () => {
-    const above = await sizeOf(await onBlack(1080, 1920, { width: 1080, height: 1350, left: 0, top: 285 }));
-    expect(above.width).toBe(1080);
-    expect(above.height).toBeLessThanOrEqual(1350);
-    expect(above.height).toBeGreaterThan(1300);
+    const above = await sizeOf(await onBlack(720, 1280, { width: 720, height: 900, left: 0, top: 190 }));
+    expect(above.width).toBe(720);
+    expect(above.height).toBeLessThanOrEqual(900);
+    expect(above.height).toBeGreaterThan(860);
     const beside = await sizeOf(await onBlack(1200, 900, { width: 700, height: 900, left: 250, top: 0 }));
     expect(beside.height).toBe(900);
     expect(beside.width).toBeLessThanOrEqual(700);
@@ -232,10 +232,10 @@ test.describe("Posters in shared pictures", () => {
     expect(at(pinned, 540, 1280)).toEqual([0, 255, 0]);
     expect(at(pinned, 540, 800)).toEqual([255, 0, 0]);
     expect(at(pinned, 540, 306)).toEqual([255, 255, 255]);
-    expect(at(pinned, 144, 306)).toEqual([255, 255, 255]);
-    expect(at(pinned, 936, 306)).not.toEqual([255, 255, 255]);
+    expect(at(pinned, 170, 296)).toEqual([255, 255, 255]);
+    expect(at(pinned, 910, 296)).not.toEqual([255, 255, 255]);
     expect(at(pinned, 5, 5)).toEqual([128, 128, 128]);
-    expect(at(pinned, 540, 1325)[0]).toBeLessThan(110);
+    expect(at(pinned, 540, 1325)[0]).toBeLessThan(120);
   });
 
   test("a poster on the wall is whole, and its colours run out into the ground", async () => {
