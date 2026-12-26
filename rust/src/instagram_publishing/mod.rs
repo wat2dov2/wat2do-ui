@@ -24,6 +24,7 @@ pub mod schedule;
 pub mod selection;
 pub mod source_posts;
 pub mod stats;
+pub mod stickers;
 pub mod tokens;
 
 #[cfg(test)]

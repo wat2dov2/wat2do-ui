@@ -10,7 +10,9 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, Duration, NaiveDate, TimeZone, Utc};
-use serde_json::{Value, json};
+use futures_util::FutureExt;
+use futures_util::future::BoxFuture;
+use serde_json::{Map, Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -18,6 +20,7 @@ use super::drafts::{self, Outcome, Packet};
 use super::fake_http::{Reply, json_reply, serve};
 use super::publishing::{DraftOutcome, Publisher};
 use super::selection::DraftSelection;
+use super::stickers::{self, Ask};
 use super::tokens::{DueAccount, refresh_account};
 use super::{Refused, stats};
 use crate::api::routes::instagram_publishing::batches;
@@ -147,6 +150,17 @@ async fn account_user_id(db: &PgPool, account_key: &str) -> String {
         "SELECT instagram_user_id FROM public.instagram_publishing_accounts WHERE account_key = $1",
     )
     .bind(account_key)
+    .fetch_one(db)
+    .await
+    .unwrap()
+}
+
+/// Every sticker choice a batch holds, for events with a slide or not.
+async fn stored_stickers(db: &PgPool, batch_id: Uuid) -> Value {
+    sqlx::query_scalar(
+        "SELECT sticker_selections FROM public.instagram_publish_batches WHERE id = $1",
+    )
+    .bind(batch_id)
     .fetch_one(db)
     .await
     .unwrap()
@@ -677,13 +691,7 @@ async fn choices_are_saved_once_a_day_and_checked_first() {
             .collect::<Vec<_>>(),
         [games as i32, film as i32]
     );
-    let stored: Value = sqlx::query_scalar(
-        "SELECT sticker_selections FROM public.instagram_publish_batches WHERE id = $1",
-    )
-    .bind(id)
-    .fetch_one(&db)
-    .await
-    .unwrap();
+    let stored = stored_stickers(&db, id).await;
     assert_eq!(
         stored,
         json!({games.to_string(): ["Free Pizza", "Board Games"], film.to_string(): ["Movie Night", "Paid Entry"]})
@@ -1072,6 +1080,186 @@ async fn a_failed_post_is_recorded_on_the_batch() {
     assert!(message.starts_with("slide 1 of "), "{message}");
     assert!(message.contains("(https://media.test/"), "{message}");
     assert!(message.ends_with("): Invalid image"), "{message}");
+}
+
+/// Claude as the sticker call finds it, choosing the same two labels for every
+/// event it is asked about.
+fn karaoke<'a>(
+    message: &'a str,
+    _: &'a [String],
+) -> BoxFuture<'a, anyhow::Result<Map<String, Value>>> {
+    let message: Value = serde_json::from_str(message).unwrap();
+    let chosen: Vec<Value> = message["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|event| {
+            json!({"event_id": event["event_id"], "sticker_labels": ["Karaoke", "Dancing"]})
+        })
+        .collect();
+    async move { Ok(Map::from_iter([("stickers".to_owned(), json!(chosen))])) }.boxed()
+}
+
+#[tokio::test]
+async fn an_event_added_by_hand_is_posted_with_stickers() {
+    // Tony, 2026-12-26: events added on the admin's picker went up without any.
+    let Some(db) = database() else { return };
+    for (ask, expected) in [
+        (karaoke as Ask, ["Karaoke", "Dancing"]),
+        // Claude cannot answer: the event's price says one thing, and it costs no post.
+        (stickers::no_answer as Ask, ["Paid Entry", "Bring A Friend"]),
+    ] {
+        let (school, slug) = school(&db).await;
+        connect(&db, school, &slug, Duration::days(40)).await;
+        let user_id = account_user_id(&db, &slug).await;
+        let mut ids = Vec::new();
+        fill_to_minimum(&db, school, &mut ids).await;
+        let id = batch(&db, school, &slug, unique_day(), "ready_for_review", &ids).await;
+        let added = event(
+            &db,
+            school,
+            "Karaoke Night",
+            -Duration::hours(1),
+            Duration::days(5),
+            Some("Arts & Culture"),
+        )
+        .await;
+        let saved = batches::update_batch(
+            &db,
+            id,
+            batches::DraftUpdate {
+                version: 1,
+                caption_intro: "Our picks".into(),
+                cover_body: "Karaoke and more".into(),
+                event_ids: ids.iter().copied().chain([added]).collect(),
+            },
+        )
+        .await
+        .unwrap();
+        assert!(!saved.sticker_selections.contains_key(&added.to_string()));
+
+        let image = jpeg();
+        let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+        let graph = serve(move |request| graph_reply(request, &user_id)).await;
+        let settings = settings(&site.url);
+        let (storage, _) = recording::storage("media", "https://media.test");
+        let publisher = Publisher::new(&db, &settings, &storage)
+            .with_graph(&graph.url)
+            .with_stickers(ask);
+        batches::claim_batch(&db, KEY, id, i64::from(saved.row.version))
+            .await
+            .unwrap();
+        assert_eq!(publisher.publish_batch(id).await.unwrap(), "published");
+
+        let mut drawn = Map::new();
+        for request in site.recorded() {
+            let slide = request.json();
+            if slide["kind"] == "event" {
+                let event = &slide["event"];
+                drawn.insert(event["id"].to_string(), event["sticker_labels"].clone());
+            }
+        }
+        // The curated slides keep the stickers they had.
+        let mut stickers: Map<String, Value> = ids
+            .iter()
+            .map(|id| (id.to_string(), json!(["Free Pizza", "Reg. Required"])))
+            .collect();
+        stickers.insert(added.to_string(), json!(expected));
+        assert_eq!(drawn, stickers);
+        assert_eq!(stored_stickers(&db, id).await, Value::Object(stickers));
+    }
+}
+
+#[tokio::test]
+async fn every_event_the_picker_offers_gets_stickers_before_an_admin_adds_it() {
+    let Some(db) = database() else { return };
+    let day = unique_day();
+    // Added within the window `batch` gives a draft.
+    let offered = async |school: i32, title: &str| {
+        event(
+            &db,
+            school,
+            title,
+            -Duration::hours(24 * 29 + 12),
+            Duration::days(5),
+            Some("Arts & Culture"),
+        )
+        .await
+    };
+    let chosen = json!(["Karaoke", "Dancing"]);
+
+    let (school_id, slug) = school(&db).await;
+    let picked = offered(school_id, "Curated Night").await;
+    let ready = batch(&db, school_id, &slug, day, "ready_for_review", &[picked]).await;
+    let added = offered(school_id, "Open Mic").await;
+    let decided = offered(school_id, "Board Games").await;
+    let emptied = offered(school_id, "Late Show").await;
+    sqlx::query(
+        "UPDATE public.instagram_publish_batches SET sticker_selections = sticker_selections || $2 \
+         WHERE id = $1",
+    )
+    .bind(ready)
+    .bind(json!({decided.to_string(): ["Games", "Prizes"], emptied.to_string(): []}))
+    .execute(&db)
+    .await
+    .unwrap();
+    // A draft curation left empty, or whose post failed, can be given slides too.
+    let mut others = Vec::new();
+    for status in ["empty", "failed"] {
+        let (school_id, slug) = school(&db).await;
+        let event = offered(school_id, "Open Mic").await;
+        others.push((event, batch(&db, school_id, &slug, day, status, &[]).await));
+    }
+
+    // While Claude cannot answer nothing is stored, and the next run tries again.
+    stickers::fill_drafts(&db, stickers::no_answer, during(day))
+        .await
+        .unwrap();
+    assert_eq!(stored_stickers(&db, others[0].1).await, json!({}));
+    stickers::fill_drafts(&db, karaoke, during(day))
+        .await
+        .unwrap();
+    assert_eq!(
+        stored_stickers(&db, ready).await,
+        json!({
+            picked.to_string(): ["Free Pizza", "Reg. Required"],
+            decided.to_string(): ["Games", "Prizes"],
+            added.to_string(): chosen,
+            emptied.to_string(): chosen,
+        })
+    );
+    for (event, id) in others {
+        assert_eq!(
+            stored_stickers(&db, id).await,
+            json!({event.to_string(): chosen})
+        );
+    }
+
+    // The preview has them as soon as the event is saved, and the choices of
+    // events without a slide stay for when they are added.
+    let save = async |version: i64, event_ids: Vec<i64>| {
+        batches::update_batch(
+            &db,
+            ready,
+            batches::DraftUpdate {
+                version,
+                caption_intro: "Our picks".into(),
+                cover_body: "Open mic and more".into(),
+                event_ids,
+            },
+        )
+        .await
+        .unwrap()
+    };
+    let saved = save(1, vec![picked, added]).await;
+    assert_eq!(json!(saved.sticker_selections[&added.to_string()]), chosen);
+    let saved = save(2, vec![decided]).await;
+    assert_eq!(
+        saved.sticker_selections[&decided.to_string()],
+        ["Games", "Prizes"]
+    );
+    let stored = stored_stickers(&db, ready).await;
+    assert_eq!(stored[added.to_string()], chosen);
 }
 
 /// A recruiting post `code` by a new club of `kind`: its roles, added
@@ -1807,13 +1995,7 @@ async fn picks_accumulate_across_days_until_the_carousel_posts() {
         slide_ids(&db, tuesday).await,
         [blizzard, expiring, removed, elsewhere]
     );
-    let stickers: Value = sqlx::query_scalar(
-        "SELECT sticker_selections FROM public.instagram_publish_batches WHERE id = $1",
-    )
-    .bind(tuesday)
-    .fetch_one(&db)
-    .await
-    .unwrap();
+    let stickers = stored_stickers(&db, tuesday).await;
     assert_eq!(
         stickers[blizzard.to_string()],
         json!(["Free Pizza", "Games"])
