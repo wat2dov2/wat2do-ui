@@ -37,6 +37,7 @@
       "cornell": [-76.4735, 42.4534],
       "csuf": [-117.8852, 33.8831],
       "csulb": [-118.1152, 33.7818],
+      "csun": [-118.5291, 34.24],
       "dalhousie": [-63.5917, 44.6366],
       "fiu": [-80.3763, 25.7554],
       "guelph": [-80.2262, 43.5321],
@@ -53,6 +54,7 @@
       "ottawa": [-75.6831, 45.4231],
       "queensu": [-76.4951, 44.2253],
       "rutgers": [-74.4513, 40.5025],
+      "sdsu": [-117.0713, 32.7755],
       "sfu": [-122.9199, 49.2781],
       "sjsu": [-121.8812, 37.3352],
       "temple": [-75.1575, 39.9803],
@@ -65,10 +67,12 @@
       "ulaval": [-71.2747, 46.7817],
       "umanitoba": [-97.1366, 49.8075],
       "umich": [-83.7382, 42.278],
+      "unlv": [-115.1431, 36.1078],
       "upenn": [-75.1932, 39.9522],
       "uqam": [-73.5608, 45.5126],
       "usask": [-106.6314, 52.1334],
       "utm": [-79.6627, 43.5483],
+      "utsa": [-98.6197, 29.5842],
       "utsc": [-79.1874, 43.7845],
       "utsg": [-79.3957, 43.6629],
       "uwaterloo": [-80.5449, 43.4723],
@@ -3805,6 +3809,327 @@
                 "start_date": "2027-04-21",
                 "end_date": "2027-04-28",
                 "source_url": "https://registrar.temple.edu/academic-calendar/2026-2027-academic-calendar"
+              }
+            ]
+          }
+        ]
+      },
+      "csun": {
+        "instructions": "California State University, Northridge (CSUN, the Matadors), Los Angeles, California. Use America/Los_Angeles local dates. Fall 2026 weekday classes began August 24 (weekend classes August 22) and final exams ran December 12-18; Spring 2027 weekday classes begin January 20, spring recess is March 15-21 and final exams run May 8-14. UNLV's student government is also called CSUN and is another school's. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-18",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+              },
+              {
+                "start_date": "2027-05-01",
+                "end_date": "2027-05-08",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-12 to 2026-12-18 in Fall 2026 and run 2027-05-08 to 2027-05-14 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+              },
+              {
+                "start_date": "2027-05-01",
+                "end_date": "2027-05-08",
+                "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+              }
+            ]
+          }
+        ]
+      },
+      "sdsu": {
+        "instructions": "San Diego State University (SDSU, the Aztecs), San Diego, California. Use America/Los_Angeles local dates. Fall 2026 classes began August 24 and final exams ran December 12-18; Spring 2027 classes begin January 21, spring recess is March 29 to April 2 and final exams run May 6-12. South Dakota State University is also SDSU and is another school. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "SDSU Homecoming week ran October 12-17, 2026, with the Homecoming game against Fresno State at Snapdragon Stadium on 2026-10-17. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event, the Homecoming court or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-03",
+                "end_date": "2026-10-18",
+                "source_url": "https://homecoming.sdsu.edu/calendar"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-18",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/fall-2026",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/fall-2026"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/fall-2026"
+              },
+              {
+                "start_date": "2027-04-29",
+                "end_date": "2027-05-06",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/spring-2027"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-12 to 2026-12-18 in Fall 2026 and run 2027-05-06 to 2027-05-12 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-05",
+                "end_date": "2026-12-12",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/fall-2026"
+              },
+              {
+                "start_date": "2027-04-29",
+                "end_date": "2027-05-06",
+                "source_url": "https://registrar.sdsu.edu/calendars/academic/spring-2027"
+              }
+            ]
+          }
+        ]
+      },
+      "unlv": {
+        "instructions": "University of Nevada, Las Vegas (UNLV, the Rebels), Las Vegas, Nevada. Use America/Los_Angeles local dates. Fall 2026 classes began August 24 and final exams ran December 7-12; Spring 2027 classes begin January 19, spring break is March 15-21 and final exams run May 10-15. \"CSUN\" here is UNLV's student government, not Cal State Northridge. The University of Nevada, Reno is another school. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UNLV's Homecoming game was on 2026-10-10, against North Dakota State at Allegiant Stadium. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event, the Homecoming court or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-09-26",
+                "end_date": "2026-10-11",
+                "source_url": "https://unlvrebels.com/news/2026/4/20/homecoming-game-announced-as-part-of-2026-football-themes.aspx"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-12",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-07 to 2026-12-12 in Fall 2026 and run 2027-05-10 to 2027-05-15 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+              }
+            ]
+          }
+        ]
+      },
+      "utsa": {
+        "instructions": "The University of Texas at San Antonio (UTSA or UT San Antonio, the Roadrunners), San Antonio, Texas. Use America/Chicago local dates. Fall 2026 classes began August 19 and final exams ran December 5-9; Spring 2027 classes begin January 19, spring break is March 8-13 and final exams run May 10-14. UT Austin, UT Arlington, UT Dallas and UT Health San Antonio's hospitals are other places. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UTSA Homecoming week ran November 8-14, 2026, with the Homecoming game against North Texas at the Alamodome on 2026-11-14. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event, the Homecoming court or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-31",
+                "end_date": "2026-11-15",
+                "source_url": "https://www.utsa.edu/homecoming/"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-09",
+                "source_url": "https://www.utsa.edu/registrar/files/AcademicCal.pdf",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 19; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-05",
+                "end_date": "2026-08-23",
+                "source_url": "https://www.utsa.edu/registrar/files/AcademicCal.pdf"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-28",
+                "end_date": "2026-12-05",
+                "source_url": "https://www.utsa.edu/registrar/files/AcademicCal.pdf"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.utsa.edu/registrar/reg_materials/reg_calendar_spring.pdf"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-05 to 2026-12-09 in Fall 2026 and run 2027-05-10 to 2027-05-14 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-28",
+                "end_date": "2026-12-05",
+                "source_url": "https://www.utsa.edu/registrar/files/AcademicCal.pdf"
+              },
+              {
+                "start_date": "2027-05-03",
+                "end_date": "2027-05-10",
+                "source_url": "https://www.utsa.edu/registrar/reg_materials/reg_calendar_spring.pdf"
               }
             ]
           }

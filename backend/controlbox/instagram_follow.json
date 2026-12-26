@@ -45,6 +45,9 @@
     "csulb": [
       "lbsu"
     ],
+    "csun": [
+      "northridge"
+    ],
     "dalhousie": [
       "dal"
     ],
@@ -85,6 +88,9 @@
     "rutgers": [
       "ru"
     ],
+    "sdsu": [
+      "sandiegostate"
+    ],
     "sjsu": [
       "sanjosestate"
     ],
@@ -119,6 +125,9 @@
       "michigan",
       "uofm"
     ],
+    "unlv": [
+      "boyd"
+    ],
     "upenn": [
       "penn"
     ],
@@ -129,6 +138,9 @@
       "uoft",
       "utsc",
       "utsg"
+    ],
+    "utsa": [
+      "utsanantonio"
     ],
     "utsc": [
       "uoft",
@@ -169,6 +181,7 @@
     "cornell": "Cornell College (Mount Vernon, Iowa) and Ithaca College, also in Ithaca; Weill Cornell Medicine and Cornell Tech in New York City are other campuses",
     "csuf": "Fullerton College (FC, the Hornets), a community college next door, and the city of Fullerton's high schools, businesses, churches and offices; California State University, Fresno (Fresno State, the Bulldogs), which is also sometimes CSUF; the other Cal States, often written the same way: CSULB (Long Beach), CSUN (Northridge), Cal State LA, CSU Dominguez Hills (CSUDH), Cal Poly Pomona, CSU San Bernardino (CSUSB), CSU San Marcos (CSUSM), CSU Channel Islands (CSUCI) and San Francisco State; other schools nearby: UC Irvine (UCI), Chapman, Hope International University, Cypress College, Santa Ana College and Biola; other Titans: Illinois Wesleyan, the University of Detroit Mercy, Westminster and UW-Oshkosh",
     "csulb": "Long Beach City College (LBCC, the Vikings), the city of Long Beach's high schools, businesses, churches and offices, and the other places called Long Beach (New York, Mississippi, Washington); the other Cal States, often written the same way: CSUF (Fullerton), CSUN (Northridge), CSU Dominguez Hills (CSUDH), Cal State LA, Cal Poly Pomona, CSU San Bernardino (CSUSB), CSU Bakersfield (CSUB) and San Diego State; other schools nearby: UC Irvine (UCI), UCLA, USC, Cerritos College, Golden West College and El Camino College; \"the Beach\" and \"Long Beach State\" (LBSU, once the 49ers and the Dirtbags) are CSULB's own names",
+    "csun": "CSUN Student Government at the University of Nevada, Las Vegas (UNLV), which is also called CSUN; the College of Southern Nevada (CSN); the other Cal States, often written the same way: CSUF (Fullerton), CSULB (Long Beach), Cal State LA, CSU Dominguez Hills (CSUDH), CSU Channel Islands (CSUCI), CSU Bakersfield (CSUB), CSU San Bernardino (CSUSB) and Cal Poly Pomona; the other Los Angeles schools: UCLA, USC, LMU, Occidental, Pierce College, Los Angeles Valley College, Mission College, College of the Canyons and Moorpark College; the city's own Northridge and San Fernando Valley businesses, churches, hospitals, high schools and offices, and the Northridges elsewhere; other Matadors; \"the Matadors\", the Soraya, the Nazarian College and the University Student Union (USU) are CSUN's own",
     "dalhousie": "Dalhousie's Agricultural Campus in Truro is another campus; NSCAD University, Saint Mary's University (SMU), Mount Saint Vincent, the University of King's College and NSCC are other Halifax schools",
     "fiu": "the University of Miami (UM, \"the U\", the Hurricanes, Coral Gables), Miami Dade College (MDC), Florida Memorial University, St. Thomas University, Barry University and Nova Southeastern (NSU); Florida Atlantic (FAU, Boca Raton), the University of Florida (UF), Florida State (FSU), UCF, USF, Florida A&M (FAMU), Florida Tech (FIT), FGCU and UNF; and other Panthers: Pitt, Georgia State, Northern Iowa (UNI), Prairie View A&M and Chapman; the Biscayne Bay Campus (BBC, North Miami), FIU Downtown on Brickell, FIU at I-75 and the Engineering Center are FIU's own Miami campuses",
     "guelph": "the University of Guelph-Humber in Toronto and the Ridgetown campus; Conestoga College has a Guelph campus",
@@ -185,6 +198,7 @@
     "ottawa": "Carleton University, also in Ottawa, Ottawa University (Kansas and Arizona), Algonquin College and La Cité collégiale",
     "queensu": "Queen's University Belfast, Queens College (CUNY, New York), Queens University of Charlotte and Queens (New York) high schools; the Royal Military College (RMC) and St. Lawrence College are other Kingston schools",
     "rutgers": "Rutgers' other campuses, which are not New Brunswick: Rutgers University-Newark (RU-N, runewark, the Scarlet Raiders), Rutgers University-Camden (RUC, RU-Camden, the Scarlet Raptors) and the Rutgers Health schools in Newark and Blackwood (the New Jersey Medical School, the School of Dental Medicine, the School of Health Professions); Rutgers Prep (Rutgers Preparatory School) in Somerset; the other New Jersey schools: Princeton, Rowan, Rider, NJIT, Montclair State, Kean, Stockton, Seton Hall, TCNJ (The College of New Jersey), Stevens and Middlesex College; other schools that are RU: Radford, Regis, Roosevelt and Ryerson (now TMU); the province of New Brunswick in Canada and its University of New Brunswick (UNB); the city of New Brunswick's own businesses, churches, high schools and offices; Piscataway's Busch and Livingston campuses, College Avenue, Cook and Douglass are Rutgers-New Brunswick's own",
+    "sdsu": "South Dakota State University (sdstate.edu, Brookings, South Dakota, the Jackrabbits), which is also SDSU and whose clubs use the same letters in their handles: take an SDSU account only when it says San Diego or Aztecs or names a club San Diego State has; the other San Diego schools: UC San Diego (UCSD, the Tritons), the University of San Diego (USD, the Toreros), Point Loma Nazarene (PLNU), CSU San Marcos (CSUSM), San Diego Mesa, City and Miramar colleges, Grossmont and Southwestern College; SDSU Imperial Valley (Calexico and Brawley), another campus; the other Cal States; other Aztecs, such as high schools and Pima Community College; the city's own businesses, churches, high schools and offices; Aztec Recreation, Associated Students, the Fowler College of Business, Viejas Arena and Snapdragon Stadium are SDSU's own",
     "sfu": "UBC, BCIT, Langara, Douglas College, Kwantlen (KPU), Capilano and the other Vancouver-area schools; SFU's Burnaby, Surrey and Vancouver campuses are all SFU",
     "sjsu": "the other San Jose schools: San José City College (SJCC, the Jaguars), Evergreen Valley College, Santa Clara University (SCU, the Broncos), Lincoln Law School and the city's high schools, businesses, churches and offices; other places called San Jose (Costa Rica, the Philippines); the other Bay Area schools: San Francisco State (SFSU), Cal State East Bay (CSUEB), Stanford, UC Berkeley, UC Santa Cruz (UCSC), De Anza, Foothill and West Valley; the other Cal States: San Diego State (SDSU), Sacramento State, Fresno State and Cal Poly SLO; other Spartans: Michigan State (MSU), UNC Greensboro (UNCG), Norfolk State, the University of Tampa and Case Western",
     "temple": "temples and places of worship, and businesses named Temple; Temple College and the city of Temple, Texas; Temple University Japan (TUJ, Tokyo and Kyoto) and Temple Rome, which are not the Philadelphia campuses; Temple Health and Temple University Hospital's own offices; the other Philadelphia schools: Penn (UPenn), Drexel, Saint Joseph's (SJU), La Salle, Villanova, Thomas Jefferson, the Community College of Philadelphia (CCP), Moore College of Art, Chestnut Hill and Holy Family; other schools that are TU: Tulane, Towson, Trinity and the University of Tulsa; other Owls: Rice, Florida Atlantic (FAU), Kennesaw State, Southern Connecticut and Bryn Mawr; Temple's Main, Ambler, Center City (TUCC) and Health Sciences campuses, the School of Podiatric Medicine (TUSPM), Fox, Klein, Tyler, Boyer and Beasley (Temple Law) are its own",
@@ -197,10 +211,12 @@
     "ulaval": "schools in the city of Laval (Collège Montmorency) and Quebec City's CEGEPs (Garneau, Sainte-Foy, Limoilou)",
     "umanitoba": "every other UM or U of M: the Universities of Michigan, Minnesota, Memphis, Miami, Maryland (UMD), Massachusetts (UMass), Missouri (Mizzou), Mississippi and Montana; and the University of Winnipeg, Red River College and Brandon University",
     "umich": "Michigan State University (MSU), Eastern, Western and Central Michigan, Wayne State, every other UM or U of M (Minnesota, Manitoba, Memphis, Miami, Maryland (UMD), Massachusetts (UMass), Missouri, Mississippi, Montana), and UM-Dearborn and UM-Flint, other campuses",
+    "unlv": "the University of Nevada, Reno (UNR or \"Nevada\", the Wolf Pack), the state's other university; the University of Nebraska-Lincoln (UNL); California State University, Northridge (CSUN, the Matadors): \"CSUN\" is also the name of UNLV's undergraduate student government; the other Las Vegas schools: the College of Southern Nevada (CSN), Nevada State University (NSU), Touro University Nevada and Roseman University; other Rebels: Ole Miss (the University of Mississippi) and many high schools; the city's own casinos, hotels, clubs, shows, churches, high schools and offices; the Lee Business School, the William S. Boyd School of Law, the Kirk Kerkorian School of Medicine, the Thomas & Mack Center and Allegiant Stadium games are UNLV's own",
     "upenn": "Penn State (PSU, State College) and its campuses, Pennsylvania College of Technology (Penn College), the William Penn Charter School, and other Philadelphia schools (Temple, Drexel, Villanova, Saint Joseph's, Jefferson)",
     "uqam": "the other Université du Québec schools (UQTR, UQAC, UQO, UQAR, UQAT, ÉTS, INRS) and the other Montreal schools (McGill, Concordia, UdeM)",
     "usask": "the University of Regina and Saskatchewan Polytechnic",
     "utm": "U of T St. George and U of T Scarborough, which are other campuses; Sheridan College, also in Mississauga",
+    "utsa": "the other UT schools, whose clubs often have the same names: UT Austin (UT, the Longhorns), UT Arlington (UTA, the Mavericks), UT Dallas (UTD), UT El Paso (UTEP), UT Rio Grande Valley (UTRGV), UT Tyler and UT Permian Basin; UT Health San Antonio (UTHSA), the medical school's own offices and clubs; the University of Technology Sydney (UTS) in Australia, whose student association is UTSA; the other San Antonio schools: Trinity University, St. Mary's University, the University of the Incarnate Word (UIW), Our Lady of the Lake, Texas A&M-San Antonio (TAMUSA), San Antonio College (SAC), Northwest Vista and Palo Alto College; other Roadrunners: Cal State Bakersfield (CSUB) and Metropolitan State University of Denver; the city's own businesses, churches, high schools and offices; \"UT San Antonio\", the Main Campus, the Downtown Campus, the Alvarez College of Business and the Klesse College are UTSA's own",
     "utsc": "U of T St. George and U of T Mississauga, which are other campuses; Centennial College, also in Scarborough",
     "utsg": "U of T Mississauga and U of T Scarborough, which are other campuses; TMU, OCAD U and York, other Toronto schools",
     "uwaterloo": "every other UW: the University of Washington (Seattle; Huskies; HUB, Red Square, Kane, Suzzallo, Odegaard, Thomson THO, Moore MOR, Mary Gates MGH; Bothell and Tacoma campuses), the University of Wisconsin (Madison and the other UW System campuses; Badgers), the University of Winnipeg, the University of Windsor, the University of Western Ontario (UWO, Western) and the University of West Florida; also Wilfrid Laurier University and Conestoga College, other schools in the same cities",
