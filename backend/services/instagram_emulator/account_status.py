@@ -56,8 +56,10 @@ _ICON_PIXELS_MIN = 150
 # Rows that reach this far down the screen may have more below them.
 _LOW_ON_SCREEN = 0.8
 # Settings and Account Status load from the network: on a busy emulator a screen took
-# over the usual wait to draw (2026-12-03, wat2do.uwaterloo's Settings).
-_LOAD_SECONDS = 40
+# over the usual wait to draw (2026-12-03, wat2do.uwaterloo's Settings), and on a busy Mac
+# one read of the screen took 20 to 35 s and the profile showed only after 63 s
+# (2026-12-25), so 40 s allowed one or two looks.
+_LOAD_SECONDS = 90
 _MORE_ROWS_SCROLLS = 3
 
 
