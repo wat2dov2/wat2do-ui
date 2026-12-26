@@ -51,6 +51,14 @@
     "dalhousie": [
       "dal"
     ],
+    "georgiastate": [
+      "gsu",
+      "gastate"
+    ],
+    "gmu": [
+      "mason",
+      "georgemason"
+    ],
     "guelph": [
       "uofg"
     ],
@@ -113,6 +121,9 @@
     "udem": [
       "umontreal"
     ],
+    "uic": [
+      "illinoischicago"
+    ],
     "ulaval": [
       "laval"
     ],
@@ -133,6 +144,9 @@
     ],
     "usask": [
       "uofs"
+    ],
+    "uta": [
+      "utarlington"
     ],
     "utm": [
       "uoft",
@@ -184,6 +198,8 @@
     "csun": "CSUN Student Government at the University of Nevada, Las Vegas (UNLV), which is also called CSUN; the College of Southern Nevada (CSN); the other Cal States, often written the same way: CSUF (Fullerton), CSULB (Long Beach), Cal State LA, CSU Dominguez Hills (CSUDH), CSU Channel Islands (CSUCI), CSU Bakersfield (CSUB), CSU San Bernardino (CSUSB) and Cal Poly Pomona; the other Los Angeles schools: UCLA, USC, LMU, Occidental, Pierce College, Los Angeles Valley College, Mission College, College of the Canyons and Moorpark College; the city's own Northridge and San Fernando Valley businesses, churches, hospitals, high schools and offices, and the Northridges elsewhere; other Matadors; \"the Matadors\", the Soraya, the Nazarian College and the University Student Union (USU) are CSUN's own",
     "dalhousie": "Dalhousie's Agricultural Campus in Truro is another campus; NSCAD University, Saint Mary's University (SMU), Mount Saint Vincent, the University of King's College and NSCC are other Halifax schools",
     "fiu": "the University of Miami (UM, \"the U\", the Hurricanes, Coral Gables), Miami Dade College (MDC), Florida Memorial University, St. Thomas University, Barry University and Nova Southeastern (NSU); Florida Atlantic (FAU, Boca Raton), the University of Florida (UF), Florida State (FSU), UCF, USF, Florida A&M (FAMU), Florida Tech (FIT), FGCU and UNF; and other Panthers: Pitt, Georgia State, Northern Iowa (UNI), Prairie View A&M and Chapman; the Biscayne Bay Campus (BBC, North Miami), FIU Downtown on Brickell, FIU at I-75 and the Engineering Center are FIU's own Miami campuses",
+    "georgiastate": "the other schools that are GSU: Georgia Southern (Statesboro and Savannah, the Eagles), Grambling State (Louisiana, the Tigers), Governors State (Illinois, the Jaguars) and Glenville State; the other Georgia schools: the University of Georgia (UGA, Athens, the Bulldogs), Georgia Tech (GT, the Yellow Jackets), Georgia College (GCSU), Georgia Gwinnett (GGC), Georgia Southwestern, Kennesaw State (KSU), West Georgia (UWG), Clayton State, Augusta, Valdosta State, Savannah State and Albany State; the other Atlanta schools: Emory, Morehouse, Spelman, Clark Atlanta, Oglethorpe, Agnes Scott, SCAD Atlanta, Mercer and Atlanta Metropolitan State; Georgia State's own Perimeter College campuses (Alpharetta, Clarkston, Decatur, Dunwoody and Newton), whose students and groups are separate and not counted; schools in the country of Georgia; the State of Georgia's agencies; other Panthers: Pitt, FIU, Northern Iowa, Eastern Illinois, Milwaukee, High Point, Prairie View A&M, Clark Atlanta and the Carolina Panthers; the Robinson College of Business, Georgia State Law, the Andrew Young School and the School of Public Health are its own",
+    "gmu": "people named Mason, the Freemasons and masonry trades, Mason jars, the town and high school of Mason, Ohio and other high schools named George Mason or Mason; Mason Korea (George Mason University Korea in Songdo, Incheon), which has its own students and groups and is not counted; the other schools around Washington: George Washington (GW or GWU), Georgetown, American (AU), Howard, Catholic, Maryland (UMD), Marymount, Northern Virginia Community College (NOVA), Gallaudet and Trinity Washington; the other Virginia schools: James Madison (JMU, the Dukes), Virginia (UVA), Virginia Tech, VCU, Old Dominion (ODU), William & Mary, Mary Washington, Liberty and Radford; other Patriots: the New England Patriots, Francis Marion, UT Tyler, Dallas Baptist and Cumberlands; the city and county of Fairfax and their own offices; Mason's Fairfax, Mason Square (Arlington, with the Antonin Scalia Law School and the Carter School) and SciTech (Manassas) campuses are its own",
     "guelph": "the University of Guelph-Humber in Toronto and the Ridgetown campus; Conestoga College has a Guelph campus",
     "houston": "the University of Hawaii, which is also UH (UH Manoa, UH Hilo and UH West Oahu, the Rainbow Warriors and Vulcans); the UH System's other universities, which are not UH's own campuses: UH-Downtown (UHD, the Gators), UH-Clear Lake (UHCL, the Hawks) and UH-Victoria (UHV, the Jaguars); the other Houston schools: Rice, Texas Southern (TSU), Houston Christian (HCU, once Houston Baptist, HBU), the University of St. Thomas, UTHealth Houston, Baylor College of Medicine, Houston Community College (HCC), San Jacinto College and Lone Star College; Sam Houston State (SHSU, Huntsville) and Huston-Tillotson; other Texas schools: UT Austin, Texas A&M, Texas State and Texas Tech; other Cougars, also \"Coogs\" or \"Cougs\": BYU, Washington State (WSU), the College of Charleston and Chicago State; the city's own businesses, churches, high schools and offices; UH at Sugar Land and UH at Katy are UH's own",
     "hunter": "the other CUNY colleges, whose clubs and names are often alike: Baruch, City College (CCNY), Brooklyn College, Queens College, John Jay, Lehman, York, City Tech, Medgar Evers, the College of Staten Island (CSI), BMCC, LaGuardia, Hostos, Kingsborough, Queensborough, Guttman, Bronx Community College, the CUNY Graduate Center and CUNY Law; the other New York schools: NYU, Columbia, Barnard, Fordham, Pace, The New School, Marymount Manhattan and St. John's; Hunter College High School (HCHS) and Hunter College Elementary School, other schools on East 94th Street; people whose first or last name is Hunter; hunting, and places and businesses named Hunter, such as Hunter Mountain and the town of Hunter in New York; Hunter in Newcastle, Australia; other Hawks: Saint Joseph's, Iowa (the Hawkeyes) and Hartford; the Silberman School of Social Work, the Hunter-Bellevue School of Nursing and the Brookdale campus are Hunter's own",
@@ -208,6 +224,7 @@
     "ucalgary": "Mount Royal University (MRU, the Cougars), SAIT (the Trojans), Bow Valley College, Ambrose University and St. Mary's University, all also in Calgary",
     "ucf": "the University of Florida (UF, Gainesville), the University of South Florida (USF, Tampa), Florida State (FSU), FIU, FAU, UNF, FGCU and Florida Poly; Orlando's other colleges (Valencia College, Seminole State, Rollins College, Full Sail University); and other UC or Central schools: the University of California campuses (UCLA, UC San Diego, UC Davis and so on), the University of Cincinnati, the University of Chicago, Central Michigan, and the Universities of Central Arkansas (UCA), Central Oklahoma (UCO) and Central Missouri (UCM); UCF Downtown and the Rosen College of Hospitality Management are UCF's own Orlando campuses",
     "udem": "the Université de Moncton, and Polytechnique Montréal and HEC Montréal (separate schools on the same campus), and the other Montreal schools (McGill, Concordia, UQAM)",
+    "uic": "the other University of Illinois campuses, which are not UIC's own: Urbana-Champaign (UIUC or Illinois, the Illini) and Springfield (UIS); the University of Iowa (UI, uiowa) and the University of Idaho; the International Union of Railways, which is also UIC; the other Chicago schools: the University of Chicago (UChicago), DePaul, Loyola Chicago (LUC), Northwestern (NU), Illinois Tech (IIT), Columbia College Chicago, Roosevelt, Northeastern Illinois (NEIU), Chicago State (CSU), Rush, the School of the Art Institute (SAIC), Saint Xavier, North Park and the City Colleges of Chicago; other schools that are the Flames: Liberty; UIC's Colleges of Medicine in Peoria and Rockford, whose groups are their own; UI Health and the hospital's own offices; UIC Law (once the John Marshall Law School) and the College of Medicine in Chicago (UICOM) are its own",
     "ulaval": "schools in the city of Laval (Collège Montmorency) and Quebec City's CEGEPs (Garneau, Sainte-Foy, Limoilou)",
     "umanitoba": "every other UM or U of M: the Universities of Michigan, Minnesota, Memphis, Miami, Maryland (UMD), Massachusetts (UMass), Missouri (Mizzou), Mississippi and Montana; and the University of Winnipeg, Red River College and Brandon University",
     "umich": "Michigan State University (MSU), Eastern, Western and Central Michigan, Wayne State, every other UM or U of M (Minnesota, Manitoba, Memphis, Miami, Maryland (UMD), Massachusetts (UMass), Missouri, Mississippi, Montana), and UM-Dearborn and UM-Flint, other campuses",
@@ -215,6 +232,7 @@
     "upenn": "Penn State (PSU, State College) and its campuses, Pennsylvania College of Technology (Penn College), the William Penn Charter School, and other Philadelphia schools (Temple, Drexel, Villanova, Saint Joseph's, Jefferson)",
     "uqam": "the other Université du Québec schools (UQTR, UQAC, UQO, UQAR, UQAT, ÉTS, INRS) and the other Montreal schools (McGill, Concordia, UdeM)",
     "usask": "the University of Regina and Saskatchewan Polytechnic",
+    "uta": "the University of Utah and Utah's other schools, whose handles also start with \"uta\" (Utah State, Utah Valley, Utah Tech), and the University of Tampa (UTampa); the other University of Texas schools, which are not UTA's own campuses: UT Austin (also written UT, the Longhorns), UT Dallas (UTD, the Comets), UTSA (San Antonio, the Roadrunners), UT Tyler, UTEP (El Paso), UTRGV (Rio Grande Valley) and UT Permian Basin; Universiti Tunku Abdul Rahman (UTAR, Malaysia) and the University of Tasmania (UTAS); the other Dallas-Fort Worth schools: TCU, SMU, UNT (North Texas, Denton), Texas Woman's (TWU), Texas Wesleyan, Dallas Baptist, Tarrant County College (TCC) and Arlington Baptist; other places named Arlington: the city of Arlington, Texas and its school district (AISD), Arlington, Virginia and Marymount University there; the Dallas Mavericks (Mavs) and other Mavericks: Nebraska Omaha, Minnesota State Mankato and Colorado Mesa; UTA Fort Worth, CAPPA and the College of Nursing are UTA's own",
     "utm": "U of T St. George and U of T Scarborough, which are other campuses; Sheridan College, also in Mississauga",
     "utsa": "the other UT schools, whose clubs often have the same names: UT Austin (UT, the Longhorns), UT Arlington (UTA, the Mavericks), UT Dallas (UTD), UT El Paso (UTEP), UT Rio Grande Valley (UTRGV), UT Tyler and UT Permian Basin; UT Health San Antonio (UTHSA), the medical school's own offices and clubs; the University of Technology Sydney (UTS) in Australia, whose student association is UTSA; the other San Antonio schools: Trinity University, St. Mary's University, the University of the Incarnate Word (UIW), Our Lady of the Lake, Texas A&M-San Antonio (TAMUSA), San Antonio College (SAC), Northwest Vista and Palo Alto College; other Roadrunners: Cal State Bakersfield (CSUB) and Metropolitan State University of Denver; the city's own businesses, churches, high schools and offices; \"UT San Antonio\", the Main Campus, the Downtown Campus, the Alvarez College of Business and the Klesse College are UTSA's own",
     "utsc": "U of T St. George and U of T Mississauga, which are other campuses; Centennial College, also in Scarborough",

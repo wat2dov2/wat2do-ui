@@ -41,6 +41,10 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   dalhousie: { streetAddress: "6283 Alumni Crescent", addressLocality: "Halifax", addressRegion: "NS", postalCode: "B3H 4R2", addressCountry: "CA" },
   // SOURCE: https://www.fiu.edu/about/contact-us/ (Modesto A. Maidique Campus)
   fiu: { streetAddress: "11200 SW 8th Street", addressLocality: "Miami", addressRegion: "FL", postalCode: "33199", addressCountry: "US" },
+  // SOURCE: https://www.usg.edu/institutions/georgia-state-university/ (city and ZIP code; the street is from web search listings and the US Census geocoder, since gsu.edu is closed to robots)
+  georgiastate: { streetAddress: "33 Gilmer Street SE", addressLocality: "Atlanta", addressRegion: "GA", postalCode: "30303", addressCountry: "US" },
+  // SOURCE: https://www.gmu.edu/admissions-aid/contact-us (site footer)
+  gmu: { streetAddress: "4400 University Drive", addressLocality: "Fairfax", addressRegion: "VA", postalCode: "22030", addressCountry: "US" },
   // SOURCE: https://www.uoguelph.ca/admission/undergraduate/contact
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
   // SOURCE: https://www.uh.edu/class/english/about/contact/index.php (uh.edu's own footer gives only "Houston, Texas 77204")
@@ -89,6 +93,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   ucf: { streetAddress: "4000 Central Florida Blvd.", addressLocality: "Orlando", addressRegion: "FL", postalCode: "32816", addressCountry: "US" },
   // SOURCE: https://www.umontreal.ca/
   udem: { streetAddress: "2900, boul. Édouard-Montpetit", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H3T 1J4", addressCountry: "CA" },
+  // SOURCE: https://www.uic.edu/ (site footer)
+  uic: { streetAddress: "1200 West Harrison Street", addressLocality: "Chicago", addressRegion: "IL", postalCode: "60607", addressCountry: "US" },
   // SOURCE: https://www.ulaval.ca/
   ulaval: { streetAddress: "2325, rue de l'Université", addressLocality: "Québec", addressRegion: "QC", postalCode: "G1V 0A6", addressCountry: "CA" },
   // SOURCE: https://umanitoba.ca/about-um/president (Fort Garry campus)
@@ -103,6 +109,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   uqam: { streetAddress: "405, rue Sainte-Catherine Est", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2L 2C4", addressCountry: "CA" },
   // SOURCE: https://www.usask.ca/contact/
   usask: { streetAddress: "105 Administration Place", addressLocality: "Saskatoon", addressRegion: "SK", postalCode: "S7N 5A2", addressCountry: "CA" },
+  // SOURCE: https://www.uta.edu/ (site footer)
+  uta: { streetAddress: "701 S. Nedderman Drive", addressLocality: "Arlington", addressRegion: "TX", postalCode: "76019", addressCountry: "US" },
   // SOURCE: https://www.utm.utoronto.ca/
   utm: { streetAddress: "3359 Mississauga Road", addressLocality: "Mississauga", addressRegion: "ON", postalCode: "L5L 1C6", addressCountry: "CA" },
   // SOURCE: https://campusrec.utsa.edu/club-sports/ (site footer)
