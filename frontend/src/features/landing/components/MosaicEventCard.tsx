@@ -1,21 +1,20 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { EventCard } from "@/features/events/components/EventCard";
 import type { HeldSquare } from "@/features/landing/hooks/useHeldSquare";
 import { mosaicCardWidth, placeMosaicCard, squareOutline } from "@/features/landing/lib/mosaicCardPlacement";
-import { mosaicEvent } from "@/features/landing/lib/mosaicEvents";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import type { Event } from "@/shared/types";
 
 /**
  * The event card of the mosaic square the pointer rests on, floating beside it
  * like a tooltip, and the outline that shows which square it is. The pointer
  * passes through both, so the squares under the card can still be reached.
  */
-export function MosaicEventCard({ square }: { square: HeldSquare }) {
+export function MosaicEventCard({ square, event }: { square: HeldSquare; event: Event }) {
   const floating = useRef<HTMLDivElement>(null);
   const { schoolBySlug } = useSchoolDirectory();
-  const event = useMemo(() => mosaicEvent(square.poster), [square.poster]);
   const width = mosaicCardWidth(square.area);
 
   // Before paint, since where it goes depends on how tall the card turned out.
