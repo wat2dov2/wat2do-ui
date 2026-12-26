@@ -288,6 +288,7 @@ def _plan(
         "batch_id": batch["id"],
         "permalink": batch["permalink"],
         "published_at": batch["published_at"],
+        "posted_minutes_ago": _minutes_since(batch["published_at"]),
         "song_due": song,
         "engage_due": engage,
         "story_due": story_due,
@@ -310,6 +311,13 @@ def _plan(
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
     return plan
+
+
+def _minutes_since(moment: str) -> int:
+    """How old the post on screen must be: Instagram's profile can go on showing an older
+    post first long after ours went up (2026-12-26, on the test account: the song, place,
+    like and GIF went to the post before it, whose cover was the same)."""
+    return int((datetime.now(timezone.utc) - datetime.fromisoformat(moment)).total_seconds() // 60)
 
 
 def _kept_engagement() -> dict[str, Any] | None:

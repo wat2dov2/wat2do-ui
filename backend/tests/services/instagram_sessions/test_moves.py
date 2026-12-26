@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -946,8 +947,12 @@ def carousel(monkeypatch):
 
 
 def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
+    posted = datetime.now(timezone.utc) - timedelta(minutes=7, seconds=20)
+    carousel.waiting["published_at"] = posted.isoformat()
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
     assert plan["permalink"] == WAITING["permalink"]
+    # The post's age as the app shows it, so an older post is never taken for this one.
+    assert plan["posted_minutes_ago"] == 7
     assert plan["song_due"] and plan["engage_due"] and plan["story_due"]
     # The songs in play order, as many as a sitting tries.
     assert plan["songs"] == [f"song {n}" for n in range(moves._PLANNED_SONGS)]

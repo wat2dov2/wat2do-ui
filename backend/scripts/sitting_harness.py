@@ -96,6 +96,14 @@ BATCH_COLUMNS = (
 )
 # How long the app gets to draw a screen the check opened.
 SETTLE_SECONDS = 4
+# The test account's posts have no link, and its profile can show an older post first for
+# half an hour, even pulled down (2026-12-26: a check read the test before's post, whose
+# cover was the same), so the check looks at the opened post's age and starts afresh.
+_OPEN_ATTEMPTS = 3
+_POST_HEADER = re.compile(r"^\S+ posted an? ")
+_AGE = re.compile(r"\b(\d+) (second|minute|hour|day)s? ago")
+_UNIT_MINUTES = {"second": 1 / 60, "minute": 1, "hour": 60, "day": 24 * 60}
+_AGE_SLACK_MINUTES = 3
 REPORT_KEYS = {"posted", "finished", "stories", "claims_sent", "problems"}
 
 
@@ -172,7 +180,7 @@ def main() -> int:
             result["sitting_ended_at"] = datetime.now(timezone.utc).isoformat()
             device.use_android_user(user)
         result["screen_checks"] = check_on_screen(
-            device, school, user, folder, (newest_batch(school) or {}).get("permalink")
+            device, school, user, folder, newest_batch(school)
         )
         if not args.verify_only:
             result["status_read"] = status_pass.run(device, school)
@@ -318,28 +326,36 @@ def check_on_screen(
     school: str,
     user: int,
     folder: Path,
-    permalink: str | None = None,
+    batch: dict[str, Any] | None = None,
     prefix: str = "",
 ) -> dict[str, Any]:
     """Open the account's post (by its link when the batch has one, else the grid's
-    newest) and its story, and keep what each shows."""
+    newest, from a fresh start of the app while that one is not as old as the batch) and
+    its story, and keep what each shows."""
+    permalink = (batch or {}).get("permalink")
+    published_at = (batch or {}).get("published_at")
     account = school_account_username(school)
     seen: dict[str, Any] = {}
     try:
-        _open_profile(device, user, account)
-        seen["profile"] = _keep(device, folder, f"{prefix}profile")
-        if permalink and "/p/" in permalink:
-            # The app's profile page can be minutes stale (2026-12-02 19:49: it still
-            # showed 30 posts and the day-old post first after the new one went up).
-            device.open_instagram(user, permalink)
-        else:
-            newest = _newest_post(device.screen())
-            if newest is None:
-                seen["error"] = "No post in the profile grid"
-                return seen
-            device.tap(newest)
-        time.sleep(SETTLE_SECONDS)
-        seen["post"] = _keep(device, folder, f"{prefix}post")
+        for _ in range(_OPEN_ATTEMPTS):
+            _open_profile(device, user, account)
+            seen["profile"] = _keep(device, folder, f"{prefix}profile")
+            if permalink and "/p/" in permalink:
+                # The app's profile page can be minutes stale (2026-12-02 19:49: it still
+                # showed 30 posts and the day-old post first after the new one went up).
+                device.open_instagram(user, permalink)
+            else:
+                newest = _newest_post(device.screen())
+                if newest is None:
+                    seen["error"] = "No post in the profile grid"
+                    return seen
+                device.tap(newest)
+            time.sleep(SETTLE_SECONDS)
+            seen["post"] = _keep(device, folder, f"{prefix}post")
+            seen["post"]["texts"] = _first_post(seen["post"]["texts"])
+            if published_at is None or _age_fits(seen["post"], published_at):
+                break
+            device.reset_app(user)
         comments = _node(device.screen(), "Comment")
         if comments is not None:
             device.tap(comments)
@@ -367,9 +383,7 @@ def first_pass(device: EmulatorDevice, school: str, user: int, folder: Path) -> 
     seen["moves"] = moves_since(school, started)
     seen["batch"] = newest_batch(school)
     device.use_android_user(user)
-    seen["screen"] = check_on_screen(
-        device, school, user, folder, (seen["batch"] or {}).get("permalink"), "first-pass-"
-    )
+    seen["screen"] = check_on_screen(device, school, user, folder, seen["batch"], "first-pass-")
     return seen
 
 
@@ -379,6 +393,22 @@ def post_count(device: EmulatorDevice, school: str, user: int, folder: Path) -> 
     went on finishing the day-old one)."""
     _open_profile(device, user, school_account_username(school))
     return _posts(_keep(device, folder, "profile-before")["texts"])
+
+
+def _first_post(texts: list[str]) -> list[str]:
+    """What the opened post shows, without the posts listed under it."""
+    headers = [n for n, text in enumerate(texts) if _POST_HEADER.search(text)]
+    return texts[: headers[1]] if len(headers) > 1 else texts
+
+
+def _age_fits(post: dict[str, Any], published_at: str) -> bool:
+    """The post on screen went up when the batch did, give or take the unit it is shown in."""
+    shown = next((match for text in post["texts"] if (match := _AGE.search(text))), None)
+    if shown is None:
+        return False
+    unit = _UNIT_MINUTES[shown.group(2)]
+    age = datetime.fromisoformat(post["at"]) - datetime.fromisoformat(published_at)
+    return abs(int(shown.group(1)) * unit - age.total_seconds() / 60) <= unit + _AGE_SLACK_MINUTES
 
 
 def _open_profile(device: EmulatorDevice, user: int, account: str) -> None:
@@ -401,7 +431,8 @@ def _keep(device: EmulatorDevice, folder: Path, name: str) -> dict[str, Any]:
     nodes = device.screen()
     (folder / f"check-{name}.png").write_bytes(device.screenshot())
     texts = [text for node in nodes for text in (node.text, node.description) if text]
-    return {"screenshot": f"check-{name}.png", "texts": texts}
+    at = datetime.now(timezone.utc).isoformat()
+    return {"screenshot": f"check-{name}.png", "texts": texts, "at": at}
 
 
 def _newest_post(nodes: list[Node]) -> Node | None:
@@ -543,6 +574,13 @@ def checklist(school: str, result: dict[str, Any]) -> list[dict[str, Any]]:
     after = _posts((seen.get("profile") or {}).get("texts", []))
     checks = [
         ("posted", batch.get("status") == "published", f"batch {batch.get('status')}"),
+        (
+            "the posted carousel on screen",
+            bool(seen.get("post"))
+            and bool(batch.get("published_at"))
+            and _age_fits(seen["post"], batch["published_at"]),
+            f"posted {batch.get('published_at')}; an older post says nothing of this one",
+        ),
         ("song recorded", batch.get("music_status") == "added", track or "no song"),
         ("song on the post", bool(title) and title in post, f"looked for {title!r}"),
         (
