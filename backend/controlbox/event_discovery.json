@@ -40,6 +40,8 @@
       "csun": [-118.5291, 34.24],
       "dalhousie": [-63.5917, 44.6366],
       "fiu": [-80.3763, 25.7554],
+      "georgiastate": [-84.3862, 33.754],
+      "gmu": [-77.3075, 38.8315],
       "guelph": [-80.2262, 43.5321],
       "houston": [-95.3441, 29.7208],
       "hunter": [-73.9653, 40.769],
@@ -64,6 +66,7 @@
       "ucalgary": [-114.13, 51.0784],
       "ucf": [-81.1971, 28.5996],
       "udem": [-73.6152, 45.5031],
+      "uic": [-87.65, 41.8715],
       "ulaval": [-71.2747, 46.7817],
       "umanitoba": [-97.1366, 49.8075],
       "umich": [-83.7382, 42.278],
@@ -71,6 +74,7 @@
       "upenn": [-75.1932, 39.9522],
       "uqam": [-73.5608, 45.5126],
       "usask": [-106.6314, 52.1334],
+      "uta": [-97.1131, 32.7302],
       "utm": [-79.6627, 43.5483],
       "utsa": [-98.6197, 29.5842],
       "utsc": [-79.1874, 43.7845],
@@ -3571,6 +3575,338 @@
                 "start_date": "2027-05-14",
                 "end_date": "2027-05-21",
                 "source_url": "https://enrollmentmanagement.baruch.cuny.edu/registrar/academic-calendar/"
+              }
+            ]
+          }
+        ]
+      },
+      "georgiastate": {
+        "instructions": "Georgia State University (GSU, the Panthers), Atlanta, Georgia. Use America/New_York local dates. Fall 2026 classes began August 24, Thanksgiving break was November 23-28 and final exams ran December 8-15; Spring 2027 classes begin January 11, spring break is March 15-21 and final exams run April 27 to May 4. The Perimeter College campuses are separate. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "Georgia State's 2026 Homecoming football game was against Old Dominion at Center Parc Credit Union Stadium on 2026-10-03. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-09-19",
+                "end_date": "2026-10-04",
+                "source_url": "https://georgiastatesports.com/news/2026/8/10/georgia-state-announces-2026-football-promotional-schedule.aspx"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-15",
+                "source_url": "https://www.usg.edu/academic-calendars/fall/2026/",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://www.usg.edu/academic-calendars/fall/2026/"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
+                "source_url": "https://www.usg.edu/academic-calendars/fall/2026/"
+              },
+              {
+                "start_date": "2027-04-20",
+                "end_date": "2027-04-27",
+                "source_url": "https://www.usg.edu/academic-calendars/spring/2027/"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-08 to 2026-12-15 in Fall 2026 and run 2027-04-27 to 2027-05-04 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-08",
+                "source_url": "https://www.usg.edu/academic-calendars/fall/2026/"
+              },
+              {
+                "start_date": "2027-04-20",
+                "end_date": "2027-04-27",
+                "source_url": "https://www.usg.edu/academic-calendars/spring/2027/"
+              }
+            ]
+          }
+        ]
+      },
+      "gmu": {
+        "instructions": "George Mason University (GMU or Mason, the Patriots), Fairfax, Virginia. Use America/New_York local dates. Fall 2026 classes began August 24, Thanksgiving was November 26 and final exams ran December 9-16; Spring 2027 classes begin January 19, spring recess is March 8-14 and final exams run May 5-12. Mason Korea is not one of these campuses. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "George Mason Homecoming runs January 28 to February 7, 2027, with the men's basketball Homecoming game against George Washington at EagleBank Arena on 2027-02-06 at noon. The editorial display span starts 14 days before the game. Tag only an explicit homecoming event, such as a named Homecoming week event or the game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2027-01-23",
+                "end_date": "2027-02-07",
+                "source_url": "https://homecoming.gmu.edu/student-event-schedule/"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-16",
+                "source_url": "https://registrar.gmu.edu/calendars-2/fall_2026/",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://registrar.gmu.edu/calendars-2/fall_2026/"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
+                "source_url": "https://registrar.gmu.edu/fall-2026-final-exam-schedule/"
+              },
+              {
+                "start_date": "2027-04-28",
+                "end_date": "2027-05-05",
+                "source_url": "https://registrar.gmu.edu/calendars-2/spring_2027/"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-09 to 2026-12-16 in Fall 2026 and run 2027-05-05 to 2027-05-12 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-12-02",
+                "end_date": "2026-12-09",
+                "source_url": "https://registrar.gmu.edu/fall-2026-final-exam-schedule/"
+              },
+              {
+                "start_date": "2027-04-28",
+                "end_date": "2027-05-05",
+                "source_url": "https://registrar.gmu.edu/calendars-2/spring_2027/"
+              }
+            ]
+          }
+        ]
+      },
+      "uic": {
+        "instructions": "The University of Illinois Chicago (UIC, the Flames), Chicago, Illinois. Use America/Chicago local dates. Fall 2026 classes began August 24, Thanksgiving was November 26-27 and final exams ran December 7-11; Spring 2027 classes begin January 11, spring vacation is March 22-26 and final exams run May 3-7. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UIC Homecoming Week ran November 6-14, 2026. The editorial display span starts 14 days before the week's last day, November 14. Tag only an explicit homecoming event, such as a named Homecoming week event or a game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-31",
+                "end_date": "2026-11-15",
+                "source_url": "https://today.uic.edu/events/uic-homecoming-week-2026/"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-11",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 24; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-10",
+                "end_date": "2026-08-30",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+              },
+              {
+                "start_date": "2027-04-26",
+                "end_date": "2027-05-03",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-07 to 2026-12-11 in Fall 2026 and run 2027-05-03 to 2027-05-07 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-30",
+                "end_date": "2026-12-07",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+              },
+              {
+                "start_date": "2027-04-26",
+                "end_date": "2027-05-03",
+                "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+              }
+            ]
+          }
+        ]
+      },
+      "uta": {
+        "instructions": "The University of Texas at Arlington (UTA, the Mavericks or Mavs), Arlington, Texas. Use America/Chicago local dates. Fall 2026 classes began August 17, there were no classes from November 25, Thanksgiving was November 26-27 and final exams ran December 3-9; Spring 2027 classes begin January 11, spring vacation is March 8-12 and final exams run April 29 to May 5. Display windows are editorial only and do not prove an event theme.",
+        "seasons": [
+          {
+            "id": "homecoming",
+            "instructions": "UTA Homecoming week ran November 8-14, 2026, with the Bash concert in Texas Hall on November 12 and home basketball and volleyball games that weekend. The editorial display span starts 14 days before the week's last day, November 14. Tag only an explicit homecoming event, such as a named Homecoming week event, the Homecoming Bash or a game named as the homecoming game; a regular game or unrelated alumni event does not qualify.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-31",
+                "end_date": "2026-11-15",
+                "source_url": "https://www.uta.edu/student-affairs/homecoming"
+              }
+            ]
+          },
+          {
+            "id": "holidays",
+            "instructions": "This school is in the United States; local Thanksgiving is 2026-11-26. Windows are editorial discovery periods, not school closure dates. Tag explicit holiday celebrations, meals, parties or seasonal cultural gatherings only; do not tag generic autumn or December events. Halloween is October 31; its October 17-31 display window is editorial and does not assert a campus event or closure.",
+            "display_windows": [
+              {
+                "start_date": "2026-10-17",
+                "end_date": "2026-10-31",
+                "source_url": "https://www.census.gov/newsroom/facts-for-features/2025/halloween.html",
+                "filter_id": "halloween"
+              },
+              {
+                "start_date": "2026-11-19",
+                "end_date": "2026-11-28",
+                "source_url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+                "filter_id": "thanksgiving"
+              },
+              {
+                "start_date": "2026-12-01",
+                "end_date": "2026-12-09",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/fall-2026",
+                "filter_id": "winter_holidays"
+              }
+            ]
+          },
+          {
+            "id": "orientation",
+            "instructions": "Welcome events around the start of Fall 2026 classes on August 17; the editorial display span starts 14 days before the first day of classes and covers the first week. Classification requires explicit welcome or orientation content, such as welcome week or orientation programs, not just an event date.",
+            "display_windows": [
+              {
+                "start_date": "2026-08-03",
+                "end_date": "2026-08-23",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/fall-2026"
+              }
+            ]
+          },
+          {
+            "id": "exam_destress",
+            "instructions": "Editorial visibility before and during this school's verified final examination periods. Tag only explicit exam or midterm stress relief, not generic wellness.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-26",
+                "end_date": "2026-12-03",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/fall-2026"
+              },
+              {
+                "start_date": "2027-04-22",
+                "end_date": "2027-04-29",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/spring-2027"
+              }
+            ]
+          },
+          {
+            "id": "finals_prep",
+            "instructions": "Final exams ran 2026-12-03 to 2026-12-09 in Fall 2026 and run 2027-04-29 to 2027-05-05 in Spring 2027. The display window is the week up to the first exam day. Tag only explicit final-exam or end-of-term assessment preparation.",
+            "display_windows": [
+              {
+                "start_date": "2026-11-26",
+                "end_date": "2026-12-03",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/fall-2026"
+              },
+              {
+                "start_date": "2027-04-22",
+                "end_date": "2027-04-29",
+                "source_url": "https://www.uta.edu/academics/academic-calendar/spring-2027"
               }
             ]
           }

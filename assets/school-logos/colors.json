@@ -528,6 +528,54 @@
     "notes": "Primary is the background; secondary is the Wat2Do mark. Both are the hex values in Baruch's brand identity guidelines."
   },
   {
+    "slug": "georgiastate",
+    "official_name": "Georgia State University",
+    "confidence": "medium",
+    "source_url": "https://georgiastatesports.com/",
+    "file": "georgiastate.jpg",
+    "primary_hex": "#0039A6",
+    "primary_name": "Georgia State Blue",
+    "secondary_hex": "#FFFFFF",
+    "secondary_name": "White",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Georgia State's own brand site is closed to robots, so the hex is the one several color references give for its blue (Pantone 286); its athletics site, the page linked here, is styled in a close blue, #0F45AB. Check it against the brand guide."
+  },
+  {
+    "slug": "gmu",
+    "official_name": "George Mason University",
+    "confidence": "high",
+    "source_url": "https://brand.gmu.edu/brand-guide/brand-colors",
+    "file": "gmu.jpg",
+    "primary_hex": "#005239",
+    "primary_name": "Mason Green",
+    "secondary_hex": "#FFC733",
+    "secondary_name": "Mason Gold",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Green and gold are Mason's two primary colors."
+  },
+  {
+    "slug": "uic",
+    "official_name": "University of Illinois Chicago",
+    "confidence": "high",
+    "source_url": "https://brand.uic.edu/visual-identity/color/",
+    "file": "uic.jpg",
+    "primary_hex": "#D50032",
+    "primary_name": "UIC Red",
+    "secondary_hex": "#001E62",
+    "secondary_name": "UIC Navy",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Red and navy are UIC's primary colors. White on this red would look like Temple's, MIT's and Houston's avatars."
+  },
+  {
+    "slug": "uta",
+    "official_name": "University of Texas at Arlington",
+    "confidence": "high",
+    "source_url": "https://www.uta.edu/administration/mme/brand-standards/logo-design-identity/color-standards",
+    "file": "uta.jpg",
+    "primary_hex": "#0064B1",
+    "primary_name": "UTA Blue",
+    "secondary_hex": "#FFFFFF",
+    "secondary_name": "White",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. UTA Blue is one of its two official colors. The other, UTA Orange (#F58025), is not used for the mark because UTA's logo rules leave out orange on blue; its own site icon is white on this blue. It is close to Montréal's blue."
+  },
+  {
     "slug": "hunter",
     "official_name": "Hunter College",
     "confidence": "high",
