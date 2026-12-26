@@ -953,7 +953,7 @@ def sittings(context: Context) -> dict[str, Any]:
     day = (
         json.loads(sat_file.read_text(encoding="utf-8")).get(today, {}) if sat_file.exists() else {}
     )
-    # A first pass (song and story, `left_for_later`) is a sitting too: with many carousels
+    # A first pass (the song, `left_for_later`) is a sitting too: with many carousels
     # waiting, the first passes run past the check hour before any school's later sitting
     # marks it `sat` (2026-12-09: 20 carousels, first passes 9:36 to 13:05).
     sat = list(dict.fromkeys([*day.get("sat", []), *day.get("left_for_later", {})]))

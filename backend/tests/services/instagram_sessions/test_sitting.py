@@ -147,6 +147,10 @@ def test_schools_whose_first_pass_left_work_sit_before_the_rest(state, monkeypat
     state["stories"] = ["tmu", "utsc"]
     assert sitting.due(MORNING) == ["ubc", "tmu", "utsc"]
     assert sitting._left_for_later(MORNING.date()) == {"ubc": "b-ubc"}
+    # Among the schools a first pass left, the earliest pass comes first, whatever the size.
+    monkeypatch.setattr(sitting, "_song_waiting", lambda school: ("b-tmu", 0))
+    sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    assert sitting.due(MORNING) == ["ubc", "tmu", "utsc"]
 
 
 def test_a_carousel_posted_after_the_days_sitting_still_gets_what_its_first_pass_left(
