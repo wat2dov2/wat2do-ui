@@ -63,6 +63,12 @@ pub struct ApiCache {
     pub public_catalog: SharedCache,
 }
 
+/// How many schools the directory may hold, in `controlbox/discovery_cache.json`.
+#[derive(Debug, Deserialize)]
+pub struct DiscoveryCache {
+    pub maximum_school_count: i64,
+}
+
 /// `controlbox/authentication.json`, every field.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -941,6 +947,12 @@ pub static API_CACHE: LazyLock<ApiCache> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/api_cache.json"),
     )
 });
+pub static DISCOVERY_CACHE: LazyLock<DiscoveryCache> = LazyLock::new(|| {
+    parse(
+        "discovery_cache",
+        include_str!("../../backend/controlbox/discovery_cache.json"),
+    )
+});
 pub static AUTHENTICATION: LazyLock<Authentication> = LazyLock::new(|| {
     parse(
         "authentication",
@@ -1337,6 +1349,7 @@ mod tests {
             API_CACHE.constants.shared_max_age_seconds
                 > API_CACHE.event_stats.shared_max_age_seconds
         );
+        assert!(DISCOVERY_CACHE.maximum_school_count > 0);
         assert!(AUTHENTICATION.access_token_minutes > 0);
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);

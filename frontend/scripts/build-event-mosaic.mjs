@@ -27,6 +27,7 @@ import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/p
 import path from "node:path";
 import { parseArgs } from "node:util";
 import sharp from "sharp";
+import discoveryCache from "../../backend/controlbox/discovery_cache.json" with { type: "json" };
 import imageDelivery from "../../backend/controlbox/image_delivery.json" with { type: "json" };
 import uploads from "../../backend/controlbox/uploads.json" with { type: "json" };
 import logo from "../src/assets/wat2do-logo-mask.json" with { type: "json" };
@@ -88,6 +89,15 @@ async function fetchJson(route, params) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
+}
+
+/** Every live school's slug, or an error once the API's limit may have cut the list off. */
+async function fetchSchools() {
+  const limit = discoveryCache.maximum_school_count;
+  const schools = await fetchJson("/schools", { q: "", limit: String(limit) });
+  if (schools.length >= limit)
+    throw new Error("The list of schools may be truncated; raise maximum_school_count in backend/controlbox/discovery_cache.json");
+  return schools.map(({ slug }) => slug);
 }
 
 /** Every item of one of the API's paged lists. */
@@ -352,7 +362,7 @@ async function buildSchool(school) {
 
 await mkdir(siteFolder, { recursive: true });
 await mkdir(tilesFolder, { recursive: true });
-const schools = options.school ?? (await fetchJson("/schools", { q: "", limit: "50" })).map(({ slug }) => slug);
+const schools = options.school ?? await fetchSchools();
 for (const school of schools) {
   try {
     await buildSchool(school);

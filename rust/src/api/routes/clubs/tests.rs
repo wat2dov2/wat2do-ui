@@ -159,7 +159,7 @@ async fn public_parameters_are_validated_like_fastapi() {
     assert_eq!(body["detail"][0]["type"], "missing");
     let (status, _) = call(Method::GET, "/positions/abc", None).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    let (status, _) = call(Method::GET, "/schools?limit=51", None).await;
+    let (status, _) = call(Method::GET, "/schools?limit=501", None).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 }
 

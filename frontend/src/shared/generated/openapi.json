@@ -7406,7 +7406,7 @@
             "schema": {
               "type": "integer",
               "format": "int64",
-              "maximum": 50,
+              "maximum": 500,
               "minimum": 1
             }
           }

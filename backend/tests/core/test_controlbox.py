@@ -669,6 +669,7 @@ def test_discovery_controls_load_checked_in_feature_sources():
         ("discovery_cache", {"page_concurrency": 0}),
         ("discovery_cache", {"page_concurrency": 9}),
         ("discovery_cache", {"maximum_page_count": 0}),
+        ("discovery_cache", {"maximum_school_count": 0}),
         ("discovery_cache", {"refresh_interval_seconds": 0}),
         ("discovery_cache", {"cdn_stale_while_revalidate_seconds": 0}),
         ("discovery_cache", {"cdn_ttl_seconds": 7201}),
