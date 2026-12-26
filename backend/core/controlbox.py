@@ -1841,7 +1841,9 @@ class InstagramEmulatorControl(_ControlModel):
     # A restart under the lock holds it until the new Android reaches Instagram, at most
     # boot_network_wait_seconds after its boot (turning its radios on halfway); one with
     # no network by then is restarted again, at most boot_network_restarts times, before
-    # the lock is let go and the offline restart above takes over.
+    # the lock is let go and the offline restart above takes over. On a busy Mac the SIM
+    # is ready late: on 2026-12-25 the network came 149 s after the home screen, and a
+    # 120 s limit had just restarted a boot for nothing.
     boot_network_wait_seconds: int = Field(ge=30, le=900)
     boot_network_restarts: int = Field(ge=0, le=3)
     # A stopped emulator whose qemu has not exited this long after the console's kill
