@@ -67,12 +67,12 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       expect((await shownHosts(page)).filter(host => NON_CLUB_IDS.includes(host))).toEqual([]);
       await expect(page.locator(HOST_ICON)).toHaveCount(0);
 
-      await pickHosts(page, "Clubs only", "Institutional only");
+      await pickHosts(page, "Clubs only", "University only");
       await expect(page.locator(COUNT)).toContainText(String(institutionalEvents));
       await expect(page.locator(HOST_ICON).first()).toBeVisible();
       expect((await shownHosts(page)).filter(host => !NON_CLUB_IDS.includes(host))).toEqual([]);
 
-      await pickHosts(page, "Institutional only", "Clubs and institutional");
+      await pickHosts(page, "University only", "Clubs and university");
       await expect(page.locator(COUNT)).toContainText(String(EVENTS.length));
     });
 
@@ -80,7 +80,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await installMocks(page, next, openGates(), () => false, { nonClubHosts: NON_CLUB_HOSTS });
       await page.goto(`${BASE}/clubs`);
       await expect(page.locator(COUNT)).toContainText(String(CLUBS.length - NON_CLUB_IDS.length));
-      await pickHosts(page, "Clubs only", "Institutional only");
+      await pickHosts(page, "Clubs only", "University only");
       await expect(page.locator("[data-club-card]")).toHaveCount(NON_CLUB_IDS.length);
     });
 

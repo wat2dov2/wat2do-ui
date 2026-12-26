@@ -203,8 +203,8 @@
     "hostScope": {
       "label": "Who runs the events",
       "clubs": "Clubs only",
-      "all": "Clubs and institutional",
-      "institutional": "Institutional only"
+      "all": "Clubs and university",
+      "institutional": "University only"
     },
     "otherPlaces": "Other places",
     "searchLocations": "Search locations",

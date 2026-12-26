@@ -55,7 +55,7 @@
     "past": "Pasado",
     "noEventsScheduled": "No hay eventos programados",
     "noEventsScheduledDesc": "Actualmente no hay eventos programados. ¡Vuelve más tarde!",
-    "noInstitutionalEvents": "Aún no hay eventos institucionales",
+    "noInstitutionalEvents": "Aún no hay eventos de la universidad",
     "noInstitutionalEventsDesc": "No hay nada próximo de la universidad ni de su sindicato estudiantil. ¡Vuelve más tarde!",
     "dateFilter": {
       "label": "Fecha del evento",
