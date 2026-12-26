@@ -122,9 +122,10 @@ const Button = React.forwardRef<
     const showSelectedCheck =
       Boolean(selected) && selectionIndicator === "check" && !asChild && !ICON_ONLY_SIZES.has(size ?? "default")
     // A ghost button has no fill, so it has nothing to raise off the page and
-    // the control shadow reads as a shadow cast by nothing. Every other variant
-    // paints a surface and keeps it.
-    const elevation = variant === "ghost" || variant === "link" ? undefined : "control"
+    // the control shadow reads as a shadow cast by nothing; a secondary one is a
+    // quiet fill, flat on its surface. Every other variant paints a surface and
+    // keeps it.
+    const elevation = variant === "ghost" || variant === "link" || variant === "secondary" ? undefined : "control"
 
     const button = (
       <Comp

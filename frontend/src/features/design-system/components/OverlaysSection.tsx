@@ -32,6 +32,7 @@ import { ShowcaseBlock } from "./ShowcaseBlock";
 export function OverlaysSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [cardDialogOpen, setCardDialogOpen] = useState(false);
+  const [splitDialogOpen, setSplitDialogOpen] = useState(false);
 
   return (
     <TooltipProvider>
@@ -86,6 +87,24 @@ export function OverlaysSection() {
                     </CardDescription>
                   </CardHeader>
                 </Card>
+              </DialogContent>
+            </Dialog>
+          </ShowcaseBlock>
+
+          <ShowcaseBlock label="Dialog (split)">
+            <Button variant="outline" onClick={() => setSplitDialogOpen(true)}>
+              Open split dialog
+            </Button>
+            <Dialog open={splitDialogOpen} onOpenChange={setSplitDialogOpen}>
+              <DialogContent variant="split">
+                <div className="bg-secondary" />
+                <Stack gap={1} className="p-9">
+                  <DialogTitle size="lg">Two halves</DialogTitle>
+                  <DialogDescription>
+                    A picture on its stage, and beside it what to do with it, the
+                    way the share window shows an event&apos;s story.
+                  </DialogDescription>
+                </Stack>
               </DialogContent>
             </Dialog>
           </ShowcaseBlock>

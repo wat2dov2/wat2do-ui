@@ -1,7 +1,7 @@
 import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Link2, X } from "lucide-react";
+import { Check, Link as LinkIcon, X } from "lucide-react";
 import { ShareApps } from "@/features/events/components/ShareApps";
 import { ShareLooks } from "@/features/events/components/ShareLooks";
 import { ShareStoryButton } from "@/features/events/components/ShareStoryButton";
@@ -138,7 +138,7 @@ function ShareSheet({ event, sharing, isTouch, active, onActiveChange, onClose }
               {looks.length > 0 ? (
                 <ShareStoryButton eventId={event.id} picture={looks[active]} isTouch={isTouch} size="cta-lg" onCopyLink={sharing.copyLinkForStory} />
               ) : null}
-              <CopyLinkButton sharing={sharing} variant="secondary" size="cta-lg" icon={<Link2 />} />
+              <CopyLinkButton sharing={sharing} variant="secondary" size="cta-lg" icon={<LinkIcon />} />
             </div>
             <Stack gap={4} className="px-3 pt-5">
               <ShareApps apps={apps.slice(0, SHEET_APPS)} size="lg" onShare={(app) => void sharing.shareTo(app)} onMore={handleMore} />
