@@ -49,7 +49,7 @@ interface EventCardImageProps {
 function FeaturedBadge({ interactive }: { interactive: boolean }) {
   const { t } = useTranslation();
   const label = t("events.featured");
-  const star = <Star aria-hidden="true" className="fill-current" />;
+  const star = <Star aria-hidden="true" className="fill-current stroke-none" />;
   if (!interactive) {
     return <Badge variant="featured" size="icon" role="img" aria-label={label} data-settle="">{star}</Badge>;
   }
