@@ -45,6 +45,7 @@ const {
   getClubDetailSnapshot,
 }: typeof import("../src/features/clubs/api/clubDirectory.server") = require("../src/features/clubs/api/clubDirectory.server");
 const {
+  buildSchoolDirectorySnapshot,
   buildSchoolSnapshot,
 }: typeof import("../src/shared/api/schools.server") = require("../src/shared/api/schools.server");
 const {
@@ -224,6 +225,25 @@ test("a club has a public page only once it exists and is approved", async () =>
 test("unknown school lookup preserves null instead of inventing branding", async () => {
   globalThis.fetch = async () => new Response(null, { status: 404 });
   expect(await buildSchoolSnapshot("uwo")).toBeNull();
+});
+
+test("the school directory holds every school, or fails once the list may be cut off", async () => {
+  const limit = discoveryControls.maximum_school_count;
+  // The API's answer when `live` schools exist: never more than the limit it was asked for.
+  const schoolsLive = (live: number) => {
+    globalThis.fetch = async (input) => {
+      const asked = Number(new URL(String(input)).searchParams.get("limit"));
+      return Response.json(Array.from({ length: Math.min(live, asked) }, (_, index) => ({ slug: `school-${index}` })));
+    };
+  };
+  for (const live of [51, limit - 1]) {
+    schoolsLive(live);
+    expect(await buildSchoolDirectorySnapshot()).toHaveLength(live);
+  }
+  for (const live of [limit, limit + 1]) {
+    schoolsLive(live);
+    await expect(buildSchoolDirectorySnapshot()).rejects.toThrow("may be truncated");
+  }
 });
 
 test("changing totals and overlapping pages cannot publish a partial catalog", async () => {

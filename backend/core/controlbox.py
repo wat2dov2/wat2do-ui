@@ -262,6 +262,10 @@ class DiscoveryCacheControl(_ControlModel):
     request_timeout_seconds: int = Field(gt=0)
     page_concurrency: int = Field(ge=1, le=8)
     maximum_page_count: int = Field(gt=0)
+    # The most schools GET /schools lists at once, and what every reader of the
+    # whole directory asks for (the site, its mosaics, scripts/seo-check.mjs). A
+    # reader that gets this many stops with an error, as the list may be cut off.
+    maximum_school_count: int = Field(gt=0)
 
     @model_validator(mode="after")
     def validate_staleness(self) -> "DiscoveryCacheControl":
