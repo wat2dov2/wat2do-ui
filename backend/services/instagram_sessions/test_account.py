@@ -184,6 +184,8 @@ _SHARE = re.compile(r"^share_footer_button$")
 _SHEET_OK = labels("OK")
 _POSTS = re.compile(r"^([\d,]+)\s*posts$")
 _SELECTED = re.compile(r"^Selected media number (\d+) ")
+# More reads of the post count before a post, until two in a row agree.
+_COUNT_TRIES = 4
 # A logged-out render of the profile (the post sweep's Lightpanda) lists its grid's posts.
 _RENDER_TRIES = 6
 _RENDER_WAIT_SECONDS = 10
@@ -214,7 +216,7 @@ def _publish(school: str) -> dict[str, Any]:
             if number > 1:
                 time.sleep(_GALLERY_GAP_SECONDS)
             device.put_photo(user, local)
-        before = _post_count(device, user, account)
+        before = _steady_post_count(device, user, account)
         grid_before = _grid_posts(account)
         _compose(device, user, len(slides), without_mentions(str(batch["caption"])))
         link = _wait_for_post(device, user, account, before, grid_before)
@@ -261,6 +263,19 @@ def _post_count(device: EmulatorDevice, user: int, account: str) -> int:
     if count is None:
         raise EmulatorError("The profile never showed its post count")
     return count
+
+
+def _steady_post_count(device: EmulatorDevice, user: int, account: str) -> int:
+    """The post count once two fresh reads in a row agree: one read can be out of date, and
+    a "before" that is one too low makes any later read look like a new post."""
+    count = _post_count(device, user, account)
+    for _ in range(_COUNT_TRIES):
+        again = _post_count(device, user, account)
+        log.info("%s has %s posts, %s a read earlier", account, again, count)
+        if again == count:
+            return count
+        count = again
+    raise EmulatorError("The profile's post count kept changing")
 
 
 def _posts(nodes: list[Node]) -> int | None:
@@ -415,18 +430,32 @@ def _caption_chunks(caption: str) -> list[str]:
 def _wait_for_post(
     device: EmulatorDevice, user: int, account: str, before: int, grid_before: list[str]
 ) -> str:
-    """Wait until the post is up, seen either in the refreshed profile's count or in the
-    logged-out grid; its link (the profile's when only the count showed it)."""
+    """Wait until the post is up, seen either in the logged-out grid or in two fresh reads
+    in a row of the profile's count; its link (the profile's when only the count showed it).
+    One higher read is not enough: a test post that never went up was recorded as published
+    after one (2026-12-26, 70 posts before and after)."""
     deadline = time.monotonic() + _UPLOAD_SECONDS
+    higher = False
     while True:
         time.sleep(10)
-        new = [code for code in _grid_posts(account) if code not in grid_before]
+        new = _new_codes(account, grid_before)
         if new:
             return f"https://www.instagram.com/p/{new[0]}/"
-        if _post_count(device, user, account) > before:
+        count = _post_count(device, user, account)
+        log.info("%s has %s posts, %s before Share", account, count, before)
+        if count > before and higher:
             return _new_post_link(account, grid_before)
-        if time.monotonic() >= deadline:
+        higher = count > before
+        if time.monotonic() >= deadline and not higher:
             raise EmulatorError(f"No new post on the profile {_UPLOAD_SECONDS} s after Share")
+
+
+def _new_codes(account: str, before: list[str]) -> list[str]:
+    """The post codes in the grid now that were not there before. None when the grid did not
+    render before the post: every older post would then count as new."""
+    if not before:
+        return []
+    return [code for code in _grid_posts(account) if code not in before]
 
 
 def _grid_posts(account: str) -> list[str]:
@@ -456,7 +485,7 @@ def _new_post_link(account: str, before: list[str]) -> str:
     for attempt in range(_RENDER_TRIES):
         if attempt:
             time.sleep(_RENDER_WAIT_SECONDS)
-        new = [code for code in _grid_posts(account) if code not in before]
+        new = _new_codes(account, before)
         if new:
             return f"https://www.instagram.com/p/{new[0]}/"
     log.warning("The new test post never showed in %s's logged-out grid", account)
