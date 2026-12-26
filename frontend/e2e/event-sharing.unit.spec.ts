@@ -10,8 +10,10 @@ import {
   type EventShareMessage,
 } from "../src/features/events/lib/eventShareText";
 import { describeEventWhen } from "../src/features/events/lib/eventShareWhen";
-import { layPoster, trimPosterBars } from "../src/features/events/lib/posterArtwork.server";
+import { fromPixels, hangWall, pinPrint, preparePoster, type Pixels } from "../src/features/events/lib/posterArtwork.server";
+import { posterEdgePalette, posterPalette, schoolPalette } from "../src/features/events/lib/posterPalette.server";
 import type { School } from "../src/shared/api/schools.api";
+import { contrastRatio } from "../src/shared/lib/schoolBranding";
 import type { Event } from "../src/shared/types";
 
 const now = new Date("2026-11-03T17:00:00Z");
@@ -39,38 +41,38 @@ test.describe("When a shared event is", () => {
 
   test("names the day, never today, on the school's own clock", () => {
     expect(when("en-US", ["2026-12-08T15:00:00Z", "2026-12-08T20:00:00Z"])).toEqual({
-      day: "Dec 8", detail: "Tuesday · 10:00 AM-3:00 PM", line: "Tue, Dec 8 · 10:00 AM-3:00 PM", moreDates: 0,
+      day: "8", beside: ["Dec", "Tue", "10 AM"], line: "Tue, Dec 8 · 10:00 AM-3:00 PM",
     });
     // November 4, 1:00 UTC is still the evening of today, the 3rd, in Waterloo.
     expect(when("en-US", ["2026-11-04T01:00:00Z", "2026-11-04T02:00:00Z"])?.line).toBe("Tue, Nov 3 · 8:00-9:00 PM");
-    expect(when("en-US", ["2026-12-08T23:30:00Z", null])?.detail).toBe("Tuesday · 6:30 PM");
+    expect(when("en-US", ["2026-12-08T23:30:00Z", null])?.beside).toEqual(["Dec", "Tue", "6:30 PM"]);
     expect(when("en-US")).toBeNull();
   });
 
   test("a time nobody gave is not made up", () => {
     // An event with no start time is stored at local midnight.
-    expect(when("en-US", ["2026-12-08T05:00:00Z", null])?.line).toBe("Tue, Dec 8");
+    expect(when("en-US", ["2026-12-08T05:00:00Z", null])).toEqual({ day: "8", beside: ["Dec", "Tue"], line: "Tue, Dec 8" });
     expect(when("en-US", ["2026-12-08T05:00:00Z", "2026-12-09T04:59:00Z"])?.line).toBe("Tue, Dec 8");
   });
 
   test("a night that runs past midnight is one evening, and days in a row are a range", () => {
     expect(when("en-US", ["2026-12-09T03:00:00Z", "2026-12-09T07:00:00Z"])?.line).toBe("Tue, Dec 8 · 10:00 PM-2:00 AM");
     expect(when("en-US", ["2026-11-12T17:30:00Z", "2026-11-14T19:00:00Z"])).toMatchObject({
-      day: "Nov 12-14", detail: "Thu 12:30 PM - Sat 2:00 PM", line: "Thu, Nov 12 12:30 PM - Sat, Nov 14 2:00 PM",
+      day: "12-14", beside: ["Nov", "Thu-Sat", "12:30 PM"], line: "Thu, Nov 12 12:30 PM - Sat, Nov 14 2:00 PM",
     });
-    expect(when("en-US", ["2026-11-29T05:00:00Z", "2026-12-04T04:59:00Z"])?.day).toBe("Nov 29 - Dec 3");
+    expect(when("en-US", ["2026-11-29T05:00:00Z", "2026-12-04T04:59:00Z"])).toMatchObject({ day: "29", beside: ["Nov -", "Dec 3"] });
   });
 
-  test("an event that comes back leads with its next date and counts the ones after it", () => {
+  test("an event that comes back leads with its next date", () => {
     const week = (day: string): [string, string] => [`2026-${day}T23:00:00Z`, `2026-${day}T23:59:00Z`];
-    expect(when("en-US", week("10-29"), week("11-05"), week("11-12"), week("11-19"))).toMatchObject({ day: "Nov 5", moreDates: 2 });
+    expect(when("en-US", week("10-29"), week("11-05"), week("11-12"), week("11-19"))).toMatchObject({ day: "5", beside: ["Nov", "Thu", "6 PM"] });
   });
 
   test("French dates are written as Québec writes them", () => {
-    expect(when("fr-CA", ["2026-12-08T15:00:00Z", "2026-12-08T20:00:00Z"])).toMatchObject({ day: "8 déc.", detail: "Mardi · 10 h 00-15 h 00" });
+    expect(when("fr-CA", ["2026-12-08T15:00:00Z", "2026-12-08T20:00:00Z"])).toMatchObject({ day: "8", beside: ["déc.", "mar.", "10 h"], line: "Mar. 8 déc. · 10 h 00-15 h 00" });
+    expect(when("fr-CA", ["2026-12-08T14:30:00Z", null])?.beside).toEqual(["déc.", "mar.", "9 h 30"]);
     expect(when("fr-CA", ["2026-12-01T15:00:00Z", null])?.line).toBe("Mar. 1er déc. · 10 h 00");
-    expect(when("fr-CA", ["2026-12-01T15:00:00Z", "2026-12-03T17:00:00Z"])?.day).toBe("1er-3 déc.");
-    expect(when("fr-CA", ["2026-12-11T15:00:00Z", null])?.day).toBe("11 déc.");
+    expect(when("fr-CA", ["2026-12-01T15:00:00Z", "2026-12-03T17:00:00Z"])).toMatchObject({ day: "1-3", beside: ["déc.", "mar.-jeu.", "10 h"] });
   });
 });
 
@@ -136,26 +138,29 @@ test.describe("An event's picture and its address", () => {
     expect(buildEventShareCard(cafe, michigan, now)).toEqual({
       colors: { primary: "#00274C", secondary: "#FFCB05" },
       posterUrl: cafe.source_image_url,
-      cancelled: false,
-      headline: "Dec 8",
-      detail: "Tuesday · 10:00 AM-3:00 PM",
-      moreDates: null,
+      leansLeft: true,
+      cancelled: null,
+      date: { day: "8", beside: ["Dec", "Tue", "10 AM"] },
       title: "FigMich Cafe ☕️",
       place: "UMSI Central",
-      host: { name: "Figma @ University of Michigan", logoUrl: cafe.club_logo_url },
-      siteLine: "umich.wat2do.io",
+      host: "Figma @ University of Michigan",
     });
-    expect(buildEventShareCard({ ...cafe, cancelled: true }, michigan, now)).toMatchObject({ headline: "Cancelled", detail: "Tue, Dec 8 · 10:00 AM-3:00 PM" });
-    expect(buildEventShareCard({ ...cafe, cancelled: true }, laval, now)).toMatchObject({ headline: "Annulé", detail: "Mar. 8 déc. · 10 h 00-15 h 00" });
-    const weekly = { ...cafe, occurrences: dates(["2026-11-05T23:00:00Z", null], ["2026-11-12T23:00:00Z", null], ["2026-11-19T23:00:00Z", null]) } as Event;
-    expect(buildEventShareCard(weekly, michigan, now).moreDates).toBe("+2 dates");
+    expect(buildEventShareCard({ ...cafe, cancelled: true }, michigan, now).cancelled).toBe("Cancelled");
+    expect(buildEventShareCard({ ...cafe, cancelled: true }, laval, now)).toMatchObject({ cancelled: "Annulé", date: { beside: ["déc.", "mar.", "10 h"] } });
+    expect(buildEventShareCard({ ...cafe, occurrences: [] } as Event, michigan, now).date).toBeNull();
+  });
+
+  test("a place is its building or venue, and one still to come is no place", () => {
+    const place = (location: string | null) => buildEventShareCard({ ...cafe, location } as Event, michigan, now).place;
+    expect(place("Nuvo Event Hall, 12 Main St, London")).toBe("Nuvo Event Hall");
+    for (const unannounced of ["TBA", "Location TBD", "Shared after registration", " ", null]) expect(place(unannounced)).toBeNull();
   });
 
   test("a link preview is described to every site, on the school's own host", () => {
     const image = buildEventShareImage(cafe, michigan, now);
     expect(image).toEqual({
       url: expect.stringMatching(/^https:\/\/umich\.wat2do\.io\/events\/65079\/share\.jpg\?v=[0-9a-f]{12}$/),
-      alt: "FigMich Cafe ☕️ · Dec 8 · Tuesday · 10:00 AM-3:00 PM · UMSI Central · Figma @ University of Michigan",
+      alt: "FigMich Cafe ☕️ · Tue, Dec 8 · 10:00 AM-3:00 PM · UMSI Central · Figma @ University of Michigan",
       width: socialPreviews.width,
       height: socialPreviews.height,
       type: "image/jpeg",
@@ -163,18 +168,20 @@ test.describe("An event's picture and its address", () => {
   });
 
   test("its version changes exactly when what it draws does", () => {
-    const path = (event: Event, school = michigan, asOf = now) => eventSharePicturePath(event.id, buildEventShareCard(event, school, asOf), "story.jpg");
+    const path = (event: Event, school = michigan, asOf = now) => eventSharePicturePath(event.id, buildEventShareCard(event, school, asOf), "poster");
     const current = path(cafe);
+    expect(current).toMatch(/^\/events\/65079\/story\.jpg\?look=poster&v=[0-9a-f]{12}$/);
     // Nothing drawn changes with the hour, or with a field the picture does not show.
     expect(path(cafe, michigan, new Date("2026-12-08T14:00:00Z"))).toBe(current);
     expect(path({ ...cafe, description: "New words" } as Event)).toBe(current);
+    expect(path({ ...cafe, club_logo_url: null } as Event)).toBe(current);
     for (const changed of [
       path({ ...cafe, title: "FigMich Café" }),
       path({ ...cafe, location: "North Quad" }),
       path({ ...cafe, source_image_url: "https://media.wat2do.io/event-images/new.jpg" }),
       path({ ...cafe, occurrences: dates(["2026-12-09T15:00:00Z", "2026-12-09T20:00:00Z"]) } as Event),
       path({ ...cafe, cancelled: true }),
-      path({ ...cafe, club_logo_url: null } as Event),
+      path({ ...cafe, club: "Figma" } as Event),
       path(cafe, { ...michigan, primary_color: "#000000" }),
     ]) expect(changed).not.toBe(current);
   });
@@ -189,7 +196,7 @@ test.describe("Posters in shared pictures", () => {
       .png()
       .toBuffer();
   const sizeOf = async (poster: Buffer) => {
-    const { width, height } = await trimPosterBars(poster);
+    const { width, height } = (await preparePoster(poster, false)).info;
     return { width, height };
   };
 
@@ -213,19 +220,60 @@ test.describe("Posters in shared pictures", () => {
     expect(await sizeOf(await solid(1080, 1080, "#000000"))).toEqual({ width: 1080, height: 1080 });
   });
 
-  test("a poster is shown whole, over a dim copy of itself where its shape leaves a gap", async () => {
-    const wide = { data: await solid(1000, 500, "#ff0000"), width: 1000, height: 500 };
-    const part = await sharp(await layPoster(wide, { width: 504, height: 630 }, false)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    expect(part.info).toMatchObject({ width: 504, height: 630 });
-    const red = (y: number) => part.data[(y * 504 + 252) * 3];
-    // 504 x 252, in the middle.
-    expect(red(315)).toBe(255);
-    expect(red(195)).toBe(255);
-    expect(red(20)).toBeLessThan(200);
-    expect(red(20)).toBeGreaterThan(160);
+  const picture = { width: 1080, height: 1920 };
+  const at = ({ data, info }: Pixels, x: number, y: number) => [...data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3)];
+  const stripes = async () => sharp(await solid(800, 1000, "#ff0000")).composite([{ input: await solid(800, 100, "#0000ff"), left: 0, top: 0 }, { input: await solid(800, 100, "#00ff00"), left: 0, top: 900 }]).png().toBuffer();
 
-    const cancelled = await sharp(await layPoster(wide, { width: 504, height: 630 }, true)).removeAlpha().raw().toBuffer();
-    const [r, g, b] = cancelled.subarray((315 * 504 + 252) * 3);
-    expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(2);
+  test("a print shows the whole poster inside its white edge, turned, with its shadow on the ground", async () => {
+    const pinned = await pinPrint(await preparePoster(await stripes(), false), { x: 540, y: 800, width: 800, height: 1000, degrees: 2, border: 14, scale: 1 }, picture, "#808080");
+    expect(pinned.info).toMatchObject({ ...picture, channels: 3 });
+    // The poster's first and last colours are both there, and its corner is lifted by the turn.
+    expect(at(pinned, 540, 320)).toEqual([0, 0, 255]);
+    expect(at(pinned, 540, 1280)).toEqual([0, 255, 0]);
+    expect(at(pinned, 540, 800)).toEqual([255, 0, 0]);
+    expect(at(pinned, 540, 306)).toEqual([255, 255, 255]);
+    expect(at(pinned, 144, 306)).toEqual([255, 255, 255]);
+    expect(at(pinned, 936, 306)).not.toEqual([255, 255, 255]);
+    expect(at(pinned, 5, 5)).toEqual([128, 128, 128]);
+    expect(at(pinned, 540, 1325)[0]).toBeLessThan(110);
+  });
+
+  test("a poster on the wall is whole, and its colours run out into the ground", async () => {
+    const poster = await preparePoster(await stripes(), false);
+    const hung = await hangWall(poster, { top: 200, width: 900, height: 1125 }, picture, "#102030");
+    expect(hung.info).toMatchObject({ ...picture, channels: 3 });
+    expect(at(hung, 540, 240)).toEqual([0, 0, 255]);
+    expect(at(hung, 540, 1290)).toEqual([0, 255, 0]);
+    // Its own soft copy is behind it, and the ground takes over below.
+    expect(at(hung, 20, 700)[0]).toBeGreaterThan(200);
+    expect(at(hung, 540, 1400)).toEqual([16, 32, 48]);
+  });
+
+  test("a cancelled event's poster is grey", async () => {
+    const { data, info } = await preparePoster(await solid(80, 100, "#ff0000"), true);
+    const [red, green, blue] = at({ data, info }, 40, 50);
+    expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThanOrEqual(2);
+  });
+
+  test("its colours always read: the date and the words stand out from the ground the poster gives", async () => {
+    const school = { primary: "#4F2683", secondary: "#C9B7E8" };
+    for (const colours of [["#ff0000", "#0000ff"], ["#ffee00", "#222222"], ["#00aa55", "#ffffff"], ["#101010", "#d04010"], ["#eeeeee", "#999999"], ["#ffc0cb", "#40e0d0"]]) {
+      const poster = await preparePoster(await sharp(await solid(400, 500, colours[0])).composite([{ input: await solid(400, 160, colours[1]), left: 0, top: 170 }]).png().toBuffer(), false);
+      const palette = await posterPalette(poster, school);
+      const edge = await posterEdgePalette(poster, palette);
+      for (const { ground, accent, ink } of [palette, edge]) {
+        expect(contrastRatio(accent, ground), `${colours}: ${accent} on ${ground}`).toBeGreaterThanOrEqual(3.5);
+        expect(contrastRatio(ink, ground), `${colours}: ${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(edge.dark).toBe(true);
+      // The same poster always gets the same colours, or its picture would change behind its address.
+      expect(await posterPalette(poster, school)).toEqual(palette);
+    }
+    const grey = await posterPalette(await preparePoster(await fromPixels(await preparePoster(await stripes(), true)).png().toBuffer(), false), school);
+    expect(schoolPalette(school)).toEqual({ ground: "#4F2683", accent: "#C9B7E8", ink: "#FFFFFF", dark: true });
+    // A grey poster takes the school's hue: a purple has more blue than red, and more red than green.
+    const [red, green, blue] = [1, 3, 5].map((start) => parseInt(grey.ground.slice(start, start + 2), 16));
+    expect(blue).toBeGreaterThan(red);
+    expect(red).toBeGreaterThan(green);
   });
 });

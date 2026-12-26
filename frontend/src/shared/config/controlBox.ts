@@ -92,8 +92,7 @@ export const controlBox = {
     eventStory: {
       width: socialPreviews.event_story_width,
       height: socialPreviews.event_story_height,
-      clearTop: socialPreviews.event_story_clear_top,
-      clearBottom: socialPreviews.event_story_clear_bottom,
+      maxBytes: socialPreviews.event_story_max_bytes,
     },
     eventImageMaxBytes: socialPreviews.event_image_max_bytes,
     eventImageSourceTimeoutMs: socialPreviews.event_image_source_timeout_ms,

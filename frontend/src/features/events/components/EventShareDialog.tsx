@@ -214,7 +214,7 @@ export function EventShareDialog({
           {panel === "story" && card ? (
             <EventStoryShare
               eventId={event.id}
-              pictureSrc={eventSharePicturePath(event.id, card, "story.jpg")}
+              pictureSrc={eventSharePicturePath(event.id, card, "print")}
               onBack={() => setPanel("apps")}
             />
           ) : panel === "wechatQr" ? (
@@ -241,7 +241,7 @@ export function EventShareDialog({
             <>
               <SharePreview
                 message={message}
-                pictureSrc={card ? eventSharePicturePath(event.id, card, "share.jpg") : null}
+                pictureSrc={card ? eventSharePicturePath(event.id, card, "link") : null}
               />
               {hasShareSheet ? (
                 <Button size="lg" onClick={() => void handleShareSheet()}>

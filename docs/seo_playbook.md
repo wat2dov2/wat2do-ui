@@ -285,7 +285,7 @@ The highlights rows and the `Organization` and `WebSite` JSON-LD are unchanged.
 
 A shared event link showed its raw poster, usually 4:5 and with no declared size, so LinkedIn cropped it to a scrap and X often showed no card.
 
-- Every event page declares a 1200 by 630 pixel JPEG of its own at `/events/<id>/share.jpg` on its school's host (`buildEventShareImage` in `frontend/src/features/events/lib/eventShareCard.ts`): the whole poster, never cropped, beside the date, title, place and host in the school's colours, or the date and the host's logo when there is no poster.
+- Every event page declares a 1200 by 630 pixel JPEG of its own at `/events/<id>/share.jpg` on its school's host (`buildEventShareImage` in `frontend/src/features/events/lib/eventShareCard.ts`): the whole poster, never cropped, beside the date and title in the poster's own colours, or the title and date in the school's colours when there is no poster.
 - Its URL carries a hash of everything it draws, so it changes exactly when the event does, and the drawing stays under `controlbox/social_previews.json` `event_image_max_bytes`, since WhatsApp shows no picture over about 600 KB.
 - `og:title` and `twitter:title` are the event's own name and their descriptions lead with its date, time, place and host; the page's `<title>` and meta description, which search results show, are unchanged.
 - The poster stays the page's visible image and its structured data's `image`, so image search still finds the poster itself.
