@@ -116,12 +116,19 @@ def _look(device: EmulatorDevice, look: Callable[[list[Node]], _Seen]) -> _Seen 
     Each read starts a new screen reader: on 2026-12-03 the kept-running one went on
     returning an earlier screen of these pages on wat2do.yorku and wat2do.uwaterloo
     (Settings' top after the list had scrolled, the profile after Settings opened), while
-    a fresh one read the screen as shown.
+    a fresh one read the screen as shown. A screen that cannot be read yet, such as while
+    the app starts afresh, is waited out too.
     """
     deadline = time.monotonic() + _LOAD_SECONDS
     while True:
         device.release_screen()
-        seen = look(device.screen())
+        try:
+            nodes = device.screen()
+        except EmulatorError:
+            if time.monotonic() >= deadline:
+                raise
+            continue
+        seen = look(nodes)
         if seen or time.monotonic() >= deadline:
             return seen
         time.sleep(_POLL_SECONDS)
