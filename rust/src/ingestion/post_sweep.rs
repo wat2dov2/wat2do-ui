@@ -1,4 +1,6 @@
-//! The logged-out post sweep: every followed club's newest posts, read on a schedule.
+//! The logged-out post sweep: every followed club's newest posts, read on a schedule, and
+//! those of a new school's listed clubs until its account follows its first
+//! (`public.instagram_swept_accounts` says which accounts are read, for every query here).
 //!
 //! Instagram's daily digest carries about two thirds of a school's posts and its bell
 //! pushes almost none (2026-11-28 audit: Berkeley's sampled clubs 1 post in 8 seen), so
@@ -483,31 +485,26 @@ fn older_posts_to_come(
         .collect()
 }
 
-/// Every handle a school that is not hidden follows that is due a read (never one of a
-/// club that asked to be left out, `instagram_excluded_clubs.asked_by_club`), each with one of
-/// its schools (the first to follow it). Within a school, never read first (newest follows
+/// Every account of `instagram_swept_accounts` that is due a read, each with one of its
+/// schools (the first to follow it). Within a school, never read first (newest follows
 /// first), then the most overdue; the schools share the reads in proportion to how many
 /// handles each has due, so a school whose clubs were all read before is not held behind
 /// another school's never-read backlog (2026-11-29: umanitoba got 1 read in 8 h while
 /// 1,700 newly followed US clubs went first).
 pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
     let rows: Vec<Due> = sqlx::query_as(
-        "WITH followed AS ( \
-           SELECT DISTINCT ON (f.handle) f.handle, s.slug AS school, f.followed_at \
-           FROM public.instagram_follow_candidates AS f \
-           JOIN public.schools AS s ON s.id = f.school_id \
-           WHERE f.status = 'followed' AND NOT s.hidden \
-             AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x \
-               WHERE x.asked_by_club AND x.ig_handle = lower(f.handle)) \
-           ORDER BY f.handle, f.followed_at NULLS LAST, s.slug \
+        "WITH accounts AS ( \
+           SELECT DISTINCT ON (handle) handle, slug AS school, followed_at \
+           FROM public.instagram_swept_accounts \
+           ORDER BY handle, followed_at NULLS LAST, slug \
          ), due AS ( \
-           SELECT f.handle, f.school, r.read_at, r.newest_post_at, r.due_at, \
-             row_number() OVER (PARTITION BY f.school ORDER BY r.handle IS NOT NULL, \
-               CASE WHEN r.handle IS NULL THEN f.followed_at END DESC NULLS LAST, \
-               r.due_at, f.handle) AS turn, \
-             count(*) OVER (PARTITION BY f.school) AS school_due \
-           FROM followed AS f \
-           LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle \
+           SELECT a.handle, a.school, r.read_at, r.newest_post_at, r.due_at, \
+             row_number() OVER (PARTITION BY a.school ORDER BY r.handle IS NOT NULL, \
+               CASE WHEN r.handle IS NULL THEN a.followed_at END DESC NULLS LAST, \
+               r.due_at, a.handle) AS turn, \
+             count(*) OVER (PARTITION BY a.school) AS school_due \
+           FROM accounts AS a \
+           LEFT JOIN public.instagram_post_sweep AS r ON r.handle = a.handle \
            WHERE r.handle IS NULL OR r.due_at <= now() \
          ) \
          SELECT handle, school, read_at, newest_post_at FROM due \
@@ -522,10 +519,9 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 }
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
-/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every followed handle (but
-/// a club that asked to be left out) not
-/// read since `$1` is due (a page that did not render waits for its retry), plus anything
-/// the day's schedule has due. With `by_school`, school by school: a handle several schools
+/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every account of
+/// `instagram_swept_accounts` not read since `$1` is due (a page that did not render waits
+/// for its retry), plus anything the day's schedule has due. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
 /// queued for the first to follow it, like the day's list); without it, all schools mixed.
 /// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
@@ -535,23 +531,16 @@ WITH audience AS (
   FROM public.instagram_publishing_accounts AS a
   JOIN public.instagram_account_snapshots AS snapshot ON snapshot.account_key = a.account_key
   ORDER BY a.school_id, snapshot.captured_on DESC
-), follows AS (
-  SELECT f.handle, s.slug, f.followed_at, audience.followers_count
-  FROM public.instagram_follow_candidates AS f
-  JOIN public.schools AS s ON s.id = f.school_id
-  LEFT JOIN audience ON audience.school_id = s.id
-  WHERE f.status = 'followed' AND NOT s.hidden
-    AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x
-      WHERE x.asked_by_club AND x.ig_handle = lower(f.handle))
-), followed AS (
+), accounts AS (
   SELECT handle,
     (array_agg(slug ORDER BY followed_at NULLS LAST, slug))[1] AS school,
     (array_agg(slug ORDER BY followers_count DESC NULLS LAST, slug))[1] AS audience_school,
     max(followers_count) AS audience
-  FROM follows
+  FROM public.instagram_swept_accounts
+  LEFT JOIN audience USING (school_id)
   GROUP BY handle
 ), due AS (
-SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_post_at,
+SELECT a.handle, a.school, a.audience_school, a.audience, r.read_at, r.newest_post_at,
   CASE
     WHEN r.newest_post_at IS NULL AND r.outcome IS DISTINCT FROM 'no_profile' THEN $3::int + 1
     ELSE coalesce(
@@ -560,8 +549,8 @@ SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_po
        WHERE r.newest_post_at > now() - make_interval(days => tier.days::int)),
       cardinality($2::bigint[]) + 2)
   END AS tier
-FROM followed AS f
-LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle
+FROM accounts AS a
+LEFT JOIN public.instagram_post_sweep AS r ON r.handle = a.handle
 WHERE r.handle IS NULL OR r.due_at <= now()
   OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered')
 )

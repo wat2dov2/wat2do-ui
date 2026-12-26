@@ -754,6 +754,94 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
 }
 
 #[tokio::test]
+async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
+    let Some(db) = database() else { return };
+    let (new, new_slug) = school(&db).await;
+    let (running, running_slug) = school(&db).await;
+    let tag = &Uuid::new_v4().simple().to_string()[..10];
+    let handle = |name: &str| format!("{name}{tag}");
+    follow(&db, running, &handle("followed"), "followed", 3).await;
+    // Only a club students run, listed, that has an account and did not ask to be left out.
+    for (school_id, ig, status, kind) in [
+        (new, format!("@Club{tag}"), "approved", "student_club"),
+        (new, handle("union"), "approved", "student_gov"),
+        (new, handle("office"), "approved", "campus"),
+        (new, handle("waiting"), "pending", "student_club"),
+        (new, handle("asked"), "approved", "student_club"),
+        (new, " ".into(), "approved", "student_club"),
+        (running, handle("unfollowed"), "approved", "student_club"),
+    ] {
+        sqlx::query(
+            "INSERT INTO public.clubs (club_name, ig, school_id, status, organizer_kind) \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(format!("Club {}", Uuid::new_v4().simple()))
+        .bind(ig)
+        .bind(school_id)
+        .bind(status)
+        .bind(kind)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO public.instagram_excluded_clubs (ig_handle, asked_by_club) VALUES ($1, true)",
+    )
+    .bind(handle("asked"))
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let expected = [
+        (handle("club"), new_slug.clone()),
+        (handle("followed"), running_slug.clone()),
+        (handle("union"), new_slug.clone()),
+    ];
+    let mine = |rows: Vec<(String, String)>| {
+        let mut mine: Vec<_> = rows
+            .into_iter()
+            .filter(|(handle, _)| handle.ends_with(tag))
+            .collect();
+        mine.sort();
+        mine
+    };
+    let day = due_handles(&db).await.unwrap();
+    assert_eq!(
+        mine(
+            day.into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        expected
+    );
+    let night = night_plan_in(&db, Utc::now(), true, false).await.unwrap();
+    assert_eq!(
+        mine(
+            night
+                .into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        expected
+    );
+
+    // From its account's first follow on, only the accounts it follows are read.
+    follow(&db, new, &handle("first"), "followed", 0).await;
+    let day = due_handles(&db).await.unwrap();
+    assert_eq!(
+        mine(
+            day.into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        [
+            (handle("first"), new_slug),
+            (handle("followed"), running_slug)
+        ]
+    );
+}
+
+#[tokio::test]
 async fn the_sweep_remembers_when_it_first_saw_each_post() {
     let Some(db) = database() else { return };
     let tag = &Uuid::new_v4().simple().to_string()[..10];

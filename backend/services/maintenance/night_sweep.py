@@ -70,9 +70,7 @@ def sql(start: datetime, end: datetime) -> str:
            join instagram_account_snapshots snap on snap.account_key = a.account_key
            order by a.school_id, snap.captured_on desc
          ), followed as (
-           select distinct s.id as school_id, s.slug, lower(f.handle) as handle
-           from instagram_follow_candidates f join schools s on s.id = f.school_id
-           where f.status = 'followed' and not s.hidden
+           select distinct school_id, slug, lower(handle) as handle from instagram_swept_accounts
          ), per_school as (
            select f.school_id, f.slug, count(*) as followed,
                   count(*) filter (where r.read_at >= {since}) as read,
