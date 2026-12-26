@@ -1,10 +1,10 @@
-import sharp from "sharp";
+import sharp, { type Matrix3x3, type OutputInfo, type OverlayOptions, type Sharp } from "sharp";
 import type { PrintPlace, WallPlace } from "@/features/events/lib/eventPictureLayout.server";
 
 /** An opaque picture as raw pixels, which each next step reads without decoding it again or losing any of it. */
 export interface Pixels {
   data: Buffer;
-  info: Pick<sharp.OutputInfo, "width" | "height" | "channels">;
+  info: Pick<OutputInfo, "width" | "height" | "channels">;
 }
 
 interface Size {
@@ -12,11 +12,11 @@ interface Size {
   height: number;
 }
 
-export const toPixels = (image: sharp.Sharp): Promise<Pixels> => image.raw().toBuffer({ resolveWithObject: true });
+export const toPixels = (image: Sharp): Promise<Pixels> => image.raw().toBuffer({ resolveWithObject: true });
 const rawOf = ({ info: { width, height, channels } }: Pixels) => ({ width, height, channels });
 export const fromPixels = (pixels: Pixels) => sharp(pixels.data, { raw: rawOf(pixels) });
 /** `pixels` as a layer of another picture. */
-const layer = (pixels: Pixels, left: number, top: number): sharp.OverlayOptions => ({ input: pixels.data, raw: rawOf(pixels), left, top });
+const layer = (pixels: Pixels, left: number, top: number): OverlayOptions => ({ input: pixels.data, raw: rawOf(pixels), left, top });
 const svgOf = ({ width, height }: Size, content: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${content}</svg>`);
 
 /** No picture shows a poster larger than this. */
@@ -105,7 +105,7 @@ const WASH = { beyond: 160, below: 100, blur: 70, saturation: 1.25 };
 const FADE = 330;
 
 /** CSS's `saturate()`. */
-function saturate(amount: number): sharp.Matrix3x3 {
+function saturate(amount: number): Matrix3x3 {
   const [red, green, blue] = [0.213, 0.715, 0.072].map((weight) => weight * (1 - amount));
   return [[red + amount, green, blue], [red, green + amount, blue], [red, green, blue + amount]];
 }
