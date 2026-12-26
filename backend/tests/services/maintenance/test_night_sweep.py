@@ -97,7 +97,10 @@ def test_a_report_before_the_window_ends_counts_minutes_so_far():
 
 def test_the_report_query_names_its_window():
     start, end = night_sweep.window(NIGHT, date(2026, 11, 30))
-    query = night_sweep.sql(start, end)
+    query = night_sweep.sql(NIGHT, start, end)
     assert "'2026-11-29T23:00:00-05:00'::timestamptz" in query
     assert "'2026-11-30T08:30:00-05:00'::timestamptz" in query
     assert "followers_count desc nulls last" in query
+    # A quiet club read the night before counts: tonight is not its turn.
+    assert "- interval '30 days' and r.read_at >= '2026-11-29T23:00:00-05:00'::timestamptz" in query
+    assert "- interval '1 days'" in query

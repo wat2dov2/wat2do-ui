@@ -40,7 +40,9 @@
 //! The night pass (`night`, 23:00 to 08:30 Toronto time today, Tony 2026-11-29: every
 //! followed club read every night before the 9 AM carousels): inside the window every
 //! followed handle not read since the window began is due whatever its schedule (a page
-//! that did not render still waits `failed_retry_hours`), school by school, the school
+//! that did not render still waits `failed_retry_hours`; a club whose newest post is
+//! older than `quiet_after_days` is due every `quiet_every_nights` nights, 2026-12-26,
+//! since every club no longer fits in one night), school by school, the school
 //! whose wat2do account has the most followers first (latest
 //! `instagram_account_snapshots` row; a school with none goes last), and within a school
 //! by how recently a handle posts (the first `unknown_after_tiers` schedule tiers, then
@@ -519,9 +521,11 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 }
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
-/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every account of
+/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`, `$6` `quiet_after_days`,
+/// `$7` `quiet_every_nights`). Every account of
 /// `instagram_swept_accounts` not read since `$1` is due (a page that did not render waits
-/// for its retry), plus anything the day's schedule has due. With `by_school`, school by school: a handle several schools
+/// for its retry), plus anything the day's schedule has due, but a quiet club read in the
+/// last `$7` nights, this one included, waits its turn. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
 /// queued for the first to follow it, like the day's list); without it, all schools mixed.
 /// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
@@ -551,8 +555,13 @@ SELECT a.handle, a.school, a.audience_school, a.audience, r.read_at, r.newest_po
   END AS tier
 FROM accounts AS a
 LEFT JOIN public.instagram_post_sweep AS r ON r.handle = a.handle
-WHERE r.handle IS NULL OR r.due_at <= now()
-  OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered')
+WHERE r.handle IS NULL OR (
+  (r.due_at <= now()
+    OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered'))
+  AND (r.newest_post_at < now() - make_interval(days => $6)
+    AND r.read_at >= $1 - make_interval(days => $7 - 1)
+    AND r.outcome IS DISTINCT FROM 'not_rendered') IS NOT TRUE
+)
 )
 SELECT * FROM due
 ORDER BY CASE WHEN $4::bool THEN audience END DESC NULLS LAST,
@@ -606,12 +615,17 @@ pub async fn night_plan_in(
     let unknown_after = control.night.as_ref().map_or(days.len(), |night| {
         night.unknown_after_tiers.min(days.len())
     });
+    let (quiet_after, quiet_every) = control.night.as_ref().map_or((1, 1), |night| {
+        (night.quiet_after_days, night.quiet_every_nights)
+    });
     let rows: Vec<NightDue> = sqlx::query_as(NIGHT_DUE_SQL)
         .bind(since)
         .bind(&days)
         .bind(i32::try_from(unknown_after).unwrap_or(i32::MAX))
         .bind(by_school)
         .bind(active_last)
+        .bind(quiet_after)
+        .bind(quiet_every)
         .fetch_all(pool)
         .await?;
     Ok(rows

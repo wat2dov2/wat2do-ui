@@ -34,6 +34,8 @@
     "max_reads_per_minute": 25,
     "calm_hours": 3,
     "unknown_after_tiers": 2,
+    "quiet_after_days": 30,
+    "quiet_every_nights": 2,
     "by_school": false,
     "active_last": true
   }
