@@ -441,16 +441,18 @@ An admin can still add such an event to a draft by hand, so check before adding 
 Order retained events for engaging review, without filling slots or discarding good events to fit the publishing limit.
 The publishing limit applies only when the admin publishes the final carousel.
 
-Sticker choices are saved in `instagram_publish_batches.sticker_selections` by event ID, so reordering a draft preserves them.
+Sticker choices are saved in `instagram_publish_batches.sticker_selections` by event ID, so adding, removing or reordering a draft's events preserves them.
 Migration `20261002010000_instagram_sticker_copy.sql` converts retired preset IDs into readable labels without changing published images.
 Claude picks sticker labels only from the controlbox's fixed `sticker_labels` list for the school's language (given in `packet.json`), aiming for three to four distinct benefits or practical details per event; curation refuses any other label, so stickers stay consistent instead of reading as one-off AI copy. Admin edits in the carousel drawer are not limited to the list.
 Prioritize price, included or explicitly free food, prizes, learning, networking and entry requirements over generic hype.
-Use `Free` as the default price label unless the event states a cost, as requested by the human; this editorial default does not change the event's stored price.
+Use `Free Entry` as the default price label unless the event states a cost, as requested by the human; this editorial default does not change the event's stored price.
+When an event sells tickets without giving a price, use neither entry label.
 Use `Reg. Required` for required registration and capitalize each word, preserving acronyms.
 Each label must fit at most two lines of twelve characters each; abbreviate naturally rather than inventing or truncating facts.
 Do not invent perks to reach three stickers; record when the available event information supports fewer.
 Avoid relative dates that become stale while a draft waits; human review checks factual copy before publication.
-Manually added events have no stickers unless they were already selected for that draft.
+Events curation did not pick get their stickers from a separate Claude call when the daily curation ends, so one added by hand shows them in the preview as soon as the draft is saved.
+A slide still without stickers gets them right before the carousel is drawn, from Claude or, when that call fails, from the event's price, food and registration.
 The admin still reviews the selected events and explicitly publishes the carousel.
 
 Cover copy must describe the events actually selected for that carousel.
