@@ -19,8 +19,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { IconSwap } from "@/shared/ui/icon-swap";
 import { LazyImage } from "@/shared/ui/lazy-image";
 
-/** Room for a picture beside what to do with it; anything smaller gets the phone's sheet. */
-const SIDE_BY_SIDE_MEDIA = "(min-width: 57rem) and (min-height: 34rem)";
+/** Room for a picture beside what to do with it, both rows of apps in view; anything smaller gets the phone's sheet. */
+const SIDE_BY_SIDE_MEDIA = "(min-width: 57rem) and (min-height: 37rem)";
 /** How many apps the sheet's first row shows before "More", and the computer's window in all. */
 const SHEET_APPS = 4;
 const STAGE_APPS = 8;
@@ -84,11 +84,15 @@ function WeChatCode({ url, onBack }: { url: string; onBack: () => void }) {
   );
 }
 
-/** What arrives when the link is sent: its own picture over the event's name. */
+/**
+ * What arrives when the link is sent: its own picture over the event's name.
+ * In a low window it is narrower, so its picture is only as tall as the rest
+ * of the column (29.5rem, the window's margins included) leaves it.
+ */
 function LinkPreview({ event, pictureSrc }: { event: Event; pictureSrc: string | null }) {
   const { t } = useTranslation();
   return (
-    <div data-slot="share-preview" className="shrink-0 overflow-hidden rounded-[16px] bg-secondary">
+    <div data-slot="share-preview" className="max-w-[calc((100dvh-29.5rem)*40/21)] shrink-0 overflow-hidden rounded-[16px] bg-secondary">
       <LazyImage
         src={pictureSrc}
         alt=""
