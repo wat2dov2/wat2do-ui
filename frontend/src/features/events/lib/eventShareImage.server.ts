@@ -59,16 +59,17 @@ export async function drawEventPicture(card: EventShareCard, picture: EventShare
   }
   const isText = (text: ImageText | null) => text !== null;
 
-  const [poster, logo, title, day, beside] = await Promise.all([
+  const [poster, logo, title, cancelled, day, beside] = await Promise.all([
     card.posterUrl ? readPoster(card.posterUrl) : null,
     loadLogo(),
     // A title in letters that cannot be drawn leaves its place to who runs the event.
     prepare(card.title, DISPLAY_FACE).then((text) => text ?? prepare(card.host, DISPLAY_FACE)),
+    prepare(card.cancelled, DISPLAY_FACE),
     prepare(card.date?.day, DISPLAY_FACE),
     Promise.all((card.date?.beside ?? []).map((line) => prepare(line, DISPLAY_FACE))),
   ]);
   const foot = await Promise.all([card.place, card.host].filter((line) => line !== null).map((line, index) => prepare(line, satoshiFace(index === 0 ? 700 : 500))));
-  const words: PictureWords = { title, day, beside: beside.filter(isText), foot: foot.filter(isText) };
+  const words: PictureWords = { title, day, beside: beside.filter(isText), foot: foot.filter(isText), cancelled };
 
   const colours = poster ? await posterPalette(poster, card.colors) : schoolPalette(card.colors);
   const palette = poster && picture === "poster" ? await posterEdgePalette(poster, colours) : colours;

@@ -34,6 +34,8 @@ export interface PictureWords {
   beside: ImageText[];
   /** What the foot of a story says: where it is, over who runs it. */
   foot: ImageText[];
+  /** "Cancelled", when it is. */
+  cancelled: ImageText | null;
 }
 
 /** A poster as a print lying on the ground: around its centre, turned. */
@@ -155,6 +157,22 @@ function mark(logo: string, color: string, picture: Size, right: number, top: nu
     .replace('width="713" height="509"', `x="${picture.width - right - width}" y="${top}" width="${width}" height="${height}"`);
 }
 
+/** The strip that says an event is cancelled: `width` across, around a point, a little turned. */
+const STRIP_DEGREES = -5;
+const STRIP_SHAPE = 0.25;
+function strip(text: ImageText | null, { accent, ground }: PicturePalette, x: number, y: number, width: number): string {
+  if (!text) return "";
+  const line = wholeLine(text);
+  const height = width * STRIP_SHAPE;
+  const size = Math.min(height / 1.25, (width * 0.88) / line.width);
+  const left = (line.width * size) / 2;
+  return `<g transform="translate(${x} ${y}) rotate(${STRIP_DEGREES})"><rect x="${-width / 2}" y="${-height / 2}" width="${width}" height="${height}" fill="${accent}"/>`
+    + `${imageTextSvg(text, line.text, { x: text.rightToLeft ? left : -left, top: -height / 2, lineHeight: height, size, color: ground })}</g>`;
+}
+/** The strip across a print, its ends hanging over the edges. */
+const stripOver = (words: PictureWords, palette: PicturePalette, print: PrintPlace) =>
+  strip(words.cancelled, palette, print.x, print.y, Math.min(print.width + 60 * print.scale, COLUMN + EDGE));
+
 const FOOT = { size: 42, lineHeight: 53, width: 780, markHeight: 108 };
 
 /** A story's last lines: where it is and who runs it, beside the mark. */
@@ -208,10 +226,8 @@ function printLook(words: PictureWords, palette: PicturePalette, logo: string, r
   const said = size.height < 760
     ? underDate(words, palette, end + 76, Math.min(400, 1640 - (end + 76) - 244), 1630)
     : besideDate(words, palette, end + (tall ? 72 : 96), tall ? 226 : 300, tall ? 124 : 150);
-  return {
-    print: { ...centred((STORY_SIZE.width - size.width) / 2, top, size), degrees: leansLeft ? -2 : 2, border: 14, scale: 1 },
-    words: said + foot(words, palette, logo, 1676),
-  };
+  const print = { ...centred((STORY_SIZE.width - size.width) / 2, top, size), degrees: leansLeft ? -2 : 2, border: 14, scale: 1 };
+  return { print, words: said + foot(words, palette, logo, 1676) + stripOver(words, palette, print) };
 }
 
 /** The poster as large as the screen, its colours running on under the words. */
@@ -223,15 +239,17 @@ function posterLook(words: PictureWords, palette: PicturePalette, logo: string, 
   const said = size.height > 760
     ? besideDate(words, palette, end + (tall ? 34 : 60), tall ? 176 : 290, tall ? 92 : 132) + foot(words, palette, logo, tall ? 1716 : 1676)
     : underDate(words, palette, end + 30, Math.min(400, 1650 - (end + 30) - 244), 1640) + foot(words, palette, logo, 1690);
-  return { wall: { ...size, top }, words: said };
+  return { wall: { ...size, top }, words: said + strip(words.cancelled, palette, STORY_SIZE.width / 2, top + size.height / 2, Math.min(size.width, COLUMN)) };
 }
 
 /** The title filling the screen, the date and a small print under it. */
 function titleLook(words: PictureWords, palette: PicturePalette, logo: string, ratio: number | null): PictureLayout {
-  const top = 236;
   const bottom = 1600;
   const dateHeight = ratio ? 300 : 400;
   const print = ratio ? contain(ratio, 400, 480) : null;
+  // With no print to lie across, the strip leads.
+  const stripWidth = 620;
+  const top = words.cancelled && !print ? 236 + stripWidth * STRIP_SHAPE + 90 : 236;
   const title = words.title && stackedTitle(words.title, palette.ink, {
     left: EDGE,
     width: COLUMN,
@@ -246,25 +264,23 @@ function titleLook(words: PictureWords, palette: PicturePalette, logo: string, r
     print ? 1.5 : 1.75,
   ));
   const said = (title?.svg(top) ?? "") + place(date, EDGE, bottom - dateHeight * dateScale, dateScale) + foot(words, palette, logo, 1676);
-  if (!print) return { words: said };
+  if (!print) return { words: said + strip(words.cancelled, palette, EDGE + stripWidth / 2, (236 + top - 90) / 2 + 20, stripWidth) };
 
   const scale = Math.min((COLUMN - date.width * dateScale - 56) / print.width, (bottom - titleEnd - 50) / print.height);
   const degrees = 4;
   const turn = (degrees * Math.PI) / 180;
   const [width, height] = [print.width * scale, print.height * scale];
-  return {
-    words: said,
-    // Turned around its lower right corner, which stands where the column ends.
-    print: {
-      x: EDGE + COLUMN - (width * Math.cos(turn) - height * Math.sin(turn)) / 2,
-      y: bottom - (width * Math.sin(turn) + height * Math.cos(turn)) / 2,
-      width,
-      height,
-      degrees,
-      border: 10 * scale,
-      scale,
-    },
+  // Turned around its lower right corner, which stands where the column ends.
+  const pinned = {
+    x: EDGE + COLUMN - (width * Math.cos(turn) - height * Math.sin(turn)) / 2,
+    y: bottom - (width * Math.sin(turn) + height * Math.cos(turn)) / 2,
+    width,
+    height,
+    degrees,
+    border: 10 * scale,
+    scale,
   };
+  return { print: pinned, words: said + stripOver(words, palette, pinned) };
 }
 
 /** Where a story's words and poster stand in `look`; without a poster, each is the one that needs none. */
@@ -283,6 +299,7 @@ export function layOutLink(words: PictureWords, palette: PicturePalette, logo: s
     return {
       words: (title?.svg((LINK_SIZE.height - title.height) / 2 - 14) ?? "")
         + place(date, 760, 72, Math.min(1, 392 / date.width))
+        + strip(words.cancelled, palette, 948, 382, 360)
         + mark(logo, ink, LINK_SIZE, left, 452, 120),
     };
   }
@@ -290,9 +307,11 @@ export function layOutLink(words: PictureWords, palette: PicturePalette, logo: s
   const printLeft = LINK_SIZE.width - size.width - 60;
   const room = printLeft - 100;
   const date = dateBlock(words, 268, accent);
+  const print = { ...centred(printLeft, (LINK_SIZE.height - size.height) / 2, size), degrees: 3, border: 10, scale: 1 };
   return {
-    print: { ...centred(printLeft, (LINK_SIZE.height - size.height) / 2, size), degrees: 3, border: 10, scale: 1 },
+    print,
     words: place(date, left, left, Math.min(1, (room + 14) / date.width))
-      + (words.title ? plainTitle(words.title, ink, { left, top: 362, width: room, height: 214, most: 104, least: 44, spill: 0.12 }).svg : ""),
+      + (words.title ? plainTitle(words.title, ink, { left, top: 362, width: room, height: 214, most: 104, least: 44, spill: 0.12 }).svg : "")
+      + stripOver(words, palette, print),
   };
 }
