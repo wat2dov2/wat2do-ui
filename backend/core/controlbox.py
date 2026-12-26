@@ -1400,8 +1400,9 @@ def _ramp_reads_faster(steps: list[PostSweepStepControl]) -> bool:
 
 class PostSweepNightControl(_ControlModel):
     """The post sweep's nightly pass: from start to end (Toronto time, may wrap past
-    midnight) every followed handle not read since the window began is due, in the order
-    by_school and active_last set, on this ramp under this ceiling."""
+    midnight) every followed handle not read since the window began is due, quiet ones
+    every few nights, in the order by_school and active_last set, on this ramp under
+    this ceiling."""
 
     enabled: bool
     start: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
@@ -1412,6 +1413,10 @@ class PostSweepNightControl(_ControlModel):
     calm_hours: float = Field(gt=0, le=24, allow_inf_nan=False)
     # Handles whose newest post is unknown are read after this many schedule tiers.
     unknown_after_tiers: int = Field(ge=0, le=10)
+    # A club whose newest post is older than this many days is read once every this many
+    # nights; 1 reads every followed club every night.
+    quiet_after_days: int = Field(ge=1, le=365)
+    quiet_every_nights: int = Field(ge=1, le=7)
     # School by school (biggest wat2do audience first); false mixes every school.
     by_school: bool = True
     # Tiers in reverse: dormant clubs first and the most recent posters last, read

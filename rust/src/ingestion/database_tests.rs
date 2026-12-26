@@ -990,7 +990,12 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     // (school, name, newest post days ago, read hours ago, due in hours, outcome)
     let rows = [
         (small, "recent", Some(2), Some(30), 10, "read"),
-        (small, "dormant", Some(200), Some(24), 100, "read"),
+        (small, "dormant", Some(200), Some(30), 100, "read"),
+        // Quiet for over 30 days and read last night: their turn is tomorrow, even past
+        // the day's own due time. One that did not render is retried.
+        (small, "turn", Some(200), Some(20), 100, "read"),
+        (small, "overdue", Some(40), Some(20), -1, "read"),
+        (small, "retry", Some(200), Some(20), -1, "not_rendered"),
         (small, "tonight", Some(1), Some(0), 12, "read"),
         (small, "failed", Some(1), Some(72), 2, "not_rendered"),
         (small, "gone", None, Some(48), 100, "no_profile"),
@@ -1037,7 +1042,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     assert_eq!(
         order,
         [
-            "week", "older", "shared", "month", "recent", "new", "gone", "dormant", "lone"
+            "week", "older", "shared", "month", "recent", "new", "gone", "dormant", "retry", "lone"
         ]
     );
     let shared = mine
@@ -1056,7 +1061,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
         (unknown_slug.as_str(), None)
     );
     let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
-    assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 2]);
+    assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 3, 2]);
 }
 
 #[tokio::test]

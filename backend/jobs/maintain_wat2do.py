@@ -109,7 +109,7 @@ def night_report(morning: date | None) -> dict:
     morning = morning or night_sweep.last_morning(night, now)
     start, end = night_sweep.window(night, morning)
     context = readings.Context(CONTROL, {}, now)
-    answer = readings.night_sweep_answer(context, start, end)
+    answer = readings.night_sweep_answer(context, night, start, end)
     report = night_sweep.summarize(answer, start, end, now)
     reports = Path.home() / "Desktop/wat2do-reports"
     reports.mkdir(parents=True, exist_ok=True)
