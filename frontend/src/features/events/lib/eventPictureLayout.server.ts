@@ -134,14 +134,15 @@ function plainTitle(title: ImageText, color: string, { left, top, raise = 0, ...
 function stackedTitle(title: ImageText, color: string, { left, width, height }: { left: number } & Size): { svg: (top: number) => string; height: number } {
   function plainLines() {
     const { lines, size, lineHeight } = setImageText(title, { width, height, most: 220, least: 44, lineHeight: 0.9, spill: 0.1 });
-    return lines.map((line) => ({ ...line, size, lineHeight }));
+    return lines.map((line) => ({ ...line, size, lineHeight, gap: 0 }));
   }
   const lines = stackImageText(title, { width, height, lineHeight: STACK_LINE_HEIGHT })?.lines ?? plainLines();
   return {
-    height: Math.round(lines.reduce((sum, { lineHeight }) => sum + lineHeight, 0)),
+    height: Math.round(lines.reduce((sum, { lineHeight, gap }) => sum + gap + lineHeight, 0)),
     svg: (top) => {
       let y = top;
       return lines.map((line) => {
+        y += line.gap;
         const svg = imageTextSvg(title, line.text, { x: startOf(title, left, width), top: y, lineHeight: line.lineHeight, size: line.size, color });
         y += line.lineHeight;
         return svg;
@@ -209,12 +210,13 @@ function besideDate(words: PictureWords, { accent, ink }: PicturePalette, top: n
   return place(date, EDGE, top + (height * (1 - scale)) / 2, scale) + title.svg;
 }
 
-/** The date, and the title under it down to `bottom`. */
+/** The date, and the title under it down to `bottom`, larger under a poster so wide that it leaves room. */
 function underDate(words: PictureWords, { accent, ink }: PicturePalette, top: number, height: number, bottom: number): string {
   const date = dateBlock(words, height, accent);
   const titleTop = date.height ? top + date.height + 44 : top;
+  const room = bottom - titleTop;
   return place(date, EDGE, top, Math.min(1, COLUMN / date.width))
-    + (words.title ? plainTitle(words.title, ink, { left: EDGE, top: titleTop, width: COLUMN, height: bottom - titleTop, most: 128, least: 60, spill: 0.12, raise: 0.02 }).svg : "");
+    + (words.title ? plainTitle(words.title, ink, { left: EDGE, top: titleTop, width: COLUMN, height: room, most: Math.max(128, Math.round(room * 0.35)), least: 60, spill: 0.12, raise: 0.02 }).svg : "");
 }
 
 /** The poster as a print pinned to a wall of its own colour, the date and title under it. */
@@ -293,11 +295,15 @@ export function layOutStory(look: EventStoryLook, words: PictureWords, palette: 
 export function layOutLink(words: PictureWords, palette: PicturePalette, logo: string, ratio: number | null): PictureLayout {
   const { accent, ink } = palette;
   const left = 56;
+  /** The title alone in a column of its own, half way down. */
+  function centredTitle(width: number): string {
+    const title = words.title && stackedTitle(words.title, ink, { left, width, height: 480 });
+    return title?.svg((LINK_SIZE.height - title.height) / 2 - 14) ?? "";
+  }
   if (!ratio) {
-    const title = words.title && stackedTitle(words.title, ink, { left, width: 640, height: 480 });
     const date = dateBlock(words, 236, accent);
     return {
-      words: (title?.svg((LINK_SIZE.height - title.height) / 2 - 14) ?? "")
+      words: centredTitle(640)
         + place(date, 760, 72, Math.min(1, 392 / date.width))
         + strip(words.cancelled, palette, 948, 382, 360)
         + mark(logo, ink, LINK_SIZE, left, 452, 120),
@@ -308,10 +314,9 @@ export function layOutLink(words: PictureWords, palette: PicturePalette, logo: s
   const room = printLeft - 100;
   const date = dateBlock(words, 268, accent);
   const print = { ...centred(printLeft, (LINK_SIZE.height - size.height) / 2, size), degrees: 3, border: 10, scale: 1 };
-  return {
-    print,
-    words: place(date, left, left, Math.min(1, (room + 14) / date.width))
+  const said = words.day
+    ? place(date, left, left, Math.min(1, (room + 14) / date.width))
       + (words.title ? plainTitle(words.title, ink, { left, top: 362, width: room, height: 214, most: 104, least: 44, spill: 0.12 }).svg : "")
-      + stripOver(words, palette, print),
-  };
+    : centredTitle(room);
+  return { print, words: said + stripOver(words, palette, print) };
 }

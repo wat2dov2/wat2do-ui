@@ -13,7 +13,7 @@ import instagramPublishing from "../../backend/controlbox/instagram_publishing.j
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
 import { buildEventShareCard, eventSharePicturePath } from "../src/features/events/lib/eventShareCard";
 import { parseFace } from "../src/shared/services/imageFonts.server";
-import { DISPLAY_FACE, imageTextSvg, JOINED_SCRIPTS, prepareImageText, setImageText, stackImageText, wholeLine, type ImageText } from "../src/shared/services/imageText.server";
+import { cutLine, DISPLAY_FACE, imageTextSvg, JOINED_SCRIPTS, prepareImageText, setImageText, stackImageText, wholeLine, type ImageText } from "../src/shared/services/imageText.server";
 import type { Event } from "../src/shared/types";
 
 let renderedSlide: ReactElement<{ model: { imageSrc?: string; avatarSrc?: string; siteName?: string; tiles?: string[]; cards?: { title: string; club: string; when: string; location: string; posterSrc: string }[]; hiddenCount?: number; moreLabel?: string; headline?: string; siteLine?: string; poster: { width: number; height: number } } }> | undefined;
@@ -1335,12 +1335,33 @@ test.describe("Text in shared pictures", () => {
     expect(long.lines[3]).toMatch(/…$/);
   });
 
+  test("leaves out the brackets a name ends in before it is cut", async () => {
+    const name = (await prepare("Tamil Students' Association (UTSG TSA)"))!;
+    const short = (await prepare("Tamil Students' Association"))!;
+    expect(cutLine(name, wholeLine(name).width).text).toBe("Tamil Students' Association (UTSG TSA)");
+    expect(cutLine(name, wholeLine(name).width - 0.1).text).toBe("Tamil Students' Association");
+    expect(cutLine(name, wholeLine(short).width - 0.1).text).toMatch(/^Tamil Students' Associ\p{L}*…$/u);
+  });
+
   test("stacks a title as a poster does, no small word shouting", async () => {
     const { lines, height } = stackImageText((await prepare("Salon de la SAAC"))!, { width: 640, height: 480, lineHeight: 0.8 })!;
     expect(lines.map((line) => line.text)).toEqual(["Salon", "de la SAAC"]);
     expect(lines[0].size).toBeGreaterThan(lines[1].size);
     expect(height).toBeLessThanOrEqual(480);
     expect(stackImageText((await prepare("one two three four five six seven eight nine ten eleven twelve thirteen"))!, { width: 640, height: 480, lineHeight: 0.8 })).toBeNull();
+  });
+
+  test("a stacked title keeps one word from outgrowing the rest, and its tails clear of the line below", async () => {
+    const stack = async (title: string) => stackImageText((await prepare(title))!, { width: 940, height: 640, lineHeight: 0.8 })!.lines;
+    const workshop = await stack("AI Entrepreneurship & AI Agent Winter Workshop");
+    const sizes = workshop.map((line) => line.size);
+    expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(5.5);
+    // Nor does the largest line only go on from the one before.
+    expect(workshop[sizes.indexOf(Math.max(...sizes))].text).not.toMatch(/^&/);
+    const [lounge, lizards] = await stack("Lounge of Lizards");
+    expect(lounge.text).toBe("Lounge");
+    expect(lizards.gap).toBeGreaterThan(0);
+    expect((await stack("Salon de la SAAC"))[1].gap).toBe(0);
   });
 
   test("says only what can be drawn", async () => {

@@ -86,11 +86,21 @@ function drawableText(text: string, face: Face, fonts: readonly ScriptFont[]): {
   return { text: letters(left) < letters(plain) / 2 ? "" : left, scripts: [...scripts] };
 }
 
+/** Where a letter's ink is, in ems: across from its line's start, and from the baseline down. */
+interface Ink {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 /** How text is measured, in ems, and drawn as SVG with its pen starting at `x` on the baseline. */
 interface Hand {
   widthOf: (value: string) => Promise<number> | number;
   /** How far apart `word` and the next one stand. */
   spaceAfter: (word: string) => Promise<number> | number;
+  /** The ink of a line's letters; none for a script whose own line height leaves them room. */
+  inkOf: (value: string) => Ink[];
   draw: (value: string, place: { x: number; baseline: number; size: number; letterSpacing: number }) => string;
 }
 
@@ -111,6 +121,18 @@ function outlineHand(faces: readonly Face[], ownSpacing: number): Hand {
   return {
     widthOf,
     spaceAfter: () => widthOf(" "),
+    inkOf(value) {
+      let pen = 0;
+      return segments(value, "grapheme").map((letter) => {
+        const [run] = runsOf(letter);
+        // Letters turn at a point of their outline, so its points reach as far as it does.
+        const points = run.face.getPath(letter, pen, 0, 1).commands.filter((command) => command.type !== "Z");
+        const across = points.map(({ x }) => x);
+        const down = points.map(({ y }) => y);
+        pen += advance(run, ownSpacing);
+        return { left: Math.min(...across), right: Math.max(...across), top: Math.min(...down), bottom: Math.max(...down) };
+      });
+    },
     draw(value, { x, baseline, size, letterSpacing }) {
       let pen = x;
       const outlines = runsOf(value).map((run) => {
@@ -159,6 +181,7 @@ async function pangoHand(face: ImageTextFace, scripts: readonly ScriptFont[], ri
   return {
     widthOf,
     spaceAfter: async (word) => await widthOf(`${word} ${word}`) - 2 * await widthOf(word),
+    inkOf: () => [],
     draw: (value, { x, baseline, size, letterSpacing }) =>
       `<text x="${x.toFixed(2)}" y="${baseline.toFixed(2)}"${rightToLeft ? ' direction="rtl"' : ""} font-family="${families.map((family) => `'${family}'`).join(", ")}" font-weight="${face.scriptWeight}" font-size="${size.toFixed(2)}" letter-spacing="${(letterSpacing * size).toFixed(3)}">${escapeXml(value)}</text>`,
   };
@@ -201,6 +224,7 @@ export interface ImageText {
   baseline: number;
   rightToLeft: boolean;
   letterSpacing: number;
+  inkOf: Hand["inkOf"];
   draw: Hand["draw"];
 }
 
@@ -259,6 +283,7 @@ export async function prepareImageText(text: string, face: ImageTextFace, { font
     baseline: (font.ascender + font.descender) / 2 / font.unitsPerEm,
     rightToLeft,
     letterSpacing,
+    inkOf: hand.inkOf,
     draw: hand.draw,
   };
 }
@@ -273,10 +298,13 @@ function toLine({ space }: ImageText, pieces: readonly Piece[]): ImageTextLine {
 /** All of `text` on one line. */
 export const wholeLine = (text: ImageText) => toLine(text, text.pieces);
 
-/** `text` on one line of at most `room` ems: whole, or cut with "…". */
+/** `text` on one line of at most `room` ems: whole, without the brackets it ends in, or cut with "…". */
 export function cutLine(text: ImageText, room: number): ImageTextLine {
   const whole = wholeLine(text);
   if (whole.width <= room) return whole;
+  // "Robotics Club (URC)" says as much without its initials, and half of them says nothing.
+  const bracket = /\p{Pe}$/u.test(whole.text) ? text.pieces.findLastIndex((piece) => /^\p{Ps}/u.test(piece.text)) : -1;
+  if (bracket > 0) return cutLine({ ...text, pieces: text.pieces.slice(0, bracket) }, room);
   let kept = text.pieces.length - 1;
   while (kept > 0 && toLine(text, text.pieces.slice(0, kept)).width + text.ellipsis > room) kept -= 1;
   const before = toLine(text, text.pieces.slice(0, kept));
@@ -285,7 +313,9 @@ export function cutLine(text: ImageText, room: number): ImageTextLine {
   // A part of a word is taken to be as wide as its share of the letters.
   const share = (room - before.width - (kept > 0 && next.spaced ? text.space : 0) - text.ellipsis) / next.width;
   const part = letters.slice(0, Math.max(kept > 0 ? 0 : 1, Math.floor(letters.length * share))).join("");
-  const words = `${before.text}${part && kept > 0 && next.spaced ? " " : ""}${part}`.replace(/[\s\p{P}]+$/u, "");
+  const words = `${before.text}${part && kept > 0 && next.spaced ? " " : ""}${part}`
+    // Nor is a bracket opened that the cut would leave open.
+    .replace(/(?<=.)\p{Ps}[^\p{Pe}]*$/u, "").replace(/[\s\p{P}]+$/u, "");
   return { text: `${words}${ELLIPSIS}`, width: Math.min(room, before.width + next.width * Math.max(0, share) + text.ellipsis) };
 }
 
@@ -372,14 +402,35 @@ export function setImageText(text: ImageText, { width, height, most, least, line
 const SMALL_WORDS = "the|a|an|of|and|de|la|le|les|du|des|in|for|à|et|with|&|vs\\.?";
 const ALONE = new RegExp(`^(?:${SMALL_WORDS})(?: (?:${SMALL_WORDS}))?$`, "iu");
 const HANGING = new RegExp(` (?:${SMALL_WORDS})$`, "iu");
+/** A line that only goes on from the one before, and so must not be the largest. */
+const JOINING = /^(?:and|et|&|with|vs\.?) /iu;
 /** Every way to break more pieces than this is too many to try. */
 const STACKED_PIECES = 12;
 const STACKED_MOST = 640;
 const STACKED_LEAST = 70;
+/** A line more times larger than another than this makes a title of one of its words. */
+const STACKED_CONTRAST = 5;
 
 export interface StackedImageText {
-  lines: (ImageTextLine & { size: number; lineHeight: number })[];
+  /** Each with the room it needs above it for the tails of the line before. */
+  lines: (ImageTextLine & { size: number; lineHeight: number; gap: number })[];
   height: number;
+}
+
+/** How deep a letter reaches under its baseline before it counts as having a tail, in ems. */
+const TAIL = 0.05;
+/** How far a tail stays from the letters under it, in ems of the smaller line. */
+const TAIL_ROOM = 0.1;
+
+/** How much further apart than set solid `above` and `below` must stand, in pixels, so that no tail runs into a letter. */
+function gapBetween(text: ImageText, above: { text: string; size: number }, below: { text: string; size: number }, leading: number): number {
+  const tails = text.inkOf(above.text).filter(({ bottom }) => bottom > TAIL);
+  if (tails.length === 0) return 0;
+  const baselines = ((above.size + below.size) * leading) / 2 + text.baseline * (below.size - above.size);
+  const letters = text.inkOf(below.text);
+  return Math.max(0, ...tails.flatMap((tail) => letters
+    .filter((letter) => letter.right * below.size > tail.left * above.size && letter.left * below.size < tail.right * above.size)
+    .map((letter) => tail.bottom * above.size - letter.top * below.size - baselines + TAIL_ROOM * Math.min(above.size, below.size))));
 }
 
 /**
@@ -403,14 +454,18 @@ export function stackImageText(text: ImageText, { width, height, lineHeight }: {
     const total = sizes.reduce((sum, size) => sum + size * leading, 0);
     const flaws = (total > height ? (total - height) * 4 : height - total)
       + Math.max(0, STACKED_LEAST - Math.min(...sizes)) * 20
+      + Math.max(0, Math.max(...sizes) / Math.min(...sizes) - STACKED_CONTRAST) * 200
+      + (JOINING.test(lines[sizes.indexOf(Math.max(...sizes))].text) ? 300 : 0)
       + lines.reduce((sum, line) => sum + (ALONE.test(line.text) ? 600 : HANGING.test(line.text) ? 160 : 0), 0);
     if (!best || flaws < best.flaws) best = { flaws, lines, sizes, height: total };
   }
   if (!best) return null;
-  const { lines, sizes, height: total } = best;
+  const lines = best.lines.map((line, index) => ({ ...line, size: best.sizes[index] }));
+  const gaps = lines.map((line, index) => (index > 0 ? gapBetween(text, lines[index - 1], line, leading) : 0));
+  const total = best.height + gaps.reduce((sum, gap) => sum + gap, 0);
   const scale = Math.min(1, height / total);
   return {
-    lines: lines.map((line, index) => ({ ...line, size: sizes[index] * scale, lineHeight: sizes[index] * scale * leading })),
+    lines: lines.map((line, index) => ({ ...line, size: line.size * scale, lineHeight: line.size * scale * leading, gap: gaps[index] * scale })),
     height: total * scale,
   };
 }
