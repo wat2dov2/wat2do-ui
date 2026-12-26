@@ -10,7 +10,9 @@ its carousel and right away likes, reposts, sets the song, tags and shares the s
 for it, then drafts its DM replies; and any carousel an admin posted outside a sitting.
 While a sitting is due, unfollows and follows stop between profiles for it, for a
 notification run waiting for the emulator (``instagram_sessions/notification.py``), and
-for the daily reclaim, which restarts the emulator before the morning's sittings.
+for the daily reclaim, which restarts the emulator before the morning's sittings. The
+reclaim is a step of its own, whether or not any account has work (2026-12-26: it waited
+for the next visit, and with no follow left to make that was the first carousel's sitting).
 Follows happen only during the control box's follow hours. The emulator's lock is held
 for one visit at a time, and one failing step never stops the others. An account the
 app cannot switch to rests while the others go on, and so do an account's follows once
@@ -199,11 +201,17 @@ def _note(line: str) -> None:
 
 
 def visit_next(device: EmulatorDevice, now: datetime | None = None) -> bool:
-    """Visit the account with the most urgent work; False when nothing is due anywhere.
+    """Run the daily reclaim once it is due, else visit the account with the most urgent
+    work; False when nothing is due anywhere.
 
     Each kind of work is looked up only when nothing more urgent is due, so a song
     never waits on the database questions about follows.
     """
+    if reclaim_due():
+        with exclusive():
+            device.wake()
+            device.reclaim_data()
+        return True
     moment = (now or datetime.now(timezone.utc)).astimezone()
     following = following_hours(moment)
     order = [
@@ -248,7 +256,6 @@ def visit(
         return
     with exclusive():
         device.wake()
-        device.reclaim_data()
         if not _switched(device, school, now):
             return
         sittings = _sittings_due(now)

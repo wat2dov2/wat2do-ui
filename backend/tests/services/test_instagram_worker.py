@@ -26,6 +26,7 @@ class _Device:
         self.challenged = set(challenged)
         # Why each restart was asked for.
         self.restarts = []
+        self.reclaims = 0
 
     def adb(self, *args):
         return "0\n"
@@ -34,6 +35,7 @@ class _Device:
         pass
 
     def reclaim_data(self):
+        self.reclaims += 1
         return 5000
 
     def use_android_user(self, user):
@@ -592,6 +594,18 @@ def test_follows_stop_for_a_sitting_that_becomes_due_mid_visit(due, monkeypatch)
     assert "uwo" not in worker._follows_rested_until
     assert worker.visit_next(_Device(), DAY)
     assert due.done[-1] == ("sitting", "ubc")
+
+
+def test_the_daily_reclaim_waits_for_no_account_to_have_work(due):
+    due.reclaim = True
+    device = _Device()
+    assert worker.visit_next(device, DAY)
+    assert (device.reclaims, device.accounts) == (1, [])
+    # Once it has run, visits go on without it.
+    due.reclaim = False
+    due.sittings = ["uwo"]
+    assert worker.visit_next(device, DAY)
+    assert (device.reclaims, due.done) == (1, [("sitting", "uwo")])
 
 
 def test_follows_stop_for_the_daily_reclaim(due, monkeypatch):
