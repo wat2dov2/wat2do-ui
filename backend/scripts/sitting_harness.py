@@ -428,9 +428,15 @@ def _posts(texts: list[str]) -> int | None:
 
 
 def _keep(device: EmulatorDevice, folder: Path, name: str) -> dict[str, Any]:
-    nodes = device.screen()
+    """What the screen says, with its picture. A screen that is still opening can list no
+    text at all (a story on a busy Mac, 2026-12-26), so it is read again."""
+    for _ in range(_OPEN_ATTEMPTS):
+        nodes = device.screen()
+        texts = [text for node in nodes for text in (node.text, node.description) if text]
+        if texts:
+            break
+        time.sleep(SETTLE_SECONDS)
     (folder / f"check-{name}.png").write_bytes(device.screenshot())
-    texts = [text for node in nodes for text in (node.text, node.description) if text]
     at = datetime.now(timezone.utc).isoformat()
     return {"screenshot": f"check-{name}.png", "texts": texts, "at": at}
 
