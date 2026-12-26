@@ -58,8 +58,9 @@ _UNICODE_IME = "com.github.uiautomator/.AdbKeyboard"
 _UNICODE_IME_PACKAGE = "com.github.uiautomator"
 _UNICODE_IME_APK = Path(__file__).parent / "assets" / "unicode-keyboard.apk"
 _UNICODE_IME_SHA256 = "6f85594700ad96de89d012b3767049c2c6988510b68b31b439dd2a6dd93a30c9"
-_UNICODE_IME_READY_LOOKS = 20
-_UNICODE_IME_SENDS = 3
+# How long it gets to become the input method, and then to start typing into the field: on
+# a busy Mac Android started it a moment after three quick sends had given up (2026-12-26).
+_UNICODE_IME_SECONDS = 60
 # Activity.RESULT_OK, which the input method answers a broadcast it typed with.
 _BROADCAST_OK = "result=-1"
 # Touched after each reclaim; the caches it deletes refill as the app is used, so
@@ -697,20 +698,23 @@ class EmulatorDevice:
         self.adb("shell", "pm", "install-existing", "--user", str(user), _UNICODE_IME_PACKAGE)
 
     def _wait_for_unicode_ime(self, user: int) -> None:
-        for _ in range(_UNICODE_IME_READY_LOOKS):
+        deadline = self._monotonic() + _UNICODE_IME_SECONDS
+        while True:
             current = self.adb(
                 "shell", "settings", "--user", str(user), "get", "secure", "default_input_method"
             ).strip()
             if current == _UNICODE_IME:
                 return
+            if self._monotonic() >= deadline:
+                raise EmulatorError("The unicode keyboard did not become the input method")
             self._sleep(_POLL_SECONDS)
-        raise EmulatorError("The unicode keyboard did not become the input method")
 
     def _send_unicode(self, user: int, text: str) -> None:
         """One broadcast the input method types; tried again while it is still binding to
         the field."""
         encoded = base64.b64encode(text.encode()).decode()
-        for _ in range(_UNICODE_IME_SENDS):
+        deadline = self._monotonic() + _UNICODE_IME_SECONDS
+        while True:
             answer = self.adb(
                 "shell",
                 "am",
@@ -725,8 +729,9 @@ class EmulatorDevice:
             )
             if _BROADCAST_OK in answer:
                 return
+            if self._monotonic() >= deadline:
+                raise EmulatorError("The unicode keyboard did not type into the field")
             self._sleep(_POLL_SECONDS)
-        raise EmulatorError("The unicode keyboard did not type into the field")
 
     def scroll_down(self) -> None:
         """Swipe up through the middle of the screen with a slightly uneven hand."""

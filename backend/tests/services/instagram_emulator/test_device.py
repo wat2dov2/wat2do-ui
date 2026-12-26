@@ -1189,7 +1189,7 @@ def test_the_unicode_keyboard_is_installed_from_the_checked_apk_once():
     assert digest == module._UNICODE_IME_SHA256
 
 
-def test_the_users_keyboard_comes_back_when_typing_fails():
+def test_the_users_keyboard_comes_back_when_typing_fails_for_a_minute(monkeypatch):
     commands = []
     outputs = [
         (0, "package:com.github.uiautomator\n"),
@@ -1197,9 +1197,12 @@ def test_the_users_keyboard_comes_back_when_typing_fails():
         (0, ""),
         (0, ""),
         (0, "com.github.uiautomator/.AdbKeyboard\n"),
-        *[(0, "Broadcast completed: result=0\n")] * module._UNICODE_IME_SENDS,
+        *[(0, "Broadcast completed: result=0\n")] * module._UNICODE_IME_SECONDS,
         (0, ""),
     ]
+    device = _device(outputs, commands)
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
     with pytest.raises(module.EmulatorError, match="did not type"):
-        _device(outputs, commands).type_unicode(3, ["x"], pause=(0, 0))
+        device.type_unicode(3, ["x"], pause=(0, 0))
     assert _shell(commands[-1])[:2] == ["ime", "set"]
