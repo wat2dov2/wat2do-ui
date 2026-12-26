@@ -260,9 +260,7 @@ def database(context: Context) -> dict[str, Any]:
                   order by c.created_at desc nulls last limit 2000) x)
              )),
           'post_sweep', (with followed as (
-               select distinct f.handle
-               from instagram_follow_candidates f join schools s on s.id = f.school_id
-               where f.status = 'followed' and not s.hidden
+               select distinct handle from instagram_swept_accounts
              ), sweep as (
                select f.handle, r.read_at, r.due_at
                from followed f left join instagram_post_sweep r on r.handle = f.handle
