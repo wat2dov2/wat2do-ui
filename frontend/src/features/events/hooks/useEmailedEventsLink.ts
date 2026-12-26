@@ -3,6 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { clearNarrowingFilterState, storeStatesToFilterState } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { QP } from "@/shared/constants/queryParams";
+import { dropQueryParam } from "@/shared/utils/url";
 
 /**
  * A link to the events an email named (`/events?emailed=41,42`, where the
@@ -23,8 +24,6 @@ export function useEmailedEventsLink() {
       ...clearNarrowingFilterState(storeStatesToFilterState(store)),
       emailedEventIds: emailed.split(",").map(Number),
     });
-    const url = new URL(window.location.href);
-    url.searchParams.delete(QP.EMAILED_EVENTS);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    dropQueryParam(QP.EMAILED_EVENTS);
   }, [emailed]);
 }

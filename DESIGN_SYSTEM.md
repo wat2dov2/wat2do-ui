@@ -182,8 +182,9 @@ allowed controlled elevation through tokens:
 | `--app-shadow-xl` | Rare hero/focus surfaces |
 | `--app-shadow-floating` | Popovers, dropdowns, dialogs, tooltips |
 | `--app-shadow-control` | Buttons and interactive controls |
+| `--app-shadow-picture` | A picture held up in front of its surface (the share window's story pictures) |
 
-Shadows reach an element only through `data-elevation`: `control` for buttons and other raised controls, `raised` (`--app-shadow-xs`) for a thumb sitting inside a track, such as the active tab.
+Shadows reach an element only through `data-elevation`: `control` for buttons and other raised controls, `raised` (`--app-shadow-xs`) for a thumb sitting inside a track, such as the active tab, `picture` for a picture held up in front of its surface.
 
 Guidance:
 
@@ -239,6 +240,8 @@ Button base:
 - compact heights: `32px`, `36px`, `40px`
 - icon support built in
 - focus ring via `ring`
+- `cta` (46px) and `cta-lg` (52px), bold with 14px corners, for what a surface is there for, such as the share window's "Add to story" and "Copy link"
+- `icon-round` for a round icon button over a picture or beside a large title
 
 Variants:
 

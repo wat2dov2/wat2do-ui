@@ -145,7 +145,7 @@ It is not a substitute for Search Console data.
 - Public event and organization detail routes have stable ID-based URLs.
 - Event records already expose several useful search fields, including title, occurrences, time zone, location, organizer data, source URL, price, registration state, image, school, and cancellation state.
 - The product has natural internal relationships among schools, events, organizations, and similar events.
-- The event share dialog already supports Facebook, LinkedIn, X, Discord, email, and copied links.
+- The event share window ("Invite friends") already supports Messages, WhatsApp, Discord, X, LinkedIn, Facebook, email, WeChat, LINE, Instagram stories, and copied links.
 - The existing interaction tracker already records the selected outbound share channel.
 - Event cards and detail views already render a primary event image when one is available.
 

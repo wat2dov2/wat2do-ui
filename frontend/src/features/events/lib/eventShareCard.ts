@@ -26,8 +26,8 @@ export interface EventShareCard {
   host: string | null;
 }
 
-/** How an event's story can look: its poster as a print on a wall, as the whole screen, or small under a title that fills it. */
-export const EVENT_STORY_LOOKS = ["print", "poster", "title"] as const;
+/** How an event's story can look, in the order the share window turns them: its poster small under a title that fills the screen, as a print on a wall, or as the whole screen. */
+export const EVENT_STORY_LOOKS = ["title", "print", "poster"] as const;
 export type EventStoryLook = (typeof EVENT_STORY_LOOKS)[number];
 
 /** The pictures made of an event: its link's preview, and a story in each look. */

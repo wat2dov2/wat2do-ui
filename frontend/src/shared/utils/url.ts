@@ -5,6 +5,13 @@
  * via javascript:, data:, blob:, vbscript:, or file: protocol URLs.
  */
 
+/** Takes `name` out of the address in place, once what it asked for is done, so a reload is an ordinary visit. */
+export function dropQueryParam(name: string): void {
+  const url = new URL(window.location.href);
+  url.searchParams.delete(name);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 /** Protocols that are safe for browser navigation. */
 const SAFE_PROTOCOLS = new Set(["http:", "https:"]);
 

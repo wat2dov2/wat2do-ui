@@ -55,4 +55,7 @@ export const QP = {
    * Rust `rendering::emailed_events_url`)
    */
   EMAILED_EVENTS: "emailed",
+
+  /** Opens an event page with its share window open (`/events/<id>?share=1`, the code in a computer's share window) */
+  SHARE: "share",
 } as const;

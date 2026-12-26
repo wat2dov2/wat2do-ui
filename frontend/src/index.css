@@ -229,6 +229,9 @@
   [data-elevation="control"] {
     box-shadow: var(--app-shadow-control) !important;
   }
+  [data-elevation="picture"] {
+    box-shadow: var(--app-shadow-picture) !important;
+  }
   /* A hairline lift for a thumb inside a track (the active tab), small enough to fit the track's padding. */
   [data-elevation="raised"] {
     box-shadow: var(--app-shadow-xs) !important;

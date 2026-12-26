@@ -1,46 +1,29 @@
-import { useMemo, useState, type ComponentType } from "react";
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Mail, MessageCircle, Share2 } from "lucide-react";
-import {
-  DiscordIcon,
-  FacebookIcon,
-  InstagramIcon,
-  LineIcon,
-  LinkedInIcon,
-  WeChatIcon,
-  WhatsAppIcon,
-  XIcon,
-} from "@/shared/ui/platform-icons";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/shared/ui/drawer";
-import { Button } from "@/shared/ui/button";
-import { LazyImage } from "@/shared/ui/lazy-image";
+import { Check, Link2, X } from "lucide-react";
+import { ShareApps } from "@/features/events/components/ShareApps";
+import { ShareLooks } from "@/features/events/components/ShareLooks";
+import { ShareStoryButton } from "@/features/events/components/ShareStoryButton";
+import { useEventSharing, type EventSharing } from "@/features/events/hooks/useEventSharing";
+import { eventShareWindowUrl } from "@/features/events/lib/eventUrls";
+import { shareApps } from "@/features/events/lib/shareApps";
 import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
-import { useCopyText } from "@/shared/hooks/useCopyText";
-import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress";
-import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { DrawerBody, Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
-import { tracker } from "@/shared/services/trackingService";
-import { resolveSchool } from "@/shared/constants/schools";
-import { EventStoryShare, canSharePictures } from "@/features/events/components/EventStoryShare";
-import { buildEventShareCard, eventShareLocale, eventSharePicturePath } from "@/features/events/lib/eventShareCard";
-import {
-  buildEventShareMessage,
-  eventShareHref,
-  eventShareText,
-  eventShareWords,
-  type EventShareMessage,
-  type LinkedShareApp,
-} from "@/features/events/lib/eventShareText";
 import type { Event } from "@/shared/types";
+import { Button } from "@/shared/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/shared/ui/drawer";
+import { IconSwap } from "@/shared/ui/icon-swap";
+import { LazyImage } from "@/shared/ui/lazy-image";
+
+/** Room for a picture beside what to do with it; anything smaller gets the phone's sheet. */
+const SIDE_BY_SIDE_MEDIA = "(min-width: 57rem) and (min-height: 34rem)";
+/** How many apps the sheet's first row shows before "More", and the computer's window in all. */
+const SHEET_APPS = 4;
+const STAGE_APPS = 8;
 
 interface EventShareDialogProps {
   event: Event;
@@ -48,60 +31,64 @@ interface EventShareDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-type ShareChannelId = LinkedShareApp | "instagramStory" | "discord" | "wechat";
-
-interface ShareChannel {
-  id: ShareChannelId;
-  Icon: ComponentType<{ className?: string }>;
-  bgClass: string;
+interface ShareLayoutProps {
+  event: Event;
+  sharing: EventSharing;
+  isTouch: boolean;
+  /** Which of the looks is in the middle. */
+  active: number;
+  onActiveChange: (index: number) => void;
+  onClose: () => void;
 }
 
-/** The apps students share to, most used first. */
-const CHANNELS: ShareChannel[] = [
-  { id: "messages", Icon: MessageCircle, bgClass: "bg-[#34C759]" },
-  { id: "whatsapp", Icon: WhatsAppIcon, bgClass: "bg-[#25D366]" },
-  { id: "instagramStory", Icon: InstagramIcon, bgClass: "bg-linear-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]" },
-  { id: "x", Icon: XIcon, bgClass: "bg-black dark:bg-white dark:text-black" },
-  { id: "linkedin", Icon: LinkedInIcon, bgClass: "bg-[#0A66C2]" },
-  { id: "discord", Icon: DiscordIcon, bgClass: "bg-[#5865F2]" },
-  { id: "facebook", Icon: FacebookIcon, bgClass: "bg-[#1877F2]" },
-  { id: "email", Icon: Mail, bgClass: "bg-zinc-600" },
-  { id: "wechat", Icon: WeChatIcon, bgClass: "bg-[#07C160]" },
-  { id: "line", Icon: LineIcon, bgClass: "bg-[#06C755]" },
-];
-
-/** Phones and Macs have a Messages app to open; elsewhere its link does nothing. */
-function opensMessages(isTouch: boolean): boolean {
-  return isTouch || /Macintosh/.test(navigator.userAgent);
-}
-
-function openExternalShare(url: string) {
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
-function ShareChannelButton({ channel: { id, Icon, bgClass }, onShare }: { channel: ShareChannel; onShare: (id: ShareChannelId) => void }) {
+function CloseButton({ onClose, className }: { onClose: () => void; className: string }) {
   const { t } = useTranslation();
-  const label = t(`events.shareDialog.channels.${id}`);
   return (
-    <button
-      type="button"
-      {...createAdaptivePressHandlers({ onClick: () => onShare(id) })}
-      className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2 transition-colors hover:bg-secondary-hover"
-      aria-label={t("events.shareDialog.shareOn", { channel: label })}
-    >
-      <span className={cn("flex size-11 items-center justify-center rounded-full text-white", bgClass)}>
-        <Icon className="size-5" />
-      </span>
-      <span className="max-w-full text-center text-[11px] font-medium leading-tight text-foreground">{label}</span>
-    </button>
+    <Button variant="secondary" size="icon-round" className={className} aria-label={t("common.close")} onClick={onClose}>
+      <X />
+    </Button>
   );
 }
 
-/** What arrives when the event is shared: the link's own picture over the words sent with it. */
-function SharePreview({ message, pictureSrc }: { message: EventShareMessage; pictureSrc: string | null }) {
+/** "Copy link", which turns into "Copied" for a moment in the same place. */
+function CopyLinkButton({ sharing, icon, ...button }: { sharing: EventSharing; icon?: ReactNode } & Pick<ComponentProps<typeof Button>, "variant" | "size">) {
   const { t } = useTranslation();
   return (
-    <div data-slot="share-preview" className="shrink-0 overflow-hidden rounded-2xl border border-border bg-surface">
+    <>
+      <Button {...button} onClick={sharing.copyLink}>
+        <IconSwap
+          showAlternate={sharing.copied}
+          icon={<span className="flex items-center gap-2">{icon}{t("events.shareDialog.copyLink")}</span>}
+          alternate={<span className="flex items-center gap-2"><Check />{t("common.copied")}</span>}
+        />
+      </Button>
+      <span role="status" className="sr-only">{sharing.copied ? t("common.copied") : null}</span>
+    </>
+  );
+}
+
+/** WeChat has no address to open on a message, so its own scanner takes the link from here. */
+function WeChatCode({ url, onBack }: { url: string; onBack: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Stack align="center" gap={4} className="m-auto p-6 text-center">
+      <div data-slot="wechat-share-qr" className="rounded-xl border border-border bg-white p-3">
+        <QRCodeSVG value={url} size={176} level="M" />
+      </div>
+      <Stack align="center" gap={1}>
+        <h3 className="text-sm font-semibold text-foreground">{t("events.shareDialog.wechatQrTitle")}</h3>
+        <p className="max-w-xs text-xs text-muted-foreground">{t("events.shareDialog.wechatQrDescription")}</p>
+      </Stack>
+      <Button variant="outline" size="sm" onClick={onBack}>{t("common.back")}</Button>
+    </Stack>
+  );
+}
+
+/** What arrives when the link is sent: its own picture over the event's name. */
+function LinkPreview({ event, pictureSrc }: { event: Event; pictureSrc: string | null }) {
+  const { t } = useTranslation();
+  return (
+    <div data-slot="share-preview" className="shrink-0 overflow-hidden rounded-[16px] bg-secondary">
       <LazyImage
         src={pictureSrc}
         alt=""
@@ -109,167 +96,137 @@ function SharePreview({ message, pictureSrc }: { message: EventShareMessage; pic
         className="aspect-[40/21] w-full"
         fallback={<span className="px-6 text-center text-sm">{t("events.shareDialog.pictureFailed")}</span>}
       />
-      <Stack gap={1} className="p-3 text-sm">
-        <p dir="auto" className="font-semibold text-foreground">{message.title}</p>
-        {message.facts.map((fact, index) => (
-          <p key={index} dir="auto" className="text-muted-foreground">{fact}</p>
-        ))}
-      </Stack>
+      <div className="px-3.5 pt-2.5 pb-3 text-sm leading-snug">
+        <p dir="auto" className="truncate font-bold text-foreground">{event.title}</p>
+        {event.club ? <p dir="auto" className="truncate text-muted-foreground">{event.club}</p> : null}
+      </div>
     </div>
   );
 }
 
-export function EventShareDialog({
-  event,
-  open,
-  onOpenChange,
-}: EventShareDialogProps) {
-  const { t, i18n } = useTranslation();
-  const { schoolBySlug, getSchoolTimezone } = useSchoolDirectory();
-  const { copied, copy } = useCopyText();
-  const isTouch = useCoarsePointer();
-  const [panel, setPanel] = useState<"apps" | "wechatQr" | "story">("apps");
-  const school = schoolBySlug.get(resolveSchool(event.school));
-  const card = useMemo(() => (school ? buildEventShareCard(event, school) : null), [event, school]);
-  const message = buildEventShareMessage(event, {
-    timeZone: getSchoolTimezone(event.school),
-    locale: eventShareLocale(i18n.language),
-    cancelledLabel: t("common.cancelled"),
-  });
-  const hasShareSheet = isTouch && typeof navigator.share === "function";
+/** The phone's window: the looks to swipe, then every way to send one. */
+function ShareSheet({ event, sharing, isTouch, active, onActiveChange, onClose }: ShareLayoutProps) {
+  const { t } = useTranslation();
+  const [showsAllApps, setShowsAllApps] = useState(false);
+  const { looks, message, shareWithSheet } = sharing;
+  const apps = shareApps(isTouch, navigator);
 
-  function copyLink() {
-    return copy(message.url, {
-      copied: t("events.shareDialog.linkCopied"),
-      failed: t("events.shareDialog.copyFailed"),
-    });
-  }
-
-  /** The device's own share sheet; false when it could not open, so another way can take its place. */
-  async function openShareSheet(): Promise<boolean> {
-    try {
-      await navigator.share({ title: message.title, text: eventShareWords(message), url: message.url });
-      return true;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return true;
-      console.error("Failed to open the share sheet:", error);
-      return false;
-    }
-  }
-
-  function handleOpenChange(nextOpen: boolean) {
-    if (!nextOpen) setPanel("apps");
-    onOpenChange(nextOpen);
-  }
-
-  function handleCopy() {
-    tracker.track(event.id, "share", { channel: "copy" });
-    void copyLink();
-  }
-
-  async function handleShareSheet() {
-    tracker.track(event.id, "share", { channel: "shareSheet" });
-    if (!await openShareSheet()) await copyLink();
-  }
-
-  async function handleShare(channel: ShareChannelId) {
-    tracker.track(event.id, "share", { channel });
-    switch (channel) {
-      case "instagramStory":
-        // A story carries no text, so its link goes on as a sticker, pasted from here.
-        if (canSharePictures(isTouch)) void copyLink();
-        setPanel("story");
-        return;
-      case "wechat":
-        if (!hasShareSheet || !await openShareSheet()) setPanel("wechatQr");
-        return;
-      case "discord":
-        void copy(eventShareText(message), {
-          copied: t("events.shareDialog.copiedForDiscord"),
-          failed: t("events.shareDialog.copyFailed"),
-        });
-        openExternalShare("https://discord.com/channels/@me");
-        return;
-      case "messages":
-      case "email":
-        window.location.assign(eventShareHref(channel, message));
-        return;
-      default:
-        openExternalShare(eventShareHref(channel, message));
-    }
+  function handleMore() {
+    // The rest of the apps wait under the phone's own share sheet, for whoever closes it without finding theirs.
+    setShowsAllApps(true);
+    void shareWithSheet?.();
   }
 
   return (
-    <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerContent>
-        <DrawerHeader>
-          <DrawerTitle>{t("common.share")}</DrawerTitle>
-          <DrawerDescription className="sr-only">
-            {t("events.shareDialog.description")}
-          </DrawerDescription>
-        </DrawerHeader>
-
-        {/* A scrollbar would push the body out of line with the link below it. */}
-        <DrawerBody className="no-visible-scrollbar mx-auto w-full max-w-md gap-4 pb-1 pt-0 sm:pb-1 sm:pt-0">
-          {panel === "story" && card ? (
-            <EventStoryShare
-              eventId={event.id}
-              pictureSrc={eventSharePicturePath(event.id, card, "print")}
-              onBack={() => setPanel("apps")}
-            />
-          ) : panel === "wechatQr" ? (
-            <Stack align="center" gap={4} className="py-2 text-center">
-              <div
-                data-slot="wechat-share-qr"
-                className="rounded-xl border border-border bg-white p-3"
-              >
-                <QRCodeSVG value={message.url} size={176} level="M" />
-              </div>
-              <Stack align="center" gap={1}>
-                <h3 className="text-sm font-semibold text-foreground">
-                  {t("events.shareDialog.wechatQrTitle")}
-                </h3>
-                <p className="max-w-xs text-xs text-muted-foreground">
-                  {t("events.shareDialog.wechatQrDescription")}
-                </p>
-              </Stack>
-              <Button variant="outline" size="sm" onClick={() => setPanel("apps")}>
-                {t("common.back")}
-              </Button>
-            </Stack>
-          ) : (
-            <>
-              <SharePreview
-                message={message}
-                pictureSrc={card ? eventSharePicturePath(event.id, card, "link") : null}
-              />
-              {hasShareSheet ? (
-                <Button size="lg" onClick={() => void handleShareSheet()}>
-                  <Share2 />
-                  {t("common.share")}
-                </Button>
+    <>
+      <CloseButton onClose={onClose} className="absolute end-4 top-4" />
+      <DrawerHeader className="gap-0.5 px-16 pt-3.5 pb-0 md:gap-0.5">
+        <DrawerTitle size="lg">{t("events.shareDialog.title")}</DrawerTitle>
+        <DrawerDescription dir="auto" className="truncate">{event.title}</DrawerDescription>
+      </DrawerHeader>
+      <DrawerBody
+        className={cn(
+          "no-visible-scrollbar gap-0 px-0 pt-4.5 pb-[max(--spacing(7.5),env(safe-area-inset-bottom))] sm:px-0 sm:pt-4.5 sm:pb-7.5",
+          // The looks take the height the rest of the sheet leaves them.
+          showsAllApps ? "[--look-height:clamp(13rem,100dvh-27rem,25.75rem)]" : "[--look-height:clamp(13rem,100dvh-23.5rem,25.75rem)]",
+        )}
+      >
+        {sharing.weChatCodeOpen ? <WeChatCode url={message.url} onBack={sharing.closeWeChatCode} /> : (
+          <>
+            {looks.length > 0 ? <ShareLooks looks={looks} active={active} onActiveChange={onActiveChange} layout="sheet" /> : null}
+            <div className="relative flex shrink-0 flex-wrap gap-2.5 px-4.5 pt-4.5 *:flex-1">
+              {looks.length > 0 ? (
+                <ShareStoryButton eventId={event.id} picture={looks[active]} isTouch={isTouch} size="cta-lg" onCopyLink={sharing.copyLinkForStory} />
               ) : null}
-              <div className="grid shrink-0 grid-cols-5">
-                {CHANNELS.filter(({ id }) => (id !== "messages" || opensMessages(isTouch)) && (id !== "instagramStory" || card)).map((channel) => (
-                  <ShareChannelButton key={channel.id} channel={channel} onShare={(id) => void handleShare(id)} />
-                ))}
-              </div>
-            </>
-          )}
-        </DrawerBody>
+              <CopyLinkButton sharing={sharing} variant="secondary" size="cta-lg" icon={<Link2 />} />
+            </div>
+            <Stack gap={4} className="px-3 pt-5">
+              <ShareApps apps={apps.slice(0, SHEET_APPS)} size="lg" onShare={(app) => void sharing.shareTo(app)} onMore={handleMore} />
+              {showsAllApps ? <ShareApps apps={apps.slice(SHEET_APPS)} size="lg" onShare={(app) => void sharing.shareTo(app)} /> : null}
+            </Stack>
+          </>
+        )}
+      </DrawerBody>
+    </>
+  );
+}
 
-        {/* The link stays in reach however far the rest scrolls. */}
-        <DrawerFooter className="mx-auto w-full max-w-md sm:py-4">
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-secondary/50 p-1.5 ps-3">
-            <span dir="ltr" className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-              {message.url.replace("https://", "")}
-            </span>
-            <Button size="sm" onClick={handleCopy}>
-              {copied && <Check className="animate-success-pulse" />}
-              {t("events.shareDialog.copyLink")}
-            </Button>
-          </div>
-        </DrawerFooter>
+/** The computer's window: the looks on a stage of the event's own colour, and beside it the link and where to send it. */
+function ShareStage({ event, sharing, isTouch, active, onActiveChange, onClose }: ShareLayoutProps) {
+  const { t } = useTranslation();
+  const [ground, setGround] = useState("var(--secondary)");
+  const { looks, message } = sharing;
+  return (
+    <>
+      <div
+        style={{ "--ground": ground } as CSSProperties}
+        className="relative flex min-w-0 flex-col items-center justify-center bg-[color-mix(in_srgb,var(--ground)_30%,var(--surface))] transition-colors duration-200 [--look-height:min(29.25rem,100dvh-13rem)]"
+      >
+        {looks.length > 0 ? (
+          <>
+            <ShareLooks looks={looks} active={active} onActiveChange={onActiveChange} layout="stage" onGround={setGround} />
+            <Stack direction="horizontal" align="center" gap={4} className="relative mt-4">
+              <ShareStoryButton eventId={event.id} picture={looks[active]} isTouch={isTouch} size="cta" onCopyLink={sharing.copyLinkForStory} />
+              {isTouch ? null : (
+                <Stack direction="horizontal" align="center" gap={2} data-slot="share-phone-qr">
+                  <div className="rounded-[10px] bg-white p-1.5">
+                    <QRCodeSVG value={eventShareWindowUrl(message.url)} size={64} level="L" />
+                  </div>
+                  <p className="max-w-24 text-[13px] leading-snug font-medium text-balance text-foreground">{t("events.shareDialog.fromYourPhone")}</p>
+                </Stack>
+              )}
+            </Stack>
+          </>
+        ) : null}
+      </div>
+      <div className="no-visible-scrollbar relative flex min-w-0 flex-col overflow-y-auto overscroll-contain px-9 pt-11 pb-7.5">
+        <CloseButton onClose={onClose} className="absolute end-5 top-9" />
+        <DialogTitle size="lg" className="pe-12">{t("events.shareDialog.title")}</DialogTitle>
+        <DialogDescription className="sr-only">{event.title}</DialogDescription>
+        {sharing.weChatCodeOpen ? <WeChatCode url={message.url} onBack={sharing.closeWeChatCode} /> : (
+          <>
+            <p className="mt-1 mb-3 text-sm text-muted-foreground">{t("events.shareDialog.linkPreview")}</p>
+            <LinkPreview event={event} pictureSrc={sharing.linkPictureSrc} />
+            <div className="mt-3.5 mb-5 flex shrink-0 items-center gap-2.5 rounded-[18px] border border-border p-1 ps-3.5">
+              <span dir="ltr" className="min-w-0 flex-1 truncate text-[15px] text-muted-foreground">
+                {message.url.replace("https://", "")}
+              </span>
+              <CopyLinkButton sharing={sharing} size="cta" />
+            </div>
+            <ShareApps apps={shareApps(isTouch, navigator).slice(0, STAGE_APPS)} size="sm" onShare={(app) => void sharing.shareTo(app)} />
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** "Invite friends": an event's story in each of its looks, its link, and the apps to send it to. */
+export function EventShareDialog({ event, open, onOpenChange }: EventShareDialogProps) {
+  const isTouch = useCoarsePointer();
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE_MEDIA);
+  const sharing = useEventSharing(event, isTouch);
+  // Opens on the poster as a print, the look between the other two; without a poster there is one look.
+  const [turned, setTurned] = useState<number | null>(null);
+  const layout: ShareLayoutProps = {
+    event,
+    sharing,
+    isTouch,
+    active: turned ?? Math.max(0, sharing.looks.findIndex(({ look }) => look === "print")),
+    onActiveChange: setTurned,
+    onClose: () => onOpenChange(false),
+  };
+
+  return sideBySide ? (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent variant="split" showCloseButton={false}>
+        <ShareStage {...layout} />
+      </DialogContent>
+    </Dialog>
+  ) : (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent size="sheet">
+        <ShareSheet {...layout} />
       </DrawerContent>
     </Drawer>
   );

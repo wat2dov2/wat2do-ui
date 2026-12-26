@@ -26,6 +26,8 @@ const buttonVariants = cva(
           "rounded-full bg-secondary text-secondary-foreground hover:ring-2 hover:ring-ring/50 [&>*]:rounded-full [&_img]:size-full [&_img]:object-cover",
         primary:
           "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active",
         outline:
           `${OUTLINE_CONTROL_STYLES} data-[selected=true]:border-selected-border data-[selected=true]:bg-selected data-[selected=true]:text-selected-foreground data-[selected=true]:hover:bg-selected-hover`,
         ghost:
@@ -41,10 +43,14 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-11 px-5 has-[>svg]:px-4",
+        // What a surface is there for, such as the share window's: bold, and taller where a thumb presses it.
+        cta: "h-11.5 rounded-[14px] px-5 text-[15px] font-bold [&_svg:not([class*='size-'])]:size-5",
+        "cta-lg": "h-13 rounded-[14px] px-3 text-base font-bold [&_svg:not([class*='size-'])]:size-5",
         // Icon-only buttons are smaller than a fingertip, so they take a 44px press on touch screens.
         icon: "size-9 hit-area",
         "icon-sm": "size-8 hit-area",
         "icon-lg": "size-10",
+        "icon-round": "size-10 rounded-full hit-area",
       },
     },
     defaultVariants: {
@@ -55,7 +61,7 @@ const buttonVariants = cva(
 )
 
 /** Icon-only sizes have no room for the trailing check glyph. */
-const ICON_ONLY_SIZES = new Set(["icon", "icon-sm", "icon-lg"])
+const ICON_ONLY_SIZES = new Set(["icon", "icon-sm", "icon-lg", "icon-round"])
 
 const Button = React.forwardRef<
   HTMLButtonElement,

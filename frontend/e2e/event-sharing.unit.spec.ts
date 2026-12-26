@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import socialPreviews from "../../backend/controlbox/social_previews.json" with { type: "json" };
-import { buildEventShareCard, buildEventShareImage, eventSharePicturePath } from "../src/features/events/lib/eventShareCard";
+import { buildEventShareCard, buildEventShareImage, eventSharePicturePath, eventStoryLooks } from "../src/features/events/lib/eventShareCard";
 import {
   buildEventShareMessage,
   eventShareHref,
@@ -10,8 +10,10 @@ import {
   type EventShareMessage,
 } from "../src/features/events/lib/eventShareText";
 import { describeEventWhen } from "../src/features/events/lib/eventShareWhen";
+import { eventShareWindowUrl } from "../src/features/events/lib/eventUrls";
 import { fromPixels, hangWall, pinPrint, preparePoster, type Pixels } from "../src/features/events/lib/posterArtwork.server";
 import { posterEdgePalette, posterPalette, schoolPalette } from "../src/features/events/lib/posterPalette.server";
+import { shareApps } from "../src/features/events/lib/shareApps";
 import type { School } from "../src/shared/api/schools.api";
 import { contrastRatio } from "../src/shared/lib/schoolBranding";
 import type { Event } from "../src/shared/types";
@@ -130,6 +132,33 @@ test.describe("What is said about a shared event", () => {
     expect(query(eventShareHref("line", message), "text")).toBe(words.replace(`\n${url}`, ""));
     expect(eventShareHref("email", message)).toBe(`mailto:?subject=FigMich%20Cafe&body=${encodeURIComponent(words)}`);
     expect(eventShareHref("messages", message)).toBe(`sms:?&body=${encodeURIComponent(words)}`);
+  });
+});
+
+test.describe("Where an event is shared from", () => {
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
+  const windows = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
+
+  test("Messages is offered only where a link opens it", () => {
+    expect(shareApps(false, { userAgent: mac, languages: ["en-CA"] })[0]).toBe("messages");
+    expect(shareApps(true, { userAgent: "Mozilla/5.0 (Linux; Android 16)", languages: ["en-CA"] })[0]).toBe("messages");
+    expect(shareApps(false, { userAgent: windows, languages: ["en-CA"] })).not.toContain("messages");
+  });
+
+  test("a window with room for eight apps keeps the chat app its reader uses", () => {
+    const eight = (userAgent: string, ...languages: string[]) => shareApps(false, { userAgent, languages }).slice(0, 8);
+    expect(eight(windows, "en-CA")).toEqual(expect.arrayContaining(["wechat", "line"]));
+    expect(eight(mac, "en-CA", "zh-CN").at(-1)).toBe("wechat");
+    for (const language of ["ja", "th-TH", "zh-TW", "zh-Hant-TW"]) expect(eight(mac, "en-CA", language).at(-1)).toBe("line");
+  });
+
+  test("the code on a computer opens the event with its share window open", () => {
+    expect(eventShareWindowUrl("https://umich.wat2do.io/events/65079")).toBe("https://umich.wat2do.io/events/65079?share=1");
+  });
+
+  test("the poster as a print lies between the other two looks, and an event without a poster has one", () => {
+    expect(eventStoryLooks(buildEventShareCard(cafe, michigan, now))).toEqual(["title", "print", "poster"]);
+    expect(eventStoryLooks(buildEventShareCard({ ...cafe, source_image_url: null }, michigan, now))).toEqual(["title"]);
   });
 });
 
