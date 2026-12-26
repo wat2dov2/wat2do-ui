@@ -425,13 +425,38 @@ NOT_RESPONDING = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hie
 </hierarchy>"""
 
 
-def test_waiting_closes_a_frozen_instagram() -> None:
+def test_an_instagram_that_is_slow_to_start_is_waited_for() -> None:
     commands = []
-    tap = (0, "")
-    node = _device([tap], commands, [NOT_RESPONDING, SCREEN]).wait_for(re.compile("^Your story$"))
+    node = _device([(0, "")], commands, [NOT_RESPONDING, SCREEN]).wait_for(
+        re.compile("^Your story$")
+    )
     assert node.text == "Your story"
     x, y = int(commands[0][-2]), int(commands[0][-1])
-    assert 90 <= x <= 990 and 1420 <= y <= 1520
+    assert 90 <= x <= 990 and 1560 <= y <= 1660
+
+
+def test_an_instagram_that_stays_frozen_is_closed() -> None:
+    commands = []
+    screens = [NOT_RESPONDING] * (module._WAITS_PER_WAIT + 1) + [SCREEN]
+    taps = [(0, "")] * (module._WAITS_PER_WAIT + 1)
+    _device(taps, commands, screens).wait_for(re.compile("^Your story$"))
+    heights = [int(command[-1]) for command in commands]
+    assert all(1560 <= height <= 1660 for height in heights[:-1])
+    assert 1420 <= heights[-1] <= 1520
+
+
+def test_pressing_wait_starts_the_waits_time_again() -> None:
+    clock = iter([0, 14, 16])
+    device = _device([(0, "")], [], [NOT_RESPONDING, "<hierarchy />", SCREEN])
+    device._monotonic = lambda: next(clock)
+    # Without the new start the wait would end at the second screen, seen at 16 seconds.
+    assert device.wait_for(re.compile("^Your story$"), seconds=15).text == "Your story"
+
+
+def test_a_fresh_watch_starts_a_new_screen_reader_for_each_read() -> None:
+    device = _device([], [], ["<hierarchy />", SCREEN])
+    assert device.watch(lambda nodes: len(nodes) == 2, fresh=True)
+    assert device._reader.stops == 2
 
 
 def test_waiting_waits_for_a_frozen_android_process() -> None:

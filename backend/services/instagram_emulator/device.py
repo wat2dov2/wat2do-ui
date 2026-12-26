@@ -83,6 +83,9 @@ _NETWORK_POLL_SECONDS = 5
 _POLL_SECONDS = 0.5
 # Dialogs one wait answers before it stops expecting the screen to change for them.
 _PROMPTS_PER_WAIT = 5
+# How often one wait gives an app that isn't responding more time before it closes
+# Instagram.
+_WAITS_PER_WAIT = 2
 # Finger moves in one ``drag`` after its first.
 _DRAG_STEPS = 8
 _DRAG_REST_SECONDS = 0.08
@@ -433,7 +436,13 @@ class EmulatorDevice:
             raise EmulatorError(f"Instagram never showed {pattern.pattern}")
         return node
 
-    def watch(self, look: Callable[[list[Node]], _Seen], *, seconds: float | None = None) -> _Seen:
+    def watch(
+        self,
+        look: Callable[[list[Node]], _Seen],
+        *,
+        seconds: float | None = None,
+        fresh: bool = False,
+    ) -> _Seen:
         """Read the screen until ``look`` finds what it is after, for at most ``seconds``
         (``screen_wait_seconds`` when not given), and return its last answer.
 
@@ -441,11 +450,18 @@ class EmulatorDevice:
         A screen that cannot be read yet, such as while the app starts afresh or Android
         switches users, is waited out too. A dialog covering the app is answered
         (``_prompt``) unless it is what ``look`` is after, a few at most, so one that
-        will not go away cannot hold the wait forever.
+        will not go away cannot hold the wait forever. Pressing Wait on one starts the
+        wait's time again.
+
+        With ``fresh`` each read starts a new screen reader, for screens on which the
+        kept-running one goes on returning an earlier one.
         """
-        deadline = self._monotonic() + (seconds or CONTROL.screen_wait_seconds)
-        answered = 0
+        limit = seconds or CONTROL.screen_wait_seconds
+        deadline = self._monotonic() + limit
+        answered = waits = 0
         while True:
+            if fresh:
+                self.release_screen()
             try:
                 nodes = self.screen()
             except EmulatorError:
@@ -455,24 +471,29 @@ class EmulatorDevice:
             seen = look(nodes)
             if seen:
                 return seen
-            prompt = self._prompt(nodes)
+            prompt = self._prompt(nodes, close_frozen=waits >= _WAITS_PER_WAIT)
             if prompt is not None and answered < _PROMPTS_PER_WAIT:
                 self.tap(prompt)
                 answered += 1
+                if prompt.labelled(_WAIT):
+                    waits += 1
+                    deadline = self._monotonic() + limit
                 continue
             if self._monotonic() >= deadline:
                 return seen
             self._sleep(_POLL_SECONDS)
 
-    def _prompt(self, nodes: list[Node]) -> Node | None:
+    def _prompt(self, nodes: list[Node], *, close_frozen: bool) -> Node | None:
         """The safe answer to a dialog covering the app, if one is showing.
 
         One-time announcements ("Introducing instants", the note after an account's
         first repost and the like), the low storage warning and Android's
         not-responding dialog cover the app until answered; declining, closing or
-        waiting is always safe. A frozen Instagram rarely comes back, so it is closed
-        and the next step reopens it; Android's own processes are waited for. Login
-        info is saved when offered after an account switch, so a later logout can come
+        waiting is always safe. An app that isn't responding is waited for: on a busy Mac
+        Android says it of an Instagram that is still starting, and closing that one only
+        makes it start over (2026-12-25). With ``close_frozen`` Instagram is closed and
+        the next step reopens it; Android's own processes never are. Login info is saved
+        when offered after an account switch, so a later logout can come
         back without a password. Instagram's note that it logged an account out is
         acknowledged, so the app's other accounts go on; that account needs a person.
         """
@@ -492,7 +513,11 @@ class EmulatorDevice:
                 match["account"] if match else "an account",
             )
             prompt = self.find(_OK, nodes)
-        if prompt is None and self.find(_INSTAGRAM_NOT_RESPONDING, nodes) is not None:
+        if (
+            prompt is None
+            and close_frozen
+            and self.find(_INSTAGRAM_NOT_RESPONDING, nodes) is not None
+        ):
             prompt = self.find(_CLOSE_APP, nodes)
         if prompt is None and self.find(_NOT_RESPONDING, nodes) is not None:
             prompt = self.find(_WAIT, nodes)

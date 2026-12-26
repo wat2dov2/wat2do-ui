@@ -20,7 +20,6 @@ from __future__ import annotations
 import colorsys
 import io
 import re
-import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -59,7 +58,6 @@ _LOW_ON_SCREEN = 0.8
 # Settings and Account Status load from the network: on a busy emulator a screen took
 # over the usual wait to draw (2026-12-03, wat2do.uwaterloo's Settings).
 _LOAD_SECONDS = 40
-_POLL_SECONDS = 0.5
 _MORE_ROWS_SCROLLS = 3
 
 
@@ -109,29 +107,15 @@ def read_account_status(device: EmulatorDevice, user: int, account: str) -> Acco
     return status
 
 
-def _look(device: EmulatorDevice, look: Callable[[list[Node]], _Seen]) -> _Seen | None:
-    """Read the screen afresh until ``look`` finds what it is after, for at most
-    ``_LOAD_SECONDS``.
+def _look(device: EmulatorDevice, look: Callable[[list[Node]], _Seen]) -> _Seen:
+    """What ``look`` finds on the screen, waited for at most ``_LOAD_SECONDS``.
 
     Each read starts a new screen reader: on 2026-12-03 the kept-running one went on
     returning an earlier screen of these pages on wat2do.yorku and wat2do.uwaterloo
     (Settings' top after the list had scrolled, the profile after Settings opened), while
-    a fresh one read the screen as shown. A screen that cannot be read yet, such as while
-    the app starts afresh, is waited out too.
+    a fresh one read the screen as shown.
     """
-    deadline = time.monotonic() + _LOAD_SECONDS
-    while True:
-        device.release_screen()
-        try:
-            nodes = device.screen()
-        except EmulatorError:
-            if time.monotonic() >= deadline:
-                raise
-            continue
-        seen = look(nodes)
-        if seen or time.monotonic() >= deadline:
-            return seen
-        time.sleep(_POLL_SECONDS)
+    return device.watch(look, seconds=_LOAD_SECONDS, fresh=True)
 
 
 def _tap(device: EmulatorDevice, look: Callable[[list[Node]], Node | None], what: str) -> None:

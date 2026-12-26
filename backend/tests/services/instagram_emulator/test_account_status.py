@@ -127,7 +127,8 @@ class _Device:
     def find(self, pattern, nodes=None):
         return next((n for n in (nodes or self.screen()) if n.labelled(pattern)), None)
 
-    def watch(self, look, seconds=None):
+    def watch(self, look, seconds=None, fresh=False):
+        assert fresh, "the kept-running screen reader returns earlier screens here"
         return look(self.screen())
 
     def wait_for(self, pattern, seconds=None):
@@ -177,19 +178,6 @@ def test_the_status_is_read_from_the_profile_and_the_app_goes_back_home():
         "back",
         "tap Home",
     ]
-
-
-def test_a_screen_that_cannot_be_read_while_the_app_starts_is_waited_out():
-    device = _Device("wat2do.mit", _screenshot([(row, GREEN) for row in ROWS]))
-    shown, unreadable = device.screen, iter(range(3))
-
-    def screen():
-        if next(unreadable, None) is not None:
-            raise EmulatorError("Emulator screen could not be read")
-        return shown()
-
-    device.screen = screen
-    assert module.read_account_status(device, 0, "wat2do.mit").status == "clear"
 
 
 def test_another_accounts_profile_stops_before_settings_open():
