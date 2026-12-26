@@ -69,10 +69,20 @@ def test_screen_retries_while_no_window_is_active() -> None:
     assert device._reader.screens == []
 
 
-def test_a_screen_that_cannot_be_read_raises() -> None:
-    attempts = [ScreenReaderError()] * module._SCREEN_READ_ATTEMPTS
+def test_a_screen_that_cannot_be_read_for_a_minute_raises(monkeypatch) -> None:
+    device = _device([], [], [ScreenReaderError()] * 200)
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
     with pytest.raises(module.EmulatorError):
-        _device([], [], attempts).screen()
+        device.screen()
+    assert 200 - len(device._reader.screens) == module._SCREEN_READ_SECONDS + 1
+
+
+def test_a_frozen_app_is_read_once_android_offers_to_wait_for_it(monkeypatch) -> None:
+    device = _device([], [], [""] * 40 + [SCREEN])
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
+    assert len(device.screen()) == 2
 
 
 def test_the_network_works_while_android_pings_instagram() -> None:
@@ -801,11 +811,13 @@ def test_watching_returns_what_the_screen_shows_once_it_shows_it(monkeypatch) ->
     assert [node.text for node in nodes] == ["Your story"]
 
 
-def test_watching_waits_out_a_screen_that_cannot_be_read_yet() -> None:
+def test_watching_waits_out_a_screen_that_cannot_be_read_yet(monkeypatch) -> None:
     # A cold start of the app leaves no window to read for longer than one read retries.
-    unreadable = [ScreenReaderError()] * (module._SCREEN_READ_ATTEMPTS * 2)
+    unreadable = [ScreenReaderError()] * (module._SCREEN_READ_SECONDS * 2)
     device = _device([], [], [*unreadable, SCREEN])
-    assert device.wait_for(re.compile("^Your story$")).text == "Your story"
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
+    assert device.wait_for(re.compile("^Your story$"), seconds=90).text == "Your story"
 
 
 def test_a_screen_that_never_becomes_readable_still_fails_the_wait(monkeypatch) -> None:

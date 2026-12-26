@@ -42,7 +42,10 @@ log = logging.getLogger(__name__)
 CONTROL = controlbox.instagram_emulator
 _BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 _LAUNCHER_ACTIVITY = "com.instagram.mainactivity.LauncherActivity"
-_SCREEN_READ_ATTEMPTS = 5
+# How long one read of the screen keeps trying. An Instagram that is starting on a busy Mac
+# answers nothing for over 20 s, and only then does Android offer to wait for it (2026-12-26:
+# a read that gave up after five tries missed that by 4 s).
+_SCREEN_READ_SECONDS = 60
 # Where a drag that turns a pager left goes down, moves and lifts, as shares of its width.
 _DRAG_LEFT = (0.917, 0.824, 0.685, 0.512, 0.338, 0.164, 0.049, 0.014)
 # Every job that drives the emulator holds this lock, so two never tap at once.
@@ -358,14 +361,19 @@ class EmulatorDevice:
         return completed.stdout
 
     def screen(self) -> list[Node]:
-        for attempt in range(_SCREEN_READ_ATTEMPTS):
+        give_up = None
+        while True:
             try:
                 root = self._read_screen()
                 break
             except EmulatorError:
                 # The reader can fail to start or stop answering on a busy emulator (the
-                # next read starts it again), and no window may be active for a moment.
-                if attempt == _SCREEN_READ_ATTEMPTS - 1:
+                # next read starts it again), and an app that is frozen or still starting
+                # leaves no active window to read.
+                now = self._monotonic()
+                if give_up is None:
+                    give_up = now + _SCREEN_READ_SECONDS
+                elif now >= give_up:
                     raise
                 self._sleep(1)
         nodes = []
