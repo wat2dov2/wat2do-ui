@@ -1091,6 +1091,22 @@ test("a campus event shows its poster, or its host's own picture when it has non
   expect(plain).toContain('data-slot="event-poster-fallback"');
 });
 
+test("a host that is not a club is marked by its own picture, and by an icon only without one", () => {
+  const { NonClubHostIcon } = loadComponent("features/clubs/components/NonClubHostIcon");
+  const { TooltipProvider } = loadComponent("shared/ui/tooltip");
+  const mark = (kind: string, src: string) => render(TooltipProvider, { children: createElement(NonClubHostIcon, { kind, avatars: [{ name: "Athletics", src }], badgeFocused: false }) });
+  const picture = "https://media.wat2do.io/organization-logos/team.jpg";
+  for (const [kind, icon, label] of [["campus", "lucide-landmark", "clubs.campusHostTooltip"], ["student_gov", "lucide-megaphone", "clubs.studentUnionTooltip"]] as const) {
+    const pictured = mark(kind, picture);
+    expect(pictured).toContain("organization-logos/");
+    expect(pictured).not.toContain(icon);
+    expect(pictured).toContain(`aria-label="${label}"`);
+    const bare = mark(kind, "");
+    expect(bare).toContain(icon);
+    expect(bare).not.toContain("<img");
+  }
+});
+
 test("ordinary events retain their event poster even with a club profile picture", () => {
   const logo = "https://media.wat2do.io/organization-logos/club.jpg";
   const html = render(EventCardImage, { variant: "card", event: {
