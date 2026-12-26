@@ -179,6 +179,19 @@ def test_the_status_is_read_from_the_profile_and_the_app_goes_back_home():
     ]
 
 
+def test_a_screen_that_cannot_be_read_while_the_app_starts_is_waited_out():
+    device = _Device("wat2do.mit", _screenshot([(row, GREEN) for row in ROWS]))
+    shown, unreadable = device.screen, iter(range(3))
+
+    def screen():
+        if next(unreadable, None) is not None:
+            raise EmulatorError("Emulator screen could not be read")
+        return shown()
+
+    device.screen = screen
+    assert module.read_account_status(device, 0, "wat2do.mit").status == "clear"
+
+
 def test_another_accounts_profile_stops_before_settings_open():
     device = _Device("wat2do.yorku", b"")
     with pytest.raises(EmulatorError, match="wat2do.yorku, not wat2do.tmu"):
