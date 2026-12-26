@@ -562,5 +562,53 @@
     "secondary_hex": "#FFFFFF",
     "secondary_name": "White",
     "notes": "Primary is the background; secondary is the Wat2Do mark. Cherry and white are Temple's two primary colors, and the hex is the one in its palette and on temple.edu. It is close to MIT's red."
+  },
+  {
+    "slug": "csun",
+    "official_name": "California State University, Northridge",
+    "confidence": "high",
+    "source_url": "https://www.csun.edu/sites/default/files/01_CSUN%20Identity%20Guidelines_0.pdf",
+    "file": "csun.jpg",
+    "primary_hex": "#D00D2D",
+    "primary_name": "CSUN Red",
+    "secondary_hex": "#FFFFFF",
+    "secondary_name": "White",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. The hex is the one in CSUN's identity guidelines, whose primary colors are red and black. The mark is white because Rutgers' and UNLV's are black on red."
+  },
+  {
+    "slug": "sdsu",
+    "official_name": "San Diego State University",
+    "confidence": "high",
+    "source_url": "https://brand.sdsu.edu/identity/design-elements/colors",
+    "file": "sdsu.jpg",
+    "primary_hex": "#000000",
+    "primary_name": "Black",
+    "secondary_hex": "#D41736",
+    "secondary_name": "Bright Red",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Red and black are SDSU's primary colors; the hex is the brighter of the two reds in its primary palette."
+  },
+  {
+    "slug": "unlv",
+    "official_name": "University of Nevada, Las Vegas",
+    "confidence": "high",
+    "source_url": "https://www.unlv.edu/brand/colors",
+    "file": "unlv.jpg",
+    "primary_hex": "#E31837",
+    "primary_name": "Scarlet",
+    "secondary_hex": "#000000",
+    "secondary_name": "Black",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. The hex is the scarlet on UNLV's color page. It is York University's red too, with a black mark instead of a white one."
+  },
+  {
+    "slug": "utsa",
+    "official_name": "The University of Texas at San Antonio",
+    "confidence": "high",
+    "source_url": "https://www.utsa.edu/marcomstudio/resources/style-guides/brand-guidelines/color.html",
+    "file": "utsa.jpg",
+    "primary_hex": "#F15A22",
+    "primary_name": "UT San Antonio Orange",
+    "secondary_hex": "#032044",
+    "secondary_name": "Midnight",
+    "notes": "Primary is the background; secondary is the Wat2Do mark. Both hex values are the ones in the university's color guidelines."
   }
 ]
