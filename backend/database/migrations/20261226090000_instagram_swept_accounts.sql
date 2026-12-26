@@ -11,9 +11,9 @@ WITH followed AS (
 ), swept AS (
   SELECT school_id, handle, followed_at FROM followed
   UNION ALL
-  SELECT DISTINCT c.school_id, lower(trim(both '@' from c.ig)), NULL::timestamptz
+  SELECT c.school_id, public.club_handle_key(c.ig), NULL::timestamptz
   FROM public.clubs AS c
-  WHERE c.status = 'approved' AND c.organizer_kind <> 'campus' AND trim(both '@ ' from c.ig) <> ''
+  WHERE c.status = 'approved' AND c.organizer_kind <> 'campus' AND public.club_handle_key(c.ig) <> ''
     AND NOT EXISTS (SELECT 1 FROM followed AS f WHERE f.school_id = c.school_id)
 )
 SELECT s.id AS school_id, s.slug, swept.handle, swept.followed_at

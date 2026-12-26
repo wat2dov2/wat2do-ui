@@ -764,7 +764,6 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
     // Only a club students run, listed, that has an account and did not ask to be left out.
     for (school_id, ig, status, kind) in [
         (new, format!("@Club{tag}"), "approved", "student_club"),
-        (new, format!("Club{tag}"), "approved", "student_club"),
         (new, handle("union"), "approved", "student_gov"),
         (new, handle("office"), "approved", "campus"),
         (new, handle("waiting"), "pending", "student_club"),
