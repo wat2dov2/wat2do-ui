@@ -65,27 +65,30 @@ pub async fn settle_fetched(
     item: &Item,
     post: &serde_json::Value,
     status: &str,
+    note: Option<&str>,
 ) -> Result<()> {
     sqlx::query(
-        "UPDATE public.ingestion_items SET status = $3, post = $2, attempts = 0, \
-         claimed_until = NULL, updated_at = now() WHERE source_url = $1",
+        "UPDATE public.ingestion_items SET status = $3, post = $2, result_note = $4, \
+         attempts = 0, claimed_until = NULL, updated_at = now() WHERE source_url = $1",
     )
     .bind(&item.source_url)
     .bind(post)
     .bind(status)
+    .bind(note)
     .execute(pool)
     .await?;
     Ok(())
 }
 
-/// Settle a row as `done`, `not_event` or `gone`.
-pub async fn mark(pool: &PgPool, item: &Item, status: &str) -> Result<()> {
+/// Settle a row as `done`, `not_event` or `gone`, with the reader's reason when it gave one.
+pub async fn mark(pool: &PgPool, item: &Item, status: &str, note: Option<&str>) -> Result<()> {
     sqlx::query(
-        "UPDATE public.ingestion_items SET status = $2, claimed_until = NULL, updated_at = now() \
-         WHERE source_url = $1",
+        "UPDATE public.ingestion_items SET status = $2, result_note = $3, claimed_until = NULL, \
+         updated_at = now() WHERE source_url = $1",
     )
     .bind(&item.source_url)
     .bind(status)
+    .bind(note)
     .execute(pool)
     .await?;
     Ok(())
@@ -99,7 +102,7 @@ pub async fn release(
     delay_seconds: Option<u64>,
 ) -> Result<()> {
     if i32::from(item.attempts) >= INGESTION.max_attempts {
-        return mark(pool, item, "failed").await;
+        return mark(pool, item, "failed", None).await;
     }
     let delay = delay_seconds.unwrap_or(INGESTION.retry_backoff_seconds) as f64;
     sqlx::query(

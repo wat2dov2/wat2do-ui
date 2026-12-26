@@ -90,6 +90,7 @@ async fn a_retry_settles_the_posters_its_cut_short_run_left() {
         ingest(&db, &post, &slug, "instagram", None, false)
             .await
             .unwrap()
+            .changed
     );
 
     assert_eq!(poster(&db, left).await, None);
@@ -824,20 +825,34 @@ async fn a_presorted_batch_ends_skipped_posts_as_not_event_and_readies_the_rest(
     settle(&db, &batch, &[Verdict::Skip, Verdict::Keep])
         .await
         .unwrap();
-    for (url, expected) in urls.iter().zip(["not_event", "ready"]) {
-        let (status, caption, attempts, claimed): (String, Option<String>, i16, bool) =
-            sqlx::query_as(
-                "SELECT status, post->>'caption', attempts, claimed_until IS NOT NULL \
-                 FROM public.ingestion_items WHERE source_url = $1",
-            )
-            .bind(url)
-            .fetch_one(&db)
-            .await
-            .unwrap();
+    for (url, expected, reason) in [
+        (&urls[0], "not_event", Some("Skipped by the caption check")),
+        (&urls[1], "ready", None),
+    ] {
+        let (status, note, caption, attempts, claimed): (
+            String,
+            Option<String>,
+            Option<String>,
+            i16,
+            bool,
+        ) = sqlx::query_as(
+            "SELECT status, result_note, post->>'caption', attempts, \
+             claimed_until IS NOT NULL FROM public.ingestion_items WHERE source_url = $1",
+        )
+        .bind(url)
+        .fetch_one(&db)
+        .await
+        .unwrap();
         // Either way the post is kept, as it is for a post whose agent found nothing.
         assert_eq!(
-            (status.as_str(), caption.as_deref(), attempts, claimed),
-            (expected, Some("Thanks for coming!"), 0, false)
+            (
+                status.as_str(),
+                note.as_deref(),
+                caption.as_deref(),
+                attempts,
+                claimed
+            ),
+            (expected, reason, Some("Thanks for coming!"), 0, false)
         );
     }
 }
@@ -1276,6 +1291,7 @@ async fn nothing_is_listed_from_an_account_an_admin_removed_from_the_school() {
         !ingest(&db, &post, &slug, "instagram", None, false)
             .await
             .unwrap()
+            .changed
     );
     let listed: i64 = sqlx::query_scalar("SELECT count(*) FROM public.events WHERE school_id = $1")
         .bind(school)
