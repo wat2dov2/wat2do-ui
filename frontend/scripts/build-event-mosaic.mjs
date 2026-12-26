@@ -159,8 +159,12 @@ async function collectPosters(school) {
   return [...events, ...[...positions].map((image) => ({ image, topic: "other", details: null }))];
 }
 
+/** Whether an address is a full web one; an event's image has been "./image-0.jpg" (uwo, 2026-12-25). */
+const isWebAddress = (url) => URL.canParse(url) && ["http:", "https:"].includes(new URL(url).protocol);
+
 /** One poster as TILE_PIXELS square raw RGB, or null when it cannot be read. */
 async function shrinkPoster(url) {
+  if (!isWebAddress(url)) return null;
   for (const candidate of new Set([thumbnailUrl(url), url])) {
     try {
       const response = await fetch(candidate);
@@ -311,11 +315,11 @@ async function dropOldVersions(school, version) {
 async function buildSchool(school) {
   const posters = await collectPosters(school);
   const readable = (await shrinkAll(school, posters)).map((entry) => ({ ...entry, dominant: dominantColour(entry.tile) }));
-  // A few posters are always gone; most of them missing means the media host is not answering.
-  if (readable.length < posters.length / 2) throw new Error(`only ${readable.length} of ${posters.length} posters could be read`);
+  // A few posters are always gone, and are skipped; with none left the school keeps its last mosaic.
+  if (posters.length > 0 && readable.length === 0) throw new Error(`none of its ${posters.length} posters could be read`);
   const packed = choosePosters(readable);
   const near = logoPosters(packed);
-  const summary = `${school}: ${posters.length} posters (${posters.filter(({ details }) => !details).length} positions), ${packed.length} packed, logo blue ${near.b} black ${near.k} brown ${near.n}`;
+  const summary = `${school}: ${posters.length} posters (${posters.filter(({ details }) => !details).length} positions), ${posters.length - readable.length} skipped, ${packed.length} packed, logo blue ${near.b} black ${near.k} brown ${near.n}`;
   const pointer = path.join(siteFolder, `${school}.json`);
   if (packed.length < MIN_POSTERS || Object.values(near).some((count) => count < LOGO_MIN_POSTERS)) {
     await replaceFile(pointer, JSON.stringify({ posters: [] }));
