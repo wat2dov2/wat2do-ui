@@ -2,7 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
 import {
-  ADMIN, EVENTS, EXECUTIVE, Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, settle, type Gates,
+  ADMIN, CLUBS, EVENTS, EXECUTIVE, Gate, OTHER_CLUBS_EXECUTIVE, VIEWPORTS, cacheSignIn, installMocks, settle, type Gates,
 } from "./campus-fixture";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
@@ -26,6 +26,10 @@ import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
  * also loaded with its HTML paused partway through, as a slow CPU or network
  * can leave it, and must not shift either. The back-to-top corner must keep its
  * place however the text around it measures.
+ *
+ * A long list draws its first cards and mounts the rest on its own, so a reader
+ * who scrolls through it, or jumps to its end, never reaches the loading cards
+ * that close it until then.
  */
 
 const BASE = process.env.SKELETON_LAYOUT_BASE_URL ?? "http://127.0.0.1:3000";
@@ -181,6 +185,14 @@ async function failCompleteEventFeed(page: Page) {
     await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Discovery is temporarily unavailable" }) });
   });
   return { attempts: () => attempts, recover: () => { failing = false; } };
+}
+
+/** Nothing is held back. */
+function openGates(): Gates {
+  const gates: Gates = { data: new Gate(), late: new Gate() };
+  gates.data.open();
+  gates.late.open();
+  return gates;
 }
 
 /** `SKELETON_LAYOUT_CPU_THROTTLE=4` runs the page like a mid-range phone. */
@@ -592,10 +604,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     }
 
     test("the top bar never paints half-parsed when the page's HTML pauses inside it", async ({ page, next, _nextWorker }) => {
-      const gates: Gates = { data: new Gate(), late: new Gate() };
-      gates.data.open();
-      gates.late.open();
-      await installMocks(page, next, gates, () => false);
+      await installMocks(page, next, openGates(), () => false);
       await pauseParsing(page, "/clubs", _nextWorker, insideTopBar);
       await page.addInitScript(OBSERVE_SHIFTS);
       await page.goto(`${BASE}/clubs`);
@@ -607,10 +616,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
 
     test("a club page's skeleton never paints half-parsed when the page's HTML pauses inside it", async ({ page, next, _nextWorker }) => {
       // The paused HTML is read whole before it is served, so nothing is held back.
-      const gates: Gates = { data: new Gate(), late: new Gate() };
-      gates.data.open();
-      gates.late.open();
-      await installMocks(page, next, gates, () => false);
+      await installMocks(page, next, openGates(), () => false);
       await pauseParsing(page, "/clubs/1", _nextWorker, insideClubSkeletonActions);
       await page.addInitScript(OBSERVE_SHIFTS);
       await page.goto(`${BASE}/clubs/1`);
@@ -621,10 +627,7 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
     });
 
     test("the back-to-top corner keeps its place however the text around it measures", async ({ page, next }) => {
-      const gates: Gates = { data: new Gate(), late: new Gate() };
-      gates.data.open();
-      gates.late.open();
-      await installMocks(page, next, gates, () => false);
+      await installMocks(page, next, openGates(), () => false);
       await page.goto(`${BASE}/clubs`);
       await page.locator("[data-club-card]").first().waitFor();
       await settle(page);
@@ -636,6 +639,93 @@ for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
       await page.evaluate(() => { document.body.style.lineHeight = "3"; });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       expect(await corner.boundingBox()).toEqual(before);
+    });
+  });
+}
+
+/** A wide window, where eight cards stand in a row. */
+const WIDE_DESKTOP = { width: 1920, height: 1080 };
+/** A hard flick through a list. */
+const SCROLL_PX_PER_SECOND = 6000;
+
+interface LongList {
+  path: string;
+  card: string;
+  /** The loading cards that close the list until all of it is mounted. */
+  placeholder: string;
+  total: number;
+}
+
+const LONG_LISTS: LongList[] = [
+  { path: "/clubs", card: "[data-club-card]", placeholder: "[data-testid=club-list-sentinel]", total: CLUBS.length },
+  { path: "/events", card: "main [data-event-card]", placeholder: "[data-testid=event-list-sentinel]", total: EVENTS.length },
+];
+
+/** Scrolls from where the page is to the end of the list, and adds up how long its loading cards were on screen. */
+async function scrollToEnd(page: Page, list: LongList) {
+  return page.evaluate(async ({ placeholder, speed }) => {
+    const scroller = document.querySelector<HTMLElement>(".main-content-grid")!;
+    const nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));
+    const started = await nextFrame();
+    let last = started;
+    let placeholderMs = 0;
+    while (last - started < 20_000) {
+      const now = await nextFrame();
+      scroller.scrollTop += speed * (now - last) / 1000;
+      const box = document.querySelector(placeholder)?.getBoundingClientRect();
+      if (box && box.top < innerHeight && box.bottom > 0) placeholderMs += now - last;
+      last = now;
+      if (!box && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1) break;
+    }
+    return { scrollMs: Math.round(last - started), placeholderMs: Math.round(placeholderMs) };
+  }, { placeholder: list.placeholder, speed: SCROLL_PX_PER_SECOND });
+}
+
+for (const list of LONG_LISTS) {
+  test.describe(`a long list (${list.path})`, () => {
+    for (const [viewportName, viewport] of Object.entries({ wide: WIDE_DESKTOP, mobile: VIEWPORTS.mobile })) {
+      test(`a reader who scrolls it never reaches its loading cards (${viewportName})`, async ({ page, next }) => {
+        await page.setViewportSize(viewport);
+        await installMocks(page, next, openGates(), () => false);
+        // A phone's processor on a phone's screen; a wide window belongs to a computer.
+        if (viewport === VIEWPORTS.mobile) await throttleCpu(page);
+        await page.addInitScript(OBSERVE_SHIFTS);
+        await page.goto(`${BASE}${list.path}`);
+        const cards = page.locator(list.card);
+        await cards.first().waitFor();
+        const firstCards = await cards.elementHandles();
+        await settle(page);
+
+        const mountedAtStart = await cards.count();
+        const { scrollMs, placeholderMs } = await scrollToEnd(page, list);
+        const { cls } = await shiftsSince(page);
+        const longestTaskMs = await page.evaluate(() => new Promise<number>((resolve) => {
+          const observer = new PerformanceObserver(entries => resolve(Math.round(Math.max(...entries.getEntries().map(entry => entry.duration)))));
+          observer.observe({ type: "longtask", buffered: true });
+          setTimeout(() => resolve(0), 500);
+        }));
+        console.log(`[long-list] ${list.path} ${viewportName}: ${firstCards.length} cards at first, ${mountedAtStart} when scrolling began, ${await cards.count()} at its end; `
+          + `loading cards on screen ${placeholderMs} of ${scrollMs} ms, CLS ${cls.toFixed(4)}, longest task ${longestTaskMs} ms`);
+
+        expect(placeholderMs, "time the loading cards were on screen while scrolling").toBe(0);
+        await expect(cards).toHaveCount(list.total);
+        expect(cls, "mounting the rest moves nothing").toBe(0);
+        // The cards of the first screen are still the ones the server drew.
+        expect(await Promise.all(firstCards.map(card => card.evaluate(node => node.isConnected)))).not.toContain(false);
+      });
+    }
+
+    test("the End key lands on its last card", async ({ page, next }) => {
+      await page.setViewportSize(WIDE_DESKTOP);
+      await installMocks(page, next, openGates(), () => false);
+      await page.goto(`${BASE}${list.path}`);
+      const cards = page.locator(list.card);
+      // The whole list is there before the reader has scrolled at all.
+      await expect(cards).toHaveCount(list.total, { timeout: 10_000 });
+      await cards.first().focus();
+      await page.keyboard.press("End");
+      await expect(cards.last()).toBeInViewport();
+      await expect(page.locator(list.placeholder)).toHaveCount(0);
     });
   });
 }

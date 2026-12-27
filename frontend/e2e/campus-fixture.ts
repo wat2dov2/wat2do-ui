@@ -121,7 +121,8 @@ function makeEvent(index: number) {
 
 export const EVENTS = Array.from({ length: 120 }, (_, index) => makeEvent(index));
 
-export const CLUBS = Array.from({ length: 140 }, (_, index) => ({
+/** As many clubs as Waterloo lists. */
+export const CLUBS = Array.from({ length: 632 }, (_, index) => ({
   id: index + 1,
   club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
   status: "approved",
