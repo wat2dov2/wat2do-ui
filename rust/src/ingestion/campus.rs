@@ -8,7 +8,10 @@
 //! campus's own are written here. One hosted by a `campus` organization is a
 //! preview (`all_events.preview`) at a school whose campus events are not open
 //! yet; a student union's (`student_gov`) is everyone's to see, like its posts.
+//! Their pictures come from their own pages and listings (`page_image`), for a
+//! new event and, later, for any of theirs still without one.
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::io::Cursor;
 use std::sync::LazyLock;
@@ -22,9 +25,12 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 use sqlx::PgPool;
 use tokio::time::sleep;
+use url::Url;
 
 use super::directories::{Counts, Source, extension};
-use super::page_image::{download, event_page, extract_poster};
+use super::page_image::{
+    ListingEntry, declared_pictures, download, event_page, event_pictures, shared_by_titles,
+};
 use super::robots::Robots;
 use super::stated_year::is_another_year;
 use super::varsity;
@@ -42,8 +48,10 @@ const MAX_DATES: usize = 12;
 const MAX_NAME_CHARS: usize = 120;
 /// Two listings of one event may give its start a little apart (doors and show).
 const SAME_START: TimeDelta = TimeDelta::minutes(30);
-/// An event page's image narrower than this is an icon, not a poster.
-const MIN_POSTER_PIXELS: u32 = 300;
+/// A picture narrower than this shows nothing of an event on its card.
+const MIN_POSTER_WIDTH: u32 = 400;
+/// How many of an event's pictures are tried for one that is wide enough.
+const MAX_PICTURES: usize = 6;
 /// The canvas a wide poster stands on.
 const CANVAS: (u32, u32) = (1080, 1440);
 
@@ -590,14 +598,14 @@ pub async fn lists(pool: &PgPool, school_id: i32, url: &str) -> Result<bool> {
     Ok(known(pool, school_id, url).await?.is_some())
 }
 
-/// List `event`, or bring the listing it already has up to date. `poster` is
-/// only asked for a new event.
+/// List `event`, or bring the listing it already has up to date. `pictures` are
+/// only read for a new event.
 pub async fn list(
     pool: &PgPool,
     school: &School,
     source: &Source,
     event: &CampusEvent,
-    poster: Option<String>,
+    pictures: &[(String, Duration)],
 ) -> Result<Outcome> {
     let Some((host, organization_id)) = event
         .host
@@ -610,9 +618,9 @@ pub async fn list(
     if matches!(plan.outcome, Outcome::Unchanged | Outcome::AlreadyListed) {
         return Ok(plan.outcome);
     }
-    let image = match poster {
-        Some(poster) if plan.id.is_none() => poster_image(&poster).await,
-        _ => None,
+    let image = match plan.id {
+        None => poster_image(pictures).await,
+        Some(_) => None,
     };
     let mut transaction = pool.begin().await?;
     let id = match plan.id {
@@ -821,25 +829,32 @@ pub async fn drop_doubles(pool: &PgPool, school_id: i32) -> Result<u64> {
 
 // ── Posters ─────────────────────────────────────────────────────────────────
 
+/// The pictures that may show each event, by the address of its page: the
+/// likeliest first, each with the wait its site asks for before it is read.
+pub type Pictures = HashMap<String, Vec<(String, Duration)>>;
+
+/// The page at `url`, empty when its robots.txt leaves it out or it cannot be read.
+async fn page_at(url: &str, robots: &mut Robots) -> String {
+    let rules = robots.rules(url).await;
+    if !rules.allows(url) {
+        return String::new();
+    }
+    sleep(pause().max(rules.crawl_delay)).await;
+    event_page(url).await.unwrap_or_default()
+}
+
 /// Read each event's own page: the events left once those it dates in another
-/// year are out, and the poster each page advertises, by its address. A picture
-/// several events share is the site's own, not a poster.
+/// year are out, and the pictures of each from its page and `listing`.
 pub async fn read_pages(
     events: Vec<CampusEvent>,
     timezone: &Tz,
+    listing: &[ListingEntry],
     robots: &mut Robots,
-) -> (Vec<CampusEvent>, HashMap<String, String>) {
+) -> (Vec<CampusEvent>, Pictures) {
     let mut kept = Vec::new();
-    let mut posters: HashMap<String, String> = HashMap::new();
-    let mut titles: HashMap<String, HashSet<String>> = HashMap::new();
+    let mut offered = Vec::new();
     for event in events {
-        let rules = robots.rules(&event.url).await;
-        let page = if rules.allows(&event.url) {
-            sleep(pause().max(rules.crawl_delay)).await;
-            event_page(&event.url).await.unwrap_or_default()
-        } else {
-            String::new()
-        };
+        let page = page_at(&event.url, robots).await;
         let another_year = event.dates.iter().any(|(start, _)| {
             let day = start.with_timezone(timezone).date_naive();
             is_another_year(&event.url, &page, day)
@@ -847,34 +862,181 @@ pub async fn read_pages(
         if another_year {
             continue;
         }
-        if let Some(poster) = extract_poster(&page, &event.url) {
-            titles
-                .entry(poster.clone())
-                .or_default()
-                .insert(event.title.clone());
-            posters.insert(event.url.clone(), poster);
-        }
+        offered.push((
+            event.title.clone(),
+            event.url.clone(),
+            event_pictures(&page, &event.url, listing),
+        ));
         kept.push(event);
     }
-    posters.retain(|_, poster| titles[poster].len() == 1);
-    (kept, posters)
+    (kept, own_pictures(offered, listing, robots).await)
 }
 
-/// Our own copy of a poster, standing: event cards are 3:4.
-async fn poster_image(url: &str) -> Option<String> {
-    let (data, content_type) = fetch_image(url, true).await?;
-    let picture = image::load_from_memory(&data).ok()?;
-    if picture.width().max(picture.height()) < MIN_POSTER_PIXELS {
-        return None;
+/// Of the pictures offered for events, each with its title and page, those that
+/// are the event's own and that robots.txt lets us read. A site's own picture is
+/// what its home page states, or one that differently titled events or listing
+/// entries share.
+async fn own_pictures(
+    offered: Vec<(String, String, Vec<String>)>,
+    listing: &[ListingEntry],
+    robots: &mut Robots,
+) -> Pictures {
+    let mut shared = shared_by_titles(
+        offered
+            .iter()
+            .map(|(title, _, pictures)| (title.as_str(), pictures.as_slice())),
+    );
+    shared.extend(shared_by_titles(listing.iter().filter_map(|entry| {
+        Some((entry.title.as_deref()?, entry.pictures.as_slice()))
+    })));
+    // What each site's home page states, read once.
+    let mut home_pages: HashMap<String, Vec<String>> = HashMap::new();
+    let mut own = Pictures::new();
+    for (_, url, mut pictures) in offered {
+        pictures.retain(|picture| !shared.contains(picture));
+        if pictures.is_empty() {
+            continue;
+        }
+        let Some(home) = Url::parse(&url).ok().and_then(|url| url.join("/").ok()) else {
+            continue;
+        };
+        let stated = match home_pages.entry(home.to_string()) {
+            Entry::Occupied(known) => known.into_mut(),
+            Entry::Vacant(unknown) => {
+                let page = page_at(home.as_str(), robots).await;
+                unknown.insert(declared_pictures(&page, home.as_str()))
+            }
+        };
+        let mut found = Vec::new();
+        for picture in pictures {
+            if found.len() == MAX_PICTURES || stated.contains(&picture) {
+                continue;
+            }
+            let rules = robots.rules(&picture).await;
+            if rules.allows(&picture) {
+                found.push((picture, pause().max(rules.crawl_delay)));
+            }
+        }
+        if !found.is_empty() {
+            own.insert(url, found);
+        }
     }
-    if picture.width() * 5 <= picture.height() * 6 {
-        return store_image(data, &content_type, BUCKET_EVENT_IMAGES).await;
+    own
+}
+
+/// An institutional event with no picture, and the page its source gave it.
+#[derive(Debug, sqlx::FromRow)]
+pub struct Unpictured {
+    pub id: i32,
+    pub title: String,
+    pub url: String,
+}
+
+/// The events to come that `source_id` listed before `since` and that are hosted
+/// by the campus or a student union, with no club beside it and no picture.
+/// Games are left out: theirs are their teams'.
+pub async fn unpictured(
+    pool: &PgPool,
+    school_id: i32,
+    source_id: i64,
+    since: DateTime<Utc>,
+) -> Result<Vec<Unpictured>> {
+    // A date the queue listed carries no page of its own: the event's is it.
+    Ok(sqlx::query_as(
+        "SELECT DISTINCT ON (e.id) e.id, e.title::text AS title, i.source_url::text AS url \
+         FROM public.all_events e \
+         JOIN public.clubs host ON host.id = e.club_id \
+             AND host.organizer_kind IN ('campus', 'student_gov') \
+         JOIN public.event_dates d ON d.event_id = e.id AND d.dtstart_utc >= now() \
+         JOIN public.ingestion_items i ON i.source_url = coalesce(d.source_url, e.source_url) \
+             AND i.directory_source_id = $2 \
+         WHERE e.school_id = $1 AND e.source_image_url IS NULL AND e.added_at < $3 \
+             AND e.sports_game IS NOT TRUE AND NOT e.cancelled \
+             AND NOT EXISTS (SELECT 1 FROM public.clubs cohost \
+                 WHERE cohost.id = ANY(e.cohost_club_ids) \
+                     AND cohost.organizer_kind = 'student_club') \
+         ORDER BY e.id, d.dtstart_utc",
+    )
+    .bind(school_id)
+    .bind(source_id)
+    .bind(since)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// Give an event the picture at `picture` when it has none: a picture is never
+/// replaced. Whether it was written.
+pub async fn give_picture(pool: &PgPool, event_id: i32, picture: &str) -> Result<bool> {
+    let written = sqlx::query(
+        "UPDATE public.all_events SET source_image_url = $2 \
+         WHERE id = $1 AND source_image_url IS NULL",
+    )
+    .bind(event_id)
+    .bind(picture)
+    .execute(pool)
+    .await?;
+    Ok(written.rows_affected() > 0)
+}
+
+/// Read the pages of [`unpictured`] events again and give each the picture its
+/// page or `listing` now offers. How many got one.
+pub async fn fill_pictures(
+    pool: &PgPool,
+    school_id: i32,
+    source_id: i64,
+    since: DateTime<Utc>,
+    listing: &[ListingEntry],
+    robots: &mut Robots,
+) -> Result<u64> {
+    let events = unpictured(pool, school_id, source_id, since).await?;
+    let mut offered = Vec::new();
+    for event in &events {
+        let page = page_at(&event.url, robots).await;
+        offered.push((
+            event.title.clone(),
+            event.url.clone(),
+            event_pictures(&page, &event.url, listing),
+        ));
     }
-    let mut standing = Cursor::new(Vec::new());
-    stand(&picture)
-        .write_to(&mut standing, image::ImageFormat::Jpeg)
-        .ok()?;
-    store_image(standing.into_inner(), "image/jpeg", BUCKET_EVENT_IMAGES).await
+    let pictures = own_pictures(offered, listing, robots).await;
+    let mut filled = 0;
+    for event in events {
+        let Some(found) = pictures.get(&event.url) else {
+            continue;
+        };
+        if let Some(image) = poster_image(found).await
+            && give_picture(pool, event.id, &image).await?
+        {
+            filled += 1;
+        }
+    }
+    Ok(filled)
+}
+
+/// Our own copy of the first of `pictures` wide enough to show an event,
+/// standing: event cards are 3:4.
+async fn poster_image(pictures: &[(String, Duration)]) -> Option<String> {
+    for (url, wait) in pictures {
+        sleep(*wait).await;
+        let Some((data, content_type)) = fetch_image(url, true).await else {
+            continue;
+        };
+        let Ok(picture) = image::load_from_memory(&data) else {
+            continue;
+        };
+        if picture.width() < MIN_POSTER_WIDTH {
+            continue;
+        }
+        if picture.width() * 5 <= picture.height() * 6 {
+            return store_image(data, &content_type, BUCKET_EVENT_IMAGES).await;
+        }
+        let mut standing = Cursor::new(Vec::new());
+        stand(&picture)
+            .write_to(&mut standing, image::ImageFormat::Jpeg)
+            .ok()?;
+        return store_image(standing.into_inner(), "image/jpeg", BUCKET_EVENT_IMAGES).await;
+    }
+    None
 }
 
 /// A wide picture whole across a 3:4 canvas, over its own colours, blurred.

@@ -73,6 +73,8 @@ impl Rules {
     }
 
     /// Whether `url` may be read: the longest pattern that matches it decides, `Allow` on a tie.
+    /// A path left out is left out in upper and lower case alike: on many servers
+    /// `/Images` and `/images` are one folder.
     pub fn allows(&self, url: &str) -> bool {
         let Ok(url) = Url::parse(url) else {
             return false;
@@ -86,7 +88,10 @@ impl Rules {
         };
         self.paths
             .iter()
-            .filter(|(pattern, _)| matches(pattern, &target))
+            .filter(|(pattern, allows)| {
+                matches(pattern, &target)
+                    || (!allows && matches(&pattern.to_lowercase(), &target.to_lowercase()))
+            })
             .max_by_key(|(pattern, allows)| (pattern.len(), *allows))
             .is_none_or(|(_, allows)| *allows)
     }
@@ -148,6 +153,7 @@ User-agent: Slurp\nCrawl-delay: 600\nDisallow: /events/";
         for (path, allowed) in [
             ("/events/spring-fair", true),
             ("/search/node?keys=fair", false),
+            ("/Search/fair.jpg", false),
             ("/core/install.php", false),
             ("/core/themes/site.css", true),
             ("/files/map.pdf", false),
