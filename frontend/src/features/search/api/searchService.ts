@@ -299,6 +299,17 @@ export function recursAtLeastThreeWeeks(event: Event): boolean {
   return latest - earliest >= THREE_WEEKS_MS;
 }
 
+/**
+ * Whether the reader's host choice lists an event. Varsity games are the campus's own, so asking for
+ * them finds them in every host choice, and an email names every host's events.
+ */
+export function isInHostChoice(
+  event: Event,
+  filters: Pick<SearchFilters, "sportsGame" | "emailedEventIds" | "hostScope" | "nonClubs">,
+): boolean {
+  return filters.sportsGame || filters.emailedEventIds.length > 0 || isInHostScope(event, filters.hostScope, filters.nonClubs);
+}
+
 export function filterEvents(
   events: Event[],
   filters: SearchFilters,
@@ -383,8 +394,7 @@ export function filterEvents(
     if (filters.featured && event.featured !== true) return false;
     if (filters.sportsGame && event.sports_game !== true) return false;
     if (emailedSet && !emailedSet.has(event.id)) return false;
-    // Varsity games are the campus's own, so asking for them finds them in every host choice; an email names every host's events.
-    if (!filters.sportsGame && !emailedSet && !isInHostScope(event, filters.hostScope, filters.nonClubs)) return false;
+    if (!isInHostChoice(event, filters)) return false;
     if (recurringIds && !recurringIds.has(event.id)) return false;
 
 

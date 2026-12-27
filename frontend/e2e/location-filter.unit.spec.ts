@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
-import type { Event } from "../src/shared/types";
+import type { Event, EventHostScope } from "../src/shared/types";
+import type { NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import {
   buildLocationOptions,
   buildingLocationValue,
   chooseLocations,
   filterEvents,
+  isInHostChoice,
   locationKey,
   matchesLocationSearch,
 } from "../src/features/search/api/searchService";
@@ -62,6 +64,31 @@ test("a chosen place with no upcoming events stays listed so it can be unselecte
   const options = buildLocationOptions(events, NOW, ["DC 1351", "ml 354"], "testu");
   expect(options.at(-1)).toEqual(place("DC 1351", 0));
   expect(options.filter(option => option.key === "ml354")).toHaveLength(1);
+});
+
+test("a place counts only what the host choice lists, so its number is what picking it shows", () => {
+  const nonClubs: NonClubHosts = { campus: new Set([7]), studentGov: new Set([6]), preview: [] };
+  const hosted = [
+    { ...event(1, "Palestra"), club_id: 7, sports_game: true },
+    { ...event(2, "Palestra"), club_id: 7, sports_game: true },
+    { ...event(3, "Houston Hall"), club_id: 5 },
+    { ...event(4, "Houston Hall"), club_id: 6 },
+  ];
+  const offered = (hostScope: EventHostScope, sportsGame = false) => {
+    const choice = { ...filterStateToStoreValues(EMPTY_FILTER_STATE), hostScope, sportsGame, nonClubs, startFrom: "", goingEventIds: [], campusSeasonOptions: [] };
+    const options = buildLocationOptions(hosted.filter(item => isInHostChoice(item, choice)), NOW, [], "testu");
+    if (!sportsGame) {
+      for (const option of options) {
+        expect(filterEvents(hosted, { ...choice, selectedLocations: [option.value] }, () => "America/Toronto")).toHaveLength(option.count);
+      }
+    }
+    return options.map(option => [option.label, option.count]);
+  };
+  expect(offered("clubs")).toEqual([["Houston Hall", 1]]);
+  expect(offered("all")).toEqual([["Houston Hall", 2], ["Palestra", 2]]);
+  expect(offered("institutional")).toEqual([["Palestra", 2], ["Houston Hall", 1]]);
+  // Asking for varsity games finds them in every host choice.
+  expect(offered("clubs", true)).toContainEqual(["Palestra", 2]);
 });
 
 test("the search matches names and compact spellings", () => {
