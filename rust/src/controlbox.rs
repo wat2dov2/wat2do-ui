@@ -872,6 +872,12 @@ pub struct MapGeocoding {
     /// Results of one street address this far apart mean a mailing address
     /// several campus buildings share, which never places one of them.
     pub shared_address_metres: f64,
+    /// How far from the campus centre a venue of the campus can be.
+    pub campus_radius_metres: f64,
+    /// How far from the town a map location names its venue can be.
+    pub town_radius_metres: f64,
+    /// Results of one name this far apart are namesakes, which place nothing.
+    pub same_place_metres: f64,
     pub candidate_count: u32,
     pub not_found_retry_days: i64,
     pub claim_lease_seconds: i32,
