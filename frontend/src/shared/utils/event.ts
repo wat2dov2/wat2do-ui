@@ -7,13 +7,14 @@ import type { CardBadge } from "@/shared/ui/event-card-content";
 import { Ticket, Utensils, X } from "lucide-react";
 import { translateFood, translateFoods } from "@/shared/utils/foodTranslation";
 
-/** On event artwork attendance wins over new, and new wins over recently updated. */
+/** On event artwork attendance wins over featured, featured over new, and new over recently updated. */
 export function getEventImageStatus(
-  event: Pick<Event, "announced_at" | "added_at" | "last_source_changed_at">,
+  event: Pick<Event, "featured" | "announced_at" | "added_at" | "last_source_changed_at">,
   isGoing: boolean,
   currentDate: Date = new Date(),
 ) {
   if (isGoing) return "going";
+  if (event.featured) return "featured";
   return getRecencyBadge({ announcedAt: event.announced_at, addedAt: event.added_at, updatedAt: event.last_source_changed_at }, currentDate);
 }
 

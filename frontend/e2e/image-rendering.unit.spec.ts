@@ -995,6 +995,36 @@ test("Going uses the top-left badge without obscuring posters or detail videos",
   expect(fresh).not.toContain("events.going");
 });
 
+test("a featured event's picture shows a named gold star in the top-left corner in place of New, and Going in place of both", () => {
+  const { TooltipProvider } = loadComponent("shared/ui/tooltip");
+  const picture = (props: Record<string, unknown>) => render(TooltipProvider, { children: createElement(EventCardImage, { event: {
+    id: 42, title: "Campus event", occurrences: [], source_image_url: posterUrl, featured: true, announced_at: new Date().toISOString(),
+  }, ...props }) });
+  for (const variant of ["card", "detail"]) {
+    const html = picture({ variant });
+    expect(html).toContain("absolute top-0 left-0");
+    // A button, so a hover, focus or tap opens its tooltip; the star itself says nothing.
+    const star = html.match(/<button[^>]*aria-label="events\.featured"[^>]*>(.*?)<\/button>/);
+    expect(star?.[0]).toContain("bg-badge-featured");
+    expect(star?.[1]).toMatch(/^<svg[^>]*lucide-star[^>]*aria-hidden="true"/);
+    expect(star?.[1]).not.toMatch(/>[^<]+</);
+    expect(html).not.toContain("events.new");
+  }
+  // A preview card is inert: the star keeps its name and is no button.
+  const inert = picture({ variant: "card", interactive: false });
+  expect(inert).toMatch(/<div[^>]*role="img"[^>]*aria-label="events\.featured"/);
+  expect(inert).not.toContain("<button");
+
+  goingSelections = [{ event_id: 42 }];
+  try {
+    const going = picture({ variant: "card" });
+    expect(going).toContain("events.going");
+    expect(going).not.toContain("events.featured");
+  } finally {
+    goingSelections = [];
+  }
+});
+
 test("a start within 6 hours shows its countdown only once the page has a clock, never in server HTML", () => {
   const nowMs = Date.parse("2026-12-07T18:10:00Z");
   const props = { variant: "card", event: {

@@ -37,6 +37,8 @@ const badgeVariants = cva(
           "border-badge-updated bg-badge-updated",
         going:
           "border-badge-going bg-badge-going text-badge-going-foreground",
+        featured:
+          "border-badge-featured bg-badge-featured text-badge-featured-foreground",
         starts:
           "border-badge-starts bg-badge-starts text-badge-starts-foreground",
         // Tinted badges carry one meaning each, in the hue the product uses for it (decorative-tokens.css).
@@ -58,6 +60,8 @@ const badgeVariants = cva(
         display: "px-2.5 py-1 text-xs font-bold rounded-xl sm:px-3 sm:py-1 sm:text-sm",
         // A number on a control's corner, such as unread notifications on the bell.
         count: "h-4 min-w-4 justify-center px-1 text-[10px] font-bold leading-none rounded-full",
+        // An icon with no words, such as the featured star on an event's picture.
+        icon: "px-1.5 py-[3px] rounded-xl",
       },
     },
     defaultVariants: {
