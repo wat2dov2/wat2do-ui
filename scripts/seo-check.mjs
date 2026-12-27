@@ -68,8 +68,12 @@ const MONTH_AND_DAY = new RegExp(`(${MONTHS.source}\\.? \\d{1,2}\\b)|(\\b\\d{1,2
 let lastRequestAt = 0;
 let requestCount = 0;
 
-/** One plain GET, redirects not followed, at most one a `DELAY_MS`. */
-async function get(url, agent = "chrome") {
+/**
+ * One plain GET, redirects not followed, at most one a `DELAY_MS`. A request that
+ * got no answer is made once more, since one dropped connection in a hundred says
+ * nothing about the page (2026-12-27: it failed a good release); any answer counts.
+ */
+async function get(url, agent = "chrome", retry = true) {
   const wait = lastRequestAt + DELAY_MS - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   lastRequestAt = Date.now();
@@ -82,6 +86,10 @@ async function get(url, agent = "chrome") {
     });
     return { url, agent, status: response.status, headers: response.headers, body: await response.text() };
   } catch (error) {
+    if (retry) {
+      console.log(`No answer from ${url} [${agent}] (${error?.cause ?? error}), asking once more`);
+      return get(url, agent, false);
+    }
     return { url, agent, status: 0, headers: new Headers(), body: "", error: String(error?.cause ?? error) };
   }
 }
