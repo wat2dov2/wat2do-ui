@@ -70,7 +70,8 @@ async function expectGoose(page: Page, width: number) {
   await expect(goose).toHaveCount(1);
   await expect(goose).toHaveAttribute("alt", "");
   await expect.poll(() => goose.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
-  expect(Math.round((await goose.boundingBox())!.width)).toBe(width);
+  // Once the panel it may be in has finished opening.
+  await expect.poll(async () => Math.round((await goose.boundingBox())!.width)).toBe(width);
   await expectNothingCutOff(page);
 }
 

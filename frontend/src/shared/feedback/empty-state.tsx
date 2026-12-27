@@ -33,7 +33,7 @@ function EmptyState({
       data-slot="empty-state"
       className={cn(
         "flex flex-col items-center justify-center text-center",
-        variant === "page" ? "py-10 md:py-16" : "py-12",
+        variant === "page" ? "py-10" : "py-12",
         className
       )}
       {...props}
@@ -70,7 +70,7 @@ function EmptyState({
           {description ? (
             <p
               data-slot="empty-state-description"
-              className="max-w-md text-sm text-muted-foreground"
+              className="max-w-md text-balance text-sm text-muted-foreground"
             >
               {description}
             </p>

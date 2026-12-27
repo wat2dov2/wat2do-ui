@@ -255,6 +255,7 @@ export function CampuslessNav() {
             value=""
             onChange={openSchool}
             placeholder={t("schools.selectSchool")}
+            showHighlight={false}
             triggerClassName="pl-1 pr-2 sm:pl-1.5 sm:pr-3"
           />
         </>

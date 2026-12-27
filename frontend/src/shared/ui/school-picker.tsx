@@ -8,7 +8,7 @@ import { FormGrid, Stack } from "@/shared/layout";
 import { searchSchools } from "@/shared/lib/schoolSearch";
 import { getSchoolCanonicalUrl } from "@/shared/lib/seo";
 import { Button } from "@/shared/ui/button";
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/shared/ui/item";
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 import { SchoolIcon } from "@/shared/ui/school-icon";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
 
@@ -19,9 +19,8 @@ function SchoolCard({ school }: { school: SchoolSummary }) {
   return (
     <Item asChild variant="outline" size="sm" className="h-full">
       <a href={schoolEventsUrl(school.slug)}>
-        <ItemMedia>
-          <SchoolIcon school={school.slug} size="md" />
-        </ItemMedia>
+        {/* Beside the middle of the text, which one or two lines of name move. */}
+        <SchoolIcon school={school.slug} size="md" />
         <ItemContent>
           <ItemTitle>{school.name}</ItemTitle>
           <ItemDescription>{region ? `${school.city}, ${region}` : school.city}</ItemDescription>
