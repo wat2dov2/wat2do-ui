@@ -29,6 +29,7 @@ import { api, isApiError, type PaginatedApiResponse } from "@/shared/services/ap
 import { getSessionEmail } from "@/features/auth/api/auth.api";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { API_SEARCH_MAX_LENGTH, PLAIN_API_TERM } from "@/shared/lib/apiSearch";
 import { collectPaginatedPages } from "@/shared/lib/pagination";
 import { orderClubEvents } from "@/features/events/lib/clubEventOrder";
 import { controlBox } from "@/shared/config/controlBox";
@@ -97,12 +98,8 @@ export async function fetchEventsByIds(ids: readonly number[]): Promise<Event[]>
   return fetchFeedEvents({ ids: ids.map(String), include_past: "true" });
 }
 
-/** The API's search length limit (`MAX_SEARCH_QUERY_LENGTH`); a longer search is refused. */
-const API_SEARCH_MAX_LENGTH = 200;
 /** The API's price bound (`MAX_EVENT_PRICE`). */
 const API_PRICE_MAX = 100_000;
-/** Club terms the API's ILIKE match reads exactly as typed (its sanitizing leaves them unchanged). */
-const PLAIN_CLUB_TERM = /^[\p{L}\p{N}_'-]+(?: [\p{L}\p{N}_'-]+)*$/u;
 
 /**
  * The reader's query as feed parameters the API can apply before it limits its
@@ -130,7 +127,7 @@ export function pastEventsApiQuery(query: FilterState): FeedQuery {
   if (minPrice > 0 && minPrice <= API_PRICE_MAX) params.min_price = String(minPrice);
   if (query.registration) params.registration = "true";
   const clubs = query.clubs.map(value => value.trim());
-  if (clubs.length > 0 && clubs.every(term => PLAIN_CLUB_TERM.test(term))) params.clubs = clubs;
+  if (clubs.length > 0 && clubs.every(term => PLAIN_API_TERM.test(term))) params.clubs = clubs;
   if (query.hasFood) params.has_food = "true";
   return params;
 }

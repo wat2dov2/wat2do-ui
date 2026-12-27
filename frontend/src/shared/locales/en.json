@@ -391,11 +391,12 @@
     "school": "School",
     "selectSchool": "Select school",
     "searchPlaceholder": "Search schools...",
+    "clearSearch": "Clear search",
     "noSchoolFound": "No school found.",
     "unknownSubdomainDocumentTitle": "School Not Found | Wat2Do",
     "unknownSubdomainTitle": "We do not have that campus yet.",
-    "unknownSubdomainDescription": "There is no Wat2Do school mapped to \"{{school}}\". Check the URL or head back to the main site.",
-    "unknownSubdomainAction": "Take me back"
+    "unknownSubdomainDescription": "There is no school at \"{{school}}\". Pick yours to see what is on.",
+    "unknownSubdomainSuggestion": "There is no school at \"{{school}}\". Did you mean {{suggestion}}?"
   },
   "contact": {
     "hero": {

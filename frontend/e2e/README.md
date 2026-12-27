@@ -16,6 +16,9 @@ Use Node 22, matching CI.
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 
+- `empty-pages.spec.ts` opens every page that can have nothing on it (events, clubs and positions with no result, an unknown campus, a page that does not exist, no tickets, no notifications), at phone and desktop size, light and dark, and uses the ways out: clearing the filters, past positions, and finding a campus.
+  CI runs it as its own step of the same job and keeps a picture of each page, to be looked at when one changes.
+
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.
 Agents must follow the browser/server restrictions in `AGENTS.md`.

@@ -406,11 +406,12 @@
     "school": "Школа",
     "selectSchool": "Выбрать школу",
     "searchPlaceholder": "Поиск школ...",
+    "clearSearch": "Очистить поиск",
     "noSchoolFound": "Школа не найдена.",
     "unknownSubdomainDocumentTitle": "Школа не найдена | Wat2Do",
     "unknownSubdomainTitle": "У нас пока нет этого кампуса.",
-    "unknownSubdomainDescription": "Нет Wat2Do школы, соответствующей \"{{school}}\". Проверьте URL или вернитесь на главный сайт.",
-    "unknownSubdomainAction": "Вернуться"
+    "unknownSubdomainDescription": "По адресу \"{{school}}\" школы нет. Выберите свою, чтобы посмотреть, что там происходит.",
+    "unknownSubdomainSuggestion": "По адресу \"{{school}}\" школы нет. Возможно, вы имели в виду {{suggestion}}?"
   },
   "contact": {
     "hero": {

@@ -3,12 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
-import { Bookmark, Building2, Search } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import {
-  ClubList,
-  ClubListEmptyState,
-} from "@/features/clubs/components/ClubList";
+import { ClubList } from "@/features/clubs/components/ClubList";
 import { useClubsPage } from "@/features/clubs/hooks/useClubsPage";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
@@ -111,7 +108,8 @@ export function ClubsPage({
       ) : null}
 
       {showEmptyState && (
-        <ClubListEmptyState
+        <EmptyState
+          variant="page"
           title={
             activeTab === "followed"
               ? t("clubs.noFollowedClubs")
@@ -126,14 +124,12 @@ export function ClubsPage({
                 ? t("clubs.emptyClaimedClubsDesc")
                 : institutionalOnly ? t("clubs.noInstitutionsFoundDesc") : t("clubs.noClubsFoundDesc")
           }
-          icon={
-            activeTab === "followed" ? (
-              <Bookmark className="size-8 text-muted-foreground" />
-            ) : activeTab === "claimed" ? (
-              <Building2 className="size-8 text-muted-foreground" />
-            ) : (
-              <Search className="size-8 text-muted-foreground" />
-            )
+          action={
+            clubsPage.canReset ? (
+              <Button variant="outline" onClick={clubsPage.resetFilters}>
+                {t("events.clearAllFilters")}
+              </Button>
+            ) : undefined
           }
         />
       )}

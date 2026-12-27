@@ -416,11 +416,12 @@
     "school": "المدرسة",
     "selectSchool": "اختر المدرسة",
     "searchPlaceholder": "ابحث في المدارس...",
+    "clearSearch": "مسح البحث",
     "noSchoolFound": "لم يتم العثور على مدرسة.",
     "unknownSubdomainDocumentTitle": "المدرسة غير موجودة | Wat2Do",
     "unknownSubdomainTitle": "ليس لدينا هذا الحرم الجامعي بعد.",
-    "unknownSubdomainDescription": "لا توجد مدرسة Wat2Do مرتبطة بـ \"{{school}}\". تحقق من URL أو عد إلى الموقع الرئيسي.",
-    "unknownSubdomainAction": "خذني إلى الخلف"
+    "unknownSubdomainDescription": "لا توجد مدرسة باسم \"{{school}}\". اختر مدرستك لمعرفة ما يحدث فيها.",
+    "unknownSubdomainSuggestion": "لا توجد مدرسة باسم \"{{school}}\". هل تقصد {{suggestion}}؟"
   },
   "contact": {
     "hero": {

@@ -303,7 +303,7 @@ test("reset starts the page over and forgets its school's kept copy, and filters
   const revision = positions.getState().queryRevision;
   positions.getState().resetFilters();
   expect(positions.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { positionType: "all" }, queryRevision: revision + 1 });
-  expect(kept(STORAGE_KEYS.POSITION_FILTERS)).toEqual({ ubc: { search: "", filters: { positionType: "volunteer", addedSince: null } } });
+  expect(kept(STORAGE_KEYS.POSITION_FILTERS)).toEqual({ ubc: { search: "", filters: { positionType: "volunteer", addedSince: null, past: false } } });
 
   const events = loadEvents().useSearchStore;
   events.getState().keepFor("uwaterloo");

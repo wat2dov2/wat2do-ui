@@ -391,11 +391,12 @@
     "school": "Trường học",
     "selectSchool": "Chọn trường",
     "searchPlaceholder": "Tìm kiếm trường...",
+    "clearSearch": "Xóa tìm kiếm",
     "noSchoolFound": "Không tìm thấy trường học.",
     "unknownSubdomainDocumentTitle": "Trường học không được tìm thấy | Wat2Do",
     "unknownSubdomainTitle": "Chúng tôi chưa có cơ sở này.",
-    "unknownSubdomainDescription": "Không có trường Wat2Do nào được gán cho \"{{school}}\". Kiểm tra URL hoặc quay lại trang chính.",
-    "unknownSubdomainAction": "Đưa tôi trở lại"
+    "unknownSubdomainDescription": "Không có trường nào ở \"{{school}}\". Chọn trường của bạn để xem có gì đang diễn ra.",
+    "unknownSubdomainSuggestion": "Không có trường nào ở \"{{school}}\". Ý bạn là {{suggestion}}?"
   },
   "contact": {
     "hero": {

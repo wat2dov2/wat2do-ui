@@ -396,11 +396,12 @@
     "school": "Paaralan",
     "selectSchool": "Piliin ang paaralan",
     "searchPlaceholder": "Maghanap ng mga paaralan...",
+    "clearSearch": "I-clear ang paghahanap",
     "noSchoolFound": "Walang nahanap na paaralan.",
     "unknownSubdomainDocumentTitle": "Hindi Nahanap ang Paaralan | Wat2Do",
     "unknownSubdomainTitle": "Wala pa kaming campus na iyon.",
-    "unknownSubdomainDescription": "Walang Wat2Do na paaralan na nakamapa sa \"{{school}}\". Suriin ang URL o bumalik sa pangunahing site.",
-    "unknownSubdomainAction": "Ibalik mo ako"
+    "unknownSubdomainDescription": "Walang paaralan sa \"{{school}}\". Piliin ang sa iyo para makita ang mga kaganapan doon.",
+    "unknownSubdomainSuggestion": "Walang paaralan sa \"{{school}}\". Ang ibig mo bang sabihin ay {{suggestion}}?"
   },
   "contact": {
     "hero": {

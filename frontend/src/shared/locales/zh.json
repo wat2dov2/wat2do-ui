@@ -391,11 +391,12 @@
     "school": "学校",
     "selectSchool": "选择学校",
     "searchPlaceholder": "搜索学校...",
+    "clearSearch": "清除搜索",
     "noSchoolFound": "未找到学校。",
     "unknownSubdomainDocumentTitle": "未找到学校 | Wat2Do",
     "unknownSubdomainTitle": "我们还没有这个校园。",
-    "unknownSubdomainDescription": "Wat2Do 没有映射到“{{school}}”的学校。请检查网址，或返回主站。",
-    "unknownSubdomainAction": "带我回去"
+    "unknownSubdomainDescription": "没有与“{{school}}”对应的学校。请选择您的学校，看看那里有什么活动。",
+    "unknownSubdomainSuggestion": "没有与“{{school}}”对应的学校。您要找的是 {{suggestion}} 吗？"
   },
   "contact": {
     "hero": {

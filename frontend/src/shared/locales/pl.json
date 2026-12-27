@@ -406,11 +406,12 @@
     "school": "Szkoła",
     "selectSchool": "Wybierz szkołę",
     "searchPlaceholder": "Szukaj szkół...",
+    "clearSearch": "Wyczyść wyszukiwanie",
     "noSchoolFound": "Nie znaleziono szkoły.",
     "unknownSubdomainDocumentTitle": "Szkoła nie znaleziona | Wat2Do",
     "unknownSubdomainTitle": "Nie mamy jeszcze tego kampusu.",
-    "unknownSubdomainDescription": "Nie ma szkoły Wat2Do przypisanej do „{{school}}”. Sprawdź URL lub wróć do strony głównej.",
-    "unknownSubdomainAction": "Zabierz mnie z powrotem"
+    "unknownSubdomainDescription": "Pod adresem „{{school}}” nie ma żadnej szkoły. Wybierz swoją, aby zobaczyć, co się tam dzieje.",
+    "unknownSubdomainSuggestion": "Pod adresem „{{school}}” nie ma żadnej szkoły. Czy chodziło Ci o {{suggestion}}?"
   },
   "contact": {
     "hero": {
