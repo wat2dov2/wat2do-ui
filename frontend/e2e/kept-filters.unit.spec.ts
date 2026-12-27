@@ -274,6 +274,11 @@ test("the host choice comes back, and an off Clubs only chip is read as everyone
   const reloaded = loadEvents().useSearchStore;
   reloaded.getState().keepFor("uwaterloo");
   expect(reloaded.getState().hostScope).toBe("institutional");
+  // The varsity games chip shows Clubs and university to a reader on Clubs only, whose own choice is what is kept.
+  reloaded.getState().setFilterState({ ...EMPTY_FILTER_STATE, sportsGame: true });
+  const withGames = loadEvents().useSearchStore;
+  withGames.getState().keepFor("uwaterloo");
+  expect(withGames.getState()).toMatchObject({ sportsGame: true, hostScope: "clubs" });
 
   // What a copy kept until 2026-12-23 comes back as.
   const reopened = (copy: object, campusEvents: boolean) => {
