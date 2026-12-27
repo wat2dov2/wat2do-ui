@@ -33,7 +33,10 @@ def launch_agent_payload() -> dict:
         "WorkingDirectory": str(BACKEND_DIRECTORY),
         "EnvironmentVariables": {"PATH": CLAUDE_CODE_PATH},
         "StartInterval": controlbox.outreach.sweep_interval_hours * 3600,
-        "ProcessType": "Background",
+        # Never Background: beside a night of builds 136 of 150 Claude searches hit their time
+        # limit (2026-12-26), and none had in the five days before.
+        "ProcessType": "Interactive",
+        "Nice": 10,
         "StandardOutPath": "/dev/null",
         "StandardErrorPath": "/dev/null",
     }

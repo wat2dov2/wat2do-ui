@@ -15,6 +15,7 @@ def test_launch_agent_sweeps_every_few_hours_without_logs():
     )
     assert payload["StandardOutPath"] == payload["StandardErrorPath"] == "/dev/null"
     assert ".local/bin" in payload["EnvironmentVariables"]["PATH"]
+    assert payload["ProcessType"] == "Interactive" and payload["Nice"] == 10
 
 
 @pytest.mark.parametrize(
