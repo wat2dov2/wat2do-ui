@@ -148,15 +148,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(seeAll(page)).toHaveText("See all on the map (13)");
       await expectInReach(seeAll(page));
 
-      // DIAG
-      const vari = page.locator("[data-campus-anchor=VH]");
-      console.log("DIAG trial click", await vari.click({ trial: true, timeout: 3000 }).then(() => "ok", error => String(error).slice(0, 700)));
-      console.log("DIAG at the pin", JSON.stringify(await vari.evaluate(pin => {
-        const box = pin.getBoundingClientRect();
-        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        return { box, top: top?.outerHTML.slice(0, 120) };
-      })));
-      // END DIAG
+      // Pressed where it stands, as a mouse does: click() finds the canvas over this name on a wide page, a press does not.
       const box = (await page.locator("[data-campus-anchor=VH]").boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.locator(".campus-place-card")).toBeVisible();
@@ -232,45 +224,5 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await notOnMap(page).scrollIntoViewIfNeeded();
       await picture(page, "sfu-6-line-below");
     });
-
-    // DIAG
-    for (const keep of [false, true]) test(`diag band, buffer kept ${keep}`, async ({ page, next }) => {
-      if (keep) await page.addInitScript(() => {
-        const getContext = HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, options?: object) {
-          return getContext.call(this, type as "webgl2", { ...options, preserveDrawingBuffer: true });
-        } as typeof getContext;
-      });
-      await openMap(page, next, CAMPUSES.sfu);
-      await expectPins(page, ON_CAMPUS);
-      await notOnMap(page).scrollIntoViewIfNeeded();
-      await picture(page, `diag-${keep}-line-below`);
-      console.log("DIAG canvas", size, keep, JSON.stringify(await page.locator(FLAT_MAP).evaluate((node) => {
-        const canvas = node as HTMLCanvasElement;
-        const copy = document.createElement("canvas");
-        [copy.width, copy.height] = [canvas.width, canvas.height];
-        const context = copy.getContext("2d")!;
-        context.drawImage(canvas, 0, 0);
-        const { data } = context.getImageData(0, 0, copy.width, copy.height);
-        // The last row holding more than one colour, and the last holding any.
-        let drawn = -1, opaque = -1;
-        for (let y = 0; y < copy.height; y += 1) {
-          const colours = new Set<number>();
-          for (let x = 0; x < copy.width; x += 1) {
-            const i = (y * copy.width + x) * 4;
-            if (data[i + 3]) opaque = y;
-            colours.add(data[i]! * 65536 + data[i + 1]! * 256 + data[i + 2]!);
-          }
-          if (colours.size > 1) drawn = y;
-        }
-        const map = canvas.closest(".maplibregl-map")!.getBoundingClientRect();
-        return { css: [canvas.clientWidth, canvas.clientHeight], buffer: [canvas.width, canvas.height], top: canvas.getBoundingClientRect().top, map: [map.top, map.height], drawn, opaque, dpr: devicePixelRatio };
-      })));
-      await page.locator(FLAT_MAP).evaluate(node => (node as HTMLElement).focus({ preventScroll: true }));
-      await page.keyboard.press("=");
-      await page.waitForTimeout(800);
-      await picture(page, `diag-${keep}-after-zoom`);
-    });
-    // END DIAG
   });
 }
