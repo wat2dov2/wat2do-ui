@@ -388,6 +388,28 @@ test("the campus hub links each school's events page by that page's own title, o
   ]);
 });
 
+test("the about page's story ends with today's totals, holds their place while they load, and never reads zero", () => {
+  const about = (schoolCount: number) => loadComponent("features/contact/pages/AboutPage", {
+    "react-i18next": { useTranslation: () => ({ t: englishCopy.t, i18n: englishCopy }) },
+    "@/shared/hooks/useSchoolDirectory": { useSchoolDirectory: () => ({ schools: Array.from({ length: schoolCount }, () => ({})) }) },
+    "@/shared/layout": Object.assign({}, ...["container", "form-grid", "section", "stack"].map((name) => loadComponent(`shared/layout/${name}`))),
+    "@/features/contact/components/SchoolPhotoCarousel": { SchoolPhotoCarousel: () => null },
+    "@/features/contact/components/ContactForm": { ContactForm: () => null },
+  }) as typeof import("../src/features/contact/pages/AboutPage");
+  type AboutPageProps = ComponentProps<ReturnType<typeof about>["AboutPage"]>;
+  const render = (props: AboutPageProps, schoolCount = 56) => renderToStaticMarkup(createElement(about(schoolCount).AboutPage, props));
+  const story = "we knew what we had to do.";
+  const totals = { events: 49_263, groups: 12_802 };
+
+  expect(render({ totals })).toContain(
+    `${story}<span> Since August 2025, Wat2Do has captured more than 49,200 events from 12,800 clubs and campus groups at 56 schools.</span></div>`,
+  );
+  expect(render({ isLoading: true })).toContain(`${story}<span class="invisible"> Since August 2025`);
+  // The totals or the school list could not be read: the story ends a sentence sooner.
+  expect(render({ totals: null })).toContain(`${story}</div>`);
+  expect(render({ totals }, 0)).toContain(`${story}</div>`);
+});
+
 test("server-rendered filter bars remain visibly disabled until controls can hydrate", () => {
   const { FilterBar } = loadComponent("shared/layout/filter-bar") as typeof import("../src/shared/layout/filter-bar");
   const { Button } = loadComponent("shared/ui/button") as typeof import("../src/shared/ui/button");
