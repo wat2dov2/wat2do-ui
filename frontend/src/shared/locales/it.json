@@ -125,6 +125,14 @@
       "ctaWithoutPost": "Vedi l'evento"
     }
   },
+  "cookieChoice": {
+    "label": "Scelta sui cookie",
+    "message": "Usiamo cookie facoltativi per le analisi, per migliorare Wat2Do.",
+    "policy": "Leggi la nostra informativa sulla privacy",
+    "reject": "Rifiuta",
+    "accept": "Accetta",
+    "change": "Cambia la scelta sui cookie"
+  },
   "modals": {
     "welcome": {
       "title": "Benvenuto a wat2do",

@@ -18,8 +18,9 @@ interface DefinitionCopy {
 
 /**
  * One legal document's English copy, which also sets its shape: inside a
- * section, a string is a paragraph and an object is a list, of plain items or
- * of defined terms, in the order the keys appear.
+ * section, a string is a paragraph (a small heading when its key ends in
+ * "Heading") and an object is a list, of plain items or of defined terms, in
+ * the order the keys appear.
  */
 interface LegalDocumentCopy {
   title: string;
@@ -38,6 +39,8 @@ export type LegalDocumentName = keyof typeof DOCUMENTS;
 interface LegalDocumentProps {
   name: LegalDocumentName;
   values: LegalValues;
+  /** What a section, by its id, ends with: the choice it describes. */
+  controls?: Record<string, ReactNode>;
 }
 
 /**
@@ -45,7 +48,7 @@ interface LegalDocumentProps {
  * contents, then each section. The copy comes from the legal locales, so every
  * document reads the same way in every language.
  */
-export function LegalDocument({ name, values }: LegalDocumentProps) {
+export function LegalDocument({ name, values, controls }: LegalDocumentProps) {
   const { t, i18n } = useLegalTranslation();
   const copy: LegalDocumentCopy = DOCUMENTS[name];
   const base = `legal.${name}`;
@@ -105,6 +108,13 @@ export function LegalDocument({ name, values }: LegalDocumentProps) {
                 if (key === "title") {
                   return null;
                 }
+                if (key.endsWith("Heading")) {
+                  return (
+                    <h3 key={key} className="text-sm font-semibold text-foreground">
+                      {t(`${base}.${path}`)}
+                    </h3>
+                  );
+                }
                 if (typeof block === "string") {
                   return <LegalParagraph key={key}>{text(path)}</LegalParagraph>;
                 }
@@ -127,6 +137,7 @@ export function LegalDocument({ name, values }: LegalDocumentProps) {
                   </LegalList>
                 );
               })}
+              {controls?.[id]}
             </Stack>
           </Section>
         ))}

@@ -165,7 +165,7 @@
         "collect": "Kinokolekta namin ang ibinibigay mo sa amin (ang email, paaralan, kolehiyo at mga interes mo), ang ginagawa mo sa Wat2Do (mga kaganapang sine-save mo o minamarkahan mong Pupunta, mga tiket, mga organisasyong sinusundan mo) at ilang teknikal na detalye, gaya ng naka-scramble na anyo ng IP address mo.",
         "noSale": "Hindi namin ibinebenta ang personal na impormasyon mo, at hindi kami nagpapakita ng mga ad.",
         "share": "Kapag minarkahan mong Pupunta ang isang kaganapan, makikita ng mga tumitingin dito ang larawan mo sa profile (kung naglagay ka) sa listahan ng mga pupunta, pero hindi kailanman ang pangalan mo. Makikita ng mga organisasyon ang pangalan at email address mo kapag may tiket ka sa kanilang kaganapan. Pinapatakbo para sa amin ng mga kumpanya gaya ng Amazon Web Services, Cloudflare at Google ang ilang bahagi ng Wat2Do, at ang ilan sa kanila ay nasa labas ng Canada.",
-        "analytics": "Gumagamit kami ng Google Analytics para bilangin ang mga pagbisita, at tinatanggal namin ang mga code at email address sa mga address ng page na natatanggap nito.",
+        "analytics": "Kung tatanggapin mo ang mga opsyonal na cookie, gumagamit kami ng Google Analytics para bilangin ang mga pagbisita. Inaalis namin ang mga code at email address sa mga address ng page na natatanggap nito.",
         "public": "Gumagamit din kami ng pampublikong impormasyon: mga kaganapan ng organisasyon mula sa mga pampublikong post sa Instagram, at ang mga contact email na inilalathala ng mga organisasyon online.",
         "choices": "Puwede mong i-off ang aming mga email anumang oras, baguhin ang profile mo sa Settings, at hilingin sa amin na ipakita sa iyo, itama o burahin ang impormasyon mo.",
         "contact": "Ipadala ang mga tanong at kahilingan sa <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "Kung paano mo ginagamit ang site.",
-              "text": "Mga click, view at share ng kaganapan, na naka-link sa account mo kapag naka-sign in ka, at kung hindi, sa isang random na ID na tumatagal lang sa isang browser tab. Itinatago rin namin ang mga salitang hinahanap mo at ang mga filter na ginagamit mo, nang hindi ini-link ang mga ito sa iyo."
+              "text": "Mga click, view at share ng kaganapan, na naka-link sa account mo kapag naka-sign in ka, at kung hindi, sa isang random na ID na tumatagal lang sa isang browser tab. Itinatago rin namin ang mga salitang hinahanap mo at ang mga filter na ginagamit mo, nang hindi ini-link ang mga ito sa iyo. Kung hindi mo tinanggap ang mga opsyonal na cookie, tumatagal lang ang random na ID hanggang i-reload mo o iwan ang page."
             },
             "network": {
               "term": "Device at network.",
@@ -320,9 +320,10 @@
           "p3": "Puwede rin naming ibahagi ang personal na impormasyon kapag iniaatas ito ng batas, para protektahan ang kaligtasan, mga karapatan o ari-arian ng isang tao, o bilang bahagi ng merger o pagbebenta ng Wat2Do, at sa ganoong kaso ay patuloy na naaangkop dito ang patakarang ito."
         },
         "cookies": {
-          "title": "Mga cookie, analytics at browser storage",
-          "p1": "Ginagamit namin ang mga cookie at browser storage na ito:",
-          "items": {
+          "title": "Mga cookie at storage ng browser",
+          "p1": "Walang mga ad at walang ad cookie ang Wat2Do. Ito ang itinatago namin sa browser mo, at kung bakit:",
+          "essentialHeading": "Kailangan",
+          "essential": {
             "signIn": {
               "term": "Mga sign-in cookie:",
               "text": "pinapanatili kang naka-sign in nang hanggang {{sessionDays}} at ipinapaalam sa mga page na naka-sign in ka. Nagdadagdag ang Google sign-in ng isang cookie na tumatagal nang 10 minuto."
@@ -331,21 +332,33 @@
               "term": "Theme cookie:",
               "text": "tinatandaan ang light o dark mode sa loob ng isang taon."
             },
-            "poster": {
-              "term": "Poster visitor cookie:",
-              "text": "isang random na ID, na itinatago nang dalawang taon, na nagbibigay-daan sa amin na bilangin ang mga natatanging scan ng poster nang hindi nalalaman kung sino ka."
+            "choices": {
+              "term": "Mga cookie ng pagpili:",
+              "text": "tinatandaan nang isang taon ang sagot mo tungkol sa mga cookie, at na isinara mo ang window ng pag-sign up."
             },
             "storage": {
               "term": "Browser storage:",
-              "text": "itinatago ang wika mo, isang kopya ng profile mo para mas mabilis mag-load ang mga page, at mga detalye para sa isang browser tab, gaya ng mga filter mo."
+              "text": "itinatago ang wika mo, mga filter mo at isang kopya ng profile mo, para magbukas ang mga page kung paano mo iniwan ang mga ito."
             },
+            "poster": {
+              "term": "Poster visitor cookie:",
+              "text": "isang random na ID na itinatago nang dalawang taon at ginagawa lang kapag nag-scan ka ng isa sa mga poster namin. Dahil dito, nabibilang namin ang bawat tao nang isang beses at nababayaran ang estudyanteng nagdikit ng poster, nang hindi nalalaman kung sino ka."
+            }
+          },
+          "optionalHeading": "Opsyonal",
+          "optional": {
             "analytics": {
               "term": "Google Analytics:",
               "text": "naglalagay ng sarili nitong mga cookie para sukatin kung ilang tao ang bumibisita at kung aling mga page ang ginagamit nila. Tinatanggal namin ang mga code, link at email address sa mga address ng page na ipinapadala namin dito."
+            },
+            "clicks": {
+              "term": "Mga pag-click sa event:",
+              "text": "isang random na ID na tumatagal hanggang isara mo ang tab, para mabilang namin kung aling mga event ang binubuksan."
             }
           },
           "p2": "Puwede mong i-block o burahin ang mga cookie sa mga setting ng browser mo, pero kailangan mo ang mga sign-in cookie para manatiling naka-sign in. Para mag-opt out sa Google Analytics sa lahat ng site, gamitin ang opt-out browser add-on ng Google o i-block ang mga cookie nito.",
-          "tracking": "Naglo-load ang aming mga page ng mga mapa mula sa Google at OpenFreeMap, at sinusukat ng Google Analytics ang mga pagbisita, kaya natatanggap ng mga kumpanyang iyon ang IP address mo at mga detalye ng browser mo sa ilalim ng sarili nilang mga privacy policy. Hindi kami gumagamit ng mga advertising network, at hindi binabago ng Wat2Do ang kinokolekta nito bilang tugon sa mga signal na Do Not Track o Global Privacy Control."
+          "tracking": "Naglo-load ang aming mga page ng mga mapa mula sa Google at OpenFreeMap, at sinusukat ng Google Analytics ang mga pagbisita kung tatanggapin mo ang mga opsyonal na cookie, kaya natatanggap ng mga kumpanyang iyon ang IP address mo at mga detalye ng browser mo sa ilalim ng sarili nilang mga privacy policy. Hindi kami gumagamit ng mga advertising network, at hindi binabago ng Wat2Do ang kinokolekta nito bilang tugon sa mga signal na Do Not Track o Global Privacy Control.",
+          "choice": "Naka-off ang mga opsyonal na cookie hanggang tanggapin mo ang mga ito. Pareho pa rin ang takbo ng Wat2Do kung tatanggi ka, at puwede kang magbago ng isip anumang oras."
         },
         "location": {
           "title": "Saan namin ito iniimbak",

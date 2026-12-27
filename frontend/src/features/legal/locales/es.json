@@ -165,7 +165,7 @@
         "collect": "Recopilamos lo que nos das (tu correo, tu universidad, tu facultad y tus intereses), lo que haces en Wat2Do (eventos que guardas o marcas con Voy, boletos, organizaciones que sigues) y algunos datos técnicos, como una forma codificada de tu dirección IP.",
         "noSale": "No vendemos tu información personal y no mostramos anuncios.",
         "share": "Cuando marcas un evento con Voy, las personas que lo ven pueden ver tu foto de perfil (si agregaste una) entre las personas que van, pero nunca tu nombre. Las organizaciones ven tu nombre y tu correo cuando tienes un boleto para su evento. Empresas como Amazon Web Services, Cloudflare y Google operan partes de Wat2Do por nosotros, algunas de ellas fuera de Canadá.",
-        "analytics": "Usamos Google Analytics para contar visitas, y quitamos los códigos y las direcciones de correo de las direcciones de página que recibe.",
+        "analytics": "Si aceptas las cookies opcionales, usamos Google Analytics para contar las visitas. Quitamos los códigos y las direcciones de correo de las direcciones de página que recibe.",
         "public": "También usamos información pública: eventos de organizaciones tomados de publicaciones públicas de Instagram, y los correos de contacto que las organizaciones publican en internet.",
         "choices": "Puedes desactivar nuestros correos en cualquier momento, cambiar tu perfil en Configuración, y pedirnos que te mostremos, corrijamos o eliminemos tu información.",
         "contact": "Envía tus preguntas y solicitudes a <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "Cómo usas el sitio.",
-              "text": "Los clics, las vistas de eventos y las veces que los compartes, vinculados a tu cuenta cuando tienes la sesión iniciada y, si no, a un identificador aleatorio que dura lo mismo que una pestaña del navegador. También guardamos las palabras que buscas y los filtros que usas, sin vincularlos contigo."
+              "text": "Los clics, las vistas de eventos y las veces que los compartes, vinculados a tu cuenta cuando tienes la sesión iniciada y, si no, a un identificador aleatorio que dura lo mismo que una pestaña del navegador. También guardamos las palabras que buscas y los filtros que usas, sin vincularlos contigo. Si no has aceptado las cookies opcionales, el identificador aleatorio dura solo hasta que recargas la página o sales de ella."
             },
             "network": {
               "term": "Dispositivo y red.",
@@ -320,9 +320,10 @@
           "p3": "También podemos compartir información personal cuando la ley lo exija, para proteger la seguridad, los derechos o los bienes de alguien, o como parte de una fusión o venta de Wat2Do, en cuyo caso esta política sigue aplicándose a esa información."
         },
         "cookies": {
-          "title": "Cookies, analítica y almacenamiento del navegador",
-          "p1": "Usamos estas cookies y este almacenamiento del navegador:",
-          "items": {
+          "title": "Cookies y almacenamiento del navegador",
+          "p1": "Wat2Do no tiene anuncios ni cookies publicitarias. Esto es lo que guardamos en tu navegador y por qué:",
+          "essentialHeading": "Esenciales",
+          "essential": {
             "signIn": {
               "term": "Cookies de inicio de sesión:",
               "text": "mantienen tu sesión iniciada hasta por {{sessionDays}} y les indican a las páginas que iniciaste sesión. El inicio de sesión con Google agrega una que dura 10 minutos."
@@ -331,21 +332,33 @@
               "term": "Cookie de tema:",
               "text": "recuerda el modo claro u oscuro durante un año."
             },
-            "poster": {
-              "term": "Cookie de visitante de carteles:",
-              "text": "un identificador aleatorio, que se conserva dos años, que nos permite contar los escaneos únicos de carteles sin saber quién eres."
+            "choices": {
+              "term": "Cookies de elección:",
+              "text": "recuerdan durante un año tu respuesta sobre las cookies y que cerraste la ventana de registro."
             },
             "storage": {
               "term": "Almacenamiento del navegador:",
-              "text": "guarda tu idioma, una copia de tu perfil para que las páginas carguen más rápido, y datos de una pestaña del navegador, como tus filtros."
+              "text": "guarda tu idioma, tus filtros y una copia de tu perfil, para que las páginas se abran como las dejaste."
             },
+            "poster": {
+              "term": "Cookie de visitante de carteles:",
+              "text": "un identificador aleatorio, que se guarda dos años y se crea solo si escaneas uno de nuestros carteles. Nos permite contar a cada persona una sola vez y pagar a quien puso el cartel, sin saber quién eres."
+            }
+          },
+          "optionalHeading": "Opcionales",
+          "optional": {
             "analytics": {
               "term": "Google Analytics:",
               "text": "usa sus propias cookies para medir cuántas personas visitan el sitio y qué páginas usan. Quitamos los códigos, los enlaces y las direcciones de correo de las direcciones de página que le enviamos."
+            },
+            "clicks": {
+              "term": "Clics en eventos:",
+              "text": "un identificador aleatorio que dura hasta que cierras la pestaña, para contar qué eventos abre la gente."
             }
           },
           "p2": "Puedes bloquear o eliminar las cookies en la configuración de tu navegador, aunque necesitas las cookies de inicio de sesión para mantener tu sesión iniciada. Para excluirte de Google Analytics en todos los sitios, usa el complemento de inhabilitación para navegadores de Google Analytics, que ofrece Google, o bloquea sus cookies.",
-          "tracking": "Nuestras páginas cargan mapas de Google y OpenFreeMap, y Google Analytics mide las visitas, así que esas empresas reciben tu dirección IP y datos de tu navegador según sus propias políticas de privacidad. No usamos redes publicitarias, y Wat2Do no cambia lo que recopila en respuesta a las señales Do Not Track o Global Privacy Control."
+          "tracking": "Nuestras páginas cargan mapas de Google y OpenFreeMap, y Google Analytics mide las visitas si aceptas las cookies opcionales, así que esas empresas reciben tu dirección IP y datos de tu navegador según sus propias políticas de privacidad. No usamos redes publicitarias, y Wat2Do no cambia lo que recopila en respuesta a las señales Do Not Track o Global Privacy Control.",
+          "choice": "Las cookies opcionales están desactivadas hasta que las aceptas. Wat2Do funciona igual si dices que no, y puedes cambiar de opinión cuando quieras."
         },
         "location": {
           "title": "Dónde la guardamos",

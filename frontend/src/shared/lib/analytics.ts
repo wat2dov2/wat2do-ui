@@ -12,10 +12,13 @@
  */
 
 import { ROUTES, ticketOrderPath, ticketPath } from "@/shared/constants/routes";
+import { writeSiteCookie } from "@/shared/services/siteCookie";
 
 declare global {
   interface Window {
     dataLayer?: unknown[];
+    /** Google's own off switch, one per measurement ID. */
+    [disabled: `ga-disable-${string}`]: boolean | undefined;
   }
 }
 
@@ -93,8 +96,18 @@ const gtag: (...command: unknown[]) => void = function () {
 
 /** Start Google Analytics with its own page views off, so `trackPageView` records each one. */
 export function startAnalytics(measurementId: string): void {
+  window[`ga-disable-${measurementId}`] = false;
   gtag("js", new Date());
   gtag("config", measurementId, { send_page_view: false });
+}
+
+/** Stop Google Analytics on this page and delete the cookies it set (`_ga` and `_ga_<stream>`). */
+export function stopAnalytics(measurementId: string): void {
+  window[`ga-disable-${measurementId}`] = true;
+  for (const cookie of document.cookie.split(";")) {
+    const name = cookie.split("=")[0].trim();
+    if (name === "_ga" || name.startsWith("_ga_")) writeSiteCookie(name, "", 0);
+  }
 }
 
 /**

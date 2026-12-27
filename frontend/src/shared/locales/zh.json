@@ -119,6 +119,14 @@
       "ctaWithoutPost": "查看活动"
     }
   },
+  "cookieChoice": {
+    "label": "Cookie 选择",
+    "message": "我们使用可选 Cookie 进行分析，以帮助改进 Wat2Do。",
+    "policy": "阅读我们的隐私政策",
+    "reject": "拒绝",
+    "accept": "接受",
+    "change": "更改 Cookie 选择"
+  },
   "modals": {
     "welcome": {
       "title": "欢迎来到 wat2do",

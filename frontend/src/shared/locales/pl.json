@@ -128,6 +128,14 @@
       "ctaWithoutPost": "Zobacz wydarzenie"
     }
   },
+  "cookieChoice": {
+    "label": "Wybór plików cookie",
+    "message": "Używamy opcjonalnych plików cookie do analityki, aby ulepszać Wat2Do.",
+    "policy": "Przeczytaj naszą politykę prywatności",
+    "reject": "Odrzuć",
+    "accept": "Akceptuj",
+    "change": "Zmień wybór plików cookie"
+  },
   "modals": {
     "welcome": {
       "title": "Witamy w wat2do",

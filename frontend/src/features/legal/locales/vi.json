@@ -165,7 +165,7 @@
         "collect": "Chúng tôi thu thập những gì bạn cung cấp (email, trường, khoa và sở thích của bạn), những gì bạn làm trên Wat2Do (sự kiện bạn đã lưu hoặc đánh dấu \"Sẽ đi\", vé, tổ chức bạn theo dõi) và một số chi tiết kỹ thuật, chẳng hạn một dạng đã xáo trộn của địa chỉ IP của bạn.",
         "noSale": "Chúng tôi không bán thông tin cá nhân của bạn, và không hiển thị quảng cáo.",
         "share": "Khi bạn đánh dấu \"Sẽ đi\" cho một sự kiện, những người xem sự kiện đó có thể thấy ảnh hồ sơ của bạn (nếu bạn đã thêm) trong danh sách những người sẽ đi, nhưng không bao giờ thấy tên bạn. Các tổ chức thấy tên và địa chỉ email của bạn khi bạn có vé tham dự sự kiện của họ. Các công ty như Amazon Web Services, Cloudflare và Google vận hành một số phần của Wat2Do cho chúng tôi, trong đó có công ty ở ngoài Canada.",
-        "analytics": "Chúng tôi dùng Google Analytics để đếm lượt truy cập, và loại bỏ mã cũng như địa chỉ email khỏi các địa chỉ trang mà Google Analytics nhận được.",
+        "analytics": "Nếu bạn chấp nhận cookie tùy chọn, chúng tôi dùng Google Analytics để đếm lượt truy cập. Chúng tôi xóa mã và địa chỉ email khỏi địa chỉ trang mà dịch vụ này nhận được.",
         "public": "Chúng tôi cũng sử dụng thông tin công khai: sự kiện của các tổ chức từ những bài đăng Instagram công khai, và email liên hệ mà các tổ chức công bố trên mạng.",
         "choices": "Bạn có thể tắt email của chúng tôi bất cứ lúc nào, thay đổi hồ sơ trong Cài đặt, và yêu cầu chúng tôi cho bạn xem, sửa hoặc xóa thông tin của bạn.",
         "contact": "Hãy gửi thắc mắc và yêu cầu đến <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "Cách bạn sử dụng trang web.",
-              "text": "Lượt nhấp, lượt xem và lượt chia sẻ sự kiện, được liên kết với tài khoản của bạn khi bạn đăng nhập, còn nếu không thì với một ID ngẫu nhiên chỉ tồn tại trong một thẻ trình duyệt. Chúng tôi cũng lưu các từ bạn tìm kiếm và bộ lọc bạn dùng, nhưng không liên kết chúng với bạn."
+              "text": "Lượt nhấp, lượt xem và lượt chia sẻ sự kiện, được liên kết với tài khoản của bạn khi bạn đăng nhập, còn nếu không thì với một ID ngẫu nhiên chỉ tồn tại trong một thẻ trình duyệt. Chúng tôi cũng lưu các từ bạn tìm kiếm và bộ lọc bạn dùng, nhưng không liên kết chúng với bạn. Nếu bạn chưa chấp nhận cookie tùy chọn, mã ngẫu nhiên chỉ tồn tại đến khi bạn tải lại hoặc rời khỏi trang."
             },
             "network": {
               "term": "Thiết bị và mạng.",
@@ -320,9 +320,10 @@
           "p3": "Chúng tôi cũng có thể chia sẻ thông tin cá nhân khi pháp luật yêu cầu, để bảo vệ sự an toàn, quyền hoặc tài sản của một người nào đó, hoặc trong khuôn khổ việc sáp nhập hay bán Wat2Do, khi đó chính sách này vẫn tiếp tục áp dụng cho thông tin đó."
         },
         "cookies": {
-          "title": "Cookie, công cụ phân tích và bộ nhớ trình duyệt",
-          "p1": "Chúng tôi sử dụng các cookie và bộ nhớ trình duyệt sau:",
-          "items": {
+          "title": "Cookie và bộ nhớ trình duyệt",
+          "p1": "Wat2Do không có quảng cáo và không có cookie quảng cáo. Đây là những gì chúng tôi lưu trong trình duyệt của bạn và lý do:",
+          "essentialHeading": "Cần thiết",
+          "essential": {
             "signIn": {
               "term": "Cookie đăng nhập:",
               "text": "giữ bạn ở trạng thái đăng nhập tối đa {{sessionDays}} và cho các trang biết bạn đã đăng nhập. Đăng nhập bằng Google thêm một cookie có thời hạn 10 phút."
@@ -331,21 +332,33 @@
               "term": "Cookie giao diện:",
               "text": "ghi nhớ chế độ sáng hoặc tối trong một năm."
             },
-            "poster": {
-              "term": "Cookie khách truy cập từ poster:",
-              "text": "một ID ngẫu nhiên, được lưu trong hai năm, giúp chúng tôi đếm số lượt quét poster không trùng lặp mà không cần biết bạn là ai."
+            "choices": {
+              "term": "Cookie lựa chọn:",
+              "text": "ghi nhớ trong một năm câu trả lời của bạn về cookie và việc bạn đã đóng cửa sổ đăng ký."
             },
             "storage": {
               "term": "Bộ nhớ trình duyệt:",
-              "text": "lưu ngôn ngữ của bạn, một bản sao hồ sơ của bạn để trang tải nhanh hơn, và thông tin cho một thẻ trình duyệt, chẳng hạn các bộ lọc của bạn."
+              "text": "lưu ngôn ngữ, bộ lọc và một bản sao hồ sơ của bạn, để các trang mở ra đúng như khi bạn rời đi."
             },
+            "poster": {
+              "term": "Cookie khách truy cập từ poster:",
+              "text": "một mã ngẫu nhiên, được lưu trong hai năm và chỉ tạo khi bạn quét một áp phích của chúng tôi. Mã này giúp chúng tôi đếm mỗi người một lần và trả tiền cho sinh viên đã dán áp phích mà không biết bạn là ai."
+            }
+          },
+          "optionalHeading": "Tùy chọn",
+          "optional": {
             "analytics": {
               "term": "Google Analytics:",
               "text": "đặt cookie riêng để đo lường số người truy cập và những trang họ sử dụng. Chúng tôi loại bỏ mã, liên kết và địa chỉ email khỏi các địa chỉ trang mà chúng tôi gửi cho Google Analytics."
+            },
+            "clicks": {
+              "term": "Lượt nhấp vào sự kiện:",
+              "text": "một mã ngẫu nhiên tồn tại đến khi bạn đóng thẻ, để chúng tôi đếm những sự kiện nào được mở."
             }
           },
           "p2": "Bạn có thể chặn hoặc xóa cookie trong phần cài đặt trình duyệt, tuy nhiên bạn cần cookie đăng nhập để duy trì trạng thái đăng nhập. Để từ chối Google Analytics trên mọi trang web, hãy dùng tiện ích trình duyệt từ chối Google Analytics do Google cung cấp, hoặc chặn cookie của Google Analytics.",
-          "tracking": "Các trang của chúng tôi tải bản đồ từ Google và OpenFreeMap, và Google Analytics đo lường lượt truy cập, vì vậy các công ty đó nhận được địa chỉ IP và thông tin trình duyệt của bạn theo chính sách quyền riêng tư của riêng họ. Chúng tôi không sử dụng mạng quảng cáo, và Wat2Do không thay đổi những gì mình thu thập khi nhận được tín hiệu Do Not Track hoặc Global Privacy Control."
+          "tracking": "Các trang của chúng tôi tải bản đồ từ Google và OpenFreeMap, và Google Analytics đo lường lượt truy cập nếu bạn chấp nhận cookie tùy chọn, vì vậy các công ty đó nhận được địa chỉ IP và thông tin trình duyệt của bạn theo chính sách quyền riêng tư của riêng họ. Chúng tôi không sử dụng mạng quảng cáo, và Wat2Do không thay đổi những gì mình thu thập khi nhận được tín hiệu Do Not Track hoặc Global Privacy Control.",
+          "choice": "Cookie tùy chọn luôn tắt cho đến khi bạn chấp nhận. Wat2Do vẫn hoạt động như vậy nếu bạn từ chối, và bạn có thể đổi ý bất cứ lúc nào."
         },
         "location": {
           "title": "Nơi chúng tôi lưu trữ thông tin",

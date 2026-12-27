@@ -165,7 +165,7 @@
         "collect": "We collect what you give us (your email, school, faculty and interests), what you do on Wat2Do (events you save or mark as Going, tickets, clubs you follow) and some technical details, such as a scrambled form of your IP address.",
         "noSale": "We don't sell your personal information, and we don't show ads.",
         "share": "When you mark an event as Going, people who view it can see your profile photo (if you've added one) among the people going, but never your name. Clubs see your name and email address when you hold a ticket to their event. Companies such as Amazon Web Services, Cloudflare and Google run parts of Wat2Do for us, some of them outside Canada.",
-        "analytics": "We use Google Analytics to count visits, and we strip codes and email addresses from the page addresses it receives.",
+        "analytics": "If you accept optional cookies, we use Google Analytics to count visits. We strip codes and email addresses from the page addresses it receives.",
         "public": "We also use public information: club events from public Instagram posts, and the contact emails clubs publish online.",
         "choices": "You can turn off our emails at any time, change your profile in Settings, and ask us to show you, correct or delete your information.",
         "contact": "Send questions and requests to <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "How you use the site.",
-              "text": "Clicks, event views and shares, linked to your account when you're signed in and otherwise to a random ID that lasts for one browser tab. We also keep the words you search for and the filters you use, without linking them to you."
+              "text": "Clicks, event views and shares, linked to your account when you're signed in and otherwise to a random ID that lasts for one browser tab. We also keep the words you search for and the filters you use, without linking them to you. If you haven't accepted optional cookies, the random ID lasts only until you reload or leave the page."
             },
             "network": {
               "term": "Device and network.",
@@ -320,9 +320,10 @@
           "p3": "We may also share personal information when the law requires it, to protect someone's safety, rights or property, or as part of a merger or sale of Wat2Do, in which case this policy keeps applying to it."
         },
         "cookies": {
-          "title": "Cookies, analytics and browser storage",
-          "p1": "We use these cookies and browser storage:",
-          "items": {
+          "title": "Cookies and browser storage",
+          "p1": "Wat2Do has no ads and no ad cookies. This is what we keep in your browser, and why:",
+          "essentialHeading": "Essential",
+          "essential": {
             "signIn": {
               "term": "Sign-in cookies:",
               "text": "keep you signed in for up to {{sessionDays}} and let pages know you're signed in. Google sign-in adds one that lasts 10 minutes."
@@ -331,21 +332,33 @@
               "term": "Theme cookie:",
               "text": "remembers light or dark mode for a year."
             },
-            "poster": {
-              "term": "Poster visitor cookie:",
-              "text": "a random ID, kept for two years, that lets us count unique poster scans without knowing who you are."
+            "choices": {
+              "term": "Choice cookies:",
+              "text": "remember your answer about cookies, and that you closed the sign-up window, for a year."
             },
             "storage": {
               "term": "Browser storage:",
-              "text": "keeps your language, a copy of your profile so pages load faster, and details for one browser tab, such as your filters."
+              "text": "keeps your language, your filters and a copy of your profile, so pages open the way you left them."
             },
+            "poster": {
+              "term": "Poster visitor cookie:",
+              "text": "a random ID, kept for two years, set only if you scan one of our posters. It lets us count each person once and pay the student who put the poster up, without knowing who you are."
+            }
+          },
+          "optionalHeading": "Optional",
+          "optional": {
             "analytics": {
               "term": "Google Analytics:",
               "text": "sets its own cookies to measure how many people visit and which pages they use. We remove codes, links and email addresses from the page addresses we send it."
+            },
+            "clicks": {
+              "term": "Event clicks:",
+              "text": "a random ID that lasts until you close the tab, so we can count which events people open."
             }
           },
           "p2": "You can block or delete cookies in your browser settings, though you need the sign-in cookies to stay signed in. To opt out of Google Analytics on every site, use Google's opt-out browser add-on or block its cookies.",
-          "tracking": "Our pages load maps from Google and OpenFreeMap, and Google Analytics measures visits, so those companies receive your IP address and browser details under their own privacy policies. We don't use advertising networks, and Wat2Do doesn't change what it collects in response to Do Not Track or Global Privacy Control signals."
+          "tracking": "Our pages load maps from Google and OpenFreeMap, and Google Analytics measures visits if you accept optional cookies, so those companies receive your IP address and browser details under their own privacy policies. We don't use advertising networks, and Wat2Do doesn't change what it collects in response to Do Not Track or Global Privacy Control signals.",
+          "choice": "Optional cookies are off until you accept them. Wat2Do works the same if you say no, and you can change your mind any time."
         },
         "location": {
           "title": "Where we store it",

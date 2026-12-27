@@ -13,21 +13,12 @@ import { API_BASE_URL } from "@/shared/config/api";
 import { controlBox } from "@/shared/config/controlBox";
 import type { components } from "@/shared/generated/api-types";
 import discoveryQueriesControl from "../../../../backend/controlbox/discovery_queries.json";
-import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
+import { getSessionId } from "@/shared/services/sessionId";
 
 type QueuedInteraction = components["schemas"]["InteractionCreate"];
 
 /** High-signal types flush immediately so SPA navigations don't drop them. */
 const IMMEDIATE_FLUSH_TYPES = new Set(["click", "going", "ungoing", "share", "detail_view"]);
-
-function getSessionId(): string {
-  let sid = sessionStorage.getItem(STORAGE_KEYS.SESSION_ID);
-  if (!sid) {
-    sid = crypto.randomUUID();
-    sessionStorage.setItem(STORAGE_KEYS.SESSION_ID, sid);
-  }
-  return sid;
-}
 
 function isExpectedFlushAbort(err: unknown): boolean {
   if (err instanceof DOMException && err.name === "AbortError") {

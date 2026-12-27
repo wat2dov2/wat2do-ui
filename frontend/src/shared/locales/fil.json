@@ -122,6 +122,14 @@
       "ctaWithoutPost": "Tingnan ang kaganapan"
     }
   },
+  "cookieChoice": {
+    "label": "Pagpili sa cookie",
+    "message": "Gumagamit kami ng mga opsyonal na cookie para sa analytics, para mapaganda ang Wat2Do.",
+    "policy": "Basahin ang aming patakaran sa privacy",
+    "reject": "Tanggihan",
+    "accept": "Tanggapin",
+    "change": "Baguhin ang pinili sa cookie"
+  },
   "modals": {
     "welcome": {
       "title": "Maligayang pagdating sa wat2do",
