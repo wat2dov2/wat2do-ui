@@ -111,6 +111,9 @@
       "message": "परीक्षाओं के लिए शुभकामनाएँ! 🍀",
       "cta": "तनाव कम करने वाले इवेंट देखें"
     },
+    "holidays": {
+      "message": "छुट्टियों की शुभकामनाएँ! ⛄"
+    },
     "localUniversity": "आपके विश्वविद्यालय",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}, {{venue}}। कोड {{code}} से {{discount}} की छूट।",

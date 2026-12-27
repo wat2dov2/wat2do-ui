@@ -108,6 +108,9 @@
       "message": "考试加油！🍀",
       "cta": "查看考试减压活动"
     },
+    "holidays": {
+      "message": "节日快乐！⛄"
+    },
     "localUniversity": "你的大学",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快闪店：{{when}}，地点：{{venue}}。使用优惠码 {{code}} 立省 {{discount}}。",
