@@ -165,7 +165,7 @@
         "collect": "Raccogliamo ciò che ci dai (la tua email, la tua università, la tua facoltà e i tuoi interessi), ciò che fai su Wat2Do (eventi che salvi o segni con Ci vado, biglietti, organizzazioni che segui) e alcuni dati tecnici, come una forma offuscata del tuo indirizzo IP.",
         "noSale": "Non vendiamo i tuoi dati personali e non mostriamo pubblicità.",
         "share": "Quando segni un evento con Ci vado, chi lo visualizza può vedere la tua foto profilo (se ne hai aggiunta una) tra le persone che ci vanno, ma mai il tuo nome. Le organizzazioni vedono il tuo nome e il tuo indirizzo email quando hai un biglietto per il loro evento. Aziende come Amazon Web Services, Cloudflare e Google gestiscono parti di Wat2Do per noi, alcune al di fuori del Canada.",
-        "analytics": "Usiamo Google Analytics per contare le visite, e togliamo codici e indirizzi email dagli indirizzi delle pagine che riceve.",
+        "analytics": "Se accetti i cookie facoltativi, usiamo Google Analytics per contare le visite. Rimuoviamo codici e indirizzi email dagli indirizzi delle pagine che riceve.",
         "public": "Usiamo anche informazioni pubbliche: gli eventi delle organizzazioni presi da post pubblici di Instagram, e le email di contatto che le organizzazioni pubblicano online.",
         "choices": "Puoi disattivare le nostre email in qualsiasi momento, modificare il tuo profilo in Impostazioni, e chiederci di mostrarti, correggere o cancellare i tuoi dati.",
         "contact": "Invia domande e richieste a <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "Come usi il sito.",
-              "text": "Clic, visualizzazioni e condivisioni di eventi, collegati al tuo account quando hai effettuato l'accesso e, altrimenti, a un ID casuale che dura quanto una scheda del browser. Conserviamo anche le parole che cerchi e i filtri che usi, senza collegarli a te."
+              "text": "Clic, visualizzazioni e condivisioni di eventi, collegati al tuo account quando hai effettuato l'accesso e, altrimenti, a un ID casuale che dura quanto una scheda del browser. Conserviamo anche le parole che cerchi e i filtri che usi, senza collegarli a te. Se non hai accettato i cookie facoltativi, l'ID casuale dura solo finché non ricarichi o lasci la pagina."
             },
             "network": {
               "term": "Dispositivo e rete.",
@@ -320,9 +320,10 @@
           "p3": "Possiamo anche condividere dati personali quando la legge lo richiede, per proteggere la sicurezza, i diritti o i beni di qualcuno, o nell'ambito di una fusione o di una vendita di Wat2Do, nel qual caso questa informativa continua ad applicarsi a quei dati."
         },
         "cookies": {
-          "title": "Cookie, statistiche e archiviazione del browser",
-          "p1": "Usiamo questi cookie e questa archiviazione del browser:",
-          "items": {
+          "title": "Cookie e memoria del browser",
+          "p1": "Wat2Do non ha pubblicità né cookie pubblicitari. Ecco cosa conserviamo nel tuo browser, e perché:",
+          "essentialHeading": "Essenziali",
+          "essential": {
             "signIn": {
               "term": "Cookie di accesso:",
               "text": "mantengono il tuo accesso fino a {{sessionDays}} e fanno sapere alle pagine che hai effettuato l'accesso. L'accesso con Google ne aggiunge uno che dura 10 minuti."
@@ -331,21 +332,33 @@
               "term": "Cookie del tema:",
               "text": "ricorda la modalità chiara o scura per un anno."
             },
-            "poster": {
-              "term": "Cookie visitatore dei poster:",
-              "text": "un ID casuale, conservato per due anni, che ci permette di contare le scansioni uniche dei poster senza sapere chi sei."
+            "choices": {
+              "term": "Cookie delle scelte:",
+              "text": "ricordano per un anno la tua risposta sui cookie e che hai chiuso la finestra di iscrizione."
             },
             "storage": {
               "term": "Archiviazione del browser:",
-              "text": "conserva la tua lingua, una copia del tuo profilo per far caricare più velocemente le pagine, e dati relativi a una scheda del browser, come i tuoi filtri."
+              "text": "conserva la tua lingua, i tuoi filtri e una copia del tuo profilo, così le pagine si aprono come le hai lasciate."
             },
+            "poster": {
+              "term": "Cookie visitatore dei poster:",
+              "text": "un ID casuale, conservato per due anni e creato solo se scansioni uno dei nostri poster. Ci permette di contare ogni persona una sola volta e di pagare chi ha appeso il poster, senza sapere chi sei."
+            }
+          },
+          "optionalHeading": "Facoltativi",
+          "optional": {
             "analytics": {
               "term": "Google Analytics:",
               "text": "imposta i propri cookie per misurare quante persone visitano il sito e quali pagine usano. Togliamo codici, link e indirizzi email dagli indirizzi delle pagine che gli inviamo."
+            },
+            "clicks": {
+              "term": "Clic sugli eventi:",
+              "text": "un ID casuale che dura finché non chiudi la scheda, per contare quali eventi vengono aperti."
             }
           },
           "p2": "Puoi bloccare o eliminare i cookie dalle impostazioni del browser, ma i cookie di accesso ti servono per mantenere l'accesso. Per disattivare Google Analytics su tutti i siti, usa il componente aggiuntivo del browser per la disattivazione di Google Analytics, offerto da Google, o blocca i suoi cookie.",
-          "tracking": "Le nostre pagine caricano mappe di Google e OpenFreeMap, e Google Analytics misura le visite, quindi queste aziende ricevono il tuo indirizzo IP e i dati del tuo browser secondo le proprie informative sulla privacy. Non usiamo reti pubblicitarie, e Wat2Do non cambia ciò che raccoglie in risposta ai segnali Do Not Track o Global Privacy Control."
+          "tracking": "Le nostre pagine caricano mappe di Google e OpenFreeMap, e Google Analytics misura le visite se accetti i cookie facoltativi, quindi queste aziende ricevono il tuo indirizzo IP e i dati del tuo browser secondo le proprie informative sulla privacy. Non usiamo reti pubblicitarie, e Wat2Do non cambia ciò che raccoglie in risposta ai segnali Do Not Track o Global Privacy Control.",
+          "choice": "I cookie facoltativi sono disattivati finché non li accetti. Wat2Do funziona allo stesso modo se dici di no, e puoi cambiare idea in qualsiasi momento."
         },
         "location": {
           "title": "Dove li conserviamo",

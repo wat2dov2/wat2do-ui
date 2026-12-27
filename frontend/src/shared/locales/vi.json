@@ -119,6 +119,14 @@
       "ctaWithoutPost": "Xem sự kiện"
     }
   },
+  "cookieChoice": {
+    "label": "Lựa chọn cookie",
+    "message": "Chúng tôi dùng cookie tùy chọn để phân tích, giúp cải thiện Wat2Do.",
+    "policy": "Đọc chính sách quyền riêng tư",
+    "reject": "Từ chối",
+    "accept": "Chấp nhận",
+    "change": "Thay đổi lựa chọn cookie"
+  },
   "modals": {
     "welcome": {
       "title": "Chào mừng đến với wat2do",

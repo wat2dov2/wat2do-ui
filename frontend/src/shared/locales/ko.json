@@ -119,6 +119,14 @@
       "ctaWithoutPost": "이벤트 보기"
     }
   },
+  "cookieChoice": {
+    "label": "쿠키 선택",
+    "message": "Wat2Do를 개선하기 위해 분석용 선택 쿠키를 사용합니다.",
+    "policy": "개인정보 처리방침 읽기",
+    "reject": "거부",
+    "accept": "동의",
+    "change": "쿠키 선택 변경"
+  },
   "modals": {
     "welcome": {
       "title": "환영합니다, wat2do",

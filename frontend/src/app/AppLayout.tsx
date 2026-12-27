@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { CookieChoiceBox } from "@/app/CookieChoiceBox";
 import { SiteFooter } from "@/app/SiteFooter";
 import { TopNav } from "@/app/TopNav";
 import { useScrollTopOnNavigate } from "@/app/hooks/useScrollTopOnNavigate";
@@ -39,10 +40,12 @@ export function AppLayout({ children }: AppLayoutProps) {
           button's size. As a plain block it took the line height and font
           metrics it inherits, and the corner moved as they settled.
           A panel that holds the bottom-right corner while it shows (the 3D
-          map's place card and sheet) marks itself data-hides-back-to-top. */}
+          map's place card and sheet, the cookie box on a phone) marks itself
+          data-hides-back-to-top. */}
       <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden">
         <BackToTopButton hidden={backToTopHidden} />
       </div>
+      <CookieChoiceBox />
     </div>
   );
 }

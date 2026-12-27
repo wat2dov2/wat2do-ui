@@ -14,8 +14,9 @@
  *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out)
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
- * never opens again by itself, on any school's subdomain), and whether this
- * browser tries the ten fast-app changes out (Tony, 2026-12-24).
+ * never opens again by itself, on any school's subdomain), whether this browser
+ * accepts optional cookies (Tony, 2026-12-27), and whether it tries the ten
+ * fast-app changes out (Tony, 2026-12-24).
  */
 
 export const STORAGE_KEYS = {
@@ -29,6 +30,8 @@ export const STORAGE_KEYS = {
 
   // "1" once this browser dismissed the sign-up popup (a site-wide cookie).
   SIGNUP_PROMPT_DISMISSED: "wat2do_signup_dismissed",
+  // "accepted" or "rejected": this browser's answer about optional cookies (cookieChoice.store).
+  COOKIE_CHOICE: "wat2do_cookie_choice",
   // "1" while this browser tries the ten fast-app changes out (quickUi.store).
   QUICK_UI: "wat2do_quick_ui",
   // What a signed-out visitor asked for (Save, Notify me...), until they sign in.
@@ -38,7 +41,7 @@ export const STORAGE_KEYS = {
   CLUB_FILTERS: "wat2do:club-filters",
   POSITION_FILTERS: "wat2do:position-filters",
 
-  // Session (sessionStorage, not localStorage)
+  // Session (sessionStorage, not localStorage); the ID is stored only once optional cookies are accepted.
   SESSION_ID: "wat2do_session_id",
   POSTER_SCAN_CONFIRMATION: "wat2do:poster-scan-confirmation",
 } as const;

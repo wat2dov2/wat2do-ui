@@ -165,7 +165,7 @@
         "collect": "Nous recueillons ce que vous nous donnez (votre adresse e-mail, votre établissement, votre faculté et vos centres d'intérêt), ce que vous faites sur Wat2Do (les événements que vous enregistrez ou marquez J'y vais, vos billets, les organisations que vous suivez) et certains détails techniques, comme une forme brouillée de votre adresse IP.",
         "noSale": "Nous ne vendons pas vos renseignements personnels, et nous n'affichons pas de publicité.",
         "share": "Lorsque vous marquez un événement J'y vais, les personnes qui le consultent peuvent voir votre photo de profil (si vous en avez ajouté une) parmi les personnes qui y vont, mais jamais votre nom. Les organisations voient votre nom et votre adresse e-mail lorsque vous avez un billet pour leur événement. Des entreprises comme Amazon Web Services, Cloudflare et Google exploitent certaines parties de Wat2Do pour nous, certaines d'entre elles à l'extérieur du Canada.",
-        "analytics": "Nous utilisons Google Analytics pour compter les visites, et nous retirons les codes et les adresses e-mail des adresses de pages qu'il reçoit.",
+        "analytics": "Si vous acceptez les cookies facultatifs, nous utilisons Google Analytics pour compter les visites. Nous retirons les codes et les adresses courriel des adresses de page qu'il reçoit.",
         "public": "Nous utilisons aussi des renseignements publics : les événements des organisations tirés de publications Instagram publiques, et les adresses e-mail de contact que les organisations publient en ligne.",
         "choices": "Vous pouvez désactiver nos e-mails à tout moment, modifier votre profil dans Paramètres, et nous demander de vous montrer, de corriger ou de supprimer vos renseignements.",
         "contact": "Envoyez vos questions et vos demandes à <email>{{email}}</email>."
@@ -214,7 +214,7 @@
           "automatic": {
             "usage": {
               "term": "Votre utilisation du site.",
-              "text": "Les clics, les consultations et les partages d'événements, associés à votre compte lorsque votre session est ouverte, et sinon à un identifiant aléatoire qui dure le temps d'un onglet de navigateur. Nous conservons aussi les mots que vous recherchez et les filtres que vous utilisez, sans les relier à vous."
+              "text": "Les clics, les consultations et les partages d'événements, associés à votre compte lorsque votre session est ouverte, et sinon à un identifiant aléatoire qui dure le temps d'un onglet de navigateur. Nous conservons aussi les mots que vous recherchez et les filtres que vous utilisez, sans les relier à vous. Si vous n'avez pas accepté les cookies facultatifs, l'identifiant aléatoire ne dure que jusqu'à ce que vous rechargiez ou quittiez la page."
             },
             "network": {
               "term": "Appareil et réseau.",
@@ -320,9 +320,10 @@
           "p3": "Nous pouvons aussi communiquer des renseignements personnels lorsque la loi l'exige, pour protéger la sécurité, les droits ou les biens d'une personne, ou dans le cadre d'une fusion ou d'une vente de Wat2Do, auquel cas cette politique continue de s'appliquer à ces renseignements."
         },
         "cookies": {
-          "title": "Cookies, mesure d'audience et stockage du navigateur",
-          "p1": "Nous utilisons ces cookies et ce stockage du navigateur :",
-          "items": {
+          "title": "Cookies et stockage du navigateur",
+          "p1": "Wat2Do n'a ni publicités ni cookies publicitaires. Voici ce que nous conservons dans votre navigateur, et pourquoi :",
+          "essentialHeading": "Essentiels",
+          "essential": {
             "signIn": {
               "term": "Cookies de connexion :",
               "text": "gardent votre session ouverte jusqu'à {{sessionDays}} et indiquent aux pages que votre session est ouverte. La connexion Google en ajoute un qui dure 10 minutes."
@@ -331,21 +332,33 @@
               "term": "Cookie de thème :",
               "text": "mémorise le mode clair ou sombre pendant un an."
             },
-            "poster": {
-              "term": "Cookie de visiteur d'affiche :",
-              "text": "un identifiant aléatoire, conservé deux ans, qui nous permet de compter les scans uniques d'affiches sans savoir qui vous êtes."
+            "choices": {
+              "term": "Cookies de choix :",
+              "text": "retiennent pendant un an votre réponse au sujet des cookies et le fait que vous avez fermé la fenêtre d'inscription."
             },
             "storage": {
               "term": "Stockage du navigateur :",
-              "text": "conserve votre langue, une copie de votre profil pour que les pages se chargent plus vite, et des détails propres à un onglet de navigateur, comme vos filtres."
+              "text": "conserve votre langue, vos filtres et une copie de votre profil, pour que les pages s'ouvrent comme vous les avez laissées."
             },
+            "poster": {
+              "term": "Cookie de visiteur d'affiche :",
+              "text": "un identifiant aléatoire, conservé deux ans, créé seulement si vous scannez une de nos affiches. Il nous permet de compter chaque personne une seule fois et de payer l'étudiant ou l'étudiante qui a posé l'affiche, sans savoir qui vous êtes."
+            }
+          },
+          "optionalHeading": "Facultatifs",
+          "optional": {
             "analytics": {
               "term": "Google Analytics :",
               "text": "dépose ses propres cookies pour mesurer combien de personnes visitent le site et quelles pages elles utilisent. Nous retirons les codes, les liens et les adresses e-mail des adresses de pages que nous lui envoyons."
+            },
+            "clicks": {
+              "term": "Clics sur les événements :",
+              "text": "un identifiant aléatoire qui dure jusqu'à la fermeture de l'onglet, pour compter quels événements les gens ouvrent."
             }
           },
           "p2": "Vous pouvez bloquer ou supprimer les cookies dans les paramètres de votre navigateur, mais les cookies de connexion sont nécessaires pour garder votre session ouverte. Pour refuser Google Analytics sur tous les sites, utilisez le module complémentaire de navigateur pour la désactivation de Google Analytics, proposé par Google, ou bloquez ses cookies.",
-          "tracking": "Nos pages chargent des cartes de Google et d'OpenFreeMap, et Google Analytics mesure les visites : ces entreprises reçoivent donc votre adresse IP et des détails sur votre navigateur, selon leurs propres politiques de confidentialité. Nous n'utilisons pas de réseaux publicitaires, et Wat2Do ne modifie pas ce qu'il recueille en réponse aux signaux Do Not Track ou Global Privacy Control."
+          "tracking": "Nos pages chargent des cartes de Google et d'OpenFreeMap, et Google Analytics mesure les visites si vous acceptez les cookies facultatifs : ces entreprises reçoivent donc votre adresse IP et des détails sur votre navigateur, selon leurs propres politiques de confidentialité. Nous n'utilisons pas de réseaux publicitaires, et Wat2Do ne modifie pas ce qu'il recueille en réponse aux signaux Do Not Track ou Global Privacy Control.",
+          "choice": "Les cookies facultatifs restent désactivés tant que vous ne les acceptez pas. Wat2Do fonctionne de la même façon si vous refusez, et vous pouvez changer d'avis à tout moment."
         },
         "location": {
           "title": "Où nous les stockons",
