@@ -116,6 +116,12 @@ const imageRendererFiles = [
   "./public/fonts/slides/*.ttf",
   "./node_modules/@resvg/resvg-wasm/index_bg.wasm",
 ];
+/** What an event's shared pictures read from disk: the faces Pango draws them in, the list that names them, and the mark. */
+const eventPictureFiles = [
+  "./public/fonts/slides/*.ttf",
+  "./public/fonts/slides/fonts.conf",
+  "./public/images/brand/wat2do-primary-white.svg",
+];
 
 const nextConfig: NextConfig = {
   experimental: { testProxy: process.env.PLAYWRIGHT_TEST === "1" },
@@ -147,8 +153,8 @@ const nextConfig: NextConfig = {
   // and the standalone image would ship without them.
   outputFileTracingIncludes: {
     "/api/render-instagram-slide": imageRendererFiles,
-    "/events/\\[id\\]/share.jpg": imageRendererFiles,
-    "/events/\\[id\\]/story.jpg": imageRendererFiles,
+    "/events/\\[id\\]/share.jpg": eventPictureFiles,
+    "/events/\\[id\\]/story.jpg": eventPictureFiles,
     "/og-image.png": ["./public/fonts/slides/*.ttf"],
   },
   reactStrictMode: true,

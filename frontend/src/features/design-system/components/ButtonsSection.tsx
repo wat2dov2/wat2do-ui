@@ -6,6 +6,7 @@ import { ShowcaseBlock } from "./ShowcaseBlock";
 
 const BUTTON_VARIANTS = [
   { label: "Primary", variant: "primary" as const },
+  { label: "Secondary", variant: "secondary" as const },
   { label: "Outline", variant: "outline" as const },
   { label: "Ghost", variant: "ghost" as const },
   { label: "Warning", variant: "warning" as const },
@@ -16,6 +17,8 @@ const BUTTON_SIZES = [
   { label: "Small", size: "sm" as const },
   { label: "Default", size: "default" as const },
   { label: "Large", size: "lg" as const },
+  { label: "Call to action", size: "cta" as const },
+  { label: "Call to action, large", size: "cta-lg" as const },
 ];
 
 /** A toggle as the app's Follow button behaves: text only, the selected fill marks it on. */
@@ -68,6 +71,9 @@ export function ButtonsSection() {
               <Plus />
             </Button>
             <Button size="icon-lg" variant="ghost" aria-label="Add item">
+              <Plus />
+            </Button>
+            <Button size="icon-round" variant="secondary" aria-label="Add item">
               <Plus />
             </Button>
           </Stack>

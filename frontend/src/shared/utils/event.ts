@@ -187,6 +187,11 @@ export function getEventStreetAddress(location: string): string | null {
     .find(part => streetAddress.test(part)) ?? null;
 }
 
+/** True when a location only says that the venue is still to come. */
+export function isUnannouncedLocation(location: string): boolean {
+  return /\b(?:tba|tbd)\b|to be (?:announced|determined|confirmed)|after registration/i.test(location);
+}
+
 /** True when a location string refers to an online / virtual venue. */
 export function isVirtualLocation(location: string): boolean {
   const normalized = location.trim().toLowerCase();

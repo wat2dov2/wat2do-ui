@@ -11,7 +11,8 @@ import { BRAND_SHARE_IMAGE } from "@/shared/lib/seo";
 const { eventImageCurrentMaxAgeSeconds, eventImageStaleMaxAgeSeconds } = controlBox.socialPreviews;
 
 /**
- * One of event `id`'s pictures, for its page's `share.jpg` and `story.jpg`.
+ * One of event `id`'s pictures, for its page's `share.jpg` and `story.jpg`, whose
+ * `look` says which story.
  *
  * Its URL names the version of the event it shows, so a copy never goes stale
  * and may be kept for good: one crawler waits for the drawing and the next get
@@ -40,7 +41,7 @@ export async function serveEventPicture(request: Request, id: string, picture: E
       },
     });
   } catch (error) {
-    console.error(`Event ${id}'s ${picture} could not be drawn:`, error);
+    console.error(`Event ${id}'s ${picture} picture could not be drawn:`, error);
     return new Response(null, { status: 302, headers: { Location: BRAND_SHARE_IMAGE.url, "Cache-Control": "no-store" } });
   }
 }

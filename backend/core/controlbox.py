@@ -524,13 +524,12 @@ class SocialPreviewsControl(_ControlModel):
     """How a page previews in search results and shared links: the school share
     image the frontend renders at `/og-image.png`, the longest title and
     description a school page's copy may use before it falls back to a shorter
-    form, an event's own link preview and story picture
-    (`frontend/src/features/events/lib/eventShareImage.server.tsx`: the story's
-    size and how much of its top and bottom Instagram covers, the most a link
-    preview may weigh, since WhatsApp drops heavy ones, how long it waits for a
-    poster, logo or font, and how long the CDN keeps a picture whose URL names
-    the event as it is now, or one drawn for an old URL or without something it
-    could not read), the shortest description that still says what its page holds (an
+    form, an event's own link preview and story pictures
+    (`frontend/src/features/events/lib/eventShareImage.server.ts`: the story's
+    size, the most a story and a link preview may weigh, since WhatsApp drops
+    heavy ones, how long they wait for a poster or font, and how long the CDN
+    keeps a picture whose URL names the event as it is now, or one drawn for an
+    old URL or without something it could not read), the shortest description that still says what its page holds (an
     event's own words shorter than that are followed by what the page holds;
     `frontend/src/shared/lib/seo.ts`), and an event page's Event
     structured data (`frontend/src/features/events/lib/eventSeo.ts`): how many
@@ -543,8 +542,7 @@ class SocialPreviewsControl(_ControlModel):
     cache_max_age_seconds: int = Field(ge=60, le=604_800)
     event_story_width: int = Field(ge=720, le=2160)
     event_story_height: int = Field(ge=1280, le=3840)
-    event_story_clear_top: int = Field(ge=0, le=600)
-    event_story_clear_bottom: int = Field(ge=0, le=600)
+    event_story_max_bytes: int = Field(ge=100_000, le=600_000)
     event_image_max_bytes: int = Field(ge=100_000, le=600_000)
     event_image_source_timeout_ms: int = Field(ge=500, le=10_000)
     event_image_current_max_age_seconds: int = Field(ge=86_400, le=31_536_000)

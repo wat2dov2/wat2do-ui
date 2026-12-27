@@ -202,9 +202,8 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.social_previews.cache_max_age_seconds == 86400
     assert controlbox.social_previews.event_story_width == 1080
     assert controlbox.social_previews.event_story_height == 1920
-    assert controlbox.social_previews.event_story_clear_top == 250
-    assert controlbox.social_previews.event_story_clear_bottom == 340
-    assert controlbox.social_previews.event_image_max_bytes == 280_000
+    assert controlbox.social_previews.event_story_max_bytes == 580_000
+    assert controlbox.social_previews.event_image_max_bytes == 300_000
     assert controlbox.social_previews.event_image_source_timeout_ms == 3000
     assert controlbox.social_previews.event_image_current_max_age_seconds == 31_536_000
     assert controlbox.social_previews.event_image_stale_max_age_seconds == 300
@@ -356,6 +355,8 @@ def test_presort_batches_must_settle_within_their_fetch_claims(tmp_path: Path) -
         ("height", 1261),
         ("cache_max_age_seconds", 59),
         ("cache_max_age_seconds", 604_801),
+        ("event_story_max_bytes", 600_001),
+        ("event_image_max_bytes", 600_001),
         ("title_max_characters", 29),
         ("description_min_characters", 19),
         ("description_min_characters", 161),
