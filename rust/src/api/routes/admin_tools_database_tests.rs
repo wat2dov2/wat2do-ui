@@ -300,7 +300,7 @@ async fn admins_review_competitor_pain_points_and_read_reports() {
     let report: Uuid = sqlx::query_scalar(
         "INSERT INTO public.competitor_pain_point_reports \
              (report_date, model, complaint_count, summary, suggestions) \
-         VALUES (DATE '3000-01-01' + $1::int, 'claude-opus-5-5', 12, 'Fees', $2) RETURNING id",
+         VALUES (DATE '3000-01-01' + $1::int, 'claude-opus-5-6', 12, 'Fees', $2) RETURNING id",
     )
     .bind(i32::try_from(days).unwrap())
     .bind(

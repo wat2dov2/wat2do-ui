@@ -88,7 +88,7 @@ def test_report_reads_complaints_and_code_and_drops_invented_links(monkeypatch):
         lambda _limit: [
             DailyReport(
                 report_date=date(2026, 10, 20),
-                model="claude-opus-5-5",
+                model="claude-opus-5-6",
                 complaint_count=4,
                 summary="Fees.",
                 suggestions=[suggestion(complaint_urls=[PAST])],

@@ -10,7 +10,7 @@
   "scoring_batch_size": 1000,
   "page_fetch_timeout_seconds": 15,
   "launch_agent_timeout_seconds": 30,
-  "pitch_model": "claude-sonnet-5-5",
+  "pitch_model": "claude-sonnet-5-6",
   "pitch_timeout_seconds": 300,
   "pitch_schools": [
     "uwaterloo"
