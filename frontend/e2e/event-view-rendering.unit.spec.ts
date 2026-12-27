@@ -455,14 +455,20 @@ test("map clusters fan real event posters with attendance borders and club avata
   const children = ({ children }: { children?: React.ReactNode }) => createElement("div", null, children);
   const require = createRequire(import.meta.url);
   const going = { useGoingEvents: () => ({ data: [{ event_id: 2, occurrence_ids: ["future"] }] }) };
+  let missing = 0;
   const { EventsMap } = loadComponent("features/events/components/EventsMap", {
     "@/features/events/components/EventMapSelection": loadComponent("features/events/components/EventMapSelection", { "@/features/events/hooks/useGoingEvents": going }),
     react: { ...require("react"), useState: (initial: unknown) => [Array.isArray(initial) ? posters.map(item => item.id) : initial, () => {}] },
     "react-map-gl/maplibre": { __esModule: true, default: children, Source: children, Layer: () => null, Marker: children, NavigationControl: () => null },
-    "@/features/events/hooks/useEventMap": { useEventMap: () => ({ center: [1, 2], venues: [{ coordinates: [1, 2], events: posters }] }) },
+    "@/features/events/hooks/useEventMap": { useEventMap: () => ({ center: [1, 2], venues: [{ coordinates: [1, 2], events: posters }], missing }) },
     "@/features/events/hooks/useEventMapMarkers": { useEventMapMarkers: () => ({ markers: [{ id: "cluster:1", coordinates: [1, 2], events: posters }], refreshMarkers() {} }) },
   }) as typeof import("../src/features/events/components/EventsMap");
-  const html = renderToStaticMarkup(createElement(EventsMap, { events: posters, school: "uwaterloo", onEventClick() {} }));
+  const render = () => renderToStaticMarkup(createElement(EventsMap, { events: posters, school: "uwaterloo", onEventClick() {} }));
+  const html = render();
+  // Events without a place are counted under the map, and the line is there only for them.
+  expect(html).not.toContain("events.views.notOnMap");
+  missing = 2;
+  expect(render()).toMatch(/<\/aside><\/div><p [^>]*>events\.views\.notOnMap<\/p><\/div>$/);
   expect(html).toContain('data-view="map"');
   expect(html).toContain('class="event-map-poster-stack" data-count="3"');
   expect(html.match(/class="event-map-poster" data-status="new"/g)).toHaveLength(2);
