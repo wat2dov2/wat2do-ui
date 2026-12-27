@@ -29,9 +29,8 @@
     "otpLabel": "验证码",
     "otpDescription": "我们向 {{email}} 发送了 6 位数的登录验证码。在下方输入以登录。",
     "codeWait": {
-      "expect": "通常需要一两分钟",
+      "expect": "应该用不了 15 秒",
       "nextIn": "{{time}} 后可获取新验证码",
-      "spam": "没收到？看看垃圾邮件文件夹。",
       "sending": "正在发送",
       "sent": "新验证码已发送"
     },

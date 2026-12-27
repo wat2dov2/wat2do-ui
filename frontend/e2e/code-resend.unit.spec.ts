@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   codeRefused,
   codeSent,
+  drainWaitBar,
   formatWait,
   RESEND_WAIT_MS,
   waitLeft,
@@ -49,6 +50,80 @@ test("a refusal waits as long as the API asks", () => {
   const sends = codeRefused(codeSent([], START), START + 40_000, 725);
   expect(sends.sentAtMs).toEqual([START]);
   expect(waitLeft(sends.wait, START + 40_000)).toEqual({ seconds: 725, share: 1 });
+});
+
+test.describe("the wait's bar", () => {
+  const realNow = Date.now;
+  let nowMs = START;
+  let returnToTab = () => {};
+
+  test.beforeEach(() => {
+    nowMs = START;
+    Date.now = () => nowMs;
+    const listeners = new Set<() => void>();
+    returnToTab = () => listeners.forEach((listener) => listener());
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: {
+        addEventListener: (type: string, listener: () => void) => { if (type === "visibilitychange") listeners.add(listener); },
+        removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+      },
+    });
+  });
+  test.afterEach(() => {
+    Date.now = realNow;
+    Reflect.deleteProperty(globalThis, "document");
+  });
+
+  /** A bar that keeps the animations it was asked for. */
+  function fakeBar() {
+    const drains: { frames: unknown; timing: unknown; currentTime: number; cancelled: boolean }[] = [];
+    const bar = {
+      animate(frames: unknown, timing: unknown) {
+        const drain = { frames, timing, currentTime: 0, cancelled: false, cancel() { this.cancelled = true; } };
+        drains.push(drain);
+        return drain;
+      },
+    };
+    return { bar: bar as unknown as Element, drains };
+  }
+
+  test("drains once, at one speed, for as long as the wait lasts", () => {
+    const { bar, drains } = fakeBar();
+    drainWaitBar(bar, codeSent([], START).wait);
+    expect(drains).toHaveLength(1);
+    expect(drains[0]).toMatchObject({
+      frames: { transform: ["scaleX(1)", "scaleX(0)"] },
+      timing: { duration: RESEND_WAIT_MS, easing: "linear", fill: "forwards" },
+      currentTime: 0,
+    });
+  });
+
+  test("a new wait drains from full again, for its own length", () => {
+    const { bar, drains } = fakeBar();
+    const sends = codeSent([], START);
+    const stop = drainWaitBar(bar, sends.wait);
+    nowMs = START + 40_000;
+    stop();
+    drainWaitBar(bar, codeRefused(sends, nowMs, 725).wait);
+    expect(drains.map(({ cancelled }) => cancelled)).toEqual([true, false]);
+    expect(drains[1]).toMatchObject({ timing: { duration: 725_000 }, currentTime: 0 });
+  });
+
+  test("starts from what is really left, and finds its place when the tab comes back", () => {
+    const { bar, drains } = fakeBar();
+    nowMs = START + 12_000;
+    const stop = drainWaitBar(bar, codeSent([], START).wait);
+    expect(drains[0].currentTime).toBe(12_000);
+    // The phone slept for eight seconds: the animation's clock stood still.
+    nowMs = START + 20_000;
+    returnToTab();
+    expect(drains[0].currentTime).toBe(20_000);
+    stop();
+    nowMs = START + 25_000;
+    returnToTab();
+    expect(drains[0].currentTime).toBe(20_000);
+  });
 });
 
 test("a wait reads as minutes and seconds", () => {

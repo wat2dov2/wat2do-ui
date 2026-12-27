@@ -104,6 +104,11 @@ async function resolveThemeColors(
   }, variables);
 }
 
+/** The page as a visitor who picked light sees it; everyone else starts in dark. */
+async function chooseLightTheme(page: Page) {
+  await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: "light", url: BASE }]);
+}
+
 test.beforeEach(async ({ page, next }) => {
   await mockApi(page, next, url => apiPath(url) === "/discovery-queries", async () => ({ status: 204 }));
   await page.route("https://www.google.com/maps/embed/**", route => route.fulfill({ contentType: "text/html", body: "<html><body>Map fixture</body></html>" }));
@@ -2070,7 +2075,7 @@ test.describe("Events Page", () => {
   for (const viewport of [{ width: 390, height: 520 }, { width: 1280, height: 900 }]) {
   test(`calendar overflow stays visible and opens its day at ${viewport.width}x${viewport.height}`, async ({ page, next }) => {
     await page.setViewportSize(viewport);
-    await page.emulateMedia({ colorScheme: "light" });
+    await chooseLightTheme(page);
     const current = new Date();
     const calendarMonth = new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1, 12));
     // A six-week month reproduces clipping in the shortest supported viewport.
@@ -4520,7 +4525,7 @@ test.describe("Events Page", () => {
 // ── Workflow 3: Clubs Page ────────────────────────────────────
 
 test("price dropdown preserves independent inclusive bounds and stays independent of Food", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+  await chooseLightTheme(page);
   await page.goto(BASE);
   const filters = page.getByTestId("event-quick-filter-scroll");
   const food = filters.getByRole("button", { name: "Food", exact: true });
@@ -5653,7 +5658,7 @@ test.describe("Navigation", () => {
       topNavigation.getByRole("combobox").filter({ hasText: "English" }),
     ).toBeHidden();
     await expect(
-      topNavigation.getByRole("button", { name: "Switch to dark mode" }),
+      topNavigation.getByRole("button", { name: "Switch to light mode" }),
     ).toBeHidden();
     await expect(
       topNavigation.getByRole("button", { name: "Sign In", exact: true }),
@@ -5690,7 +5695,7 @@ test.describe("Navigation", () => {
       navigationDrawer.getByRole("combobox").filter({ hasText: "English" }),
     ).toBeVisible();
     await expect(
-      navigationDrawer.getByRole("button", { name: "Switch to dark mode" }),
+      navigationDrawer.getByRole("button", { name: "Switch to light mode" }),
     ).toBeVisible();
   });
 
@@ -5709,7 +5714,7 @@ test.describe("Navigation", () => {
     await page.setViewportSize({ width: 1024, height: 900 });
     await expect(barPages.getByRole("link")).toHaveText(["Events", "Positions", "Clubs", "About"]);
     await expect(barPages.getByRole("button", { name: "Submit", exact: true })).toBeVisible();
-    await expect(topNavigation.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
+    await expect(topNavigation.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
     await expect(topNavigation.getByRole("button", { name: "Sign In", exact: true })).toBeVisible();
     await expect(menuButton).toBeHidden();
     // The bar still leaves the school's whole name room.
@@ -5729,7 +5734,7 @@ test.describe("Navigation", () => {
     const drawer = page.getByRole("dialog", { name: "Primary navigation" });
     const menu = drawer.locator('[data-slot="drawer-body"]');
     // The menu opens on the logo, language and theme, then lists the pages, Submit and the visitor's profile, and nothing else.
-    await expect(drawer.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
     const pages = menu.getByRole("navigation");
     await expect(pages.getByRole("link")).toHaveText(["Events", "Positions", "Clubs", "About", "Profile"]);
     await expect(pages.getByRole("button")).toHaveText(["Submit"]);
@@ -5753,10 +5758,10 @@ test.describe("Navigation", () => {
     const barPages = topNavigation.getByRole("navigation", { name: "Primary navigation" });
     await expect(barPages.getByRole("link")).toHaveText(["Events", "Positions", "Clubs", "About"]);
     await expect(barPages.getByRole("button", { name: "Submit", exact: true })).toBeVisible();
-    await expect(topNavigation.getByRole("button", { name: "Switch to dark mode" })).toBeVisible();
+    await expect(topNavigation.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
     await expect(topNavigation.getByRole("button", { name: "Sign In", exact: true })).toHaveCount(0);
     await expect(topNavigation.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
-    const toggle = await topNavigation.getByRole("button", { name: "Switch to dark mode" }).boundingBox();
+    const toggle = await topNavigation.getByRole("button", { name: "Switch to light mode" }).boundingBox();
     const bellBox = await bell.boundingBox();
     const avatar = topNavigation.getByRole("link", { name: "Profile", exact: true });
     const avatarBox = await avatar.boundingBox();
@@ -6006,7 +6011,7 @@ test.describe("Navigation", () => {
   test("changes theme without a view transition when reduced motion is requested", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(BASE);
-    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await expect(page.locator("html")).toHaveClass(/dark/);
     await page.evaluate(() => {
       document.startViewTransition = () => {
         throw new Error("Reduced motion must not start a view transition");
@@ -6014,11 +6019,11 @@ test.describe("Navigation", () => {
     });
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.getByRole("button", { name: "Switch to dark mode" }).click();
-    await expect(page.locator("html")).toHaveClass(/dark/);
-    await expect(page.locator("html")).not.toHaveClass(/no-transitions/);
     await page.getByRole("button", { name: "Switch to light mode" }).click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await expect(page.locator("html")).not.toHaveClass(/no-transitions/);
+    await page.getByRole("button", { name: "Switch to dark mode" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
     expect(errors).toEqual([]);
   });
 

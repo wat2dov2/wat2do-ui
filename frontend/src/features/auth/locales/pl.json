@@ -29,9 +29,8 @@
     "otpLabel": "Kod weryfikacyjny",
     "otpDescription": "Wysłaliśmy 6-cyfrowy kod logowania na {{email}}. Wprowadź go poniżej, aby się zalogować.",
     "codeWait": {
-      "expect": "Zwykle trwa to minutę lub dwie",
+      "expect": "Powinno to zająć mniej niż 15 sekund",
       "nextIn": "Nowy kod za {{time}}",
-      "spam": "Nie ma? Sprawdź folder ze spamem.",
       "sending": "Wysyłanie",
       "sent": "Wysłano nowy kod"
     },

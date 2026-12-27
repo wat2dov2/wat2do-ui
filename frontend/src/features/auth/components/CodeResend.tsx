@@ -1,13 +1,40 @@
+import { useEffect, useRef } from "react";
 import { Check, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCodeResend } from "@/features/auth/hooks/useCodeResend";
 import type { CodeSendResult } from "@/features/auth/hooks/useEmailOtpFlow";
-import { formatWait } from "@/features/auth/lib/codeResend";
+import { drainWaitBar, formatWait, type ResendWait } from "@/features/auth/lib/codeResend";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
+
+/**
+ * The wait as a bar that drains from full to empty. Under that animation it
+ * stands at the `share` left, a step each second, which is all that readers who
+ * prefer reduced motion see.
+ */
+function WaitBar({ wait, share }: { wait: ResendWait; share: number }) {
+  const barRef = useRef<HTMLSpanElement>(null);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+
+  useEffect(() => {
+    if (reducedMotion || !barRef.current) return;
+    return drainWaitBar(barRef.current, wait);
+  }, [wait, reducedMotion]);
+
+  return (
+    <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-secondary">
+      <span
+        ref={barRef}
+        className="block h-full origin-left rounded-full bg-primary rtl:origin-right"
+        style={{ transform: `scaleX(${share})` }}
+      />
+    </span>
+  );
+}
 
 interface CodeResendProps {
   /** Names the line on how long a code takes, so the code field can point to it. */
@@ -22,7 +49,7 @@ interface CodeResendProps {
  */
 export function CodeResend({ expectId, onResend }: CodeResendProps) {
   const { t } = useTranslation();
-  const { state, isWaiting, left, resend } = useCodeResend(onResend);
+  const { state, isWaiting, wait, left, resend } = useCodeResend(onResend);
 
   return (
     <Stack align="center" gap={2}>
@@ -61,18 +88,9 @@ export function CodeResend({ expectId, onResend }: CodeResendProps) {
         {state === "sending" ? t("auth.codeWait.sending") : null}
         {state === "sent" ? t("auth.codeWait.sent") : null}
       </p>
-      {/* The bar and the line that follows it share one slot, so the button above stays put. */}
-      <div aria-live="polite" className="flex min-h-5 w-full items-center justify-center text-center text-sm text-muted-foreground">
-        {isWaiting ? (
-          <span aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-secondary">
-            <span
-              className="block h-full origin-left rounded-full bg-primary transition-transform duration-300 motion-reduce:transition-none rtl:origin-right"
-              style={{ transform: `scaleX(${left.share})` }}
-            />
-          </span>
-        ) : (
-          t("auth.codeWait.spam")
-        )}
+      {/* The slot keeps its height once the bar has gone, so the button above stays put. */}
+      <div className="flex h-5 w-full items-center">
+        {isWaiting ? <WaitBar wait={wait} share={left.share} /> : null}
       </div>
     </Stack>
   );

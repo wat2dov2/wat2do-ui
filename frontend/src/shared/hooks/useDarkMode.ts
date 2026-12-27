@@ -1,12 +1,14 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { BROWSER_BAR_COLORS } from "@/shared/lib/themeInitScript";
 import { saveTheme } from "@/shared/services/preferencesStorage";
 
 function getDarkModeSnapshot(): boolean {
   return document.documentElement.classList.contains("dark");
 }
 
+/** The server draws the default, dark (app/layout.tsx). */
 function getServerDarkModeSnapshot(): boolean {
-  return false;
+  return true;
 }
 
 function subscribeToDarkMode(onStoreChange: () => void): () => void {
@@ -32,6 +34,9 @@ function switchTheme(nextIsDarkMode: boolean) {
   const root = document.documentElement;
   root.classList.add(NO_TRANSITIONS_CLASS);
   root.classList.toggle("dark", nextIsDarkMode);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", BROWSER_BAR_COLORS[nextIsDarkMode ? "dark" : "light"]);
   cancelAnimationFrame(restoreTransitionsFrame);
   restoreTransitionsFrame = requestAnimationFrame(() => {
     restoreTransitionsFrame = requestAnimationFrame(() => root.classList.remove(NO_TRANSITIONS_CLASS));
