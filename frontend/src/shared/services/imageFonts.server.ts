@@ -41,18 +41,30 @@ export function loadImageFonts() {
   return fontsPromise;
 }
 
+/** A font file, to measure text with and draw its letters' outlines. */
+export const parseFace = (data: Buffer) => parse(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), { lowMemory: true });
+
 /** The faces satori parses from the same files, keyed by weight. */
 let facesPromise: Promise<Map<ImageFontWeight, Font>> | null = null;
 
 /** One weight of Satoshi, to measure text as satori lays it out. */
 export async function loadImageFace(weight: ImageFontWeight): Promise<Font> {
-  facesPromise ??= loadImageFonts().then(fonts => new Map(fonts.map((font) => [
-    font.weight,
-    parse(font.data.buffer.slice(font.data.byteOffset, font.data.byteOffset + font.data.byteLength), { lowMemory: true }),
-  ])));
+  facesPromise ??= loadImageFonts().then(fonts => new Map(fonts.map((font) => [font.weight, parseFace(font.data)])));
   const face = (await facesPromise).get(weight);
   if (!face) throw new Error(`Satoshi ${weight} is not loaded for image text`);
   return face;
+}
+
+let displayFacePromise: Promise<Font> | null = null;
+
+/**
+ * The narrow, heavy face of an event's shared pictures, to measure text with.
+ * It is one instance of Bricolage Grotesque (opsz 96, wdth 75, wght 800), cut
+ * with fontTools like the ones above; its open licence is beside it.
+ */
+export function loadDisplayFace(): Promise<Font> {
+  displayFacePromise ??= readFile(path.join(process.cwd(), "public", "fonts", "slides", "BricolageGrotesque-800.ttf")).then(parseFace);
+  return displayFacePromise;
 }
 
 const ELLIPSIS = "…";

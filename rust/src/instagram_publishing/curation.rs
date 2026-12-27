@@ -30,7 +30,7 @@ use super::drafts::{
 use super::selection::{CAPTION_INTRO_LIMIT, CarouselPick, DraftSelection, SelectionError};
 use super::source_posts::{self, SlideSource};
 use super::{Refused, append_log, carousel_log_path, error_message, isoformat};
-use super::{audit, posters};
+use super::{audit, posters, stickers};
 use crate::claude::{self, Agent};
 use crate::controlbox::INSTAGRAM_PUBLISHING;
 use crate::prompts;
@@ -48,11 +48,14 @@ pub fn promotion_rules() -> Result<String> {
         .to_owned())
 }
 
-/// The curation prompt with the promotion rules in place, as both are now.
+/// The curation prompt with the promotion and sticker rules in place, as all are now.
 fn prompt() -> Result<String> {
     Ok(prompts::fill(
         &prompts::read(PROMPT)?,
-        &[("promotion_rules", promotion_rules()?)],
+        &[
+            ("promotion_rules", promotion_rules()?),
+            ("sticker_rules", stickers::sticker_rules()?),
+        ],
     ))
 }
 pub const WORKDIR_PREFIX: &str = "wat2do-instagram-curation-";
@@ -121,6 +124,11 @@ pub async fn curate_all(db: &PgPool) -> Result<BTreeMap<String, i64>> {
         .buffer_unordered(INSTAGRAM_PUBLISHING.curation_parallel_agents.max(1))
         .collect()
         .await;
+    // Every other event an admin may add gets its stickers too, so the picker's
+    // preview shows them; one left without gets them when its carousel posts.
+    if let Err(error) = stickers::fill_drafts(db, stickers::ask_claude, chrono::Utc::now()).await {
+        tracing::error!("No stickers for the events the drafts leave out: {error:#}");
+    }
     Ok(count(outcomes))
 }
 
@@ -270,9 +278,8 @@ fn log_curation(entry: &Value) {
 
 /// The answer as a selection: the carried picks as they were, then the
 /// agent's new picks that fit the slides left ([`with_carried`]), each new
-/// pick short of `minimum_stickers_per_event` first topped up from its event's
-/// own facts (see [`topped_up`]); `language` is the school's, whose sticker
-/// list the agent was shown.
+/// pick's stickers first held to its event's own facts ([`settled_picks`]);
+/// `language` is the school's, whose sticker list the agent was shown.
 pub(super) fn selection_from_answer(
     packet: &Packet,
     language: Option<&str>,
@@ -288,9 +295,9 @@ pub(super) fn selection_from_answer(
         .get("cover_body")
         .and_then(Value::as_str)
         .ok_or_else(|| anyhow!("the answer has no cover_body"))?;
-    let picks = topped_up(
+    let picks = settled_picks(
         &open.events,
-        sticker_labels(language),
+        stickers::sticker_labels(language),
         &not_carried(open, answer.get("picks").unwrap_or(&Value::Null)),
     );
     let mut selection = DraftSelection::new(
@@ -373,123 +380,26 @@ fn with_carried(open: &OpenPacket, fresh: Vec<CarouselPick>) -> Vec<CarouselPick
         .collect()
 }
 
-/// The fixed sticker list for a school language; English when it has none.
-fn sticker_labels(language: Option<&str>) -> &'static [String] {
-    let labels = &INSTAGRAM_PUBLISHING.sticker_labels;
-    language
-        .and_then(|language| labels.get(language))
-        .or_else(|| labels.get("en"))
-        .map_or(&[], Vec::as_slice)
-}
-
-/// A sticker label an event's own facts prove, in English and French, with
-/// the labels that already say the same thing.
-struct FactLabel {
-    en: &'static str,
-    fr: &'static str,
-    alike: &'static [&'static str],
-}
-
-impl FactLabel {
-    /// Whether `label` already says this.
-    fn said_by(&self, label: &str) -> bool {
-        label == self.en || label == self.fr || self.alike.contains(&label)
-    }
-}
-
-const FREE_ENTRY: FactLabel = FactLabel {
-    en: "Free Entry",
-    fr: "Entrée Gratuite",
-    alike: &["Paid Entry", "Entrée Payante"],
-};
-const PAID_ENTRY: FactLabel = FactLabel {
-    en: "Paid Entry",
-    fr: "Entrée Payante",
-    alike: &["Free Entry", "Entrée Gratuite"],
-};
-const FREE_PIZZA: FactLabel = FactLabel {
-    en: "Free Pizza",
-    fr: "Pizza Gratuite",
-    alike: &["Free Food", "Nourriture Gratuite"],
-};
-const FREE_FOOD: FactLabel = FactLabel {
-    en: "Free Food",
-    fr: "Nourriture Gratuite",
-    alike: &[
-        "Free Pizza",
-        "Pizza Gratuite",
-        "Free Snacks",
-        "Collations Gratuites",
-    ],
-};
-const REGISTRATION: FactLabel = FactLabel {
-    en: "Reg. Required",
-    fr: "Inscription Requise",
-    alike: &["Limited Spots", "Places Limitées"],
-};
-
-/// The labels `event`'s price, food and registration prove, in that order.
-fn fact_labels(event: &Candidate) -> Vec<&'static FactLabel> {
-    let mut labels = Vec::new();
-    match event.price.as_ref().and_then(Value::as_f64) {
-        Some(price) if price <= 0.0 => labels.push(&FREE_ENTRY),
-        Some(_) => labels.push(&PAID_ENTRY),
-        None => {}
-    }
-    let food: Vec<String> = match &event.food {
-        Some(Value::Array(items)) => items
-            .iter()
-            .filter_map(Value::as_str)
-            .map(crate::text::casefold)
-            .collect(),
-        Some(Value::String(item)) => vec![crate::text::casefold(item)],
-        _ => Vec::new(),
-    };
-    if food.iter().any(|item| item.contains("pizza")) {
-        labels.push(&FREE_PIZZA);
-    } else if !food.is_empty() {
-        labels.push(&FREE_FOOD);
-    }
-    if event.registration {
-        labels.push(&REGISTRATION);
-    }
-    labels
-}
-
-/// The picks, each one short of `minimum_stickers_per_event` topped up with
-/// labels its event's facts prove (from `stickers`, the school's list) that
-/// say something its labels do not; a pick still short is left to be refused.
-fn topped_up(events: &[Candidate], stickers: &[String], picks: &Value) -> Value {
-    let minimum = INSTAGRAM_PUBLISHING.minimum_stickers_per_event;
+/// The picks, each one's stickers held to its event's facts
+/// ([`stickers::settled`]; `listed` is the school's list); a pick still short
+/// of `minimum_stickers_per_event` is left to be refused.
+fn settled_picks(events: &[Candidate], listed: &[String], picks: &Value) -> Value {
     let Value::Array(picks) = picks else {
         return picks.clone();
     };
-    let topped = picks.iter().map(|pick| {
+    let settled = picks.iter().map(|pick| {
         let mut pick = pick.clone();
-        let event_id = pick.get("event_id").and_then(Value::as_i64);
-        let event = events.iter().find(|event| Some(event.id) == event_id);
-        let (Some(event), Some(Value::Array(labels))) = (event, pick.get_mut("sticker_labels"))
-        else {
-            return pick;
-        };
-        for fact in fact_labels(event) {
-            if labels.len() >= minimum {
-                break;
-            }
-            let said = labels
-                .iter()
-                .filter_map(Value::as_str)
-                .any(|label| fact.said_by(label));
-            let listed = [fact.en, fact.fr]
-                .into_iter()
-                .find(|name| stickers.iter().any(|listed| listed == name));
-            if let (false, Some(label)) = (said, listed) {
-                labels.push(label.into());
-            }
+        let event = events
+            .iter()
+            .find(|event| Some(event.id) == pick["event_id"].as_i64());
+        let labels: Option<Vec<String>> =
+            serde_json::from_value(pick["sticker_labels"].clone()).ok();
+        if let (Some(event), Some(labels)) = (event, labels) {
+            pick["sticker_labels"] = json!(stickers::settled(labels, &event.into(), listed));
         }
         pick
     });
-    Value::Array(topped.collect())
+    Value::Array(settled.collect())
 }
 
 /// A picked sticker label outside every language's fixed list.
@@ -589,13 +499,13 @@ pub(super) fn packet_document(
             Value::Object(summary)
         })
         .collect();
-    let stickers = sticker_labels(language.as_str());
+    let listed = stickers::sticker_labels(language.as_str());
     let content = json!({
         "school": packet.account_key,
         "language": language,
         "default_caption_intro": open.caption_intro,
         "event_slides": open.room(),
-        "sticker_labels": stickers,
+        "sticker_labels": listed,
         "already_picked": already_picked,
         "events": events,
         "excluded_clubs": open.excluded_clubs,
@@ -1045,7 +955,6 @@ mod tests {
             selection_from_answer(&packet(), None, &answer(&["Free Pizza", "Cozy Vibes"]))
                 .unwrap_err();
         assert!(refused.to_string().contains("\"Cozy Vibes\" is not in"));
-        assert_eq!(sticker_labels(None)[0], "Free Entry");
         for labels in INSTAGRAM_PUBLISHING.sticker_labels.values() {
             assert_eq!(
                 crate::instagram_publishing::selection::validate_labels(labels)
@@ -1067,12 +976,13 @@ mod tests {
         // The price says something new; one more label reaches the minimum.
         let selection = selection_from_answer(&packet, None, &answer(&["Games"])).unwrap();
         assert_eq!(selection.picks[0].sticker_labels, ["Games", "Free Entry"]);
-        // A label already saying the price or the food is never repeated.
+        // An entry label the price rules out comes off.
         let selection = selection_from_answer(&packet, None, &answer(&["Paid Entry"])).unwrap();
         assert_eq!(
             selection.picks[0].sticker_labels,
-            ["Paid Entry", "Free Pizza"]
+            ["Free Entry", "Free Pizza"]
         );
+        // A label already saying the price or the food is never repeated.
         let selection = selection_from_answer(&packet, None, &answer(&["Free Food"])).unwrap();
         assert_eq!(
             selection.picks[0].sticker_labels,
@@ -1104,28 +1014,6 @@ mod tests {
     }
 
     #[test]
-    fn every_fact_label_is_on_its_languages_list() {
-        for fact in [
-            &FREE_ENTRY,
-            &PAID_ENTRY,
-            &FREE_PIZZA,
-            &FREE_FOOD,
-            &REGISTRATION,
-        ] {
-            assert!(
-                sticker_labels(Some("en"))
-                    .iter()
-                    .any(|label| label == fact.en)
-            );
-            assert!(
-                sticker_labels(Some("fr"))
-                    .iter()
-                    .any(|label| label == fact.fr)
-            );
-        }
-    }
-
-    #[test]
     fn outcomes_are_counted_by_name() {
         // test_curate_all_counts_outcomes_and_skips_existing_drafts
         assert_eq!(
@@ -1149,9 +1037,13 @@ mod tests {
     }
 
     #[test]
-    fn the_prompt_carries_the_promotion_rules() {
+    fn the_prompt_carries_the_shared_rules() {
         let prompt = prompt().unwrap();
         assert!(!prompt.contains("{{"));
         assert!(prompt.contains(&format!("promotion_rules: {}", promotion_rules().unwrap())));
+        assert!(prompt.contains(&format!(
+            "sticker_rules: {}",
+            stickers::sticker_rules().unwrap()
+        )));
     }
 }

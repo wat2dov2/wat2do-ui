@@ -104,7 +104,7 @@ function CopyButton({ text }: { text: string }) {
   const { copied, copy } = useCopyText();
   return (
     <Button type="button" variant="ghost" size="sm"
-      onClick={() => void copy(text, { copied: t("admin.outreach.copied"), failed: t("admin.outreach.copyFailed") })}>
+      onClick={() => void copy(text, { copied: t("common.copied"), failed: t("admin.outreach.copyFailed") })}>
       {copied ? <Check /> : <Copy />}{t("admin.outreach.copy")}
     </Button>
   );

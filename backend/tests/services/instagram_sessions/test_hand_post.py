@@ -224,6 +224,43 @@ def test_the_profile_post_count_is_read():
     assert test_account._posts([Node("Edit profile", "", (0, 0, 1, 1))]) is None
 
 
+@pytest.fixture
+def profile(monkeypatch):
+    """The test account's profile: the counts and logged-out grids its reads find, in order."""
+    state = SimpleNamespace(counts=[], grids=[])
+    monkeypatch.setattr(test_account.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(test_account, "_post_count", lambda *args: state.counts.pop(0))
+    monkeypatch.setattr(
+        test_account, "_grid_posts", lambda account: state.grids.pop(0) if state.grids else []
+    )
+    return state
+
+
+def test_the_count_before_a_test_post_is_read_until_it_is_steady(profile):
+    profile.counts = [69, 70, 70]
+    assert test_account._steady_post_count(None, 12, "test") == 70
+
+
+def test_one_higher_count_is_not_yet_a_new_test_post(profile):
+    profile.counts = [71, 70, 71, 71]
+    link = test_account._wait_for_post(None, 12, "test", 70, [])
+    assert link == "https://www.instagram.com/test/"
+    assert profile.counts == []
+
+
+def test_a_new_test_post_is_found_in_the_grid(profile):
+    profile.grids = [["NEW", "OLD"]]
+    link = test_account._wait_for_post(None, 12, "test", 70, ["OLD"])
+    assert link == "https://www.instagram.com/p/NEW/"
+
+
+def test_a_grid_that_did_not_render_before_makes_no_old_post_new(profile):
+    profile.counts = [71, 71]
+    profile.grids = [["OLD"]] * 20
+    link = test_account._wait_for_post(None, 12, "test", 70, [])
+    assert link == "https://www.instagram.com/test/"
+
+
 def test_the_test_post_mentions_no_club():
     """Tony, 2026-12-02: no real club is ever tagged or mentioned from the test account."""
     caption = "1. Coffee House - @pennfriars\n(@uw.club) mail team@wat2do.io"

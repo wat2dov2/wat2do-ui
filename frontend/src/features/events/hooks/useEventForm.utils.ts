@@ -1,10 +1,7 @@
 import type { EventFormData, EventFormOccurrence, EventFormTickets } from "@/shared/types";
 
 import { toLocalDateTimeInput } from "@/shared/utils/date";
-import { NO_EVENT_TICKETS, isVirtualLocation } from "@/shared/utils/event";
-
-/** A venue still to be announced has nothing to put on a map. */
-const UNANNOUNCED_VENUE = /\b(?:tba|tbd)\b|to be (?:announced|determined|confirmed)|after registration/i;
+import { NO_EVENT_TICKETS, isUnannouncedLocation, isVirtualLocation } from "@/shared/utils/event";
 
 /**
  * Where the map looks for a location typed into the form: the place as typed,
@@ -12,7 +9,7 @@ const UNANNOUNCED_VENUE = /\b(?:tba|tbd)\b|to be (?:announced|determined|confirm
  */
 export function mapLocationFor(location: string): string {
   const place = location.trim();
-  return place && !isVirtualLocation(place) && !UNANNOUNCED_VENUE.test(place) ? place : "";
+  return place && !isVirtualLocation(place) && !isUnannouncedLocation(place) ? place : "";
 }
 
 /**

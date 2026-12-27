@@ -129,7 +129,7 @@ impl BatchRow {
     }
 
     /// The stored sticker choices (`dict[str, list[str]]`).
-    fn stored_stickers(&self) -> Result<IndexMap<String, Vec<String>>, ApiError> {
+    pub(crate) fn stored_stickers(&self) -> Result<IndexMap<String, Vec<String>>, ApiError> {
         serde_json::from_value(self.sticker_selections.clone()).map_err(|error| {
             ApiError::Internal(anyhow::anyhow!(
                 "batch {} sticker selections: {error}",

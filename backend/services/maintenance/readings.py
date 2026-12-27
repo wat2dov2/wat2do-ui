@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 
 from core.config import settings
 from core.constants.claude import CLAUDE_LOGINS
-from core.controlbox import MaintenanceControl, controlbox
+from core.controlbox import MaintenanceControl, PostSweepNightControl, controlbox
 from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
 from services.claude_code import (
@@ -471,11 +471,13 @@ def last_night_summary() -> str | None:
         return None
 
 
-def night_sweep_answer(context: Context, start: datetime, end: datetime) -> dict[str, Any]:
+def night_sweep_answer(
+    context: Context, night: PostSweepNightControl, start: datetime, end: datetime
+) -> dict[str, Any]:
     """`night_sweep.sql` for one night window, on its own read-only session."""
     return _query(
         "select json_build_object('read_only', current_setting('default_transaction_read_only'),"
-        f" 'night', {night_sweep.sql(start, end)})",
+        f" 'night', {night_sweep.sql(night, start, end)})",
         context,
     )["night"]
 
