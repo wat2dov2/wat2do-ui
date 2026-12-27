@@ -77,11 +77,10 @@ function EventCardsGrid({
 }: EventCardsGridProps) {
   return (
     <div data-slot="card-grid" className={CARD_GRID_CLASS}>
-      {events.map((event, index) => (
+      {events.map((event) => (
         <CardEntrance
           key={event.id}
           entryKey={`event-${event.id}`}
-          index={index}
           role="listitem"
           className="h-full min-w-0"
         >
@@ -294,6 +293,7 @@ export function EventList({
       )}
       {hasMoreEvents ? (
         <div
+          key={visibleEvents.length}
           ref={loadMoreRef}
           data-testid="event-list-sentinel"
           className={`relative ${CARD_GRID_CLASS}`}

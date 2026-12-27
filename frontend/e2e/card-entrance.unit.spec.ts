@@ -19,16 +19,52 @@ runInNewContext(outputText, {
 });
 const { CardEntrance } = componentModule.exports;
 
-test("server-rendered discovery cards remain visible before hydration at every index", () => {
-  for (const index of [0, 7, 8, 100]) {
-    const html = renderToStaticMarkup(createElement(CardEntrance, {
-      index,
-      className: "h-full min-w-0",
-      role: "listitem",
-      children: createElement("article", null, "Upcoming campus event"),
-    }));
-    expect(html).toContain("<article>Upcoming campus event</article>");
-    expect(html).toContain('role="listitem"');
-    expect(html).not.toMatch(/opacity:\s*0|visibility:\s*hidden|display:\s*none|aria-hidden="true"/);
-  }
+test("server-rendered discovery cards remain visible before hydration", () => {
+  const html = renderToStaticMarkup(createElement(CardEntrance, {
+    className: "h-full min-w-0",
+    role: "listitem",
+    children: createElement("article", null, "Upcoming campus event"),
+  }));
+  expect(html).toContain("<article>Upcoming campus event</article>");
+  expect(html).toContain('role="listitem"');
+  expect(html).not.toMatch(/opacity:\s*0|visibility:\s*hidden|display:\s*none|aria-hidden="true"/);
+});
+
+test("a card below the first screen starts to enter the moment it shows, and never twice", () => {
+  const timings: { delay?: number }[] = [];
+  let show: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+  const element = {
+    getBoundingClientRect: () => ({ top: 5000 }),
+    querySelectorAll: () => [],
+    animate: (_frames: unknown, timing: { delay?: number }) => { timings.push(timing); return { cancel() {} }; },
+  };
+  const mount = { exports: {} as typeof import("../src/shared/ui/card-entrance") };
+  runInNewContext(outputText, {
+    exports: mount.exports,
+    require: (id: string) => id === "react"
+      ? {
+        // A new card: its own element, and nothing it has done yet.
+        useRef: (initial: unknown) => ({ current: initial === null ? element : initial }),
+        useEffect: (run: () => void) => { run(); },
+      }
+      : { jsx: () => null },
+    document: { documentElement: {} },
+    getComputedStyle: () => ({ getPropertyValue: () => "300ms" }),
+    window: { innerHeight: 900, matchMedia: () => ({ matches: false, addEventListener() {} }) },
+    IntersectionObserver: class {
+      constructor(callback: typeof show) { show = callback; }
+      observe() {}
+      disconnect() {}
+    },
+  });
+  mount.exports.CardEntrance({ children: null, entryKey: "club-40" });
+  expect(timings).toEqual([]);
+  show?.([{ isIntersecting: true }]);
+  expect(timings).toHaveLength(1);
+  expect(timings[0]!.delay ?? 0).toBe(0);
+
+  // The same card mounted again (a refetch, a filter lifted) is simply there.
+  show = undefined;
+  mount.exports.CardEntrance({ children: null, entryKey: "club-40" });
+  expect(show).toBeUndefined();
 });

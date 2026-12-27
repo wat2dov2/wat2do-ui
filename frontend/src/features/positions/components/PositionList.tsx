@@ -77,7 +77,6 @@ export function PositionList({
         <CardEntrance
           key={position.id}
           entryKey={`position-${position.id}`}
-          index={index}
           role="listitem"
           className="h-full min-w-0"
         >

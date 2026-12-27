@@ -121,23 +121,28 @@ function makeEvent(index: number) {
 
 export const EVENTS = Array.from({ length: 120 }, (_, index) => makeEvent(index));
 
-/** As many clubs as Waterloo lists. */
-export const CLUBS = Array.from({ length: 632 }, (_, index) => ({
-  id: index + 1,
-  club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
-  status: "approved",
-  categories: [CLUB_CATEGORIES[index % CLUB_CATEGORIES.length]!],
-  club_page: "https://example.com/club",
-  ig: `club_${index + 1}`,
-  discord: index % 2 === 1 ? "https://discord.gg/club" : null,
-  club_type: "wusa",
-  logo_url: `${MEDIA}/logo.png`,
-  school: "uwaterloo",
-  event_count: 12 + index,
-  // Most clubs have no open position.
-  position_count: index % 10 === 0 ? 1 : 0,
-  created_at: new Date(Date.now() - (index + 3) * 86_400_000).toISOString(),
-}));
+function makeClub(index: number) {
+  return {
+    id: index + 1,
+    club_name: CLUB_NAMES[index % CLUB_NAMES.length]!,
+    status: "approved",
+    categories: [CLUB_CATEGORIES[index % CLUB_CATEGORIES.length]!],
+    club_page: "https://example.com/club",
+    ig: `club_${index + 1}`,
+    discord: index % 2 === 1 ? "https://discord.gg/club" : null,
+    club_type: "wusa",
+    logo_url: `${MEDIA}/logo.png`,
+    school: "uwaterloo",
+    event_count: 12 + index,
+    // Most clubs have no open position.
+    position_count: index % 10 === 0 ? 1 : 0,
+    created_at: new Date(Date.now() - (index + 3) * 86_400_000).toISOString(),
+  };
+}
+
+export const CLUBS = Array.from({ length: 140 }, (_, index) => makeClub(index));
+/** As many clubs as Waterloo lists, for a test of a long list. */
+export const MANY_CLUBS = Array.from({ length: 632 }, (_, index) => makeClub(index));
 
 const POSITIONS = Array.from({ length: 110 }, (_, index) => ({
   id: index + 1,
@@ -200,6 +205,8 @@ export const ADMIN: Visitor = { email: "admin@wat2do.io", role: "admin", club: n
 interface MockOptions {
   /** Signed in as this visitor; signed out without one. */
   visitor?: Visitor;
+  /** The school's directory. */
+  clubs?: typeof CLUBS;
   /** Fields that event 1 carries in this test only. */
   firstEvent?: Partial<(typeof EVENTS)[number]>;
   /** The school's campus events are open to everyone, and these hosts are not student clubs. */
@@ -211,7 +218,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { visitor, firstEvent, nonClubHosts }: MockOptions = {},
+  { visitor, clubs = CLUBS, firstEvent, nonClubHosts }: MockOptions = {},
 ) {
   const posters = await images();
   await page.route(`${MEDIA}/**`, async (route) => {
@@ -283,7 +290,7 @@ export async function installMocks(
       if (!event) return json({ detail: "Not found" }, 404);
       return json(event.id === 1 ? { ...event, ...firstEvent } : event);
     }
-    if (path === "/clubs") return json(paginated(CLUBS));
+    if (path === "/clubs") return json(paginated(clubs));
     const clubMatch = /^\/clubs\/(\d+)$/.exec(path);
     if (clubMatch) {
       const club = CLUBS.find(item => item.id === Number(clubMatch[1]));

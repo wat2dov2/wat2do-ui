@@ -1,8 +1,8 @@
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 /**
  * Onboarding event grid: the school's events that are still to come, the most
- * clicked first, two to a row, loading more as the reader scrolls until there
- * are no more. Uses the same card style as the auth page hero section.
+ * clicked first, two to a row, the first batch at once and the rest on their own
+ * after it (`useProgressiveList`). Uses the same card style as the auth page hero section.
  * User can multi-select (optional).
  */
 
@@ -27,7 +27,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import type { Event } from "@/shared/types";
 
-/** Two rows of four cards a batch: a screen's worth, with the next batch loading below it. */
+/** Four rows of two cards a batch: a screen's worth. */
 const EVENTS_PER_BATCH = 8;
 const GRID_CLASS = "grid grid-cols-2 gap-4 w-full max-w-2xl mx-auto";
 
@@ -121,7 +121,7 @@ export function OnboardingEventGrid({
         );
       })}
       {hasMore ? (
-        <div ref={loadMoreRef} aria-hidden="true">
+        <div key={visibleItems.length} ref={loadMoreRef} aria-hidden="true">
           <CardPlaceholder />
         </div>
       ) : null}

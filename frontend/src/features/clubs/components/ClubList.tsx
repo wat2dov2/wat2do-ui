@@ -4,7 +4,7 @@ import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { CardEntrance } from "@/shared/ui/card-entrance";
-import { ClubCard } from "@/features/clubs/components/ClubCard";
+import { CLUB_CARD_CLASSES, ClubCard } from "@/features/clubs/components/ClubCard";
 import { ClubCardSkeleton } from "@/features/clubs/components/ClubCardSkeleton";
 import { nonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import type { Club } from "@/shared/types";
@@ -59,9 +59,8 @@ export function ClubList({
         <CardEntrance
           key={club.id}
           entryKey={`club-${club.id}`}
-          index={index}
           role="listitem"
-          className="h-full min-w-0"
+          className={CLUB_CARD_CLASSES.cell}
         >
           <ClubCard
             club={club}
@@ -74,7 +73,7 @@ export function ClubList({
           />
         </CardEntrance>
       ))}
-      {hasMore && <div ref={loadMoreRef} data-testid="club-list-sentinel"><ClubCardSkeleton /></div>}
+      {hasMore && <div key={visibleItems.length} ref={loadMoreRef} data-testid="club-list-sentinel"><ClubCardSkeleton /></div>}
     </div>
   );
 }

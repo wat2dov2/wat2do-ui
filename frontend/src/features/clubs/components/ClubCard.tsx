@@ -23,6 +23,10 @@ import { clubPagePath } from "@/shared/constants/routes";
 
 /** The card's layout, shared with its loading skeleton so both take the same boxes. */
 export const CLUB_CARD_CLASSES = {
+  // The card's cell in the directory, where hundreds are mounted at once: the browser skips the ones
+  // off screen, holding their exact height. A cell cuts off what reaches past its edge, so the one
+  // with the keyboard's focus stops skipping and shows its whole ring.
+  cell: "h-full min-w-0 [content-visibility:auto] [contain-intrinsic-height:auto_190px] focus-within:[content-visibility:visible]",
   card: "group relative flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-foreground",
   // The logo and a compact follow button share the first row. When the button's label cannot fit
   // beside the logo (a narrow phone in a long language), it wraps under the logo instead of

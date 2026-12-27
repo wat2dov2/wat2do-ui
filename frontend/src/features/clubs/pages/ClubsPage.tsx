@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
@@ -33,19 +34,20 @@ export function ClubsPage({
   const { isAuthenticated: authed } = useAuthState();
 
   const clubsPage = useClubsPage({ initialDirectory, initialSchool });
-  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope } = clubsPage;
+  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, searchEventsOf } = clubsPage;
   const institutionalOnly = hostScope === "institutional";
 
   const savedClubIds = useSavedClubsStore(
     useShallow((state) => state.savedClubIds),
   );
 
-  const openClub = (club: Club) => {
+  // One function for the page's life, so a keystroke in the search never redraws every card in the list.
+  const openClub = useCallback((club: Club) => {
     if (club.status !== "preview") return router.push(clubPagePath(club.id));
     // An office with no page yet opens the events page on its own events.
-    clubsPage.searchEventsOf(club);
+    searchEventsOf(club);
     router.push(ROUTES.EVENTS);
-  };
+  }, [router, searchEventsOf]);
 
   const showSignInPrompt =
     (activeTab === "followed" || activeTab === "claimed") && !authed;
