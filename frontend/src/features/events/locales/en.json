@@ -127,7 +127,7 @@
     },
     "new": "NEW",
     "updated": "UPDATED",
-    "featured": "Featured",
+    "featured": "featured",
     "goingCount": "{{count}} going",
     "goingCount_one": "{{count}} going",
     "goingCount_other": "{{count}} going",
