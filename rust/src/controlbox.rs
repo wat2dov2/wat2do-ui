@@ -235,8 +235,9 @@ pub struct PostSweepControl {
 }
 
 /// `controlbox/post_sweep.json` `night`: from `start` to `end` (Toronto time, the window
-/// may wrap past midnight) every followed handle not read since the window began is due,
-/// read on this ramp under this ceiling instead of the day's.
+/// may wrap past midnight) every followed handle not read since the window began is due
+/// (a quiet one every few nights), read on this ramp under this ceiling instead of the
+/// day's.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PostSweepNight {
@@ -254,6 +255,10 @@ pub struct PostSweepNight {
     pub calm_hours: f64,
     /// Handles whose newest post is unknown go after this many `schedule` tiers.
     pub unknown_after_tiers: usize,
+    /// A club whose newest post is older than this many days is quiet and read once
+    /// every `quiet_every_nights` nights (1: every night, like the others).
+    pub quiet_after_days: i32,
+    pub quiet_every_nights: i32,
     /// School by school, the biggest wat2do audience first; false mixes every school.
     #[serde(default = "yes")]
     pub by_school: bool,

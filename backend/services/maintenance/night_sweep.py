@@ -6,7 +6,7 @@ reads every followed handle not read since the window began, school by school, t
 school whose wat2do account has the most followers first (rust/src/ingestion/
 post_sweep.rs). This report takes one night (named by the morning it ends on) and gives,
 per school in that order, its followed handles, how many were read since the window
-began, the share covered, when its last read came and the Instagram posts queued for it
+began (a quiet club, read every few nights, counts from its last turn), the share covered, when its last read came and the Instagram posts queued for it
 overnight; plus the night's reads, refusals and posts queued from the hourly tally
 (`instagram_post_sweep_hours`, whole hours from the window's start up to its end), the
 reads per minute and the schools under `TARGET_SHARE`.
@@ -58,11 +58,13 @@ def last_morning(night: PostSweepNightControl, now: datetime) -> date:
     return local.date() - timedelta(days=1)
 
 
-def sql(start: datetime, end: datetime) -> str:
+def sql(night: PostSweepNightControl, start: datetime, end: datetime) -> str:
     """One JSON object: a row per school that is not hidden, in reading order, and the
     night's tally."""
     since = f"'{start.isoformat()}'::timestamptz"
     until = f"'{end.isoformat()}'::timestamptz"
+    quiet = f"{since} - interval '{night.quiet_after_days} days'"
+    turn = f"{since} - interval '{night.quiet_every_nights - 1} days'"
     return f"""
         (with audience as (
            select distinct on (a.school_id) a.school_id, snap.followers_count
@@ -73,7 +75,8 @@ def sql(start: datetime, end: datetime) -> str:
            select distinct school_id, slug, lower(handle) as handle from instagram_swept_accounts
          ), per_school as (
            select f.school_id, f.slug, count(*) as followed,
-                  count(*) filter (where r.read_at >= {since}) as read,
+                  count(*) filter (where r.read_at >= {since}
+                    or (r.newest_post_at < {quiet} and r.read_at >= {turn})) as read,
                   max(r.read_at) filter (where r.read_at >= {since} and r.read_at < {until})
                     as last_read_at
            from followed f left join instagram_post_sweep r on lower(r.handle) = f.handle
