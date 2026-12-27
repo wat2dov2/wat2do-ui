@@ -177,11 +177,11 @@ test("map opens on campus, flies back to campus or out to every pin, and keeps i
   const views: unknown[] = [];
   refs[0].current = { fitBounds(...view: unknown[]) { views.push(view); } };
   (button("events.views.seeAllOnMap")!.props.onClick as () => void)();
-  expect(views).toEqual([[[1, 2, 2, 3], { padding: 80, maxZoom: 14 }]]);
+  expect(views).toEqual([[[1, 2, 2, 3], { padding: { top: 160, right: 80, bottom: 80, left: 80 }, maxZoom: 14 }]]);
   // Opened from the 3D campus, it opens on every pin, and Back to campus returns there.
   let returned = 0;
   tree = render({ onBackToCampus() { returned++; } });
-  expect(find(tree, node => node.type === "Map")!.props.initialViewState).toEqual({ bounds: [1, 2, 2, 3], fitBoundsOptions: { padding: 80, maxZoom: 14 } });
+  expect(find(tree, node => node.type === "Map")!.props.initialViewState).toEqual({ bounds: [1, 2, 2, 3], fitBoundsOptions: { padding: { top: 160, right: 80, bottom: 80, left: 80 }, maxZoom: 14 } });
   (button("events.views.backToCampus")!.props.onClick as () => void)();
   expect(returned).toBe(1);
   expect(views).toHaveLength(1);

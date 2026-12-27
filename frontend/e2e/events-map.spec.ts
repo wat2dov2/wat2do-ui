@@ -67,6 +67,7 @@ const notOnMap = (page: Page) => page.getByText(/^Not on the map:/);
 const category = (page: Page, name: string) => page.locator("[data-skeleton-key=filter-bar]:visible").getByRole("button", { name, exact: true });
 
 let tilesLoading = 0;
+let lastTileAt = 0;
 
 /** The real flat map while its server answers, so the pictures show what readers see; a plain one when it does not. */
 async function serveMapTiles(page: Page) {
@@ -78,10 +79,11 @@ async function serveMapTiles(page: Page) {
       await route.fulfill({ json: { version: 8, sources: {}, layers: [{ id: "background", type: "background", paint: { "background-color": "#1b1b1f" } }] } });
     } else await route.fulfill({ status: 503 });
     tilesLoading -= 1;
+    lastTileAt = Date.now();
   });
 }
 
-async function openMap(page: Page, next: NextFixture, campus: Campus) {
+async function openMap(page: Page, next: NextFixture, campus: Campus, theme = "dark") {
   const base = `http://${campus.slug}.wat2do.localhost:3000`;
   const gates = { data: new Gate(), late: new Gate() };
   gates.data.open();
@@ -89,17 +91,24 @@ async function openMap(page: Page, next: NextFixture, campus: Campus) {
   tilesLoading = 0;
   // Camera flights land at once; the site's default look, dark.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: "dark", url: base }]);
+  await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: base }]);
   const { slug, name, timezone } = campus;
   await installMocks(page, next, gates, () => false, { campus: { slug, name, timezone, events: eventsOf(campus) } });
   await serveMapTiles(page);
+  await page.addInitScript(() => {
+    const counted = window as unknown as { draws: number };
+    counted.draws = 0;
+    const draw = WebGL2RenderingContext.prototype.drawElements;
+    WebGL2RenderingContext.prototype.drawElements = function (...args) { counted.draws += 1; return draw.apply(this, args); };
+  });
   await page.goto(`${base}/events`);
   await page.getByRole("combobox", { name: "Event view" }).click();
   await page.getByRole("option", { name: "Map", exact: true }).click();
 }
 
 async function picture(page: Page, name: string) {
-  await expect.poll(() => tilesLoading).toBe(0);
+  // No tile on its way, nor one asked for since.
+  await expect.poll(() => tilesLoading === 0 && Date.now() - lastTileAt > 700, { timeout: 15_000 }).toBe(true);
   await settle(page);
   await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 }
@@ -139,18 +148,12 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(seeAll(page)).toHaveText("See all on the map (13)");
       await expectInReach(seeAll(page));
 
-      await page.locator(`${CAMPUS_PINS}:visible`).first().click();
-      await expect(page.locator(".campus-place-card")).toBeVisible();
-      await picture(page, "york-2-building");
-      await page.locator(".campus-place-card").getByRole("button", { name: "Close", exact: true }).click();
-      await expect(page.locator(".campus-place-card")).toHaveCount(0);
-
       // One event at a building and one beyond the campus: the button counts what the filter leaves.
       await category(page, "Business").click();
       await expect(seeAll(page)).toHaveText("See all on the map (2)");
       await expect(page.locator(CAMPUS_PINS)).toHaveCount(1);
       await expect(notOnMap(page)).toHaveCount(0);
-      await picture(page, "york-3-campus-filtered");
+      await picture(page, "york-2-campus-filtered");
       await expectInReach(seeAll(page));
       // One at a building and one with no point: nothing lies beyond.
       await category(page, "Business").click();
@@ -158,6 +161,19 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(notOnMap(page)).toHaveText("Not on the map: 1 event (online or no exact place yet)");
       await expect(seeAll(page)).toHaveCount(0);
       await category(page, "Community Service").click();
+
+      const vari = page.locator("[data-campus-anchor=VH]");
+      console.log("PIN", JSON.stringify(await vari.evaluate(pin => {
+        const box = pin.getBoundingClientRect();
+        const at = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return { box, events: getComputedStyle(pin).pointerEvents, at: at.slice(0, 6).map(e => `${e.tagName}.${String(e.className).slice(0, 40)}`), quads: [...pin.getClientRects()] };
+      })));
+      const box = (await vari.boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(page.locator(".campus-place-card")).toBeVisible();
+      await picture(page, "york-3-building");
+      await page.locator(".campus-place-card").getByRole("button", { name: "Close", exact: true }).click();
+      await expect(page.locator(".campus-place-card")).toHaveCount(0);
 
       await seeAll(page).click();
       await expect(page.locator(FLAT_MAP)).toBeVisible();
@@ -188,6 +204,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(seeAll(page)).toHaveText("See all on the map (13)");
       await expectInReach(seeAll(page));
       await expectInReach(backToCampus(page));
+      const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
+      const before = await draws();
+      await page.waitForTimeout(1500);
+      console.log("DRAWS AT REST", before, await draws());
 
       await category(page, "Business").click();
       await expect(seeAll(page)).toHaveText("See all on the map (2)");
@@ -208,6 +228,15 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.reload();
       await expect(page.locator(FLAT_MAP)).toBeVisible();
       await picture(page, "sfu-5-opened-again");
+    });
+
+    test("light, looked at once", async ({ page, next }) => {
+      await openMap(page, next, CAMPUSES.york, "light");
+      await expect(page.locator(`${CAMPUS_PINS}:visible`).first()).toBeVisible();
+      await picture(page, "light-york-1-campus");
+      await seeAll(page).click();
+      await expectPins(page, WITH_A_POINT);
+      await picture(page, "light-york-2-every-pin");
     });
   });
 }

@@ -744,18 +744,20 @@ test("applied queries bring the results into view at the pinned header, never th
   root.scrollTop = 900;
   render("cleared");
   expect(calls.at(-1)).toEqual({ top: 2400, behavior: "instant" });
-  // A bar floating over its results (the 3D map) leaves the page where it is while it is on screen...
+  // A bar floating over its results (the 3D map) leaves the page where it is while it is high on the screen...
   overlays = true;
   render("free food");
   expect(calls).toHaveLength(2);
-  // ...and brings them back into view once it is not.
+  // ...and brings them back into view once it is not: low on the screen it shows too little of them.
+  barTop = 600;
+  render("the map picked from under the highlights");
+  expect(calls.at(-1)).toEqual({ top: 2400, behavior: "instant" });
   barTop = 900;
   render("free food, any day");
-  expect(calls.at(-1)).toEqual({ top: 2400, behavior: "instant" });
-  expect(calls).toHaveLength(3);
+  expect(calls).toHaveLength(4);
   rootAvailable = false;
   expect(() => render("search")).not.toThrow();
-  expect(calls).toHaveLength(3);
+  expect(calls).toHaveLength(4);
 });
 
 for (const [minPrice, maxPrice, selected] of [["", "", false], ["", "0", true], ["0", "", true], ["5", "10", true]] as const) {

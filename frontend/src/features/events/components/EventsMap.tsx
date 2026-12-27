@@ -64,9 +64,11 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
   const everyPin = useMemo(() => {
     const longitudes = venues.map(venue => venue.coordinates[0]);
     const latitudes = venues.map(venue => venue.coordinates[1]);
+    const edge = settings.map_marker_viewport_padding_px;
     return {
       bounds: [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)] as [number, number, number, number],
-      options: { padding: settings.map_marker_viewport_padding_px, maxZoom: settings.map_initial_zoom },
+      // The filter bar and the map's buttons float over its top, so the pins keep twice as far from it.
+      options: { padding: { top: 2 * edge, right: edge, bottom: edge, left: edge }, maxZoom: settings.map_initial_zoom },
     };
   }, [venues, settings]);
   const pinsOutsideOpeningView = openingView !== null && venues.some(venue => !openingView.contains(venue.coordinates));
@@ -87,6 +89,8 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
         onLoad={event => { mapLoaded.current = true; setOpeningView(event.target.getBounds()); collapseCredits(event.target.getContainer()); void refreshMarkers(); }}
         onMoveEnd={() => { void refreshMarkers(); }}
         onResize={() => { void refreshMarkers(); }}
+        // After a jump between zooms the last one's clusters linger beside the new pins; a map at rest holds only its own.
+        onIdle={() => { void refreshMarkers(); }}
         onSourceData={event => { if (event.sourceId === "events" && event.isSourceLoaded) void refreshMarkers(); }}
         onError={event => {
           // Source/tile errors may arrive before load. Keep that map alive so
