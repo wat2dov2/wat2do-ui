@@ -67,8 +67,8 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
     const edge = settings.map_marker_viewport_padding_px;
     return {
       bounds: [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)] as [number, number, number, number],
-      // The filter bar and the map's buttons float over its top, so the pins keep twice as far from it.
-      options: { padding: { top: 2 * edge, right: edge, bottom: edge, left: edge }, maxZoom: settings.map_initial_zoom },
+      // The filter bar and the map's buttons float over its top, and its bottom reaches below the fold, so the pins keep twice as far from both.
+      options: { padding: { top: 2 * edge, right: edge, bottom: 2 * edge, left: edge }, maxZoom: settings.map_initial_zoom },
     };
   }, [venues, settings]);
   const pinsOutsideOpeningView = openingView !== null && venues.some(venue => !openingView.contains(venue.coordinates));

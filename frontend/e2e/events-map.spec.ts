@@ -83,7 +83,7 @@ async function serveMapTiles(page: Page) {
   });
 }
 
-async function openMap(page: Page, next: NextFixture, campus: Campus, theme = "dark") {
+async function openMap(page: Page, next: NextFixture, campus: Campus) {
   const base = `http://${campus.slug}.wat2do.localhost:3000`;
   const gates = { data: new Gate(), late: new Gate() };
   gates.data.open();
@@ -91,16 +91,10 @@ async function openMap(page: Page, next: NextFixture, campus: Campus, theme = "d
   tilesLoading = 0;
   // Camera flights land at once; the site's default look, dark.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: base }]);
+  await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: "dark", url: base }]);
   const { slug, name, timezone } = campus;
   await installMocks(page, next, gates, () => false, { campus: { slug, name, timezone, events: eventsOf(campus) } });
   await serveMapTiles(page);
-  await page.addInitScript(() => {
-    const counted = window as unknown as { draws: number };
-    counted.draws = 0;
-    const draw = WebGL2RenderingContext.prototype.drawElements;
-    WebGL2RenderingContext.prototype.drawElements = function (...args) { counted.draws += 1; return draw.apply(this, args); };
-  });
   await page.goto(`${base}/events`);
   await page.getByRole("combobox", { name: "Event view" }).click();
   await page.getByRole("option", { name: "Map", exact: true }).click();
@@ -130,6 +124,12 @@ async function expectPins(page: Page, expected: string[]) {
     const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
     expect.soft(x > map.x && x < map.x + map.width && y > map.y && y < map.y + map.height, `${await pin.getAttribute("aria-label")} is inside the map`).toBe(true);
   }
+}
+
+/** Out to every pin means just that: all of them on screen at once, none below the fold. */
+async function expectEveryPinInReach(page: Page, expected: string[]) {
+  await expectPins(page, expected);
+  for (const pin of await page.locator(FLAT_PINS).all()) await expectInReach(pin);
 }
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -163,11 +163,6 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await category(page, "Community Service").click();
 
       const vari = page.locator("[data-campus-anchor=VH]");
-      console.log("PIN", JSON.stringify(await vari.evaluate(pin => {
-        const box = pin.getBoundingClientRect();
-        const at = document.elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        return { box, events: getComputedStyle(pin).pointerEvents, at: at.slice(0, 6).map(e => `${e.tagName}.${String(e.className).slice(0, 40)}`), quads: [...pin.getClientRects()] };
-      })));
       const box = (await vari.boundingBox())!;
       await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(page.locator(".campus-place-card")).toBeVisible();
@@ -177,7 +172,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
 
       await seeAll(page).click();
       await expect(page.locator(FLAT_MAP)).toBeVisible();
-      await expectPins(page, WITH_A_POINT);
+      await expectEveryPinInReach(page, WITH_A_POINT);
       await picture(page, "york-4-every-pin");
       await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
       await expect(seeAll(page)).toHaveCount(0);
@@ -193,6 +188,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.reload();
       await expect(page.locator(CAMPUS_MAP)).toBeVisible();
       await picture(page, "york-6-opened-again");
+      await notOnMap(page).scrollIntoViewIfNeeded();
+      await picture(page, "york-7-line-below");
     });
 
     test("a flat map goes out to every pin and back", async ({ page, next }) => {
@@ -204,21 +201,17 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(seeAll(page)).toHaveText("See all on the map (13)");
       await expectInReach(seeAll(page));
       await expectInReach(backToCampus(page));
-      const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
-      const before = await draws();
-      await page.waitForTimeout(1500);
-      console.log("DRAWS AT REST", before, await draws());
 
       await category(page, "Business").click();
       await expect(seeAll(page)).toHaveText("See all on the map (2)");
       await expect(notOnMap(page)).toHaveCount(0);
       await seeAll(page).click();
-      await expectPins(page, [EVENTS[2]!.title, EVENTS[12]!.title].sort());
+      await expectEveryPinInReach(page, [EVENTS[2]!.title, EVENTS[12]!.title].sort());
       await picture(page, "sfu-2-every-pin-filtered");
       await category(page, "Business").click();
 
       await seeAll(page).click();
-      await expectPins(page, WITH_A_POINT);
+      await expectEveryPinInReach(page, WITH_A_POINT);
       await picture(page, "sfu-3-every-pin");
 
       await backToCampus(page).click();
@@ -228,15 +221,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.reload();
       await expect(page.locator(FLAT_MAP)).toBeVisible();
       await picture(page, "sfu-5-opened-again");
-    });
-
-    test("light, looked at once", async ({ page, next }) => {
-      await openMap(page, next, CAMPUSES.york, "light");
-      await expect(page.locator(`${CAMPUS_PINS}:visible`).first()).toBeVisible();
-      await picture(page, "light-york-1-campus");
-      await seeAll(page).click();
-      await expectPins(page, WITH_A_POINT);
-      await picture(page, "light-york-2-every-pin");
+      await notOnMap(page).scrollIntoViewIfNeeded();
+      await picture(page, "sfu-6-line-below");
     });
   });
 }

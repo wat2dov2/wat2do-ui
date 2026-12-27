@@ -95,8 +95,8 @@
   font-size: 0.625rem;
   line-height: 1rem;
 }
-/* The phone sheet runs along the map's bottom edge, over where the credit sits. */
-.campus-place-card[data-mobile] ~ .campus-world-credit {
+/* The phone sheet runs over the credit, and the building it is about needs the little map left above it. */
+.campus-place-card[data-mobile] ~ :is(.event-map-actions, .campus-world-credit) {
   display: none;
 }
 .dark .campus-world {
