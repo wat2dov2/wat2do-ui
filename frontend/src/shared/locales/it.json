@@ -114,6 +114,9 @@
       "message": "In bocca al lupo per gli esami! 🍀",
       "cta": "Vedi gli eventi per staccare la spina"
     },
+    "holidays": {
+      "message": "Buone feste! ⛄"
+    },
     "localUniversity": "la tua università",
     "partnerEvent": {
       "message": "Pop-up di <partnerLink>{{partner}}</partnerLink>: {{when}}, presso {{venue}}. {{discount}} di sconto con il codice {{code}}.",

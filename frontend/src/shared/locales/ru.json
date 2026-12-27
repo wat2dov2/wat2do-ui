@@ -117,6 +117,9 @@
       "message": "Удачи на экзаменах! 🍀",
       "cta": "Открыть события для снятия стресса"
     },
+    "holidays": {
+      "message": "С праздниками! ⛄"
+    },
     "localUniversity": "вашего университета",
     "partnerEvent": {
       "message": "Поп-ап <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Скидка {{discount}} по промокоду {{code}}.",

@@ -108,6 +108,9 @@
       "message": "Chúc các bạn thi thật tốt! 🍀",
       "cta": "Xem sự kiện giảm căng thẳng"
     },
+    "holidays": {
+      "message": "Chúc bạn kỳ nghỉ lễ vui vẻ! ⛄"
+    },
     "localUniversity": "trường đại học của bạn",
     "partnerEvent": {
       "message": "Pop-up của <partnerLink>{{partner}}</partnerLink>: {{when}}, tại {{venue}}. Giảm {{discount}} với mã {{code}}.",

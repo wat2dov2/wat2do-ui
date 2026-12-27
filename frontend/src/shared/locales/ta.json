@@ -111,6 +111,9 @@
       "message": "தேர்வுகளுக்கு வாழ்த்துகள்! 🍀",
       "cta": "மனஅழுத்தம் குறைக்கும் நிகழ்வுகளைப் பார்க்கவும்"
     },
+    "holidays": {
+      "message": "விடுமுறைக் கால நல்வாழ்த்துகள்! ⛄"
+    },
     "localUniversity": "உங்கள் பல்கலைக்கழகம்",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> பாப்-அப்: {{when}}, {{venue}}. {{code}} குறியீட்டைப் பயன்படுத்தினால் {{discount}} தள்ளுபடி.",

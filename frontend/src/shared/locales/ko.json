@@ -108,6 +108,9 @@
       "message": "시험 잘 보세요! 🍀",
       "cta": "시험 스트레스 해소 이벤트 보기"
     },
+    "holidays": {
+      "message": "즐거운 연말 보내세요! ⛄"
+    },
     "localUniversity": "여러분의 대학교",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}, {{venue}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",

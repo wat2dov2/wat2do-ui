@@ -108,6 +108,9 @@
       "message": "Good luck on exams! 🍀",
       "cta": "See de-stress events"
     },
+    "holidays": {
+      "message": "Happy holidays! ⛄"
+    },
     "localUniversity": "your university",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}} at {{venue}}. {{discount}} off with code {{code}}.",
