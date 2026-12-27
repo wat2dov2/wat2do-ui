@@ -1857,6 +1857,58 @@ test.describe("Discovery before hydration", () => {
   }
 });
 
+test.describe("Sharing from a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a scanned code opens the event's share window, whose apps and share sheet carry the whole message", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "open", {
+        configurable: true,
+        value: (url: string | URL) => {
+          sessionStorage.setItem("e2e-line-share-url", String(url));
+          return null;
+        },
+      });
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data: ShareData) => {
+          sessionStorage.setItem("e2e-native-share-data", JSON.stringify(data));
+        },
+      });
+    });
+    await page.goto(`${BASE}/events/1?share=1`);
+
+    const shareWindow = page.getByRole("dialog", { name: "Invite friends" });
+    await expect(shareWindow).toBeVisible();
+    // The marker leaves the address, so copying it from there sends the plain link.
+    await expect(page).toHaveURL(`${BASE}/events/1`);
+    await expect(shareWindow.getByRole("button", { name: "Share on LINE" })).toHaveCount(0);
+
+    await shareWindow.getByRole("button", { name: "More", exact: true }).click();
+    await expect
+      .poll(() => page.evaluate(() => sessionStorage.getItem("e2e-native-share-data")))
+      .not.toBeNull();
+    const nativeShareData = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("e2e-native-share-data") ?? "null"),
+    );
+    expect(nativeShareData).toMatchObject({
+      title: "Tech Career Fair",
+      text: expect.stringContaining("SLC"),
+      url: `${BASE}/events/1`,
+    });
+
+    await shareWindow.getByRole("button", { name: "Share on LINE" }).click();
+    const lineShareUrl = new URL((await page.evaluate(() => sessionStorage.getItem("e2e-line-share-url")))!);
+    expect(lineShareUrl.origin + lineShareUrl.pathname).toBe("https://social-plugins.line.me/lineit/share");
+    expect(lineShareUrl.searchParams.get("url")).toBe(`${BASE}/events/1`);
+    expect(lineShareUrl.searchParams.get("text")).toContain("Tech Career Fair");
+    expect(lineShareUrl.searchParams.get("text")).toContain("SLC");
+
+    await shareWindow.getByRole("button", { name: "Close" }).click();
+    await expect(shareWindow).not.toBeVisible();
+  });
+});
+
 test.describe("Events Page", () => {
   test("Grid opens first, loads no map; price placeholders and Calendar share filters and event drawers", async ({ page, next }) => {
     const startsAt = new Date(Date.now() + 3_600_000).toISOString();
@@ -2483,67 +2535,22 @@ test.describe("Events Page", () => {
     ).toHaveCount(0);
     await eventDrawer.getByRole("button", { name: "Share" }).click();
 
-    await expect(page.getByRole("heading", { name: "Share" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Share on LINE" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Share on WeChat" })).toBeVisible();
+    const shareWindow = page.getByRole("dialog", { name: "Invite friends" });
+    await expect(shareWindow).toBeVisible();
     await expect(eventDrawer.getByRole("button", { name: "Delete" })).toHaveCount(0);
+    // This event has no poster, so its story comes in one look.
+    await expect(shareWindow.getByRole("link", { name: "Save picture" })).toHaveAttribute("href", /^\/events\/1\/story\.jpg\?look=title&/);
+    await expect(shareWindow.getByRole("button", { name: "Scroll forward" })).toHaveCount(0);
+    await expect(shareWindow.locator('[data-slot="share-phone-qr"] svg')).toBeVisible();
 
-    await page.evaluate(() => {
-      Object.defineProperty(window, "open", {
-        configurable: true,
-        value: (url: string | URL) => {
-          sessionStorage.setItem("e2e-line-share-url", String(url));
-          return null;
-        },
-      });
-      Object.defineProperty(navigator, "share", {
-        configurable: true,
-        value: async (data: ShareData) => {
-          sessionStorage.setItem("e2e-native-share-data", JSON.stringify(data));
-        },
-      });
-    });
-
-    await page.getByRole("button", { name: "Share on LINE" }).click();
-    const lineShareUrl = await page.evaluate(() =>
-      sessionStorage.getItem("e2e-line-share-url"),
-    );
-    expect(lineShareUrl).not.toBeNull();
-    const parsedLineShareUrl = new URL(lineShareUrl!);
-    expect(parsedLineShareUrl.origin).toBe("https://social-plugins.line.me");
-    expect(parsedLineShareUrl.pathname).toBe("/lineit/share");
-    expect(parsedLineShareUrl.searchParams.get("url")).toBe(`${BASE}/events/1`);
-    const lineShareText = parsedLineShareUrl.searchParams.get("text");
-    expect(lineShareText).toContain("Tech Career Fair");
-    expect(lineShareText).toContain("SLC");
-
-    await page.getByRole("button", { name: "Share on WeChat" }).click();
-    await expect
-      .poll(() => page.evaluate(() => sessionStorage.getItem("e2e-native-share-data")))
-      .not.toBeNull();
-    const nativeShareData = await page.evaluate(() =>
-      JSON.parse(sessionStorage.getItem("e2e-native-share-data") ?? "null"),
-    );
-    expect(nativeShareData).toMatchObject({
-      title: "Tech Career Fair",
-      text: expect.stringContaining("SLC"),
-      url: `${BASE}/events/1`,
-    });
-
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "share", {
-        configurable: true,
-        value: undefined,
-      });
-    });
-    await page.getByRole("button", { name: "Share on WeChat" }).click();
-    await expect(page.getByRole("heading", { name: "Scan with WeChat" })).toBeVisible();
-    await expect(page.locator('[data-slot="wechat-share-qr"] svg')).toBeVisible();
-    await page.getByRole("button", { name: "Back" }).click();
-    await expect(page.getByRole("button", { name: "Share on WeChat" })).toBeVisible();
+    await shareWindow.getByRole("button", { name: "Share on WeChat" }).click();
+    await expect(shareWindow.getByRole("heading", { name: "Scan with WeChat" })).toBeVisible();
+    await expect(shareWindow.locator('[data-slot="wechat-share-qr"] svg')).toBeVisible();
+    await shareWindow.getByRole("button", { name: "Back" }).click();
+    await expect(shareWindow.getByRole("button", { name: "Share on WeChat" })).toBeVisible();
 
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("heading", { name: "Share" })).not.toBeVisible();
+    await expect(shareWindow).not.toBeVisible();
 
     await eventDrawer.getByRole("button", { name: "Report" }).click();
 

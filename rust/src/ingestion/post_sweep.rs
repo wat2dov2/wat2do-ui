@@ -1,4 +1,6 @@
-//! The logged-out post sweep: every followed club's newest posts, read on a schedule.
+//! The logged-out post sweep: every followed club's newest posts, read on a schedule, and
+//! those of a new school's listed clubs until its account follows its first
+//! (`public.instagram_swept_accounts` says which accounts are read, for every query here).
 //!
 //! Instagram's daily digest carries about two thirds of a school's posts and its bell
 //! pushes almost none (2026-11-28 audit: Berkeley's sampled clubs 1 post in 8 seen), so
@@ -38,7 +40,9 @@
 //! The night pass (`night`, 23:00 to 08:30 Toronto time today, Tony 2026-11-29: every
 //! followed club read every night before the 9 AM carousels): inside the window every
 //! followed handle not read since the window began is due whatever its schedule (a page
-//! that did not render still waits `failed_retry_hours`), school by school, the school
+//! that did not render still waits `failed_retry_hours`; a club whose newest post is
+//! older than `quiet_after_days` is due every `quiet_every_nights` nights, 2026-12-26,
+//! since every club no longer fits in one night), school by school, the school
 //! whose wat2do account has the most followers first (latest
 //! `instagram_account_snapshots` row; a school with none goes last), and within a school
 //! by how recently a handle posts (the first `unknown_after_tiers` schedule tiers, then
@@ -60,6 +64,7 @@ use sqlx::PgPool;
 use super::club_logos::normalize_handle;
 use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
 use super::items::{queue_instagram, shortcode};
+use super::older_posts::may_still_come;
 use crate::controlbox::{
     INGESTION, PostSweepControl, PostSweepNight, PostSweepStep, post_sweep as controls,
 };
@@ -313,11 +318,18 @@ pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
     };
     let now = Utc::now();
     let seen = posts_since(&posts, window_start(due.read_at, now));
-    let queued = if seen.is_empty() {
+    if !seen.is_empty() {
+        remember_sightings(pool, &due.handle, &seen).await?;
+    }
+    let older = older_posts_to_come(&posts, window_start(due.read_at, now), now);
+    let urls: Vec<String> = seen
+        .into_iter()
+        .chain(older)
+        .map(|post| post.url.clone())
+        .collect();
+    let queued = if urls.is_empty() {
         0
     } else {
-        remember_sightings(pool, &due.handle, &seen).await?;
-        let urls: Vec<String> = seen.iter().map(|post| post.url.clone()).collect();
         queue_instagram(pool, &urls, &due.school).await?
     };
     Ok(Read::Profile {
@@ -454,31 +466,47 @@ fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
     seen
 }
 
-/// Every handle a school that is not hidden follows that is due a read (never one of a
-/// club that asked to be left out, `instagram_excluded_clubs.asked_by_club`), each with one of
-/// its schools (the first to follow it). Within a school, never read first (newest follows
+/// The grid's posts from before `since`, at most `older_post_days` days old, whose caption
+/// can still announce something to come (`older_posts`). A post already in the queue keeps
+/// its row, so each is read once, whichever read of the club finds it first.
+fn older_posts_to_come(
+    posts: &[GridPost],
+    since: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Vec<&GridPost> {
+    let oldest = now - TimeDelta::days(controls().older_post_days);
+    posts
+        .iter()
+        .filter(|post| {
+            post.posted_at.is_some_and(|at| {
+                at < since
+                    && at >= oldest
+                    && may_still_come(&post.caption, at.date_naive(), now.date_naive())
+            })
+        })
+        .collect()
+}
+
+/// Every account of `instagram_swept_accounts` that is due a read, each with one of its
+/// schools (the first to follow it). Within a school, never read first (newest follows
 /// first), then the most overdue; the schools share the reads in proportion to how many
 /// handles each has due, so a school whose clubs were all read before is not held behind
 /// another school's never-read backlog (2026-11-29: umanitoba got 1 read in 8 h while
 /// 1,700 newly followed US clubs went first).
 pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
     let rows: Vec<Due> = sqlx::query_as(
-        "WITH followed AS ( \
-           SELECT DISTINCT ON (f.handle) f.handle, s.slug AS school, f.followed_at \
-           FROM public.instagram_follow_candidates AS f \
-           JOIN public.schools AS s ON s.id = f.school_id \
-           WHERE f.status = 'followed' AND NOT s.hidden \
-             AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x \
-               WHERE x.asked_by_club AND x.ig_handle = lower(f.handle)) \
-           ORDER BY f.handle, f.followed_at NULLS LAST, s.slug \
+        "WITH accounts AS ( \
+           SELECT DISTINCT ON (handle) handle, slug AS school, followed_at \
+           FROM public.instagram_swept_accounts \
+           ORDER BY handle, followed_at NULLS LAST, slug \
          ), due AS ( \
-           SELECT f.handle, f.school, r.read_at, r.newest_post_at, r.due_at, \
-             row_number() OVER (PARTITION BY f.school ORDER BY r.handle IS NOT NULL, \
-               CASE WHEN r.handle IS NULL THEN f.followed_at END DESC NULLS LAST, \
-               r.due_at, f.handle) AS turn, \
-             count(*) OVER (PARTITION BY f.school) AS school_due \
-           FROM followed AS f \
-           LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle \
+           SELECT a.handle, a.school, r.read_at, r.newest_post_at, r.due_at, \
+             row_number() OVER (PARTITION BY a.school ORDER BY r.handle IS NOT NULL, \
+               CASE WHEN r.handle IS NULL THEN a.followed_at END DESC NULLS LAST, \
+               r.due_at, a.handle) AS turn, \
+             count(*) OVER (PARTITION BY a.school) AS school_due \
+           FROM accounts AS a \
+           LEFT JOIN public.instagram_post_sweep AS r ON r.handle = a.handle \
            WHERE r.handle IS NULL OR r.due_at <= now() \
          ) \
          SELECT handle, school, read_at, newest_post_at FROM due \
@@ -493,10 +521,11 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 }
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
-/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`). Every followed handle (but
-/// a club that asked to be left out) not
-/// read since `$1` is due (a page that did not render waits for its retry), plus anything
-/// the day's schedule has due. With `by_school`, school by school: a handle several schools
+/// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`, `$6` `quiet_after_days`,
+/// `$7` `quiet_every_nights`). Every account of
+/// `instagram_swept_accounts` not read since `$1` is due (a page that did not render waits
+/// for its retry), plus anything the day's schedule has due, but a quiet club read in the
+/// last `$7` nights, this one included, waits its turn. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
 /// queued for the first to follow it, like the day's list); without it, all schools mixed.
 /// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
@@ -506,23 +535,16 @@ WITH audience AS (
   FROM public.instagram_publishing_accounts AS a
   JOIN public.instagram_account_snapshots AS snapshot ON snapshot.account_key = a.account_key
   ORDER BY a.school_id, snapshot.captured_on DESC
-), follows AS (
-  SELECT f.handle, s.slug, f.followed_at, audience.followers_count
-  FROM public.instagram_follow_candidates AS f
-  JOIN public.schools AS s ON s.id = f.school_id
-  LEFT JOIN audience ON audience.school_id = s.id
-  WHERE f.status = 'followed' AND NOT s.hidden
-    AND NOT EXISTS (SELECT 1 FROM public.instagram_excluded_clubs AS x
-      WHERE x.asked_by_club AND x.ig_handle = lower(f.handle))
-), followed AS (
+), accounts AS (
   SELECT handle,
     (array_agg(slug ORDER BY followed_at NULLS LAST, slug))[1] AS school,
     (array_agg(slug ORDER BY followers_count DESC NULLS LAST, slug))[1] AS audience_school,
     max(followers_count) AS audience
-  FROM follows
+  FROM public.instagram_swept_accounts
+  LEFT JOIN audience USING (school_id)
   GROUP BY handle
 ), due AS (
-SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_post_at,
+SELECT a.handle, a.school, a.audience_school, a.audience, r.read_at, r.newest_post_at,
   CASE
     WHEN r.newest_post_at IS NULL AND r.outcome IS DISTINCT FROM 'no_profile' THEN $3::int + 1
     ELSE coalesce(
@@ -531,10 +553,15 @@ SELECT f.handle, f.school, f.audience_school, f.audience, r.read_at, r.newest_po
        WHERE r.newest_post_at > now() - make_interval(days => tier.days::int)),
       cardinality($2::bigint[]) + 2)
   END AS tier
-FROM followed AS f
-LEFT JOIN public.instagram_post_sweep AS r ON r.handle = f.handle
-WHERE r.handle IS NULL OR r.due_at <= now()
-  OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered')
+FROM accounts AS a
+LEFT JOIN public.instagram_post_sweep AS r ON r.handle = a.handle
+WHERE r.handle IS NULL OR (
+  (r.due_at <= now()
+    OR ((r.read_at IS NULL OR r.read_at < $1) AND r.outcome IS DISTINCT FROM 'not_rendered'))
+  AND (r.newest_post_at < now() - make_interval(days => $6)
+    AND r.read_at >= $1 - make_interval(days => $7 - 1)
+    AND r.outcome IS DISTINCT FROM 'not_rendered') IS NOT TRUE
+)
 )
 SELECT * FROM due
 ORDER BY CASE WHEN $4::bool THEN audience END DESC NULLS LAST,
@@ -588,12 +615,17 @@ pub async fn night_plan_in(
     let unknown_after = control.night.as_ref().map_or(days.len(), |night| {
         night.unknown_after_tiers.min(days.len())
     });
+    let (quiet_after, quiet_every) = control.night.as_ref().map_or((1, 1), |night| {
+        (night.quiet_after_days, night.quiet_every_nights)
+    });
     let rows: Vec<NightDue> = sqlx::query_as(NIGHT_DUE_SQL)
         .bind(since)
         .bind(&days)
         .bind(i32::try_from(unknown_after).unwrap_or(i32::MAX))
         .bind(by_school)
         .bind(active_last)
+        .bind(quiet_after)
+        .bind(quiet_every)
         .fetch_all(pool)
         .await?;
     Ok(rows
@@ -985,6 +1017,7 @@ mod tests {
         GridPost {
             url: format!("https://www.instagram.com/p/{code}/"),
             posted_at: posted_at.map(at),
+            caption: String::new(),
         }
     }
 
@@ -1026,6 +1059,33 @@ mod tests {
         assert_eq!(
             urls(posts_since(&grid, at("2026-11-14T00:00:00Z"))),
             ["https://www.instagram.com/p/A/"]
+        );
+    }
+
+    #[test]
+    fn an_older_post_is_queued_only_when_it_can_still_announce_something() {
+        let now = at("2026-12-26T12:00:00Z");
+        let since = now - TimeDelta::days(2);
+        let older = |code: &str, days: i64, caption: &str| GridPost {
+            posted_at: Some(now - TimeDelta::days(days)),
+            caption: caption.into(),
+            ..post(code, None)
+        };
+        let days = controls().older_post_days;
+        let grid = [
+            older("PINNED", days + 1, "Ski trip on January 22"),
+            older("FRESH", 1, "Ski trip on January 22"),
+            older("TRIP", 40, "Ski trip on January 22"),
+            older("TEAM", 40, "Meet our 2026-2027 team"),
+            post("REEL", None),
+            older("OLDEST", days, "Ski trip on January 22"),
+        ];
+        assert_eq!(
+            urls(older_posts_to_come(&grid, since, now)),
+            [
+                "https://www.instagram.com/p/TRIP/",
+                "https://www.instagram.com/p/OLDEST/",
+            ]
         );
     }
 

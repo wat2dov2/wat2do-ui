@@ -27,9 +27,15 @@ function luminance(hex: string): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
+/** WCAG contrast of two "#RRGGBB" colours, from 1 (the same) to 21. */
+export function contrastRatio(first: string, second: string): number {
+  const [darker, lighter] = [luminance(first), luminance(second)].sort((a, b) => a - b);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 /** What large text on the school's primary colour is set in: white, or its secondary colour on a primary too light for white. */
 export function getSchoolInk({ primary, secondary }: SchoolColors): string {
-  return 1.05 / (luminance(primary) + 0.05) >= 3 ? "#FFFFFF" : secondary;
+  return contrastRatio(primary, "#FFFFFF") >= 3 ? "#FFFFFF" : secondary;
 }
 
 /** Page tokens share the school directory already embedded in the document. */

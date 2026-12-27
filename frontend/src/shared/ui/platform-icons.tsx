@@ -99,6 +99,14 @@ export function DiscordIcon({ className }: { className?: string }) {
   );
 }
 
+export function MessagesIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 3C6.5 3 2 6.6 2 11.1c0 2.6 1.5 4.9 3.8 6.4-.1 1.2-.7 2.4-1.6 3.3 1.9-.1 3.6-.8 5-1.9.9.2 1.8.3 2.8.3 5.5 0 10-3.6 10-8.1S17.5 3 12 3z" />
+    </svg>
+  );
+}
+
 export function LineIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor">

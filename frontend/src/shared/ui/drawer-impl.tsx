@@ -10,6 +10,7 @@ import { Button } from "@/shared/ui/button"
 import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react"
 
 import { DrawerContentNodeContext, useDrawerPortalContainer } from "@/shared/ui/drawer-portal-context"
+import { overlayTitleClasses, type OverlayTitleSize } from "@/shared/ui/overlay-title"
 
 /*
  * The vaul-based drawer. Import it only through `@/shared/ui/drawer`, which loads
@@ -58,7 +59,7 @@ DrawerOverlay.displayName = "DrawerOverlay"
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DrawerPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { size?: "default" | "wide" | "detail" }
+  React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Content> & { size?: "default" | "wide" | "detail" | "sheet" }
 >(({ className, children, size = "default", ...props }, ref) => {
   // Opening a drawer moves focus to the first focusable child. When that is a
   // text field on a touch device, the keyboard opens and the browser scales the
@@ -100,6 +101,8 @@ const DrawerContent = React.forwardRef<
             "data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=right]:sm:max-w-sm",
             "data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=left]:sm:max-w-sm",
             size === "wide" && "data-[vaul-drawer-direction=bottom]:max-w-screen-2xl lg:data-[vaul-drawer-direction=bottom]:h-[85dvh]",
+            // A phone's own share sheet in shape: rounder, a smaller grip, and up to the whole screen.
+            size === "sheet" && "bg-surface data-[vaul-drawer-direction=bottom]:max-w-md data-[vaul-drawer-direction=bottom]:max-h-[calc(100dvh-1rem)] data-[vaul-drawer-direction=bottom]:rounded-t-[28px] data-[vaul-drawer-direction=bottom]:border-t-0 [&>[data-slot=drawer-handle]]:mt-2.5 [&>[data-slot=drawer-handle]]:h-[5px] [&>[data-slot=drawer-handle]]:w-[38px] [&>[data-slot=drawer-handle]]:bg-border",
             size === "detail" && "p-0 [&_[data-slot=drawer-handle]]:hidden data-[vaul-drawer-direction=bottom]:max-w-screen-lg",
             className
           )}
@@ -177,12 +180,13 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 function DrawerTitle({
   className,
+  size = "default",
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Title>) {
+}: React.ComponentProps<typeof DrawerPrimitive.Title> & { size?: OverlayTitleSize }) {
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("text-lg leading-none font-semibold text-foreground", className)}
+      className={cn("text-foreground", overlayTitleClasses[size], className)}
       {...props}
     />
   )

@@ -127,7 +127,8 @@ class _Device:
     def find(self, pattern, nodes=None):
         return next((n for n in (nodes or self.screen()) if n.labelled(pattern)), None)
 
-    def watch(self, look, seconds=None):
+    def watch(self, look, seconds=None, fresh=False):
+        assert fresh, "the kept-running screen reader returns earlier screens here"
         return look(self.screen())
 
     def wait_for(self, pattern, seconds=None):
@@ -193,6 +194,32 @@ def test_no_tap_on_these_screens_can_change_a_setting():
     assert tapped == {"_PROFILE_TAB", "_OPTIONS", "_HOME_TAB"}
     # Besides those, only a control a read found is tapped: Options again, Account Status.
     assert re.findall(r"device\.tap\((\w+)\)", source) == ["node", "shown", "row"]
+
+
+class _EndedStarts(_Device):
+    """An app Android ends while it starts, a few times: the phone's home screen shows."""
+
+    def __init__(self, account, shot, ended):
+        super().__init__(account, shot)
+        self.ended = ended
+
+    def screen(self):
+        if self.steps.count("open") <= self.ended:
+            return [_node("", (90, 1970, 250, 2130), description="Instagram")]
+        return super().screen()
+
+
+def test_an_app_android_ended_while_it_started_is_opened_again():
+    device = _EndedStarts("wat2do.yorku", _screenshot([(row, GREEN) for row in ROWS]), 2)
+    assert module.read_account_status(device, 0, "wat2do.yorku").status == "clear"
+    assert device.steps[:4] == ["reset", "open", "open", "open"]
+
+
+def test_an_app_that_never_starts_fails_the_read():
+    device = _EndedStarts("wat2do.yorku", _screenshot([]), 99)
+    with pytest.raises(EmulatorError, match="never started"):
+        module.read_account_status(device, 0, "wat2do.yorku")
+    assert device.steps == ["reset"] + ["open"] * 4
 
 
 class _LongSettings(_Device):

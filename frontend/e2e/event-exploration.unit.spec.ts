@@ -4,7 +4,7 @@ import type { Event } from "../src/shared/types";
 import { eventToPreview } from "../src/features/auth/utils/eventPreview";
 import { toCalendarEvents } from "../src/features/events/lib/calendarEvents";
 import { controlBox } from "../src/shared/config/controlBox";
-import { getEventStreetAddress } from "../src/shared/utils/event";
+import { getEventImageStatus, getEventStreetAddress } from "../src/shared/utils/event";
 import { getRecencyBadge } from "../src/shared/utils/date";
 
 function event(occurrences: Event["occurrences"]): Event {
@@ -71,6 +71,23 @@ test("getRecencyBadge prefers new, then updated, then nothing", () => {
 
   // A stamp at or before creation is not an edit (positions start updated_at == added_at).
   expect(badge(old, old, "2026-10-20T11:59:00Z")).toBeUndefined();
+});
+
+test("an event's picture shows one status: subscribed, then featured, then new, then updated", () => {
+  const now = new Date("2026-12-26T20:00:00Z");
+  const recent = "2026-12-26T14:00:00Z";
+  const old = "2026-12-10T12:00:00Z";
+  const status = (featured: boolean, isGoing: boolean, announcedAt = old, updatedAt: string | null = null) =>
+    getEventImageStatus({ featured, announced_at: announcedAt, added_at: announcedAt, last_source_changed_at: updatedAt }, isGoing, now);
+
+  expect(status(true, true, recent)).toBe("going");
+  expect(status(true, false, recent)).toBe("featured");
+  expect(status(true, false, old, recent)).toBe("featured");
+  expect(status(true, false)).toBe("featured");
+  expect(status(false, true, recent)).toBe("going");
+  expect(status(false, false, recent)).toBe("new");
+  expect(status(false, false, old, recent)).toBe("updated");
+  expect(status(false, false)).toBeUndefined();
 });
 
 test("New counts from when the club posted, up to 24 hours, and a late find is neither new nor updated", () => {

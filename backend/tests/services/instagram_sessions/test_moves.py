@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -946,8 +947,12 @@ def carousel(monkeypatch):
 
 
 def test_status_gives_the_plan_for_finishing_the_carousel_by_hand(carousel):
+    posted = datetime.now(timezone.utc) - timedelta(minutes=7, seconds=20)
+    carousel.waiting["published_at"] = posted.isoformat()
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
     assert plan["permalink"] == WAITING["permalink"]
+    # The post's age as the app shows it, so an older post is never taken for this one.
+    assert plan["posted_minutes_ago"] == 7
     assert plan["song_due"] and plan["engage_due"] and plan["story_due"]
     # The songs in play order, as many as a sitting tries.
     assert plan["songs"] == [f"song {n}" for n in range(moves._PLANNED_SONGS)]
@@ -973,22 +978,25 @@ def test_a_retried_song_gets_no_second_gif_and_a_done_story_is_not_planned(carou
     assert plan["gif"] is None and not plan["story_due"] and "story_posts" not in plan
 
 
-def test_a_first_pass_plans_the_edit_and_story_but_leaves_like_gif_and_repost(
+def test_a_first_pass_plans_only_the_edit_and_leaves_story_like_gif_and_repost(
     carousel, monkeypatch
 ):
+    # 2026-12-25: first passes that shared the story too left the eighth of eight
+    # carousels without its song for 145 minutes.
     monkeypatch.setenv("WAT2DO_SITTING_FIRST_PASS", "1")
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
-    assert plan["song_due"] and plan["story_due"] and not plan["engage_due"]
-    assert plan["songs"] and "gif" not in plan
+    assert plan["song_due"] and not plan["story_due"] and not plan["engage_due"]
+    assert plan["songs"] and "gif" not in plan and "story_posts" not in plan
 
 
-def test_the_later_sitting_gets_the_like_gif_and_repost_its_first_pass_left(carousel):
-    # The first pass set the song (one try) and shared the story.
-    carousel.waiting = carousel.story = None
+def test_the_later_sitting_gets_the_story_like_gif_and_repost_its_first_pass_left(carousel):
+    # The first pass set the song (one try).
+    carousel.waiting = None
     carousel.left = dict(WAITING, music_attempts=1)
     plan = moves.status(None, SimpleNamespace())["carousel_plan"]
     assert plan["permalink"] == WAITING["permalink"]
-    assert plan["engage_due"] and not plan["song_due"] and not plan["story_due"]
+    assert plan["story_due"] and plan["engage_due"] and not plan["song_due"]
+    assert plan["story_posts"] == ["https://www.instagram.com/p/X/"]
     assert plan["gif"]["first_event"] == {"title": "Chess Night"}
     assert "songs" not in plan
 

@@ -42,7 +42,10 @@ log = logging.getLogger(__name__)
 CONTROL = controlbox.instagram_emulator
 _BOUNDS = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 _LAUNCHER_ACTIVITY = "com.instagram.mainactivity.LauncherActivity"
-_SCREEN_READ_ATTEMPTS = 5
+# How long one read of the screen keeps trying. An Instagram that is starting on a busy Mac
+# answers nothing for over 20 s, and only then does Android offer to wait for it (2026-12-26:
+# a read that gave up after five tries missed that by 4 s).
+_SCREEN_READ_SECONDS = 60
 # Where a drag that turns a pager left goes down, moves and lifts, as shares of its width.
 _DRAG_LEFT = (0.917, 0.824, 0.685, 0.512, 0.338, 0.164, 0.049, 0.014)
 # Every job that drives the emulator holds this lock, so two never tap at once.
@@ -55,8 +58,9 @@ _UNICODE_IME = "com.github.uiautomator/.AdbKeyboard"
 _UNICODE_IME_PACKAGE = "com.github.uiautomator"
 _UNICODE_IME_APK = Path(__file__).parent / "assets" / "unicode-keyboard.apk"
 _UNICODE_IME_SHA256 = "6f85594700ad96de89d012b3767049c2c6988510b68b31b439dd2a6dd93a30c9"
-_UNICODE_IME_READY_LOOKS = 20
-_UNICODE_IME_SENDS = 3
+# How long it gets to become the input method, and then to start typing into the field: on
+# a busy Mac Android started it a moment after three quick sends had given up (2026-12-26).
+_UNICODE_IME_SECONDS = 60
 # Activity.RESULT_OK, which the input method answers a broadcast it typed with.
 _BROADCAST_OK = "result=-1"
 # Touched after each reclaim; the caches it deletes refill as the app is used, so
@@ -83,6 +87,9 @@ _NETWORK_POLL_SECONDS = 5
 _POLL_SECONDS = 0.5
 # Dialogs one wait answers before it stops expecting the screen to change for them.
 _PROMPTS_PER_WAIT = 5
+# How often one wait gives an app that isn't responding more time before it closes
+# Instagram.
+_WAITS_PER_WAIT = 2
 # Finger moves in one ``drag`` after its first.
 _DRAG_STEPS = 8
 _DRAG_REST_SECONDS = 0.08
@@ -355,14 +362,19 @@ class EmulatorDevice:
         return completed.stdout
 
     def screen(self) -> list[Node]:
-        for attempt in range(_SCREEN_READ_ATTEMPTS):
+        give_up = None
+        while True:
             try:
                 root = self._read_screen()
                 break
             except EmulatorError:
                 # The reader can fail to start or stop answering on a busy emulator (the
-                # next read starts it again), and no window may be active for a moment.
-                if attempt == _SCREEN_READ_ATTEMPTS - 1:
+                # next read starts it again), and an app that is frozen or still starting
+                # leaves no active window to read.
+                now = self._monotonic()
+                if give_up is None:
+                    give_up = now + _SCREEN_READ_SECONDS
+                elif now >= give_up:
                     raise
                 self._sleep(1)
         nodes = []
@@ -433,7 +445,13 @@ class EmulatorDevice:
             raise EmulatorError(f"Instagram never showed {pattern.pattern}")
         return node
 
-    def watch(self, look: Callable[[list[Node]], _Seen], *, seconds: float | None = None) -> _Seen:
+    def watch(
+        self,
+        look: Callable[[list[Node]], _Seen],
+        *,
+        seconds: float | None = None,
+        fresh: bool = False,
+    ) -> _Seen:
         """Read the screen until ``look`` finds what it is after, for at most ``seconds``
         (``screen_wait_seconds`` when not given), and return its last answer.
 
@@ -441,11 +459,18 @@ class EmulatorDevice:
         A screen that cannot be read yet, such as while the app starts afresh or Android
         switches users, is waited out too. A dialog covering the app is answered
         (``_prompt``) unless it is what ``look`` is after, a few at most, so one that
-        will not go away cannot hold the wait forever.
+        will not go away cannot hold the wait forever. Pressing Wait on one starts the
+        wait's time again.
+
+        With ``fresh`` each read starts a new screen reader, for screens on which the
+        kept-running one goes on returning an earlier one.
         """
-        deadline = self._monotonic() + (seconds or CONTROL.screen_wait_seconds)
-        answered = 0
+        limit = seconds or CONTROL.screen_wait_seconds
+        deadline = self._monotonic() + limit
+        answered = waits = 0
         while True:
+            if fresh:
+                self.release_screen()
             try:
                 nodes = self.screen()
             except EmulatorError:
@@ -455,24 +480,29 @@ class EmulatorDevice:
             seen = look(nodes)
             if seen:
                 return seen
-            prompt = self._prompt(nodes)
+            prompt = self._prompt(nodes, close_frozen=waits >= _WAITS_PER_WAIT)
             if prompt is not None and answered < _PROMPTS_PER_WAIT:
                 self.tap(prompt)
                 answered += 1
+                if prompt.labelled(_WAIT):
+                    waits += 1
+                    deadline = self._monotonic() + limit
                 continue
             if self._monotonic() >= deadline:
                 return seen
             self._sleep(_POLL_SECONDS)
 
-    def _prompt(self, nodes: list[Node]) -> Node | None:
+    def _prompt(self, nodes: list[Node], *, close_frozen: bool) -> Node | None:
         """The safe answer to a dialog covering the app, if one is showing.
 
         One-time announcements ("Introducing instants", the note after an account's
         first repost and the like), the low storage warning and Android's
         not-responding dialog cover the app until answered; declining, closing or
-        waiting is always safe. A frozen Instagram rarely comes back, so it is closed
-        and the next step reopens it; Android's own processes are waited for. Login
-        info is saved when offered after an account switch, so a later logout can come
+        waiting is always safe. An app that isn't responding is waited for: on a busy Mac
+        Android says it of an Instagram that is still starting, and closing that one only
+        makes it start over (2026-12-25). With ``close_frozen`` Instagram is closed and
+        the next step reopens it; Android's own processes never are. Login info is saved
+        when offered after an account switch, so a later logout can come
         back without a password. Instagram's note that it logged an account out is
         acknowledged, so the app's other accounts go on; that account needs a person.
         """
@@ -492,7 +522,11 @@ class EmulatorDevice:
                 match["account"] if match else "an account",
             )
             prompt = self.find(_OK, nodes)
-        if prompt is None and self.find(_INSTAGRAM_NOT_RESPONDING, nodes) is not None:
+        if (
+            prompt is None
+            and close_frozen
+            and self.find(_INSTAGRAM_NOT_RESPONDING, nodes) is not None
+        ):
             prompt = self.find(_CLOSE_APP, nodes)
         if prompt is None and self.find(_NOT_RESPONDING, nodes) is not None:
             prompt = self.find(_WAIT, nodes)
@@ -664,20 +698,23 @@ class EmulatorDevice:
         self.adb("shell", "pm", "install-existing", "--user", str(user), _UNICODE_IME_PACKAGE)
 
     def _wait_for_unicode_ime(self, user: int) -> None:
-        for _ in range(_UNICODE_IME_READY_LOOKS):
+        deadline = self._monotonic() + _UNICODE_IME_SECONDS
+        while True:
             current = self.adb(
                 "shell", "settings", "--user", str(user), "get", "secure", "default_input_method"
             ).strip()
             if current == _UNICODE_IME:
                 return
+            if self._monotonic() >= deadline:
+                raise EmulatorError("The unicode keyboard did not become the input method")
             self._sleep(_POLL_SECONDS)
-        raise EmulatorError("The unicode keyboard did not become the input method")
 
     def _send_unicode(self, user: int, text: str) -> None:
         """One broadcast the input method types; tried again while it is still binding to
         the field."""
         encoded = base64.b64encode(text.encode()).decode()
-        for _ in range(_UNICODE_IME_SENDS):
+        deadline = self._monotonic() + _UNICODE_IME_SECONDS
+        while True:
             answer = self.adb(
                 "shell",
                 "am",
@@ -692,8 +729,9 @@ class EmulatorDevice:
             )
             if _BROADCAST_OK in answer:
                 return
+            if self._monotonic() >= deadline:
+                raise EmulatorError("The unicode keyboard did not type into the field")
             self._sleep(_POLL_SECONDS)
-        raise EmulatorError("The unicode keyboard did not type into the field")
 
     def scroll_down(self) -> None:
         """Swipe up through the middle of the screen with a slightly uneven hand."""

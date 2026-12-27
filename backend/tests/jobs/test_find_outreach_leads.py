@@ -12,6 +12,7 @@ def test_launch_agent_sweeps_on_the_control_box_interval_without_logs():
     assert payload["StartInterval"] == job.controlbox.outreach.sweep_interval_hours * 3600
     assert payload["StandardOutPath"] == payload["StandardErrorPath"] == "/dev/null"
     assert ".local/bin" in payload["EnvironmentVariables"]["PATH"]
+    assert payload["ProcessType"] == "Interactive" and payload["Nice"] == 10
 
 
 @pytest.mark.parametrize(

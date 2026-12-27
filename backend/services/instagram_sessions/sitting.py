@@ -32,14 +32,16 @@ move logs its own start and end. A sitting that ends without recording a song fo
 posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
 retried forever.
 
-While several posted carousels wait for their songs (the morning post puts a dozen up at
-9:35), each of their sittings is only a first pass (Tony, 2026-12-07, of the post to song and
-story delay: "compress all those failed moves way down and the delay"; one full sitting a school had left the 13th carousel waiting 2.5 hours for its
-song): the edit (place, club tags, song) and the story shares, leaving the like, the GIF
-and the repost for the school's later sitting of the day (``first_pass_due``). That later
-sitting comes after every waiting carousel's first pass, before the schools with nothing
-left to finish, and ``ig status`` gives it those three steps (``engage_due``) for the
-carousel the first pass left.
+While several posted carousels wait for their songs (the morning post, or a person, puts
+many up within minutes), each of their sittings is only a first pass (Tony, 2026-12-07, of
+the post to song and story delay: "compress all those failed moves way down and the
+delay"): the edit (place, club tags, song), leaving the story shares, the like, the GIF and
+the repost for the school's later sitting of the day (``first_pass_due``). A first pass
+that shared the story too took 10 to 28 minutes, so on 2026-12-25 the eighth carousel waited
+145 minutes for its song. The later sittings come after every waiting carousel's first
+pass, in the order of those passes, before the schools with nothing left to finish, and
+``ig status`` gives them the story (``story_due``) and the other three steps
+(``engage_due``) for the carousel the first pass left.
 
 An account resting after an Instagram challenge or action limit (``notification.pause``,
 which ``ig shot`` and ``ig back`` set the moment one shows) gets no sitting until the rest
@@ -140,7 +142,8 @@ def left_to_do(now: datetime) -> list[str]:
             ),
             key=lambda school: (
                 school not in ready,
-                school not in left,
+                # The first passes ran soonest posted first; so do the stories they left.
+                list(left).index(school) if school in left else len(left),
                 -followers.get(school, 0),
                 school,
             ),
@@ -150,10 +153,10 @@ def left_to_do(now: datetime) -> list[str]:
 
 
 def first_pass_due(school: str, now: datetime | None = None) -> bool:
-    """Whether the school's sitting is only a first pass (the edit and the story shares):
-    its carousel waits for its song while another school's carousel waits too, so every
-    waiting carousel gets its song and story before any sitting likes, comments a GIF or
-    reposts (Tony, 2026-12-07). The last carousel waiting gets its whole sitting at once."""
+    """Whether the school's sitting is only a first pass (the edit): its carousel waits for
+    its song while another school's carousel waits too, so every waiting carousel gets its
+    song before any sitting shares to the story, likes, comments a GIF or reposts (Tony,
+    2026-12-07). The last carousel waiting gets its whole sitting at once."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     waiting = [
         waiting_school
@@ -173,8 +176,8 @@ def run(
 ) -> dict[str, Any] | None:
     """Give the school's turn to Claude. The worker holds the emulator on the school's
     account; the screen reader is let go so the moves can start their own. A first pass
-    (``first_pass_due``) leaves the like, GIF and repost of the carousel it finished for
-    the school's later sitting, which is still due."""
+    (``first_pass_due``) leaves the story, like, GIF and repost of the carousel it edited
+    for the school's later sitting, which is still due."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     device.release_screen()
     waiting_before = _song_waiting(school)
@@ -221,8 +224,9 @@ def run(
 def _settle_pass(
     school: str, day: date, first_pass: bool, waiting_before: tuple[str, int] | None
 ) -> None:
-    """After a first pass, keep its carousel's like, GIF and repost for the school's later
-    sitting; after any other sitting they are done (or tried), so never given twice."""
+    """After a first pass, keep its carousel for the school's later sitting: its like, GIF
+    and repost, and its place in line for the story; after any other sitting they are done
+    (or tried), so never given twice."""
     state = _state()
     left = state.setdefault(day.isoformat(), {}).setdefault("left_for_later", {})
     if first_pass:
@@ -321,8 +325,8 @@ def _environment(
             "WAT2DO_ADB_SERIAL": EMULATOR.serial,
         }
     )
-    # What `ig status` plans: a first pass leaves the like, GIF and repost for later, and
-    # the later sitting gets them for the carousel its first pass left.
+    # What `ig status` plans: a first pass leaves the story, like, GIF and repost for later,
+    # and the later sitting gets them for the carousel its first pass left.
     if first_pass:
         environment["WAT2DO_SITTING_FIRST_PASS"] = "1"
     if left is not None:
@@ -482,8 +486,8 @@ def _mark_sat(school: str, day: date) -> None:
 
 
 def _left_for_later(day: date) -> dict[str, str]:
-    """Schools whose first pass today left their carousel's (batch id) like, GIF and repost
-    for their later sitting."""
+    """Schools whose first pass today left their carousel's (batch id) story, like, GIF and
+    repost for their later sitting, in the order of those passes."""
     return dict(_state().get(day.isoformat(), {}).get("left_for_later", {}))
 
 

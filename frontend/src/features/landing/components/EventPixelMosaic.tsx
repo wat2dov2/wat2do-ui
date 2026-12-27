@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import Image from "next/image";
 import navLogo from "@/assets/wat2do-logo-nav.webp";
+import { useRequestSchool } from "@/app/client-providers";
 import type { MosaicEventCard } from "@/features/landing/components/MosaicEventCard";
 import { useHeldSquare } from "@/features/landing/hooks/useHeldSquare";
-import { loadFullAtlas, loadMosaicManifest, loadPreviewAtlas, previewAtlasUrl } from "@/features/landing/lib/eventMosaicAtlas";
+import { loadSchoolMosaic, schoolMosaicUrl } from "@/features/landing/lib/eventMosaicAtlas";
 import {
   startEventPixelMosaic,
   type MosaicButton,
@@ -14,7 +15,10 @@ import {
   type MosaicLook,
 } from "@/features/landing/lib/eventPixelMosaic";
 import { useDarkMode } from "@/shared/hooks/useDarkMode";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { getSchoolColors } from "@/shared/lib/schoolBranding";
 import { cn } from "@/shared/lib/utils";
+import type { Event } from "@/shared/types";
 
 /**
  * Small squares with half-pixel gutters, a few changing every second: each square
@@ -34,8 +38,8 @@ interface EventPixelMosaicProps {
   /** Every square in full colour instead of muted grey around the logo and headline. */
   fullColour?: boolean;
   /**
-   * The mosaic is the first thing its page shows: its first-paint atlas is
-   * preloaded with the page, so it can draw as soon as the page runs.
+   * The mosaic is the first thing its page shows: the file with its first
+   * paint is preloaded with the page, so it can draw as soon as the page runs.
    */
   priority?: boolean;
   /** The element the Wat2Do logo is drawn behind, in the same card; none draws no logo. */
@@ -64,7 +68,7 @@ interface EventPixelMosaicProps {
     hover: number | null;
     onLayout: (layout: MosaicButtonLayout | null) => void;
   };
-  /** Resting the mouse on a square shows the event its poster is from, as its event card. */
+  /** Resting the mouse on a square shows the event its poster is from, as its event card; a position's poster shows none. */
   eventCards?: boolean;
 }
 
@@ -72,8 +76,9 @@ interface EventPixelMosaicProps {
 const PHRASE_MS = 9000;
 
 /**
- * A grid of real scraped event posters. Fills its positioned parent and is
- * decorative. Nothing downloads until it nears the viewport; an 8 px copy
+ * A grid of the school's own event and position posters (Tony, 2026-12-25), or
+ * of plain squares in its colours while it has too few. Fills its positioned
+ * parent and is decorative. Nothing downloads until it nears the viewport; an 8 px copy
  * paints first and the sharp atlas follows. Under reduced motion it is a still
  * mosaic. The event cards, and the events they show, load once the mouse
  * first reaches a mosaic that has them.
@@ -83,16 +88,28 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
   const controllerRef = useRef<MosaicController | null>(null);
   const [ready, setReady] = useState(false);
   const { held, release, onPointerMove } = useHeldSquare(controllerRef);
-  const [Card, setCard] = useState<typeof MosaicEventCard | null>(null);
+  const school = useRequestSchool();
+  const branding = useSchoolDirectory().schoolBySlug.get(school);
+  const loadMosaic = useCallback(() => loadSchoolMosaic(school, branding && getSchoolColors(branding)), [school, branding]);
+  const [cards, setCards] = useState<{ Card: typeof MosaicEventCard; events: (Event | null)[] } | null>(null);
   const cardRequested = useRef(false);
-  // The card loads at the mouse's first move, not as it enters: a mouse already over the mosaic
+  const loadCards = async () => {
+    const { loadEvents } = await loadMosaic();
+    if (!loadEvents) return;
+    const [{ MosaicEventCard: Card }, events] = await Promise.all([
+      import("@/features/landing/components/MosaicEventCard"),
+      loadEvents(),
+    ]);
+    setCards({ Card, events });
+  };
+  // The cards load at the mouse's first move, not as it enters: a mouse already over the mosaic
   // when the page becomes interactive never enters it. Without the cards the mosaic is only a
   // backdrop, so a failed load is let go. A touch cannot rest on a square, so it shows none.
   const trackPointer = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType === "touch") return;
     if (!cardRequested.current) {
       cardRequested.current = true;
-      import("@/features/landing/components/MosaicEventCard").then((module) => setCard(() => module.MosaicEventCard), () => {});
+      void loadCards().catch(() => {});
     }
     onPointerMove(event);
   };
@@ -131,13 +148,13 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
     const spelledButtons = buttonsRef.current;
 
     const start = async () => {
-      const [manifest, preview] = await Promise.all([loadMosaicManifest(), loadPreviewAtlas()]);
+      const { posters, logoMask, logoColours, firstAtlas, loadFullAtlas } = await loadMosaic();
       if (cancelled) return;
       controller?.stop();
-      controller = startEventPixelMosaic(canvas, preview, { ...LOOK, tileSize, fullColour }, !motion.matches, {
-        posters: manifest.posters,
-        logoMask: manifest.logoMask,
-        logoColours: manifest.logoColours,
+      controller = startEventPixelMosaic(canvas, firstAtlas, { ...LOOK, tileSize, fullColour }, !motion.matches, {
+        posters,
+        logoMask,
+        logoColours,
         logoRegion: () => regionOf(logoRegion?.current),
         onDark: isDarkMode,
         title: headline && {
@@ -157,6 +174,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
       controllerRef.current = controller;
       controller.setHover(buttonsRef.current?.hover ?? null);
       setReady(true);
+      if (!loadFullAtlas) return;
       const full = await loadFullAtlas();
       if (!cancelled) controller.setAtlas(full);
     };
@@ -178,7 +196,9 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
       controller?.stop();
     };
     // titleWords stands in for the headline and buttons, which are read through refs.
-  }, [logoRegion, titleWords, isDarkMode, tileSize, fullColour, release]);
+  }, [loadMosaic, logoRegion, titleWords, isDarkMode, tileSize, fullColour, release]);
+
+  const heldEvent = held && cards?.events[held.poster];
 
   return (
     // Until the first atlas paints, the face is a plain card in the skeleton tone the rest
@@ -189,7 +209,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
       {...(eventCards && { onPointerMove: trackPointer, onPointerLeave: release })}
     >
       {/* React hoists this into the page's head. */}
-      {priority ? <link rel="preload" as="image" href={previewAtlasUrl} /> : null}
+      {priority ? <link rel="preload" as="fetch" crossOrigin="anonymous" href={schoolMosaicUrl(school)} /> : null}
       {ready ? null : (
         <div className="absolute inset-0 grid place-items-center">
           <Image src={navLogo} alt="" width={68} height={48} loading="eager" className="h-12 w-[68px] object-contain" />
@@ -200,7 +220,7 @@ export function EventPixelMosaic({ priority = false, tileSize = LOOK.tileSize, f
         data-slot="event-pixel-mosaic"
         className={cn("block motion-safe:transition-opacity motion-safe:duration-150", ready ? "opacity-100" : "opacity-0")}
       />
-      {held && Card ? <Card square={held} /> : null}
+      {heldEvent && cards ? <cards.Card square={held} event={heldEvent} /> : null}
     </div>
   );
 }

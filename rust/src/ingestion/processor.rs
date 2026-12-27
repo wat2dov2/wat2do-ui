@@ -160,7 +160,7 @@ impl Processor {
             return Ok(false);
         };
         let Some(shortcode) = items::shortcode(&item.source_url) else {
-            items::mark(&self.pool, &item, "gone").await?;
+            items::mark(&self.pool, &item, "gone", None).await?;
             self.count("gone").await;
             return Ok(true);
         };
@@ -179,7 +179,7 @@ impl Processor {
             Ok(None) => {
                 // An empty page is usually a deleted post; look once more before giving up.
                 if item.attempts >= 2 {
-                    items::mark(&self.pool, &item, "gone").await?;
+                    items::mark(&self.pool, &item, "gone", None).await?;
                     self.count("gone").await;
                 } else {
                     items::release(&self.pool, &item, Stage::Fetch, None).await?;
@@ -198,7 +198,7 @@ impl Processor {
                         self.presort_batch(batch).await?;
                     }
                 } else {
-                    items::settle_fetched(&self.pool, &item, &post, "ready").await?;
+                    items::settle_fetched(&self.pool, &item, &post, "ready", None).await?;
                 }
                 self.wake.notify();
                 Ok(true)
@@ -443,7 +443,7 @@ impl Processor {
             .post
             .clone()
             .unwrap_or(Value::Object(Default::default()));
-        let changed = agent::ingest(
+        let reading = agent::ingest(
             &self.pool,
             &post,
             &item.school,
@@ -452,13 +452,14 @@ impl Processor {
             item.carousel_requested,
         )
         .await;
-        match changed {
-            Ok(changed) => {
+        match reading {
+            Ok(reading) => {
                 self.agent_failures_in_a_row.store(0, Ordering::SeqCst);
                 items::mark(
                     &self.pool,
                     &item,
-                    if changed { "done" } else { "not_event" },
+                    if reading.changed { "done" } else { "not_event" },
+                    Some(&reading.note),
                 )
                 .await?;
                 self.count("processed").await;

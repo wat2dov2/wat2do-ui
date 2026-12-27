@@ -319,8 +319,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Compiling every dependency again (a new Rust version, a changed release profile)
+      # takes over an hour while the Mac is busy (2026-12-26: stopped at 60 minutes).
       - name: Build and assemble the release
-        timeout-minutes: 60
+        timeout-minutes: 120
         run: bash infra/mac-mini/deploy.sh build "$GITHUB_SHA"
 
   deploy-wat2do:

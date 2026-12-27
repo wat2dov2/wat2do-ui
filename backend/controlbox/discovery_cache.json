@@ -5,6 +5,7 @@
   "request_timeout_seconds": 20,
   "page_concurrency": 2,
   "maximum_page_count": 200,
+  "maximum_school_count": 500,
   "cdn_ttl_seconds": 3600,
   "page_minimum_ttl_seconds": 60
 }

@@ -39,9 +39,9 @@ def launch_agent_payload() -> dict:
         # Unconditional, so a clean exit starts a fresh process too: run exits 0 once its
         # checkout's code has changed, and {"SuccessfulExit": False} would leave it stopped.
         "KeepAlive": True,
-        # Standard, not Background: launchd runs a Background agent and its children (qemu, adb) at the lowest
-        # CPU priority, beside Spotlight's indexers, and on 2026-11-23 a busy Mac starved Android until it rebooted.
-        "ProcessType": "Standard",
+        # Every tap and screen read is a child of this agent. Standard would start them at priority 20, under any
+        # build, and Background lower still.
+        "ProcessType": "Interactive",
         "StandardOutPath": "/dev/null",
         "StandardErrorPath": "/dev/null",
     }

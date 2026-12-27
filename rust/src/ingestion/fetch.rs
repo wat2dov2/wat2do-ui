@@ -10,12 +10,13 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, NaiveDate, SecondsFormat, TimeZone, Utc};
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use wreq_util::Emulation;
 
 use crate::controlbox::INGESTION;
+use crate::time_zones::Tz;
 
 static JSON_SCRIPT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"(?s)<script type="application/json"[^>]*>(.*?)</script>"#).expect("valid regex")
@@ -148,11 +149,13 @@ async fn render_profile(handle: &str) -> Option<String> {
     }
 }
 
-/// A post in a profile's grid: its URL and, when the page says, when it was posted.
+/// A post in a profile's grid: its URL and, when the page says, when it was posted and
+/// its caption (empty otherwise).
 #[derive(Debug, PartialEq)]
 pub struct GridPost {
     pub url: String,
     pub posted_at: Option<DateTime<Utc>>,
+    pub caption: String,
 }
 
 /// A public profile that always exists, rendered to tell Instagram's login wall from a
@@ -187,33 +190,55 @@ static POSTED_ON: LazyLock<Regex> = LazyLock::new(|| {
 /// Instagram's media IDs start with the milliseconds since this moment, shifted left 23 bits.
 const MEDIA_ID_EPOCH_MS: i64 = 1_314_220_021_721;
 
-/// The grid's posts in page order (pinned first, then newest first). Each is dated by its
-/// media ID in the page's data, which holds the exact moment it was posted, or else by its
-/// picture's alt text ("Photo by NAME on November 14, 2026.", taken as the end of that day,
-/// so it is never thought older than it is); reels often have neither.
+/// The day in an alt text is this zone's (2026-12-25: right for 899 of 915 posts, the other
+/// 16 scheduled).
+static ALT_TEXT_ZONE: LazyLock<Tz> =
+    LazyLock::new(|| "America/Los_Angeles".parse().expect("valid zone"));
+
+/// The grid's posts in page order (pinned first, then newest first), each with when it was
+/// posted ([`posted_at`]).
 fn grid_posts(html: &str) -> Vec<GridPost> {
-    let posted = posted_by_code(html);
+    let data = data_by_code(html);
     let mut posts: Vec<GridPost> = Vec::new();
     for captures in GRID_POST.captures_iter(html) {
         let url = format!("https://www.instagram.com/p/{}/", &captures[1]);
         if posts.iter().any(|post| post.url == url) {
             continue;
         }
-        let posted_at = posted.get(&captures[1]).copied().or_else(|| {
-            POSTED_ON
-                .captures(&captures[2])
-                .and_then(|date| chrono::NaiveDate::parse_from_str(&date[1], "%B %d, %Y").ok())
-                .and_then(|day| day.and_hms_opt(23, 59, 59))
-                .map(|end| end.and_utc())
+        let (made_at, caption) = data.get(&captures[1]).cloned().unwrap_or_default();
+        let shown_on = POSTED_ON
+            .captures(&captures[2])
+            .and_then(|date| NaiveDate::parse_from_str(&date[1], "%B %d, %Y").ok());
+        posts.push(GridPost {
+            url,
+            posted_at: posted_at(made_at, shown_on),
+            caption,
         });
-        posts.push(GridPost { url, posted_at });
     }
     posts
 }
 
-/// When each post in the page's embedded data was posted, by shortcode, from its media ID.
-fn posted_by_code(html: &str) -> HashMap<String, DateTime<Utc>> {
-    let mut posted = HashMap::new();
+/// When a post went up. Its media ID in the page's data holds the exact moment it was made,
+/// which is when it was posted unless the club scheduled it: then its picture's alt text
+/// ("Photo by NAME on November 14, 2026.") names a later day, taken to its end so the post is
+/// never thought older than it is (2026-12-25: posts @p2c.concordia made on Dec 7 went up on
+/// Dec 12, 15 and 18, and every read took them for old ones). Reels often have neither.
+fn posted_at(made_at: Option<DateTime<Utc>>, shown_on: Option<NaiveDate>) -> Option<DateTime<Utc>> {
+    let zone = *ALT_TEXT_ZONE;
+    match (made_at, shown_on) {
+        (Some(made), Some(day)) if made.with_timezone(&zone).date_naive() >= day => Some(made),
+        (_, Some(day)) => day
+            .and_hms_opt(23, 59, 59)
+            .and_then(|end| zone.from_local_datetime(&end).latest())
+            .map(|end| end.with_timezone(&Utc)),
+        (made_at, None) => made_at,
+    }
+}
+
+/// When each post in the page's embedded data was made, from its media ID, and its
+/// caption, by shortcode.
+fn data_by_code(html: &str) -> HashMap<String, (Option<DateTime<Utc>>, String)> {
+    let mut data_of: HashMap<String, (Option<DateTime<Utc>>, String)> = HashMap::new();
     for captures in JSON_SCRIPT.captures_iter(html) {
         let Ok(data) = serde_json::from_str::<Value>(&captures[1]) else {
             continue;
@@ -227,12 +252,18 @@ fn posted_by_code(html: &str) -> HashMap<String, DateTime<Utc>> {
                 Some(Value::Number(id)) => id.as_u64(),
                 _ => None,
             };
-            if let Some(at) = id.and_then(media_posted_at) {
-                posted.entry(code.to_owned()).or_insert(at);
+            let caption = node
+                .get("caption")
+                .and_then(|caption| caption.get("text"))
+                .and_then(Value::as_str);
+            let (posted, text) = data_of.entry(code.to_owned()).or_default();
+            *posted = posted.or_else(|| id.and_then(media_posted_at));
+            if text.is_empty() {
+                *text = caption.unwrap_or_default().to_owned();
             }
         });
     }
-    posted
+    data_of
 }
 
 fn media_posted_at(id: u64) -> Option<DateTime<Utc>> {
@@ -480,11 +511,13 @@ mod tests {
             [
                 GridPost {
                     url: "https://www.instagram.com/p/AAA111/".to_owned(),
-                    posted_at: Some("2026-11-14T23:59:59Z".parse().unwrap()),
+                    posted_at: Some("2026-11-15T07:59:59Z".parse().unwrap()),
+                    caption: String::new(),
                 },
                 GridPost {
                     url: "https://www.instagram.com/p/BBB_22/".to_owned(),
                     posted_at: None,
+                    caption: String::new(),
                 },
             ]
         );
@@ -493,9 +526,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_post_in_the_pages_data_is_dated_to_the_moment_by_its_media_id() {
+    fn a_post_in_the_pages_data_has_its_caption_and_the_moment_of_its_media_id() {
         let html = concat!(
-            r#"<script type="application/json" data-x>{"edges": [{"node": {"pk": "4034120175537296806", "code": "Df8Eu0MIxWm"}}]}</script>"#,
+            r#"<script type="application/json" data-x>{"edges": [{"node": {"pk": "4034120175537296806", "code": "Df8Eu0MIxWm", "caption": {"text": "Ski trip!"}}}]}</script>"#,
             r#"<a href="/dalgazette/p/Df8Eu0MIxWm/"><img alt="Photo by The Dalhousie Gazette on November 19, 2026." src="x"></a>"#,
             r#"<a href="/reel/NODATA/"><img alt="" src="y"></a>"#,
         );
@@ -504,7 +537,20 @@ mod tests {
             posts[0].posted_at,
             Some("2026-11-19T21:43:41.809Z".parse().unwrap())
         );
-        assert_eq!(posts[1].posted_at, None);
+        assert_eq!(posts[0].caption, "Ski trip!");
+        assert_eq!((posts[1].posted_at, posts[1].caption.as_str()), (None, ""));
+    }
+
+    #[test]
+    fn a_scheduled_post_is_dated_to_the_day_it_went_up() {
+        let html = concat!(
+            r#"<script type="application/json" data-x>{"node": {"pk": "4047053586757532790", "code": "DgqBcuBpzx2"}}</script>"#,
+            r#"<a href="/p2c.concordia/p/DgqBcuBpzx2/"><img alt="Photo by Power to Change - Concordia on December 12, 2026. May be a graphic." src="x"></a>"#,
+        );
+        assert_eq!(
+            grid_posts(html)[0].posted_at,
+            Some("2026-12-13T07:59:59Z".parse().unwrap())
+        );
     }
 
     #[test]

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type ReactNode, type Ref } from "react";
 import { useEventView } from "@/features/events/hooks/useEventStats";
+import { useShareWindow } from "@/features/events/hooks/useShareWindow";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -772,7 +773,7 @@ export function EventActions({
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useShareWindow();
   const [reportOpen, setReportOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);

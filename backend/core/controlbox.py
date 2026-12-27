@@ -262,6 +262,10 @@ class DiscoveryCacheControl(_ControlModel):
     request_timeout_seconds: int = Field(gt=0)
     page_concurrency: int = Field(ge=1, le=8)
     maximum_page_count: int = Field(gt=0)
+    # The most schools GET /schools lists at once, and what every reader of the
+    # whole directory asks for (the site, its mosaics, scripts/seo-check.mjs). A
+    # reader that gets this many stops with an error, as the list may be cut off.
+    maximum_school_count: int = Field(gt=0)
 
     @model_validator(mode="after")
     def validate_staleness(self) -> "DiscoveryCacheControl":
@@ -520,13 +524,12 @@ class SocialPreviewsControl(_ControlModel):
     """How a page previews in search results and shared links: the school share
     image the frontend renders at `/og-image.png`, the longest title and
     description a school page's copy may use before it falls back to a shorter
-    form, an event's own link preview and story picture
-    (`frontend/src/features/events/lib/eventShareImage.server.tsx`: the story's
-    size and how much of its top and bottom Instagram covers, the most a link
-    preview may weigh, since WhatsApp drops heavy ones, how long it waits for a
-    poster, logo or font, and how long the CDN keeps a picture whose URL names
-    the event as it is now, or one drawn for an old URL or without something it
-    could not read), the shortest description that still says what its page holds (an
+    form, an event's own link preview and story pictures
+    (`frontend/src/features/events/lib/eventShareImage.server.ts`: the story's
+    size, the most a story and a link preview may weigh, since WhatsApp drops
+    heavy ones, how long they wait for a poster or font, and how long the CDN
+    keeps a picture whose URL names the event as it is now, or one drawn for an
+    old URL or without something it could not read), the shortest description that still says what its page holds (an
     event's own words shorter than that are followed by what the page holds;
     `frontend/src/shared/lib/seo.ts`), and an event page's Event
     structured data (`frontend/src/features/events/lib/eventSeo.ts`): how many
@@ -539,8 +542,7 @@ class SocialPreviewsControl(_ControlModel):
     cache_max_age_seconds: int = Field(ge=60, le=604_800)
     event_story_width: int = Field(ge=720, le=2160)
     event_story_height: int = Field(ge=1280, le=3840)
-    event_story_clear_top: int = Field(ge=0, le=600)
-    event_story_clear_bottom: int = Field(ge=0, le=600)
+    event_story_max_bytes: int = Field(ge=100_000, le=600_000)
     event_image_max_bytes: int = Field(ge=100_000, le=600_000)
     event_image_source_timeout_ms: int = Field(ge=500, le=10_000)
     event_image_current_max_age_seconds: int = Field(ge=86_400, le=31_536_000)
@@ -660,9 +662,14 @@ class InstagramPublishingControl(_ControlModel):
     sticker_line_character_limit: int = Field(ge=8, le=12)
     sticker_maximum_lines: int = Field(ge=1, le=2)
     sticker_shape_count: int = Field(ge=10, le=10)
-    # Curation picks every slide sticker from this fixed list, by school language, so the
-    # stickers stay consistent instead of reading as one-off AI copy.
+    # Every slide sticker comes from this fixed list, by school language, so the stickers
+    # stay consistent instead of reading as one-off AI copy.
     sticker_labels: dict[Literal["en", "fr"], list[str]]
+    # Curation gives stickers only to its picks; every other event an admin may add gets
+    # them from calls of this many events each, so many at a time.
+    sticker_batch_size: int = Field(ge=1, le=50)
+    sticker_parallel_calls: int = Field(ge=1, le=12)
+    sticker_timeout_seconds: int = Field(ge=30, le=600)
 
     graph_api_version: str = Field(pattern=r"^v[0-9]+\.[0-9]+$")
     generation_timezone: str = Field(min_length=1)
@@ -1396,8 +1403,9 @@ def _ramp_reads_faster(steps: list[PostSweepStepControl]) -> bool:
 
 class PostSweepNightControl(_ControlModel):
     """The post sweep's nightly pass: from start to end (Toronto time, may wrap past
-    midnight) every followed handle not read since the window began is due, in the order
-    by_school and active_last set, on this ramp under this ceiling."""
+    midnight) every followed handle not read since the window began is due, quiet ones
+    every few nights, in the order by_school and active_last set, on this ramp under
+    this ceiling."""
 
     enabled: bool
     start: str = Field(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
@@ -1408,6 +1416,10 @@ class PostSweepNightControl(_ControlModel):
     calm_hours: float = Field(gt=0, le=24, allow_inf_nan=False)
     # Handles whose newest post is unknown are read after this many schedule tiers.
     unknown_after_tiers: int = Field(ge=0, le=10)
+    # A club whose newest post is older than this many days is read once every this many
+    # nights; 1 reads every followed club every night.
+    quiet_after_days: int = Field(ge=1, le=365)
+    quiet_every_nights: int = Field(ge=1, le=7)
     # School by school (biggest wat2do audience first); false mixes every school.
     by_school: bool = True
     # Tiers in reverse: dormant clubs first and the most recent posters last, read
@@ -1453,6 +1465,9 @@ class PostSweepControl(_ControlModel):
     # maximum days back.
     min_post_days: int = Field(ge=1, le=14)
     max_post_days: int = Field(ge=1, le=30)
+    # Older posts in the grid, up to this many days back, are queued too when their caption
+    # can still announce something to come (rust/src/ingestion/older_posts.rs).
+    older_post_days: int = Field(ge=1, le=180)
     # The nightly pass over every followed handle; absent, the day's rules hold all day.
     night: PostSweepNightControl | None = None
 
@@ -1838,7 +1853,9 @@ class InstagramEmulatorControl(_ControlModel):
     # A restart under the lock holds it until the new Android reaches Instagram, at most
     # boot_network_wait_seconds after its boot (turning its radios on halfway); one with
     # no network by then is restarted again, at most boot_network_restarts times, before
-    # the lock is let go and the offline restart above takes over.
+    # the lock is let go and the offline restart above takes over. On a busy Mac the SIM
+    # is ready late: on 2026-12-25 the network came 149 s after the home screen, and a
+    # 120 s limit had just restarted a boot for nothing.
     boot_network_wait_seconds: int = Field(ge=30, le=900)
     boot_network_restarts: int = Field(ge=0, le=3)
     # A stopped emulator whose qemu has not exited this long after the console's kill

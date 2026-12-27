@@ -6,6 +6,8 @@ def test_launch_agent_keeps_the_worker_alive_without_logs():
     assert payload["ProgramArguments"][-1] == "run"
     assert payload["KeepAlive"] is True
     assert "StartInterval" not in payload
+    # A Standard agent's taps wait behind every build on a busy Mac.
+    assert payload["ProcessType"] == "Interactive"
     assert payload["StandardOutPath"] == payload["StandardErrorPath"] == "/dev/null"
 
 

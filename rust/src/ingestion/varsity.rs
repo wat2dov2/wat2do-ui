@@ -31,6 +31,10 @@ static MEET: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\b(classic|invite|invitational|open|tournament|championships?|meet|relays?|grand prix|preview|challenge|cup|festival|trials)\b",
     )
 });
+/// A campus whose own name holds the dash that otherwise starts a game's extras.
+static DASHED_CAMPUS: LazyLock<Regex> = LazyLock::new(|| {
+    pattern(r"\b(Texas A&M) - (Commerce|Corpus Christi|International|Kingsville|San Antonio)\b")
+});
 static UNDECIDED: LazyLock<Regex> = LazyLock::new(|| pattern(r"(?i)\btb[adc]\b"));
 static CALLED_OFF: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"(?i)\b(cancell?ed|postponed|annul[ée]e?|report[ée]e?)\b"));
@@ -282,12 +286,18 @@ pub fn home_games(
             skip("called_off");
             continue;
         }
-        let (opponent, extra) = rest.split_once(" - ").unwrap_or((rest, ""));
+        let rest = DASHED_CAMPUS.replace(rest, "$1-$2");
+        let (opponent, extra) = rest.split_once(" - ").unwrap_or((&rest, ""));
         let opponent = opponent
             .trim_start_matches("X-")
             .trim_matches(|letter: char| letter == '*' || letter.is_whitespace());
         if opponent.is_empty() || UNDECIDED.is_match(opponent) {
             skip("opponent_undecided");
+            continue;
+        }
+        // A meet's games between its guests: "Women's Water Polo vs Chapman vs. CSU Monterey Bay".
+        if opponent.contains(" vs. ") {
+            skip("two_other_teams");
             continue;
         }
         let sport = sport_name(sport.trim());
@@ -438,6 +448,10 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
             game("Guelph, ON", "University of Guelph Hockey - Men vs TBD"),
             game(
                 "Guelph, ON",
+                "University of Guelph Water Polo - Women vs Chapman vs. CSU Monterey Bay",
+            ),
+            game(
+                "Guelph, ON",
                 "University of Guelph Hockey - Men vs Brock - POSTPONED",
             ),
             entry(
@@ -460,9 +474,26 @@ URL:http://gryphons.example.ca/{}\r\nEND:VEVENT\r\n",
             "not_at_home",
             "opponent_undecided",
             "outside_window",
+            "two_other_teams",
             "without_time",
         ];
         assert_eq!(skipped.keys().collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn a_dash_starts_the_extras_unless_it_is_in_the_campuss_name() {
+        let game = |rest: &str| {
+            let summary = format!("University of Guelph Hockey - Men vs {rest}");
+            let calendar = entry("DTSTART:20270110T000000Z", "Guelph, ON", &summary);
+            let (mut games, _) = read(&calendar);
+            let game = games.remove(0);
+            (game.title, game.description)
+        };
+        let (title, _) = game("Texas A&M - Corpus Christi");
+        assert_eq!(title, "Men's Hockey vs Texas A&M-Corpus Christi");
+        let (title, description) = game("Tulsa - Small Business Night / Coaches vs. Cancer");
+        assert_eq!(title, "Men's Hockey vs Tulsa");
+        assert!(description.ends_with("Tulsa. Small Business Night / Coaches vs. Cancer."));
     }
 
     #[test]

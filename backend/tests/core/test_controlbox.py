@@ -202,9 +202,8 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.social_previews.cache_max_age_seconds == 86400
     assert controlbox.social_previews.event_story_width == 1080
     assert controlbox.social_previews.event_story_height == 1920
-    assert controlbox.social_previews.event_story_clear_top == 250
-    assert controlbox.social_previews.event_story_clear_bottom == 340
-    assert controlbox.social_previews.event_image_max_bytes == 280_000
+    assert controlbox.social_previews.event_story_max_bytes == 580_000
+    assert controlbox.social_previews.event_image_max_bytes == 300_000
     assert controlbox.social_previews.event_image_source_timeout_ms == 3000
     assert controlbox.social_previews.event_image_current_max_age_seconds == 31_536_000
     assert controlbox.social_previews.event_image_stale_max_age_seconds == 300
@@ -231,6 +230,7 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert not hasattr(controlbox.instagram_publishing, "accounts")
     assert controlbox.instagram_publishing.maximum_event_slides == 8
     assert controlbox.instagram_publishing.minimum_stickers_per_event == 2
+    assert controlbox.instagram_publishing.sticker_batch_size == 25
     assert controlbox.instagram_publishing.status_poll_interval_seconds == 3
     assert controlbox.instagram_publishing.token_refresh_lead_days == 14
     assert controlbox.instagram_publishing.stats_media_limit == 25
@@ -356,6 +356,8 @@ def test_presort_batches_must_settle_within_their_fetch_claims(tmp_path: Path) -
         ("height", 1261),
         ("cache_max_age_seconds", 59),
         ("cache_max_age_seconds", 604_801),
+        ("event_story_max_bytes", 600_001),
+        ("event_image_max_bytes", 600_001),
         ("title_max_characters", 29),
         ("description_min_characters", 19),
         ("description_min_characters", 161),
@@ -480,9 +482,11 @@ def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> N
     assert (night.start, night.end) == ("14:00", "08:45")
     assert night.max_reads_per_minute <= 25
     assert sweep.dormant_read_every_hours <= 24
-    # About 20,800 followed clubs at the measured ~21 reads a minute: about 16.5 h,
-    # inside the 18.75 h window with about 2 h to spare.
-    assert 20_800 / 21 / 60 <= 18.75 - 2
+    # 23,425 followed clubs (2026-12-26) no longer fit: 18 reads a minute for 18.75 h is
+    # 20,250. With the 9,479 silent for 30 days read every second night, about 18,700 a
+    # night do, so the active clubs read last are read before the cutoff.
+    assert (night.quiet_after_days, night.quiet_every_nights) == (30, 2)
+    assert 23_425 - 9_479 / 2 <= 18 * 60 * 18.75
 
 
 @pytest.mark.parametrize(
@@ -515,6 +519,7 @@ def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> N
         ({"night": {"start": "23:00", "end": "23:00"}}, "must not start when it ends"),
         ({"night": {"start": "25:00"}}, "start"),
         ({"night": {"start_step": 9}}, "start on one of its steps"),
+        ({"night": {"quiet_every_nights": 0}}, "quiet_every_nights"),
         (
             {
                 "night": {
@@ -669,6 +674,7 @@ def test_discovery_controls_load_checked_in_feature_sources():
         ("discovery_cache", {"page_concurrency": 0}),
         ("discovery_cache", {"page_concurrency": 9}),
         ("discovery_cache", {"maximum_page_count": 0}),
+        ("discovery_cache", {"maximum_school_count": 0}),
         ("discovery_cache", {"refresh_interval_seconds": 0}),
         ("discovery_cache", {"cdn_stale_while_revalidate_seconds": 0}),
         ("discovery_cache", {"cdn_ttl_seconds": 7201}),

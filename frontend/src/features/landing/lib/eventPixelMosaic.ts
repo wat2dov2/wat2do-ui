@@ -89,10 +89,20 @@ export interface MosaicSquare {
   size: number;
 }
 
+/** What the mosaic needs to know about one poster to place it. */
+export interface MosaicPoster {
+  /** Its dominant colour (#rrggbb). */
+  colour: string;
+  /** The share of the poster that colour covers. */
+  share: number;
+  /** The logo letter it is kept for: it alone spells that letter, and it never shows behind the logo. */
+  logoLetter?: string;
+}
+
 /** What the mosaic needs to know about each poster and about the shapes it can draw. */
 export interface MosaicContent {
-  /** Each poster's dominant colour (#rrggbb) and the share of the poster it covers, in atlas order. */
-  posters: readonly { colour: string; share: number }[];
+  /** In atlas order. */
+  posters: readonly MosaicPoster[];
   /** The logo as rows of colour letters, "." for paper. */
   logoMask: readonly string[];
   /** Each logo colour letter's brand colour. */
@@ -157,10 +167,12 @@ const MUTED_ALPHA = 0.22;
 const FADED_ALPHA = 0.2;
 /**
  * Logo cells choose among the posters whose dominant colour is within this
- * distance of their part of the logo, at least LOGO_MIN_CANDIDATES of the closest.
+ * distance of their part of the logo, at least LOGO_MIN_CANDIDATES of the
+ * closest. A small school repeats its few (the build shows none with fewer),
+ * since a poster of another colour would blur the logo.
  */
 const LOGO_MATCH_DISTANCE = 120;
-const LOGO_MIN_CANDIDATES = 24;
+const LOGO_MIN_CANDIDATES = 4;
 /** Headline posters are dark: a dominant colour no lighter than this (0 black, 1 white) covering at least this share of the poster. */
 const TITLE_MAX_LIGHTNESS = 0.2;
 const TITLE_MIN_SHARE = 0.35;
@@ -292,6 +304,7 @@ export function startEventPixelMosaic(
   let muted = mutedImage(firstAtlas);
   const count = Math.min(firstAtlas.count, content.posters.length);
   const everyPoster = Array.from({ length: count }, (_, index) => index);
+  const backgroundPosters = everyPoster.filter((poster) => !content.posters[poster].logoLetter);
 
   const distanceTo = (letter: string) => {
     const [r, g, b] = rgb(content.logoColours[letter] ?? "#000000");
@@ -313,7 +326,8 @@ export function startEventPixelMosaic(
       const distance = distanceTo(letter);
       const ranked = rankFor(letter);
       const matching = ranked.filter((poster) => distance(poster) <= LOGO_MATCH_DISTANCE);
-      choices = matching.length >= LOGO_MIN_CANDIDATES ? matching : ranked.slice(0, LOGO_MIN_CANDIDATES);
+      choices = everyPoster.filter((poster) => content.posters[poster].logoLetter === letter);
+      if (!choices.length) choices = matching.length >= LOGO_MIN_CANDIDATES ? matching : ranked.slice(0, LOGO_MIN_CANDIDATES);
       logoChoices.set(letter, choices);
     }
     return choices;
@@ -406,7 +420,7 @@ export function startEventPixelMosaic(
   const pick = (index: number) => {
     const letter = logo[index];
     // Button squares always hold dark posters, so a hover only fades them, never swaps them.
-    const pool = letter ? logoChoicesFor(String.fromCharCode(letter)) : ink[index] || buttonOf[index] >= 0 ? titleChoices : everyPoster;
+    const pool = letter ? logoChoicesFor(String.fromCharCode(letter)) : ink[index] || buttonOf[index] >= 0 ? titleChoices : backgroundPosters;
     for (let tries = 0; tries < PICK_TRIES; tries += 1) {
       const candidate = pool[Math.floor(Math.random() * pool.length)];
       if (shown[candidate] === 0) return candidate;

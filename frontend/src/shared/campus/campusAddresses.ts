@@ -35,10 +35,16 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   csuf: { streetAddress: "800 N. State College Blvd.", addressLocality: "Fullerton", addressRegion: "CA", postalCode: "92831", addressCountry: "US" },
   // SOURCE: https://www.csulb.edu/ (site footer)
   csulb: { streetAddress: "1250 Bellflower Boulevard", addressLocality: "Long Beach", addressRegion: "CA", postalCode: "90840", addressCountry: "US" },
+  // SOURCE: https://www.csun.edu/ (site footer)
+  csun: { streetAddress: "18111 Nordhoff Street", addressLocality: "Northridge", addressRegion: "CA", postalCode: "91330", addressCountry: "US" },
   // SOURCE: https://www.dal.ca/about/leadership-governance/our-leadership/president/contact-us.html (Henry Hicks Building, formerly 6299 South St.)
   dalhousie: { streetAddress: "6283 Alumni Crescent", addressLocality: "Halifax", addressRegion: "NS", postalCode: "B3H 4R2", addressCountry: "CA" },
   // SOURCE: https://www.fiu.edu/about/contact-us/ (Modesto A. Maidique Campus)
   fiu: { streetAddress: "11200 SW 8th Street", addressLocality: "Miami", addressRegion: "FL", postalCode: "33199", addressCountry: "US" },
+  // SOURCE: https://www.usg.edu/institutions/georgia-state-university/ (city and ZIP code; the street is from web search listings and the US Census geocoder, since gsu.edu is closed to robots)
+  georgiastate: { streetAddress: "33 Gilmer Street SE", addressLocality: "Atlanta", addressRegion: "GA", postalCode: "30303", addressCountry: "US" },
+  // SOURCE: https://www.gmu.edu/admissions-aid/contact-us (site footer)
+  gmu: { streetAddress: "4400 University Drive", addressLocality: "Fairfax", addressRegion: "VA", postalCode: "22030", addressCountry: "US" },
   // SOURCE: https://www.uoguelph.ca/admission/undergraduate/contact
   guelph: { streetAddress: "50 Stone Road East", addressLocality: "Guelph", addressRegion: "ON", postalCode: "N1G 2W1", addressCountry: "CA" },
   // SOURCE: https://www.uh.edu/class/english/about/contact/index.php (uh.edu's own footer gives only "Houston, Texas 77204")
@@ -67,6 +73,8 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   queensu: { streetAddress: "99 University Avenue", addressLocality: "Kingston", addressRegion: "ON", postalCode: "K7L 3N6", addressCountry: "CA" },
   // SOURCE: https://www.rutgers.edu/ (the page's own organization data)
   rutgers: { streetAddress: "57 US Highway 1", addressLocality: "New Brunswick", addressRegion: "NJ", postalCode: "08901-8554", addressCountry: "US" },
+  // SOURCE: https://brand.sdsu.edu/ (site footer)
+  sdsu: { streetAddress: "5500 Campanile Drive", addressLocality: "San Diego", addressRegion: "CA", postalCode: "92182", addressCountry: "US" },
   // SOURCE: https://www.sfu.ca/contact/burnaby.html (Burnaby Mountain Campus)
   sfu: { streetAddress: "8888 University Drive", addressLocality: "Burnaby", addressRegion: "BC", postalCode: "V5A 1S6", addressCountry: "CA" },
   // SOURCE: https://www.sjsu.edu/ (site footer, "One Washington Square")
@@ -85,20 +93,28 @@ const CAMPUS_ADDRESSES: Readonly<Record<string, CampusAddress>> = {
   ucf: { streetAddress: "4000 Central Florida Blvd.", addressLocality: "Orlando", addressRegion: "FL", postalCode: "32816", addressCountry: "US" },
   // SOURCE: https://www.umontreal.ca/
   udem: { streetAddress: "2900, boul. Édouard-Montpetit", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H3T 1J4", addressCountry: "CA" },
+  // SOURCE: https://www.uic.edu/ (site footer)
+  uic: { streetAddress: "1200 West Harrison Street", addressLocality: "Chicago", addressRegion: "IL", postalCode: "60607", addressCountry: "US" },
   // SOURCE: https://www.ulaval.ca/
   ulaval: { streetAddress: "2325, rue de l'Université", addressLocality: "Québec", addressRegion: "QC", postalCode: "G1V 0A6", addressCountry: "CA" },
   // SOURCE: https://umanitoba.ca/about-um/president (Fort Garry campus)
   umanitoba: { streetAddress: "66 Chancellors Circle", addressLocality: "Winnipeg", addressRegion: "MB", postalCode: "R3T 2N2", addressCountry: "CA" },
   // SOURCE: https://umich.edu/contact/ (site footer)
   umich: { streetAddress: "1109 Geddes Ave.", addressLocality: "Ann Arbor", addressRegion: "MI", postalCode: "48109-1079", addressCountry: "US" },
+  // SOURCE: https://www.unlv.edu/ (site footer)
+  unlv: { streetAddress: "4505 S. Maryland Parkway", addressLocality: "Las Vegas", addressRegion: "NV", postalCode: "89154", addressCountry: "US" },
   // SOURCE: https://president.upenn.edu/ ("1 College Hall, Rm 100, Philadelphia, PA 19104-6380"); upenn.edu/about/contact gives only "Philadelphia, PA 19104"
   upenn: { streetAddress: "1 College Hall", addressLocality: "Philadelphia", addressRegion: "PA", postalCode: "19104", addressCountry: "US" },
   // SOURCE: https://plancampus.uqam.ca/ (Pavillon Judith-Jasmin)
   uqam: { streetAddress: "405, rue Sainte-Catherine Est", addressLocality: "Montréal", addressRegion: "QC", postalCode: "H2L 2C4", addressCountry: "CA" },
   // SOURCE: https://www.usask.ca/contact/
   usask: { streetAddress: "105 Administration Place", addressLocality: "Saskatoon", addressRegion: "SK", postalCode: "S7N 5A2", addressCountry: "CA" },
+  // SOURCE: https://www.uta.edu/ (site footer)
+  uta: { streetAddress: "701 S. Nedderman Drive", addressLocality: "Arlington", addressRegion: "TX", postalCode: "76019", addressCountry: "US" },
   // SOURCE: https://www.utm.utoronto.ca/
   utm: { streetAddress: "3359 Mississauga Road", addressLocality: "Mississauga", addressRegion: "ON", postalCode: "L5L 1C6", addressCountry: "CA" },
+  // SOURCE: https://campusrec.utsa.edu/club-sports/ (site footer)
+  utsa: { streetAddress: "1 UTSA Circle", addressLocality: "San Antonio", addressRegion: "TX", postalCode: "78249", addressCountry: "US" },
   // SOURCE: https://www.utsc.utoronto.ca/home/
   utsc: { streetAddress: "1265 Military Trail", addressLocality: "Toronto", addressRegion: "ON", postalCode: "M1C 1A4", addressCountry: "CA" },
   // SOURCE: https://www.utoronto.ca/contacts

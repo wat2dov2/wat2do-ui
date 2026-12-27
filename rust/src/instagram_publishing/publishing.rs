@@ -15,6 +15,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -22,6 +23,7 @@ use uuid::Uuid;
 
 use super::meta::{GRAPH_HOST, MetaClient, PublishingQuota, account_refused, post_refused};
 use super::rendering::Renderer;
+use super::stickers::{self, Ask};
 use super::{Refused, error_message, isoformat, job_error};
 use crate::api::events::model::Event;
 use crate::api::events::store;
@@ -40,12 +42,14 @@ const MUSIC_FAILED: &str = "failed";
 /// The emulator worker shares a published carousel's original posts to the story.
 const STORY_PENDING: &str = "pending";
 
-/// Where carousels go: the Graph API (a stand-in in tests) and the renderer.
+/// Where carousels go: the Graph API and Claude for missing stickers (each a
+/// stand-in in tests), and the renderer.
 pub struct Publisher<'a> {
     db: &'a PgPool,
     encryption_key: String,
     graph_host: String,
     poll_interval: Option<Duration>,
+    ask_stickers: Ask,
     renderer: Renderer<'a>,
 }
 
@@ -56,15 +60,24 @@ impl<'a> Publisher<'a> {
             encryption_key: settings.instagram_token_encryption_key.clone(),
             graph_host: GRAPH_HOST.to_owned(),
             poll_interval: None,
+            ask_stickers: stickers::ask_claude,
             renderer: Renderer::new(settings, storage),
         }
     }
 
-    /// Post to a Graph API stand-in, polling it without waiting.
+    /// Post to a Graph API stand-in, polling it without waiting, and never ask Claude.
     #[cfg(test)]
     pub fn with_graph(mut self, host: &str) -> Self {
         self.graph_host = host.to_owned();
         self.poll_interval = Some(Duration::ZERO);
+        self.ask_stickers = stickers::no_answer;
+        self
+    }
+
+    /// Choose missing stickers with `ask` instead of Claude.
+    #[cfg(test)]
+    pub fn with_stickers(mut self, ask: Ask) -> Self {
+        self.ask_stickers = ask;
         self
     }
 
@@ -392,9 +405,11 @@ impl<'a> Publisher<'a> {
     }
 
     /// Every slide drawn from the events and positions as they are now and
-    /// uploaded, each event on the occurrence a carousel posted `now` promotes.
+    /// uploaded, each event on the occurrence a carousel posted `now` promotes
+    /// and with stickers, chosen now for one that has none.
     async fn render_slides(&self, batch: &Batch, now: DateTime<Utc>) -> Result<Drawn> {
         let row = &batch.row;
+        let chosen = stickers::complete(self.db, self.ask_stickers, batch, now).await;
         let mut items: Vec<&batches::Item> = batch.items.iter().collect();
         items.sort_by_key(|item| item.row.position);
         let mut events = Vec::new();
@@ -403,7 +418,7 @@ impl<'a> Publisher<'a> {
                 .event
                 .as_ref()
                 .ok_or_else(|| anyhow!("slide {} has no event", item.row.id))?;
-            events.push(event_slide(self.db, batch, event, now).await?);
+            events.push(event_slide(self.db, &chosen, event, now).await?);
         }
         let cover = self
             .renderer
@@ -842,7 +857,7 @@ impl Publisher<'_> {
         let posted_at = batch.row.published_at.unwrap_or_else(Utc::now);
         let slide = self
             .renderer
-            .event(&event_slide(self.db, &batch, event, posted_at).await?)
+            .event(&event_slide(self.db, &batch.sticker_selections, event, posted_at).await?)
             .await?;
         sqlx::query(
             "UPDATE public.instagram_publish_items \
@@ -883,15 +898,15 @@ impl Publisher<'_> {
 }
 
 /// One event's slide as the renderer reads it in a carousel posted `now`,
-/// with the stickers the batch chose for it.
+/// with its stickers from `chosen`, the batch's.
 async fn event_slide(
     db: &PgPool,
-    batch: &Batch,
+    chosen: &IndexMap<String, Vec<String>>,
     event: &Event,
     now: DateTime<Utc>,
 ) -> Result<Value> {
     let mut payload = slide_payload(db, event, now).await?;
-    if let Some(labels) = batch.sticker_selections.get(&event.id.to_string()) {
+    if let Some(labels) = chosen.get(&event.id.to_string()) {
         let labels: Vec<&String> = labels
             .iter()
             .take(INSTAGRAM_PUBLISHING.maximum_stickers_per_event)

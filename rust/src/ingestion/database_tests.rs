@@ -92,6 +92,7 @@ async fn a_retry_settles_the_posters_its_cut_short_run_left() {
         ingest(&db, &post, &slug, "instagram", None, false)
             .await
             .unwrap()
+            .changed
     );
 
     assert_eq!(poster(&db, left).await, None);
@@ -755,6 +756,94 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
 }
 
 #[tokio::test]
+async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
+    let Some(db) = database() else { return };
+    let (new, new_slug) = school(&db).await;
+    let (running, running_slug) = school(&db).await;
+    let tag = &Uuid::new_v4().simple().to_string()[..10];
+    let handle = |name: &str| format!("{name}{tag}");
+    follow(&db, running, &handle("followed"), "followed", 3).await;
+    // Only a club students run, listed, that has an account and did not ask to be left out.
+    for (school_id, ig, status, kind) in [
+        (new, format!("@Club{tag}"), "approved", "student_club"),
+        (new, handle("union"), "approved", "student_gov"),
+        (new, handle("office"), "approved", "campus"),
+        (new, handle("waiting"), "pending", "student_club"),
+        (new, handle("asked"), "approved", "student_club"),
+        (new, " ".into(), "approved", "student_club"),
+        (running, handle("unfollowed"), "approved", "student_club"),
+    ] {
+        sqlx::query(
+            "INSERT INTO public.clubs (club_name, ig, school_id, status, organizer_kind) \
+             VALUES ($1, $2, $3, $4, $5)",
+        )
+        .bind(format!("Club {}", Uuid::new_v4().simple()))
+        .bind(ig)
+        .bind(school_id)
+        .bind(status)
+        .bind(kind)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    sqlx::query(
+        "INSERT INTO public.instagram_excluded_clubs (ig_handle, asked_by_club) VALUES ($1, true)",
+    )
+    .bind(handle("asked"))
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let expected = [
+        (handle("club"), new_slug.clone()),
+        (handle("followed"), running_slug.clone()),
+        (handle("union"), new_slug.clone()),
+    ];
+    let mine = |rows: Vec<(String, String)>| {
+        let mut mine: Vec<_> = rows
+            .into_iter()
+            .filter(|(handle, _)| handle.ends_with(tag))
+            .collect();
+        mine.sort();
+        mine
+    };
+    let day = due_handles(&db).await.unwrap();
+    assert_eq!(
+        mine(
+            day.into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        expected
+    );
+    let night = night_plan_in(&db, Utc::now(), true, false).await.unwrap();
+    assert_eq!(
+        mine(
+            night
+                .into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        expected
+    );
+
+    // From its account's first follow on, only the accounts it follows are read.
+    follow(&db, new, &handle("first"), "followed", 0).await;
+    let day = due_handles(&db).await.unwrap();
+    assert_eq!(
+        mine(
+            day.into_iter()
+                .map(|due| (due.handle, due.school))
+                .collect()
+        ),
+        [
+            (handle("first"), new_slug),
+            (handle("followed"), running_slug)
+        ]
+    );
+}
+
+#[tokio::test]
 async fn the_sweep_remembers_when_it_first_saw_each_post() {
     let Some(db) = database() else { return };
     let tag = &Uuid::new_v4().simple().to_string()[..10];
@@ -762,6 +851,7 @@ async fn the_sweep_remembers_when_it_first_saw_each_post() {
     let post = |code: &str, posted_at| GridPost {
         url: format!("https://www.instagram.com/p/{code}{tag}/"),
         posted_at,
+        caption: String::new(),
     };
     let (first, reel) = (post("A", Some(posted)), post("R", None));
     remember_sightings(&db, "club", &[&first, &reel])
@@ -826,20 +916,34 @@ async fn a_presorted_batch_ends_skipped_posts_as_not_event_and_readies_the_rest(
     settle(&db, &batch, &[Verdict::Skip, Verdict::Keep])
         .await
         .unwrap();
-    for (url, expected) in urls.iter().zip(["not_event", "ready"]) {
-        let (status, caption, attempts, claimed): (String, Option<String>, i16, bool) =
-            sqlx::query_as(
-                "SELECT status, post->>'caption', attempts, claimed_until IS NOT NULL \
-                 FROM public.ingestion_items WHERE source_url = $1",
-            )
-            .bind(url)
-            .fetch_one(&db)
-            .await
-            .unwrap();
+    for (url, expected, reason) in [
+        (&urls[0], "not_event", Some("Skipped by the caption check")),
+        (&urls[1], "ready", None),
+    ] {
+        let (status, note, caption, attempts, claimed): (
+            String,
+            Option<String>,
+            Option<String>,
+            i16,
+            bool,
+        ) = sqlx::query_as(
+            "SELECT status, result_note, post->>'caption', attempts, \
+             claimed_until IS NOT NULL FROM public.ingestion_items WHERE source_url = $1",
+        )
+        .bind(url)
+        .fetch_one(&db)
+        .await
+        .unwrap();
         // Either way the post is kept, as it is for a post whose agent found nothing.
         assert_eq!(
-            (status.as_str(), caption.as_deref(), attempts, claimed),
-            (expected, Some("Thanks for coming!"), 0, false)
+            (
+                status.as_str(),
+                note.as_deref(),
+                caption.as_deref(),
+                attempts,
+                claimed
+            ),
+            (expected, reason, Some("Thanks for coming!"), 0, false)
         );
     }
 }
@@ -888,7 +992,12 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     // (school, name, newest post days ago, read hours ago, due in hours, outcome)
     let rows = [
         (small, "recent", Some(2), Some(30), 10, "read"),
-        (small, "dormant", Some(200), Some(24), 100, "read"),
+        (small, "dormant", Some(200), Some(30), 100, "read"),
+        // Quiet for over 30 days and read last night: their turn is tomorrow, even past
+        // the day's own due time. One that did not render is retried.
+        (small, "turn", Some(200), Some(20), 100, "read"),
+        (small, "overdue", Some(40), Some(20), -1, "read"),
+        (small, "retry", Some(200), Some(20), -1, "not_rendered"),
         (small, "tonight", Some(1), Some(0), 12, "read"),
         (small, "failed", Some(1), Some(72), 2, "not_rendered"),
         (small, "gone", None, Some(48), 100, "no_profile"),
@@ -935,7 +1044,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     assert_eq!(
         order,
         [
-            "week", "older", "shared", "month", "recent", "new", "gone", "dormant", "lone"
+            "week", "older", "shared", "month", "recent", "new", "gone", "dormant", "retry", "lone"
         ]
     );
     let shared = mine
@@ -954,7 +1063,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
         (unknown_slug.as_str(), None)
     );
     let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
-    assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 2]);
+    assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 3, 2]);
 }
 
 #[tokio::test]
@@ -1278,6 +1387,7 @@ async fn nothing_is_listed_from_an_account_an_admin_removed_from_the_school() {
         !ingest(&db, &post, &slug, "instagram", None, false)
             .await
             .unwrap()
+            .changed
     );
     let listed: i64 = sqlx::query_scalar("SELECT count(*) FROM public.events WHERE school_id = $1")
         .bind(school)

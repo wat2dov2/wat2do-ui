@@ -10,6 +10,9 @@
   /* Attendance badge: opaque green with white text in both themes. */
   --badge-going: #16a34a;
   --badge-going-foreground: #fff;
+  /* Featured badge: a dark brown star on gold in both themes (9.4:1). */
+  --badge-featured: #ffc83d;
+  --badge-featured-foreground: #3b2500;
   /* Starts-in countdown: rust text on a light peach chip in both themes (6.4:1). */
   --badge-starts: oklch(0.954 0.038 75.164);
   --badge-starts-foreground: oklch(0.47 0.157 37.304);

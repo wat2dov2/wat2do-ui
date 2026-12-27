@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 
 from core.config import settings
 from core.constants.claude import CLAUDE_LOGINS
-from core.controlbox import MaintenanceControl, controlbox
+from core.controlbox import MaintenanceControl, PostSweepNightControl, controlbox
 from core.launch_agents import CLAUDE_CODE_PATH, INSTAGRAM_BROWSER_BINARY
 from services import notification_recording
 from services.claude_code import (
@@ -260,9 +260,7 @@ def database(context: Context) -> dict[str, Any]:
                   order by c.created_at desc nulls last limit 2000) x)
              )),
           'post_sweep', (with followed as (
-               select distinct f.handle
-               from instagram_follow_candidates f join schools s on s.id = f.school_id
-               where f.status = 'followed' and not s.hidden
+               select distinct handle from instagram_swept_accounts
              ), sweep as (
                select f.handle, r.read_at, r.due_at
                from followed f left join instagram_post_sweep r on r.handle = f.handle
@@ -473,11 +471,13 @@ def last_night_summary() -> str | None:
         return None
 
 
-def night_sweep_answer(context: Context, start: datetime, end: datetime) -> dict[str, Any]:
+def night_sweep_answer(
+    context: Context, night: PostSweepNightControl, start: datetime, end: datetime
+) -> dict[str, Any]:
     """`night_sweep.sql` for one night window, on its own read-only session."""
     return _query(
         "select json_build_object('read_only', current_setting('default_transaction_read_only'),"
-        f" 'night', {night_sweep.sql(start, end)})",
+        f" 'night', {night_sweep.sql(night, start, end)})",
         context,
     )["night"]
 
@@ -953,7 +953,7 @@ def sittings(context: Context) -> dict[str, Any]:
     day = (
         json.loads(sat_file.read_text(encoding="utf-8")).get(today, {}) if sat_file.exists() else {}
     )
-    # A first pass (song and story, `left_for_later`) is a sitting too: with many carousels
+    # A first pass (the song, `left_for_later`) is a sitting too: with many carousels
     # waiting, the first passes run past the check hour before any school's later sitting
     # marks it `sat` (2026-12-09: 20 carousels, first passes 9:36 to 13:05).
     sat = list(dict.fromkeys([*day.get("sat", []), *day.get("left_for_later", {})]))

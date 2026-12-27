@@ -152,7 +152,7 @@ export function EventsPageContainer({
               onEventClick={handleEventClick}
               onClearFilters={filters.clearAllFilters}
               hasActiveFilters={hasActiveFilters}
-              // A search, a filter or Institutional only asks for particular events, so its answer folds none.
+              // A search, a filter or University only asks for particular events, so its answer folds none.
               foldedNonClubs={hasActiveFilters || hostScope !== "all" ? null : nonClubs}
               institutionalOnly={institutionalOnly}
               includePast={filters.startFrom !== START_FROM_NOW}

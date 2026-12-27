@@ -20,7 +20,7 @@ use crate::api::cache_control;
 use crate::api::errors::ApiError;
 use crate::api::validation::{Length, Limits, PathParams, QueryParams, Validator};
 use crate::constants::MAX_SEARCH_QUERY_LENGTH;
-use crate::controlbox::{API_CACHE, EVENT_DISCOVERY};
+use crate::controlbox::{API_CACHE, DISCOVERY_CACHE, EVENT_DISCOVERY};
 use crate::db::read_with_retry;
 use crate::schools::normalize_slug;
 
@@ -355,7 +355,7 @@ fn rank(rows: Vec<SummaryRow>, query: &str, limit: usize) -> Result<Vec<SchoolSu
     summary = "Search Schools Endpoint",
     params(
         ("q" = Option<String>, Query, max_length = 200),
-        ("limit" = Option<i64>, Query, minimum = 1, maximum = 50),
+        ("limit" = Option<i64>, Query, minimum = 1, maximum = 500),
     ),
     responses(
         (status = 200, description = "Successful Response", body = Vec<SchoolSummary>),
@@ -370,9 +370,12 @@ pub async fn search_schools(
     let q = check
         .query(&query, "q")
         .string_or("", Length::default().max(MAX_SEARCH_QUERY_LENGTH));
-    let limit = check
-        .query(&query, "limit")
-        .int_or(DEFAULT_SEARCH_LIMIT, Limits::default().ge(1).le(50));
+    let limit = check.query(&query, "limit").int_or(
+        DEFAULT_SEARCH_LIMIT,
+        Limits::default()
+            .ge(1)
+            .le(DISCOVERY_CACHE.maximum_school_count),
+    );
     check.finish()?;
     let rows = read_with_retry(|| {
         sqlx::query_as::<_, SummaryRow>(
@@ -524,6 +527,22 @@ mod tests {
     }
 
     #[test]
+    fn the_api_description_names_the_control_files_limit() {
+        let description: serde_json::Value =
+            serde_json::from_str(&crate::api::openapi_json().unwrap()).unwrap();
+        let limit = description["paths"]["/schools"]["get"]["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|parameter| parameter["name"] == "limit")
+            .unwrap();
+        assert_eq!(
+            limit["schema"]["maximum"],
+            DISCOVERY_CACHE.maximum_school_count
+        );
+    }
+
+    #[test]
     fn primary_domain_leads() {
         // test_search_schools_leads_with_the_primary_domain
         let domains = vec![
@@ -657,6 +676,48 @@ mod database_tests {
             .filter_map(|school| school["slug"].as_str())
             .collect();
         assert_eq!(slugs, [live.as_str()]);
+    }
+
+    #[tokio::test]
+    async fn the_directory_lists_more_than_fifty_schools() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        let tag = Uuid::new_v4().simple().to_string();
+        sqlx::query(
+            "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
+                 url_with_semester_dates) \
+             SELECT $1 || lpad(n::text, 3, '0'), $1 || lpad(n::text, 3, '0'), 'America/Toronto', \
+                 '#000000', '#ffffff', 'https://example.com' \
+             FROM generate_series(1, 120) AS n",
+        )
+        .bind(&tag)
+        .execute(&db)
+        .await
+        .unwrap();
+
+        let maximum = DISCOVERY_CACHE.maximum_school_count;
+        let (status, all) = get(&state, &format!("/schools?q={tag}&limit={maximum}")).await;
+        let (_, some) = get(&state, &format!("/schools?q={tag}&limit=50")).await;
+        let (over, _) = get(&state, &format!("/schools?limit={}", maximum + 1)).await;
+        // No other test should meet these schools.
+        sqlx::query("DELETE FROM public.schools WHERE slug LIKE $1 || '%'")
+            .bind(&tag)
+            .execute(&db)
+            .await
+            .unwrap();
+
+        assert_eq!(status, StatusCode::OK);
+        let slugs: Vec<&str> = all
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|school| school["slug"].as_str())
+            .collect();
+        let expected: Vec<String> = (1..=120).map(|n| format!("{tag}{n:03}")).collect();
+        assert_eq!(slugs, expected);
+        assert_eq!(some.as_array().unwrap().len(), 50);
+        assert_eq!(over, StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     #[tokio::test]

@@ -75,8 +75,11 @@ resvg = { version = "0.50.0", default-features = false, features = ["text", "sys
 hex = "0.4"
 sha2 = "0.10"
 
+# No link-time optimization: it links every binary again as slowly as the crate compiles.
+# Measured 2026-12-25 (arm64, 4 jobs, the four deployed binaries): with lto = "thin" a rebuild
+# after a change took 298 s instead of 141 s, and the API answered no faster.
 [profile.release]
-lto = "thin"
+lto = false
 
 [dev-dependencies]
 aws-smithy-runtime-api = "1"

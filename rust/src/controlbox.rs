@@ -63,6 +63,12 @@ pub struct ApiCache {
     pub public_catalog: SharedCache,
 }
 
+/// How many schools the directory may hold, in `controlbox/discovery_cache.json`.
+#[derive(Debug, Deserialize)]
+pub struct DiscoveryCache {
+    pub maximum_school_count: i64,
+}
+
 /// `controlbox/authentication.json`, every field.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -222,14 +228,16 @@ pub struct PostSweepControl {
     pub failed_retry_hours: u64,
     pub min_post_days: i64,
     pub max_post_days: i64,
+    pub older_post_days: i64,
     /// The nightly pass over every followed handle; none keeps the day's rules all day.
     #[serde(default)]
     pub night: Option<PostSweepNight>,
 }
 
 /// `controlbox/post_sweep.json` `night`: from `start` to `end` (Toronto time, the window
-/// may wrap past midnight) every followed handle not read since the window began is due,
-/// read on this ramp under this ceiling instead of the day's.
+/// may wrap past midnight) every followed handle not read since the window began is due
+/// (a quiet one every few nights), read on this ramp under this ceiling instead of the
+/// day's.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PostSweepNight {
@@ -247,6 +255,10 @@ pub struct PostSweepNight {
     pub calm_hours: f64,
     /// Handles whose newest post is unknown go after this many `schedule` tiers.
     pub unknown_after_tiers: usize,
+    /// A club whose newest post is older than this many days is quiet and read once
+    /// every `quiet_every_nights` nights (1: every night, like the others).
+    pub quiet_after_days: i32,
+    pub quiet_every_nights: i32,
     /// School by school, the biggest wat2do audience first; false mixes every school.
     #[serde(default = "yes")]
     pub by_school: bool,
@@ -426,8 +438,12 @@ pub struct InstagramPublishing {
     pub sticker_line_character_limit: usize,
     pub sticker_maximum_lines: usize,
     pub sticker_shape_count: usize,
-    /// The only sticker labels curation may put on a slide, by school language.
+    /// The only sticker labels a slide may carry, by school language.
     pub sticker_labels: HashMap<String, Vec<String>>,
+    /// Events one Claude call chooses stickers for, where curation did not.
+    pub sticker_batch_size: usize,
+    pub sticker_parallel_calls: usize,
+    pub sticker_timeout_seconds: u64,
     pub curation_model: String,
     pub curation_parallel_agents: usize,
     pub curation_attempts: u32,
@@ -940,6 +956,12 @@ pub static API_CACHE: LazyLock<ApiCache> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/api_cache.json"),
     )
 });
+pub static DISCOVERY_CACHE: LazyLock<DiscoveryCache> = LazyLock::new(|| {
+    parse(
+        "discovery_cache",
+        include_str!("../../backend/controlbox/discovery_cache.json"),
+    )
+});
 pub static AUTHENTICATION: LazyLock<Authentication> = LazyLock::new(|| {
     parse(
         "authentication",
@@ -1336,6 +1358,7 @@ mod tests {
             API_CACHE.constants.shared_max_age_seconds
                 > API_CACHE.event_stats.shared_max_age_seconds
         );
+        assert!(DISCOVERY_CACHE.maximum_school_count > 0);
         assert!(AUTHENTICATION.access_token_minutes > 0);
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);

@@ -59,6 +59,7 @@
     "download": "Download",
     "done": "Done",
     "close": "Close",
+    "copied": "Copied",
     "closeDialog": "Close dialog",
     "select": "Select…",
     "selectPlaceholder": "Select...",
@@ -203,8 +204,8 @@
     "hostScope": {
       "label": "Who runs the events",
       "clubs": "Clubs only",
-      "all": "Clubs and institutional",
-      "institutional": "Institutional only"
+      "all": "Clubs and university",
+      "institutional": "University only"
     },
     "otherPlaces": "Other places",
     "searchLocations": "Search locations",

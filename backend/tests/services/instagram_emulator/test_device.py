@@ -69,10 +69,20 @@ def test_screen_retries_while_no_window_is_active() -> None:
     assert device._reader.screens == []
 
 
-def test_a_screen_that_cannot_be_read_raises() -> None:
-    attempts = [ScreenReaderError()] * module._SCREEN_READ_ATTEMPTS
+def test_a_screen_that_cannot_be_read_for_a_minute_raises(monkeypatch) -> None:
+    device = _device([], [], [ScreenReaderError()] * 200)
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
     with pytest.raises(module.EmulatorError):
-        _device([], [], attempts).screen()
+        device.screen()
+    assert 200 - len(device._reader.screens) == module._SCREEN_READ_SECONDS + 1
+
+
+def test_a_frozen_app_is_read_once_android_offers_to_wait_for_it(monkeypatch) -> None:
+    device = _device([], [], [""] * 40 + [SCREEN])
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
+    assert len(device.screen()) == 2
 
 
 def test_the_network_works_while_android_pings_instagram() -> None:
@@ -425,13 +435,38 @@ NOT_RESPONDING = """<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hie
 </hierarchy>"""
 
 
-def test_waiting_closes_a_frozen_instagram() -> None:
+def test_an_instagram_that_is_slow_to_start_is_waited_for() -> None:
     commands = []
-    tap = (0, "")
-    node = _device([tap], commands, [NOT_RESPONDING, SCREEN]).wait_for(re.compile("^Your story$"))
+    node = _device([(0, "")], commands, [NOT_RESPONDING, SCREEN]).wait_for(
+        re.compile("^Your story$")
+    )
     assert node.text == "Your story"
     x, y = int(commands[0][-2]), int(commands[0][-1])
-    assert 90 <= x <= 990 and 1420 <= y <= 1520
+    assert 90 <= x <= 990 and 1560 <= y <= 1660
+
+
+def test_an_instagram_that_stays_frozen_is_closed() -> None:
+    commands = []
+    screens = [NOT_RESPONDING] * (module._WAITS_PER_WAIT + 1) + [SCREEN]
+    taps = [(0, "")] * (module._WAITS_PER_WAIT + 1)
+    _device(taps, commands, screens).wait_for(re.compile("^Your story$"))
+    heights = [int(command[-1]) for command in commands]
+    assert all(1560 <= height <= 1660 for height in heights[:-1])
+    assert 1420 <= heights[-1] <= 1520
+
+
+def test_pressing_wait_starts_the_waits_time_again() -> None:
+    clock = iter([0, 14, 16])
+    device = _device([(0, "")], [], [NOT_RESPONDING, "<hierarchy />", SCREEN])
+    device._monotonic = lambda: next(clock)
+    # Without the new start the wait would end at the second screen, seen at 16 seconds.
+    assert device.wait_for(re.compile("^Your story$"), seconds=15).text == "Your story"
+
+
+def test_a_fresh_watch_starts_a_new_screen_reader_for_each_read() -> None:
+    device = _device([], [], ["<hierarchy />", SCREEN])
+    assert device.watch(lambda nodes: len(nodes) == 2, fresh=True)
+    assert device._reader.stops == 2
 
 
 def test_waiting_waits_for_a_frozen_android_process() -> None:
@@ -776,11 +811,13 @@ def test_watching_returns_what_the_screen_shows_once_it_shows_it(monkeypatch) ->
     assert [node.text for node in nodes] == ["Your story"]
 
 
-def test_watching_waits_out_a_screen_that_cannot_be_read_yet() -> None:
+def test_watching_waits_out_a_screen_that_cannot_be_read_yet(monkeypatch) -> None:
     # A cold start of the app leaves no window to read for longer than one read retries.
-    unreadable = [ScreenReaderError()] * (module._SCREEN_READ_ATTEMPTS * 2)
+    unreadable = [ScreenReaderError()] * (module._SCREEN_READ_SECONDS * 2)
     device = _device([], [], [*unreadable, SCREEN])
-    assert device.wait_for(re.compile("^Your story$")).text == "Your story"
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
+    assert device.wait_for(re.compile("^Your story$"), seconds=90).text == "Your story"
 
 
 def test_a_screen_that_never_becomes_readable_still_fails_the_wait(monkeypatch) -> None:
@@ -1152,7 +1189,7 @@ def test_the_unicode_keyboard_is_installed_from_the_checked_apk_once():
     assert digest == module._UNICODE_IME_SHA256
 
 
-def test_the_users_keyboard_comes_back_when_typing_fails():
+def test_the_users_keyboard_comes_back_when_typing_fails_for_a_minute(monkeypatch):
     commands = []
     outputs = [
         (0, "package:com.github.uiautomator\n"),
@@ -1160,9 +1197,12 @@ def test_the_users_keyboard_comes_back_when_typing_fails():
         (0, ""),
         (0, ""),
         (0, "com.github.uiautomator/.AdbKeyboard\n"),
-        *[(0, "Broadcast completed: result=0\n")] * module._UNICODE_IME_SENDS,
+        *[(0, "Broadcast completed: result=0\n")] * module._UNICODE_IME_SECONDS,
         (0, ""),
     ]
+    device = _device(outputs, commands)
+    clock = iter(range(0, 1_000))
+    monkeypatch.setattr(device, "_monotonic", lambda: next(clock))
     with pytest.raises(module.EmulatorError, match="did not type"):
-        _device(outputs, commands).type_unicode(3, ["x"], pause=(0, 0))
+        device.type_unicode(3, ["x"], pause=(0, 0))
     assert _shell(commands[-1])[:2] == ["ime", "set"]

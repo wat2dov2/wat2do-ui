@@ -268,9 +268,10 @@ def _plan(
     event for the GIF and the GIF searches to make in turn, and the posts to share to the
     story. Only what is still due is given: ``song_due`` (the edit: song, place, tags),
     ``engage_due`` (like, GIF, repost) and ``story_due``. A first pass (``sitting``, Tony
-    2026-12-07) leaves the like, GIF and repost to the school's later sitting, which gets
-    them for the carousel that pass ``left`` even once its song is set. Given once, they
-    stay due for the whole sitting (``_keep_engagement``), the GIF until it is recorded."""
+    2026-12-07) leaves the story, like, GIF and repost to the school's later sitting, which
+    gets them for the carousel that pass ``left`` even once its song is set. Given once,
+    the last three stay due for the whole sitting (``_keep_engagement``), the GIF until it
+    is recorded."""
     if batch is None:
         return None
     left_here = left is not None and left["id"] == batch["id"]
@@ -278,7 +279,8 @@ def _plan(
     # The test account (a hidden school) never shares real clubs' events to its story,
     # only its stand-in posts when it has some.
     story_due = (
-        story is not None
+        not first_pass
+        and story is not None
         and story["id"] == batch["id"]
         and stories.hidden_school_story_posts(batch["id"]) != ()
     )
@@ -286,6 +288,7 @@ def _plan(
         "batch_id": batch["id"],
         "permalink": batch["permalink"],
         "published_at": batch["published_at"],
+        "posted_minutes_ago": _minutes_since(batch["published_at"]),
         "song_due": song,
         "engage_due": engage,
         "story_due": story_due,
@@ -308,6 +311,13 @@ def _plan(
     if story_due:
         plan["story_posts"] = stories.original_posts(batch["id"])
     return plan
+
+
+def _minutes_since(moment: str) -> int:
+    """How old the post on screen must be: Instagram's profile can go on showing an older
+    post first long after ours went up (2026-12-26, on the test account: the song, place,
+    like and GIF went to the post before it, whose cover was the same)."""
+    return int((datetime.now(timezone.utc) - datetime.fromisoformat(moment)).total_seconds() // 60)
 
 
 def _kept_engagement() -> dict[str, Any] | None:

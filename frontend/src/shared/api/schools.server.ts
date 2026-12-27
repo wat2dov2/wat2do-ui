@@ -11,11 +11,8 @@ import {
   fetchServerSnapshot,
   getServerApiBaseUrl,
 } from "@/shared/services/serverApi";
-import {
-  SCHOOL_DIRECTORY_LIMIT,
-  type School,
-  type SchoolSummary,
-} from "@/shared/api/schools.api";
+import type { School, SchoolSummary } from "@/shared/api/schools.api";
+import controls from "../../../../backend/controlbox/discovery_cache.json" with { type: "json" };
 
 /** Each school is served from its own subdomain, so the Host header scopes a request. */
 export async function getRequestSchool(): Promise<string> {
@@ -64,10 +61,11 @@ export async function buildSchoolSnapshot(
   return (await response.json()) as School;
 }
 
+/** Every live school, or an error once the API's limit may have cut the list off. */
 export async function buildSchoolDirectorySnapshot(): Promise<SchoolSummary[]> {
   const params = new URLSearchParams({
     q: "",
-    limit: String(SCHOOL_DIRECTORY_LIMIT),
+    limit: String(controls.maximum_school_count),
   });
   const response = await fetchServerSnapshot(
     `${getServerApiBaseUrl()}/schools?${params.toString()}`,
@@ -82,9 +80,9 @@ export async function buildSchoolDirectorySnapshot(): Promise<SchoolSummary[]> {
     );
   }
   const schools = (await response.json()) as SchoolSummary[];
-  if (schools.length >= SCHOOL_DIRECTORY_LIMIT)
+  if (schools.length >= controls.maximum_school_count)
     throw new Error(
-      "School directory may be truncated; increase the directory contract before enrolling more schools",
+      "School directory may be truncated; raise maximum_school_count in backend/controlbox/discovery_cache.json",
     );
   return schools;
 }

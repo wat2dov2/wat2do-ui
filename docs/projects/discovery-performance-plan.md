@@ -24,7 +24,7 @@ There is no startup readiness gate, background worker or image warmer any more: 
 Page reads have bounded fan-out and deadlines.
 Pagination requires stable ordering, matching totals, and a complete set of distinct IDs.
 This rejects detected offset-pagination drift; it does not claim a transactional database snapshot across multiple HTTP reads.
-The current school directory contract supports fewer than 50 returned schools; reaching its limit fails the directory build rather than silently excluding additional schools.
+The school directory supports fewer schools than `maximum_school_count` in `backend/controlbox/discovery_cache.json`: `GET /schools` lists at most that many, and every reader of the whole list (the site, the nightly mosaics, `scripts/seo-check.mjs`) asks for that many and stops with an error when it gets them all, rather than silently leaving schools out.
 
 ## Scoped invalidation and upstream recovery
 

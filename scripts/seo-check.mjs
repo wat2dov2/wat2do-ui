@@ -26,6 +26,7 @@
 
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import discoveryCache from "../backend/controlbox/discovery_cache.json" with { type: "json" };
 
 const { values: options } = parseArgs({
   options: {
@@ -400,9 +401,12 @@ async function checkSiteWide(liveSchools, checkedSchools) {
 
 // ── Run ──────────────────────────────────────────────────────────────
 
-const directory = await get(siteUrl(BRAND_HOST, "/api/schools?q=&limit=50"), "chrome");
+const directoryLimit = discoveryCache.maximum_school_count;
+const directory = await get(siteUrl(BRAND_HOST, `/api/schools?q=&limit=${directoryLimit}`), "chrome");
 if (directory.status !== 200) throw new Error(`The school directory answered HTTP ${directory.status}`);
 const liveSchools = JSON.parse(directory.body);
+if (liveSchools.length >= directoryLimit)
+  throw new Error("The list of schools may be truncated; raise maximum_school_count in backend/controlbox/discovery_cache.json");
 const wanted = options.schools ? options.schools.split(",").map((slug) => slug.trim()) : liveSchools.map((school) => school.slug);
 const checkedSchools = wanted.map((slug) => {
   const school = liveSchools.find((record) => record.slug === slug);

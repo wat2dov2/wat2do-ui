@@ -7,13 +7,14 @@ import type { CardBadge } from "@/shared/ui/event-card-content";
 import { Ticket, Utensils, X } from "lucide-react";
 import { translateFood, translateFoods } from "@/shared/utils/foodTranslation";
 
-/** On event artwork attendance wins over new, and new wins over recently updated. */
+/** On event artwork attendance wins over featured, featured over new, and new over recently updated. */
 export function getEventImageStatus(
-  event: Pick<Event, "announced_at" | "added_at" | "last_source_changed_at">,
+  event: Pick<Event, "featured" | "announced_at" | "added_at" | "last_source_changed_at">,
   isGoing: boolean,
   currentDate: Date = new Date(),
 ) {
   if (isGoing) return "going";
+  if (event.featured) return "featured";
   return getRecencyBadge({ announcedAt: event.announced_at, addedAt: event.added_at, updatedAt: event.last_source_changed_at }, currentDate);
 }
 
@@ -185,6 +186,11 @@ export function getEventStreetAddress(location: string): string | null {
   return location.split(/[,;|]|\s+\/\s+/)
     .map(part => part.trim().replace(/\s*\([^)]*\)$/, "").replace(/\s+(?:unit|suite|ste\.?|apt\.?)\s*[\w-]+$|\s*#\s*[\w-]+$/i, ""))
     .find(part => streetAddress.test(part)) ?? null;
+}
+
+/** True when a location only says that the venue is still to come. */
+export function isUnannouncedLocation(location: string): boolean {
+  return /\b(?:tba|tbd)\b|to be (?:announced|determined|confirmed)|after registration/i.test(location);
 }
 
 /** True when a location string refers to an online / virtual venue. */

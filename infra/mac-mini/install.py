@@ -91,10 +91,21 @@ JOBS: dict[str, dict[str, object]] = {
         "poster-payouts",
         StartCalendarInterval={"Day": 1, "Hour": 3, "Minute": 15},
     ),
+    # Interactive: beside a build the run took over 90 minutes and four accounts timed out
+    # (2026-12-26).
     "io.wat2do.instagram-account-stats": timer(
         "io.wat2do.instagram-account-stats",
         "instagram-account-stats",
+        ProcessType="Interactive",
         StartCalendarInterval={"Hour": 6, "Minute": 0},
+    ),
+    # At night, well before the morning's carousels. Interactive, since a Standard job got next to
+    # no CPU for hours while this Mac was building (2026-12-25).
+    "io.wat2do.event-mosaics": timer(
+        "io.wat2do.event-mosaics",
+        "event-mosaics",
+        ProcessType="Interactive",
+        StartCalendarInterval={"Hour": 3, "Minute": 0},
     ),
 }
 

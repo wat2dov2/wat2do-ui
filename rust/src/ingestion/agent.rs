@@ -70,7 +70,24 @@ struct Image {
     video_url: Option<String>,
 }
 
-/// Have the agent bring the database in line with one source; true if it changed anything.
+/// What reading one source did.
+pub struct Reading {
+    /// Whether it changed anything in the database.
+    pub changed: bool,
+    /// Why, in one line, kept on the queue row.
+    pub note: String,
+}
+
+impl Reading {
+    fn unread(changed: bool, note: &str) -> Self {
+        Self {
+            changed,
+            note: note.to_owned(),
+        }
+    }
+}
+
+/// Have the agent bring the database in line with one source.
 pub async fn ingest(
     pool: &PgPool,
     post: &Value,
@@ -78,13 +95,13 @@ pub async fn ingest(
     source: &str,
     publisher_ig: Option<&str>,
     carousel_requested: bool,
-) -> Result<bool> {
+) -> Result<Reading> {
     let source_url = post["url"].as_str().context("the source has no url")?;
     // A run cut short (the processor stopped mid-run) leaves the rows it wrote
     // pointing at placeholders, and its retry finds the source already listed.
     store_leftover_posters(pool, post, source_url).await?;
     if already_imported(pool, source_url).await? {
-        return Ok(true);
+        return Ok(Reading::unread(true, "Already listed"));
     }
     let Some(school) = schools::by_slug(pool, school_slug).await? else {
         bail!("School is not registered");
@@ -93,7 +110,10 @@ pub async fn ingest(
     if let Some(owner) = handles.first()
         && removed_from_school(pool, owner, school.id).await?
     {
-        return Ok(false);
+        return Ok(Reading::unread(
+            false,
+            "The club was removed from this school",
+        ));
     }
     let caption = normalize_scraped_text(
         post.get("caption")
@@ -129,7 +149,7 @@ pub async fn ingest(
     })?;
     // Allow for clock skew between this Mac and the database's added_at.
     let started = Utc::now() - TimeDelta::minutes(5);
-    let outcome = run(&rendered, workdir.path()).await;
+    let reading = run(&rendered, workdir.path()).await;
     let refreshed = listed_events_given_this_poster(pool, &token, started).await?;
     store_chosen_posters(pool, &token, &images).await?;
     cover_posterless_events(pool, source_url, &images, started).await?;
@@ -137,7 +157,7 @@ pub async fn ingest(
     changes::stamp_new_rows(pool, source_url, &description, posted_at, started).await?;
     changes::refresh_sources(pool, &refreshed, source_url, &description, posted_at).await?;
     changes::drain(pool, false).await?;
-    Ok(outcome? != "nothing")
+    reading
 }
 
 /// The source's own words, which the rows it lists show as their description:
@@ -399,8 +419,8 @@ fn posted_at(post: &Value, source_url: &str) -> Option<DateTime<Utc>> {
         })
 }
 
-/// Run the agent and return its reported outcome: `added`, `updated` or `nothing`.
-async fn run(prompt: &str, workdir: &std::path::Path) -> Result<String> {
+/// Run the agent and return what it reported.
+async fn run(prompt: &str, workdir: &std::path::Path) -> Result<Reading> {
     let schema = json!({
         "type": "object",
         "additionalProperties": false,
@@ -427,10 +447,19 @@ async fn run(prompt: &str, workdir: &std::path::Path) -> Result<String> {
         },
     )
     .await?;
-    match answer.get("outcome").and_then(Value::as_str) {
-        Some(outcome @ ("added" | "updated" | "nothing")) => Ok(outcome.to_owned()),
+    let changed = match answer.get("outcome").and_then(Value::as_str) {
+        Some("added" | "updated") => true,
+        Some("nothing") => false,
         _ => bail!("Ingestion agent gave no outcome"),
-    }
+    };
+    Ok(Reading {
+        changed,
+        note: answer
+            .get("summary")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned(),
+    })
 }
 
 /// Claude Code plus the scoped database login psql uses.

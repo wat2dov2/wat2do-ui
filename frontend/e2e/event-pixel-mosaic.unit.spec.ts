@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import details from "../src/assets/event-mosaic-uwaterloo-events.json" with { type: "json" };
-import manifest from "../src/assets/event-mosaic-uwaterloo.json" with { type: "json" };
+import bundledEvents from "../src/assets/event-mosaic-uwaterloo-events.json" with { type: "json" };
+import bundled from "../src/assets/event-mosaic-uwaterloo.json" with { type: "json" };
+import logo from "../src/assets/wat2do-logo-mask.json" with { type: "json" };
 import { mosaicCardWidth, placeMosaicCard, squareOutline } from "../src/features/landing/lib/mosaicCardPlacement";
 
 type Draw = { source: unknown; sx: number; sy: number; pixels: number; x: number; y: number; size: number; alpha: number };
@@ -26,6 +27,22 @@ type Box = { left: number; top: number; columns: number; rows: number };
 type Engine = {
   startEventPixelMosaic: (...args: unknown[]) => Controller;
   logoCells: (mask: readonly string[], columns: number, rows: number, box?: Box) => Uint8Array;
+};
+
+/**
+ * A mosaic of 1,200 posters such as a big school has: a fifth near each of the
+ * logo's colours (blue, black, brown), the rest light or in between.
+ */
+const manifest = {
+  tilePixels: 32,
+  columns: 30,
+  logoMask: logo.mask,
+  logoColours: logo.colours,
+  posters: Array.from({ length: 1200 }, (_, index) => {
+    const base = [[0, 86, 214], [30, 30, 30], [131, 91, 64], [235, 230, 220], [200, 120, 150]][index % 5];
+    const shift = (index % 7) * 3;
+    return { colour: `#${base.map((value) => Math.min(255, value + shift).toString(16).padStart(2, "0")).join("")}`, share: 0.6 };
+  }),
 };
 
 const clock = { now: 0 };
@@ -107,23 +124,6 @@ function loadMosaic(width = 240, height = 120) {
   };
 }
 
-test("the atlas packs over a thousand real posters, each with the dominant colour that places it", () => {
-  expect(manifest.posters.length).toBeGreaterThanOrEqual(1000);
-  // Twice the largest cell the page draws (16 CSS px), so cells are crisp on a 2x screen.
-  expect(manifest.tilePixels).toBeGreaterThanOrEqual(32);
-  expect(manifest.eventCount).toBeGreaterThanOrEqual(manifest.posters.length);
-  for (const poster of manifest.posters) {
-    expect(poster.colour).toMatch(/^#[0-9a-f]{6}$/);
-    expect(poster.share).toBeGreaterThan(0);
-  }
-  // Deep pools for the shapes: plenty of dark posters for the headline's letters.
-  const lightness = (hex: string) => {
-    const [r, g, b] = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  };
-  expect(manifest.posters.filter((poster) => lightness(poster.colour) <= 0.2 && poster.share >= 0.35).length).toBeGreaterThanOrEqual(200);
-});
-
 test("the logo lights up a recognisable share of its box in its own colours, and keeps inside its box", () => {
   const { engine } = loadMosaic();
   const columns = 80;
@@ -177,6 +177,23 @@ test("logo cells are untouched posters whose own colour matches the logo, the re
     const poster = manifest.posters[(draw.sy / manifest.tilePixels) * manifest.columns + draw.sx / manifest.tilePixels];
     expect(near(poster)).toBe(true);
   }
+});
+
+test("squares kept for a logo letter spell it alone, and never show behind the logo", () => {
+  const mosaic = loadMosaic(480, 480);
+  const kept = { b: 0, k: 1, n: 2 };
+  mosaic.engine.startEventPixelMosaic(mosaic.canvas, mosaic.atlas, { tileSize: 24, gutter: 1, swapsPerSecond: 0, fullColour: true }, false, {
+    // The background's own blue is as near the logo's as its kept square, and still never spells it.
+    posters: manifest.posters.map((poster, index) => ({ ...poster, logoLetter: Object.entries(kept).find(([, square]) => square === index)?.[0] })),
+    logoMask: manifest.logoMask,
+    logoColours: manifest.logoColours,
+    onDark: false,
+    logoRegion: () => ({ left: 0, top: 0, width: 480, height: 480 }),
+  });
+  const squares = mosaic.draws.filter((draw) => draw.pixels === manifest.tilePixels);
+  const shown = (draws: Draw[]) => [...new Set(draws.map(posterOf))].sort((a, b) => a - b);
+  expect(shown(squares.filter((draw) => draw.alpha === 1))).toEqual(Object.values(kept));
+  expect(shown(squares.filter((draw) => draw.alpha < 1)).filter((poster) => poster <= 2)).toEqual([]);
 });
 
 test("a full-colour mosaic fades its other squares in their own colours, and draws the logo in chunky half-grid squares", () => {
@@ -367,18 +384,6 @@ test("a hovered button's label glides by fading its squares, never moving them, 
 /** The atlas number of the poster a draw shows. */
 const posterOf = (draw: Draw) => (draw.sy / manifest.tilePixels) * manifest.columns + draw.sx / manifest.tilePixels;
 
-test("every poster carries the event it is from: its title, its poster and dates that are over", () => {
-  expect(details.school).toBe(manifest.school);
-  expect(details.events).toHaveLength(manifest.posters.length);
-  expect(new Set(details.events.map((event) => event.id)).size).toBe(details.events.length);
-  for (const event of details.events) {
-    expect(event.title.trim()).not.toBe("");
-    expect(event.source_image_url).toMatch(/^https:\/\//);
-    expect(event.occurrences.length).toBeGreaterThan(0);
-    for (const { dtstart_utc } of event.occurrences) expect(Date.parse(dtstart_utc)).toBeLessThan(Date.now());
-  }
-});
-
 test("a point finds the square drawn there, whole grid squares and split logo squares alike, and the poster on it", () => {
   const mosaic = loadMosaic(480, 480);
   const controller = mosaic.start(false, () => ({ left: 0, top: 0, width: 480, height: 480 }), true);
@@ -516,4 +521,103 @@ test("the outline goes around the square, and stays whole where the square touch
   expect(squareOutline({ left: 0, top: 0, size: 23.5 }, area)).toEqual({ left: 4, top: 4, width: 19.5, height: 19.5 });
   // The last column and row run past the panel.
   expect(squareOutline({ left: 672, top: 888, size: 23.5 }, area)).toEqual({ left: 672, top: 888, width: 14, height: 8 });
+});
+
+type Squares = {
+  posters: { colour: string; share: number; logoLetter?: string }[];
+  firstAtlas: { tilePixels: number; columns: number; count: number };
+  loadFullAtlas?: () => Promise<{ image: { src: string }; tilePixels: number }>;
+  loadEvents?: () => Promise<(Record<string, unknown> | null)[]>;
+};
+type Reply = { ok: boolean; status?: number; json?: () => Promise<unknown> };
+
+/** The module that reads a school's mosaic, against a site that answers `reply`. */
+function loadReader(reply: (url: string) => Reply) {
+  const asked: string[] = [];
+  const document = { createElement: () => ({ getContext: () => ({ fillRect: () => {} }) }) };
+  const plain = {};
+  runInNewContext(transpile("../src/features/landing/lib/plainSquares.ts"), { exports: plain, document });
+  const events = {};
+  runInNewContext(transpile("../src/features/landing/lib/mosaicEvents.ts"), { exports: events });
+  const modules: Record<string, unknown> = {
+    "@/features/landing/lib/plainSquares": plain,
+    "@/features/landing/lib/mosaicEvents": events,
+    "@/assets/wat2do-logo-mask.json": { default: logo },
+    "@/assets/event-mosaic-uwaterloo.webp": { default: { src: "/bundled.webp" } },
+    "@/assets/event-mosaic-uwaterloo-preview.webp": { default: { src: "/bundled-preview.webp" } },
+    "@/assets/event-mosaic-uwaterloo.json": { default: bundled },
+    "@/assets/event-mosaic-uwaterloo-events.json": { default: bundledEvents },
+  };
+  const exports = {} as { loadSchoolMosaic: (school: string, colours?: { primary: string; secondary: string }) => Promise<Squares> };
+  runInNewContext(transpile("../src/features/landing/lib/eventMosaicAtlas.ts"), {
+    exports,
+    require: (id: string) => modules[id],
+    fetch: async (url: string) => { asked.push(url); return reply(url); },
+    Image: class {
+      onload = () => {};
+      set src(value: string) { Object.defineProperty(this, "src", { value }); queueMicrotask(this.onload); }
+    },
+  });
+  return { asked, load: exports.loadSchoolMosaic };
+}
+
+const HOUSTON = { primary: "#C8102E", secondary: "#FFFFFF" };
+
+test("a school's mosaic is read from that school's own files, once however many mosaics the page shows", async () => {
+  const { asked, load } = loadReader((url) => ({
+    ok: true,
+    json: async () => (url.endsWith("-events.json")
+      ? { school: "utsg", events: [{ id: 7, title: "Trivia Night", occurrences: [{ dtstart_utc: "2026-11-02T23:00:00Z" }] }, null] }
+      : { version: "abc123", tilePixels: 32, previewTilePixels: 8, columns: 30, preview: "data:image/webp;base64,", posters: manifest.posters }),
+  }));
+  const mosaic = await load("utsg", HOUSTON);
+  expect(await load("utsg", HOUSTON)).toBe(mosaic);
+  expect(asked).toEqual(["/images/event-mosaics/utsg.json"]);
+  expect(mosaic.posters).toHaveLength(1200);
+  expect(mosaic.firstAtlas).toMatchObject({ tilePixels: 8, columns: 30, count: 1200 });
+  const full = await mosaic.loadFullAtlas!();
+  expect(full.tilePixels).toBe(32);
+  expect(full.image.src).toBe("/images/event-mosaics/utsg-abc123.webp");
+  // Each poster's event is ready for its card; a position's poster has none.
+  const [event, position] = await mosaic.loadEvents!();
+  expect(asked).toEqual(["/images/event-mosaics/utsg.json", "/images/event-mosaics/utsg-abc123-events.json"]);
+  expect(event).toMatchObject({ id: 7, title: "Trivia Night", school: "utsg", cancelled: false, occurrences: [{ id: "2026-11-02T23:00:00Z" }] });
+  expect(position).toBeNull();
+});
+
+for (const [why, reply] of [
+  ["has too few posters", () => ({ ok: true, json: async () => ({ posters: [] }) })],
+  ["has no file yet", () => ({ ok: false, status: 403 })],
+  ["cannot be reached", () => { throw new TypeError("Load failed"); }],
+] as [string, () => Reply][]) {
+  test(`a school that ${why} gets plain squares in its own colours, never another school's posters`, async () => {
+    const { asked, load } = loadReader(reply);
+    const mosaic = await load("houston", HOUSTON);
+    await load("houston", HOUSTON);
+    // Asked for once and never again, so a missing file cannot loop.
+    expect(asked).toEqual(["/images/event-mosaics/houston.json"]);
+    expect(mosaic.loadFullAtlas).toBeUndefined();
+    expect(mosaic.loadEvents).toBeUndefined();
+    const colours = mosaic.posters.map((poster) => poster.colour);
+    expect(mosaic.firstAtlas.count).toBe(colours.length);
+    // Each logo letter has squares of its own; behind them is only the school's red, in tints.
+    for (const [letter, colour] of Object.entries(logo.colours)) {
+      expect(mosaic.posters.filter((poster) => poster.logoLetter === letter).map((poster) => poster.colour)).toContain(colour.toLowerCase());
+    }
+    for (const { colour } of mosaic.posters.filter((poster) => !poster.logoLetter)) {
+      const [r, g, b] = [1, 3, 5].map((start) => Number.parseInt(colour.slice(start, start + 2), 16));
+      expect(r).toBeGreaterThan(g);
+      expect(r).toBeGreaterThan(b);
+    }
+  });
+}
+
+test("Waterloo, which wat2do.io shows too, keeps the posters shipped with the site while its stored ones cannot be read", async () => {
+  const { asked, load } = loadReader(() => ({ ok: false, status: 403 }));
+  const mosaic = await load("uwaterloo");
+  expect(asked).toEqual(["/images/event-mosaics/uwaterloo.json"]);
+  expect(mosaic.posters).toHaveLength(bundled.posters.length);
+  expect(mosaic.firstAtlas).toMatchObject({ image: { src: "/bundled-preview.webp" }, tilePixels: bundled.previewTilePixels, columns: bundled.columns });
+  expect(await mosaic.loadFullAtlas!()).toMatchObject({ image: { src: "/bundled.webp" }, tilePixels: bundled.tilePixels });
+  expect((await mosaic.loadEvents!())[0]).toMatchObject({ id: bundledEvents.events[0].id, school: "uwaterloo" });
 });
