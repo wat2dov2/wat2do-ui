@@ -203,8 +203,6 @@ interface MockOptions {
   firstEvent?: Partial<(typeof EVENTS)[number]>;
   /** The school's campus events are open to everyone, and these hosts are not student clubs. */
   nonClubHosts?: { campus: number[]; student_gov: number[] };
-  /** This test's own answers, tried before the campus's; undefined leaves a request to the campus. */
-  answer?: (path: string, url: URL) => object | undefined;
 }
 
 export async function installMocks(
@@ -212,7 +210,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { visitor, firstEvent, nonClubHosts, answer }: MockOptions = {},
+  { visitor, firstEvent, nonClubHosts }: MockOptions = {},
 ) {
   const posters = await images();
   await page.route(`${MEDIA}/**`, async (route) => {
@@ -228,8 +226,6 @@ export async function installMocks(
     const url = new URL(request.url);
     const path = apiPath(url)!;
     if (held(path, url)) await gates.data.opened;
-    const own = answer?.(path, url);
-    if (own !== undefined) return json(own);
 
     if (path === "/meta/constants") {
       return json({

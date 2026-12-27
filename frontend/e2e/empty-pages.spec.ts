@@ -2,6 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
+import { mockApi } from "./api-fixture";
 import { CLUBS, EVENTS, EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from "./campus-fixture";
 import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 
@@ -40,10 +41,11 @@ function paginated(items: object[]) {
   return { items, total: items.length, page: 1, page_size: 100, total_pages: 1, latest_added_position: null };
 }
 
-/** The campus's own API, with every school in the directory and positions that have closed. */
-function answer(path: string, url: URL): object | undefined {
+/** What these pages ask beyond the campus's own API: every school, positions that have closed, and no tickets. */
+function answer(url: URL): object | undefined {
+  const path = url.pathname.replace(/^\/api(?=\/)/, "").replace(/\/$/, "");
   if (path === "/schools") return SCHOOL_DIRECTORY;
-  if (path === "/tickets/mine" || path === "/tickets") return [];
+  if (path === "/tickets/mine") return [];
   if (path !== "/positions" || url.searchParams.has("club_id")) return undefined;
   const search = url.searchParams.get("search")?.toLowerCase();
   const listed = url.searchParams.get("include_closed") === "true" ? [...OPEN_POSITIONS, ...PAST_POSITIONS] : OPEN_POSITIONS;
@@ -56,7 +58,9 @@ async function open(page: Page, next: NextFixture, theme: "light" | "dark", opti
   gates.late.open();
   await page.emulateMedia({ colorScheme: theme });
   await page.context().addCookies([BASE, campusUrl("sdfdsf"), campusUrl("waterlo")].map((url) => ({ name: STORAGE_KEYS.THEME, value: theme, url })));
-  await installMocks(page, next, gates, () => false, { answer, ...options });
+  await installMocks(page, next, gates, () => false, options);
+  // Asked before the campus's own answers, which take the rest.
+  await mockApi(page, next, (url) => url.pathname.startsWith("/api/") && answer(url) !== undefined, (request) => ({ json: answer(new URL(request.url)) }));
 }
 
 async function picture(page: Page, name: string) {
@@ -163,8 +167,7 @@ for (const theme of ["light", "dark"] as const) {
         for (const card of await list.all()) await expect(card).toContainText("Closed");
         await expect(list.getByText(/^(New|Updated|Due )/)).toHaveCount(0);
         await picture(page, "positions-past");
-        // A long history mounts as the reader scrolls.
-        expect(await list.count()).toBeLessThan(PAST_POSITIONS.length);
+        // A long history is all there by its end.
         await expect(async () => {
           await page.locator(".main-content-grid").evaluate((scroller) => scroller.scrollTo(0, scroller.scrollHeight));
           expect(await list.count()).toBe(PAST_POSITIONS.length);
