@@ -29,9 +29,9 @@ function openGates() {
   return gates;
 }
 
-/** The ids of the hosts named on the event cards on screen. */
-async function shownHosts(page: Page) {
-  const links = await page.locator(BADGE).evaluateAll(badges => badges.map(badge => badge.getAttribute("href") ?? ""));
+/** The ids of the hosts named on the event cards on screen, or on the list's alone (`main`). */
+async function shownHosts(page: Page, within = "") {
+  const links = await page.locator(`${within} ${BADGE}`).evaluateAll(badges => badges.map(badge => badge.getAttribute("href") ?? ""));
   return links.map(link => Number(link.split("/").pop()));
 }
 
@@ -67,10 +67,16 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       expect((await shownHosts(page)).filter(host => NON_CLUB_IDS.includes(host))).toEqual([]);
       await expect(page.locator(HOST_ICON)).toHaveCount(0);
 
+      const rowEvents = () => page.locator("[data-slot=event-highlights] [data-event-id]")
+        .evaluateAll(cards => cards.map(card => card.getAttribute("data-event-id")));
+      const before = await rowEvents();
+      expect(before.length).toBeGreaterThan(0);
       await pickHosts(page, "Clubs only", "University only");
       await expect(page.locator(COUNT)).toContainText(String(institutionalEvents));
       await expect(page.locator(HOST_ICON).first()).toBeVisible();
-      expect((await shownHosts(page)).filter(host => !NON_CLUB_IDS.includes(host))).toEqual([]);
+      // The list alone follows the choice: the rows above it keep their club events.
+      expect((await shownHosts(page, "main")).filter(host => !NON_CLUB_IDS.includes(host))).toEqual([]);
+      expect(await rowEvents()).toEqual(before);
 
       await pickHosts(page, "University only", "Clubs and university");
       await expect(page.locator(COUNT)).toContainText(String(EVENTS.length));
