@@ -61,7 +61,7 @@ export function BadgesSection() {
             <Badge size="md">Medium</Badge>
             <Badge size="lg">Large</Badge>
             <Badge size="stacked">Stacked</Badge>
-            <Badge variant="featured" size="icon" role="img" aria-label="Featured">
+            <Badge variant="featured" size="icon" role="img" aria-label="featured">
               <Star aria-hidden className="fill-current stroke-none" />
             </Badge>
           </Stack>
