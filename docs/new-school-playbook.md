@@ -380,6 +380,7 @@ Separately identify the official event directory used to seed or supplement the 
 Do not confuse a club directory with the event-directory sources stored in the `public.directory_sources` table.
 Add the event directory as one `directory_sources` row in a migration, with its listing URL, publishing club, listing format, and event URL patterns.
 Add the university's own calendars and its athletics schedule as `campus` and `varsity` rows (`reads`), after `wat2do-ingest directory-dry-run` shows what each would list.
+Give its varsity teams photos in `backend/controlbox/team_photos.json` (`AGENTS.md` says how), or their games show the athletics logo.
 Add the club directory to `backend/controlbox/ingestion.json` `club_directories` (its listing requests, the schools it covers, and notes on where each club's own page is), so the club directory agents queue the Instagram accounts of clubs registered after launch for following.
 Prefer a public JSON listing (a WordPress REST route or the platform's own API) over a page that loads more entries with JavaScript, and page through it with `{page}`.
 
