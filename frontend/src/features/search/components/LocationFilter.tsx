@@ -69,6 +69,7 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
       variant="ghost"
       size="navigation"
       selected={picked(option)}
+      selectionIndicator="none"
       onClick={() => choose([option.value], !picked(option))}
     >
       <span className="min-w-0 truncate">{option.label}</span>
@@ -100,7 +101,7 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
             </Button>
           ) : null
         ) : (
-          <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} onClick={toggleAll}>
+          <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} selectionIndicator="none" onClick={toggleAll}>
             {t("filters.allLocations")}
           </Button>
         )}
