@@ -777,6 +777,9 @@ def test_carousels():
     assert _carousels().status == "green"
     assert _carousels(statuses={"ready_for_review": 20}).status == "red"
     assert _carousels(hour=10, statuses={"ready_for_review": 20}).status == "green"
+    by_hand = _carousels(posted_by_hand=True, statuses={"ready_for_review": 20})
+    assert by_hand.status == "yellow"
+    assert "posting is by hand; 20 drafts wait in review" in by_hand.summary
     failed = _carousels(
         failures=[{"school": "brocku", "error": "Server error 500 rendering a slide"}]
     )
