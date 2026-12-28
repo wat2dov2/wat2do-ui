@@ -1,17 +1,24 @@
 //! Coordinates for event map locations, found once and kept.
 //!
 //! Every place an event names waits in `map_locations` until a worker looks
-//! it up: a map location that names one of its school's campus buildings
-//! (`campus_buildings`, or the control box's `known_places`) is placed at that
-//! building, any other is searched with OpenStreetMap's Nominatim. Every API
-//! server runs one worker, and `claim_map_location` lets only one claim be
-//! outstanding across all of them, so the whole app keeps to Nominatim's one
-//! request a second. Nothing is placed far from its campus (outside the
-//! `search_radius_degrees` box around it) unless the map location gives its
-//! street address, and only an address one of its events' posts gave counts
-//! (`sourced`). Stored coordinates reach every event at that place through
-//! the database; schools whose feeds gain pins are refreshed together at most
-//! once per `feed_refresh_seconds`.
+//! it up: a map location that names one of its school's campus buildings, or a
+//! room in one (`campus_buildings`, or the control box's `known_places`), is
+//! placed at that building, any other is searched with OpenStreetMap's
+//! Nominatim. Every API server runs one worker, and `claim_map_location` lets
+//! only one claim be outstanding across all of them, so the whole app keeps to
+//! Nominatim's one request a second.
+//!
+//! A place is pinned at any distance from its campus, but a far one (outside
+//! the `search_radius_degrees` box around the campus) only where the map
+//! location itself says it is: at the street address it gives, when one of its
+//! events' posts gave that address (`sourced`), or in (or beside) the town or
+//! region it names, when no namesake there leaves a doubt (`only_place`). A map
+//! location that is only a town ("Montreal, QC") is pinned to the town when the
+//! campus is not in or near it. Whatever stays in doubt is left without a pin.
+//!
+//! Stored coordinates reach every event at that place through the database;
+//! schools whose feeds gain pins are refreshed together at most once per
+//! `feed_refresh_seconds`.
 
 use std::collections::BTreeSet;
 use std::future::Future;
@@ -37,6 +44,10 @@ pub type Coordinates = (f64, f64);
 
 static STREET_NUMBER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\A\d+[a-z]?(?:-\d+)?\s+\S").expect("valid regex"));
+/// A university or college, however a map location writes it.
+static SCHOOL: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"(?i)universit|college|polytechni|institute of technology").expect("valid regex")
+});
 /// A campus's mailing address is shared by every building on it, so it never
 /// places a named building.
 static CAMPUS: LazyLock<Regex> =
@@ -46,10 +57,18 @@ static REGION: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\A(?:[A-Z]{2,3}(?:\s+[A-Z0-9][A-Z0-9 -]*)?|Canada|USA|United States)\z")
         .expect("valid regex")
 });
-/// A country names no province or state.
-static COUNTRY: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)\A(?:Canada|US|USA|U\.S\.A?\.?|United States(?: of America)?)\z")
-        .expect("valid regex")
+/// The countries map locations write most, by their codes in ISO 3166-2 (any
+/// other is read as `in_city` reads a town). A country names no province or state.
+static COUNTRIES: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
+    [
+        (r"(?i)\ACanada\z", "CA"),
+        (
+            r"(?i)\A(?:US|USA|U\.S\.A?\.?|United States(?: of America)?)\z",
+            "US",
+        ),
+        (r"(?i)\A(?:UK|U\.K\.?|United Kingdom|Great Britain)\z", "GB"),
+    ]
+    .map(|(pattern, code)| (Regex::new(pattern).expect("valid regex"), code))
 });
 /// A Canadian postal code or a US ZIP code after a province or state's name.
 static POSTAL_CODE: LazyLock<Regex> = LazyLock::new(|| {
@@ -180,8 +199,17 @@ const STREET_WORDS: [(&str, &str); 28] = [
 const STOP_WORDS: [&str; 11] = [
     "the", "of", "at", "in", "and", "de", "du", "des", "la", "le", "les",
 ];
-/// "Québec City" is "Québec" in OpenStreetMap addresses.
-const PLACE_WORDS: [&str; 3] = ["city", "ville", "town"];
+/// "Québec City" is "Québec" in OpenStreetMap addresses, and "London" is "Greater London".
+const PLACE_WORDS: [&str; 4] = ["city", "ville", "town", "greater"];
+/// What OpenStreetMap calls a town a map location can name (`addresstype`).
+const TOWN_KINDS: [&str; 6] = [
+    "city",
+    "town",
+    "village",
+    "municipality",
+    "hamlet",
+    "borough",
+];
 /// Address parts that name a place itself. A county such as "Region of
 /// Waterloo" also covers its neighbouring cities, so it never confirms one.
 const LOCALITY_KEYS: [&str; 10] = [
@@ -229,6 +257,16 @@ fn place_key(name: &str) -> BTreeSet<String> {
                 word
             }
         })
+        .collect()
+}
+
+/// `name`'s words as `place_key` compares them, in their order ("Founders
+/// College Senior Common Room 305" starts with "Founders College").
+fn name_words(name: &str) -> Vec<String> {
+    words_in_order(name)
+        .split(' ')
+        .filter(|word| !word.is_empty() && !STOP_WORDS.contains(word))
+        .map(|word| if word == "center" { "centre" } else { word }.to_owned())
         .collect()
 }
 
@@ -325,10 +363,32 @@ fn in_city(candidate: &Value, city: Option<&str>) -> bool {
     without(words(city), &PLACE_WORDS).is_subset(&places)
 }
 
-fn in_region(candidate: &Value, region: Option<&str>) -> bool {
-    region.is_none_or(|region| {
-        address_text(candidate, "ISO3166-2-lvl4").ends_with(&format!("-{region}"))
-    })
+/// Whether a result is in the province or state, and the country, a map location names.
+fn in_region(candidate: &Value, queries: &Queries) -> bool {
+    let (country, region) = address_text(candidate, "ISO3166-2-lvl4")
+        .split_once('-')
+        .unwrap_or_default();
+    queries
+        .region
+        .as_deref()
+        .is_none_or(|named| named == region)
+        && queries.country.is_none_or(|named| named == country)
+}
+
+/// Whether a result is in the town a map location names, or in the country it
+/// names there ("Las Nubes EcoCampus, Costa Rica").
+fn in_named_area(candidate: &Value, city: &str) -> bool {
+    in_city(candidate, Some(city)) || words(city) == words(address_text(candidate, "country"))
+}
+
+/// Whether a result is a whole town or region, never the venue a name asks
+/// for: a "Windsor, ON" searched near Ottawa is not a park there.
+fn is_area(candidate: &Value) -> bool {
+    match (text(candidate, "category"), text(candidate, "type")) {
+        (Some("boundary"), Some("administrative")) => true,
+        (Some("place"), Some(kind)) => TOWN_KINDS.contains(&kind),
+        _ => false,
+    }
 }
 
 fn is_address(candidate: &Value, address: &str) -> bool {
@@ -337,29 +397,24 @@ fn is_address(candidate: &Value, address: &str) -> bool {
         && street(address_text(candidate, "road")) == street(rest)
 }
 
-fn is_venue(
-    candidate: &Value,
-    venue: &str,
-    city: Option<&str>,
-    center: Coordinates,
-) -> Result<bool> {
+/// Whether a result is a venue whose name holds every word of `venue`.
+fn is_venue(candidate: &Value, venue: &str) -> bool {
     let category = text(candidate, "category");
     let kind = text(candidate, "type");
     if category.is_some_and(|category| NOT_A_VENUE_CATEGORIES.contains(&category))
         || (category == Some("amenity")
             && kind.is_some_and(|kind| NOT_A_VENUE_AMENITIES.contains(&kind)))
+        || is_area(candidate)
     {
-        return Ok(false);
+        return false;
     }
     let expected = without(words(venue), &STOP_WORDS);
-    if expected.is_empty()
-        || !expected.is_subset(&words(text(candidate, "name").unwrap_or_default()))
-    {
-        return Ok(false);
-    }
-    // A venue belongs near this campus, never a namesake elsewhere, and in
-    // the city its map location names.
-    Ok(near_campus(position(candidate)?, center) && in_city(candidate, city))
+    !expected.is_empty() && expected.is_subset(&words(text(candidate, "name").unwrap_or_default()))
+}
+
+/// Whether a result's name is `venue` itself, not a longer one holding its words.
+fn is_named_exactly(candidate: &Value, venue: &str) -> bool {
+    place_key(text(candidate, "name").unwrap_or_default()) == place_key(venue)
 }
 
 /// How a query's results are accepted.
@@ -374,11 +429,24 @@ enum Accept {
     },
 }
 
+/// One Nominatim search.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Search {
+    /// Anything of that name, as its own country writes it.
+    Place(String),
+    /// Towns alone, with their names and countries in English ("Tirana, Albania").
+    Town(String),
+}
+
 /// `_queries`: the searches to try, most specific first, each with its test.
 #[derive(Debug)]
 struct Queries {
     region: Option<String>,
+    /// The country it names, when it is one of `COUNTRIES`.
+    country: Option<&'static str>,
     city: Option<String>,
+    /// The town it names, when it names nothing but a town and its region or country.
+    town: Option<String>,
     /// The street address the map location gives, if any.
     street: Option<String>,
     list: Vec<(String, Accept)>,
@@ -389,7 +457,7 @@ struct Queries {
 /// province or state goes, "Ontario" and "Saskatchewan S7N 5A3" too (elsewhere
 /// "New York" is the city). A country never names one.
 fn region_code(part: &str, region_place: bool) -> Option<String> {
-    if COUNTRY.is_match(part) {
+    if country_code(part).is_some() {
         return None;
     }
     if REGION.is_match(part) {
@@ -410,6 +478,14 @@ fn region_code(part: &str, region_place: bool) -> Option<String> {
     })
 }
 
+/// The code of the country a map location's part names, when it is one of `COUNTRIES`.
+fn country_code(part: &str) -> Option<&'static str> {
+    COUNTRIES
+        .iter()
+        .find(|(country, _)| country.is_match(part))
+        .map(|(_, code)| *code)
+}
+
 /// `value`'s words as `words` reads them, in their order, one space apart.
 fn words_in_order(value: &str) -> String {
     value
@@ -423,13 +499,28 @@ fn words_in_order(value: &str) -> String {
         .join(" ")
 }
 
-fn queries(map_location: &str) -> Queries {
-    let parts: Vec<&str> = map_location
+/// A map location's comma-separated parts.
+fn parts_of(map_location: &str) -> Vec<&str> {
+    map_location
         .split(',')
         .map(strip)
         .filter(|part| !part.is_empty())
-        .collect();
-    let street_at = parts.iter().position(|part| STREET_NUMBER.is_match(part));
+        .collect()
+}
+
+/// Which part gives the street address. A first part that only starts with a
+/// number is a name when another part gives the address ("44 Toronto, 627 King St W").
+fn street_part(parts: &[&str]) -> Option<usize> {
+    let mut numbered = (0..parts.len()).filter(|&at| STREET_NUMBER.is_match(parts[at]));
+    match numbered.next() {
+        Some(0) => numbered.next().or(Some(0)),
+        first => first,
+    }
+}
+
+fn queries(map_location: &str) -> Queries {
+    let parts = parts_of(map_location);
+    let street_at = street_part(&parts);
     let on_campus = parts.iter().any(|part| CAMPUS.is_match(part));
     let rest = parts.get(1..).unwrap_or_default();
     let locality: Vec<&str> = rest
@@ -438,9 +529,11 @@ fn queries(map_location: &str) -> Queries {
         .copied()
         .collect();
     // Where a province or state written out goes: the last part before any country.
-    let region_at = parts.iter().rposition(|part| !COUNTRY.is_match(part));
+    let region_at = parts.iter().rposition(|part| country_code(part).is_none());
     let is_region = |at: usize, part: &str| {
-        REGION.is_match(part) || region_code(part, Some(at) == region_at).is_some()
+        REGION.is_match(part)
+            || country_code(part).is_some()
+            || region_code(part, Some(at) == region_at).is_some()
     };
     let city = parts
         .iter()
@@ -458,6 +551,14 @@ fn queries(map_location: &str) -> Queries {
         .skip(1)
         .rev()
         .find_map(|(at, part)| region_code(part, Some(at) == region_at));
+    let country = rest.iter().rev().find_map(|part| country_code(part));
+    // Nothing but a town: "Montreal, QC", "London, UK", and perhaps "Lima, Peru".
+    let only_town = street_at.is_none()
+        && match rest {
+            [] => false,
+            [area] => !CAMPUS.is_match(area),
+            areas => (areas.iter().enumerate()).all(|(at, area)| is_region(at + 1, area)),
+        };
     // Nominatim searches inside a named campus or college, where most buildings are mapped.
     let campus = rest
         .iter()
@@ -519,7 +620,9 @@ fn queries(map_location: &str) -> Queries {
     }
     Queries {
         region,
+        country,
         city: city.map(str::to_owned),
+        town: only_town.then(|| parts[0].to_owned()),
         street: street_at.map(|at| parts[at].to_owned()),
         list: unique,
     }
@@ -591,21 +694,24 @@ fn sourced(map_location: &str, sources: &[String]) -> Option<String> {
         .iter()
         .map(|source| street_words_in_order(source))
         .collect();
-    let unsourced = |part: &&str| {
-        STREET_NUMBER.is_match(part) && !texts.iter().any(|text| gives_address(text, part))
+    let parts = parts_of(map_location);
+    // A name that starts with a number is no address (`street_part`).
+    let name = street_part(&parts).filter(|&at| at > 0).map(|_| 0);
+    let unsourced = |at: usize| {
+        name != Some(at)
+            && STREET_NUMBER.is_match(parts[at])
+            && !texts.iter().any(|text| gives_address(text, parts[at]))
     };
-    let parts: Vec<&str> = map_location
-        .split(',')
-        .map(strip)
-        .filter(|part| !part.is_empty())
-        .collect();
-    if !parts.iter().any(unsourced) {
+    if !(0..parts.len()).any(unsourced) {
         return Some(map_location.to_owned());
     }
-    if parts.first().is_some_and(unsourced) {
+    if unsourced(0) {
         return None;
     }
-    let kept: Vec<&str> = parts.into_iter().filter(|part| !unsourced(part)).collect();
+    let kept: Vec<&str> = (0..parts.len())
+        .filter(|&at| !unsourced(at))
+        .map(|at| parts[at])
+        .collect();
     Some(kept.join(", "))
 }
 
@@ -638,27 +744,122 @@ async fn address_sources(
     Ok(sources.into_iter().flatten().collect())
 }
 
-/// The point of the first result that is the venue a query asks for. When the
-/// map location gives a street address, a result with a street address of its
-/// own must be at it: a chain's other branch shares its name.
-fn first_venue(
+/// Whether a result is at the street address the map location gives, if any,
+/// or says no address of its own: a chain's other branch shares its name. A
+/// result named exactly `venue` needs only the same house number, since a
+/// road is written many ways ("7 Line E" is "7th Line EHS").
+fn at_its_address(queries: &Queries, venue: &str, candidate: &Value) -> bool {
+    let number = address_text(candidate, "house_number");
+    queries.street.as_deref().is_none_or(|street| {
+        number.is_empty()
+            || is_address(candidate, street)
+            || (is_named_exactly(candidate, venue)
+                && street.split(' ').next() == Some(number.to_lowercase().as_str()))
+    })
+}
+
+/// The point of the first result near the campus that is the venue a query
+/// asks for, in the city its map location names, never a namesake elsewhere.
+fn near_venue(
     queries: &Queries,
     venue: &str,
     results: &[Value],
     center: Coordinates,
 ) -> Result<Option<Coordinates>> {
     for candidate in results {
-        let at_its_address = queries.street.as_deref().is_none_or(|street| {
-            address_text(candidate, "house_number").is_empty() || is_address(candidate, street)
-        });
-        if at_its_address
-            && in_region(candidate, queries.region.as_deref())
-            && is_venue(candidate, venue, queries.city.as_deref(), center)?
+        let point = position(candidate)?;
+        if is_venue(candidate, venue)
+            && at_its_address(queries, venue, candidate)
+            && in_region(candidate, queries)
+            && in_city(candidate, queries.city.as_deref())
+            && near_campus(point, center)
         {
-            return position(candidate).map(Some);
+            return Ok(Some(point));
         }
     }
     Ok(None)
+}
+
+/// The point of the venue a map location places in a town or region it names,
+/// at any distance from the campus: the only place of its name there. In a
+/// whole region the name needs two words at least ("Library, ON" is any library).
+fn far_venue(queries: &Queries, venue: &str, results: &[Value]) -> Result<Option<Coordinates>> {
+    let in_a_region = queries.region.is_some() || queries.country.is_some();
+    if queries.city.is_none() && (!in_a_region || place_key(venue).len() < 2) {
+        return Ok(None);
+    }
+    let there: Vec<&Value> = results
+        .iter()
+        .filter(|candidate| {
+            is_venue(candidate, venue)
+                && at_its_address(queries, venue, candidate)
+                && in_region(candidate, queries)
+                && (queries.city.as_deref()).is_none_or(|city| in_named_area(candidate, city))
+        })
+        .collect();
+    Ok(only_place(&there, venue, queries.city.is_some())?.map(|(_, point)| point))
+}
+
+/// The one place `results` are: those named exactly `venue`, else, when
+/// `loosely`, those whose name holds its words (two at least, so "The Dome" is
+/// never "Kinex Dome"). Namesakes more than `same_place_metres` apart, such as
+/// a chain's branches, are a doubt, and place nothing.
+fn only_place<'a>(
+    results: &[&'a Value],
+    venue: &str,
+    loosely: bool,
+) -> Result<Option<(&'a Value, Coordinates)>> {
+    let mut named: Vec<&Value> = (results.iter().copied())
+        .filter(|candidate| is_named_exactly(candidate, venue))
+        .collect();
+    if named.is_empty() && loosely && place_key(venue).len() > 1 {
+        named = results.to_vec();
+    }
+    let Some(&first) = named.first() else {
+        return Ok(None);
+    };
+    let point = position(first)?;
+    for candidate in &named {
+        if metres_apart(point, position(candidate)?) > control().same_place_metres {
+            return Ok(None);
+        }
+    }
+    Ok(Some((first, point)))
+}
+
+/// The town among a `Search::Town`'s results that `town` names, in the region
+/// its map location gives, or in `country` when it gives that instead.
+fn named_town<'a>(
+    queries: &Queries,
+    town: &str,
+    country: Option<&str>,
+    results: &'a [Value],
+) -> Option<&'a Value> {
+    let key = |name: &str| without(without(words(name), &STOP_WORDS), &PLACE_WORDS);
+    results.iter().find(|candidate| {
+        text(candidate, "addresstype").is_some_and(|kind| TOWN_KINDS.contains(&kind))
+            && key(text(candidate, "name").unwrap_or_default()) == key(town)
+            && in_region(candidate, queries)
+            && country.is_none_or(|country| {
+                // England is a state of the United Kingdom.
+                ["country", "state"]
+                    .iter()
+                    .any(|part| words(address_text(candidate, part)) == words(country))
+            })
+    })
+}
+
+/// Whether a town's bounds hold `point`.
+fn holds(town: &Value, point: Coordinates) -> bool {
+    let edges: Vec<f64> = (town.get("boundingbox").and_then(Value::as_array))
+        .into_iter()
+        .flatten()
+        .filter_map(|edge| edge.as_str()?.parse().ok())
+        .collect();
+    let [south, north, west, east] = edges[..] else {
+        return false;
+    };
+    (south..=north).contains(&point.1) && (west..=east).contains(&point.0)
 }
 
 /// The point of a street address among a query's results, the one nearest
@@ -677,7 +878,7 @@ fn address_point(
 ) -> Result<Option<Coordinates>> {
     let mut matches: Vec<(&Value, Coordinates)> = Vec::new();
     for candidate in results {
-        if in_region(candidate, queries.region.as_deref())
+        if in_region(candidate, queries)
             && is_address(candidate, address)
             && in_city(candidate, queries.city.as_deref())
         {
@@ -707,12 +908,14 @@ fn address_point(
 /// How a map location was placed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlacedBy {
-    /// It names a campus building of its school, or a control box known place.
+    /// It names a campus building of its school, a room in one, or a control box known place.
     Building,
-    /// Nominatim found the venue it names near the campus.
+    /// Nominatim found the venue it names.
     Venue,
     /// Nominatim found its street address.
     Address,
+    /// It names only a town far from the campus, which Nominatim found.
+    Town,
 }
 
 impl PlacedBy {
@@ -721,6 +924,7 @@ impl PlacedBy {
             Self::Building => "building",
             Self::Venue => "venue",
             Self::Address => "address",
+            Self::Town => "town",
         }
     }
 }
@@ -728,6 +932,56 @@ impl PlacedBy {
 /// A short building code ("DC", "E7", "SLC"), as the site's `placeMatcher` reads one.
 fn is_building_code(text: &str) -> bool {
     text.chars().count() <= 5 && text == text.to_uppercase()
+}
+
+/// A school's campus, as its events' map locations are read.
+#[derive(Debug)]
+pub struct Campus {
+    /// Where its map opens (`map_campus_centers`).
+    center: Coordinates,
+    /// The school's name and city in the directory ("York University", "Toronto").
+    name: String,
+    city: String,
+    places: Vec<(String, Coordinates)>,
+}
+
+impl Campus {
+    /// The campus of the school with this id and its slug; no campus for a
+    /// school that is not on the map, or no school at all.
+    async fn read(db: &PgPool, school_id: i32) -> Result<(String, Option<Self>)> {
+        let school: Option<(String, String, Option<String>)> =
+            sqlx::query_as("SELECT slug, name, city FROM public.schools WHERE id = $1")
+                .bind(school_id)
+                .fetch_optional(db)
+                .await?;
+        let Some((slug, name, city)) = school else {
+            return Ok(Default::default());
+        };
+        let campus = EVENT_DISCOVERY
+            .views
+            .map_campus_centers
+            .get(&slug)
+            .map(|&center| Self {
+                center,
+                name,
+                city: city.unwrap_or_default(),
+                places: named_places(&slug),
+            });
+        Ok((slug, campus))
+    }
+
+    /// Whether `part` names this school: every word of it is in the school's
+    /// name ("Western University" is the University of Western Ontario).
+    fn is_named_by(&self, part: &str) -> bool {
+        SCHOOL.is_match(part) && without(words(part), &STOP_WORDS).is_subset(&words(&self.name))
+    }
+
+    /// Whether `city` is the campus's own, or no city is named.
+    fn is_in(&self, city: Option<&str>) -> bool {
+        city.is_none_or(|city| {
+            without(words(city), &PLACE_WORDS) == without(words(&self.city), &PLACE_WORDS)
+        })
+    }
 }
 
 /// The places a school's map locations can name, each with its coordinates:
@@ -776,30 +1030,107 @@ fn named_place(map_location: &str, places: &[(String, Coordinates)]) -> Option<C
     None
 }
 
-/// `locate`: a campus building or known place named in `map_location` (the
-/// school's `named_places`), else the first acceptable Nominatim result, most
-/// specific query first.
+/// The campus building a room or hall belongs to: the first part of
+/// `map_location` whose words hold a place's name ("Founders College Senior
+/// Common Room 305", "SLC Great Hall"), the name that starts first, then the
+/// longest, as the site's `placeMatcher` reads an event's location (but whole
+/// words only). Only for a map location on this campus: one that names this
+/// school or a campus of it, or nothing besides the room, and no other school
+/// or town. "Osgoode Hall, 130 Queen St W, Toronto" is not the law school.
+fn building_holding(map_location: &str, campus: &Campus) -> Option<Coordinates> {
+    let parts = parts_of(map_location);
+    let queries = queries(map_location);
+    if !campus.is_in(queries.city.as_deref()) {
+        return None;
+    }
+    let (at, rest_of_part, coordinates) = (0..parts.len())
+        .filter(|&at| !STREET_NUMBER.is_match(parts[at]))
+        .find_map(|at| {
+            let words = name_words(parts[at]);
+            let (start, length, coordinates) = (campus.places.iter())
+                // A code stands in capitals as its own word, in the first part alone.
+                .filter(|(name, _)| {
+                    !is_building_code(name) || (at == 0 && standing_word(parts[at], name))
+                })
+                .filter_map(|(name, coordinates)| {
+                    let named = name_words(name);
+                    let start = (words.windows(named.len().max(1)))
+                        .position(|standing| standing == named)?;
+                    // One word in a longer name can be someone else's: "Percy Uris Natatorium" is not Uris Hall.
+                    let whole = start == 0 || named.len() > 1 || is_building_code(name);
+                    whole.then_some((start, named.len(), *coordinates))
+                })
+                .min_by_key(|&(start, length, _)| (start, std::cmp::Reverse(length)))?;
+            let rest = [&words[..start], &words[start + length..]]
+                .concat()
+                .join(" ");
+            Some((at, rest, coordinates))
+        })?;
+    let others: Vec<&str> = (parts.iter().enumerate())
+        .filter(|&(other, part)| other != at && !STREET_NUMBER.is_match(part))
+        .map(|(_, part)| *part)
+        .chain([rest_of_part.as_str()])
+        .collect();
+    if others
+        .iter()
+        .any(|part| SCHOOL.is_match(part) && !campus.is_named_by(part))
+    {
+        return None;
+    }
+    let on_campus = |part: &&str| CAMPUS.is_match(part) || campus.is_named_by(part);
+    (parts.len() == 1 || others.iter().any(on_campus)).then_some(coordinates)
+}
+
+/// Whether `word` stands in `text` as written, with no letter or digit beside it.
+fn standing_word(text: &str, word: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric())
+        .any(|standing| standing == word)
+}
+
+/// `locate`: a campus building or known place named in `map_location`, or the
+/// one that holds the room it names; the town, when it names only a town away
+/// from the campus; else the first acceptable Nominatim result, most specific
+/// query first, near the campus or where the map location says it is.
 pub async fn locate<F, Fut>(
     map_location: &str,
-    center: Coordinates,
+    campus: &Campus,
     mut search: F,
-    places: &[(String, Coordinates)],
 ) -> Result<Option<(Coordinates, PlacedBy)>>
 where
-    F: FnMut(String) -> Fut,
+    F: FnMut(Search) -> Fut,
     Fut: Future<Output = Result<Vec<Value>>>,
 {
-    if let Some(coordinates) = named_place(map_location, places)
+    let center = campus.center;
+    if let Some(coordinates) =
+        named_place(map_location, &campus.places).or_else(|| building_holding(map_location, campus))
         && near_campus(coordinates, center)
     {
         return Ok(Some((coordinates, PlacedBy::Building)));
     }
     let queries = queries(map_location);
+    if let Some(town) = &queries.town {
+        let results = search(Search::Town(map_location.to_owned())).await?;
+        let country = queries.city.as_deref();
+        if let Some(found) = named_town(&queries, town, country, &results) {
+            let point = position(found)?;
+            let away = !near_campus(point, center) && !holds(found, center);
+            return Ok(away.then_some((point, PlacedBy::Town)));
+        }
+    }
+    let names_campus = parts_of(map_location)
+        .iter()
+        .any(|part| campus.is_named_by(part));
+    let on_campus = names_campus && campus.is_in(queries.city.as_deref());
     for (query, accept) in &queries.list {
-        let results = search(query.clone()).await?;
+        let results = search(Search::Place(query.clone())).await?;
         let placed = match accept {
-            Accept::Venue(venue) => first_venue(&queries, venue, &results, center)?
-                .map(|point| (point, PlacedBy::Venue)),
+            Accept::Venue(venue) => {
+                let mut point = near_venue(&queries, venue, &results, center)?;
+                if point.is_none() && !on_campus {
+                    point = far_venue(&queries, venue, &results)?;
+                }
+                point.map(|point| (point, PlacedBy::Venue))
+            }
             Accept::Address {
                 address,
                 building_only,
@@ -810,7 +1141,44 @@ where
             return Ok(placed);
         }
     }
-    Ok(None)
+    // The postal town a post names is often not the one its venue is in ("Mount
+    // St. Louis Moonstone, Coldwater" is in Oro-Medonte), nor in any (a campus
+    // outside its city), so the search with that town finds nothing: once more
+    // in the whole region, for the only place of exactly that name there.
+    let (Some(city), Some(region), Some((_, Accept::Venue(venue)))) = (
+        &queries.city,
+        queries.region.as_deref().or(queries.country),
+        queries.list.first(),
+    ) else {
+        return Ok(None);
+    };
+    let results = search(Search::Place(format!("{venue}, {region}"))).await?;
+    let there: Vec<&Value> = results
+        .iter()
+        .filter(|candidate| is_venue(candidate, venue) && in_region(candidate, &queries))
+        .collect();
+    let Some((found, point)) = only_place(&there, venue, false)? else {
+        return Ok(None);
+    };
+    if !at_its_address(&queries, venue, found) {
+        return Ok(None);
+    }
+    if names_campus && metres_apart(point, center) <= control().campus_radius_metres {
+        return Ok(Some((point, PlacedBy::Venue)));
+    }
+    if on_campus {
+        return Ok(None);
+    }
+    let at_address = queries.street.is_some() && !address_text(found, "house_number").is_empty();
+    if at_address || in_city(found, Some(city)) {
+        return Ok(Some((point, PlacedBy::Venue)));
+    }
+    let results = search(Search::Town(format!("{city}, {region}"))).await?;
+    let Some(town) = named_town(&queries, city, None, &results) else {
+        return Ok(None);
+    };
+    let beside_town = metres_apart(point, position(town)?) <= control().town_radius_metres;
+    Ok(beside_town.then_some((point, PlacedBy::Venue)))
 }
 
 /// Python's `str(float)` for the viewbox.
@@ -825,7 +1193,7 @@ fn python_float(value: f64) -> String {
 
 /// `_search`: one Nominatim query near the campus, then the pause its usage
 /// policy needs, whether the request worked or not.
-async fn search(client: &wreq::Client, query: &str, center: Coordinates) -> Result<Vec<Value>> {
+async fn search(client: &wreq::Client, asked: &Search, center: Coordinates) -> Result<Vec<Value>> {
     let control = control();
     let started = Instant::now();
     let (longitude, latitude) = center;
@@ -838,6 +1206,15 @@ async fn search(client: &wreq::Client, query: &str, center: Coordinates) -> Resu
         python_float(latitude - radius)
     );
     let mut url = url::Url::parse(&control.search_url)?;
+    let query = match asked {
+        Search::Place(query) => query,
+        Search::Town(query) => {
+            url.query_pairs_mut()
+                .append_pair("featureType", "settlement")
+                .append_pair("accept-language", "en");
+            query
+        }
+    };
     url.query_pairs_mut()
         .append_pair("q", query)
         .append_pair("format", "jsonv2")
@@ -867,7 +1244,7 @@ struct Claimed {
 /// another worker is mid-lookup.
 pub async fn look_up_next<F, Fut>(db: &PgPool, search: F) -> Result<Option<(String, bool)>>
 where
-    F: FnMut(String, Coordinates) -> Fut,
+    F: FnMut(Search, Coordinates) -> Fut,
     Fut: Future<Output = Result<Vec<Value>>>,
 {
     let control = control();
@@ -890,26 +1267,19 @@ where
 /// was found.
 async fn look_up<F, Fut>(db: &PgPool, place: &Claimed, mut search: F) -> Result<(String, bool)>
 where
-    F: FnMut(String, Coordinates) -> Fut,
+    F: FnMut(Search, Coordinates) -> Fut,
     Fut: Future<Output = Result<Vec<Value>>>,
 {
-    let slug: Option<String> = sqlx::query_scalar("SELECT slug FROM public.schools WHERE id = $1")
-        .bind(place.school_id)
-        .fetch_optional(db)
-        .await?;
-    let slug = slug.unwrap_or_default();
-    let coordinates = match EVENT_DISCOVERY.views.map_campus_centers.get(&slug) {
-        Some(&center) => {
+    let (slug, campus) = Campus::read(db, place.school_id).await?;
+    let coordinates = match campus {
+        Some(campus) => {
             let sources = address_sources(db, place.school_id, &place.map_location, None).await?;
             match sourced(&place.map_location, &sources) {
-                Some(map_location) => locate(
-                    &map_location,
-                    center,
-                    |query| search(query, center),
-                    &named_places(&slug),
-                )
-                .await?
-                .map(|(coordinates, _)| coordinates),
+                Some(map_location) => {
+                    locate(&map_location, &campus, |asked| search(asked, campus.center))
+                        .await?
+                        .map(|(coordinates, _)| coordinates)
+                }
                 None => None,
             }
         }
@@ -1016,7 +1386,7 @@ const TURN_UNLOCK: &str = "SELECT pg_advisory_unlock(hashtext('public.claim_map_
 async fn search_in_turn(
     db: &PgPool,
     client: &wreq::Client,
-    query: &str,
+    asked: &Search,
     center: Coordinates,
 ) -> Result<Vec<Value>> {
     let mut connection = db.acquire().await?;
@@ -1033,7 +1403,7 @@ async fn search_in_turn(
         sqlx::query(TURN_UNLOCK).execute(&mut *connection).await?;
         tokio::time::sleep(Duration::from_secs_f64(control().request_interval_seconds)).await;
     }
-    let result = search(client, query, center).await;
+    let result = search(client, asked, center).await;
     sqlx::query(TURN_UNLOCK).execute(&mut *connection).await?;
     result
 }
@@ -1051,13 +1421,14 @@ pub async fn preview(
     school: &str,
     map_location: &str,
 ) -> Result<Value> {
-    let Some(&center) = EVENT_DISCOVERY.views.map_campus_centers.get(school) else {
-        return Ok(serde_json::json!({"map_location": map_location, "coordinates": null}));
-    };
     let school_id: i32 = sqlx::query_scalar("SELECT id FROM public.schools WHERE slug = $1")
         .bind(school)
         .fetch_one(db)
         .await?;
+    let (_, Some(campus)) = Campus::read(db, school_id).await? else {
+        return Ok(serde_json::json!({"map_location": map_location, "coordinates": null}));
+    };
+    let center = campus.center;
     let stored: Option<Vec<f64>> = sqlx::query_scalar(
         "SELECT coordinates FROM public.map_locations \
          WHERE school_id = $1 AND map_location = $2 AND coordinates IS NOT NULL",
@@ -1075,12 +1446,9 @@ pub async fn preview(
     let placed = match (stored.as_deref(), searched.as_deref()) {
         (Some(&[longitude, latitude]), _) => Some(((longitude, latitude), "cached")),
         (_, None) => None,
-        (_, Some(searched)) => match locate(
-            searched,
-            center,
-            |query| async move { search_in_turn(db, client, &query, center).await },
-            &named_places(school),
-        )
+        (_, Some(searched)) => match locate(searched, &campus, |asked| async move {
+            search_in_turn(db, client, &asked, center).await
+        })
         .await
         {
             Ok(placed) => placed.map(|(point, by)| (point, by.name())),
@@ -1111,9 +1479,9 @@ pub async fn run(db: PgPool, stopping: watch::Receiver<bool>) {
     };
     drive(
         || {
-            look_up_next(&db, |query, center| {
+            look_up_next(&db, |asked, center| {
                 let client = client.clone();
-                async move { search(&client, &query, center).await }
+                async move { search(&client, &asked, center).await }
             })
         },
         |schools| async move { crate::revalidation::revalidate_schools(&schools, &["events"]).await },
@@ -1128,9 +1496,37 @@ mod tests {
     use serde_json::json;
     use std::cell::RefCell;
 
-    const WATERLOO: Coordinates = (-80.5449, 43.4723);
-    const WESTERN: Coordinates = (-81.2737, 43.0096);
-    const NYU: Coordinates = (-73.9965, 40.7295);
+    /// The schools the tests place events for, with their names and cities in the directory.
+    const SCHOOLS: [(&str, &str, &str); 15] = [
+        ("brocku", "Brock University", "St. Catharines"),
+        ("carleton", "Carleton University", "Ottawa"),
+        ("columbia", "Columbia University", "New York"),
+        ("fiu", "Florida International University", "Miami"),
+        ("nyu", "New York University", "New York"),
+        ("ottawa", "University of Ottawa", "Ottawa"),
+        ("queensu", "Queen's University", "Kingston"),
+        ("ubc", "University of British Columbia", "Vancouver"),
+        ("ucalgary", "University of Calgary", "Calgary"),
+        ("ulaval", "Université Laval", "Québec City"),
+        ("utsg", "University of Toronto St. George", "Toronto"),
+        ("uwaterloo", "University of Waterloo", "Waterloo"),
+        ("uwindsor", "University of Windsor", "Windsor"),
+        ("uwo", "University of Western Ontario", "London"),
+        ("yorku", "York University", "Toronto"),
+    ];
+
+    /// The campus of `school`, whose map locations can name `places`.
+    fn campus(school: &str, places: &[(String, Coordinates)]) -> Campus {
+        let (_, name, city) = (SCHOOLS.iter())
+            .find(|(slug, ..)| *slug == school)
+            .unwrap_or(&("", "Another School", "Elsewhere"));
+        Campus {
+            center: EVENT_DISCOVERY.views.map_campus_centers[school],
+            name: (*name).to_owned(),
+            city: (*city).to_owned(),
+            places: places.to_vec(),
+        }
+    }
 
     fn place(
         name: Option<&str>,
@@ -1172,18 +1568,23 @@ mod tests {
         place(None, lon, lat, "place", "house", region, address)
     }
 
-    /// A Nominatim stand-in answering from `results`, recording the queries asked.
+    /// A Nominatim stand-in answering from `results`, recording the queries
+    /// asked (a search for towns alone as "towns: Montreal, QC").
     fn run_locate(
         location: &str,
-        center: Coordinates,
+        school: &str,
         results: Vec<(&str, Vec<Value>)>,
         places: &[(String, Coordinates)],
     ) -> (Option<Coordinates>, Vec<String>) {
         let asked = RefCell::new(Vec::new());
         let found = futures_util::FutureExt::now_or_never(locate(
             location,
-            center,
-            |query: String| {
+            &campus(school, places),
+            |search: Search| {
+                let query = match search {
+                    Search::Place(query) => query,
+                    Search::Town(query) => format!("towns: {query}"),
+                };
                 asked.borrow_mut().push(query.clone());
                 let answer = results
                     .iter()
@@ -1192,7 +1593,6 @@ mod tests {
                     .unwrap_or_default();
                 async move { Ok(answer) }
             },
-            places,
         ))
         .unwrap()
         .unwrap();
@@ -1204,7 +1604,7 @@ mod tests {
         let location = "Davis Centre, University of Waterloo, Waterloo, ON";
         let (found, asked) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![(
                 location,
                 vec![
@@ -1245,7 +1645,7 @@ mod tests {
         let location = "Mathematics & Computer (MC), University of Waterloo, 200 University Ave W, Waterloo, ON";
         let (found, asked) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![(
                 "Mathematics & Computer, Waterloo, ON",
                 vec![building(
@@ -1273,7 +1673,7 @@ mod tests {
         let location = "Mates Office, Student Life Centre, University of Waterloo, 200 University Ave W, Waterloo, ON";
         let (found, asked) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![(
                 "Student Life Centre, University of Waterloo",
                 vec![building(
@@ -1298,7 +1698,7 @@ mod tests {
         let main_campus = building("Fanshawe College", -81.2, 43.01, "London");
         let (found, asked) = run_locate(
             location,
-            (-81.2737, 43.0096),
+            "uwo",
             vec![
                 ("Fanshawe College, London, ON", vec![main_campus.clone()]),
                 ("Fanshawe College", vec![main_campus]),
@@ -1331,12 +1731,12 @@ mod tests {
         );
         let (found, asked) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![("200 University Ave W, Waterloo, ON", vec![campus_address])],
             &[],
         );
         assert_eq!(found, None);
-        assert_eq!(asked.last().unwrap(), "200 University Ave W, Waterloo, ON");
+        assert!(asked.contains(&"200 University Ave W, Waterloo, ON".to_owned()));
     }
 
     #[test]
@@ -1364,7 +1764,7 @@ mod tests {
         );
         let (found, asked) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![(
                 "220 Columbia Street West, Waterloo, ON",
                 vec![wrong, address],
@@ -1394,7 +1794,7 @@ mod tests {
                 ("city", "Ottawa"),
             ],
         );
-        let (found, _) = run_locate(location, WATERLOO, vec![(location, vec![address])], &[]);
+        let (found, _) = run_locate(location, "uwaterloo", vec![(location, vec![address])], &[]);
         assert_eq!(found, Some((-75.6980, 45.4210)));
     }
 
@@ -1412,7 +1812,7 @@ mod tests {
         );
         let (found, _) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![
                 (location, vec![elsewhere.clone()]),
                 ("On the Rox, Waterloo, ON", vec![elsewhere]),
@@ -1433,7 +1833,7 @@ mod tests {
         );
         let (found, _) = run_locate(
             "Hagey Hall",
-            WATERLOO,
+            "uwaterloo",
             vec![("Hagey Hall", vec![namesake, hall])],
             &[],
         );
@@ -1452,12 +1852,7 @@ mod tests {
             "CA-QC",
             &[("city", "Québec")],
         );
-        let (found, _) = run_locate(
-            location,
-            (-71.2747, 46.7817),
-            vec![(location, vec![pavillon])],
-            &[],
-        );
+        let (found, _) = run_locate(location, "ulaval", vec![(location, vec![pavillon])], &[]);
         assert_eq!(found, Some((-71.2747, 46.7817)));
     }
 
@@ -1475,7 +1870,7 @@ mod tests {
         );
         let (found, _) = run_locate(
             location,
-            WATERLOO,
+            "uwaterloo",
             vec![
                 (location, vec![salon.clone()]),
                 ("The Lounge, Waterloo, ON", vec![salon]),
@@ -1499,7 +1894,7 @@ mod tests {
         );
         let (found, _) = run_locate(
             location,
-            (-81.2737, 43.0096),
+            "uwo",
             vec![
                 (location, vec![england.clone()]),
                 ("Sheridan, London, ON", vec![england]),
@@ -1535,7 +1930,7 @@ mod tests {
         );
         let (found, _) = run_locate(
             location,
-            (-73.9965, 40.7295),
+            "nyu",
             vec![(
                 "183 Madison Avenue, New York, NY",
                 vec![elsewhere, manhattan],
@@ -1556,7 +1951,7 @@ mod tests {
         ];
         let (found, asked) = run_locate(
             "Davis Center (DC), University of Waterloo, 200 University Ave W, Waterloo, ON",
-            WATERLOO,
+            "uwaterloo",
             vec![],
             &known,
         );
@@ -1565,13 +1960,13 @@ mod tests {
         // A bar inside a known building is placed at that building.
         let (found, _) = run_locate(
             "Mustang Lounge, University Community Centre, Western University, London, ON",
-            WESTERN,
+            "uwo",
             vec![],
             &known,
         );
         assert_eq!(found, Some((-81.27617, 43.00866)));
         // Never one far from the campus.
-        let (found, _) = run_locate("University Community Centre", WATERLOO, vec![], &known);
+        let (found, _) = run_locate("University Community Centre", "uwaterloo", vec![], &known);
         assert_eq!(found, None);
     }
 
@@ -1603,7 +1998,6 @@ mod tests {
 
     #[test]
     fn places_a_campus_building_its_school_lists_without_searching() {
-        let center = |school: &str| EVENT_DISCOVERY.views.map_campus_centers[school];
         for (school, location, id) in [
             // The labeler's map location for a building it picked.
             (
@@ -1669,14 +2063,41 @@ mod tests {
                 "UCU Terminus, University of Ottawa, 85 University Private, Ottawa, ON",
                 "UCU",
             ),
+            // A room or hall that says whose it is, by the building's name or code.
+            (
+                "yorku",
+                "Founders College Senior Common Room 305, 99 Ottawa Road, Keele Campus",
+                "FC",
+            ),
+            (
+                "yorku",
+                "Founders Assembly Hall, York University, Toronto, ON",
+                "FC",
+            ),
+            (
+                "yorku",
+                "Schulich School of Business, York University, 4700 Keele St, Toronto, ON",
+                "SSB",
+            ),
+            (
+                "yorku",
+                "Osgoode Hall Law School, York University, 4700 Keele St, Toronto, ON",
+                "OSG",
+            ),
+            (
+                "utsg",
+                "Lash Miller Atrium, University of Toronto, 80 St George St, Toronto, ON",
+                "LM",
+            ),
+            ("uwaterloo", "SLC Great Hall", "SLC"),
+            ("uwaterloo", "ML 354", "ML"),
         ] {
-            let (found, asked) =
-                run_locate(location, center(school), vec![], &named_places(school));
+            let (found, asked) = run_locate(location, school, vec![], &named_places(school));
             assert_eq!(found, building_at(school, id), "{location}");
             assert!(found.is_some() && asked.is_empty(), "{location}");
         }
-        // Places no building table names: Glendon's York Hall, and Waterloo's
-        // Student Life Centre, where Laurier clubs meet.
+        // Places no building table names: Glendon's York Hall and the rooms in
+        // it, and Waterloo's Student Life Centre, where Laurier clubs meet.
         for (school, location, name) in [
             (
                 "yorku",
@@ -1684,13 +2105,22 @@ mod tests {
                 "York Hall",
             ),
             (
+                "yorku",
+                "Glendon Theatre, York University, 2275 Bayview Ave, Toronto, ON",
+                "Glendon Theatre",
+            ),
+            (
+                "yorku",
+                "Glendon Dining Hall, York University, Toronto, ON",
+                "Glendon Dining Hall",
+            ),
+            (
                 "wlu",
                 "Student Life Centre, Wilfrid Laurier University, 75 University Ave W, Waterloo, ON",
                 "Student Life Centre",
             ),
         ] {
-            let (found, asked) =
-                run_locate(location, center(school), vec![], &named_places(school));
+            let (found, asked) = run_locate(location, school, vec![], &named_places(school));
             assert_eq!(
                 found,
                 Some(control().known_places[school][name]),
@@ -1698,19 +2128,31 @@ mod tests {
             );
             assert!(asked.is_empty(), "{location}");
         }
-        // A code names a building only as the first part, and rooms or other
-        // words are not its name: these are searched instead.
-        for location in [
-            "Smithsonian, Washington, DC",
-            "ML 354",
-            "Columbia Icefield Fields, Waterloo, ON",
+        // These only share words with a building's name, and are searched
+        // instead: a code past the first part or inside a word, a place that
+        // does not say it is on this campus, one in another town, and another
+        // school's.
+        for (school, location) in [
+            ("uwaterloo", "Smithsonian, Washington, DC"),
+            ("uwaterloo", "MLK Library"),
+            ("uwaterloo", "Columbia Icefield Fields, Waterloo, ON"),
+            (
+                "uwaterloo",
+                "Optometry Clinic, University of Waterloo, Kitchener, ON",
+            ),
+            ("yorku", "Osgoode Hall, 130 Queen St W, Toronto, ON"),
+            ("yorku", "Winters Pub, Toronto, ON"),
+            (
+                "columbia",
+                "Percy Uris Natatorium, Columbia University, New York, NY",
+            ),
+            (
+                "utsg",
+                "Toronto Metropolitan University Mattamy Athletic Centre, 50 Gould St, Toronto, ON",
+            ),
+            ("utsg", "Harvard University, Boston, MA"),
         ] {
-            let (found, asked) = run_locate(
-                location,
-                center("uwaterloo"),
-                vec![],
-                &named_places("uwaterloo"),
-            );
+            let (found, asked) = run_locate(location, school, vec![], &named_places(school));
             assert_eq!(found, None, "{location}");
             assert!(!asked.is_empty(), "{location}");
         }
@@ -1747,7 +2189,7 @@ mod tests {
         );
         let (found, asked) = run_locate(
             location,
-            NYU,
+            "nyu",
             vec![("60 Washington Square S, New York, NY", vec![kimmel, cafe])],
             &[],
         );
@@ -1779,7 +2221,7 @@ mod tests {
             "Brock Makerspace, Brock University, 1812 Sir Isaac Brock Way, St. Catharines, ON";
         let (found, _) = run_locate(
             location,
-            (-79.2477, 43.1176),
+            "brocku",
             vec![(
                 "1812 Sir Isaac Brock Way, St. Catharines, ON",
                 vec![
@@ -1807,49 +2249,380 @@ mod tests {
         );
         let (found, _) = run_locate(
             location,
-            (-114.1335, 51.0781),
+            "ucalgary",
             vec![("2500 University Dr NW, Calgary, AB", vec![campus])],
             &[],
         );
         assert_eq!(found, None);
     }
 
-    #[test]
-    fn never_places_a_venue_far_from_its_campus_without_an_address() {
-        let location = "Nuvo Event Hall, Brampton, ON";
-        let hall = place(
-            Some("Nuvo Event Hall"),
-            -79.7624,
-            43.7315,
-            "amenity",
-            "events_venue",
-            "CA-ON",
-            &[("city", "Brampton")],
-        );
-        let (found, _) = run_locate(location, WESTERN, vec![(location, vec![hall.clone()])], &[]);
-        assert_eq!(found, None);
-        // Its street address places it wherever it is.
-        let location = "Nuvo Event Hall, 1 Nuvo Way, Brampton, ON";
-        let addressed = place(
-            Some("Nuvo Event Hall"),
-            -79.7624,
-            43.7315,
-            "amenity",
-            "events_venue",
+    /// Nominatim's answers for the far places York's events named on 2026-12-27.
+    fn sheraton() -> Value {
+        place(
+            Some("Sheraton Fallsview Hotel"),
+            -79.07254,
+            43.09100,
+            "tourism",
+            "hotel",
             "CA-ON",
             &[
-                ("house_number", "1"),
-                ("road", "Nuvo Way"),
-                ("city", "Brampton"),
+                ("house_number", "5875"),
+                ("road", "Falls Avenue"),
+                ("city", "Niagara Falls"),
             ],
+        )
+    }
+
+    fn moonstone() -> Value {
+        place(
+            Some("Mount St. Louis Moonstone"),
+            -79.66669,
+            44.62364,
+            "leisure",
+            "sports_centre",
+            "CA-ON",
+            &[
+                ("road", "Mount Saint Louis Road West"),
+                ("city", "Oro-Medonte"),
+            ],
+        )
+    }
+
+    /// A town as a search for towns answers it, with its bounds.
+    fn town(
+        name: &str,
+        lon: f64,
+        lat: f64,
+        region: &str,
+        country: &str,
+        bounds: [&str; 4],
+    ) -> Value {
+        let mut town = place(
+            Some(name),
+            lon,
+            lat,
+            "boundary",
+            "administrative",
+            region,
+            &[("city", name), ("country", country)],
         );
+        town["addresstype"] = json!("city");
+        town["boundingbox"] = json!(bounds);
+        town
+    }
+
+    #[test]
+    fn places_a_far_venue_in_the_town_its_map_location_names() {
+        let location = "Sheraton Hotel, Niagara Falls, ON";
+        let (found, asked) = run_locate(location, "yorku", vec![(location, vec![sheraton()])], &[]);
+        assert_eq!(found, Some((-79.07254, 43.09100)));
+        assert_eq!(asked, [location]);
+        // Never in a town, province, state or country it does not name.
+        for elsewhere in [
+            "Sheraton Hotel, Toronto, ON",
+            "Sheraton Hotel, Niagara Falls, NY",
+            "Sheraton Hotel, Niagara Falls, USA",
+            "Sheraton Hotel",
+        ] {
+            let (found, _) =
+                run_locate(elsewhere, "yorku", vec![(elsewhere, vec![sheraton()])], &[]);
+            assert_eq!(found, None, "{elsewhere}");
+        }
+        // Nor for a place that says it is on this campus.
+        let location = "Sheraton Hotel, York University, Toronto, ON";
         let (found, _) = run_locate(
             location,
-            WESTERN,
-            vec![("1 Nuvo Way, Brampton, ON", vec![addressed])],
+            "yorku",
+            vec![
+                (location, vec![sheraton()]),
+                ("Sheraton Hotel, ON", vec![sheraton()]),
+            ],
             &[],
         );
-        assert_eq!(found, Some((-79.7624, 43.7315)));
+        assert_eq!(found, None);
+    }
+
+    #[test]
+    fn a_far_venue_with_a_namesake_there_is_left_without_a_pin() {
+        let branch = |name: &str, lon: f64| {
+            place(
+                Some(name),
+                lon,
+                44.389,
+                "amenity",
+                "restaurant",
+                "CA-ON",
+                &[("city", "Barrie")],
+            )
+        };
+        let location = "Moxies Grill, Barrie, ON";
+        let place =
+            |results: Vec<Value>| run_locate(location, "yorku", vec![(location, results)], &[]).0;
+        // Two branches in one town are a doubt.
+        assert_eq!(
+            place(vec![
+                branch("Moxies Grill", -79.69),
+                branch("Moxies Grill", -79.62)
+            ]),
+            None
+        );
+        // Two results at one place are not, and a longer name gives way to the name itself.
+        assert_eq!(
+            place(vec![
+                branch("Moxies Grill Express", -79.62),
+                branch("Moxies Grill", -79.69),
+                branch("Moxies Grill", -79.691),
+            ]),
+            Some((-79.69, 44.389))
+        );
+        // One word names no venue in a whole province.
+        let (found, _) = run_locate(
+            "Moxies, ON",
+            "yorku",
+            vec![("Moxies, ON", vec![branch("Moxies", -79.69)])],
+            &[],
+        );
+        assert_eq!(found, None);
+        // And in a town, one word is a venue's name only when it is all of it.
+        let location = "The Dome, Barrie, ON";
+        let (found, _) = run_locate(
+            location,
+            "yorku",
+            vec![(location, vec![branch("Kinex Dome", -79.69)])],
+            &[],
+        );
+        assert_eq!(found, None);
+    }
+
+    #[test]
+    fn finds_a_venue_beside_the_postal_town_its_map_location_names() {
+        let location = "Mount St. Louis Moonstone, Coldwater, ON";
+        let in_region = "Mount St. Louis Moonstone, ON";
+        let coldwater = |lat: f64, lon: f64| {
+            let mut village = town(
+                "Coldwater",
+                lon,
+                lat,
+                "CA-ON",
+                "Canada",
+                ["0", "0", "0", "0"],
+            );
+            village["addresstype"] = json!("village");
+            village
+        };
+        let place = |towns: Vec<Value>, results: Vec<Value>| {
+            run_locate(
+                location,
+                "yorku",
+                vec![(in_region, results), ("towns: Coldwater, ON", towns)],
+                &[],
+            )
+        };
+        let (found, asked) = place(vec![coldwater(44.70974, -79.64397)], vec![moonstone()]);
+        assert_eq!(found, Some((-79.66669, 44.62364)));
+        assert_eq!(asked, [location, in_region, "towns: Coldwater, ON"]);
+        // Not when the town is elsewhere, is not found, or another place shares the name.
+        let (found, _) = place(vec![coldwater(42.1, -82.5)], vec![moonstone()]);
+        assert_eq!(found, None);
+        assert_eq!(place(vec![], vec![moonstone()]).0, None);
+        let mut namesake = moonstone();
+        namesake["lat"] = json!("44.72");
+        let (found, _) = place(
+            vec![coldwater(44.70974, -79.64397)],
+            vec![moonstone(), namesake],
+        );
+        assert_eq!(found, None);
+    }
+
+    #[test]
+    fn finds_a_far_venue_at_its_house_number_however_its_road_is_written() {
+        let location = "The Valley of the Mother of God, 953376 7 Line E, Orangeville, ON L9W 2Z2";
+        let valley = |number: &str| {
+            place(
+                Some("The Valley of the Mother of God"),
+                -79.98332,
+                43.99064,
+                "leisure",
+                "resort",
+                "CA-ON",
+                &[
+                    ("house_number", number),
+                    ("road", "7th Line EHS"),
+                    ("village", "Mono"),
+                ],
+            )
+        };
+        let found = |number: &str| {
+            let results = vec![("The Valley of the Mother of God, ON", vec![valley(number)])];
+            run_locate(location, "yorku", results, &[]).0
+        };
+        assert_eq!(found("953376"), Some((-79.98332, 43.99064)));
+        assert_eq!(found("12"), None);
+    }
+
+    #[test]
+    fn finds_a_campus_venue_outside_the_city_its_campus_names() {
+        // FIU lies in no city, so nothing is found for "Miami".
+        let location = "Ocean Bank Convocation Center, Florida International University, Miami, FL";
+        let in_region = "Ocean Bank Convocation Center, FL";
+        let center = |lon: f64| {
+            place(
+                Some("Ocean Bank Convocation Center"),
+                lon,
+                25.75691,
+                "leisure",
+                "sports_centre",
+                "US-FL",
+                &[
+                    ("road", "Southwest 11th Street"),
+                    ("county", "Miami-Dade County"),
+                ],
+            )
+        };
+        let (found, asked) = run_locate(
+            location,
+            "fiu",
+            vec![(in_region, vec![center(-80.37980)])],
+            &[],
+        );
+        assert_eq!(found, Some((-80.37980, 25.75691)));
+        assert_eq!(asked.last().unwrap(), in_region);
+        // The same name a few kilometres off is not on this campus.
+        let (found, _) = run_locate(
+            location,
+            "fiu",
+            vec![(in_region, vec![center(-80.32)])],
+            &[],
+        );
+        assert_eq!(found, None);
+    }
+
+    #[test]
+    fn a_town_alone_is_pinned_only_away_from_its_campus() {
+        let montreal = town(
+            "Montreal",
+            -73.56980,
+            45.50318,
+            "CA-QC",
+            "Canada",
+            ["45.4100756", "45.7047897", "-73.9741567", "-73.4742952"],
+        );
+        let toronto = town(
+            "Toronto",
+            -79.38393,
+            43.65348,
+            "CA-ON",
+            "Canada",
+            ["43.5796082", "43.8554425", "-79.6392832", "-79.1132193"],
+        );
+        let london = town(
+            "Greater London",
+            -0.127765,
+            51.50744,
+            "GB-ENG",
+            "United Kingdom",
+            ["51.2867601", "51.6918741", "-0.5103751", "0.3340155"],
+        );
+        let mut england = london.clone();
+        england["address"]["state"] = json!("England");
+        for (school, location, answer, expected) in [
+            (
+                "yorku",
+                "Montreal, QC",
+                &montreal,
+                Some((-73.5698, 45.50318)),
+            ),
+            (
+                "yorku",
+                "Montréal, Québec, Canada",
+                &montreal,
+                Some((-73.5698, 45.50318)),
+            ),
+            ("uwo", "Toronto, ON", &toronto, Some((-79.38393, 43.65348))),
+            ("uwo", "London, UK", &london, Some((-0.127765, 51.50744))),
+            (
+                "uwo",
+                "London, England",
+                &england,
+                Some((-0.127765, 51.50744)),
+            ),
+            // The campus's own city is no place, and neither is one beside it.
+            ("yorku", "Toronto, ON", &toronto, None),
+            ("mcgill", "Montreal, QC", &montreal, None),
+        ] {
+            let towns = format!("towns: {location}");
+            // A shop or park near campus that has the town's name is never it.
+            let mut shop = moonstone();
+            shop["name"] = json!(location.split(',').next().unwrap());
+            shop["lon"] = json!("-79.50");
+            shop["lat"] = json!("43.77");
+            shop["address"] = json!({"ISO3166-2-lvl4": "CA-ON"});
+            let (found, asked) = run_locate(
+                location,
+                school,
+                vec![(&towns, vec![answer.clone()]), (location, vec![shop])],
+                &[],
+            );
+            assert_eq!(found, expected, "{school} {location}");
+            assert_eq!(asked, [towns], "{school} {location}");
+        }
+        // A town of that name in another region or country is another town.
+        for location in ["London, ON", "London, France"] {
+            let towns = format!("towns: {location}");
+            let (found, _) = run_locate(
+                location,
+                "yorku",
+                vec![
+                    (&towns, vec![london.clone()]),
+                    (location, vec![london.clone()]),
+                ],
+                &[],
+            );
+            assert_eq!(found, None, "{location}");
+        }
+        // A campus far from its city's centre is still in its city.
+        let mut wide = toronto.clone();
+        wide["lon"] = json!("-80.2");
+        let (found, _) = run_locate(
+            "Toronto, ON",
+            "yorku",
+            vec![("towns: Toronto, ON", vec![wide])],
+            &[],
+        );
+        assert_eq!(found, None);
+    }
+
+    #[test]
+    fn a_name_that_starts_with_a_number_is_not_the_address() {
+        let location = "44 Toronto, 627 King St. West, Toronto, ON";
+        let club = place(
+            Some("44 Toronto"),
+            -79.40161,
+            43.64398,
+            "amenity",
+            "nightclub",
+            "CA-ON",
+            &[
+                ("house_number", "627"),
+                ("road", "King Street West"),
+                ("city", "Toronto"),
+            ],
+        );
+        let given = ["44 Toronto | 627 King St. West".to_owned()];
+        assert_eq!(sourced(location, &given).as_deref(), Some(location));
+        let (found, asked) = run_locate(
+            location,
+            "yorku",
+            vec![("627 King St. West, Toronto, ON", vec![club])],
+            &[],
+        );
+        assert_eq!(found, Some((-79.40161, 43.64398)));
+        assert_eq!(asked.last().unwrap(), "627 King St. West, Toronto, ON");
+        // Its name stays when the post gives no address.
+        assert_eq!(
+            sourced(location, &["Tonight!".to_owned()]).as_deref(),
+            Some("44 Toronto, Toronto, ON")
+        );
     }
 
     #[test]
@@ -1868,7 +2641,7 @@ mod tests {
         };
         let (found, _) = run_locate(
             location,
-            (-75.6835, 45.4231),
+            "ottawa",
             vec![
                 (
                     location,
@@ -1904,7 +2677,7 @@ mod tests {
         };
         let (found, _) = run_locate(
             "Shubert Theater, 721 Broadway, New York, NY",
-            NYU,
+            "nyu",
             vec![(
                 "721 Broadway, New York, NY",
                 vec![
@@ -2050,7 +2823,7 @@ mod tests {
     }
 
     #[test]
-    fn a_dropped_address_leaves_the_venue_to_the_near_campus_check() {
+    fn a_dropped_address_leaves_the_venue_to_the_town_it_names() {
         let location = "Nuvo Event Hall, 1 Nuvo Way, Brampton, ON";
         let addressed = place(
             Some("Nuvo Event Hall"),
@@ -2074,12 +2847,16 @@ mod tests {
         };
         let given = ["Formal at Nuvo Event Hall, 1 Nuvo Way!".to_owned()];
         let kept = sourced(location, &given).unwrap();
-        let (found, _) = run_locate(&kept, WESTERN, results(), &[]);
+        let (found, _) = run_locate(&kept, "uwo", results(), &[]);
         assert_eq!(found, Some((-79.7624, 43.7315)));
-        // Without the address, the hall is too far from Western to be placed.
+        // Without the address, only a hall in the town it names is placed.
         let searched = sourced(location, &["Formal at Nuvo Event Hall!".to_owned()]).unwrap();
         assert_eq!(searched, "Nuvo Event Hall, Brampton, ON");
-        let (found, asked) = run_locate(&searched, WESTERN, results(), &[]);
+        let (found, _) = run_locate(&searched, "uwo", results(), &[]);
+        assert_eq!(found, Some((-79.7624, 43.7315)));
+        let mut elsewhere = addressed.clone();
+        elsewhere["address"]["city"] = json!("Whitby");
+        let (found, asked) = run_locate(&searched, "uwo", vec![(&searched, vec![elsewhere])], &[]);
         assert_eq!(found, None);
         assert!(
             asked.iter().all(|query| !query.contains("Nuvo Way")),
@@ -2091,9 +2868,8 @@ mod tests {
     fn says_how_a_place_was_found() {
         let found = futures_util::FutureExt::now_or_never(locate(
             "Davis Centre",
-            WATERLOO,
+            &campus("uwaterloo", &named_places("uwaterloo")),
             |_| async { Ok(vec![]) },
-            &named_places("uwaterloo"),
         ))
         .unwrap()
         .unwrap();
@@ -2114,7 +2890,7 @@ mod tests {
     fn a_location_with_no_names_is_not_searched() {
         // test_a_location_with_no_names_is_not_searched (main's de989a431).
         for location in ["", " , ", ",,"] {
-            let (found, asked) = run_locate(location, WATERLOO, vec![], &[]);
+            let (found, asked) = run_locate(location, "uwaterloo", vec![], &[]);
             assert_eq!(found, None, "{location:?}");
             assert!(asked.is_empty(), "{location:?}");
         }
@@ -2189,7 +2965,7 @@ mod database_tests {
     use sqlx::PgPool;
     use uuid::Uuid;
 
-    use super::{Claimed, address_sources, look_up, sourced};
+    use super::{Claimed, Search, address_sources, look_up, sourced};
     use crate::api::test_database::database;
 
     async fn waterloo(db: &PgPool) -> i32 {
@@ -2381,7 +3157,8 @@ mod database_tests {
                 school_id: school,
                 map_location: map_location.clone(),
             };
-            let looked_up = look_up(&db, &place, |query, _| {
+            let looked_up = look_up(&db, &place, |search, _| {
+                let (Search::Place(query) | Search::Town(query)) = search;
                 asked.lock().unwrap().push(query.clone());
                 let results = answer(&query);
                 async move { Ok(results) }
