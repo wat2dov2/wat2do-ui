@@ -1,9 +1,10 @@
 import { usePositionStats } from "@/features/positions/hooks/usePositionStats";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { CardEntrance } from "@/shared/ui/card-entrance";
 import { CardImageSkeleton } from "@/shared/ui/card-image-skeleton";
 import { EventCardContentFrame, EventCardContentSkeleton } from "@/shared/ui/event-card-content";
-import { Users } from "lucide-react";
 import { EmptyState } from "@/shared/feedback/empty-state";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { PositionCard } from "@/features/positions/components/PositionCard";
@@ -17,6 +18,13 @@ interface PositionListProps {
   onPositionClick: (position: Position) => void;
   emptyTitle?: string;
   emptyDescription?: string;
+  emptyAction?: ReactNode;
+  /**
+   * Mounts a long list a screen at a time as the reader scrolls, and names the
+   * query it answers: a change returns it to the first screen. Without it the
+   * whole list is mounted at once.
+   */
+  progressiveKey?: string;
 }
 
 /** The position card before it loads: artwork, a one-line title, its stats line and description. */
@@ -48,9 +56,13 @@ export function PositionList({
   onPositionClick,
   emptyTitle,
   emptyDescription,
+  emptyAction,
+  progressiveKey,
 }: PositionListProps) {
   const { t } = useTranslation();
   const { data: stats } = usePositionStats(positions[0]?.school ?? "");
+  const { visibleItems, loadMoreRef } = useProgressiveList(positions, controlBox.eventDiscovery.initialRenderCount, progressiveKey);
+  const shown = progressiveKey === undefined ? positions : visibleItems;
   if (isLoading) {
     return <PositionListSkeleton />;
   }
@@ -58,9 +70,10 @@ export function PositionList({
   if (positions.length === 0) {
     return (
       <EmptyState
-        icon={<Users />}
+        variant="page"
         title={emptyTitle ?? t("positions.emptyTitle")}
         description={emptyDescription ?? t("positions.emptyDescription")}
+        action={emptyAction}
       />
     );
   }
@@ -73,7 +86,7 @@ export function PositionList({
       role="list"
       aria-label={t("positions.resultsLabel", { count: positions.length })}
     >
-      {positions.map((position, index) => (
+      {shown.map((position, index) => (
         <CardEntrance
           key={position.id}
           entryKey={`position-${position.id}`}
@@ -89,6 +102,7 @@ export function PositionList({
           />
         </CardEntrance>
       ))}
+      {shown.length < positions.length && <div key={shown.length} ref={loadMoreRef} data-testid="position-list-sentinel"><PositionCardSkeleton /></div>}
     </div>
   );
 }

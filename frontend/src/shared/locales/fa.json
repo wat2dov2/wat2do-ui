@@ -396,11 +396,12 @@
     "school": "مدرسه",
     "selectSchool": "انتخاب مدرسه",
     "searchPlaceholder": "جستجوی مدارس...",
+    "clearSearch": "پاک کردن جستجو",
     "noSchoolFound": "هیچ مدرسه‌ای پیدا نشد.",
     "unknownSubdomainDocumentTitle": "مدرسه پیدا نشد | Wat2Do",
     "unknownSubdomainTitle": "ما هنوز آن پردیس را نداریم.",
-    "unknownSubdomainDescription": "هیچ مدرسه Wat2Do به \"{{school}}\" نگاشته نشده است. URL را بررسی کنید یا به سایت اصلی بازگردید.",
-    "unknownSubdomainAction": "مرا به عقب برگردان"
+    "unknownSubdomainDescription": "هیچ مدرسه‌ای با نشانی \"{{school}}\" وجود ندارد. مدرسه خود را انتخاب کنید تا رویدادهایش را ببینید.",
+    "unknownSubdomainSuggestion": "هیچ مدرسه‌ای با نشانی \"{{school}}\" وجود ندارد. منظورتان {{suggestion}} بود؟"
   },
   "contact": {
     "hero": {

@@ -13,6 +13,9 @@ Use Node 22, matching CI.
   The events page's HTML carries only its first screen, so the spec also holds the browser's request for the complete feed (`/api/discovery`) and checks that nothing moves when it replaces that first screen, and that a search made before it arrives waits for it.
   It also fails that request: after its retries the first screen must stay, nothing may move when the Try again notice appears, and Try again must recover.
 
+- `empty-pages.spec.ts` opens every page that can have nothing on it (events, clubs and positions with no result, an unknown campus, a page that does not exist, no tickets, no notifications), at phone and desktop size, light and dark, and uses the ways out: clearing the filters, past positions, and finding a campus.
+  CI runs it as its own step of the same job and keeps a picture of each page, to be looked at when one changes.
+
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 

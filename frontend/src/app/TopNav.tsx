@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import navLogo from "@/assets/wat2do-logo-nav.webp";
 import NextLink from "next/link";
@@ -38,6 +38,7 @@ import { useRequestSchool } from "@/app/client-providers";
 import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
 import { PUBLIC_PAGE_ROUTES, ROUTES } from "@/shared/constants/routes";
 import { getSchoolOrigin } from "@/shared/constants/schools";
+import { getBrandCanonicalUrl } from "@/shared/lib/seo";
 import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 import { ParsedBeforePaint } from "@/shared/ui/parsed-before-paint";
 
@@ -46,16 +47,18 @@ const TOP_NAV_END_ID = "top-nav-end";
 
 interface Wat2DoLogoLinkProps {
   label: string;
+  /** The school's own events unless given. */
+  href?: string;
   onNavigate?: () => void;
 }
 
-function Wat2DoLogoLink({ label, onNavigate }: Wat2DoLogoLinkProps) {
+function Wat2DoLogoLink({ label, href = ROUTES.EVENTS, onNavigate }: Wat2DoLogoLinkProps) {
   const router = useRouter();
-  const prefetch = () => prefetchPublicPage(router, ROUTES.EVENTS);
+  const prefetch = () => prefetchPublicPage(router, href);
   return (
     <Link
       variant="navigation"
-      href={ROUTES.EVENTS}
+      href={href}
       prefetch={false}
       onPointerEnter={prefetch}
       onFocus={prefetch}
@@ -207,6 +210,65 @@ function isRouteActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Every school lives on its own origin, so switching is a cross-origin navigation. */
+function openSchool(school: string) {
+  window.location.assign(getSchoolOrigin(school));
+}
+
+interface NavBarProps {
+  scrolledPastBand?: boolean;
+  /** The logo and the school. */
+  start: ReactNode;
+  children: ReactNode;
+}
+
+/** The bar itself. Over a band under the navigation it is see-through, with no rule, until the band scrolls away. */
+function NavBar({ scrolledPastBand = false, start, children }: NavBarProps) {
+  return (
+    <header
+      data-slot="top-nav"
+      data-scrolled={scrolledPastBand ? true : undefined}
+      className="fixed top-0 left-0 right-0 z-nav flex h-12 items-center justify-between gap-1.5 border-b border-border bg-surface px-2 transition-[background-color,border-color] duration-200 sm:gap-2 sm:px-4 group-has-[[data-under-nav]]/app:not-data-scrolled:border-transparent group-has-[[data-under-nav]]/app:not-data-scrolled:bg-transparent"
+    >
+      <ParsedBeforePaint id={TOP_NAV_END_ID}>
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">{start}</div>
+        {children}
+      </ParsedBeforePaint>
+    </header>
+  );
+}
+
+/**
+ * The navigation where no campus is open (`UnknownSchoolPage`): the same bar with
+ * the school still to choose. The pages, Submit and the account belong to a
+ * school's site, so they wait for one.
+ */
+export function CampuslessNav() {
+  const { t } = useTranslation();
+  return (
+    <NavBar
+      start={
+        <>
+          <Wat2DoLogoLink label={t("navigation.events")} href={getBrandCanonicalUrl(ROUTES.EVENTS)} />
+          <span className="hidden text-muted-foreground text-lg font-light sm:inline">/</span>
+          <SchoolCombobox
+            value=""
+            onChange={openSchool}
+            placeholder={t("schools.selectSchool")}
+            showHighlight={false}
+            triggerClassName="pl-1 pr-2 sm:pl-1.5 sm:pr-3"
+          />
+        </>
+      }
+    >
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <LanguageSelector />
+        <ThemeToggle />
+      </div>
+    </NavBar>
+  );
+}
+
 export function TopNav() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const requestSchool = useRequestSchool();
@@ -235,179 +297,167 @@ export function TopNav() {
     prefetchPublicPage(router, ROUTES.LOGIN);
   }, [router]);
 
-  const handleSchoolChange = useCallback(
-    (school: string) => {
-      // Every school lives on its own origin, so switching is a cross-origin navigation.
-      window.location.assign(getSchoolOrigin(school));
-    },
-    [],
-  );
-
   return (
-    // Over a band under the navigation it is see-through, with no rule, until the band scrolls away.
-    <header
-      data-slot="top-nav"
-      data-scrolled={scrolledPastBand ? true : undefined}
-      className="fixed top-0 left-0 right-0 z-nav flex h-12 items-center justify-between gap-1.5 border-b border-border bg-surface px-2 transition-[background-color,border-color] duration-200 sm:gap-2 sm:px-4 group-has-[[data-under-nav]]/app:not-data-scrolled:border-transparent group-has-[[data-under-nav]]/app:not-data-scrolled:bg-transparent"
-    >
-      <ParsedBeforePaint id={TOP_NAV_END_ID}>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
+    <NavBar
+      scrolledPastBand={scrolledPastBand}
+      start={
+        <>
           <Wat2DoLogoLink label={t("navigation.events")} />
           <span className="hidden text-muted-foreground text-lg font-light sm:inline">/</span>
           <SchoolCombobox
             value={requestSchool}
-            onChange={handleSchoolChange}
+            onChange={openSchool}
             triggerClassName="pl-1 pr-2 sm:pl-1.5 sm:pr-3"
           />
+        </>
+      }
+    >
+      {/*
+        From the `nav` breakpoint up (`--breakpoint-nav` in index.css), signed
+        in or out, the bar holds the same pages, Submit, language and theme.
+        Only what follows differs: Sign in, or the visitor's bell and avatar,
+        which opens their profile. Below it the bar has room only for the bell
+        and a button that opens the side menu: the avatar, or the menu icon. The
+        server cannot know who is visiting, so those are SessionView looks: the
+        bar a signed-in visitor first sees is already their own, never Sign in
+        turning into an avatar once the page wakes up.
+      */}
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <nav
+          aria-label={t("navigation.primary")}
+          className="hidden items-center gap-0.5 nav:flex"
+        >
+          {PRIMARY_NAV_ITEMS.map((item) => (
+            <NavigationLink key={item.href} item={item} size="sm" />
+          ))}
+          <SubmitMenu size="sm" />
+        </nav>
+
+        <div className="hidden items-center gap-2 nav:flex">
+          <Separator
+            orientation="vertical"
+            data-nav-preferences-divider
+            className="ml-0.5 mr-1.5 data-[orientation=vertical]:h-6"
+          />
+          <LanguageSelector />
+          <ThemeToggle />
         </div>
 
-        {/*
-          From the `nav` breakpoint up (`--breakpoint-nav` in index.css), signed
-          in or out, the bar holds the same pages, Submit, language and theme.
-          Only what follows differs: Sign in, or the visitor's bell and avatar,
-          which opens their profile. Below it the bar has room only for the bell
-          and a button that opens the side menu: the avatar, or the menu icon. The
-          server cannot know who is visiting, so those are SessionView looks: the
-          bar a signed-in visitor first sees is already their own, never Sign in
-          turning into an avatar once the page wakes up.
-        */}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <nav
-            aria-label={t("navigation.primary")}
-            className="hidden items-center gap-0.5 nav:flex"
-          >
-            {PRIMARY_NAV_ITEMS.map((item) => (
-              <NavigationLink key={item.href} item={item} size="sm" />
-            ))}
-            <SubmitMenu size="sm" />
-          </nav>
-
-          <div className="hidden items-center gap-2 nav:flex">
-            <Separator
-              orientation="vertical"
-              data-nav-preferences-divider
-              className="ml-0.5 mr-1.5 data-[orientation=vertical]:h-6"
-            />
-            <LanguageSelector />
-            <ThemeToggle />
-          </div>
-
-          <SessionView
-            signedIn={
-              <>
-                <NotificationBell />
-                <Button asChild variant="avatar" size="icon-sm" className="hidden nav:inline-flex">
-                  <NextLink
-                    href={ROUTES.PROFILE}
-                    aria-label={t("navigation.profile")}
-                    aria-current={onProfile ? "page" : undefined}
-                  >
-                    {userAvatar}
-                  </NextLink>
-                </Button>
-                <Button
-                  variant="avatar"
-                  size="icon-sm"
-                  className="nav:hidden"
-                  aria-label={t("navigation.openMenu")}
-                  aria-haspopup="dialog"
-                  aria-expanded={navigationOpen}
-                  onClick={openNavigation}
+        <SessionView
+          signedIn={
+            <>
+              <NotificationBell />
+              <Button asChild variant="avatar" size="icon-sm" className="hidden nav:inline-flex">
+                <NextLink
+                  href={ROUTES.PROFILE}
+                  aria-label={t("navigation.profile")}
+                  aria-current={onProfile ? "page" : undefined}
                 >
                   {userAvatar}
-                </Button>
-              </>
-            }
-            signedOut={
-              <>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      size="sm"
-                      className="hidden nav:inline-flex"
-                      onPointerEnter={prefetchSignIn}
-                      onFocus={prefetchSignIn}
-                      onTouchStart={prefetchSignIn}
-                      onMouseDown={handleSignIn}
-                    >
-                      {t("events.signIn")}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{t("modals.signIn.signInToSavePreferences")}</p>
-                  </TooltipContent>
-                </Tooltip>
-                <Button
-                  variant="outline"
-                  size="icon-sm"
-                  className="nav:hidden"
-                  aria-label={t("navigation.openMenu")}
-                  aria-haspopup="dialog"
-                  aria-expanded={navigationOpen}
-                  onClick={openNavigation}
-                >
-                  <Menu />
-                </Button>
-              </>
-            }
-          />
+                </NextLink>
+              </Button>
+              <Button
+                variant="avatar"
+                size="icon-sm"
+                className="nav:hidden"
+                aria-label={t("navigation.openMenu")}
+                aria-haspopup="dialog"
+                aria-expanded={navigationOpen}
+                onClick={openNavigation}
+              >
+                {userAvatar}
+              </Button>
+            </>
+          }
+          signedOut={
+            <>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    size="sm"
+                    className="hidden nav:inline-flex"
+                    onPointerEnter={prefetchSignIn}
+                    onFocus={prefetchSignIn}
+                    onTouchStart={prefetchSignIn}
+                    onMouseDown={handleSignIn}
+                  >
+                    {t("events.signIn")}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{t("modals.signIn.signInToSavePreferences")}</p>
+                </TooltipContent>
+              </Tooltip>
+              <Button
+                variant="outline"
+                size="icon-sm"
+                className="nav:hidden"
+                aria-label={t("navigation.openMenu")}
+                aria-haspopup="dialog"
+                aria-expanded={navigationOpen}
+                onClick={openNavigation}
+              >
+                <Menu />
+              </Button>
+            </>
+          }
+        />
 
-          {/* The side menu below the `nav` breakpoint: the pages and Submit its bar has no room for, and the visitor's profile. */}
-          <Drawer
-            open={navigationOpen}
-            onOpenChange={setNavigationOpen}
-            direction="right"
-          >
-            <DrawerContent aria-describedby={undefined}>
-              <DrawerHeader className="sr-only">
-                <DrawerTitle>{t("navigation.primary")}</DrawerTitle>
-              </DrawerHeader>
-              <DrawerBody className="gap-3">
-                <Stack direction="horizontal" align="center" justify="between" gap={2}>
-                  <Wat2DoLogoLink
-                    label={t("navigation.events")}
-                    onNavigate={closeNavigation}
-                  />
-                  <Stack direction="horizontal" align="center" gap={2}>
-                    <LanguageSelector />
-                    <ThemeToggle />
-                  </Stack>
+        {/* The side menu below the `nav` breakpoint: the pages and Submit its bar has no room for, and the visitor's profile. */}
+        <Drawer
+          open={navigationOpen}
+          onOpenChange={setNavigationOpen}
+          direction="right"
+        >
+          <DrawerContent aria-describedby={undefined}>
+            <DrawerHeader className="sr-only">
+              <DrawerTitle>{t("navigation.primary")}</DrawerTitle>
+            </DrawerHeader>
+            <DrawerBody className="gap-3">
+              <Stack direction="horizontal" align="center" justify="between" gap={2}>
+                <Wat2DoLogoLink
+                  label={t("navigation.events")}
+                  onNavigate={closeNavigation}
+                />
+                <Stack direction="horizontal" align="center" gap={2}>
+                  <LanguageSelector />
+                  <ThemeToggle />
                 </Stack>
-                <Separator />
-                {!isAuthenticated && (
-                  <>
-                    <Button
-                      className="w-full"
-                      onPointerEnter={prefetchSignIn}
-                      onFocus={prefetchSignIn}
-                      onTouchStart={prefetchSignIn}
-                      onClick={() => {
-                        setNavigationOpen(false);
-                        handleSignIn();
-                      }}
-                    >
-                      {t("events.signIn")}
-                    </Button>
-                    <Separator />
-                  </>
+              </Stack>
+              <Separator />
+              {!isAuthenticated && (
+                <>
+                  <Button
+                    className="w-full"
+                    onPointerEnter={prefetchSignIn}
+                    onFocus={prefetchSignIn}
+                    onTouchStart={prefetchSignIn}
+                    onClick={() => {
+                      setNavigationOpen(false);
+                      handleSignIn();
+                    }}
+                  >
+                    {t("events.signIn")}
+                  </Button>
+                  <Separator />
+                </>
+              )}
+              <nav
+                aria-label={t("navigation.primary")}
+                className="flex flex-col gap-1"
+              >
+                {PRIMARY_NAV_ITEMS.map((item) => (
+                  <NavigationLink key={item.href} item={item} size="navigation" onNavigate={closeNavigation} />
+                ))}
+                <SubmitMenu size="navigation" onNavigate={closeNavigation} />
+                {isAuthenticated && (
+                  <NavigationLink item={PROFILE_NAV_ITEM} size="navigation" onNavigate={closeNavigation} />
                 )}
-                <nav
-                  aria-label={t("navigation.primary")}
-                  className="flex flex-col gap-1"
-                >
-                  {PRIMARY_NAV_ITEMS.map((item) => (
-                    <NavigationLink key={item.href} item={item} size="navigation" onNavigate={closeNavigation} />
-                  ))}
-                  <SubmitMenu size="navigation" onNavigate={closeNavigation} />
-                  {isAuthenticated && (
-                    <NavigationLink item={PROFILE_NAV_ITEM} size="navigation" onNavigate={closeNavigation} />
-                  )}
-                </nav>
-              </DrawerBody>
-            </DrawerContent>
-          </Drawer>
-        </div>
-      </ParsedBeforePaint>
-    </header>
+              </nav>
+            </DrawerBody>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    </NavBar>
   );
 }

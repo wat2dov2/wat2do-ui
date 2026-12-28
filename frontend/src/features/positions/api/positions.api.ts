@@ -1,3 +1,4 @@
+import { API_SEARCH_MAX_LENGTH, PLAIN_API_TERM } from "@/shared/lib/apiSearch";
 import { collectPaginatedPages } from "@/shared/lib/pagination";
 import type {
   ApiPaginatedPositionResponse,
@@ -32,6 +33,7 @@ interface PositionListOptions {
   clubId?: number;
   pageSize?: number;
   search?: string;
+  positionType?: PositionType;
   includeClosed?: boolean;
   sortOrder?: "asc" | "desc";
 }
@@ -46,6 +48,7 @@ export async function getPositionsPage(
   if (options.sortOrder) params.set("sort_order", options.sortOrder);
   if (options.school) params.set("school", options.school);
   if (options.search) params.set("search", options.search);
+  if (options.positionType) params.set("position_type", options.positionType);
   if (options.includeClosed) params.set("include_closed", "true");
   if (options.clubId != null) {
     params.set("club_id", String(options.clubId));
@@ -79,6 +82,32 @@ export function positionDirectoryQueryOptions(school: string) {
     queryFn: () => fetchDiscoverySnapshot<PaginatedPositionsResponse>(resolvedSchool, "positions"),
     structuralSharing: preserveDiscoveryGeneration,
     retry: false,
+  });
+}
+
+/**
+ * What the snapshot leaves out: a school's closed positions, latest deadline first.
+ * The API has no filter for them alone, so the open ones come along, and the
+ * site's own filters (`filterPositions`) run over the result as over the snapshot.
+ * The role type and search narrow the read; a search the API would match
+ * differently (it drops punctuation) stays with the site.
+ */
+export function pastPositionsQueryOptions(school: string, query: { search: string; positionType: PositionType | "all" }) {
+  const resolvedSchool = resolveSchool(school);
+  // A prefix of the search keeps every position the whole search matches.
+  const search = query.search.trim().slice(0, API_SEARCH_MAX_LENGTH).trim();
+  const filters = {
+    ...(PLAIN_API_TERM.test(search) ? { search } : {}),
+    ...(query.positionType === "all" ? {} : { positionType: query.positionType }),
+  };
+  return queryOptions({
+    queryKey: queryKeys.positions.past(resolvedSchool, filters),
+    queryFn: async () => {
+      const directory = await collectPaginatedPages((page) =>
+        getPositionsPage({ ...filters, school: resolvedSchool, includeClosed: true, sortOrder: "desc", page }),
+      );
+      return directory.items;
+    },
   });
 }
 

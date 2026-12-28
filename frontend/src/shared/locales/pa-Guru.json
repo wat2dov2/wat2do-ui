@@ -396,11 +396,12 @@
     "school": "ਸਕੂਲ",
     "selectSchool": "ਸਕੂਲ ਚੁਣੋ",
     "searchPlaceholder": "ਸਕੂਲਾਂ ਦੀ ਖੋਜ ਕਰੋ...",
+    "clearSearch": "ਖੋਜ ਸਾਫ਼ ਕਰੋ",
     "noSchoolFound": "ਕੋਈ ਸਕੂਲ ਨਹੀਂ ਮਿਲਿਆ।",
     "unknownSubdomainDocumentTitle": "ਸਕੂਲ ਨਹੀਂ ਮਿਲਿਆ | Wat2Do",
     "unknownSubdomainTitle": "ਸਾਡੇ ਕੋਲ ਅਜੇ ਉਹ ਕੈਂਪਸ ਨਹੀਂ ਹੈ।",
-    "unknownSubdomainDescription": "ਇੱਥੇ \"{{school}}\" ਨਾਲ ਮੈਪ ਕੀਤਾ ਕੋਈ Wat2Do ਸਕੂਲ ਨਹੀਂ ਹੈ। URL ਦੀ ਜਾਂਚ ਕਰੋ ਜਾਂ ਮੁੱਖ ਸਾਈਟ 'ਤੇ ਵਾਪਸ ਜਾਓ।",
-    "unknownSubdomainAction": "ਮੈਨੂੰ ਵਾਪਸ ਲੈ ਜਾਓ"
+    "unknownSubdomainDescription": "\"{{school}}\" ਨਾਮ ਦਾ ਕੋਈ ਸਕੂਲ ਨਹੀਂ ਹੈ। ਉੱਥੇ ਦੇ ਇਵੈਂਟ ਵੇਖਣ ਲਈ ਆਪਣਾ ਸਕੂਲ ਚੁਣੋ।",
+    "unknownSubdomainSuggestion": "\"{{school}}\" ਨਾਮ ਦਾ ਕੋਈ ਸਕੂਲ ਨਹੀਂ ਹੈ। ਕੀ ਤੁਹਾਡਾ ਮਤਲਬ {{suggestion}} ਸੀ?"
   },
   "contact": {
     "hero": {

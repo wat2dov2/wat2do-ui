@@ -410,6 +410,9 @@ Wat2Do should use real event content first:
 
 Illustrations can support onboarding, empty states, and reward moments, but they
 should not replace actual event discovery.
+A whole page or list with nothing in it shows the goose kicking a rock
+(`EmptyState variant="page"` in `shared/feedback`). Errors and small panels keep
+a plain icon or none.
 
 Visual direction for illustrations:
 

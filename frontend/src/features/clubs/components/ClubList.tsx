@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useProgressiveList } from "@/shared/hooks/useProgressiveList";
 import { controlBox } from "@/shared/config/controlBox";
@@ -75,26 +75,6 @@ export function ClubList({
         </CardEntrance>
       ))}
       {hasMore && <div ref={loadMoreRef} data-testid="club-list-sentinel"><ClubCardSkeleton /></div>}
-    </div>
-  );
-}
-
-export function ClubListEmptyState({
-  title,
-  description,
-  icon,
-}: {
-  title: string;
-  description: string;
-  icon: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center py-24 px-4">
-      <div className="size-16 rounded-full bg-secondary flex items-center justify-center mb-4">
-        {icon}
-      </div>
-      <h3 className="text-lg font-semibold text-foreground mb-2">{title}</h3>
-      <p className="text-sm text-muted-foreground text-center max-w-md">{description}</p>
     </div>
   );
 }

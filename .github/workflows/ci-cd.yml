@@ -145,6 +145,14 @@ jobs:
           done
           npx playwright test e2e/skeleton-layout.spec.ts e2e/open-school.spec.ts e2e/cookie-choice.spec.ts e2e/theme.spec.ts e2e/code-wait.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
 
+      - name: Pages with nothing on them show the goose and a way out
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+        # Its own output folder: a picture of each page is kept with the measurements.
+        run: npx playwright test e2e/empty-pages.spec.ts --project=chromium --workers=1 --output=test-results/empty-pages || { tail -50 next.log; exit 1; }
+
       - name: Server HTML puts metadata in the head and answers with real status codes
         if: ${{ !cancelled() }}
         working-directory: frontend

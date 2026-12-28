@@ -401,11 +401,12 @@
     "school": "Escuela",
     "selectSchool": "Seleccionar escuela",
     "searchPlaceholder": "Buscar escuelas...",
+    "clearSearch": "Borrar búsqueda",
     "noSchoolFound": "No se encontró ninguna escuela.",
     "unknownSubdomainDocumentTitle": "Escuela no encontrada | Wat2Do",
     "unknownSubdomainTitle": "Aún no tenemos ese campus.",
-    "unknownSubdomainDescription": "No hay ninguna escuela Wat2Do asignada a \"{{school}}\". Verifica el URL o regresa al sitio principal.",
-    "unknownSubdomainAction": "Llévame de vuelta"
+    "unknownSubdomainDescription": "No hay ninguna escuela en \"{{school}}\". Elige la tuya para ver qué hay.",
+    "unknownSubdomainSuggestion": "No hay ninguna escuela en \"{{school}}\". ¿Quisiste decir {{suggestion}}?"
   },
   "contact": {
     "hero": {

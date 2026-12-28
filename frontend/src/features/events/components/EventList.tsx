@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Landmark, Search } from "lucide-react";
+import { ChevronDown, Landmark } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { EventCard } from "@/features/events/components/EventCard";
 import type { NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
@@ -222,7 +222,7 @@ export function EventList({
   if (sectionOrderedEvents.length === 0 && !hasMoreEvents) {
     return (
       <EmptyState
-        icon={<Search />}
+        variant="page"
         title={
           hasActiveFilters
             ? t("events.noEventsFound")
@@ -249,7 +249,6 @@ export function EventList({
             </Stack>
           ) : undefined
         }
-        className="py-24"
       />
     );
   }

@@ -396,11 +396,12 @@
     "school": "பள்ளி",
     "selectSchool": "பள்ளியைத் தேர்ந்தெடுக்கவும்",
     "searchPlaceholder": "பள்ளிகளைத் தேடுக...",
+    "clearSearch": "தேடலை அழிக்கவும்",
     "noSchoolFound": "சகோதர பள்ளி காணவில்லை.",
     "unknownSubdomainDocumentTitle": "பள்ளி கண்டுபிடிக்கப்படவில்லை | Wat2Do",
     "unknownSubdomainTitle": "அந்த கம்பஸ் இன்னும் எங்களிடம் இல்லை.",
-    "unknownSubdomainDescription": "\"{{school}}\"க்கு எந்த Wat2Do பள்ளியும் வரைபடத்தில் இல்லை. URL ஐ சரிபார்க்கவும் அல்லது முதன்மை தளத்திற்கு திரும்பிச் செல்லவும்.",
-    "unknownSubdomainAction": "தெருவிற்கு திரும்பிச் செல்லவும்"
+    "unknownSubdomainDescription": "\"{{school}}\" என்ற பெயரில் பள்ளி இல்லை. அங்குள்ள நிகழ்வுகளைப் பார்க்க உங்கள் பள்ளியைத் தேர்ந்தெடுக்கவும்.",
+    "unknownSubdomainSuggestion": "\"{{school}}\" என்ற பெயரில் பள்ளி இல்லை. நீங்கள் {{suggestion}} என்று தேடினீர்களா?"
   },
   "contact": {
     "hero": {
