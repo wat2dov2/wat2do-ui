@@ -87,13 +87,6 @@ test("past positions are exactly the ones the open list leaves out, under the sa
   expect(ids({ past: true, positionType: "committee" })).toEqual([2, 3, 4]);
 });
 
-test("the past read is narrowed only by what the API matches as the site does", () => {
-  const sent = (search: string, positionType: Position["position_type"] | "all" = "all") =>
-    pastPositionsQueryOptions("uwaterloo", { search, positionType }).queryKey.at(-1);
-  expect(sent("")).toEqual({});
-  expect(sent(" design lead ", "committee")).toEqual({ search: "design lead", positionType: "committee" });
-  // The API drops punctuation, so it would look for "cofounder".
-  expect(sent("co.founder")).toEqual({});
-  // Longer than the API takes: a prefix keeps every match.
-  expect(sent(`${"a".repeat(199)} bc`)).toEqual({ search: "a".repeat(199) });
+test("one read of the past positions answers every role type and search", () => {
+  expect(pastPositionsQueryOptions("uwaterloo").queryKey).toEqual(["positions", "past", "uwaterloo"]);
 });

@@ -212,6 +212,8 @@ export function useEventsPageData({
     eventStats,
     goingEventsReady,
     latestAddedEvent,
+    /** Whether what names the newest event has been read. */
+    latestAddedKnown: Boolean(feed) || (firstScreen !== null && firstScreenKnowsHosts),
     /** When the school's feed was read: the complete feed's snapshot, else the server's first screen. */
     updatedAtMs: feed?.generated_at ?? serverFirstScreen?.listedAtMs ?? null,
     filters,

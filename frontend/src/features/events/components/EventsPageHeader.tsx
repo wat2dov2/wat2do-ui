@@ -21,8 +21,7 @@ import { Button } from "@/shared/ui/button";
 import { HostScopeSelect } from "@/shared/ui/host-scope-select";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
-import { PageCountHeading } from "@/shared/ui/page-count-heading";
-import type { ApiLatestAddedItem } from "@/shared/generated";
+import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import type { Event, EventBrowseView } from "@/shared/types";
 
 // Exam de-stress leaves the season group to sit with the other one-off chips, after the campus seasons.
@@ -39,7 +38,7 @@ interface EventsPageHeaderProps {
   updatedAtMs: number | null;
   /** The route's loading state draws this header in the page's place. */
   placeholder?: boolean;
-  latest: { item: ApiLatestAddedItem; onSelect: () => void } | null;
+  latest: PageCountHeadingProps["latest"];
   currentTimeMs?: number | null;
   disabled: boolean;
   /** Going counts have loaded, so the minimum-going filter can apply. */

@@ -37,7 +37,7 @@ export function PositionsPage({
         state={positionsPage}
         count={positionsPage.isLoading ? null : positionsPage.total}
         updatedAtMs={positionsPage.updatedAtMs}
-        latest={positionsPage.latestAddedPosition ? { item: positionsPage.latestAddedPosition, onSelect: positionsPage.searchLatest } : null}
+        latest={positionsPage.latestAddedPosition ? { item: positionsPage.latestAddedPosition, onSelect: positionsPage.searchLatest } : positionsPage.latestAddedKnown ? undefined : null}
         disabled={positionsPage.filtersDisabled}
       />
 

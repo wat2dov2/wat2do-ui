@@ -40,7 +40,7 @@ export function usePositionsPage({
   });
   // The snapshot holds the open positions; the closed ones are read once the reader asks for them.
   const pastQuery = useQuery({
-    ...pastPositionsQueryOptions(school, { search: submittedSearch, positionType }),
+    ...pastPositionsQueryOptions(school),
     enabled: past,
   });
   const listQuery = past ? pastQuery : query;
@@ -80,6 +80,8 @@ export function usePositionsPage({
     positions,
     total,
     latestAddedPosition,
+    /** Whether the open positions, which name the newest one, have been read. */
+    latestAddedKnown: Boolean(query.data),
     /** When the school's positions were read. */
     updatedAtMs: query.data?.generated_at ?? null,
     searchLatest: () => {
