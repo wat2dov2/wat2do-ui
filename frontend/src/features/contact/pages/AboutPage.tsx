@@ -16,15 +16,42 @@ import {
 import { Link } from "@/shared/ui/link";
 import { useTranslation } from "react-i18next";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { floorCount } from "@/shared/utils/count";
 import imgSlefLogo from "@/assets/slef_logo.png";
+import type { SiteTotals } from "@/features/contact/api/siteTotals.server";
 import { SchoolPhotoCarousel } from "@/features/contact/components/SchoolPhotoCarousel";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 
 const FEATURES = ["schools", "discover", "positions", "clubs", "submit", "account"] as const;
 
-export function AboutPage({ isLoading = false }: { isLoading?: boolean }) {
-  const { t } = useTranslation();
+/** Holds the sentence's place while the totals load, with as many digits as the real ones have. */
+const PLACEHOLDER_TOTALS: SiteTotals = { events: 10_000, groups: 10_000 };
+
+interface AboutPageProps {
+  /** Null when they could not be read. */
+  totals?: SiteTotals | null;
+  isLoading?: boolean;
+}
+
+/** The story's last sentence, left out when a count is missing rather than reading zero. */
+function CapturedTotals({ totals = null, isLoading = false }: AboutPageProps) {
+  const { t, i18n } = useTranslation();
   const { schools } = useSchoolDirectory();
+  const shown = isLoading ? PLACEHOLDER_TOTALS : totals;
+  if (!shown || schools.length === 0) return null;
+  return (
+    <span className={isLoading ? "invisible" : undefined}>
+      {t("contact.about.captured", {
+        count: schools.length,
+        events: floorCount(shown.events).toLocaleString(i18n.language),
+        groups: floorCount(shown.groups).toLocaleString(i18n.language),
+      })}
+    </span>
+  );
+}
+
+export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
+  const { t } = useTranslation();
 
   return (
     <Container size="sm">
@@ -39,7 +66,8 @@ export function AboutPage({ isLoading = false }: { isLoading?: boolean }) {
             <Stack gap={4}>
               <CardDescription>{t("contact.about.summary")}</CardDescription>
               <CardDescription>
-                {t("contact.about.origin", { count: schools.length })}
+                {t("contact.about.origin")}
+                <CapturedTotals totals={totals} isLoading={isLoading} />
               </CardDescription>
               <CardDescription>{t("contact.about.belief")}</CardDescription>
               <CardDescription>{t("contact.about.problem")}</CardDescription>

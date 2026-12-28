@@ -68,6 +68,20 @@ export function positionUrgencyKey(
   return daysLeft === 1 ? "positions.dueTomorrow" : null;
 }
 
+/**
+ * Whether a position still takes applications: active, not past its deadline
+ * (`positionUrgencyKey`), and with no deadline, added after `undatedCutoff`.
+ */
+export function isPositionOpen(
+  position: Pick<Position, "is_active" | "deadline_at" | "deadline_date" | "added_at">,
+  timeZone: string,
+  now: number,
+  undatedCutoff = undatedPositionCutoff(now),
+): boolean {
+  if (!position.is_active || positionUrgencyKey(position, timeZone, now) === "positions.closed") return false;
+  return Boolean(position.deadline_date) || Date.parse(position.added_at) >= undatedCutoff;
+}
+
 /** Match the backend's UTC calendar-month expiry, including short months and DST. */
 export function undatedPositionCutoff(now: number): number {
   const cutoff = new Date(now);

@@ -93,6 +93,9 @@
     "request_timeout_seconds": 10,
     "search_radius_degrees": 0.3,
     "shared_address_metres": 150,
+    "campus_radius_metres": 2000,
+    "town_radius_metres": 25000,
+    "same_place_metres": 1000,
     "candidate_count": 5,
     "not_found_retry_days": 30,
     "claim_lease_seconds": 300,
@@ -101,6 +104,24 @@
     "known_places": {
       "berkeley": {
         "Cal Alumni House": [-122.26114, 37.86975]
+      },
+      "csuf": {
+        "Titan Gym": [-117.88609, 33.88305]
+      },
+      "csun": {
+        "Premier America Credit Union Arena": [-118.52648, 34.24197]
+      },
+      "georgiastate": {
+        "GSU Convocation Center": [-84.38869, 33.7427]
+      },
+      "gmu": {
+        "EagleBank Arena": [-77.31, 38.827]
+      },
+      "kennesaw": {
+        "VyStar Arena": [-84.58033, 34.03692]
+      },
+      "sjsu": {
+        "Provident Credit Union Event Center": [-121.87985, 37.33536]
       },
       "ubc": {
         "Acadia Park": [-123.23705, 49.26294]
@@ -120,6 +141,8 @@
         "Student Life Centre": [-80.5453, 43.47189]
       },
       "yorku": {
+        "Glendon Dining Hall": [-79.37798, 43.72764],
+        "Glendon Theatre": [-79.37798, 43.72764],
         "York Hall": [-79.37798, 43.72764]
       }
     },

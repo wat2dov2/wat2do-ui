@@ -391,11 +391,12 @@
     "school": "School",
     "selectSchool": "Select school",
     "searchPlaceholder": "Search schools...",
+    "clearSearch": "Clear search",
     "noSchoolFound": "No school found.",
     "unknownSubdomainDocumentTitle": "School Not Found | Wat2Do",
     "unknownSubdomainTitle": "We do not have that campus yet.",
-    "unknownSubdomainDescription": "There is no Wat2Do school mapped to \"{{school}}\". Check the URL or head back to the main site.",
-    "unknownSubdomainAction": "Take me back"
+    "unknownSubdomainDescription": "There is no school at \"{{school}}\". Pick yours to see what is on.",
+    "unknownSubdomainSuggestion": "There is no school at \"{{school}}\". Did you mean {{suggestion}}?"
   },
   "contact": {
     "hero": {
@@ -405,11 +406,12 @@
     "about": {
       "title": "Why we built Wat2Do",
       "summary": "Wat2Do tracks the club events, free food, parties, workshops and open club roles at universities across Canada and the US, all in one place and updated every day. Tony and Erica, two University of Waterloo students, build and run it.",
-      "origin": "Wat2Do began when we were bored, simple as that. We wanted to find things to do on campus at the University of Waterloo but had no way of seeing everything in one place. When we discovered a way to scrape events from Instagram, we knew what we had to do. Since August 2025, Wat2Do has captured more than 29,000 events from 19,600 accounts at {{count}} school.",
+      "origin": "Wat2Do began when we were bored, simple as that. We wanted to find things to do on campus at the University of Waterloo but had no way of seeing everything in one place. When we discovered a way to scrape events from Instagram, we knew what we had to do.",
+      "captured": " Since August 2025, Wat2Do has captured more than {{events}} events from {{groups}} clubs and campus groups at {{count}} school.",
       "belief": "University is one of the best times to try something new. Clubs you didn't know existed often hold welcoming, low-cost events open to every student, from workshops and game nights to sports and more. Plenty come with free food, too. If you're looking for a j*b (sorry), there are plenty of company-sponsored events and networking nights as well.",
       "problem": "The problem was never that there is nothing to do. It was finding out about events after they already happened.",
       "signature": "- Tony & Erica",
-      "origin_other": "Wat2Do began when we were bored, simple as that. We wanted to find things to do on campus at the University of Waterloo but had no way of seeing everything in one place. When we discovered a way to scrape events from Instagram, we knew what we had to do. Since August 2025, Wat2Do has captured more than 29,000 events from 19,600 accounts at {{count}} schools."
+      "captured_other": " Since August 2025, Wat2Do has captured more than {{events}} events from {{groups}} clubs and campus groups at {{count}} schools."
     },
     "features": {
       "title": "What you can do on Wat2Do",

@@ -684,7 +684,7 @@ mod tests {
     #[test]
     fn the_control_box_labels_with_sonnet_in_batches() {
         assert!(INGESTION.labeler_enabled);
-        assert_eq!(INGESTION.label_model, "claude-sonnet-5-5");
+        assert_eq!(INGESTION.label_model, "claude-sonnet-5-6");
         assert_eq!(INGESTION.label_batch_size, 15);
     }
 

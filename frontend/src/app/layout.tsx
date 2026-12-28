@@ -14,9 +14,9 @@ import {
   getSchoolDirectoryForPage,
 } from "@/shared/api/schools.server";
 import { sessionInitScript } from "@/features/auth/lib/sessionInitScript";
-import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { getSchoolThemeStyle } from "@/shared/lib/schoolBranding";
 import { BRAND_DESCRIPTION, BRAND_SHARE_IMAGE } from "@/shared/lib/seo";
+import { themeInitScript } from "@/shared/lib/themeInitScript";
 import "../index.css";
 import "@/styles/motion.css";
 
@@ -41,38 +41,6 @@ const satoshiItalic = localFont({
   display: "swap",
   preload: false,
 });
-
-const themeInitScript = `
-(function() {
-  try {
-    var themeKey = ${JSON.stringify(STORAGE_KEYS.THEME)};
-    var themeCookie = document.cookie
-      .split('; ')
-      .find(function(cookie) { return cookie.indexOf(themeKey + '=') === 0; });
-    var cookieTheme = themeCookie
-      ? decodeURIComponent(themeCookie.slice(themeKey.length + 1))
-      : null;
-    var localTheme = localStorage.getItem(themeKey);
-    if (localTheme) {
-      try { localTheme = JSON.parse(localTheme); } catch (error) {}
-    }
-    var savedTheme = cookieTheme || localTheme;
-    var isDark = savedTheme === 'dark' ||
-      (savedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark', isDark);
-  } catch (error) {
-    document.documentElement.classList.toggle(
-      'dark',
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-    );
-  }
-  requestAnimationFrame(function() {
-    requestAnimationFrame(function() {
-      document.documentElement.classList.remove('no-transitions');
-    });
-  });
-})();
-`;
 
 const BRAND_TITLE = "Wat2Do: Club Events, Free Food & Parties on Campus";
 
@@ -116,11 +84,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
-  ],
+  // The empty page before the stylesheet arrives; each theme's own color-scheme (functional-tokens.css) then decides.
+  colorScheme: "dark",
 };
 
 /** When this HTML is drawn: the layout renders once for each document, on the server alone. */
@@ -140,7 +105,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html
       lang={school?.language ?? "en"}
-      className={`no-transitions ${satoshi.variable} ${satoshiItalic.variable}`}
+      className={`dark no-transitions ${satoshi.variable} ${satoshiItalic.variable}`}
       style={getSchoolThemeStyle(school)}
       suppressHydrationWarning
     >

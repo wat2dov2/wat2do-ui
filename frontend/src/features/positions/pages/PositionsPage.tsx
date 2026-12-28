@@ -38,7 +38,7 @@ export function PositionsPage({
         count={positionsPage.isLoading ? null : positionsPage.total}
         updatedAtMs={positionsPage.updatedAtMs}
         latest={positionsPage.latestAddedPosition ? { item: positionsPage.latestAddedPosition, onSelect: positionsPage.searchLatest } : null}
-        disabled={positionsPage.isLoading || positionsPage.isError}
+        disabled={positionsPage.filtersDisabled}
       />
 
       {positionsPage.isError ? (
@@ -53,8 +53,30 @@ export function PositionsPage({
         />
       ) : (
         <PositionList
+          // Each list mounts its own way, so switching starts a new one.
+          key={positionsPage.past ? "past" : "open"}
           positions={positionsPage.positions}
           isLoading={positionsPage.isLoading}
+          // The open list is the server's whole page; the past one can run to a thousand.
+          progressiveKey={positionsPage.past ? positionsPage.appliedQueryKey : undefined}
+          emptyTitle={positionsPage.past ? t("positions.pastEmptyTitle") : undefined}
+          emptyDescription={positionsPage.past ? t("positions.pastEmptyDescription") : undefined}
+          emptyAction={
+            positionsPage.canReset || !positionsPage.past ? (
+              <Stack direction="horizontal" gap={2} justify="center" wrap>
+                {positionsPage.canReset ? (
+                  <Button variant="outline" onClick={positionsPage.resetFilters}>
+                    {t("events.clearAllFilters")}
+                  </Button>
+                ) : null}
+                {positionsPage.past ? null : (
+                  <Button variant="outline" onClick={() => positionsPage.setPast(true)}>
+                    {t("positions.seePast")}
+                  </Button>
+                )}
+              </Stack>
+            ) : undefined
+          }
           onPositionClick={(position) => {
             setHasOpenedDetails(true);
             positionsPage.openPosition(position);

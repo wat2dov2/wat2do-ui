@@ -11,9 +11,12 @@ import { useSearchStore } from "@/features/search/store/search.store";
 
 interface AppLayoutProps {
   children: ReactNode;
+  /** The bar and footer of a school's site, unless the page belongs to none (`UnknownSchoolPage`). */
+  nav?: ReactNode;
+  footer?: ReactNode;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> }: AppLayoutProps) {
   useScrollTopOnNavigate();
   // On the events page the arrow shows only in the grid view (Tony 2026-12-08):
   // the map and calendar fill their own box, so it would only cover them.
@@ -23,7 +26,7 @@ export function AppLayout({ children }: AppLayoutProps) {
 
   return (
     <div className="group/app flex h-dvh flex-col overflow-hidden">
-      <TopNav />
+      {nav}
 
       {/* `relative` makes the scroller the containing block, so absolutely
           positioned content (e.g. Highlighter's drawn annotations) scrolls with
@@ -31,7 +34,7 @@ export function AppLayout({ children }: AppLayoutProps) {
           navigation starts the scroller at the top of the window. */}
       <PageFrame
         className="main-content-grid relative mt-12 min-h-0 flex-1 overflow-x-hidden overflow-y-auto has-[[data-under-nav]]:mt-0"
-        footer={<SiteFooter />}
+        footer={footer}
       >
         {children}
       </PageFrame>

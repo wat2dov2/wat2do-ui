@@ -2,8 +2,8 @@ import { unstable_cache } from "next/cache";
 import type { DiscoveryResource } from "@/shared/api/discovery.api";
 import control from "../../../../backend/controlbox/discovery_cache.json" with { type: "json" };
 
-// The school directory and the site banner are shared by every school.
-const globalResources = new Set<DiscoveryResource>(["schools", "site-banner"]);
+// The school directory, the site banner and the site's totals are shared by every school.
+const globalResources = new Set<DiscoveryResource>(["schools", "site-banner", "site-totals"]);
 
 /** The cache tag of one school's resource, or of a resource every school shares. */
 export function discoveryTag(school: string, resource: DiscoveryResource) {

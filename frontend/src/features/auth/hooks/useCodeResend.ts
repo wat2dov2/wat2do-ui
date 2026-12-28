@@ -49,5 +49,5 @@ export function useCodeResend(send: () => Promise<CodeSendResult>) {
     setActivity(sent ? "sent" : null);
   };
 
-  return { state, isWaiting, left, resend };
+  return { state, isWaiting, wait: sends.wait, left, resend };
 }

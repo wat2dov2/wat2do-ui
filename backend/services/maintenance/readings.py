@@ -362,6 +362,7 @@ def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     return {
         "hour": context.local.hour,
         "statuses": rows["batch_statuses"],
+        "posted_by_hand": not controlbox.instagram_publishing.post_drafts_automatically,
         "failures": failures,
         "waiting": waiting,
         "music_failed": rows["music_failed"],

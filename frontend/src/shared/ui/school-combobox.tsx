@@ -9,6 +9,7 @@ import { SchoolIcon } from "@/shared/ui/school-icon";
 import { DEFAULT_SCHOOL, resolveSchool } from "@/shared/constants/schools";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { schoolSearchTerms } from "@/shared/lib/schoolSearch";
 
 interface SchoolComboboxProps {
   value: string;
@@ -21,8 +22,6 @@ interface SchoolComboboxProps {
   triggerClassName?: string;
   showHighlight?: boolean;
 }
-
-type SchoolOption = Pick<SchoolSummary, "slug" | "name" | "email_domains">;
 
 export function SchoolCombobox({
   value,
@@ -64,17 +63,13 @@ export function SchoolCombobox({
       : undefined;
 
   return (
-    <SearchCombobox<SchoolOption>
+    <SearchCombobox<SchoolSummary>
       selectedKey={value}
       onSelect={(school) => onChange(school.slug)}
       items={schools}
       getKey={(school) => school.slug}
       getLabel={(school) => school.name}
-      getSearchTerms={(school) => [
-        school.name,
-        school.slug,
-        ...(school.email_domains ?? []),
-      ]}
+      getSearchTerms={schoolSearchTerms}
       displayValue={displayValue}
       isPlaceholder={!value && Boolean(placeholder)}
       renderTriggerLabel={renderTriggerLabel}

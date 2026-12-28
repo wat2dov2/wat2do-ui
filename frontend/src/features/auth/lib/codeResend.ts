@@ -11,7 +11,7 @@ const SEND_LIMIT = {
   windowMs: authentication.code_send_window_minutes * 60_000,
 };
 
-interface ResendWait {
+export interface ResendWait {
   fromMs: number;
   untilMs: number;
 }
@@ -40,6 +40,28 @@ export function codeRefused(sends: CodeSends, nowMs: number, retryAfterSeconds: 
 export function waitLeft({ fromMs, untilMs }: ResendWait, nowMs: number): { seconds: number; share: number } {
   const seconds = Math.max(0, Math.ceil((untilMs - nowMs) / 1000));
   return { seconds, share: Math.min(1, (seconds * 1000) / (untilMs - fromMs)) };
+}
+
+/**
+ * Drains a wait's bar at one steady speed, from full at its start to empty at its
+ * end, and returns what stops it. It starts from what is really left, and finds
+ * that place again when the tab comes back to the front: a phone that slept stops
+ * the animation's clock, not the wait.
+ */
+export function drainWaitBar(bar: Element, { fromMs, untilMs }: ResendWait): () => void {
+  const drain = bar.animate(
+    { transform: ["scaleX(1)", "scaleX(0)"] },
+    { duration: untilMs - fromMs, easing: "linear", fill: "forwards" },
+  );
+  const catchUp = () => {
+    drain.currentTime = Date.now() - fromMs;
+  };
+  catchUp();
+  document.addEventListener("visibilitychange", catchUp);
+  return () => {
+    document.removeEventListener("visibilitychange", catchUp);
+    drain.cancel();
+  };
 }
 
 /** A countdown's clock: "0:29", "12:05". */

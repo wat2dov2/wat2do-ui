@@ -1,4 +1,4 @@
-import { positionUrgencyKey, undatedPositionCutoff } from "@/features/positions/lib/positionDates";
+import { isPositionOpen, undatedPositionCutoff } from "@/features/positions/lib/positionDates";
 import type { ApiLatestAddedItem, ApiPositionResponse } from "@/shared/generated";
 import type { Position, PositionType } from "@/shared/types";
 import { isWithinNewWindow } from "@/shared/utils/date";
@@ -11,9 +11,9 @@ export function normalizePosition(raw: ApiPositionResponse): Position {
 }
 
 /**
- * Filter the complete cached directory of one school, in `timeZone`, without
- * making requests. A position stays until its deadline: its exact time when it
- * states one, else the end of its day there.
+ * Filter one school's positions, in `timeZone`, without making requests: the open
+ * ones, or with `past` only the closed ones. A position stays open until its
+ * deadline: its exact time when it states one, else the end of its day there.
  */
 export function filterPositions(
   positions: Position[],
@@ -21,6 +21,7 @@ export function filterPositions(
     search: string;
     positionType: PositionType | "all";
     addedSince: string | null;
+    past: boolean;
   },
   timeZone: string,
   now = Date.now(),
@@ -29,10 +30,7 @@ export function filterPositions(
   const undatedCutoff = undatedPositionCutoff(now);
   return positions.filter((position) => {
     // A long-lived snapshot must not keep showing roles after their deadline.
-    if (!position.is_active || positionUrgencyKey(position, timeZone, now) === "positions.closed") {
-      return false;
-    }
-    if (!position.deadline_date && Date.parse(position.added_at) < undatedCutoff) return false;
+    if (isPositionOpen(position, timeZone, now, undatedCutoff) === filters.past) return false;
     if (filters.positionType !== "all" && position.position_type !== filters.positionType) {
       return false;
     }

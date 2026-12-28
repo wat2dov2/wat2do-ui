@@ -33,6 +33,8 @@ export const queryKeys = {
       [...queryKeys.positions.all, "list", filters] as const,
     allForSchool: (school: string) =>
       [...queryKeys.positions.all, "all", school] as const,
+    past: (school: string, filters: object) =>
+      [...queryKeys.positions.all, "past", school, filters] as const,
     detail: (positionId: number) =>
       [...queryKeys.positions.all, "detail", positionId] as const,
     byClub: (clubId: number, school: string) =>

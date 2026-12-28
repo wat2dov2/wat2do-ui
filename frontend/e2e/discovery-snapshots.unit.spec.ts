@@ -51,6 +51,9 @@ const {
 const {
   buildSiteBannerSnapshot,
 }: typeof import("../src/shared/api/siteBanner.server") = require("../src/shared/api/siteBanner.server");
+const {
+  buildSiteTotalsSnapshot,
+}: typeof import("../src/features/contact/api/siteTotals.server") = require("../src/features/contact/api/siteTotals.server");
 const banner = {
   message_translation_key: "navigation.siteBannerMessage",
   cta_href: "/about",
@@ -98,10 +101,9 @@ test("browser tests read their own fixtures on every request", async () => {
   expect(cacheCalls).toEqual([]);
 });
 
-test("the school directory and banner are shared by every school", () => {
-  expect(discoveryTag("uwo", "site-banner")).toBe(
-    discoveryTag("uwaterloo", "site-banner"),
-  );
+test("the school directory, banner and site totals are shared by every school", () => {
+  for (const resource of ["site-banner", "site-totals"] as const)
+    expect(discoveryTag("uwo", resource)).toBe(discoveryTag("uwaterloo", resource));
   expect(discoveryTag("uwo", "schools")).toBe(
     `discovery:v${discoveryControls.schema_version}:_global:schools`,
   );
@@ -138,6 +140,25 @@ test("banner source distinguishes disabled content from failed refreshes", async
     throw new Error("source unavailable");
   };
   await expect(buildSiteBannerSnapshot()).rejects.toThrow("source unavailable");
+});
+
+test("the site's totals count every school's events, past ones included, and the clubs behind them", async () => {
+  const answer = (totals: Record<string, number>) => {
+    globalThis.fetch = async (input, init) => {
+      expect(init?.cache).toBe("no-store");
+      const { pathname, search } = new URL(String(input));
+      return Response.json({ items: [], total: totals[`${pathname}${search}`] });
+    };
+  };
+  const events = "/events/?include_past=true&page_size=1";
+  const clubs = "/clubs/?min_events=1&page_size=1";
+  answer({ [events]: 49_263, [clubs]: 12_802 });
+  expect(await buildSiteTotalsSnapshot()).toEqual({ events: 49_263, groups: 12_802 });
+  // An empty list or a failed read keeps the last good totals, so the page never says "0 events".
+  answer({ [events]: 49_263, [clubs]: 0 });
+  await expect(buildSiteTotalsSnapshot()).rejects.toThrow("found nothing in /clubs/");
+  globalThis.fetch = async () => new Response(null, { status: 503 });
+  await expect(buildSiteTotalsSnapshot()).rejects.toThrow("503");
 });
 
 for (const { name, load } of [

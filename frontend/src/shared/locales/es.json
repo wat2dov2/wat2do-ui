@@ -401,11 +401,12 @@
     "school": "Escuela",
     "selectSchool": "Seleccionar escuela",
     "searchPlaceholder": "Buscar escuelas...",
+    "clearSearch": "Borrar búsqueda",
     "noSchoolFound": "No se encontró ninguna escuela.",
     "unknownSubdomainDocumentTitle": "Escuela no encontrada | Wat2Do",
     "unknownSubdomainTitle": "Aún no tenemos ese campus.",
-    "unknownSubdomainDescription": "No hay ninguna escuela Wat2Do asignada a \"{{school}}\". Verifica el URL o regresa al sitio principal.",
-    "unknownSubdomainAction": "Llévame de vuelta"
+    "unknownSubdomainDescription": "No hay ninguna escuela en \"{{school}}\". Elige la tuya para ver qué hay.",
+    "unknownSubdomainSuggestion": "No hay ninguna escuela en \"{{school}}\". ¿Quisiste decir {{suggestion}}?"
   },
   "contact": {
     "hero": {
@@ -415,10 +416,11 @@
     "about": {
       "title": "Por qué construimos Wat2Do",
       "summary": "Wat2Do reúne en un solo lugar los eventos de clubes, la comida gratis, las fiestas, los talleres y los puestos abiertos en clubes de universidades de Canadá y Estados Unidos, y se actualiza cada día. Tony y Erica, dos estudiantes de la University of Waterloo, lo crean y lo gestionan.",
-      "origin": "Wat2Do nació del aburrimiento, así de simple. Queríamos encontrar cosas que hacer en el campus de la University of Waterloo, pero no teníamos forma de verlo todo en un solo lugar. Cuando descubrimos una manera de extraer eventos de Instagram, supimos lo que teníamos que hacer. Desde agosto de 2025, Wat2Do ha reunido más de 29 000 eventos de 19 600 cuentas en {{count}} universidad.",
-      "origin_one": "Wat2Do nació del aburrimiento, así de simple. Queríamos encontrar cosas que hacer en el campus de la University of Waterloo, pero no teníamos forma de verlo todo en un solo lugar. Cuando descubrimos una manera de extraer eventos de Instagram, supimos lo que teníamos que hacer. Desde agosto de 2025, Wat2Do ha reunido más de 29 000 eventos de 19 600 cuentas en {{count}} universidad.",
-      "origin_many": "Wat2Do nació del aburrimiento, así de simple. Queríamos encontrar cosas que hacer en el campus de la University of Waterloo, pero no teníamos forma de verlo todo en un solo lugar. Cuando descubrimos una manera de extraer eventos de Instagram, supimos lo que teníamos que hacer. Desde agosto de 2025, Wat2Do ha reunido más de 29 000 eventos de 19 600 cuentas en {{count}} universidades.",
-      "origin_other": "Wat2Do nació del aburrimiento, así de simple. Queríamos encontrar cosas que hacer en el campus de la University of Waterloo, pero no teníamos forma de verlo todo en un solo lugar. Cuando descubrimos una manera de extraer eventos de Instagram, supimos lo que teníamos que hacer. Desde agosto de 2025, Wat2Do ha reunido más de 29 000 eventos de 19 600 cuentas en {{count}} universidades.",
+      "origin": "Wat2Do nació del aburrimiento, así de simple. Queríamos encontrar cosas que hacer en el campus de la University of Waterloo, pero no teníamos forma de verlo todo en un solo lugar. Cuando descubrimos una manera de extraer eventos de Instagram, supimos lo que teníamos que hacer.",
+      "captured": " Desde agosto de 2025, Wat2Do ha reunido más de {{events}} eventos de {{groups}} clubes y grupos universitarios en {{count}} universidad.",
+      "captured_one": " Desde agosto de 2025, Wat2Do ha reunido más de {{events}} eventos de {{groups}} clubes y grupos universitarios en {{count}} universidad.",
+      "captured_many": " Desde agosto de 2025, Wat2Do ha reunido más de {{events}} eventos de {{groups}} clubes y grupos universitarios en {{count}} universidades.",
+      "captured_other": " Desde agosto de 2025, Wat2Do ha reunido más de {{events}} eventos de {{groups}} clubes y grupos universitarios en {{count}} universidades.",
       "belief": "La universidad es una de las mejores épocas para probar algo nuevo. Clubes que ni sabías que existían suelen organizar eventos acogedores y económicos abiertos a todos los estudiantes, desde talleres y noches de juegos hasta deportes y más. Muchos incluyen comida gratis. Si buscas trabajo, también hay muchos eventos patrocinados por empresas y noches de networking.",
       "problem": "El problema nunca fue que no hubiera nada que hacer, sino enterarse de los eventos cuando ya habían pasado.",
       "signature": "- Tony & Erica"

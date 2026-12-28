@@ -247,8 +247,68 @@ test.describe("a refused sign-in", () => {
   });
 });
 
-test("switching theme turns transitions off until two frames after the last switch", () => {
+test("a countdown's bar drains in one animation, and only steps each second with reduced motion", () => {
+  const wait = { fromMs: 0, untilMs: 30_000 };
+  const bar = { bar: true };
+  let reducedMotion = false;
+  let effects: (() => unknown)[] = [];
+  const drained: unknown[] = [];
+  const { react, call } = hookRuntime();
+  const { CodeResend } = load<typeof import("../src/features/auth/components/CodeResend")>(
+    "features/auth/components/CodeResend.tsx",
+    {
+      react: { ...react, useRef: () => ({ current: bar }), useEffect: (effect: () => unknown) => effects.push(effect) },
+      "react/jsx-runtime": jsxRuntime,
+      "react-i18next": { useTranslation: () => ({ t: (key: string) => key }) },
+      "lucide-react": {},
+      "@/features/auth/hooks/useCodeResend": {
+        useCodeResend: () => ({ state: "waiting", isWaiting: true, wait, left: { seconds: 12, share: 0.4 }, resend() {} }),
+      },
+      "@/features/auth/lib/codeResend": {
+        formatWait: String,
+        drainWaitBar: (...drain: unknown[]) => { drained.push(drain); return () => {}; },
+      },
+      "@/shared/hooks/useMediaQuery": { useMediaQuery: () => reducedMotion },
+      "@/shared/layout": { Stack: "Stack" },
+      "@/shared/lib/utils": { cn: () => "" },
+      "@/shared/ui/button": { Button: "Button" },
+      "@/shared/ui/spinner": { Spinner: "Spinner" },
+    },
+  );
+  const slot = find(CodeResend({ expectId: "wait", onResend: async () => ({ sent: true, retryAfterSeconds: null }) }), "div");
+  const waitBar = slot?.props.children as JsxElement;
+  const draw = () => {
+    effects = [];
+    const track = call(() => (waitBar.type as (props: unknown) => JsxElement)(waitBar.props));
+    effects.forEach((effect) => effect());
+    return (track.props.children as JsxElement).props;
+  };
+
+  // Under the animation the bar stands at the share left, with no transition of its own.
+  expect(draw()).toMatchObject({ style: { transform: "scaleX(0.4)" } });
+  expect(drained).toEqual([[bar, wait]]);
+  reducedMotion = true;
+  const still = draw();
+  expect(drained).toHaveLength(1);
+  expect(still).toMatchObject({ style: { transform: "scaleX(0.4)" } });
+  expect(String(still.className)).not.toContain("transition");
+});
+
+test("the server's page and the first hydration are dark", () => {
+  const { useDarkMode } = load<typeof import("../src/shared/hooks/useDarkMode")>("shared/hooks/useDarkMode.ts", {
+    react: {
+      useCallback: (callback: unknown) => callback,
+      useSyncExternalStore: (_subscribe: unknown, _snapshot: unknown, serverSnapshot: () => boolean) => serverSnapshot(),
+    },
+    "@/shared/lib/themeInitScript": {},
+    "@/shared/services/preferencesStorage": {},
+  });
+  expect(useDarkMode().isDarkMode).toBe(true);
+});
+
+test("switching theme turns transitions off until two frames after the last switch, and the browser's bar with the page", () => {
   const classes = new Set<string>();
+  let browserBar = "";
   let frames: (() => void)[] = [];
   const nextFrame = () => {
     const due = frames;
@@ -262,10 +322,13 @@ test("switching theme turns transitions off until two frames after the last swit
         useCallback: (callback: unknown) => callback,
         useSyncExternalStore: (_subscribe: unknown, snapshot: () => boolean) => snapshot(),
       },
+      "@/shared/lib/themeInitScript": { BROWSER_BAR_COLORS: { light: "light bar", dark: "dark bar" } },
       "@/shared/services/preferencesStorage": { saveTheme() {} },
     },
     {
       document: {
+        querySelector: (selector: string) =>
+          selector === 'meta[name="theme-color"]' ? { setAttribute: (_name: string, color: string) => { browserBar = color; } } : null,
         documentElement: {
           classList: {
             add: (name: string) => classes.add(name),
@@ -283,10 +346,12 @@ test("switching theme turns transitions off until two frames after the last swit
 
   setDarkMode(true);
   expect([...classes].sort()).toEqual(["dark", "no-transitions"]);
+  expect(browserBar).toBe("dark bar");
   nextFrame();
   expect(classes.has("no-transitions")).toBe(true);
   // Switched back before transitions returned: they stay off for this switch too.
   setDarkMode(false);
+  expect(browserBar).toBe("light bar");
   nextFrame();
   expect(classes.has("no-transitions")).toBe(true);
   nextFrame();

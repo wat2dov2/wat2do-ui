@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BrandStructuredData } from "@/app/brand-structured-data";
+import { getSiteTotalsOrNone } from "@/features/contact/api/siteTotals.server";
 import { AboutPage as AboutPageContent } from "@/features/contact/pages/AboutPage";
 import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import { ROUTES } from "@/shared/constants/routes";
@@ -16,11 +17,11 @@ export const metadata: Metadata = buildPublicPageMetadata({
 });
 
 export default async function AboutPage() {
-  const schools = await getSchoolDirectoryOrNone();
+  const [schools, totals] = await Promise.all([getSchoolDirectoryOrNone(), getSiteTotalsOrNone()]);
   return (
     <>
       <BrandStructuredData schools={schools} />
-      <AboutPageContent />
+      <AboutPageContent totals={totals} />
     </>
   );
 }

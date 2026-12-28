@@ -13,6 +13,10 @@ import {
 } from "@/shared/services/serverApi";
 import type { School, SchoolSummary } from "@/shared/api/schools.api";
 import controls from "../../../../backend/controlbox/discovery_cache.json" with { type: "json" };
+// The page gets only its school names; the rest is how the follow accounts work.
+import followControls from "../../../../backend/controlbox/instagram_follow.json" with { type: "json" };
+
+const SCHOOL_NAMES: Readonly<Record<string, readonly string[] | undefined>> = followControls.school_names;
 
 /** Each school is served from its own subdomain, so the Host header scopes a request. */
 export async function getRequestSchool(): Promise<string> {
@@ -119,15 +123,19 @@ export async function getSchoolDirectoryOrNone(): Promise<SchoolSummary[]> {
  * The directory a page hands the browser on `requestSchool`'s site. A school's
  * campus seasons (about 7 KB each, labelled in every language) only matter on
  * that school's own site, so every other school goes without them; shipping
- * all of them added about 140 KB to every page's HTML.
+ * all of them added about 140 KB to every page's HTML. Each school gains the
+ * other names people search for it by. A name that is another school's address
+ * (U of T's campuses list each other) stays with that school.
  */
 export async function getSchoolDirectoryForPage(
   requestSchool: string,
 ): Promise<SchoolSummary[]> {
   const schools = await getSchoolDirectory();
+  const slugs = new Set(schools.map((school) => school.slug));
   return schools.map((school) => {
-    if (school.slug === requestSchool) return school;
-    const summary = { ...school };
+    const otherNames = (SCHOOL_NAMES[school.slug] ?? []).filter((name) => !slugs.has(name));
+    const summary = otherNames.length > 0 ? { ...school, other_names: otherNames } : { ...school };
+    if (school.slug === requestSchool) return summary;
     delete summary.event_seasons;
     return summary;
   });

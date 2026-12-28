@@ -13,11 +13,17 @@ Use Node 22, matching CI.
   The events page's HTML carries only its first screen, so the spec also holds the browser's request for the complete feed (`/api/discovery`) and checks that nothing moves when it replaces that first screen, and that a search made before it arrives waits for it.
   It also fails that request: after its retries the first screen must stay, nothing may move when the Try again notice appears, and Try again must recover.
 
+- `empty-pages.spec.ts` opens every page that can have nothing on it (events, clubs and positions with no result, an unknown campus, a page that does not exist, no tickets, no notifications), at phone and desktop size, light and dark, and uses the ways out: clearing the filters, past positions, and finding a campus.
+  CI runs it as its own step of the same job and keeps a picture of each page, to be looked at when one changes.
+
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 
 - `events-map.spec.ts` opens a school's 3D campus map and another school's flat map, at phone and desktop size, goes out to every pin and back to campus, with and without a filter, and checks the pins, the counts and the line about events with no place.
   CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
+- `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
+  `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
+  CI runs both in the same job, since only a browser can show either.
 
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.

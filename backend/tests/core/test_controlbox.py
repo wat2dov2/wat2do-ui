@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -255,7 +256,7 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.ingestion.presort_model == "claude-haiku-5-5"
     assert controlbox.ingestion.presort_batch_size == 20
     assert controlbox.ingestion.labeler_enabled is True
-    assert controlbox.ingestion.label_model == "claude-sonnet-5-5"
+    assert controlbox.ingestion.label_model == "claude-sonnet-5-6"
     assert controlbox.ingestion.label_batch_size == 15
     assert controlbox.ingestion.directory_scrape_interval_seconds == 43200
     assert controlbox.ingestion.fetch_lanes == 8
@@ -1072,6 +1073,9 @@ def test_campus_world_controls_reject_invalid_configuration(tmp_path, field, val
         ("request_timeout_seconds", 0),
         ("search_radius_degrees", 0),
         ("shared_address_metres", 0),
+        ("campus_radius_metres", 0),
+        ("town_radius_metres", 0),
+        ("same_place_metres", 0),
         ("candidate_count", 0),
         ("not_found_retry_days", 0),
         ("claim_lease_seconds", 30),
@@ -1642,7 +1646,7 @@ def test_notification_inbox_controls_reject_invalid_configuration(tmp_path, fiel
 
 
 def test_maintenance_runs_on_the_second_login_with_sane_thresholds(tmp_path: Path) -> None:
-    assert controlbox.maintenance.model == "claude-opus-5-5"
+    assert controlbox.maintenance.model == "claude-opus-5-6"
     assert controlbox.maintenance.claude_config_dir == "~/.claude"
     assert "io.wat2do.ingestion.process" in controlbox.maintenance.keep_alive_agents
     path = _write_control(
@@ -1661,3 +1665,12 @@ def test_maintenance_runs_on_the_second_login_with_sane_thresholds(tmp_path: Pat
     )
     with pytest.raises(ValidationError, match="posted_carousel_red_hours"):
         load_controlbox(path)
+
+
+def test_every_opus_and_sonnet_setting_names_the_newest_release() -> None:
+    names = {
+        name
+        for path in _SOURCE.glob("*.json")
+        for name in re.findall(r"claude-(?:opus|sonnet)-[0-9-]+", path.read_text(encoding="utf-8"))
+    }
+    assert names == {"claude-opus-5-6", "claude-sonnet-5-6"}

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
-import { MapPinOff } from "lucide-react";
 import { ROUTES } from "@/shared/constants/routes";
 import { EmptyState } from "@/shared/feedback";
 import { Container, PageFrame, Stack } from "@/shared/layout";
@@ -15,7 +14,7 @@ export default function NotFound() {
     <PageFrame>
       <Container size="sm">
         <EmptyState
-          icon={<MapPinOff />}
+          variant="page"
           title={t("notFound.title")}
           description={t("notFound.description")}
           action={

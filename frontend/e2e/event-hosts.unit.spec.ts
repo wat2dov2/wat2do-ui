@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clubsFirst, defaultHostEvents, eventNonClubKind, isCampusEvent, isClubInHostScope, isInHostScope, openNonClubHosts, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import { clubsFirst, defaultHostEvents, eventNonClubKind, isCampusEvent, isClubInHostScope, isInHostScope, openNonClubHosts, resolveHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
 import { clubsHostEvent, eventHostClubIds } from "../src/shared/utils/event";
 
@@ -109,4 +109,12 @@ test("varsity games stay the institution's unless the setting lists them with th
   expect(isInHostScope(game, "institutional", HOSTS, true)).toBe(true);
   // Only the games: an office's fair stays out.
   expect(isInHostScope({ club_id: 1, sports_game: false }, "clubs", HOSTS, true)).toBe(false);
+});
+
+test("the varsity games chip widens Clubs only alone, and not when the setting lists games there", () => {
+  const applied = (varsityGames: boolean, gamesWithClubs?: boolean) =>
+    (["clubs", "all", "institutional"] as const).map(scope => resolveHostScope(scope, varsityGames, gamesWithClubs));
+  expect(applied(false)).toEqual(["clubs", "all", "institutional"]);
+  expect(applied(true)).toEqual(["all", "all", "institutional"]);
+  expect(applied(true, true)).toEqual(["clubs", "all", "institutional"]);
 });
