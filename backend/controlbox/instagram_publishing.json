@@ -39,7 +39,7 @@
   "publish_minute": 35,
   "publish_parallel_posts": 6,
   "publish_start_spacing_seconds": 5,
-  "draft_audit_model": "claude-sonnet-5-5",
+  "draft_audit_model": "claude-sonnet-5-6",
   "draft_audit_timeout_seconds": 600,
   "poster_check_timeout_seconds": 600,
   "quality_claude_config_dir": "~/.claude",
