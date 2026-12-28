@@ -4,6 +4,7 @@ import {
   isAutomatedBrowser,
   scrolledFarEnough,
   signupPromptOpens,
+  signupPromptWaitMs,
   signupPromptWatchesScrollOn,
 } from "../src/features/auth/lib/signupPrompt";
 import { signupPromptHighlights } from "../src/features/auth/lib/signupPromptHighlights";
@@ -73,6 +74,12 @@ test("scrolling down three screens of a list opens it; scrolling back up counts 
   expect(scrolled).toBe(2400);
   expect(scrolledFarEnough(scrolled, 800)).toBe(true);
   expect(scrolledFarEnough(10_000, 0)).toBe(false);
+});
+
+test("it opens ten seconds after that, however often the visitor moves between the lists", () => {
+  expect(signupPromptWaitMs(now, now)).toBe(10_000);
+  expect(signupPromptWaitMs(now, now + 6_000)).toBe(4_000);
+  expect(signupPromptWaitMs(now, now + 60_000)).toBe(0);
 });
 
 test("only the events, clubs and positions lists watch scrolling", () => {

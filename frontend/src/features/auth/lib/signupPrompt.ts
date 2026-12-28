@@ -10,6 +10,9 @@ export type SignupPromptReason = "account" | "calendar" | "scroll";
 /** Viewport heights a visitor scrolls down a list before the popup suggests an account. */
 export const SIGNUP_PROMPT_SCROLL_VIEWPORTS = 3;
 
+/** How long after they have scrolled that far it opens (Tony, 2026-12-28: at once was too early). */
+const SIGNUP_PROMPT_DELAY_MS = 10_000;
+
 export function signupPromptOpens(reason: SignupPromptReason, dismissed: boolean): boolean {
   return reason === "account" || !dismissed;
 }
@@ -26,6 +29,11 @@ export function addScrolledDown(scrolledPx: number, fromTop: number, toTop: numb
 
 export function scrolledFarEnough(scrolledPx: number, viewportPx: number): boolean {
   return viewportPx > 0 && scrolledPx >= SIGNUP_PROMPT_SCROLL_VIEWPORTS * viewportPx;
+}
+
+/** What is left of the wait at `now`, for a visitor who had scrolled far enough at `scrolledFarAt`. */
+export function signupPromptWaitMs(scrolledFarAt: number, now: number): number {
+  return Math.max(scrolledFarAt + SIGNUP_PROMPT_DELAY_MS - now, 0);
 }
 
 /**
