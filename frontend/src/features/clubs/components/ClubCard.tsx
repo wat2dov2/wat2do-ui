@@ -26,7 +26,7 @@ export const CLUB_CARD_CLASSES = {
   // The card's cell in the directory, where hundreds are mounted at once: the browser skips the ones
   // off screen, holding their exact height. A cell cuts off what reaches past its edge, so the one
   // with the keyboard's focus stops skipping and shows its whole ring.
-  cell: "h-full min-w-0 [content-visibility:auto] [contain-intrinsic-height:auto_190px] focus-within:[content-visibility:visible]",
+  cell: "h-full min-w-0 [content-visibility:auto] [contain-intrinsic-height:auto_214px] focus-within:[content-visibility:visible]",
   card: "group relative flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 text-foreground",
   // The logo and a compact follow button share the first row. When the button's label cannot fit
   // beside the logo (a narrow phone in a long language), it wraps under the logo instead of
@@ -38,9 +38,11 @@ export const CLUB_CARD_CLASSES = {
   title: "line-clamp-2 text-base leading-snug font-medium tracking-[-0.01em] text-balance",
   handleRow: "flex items-center gap-1.5",
   handle: "truncate text-sm text-muted-foreground",
-  // One line on every card: the category shortens before the counts, so a row never grows when
-  // one club's counts run long and the loading grid can hold every card's exact height.
-  meta: "mt-auto flex min-w-0 items-center gap-x-3 overflow-hidden text-sm text-muted-foreground",
+  // Two lines on every card, the category above the counts (2 x 20px + 4px): side by side, a narrow
+  // card cut the counts off mid-word and left one letter of the category.
+  meta: "mt-auto flex min-h-11 min-w-0 flex-col justify-end gap-1 text-sm text-muted-foreground",
+  // One line: a count that cannot fit whole wraps out of sight, so the card keeps its exact height.
+  counts: "flex h-5 flex-wrap gap-x-2 overflow-hidden",
 };
 
 /** Controls inside the card act on their own and never open the club. */
@@ -175,15 +177,19 @@ function ClubCardComponent({
               event.stopPropagation();
               onCategoryClick?.(category);
             }}
-            className="flex min-w-0 cursor-pointer items-center gap-1.5 transition-colors hover:text-foreground"
+            className="flex max-w-full cursor-pointer items-center gap-1.5 self-start transition-colors hover:text-foreground"
           >
             <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: categoryColor }} />
             <span className="truncate">{translateCategory(category, t)}</span>
           </button>
         ) : null}
-        {counts.map((count) => (
-          <span key={count} className="whitespace-nowrap">{count}</span>
-        ))}
+        {counts.length > 0 ? (
+          <div className={CLUB_CARD_CLASSES.counts}>
+            {counts.map((count) => (
+              <span key={count} className="whitespace-nowrap">{count}</span>
+            ))}
+          </div>
+        ) : null}
       </div>
     </article>
   );
