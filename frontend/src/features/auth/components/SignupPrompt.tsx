@@ -6,10 +6,12 @@ import {
   isAutomatedBrowser,
   scrolledFarEnough,
   signupPromptOpens,
+  signupPromptWaitMs,
   signupPromptWatchesScrollOn,
 } from "@/features/auth/lib/signupPrompt";
 import { signupPromptDismissed, useSignupPromptStore } from "@/features/auth/store/signupPrompt.store";
 import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
+import { hasOpenOverlay } from "@/shared/utils/openOverlay";
 
 /** Loaded only once something opens the popup, so page loads never carry it. */
 const SignupPromptDialog = lazy(() =>
@@ -20,11 +22,15 @@ const SignupPromptDialog = lazy(() =>
 
 /** How far this tab has scrolled down the lists so far, across them. */
 let scrolledPx = 0;
+/** When it had scrolled far enough, so moving between the lists does not start the wait again. */
+let scrolledFarAt: number | null = null;
 
 /**
  * Opens the popup once a signed-out visitor has scrolled down the events,
- * clubs or positions list `SIGNUP_PROMPT_SCROLL_VIEWPORTS` screens in all,
- * unless they dismissed it before.
+ * clubs or positions list `SIGNUP_PROMPT_SCROLL_VIEWPORTS` screens in all, and
+ * then waited (`signupPromptWaitMs`), unless they dismissed it before. While
+ * they have something open over the list (an event, a menu of filters), it
+ * waits until they scroll the list again.
  */
 function useScrollSignupPrompt(pathname: string, watching: boolean) {
   const open = useSignupPromptStore((state) => state.open);
@@ -34,16 +40,26 @@ function useScrollSignupPrompt(pathname: string, watching: boolean) {
     const root = document.querySelector<HTMLElement>(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
     if (!root) return;
     let lastTop = root.scrollTop;
-    const onScroll = () => {
-      scrolledPx = addScrolledDown(scrolledPx, lastTop, root.scrollTop);
-      lastTop = root.scrollTop;
-      if (!scrolledFarEnough(scrolledPx, root.clientHeight)) return;
+    let timer: number | undefined;
+    const suggest = () => {
+      timer = undefined;
+      if (hasOpenOverlay()) return;
       root.removeEventListener("scroll", onScroll);
       if (useSignupPromptStore.getState().prompt || signupPromptDismissed()) return;
       open({ reason: "scroll" });
     };
+    const onScroll = () => {
+      scrolledPx = addScrolledDown(scrolledPx, lastTop, root.scrollTop);
+      lastTop = root.scrollTop;
+      if (timer !== undefined || !scrolledFarEnough(scrolledPx, root.clientHeight)) return;
+      scrolledFarAt ??= Date.now();
+      timer = window.setTimeout(suggest, signupPromptWaitMs(scrolledFarAt, Date.now()));
+    };
     root.addEventListener("scroll", onScroll, { passive: true });
-    return () => root.removeEventListener("scroll", onScroll);
+    return () => {
+      root.removeEventListener("scroll", onScroll);
+      window.clearTimeout(timer);
+    };
   }, [open, pathname, watching]);
 }
 

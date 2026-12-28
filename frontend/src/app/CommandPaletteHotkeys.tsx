@@ -20,6 +20,7 @@ import {
   isSameFilterState,
   storeStatesToFilterState,
 } from "@/features/search/api/filterService";
+import { hasOpenOverlay } from "@/shared/utils/openOverlay";
 import { focusSearchInput } from "@/shared/utils/searchInput";
 
 /**
@@ -32,18 +33,6 @@ function isTypingTarget(target: EventTarget | null): boolean {
     target.tagName === "INPUT" ||
     target.tagName === "TEXTAREA" ||
     target.isContentEditable
-  );
-}
-
-/**
- * Whether a modal surface is currently open. Radix and vaul both mark their
- * open dialogs, drawers, and menus with `data-state="open"`.
- */
-function hasOpenOverlay(): boolean {
-  return Boolean(
-    document.querySelector(
-      '[role="dialog"][data-state="open"], [role="menu"][data-state="open"]',
-    ),
   );
 }
 
