@@ -131,13 +131,8 @@ pub async fn submit_site_message(
 #[cfg(test)]
 mod tests {
     use serde_json::{Value, json};
-    use sqlx::PgPool;
-    use uuid::Uuid;
 
     use super::*;
-    use crate::api::auth::AuthUser;
-    use crate::api::test_database::{database, peer};
-    use crate::settings::{Settings, test_settings};
 
     fn parse(value: Value) -> Result<SiteMessage, ApiError> {
         parse_site_message(Body::from_value(value, Extra::Forbid))
@@ -188,6 +183,19 @@ mod tests {
         assert_eq!(extra, ["Extra inputs are not permitted"]);
         assert_eq!(issues(json!({})).len(), 2);
     }
+}
+
+/// Against a real Postgres loaded with our schema (`test_database`).
+#[cfg(test)]
+mod database_tests {
+    use serde_json::{Value, json};
+    use sqlx::PgPool;
+    use uuid::Uuid;
+
+    use super::*;
+    use crate::api::auth::AuthUser;
+    use crate::api::test_database::{database, peer};
+    use crate::settings::{Settings, test_settings};
 
     async fn submit(db: &PgPool, peer: &str, user: Option<&str>, body: Value) -> StatusCode {
         let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
