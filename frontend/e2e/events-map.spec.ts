@@ -2,6 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
+import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "../src/shared/constants/ui";
 import { EVENTS, Gate, VIEWPORTS, installMocks, makeEvent, settle } from "./campus-fixture";
 
 /*
@@ -190,6 +191,33 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await picture(page, "york-6-opened-again");
       await notOnMap(page).scrollIntoViewIfNeeded();
       await picture(page, "york-7-line-below");
+    });
+
+    test("the reader keeps their place as one map takes the other's", async ({ page, next }) => {
+      await openMap(page, next, CAMPUSES.york);
+      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
+      await expectInReach(seeAll(page));
+      const scroller = page.locator(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
+      // Safari lays the page out once the old map has left, before the new one is in. Chromium does when a size is read.
+      await scroller.evaluate(root => {
+        const removeChild = Node.prototype.removeChild;
+        Node.prototype.removeChild = function <T extends Node>(child: T) {
+          removeChild.call(this, child);
+          void root.scrollHeight;
+          return child;
+        };
+      });
+      const place = () => scroller.evaluate(root => Math.round(root.scrollTop));
+      const before = await place();
+      expect(before).toBeGreaterThan(0);
+
+      await seeAll(page).click();
+      await expect(page.locator(FLAT_MAP)).toBeVisible();
+      expect(await place()).toBe(before);
+
+      await backToCampus(page).click();
+      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
+      expect(await place()).toBe(before);
     });
 
     test("a flat map goes out to every pin and back", async ({ page, next }) => {

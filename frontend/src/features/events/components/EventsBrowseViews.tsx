@@ -2,7 +2,7 @@ import dynamic from "next/dynamic";
 import { memo, useDeferredValue, useEffect, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { EventList } from "@/features/events/components/EventList";
-import { EventViewSkeleton } from "@/features/events/components/EventViewSurface";
+import { EventMapHold, EventViewSkeleton } from "@/features/events/components/EventViewSurface";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { usePageClock } from "@/shared/hooks/usePageClock";
@@ -69,8 +69,13 @@ function ExplorationView({ view, school, ...listProps }: Omit<EventsBrowseViewsP
 /** A school's 3D campus, and the flat map the reader opens from it to see the events beyond the campus too. */
 function CampusAndBeyondMap(props: Omit<ComponentProps<typeof EventsMap>, "onBackToCampus">) {
   const [beyond, setBeyond] = useState(false);
-  if (beyond) return <EventsMap {...props} onBackToCampus={() => setBeyond(false)} />;
-  return <CampusWorldMap {...props} onSeeAll={() => setBeyond(true)} fallback={<EventsMap {...props} />} />;
+  return (
+    <EventMapHold>
+      {beyond
+        ? <EventsMap {...props} onBackToCampus={() => setBeyond(false)} />
+        : <CampusWorldMap {...props} onSeeAll={() => setBeyond(true)} fallback={<EventsMap {...props} />} />}
+    </EventMapHold>
+  );
 }
 
 /**
