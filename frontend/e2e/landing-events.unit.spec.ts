@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 import type { Club, Event } from "../src/shared/types";
 import { isFreeFoodEvent, nicheClubs, upcomingEvents } from "../src/features/landing/lib/landingEvents";
+import { formatLandingCount } from "../src/features/landing/lib/landingStats";
+
+test("a landing number keeps three figures, rounded down, with a plus only when it stands for more", () => {
+  expect([0, 151, 999, 1000, 19_600, 19_690].map((count) => formatLandingCount(count, "en")))
+    .toEqual(["0", "151", "999", "1,000", "19,600", "19,600+"]);
+  expect(formatLandingCount(49_263, "de")).toBe("49.200+");
+});
 
 test("free food is the free_food_on_campus flag", () => {
   expect(isFreeFoodEvent({ free_food_on_campus: true } as Event)).toBe(true);

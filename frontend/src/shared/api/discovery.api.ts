@@ -3,7 +3,7 @@ import { resolveSchool } from "@/shared/constants/schools";
 import { ApiError } from "@/shared/services/apiClient";
 
 export type DiscoveryResource =
-  "events" | "positions" | "clubs" | "branding" | "schools" | "site-banner";
+  "events" | "positions" | "clubs" | "branding" | "schools" | "site-banner" | "site-totals";
 
 export interface DiscoverySnapshotMetadata {
   /** Start of the canonical snapshot's source read, in milliseconds. */
