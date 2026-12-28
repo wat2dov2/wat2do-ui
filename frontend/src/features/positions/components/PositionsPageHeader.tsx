@@ -7,9 +7,8 @@ import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
-import { PageCountHeading } from "@/shared/ui/page-count-heading";
+import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
-import type { ApiLatestAddedItem } from "@/shared/generated";
 
 /** The directory controls the header shows; the route's loading state passes their kept values. */
 export type PositionsHeaderState = Pick<
@@ -26,7 +25,7 @@ interface PositionsPageHeaderProps {
   updatedAtMs: number | null;
   /** The route's loading state draws this header in the page's place. */
   placeholder?: boolean;
-  latest: { item: ApiLatestAddedItem; onSelect: () => void } | null;
+  latest: PageCountHeadingProps["latest"];
   disabled: boolean;
 }
 

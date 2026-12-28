@@ -347,6 +347,7 @@ test("discovery headings show one latest-item placeholder without exposing place
   expect(loading.match(/data-slot="skeleton"/g)).toHaveLength(4);
   expect(loading.match(/data-slot="skeleton-line"/g)).toHaveLength(1);
   expect(loading).toContain("invisible");
+  // Known to have none: loading another filter's count makes no room for the line.
   expect(render(null)).not.toContain('data-slot="latest-added-item"');
   expect(render(0, null)).not.toContain('data-slot="latest-added-item"');
   const loaded = render(12, { item: { title: "Campus lunch", added_at: new Date().toISOString() }, onSelect: () => {} });
@@ -546,17 +547,20 @@ test("the map view lists its events as text: titles linking to their pages, date
   expect(render({ view: "calendar" })).not.toContain("map-event-list");
 });
 
-test("event and position loading cards include the same measured New badge placeholder", () => {
+test("event and position loading cards hold the corner their badge comes in", () => {
   const { EventCardSkeleton } = loadComponent("features/events/components/EventCardSkeleton") as typeof import("../src/features/events/components/EventCardSkeleton");
   const { PositionList } = loadComponent("features/positions/components/PositionList") as typeof import("../src/features/positions/components/PositionList");
   const eventHtml = renderToStaticMarkup(createElement(EventCardSkeleton));
   const positionsHtml = renderToStaticMarkup(createElement(PositionList, { positions: [], isLoading: true, onPositionClick: () => {} }));
   expect(eventHtml.match(/data-slot="card-image-skeleton"/g)).toHaveLength(1);
   expect(positionsHtml.match(/data-slot="card-image-skeleton"/g)).toHaveLength(controlBox.eventDiscovery.initialRenderCount);
-  for (const html of [eventHtml, positionsHtml]) {
-    expect(html).toContain("absolute top-0 left-0");
+  for (const [html, corner, label] of [
+    [eventHtml, "absolute top-0 left-0", "events.new"],
+    [positionsHtml, "absolute top-0 right-0", "positions.closed"],
+  ] as const) {
+    expect(html).toContain(corner);
     expect(html).toContain("invisible");
-    expect(html).toContain("events.new");
+    expect(html).toContain(label);
     expect(html).toContain('data-slot="event-image-face"');
   }
 });

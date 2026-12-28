@@ -1,13 +1,16 @@
-import { useTranslation } from "react-i18next";
 import { EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 import { Badge } from "@/shared/ui/badge";
 import { BadgeMask } from "@/shared/ui/badge-mask";
 import { EventImageCutout, useEventImageCutouts } from "@/shared/ui/event-image-cutout";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-/** Match event and position artwork, including the measured New badge notch. */
-export function CardImageSkeleton() {
-  const { t } = useTranslation();
+interface CardImageSkeletonProps {
+  /** The corner most of these cards have their badge in, and words of its size. */
+  badge: { corner: "top-left" | "top-right"; label: string };
+}
+
+/** Match event and position artwork, including the measured badge notch. */
+export function CardImageSkeleton({ badge }: CardImageSkeletonProps) {
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
   return (
     <div
@@ -25,10 +28,10 @@ export function CardImageSkeleton() {
         box={box}
         className="absolute inset-0"
       />
-      <BadgeMask variant="top-left" cutout containerRef={registerCorner("top-left")}>
+      <BadgeMask variant={badge.corner} cutout containerRef={registerCorner(badge.corner)}>
         {/* A flex box, so the placeholder is exactly the badge's box and sits in the card's corner like the real one. */}
         <Skeleton className="flex rounded-xl">
-          <Badge size="md" className="invisible">{t("events.new")}</Badge>
+          <Badge size="md" className="invisible">{badge.label}</Badge>
         </Skeleton>
       </BadgeMask>
     </div>

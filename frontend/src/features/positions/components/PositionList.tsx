@@ -29,9 +29,11 @@ interface PositionListProps {
 
 /** The position card before it loads: artwork, a one-line title, its stats line and description. */
 export function PositionCardSkeleton() {
+  const { t } = useTranslation();
   return (
     <div className="flex h-full w-full flex-col rounded-xl" data-skeleton-key="card">
-      <CardImageSkeleton />
+      {/* A position's deadline, or that it closed, is in its top-right corner. */}
+      <CardImageSkeleton badge={{ corner: "top-right", label: t("positions.closed") }} />
       <EventCardContentFrame>
         <EventCardContentSkeleton titleLines={1} descriptionLines={2} metadataLines={0} />
       </EventCardContentFrame>

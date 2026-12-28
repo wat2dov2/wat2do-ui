@@ -16,7 +16,7 @@ import type { ApiLatestAddedItem } from "@/shared/generated";
  */
 const PLACEHOLDER_COUNT = 100;
 
-interface PageCountHeadingProps {
+export interface PageCountHeadingProps {
   count: number | null;
   label: string;
   /**
@@ -26,6 +26,10 @@ interface PageCountHeadingProps {
   as?: "p" | "h2";
   /** Reuse the feed's existing live clock for its arrival-age label. */
   currentTimeMs?: number | null;
+  /**
+   * The newest item's line. Null while it is not known yet, which holds the line's place as the count
+   * loads; undefined once there is none, so a later count (another filter) never makes room for it.
+   */
   latest?: { item: ApiLatestAddedItem; onSelect: () => void } | null;
 }
 

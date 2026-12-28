@@ -174,6 +174,19 @@ for (const theme of ["light", "dark"] as const) {
         }).toPass();
         await page.locator(".main-content-grid").evaluate((scroller) => scroller.scrollTo(0, 0));
 
+        // The list already read answers another role type: nothing loads, so nothing moves.
+        const reads: string[] = [];
+        page.on("request", (request) => {
+          if (new URL(request.url()).searchParams.get("include_closed") === "true") reads.push(request.url());
+        });
+        const executive = page.getByRole("button", { name: "Executive", exact: true });
+        for (const pressed of ["true", "false"]) {
+          await executive.click();
+          await expect(executive).toHaveAttribute("aria-pressed", pressed);
+          await expect(count(page)).toContainText("past position");
+        }
+        expect(reads).toEqual([]);
+
         await page.getByRole("button", { name: /^View Treasurer/ }).first().click();
         await expect(page.getByRole("dialog").getByText(/^Closed /).first()).toBeVisible();
         await picture(page, "positions-past-drawer");
