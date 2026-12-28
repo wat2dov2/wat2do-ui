@@ -71,13 +71,17 @@ The app canvas and UI structure by default:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--background` | `hsl(0 0% 9%)` | Main dark canvas |
+| `--background` | `hsl(0 0% 0%)` | Main dark canvas |
 | `--foreground` | `hsl(0 0% 98%)` | Primary text |
-| `--card` | `hsl(0 0% 12%)` | Panels and cards |
-| `--secondary` | `hsl(0 0% 18%)` | Subtle fills |
-| `--muted` | `hsl(0 0% 25%)` | Muted surfaces |
-| `--border` | `hsl(0 0% 20%)` | Dividers |
+| `--surface` | `hsl(0 0% 5%)` | Panels, cards and the top bar |
+| `--secondary` | `hsl(0 0% 10%)` | Subtle fills |
+| `--control-foreground` | `hsl(0 0% 76%)` | Words on menus, filters and outlined buttons |
+| `--muted` | `hsl(0 0% 12%)` | Muted surfaces |
+| `--border` | `hsl(0 0% 12%)` | Dividers |
 | `--primary` | `#0052FF` | Same brand action blue |
+
+Menus, filters and outlined buttons are thin and dim in the dark, on a black page, so event names, titles and posters are what stands out (Tony, 2026-12-27).
+The page a menu is on, and what someone types into a box, stay bright.
 
 Dark mode should feel crisp and functional. Use high-contrast reward screens
 sparingly for onboarding payoff moments.
