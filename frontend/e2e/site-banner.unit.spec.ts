@@ -57,7 +57,6 @@ require("../src/app/english-locale");
 const i18n: typeof import("../src/shared/lib/i18n").default = require("../src/shared/lib/i18n").default;
 const { Trans }: typeof import("react-i18next") = require("react-i18next");
 const { SiteBanner }: typeof import("../src/app/SiteBanner") = require("../src/app/SiteBanner");
-const { showsHolidayBanner }: typeof import("../src/app/holidayBanner") = require("../src/app/holidayBanner");
 
 const linkClicks = new Map<string, () => void>();
 
@@ -130,12 +129,7 @@ const inFinals = (summary: SchoolSummary, timezone = summary.timezone): SchoolSu
   }],
 });
 
-// A day in term, so the holiday banner never stands in for the others whatever day the tests run on.
-const realNow = Date.now;
-const setClock = (iso: string) => { Date.now = () => Date.parse(iso); };
-
 test.beforeEach(async () => {
-  setClock("2026-11-04T17:00:00Z");
   banner = { ...campaign };
   partnerEvent = null;
   partnerLookups.length = 0;
@@ -143,8 +137,6 @@ test.beforeEach(async () => {
   useSearchStore.getState().resetFilters();
   await i18n.changeLanguage("en");
 });
-
-test.afterEach(() => { Date.now = realNow; });
 
 test.afterAll(() => {
   headersModule.exports = headers;
@@ -275,36 +267,6 @@ test("a school's finals window wishes its students luck in place of the global b
   expect((await SiteBanner({ school: columbia }))?.props.content.kind).toBe("examSeason");
   // A school outside its window keeps the global banner.
   expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("announcement");
-});
-
-test("the holidays are December 20 through January 1 on the school's own clock, every year", () => {
-  const shown = (iso: string, timeZone?: string) => showsHolidayBanner(timeZone, Date.parse(iso));
-  expect(shown("2026-12-20T04:59:00Z")).toBe(false);
-  expect(shown("2026-12-20T05:00:00Z")).toBe(true);
-  expect(shown("2026-12-27T17:00:00Z")).toBe(true);
-  expect(shown("2027-01-02T04:59:00Z")).toBe(true);
-  expect(shown("2027-01-02T05:00:00Z")).toBe(false);
-  // Vancouver's January 1 ends three hours after Toronto's.
-  expect(shown("2027-01-02T05:00:00Z", "America/Vancouver")).toBe(true);
-  expect(shown("2027-12-24T17:00:00Z")).toBe(true);
-  expect(shown("2027-07-01T17:00:00Z")).toBe(false);
-});
-
-test("over the holidays every page wishes happy holidays without a link, after a partner event and exam luck", async () => {
-  setClock("2026-12-27T17:00:00Z");
-  expect((await SiteBanner({ school: mcgill }))?.props).toEqual({ content: { kind: "holidays" } });
-  // Shown where no school is chosen, and while the global banner is off.
-  banner = null;
-  expect((await SiteBanner({}))?.props).toEqual({ content: { kind: "holidays" } });
-  expect((await SiteBanner({ school: inFinals(mcgill) }))?.props.content.kind).toBe("examSeason");
-  partnerEvent = popUp;
-  expect((await SiteBanner({ school: tmu }))?.props.content.kind).toBe("partnerEvent");
-
-  expect(renderToStaticMarkup(createElement(SiteBannerStrip, { content: { kind: "holidays" } }))).toContain("<p>Happy holidays! ⛄</p>");
-  i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
-  await i18n.changeLanguage("fr");
-  expect(renderToStaticMarkup(createElement(SiteBannerStrip, { content: { kind: "holidays" } })).replace(/[\u00a0\u202f]/g, " "))
-    .toContain("<p>Joyeuses fêtes ! ⛄</p>");
 });
 
 test("the exam strip wishes luck without the school's name and its call to action opens the events page on its exam de-stress events", async () => {

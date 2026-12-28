@@ -108,9 +108,6 @@
       "message": "考試加油！🍀",
       "cta": "睇考試減壓活動"
     },
-    "holidays": {
-      "message": "節日快樂！⛄"
-    },
     "localUniversity": "你嘅大學",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}，地點：{{venue}}。用優惠碼 {{code}} 即慳 {{discount}}。",

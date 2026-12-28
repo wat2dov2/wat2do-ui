@@ -111,9 +111,6 @@
       "message": "در امتحانات موفق باشید! 🍀",
       "cta": "مشاهده رویدادهای کاهش استرس"
     },
-    "holidays": {
-      "message": "تعطیلات خوش بگذرد! ⛄"
-    },
     "localUniversity": "دانشگاه شما",
     "partnerEvent": {
       "message": "فروشگاه موقت <partnerLink>{{partner}}</partnerLink>: {{when}}، {{venue}}. {{discount}} تخفیف با کد {{code}}.",

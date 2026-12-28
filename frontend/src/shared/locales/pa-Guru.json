@@ -111,9 +111,6 @@
       "message": "ਪ੍ਰੀਖਿਆਵਾਂ ਲਈ ਸ਼ੁੱਭਕਾਮਨਾਵਾਂ! 🍀",
       "cta": "ਤਣਾਅ ਘਟਾਉਣ ਵਾਲੇ ਇਵੈਂਟ ਦੇਖੋ"
     },
-    "holidays": {
-      "message": "ਛੁੱਟੀਆਂ ਦੀਆਂ ਸ਼ੁਭਕਾਮਨਾਵਾਂ! ⛄"
-    },
     "localUniversity": "ਤੁਹਾਡੀ ਯੂਨੀਵਰਸਿਟੀ",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> ਪੌਪ-ਅੱਪ: {{when}}, {{venue}}। ਕੋਡ {{code}} ਨਾਲ {{discount}} ਛੋਟ।",

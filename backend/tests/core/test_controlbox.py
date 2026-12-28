@@ -9,7 +9,6 @@ from pydantic import ValidationError
 
 from core.controlbox import (
     GoogleAnalyticsControl,
-    HolidayBannerControl,
     controlbox,
     load_controlbox,
 )
@@ -36,16 +35,6 @@ def test_google_analytics_accepts_disabled_or_configured_tracking(measurement_id
 def test_google_analytics_rejects_invalid_measurement_ids(measurement_id):
     with pytest.raises(ValidationError):
         GoogleAnalyticsControl(measurement_id=measurement_id)
-
-
-@pytest.mark.parametrize(
-    ("first_day", "last_day"),
-    [("11-30", "01-01"), ("12-20", "12-31"), ("12-32", "01-01"), ("2026-12-20", "2027-01-01")],
-)
-def test_holiday_banner_runs_from_december_into_january(first_day, last_day):
-    assert HolidayBannerControl(first_day="12-20", last_day="01-01").last_day == "01-01"
-    with pytest.raises(ValidationError):
-        HolidayBannerControl(first_day=first_day, last_day=last_day)
 
 
 def test_checked_in_controlbox_is_valid() -> None:

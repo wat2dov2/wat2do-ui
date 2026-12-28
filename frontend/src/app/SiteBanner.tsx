@@ -1,4 +1,3 @@
-import { showsHolidayBanner } from "@/app/holidayBanner";
 import { SiteBannerStrip } from "@/app/SiteBannerStrip";
 import { getSchoolPartnerEventBanner } from "@/features/events/api/eventFeed.server";
 import { showsExamSeasonBanner } from "@/features/events/lib/examSeasonBanner";
@@ -26,8 +25,7 @@ function resolveCtaHref(href: string): string {
  * (`backend/controlbox/partners.json`), the strip promotes it instead, linking
  * to the partner's Instagram post about it. Otherwise, during the
  * school's final exams, it wishes the school's students luck and links to the
- * events page's exam de-stress events, and over the holidays it wishes everyone
- * happy holidays, in place of the global announcement.
+ * events page's exam de-stress events, in place of the global announcement.
  *
  * A server component, so the copy is part of the first paint rather than
  * appearing after hydration. The database stores stable translation keys while
@@ -58,10 +56,6 @@ export async function SiteBanner({ school }: { school?: SchoolSummary }) {
 
   if (school && showsExamSeasonBanner(school)) {
     return <SiteBannerStrip content={{ kind: "examSeason" }} ctaHref={ROUTES.EVENTS} />;
-  }
-
-  if (showsHolidayBanner(school?.timezone)) {
-    return <SiteBannerStrip content={{ kind: "holidays" }} />;
   }
 
   const banner = await getSiteBanner();

@@ -111,9 +111,6 @@
       "message": "Good luck sa exams! 🍀",
       "cta": "Tingnan ang mga kaganapang pampawala ng stress"
     },
-    "holidays": {
-      "message": "Maligayang holidays! ⛄"
-    },
     "localUniversity": "iyong unibersidad",
     "partnerEvent": {
       "message": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}, sa {{venue}}. {{discount}} diskwento gamit ang code na {{code}}.",

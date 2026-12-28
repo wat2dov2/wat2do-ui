@@ -114,9 +114,6 @@
       "message": "Boa sorte nas provas! 🍀",
       "cta": "Ver eventos para relaxar"
     },
-    "holidays": {
-      "message": "Boas festas! ⛄"
-    },
     "localUniversity": "sua universidade",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} de desconto com o código {{code}}.",
