@@ -140,8 +140,11 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       expect(await heldByPins(page)).toBe(13);
       await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
       await expect(backToCampus(page)).toHaveCount(0);
-      // The rest of the world is there under the campus.
-      await expect(page.locator(".campus-world-surroundings canvas")).toBeAttached();
+      // The rest of the world lies under all of the campus's canvas.
+      const surroundings = page.locator(".campus-world-surroundings");
+      await expect(surroundings.locator("canvas")).toBeAttached();
+      expect(await surroundings.boundingBox()).toEqual(await canvas.boundingBox());
+      expect(await surroundings.locator("canvas").boundingBox()).toEqual(await canvas.boundingBox());
       await picture(page, "york-1-campus");
 
       await pressPin(page, /^Vari Hall/);
