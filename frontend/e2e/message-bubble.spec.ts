@@ -1,11 +1,13 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
+import { PREVIEW_EMAIL_HASH } from "../src/features/auth/lib/previewAccount";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from "./campus-fixture";
 
 /*
  * The message bubble in the built site: where it stands, when it makes way, and
- * what it sends. The pictures it takes are kept with the run.
+ * what it sends. Only the preview account has it (`useQuickUi`). The pictures it
+ * takes are kept with the run.
  */
 
 const BASE = "http://127.0.0.1:3000";
@@ -16,6 +18,20 @@ const panel = (page: Page) => page.getByRole("dialog", { name: "Tell us" });
 const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Paste a link or write to us" });
 const emailBox = (page: Page) => panel(page).getByRole("textbox", { name: "Email, if you want an answer" });
 const picture = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+
+/** The cookie a browser keeps once the preview account has signed in on it. */
+const previewing = (page: Page) =>
+  page.context().addCookies([{ name: STORAGE_KEYS.QUICK_UI, value: "1", url: BASE }]);
+
+/** Makes this address the preview account's: the real one is kept only as a hash. */
+const asPreviewAccount = (page: Page, email: string) =>
+  page.addInitScript(([address, hash]) => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (algorithm, data) =>
+      new TextDecoder().decode(data) === address
+        ? Uint8Array.from(hash.match(/../g)!, byte => parseInt(byte, 16)).buffer
+        : digest(algorithm, data);
+  }, [email, PREVIEW_EMAIL_HASH] as const);
 
 function openGates() {
   const gates = { data: new Gate(), late: new Gate() };
@@ -29,8 +45,10 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     test.describe(`message bubble (${name}, ${theme})`, () => {
       test.use({ viewport });
 
-      test.beforeEach(({ page }) =>
-        page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: BASE }]));
+      test.beforeEach(async ({ page }) => {
+        await previewing(page);
+        await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: BASE }]);
+      });
 
       test("a visitor sends a message and closes the panel by keyboard", async ({ page, next }) => {
         await installMocks(page, next, openGates(), () => false);
@@ -77,6 +95,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     test.use({ viewport });
 
     test("it stands under the arrow and makes way for dialogs and the map", async ({ page, next }) => {
+      await previewing(page);
       await installMocks(page, next, openGates(), () => false);
       await page.goto(`${BASE}/events`);
       await expect(bubble(page)).toBeVisible();
@@ -110,6 +129,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     });
 
     test("an account's message needs no email", async ({ page, next }) => {
+      await asPreviewAccount(page, EXECUTIVE.email);
       await cacheSignIn(page, EXECUTIVE);
       await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE });
       await page.goto(`${BASE}/clubs`);
@@ -125,6 +145,22 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       const sent = (await sending).postDataJSON() as Record<string, unknown>;
       expect(sent).toMatchObject({ body: "Hi", page_path: "/clubs" });
       expect(sent).not.toHaveProperty("email");
+    });
+
+    test("a visitor has no bubble", async ({ page, next }) => {
+      await installMocks(page, next, openGates(), () => false);
+      await page.goto(`${BASE}/clubs`);
+      await settle(page);
+      await expect(bubble(page)).toHaveCount(0);
+    });
+
+    test("another account has no bubble, even in the preview account's browser", async ({ page, next }) => {
+      await previewing(page);
+      await cacheSignIn(page, EXECUTIVE);
+      await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE });
+      await page.goto(`${BASE}/clubs`);
+      await settle(page);
+      await expect(bubble(page)).toHaveCount(0);
     });
   });
 }

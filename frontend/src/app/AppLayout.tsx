@@ -9,6 +9,7 @@ import { MessageBubble } from "@/features/contact/components/MessageBubble";
 import { BackToTopButton } from "@/shared/ui/back-to-top-button";
 import { PageFrame } from "@/shared/layout";
 import { useSearchStore } from "@/features/search/store/search.store";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -22,6 +23,8 @@ export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> 
   const pathname = usePathname();
   const eventsView = useSearchStore((state) => state.view);
   const corner = cornerControls(pathname, eventsView);
+  // Only the preview account has the message bubble so far (Tony 2026-12-28).
+  const quickUi = useQuickUi();
 
   return (
     <div className="group/app flex h-dvh flex-col overflow-hidden">
@@ -46,7 +49,7 @@ export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> 
           data-hides-back-to-top. */}
       <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden">
         <BackToTopButton hidden={!corner.backToTop} />
-        {corner.messageBubble ? <MessageBubble /> : null}
+        {corner.messageBubble && quickUi ? <MessageBubble /> : null}
       </div>
       <CookieChoiceBox />
     </div>

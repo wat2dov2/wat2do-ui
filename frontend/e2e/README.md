@@ -21,7 +21,7 @@ Use Node 22, matching CI.
 
 - `events-map.spec.ts` opens a school's 3D campus map and another school's flat map, at phone and desktop size, goes out to every pin and back to campus, with and without a filter, and checks the pins, the counts and the line about events with no place.
   CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
-- `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map.
+- `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each state.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
