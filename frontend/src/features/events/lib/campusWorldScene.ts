@@ -429,7 +429,7 @@ export class CampusWorldScene {
       return pin.dot ? [{ text, at, offset }, { text: "O", at, offset: [0, 0] as [number, number] }] : [{ text, at, offset }];
     });
     const heard = JSON.stringify(names);
-    if (!this.surroundings || heard === this.namesOver) return;
+    if (!this.surroundings?.ready || heard === this.namesOver) return;
     this.namesOver = heard;
     this.surroundings.keepClearOf(names);
   }

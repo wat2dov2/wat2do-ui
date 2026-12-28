@@ -204,12 +204,10 @@ export class CampusSurroundings {
     this.map.redraw();
   }
 
-  /** The names the page draws over the map now. */
+  /** The names the page draws over the map now, once it is ready. */
   keepClearOf(names: readonly NameOver[]) {
     const features = names.map(({ text, at, offset }) => ({ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: at }, properties: { text, offset: offset.map(pixels => pixels / NAMES_OVER_SIZE) } }));
-    const show = () => this.map.getSource<GeoJSONSource>(NAMES_OVER)?.setData({ type: "FeatureCollection", features });
-    if (this.map.isStyleLoaded()) show();
-    else this.map.once("styledata", show);
+    this.map.getSource<GeoJSONSource>(NAMES_OVER)?.setData({ type: "FeatureCollection", features });
   }
 
   /** Fits its element again, at this many device pixels per pixel; the campus is gone from sight from another zoom then. */
