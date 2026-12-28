@@ -7,7 +7,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useRequestSchool } from "@/app/client-providers";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { EventHighlightSectionsSkeleton } from "@/features/events/components/EventHighlightSections";
-import { EVENT_MAP_VIEW_CLASS, EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
+import { EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
 import { EventsPageHeader } from "@/features/events/components/EventsPageHeader";
 import { buildEventHighlights } from "@/features/events/lib/eventHighlights";
 import { useCurrentTime } from "@/features/events/hooks/useGoingEvents";
@@ -21,7 +21,6 @@ import { usePositionFiltersStore } from "@/features/positions/store/positionFilt
 import { useSearch, useSearchStore } from "@/features/search";
 import { feedFilterAvailability, resolveCampusSeasonFilters } from "@/features/search/api/filterService";
 import { Stack } from "@/shared/layout";
-import { cn } from "@/shared/lib/utils";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
@@ -87,7 +86,7 @@ function EventsLoading() {
       />
       <Stack
         as="main"
-        className={cn("relative z-10 w-full", view === "map" && EVENT_MAP_VIEW_CLASS)}
+        className="relative z-10 w-full"
         role="main"
         aria-label={t("search.ariaLabel")}
       >

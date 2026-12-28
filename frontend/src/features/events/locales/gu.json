@@ -178,6 +178,8 @@
       "more": "{{count}} વધુ",
       "mapFailed": "કાર્યક્રમોનો નકશો લોડ થઈ શક્યો નહીં",
       "backToCampus": "કેમ્પસ પર પાછા જાઓ",
+      "seeAllOnMap": "નકશા પર બધું જુઓ ({{count}})",
+      "notOnMap": "નકશા પર નથી: {{events}} (ઓનલાઇન અથવા હજી ચોક્કસ સ્થળ નથી)",
       "clusterAt": "{{location}} ખાતે {{count}} ઇવેન્ટ",
       "clusterAt_one": "{{location}} ખાતે {{count}} ઇવેન્ટ",
       "clusterAt_other": "{{location}} ખાતે {{count}} ઇવેન્ટ",

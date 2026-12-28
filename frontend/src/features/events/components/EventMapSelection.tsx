@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, X } from "lucide-react";
+import { BadgeCheck, Expand, X } from "lucide-react";
 import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
@@ -47,6 +47,12 @@ export function EventMapMarker({ events, goingIds, label, onSelect }: { events: 
     </span>
     {events.length > 1 ? <span className="event-map-marker-count">{events.length}</span> : null}
   </Button>;
+}
+
+/** Shows every event that has a place, `count` of them, however far from the campus. */
+export function SeeAllOnMapButton({ count, onClick }: { count: number; onClick: () => void }) {
+  const { t } = useTranslation();
+  return <Button variant="outline" onClick={onClick}><Expand />{t("events.views.seeAllOnMap", { count })}</Button>;
 }
 
 function EventMapSelectionList({ events, school, goingIds, onEventClick }: { events: Event[]; school: string; goingIds: ReadonlySet<number>; onEventClick: (event: Event) => void }) {

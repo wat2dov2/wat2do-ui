@@ -19,6 +19,8 @@ Use Node 22, matching CI.
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 
+- `events-map.spec.ts` opens a school's 3D campus map and another school's flat map, at phone and desktop size, goes out to every pin and back to campus, with and without a filter, and checks the pins, the counts and the line about events with no place.
+  CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
   CI runs both in the same job, since only a browser can show either.

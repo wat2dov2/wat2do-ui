@@ -6,7 +6,7 @@ import ts from "typescript";
 import type { Event } from "../src/shared/types";
 
 // Exercise the mounted component's callbacks without starting WebGL or a browser.
-test("map opens on campus, flies back to campus, and keeps its camera through feed refreshes, marker selection, closing the sheet and transient tile failures", () => {
+test("map opens on campus, flies back to campus or out to every pin, and keeps its camera through feed refreshes, marker selection, closing the sheet and transient tile failures", () => {
   const transpile = (path: string) => ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), { compilerOptions: {
     module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   } }).outputText;
@@ -16,6 +16,7 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
   const listing = { id: 1, title: "Cooking", club: "Cooking club", club_logo_url: "cooking.png", location: "Student Life Centre", occurrences: [] } as unknown as Event;
   const secondListing = { ...listing, id: 2, title: "Dinner", source_image_url: "dinner.jpg" };
   let markerEvents = [listing, secondListing];
+  let openingView: (coordinates: number[]) => boolean = () => true;
   const states: unknown[] = [];
   const refs: { current: unknown }[] = [];
   let stateIndex = 0;
@@ -42,21 +43,22 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
     };
     if (id === "react/jsx-runtime") return require(id);
     if (id === "react-map-gl/maplibre") return { __esModule: true, default: "Map", Source: "Source", Layer: "Layer", Marker: "Marker", NavigationControl: "NavigationControl" };
-    if (id.endsWith("useEventMap")) return { useEventMap: () => ({ venues: [{ coordinates: [1, 2], events: markerEvents }, { coordinates: [2, 3], events: [] }], center: [1, 2] }) };
+    if (id.endsWith("useEventMap")) return { useEventMap: () => ({ venues: [{ coordinates: [1, 2], events: markerEvents }, { coordinates: [2, 3], events: [] }], center: [1, 2], missing: 0 }) };
     if (id.endsWith("useEventMapMarkers")) return { useEventMapMarkers: () => ({ markers: markerEvents.length ? [{ id: "venue:0", coordinates: [1, 2], events: markerEvents }] : [], refreshMarkers() {} }) };
     if (id.endsWith("useGoingEvents")) return { useGoingEvents: () => ({ data: [] }) };
     if (id.endsWith("useDarkMode")) return { useDarkMode: () => ({ isDarkMode: false }) };
     if (id.endsWith("useSchoolDirectory")) return { useSchoolDirectory: () => ({ getSchoolTimezone: () => "UTC" }) };
     if (id.endsWith("useMouseDownPress")) return { useMobileClickActivation: () => mobile };
     if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string, args?: { count: number; location: string }) => args && key.includes("cluster") ? `${args.count} events ${key.endsWith("At") ? "at" : "near"} ${args.location}` : key, i18n: { language: "en" } }) };
-    if (id.endsWith("controlBox")) return { controlBox: { eventDiscovery: { views: { map_initial_zoom: 14, map_style: "https://tiles.openfreemap.org/styles/liberty", map_marker_preview_count: 3 } } } };
+    if (id.endsWith("controlBox")) return { controlBox: { eventDiscovery: { views: { map_initial_zoom: 14, map_style: "https://tiles.openfreemap.org/styles/liberty", map_marker_preview_count: 3, map_marker_viewport_padding_px: 80 } } } };
+    if (id.endsWith("campusWorlds")) return { hasCampusWorld: () => false };
     if (id.endsWith("utils/event")) return { getEventImageStatus: () => "default" };
     if (id.endsWith("utils/media")) return { posterThumbnailUrl: (src: string) => `${src}#poster-thumbnail`, logoThumbnailUrl: (src: string) => `${src}#logo-thumbnail` };
     if (id.endsWith("utils/date")) return { formatCardDate: () => "Today", formatCardTime: () => "6 PM", isEventHappeningNow: () => false };
     return primitive;
   };
   runInNewContext(source, { exports, require: stubRequire });
-  const render = () => { stateIndex = refIndex = 0; return exports.EventsMap({ events: markerEvents, school: "uwaterloo", onEventClick() { openedEvents++; } }); };
+  const render = (props = {}) => { stateIndex = refIndex = 0; return exports.EventsMap({ events: markerEvents, school: "uwaterloo", onEventClick() { openedEvents++; }, ...props }); };
   const find = (node: Node, predicate: (node: Node) => boolean): Node | undefined => {
     if (!node?.props) return undefined;
     if (predicate(node)) return node;
@@ -96,14 +98,18 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
   // Phone-width credits start behind their ⓘ button instead of covering Back to campus.
   const credits = new Set(["maplibregl-ctrl-attrib", "maplibregl-compact", "maplibregl-compact-show"]);
   const container = { querySelector: (selector: string) => selector === ".maplibregl-compact-show" && credits.has("maplibregl-compact-show") ? { classList: { remove: (name: string) => credits.delete(name) } } : null };
-  (map.props.onLoad as (event: object) => void)({ target: { getContainer: () => container } });
+  const target = { getContainer: () => container, getBounds: () => ({ contains: (coordinates: number[]) => openingView(coordinates) }) };
+  (map.props.onLoad as (event: object) => void)({ target });
   expect([...credits]).toEqual(["maplibregl-ctrl-attrib", "maplibregl-compact"]);
   expect(fits).toBe(0);
-  const home = find(tree, node => node.props.className === "event-map-home")!;
-  expect([home.props.children].flat()).toContain("events.views.backToCampus");
+  const button = (label: string) => find(tree, node => node.type === "Button" && [node.props.children].flat().includes(label as unknown as Node));
+  const home = button("events.views.backToCampus")!;
   (home.props.onClick as () => void)();
   expect(flights).toEqual([{ center: [1, 2], zoom: 14 }]);
   expect(fits).toBe(1);
+  // Every pin is in the opening view, so there is nothing further out to see.
+  tree = render();
+  expect(button("events.views.seeAllOnMap")).toBeUndefined();
   // Individual resource failures after a successful load retain the canvas
   // and its existing camera instead of switching to a whole-map failure.
   (map.props.onError as (event: object) => void)({ target: {}, error: { message: "Failed to fetch" } });
@@ -165,6 +171,20 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
   expect(find(tree, node => node.type === "Map")).toBeDefined();
   expect(find(tree, node => node.type === "Marker")).toBeUndefined();
   expect(fits).toBe(1);
+  // A pin outside the opening view (a trip, a venue across town) brings the button that fits them all.
+  openingView = ([longitude]) => longitude < 2;
+  tree = render();
+  const views: unknown[] = [];
+  refs[0].current = { fitBounds(...view: unknown[]) { views.push(view); } };
+  (button("events.views.seeAllOnMap")!.props.onClick as () => void)();
+  expect(views).toEqual([[[1, 2, 2, 3], { padding: { top: 160, right: 80, bottom: 160, left: 80 }, maxZoom: 14 }]]);
+  // Opened from the 3D campus, it opens on every pin, and Back to campus returns there.
+  let returned = 0;
+  tree = render({ onBackToCampus() { returned++; } });
+  expect(find(tree, node => node.type === "Map")!.props.initialViewState).toEqual({ bounds: [1, 2, 2, 3], fitBoundsOptions: { padding: { top: 160, right: 80, bottom: 160, left: 80 }, maxZoom: 14 } });
+  (button("events.views.backToCampus")!.props.onClick as () => void)();
+  expect(returned).toBe(1);
+  expect(views).toHaveLength(1);
 });
 
 test("visible thumbnail clusters contain all their events and deduplicate tile copies", async () => {
@@ -239,13 +259,15 @@ test("map pins each event at the coordinates stored with it in the feed", () => 
   const sameBuilding = { id: 3, location: "SLC Great Hall", map_location: "Student Life Centre", map_coordinates: [1, 2] } as Event;
   const online = { id: 4, location: "Zoom", map_location: null, map_coordinates: null } as Event;
   const unlocated = { id: 5, location: "The Lounge", map_location: "The Lounge", map_coordinates: null } as Event;
-  const exports = {} as { useEventMap: (events: Event[], school: string) => { venues: { coordinates: number[]; events: unknown[] }[]; center?: number[] } };
+  const exports = {} as { useEventMap: (events: Event[], school: string) => { venues: { coordinates: number[]; events: unknown[] }[]; center?: number[]; missing: number } };
   runInNewContext(source, { exports, require: (id: string) => {
     if (id === "react") return { useMemo: (fn: () => unknown) => fn() };
     if (id === "@/shared/campus/campusLocations") return { campusCenter: (school: string) => (school === "uwaterloo" ? [5, 6] : null) };
     throw new Error(`The map must not load anything else: ${id}`);
   } });
-  const { venues, center } = exports.useEventMap([listing, second, sameBuilding, online, unlocated], "uwaterloo");
+  const { venues, center, missing } = exports.useEventMap([listing, second, sameBuilding, online, unlocated], "uwaterloo");
+  // Online, and at a place no one has found yet: neither is on the map.
+  expect(missing).toBe(2);
   expect(center).toEqual([5, 6]);
   expect(venues).toEqual([
     { coordinates: [1, 2], events: [listing, sameBuilding] },

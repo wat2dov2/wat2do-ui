@@ -184,6 +184,8 @@
       "more": "+{{count}} autres",
       "mapFailed": "Impossible de charger la carte",
       "backToCampus": "Retour au campus",
+      "seeAllOnMap": "Tout voir sur la carte ({{count}})",
+      "notOnMap": "Hors de la carte : {{events}} (en ligne ou sans lieu précis pour l’instant)",
       "clusterAt": "{{count}} événement à {{location}}",
       "clusterAt_one": "{{count}} événement à {{location}}",
       "clusterAt_many": "{{count}} événements à {{location}}",

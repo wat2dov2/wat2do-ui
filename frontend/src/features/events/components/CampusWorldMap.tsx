@@ -1,7 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CampusPlaceCard, useGoingEventIds } from "@/features/events/components/EventMapSelection";
-import { EventViewSkeleton, EventViewSurface } from "@/features/events/components/EventViewSurface";
+import { CampusPlaceCard, SeeAllOnMapButton, useGoingEventIds } from "@/features/events/components/EventMapSelection";
+import { EventMapSurface, EventViewSkeleton } from "@/features/events/components/EventViewSurface";
 import { useCampusWorld } from "@/features/events/hooks/useCampusWorld";
 import type { CampusPlace } from "@/features/events/lib/campusWorld";
 import { CampusWorldScene } from "@/features/events/lib/campusWorldScene";
@@ -28,20 +28,22 @@ function supportsWebGL2(): boolean {
 /**
  * The events map as the school's hand-built 3D campus: the same filtered
  * events, pins and event list as the flat map, with each pin standing on its
- * building. Without WebGL2, or when the world cannot load or draw, it shows
- * `fallback` (the flat map) instead.
+ * building. It ends at the campus, so events with a place it does not have get
+ * a button to the flat map of all of them (`onSeeAll`). Without WebGL2, or when
+ * the world cannot load or draw, it shows `fallback` (the flat map) instead.
  */
-export function CampusWorldMap({ events, school, onEventClick, fallback }: {
+export function CampusWorldMap({ fallback, ...props }: {
   events: Event[];
   school: string;
   onEventClick: (event: Event) => void;
+  onSeeAll: () => void;
   fallback: ReactNode;
 }) {
   const [webgl] = useState(supportsWebGL2);
-  return webgl ? <CampusWorld events={events} school={school} onEventClick={onEventClick} fallback={fallback} /> : fallback;
+  return webgl ? <CampusWorld {...props} fallback={fallback} /> : fallback;
 }
 
-function CampusWorld({ events, school, onEventClick, fallback }: Parameters<typeof CampusWorldMap>[0]) {
+function CampusWorld({ events, school, onEventClick, onSeeAll, fallback }: Parameters<typeof CampusWorldMap>[0]) {
   const { t } = useTranslation();
   const mobile = useMobileClickActivation();
   const { isDarkMode } = useDarkMode();
@@ -53,7 +55,8 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   // A filter shows on its chip at once; the map follows in the background, rendered by React in slices,
   // so changing a filter never holds up a frame.
   const shownEvents = useDeferredValue(events);
-  const { world, places, byPlace, failed } = useCampusWorld(school, shownEvents);
+  const { world, places, pinned, failed } = useCampusWorld(school, shownEvents);
+  const byPlace = pinned?.byPlace;
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -128,23 +131,26 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
   });
 
   if (failed || sceneFailed) return fallback;
-  if (!world || !places || !byPlace) return <EventViewSkeleton variant="world" />;
+  if (!world || !places || !pinned) return <EventViewSkeleton variant="world" />;
 
   return (
-    <EventViewSurface variant="world" aria-label={t("events.views.map")}>
+    <EventMapSurface variant="world" missing={pinned.missing}>
       <div ref={surfaceRef} className="campus-world">
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
           {/* Only buildings holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar. */}
-          {[...byPlace].map(([placeId, placed]) => {
+          {[...pinned.byPlace].map(([placeId, placed]) => {
             const place = places.get(placeId);
             return place ? <CampusPin key={placeId} place={place} count={placed.length} onPick={selectPlace} /> : null;
           })}
         </div>
       </div>
       {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} code={selectedPlace.short} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={closeCard} onEventClick={onEventClick} onCover={setCover} /> : null}
+      {pinned.elsewhere > 0 ? <div className="event-map-actions">
+        <SeeAllOnMapButton count={shownEvents.filter(event => event.map_coordinates).length} onClick={onSeeAll} />
+      </div> : null}
       <a className="campus-world-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t("events.views.mapCredit")}</a>
-    </EventViewSurface>
+    </EventMapSurface>
   );
 }
 

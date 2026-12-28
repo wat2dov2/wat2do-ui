@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { memo, useDeferredValue, useEffect, type ComponentProps } from "react";
+import { memo, useDeferredValue, useEffect, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { EventList } from "@/features/events/components/EventList";
 import { EventViewSkeleton } from "@/features/events/components/EventViewSurface";
@@ -37,9 +37,6 @@ type EventsBrowseViewsProps = ComponentProps<typeof EventList> & {
   onEventClick: NonNullable<ComponentProps<typeof EventList>["onEventClick"]>;
 };
 
-/** The events page's map view: most of the screen, so the page still scrolls to what sits above it. */
-export const EVENT_MAP_VIEW_CLASS = "h-[75dvh] min-h-96";
-
 export function EventsBrowseViews({ view, school, ...listProps }: EventsBrowseViewsProps) {
   useEffect(() => {
     if (view !== "map") return;
@@ -63,10 +60,17 @@ function ExplorationView({ view, school, ...listProps }: Omit<EventsBrowseViewsP
     return <EventViewSkeleton variant={view === "map" && hasCampusWorld(school) ? "world" : view}>{listProps.loadFailureNotice}</EventViewSkeleton>;
   }
   if (view === "map") {
-    const map = <EventsMap key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
-    return hasCampusWorld(school) ? <CampusWorldMap key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} fallback={map} /> : map;
+    const map = { school, events: listProps.events, onEventClick: listProps.onEventClick };
+    return hasCampusWorld(school) ? <CampusAndBeyondMap key={school} {...map} /> : <EventsMap key={school} {...map} />;
   }
   return <EventsCalendar key={school} school={school} events={listProps.events} onEventClick={listProps.onEventClick} />;
+}
+
+/** A school's 3D campus, and the flat map the reader opens from it to see the events beyond the campus too. */
+function CampusAndBeyondMap(props: Omit<ComponentProps<typeof EventsMap>, "onBackToCampus">) {
+  const [beyond, setBeyond] = useState(false);
+  if (beyond) return <EventsMap {...props} onBackToCampus={() => setBeyond(false)} />;
+  return <CampusWorldMap {...props} onSeeAll={() => setBeyond(true)} fallback={<EventsMap {...props} />} />;
 }
 
 /**

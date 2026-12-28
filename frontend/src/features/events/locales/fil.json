@@ -178,6 +178,8 @@
       "more": "{{count}} pa",
       "mapFailed": "Hindi ma-load ang mapa ng mga event",
       "backToCampus": "Bumalik sa campus",
+      "seeAllOnMap": "Tingnan lahat sa mapa ({{count}})",
+      "notOnMap": "Wala sa mapa: {{events}} (online o wala pang eksaktong lugar)",
       "clusterAt": "{{count}} kaganapan sa {{location}}",
       "clusterAt_one": "{{count}} kaganapan sa {{location}}",
       "clusterAt_other": "{{count}} kaganapan sa {{location}}",

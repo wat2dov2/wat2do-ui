@@ -84,7 +84,7 @@ function startTime(index: number) {
   return new Date(base.getTime() + index * 60_000).toISOString();
 }
 
-function makeEvent(index: number) {
+export function makeEvent(index: number) {
   const id = index + 1;
   const startsAt = startTime(index < 40 ? index : index * 90);
   const club = CLUB_NAMES[index % CLUB_NAMES.length]!;
@@ -203,6 +203,8 @@ export const OTHER_CLUBS_EXECUTIVE: Visitor = { email: "member@uwaterloo.ca", ro
 export const ADMIN: Visitor = { email: "admin@wat2do.io", role: "admin", club: null };
 
 interface MockOptions {
+  /** Another campus than Waterloo, with its own events. */
+  campus?: { slug: string; name: string; timezone: string; events: typeof EVENTS };
   /** Signed in as this visitor; signed out without one. */
   visitor?: Visitor;
   /** The school's directory. */
@@ -220,8 +222,10 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { visitor, clubs = CLUBS, firstEvent, nonClubHosts, varsityGames = [] }: MockOptions = {},
+  { campus, visitor, clubs = CLUBS, firstEvent, nonClubHosts, varsityGames = [] }: MockOptions = {},
 ) {
+  const { events: campusEvents, ...campusSchool } = campus ?? { events: EVENTS };
+  const school = { ...SCHOOL, ...campusSchool };
   const posters = await images();
   await page.route(`${MEDIA}/**`, async (route) => {
     const name = new URL(route.request().url()).pathname;
@@ -243,8 +247,8 @@ export async function installMocks(
         interest_to_categories: {}, report_statuses: ["pending", "resolved", "dismissed"],
       });
     }
-    if (path === "/schools") return json([{ ...SCHOOL, non_club_hosts: nonClubHosts }]);
-    if (path === "/schools/uwaterloo") return json(SCHOOL);
+    if (path === "/schools") return json([{ ...school, non_club_hosts: nonClubHosts }]);
+    if (path === `/schools/${school.slug}`) return json(school);
     if (path === "/site-banner") return json(null);
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {
@@ -270,7 +274,7 @@ export async function installMocks(
     if (path === "/notifications") return json({ unread_count: 0, notifications: [] });
     if (path === "/events/stats") {
       await gates.late.opened;
-      return json(Object.fromEntries(EVENTS.map(event => [String(event.id), { click_count: 10 + event.id, going_count: event.id % 3 }])));
+      return json(Object.fromEntries(campusEvents.map(event => [String(event.id), { click_count: 10 + event.id, going_count: event.id % 3 }])));
     }
     if (path === "/positions/stats") {
       await gates.late.opened;
@@ -283,14 +287,14 @@ export async function installMocks(
     if (path === "/events") {
       const clubId = url.searchParams.get("club_ids");
       const items = clubId
-        ? EVENTS.slice(0, 30).map(event => ({ ...event, club_id: Number(clubId) }))
-        : EVENTS.map(event => varsityGames.includes(event.id) ? { ...event, sports_game: true } : event);
-      const latest = EVENTS[0]!;
+        ? campusEvents.slice(0, 30).map(event => ({ ...event, club_id: Number(clubId) }))
+        : campusEvents.map(event => varsityGames.includes(event.id) ? { ...event, sports_game: true } : event);
+      const latest = campusEvents[0]!;
       return json(paginated(items, { latest_added_event: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club, club_logo_url: latest.club_logo_url } }));
     }
     const eventMatch = /^\/events\/(\d+)$/.exec(path);
     if (eventMatch) {
-      const event = EVENTS.find(item => item.id === Number(eventMatch[1]));
+      const event = campusEvents.find(item => item.id === Number(eventMatch[1]));
       if (!event) return json({ detail: "Not found" }, 404);
       return json(event.id === 1 ? { ...event, ...firstEvent } : event);
     }
