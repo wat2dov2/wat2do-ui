@@ -11,8 +11,8 @@ const SOURCE = new URL("../src/", import.meta.url);
 const COOKIE = (theme: string) => `wat2do_cookie_choice=accepted; ${STORAGE_KEYS.THEME}=${theme}`;
 const blocked = () => { throw new Error("The browser blocks storage"); };
 
-/** Runs the head script on the server's page, in a browser on a light device that kept `cookie` and `stored`. */
-function openPage({ cookie = "", stored = () => null }: { cookie?: string | (() => string); stored?: () => string | null }) {
+/** Runs the head script on the server's page, in a browser on a light device that kept `cookie`, `stored` and, from an old visit, `storedByVisit`. */
+function openPage({ cookie = "", stored = () => null, storedByVisit = null }: { cookie?: string | (() => string); stored?: () => string | null; storedByVisit?: string | null }) {
   const classes = new Set(["dark", "no-transitions"]);
   const head: { name?: string; content?: string }[] = [];
   const frames: (() => void)[] = [];
@@ -22,7 +22,7 @@ function openPage({ cookie = "", stored = () => null }: { cookie?: string | (() 
     createElement: () => ({}),
     head: { appendChild: (element: object) => head.push(element) },
   };
-  const localStorage = { getItem: (key: string) => (key === STORAGE_KEYS.THEME ? stored() : null) };
+  const localStorage = { getItem: (key: string) => (key === STORAGE_KEYS.THEME_CHOICE ? stored() : key === STORAGE_KEYS.THEME ? storedByVisit : null) };
   const window = { matchMedia: (query: string) => ({ matches: query.includes("light") }) };
   new Function("document", "localStorage", "window", "requestAnimationFrame", themeInitScript)(
     document, localStorage, window, (frame: () => void) => frames.push(frame),
@@ -38,6 +38,11 @@ function openPage({ cookie = "", stored = () => null }: { cookie?: string | (() 
 
 test("a visitor who never chose a theme gets dark, on a light device too", () => {
   expect(openPage({})).toBe("dark");
+});
+
+test("the device's light setting an old visit stored is not a choice", () => {
+  expect(openPage({ storedByVisit: JSON.stringify("light") })).toBe("dark");
+  expect(openPage({ storedByVisit: JSON.stringify("dark"), cookie: COOKIE("light") })).toBe("light");
 });
 
 test("a saved choice wins, from the cookie or from this site's storage", () => {

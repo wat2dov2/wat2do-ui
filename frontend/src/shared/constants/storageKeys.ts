@@ -26,6 +26,8 @@ export const STORAGE_KEYS = {
 
   // Appearance / device preferences
   THEME: "theme",
+  // Apart from the cookie's name: until August 30, 2026 every visit stored the device's own setting under "theme".
+  THEME_CHOICE: "theme_choice",
   LANGUAGE: "i18n-language",
 
   // "1" once this browser dismissed the sign-up popup (a site-wide cookie).

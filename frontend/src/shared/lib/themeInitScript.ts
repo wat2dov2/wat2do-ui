@@ -23,7 +23,7 @@ export const themeInitScript = `
       ? decodeURIComponent(themeCookie.slice('${STORAGE_KEYS.THEME}='.length))
       : null;
     if (!savedTheme) {
-      savedTheme = localStorage.getItem('${STORAGE_KEYS.THEME}');
+      savedTheme = localStorage.getItem('${STORAGE_KEYS.THEME_CHOICE}');
       try { savedTheme = JSON.parse(savedTheme); } catch (error) {}
     }
   } catch (error) {}
