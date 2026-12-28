@@ -74,21 +74,17 @@ test("a place counts only what the host choice lists, so its number is what pick
     { ...event(3, "Houston Hall"), club_id: 5 },
     { ...event(4, "Houston Hall"), club_id: 6 },
   ];
-  const offered = (hostScope: EventHostScope, sportsGame = false) => {
-    const choice = { ...filterStateToStoreValues(EMPTY_FILTER_STATE), hostScope, sportsGame, nonClubs, startFrom: "", goingEventIds: [], campusSeasonOptions: [] };
+  const offered = (hostScope: EventHostScope) => {
+    const choice = { ...filterStateToStoreValues(EMPTY_FILTER_STATE), hostScope, nonClubs, startFrom: "", goingEventIds: [], campusSeasonOptions: [] };
     const options = buildLocationOptions(hosted.filter(item => isInHostChoice(item, choice)), NOW, [], "testu");
-    if (!sportsGame) {
-      for (const option of options) {
-        expect(filterEvents(hosted, { ...choice, selectedLocations: [option.value] }, () => "America/Toronto")).toHaveLength(option.count);
-      }
+    for (const option of options) {
+      expect(filterEvents(hosted, { ...choice, selectedLocations: [option.value] }, () => "America/Toronto")).toHaveLength(option.count);
     }
     return options.map(option => [option.label, option.count]);
   };
   expect(offered("clubs")).toEqual([["Houston Hall", 1]]);
   expect(offered("all")).toEqual([["Houston Hall", 2], ["Palestra", 2]]);
   expect(offered("institutional")).toEqual([["Palestra", 2], ["Houston Hall", 1]]);
-  // Asking for varsity games finds them in every host choice.
-  expect(offered("clubs", true)).toContainEqual(["Palestra", 2]);
 });
 
 test("the search matches names and compact spellings", () => {

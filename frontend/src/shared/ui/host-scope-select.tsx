@@ -14,7 +14,9 @@ interface HostScopeSelectProps {
 /**
  * The host chip of the events and clubs pages' filter rows: whose events, or
  * which organizations, the page lists, the clubs' alone until the reader picks
- * another. Both pages show the one choice (`hostScope` in the search store).
+ * another. Both pages share the one choice (`hostScope` in the search store),
+ * which the events page's varsity games chip can widen while it is on
+ * (`resolveHostScope`).
  */
 export function HostScopeSelect({ value, onChange }: HostScopeSelectProps) {
   const { t } = useTranslation();

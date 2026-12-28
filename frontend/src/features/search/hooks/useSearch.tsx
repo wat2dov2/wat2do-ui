@@ -10,6 +10,7 @@ import type { Event } from "@/shared/types";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
+import { resolveHostScope } from "@/features/clubs/lib/nonClubHosts";
 import {
   resolveCampusSeasonFilters,
   resolveVarsityGamesFilter,
@@ -50,6 +51,7 @@ export function useSearch({
     () => resolveVarsityGamesFilter(availability, currentTimeMs, filterState.sportsGame),
     [availability, currentTimeMs, filterState.sportsGame],
   );
+  const hostScope = resolveHostScope(filterState.hostScope, varsityGames.selected);
   const schoolRecord = schoolBySlug.get(school);
   const language = i18n.resolvedLanguage ?? i18n.language;
   const campusSeasons = useMemo(
@@ -79,7 +81,7 @@ export function useSearch({
       featured: filterState.featured,
       sportsGame: varsityGames.selected,
       recurring: filterState.recurring,
-      hostScope: filterState.hostScope,
+      hostScope,
       nonClubs,
       campusSeasonIds: campusSeasons.selectedIds,
       campusSeasonOptions: campusSeasons.options,
@@ -113,7 +115,7 @@ export function useSearch({
     filterState.featured,
     varsityGames.selected,
     filterState.recurring,
-    filterState.hostScope,
+    hostScope,
     nonClubs,
     campusSeasons.selectedIds,
     campusSeasons.options,
@@ -146,15 +148,10 @@ export function useSearch({
   // The places of the school's events still on that the host choice lists, for the location filter.
   const locationOptions = useMemo(
     () => {
-      const hostChoice = {
-        sportsGame: varsityGames.selected,
-        emailedEventIds: filterState.emailedEventIds,
-        hostScope: filterState.hostScope,
-        nonClubs,
-      };
+      const hostChoice = { emailedEventIds: filterState.emailedEventIds, hostScope, nonClubs };
       return buildLocationOptions(events.filter(event => isInHostChoice(event, hostChoice)), currentTimeMs, filterState.selectedLocations, school);
     },
-    [events, varsityGames.selected, filterState.emailedEventIds, filterState.hostScope, nonClubs, currentTimeMs, filterState.selectedLocations, school],
+    [events, filterState.emailedEventIds, hostScope, nonClubs, currentTimeMs, filterState.selectedLocations, school],
   );
 
   const categoryOptions = useMemo(
@@ -183,6 +180,8 @@ export function useSearch({
     ...filterState,
     sportsGame: varsityGames.selected,
     sportsGameAvailable: varsityGames.available,
+    /** The host choice the page applies and shows, which the varsity games chip can widen (`resolveHostScope`). */
+    hostScope,
     /** The school's hosts that are not clubs while the reader tries campus events out, else null (`useNonClubHosts`). */
     nonClubs,
     campusSeasonIds: campusSeasons.selectedIds,

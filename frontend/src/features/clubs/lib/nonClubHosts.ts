@@ -87,6 +87,21 @@ export function isInHostScope(
   return isKindInScope(eventNonClubKind(event, nonClubs), scope);
 }
 
+/**
+ * The host choice the events page applies and shows for the reader's own,
+ * `chosen`. The varsity games chip (`varsityGames`) asks for the institution's
+ * games, which Clubs only leaves out, so while it is on a reader on Clubs only
+ * is on Clubs and university (Tony, 2026-12-27). It is never stored: their own
+ * choice is back once the chip goes off.
+ */
+export function resolveHostScope(
+  chosen: EventHostScope,
+  varsityGames: boolean,
+  gamesWithClubs: boolean = controlBox.eventDiscovery.varsityGamesWithClubs,
+): EventHostScope {
+  return varsityGames && chosen === "clubs" && !gamesWithClubs ? "all" : chosen;
+}
+
 /** The events a reader who chose nothing is shown (Clubs only): what a page's numbers and previews count. */
 export function defaultHostEvents<T extends EventHosts & Partial<Pick<Event, "sports_game">>>(events: readonly T[], nonClubs: NonClubHosts | null): T[] {
   return events.filter(event => isInHostScope(event, "clubs", nonClubs));
