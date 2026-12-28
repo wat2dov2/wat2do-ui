@@ -3924,10 +3924,9 @@ test.describe("Events Page", () => {
     ).toBe("none");
   });
 
-  test("keeps minimum going changes local and bounds rendering after scrolling a large feed", async ({ page, next }) => {
-    const batchSize = eventDiscovery.initial_render_count;
+  test("keeps minimum going changes local on a large feed that mounts whole without scrolling", async ({ page, next }) => {
     const startsAt = new Date(Date.now() + 86_400_000).toISOString();
-    const items = Array.from({ length: batchSize * 4 }, (_, index) => ({
+    const items = Array.from({ length: eventDiscovery.initial_render_count * 4 }, (_, index) => ({
       id: index + 1, title: `Going filter event ${index + 1}`, school: "uwaterloo",
       club: "UW Tech Club", location: "SLC", category: "Career", price: 0,
       food: [], registration: false, source_image_url: null,
@@ -3949,25 +3948,20 @@ test.describe("Events Page", () => {
     await page.goto(BASE);
     const cards = page.locator("article[data-event-id]");
     await expect(cards.first()).toContainText("1 going");
-    while (await cards.count() < items.length) {
-      const previousCount = await cards.count();
-      await page.getByTestId("event-list-sentinel").scrollIntoViewIfNeeded();
-      await expect.poll(() => cards.count()).toBeGreaterThan(previousCount);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(cards).toHaveCount(items.length);
     const loadedFeedRequests = feedRequests;
     const loadedStatsRequests = statsRequests;
     await page.getByRole("button", { name: ">0 going", exact: true }).click();
     const minimumGoing = page.getByRole("textbox", { name: "Minimum going" });
     await minimumGoing.fill("1");
     await expect(page.getByRole("list", { name: `${items.length / 2} events found`, exact: true })).toBeVisible();
-    await expect(cards).toHaveCount(batchSize);
+    await expect(cards).toHaveCount(items.length / 2);
     expect(await cards.evaluateAll(elements => elements.every(element =>
       Number(element.getAttribute("data-event-id")) % 2 === 1
     ))).toBe(true);
     await minimumGoing.fill("0");
     await expect(page.getByRole("list", { name: `${items.length} events found`, exact: true })).toBeVisible();
-    await expect(cards).toHaveCount(batchSize);
+    await expect(cards).toHaveCount(items.length);
     expect(feedRequests).toBe(loadedFeedRequests);
     expect(statsRequests).toBe(loadedStatsRequests);
   });
