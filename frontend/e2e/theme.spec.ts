@@ -47,6 +47,8 @@ test.use({ viewport: VIEWPORTS.desktop });
 
 test("a light device that never chose is dark from the first frame, and the switch still decides", async ({ page, next }) => {
   await page.emulateMedia({ colorScheme: "light" });
+  // What a visit before August 30, 2026 stored by itself.
+  await page.addInitScript((key) => localStorage.setItem(key, JSON.stringify("light")), STORAGE_KEYS.THEME);
   await watchFrames(page);
   await installMocks(page, next, openGates(), () => false);
 

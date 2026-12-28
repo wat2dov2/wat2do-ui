@@ -5863,7 +5863,7 @@ test.describe("Navigation", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(
       ({ themeKey }) => localStorage.setItem(themeKey, JSON.stringify("dark")),
-      { themeKey: STORAGE_KEYS.THEME },
+      { themeKey: STORAGE_KEYS.THEME_CHOICE },
     );
     await page.goto(BASE, { waitUntil: "domcontentloaded" });
 
@@ -5969,7 +5969,7 @@ test.describe("Navigation", () => {
       .poll(() =>
         page.evaluate(
           (key) => JSON.parse(localStorage.getItem(key) ?? "null"),
-          STORAGE_KEYS.THEME,
+          STORAGE_KEYS.THEME_CHOICE,
         ),
       )
       .toBe("light");
@@ -5984,7 +5984,7 @@ test.describe("Navigation", () => {
       )
       .toBe("light");
 
-    await page.evaluate((key) => localStorage.removeItem(key), STORAGE_KEYS.THEME);
+    await page.evaluate((key) => localStorage.removeItem(key), STORAGE_KEYS.THEME_CHOICE);
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForLoadState("networkidle");
     await expect(page.locator("html")).not.toHaveClass(/dark/);
@@ -5996,7 +5996,7 @@ test.describe("Navigation", () => {
       .poll(() =>
         page.evaluate(
           (key) => JSON.parse(localStorage.getItem(key) ?? "null"),
-          STORAGE_KEYS.THEME,
+          STORAGE_KEYS.THEME_CHOICE,
         ),
       )
       .toBe("dark");

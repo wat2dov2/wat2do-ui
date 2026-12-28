@@ -11,7 +11,7 @@ type ThemePreference = "dark" | "light";
 const THEME_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
 export function saveTheme(theme: ThemePreference): void {
-  StorageService.setItem(STORAGE_KEYS.THEME, theme);
+  StorageService.setItem(STORAGE_KEYS.THEME_CHOICE, theme);
   writeSiteCookie(STORAGE_KEYS.THEME, theme, THEME_COOKIE_MAX_AGE_SECONDS);
 }
 
