@@ -4,7 +4,7 @@ import { ClubFollowButtonPlaceholder } from "@/features/clubs/components/ClubFol
 
 /**
  * The club card before the directory loads, box for box: logo and follow
- * button, a two-line name with its handle, then the category and counts line.
+ * button, a two-line name with its handle, then the category line and the counts line.
  */
 export function ClubCardSkeleton() {
   return (
@@ -26,7 +26,8 @@ export function ClubCardSkeleton() {
         <div className={CLUB_CARD_CLASSES.handle}><SkeletonLine className="w-1/2" /></div>
       </div>
       <div className={CLUB_CARD_CLASSES.meta} data-skeleton-key="card-meta">
-        <span className="w-full"><SkeletonLine className="w-2/3" /></span>
+        <div><SkeletonLine className="w-1/2" /></div>
+        <div><SkeletonLine className="w-2/3" /></div>
       </div>
     </article>
   );
