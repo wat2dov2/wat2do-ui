@@ -43,9 +43,13 @@ when the existing token set cannot express the design.
 
 ## Color System
 
+Dark is the look of everyone who has not chosen a theme, whatever their device prefers.
+The server draws every page dark, and `frontend/src/shared/lib/themeInitScript.ts` takes it off before the first paint only for a visitor who saved light with the theme switch.
+Never read the device's light or dark setting (`prefers-color-scheme`) on the site.
+
 ### Core Light Theme
 
-Use these as the primary app canvas and UI structure:
+The app canvas and UI structure once a visitor chooses light:
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -62,6 +66,8 @@ The blue is vivid and product-like. Use it for actions and selected state, not
 as a full-page wash.
 
 ### Core Dark Theme
+
+The app canvas and UI structure by default:
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -377,7 +383,7 @@ Its tokens live once, in `frontend/src/styles/motion.css`:
 Rules:
 
 - Interface motion runs at 300ms or less, most of it 150 to 200ms; exits run about 20% shorter than entrances.
-- Nothing that moves runs at a linear speed; only endless loops (a spinner, a shine) may.
+- Nothing that moves runs at a linear speed; only endless loops (a spinner, a shine) and a countdown's bar (`drainWaitBar`), which lasts as long as the wait it shows, may.
 - Every animation stops under `prefers-reduced-motion: reduce`, either in `motion.css` or with `motion-reduce:`.
 - Something appearing grows from 0.97 of its size as it fades in (`--motion-enter-scale`), never from 0.
 - Things move by transform (`translate`, `scale`), never by `top`, `left`, `width` or `height`, so the browser moves what it has already drawn.

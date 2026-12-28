@@ -29,9 +29,8 @@
     "otpLabel": "驗證碼",
     "otpDescription": "我們已經將一個6位數的登入碼發送到 {{email}}。請在下方輸入以登入。",
     "codeWait": {
-      "expect": "通常要一兩分鐘",
+      "expect": "應該唔使 15 秒",
       "nextIn": "{{time}} 後可以攞新驗證碼",
-      "spam": "未收到？睇下你個垃圾郵件夾。",
       "sending": "傳送緊",
       "sent": "已傳送新驗證碼"
     },

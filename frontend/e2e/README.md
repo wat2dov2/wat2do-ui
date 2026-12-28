@@ -16,6 +16,10 @@ Use Node 22, matching CI.
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 
+- `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
+  `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
+  CI runs both in the same job, since only a browser can show either.
+
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.
 Agents must follow the browser/server restrictions in `AGENTS.md`.

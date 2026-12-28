@@ -29,9 +29,8 @@
     "otpLabel": "Code de vérification",
     "otpDescription": "Nous avons envoyé un code de connexion à 6 chiffres à {{email}}. Saisissez-le ci-dessous pour vous connecter.",
     "codeWait": {
-      "expect": "Cela prend généralement une minute ou deux",
+      "expect": "Cela devrait prendre moins de 15 secondes",
       "nextIn": "Nouveau code dans {{time}}",
-      "spam": "Rien reçu ? Regardez dans vos indésirables.",
       "sending": "Envoi en cours",
       "sent": "Nouveau code envoyé"
     },

@@ -49,8 +49,8 @@ const dialogVariantClasses = {
   // scroll area can run to the surface's edges. Phones get the drawer's 16px.
   surface: "bg-surface-elevated border border-border gap-4 rounded-xl p-(--dialog-padding) shadow-lg [--dialog-padding:--spacing(4)] sm:[--dialog-padding:--spacing(6)]",
   // The content is a card of its own (the sign-in card), which draws the surface;
-  // a card taller than a short phone screen scrolls inside the dialog.
-  card: "max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
+  // a card taller than a short screen scrolls inside the dialog, without a bar beside it.
+  card: "no-visible-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
   // Two halves edge to edge, each with an inset of its own: a picture on a stage, and what to do with it.
   split: "h-[min(40rem,calc(100dvh-2rem))] max-w-[55rem] grid-cols-2 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[26px] bg-surface",
 } as const

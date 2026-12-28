@@ -29,9 +29,8 @@
     "otpLabel": "Código de verificación",
     "otpDescription": "Hemos enviado un código de inicio de sesión de 6 dígitos a {{email}}. Introdúcelo abajo para iniciar sesión.",
     "codeWait": {
-      "expect": "Suele tardar uno o dos minutos",
+      "expect": "Debería tardar menos de 15 segundos",
       "nextIn": "Nuevo código en {{time}}",
-      "spam": "¿No está? Mira en tu carpeta de spam.",
       "sending": "Enviando",
       "sent": "Nuevo código enviado"
     },

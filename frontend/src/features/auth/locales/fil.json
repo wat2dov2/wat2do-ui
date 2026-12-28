@@ -29,9 +29,8 @@
     "otpLabel": "Kodigo sa Pagpapatunay",
     "otpDescription": "Nagpadala kami ng 6-digit na kodigo sa pag-login sa {{email}}. Ipasok ito sa ibaba para makapag-sign in.",
     "codeWait": {
-      "expect": "Karaniwang tumatagal ito nang isa o dalawang minuto",
+      "expect": "Dapat ay tumagal lang ito nang wala pang 15 segundo",
       "nextIn": "Bagong code pagkalipas ng {{time}}",
-      "spam": "Wala pa? Tingnan ang spam folder mo.",
       "sending": "Ipinapadala",
       "sent": "Naipadala ang bagong code"
     },
