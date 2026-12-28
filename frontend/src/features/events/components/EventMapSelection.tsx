@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { BadgeCheck, Expand, X } from "lucide-react";
+import { BadgeCheck, X } from "lucide-react";
 import { useGoingEvents } from "@/features/events/hooks/useGoingEvents";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
@@ -47,12 +47,6 @@ export function EventMapMarker({ events, goingIds, label, onSelect }: { events: 
     </span>
     {events.length > 1 ? <span className="event-map-marker-count">{events.length}</span> : null}
   </Button>;
-}
-
-/** Shows every event that has a place, `count` of them, however far from the campus. */
-export function SeeAllOnMapButton({ count, onClick }: { count: number; onClick: () => void }) {
-  const { t } = useTranslation();
-  return <Button variant="outline" onClick={onClick}><Expand />{t("events.views.seeAllOnMap", { count })}</Button>;
 }
 
 function EventMapSelectionList({ events, school, goingIds, onEventClick }: { events: Event[]; school: string; goingIds: ReadonlySet<number>; onEventClick: (event: Event) => void }) {
@@ -123,16 +117,16 @@ export function EventMapSelectionPanel({ heading, events, school, goingIds, mobi
 const SHEET_DRAG_PX = 24;
 
 /**
- * The picked building's events on the 3D map: a card floating inside the map
- * (its name, code and how many events, then the event list), or on phones a
+ * The picked place's events on the 3D map: a card floating inside the map
+ * (its name, a building's code or a venue's address, and how many events, then the event list), or on phones a
  * sheet inside the map that peeks with its header and first event and opens
  * by tap or drag. It reports the space it covers so the map keeps the building clear of it,
  * and the page's back-to-top button, which floats over the same corner, steps aside while it shows.
  * Memoised, so a filter change that leaves its events as they are does not redraw it.
  */
-export const CampusPlaceCard = memo(function CampusPlaceCard({ title, code, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
+export const CampusPlaceCard = memo(function CampusPlaceCard({ title, note, events, school, goingIds, mobile, onClose, onEventClick, onCover }: {
   title: string;
-  code: string;
+  note: string;
   events: Event[];
   school: string;
   goingIds: ReadonlySet<number>;
@@ -186,7 +180,7 @@ export const CampusPlaceCard = memo(function CampusPlaceCard({ title, code, even
     <header className="campus-place-card-header">
       <div>
         <strong>{title}</strong>
-        <span>{`${code} · ${t("events.views.placeEvents", { count: events.length })}`}</span>
+        <span>{[note, t("events.views.placeEvents", { count: events.length })].filter(Boolean).join(" · ")}</span>
       </div>
       <Button variant="ghost" size="icon-sm" aria-label={t("common.close")} onClick={onClose}><X /></Button>
     </header>

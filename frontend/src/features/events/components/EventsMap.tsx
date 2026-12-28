@@ -1,12 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import type { LngLatBounds } from "maplibre-gl";
 import Map, { Source, Layer, Marker, NavigationControl, type MapRef } from "react-map-gl/maplibre";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslation } from "react-i18next";
 import { useEventMap } from "@/features/events/hooks/useEventMap";
 import { EventMapSurface } from "@/features/events/components/EventViewSurface";
 import { useEventMapMarkers } from "@/features/events/hooks/useEventMapMarkers";
-import { EventMapMarker, EventMapSelectionPanel, SeeAllOnMapButton, useGoingEventIds } from "@/features/events/components/EventMapSelection";
+import { EventMapMarker, EventMapSelectionPanel, useGoingEventIds } from "@/features/events/components/EventMapSelection";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { GraduationCap } from "lucide-react";
 import { useDarkMode } from "@/shared/hooks/useDarkMode";
@@ -26,16 +25,14 @@ function collapseCredits(container: HTMLElement) {
 }
 
 /**
- * The events at their places anywhere in the world, on a flat map. It opens on
- * the campus, with a button that fits every pin when some lie outside that
- * view. Opened from the 3D campus (`onBackToCampus` returns there), it is there
- * for the places the campus does not have, so it opens on every pin.
+ * The events at their places anywhere in the world, on a flat map that opens
+ * on the campus: the map of a school with no 3D campus, and of a browser that
+ * cannot draw one.
  */
-export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
+export function EventsMap({ events, school, onEventClick }: {
   events: Event[];
   school: string;
   onEventClick: (event: Event) => void;
-  onBackToCampus?: () => void;
 }) {
   const { t } = useTranslation();
   const mobile = useMobileClickActivation();
@@ -46,7 +43,6 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
   const mapLoaded = useRef(false);
   const { markers, refreshMarkers } = useEventMapMarkers(mapRef, venues);
   const [mapFailed, setMapFailed] = useState(false);
-  const [openingView, setOpeningView] = useState<LngLatBounds | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const selectedEvents = venues.flatMap(venue => venue.events).filter(event => selectedIds.includes(event.id));
   const selectedLocation = selectedEvents[0]?.location?.trim() ?? "";
@@ -61,18 +57,6 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
     })),
   }), [venues]);
 
-  const everyPin = useMemo(() => {
-    const longitudes = venues.map(venue => venue.coordinates[0]);
-    const latitudes = venues.map(venue => venue.coordinates[1]);
-    const edge = settings.map_marker_viewport_padding_px;
-    return {
-      bounds: [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)] as [number, number, number, number],
-      // The filter bar and the map's buttons float over its top, and its bottom reaches below the fold, so the pins keep twice as far from both.
-      options: { padding: { top: 2 * edge, right: edge, bottom: 2 * edge, left: edge }, maxZoom: settings.map_initial_zoom },
-    };
-  }, [venues, settings]);
-  const pinsOutsideOpeningView = openingView !== null && venues.some(venue => !openingView.contains(venue.coordinates));
-
   const mapStyle = isDarkMode ? settings.map_dark_style : settings.map_style;
 
   if (!center || mapFailed) return <EmptyState title={t("events.views.mapFailed")} action={<Button variant="outline" onClick={() => setMapFailed(false)}>{t("common.tryAgain")}</Button>} />;
@@ -81,12 +65,10 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
     <EventMapSurface variant={hasCampusWorld(school) ? "world" : "map"} missing={missing}>
       <Map
         ref={mapRef}
-        initialViewState={onBackToCampus && venues.length > 0
-          ? { bounds: everyPin.bounds, fitBoundsOptions: everyPin.options }
-          : { longitude: center[0], latitude: center[1], zoom: settings.map_initial_zoom }}
+        initialViewState={{ longitude: center[0], latitude: center[1], zoom: settings.map_initial_zoom }}
         mapStyle={mapStyle}
         attributionControl={CREDITS}
-        onLoad={event => { mapLoaded.current = true; setOpeningView(event.target.getBounds()); collapseCredits(event.target.getContainer()); void refreshMarkers(); }}
+        onLoad={event => { mapLoaded.current = true; collapseCredits(event.target.getContainer()); void refreshMarkers(); }}
         onMoveEnd={() => { void refreshMarkers(); }}
         onResize={() => { void refreshMarkers(); }}
         // After a jump between zooms the last one's clusters linger beside the new pins; a map at rest holds only its own.
@@ -115,10 +97,9 @@ export function EventsMap({ events, school, onEventClick, onBackToCampus }: {
         </Marker>)}
       </Map>
       <div className="event-map-actions">
-        <Button variant="outline" onClick={onBackToCampus ?? (() => mapRef.current?.flyTo({ center, zoom: settings.map_initial_zoom }))}>
+        <Button variant="outline" onClick={() => mapRef.current?.flyTo({ center, zoom: settings.map_initial_zoom })}>
           <GraduationCap />{t("events.views.backToCampus")}
         </Button>
-        {pinsOutsideOpeningView ? <SeeAllOnMapButton count={events.length - missing} onClick={() => mapRef.current?.fitBounds(everyPin.bounds, everyPin.options)} /> : null}
       </div>
       <EventMapSelectionPanel heading={selectedHeading} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={() => setSelectedIds([])} onEventClick={onEventClick} />
     </EventMapSurface>

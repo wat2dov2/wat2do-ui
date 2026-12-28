@@ -106,21 +106,21 @@ class CampusSeasonsControl(_ControlModel):
 class CampusWorldControl(_ControlModel):
     """The 3D campus map (frontend/src/features/events/lib/campusWorldScene.ts)."""
 
-    # How near and far the camera may get from the ground it looks at.
-    min_distance_metres: float = Field(gt=0, allow_inf_nan=False)
-    max_distance_metres: float = Field(gt=0, le=20000, allow_inf_nan=False)
+    # How near the camera may get to the ground it looks at; out it goes to the whole Earth.
+    min_distance_metres: float = Field(gt=0, le=1000, allow_inf_nan=False)
     # Degrees from straight down; 90 would look along the ground.
     max_tilt_degrees: float = Field(gt=0, lt=90, allow_inf_nan=False)
-    # An event geocoded outside every building joins the nearest one this close.
+    # An event geocoded outside every building joins the nearest one this close, and one off campus the nearest venue.
     place_snap_metres: float = Field(ge=0, le=200, allow_inf_nan=False)
+    # Places nearer than this on screen share a pin.
+    pin_reach_px: int = Field(gt=0, le=512)
+    # Once a pixel covers this much ground, the campus is one pin instead of its buildings.
+    campus_pin_metres_per_pixel: float = Field(gt=0, le=100, allow_inf_nan=False)
+    # The map around the campus: vector tiles with OpenMapTiles layers, and the glyphs of its names.
+    tiles_url: str = Field(pattern=r"^https://")
+    glyphs_url: str = Field(pattern=r"^https://.*\{fontstack\}.*\{range\}")
     # Frames slower than this on average while moving lower the rendering quality.
     slow_frame_ms: float = Field(gt=0, le=1000, allow_inf_nan=False)
-
-    @model_validator(mode="after")
-    def _distance_range(self) -> "CampusWorldControl":
-        if self.min_distance_metres >= self.max_distance_metres:
-            raise ValueError("campus world min distance must be below its max distance")
-        return self
 
 
 class EventViewsControl(_ControlModel):

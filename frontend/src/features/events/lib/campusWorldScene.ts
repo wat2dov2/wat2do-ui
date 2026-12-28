@@ -23,31 +23,38 @@ import {
   Quaternion,
   Raycaster,
   Scene,
+  ShaderMaterial,
   ShadowMaterial,
   ShapeUtils,
   SphereGeometry,
   SRGBColorSpace,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderer,
   type Material,
   type Ray,
 } from "three";
-import { worldRing, type CampusPlace, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
-import { clampView, clearViewOffset, pointInRing, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
+import type { CampusSurroundings, CampusSurroundingsOptions, SurroundingsView } from "@/features/events/lib/campusSurroundings";
+import { worldRing, type CampusWorldAsset, type EventPlace, type MapPin } from "@/features/events/lib/campusWorld";
+import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, placeNames, pointInRing, webMapZoom, worldToLatLon, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
+import { KITS, LINE_METRES, ROAD_CASING_METRES, type Kit } from "@/features/events/lib/campusWorldKits";
 
 export interface CampusWorldSceneOptions {
   canvas: HTMLCanvasElement;
-  /** The element the scene fills; it gets the sky colours as `--campus-sky-top` and `--campus-sky-horizon`. */
+  /** The element the scene fills; it gets the kit's colours for the sky, names and lit dots as `--campus-sky-top`, `--campus-sky-horizon`, `--campus-label`, `--campus-label-halo`, `--campus-lit` and `--campus-lit-edge`. */
   surface: HTMLElement;
   /**
-   * Holds the pins, each marked `data-campus-anchor="<place id>"`; the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`.
+   * Holds the pins, each marked `data-campus-anchor="<pin id>"` (see `setPins`); the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`, and where its point is from its name: `--pin-x` and `--pin-y` from the corner, `--pin-lead` and `--pin-turn` the line from the point to the nearest of its edge.
    * It covers the part of the surface clear of what floats over its top (the page's filter bar): its top is where pins may reach and where the camera centres from.
    */
   overlay: HTMLElement;
   world: CampusWorldAsset;
-  places: Map<string, CampusPlace>;
-  limits: Omit<WorldViewLimits, "box">;
+  /** The campus's own places, by id. */
+  places: Map<string, EventPlace>;
+  limits: Pick<WorldViewLimits, "minDistance" | "maxTilt">;
+  /** What the map around the campus is drawn in and from; it loads once the campus shows. */
+  surroundings: Pick<CampusSurroundingsOptions, "container" | "language" | "tilesUrl" | "glyphsUrl">;
   /** Average frame time, while moving, above which the scene lowers its quality. */
   slowFrameMs: number;
   reducedMotion: boolean;
@@ -59,6 +66,10 @@ export interface CampusWorldSceneOptions {
   inset?: { right: number; bottom: number };
   /** A tap on a building with events (its place id), or on anything else (null). */
   onSelect: (placeId: string | null) => void;
+  /** How many metres of ground a pixel at the view's centre covers now, in steps of half a zoom level. */
+  onScale: (metresPerPixel: number) => void;
+  /** Whether any of the campus is on the map, each time that changes from true, where it starts. */
+  onCampusSeen: (seen: boolean) => void;
   /** The browser took the WebGL context away for good. */
   onContextLost: () => void;
 }
@@ -83,56 +94,6 @@ interface Gesture {
 
 const DEG = Math.PI / 180;
 
-/**
- * How the campus looks in each theme: a flat, unlit model whose walls take
- * one of two colours by which way they face the sun, with thin edge lines and
- * tinted shadows. Buildings holding events wear their own colours; the picked
- * one turns yellow. Light is golden hour, dark is night.
- */
-interface Kit {
-  sky: { top: string; horizon: string; fog: string };
-  ground: { land: string; park: string; wood: string; pitch: string; parking: string; water: string; roads: string[]; roadCasing: string };
-  building: { wallA: string; wallB: string; roof: string; edge: string };
-  event: { wallA: string; wallB: string; roof: string };
-  hovered: { wallA: string; wallB: string; roof: string };
-  selected: { wallA: string; wallB: string; roof: string };
-  /** How much of an event building's own colour shines regardless of light (0-1). */
-  glow: number;
-  tree: { light: string; shade: string; trunk: string };
-  shadow: { color: string; opacity: number } | null;
-  /** A soft glow on the ground under event buildings. */
-  halo: { color: string; opacity: number } | null;
-  /** Where the sun stands, in degrees: wall colours and shadows follow it. */
-  sun: { altitude: number; azimuth: number };
-}
-const KITS: Record<"golden" | "night", Kit> = {
-  golden: {
-    sky: { top: "#f2a6bd", horizon: "#F7B7C8", fog: "#FFD9A8" },
-    ground: { land: "#F4E1D6", park: "#DADFB6", wood: "#DADFB6", pitch: "#DADFB6", parking: "#ecd6cb", water: "#F2A7C3", roads: ["#FFF6EC", "#FFF6EC", "#FFF6EC", "#FFF6EC", "#fbefe3", "#F2A7C3"], roadCasing: "#D9BDB0" },
-    building: { wallA: "#E2BFA4", wallB: "#A99BB5", roof: "#EAD6CC", edge: "#C2A9A8" },
-    event: { wallA: "#FFB03B", wallB: "#4B3FB5", roof: "#FFF1DC" },
-    hovered: { wallA: "#FFC266", wallB: "#6357d0", roof: "#FFF8EC" },
-    selected: { wallA: "#FFD34D", wallB: "#E6B020", roof: "#FFF4C7" },
-    glow: 0,
-    tree: { light: "#C4C98F", shade: "#8B7FA3", trunk: "#A58FA6" },
-    shadow: { color: "#9c6f93", opacity: 0.45 },
-    halo: null,
-    sun: { altitude: 20, azimuth: 100 },
-  },
-  night: {
-    sky: { top: "#07062a", horizon: "#0E0D38", fog: "#1A1957" },
-    ground: { land: "#17164F", park: "#15274F", wood: "#15274F", pitch: "#15274F", parking: "#1b1a58", water: "#0B0A2E", roads: ["#2B2B7C", "#2B2B7C", "#2B2B7C", "#26266f", "#22225f", "#0B0A2E"], roadCasing: "#17164F" },
-    building: { wallA: "#1D1C5C", wallB: "#191850", roof: "#222169", edge: "#2B2A78" },
-    event: { wallA: "#9aa2ff", wallB: "#5d65e6", roof: "#7b82ff" },
-    hovered: { wallA: "#b6bcff", wallB: "#767df0", roof: "#9aa0ff" },
-    selected: { wallA: "#FFD34D", wallB: "#d9a91c", roof: "#ffe58a" },
-    glow: 0.35,
-    tree: { light: "#1C3460", shade: "#14244C", trunk: "#14244C" },
-    shadow: null,
-    halo: { color: "#6C76F0", opacity: 0.55 },
-    sun: { altitude: 50, azimuth: 115 },
-  },
-};
 /** The halo reaches this far past an event building's footprint, in metres. */
 const HALO_METRES = 30;
 /** Seconds the camera takes to catch up with its goal; a scroll or pinch zoom catches up faster (Tony, 2026-12-12: zooming was too slow). */
@@ -149,8 +110,18 @@ const PAN_SPEED = 0.5;
 const WHEEL_STEP = Math.log(1.4);
 /** A trackpad pinch (Ctrl + wheel) follows the fingers: the distance scales by e^(delta × this) per pixel. */
 const PINCH_WHEEL_ZOOM = 0.01;
-/** Wall colour at the foot of a building, against its top: a soft contact shadow. */
-const ROAD_WIDTH = [15, 12, 9, 5.2, 2.6, 5.5];
+/** A flight looks this many times further across, or in or out, than it does here before it goes out, across and in again. */
+const FAR = 12;
+/** Such a flight takes this long per unit of its length, within limits. */
+const FLIGHT_SECONDS = { perLength: 0.2, least: 0.8, most: 3 } as const;
+/** A zoom holds the ground under the pointer, up to this many camera distances away: near the horizon it would leap. */
+const ZOOM_REACH = 3;
+/** The campus gives way to the map around it between these distances past its box, in metres... */
+const EDGE = { from: 60, to: 420 } as const;
+/** ...and as the reader goes out, between these distances of the camera. */
+const FADE = { from: 5000, to: 10000 } as const;
+/** Seconds the surroundings take to appear once they are ready. */
+const APPEAR_SECONDS = 0.4;
 const ROAD_ORDER = [10, 9, 8, 7, 7.5, 5];
 const AREA_ORDER = { park: 1, wood: 2, pitch: 3, parking: 4, water: 6 } as const;
 /** Extra trees scattered in woods, at most. */
@@ -159,13 +130,43 @@ const WOOD_TREE_BUDGET = 840;
 const TREE_SHARE = 0.6;
 /** Labels show only nearer than this. */
 const FULL_NAME_DISTANCE = 420;
+/** A name that had to move further than this from its point, in pixels, is tied to it by a line. */
+const LEAD_FROM = 12;
 const QUALITY: Record<Quality, { pixelRatio: number; shadow: number }> = {
   high: { pixelRatio: 2, shadow: 2048 },
   medium: { pixelRatio: 1.5, shadow: 1024 },
   low: { pixelRatio: 1, shadow: 0 },
 };
 
+/** A quad over the whole canvas that finds the ground point each pixel looks at; depth-tested behind every building. */
+const GROUND_QUAD = {
+  vertex: `
+uniform mat4 uUnproject;
+uniform mat4 uCamera;
+varying vec3 vRay;
+void main() {
+  vRay = mat3(uCamera) * (uUnproject * vec4(position.xy, 1.0, 1.0)).xyz;
+  gl_Position = vec4(position.xy, 1.0, 1.0);
+}`,
+  /** Fragment start: nothing above the horizon, and `away` is how many rays long the way to the ground is. */
+  fragment: `
+varying vec3 vRay;
+uniform vec3 uColor;
+void main() {
+  if (vRay.y >= 0.0) discard;
+  float away = cameraPosition.y / -vRay.y;`,
+};
+/** How much of the campus's own ground shows at a point: all of it on campus, none past its edge once the map around it is there. */
+const CAMPUS_GROUND = `
+uniform vec4 uBox;
+uniform float uSurrounded;
+float campusGround(vec2 at) {
+  float past = length(max(max(uBox.xy - at, at - uBox.zw), 0.0));
+  return 1.0 - uSurrounded * smoothstep(${EDGE.from.toFixed(1)}, ${EDGE.to.toFixed(1)}, past);
+}`;
+
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
+const smoothstep = (from: number, to: number, value: number) => { const t = clamp((value - from) / (to - from), 0, 1); return t * t * (3 - 2 * t); };
 /** A critically damped spring step (Game Programming Gems 4, 1.10): [new value, new velocity]. */
 function smoothDamp(current: number, target: number, velocity: number, smoothTime: number, dt: number): [number, number] {
   const omega = 2 / Math.max(0.0001, smoothTime);
@@ -247,9 +248,12 @@ class Ground {
 
 /**
  * The campus in three.js: ground, roads, buildings, trees and their shadows
- * in the theme's kit, and a camera kept over the campus. It renders only when
- * something changed. Buildings holding events wear the kit's event colours and
- * are tappable; pins are the overlay's own elements, moved over their places.
+ * in the theme's kit, and a camera that goes anywhere on Earth. Past its edge,
+ * and from far out, the campus gives way to its surroundings, a web map drawn
+ * under it through the same camera; until that is there its plain land runs
+ * on. It renders only when something changed. Buildings holding events wear
+ * the kit's event colours and are tappable; pins are the overlay's own
+ * elements, moved over their places.
  */
 export class CampusWorldScene {
   private readonly options: CampusWorldSceneOptions;
@@ -258,7 +262,7 @@ export class CampusWorldScene {
   private readonly camera = new PerspectiveCamera(40, 1, 2, 20000);
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
   private readonly sunDirection = new Vector3(0, 1, 0);
-  private readonly limits: WorldViewLimits;
+  private limits: WorldViewLimits;
   private view: WorldView;
   private readonly buildings: BuildingInfo[] = [];
   private readonly placeOfBuilding = new Map<number, string>();
@@ -276,6 +280,18 @@ export class CampusWorldScene {
   private readonly velocity = { x: 0, z: 0, distance: 0, tilt: 0, heading: 0 };
   private followTime: number = FOLLOW.settling;
   private lastStep = 0;
+  /** A flight between two places far apart, while it lasts. */
+  private flight: { at: (progress: number) => WorldView; progress: number; seconds: number } | null = null;
+  /** The map around the campus: not asked for before the campus shows, null until it is here (and for good if it cannot load). */
+  private surroundings: CampusSurroundings | null | undefined;
+  private disposed = false;
+  /** Shared by everything drawn on the ground: the campus's box, and how far its surroundings have appeared (0-1). */
+  private readonly groundUniforms: { uBox: { value: Vector4 }; uSurrounded: { value: number } };
+  private readonly haze: Record<"uNear" | "uFar", { value: number }> = { uNear: { value: 1 }, uFar: { value: 2 } };
+  /** How much of the campus itself shows from this far out (0-1). */
+  private campusShows = 1;
+  private scale = 0;
+  private campusSeen = true;
   private readonly halos = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ transparent: true, depthWrite: false, side: DoubleSide }));
   private active = new Set<number>();
   private hovered = -1;
@@ -289,9 +305,10 @@ export class CampusWorldScene {
   private height = 1;
   /** How far down the surface the overlay starts: the band under the floating filter bar. */
   private top = 0;
-  private anchors: HTMLElement[] = [];
-  /** A pin's height (they are all one line of the same text), measured once one shows. */
-  private pinHeight = 0;
+  /** The pins: where each name stands around its point, and its size, measured again whenever it is dressed otherwise. */
+  private anchors: { element: HTMLElement; pin: MapPin; spot?: number; dress?: string; width: number; height: number }[] = [];
+  /** The pins' names the map around the campus last heard of. */
+  private namesOver = "";
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private gesture: Gesture | null = null;
   private press: { x: number; y: number; t: number; id: number; moved: boolean } | null = null;
@@ -306,8 +323,9 @@ export class CampusWorldScene {
     this.options = options;
     const { world } = options;
     this.kit = KITS[options.dark ? "night" : "golden"];
-    this.limits = { ...options.limits, box: world.box };
-    this.view = clampView(options.view ?? { x: world.home.x, z: world.home.z, distance: world.home.distance, tilt: world.home.tilt * DEG, heading: world.home.heading * DEG }, this.limits);
+    this.limits = { ...options.limits, earth: earthMap(world.origin), screen: { width: 1, height: 1, focal: 1, down: 0 } };
+    this.groundUniforms = { uBox: { value: new Vector4(...world.box) }, uSurrounded: { value: 0 } };
+    this.view = options.view ? { ...options.view } : this.homeView();
     this.goal = { ...this.view };
     if (options.inset) this.inset = { ...options.inset };
     this.insetGoal = { ...this.inset };
@@ -321,6 +339,10 @@ export class CampusWorldScene {
     this.scene.fog = new Fog(this.kit.sky.fog, 2000, 6000);
     options.surface.style.setProperty("--campus-sky-top", this.kit.sky.top);
     options.surface.style.setProperty("--campus-sky-horizon", this.kit.sky.horizon);
+    options.surface.style.setProperty("--campus-label", this.kit.label.text);
+    options.surface.style.setProperty("--campus-label-halo", this.kit.label.outline);
+    options.surface.style.setProperty("--campus-lit", this.kit.event.wallA);
+    options.surface.style.setProperty("--campus-lit-edge", this.kit.event.wallB);
     const altitude = this.kit.sun.altitude * DEG, azimuth = this.kit.sun.azimuth * DEG;
     this.sunDirection.set(-Math.sin(azimuth) * Math.cos(altitude), Math.sin(altitude), Math.cos(azimuth) * Math.cos(altitude)).normalize();
     this.sun.shadow.bias = -0.0004;
@@ -360,8 +382,7 @@ export class CampusWorldScene {
   }
 
   /** Highlights a place (or none) and, when `fly`, brings the camera to it. */
-  select(placeId: string | null, fly: boolean) {
-    const place = placeId ? this.options.places.get(placeId) : undefined;
+  select(place: EventPlace | null, fly: boolean) {
     this.selectedPlace = place?.id ?? null;
     const previous = this.selected;
     this.selected = place?.building ?? -1;
@@ -389,17 +410,50 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  /** Reads the overlay's pins and labels again after they changed. */
-  refreshAnchors() {
-    this.anchors = [...this.options.overlay.querySelectorAll<HTMLElement>("[data-campus-anchor]")];
+  /** Puts these pins on the map, once their elements are in the overlay. */
+  setPins(pins: readonly MapPin[]) {
+    const byId = new Map(pins.map(pin => [pin.id, pin]));
+    const spots = new Map(this.anchors.map(({ pin, spot }) => [pin.id, spot]));
+    this.anchors = [...this.options.overlay.querySelectorAll<HTMLElement>("[data-campus-anchor]")].flatMap(element => {
+      const pin = byId.get(element.dataset.campusAnchor ?? "");
+      return pin ? [{ element, pin, spot: spots.get(pin.id), width: 0, height: 0 }] : [];
+    });
     this.requestRender();
   }
+
+  /** Keeps the names on the map around the campus clear of the pins and their names, where those came to rest. */
+  private clearNames(shown: readonly { pin: MapPin; text: string; offset: [number, number] }[]) {
+    const names = shown.flatMap(({ pin, text, offset }) => {
+      const [latitude, longitude] = worldToLatLon(pin.x, pin.z, this.options.world.origin);
+      const at: [number, number] = [longitude, latitude];
+      return pin.dot ? [{ text, at, offset }, { text: "O", at, offset: [0, 0] as [number, number] }] : [{ text, at, offset }];
+    });
+    const heard = JSON.stringify(names);
+    if (!this.surroundings?.ready || heard === this.namesOver) return;
+    this.namesOver = heard;
+    this.surroundings.keepClearOf(names);
+  }
+
+  /** Brings the camera to where these places stand apart on the map. */
+  spread(places: readonly EventPlace[]) {
+    const xs = places.map(place => place.x), zs = places.map(place => place.z);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const { width, height, focal } = this.limits.screen;
+    this.flyTo({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, distance: focal * Math.max((x1 - x0) / (width * 0.6), (z1 - z0) / (height * 0.6)) });
+  }
+
+  /** Brings the camera back to the view the map opens on. */
+  goHome() {
+    this.flyTo(this.homeView());
+  }
+
 
   requestRender = () => {
     if (!this.frame) this.frame = requestAnimationFrame(this.render);
   };
 
   dispose() {
+    this.disposed = true;
     cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     for (const cleanup of this.cleanups) cleanup();
@@ -413,6 +467,7 @@ export class CampusWorldScene {
       }
     });
     this.renderer.dispose();
+    this.surroundings?.dispose();
   }
 
   // ---------- building the world ----------
@@ -422,10 +477,23 @@ export class CampusWorldScene {
   private buildGround() {
     const { world } = this.options;
     const { ground } = this.kit;
-    const material = (hex: string) => new MeshBasicMaterial({ color: new Color(hex), depthWrite: false });
-    const land = new Ground();
-    land.positions.push(-12000, 0, -12000, -12000, 0, 12000, 12000, 0, 12000, -12000, 0, -12000, 12000, 0, 12000, 12000, 0, -12000);
-    this.add(land.mesh(material(ground.land), 0));
+    const material = (hex: string) => {
+      const paint = new MeshBasicMaterial({ color: new Color(hex), depthWrite: false, transparent: true, fog: false });
+      paint.onBeforeCompile = shader => {
+        Object.assign(shader.uniforms, this.groundUniforms);
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec2 vGround;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position.xz;");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", `#include <common>\nvarying vec2 vGround;${CAMPUS_GROUND}`)
+          .replace("#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.a *= campusGround(vGround);");
+      };
+      return paint;
+    };
+    // Bare land to the horizon, until the map around the campus is there: that one's land runs on under the campus, and knows where the sea begins.
+    this.add(this.groundQuad(ground.land, 0, this.groundUniforms, "uniform float uSurrounded;", "1.0 - uSurrounded"));
+    // The haze over the land grows as the fog does on the buildings.
+    this.add(this.groundQuad(this.kit.sky.fog, 13, this.haze, "uniform mat4 uCamera;\nuniform float uNear;\nuniform float uFar;", "smoothstep(uNear, uFar, -dot(vRay, uCamera[2].xyz) * away)"));
     for (const kind of Object.keys(AREA_ORDER) as (keyof typeof AREA_ORDER)[]) {
       const area = new Ground();
       for (const polygon of world.a[kind] ?? []) area.polygon(polygon.map(worldRing));
@@ -434,16 +502,16 @@ export class CampusWorldScene {
     // Waterways first, then paths, service roads and roads.
     for (const lineClass of [5, 4, 3, 2, 1, 0]) {
       const lines = new Ground();
-      for (const line of world.r[lineClass] ?? []) lines.line(worldRing(line), ROAD_WIDTH[lineClass], lineClass !== 5);
+      for (const line of world.r[lineClass] ?? []) lines.line(worldRing(line), LINE_METRES[lineClass], lineClass !== 5);
       this.add(lines.mesh(material(ground.roads[lineClass]), ROAD_ORDER[lineClass]));
     }
     // A slightly darker edge under the major roads.
     const casing = new Ground();
-    for (const lineClass of [0, 1, 2]) for (const line of world.r[lineClass] ?? []) casing.line(worldRing(line), ROAD_WIDTH[lineClass] + 2.4, true);
+    for (const lineClass of [0, 1, 2]) for (const line of world.r[lineClass] ?? []) casing.line(worldRing(line), LINE_METRES[lineClass] + ROAD_CASING_METRES, true);
     this.add(casing.mesh(material(ground.roadCasing), 6.5));
     // The ground is unlit, so shadows land on a see-through layer that darkens only where shade falls.
     if (this.kit.shadow) {
-      const catcher = new Mesh(new PlaneGeometry(24000, 24000), new ShadowMaterial({ color: new Color(this.kit.shadow.color), opacity: this.kit.shadow.opacity, depthWrite: false }));
+      const catcher = new Mesh(new PlaneGeometry(24000, 24000), new ShadowMaterial({ color: new Color(this.kit.shadow.color), opacity: this.kit.shadow.opacity, depthWrite: false, fog: false }));
       catcher.rotation.x = -Math.PI / 2;
       catcher.position.y = 0.05;
       catcher.receiveShadow = true;
@@ -453,13 +521,35 @@ export class CampusWorldScene {
     }
   }
 
+  /** A colour over every bit of ground on the canvas, as strong at each point as `alpha` (GLSL) says. */
+  private groundQuad(color: string, order: number, uniforms: ShaderMaterial["uniforms"], declarations: string, alpha: string): Mesh {
+    const quad = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+      uniforms: { ...uniforms, uColor: { value: new Color(color) }, uUnproject: { value: this.camera.projectionMatrixInverse }, uCamera: { value: this.camera.matrixWorld } },
+      vertexShader: GROUND_QUAD.vertex,
+      fragmentShader: `${declarations}${GROUND_QUAD.fragment}\n  gl_FragColor = vec4(uColor, ${alpha});\n  #include <colorspace_fragment>\n}`,
+      transparent: true,
+      depthWrite: false,
+    }));
+    quad.renderOrder = order;
+    quad.frustumCulled = false;
+    return quad;
+  }
+
+  /** How much of what stands here is left where the campus gives way to its surroundings: all of it on campus, none past its edge. */
+  private standing(x: number, z: number): number {
+    const [x0, z0, x1, z1] = this.options.world.box;
+    return 1 - smoothstep(EDGE.from, EDGE.to, Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)));
+  }
+
   private buildBuildings() {
     const wallPositions: number[] = [], roofPositions: number[] = [];
     const sunX = this.sunDirection.x, sunZ = this.sunDirection.z, sunLength = Math.hypot(sunX, sunZ) || 1;
     for (const building of this.options.world.b) {
       const outer = worldRing(building.o);
       const holes = (building.i ?? []).map(worldRing);
-      const height = building.h, base = building.m ?? 0;
+      // Buildings sink into the ground towards the campus's edge, where the map around it draws their footprints.
+      const left = this.standing(outer[0][0], outer[0][1]);
+      const height = building.h * left, base = (building.m ?? 0) * left;
       const info: BuildingInfo = {
         x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, height, base, rings: [outer, ...holes],
         walls: [wallPositions.length / 3, 0], roofs: [roofPositions.length / 3, 0],
@@ -562,7 +652,7 @@ export class CampusWorldScene {
     const { world } = this.options;
     const points: [number, number, boolean][] = [];
     const keep = seededRandom(7);
-    for (const [x, z] of worldRing(world.t)) if (keep() < TREE_SHARE) points.push([x, z, false]);
+    for (const [x, z] of worldRing(world.t)) if (keep() < TREE_SHARE * this.standing(x, z)) points.push([x, z, false]);
     // Woods get trees scattered inside them, about one per 110 m².
     const random = seededRandom(424242);
     let budget = WOOD_TREE_BUDGET;
@@ -573,7 +663,7 @@ export class CampusWorldScene {
       const count = Math.min(budget, Math.round(Math.abs(signedArea(ring)) / 110));
       for (let placed = 0, tries = 0; placed < count && tries < count * 3; tries++) {
         const x = x0 + random() * (x1 - x0), z = z0 + random() * (z1 - z0);
-        if (pointInRing(x, z, ring)) { points.push([x, z, true]); placed++; budget--; }
+        if (pointInRing(x, z, ring) && this.standing(x, z) > 0.5) { points.push([x, z, true]); placed++; budget--; }
       }
       if (budget <= 0) break;
     }
@@ -618,6 +708,7 @@ export class CampusWorldScene {
     material.color.set(halo.color);
     material.opacity = halo.opacity;
     material.blending = AdditiveBlending;
+    material.fog = false;
     this.halos.renderOrder = 11;
     this.halos.frustumCulled = false;
     this.scene.add(this.halos);
@@ -644,9 +735,16 @@ export class CampusWorldScene {
 
   // ---------- camera and light ----------
 
+  /** The view the map opens on. */
+  private homeView(): WorldView {
+    const { x, z, distance, tilt, heading } = this.options.world.home;
+    return { x, z, distance, tilt: tilt * DEG, heading: heading * DEG };
+  }
+
   private applyCamera() {
     this.view = clampView(this.view, this.limits);
-    const { x, z, distance, tilt, heading } = this.view;
+    const { x, z, distance, heading } = this.view;
+    const tilt = drawnTilt(this.view, this.limits.maxTilt);
     const across = Math.sin(tilt);
     this.camera.position.set(x + distance * across * Math.sin(heading), distance * Math.cos(tilt), z + distance * across * Math.cos(heading));
     this.camera.up.set(0, 1, 0);
@@ -656,8 +754,8 @@ export class CampusWorldScene {
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
     const fog = this.scene.fog as Fog;
-    fog.near = distance * 1.1 + 900;
-    fog.far = distance * 2.6 + 3400;
+    this.haze.uNear.value = fog.near = distance * 1.1 + 900;
+    this.haze.uFar.value = fog.far = distance * 2.6 + 3400;
     // The shadow map covers what the camera sees.
     const reach = clamp(distance * 0.95, 220, 2000);
     const shadowCamera = this.sun.shadow.camera;
@@ -693,6 +791,7 @@ export class CampusWorldScene {
     this.quality = quality;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY[quality].pixelRatio));
     this.renderer.setSize(this.width, this.height, false);
+    this.surroundings?.resize(this.renderer.getPixelRatio(), this.goneZoom());
     this.applyShadows();
   }
 
@@ -704,16 +803,35 @@ export class CampusWorldScene {
     this.camera.aspect = this.width / this.height;
     // Narrow maps get a wider view so the campus still fits.
     this.camera.fov = this.width / this.height < 0.8 ? 52 : 40;
+    this.limits = { ...this.limits, screen: { ...this.limits.screen, width: this.width, height: this.height, focal: this.height / 2 / Math.tan(this.camera.fov * DEG / 2) } };
     this.applyViewOffset();
     this.requestRender();
   }
 
   /** Centres the camera on what is left of the surface between the filter bar's band, a panel on the right and a sheet at the bottom. */
   private applyViewOffset() {
-    const offset = clearViewOffset(this.width, this.height, { top: this.top, ...this.inset });
-    if (offset) this.camera.setViewOffset(offset.fullWidth, offset.fullHeight, offset.x, offset.y, this.width, this.height);
-    else this.camera.clearViewOffset();
-    this.camera.updateProjectionMatrix();
+    const centre = this.centreOffset();
+    this.limits = { ...this.limits, screen: { ...this.limits.screen, down: centre.y } };
+    this.camera.setViewOffset(this.width, this.height, -centre.x, -centre.y, this.width, this.height);
+  }
+
+  private centreOffset() {
+    return clearCentre(this.width, this.height, { top: this.top, ...this.inset });
+  }
+
+  /** The camera as the surroundings take it. */
+  private surroundingsView(): SurroundingsView {
+    const { origin } = this.options.world;
+    const { x, z, distance, heading } = this.view;
+    const [latitude, longitude] = worldToLatLon(x, z, origin);
+    return {
+      center: [longitude, latitude],
+      zoom: webMapZoom(distance, this.limits.screen.focal, origin),
+      pitch: drawnTilt(this.view, this.limits.maxTilt) / DEG,
+      bearing: -heading / DEG,
+      fov: this.camera.fov,
+      offset: this.centreOffset(),
+    };
   }
 
   /** Sets where the camera goes; it follows smoothly (at once with reduced motion). */
@@ -731,14 +849,54 @@ export class CampusWorldScene {
     this.requestRender();
   }
 
-  private flyTo(target: Partial<WorldView>) { this.setGoal(target, FOLLOW.flying); }
+  /** Flies to a view: straight there on campus; out, across and in again when it is far. */
+  private flyTo(target: Partial<WorldView>) {
+    this.setGoal(target, FOLLOW.flying);
+    if (this.options.reducedMotion) return;
+    const around = this.limits.earth.width;
+    this.goal.x += around * Math.round((this.view.x - this.goal.x) / around);
+    const { view, goal } = this;
+    const across = Math.hypot(goal.x - view.x, goal.z - view.z) / Math.max(view.distance, goal.distance);
+    const zoom = Math.max(goal.distance / view.distance, view.distance / goal.distance);
+    if (across < FAR && zoom < FAR) return;
+    const { length, at } = flightBetween({ ...view }, { ...goal });
+    this.flight = { at, progress: 0, seconds: clamp(length * FLIGHT_SECONDS.perLength, FLIGHT_SECONDS.least, FLIGHT_SECONDS.most) };
+  }
 
-  /** Moves `view` toward `goal` for dt seconds; whether it is still moving. */
+  /** Once around the Earth is where the reader was: the view stays on the map's one copy of the campus. */
+  private wrapView() {
+    const around = this.limits.earth.width;
+    const turns = Math.round(this.view.x / around);
+    if (!turns || this.flight) return;
+    this.view.x -= turns * around;
+    this.goal.x -= turns * around;
+  }
+
+  /** Moves the view, and its centre, for dt seconds; whether anything is still moving. */
   private follow(dt: number): boolean {
+    const flying = this.flight ? this.fly(this.flight, dt) : this.chase(dt);
+    const gliding = this.glideInset(dt);
+    return flying || gliding;
+  }
+
+  /** Moves `view` along its flight. */
+  private fly(flight: NonNullable<typeof this.flight>, dt: number): boolean {
+    flight.progress += dt / flight.seconds;
+    if (flight.progress < 1) this.view = flight.at(smoothstep(0, 1, flight.progress));
+    else {
+      this.view = { ...this.goal };
+      this.flight = null;
+    }
+    return this.flight !== null;
+  }
+
+  /** Moves `view` toward `goal`. */
+  private chase(dt: number): boolean {
     let moving = false;
+    const near = { x: this.view.distance * 5e-5, z: this.view.distance * 5e-5, tilt: 0.0005, heading: 0.0005 };
     for (const key of ["x", "z", "tilt", "heading"] as const) {
       [this.view[key], this.velocity[key]] = smoothDamp(this.view[key], this.goal[key], this.velocity[key], this.followTime, dt);
-      if (Math.abs(this.goal[key] - this.view[key]) > (key === "x" || key === "z" ? 0.05 : 0.0005)) moving = true;
+      if (Math.abs(this.goal[key] - this.view[key]) > near[key]) moving = true;
     }
     // Zoom eases in log space, so every step feels the same size.
     const [logDistance, logVelocity] = smoothDamp(Math.log(this.view.distance), Math.log(this.goal.distance), this.velocity.distance, this.followTime, dt);
@@ -746,6 +904,11 @@ export class CampusWorldScene {
     this.velocity.distance = logVelocity;
     if (Math.abs(Math.log(this.goal.distance) - logDistance) > 0.0005) moving = true;
     if (!moving) this.view = { ...this.goal };
+    return moving;
+  }
+
+  private glideInset(dt: number): boolean {
+    let moving = false;
     const { right, bottom } = this.inset;
     for (const side of ["right", "bottom"] as const) {
       [this.inset[side], this.insetVelocity[side]] = smoothDamp(this.inset[side], this.insetGoal[side], this.insetVelocity[side], this.followTime, dt);
@@ -756,16 +919,47 @@ export class CampusWorldScene {
     return moving;
   }
 
+  /** The web map's zoom from which out the campus itself no longer shows. */
+  private goneZoom(): number {
+    return webMapZoom(FADE.to, this.limits.screen.focal, this.options.world.origin);
+  }
+
+  /** Lays the rest of the world under the campus. Without it (no connection, no WebGL context to spare) the campus's plain land runs on. */
+  private async surround() {
+    this.surroundings = null;
+    const { surroundings, world } = this.options;
+    const loaded = await import("@/features/events/lib/campusSurroundings").catch(() => null);
+    if (!loaded || this.disposed) return;
+    try {
+      this.surroundings = new loaded.CampusSurroundings({ ...surroundings, origin: world.origin, box: world.box, kit: this.kit, goneZoom: this.goneZoom(), onReady: this.requestRender }, this.surroundingsView(), this.renderer.getPixelRatio());
+    } catch { /* the browser has no context left for it */ }
+  }
+
+  /** Lets the surroundings appear, once they are ready, over dt seconds; whether they still are. */
+  private appear(dt: number): boolean {
+    const shown = this.groundUniforms.uSurrounded;
+    if (!this.surroundings?.ready || shown.value === 1) return false;
+    shown.value = this.options.reducedMotion ? 1 : Math.min(1, shown.value + dt / APPEAR_SECONDS);
+    return shown.value < 1;
+  }
+
   // ---------- rendering ----------
 
   private render = (now: number) => {
     this.frame = 0;
     const dt = this.lastStep ? Math.min(0.25, (now - this.lastStep) / 1000) : 1 / 60;
-    const moving = this.follow(dt);
+    const following = this.follow(dt), appearing = this.appear(dt);
+    const moving = following || appearing;
     this.lastStep = moving ? now : 0;
+    // Asked for first, so the next frame starts here and not with the surroundings drawing themselves where the camera was.
+    if (moving) this.requestRender();
+    this.wrapView();
     this.applyCamera();
-    this.renderer.render(this.scene, this.camera);
-    this.placeAnchors();
+    this.surroundings?.show(this.surroundingsView());
+    this.drawCampus();
+    this.placeAnchors(moving);
+    this.report();
+    if (this.surroundings === undefined) void this.surround();
     // While moving, lower the quality when frames run slow.
     if (moving && this.lastFrame) {
       this.frameTimes.push(now - this.lastFrame);
@@ -779,37 +973,86 @@ export class CampusWorldScene {
       }
     }
     this.lastFrame = moving ? now : 0;
-    if (moving) this.requestRender();
   };
 
-  private project(x: number, y: number, z: number) {
-    const point = this.projected.set(x, y, z).project(this.camera);
-    return { x: (point.x + 1) / 2 * this.width, y: (1 - point.y) / 2 * this.height, visible: point.z < 1 && point.z > -1 };
+  /** Draws the campus over its surroundings, ever fainter from further out, and not at all once it would only be a speck. */
+  private drawCampus() {
+    const shows = 1 - this.groundUniforms.uSurrounded.value * smoothstep(FADE.from, FADE.to, this.view.distance);
+    if (shows !== this.campusShows) this.options.canvas.style.opacity = String(shows);
+    this.campusShows = shows;
+    if (shows > 0) this.renderer.render(this.scene, this.camera);
   }
 
-  /** Moves every pin over its place, in the overlay's coordinates, and hides those that would reach under the filter bar. */
-  private placeAnchors() {
-    // Up close a pin names its building in full; further out, by its short code.
-    const detail = this.view.distance < FULL_NAME_DISTANCE ? "near" : "far";
-    if (this.options.overlay.dataset.detail !== detail) this.options.overlay.dataset.detail = detail;
-    this.pinHeight ||= this.anchors.find(element => !element.hidden)?.offsetHeight ?? 0;
-    for (const element of this.anchors) {
-      const place = this.options.places.get(element.dataset.campusAnchor ?? "");
-      if (!place) continue;
-      const screen = this.project(place.x, place.top + 2, place.z);
-      // A pin stands on its point, so it shows while all of it is below the band.
-      const y = screen.y - this.top;
-      const onScreen = screen.visible && screen.x > -80 && screen.x < this.width + 80 && y >= this.pinHeight && screen.y < this.height + 40;
-      element.hidden = !onScreen;
-      if (!onScreen) continue;
-      const selected = this.selectedPlace === place.id;
-      element.dataset.selected = selected ? "true" : "false";
-      element.style.transform = `translate3d(${screen.x}px, ${y}px, 0) translate(-50%, -100%)`;
-      const distance = this.camera.position.distanceTo(this.projected.set(place.x, place.top, place.z));
-      element.style.zIndex = selected ? "1000" : String(Math.round(999 - distance / 10));
+  /** Tells the map's owner how far out it stands and whether the campus is in sight, when either changes. */
+  private report() {
+    const scale = 2 ** (Math.floor(Math.log2(this.view.distance / this.limits.screen.focal) * 2) / 2);
+    if (scale !== this.scale) {
+      this.scale = scale;
+      this.options.onScale(scale);
+    }
+    const [x0, z0, x1, z1] = this.options.world.box;
+    const steps = [0, 0.25, 0.5, 0.75, 1];
+    const seen = steps.some(right => steps.some(down => {
+      const point = this.project(x0 + (x1 - x0) * right, 0, z0 + (z1 - z0) * down);
+      return point.visible && point.x > 0 && point.x < this.width && point.y > this.top && point.y < this.height;
+    }));
+    if (seen !== this.campusSeen) {
+      this.campusSeen = seen;
+      this.options.onCampusSeen(seen);
     }
   }
 
+  /** Where a point is on the map, on the side of the Earth's one seam the reader is; `visible` when it is ahead and not lost in the haze. */
+  private project(x: number, y: number, z: number) {
+    const around = this.limits.earth.width;
+    const point = this.projected.set(x + around * Math.round((this.view.x - x) / around), y, z);
+    const distance = this.camera.position.distanceTo(point);
+    point.applyMatrix4(this.camera.matrixWorldInverse);
+    const visible = -point.z > this.camera.near && -point.z < this.haze.uFar.value;
+    point.applyMatrix4(this.camera.projectionMatrix);
+    return { x: (point.x + 1) / 2 * this.width, y: (1 - point.y) / 2 * this.height, distance, visible };
+  }
+
+  /** Puts every pin whose point is in sight on it, below the filter bar, with its name where it touches no other. */
+  private placeAnchors(moving: boolean) {
+    // Up close a pin names its building in full; further out, by its short code.
+    const detail = this.view.distance < FULL_NAME_DISTANCE ? "near" : "far";
+    if (this.options.overlay.dataset.detail !== detail) this.options.overlay.dataset.detail = detail;
+    const shown = this.anchors.flatMap(anchor => {
+      const { element, pin } = anchor;
+      const point = this.project(pin.x, pin.dot ? 0 : pin.top + 2, pin.z);
+      const y = point.y - this.top;
+      element.hidden = !point.visible || point.x < 0 || point.x > this.width || y < 0 || point.y > this.height;
+      const selected = this.selectedPlace === pin.id;
+      element.dataset.selected = selected ? "true" : "false";
+      element.style.zIndex = selected ? "1000" : String(Math.round(999 / (1 + point.distance / this.view.distance)));
+      return element.hidden ? [] : [{ anchor, selected, x: point.x, y }];
+    });
+    for (const { anchor, selected } of shown) {
+      const dress = `${detail} ${selected}`;
+      if (anchor.dress === dress) continue;
+      Object.assign(anchor, { dress, width: anchor.element.offsetWidth, height: anchor.element.offsetHeight });
+    }
+    // The picked one chooses its spot first, then the busiest.
+    shown.sort((a, b) => Number(b.selected) - Number(a.selected));
+    const placed = placeNames(shown.map(({ anchor, x, y }) => ({ x, y, width: anchor.width, height: anchor.height, dot: anchor.pin.dot, spot: anchor.spot })), this.width, this.height - this.top);
+    shown.forEach(({ anchor, x, y }, index) => {
+      const at = placed[index];
+      anchor.element.hidden = !at;
+      anchor.spot = at?.spot;
+      if (!at) return;
+      anchor.element.style.transform = `translate3d(${at.left}px, ${at.top}px, 0)`;
+      const across = clamp(x, at.left, at.left + anchor.width) - x, down = clamp(y, at.top, at.top + anchor.height) - y;
+      const lead = Math.hypot(across, down);
+      for (const [property, value] of Object.entries({ x: `${x - at.left}px`, y: `${y - at.top}px`, lead: lead > LEAD_FROM ? `${lead}px` : "0px", turn: `${Math.atan2(down, across)}rad` })) {
+        anchor.element.style.setProperty(`--pin-${property}`, value);
+      }
+    });
+    if (!moving) this.clearNames(shown.flatMap(({ anchor: { element, pin, width, height }, x, y }, index) => {
+      const at = placed[index];
+      return at ? [{ pin, text: element.innerText.replace(/\s+/g, " ").trim(), offset: [Math.round(at.left + width / 2 - x), Math.round(at.top + height / 2 - y)] as [number, number] }] : [];
+    }));
+  }
 
   // ---------- picking ----------
 
@@ -827,8 +1070,9 @@ export class CampusWorldScene {
     return { x: origin.x + direction.x * t, z: origin.z + direction.z * t };
   }
 
-  /** The building under a screen point: its walls or roof, nearest first. */
+  /** The building under a screen point: its walls or roof, nearest first. None once the campus itself has gone from sight. */
   private pick(clientX: number, clientY: number): number {
+    if (!this.campusShows) return -1;
     const { origin: o, direction: d } = this.rayAt(clientX, clientY);
     const candidates: [number, number][] = [];
     this.buildings.forEach((building, index) => {
@@ -907,9 +1151,12 @@ export class CampusWorldScene {
     this.cleanups.push(() => canvas.removeEventListener("webglcontextlost", contextLost));
   }
 
-  /** A new touch or click holds the camera where the goal is now, so it never jumps. */
+  /** A new touch or click holds the camera where the goal is now, so it never jumps, and stops a flight where it has come to. */
   private grab() {
     this.followTime = FOLLOW.dragging;
+    if (!this.flight) return;
+    this.flight = null;
+    this.goal = { ...this.view };
   }
 
   private pointerDown(event: PointerEvent) {
@@ -950,12 +1197,17 @@ export class CampusWorldScene {
         if (gesture.samples.length > 6) gesture.samples.shift();
       }
     } else if (gesture.mode === "rotate") {
-      this.setGoal({ heading: this.goal.heading - (current.x - gesture.last.x) * 0.006, tilt: this.goal.tilt - (current.y - gesture.last.y) * 0.005 }, FOLLOW.dragging);
+      this.setGoal({ heading: this.goal.heading - (current.x - gesture.last.x) * 0.006, tilt: this.shownTilt() - (current.y - gesture.last.y) * 0.005 }, FOLLOW.dragging);
       gesture.last = current;
     } else if (this.pointers.size === 2) {
       this.twoFingers(gesture);
     }
     this.requestRender();
+  }
+
+  /** The tilt a tilting reader starts from: the goal's as it shows from out here, so their first move already shows. */
+  private shownTilt(): number {
+    return drawnTilt(this.goal, this.limits.maxTilt);
   }
 
   /** Two fingers: pinch to zoom, twist to turn, drag to pan, or both up or down together to tilt. */
@@ -975,7 +1227,7 @@ export class CampusWorldScene {
       }
     }
     if (gesture.decided === "tilt") {
-      this.setGoal({ tilt: this.goal.tilt - (middle.y - previousMiddle.y) * 0.006 }, FOLLOW.dragging);
+      this.setGoal({ tilt: this.shownTilt() - (middle.y - previousMiddle.y) * 0.006 }, FOLLOW.dragging);
     } else if (gesture.decided === "pinch") {
       // Pinch toward the fingers' midpoint, twist to turn, and the midpoint drags the map.
       const before = this.groundAt(previousMiddle.x, previousMiddle.y), after = this.groundAt(middle.x, middle.y);
@@ -1035,6 +1287,7 @@ export class CampusWorldScene {
    */
   private wheel(event: WheelEvent) {
     event.preventDefault();
+    this.grab();
     const anchor = this.groundAt(event.clientX, event.clientY);
     if (event.ctrlKey) {
       const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
@@ -1049,15 +1302,18 @@ export class CampusWorldScene {
 
   /** `view` with its distance scaled by `ratio`, moved so the ground point `anchor` stays under the same spot on screen. */
   private zoomedToward(view: WorldView, ratio: number, anchor: { x: number; z: number } | null): WorldView {
-    const distance = clamp(view.distance * ratio, this.limits.minDistance, this.limits.maxDistance);
-    const applied = distance / view.distance;
+    const { distance } = clampView({ ...view, distance: view.distance * ratio }, this.limits);
     if (!anchor) return { ...view, distance };
-    return { ...view, distance, x: anchor.x + (view.x - anchor.x) * applied, z: anchor.z + (view.z - anchor.z) * applied };
+    const dx = anchor.x - view.x, dz = anchor.z - view.z;
+    const held = (1 - distance / view.distance) * Math.min(1, ZOOM_REACH * view.distance / Math.hypot(dx, dz));
+    return { ...view, distance, x: view.x + dx * held, z: view.z + dz * held };
   }
 
   private key(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const { distance, heading, tilt, x, z } = this.goal;
+    this.grab();
+    const { distance, heading, x, z } = this.goal;
+    const tilt = this.shownTilt();
     const step = distance * 0.12;
     const forwardX = -Math.sin(heading), forwardZ = -Math.cos(heading), rightX = Math.cos(heading), rightZ = -Math.sin(heading);
     const moves: Record<string, Partial<WorldView>> = {

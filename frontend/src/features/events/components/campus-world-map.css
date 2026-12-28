@@ -1,9 +1,7 @@
-/* The 3D campus map: a sky the scene colours by the sun, the canvas, and the
-   pins and labels it moves over their buildings. */
+/* The 3D campus map: a sky the scene colours by the sun, the map around the
+   campus, the campus's canvas over it, and the pins the scene moves over their
+   places. The scene also sets the colours of names (--campus-label and its halo). */
 .campus-world {
-  /* Map text in the scene's kit: golden hour in light, night in dark (campusWorldScene KITS). */
-  --campus-label: #2a1f70;
-  --campus-label-halo: #f4e1d6;
   --campus-pick: #ffd34d;
   --campus-pick-ink: #1c1a66;
   position: absolute;
@@ -12,6 +10,13 @@
   z-index: 0;
   overflow: hidden;
   background: linear-gradient(180deg, var(--campus-sky-top, var(--surface)) 0%, var(--campus-sky-horizon, var(--surface)) 62%);
+}
+/* It is only looked at: every press goes to the canvas over it. */
+/* MapLibre's own stylesheet, which loads after this one, positions the element; its size is ours alone. */
+.campus-world-surroundings {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 .campus-world-canvas {
   position: absolute;
@@ -32,7 +37,7 @@
   inset: var(--event-view-inset-top, 0) 0 0;
   pointer-events: none;
 }
-/* A building with events is named by bare text over the map, outlined in the
+/* A place with events is named by bare text over the map, outlined in the
    kit's halo colour so it reads over any roof or lawn; the picked one sits in a yellow pill. */
 .campus-world-pin[data-slot="button"] {
   position: absolute;
@@ -76,6 +81,55 @@
   box-shadow: 0 0 0 2px var(--campus-label-halo), 0 4px 8px -2px rgb(20 19 74 / 0.45);
   text-decoration: none;
 }
+/* A venue is named by whoever posted its event, so a long name is cut short, never its count. */
+.campus-world-pin > [data-detail] {
+  display: flex;
+  white-space: pre;
+}
+.campus-world-pin > [data-detail] > span {
+  max-width: min(14rem, 46vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The line from a pin's point to its name, once other names have pushed that away. */
+.campus-world-pin::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pin-y) - 1px);
+  left: var(--pin-x);
+  width: var(--pin-lead);
+  height: 2px;
+  background: var(--campus-label);
+  opacity: 0.7;
+  transform: rotate(var(--pin-turn));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+/* An event with no lit building of its own stands on a lit dot, at its exact place wherever its name found room. */
+.campus-world-dot {
+  position: absolute;
+  top: var(--pin-y);
+  left: var(--pin-x);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--campus-lit-edge);
+  border-radius: 999px;
+  background: var(--campus-lit);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--campus-lit) 65%, transparent);
+}
+/* Room for a fingertip. */
+.campus-world-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+}
+.campus-world-pin[data-selected="true"] > .campus-world-dot {
+  border-color: var(--campus-pick-ink);
+  background: var(--campus-pick);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--campus-pick) 65%, transparent);
+}
 /* Full names up close; short codes further out, except the picked building, always named in full. */
 .campus-world-overlay[data-detail="near"] .campus-world-pin > [data-detail="far"],
 .campus-world-overlay:not([data-detail="near"]) .campus-world-pin:not([data-selected="true"]) > [data-detail="near"],
@@ -88,6 +142,8 @@
   bottom: 0.375rem;
   left: 0.5rem;
   z-index: 2;
+  display: flex;
+  gap: 0.375rem;
   padding: 0 0.375rem;
   border-radius: 0.25rem;
   background: color-mix(in srgb, var(--surface) 85%, transparent);
@@ -99,11 +155,6 @@
 .campus-place-card[data-mobile] ~ :is(.event-map-actions, .campus-world-credit) {
   display: none;
 }
-.dark .campus-world {
-  --campus-label: #dde3ff;
-  --campus-label-halo: #17164f;
-}
-
 /* The picked building's card floats inside the map, below the filter bar, clear of the edges. */
 .campus-place-card {
   position: absolute;

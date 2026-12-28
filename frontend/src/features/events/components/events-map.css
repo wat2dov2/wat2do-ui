@@ -1,19 +1,13 @@
 /* Map-owned poster and sheet composition, shared by every venue and cluster. */
-/* Back to the campus, and out to every pin: they float in the map's top-left corner, below any filter bar
-   and one over the other where the map is narrow. A phone shows the map's top first, never its bottom. */
+/* Back to the campus: it floats in the map's top-left corner, below any filter bar. A phone shows the map's
+   top first, never its bottom. */
 .event-map-actions {
   position: absolute;
   top: var(--event-view-inset-top, 0.75rem);
   left: 0.75rem;
   z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  max-width: 50%;
-  pointer-events: none;
 }
 .event-map-actions > [data-slot="button"] {
-  pointer-events: auto;
   background: var(--background);
   box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.45);
 }
