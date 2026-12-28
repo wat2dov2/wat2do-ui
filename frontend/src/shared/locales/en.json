@@ -124,6 +124,15 @@
     "accept": "Accept",
     "change": "Change cookie choice"
   },
+  "siteMessage": {
+    "open": "Send us a message",
+    "title": "Tell us",
+    "prompt": "Know an event we missed, or see something wrong?",
+    "placeholder": "Paste a link or write to us",
+    "email": "Email, if you want an answer",
+    "send": "Send",
+    "received": "Thanks, we got it! A person will take a look."
+  },
   "modals": {
     "welcome": {
       "title": "Welcome to wat2do",

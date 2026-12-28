@@ -127,6 +127,15 @@
     "accept": "Tanggapin",
     "change": "Baguhin ang pinili sa cookie"
   },
+  "siteMessage": {
+    "open": "Magpadala sa amin ng mensahe",
+    "title": "Sabihin sa amin",
+    "prompt": "May alam ka bang event na hindi namin nailista, o may nakita kang mali?",
+    "placeholder": "Mag-paste ng link o sumulat sa amin",
+    "email": "Email, kung gusto mo ng sagot",
+    "send": "Ipadala",
+    "received": "Salamat, natanggap namin! May taong titingin dito."
+  },
   "modals": {
     "welcome": {
       "title": "Maligayang pagdating sa wat2do",

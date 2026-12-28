@@ -110,6 +110,14 @@ pub struct BusinessSupport {
     pub business_name: usize,
 }
 
+/// `controlbox/site_messages.json`: the limits on what a visitor sends from the message bubble.
+#[derive(Debug, Deserialize)]
+pub struct SiteMessages {
+    pub maximum_body_length: usize,
+    pub maximum_page_path_length: usize,
+    pub rate_limit: RateLimit,
+}
+
 /// The read retry policy in `controlbox/database.json`.
 #[derive(Debug, Deserialize)]
 pub struct Database {
@@ -1008,6 +1016,12 @@ pub static CONTACT: LazyLock<Contact> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/contact.json"),
     )
 });
+pub static SITE_MESSAGES: LazyLock<SiteMessages> = LazyLock::new(|| {
+    parse(
+        "site_messages",
+        include_str!("../../backend/controlbox/site_messages.json"),
+    )
+});
 pub static DATABASE: LazyLock<Database> = LazyLock::new(|| {
     parse(
         "database",
@@ -1402,6 +1416,7 @@ mod tests {
         assert!(AUTHENTICATION.access_token_minutes > 0);
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);
+        assert!(SITE_MESSAGES.maximum_body_length > 0);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);

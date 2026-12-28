@@ -7479,6 +7479,47 @@
         }
       }
     },
+    "/site-messages/": {
+      "post": {
+        "tags": [
+          "site-messages"
+        ],
+        "summary": "Submit Site Message",
+        "operationId": "submit_site_message_site_messages__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sponsor-submissions/": {
       "get": {
         "tags": [
@@ -17705,6 +17746,42 @@
           },
           "cta_href": {
             "type": "string"
+          }
+        }
+      },
+      "SiteMessageCreate": {
+        "type": "object",
+        "required": [
+          "body",
+          "page_path"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          },
+          "page_path": {
+            "type": "string",
+            "description": "The path of the page it was sent from, without its query.",
+            "maxLength": 300,
+            "minLength": 1
+          },
+          "school": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The school whose site it was sent from; none on wat2do.io itself.",
+            "maxLength": 255
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "email",
+            "description": "Where to answer a visitor without an account; an account's own address answers its messages."
           }
         }
       },

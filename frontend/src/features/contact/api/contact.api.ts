@@ -1,4 +1,5 @@
 import contactControl from "../../../../../backend/controlbox/contact.json" with { type: "json" };
+import type { SiteMessage } from "@/features/contact/lib/siteMessage";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import type { components } from "@/shared/generated/api-types";
 import { api } from "@/shared/services/apiClient";
@@ -59,6 +60,10 @@ export async function submitContactMessage(
     "/contact/",
     message,
   );
+}
+
+export async function submitSiteMessage(message: SiteMessage): Promise<void> {
+  await api.post<components["schemas"]["MessageResponse"]>("/site-messages/", message);
 }
 
 export async function submitBusinessSupportNomination(

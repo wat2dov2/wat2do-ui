@@ -127,6 +127,15 @@
     "accept": "Akzeptieren",
     "change": "Cookie-Auswahl ändern"
   },
+  "siteMessage": {
+    "open": "Schreib uns eine Nachricht",
+    "title": "Sag es uns",
+    "prompt": "Fehlt ein Event oder stimmt etwas nicht?",
+    "placeholder": "Link einfügen oder uns schreiben",
+    "email": "E-Mail, wenn du eine Antwort möchtest",
+    "send": "Senden",
+    "received": "Danke, ist angekommen! Ein Mensch schaut es sich an."
+  },
   "modals": {
     "welcome": {
       "title": "Willkommen bei wat2do",

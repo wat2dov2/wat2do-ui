@@ -590,6 +590,14 @@ class ContactControl(_ControlModel):
     business_support: BusinessSupportLimits
 
 
+class SiteMessagesControl(_ControlModel):
+    """The limits on what a visitor sends from the message bubble."""
+
+    maximum_body_length: int = Field(gt=0, le=5000)
+    maximum_page_path_length: int = Field(gt=0, le=2000)
+    rate_limit: RateLimitControl
+
+
 class AdminControl(_ControlModel):
     items_per_page: int = Field(gt=0)
 
@@ -2562,6 +2570,7 @@ class ControlBox(_ControlModel):
     reel_transcription: ReelTranscriptionControl
     email_delivery: EmailDeliveryControl
     contact: ContactControl
+    site_messages: SiteMessagesControl
     admin: AdminControl
     uploads: UploadsControl
     public_attendance: PublicAttendanceControl
