@@ -1347,17 +1347,6 @@ class GoogleAnalyticsControl(_ControlModel):
     measurement_id: str = Field(pattern=r"^(G-[A-Z0-9]+)?$")
 
 
-class HolidayBannerControl(_ControlModel):
-    """The days, both included, a school's own calendar shows the holiday banner on: from one December into January."""
-
-    first_day: str = Field(pattern=r"^12-(0[1-9]|[12]\d|3[01])$")
-    last_day: str = Field(pattern=r"^01-(0[1-9]|[12]\d|3[01])$")
-
-
-class SiteBannerControl(_ControlModel):
-    holidays: HolidayBannerControl
-
-
 class DiscoveryQueriesControl(_ControlModel):
     excluded_account_emails: tuple[EmailStr, ...]
     maximum_search_length: int = Field(gt=0)
@@ -2555,7 +2544,6 @@ class ControlBox(_ControlModel):
     discovery_cache: DiscoveryCacheControl
     discovery_queries: DiscoveryQueriesControl
     google_analytics: GoogleAnalyticsControl
-    site_banner: SiteBannerControl
     event_discovery: EventDiscoveryControl
     client_cache: ClientCacheControl
     interaction_tracking: InteractionTrackingControl

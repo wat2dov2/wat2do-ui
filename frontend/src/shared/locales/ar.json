@@ -123,9 +123,6 @@
       "message": "بالتوفيق في الاختبارات! 🍀",
       "cta": "عرض فعاليات تخفيف التوتر"
     },
-    "holidays": {
-      "message": "أعياد سعيدة! ⛄"
-    },
     "localUniversity": "جامعتك",
     "partnerEvent": {
       "message": "متجر <partnerLink>{{partner}}</partnerLink> المؤقت: {{when}}، في {{venue}}. خصم {{discount}} باستخدام الرمز {{code}}.",
