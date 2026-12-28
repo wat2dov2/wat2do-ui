@@ -173,7 +173,6 @@
       "more": "+{{count}} more",
       "mapFailed": "Could not load the event map",
       "backToCampus": "Back to campus",
-      "seeAllOnMap": "See all on the map ({{count}})",
       "notOnMap": "Not on the map: {{events}} (online or no exact place yet)",
       "clusterAt": "{{count}} event at {{location}}",
       "clusterAt_one": "{{count}} event at {{location}}",

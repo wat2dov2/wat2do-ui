@@ -22,9 +22,12 @@
     "map_dark_style": "https://tiles.openfreemap.org/styles/dark",
     "campus_world": {
       "min_distance_metres": 90,
-      "max_distance_metres": 3200,
       "max_tilt_degrees": 70,
       "place_snap_metres": 30,
+      "pin_reach_px": 72,
+      "campus_pin_metres_per_pixel": 4,
+      "tiles_url": "https://tiles.openfreemap.org/planet",
+      "glyphs_url": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
       "slow_frame_ms": 42
     },
     "map_campus_centers": {

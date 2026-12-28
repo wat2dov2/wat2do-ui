@@ -178,7 +178,6 @@
       "more": "{{count}} और",
       "mapFailed": "कार्यक्रम मानचित्र लोड नहीं हो सका",
       "backToCampus": "कैंपस पर वापस जाएँ",
-      "seeAllOnMap": "मानचित्र पर सभी देखें ({{count}})",
       "notOnMap": "मानचित्र पर नहीं: {{events}} (ऑनलाइन या अभी कोई सटीक जगह नहीं)",
       "clusterAt": "{{location}} पर {{count}} कार्यक्रम",
       "clusterAt_one": "{{location}} पर {{count}} कार्यक्रम",

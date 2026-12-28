@@ -1,15 +1,15 @@
 import { test } from "next/experimental/testmode/playwright.js";
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "../src/shared/constants/ui";
 import { EVENTS, Gate, VIEWPORTS, installMocks, makeEvent, settle } from "./campus-fixture";
 
 /*
- * The events page's maps in the built site: a school whose map is its 3D
- * campus, and one with the flat map. Each opens on campus, goes out to every
- * pin and comes back, and says how many events have no place to show, with and
- * without a filter. The pictures it takes are kept with the run.
+ * The events page's map in the built site: a school whose map is its 3D
+ * campus with the rest of the world around it, and one with the flat map.
+ * Each opens on campus and holds every event that has a place, however far,
+ * and says how many have none, with and without a filter. The pictures it
+ * takes are kept with the run.
  */
 
 type Place = [location: string, point: [longitude: number, latitude: number] | null];
@@ -49,10 +49,8 @@ type Campus = (typeof CAMPUSES)[keyof typeof CAMPUSES];
 
 const eventsOf = (campus: Campus) => campus.places.map(([location, point], index) =>
   ({ ...makeEvent(index), school: campus.slug, location, map_coordinates: point }));
-/** The titles of a campus's events from the first to the last given, as the map's pins name them. */
-const titles = (from: number, to: number) => EVENTS.slice(from, to).map(event => event.title).sort();
-const ON_CAMPUS = titles(0, 8);
-const WITH_A_POINT = titles(0, 13);
+/** The titles of the events on campus, as the flat map's pins name them. */
+const ON_CAMPUS = EVENTS.slice(0, 8).map(event => event.title).sort();
 
 /** An iPhone's page between Safari's bars, and a laptop. */
 const SIZES = { phone: { width: 390, height: 664 }, desktop: VIEWPORTS.desktop };
@@ -62,7 +60,6 @@ const CAMPUS_MAP = ".campus-world-canvas";
 const FLAT_PINS = ".event-map-marker";
 const CAMPUS_PINS = ".campus-world-pin";
 
-const seeAll = (page: Page) => page.getByRole("button", { name: /^See all on the map/ });
 const backToCampus = (page: Page) => page.getByRole("button", { name: "Back to campus", exact: true });
 const notOnMap = (page: Page) => page.getByText(/^Not on the map:/);
 const category = (page: Page, name: string) => page.locator("[data-skeleton-key=filter-bar]:visible").getByRole("button", { name, exact: true });
@@ -108,29 +105,24 @@ async function picture(page: Page, name: string) {
   await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 }
 
-/** On screen in full where the page stands: the reader scrolls nothing to reach it. */
-async function expectInReach(control: Locator) {
-  await expect.soft(control).toBeInViewport({ ratio: 1 });
-}
-
-/** The flat map's pins, each inside the map, hold exactly these events. */
+/** The flat map's pins hold exactly these events. */
 async function expectPins(page: Page, expected: string[]) {
   await expect.poll(async () => {
     const labels = await page.locator(FLAT_PINS).evaluateAll(pins => pins.map(pin => pin.getAttribute("aria-label") ?? ""));
     return labels.flatMap(label => label.split(", ")).sort();
   }).toEqual(expected);
-  const map = (await page.locator(FLAT_MAP).boundingBox())!;
-  for (const pin of await page.locator(FLAT_PINS).all()) {
-    const box = (await pin.boundingBox())!;
-    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-    expect.soft(x > map.x && x < map.x + map.width && y > map.y && y < map.y + map.height, `${await pin.getAttribute("aria-label")} is inside the map`).toBe(true);
-  }
 }
 
-/** Out to every pin means just that: all of them on screen at once, none below the fold. */
-async function expectEveryPinInReach(page: Page, expected: string[]) {
-  await expectPins(page, expected);
-  for (const pin of await page.locator(FLAT_PINS).all()) await expectInReach(pin);
+/** How many events the 3D campus map's pins hold together, on screen or off. */
+const heldByPins = (page: Page) => page.locator(CAMPUS_PINS).evaluateAll(pins =>
+  pins.reduce((sum, pin) => sum + Number(/\((\d+)\)$/.exec(pin.textContent ?? "")?.[1]), 0));
+
+/** Presses a pin where it stands, as a mouse does: click() finds the canvas over a name on a wide page, a press does not. */
+async function pressPin(page: Page, name: RegExp) {
+  const pin = page.locator(`${CAMPUS_PINS}:visible`).filter({ hasText: name });
+  await expect(pin).toHaveCount(1);
+  const box = (await pin.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 for (const [size, viewport] of Object.entries(SIZES)) {
@@ -138,119 +130,86 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     test.use({ viewport });
     test.slow();
 
-    test("a 3D campus leads out to every pin and back", async ({ page, next }) => {
+    test("one map holds the 3D campus and every event beyond it", async ({ page, next }) => {
       await openMap(page, next, CAMPUSES.york);
-      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
-      // Eight events at seven buildings.
-      await expect(page.locator(CAMPUS_PINS)).toHaveCount(7);
-      await expect(page.locator(`${CAMPUS_PINS}:visible`).first()).toBeVisible();
+      const canvas = page.locator(CAMPUS_MAP);
+      await expect(canvas).toBeVisible();
+      // Eight events at seven buildings, and five venues beyond them.
+      await expect(page.locator(CAMPUS_PINS)).toHaveCount(12);
+      await expect(page.locator("[data-campus-anchor=VH]")).toBeVisible();
+      expect(await heldByPins(page)).toBe(13);
+      await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
+      await expect(backToCampus(page)).toHaveCount(0);
+      // The rest of the world is there under the campus.
+      await expect(page.locator(".campus-world-surroundings canvas")).toBeAttached();
       await picture(page, "york-1-campus");
-      await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
-      await expect(seeAll(page)).toHaveText("See all on the map (13)");
-      await expectInReach(seeAll(page));
 
-      // Pressed where it stands, as a mouse does: click() finds the canvas over this name on a wide page, a press does not.
-      const box = (await page.locator("[data-campus-anchor=VH]").boundingBox())!;
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      await expect(page.locator(".campus-place-card")).toBeVisible();
+      await pressPin(page, /^Vari Hall/);
+      const card = page.locator(".campus-place-card");
+      await expect(card).toContainText("2 events");
       await picture(page, "york-2-building");
-      await page.locator(".campus-place-card").getByRole("button", { name: "Close", exact: true }).click();
-      await expect(page.locator(".campus-place-card")).toHaveCount(0);
+      await card.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(card).toHaveCount(0);
 
-      // One event at a building and one beyond the campus: the button counts what the filter leaves.
+      // One event at a building and one beyond the campus.
       await category(page, "Business").click();
-      await expect(seeAll(page)).toHaveText("See all on the map (2)");
-      await expect(page.locator(CAMPUS_PINS)).toHaveCount(1);
+      await expect(page.locator(CAMPUS_PINS)).toHaveCount(2);
       await expect(notOnMap(page)).toHaveCount(0);
-      await picture(page, "york-3-campus-filtered");
-      await expectInReach(seeAll(page));
-      // One at a building and one with no point: nothing lies beyond.
       await category(page, "Business").click();
-      await category(page, "Community Service").click();
-      await expect(notOnMap(page)).toHaveText("Not on the map: 1 event (online or no exact place yet)");
-      await expect(seeAll(page)).toHaveCount(0);
-      await category(page, "Community Service").click();
+      await expect(page.locator(CAMPUS_PINS)).toHaveCount(12);
 
-      await seeAll(page).click();
-      await expect(page.locator(FLAT_MAP)).toBeVisible();
-      await expectEveryPinInReach(page, WITH_A_POINT);
-      await picture(page, "york-4-every-pin");
-      await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
-      await expect(seeAll(page)).toHaveCount(0);
-      await expectInReach(backToCampus(page));
+      // Out over the city: the campus is one pin, the venues in town keep theirs, and no event is lost on the way.
+      const zoomOut = async (presses: number) => {
+        await canvas.focus();
+        for (let press = 0; press < presses; press += 1) await page.keyboard.press("-");
+      };
+      await zoomOut(14);
+      await expect(page.locator("[data-campus-anchor=campus]")).toBeVisible();
+      await expect(backToCampus(page)).toHaveCount(0);
+      expect(await heldByPins(page)).toBe(13);
+      await picture(page, "york-3-city");
 
+      // A venue off campus opens the same card, and the way back to campus shows while the campus is out of sight.
+      await pressPin(page, /^44 Toronto/);
+      await expect(card).toContainText("627 King St W");
+      await picture(page, "york-4-venue");
+      await card.getByRole("button", { name: "Close", exact: true }).click();
       await backToCampus(page).click();
-      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
-      await expect(page.locator(CAMPUS_PINS)).toHaveCount(7);
-      await expect(page.locator(`${CAMPUS_PINS}:visible`).first()).toBeVisible();
-      await picture(page, "york-5-back-on-campus");
-      await expectInReach(seeAll(page));
+      await expect(page.locator("[data-campus-anchor=VH]")).toBeVisible();
+      await expect(backToCampus(page)).toHaveCount(0);
 
-      await page.reload();
-      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
-      await picture(page, "york-6-opened-again");
-      await notOnMap(page).scrollIntoViewIfNeeded();
-      await picture(page, "york-7-line-below");
+      // Out to the whole world: a few joined pins hold every event, and pressing one goes in to where its places stand apart.
+      await zoomOut(40);
+      await expect.poll(() => page.locator(CAMPUS_PINS).count()).toBeLessThan(4);
+      expect(await heldByPins(page)).toBe(13);
+      await picture(page, "york-5-world");
+      await pressPin(page, /^York University/);
+      await expect.poll(() => page.locator(CAMPUS_PINS).count()).toBeGreaterThan(2);
+      expect(await heldByPins(page)).toBe(13);
+      await picture(page, "york-6-pressed-joined-pin");
     });
 
-    test("the reader keeps their place as one map takes the other's", async ({ page, next }) => {
-      await openMap(page, next, CAMPUSES.york);
-      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
-      await expectInReach(seeAll(page));
-      const scroller = page.locator(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
-      // Safari lays the page out once the old map has left, before the new one is in. Chromium does when a size is read.
-      await scroller.evaluate(root => {
-        const removeChild = Node.prototype.removeChild;
-        Node.prototype.removeChild = function <T extends Node>(child: T) {
-          removeChild.call(this, child);
-          void root.scrollHeight;
-          return child;
-        };
-      });
-      const place = () => scroller.evaluate(root => Math.round(root.scrollTop));
-      const before = await place();
-      expect(before).toBeGreaterThan(0);
-
-      await seeAll(page).click();
-      await expect(page.locator(FLAT_MAP)).toBeVisible();
-      expect(await place()).toBe(before);
-
-      await backToCampus(page).click();
-      await expect(page.locator(CAMPUS_MAP)).toBeVisible();
-      expect(await place()).toBe(before);
-    });
-
-    test("a flat map goes out to every pin and back", async ({ page, next }) => {
+    test("a flat map opens on campus and comes back to it", async ({ page, next }) => {
       await openMap(page, next, CAMPUSES.sfu);
       await expect(page.locator(FLAT_MAP)).toBeVisible();
       await expectPins(page, ON_CAMPUS);
       await picture(page, "sfu-1-campus");
       await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
-      await expect(seeAll(page)).toHaveText("See all on the map (13)");
-      await expectInReach(seeAll(page));
-      await expectInReach(backToCampus(page));
+      await expect(backToCampus(page)).toBeInViewport({ ratio: 1 });
 
       await category(page, "Business").click();
-      await expect(seeAll(page)).toHaveText("See all on the map (2)");
+      await expectPins(page, [EVENTS[2]!.title]);
       await expect(notOnMap(page)).toHaveCount(0);
-      await seeAll(page).click();
-      await expectEveryPinInReach(page, [EVENTS[2]!.title, EVENTS[12]!.title].sort());
-      await picture(page, "sfu-2-every-pin-filtered");
       await category(page, "Business").click();
 
-      await seeAll(page).click();
-      await expectEveryPinInReach(page, WITH_A_POINT);
-      await picture(page, "sfu-3-every-pin");
-
+      const map = (await page.locator(FLAT_MAP).boundingBox())!;
+      await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(map.x + map.width / 2 - 150, map.y + map.height / 2, { steps: 5 });
+      await page.mouse.up();
       await backToCampus(page).click();
       await expectPins(page, ON_CAMPUS);
-      await picture(page, "sfu-4-back-on-campus");
-
-      await page.reload();
-      await expect(page.locator(FLAT_MAP)).toBeVisible();
-      await picture(page, "sfu-5-opened-again");
-      await notOnMap(page).scrollIntoViewIfNeeded();
-      await picture(page, "sfu-6-line-below");
+      await picture(page, "sfu-2-back-on-campus");
     });
   });
 }

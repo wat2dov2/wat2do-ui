@@ -190,7 +190,6 @@
       "more": "+{{count}} więcej",
       "mapFailed": "Nie udało się wczytać mapy",
       "backToCampus": "Wróć do kampusu",
-      "seeAllOnMap": "Pokaż wszystko na mapie ({{count}})",
       "notOnMap": "Poza mapą: {{events}} (online lub jeszcze bez dokładnego miejsca)",
       "clusterAt": "{{count}} wydarzenie w {{location}}",
       "clusterAt_one": "{{count}} wydarzenie w {{location}}",

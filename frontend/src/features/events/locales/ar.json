@@ -202,7 +202,6 @@
       "more": "{{count}} أخرى",
       "mapFailed": "تعذر تحميل خريطة الفعاليات",
       "backToCampus": "العودة إلى الحرم الجامعي",
-      "seeAllOnMap": "عرض الكل على الخريطة ({{count}})",
       "notOnMap": "ليست على الخريطة: {{events}} (عبر الإنترنت أو بلا مكان محدد بعد)",
       "clusterAt": "{{count}} فعالية في {{location}}",
       "clusterAt_zero": "{{count}} فعالية في {{location}}",

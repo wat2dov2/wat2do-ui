@@ -178,7 +178,6 @@
       "more": "+{{count}} weitere",
       "mapFailed": "Die Veranstaltungskarte konnte nicht geladen werden",
       "backToCampus": "Zurück zum Campus",
-      "seeAllOnMap": "Alle auf der Karte zeigen ({{count}})",
       "notOnMap": "Nicht auf der Karte: {{events}} (online oder noch ohne genauen Ort)",
       "clusterAt": "{{count}} Veranstaltung in {{location}}",
       "clusterAt_one": "{{count}} Veranstaltung in {{location}}",

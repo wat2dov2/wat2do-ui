@@ -184,7 +184,6 @@
       "more": "+{{count}} altri",
       "mapFailed": "Impossibile caricare la mappa degli eventi",
       "backToCampus": "Torna al campus",
-      "seeAllOnMap": "Vedi tutto sulla mappa ({{count}})",
       "notOnMap": "Non sulla mappa: {{events}} (online o ancora senza un luogo preciso)",
       "clusterAt": "{{count}} evento a {{location}}",
       "clusterAt_one": "{{count}} evento a {{location}}",

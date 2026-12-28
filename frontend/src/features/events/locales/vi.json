@@ -172,7 +172,6 @@
       "more": "Thêm {{count}}",
       "mapFailed": "Không tải được bản đồ sự kiện",
       "backToCampus": "Quay lại khuôn viên",
-      "seeAllOnMap": "Xem tất cả trên bản đồ ({{count}})",
       "notOnMap": "Không có trên bản đồ: {{events}} (trực tuyến hoặc chưa có địa điểm chính xác)",
       "clusterAt": "{{count}} sự kiện tại {{location}}",
       "clusterAt_other": "{{count}} sự kiện tại {{location}}",

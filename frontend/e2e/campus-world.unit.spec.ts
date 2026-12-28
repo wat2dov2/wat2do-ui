@@ -3,10 +3,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
-import { campusPlaces, countLeftOff, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
+import { CAMPUS_PIN, campusPlaces, joinPlaces, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
 import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
-import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
+import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, projectToWorld, webMapZoom, worldToLatLon, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
 
 const ORIGIN: [number, number] = [43.47275, -80.5495];
@@ -33,9 +33,8 @@ const upcoming = [{ dtstart_utc: new Date(Date.now() + DAY_MS).toISOString(), dt
 
 /** [longitude, latitude] of a world point, for an event the feed geocoded there. */
 function coordinatesAt(x: number, z: number): [number, number] {
-  const [east] = projectToWorld(ORIGIN[0], ORIGIN[1] + 0.01, ORIGIN);
-  const [, south] = projectToWorld(ORIGIN[0] + 0.01, ORIGIN[1], ORIGIN);
-  return [ORIGIN[1] + x / east * 0.01, ORIGIN[0] + z / south * 0.01];
+  const [latitude, longitude] = worldToLatLon(x, z, ORIGIN);
+  return [longitude, latitude];
 }
 
 function event(id: number, location: string | null, extra: Partial<Event> = {}): Event {
@@ -73,7 +72,10 @@ test("a geocoded point joins the building it falls in, else the nearest one with
   expect(placeAtPoint([100, 32], places.values(), others, 30)).toBeNull();
 });
 
-test("each filtered event is counted at its building, and the rest are left off the map", () => {
+/** How many events each place holds. */
+const counts = ({ byPlace }: ReturnType<typeof placeEvents>) => Object.fromEntries([...byPlace].map(([id, placed]) => [id, placed.length]));
+
+test("each filtered event is counted at its building or at its venue anywhere, and the rest have no place", () => {
   const events = [
     event(1, "DC 1351", { free_food_on_campus: true }),
     event(2, "Davis Centre", { free_food_on_campus: true }),
@@ -87,46 +89,123 @@ test("each filtered event is counted at its building, and the rest are left off 
   const places = campusPlaces(WORLD);
   const others = otherBuildings(WORLD);
   const all = placeEvents(events, WORLD, places, others, ALIASES, 30);
-  // Zoom names no place, and an alias of a place the world does not have never pins anything: 5 and 8 stay off the map.
-  expect(Object.fromEntries([...all].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
-  // Neither has a point, so no map shows them; an event with a point off campus is on the flat map.
-  expect(countLeftOff(events, all)).toEqual({ elsewhere: 0, missing: 2 });
-  const trip = event(9, "Sheraton Hotel, Niagara Falls", { map_coordinates: [-79.07254, 43.091] } as Partial<Event>);
-  const withTrip = placeEvents([...events, trip], WORLD, places, others, ALIASES, 30);
-  expect(countLeftOff([...events, trip], withTrip)).toEqual({ elsewhere: 1, missing: 2 });
-  expect(countLeftOff([], placeEvents([], WORLD, places, others, ALIASES, 30))).toEqual({ elsewhere: 0, missing: 0 });
+  // Zoom names no place, and an alias of a place the world does not have never pins anything: 5 and 8 have no place.
+  expect(Object.fromEntries([...all.byPlace].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
+  expect(all.missing).toBe(2);
+
+  // Beyond the campus an event stands where the feed geocoded it, named by its location; a point a few metres off is the same venue.
+  const niagara = placeEvents([
+    ...events,
+    event(9, "Sheraton Hotel, 5875 Falls Ave, Niagara Falls", { map_coordinates: [-79.07254, 43.091] } as Partial<Event>),
+    event(10, "Sheraton (ballroom)", { map_coordinates: [-79.0726, 43.09105] } as Partial<Event>),
+    event(11, "The lawn", { map_coordinates: coordinatesAt(-200, -200) } as Partial<Event>),
+  ], WORLD, places, others, ALIASES, 30);
+  expect(niagara.missing).toBe(2);
+  const [sheraton, lawn] = [...niagara.places.values()].slice(-2);
+  expect(sheraton).toMatchObject({ title: "Sheraton Hotel", short: "Sheraton Hotel", note: "5875 Falls Ave, Niagara Falls", onCampus: false, building: -1 });
+  expect(lawn).toMatchObject({ title: "The lawn", note: "", onCampus: true, building: -1 });
+  expect(counts(niagara)).toEqual({ DC: 2, SLC: 1, MC: 2, LAKE: 1, [sheraton.id]: 2, [lawn.id]: 1 });
 
   // The map gets the list the filter bar already filtered: free food leaves MC 4020 out.
   const freeFood = filterEvents(events, {
     ...filterStateToStoreValues({ ...EMPTY_FILTER_STATE, freeFoodOnCampus: true }), startFrom: "", goingEventIds: [], campusSeasonOptions: [],
   }, () => "America/Toronto");
-  const filtered = placeEvents(freeFood, WORLD, places, others, ALIASES, 30);
-  expect(Object.fromEntries([...filtered].map(([id, placed]) => [id, placed.length]))).toEqual({ DC: 2, SLC: 1, MC: 1, LAKE: 1 });
+  expect(counts(placeEvents(freeFood, WORLD, places, others, ALIASES, 30))).toEqual({ DC: 2, SLC: 1, MC: 1, LAKE: 1 });
+  expect(placeEvents([], WORLD, places, others, ALIASES, 30)).toEqual({ places: new Map(), byPlace: new Map(), missing: 0 });
 });
 
-test("the camera stays over the campus, within its zoom and tilt, whatever it is asked", () => {
-  const limits: WorldViewLimits = { box: [-1658, -1305, 1658, 1306], minDistance: 90, maxDistance: 3200, maxTilt: 70 * Math.PI / 180 };
-  expect(clampView({ x: 5000, z: -5000, distance: 10, tilt: 2, heading: 7 }, limits)).toEqual({ x: 1658, z: -1305, distance: 90, tilt: limits.maxTilt, heading: 7 });
-  expect(clampView({ x: -2000, z: 2000, distance: 99999, tilt: -1, heading: -1 }, limits)).toEqual({ x: -1658, z: 1306, distance: 3200, tilt: 0.02, heading: -1 });
-  const inside = { x: 12, z: -40, distance: 800, tilt: 0.9, heading: 0.3 };
-  expect(clampView(inside, limits)).toEqual(inside);
+test("the pins hold every event that has a place from any height, joined from far out and apart up close", () => {
+  const at = (id: number, location: string, coordinates: [number, number]) => event(id, location, { map_coordinates: coordinates } as Partial<Event>);
+  const placed = placeEvents([
+    event(1, "DC 1351"), event(2, "DC 1350"), event(3, "MC 4020"), event(4, "Zoom"),
+    at(5, "Nathan Phillips Square, Toronto", [-79.38384, 43.65271]), at(6, "Union Station, Toronto", [-79.38063, 43.64523]), at(7, "Union Station", [-79.38063, 43.64523]),
+    at(8, "Mont Tremblant", [-74.55599, 46.2246]), at(9, "Victoria Peak, Hong Kong", [114.1455, 22.2759]),
+  ], WORLD, campusPlaces(WORLD), otherBuildings(WORLD), ALIASES, 30);
+  const pins = (metresPerPixel: number, campusName: string | null) => joinPlaces(placed, metresPerPixel * 72, campusName);
+  const named = (list: ReturnType<typeof pins>) => list.map(pin => `${pin.title} ${pin.places.length} (${pin.count})`).sort();
+
+  // Up close every building and venue stands alone, however near its neighbour the buildings are.
+  expect(named(pins(1, null))).toEqual(["Davis Centre 1 (2)", "Mathematics & Computer 1 (1)", "Mont Tremblant 1 (1)", "Nathan Phillips Square 1 (1)", "Union Station 1 (2)", "Victoria Peak 1 (1)"]);
+  // Over the city the campus is one pin, and downtown another, at its busiest venue.
+  expect(named(pins(60, "Waterloo"))).toEqual(["Mont Tremblant 1 (1)", "Union Station 2 (3)", "Victoria Peak 1 (1)", "Waterloo 2 (3)"]);
+  // Over the country Toronto joins the campus, which keeps its name; a filter that leaves no event on campus leaves no campus pin.
+  expect(named(pins(4000, "Waterloo"))).toEqual(["Mont Tremblant 1 (1)", "Victoria Peak 1 (1)", "Waterloo 4 (6)"]);
+  expect(pins(4000, "Waterloo").some(pin => pin.id === CAMPUS_PIN)).toBe(true);
+  expect(joinPlaces(placeEvents([at(9, "Victoria Peak", [114.1455, 22.2759])], WORLD, campusPlaces(WORLD), [], ALIASES, 30), 1e6, "Waterloo").map(pin => pin.title)).toEqual(["Victoria Peak"]);
+  for (let metresPerPixel = 0.1; metresPerPixel < 1e5; metresPerPixel *= 2) {
+    expect(pins(metresPerPixel, metresPerPixel >= 4 ? "Waterloo" : null).reduce((sum, pin) => sum + pin.count, 0)).toBe(8);
+  }
+});
+
+test("any point on Earth has its place on the campus's map, and comes back from it", () => {
+  for (const [latitude, longitude] of [ORIGIN, [43.48, -80.54], [22.2759, 114.1455], [-33.8568, 151.2153], [64.1466, -21.9426]]) {
+    const [x, z] = projectToWorld(latitude, longitude, ORIGIN);
+    const [back, around] = worldToLatLon(x, z, ORIGIN);
+    expect(back).toBeCloseTo(latitude, 9);
+    expect(((around - longitude) % 360 + 540) % 360 - 180).toBeCloseTo(0, 9);
+    // The short way round: Hong Kong lies west of Waterloo, across the Pacific.
+    expect(Math.abs(x)).toBeLessThanOrEqual(earthMap(ORIGIN).width / 2);
+  }
+  // Metres are metres on campus: a hundredth of a degree is 808 m east and 1111 m south there.
+  expect(projectToWorld(ORIGIN[0], ORIGIN[1] + 0.01, ORIGIN)[0]).toBeCloseTo(809, 0);
+  expect(projectToWorld(ORIGIN[0] - 0.01, ORIGIN[1], ORIGIN)[1]).toBeCloseTo(1111, 0);
+  // One zoom level is half the distance; the whole world is 512 px wide at zoom 0.
+  expect(webMapZoom(1000, 900, ORIGIN) - webMapZoom(2000, 900, ORIGIN)).toBeCloseTo(1, 9);
+  expect(webMapZoom(earthMap(ORIGIN).width, 512, ORIGIN)).toBeCloseTo(0, 2);
+});
+
+test("the camera goes anywhere on Earth and out to all of it, never past the poles, and lower the nearer it is", () => {
+  const earth = earthMap(ORIGIN);
+  const limits: WorldViewLimits = { minDistance: 90, maxTilt: 70 * Math.PI / 180, earth, screen: { width: 1400, height: 700, focal: 960 } };
+  const hongKong = projectToWorld(22.2759, 114.1455, ORIGIN);
+  const there = { x: hongKong[0], z: hongKong[1], distance: 800, tilt: 0.9, heading: 0.3 };
+  expect(clampView(there, limits)).toEqual(there);
+  expect(clampView({ x: 0, z: 0, distance: 10, tilt: 2, heading: 7 }, limits)).toEqual({ x: 0, z: 0, distance: 90, tilt: limits.maxTilt, heading: 7 });
+  // As far out as it goes the Earth is as wide as the map, and the view stays between its edges.
+  const out = clampView({ x: 0, z: -1e9, distance: 1e12, tilt: 0.9, heading: 0 }, limits);
+  expect(out.distance / limits.screen.focal * limits.screen.width).toBeCloseTo(earth.width, 0);
+  expect(out.z - limits.screen.height / 2 * out.distance / limits.screen.focal).toBeCloseTo(earth.north, 0);
+
+  // The tilt a campus is seen at flattens on the way out, to straight down on a country, and comes back on the way in.
+  const tiltAt = (distance: number) => drawnTilt({ ...there, distance }, limits.maxTilt);
+  expect(tiltAt(1150)).toBe(0.9);
+  expect(tiltAt(3200)).toBe(0.9);
+  expect(tiltAt(30_000)).toBeLessThan(0.9);
+  expect(tiltAt(100_000)).toBeLessThan(tiltAt(30_000));
+  expect(tiltAt(1e6)).toBe(0.02);
+});
+
+test("a flight starts here, ends there, and goes out far enough on the way to see both", () => {
+  const home = { x: 340, z: 190, distance: 1150, tilt: 0.9, heading: 0.3 };
+  const [x, z] = projectToWorld(43.65271, -79.38384, ORIGIN);
+  const toronto = { x, z, distance: 500, tilt: 0.7, heading: 0.3 };
+  const { at, length } = flightBetween(home, toronto);
+  for (const [progress, view] of [[0, home], [1, toronto]] as const) {
+    for (const key of ["x", "z", "distance", "tilt", "heading"] as const) expect(at(progress)[key] / view[key]).toBeCloseTo(1, 4);
+  }
+  expect(at(0.5).distance).toBeGreaterThan(Math.hypot(x, z) / 4);
+  expect(flightBetween(home, { ...toronto, x: x * 10 }).length).toBeGreaterThan(length);
+  // Straight in, it only zooms.
+  const down = flightBetween({ ...home, distance: 1e6 }, home);
+  expect(down.at(0.5)).toMatchObject({ x: home.x, z: home.z });
+  expect(down.at(0.5).distance).toBeCloseTo(Math.sqrt(1e6 * home.distance), 0);
 });
 
 test("the camera centres on the part of the map the filter bar, the place card and the sheet leave clear", () => {
-  // Where the camera's target lands on a 1000 x 600 map.
-  const centre = (cover: MapCover) => {
-    const offset = clearViewOffset(1000, 600, cover);
-    return offset ? [offset.fullWidth / 2 - offset.x, offset.fullHeight / 2 - offset.y] : [500, 300];
+  // Where the camera's target lands on a 1000 x 600 map, from its middle.
+  const centre = (top: number, right: number, bottom: number) => {
+    const { x, y } = clearCentre(1000, 600, { top, right, bottom });
+    return [500 + x, 300 + y];
   };
-  expect(clearViewOffset(1000, 600, { top: 0, right: 0, bottom: 0 })).toBeNull();
+  expect(centre(0, 0, 0)).toEqual([500, 300]);
   // Below the filter bar's 56 px band.
-  expect(centre({ top: 56, right: 0, bottom: 0 })).toEqual([500, 328]);
+  expect(centre(56, 0, 0)).toEqual([500, 328]);
   // Left of a 360 px card, below the band.
-  expect(centre({ top: 56, right: 360, bottom: 0 })).toEqual([320, 328]);
+  expect(centre(56, 360, 0)).toEqual([320, 328]);
   // Between the band and a 170 px sheet.
-  expect(centre({ top: 56, right: 0, bottom: 170 })).toEqual([500, 243]);
+  expect(centre(56, 0, 170)).toEqual([500, 243]);
   // A sheet open over everything below the band leaves nothing to centre on, so the view stays put.
-  expect(centre({ top: 56, right: 0, bottom: 560 })).toEqual([500, 300]);
+  expect(centre(56, 0, 560)).toEqual([500, 300]);
 });
 
 /** The schools with a committed world file. */
@@ -148,7 +227,7 @@ test("every campus world is listed, and its building table names exactly its bui
     const places = campusPlaces(world);
     const tableIds = buildingResolver(school)!.buildings.map(building => building.id).sort();
     expect(tableIds).toEqual([...places.values()].filter(place => place.building >= 0).map(place => place.id).sort());
-    // Every place stands inside the pan box, so the camera can reach it.
+    // Every place stands inside the campus's box, past which its buildings sink into the map around it.
     const [x0, z0, x1, z1] = world.box;
     for (const place of places.values()) {
       expect(place.x).toBeGreaterThanOrEqual(x0);
@@ -163,7 +242,7 @@ test("real locations clubs wrote land on the right buildings", () => {
   const placedAt = (school: string, locations: string[]) => {
     const world = readWorld(school);
     const aliases = buildingAliases(buildingResolver(school)!.buildings);
-    const placed = placeEvents(locations.map((location, index) => event(index + 1, location)), world, campusPlaces(world), otherBuildings(world), aliases, 30);
+    const { byPlace: placed } = placeEvents(locations.map((location, index) => event(index + 1, location)), world, campusPlaces(world), otherBuildings(world), aliases, 30);
     return Object.fromEntries([...placed].map(([id, items]) => [id, items.map(item => item.id)]));
   };
   // "Online (Discord)" stays off the map.

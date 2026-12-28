@@ -1037,9 +1037,12 @@ def test_event_view_controls_reject_invalid_configuration(tmp_path, field, value
     [
         ("min_distance_metres", 0),
         ("min_distance_metres", 4000),
-        ("max_distance_metres", 30000),
         ("max_tilt_degrees", 90),
         ("place_snap_metres", -1),
+        ("pin_reach_px", 0),
+        ("campus_pin_metres_per_pixel", 0),
+        ("tiles_url", "http://tiles.example/planet"),
+        ("glyphs_url", "https://tiles.example/fonts"),
         ("slow_frame_ms", 0),
     ],
 )

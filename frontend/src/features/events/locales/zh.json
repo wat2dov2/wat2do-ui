@@ -172,7 +172,6 @@
       "more": "另有 {{count}} 项",
       "mapFailed": "无法加载活动地图",
       "backToCampus": "回到校园",
-      "seeAllOnMap": "在地图上查看全部（{{count}}）",
       "notOnMap": "不在地图上：{{events}}（线上或暂无确切地点）",
       "clusterAt": "{{location}} 有 {{count}} 个活动",
       "clusterAt_other": "{{location}} 有 {{count}} 个活动",

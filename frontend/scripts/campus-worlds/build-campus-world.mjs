@@ -24,7 +24,7 @@ import { parseArgs } from "node:util";
 import { WORLD_STEP_METRES as STEP, projectToWorld } from "../../src/features/events/lib/campusWorldGeometry.ts";
 
 const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
-/** Footprints are kept this far past the pan box, so the fog hides where the world ends. */
+/** Footprints are kept this far past the campus's box, over which the campus gives way to the map around it. */
 const MARGIN_METRES = 450;
 /** Building outlines are simplified to this tolerance, in metres. */
 const BUILDING_TOLERANCE = 0.45;

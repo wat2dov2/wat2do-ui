@@ -178,7 +178,6 @@
       "more": "{{count}} ਹੋਰ",
       "mapFailed": "ਸਮਾਗਮਾਂ ਦਾ ਨਕਸ਼ਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ",
       "backToCampus": "ਕੈਂਪਸ ਵੱਲ ਵਾਪਸ ਜਾਓ",
-      "seeAllOnMap": "ਨਕਸ਼ੇ ’ਤੇ ਸਭ ਦੇਖੋ ({{count}})",
       "notOnMap": "ਨਕਸ਼ੇ ’ਤੇ ਨਹੀਂ: {{events}} (ਔਨਲਾਈਨ ਜਾਂ ਹਾਲੇ ਕੋਈ ਪੱਕੀ ਥਾਂ ਨਹੀਂ)",
       "clusterAt": "{{location}} ਵਿਖੇ {{count}} ਸਮਾਗਮ",
       "clusterAt_one": "{{location}} ਵਿਖੇ {{count}} ਸਮਾਗਮ",
