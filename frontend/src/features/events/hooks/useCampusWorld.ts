@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { campusPlaces, otherBuildings, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
+import { campusPlaces, countLeftOff, otherBuildings, placeEvents, type CampusWorldAsset } from "@/features/events/lib/campusWorld";
 import { loadCampusWorldModule } from "@/features/events/lib/campusWorlds";
 import { controlBox } from "@/shared/config/controlBox";
 import { buildingAliases, buildingResolver } from "@/shared/lib/campusBuildings";
@@ -31,13 +31,14 @@ export function prefetchCampusWorld(school: string): Promise<void> {
   return getQueryClient().prefetchQuery(campusWorldQueryOptions(school));
 }
 
-/** A school's 3D campus world, and the given (already filtered) events pinned to its places. */
+/** A school's 3D campus world, and the given (already filtered) events pinned to its places, with how many it leaves off. */
 export function useCampusWorld(school: string, events: Event[]) {
   const query = useQuery(campusWorldQueryOptions(school));
   const data = query.data;
-  const byPlace = useMemo(
-    () => data ? placeEvents(events, data.world, data.places, data.others, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres) : null,
-    [data, events],
-  );
-  return { world: data?.world, places: data?.places, byPlace, failed: query.isError };
+  const pinned = useMemo(() => {
+    if (!data) return null;
+    const byPlace = placeEvents(events, data.world, data.places, data.others, data.aliases, controlBox.eventDiscovery.views.campus_world.place_snap_metres);
+    return { byPlace, ...countLeftOff(events, byPlace) };
+  }, [data, events]);
+  return { world: data?.world, places: data?.places, pinned, failed: query.isError };
 }

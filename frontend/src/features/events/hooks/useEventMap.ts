@@ -9,7 +9,10 @@ export interface EventMapVenue {
   events: Event[];
 }
 
-/** Group events by the coordinates the feed stores with each one; the original location is display text. */
+/**
+ * Group events by the coordinates the feed stores with each one; the original location is display text.
+ * `missing` counts the events without any (online, or no exact place yet).
+ */
 export function useEventMap(events: Event[], schoolSlug: string) {
   const center = campusCenter(schoolSlug) ?? undefined;
   const venues = useMemo(() => {
@@ -24,5 +27,6 @@ export function useEventMap(events: Event[], schoolSlug: string) {
     }
     return [...byCoordinates.values()];
   }, [events]);
-  return { venues, center };
+  const missing = useMemo(() => events.filter(event => !event.map_coordinates).length, [events]);
+  return { venues, center, missing };
 }

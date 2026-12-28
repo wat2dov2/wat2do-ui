@@ -100,7 +100,8 @@ export function placeAtPoint(point: WorldPoint, places: Iterable<CampusPlace>, o
 /**
  * The events at each place, in the order given: each is pinned by the place
  * its location names, else by the point the feed geocoded it to; one neither
- * finds (online, off campus, a place the world lacks) is left off the map.
+ * finds (online, off campus, a place the world lacks) is left off the map
+ * (`countLeftOff`).
  * The aliases name buildings (the school's building table); a place that is
  * not a building, such as a lake, is named by its own name.
  */
@@ -126,4 +127,12 @@ export function placeEvents(
     else byPlace.set(placeId, [event]);
   }
   return byPlace;
+}
+
+/** Of the events `placeEvents` left off the map: how many have a point `elsewhere`, and how many have none (`missing`). */
+export function countLeftOff(events: readonly Event[], byPlace: ReadonlyMap<string, readonly Event[]>): { elsewhere: number; missing: number } {
+  const onCampus = new Set([...byPlace.values()].flat());
+  const leftOff = events.filter(event => !onCampus.has(event));
+  const elsewhere = leftOff.filter(event => event.map_coordinates).length;
+  return { elsewhere, missing: leftOff.length - elsewhere };
 }

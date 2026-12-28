@@ -246,9 +246,10 @@ for (const theme of ["light", "dark"] as const) {
       test("a mistyped campus puts the one it meant first", async ({ page, next }) => {
         await open(page, next, theme);
         await page.goto(`${campusUrl("waterlo")}/events`);
-        await expect(page.getByText("Did you mean University of Waterloo?")).toBeVisible();
-        expect((await names(cards(page)))[0]).toBe("University of Waterloo");
+        // The page streams in, so for a moment the hidden copy and the shown one are both there.
+        await expect(page.getByText("Did you mean University of Waterloo?").filter({ visible: true })).toBeVisible();
         await expect(cards(page)).toHaveCount(SCHOOL_DIRECTORY.length);
+        expect((await names(cards(page)))[0]).toBe("University of Waterloo");
         if (size === "mobile") await page.setViewportSize({ width: 360, height: 780 });
         await expectNothingCutOff(page);
         await picture(page, "campus-close");

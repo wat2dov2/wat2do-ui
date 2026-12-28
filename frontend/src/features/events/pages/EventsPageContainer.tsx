@@ -1,6 +1,6 @@
 import { useMemo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EVENT_MAP_VIEW_CLASS, EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
+import { EventsBrowseViews } from "@/features/events/components/EventsBrowseViews";
 import { EventsPageHeader } from "@/features/events/components/EventsPageHeader";
 import { EventHighlightSections } from "@/features/events/components/EventHighlightSections";
 import { Button } from "@/shared/ui/button";
@@ -10,7 +10,6 @@ import type { Event } from "@/shared/types";
 import { usePosterLandingConfirmation } from "@/features/qrcode/hooks/usePosterLandingConfirmation";
 import { EmptyState, LoadFailureNotice } from "@/shared/feedback";
 import { Stack } from "@/shared/layout";
-import { cn } from "@/shared/lib/utils";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
 import type { EventFeedFirstScreen } from "@/features/events/lib/eventFeedFirstScreen";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
@@ -134,7 +133,7 @@ export function EventsPageContainer({
 
         <Stack
           as="main"
-          className={cn("relative z-10 w-full", view === "map" && EVENT_MAP_VIEW_CLASS)}
+          className="relative z-10 w-full"
           role="main"
           aria-label={t("search.ariaLabel")}
         >

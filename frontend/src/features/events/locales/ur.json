@@ -178,6 +178,8 @@
       "more": "مزید {{count}}",
       "mapFailed": "تقریبات کا نقشہ لوڈ نہیں ہو سکا",
       "backToCampus": "کیمپس پر واپس جائیں",
+      "seeAllOnMap": "نقشے پر سب دیکھیں ({{count}})",
+      "notOnMap": "نقشے پر نہیں: {{events}} (آن لائن یا ابھی کوئی درست جگہ نہیں)",
       "clusterAt": "{{location}} پر {{count}} تقریب",
       "clusterAt_one": "{{location}} پر {{count}} تقریب",
       "clusterAt_other": "{{location}} پر {{count}} تقریبات",

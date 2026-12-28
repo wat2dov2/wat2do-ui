@@ -178,6 +178,8 @@
       "more": "{{count}} مورد دیگر",
       "mapFailed": "نقشه رویدادها بارگیری نشد",
       "backToCampus": "بازگشت به پردیس",
+      "seeAllOnMap": "نمایش همه روی نقشه ({{count}})",
+      "notOnMap": "روی نقشه نیست: {{events}} (آنلاین یا هنوز بدون مکان دقیق)",
       "clusterAt": "{{count}} رویداد در {{location}}",
       "clusterAt_one": "{{count}} رویداد در {{location}}",
       "clusterAt_other": "{{count}} رویداد در {{location}}",

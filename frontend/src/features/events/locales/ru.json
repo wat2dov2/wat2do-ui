@@ -190,6 +190,8 @@
       "more": "Ещё {{count}}",
       "mapFailed": "Не удалось загрузить карту событий",
       "backToCampus": "Вернуться к кампусу",
+      "seeAllOnMap": "Показать все на карте ({{count}})",
+      "notOnMap": "Не на карте: {{events}} (онлайн или пока без точного места)",
       "clusterAt": "{{count}} событие в {{location}}",
       "clusterAt_one": "{{count}} событие в {{location}}",
       "clusterAt_few": "{{count}} события в {{location}}",

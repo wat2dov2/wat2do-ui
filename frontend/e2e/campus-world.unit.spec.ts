@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
-import { campusPlaces, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
+import { campusPlaces, countLeftOff, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
 import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
 import { clampView, clearViewOffset, projectToWorld, type MapCover, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
@@ -89,6 +89,12 @@ test("each filtered event is counted at its building, and the rest are left off 
   const all = placeEvents(events, WORLD, places, others, ALIASES, 30);
   // Zoom names no place, and an alias of a place the world does not have never pins anything: 5 and 8 stay off the map.
   expect(Object.fromEntries([...all].map(([id, placed]) => [id, placed.map(item => item.id)]))).toEqual({ DC: [1, 2], SLC: [3], MC: [4, 6], LAKE: [7] });
+  // Neither has a point, so no map shows them; an event with a point off campus is on the flat map.
+  expect(countLeftOff(events, all)).toEqual({ elsewhere: 0, missing: 2 });
+  const trip = event(9, "Sheraton Hotel, Niagara Falls", { map_coordinates: [-79.07254, 43.091] } as Partial<Event>);
+  const withTrip = placeEvents([...events, trip], WORLD, places, others, ALIASES, 30);
+  expect(countLeftOff([...events, trip], withTrip)).toEqual({ elsewhere: 1, missing: 2 });
+  expect(countLeftOff([], placeEvents([], WORLD, places, others, ALIASES, 30))).toEqual({ elsewhere: 0, missing: 0 });
 
   // The map gets the list the filter bar already filtered: free food leaves MC 4020 out.
   const freeFood = filterEvents(events, {
