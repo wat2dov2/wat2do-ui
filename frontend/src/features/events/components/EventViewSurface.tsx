@@ -6,7 +6,8 @@ import { Skeleton } from "@/shared/ui/skeleton";
 type EventViewSurfaceProps = ComponentProps<"div"> & { variant?: "calendar" | "map" | "world" };
 
 // The maps take most of the screen, so the page still scrolls to what sits above and below them.
-const MAP_CLASS = "h-[75dvh] min-h-96 rounded-xl border border-border";
+const MAP_CLASS = "h-[max(75dvh,24rem)] rounded-xl border border-border";
+const MAP_HOLD_CLASS = "min-h-[max(75dvh,24rem)]";
 
 const VARIANT_CLASS = {
   calendar: "h-[min(75vh,44rem)] min-h-96 rounded-xl border border-border",
@@ -30,6 +31,14 @@ export function EventMapSurface({ missing, ...props }: Pick<EventViewSurfaceProp
       {missing > 0 ? <p className="text-sm text-muted-foreground">{t("events.views.notOnMap", { events: t("events.views.placeEvents", { count: missing }) })}</p> : null}
     </Stack>
   );
+}
+
+/**
+ * Keeps a map's height while one map takes another's place. Safari lays the
+ * page out between the two, and a page gone short sends the reader to its top.
+ */
+export function EventMapHold({ children }: Pick<EventViewSurfaceProps, "children">) {
+  return <div data-slot="event-map-hold" className={MAP_HOLD_CLASS}>{children}</div>;
 }
 
 /** The view before its events arrive; `children` lie over it (a failed load's notice). */
