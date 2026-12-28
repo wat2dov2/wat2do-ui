@@ -14,6 +14,8 @@ export interface CampusSurroundingsOptions {
   /** The vector tiles (OpenMapTiles layers) and the glyphs of its names. */
   tilesUrl: string;
   glyphsUrl: string;
+  /** The zoom from which out the campus itself no longer shows, so its water may change colour. */
+  goneZoom: number;
   /** Its first picture is complete. */
   onReady: () => void;
 }
@@ -22,6 +24,8 @@ export interface CampusSurroundingsOptions {
 export interface NameOver {
   text: string;
   at: [longitude: number, latitude: number];
+  /** How far right and down of there its middle stands, in pixels. */
+  offset: [x: number, y: number];
 }
 
 /** The campus camera in a web map's terms: degrees and pixels. */
@@ -52,20 +56,26 @@ const ROAD_CASING_PIXELS = 1.4;
 const TRUE_WIDTH_ZOOM = 14;
 /** MapLibre only estimates how far the top of the map is, and a little short when the centre stands above the middle (over a sheet): it draws this many times further. */
 const FURTHER = 1.1;
-/** The source of the names over the map. */
-const NAMES_OVER = "names-over";
+/** The source of the names over the map, and the size of their letters. */
+const NAMES_OVER = "names-over", NAMES_OVER_SIZE = 13;
+/** Zoom levels the water takes to turn calm once the campus is gone. */
+const WATER_TURNS = 1.3;
 
-/** The names of places, busiest first: which, at which zooms, and how large (from the first zoom to the last). */
-const NAMES: { id: string; classes: string[]; from: number; to: number; size: [number, number]; bold: boolean }[] = [
-  { id: "countries", classes: ["country"], from: 0, to: 7, size: [11, 18], bold: true },
-  { id: "states", classes: ["state", "province"], from: 4, to: 8, size: [10, 14], bold: false },
-  { id: "cities", classes: ["city"], from: 3.5, to: 14, size: [11, 20], bold: true },
-  { id: "towns", classes: ["town"], from: 7.5, to: 15, size: [11, 17], bold: false },
-  { id: "villages", classes: ["village", "suburb", "borough"], from: 10.5, to: 16, size: [10, 14], bold: false },
-  { id: "neighbourhoods", classes: ["neighbourhood", "quarter", "hamlet"], from: 13, to: 18, size: [10, 14], bold: false },
+/** The names of places, busiest first: which, at which zooms, and how large (from the first zoom to the last). All are smaller, lighter and fainter than the names of events. */
+const NAMES: { id: string; classes: string[]; from: number; to: number; size: [number, number] }[] = [
+  { id: "countries", classes: ["country"], from: 0, to: 7, size: [10, 12] },
+  { id: "states", classes: ["state", "province"], from: 4, to: 8, size: [9.5, 11] },
+  { id: "cities", classes: ["city"], from: 3.5, to: 14, size: [10.5, 12] },
+  { id: "towns", classes: ["town"], from: 7.5, to: 15, size: [10, 11.5] },
+  { id: "villages", classes: ["village", "suburb", "borough"], from: 10.5, to: 16, size: [9.5, 11] },
+  { id: "neighbourhoods", classes: ["neighbourhood", "quarter", "hamlet"], from: 13, to: 18, size: [9.5, 11] },
 ];
 
-function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl }: CampusSurroundingsOptions): StyleSpecification {
+/** The campus's own water while the campus shows; further out, where it is whole oceans, a calmer one. */
+const waterColour = ({ ground }: Kit, goneZoom: number): ExpressionSpecification =>
+  ["interpolate", ["linear"], ["zoom"], goneZoom - WATER_TURNS, ground.farWater, goneZoom, ground.water];
+
+function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl, goneZoom }: CampusSurroundingsOptions): StyleSpecification {
   const { ground, building, label } = kit;
   const source = "world";
   const pixels = (metres: number, zoom: number) => metres * 2 ** (zoom - webMapZoom(1, 1, origin));
@@ -73,7 +83,8 @@ function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl }: Campu
   const width = (metres: number, least: number): ExpressionSpecification => ["interpolate", ["exponential", 2], ["zoom"],
     4, least * 0.5, 10, Math.max(least, pixels(metres, 10)), TRUE_WIDTH_ZOOM, pixels(metres, TRUE_WIDTH_ZOOM), 24, pixels(metres, 24)];
   const classIn = (classes: string[]): ExpressionSpecification => ["match", ["get", "class"], classes, true, false];
-  const area = (id: string, sourceLayer: string, colour: string, filter?: FilterSpecification): LayerSpecification =>
+  const water = waterColour(kit, goneZoom);
+  const area = (id: string, sourceLayer: string, colour: string | ExpressionSpecification, filter?: FilterSpecification): LayerSpecification =>
     ({ id, type: "fill", source, "source-layer": sourceLayer, ...(filter && { filter }), paint: { "fill-color": colour } });
   const road = ({ classes, metres, least, colour, from, edged }: (typeof ROADS)[number], casing: boolean): LayerSpecification[] => casing && !edged ? [] : [{
     id: `${casing ? "casing" : "road"}-${classes[0]}`, type: "line", source, "source-layer": "transportation", minzoom: from,
@@ -100,11 +111,11 @@ function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl }: Campu
       area("woods", "landcover", ground.wood, classIn(["wood", "grass"])),
       area("parks", "park", ground.park),
       area("fields", "landuse", ground.pitch, classIn(["pitch", "track", "cemetery"])),
-      area("water", "water", ground.water, ["!=", ["get", "brunnel"], "tunnel"]),
+      area("water", "water", water, ["!=", ["get", "brunnel"], "tunnel"]),
       {
         id: "streams", type: "line", source, "source-layer": "waterway", minzoom: 8,
         filter: ["!=", ["get", "brunnel"], "tunnel"],
-        paint: { "line-color": ground.water, "line-width": width(LINE_METRES[5], 0.8) },
+        paint: { "line-color": water, "line-width": width(LINE_METRES[5], 0.8) },
       },
       ...ROADS.flatMap(kind => road(kind, true)),
       ...ROADS.flatMap(kind => road(kind, false)),
@@ -113,23 +124,23 @@ function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl }: Campu
       border("countries-border", 2, 1.4, 0),
       {
         id: "street-names", type: "symbol", source, "source-layer": "transportation_name", minzoom: 14,
-        layout: { "symbol-placement": "line", "text-field": name, "text-font": ["Noto Sans Regular"], "text-size": 11 },
-        paint: { ...text, "text-opacity": 0.75 },
+        layout: { "symbol-placement": "line", "text-field": name, "text-font": ["Noto Sans Regular"], "text-size": 10.5 },
+        paint: { ...text, "text-opacity": 0.6 },
       },
-      ...NAMES.map(({ id, classes, from, to, size, bold }): LayerSpecification => ({
+      ...NAMES.map(({ id, classes, from, to, size }): LayerSpecification => ({
         id, type: "symbol", source, "source-layer": "place", minzoom: from, maxzoom: to,
         filter: classIn(classes),
         layout: {
-          "text-field": name, "text-font": [bold ? "Noto Sans Bold" : "Noto Sans Regular"], "text-max-width": 8,
+          "text-field": name, "text-font": ["Noto Sans Regular"], "text-max-width": 8,
           "text-size": ["interpolate", ["linear"], ["zoom"], from, size[0], to, size[1]],
           "symbol-sort-key": ["coalesce", ["get", "rank"], 99],
         },
-        paint: { ...text, "text-opacity": 0.8 },
+        paint: { ...text, "text-opacity": 0.65 },
       })).reverse(),
       // Drawn by the page, over everything; here, unseen, they only take their place before any name of the map's own.
       {
         id: NAMES_OVER, type: "symbol", source: NAMES_OVER,
-        layout: { "text-field": ["get", "text"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-max-width": 99, "text-anchor": "bottom", "text-allow-overlap": true, "text-padding": 4 },
+        layout: { "text-field": ["get", "text"], "text-font": ["Noto Sans Bold"], "text-size": NAMES_OVER_SIZE, "text-max-width": 99, "text-offset": ["array", "number", 2, ["get", "offset"]], "text-allow-overlap": true, "text-padding": 4 },
         paint: { "text-opacity": 0 },
       },
     ],
@@ -146,10 +157,12 @@ export class CampusSurroundings {
   /** Its first picture is complete, so the campus can give way to it. */
   ready = false;
   private readonly map: WebMap;
+  private readonly kit: Kit;
   private fov = 0;
 
   constructor(options: CampusSurroundingsOptions, view: SurroundingsView, pixelRatio: number) {
     const { center, zoom, pitch, bearing } = view;
+    this.kit = options.kit;
     this.map = new WebMap({
       container: options.container,
       style: surroundingsStyle(options),
@@ -187,15 +200,18 @@ export class CampusSurroundings {
 
   /** The names the page draws over the map now. */
   keepClearOf(names: readonly NameOver[]) {
-    const features = names.map(({ text, at }) => ({ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: at }, properties: { text } }));
+    const features = names.map(({ text, at, offset }) => ({ type: "Feature" as const, geometry: { type: "Point" as const, coordinates: at }, properties: { text, offset: offset.map(pixels => pixels / NAMES_OVER_SIZE) } }));
     const show = () => this.map.getSource<GeoJSONSource>(NAMES_OVER)?.setData({ type: "FeatureCollection", features });
     if (this.map.isStyleLoaded()) show();
     else this.map.once("styledata", show);
   }
 
-  /** Fits its element again, at this many device pixels per pixel. */
-  resize(pixelRatio: number) {
+  /** Fits its element again, at this many device pixels per pixel; the campus is gone from sight from another zoom then. */
+  resize(pixelRatio: number, goneZoom: number) {
     this.map.setPixelRatio(pixelRatio);
+    if (!this.ready) return;
+    this.map.setPaintProperty("water", "fill-color", waterColour(this.kit, goneZoom));
+    this.map.setPaintProperty("streams", "line-color", waterColour(this.kit, goneZoom));
   }
 
   dispose() {

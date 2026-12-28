@@ -117,6 +117,15 @@ async function expectPins(page: Page, expected: string[]) {
 const heldByPins = (page: Page) => page.locator(CAMPUS_PINS).evaluateAll(pins =>
   pins.reduce((sum, pin) => sum + Number(/\((\d+)\)$/.exec(pin.textContent ?? "")?.[1]), 0));
 
+/** No two names on the 3D campus map touch. */
+async function expectNamesApart(page: Page) {
+  const boxes = await page.locator(`${CAMPUS_PINS}:visible`).evaluateAll(pins => pins.map(pin => ({ name: pin.textContent, box: pin.getBoundingClientRect().toJSON() as DOMRect })));
+  const touching = boxes.flatMap((a, index) => boxes.slice(index + 1)
+    .filter(b => a.box.left < b.box.right && b.box.left < a.box.right && a.box.top < b.box.bottom && b.box.top < a.box.bottom)
+    .map(b => `${a.name} / ${b.name}`));
+  expect(touching).toEqual([]);
+}
+
 /** Presses a pin where it stands, as a mouse does: click() finds the canvas over a name on a wide page, a press does not. */
 async function pressPin(page: Page, name: RegExp) {
   const pin = page.locator(`${CAMPUS_PINS}:visible`).filter({ hasText: name });
@@ -146,6 +155,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       expect(await surroundings.boundingBox()).toEqual(await canvas.boundingBox());
       expect(await surroundings.locator("canvas").boundingBox()).toEqual(await canvas.boundingBox());
       await picture(page, "york-1-campus");
+      await expectNamesApart(page);
 
       await pressPin(page, /^Vari Hall/);
       const card = page.locator(".campus-place-card");
@@ -171,6 +181,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(backToCampus(page)).toHaveCount(0);
       expect(await heldByPins(page)).toBe(13);
       await picture(page, "york-3-city");
+      await expectNamesApart(page);
 
       // A venue off campus opens the same card, and the way back to campus shows while the campus is out of sight.
       await pressPin(page, /^44 Toronto/);
@@ -186,10 +197,12 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect.poll(() => page.locator(CAMPUS_PINS).count()).toBeLessThan(4);
       expect(await heldByPins(page)).toBe(13);
       await picture(page, "york-5-world");
+      await expectNamesApart(page);
       await pressPin(page, /^York University/);
       await expect.poll(() => page.locator(CAMPUS_PINS).count()).toBeGreaterThan(2);
       expect(await heldByPins(page)).toBe(13);
       await picture(page, "york-6-pressed-joined-pin");
+      await expectNamesApart(page);
     });
 
     test("a flat map opens on campus and comes back to it", async ({ page, next }) => {

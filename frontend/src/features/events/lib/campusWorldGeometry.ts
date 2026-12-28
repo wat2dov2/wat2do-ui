@@ -93,8 +93,8 @@ export interface WorldViewLimits {
   /** Radians from straight down. */
   maxTilt: number;
   earth: EarthMap;
-  /** The map on screen, in pixels, and how far the camera stands from it to see it at that size (its focal length). */
-  screen: { width: number; height: number; focal: number };
+  /** The map on screen, in pixels, how far the camera stands from it to see it at that size (its focal length), and how far down of its middle the view is centred. */
+  screen: { width: number; height: number; focal: number; down: number };
 }
 
 /** Never quite straight down, so the heading stays defined. */
@@ -108,10 +108,10 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 /** The nearest view there is: anywhere on Earth, out to all of it, with the tilt in range. Heading is free. */
 export function clampView(view: WorldView, { minDistance, maxTilt, earth, screen }: WorldViewLimits): WorldView {
   const distance = clamp(view.distance, minDistance, screen.focal * earth.width / Math.max(screen.width, screen.height));
-  const halfHeight = screen.height / 2 * distance / screen.focal;
+  const metres = distance / screen.focal;
   return {
     x: view.x,
-    z: clamp(view.z, earth.north + halfHeight, earth.south - halfHeight),
+    z: clamp(view.z, earth.north + (screen.height / 2 + screen.down) * metres, earth.south - (screen.height / 2 - screen.down) * metres),
     distance,
     tilt: clamp(view.tilt, MIN_TILT, maxTilt),
     heading: view.heading,
@@ -154,6 +154,59 @@ export function flightBetween(from: WorldView, to: WorldView): { length: number;
       };
     },
   };
+}
+
+/** A name to lay over the map, and the point it names. */
+export interface NameToPlace {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** A dot marks the point, so names stand clear of it. */
+  dot: boolean;
+  /** Where it stood a moment ago (see `PlacedName`). */
+  spot?: number;
+}
+export interface PlacedName {
+  left: number;
+  top: number;
+  /** Which of the places around its point it took, best first. */
+  spot: number;
+}
+
+/** Half the size of a pin's dot, in pixels. */
+const DOT = 7;
+/** Names stand this far from each other, and move to a better spot only with this much room there, so none flickers between two. */
+const NAME_ROOM = 3, NAME_ROOM_TO_MOVE = 8;
+/** The places around a point, best first: over it (centred, then to either side), beside it, under it; then all of them again further out. */
+const NAME_SPOTS = 6, NAME_SPOT_STEP = 10;
+
+/**
+ * Lays names over a map of this size so that no two touch, none covers a dot
+ * and all are whole: each at the best spot around its point that the names
+ * before it left free, or null when the map is full.
+ */
+export function placeNames(names: readonly NameToPlace[], mapWidth: number, mapHeight: number): (PlacedName | null)[] {
+  const taken: { left: number; top: number; right: number; bottom: number }[] = [];
+  const dots = names.map(({ x, y, dot }) => dot ? { left: x - DOT, top: y - DOT, right: x + DOT, bottom: y + DOT } : null);
+  const spots = NAME_SPOTS * Math.ceil(Math.max(mapWidth, mapHeight) / NAME_SPOT_STEP);
+  return names.map(({ x, y, width, height, dot, spot: last = 0 }, index) => {
+    for (let spot = 0; spot < spots; spot += 1) {
+      const away = (dot ? DOT + 2 : 0) + Math.floor(spot / NAME_SPOTS) * NAME_SPOT_STEP;
+      const over = y - away - height, beside = y - height / 2;
+      const [spotLeft, spotTop] = [
+        [x - width / 2, over], [x - height / 2, over], [x + height / 2 - width, over],
+        [x + away, beside], [x - away - width, beside], [x - width / 2, y + away],
+      ][spot % NAME_SPOTS];
+      const left = Math.max(0, Math.min(mapWidth - width, spotLeft)), top = Math.max(0, Math.min(mapHeight - height, spotTop));
+      const room = spot < last ? NAME_ROOM_TO_MOVE : NAME_ROOM;
+      const clearOf = (box: (typeof taken)[number], by: number) => left >= box.right + by || left + width + by <= box.left || top >= box.bottom + by || top + height + by <= box.top;
+      if (!taken.every(box => clearOf(box, room)) || !dots.every((box, other) => !box || clearOf(box, other === index ? 0 : room))) continue;
+      taken.push({ left, top, right: left + width, bottom: top + height });
+      return { left, top, spot };
+    }
+    return null;
+  });
 }
 
 /** How much of a map floating things cover, in pixels: a band over its top, a panel on its right, a sheet at its bottom. */

@@ -177,6 +177,8 @@
       "clusterAt_other": "{{location}}에서 이벤트 {{count}}개",
       "clusterNear": "{{location}} 근처 이벤트 {{count}}개",
       "clusterNear_other": "{{location}} 근처 이벤트 {{count}}개",
+      "andMorePlaces": "외 {{count}}곳",
+      "andMorePlaces_other": "외 {{count}}곳",
       "campusWorld": "3D 캠퍼스 지도",
       "mapCredit": "© OpenStreetMap 기여자",
       "placeEvents": "이벤트 {{count}}개",

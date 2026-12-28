@@ -177,6 +177,8 @@
       "clusterAt_other": "{{location}} 有 {{count}} 個活動",
       "clusterNear": "{{location}} 附近有 {{count}} 個活動",
       "clusterNear_other": "{{location}} 附近有 {{count}} 個活動",
+      "andMorePlaces": "同另外 {{count}} 個地點",
+      "andMorePlaces_other": "同另外 {{count}} 個地點",
       "campusWorld": "3D 校園地圖",
       "mapCredit": "© OpenStreetMap 貢獻者",
       "placeEvents": "{{count}} 個活動",

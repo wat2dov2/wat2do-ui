@@ -6,7 +6,7 @@
  */
 export interface Kit {
   sky: { top: string; horizon: string; fog: string };
-  ground: { land: string; park: string; wood: string; pitch: string; parking: string; water: string; roads: string[]; roadCasing: string };
+  ground: { land: string; park: string; wood: string; pitch: string; parking: string; water: string; /** Water seen from further out than the campus: whole lakes and oceans, so calmer. */ farWater: string; roads: string[]; roadCasing: string };
   /** Names on the map, and the outline they read on over anything. */
   label: { text: string; outline: string };
   building: { wallA: string; wallB: string; roof: string; edge: string };
@@ -25,7 +25,7 @@ export interface Kit {
 export const KITS: Record<"golden" | "night", Kit> = {
   golden: {
     sky: { top: "#f2a6bd", horizon: "#F7B7C8", fog: "#FFD9A8" },
-    ground: { land: "#F4E1D6", park: "#DADFB6", wood: "#DADFB6", pitch: "#DADFB6", parking: "#ecd6cb", water: "#F2A7C3", roads: ["#FFF6EC", "#FFF6EC", "#FFF6EC", "#FFF6EC", "#fbefe3", "#F2A7C3"], roadCasing: "#D9BDB0" },
+    ground: { land: "#F4E1D6", park: "#DADFB6", wood: "#DADFB6", pitch: "#DADFB6", parking: "#ecd6cb", water: "#F2A7C3", farWater: "#CCC8DF", roads: ["#FFF6EC", "#FFF6EC", "#FFF6EC", "#FFF6EC", "#fbefe3", "#F2A7C3"], roadCasing: "#D9BDB0" },
     label: { text: "#2a1f70", outline: "#f4e1d6" },
     building: { wallA: "#E2BFA4", wallB: "#A99BB5", roof: "#EAD6CC", edge: "#C2A9A8" },
     event: { wallA: "#FFB03B", wallB: "#4B3FB5", roof: "#FFF1DC" },
@@ -39,7 +39,7 @@ export const KITS: Record<"golden" | "night", Kit> = {
   },
   night: {
     sky: { top: "#07062a", horizon: "#0E0D38", fog: "#1A1957" },
-    ground: { land: "#17164F", park: "#15274F", wood: "#15274F", pitch: "#15274F", parking: "#1b1a58", water: "#0B0A2E", roads: ["#2B2B7C", "#2B2B7C", "#2B2B7C", "#26266f", "#22225f", "#0B0A2E"], roadCasing: "#17164F" },
+    ground: { land: "#17164F", park: "#15274F", wood: "#15274F", pitch: "#15274F", parking: "#1b1a58", water: "#0B0A2E", farWater: "#0B0A2E", roads: ["#2B2B7C", "#2B2B7C", "#2B2B7C", "#26266f", "#22225f", "#0B0A2E"], roadCasing: "#17164F" },
     label: { text: "#dde3ff", outline: "#17164f" },
     building: { wallA: "#1D1C5C", wallB: "#191850", roof: "#222169", edge: "#2B2A78" },
     event: { wallA: "#9aa2ff", wallB: "#5d65e6", roof: "#7b82ff" },

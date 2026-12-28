@@ -1,12 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createInstance } from "i18next";
 import type { Event } from "../src/shared/types";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE, filterStateToStoreValues } from "../src/features/search/api/filterService";
 import { CAMPUS_PIN, campusPlaces, joinPlaces, otherBuildings, placeAtPoint, placeEvents, type CampusWorldAsset } from "../src/features/events/lib/campusWorld";
 import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable, type CampusPlaceAlias } from "../src/shared/lib/campusBuildings";
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
-import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, projectToWorld, webMapZoom, worldToLatLon, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
+import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, placeNames, projectToWorld, webMapZoom, worldToLatLon, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
 
 const ORIGIN: [number, number] = [43.47275, -80.5495];
@@ -137,6 +138,64 @@ test("the pins hold every event that has a place from any height, joined from fa
   }
 });
 
+test("a pin with no lit building of its own stands on a lit dot: a venue, a place without a building, or several places", () => {
+  const placed = placeEvents([
+    event(1, "DC 1351"), event(2, "Columbia Lake fields"), event(3, "Union Station, Toronto", { map_coordinates: [-79.38063, 43.64523] } as Partial<Event>),
+  ], WORLD, campusPlaces(WORLD), otherBuildings(WORLD), ALIASES, 30);
+  const dots = (metresPerPixel: number, campusName: string | null) => Object.fromEntries(joinPlaces(placed, metresPerPixel * 72, campusName).map(pin => [pin.title, pin.dot]));
+  expect(dots(1, null)).toMatchObject({ "Davis Centre": false, "Union Station": true });
+  expect(joinPlaces(placed, 72, null).find(pin => pin.id === "LAKE")!.dot).toBe(true);
+  expect(dots(60, "Waterloo")).toEqual({ Waterloo: true, "Union Station": true });
+});
+
+test("a pin of several places says so in words, in English and French", async () => {
+  const words = async (language: "en" | "fr") => {
+    const locale = JSON.parse(readFileSync(new URL(`../src/features/events/locales/${language}.json`, import.meta.url), "utf8"));
+    const i18n = createInstance();
+    await i18n.init({ lng: language, resources: { [language]: { translation: locale } }, interpolation: { escapeValue: false } });
+    return (count: number) => `York University ${i18n.t("events.views.andMorePlaces", { count })} (52)`;
+  };
+  const english = await words("en"), french = await words("fr");
+  expect([english(1), english(22)]).toEqual(["York University and 1 more place (52)", "York University and 22 more places (52)"]);
+  expect([french(1), french(22)]).toEqual(["York University et 1 autre lieu (52)", "York University et 22 autres lieux (52)"]);
+});
+
+test("no two names on the map ever touch, cover a dot or leave the map, however crowded", () => {
+  type Box = { left: number; top: number; right: number; bottom: number };
+  const touch = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  let seed = 1;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const [width, height, most] of [[374, 575, 14], [1406, 617, 40]]) {
+    for (let round = 0; round < 300; round += 1) {
+      // Points crowd together, as a campus's do on a phone; names are as long as a building's code or a joined pin's.
+      const names = Array.from({ length: 2 + Math.floor(random() * most) }, () => ({
+        x: width * (0.3 + random() * 0.4), y: height * (0.3 + random() * 0.4), width: 45 + random() * (random() < 0.2 ? 230 : 60), height: 24, dot: random() < 0.5,
+      }));
+      const placed = placeNames(names, width, height);
+      const boxes = placed.map((at, index) => ({ left: at!.left, top: at!.top, right: at!.left + names[index].width, bottom: at!.top + names[index].height }));
+      boxes.forEach((box, index) => {
+        expect(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height).toBe(true);
+        expect(boxes.slice(index + 1).some(other => touch(box, other))).toBe(false);
+        expect(names.some(({ x, y, dot }) => dot && touch(box, { left: x - 7, top: y - 7, right: x + 7, bottom: y + 7 }))).toBe(false);
+      });
+    }
+  }
+});
+
+test("a name stands over its point while it can, and does not flicker between two spots", () => {
+  const name = (x: number, y: number, spot?: number) => ({ x, y, width: 60, height: 24, dot: false, spot });
+  expect(placeNames([name(200, 200)], 400, 400)).toEqual([{ left: 170, top: 176, spot: 0 }]);
+  // The second gives way to the first, and stays inside the map.
+  const [first, second] = placeNames([name(200, 200), name(210, 204)], 400, 400);
+  expect(first).toMatchObject({ spot: 0 });
+  expect(second!.spot).toBeGreaterThan(0);
+  expect(placeNames([name(395, 5)], 400, 400)).toEqual([{ left: 340, top: 0, spot: 0 }]);
+  // Five free pixels keep a name where it is, but do not bring one back that moved away.
+  expect(placeNames([name(200, 200), name(265, 200)], 400, 400)[1]!.spot).toBe(0);
+  expect(placeNames([name(200, 200), name(265, 200, 5)], 400, 400)[1]!.spot).toBeGreaterThan(0);
+  expect(placeNames([name(200, 200), name(270, 200, 5)], 400, 400)[1]!.spot).toBe(0);
+});
+
 test("any point on Earth has its place on the campus's map, and comes back from it", () => {
   for (const [latitude, longitude] of [ORIGIN, [43.48, -80.54], [22.2759, 114.1455], [-33.8568, 151.2153], [64.1466, -21.9426]]) {
     const [x, z] = projectToWorld(latitude, longitude, ORIGIN);
@@ -156,7 +215,7 @@ test("any point on Earth has its place on the campus's map, and comes back from 
 
 test("the camera goes anywhere on Earth and out to all of it, never past the poles, and lower the nearer it is", () => {
   const earth = earthMap(ORIGIN);
-  const limits: WorldViewLimits = { minDistance: 90, maxTilt: 70 * Math.PI / 180, earth, screen: { width: 1400, height: 700, focal: 960 } };
+  const limits: WorldViewLimits = { minDistance: 90, maxTilt: 70 * Math.PI / 180, earth, screen: { width: 1400, height: 700, focal: 960, down: 28 } };
   const hongKong = projectToWorld(22.2759, 114.1455, ORIGIN);
   const there = { x: hongKong[0], z: hongKong[1], distance: 800, tilt: 0.9, heading: 0.3 };
   expect(clampView(there, limits)).toEqual(there);
@@ -164,7 +223,7 @@ test("the camera goes anywhere on Earth and out to all of it, never past the pol
   // As far out as it goes the Earth is as wide as the map, and the view stays between its edges.
   const out = clampView({ x: 0, z: -1e9, distance: 1e12, tilt: 0.9, heading: 0 }, limits);
   expect(out.distance / limits.screen.focal * limits.screen.width).toBeCloseTo(earth.width, 0);
-  expect(out.z - limits.screen.height / 2 * out.distance / limits.screen.focal).toBeCloseTo(earth.north, 0);
+  expect(out.z - (limits.screen.height / 2 + limits.screen.down) * out.distance / limits.screen.focal).toBeCloseTo(earth.north, 0);
 
   // The tilt a campus is seen at flattens on the way out, to straight down on a country, and comes back on the way in.
   const tiltAt = (distance: number) => drawnTilt({ ...there, distance }, limits.maxTilt);

@@ -87,9 +87,48 @@
   white-space: pre;
 }
 .campus-world-pin > [data-detail] > span {
-  max-width: 14rem;
+  max-width: min(14rem, 46vw);
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* The line from a pin's point to its name, once other names have pushed that away. */
+.campus-world-pin::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--pin-y) - 1px);
+  left: var(--pin-x);
+  width: var(--pin-lead);
+  height: 2px;
+  background: var(--campus-label);
+  opacity: 0.7;
+  transform: rotate(var(--pin-turn));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+/* An event with no lit building of its own stands on a lit dot, at its exact place wherever its name found room. */
+.campus-world-dot {
+  position: absolute;
+  top: var(--pin-y);
+  left: var(--pin-x);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--campus-lit-edge);
+  border-radius: 999px;
+  background: var(--campus-lit);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--campus-lit) 65%, transparent);
+}
+/* Room for a fingertip. */
+.campus-world-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+}
+.campus-world-pin[data-selected="true"] > .campus-world-dot {
+  border-color: var(--campus-pick-ink);
+  background: var(--campus-pick);
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--campus-pick) 65%, transparent);
 }
 /* Full names up close; short codes further out, except the picked building, always named in full. */
 .campus-world-overlay[data-detail="near"] .campus-world-pin > [data-detail="far"],

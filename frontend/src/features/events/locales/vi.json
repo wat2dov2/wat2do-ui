@@ -177,6 +177,8 @@
       "clusterAt_other": "{{count}} sự kiện tại {{location}}",
       "clusterNear": "{{count}} sự kiện gần {{location}}",
       "clusterNear_other": "{{count}} sự kiện gần {{location}}",
+      "andMorePlaces": "và {{count}} nơi khác",
+      "andMorePlaces_other": "và {{count}} nơi khác",
       "campusWorld": "Bản đồ 3D khuôn viên",
       "mapCredit": "© Những người đóng góp OpenStreetMap",
       "placeEvents": "{{count}} sự kiện",

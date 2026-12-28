@@ -164,7 +164,7 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
         <canvas ref={canvasRef} className="campus-world-canvas" tabIndex={0} aria-label={t("events.views.campusWorld")} />
         <div ref={overlayRef} className="campus-world-overlay">
           {/* Only places holding events are named: "Student Life Centre (4)" up close, "SLC (4)" from afar. */}
-          {pins.map(({ id, title, short, count, places: joined }) => <CampusPin key={id} id={id} title={title} short={short} count={count} more={id === CAMPUS_PIN ? joined.filter(place => !place.onCampus).length : joined.length - 1} onPick={pickPin} />)}
+          {pins.map(({ id, title, short, count, dot, places: joined }) => <CampusPin key={id} id={id} title={title} short={short} count={count} dot={dot} more={id === CAMPUS_PIN ? joined.filter(place => !place.onCampus).length : joined.length - 1} onPick={pickPin} />)}
         </div>
       </div>
       {selectedPlace && selectedEvents.length ? <CampusPlaceCard title={selectedPlace.title} note={selectedPlace.note} events={selectedEvents} school={school} goingIds={goingIds} mobile={mobile} onClose={closeCard} onEventClick={onEventClick} onCover={setCover} /> : null}
@@ -180,20 +180,21 @@ function CampusWorld({ events, school, onEventClick, fallback }: Parameters<type
 }
 
 /**
- * A place's name over the map, or several places' ("Glendon Theatre +3 (5)": the busiest, how many more, and
- * all their events). Pressing it picks the place at once, or goes in to where they stand apart, so the press
+ * A place's name over the map, or several places' ("Glendon Theatre and 3 more places (5)": the busiest, how many
+ * more, and all their events), with a lit dot at its point when no lit building stands there. Pressing it picks the place at once, or goes in to where they stand apart, so the press
  * never reaches the map to pan it; a key press on a focused name clicks it. Memoised: a filter change redraws
  * only the names that changed.
  */
-const CampusPin = memo(function CampusPin({ id, title, short, count, more, onPick }: Pick<MapPin, "id" | "title" | "short" | "count"> & { more: number; onPick: (pinId: string) => void }) {
+const CampusPin = memo(function CampusPin({ id, title, short, count, dot, more, onPick }: Pick<MapPin, "id" | "title" | "short" | "count" | "dot"> & { more: number; onPick: (pinId: string) => void }) {
   const { t } = useTranslation();
-  const total = more ? ` +${more} (${count})` : ` (${count})`;
+  const total = more ? ` ${t("events.views.andMorePlaces", { count: more })} (${count})` : ` (${count})`;
   return <Button activation="click" variant="ghost" className="campus-world-pin" data-campus-anchor={id} hidden aria-label={t(more ? "events.views.clusterNear" : "events.views.clusterAt", { count, location: title })}
     onPointerDown={event => {
       event.stopPropagation();
       if (event.button === 0) onPick(id);
     }}
     onClick={event => { if (event.detail === 0) onPick(id); }}>
+    {dot ? <span className="campus-world-dot" /> : null}
     <span data-detail="near"><span>{title}</span>{total}</span>
     <span data-detail="far"><span>{short}</span>{total}</span>
   </Button>;

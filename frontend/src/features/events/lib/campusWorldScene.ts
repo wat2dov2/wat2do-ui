@@ -37,15 +37,15 @@ import {
 } from "three";
 import type { CampusSurroundings, CampusSurroundingsOptions, SurroundingsView } from "@/features/events/lib/campusSurroundings";
 import { worldRing, type CampusWorldAsset, type EventPlace, type MapPin } from "@/features/events/lib/campusWorld";
-import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, pointInRing, webMapZoom, worldToLatLon, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
+import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, placeNames, pointInRing, webMapZoom, worldToLatLon, type WorldPoint, type WorldView, type WorldViewLimits } from "@/features/events/lib/campusWorldGeometry";
 import { KITS, LINE_METRES, ROAD_CASING_METRES, type Kit } from "@/features/events/lib/campusWorldKits";
 
 export interface CampusWorldSceneOptions {
   canvas: HTMLCanvasElement;
-  /** The element the scene fills; it gets the kit's sky and name colours as `--campus-sky-top`, `--campus-sky-horizon`, `--campus-label` and `--campus-label-halo`. */
+  /** The element the scene fills; it gets the kit's colours for the sky, names and lit dots as `--campus-sky-top`, `--campus-sky-horizon`, `--campus-label`, `--campus-label-halo`, `--campus-lit` and `--campus-lit-edge`. */
   surface: HTMLElement;
   /**
-   * Holds the pins, each marked `data-campus-anchor="<pin id>"` (see `setPins`); the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`.
+   * Holds the pins, each marked `data-campus-anchor="<pin id>"` (see `setPins`); the scene sets `data-detail` ("near" shows full names, "far" short codes) and each pin's `data-selected`, and where its point is from its name: `--pin-x` and `--pin-y` from the corner, `--pin-lead` and `--pin-turn` the line from the point to the nearest of its edge.
    * It covers the part of the surface clear of what floats over its top (the page's filter bar): its top is where pins may reach and where the camera centres from.
    */
   overlay: HTMLElement;
@@ -130,6 +130,8 @@ const WOOD_TREE_BUDGET = 840;
 const TREE_SHARE = 0.6;
 /** Labels show only nearer than this. */
 const FULL_NAME_DISTANCE = 420;
+/** A name that had to move further than this from its point, in pixels, is tied to it by a line. */
+const LEAD_FROM = 12;
 const QUALITY: Record<Quality, { pixelRatio: number; shadow: number }> = {
   high: { pixelRatio: 2, shadow: 2048 },
   medium: { pixelRatio: 1.5, shadow: 1024 },
@@ -303,9 +305,10 @@ export class CampusWorldScene {
   private height = 1;
   /** How far down the surface the overlay starts: the band under the floating filter bar. */
   private top = 0;
-  private anchors: { element: HTMLElement; pin: MapPin }[] = [];
-  /** A pin's height (they are all one line of the same text), measured once one shows. */
-  private pinHeight = 0;
+  /** The pins: where each name stands around its point, and its size, measured again whenever it is dressed otherwise. */
+  private anchors: { element: HTMLElement; pin: MapPin; spot?: number; dress?: string; width: number; height: number }[] = [];
+  /** The pins' names the map around the campus last heard of. */
+  private namesOver = "";
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private gesture: Gesture | null = null;
   private press: { x: number; y: number; t: number; id: number; moved: boolean } | null = null;
@@ -320,7 +323,7 @@ export class CampusWorldScene {
     this.options = options;
     const { world } = options;
     this.kit = KITS[options.dark ? "night" : "golden"];
-    this.limits = { ...options.limits, earth: earthMap(world.origin), screen: { width: 1, height: 1, focal: 1 } };
+    this.limits = { ...options.limits, earth: earthMap(world.origin), screen: { width: 1, height: 1, focal: 1, down: 0 } };
     this.groundUniforms = { uBox: { value: new Vector4(...world.box) }, uSurrounded: { value: 0 } };
     this.view = options.view ? { ...options.view } : this.homeView();
     this.goal = { ...this.view };
@@ -338,6 +341,8 @@ export class CampusWorldScene {
     options.surface.style.setProperty("--campus-sky-horizon", this.kit.sky.horizon);
     options.surface.style.setProperty("--campus-label", this.kit.label.text);
     options.surface.style.setProperty("--campus-label-halo", this.kit.label.outline);
+    options.surface.style.setProperty("--campus-lit", this.kit.event.wallA);
+    options.surface.style.setProperty("--campus-lit-edge", this.kit.event.wallB);
     const altitude = this.kit.sun.altitude * DEG, azimuth = this.kit.sun.azimuth * DEG;
     this.sunDirection.set(-Math.sin(azimuth) * Math.cos(altitude), Math.sin(altitude), Math.cos(azimuth) * Math.cos(altitude)).normalize();
     this.sun.shadow.bias = -0.0004;
@@ -408,20 +413,25 @@ export class CampusWorldScene {
   /** Puts these pins on the map, once their elements are in the overlay. */
   setPins(pins: readonly MapPin[]) {
     const byId = new Map(pins.map(pin => [pin.id, pin]));
+    const spots = new Map(this.anchors.map(({ pin, spot }) => [pin.id, spot]));
     this.anchors = [...this.options.overlay.querySelectorAll<HTMLElement>("[data-campus-anchor]")].flatMap(element => {
       const pin = byId.get(element.dataset.campusAnchor ?? "");
-      return pin ? [{ element, pin }] : [];
+      return pin ? [{ element, pin, spot: spots.get(pin.id), width: 0, height: 0 }] : [];
     });
-    this.clearNames();
     this.requestRender();
   }
 
-  /** Keeps the names on the map around the campus clear of the pins. */
-  private clearNames() {
-    this.surroundings?.keepClearOf(this.anchors.map(({ pin }) => {
+  /** Keeps the names on the map around the campus clear of the pins and their names, where those came to rest. */
+  private clearNames(shown: readonly { pin: MapPin; text: string; offset: [number, number] }[]) {
+    const names = shown.flatMap(({ pin, text, offset }) => {
       const [latitude, longitude] = worldToLatLon(pin.x, pin.z, this.options.world.origin);
-      return { text: `${pin.title} (${pin.count})`, at: [longitude, latitude] };
-    }));
+      const at: [number, number] = [longitude, latitude];
+      return pin.dot ? [{ text, at, offset }, { text: "O", at, offset: [0, 0] as [number, number] }] : [{ text, at, offset }];
+    });
+    const heard = JSON.stringify(names);
+    if (!this.surroundings || heard === this.namesOver) return;
+    this.namesOver = heard;
+    this.surroundings.keepClearOf(names);
   }
 
   /** Brings the camera to where these places stand apart on the map. */
@@ -780,7 +790,7 @@ export class CampusWorldScene {
     this.quality = quality;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, QUALITY[quality].pixelRatio));
     this.renderer.setSize(this.width, this.height, false);
-    this.surroundings?.resize(this.renderer.getPixelRatio());
+    this.surroundings?.resize(this.renderer.getPixelRatio(), this.goneZoom());
     this.applyShadows();
   }
 
@@ -792,7 +802,7 @@ export class CampusWorldScene {
     this.camera.aspect = this.width / this.height;
     // Narrow maps get a wider view so the campus still fits.
     this.camera.fov = this.width / this.height < 0.8 ? 52 : 40;
-    this.limits = { ...this.limits, screen: { width: this.width, height: this.height, focal: this.height / 2 / Math.tan(this.camera.fov * DEG / 2) } };
+    this.limits = { ...this.limits, screen: { ...this.limits.screen, width: this.width, height: this.height, focal: this.height / 2 / Math.tan(this.camera.fov * DEG / 2) } };
     this.applyViewOffset();
     this.requestRender();
   }
@@ -800,6 +810,7 @@ export class CampusWorldScene {
   /** Centres the camera on what is left of the surface between the filter bar's band, a panel on the right and a sheet at the bottom. */
   private applyViewOffset() {
     const centre = this.centreOffset();
+    this.limits = { ...this.limits, screen: { ...this.limits.screen, down: centre.y } };
     this.camera.setViewOffset(this.width, this.height, -centre.x, -centre.y, this.width, this.height);
   }
 
@@ -907,6 +918,11 @@ export class CampusWorldScene {
     return moving;
   }
 
+  /** The web map's zoom from which out the campus itself no longer shows. */
+  private goneZoom(): number {
+    return webMapZoom(FADE.to, this.limits.screen.focal, this.options.world.origin);
+  }
+
   /** Lays the rest of the world under the campus. Without it (no connection, no WebGL context to spare) the campus's plain land runs on. */
   private async surround() {
     this.surroundings = null;
@@ -914,8 +930,7 @@ export class CampusWorldScene {
     const loaded = await import("@/features/events/lib/campusSurroundings").catch(() => null);
     if (!loaded || this.disposed) return;
     try {
-      this.surroundings = new loaded.CampusSurroundings({ ...surroundings, origin: world.origin, kit: this.kit, onReady: this.requestRender }, this.surroundingsView(), this.renderer.getPixelRatio());
-      this.clearNames();
+      this.surroundings = new loaded.CampusSurroundings({ ...surroundings, origin: world.origin, kit: this.kit, goneZoom: this.goneZoom(), onReady: this.requestRender }, this.surroundingsView(), this.renderer.getPixelRatio());
     } catch { /* the browser has no context left for it */ }
   }
 
@@ -941,7 +956,7 @@ export class CampusWorldScene {
     this.applyCamera();
     this.surroundings?.show(this.surroundingsView());
     this.drawCampus();
-    this.placeAnchors();
+    this.placeAnchors(moving);
     this.report();
     if (this.surroundings === undefined) void this.surround();
     // While moving, lower the quality when frames run slow.
@@ -997,26 +1012,46 @@ export class CampusWorldScene {
     return { x: (point.x + 1) / 2 * this.width, y: (1 - point.y) / 2 * this.height, distance, visible };
   }
 
-  /** Moves every pin over its place, in the overlay's coordinates, and hides those that would reach under the filter bar. */
-  private placeAnchors() {
+  /** Puts every pin whose point is in sight on it, below the filter bar, with its name where it touches no other. */
+  private placeAnchors(moving: boolean) {
     // Up close a pin names its building in full; further out, by its short code.
     const detail = this.view.distance < FULL_NAME_DISTANCE ? "near" : "far";
     if (this.options.overlay.dataset.detail !== detail) this.options.overlay.dataset.detail = detail;
-    this.pinHeight ||= this.anchors.find(({ element }) => !element.hidden)?.element.offsetHeight ?? 0;
-    for (const { element, pin } of this.anchors) {
-      const screen = this.project(pin.x, pin.top + 2, pin.z);
-      // A pin stands on its point, so it shows while all of it is below the band.
-      const y = screen.y - this.top;
-      const onScreen = screen.visible && screen.x > -80 && screen.x < this.width + 80 && y >= this.pinHeight && screen.y < this.height + 40;
-      element.hidden = !onScreen;
-      if (!onScreen) continue;
+    const shown = this.anchors.flatMap(anchor => {
+      const { element, pin } = anchor;
+      const point = this.project(pin.x, pin.dot ? 0 : pin.top + 2, pin.z);
+      const y = point.y - this.top;
+      element.hidden = !point.visible || point.x < 0 || point.x > this.width || y < 0 || point.y > this.height;
       const selected = this.selectedPlace === pin.id;
       element.dataset.selected = selected ? "true" : "false";
-      element.style.transform = `translate3d(${screen.x}px, ${y}px, 0) translate(-50%, -100%)`;
-      element.style.zIndex = selected ? "1000" : String(Math.round(999 / (1 + screen.distance / this.view.distance)));
+      element.style.zIndex = selected ? "1000" : String(Math.round(999 / (1 + point.distance / this.view.distance)));
+      return element.hidden ? [] : [{ anchor, selected, x: point.x, y }];
+    });
+    for (const { anchor, selected } of shown) {
+      const dress = `${detail} ${selected}`;
+      if (anchor.dress === dress) continue;
+      Object.assign(anchor, { dress, width: anchor.element.offsetWidth, height: anchor.element.offsetHeight });
     }
+    // The picked one chooses its spot first, then the busiest.
+    shown.sort((a, b) => Number(b.selected) - Number(a.selected));
+    const placed = placeNames(shown.map(({ anchor, x, y }) => ({ x, y, width: anchor.width, height: anchor.height, dot: anchor.pin.dot, spot: anchor.spot })), this.width, this.height - this.top);
+    shown.forEach(({ anchor, x, y }, index) => {
+      const at = placed[index];
+      anchor.element.hidden = !at;
+      anchor.spot = at?.spot;
+      if (!at) return;
+      anchor.element.style.transform = `translate3d(${at.left}px, ${at.top}px, 0)`;
+      const across = clamp(x, at.left, at.left + anchor.width) - x, down = clamp(y, at.top, at.top + anchor.height) - y;
+      const lead = Math.hypot(across, down);
+      for (const [property, value] of Object.entries({ x: `${x - at.left}px`, y: `${y - at.top}px`, lead: lead > LEAD_FROM ? `${lead}px` : "0px", turn: `${Math.atan2(down, across)}rad` })) {
+        anchor.element.style.setProperty(`--pin-${property}`, value);
+      }
+    });
+    if (!moving) this.clearNames(shown.flatMap(({ anchor: { element, pin, width, height }, x, y }, index) => {
+      const at = placed[index];
+      return at ? [{ pin, text: element.innerText.replace(/\s+/g, " ").trim(), offset: [Math.round(at.left + width / 2 - x), Math.round(at.top + height / 2 - y)] as [number, number] }] : [];
+    }));
   }
-
 
   // ---------- picking ----------
 

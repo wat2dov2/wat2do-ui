@@ -171,6 +171,8 @@ export interface MapPin extends Pick<EventPlace, "id" | "title" | "short" | "x" 
   places: EventPlace[];
   /** How many events they hold together. */
   count: number;
+  /** Whether a lit dot marks it, having no lit building of its own. */
+  dot: boolean;
 }
 
 /**
@@ -183,7 +185,7 @@ export function joinPlaces({ places, byPlace }: PlacedEvents, reach: number, cam
   const eventsAt = (place: EventPlace) => byPlace.get(place.id)?.length ?? 0;
   const pinOf = (group: EventPlace[]): MapPin => {
     const { id, title, short, x, z, top } = group[0];
-    return { id, title, short, x, z, top, places: group, count: group.reduce((sum, place) => sum + eventsAt(place), 0) };
+    return { id, title, short, x, z, top, places: group, count: group.reduce((sum, place) => sum + eventsAt(place), 0), dot: group.length > 1 || group[0].building < 0 };
   };
   const busiestFirst = [...places.values()].sort((a, b) => eventsAt(b) - eventsAt(a));
   const campus = busiestFirst.filter(place => place.onCampus);
@@ -194,7 +196,7 @@ export function joinPlaces({ places, byPlace }: PlacedEvents, reach: number, cam
     if (near) near.push(venue);
     else groups.push([venue]);
   }
-  const pins = groups.map(group => group === campusGroup ? { ...pinOf(group), id: CAMPUS_PIN, title: campusName!, short: campusName! } : pinOf(group));
+  const pins = groups.map(group => group === campusGroup ? { ...pinOf(group), id: CAMPUS_PIN, title: campusName!, short: campusName!, dot: true } : pinOf(group));
   return campusName ? pins : [...campus.map(place => pinOf([place])), ...pins];
 }
 
