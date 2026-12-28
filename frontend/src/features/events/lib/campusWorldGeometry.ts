@@ -99,6 +99,8 @@ export interface WorldViewLimits {
 
 /** Never quite straight down, so the heading stays defined. */
 const MIN_TILT = 0.02;
+/** The furthest view shows this much of the Earth across the map, so its edges stay out of sight at that tilt too. */
+const WHOLE_EARTH = 0.99;
 /** The camera may tilt fully over a campus; from here out it stands ever straighter, and looks straight down on a whole country. */
 const FULL_TILT_DISTANCE = 3200;
 const STRAIGHT_DOWN_DISTANCE = 400_000;
@@ -107,11 +109,12 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 
 /** The nearest view there is: anywhere on Earth, out to all of it, with the tilt in range. Heading is free. */
 export function clampView(view: WorldView, { minDistance, maxTilt, earth, screen }: WorldViewLimits): WorldView {
-  const distance = clamp(view.distance, minDistance, screen.focal * earth.width / Math.max(screen.width, screen.height));
-  const metres = distance / screen.focal;
+  const distance = clamp(view.distance, minDistance, WHOLE_EARTH * screen.focal * earth.width / Math.max(screen.width, screen.height));
+  // How far north of the centre the ground lies that shows this many pixels over it, at the tilt the whole Earth is seen at.
+  const north = (pixels: number) => distance * (Math.cos(MIN_TILT) * Math.tan(Math.atan(pixels / screen.focal) + MIN_TILT) - Math.sin(MIN_TILT));
   return {
     x: view.x,
-    z: clamp(view.z, earth.north + (screen.height / 2 + screen.down) * metres, earth.south - (screen.height / 2 - screen.down) * metres),
+    z: clamp(view.z, earth.north + north(screen.height / 2 + screen.down), earth.south + north(screen.down - screen.height / 2)),
     distance,
     tilt: clamp(view.tilt, MIN_TILT, maxTilt),
     heading: view.heading,

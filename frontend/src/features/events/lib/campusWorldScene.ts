@@ -490,8 +490,9 @@ export class CampusWorldScene {
       };
       return paint;
     };
-    // The land runs on to the horizon; the haze over it grows as the fog does on the buildings.
-    this.add(this.groundQuad(ground.land, 0, this.groundUniforms, CAMPUS_GROUND, "campusGround(cameraPosition.xz + vRay.xz * away)"));
+    // Bare land to the horizon, until the map around the campus is there: that one's land runs on under the campus, and knows where the sea begins.
+    this.add(this.groundQuad(ground.land, 0, this.groundUniforms, "uniform float uSurrounded;", "1.0 - uSurrounded"));
+    // The haze over the land grows as the fog does on the buildings.
     this.add(this.groundQuad(this.kit.sky.fog, 13, this.haze, "uniform mat4 uCamera;\nuniform float uNear;\nuniform float uFar;", "smoothstep(uNear, uFar, -dot(vRay, uCamera[2].xyz) * away)"));
     for (const kind of Object.keys(AREA_ORDER) as (keyof typeof AREA_ORDER)[]) {
       const area = new Ground();
@@ -930,7 +931,7 @@ export class CampusWorldScene {
     const loaded = await import("@/features/events/lib/campusSurroundings").catch(() => null);
     if (!loaded || this.disposed) return;
     try {
-      this.surroundings = new loaded.CampusSurroundings({ ...surroundings, origin: world.origin, kit: this.kit, goneZoom: this.goneZoom(), onReady: this.requestRender }, this.surroundingsView(), this.renderer.getPixelRatio());
+      this.surroundings = new loaded.CampusSurroundings({ ...surroundings, origin: world.origin, box: world.box, kit: this.kit, goneZoom: this.goneZoom(), onReady: this.requestRender }, this.surroundingsView(), this.renderer.getPixelRatio());
     } catch { /* the browser has no context left for it */ }
   }
 

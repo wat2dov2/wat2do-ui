@@ -1,6 +1,7 @@
 import { Map as WebMap, type ExpressionSpecification, type FilterSpecification, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { webMapZoom } from "@/features/events/lib/campusWorldGeometry";
+import type { CampusWorldAsset } from "@/features/events/lib/campusWorld";
+import { webMapZoom, worldToLatLon } from "@/features/events/lib/campusWorldGeometry";
 import { LINE_METRES, ROAD_CASING_METRES, type Kit } from "@/features/events/lib/campusWorldKits";
 
 export interface CampusSurroundingsOptions {
@@ -14,6 +15,8 @@ export interface CampusSurroundingsOptions {
   /** The vector tiles (OpenMapTiles layers) and the glyphs of its names. */
   tilesUrl: string;
   glyphsUrl: string;
+  /** The campus, in metres from the origin: west, north, east, south. */
+  box: CampusWorldAsset["box"];
   /** The zoom from which out the campus itself no longer shows, so its water may change colour. */
   goneZoom: number;
   /** Its first picture is complete. */
@@ -75,7 +78,7 @@ const NAMES: { id: string; classes: string[]; from: number; to: number; size: [n
 const waterColour = ({ ground }: Kit, goneZoom: number): ExpressionSpecification =>
   ["interpolate", ["linear"], ["zoom"], goneZoom - WATER_TURNS, ground.farWater, goneZoom, ground.water];
 
-function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl, goneZoom }: CampusSurroundingsOptions): StyleSpecification {
+function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl, goneZoom, box: [west, north, east, south] }: CampusSurroundingsOptions): StyleSpecification {
   const { ground, building, label } = kit;
   const source = "world";
   const pixels = (metres: number, zoom: number) => metres * 2 ** (zoom - webMapZoom(1, 1, origin));
@@ -84,6 +87,9 @@ function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl, goneZoo
     4, least * 0.5, 10, Math.max(least, pixels(metres, 10)), TRUE_WIDTH_ZOOM, pixels(metres, TRUE_WIDTH_ZOOM), 24, pixels(metres, 24)];
   const classIn = (classes: string[]): ExpressionSpecification => ["match", ["get", "class"], classes, true, false];
   const water = waterColour(kit, goneZoom);
+  // The campus names its own places: no street or neighbourhood name of the map's shows through it.
+  const corners = [[west, north], [east, north], [east, south], [west, south], [west, north]].map(([x, z]) => worldToLatLon(x, z, origin).reverse());
+  const offCampus: ExpressionSpecification = ["!", ["within", { type: "Polygon", coordinates: [corners] }]];
   const area = (id: string, sourceLayer: string, colour: string | ExpressionSpecification, filter?: FilterSpecification): LayerSpecification =>
     ({ id, type: "fill", source, "source-layer": sourceLayer, ...(filter && { filter }), paint: { "fill-color": colour } });
   const road = ({ classes, metres, least, colour, from, edged }: (typeof ROADS)[number], casing: boolean): LayerSpecification[] => casing && !edged ? [] : [{
@@ -123,13 +129,13 @@ function surroundingsStyle({ origin, kit, language, tilesUrl, glyphsUrl, goneZoo
       border("states-border", 4, 0.8, 3),
       border("countries-border", 2, 1.4, 0),
       {
-        id: "street-names", type: "symbol", source, "source-layer": "transportation_name", minzoom: 14,
+        id: "street-names", type: "symbol", source, "source-layer": "transportation_name", minzoom: 14, filter: offCampus,
         layout: { "symbol-placement": "line", "text-field": name, "text-font": ["Noto Sans Regular"], "text-size": 10.5 },
         paint: { ...text, "text-opacity": 0.6 },
       },
       ...NAMES.map(({ id, classes, from, to, size }): LayerSpecification => ({
         id, type: "symbol", source, "source-layer": "place", minzoom: from, maxzoom: to,
-        filter: classIn(classes),
+        filter: from > 10 ? ["all", classIn(classes), offCampus] : classIn(classes),
         layout: {
           "text-field": name, "text-font": ["Noto Sans Regular"], "text-max-width": 8,
           "text-size": ["interpolate", ["linear"], ["zoom"], from, size[0], to, size[1]],

@@ -220,10 +220,19 @@ test("the camera goes anywhere on Earth and out to all of it, never past the pol
   const there = { x: hongKong[0], z: hongKong[1], distance: 800, tilt: 0.9, heading: 0.3 };
   expect(clampView(there, limits)).toEqual(there);
   expect(clampView({ x: 0, z: 0, distance: 10, tilt: 2, heading: 7 }, limits)).toEqual({ x: 0, z: 0, distance: 90, tilt: limits.maxTilt, heading: 7 });
-  // As far out as it goes the Earth is as wide as the map, and the view stays between its edges.
-  const out = clampView({ x: 0, z: -1e9, distance: 1e12, tilt: 0.9, heading: 0 }, limits);
-  expect(out.distance / limits.screen.focal * limits.screen.width).toBeCloseTo(earth.width, 0);
-  expect(out.z - (limits.screen.height / 2 + limits.screen.down) * out.distance / limits.screen.focal).toBeCloseTo(earth.north, 0);
+  // As far out as it goes the map shows all but a sliver of the Earth, and nothing past its edges: neither on a wide map nor on a
+  // tall one, though the camera still tilts a little there and the view is centred under the filter bar.
+  for (const screen of [limits.screen, { width: 374, height: 632, focal: 648, down: 28 }]) {
+    const furthest = (z: number) => clampView({ x: 0, z, distance: 1e12, tilt: 0.9, heading: 0 }, { ...limits, screen });
+    const { distance } = furthest(0), tilt = drawnTilt(furthest(0), limits.maxTilt);
+    expect(distance / screen.focal * Math.max(screen.width, screen.height) / earth.width).toBeCloseTo(0.99, 6);
+    /** Where the ground lies that shows this many pixels over the view's centre. */
+    const ground = (z: number, pixels: number) => z + distance * Math.sin(tilt) - distance * Math.cos(tilt) * Math.tan(Math.atan(pixels / screen.focal) + tilt);
+    for (const z of [-1e9, 0, 1e9]) {
+      expect(ground(furthest(z).z, screen.height / 2 + screen.down)).toBeGreaterThan(earth.north - 1);
+      expect(ground(furthest(z).z, screen.down - screen.height / 2)).toBeLessThan(earth.south + 1);
+    }
+  }
 
   // The tilt a campus is seen at flattens on the way out, to straight down on a country, and comes back on the way in.
   const tiltAt = (distance: number) => drawnTilt({ ...there, distance }, limits.maxTilt);
