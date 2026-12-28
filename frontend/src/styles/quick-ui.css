@@ -24,13 +24,13 @@
 }
 
 /* ---- In the dark, what is in front is lighter ----
-   One token per layer, 0.045 of lightness apart: the page (--background 0.170),
-   a card (--surface), a pop-up (--surface-elevated) and a control on a pop-up
-   (--secondary, inside one). Inside a pop-up every surface token is its layer,
+   One token per layer, each lighter than the one behind it: the page
+   (--background, black), a card (--surface), a pop-up (--surface-elevated) and
+   a control on a pop-up (--secondary, inside one).
+   Inside a pop-up every surface token is its layer,
    so whatever shade a drawer or a toast asked for, it gets the pop-up's. */
 :root[data-quick-ui].dark {
-  --surface: oklch(0.215 0 0);
-  --surface-elevated: oklch(0.26 0 0);
+  --surface-elevated: oklch(0.205 0 0);
 }
 :root[data-quick-ui].dark
   :is(
@@ -46,12 +46,12 @@
     .campus-place-card,
     .event-map-sheet
   ) {
-  --layer: oklch(0.26 0 0);
-  --secondary: oklch(0.305 0 0);
-  --muted: oklch(0.345 0 0);
+  --layer: oklch(0.205 0 0);
+  --secondary: oklch(0.25 0 0);
+  --muted: oklch(0.29 0 0);
   --muted-foreground: oklch(0.74 0 0);
-  --border: oklch(0.345 0 0);
-  --control-thumb: oklch(0.385 0 0);
+  --border: oklch(0.29 0 0);
+  --control-thumb: oklch(0.33 0 0);
 }
 /* A card in a drawer or dialog, and a menu opened from a drawer, are in front of it: one step more. */
 :root[data-quick-ui].dark
@@ -65,12 +65,12 @@
     [data-slot="tooltip-content"],
     [data-slot="floating-bar"]
   ) {
-  --layer: oklch(0.305 0 0);
-  --secondary: oklch(0.35 0 0);
-  --muted: oklch(0.385 0 0);
+  --layer: oklch(0.25 0 0);
+  --secondary: oklch(0.295 0 0);
+  --muted: oklch(0.33 0 0);
   --muted-foreground: oklch(0.77 0 0);
-  --border: oklch(0.39 0 0);
-  --control-thumb: oklch(0.43 0 0);
+  --border: oklch(0.335 0 0);
+  --control-thumb: oklch(0.375 0 0);
 }
 /* The tokens made from a layer's own, worked out again where the layer changes. */
 :root[data-quick-ui].dark

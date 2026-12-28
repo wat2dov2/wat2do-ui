@@ -77,11 +77,14 @@ test("in the dark, each layer in front is a step lighter, and its words still re
   const dark = base.slice(base.indexOf("\n.dark {"));
   const [cards, popUp, inFront] = [...stylesheet.matchAll(/:root\[data-quick-ui\]\.dark[^{}]*\{([^}]*)\}/g)].map((match) => match[1]);
   const page = token(dark, "background");
-  const card = token(cards, "surface");
+  const card = token(dark, "surface");
   const layers = [page, card, token(popUp, "layer"), token(inFront, "layer"), token(inFront, "secondary")];
   expect(token(cards, "surface-elevated")).toBe(token(popUp, "layer"));
   expect(token(popUp, "secondary")).toBe(token(inFront, "layer"));
-  for (let layer = 1; layer < layers.length; layer += 1) {
+  // The page is black, so the step up to a card is the one large one.
+  expect(page).toBe(0);
+  expect(card).toBeGreaterThanOrEqual(0.15);
+  for (let layer = 2; layer < layers.length; layer += 1) {
     expect(layers[layer] - layers[layer - 1]).toBeGreaterThanOrEqual(0.04);
     expect(layers[layer] - layers[layer - 1]).toBeLessThanOrEqual(0.05);
   }

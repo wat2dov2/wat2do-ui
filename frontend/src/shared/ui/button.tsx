@@ -10,7 +10,11 @@ import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress"
 import { TapTooltip } from "@/shared/ui/tooltip"
 
 const OUTLINE_CONTROL_STYLES =
-  "border border-border/60 bg-background text-foreground hover:bg-surface-hover active:bg-surface-active dark:border-secondary dark:bg-secondary dark:text-secondary-foreground dark:hover:bg-secondary-hover dark:active:bg-secondary-active"
+  "border border-border/60 bg-background text-foreground hover:bg-surface-hover active:bg-surface-active dark:border-secondary dark:bg-secondary dark:hover:bg-secondary-hover dark:active:bg-secondary-active"
+
+/** The words of menus, filters and outlined buttons: in the dark thin and dim, so events and titles stand out. The page a menu is on and a chosen button stay bright. */
+const CONTROL_TEXT_STYLES =
+  "text-control-foreground aria-[current=page]:text-foreground dark:font-light dark:data-[selected=true]:font-medium"
 
 /**
  * `data-selected` marks a toggleable button that is currently "on". Selected
@@ -29,9 +33,9 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-active",
         outline:
-          `${OUTLINE_CONTROL_STYLES} data-[selected=true]:border-selected-border data-[selected=true]:bg-selected data-[selected=true]:text-selected-foreground data-[selected=true]:hover:bg-selected-hover`,
+          `${OUTLINE_CONTROL_STYLES} ${CONTROL_TEXT_STYLES} data-[selected=true]:border-selected-border data-[selected=true]:bg-selected data-[selected=true]:text-selected-foreground data-[selected=true]:hover:bg-selected-hover dark:data-[selected=true]:text-foreground`,
         ghost:
-          "bg-transparent text-foreground hover:bg-surface-hover active:bg-surface-active data-[selected=true]:bg-selected data-[selected=true]:text-selected-foreground data-[selected=true]:hover:bg-selected-hover",
+          `bg-transparent ${CONTROL_TEXT_STYLES} hover:bg-surface-hover active:bg-surface-active data-[selected=true]:bg-selected data-[selected=true]:text-selected-foreground data-[selected=true]:hover:bg-selected-hover`,
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive-hover active:bg-destructive-active focus-visible:ring-destructive/20",
         warning:

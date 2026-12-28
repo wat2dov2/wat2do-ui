@@ -4,7 +4,7 @@
   "description": "Discover campus events, explore student clubs, and stay connected with what's happening around you.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f0f",
+  "background_color": "#000000",
   "theme_color": "#3B82F6",
   "orientation": "portrait-primary",
   "icons": [

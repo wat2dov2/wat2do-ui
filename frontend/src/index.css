@@ -24,6 +24,7 @@
   --color-secondary-hover: var(--secondary-hover);
   --color-secondary-active: var(--secondary-active);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-control-foreground: var(--control-foreground);
   --color-selected: var(--selected);
   --color-selected-hover: var(--selected-hover);
   --color-selected-border: var(--selected-border);
