@@ -2096,6 +2096,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site-messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Site Message */
+        post: operations["submit_site_message_site_messages__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sponsor-submissions/": {
         parameters: {
             query?: never;
@@ -5343,6 +5360,18 @@ export interface components {
             message_translation_key: string;
             cta_label_translation_key: string;
             cta_href: string;
+        };
+        SiteMessageCreate: {
+            body: string;
+            /** @description The path of the page it was sent from, without its query. */
+            page_path: string;
+            /** @description The school whose site it was sent from; none on wat2do.io itself. */
+            school?: string | null;
+            /**
+             * Format: email
+             * @description Where to answer a visitor without an account; an account's own address answers its messages.
+             */
+            email?: string | null;
         };
         SponsorSubmissionCreate: {
             /** Format: email */
@@ -10108,6 +10137,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["School"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_site_message_site_messages__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteMessageCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageResponse"];
                 };
             };
             /** @description Validation Error */

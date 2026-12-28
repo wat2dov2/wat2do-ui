@@ -6,7 +6,7 @@ import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 
 /**
  * Scroll-to-top control for AppLayout's main content scroller.
- * Positioned by AppLayout in the bottom-right corner. `hidden` keeps it away
+ * Positioned by AppLayout in the bottom-right corner, above the message bubble. `hidden` keeps it away
  * where it only covers the content (the events page's map and calendar views).
  */
 export function BackToTopButton({ hidden = false }: { hidden?: boolean }) {

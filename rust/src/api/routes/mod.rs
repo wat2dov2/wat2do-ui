@@ -30,6 +30,7 @@ pub mod saved_event_filters;
 pub mod saved_positions;
 pub mod schools;
 pub mod site_banner;
+pub mod site_messages;
 pub mod sponsor_submissions;
 pub mod stripe_webhook;
 pub mod submissions;

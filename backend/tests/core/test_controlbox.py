@@ -661,6 +661,9 @@ def test_discovery_controls_load_checked_in_feature_sources():
     [
         ("contact", {"recipient_emails": []}),
         ("contact", {"recipient_emails": ["not-an-email"]}),
+        ("site_messages", {"maximum_body_length": 0}),
+        ("site_messages", {"maximum_page_path_length": 0}),
+        ("site_messages", {"rate_limit": {"maximum_requests": 0, "window_seconds": 600}}),
         ("event_discovery", {"initial_render_count": 0}),
         ("event_discovery", {"initial_render_count": 101}),
         ("database", {"read_attempts": 0}),

@@ -124,6 +124,15 @@
     "accept": "接受",
     "change": "更改 Cookie 選擇"
   },
+  "siteMessage": {
+    "open": "傳訊息畀我哋",
+    "title": "話我哋知",
+    "prompt": "有活動我哋漏咗，或者見到有嘢唔啱？",
+    "placeholder": "貼上連結或者寫低訊息",
+    "email": "電郵（想收到回覆先填）",
+    "send": "傳送",
+    "received": "多謝，我哋收到喇！會有真人睇。"
+  },
   "modals": {
     "welcome": {
       "title": "歡迎來到 wat2do",

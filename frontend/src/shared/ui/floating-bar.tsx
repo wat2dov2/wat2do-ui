@@ -29,7 +29,7 @@ export function FloatingBar({ children, className, "data-testid": testId, ...pro
         "bottom-[calc(--spacing(4)+env(safe-area-inset-bottom))]",
         drawer
           ? "absolute px-4"
-          : // The window's back-to-top button sits in the bottom-right corner.
+          : // The window's back-to-top button and message bubble sit in the bottom-right corner.
             "fixed pr-16 pl-4 sm:px-16",
       )}
     >

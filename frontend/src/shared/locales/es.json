@@ -130,6 +130,15 @@
     "accept": "Aceptar",
     "change": "Cambiar mi elección de cookies"
   },
+  "siteMessage": {
+    "open": "Envíanos un mensaje",
+    "title": "Cuéntanos",
+    "prompt": "¿Conoces un evento que se nos pasó o ves algo mal?",
+    "placeholder": "Pega un enlace o escríbenos",
+    "email": "Correo, si quieres una respuesta",
+    "send": "Enviar",
+    "received": "¡Gracias, lo recibimos! Una persona lo revisará."
+  },
   "modals": {
     "welcome": {
       "title": "Bienvenido a wat2do",

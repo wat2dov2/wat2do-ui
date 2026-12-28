@@ -314,6 +314,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         // routers/schools.py
         .routes(routes!(routes::schools::search_schools))
         .routes(routes!(routes::schools::get_school))
+        .routes(routes!(routes::site_messages::submit_site_message))
         // routers/sponsor_submissions.py
         .routes(routes!(
             routes::sponsor_submissions::create_submission,

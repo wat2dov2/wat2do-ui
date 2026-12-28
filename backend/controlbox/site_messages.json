@@ -1,0 +1,8 @@
+{
+  "maximum_body_length": 1000,
+  "maximum_page_path_length": 300,
+  "rate_limit": {
+    "maximum_requests": 5,
+    "window_seconds": 600
+  }
+}

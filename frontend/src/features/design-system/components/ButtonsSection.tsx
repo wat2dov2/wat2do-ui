@@ -76,6 +76,9 @@ export function ButtonsSection() {
             <Button size="icon-round" variant="secondary" aria-label="Add item">
               <Plus />
             </Button>
+            <Button size="icon-floating" aria-label="Add item">
+              <Plus />
+            </Button>
           </Stack>
         </ShowcaseBlock>
 

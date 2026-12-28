@@ -5,6 +5,7 @@ import type eventDiscoveryControl from "../../../../backend/controlbox/event_dis
 import interactionTracking from "../../../../backend/controlbox/interaction_tracking.json" with { type: "json" };
 import clubManagement from "../../../../backend/controlbox/club_management.json" with { type: "json" };
 import publicAttendance from "../../../../backend/controlbox/public_attendance.json" with { type: "json" };
+import siteMessages from "../../../../backend/controlbox/site_messages.json" with { type: "json" };
 import socialPreviews from "../../../../backend/controlbox/social_previews.json" with { type: "json" };
 import ticketing from "../../../../backend/controlbox/ticketing.json" with { type: "json" };
 import uploads from "../../../../backend/controlbox/uploads.json" with { type: "json" };
@@ -25,6 +26,10 @@ const hoursToMilliseconds = (hours: number): number => hours * 60 * 60 * 1000;
 export const controlBox = {
   contact: {
     maximumMessageLength: contact.maximum_message_length,
+  },
+  siteMessages: {
+    maximumBodyLength: siteMessages.maximum_body_length,
+    maximumPagePathLength: siteMessages.maximum_page_path_length,
   },
   eventDiscovery: {
     newEventWindowHours: eventDiscovery.new_event_window_hours,

@@ -9,3 +9,7 @@ export function hasOpenOverlay(): boolean {
     ),
   );
 }
+
+/** Takes a control off the page while one of the same surfaces is open: its place stays, and focus can return to it. */
+export const HIDDEN_BEHIND_OVERLAY_CLASS =
+  '[body:has([role="dialog"][data-state="open"],[role="menu"][data-state="open"])_&]:invisible';

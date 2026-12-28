@@ -55,6 +55,8 @@ const buttonVariants = cva(
         "icon-sm": "size-8 hit-area",
         "icon-lg": "size-10",
         "icon-round": "size-10 rounded-full hit-area",
+        // The round button that floats over a page's corner.
+        "icon-floating": "size-12 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6",
       },
     },
     defaultVariants: {
@@ -65,7 +67,7 @@ const buttonVariants = cva(
 )
 
 /** Icon-only sizes have no room for the trailing check glyph. */
-const ICON_ONLY_SIZES = new Set(["icon", "icon-sm", "icon-lg", "icon-round"])
+const ICON_ONLY_SIZES = new Set(["icon", "icon-sm", "icon-lg", "icon-round", "icon-floating"])
 
 const Button = React.forwardRef<
   HTMLButtonElement,

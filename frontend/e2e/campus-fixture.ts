@@ -250,6 +250,7 @@ export async function installMocks(
     if (path === "/schools") return json([{ ...school, non_club_hosts: nonClubHosts }]);
     if (path === `/schools/${school.slug}`) return json(school);
     if (path === "/site-banner") return json(null);
+    if (path === "/site-messages") return json({ message: "Site message received" }, 201);
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {
       return visitor
