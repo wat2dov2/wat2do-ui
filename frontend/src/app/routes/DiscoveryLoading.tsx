@@ -127,7 +127,7 @@ function PositionsLoading() {
   const canReset = usePositionFiltersStore(directoryFiltersChanged);
   const state: PositionsHeaderState = {
     ...filters, appliedQueryKey: "", searchQuery, setSearchQuery: ignore, submitSearch: ignore, clearSearch: ignore,
-    setPositionType: ignore, setAddedSince: ignore, clearNew: ignore, canReset, resetFilters: ignore,
+    setPositionType: ignore, setAddedSince: ignore, clearNew: ignore, setPast: ignore, canReset, resetFilters: ignore,
   };
   return (
     <>

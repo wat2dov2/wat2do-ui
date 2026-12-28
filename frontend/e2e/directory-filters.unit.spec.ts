@@ -234,7 +234,7 @@ test("coming back to the positions directory keeps its search and role type, nev
         usePositionFiltersStore: (select: (s: unknown) => unknown) => select(usePositionFiltersStore.getState()),
       },
       "@tanstack/react-query": { useQuery: () => ({ data: { items: positions, generated_at: Date.now() }, isLoading: false, isLoadingError: false }) },
-      "@/features/positions/api/positions.api": { positionDirectoryQueryOptions: () => ({}) },
+      "@/features/positions/api/positions.api": { positionDirectoryQueryOptions: () => ({}), pastPositionsQueryOptions: () => ({}) },
       "@/features/positions/api/positionService": { filterPositions, newestAnnouncedPosition },
       "@/shared/hooks/usePageClock": { usePageClock: () => Date.now },
       "@/shared/hooks/useSchoolDirectory": { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) },

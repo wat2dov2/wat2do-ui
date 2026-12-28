@@ -14,7 +14,7 @@ Event and club details use current source reads, memoized within their route ren
 
 Snapshots were first kept in S3, then (on the Mac mini) as files written by a worker inside the one Next process.
 Since 2026-11-05 the website runs on AWS Lambda (OpenNext), where no process lives long and no disk is shared, so each snapshot is one `unstable_cache` entry in Next's data cache, which OpenNext keeps in S3 (tags in DynamoDB) for every instance and deployment.
-Its tag is `discovery:v<schema_version>:<school>:<resource>` (`_global` for the school directory and banner).
+Its tag is `discovery:v<schema_version>:<school>:<resource>` (`_global` for the school directory, banner and site totals).
 The refresh endpoint checks the shared secret and the school, marks the named tags stale with `revalidateTag(tag, "max")` and returns HTTP 202.
 A stale snapshot is still served; the next read rebuilds it in the background, and so does any read once it is older than `refresh_interval_seconds`.
 A build reads every source page or throws, and a throwing rebuild leaves the last complete snapshot in place, so a failed read, incomplete page set or upstream outage never publishes a partial catalog.

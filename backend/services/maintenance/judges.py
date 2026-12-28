@@ -528,7 +528,15 @@ def carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         and statuses
         and not statuses.get("published")
     ):
-        red.append("no carousel posted today")
+        if reading.get("posted_by_hand"):
+            # Tony posts by hand since 2026-12-24 (``post_drafts_automatically`` off), so
+            # an afternoon with nothing posted is his call, not a fault to start the agent.
+            yellow.append(
+                "no carousel posted today (posting is by hand; "
+                f"{statuses.get('ready_for_review', 0)} drafts wait in review)"
+            )
+        else:
+            red.append("no carousel posted today")
     for failure in reading["failures"]:
         if _TOKEN_ERROR in failure["error"].lower():
             continue  # graph_tokens reports it, for a person

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useQuery } from "@tanstack/react-query";
 import type { PaginatedPositionsResponse } from "@/features/positions/api/positions.api";
-import { positionDirectoryQueryOptions } from "@/features/positions/api/positions.api";
+import { pastPositionsQueryOptions, positionDirectoryQueryOptions } from "@/features/positions/api/positions.api";
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
@@ -30,7 +30,7 @@ export function usePositionsPage({
   const { searchQuery, submittedSearch, queryRevision, filters, setSearchQuery, submitSearch, clearSearch, searchFor, setFilters, resetFilters } =
     usePositionFiltersStore(useShallow((s) => s));
   const canReset = usePositionFiltersStore(directoryFiltersChanged);
-  const { positionType, addedSince } = filters;
+  const { positionType, addedSince, past } = filters;
   const [selectedPositionId, setSelectedPositionId] = useState<number | null>(null);
   const { getSchoolTimezone } = useSchoolDirectory();
   const pageClock = usePageClock();
@@ -38,21 +38,29 @@ export function usePositionsPage({
     ...positionDirectoryQueryOptions(school),
     ...discoverySnapshotSeed(initialDirectory),
   });
+  // The snapshot holds the open positions; the closed ones are read once the reader asks for them.
+  const pastQuery = useQuery({
+    ...pastPositionsQueryOptions(school, { search: submittedSearch, positionType }),
+    enabled: past,
+  });
+  const listQuery = past ? pastQuery : query;
+  const listed = past ? pastQuery.data : query.data?.items;
   const positions = useMemo(
-    () => filterPositions(query.data?.items ?? [], {
+    () => filterPositions(listed ?? [], {
       search: submittedSearch,
       positionType,
       addedSince,
+      past,
     }, getSchoolTimezone(school), pageClock()),
-    [query.data, submittedSearch, positionType, addedSince, getSchoolTimezone, school, pageClock],
+    [listed, submittedSearch, positionType, addedSince, past, getSchoolTimezone, school, pageClock],
   );
-  const selectedPosition = query.data?.items.find(position => position.id === selectedPositionId) ?? null;
+  const selectedPosition = listed?.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;
   // Of every open position, since selecting it clears the filters.
   const latestAddedPosition = useMemo(
     () => query.data
       ? newestAnnouncedPosition(
-        filterPositions(query.data.items, { search: "", positionType: "all", addedSince: null }, getSchoolTimezone(school), pageClock()),
+        filterPositions(query.data.items, { search: "", ...NO_POSITION_FILTERS }, getSchoolTimezone(school), pageClock()),
         query.data.generated_at,
       )
       : null,
@@ -63,7 +71,7 @@ export function usePositionsPage({
     school,
     surface: "positions",
     search_query: submittedSearch,
-    filters: { positionType, addedSince },
+    filters: { positionType, addedSince, past },
   }, queryRevision);
 
   return {
@@ -87,13 +95,17 @@ export function usePositionsPage({
     addedSince,
     setAddedSince: (value: string | null) => setFilters({ addedSince: value }),
     clearNew: () => setFilters({ addedSince: null }),
+    past,
+    setPast: (value: boolean) => setFilters({ past: value }),
     canReset,
     resetFilters,
     selectedPosition,
     openPosition: (position: Position) => setSelectedPositionId(position.id),
     closePosition: () => setSelectedPositionId(null),
-    isLoading: query.isLoading,
-    isError: query.isLoadingError,
-    retry: () => void query.refetch(),
+    isLoading: listQuery.isLoading,
+    isError: listQuery.isLoadingError,
+    /** Without the school's positions there is nothing to filter; the past ones loading or failing leaves a way back. */
+    filtersDisabled: query.isLoading || query.isLoadingError,
+    retry: () => void listQuery.refetch(),
   };
 }

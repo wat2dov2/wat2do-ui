@@ -15,7 +15,7 @@ import type { ApiLatestAddedItem } from "@/shared/generated";
 export type PositionsHeaderState = Pick<
   ReturnType<typeof usePositionsPage>,
   | "appliedQueryKey" | "searchQuery" | "setSearchQuery" | "submitSearch" | "clearSearch"
-  | "positionType" | "setPositionType" | "addedSince" | "setAddedSince" | "clearNew" | "canReset" | "resetFilters"
+  | "positionType" | "setPositionType" | "addedSince" | "setAddedSince" | "clearNew" | "past" | "setPast" | "canReset" | "resetFilters"
 >;
 
 interface PositionsPageHeaderProps {
@@ -41,7 +41,7 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
-        label={t("positions.position", { count: count ?? 2 })}
+        label={t(state.past ? "positions.pastPosition" : "positions.position", { count: count ?? 2 })}
         latest={latest}
       />
       <SubmittedSearchInput
@@ -60,6 +60,15 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
           onValueChange={state.setAddedSince}
           onClear={state.clearNew}
         />
+        <Button
+          activation="click"
+          size="sm"
+          variant={state.past ? "primary" : "outline"}
+          aria-pressed={state.past}
+          onClick={() => state.setPast(!state.past)}
+        >
+          {t("positions.pastPositions")}
+        </Button>
         {POSITION_TYPES.map((positionType) => (
           <Button
             activation="click"

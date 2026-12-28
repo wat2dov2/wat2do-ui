@@ -153,6 +153,14 @@ class MapGeocodingControl(_ControlModel):
     # Results of one street address this far apart mean a mailing address
     # several campus buildings share, which never places one of them.
     shared_address_metres: float = Field(gt=0, le=5000, allow_inf_nan=False)
+    # A venue found by its name in the whole province or state counts as the
+    # campus's own this close to the campus centre...
+    campus_radius_metres: float = Field(gt=0, le=10_000, allow_inf_nan=False)
+    # ... and as the named town's this close to that town: a venue's postal town
+    # is often not the one it is in.
+    town_radius_metres: float = Field(gt=0, le=100_000, allow_inf_nan=False)
+    # Results of one name further apart than this are namesakes, which place nothing.
+    same_place_metres: float = Field(gt=0, le=10_000, allow_inf_nan=False)
     candidate_count: int = Field(ge=1, le=40)
     not_found_retry_days: int = Field(ge=1)
     # A claimed place is left to another worker once its lease lapses.

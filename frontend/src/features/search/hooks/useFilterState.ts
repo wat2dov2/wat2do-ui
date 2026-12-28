@@ -1,5 +1,6 @@
 import { useCallback, startTransition } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { resolveHostScope } from "@/features/clubs/lib/nonClubHosts";
 import {
   storeStatesToFilterState,
   clearNarrowingFilterState,
@@ -162,8 +163,11 @@ export function useFilterState() {
     (value: boolean) => updateFilterState({ recurring: value }),
     [updateFilterState],
   );
+  // A choice the varsity games chip would widen (Clubs only) turns the chip off, so what was picked is what shows.
   const setHostScope = useCallback(
-    (value: EventHostScope) => updateFilterState({ hostScope: value }),
+    (value: EventHostScope) => updateFilterState(
+      resolveHostScope(value, true) === value ? { hostScope: value } : { hostScope: value, sportsGame: false },
+    ),
     [updateFilterState],
   );
   const setCampusSeasonIds = useCallback(

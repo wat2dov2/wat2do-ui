@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { pastPositionsQueryOptions } from "../src/features/positions/api/positions.api";
 import { filterPositions } from "../src/features/positions/api/positionService";
 import type { Position } from "../src/shared/types";
 
-const filters = { search: "", positionType: "all" as const, addedSince: null };
+const filters = { search: "", positionType: "all" as const, addedSince: null, past: false };
 const TORONTO = "America/Toronto";
 const now = Date.parse("2026-09-30T12:00:00Z");
 const position = (added_at: string, deadline_date: string | null = null) => ({
@@ -66,4 +67,33 @@ test("cached position search, role type and arrival filters compose without muta
   expect(found(null)).toEqual([]);
   expect(filterPositions(directory, filters, TORONTO, Date.parse("2026-09-06T12:00:00Z"))).toEqual([]);
   expect(directory.map(item => item.id)).toEqual([1, 2]);
+});
+
+test("past positions are exactly the ones the open list leaves out, under the same filters", () => {
+  const directory = [
+    { ...position("2026-09-01T00:00:00Z", "2026-10-01"), id: 1 },
+    { ...position("2026-09-01T00:00:00Z", "2026-09-29"), id: 2 },
+    // Filled before its deadline.
+    { ...position("2026-09-01T00:00:00Z", "2026-10-05"), id: 3, is_active: false },
+    // No deadline, and older than an open one may be.
+    { ...position("2026-05-01T00:00:00Z"), id: 4 },
+    { ...position("2026-09-01T00:00:00Z", "2026-09-10"), id: 5, title: "Treasurer", position_type: "executive" as const },
+  ];
+  const ids = (extra: Partial<typeof filters> & { positionType?: Position["position_type"] }) =>
+    filterPositions(directory, { ...filters, ...extra }, TORONTO, now).map((item) => item.id);
+  expect(ids({})).toEqual([1]);
+  expect(ids({ past: true })).toEqual([2, 3, 4, 5]);
+  expect(ids({ past: true, search: "treasurer" })).toEqual([5]);
+  expect(ids({ past: true, positionType: "committee" })).toEqual([2, 3, 4]);
+});
+
+test("the past read is narrowed only by what the API matches as the site does", () => {
+  const sent = (search: string, positionType: Position["position_type"] | "all" = "all") =>
+    pastPositionsQueryOptions("uwaterloo", { search, positionType }).queryKey.at(-1);
+  expect(sent("")).toEqual({});
+  expect(sent(" design lead ", "committee")).toEqual({ search: "design lead", positionType: "committee" });
+  // The API drops punctuation, so it would look for "cofounder".
+  expect(sent("co.founder")).toEqual({});
+  // Longer than the API takes: a prefix keeps every match.
+  expect(sent(`${"a".repeat(199)} bc`)).toEqual({ search: "a".repeat(199) });
 });

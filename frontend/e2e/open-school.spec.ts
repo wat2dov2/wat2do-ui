@@ -29,9 +29,9 @@ function openGates() {
   return gates;
 }
 
-/** The ids of the hosts named on the event cards on screen. */
-async function shownHosts(page: Page) {
-  const links = await page.locator(BADGE).evaluateAll(badges => badges.map(badge => badge.getAttribute("href") ?? ""));
+/** The ids of the hosts named on the event cards on screen, or on the list's alone (`main`). */
+async function shownHosts(page: Page, within = "") {
+  const links = await page.locator(`${within} ${BADGE}`).evaluateAll(badges => badges.map(badge => badge.getAttribute("href") ?? ""));
   return links.map(link => Number(link.split("/").pop()));
 }
 
@@ -67,13 +67,53 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       expect((await shownHosts(page)).filter(host => NON_CLUB_IDS.includes(host))).toEqual([]);
       await expect(page.locator(HOST_ICON)).toHaveCount(0);
 
+      const rowEvents = () => page.locator("[data-slot=event-highlights] [data-event-id]")
+        .evaluateAll(cards => cards.map(card => card.getAttribute("data-event-id")));
+      const before = await rowEvents();
+      expect(before.length).toBeGreaterThan(0);
       await pickHosts(page, "Clubs only", "University only");
       await expect(page.locator(COUNT)).toContainText(String(institutionalEvents));
       await expect(page.locator(HOST_ICON).first()).toBeVisible();
-      expect((await shownHosts(page)).filter(host => !NON_CLUB_IDS.includes(host))).toEqual([]);
+      // The list alone follows the choice: the rows above it keep their club events.
+      expect((await shownHosts(page, "main")).filter(host => !NON_CLUB_IDS.includes(host))).toEqual([]);
+      expect(await rowEvents()).toEqual(before);
 
       await pickHosts(page, "University only", "Clubs and university");
       await expect(page.locator(COUNT)).toContainText(String(EVENTS.length));
+    });
+
+    test("the varsity games chip never lists the university's games as Clubs only", async ({ page, next }) => {
+      // Events 1 and 17 are office 1's own; event 10 is a club's.
+      await installMocks(page, next, openGates(), () => false, { nonClubHosts: NON_CLUB_HOSTS, varsityGames: [1, 10, 17] });
+      await page.goto(`${BASE}/events`);
+      const games = page.getByRole("button", { name: "Varsity games", exact: true });
+      const hosts = (name: string) => page.getByRole("button", { name, exact: true });
+      const clubEvents = `${EVENTS.length - institutionalEvents} `;
+      await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
+
+      await games.click();
+      await expect(games).toHaveAttribute("aria-pressed", "true");
+      await expect(hosts("Clubs and university")).toBeVisible();
+      await expect(hosts("Clubs only")).toHaveCount(0);
+      await expect(page.locator(COUNT)).toHaveText(/^3 /);
+
+      // The chip off, the reader's own choice is back.
+      await games.click();
+      await expect(hosts("Clubs only")).toBeVisible();
+      await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
+
+      // Kept with the chip on, a reload opens on the same list and the same choice.
+      await games.click();
+      await expect(page.locator(COUNT)).toHaveText(/^3 /);
+      await page.reload();
+      await expect(games).toHaveAttribute("aria-pressed", "true");
+      await expect(hosts("Clubs and university")).toBeVisible();
+      await expect(page.locator(COUNT)).toHaveText(/^3 /);
+
+      await pickHosts(page, "Clubs and university", "Clubs only");
+      await expect(games).toHaveAttribute("aria-pressed", "false");
+      await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
+      expect((await shownHosts(page)).filter(host => NON_CLUB_IDS.includes(host))).toEqual([]);
     });
 
     test("the clubs page starts at Clubs only and shows the organizations when asked", async ({ page, next }) => {

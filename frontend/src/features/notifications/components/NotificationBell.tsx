@@ -184,12 +184,10 @@ export function NotificationBell() {
         <PopoverBody>
           {inbox.isError ? (
             <EmptyState icon={<Bell />} title={t("notifications.loadFailed")} />
+          ) : inbox.isPending ? (
+            <EmptyState icon={<Bell />} title={t("notifications.loading")} />
           ) : notifications.length === 0 ? (
-            <EmptyState
-              icon={<Bell />}
-              title={inbox.isPending ? t("notifications.loading") : t("notifications.empty")}
-              description={inbox.isPending ? undefined : t("notifications.emptyDescription")}
-            />
+            <EmptyState variant="page" title={t("notifications.empty")} description={t("notifications.emptyDescription")} />
           ) : (
             <Stack gap={1}>
               {notifications.map((notification) => (

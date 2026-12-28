@@ -1,7 +1,7 @@
 {
   "start_hour": 9,
   "start_minute": 40,
-  "model": "claude-sonnet-5-5",
+  "model": "claude-sonnet-5-6",
   "claude_config_dir": "~/.claude",
   "sitting_timeout_minutes": 90,
   "sitting_max_turns": 300,
@@ -14,7 +14,7 @@
   "milestone_window_hours": 28,
   "account_status_start_hour": 18,
   "account_status_retry_minutes": 60,
-  "sweep_model": "claude-sonnet-5-5",
+  "sweep_model": "claude-sonnet-5-6",
   "sweep_timeout_minutes": 60,
   "sweep_max_turns": 300,
   "sweep_max_budget_usd": 5,

@@ -300,14 +300,14 @@ export function recursAtLeastThreeWeeks(event: Event): boolean {
 }
 
 /**
- * Whether the reader's host choice lists an event. Varsity games are the campus's own, so asking for
- * them finds them in every host choice, and an email names every host's events.
+ * Whether the host choice lists an event. It is obeyed whatever chip is on (the varsity games chip
+ * changes the choice itself: `resolveHostScope`), except that an email names every host's events.
  */
 export function isInHostChoice(
   event: Event,
-  filters: Pick<SearchFilters, "sportsGame" | "emailedEventIds" | "hostScope" | "nonClubs">,
+  filters: Pick<SearchFilters, "emailedEventIds" | "hostScope" | "nonClubs">,
 ): boolean {
-  return filters.sportsGame || filters.emailedEventIds.length > 0 || isInHostScope(event, filters.hostScope, filters.nonClubs);
+  return filters.emailedEventIds.length > 0 || isInHostScope(event, filters.hostScope, filters.nonClubs);
 }
 
 export function filterEvents(

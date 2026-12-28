@@ -188,7 +188,10 @@ test.describe("asking for another code", () => {
     expect(current().state).toBe("sending");
     void current().resend();
     expect(asked()).toBe(1);
-    expect(await answered()).toMatchObject({ state: "sent", isWaiting: true, left: { seconds: 30 } });
+    expect(await answered()).toMatchObject({
+      state: "sent", isWaiting: true, left: { seconds: 30 },
+      wait: { fromMs: START + 30_000, untilMs: START + 60_000 },
+    });
     expect(pass(3000).state).toBe("sent");
     expect(pass(1000)).toMatchObject({ state: "waiting", left: { seconds: 26 } });
   });
@@ -204,7 +207,10 @@ test.describe("asking for another code", () => {
     const { pass, current, answered } = screen(() => ({ sent: false, retryAfterSeconds: 90 }));
     pass(30_000);
     void current().resend();
-    expect(await answered()).toMatchObject({ state: "waiting", left: { seconds: 90 } });
+    expect(await answered()).toMatchObject({
+      state: "waiting", left: { seconds: 90 },
+      wait: { fromMs: START + 30_000, untilMs: START + 120_000 },
+    });
     expect(pass(90_000).state).toBe("ready");
   });
 });

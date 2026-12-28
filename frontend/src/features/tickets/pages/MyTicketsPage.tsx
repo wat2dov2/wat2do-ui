@@ -15,7 +15,6 @@ import { Button } from "@/shared/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 import { LoadingPage } from "@/shared/ui/loading-page";
 import { formatOccurrence } from "@/shared/utils/date";
-import { Ticket } from "lucide-react";
 
 function TicketRow({ ticket }: { ticket: ApiTicketResponse }) {
   const { i18n } = useTranslation();
@@ -57,7 +56,7 @@ export function MyTicketsPage() {
           <LoadingPage variant="rows" className="py-0" />
         ) : !tickets?.length ? (
           <EmptyState
-            icon={<Ticket />}
+            variant="page"
             title={t("tickets.empty.title")}
             description={t("tickets.empty.description")}
             action={

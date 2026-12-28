@@ -44,13 +44,17 @@ export function FeedbackSection() {
           </div>
         </ShowcaseBlock>
 
-        <ShowcaseBlock label="EmptyState">
+        <ShowcaseBlock label="EmptyState, a page or list with nothing in it">
           <EmptyState
-            icon={<Search />}
+            variant="page"
             title="No events found"
             description="Try adjusting your filters or check back later for new campus events."
-            action={<Button size="sm">Clear filters</Button>}
+            action={<Button variant="outline">Clear all filters</Button>}
           />
+        </ShowcaseBlock>
+
+        <ShowcaseBlock label="EmptyState, a small panel">
+          <EmptyState icon={<Search />} title="No scans yet" description="Scans of this poster show up here." />
         </ShowcaseBlock>
 
         {(["content", "cards", "table", "form", "detail", "dashboard", "list", "sections", "rows", "upload", "panel"] as const).map((variant) => (

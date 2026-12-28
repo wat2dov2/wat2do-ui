@@ -401,11 +401,12 @@
     "school": "Escola",
     "selectSchool": "Selecione a escola",
     "searchPlaceholder": "Pesquisar escolas...",
+    "clearSearch": "Limpar pesquisa",
     "noSchoolFound": "Nenhuma escola encontrada.",
     "unknownSubdomainDocumentTitle": "Escola Não Encontrada | Wat2Do",
     "unknownSubdomainTitle": "Ainda não temos esse campus.",
-    "unknownSubdomainDescription": "Não há uma escola Wat2Do mapeada para \"{{school}}\". Verifique o URL ou volte para o site principal.",
-    "unknownSubdomainAction": "Leve-me de volta"
+    "unknownSubdomainDescription": "Não há nenhuma escola em \"{{school}}\". Escolha a sua para ver o que está acontecendo por lá.",
+    "unknownSubdomainSuggestion": "Não há nenhuma escola em \"{{school}}\". Você quis dizer {{suggestion}}?"
   },
   "contact": {
     "hero": {
@@ -415,10 +416,11 @@
     "about": {
       "title": "Por que criamos Wat2Do",
       "summary": "O Wat2Do reúne em um só lugar os eventos de clubes, a comida grátis, as festas, os workshops e as vagas abertas em clubes de universidades do Canadá e dos Estados Unidos, com atualização diária. Tony e Erica, dois estudantes da University of Waterloo, criam e mantêm o Wat2Do.",
-      "origin": "O Wat2Do nasceu do tédio, simples assim. Queríamos encontrar coisas para fazer no campus da University of Waterloo, mas não tínhamos como ver tudo em um só lugar. Quando descobrimos uma forma de extrair eventos do Instagram, soubemos o que tínhamos que fazer. Desde agosto de 2025, o Wat2Do reuniu mais de 29.000 eventos de 19.600 contas em {{count}} universidade.",
-      "origin_one": "O Wat2Do nasceu do tédio, simples assim. Queríamos encontrar coisas para fazer no campus da University of Waterloo, mas não tínhamos como ver tudo em um só lugar. Quando descobrimos uma forma de extrair eventos do Instagram, soubemos o que tínhamos que fazer. Desde agosto de 2025, o Wat2Do reuniu mais de 29.000 eventos de 19.600 contas em {{count}} universidade.",
-      "origin_many": "O Wat2Do nasceu do tédio, simples assim. Queríamos encontrar coisas para fazer no campus da University of Waterloo, mas não tínhamos como ver tudo em um só lugar. Quando descobrimos uma forma de extrair eventos do Instagram, soubemos o que tínhamos que fazer. Desde agosto de 2025, o Wat2Do reuniu mais de 29.000 eventos de 19.600 contas em {{count}} universidades.",
-      "origin_other": "O Wat2Do nasceu do tédio, simples assim. Queríamos encontrar coisas para fazer no campus da University of Waterloo, mas não tínhamos como ver tudo em um só lugar. Quando descobrimos uma forma de extrair eventos do Instagram, soubemos o que tínhamos que fazer. Desde agosto de 2025, o Wat2Do reuniu mais de 29.000 eventos de 19.600 contas em {{count}} universidades.",
+      "origin": "O Wat2Do nasceu do tédio, simples assim. Queríamos encontrar coisas para fazer no campus da University of Waterloo, mas não tínhamos como ver tudo em um só lugar. Quando descobrimos uma forma de extrair eventos do Instagram, soubemos o que tínhamos que fazer.",
+      "captured": " Desde agosto de 2025, o Wat2Do reuniu mais de {{events}} eventos de {{groups}} clubes e grupos universitários em {{count}} universidade.",
+      "captured_one": " Desde agosto de 2025, o Wat2Do reuniu mais de {{events}} eventos de {{groups}} clubes e grupos universitários em {{count}} universidade.",
+      "captured_many": " Desde agosto de 2025, o Wat2Do reuniu mais de {{events}} eventos de {{groups}} clubes e grupos universitários em {{count}} universidades.",
+      "captured_other": " Desde agosto de 2025, o Wat2Do reuniu mais de {{events}} eventos de {{groups}} clubes e grupos universitários em {{count}} universidades.",
       "belief": "A faculdade é um dos melhores momentos para experimentar algo novo. Clubes que você nem sabia que existiam costumam fazer eventos acolhedores e baratos, abertos a todos os estudantes, de workshops e noites de jogos a esportes e mais. Muitos têm comida grátis. Se você está procurando emprego, também há muitos eventos patrocinados por empresas e noites de networking.",
       "problem": "O problema nunca foi não ter nada para fazer, e sim descobrir os eventos depois que já tinham acontecido.",
       "signature": "- Tony & Erica"
