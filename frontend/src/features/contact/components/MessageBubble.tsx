@@ -31,7 +31,7 @@ function MessageLine({ from, ref, children }: { from: "us" | "visitor"; ref?: Re
     <p
       ref={ref}
       className={cn(
-        "max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap wrap-anywhere",
+        "max-w-[85%] scroll-my-3 rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap wrap-anywhere",
         from === "us"
           ? "self-start rounded-bl-sm bg-secondary text-secondary-foreground"
           : "self-end rounded-br-sm bg-primary text-primary-foreground",
