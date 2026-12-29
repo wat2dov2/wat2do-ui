@@ -29,7 +29,7 @@
     "otpLabel": "Code de vérification",
     "otpDescription": "Nous avons envoyé un code de connexion à 6 chiffres à {{email}}. Saisissez-le ci-dessous pour vous connecter.",
     "codeWait": {
-      "expect": "Cela devrait prendre moins de 15 secondes",
+      "sentTo": "Nous avons envoyé un code de connexion à 6 chiffres à {{email}}. Cela devrait prendre moins de 15 secondes. Saisissez-le ci-dessous pour vous connecter.",
       "nextIn": "Nouveau code dans {{time}}",
       "sending": "Envoi en cours",
       "sent": "Nouveau code envoyé"

@@ -29,7 +29,7 @@
     "otpLabel": "Verifizierungscode",
     "otpDescription": "Wir haben einen 6-stelligen Login-Code an {{email}} gesendet. Geben Sie ihn unten ein, um sich anzumelden.",
     "codeWait": {
-      "expect": "Das sollte weniger als 15 Sekunden dauern",
+      "sentTo": "Wir haben einen 6-stelligen Login-Code an {{email}} gesendet. Das sollte weniger als 15 Sekunden dauern. Geben Sie ihn unten ein, um sich anzumelden.",
       "nextIn": "Neuer Code in {{time}}",
       "sending": "Wird gesendet",
       "sent": "Neuer Code gesendet"

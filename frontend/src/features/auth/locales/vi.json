@@ -29,7 +29,7 @@
     "otpLabel": "Mã xác minh",
     "otpDescription": "Chúng tôi đã gửi một mã đăng nhập 6 chữ số tới {{email}}. Nhập nó bên dưới để đăng nhập.",
     "codeWait": {
-      "expect": "Sẽ mất chưa đến 15 giây",
+      "sentTo": "Chúng tôi đã gửi một mã đăng nhập 6 chữ số tới {{email}}. Sẽ mất chưa đến 15 giây. Nhập nó bên dưới để đăng nhập.",
       "nextIn": "Mã mới sau {{time}}",
       "sending": "Đang gửi",
       "sent": "Đã gửi mã mới"

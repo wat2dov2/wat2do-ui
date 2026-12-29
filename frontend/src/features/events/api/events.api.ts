@@ -314,15 +314,16 @@ export function previewEventsQueryOptions(school: string, userId: string) {
 }
 
 /**
- * The event the page's "New" line names: the one last announced within the new
- * window (Tony, 2026-12-23), or null when none was. Only of `visibleEvents`,
+ * The event the page's "New" line names: of those announced within the new
+ * window (Tony, 2026-12-23), the one added last, since the line says how long
+ * ago it was added; null when none was announced. Only of `visibleEvents`,
  * since selecting the line searches those.
  */
 export function newestAnnouncedEvent(visibleEvents: Event[], nowMs: number): LatestAddedEvent {
   const now = new Date(nowMs);
   const newest = visibleEvents.reduce<Event | null>(
     (found, event) => isWithinNewWindow(event.announced_at, now)
-      && (!found || Date.parse(event.announced_at ?? "") > Date.parse(found.announced_at ?? "")) ? event : found,
+      && (!found || Date.parse(event.added_at) > Date.parse(found.added_at)) ? event : found,
     null,
   );
   return newest && latestAddedFrom(newest);

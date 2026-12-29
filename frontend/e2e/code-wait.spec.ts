@@ -24,7 +24,7 @@ async function openCodeScreen(page: Page, next: NextFixture) {
   await page.goto(`${BASE}/login`);
   await page.getByRole("textbox", { name: "Email address", exact: true }).fill("goose@uwaterloo.ca");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByText("It should take under 15 seconds")).toBeVisible();
+  await expect(page.getByText("We sent a 6-digit login code to goose@uwaterloo.ca. It should take under 15 seconds.")).toBeVisible();
 }
 
 const button = (page: Page) => page.getByRole("button", { name: "Resend code" });

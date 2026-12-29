@@ -29,7 +29,7 @@
     "otpLabel": "驗證碼",
     "otpDescription": "我們已經將一個6位數的登入碼發送到 {{email}}。請在下方輸入以登入。",
     "codeWait": {
-      "expect": "應該唔使 15 秒",
+      "sentTo": "我們已經將一個6位數的登入碼發送到 {{email}}。應該唔使 15 秒。請在下方輸入以登入。",
       "nextIn": "{{time}} 後可以攞新驗證碼",
       "sending": "傳送緊",
       "sent": "已傳送新驗證碼"

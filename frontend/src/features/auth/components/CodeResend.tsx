@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Check, Clock } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCodeResend } from "@/features/auth/hooks/useCodeResend";
@@ -37,26 +37,20 @@ function WaitBar({ wait, share }: { wait: ResendWait; share: number }) {
 }
 
 interface CodeResendProps {
-  /** Names the line on how long a code takes, so the code field can point to it. */
-  expectId: string;
   onResend: () => Promise<CodeSendResult>;
 }
 
 /**
- * Under the code field: how long a code takes, a countdown to when another can
- * be asked for, then the button that asks. One button carries every state, so
- * nothing moves under a finger and keyboard focus stays where it was.
+ * Under the code field: a countdown to when another code can be asked for, then
+ * the button that asks. One button carries every state, so nothing moves under a
+ * finger and keyboard focus stays where it was.
  */
-export function CodeResend({ expectId, onResend }: CodeResendProps) {
+export function CodeResend({ onResend }: CodeResendProps) {
   const { t } = useTranslation();
   const { state, isWaiting, wait, left, resend } = useCodeResend(onResend);
 
   return (
     <Stack align="center" gap={2}>
-      <p id={expectId} className="flex w-full items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
-        <Clock className="size-4 shrink-0 text-primary" aria-hidden />
-        {t("auth.codeWait.expect")}
-      </p>
       <Button
         type="button"
         variant="ghost"
