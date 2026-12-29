@@ -72,7 +72,7 @@ export function SchoolShareImage({
             {card.eventsLine}
           </div>
           {card.asOfLine ? (
-            <div style={{ display: "flex", marginTop: 10, fontSize: 30, fontWeight: 500 }}>
+            <div style={{ display: "flex", marginTop: 10, fontSize: 40, fontWeight: 500 }}>
               {card.asOfLine}
             </div>
           ) : null}
