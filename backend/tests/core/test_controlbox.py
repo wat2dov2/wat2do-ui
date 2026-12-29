@@ -656,6 +656,10 @@ def test_discovery_controls_load_checked_in_feature_sources():
     assert controlbox.image_delivery.media_origin == "https://media.wat2do.io"
 
 
+PROOF_OF_WORK = controlbox.site_messages.proof_of_work.model_dump()
+SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
+
+
 @pytest.mark.parametrize(
     "feature,patch",
     [
@@ -664,6 +668,13 @@ def test_discovery_controls_load_checked_in_feature_sources():
         ("site_messages", {"maximum_body_length": 0}),
         ("site_messages", {"maximum_page_path_length": 0}),
         ("site_messages", {"rate_limit": {"maximum_requests": 0, "window_seconds": 600}}),
+        ("site_messages", {"flood_limit": {"maximum_requests": 60, "window_seconds": 0}}),
+        ("site_messages", {"proof_of_work": {**PROOF_OF_WORK, "iterations": 0}}),
+        ("site_messages", {"proof_of_work": {**PROOF_OF_WORK, "minimum_counter": 301}}),
+        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_requests_per_day": 0}}),
+        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_turns": 0}}),
+        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "timeout_seconds": 31}}),
+        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "temperature": 0}}),
         ("event_discovery", {"initial_render_count": 0}),
         ("event_discovery", {"initial_render_count": 101}),
         ("database", {"read_attempts": 0}),

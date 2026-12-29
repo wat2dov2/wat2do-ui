@@ -141,7 +141,8 @@
     "placeholder": "Cole um link ou escreva para nós",
     "email": "E-mail, se quiser uma resposta",
     "send": "Enviar",
-    "received": "Obrigado, recebemos! Uma pessoa vai dar uma olhada."
+    "received": "Obrigado, recebemos! Uma pessoa vai dar uma olhada.",
+    "aiHelper": "Assistente de IA"
   },
   "modals": {
     "welcome": {

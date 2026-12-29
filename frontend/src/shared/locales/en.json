@@ -135,7 +135,8 @@
     "placeholder": "Paste a link or write to us",
     "email": "Email, if you want an answer",
     "send": "Send",
-    "received": "Thanks, we got it! A person will take a look."
+    "received": "Thanks, we got it! A person will take a look.",
+    "aiHelper": "AI helper"
   },
   "modals": {
     "welcome": {

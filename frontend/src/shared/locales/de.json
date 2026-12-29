@@ -138,7 +138,8 @@
     "placeholder": "Link einfügen oder uns schreiben",
     "email": "E-Mail, wenn du eine Antwort möchtest",
     "send": "Senden",
-    "received": "Danke, ist angekommen! Ein Mensch schaut es sich an."
+    "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
+    "aiHelper": "KI-Helfer"
   },
   "modals": {
     "welcome": {

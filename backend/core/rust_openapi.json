@@ -7519,7 +7519,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MessageResponse"
+                  "$ref": "#/components/schemas/SiteMessageResponse"
                 }
               }
             }
@@ -7530,6 +7530,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site-messages/challenge": {
+      "get": {
+        "tags": [
+          "site-messages"
+        ],
+        "summary": "Get Site Message Challenge",
+        "description": "A proof of work (ALTCHA) for the browser to solve before it sends one message.",
+        "operationId": "get_site_message_challenge_site_messages_challenge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMessageChallenge"
                 }
               }
             }
@@ -17768,13 +17790,84 @@
           }
         }
       },
+      "SiteMessageChallenge": {
+        "type": "object",
+        "required": [
+          "parameters",
+          "signature"
+        ],
+        "properties": {
+          "parameters": {
+            "$ref": "#/components/schemas/SiteMessageChallengeParameters"
+          },
+          "signature": {
+            "type": "string"
+          }
+        }
+      },
+      "SiteMessageChallengeParameters": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "cost",
+          "expiresAt",
+          "keyLength",
+          "keyPrefix",
+          "keySignature",
+          "nonce",
+          "salt"
+        ],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "keyLength": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "keyPrefix": {
+            "type": "string"
+          },
+          "keySignature": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string"
+          },
+          "salt": {
+            "type": "string"
+          }
+        }
+      },
       "SiteMessageCreate": {
         "type": "object",
         "required": [
+          "conversation_id",
+          "proof",
           "body",
           "page_path"
         ],
         "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Names the conversation: the same for every message sent from one open page."
+          },
+          "proof": {
+            "type": "string",
+            "description": "ALTCHA's payload: base64 of a solved `SiteMessageChallenge` with its solution, as JSON.",
+            "maxLength": 2000
+          },
           "body": {
             "type": "string",
             "maxLength": 1000,
@@ -17801,6 +17894,21 @@
             ],
             "format": "email",
             "description": "Where to answer a visitor without an account; an account's own address answers its messages."
+          }
+        }
+      },
+      "SiteMessageResponse": {
+        "type": "object",
+        "required": [
+          "reply"
+        ],
+        "properties": {
+          "reply": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The AI's answer; none when only a person will answer."
           }
         }
       },

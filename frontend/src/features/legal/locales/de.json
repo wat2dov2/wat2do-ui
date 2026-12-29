@@ -260,6 +260,7 @@
             "law": "Um Gesetze einzuhalten und rechtmäßige Anfragen zu beantworten."
           },
           "p2": "Für einen Teil dieser Arbeit nutzen wir KI. Claude, ein Modell von Anthropic, liest öffentliche Beiträge von Organisationen und die Nachrichten, die unsere Instagram-Konten erhalten, um Veranstaltungen aufzulisten und bei der Entscheidung zu helfen, wie wir antworten. Die Modelle von OpenAI lesen die Poster, die wir für dich auslesen sollen. Nichts davon trifft Entscheidungen über dich mit rechtlicher oder ähnlich erheblicher Wirkung.",
+          "messageButton": "Wenn du uns über die Nachrichtenschaltfläche auf unseren Seiten schreibst, antwortet dir eine KI: Claude von Anthropic. Wir speichern deine Nachricht und die Antwort der KI, und ein Mensch aus unserem Team kann beides lesen. Bitte schreib keine privaten Informationen in diese Nachrichten.",
           "training": "Wir nutzen deine personenbezogenen Daten nicht, um KI-Modelle zu trainieren.",
           "p3": "Wir verkaufen oder vermieten keine personenbezogenen Daten und nutzen sie nicht für Werbung."
         },

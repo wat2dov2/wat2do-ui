@@ -17,6 +17,11 @@ const bubble = (page: Page) => page.locator("button[aria-label='Send us a messag
 const panel = (page: Page) => page.getByRole("dialog", { name: "Tell us" });
 const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Paste a link or write to us" });
 const emailBox = (page: Page) => panel(page).getByRole("textbox", { name: "Email, if you want an answer" });
+/** The message itself, not the challenge its proof of work answers. */
+const nextMessage = async (page: Page) => {
+  const request = await page.waitForRequest(sent => sent.method() === "POST" && /\/api\/site-messages/.test(sent.url()));
+  return request.postDataJSON() as Record<string, unknown>;
+};
 const picture = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 
 /** The cookie a browser keeps once the preview account has signed in on it. */
@@ -66,15 +71,17 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
 
         await textBox(page).fill("  instagram.com/p/abc <b>tonight</b> ");
         await emailBox(page).fill("student@example.com");
-        const sending = page.waitForRequest(/\/api\/site-messages/);
+        const sending = nextMessage(page);
         await panel(page).getByRole("button", { name: "Send", exact: true }).click();
-        expect((await sending).postDataJSON()).toMatchObject({
+        expect(await sending).toMatchObject({
+          proof: expect.any(String),
           body: "instagram.com/p/abc <b>tonight</b>",
           page_path: "/events",
           email: "student@example.com",
         });
         await expect(panel(page).getByText("instagram.com/p/abc <b>tonight</b>")).toBeVisible();
         await expect(panel(page).getByText("Thanks, we got it! A person will take a look.")).toBeInViewport();
+        await expect(panel(page).getByText("AI helper")).toHaveCount(0);
         await expect(textBox(page)).toHaveValue("");
         await settle(page);
         await picture(page, "sent");
@@ -87,6 +94,31 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
         await page.keyboard.press("Escape");
         await expect(panel(page)).toHaveCount(0);
         await expect(bubble(page)).toBeFocused();
+      });
+
+      test("the AI helper answers each message of one conversation", async ({ page, next }) => {
+        const messageReply = "Thanks! What time does Chess night start, and where is it?";
+        await installMocks(page, next, openGates(), () => false, { messageReply });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+
+        const conversations = [];
+        for (const body of ["You missed Chess night on Friday", "7 pm in the student centre"]) {
+          const sending = nextMessage(page);
+          await textBox(page).fill(body);
+          await textBox(page).press("Enter");
+          conversations.push((await sending).conversation_id);
+          await expect(panel(page).getByText(body)).toBeVisible();
+          await expect(textBox(page)).toHaveValue("");
+        }
+        expect(conversations[0]).toEqual(expect.any(String));
+        expect(conversations[1]).toBe(conversations[0]);
+        await expect(panel(page).getByText("AI helper")).toHaveCount(2);
+        await expect(panel(page).getByText(messageReply).last()).toBeInViewport();
+        await expect(panel(page).getByText("Thanks, we got it! A person will take a look.")).toHaveCount(0);
+        await settle(page);
+        await picture(page, "answered");
       });
     });
   }
@@ -139,10 +171,10 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await settle(page);
       await picture(page, "signed-in");
 
-      const sending = page.waitForRequest(/\/api\/site-messages/);
+      const sending = nextMessage(page);
       await textBox(page).fill("Hi");
       await textBox(page).press("Enter");
-      const sent = (await sending).postDataJSON() as Record<string, unknown>;
+      const sent = await sending;
       expect(sent).toMatchObject({ body: "Hi", page_path: "/clubs" });
       expect(sent).not.toHaveProperty("email");
     });

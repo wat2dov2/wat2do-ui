@@ -17,6 +17,7 @@ from pathlib import Path
 import httpx
 
 from core.controlbox import controlbox
+from services.claude_code import claude_environment
 
 log = logging.getLogger(__name__)
 CONTROL = controlbox.ingestion
@@ -67,6 +68,7 @@ def claude_completion(system: str, prompt: str, image_urls: list[str]) -> str | 
                 ],
                 input=text,
                 cwd=workdir,
+                env=claude_environment(),
                 capture_output=True,
                 text=True,
                 timeout=CONTROL.model_timeout_seconds,

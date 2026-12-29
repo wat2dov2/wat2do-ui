@@ -61,6 +61,8 @@ pub struct AppState {
     pub upstream: Option<Arc<Upstream>>,
     /// Where uploads are stored (S3 behind CloudFront).
     pub storage: Arc<crate::storage::Storage>,
+    /// The Claude API, which answers the message bubble; `None` without a key.
+    pub claude: Option<anthropic::Client>,
 }
 
 impl AppState {
@@ -91,6 +93,7 @@ impl AppState {
             trust: Arc::new(ProxyTrust::new(settings)),
             upstream,
             storage: Arc::new(crate::storage::Storage::new(settings)),
+            claude: routes::site_messages::claude_client(&settings.anthropic_api_key),
         })
     }
 }
@@ -316,6 +319,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         .routes(routes!(routes::schools::search_schools))
         .routes(routes!(routes::schools::get_school))
         .routes(routes!(routes::site_messages::submit_site_message))
+        .routes(routes!(routes::site_messages::get_site_message_challenge))
         // routers/sponsor_submissions.py
         .routes(routes!(
             routes::sponsor_submissions::create_submission,

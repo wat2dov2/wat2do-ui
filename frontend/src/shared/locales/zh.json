@@ -135,7 +135,8 @@
     "placeholder": "粘贴链接或给我们留言",
     "email": "邮箱（如需回复）",
     "send": "发送",
-    "received": "谢谢，我们收到了！会有真人查看。"
+    "received": "谢谢，我们收到了！会有真人查看。",
+    "aiHelper": "AI 助手"
   },
   "modals": {
     "welcome": {

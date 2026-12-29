@@ -135,7 +135,8 @@
     "placeholder": "Dán liên kết hoặc viết cho chúng tôi",
     "email": "Email, nếu bạn muốn được trả lời",
     "send": "Gửi",
-    "received": "Cảm ơn, chúng tôi đã nhận được! Một người sẽ xem qua."
+    "received": "Cảm ơn, chúng tôi đã nhận được! Một người sẽ xem qua.",
+    "aiHelper": "Trợ lý AI"
   },
   "modals": {
     "welcome": {

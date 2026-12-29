@@ -138,7 +138,8 @@
     "placeholder": "Mag-paste ng link o sumulat sa amin",
     "email": "Email, kung gusto mo ng sagot",
     "send": "Ipadala",
-    "received": "Salamat, natanggap namin! May taong titingin dito."
+    "received": "Salamat, natanggap namin! May taong titingin dito.",
+    "aiHelper": "AI helper"
   },
   "modals": {
     "welcome": {

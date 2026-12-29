@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import Image from "next/image";
 import { ArrowUp, MessageCircle, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -55,8 +55,8 @@ function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
 
 /**
  * The round button in the bottom-right corner, and the panel it opens to write
- * to the team. A person reads each message: nothing here replies but the one
- * line that says it arrived.
+ * to the team. A person reads each message. The AI helper answers it at once,
+ * or else one fixed line says that it arrived.
  */
 export function MessageBubble() {
   const { t } = useTranslation();
@@ -105,14 +105,19 @@ export function MessageBubble() {
         <PopoverBody role="log">
           <Stack gap={2} className="p-3">
             <MessageLine from="us">{t("siteMessage.prompt")}</MessageLine>
-            {sent.map((message, index) => (
-              <MessageLine key={index} from="visitor">{message}</MessageLine>
+            {sent.map(({ body: message, reply }, index) => (
+              <Fragment key={index}>
+                <MessageLine from="visitor">{message}</MessageLine>
+                <MessageLine ref={scrollIntoPanel} from="us">
+                  {reply === null ? t("siteMessage.received") : (
+                    <>
+                      <span className="block text-xs font-semibold">{t("siteMessage.aiHelper")}</span>
+                      {reply}
+                    </>
+                  )}
+                </MessageLine>
+              </Fragment>
             ))}
-            {sent.length > 0 ? (
-              <MessageLine key={`received-${sent.length}`} ref={scrollIntoPanel} from="us">
-                {t("siteMessage.received")}
-              </MessageLine>
-            ) : null}
           </Stack>
         </PopoverBody>
         <form

@@ -135,7 +135,8 @@
     "placeholder": "貼上連結或者寫低訊息",
     "email": "電郵（想收到回覆先填）",
     "send": "傳送",
-    "received": "多謝，我哋收到喇！會有真人睇。"
+    "received": "多謝，我哋收到喇！會有真人睇。",
+    "aiHelper": "AI 助手"
   },
   "modals": {
     "welcome": {

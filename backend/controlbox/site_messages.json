@@ -2,7 +2,26 @@
   "maximum_body_length": 1000,
   "maximum_page_path_length": 300,
   "rate_limit": {
-    "maximum_requests": 5,
+    "maximum_requests": 10,
     "window_seconds": 600
+  },
+  "flood_limit": {
+    "maximum_requests": 60,
+    "window_seconds": 600
+  },
+  "proof_of_work": {
+    "iterations": 10000,
+    "minimum_counter": 100,
+    "maximum_counter": 300,
+    "expires_seconds": 300
+  },
+  "ai": {
+    "model": "claude-haiku-5-5",
+    "maximum_requests_per_day": 1000,
+    "maximum_turns": 6,
+    "maximum_input_length": 500,
+    "maximum_reply_length": 400,
+    "maximum_output_tokens": 1000,
+    "timeout_seconds": 10
   }
 }

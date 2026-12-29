@@ -141,7 +141,8 @@
     "placeholder": "Incolla un link o scrivici",
     "email": "Email, se vuoi una risposta",
     "send": "Invia",
-    "received": "Grazie, ricevuto! Una persona darà un'occhiata."
+    "received": "Grazie, ricevuto! Una persona darà un'occhiata.",
+    "aiHelper": "Assistente IA"
   },
   "modals": {
     "welcome": {

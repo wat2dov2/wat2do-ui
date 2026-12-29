@@ -29,6 +29,9 @@ pub struct Settings {
     pub openai_api_key: String,
     /// `OPENAI_EXTRACTION_MODEL`, the model those routes ask.
     pub openai_extraction_model: String,
+    /// `ANTHROPIC_API_KEY`: the Claude API key that answers the message bubble;
+    /// empty leaves every message to a person. Only Rust reads it.
+    pub anthropic_api_key: String,
     pub event_feed_revalidation_url: String,
     pub event_feed_revalidation_secret: String,
     pub event_feed_revalidation_timeout_seconds: f64,
@@ -143,6 +146,7 @@ impl Settings {
                 .to_owned(),
             openai_api_key: optional("OPENAI_API_KEY"),
             openai_extraction_model: or_default("OPENAI_EXTRACTION_MODEL", "gpt-6-luna"),
+            anthropic_api_key: optional("ANTHROPIC_API_KEY"),
             event_feed_revalidation_url: optional("EVENT_FEED_REVALIDATION_URL"),
             event_feed_revalidation_secret: optional("EVENT_FEED_REVALIDATION_SECRET"),
             event_feed_revalidation_timeout_seconds: optional("EVENT_FEED_REVALIDATION_TIMEOUT")

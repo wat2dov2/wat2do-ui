@@ -260,6 +260,7 @@
             "law": "Para sumunod sa batas at sagutin ang mga legal na kahilingan."
           },
           "p2": "Gumagamit ng AI ang ilan sa gawaing ito. Binabasa ng Claude, isang model na gawa ng Anthropic, ang mga pampublikong post ng organisasyon at ang mga mensaheng natatanggap ng aming mga Instagram account, para ilista ang mga kaganapan at tumulong na magpasya kung paano sasagot. Binabasa ng mga model ng OpenAI ang mga poster na ipinapabasa mo sa amin. Wala sa mga ito ang nagpapasya ng anuman tungkol sa iyo na may legal o katulad na malaking epekto.",
+          "messageButton": "Kapag sumulat ka sa amin gamit ang message button sa aming mga page, isang AI ang sasagot sa iyo: ang Claude, na gawa ng Anthropic. Itinatago namin ang mensahe mo at ang sagot ng AI, at maaaring basahin ng isang tao sa aming team ang dalawa. Huwag maglagay ng pribadong impormasyon sa mga mensaheng ito.",
           "training": "Hindi namin ginagamit ang personal na impormasyon mo para mag-train ng mga AI model.",
           "p3": "Hindi namin ibinebenta o pinauupahan ang personal na impormasyon, at hindi namin ito ginagamit para sa advertising."
         },

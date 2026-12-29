@@ -260,6 +260,7 @@
             "law": "To follow the law and answer lawful requests."
           },
           "p2": "Some of this work uses AI. Claude, a model made by Anthropic, reads public club posts and the messages our Instagram accounts receive, to list events and help decide how to reply. OpenAI's models read the posters you ask us to read. None of this decides anything about you with legal or similarly significant effects.",
+          "messageButton": "When you write to us with the message button on our pages, an AI answers you: Claude, made by Anthropic. We keep your message and the AI's answer, and a person on our team can read both. Please don't put private information in these messages.",
           "training": "We don't use your personal information to train AI models.",
           "p3": "We don't sell or rent personal information, and we don't use it for advertising."
         },

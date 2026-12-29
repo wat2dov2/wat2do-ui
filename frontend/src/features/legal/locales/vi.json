@@ -260,6 +260,7 @@
             "law": "Để tuân thủ pháp luật và đáp ứng các yêu cầu hợp pháp."
           },
           "p2": "Một phần công việc này có sử dụng AI. Claude, một mô hình do Anthropic phát triển, đọc các bài đăng công khai của các tổ chức và tin nhắn mà các tài khoản Instagram của chúng tôi nhận được, để đăng sự kiện và giúp quyết định cách trả lời. Các mô hình của OpenAI đọc những poster mà bạn nhờ chúng tôi đọc. Không quy trình nào trong số này đưa ra quyết định về bạn có hiệu lực pháp lý hoặc tác động đáng kể tương tự.",
+          "messageButton": "Khi bạn viết cho chúng tôi bằng nút tin nhắn trên các trang của chúng tôi, một AI sẽ trả lời bạn: Claude, do Anthropic phát triển. Chúng tôi lưu tin nhắn của bạn và câu trả lời của AI, và một người trong nhóm của chúng tôi có thể đọc cả hai. Vui lòng không đưa thông tin riêng tư vào các tin nhắn này.",
           "training": "Chúng tôi không sử dụng thông tin cá nhân của bạn để huấn luyện các mô hình AI.",
           "p3": "Chúng tôi không bán hay cho thuê thông tin cá nhân, và không sử dụng thông tin đó cho mục đích quảng cáo."
         },

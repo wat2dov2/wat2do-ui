@@ -144,7 +144,8 @@
     "placeholder": "Wklej link lub napisz do nas",
     "email": "E-mail, jeśli chcesz odpowiedź",
     "send": "Wyślij",
-    "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy."
+    "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
+    "aiHelper": "Asystent AI"
   },
   "modals": {
     "welcome": {

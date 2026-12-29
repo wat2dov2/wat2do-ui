@@ -141,7 +141,8 @@
     "placeholder": "Collez un lien ou écrivez-nous",
     "email": "E-mail, si vous voulez une réponse",
     "send": "Envoyer",
-    "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil."
+    "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
+    "aiHelper": "Assistant IA"
   },
   "modals": {
     "welcome": {

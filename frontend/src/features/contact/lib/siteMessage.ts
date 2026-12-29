@@ -2,9 +2,11 @@ import type { components } from "@/shared/generated/api-types";
 import { controlBox } from "@/shared/config/controlBox";
 import { getHostnameSchoolStatus } from "@/shared/constants/schools";
 
-export type SiteMessage = components["schemas"]["SiteMessageCreate"];
+/** All of a message but its proof of work, which is made as it is sent. */
+export type SiteMessage = Omit<components["schemas"]["SiteMessageCreate"], "proof">;
 
 interface SiteMessageDraft {
+  conversationId: string;
   body: string;
   /** Blank when the visitor gave none; an account needs none. */
   email: string;
@@ -25,6 +27,7 @@ export function buildSiteMessage(
   // wat2do.io itself is no school's site.
   const { school, candidate } = getHostnameSchoolStatus(page.hostname);
   return {
+    conversation_id: draft.conversationId,
     body,
     page_path: page.pathname.slice(0, controlBox.siteMessages.maximumPagePathLength),
     ...(candidate ? { school } : null),
