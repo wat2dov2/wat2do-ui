@@ -140,7 +140,7 @@ for (const transition of ["explicit logout", "rejected session", "cross-tab logo
   });
 }
 
-test("the New line names the event last announced within the last 24 hours, and nothing when none was", () => {
+test("of the events announced within the last 24 hours, the New line names the one added last, and nothing when none was", () => {
   const now = Date.parse("2026-12-23T22:00:00Z");
   const hoursAgo = (hours: number) => new Date(now - hours * 3_600_000).toISOString();
   const feedEvent = (id: number, title: string, announcedHoursAgo: number | null, addedHoursAgo: number) => ({
@@ -150,13 +150,14 @@ test("the New line names the event last announced within the last 24 hours, and 
   // Added an hour ago, but from a calendar that never says when it was posted.
   const undated = feedEvent(1, "Raices y Liderazgo", null, 1);
   const lateFind = feedEvent(2, "Resume Review", 30, 2);
-  const older = feedEvent(3, "Pilates Night", 20, 5);
-  const newer = feedEvent(4, "Bake Sale", 6, 6);
+  // Announced first but found last: the line says how long ago it was added.
+  const foundLast = feedEvent(3, "Pilates Night", 20, 3);
+  const foundFirst = feedEvent(4, "Bake Sale", 6, 6);
 
-  expect(newestAnnouncedEvent([undated, lateFind, older, newer], now)).toEqual({
-    title: "Bake Sale", added_at: newer.added_at, club_name: "Club 4", club_logo_url: "https://cdn.example/4.png",
+  expect(newestAnnouncedEvent([undated, lateFind, foundFirst, foundLast], now)).toEqual({
+    title: "Pilates Night", added_at: foundLast.added_at, club_name: "Club 3", club_logo_url: "https://cdn.example/3.png",
   });
-  expect(newestAnnouncedEvent([undated, lateFind, older], now)?.title).toBe("Pilates Night");
+  expect(newestAnnouncedEvent([undated, lateFind, foundFirst], now)?.title).toBe("Bake Sale");
   expect(newestAnnouncedEvent([undated, lateFind], now)).toBeNull();
   expect(newestAnnouncedEvent([], now)).toBeNull();
 });

@@ -29,7 +29,7 @@
     "otpLabel": "验证码",
     "otpDescription": "我们向 {{email}} 发送了 6 位数的登录验证码。在下方输入以登录。",
     "codeWait": {
-      "expect": "应该用不了 15 秒",
+      "sentTo": "我们向 {{email}} 发送了 6 位数的登录验证码。应该用不了 15 秒。在下方输入以登录。",
       "nextIn": "{{time}} 后可获取新验证码",
       "sending": "正在发送",
       "sent": "新验证码已发送"

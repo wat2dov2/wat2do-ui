@@ -124,7 +124,7 @@ export function EmailOtpForm({
   const emailId = `${fieldId}-email`;
   const emailHintId = `${fieldId}-email-hint`;
   const otpId = `${fieldId}-otp`;
-  const codeWaitId = `${fieldId}-code-wait`;
+  const otpSentId = `${fieldId}-otp-sent`;
   const isBusy = flow.isLoading || isCompletingAction;
   // Absent rather than false while nothing is refused, so the attributes stay off the DOM.
   const refused = flow.isRefused || undefined;
@@ -245,8 +245,8 @@ export function EmailOtpForm({
         ) : (
           <Field data-invalid={refused}>
             <FieldLabel htmlFor={otpId}>{t("auth.otpLabel")}</FieldLabel>
-            <FieldDescription>
-              {t("auth.otpDescription", { email: flow.email.trim() })}
+            <FieldDescription id={otpSentId}>
+              {t(quickUi ? "auth.codeWait.sentTo" : "auth.otpDescription", { email: flow.email.trim() })}
             </FieldDescription>
             <Stack align="center">
               <InputOTP
@@ -257,7 +257,7 @@ export function EmailOtpForm({
                 disabled={isBusy}
                 autoComplete="one-time-code"
                 aria-label={t("auth.otpLabel")}
-                aria-describedby={quickUi ? codeWaitId : undefined}
+                aria-describedby={otpSentId}
                 autoFocus={autoFocusFields}
                 aria-invalid={refused}
               >
@@ -287,7 +287,7 @@ export function EmailOtpForm({
         </LoadingButton>
 
         {!flow.emailSent ? null : quickUi ? (
-          <CodeResend expectId={codeWaitId} onResend={flow.sendAnotherCode} />
+          <CodeResend onResend={flow.sendAnotherCode} />
         ) : (
           <Stack align="center" gap={2}>
             <Button

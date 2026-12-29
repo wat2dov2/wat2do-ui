@@ -29,7 +29,7 @@
     "otpLabel": "Codice di verifica",
     "otpDescription": "Abbiamo inviato un codice di accesso di 6 cifre a {{email}}. Inseriscilo qui sotto per accedere.",
     "codeWait": {
-      "expect": "Dovrebbero volerci meno di 15 secondi",
+      "sentTo": "Abbiamo inviato un codice di accesso di 6 cifre a {{email}}. Dovrebbero volerci meno di 15 secondi. Inseriscilo qui sotto per accedere.",
       "nextIn": "Nuovo codice tra {{time}}",
       "sending": "Invio in corso",
       "sent": "Nuovo codice inviato"

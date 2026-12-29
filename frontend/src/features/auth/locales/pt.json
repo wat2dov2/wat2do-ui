@@ -29,7 +29,7 @@
     "otpLabel": "Código de verificação",
     "otpDescription": "Enviamos um código de login de 6 dígitos para {{email}}. Digite-o abaixo para entrar.",
     "codeWait": {
-      "expect": "Deve levar menos de 15 segundos",
+      "sentTo": "Enviamos um código de login de 6 dígitos para {{email}}. Deve levar menos de 15 segundos. Digite-o abaixo para entrar.",
       "nextIn": "Novo código em {{time}}",
       "sending": "Enviando",
       "sent": "Novo código enviado"

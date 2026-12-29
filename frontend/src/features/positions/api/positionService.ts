@@ -45,12 +45,12 @@ export function filterPositions(
   });
 }
 
-/** The position the page's "New" line names: the one last announced within the new window, or null when none was. */
+/** The position the page's "New" line names: of those announced within the new window, the one added last, or null when none was. */
 export function newestAnnouncedPosition(positions: Position[], nowMs: number): ApiLatestAddedItem | null {
   const now = new Date(nowMs);
   const newest = positions.reduce<Position | null>(
     (found, position) => isWithinNewWindow(position.announced_at, now)
-      && (!found || Date.parse(position.announced_at ?? "") > Date.parse(found.announced_at ?? "")) ? position : found,
+      && (!found || Date.parse(position.added_at) > Date.parse(found.added_at)) ? position : found,
     null,
   );
   return newest && { title: newest.title, added_at: newest.added_at, club_name: newest.club_name, club_logo_url: newest.club_logo_url };

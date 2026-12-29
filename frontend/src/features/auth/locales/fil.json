@@ -29,7 +29,7 @@
     "otpLabel": "Kodigo sa Pagpapatunay",
     "otpDescription": "Nagpadala kami ng 6-digit na kodigo sa pag-login sa {{email}}. Ipasok ito sa ibaba para makapag-sign in.",
     "codeWait": {
-      "expect": "Dapat ay tumagal lang ito nang wala pang 15 segundo",
+      "sentTo": "Nagpadala kami ng 6-digit na kodigo sa pag-login sa {{email}}. Dapat ay tumagal lang ito nang wala pang 15 segundo. Ipasok ito sa ibaba para makapag-sign in.",
       "nextIn": "Bagong code pagkalipas ng {{time}}",
       "sending": "Ipinapadala",
       "sent": "Naipadala ang bagong code"
