@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { Check } from "lucide-react"
 import { cn } from "@/shared/lib/utils"
 import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress"
+import { SteadyLabel } from "@/shared/ui/steady-label"
 import { TapTooltip } from "@/shared/ui/tooltip"
 
 const OUTLINE_CONTROL_STYLES =
@@ -127,6 +128,9 @@ const Button = React.forwardRef<
         })
     const showSelectedCheck =
       Boolean(selected) && selectionIndicator === "check" && !asChild && !ICON_ONLY_SIZES.has(size ?? "default")
+    // One that turns on and off keeps its width, so its neighbours stay where they are.
+    const turnsOn = selected !== undefined || props["aria-pressed"] !== undefined
+    const label = turnsOn && typeof children === "string" ? <SteadyLabel>{children}</SteadyLabel> : children
     // A ghost button has no fill, so it has nothing to raise off the page and
     // the control shadow reads as a shadow cast by nothing; a secondary one is a
     // quiet fill, flat on its surface. Every other variant paints a surface and
@@ -149,11 +153,11 @@ const Button = React.forwardRef<
       >
         {showSelectedCheck ? (
           <>
-            {children}
+            {label}
             <Check aria-hidden="true" />
           </>
         ) : (
-          children
+          label
         )}
       </Comp>
     )

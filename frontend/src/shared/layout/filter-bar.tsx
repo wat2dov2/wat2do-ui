@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState,
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { useHorizontalScrollFade } from "@/shared/hooks/useHorizontalScrollFade";
+import { FILTER_ROW_CONTROL_SLOT, fitFilterRow, fitFilterRowInitScript } from "@/shared/layout/fitFilterRow";
 import { MoreFiltersButton } from "@/shared/layout/more-filters-button";
 import { Stack } from "@/shared/layout/stack";
 import { cn } from "@/shared/lib/utils";
@@ -73,36 +74,30 @@ const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-/**
- * How many of the row's controls stand on its first line; the rest wrap onto
- * lines the row clips. Null until the browser has drawn the row.
- */
-function useControlsThatFit(rowRef: RefObject<HTMLDivElement | null>, controlKeys: string): number | null {
+/** How many of the row's controls stand on its line. Null until the browser has drawn the row. */
+function useControlsThatFit(barRef: RefObject<HTMLElement | null>, rowRef: RefObject<HTMLDivElement | null>, controlKeys: string): number | null {
   const [fit, setFit] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const row = rowRef.current;
-    if (!row || typeof ResizeObserver === "undefined") return;
-    const controls = [...row.children] as HTMLElement[];
-    const measure = () => {
-      const wrapped = controls.findIndex((control) => control.offsetTop >= row.clientHeight);
-      setFit(wrapped < 0 ? controls.length : wrapped);
-    };
+    const bar = barRef.current, row = rowRef.current;
+    if (!bar || !row || typeof ResizeObserver === "undefined") return;
+    const measure = () => setFit(fitFilterRow(row));
     measure();
-    // The row's width changes with the window, a control's with its label or font.
+    // The bar's width changes with the window, a control's with its label or font. The row's own follows from both.
     const observer = new ResizeObserver(measure);
-    for (const element of [row, ...controls]) observer.observe(element);
+    for (const element of [bar, ...row.children]) observer.observe(element);
     return () => observer.disconnect();
-  }, [rowRef, controlKeys]);
+  }, [barRef, rowRef, controlKeys]);
   return fit;
 }
 
 /**
  * One filter row that shows as many controls as its width holds, in order; the
- * rest are listed under More filters, at the row's end (Tony, 2026-12-30). A
- * phone's row holds two screens of them, scrolled with a swipe. Wrapping decides
- * what fits, so the server's page already shows the right ones and nothing moves
- * when the browser takes over. While the filters differ from the defaults a
- * reset button shows before More filters, in room the row always keeps for it.
+ * rest are listed under More filters, right after the last one (Tony, 2026-12-30).
+ * A phone's row holds two screens of them, scrolled with a swipe, and there More
+ * filters stays at the screen's edge. Wrapping decides what fits, so the server's
+ * page already shows the right ones and nothing moves when the browser takes over.
+ * While the filters differ from the defaults a reset button shows beside More
+ * filters, in room the bar always keeps for it.
  */
 export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, more, ...props }: FilterBarProps) {
   const { t } = useTranslation();
@@ -121,7 +116,7 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
 
   const rowRef = useRef<HTMLDivElement>(null);
   const controls = Children.toArray(children).filter(isValidElement);
-  const fit = useControlsThatFit(rowRef, controls.map((control) => control.key).join());
+  const fit = useControlsThatFit(barRef, rowRef, controls.map((control) => control.key).join());
   const moved = fit === null ? [] : controls.slice(fit).filter((control) => !more?.holds?.some((key) => control.key === `.$${key}`));
   const [ownOpen, setOwnOpen] = useState(false);
   return (
@@ -137,17 +132,23 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
           onScroll={syncScrollFade}
           onWheel={syncScrollFadeAfterWheel}
           onTouchEnd={syncScrollFade}
-          className="no-visible-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
+          className="no-visible-scrollbar relative min-w-0 flex-1 sm:flex-initial overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
         >
-          <div ref={rowRef} className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start pt-0.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
+          <div ref={rowRef} data-slot="filter-bar-row" suppressHydrationWarning className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start pt-0.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
             {controls.map((control, index) => (
-              <div key={control.key} data-slot="filter-bar-control" className={cn("flex shrink-0", fit !== null && index >= fit && "invisible")}>
+              <div key={control.key} data-slot={FILTER_ROW_CONTROL_SLOT} className={cn("flex shrink-0", fit !== null && index >= fit && "invisible")}>
                 {control}
               </div>
             ))}
             <span ref={scrollEndRef} aria-hidden="true" className="absolute end-0 top-0 size-px" />
           </div>
         </HorizontalScrollFade>
+        <div className={cn("shrink-0 max-sm:order-1", fit !== null && moved.length === 0 && !more?.children && "invisible")}>
+          <MoreFiltersButton open={more?.open ?? ownOpen} onOpenChange={more?.onOpenChange ?? setOwnOpen} filterCount={more?.count ?? 0}>
+            {moved.length > 0 ? <Stack direction="horizontal" gap={2} className="flex-wrap">{moved}</Stack> : null}
+            {more?.children}
+          </MoreFiltersButton>
+        </div>
         <Button
           activation="click"
           variant="ghost"
@@ -158,13 +159,8 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
         >
           <RotateCcw aria-hidden="true" />
         </Button>
-        <div className={cn("shrink-0", fit !== null && moved.length === 0 && !more?.children && "invisible")}>
-          <MoreFiltersButton open={more?.open ?? ownOpen} onOpenChange={more?.onOpenChange ?? setOwnOpen} filterCount={more?.count ?? 0}>
-            {moved.length > 0 ? <Stack direction="horizontal" gap={2} className="flex-wrap">{moved}</Stack> : null}
-            {more?.children}
-          </MoreFiltersButton>
-        </div>
       </div>
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: fitFilterRowInitScript }} />
     </fieldset>
   );
 }
