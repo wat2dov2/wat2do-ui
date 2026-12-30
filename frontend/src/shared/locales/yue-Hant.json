@@ -114,6 +114,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}。用優惠碼 {{code}} 即慳 {{discount}}。",
       "cta": "睇帖子",
       "ctaWithoutPost": "睇活動"
+    },
+    "termStart": {
+      "spring": "春季學期由{{date}}開始，到時會有越嚟越多活動，記得嚟睇！🎒",
+      "winter": "冬季學期由{{date}}開始，到時會有越嚟越多活動，記得嚟睇！🎒"
     }
   },
   "cookieChoice": {

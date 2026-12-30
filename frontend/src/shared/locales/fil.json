@@ -117,6 +117,10 @@
       "messageWithoutVenue": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} diskwento gamit ang code na {{code}}.",
       "cta": "Tingnan ang post",
       "ctaWithoutPost": "Tingnan ang kaganapan"
+    },
+    "termStart": {
+      "spring": "Magsisimula ang spring term sa {{date}}. Abangan ang pagdami ng mga kaganapan! 🎒",
+      "winter": "Magsisimula ang winter term sa {{date}}. Abangan ang pagdami ng mga kaganapan! 🎒"
     }
   },
   "cookieChoice": {

@@ -1361,6 +1361,21 @@ class SignupPromptControl(_ControlModel):
     only_instagram_reader_schools: list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")]]
 
 
+class TermStartControl(_ControlModel):
+    # What the school's students call the term: "winter" at most Canadian schools, "spring" at most American ones.
+    term: Literal["winter", "spring"]
+    # Most undergraduates' first day of classes, as source_url gives it.
+    first_day: date
+    source_url: HttpUrl
+
+
+class TermStartsControl(_ControlModel):
+    # The site's banner counts down to the next term this many days ahead, through the first day of classes.
+    days_before: int = Field(gt=0)
+    # A school without a verified date shows no such banner.
+    schools: dict[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")], TermStartControl]
+
+
 class DiscoveryQueriesControl(_ControlModel):
     excluded_account_emails: tuple[EmailStr, ...]
     maximum_search_length: int = Field(gt=0)
@@ -2607,6 +2622,7 @@ class ControlBox(_ControlModel):
     workflow_failure_alerts: WorkflowFailureAlertsControl
     maintenance: MaintenanceControl
     promoter_program: PromoterProgramControl
+    term_starts: TermStartsControl
     ticketing: TicketingControl
 
 

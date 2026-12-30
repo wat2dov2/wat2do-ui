@@ -129,6 +129,10 @@
       "messageWithoutVenue": "متجر <partnerLink>{{partner}}</partnerLink> المؤقت: {{when}}. خصم {{discount}} باستخدام الرمز {{code}}.",
       "cta": "عرض المنشور",
       "ctaWithoutPost": "عرض الفعالية"
+    },
+    "termStart": {
+      "spring": "يبدأ فصل الربيع الدراسي يوم {{date}}. ترقّبوا المزيد من الفعاليات! 🎒",
+      "winter": "يبدأ فصل الشتاء الدراسي يوم {{date}}. ترقّبوا المزيد من الفعاليات! 🎒"
     }
   },
   "cookieChoice": {

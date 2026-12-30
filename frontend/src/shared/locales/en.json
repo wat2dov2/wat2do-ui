@@ -114,6 +114,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. {{discount}} off with code {{code}}.",
       "cta": "See the post",
       "ctaWithoutPost": "See the event"
+    },
+    "termStart": {
+      "spring": "Spring semester starts {{date}}. Look out for events to start piling in! 🎒",
+      "winter": "Winter term starts {{date}}. Look out for events to start piling in! 🎒"
     }
   },
   "cookieChoice": {

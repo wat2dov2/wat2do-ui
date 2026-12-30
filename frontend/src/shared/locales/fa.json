@@ -117,6 +117,10 @@
       "messageWithoutVenue": "فروشگاه موقت <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} تخفیف با کد {{code}}.",
       "cta": "مشاهده پست",
       "ctaWithoutPost": "مشاهده رویداد"
+    },
+    "termStart": {
+      "spring": "آغاز ترم بهار: {{date}}. به‌زودی رویدادهای زیادی از راه می‌رسند! 🎒",
+      "winter": "آغاز ترم زمستان: {{date}}. به‌زودی رویدادهای زیادی از راه می‌رسند! 🎒"
     }
   },
   "cookieChoice": {

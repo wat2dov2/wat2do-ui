@@ -117,6 +117,10 @@
       "messageWithoutVenue": "Pop-up von <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} Rabatt mit dem Code {{code}}.",
       "cta": "Beitrag ansehen",
       "ctaWithoutPost": "Veranstaltung ansehen"
+    },
+    "termStart": {
+      "spring": "Start des Frühjahrssemesters: {{date}}. Bald kommen jede Menge Veranstaltungen dazu! 🎒",
+      "winter": "Start des Wintersemesters: {{date}}. Bald kommen jede Menge Veranstaltungen dazu! 🎒"
     }
   },
   "cookieChoice": {
