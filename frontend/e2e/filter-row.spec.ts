@@ -32,6 +32,15 @@ async function openEvents(page: Page) {
   await bar(page).evaluate(row => row.scrollIntoView({ block: "center" }));
 }
 
+/** Opens the sheet and waits until it has slid all the way up: a click on a moving sheet is retried, and each retry scrolls the sheet. */
+async function openSheet(page: Page) {
+  await more(page).click();
+  await expect.poll(async () => {
+    const box = await sheet(page).boundingBox();
+    return box ? Math.round(box.y + box.height) : null;
+  }).toBe(page.viewportSize()!.height);
+}
+
 /** The row's controls on its one line, and those wrapped off it. */
 const controls = (page: Page) => bar(page).locator("[data-slot=filter-bar-control]").evaluateAll(all => {
   const shown = all.filter(control => getComputedStyle(control).visibility === "visible");
@@ -68,8 +77,7 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       expect(Math.round(chip.y + chip.height / 2)).toBe(Math.round(box.y + box.height / 2));
       await picture(page, "row");
 
-      await more(page).click();
-      await expect(sheet(page)).toBeVisible();
+      await openSheet(page);
       for (const chip of moved) await expect(sheet(page).getByRole("button", { name: chip, exact: true })).toHaveCount(1);
       await picture(page, "more-filters");
       await page.keyboard.press("Escape");
@@ -105,6 +113,7 @@ test("More filters stands beside the last filter before the page wakes up", asyn
   await page.evaluate(() => document.fonts.ready);
   await expect(bar(page)).toHaveAttribute("aria-busy", "true");
   await expect.poll(() => gapBeforeMore(page)).toBeLessThanOrEqual(9);
+  await bar(page).evaluate(row => row.scrollIntoView({ block: "center" }));
   await picture(page, "before-waking");
 });
 
@@ -112,7 +121,7 @@ test("the club filter finds clubs by typing and keeps every checked one", async 
   await installMocks(page, next, openGates(), () => false);
   await page.setViewportSize({ width: 1280, height: 900 });
   await openEvents(page);
-  await more(page).click();
+  await openSheet(page);
   const clubs = sheet(page).getByRole("listbox", { name: "Club", exact: true });
   await expect(clubs.getByRole("option").first()).toBeVisible();
   await picture(page, "clubs");
