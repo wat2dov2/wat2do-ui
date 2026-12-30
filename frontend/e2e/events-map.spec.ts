@@ -2,7 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { EVENTS, Gate, VIEWPORTS, installMocks, makeEvent, settle } from "./campus-fixture";
+import { EVENTS, Gate, VIEWPORTS, installMocks, makeEvent, settle, withFilter } from "./campus-fixture";
 
 /*
  * The events page's map in the built site: a school whose map is its 3D
@@ -62,7 +62,7 @@ const CAMPUS_PINS = ".campus-world-pin";
 
 const backToCampus = (page: Page) => page.getByRole("button", { name: "Back to campus", exact: true });
 const notOnMap = (page: Page) => page.getByText(/^Not on the map:/);
-const category = (page: Page, name: string) => page.locator("[data-skeleton-key=filter-bar]:visible").getByRole("button", { name, exact: true });
+const pressCategory = (page: Page, name: string) => withFilter(page, name, chip => chip.click());
 
 let tilesLoading = 0;
 let lastTileAt = 0;
@@ -165,10 +165,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(card).toHaveCount(0);
 
       // One event at a building and one beyond the campus.
-      await category(page, "Business").click();
+      await pressCategory(page, "Business");
       await expect(page.locator(CAMPUS_PINS)).toHaveCount(2);
       await expect(notOnMap(page)).toHaveCount(0);
-      await category(page, "Business").click();
+      await pressCategory(page, "Business");
       await expect(page.locator(CAMPUS_PINS)).toHaveCount(12);
 
       // Out over the city: the campus is one pin, the venues in town keep theirs, and no event is lost on the way.
@@ -213,10 +213,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await expect(notOnMap(page)).toHaveText("Not on the map: 3 events (online or no exact place yet)");
       await expect(backToCampus(page)).toBeInViewport({ ratio: 1 });
 
-      await category(page, "Business").click();
+      await pressCategory(page, "Business");
       await expectPins(page, [EVENTS[2]!.title]);
       await expect(notOnMap(page)).toHaveCount(0);
-      await category(page, "Business").click();
+      await pressCategory(page, "Business");
 
       const map = (await page.locator(FLAT_MAP).boundingBox())!;
       await page.mouse.move(map.x + map.width / 2, map.y + map.height / 2);

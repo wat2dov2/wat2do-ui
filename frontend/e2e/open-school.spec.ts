@@ -1,6 +1,6 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
-import { CLUBS, EVENTS, Gate, VIEWPORTS, installMocks } from "./campus-fixture";
+import { CLUBS, EVENTS, Gate, VIEWPORTS, installMocks, withFilter } from "./campus-fixture";
 
 /*
  * A school whose campus events are open to everyone (`schools.campus_events_open`),
@@ -86,32 +86,33 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       // Events 1 and 17 are office 1's own; event 10 is a club's.
       await installMocks(page, next, openGates(), () => false, { nonClubHosts: NON_CLUB_HOSTS, varsityGames: [1, 10, 17] });
       await page.goto(`${BASE}/events`);
-      const games = page.getByRole("button", { name: "Varsity games", exact: true });
+      const pressGames = () => withFilter(page, "Varsity games", chip => chip.click());
+      const expectGames = (pressed: boolean) => withFilter(page, "Varsity games", chip => expect(chip).toHaveAttribute("aria-pressed", String(pressed)));
       const hosts = (name: string) => page.getByRole("button", { name, exact: true });
       const clubEvents = `${EVENTS.length - institutionalEvents} `;
       await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
 
-      await games.click();
-      await expect(games).toHaveAttribute("aria-pressed", "true");
+      await pressGames();
+      await expectGames(true);
       await expect(hosts("Clubs and university")).toBeVisible();
       await expect(hosts("Clubs only")).toHaveCount(0);
       await expect(page.locator(COUNT)).toHaveText(/^3 /);
 
       // The chip off, the reader's own choice is back.
-      await games.click();
+      await pressGames();
       await expect(hosts("Clubs only")).toBeVisible();
       await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
 
       // Kept with the chip on, a reload opens on the same list and the same choice.
-      await games.click();
+      await pressGames();
       await expect(page.locator(COUNT)).toHaveText(/^3 /);
       await page.reload();
-      await expect(games).toHaveAttribute("aria-pressed", "true");
+      await expectGames(true);
       await expect(hosts("Clubs and university")).toBeVisible();
       await expect(page.locator(COUNT)).toHaveText(/^3 /);
 
       await pickHosts(page, "Clubs and university", "Clubs only");
-      await expect(games).toHaveAttribute("aria-pressed", "false");
+      await expectGames(false);
       await expect(page.locator(COUNT)).toHaveText(new RegExp(`^${clubEvents}`));
       expect((await shownHosts(page)).filter(host => NON_CLUB_IDS.includes(host))).toEqual([]);
     });

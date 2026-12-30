@@ -1,0 +1,96 @@
+import { test } from "next/experimental/testmode/playwright.js";
+import { expect, type Page } from "@playwright/test";
+import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
+import { Gate, installMocks, settle } from "./campus-fixture";
+
+/*
+ * The filter row at the widths readers have: it shows what fits, and More
+ * filters lists the rest. The pictures it takes are kept with the run.
+ */
+
+const BASE = "http://127.0.0.1:3000";
+const WIDTHS = { phone: 390, tablet: 820, laptop: 1280, wide: 1920 } as const;
+
+const bar = (page: Page) => page.locator("[data-skeleton-key=filter-bar]:visible");
+const more = (page: Page) => bar(page).getByRole("button", { name: "More filters", exact: true });
+const sheet = (page: Page) => page.getByRole("dialog", { name: "More filters", exact: true });
+const picture = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) });
+
+function openGates() {
+  const gates = { data: new Gate(), late: new Gate() };
+  gates.data.open();
+  gates.late.open();
+  return gates;
+}
+
+/** The row's controls on its one line, and those wrapped off it. */
+const controls = (page: Page) => bar(page).locator("[data-slot=filter-bar-control]").evaluateAll(all => {
+  const shown = all.filter(control => getComputedStyle(control).visibility === "visible");
+  const label = (control: Element) => control.textContent!.trim();
+  return { shown: shown.map(label), moved: all.filter(control => !shown.includes(control)).map(label), lines: new Set(shown.map(control => (control as HTMLElement).offsetTop)).size };
+});
+
+for (const [name, width] of Object.entries(WIDTHS)) {
+  for (const theme of ["dark", "light"] as const) {
+    test(`the filter row shows what fits and lists the rest (${name}, ${theme})`, async ({ page, next }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: BASE }]);
+      await installMocks(page, next, openGates(), () => false);
+      await page.goto(`${BASE}/events`);
+      await settle(page);
+      await expect(bar(page)).toHaveAttribute("aria-busy", "false");
+
+      const { shown, moved, lines } = await controls(page);
+      expect(lines).toBe(1);
+      expect(shown.length).toBeGreaterThan(3);
+      const box = (await more(page).boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      await picture(page, "row");
+
+      await more(page).click();
+      await expect(sheet(page)).toBeVisible();
+      for (const chip of moved) await expect(sheet(page).getByRole("button", { name: chip, exact: true })).toHaveCount(1);
+      await picture(page, "more-filters");
+      await page.keyboard.press("Escape");
+      await expect(sheet(page)).toHaveCount(0);
+
+      // A filter on moves nothing: the reset button's room is always there.
+      const places = () => bar(page).locator("[data-slot=filter-bar-control]").evaluateAll(all => all.map(control => Math.round(control.getBoundingClientRect().x)));
+      const before = await places();
+      await bar(page).getByRole("button", { name: "Free food", exact: true }).click();
+      await expect(bar(page).getByRole("button", { name: "Reset filters", exact: true })).toBeVisible();
+      expect(await places()).toEqual(before);
+      expect(Math.round((await more(page).boundingBox())!.x)).toBe(Math.round(box.x));
+      await picture(page, "one-on");
+    });
+  }
+}
+
+test("the row follows the window as it changes width", async ({ page, next }) => {
+  await installMocks(page, next, openGates(), () => false);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(`${BASE}/events`);
+  await settle(page);
+  const wide = (await controls(page)).shown.length;
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect.poll(async () => (await controls(page)).shown.length).toBeLessThan(wide);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await expect.poll(async () => (await controls(page)).shown.length).toBe(wide);
+});
+
+test("the club filter finds clubs by typing and keeps every checked one", async ({ page, next }) => {
+  await installMocks(page, next, openGates(), () => false);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${BASE}/events`);
+  await settle(page);
+  await more(page).click();
+  const clubs = sheet(page).getByRole("listbox", { name: "Club", exact: true });
+  await expect(clubs.getByRole("option").first()).toBeVisible();
+  await picture(page, "clubs");
+  const first = (await clubs.getByRole("option").first().locator("span").first().textContent())!;
+  await sheet(page).getByRole("combobox", { name: "Search club..." }).fill(first.split(" ")[0]!.slice(0, 4));
+  await expect(clubs.getByRole("option", { name: new RegExp(`^${first}`) })).toHaveCount(1);
+  await clubs.getByRole("option", { name: new RegExp(`^${first}`) }).click();
+  await expect(clubs.getByRole("option", { name: new RegExp(`^${first}`) })).toHaveAttribute("aria-selected", "true");
+  await picture(page, "club-checked");
+});
