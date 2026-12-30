@@ -447,3 +447,22 @@ def test_a_user_check_that_fails_leaves_the_reader_listening(caplog):
     assert notifications.recorded == [post]
     assert sleeps == []
     assert "Could not start Android user" in caplog.text
+
+
+def test_an_unnamed_line_belongs_to_the_only_account_on_its_android_user(tmp_path, monkeypatch):
+    emulator = module.EMULATOR.model_copy(
+        update={"android_user_by_school": {"mit": 12, "utsg": 12, "kennesaw": 13}}
+    )
+    monkeypatch.setattr(module, "EMULATOR", emulator)
+    lines = [
+        {"android_user": 13, "account": None, "category": "post"},
+        {"android_user": 12, "account": None, "category": "post"},
+        {"android_user": 12, "account": "wat2do.mit", "category": "post"},
+    ]
+    (tmp_path / module.FILE_NAME).write_text(
+        "".join(json.dumps({"recorded_at": NOW.isoformat(), **line}) + "\n" for line in lines),
+        encoding="utf-8",
+    )
+    recorded = module.read_recorded(tmp_path)
+    assert recorded.by_account == {"wat2do.kennesaw": NOW, "wat2do.mit": NOW}
+    assert recorded.by_user == {"13": NOW, "12": NOW}

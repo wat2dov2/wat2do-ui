@@ -50,6 +50,7 @@ from typing import Any
 
 from core.controlbox import controlbox
 from core.launch_agents import atomic_write
+from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import CONTROL as EMULATOR
 from services.instagram_emulator.device import EmulatorDevice, EmulatorError, adb_path
 from services.instagram_emulator.notification_reader import (
@@ -271,6 +272,7 @@ def read_recorded(directory: Path = DIRECTORY) -> Recorded:
     """What the last ``RECENT_BYTES`` of the file in ``directory`` say about who was heard
     when (the maintenance watchdog's checks and the notification pull read it)."""
     recorded = Recorded()
+    lone = _lone_accounts()
     for line in _recent_lines(directory):
         try:
             row = json.loads(line)
@@ -279,7 +281,7 @@ def read_recorded(directory: Path = DIRECTORY) -> Recorded:
             continue
         user = str(row.get("android_user"))
         recorded.by_user[user] = max(at, recorded.by_user.get(user, at))
-        account = row.get("account")
+        account = row.get("account") or lone.get(user)
         if account:
             recorded.by_account[account] = max(at, recorded.by_account.get(account, at))
         if row.get("category") == "subscription_daily_digest" and account:
@@ -287,6 +289,18 @@ def read_recorded(directory: Path = DIRECTORY) -> Recorded:
                 at, recorded.digest_by_account.get(account, at)
             )
     return recorded
+
+
+def _lone_accounts() -> dict[str, str]:
+    """The account of each Android user that holds only one. Instagram names no account in
+    that user's notifications, so their lines carry none (wat2do.kennesaw, alone on user 13,
+    looked silent however much it was pushed, 2026-12-30)."""
+    users = EMULATOR.android_users_by_account()
+    return {
+        str(user): school_account_username(school)
+        for school, user in EMULATOR.android_user_by_school.items()
+        if users.count(user) == 1
+    }
 
 
 def _recent_lines(directory: Path) -> list[str]:
