@@ -20,15 +20,20 @@ export function fitFilterRow(row: HTMLElement): number {
 }
 
 /**
- * Runs right after the row in the server's HTML, before the first paint: only
- * the browser knows which controls fit, and without this More filters was drawn
- * at the row's far end, then jumped beside the last control once the page woke up.
+ * Runs in the server's HTML until the page wakes up: only the browser knows
+ * which controls fit, and without this More filters was drawn at the row's far
+ * end, then jumped beside the last control. The row may still be hidden while
+ * the page streams in, so it is fitted when it first has a size, which is before
+ * it is painted, and again when the site's font arrives.
  */
 export const fitFilterRowInitScript = `
 (function() {
   var fit = ${fitFilterRow.toString()};
-  var row = document.currentScript.previousElementSibling.querySelector('[data-slot="filter-bar-row"]');
-  fit(row);
-  if (document.fonts) document.fonts.ready.then(function() { fit(row); });
+  var bar = document.currentScript.parentElement, row = bar.querySelector('[data-slot="filter-bar-row"]');
+  var observer = new ResizeObserver(function() {
+    if (bar.getAttribute("aria-busy") === "false") observer.disconnect();
+    else fit(row);
+  });
+  [bar].concat(Array.from(row.children)).forEach(function(element) { observer.observe(element); });
 })();
 `;
