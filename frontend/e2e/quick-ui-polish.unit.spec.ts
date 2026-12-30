@@ -70,11 +70,28 @@ test("eased fades only ever get thinner, with no sudden step", () => {
   }
 });
 
+/** A neutral token's OKLCH lightness as one of these blocks sets it. */
+const token = (block: string, name: string) => Number(new RegExp(`--${name}: oklch\\(([\\d.]+) 0 0\\)`).exec(block)?.[1]);
+/** Contrast of two neutrals: a grey's luminance is its OKLCH lightness cubed. */
+const contrast = (one: number, other: number) => (Math.max(one, other) ** 3 + 0.05) / (Math.min(one, other) ** 3 + 0.05);
+const base = readFileSync(new URL("../src/styles/functional-tokens.css", import.meta.url), "utf8");
+const darkStart = base.indexOf("\n.dark {");
+const light = base.slice(0, darkStart);
+const dark = base.slice(darkStart);
+
+test("menus are softer than titles in both themes, and every grey still reads", () => {
+  for (const theme of [light, dark]) {
+    const page = token(theme, "background");
+    const [title, menu, quiet] = ["foreground", "control-foreground", "muted-foreground"].map((name) => contrast(token(theme, name), page));
+    expect(title).toBeGreaterThan(menu * 1.4);
+    expect(menu).toBeGreaterThan(quiet * 1.4);
+    for (const ground of ["background", "surface", "secondary", "muted"]) {
+      expect(contrast(token(theme, "muted-foreground"), token(theme, ground))).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 test("in the dark, each layer in front is a step lighter, and its words still read", () => {
-  /** A neutral token's OKLCH lightness as one of these blocks sets it. */
-  const token = (block: string, name: string) => Number(new RegExp(`--${name}: oklch\\(([\\d.]+) 0 0\\)`).exec(block)?.[1]);
-  const base = readFileSync(new URL("../src/styles/functional-tokens.css", import.meta.url), "utf8");
-  const dark = base.slice(base.indexOf("\n.dark {"));
   const [cards, popUp, inFront] = [...stylesheet.matchAll(/:root\[data-quick-ui\]\.dark[^{}]*\{([^}]*)\}/g)].map((match) => match[1]);
   const page = token(dark, "background");
   const card = token(dark, "surface");
@@ -88,8 +105,6 @@ test("in the dark, each layer in front is a step lighter, and its words still re
     expect(layers[layer] - layers[layer - 1]).toBeGreaterThanOrEqual(0.04);
     expect(layers[layer] - layers[layer - 1]).toBeLessThanOrEqual(0.05);
   }
-  // A grey's luminance is its OKLCH lightness cubed.
-  const contrast = (text: number, ground: number) => (text ** 3 + 0.05) / (ground ** 3 + 0.05);
   const quietText = token(dark, "muted-foreground");
   expect(contrast(quietText, card)).toBeGreaterThanOrEqual(4.5);
   for (const block of [popUp, inFront]) {

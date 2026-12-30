@@ -12,9 +12,9 @@ import { TapTooltip } from "@/shared/ui/tooltip"
 const OUTLINE_CONTROL_STYLES =
   "border border-border/60 bg-background text-foreground hover:bg-surface-hover active:bg-surface-active dark:border-secondary dark:bg-secondary dark:hover:bg-secondary-hover dark:active:bg-secondary-active"
 
-/** The words of menus, filters and outlined buttons: in the dark thin and dim, so events and titles stand out. The page a menu is on and a chosen button stay bright. */
+/** The words of menus, filters and outlined buttons: thin and soft, so events and titles stand out. The page a menu is on and a chosen button stay strong. */
 const CONTROL_TEXT_STYLES =
-  "text-control-foreground aria-[current=page]:text-foreground dark:font-light dark:data-[selected=true]:font-medium"
+  "font-normal text-control-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground data-[selected=true]:font-medium dark:font-light dark:data-[selected=true]:font-medium"
 
 /**
  * `data-selected` marks a toggleable button that is currently "on". Selected

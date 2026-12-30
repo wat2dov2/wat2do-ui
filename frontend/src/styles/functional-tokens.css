@@ -45,8 +45,8 @@
   --app-shadow-picture: 0 14px 34px 0 rgb(0 0 0 / 0.28);
 
   /* Page & surfaces */
-  --background: oklch(0.982 0 0);
-  --foreground: oklch(0.205 0 0);
+  --background: oklch(0.991 0 0);
+  --foreground: oklch(0.159 0 0);
   --surface: oklch(1 0 0);
   /* Over a photo: a scrim fading to near black, and the light text set on it, in both themes. */
   --media-scrim: oklch(0.12 0 0);
@@ -57,7 +57,7 @@
   --surface-elevated: oklch(0.965 0 0);
 
   /* Primary - neutral dark on light */
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(0.159 0 0);
   --primary-hover: oklch(from var(--primary) calc(l + 0.06) c h);
   --primary-active: oklch(from var(--primary) calc(l + 0.1) c h);
   --primary-foreground: oklch(0.985 0 0);
@@ -68,8 +68,8 @@
   --secondary-active: oklch(from var(--secondary) calc(l - 0.07) c h);
   --secondary-foreground: oklch(0.275 0 0);
 
-  /* Words on menus, filters and outlined buttons */
-  --control-foreground: var(--foreground);
+  /* Words on menus, filters and outlined buttons: softer than --foreground, so events and titles come first. */
+  --control-foreground: oklch(0.356 0 0);
 
   /* Selected - persistent "on" state for toggleable controls */
   --selected: var(--primary);
@@ -81,7 +81,7 @@
   --muted: oklch(0.945 0 0);
   --muted-hover: oklch(from var(--muted) calc(l - 0.04) c h);
   --muted-active: oklch(from var(--muted) calc(l - 0.065) c h);
-  --muted-foreground: oklch(0.475 0 0);
+  --muted-foreground: oklch(0.510 0 0);
 
   /* Segmented controls (tabs): a flat recessed track and the raised thumb that marks the choice */
   --control-track: oklch(0.945 0 0);
@@ -150,7 +150,6 @@
   --secondary-active: oklch(from var(--secondary) calc(l + 0.06) c h);
   --secondary-foreground: oklch(0.908 0 0);
 
-  /* Dimmer than --foreground, so events and titles come first. */
   --control-foreground: oklch(0.814 0 0);
 
   --selected: var(--primary);

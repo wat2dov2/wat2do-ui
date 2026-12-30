@@ -53,12 +53,13 @@ The app canvas and UI structure once a visitor chooses light:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--background` | `hsl(0 0% 100%)` | Main page background |
-| `--foreground` | `hsl(0 0% 9%)` | Primary text |
+| `--background` | `hsl(0 0% 99%)` | Main page background |
+| `--foreground` | `hsl(0 0% 5%)` | Primary text |
+| `--control-foreground` | `hsl(0 0% 24%)` | Words on menus, filters and outlined buttons |
 | `--card` | `var(--background)` | Cards and panels |
 | `--secondary` | `hsl(0 0% 95%)` | Subtle fills, hover states |
 | `--muted` | `hsl(0 0% 93%)` | Disabled/subtle surfaces |
-| `--muted-foreground` | `hsl(0 0% 45%)` | Secondary text |
+| `--muted-foreground` | `hsl(0 0% 40%)` | Secondary text |
 | `--border` | `hsl(0 0% 92%)` | Dividers and card borders |
 | `--primary` | `#0052FF` | Main action, active state, links |
 
@@ -80,8 +81,8 @@ The app canvas and UI structure by default:
 | `--border` | `hsl(0 0% 12%)` | Dividers |
 | `--primary` | `#0052FF` | Same brand action blue |
 
-Menus, filters and outlined buttons are thin and dim in the dark, on a black page, so event names, titles and posters are what stands out (Tony, 2026-12-27).
-The page a menu is on, and what someone types into a box, stay bright.
+Menus, filters and outlined buttons are thin and soft in both themes, so event names, titles and posters are what stands out (Tony, 2026-12-27 for dark, 2026-12-30 for light).
+The page a menu is on, and what someone types into a box, stay strong: bright in the dark, near black in light.
 
 Dark mode should feel crisp and functional. Use high-contrast reward screens
 sparingly for onboarding payoff moments.
