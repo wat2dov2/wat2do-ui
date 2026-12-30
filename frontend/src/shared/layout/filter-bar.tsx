@@ -139,7 +139,7 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
           onTouchEnd={syncScrollFade}
           className="no-visible-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
         >
-          <div ref={rowRef} className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
+          <div ref={rowRef} className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start pt-0.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
             {controls.map((control, index) => (
               <div key={control.key} data-slot="filter-bar-control" className={cn("flex shrink-0", fit !== null && index >= fit && "invisible")}>
                 {control}

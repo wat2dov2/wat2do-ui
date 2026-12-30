@@ -52,6 +52,9 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       expect(shown.length).toBeGreaterThan(3);
       const box = (await more(page).boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(width);
+      // The chips and More filters stand on one line.
+      const chip = (await bar(page).getByRole("button", { name: "Free food", exact: true }).boundingBox())!;
+      expect(Math.round(chip.y + chip.height / 2)).toBe(Math.round(box.y + box.height / 2));
       await picture(page, "row");
 
       await more(page).click();
