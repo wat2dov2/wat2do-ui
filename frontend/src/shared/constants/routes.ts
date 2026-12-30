@@ -128,7 +128,7 @@ const ROUTE_PAGE_TITLES: Partial<
   [ROUTES.ONBOARDING]: "Onboarding",
   [ROUTES.ONBOARDING_DEMO]: "Onboarding Demo",
   [ROUTES.ABOUT]: "About",
-  [ROUTES.SUPPORT_LOCAL]: "Support a Local Business",
+  [ROUTES.SUPPORT_LOCAL]: "Nominate a Local Business",
   [ROUTES.CLUBS]: "Clubs",
   [ROUTES.POSITIONS]: "Positions",
   [ROUTES.CLUB_CREATE]: "Add a Club",
