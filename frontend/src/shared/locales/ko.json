@@ -114,6 +114,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",
       "cta": "게시물 보기",
       "ctaWithoutPost": "이벤트 보기"
+    },
+    "termStart": {
+      "spring": "봄 학기가 {{date}}에 시작돼요. 곧 쏟아질 이벤트를 기대해 주세요! 🎒",
+      "winter": "겨울 학기가 {{date}}에 시작돼요. 곧 쏟아질 이벤트를 기대해 주세요! 🎒"
     }
   },
   "cookieChoice": {

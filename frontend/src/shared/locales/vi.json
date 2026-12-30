@@ -114,6 +114,10 @@
       "messageWithoutVenue": "Pop-up của <partnerLink>{{partner}}</partnerLink>: {{when}}. Giảm {{discount}} với mã {{code}}.",
       "cta": "Xem bài đăng",
       "ctaWithoutPost": "Xem sự kiện"
+    },
+    "termStart": {
+      "spring": "Học kỳ mùa xuân bắt đầu vào {{date}}. Hãy đón chờ thật nhiều sự kiện! 🎒",
+      "winter": "Học kỳ mùa đông bắt đầu vào {{date}}. Hãy đón chờ thật nhiều sự kiện! 🎒"
     }
   },
   "cookieChoice": {

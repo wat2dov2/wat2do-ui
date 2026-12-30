@@ -117,6 +117,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}। कोड {{code}} से {{discount}} की छूट।",
       "cta": "पोस्ट देखें",
       "ctaWithoutPost": "इवेंट देखें"
+    },
+    "termStart": {
+      "spring": "वसंत सत्र शुरू: {{date}}। जल्द ही ढेर सारे इवेंट आएँगे, नज़र रखें! 🎒",
+      "winter": "शीतकालीन सत्र शुरू: {{date}}। जल्द ही ढेर सारे इवेंट आएँगे, नज़र रखें! 🎒"
     }
   },
   "cookieChoice": {

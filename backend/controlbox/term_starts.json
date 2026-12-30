@@ -1,0 +1,275 @@
+{
+  "days_before": 35,
+  "schools": {
+    "baruch": {
+      "term": "spring",
+      "first_day": "2027-01-28",
+      "source_url": "https://enrollmentmanagement.baruch.cuny.edu/registrar/academic-calendar/"
+    },
+    "berkeley": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://registrar.berkeley.edu/wp-content/uploads/UCB_AcademicCalendar_2026-27_a11y.pdf"
+    },
+    "brocku": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://brocku.ca/important-dates/academic-term/"
+    },
+    "carleton": {
+      "term": "winter",
+      "first_day": "2027-01-06",
+      "source_url": "https://calendar.carleton.ca/academicyear/"
+    },
+    "columbia": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://bulletin.columbia.edu/columbia-college/academic-calendar/"
+    },
+    "concordia": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.concordia.ca/students/undergraduate/undergraduate-academic-dates.html"
+    },
+    "cornell": {
+      "term": "spring",
+      "first_day": "2027-01-25",
+      "source_url": "https://catalog.cornell.edu/enrollment-credit-requirements/academic-calendar/"
+    },
+    "csuf": {
+      "term": "spring",
+      "first_day": "2027-01-23",
+      "source_url": "https://acadcalendar.com/csuf-academic-calendar/"
+    },
+    "csulb": {
+      "term": "spring",
+      "first_day": "2027-01-21",
+      "source_url": "https://www.csulb.edu/academic-affairs/academic-affairs-calendar"
+    },
+    "csun": {
+      "term": "spring",
+      "first_day": "2027-01-20",
+      "source_url": "https://w2.csun.edu/sites/default/files/2026-06/2026-2027_Academic%20Calendar_FINAL%2006-11-26_4.pdf"
+    },
+    "dalhousie": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.dal.ca/study/plan-your-degree/important-dates.html"
+    },
+    "fiu": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://onestop.fiu.edu/academic-calendar/"
+    },
+    "georgiastate": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.usg.edu/academic-calendars/spring/2027/"
+    },
+    "gmu": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://registrar.gmu.edu/calendars-2/spring_2027/"
+    },
+    "guelph": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://calendar.uoguelph.ca/undergraduate-calendar/schedule-dates/winter-semester/"
+    },
+    "houston": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://www.uh.edu/one-stop/academic-calendars/2026-2027/spring/index.php"
+    },
+    "hunter": {
+      "term": "spring",
+      "first_day": "2027-01-28",
+      "source_url": "https://www.hunter.cuny.edu/students/registration/academic-calendar/"
+    },
+    "kennesaw": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://campus.kennesaw.edu/current-students/registrar/academic-calendars.php"
+    },
+    "mcgill": {
+      "term": "winter",
+      "first_day": "2027-01-05",
+      "source_url": "https://www.mcgill.ca/importantdates/key-dates"
+    },
+    "mcmaster": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://registrar.mcmaster.ca/dates-and-deadlines/"
+    },
+    "mit": {
+      "term": "spring",
+      "first_day": "2027-02-01",
+      "source_url": "https://registrar.mit.edu/calendar"
+    },
+    "mun": {
+      "term": "winter",
+      "first_day": "2027-01-07",
+      "source_url": "https://www.mun.ca/university-calendar/diary-of-important-dates/"
+    },
+    "nyu": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://bulletins.nyu.edu/nyu/academic-calendar/"
+    },
+    "ocadu": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.ocadu.ca/student-services/office-registrar/dates-and-deadlines"
+    },
+    "ontariotech": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://registrar.ontariotechu.ca/academic-schedule/ug-academic-schedule.php"
+    },
+    "ottawa": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.uottawa.ca/study/important-academic-dates-deadlines/winter-2027"
+    },
+    "queensu": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://www.queensu.ca/registrar/key-dates"
+    },
+    "rutgers": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://nbregistrar.rutgers.edu/registration-calendar"
+    },
+    "sdsu": {
+      "term": "spring",
+      "first_day": "2027-01-21",
+      "source_url": "https://registrar.sdsu.edu/calendars/academic/spring-2027"
+    },
+    "sfu": {
+      "term": "spring",
+      "first_day": "2027-01-05",
+      "source_url": "https://www.sfu.ca/students/calendar/2027/spring.html"
+    },
+    "sjsu": {
+      "term": "spring",
+      "first_day": "2027-01-27",
+      "source_url": "https://www.sjsu.edu/classes/calendar/2026-2027.php"
+    },
+    "temple": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://registrar.temple.edu/academic-calendar/2026-2027-academic-calendar"
+    },
+    "tmu": {
+      "term": "winter",
+      "first_day": "2027-01-15",
+      "source_url": "https://www.torontomu.ca/calendar/2026-2027/dates/"
+    },
+    "ubc": {
+      "term": "winter",
+      "first_day": "2027-01-05",
+      "source_url": "https://students.ubc.ca/enrolment/dates-deadlines/"
+    },
+    "ucalgary": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://ucalgary.ca/registrar/dates"
+    },
+    "ucf": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://calendar.ucf.edu/2027/spring"
+    },
+    "udem": {
+      "term": "winter",
+      "first_day": "2027-01-07",
+      "source_url": "https://registraire.umontreal.ca/dates-importantes/calendriers-universitaires/"
+    },
+    "uic": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://registrar.uic.edu/current-students/calendars/admin-calendar/"
+    },
+    "ulaval": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://ulaval.ca/sites/default/files/notre-universite/direction-gouv/Documents_officiels/Calendrier_universitaire/Calendrier_universitaire_2026-2027.pdf"
+    },
+    "umanitoba": {
+      "term": "winter",
+      "first_day": "2027-01-07",
+      "source_url": "https://catalog.umanitoba.ca/undergraduate-studies/academic-schedule/"
+    },
+    "umich": {
+      "term": "winter",
+      "first_day": "2027-01-13",
+      "source_url": "https://regents.umich.edu/files/meetings/05-24/2024-05-X-1.pdf"
+    },
+    "unlv": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://www.unlv.edu/academic-resources/contract-obligation"
+    },
+    "upenn": {
+      "term": "spring",
+      "first_day": "2027-01-20",
+      "source_url": "https://almanac.upenn.edu/penn-academic-calendar"
+    },
+    "usask": {
+      "term": "winter",
+      "first_day": "2027-01-06",
+      "source_url": "https://students.usask.ca/academic-calendar/documents/academic-calendar-2026-2027.pdf"
+    },
+    "uta": {
+      "term": "spring",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.uta.edu/academics/academic-calendar/spring-2027"
+    },
+    "utm": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.utm.utoronto.ca/registrar/future-dates"
+    },
+    "utsa": {
+      "term": "spring",
+      "first_day": "2027-01-19",
+      "source_url": "https://www.utsa.edu/registrar/reg_materials/reg_calendar_spring.pdf"
+    },
+    "utsc": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.utsc.utoronto.ca/registrar/fall-2026-winter-2027-academic-dates"
+    },
+    "utsg": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://www.daniels.utoronto.ca/students/current-students/undergraduate/academic-dates-deadlines"
+    },
+    "uwaterloo": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://uwaterloo.ca/important-dates/graduate/2026-2027/classes-begin"
+    },
+    "uwindsor": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://www.uwindsor.ca/registrar/event-calendar/2027-01"
+    },
+    "uwo": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://www.uwo.ca/philosophy/undergraduate/important%20dates.html"
+    },
+    "wlu": {
+      "term": "winter",
+      "first_day": "2027-01-11",
+      "source_url": "https://students.wlu.ca/academics/support-and-advising/calendars-and-petitions/important-dates-and-deadlines.html"
+    },
+    "yorku": {
+      "term": "winter",
+      "first_day": "2027-01-04",
+      "source_url": "https://registrar.yorku.ca/enrol/dates/2026-2027/fall-winter"
+    }
+  }
+}

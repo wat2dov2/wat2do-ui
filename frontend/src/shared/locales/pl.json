@@ -123,6 +123,10 @@
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} zniżki z kodem {{code}}.",
       "cta": "Zobacz post",
       "ctaWithoutPost": "Zobacz wydarzenie"
+    },
+    "termStart": {
+      "spring": "Początek semestru wiosennego: {{date}}. Wypatruj wydarzeń, wkrótce będzie ich mnóstwo! 🎒",
+      "winter": "Początek semestru zimowego: {{date}}. Wypatruj wydarzeń, wkrótce będzie ich mnóstwo! 🎒"
     }
   },
   "cookieChoice": {

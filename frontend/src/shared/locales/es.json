@@ -120,6 +120,10 @@
       "messageWithoutVenue": "Pop-up de <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} de descuento con el código {{code}}.",
       "cta": "Ver la publicación",
       "ctaWithoutPost": "Ver el evento"
+    },
+    "termStart": {
+      "spring": "El semestre de primavera empieza el {{date}}. ¡No te pierdas los eventos que irán llegando! 🎒",
+      "winter": "El semestre de invierno empieza el {{date}}. ¡No te pierdas los eventos que irán llegando! 🎒"
     }
   },
   "cookieChoice": {

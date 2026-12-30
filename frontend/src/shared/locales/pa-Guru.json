@@ -117,6 +117,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> ਪੌਪ-ਅੱਪ: {{when}}। ਕੋਡ {{code}} ਨਾਲ {{discount}} ਛੋਟ।",
       "cta": "ਪੋਸਟ ਦੇਖੋ",
       "ctaWithoutPost": "ਇਵੈਂਟ ਦੇਖੋ"
+    },
+    "termStart": {
+      "spring": "ਬਸੰਤ ਦਾ ਸਮੈਸਟਰ ਸ਼ੁਰੂ: {{date}}। ਜਲਦੀ ਹੀ ਬਹੁਤ ਸਾਰੇ ਇਵੈਂਟ ਆਉਣਗੇ, ਨਜ਼ਰ ਰੱਖੋ! 🎒",
+      "winter": "ਸਰਦੀਆਂ ਦਾ ਸਮੈਸਟਰ ਸ਼ੁਰੂ: {{date}}। ਜਲਦੀ ਹੀ ਬਹੁਤ ਸਾਰੇ ਇਵੈਂਟ ਆਉਣਗੇ, ਨਜ਼ਰ ਰੱਖੋ! 🎒"
     }
   },
   "cookieChoice": {

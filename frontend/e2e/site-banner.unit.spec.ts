@@ -53,6 +53,11 @@ feedModule.exports = {
   },
 };
 
+const termApi: typeof import("../src/features/events/lib/termStartBanner") = require("../src/features/events/lib/termStartBanner");
+const termModule = require.cache[require.resolve("../src/features/events/lib/termStartBanner")]!;
+let termStart: ReturnType<typeof termApi.upcomingTermStart> = null;
+termModule.exports = { ...termApi, upcomingTermStart: () => termStart };
+
 require("../src/app/english-locale");
 const i18n: typeof import("../src/shared/lib/i18n").default = require("../src/shared/lib/i18n").default;
 const { Trans }: typeof import("react-i18next") = require("react-i18next");
@@ -132,6 +137,7 @@ const inFinals = (summary: SchoolSummary, timezone = summary.timezone): SchoolSu
 test.beforeEach(async () => {
   banner = { ...campaign };
   partnerEvent = null;
+  termStart = null;
   partnerLookups.length = 0;
   linkClicks.clear();
   useSearchStore.getState().resetFilters();
@@ -142,6 +148,7 @@ test.afterAll(() => {
   headersModule.exports = headers;
   bannerModule.exports = bannerApi;
   feedModule.exports = feedApi;
+  termModule.exports = termApi;
 });
 
 test("the current school's full name and form link reach the banner", async () => {
@@ -267,6 +274,29 @@ test("a school's finals window wishes its students luck in place of the global b
   expect((await SiteBanner({ school: columbia }))?.props.content.kind).toBe("examSeason");
   // A school outside its window keeps the global banner.
   expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("announcement");
+});
+
+test("before a term the strip names its first day in place of the global banner, after any partner event and exam season", async () => {
+  termStart = { term: "winter", firstDay: "2027-01-11" };
+  expect((await SiteBanner({ school: mcgill }))?.props).toEqual({ content: { kind: "termStart", ...termStart }, ctaHref: "/clubs" });
+  expect((await SiteBanner({ school: inFinals(mcgill) }))?.props.content.kind).toBe("examSeason");
+  partnerEvent = popUp;
+  expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("partnerEvent");
+  partnerEvent = null;
+  // Shown while the global banner is off too; the page without a school has no term.
+  banner = null;
+  expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("termStart");
+  expect(await SiteBanner({})).toBeNull();
+
+  expect(renderStrip({ kind: "termStart", ...termStart }, "/clubs")).toContain(
+    '<p>Winter term starts Monday, January 11. Look out for events to start piling in! 🎒 <a href="/clubs">Browse clubs</a></p>',
+  );
+  expect(renderStrip({ kind: "termStart", term: "spring", firstDay: "2027-01-19" }, "/clubs")).toContain(
+    "Spring semester starts Tuesday, January 19.",
+  );
+  i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
+  await i18n.changeLanguage("fr");
+  expect(renderStrip({ kind: "termStart", ...termStart }, "/clubs")).toContain("commence le lundi 11 janvier.");
 });
 
 test("the exam strip wishes luck without the school's name and its call to action opens the events page on its exam de-stress events", async () => {

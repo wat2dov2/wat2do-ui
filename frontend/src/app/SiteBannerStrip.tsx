@@ -8,19 +8,21 @@ import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
 import { SITE_BANNER_HEIGHT_PROPERTY, SITE_BANNER_SLOT, siteBannerHeight } from "@/app/siteBannerHeight";
 import { EXAM_DESTRESS_SEASON } from "@/features/events/lib/examSeasonBanner";
 import type { PartnerEventLink } from "@/features/events/lib/partnerEventBanner";
+import type { TermStart } from "@/features/events/lib/termStartBanner";
 import { EMPTY_FILTER_STATE } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { ROUTES } from "@/shared/constants/routes";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { Link } from "@/shared/ui/link";
-import { formatOccurrence, type Occurrence } from "@/shared/utils/date";
+import { formatCalendarDay, formatOccurrence, type Occurrence } from "@/shared/utils/date";
 
 /** The strip shows on the browse pages only, never over a detail page, a form or a chromeless flow. */
 const BANNER_ROUTES = new Set<string>([ROUTES.EVENTS, ROUTES.CLUBS, ROUTES.POSITIONS]);
 
 /**
  * What the strip says: the site-wide announcement, a partner business's next
- * event at this school, or good luck to the school's students on their exams.
+ * event at this school, good luck to the school's students on their exams, or
+ * when their next term starts.
  */
 export type SiteBannerContent =
   | {
@@ -45,7 +47,8 @@ export type SiteBannerContent =
   | {
       /** No school name: the strip says it on the school's own site (Tony, 2026-12-12). */
       kind: "examSeason";
-    };
+    }
+  | ({ kind: "termStart" } & TermStart);
 
 interface SiteBannerStripProps {
   content: SiteBannerContent;
@@ -78,6 +81,14 @@ function useStripCopy(
     return {
       message: t("siteBanner.examSeason.message"),
       ctaLabel: t("siteBanner.examSeason.cta"),
+    };
+  }
+  if (content.kind === "termStart") {
+    return {
+      message: t(`siteBanner.termStart.${content.term}`, {
+        date: formatCalendarDay(content.firstDay, i18n.language, { year: undefined }),
+      }),
+      ctaLabel: t("notFound.browseClubs"),
     };
   }
   const values = {

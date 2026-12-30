@@ -117,6 +117,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> پاپ اپ: {{when}}۔ کوڈ {{code}} استعمال کرنے پر {{discount}} رعایت۔",
       "cta": "پوسٹ دیکھیں",
       "ctaWithoutPost": "ایونٹ دیکھیں"
+    },
+    "termStart": {
+      "spring": "بہار کے سمسٹر کا آغاز: {{date}}۔ جلد ہی بہت سے ایونٹس آئیں گے، نظر رکھیں! 🎒",
+      "winter": "سرمائی سمسٹر کا آغاز: {{date}}۔ جلد ہی بہت سے ایونٹس آئیں گے، نظر رکھیں! 🎒"
     }
   },
   "cookieChoice": {

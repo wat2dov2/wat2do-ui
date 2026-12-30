@@ -114,6 +114,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 快闪店：{{when}}。使用优惠码 {{code}} 立省 {{discount}}。",
       "cta": "查看帖子",
       "ctaWithoutPost": "查看活动"
+    },
+    "termStart": {
+      "spring": "春季学期从{{date}}开始，到时活动会越来越多，记得来看看！🎒",
+      "winter": "冬季学期从{{date}}开始，到时活动会越来越多，记得来看看！🎒"
     }
   },
   "cookieChoice": {

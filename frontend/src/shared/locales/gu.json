@@ -117,6 +117,10 @@
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> પૉપ-અપ: {{when}}. કોડ {{code}} વાપરીને {{discount}} ડિસ્કાઉન્ટ.",
       "cta": "પોસ્ટ જુઓ",
       "ctaWithoutPost": "ઇવેન્ટ જુઓ"
+    },
+    "termStart": {
+      "spring": "વસંત સત્ર શરૂ: {{date}}. ટૂંક સમયમાં ઘણી ઇવેન્ટ આવશે, નજર રાખો! 🎒",
+      "winter": "શિયાળુ સત્ર શરૂ: {{date}}. ટૂંક સમયમાં ઘણી ઇવેન્ટ આવશે, નજર રાખો! 🎒"
     }
   },
   "cookieChoice": {
