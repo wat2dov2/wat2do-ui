@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
-import { ProfileListSection, ProfileRow } from "@/features/profile/components/ProfileListSection";
+import { ProfileListSection } from "@/features/profile/components/ProfileListSection";
 import type { ProfileSubmissionRow } from "@/features/profile/hooks/useMySubmissions";
+import { ItemRow } from "@/shared/ui/item";
 import { ImageTile } from "@/shared/ui/tile";
 
 interface ProfileSubmissionSectionProps {
@@ -28,7 +29,7 @@ export function ProfileSubmissionSection({ title, rows, isPending, icon: Icon, e
       renderRow={(row) => {
         const status = t(`profile.submissions.status.${row.status}`);
         return (
-          <ProfileRow
+          <ItemRow
             media={<ImageTile src={row.image?.src ?? null} kind={row.image?.kind ?? "poster"} fallback={<Icon aria-hidden="true" className="size-4" />} />}
             title={row.title}
             description={

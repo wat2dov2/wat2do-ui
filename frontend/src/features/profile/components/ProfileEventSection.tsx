@@ -2,11 +2,12 @@ import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { Ticket } from "lucide-react";
 import { eventPagePath } from "@/features/events";
-import { ProfileListSection, ProfileRow, type ProfileListEmpty } from "@/features/profile/components/ProfileListSection";
+import { ProfileListSection, type ProfileListEmpty } from "@/features/profile/components/ProfileListSection";
 import type { ProfileEventRow } from "@/features/profile/hooks/useProfileEvents";
 import { ticketPath } from "@/shared/constants/routes";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Button } from "@/shared/ui/button";
+import { ItemRow } from "@/shared/ui/item";
 import { DateLeaf, ImageTile } from "@/shared/ui/tile";
 import { formatOccurrence } from "@/shared/utils/date";
 
@@ -17,7 +18,7 @@ function ProfileEventItem({ row }: { row: ProfileEventRow }) {
   const timeZone = getSchoolTimezone(row.school);
   const when = formatOccurrence({ dtstart_utc: row.dtstartUtc, dtend_utc: row.dtendUtc }, timeZone, i18n.language);
   return (
-    <ProfileRow
+    <ItemRow
       media={
         <ImageTile
           src={row.image?.src ?? null}

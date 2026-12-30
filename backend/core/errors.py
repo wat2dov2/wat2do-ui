@@ -145,6 +145,11 @@ COMPETITOR_PAIN_POINT_NOT_FOUND = "Competitor pain point not found"
 OUTREACH_LEAD_NOT_FOUND = "Outreach lead not found"
 
 # ---------------------------------------------------------------------------
+# The message bubble (served by the Rust API, rust/src/api/routes/site_messages.rs)
+# ---------------------------------------------------------------------------
+SITE_MESSAGE_PROOF_REFUSED = "That didn't go through. Please send it again."
+
+# ---------------------------------------------------------------------------
 # Club tickets and payouts (served by the Rust API, rust/src/api/tickets)
 # ---------------------------------------------------------------------------
 PAID_TICKETS_DISABLED = "Paid tickets aren't available yet"

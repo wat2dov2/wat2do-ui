@@ -135,13 +135,15 @@
     "change": "Cambia la scelta sui cookie"
   },
   "siteMessage": {
-    "open": "Inviaci un messaggio",
-    "title": "Scrivici",
-    "prompt": "Conosci un evento che ci è sfuggito o vedi qualcosa di sbagliato?",
-    "placeholder": "Incolla un link o scrivici",
-    "email": "Email, se vuoi una risposta",
+    "open": "Chiedi a Wat2Do",
+    "title": "Chiedi a Wat2Do",
+    "prompt": "Ciao! Chiedimi che eventi ci sono, di un club o di Wat2Do. Sono un'IA e anche il team legge i messaggi.",
+    "placeholder": "Chiedi quello che vuoi",
     "send": "Invia",
-    "received": "Grazie, ricevuto! Una persona darà un'occhiata."
+    "received": "Grazie, ricevuto! Una persona darà un'occhiata.",
+    "leaveEmail": "Scrivi qui la tua email se vuoi una risposta.",
+    "aiHelper": "Assistente IA",
+    "writing": "L'assistente IA sta scrivendo"
   },
   "modals": {
     "welcome": {

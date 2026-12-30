@@ -48,9 +48,9 @@ const CONFIRMATION_TOKEN_VERSION: &str = "1";
 static SCANS: LazyLock<RateLimiter> = LazyLock::new(|| RateLimiter::new(RATE_LIMITS.qr_scans));
 
 /// HMAC-SHA256 of `domain:value`, as lower-case hex.
-fn keyed_hash(domain: &str, value: &str, secret: &str) -> Result<String, ApiError> {
+pub fn keyed_hash(domain: &str, value: &str, secret: &str) -> Result<String, ApiError> {
     if secret.is_empty() {
-        return Err(anyhow::anyhow!("POSTER_HASH_SECRET is required for QR scan recording").into());
+        return Err(anyhow::anyhow!("POSTER_HASH_SECRET is required for {domain}").into());
     }
     let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("HMAC takes any key");
     mac.update(format!("{domain}:{value}").as_bytes());

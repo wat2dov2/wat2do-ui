@@ -4,11 +4,11 @@ import { useRequestSchool } from "@/app/client-providers";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { eventPagePath } from "@/features/events";
 import { fetchMySubmissions } from "@/features/profile/api/profile.api";
-import { rowImage, type ProfileRowImage } from "@/features/profile/hooks/useProfileEvents";
 import { clubPagePath, clubPositionsPath } from "@/shared/constants/routes";
 import { schoolPageHref } from "@/shared/constants/schools";
 import type { ApiSubmissionStatus } from "@/shared/generated";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import { tileImage, type TileImage } from "@/shared/utils/media";
 
 /** One thing the visitor submitted, as a profile row. */
 export interface ProfileSubmissionRow {
@@ -16,7 +16,7 @@ export interface ProfileSubmissionRow {
   title: string;
   status: ApiSubmissionStatus;
   submittedAt: string | null;
-  image: ProfileRowImage | null;
+  image: TileImage | null;
   /** What its approval made, on its school's site; null until then. */
   href: string | null;
 }
@@ -46,7 +46,7 @@ export function useMySubmissions() {
         title: event.title,
         status: event.status,
         submittedAt: event.submitted_at,
-        image: rowImage(event.source_image_url, event.club_logo_url),
+        image: tileImage(event.source_image_url, event.club_logo_url),
         href: approvedHref(event.status, event.school, event.event_id === null ? null : eventPagePath(event.event_id)),
       })),
       positions: (data?.positions ?? []).map<ProfileSubmissionRow>((position) => ({
@@ -54,7 +54,7 @@ export function useMySubmissions() {
         title: position.title,
         status: position.status,
         submittedAt: position.submitted_at,
-        image: rowImage(position.source_image_url, position.club_logo_url),
+        image: tileImage(position.source_image_url, position.club_logo_url),
         href: approvedHref(position.status, position.school, position.club_id === null ? null : clubPositionsPath(position.club_id)),
       })),
       clubs: (data?.clubs ?? []).map<ProfileSubmissionRow>((club) => ({
@@ -62,7 +62,7 @@ export function useMySubmissions() {
         title: club.club_name,
         status: club.status,
         submittedAt: club.submitted_at,
-        image: rowImage(null, club.logo_url),
+        image: tileImage(null, club.logo_url),
         href: approvedHref(club.status, club.school, clubPagePath(club.id)),
       })),
       isPending: query.isPending,

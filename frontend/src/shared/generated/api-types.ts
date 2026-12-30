@@ -2133,6 +2133,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site-messages/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Site Message Challenge
+         * @description A proof of work (ALTCHA) for the browser to solve before it sends one message.
+         */
+        get: operations["get_site_message_challenge_site_messages_challenge_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sponsor-submissions/": {
         parameters: {
             query?: never;
@@ -5390,17 +5410,53 @@ export interface components {
             cta_label_translation_key: string;
             cta_href: string;
         };
+        SiteMessageChallenge: {
+            parameters: components["schemas"]["SiteMessageChallengeParameters"];
+            signature: string;
+        };
+        SiteMessageChallengeParameters: {
+            algorithm: string;
+            /** Format: int32 */
+            cost: number;
+            /** Format: int64 */
+            expiresAt: number;
+            /** Format: int32 */
+            keyLength: number;
+            keyPrefix: string;
+            keySignature: string;
+            nonce: string;
+            salt: string;
+        };
         SiteMessageCreate: {
+            /**
+             * Format: uuid
+             * @description Names the conversation: the same for every message sent from one open page.
+             */
+            conversation_id: string;
+            /** @description ALTCHA's payload: base64 of a solved `SiteMessageChallenge` with its solution, as JSON. */
+            proof: string;
             body: string;
             /** @description The path of the page it was sent from, without its query. */
             page_path: string;
             /** @description The school whose site it was sent from; none on wat2do.io itself. */
             school?: string | null;
-            /**
-             * Format: email
-             * @description Where to answer a visitor without an account; an account's own address answers its messages.
-             */
-            email?: string | null;
+        };
+        /** @description An open role the answer names. */
+        SiteMessagePosition: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            club: string | null;
+        };
+        SiteMessageResponse: {
+            /** @description The AI's answer; none when only a person will answer. */
+            reply: string | null;
+            /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
+            events: components["schemas"]["EventPublicResponse"][];
+            /** @description The open roles the answer names, best first. */
+            positions: components["schemas"]["SiteMessagePosition"][];
+            /** @description Whether the team has an address for this conversation: the account's, or one typed into it. */
+            can_write_back: boolean;
         };
         SponsorSubmissionCreate: {
             /** Format: email */
@@ -10218,7 +10274,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MessageResponse"];
+                    "application/json": components["schemas"]["SiteMessageResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10228,6 +10284,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_site_message_challenge_site_messages_challenge_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteMessageChallenge"];
                 };
             };
         };

@@ -260,6 +260,7 @@
             "law": "Aby przestrzegać prawa i odpowiadać na zgodne z prawem żądania."
           },
           "p2": "W części tych działań korzystamy ze sztucznej inteligencji. Claude, model stworzony przez Anthropic, czyta publiczne posty organizacji i wiadomości, które otrzymują nasze konta na Instagramie, aby publikować wydarzenia i pomagać w decyzji, jak odpowiedzieć. Modele OpenAI odczytują plakaty, o których odczytanie nas prosisz. Żadne z tych działań nie prowadzi do decyzji w Twojej sprawie, które wywołują skutki prawne lub w podobny sposób istotnie na Ciebie wpływają.",
+          "messageButton": "Gdy piszesz do nas za pomocą przycisku wiadomości na naszych stronach, odpowiada Ci sztuczna inteligencja: Claude, stworzony przez Anthropic. Przechowujemy Twoją wiadomość i odpowiedź sztucznej inteligencji, a osoba z naszego zespołu może przeczytać jedno i drugie. Nie podawaj w tych wiadomościach prywatnych informacji.",
           "training": "Nie używamy Twoich danych osobowych do trenowania modeli sztucznej inteligencji.",
           "p3": "Nie sprzedajemy ani nie wynajmujemy danych osobowych i nie wykorzystujemy ich do reklamy."
         },

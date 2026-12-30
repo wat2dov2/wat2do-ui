@@ -260,6 +260,7 @@
             "law": "Para cumplir la ley y responder a las solicitudes hechas conforme a la ley."
           },
           "p2": "Parte de este trabajo usa IA. Claude, un modelo creado por Anthropic, lee las publicaciones públicas de las organizaciones y los mensajes que reciben nuestras cuentas de Instagram, para mostrar eventos y ayudar a decidir cómo responder. Los modelos de OpenAI leen los carteles que nos pides que leamos. Nada de esto toma decisiones sobre ti con efectos legales o igualmente significativos.",
+          "messageButton": "Cuando nos escribes con el botón de mensajes de nuestras páginas, te responde una IA: Claude, creada por Anthropic. Guardamos tu mensaje y la respuesta de la IA, y una persona de nuestro equipo puede leer ambos. No pongas información privada en estos mensajes.",
           "training": "No usamos tu información personal para entrenar modelos de IA.",
           "p3": "No vendemos ni alquilamos información personal, y no la usamos para publicidad."
         },

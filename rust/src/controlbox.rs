@@ -110,12 +110,45 @@ pub struct BusinessSupport {
     pub business_name: usize,
 }
 
-/// `controlbox/site_messages.json`: the limits on what a visitor sends from the message bubble.
+/// `controlbox/site_messages.json`: the limits on what a visitor sends from the message bubble
+/// and on the AI that answers it.
 #[derive(Debug, Deserialize)]
 pub struct SiteMessages {
     pub maximum_body_length: usize,
     pub maximum_page_path_length: usize,
+    /// How often one person gets an answer.
     pub rate_limit: RateLimit,
+    /// How many messages one address can send at all.
+    pub flood_limit: RateLimit,
+    pub proof_of_work: ProofOfWork,
+    pub ai: SiteMessagesAi,
+}
+
+/// What a browser computes before it sends a message: a counter between the
+/// two bounds, each try costing `iterations` rounds of PBKDF2.
+#[derive(Debug, Deserialize)]
+pub struct ProofOfWork {
+    pub iterations: u32,
+    pub minimum_counter: u32,
+    pub maximum_counter: u32,
+    pub expires_seconds: i64,
+}
+
+/// The AI that answers the message bubble, and what it may cost.
+#[derive(Debug, Deserialize)]
+pub struct SiteMessagesAi {
+    pub model: String,
+    pub maximum_answers_per_day: i32,
+    /// Messages of one conversation that get an answer.
+    pub maximum_turns: usize,
+    /// How often one answer may ask for searches, and how many it gets in all.
+    pub maximum_search_rounds: usize,
+    pub maximum_searches: usize,
+    pub maximum_reply_length: usize,
+    pub maximum_output_tokens: i64,
+    /// For one request to the Claude API, and for a whole answer with its searches.
+    pub request_timeout_seconds: u64,
+    pub answer_timeout_seconds: u64,
 }
 
 /// The read retry policy in `controlbox/database.json`.
@@ -1417,6 +1450,7 @@ mod tests {
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);
         assert!(SITE_MESSAGES.maximum_body_length > 0);
+        assert!(SITE_MESSAGES.ai.maximum_answers_per_day > 0);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);

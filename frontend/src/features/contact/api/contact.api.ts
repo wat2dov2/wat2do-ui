@@ -1,5 +1,6 @@
 import contactControl from "../../../../../backend/controlbox/contact.json" with { type: "json" };
-import type { SiteMessage } from "@/features/contact/lib/siteMessage";
+import { solveProofOfWork } from "@/features/contact/lib/proofOfWork";
+import type { SiteMessage, SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import type { components } from "@/shared/generated/api-types";
 import { api } from "@/shared/services/apiClient";
@@ -62,8 +63,14 @@ export async function submitContactMessage(
   );
 }
 
-export async function submitSiteMessage(message: SiteMessage): Promise<void> {
-  await api.post<components["schemas"]["MessageResponse"]>("/site-messages/", message);
+/** Sends a message and returns what answers it, which can take the AI some seconds. */
+export async function submitSiteMessage(message: SiteMessage): Promise<SiteMessageAnswer> {
+  const challenge = await api.get<components["schemas"]["SiteMessageChallenge"]>("/site-messages/challenge");
+  const payload: components["schemas"]["SiteMessageCreate"] = {
+    ...message,
+    proof: await solveProofOfWork(challenge),
+  };
+  return api.post<SiteMessageAnswer>("/site-messages/", payload);
 }
 
 export async function submitBusinessSupportNomination(

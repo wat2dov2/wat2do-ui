@@ -2,7 +2,28 @@
   "maximum_body_length": 1000,
   "maximum_page_path_length": 300,
   "rate_limit": {
-    "maximum_requests": 5,
+    "maximum_requests": 10,
     "window_seconds": 600
+  },
+  "flood_limit": {
+    "maximum_requests": 60,
+    "window_seconds": 600
+  },
+  "proof_of_work": {
+    "iterations": 10000,
+    "minimum_counter": 100,
+    "maximum_counter": 300,
+    "expires_seconds": 300
+  },
+  "ai": {
+    "model": "claude-sonnet-5-6",
+    "maximum_answers_per_day": 100,
+    "maximum_turns": 12,
+    "maximum_search_rounds": 2,
+    "maximum_searches": 5,
+    "maximum_reply_length": 400,
+    "maximum_output_tokens": 2000,
+    "request_timeout_seconds": 12,
+    "answer_timeout_seconds": 25
   }
 }

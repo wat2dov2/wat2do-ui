@@ -73,7 +73,7 @@ fn parse_nomination(mut body: Body) -> Result<Nomination, ApiError> {
 }
 
 /// `school_service.get_school_id`: by slug, else by name.
-pub async fn school_id(db: &sqlx::PgPool, school: &str) -> Result<Option<i32>, sqlx::Error> {
+async fn school_id(db: &sqlx::PgPool, school: &str) -> Result<Option<i32>, sqlx::Error> {
     let slug = normalize_slug(school);
     let name = name_pattern(school);
     let sql = format!("SELECT {}", school_id_sql("$1", "$2"));

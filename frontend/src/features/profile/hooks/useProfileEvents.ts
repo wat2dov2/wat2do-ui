@@ -11,6 +11,7 @@ import { controlBox } from "@/shared/config/controlBox";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence } from "@/shared/utils/date";
+import { tileImage, type TileImage } from "@/shared/utils/media";
 
 /** One line in a profile list: an event, on one of its dates. */
 export interface ProfileEventRow {
@@ -24,23 +25,11 @@ export interface ProfileEventRow {
   /** The visitor's ticket for this date, when they hold one. */
   ticketCode: string | null;
   /** The event's poster, or its club's logo when it has none. */
-  image: ProfileRowImage | null;
+  image: TileImage | null;
 }
 
-/** A profile row's image: a poster, or its club's logo when it has none. */
-export interface ProfileRowImage {
-  src: string;
-  kind: "poster" | "logo";
-}
-
-export function rowImage(poster: string | null | undefined, logo: string | null | undefined): ProfileRowImage | null {
-  if (poster) return { src: poster, kind: "poster" };
-  if (logo) return { src: logo, kind: "logo" };
-  return null;
-}
-
-function eventImage(event: Event | undefined): ProfileRowImage | null {
-  return rowImage(event?.source_image_url, event?.club_logo_url);
+function eventImage(event: Event | undefined): TileImage | null {
+  return tileImage(event?.source_image_url, event?.club_logo_url);
 }
 
 function eventRow(event: Event, occurrence: NonNullable<Event["occurrences"]>[number], ticketCode: string | null): ProfileEventRow {

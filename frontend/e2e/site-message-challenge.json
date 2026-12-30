@@ -1,0 +1,13 @@
+{
+  "parameters": {
+    "algorithm": "PBKDF2/SHA-256",
+    "cost": 10000,
+    "expiresAt": 4102444800,
+    "keyLength": 32,
+    "keyPrefix": "f0d54dda433f22c326c0ef389788eacb",
+    "keySignature": "f23cda94846e9f1397cade3a23b52ac1f178e3fbe64f8b5f97f45474def0bf11",
+    "nonce": "f9f850d486f6b6694b6caae838e73025",
+    "salt": "21eba356fcbc9192e98cc3ea5e6b4b70"
+  },
+  "signature": "4903b697b65d1c256ac73ed16094ceb98b1edbd59db69b436415eb470afc5900"
+}

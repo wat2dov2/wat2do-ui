@@ -11,6 +11,7 @@ import {
 import { Checkbox } from "@/shared/ui/checkbox";
 import { DatePicker } from "@/shared/ui/date-picker";
 import { Input } from "@/shared/ui/input";
+import { MessageBox } from "@/shared/ui/message-box";
 import {
   Select,
   SelectContent,
@@ -21,6 +22,7 @@ import {
 import { SwitchField } from "@/shared/ui/switch-field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
+import { TypingDots } from "@/shared/ui/typing-dots";
 import { ShowcaseBlock } from "./ShowcaseBlock";
 
 export function FormControlsSection() {
@@ -29,6 +31,7 @@ export function FormControlsSection() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [activeTab, setActiveTab] = useState("events");
   const [selectedDate, setSelectedDate] = useState("");
+  const [message, setMessage] = useState("");
 
   return (
     <Section
@@ -59,6 +62,20 @@ export function FormControlsSection() {
 
         <ShowcaseBlock label="Textarea">
           <Textarea placeholder="Add event details..." rows={3} />
+        </ShowcaseBlock>
+
+        <ShowcaseBlock label="Message box, under the dots that stand for an answer on its way">
+          <Stack gap={4} className="max-w-sm">
+            <TypingDots label="Writing" />
+            <MessageBox
+              value={message}
+              onChange={setMessage}
+              onSend={() => setMessage("")}
+              canSend={message.trim() !== ""}
+              label="Write a message"
+              sendLabel="Send"
+            />
+          </Stack>
         </ShowcaseBlock>
 
         <ShowcaseBlock label="Select sizes">

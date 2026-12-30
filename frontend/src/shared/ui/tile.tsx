@@ -6,8 +6,6 @@ import { LazyImage } from "@/shared/ui/lazy-image"
 import { logoThumbnailUrl, posterThumbnailUrl } from "@/shared/utils/media"
 
 const TILE_CLASS = "flex size-10 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-surface text-foreground"
-/** The tile's size in CSS px, for the image it holds. */
-const TILE_PIXELS = 40
 
 /** A small bordered squircle leading a fact or a list row, holding an icon. */
 function IconTile({ icon: Icon }: { icon: LucideIcon }) {
@@ -41,6 +39,9 @@ function DateTile(props: { dtstartUtc: string; locale: string; timeZone: string 
   )
 }
 
+/** An image tile's sizes, with the CSS px of the image it holds. `lg` leads three lines of text, where a poster should be seen. */
+const IMAGE_SIZES = { default: { className: "", pixels: 40 }, lg: { className: "size-14 rounded-md", pixels: 56 } } as const
+
 const THUMBNAIL_URL = { poster: posterThumbnailUrl, logo: logoThumbnailUrl } as const
 
 /**
@@ -48,22 +49,28 @@ const THUMBNAIL_URL = { poster: posterThumbnailUrl, logo: logoThumbnailUrl } as 
  * club's logo, shown from its stored thumbnail (the original if that is
  * missing). Without an image, or when it fails to load, it shows `fallback`.
  */
-function ImageTile({ src, kind, fallback }: { src: string | null; kind: keyof typeof THUMBNAIL_URL; fallback: ReactNode }) {
+function ImageTile({ src, kind, fallback, size = "default" }: {
+  src: string | null
+  kind: keyof typeof THUMBNAIL_URL
+  fallback: ReactNode
+  size?: keyof typeof IMAGE_SIZES
+}) {
+  const tileClass = cn(TILE_CLASS, IMAGE_SIZES[size].className)
   if (!src) {
     return (
-      <div data-slot="image-tile" data-image-state="missing" aria-hidden="true" className={TILE_CLASS}>
+      <div data-slot="image-tile" data-image-state="missing" aria-hidden="true" className={tileClass}>
         {fallback}
       </div>
     )
   }
   return (
-    <div data-slot="image-tile" aria-hidden="true" className={cn(TILE_CLASS, "overflow-hidden")}>
+    <div data-slot="image-tile" aria-hidden="true" className={cn(tileClass, "overflow-hidden")}>
       <LazyImage
         src={THUMBNAIL_URL[kind](src)}
         fallbackSrc={src}
         alt=""
-        width={TILE_PIXELS}
-        height={TILE_PIXELS}
+        width={IMAGE_SIZES[size].pixels}
+        height={IMAGE_SIZES[size].pixels}
         className="size-full"
         fallback={fallback}
       />

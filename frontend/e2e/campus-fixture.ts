@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import sharp from "sharp";
 import { mockApi } from "./api-fixture";
+import siteMessageChallenge from "./site-message-challenge.json" with { type: "json" };
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
 /*
@@ -217,6 +218,20 @@ interface MockOptions {
   varsityGames?: number[];
   /** Every school the site lists; the page's own school alone without it. */
   directory?: readonly { slug: string }[];
+  /** What answers a message from the bubble, read at each one, so a test can change it in between. */
+  messageAnswer?: MessageAnswer;
+}
+
+export interface MessageAnswer {
+  /** The AI's words; without them only a person will answer. */
+  reply?: string;
+  events?: typeof EVENTS;
+  positions?: { id: number; title: string; club: string | null }[];
+  canWriteBack?: boolean;
+  /** Held until it opens, for the wait to be seen. */
+  gate?: Gate;
+  /** The message is refused with these words instead. */
+  refusal?: string;
 }
 
 export async function installMocks(
@@ -224,7 +239,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { campus, visitor, clubs = CLUBS, firstEvent, nonClubHosts, varsityGames = [], directory }: MockOptions = {},
+  { campus, visitor, clubs = CLUBS, firstEvent, nonClubHosts, varsityGames = [], directory, messageAnswer = {} }: MockOptions = {},
 ) {
   const { events: campusEvents, ...campusSchool } = campus ?? { events: EVENTS };
   const school = { ...SCHOOL, ...campusSchool };
@@ -256,7 +271,12 @@ export async function installMocks(
     }
     if (path === `/schools/${school.slug}`) return json(school);
     if (path === "/site-banner") return json(null);
-    if (path === "/site-messages") return json({ message: "Site message received" }, 201);
+    if (path === "/site-messages/challenge") return json(siteMessageChallenge);
+    if (path === "/site-messages") {
+      const { reply = null, events = [], positions = [], canWriteBack = false, gate, refusal } = messageAnswer;
+      await gate?.opened;
+      return refusal ? json({ detail: refusal }, 429) : json({ reply, events, positions, can_write_back: canWriteBack }, 201);
+    }
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {
       return visitor

@@ -49,7 +49,7 @@ impl OpenWindow {
         Self::at(Utc::now())
     }
 
-    fn at(now: DateTime<Utc>) -> Self {
+    pub fn at(now: DateTime<Utc>) -> Self {
         Self {
             now,
             // Like relativedelta, a month back from the 31st lands on the month's last day.

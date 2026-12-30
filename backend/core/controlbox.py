@@ -590,12 +590,54 @@ class ContactControl(_ControlModel):
     business_support: BusinessSupportLimits
 
 
+class ProofOfWorkControl(_ControlModel):
+    """What a browser computes before it sends a message: a counter between the two
+    bounds, each try costing ``iterations`` rounds of PBKDF2."""
+
+    iterations: int = Field(gt=0, le=1_000_000)
+    minimum_counter: int = Field(gt=0)
+    maximum_counter: int = Field(gt=0, le=10_000)
+    expires_seconds: int = Field(gt=0, le=3600)
+
+    @model_validator(mode="after")
+    def validate_counters(self) -> "ProofOfWorkControl":
+        if self.minimum_counter > self.maximum_counter:
+            raise ValueError("minimum_counter must not exceed maximum_counter")
+        return self
+
+
+class SiteMessagesAiControl(_ControlModel):
+    """The AI that answers the message bubble, and what it may cost."""
+
+    model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    maximum_answers_per_day: int = Field(gt=0, le=10_000)
+    maximum_turns: int = Field(gt=0, le=50)
+    # How often one answer may ask for searches, and how many it gets in all.
+    maximum_search_rounds: int = Field(gt=0, le=5)
+    maximum_searches: int = Field(gt=0, le=20)
+    maximum_reply_length: int = Field(gt=0, le=2000)
+    maximum_output_tokens: int = Field(gt=0, le=10_000)
+    # For one request to the Claude API, and for a whole answer with its searches.
+    request_timeout_seconds: int = Field(gt=0, le=30)
+    answer_timeout_seconds: int = Field(gt=0, le=30)
+
+    @model_validator(mode="after")
+    def validate_timeouts(self) -> "SiteMessagesAiControl":
+        if self.request_timeout_seconds > self.answer_timeout_seconds:
+            raise ValueError("request_timeout_seconds must not exceed answer_timeout_seconds")
+        return self
+
+
 class SiteMessagesControl(_ControlModel):
-    """The limits on what a visitor sends from the message bubble."""
+    """The limits on what a visitor sends from the message bubble and on the AI that answers it."""
 
     maximum_body_length: int = Field(gt=0, le=5000)
     maximum_page_path_length: int = Field(gt=0, le=2000)
+    # Past the first a person's messages are kept but not answered; past the second refused.
     rate_limit: RateLimitControl
+    flood_limit: RateLimitControl
+    proof_of_work: ProofOfWorkControl
+    ai: SiteMessagesAiControl
 
 
 class AdminControl(_ControlModel):

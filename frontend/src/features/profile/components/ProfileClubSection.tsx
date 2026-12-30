@@ -1,5 +1,6 @@
-import { ProfileListSection, ProfileRow, type ProfileListEmpty, type ProfileRowTarget } from "@/features/profile/components/ProfileListSection";
+import { ProfileListSection, type ProfileListEmpty } from "@/features/profile/components/ProfileListSection";
 import type { Club } from "@/shared/types";
+import { ItemRow, type ItemRowTarget } from "@/shared/ui/item";
 import { ImageTile } from "@/shared/ui/tile";
 import { nameInitial } from "@/shared/utils/string";
 
@@ -9,7 +10,7 @@ interface ProfileClubSectionProps {
   isPending: boolean;
   empty: ProfileListEmpty;
   /** What a club's row opens. */
-  target: (club: Club) => ProfileRowTarget;
+  target: (club: Club) => ItemRowTarget;
 }
 
 /** One of the profile's club lists: each club's logo and name. */
@@ -22,7 +23,7 @@ export function ProfileClubSection({ title, clubs, isPending, empty, target }: P
       empty={empty}
       rowKey={(club) => club.id}
       renderRow={(club) => (
-        <ProfileRow
+        <ItemRow
           media={
             <ImageTile
               src={club.logo_url ?? null}

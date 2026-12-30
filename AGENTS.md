@@ -504,6 +504,21 @@ A street address counts only when an event at that map location gives it, in its
 Uploads (`/uploads` and the `/ai` poster readers) are checked and stored in Cloudflare R2 (with the thumbnail of each poster and raster club logo) by `rust/src/storage.rs`, and posters are read by OpenAI with `scraper/extraction_prompt.txt`, the template the vestigial Python extractor renders too; Python's `storage_service` remains only for that pipeline and scripts.
 Read-only production checks must `SET default_transaction_read_only = on`, a 10 second `statement_timeout` and a 15 second `idle_in_transaction_session_timeout` on every connection (at most 2), confirm read-only with `SHOW`, run one at a time and never retry a failed run.
 
+### Message bubble
+
+The message bubble (`frontend/src/features/contact/components/MessageBubble.tsx`, `rust/src/api/routes/site_messages.rs`) keeps every message in `site_messages` for a person to read before anything else happens to it, then answers it with AI; its limits are in `controlbox/site_messages.json`.
+The answer comes from the Claude API with `ANTHROPIC_API_KEY` from the Mac's `~/wat2do-data/config/backend.env`, never from a Claude login, and nothing else uses that key; its prompt is `site_messages/prompt.md`.
+It has no tools: its JSON answer can ask for searches (`site_messages/search.rs`), which run on the school of the page and no other, and then it is asked again with what they found.
+What it knows of each school (clubs listed and read, calendars) is filled into the prompt from the database, and a placeholder the prompt lacks or nothing fills fails the answer.
+A visitor's words and the AI's answer are both untrusted: `site_messages/answer.rs` checks the answer (length, no link, no markup, no other field, only events and roles its own searches found) before it is kept in `ai_answer` and shown, and neither text is ever logged.
+An email address the visitor types is kept in `email` for the team, and `site_messages/address.rs` hides it from the AI, which only knows whether the team can write back.
+Without a key, past a limit (`site_message_ai_days` counts each UTC day's answers) and on any failure, `reply` is null and the page says that a person will take a look.
+Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
+
+On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.
+Dots stand where an answer will come, and it takes their place without moving what the visitor is reading; a message that fails goes back to the box.
+The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`); a role has no page of its own, so its card opens the positions page searched for its title.
+
 ### Club tickets and money
 
 Clubs give out free tickets and sell paid ones to their events; both are the same tickets at the door (`rust/src/api/tickets`).

@@ -44,7 +44,8 @@ def images(monkeypatch):
     return served
 
 
-def test_runs_an_unsaved_read_only_claude_session_with_the_controlbox_model(claude):
+def test_runs_an_unsaved_read_only_claude_session_with_the_controlbox_model(claude, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "for the message bubble only")
     assert module.claude_completion("System rules", "Extract events.", []) == '{"ok": true}'
 
     [(args, kwargs)] = claude.calls
@@ -58,6 +59,7 @@ def test_runs_an_unsaved_read_only_claude_session_with_the_controlbox_model(clau
     assert "--strict-mcp-config" in args
     assert kwargs["input"] == "Extract events.\n\nRespond with the JSON only."
     assert kwargs["timeout"] == module.CONTROL.model_timeout_seconds
+    assert "ANTHROPIC_API_KEY" not in kwargs["env"]
     assert kwargs["capture_output"] is True
     assert kwargs["text"] is True
     assert Path(kwargs["cwd"]).name.startswith("wat2do-ingestion-")

@@ -1,8 +1,8 @@
 import { test } from "next/experimental/testmode/playwright.js";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { PREVIEW_EMAIL_HASH } from "../src/features/auth/lib/previewAccount";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from "./campus-fixture";
+import { EVENTS, EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle, type MessageAnswer } from "./campus-fixture";
 
 /*
  * The message bubble in the built site: where it stands, when it makes way, and
@@ -11,12 +11,22 @@ import { EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from ".
  */
 
 const BASE = "http://127.0.0.1:3000";
+const SCREENS = { mobile: VIEWPORTS.mobile, desktop: { width: 1280, height: 800 } };
 
 // Not by role: a dialog takes the page behind it out of the accessibility tree, seen or not.
-const bubble = (page: Page) => page.locator("button[aria-label='Send us a message']");
-const panel = (page: Page) => page.getByRole("dialog", { name: "Tell us" });
-const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Paste a link or write to us" });
-const emailBox = (page: Page) => panel(page).getByRole("textbox", { name: "Email, if you want an answer" });
+const bubble = (page: Page) => page.locator("button[aria-label='Ask Wat2Do']");
+const panel = (page: Page) => page.getByRole("dialog", { name: "Ask Wat2Do" });
+const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Ask anything" });
+const sendButton = (page: Page) => panel(page).getByRole("button", { name: "Send", exact: true });
+const conversation = (page: Page) => panel(page).getByRole("log");
+const dots = (page: Page) => conversation(page).getByText("The AI helper is writing");
+const PERSON_ANSWERS = "Thanks, we got it! A person will take a look.";
+const LEAVE_EMAIL = "Type your email here if you want a reply.";
+/** The message itself, not the challenge its proof of work answers. */
+const nextMessage = async (page: Page) => {
+  const request = await page.waitForRequest(sent => sent.method() === "POST" && /\/api\/site-messages/.test(sent.url()));
+  return request.postDataJSON() as Record<string, unknown>;
+};
 const picture = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 
 /** The cookie a browser keeps once the preview account has signed in on it. */
@@ -40,7 +50,21 @@ function openGates() {
   return gates;
 }
 
-for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+/** Sends `body` by the Enter key and returns what reached the API. */
+async function say(page: Page, body: string) {
+  const sending = nextMessage(page);
+  await textBox(page).fill(body);
+  await textBox(page).press("Enter");
+  return sending;
+}
+
+/** How far below the conversation's top edge a line of it stands. */
+async function depth(page: Page, line: Locator) {
+  const [frame, box] = await Promise.all([conversation(page).boundingBox(), line.boundingBox()]);
+  return Math.round(box!.y - frame!.y);
+}
+
+for (const [name, viewport] of Object.entries(SCREENS)) {
   for (const theme of ["dark", "light"] as const) {
     test.describe(`message bubble (${name}, ${theme})`, () => {
       test.use({ viewport });
@@ -64,20 +88,30 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
         await settle(page);
         await picture(page, "panel");
 
+        await expect(conversation(page)).toHaveText(/I'm an AI, and the team reads along\.$/);
+        await expect(panel(page).getByRole("textbox")).toHaveCount(1);
+        await expect(sendButton(page)).toBeDisabled();
+        // Under 16px, a phone's browser zooms in on the box.
+        await expect(textBox(page)).toHaveCSS("font-size", name === "mobile" ? "16px" : "14px");
+
         await textBox(page).fill("  instagram.com/p/abc <b>tonight</b> ");
-        await emailBox(page).fill("student@example.com");
-        const sending = page.waitForRequest(/\/api\/site-messages/);
-        await panel(page).getByRole("button", { name: "Send", exact: true }).click();
-        expect((await sending).postDataJSON()).toMatchObject({
+        const sending = nextMessage(page);
+        await sendButton(page).click();
+        const sent = await sending;
+        expect(sent).toMatchObject({
+          proof: expect.any(String),
           body: "instagram.com/p/abc <b>tonight</b>",
           page_path: "/events",
-          email: "student@example.com",
         });
-        await expect(panel(page).getByText("instagram.com/p/abc <b>tonight</b>")).toBeVisible();
-        await expect(panel(page).getByText("Thanks, we got it! A person will take a look.")).toBeInViewport();
+        expect(sent).not.toHaveProperty("email");
+        await expect(conversation(page).getByText("instagram.com/p/abc <b>tonight</b>")).toBeVisible();
+        await expect(conversation(page).getByText(PERSON_ANSWERS)).toBeInViewport();
+        await expect(conversation(page).getByText(LEAVE_EMAIL)).toBeInViewport();
+        await expect(conversation(page).getByText("AI helper", { exact: true })).toHaveCount(0);
         await expect(textBox(page)).toHaveValue("");
+        await expect(textBox(page)).toBeFocused();
         await settle(page);
-        await picture(page, "sent");
+        await picture(page, "a-person-answers");
 
         const box = (await panel(page).boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0);
@@ -87,6 +121,95 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
         await page.keyboard.press("Escape");
         await expect(panel(page)).toHaveCount(0);
         await expect(bubble(page)).toBeFocused();
+      });
+
+      test("the AI helper answers in place, with the events it names", async ({ page, next }) => {
+        const answer: MessageAnswer = {
+          reply: "Two for you tomorrow: Fall Formal Ticket Sales and Info Night, and an intro to machine learning.",
+          events: EVENTS.slice(0, 2),
+          gate: new Gate(),
+        };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+
+        const question = "What's on tomorrow?";
+        const first = await say(page, question);
+        const line = conversation(page).getByText(question);
+        await expect(line).toBeVisible();
+        await expect(textBox(page)).toHaveValue("");
+        await expect(dots(page)).toHaveCount(1);
+        // The next message can be typed, and waits.
+        await textBox(page).fill("And on Friday?");
+        await expect(sendButton(page)).toBeDisabled();
+        await textBox(page).press("Enter");
+        await expect(textBox(page)).toHaveValue("And on Friday?");
+        await expect(line).toHaveCount(1);
+        await settle(page);
+        await picture(page, "waiting");
+        const before = { panel: await panel(page).boundingBox(), line: await line.boundingBox() };
+
+        answer.gate!.open();
+        await expect(conversation(page).getByText(answer.reply!)).toBeInViewport();
+        await expect(dots(page)).toHaveCount(0);
+        await expect(sendButton(page)).toBeEnabled();
+        await settle(page);
+        expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }).toEqual(before);
+        await expect(conversation(page).getByRole("link")).toHaveCount(2);
+        for (const event of EVENTS.slice(0, 2)) {
+          await expect(conversation(page).getByRole("link", { name: event.title })).toHaveAttribute("href", `/events/${event.id}`);
+          await expect(conversation(page).getByText(event.location!, { exact: true })).toBeVisible();
+        }
+        await expect(conversation(page).getByText(/^Tomorrow, /)).toHaveCount(2);
+        await picture(page, "answered");
+
+        Object.assign(answer, { reply: "A person has to fix that one. What's your email, so the team can write back?", events: [] });
+        const second = await say(page, "My club's page has the wrong logo");
+        expect(first.conversation_id).toEqual(expect.any(String));
+        expect(second.conversation_id).toBe(first.conversation_id);
+        await expect(conversation(page).getByText(answer.reply!)).toBeInViewport();
+        await expect(conversation(page).getByText("AI helper", { exact: true })).toHaveCount(1);
+        await expect(conversation(page).getByText(PERSON_ANSWERS)).toHaveCount(0);
+        // The newest message goes to the top, with its answer under it.
+        await expect.poll(() => depth(page, conversation(page).getByText("My club's page has the wrong logo"))).toBeLessThan(30);
+        await settle(page);
+        await picture(page, "asks-for-an-email");
+
+        Object.assign(answer, { reply: undefined, canWriteBack: true });
+        await say(page, "student@example.com");
+        await expect(conversation(page).getByText(PERSON_ANSWERS)).toBeInViewport();
+        await expect(conversation(page).getByText(LEAVE_EMAIL)).toHaveCount(0);
+
+        // Closed and opened again, the conversation is where it was.
+        await page.keyboard.press("Escape");
+        await expect(panel(page)).toHaveCount(0);
+        await bubble(page).click();
+        await expect(conversation(page).getByText(PERSON_ANSWERS)).toBeInViewport();
+      });
+
+      test("a message that did not reach us goes back to the box", async ({ page, next }) => {
+        const answer: MessageAnswer = { refusal: "Too many messages. Try again in a few minutes.", gate: new Gate() };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+
+        await say(page, "Is there anything for first years?");
+        await expect(dots(page)).toHaveCount(1);
+        await textBox(page).fill("Or for exchange students?");
+        answer.gate!.open();
+        await expect(textBox(page)).toHaveValue("Is there anything for first years?\nOr for exchange students?");
+        await expect(dots(page)).toHaveCount(0);
+        await expect(conversation(page).getByText("Is there anything for first years?")).toHaveCount(0);
+        const toast = page.locator("[data-sonner-toast]");
+        await expect(toast).toHaveText(answer.refusal!);
+        await expect(sendButton(page)).toBeEnabled();
+        await settle(page);
+        // The toast leaves the words that came back in sight.
+        const [toastBox, panelBox] = [(await toast.boundingBox())!, (await panel(page).boundingBox())!];
+        expect(toastBox.y + toastBox.height).toBeLessThan(panelBox.y);
+        await picture(page, "failed");
       });
     });
   }
@@ -128,23 +251,44 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await expect(bubble(page)).toHaveCount(0);
     });
 
-    test("an account's message needs no email", async ({ page, next }) => {
+    test("the cards open their event and role", async ({ page, next }) => {
+      await previewing(page);
+      const messageAnswer: MessageAnswer = {
+        reply: "The Korean Students Association wants a photographer, and there is one event you may like.",
+        events: EVENTS.slice(0, 1),
+        positions: [{ id: 3, title: "Photographer", club: "Korean Students Association" }],
+      };
+      await installMocks(page, next, openGates(), () => false, { messageAnswer });
+      await page.goto(`${BASE}/clubs`);
+      await bubble(page).click();
+      await settle(page);
+      await say(page, "Can I take pictures for a club?");
+      await expect(conversation(page).getByRole("link")).toHaveCount(2);
+      await settle(page);
+      await picture(page, "role");
+
+      await conversation(page).getByRole("link", { name: "Photographer" }).press("Enter");
+      await page.waitForURL(`${BASE}/positions`);
+      await expect(page.locator("[data-search-input]:visible")).toHaveValue("Photographer");
+      // On a phone the panel would cover the page it opened.
+      await expect(panel(page)).toHaveCount(name === "mobile" ? 0 : 1);
+
+      if (name === "mobile") await bubble(page).click();
+      await conversation(page).getByRole("link", { name: EVENTS[0]!.title }).click();
+      await page.waitForURL(`${BASE}/events/${EVENTS[0]!.id}`);
+    });
+
+    test("an account writes from the same box", async ({ page, next }) => {
       await asPreviewAccount(page, EXECUTIVE.email);
       await cacheSignIn(page, EXECUTIVE);
-      await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE });
+      await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE, messageAnswer: { canWriteBack: true } });
       await page.goto(`${BASE}/clubs`);
       await bubble(page).click();
       await expect(textBox(page)).toBeVisible();
-      await expect(emailBox(page)).toHaveCount(0);
-      await settle(page);
-      await picture(page, "signed-in");
 
-      const sending = page.waitForRequest(/\/api\/site-messages/);
-      await textBox(page).fill("Hi");
-      await textBox(page).press("Enter");
-      const sent = (await sending).postDataJSON() as Record<string, unknown>;
-      expect(sent).toMatchObject({ body: "Hi", page_path: "/clubs" });
-      expect(sent).not.toHaveProperty("email");
+      expect(await say(page, "Hi")).toMatchObject({ body: "Hi", page_path: "/clubs" });
+      await expect(conversation(page).getByText(PERSON_ANSWERS)).toBeInViewport();
+      await expect(conversation(page).getByText(LEAVE_EMAIL)).toHaveCount(0);
     });
 
     test("a visitor has no bubble", async ({ page, next }) => {
