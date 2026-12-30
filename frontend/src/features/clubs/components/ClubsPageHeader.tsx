@@ -80,7 +80,9 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
         clearLabel={t("clubs.clearSearch")}
       />
 
-      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" onReset={state.canReset ? state.resetFilters : undefined}>
+      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" onReset={state.canReset ? state.resetFilters : undefined}
+        more={{ count: state.selectedCategories.length + Number(state.minEvents > 0) + Number(Boolean(state.addedSince)) + Number(state.activeTab !== "all") }}
+      >
         {/* First in the row, so it scrolls with the filters instead of staying pinned. */}
         <Select
           value={state.activeTab}

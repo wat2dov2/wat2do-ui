@@ -7,25 +7,15 @@ import { cn } from "@/shared/lib/utils";
 
 /** How far before the row's end its content starts to fade. */
 const FADE_LENGTH = "6rem";
-/** A control over the row's end gets a short fade, so the content reads up to it. */
-const COVERED_FADE_LENGTH = "2rem";
-
-function fadeMask(coveredEnd: number): string {
-  const end = coveredEnd > 0 ? `calc(100% - ${coveredEnd}px)` : "100%";
-  const length = coveredEnd > 0 ? COVERED_FADE_LENGTH : FADE_LENGTH;
-  return `linear-gradient(var(--scroll-fade-direction), #000 0%, #000 calc(${end} - ${length}), transparent ${end})`;
-}
+const FADE_MASK = `linear-gradient(var(--scroll-fade-direction), #000 0%, #000 calc(100% - ${FADE_LENGTH}), transparent 100%)`;
 
 interface HorizontalScrollFadeProps extends ComponentPropsWithoutRef<"div"> {
   visible: boolean;
-  /** Pixels of the row's end that a control pinned over it covers; the content fades out before them. */
-  coveredEnd?: number;
 }
 
 /**
  * Fades overflowing scroll content to transparency at the row's end (the
- * right, or the left in a right-to-left language), or just before a control
- * pinned over that end, so the content scrolls under the control.
+ * right, or the left in a right-to-left language).
  *
  * The mask removes only the scroll content, so the real page backdrop remains
  * visible beneath it instead of being approximated by a solid-color overlay.
@@ -33,8 +23,8 @@ interface HorizontalScrollFadeProps extends ComponentPropsWithoutRef<"div"> {
 export const HorizontalScrollFade = forwardRef<
   HTMLDivElement,
   HorizontalScrollFadeProps
->(({ visible, coveredEnd = 0, className, style, ...props }, ref) => {
-  const mask = visible ? fadeMask(coveredEnd) : undefined;
+>(({ visible, className, style, ...props }, ref) => {
+  const mask = visible ? FADE_MASK : undefined;
   return (
     <div
       ref={ref}

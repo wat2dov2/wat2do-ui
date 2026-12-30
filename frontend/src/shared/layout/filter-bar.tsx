@@ -1,10 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { useHorizontalScrollFade } from "@/shared/hooks/useHorizontalScrollFade";
+import { MoreFiltersButton } from "@/shared/layout/more-filters-button";
+import { Stack } from "@/shared/layout/stack";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { HorizontalScrollFade } from "@/shared/ui/horizontal-scroll-fade";
 import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
+
+/** What More filters holds besides the controls the row has no room for. */
+interface MoreFilters {
+  /** How many of the page's filters are on, in the row or not. */
+  count: number;
+  /** Filters that are only there. */
+  children?: ReactNode;
+  /** Keys of the row's controls that `children` offers too, so they are never listed twice. */
+  holds?: readonly string[];
+  /** Given by a page that opens it from elsewhere as well. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
 
 interface FilterBarProps {
   children: ReactNode;
@@ -12,11 +28,9 @@ interface FilterBarProps {
   /** Changes only when the reader applies a search or filter, never when results refresh. */
   appliedQueryKey?: string;
   disabled?: boolean;
-  /**
-   * Given while the page's search or filters differ from its defaults: a reset
-   * button then sits pinned over the row's end and starts them over.
-   */
+  /** Given while the page's search or filters differ from its defaults: a reset button then starts them over. */
   onReset?: () => void;
+  more?: MoreFilters;
   "aria-label"?: string;
   "data-testid"?: string;
 }
@@ -59,32 +73,38 @@ const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-/** How wide the pinned reset button is, kept current as its label or font changes; 0 while it is not shown. */
-function useResetWidth(shown: boolean) {
-  const resetRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  // Measured before paint, so the row's end room and fade arrive with the button.
+/**
+ * How many of the row's controls stand on its first line; the rest wrap onto
+ * lines the row clips. Null until the browser has drawn the row.
+ */
+function useControlsThatFit(rowRef: RefObject<HTMLDivElement | null>, controlKeys: string): number | null {
+  const [fit, setFit] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const reset = resetRef.current;
-    if (!shown || !reset) return;
-    const measure = () => setWidth(reset.offsetWidth);
+    const row = rowRef.current;
+    if (!row || typeof ResizeObserver === "undefined") return;
+    const controls = [...row.children] as HTMLElement[];
+    const measure = () => {
+      const wrapped = controls.findIndex((control) => control.offsetTop >= row.clientHeight);
+      setFit(wrapped < 0 ? controls.length : wrapped);
+    };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    // The row's width changes with the window, a control's with its label or font.
     const observer = new ResizeObserver(measure);
-    observer.observe(reset);
+    for (const element of [row, ...controls]) observer.observe(element);
     return () => observer.disconnect();
-  }, [shown]);
-  return { resetRef, resetWidth: shown ? width : 0 };
+  }, [rowRef, controlKeys]);
+  return fit;
 }
 
 /**
- * One scrolling filter row: every control, dropdowns included, scrolls with
- * the rest. The one thing pinned is the reset button, over the row's end while
- * the filters differ from the defaults: the chips fade out just before it and
- * scroll under it, and the row ends with room for it, so scrolled to the end
- * the last chip shows in full beside it.
+ * One filter row that shows as many controls as its width holds, in order; the
+ * rest are listed under More filters, at the row's end (Tony, 2026-12-30). A
+ * phone's row holds two screens of them, scrolled with a swipe. Wrapping decides
+ * what fits, so the server's page already shows the right ones and nothing moves
+ * when the browser takes over. While the filters differ from the defaults a
+ * reset button shows before More filters, in room the row always keeps for it.
  */
-export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, ...props }: FilterBarProps) {
+export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = false, onReset, more, ...props }: FilterBarProps) {
   const { t } = useTranslation();
   const barRef = useRef<HTMLFieldSetElement>(null);
   const previousQueryKey = useRef(appliedQueryKey);
@@ -98,36 +118,52 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
   const unavailable = disabled || !hydrated;
   const { scrollRef, scrollEndRef, showScrollFade, syncScrollFade,
     syncScrollFadeAfterWheel, dragScrollProps } = useHorizontalScrollFade({ refreshKey });
-  const { resetRef, resetWidth } = useResetWidth(Boolean(onReset));
+
+  const rowRef = useRef<HTMLDivElement>(null);
+  const controls = Children.toArray(children).filter(isValidElement);
+  const fit = useControlsThatFit(rowRef, controls.map((control) => control.key).join());
+  const moved = fit === null ? [] : controls.slice(fit).filter((control) => !more?.holds?.some((key) => control.key === `.$${key}`));
+  const [ownOpen, setOwnOpen] = useState(false);
   return (
     <fieldset ref={barRef} data-skeleton-key="filter-bar" data-activation="click" disabled={unavailable} aria-busy={unavailable} className="min-w-0 border-0 p-0 disabled:pointer-events-none">
       {/* Clips sideways only: a row stretched past an end by a drag slides under its own edges. */}
-      <div className="relative min-w-0 overflow-x-clip" style={{ "--filter-bar-reset": `${resetWidth}px` } as CSSProperties}>
+      <div className="flex min-w-0 items-center gap-2 overflow-x-clip">
         <HorizontalScrollFade
           ref={scrollRef}
           visible={showScrollFade}
-          coveredEnd={resetWidth}
           {...dragScrollProps}
           {...props}
           role="group"
           onScroll={syncScrollFade}
           onWheel={syncScrollFadeAfterWheel}
           onTouchEnd={syncScrollFade}
-          className="no-visible-scrollbar flex min-w-0 cursor-grab flex-nowrap items-center gap-2 overflow-x-auto pb-1 active:cursor-grabbing"
+          className="no-visible-scrollbar relative min-w-0 flex-1 overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
         >
-          {children}
-          {/* The row's end: as wide as the reset button over it, so the last chip scrolls clear of it. */}
-          <span ref={scrollEndRef} aria-hidden="true" className="h-px w-(--filter-bar-reset) min-w-px shrink-0" />
-        </HorizontalScrollFade>
-        {onReset ? (
-          <div ref={resetRef} className="absolute end-0 top-0 bottom-1 flex items-center animate-in fade-in-0 zoom-in-(--motion-enter-scale) duration-(--motion-base) ease-out motion-reduce:animate-none">
-            {/* A chip-sized control: the hit area gives it a fingertip's 44px on touch screens. */}
-            <Button activation="click" variant="outline" size="sm" className="hit-area" aria-label={t("filters.resetFilters")} onClick={onReset}>
-              <RotateCcw aria-hidden="true" />
-              {t("filters.reset")}
-            </Button>
+          <div ref={rowRef} className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start pt-0.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
+            {controls.map((control, index) => (
+              <div key={control.key} data-slot="filter-bar-control" className={cn("flex shrink-0", fit !== null && index >= fit && "invisible")}>
+                {control}
+              </div>
+            ))}
+            <span ref={scrollEndRef} aria-hidden="true" className="absolute end-0 top-0 size-px" />
           </div>
-        ) : null}
+        </HorizontalScrollFade>
+        <Button
+          activation="click"
+          variant="ghost"
+          size="icon-sm"
+          className={cn("shrink-0 transition-opacity duration-(--motion-base)", !onReset && "invisible opacity-0")}
+          aria-label={t("filters.resetFilters")}
+          onClick={onReset}
+        >
+          <RotateCcw aria-hidden="true" />
+        </Button>
+        <div className={cn("shrink-0", fit !== null && moved.length === 0 && !more?.children && "invisible")}>
+          <MoreFiltersButton open={more?.open ?? ownOpen} onOpenChange={more?.onOpenChange ?? setOwnOpen} filterCount={more?.count ?? 0}>
+            {moved.length > 0 ? <Stack direction="horizontal" gap={2} className="flex-wrap">{moved}</Stack> : null}
+            {more?.children}
+          </MoreFiltersButton>
+        </div>
       </div>
     </fieldset>
   );

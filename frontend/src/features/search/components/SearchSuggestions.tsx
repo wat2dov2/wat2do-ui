@@ -79,7 +79,11 @@ export function SearchSuggestions({ school, hostScope, nonClubs, currentTimeMs, 
           <ImageTile src={event.source_image_url ?? null} kind="poster" fallback={<Calendar className="size-4 text-muted-foreground" />} />
           <ItemContent>
             <ItemTitle><span className="line-clamp-1">{event.title}</span></ItemTitle>
-            <ItemDescription>{formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US", new Date(currentTimeMs ?? 0))}</ItemDescription>
+            <ItemDescription>
+              <span className="line-clamp-1">
+                {[formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US", new Date(currentTimeMs ?? 0)), event.club].filter(Boolean).join(" · ")}
+              </span>
+            </ItemDescription>
           </ItemContent>
         </>
       ),

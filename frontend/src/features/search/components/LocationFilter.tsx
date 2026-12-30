@@ -1,14 +1,13 @@
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   chooseLocations,
   locationChoiceKey,
   matchesLocationSearch,
   type LocationOption,
 } from "@/features/search/api/searchService";
-import { Stack } from "@/shared/layout/stack";
-import { cn } from "@/shared/lib/utils";
+import { SearchableList } from "@/features/search/components/SearchableList";
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
 
@@ -35,7 +34,6 @@ interface LocationPickerProps extends LocationControls {
  */
 export function LocationPicker({ options, selected, onChange, framed = false }: LocationPickerProps) {
   const { t } = useTranslation();
-  const listId = useId();
   const [search, setSearch] = useState("");
   const [otherOpen, setOtherOpen] = useState(false);
   // None chosen filters nothing; `cleared` only changes how that looks: every place unpicked instead of every place picked.
@@ -78,49 +76,33 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
   );
 
   return (
-    <Stack gap={0} className={cn("min-h-0", framed && "overflow-hidden rounded-xl border border-border")}>
-      <Stack direction="horizontal" align="center" gap={2} className="border-b border-border px-3">
-        <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        <input
-          type="search"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-label={t("filters.searchLocations")}
-          placeholder={t("filters.searchLocations")}
-          value={search}
-          onChange={event => setSearch(event.currentTarget.value)}
-          className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm"
-        />
-      </Stack>
-      <Stack gap={1} id={listId} role="listbox" aria-multiselectable="true" aria-label={t("filters.location")} className="max-h-64 overflow-y-auto overscroll-contain p-1">
-        {searching ? (
-          unpickedMatches.length > 1 ? (
-            <Button activation="click" type="button" variant="ghost" size="navigation" onClick={() => choose(unpickedMatches.map(option => option.value), true)}>
-              {t("filters.selectAllMatches", { count: unpickedMatches.length })}
-            </Button>
-          ) : null
-        ) : (
-          <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} selectionIndicator="none" onClick={toggleAll}>
-            {t("filters.allLocations")}
+    <SearchableList framed={framed} search={search} onSearchChange={setSearch} searchLabel={t("filters.searchLocations")} label={t("filters.location")}>
+      {searching ? (
+        unpickedMatches.length > 1 ? (
+          <Button activation="click" type="button" variant="ghost" size="navigation" onClick={() => choose(unpickedMatches.map(option => option.value), true)}>
+            {t("filters.selectAllMatches", { count: unpickedMatches.length })}
           </Button>
-        )}
-        {matches.filter(option => !option.other).map(row)}
-        {others.length > 0 ? (
-          <Button activation="click" type="button" variant="ghost" size="navigation" aria-expanded={showOthers} disabled={searching} onClick={() => setOtherOpen(open => !open)}>
-            <span className="min-w-0 truncate">{t("filters.otherPlaces")}</span>
-            <span className="ml-auto text-xs tabular-nums text-muted-foreground">{others.length}</span>
-            {showOthers ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-          </Button>
-        ) : null}
-        {showOthers ? others.map(row) : null}
-        {matches.length === 0 ? (
-          <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-            {options.length === 0 ? t("filters.noLocations") : t("filters.noLocationMatches")}
-          </p>
-        ) : null}
-      </Stack>
-    </Stack>
+        ) : null
+      ) : (
+        <Button activation="click" type="button" role="option" aria-selected={all} variant="ghost" size="navigation" selected={all} selectionIndicator="none" onClick={toggleAll}>
+          {t("filters.allLocations")}
+        </Button>
+      )}
+      {matches.filter(option => !option.other).map(row)}
+      {others.length > 0 ? (
+        <Button activation="click" type="button" variant="ghost" size="navigation" aria-expanded={showOthers} disabled={searching} onClick={() => setOtherOpen(open => !open)}>
+          <span className="min-w-0 truncate">{t("filters.otherPlaces")}</span>
+          <span className="ml-auto text-xs tabular-nums text-muted-foreground">{others.length}</span>
+          {showOthers ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+        </Button>
+      ) : null}
+      {showOthers ? others.map(row) : null}
+      {matches.length === 0 ? (
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground">
+          {options.length === 0 ? t("filters.noLocations") : t("filters.noLocationMatches")}
+        </p>
+      ) : null}
+    </SearchableList>
   );
 }
 

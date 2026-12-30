@@ -418,7 +418,7 @@ test("server-rendered filter bars remain visibly disabled until controls can hyd
     children: [createElement(Button, { key: "scope", children: "All clubs" }), createElement(Button, { key: "new", children: "New" })],
   }));
   expect(html).toMatch(/<fieldset[^>]*disabled=""[^>]*aria-busy="true"/);
-  // Nothing is pinned outside the scrolling row: every control, the first one included, scrolls inside it.
+  // Every control is in the server's row: wrapping hides the ones its width has no room for, so none moves later.
   expect(html).toMatch(/role="group"[^>]*>.*All clubs.*New/);
   expect(html).not.toContain("shrink-0 pb-1");
 });
@@ -737,6 +737,8 @@ test("applied queries bring the results into view at the pinned header, never th
     exports: componentModule.exports,
     require: (id: string) => {
       if (id === "react") return {
+        Children: { toArray: () => [] },
+        isValidElement: () => true,
         useRef: (initial: unknown) => refs[refIndex++] ??= { current: initial },
         useEffect: (callback: () => void) => { effect = callback; },
         useLayoutEffect: () => {},
@@ -746,6 +748,7 @@ test("applied queries bring the results into view at the pinned header, never th
       if (id === "react-i18next") return { useTranslation: () => ({ t: (key: string) => key }) };
       if (id === "@/shared/hooks/useHorizontalScrollFade") return { useHorizontalScrollFade: () => ({}) };
       if (id === "@/shared/constants/ui") return { MAIN_CONTENT_SCROLL_ROOT_SELECTOR: ".main-content-grid" };
+      if (id === "@/shared/lib/utils") return { cn: () => "" };
       if (id === "react/jsx-runtime") return { jsx: () => null, jsxs: () => null };
       return {};
     },

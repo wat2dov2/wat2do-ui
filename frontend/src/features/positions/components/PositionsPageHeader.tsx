@@ -1,13 +1,11 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useRequestSchool } from "@/app/client-providers";
 import { POSITION_TYPES } from "@/features/positions/api/positions.api";
 import type { usePositionsPage } from "@/features/positions/hooks/usePositionsPage";
-import { MoreFiltersButton } from "@/features/search/components/MoreFiltersButton";
 import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
-import { FormSection } from "@/shared/layout/form-section";
 import { Button } from "@/shared/ui/button";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
@@ -41,7 +39,6 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
   const { t } = useTranslation();
   const intro = useSchoolListIntro("positions", useRequestSchool(), updatedAtMs);
   const pastId = useId();
-  const [showMoreFilters, setShowMoreFilters] = useState(false);
   return (
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
@@ -59,7 +56,19 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
         submitLabel={t("common.search")}
         clearLabel={t("positions.clearSearch")}
       />
-      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} data-testid="position-filter-scroll" aria-label={t("positions.filterByType")} onReset={state.canReset ? state.resetFilters : undefined}>
+      <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} data-testid="position-filter-scroll" aria-label={t("positions.filterByType")} onReset={state.canReset ? state.resetFilters : undefined}
+        more={{
+          count: Number(state.past) + Number(state.positionType !== "all") + Number(Boolean(state.addedSince)),
+          children: (
+            <SwitchField
+              id={pastId}
+              label={t("positions.pastPositions")}
+              checked={state.past}
+              onCheckedChange={state.setPast}
+            />
+          ),
+        }}
+      >
         <NewlyAddedFilterButton
           value={state.addedSince}
           onValueChange={state.setAddedSince}
@@ -77,21 +86,6 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
             {t(`positions.types.${positionType}`)}
           </Button>
         ))}
-        <MoreFiltersButton
-          open={showMoreFilters}
-          onOpenChange={setShowMoreFilters}
-          filterCount={state.past ? 1 : 0}
-          onClearFilters={() => state.setPast(false)}
-        >
-          <FormSection title={t("filters.filtersHeader")}>
-            <SwitchField
-              id={pastId}
-              label={t("positions.pastPositions")}
-              checked={state.past}
-              onCheckedChange={state.setPast}
-            />
-          </FormSection>
-        </MoreFiltersButton>
       </FilterBar>
     </PageHeader>
   );

@@ -17,6 +17,7 @@ import {
 } from "@/shared/utils/date";
 import { getEventCategory } from "@/shared/utils/event";
 import { foldText } from "@/shared/utils/string";
+import { searchableText, textSearch } from "@/shared/utils/textSearch";
 import { buildingResolver, type CampusBuilding } from "@/shared/lib/campusBuildings";
 import { isInHostScope, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 
@@ -33,23 +34,17 @@ type Occurrence = Event["occurrences"][number];
 
 type SortOptions = Pick<SearchStoreFilterValues, "sortBy" | "sortOrder">;
 
-/** Include club names and Instagram handles already present in event summaries. */
-function eventSearchHaystack(event: Event): string[] {
+/** What an event is found by: its own words, its clubs' names and Instagram handles, its place and its food. */
+function eventSearchNames(event: Event): (string | null | undefined)[] {
   return [
     event.title,
     event.club,
     event.ig_handle,
     event.club_ig,
     ...(event.cohosts ?? []).flatMap(club => [club.club_name, club.ig]),
-    event.description,
     event.location,
     ...(event.food ?? []),
-  ].filter((field): field is string => Boolean(field));
-}
-
-/** Ignore leading @ so pasted Instagram handles match. */
-function normalizeSearchQuery(query: string): string {
-  return query.trim().toLowerCase().replace(/^@+/, "");
+  ];
 }
 
 /**
@@ -175,6 +170,49 @@ export function chooseLocations(
   return options.every(option => chosen.has(option.key)) ? [] : next;
 }
 
+/** How a club's name compares: spellings that differ in capitals, accents or punctuation are one club. */
+function clubKey(name: string): string {
+  return searchableText(name).letters;
+}
+
+/** The clubs an event is by: the one that lists it and the ones that run it with it. */
+function eventClubs(event: Event): string[] {
+  return [event.club, ...(event.cohosts ?? []).map(club => club.club_name)].filter((name): name is string => Boolean(name));
+}
+
+/** One club the club filter offers, and how many events are by it. */
+export interface ClubOption {
+  /** Its name, which choosing it keeps. */
+  value: string;
+  key: string;
+  count: number;
+}
+
+/**
+ * The clubs of the events still on at `nowMs` (every event before the clock is
+ * known), most events first, then by name. A selected club none of them is by
+ * stays listed with no events, so it can still be unselected.
+ */
+export function buildClubOptions(events: readonly Event[], nowMs: number | null, selected: readonly string[]): ClubOption[] {
+  const clubs = new Map<string, ClubOption>();
+  for (const event of events) {
+    if (nowMs !== null && !hasActiveEventOccurrence(event, nowMs)) continue;
+    // Counted once for an event that names a club twice.
+    for (const [key, value] of new Map(eventClubs(event).map(name => [clubKey(name), name]))) {
+      if (!key) continue;
+      const club = clubs.get(key) ?? { value, key, count: 0 };
+      club.count += 1;
+      clubs.set(key, club);
+    }
+  }
+  const options = [...clubs.values()].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+  for (const value of selected) {
+    const key = clubKey(value);
+    if (key && !clubs.has(key)) options.push({ value, key, count: 0 });
+  }
+  return options;
+}
+
 function normalizeSelectedValues(values: string[]): string[] {
   return values.map((value) => value.trim().toLocaleLowerCase()).filter(Boolean);
 }
@@ -253,15 +291,6 @@ function occurrenceOverlapsDateRange(occurrence: Event["occurrences"][number], r
     return !Number.isNaN(endMs) && endMs > range.startMs;
 }
 
-function matchesSearchQuery(event: Event, normalizedQuery: string): boolean {
-  const compactQuery = normalizedQuery.replace(/[^\p{L}\p{N}]/gu, "");
-  return eventSearchHaystack(event).some((field) => {
-    const value = normalizeSearchQuery(field);
-    return value.includes(normalizedQuery) ||
-      (compactQuery.length > 0 && value.replace(/[^\p{L}\p{N}]/gu, "").includes(compactQuery));
-  });
-}
-
 /** Keep the same matching sessions in cards, date sections, and later filters. */
 function filterCampusSeasonOccurrences(
   event: Event,
@@ -316,8 +345,8 @@ export function filterEvents(
   getSchoolTimezone: (school: Event["school"]) => string,
   goingCounts: Readonly<Record<string, { going_count: number }>> = {},
 ): Event[] {
-  const q = filters.searchQuery ? normalizeSearchQuery(filters.searchQuery) : "";
-  const isRandomSearch = q === RANDOM_EVENT_SEARCH_QUERY;
+  const isRandomSearch = filters.searchQuery.trim().toLowerCase() === RANDOM_EVENT_SEARCH_QUERY;
+  const matchesSearch = textSearch(isRandomSearch ? "" : filters.searchQuery);
   const goingSet = filters.goingFilter ? new Set(filters.goingEventIds) : null;
   const emailedSet = filters.emailedEventIds.length > 0 ? new Set(filters.emailedEventIds) : null;
   const recurringIds = filters.recurring
@@ -325,7 +354,7 @@ export function filterEvents(
     : null;
   const locationKeys = new Set(filters.selectedLocations.map(locationChoiceKey).filter(Boolean));
   const foods = normalizeSelectedValues(filters.selectedFoods);
-  const clubs = normalizeSelectedValues(filters.selectedClubs);
+  const clubs = new Set(filters.selectedClubs.map(clubKey).filter(Boolean));
   const minPrice = filters.minPrice ? parseFloat(filters.minPrice) : Number.NaN;
   const maxPrice = filters.maxPrice ? parseFloat(filters.maxPrice) : Number.NaN;
   const addedSinceTime = filters.addedSince
@@ -379,7 +408,7 @@ export function filterEvents(
     const food = event.food ?? [];
     const price = event.price ?? 0;
 
-    if (q && !isRandomSearch && !matchesSearchQuery(event, q)) {
+    if (!matchesSearch(eventSearchNames(event), [event.description])) {
       return false;
     }
 
@@ -438,10 +467,8 @@ export function filterEvents(
       return false;
     }
 
-    if (clubs.length > 0) {
-      const club = [event.club, ...(event.cohosts ?? []).map(club => club.club_name)].filter(Boolean).join(" ").toLocaleLowerCase();
-      if (!clubs.every((query) => club.includes(query))) return false;
-    }
+    // Any of the chosen clubs.
+    if (clubs.size > 0 && !eventClubs(event).some(club => clubs.has(clubKey(club)))) return false;
 
     return true;
   });

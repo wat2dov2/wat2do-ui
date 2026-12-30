@@ -1,6 +1,7 @@
 import type { ApiClubResponse } from "@/shared/generated";
 import type { Club } from "@/shared/types";
 import { normalizeInstagramHandle } from "@/shared/utils/url";
+import { textSearch } from "@/shared/utils/textSearch";
 
 /** Ambiguous handles never silently assign a submission to the wrong club. */
 export function resolveClubByInstagramHandle(clubs: Club[], value: string): Club | undefined {
@@ -71,12 +72,11 @@ export function filterClubs(clubs: Club[], filters: {
   ids?: number[];
   addedSince?: string | null;
 }): Club[] {
-  const search = filters.search.trim().toLowerCase();
-  const handle = search.replace(/^@+/, "");
+  const matchesSearch = textSearch(filters.search);
   const addedSince = filters.addedSince ? Date.parse(filters.addedSince) : null;
   const ids = filters.ids === undefined ? undefined : new Set(filters.ids);
   return clubs.filter((club) =>
-    (!search || club.club_name.toLowerCase().includes(search) || (!!handle && (club.ig ?? "").toLowerCase().includes(handle))) &&
+    matchesSearch([club.club_name, club.ig]) &&
     (!filters.categories.length || filters.categories.some(category => club.categories.includes(category))) &&
     club.event_count >= filters.minEvents &&
     (!ids || ids.has(club.id)) &&

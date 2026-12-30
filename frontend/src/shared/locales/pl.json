@@ -185,7 +185,6 @@
   },
   "filters": {
     "filtersHeader": "Filtry",
-    "reset": "Resetuj",
     "resetFilters": "Resetuj filtry",
     "date": "Data",
     "startsFrom": "Od",

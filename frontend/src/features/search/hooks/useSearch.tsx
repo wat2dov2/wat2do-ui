@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useFilterState } from "@/features/search/hooks/useFilterState";
-import { buildLocationOptions, filterEvents, isInHostChoice, sortEvents } from "@/features/search/api/searchService";
+import { buildClubOptions, buildLocationOptions, filterEvents, isInHostChoice, sortEvents } from "@/features/search/api/searchService";
 import { getFilterCounts } from "@/shared/utils/filter";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { availableDays, getEventFilterCategories } from "@/shared/constants/eventFilters";
@@ -145,13 +145,21 @@ export function useSearch({
 
   const filterCount = getFilterCounts({ ...filterState, sportsGame: varsityGames.selected, campusSeasonIds: campusSeasons.selectedIds });
 
-  // The places of the school's events still on that the host choice lists, for the location filter.
-  const locationOptions = useMemo(
+  // The school's events the host choice lists: the location and club filters offer their places and clubs.
+  const hostEvents = useMemo(
     () => {
       const hostChoice = { emailedEventIds: filterState.emailedEventIds, hostScope, nonClubs };
-      return buildLocationOptions(events.filter(event => isInHostChoice(event, hostChoice)), currentTimeMs, filterState.selectedLocations, school);
+      return events.filter(event => isInHostChoice(event, hostChoice));
     },
-    [events, filterState.emailedEventIds, hostScope, nonClubs, currentTimeMs, filterState.selectedLocations, school],
+    [events, filterState.emailedEventIds, hostScope, nonClubs],
+  );
+  const locationOptions = useMemo(
+    () => buildLocationOptions(hostEvents, currentTimeMs, filterState.selectedLocations, school),
+    [hostEvents, currentTimeMs, filterState.selectedLocations, school],
+  );
+  const clubOptions = useMemo(
+    () => buildClubOptions(hostEvents, currentTimeMs, filterState.selectedClubs),
+    [hostEvents, currentTimeMs, filterState.selectedClubs],
   );
 
   const categoryOptions = useMemo(
@@ -188,6 +196,7 @@ export function useSearch({
     campusSeasonOptions: campusSeasons.options,
     categoryOptions,
     locationOptions,
+    clubOptions,
     dayOptions,
     filteredEvents,
     filterCount,

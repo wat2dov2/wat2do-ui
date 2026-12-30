@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import sharp from "sharp";
 import { mockApi } from "./api-fixture";
@@ -343,6 +343,19 @@ export async function cacheSignIn(page: Page, visitor: Visitor) {
 }
 
 /** Lets fonts, lazy chunks, images and entrance animations finish before measuring. */
+/** Works a filter chip where the page's width put it: in the filter row, or in the More filters sheet, which is closed again. */
+export async function withFilter(page: Page, name: string, work: (chip: Locator) => Promise<void>) {
+  const bar = page.locator("[data-skeleton-key=filter-bar]:visible");
+  await expect(bar).toHaveAttribute("aria-busy", "false");
+  const chip = bar.getByRole("button", { name, exact: true });
+  if (await chip.count() > 0) return work(chip);
+  const sheet = page.getByRole("dialog", { name: "More filters", exact: true });
+  await bar.getByRole("button", { name: "More filters", exact: true }).click();
+  await work(sheet.getByRole("button", { name, exact: true }));
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+}
+
 export async function settle(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;

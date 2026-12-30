@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { resolveHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import type { Event, EventHostScope } from "../src/shared/types";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
-import { buildLocationOptions, filterEvents, isInHostChoice, sortEvents } from "../src/features/search/api/searchService";
+import { buildClubOptions, buildLocationOptions, filterEvents, isInHostChoice, sortEvents } from "../src/features/search/api/searchService";
 import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, isPickedStartFrom, isSameFilterState, normalizeFilterState, resolveCampusSeasonFilters, resolveVarsityGamesFilter, storeStatesToFilterState } from "../src/features/search/api/filterService";
 import { eventFiltersChanged, useSearchStore } from "../src/features/search/store/search.store";
 import { useEventsStore } from "../src/features/events/store/events.store";
@@ -580,6 +580,26 @@ test("cohost names and Instagram handles match cached event search and club filt
   expect(filterEvents([shared], { ...options, selectedClubs: ["Campus Makers"] }, () => "America/Toronto", {})).toHaveLength(1);
 });
 
+test("typing a club's name finds its events, whatever their titles say", () => {
+  const event = { ...events[0], title: "Medical School Info Night", description: null, club: "UW Pre-Medical Society", cohosts: [] };
+  const found = (searchQuery: string) => filterEvents([event], { ...useSearchStore.getState(), searchQuery, goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto", {}).length === 1;
+  for (const query of ["pre-med club", "Pre-Med", "premed", "pre med", "info pre-med", "PRÉ-MEDICAL society", "medical school"]) {
+    expect(found(query), query).toBe(true);
+  }
+  for (const query of ["pre-law club", "med dance", "@"]) expect(found(query), query).toBe(false);
+});
+
+test("the club filter lists the clubs of the events still on, most events first, and takes events by any chosen one", () => {
+  const by = (id: number, club: string, cohosts: string[] = []) => ({ ...events[0], id, club, cohosts: cohosts.map((club_name, index) => ({ id: id * 10 + index, club_name, ig: null })) });
+  const list = [by(1, "Chess Club"), by(2, "Chess Club", ["Go Club"]), by(3, "Go Club"), by(4, "chess club"), by(5, "Dance Club", ["Dance Club"])] as unknown as typeof events;
+  expect(buildClubOptions(list, null, []).map(({ value, count }) => [value, count])).toEqual([["Chess Club", 3], ["Go Club", 2], ["Dance Club", 1]]);
+  // A chosen club with no event left stays, so it can be unchecked.
+  expect(buildClubOptions(list, null, ["Film Club"]).at(-1)).toMatchObject({ value: "Film Club", count: 0 });
+  const chosen = (selectedClubs: string[]) => filterEvents(list, { ...useSearchStore.getState(), selectedClubs, startFrom: "", goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto", {}).map(item => item.id).sort();
+  expect(chosen(["Go Club"])).toEqual([2, 3]);
+  expect(chosen(["Go Club", "Dance Club"])).toEqual([2, 3, 5]);
+});
+
 
 test("Featured reads publication metadata from the cached feed and clears without another fetch", () => {
   const cached = [
@@ -667,7 +687,7 @@ test("the host choice starts at Clubs only, narrows nothing by itself, and outli
   expect(eventFiltersChanged(useSearchStore.getState())).toBe(false);
 });
 
-test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New, Networking events, Registration required and the rest, with More filters last", () => {
+test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New, Networking events, Registration required and the rest", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
     "date",
     "location",
@@ -685,7 +705,6 @@ test("shared quick-filter order puts the day and places first, then Going, Free 
     "minGoing",
     "price",
     "hasFood",
-    "moreFilters",
   ]);
   expect(getEventQuickFilters().map(filter => filter.id).slice(0, 8))
     .toEqual(["date", "location", "freeFoodOnCampus", "competitions", "featured", "new", "employersOnCampus", "registration"]);
@@ -744,7 +763,7 @@ function loadEventsPage(listed: Event[]) {
   const { useSearch } = loadHook<typeof import("../src/features/search/hooks/useSearch")>("../src/features/search/hooks/useSearch.tsx", {
     "react-i18next": { useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }) },
     "@/features/search/hooks/useFilterState": { useFilterState: loadFilterState() },
-    "@/features/search/api/searchService": { buildLocationOptions, filterEvents, isInHostChoice, sortEvents },
+    "@/features/search/api/searchService": { buildClubOptions, buildLocationOptions, filterEvents, isInHostChoice, sortEvents },
     "@/features/search/api/filterService": { resolveCampusSeasonFilters, resolveVarsityGamesFilter },
     "@/features/clubs/hooks/useNonClubHosts": { useNonClubHosts: () => CAMPUS_HOSTS },
     "@/features/clubs/lib/nonClubHosts": { resolveHostScope },

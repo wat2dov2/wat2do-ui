@@ -2,6 +2,7 @@ import { isPositionOpen, undatedPositionCutoff } from "@/features/positions/lib/
 import type { ApiLatestAddedItem, ApiPositionResponse } from "@/shared/generated";
 import type { Position, PositionType } from "@/shared/types";
 import { isWithinNewWindow } from "@/shared/utils/date";
+import { textSearch } from "@/shared/utils/textSearch";
 
 export function normalizePosition(raw: ApiPositionResponse): Position {
   return {
@@ -26,7 +27,7 @@ export function filterPositions(
   timeZone: string,
   now = Date.now(),
 ): Position[] {
-  const search = filters.search.trim().toLowerCase();
+  const matchesSearch = textSearch(filters.search);
   const undatedCutoff = undatedPositionCutoff(now);
   return positions.filter((position) => {
     // A long-lived snapshot must not keep showing roles after their deadline.
@@ -40,8 +41,7 @@ export function filterPositions(
     ) {
       return false;
     }
-    return !search || [position.title, position.description, position.commitment, position.location]
-      .some((value) => value?.toLowerCase().includes(search));
+    return matchesSearch([position.title, position.club_name], [position.description, position.commitment, position.location]);
   });
 }
 
