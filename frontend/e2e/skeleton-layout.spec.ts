@@ -67,7 +67,7 @@ async function landmarks(page: Page, within?: string): Promise<Record<string, Bo
     const result: Record<string, { x: number; y: number; w: number; h: number; label?: string }> = {};
     const seen = new Map<string, number>();
     // Filter controls are compared one by one: a chip that appears late pushes the rest along.
-    const chips = "[data-skeleton-key=filter-bar] [role=group] > :not([aria-hidden=true]), [data-skeleton-key=filter-bar] [data-slot=select-trigger]";
+    const chips = "[data-slot=filter-bar-control], [data-skeleton-key=filter-bar] [data-slot=select-trigger]";
     for (const element of root?.querySelectorAll<HTMLElement>(`[data-skeleton-key], ${chips}`) ?? []) {
       const key = element.dataset.skeletonKey ?? "filter-control";
       const index = seen.get(key) ?? 0;

@@ -370,17 +370,15 @@ test("the reset button shows only while the search or filters differ from the de
   useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, startFrom: "" });
   expect(eventFiltersChanged(useSearchStore.getState())).toBe(true);
 
-  // The row draws the button, with its label and a room at the row's end, only when given a reset.
+  // The row always keeps the button's room, so nothing moves when a filter goes on, and shows it only when given a reset.
   const { FilterBar } = loadFresh<FilterBarModule>("shared/layout/filter-bar.tsx", {
     "react-i18next": { useTranslation: () => ({ t: (key: string) => key }) },
   });
   const row = (onReset?: () => void) => renderToStaticMarkup(createElement(FilterBar, { onReset }, createElement("button", null, "Free food")));
-  expect(row()).not.toContain("filters.reset");
-  const withReset = row(() => {});
-  expect(withReset).toContain('aria-label="filters.resetFilters"');
-  expect(withReset).toContain(">filters.reset<");
-  expect(withReset).toContain("w-(--filter-bar-reset)");
-  expect(withReset).toContain("hit-area");
+  const resetButton = (html: string) => html.match(/<button[^>]*filters\.resetFilters[^>]*>/)?.[0];
+  expect(resetButton(row())).toMatch(/\binvisible\b/);
+  expect(resetButton(row(() => {}))).not.toMatch(/\binvisible\b/);
+  expect(resetButton(row(() => {}))).toContain("hit-area");
 });
 
 test("a reload hides the server's default results only while this school's kept filters or view wait to come back", () => {

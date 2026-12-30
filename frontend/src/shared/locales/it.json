@@ -182,7 +182,6 @@
   },
   "filters": {
     "filtersHeader": "Filtri",
-    "reset": "Azzera",
     "resetFilters": "Azzera filtri",
     "date": "Data",
     "startsFrom": "A partire da",

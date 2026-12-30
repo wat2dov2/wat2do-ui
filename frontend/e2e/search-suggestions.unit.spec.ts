@@ -74,7 +74,19 @@ test("accents, capitals, apostrophes and punctuation never hide a match", () => 
   expect(suggested("womens hop", events)).toEqual([2]);
 });
 
-test("every typed word must start a word of the title", () => {
+test("a club's name finds its events too, after the ones whose titles match", () => {
+  const events = [
+    event(1, "Medical School Panel", 1, { club: "UW Pre-Med Club" }),
+    event(2, "Movie Night", 2, { club: "Film Club", cohosts: [{ id: 9, club_name: "Pre-Medical Society", ig: "uwpremeds" }] as Event["cohosts"] }),
+    event(3, "Pre-Med Mixer", 3, { club: "Bio Society" }),
+    event(4, "Chess Night", 1, { club: "Chess Club" }),
+  ];
+  expect(suggested("pre-med club", events)).toEqual([3, 1, 2]);
+  expect(suggested("chess club", events)).toEqual([4]);
+  expect(suggested("club", events)).toEqual([1, 4, 2]);
+});
+
+test("every typed word must start a word of the title or of a club's name", () => {
   const events = [event(1, "Board Games Night", 1), event(2, "Board Meeting", 2)];
   expect(suggested("night boa", events)).toEqual([1]);
   expect(suggested("board x", events)).toEqual([]);

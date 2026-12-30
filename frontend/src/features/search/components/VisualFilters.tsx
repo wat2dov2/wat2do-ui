@@ -5,7 +5,8 @@ import { MultiSelect } from "@/shared/ui/multi-select";
 import { Input } from "@/shared/ui/input";
 import { Stack } from "@/shared/layout/stack";
 import { LocationPicker } from "@/features/search/components/LocationFilter";
-import type { LocationOption } from "@/features/search/api/searchService";
+import { ClubPicker } from "@/features/search/components/ClubPicker";
+import type { ClubOption, LocationOption } from "@/features/search/api/searchService";
 import { PriceRangeFields } from "@/features/search/components/PriceFilter";
 import { StartFromFields, type StartFromControls } from "@/features/search/components/StartFromFields";
 import { START_FROM_NOW } from "@/shared/constants/eventFilters";
@@ -47,6 +48,7 @@ export interface VisualFilterControls extends StartFromControls {
   setMaxPrice: (value: string) => void;
   selectedClubs: string[];
   setSelectedClubs: (value: string[]) => void;
+  clubOptions: readonly ClubOption[];
 }
 
 interface VisualFiltersProps {
@@ -139,16 +141,16 @@ export function VisualFilters({ school, filters }: VisualFiltersProps) {
       <FilterSection
         title={t("filters.club", "Club")}
         indicator={
-          filters.selectedClubs[0]?.trim()
-            ? "1"
+          filters.selectedClubs.length > 0
+            ? `${filters.selectedClubs.length}`
             : undefined
         }
         onClear={() => filters.setSelectedClubs([])}
       >
-        <SingleValueFilterInput
-          value={filters.selectedClubs[0] ?? ""}
+        <ClubPicker
+          options={filters.clubOptions}
+          selected={filters.selectedClubs}
           onChange={filters.setSelectedClubs}
-          placeholder={t("filters.searchClub")}
         />
       </FilterSection>
 

@@ -1,10 +1,8 @@
-import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { PriceFilter, type useSearch } from "@/features/search";
 import type { CampusSeasonFilterOption } from "@/features/search/api/filterService";
 import { SearchBar } from "@/features/search/components/SearchBar";
-import { MoreFiltersButton } from "@/features/search/components/MoreFiltersButton";
-import { FilterDropdown } from "@/features/search/components/FilterDropdown";
+import { VisualFilters } from "@/features/search/components/VisualFilters";
 import { LocationFilter } from "@/features/search/components/LocationFilter";
 import { DateFilterSelect } from "@/features/events/components/DateFilterSelect";
 import { EventViewSelect } from "@/features/events/components/EventViewSelect";
@@ -94,9 +92,17 @@ export function EventsPageHeader({
   );
 
   const filterBar = (
-    <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}>
+    <FilterBar appliedQueryKey={`${view}:${appliedQueryKey}`} disabled={disabled} refreshKey={`${view}:${quickFilters.length}:${filters.categoryOptions.length}:${filters.campusSeasonOptions.map(season => season.id).join(",")}`} data-testid="event-quick-filter-scroll" onReset={filters.canReset ? filters.resetFilters : undefined}
+      more={{
+        count: filters.filterCount,
+        open: showFilterDropdown,
+        onOpenChange: setShowFilterDropdown,
+        holds: ["price", "location"],
+        children: <VisualFilters school={school} filters={filters} />,
+      }}
+    >
       <EventViewSelect value={view} onChange={onViewChange} />
-      {quickFilters.map(config => {
+      {quickFilters.flatMap(config => {
         switch (config.id) {
           case "emailed":
             return <Button activation="click" key={config.id} variant="primary" size="sm" onClick={filters.clearEmailedEvents} aria-pressed>{t(config.labelKey)}</Button>;
@@ -105,18 +111,15 @@ export function EventsPageHeader({
           case "price":
             return <PriceFilter key={config.id} minPrice={filters.minPrice} maxPrice={filters.maxPrice} setMinPrice={filters.setMinPrice} setMaxPrice={filters.setMaxPrice} />;
           case "campusSeasons":
-            return <Fragment key={config.id}>{filters.campusSeasonOptions.filter(season => season.classificationId !== EXAM_DESTRESS_SEASON).map(renderSeasonChip)}</Fragment>;
+            return filters.campusSeasonOptions.filter(season => season.classificationId !== EXAM_DESTRESS_SEASON).map(renderSeasonChip);
           case "examDestress":
-            return <Fragment key={config.id}>{filters.campusSeasonOptions.filter(season => season.classificationId === EXAM_DESTRESS_SEASON).map(renderSeasonChip)}</Fragment>;
+            return filters.campusSeasonOptions.filter(season => season.classificationId === EXAM_DESTRESS_SEASON).map(renderSeasonChip);
           case "date":
             return <DateFilterSelect key={config.id} school={school} value={filters.dateFilter} customDate={filters.customDate} customDateEnd={filters.customDateEnd} onChange={filters.setDateFilter} />;
           case "location":
             return <LocationFilter key={config.id} options={filters.locationOptions} selected={filters.selectedLocations} onChange={filters.setSelectedLocations} />;
           case "hostScope":
             return <HostScopeSelect key={config.id} value={filters.hostScope} onChange={filters.setHostScope} />;
-          case "moreFilters":
-            // Rendered after the category chips, at the row's far right end.
-            return null;
           case "minGoing":
             return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
           default:
@@ -141,16 +144,6 @@ export function EventsPageHeader({
           {category.label}
         </Button>
       ))}
-      {quickFilters.some(config => config.id === "moreFilters") ? (
-        <MoreFiltersButton
-          open={showFilterDropdown}
-          onOpenChange={setShowFilterDropdown}
-          filterCount={filters.filterCount}
-          onClearFilters={filters.clearAllFilters}
-        >
-          {showFilterDropdown ? <FilterDropdown school={school} filters={filters} /> : null}
-        </MoreFiltersButton>
-      ) : null}
     </FilterBar>
   );
 
