@@ -568,8 +568,8 @@ async fn daily_reads_count_what_was_read_in_the_last_day() {
     .unwrap();
     // Two calendars of one website count once; one read last week does not count.
     sqlx::query(
-        "INSERT INTO public.directory_sources (school_id, name, url, read_at) \
-         SELECT id, $1 || page, 'https://' || $1 || host || '.example.edu/' || page, now() - age \
+        "INSERT INTO public.directory_sources (school_id, name, url, default_club, read_at) \
+         SELECT id, $1 || page, 'https://' || $1 || host || '.example.edu/' || page, 'Campus office', now() - age \
          FROM (SELECT min(id) AS id FROM public.schools) school, \
               (VALUES ('a', '1', interval '1 hour'), ('a', '2', interval '1 hour'), \
                       ('b', '3', interval '7 days')) source (host, page, age)",
