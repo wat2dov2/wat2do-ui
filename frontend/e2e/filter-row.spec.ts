@@ -54,12 +54,10 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
 
-      // A filter on moves nothing: the reset button's room is always there.
-      const places = () => bar(page).locator("[data-slot=filter-bar-control]").evaluateAll(all => all.map(control => Math.round(control.getBoundingClientRect().x)));
-      const before = await places();
+      // A filter on sends no other one into the sheet and moves no button: the reset button's room is always there.
       await bar(page).getByRole("button", { name: "Free food", exact: true }).click();
       await expect(bar(page).getByRole("button", { name: "Reset filters", exact: true })).toBeVisible();
-      expect(await places()).toEqual(before);
+      expect(await controls(page)).toEqual({ shown, moved, lines });
       expect(Math.round((await more(page).boundingBox())!.x)).toBe(Math.round(box.x));
       await picture(page, "one-on");
     });

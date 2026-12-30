@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import sharp from "sharp";
 import { mockApi } from "./api-fixture";
