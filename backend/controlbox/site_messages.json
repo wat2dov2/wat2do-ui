@@ -16,12 +16,14 @@
     "expires_seconds": 300
   },
   "ai": {
-    "model": "claude-haiku-5-5",
-    "maximum_requests_per_day": 1000,
-    "maximum_turns": 6,
-    "maximum_input_length": 500,
+    "model": "claude-sonnet-5-6",
+    "maximum_answers_per_day": 100,
+    "maximum_turns": 12,
+    "maximum_search_rounds": 2,
+    "maximum_searches": 5,
     "maximum_reply_length": 400,
-    "maximum_output_tokens": 1000,
-    "timeout_seconds": 10
+    "maximum_output_tokens": 2000,
+    "request_timeout_seconds": 12,
+    "answer_timeout_seconds": 25
   }
 }

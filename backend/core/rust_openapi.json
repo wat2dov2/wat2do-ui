@@ -17886,21 +17886,40 @@
             ],
             "description": "The school whose site it was sent from; none on wat2do.io itself.",
             "maxLength": 255
+          }
+        }
+      },
+      "SiteMessagePosition": {
+        "type": "object",
+        "description": "An open role the answer names.",
+        "required": [
+          "id",
+          "title",
+          "club"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
           },
-          "email": {
+          "title": {
+            "type": "string"
+          },
+          "club": {
             "type": [
               "string",
               "null"
-            ],
-            "format": "email",
-            "description": "Where to answer a visitor without an account; an account's own address answers its messages."
+            ]
           }
         }
       },
       "SiteMessageResponse": {
         "type": "object",
         "required": [
-          "reply"
+          "reply",
+          "events",
+          "positions",
+          "can_write_back"
         ],
         "properties": {
           "reply": {
@@ -17909,6 +17928,26 @@
               "null"
             ],
             "description": "The AI's answer; none when only a person will answer."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventPublicResponse"
+            },
+            "description": "The events the answer names, best first, as `GET /events/{event_id}` gives them.",
+            "maxItems": 5
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMessagePosition"
+            },
+            "description": "The open roles the answer names, best first.",
+            "maxItems": 5
+          },
+          "can_write_back": {
+            "type": "boolean",
+            "description": "Whether the team has an address for this conversation: the account's, or one typed into it."
           }
         }
       },

@@ -610,12 +610,22 @@ class SiteMessagesAiControl(_ControlModel):
     """The AI that answers the message bubble, and what it may cost."""
 
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
-    maximum_requests_per_day: int = Field(gt=0, le=100_000)
+    maximum_answers_per_day: int = Field(gt=0, le=10_000)
     maximum_turns: int = Field(gt=0, le=50)
-    maximum_input_length: int = Field(gt=0, le=5000)
+    # How often one answer may ask for searches, and how many it gets in all.
+    maximum_search_rounds: int = Field(gt=0, le=5)
+    maximum_searches: int = Field(gt=0, le=20)
     maximum_reply_length: int = Field(gt=0, le=2000)
     maximum_output_tokens: int = Field(gt=0, le=10_000)
-    timeout_seconds: int = Field(gt=0, le=30)
+    # For one request to the Claude API, and for a whole answer with its searches.
+    request_timeout_seconds: int = Field(gt=0, le=30)
+    answer_timeout_seconds: int = Field(gt=0, le=30)
+
+    @model_validator(mode="after")
+    def validate_timeouts(self) -> "SiteMessagesAiControl":
+        if self.request_timeout_seconds > self.answer_timeout_seconds:
+            raise ValueError("request_timeout_seconds must not exceed answer_timeout_seconds")
+        return self
 
 
 class SiteMessagesControl(_ControlModel):

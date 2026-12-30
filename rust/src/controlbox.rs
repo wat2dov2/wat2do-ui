@@ -138,14 +138,17 @@ pub struct ProofOfWork {
 #[derive(Debug, Deserialize)]
 pub struct SiteMessagesAi {
     pub model: String,
-    pub maximum_requests_per_day: i32,
+    pub maximum_answers_per_day: i32,
     /// Messages of one conversation that get an answer.
     pub maximum_turns: usize,
-    /// Characters of each message that the AI reads.
-    pub maximum_input_length: usize,
+    /// How often one answer may ask for searches, and how many it gets in all.
+    pub maximum_search_rounds: usize,
+    pub maximum_searches: usize,
     pub maximum_reply_length: usize,
     pub maximum_output_tokens: i64,
-    pub timeout_seconds: u64,
+    /// For one request to the Claude API, and for a whole answer with its searches.
+    pub request_timeout_seconds: u64,
+    pub answer_timeout_seconds: u64,
 }
 
 /// The read retry policy in `controlbox/database.json`.
@@ -1447,7 +1450,7 @@ mod tests {
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);
         assert!(SITE_MESSAGES.maximum_body_length > 0);
-        assert!(SITE_MESSAGES.ai.maximum_requests_per_day > 0);
+        assert!(SITE_MESSAGES.ai.maximum_answers_per_day > 0);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);

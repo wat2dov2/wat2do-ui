@@ -5440,15 +5440,23 @@ export interface components {
             page_path: string;
             /** @description The school whose site it was sent from; none on wat2do.io itself. */
             school?: string | null;
-            /**
-             * Format: email
-             * @description Where to answer a visitor without an account; an account's own address answers its messages.
-             */
-            email?: string | null;
+        };
+        /** @description An open role the answer names. */
+        SiteMessagePosition: {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            club: string | null;
         };
         SiteMessageResponse: {
             /** @description The AI's answer; none when only a person will answer. */
             reply: string | null;
+            /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
+            events: components["schemas"]["EventPublicResponse"][];
+            /** @description The open roles the answer names, best first. */
+            positions: components["schemas"]["SiteMessagePosition"][];
+            /** @description Whether the team has an address for this conversation: the account's, or one typed into it. */
+            can_write_back: boolean;
         };
         SponsorSubmissionCreate: {
             /** Format: email */

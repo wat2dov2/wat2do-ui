@@ -508,8 +508,11 @@ Read-only production checks must `SET default_transaction_read_only = on`, a 10 
 
 The message bubble (`frontend/src/features/contact/components/MessageBubble.tsx`, `rust/src/api/routes/site_messages.rs`) keeps every message in `site_messages` for a person to read before anything else happens to it, then answers it with AI; its limits are in `controlbox/site_messages.json`.
 The answer comes from the Claude API with `ANTHROPIC_API_KEY` from the Mac's `~/wat2do-data/config/backend.env`, never from a Claude login, and nothing else uses that key; its prompt is `site_messages/prompt.md`.
-A visitor's words and the AI's answer are both untrusted: the model has no tools, `site_messages/answer.rs` checks its JSON (length, no link, no markup, no other field) before it is kept in `ai_answer` and shown, and neither text is ever logged.
-Without a key, past a limit (`site_message_ai_days` counts each UTC day's requests) and on any failure, the visitor reads the one fixed line instead.
+It has no tools: its JSON answer can ask for searches (`site_messages/search.rs`), which run on the school of the page and no other, and then it is asked again with what they found.
+What it knows of each school (clubs listed and read, calendars) is filled into the prompt from the database, and a placeholder the prompt lacks or nothing fills fails the answer.
+A visitor's words and the AI's answer are both untrusted: `site_messages/answer.rs` checks the answer (length, no link, no markup, no other field, only events and roles its own searches found) before it is kept in `ai_answer` and shown, and neither text is ever logged.
+An email address the visitor types is kept in `email` for the team, and `site_messages/address.rs` hides it from the AI, which only knows whether the team can write back.
+Without a key, past a limit (`site_message_ai_days` counts each UTC day's answers) and on any failure, `reply` is null and the page says that a person will take a look.
 Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
 
 ### Club tickets and money

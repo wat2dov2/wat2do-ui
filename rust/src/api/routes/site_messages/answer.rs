@@ -1,17 +1,20 @@
 //! The AI's answer to a message from the bubble.
 //!
-//! Claude gets one fixed prompt (`site_messages/prompt.md` in the local prompts
-//! folder, [`crate::prompts`]), no tools and the conversation, where a visitor's
-//! words are only ever the user's turns: a message for the team, never an
-//! instruction. Its answer is untrusted too, and nobody sees it before `checked`.
-//! Anything that goes wrong leaves the message to a person, and the log says why
-//! without quoting the visitor, the answer or the API.
+//! Claude gets the prompt ([`super::prompt`]) and the conversation, where a
+//! visitor's words are only ever the user's turns: a message for the team, never
+//! an instruction. It has no tools. It can ask for searches in its answer; we run
+//! them on the page's own school ([`super::search`]) and ask again with what they
+//! found. Its answer is untrusted too, and nobody sees it before `checked`: it
+//! names only what its own searches found. Anything that goes wrong leaves the
+//! message to a person, and the log says why without quoting the visitor, the
+//! answer or the API.
 
 use std::sync::LazyLock;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anthropic::types::messages::{
-    EffortLevel, MessageCreateParams, MessageParam, OutputConfig, OutputError,
+    CacheControl, EffortLevel, MessageCreateParams, MessageParam, OutputConfig, OutputError,
+    TextBlockParam, Usage,
 };
 use anthropic::{CallError, Client, ClientBuilder};
 use anyhow::{Result, anyhow, bail, ensure};
@@ -23,28 +26,41 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
 
-use super::SavedMessage;
+use super::search::{self, Found, Search, SiteMessagePosition};
+use super::{SavedMessage, address, prompt};
 use crate::api::AppState;
+use crate::api::events::model::Event;
+use crate::api::events::store::events_by_ids;
 use crate::controlbox::SITE_MESSAGES;
-use crate::prompts;
 use crate::schools::School;
 use crate::time_zones::Tz;
 
-const PROMPT: &str = "site_messages/prompt.md";
-/// Where the events are for a message sent from wat2do.io itself.
-const NO_SCHOOL: &str = "universities in Canada and the United States";
+/// Listings of one kind that an answer shows.
+const MAXIMUM_LISTINGS: usize = 5;
 
-/// An address in any form: a scheme, `www.`, a Markdown link or a bare domain.
-static LINK: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?i)://|\bwww\.|\]\(|\bmailto:|[\p{L}\p{N}]\.\p{L}{2,}").expect("a valid regex")
+/// A link in any form but a bare domain: a scheme, `www.` or a Markdown link.
+static LINK: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)://|\bwww\.|\]\(|\bmailto:").expect("a valid regex"));
+/// Words that can be a bare domain, or only a name ("WAT.ai").
+static DOTTED: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}").expect("a valid regex")
 });
+/// The team's address and Instagram handles, which have dots too.
+static CONTACT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\bteam@wat2do\.io\b|\B@[a-z0-9_.]+").expect("a valid regex"));
 
+// What the AI says each time it is asked: what to look up, or its reply. The one
+// kept beside the message holds every search made for it. (The API would be sent
+// a doc comment.)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Answer {
+    searches: Vec<Search>,
     reply: String,
-    #[serde(deserialize_with = "kind_in_any_case")]
+    #[serde(deserialize_with = "in_any_case")]
     kind: Kind,
+    event_ids: Vec<i64>,
+    position_ids: Vec<i64>,
     event: EventDetails,
     spam: bool,
 }
@@ -53,6 +69,7 @@ struct Answer {
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
 enum Kind {
+    Question,
     Event,
     Problem,
     Idea,
@@ -61,9 +78,13 @@ enum Kind {
 }
 
 /// Structured outputs do not promise the capitals of an enum's value.
-fn kind_in_any_case<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Kind, D::Error> {
-    let kind = String::deserialize(deserializer)?.to_lowercase();
-    Kind::deserialize(kind.into_deserializer())
+pub(super) fn in_any_case<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    let value = String::deserialize(deserializer)?.to_lowercase();
+    T::deserialize(value.into_deserializer())
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
@@ -83,11 +104,21 @@ struct Turn {
     reply: Option<String>,
 }
 
+/// What the visitor is shown, best listing first.
+#[derive(Debug, Default)]
+pub struct Shown {
+    pub reply: Option<String>,
+    pub events: Vec<Event>,
+    pub positions: Vec<SiteMessagePosition>,
+}
+
 /// One request, one attempt: a slow or failed one is a person's to answer.
 fn builder(api_key: &str) -> ClientBuilder {
     Client::builder()
         .api_key(api_key)
-        .timeout(Duration::from_secs(SITE_MESSAGES.ai.timeout_seconds))
+        .timeout(Duration::from_secs(
+            SITE_MESSAGES.ai.request_timeout_seconds,
+        ))
         .max_retries(0)
 }
 
@@ -104,19 +135,21 @@ pub fn client(api_key: &str) -> Option<Client> {
     client
 }
 
-/// The reply the visitor reads, now kept beside their message, or `None` when
-/// they are only told that a person will look.
+/// The answer the visitor reads, now kept beside their message, or an empty one
+/// when they are only told that a person will look.
 pub async fn answer(
     state: &AppState,
     message: &SavedMessage<'_>,
     school: Option<&School>,
-) -> Option<String> {
-    let claude = state.claude.as_ref()?;
+) -> Shown {
+    let Some(claude) = state.claude.as_ref() else {
+        return Shown::default();
+    };
     match answer_with(claude, &state.db, message, school, Utc::now()).await {
-        Ok(reply) => Some(reply),
+        Ok(shown) => shown,
         Err(reason) => {
             tracing::warn!("Site message {} is left to a person: {reason}", message.id);
-            None
+            Shown::default()
         }
     }
 }
@@ -127,24 +160,36 @@ async fn answer_with(
     message: &SavedMessage<'_>,
     school: Option<&School>,
     now: DateTime<Utc>,
-) -> Result<String> {
+) -> Result<Shown> {
     let earlier = earlier_turns(db, message).await?;
     ensure!(
         earlier.len() < SITE_MESSAGES.ai.maximum_turns,
         "its conversation had all its answers"
     );
-    let system = system_prompt(school, now)?;
+    let system = prompt::system(db, school, message.can_write_back).await?;
     ensure!(
-        claim_request(db, now.date_naive()).await?,
-        "today's requests are used up"
+        claim_answer(db, now.date_naive()).await?,
+        "today's answers are used up"
     );
-    let answer = ask(claude, system, &earlier, message.body).await?;
+    let conversation = Conversation {
+        claude,
+        db,
+        school,
+        system,
+        earlier,
+        body: message.body,
+        now,
+    };
+    let answered = conversation
+        .answer(Duration::from_secs(SITE_MESSAGES.ai.answer_timeout_seconds))
+        .await?;
     sqlx::query("UPDATE public.site_messages SET ai_answer = $2 WHERE id = $1")
         .bind(message.id)
-        .bind(Json(&answer))
+        .bind(Json(&answered.answer))
         .execute(db)
         .await?;
-    Ok(answer.reply)
+    tracing::info!("Site message {} is answered: {}", message.id, answered.cost);
+    Ok(answered.shown)
 }
 
 /// What the same sender wrote before in this conversation, oldest first.
@@ -162,55 +207,223 @@ async fn earlier_turns(db: &PgPool, message: &SavedMessage<'_>) -> sqlx::Result<
     .await
 }
 
-/// Counts one more request on `day`, or answers false when the day has had all
-/// of its own. The count is in the database, so a restart never resets it.
-async fn claim_request(db: &PgPool, day: NaiveDate) -> sqlx::Result<bool> {
+/// Counts one more answer on `day`, or says false when the day has had all of
+/// its own. The count is in the database, so a restart never resets it.
+async fn claim_answer(db: &PgPool, day: NaiveDate) -> sqlx::Result<bool> {
     let claimed = sqlx::query(
-        "INSERT INTO public.site_message_ai_days AS days (day, requests) VALUES ($1, 1) \
-         ON CONFLICT (day) DO UPDATE SET requests = days.requests + 1 WHERE days.requests < $2",
+        "INSERT INTO public.site_message_ai_days AS days (day, answers) VALUES ($1, 1) \
+         ON CONFLICT (day) DO UPDATE SET answers = days.answers + 1 WHERE days.answers < $2",
     )
     .bind(day)
-    .bind(SITE_MESSAGES.ai.maximum_requests_per_day)
+    .bind(SITE_MESSAGES.ai.maximum_answers_per_day)
     .execute(db)
     .await?;
     Ok(claimed.rows_affected() == 1)
 }
 
-fn system_prompt(school: Option<&School>, now: DateTime<Utc>) -> Result<String> {
-    let zone = school.map_or(Tz::AMERICA_TORONTO, School::tz);
-    let today = now
-        .with_timezone(&zone)
-        .format("%A, %B %-d, %Y")
-        .to_string();
-    let name = school.map_or(NO_SCHOOL, |school| &school.name);
-    Ok(prompts::fill(
-        &prompts::read(PROMPT)?,
-        &[("school", name), ("today", &today)],
-    ))
+/// What one answer took.
+#[derive(Debug, Default)]
+struct Cost {
+    requests: usize,
+    searches: usize,
+    input_tokens: i64,
+    cache_read_tokens: i64,
+    cache_write_tokens: i64,
+    output_tokens: i64,
+    took: Duration,
 }
 
-/// The start of a message: as much of it as the AI reads.
-fn excerpt(body: &str) -> String {
-    body.chars()
-        .take(SITE_MESSAGES.ai.maximum_input_length)
-        .collect()
+impl Cost {
+    fn add(&mut self, usage: &Usage) {
+        self.requests += 1;
+        self.input_tokens += usage.input_tokens;
+        self.cache_read_tokens += usage.cache_read_input_tokens.unwrap_or_default();
+        self.cache_write_tokens += usage.cache_creation_input_tokens.unwrap_or_default();
+        self.output_tokens += usage.output_tokens;
+    }
 }
 
-async fn ask(claude: &Client, system: String, earlier: &[Turn], body: &str) -> Result<Answer> {
-    let ai = &SITE_MESSAGES.ai;
-    let mut turns = Vec::with_capacity(earlier.len() * 2 + 1);
-    for turn in earlier {
-        turns.push(MessageParam::user(excerpt(&turn.body)));
-        turns.extend(turn.reply.clone().map(MessageParam::assistant));
+impl std::fmt::Display for Cost {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{:.1} s, {} requests, {} searches, tokens {} in, {} from cache, {} to cache, {} out",
+            self.took.as_secs_f64(),
+            self.requests,
+            self.searches,
+            self.input_tokens,
+            self.cache_read_tokens,
+            self.cache_write_tokens,
+            self.output_tokens,
+        )
     }
-    turns.push(MessageParam::user(excerpt(body)));
-    let request = MessageCreateParams::new(ai.model.as_str(), turns, ai.maximum_output_tokens)
-        .system(system)
-        .output_config(OutputConfig::new().effort(EffortLevel::Low));
-    match claude.messages().parse::<Answer>(request).await {
-        Ok(message) => checked(message.parsed_output.map_err(unfinished)?),
-        Err(error) => Err(unreachable_api(&error)),
+}
+
+/// An answer as it is kept (`answer`) and as it is shown.
+#[derive(Debug)]
+struct Answered {
+    answer: Answer,
+    shown: Shown,
+    cost: Cost,
+}
+
+/// One message to answer and what came before it.
+struct Conversation<'a> {
+    claude: &'a Client,
+    db: &'a PgPool,
+    school: Option<&'a School>,
+    system: String,
+    earlier: Vec<Turn>,
+    body: &'a str,
+    now: DateTime<Utc>,
+}
+
+impl Conversation<'_> {
+    /// The checked answer, or an error past `limit`.
+    async fn answer(&self, limit: Duration) -> Result<Answered> {
+        tokio::time::timeout(limit, self.search_and_reply())
+            .await
+            .map_err(|_| anyhow!("the answer took too long"))?
     }
+
+    /// Asks Claude, runs the searches it wants and asks again with what they
+    /// found, until it replies or has had all its searches.
+    async fn search_and_reply(&self) -> Result<Answered> {
+        let ai = &SITE_MESSAGES.ai;
+        let started = Instant::now();
+        let mut cost = Cost::default();
+        let mut searched: Vec<(Search, Found)> = Vec::new();
+        for round in 0..=ai.maximum_search_rounds {
+            let left = ai.maximum_searches - searched.len();
+            let is_last = round == ai.maximum_search_rounds || left == 0;
+            let answer = self.ask(&searched, is_last, &mut cost).await?;
+            if is_last || answer.searches.is_empty() {
+                cost.searches = searched.len();
+                cost.took = started.elapsed();
+                return self.finish(answer, searched, cost).await;
+            }
+            for search in answer.searches.into_iter().take(left) {
+                let found = match self.school {
+                    Some(school) => search::run(self.db, school, &search, self.now).await?,
+                    None => {
+                        Found::nothing("No school is picked on this page, so nothing was searched.")
+                    }
+                };
+                searched.push((search, found));
+            }
+        }
+        bail!("the AI never replied")
+    }
+
+    /// One request, whose usage is added to `cost`.
+    async fn ask(
+        &self,
+        searched: &[(Search, Found)],
+        is_last: bool,
+        cost: &mut Cost,
+    ) -> Result<Answer> {
+        let ai = &SITE_MESSAGES.ai;
+        let mut turns = Vec::with_capacity(self.earlier.len() * 2 + 1);
+        for turn in &self.earlier {
+            turns.push(MessageParam::user(address::mask(
+                &turn.body,
+                address::THEIRS,
+            )));
+            turns.extend(turn.reply.clone().map(MessageParam::assistant));
+        }
+        turns.push(MessageParam::user(self.newest_turn(searched, is_last)));
+        let request = MessageCreateParams::new(ai.model.as_str(), turns, ai.maximum_output_tokens)
+            .system([
+                TextBlockParam::new(self.system.as_str()).cache_control(CacheControl::ephemeral())
+            ])
+            .output_config(OutputConfig::new().effort(EffortLevel::Low));
+        let reply = self
+            .claude
+            .messages()
+            .parse::<Answer>(request)
+            .await
+            .map_err(|error| unreachable_api(&error))?;
+        cost.add(&reply.message.usage);
+        reply.parsed_output.map_err(unfinished)
+    }
+
+    /// The new message with the time at the school, then what the searches found.
+    fn newest_turn(&self, searched: &[(Search, Found)], is_last: bool) -> String {
+        let zone = self.school.map_or(Tz::AMERICA_TORONTO, School::tz);
+        let now = self.now.with_timezone(&zone);
+        let mut turn = format!(
+            "It is {}.\n\nThe visitor's message:\n{}",
+            now.format("%A, %B %-d, %Y, %-I:%M %p"),
+            address::mask(self.body, address::THEIRS)
+        );
+        if !searched.is_empty() {
+            turn += "\n\n# Your searches and what they returned";
+        }
+        for (place, (search, found)) in searched.iter().enumerate() {
+            turn += &format!("\n\nSearch {}: {search}\n{}", place + 1, found.lines);
+        }
+        if is_last {
+            turn += "\n\nAnswer now: no more searches.";
+        }
+        turn
+    }
+
+    /// `answer` once it is checked, with the listings it names.
+    async fn finish(
+        &self,
+        answer: Answer,
+        searched: Vec<(Search, Found)>,
+        cost: Cost,
+    ) -> Result<Answered> {
+        let (searches, found): (Vec<Search>, Vec<Found>) = searched.into_iter().unzip();
+        let said = self.earlier.iter().flat_map(|turn| {
+            let reply = turn.reply.as_deref().unwrap_or_default();
+            [turn.body.as_str(), reply]
+        });
+        let names = found.iter().flat_map(|found| &found.names);
+        let known: Vec<&str> = said
+            .chain([self.body])
+            .chain(names.map(String::as_str))
+            .collect();
+        let mut answer = checked(answer, &known.join("\n").to_lowercase())?;
+        answer.searches = searches;
+        answer.event_ids = only_found(&answer.event_ids, |id| {
+            found.iter().any(|found| found.events.contains(id))
+        });
+        let role = |id: &i64| {
+            let mut roles = found.iter().flat_map(|found| &found.positions);
+            roles.find(|role| role.id == *id).cloned()
+        };
+        answer.position_ids = only_found(&answer.position_ids, |id| role(id).is_some());
+        let mut events = events_by_ids(self.db, &answer.event_ids)
+            .await
+            .map_err(|error| anyhow!("its events could not be read: {error:?}"))?;
+        let shown = Shown {
+            reply: Some(answer.reply.clone()),
+            events: answer
+                .event_ids
+                .iter()
+                .filter_map(|id| events.remove(id))
+                .collect(),
+            positions: answer.position_ids.iter().filter_map(role).collect(),
+        };
+        Ok(Answered {
+            answer,
+            shown,
+            cost,
+        })
+    }
+}
+
+/// The first few different `ids` that a search of this answer `found`.
+fn only_found(ids: &[i64], found: impl Fn(&i64) -> bool) -> Vec<i64> {
+    let mut kept = Vec::new();
+    for id in ids {
+        if kept.len() < MAXIMUM_LISTINGS && !kept.contains(id) && found(id) {
+            kept.push(*id);
+        }
+    }
+    kept
 }
 
 /// Why the call failed, without the API's own words, which can quote the request.
@@ -231,16 +444,27 @@ fn unfinished(error: OutputError) -> anyhow::Error {
     }
 }
 
+/// Whether `reply` holds a link. A dotted word is none when `known`, the
+/// conversation and the names its searches found in lower case, has it too.
+fn has_link(reply: &str, known: &str) -> bool {
+    let reply = CONTACT.replace_all(reply, " ");
+    LINK.is_match(&reply)
+        || DOTTED
+            .find_iter(&reply)
+            .any(|word| !known.contains(&word.as_str().to_lowercase()))
+}
+
 /// `answer`, when its reply is short plain text without a link.
-fn checked(mut answer: Answer) -> Result<Answer> {
+fn checked(mut answer: Answer, known: &str) -> Result<Answer> {
     let ai = &SITE_MESSAGES.ai;
-    answer.reply = answer.reply.trim().to_owned();
+    // Titles bring long dashes along, which the site never writes.
+    answer.reply = answer.reply.trim().replace(['\u{2013}', '\u{2014}'], "-");
     if answer.reply.is_empty() || answer.reply.chars().count() > ai.maximum_reply_length {
         bail!("the AI's reply was empty or too long");
     }
-    ensure!(!LINK.is_match(&answer.reply), "the AI's reply had a link");
+    ensure!(!has_link(&answer.reply, known), "the AI's reply had a link");
     ensure!(
-        !answer.reply.contains(['<', '>']),
+        !answer.reply.contains(['<', '>']) && !answer.reply.contains(address::THEIRS),
         "the AI's reply had markup"
     );
     let EventDetails {
@@ -252,7 +476,7 @@ fn checked(mut answer: Answer) -> Result<Answer> {
     ensure!(
         [name, date, time, place]
             .iter()
-            .all(|detail| detail.chars().count() <= ai.maximum_input_length),
+            .all(|detail| detail.chars().count() <= SITE_MESSAGES.maximum_body_length),
         "the AI's event details were too long"
     );
     Ok(answer)
@@ -270,13 +494,49 @@ pub mod tests {
     use super::*;
 
     const KEY: &str = "test-key";
-    /// The form the prompt was tested with.
+    /// The form the prompt was tested with, and the ids of roles in their own field.
     const SCHEMA: &str = r#"{
         "title": "Answer",
         "type": "object",
         "properties": {
+            "searches": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "in": {"type": "string", "enum": ["events", "clubs", "roles"]},
+                        "words": {"type": "string"},
+                        "from": {"type": "string"},
+                        "to": {"type": "string"},
+                        "past": {"type": "boolean"},
+                        "free_food": {"type": "boolean"},
+                        "free_only": {"type": "boolean"},
+                        "kind": {
+                            "type": "string",
+                            "enum": ["any", "sports", "competition", "career"]
+                        },
+                        "role_type": {
+                            "type": "string",
+                            "enum": [
+                                "any", "executive", "committee", "volunteer", "staff",
+                                "internship", "general"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "in", "words", "from", "to", "past", "free_food", "free_only", "kind",
+                        "role_type"
+                    ],
+                    "additionalProperties": false
+                }
+            },
             "reply": {"type": "string"},
-            "kind": {"type": "string", "enum": ["event", "problem", "idea", "other", "abuse"]},
+            "kind": {
+                "type": "string",
+                "enum": ["question", "event", "problem", "idea", "other", "abuse"]
+            },
+            "event_ids": {"type": "array", "items": {"type": "integer"}},
+            "position_ids": {"type": "array", "items": {"type": "integer"}},
             "event": {
                 "type": "object",
                 "properties": {
@@ -290,12 +550,14 @@ pub mod tests {
             },
             "spam": {"type": "boolean"}
         },
-        "required": ["reply", "kind", "event", "spam"],
+        "required": [
+            "searches", "reply", "kind", "event_ids", "position_ids", "event", "spam"
+        ],
         "additionalProperties": false
     }"#;
 
-    /// A stand-in for the Claude API: it answers every request the same way and
-    /// keeps what it was sent.
+    /// A stand-in for the Claude API: it gives its answers in turn, the last one
+    /// from then on, and keeps what it was sent.
     pub struct MockClaude {
         pub client: Client,
         pub requests: Arc<Mutex<Vec<(HeaderMap, Value)>>>,
@@ -303,21 +565,43 @@ pub mod tests {
 
     impl MockClaude {
         pub async fn start(status: u16, answer: Value) -> Self {
-            Self::slow(status, answer, Duration::ZERO, Duration::from_secs(10)).await
+            Self::slow(
+                status,
+                vec![answer],
+                Duration::ZERO,
+                Duration::from_secs(10),
+            )
+            .await
         }
 
-        pub async fn slow(status: u16, answer: Value, delay: Duration, timeout: Duration) -> Self {
+        pub async fn says(answers: &[Value]) -> Self {
+            let answers = answers
+                .iter()
+                .map(|answer| says(&answer.to_string(), "end_turn"))
+                .collect();
+            Self::slow(200, answers, Duration::ZERO, Duration::from_secs(10)).await
+        }
+
+        pub async fn slow(
+            status: u16,
+            answers: Vec<Value>,
+            delay: Duration,
+            timeout: Duration,
+        ) -> Self {
             crate::install_tls();
             let requests = Arc::new(Mutex::new(Vec::new()));
             let seen = requests.clone();
             let app = Router::new().fallback(move |headers: HeaderMap, body: Bytes| async move {
-                let body = serde_json::from_slice(&body).unwrap();
-                seen.lock().unwrap().push((headers, body));
+                let answer = {
+                    let mut seen = seen.lock().unwrap();
+                    seen.push((headers, serde_json::from_slice(&body).unwrap()));
+                    answers[(seen.len() - 1).min(answers.len() - 1)].to_string()
+                };
                 tokio::time::sleep(delay).await;
                 (
                     StatusCode::from_u16(status).unwrap(),
                     [(header::CONTENT_TYPE, "application/json")],
-                    answer.to_string(),
+                    answer,
                 )
             });
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -327,29 +611,83 @@ pub mod tests {
             Self { client, requests }
         }
 
-        async fn ask(&self, body: &str) -> Result<Answer> {
-            ask(&self.client, "Be brief.".into(), &[], body).await
+        /// The newest turn of each request so far.
+        pub fn newest_turns(&self) -> Vec<String> {
+            let requests = self.requests.lock().unwrap();
+            requests
+                .iter()
+                .map(|(_, request)| {
+                    let turns = request["messages"].as_array().unwrap();
+                    let newest = turns.last().unwrap();
+                    newest["content"].as_str().unwrap().to_owned()
+                })
+                .collect()
+        }
+
+        /// The answer to `body` after `earlier`, on a page without a school,
+        /// where nothing is read from the database.
+        async fn answer(&self, earlier: Vec<Turn>, body: &str) -> Result<Answered> {
+            self.answer_within(earlier, body, Duration::from_secs(10))
+                .await
+        }
+
+        async fn answer_within(
+            &self,
+            earlier: Vec<Turn>,
+            body: &str,
+            limit: Duration,
+        ) -> Result<Answered> {
+            let conversation = Conversation {
+                claude: &self.client,
+                db: &PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap(),
+                school: None,
+                system: "Be brief.".into(),
+                earlier,
+                body,
+                now: "2026-12-30T22:40:00Z".parse().unwrap(),
+            };
+            conversation.answer(limit).await
         }
     }
 
-    /// A finished message from the API, after the thinking Haiku does first.
+    /// A finished message from the API, after the thinking the model does first.
     pub fn says(text: &str, stop_reason: &str) -> Value {
         json!({
-            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-haiku-5-5",
+            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6",
             "content": [
                 {"type": "thinking", "thinking": "", "signature": "c2ln"},
                 {"type": "text", "text": text},
             ],
             "stop_reason": stop_reason, "stop_sequence": null,
-            "usage": {"input_tokens": 700, "output_tokens": 60},
+            "usage": {
+                "input_tokens": 700, "output_tokens": 60,
+                "cache_read_input_tokens": 4000, "cache_creation_input_tokens": 0,
+            },
         })
     }
 
     pub fn answer_json(reply: &str) -> Value {
         json!({
-            "reply": reply, "kind": "event", "spam": false,
+            "searches": [], "reply": reply, "kind": "event", "event_ids": [], "position_ids": [],
             "event": {"name": "Chess night", "date": "Friday", "time": "", "place": ""},
+            "spam": false,
         })
+    }
+
+    /// An answer that asks for `searches`, each what it narrows over one for everything.
+    pub fn searches_json(searches: &[Value]) -> Value {
+        let mut answer = answer_json("");
+        for narrowed in searches {
+            let mut search = json!({
+                "in": "events", "words": "", "from": "", "to": "", "past": false,
+                "free_food": false, "free_only": false, "kind": "any", "role_type": "any",
+            });
+            for (name, value) in narrowed.as_object().unwrap() {
+                search[name] = value.clone();
+            }
+            answer["searches"].as_array_mut().unwrap().push(search);
+        }
+        answer
     }
 
     fn api_error(kind: &str, message: &str) -> Value {
@@ -359,32 +697,43 @@ pub mod tests {
     /// Why nobody sees the answer `response` holds.
     async fn left_to_a_person(status: u16, response: Value) -> String {
         let claude = MockClaude::start(status, response).await;
-        let reason = claude.ask("My secret").await.unwrap_err();
+        let reason = claude.answer(Vec::new(), "My secret").await.unwrap_err();
         assert_eq!(claude.requests.lock().unwrap().len(), 1, "never retried");
         format!("{reason:?}")
     }
 
-    #[tokio::test]
-    async fn a_good_answer_is_returned() {
-        let reply = "Thanks! What time does Chess night start, and where?";
-        let mut said = answer_json(&format!(" {reply}\n"));
-        said["kind"] = json!("Event");
-        let text = said.to_string();
-        let claude = MockClaude::start(200, says(&text, "end_turn")).await;
-        let answer = claude
-            .ask("You missed Chess night on Friday")
-            .await
-            .unwrap();
-        assert_eq!(serde_json::to_value(answer).unwrap(), answer_json(reply));
+    async fn left_for_its_reply(reply: &str) -> String {
+        left_to_a_person(200, says(&answer_json(reply).to_string(), "end_turn")).await
     }
 
     #[tokio::test]
-    async fn the_request_is_the_fixed_prompt_the_conversation_and_the_schema() {
-        let text = answer_json("Thanks!").to_string();
-        let claude = MockClaude::start(200, says(&text, "end_turn")).await;
-        let earlier = [
+    async fn a_good_answer_is_returned_with_what_it_took() {
+        let mut said =
+            answer_json(" Thanks! Chess night runs 6\u{2013}8 PM \u{2014} where is it?\n");
+        said["kind"] = json!("Event");
+        let claude = MockClaude::says(&[said]).await;
+        let answered = claude
+            .answer(Vec::new(), "You missed Chess night on Friday")
+            .await
+            .unwrap();
+        let reply = "Thanks! Chess night runs 6-8 PM - where is it?";
+        assert_eq!(
+            serde_json::to_value(&answered.answer).unwrap(),
+            answer_json(reply)
+        );
+        assert_eq!(answered.shown.reply.as_deref(), Some(reply));
+        assert_eq!(
+            answered.cost.to_string(),
+            "0.0 s, 1 requests, 0 searches, tokens 700 in, 4000 from cache, 0 to cache, 60 out"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_request_is_the_prompt_the_conversation_without_addresses_and_the_schema() {
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let earlier = vec![
             Turn {
-                body: "First".into(),
+                body: "I am maya@example.com".into(),
                 reply: Some("What time?".into()),
             },
             Turn {
@@ -392,8 +741,8 @@ pub mod tests {
                 reply: None,
             },
         ];
-        let long = "é".repeat(501);
-        ask(&claude.client, "Be brief.".into(), &earlier, &long)
+        claude
+            .answer(earlier, "Write to maya@example.com, not maya@example")
             .await
             .unwrap();
 
@@ -403,14 +752,20 @@ pub mod tests {
         assert_eq!(
             *request,
             json!({
-                "model": "claude-haiku-5-5",
-                "max_tokens": 1000,
-                "system": "Be brief.",
+                "model": "claude-sonnet-5-6",
+                "max_tokens": 2000,
+                "system": [{
+                    "type": "text",
+                    "text": "Be brief.",
+                    "cache_control": {"type": "ephemeral"},
+                }],
                 "messages": [
-                    {"role": "user", "content": "First"},
+                    {"role": "user", "content": "I am [their email address]"},
                     {"role": "assistant", "content": "What time?"},
                     {"role": "user", "content": "Second"},
-                    {"role": "user", "content": "é".repeat(500)},
+                    {"role": "user", "content": "It is Wednesday, December 30, 2026, 5:40 PM.\n\n\
+                        The visitor's message:\n\
+                        Write to [their email address], not maya@example"},
                 ],
                 "output_config": {
                     "effort": "low",
@@ -421,6 +776,60 @@ pub mod tests {
                 },
             })
         );
+        // What to look up comes before the reply, as it was tested.
+        let properties = &request["output_config"]["format"]["schema"]["properties"];
+        let order: Vec<&String> = properties.as_object().unwrap().keys().collect();
+        assert_eq!(order[..2], ["searches", "reply"]);
+    }
+
+    #[tokio::test]
+    async fn searches_are_answered_and_asked_about_again() {
+        let claude = MockClaude::says(&[
+            searches_json(&[json!({"words": "chess", "past": true})]),
+            answer_json("Pick your school first."),
+        ])
+        .await;
+        let answered = claude.answer(Vec::new(), "chess?").await.unwrap();
+        assert_eq!(
+            answered.shown.reply.as_deref(),
+            Some("Pick your school first.")
+        );
+        assert_eq!(answered.answer.searches.len(), 1, "kept beside the message");
+        let turns = claude.newest_turns();
+        assert_eq!(turns.len(), 2);
+        assert_eq!(
+            turns[1],
+            format!(
+                "{}\n\n# Your searches and what they returned\n\n\
+                 Search 1: {{\"words\": \"chess\", \"past\": true}} in events\n\
+                 No school is picked on this page, so nothing was searched.",
+                turns[0]
+            )
+        );
+    }
+
+    #[tokio::test]
+    async fn an_answer_gets_two_rounds_and_five_searches() {
+        let search = json!({"words": "chess"});
+        // It keeps asking: the third request is the last, and it has no reply.
+        let claude = MockClaude::says(&[searches_json(std::slice::from_ref(&search))]).await;
+        let reason = claude.answer(Vec::new(), "chess?").await.unwrap_err();
+        assert_eq!(reason.to_string(), "the AI's reply was empty or too long");
+        let turns = claude.newest_turns();
+        assert_eq!(turns.len(), 3);
+        let last = "Answer now: no more searches.";
+        assert!(!turns[1].contains(last) && turns[2].ends_with(last));
+
+        let claude = MockClaude::says(&[
+            searches_json(&vec![search; 7]),
+            answer_json("Nothing is on."),
+        ])
+        .await;
+        let answered = claude.answer(Vec::new(), "chess?").await.unwrap();
+        assert_eq!(answered.answer.searches.len(), 5);
+        let turns = claude.newest_turns();
+        assert!(turns[1].contains("Search 5:") && !turns[1].contains("Search 6:"));
+        assert!(turns[1].ends_with(last), "all five searches are used up");
     }
 
     #[tokio::test]
@@ -440,8 +849,10 @@ pub mod tests {
                 "the AI's answer was not in the agreed form"
             );
         }
-        let cut = says(r#"{"reply": "Th"#, "max_tokens");
-        assert_eq!(left_to_a_person(200, cut).await, "the AI stopped early");
+        for stop_reason in ["max_tokens", "schema_enforcement_failed"] {
+            let cut = says(r#"{"reply": "Th"#, stop_reason);
+            assert_eq!(left_to_a_person(200, cut).await, "the AI stopped early");
+        }
         let refusal = says("", "refusal");
         assert_eq!(left_to_a_person(200, refusal).await, "the AI refused");
     }
@@ -455,28 +866,28 @@ pub mod tests {
             "See пример.рф for more",
             "See [this](/page)",
             "Write to mailto:someone",
+            "Write to someone@evil.com",
         ] {
-            let text = answer_json(link).to_string();
             assert_eq!(
-                left_to_a_person(200, says(&text, "end_turn")).await,
+                left_for_its_reply(link).await,
                 "the AI's reply had a link",
                 "{link}"
             );
         }
-        let markup = answer_json("<b>Thanks</b>").to_string();
-        assert_eq!(
-            left_to_a_person(200, says(&markup, "end_turn")).await,
-            "the AI's reply had markup"
-        );
-        for reply in [" ".to_owned(), "a".repeat(401)] {
-            let text = answer_json(&reply).to_string();
+        for markup in ["<b>Thanks</b>", "Thanks, [their email address]!"] {
             assert_eq!(
-                left_to_a_person(200, says(&text, "end_turn")).await,
+                left_for_its_reply(markup).await,
+                "the AI's reply had markup"
+            );
+        }
+        for reply in [" ".to_owned(), "a".repeat(401)] {
+            assert_eq!(
+                left_for_its_reply(&reply).await,
                 "the AI's reply was empty or too long"
             );
         }
         let mut event = answer_json("Thanks!");
-        event["event"]["name"] = json!("a".repeat(501));
+        event["event"]["name"] = json!("a".repeat(1001));
         assert_eq!(
             left_to_a_person(200, says(&event.to_string(), "end_turn")).await,
             "the AI's event details were too long"
@@ -484,14 +895,25 @@ pub mod tests {
     }
 
     #[test]
-    fn times_and_abbreviations_are_not_links() {
+    fn times_contacts_and_names_with_dots_are_not_links() {
         for reply in [
             "Is that 7 p.m. or 7.30 p.m. in room 2.01?",
             "Merci ! C'est à 19 h 30, non ?",
             "Thanks... we passed it on. What day is it?",
+            "Write to team@wat2do.io or follow @wat2do.uwaterloo.",
+            "Ask @uw.chess.club, or read WAT.ai's post.",
         ] {
-            assert!(!LINK.is_match(reply), "{reply}");
+            assert!(!has_link(reply, "is wat.ai hiring?"), "{reply}");
         }
+        assert!(has_link("Read WAT.ai's post", "is anybody hiring?"));
+    }
+
+    #[test]
+    fn only_a_few_different_found_listings_are_shown() {
+        assert_eq!(
+            only_found(&[4, 9, 4, 1, 2, 3, 5, 6], |id| *id != 9),
+            [4, 1, 2, 3, 5]
+        );
     }
 
     #[tokio::test]
@@ -517,18 +939,25 @@ pub mod tests {
     }
 
     #[tokio::test]
-    async fn a_slow_api_is_left_to_a_person() {
-        let text = answer_json("Thanks!").to_string();
-        let claude = MockClaude::slow(
-            200,
-            says(&text, "end_turn"),
-            Duration::from_secs(5),
-            Duration::from_millis(100),
-        )
-        .await;
-        let reason = claude.ask("My secret").await.unwrap_err();
+    async fn a_slow_request_and_a_slow_answer_are_left_to_a_person() {
+        let answers = || {
+            let search = searches_json(&[json!({"words": "chess"})]);
+            vec![says(&search.to_string(), "end_turn")]
+        };
+        let delay = Duration::from_millis(300);
+        let claude = MockClaude::slow(200, answers(), delay * 10, delay).await;
+        let reason = claude.answer(Vec::new(), "My secret").await.unwrap_err();
         assert_eq!(format!("{reason:?}"), "the Claude API took too long");
         assert_eq!(claude.requests.lock().unwrap().len(), 1, "never retried");
+
+        // Each request is in time, but together they are not.
+        let claude = MockClaude::slow(200, answers(), delay, delay * 10).await;
+        let limit = delay * 2;
+        let reason = claude.answer_within(Vec::new(), "My secret", limit).await;
+        assert_eq!(
+            format!("{:?}", reason.unwrap_err()),
+            "the answer took too long"
+        );
     }
 
     #[test]
@@ -536,14 +965,6 @@ pub mod tests {
         crate::install_tls();
         assert!(client("").is_none());
         assert!(client(KEY).is_some());
-    }
-
-    #[test]
-    fn the_prompt_names_the_school_and_its_day() {
-        let now = "2026-12-29T03:00:00Z".parse().unwrap();
-        let prompt = system_prompt(None, now).unwrap();
-        assert!(prompt.contains(NO_SCHOOL), "{prompt}");
-        assert!(prompt.contains("Monday, December 28, 2026"), "{prompt}");
     }
 }
 
@@ -554,13 +975,13 @@ mod database_tests {
     use crate::api::test_database::database;
 
     #[tokio::test]
-    async fn a_day_has_only_so_many_requests_even_after_a_restart() {
+    async fn a_day_has_only_so_many_answers_even_after_a_restart() {
         let Some(db) = database() else { return };
         // A day of this run's own, long before any message.
         let day = NaiveDate::from_num_days_from_ce_opt(fastrand::i32(1..700_000)).unwrap();
-        assert!(claim_request(&db, day).await.unwrap());
-        let limit = SITE_MESSAGES.ai.maximum_requests_per_day;
-        sqlx::query("UPDATE public.site_message_ai_days SET requests = $2 WHERE day = $1")
+        assert!(claim_answer(&db, day).await.unwrap());
+        let limit = SITE_MESSAGES.ai.maximum_answers_per_day;
+        sqlx::query("UPDATE public.site_message_ai_days SET answers = $2 WHERE day = $1")
             .bind(day)
             .bind(limit - 3)
             .execute(&db)
@@ -569,16 +990,16 @@ mod database_tests {
         // Another pool holds nothing the first one knew, as after a restart.
         let restarted = database().unwrap();
         let claims =
-            futures_util::future::join_all((0..8).map(|_| claim_request(&restarted, day))).await;
+            futures_util::future::join_all((0..8).map(|_| claim_answer(&restarted, day))).await;
         let granted = claims.into_iter().filter(|claim| *claim.as_ref().unwrap());
         assert_eq!(granted.count(), 3);
-        let requests: i32 =
-            sqlx::query_scalar("SELECT requests FROM public.site_message_ai_days WHERE day = $1")
+        let answers: i32 =
+            sqlx::query_scalar("SELECT answers FROM public.site_message_ai_days WHERE day = $1")
                 .bind(day)
                 .fetch_one(&db)
                 .await
                 .unwrap();
-        assert_eq!(requests, limit);
-        assert!(claim_request(&db, day.succ_opt().unwrap()).await.unwrap());
+        assert_eq!(answers, limit);
+        assert!(claim_answer(&db, day.succ_opt().unwrap()).await.unwrap());
     }
 }

@@ -3,8 +3,13 @@
 //! browse card, the full detail, or the public detail, field for field in the
 //! pydantic models' order.
 
+use std::borrow::Cow;
+
 use chrono::{DateTime, Utc};
 use serde::Serialize;
+use utoipa::openapi::RefOr;
+use utoipa::openapi::schema::{Object, Schema};
+use utoipa::{PartialSchema, ToSchema};
 use uuid::Uuid;
 
 use crate::api::errors::ApiError;
@@ -381,6 +386,20 @@ pub struct EventResponse<'a> {
     pub last_source_changed_at: Option<DateTime<Utc>>,
     #[serde(skip_serializing_if = "Hidden::is_hidden")]
     pub created_by: Hidden<Option<String>>,
+}
+
+/// Named in OpenAPI as the contract names it (`routes/events_openapi.json`),
+/// whose own schema replaces this empty one (`contract::apply`).
+impl PartialSchema for EventResponse<'_> {
+    fn schema() -> RefOr<Schema> {
+        Object::new().into()
+    }
+}
+
+impl ToSchema for EventResponse<'_> {
+    fn name() -> Cow<'static, str> {
+        "EventPublicResponse".into()
+    }
 }
 
 /// A field that one response model has and its public twin omits.
