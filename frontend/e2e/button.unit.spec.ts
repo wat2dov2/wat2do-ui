@@ -232,10 +232,18 @@ test("popover filters retain native click while ordinary disclosures toggle on p
 test("selection can retain pressed styling without adding a check glyph", () => {
   const button = handlers({ selected: true, selectionIndicator: "none", children: "Free" });
   expect(button["aria-pressed"]).toBe(true);
-  expect(button.children).toBe("Free");
+  expect((button.children as ReactElement<{ children: string }>).props.children).toBe("Free");
   expect(button).not.toHaveProperty("selectionIndicator");
 });
 
+test("a button that turns on and off holds the room of its bold words, any other keeps them as they are", () => {
+  for (const on of [true, false]) {
+    const { type, props } = handlers({ "aria-pressed": on, children: "Free food" }).children as ReactElement<{ children: string }>;
+    expect((type as { name: string }).name).toBe("SteadyLabel");
+    expect(props.children).toBe("Free food");
+  }
+  expect(handlers({ children: "Sign in" }).children).toBe("Sign in");
+});
 
 test("interactive table rows activate once and keyboard clicks open details", () => {
   const { TableRow } = loadUI("table") as typeof import("../src/shared/ui/table");
