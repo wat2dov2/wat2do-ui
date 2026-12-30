@@ -9,7 +9,7 @@ interface SearchableListProps {
   searchLabel: string;
   /** What the list holds, for screen readers. */
   label: string;
-  /** Inside the filters sheet the list gets a frame of its own; in a popover the popover is the frame. */
+  /** Inside the filters sheet the list gets a frame of its own and one height, so typing never moves the sheet; in a popover the popover is the frame. */
   framed?: boolean;
   /** Its options, any number of which can be picked. */
   children: ReactNode;
@@ -34,7 +34,7 @@ export function SearchableList({ search, onSearchChange, searchLabel, label, fra
           className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm"
         />
       </Stack>
-      <Stack gap={1} id={listId} role="listbox" aria-multiselectable="true" aria-label={label} className="max-h-64 overflow-y-auto overscroll-contain p-1">
+      <Stack gap={1} id={listId} role="listbox" aria-multiselectable="true" aria-label={label} className={cn("overflow-y-auto overscroll-contain p-1", framed ? "h-64" : "max-h-64")}>
         {children}
       </Stack>
     </Stack>
