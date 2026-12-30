@@ -1,14 +1,18 @@
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRequestSchool } from "@/app/client-providers";
 import { POSITION_TYPES } from "@/features/positions/api/positions.api";
 import type { usePositionsPage } from "@/features/positions/hooks/usePositionsPage";
+import { MoreFiltersButton } from "@/features/search/components/MoreFiltersButton";
 import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
+import { FormSection } from "@/shared/layout/form-section";
 import { Button } from "@/shared/ui/button";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
+import { SwitchField } from "@/shared/ui/switch-field";
 
 /** The directory controls the header shows; the route's loading state passes their kept values. */
 export type PositionsHeaderState = Pick<
@@ -36,6 +40,8 @@ interface PositionsPageHeaderProps {
 export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, latest, disabled }: PositionsPageHeaderProps) {
   const { t } = useTranslation();
   const intro = useSchoolListIntro("positions", useRequestSchool(), updatedAtMs);
+  const pastId = useId();
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
   return (
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
@@ -59,15 +65,6 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
           onValueChange={state.setAddedSince}
           onClear={state.clearNew}
         />
-        <Button
-          activation="click"
-          size="sm"
-          variant={state.past ? "primary" : "outline"}
-          aria-pressed={state.past}
-          onClick={() => state.setPast(!state.past)}
-        >
-          {t("positions.pastPositions")}
-        </Button>
         {POSITION_TYPES.map((positionType) => (
           <Button
             activation="click"
@@ -80,6 +77,21 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
             {t(`positions.types.${positionType}`)}
           </Button>
         ))}
+        <MoreFiltersButton
+          open={showMoreFilters}
+          onOpenChange={setShowMoreFilters}
+          filterCount={state.past ? 1 : 0}
+          onClearFilters={() => state.setPast(false)}
+        >
+          <FormSection title={t("filters.filtersHeader")}>
+            <SwitchField
+              id={pastId}
+              label={t("positions.pastPositions")}
+              checked={state.past}
+              onCheckedChange={state.setPast}
+            />
+          </FormSection>
+        </MoreFiltersButton>
       </FilterBar>
     </PageHeader>
   );

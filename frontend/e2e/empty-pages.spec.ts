@@ -157,9 +157,17 @@ for (const theme of ["light", "dark"] as const) {
         await page.getByRole("button", { name: "Clear all filters" }).click();
         await expect(count(page)).toContainText(`${OPEN_POSITIONS.length} positions`);
 
-        const chip = page.getByRole("button", { name: "Past positions", exact: true });
-        await chip.click();
-        await expect(chip).toHaveAttribute("aria-pressed", "true");
+        // The way to them is a switch behind More filters, not a chip of its own.
+        const moreFilters = page.getByRole("button", { name: "More filters", exact: true });
+        const past = page.getByRole("dialog", { name: "More filters" }).getByRole("switch", { name: "Past positions", exact: true });
+        await expect(page.getByRole("button", { name: "Past positions", exact: true })).toHaveCount(0);
+        await moreFilters.click();
+        await expect(past).not.toBeChecked();
+        await past.click();
+        await expect(past).toBeChecked();
+        await picture(page, "positions-more-filters");
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
         await expect(count(page)).toContainText(`${PAST_POSITIONS.length} past positions`);
         // Every card says it is closed, and none says it is new or due.
         const list = page.locator("[data-slot=position-card-image]");
@@ -193,10 +201,13 @@ for (const theme of ["light", "dark"] as const) {
         await page.keyboard.press("Escape");
         await expect(page.getByRole("dialog")).toHaveCount(0);
 
-        // A reload comes back to them, and the chip leads back to the open ones.
+        // A reload comes back to them, and the switch leads back to the open ones.
         await page.reload();
         await expect(count(page)).toContainText(`${PAST_POSITIONS.length} past positions`);
-        await chip.click();
+        await moreFilters.click();
+        await expect(past).toBeChecked();
+        await past.click();
+        await page.keyboard.press("Escape");
         await expect(count(page)).toContainText(`${OPEN_POSITIONS.length} positions`);
         await expect(count(page)).not.toContainText("past");
       });
