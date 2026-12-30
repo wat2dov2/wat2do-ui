@@ -39,6 +39,14 @@ const controls = (page: Page) => bar(page).locator("[data-slot=filter-bar-contro
   return { shown: shown.map(label), moved: all.filter(control => !shown.includes(control)).map(label), lines: new Set(shown.map(control => (control as HTMLElement).offsetTop)).size };
 });
 
+/** The room between the last control the row shows and More filters. */
+const gapBeforeMore = (page: Page) => bar(page).evaluate(row => {
+  const line = row.querySelector("[data-slot=filter-bar-row]")!;
+  const shown = [...line.querySelectorAll<HTMLElement>("[data-slot=filter-bar-control]")].filter(control => control.offsetTop < line.clientHeight);
+  const button = [...row.querySelectorAll("button")].find(candidate => candidate.getAttribute("aria-label") === "More filters")!;
+  return Math.round(button.getBoundingClientRect().left - shown.at(-1)!.getBoundingClientRect().right);
+});
+
 for (const [name, width] of Object.entries(WIDTHS)) {
   for (const theme of ["dark", "light"] as const) {
     test(`the filter row shows what fits and lists the rest (${name}, ${theme})`, async ({ page, next }) => {
@@ -52,6 +60,9 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       expect(shown.length).toBeGreaterThan(3);
       const box = (await more(page).boundingBox())!;
       expect(box.x + box.width).toBeLessThanOrEqual(width);
+      // It follows the last filter; a phone's row slides under it instead.
+      if (name === "phone") expect(box.x + box.width).toBeGreaterThan(width - 24);
+      else expect(await gapBeforeMore(page)).toBeLessThanOrEqual(9);
       // The chips and More filters stand on one line.
       const chip = (await bar(page).getByRole("button", { name: "Free food", exact: true }).boundingBox())!;
       expect(Math.round(chip.y + chip.height / 2)).toBe(Math.round(box.y + box.height / 2));
@@ -81,8 +92,20 @@ test("the row follows the window as it changes width", async ({ page, next }) =>
   const wide = (await controls(page)).shown.length;
   await page.setViewportSize({ width: 1000, height: 900 });
   await expect.poll(async () => (await controls(page)).shown.length).toBeLessThan(wide);
+  expect(await gapBeforeMore(page)).toBeLessThanOrEqual(9);
   await page.setViewportSize({ width: 1600, height: 900 });
   await expect.poll(async () => (await controls(page)).shown.length).toBe(wide);
+});
+
+test("More filters stands beside the last filter before the page wakes up", async ({ page, next }) => {
+  await installMocks(page, next, openGates(), () => false);
+  await page.route("**/_next/static/**/*.js*", route => route.abort());
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${BASE}/events`);
+  await page.evaluate(() => document.fonts.ready);
+  await expect(bar(page)).toHaveAttribute("aria-busy", "true");
+  await expect.poll(() => gapBeforeMore(page)).toBeLessThanOrEqual(9);
+  await picture(page, "before-waking");
 });
 
 test("the club filter finds clubs by typing and keeps every checked one", async ({ page, next }) => {

@@ -41,7 +41,7 @@ const eventQuickFilters = [
   // Only while a morning email's link lists the events it named; pressing it lists every event again.
   { id: "emailed", labelKey: "settings.notifications.morningEmail" },
   // Tony's order (12-08): right after the view come the day and the places, then the chips and the
-  // categories; what the row has no room for is under More filters, at its far right end (FilterBar).
+  // categories; what the row has no room for is under More filters, right after them (FilterBar).
   { id: "date", labelKey: "events.dateFilter.any" },
   { id: "location", labelKey: "filters.allLocations" },
   // Only for readers trying campus events out (Tony, 2026-12-12: right after the places).
