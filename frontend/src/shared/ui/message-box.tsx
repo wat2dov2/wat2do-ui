@@ -62,6 +62,8 @@ function MessageBox({ value, onChange, onSend, canSend, label, sendLabel, maxLen
         disabled={!canSend}
         aria-label={sendLabel}
         // A press would take the focus from the words; kept there, the next message can be typed at once.
+        // Canceling the press leaves only the click to send with.
+        activation="click"
         onMouseDown={(event) => event.preventDefault()}
         onClick={onSend}
       >
