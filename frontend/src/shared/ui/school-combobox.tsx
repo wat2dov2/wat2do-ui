@@ -5,6 +5,7 @@ import {
   type SearchComboboxVariant,
 } from "@/shared/ui/search-combobox";
 import { Highlighter } from "@/shared/ui/highlighter";
+import { CountryFlag } from "@/shared/ui/country-flag";
 import { SchoolIcon } from "@/shared/ui/school-icon";
 import { schoolCountry, sortSchoolsByCountry } from "@/shared/campus/campusLocations";
 import { DEFAULT_SCHOOL, resolveSchool } from "@/shared/constants/schools";
@@ -87,6 +88,7 @@ export function SchoolCombobox({
       getLabel={(school) => school.name}
       getSearchTerms={schoolSearchTerms}
       getGroupLabel={byCountry ? getCountryName : undefined}
+      renderGroupIcon={(school) => <CountryFlag country={schoolCountry(school.slug)} />}
       displayValue={displayValue}
       isPlaceholder={!value && Boolean(placeholder)}
       renderTriggerLabel={renderTriggerLabel}

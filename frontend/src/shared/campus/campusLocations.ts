@@ -28,7 +28,9 @@ export interface CampusRegion {
 }
 
 /** Canada first, where Wat2Do started. */
-const COUNTRY_ORDER: readonly CampusAddress["addressCountry"][] = ["CA", "US"];
+export type Country = CampusAddress["addressCountry"];
+
+const COUNTRY_ORDER: readonly Country[] = ["CA", "US"];
 
 const byName = (left: { name: string }, right: { name: string }) => left.name.localeCompare(right.name, "en");
 
@@ -55,6 +57,8 @@ export function groupSchoolsByRegion(schools: readonly SchoolSummary[]): CampusR
 
 /** The country `school`'s main campus is in, or undefined for a school without a campus address. */
 export const schoolCountry = (school: string) => campusAddress(school)?.addressCountry;
+
+export const countryFlagSrc = (country: Country) => `/icons/flags/${country.toLowerCase()}.svg`;
 
 /**
  * The schools with the country of `nearSchool` first, then Canada's before the

@@ -36,6 +36,8 @@ export interface SearchComboboxProps<T> {
   getSearchTerms?: (item: T) => readonly string[];
   /** Heading over a run of results that share it. Items come in the order of their groups. */
   getGroupLabel?: (item: T) => string | undefined;
+  /** Shown before a group's heading, such as a flag, from any item of the group. */
+  renderGroupIcon?: (item: T) => ReactNode;
   /** Text shown on the trigger button (selected label or placeholder). */
   displayValue: string;
   /** Optional catch-all choice pinned before filtered results when it matches the query. */
@@ -85,6 +87,7 @@ export function SearchCombobox<T>({
   getLabel,
   getSearchTerms,
   getGroupLabel,
+  renderGroupIcon,
   displayValue,
   allOption,
   isPlaceholder = false,
@@ -334,8 +337,9 @@ export function SearchCombobox<T>({
                 <div key={label} role="group" aria-labelledby={`${listId}-group-${groupIndex}`}>
                   <p
                     id={`${listId}-group-${groupIndex}`}
-                    className="sticky -top-1 z-10 bg-surface-elevated px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
+                    className="sticky -top-1 z-10 flex items-center gap-2 bg-surface-elevated px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
                   >
+                    {renderGroupIcon?.(results[0]!.item)}
                     {label}
                   </p>
                   {results.map(renderResult)}

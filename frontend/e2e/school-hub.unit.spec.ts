@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
-import { groupSchoolsByRegion, nearbySchools, sortSchoolsByCountry } from "../src/shared/campus/campusLocations";
+import { countryFlagSrc, groupSchoolsByRegion, nearbySchools, schoolCountry, sortSchoolsByCountry } from "../src/shared/campus/campusLocations";
 import { isBrandHostname } from "../src/shared/constants/schools";
+import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 import { renderSitemapIndex, renderUrlset } from "../src/shared/lib/sitemaps";
 
 const summary = (slug: string, name: string): SchoolSummary => ({
@@ -64,6 +67,14 @@ test("the school menu lists the country you are in first, each country's schools
   expect(order("guelph")).toEqual([...canadian, ...american, "testu"]);
   expect(order("columbia")).toEqual([...american, ...canadian, "testu"]);
   expect(order("testu")).toEqual([...canadian, ...american, "testu"]);
+});
+
+test("every school's country has its flag", () => {
+  const countries = new Set(SCHOOL_DIRECTORY.map((school) => schoolCountry(school.slug)!));
+  expect([...countries].sort()).toEqual(["CA", "US"]);
+  for (const country of countries) {
+    expect(existsSync(resolve(process.cwd(), `public${countryFlagSrc(country)}`)), country).toBe(true);
+  }
 });
 
 test("the footer's nearby campuses are the closest others, nearest first", () => {
