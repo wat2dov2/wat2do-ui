@@ -334,7 +334,7 @@ export function SearchCombobox<T>({
                 <div key={label} role="group" aria-labelledby={`${listId}-group-${groupIndex}`}>
                   <p
                     id={`${listId}-group-${groupIndex}`}
-                    className="sticky top-0 z-10 bg-surface-elevated px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
+                    className="sticky -top-1 z-10 bg-surface-elevated px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
                   >
                     {label}
                   </p>
