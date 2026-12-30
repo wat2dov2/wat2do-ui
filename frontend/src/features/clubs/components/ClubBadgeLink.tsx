@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { clubPagePath } from "@/shared/constants/routes";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { NonClubHostIcon } from "@/features/clubs/components/NonClubHostIcon";
-import type { NonClubKind } from "@/features/clubs/lib/nonClubHosts";
 import { Badge } from "@/shared/ui/badge";
 import { Link } from "@/shared/ui/link";
 import { TruncatedText } from "@/shared/ui/truncated-text";
@@ -48,11 +47,11 @@ interface ClubBadgeLinkProps {
   /** The club has claimed its page and runs this event itself: a check follows its name. */
   verified?: boolean;
   /**
-   * Why no club runs the event (`useEventHosts`), null when one does: the host's
+   * No club runs the event, the campus does (`useEventHosts`): the host's
    * picture then says so when hovered, or an icon where it has none, and the real
    * name follows as a club's would (Tony, 2026-12-25).
    */
-  nonClub?: NonClubKind | null;
+  nonClub?: boolean;
   disabled?: boolean;
   /** Eager on the first screen, so the logos arrive with the page instead of after it. */
   logoLoading?: "eager" | "lazy";
@@ -68,7 +67,7 @@ export function ClubBadgeLink({
   cohosts = [],
   clubLogoUrl,
   verified = false,
-  nonClub = null,
+  nonClub = false,
   disabled = false,
   logoLoading,
   onNavigate,
@@ -87,7 +86,7 @@ export function ClubBadgeLink({
     ...cohosts.map((club) => ({ name: club.club_name, src: club.logo_url ?? "" })),
   ];
   const content = <>
-    {nonClub ? <NonClubHostIcon kind={nonClub} avatars={avatars} loading={logoLoading} badgeFocused={focused} /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
+    {nonClub ? <NonClubHostIcon avatars={avatars} loading={logoLoading} badgeFocused={focused} /> : <AvatarStack size="sm" avatars={avatars} loading={logoLoading} />}
     <TruncatedText text={clubName || t("events.club")} className={CLUB_NAME_CLASS} />
     {verified ? <ClubVerifiedCheck clubName={clubName} /> : null}
     {cohosts.length > 0 ? <span data-slot="club-cohost-count" className="shrink-0 font-bold">+{cohosts.length}</span> : null}

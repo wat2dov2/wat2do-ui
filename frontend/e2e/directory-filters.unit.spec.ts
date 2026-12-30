@@ -172,25 +172,25 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
 test("a reader trying campus events out picks whose pages the directory lists, one choice with the events page's", () => {
   useClubFiltersStore.getState().resetFilters();
   useSearchStore.getState().resetFilters();
-  // 2 is the campus's, 3 the union, and the campus has an office with no page yet.
+  // 2 is the campus's, which also has an office with no page yet.
   const office = { ...clubs[0]!, id: 40, club_name: "Sustainability Office", status: "preview" as const, event_count: 1 };
-  const page = loadClubsPage({ campus: new Set([2, 40]), studentGov: new Set([3]), preview: [office] });
+  const page = loadClubsPage({ campus: new Set([2, 40]), preview: [office] });
   const options = { initialDirectory: null, initialSchool: "uwaterloo" };
   const ids = () => page.render(options).clubs.map(club => club.id);
   page.mount();
   let directory = page.render(options);
-  expect(directory).toMatchObject({ hostScope: "clubs", canReset: false, totalItems: 1 });
-  expect(ids()).toEqual([1]);
+  expect(directory).toMatchObject({ hostScope: "clubs", canReset: false, totalItems: 2 });
+  expect(ids()).toEqual([1, 3]);
 
   directory.setHostScope("institutional");
   directory = page.render(options);
-  expect(directory).toMatchObject({ hostScope: "institutional", canReset: true, totalItems: 3 });
-  expect(ids()).toEqual([2, 40, 3]);
+  expect(directory).toMatchObject({ hostScope: "institutional", canReset: true, totalItems: 2 });
+  expect(ids()).toEqual([2, 40]);
   expect(useSearchStore.getState().hostScope).toBe("institutional");
   // The search follows the choice.
-  directory.setSearchQuery("tech");
+  directory.setSearchQuery("sustainability");
   page.render(options).submitSearch();
-  expect(ids()).toEqual([3]);
+  expect(ids()).toEqual([40]);
   directory.clearSearch();
   // Picked on the events page, it holds here too.
   useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "all" });

@@ -12,9 +12,9 @@ import { CLUBS, EVENTS, Gate, VIEWPORTS, installMocks } from "./campus-fixture";
  */
 
 const BASE = "http://127.0.0.1:3000";
-/** Clubs 1 and 2 are offices and club 3 is the student union. */
-const NON_CLUB_HOSTS = { campus: [1, 2], student_gov: [3] };
-const NON_CLUB_IDS = [...NON_CLUB_HOSTS.campus, ...NON_CLUB_HOSTS.student_gov];
+/** Clubs 1, 2 and 3 are offices. */
+const NON_CLUB_HOSTS = { campus: [1, 2, 3] };
+const NON_CLUB_IDS = NON_CLUB_HOSTS.campus;
 const institutionalEvents = EVENTS.filter(event => NON_CLUB_IDS.includes(event.club_id)).length;
 
 /** The heading on screen: while the page streams, its HTML holds a hidden copy too. */

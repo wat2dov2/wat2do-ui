@@ -8,7 +8,7 @@ import type { Event } from "../src/shared/types";
 const TIMEZONE = () => "America/Toronto";
 // Monday, January 11, 2027, 9:00 AM in Toronto.
 const NOW = new Date("2027-01-11T14:00:00Z");
-const HOSTS: NonClubHosts = { campus: new Set([1]), studentGov: new Set([2]), preview: [] };
+const HOSTS: NonClubHosts = { campus: new Set([1]), preview: [] };
 const NO_DAYS: ReadonlySet<string> = new Set();
 const perDay = controlBox.eventDiscovery.campusEventsPerDay;
 
@@ -49,14 +49,6 @@ test("a week's section folds each of its days on its own, by the school's calend
   expect(week.folds.map(item => [item.first.id, item.count])).toEqual([[thursday[perDay].id, 2]]);
   const opened = fold([...thursday, lateThursday, ...friday], { open: new Set([week.folds[0].key]) })[0];
   expect(opened.events).toHaveLength(thursday.length + 1 + friday.length);
-});
-
-test("student union events are neither counted nor folded, alone or with the campus", () => {
-  const union = Array.from({ length: perDay + 2 }, (_, index) => event(index + 1, `2027-01-12T${13 + index}:00:00Z`, 2, index % 2 ? [1] : []));
-  const campus = Array.from({ length: perDay + 1 }, (_, index) => event(40 + index, `2027-01-12T${19 + index}:00:00Z`, 1));
-  const [tomorrow] = fold([...union, ...campus]);
-  expect(tomorrow.events.map(item => item.id)).toEqual([...union, ...campus.slice(0, perDay)].map(item => item.id));
-  expect(tomorrow.folds.map(item => item.count)).toEqual([1]);
 });
 
 test("club events, a club's event with the campus, and past events never fold", () => {

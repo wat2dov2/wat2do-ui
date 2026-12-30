@@ -54,7 +54,7 @@
     "noEventsScheduled": "暂无活动安排",
     "noEventsScheduledDesc": "当前没有任何活动安排，请稍后再来看看！",
     "noInstitutionalEvents": "暂无校方活动",
-    "noInstitutionalEventsDesc": "校方和学生会近期没有活动。请稍后再来看看！",
+    "noInstitutionalEventsDesc": "校方近期没有活动。请稍后再来看看！",
     "dateFilter": {
       "label": "活动日期",
       "any": "任意日期",

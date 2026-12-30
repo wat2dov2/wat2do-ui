@@ -135,7 +135,7 @@ test("ended and cancelled events are never suggested", () => {
 });
 
 test("the reader's host choice decides the suggestions as it decides the page", () => {
-  const nonClubs: NonClubHosts = { campus: new Set([2]), studentGov: new Set(), preview: [] };
+  const nonClubs: NonClubHosts = { campus: new Set([2]), preview: [] };
   const events = [event(1, "Swim meet", 1), event(2, "Swim lessons", 2)];
   expect(suggested("swim", events, { nonClubs })).toEqual([1]);
   expect(suggested("swim", events, { nonClubs, scope: "institutional" })).toEqual([2]);

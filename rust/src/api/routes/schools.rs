@@ -129,8 +129,6 @@ pub struct SchoolSummary {
 pub struct NonClubHosts {
     /// Those the campus runs: its offices, varsity athletics and the like.
     pub campus: Vec<i64>,
-    /// Its student unions, graduate and college ones included.
-    pub student_gov: Vec<i64>,
 }
 
 /// One school's public profile.
@@ -384,11 +382,9 @@ pub async fn search_schools(
              COALESCE((SELECT json_agg(json_build_array(d.domain, d.is_primary)) \
                        FROM public.school_email_domains d WHERE d.school_id = s.id), '[]') AS domains, \
              CASE WHEN s.campus_events_open THEN (SELECT json_build_object( \
-                 'campus', COALESCE(json_agg(c.id ORDER BY c.id) \
-                     FILTER (WHERE c.organizer_kind = 'campus'), '[]'), \
-                 'student_gov', COALESCE(json_agg(c.id ORDER BY c.id) \
-                     FILTER (WHERE c.organizer_kind = 'student_gov'), '[]')) \
-                 FROM public.clubs c WHERE c.school_id = s.id AND c.status = 'approved') \
+                 'campus', COALESCE(json_agg(c.id ORDER BY c.id), '[]')) \
+                 FROM public.clubs c WHERE c.school_id = s.id AND c.status = 'approved' \
+                     AND c.organizer_kind = 'campus') \
              END AS non_club_hosts \
              FROM public.schools s WHERE NOT s.hidden ORDER BY s.name",
         )
@@ -766,11 +762,11 @@ mod database_tests {
             .execute(&db)
             .await
             .unwrap();
-        // An office not yet approved is still told to no one.
+        // An office not yet approved is still told to no one, and a union is a club.
         let (_, open) = get(&state, &path).await;
         assert_eq!(
             open[0]["non_club_hosts"],
-            serde_json::json!({"campus": [hosts[0]], "student_gov": [hosts[1]]}),
+            serde_json::json!({"campus": [hosts[0]]}),
             "{open}"
         );
     }

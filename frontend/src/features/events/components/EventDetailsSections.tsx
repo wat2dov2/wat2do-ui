@@ -943,8 +943,7 @@ export function EventDetailsBody({
         <Stack gap={6} className="order-4" data-skeleton-key="event-about">
           <EventAboutSection event={event} isFetchingDetails={isFetchingDetails} />
 
-          {/* A campus event names its host, never where Wat2Do found it (Tony, 2026-12-23). */}
-          {nonClub === "campus" ? null : <EventSourceSection event={event} />}
+          <EventSourceSection event={event} />
 
           <EventMapSection event={event} school={school} />
         </Stack>

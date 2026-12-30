@@ -10,7 +10,7 @@ import { getEventImageStatus } from "../src/shared/utils/event";
 
 const NOW_MS = Date.parse("2027-01-11T14:00:00Z");
 /** 7 is an office of the campus's; every other id is a club. */
-const HOSTS: NonClubHosts = { campus: new Set([7]), studentGov: new Set(), preview: [] };
+const HOSTS: NonClubHosts = { campus: new Set([7]), preview: [] };
 /** As `GET /events/campus` gives an event of a campus calendar, loaded an hour ago. */
 const preview = {
   id: 12, preview: true, title: "Speed Friending", club: "Renison Student Experience", club_id: 7, club_logo_url: null, cohosts: [],

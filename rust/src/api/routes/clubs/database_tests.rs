@@ -820,7 +820,7 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
     .unwrap();
     preview_event(&db, school, office, "Free Store", 7).await;
 
-    // The listed account learns the campus's clubs and the unions, and is told it previews them.
+    // The listed account learns the campus's clubs, a union not among them, and is told it previews them.
     let (status, campus) = get(
         &state,
         "/clubs/campus?school=UWaterloo",
@@ -828,16 +828,14 @@ async fn only_listed_accounts_learn_which_hosts_are_not_clubs() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{campus}");
-    for (field, host) in [("club_ids", varsity), ("student_gov_ids", union)] {
-        let ids: Vec<i64> = serde_json::from_value(campus[field].clone()).unwrap();
-        for id in [varsity, union, student] {
-            assert_eq!(ids.contains(&i64::from(id)), id == host, "{field} {campus}");
-        }
-        assert_eq!(
-            ids.contains(&i64::from(office)),
-            host == varsity,
-            "{field} {campus}"
-        );
+    let ids: Vec<i64> = serde_json::from_value(campus["club_ids"].clone()).unwrap();
+    for (id, campus_runs) in [
+        (varsity, true),
+        (office, true),
+        (union, false),
+        (student, false),
+    ] {
+        assert_eq!(ids.contains(&i64::from(id)), campus_runs, "{campus}");
     }
     let previewed: Vec<&serde_json::Value> = campus["preview_clubs"]
         .as_array()
@@ -965,7 +963,7 @@ async fn preview_events_reach_only_listed_accounts() {
     let event = preview_event(&db, school, residence, &title, 7).await;
     preview_event(&db, school, residence, &format!("Past {title}"), -7).await;
 
-    // The listed account gets the one still to come, host named and with its poster, its source left out.
+    // The listed account gets the one still to come, host named, with its poster and its link.
     let (status, campus) = get(
         &state,
         "/events/campus?school=UWaterloo",
@@ -986,7 +984,12 @@ async fn preview_events_reach_only_listed_accounts() {
         mine[0]["source_image_url"],
         "https://media.example.com/poster.jpg"
     );
-    assert_eq!(mine[0]["source_url"], json!(null), "{campus}");
+    assert!(
+        mine[0]["source_url"]
+            .as_str()
+            .is_some_and(|url| url.starts_with("https://office.example.com/")),
+        "{campus}"
+    );
     assert_eq!(mine[0]["announced_at"], json!(null), "{campus}");
     assert_eq!(mine[0]["occurrences"].as_array().unwrap().len(), 1);
 
@@ -1039,7 +1042,7 @@ async fn preview_events_reach_only_listed_accounts() {
     assert_eq!(status, StatusCode::OK, "{counts}");
     assert_eq!(counts["upcoming_events"], 0, "{counts}");
 
-    // Open to everyone, it is an event like any other, and still never says where it was found.
+    // Open to everyone, it is an event like any other.
     sqlx::query("UPDATE public.all_events SET preview = false WHERE id = $1")
         .bind(event)
         .execute(&db)
@@ -1048,7 +1051,6 @@ async fn preview_events_reach_only_listed_accounts() {
     let (status, page) = get(&state, &format!("/events/{event}"), None).await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert_eq!(page["title"], title);
-    assert_eq!(page["source_url"], json!(null), "{page}");
 }
 
 /// Everything that names `events` reads the view, so its columns must stay the

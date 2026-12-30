@@ -6,7 +6,7 @@ import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { CardEntrance } from "@/shared/ui/card-entrance";
 import { CLUB_CARD_CLASSES, ClubCard } from "@/features/clubs/components/ClubCard";
 import { ClubCardSkeleton } from "@/features/clubs/components/ClubCardSkeleton";
-import { nonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
+import { isCampusHost, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import type { Club } from "@/shared/types";
 
 interface ClubListProps {
@@ -65,7 +65,7 @@ export function ClubList({
           <ClubCard
             club={club}
             isSaved={savedSet.has(club.id)}
-            nonClub={nonClubKind(club.id, nonClubs)}
+            nonClub={isCampusHost(club.id, nonClubs)}
             onClubClick={onClubClick}
             onCategoryClick={onCategoryClick}
             // The first batch is the server-rendered first screen.

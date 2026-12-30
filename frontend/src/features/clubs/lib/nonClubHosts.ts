@@ -2,15 +2,13 @@ import type { SchoolSummary } from "@/shared/api/schools.api";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Club, Event, EventHostScope } from "@/shared/types";
 
-/** Why a host is not a student club (`clubs.organizer_kind`): the campus runs it, or it is the student union. */
-export type NonClubKind = "campus" | "student_gov";
-
-/** A school's hosts that are not student clubs, by club id. */
+/**
+ * A school's hosts that are not student clubs, by club id. A student union
+ * counts as a club (Tony, 2026-12-29).
+ */
 export interface NonClubHosts {
-  /** Offices, athletics and the like, which the campus runs. */
+  /** Offices, athletics and the like, which the campus runs (`clubs.organizer_kind`). */
   campus: ReadonlySet<number>;
-  /** The school's student unions, graduate and college ones included. */
-  studentGov: ReadonlySet<number>;
   /** The hosts no public list or page has yet, with their events counted; `campus` has their ids too. */
   preview: readonly Club[];
 }
@@ -28,7 +26,7 @@ export function openNonClubHosts(school: SchoolSummary | null | undefined): NonC
   if (!named) return null;
   const known = openHosts.get(named);
   if (known) return known;
-  const hosts: NonClubHosts = { campus: new Set(named.campus), studentGov: new Set(named.student_gov), preview: [] };
+  const hosts: NonClubHosts = { campus: new Set(named.campus), preview: [] };
   openHosts.set(named, hosts);
   return hosts;
 }
@@ -37,37 +35,26 @@ export function openNonClubHosts(school: SchoolSummary | null | undefined): NonC
 export type EventHosts = Pick<Event, "club_id" | "cohosts">;
 
 /**
- * Why club `clubId` is not a student club, as `nonClubs` (`useNonClubHosts`)
- * says; null for a club, and for every host while the reader sees them all as
- * clubs (`nonClubs` null).
+ * Whether the campus runs club `clubId`, as `nonClubs` (`useNonClubHosts`)
+ * says; never while the reader sees every host as a club (`nonClubs` null).
  */
-export function nonClubKind(clubId: number | null | undefined, nonClubs: NonClubHosts | null): NonClubKind | null {
-  if (clubId == null || nonClubs === null) return null;
-  if (nonClubs.campus.has(clubId)) return "campus";
-  return nonClubs.studentGov.has(clubId) ? "student_gov" : null;
+export function isCampusHost(clubId: number | null | undefined, nonClubs: NonClubHosts | null): boolean {
+  return clubId != null && nonClubs !== null && nonClubs.campus.has(clubId);
 }
 
 /**
- * Why no club runs `event`: neither its host nor any cohost is a student club.
- * The kind is its host's. Null when a club runs it, alone or with the campus or
- * the union: then it is the club's. Its organizations alone decide, whatever
- * brought it in, Instagram, a directory or a department's calendar (Tony,
- * 2026-12-23).
+ * Whether `event` is the campus's own: the campus runs every host. One a club
+ * runs, alone or with the campus, is the club's. Its organizations alone
+ * decide, whatever brought it in, Instagram, a directory or a department's
+ * calendar (Tony, 2026-12-23).
  */
-export function eventNonClubKind(event: EventHosts, nonClubs: NonClubHosts | null): NonClubKind | null {
-  const clubRunsItToo = (event.cohosts ?? []).some(club => nonClubKind(club.id, nonClubs) === null);
-  return clubRunsItToo ? null : nonClubKind(event.club_id, nonClubs);
-}
-
-/** Whether `event` is the campus's own: the campus runs every host. */
 export function isCampusEvent(event: EventHosts, nonClubs: NonClubHosts | null): boolean {
-  return eventNonClubKind(event, nonClubs) === "campus" &&
-    (event.cohosts ?? []).every(club => nonClubKind(club.id, nonClubs) === "campus");
+  return isCampusHost(event.club_id, nonClubs) && (event.cohosts ?? []).every(club => isCampusHost(club.id, nonClubs));
 }
 
-/** Whether the host choice `scope` lists what a club (`kind` null) or the institution runs. */
-function isKindInScope(kind: NonClubKind | null, scope: EventHostScope): boolean {
-  return scope === "all" || (kind === null) === (scope === "clubs");
+/** Whether the host choice `scope` lists what the campus runs (`byCampus`) or what a club does. */
+function isListedIn(scope: EventHostScope, byCampus: boolean): boolean {
+  return scope === "all" || byCampus === (scope === "institutional");
 }
 
 /**
@@ -84,7 +71,7 @@ export function isInHostScope(
   gamesWithClubs: boolean = controlBox.eventDiscovery.varsityGamesWithClubs,
 ): boolean {
   if (nonClubs === null || (gamesWithClubs && scope === "clubs" && event.sports_game === true)) return true;
-  return isKindInScope(eventNonClubKind(event, nonClubs), scope);
+  return isListedIn(scope, isCampusEvent(event, nonClubs));
 }
 
 /**
@@ -109,7 +96,7 @@ export function defaultHostEvents<T extends EventHosts & Partial<Pick<Event, "sp
 
 /** Whether the reader's host choice lists club `clubId` in the clubs directory, by the same rule as its events. */
 export function isClubInHostScope(clubId: number, scope: EventHostScope, nonClubs: NonClubHosts | null): boolean {
-  return nonClubs === null || isKindInScope(nonClubKind(clubId, nonClubs), scope);
+  return nonClubs === null || isListedIn(scope, isCampusHost(clubId, nonClubs));
 }
 
 /** The parts of an event its host badge shows. */
@@ -117,13 +104,12 @@ export type EventHostBadge = EventHosts & Pick<Event, "club" | "club_logo_url" |
 
 /**
  * An event's hosts as its badge names them: as listed, except that a club goes
- * before the campus or the union when they run the event together (Tony,
- * 2026-12-23).
+ * before the campus when they run the event together (Tony, 2026-12-23).
  */
 export function clubsFirst(event: EventHostBadge, nonClubs: NonClubHosts | null): EventHostBadge {
   const cohosts = event.cohosts ?? [];
-  const lead = cohosts.find(club => nonClubKind(club.id, nonClubs) === null);
-  if (!lead || event.club_id == null || nonClubKind(event.club_id, nonClubs) === null) return event;
+  const lead = cohosts.find(club => !isCampusHost(club.id, nonClubs));
+  if (!lead || event.club_id == null || !isCampusHost(event.club_id, nonClubs)) return event;
   return {
     club_id: lead.id,
     club: lead.club_name,

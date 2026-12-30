@@ -1,7 +1,7 @@
-//! `/clubs/campus`: a school's hosts that are not student clubs
-//! (`clubs.organizer_kind`): those its campus runs (`campus`: its offices,
-//! varsity athletics, careers, residence, student life) and its student
-//! unions (`student_gov`), for the accounts trying campus events out.
+//! `/clubs/campus`: a school's hosts that are not student clubs, those its
+//! campus runs (`clubs.organizer_kind` `campus`: its offices, varsity
+//! athletics, careers, residence, student life), for the accounts trying
+//! campus events out. A student union counts as a club (Tony, 2026-12-29).
 //!
 //! While campus events are tried out (Tony, 2026-12-12: only his own
 //! account), the kind is told to no one else: every public response reads
@@ -40,8 +40,6 @@ pub fn previews_campus_events(user: Uuid, listed: &[Uuid]) -> bool {
 pub struct CampusClubs {
     /// Those the campus runs.
     pub club_ids: Vec<i64>,
-    /// Its student unions, graduate and college ones included.
-    pub student_gov_ids: Vec<i64>,
     /// The offices no public page or list has yet (`preview`), each with how
     /// many events it runs that are not open to everyone yet; `club_ids` has
     /// them too.
@@ -75,15 +73,12 @@ async fn preview_clubs(db: &sqlx::PgPool, school: &str) -> Result<Vec<ClubRespon
 
 /// The hosts of `school` (a slug) that are not student clubs.
 async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, ApiError> {
-    let (club_ids, student_gov_ids) = read_with_retry(|| {
-        sqlx::query_as::<_, (Vec<i64>, Vec<i64>)>(
-            "SELECT \
-                 COALESCE(array_agg(c.id::bigint ORDER BY c.id) \
-                     FILTER (WHERE c.organizer_kind = 'campus'), '{}'), \
-                 COALESCE(array_agg(c.id::bigint ORDER BY c.id) \
-                     FILTER (WHERE c.organizer_kind = 'student_gov'), '{}') \
+    let club_ids = read_with_retry(|| {
+        sqlx::query_scalar::<_, Vec<i64>>(
+            "SELECT COALESCE(array_agg(c.id::bigint ORDER BY c.id), '{}') \
              FROM public.clubs c JOIN public.schools s ON s.id = c.school_id \
-             WHERE s.slug = $1 AND c.status IN ('approved', 'preview')",
+             WHERE s.slug = $1 AND c.organizer_kind = 'campus' \
+                 AND c.status IN ('approved', 'preview')",
         )
         .bind(school)
         .fetch_one(db)
@@ -91,7 +86,6 @@ async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, Ap
     .await?;
     Ok(CampusClubs {
         club_ids,
-        student_gov_ids,
         preview_clubs: preview_clubs(db, school).await?,
     })
 }
@@ -102,7 +96,7 @@ async fn campus_clubs(db: &sqlx::PgPool, school: &str) -> Result<CampusClubs, Ap
     tag = "clubs",
     operation_id = "list_campus_clubs_clubs_campus_get",
     summary = "List Campus Clubs",
-    description = "The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.",
+    description = "The school's hosts that are not student clubs (those its campus runs), for the accounts trying campus events out; 404 for every other account.",
     params(("school" = String, Query, min_length = 1, max_length = 255)),
     responses(
         (status = 200, description = "Successful Response", body = CampusClubs),

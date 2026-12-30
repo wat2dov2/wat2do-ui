@@ -3,17 +3,16 @@ import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { nonClubHostsQueryOptions } from "@/features/clubs/api/clubs.api";
 import {
   clubsFirst,
-  eventNonClubKind,
-  nonClubKind,
+  isCampusEvent,
+  isCampusHost,
   openNonClubHosts,
   type EventHostBadge,
   type NonClubHosts,
-  type NonClubKind,
 } from "@/features/clubs/lib/nonClubHosts";
 import { resolveSchool } from "@/shared/constants/schools";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 
-const NONE_YET: NonClubHosts = { campus: new Set(), studentGov: new Set(), preview: [] };
+const NONE_YET: NonClubHosts = { campus: new Set(), preview: [] };
 
 /**
  * `school`'s hosts that are not student clubs: for everyone once its campus
@@ -36,17 +35,16 @@ export function useNonClubHosts(school: string | null | undefined): NonClubHosts
 
 /** Whether the campus runs club `clubId` of `school`, as the reader may see it (`useNonClubHosts`). */
 export function useIsCampusClub(clubId: number | null | undefined, school: string | null | undefined): boolean {
-  return nonClubKind(clubId, useNonClubHosts(school)) === "campus";
+  return isCampusHost(clubId, useNonClubHosts(school));
 }
 
 /**
- * Who `event`'s badge names, and why no club runs the event (null when one
- * does), as the reader may see it. A host with no page yet is named with no
- * link to one.
+ * Who `event`'s badge names, and whether no club runs the event (`nonClub`), as
+ * the reader may see it. A host with no page yet is named with no link to one.
  */
-export function useEventHosts(event: EventHostBadge & { school?: string | null }): { hosts: EventHostBadge; nonClub: NonClubKind | null } {
+export function useEventHosts(event: EventHostBadge & { school?: string | null }): { hosts: EventHostBadge; nonClub: boolean } {
   const nonClubs = useNonClubHosts(event.school);
   const hosts = clubsFirst(event, nonClubs);
   const hasNoPage = nonClubs?.preview.some(club => club.id === hosts.club_id) ?? false;
-  return { hosts: hasNoPage ? { ...hosts, club_id: null } : hosts, nonClub: eventNonClubKind(event, nonClubs) };
+  return { hosts: hasNoPage ? { ...hosts, club_id: null } : hosts, nonClub: isCampusEvent(event, nonClubs) };
 }
