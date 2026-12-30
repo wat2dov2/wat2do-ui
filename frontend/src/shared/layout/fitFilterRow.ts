@@ -14,7 +14,8 @@ export function fitFilterRow(row: HTMLElement): number {
   if (wrapped < 0) return controls.length;
   if (wrapped > 0) {
     const first = controls[0].getBoundingClientRect(), last = controls[wrapped - 1].getBoundingClientRect();
-    row.style.maxWidth = `${Math.ceil(Math.max(first.right, last.right) - Math.min(first.left, last.left))}px`;
+    const roomForShadow = parseFloat(getComputedStyle(row).paddingInlineEnd);
+    row.style.maxWidth = `${Math.ceil(Math.max(first.right, last.right) - Math.min(first.left, last.left) + roomForShadow)}px`;
   }
   return wrapped;
 }

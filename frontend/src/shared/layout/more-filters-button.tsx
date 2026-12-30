@@ -34,8 +34,10 @@ export function MoreFiltersButton({ open, onOpenChange, filterCount, children }:
         aria-label={t("common.moreFilters")}
         className="hit-area"
       >
-        <span aria-hidden="true" className="flex size-5 items-center justify-center text-xs tabular-nums">
-          {filterCount > 0 ? filterCount : <SlidersHorizontal />}
+        <span aria-hidden="true" className="flex size-5 items-center justify-center">
+          {filterCount > 0
+            ? <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary-foreground px-1 text-[11px] leading-none font-bold text-primary">{filterCount}</span>
+            : <SlidersHorizontal />}
         </span>
         <SteadyLabel className="max-sm:hidden">{t("common.moreFilters")}</SteadyLabel>
       </Button>

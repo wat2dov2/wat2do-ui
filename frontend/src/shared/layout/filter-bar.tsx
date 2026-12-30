@@ -132,9 +132,10 @@ export function FilterBar({ children, refreshKey, appliedQueryKey, disabled = fa
           onScroll={syncScrollFade}
           onWheel={syncScrollFadeAfterWheel}
           onTouchEnd={syncScrollFade}
-          className="no-visible-scrollbar relative min-w-0 flex-1 sm:flex-initial overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
+          className="no-visible-scrollbar relative -mb-2 min-w-0 flex-1 sm:-me-1.5 sm:flex-initial overflow-x-auto overflow-y-hidden max-sm:cursor-grab max-sm:active:cursor-grabbing"
         >
-          <div ref={rowRef} data-slot="filter-bar-row" suppressHydrationWarning className="relative flex h-9 w-max max-w-[200%] flex-wrap content-start pt-0.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
+          {/* The row clips what wraps off its line. It reaches past its controls, over room the scroller gives back, so their shadows are never cut. */}
+          <div ref={rowRef} data-slot="filter-bar-row" suppressHydrationWarning className="relative flex h-11 w-max max-w-[200%] flex-wrap content-start pt-0.5 sm:pe-1.5 items-center gap-x-2 gap-y-4 overflow-hidden sm:max-w-full">
             {controls.map((control, index) => (
               <div key={control.key} data-slot={FILTER_ROW_CONTROL_SLOT} className={cn("flex shrink-0", fit !== null && index >= fit && "invisible")}>
                 {control}

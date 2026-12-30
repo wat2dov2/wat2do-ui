@@ -56,6 +56,13 @@ const gapBeforeMore = (page: Page) => bar(page).evaluate(row => {
   return Math.round(button.getBoundingClientRect().left - shown.at(-1)!.getBoundingClientRect().right);
 });
 
+/** How far the row's clipped edges stand from its last shown control. */
+const shadowRoom = (page: Page) => bar(page).locator("[data-slot=filter-bar-row]").evaluate(line => {
+  const shown = [...line.querySelectorAll<HTMLElement>("[data-slot=filter-bar-control]")].filter(control => control.offsetTop < line.clientHeight);
+  const edge = line.getBoundingClientRect(), last = shown.at(-1)!.getBoundingClientRect();
+  return { right: Math.floor(edge.right - last.right), bottom: Math.round(edge.bottom - last.bottom) };
+});
+
 for (const [name, width] of Object.entries(WIDTHS)) {
   for (const theme of ["dark", "light"] as const) {
     test(`the filter row shows what fits and lists the rest (${name}, ${theme})`, async ({ page, next }) => {
@@ -72,6 +79,8 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       // It follows the last filter; a phone's row slides under it instead.
       if (name === "phone") expect(box.x + box.width).toBeGreaterThan(width - 24);
       else expect(await gapBeforeMore(page)).toBeLessThanOrEqual(9);
+      // The row's edge leaves the chips' shadows whole.
+      if (name !== "phone") expect(await shadowRoom(page)).toEqual({ right: 6, bottom: 10 });
       // The chips and More filters stand on one line.
       const chip = (await bar(page).getByRole("button", { name: "Free food", exact: true }).boundingBox())!;
       expect(Math.round(chip.y + chip.height / 2)).toBe(Math.round(box.y + box.height / 2));
@@ -86,6 +95,7 @@ for (const [name, width] of Object.entries(WIDTHS)) {
       // A filter on keeps the row one line and More filters where it was: the reset button's room is always there.
       await bar(page).getByRole("button", { name: "Free food", exact: true }).click();
       await expect(bar(page).getByRole("button", { name: "Reset filters", exact: true })).toBeVisible();
+      await expect(more(page)).toHaveText(/^1/);
       expect((await controls(page)).lines).toBe(1);
       expect(Math.round((await more(page).boundingBox())!.x)).toBe(Math.round(box.x));
       await picture(page, "one-on");
