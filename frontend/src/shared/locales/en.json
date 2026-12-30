@@ -129,10 +129,10 @@
     "change": "Change cookie choice"
   },
   "siteMessage": {
-    "open": "Send us a message",
-    "title": "Tell us",
+    "open": "Ask Wat2Do",
+    "title": "Ask Wat2Do",
     "prompt": "Hi! Ask me what's on, about a club, or about Wat2Do. I'm an AI, and the team reads along.",
-    "placeholder": "Paste a link or write to us",
+    "placeholder": "Ask anything",
     "send": "Send",
     "received": "Thanks, we got it! A person will take a look.",
     "leaveEmail": "Type your email here if you want a reply.",

@@ -138,10 +138,10 @@
     "change": "Zmień wybór plików cookie"
   },
   "siteMessage": {
-    "open": "Wyślij nam wiadomość",
-    "title": "Napisz do nas",
+    "open": "Zapytaj Wat2Do",
+    "title": "Zapytaj Wat2Do",
     "prompt": "Hej! Zapytaj mnie, co się dzieje, o klub albo o Wat2Do. Jestem AI, a zespół też czyta wiadomości.",
-    "placeholder": "Wklej link lub napisz do nas",
+    "placeholder": "Zapytaj o cokolwiek",
     "send": "Wyślij",
     "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
     "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",

@@ -135,10 +135,10 @@
     "change": "Modifier mon choix de cookies"
   },
   "siteMessage": {
-    "open": "Nous envoyer un message",
-    "title": "Dites-nous",
+    "open": "Demandez à Wat2Do",
+    "title": "Demandez à Wat2Do",
     "prompt": "Bonjour ! Demandez-moi ce qu'il y a à faire, des infos sur un club ou sur Wat2Do. Je suis une IA, et l'équipe lit aussi les messages.",
-    "placeholder": "Collez un lien ou écrivez-nous",
+    "placeholder": "Posez votre question",
     "send": "Envoyer",
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
     "leaveEmail": "Écrivez votre e-mail ici si vous voulez une réponse.",

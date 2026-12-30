@@ -14,9 +14,9 @@ const BASE = "http://127.0.0.1:3000";
 const SCREENS = { mobile: VIEWPORTS.mobile, desktop: { width: 1280, height: 800 } };
 
 // Not by role: a dialog takes the page behind it out of the accessibility tree, seen or not.
-const bubble = (page: Page) => page.locator("button[aria-label='Send us a message']");
-const panel = (page: Page) => page.getByRole("dialog", { name: "Tell us" });
-const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Paste a link or write to us" });
+const bubble = (page: Page) => page.locator("button[aria-label='Ask Wat2Do']");
+const panel = (page: Page) => page.getByRole("dialog", { name: "Ask Wat2Do" });
+const textBox = (page: Page) => panel(page).getByRole("textbox", { name: "Ask anything" });
 const sendButton = (page: Page) => panel(page).getByRole("button", { name: "Send", exact: true });
 const conversation = (page: Page) => panel(page).getByRole("log");
 const dots = (page: Page) => conversation(page).getByText("The AI helper is writing");

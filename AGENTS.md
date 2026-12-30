@@ -515,6 +515,11 @@ An email address the visitor types is kept in `email` for the team, and `site_me
 Without a key, past a limit (`site_message_ai_days` counts each UTC day's answers) and on any failure, `reply` is null and the page says that a person will take a look.
 Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
 
+On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.
+Dots stand where an answer will come, and it takes their place without moving what the visitor is reading; a message that fails goes back to the box.
+The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`); a role has no page of its own, so its card opens the positions page searched for its title.
+The answer's type is `SiteMessageAnswer` in `frontend/src/features/contact/lib/siteMessage.ts`, written by hand until the generated API types have its fields.
+
 ### Club tickets and money
 
 Clubs give out free tickets and sell paid ones to their events; both are the same tickets at the door (`rust/src/api/tickets`).

@@ -129,10 +129,10 @@
     "change": "Thay đổi lựa chọn cookie"
   },
   "siteMessage": {
-    "open": "Gửi tin nhắn cho chúng tôi",
-    "title": "Cho chúng tôi biết",
+    "open": "Hỏi Wat2Do",
+    "title": "Hỏi Wat2Do",
     "prompt": "Chào bạn! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
-    "placeholder": "Dán liên kết hoặc viết cho chúng tôi",
+    "placeholder": "Hỏi bất cứ điều gì",
     "send": "Gửi",
     "received": "Cảm ơn, chúng tôi đã nhận được! Một người sẽ xem qua.",
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",

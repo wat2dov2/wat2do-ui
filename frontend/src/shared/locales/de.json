@@ -132,10 +132,10 @@
     "change": "Cookie-Auswahl ändern"
   },
   "siteMessage": {
-    "open": "Schreib uns eine Nachricht",
-    "title": "Sag es uns",
+    "open": "Frag Wat2Do",
+    "title": "Frag Wat2Do",
     "prompt": "Hi! Frag mich, was los ist, nach einem Club oder nach Wat2Do. Ich bin eine KI, und das Team liest mit.",
-    "placeholder": "Link einfügen oder uns schreiben",
+    "placeholder": "Frag, was du willst",
     "send": "Senden",
     "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
     "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",

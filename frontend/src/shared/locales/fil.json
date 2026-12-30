@@ -132,10 +132,10 @@
     "change": "Baguhin ang pinili sa cookie"
   },
   "siteMessage": {
-    "open": "Magpadala sa amin ng mensahe",
-    "title": "Sabihin sa amin",
+    "open": "Tanungin ang Wat2Do",
+    "title": "Tanungin ang Wat2Do",
     "prompt": "Hi! Tanungin mo ako kung anong meron, tungkol sa isang club, o tungkol sa Wat2Do. AI ako, at binabasa rin ng team ang mga mensahe.",
-    "placeholder": "Mag-paste ng link o sumulat sa amin",
+    "placeholder": "Magtanong ng kahit ano",
     "send": "Ipadala",
     "received": "Salamat, natanggap namin! May taong titingin dito.",
     "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
