@@ -1,7 +1,7 @@
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 
 /** The browser's own bar around the page, in each theme's `--background` (functional-tokens.css). */
-export const BROWSER_BAR_COLORS = { light: "#fafafa", dark: "#000000" } as const;
+export const BROWSER_BAR_COLORS = { light: "#fcfcfc", dark: "#000000" } as const;
 
 /**
  * Runs in <head> before the first paint. Dark is the look of everyone who has
