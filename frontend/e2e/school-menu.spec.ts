@@ -48,6 +48,15 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       expect(headings).toEqual(["Canada", "United States"]);
       await expect(country(page, "Canada").getByRole("option", { name: "York University", exact: true })).toHaveCount(1);
       await expect(country(page, "United States").getByRole("option", { name: "New York University", exact: true })).toHaveCount(1);
+      // Each country's flag stands before its name, the names in line with the schools' under them.
+      for (const name of ["Canada", "United States"]) {
+        const flag = country(page, name).locator("p img");
+        await expect(flag).toHaveCount(1);
+        await expect.poll(() => flag.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+        const mark = (await country(page, name).locator("[data-slot=school-icon]").first().boundingBox())!;
+        const box = (await flag.boundingBox())!;
+        expect([Math.round(box.x), Math.round(box.width)]).toEqual([Math.round(mark.x), Math.round(mark.width)]);
+      }
       await picture(page, "opened");
 
       // The heading stays over its schools while they scroll under it.
