@@ -1414,6 +1414,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meta/daily-reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Daily Reads
+         * @description Public: how many Instagram profiles and campus websites were read in the last 24 hours.
+         */
+        get: operations["get_daily_reads_meta_daily_reads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/instagram-publishing/batches/": {
         parameters: {
             query?: never;
@@ -2929,6 +2949,19 @@ export interface components {
             /** Format: email */
             email: string;
             message: string;
+        };
+        /** @description What the Mac read in the last 24 hours to find events. */
+        DailyReadsResponse: {
+            /**
+             * Format: int64
+             * @description Clubs' Instagram profiles, each counted once.
+             */
+            instagram_profiles: number;
+            /**
+             * Format: int64
+             * @description Universities' websites, each counted once however many of its calendars were read.
+             */
+            campus_websites: number;
         };
         DailyReportResponse: {
             /** Format: date */
@@ -8654,6 +8687,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppConstantsResponse"];
+                };
+            };
+        };
+    };
+    get_daily_reads_meta_daily_reads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyReadsResponse"];
                 };
             };
         };

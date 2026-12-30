@@ -226,6 +226,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         ))
         .routes(routes!(routes::ingestion_latency::get_ingestion_latency))
         .routes(routes!(routes::meta::get_constants))
+        .routes(routes!(routes::meta::get_daily_reads))
         // routers/instagram_publishing.py
         .routes(routes!(
             routes::instagram_publishing::list_instagram_publish_batches

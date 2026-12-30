@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { PageHeader, type PageHeaderBack } from "@/shared/layout";
 
 interface AuthCardProps {
-  heading: string;
+  heading: ReactNode;
   description: string;
   back?: PageHeaderBack;
   /** Shown above the heading, such as the sign-up popup's posters and counts. */

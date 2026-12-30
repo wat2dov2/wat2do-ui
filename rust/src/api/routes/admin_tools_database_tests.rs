@@ -1,4 +1,4 @@
-//! The outreach (with its claim links and the verified events they lead to), competitor pain point and automate log routes against a real
+//! The outreach (with its claim links and the verified events they lead to), competitor pain point, automate log and daily reads routes against a real
 //! Postgres loaded with our schema, so every statement runs as in production.
 //!
 //! They run only when `WAT2DO_TEST_DATABASE_URL` names that database (CI's
@@ -547,4 +547,53 @@ async fn a_claim_link_hands_its_club_to_the_first_signed_in_opener() {
     )
     .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[tokio::test]
+async fn daily_reads_count_what_was_read_in_the_last_day() {
+    let Some(db) = database() else { return };
+    let token = admin(&db).await;
+    let (_, before) = call(&db, &token, Method::GET, "/meta/daily-reads", None).await;
+    let mark = Uuid::new_v4().simple().to_string();
+    // Read today, read last week, and tried today without its page showing.
+    sqlx::query(
+        "INSERT INTO public.instagram_post_sweep (handle, read_at, due_at, outcome) VALUES \
+         ($1 || '.a', now() - interval '1 hour', now(), 'read'), \
+         ($1 || '.b', now() - interval '7 days', now(), 'read'), \
+         ($1 || '.c', now() - interval '1 hour', now(), 'no_profile')",
+    )
+    .bind(&mark[..20])
+    .execute(&db)
+    .await
+    .unwrap();
+    // Two calendars of one website count once; one read last week does not count.
+    sqlx::query(
+        "INSERT INTO public.directory_sources (school_id, name, url, read_at) \
+         SELECT id, $1 || page, 'https://' || $1 || host || '.example.edu/' || page, now() - age \
+         FROM (SELECT min(id) AS id FROM public.schools) school, \
+              (VALUES ('a', '1', interval '1 hour'), ('a', '2', interval '1 hour'), \
+                      ('b', '3', interval '7 days')) source (host, page, age)",
+    )
+    .bind(&mark)
+    .execute(&db)
+    .await
+    .unwrap();
+
+    let (status, after) = call(&db, &token, Method::GET, "/meta/daily-reads", None).await;
+    assert_eq!(status, StatusCode::OK);
+    let gained = |field: &str| after[field].as_i64().unwrap() - before[field].as_i64().unwrap();
+    // Other tests may add reads of their own meanwhile, but never as few as these.
+    assert!(gained("instagram_profiles") >= 1, "{before} {after}");
+    assert!(gained("campus_websites") >= 1, "{before} {after}");
+    let counted: (i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM public.instagram_post_sweep \
+                 WHERE outcome = 'read' AND read_at > now() - interval '1 day' AND handle LIKE $1 || '%'), \
+                (SELECT count(DISTINCT split_part(url, '/', 3)) FROM public.directory_sources \
+                 WHERE read_at > now() - interval '1 day' AND name LIKE $1 || '%')",
+    )
+    .bind(&mark[..20])
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(counted, (1, 1));
 }

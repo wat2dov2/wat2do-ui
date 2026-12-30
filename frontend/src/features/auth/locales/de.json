@@ -51,10 +51,18 @@
     "signedInHeading": "Du bist angemeldet.",
     "signedInDescription": "Du kannst dieses Fenster schließen und dort weitermachen, wo du warst.",
     "signupPrompt": {
-      "heading": "Tritt Wat2Do kostenlos bei",
-      "description": "Speichere Veranstaltungen, sag zu und erhalte vor jeder eine Erinnerung.",
+      "onlyClaim": "Wir sind die einzige Eventplattform, die Instagram jeden Tag für {{school}} durchsucht",
+      "claim": "Wir durchsuchen Instagram jeden Tag nach Veranstaltungen für {{school}}",
+      "description": "Tritt kostenlos bei, speichere Veranstaltungen und erhalte vor jeder eine Erinnerung.",
       "upcomingEvents": "Kommende Veranstaltungen",
-      "openPositions": "Offene Stellen"
+      "openPositions": "Offene Stellen",
+      "story": {
+        "title": "Instagram jeden Tag zu durchsuchen ist teuer.",
+        "effort": "Wir haben Tausende Dollar und Tausende Stunden investiert, um es günstig zu machen. Wir haben einen Mac mini gekauft, der rund um die Uhr läuft.",
+        "reads": "In den letzten 24 Stunden hat er {{profiles}} Instagram-Profile und {{websites}} Campus-Websites gelesen.",
+        "cost": "Früher kostete das 100 $ im Monat für nur eine Hochschule. Jetzt sind es 10 $ Strom im Monat für {{schools}} Hochschulen.",
+        "money": "Wir verdienen mit Wat2Do kein Geld. Den Rest decken der SLEF-Fonds der WUSA in Waterloo und unser eigenes Praktikumsgehalt."
+      }
     }
   },
   "onboarding": {

@@ -54,6 +54,8 @@ const eventQuickFilters = [
   { id: "featured", labelKey: "filters.featured", value: "featured", action: "setFeatured" },
   { id: "new", labelKey: "common.newlyAddedFilter.last24Hours" },
   { id: "employersOnCampus", labelKey: "filters.employersOnCampus", value: "employersOnCampus", action: "setEmployersOnCampus" },
+  // Tony, 2026-12-29: right after Networking events (until then a switch under More filters).
+  { id: "registration", labelKey: "common.registrationRequired", value: "registration", action: "setRegistration" },
   { id: "campusSeasons" },
   { id: "recurring", labelKey: "filters.recurring", value: "recurring", action: "setRecurring" },
   { id: "sportsGame", labelKey: "filters.sportsGame", value: "sportsGame", action: "setSportsGame" },

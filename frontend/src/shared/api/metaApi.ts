@@ -1,5 +1,6 @@
 /**
- * Fetches shared domain constants from the backend (/meta/constants).
+ * Fetches what the whole site shares from the backend: its domain constants
+ * (/meta/constants) and how much was read in the last day (/meta/daily-reads).
  *
  * TanStack Query owns the fetched values. The small fallback below keeps
  * first paint from waiting on that network request.
@@ -9,6 +10,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/shared/services/apiClient";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
+import type { components } from "@/shared/generated/api-types";
 
 interface AppConstants {
   event_categories: string[];
@@ -74,6 +76,16 @@ export function appConstantsQueryOptions() {
     queryKey: queryKeys.meta.constants(),
     queryFn: async () => normalizeAppConstants(await api.get<AppConstantsPayload>("/meta/constants")),
     placeholderData: DEFAULT_APP_CONSTANTS,
+  });
+}
+
+type DailyReads = components["schemas"]["DailyReadsResponse"];
+
+/** The Instagram profiles and campus websites read in the last 24 hours. */
+export function dailyReadsQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.meta.dailyReads(),
+    queryFn: () => api.get<DailyReads>("/meta/daily-reads"),
   });
 }
 

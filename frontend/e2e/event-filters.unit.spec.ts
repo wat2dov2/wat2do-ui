@@ -113,7 +113,7 @@ const discoveryEvents = [
   { id: 12, title: "Free campus lunch", food: ["Lunch"], employers_on_campus: false, sports_game: false, price: 0 },
   { id: 13, title: "Official varsity basketball match", employers_on_campus: false, sports_game: true },
   { id: 14, title: "Free career workshop", category: "Business", price: 0, food: ["Pizza"], employers_on_campus: null, sports_game: null },
-  { id: 15, title: "Sports watch party", category: "Health", sports_game: false },
+  { id: 15, title: "Sports watch party", category: "Health", sports_game: false, registration: true },
   { id: 16, title: "Unclassified event" },
   { id: 17, title: "Intramural basketball match", sports_game: false },
   { id: 18, title: "Club-team basketball tournament", sports_game: false },
@@ -130,6 +130,7 @@ function discoveryResults() {
 
 for (const [filter, expected] of [
   ["employersOnCampus", [11]],
+  ["registration", [15]],
   ["sportsGame", [13]],
 ] as const) {
   test(`${filter} uses explicit metadata and survives filter handoff and clearing`, () => {
@@ -666,7 +667,7 @@ test("the host choice starts at Clubs only, narrows nothing by itself, and outli
   expect(eventFiltersChanged(useSearchStore.getState())).toBe(false);
 });
 
-test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New and the rest, with More filters last", () => {
+test("shared quick-filter order puts the day and places first, then Going, Free food, Competitions, Featured, New, Networking events, Registration required and the rest, with More filters last", () => {
   expect(getEventQuickFilters({ profileCompleted: true, sportsGameAvailable: true }).map(filter => filter.id)).toEqual([
     "date",
     "location",
@@ -676,6 +677,7 @@ test("shared quick-filter order puts the day and places first, then Going, Free 
     "featured",
     "new",
     "employersOnCampus",
+    "registration",
     "campusSeasons",
     "recurring",
     "sportsGame",
@@ -685,8 +687,8 @@ test("shared quick-filter order puts the day and places first, then Going, Free 
     "hasFood",
     "moreFilters",
   ]);
-  expect(getEventQuickFilters().map(filter => filter.id).slice(0, 7))
-    .toEqual(["date", "location", "freeFoodOnCampus", "competitions", "featured", "new", "employersOnCampus"]);
+  expect(getEventQuickFilters().map(filter => filter.id).slice(0, 8))
+    .toEqual(["date", "location", "freeFoodOnCampus", "competitions", "featured", "new", "employersOnCampus", "registration"]);
 });
 
 

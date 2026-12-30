@@ -7,6 +7,8 @@ export interface SignupPromptPoster {
   src: string;
   /** The full poster, loaded when its thumbnail is missing. */
   fallbackSrc: string;
+  /** The Instagram account whose post it is, when known. */
+  handle: string | null;
 }
 
 export interface SignupPromptHighlights {
@@ -32,6 +34,7 @@ export function signupPromptHighlights(
     posters.push({
       src: posterThumbnailUrl(event.source_image_url),
       fallbackSrc: event.source_image_url,
+      handle: event.ig_handle ?? null,
     });
   }
   return { eventCount: active.length, posters };

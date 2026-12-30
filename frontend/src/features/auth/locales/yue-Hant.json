@@ -51,10 +51,18 @@
     "signedInHeading": "你已經登入。",
     "signedInDescription": "你可以閂咗呢個視窗，返去頭先嘅地方繼續。",
     "signupPrompt": {
-      "heading": "免費加入 Wat2Do",
-      "description": "收藏活動、話俾人知你會去，仲會喺每個活動開始前收到提醒。",
+      "onlyClaim": "我哋係{{school}}唯一每日抓取 Instagram 嘅活動平台",
+      "claim": "我哋每日抓取 Instagram，搵{{school}}嘅活動",
+      "description": "免費加入，收藏活動，仲會喺每個活動開始前收到提醒。",
       "upcomingEvents": "即將舉行嘅活動",
-      "openPositions": "開放緊嘅職位"
+      "openPositions": "開放緊嘅職位",
+      "story": {
+        "title": "每日抓取 Instagram 好貴。",
+        "effort": "我哋用咗幾千蚊美金同幾千個鐘，將成本降低。我哋買咗部 Mac mini，日夜不停咁行。",
+        "reads": "過去 24 小時，佢睇咗 {{profiles}} 個 Instagram 專頁同 {{websites}} 個校園網站。",
+        "cost": "以前淨係 1 間學校，每個月就要 100 美元。而家 {{schools}} 間學校，每個月只需要 10 美元電費。",
+        "money": "我哋冇靠 Wat2Do 賺錢。其餘費用由滑鐵盧大學 WUSA 嘅 SLEF 基金同我哋自己嘅實習人工支付。"
+      }
     }
   },
   "onboarding": {

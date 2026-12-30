@@ -1,8 +1,7 @@
-import { useId, useMemo } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FilterSection } from "@/features/search/components/FilterSection";
 import { MultiSelect } from "@/shared/ui/multi-select";
-import { SwitchField } from "@/shared/ui/switch-field";
 import { Input } from "@/shared/ui/input";
 import { Stack } from "@/shared/layout/stack";
 import { LocationPicker } from "@/features/search/components/LocationFilter";
@@ -46,8 +45,6 @@ export interface VisualFilterControls extends StartFromControls {
   setMinPrice: (value: string) => void;
   maxPrice: string;
   setMaxPrice: (value: string) => void;
-  registration: boolean;
-  setRegistration: (value: boolean) => void;
   selectedClubs: string[];
   setSelectedClubs: (value: string[]) => void;
 }
@@ -59,7 +56,6 @@ interface VisualFiltersProps {
 
 export function VisualFilters({ school, filters }: VisualFiltersProps) {
   const { t } = useTranslation();
-  const registrationId = useId();
   const { getSchoolTimezone } = useSchoolDirectory();
 
   const dayValues = useMemo(
@@ -171,14 +167,6 @@ export function VisualFilters({ school, filters }: VisualFiltersProps) {
       >
         <PriceRangeFields minPrice={filters.minPrice} maxPrice={filters.maxPrice} setMinPrice={filters.setMinPrice} setMaxPrice={filters.setMaxPrice} />
       </FilterSection>
-
-      {/* Requires Registration Filter: the switch is its own clear control. */}
-      <SwitchField
-        id={registrationId}
-        label={t("filters.registration")}
-        checked={filters.registration}
-        onCheckedChange={(checked) => filters.setRegistration(checked === true)}
-      />
     </Stack>
   );
 }
