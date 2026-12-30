@@ -1,3 +1,4 @@
+import { ROUTES } from "@/shared/constants/routes";
 import { Section } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
@@ -7,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/shared/ui/item";
+import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemRow, ItemTitle } from "@/shared/ui/item";
 import { StatCard } from "@/shared/ui/stat-card";
 import { DateLeaf, DateTile, IconTile, ImageTile } from "@/shared/ui/tile";
 import { Ticket } from "lucide-react";
@@ -75,6 +76,25 @@ export function CardsSection() {
             </ItemContent>
           </Item>
         </ItemGroup>
+      </ShowcaseBlock>
+      <ShowcaseBlock label="Item row as a card: it stands on its own and opens a page">
+        <div className="max-w-sm">
+          <ItemRow
+            variant="card"
+            size="xs"
+            media={
+              <ImageTile
+                size="lg"
+                src={null}
+                kind="poster"
+                fallback={<DateLeaf dtstartUtc="2026-11-27T23:00:00Z" locale="en" timeZone="America/Toronto" />}
+              />
+            }
+            title="Trivia Night"
+            facts={["Fri, Nov 27, 6:00 PM", "SLC Great Hall"]}
+            target={{ href: ROUTES.EVENTS }}
+          />
+        </div>
       </ShowcaseBlock>
     </Section>
   );

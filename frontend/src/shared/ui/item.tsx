@@ -1,5 +1,7 @@
 import * as React from "react"
+import NextLink from "next/link"
 import { cva, type VariantProps } from "class-variance-authority"
+import { ChevronRight } from "lucide-react"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/shared/lib/utils"
@@ -12,10 +14,13 @@ const itemVariants = cva(
         default: "bg-transparent",
         outline: "border-border",
         muted: "bg-muted/50",
+        // A row that stands on its own, not in an `ItemGroup`.
+        card: "rounded-xl border-border",
       },
       size: {
         default: "gap-4 p-4",
         sm: "gap-2.5 px-4 py-3",
+        xs: "gap-3 p-2",
       },
     },
     defaultVariants: {
@@ -129,6 +134,8 @@ const itemDescriptionVariants = cva(
         summary: "line-clamp-2 text-balance",
         // Every word, keeping the text's own line breaks; a long link wraps instead of overflowing.
         full: "whitespace-pre-line text-pretty break-words",
+        // A few short facts, each on its own line and cut where the row ends.
+        lines: "[&>span]:block [&>span]:truncate",
       },
     },
     defaultVariants: {
@@ -184,9 +191,68 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/** What a row opens: a page (on this site or another school's), or something on this one, such as a drawer. */
+type ItemRowTarget = {
+  href: string
+  /** Runs as the visitor follows the link. */
+  onFollow?: () => void
+} | { onOpen: () => void }
+
+/** One row of a list, led by its image tile: a click anywhere on it opens its target. */
+function ItemRow({
+  media,
+  title,
+  description,
+  facts,
+  target,
+  actions,
+  variant = "default",
+  size = "sm",
+}: Pick<VariantProps<typeof itemVariants>, "variant" | "size"> & {
+  media: React.ReactNode
+  title: React.ReactNode
+  description?: React.ReactNode
+  /** Short facts instead of a description, a line each: when, where. */
+  facts?: string[]
+  /** Null for a row that opens nothing, such as a submission still in review. */
+  target: ItemRowTarget | null
+  /** Its own controls, which keep their clicks; a row without any shows a chevron when it opens something. */
+  actions?: React.ReactNode
+}) {
+  return (
+    <Item variant={variant} size={size}>
+      <ItemMedia>{media}</ItemMedia>
+      <ItemContent>
+        <ItemTitle>
+          {target === null ? (
+            title
+          ) : "href" in target ? (
+            <ItemLink asChild>
+              <NextLink href={target.href} onClick={target.onFollow}>{title}</NextLink>
+            </ItemLink>
+          ) : (
+            <ItemLink type="button" onClick={target.onOpen}>
+              {title}
+            </ItemLink>
+          )}
+        </ItemTitle>
+        {description ? <ItemDescription>{description}</ItemDescription> : null}
+        {facts?.length ? <ItemDescription length="lines">{facts.map((fact) => <span key={fact}>{fact}</span>)}</ItemDescription> : null}
+      </ItemContent>
+      {actions ? (
+        <ItemActions>{actions}</ItemActions>
+      ) : target ? (
+        // Under the row's link, unlike its actions, so a click on it opens the row.
+        <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground rtl:rotate-180" />
+      ) : null}
+    </Item>
+  )
+}
+
 export {
   Item,
   ItemGroup,
+  ItemRow,
   ItemMedia,
   ItemContent,
   ItemActions,
@@ -194,3 +260,4 @@ export {
   ItemLink,
   ItemDescription,
 }
+export type { ItemRowTarget }

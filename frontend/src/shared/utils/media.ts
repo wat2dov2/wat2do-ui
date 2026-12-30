@@ -37,3 +37,16 @@ export function posterThumbnailUrl(src: string): string {
 export function logoThumbnailUrl(src: string): string {
   return storedThumbnailUrl(src, "/organization-logos/");
 }
+
+/** A small tile's picture (`ImageTile`): a poster, or a club's logo. */
+export interface TileImage {
+  src: string;
+  kind: "poster" | "logo";
+}
+
+/** The poster, or its club's logo when there is none. */
+export function tileImage(poster: string | null | undefined, logo: string | null | undefined): TileImage | null {
+  if (poster) return { src: poster, kind: "poster" };
+  if (logo) return { src: logo, kind: "logo" };
+  return null;
+}
