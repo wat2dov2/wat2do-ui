@@ -140,12 +140,13 @@
   "siteMessage": {
     "open": "Wyślij nam wiadomość",
     "title": "Napisz do nas",
-    "prompt": "Znasz wydarzenie, które pominęliśmy, albo widzisz błąd?",
+    "prompt": "Hej! Zapytaj mnie, co się dzieje, o klub albo o Wat2Do. Jestem AI, a zespół też czyta wiadomości.",
     "placeholder": "Wklej link lub napisz do nas",
-    "email": "E-mail, jeśli chcesz odpowiedź",
     "send": "Wyślij",
     "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
-    "aiHelper": "Asystent AI"
+    "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",
+    "aiHelper": "Asystent AI",
+    "writing": "Asystent AI pisze"
   },
   "modals": {
     "welcome": {

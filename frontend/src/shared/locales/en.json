@@ -131,12 +131,13 @@
   "siteMessage": {
     "open": "Send us a message",
     "title": "Tell us",
-    "prompt": "Know an event we missed, or see something wrong?",
+    "prompt": "Hi! Ask me what's on, about a club, or about Wat2Do. I'm an AI, and the team reads along.",
     "placeholder": "Paste a link or write to us",
-    "email": "Email, if you want an answer",
     "send": "Send",
     "received": "Thanks, we got it! A person will take a look.",
-    "aiHelper": "AI helper"
+    "leaveEmail": "Type your email here if you want a reply.",
+    "aiHelper": "AI helper",
+    "writing": "The AI helper is writing"
   },
   "modals": {
     "welcome": {

@@ -159,6 +159,19 @@
   animation: shake 360ms var(--ease-in-out-ui);
 }
 
+/* Three dots while somebody writes: each lifts and brightens in turn. */
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.35; translate: 0; }
+  30% { opacity: 1; translate: 0 -2px; }
+}
+[data-slot="typing-dots"] > [aria-hidden] {
+  opacity: 0.35;
+  animation: typing-dot 1.4s var(--ease-in-out-ui) infinite;
+  animation-delay: calc(var(--dot, 0) * 160ms);
+}
+[data-slot="typing-dots"] > :nth-last-child(2) { --dot: 1; }
+[data-slot="typing-dots"] > :nth-last-child(1) { --dot: 2; }
+
 /* A disclosure (<details>) slides open and shut instead of snapping. Its
    content stays drawn until the close has finished (allow-discrete). */
 details::details-content {
@@ -176,7 +189,8 @@ details[open]::details-content {
   :is([data-slot="dropdown-menu-item"], [data-slot="select-item"]),
   .animate-success-pulse,
   .animate-shake,
-  .animate-pulse-live {
+  .animate-pulse-live,
+  [data-slot="typing-dots"] > [aria-hidden] {
     animation: none !important;
   }
   [data-slot="switch-thumb"],

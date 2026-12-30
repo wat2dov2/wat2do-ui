@@ -134,12 +134,13 @@
   "siteMessage": {
     "open": "Schreib uns eine Nachricht",
     "title": "Sag es uns",
-    "prompt": "Fehlt ein Event oder stimmt etwas nicht?",
+    "prompt": "Hi! Frag mich, was los ist, nach einem Club oder nach Wat2Do. Ich bin eine KI, und das Team liest mit.",
     "placeholder": "Link einfügen oder uns schreiben",
-    "email": "E-Mail, wenn du eine Antwort möchtest",
     "send": "Senden",
     "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
-    "aiHelper": "KI-Helfer"
+    "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",
+    "aiHelper": "KI-Helfer",
+    "writing": "Der KI-Helfer schreibt"
   },
   "modals": {
     "welcome": {

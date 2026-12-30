@@ -137,12 +137,13 @@
   "siteMessage": {
     "open": "Envie-nos uma mensagem",
     "title": "Conte pra gente",
-    "prompt": "Sabe de um evento que deixamos passar ou viu algo errado?",
+    "prompt": "Oi! Pergunte o que está rolando, sobre um clube ou sobre o Wat2Do. Sou uma IA, e a equipe também lê as mensagens.",
     "placeholder": "Cole um link ou escreva para nós",
-    "email": "E-mail, se quiser uma resposta",
     "send": "Enviar",
     "received": "Obrigado, recebemos! Uma pessoa vai dar uma olhada.",
-    "aiHelper": "Assistente de IA"
+    "leaveEmail": "Digite seu e-mail aqui se quiser uma resposta.",
+    "aiHelper": "Assistente de IA",
+    "writing": "O assistente de IA está escrevendo"
   },
   "modals": {
     "welcome": {

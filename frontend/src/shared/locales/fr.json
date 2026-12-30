@@ -137,12 +137,13 @@
   "siteMessage": {
     "open": "Nous envoyer un message",
     "title": "Dites-nous",
-    "prompt": "Un événement nous a échappé, ou quelque chose ne va pas ?",
+    "prompt": "Bonjour ! Demandez-moi ce qu'il y a à faire, des infos sur un club ou sur Wat2Do. Je suis une IA, et l'équipe lit aussi les messages.",
     "placeholder": "Collez un lien ou écrivez-nous",
-    "email": "E-mail, si vous voulez une réponse",
     "send": "Envoyer",
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
-    "aiHelper": "Assistant IA"
+    "leaveEmail": "Écrivez votre e-mail ici si vous voulez une réponse.",
+    "aiHelper": "Assistant IA",
+    "writing": "L'assistant IA est en train d'écrire"
   },
   "modals": {
     "welcome": {

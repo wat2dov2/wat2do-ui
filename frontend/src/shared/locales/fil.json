@@ -134,12 +134,13 @@
   "siteMessage": {
     "open": "Magpadala sa amin ng mensahe",
     "title": "Sabihin sa amin",
-    "prompt": "May alam ka bang event na hindi namin nailista, o may nakita kang mali?",
+    "prompt": "Hi! Tanungin mo ako kung anong meron, tungkol sa isang club, o tungkol sa Wat2Do. AI ako, at binabasa rin ng team ang mga mensahe.",
     "placeholder": "Mag-paste ng link o sumulat sa amin",
-    "email": "Email, kung gusto mo ng sagot",
     "send": "Ipadala",
     "received": "Salamat, natanggap namin! May taong titingin dito.",
-    "aiHelper": "AI helper"
+    "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
+    "aiHelper": "AI helper",
+    "writing": "Nagsusulat ang AI helper"
   },
   "modals": {
     "welcome": {

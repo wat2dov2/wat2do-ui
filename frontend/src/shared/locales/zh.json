@@ -131,12 +131,13 @@
   "siteMessage": {
     "open": "给我们发消息",
     "title": "告诉我们",
-    "prompt": "有我们漏掉的活动，或发现哪里不对吗？",
+    "prompt": "你好！想知道有什么活动，或想了解社团和 Wat2Do，都可以问我。我是 AI，团队也会看消息。",
     "placeholder": "粘贴链接或给我们留言",
-    "email": "邮箱（如需回复）",
     "send": "发送",
     "received": "谢谢，我们收到了！会有真人查看。",
-    "aiHelper": "AI 助手"
+    "leaveEmail": "如需回复，请在这里输入你的邮箱。",
+    "aiHelper": "AI 助手",
+    "writing": "AI 助手正在输入"
   },
   "modals": {
     "welcome": {

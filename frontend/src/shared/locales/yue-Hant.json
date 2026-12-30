@@ -131,12 +131,13 @@
   "siteMessage": {
     "open": "傳訊息畀我哋",
     "title": "話我哋知",
-    "prompt": "有活動我哋漏咗，或者見到有嘢唔啱？",
+    "prompt": "你好！想知有咩活動，或者關於學會、Wat2Do 嘅嘢，都可以問我。我係 AI，團隊都會睇埋訊息。",
     "placeholder": "貼上連結或者寫低訊息",
-    "email": "電郵（想收到回覆先填）",
     "send": "傳送",
     "received": "多謝，我哋收到喇！會有真人睇。",
-    "aiHelper": "AI 助手"
+    "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
+    "aiHelper": "AI 助手",
+    "writing": "AI 助手輸入緊"
   },
   "modals": {
     "welcome": {

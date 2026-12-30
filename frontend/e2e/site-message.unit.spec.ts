@@ -9,17 +9,16 @@ const conversationId = "0b9f6a52-5d0c-4a39-9d8e-0c3a4f1d2e6b";
 const page = { hostname: "uwaterloo.wat2do.io", pathname: "/events" };
 
 test("a message is trimmed and names its page and school", () => {
-  expect(buildSiteMessage({ conversationId, body: "  instagram.com/p/abc\n", email: " me@example.com " }, page)).toEqual({
+  expect(buildSiteMessage({ conversationId, body: "  instagram.com/p/abc\n" }, page)).toEqual({
     conversation_id: conversationId,
     body: "instagram.com/p/abc",
     page_path: "/events",
     school: "uwaterloo",
-    email: "me@example.com",
   });
 });
 
-test("a message without an email or a school's site leaves them out", () => {
-  expect(buildSiteMessage({ conversationId, body: "Hi", email: " " }, { hostname: "wat2do.io", pathname: "/schools" })).toEqual({
+test("a message from no school's site names no school", () => {
+  expect(buildSiteMessage({ conversationId, body: "Hi" }, { hostname: "wat2do.io", pathname: "/schools" })).toEqual({
     conversation_id: conversationId,
     body: "Hi",
     page_path: "/schools",
@@ -27,11 +26,11 @@ test("a message without an email or a school's site leaves them out", () => {
 });
 
 test("nothing but spaces is not a message", () => {
-  expect(buildSiteMessage({ conversationId, body: " \n ", email: "me@example.com" }, page)).toBeNull();
+  expect(buildSiteMessage({ conversationId, body: " \n " }, page)).toBeNull();
 });
 
 test("a long address never keeps a message from being sent", () => {
-  const message = buildSiteMessage({ conversationId, body: "Hi", email: "" }, { ...page, pathname: `/${"x".repeat(5000)}` });
+  const message = buildSiteMessage({ conversationId, body: "Hi" }, { ...page, pathname: `/${"x".repeat(5000)}` });
   expect(message?.page_path).toHaveLength(siteMessages.maximum_page_path_length);
 });
 

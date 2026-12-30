@@ -55,8 +55,12 @@ function PopoverContent({
   variant = "default",
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
-  /** `panel`: a header and a list that scrolls on its own, edge to edge (the notification inbox). */
-  variant?: "default" | "menu" | "panel"
+  /**
+   * `panel`: a header and a list that scrolls on its own, edge to edge (the notification inbox).
+   * `chat`: a conversation between a header and a text box. It keeps one height, so nothing in it
+   * moves as lines are added, and is as wide as a phone allows.
+   */
+  variant?: "default" | "menu" | "panel" | "chat"
 }) {
   // Inside a drawer, portal into the drawer instead of the document body, or
   // the drawer's scroll lock leaves this content unscrollable.
@@ -73,6 +77,9 @@ function PopoverContent({
           variant === "menu" && "w-48 p-1",
           variant === "panel" &&
             "flex max-h-[min(28rem,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0",
+          variant === "chat" &&
+            // The room is measured after the first layout, which the window's own height stands in for.
+            "flex h-[min(36rem,var(--radix-popover-content-available-height,100dvh))] w-96 max-w-[calc(100vw-1rem)] flex-col overflow-hidden p-0",
           className
         )}
         {...props}
@@ -81,7 +88,7 @@ function PopoverContent({
   )
 }
 
-/** The title row of a `panel` popover. */
+/** The title row of a `panel` or `chat` popover. */
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

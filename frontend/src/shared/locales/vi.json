@@ -131,12 +131,13 @@
   "siteMessage": {
     "open": "Gửi tin nhắn cho chúng tôi",
     "title": "Cho chúng tôi biết",
-    "prompt": "Bạn biết sự kiện nào chúng tôi bỏ sót, hay thấy điều gì sai?",
+    "prompt": "Chào bạn! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
     "placeholder": "Dán liên kết hoặc viết cho chúng tôi",
-    "email": "Email, nếu bạn muốn được trả lời",
     "send": "Gửi",
     "received": "Cảm ơn, chúng tôi đã nhận được! Một người sẽ xem qua.",
-    "aiHelper": "Trợ lý AI"
+    "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
+    "aiHelper": "Trợ lý AI",
+    "writing": "Trợ lý AI đang viết"
   },
   "modals": {
     "welcome": {

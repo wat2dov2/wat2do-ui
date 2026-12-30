@@ -137,12 +137,13 @@
   "siteMessage": {
     "open": "Envíanos un mensaje",
     "title": "Cuéntanos",
-    "prompt": "¿Conoces un evento que se nos pasó o ves algo mal?",
+    "prompt": "¡Hola! Pregúntame qué eventos hay, por un club o sobre Wat2Do. Soy una IA, y el equipo también lee los mensajes.",
     "placeholder": "Pega un enlace o escríbenos",
-    "email": "Correo, si quieres una respuesta",
     "send": "Enviar",
     "received": "¡Gracias, lo recibimos! Una persona lo revisará.",
-    "aiHelper": "Asistente de IA"
+    "leaveEmail": "Escribe aquí tu correo si quieres una respuesta.",
+    "aiHelper": "Asistente de IA",
+    "writing": "El asistente de IA está escribiendo"
   },
   "modals": {
     "welcome": {

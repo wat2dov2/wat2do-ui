@@ -1,69 +1,39 @@
-import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUp, MessageCircle, X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import navLogo from "@/assets/wat2do-logo-nav.webp";
-import { useUserEmail } from "@/features/auth/hooks/useAuthState";
+import { MessageConversation } from "@/features/contact/components/MessageConversation";
 import { useSiteMessages } from "@/features/contact/hooks/useSiteMessages";
 import { controlBox } from "@/shared/config/controlBox";
 import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
+import { useKeyboardCover } from "@/shared/hooks/useKeyboardCover";
+import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import {
-  Popover,
-  PopoverBody,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTrigger,
-} from "@/shared/ui/popover";
-import { Spinner } from "@/shared/ui/spinner";
-import { Textarea } from "@/shared/ui/textarea";
+import { MessageBox } from "@/shared/ui/message-box";
+import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/shared/ui/popover";
 import { HIDDEN_BEHIND_OVERLAY_CLASS } from "@/shared/utils/openOverlay";
 
 /** The bubble's own height: the panel opens over it, down to the same corner. */
 const BUBBLE_SIZE_PX = 48;
-
-function MessageLine({ from, ref, children }: { from: "us" | "visitor"; ref?: Ref<HTMLParagraphElement>; children: ReactNode }) {
-  return (
-    <p
-      ref={ref}
-      className={cn(
-        "max-w-[85%] scroll-my-3 rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap wrap-anywhere",
-        from === "us"
-          ? "self-start rounded-bl-sm bg-secondary text-secondary-foreground"
-          : "self-end rounded-br-sm bg-primary text-primary-foreground",
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
-function scrollIntoPanel(line: HTMLElement | null) {
-  line?.scrollIntoView({ block: "nearest" });
-}
-
-/** Enter sends, as in any chat; Shift+Enter starts a line, and Enter that ends an IME word only ends it. */
-function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
-  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-  event.preventDefault();
-  event.currentTarget.form?.requestSubmit();
-}
+/** Kept between the panel and the window's edges. */
+const WINDOW_EDGE_PX = 8;
 
 /**
- * The round button in the bottom-right corner, and the panel it opens to write
- * to the team. A person reads each message. The AI helper answers it at once,
- * or else one fixed line says that it arrived.
+ * The round button in the bottom-right corner, and the chat it opens. The AI
+ * helper answers each message and a person reads it too; what the AI cannot
+ * answer waits for that person, which one fixed line says.
  */
 export function MessageBubble() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const signedIn = useUserEmail() !== null;
-  const { body, setBody, email, setEmail, sent, isSending, send } = useSiteMessages({ signedIn });
+  const { body, setBody, exchanges, canSend, send } = useSiteMessages();
   const coarsePointer = useCoarsePointer();
+  const coversPage = useMediaQuery("(max-width: 639px)");
+  const keyboardCover = useKeyboardCover();
   const textBox = useRef<HTMLTextAreaElement>(null);
 
   return (
@@ -81,8 +51,9 @@ export function MessageBubble() {
       <PopoverContent
         side="top"
         align="end"
-        sideOffset={-BUBBLE_SIZE_PX}
-        variant="panel"
+        sideOffset={keyboardCover - BUBBLE_SIZE_PX}
+        collisionPadding={WINDOW_EDGE_PX}
+        variant="chat"
         aria-label={t("siteMessage.title")}
         onOpenAutoFocus={(event) => {
           // On a phone, focusing the box would raise the keyboard over the panel.
@@ -102,59 +73,28 @@ export function MessageBubble() {
             </Button>
           </Stack>
         </PopoverHeader>
-        <PopoverBody role="log">
-          <Stack gap={2} className="p-3">
-            <MessageLine from="us">{t("siteMessage.prompt")}</MessageLine>
-            {sent.map(({ body: message, reply }, index) => (
-              <Fragment key={index}>
-                <MessageLine from="visitor">{message}</MessageLine>
-                <MessageLine ref={scrollIntoPanel} from="us">
-                  {reply === null ? t("siteMessage.received") : (
-                    <>
-                      <span className="block text-xs font-semibold">{t("siteMessage.aiHelper")}</span>
-                      {reply}
-                    </>
-                  )}
-                </MessageLine>
-              </Fragment>
-            ))}
-          </Stack>
-        </PopoverBody>
-        <form
-          className="shrink-0 border-t border-border p-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void send();
-          }}
-        >
-          <Stack gap={2}>
-            <Textarea
-              ref={textBox}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              onKeyDown={sendOnEnter}
-              maxLength={controlBox.siteMessages.maximumBodyLength}
-              readOnly={isSending}
-              placeholder={t("siteMessage.placeholder")}
-              aria-label={t("siteMessage.placeholder")}
-            />
-            <Stack direction="horizontal" gap={2} align="center" justify="end">
-              {signedIn ? null : (
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  placeholder={t("siteMessage.email")}
-                  aria-label={t("siteMessage.email")}
-                />
-              )}
-              <Button type="submit" size="icon" disabled={isSending || !body.trim()} aria-label={t("siteMessage.send")}>
-                {isSending ? <Spinner aria-hidden /> : <ArrowUp />}
-              </Button>
-            </Stack>
-          </Stack>
-        </form>
+        <MessageConversation
+          exchanges={exchanges}
+          // The page it opens lies behind the panel on a phone.
+          onFollow={() => { if (coversPage) setOpen(false); }}
+        />
+        {/* The conversation fades out into the box instead of stopping at a line. */}
+        <div className="relative shrink-0 px-3 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-surface before:to-transparent">
+          <MessageBox
+            textRef={textBox}
+            value={body}
+            onChange={setBody}
+            onSend={() => {
+              // The answer needs the room that a phone's keyboard takes.
+              if (coarsePointer) textBox.current?.blur();
+              void send();
+            }}
+            canSend={canSend}
+            label={t("siteMessage.placeholder")}
+            sendLabel={t("siteMessage.send")}
+            maxLength={controlBox.siteMessages.maximumBodyLength}
+          />
+        </div>
       </PopoverContent>
     </Popover>
   );
