@@ -54,7 +54,7 @@
     "noEventsScheduled": "Không có sự kiện nào được lên lịch",
     "noEventsScheduledDesc": "Hiện tại không có sự kiện nào được lên lịch. Hãy quay lại sau!",
     "noInstitutionalEvents": "Chưa có sự kiện nào của nhà trường",
-    "noInstitutionalEventsDesc": "Nhà trường và hội sinh viên chưa có gì sắp diễn ra. Hãy quay lại sau!",
+    "noInstitutionalEventsDesc": "Nhà trường chưa có gì sắp diễn ra. Hãy quay lại sau!",
     "dateFilter": {
       "label": "Ngày diễn ra sự kiện",
       "any": "Bất kỳ ngày nào",

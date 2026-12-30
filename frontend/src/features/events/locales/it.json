@@ -56,7 +56,7 @@
     "noEventsScheduled": "Nessun evento programmato",
     "noEventsScheduledDesc": "Al momento non ci sono eventi programmati. Riprova più tardi!",
     "noInstitutionalEvents": "Ancora nessun evento dell'università",
-    "noInstitutionalEventsDesc": "Niente in programma dall'università o dalla sua unione studentesca. Torna più tardi!",
+    "noInstitutionalEventsDesc": "Niente in programma dall'università. Torna più tardi!",
     "dateFilter": {
       "label": "Data dell’evento",
       "any": "Qualsiasi giorno",

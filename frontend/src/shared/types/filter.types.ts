@@ -11,9 +11,8 @@ export type EventDateFilter =
 export type EventBrowseView = "grid" | "map" | "calendar";
 
 /**
- * Whose events the page lists: student clubs' alone, everyone's, or only the
- * institution's (the campus's own and the student union's,
- * `clubs.organizer_kind`).
+ * Whose events the page lists: the clubs' and student unions' alone, everyone's,
+ * or only the institution's, what the campus itself runs (`clubs.organizer_kind`).
  */
 export type EventHostScope = "clubs" | "all" | "institutional";
 

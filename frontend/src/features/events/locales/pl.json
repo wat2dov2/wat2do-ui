@@ -57,7 +57,7 @@
     "noEventsScheduled": "Brak zaplanowanych wydarzeń",
     "noEventsScheduledDesc": "Obecnie nie ma zaplanowanych wydarzeń. Sprawdź później!",
     "noInstitutionalEvents": "Brak wydarzeń uczelni",
-    "noInstitutionalEventsDesc": "Uczelnia ani samorząd studencki nic teraz nie planują. Zajrzyj później!",
+    "noInstitutionalEventsDesc": "Uczelnia nic teraz nie planuje. Zajrzyj później!",
     "dateFilter": {
       "label": "Data wydarzenia",
       "any": "Dowolny dzień",

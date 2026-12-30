@@ -67,7 +67,7 @@ test("a chosen place with no upcoming events stays listed so it can be unselecte
 });
 
 test("a place counts only what the host choice lists, so its number is what picking it shows", () => {
-  const nonClubs: NonClubHosts = { campus: new Set([7]), studentGov: new Set([6]), preview: [] };
+  const nonClubs: NonClubHosts = { campus: new Set([7, 6]), preview: [] };
   const hosted = [
     { ...event(1, "Palestra"), club_id: 7, sports_game: true },
     { ...event(2, "Palestra"), club_id: 7, sports_game: true },

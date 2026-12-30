@@ -83,7 +83,7 @@ export function EventCardImage({
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
   const { hosts, nonClub } = useEventHosts(event);
   // With no poster, a directory's or the campus's event shows its host's own picture, never a drawn one (Tony, 2026-12-25).
-  const isProfileFallback = !event.source_image_url && (event.is_directory_event || nonClub === "campus");
+  const isProfileFallback = !event.source_image_url && (event.is_directory_event || nonClub);
   const imageSrc = isProfileFallback ? event.club_logo_url : event.source_image_url;
   const canExpandImage = variant === "detail" && imageSrc && !event.source_video_url && !isProfileFallback;
 

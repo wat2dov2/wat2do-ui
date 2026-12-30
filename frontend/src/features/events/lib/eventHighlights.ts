@@ -1,6 +1,6 @@
 import { drawnTitleSvg } from "@/features/events/lib/titleSvg";
 import { recursAtLeastThreeWeeks } from "@/features/search/api/searchService";
-import { eventNonClubKind, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
+import { isCampusEvent, type NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
 import { controlBox } from "@/shared/config/controlBox";
 import type { Event } from "@/shared/types";
 import { getPrimaryOccurrence, hasActiveEventOccurrence, isWithinNewWindow } from "@/shared/utils/date";
@@ -121,7 +121,7 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number, no
   const now = new Date(nowMs);
   const soonestFirst = soonestEvents(events, nowMs);
   const { rowCardCount } = controlBox.eventDiscovery.highlights;
-  const clubEvents = soonestFirst.filter(({ event }) => eventNonClubKind(event, nonClubs) === null);
+  const clubEvents = soonestFirst.filter(({ event }) => !isCampusEvent(event, nonClubs));
   const featured = pickFeaturedEvents(clubEvents, nowMs);
   const shown = new Set(featured.map(event => event.id));
   const upcoming = soonestFirst.map(({ event }) => event);
@@ -149,6 +149,6 @@ export function buildEventHighlights(events: readonly Event[], nowMs: number, no
  */
 export function withoutNonClubEvents(highlights: EventHighlights, nonClubs: NonClubHosts | null): EventHighlights {
   if (nonClubs === null) return highlights;
-  const clubEvents = (events: Event[]) => events.filter(event => eventNonClubKind(event, nonClubs) === null);
+  const clubEvents = (events: Event[]) => events.filter(event => !isCampusEvent(event, nonClubs));
   return { ...highlights, featured: clubEvents(highlights.featured), fresh: clubEvents(highlights.fresh) };
 }

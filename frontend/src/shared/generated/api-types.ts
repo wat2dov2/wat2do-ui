@@ -1039,7 +1039,7 @@ export interface paths {
         };
         /**
          * List Campus Clubs
-         * @description The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.
+         * @description The school's hosts that are not student clubs (those its campus runs), for the accounts trying campus events out; 404 for every other account.
          */
         get: operations["list_campus_clubs_clubs_campus_get"];
         put?: never;
@@ -2627,8 +2627,6 @@ export interface components {
         CampusClubs: {
             /** @description Those the campus runs. */
             club_ids: number[];
-            /** @description Its student unions, graduate and college ones included. */
-            student_gov_ids: number[];
             /**
              * @description The offices no public page or list has yet (`preview`), each with how
              *     many events it runs that are not open to everyone yet; `club_ids` has
@@ -4282,8 +4280,6 @@ export interface components {
         NonClubHosts: {
             /** @description Those the campus runs: its offices, varsity athletics and the like. */
             campus: number[];
-            /** @description Its student unions, graduate and college ones included. */
-            student_gov: number[];
         };
         /** @description What a notification's words need; each kind fills only its own. */
         NotificationDetails: {

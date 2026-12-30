@@ -59,7 +59,7 @@
     "noEventsScheduled": "لا توجد فعاليات مجدولة",
     "noEventsScheduledDesc": "لا توجد فعاليات مجدولة حاليا. تحقق لاحقًا!",
     "noInstitutionalEvents": "لا توجد فعاليات جامعية بعد",
-    "noInstitutionalEventsDesc": "لا يوجد شيء قادم من الجامعة أو اتحاد الطلبة. عد لاحقًا!",
+    "noInstitutionalEventsDesc": "لا يوجد شيء قادم من الجامعة. عد لاحقًا!",
     "dateFilter": {
       "label": "تاريخ الفعالية",
       "any": "أي يوم",

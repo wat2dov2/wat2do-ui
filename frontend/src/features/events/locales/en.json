@@ -54,7 +54,7 @@
     "noEventsScheduled": "No events scheduled",
     "noEventsScheduledDesc": "No events are currently scheduled. Check back later!",
     "noInstitutionalEvents": "No university events yet",
-    "noInstitutionalEventsDesc": "Nothing from the university or its student union is coming up. Check back later!",
+    "noInstitutionalEventsDesc": "Nothing from the university is coming up. Check back later!",
     "dateFilter": {
       "label": "Event date",
       "any": "Any day",

@@ -3596,7 +3596,7 @@
           "clubs"
         ],
         "summary": "List Campus Clubs",
-        "description": "The school's hosts that are not student clubs (its campus's and its student unions), for the accounts trying campus events out; 404 for every other account.",
+        "description": "The school's hosts that are not student clubs (those its campus runs), for the accounts trying campus events out; 404 for every other account.",
         "operationId": "list_campus_clubs_clubs_campus_get",
         "parameters": [
           {
@@ -9272,7 +9272,6 @@
         "description": "A school's hosts that are not student clubs, by club id.",
         "required": [
           "club_ids",
-          "student_gov_ids",
           "preview_clubs"
         ],
         "properties": {
@@ -9283,14 +9282,6 @@
               "format": "int64"
             },
             "description": "Those the campus runs."
-          },
-          "student_gov_ids": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Its student unions, graduate and college ones included."
           },
           "preview_clubs": {
             "type": "array",
@@ -14089,8 +14080,7 @@
         "type": "object",
         "description": "A school's hosts that are not student clubs, by club id.",
         "required": [
-          "campus",
-          "student_gov"
+          "campus"
         ],
         "properties": {
           "campus": {
@@ -14100,14 +14090,6 @@
               "format": "int64"
             },
             "description": "Those the campus runs: its offices, varsity athletics and the like."
-          },
-          "student_gov": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "description": "Its student unions, graduate and college ones included."
           }
         }
       },

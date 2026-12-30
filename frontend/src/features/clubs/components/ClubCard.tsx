@@ -6,7 +6,6 @@ import { AvatarStack } from "@/shared/ui/avatar-stack";
 import { ClubVerifiedCheck } from "@/features/clubs/components/ClubVerifiedCheck";
 import { ClubFollowButton } from "@/features/clubs/components/ClubFollowButton";
 import { NonClubHostIcon } from "@/features/clubs/components/NonClubHostIcon";
-import type { NonClubKind } from "@/features/clubs/lib/nonClubHosts";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { getClubCategoryConfig } from "@/shared/data/clubCategoryStyles";
 import { translateCategory } from "@/shared/utils/event";
@@ -51,8 +50,8 @@ const CARD_ACTION_SELECTOR = "[data-club-card-action]";
 interface ClubCardProps {
   club: Club;
   isSaved?: boolean;
-  /** Why it is not a student club (`nonClubKind`): the icon its events' badges have stands under its name, where a long name never hides it. */
-  nonClub?: NonClubKind | null;
+  /** The campus runs it, not students (`isCampusHost`): the icon its events' badges have stands under its name, where a long name never hides it. */
+  nonClub?: boolean;
   onClubClick?: (club: Club) => void;
   onCategoryClick?: (category: string) => void;
   /** The card is on the first screen, so its logo loads with the page. */
@@ -62,7 +61,7 @@ interface ClubCardProps {
 function ClubCardComponent({
   club,
   isSaved = false,
-  nonClub = null,
+  nonClub = false,
   onClubClick,
   onCategoryClick,
   logoPriority = false,
@@ -155,7 +154,7 @@ function ClubCardComponent({
           <div className={CLUB_CARD_CLASSES.handleRow}>
             {nonClub ? (
               <span data-club-card-action>
-                <NonClubHostIcon kind={nonClub} badgeFocused={false} />
+                <NonClubHostIcon badgeFocused={false} />
               </span>
             ) : null}
             {showHandle ? (

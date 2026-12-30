@@ -212,7 +212,7 @@ interface MockOptions {
   /** Fields that event 1 carries in this test only. */
   firstEvent?: Partial<(typeof EVENTS)[number]>;
   /** The school's campus events are open to everyone, and these hosts are not student clubs. */
-  nonClubHosts?: { campus: number[]; student_gov: number[] };
+  nonClubHosts?: { campus: number[] };
   /** The ids of the events that are varsity games in this test only. */
   varsityGames?: number[];
   /** Every school the site lists; the page's own school alone without it. */

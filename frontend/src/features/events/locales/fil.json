@@ -55,7 +55,7 @@
     "noEventsScheduled": "Walang naka-iskedyul na mga kaganapan",
     "noEventsScheduledDesc": "Walang kasalukuyang naka-iskedyul na mga kaganapan. Balik-balikan mamaya!",
     "noInstitutionalEvents": "Wala pang event ng unibersidad",
-    "noInstitutionalEventsDesc": "Walang paparating mula sa unibersidad o unyon ng mga mag-aaral. Bumalik mamaya!",
+    "noInstitutionalEventsDesc": "Walang paparating mula sa unibersidad. Bumalik mamaya!",
     "dateFilter": {
       "label": "Petsa ng event",
       "any": "Kahit anong araw",
