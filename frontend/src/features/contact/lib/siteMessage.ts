@@ -1,4 +1,3 @@
-import type { ApiEventPublicResponse } from "@/shared/generated";
 import type { components } from "@/shared/generated/api-types";
 import { controlBox } from "@/shared/config/controlBox";
 import { getHostnameSchoolStatus } from "@/shared/constants/schools";
@@ -6,17 +5,7 @@ import { getHostnameSchoolStatus } from "@/shared/constants/schools";
 /** All of a message but its proof of work, which is made as it is sent. */
 export type SiteMessage = Omit<components["schemas"]["SiteMessageCreate"], "proof">;
 
-/** What the API answers a message with. Written by hand until the generated `SiteMessageResponse` has these fields. */
-export interface SiteMessageAnswer {
-  /** The AI's words, or null when only a person will answer. */
-  reply: string | null;
-  /** The events it names, best first. */
-  events: ApiEventPublicResponse[];
-  /** The open roles it names. */
-  positions: { id: number; title: string; club: string | null }[];
-  /** Whether we have an address to write back to, from the account or typed earlier. */
-  can_write_back: boolean;
-}
+export type SiteMessageAnswer = components["schemas"]["SiteMessageResponse"];
 
 interface SiteMessageDraft {
   conversationId: string;

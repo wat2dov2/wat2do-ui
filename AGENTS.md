@@ -518,7 +518,6 @@ Each message carries a proof of work the browser solves by itself (`site_message
 On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.
 Dots stand where an answer will come, and it takes their place without moving what the visitor is reading; a message that fails goes back to the box.
 The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`); a role has no page of its own, so its card opens the positions page searched for its title.
-The answer's type is `SiteMessageAnswer` in `frontend/src/features/contact/lib/siteMessage.ts`, written by hand until the generated API types have its fields.
 
 ### Club tickets and money
 
