@@ -36,7 +36,13 @@ export function MoreFiltersButton({ open, onOpenChange, filterCount, children }:
         <span aria-hidden="true" className="flex size-5 items-center justify-center text-xs tabular-nums">
           {filterCount > 0 ? filterCount : <SlidersHorizontal />}
         </span>
-        <span className="max-sm:hidden">{t("common.moreFilters")}</span>
+        {/* Its words get bolder with a filter on: a hidden bold copy always holds their room. */}
+        <span
+          data-label={t("common.moreFilters")}
+          className="grid justify-items-center after:invisible after:h-0 after:overflow-hidden after:font-medium after:content-[attr(data-label)] max-sm:hidden"
+        >
+          {t("common.moreFilters")}
+        </span>
       </Button>
       <DrawerContent className="max-w-sm!">
         <DrawerHeader className="sr-only">
