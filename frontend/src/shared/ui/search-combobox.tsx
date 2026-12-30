@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -33,6 +34,8 @@ export interface SearchComboboxProps<T> {
   getLabel: (item: T) => string;
   /** Additional client-side search terms beyond the item label and key. */
   getSearchTerms?: (item: T) => readonly string[];
+  /** Heading over a run of results that share it. Items come in the order of their groups. */
+  getGroupLabel?: (item: T) => string | undefined;
   /** Text shown on the trigger button (selected label or placeholder). */
   displayValue: string;
   /** Optional catch-all choice pinned before filtered results when it matches the query. */
@@ -81,6 +84,7 @@ export function SearchCombobox<T>({
   getKey,
   getLabel,
   getSearchTerms,
+  getGroupLabel,
   displayValue,
   allOption,
   isPlaceholder = false,
@@ -131,6 +135,17 @@ export function SearchCombobox<T>({
       ...matchingItems.filter((item) => getKey(item) !== allKey),
     ];
   }, [allOption, getKey, getLabel, getSearchTerms, items, search]);
+
+  const groups = useMemo(() => {
+    const runs: { label: string | undefined; results: { item: T; index: number }[] }[] = [];
+    displayedResults.forEach((item, index) => {
+      const label = getGroupLabel?.(item);
+      const lastRun = runs.at(-1);
+      if (lastRun && lastRun.label === label) lastRun.results.push({ item, index });
+      else runs.push({ label, results: [{ item, index }] });
+    });
+    return runs;
+  }, [displayedResults, getGroupLabel]);
 
   const handleOpenChange = useCallback((nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -193,6 +208,46 @@ export function SearchCombobox<T>({
   };
 
   const showEmpty = displayedResults.length === 0;
+
+  const renderResult = ({ item, index }: { item: T; index: number }) => {
+    const key = getKey(item);
+    const selected = key === selectedKey;
+    return (
+      <button
+        key={key}
+        id={`${listId}-${index}`}
+        role="option"
+        aria-selected={selected}
+        data-active={index === activeIndex}
+        tabIndex={-1}
+        type="button"
+        {...createAdaptivePressHandlers({
+          preferClick: mobileClickActivation || filterClickActivation,
+          onClick: () => handleSelect(item),
+        })}
+        onPointerMove={() => setActiveIndex(index)}
+        className={cn(
+          "w-full flex items-center gap-2 px-2 py-2 text-sm rounded-xl text-left transition-colors",
+          // Room for the group's heading, which stays over the results scrolling under it.
+          getGroupLabel && "scroll-mt-7",
+          selected
+            ? "bg-primary text-primary-foreground"
+            : "text-foreground hover:bg-surface-hover data-[active=true]:bg-surface-hover",
+        )}
+      >
+        {showSelectedCheck ? (
+          <Check
+            className={cn(
+              "w-4 h-4 shrink-0",
+              selected ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ) : null}
+        {renderItemIcon?.(item)}
+        <span className="truncate">{getLabel(item)}</span>
+      </button>
+    );
+  };
 
   const triggerClasses = cn(VARIANT_TRIGGER_STYLES[variant], triggerClassName);
   const contentStyles = cn(
@@ -274,43 +329,21 @@ export function SearchCombobox<T>({
               {emptyLabel}
             </div>
           ) : (
-            displayedResults.map((item, index) => {
-              const key = getKey(item);
-              const selected = key === selectedKey;
-              return (
-                <button
-                  key={key}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={selected}
-                  data-active={index === activeIndex}
-                  tabIndex={-1}
-                  type="button"
-                  {...createAdaptivePressHandlers({
-                    preferClick: mobileClickActivation || filterClickActivation,
-                    onClick: () => handleSelect(item),
-                  })}
-                  onPointerMove={() => setActiveIndex(index)}
-                  className={cn(
-                    "w-full flex items-center gap-2 px-2 py-2 text-sm rounded-xl text-left transition-colors",
-                    selected
-                      ? "bg-primary text-primary-foreground"
-                      : "text-foreground hover:bg-surface-hover data-[active=true]:bg-surface-hover",
-                  )}
-                >
-                  {showSelectedCheck ? (
-                    <Check
-                      className={cn(
-                        "w-4 h-4 shrink-0",
-                        selected ? "opacity-100" : "opacity-0",
-                      )}
-                    />
-                  ) : null}
-                  {renderItemIcon?.(item)}
-                  <span className="truncate">{getLabel(item)}</span>
-                </button>
-              );
-            })
+            groups.map(({ label, results }, groupIndex) =>
+              label ? (
+                <div key={label} role="group" aria-labelledby={`${listId}-group-${groupIndex}`}>
+                  <p
+                    id={`${listId}-group-${groupIndex}`}
+                    className="sticky top-0 z-10 bg-surface-elevated px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
+                  >
+                    {label}
+                  </p>
+                  {results.map(renderResult)}
+                </div>
+              ) : (
+                <Fragment key={groupIndex}>{results.map(renderResult)}</Fragment>
+              ),
+            )
           )}
         </div>
       </PopoverContent>

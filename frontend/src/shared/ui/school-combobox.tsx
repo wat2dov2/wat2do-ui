@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   SearchCombobox,
@@ -6,10 +6,12 @@ import {
 } from "@/shared/ui/search-combobox";
 import { Highlighter } from "@/shared/ui/highlighter";
 import { SchoolIcon } from "@/shared/ui/school-icon";
+import { schoolCountry, sortSchoolsByCountry } from "@/shared/campus/campusLocations";
 import { DEFAULT_SCHOOL, resolveSchool } from "@/shared/constants/schools";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { schoolSearchTerms } from "@/shared/lib/schoolSearch";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 
 interface SchoolComboboxProps {
   value: string;
@@ -34,8 +36,9 @@ export function SchoolCombobox({
   triggerClassName,
   showHighlight = true,
 }: SchoolComboboxProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { schools, getSchoolName } = useSchoolDirectory();
+  const byCountry = useQuickUi();
 
   // The trigger names the chosen school, or the default school when nothing is
   // chosen and there is no placeholder; only a named school gets its mark.
@@ -46,6 +49,19 @@ export function SchoolCombobox({
     if (placeholder) return placeholder;
     return getSchoolName(DEFAULT_SCHOOL);
   }, [getSchoolName, placeholder, value]);
+
+  const items = useMemo(
+    () => (byCountry ? sortSchoolsByCountry(schools, value || DEFAULT_SCHOOL) : schools),
+    [byCountry, schools, value],
+  );
+  const countryNames = useMemo(
+    () => new Intl.DisplayNames([i18n.language], { type: "region" }),
+    [i18n.language],
+  );
+  const getCountryName = useCallback((school: SchoolSummary) => {
+    const country = schoolCountry(school.slug);
+    return country && countryNames.of(country);
+  }, [countryNames]);
 
   // The school's own pair, not the app's: this is the one place in the nav that
   // names where you are, so it is marked in that school's colour and inked in
@@ -66,10 +82,11 @@ export function SchoolCombobox({
     <SearchCombobox<SchoolSummary>
       selectedKey={value}
       onSelect={(school) => onChange(school.slug)}
-      items={schools}
+      items={items}
       getKey={(school) => school.slug}
       getLabel={(school) => school.name}
       getSearchTerms={schoolSearchTerms}
+      getGroupLabel={byCountry ? getCountryName : undefined}
       displayValue={displayValue}
       isPlaceholder={!value && Boolean(placeholder)}
       renderTriggerLabel={renderTriggerLabel}

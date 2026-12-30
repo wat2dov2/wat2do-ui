@@ -53,6 +53,23 @@ export function groupSchoolsByRegion(schools: readonly SchoolSummary[]): CampusR
     .map(([name, region]) => ({ name, schools: region.schools.sort(byName) }));
 }
 
+/** The country `school`'s main campus is in, or undefined for a school without a campus address. */
+export const schoolCountry = (school: string) => campusAddress(school)?.addressCountry;
+
+/**
+ * The schools with the country of `nearSchool` first, then Canada's before the
+ * United States', each country's schools in the order given.
+ */
+export function sortSchoolsByCountry(schools: readonly SchoolSummary[], nearSchool: string): SchoolSummary[] {
+  const nearCountry = schoolCountry(nearSchool);
+  const rank = ({ slug }: SchoolSummary) => {
+    const country = schoolCountry(slug);
+    if (!country) return COUNTRY_ORDER.length;
+    return country === nearCountry ? -1 : COUNTRY_ORDER.indexOf(country);
+  };
+  return [...schools].sort((left, right) => rank(left) - rank(right));
+}
+
 /** A campus centre as the map takes it. */
 export type CampusCenter = [longitude: number, latitude: number];
 

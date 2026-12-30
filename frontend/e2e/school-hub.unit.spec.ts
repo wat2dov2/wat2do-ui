@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createRequire } from "node:module";
 import type { SchoolSummary } from "../src/shared/api/schools.api";
-import { groupSchoolsByRegion, nearbySchools } from "../src/shared/campus/campusLocations";
+import { groupSchoolsByRegion, nearbySchools, sortSchoolsByCountry } from "../src/shared/campus/campusLocations";
 import { isBrandHostname } from "../src/shared/constants/schools";
 import { renderSitemapIndex, renderUrlset } from "../src/shared/lib/sitemaps";
 
@@ -53,6 +53,17 @@ test("the hub groups campuses by province or state, Canada's first, each group a
     ["California", ["berkeley"]],
     ["New York", ["columbia", "cornell"]],
   ]);
+});
+
+test("the school menu lists the country you are in first, each country's schools in the order given", () => {
+  const order = (nearSchool: string) =>
+    sortSchoolsByCountry([schools[5]!, summary("testu", "Test University"), ...schools.slice(0, 5), ...schools.slice(6)], nearSchool)
+      .map((school) => school.slug);
+  const canadian = ["uwaterloo", "wlu", "guelph", "udem", "ubc"];
+  const american = ["berkeley", "cornell", "columbia"];
+  expect(order("guelph")).toEqual([...canadian, ...american, "testu"]);
+  expect(order("columbia")).toEqual([...american, ...canadian, "testu"]);
+  expect(order("testu")).toEqual([...canadian, ...american, "testu"]);
 });
 
 test("the footer's nearby campuses are the closest others, nearest first", () => {
