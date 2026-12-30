@@ -1355,6 +1355,12 @@ class GoogleAnalyticsControl(_ControlModel):
     measurement_id: str = Field(pattern=r"^(G-[A-Z0-9]+)?$")
 
 
+class SignupPromptControl(_ControlModel):
+    # The schools whose sign-up popup says Wat2Do is the only event platform scraping Instagram there: those where a
+    # search on 2026-12-25 found no other site or app that does. Leave a school out as soon as one appears.
+    only_instagram_reader_schools: list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")]]
+
+
 class DiscoveryQueriesControl(_ControlModel):
     excluded_account_emails: tuple[EmailStr, ...]
     maximum_search_length: int = Field(gt=0)
@@ -2552,6 +2558,7 @@ class ControlBox(_ControlModel):
     discovery_cache: DiscoveryCacheControl
     discovery_queries: DiscoveryQueriesControl
     google_analytics: GoogleAnalyticsControl
+    signup_prompt: SignupPromptControl
     event_discovery: EventDiscoveryControl
     client_cache: ClientCacheControl
     interaction_tracking: InteractionTrackingControl

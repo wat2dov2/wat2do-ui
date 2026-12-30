@@ -249,6 +249,7 @@ export async function installMocks(
         interest_to_categories: {}, report_statuses: ["pending", "resolved", "dismissed"],
       });
     }
+    if (path === "/meta/daily-reads") return json({ instagram_profiles: 15_364, campus_websites: 184 });
     if (path === "/schools") {
       const listed = { ...school, non_club_hosts: nonClubHosts };
       return json(directory?.map(other => (other.slug === school.slug ? listed : other)) ?? [listed]);

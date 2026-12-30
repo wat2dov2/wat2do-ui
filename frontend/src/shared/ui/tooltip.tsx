@@ -58,19 +58,21 @@ interface TapTooltipProps {
   children: React.ReactElement
   /** Shows it whatever the pointer does, for a trigger inside a control that holds the keyboard's focus for it. */
   shown?: boolean
+  /** Text to read rather than a label: a tap keeps it up until the next press elsewhere. */
+  stays?: boolean
 }
 
 /**
  * A tooltip that a tap shows too, since a touch screen cannot hover.
  *
  * Hover and keyboard focus show it like any tooltip. A tap or click shows it for
- * a moment, then it hides on its own. Pressing the trigger never also presses
+ * a moment, then it hides on its own, unless it `stays`. Pressing the trigger never also presses
  * what holds it, such as an event card: the mouse press and Enter or Space stop
  * at the trigger, and its click is prevented. The click itself still bubbles, so
  * an open tooltip or menu elsewhere sees it and closes; cards already leave clicks
  * on their own buttons alone.
  */
-function TapTooltip({ content, children, shown = false }: TapTooltipProps) {
+function TapTooltip({ content, children, shown = false, stays = false }: TapTooltipProps) {
   const [open, setOpen] = React.useState(false)
   const trigger = React.useRef<HTMLButtonElement>(null)
   const hideTimer = React.useRef<number | undefined>(undefined)
@@ -104,7 +106,7 @@ function TapTooltip({ content, children, shown = false }: TapTooltipProps) {
           event.preventDefault()
           window.clearTimeout(hideTimer.current)
           setOpen(true)
-          hideTimer.current = window.setTimeout(() => setOpen(false), TAP_TOOLTIP_MS)
+          if (!stays) hideTimer.current = window.setTimeout(() => setOpen(false), TAP_TOOLTIP_MS)
         }}
       >
         {children}

@@ -97,6 +97,7 @@ PUBLIC_ENDPOINTS = (
     Endpoint("/positions/stats", "/positions/stats?school={school}", False),
     Endpoint("/positions/", "/positions/?school={school}&page=1&page_size=20", False),
     Endpoint("/meta/constants", "/meta/constants", False),
+    Endpoint("/meta/daily-reads", "/meta/daily-reads", False),
     Endpoint(
         "/clubs/",
         "/clubs/?school={school}&page=1&page_size=20",

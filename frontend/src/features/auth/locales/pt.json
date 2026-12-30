@@ -51,10 +51,18 @@
     "signedInHeading": "Você entrou.",
     "signedInDescription": "Você pode fechar esta janela e continuar de onde parou.",
     "signupPrompt": {
-      "heading": "Entre no Wat2Do de graça",
-      "description": "Salve eventos, diga que você vai e receba um lembrete antes de cada um começar.",
+      "onlyClaim": "Somos a única plataforma de eventos que vasculha o Instagram todos os dias em {{school}}",
+      "claim": "Vasculhamos o Instagram todos os dias em busca de eventos em {{school}}",
+      "description": "Entre de graça para salvar eventos e receber um lembrete antes de cada um começar.",
       "upcomingEvents": "Próximos eventos",
-      "openPositions": "Vagas abertas"
+      "openPositions": "Vagas abertas",
+      "story": {
+        "title": "Vasculhar o Instagram todos os dias é caro.",
+        "effort": "Gastamos milhares de dólares e milhares de horas para baratear isso. Compramos um Mac mini, que funciona 24 horas por dia, 7 dias por semana.",
+        "reads": "Nas últimas 24 horas, ele leu {{profiles}} perfis do Instagram e {{websites}} sites universitários.",
+        "cost": "Antes custava US$ 100 por mês para uma única universidade. Agora custa US$ 10 por mês em eletricidade para {{schools}} universidades.",
+        "money": "Não ganhamos dinheiro com o Wat2Do. O fundo SLEF da WUSA, em Waterloo, e nossos próprios salários de estágio cobrem o resto."
+      }
     }
   },
   "onboarding": {

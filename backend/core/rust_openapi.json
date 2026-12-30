@@ -4753,6 +4753,28 @@
         }
       }
     },
+    "/meta/daily-reads": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Get Daily Reads",
+        "description": "Public: how many Instagram profiles and campus websites were read in the last 24 hours.",
+        "operationId": "get_daily_reads_meta_daily_reads_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyReadsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/instagram-publishing/batches/": {
       "get": {
         "tags": [
@@ -10232,6 +10254,26 @@
             "type": "string",
             "maxLength": 5000,
             "minLength": 1
+          }
+        }
+      },
+      "DailyReadsResponse": {
+        "type": "object",
+        "description": "What the Mac read in the last 24 hours to find events.",
+        "required": [
+          "instagram_profiles",
+          "campus_websites"
+        ],
+        "properties": {
+          "instagram_profiles": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Clubs' Instagram profiles, each counted once."
+          },
+          "campus_websites": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Universities' websites, each counted once however many of its calendars were read."
           }
         }
       },

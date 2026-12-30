@@ -7,6 +7,7 @@ import {
   signupPromptWaitMs,
   signupPromptWatchesScrollOn,
 } from "../src/features/auth/lib/signupPrompt";
+import { onlyInstagramReader } from "../src/features/auth/lib/signupPromptClaim";
 import { signupPromptHighlights } from "../src/features/auth/lib/signupPromptHighlights";
 import {
   markSignupPromptDismissed,
@@ -14,6 +15,7 @@ import {
   useSignupPromptStore,
 } from "../src/features/auth/store/signupPrompt.store";
 import type { Event } from "../src/shared/types";
+import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 
 const HOUR = 60 * 60 * 1000;
 const now = Date.parse("2026-11-30T18:00:00Z");
@@ -62,6 +64,15 @@ test("actions that need an account always open the popup, calendar and scrolling
   expect(signupPromptOpens("scroll", false)).toBe(true);
   expect(signupPromptOpens("calendar", true)).toBe(false);
   expect(signupPromptOpens("scroll", true)).toBe(false);
+});
+
+test("the popup says only where no other platform is known to scrape Instagram", () => {
+  const only = SCHOOL_DIRECTORY.filter(({ slug }) => onlyInstagramReader(slug)).map(({ slug }) => slug);
+  // Every listed school is a live one.
+  expect(only).toHaveLength(23);
+  expect(only).toEqual(expect.arrayContaining(["uwaterloo", "carleton", "nyu"]));
+  // Another platform reads Instagram at these, or nobody has looked.
+  for (const school of ["uwindsor", "utsg", "mcgill", "ubc", "ucf", "gmu"]) expect(onlyInstagramReader(school)).toBe(false);
 });
 
 test("scrolling down three screens of a list opens it; scrolling back up counts nothing", () => {

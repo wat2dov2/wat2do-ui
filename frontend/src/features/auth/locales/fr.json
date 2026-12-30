@@ -51,10 +51,18 @@
     "signedInHeading": "Vous êtes connecté.",
     "signedInDescription": "Vous pouvez fermer cette fenêtre et reprendre là où vous en étiez.",
     "signupPrompt": {
-      "heading": "Rejoignez Wat2Do gratuitement",
-      "description": "Enregistrez des événements, indiquez que vous y allez et recevez un rappel avant chacun.",
+      "onlyClaim": "Nous sommes la seule plateforme d'événements à parcourir Instagram chaque jour pour {{school}}",
+      "claim": "Nous parcourons Instagram chaque jour pour trouver les événements de {{school}}",
+      "description": "Inscrivez-vous gratuitement pour enregistrer des événements et recevoir un rappel avant chacun.",
       "upcomingEvents": "Événements à venir",
-      "openPositions": "Postes ouverts"
+      "openPositions": "Postes ouverts",
+      "story": {
+        "title": "Parcourir Instagram chaque jour coûte cher.",
+        "effort": "Nous avons dépensé des milliers de dollars et des milliers d'heures pour réduire ce coût. Nous avons acheté un Mac mini, qui tourne 24 h sur 24, 7 j sur 7.",
+        "reads": "Au cours des dernières 24 heures, il a lu {{profiles}} profils Instagram et {{websites}} sites web de campus.",
+        "cost": "Avant, cela coûtait 100 $ par mois pour une seule école. Aujourd'hui, cela coûte 10 $ d'électricité par mois pour {{schools}} écoles.",
+        "money": "Wat2Do ne nous rapporte pas d'argent. Le fonds SLEF de la WUSA, à Waterloo, et nos propres salaires de stage couvrent le reste."
+      }
     }
   },
   "onboarding": {

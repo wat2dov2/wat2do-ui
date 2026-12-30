@@ -10,6 +10,7 @@ export const queryKeys = {
   meta: {
     all: ["meta"] as const,
     constants: () => [...queryKeys.meta.all, "constants"] as const,
+    dailyReads: () => [...queryKeys.meta.all, "daily-reads"] as const,
   },
   schools: {
     all: ["schools"] as const,

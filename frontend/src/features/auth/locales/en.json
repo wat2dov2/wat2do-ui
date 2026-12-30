@@ -51,10 +51,18 @@
     "signedInHeading": "You're signed in.",
     "signedInDescription": "You can close this window and carry on where you were.",
     "signupPrompt": {
-      "heading": "Join Wat2Do for free",
-      "description": "Save events, say you're going and get a reminder before each one starts.",
+      "onlyClaim": "We are the only event platform scraping Instagram every day at {{school}}",
+      "claim": "We scrape Instagram every day for events at {{school}}",
+      "description": "Join free to save events and get a reminder before each one starts.",
       "upcomingEvents": "Upcoming events",
-      "openPositions": "Open positions"
+      "openPositions": "Open positions",
+      "story": {
+        "title": "Scraping Instagram every day is expensive.",
+        "effort": "We spent thousands of dollars and thousands of hours making it cheap. We bought a Mac mini, and it runs 24/7.",
+        "reads": "In the last 24 hours it read {{profiles}} Instagram profiles and {{websites}} campus websites.",
+        "cost": "Scraping used to cost $100 a month for just 1 school. Now it costs $10 a month in electricity for {{schools}} schools.",
+        "money": "We don't make money from Wat2Do. WUSA's SLEF fund at Waterloo and our own co-op pay cover the rest."
+      }
     }
   },
   "onboarding": {

@@ -51,10 +51,18 @@
     "signedInHeading": "Naka-sign in ka na.",
     "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto.",
     "signupPrompt": {
-      "heading": "Sumali sa Wat2Do nang libre",
-      "description": "Mag-save ng mga kaganapan, sabihing pupunta ka, at makatanggap ng paalala bago magsimula ang bawat isa.",
+      "onlyClaim": "Kami lang ang event platform na nag-i-scrape ng Instagram araw-araw sa {{school}}",
+      "claim": "Nag-i-scrape kami ng Instagram araw-araw para sa mga kaganapan sa {{school}}",
+      "description": "Sumali nang libre para mag-save ng mga kaganapan at makatanggap ng paalala bago magsimula ang bawat isa.",
       "upcomingEvents": "Mga paparating na kaganapan",
-      "openPositions": "Mga bukas na posisyon"
+      "openPositions": "Mga bukas na posisyon",
+      "story": {
+        "title": "Mahal ang pag-scrape ng Instagram araw-araw.",
+        "effort": "Gumastos kami ng libo-libong dolyar at libo-libong oras para maging mura ito. Bumili kami ng Mac mini na tumatakbo 24/7.",
+        "reads": "Sa nakalipas na 24 oras, nakabasa ito ng {{profiles}} Instagram profile at {{websites}} website ng mga campus.",
+        "cost": "Dati, $100 bawat buwan ang gastos para sa 1 paaralan lang. Ngayon, $10 bawat buwan na lang sa kuryente para sa {{schools}} paaralan.",
+        "money": "Hindi kami kumikita sa Wat2Do. Ang SLEF fund ng WUSA sa Waterloo at ang sarili naming sahod sa co-op ang sumasagot sa iba pa."
+      }
     }
   },
   "onboarding": {
