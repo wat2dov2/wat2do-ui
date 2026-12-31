@@ -59,10 +59,15 @@ pub struct Settings {
     /// `POSTER_CONFIRMATION_SECRET`: signs promoter scan confirmation tokens.
     pub poster_confirmation_secret: String,
     pub frontend_url: String,
-    /// The platform's Stripe secret key and its Connect webhook's signing
-    /// secret, for paid club tickets (`api/tickets`). Only Rust reads them.
+    /// The platform's Stripe secret key, and its Connect webhook's signing
+    /// secret for paid club tickets (`api/tickets`). Only Rust reads them.
     pub stripe_secret_key: String,
     pub stripe_webhook_secret: String,
+    /// The signing secret of the platform's own webhook, for the career tier's
+    /// subscriptions (`api/premium`).
+    pub stripe_premium_webhook_secret: String,
+    /// Where Stripe answers; a test names its stand-in here.
+    pub stripe_api_url: String,
     /// Bearer keys of `/webhooks/automate` and `/webhooks/event-change-alerts`
     /// (the Mac's `io.wat2do.event-change-alerts` timer). Empty refuses every call.
     pub automate_webhook_key: String,
@@ -178,6 +183,8 @@ impl Settings {
             frontend_url: or_default("FRONTEND_URL", "http://localhost:3000"),
             stripe_secret_key: optional("STRIPE_SECRET_KEY"),
             stripe_webhook_secret: optional("STRIPE_WEBHOOK_SECRET"),
+            stripe_premium_webhook_secret: optional("STRIPE_PREMIUM_WEBHOOK_SECRET"),
+            stripe_api_url: or_default("STRIPE_API_URL", "https://api.stripe.com/v1"),
             // Untrimmed, like Python: compared byte for byte with the caller's token.
             automate_webhook_key: lookup("AUTOMATE_WEBHOOK_KEY").unwrap_or_default(),
             event_change_alerts_key: lookup("EVENT_CHANGE_ALERTS_KEY").unwrap_or_default(),

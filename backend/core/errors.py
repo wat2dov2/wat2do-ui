@@ -150,6 +150,30 @@ OUTREACH_LEAD_NOT_FOUND = "Outreach lead not found"
 SITE_MESSAGE_PROOF_REFUSED = "That didn't go through. Please send it again."
 
 # ---------------------------------------------------------------------------
+# The career tier (served by the Rust API, rust/src/api/premium)
+# ---------------------------------------------------------------------------
+PREMIUM_PAYMENTS_OFF = "Payments aren't available yet"
+PREMIUM_PLAN_RUNNING = "You already have this plan. You can change or cancel it under Billing."
+PREMIUM_PLAN_NOT_RUNNING = "You don't have this plan right now"
+PREMIUM_NO_BILLING = "There's nothing to manage yet. Pick a plan first."
+PREMIUM_COMPANY_PLAN_REQUIRED = "API keys come with the company data plan"
+PREMIUM_API_KEYS_TOO_MANY = "That's as many API keys as one company can make in a month"
+PREMIUM_API_KEY_NOT_FOUND = "API key not found"
+USER_HAS_MEMBERSHIP = (
+    "This user has a membership that still renews. Cancel it before deleting the account."
+)
+DATA_KEY_INVALID = "Send a working API key in the Authorization header: Bearer w2d_..."
+DATA_PLAN_ENDED = (
+    "The company data plan of this API key isn't running. Start it again at wat2do.io/next/data."
+)
+DATA_MINUTE_LIMIT = (
+    "This API key has made too many requests this minute. Wait for the seconds in Retry-After."
+)
+DATA_MONTH_LIMIT = (
+    "This API key has used all its requests for this month. It starts again on the 1st (UTC)."
+)
+
+# ---------------------------------------------------------------------------
 # Club tickets and payouts (served by the Rust API, rust/src/api/tickets)
 # ---------------------------------------------------------------------------
 PAID_TICKETS_DISABLED = "Paid tickets aren't available yet"

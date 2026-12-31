@@ -12,8 +12,8 @@ wat2do takes no fee and pays no Connect fees.
 
 ## How it fits together
 
-- `rust/src/api/tickets` is the whole feature, and `rust/src/api/tickets/stripe.rs` is the only code that calls Stripe.
-  Every Stripe call that touches money names the club's connected account, and every write carries an idempotency key.
+- `rust/src/api/tickets` is the whole feature, and `rust/src/api/stripe.rs`, which it shares with the career tier, is the only code that calls Stripe.
+  Every Stripe call that touches ticket money names the club's connected account, and every write carries an idempotency key.
 - The routes are `/events/{event_id}/ticketing` (an event's tickets, the desk, the door and refunds), `/tickets` (tickets as their holders see them), `/clubs/{club_id}/payouts` and `/clubs/{club_id}/ticket-sales`, and `POST /webhooks/stripe`.
 - `backend/database/migrations/20261106010000_club_tickets.sql` holds the tables: `event_ticketing` (one row per event with tickets), `ticket_orders` (one Stripe Checkout each), `tickets` and `club_payment_accounts`; `20261115200000_event_ticketing_dates.sql` adds `event_ticketing_dates`, the dates of an event that have tickets, and `20261115220000_event_ticket_releases.sql` adds `event_ticket_releases`, the releases they go on sale in.
 - An event's tickets go on sale in releases (`rust/src/api/tickets/releases.rs`).

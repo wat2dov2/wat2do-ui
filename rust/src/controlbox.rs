@@ -829,6 +829,66 @@ pub struct Ticketing {
     pub webhook_tolerance_seconds: i64,
 }
 
+/// `controlbox/premium.json`, every field (Python's `PremiumControl` validates
+/// it): Wat's Next, the career tier.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Premium {
+    /// Until it is open, only the preview accounts can tell it exists, and only
+    /// Stripe's test key is used.
+    pub open: bool,
+    /// SHA-256 of each preview account's trimmed, lower-cased email address.
+    pub preview_email_hashes: Vec<String>,
+    /// What Stripe calls it on the checkout page and the receipts.
+    pub product_name: String,
+    pub company_product_name: String,
+    pub prices: PremiumPrices,
+    /// A membership goes on this long past its paid time, while Stripe takes
+    /// the next payment.
+    pub late_payment_days: i64,
+    /// What a visitor without a membership sees of a list.
+    pub free_items: i64,
+    pub page_size: i64,
+    /// A position that names no deadline is taken for filled this long after its post.
+    pub undated_position_days: i64,
+    /// Per person, across checkout, billing and the portal, which all ask Stripe.
+    pub billing_rate_limit: RateLimit,
+    pub data_api: PremiumDataApi,
+    pub career_labels: CareerLabels,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PremiumPrices {
+    pub month_cents: i64,
+    pub term_cents: i64,
+    pub term_months: i64,
+    pub company_month_cents: i64,
+}
+
+/// What one key to the company data may ask for.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PremiumDataApi {
+    pub page_size: i64,
+    pub rate_limit: RateLimit,
+    pub requests_per_month: i64,
+    pub keys_per_month: i64,
+}
+
+/// The pass that labels career events and positions (`ingestion/career_labels.rs`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CareerLabels {
+    pub enabled: bool,
+    pub model: String,
+    /// Rows in one Claude call, and in one run.
+    pub batch: usize,
+    pub per_run: usize,
+    pub minutes_between_runs: u64,
+    pub timeout_seconds: u64,
+}
+
 /// One approved poster template of the promoter program.
 #[derive(Debug, Clone, Deserialize)]
 pub struct PromoterTemplate {
@@ -1150,6 +1210,12 @@ pub static TICKETING: LazyLock<Ticketing> = LazyLock::new(|| {
     parse(
         "ticketing",
         include_str!("../../backend/controlbox/ticketing.json"),
+    )
+});
+pub static PREMIUM: LazyLock<Premium> = LazyLock::new(|| {
+    parse(
+        "premium",
+        include_str!("../../backend/controlbox/premium.json"),
     )
 });
 pub static OUTREACH: LazyLock<Outreach> = LazyLock::new(|| {
@@ -1474,6 +1540,7 @@ mod tests {
         assert!(DISCOVERY_QUERIES.maximum_filters_bytes > 0);
         assert!(!PROMOTER_PROGRAM.tos_version.is_empty());
         assert!(TICKETING.maximum_tickets_per_order > 0);
+        assert!(PREMIUM.free_items <= PREMIUM.page_size);
         assert!(POSITIONS.undated_visibility_months > 0);
         assert!(
             PARTNERS

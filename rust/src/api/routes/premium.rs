@@ -3,16 +3,55 @@
 //! these routes from ones that do not exist.
 
 use axum::Json;
+use axum::body::Bytes;
 use axum::extract::State;
+use axum::http::HeaderMap;
+use axum::response::Response;
+use chrono::Utc;
 
+use super::users::no_content;
 use crate::api::AppState;
+use crate::api::auth::User;
+use crate::api::body::{Body, Extra, Str};
+use crate::api::cache_control;
 use crate::api::errors::ApiError;
+use crate::api::premium::access::{Customer, Visitor};
+use crate::api::premium::listing::{self, ListQuery, Reader};
+use crate::api::premium::memberships::{Memberships, Product};
 use crate::api::premium::model::{
-    CareerDataEvent, CareerEventsResponse, CareerPositionsResponse, CareerTopicFilter,
-    PremiumApiKey, PremiumApiKeyCreated, PremiumBillingResponse, PremiumPlanRequest,
-    PremiumResponse,
+    CareerDataEvent, CareerDataLimits, CareerEventsResponse, CareerPositionsResponse,
+    CareerTopicFilter, PremiumAccess, PremiumApiKey, PremiumApiKeyCreated, PremiumBillingResponse,
+    PremiumPlan, PremiumPlanRequest, PremiumResponse,
 };
-use crate::api::stripe::StripeRedirectResponse;
+use crate::api::premium::{api_keys, billing, data};
+use crate::api::stripe::{Stripe, StripeRedirectResponse};
+use crate::api::validation::{PathParams, QueryParams, Validator};
+use crate::controlbox::PREMIUM;
+
+/// Whose list a visitor reads.
+async fn reader(state: &AppState, user: Option<User>) -> Result<Reader, ApiError> {
+    let Some(user) = user else {
+        return Ok(Reader {
+            school_id: None,
+            is_member: false,
+        });
+    };
+    let memberships = Memberships::of(&state.db, user.id).await?;
+    Ok(Reader {
+        school_id: user.school_id,
+        is_member: memberships.access(Product::Student, Utc::now()) == PremiumAccess::Member,
+    })
+}
+
+/// The plan a `PremiumPlanRequest` names.
+fn plan(headers: &HeaderMap, body: &[u8]) -> Result<PremiumPlan, ApiError> {
+    let mut fields = Body::parse(body, headers, Extra::Forbid)?;
+    let plan = fields.required_string("plan", &Str::new().one_of(PremiumPlan::NAMES));
+    fields.finish()?;
+    plan.as_deref()
+        .and_then(PremiumPlan::from_name)
+        .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("validated body is incomplete")))
+}
 
 #[utoipa::path(
     get,
@@ -24,9 +63,30 @@ use crate::api::stripe::StripeRedirectResponse;
     responses((status = 200, description = "Successful Response", body = PremiumResponse))
 )]
 pub async fn get_premium(
-    State(_state): State<AppState>,
-) -> Result<Json<PremiumResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Visitor(user): Visitor,
+) -> Result<Response, ApiError> {
+    let now = Utc::now();
+    let memberships = match &user {
+        Some(user) => Memberships::of(&state.db, user.id).await?,
+        None => Memberships::default(),
+    };
+    let school_id = user.as_ref().and_then(|user| user.school_id);
+    let (schools, counts) = listing::counts(&state.db, school_id, now).await?;
+    let limits = &PREMIUM.data_api;
+    Ok(cache_control::never(Json(PremiumResponse {
+        access: memberships.access(Product::Student, now),
+        company_access: memberships.access(Product::Company, now),
+        test_mode: Stripe::is_test_key(state.settings),
+        prices: billing::prices(&state.db, user.as_ref()).await?,
+        schools,
+        counts,
+        data_limits: CareerDataLimits {
+            page_size: limits.page_size,
+            per_minute: limits.rate_limit.maximum_requests as i64,
+            per_month: limits.requests_per_month,
+        },
+    })))
 }
 
 #[utoipa::path(
@@ -50,9 +110,12 @@ pub async fn get_premium(
     )
 )]
 pub async fn list_career_events(
-    State(_state): State<AppState>,
-) -> Result<Json<CareerEventsResponse<'static>>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Visitor(user): Visitor,
+    query: QueryParams,
+) -> Result<Response, ApiError> {
+    let query = ListQuery::events(&query)?;
+    listing::events(&state.db, reader(&state, user).await?, &query).await
 }
 
 #[utoipa::path(
@@ -74,9 +137,12 @@ pub async fn list_career_events(
     )
 )]
 pub async fn list_career_positions(
-    State(_state): State<AppState>,
-) -> Result<Json<CareerPositionsResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Visitor(user): Visitor,
+    query: QueryParams,
+) -> Result<Response, ApiError> {
+    let query = ListQuery::positions(&query)?;
+    listing::positions(&state.db, reader(&state, user).await?, &query).await
 }
 
 #[utoipa::path(
@@ -89,9 +155,11 @@ pub async fn list_career_positions(
     responses((status = 200, description = "Successful Response", body = Option<CareerDataEvent>))
 )]
 pub async fn get_career_data_sample(
-    State(_state): State<AppState>,
-) -> Result<Json<Option<CareerDataEvent>>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Visitor(_): Visitor,
+) -> Result<Response, ApiError> {
+    let sample = data::sample(&state.db, &state.settings.frontend_url).await?;
+    Ok(cache_control::never(Json(sample)))
 }
 
 #[utoipa::path(
@@ -109,9 +177,14 @@ pub async fn get_career_data_sample(
     )
 )]
 pub async fn start_premium_checkout(
-    State(_state): State<AppState>,
-) -> Result<Json<StripeRedirectResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let plan = plan(&headers, &body)?;
+    let url = billing::checkout_url(&state, &headers, &user, plan).await?;
+    Ok(cache_control::never(Json(StripeRedirectResponse { url })))
 }
 
 #[utoipa::path(
@@ -124,9 +197,11 @@ pub async fn start_premium_checkout(
     responses((status = 200, description = "Successful Response", body = PremiumBillingResponse))
 )]
 pub async fn get_premium_billing(
-    State(_state): State<AppState>,
-) -> Result<Json<PremiumBillingResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+) -> Result<Response, ApiError> {
+    let billing = billing::billing(&state, &user).await?;
+    Ok(cache_control::never(Json(billing)))
 }
 
 #[utoipa::path(
@@ -139,9 +214,12 @@ pub async fn get_premium_billing(
     responses((status = 200, description = "Successful Response", body = StripeRedirectResponse))
 )]
 pub async fn open_premium_billing_portal(
-    State(_state): State<AppState>,
-) -> Result<Json<StripeRedirectResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let url = billing::portal_url(&state, &headers, &user).await?;
+    Ok(cache_control::never(Json(StripeRedirectResponse { url })))
 }
 
 #[utoipa::path(
@@ -158,9 +236,14 @@ pub async fn open_premium_billing_portal(
     )
 )]
 pub async fn cancel_premium(
-    State(_state): State<AppState>,
-) -> Result<Json<PremiumBillingResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let plan = plan(&headers, &body)?;
+    let billing = billing::set_renewal(&state, &user, plan, false).await?;
+    Ok(cache_control::never(Json(billing)))
 }
 
 #[utoipa::path(
@@ -177,9 +260,14 @@ pub async fn cancel_premium(
     )
 )]
 pub async fn resume_premium(
-    State(_state): State<AppState>,
-) -> Result<Json<PremiumBillingResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let plan = plan(&headers, &body)?;
+    let billing = billing::set_renewal(&state, &user, plan, true).await?;
+    Ok(cache_control::never(Json(billing)))
 }
 
 #[utoipa::path(
@@ -195,9 +283,11 @@ pub async fn resume_premium(
     )
 )]
 pub async fn list_premium_api_keys(
-    State(_state): State<AppState>,
-) -> Result<Json<Vec<PremiumApiKey>>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+) -> Result<Response, ApiError> {
+    let keys = api_keys::list(&state.db, user.id).await?;
+    Ok(cache_control::never(Json(keys)))
 }
 
 #[utoipa::path(
@@ -214,9 +304,11 @@ pub async fn list_premium_api_keys(
     )
 )]
 pub async fn create_premium_api_key(
-    State(_state): State<AppState>,
-) -> Result<Json<PremiumApiKeyCreated>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    Customer(user): Customer,
+) -> Result<Response, ApiError> {
+    let created = api_keys::create(&state.db, user.id).await?;
+    Ok(cache_control::never(Json(created)))
 }
 
 #[utoipa::path(
@@ -232,6 +324,14 @@ pub async fn create_premium_api_key(
         (status = 422, description = "Validation Error", body = crate::api::routes::HttpValidationError),
     )
 )]
-pub async fn delete_premium_api_key(State(_state): State<AppState>) -> Result<Json<()>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+pub async fn delete_premium_api_key(
+    State(state): State<AppState>,
+    Customer(user): Customer,
+    path: PathParams,
+) -> Result<Response, ApiError> {
+    let mut check = Validator::default();
+    let key_id = check.path(&path, "key_id").uuid();
+    check.finish()?;
+    api_keys::revoke(&state.db, user.id, key_id).await?;
+    Ok(no_content())
 }

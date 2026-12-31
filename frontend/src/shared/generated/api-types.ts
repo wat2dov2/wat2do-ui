@@ -709,6 +709,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/stripe/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Stripe Premium Event
+         * @description The platform account's events for the career tier: finished checkouts, and changed, paid and unpaid subscriptions.
+         */
+        post: operations["receive_stripe_premium_event_webhooks_stripe_premium_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/interactions/batch": {
         parameters: {
             query?: never;
@@ -3030,10 +3050,15 @@ export interface components {
              * @description The exact time, when it gives one.
              */
             deadline_at: string | null;
+            /**
+             * Format: date
+             * @description The deadline its text states, which `deadline_date` often lacks.
+             */
+            closes_on: string | null;
             place: string | null;
             school: components["schemas"]["CareerSchool"];
             club: string;
-            /** @description The positions page of its school, searched for its title. */
+            /** @description The page of its club on wat2do, which lists its open positions. */
             url: string;
             source_url: string;
             /** Format: date-time */
@@ -3072,10 +3097,19 @@ export interface components {
             companies: string[];
             company_role: components["schemas"]["CareerCompanyRole"] | null;
         };
-        /** @enum {string} */
+        /**
+         * @description Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.
+         * @enum {string}
+         */
         CareerOpenTo: "everyone" | "any_student" | "own_school" | "members" | "unknown";
         /** @description A position as the positions page gives it, with its career labels. */
-        CareerPosition: components["schemas"]["PositionResponse"] & components["schemas"]["CareerLabels"];
+        CareerPosition: components["schemas"]["PositionResponse"] & components["schemas"]["CareerLabels"] & {
+            /**
+             * Format: date
+             * @description The deadline its text states, which `deadline_date` often lacks.
+             */
+            closes_on: string | null;
+        };
         /** @description One page of open career positions, locked as `CareerEventsResponse` is. */
         CareerPositionsResponse: {
             items: components["schemas"]["CareerPosition"][];
@@ -3091,7 +3125,11 @@ export interface components {
             slug: string;
             name: string;
         };
-        /** @enum {string} */
+        /**
+         * @description What a career event or position is about (`TOPICS`). Finance covers
+         *     investment banking, never quant.
+         * @enum {string}
+         */
         CareerTopic: "tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career";
         /**
          * @description What scanning or typing a code at the door did.
@@ -7722,6 +7760,26 @@ export interface operations {
         };
     };
     receive_stripe_event_webhooks_stripe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    receive_stripe_premium_event_webhooks_stripe_premium_post: {
         parameters: {
             query?: never;
             header?: never;

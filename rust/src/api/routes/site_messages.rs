@@ -3,7 +3,7 @@
 //! AI (`answer`) within the limits of `controlbox/site_messages.json`. The text
 //! is only ever stored and answered, never logged.
 
-mod address;
+pub(in crate::api) mod address;
 mod answer;
 mod matching;
 mod prompt;

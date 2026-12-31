@@ -178,7 +178,7 @@ pub struct PositionDirectoryResponse {
 }
 
 /// The columns `PositionResponse::from_row` reads, for positions `p`.
-const POSITION_COLUMNS: &str = concat!(
+pub(crate) const POSITION_COLUMNS: &str = concat!(
     "p.title, p.description, p.position_type, p.requirements, \
      p.commitment, p.compensation, p.is_paid, p.location, p.contact_email, p.deadline_date, \
      p.deadline_at, p.source_video_url, p.id, p.club_id, p.source_url, p.source_image_url, \
@@ -195,13 +195,13 @@ const POSITION_COLUMNS: &str = concat!(
 
 /// Joins for `POSITION_COLUMNS`. A position keeps no post time of its own, so
 /// it is read from the post it came from (a directory page has none).
-const POSITION_JOINS: &str = "LEFT JOIN public.clubs c ON c.id = p.club_id \
+pub(crate) const POSITION_JOINS: &str = "LEFT JOIN public.clubs c ON c.id = p.club_id \
      LEFT JOIN public.schools s ON s.id = p.school_id \
      LEFT JOIN LATERAL (SELECT (item.post->>'timestamp')::timestamptz AS posted_at \
          FROM public.ingestion_items item WHERE item.source_url = p.source_url) post ON true";
 
 impl PositionResponse {
-    fn from_row(row: &PgRow) -> Result<Self, ApiError> {
+    pub(crate) fn from_row(row: &PgRow) -> Result<Self, ApiError> {
         let id: i64 = row.try_get("id")?;
         // `club_name: str` and `school: str` are required by the response model.
         let required = |value: Option<String>, field: &str| {
