@@ -17,9 +17,11 @@ export function AuthPageLayout({
   children,
 }: AuthPageLayoutProps) {
   return (
-    <main className="min-h-screen">
+    // On a phone the card starts at the top and the page scrolls further while the
+    // cookie box is up, so the box never keeps anyone from the button.
+    <main className="min-h-screen max-sm:in-[body:has([data-slot=cookie-choice])]:pb-40">
       <div className="min-h-screen flex">
-        <section className="w-full lg:w-[52%] px-6 py-10 flex justify-center items-center">
+        <section className="w-full lg:w-[52%] px-6 py-10 flex justify-center items-start sm:items-center">
           <AuthCard heading={heading} description={description} back={back}>
             {children}
           </AuthCard>

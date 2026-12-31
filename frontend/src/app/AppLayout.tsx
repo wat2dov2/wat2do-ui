@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { CookieChoiceBox } from "@/app/CookieChoiceBox";
 import { cornerControls } from "@/app/cornerControls";
 import { SiteFooter } from "@/app/SiteFooter";
 import { TopNav } from "@/app/TopNav";
@@ -47,11 +46,10 @@ export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> 
           A panel that holds that corner while it shows (the 3D
           map's place card and sheet, the cookie box on a phone) marks itself
           data-hides-back-to-top. */}
-      <div className="pointer-events-none fixed end-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:end-4 group-has-[[data-hides-back-to-top]]/app:hidden">
+      <div className="pointer-events-none fixed end-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:end-4 in-[body:has([data-hides-back-to-top])]:hidden">
         <BackToTopButton hidden={!corner.backToTop} />
         {corner.messageBubble && quickUi ? <MessageBubble /> : null}
       </div>
-      <CookieChoiceBox />
     </div>
   );
 }

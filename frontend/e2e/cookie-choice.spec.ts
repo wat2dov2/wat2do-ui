@@ -1,12 +1,13 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { Gate, VIEWPORTS, installMocks, settle } from "./campus-fixture";
+import { EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from "./campus-fixture";
 
 /*
  * The cookie box in the built site: Google Analytics is never asked for before
- * a yes or after a no, and the answer can be changed from the data policy. The
- * pictures it takes are kept with the run.
+ * a yes or after a no, and the answer can be changed from the data policy.
+ * Someone signed in is asked only when they open the box there. The pictures it
+ * takes are kept with the run.
  */
 
 const BASE = "http://127.0.0.1:3000";
@@ -76,6 +77,47 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await page.waitForTimeout(2000);
       await expect(box).toHaveCount(0);
       expect(analyticsRequests).toBe(requestsBefore);
+    });
+
+    test("the sign-in page asks too, clear of its button", async ({ page, next }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+      await installMocks(page, next, openGates(), () => false);
+      // As little of a phone's screen as its browser leaves with every bar out.
+      if (name === "mobile") await page.setViewportSize({ width: viewport.width, height: 664 });
+      await page.goto(`${BASE}/login`);
+      const box = page.locator(BOX);
+      await expect(box).toBeVisible();
+      await settle(page);
+      await page.screenshot({ path: test.info().outputPath("sign-in.png") });
+      const proceed = await page.getByRole("button", { name: "Continue", exact: true }).boundingBox();
+      expect(proceed!.y + proceed!.height).toBeLessThan((await box.boundingBox())!.y);
+
+      await box.getByRole("button", { name: "Reject" }).click();
+      await expect(box).toHaveCount(0);
+      expect(await savedChoice(page)).toBe("rejected");
+    });
+
+    test("someone signed in is asked only when they want to answer", async ({ page, next }) => {
+      let analyticsRequests = 0;
+      page.on("request", request => {
+        if (/googletagmanager\.com|google-analytics\.com/.test(request.url())) analyticsRequests += 1;
+      });
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+      await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE });
+      await cacheSignIn(page, EXECUTIVE);
+      const box = page.locator(BOX);
+      await page.goto(`${BASE}/data-policy`, { waitUntil: "load" });
+      await settle(page);
+      // Longer than the idle moment analytics loads in after a yes.
+      await page.waitForTimeout(2000);
+      await expect(box).toHaveCount(0);
+      expect(await savedChoice(page)).toBeUndefined();
+      expect(analyticsRequests).toBe(0);
+
+      await page.getByRole("button", { name: "Change cookie choice" }).click();
+      await box.getByRole("button", { name: "Reject" }).click();
+      await expect(box).toHaveCount(0);
+      expect(await savedChoice(page)).toBe("rejected");
     });
   });
 }

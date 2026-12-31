@@ -1,21 +1,34 @@
+"use client";
+
 import { useTranslation } from "react-i18next";
 
+import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
 import { isAutomatedBrowser } from "@/features/auth/lib/signupPrompt";
 import { ROUTES } from "@/shared/constants/routes";
-import { setCookieChoice, useCookieChoiceAsked } from "@/shared/store/cookieChoice.store";
+import {
+  setCookieChoice,
+  useCookieChoice,
+  useCookieChoiceReopened,
+} from "@/shared/store/cookieChoice.store";
 import { Button } from "@/shared/ui/button";
 import { Link } from "@/shared/ui/link";
 
 /**
- * Asks once whether optional cookies are fine, in the bottom-left corner (the
- * whole width of a phone), under dialogs and sheets. Both answers are one press
- * and the same size. Bots and automated browsers are never asked, so they never
- * accept either.
+ * Asks whether optional cookies are fine, in the bottom-left corner (the whole
+ * width of a phone), under dialogs and sheets. It stays on every page, the
+ * sign-in page included, until the visitor answers or signs in (Tony,
+ * 2026-12-31). Signing in is no yes, so optional cookies stay off for a member
+ * who never answered. Both answers are one press and the same size. Bots and
+ * automated browsers are never asked, so they never accept either.
  */
 export function CookieChoiceBox() {
   const { t } = useTranslation();
-  const asked = useCookieChoiceAsked();
-  if (!asked || isAutomatedBrowser(window.navigator)) return null;
+  const known = useSessionKnown();
+  const { isAuthenticated } = useAuthState();
+  const choice = useCookieChoice();
+  const reopened = useCookieChoiceReopened();
+  const unanswered = known && !isAuthenticated && choice === null;
+  if (!(unanswered || reopened) || isAutomatedBrowser(window.navigator)) return null;
 
   return (
     <section
