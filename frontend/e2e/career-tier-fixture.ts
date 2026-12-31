@@ -9,6 +9,8 @@ import type {
   ApiPremiumPlan,
   ApiPremiumResponse,
 } from "../src/shared/generated";
+import english from "../src/features/premium/locales/en.json" with { type: "json" };
+import { ROUTES } from "../src/shared/constants/routes";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { mockApi } from "./api-fixture";
 import {
@@ -245,7 +247,7 @@ export class CareerTier {
         const checkout = (await request.json()) as (typeof this.checkouts)[number];
         this.checkouts.push(checkout);
         if (!this.leavesUnpaid) this.paying = checkout.plan;
-        return { json: { url: `${site}${checkout.plan === "company" ? "/data" : "/wat2be"}?${this.leavesUnpaid ? "unpaid" : "joined"}=1` } };
+        return { json: { url: `${site}${checkout.plan === "company" ? "/data" : PAGE}?${this.leavesUnpaid ? "unpaid" : "joined"}=1` } };
       }
       case "POST /premium/visits":
         this.visits.push(((await request.json()) as { from: string }).from);
@@ -281,6 +283,13 @@ export class CareerTier {
     await mockApi(page, next, (url) => /^\/api\/premium(\/|$)/.test(url.pathname), (request) => this.answer(request));
   }
 }
+
+/** Its name, its address and what it asks, from where the site has them. */
+export const NAME = english.premium.name;
+export const PAGE = ROUTES.PREMIUM;
+export const QUESTION = english.premium.question.title;
+/** What nobody else may read while it is closed. */
+export const TRACES = new RegExp([NAME, english.premium.data.name, QUESTION.replace("?", "")].join("|"));
 
 export const BASE = "http://127.0.0.1:3000";
 export const BILLING = `${BASE}/profile?tab=billing`;
@@ -324,9 +333,11 @@ export async function wholePage(page: Page, name: string) {
 
 export const answer = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
 export const countHeading = (page: Page) => page.locator("[data-skeleton-key=count-heading]:visible");
+/** How many events of the chosen field somebody who has not joined can go to. */
+export const fieldCount = (page: Page) => page.locator("[data-slot=field-count]:visible");
 export const cards = (page: Page) => page.getByRole("listitem").filter({ has: page.locator("[data-slot=event-card-note]") });
 /** The tier's link in the bar, or in a phone's menu once that is open. */
-export const tierLink = (page: Page) => page.getByRole("banner").or(page.getByRole("dialog")).getByRole("link", { name: "Wat2Be", exact: true });
+export const tierLink = (page: Page) => page.getByRole("banner").or(page.getByRole("dialog")).getByRole("link", { name: NAME, exact: true });
 export const openMenu = (page: Page, size: string) =>
   size === "mobile" ? page.getByRole("button", { name: "Open navigation menu" }).click() : Promise.resolve();
 

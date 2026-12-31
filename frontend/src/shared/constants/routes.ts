@@ -27,7 +27,7 @@ export const ROUTES = {
   CLUBS: "/clubs",
   POSITIONS: "/positions",
   /** The paid career tier, and its events as data for anybody's own project. Until it opens only the preview account sees them (`PremiumGate`). */
-  PREMIUM: "/wat2be",
+  PREMIUM: "/wat2offer",
   PREMIUM_DATA: "/data",
   CLUB_CREATE: "/clubs/new",
   PROFILE: "/profile",

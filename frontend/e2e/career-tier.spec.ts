@@ -6,8 +6,8 @@ import german from "../src/features/premium/locales/de.json" with { type: "json"
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { EXECUTIVE, Gate, asPreviewAccount, settle, withFilter } from "./campus-fixture";
 import {
-  BASE, BILLING, CAREER_EVENTS, CAREER_POSITIONS, CareerTier, LOOKS, STUDENT,
-  answer, cards, countHeading, expectNoIndex, openMenu, paidPlan, payment, picture, tierLink, visit, wearTheme, wholePage,
+  BASE, BILLING, CAREER_EVENTS, CAREER_POSITIONS, CareerTier, LOOKS, NAME, PAGE, QUESTION, STUDENT, TRACES,
+  answer, cards, countHeading, expectNoIndex, fieldCount, openMenu, paidPlan, payment, picture, tierLink, visit, wearTheme, wholePage,
 } from "./career-tier-fixture";
 import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 
@@ -39,17 +39,17 @@ for (const { size, viewport, theme } of LOOKS) {
     test.use({ viewport });
     test.beforeEach(({ page }) => wearTheme(page, theme));
 
-    test("asks what you want to be, shows what is coming up, then the price", async ({ page, next }) => {
-      await open(page, next, "/wat2be");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("What do you want to be?");
-      await expect(page.getByText(`Wat2Be adds career events at ${SCHOOL_DIRECTORY.length - 1} others`)).toBeVisible();
-      await expect(page).toHaveTitle("Wat2Be | Wat2Do");
+    test("asks what offer you are after, shows what is coming up, then the price", async ({ page, next }) => {
+      await open(page, next, PAGE);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
+      await expect(page.getByText(`${NAME} adds the career events at ${SCHOOL_DIRECTORY.length - 1} others that you can go to.`)).toBeVisible();
+      await expect(page).toHaveTitle(`${NAME} | Wat2Do`);
       await expectNoIndex(page);
       // Medicine has one event, too few to be an answer.
-      await expect(page.getByRole("radiogroup", { name: "What do you want to be?" }).getByRole("radio")).toHaveCount(6);
+      await expect(page.getByRole("radiogroup", { name: QUESTION }).getByRole("radio")).toHaveCount(6);
       await expect(answer(page, "Doctor")).toHaveCount(0);
       await expect(page.getByRole("radio", { checked: true })).toHaveCount(1); // The plan's.
-      await expect(countHeading(page)).toContainText("career events you can go to");
+      await expect(fieldCount(page)).toContainText("career events you can go to");
       await picture(page, "nothing-chosen");
 
       await expect(cards(page)).toHaveCount(3);
@@ -59,10 +59,10 @@ for (const { size, viewport, theme } of LOOKS) {
     });
 
     test("changes the list in place with the answer", async ({ page, next }) => {
-      const tier = await open(page, next, "/wat2be?from=lsat-discord&for=tech");
+      const tier = await open(page, next, `${PAGE}?from=lsat-discord&for=tech`);
       await expect(answer(page, "Software engineer")).toBeChecked();
       // Two at school, one that says who may come, six online, and none left to ask about.
-      await expect(countHeading(page)).toHaveText("8 tech events you can go to");
+      await expect(fieldCount(page)).toHaveText("8 tech events you can go to");
       await expect(page.getByText("1 at your school, 6 online, 1 at other schools open to anyone")).toBeVisible();
       await expect(page.getByText(/don't say who can come, so ask the club first\.$/).filter({ visible: true })).toHaveCount(0);
       await expect(page.getByText("5 more", { exact: true })).toBeVisible();
@@ -71,7 +71,7 @@ for (const { size, viewport, theme } of LOOKS) {
 
       const before = (await cards(page).first().boundingBox())!;
       await answer(page, "Lawyer").check({ force: true });
-      await expect(countHeading(page)).toHaveText("1 law event you can go to");
+      await expect(fieldCount(page)).toHaveText("1 law event you can go to");
       await expect(page.getByText("6 more at other schools don't say who can come, so ask the club first.").filter({ visible: true })).toHaveCount(1);
       await expect(cards(page).first()).toContainText("LSAT Study Hour");
       expect((await cards(page).first().boundingBox())!.y).toBe(before.y);
@@ -82,7 +82,7 @@ for (const { size, viewport, theme } of LOOKS) {
     });
 
     test("joining leads through the payment to the welcome, and the list opens on their field", async ({ page, next }) => {
-      const tier = await open(page, next, "/wat2be?for=tech", { confirmsAfter: 1 });
+      const tier = await open(page, next, `${PAGE}?for=tech`, { confirmsAfter: 1 });
       await page.getByRole("radio", { name: /^By the term/ }).check({ force: true });
       // Both buttons name the plan that was picked.
       await expect(page.getByRole("button", { name: /^Join for/ })).toHaveText(["Join for $12 a term", "Join for $12 a term"]);
@@ -90,7 +90,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page.getByText("Confirming your payment. This takes a few seconds.")).toBeVisible();
       await picture(page, "confirming");
       await expect(page.getByRole("heading", { name: "You're in, Alex." })).toBeVisible();
-      await expect(page).toHaveURL(`${BASE}/wat2be`);
+      await expect(page).toHaveURL(`${BASE}${PAGE}`);
       await expect(countHeading(page)).toHaveText("8 career events");
       await expect(page.locator("[data-slot=locked-cards]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /^Join/ })).toHaveCount(0);
@@ -103,7 +103,7 @@ for (const { size, viewport, theme } of LOOKS) {
     });
 
     test("a member browses events and positions, and finds a way back from an empty field", async ({ page, next }) => {
-      await open(page, next, "/wat2be", { membership: paidPlan("month") });
+      await open(page, next, PAGE, { membership: paidPlan("month") });
       await expect(countHeading(page)).toContainText(`${CAREER_EVENTS.length} career events`);
       await expect(page.getByRole("button", { name: /^Join/ })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Billing" })).toBeVisible();
@@ -173,7 +173,7 @@ for (const { size, viewport, theme } of LOOKS) {
 
     test("the landing page has its section and its button, and no other page does", async ({ page, next }) => {
       await open(page, next, "/landing");
-      const band = page.locator("section").filter({ has: page.getByRole("heading", { name: "What do you want to be?" }) });
+      const band = page.locator("section").filter({ has: page.getByRole("heading", { name: QUESTION }) });
       await expect(band.getByRole("link")).toHaveCount(7); // Six answers and the button.
       await openMenu(page, size);
       await expect(tierLink(page)).toBeVisible();
@@ -182,7 +182,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await band.evaluate((section) => section.scrollIntoView({ block: "center" }));
       await picture(page, "landing-section");
       await band.getByRole("link", { name: "Lawyer" }).click();
-      await expect(page).toHaveURL(`${BASE}/wat2be?for=law`);
+      await expect(page).toHaveURL(`${BASE}${PAGE}?for=law`);
       await expect(answer(page, "Lawyer")).toBeChecked();
 
       // Someone who has not joined meets it nowhere else.
@@ -191,7 +191,7 @@ for (const { size, viewport, theme } of LOOKS) {
         await openMenu(page, size);
         await expect(page.getByRole("link", { name: "Clubs", exact: true }).first()).toBeVisible();
         await settle(page);
-        await expect(page.getByText("Wat2Be")).toHaveCount(0);
+        await expect(page.getByText(NAME)).toHaveCount(0);
       }
       await page.goto(`${BASE}/profile?tab=settings`);
       await expect(page.getByRole("tab", { name: "Appearance" })).toBeVisible();
@@ -200,7 +200,7 @@ for (const { size, viewport, theme } of LOOKS) {
 
     test("Billing shows the plan, and cancels and resumes it", async ({ page, next }) => {
       const tier = await open(page, next, "/profile?tab=billing", { membership: paidPlan("month") });
-      const plan = page.getByRole("group", { name: "Wat2Be" });
+      const plan = page.getByRole("group", { name: NAME });
       await expect(plan.getByText(/^Renews on /)).toBeVisible();
       await expect(plan.getByText("CA$5.00")).toBeVisible();
       await expect(plan.getByText("Visa ending in 4242")).toBeVisible();
@@ -209,7 +209,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await wholePage(page, "billing-active");
 
       await plan.getByRole("button", { name: "Cancel plan" }).click();
-      const dialog = page.getByRole("dialog", { name: "Cancel Wat2Be?" });
+      const dialog = page.getByRole("dialog", { name: `Cancel ${NAME}?` });
       await expect(dialog.getByText(/^You keep it until /)).toBeVisible();
       await picture(page, "billing-cancel-question");
       await dialog.getByRole("button", { name: "Cancel plan" }).click();
@@ -244,7 +244,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page).toHaveURL(BILLING);
       await look("paused", { membership: paidPlan("month", { status: "past_due" }) }, /so it's paused\. Update your card to turn it back on\.$/);
       await look("ended", { membership: paidPlan("month", { status: "canceled", renews_at: null, ends_at: inDays(-12) }) }, /^Ended on /);
-      await expect(page.getByRole("link", { name: "Join again" })).toHaveAttribute("href", "/wat2be");
+      await expect(page.getByRole("link", { name: "Join again" })).toHaveAttribute("href", PAGE);
       await look("two-plans", { membership: paidPlan("term"), company: paidPlan("company"), keys: [{ id: "key-0", last4: "9f3c", created_at: inDays(-20), requests_this_month: 1204 }] }, "Ending in 9f3c");
       await look("no-card-no-payments", { card: null, invoices: [] }, "No payments yet");
       await expect(page.getByRole("button", { name: "Add card" })).toBeVisible();
@@ -255,7 +255,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page.getByRole("link", { name: "Receipt" })).toHaveCount(2);
       await look("no-plan", { membership: null }, "No plan yet");
       await expect(page.getByRole("tab", { name: "Billing" })).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "See Wat2Be" })).toBeVisible();
+      await expect(page.getByRole("link", { name: `See ${NAME}` })).toBeVisible();
 
       tier.broken = ["GET /premium/billing"];
       tier.membership = paidPlan("month");
@@ -300,7 +300,7 @@ for (const { size, viewport, theme } of LOOKS) {
           await page.reload();
           await expect(page.getByRole("button", { name: premium.billing.updateCard })).toBeVisible();
           await wholePage(page, `billing-past-due-${language}`);
-          await page.goto(`${BASE}/wat2be`);
+          await page.goto(`${BASE}${PAGE}`);
           await expect(cards(page).first()).toBeVisible();
           tier.membership = null;
           await page.reload();
@@ -317,7 +317,7 @@ test.describe("The career tier, whatever happens", () => {
   const JOIN = "Join for $5 a month";
 
   test("a member who opens a link gets their list, on the link's field", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be?from=lsat-discord&for=law", { membership: paidPlan("month") });
+    const tier = await open(page, next, `${PAGE}?from=lsat-discord&for=law`, { membership: paidPlan("month") });
     await expect(countHeading(page)).toHaveText("7 career events");
     await expect(page.getByRole("button", { name: /^Join/ })).toHaveCount(0);
     await expect(tierLink(page)).toBeVisible();
@@ -325,17 +325,17 @@ test.describe("The career tier, whatever happens", () => {
   });
 
   test("Join pressed twice pays once", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be", { leavesUnpaid: true });
+    const tier = await open(page, next, PAGE, { leavesUnpaid: true });
     await page.getByRole("button", { name: JOIN }).first().dblclick();
     await expect(page.getByText("You weren't charged.")).toBeVisible();
     expect(tier.checkouts).toHaveLength(1);
   });
 
   test("back without paying says once that nothing was charged", async ({ page, next }) => {
-    await open(page, next, "/wat2be?unpaid=1");
+    await open(page, next, `${PAGE}?unpaid=1`);
     await expect(page.getByText("You weren't charged.")).toBeVisible();
     await picture(page, "unpaid");
-    await expect(page).toHaveURL(`${BASE}/wat2be`);
+    await expect(page).toHaveURL(`${BASE}${PAGE}`);
     await page.reload();
     await expect(page.getByRole("button", { name: JOIN }).first()).toBeEnabled();
     await settle(page);
@@ -344,7 +344,7 @@ test.describe("The career tier, whatever happens", () => {
 
   test("a slow payment is waited for, then says so", async ({ page, next }) => {
     test.setTimeout(75_000);
-    const tier = await open(page, next, "/wat2be?joined=1");
+    const tier = await open(page, next, `${PAGE}?joined=1`);
     await expect(page.getByText("Confirming your payment. This takes a few seconds.")).toBeVisible();
     // Nothing starts another payment meanwhile.
     await expect(page.getByRole("button", { name: /^Join for/ }).first()).toBeDisabled();
@@ -356,52 +356,52 @@ test.describe("The career tier, whatever happens", () => {
   });
 
   test("an account without a school reads nothing about its school", async ({ page, next }) => {
-    await open(page, next, "/wat2be?for=tech", { school: null });
-    await expect(countHeading(page)).toHaveText("7 tech events you can go to");
+    await open(page, next, `${PAGE}?for=tech`, { school: null });
+    await expect(fieldCount(page)).toHaveText("7 tech events you can go to");
     await expect(page.getByText("6 online, 1 at other schools open to anyone", { exact: true })).toBeVisible();
   });
 
   test("a link with a field or a code of nobody's is the plain page", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be?from=No%20Such%20Code!&for=astronaut");
-    await expect(countHeading(page)).toContainText("career events you can go to");
-    await expect(page.getByRole("radiogroup", { name: "What do you want to be?" }).getByRole("radio", { checked: true })).toHaveCount(0);
+    const tier = await open(page, next, `${PAGE}?from=No%20Such%20Code!&for=astronaut`);
+    await expect(fieldCount(page)).toContainText("career events you can go to");
+    await expect(page.getByRole("radiogroup", { name: QUESTION }).getByRole("radio", { checked: true })).toHaveCount(0);
     expect(tier.visits).toEqual([]);
     // Medicine is a field, with too little coming up to be an answer today.
-    await page.goto(`${BASE}/wat2be?for=medicine`);
-    await expect(countHeading(page)).toContainText("career events you can go to");
-    await expect(page.getByRole("radiogroup", { name: "What do you want to be?" }).getByRole("radio", { checked: true })).toHaveCount(0);
+    await page.goto(`${BASE}${PAGE}?for=medicine`);
+    await expect(fieldCount(page)).toContainText("career events you can go to");
+    await expect(page.getByRole("radiogroup", { name: QUESTION }).getByRole("radio", { checked: true })).toHaveCount(0);
   });
 
   test("a page that cannot load says so and tries again", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be", { broken: ["GET /premium"] });
+    const tier = await open(page, next, PAGE, { broken: ["GET /premium"] });
     await expect(page.getByText("Something went wrong")).toBeVisible({ timeout: 20_000 });
     await picture(page, "offer-failed");
     tier.broken = [];
     await page.getByRole("button", { name: "Try again" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What do you want to be?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
   });
 
   test("a sign-in that runs out is renewed without anybody noticing", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be");
+    const tier = await open(page, next, PAGE);
     await expect(cards(page)).toHaveCount(3);
     tier.signInRanOut = true;
     await answer(page, "Lawyer").check({ force: true });
-    await expect(countHeading(page)).toHaveText("1 law event you can go to");
+    await expect(fieldCount(page)).toHaveText("1 law event you can go to");
     expect(tier.signInRanOut).toBe(false);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What do you want to be?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
   });
 
   test("a plan that ends while the page is open turns the list back into the offer", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be", { membership: paidPlan("month") });
+    const tier = await open(page, next, PAGE, { membership: paidPlan("month") });
     await expect(countHeading(page)).toContainText(`${CAREER_EVENTS.length} career events`);
     tier.membership = paidPlan("month", { status: "canceled", renews_at: null, ends_at: inDays(0) });
     await withFilter(page, "Online", (chip) => chip.click());
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What do you want to be?");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
     await expect(page.getByRole("button", { name: JOIN }).first()).toBeVisible();
   });
 
   test("the first link is kept for a payment weeks later, once cookies are allowed", async ({ page, next }) => {
-    const tier = await open(page, next, "/wat2be?from=lsat-discord");
+    const tier = await open(page, next, `${PAGE}?from=lsat-discord`);
     await expect(cards(page)).toHaveCount(3);
     const keptCode = async () => (await page.context().cookies(BASE)).find(({ name }) => name === STORAGE_KEYS.CAREER_LINK);
     expect(await keptCode()).toBeUndefined();
@@ -412,7 +412,7 @@ test.describe("The career tier, whatever happens", () => {
     const days = ((await keptCode())!.expires * 1000 - Date.now()) / 86_400_000;
     expect(Math.round(days)).toBe(30);
     // Another link later on does not take its place.
-    await page.goto(`${BASE}/wat2be?from=other-forum`);
+    await page.goto(`${BASE}${PAGE}?from=other-forum`);
     await page.getByRole("button", { name: JOIN }).first().click();
     await expect.poll(() => tier.checkouts).toEqual([{ plan: "month", from: "lsat-discord" }]);
   });
@@ -427,20 +427,20 @@ test.describe("The career tier, whatever happens", () => {
       if (preview) await asPreviewAccount(page, EXECUTIVE.email);
       await visit(page, next, visitor, tier);
 
-      for (const path of ["/wat2be", "/wat2be?from=lsat-discord&for=law", "/data"]) {
+      for (const path of [PAGE, `${PAGE}?from=lsat-discord&for=law`, "/data"]) {
         const response = await page.goto(`${BASE}${path}`);
         // CloudFront keeps this HTML for everybody.
-        expect(await response!.text()).not.toMatch(/Wat2Be|Wat2Do data|What do you want to be/);
+        expect(await response!.text()).not.toMatch(TRACES);
         await expect(page.getByText("This page does not exist.")).toBeVisible();
-        await expect(page).not.toHaveTitle(/Wat2Be|Wat2Do data/);
+        await expect(page).not.toHaveTitle(TRACES);
       }
       await picture(page, preview ? "not-found-preview" : "not-found");
 
       const landing = await page.goto(`${BASE}/landing`);
-      expect(await landing!.text()).not.toMatch(/Wat2Be|What do you want to be/);
+      expect(await landing!.text()).not.toMatch(TRACES);
       await settle(page);
       // The preview account's browser cannot know yet that the server turns it away.
-      if (!preview) await expect(page.getByText(/Wat2Be|What do you want to be/)).toHaveCount(0);
+      if (!preview) await expect(page.getByText(TRACES)).toHaveCount(0);
       if (visitor) {
         await page.goto(BILLING);
         await expect(page.getByRole("tab", { name: "Appearance" })).toBeVisible();

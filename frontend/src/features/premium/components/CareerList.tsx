@@ -22,7 +22,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 
 type ListKind = "events" | "positions";
 
-/** A member's list, events or club positions, under the site's listing header. It opens on what they said they want to be. */
+/** A member's list, events or club positions, under the site's listing header. It opens on the offer they said they are after. */
 export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   const { t } = useTranslation();
   const [field, chooseField] = useCareerField();

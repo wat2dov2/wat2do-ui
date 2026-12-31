@@ -1,12 +1,12 @@
 {
   "premium": {
-    "name": "Wat2Be",
+    "name": "Wat2Offer",
     "see": "See $t(premium.name)",
     "question": {
-      "title": "What do you want to be?",
-      "description": "Wat2Do shows you what's on at your school. $t(premium.name) adds career events at {{schools}} others and tells you which ones you can go to."
+      "title": "What offer are you after?",
+      "description": "Wat2Do shows you what's on at your school. $t(premium.name) adds the career events at {{schools}} others that you can go to."
     },
-    "landing": "$t(premium.name) adds career events at other schools and tells you which ones you can go to.",
+    "landing": "$t(premium.name) adds the career events at other schools that you can go to.",
     "fields": {
       "tech": {
         "answer": "Software engineer",

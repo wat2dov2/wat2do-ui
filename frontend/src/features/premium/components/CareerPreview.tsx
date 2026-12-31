@@ -6,7 +6,6 @@ import { NO_CAREER_FILTERS } from "@/features/premium/lib/careerFilters";
 import type { ApiPremiumResponse } from "@/shared/generated";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
-import { PageCountHeading } from "@/shared/ui/page-count-heading";
 
 /** How many events a field has that the visitor can go to and where they are, then how many of them have to be asked about. */
 function FieldSummary({ field, counts, className }: { field: CareerField; counts: ApiPremiumResponse["counts"]; className: string }) {
@@ -20,7 +19,9 @@ function FieldSummary({ field, counts, className }: { field: CareerField; counts
   const rest = events.total - open;
   return (
     <Stack gap={1} className={className}>
-      <PageCountHeading as="h2" count={open} label={t(`premium.fields.${field}.events`, { count: open })} />
+      <h2 data-slot="field-count" className="text-2xl font-bold text-balance text-foreground sm:text-3xl">
+        {open.toLocaleString(i18n.language)} {t(`premium.fields.${field}.events`, { count: open })}
+      </h2>
       <p className="text-pretty text-muted-foreground">{new Intl.ListFormat(i18n.language, { type: "unit" }).format(places)}</p>
       {rest > 0 ? <p className="text-pretty text-muted-foreground">{t("premium.where.rest", { count: rest })}</p> : null}
     </Stack>

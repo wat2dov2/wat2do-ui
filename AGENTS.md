@@ -549,7 +549,7 @@ What is a career event or position, and what it is about, is in `career_labels`,
 Fraternities and sororities are never listed, professional ones (Theta Tau, Delta Sigma Pi, Phi Alpha Delta) included, but honour societies (Beta Alpha Psi, Psi Chi, Tau Beta Pi) are; `fraternity` in `premium/listing.rs` tells them apart by name.
 A topic filter takes in what belongs to it (`LISTED_UNDER` in `premium/listing.rs`): finance has quant in it, medicine the MCAT and law the LSAT, in the lists, their counts and the company data alike.
 `open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
-The pages are `/wat2be`, `/data` and Settings > Billing (`frontend/src/features/premium`).
+The pages are `/wat2offer`, `/data` and Settings > Billing (`frontend/src/features/premium`).
 Nobody who has not joined meets the tier in the normal product: no entry in the navigation, nothing on the events page, no sitemap, and both pages are `noindex`.
 The ways in are the links we post, one band and one button on the landing page (`CareerBand`, `TopNav`), and nothing else; a member has an entry in the navigation (`premium_member` of `/users/me`), and whoever has or had a plan has the Billing tab (`premium_billing`).
 CloudFront keeps one HTML of a page for everybody, so while the tier is closed the HTML of its pages says nothing about it and the browser decides (`PremiumGate`): the not-found page, unless the preview account is signed in and `GET /premium` answers it; no other visitor's page sends a `/premium` request.

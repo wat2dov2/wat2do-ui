@@ -4,8 +4,8 @@ import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { EXECUTIVE, settle } from "./campus-fixture";
 import { mockApi } from "./api-fixture";
 import {
-  BASE, BILLING, CareerTier, LOOKS, STUDENT,
-  answer, cards, countHeading, expectNoIndex, openMenu, paidPlan, picture, tierLink, visit, wearTheme, wholePage,
+  BASE, BILLING, CareerTier, LOOKS, NAME, PAGE, QUESTION, STUDENT,
+  answer, cards, countHeading, expectNoIndex, fieldCount, openMenu, paidPlan, picture, tierLink, visit, wearTheme, wholePage,
 } from "./career-tier-fixture";
 
 /*
@@ -27,14 +27,14 @@ for (const { size, viewport, theme } of LOOKS) {
     test.beforeEach(({ page }) => wearTheme(page, theme));
 
     test("somebody signed out reads it from the first paint", async ({ page, next }) => {
-      const { tier, html } = await openTier(page, next, "/wat2be?from=lsat-discord&for=law");
-      expect(html).toContain("What do you want to be?");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("What do you want to be?");
-      await expect(page).toHaveTitle("Wat2Be | Wat2Do");
+      const { tier, html } = await openTier(page, next, `${PAGE}?from=lsat-discord&for=law`);
+      expect(html).toContain(QUESTION);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
+      await expect(page).toHaveTitle(`${NAME} | Wat2Do`);
       await expectNoIndex(page);
       await expect(answer(page, "Lawyer")).toBeChecked();
       // They have no school, so nothing is at theirs.
-      await expect(countHeading(page)).toHaveText("1 law event you can go to");
+      await expect(fieldCount(page)).toHaveText("1 law event you can go to");
       await expect(cards(page)).toHaveCount(3);
       await wholePage(page, "signed-out");
       expect(tier.visits).toEqual(["lsat-discord"]);
@@ -48,7 +48,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await picture(page, "signed-out-data");
 
       await page.goto(`${BASE}/landing`);
-      const band = page.locator("section").filter({ has: page.getByRole("heading", { name: "What do you want to be?" }) });
+      const band = page.locator("section").filter({ has: page.getByRole("heading", { name: QUESTION }) });
       await expect(band.getByRole("link", { name: "Consultant" })).toBeVisible();
       await openMenu(page, size);
       await expect(tierLink(page)).toBeVisible();
@@ -60,7 +60,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await openMenu(page, size);
       await expect(page.getByRole("link", { name: "Clubs", exact: true }).first()).toBeVisible();
       await settle(page);
-      await expect(page.getByText("Wat2Be")).toHaveCount(0);
+      await expect(page.getByText(NAME)).toHaveCount(0);
     });
   });
 }
@@ -93,7 +93,7 @@ test.describe("Joining the open career tier signed out", () => {
   }
 
   test("asks for an account, then goes on to the payment with the same plan, field and link", async ({ page, next }) => {
-    const { tier } = await openTier(page, next, "/wat2be?from=lsat-discord&for=law");
+    const { tier } = await openTier(page, next, `${PAGE}?from=lsat-discord&for=law`);
     await signsIn(page, next, tier);
     await page.getByRole("radio", { name: /^By the term/ }).check({ force: true });
     await page.getByRole("button", { name: "Join for $12 a term" }).last().click();
@@ -105,7 +105,7 @@ test.describe("Joining the open career tier signed out", () => {
   });
 
   test("somebody who turns out to be a member is not charged again", async ({ page, next }) => {
-    const { tier } = await openTier(page, next, "/wat2be", null, { membership: paidPlan("month") });
+    const { tier } = await openTier(page, next, PAGE, null, { membership: paidPlan("month") });
     await signsIn(page, next, tier);
     await page.getByRole("button", { name: "Join for $5 a month" }).first().click();
     await typeCode(page);
@@ -124,6 +124,6 @@ test.describe("Joining the open career tier signed out", () => {
   test("no sitemap lists its pages", async ({ page, next }) => {
     await openTier(page, next, "/landing");
     const sitemap = await page.request.get(`${BASE}/sitemap.xml`);
-    expect(await sitemap.text()).not.toMatch(/wat2be|\/data</);
+    expect(await sitemap.text()).not.toMatch(new RegExp(`${PAGE}|/data<`));
   });
 });

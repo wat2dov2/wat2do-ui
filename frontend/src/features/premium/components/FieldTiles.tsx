@@ -38,7 +38,7 @@ function FieldTile({ field }: { field: CareerField }) {
   );
 }
 
-/** The answers to "What do you want to be?", one of them chosen. */
+/** The answers to "What offer are you after?", one of them chosen. */
 export function FieldChoice({ fields, chosen, onChoose }: {
   fields: CareerField[];
   chosen: CareerField | null;

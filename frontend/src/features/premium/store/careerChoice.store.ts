@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { StorageService } from "@/shared/services/storageService";
 
 interface CareerChoiceState {
-  /** What they said they want to be, kept in this browser until they sign out; null until they answer. */
+  /** The offer they said they are after, kept in this browser until they sign out; null until they answer. */
   field: CareerField | null;
   /** The plan picked on the page, which every join button on it goes on to pay for. */
   plan: StudentPlan;

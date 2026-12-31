@@ -2,12 +2,12 @@ import type { ApiPremiumResponse } from "@/shared/generated";
 
 type EventCounts = ApiPremiumResponse["counts"]["events"];
 
-/** What somebody can want to be, by the topic their events have, in the order the answers stand. */
+/** The jobs somebody can be after, by the topic their events have, in the order the answers stand. */
 const CAREER_FIELD_TOPICS = ["tech", "consulting", "medicine", "law", "finance", "engineering"] as const;
 
 type CareerFieldTopic = (typeof CAREER_FIELD_TOPICS)[number];
 
-/** An answer to "What do you want to be?"; `all` is not sure yet. */
+/** An answer to "What offer are you after?"; `all` is not sure yet. */
 export type CareerField = CareerFieldTopic | "all";
 
 /** Every answer there can be, in the order they stand. */

@@ -5,7 +5,7 @@ import { useCareerChoiceStore } from "@/features/premium/store/careerChoice.stor
 import { QP } from "@/shared/constants/queryParams";
 
 /**
- * What the visitor wants to be: what the link that brought them says
+ * The offer the visitor is after: what the link that brought them says
  * (`?for=law`), else what they answered before in this browser, else null. A
  * new answer is kept, and written into an address that names another one, so a
  * reload never goes back to it.

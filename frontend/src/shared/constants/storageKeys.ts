@@ -12,7 +12,7 @@
  *   the events, clubs and positions pages' search and filters, and the events
  *   page's view, per school (Tony, 2026-12-09: filters persist by default,
  *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out),
- *   what the visitor told the career tier they want to be (Tony, 2026-12-31)
+ *   the offer the visitor told the career tier they are after (Tony, 2026-12-31)
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
  * never opens again by itself, on any school's subdomain), whether this browser
@@ -44,7 +44,7 @@ export const STORAGE_KEYS = {
   EVENT_FILTERS: "wat2do:event-filters",
   CLUB_FILTERS: "wat2do:club-filters",
   POSITION_FILTERS: "wat2do:position-filters",
-  // What the visitor wants to be, as they answered the career tier's question (careerChoice.store).
+  // The offer the visitor is after, as they answered the career tier's question (careerChoice.store).
   CAREER_FIELD: "wat2do:career-field",
   // The code of the first link that brought this browser to the career tier (a site-wide cookie, linkCode).
   CAREER_LINK: "wat2do_career_link",
