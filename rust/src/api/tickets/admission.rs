@@ -11,7 +11,6 @@ use serde_json::{Value, json};
 use uuid::Uuid;
 
 use super::model::{OrderRow, TicketCheckoutResponse, TicketResponse, TicketingRow};
-use super::stripe::{ConnectedAccount, Stripe, WebhookEvent};
 use super::ticketing::{lock_for_change, refuse_own_event, release_on_sale};
 use super::{codes, emails, holders, payouts, refunds, store};
 use crate::api::AppState;
@@ -25,6 +24,7 @@ use crate::api::messages::{
     TICKET_NOT_FOUND, TICKET_ORDER_NOT_FOUND, TICKET_QUANTITY_TOO_HIGH, TICKETS_NOT_AVAILABLE,
     TICKETS_SOLD_OUT,
 };
+use crate::api::stripe::{ConnectedAccount, Stripe, WebhookEvent};
 use crate::controlbox::TICKETING;
 
 /// Stripe measures a session's 30-minute minimum from its own clock, after this request.

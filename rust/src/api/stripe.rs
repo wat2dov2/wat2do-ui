@@ -14,8 +14,10 @@ use std::time::Duration;
 
 use axum::http::StatusCode;
 use hmac::{Hmac, Mac};
+use serde::Serialize;
 use serde_json::{Map, Value, json};
 use sha2::Sha256;
+use utoipa::ToSchema;
 
 use crate::api::errors::ApiError;
 use crate::api::messages::{
@@ -63,6 +65,13 @@ impl ConnectedAccount {
             requirements_due: due,
         })
     }
+}
+
+/// A one-time Stripe page the browser opens: a club's onboarding, the career
+/// tier's checkout or its billing portal.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct StripeRedirectResponse {
+    pub url: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

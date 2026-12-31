@@ -343,12 +343,6 @@ pub struct ClubEventTicketSummary {
     pub refund_requests: i64,
 }
 
-/// A one-time Stripe page the browser opens: the club's onboarding.
-#[derive(Debug, Serialize, ToSchema)]
-pub struct StripeRedirectResponse {
-    pub url: String,
-}
-
 /// An `event_ticketing` row with its releases.
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct TicketingRow {

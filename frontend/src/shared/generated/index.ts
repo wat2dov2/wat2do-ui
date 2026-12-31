@@ -145,3 +145,15 @@ export type ApiSubmissionStatus = components["schemas"]["SubmissionStatus"];
 export type ApiNotificationInboxResponse = components["schemas"]["NotificationInboxResponse"];
 export type ApiNotificationResponse = components["schemas"]["NotificationResponse"];
 export type ApiNotificationKind = components["schemas"]["NotificationKind"];
+
+// ── Wat's Next, the career tier ─────────────────────────────────────
+export type ApiPremiumResponse = components["schemas"]["PremiumResponse"];
+export type ApiPremiumPlan = components["schemas"]["PremiumPlan"];
+export type ApiPremiumBillingResponse = components["schemas"]["PremiumBillingResponse"];
+export type ApiPremiumMembership = components["schemas"]["PremiumMembership"];
+export type ApiPremiumApiKey = components["schemas"]["PremiumApiKey"];
+export type ApiPremiumApiKeyCreated = components["schemas"]["PremiumApiKeyCreated"];
+export type ApiCareerTopic = components["schemas"]["CareerTopic"];
+export type ApiCareerEventsResponse = components["schemas"]["CareerEventsResponse"];
+export type ApiCareerPositionsResponse = components["schemas"]["CareerPositionsResponse"];
+export type ApiCareerDataEvent = components["schemas"]["CareerDataEvent"];

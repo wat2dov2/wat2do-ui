@@ -22,6 +22,7 @@ pub mod json;
 pub mod messages;
 pub mod multipart;
 pub mod pagination;
+pub mod premium;
 pub mod proxy;
 pub mod rate_limit;
 pub mod replay;
@@ -29,6 +30,7 @@ pub mod routes;
 pub mod routing;
 pub mod secrets;
 pub mod security_headers;
+pub mod stripe;
 pub mod supervisor;
 #[cfg(test)]
 pub mod test_database;
@@ -290,6 +292,23 @@ fn rust_routes() -> OpenApiRouter<AppState> {
             routes::submissions::positions::list_submissions
         ))
         .routes(routes!(routes::submissions::positions::review_submission))
+        // Wat's Next, the career tier (api/premium)
+        .routes(routes!(routes::premium::get_premium))
+        .routes(routes!(routes::premium::list_career_events))
+        .routes(routes!(routes::premium::list_career_positions))
+        .routes(routes!(routes::premium::get_career_data_sample))
+        .routes(routes!(routes::premium::start_premium_checkout))
+        .routes(routes!(routes::premium::get_premium_billing))
+        .routes(routes!(routes::premium::open_premium_billing_portal))
+        .routes(routes!(routes::premium::cancel_premium))
+        .routes(routes!(routes::premium::resume_premium))
+        .routes(routes!(
+            routes::premium::list_premium_api_keys,
+            routes::premium::create_premium_api_key
+        ))
+        .routes(routes!(routes::premium::delete_premium_api_key))
+        .routes(routes!(routes::career_data::list_career_data_events))
+        .routes(routes!(routes::career_data::list_career_data_positions))
         // routers/qr.py
         .routes(routes!(
             routes::qr::list_qr_codes_route,
