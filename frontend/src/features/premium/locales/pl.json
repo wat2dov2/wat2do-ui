@@ -100,7 +100,7 @@
       "manageKeys": "Zarządzaj kluczami",
       "joined": "Udało się. Utwórz pierwszy klucz i możesz zaczynać.",
       "recordTitle": "Jeden rekord",
-      "recordText": "Prawdziwe wydarzenie, dokładnie tak, jak wysyła je API. Tylko fakty: bez opisów z postów, zdjęć, adresów e-mail i nazwisk.",
+      "recordText": "Prawdziwe wydarzenie, dokładnie tak, jak wysyła je API. Tylko fakty: bez opisów z postów, zdjęć i adresów e-mail.",
       "tryTitle": "Wypróbuj",
       "tryText": "To zapytanie o wydarzenia technologiczne online. W miejsce w2d_your_key wstaw własny klucz.",
       "filtersTitle": "Filtry",

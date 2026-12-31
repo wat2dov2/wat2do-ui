@@ -96,7 +96,7 @@
       "manageKeys": "Pamahalaan ang mga key mo",
       "joined": "Kasali ka na. Gawin ang una mong key at makapagsisimula ka na.",
       "recordTitle": "Isang record",
-      "recordText": "Isang totoong kaganapan, eksaktong gaya ng ipinapadala ng API. Mga katotohanan lang: walang caption, larawan, email o pangalan ng tao.",
+      "recordText": "Isang totoong kaganapan, eksaktong gaya ng ipinapadala ng API. Mga katotohanan lang: walang caption, larawan o email.",
       "tryTitle": "Subukan",
       "tryText": "Humihingi ito ng mga online na kaganapan sa teknolohiya. Ilagay ang sarili mong key kapalit ng w2d_your_key.",
       "filtersTitle": "Mga filter",

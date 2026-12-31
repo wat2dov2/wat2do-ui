@@ -98,7 +98,7 @@
       "manageKeys": "Gestisci le tue chiavi",
       "joined": "Ci sei. Crea la tua prima chiave e puoi iniziare.",
       "recordTitle": "Un record",
-      "recordText": "Un evento vero, esattamente come lo invia l'API. Solo fatti: niente didascalie, immagini, email o nomi di persone.",
+      "recordText": "Un evento vero, esattamente come lo invia l'API. Solo fatti: niente didascalie, immagini o email.",
       "tryTitle": "Provala",
       "tryText": "Questa richiesta cerca eventi tech online. Metti la tua chiave al posto di w2d_your_key.",
       "filtersTitle": "Filtri",

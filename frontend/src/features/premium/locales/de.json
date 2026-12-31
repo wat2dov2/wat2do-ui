@@ -96,7 +96,7 @@
       "manageKeys": "Schlüssel verwalten",
       "joined": "Du bist dabei. Erstelle deinen ersten Schlüssel und leg los.",
       "recordTitle": "Ein Datensatz",
-      "recordText": "Ein echtes Event, genau so, wie die API es sendet. Nur Fakten: keine Bildtexte, Bilder, E-Mail-Adressen oder Namen von Personen.",
+      "recordText": "Ein echtes Event, genau so, wie die API es sendet. Nur Fakten: keine Bildtexte, Bilder oder E-Mail-Adressen.",
       "tryTitle": "Ausprobieren",
       "tryText": "Das fragt nach Tech-Events, die online sind. Setze deinen eigenen Schlüssel anstelle von w2d_your_key ein.",
       "filtersTitle": "Filter",

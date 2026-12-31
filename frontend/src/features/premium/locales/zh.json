@@ -94,7 +94,7 @@
       "manageKeys": "管理你的密钥",
       "joined": "你已加入。创建第一个密钥就可以开始了。",
       "recordTitle": "一条记录",
-      "recordText": "一场真实的活动，和 API 返回的内容完全一样。只有事实：没有帖子文字、图片、邮箱或人名。",
+      "recordText": "一场真实的活动，和 API 返回的内容完全一样。只有事实：没有帖子文字、图片或邮箱。",
       "tryTitle": "试一试",
       "tryText": "这个请求会查找线上的科技活动。把 w2d_your_key 换成你自己的密钥。",
       "filtersTitle": "筛选条件",

@@ -98,7 +98,7 @@
       "manageKeys": "Gestionar tus claves",
       "joined": "Ya estás dentro. Crea tu primera clave y empieza.",
       "recordTitle": "Un registro",
-      "recordText": "Un evento real, tal como lo envía la API. Solo datos: sin textos de publicaciones, fotos, correos ni nombres de personas.",
+      "recordText": "Un evento real, tal como lo envía la API. Solo datos: sin textos de publicaciones, fotos ni correos.",
       "tryTitle": "Pruébalo",
       "tryText": "Esto pide eventos de tecnología en línea. Pon tu propia clave en lugar de w2d_your_key.",
       "filtersTitle": "Filtros",

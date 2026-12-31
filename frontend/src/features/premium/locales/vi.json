@@ -94,7 +94,7 @@
       "manageKeys": "Quản lý khóa của bạn",
       "joined": "Bạn đã tham gia. Tạo khóa đầu tiên là có thể bắt đầu.",
       "recordTitle": "Một bản ghi",
-      "recordText": "Một sự kiện thật, đúng như API gửi đi. Chỉ có dữ kiện: không chú thích bài đăng, hình ảnh, email hay tên người.",
+      "recordText": "Một sự kiện thật, đúng như API gửi đi. Chỉ có dữ kiện: không chú thích bài đăng, hình ảnh hay email.",
       "tryTitle": "Dùng thử",
       "tryText": "Yêu cầu này lấy các sự kiện công nghệ trực tuyến. Thay w2d_your_key bằng khóa của bạn.",
       "filtersTitle": "Bộ lọc",

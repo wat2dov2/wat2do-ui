@@ -94,7 +94,7 @@
       "manageKeys": "Manage your keys",
       "joined": "You're in. Make your first key and you can start.",
       "recordTitle": "One record",
-      "recordText": "A real event, exactly as the API sends it. Only facts: no captions, pictures, emails or names of people.",
+      "recordText": "A real event, exactly as the API sends it. Only facts: no captions, pictures or emails.",
       "tryTitle": "Try it",
       "tryText": "This asks for online tech events. Put your own key in place of w2d_your_key.",
       "filtersTitle": "Filters",

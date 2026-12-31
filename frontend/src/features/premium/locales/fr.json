@@ -98,7 +98,7 @@
       "manageKeys": "Gérer vos clés",
       "joined": "C'est bon. Créez votre première clé et vous pouvez commencer.",
       "recordTitle": "Un enregistrement",
-      "recordText": "Un vrai événement, exactement comme l'API l'envoie. Seulement des faits : pas de légendes, d'images, d'adresses e-mail ni de noms de personnes.",
+      "recordText": "Un vrai événement, exactement comme l'API l'envoie. Seulement des faits : pas de légendes, d'images ni d'adresses e-mail.",
       "tryTitle": "Essayez",
       "tryText": "Cette requête demande les événements tech en ligne. Mettez votre propre clé à la place de w2d_your_key.",
       "filtersTitle": "Filtres",

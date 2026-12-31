@@ -94,7 +94,7 @@
       "manageKeys": "管理你嘅密鑰",
       "joined": "你已經加入咗。整第一條密鑰就可以開始。",
       "recordTitle": "一筆記錄",
-      "recordText": "一個真實嘅活動，同 API 傳出嚟嘅一模一樣。只有事實：冇帖文、圖片、電郵或者人名。",
+      "recordText": "一個真實嘅活動，同 API 傳出嚟嘅一模一樣。只有事實：冇帖文、圖片或者電郵。",
       "tryTitle": "試下",
       "tryText": "呢個請求會搵網上嘅科技活動。將 w2d_your_key 換成你自己嘅密鑰。",
       "filtersTitle": "篩選條件",
