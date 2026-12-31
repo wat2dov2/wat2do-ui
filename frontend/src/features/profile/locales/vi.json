@@ -1,7 +1,7 @@
 {
   "profile": {
     "settings": "Cài đặt",
-    "backToClubs": "Quay lại tổ chức của bạn",
+    "backToClubs": "Quay lại câu lạc bộ của bạn",
     "backToProfile": "Quay lại hồ sơ",
     "events": {
       "saved": "Sự kiện đã lưu",
@@ -12,15 +12,15 @@
       "upcomingEmpty": "Các sự kiện bạn chọn \"Sẽ đi\" hoặc nhận vé sẽ hiện ở đây.",
       "ticket": "Vé",
       "submitted": "Sự kiện bạn đã gửi",
-      "submittedEmpty": "Các sự kiện bạn gửi sẽ hiện ở đây trong lúc chúng mình duyệt, và mở được khi đã đăng."
+      "submittedEmpty": "Các sự kiện bạn gửi sẽ hiện ở đây trong lúc chúng tôi duyệt, và mở được khi đã đăng."
     },
     "clubs": {
-      "following": "Tổ chức bạn theo dõi",
-      "empty": "Các tổ chức bạn theo dõi sẽ hiện ở đây.",
-      "member": "Tổ chức bạn là thành viên",
-      "memberEmpty": "Các tổ chức mà bạn ở trong đội ngũ sẽ hiện ở đây. Chạm vào một tổ chức để mở bảng quản lý của nó.",
-      "submitted": "Tổ chức bạn đã gửi",
-      "submittedEmpty": "Các tổ chức bạn gửi sẽ hiện ở đây trong lúc chúng mình duyệt."
+      "following": "Câu lạc bộ bạn theo dõi",
+      "empty": "Các câu lạc bộ bạn theo dõi sẽ hiện ở đây.",
+      "member": "Câu lạc bộ bạn tham gia",
+      "memberEmpty": "Các câu lạc bộ mà bạn ở trong đội ngũ sẽ hiện ở đây. Chạm vào một câu lạc bộ để mở bảng quản lý.",
+      "submitted": "Câu lạc bộ bạn đã gửi",
+      "submittedEmpty": "Các câu lạc bộ bạn gửi sẽ hiện ở đây trong lúc chúng tôi duyệt."
     },
     "submissions": {
       "status": {
@@ -36,7 +36,7 @@
       "saved": "Vị trí đã lưu",
       "deadline": "Ứng tuyển trước {{date}}",
       "submitted": "Vị trí bạn đã gửi",
-      "submittedEmpty": "Các vị trí bạn gửi sẽ hiện ở đây trong lúc chúng mình duyệt."
+      "submittedEmpty": "Các vị trí bạn gửi sẽ hiện ở đây trong lúc chúng tôi duyệt."
     }
   }
 }

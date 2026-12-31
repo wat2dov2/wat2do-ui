@@ -24,12 +24,12 @@
       },
       "event_cancelled": {
         "title": "{{name}} đã bị hủy",
-        "text": "Tổ chức đã hủy sự kiện này."
+        "text": "Câu lạc bộ đã hủy sự kiện này."
       },
       "tickets": {
         "title": "Vé của bạn cho {{name}}",
         "titleMany": "Các vé của bạn cho {{name}}",
-        "text": "Hãy đưa mã QR ở cửa vào."
+        "text": "Đưa mã QR khi vào cửa."
       },
       "ticket_refunded": {
         "title": "Hoàn tiền cho {{name}}",
@@ -37,7 +37,7 @@
       },
       "refund_requested": {
         "title": "Yêu cầu hoàn tiền cho {{name}}",
-        "text": "Có người yêu cầu tổ chức của bạn hoàn tiền."
+        "text": "Có người yêu cầu câu lạc bộ của bạn hoàn tiền."
       },
       "refund_declined": {
         "title": "Yêu cầu hoàn tiền cho {{name}} bị từ chối",
@@ -45,14 +45,14 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Tổ chức {{name}} của bạn đã được đăng",
+          "club": "Câu lạc bộ {{name}} của bạn đã được đăng",
           "claim": "Giờ bạn có thể quản lý {{name}}",
           "event": "Sự kiện {{name}} của bạn đã được đăng",
           "position": "Vị trí {{name}} của bạn đã được đăng",
           "text": "Đã được duyệt."
         },
         "rejected": {
-          "club": "Tổ chức {{name}} của bạn chưa được duyệt",
+          "club": "Câu lạc bộ {{name}} của bạn chưa được duyệt",
           "claim": "Yêu cầu nhận quản lý {{name}} của bạn chưa được duyệt",
           "event": "Sự kiện {{name}} của bạn chưa được duyệt",
           "position": "Vị trí {{name}} của bạn chưa được duyệt",
@@ -61,7 +61,7 @@
       },
       "club_invitation": {
         "title": "Bạn được mời cùng quản lý {{name}}",
-        "text": "Chấp nhận để truy cập bảng điều khiển tổ chức."
+        "text": "Chấp nhận để vào bảng quản lý câu lạc bộ."
       }
     }
   }

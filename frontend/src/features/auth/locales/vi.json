@@ -1,8 +1,8 @@
 {
   "auth": {
-    "heading": "Khám phá những gì đang diễn ra trên khuôn viên trường.",
+    "heading": "Khám phá xem trường bạn đang có gì hay.",
     "loginRequired": "Cần đăng nhập",
-    "description": "Đăng nhập hoặc tạo tài khoản để lưu sự kiện, cá nhân hóa nguồn cấp dữ liệu của bạn và khám phá những gì đang diễn ra trên khuôn viên trường.",
+    "description": "Đăng nhập hoặc tạo tài khoản để lưu sự kiện, có bảng tin riêng và biết trường bạn đang có gì hay.",
     "emailLabel": "Địa chỉ email",
     "emailPlaceholder": "you@{{domain}}",
     "emailHint": {
@@ -27,9 +27,9 @@
     "verifyOtp": "Xác minh mã",
     "resendOtp": "Gửi lại mã",
     "otpLabel": "Mã xác minh",
-    "otpDescription": "Chúng tôi đã gửi một mã đăng nhập 6 chữ số tới {{email}}. Nhập nó bên dưới để đăng nhập.",
+    "otpDescription": "Chúng tôi đã gửi mã đăng nhập 6 chữ số tới {{email}}. Nhập mã bên dưới để đăng nhập.",
     "codeWait": {
-      "sentTo": "Chúng tôi đã gửi một mã đăng nhập 6 chữ số tới {{email}}. Sẽ mất chưa đến 15 giây. Nhập nó bên dưới để đăng nhập.",
+      "sentTo": "Chúng tôi đã gửi mã đăng nhập 6 chữ số tới {{email}}. Mã sẽ đến trong vòng 15 giây. Nhập mã bên dưới để đăng nhập.",
       "nextIn": "Mã mới sau {{time}}",
       "sending": "Đang gửi",
       "sent": "Đã gửi mã mới"
@@ -40,14 +40,14 @@
     "backToLogin": "Quay lại đăng nhập",
     "callbackDescription": "Xác nhận đăng nhập cho {{email}}.",
     "callbackContinue": "Tiếp tục đăng nhập",
-    "consentHeading": "Dữ liệu, an toàn và nguồn tin tức của bạn trên campus",
-    "consentDescription": "Cách chúng tôi giữ việc khám phá sự kiện an toàn và hữu ích cho sinh viên.",
+    "consentHeading": "Dữ liệu, an toàn và bảng tin của bạn",
+    "consentDescription": "Cách chúng tôi giữ cho việc tìm sự kiện luôn an toàn và hữu ích với sinh viên.",
     "consentControlData": "Bạn kiểm soát dữ liệu hồ sơ của mình và có thể cập nhật hoặc xóa tài khoản bất cứ lúc nào.",
     "consentNoSell": "Chúng tôi không bán dữ liệu của bạn cho bên thứ ba hoặc các công ty môi giới dữ liệu.",
-    "consentAnonymized": "Chúng tôi có thể xem xét các mô hình sử dụng ẩn danh để cải thiện việc khám phá sự kiện.",
-    "consentAgreeTerms": "Tôi đồng ý với các điều khoản của nền tảng và chính sách sử dụng chấp nhận được cho việc khám phá sự kiện trong khuôn viên trường.",
-    "consentSubscribeUpdates": "Đăng ký nhận cập nhật định kỳ về các tính năng mới và các sự kiện nổi bật trong khuôn viên trường.",
-    "signedInAs": "Đã đăng nhập với tư cách",
+    "consentAnonymized": "Chúng tôi có thể xem dữ liệu sử dụng đã ẩn danh để giúp bạn tìm sự kiện dễ hơn.",
+    "consentAgreeTerms": "Tôi đồng ý với điều khoản của nền tảng và quy định sử dụng khi tìm sự kiện ở trường.",
+    "consentSubscribeUpdates": "Thỉnh thoảng gửi cho tôi tin về tính năng mới và sự kiện nổi bật ở trường.",
+    "signedInAs": "Đã đăng nhập bằng",
     "signedInHeading": "Bạn đã đăng nhập.",
     "signedInDescription": "Bạn có thể đóng cửa sổ này và tiếp tục từ chỗ bạn đang làm.",
     "signupPrompt": {
@@ -60,7 +60,7 @@
         "title": "Quét Instagram mỗi ngày rất tốn kém.",
         "effort": "Chúng tôi đã bỏ ra hàng nghìn đô la và hàng nghìn giờ để giảm chi phí này. Chúng tôi mua một chiếc Mac mini và cho nó chạy 24/7.",
         "reads": "Trong 24 giờ qua, nó đã đọc {{profiles}} trang Instagram và {{websites}} trang web của các trường.",
-        "cost": "Trước đây việc này tốn 100 $ mỗi tháng cho chỉ 1 trường. Giờ chỉ tốn 10 $ tiền điện mỗi tháng cho {{schools}} trường.",
+        "cost": "Trước đây việc này tốn 100 $ mỗi tháng mà chỉ được 1 trường. Giờ chỉ tốn 10 $ tiền điện mỗi tháng cho {{schools}} trường.",
         "money": "Chúng tôi không kiếm tiền từ Wat2Do. Quỹ SLEF của WUSA tại Waterloo và lương thực tập của chính chúng tôi chi trả phần còn lại."
       }
     }
@@ -70,26 +70,26 @@
       "engineering": "Kỹ thuật",
       "mathematics": "Toán học",
       "science": "Khoa học",
-      "arts": "Nghệ thuật",
+      "arts": "Xã hội và nhân văn",
       "environment": "Môi trường",
       "health": "Sức khỏe",
       "appliedHealthSciences": "Khoa học sức khỏe ứng dụng"
     },
-    "stepProgress": "Bước {{step}} của {{total}}",
+    "stepProgress": "Bước {{step}}/{{total}}",
     "doneTitle": "Bạn đã sẵn sàng!",
-    "doneDescription": "Bảng tin cá nhân hóa của bạn đã sẵn sàng. Đã đến lúc khám phá những gì đang diễn ra xung quanh bạn.",
-    "doneButton": "Hãy khám phá",
+    "doneDescription": "Bảng tin của riêng bạn đã sẵn sàng. Cùng xem quanh bạn đang có gì hay nhé.",
+    "doneButton": "Khám phá thôi",
     "gooseName": "Ông Ngỗng",
-    "doneNextLabel": "Đưa tôi đến Wat2Do!",
+    "doneNextLabel": "Vào Wat2Do thôi!",
     "gooseStep0": "Chào bạn!",
-    "gooseStep1": "Chào mừng đến với gia đình Wat2Do! Chúng tôi là một tập thể với mục tiêu 1: tạo ra nhiều kỷ niệm nhất có thể trong khoảng thời gian ngắn ở đại học",
-    "gooseStep2": "Mọi người ở đây đều thích những thứ khác nhau. Bạn thích tham gia những sự kiện nào?",
-    "gooseStep3WithSchool": "5 những sinh viên khác cũng có cùng sở thích! Bây giờ, trong số những điều này từ {{school}}, điều gì thu hút bạn?",
-    "gooseStep3Default": "Tuyệt vời, đây là cách chúng tôi tìm ra những điều hay. Trong số những điều này, điều gì thu hút bạn?",
+    "gooseStep1": "Chào mừng bạn đến với gia đình Wat2Do! Chúng tôi chỉ có 1 mục tiêu: tạo ra thật nhiều kỷ niệm trong quãng đời sinh viên ngắn ngủi",
+    "gooseStep2": "Ở đây mỗi người thích một kiểu. Còn bạn, bạn thích loại sự kiện nào?",
+    "gooseStep3WithSchool": "Có 5 sinh viên khác cùng sở thích với bạn đó! Giờ thử xem nhé, những sự kiện nào ở {{school}} làm bạn thấy hứng thú?",
+    "gooseStep3Default": "Hay quá, nhờ vậy chúng tôi mới tìm được sự kiện hợp với bạn. Bạn thấy hứng thú với những sự kiện nào?",
     "gooseStep4": "Hiểu rồi, vậy bạn thuộc khoa nào?",
     "year": {
-      "yesFirstYear": "Đúng rồi, hoàn toàn mới!",
-      "noReturning": "Không, đã ở đây"
+      "yesFirstYear": "Đúng, mình là tân sinh viên!",
+      "noReturning": "Không, mình học ở đây rồi"
     },
     "events": {
       "noEvents": "Hiện tại không có sự kiện nào.",
@@ -97,12 +97,12 @@
       "selectAriaLabel": "Chọn những sự kiện thu hút bạn"
     },
     "emails": {
-      "turnedOn": "Bạn đã tham gia! Chúng tôi đã bật các email này. Thay đổi bất cứ lúc nào.",
-      "current": "Đây là các email chúng tôi gửi. Thay đổi bất cứ lúc nào.",
+      "turnedOn": "Xong rồi! Chúng tôi đã bật các email này cho bạn. Bạn có thể đổi bất cứ lúc nào.",
+      "current": "Đây là các email chúng tôi gửi. Bạn có thể đổi bất cứ lúc nào.",
       "done": "Xem có gì đang diễn ra",
       "morningWhen": "Mỗi ngày lúc {{time}}",
       "morningWhat": "Sự kiện và vị trí mới tại trường của bạn",
-      "reminderWhen": "Trước {{time}}",
+      "reminderWhen": "{{time}} trước sự kiện",
       "changeWhen": "Nếu thời gian hoặc địa điểm thay đổi",
       "pickedEvents": "Email về các sự kiện bạn chọn"
     }

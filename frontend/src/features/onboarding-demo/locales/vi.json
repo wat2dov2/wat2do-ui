@@ -8,97 +8,97 @@
       "unlock": "Mở khóa"
     },
     "chrome": {
-      "demo": "Trình diễn"
+      "demo": "Demo"
     },
     "actions": {
       "continue": "Tiếp tục",
       "back": "Quay lại",
-      "showMyWeek": "Hiển thị tuần của tôi",
+      "showMyWeek": "Xem tuần của tôi",
       "great": "Tuyệt vời",
       "finish": "Hoàn tất",
       "done": "Xong",
       "continueWithoutPicks": "Tiếp tục mà không chọn",
       "editPicks": "Chỉnh sửa lựa chọn",
-      "restartDemo": "Khởi động lại trình diễn"
+      "restartDemo": "Chạy lại demo"
     },
     "source": {
-      "eyebrow": "Xem trước trình diễn",
+      "eyebrow": "Bản demo",
       "title": "Chào mừng đến với Wat2Do",
-      "question": "Bạn đã nghe về chúng tôi ở đâu?",
-      "groupLabel": "Bạn đã nghe về Wat2Do như thế nào?",
-      "previewLabel": "Xem trước - sự kiện mẫu trong khuôn viên"
+      "question": "Bạn biết đến chúng tôi từ đâu?",
+      "groupLabel": "Bạn biết đến Wat2Do từ đâu?",
+      "previewLabel": "Xem trước - sự kiện mẫu ở trường"
     },
     "intent": {
       "title": "Bạn thường tìm kiếm điều gì?",
-      "description": "Chọn vài mục. Chúng tôi sẽ sử dụng điều này để định hình nguồn tin đầu tiên của bạn.",
-      "groupLabel": "Sở thích trong khuôn viên",
-      "previewReady": "Bắt đầu định hình nguồn tin của bạn",
-      "previewEmpty": "Chúng tôi vẫn sẽ tìm các sự kiện sắp tới trên toàn khuôn viên."
+      "description": "Chọn vài mục. Chúng tôi sẽ dựa vào đó để tạo bảng tin đầu tiên cho bạn.",
+      "groupLabel": "Sở thích ở trường",
+      "previewReady": "Đang tạo bảng tin cho bạn",
+      "previewEmpty": "Chúng tôi vẫn sẽ tìm các sự kiện sắp tới trong cả trường."
     },
     "availability": {
       "title": "Bạn thường rảnh vào lúc nào?",
-      "description": "Điều này giúp chúng tôi tìm các sự kiện mà bạn thực sự có thể tham gia.",
+      "description": "Nhờ đó chúng tôi tìm được những sự kiện bạn thật sự đi được.",
       "groupLabel": "Thời gian rảnh",
-      "socialTitle": "Bạn thường đi bằng cách nào?",
-      "socialGroupLabel": "Chế độ xã hội",
+      "socialTitle": "Bạn thường đi với ai?",
+      "socialGroupLabel": "Đi cùng ai",
       "weekPreviewTitle": "Tổng quan tuần của bạn",
-      "emptyWeek": "Chọn thời gian rảnh của bạn để xem trước tuần"
+      "emptyWeek": "Chọn lúc bạn rảnh để xem trước tuần của mình"
     },
     "eventMatch": {
-      "eyebrow": "Xem trước bản demo - sự kiện mẫu",
-      "title": "Chúng tôi tìm thấy các sự kiện bạn có thể thực sự tham gia",
+      "eyebrow": "Bản demo - sự kiện mẫu",
+      "title": "Đây là những sự kiện có thể bạn sẽ muốn đi",
       "description": "Chọn vài sự kiện mà bạn thấy hấp dẫn.",
-      "pickedStatus": "{{count}}/3 đã chọn - cần ít nhất 2 để tiếp tục",
-      "reactionGroup": "Phản ứng cho {{title}}",
+      "pickedStatus": "Đã chọn {{count}}/3 - cần ít nhất 2 để tiếp tục",
+      "reactionGroup": "Lựa chọn cho {{title}}",
       "reactions": {
         "interested": "Sẽ đi",
         "maybe": "Có thể",
-        "notForMe": "Không phải cho tôi"
+        "notForMe": "Không hợp"
       }
     },
     "payoff": {
-      "title": "Tuyệt. Radar khuôn viên của bạn đã sẵn sàng.",
-      "matched": "Bạn đã phù hợp với {{count}} sự kiện trong tuần này.",
-      "strongestVibe": "Cảm giác mạnh nhất của bạn: {{vibe}}.",
-      "bestNight": "Tối thứ Năm có vẻ là đêm ra ngoài tốt nhất của bạn.",
-      "fallback": "Bản tin đầu tiên về campus của bạn đã sẵn sàng.",
-      "vibeAndMore": "{{vibes}} và hơn nữa"
+      "title": "Tuyệt. Radar sự kiện của bạn đã sẵn sàng.",
+      "matched": "Tuần này có {{count}} sự kiện hợp với bạn.",
+      "strongestVibe": "Gu rõ nhất của bạn: {{vibe}}.",
+      "bestNight": "Tối thứ Năm có vẻ là tối đi chơi hợp nhất với bạn.",
+      "fallback": "Bảng tin đầu tiên của bạn đã sẵn sàng.",
+      "vibeAndMore": "{{vibes}} và nhiều hơn nữa"
     },
     "buildWeek": {
-      "title": "Chúng tôi đã xây dựng tuần Wat2Do đầu tiên của bạn",
-      "descriptionWithPicks": "Các sự kiện bạn sẽ đi, câu lạc bộ phù hợp và đêm ra ngoài tốt nhất của bạn đã sẵn sàng.",
-      "descriptionWithoutPicks": "Chúng tôi đã tạo một bản tin khởi đầu thay vì vậy. Bạn có thể điều chỉnh khi duyệt.",
+      "title": "Chúng tôi đã xếp xong tuần Wat2Do đầu tiên của bạn",
+      "descriptionWithPicks": "Sự kiện bạn sẽ đi, câu lạc bộ hợp với bạn và những tối đi chơi hay nhất đã sẵn sàng.",
+      "descriptionWithoutPicks": "Chúng tôi đã tạo sẵn một bảng tin để bạn bắt đầu. Bạn có thể chỉnh lại trong lúc xem.",
       "tonight": "Tối nay",
-      "tonightWithPick": "1 sự kiện đáng để xem",
-      "tonightWithoutPick": "Kiểm tra lại sớm nhé",
+      "tonightWithPick": "1 sự kiện đáng xem",
+      "tonightWithoutPick": "Lát nữa quay lại xem nhé",
       "thisWeek": "Tuần này",
-      "weekMatches": "{{count}} các kết quả phù hợp từ các câu lạc bộ xung quanh Waterloo",
-      "clubsToFollow": "Các câu lạc bộ để theo dõi",
+      "weekMatches": "{{count}} sự kiện phù hợp từ các câu lạc bộ quanh Waterloo",
+      "clubsToFollow": "Câu lạc bộ nên theo dõi",
       "clubSuggestions": "3 gợi ý",
-      "freeFoodAlerts": "Thông báo thức ăn miễn phí",
+      "freeFoodAlerts": "Báo khi có đồ ăn miễn phí",
       "on": "Bật",
       "off": "Tắt"
     },
     "proUnlock": {
       "badge": "Dùng thử Pro trong 2 tuần",
       "title": "Bạn đã được nâng cấp lên Wat2Do Pro",
-      "description": "Tận hưởng khám phá campus cá nhân hóa trong 14 ngày. Không cần thanh toán.",
+      "description": "Khám phá trường theo sở thích của bạn trong 14 ngày. Không cần thanh toán.",
       "brand": "Wat2Do Pro",
-      "visualTitle": "Radar campus đã được mở khóa",
-      "visualDescription": "Thông báo cá nhân hóa, sự kiện bạn sẽ đi và kế hoạch hàng tuần của bạn - tất cả trong một nơi.",
+      "visualTitle": "Đã mở khóa radar sự kiện",
+      "visualDescription": "Thông báo riêng cho bạn, sự kiện bạn sẽ đi và kế hoạch hằng tuần, tất cả ở một nơi.",
       "benefits": {
         "save": "Bấm \"Sẽ đi\" trên sự kiện",
         "follow": "Theo dõi các câu lạc bộ",
-        "alerts": "Nhận thông báo phù hợp ngay lập tức",
+        "alerts": "Nhận thông báo ngay khi có sự kiện hợp với bạn",
         "calendar": "Đồng bộ các sự kiện vào lịch của bạn",
-        "food": "Nhận thức ăn miễn phí và nhắc nhở RSVP",
-        "profile": "Mở khóa Hồ sơ Vị giác Sinh viên của bạn"
+        "food": "Nhận nhắc nhở về đồ ăn miễn phí và đăng ký tham gia",
+        "profile": "Mở khóa hồ sơ gu sự kiện của bạn"
       }
     },
     "challenge": {
-      "title": "Duy trì Pro bằng cách sử dụng Wat2Do trong tuần này",
+      "title": "Dùng Wat2Do trong tuần này để giữ Pro",
       "description": "Bấm \"Sẽ đi\" trên 3 sự kiện trong tuần này để gia hạn Pro thêm 7 ngày.",
-      "label": "Thử thách Khám phá Campus",
+      "label": "Thử thách khám phá trường",
       "progress": "{{count}} / {{total}} sự kiện",
       "reward": "Phần thưởng: +7 ngày Pro",
       "progressAria": "Tiến trình thử thách",
@@ -107,28 +107,28 @@
     },
     "home": {
       "badge": "Demo hoàn tất",
-      "title": "Chào bạn, đây là những điều đáng chú ý trong tuần này.",
+      "title": "Chào bạn, đây là những sự kiện đáng xem trong tuần này.",
       "description": "Đây là bản xem trước trang chủ cá nhân của bạn - không có dữ liệu nào được lưu.",
-      "recommended": "Được đề xuất cho bạn",
+      "recommended": "Gợi ý cho bạn",
       "proTrialBadge": "Dùng thử Pro - 14 ngày",
       "saved": "Sẽ đi tuần này",
-      "freeFood": "Thức ăn miễn phí gần bạn",
-      "freeFoodPreview": "Đêm pizza tại SLC Great Hall - Thứ 6:00 PM",
-      "trialEnds": "Dùng thử kết thúc trong 14 ngày",
+      "freeFood": "Đồ ăn miễn phí gần bạn",
+      "freeFoodPreview": "Đêm pizza ở SLC Great Hall - thứ Năm, 18:00",
+      "trialEnds": "Dùng thử kết thúc sau 14 ngày",
       "clubs": "Câu lạc bộ bạn có thể thích",
       "clubsPreview": "EngSoc, CS Club, Velocity",
-      "remaining": "14 ngày còn lại"
+      "remaining": "Còn 14 ngày"
     },
     "options": {
       "sources": {
         "instagram": "Instagram",
         "friend": "Bạn bè",
-        "clubExec": "Ban điều hành tổ chức",
+        "clubExec": "Ban điều hành câu lạc bộ",
         "orientation": "Tuần định hướng",
         "reddit": "Reddit",
         "discord": "Discord",
         "search": "Tìm kiếm",
-        "poster": "Áp phích",
+        "poster": "Poster",
         "other": "Khác"
       },
       "interests": {

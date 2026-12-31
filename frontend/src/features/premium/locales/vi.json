@@ -49,7 +49,7 @@
       "quant": "Tài chính định lượng",
       "law": "Luật",
       "engineering": "Kỹ thuật",
-      "networking": "Kết nối",
+      "networking": "Networking",
       "resume_interview": "CV và phỏng vấn",
       "hackathon": "Hackathon",
       "general_career": "Nền tảng nghề nghiệp"
@@ -62,15 +62,15 @@
       "with": "Có {{companies}}"
     },
     "locked": {
-      "title": "Thêm {{number}}",
+      "title": "Còn {{number}} mục nữa",
       "text": "Tham gia để xem phần còn lại."
     },
     "inside": {
       "title": "Bạn nhận được gì",
       "eventsTitle": "Sự kiện ở trường khác mà bạn thật sự đến được",
-      "eventsText": "Sự kiện trực tuyến hoặc mở cho mọi sinh viên được xếp trước. Khi bài đăng không nói ai được đến, thẻ sẽ nhắc bạn hỏi câu lạc bộ.",
+      "eventsText": "Sự kiện trực tuyến hoặc mở cho mọi sinh viên được xếp trước. Khi bài đăng không nói ai được đến, thẻ sự kiện sẽ nhắc bạn hỏi câu lạc bộ.",
       "campusTitle": "Tất cả ở trường của bạn",
-      "campusText": "Trò chuyện với nhà tuyển dụng, cuộc thi giải tình huống, gặp gỡ cà phê và hội thảo.",
+      "campusText": "Buổi nói chuyện với nhà tuyển dụng, cuộc thi giải case, coffee chat và workshop.",
       "companiesTitle": "Ai sẽ có mặt",
       "companiesText": "Khi một công ty tổ chức, tài trợ hoặc tham dự, bạn thấy tên công ty trước khi đi.",
       "fieldsTitle": "Chỉ lĩnh vực của bạn",

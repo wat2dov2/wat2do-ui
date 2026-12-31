@@ -7,7 +7,7 @@
       "translationNotice": "Chúng tôi cung cấp bản dịch này để bạn tiện theo dõi. Nếu bản dịch khác với bản tiếng Anh, bản tiếng Anh sẽ được áp dụng."
     },
     "clubPayoutTerms": {
-      "title": "Điều khoản chi trả cho tổ chức",
+      "title": "Điều khoản chi trả cho câu lạc bộ",
       "intro": "Các điều khoản này giải thích cách Wat2Do chi trả cho các tổ chức sinh viên theo số người mà họ check-in tại sự kiện của mình bằng vé QR miễn phí của Wat2Do. Đây là thỏa thuận giữa tổ chức của bạn và Wat2Do, vì vậy hãy đọc toàn bộ trước khi tổ chức của bạn dựa vào các điều khoản này. Nếu có điều gì chưa rõ, hãy gửi email cho chúng tôi tại <email>{{email}}</email>.",
       "summary": {
         "rate": "Wat2Do trả cho tổ chức của bạn {{rate}} cho mỗi người tham dự hợp lệ mà bạn check-in tại cửa bằng vé QR của Wat2Do.",
@@ -76,7 +76,7 @@
             "tests": "Lượt check-in được thực hiện để thử trình quét.",
             "otherTools": "Lượt check-in được thực hiện ngoài trình quét của chính Wat2Do, hoặc bằng bất kỳ phương thức tự động nào."
           },
-          "p3": "Bảng điều khiển tổ chức của bạn hiển thị các lượt check-in cho từng ngày sự kiện. Chúng tôi chi trả cho các lượt quét hợp lệ trong hồ sơ của chúng tôi sau khi hoàn tất các bước kiểm tra được mô tả trong mục “Kiểm tra và chống gian lận”."
+          "p3": "Bảng quản lý câu lạc bộ của bạn hiển thị các lượt check-in cho từng ngày sự kiện. Chúng tôi chi trả cho các lượt quét hợp lệ trong hồ sơ của chúng tôi sau khi hoàn tất các bước kiểm tra được mô tả trong mục “Kiểm tra và chống gian lận”."
         },
         "amount": {
           "title": "Chúng tôi trả bao nhiêu",
@@ -199,7 +199,7 @@
             },
             "clubs": {
               "term": "Nếu bạn điều hành một tổ chức.",
-              "text": "Tổ chức bạn quản lý và vai trò của bạn trong đó, địa chỉ email của những người bạn mời, bằng chứng bạn tải lên khi nhận quản lý một tổ chức, và email nhận tiền của tổ chức nếu tổ chức tham gia chương trình chi trả cho tổ chức."
+              "text": "Tổ chức bạn quản lý và vai trò của bạn trong đó, địa chỉ email của những người bạn mời, bằng chứng bạn tải lên khi nhận quản lý một tổ chức, và email nhận tiền của tổ chức nếu tổ chức tham gia chương trình chi trả cho câu lạc bộ."
             },
             "promoters": {
               "term": "Nếu bạn quảng bá Wat2Do.",
@@ -207,14 +207,14 @@
             },
             "messages": {
               "term": "Tin nhắn.",
-              "text": "Nội dung bạn viết trong biểu mẫu liên hệ và biểu mẫu đề cử doanh nghiệp của chúng tôi, vốn được gửi đến hộp thư email của chúng tôi, và tin nhắn bạn gửi đến các tài khoản Instagram của chúng tôi."
+              "text": "Nội dung bạn viết trong biểu mẫu liên hệ và biểu mẫu đề cử doanh nghiệp của chúng tôi, vốn được gửi đến hộp thư email của chúng tôi, và tin nhắn bạn gửi đến các tài khoản Instagram của chúng tôi. Khi bạn viết cho chúng tôi bằng nút tin nhắn trên các trang của chúng tôi, chúng tôi lưu tin nhắn đó, trang nơi bạn gửi tin nhắn, và tài khoản của bạn hoặc địa chỉ email bạn cung cấp."
             }
           },
           "p2": "Chúng tôi tự động thu thập một số thông tin:",
           "automatic": {
             "usage": {
               "term": "Cách bạn sử dụng trang web.",
-              "text": "Lượt nhấp, lượt xem và lượt chia sẻ sự kiện, được liên kết với tài khoản của bạn khi bạn đăng nhập, còn nếu không thì với một ID ngẫu nhiên chỉ tồn tại trong một thẻ trình duyệt. Chúng tôi cũng lưu các từ bạn tìm kiếm và bộ lọc bạn dùng, nhưng không liên kết chúng với bạn. Nếu bạn chưa chấp nhận cookie tùy chọn, mã ngẫu nhiên chỉ tồn tại đến khi bạn tải lại hoặc rời khỏi trang."
+              "text": "Lượt nhấp, lượt xem và lượt chia sẻ sự kiện, được liên kết với tài khoản của bạn khi bạn đăng nhập, còn nếu không thì với một ID ngẫu nhiên chỉ tồn tại trong một thẻ trình duyệt. Chúng tôi cũng lưu các từ bạn tìm kiếm và bộ lọc bạn dùng, nhưng không liên kết chúng với bạn. Nếu bạn chưa chấp nhận cookie tùy chọn, ID ngẫu nhiên này chỉ tồn tại đến khi bạn tải lại hoặc rời khỏi trang."
             },
             "network": {
               "term": "Thiết bị và mạng.",
@@ -343,7 +343,7 @@
             },
             "poster": {
               "term": "Cookie khách truy cập từ poster:",
-              "text": "một mã ngẫu nhiên, được lưu trong hai năm và chỉ tạo khi bạn quét một áp phích của chúng tôi. Mã này giúp chúng tôi đếm mỗi người một lần và trả tiền cho sinh viên đã dán áp phích mà không biết bạn là ai."
+              "text": "một mã ngẫu nhiên, được lưu trong hai năm và chỉ tạo khi bạn quét một poster của chúng tôi. Mã này giúp chúng tôi đếm mỗi người một lần và trả tiền cho sinh viên đã dán poster mà không biết bạn là ai."
             }
           },
           "optionalHeading": "Tùy chọn",
