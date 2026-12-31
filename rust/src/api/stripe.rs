@@ -260,7 +260,8 @@ impl<'a> Stripe<'a> {
         .await
     }
 
-    /// Every subscription a customer ever had, newest first, each with its card.
+    /// Every subscription a customer ever had, newest first, each with its card
+    /// and its last invoice.
     pub async fn subscriptions(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
         self.list(
             "/subscriptions",
@@ -268,7 +269,7 @@ impl<'a> Stripe<'a> {
                 "customer": customer_id,
                 "status": "all",
                 "limit": LIST_LIMIT,
-                "expand": ["data.default_payment_method"],
+                "expand": ["data.default_payment_method", "data.latest_invoice"],
             }),
             "subscription list",
         )

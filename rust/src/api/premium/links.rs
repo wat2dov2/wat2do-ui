@@ -43,3 +43,27 @@ fn may_be_a_code(text: &str) -> bool {
             .bytes()
             .all(|byte| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'-'))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_text_shaped_like_a_code_is_looked_up() {
+        for code in ["ab", "lsat-discord", "2027", &"z".repeat(32)] {
+            assert!(may_be_a_code(code), "{code}");
+        }
+        for other in [
+            "",
+            "a",
+            "Lsat",
+            "a_b",
+            "a b",
+            "\0\0",
+            "caf\u{e9}",
+            &"z".repeat(33),
+        ] {
+            assert!(!may_be_a_code(other), "{other:?}");
+        }
+    }
+}

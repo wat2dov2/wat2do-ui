@@ -72,7 +72,7 @@ pub struct Membership {
     pub currency: String,
     pub current_period_end: DateTime<Utc>,
     pub ends_at: Option<DateTime<Utc>>,
-    /// Since when a past-due one is unpaid.
+    /// When the invoice was made that a past-due one has not paid.
     pub late_since: Option<DateTime<Utc>>,
     /// The link its owner came by, if Stripe was told of one.
     pub link_code: Option<String>,
@@ -86,9 +86,8 @@ impl Membership {
         let item = &subscription["items"]["data"][0];
         let current_period_end = time(&item["current_period_end"])?;
         let status = subscription["status"].as_str()?;
-        // Stripe starts the next period before it takes the payment for it.
         let late_since = match status {
-            "past_due" => Some(time(&item["current_period_start"])?),
+            "past_due" => time(&subscription["latest_invoice"]["created"]),
             _ => None,
         };
         let stops_at_period_end = subscription["cancel_at_period_end"] == true;
