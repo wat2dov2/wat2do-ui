@@ -85,6 +85,15 @@ test.describe("Joining the open career tier signed out", () => {
     } } : { status: 401, json: { detail: "Not authenticated" } }));
   }
 
+  /** Opens the page signed out. The server's HTML has its buttons already, and a press counts once the browser's code stands behind them. */
+  async function arrive(page: Page, next: NextFixture, path: string, set: Partial<CareerTier> = {}) {
+    const { tier } = await openTier(page, next, path, null, set);
+    await signsIn(page, next, tier);
+    const join = page.getByRole("button", { name: /^Join for/ }).first();
+    await expect.poll(() => join.evaluate((button) => Object.keys(button).some((key) => key.startsWith("__reactProps")))).toBe(true);
+    return tier;
+  }
+
   async function typeCode(page: Page) {
     const popup = page.getByRole("dialog");
     await popup.getByRole("textbox", { name: "Email address" }).fill(STUDENT.email);
@@ -93,8 +102,7 @@ test.describe("Joining the open career tier signed out", () => {
   }
 
   test("asks for an account, then goes on to the payment with the same plan, field and link", async ({ page, next }) => {
-    const { tier } = await openTier(page, next, `${PAGE}?from=lsat-discord&for=law`);
-    await signsIn(page, next, tier);
+    const tier = await arrive(page, next, `${PAGE}?from=lsat-discord&for=law`);
     await page.getByRole("radio", { name: /^By the term/ }).check({ force: true });
     await page.getByRole("button", { name: "Join for $12 a term" }).last().click();
     await typeCode(page);
@@ -105,8 +113,7 @@ test.describe("Joining the open career tier signed out", () => {
   });
 
   test("somebody who turns out to be a member is not charged again", async ({ page, next }) => {
-    const { tier } = await openTier(page, next, PAGE, null, { membership: paidPlan("month") });
-    await signsIn(page, next, tier);
+    const tier = await arrive(page, next, PAGE, { membership: paidPlan("month") });
     await page.getByRole("button", { name: "Join for $5 a month" }).first().click();
     await typeCode(page);
     await expect(page.getByRole("link", { name: "Billing" })).toBeVisible();
