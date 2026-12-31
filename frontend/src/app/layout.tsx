@@ -3,6 +3,7 @@ import googleAnalytics from "../../../backend/controlbox/google_analytics.json";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AppShell } from "@/app/app-shell";
+import { CookieChoiceBox } from "@/app/CookieChoiceBox";
 import { ClientProviders } from "@/app/client-providers";
 import { buildingTable } from "@/shared/campus/buildingTables.server";
 import { GoogleAnalytics } from "@/app/GoogleAnalytics";
@@ -134,6 +135,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             dangerouslySetInnerHTML={{ __html: siteBannerHeightInitScript }}
           />
           <AppShell hostnameSchoolStatus={hostnameSchoolStatus}>{children}</AppShell>
+          <CookieChoiceBox />
         </ClientProviders>
         {process.env.NODE_ENV === "production" && googleAnalytics.measurement_id ? (
           <GoogleAnalytics measurementId={googleAnalytics.measurement_id} />

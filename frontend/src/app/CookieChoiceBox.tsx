@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslation } from "react-i18next";
 
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
@@ -13,11 +15,11 @@ import { Link } from "@/shared/ui/link";
 
 /**
  * Asks whether optional cookies are fine, in the bottom-left corner (the whole
- * width of a phone), under dialogs and sheets. It stays on every page until the
- * visitor answers or signs in (Tony, 2026-12-31); signing in is no yes, so
- * optional cookies stay off for a member who never answered. Both answers are
- * one press and the same size. Bots and automated browsers are never asked, so
- * they never accept either.
+ * width of a phone), under dialogs and sheets. It stays on every page, the
+ * sign-in page included, until the visitor answers or signs in (Tony,
+ * 2026-12-31). Signing in is no yes, so optional cookies stay off for a member
+ * who never answered. Both answers are one press and the same size. Bots and
+ * automated browsers are never asked, so they never accept either.
  */
 export function CookieChoiceBox() {
   const { t } = useTranslation();

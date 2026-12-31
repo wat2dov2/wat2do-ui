@@ -79,6 +79,24 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       expect(analyticsRequests).toBe(requestsBefore);
     });
 
+    test("the sign-in page asks too, clear of its button", async ({ page, next }) => {
+      await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+      await installMocks(page, next, openGates(), () => false);
+      // As little of a phone's screen as its browser leaves with every bar out.
+      if (name === "mobile") await page.setViewportSize({ width: viewport.width, height: 664 });
+      await page.goto(`${BASE}/login`);
+      const box = page.locator(BOX);
+      await expect(box).toBeVisible();
+      await settle(page);
+      await page.screenshot({ path: test.info().outputPath("sign-in.png") });
+      const proceed = await page.getByRole("button", { name: "Continue", exact: true }).boundingBox();
+      expect(proceed!.y + proceed!.height).toBeLessThan((await box.boundingBox())!.y);
+
+      await box.getByRole("button", { name: "Reject" }).click();
+      await expect(box).toHaveCount(0);
+      expect(await savedChoice(page)).toBe("rejected");
+    });
+
     test("someone signed in is asked only when they want to answer", async ({ page, next }) => {
       let analyticsRequests = 0;
       page.on("request", request => {
