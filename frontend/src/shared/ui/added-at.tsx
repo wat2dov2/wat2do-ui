@@ -14,7 +14,7 @@ export function AddedAt({ value, timeZone }: { value: string | null | undefined;
   return (
     <p className="text-sm text-muted-foreground">
       {/* Its own direction keeps the day's number with the date, not with the name before it. */}
-      {t("common.addedToWat2Do")} <time dir="auto" dateTime={date.toISOString()}>{formatted}</time>
+      {t("common.addedToWat2Do")} <time dir="auto" className="inline-block" dateTime={date.toISOString()}>{formatted}</time>
     </p>
   );
 }

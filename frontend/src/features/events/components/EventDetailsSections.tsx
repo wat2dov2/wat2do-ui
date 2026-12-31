@@ -126,7 +126,7 @@ function EventDateCell({ event }: { event: Event }) {
       <DateTile dtstartUtc={primaryOccurrence.dtstart_utc} locale={locale} timeZone={timeZone} />
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">{formatCardDate(event, timeZone, locale, drawnAt)}</p>
-        <p className="text-sm text-muted-foreground">{formatCardTime(event, timeZone, locale, drawnAt)}</p>
+        <p className="text-sm text-muted-foreground">{formatCardTime(event, timeZone, locale, drawnAt).replace(/ (?=[AP]M)/g, "\u00a0")}</p>
         {extraOccurrences.length > 0 && (
           <Tooltip open={extraDatesOpen} onOpenChange={setExtraDatesOpen}>
             <TooltipTrigger asChild>

@@ -12,17 +12,19 @@ export function IconSwap({
   showAlternate,
   icon,
   alternate,
+  className,
 }: {
   showAlternate: boolean
   icon: ReactNode
   alternate: ReactNode
+  className?: string
 }) {
   const layer =
     "col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-none"
   const hidden = "scale-50 opacity-0 blur-[2px]"
 
   return (
-    <span data-slot="icon-swap" className="inline-grid place-items-center">
+    <span data-slot="icon-swap" className={cn("inline-grid place-items-center", className)}>
       <span aria-hidden={showAlternate} className={cn(layer, showAlternate && hidden)}>
         {icon}
       </span>
