@@ -2992,11 +2992,15 @@ test.describe("Events Page", () => {
         });
       });
 
+    // On a short screen "More events" waits far below, and the page is loaded without it.
+    await page.setViewportSize({ width: 390, height: 400 });
     await page.goto(`${BASE}/events/1`);
 
-    await expect(
-      page.getByRole("heading", { name: "More events" }),
-    ).toBeVisible();
+    const moreEvents = page.getByRole("heading", { name: "More events" });
+    await expect(moreEvents).toBeVisible();
+    await expect(page.locator('[data-slot="navigation-progress"]')).toHaveAttribute("data-state", "idle");
+    await expect(page.getByRole("button", { name: "Event: Board Game Night" })).toHaveCount(0);
+    await moreEvents.scrollIntoViewIfNeeded();
     const similarEvent = page.getByRole("button", {
       name: "Event: Board Game Night",
     });
