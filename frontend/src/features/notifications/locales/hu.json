@@ -1,0 +1,69 @@
+{
+  "notifications": {
+    "title": "Értesítések",
+    "open": "Értesítések",
+    "openUnread": "Értesítések, {{count}} új",
+    "openUnread_one": "Értesítések, {{count}} új",
+    "openUnread_other": "Értesítések, {{count}} új",
+    "unread": "Új:",
+    "loading": "Értesítések betöltése…",
+    "loadFailed": "Nem sikerült betölteni az értesítéseidet.",
+    "empty": "Mindent láttál",
+    "emptyDescription": "Itt is megtalálsz minden e-mailt, amit küldünk neked.",
+    "kinds": {
+      "morning_email": {
+        "title": "A reggeli e-mailed",
+        "text": "Nézd meg, mi új ma az egyetemeden."
+      },
+      "event_reminder": {
+        "title": "Emlékeztető: {{name}}",
+        "text": "Az emlékeztető után nagyjából ennyi idővel kezdődik: {{duration}}."
+      },
+      "event_change": {
+        "title": "Változott: {{name}}",
+        "text": "Frissült az időpont, a helyszín vagy más részlet."
+      },
+      "event_cancelled": {
+        "title": "Elmarad: {{name}}",
+        "text": "A klub lemondta ezt az eseményt."
+      },
+      "tickets": {
+        "title": "A jegyed: {{name}}",
+        "titleMany": "A jegyeid: {{name}}",
+        "text": "Mutasd meg a QR-kódot a bejáratnál."
+      },
+      "ticket_refunded": {
+        "title": "Visszatérítés: {{name}}",
+        "text": "Már úton van vissza hozzád a pénzed."
+      },
+      "refund_requested": {
+        "title": "Visszatérítési kérelem: {{name}}",
+        "text": "Valaki visszatérítést kért a klubodtól."
+      },
+      "refund_declined": {
+        "title": "Elutasított visszatérítés: {{name}}",
+        "text": "A jegyed továbbra is érvényes."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Már látható a klubod: {{name}}",
+          "claim": "Mostantól kezelheted ezt a klubot: {{name}}",
+          "event": "Már látható az eseményed: {{name}}",
+          "position": "Már látható a pozíciód: {{name}}",
+          "text": "Jóváhagytuk."
+        },
+        "rejected": {
+          "club": "Nem hagytuk jóvá a klubodat: {{name}}",
+          "claim": "Nem hagytuk jóvá az átvételi kérelmedet: {{name}}",
+          "event": "Nem hagytuk jóvá az eseményedet: {{name}}",
+          "position": "Nem hagytuk jóvá a pozíciódat: {{name}}",
+          "text": "Ha kérdésed van, válaszolj az e-mailünkre."
+        }
+      },
+      "club_invitation": {
+        "title": "Meghívtak, hogy segíts vezetni ezt a klubot: {{name}}",
+        "text": "Fogadd el, és hozzáférsz a klub kezelőfelületéhez."
+      }
+    }
+  }
+}

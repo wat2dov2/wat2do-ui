@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Ayarların kaydedildi.",
+    "saveError": "Ayarlarını kaydedemedik. Değişikliklerin hâlâ burada.",
+    "tabs": {
+      "profile": "Profil",
+      "notifications": "Bildirimler",
+      "appearance": "Görünüm",
+      "promoter": "Tanıtımcı programı"
+    },
+    "profile": {
+      "title": "Profil bilgileri",
+      "description": "Profil bilgilerini ve tercihlerini yönet",
+      "status": "Profil durumu",
+      "statusComplete": "Profilin hazır, eksik yok",
+      "statusIncomplete": "Kampüs etkinliği tercihlerini kaydetmek için profilini tamamla",
+      "email": "Mail adresi",
+      "editProfile": "Profili düzenle",
+      "completeProfile": "Profili tamamla",
+      "school": "Okul",
+      "selectSchool": "Okul seç",
+      "faculty": "Fakülte",
+      "selectFaculty": "Fakülte seç",
+      "firstYearStudent": "Birinci sınıf öğrencisi",
+      "interests": "İlgi alanları",
+      "selectInterests": "İlgi alanlarını seç",
+      "avatarAlt": "Avatar",
+      "changeAvatar": "Yeni bir avatar seç"
+    },
+    "notifications": {
+      "title": "Bildirim tercihleri",
+      "description": "Etkinlikleri ve güncellemeleri sana nasıl haber verelim, seç",
+      "morningEmail": "Sabah maili",
+      "morningEmailDesc": "Son 24 saatte okuluna eklenen tüm etkinlikler ve pozisyonlar saat 09:00'da mailinde.",
+      "eventReminder": "Etkinlik hatırlatmaları",
+      "eventReminderDesc": "Seçtiğin bir etkinlikten yaklaşık bir saat önce sana mail gelir.",
+      "eventChange": "Etkinlik değişikliği uyarıları",
+      "eventChangeDesc": "Seçtiğin bir etkinlik değişince sana hemen mail gelir.",
+      "loadFailed": "Bildirim tercihlerin yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
+    "appearance": {
+      "language": "Dil",
+      "languageDescription": "Tercih ettiğin dili seç"
+    }
+  }
+}

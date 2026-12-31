@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Berlaku mulai {{date}}",
+      "summary": "Ringkasnya",
+      "contents": "Di halaman ini",
+      "translationNotice": "Terjemahan ini kami sediakan untuk memudahkan kamu. Jika ada perbedaan dengan versi bahasa Inggris, yang berlaku adalah versi bahasa Inggris."
+    },
+    "clubPayoutTerms": {
+      "title": "Ketentuan Pencairan Dana Klub",
+      "intro": "Ketentuan ini menjelaskan cara Wat2Do membayar klub mahasiswa untuk orang yang check-in di acara mereka dengan tiket QR gratis dari Wat2Do. Ketentuan ini adalah perjanjian antara klubmu dan Wat2Do, jadi baca sampai selesai sebelum klubmu mengandalkannya. Kalau ada yang kurang jelas, kirim email ke <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do membayar klubmu {{rate}} untuk setiap peserta yang memenuhi syarat dan check-in di pintu masuk acaramu dengan tiket QR Wat2Do.",
+        "who": "Klubmu harus punya halaman Wat2Do yang sudah diklaim di salah satu universitas ini: {{schools}}. Acaranya harus tercantum di Wat2Do dengan tiket Wat2Do yang sudah diaktifkan.",
+        "attendees": "Setiap peserta dihitung satu kali per tanggal acara, dengan akun Wat2Do miliknya sendiri, dan hadir langsung di acara.",
+        "limits": "Kami membayar paling banyak {{maxPerEventDate}} untuk satu tanggal acara, dan paling banyak {{monthlyCap}} kepada satu klub untuk satu bulan kalender.",
+        "payment": "Pencairan dana untuk setiap bulan kami kirim lewat Interac e-Transfer paling lambat tanggal {{payoutDay}} bulan berikutnya.",
+        "fraud": "Kami tidak membayar check-in yang bukan dari peserta sungguhan. Kami dapat menahan pencairan dana selama pemeriksaan, dan menarik kembali dana yang sudah dicairkan untuk check-in yang ternyata tidak dihitung.",
+        "leave": "Klubmu boleh berhenti kapan saja dan tetap dibayar untuk check-in yang memenuhi syarat dan terjadi sebelum klubmu berhenti.",
+        "full": "Ringkasan ini tidak memuat semua detail. Yang berlaku adalah ketentuan lengkap di bawah."
+      },
+      "sections": {
+        "about": {
+          "title": "Siapa yang dicakup ketentuan ini",
+          "p1": "Wat2Do (“kami”) mengelola wat2do.io, tempat mahasiswa mencari tahu apa yang sedang berlangsung di universitas mereka. Dalam ketentuan ini, “klubmu” (atau “kamu”) berarti klub, perkumpulan, tim, atau kelompok mahasiswa yang halaman Wat2Do-nya sudah diklaim, dan yang bertindak melalui orang-orang yang mengelola halaman itu di Wat2Do (“pengelola klub”).",
+          "p2": "Pengelola klub yang mengaktifkan tiket Wat2Do untuk suatu acara, atau yang mengirimkan detail pencairan dana kepada kami, menyetujui ketentuan ini atas nama klub, serta menyatakan bahwa ia berusia minimal 18 tahun dan berwenang mengambil keputusan itu untuk klub. Kalau kamu tidak memenuhi hal ini, jangan ikut serta sampai orang yang berwenang menyetujuinya.",
+          "p3": "Ketentuan ini hanya mencakup pencairan dana klub. <dataPolicy>Kebijakan Data</dataPolicy> kami menjelaskan cara kami menangani informasi pribadi."
+        },
+        "eligibility": {
+          "title": "Klub mana yang bisa ikut serta",
+          "p1": "Klubmu bisa ikut serta selama semua hal ini terpenuhi:",
+          "conditions": {
+            "school": "Klubmu adalah klub, perkumpulan, tim, atau kelompok yang dipimpin mahasiswa di salah satu universitas ini: {{schools}}.",
+            "claimed": "Halamannya di Wat2Do sudah diklaim oleh pengelola klub.",
+            "rules": "Klubmu mengadakan acaranya sendiri dan mematuhi aturan universitas dan serikat mahasiswanya untuk klub, termasuk aturan tentang uang klub.",
+            "transfer": "Klubmu bisa menerima Interac e-Transfer dalam dolar Kanada."
+          },
+          "p2": "Departemen, kantor, dan layanan universitas, badan usaha, serta orang atau perusahaan yang mengadakan acara untuk mencari keuntungan tidak bisa ikut serta. Kami dapat menambahkan universitas lain nanti dengan memperbarui ketentuan ini."
+        },
+        "events": {
+          "title": "Acara mana yang dihitung",
+          "p1": "Suatu acara menghasilkan pencairan dana jika semua hal ini terpenuhi:",
+          "conditions": {
+            "listed": "Acara itu diadakan oleh klubmu dan tercantum di halaman Wat2Do klubmu dengan judul, tanggal, waktu, dan tempat yang sebenarnya.",
+            "tickets": "Tiket Wat2Do sudah diaktifkan sebelum acara dimulai, dan kamu memproses check-in peserta dengan alat scan check-in Wat2Do.",
+            "inPerson": "Acara berlangsung secara tatap muka, di tempat dan waktu yang tercantum, dan mahasiswa di universitasmu bisa datang.",
+            "rules": "Acara itu legal dan mematuhi aturan universitas dan serikat mahasiswamu."
+          },
+          "p2": "Acara berikut tidak menghasilkan pencairan dana, meskipun kamu men-scan tiket di sana:",
+          "excluded": {
+            "meetings": "Segala jenis rapat, termasuk rapat umum, rapat pengurus, dan rapat tahunan, serta pemilihan dan sesi info.",
+            "practices": "Latihan, pelatihan, les, kelas, bimbingan belajar, sesi belajar, dan jam konsultasi.",
+            "recruiting": "Acara perekrutan, wawancara, dan audisi.",
+            "sales": "Stan penjualan dan penggalangan dana.",
+            "religious": "Ibadah keagamaan.",
+            "private": "Acara yang hanya untuk tim pengurus klubmu atau untuk orang yang ada di daftar undangan.",
+            "notHeld": "Acara yang tidak berlangsung sesuai dengan yang tercantum di Wat2Do."
+          }
+        },
+        "scans": {
+          "title": "Check-in mana yang dihitung",
+          "p1": "Suatu check-in menjadi scan yang memenuhi syarat, dan menghasilkan pencairan dana, hanya jika semua hal ini terpenuhi:",
+          "conditions": {
+            "ticket": "Tiketnya adalah tiket Wat2Do yang sah untuk tanggal acara itu, di akun Wat2Do milik peserta sendiri.",
+            "present": "Peserta hadir langsung di acara saat kamu men-scan tiketnya.",
+            "scanner": "Pengelola klub memproses check-in tiket itu dengan fitur check-in Wat2Do, dengan men-scan atau mengetik kodenya, selama check-in dibuka untuk tanggal itu: dari {{opensHours}} sebelum acara mulai sampai {{closesHours}} setelah acara selesai.",
+            "first": "Itu adalah check-in pertama akun tersebut untuk tanggal acara itu. Orang yang sama tetap dihitung satu kali meskipun di-scan lagi.",
+            "notManager": "Peserta bukan pengelola klubmu di Wat2Do."
+          },
+          "p2": "Yang berikut ini tidak pernah dihitung:",
+          "excluded": {
+            "absent": "Tiket yang di-scan tanpa kehadiran peserta, misalnya dari screenshot atau kode yang dikirim sebelumnya.",
+            "fakeAccounts": "Akun yang dibuat, dibeli, atau dikendalikan oleh klubmu atau anggotanya untuk menambah check-in, dan akun yang bukan milik orang sungguhan.",
+            "paid": "Check-in dari orang yang dibayar atau diberi imbalan untuk check-in, bukan yang datang untuk acaranya.",
+            "undone": "Check-in yang dibatalkan, serta tiket yang di-refund atau dibatalkan.",
+            "tests": "Check-in yang dilakukan untuk menguji alat scan.",
+            "otherTools": "Check-in yang dilakukan di luar alat scan milik Wat2Do, atau dengan cara otomatis apa pun."
+          },
+          "p3": "Panel klubmu menampilkan check-in untuk setiap tanggal acara. Kami membayar scan yang memenuhi syarat dalam catatan kami setelah pemeriksaan yang dijelaskan di bagian “Peninjauan dan kecurangan” selesai."
+        },
+        "amount": {
+          "title": "Berapa yang kami bayar",
+          "p1": "Kami membayar {{rate}} untuk setiap scan yang memenuhi syarat.",
+          "p2": "Kami membayar paling banyak {{maxPerEventDate}} untuk satu tanggal acara, dan paling banyak {{monthlyCap}} kepada klubmu untuk semua tanggal acaranya dalam satu bulan kalender. Scan yang memenuhi syarat tetapi melewati salah satu batas itu tidak menghasilkan pencairan dana.",
+          "p3": "Tarif dan batas yang berlaku untuk suatu tanggal acara adalah yang tercantum dalam ketentuan ini pada tanggal tersebut.",
+          "p4": "Pencairan dana adalah pembayaran promosi dari Wat2Do kepada klubmu. Pembayaran ini bukan upah atau imbalan jasa, dan tidak menjadikan Wat2Do penyelenggara, tuan rumah, atau sponsor acaramu. Pencairan dana ini terpisah dari uang tiket berbayar, yang langsung masuk ke akun Stripe milik klubmu sendiri."
+        },
+        "payment": {
+          "title": "Cara dan waktu kami membayar",
+          "p1": "Setelah setiap bulan kalender berakhir, kami menghitung scan klubmu yang memenuhi syarat untuk tanggal acara di bulan itu dan mengirim ringkasannya lewat email kepada para pengelola klubmu.",
+          "p2": "Paling lambat tanggal {{payoutDay}} bulan berikutnya, kami mengirim pencairan dana lewat Interac e-Transfer, dalam dolar Kanada, ke email pencairan dana klubmu, dan kami menanggung biaya pengiriman apa pun yang dikenakan bank kami. Jika hari itu bukan hari kerja di Ontario, kami mengirimnya paling lambat pada hari kerja berikutnya.",
+          "p3": "Klubmu memberi kami satu alamat email pencairan dana. Email itu harus bisa menerima Interac e-Transfer dan harus milik klubmu, atau milik pihak yang memegang uang klubmu menurut aturan serikat mahasiswamu, misalnya kantor urusan klub di serikat itu atau bendahara klubmu. Jika kami belum punya alamatnya, kami akan memintanya kepada para pengelola klubmu. Pencairan dana yang sudah masuk ke rekening penerima tidak bisa dibatalkan, jadi segera beri tahu kami kalau email pencairan dana klubmu berubah.",
+          "expired": "Jika e-Transfer kedaluwarsa sebelum dananya dimasukkan ke rekening penerima, kami mengirimnya lagi setelah klubmu mengonfirmasi email pencairan dananya.",
+          "p4": "Jika klubmu belum memberi kami cara untuk membayarnya dalam {{deadlineDays}} setelah suatu tanggal acara, pencairan dana untuk tanggal itu hangus dan kami tidak lagi berkewajiban membayarnya.",
+          "p5": "Klubmu wajib mengelola pencairan dana sesuai aturan universitas dan serikat mahasiswanya, misalnya dengan menyetorkannya ke rekening milik klub sendiri. Jika serikat mahasiswamu harus menyetujui uang atau sponsor dari luar, dapatkan persetujuan itu sebelum klubmu menerima pencairan dana."
+        },
+        "taxes": {
+          "title": "Pajak",
+          "p1": "Klubmu bertanggung jawab atas semua pajak dari pencairan dananya, dan setiap pencairan dana sudah termasuk GST atau HST yang berlaku. Kami tidak memotong pajak kecuali jika diwajibkan oleh hukum.",
+          "p2": "Jika hukum mewajibkan kami melaporkan pencairan dana kepada otoritas pajak, misalnya dengan formulir T4A, kami dapat meminta informasi yang kami perlukan dari klubmu, termasuk Social Insurance Number (nomor jaminan sosial Kanada) hanya jika diwajibkan oleh hukum, dan menahan pencairan dananya sampai kami menerima informasi itu."
+        },
+        "reviews": {
+          "title": "Peninjauan dan kecurangan",
+          "p1": "Kami meninjau check-in sebelum membayar, dan kami dapat meninjaunya lagi nanti.",
+          "p2": "Kami dapat meminta bukti yang wajar dari klubmu bahwa suatu acara berlangsung sesuai dengan yang tercantum dan bahwa check-in-nya asli, misalnya foto, postingan tentang acara itu, atau hitungan jumlah orang yang hadir. Jika klubmu tidak mengirimkannya dalam {{proofDays}} sejak permintaan kami, kami dapat menganggap check-in tersebut tidak memenuhi syarat.",
+          "p3": "Kami dapat menahan pencairan dana untuk check-in yang sedang kami tinjau hingga {{holdDays}} setelah tanggal pencairannya, lalu membayar check-in yang kami nyatakan memenuhi syarat. Kami tidak membayar check-in yang kami yakini secara wajar bukan scan yang memenuhi syarat.",
+          "clawback": "Jika kami menemukan, dalam {{clawbackDays}} setelah pembayaran, bahwa suatu pencairan dana mencakup check-in yang bukan scan yang memenuhi syarat, klubmu berutang jumlah tersebut kepada kami. Kami memotongnya dulu dari pencairan dana klubmu berikutnya, lalu meminta klubmu mengembalikan sisanya jika ada. Pencairan dana untuk check-in lain yang memenuhi syarat tetap dibayar.",
+          "p4": "Jika suatu klub melanggar ketentuan ini dengan sengaja atau lebih dari satu kali, misalnya dengan men-scan akun palsu atau tiket tanpa peserta, kami dapat mengeluarkannya dari program, membatalkan pencairan dana yang belum dibayar untuk acara yang terkait, dan membatasi penggunaan Wat2Do oleh klub itu.",
+          "p5": "Kami mengambil keputusan ini secara wajar dan dengan iktikad baik, dan kami memberi tahu klubmu alasannya."
+        },
+        "disputes": {
+          "title": "Pertanyaan dan sengketa",
+          "p1": "Kalau menurutmu ada pencairan dana yang salah, kirim email ke <email>{{email}}</email> dalam {{disputeDays}} setelah kami mengirimnya, atau setelah tanggal pencairannya kalau dananya tidak pernah sampai. Sebutkan acaranya dan beri tahu kami apa yang menurutmu salah.",
+          "p2": "Kami memeriksanya, sebisa mungkin bersama orang yang tidak membuat keputusan pertama, dan membalas dengan keputusan kami dalam {{replyDays}}. Kalau ternyata kami masih berutang kepada klubmu, kami membayarnya bersama pencairan dana berikutnya atau lebih cepat.",
+          "talkFirst": "Sebelum salah satu pihak membawa masalah tentang ketentuan ini ke pengadilan, kedua pihak akan berusaha dengan iktikad baik menyelesaikannya lewat email selama 30 hari."
+        },
+        "responsibilities": {
+          "title": "Tanggung jawab klubmu",
+          "p1": "Klubmu bertanggung jawab atas acaranya, termasuk perencanaan, keselamatan, aksesibilitas, makanan, alkohol, kapasitas, asuransi, dan refund, serta wajib mematuhi hukum dan aturan universitasmu.",
+          "p2": "Pastikan info acaramu selalu akurat, dan beri tahu peserta bahwa kamu akan men-scan tiket Wat2Do mereka di pintu masuk.",
+          "p3": "Gunakan data peserta yang kamu lihat di Wat2Do hanya untuk menjalankan acaramu. Jangan menyalin, menjual, atau membagikannya.",
+          "p4": "Jaga keamanan akses ke akun Wat2Do kamu, dan beri tahu kami di <email>{{email}}</email> kalau menurutmu ada yang menyalahgunakan halaman klubmu.",
+          "describe": "Jelaskan pencairan dana dengan akurat: dananya masuk ke klubmu, bukan ke orang yang check-in di acaramu. Jangan memberi kesan bahwa universitas atau serikat mahasiswamu menjalankan atau mendukung Wat2Do atau pencairan dana ini."
+        },
+        "names": {
+          "title": "Nama dan logo",
+          "p1": "Kami boleh menyampaikan secara terbuka bahwa klubmu ikut serta, dengan memakai nama dan logo di halaman Wat2Do klubmu. Kamu boleh memberi tahu orang bahwa acaramu memakai tiket Wat2Do, tetapi jangan memakai nama atau logo Wat2Do dengan cara yang memberi kesan bahwa kami menyelenggarakan atau mensponsori acaramu."
+        },
+        "privacy": {
+          "title": "Informasi pribadi",
+          "p1": "Untuk menjalankan pencairan dana, kami memakai catatan check-in klubmu, akun yang memegang tiket yang kamu scan, nama dan alamat email para pengelola klubmu, serta email pencairan dana klubmu. Kami memakainya untuk menghitung dan memeriksa scan, mengirim pencairan dana, mencegah penipuan, dan menyimpan catatan yang diwajibkan hukum.",
+          "p2": "<dataPolicy>Kebijakan Data</dataPolicy> kami menjelaskan cara kami menangani informasi pribadi, termasuk milik peserta acara, dan pilihan yang dimiliki setiap orang atas informasinya."
+        },
+        "changes": {
+          "title": "Perubahan dan berhenti ikut",
+          "p1": "Kami boleh mengubah ketentuan ini, termasuk tarif dan batasnya, atau menghentikan pencairan dana sepenuhnya. Setiap perubahan kami umumkan di halaman ini dengan tanggal berlaku yang baru.",
+          "p2": "Perubahan yang mengurangi pembayaran kepada klub, atau penghentian pencairan dana, hanya berlaku untuk tanggal acara yang jatuh paling cepat {{noticeDays}} setelah kami mengumumkannya, dan kami mengirim email kepada pengelola klub saat mengumumkannya. Perubahan lain berlaku untuk tanggal acara setelah kami mengumumkannya.",
+          "p3": "Tidak ada perubahan yang mengurangi pencairan dana untuk tanggal acara sebelum perubahan itu berlaku.",
+          "p4": "Klubmu boleh berhenti ikut kapan saja dengan mengirim email ke <email>{{email}}</email> atau menonaktifkan tiket Wat2Do untuk acaranya. Kami tetap membayar scan yang memenuhi syarat dari masa sebelum klubmu berhenti.",
+          "survival": "Kalau klubmu berhenti ikut atau pencairan dana dihentikan, bagian ketentuan ini tentang pencairan dana yang sudah menjadi hak klub, pajak, peninjauan, dan penarikan kembali pencairan dana, serta bagian hukumnya, tetap berlaku.",
+          "archive": "Kami menyimpan versi lama ketentuan ini, dan kami akan mengirimkan salinannya kalau kamu mengirim email kepada kami."
+        },
+        "legal": {
+          "title": "Bagian hukum",
+          "p1": "Klubmu dan Wat2Do adalah dua pihak yang independen satu sama lain. Tidak ada bagian dari ketentuan ini yang menjadikan salah satunya mitra, pemberi kerja, karyawan, atau agen dari yang lain.",
+          "p2": "Kami menyediakan alat scan check-in Wat2Do dan bagian lain situs ini sebagaimana adanya. Kami berupaya agar check-in terus berfungsi, tetapi tidak bisa menjanjikan bahwa check-in tidak akan pernah gagal. Kalau check-in gagal saat acaramu berlangsung, kami boleh menghitung check-in yang bisa dibuktikan klubmu dengan cara lain, meski kami tidak wajib melakukannya.",
+          "p3": "Sejauh diizinkan hukum, total tanggung jawab hukum masing-masing pihak kepada pihak lain berdasarkan ketentuan ini dibatasi pada jumlah yang lebih besar antara {{liabilityFloor}} dan pencairan dana yang kami bayarkan atau masih harus kami bayarkan kepada klubmu dalam 12 bulan sebelum klaim diajukan, dan tidak ada pihak yang bertanggung jawab atas kerugian tidak langsung, seperti hilangnya pendapatan atau biaya acara. Batasan ini tidak berlaku untuk pencairan dana yang masih harus kami bayarkan, atau untuk penipuan atau pelanggaran yang disengaja.",
+          "p4": "Ketentuan ini diatur oleh hukum Ontario dan hukum federal Kanada yang berlaku di Ontario, dan pengadilan Ontario memutuskan setiap sengketa tentang ketentuan ini.",
+          "delays": "Tidak ada pihak yang bertanggung jawab atas keterlambatan akibat kejadian di luar kendali wajarnya, seperti gangguan pada penyedia layanan atau bank kami, tetapi kejadian itu tidak membatalkan pencairan dana yang sudah menjadi hak klub.",
+          "p5": "Kalau pengadilan memutuskan bahwa sebagian ketentuan ini tidak dapat ditegakkan, sisanya tetap berlaku. Kalau kami tidak langsung menegakkan suatu ketentuan, kami tetap dapat menegakkannya nanti. Klubmu tidak boleh mengalihkan haknya berdasarkan ketentuan ini kepada siapa pun.",
+          "notices": "Kami mengirim pemberitahuan resmi tentang ketentuan ini ke alamat email Wat2Do para pengelola klubmu, dan kamu mengirim pemberitahuan darimu ke <email>{{email}}</email>.",
+          "p6": "Ketentuan ini adalah keseluruhan perjanjian antara klubmu dan Wat2Do tentang pencairan dana. Kami menulisnya dalam bahasa Inggris. Kalau ada terjemahan yang berbeda, versi bahasa Inggris yang berlaku."
+        },
+        "contact": {
+          "title": "Kontak",
+          "p1": "Kirim pertanyaan tentang ketentuan ini atau pencairan dana ke <email>{{email}}</email>, dan sertakan nama klubmu.",
+          "formats": "Kalau kamu butuh ketentuan ini dalam format lain, misalnya cetakan dengan ukuran huruf yang lebih besar, kirim email kepada kami dan kami akan menyediakannya."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Kebijakan Data",
+      "intro": "Kebijakan ini menjelaskan informasi pribadi apa yang dikumpulkan Wat2Do, alasannya, dengan siapa kami membagikannya, berapa lama kami menyimpannya, dan pilihan yang kamu punya. Kebijakan ini mencakup wat2do.io dan setiap situs universitas di dalamnya (seperti uwaterloo.wat2do.io), email yang kami kirim, dan akun Instagram yang kami kelola untuk setiap universitas. Kalau ada pertanyaan, kirim email kepada kami di <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Kami mengumpulkan apa yang kamu berikan (email, universitas, fakultas, dan minatmu), apa yang kamu lakukan di Wat2Do (acara yang kamu simpan atau tandai Hadir, tiket, klub yang kamu ikuti), dan beberapa detail teknis, seperti bentuk teracak dari alamat IP kamu.",
+        "noSale": "Kami tidak menjual informasi pribadimu, dan kami tidak menampilkan iklan.",
+        "share": "Saat kamu menandai Hadir di sebuah acara, orang yang melihat acara itu bisa melihat foto profilmu (kalau kamu sudah menambahkannya) di antara orang yang hadir, tetapi namamu tidak pernah ditampilkan kepada mereka. Klub melihat nama dan alamat email kamu kalau kamu punya tiket untuk acara mereka. Perusahaan seperti Amazon Web Services, Cloudflare, dan Google menjalankan sebagian Wat2Do untuk kami, beberapa di antaranya di luar Kanada.",
+        "analytics": "Kalau kamu menerima cookie opsional, kami memakai Google Analytics untuk menghitung kunjungan. Kami menghapus kode dan alamat email dari alamat halaman yang diterimanya.",
+        "public": "Kami juga memakai informasi publik: acara klub dari postingan Instagram publik, dan email kontak yang dipublikasikan klub secara online.",
+        "choices": "Kamu bisa mematikan email dari kami kapan saja, mengubah profilmu di Pengaturan, dan meminta kami menunjukkan, memperbaiki, atau menghapus informasimu.",
+        "contact": "Kirim pertanyaan dan permintaan ke <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Siapa kami",
+          "p1": "Wat2Do adalah situs web yang menunjukkan kepada mahasiswa apa saja yang sedang berlangsung di universitas mereka. Wat2Do dimulai oleh mahasiswa University of Waterloo, dan kami menjalankannya dari Kanada. Dalam kebijakan ini, “Wat2Do” dan “kami” berarti orang-orang yang menjalankannya.",
+          "p2": "Pendiri kami adalah orang yang bertugas melindungi informasi pribadi (petugas privasi kami) dan bertanggung jawab atas cara Wat2Do menanganinya. Kamu bisa menghubunginya di <email>{{email}}</email>.",
+          "governance": "Petugas privasi kami menyetujui cara kami mengumpulkan dan memakai informasi pribadi, menjawab permintaan dan keluhan, menyimpan catatan insiden privasi, dan meninjau kebijakan ini paling sedikit sekali setahun."
+        },
+        "collect": {
+          "title": "Yang kami kumpulkan",
+          "p1": "Apa yang kami kumpulkan tergantung pada cara kamu memakai Wat2Do. Kamu bisa melihat-lihat acara, klub, dan posisi tanpa akun, dan untuk membuat akun hanya perlu alamat email. Selebihnya, terserah kamu mau menambahkan apa. Kami mengumpulkan informasi ini darimu:",
+          "fromYou": {
+            "account": {
+              "term": "Akunmu.",
+              "text": "Alamat email kamu, yang kamu pakai untuk masuk dengan kode login atau link sekali pakai, atau lewat Google. Kalau kamu masuk dengan Google, kami hanya menyimpan alamat email kamu yang terverifikasi, bukan nama atau foto Google kamu. Kami tidak pernah meminta kata sandi."
+            },
+            "profile": {
+              "term": "Profilmu.",
+              "text": "Universitasmu, yang kami ambil dari situs universitas tempat kamu membuat akun, dan apa pun yang kamu tambahkan: foto, fakultas, minat, apakah kamu mahasiswa tahun pertama, dan bahasamu."
+            },
+            "activity": {
+              "term": "Aktivitasmu di Wat2Do.",
+              "text": "Acara yang kamu simpan atau tandai Hadir, posisi yang kamu simpan, filter acara yang kamu simpan, klub yang kamu ikuti, tiket yang kamu dapatkan, waktu check-in kamu di acara klub, dan pengajuan refund (pengembalian dana) yang kamu kirim."
+            },
+            "submissions": {
+              "term": "Yang kamu kirim kepada kami.",
+              "text": "Acara, posisi, dan klub yang kamu ajukan, beserta alamat email kamu supaya kami bisa memberi tahu keputusan kami, poster yang kamu minta kami baca, dan acara yang kamu laporkan."
+            },
+            "clubs": {
+              "term": "Kalau kamu mengelola klub.",
+              "text": "Klub yang kamu kelola dan peranmu di dalamnya, alamat email orang yang kamu undang, bukti yang kamu unggah saat mengklaim klub, dan email pencairan dana klubmu kalau klubmu ikut program pencairan dana klub."
+            },
+            "promoters": {
+              "term": "Kalau kamu mempromosikan Wat2Do.",
+              "text": "Email pencairan danamu, kapan kamu menyetujui ketentuan promoter, dan poster yang kamu buat."
+            },
+            "messages": {
+              "term": "Pesan.",
+              "text": "Apa yang kamu tulis di formulir kontak dan formulir untuk mengusulkan bisnis, yang masuk ke kotak masuk email kami, dan pesan yang kamu kirim ke akun Instagram kami. Saat kamu menulis kepada kami lewat tombol pesan di halaman kami, kami menyimpan pesanmu, halaman tempat kamu mengirimnya, serta akunmu atau alamat email yang kamu berikan."
+            }
+          },
+          "p2": "Beberapa informasi kami kumpulkan secara otomatis:",
+          "automatic": {
+            "usage": {
+              "term": "Cara kamu memakai situs ini.",
+              "text": "Klik, acara yang dilihat, dan acara yang dibagikan. Semua ini dihubungkan ke akunmu jika kamu sudah masuk, atau ke ID acak yang berlaku untuk satu tab browser jika kamu belum masuk. Kami juga menyimpan kata yang kamu cari dan filter yang kamu pakai, tanpa menghubungkannya denganmu. Jika kamu belum menerima cookie opsional, ID acak itu hanya berlaku sampai kamu memuat ulang atau meninggalkan halaman."
+            },
+            "network": {
+              "term": "Perangkat dan jaringan.",
+              "text": "Bentuk teracak (hash) dari alamat IP kamu, yang kami pakai untuk membatasi penyalahgunaan serta mengenali klik dan scan poster palsu. Kami tidak menyimpan alamat IP kamu yang asli di database kami, tetapi perusahaan yang menyalurkan situs ini melihatnya, dan log server kami mencatatnya saat sebuah permintaan melewati batas frekuensi kami. Untuk scan poster, kami juga menyimpan jenis browser dan sistem kamu, misalnya Chrome di iOS."
+            },
+            "location": {
+              "term": "Lokasi, hanya jika kamu mengizinkannya.",
+              "text": "Saat kamu men-scan poster Wat2Do yang belum punya lokasi, browser kamu mungkin meminta izin untuk membagikan lokasimu. Jika kamu mengizinkan, kami menyimpannya sebagai lokasi poster, bukan bersama data scan atau akunmu."
+            }
+          },
+          "p3": "Kami juga mengumpulkan informasi dari sumber publik:",
+          "public": {
+            "posts": {
+              "term": "Postingan klub.",
+              "text": "Kami membaca postingan Instagram publik milik klub mahasiswa untuk menampilkan acara dan posisi mereka. Kami menyimpan teks, gambar, dan video setiap postingan, akun yang mempostingnya, dan nama pengguna yang ditandai di dalamnya. Kami juga menyalin foto profil klub untuk dipakai sebagai logo mereka."
+            },
+            "contacts": {
+              "term": "Kontak klub.",
+              "text": "Kami mengumpulkan alamat email yang dicantumkan klub di halaman mereka sendiri dan di direktori universitas, supaya kami bisa mengundang mereka untuk mengklaim halaman Wat2Do mereka."
+            },
+            "instagram": {
+              "term": "Akun Instagram.",
+              "text": "Akun Instagram kami untuk tiap universitas menerima notifikasi dan pesan, dan kami membaca daftar akun yang diikuti klub untuk menemukan klub lain. Kami menyimpan nama pengguna dan nama akun publik yang mungkin kami ikuti."
+            },
+            "feedback": {
+              "term": "Postingan publik tentang aplikasi mahasiswa.",
+              "text": "Kami membaca postingan publik di X dan Reddit tentang aplikasi seperti Wat2Do untuk mengetahui apa yang diinginkan mahasiswa, lalu menyimpan setiap postingan, nama pengguna penulisnya, dan link-nya."
+            }
+          }
+        },
+        "use": {
+          "title": "Cara kami memakainya",
+          "p1": "Kami memakai informasi pribadi hanya untuk tujuan berikut:",
+          "purposes": {
+            "account": "Menjalankan akunmu, membantumu masuk, dan menjaga agar kamu tetap masuk.",
+            "show": "Menampilkan acara apa saja yang ada di universitasmu, serta acara yang kamu simpan, yang kamu tandai Hadir, atau yang tiketnya kamu punya.",
+            "emails": "Mengirim email yang bisa kamu atur: email pagi berisi acara, pengingat sebelum acara yang kamu tandai Hadir, dan kabar saat salah satunya berubah. Kami juga mengirim email yang kamu perlukan, seperti kode login, tiket, dan keputusan kami atas pengajuanmu.",
+            "tickets": "Menerbitkan tiket dan memungkinkan klub memproses check-in kamu.",
+            "payouts": "Membayar promoter dan klub yang ikut program pencairan dana kami, dan menyimpan catatan yang diwajibkan hukum.",
+            "safety": "Menjaga keamanan Wat2Do: membatasi penyalahgunaan, mendeteksi akun, klik, dan scan palsu, serta menyelidiki masalah.",
+            "improve": "Menghitung kunjungan dan melihat halaman serta fitur mana yang dipakai orang, dengan Google Analytics dan catatan klik kami sendiri, supaya kami bisa memperbaiki dan meningkatkannya.",
+            "clubs": "Menampilkan acara klub, mengundang klub untuk mengklaim halaman mereka, dan membalas pesan ke akun Instagram kami.",
+            "law": "Mematuhi hukum dan menanggapi permintaan yang sah menurut hukum."
+          },
+          "p2": "Sebagian pekerjaan ini memakai AI. Claude, model buatan Anthropic, membaca postingan publik klub dan pesan yang diterima akun Instagram kami, untuk menampilkan acara dan membantu menentukan cara membalas. Model OpenAI membaca poster yang kamu minta kami baca. Tidak ada bagian dari pekerjaan ini yang menghasilkan keputusan tentangmu dengan akibat hukum atau dampak lain yang sama besarnya.",
+          "messageButton": "Saat kamu menulis kepada kami lewat tombol pesan di halaman kami, yang menjawabmu adalah AI: Claude, buatan Anthropic. Kami menyimpan pesanmu dan jawaban AI itu, dan anggota tim kami dapat membaca keduanya. Jangan tulis informasi pribadi di pesan ini.",
+          "training": "Kami tidak memakai informasi pribadimu untuk melatih model AI.",
+          "p3": "Kami tidak menjual atau menyewakan informasi pribadi, dan kami tidak memakainya untuk iklan."
+        },
+        "emails": {
+          "title": "Email",
+          "p1": "Kami mengirim dua jenis email. Email yang kamu perlukan, seperti kode login, tiket, keputusan atas pengajuanmu, dan balasan untukmu, selalu dikirim. Email notifikasi tentang acara (email pagi, pengingat, dan kabar perubahan) aktif saat kamu membuat akun, dan kamu bisa mematikannya satu per satu di Pengaturan atau lewat link berhenti berlangganan di dalam email itu. Kami berhenti mengirimnya dalam 10 hari kerja, dan biasanya langsung saat itu juga.",
+          "inbox": "Kami juga menyimpan salinan singkat dari email ini, dan dari email tentang tiket, pengajuan, dan undangan klub kamu, di notifikasimu di Wat2Do (di balik ikon lonceng), dan menghapus setiap salinan setelah {{inboxDays}}.",
+          "p2": "Kami juga mengirim email ke klub, ke alamat yang mereka cantumkan secara publik, tentang halaman Wat2Do mereka sendiri. Klub dapat meminta kami berhenti kapan saja."
+        },
+        "sharing": {
+          "title": "Siapa yang melihatnya, dan dengan siapa kami membagikannya",
+          "p1": "Sebagian dari yang kamu lakukan di Wat2Do bisa dilihat orang lain:",
+          "visible": {
+            "going": "Saat kamu menandai Hadir di sebuah acara, orang yang melihat acara itu bisa melihat foto profilmu di antara orang yang hadir, kecuali jika kamu punya tiketnya. Jika kamu belum menambahkan foto, yang muncul hanya siluet polos. Mereka tidak pernah melihat nama atau alamat email kamu. Semua orang bisa melihat berapa orang yang hadir.",
+            "tickets": "Saat kamu punya tiket, klub yang mengadakan acara melihat namamu (atau bagian awal alamat email kamu), alamat email kamu, kode tiketmu, waktu check-in kamu, dan pengajuan refund (pengembalian dana) jika ada.",
+            "teams": "Orang-orang yang mengelola klub yang sama bisa melihat nama, alamat email, dan foto satu sama lain.",
+            "submissions": "Acara, posisi, dan klub yang kami terbitkan dari pengajuanmu bersifat publik, tetapi alamat email kamu tidak."
+          },
+          "p2": "Kami membagikan informasi pribadi kepada perusahaan yang menjalankan bagian tertentu dari Wat2Do untuk kami, dan hanya yang diperlukan masing-masing untuk pekerjaan itu:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "meng-hosting situs web dan mengirim email kami, dari Kanada."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "menyalurkan situs serta menyimpan gambar dan video, di Amerika Utara."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "fitur masuk dengan Google, Google Analytics, dan peta di halaman acara."
+            },
+            "ai": {
+              "term": "Anthropic dan OpenAI:",
+              "text": "membaca postingan, poster, dan pesan, seperti dijelaskan di atas."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "memproses pembayaran saat klub menjual tiket. Stripe menerima alamat email dan data kartu pembeli, dan juga memakainya berdasarkan kebijakan privasinya sendiri. Kami tidak pernah melihat atau menyimpan nomor kartu."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "memproses notifikasi yang diterima akun Instagram kami untuk tiap universitas."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "menjalankan Instagram, tempat kami memposting di akun kami untuk tiap universitas."
+            },
+            "maps": {
+              "term": "Layanan OpenStreetMap:",
+              "text": "menyediakan gambar peta dan mencari alamat acara di peta."
+            },
+            "bank": {
+              "term": "Bank kami:",
+              "text": "mengirim pencairan dana lewat Interac e-Transfer."
+            }
+          },
+          "p3": "Kami juga dapat membagikan informasi pribadi saat diwajibkan oleh hukum, untuk melindungi keselamatan, hak, atau harta benda seseorang, atau sebagai bagian dari penggabungan atau penjualan Wat2Do. Dalam hal penggabungan atau penjualan, kebijakan ini tetap berlaku untuk informasi tersebut."
+        },
+        "cookies": {
+          "title": "Cookie dan penyimpanan browser",
+          "p1": "Wat2Do tidak punya iklan maupun cookie iklan. Inilah yang kami simpan di browser kamu, dan alasannya:",
+          "essentialHeading": "Wajib",
+          "essential": {
+            "signIn": {
+              "term": "Cookie untuk masuk:",
+              "text": "menjaga agar kamu tetap masuk hingga {{sessionDays}} dan memberi tahu halaman bahwa kamu sudah masuk. Masuk dengan Google menambahkan satu cookie yang berlaku 10 menit."
+            },
+            "theme": {
+              "term": "Cookie tema:",
+              "text": "mengingat mode terang atau gelap selama satu tahun."
+            },
+            "choices": {
+              "term": "Cookie pilihan:",
+              "text": "mengingat jawabanmu soal cookie, dan bahwa kamu sudah menutup jendela buat akun, selama satu tahun."
+            },
+            "storage": {
+              "term": "Penyimpanan browser:",
+              "text": "menyimpan bahasa, filter, dan salinan profilmu, supaya halaman terbuka seperti saat terakhir kamu tinggalkan."
+            },
+            "poster": {
+              "term": "Cookie pengunjung poster:",
+              "text": "ID acak yang disimpan selama dua tahun, dan hanya dibuat jika kamu men-scan salah satu poster kami. Dengan ini kami bisa menghitung setiap orang satu kali dan membayar mahasiswa yang menempel poster itu, tanpa mengetahui siapa kamu."
+            }
+          },
+          "optionalHeading": "Opsional",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "memasang cookie-nya sendiri untuk mengukur berapa banyak orang yang berkunjung dan halaman mana yang mereka pakai. Kami menghapus kode, link, dan alamat email dari alamat halaman yang kami kirim ke layanan ini."
+            },
+            "clicks": {
+              "term": "Klik acara:",
+              "text": "ID acak yang berlaku sampai kamu menutup tab, supaya kami bisa menghitung acara mana yang dibuka orang."
+            }
+          },
+          "p2": "Kamu bisa memblokir atau menghapus cookie di pengaturan browser kamu, tetapi cookie untuk masuk diperlukan agar kamu tetap masuk. Untuk menolak Google Analytics di semua situs, pakai add-on browser dari Google yang menonaktifkannya, atau blokir cookie-nya.",
+          "tracking": "Halaman kami memuat peta dari Google dan OpenFreeMap, dan Google Analytics mengukur kunjungan jika kamu menerima cookie opsional, jadi perusahaan-perusahaan itu menerima alamat IP dan detail browser kamu berdasarkan kebijakan privasi mereka sendiri. Kami tidak memakai jaringan iklan, dan Wat2Do tidak mengubah apa yang dikumpulkannya sebagai tanggapan atas sinyal Do Not Track atau Global Privacy Control.",
+          "choice": "Cookie opsional tidak aktif sampai kamu menerimanya. Wat2Do tetap berfungsi sama jika kamu menolak, dan kamu bisa berubah pikiran kapan saja."
+        },
+        "location": {
+          "title": "Tempat kami menyimpannya",
+          "p1": "Database kami berjalan di server kami sendiri di Kanada. Situs web dan layanan email kami berjalan di Amazon Web Services di Kanada, dan Cloudflare menyimpan gambar dan video di Amerika Utara. Beberapa perusahaan yang bekerja sama dengan kami, seperti Google, Anthropic, OpenAI, Stripe, GitHub, dan Meta, memproses informasi di Amerika Serikat atau di tempat lain.",
+          "p2": "Informasi yang diproses di luar Kanada tunduk pada hukum negara tersebut, dan pengadilan, polisi, serta badan keamanan di sana mungkin dapat mengaksesnya. Kami memilih penyedia layanan yang melindungi informasi pribadi, dan kami hanya mengirimkan apa yang dibutuhkan masing-masing.",
+          "quebec": "Jika kamu berada di Quebec, informasi pribadimu dapat disampaikan ke luar Quebec, seperti dijelaskan di atas. Untuk mengetahui penyedia layanan mana di luar Kanada yang menangani informasimu dan alasannya, kirim email ke <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Berapa lama kami menyimpannya",
+          "p1": "Kami menyimpan informasi pribadi hanya selama kami membutuhkannya untuk tujuan di atas, atau selama diwajibkan oleh hukum:",
+          "periods": {
+            "account": {
+              "term": "Akun dan profilmu:",
+              "text": "sampai kamu meminta kami menghapus akunmu. Kami menghapusnya dalam 30 hari setelah kamu minta."
+            },
+            "signIn": {
+              "term": "Kode login dan sesi:",
+              "text": "kode kedaluwarsa setelah {{codeMinutes}}, dan sesi berakhir {{sessionDays}} setelah terakhir kali kamu menggunakannya."
+            },
+            "activity": {
+              "term": "Tanda hadir, acara dan posisi tersimpan, klub yang diikuti, dan tiket:",
+              "text": "sampai kamu menghapusnya atau menghapus akunmu."
+            },
+            "usage": {
+              "term": "Klik, pencarian, dan scan poster:",
+              "text": "kami menyimpannya tanpa namamu, dan saat kamu menghapus akunmu, kami memutus kaitan antara klikmu dan akun itu."
+            },
+            "emails": {
+              "term": "Catatan email:",
+              "text": "selama akunmu ada, kami menyimpan catatan tentang email mana saja yang kami kirim kepadamu, tanpa isinya."
+            },
+            "payouts": {
+              "term": "Catatan pencairan dana:",
+              "text": "enam tahun setelah pencairan dana, sesuai kewajiban dalam hukum pajak Kanada."
+            },
+            "outreach": {
+              "term": "Kontak klub:",
+              "text": "beserta catatan kami tentang apakah kami sudah menghubungi klub itu. Jika klub memintanya, kami berhenti menghubunginya dan menghapus data kontaknya."
+            },
+            "messages": {
+              "term": "Pesan:",
+              "text": "selama kami membutuhkannya untuk menjawabmu dan menyimpan catatan percakapan."
+            },
+            "logs": {
+              "term": "Log:",
+              "text": "log situs web kami dihapus setelah 14 hari. Log di server kami sendiri dapat memuat alamat IP atau alamat email, dan kami menyimpannya hanya selama kami membutuhkannya untuk menjalankan dan memperbaiki Wat2Do."
+            }
+          }
+        },
+        "security": {
+          "title": "Cara kami melindunginya",
+          "p1": "Kami melindungi informasi pribadi dengan pengamanan yang sesuai dengan tingkat sensitivitasnya: koneksi terenkripsi, proses masuk tanpa kata sandi, kode login, token sesi, dan alamat IP yang di-hash, aturan database yang menjaga data setiap orang tetap privat, serta akses yang dibatasi hanya untuk orang yang membutuhkannya.",
+          "p2": "Tidak ada sistem yang sepenuhnya aman. Jika pelanggaran terhadap pengamanan kami yang melibatkan informasi pribadimu menimbulkan risiko nyata berupa kerugian signifikan bagimu, kami akan memberi tahu kamu dan Office of the Privacy Commissioner of Canada (komisioner privasi Kanada), sesuai kewajiban hukum."
+        },
+        "rights": {
+          "title": "Pilihan dan hakmu",
+          "p1": "Yang bisa kamu atur sendiri:",
+          "choices": {
+            "emails": "Mematikan email pagi, pengingat, dan notifikasi perubahan di Pengaturan, atau lewat link berhenti berlangganan di setiap email tersebut. Kode login dan tiket tetap dikirim, karena kamu membutuhkannya.",
+            "profile": "Mengubah foto, universitas, fakultas, minat, dan bahasa di Pengaturan.",
+            "activity": "Membatalkan tanda hadir, mengeluarkan acara dari daftar tersimpan, dan berhenti mengikuti klub kapan pun kamu mau.",
+            "analytics": "Memblokir cookie Google Analytics di browser kamu."
+          },
+          "p2": "Kamu juga bisa meminta kami untuk:",
+          "requests": {
+            "access": "Memberi tahu kamu informasi pribadi apa saja tentangmu yang kami simpan, bagaimana kami menggunakannya, dan kepada siapa saja kami sudah membagikannya.",
+            "copy": "Memberimu salinan informasi yang kamu berikan kepada kami, dalam format umum yang bisa dibaca komputer.",
+            "correct": "Memperbaiki informasi yang salah atau tidak lengkap.",
+            "delete": "Menghapus akun dan informasi pribadimu.",
+            "withdraw": "Berhenti menggunakan informasimu untuk tujuan yang pernah kamu setujui, kecuali jika hukum mewajibkan kami menyimpannya.",
+            "stopPublishing": "Berhenti menampilkan informasimu secara publik, atau menghapusnya dari indeks mesin pencari, jika hukum memberimu hak itu."
+          },
+          "p3": "Kirim email ke <email>{{email}}</email> dari alamat email yang terdaftar di akunmu. Ini gratis, dan kami membalas dalam 30 hari. Kami mungkin perlu memastikan bahwa itu memang kamu, dan kami dapat tetap menyimpan sebagian informasi yang wajib kami simpan menurut hukum, seperti catatan pencairan dana.",
+          "p4": "Jika kamu tidak puas dengan jawaban kami, kamu bisa mengajukan keluhan ke Office of the Privacy Commissioner of Canada. Di Quebec, kamu juga bisa menghubungi Commission d'accès à l'information, dan di Alberta atau British Columbia, Information and Privacy Commissioner di provinsi tersebut."
+        },
+        "others": {
+          "title": "Jika kamu tidak memakai Wat2Do",
+          "p1": "Sebagian informasi yang kami simpan adalah tentang orang yang tidak memakai Wat2Do: nama pengguna yang ditandai di postingan publik klub, pesan yang dikirim ke akun Instagram kami, dan alamat email klub yang dipublikasikan secara online.",
+          "p2": "Saat kamu mengirim pesan ke salah satu akun Instagram kami, kami membaca pesanmu dan postingan apa pun yang kamu bagikan supaya bisa menjawabnya, dan AI membantu menentukan cara menjawabnya. Kami menyimpan catatan singkat dari setiap percakapan (nama akun dan pesan terbaru) agar kami tahu mana yang sudah kami jawab. Kami juga menyimpan kalimat yang ditulis klub saat klub meminta kami memperbaiki salah satu informasinya yang tampil di Wat2Do. Kami tidak pernah menulis isi pesan ke dalam log kami.",
+          "p3": "Kamu punya hak yang sama seperti orang lain: kamu bisa menanyakan apa yang kami simpan tentang kamu dan meminta kami menghapusnya. Klub juga bisa meminta kami untuk tidak menyertakannya di postingan Instagram kami, atau untuk berhenti menghubunginya."
+        },
+        "children": {
+          "title": "Anak-anak",
+          "p1": "Wat2Do ditujukan untuk mahasiswa universitas dan college. Wat2Do tidak ditujukan untuk anak di bawah 13 tahun, dan kami tidak dengan sengaja mengumpulkan informasi mereka. Di Quebec, siapa pun yang berusia di bawah 14 tahun memerlukan persetujuan orang tua atau wali sebelum memberikan informasi pribadi kepada kami. Jika menurutmu ada anak yang memberikan informasi pribadi kepada kami tanpa persetujuan yang diperlukan, kirim email kepada kami dan kami akan menghapusnya."
+        },
+        "changes": {
+          "title": "Perubahan kebijakan ini",
+          "p1": "Kami memuat setiap perubahan di halaman ini dengan tanggal berlaku yang baru, dan kami menyimpan versi-versi sebelumnya, yang akan kami kirimkan jika kamu memintanya. Sebelum perubahan penting berlaku, seperti penggunaan baru atas informasimu, kami akan memberi tahu kamu lewat email atau di Wat2Do dan meminta persetujuanmu jika diwajibkan oleh hukum. Informasi yang sudah kami simpan tidak akan kami gunakan dengan cara baru tanpa persetujuan yang diwajibkan oleh hukum."
+        },
+        "contact": {
+          "title": "Kontak",
+          "p1": "Kirim pertanyaan, permintaan, dan keluhan tentang privasi ke <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

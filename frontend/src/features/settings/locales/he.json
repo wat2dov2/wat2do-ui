@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "ההגדרות שלכם נשמרו.",
+    "saveError": "לא הצלחנו לשמור את ההגדרות. השינויים שלכם עדיין כאן.",
+    "tabs": {
+      "profile": "פרופיל",
+      "notifications": "התראות",
+      "appearance": "מראה",
+      "promoter": "תוכנית המפיצים"
+    },
+    "profile": {
+      "title": "פרטי הפרופיל",
+      "description": "כאן מנהלים את פרטי הפרופיל וההעדפות שלכם",
+      "status": "מצב הפרופיל",
+      "statusComplete": "הפרופיל שלכם מוכן ומלא",
+      "statusIncomplete": "השלימו את הפרופיל כדי לשמור את ההעדפות שלכם לאירועים בקמפוס",
+      "email": "כתובת מייל",
+      "editProfile": "עריכת פרופיל",
+      "completeProfile": "השלמת פרופיל",
+      "school": "אוניברסיטה",
+      "selectSchool": "בחירת אוניברסיטה",
+      "faculty": "פקולטה",
+      "selectFaculty": "בחירת פקולטה",
+      "firstYearStudent": "שנה ראשונה",
+      "interests": "תחומי עניין",
+      "selectInterests": "בחירת תחומי עניין",
+      "avatarAlt": "תמונת פרופיל",
+      "changeAvatar": "בחירת תמונת פרופיל חדשה"
+    },
+    "notifications": {
+      "title": "העדפות התראות",
+      "description": "בחרו איך תרצו לקבל התראות על אירועים ועדכונים",
+      "morningEmail": "מייל הבוקר",
+      "morningEmailDesc": "ב־9:00 תקבלו את כל האירועים והתפקידים שנוספו באוניברסיטה שלכם ב־24 השעות האחרונות.",
+      "eventReminder": "תזכורות לאירועים",
+      "eventReminderDesc": "תקבלו מייל בערך שעה לפני אירוע שבחרתם.",
+      "eventChange": "התראות על שינויים באירועים",
+      "eventChangeDesc": "תקבלו מייל מיד כשמשהו משתנה באירוע שבחרתם.",
+      "loadFailed": "לא הצלחנו לטעון את העדפות ההתראות שלכם.",
+      "retry": "לנסות שוב"
+    },
+    "appearance": {
+      "language": "שפה",
+      "languageDescription": "בחרו את השפה המועדפת עליכם"
+    }
+  }
+}

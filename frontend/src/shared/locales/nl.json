@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen",
+    "saving": "Opslaan…",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "success": "Gelukt",
+    "error": "Fout",
+    "search": "Zoeken",
+    "later": "Later",
+    "or": "of",
+    "separatorBullet": "•",
+    "free": "Gratis",
+    "backToTop": "Terug naar boven",
+    "cancelled": "Geannuleerd",
+    "registration": "Aanmelding",
+    "registrationRequired": "Aanmelden verplicht",
+    "price": "Prijs: {{price}}",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "yes": "Ja",
+    "no": "Nee",
+    "live": "Nu bezig",
+    "none": "Geen",
+    "noDescription": "Geen beschrijving",
+    "justNow": "Zojuist",
+    "minuteAgo": "{{count}} minuut geleden",
+    "minuteAgo_one": "{{count}} minuut geleden",
+    "minuteAgo_other": "{{count}} minuten geleden",
+    "hourAgo": "{{count}} uur geleden",
+    "hourAgo_one": "{{count}} uur geleden",
+    "hourAgo_other": "{{count}} uur geleden",
+    "dayAgo": "{{count}} dag geleden",
+    "dayAgo_one": "{{count}} dag geleden",
+    "dayAgo_other": "{{count}} dagen geleden",
+    "minuteAgoCompact": "{{count}} min geleden",
+    "hourAgoCompact": "{{count}} uur geleden",
+    "dayAgoCompact": "{{count}} d geleden",
+    "moreFilters": "Meer filters",
+    "event": "event",
+    "events": "events",
+    "generating": "Genereren…",
+    "pleaseWait": "Even geduld…",
+    "submitting": "Versturen…",
+    "uploading": "Uploaden…",
+    "loading": "Laden…",
+    "loadingStatus": "Laden",
+    "loadingPage": "Pagina laden…",
+    "actions": "Acties",
+    "view": "Bekijken",
+    "never": "Nooit",
+    "back": "Terug",
+    "continue": "Doorgaan",
+    "tryAgain": "Opnieuw proberen",
+    "at": "om",
+    "of": "van",
+    "share": "Delen",
+    "export": "Exporteren",
+    "addToCalendar": "In agenda zetten",
+    "report": "Melden",
+    "download": "Downloaden",
+    "done": "Klaar",
+    "close": "Sluiten",
+    "copied": "Gekopieerd",
+    "copy": "Kopiëren",
+    "copyFailed": "Kopiëren lukte niet. Selecteer de tekst en kopieer die zelf.",
+    "closeDialog": "Venster sluiten",
+    "select": "Kiezen…",
+    "selectPlaceholder": "Kiezen…",
+    "imageLoadErrorAlt": "Afbeelding laden lukte niet",
+    "logo": "Logo",
+    "clearFilters": "Filters wissen",
+    "all": "Alles",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} toegevoegd</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Nieuw"
+    },
+    "addedToWat2Do": "Toegevoegd aan Wat2Do",
+    "postedBy": "Geplaatst door",
+    "scrollBack": "Terugscrollen",
+    "scrollForward": "Verder scrollen"
+  },
+  "errorBoundary": {
+    "title": "Er ging iets mis",
+    "message": "Er ging onverwacht iets mis. Probeer de pagina te vernieuwen.",
+    "refreshPage": "Pagina vernieuwen"
+  },
+  "navigation": {
+    "events": "Events",
+    "submit": "Insturen",
+    "clubs": "Clubs",
+    "positions": "Vacatures",
+    "myEvents": "Mijn events",
+    "admin": "Beheer",
+    "adminPanel": "Beheerpaneel",
+    "clubPanel": "Clubpaneel",
+    "clubPanelTooltip": "Beheer je club",
+    "mission": "Missie",
+    "about": "Over ons",
+    "primary": "Hoofdnavigatie",
+    "openMenu": "Navigatiemenu openen",
+    "switchToLightMode": "Naar light mode",
+    "switchToDarkMode": "Naar dark mode",
+    "profile": "Profiel"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "We willen een zaak in de buurt van {{schoolName}} steunen door er hier gratis reclame voor te maken.",
+      "cta": "Formulier invullen"
+    },
+    "examSeason": {
+      "message": "Succes met je tentamens! 🍀",
+      "cta": "Events om te ontstressen"
+    },
+    "localUniversity": "je universiteit",
+    "partnerEvent": {
+      "message": "Pop-up van <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} korting met de code {{code}}.",
+      "messageWithoutVenue": "Pop-up van <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} korting met de code {{code}}.",
+      "cta": "Post bekijken",
+      "ctaWithoutPost": "Event bekijken"
+    },
+    "termStart": {
+      "spring": "Het lentesemester begint op {{date}}. Binnenkort stromen de events binnen! 🎒",
+      "winter": "Het wintersemester begint op {{date}}. Binnenkort stromen de events binnen! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Cookiekeuze",
+    "message": "We gebruiken optionele cookies voor statistieken, om Wat2Do beter te maken.",
+    "policy": "Lees ons privacybeleid",
+    "reject": "Weigeren",
+    "accept": "Accepteren",
+    "change": "Cookiekeuze wijzigen"
+  },
+  "siteMessage": {
+    "open": "Vraag het aan Wat2Do",
+    "title": "Vraag het aan Wat2Do",
+    "prompt": "Hoi! Vraag me wat er te doen is, of stel een vraag over een club of over Wat2Do. Ik ben een AI, en het team leest mee.",
+    "placeholder": "Vraag maar raak",
+    "send": "Versturen",
+    "received": "Bedankt, we hebben het ontvangen! Iemand van ons kijkt ernaar.",
+    "leaveEmail": "Typ hier je e-mailadres als je antwoord wilt.",
+    "aiHelper": "AI-hulp",
+    "writing": "De AI-hulp is aan het typen"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Welkom bij Wat2Do",
+      "description": "Ontdek events op de campus, leer clubs kennen en mis niets van wat er te doen is."
+    },
+    "signIn": {
+      "title": "Inloggen",
+      "description": "Kies hoe je verder wilt gaan",
+      "username": "gebruikersnaam",
+      "signInToSavePreferences": "Log in om je voorkeuren op te slaan",
+      "continueWithGoogle": "Doorgaan met Google"
+    },
+    "signOut": {
+      "logOut": "Uitloggen"
+    },
+    "getStarted": "Beginnen",
+    "profile": {
+      "title": "Kies je faculteit",
+      "description": "Kies je faculteit en studiejaar",
+      "firstYearQuestion": "Ben je eerstejaars?"
+    },
+    "interests": {
+      "description": "Kies de onderwerpen die je interessant vindt",
+      "selected": "gekozen"
+    },
+    "allSet": {
+      "title": "Helemaal klaar!",
+      "description": "Je kunt nu events gaan ontdekken",
+      "year": "Jaar",
+      "firstYear": "Eerstejaars",
+      "returningStudent": "Ouderejaars",
+      "startExploring": "Events ontdekken"
+    },
+    "otp": {
+      "description": "Voer de 6-cijferige code in die we naar {{email}} hebben gestuurd",
+      "verifying": "Verifiëren…",
+      "enterCode": "Voer de inlogcode in",
+      "changeEmail": "E-mailadres wijzigen",
+      "verifyEmail": "Verifieer je e-mailadres"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filters",
+    "resetFilters": "Filters wissen",
+    "date": "Datum",
+    "startsFrom": "Vanaf",
+    "startDate": "Begindatum",
+    "startTime": "Begintijd",
+    "title": "Titel",
+    "location": "Locatie",
+    "price": "Prijs",
+    "minimumPrice": "Minimumprijs",
+    "added_at": "Net toegevoegd",
+    "category": "Categorie",
+    "food": "Eten",
+    "employersOnCampus": "Netwerkevents",
+    "freeFoodOnCampus": "Gratis eten",
+    "competitions": "Wedstrijden",
+    "featured": "Uitgelicht",
+    "sportsGame": "Varsitywedstrijden",
+    "recurring": "Terugkerend",
+    "searchFood": "Zoek eten…",
+    "addedSince": "Toegevoegd sinds",
+    "sort": "Sorteren",
+    "min": "Min.",
+    "max": "Max.",
+    "today": "Vandaag",
+    "forYou": "Voor jou",
+    "going": "Ik ga",
+    "dateRange": "Periode",
+    "dayOfWeek": "Dag van de week",
+    "onlyShowEventsRequiringRegistration": "Alleen events tonen waarvoor je je moet aanmelden",
+    "maxPrice": "Maximumprijs",
+    "asc": "Opl.",
+    "desc": "Afl.",
+    "ascending": "Oplopend",
+    "descending": "Aflopend",
+    "club": "Club",
+    "searchClub": "Zoek club…",
+    "noClubs": "Geen clubs beschikbaar",
+    "anyPrice": "Elke prijs",
+    "clearSection": "{{section}} wissen",
+    "allLocations": "Alle locaties",
+    "hostScope": {
+      "label": "Wie de events organiseert",
+      "clubs": "Alleen clubs",
+      "all": "Clubs en universiteit",
+      "institutional": "Alleen universiteit"
+    },
+    "otherPlaces": "Andere locaties",
+    "searchLocations": "Zoek locaties",
+    "noLocations": "Nog geen locaties",
+    "noLocationMatches": "Geen locaties gevonden",
+    "locationCount": "{{count}} locatie",
+    "locationCount_one": "{{count}} locatie",
+    "locationCount_other": "{{count}} locaties",
+    "selectAllMatches": "{{count}} resultaat selecteren",
+    "selectAllMatches_one": "{{count}} resultaat selecteren",
+    "selectAllMatches_other": "Alle {{count}} resultaten selecteren"
+  },
+  "commands": {
+    "commands": "Opdrachten",
+    "personal": "Persoonlijk",
+    "personalSettings": "Persoonlijke instellingen",
+    "commandPalette": "Opdrachtenmenu",
+    "commandPaletteDescription": "Zoek opdrachten, acties en instellingen",
+    "commandPaletteDescriptionDefault": "Zoek een opdracht om uit te voeren…",
+    "typeCommand": "Typ een opdracht of zoek…",
+    "searchEvents": "Events zoeken",
+    "showTodaysEvents": "Events van vandaag tonen",
+    "showFreeEvents": "Gratis events tonen",
+    "showPersonalizedEvents": "Events voor jou tonen",
+    "openFilters": "Filters openen",
+    "createNewEvent": "Event insturen",
+    "goingEvents": "Events waar ik heen ga",
+    "notificationPreferences": "Meldingsvoorkeuren",
+    "themeAppearance": "Thema en weergave",
+    "helpSupport": "Hulp en support",
+    "signInToUnlockFeatures": "Log in om meer te kunnen doen",
+    "editProfile": "Profiel bewerken",
+    "createProfile": "Profiel maken"
+  },
+  "days": {
+    "sunday": "Zondag",
+    "monday": "Maandag",
+    "tuesday": "Dinsdag",
+    "wednesday": "Woensdag",
+    "thursday": "Donderdag",
+    "friday": "Vrijdag",
+    "saturday": "Zaterdag"
+  },
+  "forms": {
+    "eventImage": "Eventafbeelding",
+    "selectCategory": "Categorie kiezen",
+    "selectCategories": "Categorieën kiezen",
+    "selectLocations": "Locaties kiezen",
+    "selectFoods": "Eten kiezen",
+    "selectDays": "Dagen kiezen",
+    "selectDate": "Datum kiezen",
+    "selectLocation": "Locatie kiezen",
+    "locationPlaceholder": "bijv. MC 1234, SLC Great Hall",
+    "selectPackage": "Pakket kiezen",
+    "eventTitlePlaceholder": "bijv. Tech Talk: AI in 2024",
+    "clubNamePlaceholder": "bijv. Computer Science Club",
+    "selectClub": "Club kiezen",
+    "searchClubPlaceholder": "Zoek clubs…",
+    "noClubFound": "Geen club gevonden",
+    "descriptionPlaceholder": "Vertel waar je event over gaat…",
+    "sourceUrl": "Bronlink",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Hier moet een link staan, zoals instagram.com/p/abc.",
+    "linkHttpsAdded": "We hebben https voor je toegevoegd",
+    "priceUnreadable": "We kunnen deze prijs niet lezen. Schrijf bijvoorbeeld 12,50 of gratis.",
+    "poster": {
+      "uploading": "Poster wordt geüpload",
+      "reading": "Poster wordt gelezen",
+      "filled": "We hebben dit voor je ingevuld. Controleer het en stuur het dan in.",
+      "title": "Titel",
+      "date": "Datum",
+      "place": "Locatie",
+      "deadline": "Solliciteren t/m",
+      "missing": "Niet op de poster",
+      "unsure": "{{value}}. Controleer dit, misschien staat het niet op de poster."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "bijv. pizza, snacks",
+    "posterNamePlaceholder": "bijv. Poster hoofdcampus 1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Kies een event",
+    "addCategoryPlaceholder": "Categorie toevoegen…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Klik om een foto te uploaden",
+    "clickToUpload": "Klik om te uploaden",
+    "livePreview": "Livevoorbeeld",
+    "optionalDetails": "Extra details (optioneel)",
+    "name": "Naam",
+    "description": "Beschrijving",
+    "unsavedChanges": "Niet-opgeslagen wijzigingen",
+    "unsavedChangesDescription": "Sla je wijzigingen op of gooi ze weg.",
+    "discard": "Weggooien",
+    "save": "Opslaan",
+    "requiredInformation": "Verplichte gegevens",
+    "clubName": "Clubnaam",
+    "clubType": "Soort club",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Onafhankelijk",
+    "clubNameRequired": "Vul een clubnaam in",
+    "ownerEmail": "E-mailadres van de eigenaar",
+    "categories": "Categorieën",
+    "categoryRequired": "Kies minstens één categorie",
+    "add": "Toevoegen",
+    "clubPageUrl": "Link naar clubpagina",
+    "clubPageUrlPlaceholder": "bijv. https://example.com of 123",
+    "instagramHandle": "Instagram-gebruikersnaam",
+    "discordLink": "Discord-link",
+    "titleRequired": "Vul een titel in",
+    "clubRequired": "Kies een club",
+    "occurrenceRequired": "Vul minstens één geldige datum en tijd in. Het einde moet na het begin liggen.",
+    "locationRequired": "Vul een locatie in",
+    "schoolRequired": "Kies een universiteit",
+    "pickDate": "Datum kiezen",
+    "time": "Tijd",
+    "occurrences": "Datums",
+    "startDateTime": "Begindatum en -tijd",
+    "endDateTime": "Einddatum en -tijd",
+    "addDate": "Datum toevoegen",
+    "removeDate": "Datum weghalen",
+    "foodProvided": "Eten op het event",
+    "registration": "Aanmelden verplicht",
+    "coverImage": "Omslagfoto",
+    "jsonEditor": "JSON-editor",
+    "loadingEditor": "Editor laden…",
+    "clickToUploadOrPasteImage": "Klik om een foto te uploaden of plak er een",
+    "imageTypeError": "Gebruik een JPEG-, PNG-, WebP- of GIF-afbeelding.",
+    "skipImageUpload": "Overslaan en zelf invullen"
+  },
+  "categories": {
+    "artsAndCulture": "Kunst",
+    "academicsAndScience": "Studie",
+    "business": "Business",
+    "communityService": "Vrijwilligerswerk",
+    "environment": "Milieu",
+    "gamesAndRecreation": "Spellen",
+    "health": "Gezondheid",
+    "mediaAndWeb": "Media",
+    "politicsAndAdvocacy": "Politiek",
+    "religionAndSpirituality": "Religie",
+    "events": "Events",
+    "clubs": "Clubs"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Studentencentrum",
+    "Library": "Bibliotheek",
+    "Gym": "Gym"
+  },
+  "foods": {
+    "Snacks": "Snacks",
+    "Pizza": "Pizza",
+    "Sandwiches": "Sandwiches",
+    "Salad": "Salade",
+    "Dessert": "Toetje",
+    "Drinks": "Drinken",
+    "Vegan": "Vegan",
+    "Gluten-free": "Glutenvrij"
+  },
+  "datePicker": {
+    "previousMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "pickDateTime": "Datum en tijd kiezen"
+  },
+  "search": {
+    "placeholder": "Zoek events",
+    "clear": "Zoekopdracht wissen",
+    "ariaLabel": "Lijst met events",
+    "suggestions": "Gevonden events en clubs"
+  },
+  "schools": {
+    "school": "Universiteit",
+    "selectSchool": "Universiteit kiezen",
+    "searchPlaceholder": "Zoek universiteiten…",
+    "clearSearch": "Zoekopdracht wissen",
+    "noSchoolFound": "Geen universiteit gevonden.",
+    "unknownSubdomainDocumentTitle": "Universiteit niet gevonden | Wat2Do",
+    "unknownSubdomainTitle": "Deze campus hebben we nog niet.",
+    "unknownSubdomainDescription": "We vinden geen universiteit onder ‘{{school}}’. Kies die van jou en zie wat er te doen is.",
+    "unknownSubdomainSuggestion": "We vinden geen universiteit onder ‘{{school}}’. Bedoelde je {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Leuk je te ontmoeten!",
+    "about": {
+      "title": "Waarom we Wat2Do hebben gemaakt",
+      "summary": "Wat2Do verzamelt clubevents, gratis eten, feestjes, workshops en clubvacatures van universiteiten in heel Canada en de VS, allemaal op één plek en elke dag bijgewerkt. Tony en Erica, twee studenten van de University of Waterloo, bouwen en runnen het.",
+      "origin": "Wat2Do begon omdat we ons verveelden, zo simpel is het. We zochten iets te doen op de campus van de University of Waterloo, maar konden nergens alles bij elkaar zien. Toen we een manier ontdekten om events van Instagram te halen, wisten we wat ons te doen stond.",
+      "captured": " Sinds augustus 2025 heeft Wat2Do meer dan {{events}} events verzameld van {{groups}} clubs en campusgroepen op {{count}} universiteit.",
+      "captured_one": " Sinds augustus 2025 heeft Wat2Do meer dan {{events}} events verzameld van {{groups}} clubs en campusgroepen op {{count}} universiteit.",
+      "captured_other": " Sinds augustus 2025 heeft Wat2Do meer dan {{events}} events verzameld van {{groups}} clubs en campusgroepen op {{count}} universiteiten.",
+      "belief": "Je studententijd is een van de beste momenten om iets nieuws te proberen. Clubs waarvan je het bestaan niet kende, organiseren vaak gezellige, goedkope events waar elke student welkom is, van workshops en spelavonden tot sport en meer. Vaak is er ook nog gratis eten. En zoek je een b*an (sorry), dan zijn er ook genoeg netwerkavonden en events die door bedrijven worden gesponsord.",
+      "problem": "Het probleem was nooit dat er niets te doen is. We hoorden gewoon pas over events als ze al voorbij waren.",
+      "signature": "- Tony en Erica"
+    },
+    "features": {
+      "title": "Wat je kunt doen op Wat2Do",
+      "schools": {
+        "title": "Wisselen van universiteit",
+        "desc": "Kies linksboven in het menu een universiteit en zie wat daar te doen is."
+      },
+      "discover": {
+        "title": "Zien wat er te doen is",
+        "desc": "Bekijk uitgelichte en nieuwe events, filter op eten, prijs en meer, zie ze in een raster, op de kaart of in de agenda, en deel ze met vrienden."
+      },
+      "positions": {
+        "title": "Openstaande vacatures",
+        "desc": "Bekijk openstaande vacatures en andere kansen op de hele campus."
+      },
+      "clubs": {
+        "title": "Cluboverzicht",
+        "desc": "Bekijk alle clubs van je universiteit. Zit je in het bestuur? Claim dan je club en beheer de clubpagina."
+      },
+      "submit": {
+        "title": "Stuur zelf iets in!",
+        "desc": "Voeg een event, vacature of club toe die er nog niet op staat."
+      },
+      "account": {
+        "title": "Log in voor meer",
+        "desc": "Met een account kun je events opslaan, aangeven waar je heen gaat zodat je herinneringen en updates krijgt, en de tools gebruiken om een club te runnen."
+      }
+    },
+    "help": {
+      "title": "Zo kun je ons helpen",
+      "description": "Hang posters van Wat2Do op de campus op, zodat andere studenten events ontdekken voordat ze voorbij zijn. Via ons posterprogramma krijg je alles wat je nodig hebt om te beginnen.",
+      "action": "Helpen met posters op de campus"
+    },
+    "form": {
+      "title": "Neem contact op",
+      "description": "Stuur je vragen, suggesties, correcties of ideeën voor een samenwerking rechtstreeks naar het Wat2Do-team.",
+      "email": "E-mailadres",
+      "emailPlaceholder": "you@example.com",
+      "message": "Bericht",
+      "messagePlaceholder": "Hoe kunnen we je helpen?",
+      "submit": "Bericht versturen",
+      "sending": "Bericht versturen…",
+      "success": "Bedankt voor je bericht. Het is verstuurd.",
+      "sendAnother": "Nog een bericht versturen",
+      "error": "Je bericht versturen lukte niet. Probeer het opnieuw."
+    },
+    "funding": {
+      "text": "We zijn enorm dankbaar voor de financiële steun van het ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " van de Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Logo van het Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Events bekijken",
+      "explore": "Clubs ontdekken"
+    },
+    "photos": {
+      "label": "Onze campusbezoeken",
+      "alt": "Het Wat2Do-team op bezoek bij {{school}}",
+      "previous": "Vorige campusfoto",
+      "next": "Volgende campusfoto",
+      "position": "{{current}} van {{total}}"
+    },
+    "businessSupport": {
+      "title": "Steun een zaak in de buurt van {{schoolName}}",
+      "description": "Tip ons over een zaak in de buurt die wel wat steun van studenten kan gebruiken.",
+      "formTitle": "Een zaak tippen",
+      "formDescription": "Vertel ons waarom deze zaak steun verdient. We bekijken elke tip voordat we een zaak uitlichten.",
+      "fields": {
+        "businessName": {
+          "label": "Naam van de zaak"
+        },
+        "location": {
+          "label": "Locatie of adres van de zaak"
+        },
+        "website": {
+          "label": "Website of link naar social media (optioneel)",
+          "hint": "Zet https:// of http:// aan het begin van de link."
+        },
+        "discount": {
+          "label": "Korting voor Wat2Do-gebruikers (optioneel)",
+          "hint": "Bijvoorbeeld 10% korting. Zet erbij hoe je de korting krijgt en welke voorwaarden er zijn."
+        },
+        "reasonForSupport": {
+          "label": "Waarom heeft deze zaak steun nodig?"
+        },
+        "proposedBannerText": {
+          "label": "Wat moet er op de banner staan?",
+          "hint": "Bedenk een korte tekst die studenten zin geeft om langs te gaan."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Geschat aantal studentenbezoeken per week",
+          "hint": "Een ruwe schatting is prima. Weet je het niet, schrijf dan ‘Weet ik niet’."
+        },
+        "email": {
+          "label": "Je e-mailadres",
+          "hint": "We gebruiken dit alleen om contact op te nemen over je tip."
+        }
+      },
+      "submit": "Tip versturen",
+      "sending": "Tip versturen…",
+      "successTitle": "Tip ontvangen",
+      "success": "Bedankt dat je iets doet voor je buurt. We bekijken je tip en nemen contact op als we meer willen weten.",
+      "sendAnother": "Nog een zaak tippen",
+      "error": "Je tip versturen lukte niet. Je antwoorden zijn hier opgeslagen, dus je kunt het opnieuw proberen.",
+      "validation": {
+        "required": "Vul dit veld in.",
+        "email": "Vul een geldig e-mailadres in.",
+        "website": "Vul een geldige link in die met http:// of https:// begint.",
+        "tooLong": "Gebruik maximaal {{maximum}} tekens.",
+        "messageTooLong": "Je tip is te lang. Maak je antwoorden wat korter."
+      }
+    },
+    "schools": {
+      "title": "Alle campussen op Wat2Do",
+      "description": "Clubevents, gratis eten, feestjes en clubvacatures van universiteiten in heel Canada en de VS. Kies je campus en zie wat er te doen is."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Gratis, zonder account",
+        "source": "Rechtstreeks van Instagram"
+      },
+      "titleLeadBefore": "Alle",
+      "titleWords": {
+        "event": "campusevents",
+        "networking": "netwerkevents op de campus",
+        "social": "sociale events op de campus",
+        "position": "clubvacatures"
+      },
+      "primaryAction": "Events bekijken",
+      "secondaryAction": "Over ons"
+    },
+    "problem": {
+      "title": "De meeste campusevents komen nooit in je feed.",
+      "description": "Clubs van {{school}} kondigen events een paar dagen van tevoren aan op hun eigen Instagram-account, en Instagram laat elke post maar aan een deel van hun volgers zien.",
+      "points": {
+        "buried": {
+          "title": "Verdwenen in je feed",
+          "description": "Een club volgen betekent niet dat je de posts ook ziet. Instagram kiest wat jij te zien krijgt, en een eventflyer wint het zelden van de rest van je feed."
+        },
+        "scattered": {
+          "title": "Honderden clubs, geen gezamenlijke feed",
+          "description": "Clubs, groepen en teams posten allemaal op hun eigen account. Je kunt er geen honderden volgen, dus je hoort alleen over wat je vrienden toevallig reposten."
+        },
+        "late": {
+          "title": "Je hoort het een dag te laat",
+          "description": "Je ziet de terugblik op een avond met recruiters of een gratis diner en beseft dat het gisteren was."
+        },
+        "quiet": {
+          "title": "Dus lijkt het stil op de campus",
+          "description": "Events staan verspreid over honderden accounts. Daardoor kan een week leeg lijken, ook al hebben clubs van alles georganiseerd."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do zet alles op één pagina en houdt het actueel.",
+      "description": "Wat2Do leest de posts van clubs van {{school}} en zet de events en clubvacatures die erin staan op een rij, meestal binnen een dag na de post. Je kunt zoeken, filteren en opslaan wat je leuk vindt.",
+      "stats": {
+        "clubsLabel": "club die we volgen bij {{school}}",
+        "clubsLabel_one": "club die we volgen bij {{school}}",
+        "clubsLabel_other": "clubs die we volgen bij {{school}}",
+        "upcomingLabel": "aankomend event op dit moment",
+        "upcomingLabel_one": "aankomend event op dit moment",
+        "upcomingLabel_other": "aankomende events op dit moment",
+        "newLabel": "nieuw event in de afgelopen 7 dagen",
+        "newLabel_one": "nieuw event in de afgelopen 7 dagen",
+        "newLabel_other": "nieuwe events in de afgelopen 7 dagen",
+        "networkingLabel": "aankomend netwerkevent",
+        "networkingLabel_one": "aankomend netwerkevent",
+        "networkingLabel_other": "aankomende netwerkevents",
+        "freeFoodLabel": "aankomend event met gratis eten",
+        "freeFoodLabel_one": "aankomend event met gratis eten",
+        "freeFoodLabel_other": "aankomende events met gratis eten",
+        "positionsLabel": "open clubvacature",
+        "positionsLabel_one": "open clubvacature",
+        "positionsLabel_other": "open clubvacatures"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Gratis eten in één tik",
+        "description": "Zet ‘Gratis eten’ aan en je ziet in de feed alleen gratis events met eten. Filter verder op dag, prijs, club en locatie."
+      },
+      "clubs": {
+        "title": "Vind clubs waarvan je het bestaan niet kende",
+        "description": "Bekijk de clubs van {{school}} en volg de clubs die je leuk vindt. Wil je meedoen? Hun openstaande vacatures staan er ook bij."
+      }
+    },
+    "faq": {
+      "title": "Wat studenten vragen",
+      "items": {
+        "free": {
+          "question": "Is Wat2Do gratis?",
+          "answer": "Ja. Wat2Do is gratis voor studenten en je kunt alle events bekijken zonder account. Log in om bij events ‘Ik ga’ te kiezen en herinneringen te krijgen."
+        },
+        "clubs": {
+          "question": "Moet mijn club een account maken?",
+          "answer": "Nee. Als je club events op een openbaar Instagram-account zet, pikt Wat2Do ze vanzelf op. Je kunt de pagina van je club ook claimen om die zelf te beheren."
+        },
+        "speed": {
+          "question": "Hoe snel staan nieuwe events op Wat2Do?",
+          "answer": "De meeste nieuwe events staan binnen 19 uur na de post van de club op Wat2Do."
+        },
+        "submit": {
+          "question": "Kan ik zelf een event toevoegen?",
+          "answer": "Ja. Stuur het in via de pagina ‘Events’. Upload de poster en Wat2Do vult de details voor je in."
+        },
+        "schools": {
+          "question": "Op welke universiteiten zit Wat2Do?",
+          "answer": "Wat2Do zit op {{count}} universiteit. Elke universiteit heeft een eigen overzicht en bovenaan de pagina kun je van universiteit wisselen.",
+          "answer_one": "Wat2Do zit op {{count}} universiteit. Elke universiteit heeft een eigen overzicht en bovenaan de pagina kun je van universiteit wisselen.",
+          "answer_other": "Wat2Do zit op {{count}} universiteiten in Canada en de VS. Elke universiteit heeft een eigen overzicht en bovenaan de pagina kun je van universiteit wisselen."
+        }
+      }
+    },
+    "closing": {
+      "title": "Zie de events van deze week voordat ze beginnen.",
+      "action": "Events bekijken"
+    }
+  },
+  "footer": {
+    "tagline": "De hele campus in één agenda.",
+    "explore": "Ontdekken",
+    "company": "Bedrijf",
+    "promote": "Verdienen met posters",
+    "supportLocal": "Lokale zaak voordragen",
+    "dataPolicy": "Databeleid",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Voor studenten, door studenten.",
+    "social": "Social media",
+    "campuses": "Campussen",
+    "allCampuses": "Alle campussen"
+  },
+  "notFound": {
+    "title": "Deze pagina bestaat niet.",
+    "description": "Misschien klopt de link niet of is de pagina verplaatst. Ga terug en zoek iets leuks om te doen.",
+    "browseEvents": "Events bekijken",
+    "browseClubs": "Clubs bekijken"
+  }
+}

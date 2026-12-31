@@ -1,0 +1,68 @@
+{
+  "notifications": {
+    "title": "Notifikasi",
+    "open": "Notifikasi",
+    "openUnread": "Notifikasi, {{count}} baru",
+    "openUnread_other": "Notifikasi, {{count}} baru",
+    "unread": "Baru:",
+    "loading": "Memuat notifikasimu...",
+    "loadFailed": "Notifikasimu gagal dimuat.",
+    "empty": "Belum ada notifikasi baru",
+    "emptyDescription": "Semua email yang kami kirim ke kamu juga muncul di sini.",
+    "kinds": {
+      "morning_email": {
+        "title": "Email pagi kamu",
+        "text": "Lihat apa yang baru di universitasmu hari ini."
+      },
+      "event_reminder": {
+        "title": "Pengingat: {{name}}",
+        "text": "Acaranya mulai sekitar {{duration}} setelah pengingat ini."
+      },
+      "event_change": {
+        "title": "Ada perubahan: {{name}}",
+        "text": "Waktu, tempat, atau detailnya diperbarui."
+      },
+      "event_cancelled": {
+        "title": "“{{name}}” dibatalkan",
+        "text": "Klub membatalkan acara ini."
+      },
+      "tickets": {
+        "title": "Tiketmu untuk “{{name}}”",
+        "titleMany": "Tiketmu untuk “{{name}}”",
+        "text": "Tunjukkan kode QR di pintu masuk."
+      },
+      "ticket_refunded": {
+        "title": "Refund untuk “{{name}}”",
+        "text": "Uangmu sedang dikembalikan."
+      },
+      "refund_requested": {
+        "title": "Pengajuan refund untuk “{{name}}”",
+        "text": "Ada yang mengajukan refund ke klubmu."
+      },
+      "refund_declined": {
+        "title": "Refund untuk “{{name}}” ditolak",
+        "text": "Tiketmu masih berlaku."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Klubmu {{name}} sudah tayang",
+          "claim": "Kamu sekarang bisa mengelola {{name}}",
+          "event": "Acaramu “{{name}}” sudah tayang",
+          "position": "Posisi {{name}} yang kamu ajukan sudah tayang",
+          "text": "Sudah disetujui."
+        },
+        "rejected": {
+          "club": "Klubmu {{name}} tidak disetujui",
+          "claim": "Klaimmu untuk {{name}} tidak disetujui",
+          "event": "Acaramu “{{name}}” tidak disetujui",
+          "position": "Posisi {{name}} yang kamu ajukan tidak disetujui",
+          "text": "Balas email kami kalau ada pertanyaan."
+        }
+      },
+      "club_invitation": {
+        "title": "Kamu diundang untuk ikut mengelola {{name}}",
+        "text": "Terima undangannya untuk mendapat akses ke panel klub."
+      }
+    }
+  }
+}

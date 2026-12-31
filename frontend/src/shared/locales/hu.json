@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "Mégse",
+    "confirm": "Megerősítés",
+    "saving": "Mentés…",
+    "edit": "Szerkesztés",
+    "delete": "Törlés",
+    "success": "Sikerült",
+    "error": "Hiba",
+    "search": "Keresés",
+    "later": "Később",
+    "or": "vagy",
+    "separatorBullet": "•",
+    "free": "Ingyenes",
+    "backToTop": "Vissza a tetejére",
+    "cancelled": "Elmarad",
+    "registration": "Regisztráció",
+    "registrationRequired": "Regisztrációhoz kötött",
+    "price": "Ár: {{price}}",
+    "active": "Aktív",
+    "inactive": "Inaktív",
+    "yes": "Igen",
+    "no": "Nem",
+    "live": "Most zajlik",
+    "none": "Nincs",
+    "noDescription": "Nincs leírás",
+    "justNow": "Az imént",
+    "minuteAgo": "{{count}} perce",
+    "minuteAgo_one": "{{count}} perce",
+    "minuteAgo_other": "{{count}} perce",
+    "hourAgo": "{{count}} órája",
+    "hourAgo_one": "{{count}} órája",
+    "hourAgo_other": "{{count}} órája",
+    "dayAgo": "{{count}} napja",
+    "dayAgo_one": "{{count}} napja",
+    "dayAgo_other": "{{count}} napja",
+    "minuteAgoCompact": "{{count}} perce",
+    "hourAgoCompact": "{{count}} órája",
+    "dayAgoCompact": "{{count}} napja",
+    "moreFilters": "További szűrők",
+    "event": "esemény",
+    "events": "események",
+    "generating": "Létrehozás…",
+    "pleaseWait": "Várj egy kicsit…",
+    "submitting": "Beküldés…",
+    "uploading": "Feltöltés…",
+    "loading": "Betöltés…",
+    "loadingStatus": "Betöltés",
+    "loadingPage": "Oldal betöltése…",
+    "actions": "Műveletek",
+    "view": "Megnézés",
+    "never": "Soha",
+    "back": "Vissza",
+    "continue": "Tovább",
+    "tryAgain": "Próbáld újra",
+    "at": "·",
+    "of": "/",
+    "share": "Megosztás",
+    "export": "Exportálás",
+    "addToCalendar": "Hozzáadás a naptárhoz",
+    "report": "Jelentés",
+    "download": "Letöltés",
+    "done": "Kész",
+    "close": "Bezárás",
+    "copied": "Másolva",
+    "copy": "Másolás",
+    "copyFailed": "Nem sikerült a másolás. Jelöld ki a szöveget, és másold ki kézzel.",
+    "closeDialog": "Ablak bezárása",
+    "select": "Válassz…",
+    "selectPlaceholder": "Válassz…",
+    "imageLoadErrorAlt": "Nem sikerült betölteni a képet",
+    "logo": "Logó",
+    "clearFilters": "Szűrők törlése",
+    "all": "Összes",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>hozzáadva: {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Új"
+    },
+    "addedToWat2Do": "Felkerült a Wat2Do-ra:",
+    "postedBy": "Közzétette:",
+    "scrollBack": "Görgetés vissza",
+    "scrollForward": "Görgetés előre"
+  },
+  "errorBoundary": {
+    "title": "Valami elromlott",
+    "message": "Váratlan hiba történt. Próbáld frissíteni az oldalt.",
+    "refreshPage": "Oldal frissítése"
+  },
+  "navigation": {
+    "events": "Események",
+    "submit": "Beküldés",
+    "clubs": "Klubok",
+    "positions": "Pozíciók",
+    "myEvents": "Eseményeim",
+    "admin": "Admin",
+    "adminPanel": "Adminfelület",
+    "clubPanel": "Klubfelület",
+    "clubPanelTooltip": "Kezeld a klubodat",
+    "mission": "Küldetésünk",
+    "about": "Rólunk",
+    "primary": "Fő navigáció",
+    "openMenu": "Menü megnyitása",
+    "switchToLightMode": "Váltás világos módra",
+    "switchToDarkMode": "Váltás sötét módra",
+    "profile": "Profil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Szeretnénk segíteni egy vállalkozásnak a környéken ({{schoolName}}): ingyen hirdetjük itt.",
+      "cta": "Űrlap kitöltése"
+    },
+    "examSeason": {
+      "message": "Sok sikert a vizsgákhoz! 🍀",
+      "cta": "Stresszoldó események"
+    },
+    "localUniversity": "az egyetemed",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. {{discount}} kedvezmény ezzel a kóddal: {{code}}.",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up ({{when}}): {{discount}} kedvezmény ezzel a kóddal: {{code}}.",
+      "cta": "Poszt megnézése",
+      "ctaWithoutPost": "Esemény megnézése"
+    },
+    "termStart": {
+      "spring": "{{date}}: indul a tavaszi szemeszter. Figyelj, hamarosan özönlenek az események! 🎒",
+      "winter": "{{date}}: indul a téli szemeszter. Figyelj, hamarosan özönlenek az események! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Sütibeállítás",
+    "message": "Nem kötelező sütiket is használunk elemzéshez, hogy jobb legyen a Wat2Do.",
+    "policy": "Olvasd el az adatvédelmi tájékoztatót",
+    "reject": "Elutasítás",
+    "accept": "Elfogadás",
+    "change": "Sütibeállítás módosítása"
+  },
+  "siteMessage": {
+    "open": "Kérdezd a Wat2Do-t",
+    "title": "Kérdezd a Wat2Do-t",
+    "prompt": "Szia! Kérdezz arról, hogy mi lesz a kampuszon, egy klubról vagy a Wat2Do-ról. AI vagyok, és a csapat is olvassa az üzeneteket.",
+    "placeholder": "Kérdezz bármit",
+    "send": "Küldés",
+    "received": "Köszi, megkaptuk! Valaki a csapatból megnézi.",
+    "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
+    "aiHelper": "AI-segítő",
+    "writing": "Az AI-segítő éppen ír"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Üdv a wat2do-n",
+      "description": "Fedezd fel a kampusz eseményeit, találj klubokat, és ne maradj le semmiről."
+    },
+    "signIn": {
+      "title": "Bejelentkezés",
+      "description": "Válaszd ki, hogyan folytatod",
+      "username": "felhasználónév",
+      "signInToSavePreferences": "Jelentkezz be a beállításaid mentéséhez",
+      "continueWithGoogle": "Folytatás Google-fiókkal"
+    },
+    "signOut": {
+      "logOut": "Kijelentkezés"
+    },
+    "getStarted": "Kezdjük",
+    "profile": {
+      "title": "Melyik karra jársz?",
+      "description": "Add meg a karodat és az évfolyamodat",
+      "firstYearQuestion": "Elsőéves vagy?"
+    },
+    "interests": {
+      "description": "Válaszd ki, milyen témák érdekelnek",
+      "selected": "kiválasztva"
+    },
+    "allSet": {
+      "title": "Minden kész!",
+      "description": "Jöhet az események felfedezése",
+      "year": "Év",
+      "firstYear": "Elsőéves",
+      "returningStudent": "Felsőbb éves",
+      "startExploring": "Felfedezés"
+    },
+    "otp": {
+      "description": "Írd be a 6 számjegyű kódot, amit ide küldtünk: {{email}}",
+      "verifying": "Ellenőrzés…",
+      "enterCode": "Írd be a bejelentkezési kódot",
+      "changeEmail": "Másik e-mail-cím",
+      "verifyEmail": "Erősítsd meg az e-mail-címed"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Szűrők",
+    "resetFilters": "Szűrők törlése",
+    "date": "Dátum",
+    "startsFrom": "Ettől",
+    "startDate": "Kezdő dátum",
+    "startTime": "Kezdés ideje",
+    "title": "Cím",
+    "location": "Helyszín",
+    "price": "Ár",
+    "minimumPrice": "Minimális ár",
+    "added_at": "Újonnan felkerült",
+    "category": "Kategória",
+    "food": "Kaja",
+    "employersOnCampus": "Networking",
+    "freeFoodOnCampus": "Ingyen kaja",
+    "competitions": "Versenyek",
+    "featured": "Kiemelt",
+    "sportsGame": "Egyetemi meccsek",
+    "recurring": "Ismétlődő",
+    "searchFood": "Kaja keresése…",
+    "addedSince": "Ettől kezdve került fel",
+    "sort": "Rendezés",
+    "min": "Min.",
+    "max": "Max.",
+    "today": "Ma",
+    "forYou": "Neked",
+    "going": "Ott leszek",
+    "dateRange": "Időszak",
+    "dayOfWeek": "A hét napja",
+    "onlyShowEventsRequiringRegistration": "Csak a regisztrációhoz kötött események",
+    "maxPrice": "Maximális ár",
+    "asc": "Növekvő",
+    "desc": "Csökkenő",
+    "ascending": "Növekvő",
+    "descending": "Csökkenő",
+    "club": "Klub",
+    "searchClub": "Klub keresése…",
+    "noClubs": "Nincs elérhető klub",
+    "anyPrice": "Bármilyen ár",
+    "clearSection": "Törlés: {{section}}",
+    "allLocations": "Minden helyszín",
+    "hostScope": {
+      "label": "Ki szervezi az eseményeket",
+      "clubs": "Csak klubok",
+      "all": "Klubok és egyetem",
+      "institutional": "Csak az egyetem"
+    },
+    "otherPlaces": "Más helyszínek",
+    "searchLocations": "Helyszín keresése",
+    "noLocations": "Még nincs helyszín",
+    "noLocationMatches": "Nincs ilyen helyszín",
+    "locationCount": "{{count}} helyszín",
+    "locationCount_one": "{{count}} helyszín",
+    "locationCount_other": "{{count}} helyszín",
+    "selectAllMatches": "{{count}} találat kijelölése",
+    "selectAllMatches_one": "{{count}} találat kijelölése",
+    "selectAllMatches_other": "Mind kijelölése ({{count}} találat)"
+  },
+  "commands": {
+    "commands": "Parancsok",
+    "personal": "Személyes",
+    "personalSettings": "Személyes beállítások",
+    "commandPalette": "Parancspaletta",
+    "commandPaletteDescription": "Keress parancsot, műveletet vagy beállítást",
+    "commandPaletteDescriptionDefault": "Keresd meg a parancsot, amit futtatnál…",
+    "typeCommand": "Írj be egy parancsot, vagy keress…",
+    "searchEvents": "Események keresése",
+    "showTodaysEvents": "Mai események",
+    "showFreeEvents": "Ingyenes események",
+    "showPersonalizedEvents": "Neked ajánlott események",
+    "openFilters": "Szűrők megnyitása",
+    "createNewEvent": "Esemény beküldése",
+    "goingEvents": "Események, ahol ott leszek",
+    "notificationPreferences": "Értesítési beállítások",
+    "themeAppearance": "Téma és megjelenés",
+    "helpSupport": "Súgó és segítség",
+    "signInToUnlockFeatures": "Jelentkezz be a többi funkcióhoz",
+    "editProfile": "Profil szerkesztése",
+    "createProfile": "Profil létrehozása"
+  },
+  "days": {
+    "sunday": "Vasárnap",
+    "monday": "Hétfő",
+    "tuesday": "Kedd",
+    "wednesday": "Szerda",
+    "thursday": "Csütörtök",
+    "friday": "Péntek",
+    "saturday": "Szombat"
+  },
+  "forms": {
+    "eventImage": "Esemény képe",
+    "selectCategory": "Válassz kategóriát",
+    "selectCategories": "Válassz kategóriákat",
+    "selectLocations": "Válassz helyszíneket",
+    "selectFoods": "Válassz kaját",
+    "selectDays": "Válassz napokat",
+    "selectDate": "Válassz dátumot",
+    "selectLocation": "Válassz helyszínt",
+    "locationPlaceholder": "pl. MC 1234, SLC Great Hall",
+    "selectPackage": "Válassz csomagot",
+    "eventTitlePlaceholder": "pl. Tech Talk: AI 2024-ben",
+    "clubNamePlaceholder": "pl. Computer Science Club",
+    "selectClub": "Válassz klubot",
+    "searchClubPlaceholder": "Klubok keresése…",
+    "noClubFound": "Nincs ilyen klub",
+    "descriptionPlaceholder": "Írd le, miről szól az eseményed…",
+    "sourceUrl": "Forrás linkje",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Ide egy link kell, például instagram.com/p/abc.",
+    "linkHttpsAdded": "A https-t hozzáadtuk helyetted",
+    "priceUnreadable": "Ezt az árat nem tudjuk értelmezni. Írd be így: „12,50” vagy „ingyenes”.",
+    "poster": {
+      "uploading": "Plakát feltöltése",
+      "reading": "Plakát beolvasása",
+      "filled": "Ezeket kitöltöttük. Nézd át, aztán küldd be.",
+      "title": "Cím",
+      "date": "Dátum",
+      "place": "Helyszín",
+      "deadline": "Jelentkezési határidő",
+      "missing": "Nincs a plakáton",
+      "unsure": "{{value}}. Nézd át, lehet, hogy nincs rajta a plakáton."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "pl. pizza, rágcsa",
+    "posterNamePlaceholder": "pl. Főkampusz, 1. plakát",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Válassz eseményt",
+    "addCategoryPlaceholder": "Kategória hozzáadása…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Kattints a kép feltöltéséhez",
+    "clickToUpload": "Kattints a feltöltéshez",
+    "livePreview": "Élő előnézet",
+    "optionalDetails": "Nem kötelező adatok",
+    "name": "Név",
+    "description": "Leírás",
+    "unsavedChanges": "Nem mentett módosítások",
+    "unsavedChangesDescription": "Mentsd el vagy vesd el a módosításaidat.",
+    "discard": "Elvetés",
+    "save": "Mentés",
+    "requiredInformation": "Kötelező adatok",
+    "clubName": "Klub neve",
+    "clubType": "Klub típusa",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Független",
+    "clubNameRequired": "Add meg a klub nevét",
+    "ownerEmail": "Tulajdonos e-mail-címe",
+    "categories": "Kategóriák",
+    "categoryRequired": "Adj meg legalább egy kategóriát",
+    "add": "Hozzáadás",
+    "clubPageUrl": "Klub oldalának linkje",
+    "clubPageUrlPlaceholder": "pl. https://example.com vagy 123",
+    "instagramHandle": "Instagram-név",
+    "discordLink": "Discord-link",
+    "titleRequired": "Adj meg egy címet",
+    "clubRequired": "Válassz klubot",
+    "occurrenceRequired": "Adj meg legalább egy érvényes dátumot és időpontot. A befejezés a kezdés után legyen.",
+    "locationRequired": "Add meg a helyszínt",
+    "schoolRequired": "Válassz egyetemet",
+    "pickDate": "Dátum választása",
+    "time": "Idő",
+    "occurrences": "Időpontok",
+    "startDateTime": "Kezdés dátuma és ideje",
+    "endDateTime": "Befejezés dátuma és ideje",
+    "addDate": "Időpont hozzáadása",
+    "removeDate": "Időpont törlése",
+    "foodProvided": "Kaja a helyszínen",
+    "registration": "Regisztrációhoz kötött",
+    "coverImage": "Borítókép",
+    "jsonEditor": "JSON-szerkesztő",
+    "loadingEditor": "Szerkesztő betöltése…",
+    "clickToUploadOrPasteImage": "Kattints a kép feltöltéséhez, vagy illeszd be",
+    "imageTypeError": "JPEG, PNG, WebP vagy GIF formátumú képet használj.",
+    "skipImageUpload": "Kihagyás és kitöltés kézzel"
+  },
+  "categories": {
+    "artsAndCulture": "Művészet",
+    "academicsAndScience": "Tudomány",
+    "business": "Üzlet",
+    "communityService": "Önkénteskedés",
+    "environment": "Környezet",
+    "gamesAndRecreation": "Játék",
+    "health": "Egészség",
+    "mediaAndWeb": "Média",
+    "politicsAndAdvocacy": "Politika",
+    "religionAndSpirituality": "Vallás",
+    "events": "Események",
+    "clubs": "Klubok"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Hallgatói központ",
+    "Library": "Könyvtár",
+    "Gym": "Edzőterem"
+  },
+  "foods": {
+    "Snacks": "Rágcsa",
+    "Pizza": "Pizza",
+    "Sandwiches": "Szendvics",
+    "Salad": "Saláta",
+    "Dessert": "Desszert",
+    "Drinks": "Italok",
+    "Vegan": "Vegán",
+    "Gluten-free": "Gluténmentes"
+  },
+  "datePicker": {
+    "previousMonth": "Előző hónap",
+    "nextMonth": "Következő hónap",
+    "pickDateTime": "Dátum és idő választása"
+  },
+  "search": {
+    "placeholder": "Események keresése",
+    "clear": "Eseménykeresés törlése",
+    "ariaLabel": "Események listája",
+    "suggestions": "Találatok: események és klubok"
+  },
+  "schools": {
+    "school": "Egyetem",
+    "selectSchool": "Egyetem kiválasztása",
+    "searchPlaceholder": "Egyetem keresése…",
+    "clearSearch": "Keresés törlése",
+    "noSchoolFound": "Nincs ilyen egyetem.",
+    "unknownSubdomainDocumentTitle": "Nincs ilyen egyetem | Wat2Do",
+    "unknownSubdomainTitle": "Ez a kampusz még nincs fent nálunk.",
+    "unknownSubdomainDescription": "Ezen a címen nincs egyetem: „{{school}}”. Válaszd ki a tiédet, és nézd meg, mi történik ott.",
+    "unknownSubdomainSuggestion": "Ezen a címen nincs egyetem: „{{school}}”. Erre gondoltál: {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Örülünk, hogy itt vagy!",
+    "about": {
+      "title": "Miért csináltuk a Wat2Do-t",
+      "summary": "A Wat2Do egy helyen mutatja a kanadai és amerikai egyetemek klubeseményeit, az ingyen kaját, a bulikat, a workshopokat és a klubok nyitott pozícióit, és minden nap frissül. Tony és Erica, a University of Waterloo két hallgatója fejleszti és működteti.",
+      "origin": "A Wat2Do úgy kezdődött, hogy unatkoztunk, ennyi az egész. Programot kerestünk magunknak a University of Waterloo kampuszán, de sehol sem lehetett mindent egy helyen látni. Amikor rájöttünk, hogyan lehet összegyűjteni az eseményeket az Instagramról, már tudtuk, mi a dolgunk.",
+      "captured": " 2025 augusztusa óta a Wat2Do több mint {{events}} eseményt gyűjtött össze {{count}} egyetemen, összesen {{groups}} klubtól és egyetemi részlegtől.",
+      "captured_one": " 2025 augusztusa óta a Wat2Do több mint {{events}} eseményt gyűjtött össze {{count}} egyetemen, összesen {{groups}} klubtól és egyetemi részlegtől.",
+      "captured_other": " 2025 augusztusa óta a Wat2Do több mint {{events}} eseményt gyűjtött össze {{count}} egyetemen, összesen {{groups}} klubtól és egyetemi részlegtől.",
+      "belief": "Az egyetem az egyik legjobb időszak arra, hogy kipróbálj valami újat. Olyan klubok, amelyekről nem is hallottál, gyakran tartanak barátságos, olcsó eseményeket, ahová minden hallgató mehet: workshopokat, játékesteket, sportot és még sok mást. Sok helyen ingyen kaja is van. Ha pedig m*nkát keresel (bocs), céges eseményből és networking estből is van bőven.",
+      "problem": "Sosem az volt a baj, hogy nincs mit csinálni. Hanem az, hogy mindenről csak utólag értesültünk.",
+      "signature": "Tony és Erica"
+    },
+    "features": {
+      "title": "Mire jó a Wat2Do?",
+      "schools": {
+        "title": "Válts egyetemet",
+        "desc": "A bal felső sarokban lévő egyetemválasztóval megnézheted, mi történik bármelyik egyetemen."
+      },
+      "discover": {
+        "title": "Nézd meg, mi történik",
+        "desc": "Nézd meg a kiemelt és az új eseményeket, szűrj kajára, árra és másra, válts rács, térkép és naptár között, és oszd meg őket a barátaiddal."
+      },
+      "positions": {
+        "title": "Nyitott pozíciók",
+        "desc": "Nézz szét a kampusz nyitott pozíciói és lehetőségei között."
+      },
+      "clubs": {
+        "title": "Klubok listája",
+        "desc": "Nézd meg az egyetemed összes klubját, és ha vezetőségi tag vagy, vedd át a klubod oldalát, hogy te kezelhesd."
+      },
+      "submit": {
+        "title": "Küldd be a sajátod!",
+        "desc": "Adj hozzá egy eseményt, pozíciót vagy klubot, ami még nincs fent."
+      },
+      "account": {
+        "title": "Fiókkal többre mész",
+        "desc": "Ha van fiókod, elmentheted az eseményeket, jelezheted, hol leszel ott, hogy emlékeztetőt kapj, és értesülj a változásokról, és használhatod a klubok kezeléséhez készült eszközöket."
+      }
+    },
+    "help": {
+      "title": "Így segíthetsz nekünk",
+      "description": "Rakj ki Wat2Do-plakátokat a kampuszon, hogy mások is időben megtalálják az eseményeket. A plakátprogramunkban mindent megkapsz, ami az induláshoz kell.",
+      "action": "Plakátok kirakása"
+    },
+    "form": {
+      "title": "Írj nekünk",
+      "description": "Kérdésed, javaslatod vagy együttműködési ötleted van, vagy hibát találtál? Írd meg közvetlenül a Wat2Do csapatának.",
+      "email": "E-mail-cím",
+      "emailPlaceholder": "you@example.com",
+      "message": "Üzenet",
+      "messagePlaceholder": "Miben segíthetünk?",
+      "submit": "Üzenet küldése",
+      "sending": "Üzenet küldése…",
+      "success": "Köszi, hogy írtál. Az üzenetedet elküldtük.",
+      "sendAnother": "Új üzenet küldése",
+      "error": "Nem sikerült elküldeni az üzenetedet. Próbáld újra."
+    },
+    "funding": {
+      "text": "Nagyon hálásak vagyunk az anyagi támogatásért, amelyet innen kaptunk: ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": ", a Waterloo Undergraduate Student Association (WUSA) alapja.",
+      "logoAlt": "A Student Life Endowment Fund logója"
+    },
+    "actions": {
+      "browse": "Események böngészése",
+      "explore": "Klubok felfedezése"
+    },
+    "photos": {
+      "label": "Egyetemek, ahol jártunk",
+      "alt": "A Wat2Do csapata egyetemlátogatáson: {{school}}",
+      "previous": "Előző egyetemi fotó",
+      "next": "Következő fotó",
+      "position": "{{current}} / {{total}}"
+    },
+    "businessSupport": {
+      "title": "Támogass egy vállalkozást a kampusz közelében ({{schoolName}})",
+      "description": "Ajánlj egy közeli vállalkozást, amelynek jól jönne a hallgatók támogatása.",
+      "formTitle": "Ajánlj egy vállalkozást",
+      "formDescription": "Írd meg, miért érdemes támogatni. Minden ajánlást átnézünk, mielőtt kiemelünk egy vállalkozást.",
+      "fields": {
+        "businessName": {
+          "label": "Vállalkozás neve"
+        },
+        "location": {
+          "label": "Vállalkozás helye vagy címe"
+        },
+        "website": {
+          "label": "Weboldal vagy közösségi link (nem kötelező)",
+          "hint": "A https:// vagy http:// is legyen ott a link elején."
+        },
+        "discount": {
+          "label": "Kedvezmény a Wat2Do használóinak (nem kötelező)",
+          "hint": "Például 10% kedvezmény. Írd meg azt is, hogyan lehet beváltani, és milyen feltételekkel."
+        },
+        "reasonForSupport": {
+          "label": "Miért van szüksége támogatásra ennek a vállalkozásnak?"
+        },
+        "proposedBannerText": {
+          "label": "Mi legyen a banneren?",
+          "hint": "Javasolj egy rövid üzenetet, amitől a hallgatók kedvet kapnak ahhoz, hogy benézzenek."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Kb. hány hallgató jár oda hetente?",
+          "hint": "Elég egy durva becslés. Ha nem tudod, írd be, hogy „Nem tudom”."
+        },
+        "email": {
+          "label": "Az e-mail-címed",
+          "hint": "Csak az ajánlásoddal kapcsolatban írunk rá."
+        }
+      },
+      "submit": "Ajánlás küldése",
+      "sending": "Ajánlás küldése…",
+      "successTitle": "Megkaptuk az ajánlásod",
+      "success": "Köszi, hogy segíted a közösségedet. Átnézzük az ajánlásodat, és írunk, ha még kell valamilyen részlet.",
+      "sendAnother": "Másik vállalkozás ajánlása",
+      "error": "Nem sikerült elküldeni az ajánlásodat. A válaszaid itt megmaradtak, így újra megpróbálhatod.",
+      "validation": {
+        "required": "Töltsd ki ezt a mezőt.",
+        "email": "Adj meg egy érvényes e-mail-címet.",
+        "website": "Adj meg egy érvényes http:// vagy https:// linket.",
+        "tooLong": "Legfeljebb {{maximum}} karaktert írj.",
+        "messageTooLong": "Túl hosszú az ajánlásod. Rövidítsd le a válaszaidat."
+      }
+    },
+    "schools": {
+      "title": "Az összes kampusz a Wat2Do-n",
+      "description": "Klubesemények, ingyen kaja, bulik és nyitott klubpozíciók kanadai és amerikai egyetemeken. Válaszd ki a kampuszodat, és nézd meg, mi történik ott."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Ingyenes, fiók nélkül",
+        "source": "Egyenesen az Instagramról"
+      },
+      "titleLeadBefore": "Minden egyetemi",
+      "titleWords": {
+        "event": "esemény",
+        "networking": "networking esemény",
+        "social": "közösségi esemény",
+        "position": "klubpozíció"
+      },
+      "primaryAction": "Események böngészése",
+      "secondaryAction": "Rólunk"
+    },
+    "problem": {
+      "title": "A legtöbb kampuszos esemény sosem jut el a feededbe.",
+      "description": "A kampusz klubjai ({{school}}) pár nappal előre, a saját Instagram-fiókjukban hirdetik meg az eseményeiket, az Instagram pedig minden posztot csak a követőik egy részének mutat meg.",
+      "points": {
+        "buried": {
+          "title": "Elvész a feededben",
+          "description": "Attól, hogy követsz egy klubot, még nem biztos, hogy látod a posztjait. Az Instagram dönti el, mi jut el hozzád, és az események plakátjai ritkán előznek meg minden mást a feededben."
+        },
+        "scattered": {
+          "title": "Több száz klub, közös feed nélkül",
+          "description": "A klubok, társaságok és csapatok mind a saját fiókjukban posztolnak. Több százat nem tudsz követni, így csak arról hallasz, amit a barátaid épp megosztanak."
+        },
+        "late": {
+          "title": "Másnap tudod meg",
+          "description": "Meglátod az összefoglalót egy toborzóestről vagy egy ingyenes vacsoráról, és rájössz, hogy tegnap volt."
+        },
+        "quiet": {
+          "title": "Ezért tűnik csendesnek a kampusz",
+          "description": "Ha az események több száz fiókban vannak szétszórva, egy hét akkor is üresnek tűnhet, amikor a klubok rengeteg mindent szerveztek."
+        }
+      }
+    },
+    "solution": {
+      "title": "A Wat2Do mindent egy oldalra gyűjt, és naprakészen tartja.",
+      "description": "A Wat2Do elolvassa a kampusz klubjainak posztjait ({{school}}), és kilistázza a bennük talált eseményeket és nyitott klubpozíciókat, általában egy napon belül a poszt után. Kereshetsz és szűrhetsz köztük, és elmentheted, ami érdekel.",
+      "stats": {
+        "clubsLabel": "figyelt klub itt: {{school}}",
+        "clubsLabel_one": "figyelt klub itt: {{school}}",
+        "clubsLabel_other": "figyelt klub itt: {{school}}",
+        "upcomingLabel": "közelgő esemény most",
+        "upcomingLabel_one": "közelgő esemény most",
+        "upcomingLabel_other": "közelgő esemény most",
+        "newLabel": "új esemény az elmúlt 7 napban",
+        "newLabel_one": "új esemény az elmúlt 7 napban",
+        "newLabel_other": "új esemény az elmúlt 7 napban",
+        "networkingLabel": "közelgő networking lehetőség",
+        "networkingLabel_one": "közelgő networking lehetőség",
+        "networkingLabel_other": "közelgő networking lehetőség",
+        "freeFoodLabel": "közelgő esemény ingyen kajával",
+        "freeFoodLabel_one": "közelgő esemény ingyen kajával",
+        "freeFoodLabel_other": "közelgő esemény ingyen kajával",
+        "positionsLabel": "nyitott klubpozíció",
+        "positionsLabel_one": "nyitott klubpozíció",
+        "positionsLabel_other": "nyitott klubpozíció"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Ingyen kaja egy koppintással",
+        "description": "Kapcsold be az „Ingyen kaja” szűrőt, és a feedben csak olyan ingyenes események maradnak, ahol kaja is van. Szűkítsd tovább nap, ár, klub és helyszín szerint."
+      },
+      "clubs": {
+        "title": "Találd meg a klubokat, amelyekről nem is tudtál",
+        "description": "Nézz szét a kampusz klubjai között ({{school}}), és kövesd, amelyik tetszik. Ha be is szállnál, a nyitott pozícióikat is itt találod."
+      }
+    },
+    "faq": {
+      "title": "Amit a diákok kérdezni szoktak",
+      "items": {
+        "free": {
+          "question": "Ingyenes a Wat2Do?",
+          "answer": "Igen. A Wat2Do ingyenes a diákoknak, és fiók nélkül is megnézhetsz minden eseményt. Ha bejelentkezel, jelezheted, hogy ott leszel, és emlékeztetőket is kapsz."
+        },
+        "clubs": {
+          "question": "Regisztrálnia kell a klubomnak?",
+          "answer": "Nem. Ha a klubod nyilvános Instagram-fiókban posztol az eseményeiről, a Wat2Do magától megtalálja őket. Ha szeretnéd, át is veheted a klubod oldalát, és kezelheted."
+        },
+        "speed": {
+          "question": "Milyen gyorsan jelennek meg az új események?",
+          "answer": "A legtöbb új esemény a klub posztja után 19 órán belül megjelenik."
+        },
+        "submit": {
+          "question": "Én is hozzáadhatok eseményt?",
+          "answer": "Igen. Küldd be az események oldaláról: töltsd fel a plakátot, a részleteket pedig a Wat2Do kitölti helyetted."
+        },
+        "schools": {
+          "question": "Melyik egyetemeken van ott a Wat2Do?",
+          "answer": "A Wat2Do {{count}} egyetemen van ott. Minden egyetemnek saját hírfolyama van, és az oldal tetején válthatsz közöttük.",
+          "answer_one": "A Wat2Do {{count}} egyetemen van ott. Minden egyetemnek saját hírfolyama van, és az oldal tetején válthatsz közöttük.",
+          "answer_other": "A Wat2Do {{count}} egyetemen van ott Kanadában és az USA-ban. Minden egyetemnek saját hírfolyama van, és az oldal tetején válthatsz közöttük."
+        }
+      }
+    },
+    "closing": {
+      "title": "Nézd meg a hét eseményeit, mielőtt lemaradsz róluk.",
+      "action": "Események böngészése"
+    }
+  },
+  "footer": {
+    "tagline": "Az egész kampusz egyetlen naptárban.",
+    "explore": "Felfedezés",
+    "company": "Cégünk",
+    "promote": "Pénzkeresés plakátokkal",
+    "supportLocal": "Helyi vállalkozás ajánlása",
+    "dataPolicy": "Adatkezelési szabályzat",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Diákok csinálják, diákoknak.",
+    "social": "Közösségi média",
+    "campuses": "Kampuszok",
+    "allCampuses": "Összes kampusz"
+  },
+  "notFound": {
+    "title": "Ez az oldal nem létezik.",
+    "description": "Lehet, hogy hibás a link, vagy az oldal máshová került. Menj vissza, és keress valami jó programot.",
+    "browseEvents": "Események böngészése",
+    "browseClubs": "Klubok böngészése"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Beállítások",
+    "backToClubs": "Vissza a klubjaidhoz",
+    "backToProfile": "Vissza a profilhoz",
+    "events": {
+      "saved": "Mentett események",
+      "savedEmpty": "Itt jelennek meg az események, amiket elmentesz.",
+      "past": "Korábbi eseményeid",
+      "pastEmpty": "Ha véget ért egy esemény, ahol jelezted, hogy ott leszel, vagy amire jegyed volt, itt találod meg.",
+      "upcoming": "Ott leszek",
+      "upcomingEmpty": "Itt jelennek meg az események, ahol jelzed, hogy ott leszel, vagy amikre jegyet szerzel.",
+      "ticket": "Jegy",
+      "submitted": "Beküldött eseményeid",
+      "submittedEmpty": "Itt jelennek meg a beküldött eseményeid, amíg átnézzük őket. Ha már kint vannak az oldalon, meg is nyithatod őket."
+    },
+    "clubs": {
+      "following": "Követett klubjaid",
+      "empty": "Itt jelennek meg a klubok, amiket követsz.",
+      "member": "Klubok, ahol tag vagy",
+      "memberEmpty": "Itt jelennek meg a klubok, amiknek a csapatában benne vagy. Koppints az egyikre, és megnyílik a klub kezelőoldala.",
+      "submitted": "Beküldött klubjaid",
+      "submittedEmpty": "Itt jelennek meg a beküldött klubjaid, amíg átnézzük őket."
+    },
+    "submissions": {
+      "status": {
+        "pending": "Ellenőrzés alatt",
+        "approved": "Jóváhagyva",
+        "rejected": "Elutasítva"
+      },
+      "statusOn": "{{status}} · Beküldve: {{date}}"
+    },
+    "showAll": "Összes mutatása ({{count}})",
+    "showFewer": "Kevesebb mutatása",
+    "positions": {
+      "saved": "Mentett pozíciók",
+      "deadline": "Határidő: {{date}}",
+      "submitted": "Beküldött pozícióid",
+      "submittedEmpty": "Itt jelennek meg a beküldött pozícióid, amíg átnézzük őket."
+    }
+  }
+}

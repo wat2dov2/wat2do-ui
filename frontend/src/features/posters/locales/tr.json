@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "İndir",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Wat2Do'yu {{school}} kampüsüne taşı",
+      "description": "Kampüse resmi afişler as, getirdikleri her geçerli yeni ziyaretçi için {{rate}} kazan.",
+      "stepsTitle": "Nasıl işliyor?",
+      "stepsDescription": "Baskıya hazır, resmi bir tasarımla birkaç dakikada başla.",
+      "step1Title": "Resmi bir afiş seç",
+      "step1Description": "Wat2Do'nun onayladığı tasarımlardan birini seç.",
+      "step2Title": "Afişi as ve etkinleştir",
+      "step2Description": "Her kopyayı kampüste ayrı bir yere as, sonra QR kodunu okutarak yerini kaydet.",
+      "step3Title": "Yeni ziyaretçilerden kazan",
+      "step3Description": "Doğrulanmış ve geçerli her yeni ziyaretçi için {{rate}} kazan.",
+      "coverageTitle": "{{school}} kampüsünde afiş asılan bölgeler",
+      "coverageDescription": "Haritadaki yaklaşık alanlar, aktif afişlerin öğrencilere nerelerde etkinlik keşfettirdiğini gösterir. Afişleri kimin astığı görünmez."
+    },
+    "enrollment": {
+      "pausedTitle": "Tanıtımcı programına ara verildi",
+      "pausedDescription": "Mevcut afişlerin ve kazançların duruyor, ama programa yeni katılım ve afiş oluşturma geçici olarak durduruldu.",
+      "pausedMaintenanceDescription": "Yeni afiş oluşturma durduruldu, ama para aktarımı için kullandığın mail adresini yine de güncelleyebilirsin.",
+      "readyTitle": "Kampüsüne katkıda bulunmaya hazır mısın?",
+      "readyDescription": "Katılmak için okul mailini doğrula. Interac e-Transfer için ilk adresin bu olacak, sonra değiştirebilirsin.",
+      "schoolRequiredTitle": "Önce okulunu ekle",
+      "schoolRequiredDescription": "Afişlerinin doğru kampüsün etkinliklerine götürmesi için profilinde bir okul olması gerekiyor.",
+      "completeProfile": "Profilimi tamamla",
+      "enrolledTitle": "Programdasın",
+      "enrolled": "Katıldın",
+      "enrolledDescription": "Tanıtımcı panelin hazır.",
+      "settingsTitle": "Tanıtımcı programı",
+      "settingsDescription": "Durumuna bak ve Interac e-Transfer için kullandığın mail adresini güncel tut.",
+      "joinTitle": "Tanıtımcı programına katıl",
+      "joinDescription": "Hemen katılırsın. Tek gereken, para aktarımı için bir mail adresi ve tanıtımcı koşullarını kabul etmen.",
+      "payoutEmail": "Aktarım mail adresi",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "Aylık Interac e-Transfer aktarımların bu adrese gönderilir.",
+      "acceptTermsPrefix": "Kabul etmeden önce koşulların tamamını oku.",
+      "termsAccepted": "Tanıtımcı koşullarını kabul ettin.",
+      "termsLink": "Tanıtımcı Kullanım Koşulları",
+      "error": "Tanıtımcı programı bilgilerini güncelleyemedik.",
+      "trustMonthly": "Para, her ayın ilk günü Interac e-Transfer ile gönderilir.",
+      "trustActivation": "Aktivasyon okutması afişin yerini kaydeder ve $0 kazandırır.",
+      "trustTraffic": "Tekrarlanan, doğrulanmamış, otomatik ve hileli trafik sayılmaz.",
+      "trustPrivacy": "Wat2Do, IP adreslerini ham haliyle saklamaz.",
+      "join": "Programa katıl",
+      "save": "Aktarım ayarlarını kaydet",
+      "discord": "Discord'dan yardım al"
+    },
+    "dashboard": {
+      "title": "Afişlerim",
+      "description": "Resmi Wat2Do afişlerini oluştur, as ve takip et.",
+      "discordHelp": "Yardım mı lazım? Discord'a gel.",
+      "enrollmentRequired": "Resmi afiş oluşturup yönetmek için tanıtımcı programına katıl.",
+      "loadErrorTitle": "Panelin yüklenemedi",
+      "loadErrorDescription": "Birazdan tekrar dene. Afişlerinde ve kazançlarında bir değişiklik olmadı.",
+      "pendingEarnings": "Bu ay bekleyen kazanç",
+      "creditableVisitors": "Bu ayki geçerli ziyaretçiler",
+      "unqualifiedScans": "Bu ayki geçersiz okutmalar",
+      "lifetimePaid": "Toplam aktarılan",
+      "activeSlots": "Aktif afiş hakkı",
+      "slotValue": "{{used}}/{{limit}}",
+      "updatedDaily": "Her gün güncellenir",
+      "mapTitle": "Kampüs afiş haritası",
+      "mapDescription": "Kendi astığın afişler tam yerinde görünür ve seçilebilir. Kampüsteki diğer afişlerin yeri yaklaşıktır ve gizli tutulur.",
+      "pausedTitle": "Afiş oluşturma durduruldu",
+      "pausedDescription": "Paneline, indirmelerine, kazançlarına ve para aktarımlarına yine ulaşabilirsin."
+    },
+    "create": {
+      "open": "Afiş oluştur",
+      "title": "Resmi afiş oluştur",
+      "description": "Onaylı bir tasarım seç, basılı her kopya için ayrı takip edilen bir QR kod oluştur.",
+      "chooseTemplate": "Afiş tasarımı seç",
+      "chooseTemplateDescription": "QR kodun yeri ve baskı formatı her tasarımda sabittir.",
+      "selectTemplate": "Tasarımı seç",
+      "customTitle": "Kendi afiş tasarımın mı var?",
+      "customDescription": "Discord'umuza gel ve bizimle paylaş. Gönderilen tasarımları inceliyor, onayladıklarımızı resmi koleksiyona ekliyoruz.",
+      "discord": "Discord'da paylaş",
+      "copies": "Kopya",
+      "slotsRemaining": "{{count}} aktif afiş hakkın kaldı",
+      "submit": "Afiş oluştur",
+      "error": "Afişler oluşturulamadı.",
+      "createdTitle": "Sana özel afişlerin hazır",
+      "createdDescription": "Ayrı ayrı takip edilen {{count}} kopya oluşturuldu. Asmaya başlamadan önce hepsini indir.",
+      "downloadError": "Afiş dosyaları oluşturulamadı. Tekrar dene."
+    },
+    "inventory": {
+      "title": "Tüm afişlerin",
+      "description": "Asılı bir afiş, {{days}} gün boyunca geçerli bir okutma olmazsa durgun sayılır.",
+      "emptyTitle": "İlk resmi Wat2Do afişini oluştur",
+      "emptyDescription": "Afişi indir, kampüse as ve yerini etkinleştirmek için QR kodunu kendin okut. Aktivasyon okutması $0 kazandırır.",
+      "lastScanned": "Son okutma: {{time}}",
+      "totalVisitors": "Toplam doğrulanmış ziyaretçi",
+      "periodVisitors": "Bu ay geçerli sayılan",
+      "periodEarnings": "Bu ay bekleyen kazanç",
+      "activationInstruction": "Yerini kaydetmek için bu kopyayı as, QR kodunu okut ve konum erişimine izin ver.",
+      "downloadError": "Bu afiş indirilmek üzere hazırlanamadı.",
+      "templateUnavailable": "Bu eski afişin şablonu olmadığı için yeniden oluşturulamıyor."
+    },
+    "lifecycle": {
+      "not-placed": "Asılmadı",
+      "quiet": "Durgun"
+    },
+    "map": {
+      "loading": "Kampüs haritası yükleniyor…",
+      "loadErrorTitle": "Harita şu anda açılamıyor",
+      "loadErrorDescription": "Programa yine de katılabilirsin. Haritayı daha sonra tekrar dene.",
+      "coverageMarker": "Kampüste yaklaşık bir alan: {{count}} afiş",
+      "campusCoverage": "Yaklaşık afiş bölgeleri",
+      "coverageSummary": "{{count}} afiş, yakın zamanda okutulan: {{recent}}",
+      "ownedMarker": "Senin afişin: {{name}}",
+      "managedMarker": "Yönettiğin afiş: {{name}}",
+      "visitorCount": "{{count}} doğrulanmış ziyaretçi",
+      "yourPosters": "Senin afişlerin",
+      "managedPosters": "Yönettiğin afişler",
+      "otherCoverage": "Kampüsteki diğer afişler",
+      "noCoverageTitle": "Burada henüz asılı afiş yok",
+      "noCoverageDescription": "Bu kampüse afiş asan ilk tanıtımcılardan biri ol."
+    },
+    "payouts": {
+      "title": "Para aktarımı geçmişi",
+      "description": "Aylık Interac e-Transfer aktarımların. Bekletilen para aktarımları silinmez, incelenir.",
+      "loading": "Para aktarımı geçmişi yükleniyor…",
+      "loadErrorTitle": "Para aktarımı geçmişi açılamıyor",
+      "loadErrorDescription": "Daha sonra tekrar dene. Para aktarımı bilgilerinde bir değişiklik olmadı.",
+      "empty": "Henüz tamamlanmış bir aktarım dönemi yok.",
+      "period": "Dönem",
+      "visitors": "Geçerli ziyaretçiler",
+      "rate": "Birim tutar",
+      "amount": "Tutar",
+      "status": "Durum",
+      "paidDate": "Aktarım tarihi",
+      "statuses": {
+        "pending": "Bekliyor",
+        "held": "İnceleme için bekletiliyor",
+        "paid": "Aktarıldı",
+        "voided": "İptal edildi"
+      }
+    },
+    "terms": {
+      "title": "Tanıtımcı Kullanım Koşulları",
+      "description": "Tanıtımcı programının koşullarını oku.",
+      "scrollToAccept": "Kabul edebilmek için koşulları sonuna kadar kaydır.",
+      "accept": "Koşulları kabul et",
+      "eligibility": {
+        "title": "Kimler, nasıl katılabilir?",
+        "body": "Programa katılırken kendi Wat2Do hesabını kullanmalı, profilinde bir okul bulundurmalı, Interac e-Transfer alabilen bir mail adresi vermeli ve tanıtımcı koşullarını kabul etmelisin. Programa katılman, ileride de afiş bulunacağını garanti etmez."
+      },
+      "posters": {
+        "title": "Resmi afişler ve asıldıkları yerler",
+        "body": "Yalnızca Wat2Do'nun oluşturduğu onaylı dosyaları kullan. Her benzersiz QR kod tek bir fiziksel yere aittir. Bir QR kodu çoğaltıp farklı yerlerde kullanma, başka bir yere taşıma ya da başka bir afişte yeniden kullanma."
+      },
+      "scans": {
+        "title": "Aktivasyon ve geçerli okutmalar",
+        "body": "İlk okutma, aktivasyon okutması olarak afişin yerini kaydeder ve bunun için para ödenmez. Bir okutmanın geçerli sayılabilmesi için ziyaretçi Wat2Do'da en az {{seconds}} saniye kalmalıdır. Tekrarlanan, doğrulanmamış, otomatik, manipüle edilmiş ve hileli okutmalar geçerli sayılmaz. Wat2Do, para aktarımını yapmadan önce olağan dışı trafiği inceleyebilir."
+      },
+      "payments": {
+        "title": "Ödemeler",
+        "body": "Geçerli sayılan her okutma {{rate}} kazandırır. UTC'ye göre bir önceki takvim ayının hak edilen bakiyesi, izleyen ayın {{payoutDay}}. gününde Interac e-Transfer ile aktarılır. Bekletilen tutarların incelemesi sürer. Vergilerin ve para aktarımı bilgilerini doğru vermek senin sorumluluğundadır."
+      },
+      "disputes": {
+        "title": "Para aktarımı ve okutma itirazları",
+        "body": "Bir okutmanın ya da para aktarımının yanlış hesaplandığını düşünüyorsan tanıtımcıların Discord sunucusundan Wat2Do'ya ulaş. Mesajında afişi, para aktarımı dönemini ve ilgili ayrıntıları belirt. Wat2Do program kayıtlarını inceler ve sonucu açıklar.",
+        "contact": "Tanıtımcı desteğine yaz"
+      },
+      "conduct": {
+        "title": "Güvenli ve saygılı afiş asma",
+        "body": "Afişleri yalnızca iznin olan yerlere as. Asılması zorunlu duyuruların üstünü kapatma, hiçbir şeye zarar verme, Wat2Do'yu yanlış tanıtma ve kampüs kurallarının ya da yerel kuralların yasakladığı yerlere hiçbir şey asma."
+      },
+      "privacy": {
+        "title": "Gizlilik ve ölçüm",
+        "body": "Afiş asılan yerler herkese açık haritada yalnızca yaklaşık alanlar olarak görünür. Wat2Do, ziyaretçiler için hash'lenmiş kimlikler kullanır, IP adreslerini ham haliyle saklamaz; tanıtımcıların kimliğini, para aktarımı bilgilerini ve afişlerin tam yerini gizli tutar. Ölçüm, ziyaretlerin tekil ve geçerli olduğunu doğrulamakla ve programı kötüye kullanıma karşı korumakla sınırlıdır."
+      },
+      "changes": {
+        "title": "Programdaki değişiklikler ve askıya alma",
+        "body": "Wat2Do yeni katılımları ya da afiş oluşturmayı geçici olarak durdurabilir, tasarımları kullanımdan kaldırabilir, bu koşulları güncelleyebilir ya da kötüye kullanım nedeniyle katılımı askıya alabilir. Mevcut QR yönlendirmeleri ve hak edilmiş para aktarımı kayıtları, program kurallarına göre erişilebilir kalır."
+      }
+    }
+  }
+}

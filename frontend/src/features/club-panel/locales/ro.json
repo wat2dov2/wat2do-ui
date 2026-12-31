@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Înapoi la panoul clubului",
+    "title": "Panoul clubului",
+    "description": "Ai grijă de evenimentele, posturile și membrii clubului tău",
+    "eventsDesc": "Evenimentele clubului tău și biletele lor",
+    "positionsDesc": "Posturile deschise din clubul tău",
+    "members": "Echipa clubului",
+    "membersDesc": "Administrează membrii clubului",
+    "counts": {
+      "upcomingEvents": "Evenimente care urmează",
+      "openPositions": "Posturi deschise",
+      "activeMembers": "Membri activi"
+    },
+    "preview": {
+      "open": "Previzualizează",
+      "badge": "Previzualizare",
+      "title": "Cum văd vizitatorii clubul tău",
+      "description": "Butoanele de aici sunt doar de decor."
+    },
+    "memberColumns": {
+      "name": "Nume",
+      "email": "E-mail",
+      "role": "Rol",
+      "joined": "Membru din",
+      "requested": "Data cererii"
+    },
+    "noMembersYet": "Niciun membru deocamdată",
+    "noMembersDesc": "Adaugă membri în club ca să-i vezi aici",
+    "enterEmail": "Scrie adresa de e-mail",
+    "removeMemberConfirm": "Sigur scoți acest membru din club? Nu va mai avea acces de admin la acest club.\n\nE-mail: {{email}}",
+    "addSuccess": "Membru adăugat!",
+    "removeSuccess": "Membru scos din club!",
+    "noActiveClubSelected": "Niciun club ales",
+    "noActiveClubSelectedDesc": "Momentan nu ai niciun club activ. Mai întâi alege un club sau intră într-unul.",
+    "inviteOrAddManager": "Invită sau adaugă un admin",
+    "inviteOrAddManagerDesc": "Invită pe oricine, prin e-mail, să te ajute cu clubul. Intră automat în echipă când își creează cont sau intră în cont.",
+    "sending": "Se trimite…",
+    "inviteAddManagerButton": "Invită / adaugă admin",
+    "currentlyAuthorizedManagers": "Adminii actuali ai clubului",
+    "searchManagersPlaceholder": "Caută admini după nume sau e-mail…",
+    "loadingClubMembers": "Se încarcă membrii clubului…",
+    "pendingInvitations": "Invitații în așteptare ({{count}})",
+    "pendingInvitationsDesc": "Persoane invitate să administreze clubul, care încă nu și-au creat cont sau nu au intrat în cont.",
+    "emailAddress": "Adresă de e-mail",
+    "invitedAt": "Data invitației",
+    "expiresAt": "Expiră pe",
+    "revokeInvitationTitle": "Retrage invitația",
+    "roleOwner": "Proprietar",
+    "roleOfficer": "Conducere",
+    "roleMember": "Membru",
+    "remove": "Scoate",
+    "joinDiscord": "Intră pe serverul de Discord",
+    "invitationSentSuccess": "Am trimis invitația la {{email}}!",
+    "revokeInvitationConfirm": "Sigur retragi invitația pentru {{email}}?",
+    "addManagerFailed": "Nu am putut adăuga adminul sau trimite invitația.",
+    "invitationRevokedSuccess": "Invitație retrasă!",
+    "revokeInvitationFailed": "Nu am putut retrage invitația.",
+    "loadManagementFailed": "Nu am putut încărca datele echipei.",
+    "payoutsDesc": "Primești banii de pe bilete prin Stripe",
+    "payouts": {
+      "title": "Viramente",
+      "intro": "Când clubul tău vinde bilete, banii ajung direct în contul bancar al clubului, prin Stripe.",
+      "fees": "Stripe oprește cam 2,9% + 30 ¢ din fiecare comandă. Restul merge la clubul tău.",
+      "timing": "Stripe trimite banii automat la banca ta, de obicei la câteva zile lucrătoare după fiecare vânzare. Primul virament poate dura între 7 și 14 zile.",
+      "currency": "Prețurile biletelor tale sunt în {{currency}}.",
+      "setUp": "Configurează viramentele",
+      "continueSetup": "Continuă configurarea",
+      "openDashboard": "Deschide panoul Stripe",
+      "failed": "Nu am putut contacta Stripe. Încearcă din nou.",
+      "states": {
+        "notConnected": {
+          "label": "Neconfigurate",
+          "description": "Cam 5 minute pe pagina securizată Stripe: ai nevoie de contul bancar al clubului și de actul de identitate al cuiva din conducere."
+        },
+        "inProgress": {
+          "label": "Aproape gata",
+          "description": "Stripe mai are nevoie de câteva date înainte ca clubul tău să poată primi plăți."
+        },
+        "payoutsPaused": {
+          "label": "Mai ai ceva de făcut",
+          "description": "Clubul tău poate vinde bilete, dar Stripe mai are nevoie de niște date înainte să poată trimite banii la banca ta."
+        },
+        "ready": {
+          "label": "Gata",
+          "description": "Clubul tău poate vinde bilete. Viramentele ajung automat în contul tău bancar."
+        }
+      }
+    },
+    "removeMemberFailed": "Nu am putut scoate membrul din club."
+  }
+}

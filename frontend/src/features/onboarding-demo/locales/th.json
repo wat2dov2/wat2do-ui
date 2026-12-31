@@ -1,0 +1,163 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "ขั้นตอนเริ่มต้นใช้งาน",
+      "start": "เริ่ม",
+      "personalize": "ปรับให้ตรงใจ",
+      "discover": "สำรวจ",
+      "unlock": "ปลดล็อก"
+    },
+    "chrome": {
+      "demo": "เดโม"
+    },
+    "actions": {
+      "continue": "ต่อไป",
+      "back": "กลับ",
+      "showMyWeek": "ดูสัปดาห์ของฉัน",
+      "great": "เยี่ยม",
+      "finish": "จบ",
+      "done": "เสร็จแล้ว",
+      "continueWithoutPicks": "ไปต่อโดยไม่เลือก",
+      "editPicks": "แก้ไขที่เลือก",
+      "restartDemo": "เริ่มเดโมอีกครั้ง"
+    },
+    "source": {
+      "eyebrow": "ตัวอย่างเดโม",
+      "title": "ยินดีต้อนรับสู่ Wat2Do",
+      "question": "คุณรู้จักเราจากไหน",
+      "groupLabel": "คุณรู้จัก Wat2Do จากไหน",
+      "previewLabel": "ดูตัวอย่าง: อีเวนต์ตัวอย่างในแคมปัส"
+    },
+    "intent": {
+      "title": "ปกติคุณมองหาอีเวนต์แบบไหน",
+      "description": "เลือกมาสัก 2-3 อย่าง เราจะใช้จัดฟีดแรกให้คุณ",
+      "groupLabel": "สิ่งที่สนใจในแคมปัส",
+      "previewReady": "กำลังเริ่มจัดฟีดให้คุณ",
+      "previewEmpty": "ถึงไม่เลือก เราก็จะหาอีเวนต์ที่กำลังจะมาถึงทั่วแคมปัสมาให้"
+    },
+    "availability": {
+      "title": "ปกติคุณว่างตอนไหน",
+      "description": "เราจะได้หาอีเวนต์ที่คุณไปได้จริงๆ",
+      "groupLabel": "เวลาว่าง",
+      "socialTitle": "ปกติคุณไปกับใคร",
+      "socialGroupLabel": "ไปกับใคร",
+      "weekPreviewTitle": "ภาพรวมสัปดาห์ของคุณ",
+      "emptyWeek": "เลือกเวลาว่างเพื่อดูตัวอย่างสัปดาห์ของคุณ"
+    },
+    "eventMatch": {
+      "eyebrow": "ตัวอย่างเดโม: อีเวนต์ตัวอย่าง",
+      "title": "เราเจออีเวนต์ที่คุณน่าจะอยากไปจริงๆ",
+      "description": "เลือกอันที่สะดุดตามาสัก 2-3 อีเวนต์",
+      "pickedStatus": "เลือกแล้ว {{count}}/3 ต้องเลือกอย่างน้อย 2 อีเวนต์ถึงจะไปต่อได้",
+      "reactionGroup": "ตัวเลือกสำหรับ {{title}}",
+      "reactions": {
+        "interested": "จะไป",
+        "maybe": "อาจจะไป",
+        "notForMe": "ไม่ใช่แนว"
+      }
+    },
+    "payoff": {
+      "title": "เยี่ยม เรดาร์แคมปัสของคุณพร้อมแล้ว",
+      "matched": "สัปดาห์นี้มี {{count}} อีเวนต์ที่ตรงใจคุณ",
+      "strongestVibe": "แนวที่เป็นคุณที่สุด: {{vibe}}",
+      "bestNight": "ดูแล้วเย็นวันพฤหัสบดีน่าออกไปเที่ยวที่สุดสำหรับคุณ",
+      "fallback": "ฟีดแคมปัสแรกของคุณพร้อมแล้ว",
+      "vibeAndMore": "{{vibes}} และอื่นๆ"
+    },
+    "buildWeek": {
+      "title": "เราจัดสัปดาห์แรกกับ Wat2Do ให้คุณแล้ว",
+      "descriptionWithPicks": "อีเวนต์ที่คุณจะไป ชมรมที่ตรงใจ และคืนที่น่าออกไปเที่ยวที่สุด พร้อมแล้ว",
+      "descriptionWithoutPicks": "เราจัดฟีดเริ่มต้นไว้ให้แทน ค่อยๆ ปรับระหว่างดูไปเรื่อยๆ ได้เลย",
+      "tonight": "คืนนี้",
+      "tonightWithPick": "มี 1 อีเวนต์น่าไปดู",
+      "tonightWithoutPick": "เดี๋ยวแวะมาดูอีกทีนะ",
+      "thisWeek": "สัปดาห์นี้",
+      "weekMatches": "{{count}} อีเวนต์ที่ตรงใจจากชมรมต่างๆ แถว Waterloo",
+      "clubsToFollow": "ชมรมที่น่าติดตาม",
+      "clubSuggestions": "แนะนำ 3 ชมรม",
+      "freeFoodAlerts": "แจ้งเตือนของกินฟรี",
+      "on": "เปิด",
+      "off": "ปิด"
+    },
+    "proUnlock": {
+      "badge": "ทดลองใช้ Pro 2 สัปดาห์",
+      "title": "คุณได้อัปเกรดเป็น Wat2Do Pro แล้ว",
+      "description": "สำรวจแคมปัสในแบบที่ตรงใจคุณได้ 14 วัน ไม่ต้องจ่ายเงิน",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "ปลดล็อกเรดาร์แคมปัสแล้ว",
+      "visualDescription": "การแจ้งเตือนที่ตรงใจ อีเวนต์ที่คุณจะไป และแพลนประจำสัปดาห์ ครบในที่เดียว",
+      "benefits": {
+        "save": "กด “จะไป” ในอีเวนต์",
+        "follow": "ติดตามชมรม",
+        "alerts": "รับการแจ้งเตือนทันทีเมื่อมีอีเวนต์ที่ตรงใจ",
+        "calendar": "ซิงก์อีเวนต์กับปฏิทินของคุณ",
+        "food": "รับการเตือนเรื่องของกินฟรีและการตอบรับ",
+        "profile": "ปลดล็อกโปรไฟล์สไตล์แคมปัสของคุณ"
+      }
+    },
+    "challenge": {
+      "title": "ใช้ Wat2Do สัปดาห์นี้ เพื่อใช้ Pro ต่อ",
+      "description": "กด “จะไป” ใน 3 อีเวนต์สัปดาห์นี้ เพื่อต่อ Pro อีก 7 วัน",
+      "label": "ชาเลนจ์นักสำรวจแคมปัส",
+      "progress": "{{count}} / {{total}} อีเวนต์",
+      "reward": "รางวัล: Pro เพิ่ม 7 วัน",
+      "progressAria": "ความคืบหน้าชาเลนจ์",
+      "markedInterested": "กด “จะไป” ไว้ {{count}} อีเวนต์ตอนเริ่มต้นใช้งาน",
+      "markedInterested_other": "กด “จะไป” ไว้ {{count}} อีเวนต์ตอนเริ่มต้นใช้งาน"
+    },
+    "home": {
+      "badge": "จบเดโมแล้ว",
+      "title": "สวัสดี สัปดาห์นี้มีอีเวนต์น่าไปดูตามนี้เลย",
+      "description": "นี่คือตัวอย่างหน้าแรกที่จัดมาเพื่อคุณ ไม่มีการบันทึกข้อมูลใดๆ",
+      "recommended": "แนะนำสำหรับคุณ",
+      "proTrialBadge": "ทดลองใช้ Pro 14 วัน",
+      "saved": "จะไปสัปดาห์นี้",
+      "freeFood": "ของกินฟรีใกล้คุณ",
+      "freeFoodPreview": "พิซซ่าไนต์ที่ SLC Great Hall วันพฤหัสบดี 18:00 น.",
+      "trialEnds": "ช่วงทดลองใช้จะหมดในอีก 14 วัน",
+      "clubs": "ชมรมที่คุณอาจชอบ",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "เหลืออีก 14 วัน"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "เพื่อน",
+        "clubExec": "กรรมการชมรม",
+        "orientation": "ปฐมนิเทศ",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "ค้นหา",
+        "poster": "โปสเตอร์",
+        "other": "อื่นๆ"
+      },
+      "interests": {
+        "freeFood": "ของกินฟรี",
+        "meetPeople": "เจอเพื่อนใหม่",
+        "careerEvents": "งานและอาชีพ",
+        "tech": "เทคโนโลยี",
+        "arts": "ศิลปะ",
+        "culture": "วัฒนธรรม",
+        "sports": "กีฬา",
+        "studySessions": "ติวหนังสือ",
+        "volunteering": "งานอาสา",
+        "parties": "ปาร์ตี้",
+        "chillSocials": "สังสรรค์ชิลๆ",
+        "somethingRandom": "อะไรแปลกๆ ก็ได้"
+      },
+      "availability": {
+        "tonight": "คืนนี้",
+        "weekdaysAfterClass": "วันธรรมดาหลังเลิกเรียน",
+        "weekends": "เสาร์อาทิตย์",
+        "lunchBreaks": "พักเที่ยง",
+        "evenings": "ช่วงเย็น",
+        "flexible": "ได้หมดทุกเวลา"
+      },
+      "social": {
+        "solo": "ไปคนเดียว",
+        "friends": "ไปกับเพื่อน",
+        "meet_people": "อยากไปหาเพื่อนใหม่"
+      }
+    }
+  }
+}

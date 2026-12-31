@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Cari tahu ada apa saja di kampus.",
+    "loginRequired": "Kamu harus masuk dulu",
+    "description": "Masuk atau buat akun untuk menyimpan acara, menyesuaikan feed kamu, dan mencari tahu ada apa saja di kampus.",
+    "emailLabel": "Alamat email",
+    "emailPlaceholder": "kamu@{{domain}}",
+    "emailHint": {
+      "at": "Tambahkan @ dan universitasmu, misalnya @{{example}}",
+      "oneAt": "Cukup satu @ saja",
+      "space": "Hapus spasinya",
+      "start": "Tambahkan bagian sebelum @",
+      "dots": "Periksa titik dan komanya",
+      "school": "Lengkapi bagian setelah @, misalnya {{example}}",
+      "ending": "Tambahkan akhirannya, misalnya {{example}}"
+    },
+    "continue": "Lanjut",
+    "continueWithGoogle": "Lanjut dengan Google",
+    "googleRedirecting": "Membuka Google...",
+    "googleCompleting": "Menyelesaikan proses masuk dengan Google...",
+    "googleCallbackDescription": "Proses masuk dengan Google sedang diselesaikan dengan aman.",
+    "googleError": "Gagal masuk dengan Google. Coba lagi, ya.",
+    "googleWindowOpen": "Selesaikan di jendela Google...",
+    "googleWindowBlocked": "Browser kamu memblokir jendela Google. Izinkan pop-up untuk situs ini, atau lanjut dengan email.",
+    "orContinueWithEmail": "atau lanjut dengan email",
+    "skipToOnboarding": "Lanjut tanpa masuk",
+    "verifyOtp": "Verifikasi kode",
+    "resendOtp": "Kirim ulang kode",
+    "otpLabel": "Kode login",
+    "otpDescription": "Kami sudah mengirim kode login 6 digit ke {{email}}. Masukkan di bawah ini untuk masuk.",
+    "codeWait": {
+      "sentTo": "Kami sudah mengirim kode login 6 digit ke {{email}}. Biasanya sampai dalam waktu kurang dari 15 detik. Masukkan di bawah ini untuk masuk.",
+      "nextIn": "Kode baru dalam {{time}}",
+      "sending": "Mengirim...",
+      "sent": "Kode baru terkirim"
+    },
+    "invalidOtp": "Kode login ini salah atau sudah kedaluwarsa.",
+    "invalidLoginLink": "Link untuk masuk ini tidak valid atau sudah kedaluwarsa.",
+    "genericError": "Ada yang salah. Coba lagi, ya.",
+    "backToLogin": "Kembali ke halaman masuk",
+    "callbackDescription": "Konfirmasi untuk masuk sebagai {{email}}.",
+    "callbackContinue": "Lanjut masuk",
+    "consentHeading": "Data, keamanan, dan feed kampusmu",
+    "consentDescription": "Cara kami menjaga pencarian acara tetap aman dan berguna untuk mahasiswa.",
+    "consentControlData": "Kamu memegang kendali atas data profilmu, dan dapat memperbarui atau menghapus akunmu kapan saja.",
+    "consentNoSell": "Kami tidak menjual datamu kepada pihak ketiga atau broker data.",
+    "consentAnonymized": "Kami dapat meninjau pola penggunaan yang sudah dianonimkan untuk meningkatkan pencarian acara.",
+    "consentAgreeTerms": "Aku menyetujui ketentuan platform dan kebijakan penggunaan yang diperbolehkan untuk pencarian acara kampus.",
+    "consentSubscribeUpdates": "Kirimi aku kabar sesekali tentang fitur baru dan acara kampus yang menarik.",
+    "signedInAs": "Masuk sebagai",
+    "signedInHeading": "Kamu sudah masuk.",
+    "signedInDescription": "Kamu bisa menutup jendela ini dan melanjutkan yang tadi.",
+    "signupPrompt": {
+      "onlyClaim": "Cuma kami platform acara yang menyisir Instagram setiap hari di {{school}}",
+      "claim": "Kami menyisir Instagram setiap hari untuk mencari acara di {{school}}",
+      "description": "Buat akun gratis untuk menyimpan acara dan dapat pengingat sebelum acaranya mulai.",
+      "upcomingEvents": "Acara mendatang",
+      "openPositions": "Posisi yang dibuka",
+      "story": {
+        "title": "Menyisir Instagram setiap hari itu mahal.",
+        "effort": "Kami menghabiskan ribuan dolar dan ribuan jam supaya biayanya jadi murah. Kami membeli sebuah Mac mini, dan mesin itu menyala 24 jam sehari, 7 hari seminggu.",
+        "reads": "Dalam 24 jam terakhir, Mac mini itu membaca {{profiles}} profil Instagram dan {{websites}} situs web kampus.",
+        "cost": "Dulu biayanya $100 per bulan untuk 1 universitas saja. Sekarang biaya listriknya cuma $10 per bulan untuk {{schools}} universitas.",
+        "money": "Kami tidak mendapat uang dari Wat2Do. Sisa biayanya ditutup oleh dana SLEF dari WUSA di Waterloo dan gaji co-op kami sendiri."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Teknik",
+      "mathematics": "Matematika",
+      "science": "Sains",
+      "arts": "Seni dan humaniora",
+      "environment": "Lingkungan",
+      "health": "Kesehatan",
+      "appliedHealthSciences": "Ilmu kesehatan terapan"
+    },
+    "stepProgress": "Langkah {{step}} dari {{total}}",
+    "doneTitle": "Semua sudah siap!",
+    "doneDescription": "Feed kampus khusus buatmu sudah siap. Yuk, lihat ada apa saja di sekitarmu.",
+    "doneButton": "Yuk, jelajahi",
+    "gooseName": "Mr. Goose",
+    "doneNextLabel": "Bawa aku ke Wat2Do!",
+    "gooseStep0": "Hai!",
+    "gooseStep1": "Selamat datang di keluarga Wat2Do! Kami punya 1 tujuan: bikin kenangan sebanyak mungkin selama masa kuliah yang singkat ini",
+    "gooseStep2": "Minat orang di sini beda-beda. Kamu suka acara yang seperti apa?",
+    "gooseStep3WithSchool": "Ada 5 mahasiswa lain yang minatnya sama persis denganmu! Nah, dari acara di {{school}} ini, mana yang menarik buatmu?",
+    "gooseStep3Default": "Mantap, dari sini kami bisa menemukan acara yang seru. Mana yang menarik buatmu?",
+    "gooseStep4": "Oke, kalau fakultasmu apa?",
+    "year": {
+      "yesFirstYear": "Iya, baru banget!",
+      "noReturning": "Nggak, sudah lama di sini"
+    },
+    "events": {
+      "noEvents": "Belum ada acara saat ini.",
+      "noEventsAvailable": "Belum ada acara saat ini. Kamu bisa lanjut tanpa memilih.",
+      "selectAriaLabel": "Pilih acara yang menarik buatmu"
+    },
+    "emails": {
+      "turnedOn": "Beres! Email ini sudah kami aktifkan. Kamu bisa mengubahnya kapan saja.",
+      "current": "Ini email yang kami kirim. Kamu bisa mengubahnya kapan saja.",
+      "done": "Lihat acara",
+      "morningWhen": "Setiap hari pukul {{time}}",
+      "morningWhat": "Acara dan posisi baru di universitasmu",
+      "reminderWhen": "{{time}} sebelumnya",
+      "changeWhen": "Kalau waktu atau tempat berubah",
+      "pickedEvents": "Email tentang acara yang kamu pilih"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Retounen nan tablo klib la",
+    "title": "Tablo klib la",
+    "description": "Jere evènman, pòs ak manm klib ou a",
+    "eventsDesc": "Evènman klib ou a, ak tikè pou yo",
+    "positionsDesc": "Pòs ki louvri nan klib ou a",
+    "members": "Ekip jesyon",
+    "membersDesc": "Jere manm klib la",
+    "counts": {
+      "upcomingEvents": "Evènman k ap vini",
+      "openPositions": "Pòs ki louvri",
+      "activeMembers": "Manm aktif"
+    },
+    "preview": {
+      "open": "Apèsi klib la",
+      "badge": "Apèsi",
+      "title": "Men jan vizitè yo wè klib ou a",
+      "description": "Bouton ki la yo se pou montre sèlman."
+    },
+    "memberColumns": {
+      "name": "Non",
+      "email": "Imèl",
+      "role": "Wòl",
+      "joined": "Dat li antre",
+      "requested": "Dat demann"
+    },
+    "noMembersYet": "Poko gen manm",
+    "noMembersDesc": "Ajoute manm nan klib ou a pou ou wè yo isit la",
+    "enterEmail": "Antre yon adrès imèl",
+    "removeMemberConfirm": "Ou sèten ou vle retire manm sa a? Li p ap ka jere klib sa a ankò.\n\nImèl: {{email}}",
+    "addSuccess": "Manm nan ajoute!",
+    "removeSuccess": "Manm nan retire!",
+    "noActiveClubSelected": "Ou poko chwazi yon klib",
+    "noActiveClubSelectedDesc": "Ou pa gen okenn klib w ap jere kounye a. Chwazi yon klib oswa antre nan youn anvan.",
+    "inviteOrAddManager": "Envite oswa ajoute yon responsab",
+    "inviteOrAddManagerDesc": "Envite nenpòt moun ak adrès imèl li pou l ede w jere klib ou a. Moun nan ap ajoute otomatikman lè li kreye kont li oswa lè li konekte.",
+    "sending": "N ap voye l...",
+    "inviteAddManagerButton": "Envite / ajoute yon responsab",
+    "currentlyAuthorizedManagers": "Moun ki responsab klib",
+    "searchManagersPlaceholder": "Chèche yon responsab ak non li oswa imèl li...",
+    "loadingClubMembers": "Tann, n ap chèche manm klib la...",
+    "pendingInvitations": "Envitasyon ki poko aksepte ({{count}})",
+    "pendingInvitationsDesc": "Moun ki resevwa envitasyon pou jere klib sa a, men ki poko kreye kont oswa konekte.",
+    "emailAddress": "Adrès imèl",
+    "invitedAt": "Dat envitasyon",
+    "expiresAt": "Dat ekspirasyon",
+    "revokeInvitationTitle": "Anile envitasyon an",
+    "roleOwner": "Pwopriyetè",
+    "roleOfficer": "Responsab",
+    "roleMember": "Manm",
+    "remove": "Retire",
+    "joinDiscord": "Antre nan sèvè Discord la",
+    "invitationSentSuccess": "Nou voye envitasyon an bay {{email}}!",
+    "revokeInvitationConfirm": "Ou sèten ou vle anile envitasyon pou {{email}}?",
+    "addManagerFailed": "Nou pa rive ajoute responsab la oswa voye envitasyon an. Eseye ankò.",
+    "invitationRevokedSuccess": "Envitasyon an anile!",
+    "revokeInvitationFailed": "Envitasyon an pa anile. Eseye ankò.",
+    "loadManagementFailed": "Nou pa rive jwenn enfòmasyon ekip jesyon an. Eseye ankò.",
+    "payoutsDesc": "Resevwa lajan tikè yo ak Stripe",
+    "payouts": {
+      "title": "Vèsman",
+      "intro": "Lè klib ou a vann tikè, lajan an ale dirèkteman sou kont bank klib la, ak Stripe.",
+      "fees": "Stripe kenbe anviwon 2.9% + 30¢ sou chak kòmand. Tout rès la se pou klib ou a.",
+      "timing": "Stripe voye lajan an nan bank ou otomatikman, anjeneral kèk jou ouvrab apre chak vant. Premye vèsman an ka pran 7 a 14 jou.",
+      "currency": "Pri tikè ou yo an {{currency}}.",
+      "setUp": "Konfigire vèsman yo",
+      "continueSetup": "Kontinye konfigirasyon an",
+      "openDashboard": "Louvri tablo Stripe la",
+      "failed": "Nou pa rive kontakte Stripe. Eseye ankò.",
+      "states": {
+        "notConnected": {
+          "label": "Poko konfigire",
+          "description": "Anviwon 5 minit sou paj sekirize Stripe la: kont bank klib ou a ak pyès idantite yon responsab klib la."
+        },
+        "inProgress": {
+          "label": "Ou prèske fini",
+          "description": "Stripe bezwen kèk lòt enfòmasyon anvan klib ou a ka resevwa peman."
+        },
+        "payoutsPaused": {
+          "label": "Gen yon bagay pou fè",
+          "description": "Klib ou a ka vann tikè, men Stripe bezwen plis enfòmasyon anvan li ka voye lajan nan bank ou."
+        },
+        "ready": {
+          "label": "Pare",
+          "description": "Klib ou a ka vann tikè. Vèsman yo rive sou kont bank ou otomatikman."
+        }
+      }
+    },
+    "removeMemberFailed": "Manm nan pa retire. Eseye ankò."
+  }
+}

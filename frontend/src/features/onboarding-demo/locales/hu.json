@@ -1,0 +1,164 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Az első lépések állása",
+      "start": "Kezdés",
+      "personalize": "Testreszabás",
+      "discover": "Felfedezés",
+      "unlock": "Feloldás"
+    },
+    "chrome": {
+      "demo": "Demó"
+    },
+    "actions": {
+      "continue": "Tovább",
+      "back": "Vissza",
+      "showMyWeek": "A hetem megnyitása",
+      "great": "Szuper",
+      "finish": "Befejezés",
+      "done": "Kész",
+      "continueWithoutPicks": "Tovább választás nélkül",
+      "editPicks": "Választás módosítása",
+      "restartDemo": "Demó újrakezdése"
+    },
+    "source": {
+      "eyebrow": "Demó előnézete",
+      "title": "Üdv a Wat2Do-n",
+      "question": "Hol hallottál rólunk?",
+      "groupLabel": "Hol hallottál a Wat2Do-ról?",
+      "previewLabel": "Előnézet: példák kampuszos eseményekre"
+    },
+    "intent": {
+      "title": "Mit keresel általában?",
+      "description": "Válassz ki párat, ezek alapján állítjuk össze az első hírfolyamodat.",
+      "groupLabel": "Mi érdekel a kampuszon",
+      "previewReady": "Alakul a hírfolyamod",
+      "previewEmpty": "Így is találunk neked közelgő eseményeket az egész kampuszon."
+    },
+    "availability": {
+      "title": "Mikor érsz rá általában?",
+      "description": "Így olyan eseményeket találunk, amikre tényleg el tudsz jönni.",
+      "groupLabel": "Mikor érsz rá",
+      "socialTitle": "Kivel szoktál menni?",
+      "socialGroupLabel": "Kivel mész",
+      "weekPreviewTitle": "A heted egy pillantásra",
+      "emptyWeek": "Jelöld be, mikor érsz rá, és megmutatjuk a hetedet"
+    },
+    "eventMatch": {
+      "eyebrow": "Demó előnézete: példaesemények",
+      "title": "Találtunk eseményeket, amikre tényleg elmennél",
+      "description": "Válassz ki párat, ami megtetszik.",
+      "pickedStatus": "{{count}}/3 kiválasztva, legalább 2 kell a folytatáshoz",
+      "reactionGroup": "Reakció: {{title}}",
+      "reactions": {
+        "interested": "Ott leszek",
+        "maybe": "Talán",
+        "notForMe": "Nem nekem való"
+      }
+    },
+    "payoff": {
+      "title": "Szuper, kész a kampuszradarod.",
+      "matched": "Ezen a héten {{count}} esemény illik hozzád.",
+      "strongestVibe": "Ez illik hozzád a legjobban: {{vibe}}.",
+      "bestNight": "Úgy tűnik, csütörtök este érdemes leginkább elmenned valahova.",
+      "fallback": "Kész az első kampuszos hírfolyamod.",
+      "vibeAndMore": "{{vibes}} és még több"
+    },
+    "buildWeek": {
+      "title": "Összeraktuk az első Wat2Do-s hetedet",
+      "descriptionWithPicks": "Várnak az események, ahol ott leszel, a hozzád illő klubok és a legjobb esték.",
+      "descriptionWithoutPicks": "Összeraktunk helyette egy kezdő hírfolyamot. Böngészés közben magadra szabhatod.",
+      "tonight": "Ma este",
+      "tonightWithPick": "1 esemény, amit érdemes megnézni",
+      "tonightWithoutPick": "Nézz vissza később",
+      "thisWeek": "Ezen a héten",
+      "weekMatches": "{{count}} találat Waterloo környéki kluboktól",
+      "clubsToFollow": "Klubok, amiket követhetsz",
+      "clubSuggestions": "3 javaslat",
+      "freeFoodAlerts": "Értesítés ingyen kajáról",
+      "on": "Be",
+      "off": "Ki"
+    },
+    "proUnlock": {
+      "badge": "2 hetes Pro próbaidő",
+      "title": "Mostantól Wat2Do Pro csomagod van",
+      "description": "14 napig személyre szabva fedezheted fel a kampuszt. Fizetned nem kell.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Kampuszradar feloldva",
+      "visualDescription": "Személyre szabott értesítések, az események, ahol ott leszel, és a heti terved, mind egy helyen.",
+      "benefits": {
+        "save": "Nyomj az eseményeknél az „Ott leszek” gombra",
+        "follow": "Kövess klubokat",
+        "alerts": "Tudd meg azonnal, ha valami hozzád illik",
+        "calendar": "Szinkronizáld az eseményeket a naptáraddal",
+        "food": "Kapj emlékeztetőt az ingyen kajáról és arról, hogy jelezd, ha ott leszel",
+        "profile": "Oldd fel a kampuszos ízlésprofilodat"
+      }
+    },
+    "challenge": {
+      "title": "Használd a Wat2Do-t ezen a héten, és megmarad a Pro",
+      "description": "Nyomj az „Ott leszek” gombra 3 eseménynél ezen a héten, és 7 nappal tovább tart a Pro.",
+      "label": "Kampuszfelfedező kihívás",
+      "progress": "{{count}} / {{total}} esemény",
+      "reward": "Jutalom: +7 nap Pro",
+      "progressAria": "A kihívás állása",
+      "markedInterested": "{{count}} eseménynél már az első lépések során jelezted, hogy ott leszel",
+      "markedInterested_one": "{{count}} eseménynél már az első lépések során jelezted, hogy ott leszel",
+      "markedInterested_other": "{{count}} eseménynél már az első lépések során jelezted, hogy ott leszel"
+    },
+    "home": {
+      "badge": "Demó befejezve",
+      "title": "Szia, ezeket érdemes megnézni ezen a héten.",
+      "description": "Ez a személyre szabott kezdőlapod előnézete, semmilyen adatot nem mentettünk el.",
+      "recommended": "Neked ajánljuk",
+      "proTrialBadge": "Pro próbaidő: 14 nap",
+      "saved": "Ezen a héten ott leszek",
+      "freeFood": "Ingyen kaja a közeledben",
+      "freeFoodPreview": "Pizzaest: SLC Great Hall, csüt. 18:00",
+      "trialEnds": "A próbaidő 14 nap múlva lejár",
+      "clubs": "Klubok, amik tetszhetnek",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "Még 14 nap"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Barát",
+        "clubExec": "Klub vezetőségi tagja",
+        "orientation": "Gólyahét",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Keresés",
+        "poster": "Plakát",
+        "other": "Egyéb"
+      },
+      "interests": {
+        "freeFood": "Ingyen kaja",
+        "meetPeople": "Ismerkedés",
+        "careerEvents": "Karrieresemények",
+        "tech": "Tech",
+        "arts": "Művészet",
+        "culture": "Kultúra",
+        "sports": "Sport",
+        "studySessions": "Közös tanulás",
+        "volunteering": "Önkénteskedés",
+        "parties": "Bulik",
+        "chillSocials": "Laza összejövetelek",
+        "somethingRandom": "Valami váratlan"
+      },
+      "availability": {
+        "tonight": "Ma este",
+        "weekdaysAfterClass": "Hétköznap óra után",
+        "weekends": "Hétvégén",
+        "lunchBreaks": "Ebédszünetben",
+        "evenings": "Esténként",
+        "flexible": "Rugalmas vagyok"
+      },
+      "social": {
+        "solo": "Egyedül",
+        "friends": "Barátokkal",
+        "meet_people": "Ismerkedni szeretnék"
+      }
+    }
+  }
+}

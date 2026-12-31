@@ -1,0 +1,69 @@
+{
+  "notifications": {
+    "title": "Meldingen",
+    "open": "Meldingen",
+    "openUnread": "Meldingen, {{count}} nieuw",
+    "openUnread_one": "Meldingen, {{count}} nieuw",
+    "openUnread_other": "Meldingen, {{count}} nieuw",
+    "unread": "Nieuw:",
+    "loading": "Je meldingen worden geladen",
+    "loadFailed": "Je meldingen konden niet worden geladen.",
+    "empty": "Je bent helemaal bij",
+    "emptyDescription": "Elke mail die we je sturen, vind je ook hier.",
+    "kinds": {
+      "morning_email": {
+        "title": "Je ochtendmail",
+        "text": "Bekijk wat er vandaag nieuw is op je universiteit."
+      },
+      "event_reminder": {
+        "title": "Herinnering: {{name}}",
+        "text": "Het begint ongeveer {{duration}} na deze herinnering."
+      },
+      "event_change": {
+        "title": "{{name}} is gewijzigd",
+        "text": "De tijd, plek of details zijn bijgewerkt."
+      },
+      "event_cancelled": {
+        "title": "{{name}} is geannuleerd",
+        "text": "De club heeft dit event geannuleerd."
+      },
+      "tickets": {
+        "title": "Je ticket voor {{name}}",
+        "titleMany": "Je tickets voor {{name}}",
+        "text": "Laat de QR-code zien bij de ingang."
+      },
+      "ticket_refunded": {
+        "title": "Terugbetaling voor {{name}}",
+        "text": "Je geld komt eraan."
+      },
+      "refund_requested": {
+        "title": "Terugbetalingsverzoek voor {{name}}",
+        "text": "Iemand heeft je club om een terugbetaling gevraagd."
+      },
+      "refund_declined": {
+        "title": "Terugbetaling afgewezen voor {{name}}",
+        "text": "Je ticket is nog steeds geldig."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Je club {{name}} staat online",
+          "claim": "Je kunt {{name}} nu beheren",
+          "event": "Je event {{name}} staat online",
+          "position": "Je vacature {{name}} staat online",
+          "text": "Goedgekeurd."
+        },
+        "rejected": {
+          "club": "Je club {{name}} is niet goedgekeurd",
+          "claim": "Je claim voor {{name}} is niet goedgekeurd",
+          "event": "Je event {{name}} is niet goedgekeurd",
+          "position": "Je vacature {{name}} is niet goedgekeurd",
+          "text": "Antwoord op onze mail als je vragen hebt."
+        }
+      },
+      "club_invitation": {
+        "title": "Je bent uitgenodigd om {{name}} mee te beheren",
+        "text": "Accepteer de uitnodiging om toegang te krijgen tot het clubpaneel."
+      }
+    }
+  }
+}

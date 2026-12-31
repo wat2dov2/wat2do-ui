@@ -1,0 +1,68 @@
+{
+  "notifications": {
+    "title": "通知",
+    "open": "通知",
+    "openUnread": "通知，{{count}} 則新通知",
+    "openUnread_other": "通知，{{count}} 則新通知",
+    "unread": "新：",
+    "loading": "通知載入中",
+    "loadFailed": "通知載入失敗。",
+    "empty": "通知都看完了",
+    "emptyDescription": "我們寄給你的每封 Email 也都會出現在這裡。",
+    "kinds": {
+      "morning_email": {
+        "title": "你的早安信",
+        "text": "看看你的學校今天有什麼新鮮事。"
+      },
+      "event_reminder": {
+        "title": "提醒：{{name}}",
+        "text": "這則提醒發出後，大約再過 {{duration}}活動就開始了。"
+      },
+      "event_change": {
+        "title": "{{name}} 有異動",
+        "text": "時間、地點或詳細資訊已更新。"
+      },
+      "event_cancelled": {
+        "title": "{{name}} 已取消",
+        "text": "社團取消了這場活動。"
+      },
+      "tickets": {
+        "title": "你的 {{name}} 票券",
+        "titleMany": "你的 {{name}} 票券",
+        "text": "入場時出示 QR Code 就可以了。"
+      },
+      "ticket_refunded": {
+        "title": "{{name}} 的退款",
+        "text": "款項正在退回給你。"
+      },
+      "refund_requested": {
+        "title": "{{name}} 的退款申請",
+        "text": "有人向你的社團申請退款。"
+      },
+      "refund_declined": {
+        "title": "{{name}} 的退款申請未通過",
+        "text": "你的票券仍然有效。"
+      },
+      "review_decision": {
+        "approved": {
+          "club": "你的社團 {{name}} 上線了",
+          "claim": "你現在可以管理 {{name}} 了",
+          "event": "你的活動 {{name}} 上線了",
+          "position": "你的職缺 {{name}} 上線了",
+          "text": "審核已通過。"
+        },
+        "rejected": {
+          "club": "你的社團 {{name}} 未通過審核",
+          "claim": "你認領 {{name}} 的申請未通過",
+          "event": "你的活動 {{name}} 未通過審核",
+          "position": "你的職缺 {{name}} 未通過審核",
+          "text": "有任何問題，直接回覆我們的 Email 就可以了。"
+        }
+      },
+      "club_invitation": {
+        "title": "邀請你一起管理 {{name}}",
+        "text": "接受邀請，就能使用社團管理頁面。"
+      }
+    }
+  }
+}

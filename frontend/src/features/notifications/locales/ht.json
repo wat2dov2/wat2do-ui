@@ -1,0 +1,69 @@
+{
+  "notifications": {
+    "title": "Notifikasyon",
+    "open": "Notifikasyon",
+    "openUnread": "Notifikasyon, {{count}} nouvo",
+    "openUnread_one": "Notifikasyon, {{count}} nouvo",
+    "openUnread_other": "Notifikasyon, {{count}} nouvo",
+    "unread": "Nouvo:",
+    "loading": "Tann yon ti moman",
+    "loadFailed": "Nou pa rive montre notifikasyon ou yo.",
+    "empty": "Ou wè tout deja",
+    "emptyDescription": "Chak imèl nou voye ba ou parèt isit la tou.",
+    "kinds": {
+      "morning_email": {
+        "title": "Imèl maten ou",
+        "text": "Gade sa ki nouvo nan inivèsite ou a jodi a."
+      },
+      "event_reminder": {
+        "title": "Rapèl: {{name}}",
+        "text": "L ap kòmanse anviwon {{duration}} apre rapèl sa a."
+      },
+      "event_change": {
+        "title": "{{name}} chanje",
+        "text": "Nou mete lè a, kote a oswa detay yo ajou."
+      },
+      "event_cancelled": {
+        "title": "{{name}} anile",
+        "text": "Klib la anile evènman sa a."
+      },
+      "tickets": {
+        "title": "Tikè ou pou {{name}}",
+        "titleMany": "Tikè ou yo pou {{name}}",
+        "text": "Montre kòd QR a nan pòt la."
+      },
+      "ticket_refunded": {
+        "title": "Ranbousman pou {{name}}",
+        "text": "Lajan ou ap tounen vin jwenn ou."
+      },
+      "refund_requested": {
+        "title": "Demann ranbousman pou {{name}}",
+        "text": "Yon moun mande klib ou a yon ranbousman."
+      },
+      "refund_declined": {
+        "title": "Ranbousman refize pou {{name}}",
+        "text": "Tikè ou a toujou bon."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Klib ou a {{name}} parèt sou sit la",
+          "claim": "Kounye a ou ka jere {{name}}",
+          "event": "Evènman ou an « {{name}} » parèt sou sit la",
+          "position": "Pòs ou a « {{name}} » parèt sou sit la",
+          "text": "Nou apwouve l."
+        },
+        "rejected": {
+          "club": "Nou pa apwouve klib ou a {{name}}",
+          "claim": "Nou pa apwouve demann ou pou reklame klib {{name}}",
+          "event": "Nou pa apwouve evènman ou an « {{name}} »",
+          "position": "Nou pa apwouve pòs ou a « {{name}} »",
+          "text": "Reponn imèl nou an si ou gen kesyon."
+        }
+      },
+      "club_invitation": {
+        "title": "Yo envite w vin ede jere klib {{name}}",
+        "text": "Aksepte pou w ka antre nan espas jesyon klib la."
+      }
+    }
+  }
+}

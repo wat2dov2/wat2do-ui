@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Kampüste neler olduğunu keşfet.",
+    "loginRequired": "Giriş yapman gerekiyor",
+    "description": "Etkinlikleri kaydetmek, akışını kişiselleştirmek ve kampüste neler olduğunu keşfetmek için giriş yap ya da hesap aç.",
+    "emailLabel": "Mail adresi",
+    "emailPlaceholder": "sen@{{domain}}",
+    "emailHint": {
+      "at": "@ işaretini ve okulunu ekle, örneğin @{{example}}",
+      "oneAt": "Yalnızca bir @ bırak",
+      "space": "Boşluğu sil",
+      "start": "@ işaretinden önceki kısmı ekle",
+      "dots": "Noktaları ve virgülleri kontrol et",
+      "school": "@ işaretinden sonrasını tamamla, örneğin {{example}}",
+      "ending": "Sonunu ekle, örneğin {{example}}"
+    },
+    "continue": "Devam et",
+    "continueWithGoogle": "Google ile devam et",
+    "googleRedirecting": "Google açılıyor…",
+    "googleCompleting": "Google girişi tamamlanıyor…",
+    "googleCallbackDescription": "Google girişin güvenli şekilde tamamlanıyor.",
+    "googleError": "Google girişi tamamlanamadı. Tekrar dene.",
+    "googleWindowOpen": "Girişi Google penceresinde tamamla…",
+    "googleWindowBlocked": "Tarayıcın Google penceresini engelledi. Bu site için açılır pencerelere izin ver ya da mail adresinle devam et.",
+    "orContinueWithEmail": "ya da mail adresinle devam et",
+    "skipToOnboarding": "Giriş yapmadan devam et",
+    "verifyOtp": "Kodu doğrula",
+    "resendOtp": "Kodu tekrar gönder",
+    "otpLabel": "Giriş kodu",
+    "otpDescription": "{{email}} adresine 6 haneli bir giriş kodu gönderdik. Giriş yapmak için kodu aşağıya gir.",
+    "codeWait": {
+      "sentTo": "{{email}} adresine 6 haneli bir giriş kodu gönderdik. 15 saniyeden kısa sürede gelmesi gerekir. Giriş yapmak için kodu aşağıya gir.",
+      "nextIn": "Yeni koda kalan süre: {{time}}",
+      "sending": "Gönderiliyor",
+      "sent": "Yeni kod gönderildi"
+    },
+    "invalidOtp": "Bu giriş kodu geçersiz ya da süresi dolmuş.",
+    "invalidLoginLink": "Bu giriş linki geçersiz ya da süresi dolmuş.",
+    "genericError": "Bir şeyler ters gitti. Tekrar dene.",
+    "backToLogin": "Girişe dön",
+    "callbackDescription": "{{email}} adresiyle girişi onayla.",
+    "callbackContinue": "Girişe devam et",
+    "consentHeading": "Verilerin, güvenliğin ve kampüs akışın",
+    "consentDescription": "Etkinlik keşfi öğrenciler için güvenli ve faydalı olsun diye neler yapıyoruz?",
+    "consentControlData": "Profil verilerin senin kontrolünde, hesabını istediğin zaman güncelleyebilir ya da silebilirsin.",
+    "consentNoSell": "Verilerini üçüncü taraflara ya da veri simsarlarına satmayız.",
+    "consentAnonymized": "Etkinlik keşfini iyileştirmek için anonimleştirilmiş kullanım verilerini inceleyebiliriz.",
+    "consentAgreeTerms": "Kampüs etkinliklerini keşfetmeye yönelik platform koşullarını ve kabul edilebilir kullanım politikasını kabul ediyorum.",
+    "consentSubscribeUpdates": "Yeni özellikler ve öne çıkan kampüs etkinlikleri hakkında ara sıra haber almak istiyorum.",
+    "signedInAs": "Giriş yapılan hesap",
+    "signedInHeading": "Giriş yaptın.",
+    "signedInDescription": "Bu pencereyi kapatıp kaldığın yerden devam edebilirsin.",
+    "signupPrompt": {
+      "onlyClaim": "{{school}} için Instagram'ı her gün tarayan tek etkinlik platformu biziz",
+      "claim": "{{school}} etkinlikleri için Instagram'ı her gün tarıyoruz",
+      "description": "Ücretsiz hesap aç, etkinlikleri kaydet, her biri başlamadan önce hatırlatma al.",
+      "upcomingEvents": "Yaklaşan etkinlikler",
+      "openPositions": "Açık pozisyonlar",
+      "story": {
+        "title": "Instagram'ı her gün taramak pahalı.",
+        "effort": "Bunu ucuza getirmek için binlerce dolar ve binlerce saat harcadık. Bir Mac mini aldık, 7/24 çalışıyor.",
+        "reads": "Son 24 saatte {{profiles}} Instagram profili ve {{websites}} kampüs sitesi okudu.",
+        "cost": "Eskiden tarama yalnızca 1 okul için ayda $100 tutuyordu. Şimdi {{schools}} okul için ayda $10 elektrik parası ödüyoruz.",
+        "money": "Wat2Do'dan para kazanmıyoruz. Kalan masrafları Waterloo'daki WUSA'nın SLEF fonu ve kendi staj maaşlarımız karşılıyor."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Mühendislik",
+      "mathematics": "Matematik",
+      "science": "Fen bilimleri",
+      "arts": "Beşeri bilimler",
+      "environment": "Çevre",
+      "health": "Sağlık",
+      "appliedHealthSciences": "Uygulamalı sağlık bilimleri"
+    },
+    "stepProgress": "Adım {{step}}/{{total}}",
+    "doneTitle": "Her şey hazır!",
+    "doneDescription": "Sana özel kampüs akışın hazır. Şimdi etrafında neler olduğunu keşfetme zamanı.",
+    "doneButton": "Keşfetmeye başla",
+    "gooseName": "Bay Kaz",
+    "doneNextLabel": "Beni Wat2Do'ya götür!",
+    "gooseStep0": "Selam!",
+    "gooseStep1": "Wat2Do ailesine hoş geldin! Hepimizin tek bir amacı var: üniversitedeki kısacık zamanımızda olabildiğince çok anı biriktirmek",
+    "gooseStep2": "Burada herkesin ilgi alanı farklı. Sen ne tür etkinlikleri seversin?",
+    "gooseStep3WithSchool": "5 öğrencinin daha ilgi alanları seninkilerle birebir aynı! Peki {{school}} etkinliklerinden hangileri ilgini çekiyor?",
+    "gooseStep3Default": "Harika, güzel şeyleri işte böyle buluyoruz. Bunlardan hangileri ilgini çekiyor?",
+    "gooseStep4": "Anladım, peki hangi fakültedesin?",
+    "year": {
+      "yesFirstYear": "Evet, ilk yılım!",
+      "noReturning": "Yok, eskilerdenim"
+    },
+    "events": {
+      "noEvents": "Şu an etkinlik yok.",
+      "noEventsAvailable": "Şu an etkinlik yok. Seçim yapmadan devam edebilirsin.",
+      "selectAriaLabel": "İlgini çeken etkinlikleri seç"
+    },
+    "emails": {
+      "turnedOn": "Aramıza hoş geldin! Bu mailleri senin için açtık. İstediğin zaman değiştirebilirsin.",
+      "current": "Gönderdiğimiz mailler bunlar. İstediğin zaman değiştirebilirsin.",
+      "done": "Etkinliklere göz at",
+      "morningWhen": "Her gün, saat {{time}}",
+      "morningWhat": "Okulundaki yeni etkinlikler ve pozisyonlar",
+      "reminderWhen": "{{time}} önce",
+      "changeWhen": "Saat ya da yer değişirse",
+      "pickedEvents": "Seçtiğin etkinlikler hakkında bir mail"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Elmentettük a beállításaidat.",
+    "saveError": "Nem sikerült elmenteni a beállításaidat. A módosításaid még megvannak.",
+    "tabs": {
+      "profile": "Profil",
+      "notifications": "Értesítések",
+      "appearance": "Megjelenés",
+      "promoter": "Promóterprogram"
+    },
+    "profile": {
+      "title": "Profiladatok",
+      "description": "Itt kezelheted a profilod adatait és beállításait",
+      "status": "Profil állapota",
+      "statusComplete": "A profilod kész, minden ki van töltve",
+      "statusIncomplete": "Töltsd ki a profilodat, hogy elmenthesd, milyen kampuszos események érdekelnek",
+      "email": "E-mail-cím",
+      "editProfile": "Profil szerkesztése",
+      "completeProfile": "Profil kitöltése",
+      "school": "Egyetem",
+      "selectSchool": "Egyetem kiválasztása",
+      "faculty": "Kar",
+      "selectFaculty": "Kar kiválasztása",
+      "firstYearStudent": "Elsőéves hallgató",
+      "interests": "Érdeklődési kör",
+      "selectInterests": "Válaszd ki, mi érdekel",
+      "avatarAlt": "Avatár",
+      "changeAvatar": "Új avatár választása"
+    },
+    "notifications": {
+      "title": "Értesítési beállítások",
+      "description": "Válaszd ki, hogyan értesítsünk az eseményekről és az újdonságokról",
+      "morningEmail": "Reggeli e-mail",
+      "morningEmailDesc": "Reggel 9-kor elküldjük az összes eseményt és pozíciót, ami az elmúlt 24 órában került fel az egyetemeden.",
+      "eventReminder": "Eseményemlékeztetők",
+      "eventReminderDesc": "E-mailt küldünk körülbelül egy órával az általad kiválasztott esemény előtt.",
+      "eventChange": "Értesítés változásokról",
+      "eventChangeDesc": "Azonnal e-mailt küldünk, ha változik egy általad kiválasztott esemény.",
+      "loadFailed": "Nem sikerült betölteni az értesítési beállításaidat.",
+      "retry": "Próbáld újra"
+    },
+    "appearance": {
+      "language": "Nyelv",
+      "languageDescription": "Válaszd ki, milyen nyelven használnád az oldalt"
+    }
+  }
+}

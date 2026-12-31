@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Paramèt",
+    "backToClubs": "Retounen nan klib ou yo",
+    "backToProfile": "Retounen nan pwofil",
+    "events": {
+      "saved": "Evènman ou sere yo",
+      "savedEmpty": "Evènman ou sere yo ap parèt isit la.",
+      "past": "Evènman ou ki pase yo",
+      "pastEmpty": "Evènman kote ou te chwazi « M prale », oswa ou te gen tikè pou yo, ap parèt isit la lè yo fini.",
+      "upcoming": "M prale",
+      "upcomingEmpty": "Evènman kote ou chwazi « M prale », oswa ou pran tikè pou yo, ap parèt isit la.",
+      "ticket": "Tikè",
+      "submitted": "Evènman ou soumèt yo",
+      "submittedEmpty": "Evènman ou soumèt yo ap parèt isit la pandan n ap revize yo. W ap ka louvri yo depi yo sou sit la."
+    },
+    "clubs": {
+      "following": "Klib ou swiv yo",
+      "empty": "Klib ou swiv yo ap parèt isit la.",
+      "member": "Klib kote ou manm",
+      "memberEmpty": "Klib kote ou nan ekip la ap parèt isit la. Peze sou youn pou louvri panèl klib la.",
+      "submitted": "Klib ou soumèt yo",
+      "submittedEmpty": "Klib ou soumèt yo ap parèt isit la pandan n ap revize yo."
+    },
+    "submissions": {
+      "status": {
+        "pending": "N ap revize l",
+        "approved": "Apwouve",
+        "rejected": "Pa apwouve"
+      },
+      "statusOn": "{{status}} · Soumèt: {{date}}"
+    },
+    "showAll": "Montre tout ({{count}})",
+    "showFewer": "Montre mwens",
+    "positions": {
+      "saved": "Pòs ou sere yo",
+      "deadline": "Dat limit: {{date}}",
+      "submitted": "Pòs ou soumèt yo",
+      "submittedEmpty": "Pòs ou soumèt yo ap parèt isit la pandan n ap revize yo."
+    }
+  }
+}

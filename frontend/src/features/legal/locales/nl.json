@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Geldig vanaf {{date}}",
+      "summary": "De korte versie",
+      "contents": "Op deze pagina",
+      "translationNotice": "Deze vertaling is er voor je gemak. Wijkt ze af van de Engelse versie, dan geldt de Engelse versie."
+    },
+    "clubPayoutTerms": {
+      "title": "Uitbetalingsvoorwaarden voor clubs",
+      "intro": "In deze voorwaarden lees je hoe Wat2Do studentenclubs betaalt voor de mensen die ze bij hun events inchecken met de gratis QR-tickets van Wat2Do. Ze zijn een overeenkomst tussen je club en Wat2Do. Lees ze dus helemaal voordat je club erop rekent. Is er iets onduidelijk? Mail ons op <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do betaalt je club {{rate}} voor elke bezoeker die meetelt en die je aan de deur incheckt met de QR-tickets van Wat2Do.",
+        "who": "Je club heeft een geclaimde Wat2Do-pagina nodig bij een van deze universiteiten: {{schools}}. Het event moet op Wat2Do staan en Wat2Do-tickets moeten ervoor aanstaan.",
+        "attendees": "Elke bezoeker telt één keer per eventdatum, met een eigen Wat2Do-account en in het echt aanwezig bij het event.",
+        "limits": "We betalen maximaal {{maxPerEventDate}} voor één eventdatum en maximaal {{monthlyCap}} aan één club voor een kalendermaand.",
+        "payment": "We versturen de uitbetalingen van elke maand via Interac e-Transfer, uiterlijk op dag {{payoutDay}} van de volgende maand.",
+        "fraud": "We betalen niet voor check-ins waar geen echte bezoeker bij hoort. We mogen een uitbetaling vasthouden terwijl we dat controleren, en uitbetalingen terugvorderen voor check-ins die achteraf niet blijken mee te tellen.",
+        "leave": "Je club kan op elk moment stoppen en krijgt dan nog steeds betaald voor de geldige check-ins van daarvoor.",
+        "full": "In deze samenvatting staan niet alle details. Wat geldt, zijn de volledige voorwaarden hieronder."
+      },
+      "sections": {
+        "about": {
+          "title": "Voor wie deze voorwaarden gelden",
+          "p1": "Wat2Do (‘we’ of ‘ons’) beheert wat2do.io, waar studenten zien wat er op hun universiteit te doen is. In deze voorwaarden betekent ‘je club’ (of ‘je’) een studentenclub, genootschap, team of groep waarvan de Wat2Do-pagina is geclaimd, vertegenwoordigd door de mensen die die pagina op Wat2Do beheren (de ‘clubbeheerders’).",
+          "p2": "Een clubbeheerder die Wat2Do-tickets aanzet voor een event, of die ons uitbetalingsgegevens stuurt, accepteert deze voorwaarden namens de club en bevestigt minstens 18 jaar te zijn en die beslissing voor de club te mogen nemen. Geldt dat niet voor jou? Doe dan niet mee totdat iemand voor wie dat wel geldt akkoord gaat.",
+          "p3": "Deze voorwaarden gaan alleen over uitbetalingen aan clubs. In ons <dataPolicy>databeleid</dataPolicy> lees je hoe we met persoonsgegevens omgaan."
+        },
+        "eligibility": {
+          "title": "Welke clubs mee kunnen doen",
+          "p1": "Je club kan meedoen zolang dit allemaal klopt:",
+          "conditions": {
+            "school": "Het is een club, genootschap, team of groep onder leiding van studenten, bij een van deze universiteiten: {{schools}}.",
+            "claimed": "Een clubbeheerder heeft de pagina van de club op Wat2Do geclaimd.",
+            "rules": "De club organiseert eigen events en houdt zich aan de regels voor clubs van de universiteit en de studentenunie, ook aan hun regels over clubgeld.",
+            "transfer": "De club kan een Interac e-Transfer in Canadese dollars ontvangen."
+          },
+          "p2": "Afdelingen, kantoren en diensten van de universiteit, bedrijven, en mensen of ondernemingen die events organiseren om winst te maken, kunnen niet meedoen. We kunnen later universiteiten toevoegen door deze voorwaarden bij te werken."
+        },
+        "events": {
+          "title": "Welke events tellen",
+          "p1": "Een event levert uitbetalingen op als dit allemaal klopt:",
+          "conditions": {
+            "listed": "Je club organiseert het, en het staat op de Wat2Do-pagina van je club met de echte titel, datum, tijd en plaats.",
+            "tickets": "Wat2Do-tickets staan ervoor aan voordat het begint, en je checkt mensen in met de check-inscanner van Wat2Do.",
+            "inPerson": "Het vindt fysiek plaats, op de plek en tijd die erbij staan, en studenten van je universiteit kunnen komen.",
+            "rules": "Het is legaal en voldoet aan de regels van je universiteit en studentenunie."
+          },
+          "p2": "Deze events leveren geen uitbetalingen op, ook niet als je er tickets scant:",
+          "excluded": {
+            "meetings": "Alle soorten vergaderingen en bijeenkomsten, waaronder algemene vergaderingen, bestuursvergaderingen en jaarvergaderingen, verkiezingen en infosessies.",
+            "practices": "Oefensessies, trainingen, lessen, cursussen, bijles, studiesessies en spreekuren.",
+            "recruiting": "Wervingsevents, sollicitatiegesprekken en audities.",
+            "sales": "Kraampjes voor verkoop of om geld in te zamelen.",
+            "religious": "Religieuze diensten.",
+            "private": "Events alleen voor je bestuur of voor een lijst genodigden.",
+            "notHeld": "Events die niet zijn doorgegaan zoals ze op Wat2Do stonden."
+          }
+        },
+        "scans": {
+          "title": "Welke check-ins tellen",
+          "p1": "Een check-in is alleen een geldige scan, en levert alleen een uitbetaling op, als dit allemaal klopt:",
+          "conditions": {
+            "ticket": "Het ticket is een geldig Wat2Do-ticket voor die eventdatum, in het eigen Wat2Do-account van de bezoeker.",
+            "present": "De bezoeker is in het echt bij het event op het moment dat je scant.",
+            "scanner": "Een clubbeheerder checkt het ticket in met de check-in van Wat2Do, door de code te scannen of in te typen, terwijl de check-in voor die datum open is: van {{opensHours}} voor het begin tot {{closesHours}} na het einde.",
+            "first": "Het is de eerste check-in van dat account voor die eventdatum. Scan je dezelfde persoon vaker, dan telt die maar één keer mee.",
+            "notManager": "De bezoeker is geen beheerder van je club op Wat2Do."
+          },
+          "p2": "Deze tellen nooit:",
+          "excluded": {
+            "absent": "Tickets die worden gescand zonder dat de bezoeker er is, zoals screenshots of codes die vooraf zijn gestuurd.",
+            "fakeAccounts": "Accounts die je club of clubleden hebben gemaakt of gekocht, of die ze beheren, om extra check-ins te krijgen, en accounts die niet van een echte persoon zijn.",
+            "paid": "Check-ins van mensen die betaald of beloond worden om zich te laten inchecken, en niet voor het event zelf komen.",
+            "undone": "Check-ins die ongedaan zijn gemaakt, en tickets die zijn terugbetaald of geannuleerd.",
+            "tests": "Check-ins om de scanner te testen.",
+            "otherTools": "Check-ins buiten de eigen scanner van Wat2Do om, of op wat voor geautomatiseerde manier dan ook."
+          },
+          "p3": "In je clubpaneel zie je de check-ins voor elke eventdatum. We betalen de geldige scans in onze administratie zodra de controles klaar zijn die onder ‘Controles en fraude’ staan beschreven."
+        },
+        "amount": {
+          "title": "Hoeveel we betalen",
+          "p1": "We betalen {{rate}} voor elke geldige scan.",
+          "p2": "We betalen maximaal {{maxPerEventDate}} voor één eventdatum, en maximaal {{monthlyCap}} aan je club voor alle eventdatums in één kalendermaand samen. Geldige scans boven een van die limieten leveren geen uitbetaling op.",
+          "p3": "Voor een eventdatum gelden het tarief en de limieten die op die datum in deze voorwaarden staan.",
+          "p4": "Uitbetalingen zijn een promotionele betaling van Wat2Do aan je club. Ze zijn geen loon of vergoeding voor diensten, en ze maken Wat2Do geen organisator, gastheer of sponsor van je event. Ze staan los van het geld voor betaalde tickets, dat rechtstreeks naar het eigen Stripe-account van je club gaat."
+        },
+        "payment": {
+          "title": "Hoe en wanneer we betalen",
+          "p1": "Na afloop van elke kalendermaand tellen we de geldige scans van je club voor eventdatums in die maand en mailen we je clubbeheerders een overzicht.",
+          "p2": "Uiterlijk op dag {{payoutDay}} van de volgende maand sturen we de uitbetaling via Interac e-Transfer, in Canadese dollars, naar het e-mailadres voor uitbetalingen van je club. Rekent onze bank kosten voor het versturen, dan betalen wij die. Is die dag geen werkdag in Ontario, dan versturen we de uitbetaling uiterlijk op de eerstvolgende werkdag.",
+          "p3": "Je club geeft ons één e-mailadres voor uitbetalingen. Dat moet Interac e-Transfers kunnen ontvangen en van je club zijn, of van wie het geld van je club beheert volgens de regels van je studentenunie, zoals het clubkantoor van de studentenunie of de penningmeester van je club. Hebben we er geen, dan vragen we je clubbeheerders erom. Een uitbetaling die eenmaal is gestort, kan niet worden teruggedraaid. Laat het ons dus meteen weten als je e-mailadres voor uitbetalingen verandert.",
+          "expired": "Verloopt een e-Transfer voordat iemand het geld op een rekening heeft gestort, dan sturen we die opnieuw zodra je club het e-mailadres voor uitbetalingen bevestigt.",
+          "p4": "Heeft je club ons binnen {{deadlineDays}} na een eventdatum geen manier gegeven om te betalen, dan vervalt de uitbetaling voor die datum en zijn we die niet meer verschuldigd.",
+          "p5": "Je club moet met uitbetalingen omgaan volgens de regels van de universiteit en de studentenunie, bijvoorbeeld door ze op de eigen rekening van de club te storten. Moet je studentenunie geld van buiten of sponsoring goedkeuren? Regel die goedkeuring dan voordat je club uitbetalingen accepteert."
+        },
+        "taxes": {
+          "title": "Belastingen",
+          "p1": "Je club is verantwoordelijk voor alle belastingen over de uitbetalingen, en elke uitbetaling is inclusief de GST of HST die er eventueel voor geldt. We houden geen belasting in, tenzij de wet dat van ons eist.",
+          "p2": "Als de wet eist dat we uitbetalingen doorgeven aan een belastingdienst, bijvoorbeeld op een T4A-formulier, mogen we je club vragen om de gegevens die we daarvoor nodig hebben, en de uitbetalingen vasthouden totdat we die hebben. Om een Social Insurance Number (het Canadese socialeverzekeringsnummer) vragen we alleen als de wet dat eist."
+        },
+        "reviews": {
+          "title": "Controles en fraude",
+          "p1": "We controleren check-ins voordat we betalen, en we mogen ze later nog een keer controleren.",
+          "p2": "We mogen je club om redelijk bewijs vragen dat een event is doorgegaan zoals het vermeld stond en dat de check-ins echt zijn, zoals foto’s, posts over het event of een telling van de aanwezigen. Stuurt je club dat niet binnen {{proofDays}} na ons verzoek, dan mogen we die check-ins als ongeldig behandelen.",
+          "p3": "We mogen de uitbetaling voor check-ins die we controleren tot maximaal {{holdDays}} na de uitbetalingsdatum vasthouden. Daarna betalen we de check-ins die geldig blijken. We betalen niet voor check-ins waarvan we redelijkerwijs denken dat het geen geldige scans zijn.",
+          "clawback": "Ontdekken we binnen {{clawbackDays}} na de betaling dat we ook hebben betaald voor check-ins die geen geldige scans waren, dan is je club ons dat bedrag verschuldigd. We halen het eerst van de volgende uitbetalingen van je club af en vragen je club om terug te betalen wat er dan nog openstaat. Uitbetalingen voor de andere, geldige check-ins van je club gaan gewoon door.",
+          "p4": "Als een club deze voorwaarden met opzet of meer dan één keer schendt, bijvoorbeeld door nepaccounts of tickets zonder bezoeker te scannen, mogen we de club uit het programma halen, de uitbetalingen schrappen die nog openstaan voor de events waar het om gaat, en het gebruik van Wat2Do door de club beperken.",
+          "p5": "We nemen deze beslissingen redelijk en te goeder trouw, en we vertellen je club de reden."
+        },
+        "disputes": {
+          "title": "Vragen en geschillen",
+          "p1": "Denk je dat een uitbetaling niet klopt? Mail dan naar <email>{{email}}</email> binnen {{disputeDays}} nadat we die hebben verstuurd, of nadat de uitbetalingsdatum is verstreken als het geld nooit is aangekomen. Noem het event en vertel wat er volgens jou niet klopt.",
+          "p2": "We zoeken het uit, als het kan met iemand die de eerste beslissing niet heeft genomen, en laten je binnen {{replyDays}} weten wat we hebben besloten. Als je club nog geld van ons krijgt, betalen we dat bij de volgende uitbetaling of eerder.",
+          "talkFirst": "Voordat een van beide partijen over deze voorwaarden naar de rechter stapt, proberen we allebei 30 dagen lang te goeder trouw om er per mail uit te komen."
+        },
+        "responsibilities": {
+          "title": "Waar je club voor zorgt",
+          "p1": "Je club is verantwoordelijk voor de eigen events, waaronder planning, veiligheid, toegankelijkheid, eten, alcohol, capaciteit, verzekering en terugbetalingen, en moet zich houden aan de wet en de regels van je universiteit.",
+          "p2": "Zorg dat de informatie over je events klopt en vertel bezoekers dat je hun Wat2Do-ticket bij de deur scant.",
+          "p3": "Gebruik de gegevens van bezoekers die je in Wat2Do ziet alleen om je event te organiseren. Kopieer, verkoop of deel ze niet.",
+          "p4": "Houd je Wat2Do-login veilig en laat het ons weten via <email>{{email}}</email> als je denkt dat iemand misbruik heeft gemaakt van je clubpagina.",
+          "describe": "Wees duidelijk over uitbetalingen: ze gaan naar je club, niet naar de mensen die je incheckt. Wek niet de indruk dat je universiteit of studentenunie achter Wat2Do of deze uitbetalingen zit of ze aanbeveelt."
+        },
+        "names": {
+          "title": "Namen en logo’s",
+          "p1": "We mogen openbaar vertellen dat je club meedoet, met de naam en het logo van de clubpagina op Wat2Do. Jij mag vertellen dat je event Wat2Do-tickets gebruikt, maar gebruik de naam of het logo van Wat2Do niet op een manier die de indruk wekt dat wij je event organiseren of sponsoren."
+        },
+        "privacy": {
+          "title": "Persoonsgegevens",
+          "p1": "Voor de uitbetalingen gebruiken we de check-ingegevens van je club, de accounts met de tickets die je scant, de namen en e-mailadressen van je clubbeheerders en het e-mailadres voor uitbetalingen van je club. We gebruiken ze om scans te tellen en te controleren, uitbetalingen te versturen, fraude te voorkomen en de administratie bij te houden die de wet verplicht.",
+          "p2": "In ons <dataPolicy>databeleid</dataPolicy> lees je hoe we omgaan met persoonsgegevens, ook die van bezoekers, en welke keuzes mensen daarbij hebben."
+        },
+        "changes": {
+          "title": "Wijzigingen en stoppen",
+          "p1": "We kunnen deze voorwaarden wijzigen, ook het tarief en de limieten, of helemaal stoppen met uitbetalingen. Elke wijziging zetten we op deze pagina, met een nieuwe ingangsdatum.",
+          "p2": "Een wijziging waardoor clubs minder krijgen, of het einde van de uitbetalingen, geldt alleen voor eventdatums die minstens {{noticeDays}} na de publicatie ervan liggen. We mailen clubbeheerders zodra we zo’n wijziging publiceren. Andere wijzigingen gelten voor eventdatums na de publicatie ervan.",
+          "p3": "Geen enkele wijziging verlaagt de uitbetalingen voor eventdatums die vóór de ingang van die wijziging liggen.",
+          "p4": "Je club kan op elk moment stoppen door te mailen naar <email>{{email}}</email> of door Wat2Do-tickets voor de eigen events uit te zetten. Scans van daarvoor die in aanmerking komen, betalen we nog gewoon uit.",
+          "survival": "Als je club stopt of als de uitbetalingen eindigen, blijven deze delen van de voorwaarden gelden: die over al verdiende uitbetalingen, belastingen, controles en het terughalen van uitbetalingen, en het juridische deel.",
+          "archive": "We bewaren eerdere versies van deze voorwaarden. Als je ons mailt, sturen we je een kopie."
+        },
+        "legal": {
+          "title": "Het juridische deel",
+          "p1": "Je club en Wat2Do zijn onafhankelijk van elkaar. Niets in deze voorwaarden maakt de een tot partner, werkgever, werknemer of vertegenwoordiger van de ander.",
+          "p2": "We bieden de check-inscanner van Wat2Do en de rest van de site aan zoals ze zijn. We doen ons best om de check-in draaiende te houden, maar kunnen niet beloven dat die nooit uitvalt. Gebeurt dat tijdens je event, dan kunnen we check-ins meetellen die je club op een andere manier kan aantonen, maar dat hoeven we niet te doen.",
+          "p3": "Voor zover de wet dat toestaat, is de totale aansprakelijkheid van elke partij tegenover de andere onder deze voorwaarden beperkt tot het hoogste van deze twee bedragen: {{liabilityFloor}}, of de uitbetalingen die we je club in de 12 maanden vóór de claim hebben betaald of verschuldigd waren. Geen van beide partijen is aansprakelijk voor indirecte schade, zoals misgelopen inkomsten of de kosten van een event. Deze beperkingen gelten niet voor uitbetalingen die we verschuldigd zijn, en ook niet bij fraude of opzettelijk wangedrag.",
+          "p4": "Op deze voorwaarden zijn het recht van Ontario en de federale wetten van Canada die in Ontario gelden van toepassing. De rechtbanken van Ontario beslissen over elk geschil erover.",
+          "delays": "Geen van beide partijen is aansprakelijk voor vertraging door gebeurtenissen waar die redelijkerwijs geen invloed op heeft, zoals storingen bij onze leveranciers of banken. Al verdiende uitbetalingen vervallen door zulke gebeurtenissen niet.",
+          "p5": "Als een rechter vindt dat een deel van deze voorwaarden niet afdwingbaar is, blijft de rest gelden. Als we een voorwaarde niet meteen afdwingen, kunnen we dat later nog steeds doen. Je club kan de rechten uit deze voorwaarden niet aan iemand anders overdragen.",
+          "notices": "Berichten over deze voorwaarden sturen we naar de e-mailadressen van de Wat2Do-accounts van je clubbeheerders. Die van jou stuur je naar <email>{{email}}</email>.",
+          "p6": "Deze voorwaarden zijn de volledige overeenkomst tussen je club en Wat2Do over uitbetalingen. We hebben ze in het Engels geschreven. Als een vertaling afwijkt, geldt de Engelse versie."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Stuur vragen over deze voorwaarden of een uitbetaling naar <email>{{email}}</email> en zet de naam van je club erbij.",
+          "formats": "Heb je deze voorwaarden in een andere vorm nodig, zoals in grote letters? Mail ons, dan zorgen we daarvoor."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Databeleid",
+      "intro": "In dit beleid lees je welke persoonsgegevens Wat2Do verzamelt, waarom, met wie we ze delen, hoelang we ze bewaren en welke keuzes je hebt. Het geldt voor wat2do.io en elke universiteitssite daarop (zoals uwaterloo.wat2do.io), de mails die we sturen en de Instagram-accounts die we voor elke universiteit beheren. Heb je een vraag? Mail ons op <email>{{email}}</email>.",
+      "summary": {
+        "collect": "We verzamelen wat je ons geeft (je e-mailadres, universiteit, faculteit en interesses), wat je op Wat2Do doet (events die je opslaat of op ‘Ik ga’ zet, tickets, clubs die je volgt) en enkele technische gegevens, zoals een onherkenbaar gemaakte vorm van je IP-adres.",
+        "noSale": "We verkopen je persoonsgegevens niet en we tonen geen advertenties.",
+        "share": "Als je een event op ‘Ik ga’ zet, kunnen mensen die het bekijken je profielfoto (als je die hebt toegevoegd) zien tussen de mensen die gaan, maar nooit je naam. Clubs zien je naam en e-mailadres als je een ticket voor hun event hebt. Bedrijven zoals Amazon Web Services, Cloudflare en Google verzorgen delen van Wat2Do voor ons, sommige daarvan buiten Canada.",
+        "analytics": "Als je optionele cookies accepteert, tellen we bezoeken met Google Analytics. We halen codes en e-mailadressen uit de pagina-adressen die Google Analytics ontvangt.",
+        "public": "We gebruiken ook openbare informatie: clubevents uit openbare Instagram-posts en de e-mailadressen voor contact die clubs online zetten.",
+        "choices": "Je kunt onze mails op elk moment uitzetten, je profiel aanpassen bij Instellingen en ons vragen om je gegevens te laten zien, te verbeteren of te verwijderen.",
+        "contact": "Stuur vragen en verzoeken naar <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Wie we zijn",
+          "p1": "Wat2Do is een website die studenten laat zien wat er op hun universiteit te doen is. Studenten van de University of Waterloo zijn ermee begonnen, en we runnen de site vanuit Canada. Met ‘Wat2Do’, ‘we’ en ‘ons’ bedoelen we in dit beleid de mensen die Wat2Do runnen.",
+          "p2": "De oprichter van Wat2Do is onze privacyfunctionaris: die gaat over de bescherming van persoonsgegevens en is verantwoordelijk voor hoe Wat2Do ermee omgaat. Je bereikt de privacyfunctionaris via <email>{{email}}</email>.",
+          "governance": "Onze privacyfunctionaris keurt goed hoe we persoonsgegevens verzamelen en gebruiken, beantwoordt verzoeken en klachten, houdt een register van privacyincidenten bij en controleert dit beleid minstens één keer per jaar."
+        },
+        "collect": {
+          "title": "Wat we verzamelen",
+          "p1": "Wat we verzamelen, hangt af van hoe je Wat2Do gebruikt. Events, clubs en vacatures kun je zonder account bekijken, en voor een account is alleen je e-mailadres nodig. Alles wat je verder toevoegt, bepaal je zelf. Deze gegevens verzamelen we van jou:",
+          "fromYou": {
+            "account": {
+              "term": "Je account.",
+              "text": "Je e-mailadres, waarmee je inlogt via een eenmalige code of link, of via Google. Log je in met Google, dan bewaren we alleen je geverifieerde e-mailadres, niet je naam of foto van Google. We vragen nooit om een wachtwoord."
+            },
+            "profile": {
+              "term": "Je profiel.",
+              "text": "Je universiteit, die we afleiden uit de universiteitssite waarop je je account maakt, en alles wat je zelf toevoegt: een foto, je faculteit, je interesses, of je eerstejaars bent en je taal."
+            },
+            "activity": {
+              "term": "Wat je op Wat2Do doet.",
+              "text": "Events die je opslaat of op ‘Ik ga’ zet, vacatures die je opslaat, de eventfilters die je opslaat, clubs die je volgt, tickets die je krijgt, wanneer een club je incheckt en terugbetalingsverzoeken die je verstuurt."
+            },
+            "submissions": {
+              "term": "Wat je ons stuurt.",
+              "text": "Events, vacatures en clubs die je instuurt, met je e-mailadres zodat we je onze beslissing kunnen laten weten, posters die je ons laat uitlezen en events die je meldt."
+            },
+            "clubs": {
+              "term": "Als je een club runt.",
+              "text": "De club die je beheert en je rol daarin, de e-mailadressen van mensen die je uitnodigt, het bewijs dat je uploadt als je een club claimt, en het e-mailadres voor uitbetalingen van je club als die meedoet aan de clubuitbetalingen."
+            },
+            "promoters": {
+              "term": "Als je Wat2Do promoot.",
+              "text": "Je e-mailadres voor uitbetalingen, wanneer je de promotervoorwaarden hebt geaccepteerd en de posters die je maakt."
+            },
+            "messages": {
+              "term": "Berichten.",
+              "text": "Wat je schrijft in onze formulieren om contact op te nemen of een bedrijf voor te dragen, die in onze mailbox aankomen, en berichten die je naar onze Instagram-accounts stuurt. Als je ons schrijft via de berichtknop op onze pagina’s, bewaren we je bericht, de pagina waarvan je het hebt verstuurd en je account of het e-mailadres dat je ons geeft."
+            }
+          },
+          "p2": "Sommige gegevens verzamelen we automatisch:",
+          "automatic": {
+            "usage": {
+              "term": "Hoe je de site gebruikt.",
+              "text": "Klikken en het bekijken en delen van events, gekoppeld aan je account als je bent ingelogd en anders aan een willekeurige ID die voor één browsertabblad geldt. We bewaren ook de woorden waarop je zoekt en de filters die je gebruikt, zonder die aan jou te koppelen. Heb je optionele cookies niet geaccepteerd, dan geldt de willekeurige ID alleen tot je de pagina opnieuw laadt of verlaat."
+            },
+            "network": {
+              "term": "Apparaat en netwerk.",
+              "text": "Een onherkenbaar gemaakte (gehashte) vorm van je IP-adres, die we gebruiken om misbruik te beperken en nepklikken en valse posterscans te herkennen. Je IP-adres zelf slaan we niet op in onze database, maar de bedrijven die de site leveren zien het wel, en onze serverlogs leggen het vast als een verzoek over onze limieten gaat. Bij posterscans bewaren we ook je type browser en systeem, zoals Chrome op iOS."
+            },
+            "location": {
+              "term": "Locatie, alleen als je dat toestaat.",
+              "text": "Als je een Wat2Do-poster scant die nog geen locatie heeft, kan je browser vragen of je je locatie wilt delen. Sta je dat toe, dan slaan we die op als de locatie van de poster, niet bij je scan of je account."
+            }
+          },
+          "p3": "We verzamelen ook gegevens uit openbare bronnen:",
+          "public": {
+            "posts": {
+              "term": "Posts van clubs.",
+              "text": "We lezen de openbare Instagram-posts van studentenclubs om hun events en vacatures op de site te zetten. Van elke post bewaren we de tekst, de afbeeldingen en de video, het account dat de post plaatste en de gebruikersnamen die erin zijn getagd. Ook kopiëren we de profielfoto’s van clubs om die als hun logo te gebruiken."
+            },
+            "contacts": {
+              "term": "Contactgegevens van clubs.",
+              "text": "We verzamelen de e-mailadressen die clubs op hun eigen pagina’s en in overzichten van universiteiten publiceren, zodat we ze kunnen uitnodigen om hun Wat2Do-pagina te claimen."
+            },
+            "instagram": {
+              "term": "Instagram-accounts.",
+              "text": "Onze universiteitsaccounts krijgen meldingen en berichten, en we lezen de lijsten van accounts die clubs volgen om andere clubs te vinden. We bewaren de gebruikersnamen en namen van openbare accounts die we misschien gaan volgen."
+            },
+            "feedback": {
+              "term": "Openbare posts over apps voor studenten.",
+              "text": "We lezen openbare posts op X en Reddit over apps zoals die van ons, om te leren wat studenten willen. We bewaren elke post, met de gebruikersnaam van de schrijver en de link."
+            }
+          }
+        },
+        "use": {
+          "title": "Hoe we je gegevens gebruiken",
+          "p1": "We gebruiken persoonsgegevens alleen voor deze doelen:",
+          "purposes": {
+            "account": "Om je account te laten werken, je in te loggen en je ingelogd te houden.",
+            "show": "Om je te laten zien wat er op je universiteit te doen is, en de events die je hebt opgeslagen, waarbij je ‘Ik ga’ hebt gekozen of waarvoor je tickets hebt.",
+            "emails": "Om de mails te sturen die je zelf in de hand hebt: de ochtendmail met events, herinneringen voor events waarbij je ‘Ik ga’ hebt gekozen en een bericht als een van die events verandert. We sturen ook mails die je nodig hebt, zoals inlogcodes, tickets en onze beslissingen over je inzendingen.",
+            "tickets": "Om tickets uit te geven en clubs je te laten inchecken.",
+            "payouts": "Om promoters en clubs in onze uitbetalingsprogramma’s te betalen, en om de administratie bij te houden die de wet verplicht stelt.",
+            "safety": "Om Wat2Do veilig te houden: om misbruik te beperken, nepaccounts, nepklikken en valse scans op te sporen en problemen te onderzoeken.",
+            "improve": "Om met Google Analytics en onze eigen klikgegevens bezoeken te tellen en te zien welke pagina’s en functies mensen gebruiken, zodat we die kunnen repareren en verbeteren.",
+            "clubs": "Om clubevents op de site te zetten, clubs uit te nodigen om hun pagina te claimen en berichten aan onze Instagram-accounts te beantwoorden.",
+            "law": "Om ons aan de wet te houden en rechtmatige verzoeken te beantwoorden."
+          },
+          "p2": "Voor een deel van dit werk gebruiken we AI. Claude, een model van Anthropic, leest openbare posts van clubs en de berichten die onze Instagram-accounts krijgen, om events op de site te zetten en te helpen bepalen hoe we antwoorden. De modellen van OpenAI lezen de posters die je ons laat lezen. Niets hiervan neemt beslissingen over jou met juridische gevolgen of gevolgen die net zo ingrijpend zijn.",
+          "messageButton": "Als je ons schrijft met de berichtknop op onze pagina’s, krijg je antwoord van een AI: Claude, gemaakt door Anthropic. We bewaren je bericht en het antwoord van de AI, en iemand van ons team kan allebei lezen. Zet alsjeblieft geen privégegevens in deze berichten.",
+          "training": "We gebruiken je persoonsgegevens niet om AI-modellen te trainen.",
+          "p3": "We verkopen of verhuren geen persoonsgegevens, en we gebruiken ze niet voor reclame."
+        },
+        "emails": {
+          "title": "Mails",
+          "p1": "We sturen twee soorten mails. Mails die je nodig hebt, zoals inlogcodes, tickets, beslissingen over je inzendingen en antwoorden aan jou, krijg je altijd. Mails met meldingen over events (de ochtendmail, herinneringen en berichten over wijzigingen) staan aan als je een account maakt. Je kunt ze stuk voor stuk uitzetten in Instellingen of met de afmeldlink in de mail. We stoppen binnen 10 werkdagen, en meestal meteen.",
+          "inbox": "We bewaren ook een korte kopie van deze mails, en van mails over je tickets, inzendingen en clubuitnodigingen, bij je meldingen op Wat2Do (achter het belletje). Elke kopie verwijderen we na {{inboxDays}}.",
+          "p2": "We mailen ook clubs over hun eigen Wat2Do-pagina, op de adressen die ze zelf publiceren. Een club kan ons op elk moment vragen daarmee te stoppen."
+        },
+        "sharing": {
+          "title": "Wie je gegevens ziet en met wie we ze delen",
+          "p1": "Een deel van wat je op Wat2Do doet, is zichtbaar voor anderen:",
+          "visible": {
+            "going": "Als je bij een event ‘Ik ga’ kiest, kunnen mensen die het event bekijken je profielfoto zien tussen de mensen die gaan, behalve als je er een ticket voor hebt. Heb je geen foto toegevoegd, dan staat er een neutraal silhouet. Je naam of e-mailadres zien ze nooit. Iedereen kan zien hoeveel mensen er gaan.",
+            "tickets": "Als je een ticket hebt, ziet de club die het event organiseert je naam (of het begin van je e-mailadres), je e-mailadres, je ticketcode, wanneer je bent ingecheckt en een eventueel terugbetalingsverzoek.",
+            "teams": "Mensen die dezelfde club beheren, zien elkaars namen, e-mailadressen en foto’s.",
+            "submissions": "Events, vacatures en clubs die we op basis van je inzendingen publiceren, zijn openbaar, maar je e-mailadres niet."
+          },
+          "p2": "We delen persoonsgegevens met bedrijven die delen van Wat2Do voor ons verzorgen, en alleen wat elk bedrijf voor dat werk nodig heeft:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "host de website en verstuurt onze mails, vanuit Canada."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "levert de site en slaat afbeeldingen en video’s op, in Noord-Amerika."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "inloggen met Google, Google Analytics en de kaarten op eventpagina’s."
+            },
+            "ai": {
+              "term": "Anthropic en OpenAI:",
+              "text": "lezen posts, posters en berichten, zoals hierboven beschreven."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "verwerkt de betaling als een club tickets verkoopt. Stripe krijgt het e-mailadres en de betaalkaartgegevens van de koper en gebruikt die ook volgens het eigen privacybeleid. Wij zien of bewaren nooit betaalkaartnummers."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "verwerkt de meldingen die onze Instagram-accounts voor universiteiten krijgen."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "is het bedrijf achter Instagram, waar we op onze universiteitsaccounts posten."
+            },
+            "maps": {
+              "term": "OpenStreetMap-diensten:",
+              "text": "leveren kaartbeelden en vinden de adressen van events op de kaart."
+            },
+            "bank": {
+              "term": "Onze bank:",
+              "text": "verstuurt uitbetalingen via Interac e-Transfer."
+            }
+          },
+          "p3": "We kunnen persoonsgegevens ook delen als de wet dat eist, om iemands veiligheid, rechten of eigendommen te beschermen, of bij een fusie of verkoop van Wat2Do. In dat laatste geval blijft dit beleid voor die gegevens gelden."
+        },
+        "cookies": {
+          "title": "Cookies en browseropslag",
+          "p1": "Wat2Do heeft geen advertenties en geen advertentiecookies. Dit bewaren we in je browser, en waarom:",
+          "essentialHeading": "Noodzakelijk",
+          "essential": {
+            "signIn": {
+              "term": "Inlogcookies:",
+              "text": "houden je maximaal {{sessionDays}} ingelogd en laten pagina’s weten dat je bent ingelogd. Bij inloggen met Google komt er een cookie bij die 10 minuten geldig is."
+            },
+            "theme": {
+              "term": "Themacookie:",
+              "text": "onthoudt een jaar lang of je light of dark mode gebruikt."
+            },
+            "choices": {
+              "term": "Keuzecookies:",
+              "text": "onthouden een jaar lang je antwoord over cookies en dat je het venster om een account te maken hebt gesloten."
+            },
+            "storage": {
+              "term": "Browseropslag:",
+              "text": "bewaart je taal, je filters en een kopie van je profiel, zodat je pagina’s terugvindt zoals je ze achterliet."
+            },
+            "poster": {
+              "term": "Cookie voor posterbezoekers:",
+              "text": "een willekeurige ID die twee jaar wordt bewaard en alleen wordt geplaatst als je een van onze posters scant. Daarmee kunnen we iedereen één keer tellen en de student betalen die de poster heeft opgehangen, zonder te weten wie je bent."
+            }
+          },
+          "optionalHeading": "Optioneel",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "plaatst eigen cookies om te meten hoeveel mensen de site bezoeken en welke pagina’s ze gebruiken. We halen codes, links en e-mailadressen uit de pagina-adressen die we naar Google Analytics sturen."
+            },
+            "clicks": {
+              "term": "Klikken op events:",
+              "text": "een willekeurige ID die geldt tot je het tabblad sluit, zodat we kunnen tellen welke events mensen openen."
+            }
+          },
+          "p2": "Je kunt cookies blokkeren of verwijderen in de instellingen van je browser, maar je hebt de inlogcookies nodig om ingelogd te blijven. Wil je Google Analytics op alle sites uitzetten, gebruik dan de browser-add-on van Google om je af te melden voor Google Analytics, of blokkeer de cookies ervan.",
+          "tracking": "Onze pagina’s laden kaarten van Google en OpenFreeMap, en Google Analytics meet bezoeken als je optionele cookies accepteert. Die bedrijven krijgen dus je IP-adres en browsergegevens, volgens hun eigen privacybeleid. We gebruiken geen advertentienetwerken, en Wat2Do past niet aan wat het verzamelt als je browser een signaal van Do Not Track of Global Privacy Control stuurt.",
+          "choice": "Optionele cookies staan uit tot je ze accepteert. Ook als je nee zegt, werkt Wat2Do precies hetzelfde, en je kunt altijd van gedachten veranderen."
+        },
+        "location": {
+          "title": "Waar we je gegevens opslaan",
+          "p1": "Onze database draait op onze eigen server in Canada. Onze website en maildiensten draaien op Amazon Web Services in Canada, en Cloudflare slaat afbeeldingen en video’s op in Noord-Amerika. Sommige bedrijven waarmee we werken, zoals Google, Anthropic, OpenAI, Stripe, GitHub en Meta, verwerken gegevens in de Verenigde Staten of ergens anders.",
+          "p2": "Voor gegevens die buiten Canada worden verwerkt, gelden de wetten van dat land. De rechtbanken, politie en veiligheidsdiensten daar kunnen er mogelijk bij. We kiezen dienstverleners die persoonsgegevens beschermen en sturen elk van hen alleen wat nodig is.",
+          "quebec": "Als je in Quebec bent, kunnen je persoonsgegevens buiten Quebec worden gedeeld, zoals hierboven beschreven. Wil je weten welke dienstverleners buiten Canada je gegevens verwerken en waarom? Mail dan naar <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Hoelang we je gegevens bewaren",
+          "p1": "We bewaren persoonsgegevens alleen zolang we ze nodig hebben voor de doelen hierboven, of zolang de wet dat vereist:",
+          "periods": {
+            "account": {
+              "term": "Je account en profiel:",
+              "text": "tot je ons vraagt je account te verwijderen. Dat doen we binnen 30 dagen."
+            },
+            "signIn": {
+              "term": "Inlogcodes en sessies:",
+              "text": "codes verlopen na {{codeMinutes}} en een sessie eindigt {{sessionDays}} nadat je die voor het laatst hebt gebruikt."
+            },
+            "activity": {
+              "term": "‘Ik ga’, opgeslagen events en vacatures, clubs die je volgt en tickets:",
+              "text": "tot je ze weghaalt of je account verwijdert."
+            },
+            "usage": {
+              "term": "Kliks, zoekopdrachten en posterscans:",
+              "text": "we bewaren ze zonder je naam, en als je je account verwijdert, koppelen we je kliks ervan los."
+            },
+            "emails": {
+              "term": "Mailgeschiedenis:",
+              "text": "zolang je account bestaat, houden we bij welke mails we je hebben gestuurd, zonder de inhoud."
+            },
+            "payouts": {
+              "term": "Uitbetalingsgegevens:",
+              "text": "zes jaar na de uitbetaling, zoals de Canadese belastingwet vereist."
+            },
+            "outreach": {
+              "term": "Contactgegevens van clubs:",
+              "text": "samen met onze notities, waarin staat of we contact met de club hebben opgenomen. Als een club daarom vraagt, nemen we geen contact meer op en verwijderen we de contactgegevens."
+            },
+            "messages": {
+              "term": "Berichten:",
+              "text": "zolang we ze nodig hebben om je te antwoorden en het gesprek vast te leggen."
+            },
+            "logs": {
+              "term": "Logbestanden:",
+              "text": "de logbestanden van onze website worden na 14 dagen verwijderd. De eigen logbestanden van onze server kunnen IP-adressen of e-mailadressen bevatten. Die bewaren we alleen zolang we ze nodig hebben om Wat2Do te laten werken en problemen op te lossen."
+            }
+          }
+        },
+        "security": {
+          "title": "Hoe we je gegevens beschermen",
+          "p1": "We beschermen persoonsgegevens met maatregelen die passen bij hoe gevoelig ze zijn: versleutelde verbindingen, inloggen zonder wachtwoord, gehashte inlogcodes, sessietokens en IP-adressen, databaseregels die de gegevens van elke persoon privé houden, en toegang alleen voor de mensen die dat nodig hebben.",
+          "p2": "Geen enkel systeem is volledig veilig. Als onze beveiliging wordt doorbroken, het om je persoonsgegevens gaat en er daardoor een reëel risico op aanzienlijke schade voor jou ontstaat, laten we dat weten aan jou en aan de Canadese privacytoezichthouder (Office of the Privacy Commissioner of Canada), zoals de wet vereist."
+        },
+        "rights": {
+          "title": "Je keuzes en rechten",
+          "p1": "Dit kun je zelf doen:",
+          "choices": {
+            "emails": "De ochtendmail, herinneringen en mails over wijzigingen uitzetten in Instellingen, of met de afmeldlink in elk van die mails. Inlogcodes en tickets krijg je nog wel, want die heb je nodig.",
+            "profile": "Je foto, universiteit, faculteit, interesses en taal wijzigen in Instellingen.",
+            "activity": "‘Ik ga’ uitzetten, opgeslagen events weghalen en clubs ontvolgen wanneer je maar wilt.",
+            "analytics": "Cookies van Google Analytics blokkeren in je browser."
+          },
+          "p2": "Je kunt ons ook vragen om:",
+          "requests": {
+            "access": "Je te vertellen welke persoonsgegevens we van je hebben, hoe we ze gebruiken en met wie we ze hebben gedeeld.",
+            "copy": "Je een kopie te geven van de gegevens die je ons hebt gegeven, in een gangbaar formaat dat een computer kan lezen.",
+            "correct": "Gegevens te verbeteren die onjuist of onvolledig zijn.",
+            "delete": "Je account en je persoonsgegevens te verwijderen.",
+            "withdraw": "Je gegevens niet meer te gebruiken voor een doel waarmee je akkoord ging, tenzij we ze van de wet moeten bewaren.",
+            "stopPublishing": "Je gegevens niet meer openbaar te tonen, of ze uit zoekmachines te laten halen, waar de wet je dat recht geeft."
+          },
+          "p3": "Mail naar <email>{{email}}</email> vanaf het e-mailadres van je account. Het is gratis en we antwoorden binnen 30 dagen. Het kan zijn dat we moeten controleren of jij het echt bent. Ook kunnen we sommige gegevens houden die we van de wet moeten bewaren, zoals uitbetalingsgegevens.",
+          "p4": "Ben je niet tevreden met ons antwoord, dan kun je een klacht indienen bij de Canadese privacytoezichthouder (Office of the Privacy Commissioner of Canada). In Quebec kun je ook terecht bij de Commission d’accès à l’information, en in Alberta of British Columbia bij de Information and Privacy Commissioner van die provincie."
+        },
+        "others": {
+          "title": "Als je Wat2Do niet gebruikt",
+          "p1": "Sommige gegevens die we hebben, gaan over mensen die Wat2Do niet gebruiken: gebruikersnamen die zijn getagd in een openbare post van een club, berichten aan onze Instagram-accounts en e-mailadressen van clubs die online staan.",
+          "p2": "Als je een van onze Instagram-accounts een bericht stuurt, lezen we je bericht en elke post die je deelt om je te kunnen antwoorden. AI helpt bepalen hoe we dat doen. We bewaren van elk gesprek een korte notitie (de accountnaam en het laatste bericht), zodat we weten welke we hebben beantwoord. Ook bewaren we wat een club letterlijk schrijft als die ons vraagt iets te verbeteren aan wat er van de club op Wat2Do staat. We zetten de tekst van berichten nooit in onze logbestanden.",
+          "p3": "Je hebt dezelfde rechten als ieder ander: je kunt vragen welke gegevens we over je hebben en ons vragen ze te verwijderen. Een club kan ons ook vragen om de club niet in onze Instagram-posts te zetten of geen contact meer op te nemen."
+        },
+        "children": {
+          "title": "Kinderen",
+          "p1": "Wat2Do is voor studenten aan universiteiten en colleges. Het is niet bedoeld voor kinderen onder de 13, en we verzamelen niet bewust gegevens van hen. In Quebec heeft iedereen onder de 14 toestemming van een ouder of voogd nodig voordat die ons persoonsgegevens geeft. Denk je dat een kind ons persoonsgegevens heeft gegeven zonder de toestemming die daarvoor nodig is? Mail ons, dan verwijderen we ze."
+        },
+        "changes": {
+          "title": "Wijzigingen in dit beleid",
+          "p1": "We zetten elke wijziging op deze pagina met een nieuwe ingangsdatum. Eerdere versies bewaren we, en die sturen we je als je erom vraagt. Voordat een belangrijke wijziging ingaat, zoals een nieuw gebruik van je gegevens, laten we je dat weten per mail of op Wat2Do en vragen we je toestemming waar de wet dat vereist. Gegevens die we al hebben, gebruiken we niet op een nieuwe manier zonder de toestemming die de wet vereist."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Stuur vragen, verzoeken en klachten over privacy naar <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

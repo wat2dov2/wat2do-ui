@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Descarcă",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Adu Wat2Do la {{school}}",
+      "description": "Lipește afișe oficiale prin campus și câștigă {{rate}} pentru fiecare vizitator nou eligibil pe care îl aduc.",
+      "stepsTitle": "Cum funcționează",
+      "stepsDescription": "Începi în câteva minute, cu un design oficial, gata de printat.",
+      "step1Title": "Alege un afiș oficial",
+      "step1Description": "Alege dintre designurile aprobate de Wat2Do.",
+      "step2Title": "Lipește-l și activează-l",
+      "step2Description": "Lipește fiecare exemplar într-un singur loc din campus, apoi scanează-l ca să confirmi locul.",
+      "step3Title": "Câștigă din vizitatori noi",
+      "step3Description": "Câștigi {{rate}} când ajunge pe site un vizitator nou, confirmat și eligibil.",
+      "coverageTitle": "Acoperirea campusului la {{school}}",
+      "coverageDescription": "Zonele aproximative arată unde afișele active îi ajută pe studenți să descopere evenimente, fără să dezvăluie cine le-a lipit."
+    },
+    "enrollment": {
+      "pausedTitle": "Programul de afișe e în pauză",
+      "pausedDescription": "Afișele și câștigurile existente rămân disponibile, dar intrarea în program și crearea de afișe sunt oprite temporar.",
+      "pausedMaintenanceDescription": "Crearea de afișe noi e în pauză, dar poți în continuare să actualizezi e-mailul pentru viramente.",
+      "readyTitle": "Vrei să-ți ajuți campusul?",
+      "readyDescription": "Confirmă-ți adresa de e-mail de la universitate ca să intri în program. La început, acolo primești banii prin Interac e-Transfer, iar adresa o poți schimba mai târziu.",
+      "schoolRequiredTitle": "Adaugă întâi universitatea ta",
+      "schoolRequiredDescription": "Ai nevoie de o universitate în profil, ca afișele tale să ducă la evenimentele din campusul potrivit.",
+      "completeProfile": "Completează profilul",
+      "enrolledTitle": "Ești în program",
+      "enrolled": "În program",
+      "enrolledDescription": "Panoul tău pentru afișe e gata.",
+      "settingsTitle": "Program de afișe",
+      "settingsDescription": "Vezi dacă ești în program și ține la zi adresa de e-mail pentru Interac e-Transfer.",
+      "joinTitle": "Intră în programul de afișe",
+      "joinDescription": "Intri pe loc. Trebuie doar să ne dai un e-mail pentru viramente și să accepți termenii pentru promoteri.",
+      "payoutEmail": "E-mail pentru viramente",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "La adresa asta îți trimitem în fiecare lună banii prin Interac e-Transfer.",
+      "acceptTermsPrefix": "Citește toți termenii înainte să accepți.",
+      "termsAccepted": "Ai acceptat termenii pentru promoteri.",
+      "termsLink": "Termeni și condiții pentru promoteri",
+      "error": "Nu am putut actualiza participarea ta la program.",
+      "trustMonthly": "Banii se trimit pe data de 1 a fiecărei luni, prin Interac e-Transfer.",
+      "trustActivation": "Scanarea de activare confirmă locul afișului și aduce 0 $.",
+      "trustTraffic": "Traficul duplicat, neconfirmat, automat sau fraudulos nu se pune.",
+      "trustPrivacy": "Wat2Do nu păstrează adresele IP în formă brută.",
+      "join": "Intră în program",
+      "save": "Salvează setările de virament",
+      "discord": "Cere ajutor pe Discord"
+    },
+    "dashboard": {
+      "title": "Afișele mele",
+      "description": "Creează, lipește și urmărește afișele tale oficiale Wat2Do.",
+      "discordHelp": "Ai nevoie de ajutor? Intră pe Discord.",
+      "enrollmentRequired": "Intră în programul de afișe ca să creezi și să gestionezi afișe oficiale.",
+      "loadErrorTitle": "Nu am putut încărca panoul tău",
+      "loadErrorDescription": "Încearcă din nou peste câteva momente. Afișele și câștigurile tale nu s-au schimbat.",
+      "pendingEarnings": "În așteptare luna asta",
+      "creditableVisitors": "Vizitatori eligibili luna asta",
+      "unqualifiedScans": "Scanări neeligibile luna asta",
+      "lifetimePaid": "Total plătit până acum",
+      "activeSlots": "Locuri de afișe active",
+      "slotValue": "{{used}} din {{limit}}",
+      "updatedDaily": "Actualizat zilnic",
+      "mapTitle": "Harta afișelor din campus",
+      "mapDescription": "Afișele lipite de tine apar la locul exact și le poți selecta. Restul acoperirii din campus e aproximativ și privat.",
+      "pausedTitle": "Crearea de afișe e în pauză",
+      "pausedDescription": "Panoul, descărcările, câștigurile și viramentele tale rămân disponibile."
+    },
+    "create": {
+      "open": "Creează afișe",
+      "title": "Creează afișe oficiale",
+      "description": "Alege un design aprobat și creează câte un cod QR, urmărit separat, pentru fiecare exemplar printat.",
+      "chooseTemplate": "Alege un design de afiș",
+      "chooseTemplateDescription": "Locul codului QR și formatul de printare sunt fixe și depind de designul ales.",
+      "selectTemplate": "Alege designul",
+      "customTitle": "Ai propriul design de afiș?",
+      "customDescription": "Intră pe Discordul nostru și arată-ni-l. Verificăm propunerile și adăugăm designurile aprobate în colecția oficială.",
+      "discord": "Trimite-l pe Discord",
+      "copies": "Exemplare",
+      "slotsRemaining": "Locuri active rămase: {{count}}",
+      "submit": "Creează afișe",
+      "error": "Nu am putut crea afișele.",
+      "createdTitle": "Afișele tale unice sunt gata",
+      "createdDescription": "Exemplare create, fiecare urmărit separat: {{count}}. Descarcă-le înainte să le lipești.",
+      "downloadError": "Nu am putut genera fișierele cu afișe. Încearcă din nou."
+    },
+    "inventory": {
+      "title": "Lista afișelor",
+      "description": "Un afiș lipit devine inactiv dacă stă prea mult fără o scanare acceptată. Limita, în zile: {{days}}.",
+      "emptyTitle": "Creează primul tău afiș oficial Wat2Do",
+      "emptyDescription": "Descarcă-l, lipește-l în campus și scanează-l chiar tu ca să-l activezi. Scanarea de activare aduce 0 $.",
+      "lastScanned": "Ultima scanare: {{time}}",
+      "totalVisitors": "Total vizitatori confirmați",
+      "periodVisitors": "Eligibili luna asta",
+      "periodEarnings": "În așteptare luna asta",
+      "activationInstruction": "Lipește exemplarul, scanează-i codul QR și permite accesul la locație ca să confirmi locul.",
+      "downloadError": "Nu am putut genera afișul pentru descărcare.",
+      "templateUnavailable": "Afișul ăsta e dintr-o versiune veche și nu mai poate fi generat din nou."
+    },
+    "lifecycle": {
+      "not-placed": "Nelipit",
+      "quiet": "Inactiv"
+    },
+    "map": {
+      "loading": "Se încarcă acoperirea campusului...",
+      "loadErrorTitle": "Acoperirea nu e disponibilă",
+      "loadErrorDescription": "Poți participa în continuare. Încearcă harta din nou mai târziu.",
+      "coverageMarker": "Zonă aproximativă din campus, afișe: {{count}}",
+      "campusCoverage": "Acoperire aproximativă în campus",
+      "coverageSummary": "Afișe: {{count}}, scanate recent: {{recent}}",
+      "ownedMarker": "Afișul tău: {{name}}",
+      "managedMarker": "Afiș gestionat: {{name}}",
+      "visitorCount": "Vizitatori confirmați: {{count}}",
+      "yourPosters": "Afișele tale",
+      "managedPosters": "Afișe gestionate",
+      "otherCoverage": "Restul acoperirii din campus",
+      "noCoverageTitle": "Încă nu e niciun afiș lipit aici",
+      "noCoverageDescription": "Fii printre primii promoteri care acoperă campusul."
+    },
+    "payouts": {
+      "title": "Istoricul viramentelor",
+      "description": "Viramentele lunare prin Interac e-Transfer. Cele reținute sunt verificate, nu șterse.",
+      "loading": "Se încarcă istoricul viramentelor...",
+      "loadErrorTitle": "Istoricul viramentelor nu e disponibil",
+      "loadErrorDescription": "Încearcă din nou mai târziu. Datele despre viramentele tale nu s-au schimbat.",
+      "empty": "Încă nu s-a încheiat nicio perioadă de virament.",
+      "period": "Perioadă",
+      "visitors": "Vizitatori eligibili",
+      "rate": "Tarif",
+      "amount": "Sumă",
+      "status": "Stare",
+      "paidDate": "Data plății",
+      "statuses": {
+        "pending": "În așteptare",
+        "held": "Reținut pentru verificare",
+        "paid": "Plătit",
+        "voided": "Anulat"
+      }
+    },
+    "terms": {
+      "title": "Termeni și condiții pentru promoteri",
+      "description": "Citește termenii programului de afișe.",
+      "scrollToAccept": "Derulează toți termenii până la capăt ca să îi poți accepta.",
+      "accept": "Acceptă termenii",
+      "eligibility": {
+        "title": "Eligibilitate și intrare în program",
+        "body": "Trebuie să folosești propriul tău cont Wat2Do, să păstrezi o universitate în profil, să ne dai o adresă de e-mail care poate primi bani prin Interac e-Transfer și să accepți termenii pentru promoteri când intri în program. Intrarea în program nu garantează că vor fi disponibile afișe și pe viitor."
+      },
+      "posters": {
+        "title": "Afișe oficiale și locuri de lipire",
+        "body": "Folosește doar fișierele aprobate, generate de Wat2Do. Fiecare cod QR unic aparține unui singur loc fizic. Nu copia un cod QR în mai multe locuri, nu îl muta în alt loc și nu îl refolosi pentru alt afiș."
+      },
+      "scans": {
+        "title": "Activare și scanări eligibile",
+        "body": "Prima scanare confirmă locul afișului, este scanarea de activare și nu se plătește. Un vizitator trebuie să rămână pe Wat2Do cel puțin {{seconds}} s înainte ca o scanare să poată fi eligibilă. Scanările duplicate, neconfirmate, automate, manipulate și frauduloase nu sunt eligibile. Wat2Do poate verifica traficul neobișnuit înainte de a trimite un virament."
+      },
+      "payments": {
+        "title": "Plăți",
+        "body": "Fiecare scanare eligibilă îți aduce {{rate}}. Soldul eligibil pentru luna calendaristică anterioară (ora UTC) se plătește prin Interac e-Transfer în ziua de {{payoutDay}} a lunii următoare. Sumele reținute rămân în verificare. Taxele, impozitele și corectitudinea datelor de plată rămân în sarcina ta."
+      },
+      "disputes": {
+        "title": "Contestații privind viramentele și scanările",
+        "body": "Dacă crezi că o scanare sau un virament a fost calculat greșit, scrie echipei Wat2Do pe Discordul promoterilor și spune-ne afișul, perioada viramentului și detaliile relevante. Wat2Do va verifica datele programului și îți va explica rezultatul.",
+        "contact": "Scrie echipei pentru promoteri"
+      },
+      "conduct": {
+        "title": "Afișe puse cu grijă și respect",
+        "body": "Pune afișe doar unde ai permisiunea. Nu acoperi anunțurile obligatorii, nu deteriora nimic, nu prezenta Wat2Do în mod fals și nu pune materiale acolo unde regulile campusului sau cele locale interzic acest lucru."
+      },
+      "privacy": {
+        "title": "Confidențialitate și măsurare",
+        "body": "Pe harta publică, zonele cu afișe apar doar ca pătrate aproximative. Wat2Do folosește identificatori de vizitator trecuți printr-o funcție hash, nu stochează adrese IP brute și păstrează private identitatea promoterilor, datele de plată și locurile exacte ale afișelor. Măsurarea se limitează la confirmarea vizitelor unice și valide și la protejarea programului de abuzuri."
+      },
+      "changes": {
+        "title": "Modificarea și suspendarea programului",
+        "body": "Wat2Do poate opri temporar înscrierile noi sau crearea de afișe, poate retrage modele de afișe, poate actualiza acești termeni sau poate suspenda participarea în caz de abuz. Redirecționările codurilor QR existente și evidența viramentelor câștigate rămân disponibile conform regulilor programului."
+      }
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Alle carrière-events waar je bij wilt zijn.",
+    "intro": "Carrière-events op je eigen universiteit, plus de online en open events van {{schools}} andere. Voor maar {{price}} per maand.",
+    "tag": {
+      "hello": "Hallo",
+      "myNameIs": "mijn naam is"
+    },
+    "plans": {
+      "label": "Hoe je betaalt",
+      "month": "{{price}} per maand",
+      "monthNote": "Altijd opzegbaar",
+      "term": "{{price}} per semester",
+      "termNote": "Vier maanden, dus {{price}} per maand",
+      "join": "Meedoen voor {{plan}}"
+    },
+    "testMode": {
+      "label": "Testmodus",
+      "note": "Er wordt geen echt geld afgeschreven. Betaal met betaalkaart 4242 4242 4242 4242, een willekeurige datum in de toekomst en een willekeurige code."
+    },
+    "joined": {
+      "title": "Je doet mee, {{name}}.",
+      "titleNoName": "Je doet mee.",
+      "text": "Kies hieronder een vakgebied en kijk wat eraan komt.",
+      "waiting": "We bevestigen je betaling. Dit duurt een paar seconden.",
+      "late": "Je betaling duurt langer dan normaal. Kijk over een minuutje nog eens."
+    },
+    "list": {
+      "events": "carrière-event",
+      "events_one": "carrière-event",
+      "events_other": "carrière-events",
+      "positions": "carrièrevacature",
+      "positions_one": "carrièrevacature",
+      "positions_other": "carrièrevacatures",
+      "searchPlaceholder": "Zoek een bedrijf, vakgebied of club",
+      "fields": "Filteren op vakgebied",
+      "allSchools": "Alle universiteiten",
+      "online": "Online",
+      "open": "Open voor elke universiteit",
+      "emptyTitle": "Hier is nu even niets",
+      "emptyText": "Clubs plaatsen elke dag iets nieuws. Probeer een ander vakgebied of wis de filters."
+    },
+    "topics": {
+      "tech": "Tech",
+      "consulting": "Consultancy",
+      "medicine": "Geneeskunde",
+      "mcat": "MCAT-voorbereiding",
+      "lsat": "LSAT-voorbereiding",
+      "finance": "Finance",
+      "quant": "Quant",
+      "law": "Rechten",
+      "engineering": "Engineering",
+      "networking": "Netwerken",
+      "resume_interview": "Cv en sollicitatiegesprek",
+      "hackathon": "Hackathons",
+      "general_career": "Je carrière starten"
+    },
+    "card": {
+      "yourCampus": "Op jouw campus",
+      "online": "Online, dus je kunt overal vandaan meedoen",
+      "open": "Open voor studenten van elke universiteit",
+      "ask": "Vraag het de club als je van een andere universiteit komt",
+      "with": "Met {{companies}}"
+    },
+    "locked": {
+      "title": "Nog {{number}}",
+      "text": "Doe mee om de rest te zien."
+    },
+    "inside": {
+      "title": "Wat je krijgt",
+      "eventsTitle": "Events op andere universiteiten waar je echt heen kunt",
+      "eventsText": "Events die online zijn of open voor alle studenten staan bovenaan. Staat er in een post niet wie er mag komen? Dan zie je bij het event dat je het de club moet vragen.",
+      "campusTitle": "Alles op je eigen campus",
+      "campusText": "Praatjes van recruiters, casewedstrijden, coffee chats en workshops.",
+      "companiesTitle": "Wie er komt",
+      "companiesText": "Als een bedrijf organiseert, sponsort of langskomt, zie je de naam al voordat je gaat.",
+      "fieldsTitle": "Alleen jouw vakgebied",
+      "fieldsText": "Tech, consultancy, geneeskunde, engineering, rechten en meer. Kies er een en zie alleen dat.",
+      "note": "Nu online: {{online}} van {{events}}. Open voor elke universiteit: {{open}}. Je kunt altijd opzeggen en houdt toegang tot het einde van de periode waarvoor je hebt betaald."
+    },
+    "company": {
+      "title": "Wil je studenten aannemen?",
+      "text": "Krijg dezelfde events als data voor je team, voor {{price}} per maand.",
+      "action": "Data voor bedrijven bekijken"
+    },
+    "pointer": {
+      "title": "Verder kijken dan je campus?",
+      "text": "Met Wat's Next zie je ook de online en open carrière-events van {{schools}} andere universiteiten.",
+      "action": "Bekijken"
+    },
+    "data": {
+      "title": "Carrière-events op de campus, als data.",
+      "intro": "Alle aankomende carrière-events van {{schools}} universiteiten, via één simpele API. Dat kost {{plan}}.",
+      "getKey": "API-key nemen voor {{plan}}",
+      "manageKeys": "API-keys beheren",
+      "joined": "Je doet mee. Maak je eerste API-key en je kunt beginnen.",
+      "recordTitle": "Eén record",
+      "recordText": "Een echt event, precies zoals de API het verstuurt. Alleen feiten: geen bijschriften, foto’s of e-mailadressen.",
+      "tryTitle": "Probeer het",
+      "tryText": "Hiermee vraag je online tech-events op. Zet je eigen API-key op de plek van w2d_your_key.",
+      "filtersTitle": "Filters",
+      "filtersText": "Zet ze achter het adres, los of samen.",
+      "filters": {
+        "topic": "Een vakgebied, zoals tech of consulting",
+        "school": "De korte naam van een universiteit, zoals uwaterloo",
+        "online": "true voor alleen online events",
+        "open_to": "Wie er mag komen, zoals any_student",
+        "company": "Een bedrijf dat bij het event wordt genoemd",
+        "time": "Een datum en tijd, zoals 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor uit het laatste antwoord, voor de volgende pagina"
+      },
+      "limitsTitle": "Limieten",
+      "limits": "{{minute}} verzoeken per minuut, {{month}} per maand en {{page}} records per pagina."
+    },
+    "billing": {
+      "tab": "Facturatie",
+      "company": "Data voor bedrijven",
+      "active": "Actief",
+      "pastDue": "Betaling mislukt",
+      "ending": "Opgezegd",
+      "next": "Volgende betaling: {{price}} op {{date}}",
+      "ends": "Je hebt nog toegang tot {{date}}. We schrijven niets meer af.",
+      "ended": "Gestopt op {{date}}.",
+      "pastDueText": "Je laatste betaling is niet gelukt. Kies een andere betaalkaart om je abonnement te houden.",
+      "card": "{{brand}}, eindigt op {{last4}}",
+      "cardExpires": "Geldig t/m {{exp}}",
+      "changeCard": "Andere betaalkaart",
+      "cancel": "Abonnement opzeggen",
+      "cancelTitle": "{{plan}} opzeggen?",
+      "cancelText": "Je houdt toegang tot {{date}}. Daarna stopt het en schrijven we niets meer af.",
+      "cancelTextCompany": "Je API-keys werken tot {{date}}. Daarna stoppen ze en schrijven we niets meer af.",
+      "keep": "Houden",
+      "resume": "Abonnement hervatten",
+      "joinAgain": "Weer meedoen",
+      "emptyTitle": "Nog geen abonnement",
+      "emptyText": "Hier vind je straks je abonnement, je betaalkaart en je betaalbewijzen.",
+      "emptyAction": "Wat's Next bekijken",
+      "payments": "Eerdere betalingen",
+      "open": "Niet betaald",
+      "receipt": "Betaalbewijs",
+      "loadFailed": "Je facturatie kon niet worden geladen."
+    },
+    "keys": {
+      "title": "API-keys",
+      "create": "Nieuwe API-key",
+      "empty": "Nog geen API-keys. Maak er een om te beginnen.",
+      "ending": "Eindigt op {{last4}}",
+      "details": "Gemaakt op {{date}}. {{used}} van {{limit}} verzoeken deze maand.",
+      "newTitle": "Kopieer nu je nieuwe API-key",
+      "newText": "Je krijgt deze API-key maar één keer te zien. Bewaar hem net zo veilig als een wachtwoord.",
+      "delete": "API-key die eindigt op {{last4}} verwijderen",
+      "deleteTitle": "Deze API-key verwijderen?",
+      "deleteText": "Alles wat de API-key gebruikt die eindigt op {{last4}}, werkt dan meteen niet meer."
+    }
+  }
+}

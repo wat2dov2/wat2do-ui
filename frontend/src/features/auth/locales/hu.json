@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Fedezd fel, mi történik a kampuszon.",
+    "loginRequired": "Be kell jelentkezned",
+    "description": "Jelentkezz be vagy regisztrálj, hogy eseményeket menthess el, magadra szabhasd a hírfolyamodat, és megtudd, mi történik a kampuszon.",
+    "emailLabel": "E-mail-cím",
+    "emailPlaceholder": "te@{{domain}}",
+    "emailHint": {
+      "at": "Írd hozzá a @ jelet és az egyetemedet, például: @{{example}}",
+      "oneAt": "Csak egy @ jelet hagyj benne",
+      "space": "Vedd ki a szóközt",
+      "start": "Írd be a @ előtti részt is",
+      "dots": "Nézd meg a pontokat és a vesszőket",
+      "school": "Fejezd be a @ utáni részt, például: {{example}}",
+      "ending": "Írd hozzá a végét, például: {{example}}"
+    },
+    "continue": "Tovább",
+    "continueWithGoogle": "Folytatás Google-lel",
+    "googleRedirecting": "Google megnyitása…",
+    "googleCompleting": "Google-bejelentkezés befejezése…",
+    "googleCallbackDescription": "Biztonságosan befejezzük a Google-bejelentkezésedet.",
+    "googleError": "Nem sikerült a Google-bejelentkezés. Próbáld újra.",
+    "googleWindowOpen": "Fejezd be a Google ablakában…",
+    "googleWindowBlocked": "A böngésződ letiltotta a Google ablakát. Engedélyezd a felugró ablakokat ezen az oldalon, vagy folytasd e-maillel.",
+    "orContinueWithEmail": "vagy folytasd e-maillel",
+    "skipToOnboarding": "Folytatás bejelentkezés nélkül",
+    "verifyOtp": "Kód ellenőrzése",
+    "resendOtp": "Kód újraküldése",
+    "otpLabel": "Ellenőrző kód",
+    "otpDescription": "Küldtünk egy 6 jegyű bejelentkezési kódot erre a címre: {{email}}. Írd be ide lent, és már bent is vagy.",
+    "codeWait": {
+      "sentTo": "Küldtünk egy 6 jegyű bejelentkezési kódot erre a címre: {{email}}. 15 másodpercen belül meg kell érkeznie. Írd be ide lent a bejelentkezéshez.",
+      "nextIn": "Új kód: {{time}} múlva",
+      "sending": "Küldés…",
+      "sent": "Új kód elküldve"
+    },
+    "invalidOtp": "Ez a bejelentkezési kód hibás vagy lejárt.",
+    "invalidLoginLink": "Ez a bejelentkezési link hibás vagy lejárt.",
+    "genericError": "Valami nem sikerült. Próbáld újra.",
+    "backToLogin": "Vissza a bejelentkezéshez",
+    "callbackDescription": "Erősítsd meg a bejelentkezést ezzel a címmel: {{email}}.",
+    "callbackContinue": "Tovább a bejelentkezéshez",
+    "consentHeading": "Adatok, biztonság és a kampuszos hírfolyamod",
+    "consentDescription": "Így marad az eseménykeresés biztonságos és hasznos a diákoknak.",
+    "consentControlData": "A profilod adatairól te döntesz: a fiókodat bármikor módosíthatod vagy törölheted.",
+    "consentNoSell": "Nem adjuk el az adataidat harmadik félnek vagy adatkereskedőnek.",
+    "consentAnonymized": "Átnézhetjük az anonimizált használati adatokat, hogy könnyebb legyen eseményt találni.",
+    "consentAgreeTerms": "Elfogadom a platform felhasználási feltételeit és az elfogadható használat szabályait a kampuszon zajló események kereséséhez.",
+    "consentSubscribeUpdates": "Kérek időnként hírt az új funkciókról és a kampusz kiemelt eseményeiről.",
+    "signedInAs": "Bejelentkezett fiók",
+    "signedInHeading": "Bejelentkeztél.",
+    "signedInDescription": "Bezárhatod ezt az ablakot, és folytathatod ott, ahol abbahagytad.",
+    "signupPrompt": {
+      "onlyClaim": "{{school}}: mi vagyunk az egyetlen eseményoldal, amely minden nap átfésüli az Instagramot",
+      "claim": "{{school}}: minden nap átfésüljük az Instagramot az itteni eseményekért",
+      "description": "Regisztrálj ingyen, mentsd el az eseményeket, és mindegyik kezdete előtt küldünk egy emlékeztetőt.",
+      "upcomingEvents": "Közelgő események",
+      "openPositions": "Nyitott pozíciók",
+      "story": {
+        "title": "Drága dolog minden nap átfésülni az Instagramot.",
+        "effort": "Több ezer dollárunk és több ezer óránk ment rá, hogy olcsó legyen. Vettünk egy Mac minit, ami a hét minden napján éjjel-nappal megy.",
+        "reads": "Az elmúlt 24 órában {{profiles}} Instagram-profilt és {{websites}} kampuszos weboldalt olvasott el.",
+        "cost": "Régen egyetlen egyetem havi 100 $ volt. Most {{schools}} egyetemre összesen havi 10 $ áramköltség jut.",
+        "money": "A Wat2Do-n nem keresünk pénzt. A többit a WUSA SLEF-alapja (Waterloo) és a saját gyakornoki fizetésünk állja."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Mérnöki",
+      "mathematics": "Matematika",
+      "science": "Természettudomány",
+      "arts": "Bölcsészettudomány",
+      "environment": "Környezettudomány",
+      "health": "Egészségügy",
+      "appliedHealthSciences": "Alkalmazott egészségtudomány"
+    },
+    "stepProgress": "Lépés: {{step}}/{{total}}",
+    "doneTitle": "Minden kész!",
+    "doneDescription": "Kész a személyre szabott kampuszos hírfolyamod. Nézd meg, mi történik körülötted.",
+    "doneButton": "Nézzünk körül",
+    "gooseName": "Gúnár úr",
+    "doneNextLabel": "Irány a Wat2Do!",
+    "gooseStep0": "Szia!",
+    "gooseStep1": "Üdv a Wat2Do családban! Egy közös célunk van: a lehető legtöbb emléket gyűjteni abban a rövid időben, amíg egyetemre járunk",
+    "gooseStep2": "Itt mindenkit más érdekel. Te milyen eseményeket szeretsz?",
+    "gooseStep3WithSchool": "5 másik diákot pontosan ugyanez érdekel! Most nézzük az egyetemedet ({{school}}): ezek közül melyik esemény tetszik?",
+    "gooseStep3Default": "Szuper, így találjuk meg a jó dolgokat. Ezek közül melyik tetszik?",
+    "gooseStep4": "Értem, és melyik karra jársz?",
+    "year": {
+      "yesFirstYear": "Igen, most kezdtem!",
+      "noReturning": "Nem, régebb óta itt vagyok"
+    },
+    "events": {
+      "noEvents": "Most nincs esemény.",
+      "noEventsAvailable": "Most nincs esemény. Választás nélkül is továbbmehetsz.",
+      "selectAriaLabel": "Válaszd ki az eseményeket, amelyek tetszenek"
+    },
+    "emails": {
+      "turnedOn": "Bent vagy! Ezeket az e-maileket bekapcsoltuk neked. Bármikor átállíthatod őket.",
+      "current": "Ezeket az e-maileket küldjük. Bármikor átállíthatod őket.",
+      "done": "Események megnézése",
+      "morningWhen": "Minden nap ekkor: {{time}}",
+      "morningWhat": "Új események és pozíciók az egyetemeden",
+      "reminderWhen": "Kezdés előtt: {{time}}",
+      "changeWhen": "Ha változik az időpont vagy a hely",
+      "pickedEvents": "E-mail azokról az eseményekről, amelyeket kiválasztasz"
+    }
+  }
+}

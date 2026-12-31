@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Kulüp paneline dön",
+    "title": "Kulüp paneli",
+    "description": "Kulübünün etkinliklerini, pozisyonlarını ve üyelerini yönet",
+    "eventsDesc": "Kulübünün etkinlikleri ve biletleri",
+    "positionsDesc": "Kulübünün açık pozisyonları",
+    "members": "Yönetim ekibi",
+    "membersDesc": "Kulüp üyelerini yönet",
+    "counts": {
+      "upcomingEvents": "Yaklaşan etkinlikler",
+      "openPositions": "Açık pozisyonlar",
+      "activeMembers": "Aktif üyeler"
+    },
+    "preview": {
+      "open": "Kulübü önizle",
+      "badge": "Önizleme",
+      "title": "Ziyaretçiler kulübünü böyle görüyor",
+      "description": "Buradaki butonlar sadece görüntü için."
+    },
+    "memberColumns": {
+      "name": "Ad",
+      "email": "Mail",
+      "role": "Rol",
+      "joined": "Katılma tarihi",
+      "requested": "Talep tarihi"
+    },
+    "noMembersYet": "Henüz üye yok",
+    "noMembersDesc": "Kulübüne üye ekle, burada görünsünler",
+    "enterEmail": "Mail adresini gir",
+    "removeMemberConfirm": "Bu üyeyi ekipten çıkarmak istediğinden emin misin? Artık bu kulübü yönetemeyecek.\n\nMail: {{email}}",
+    "addSuccess": "Üye eklendi",
+    "removeSuccess": "Üye ekipten çıkarıldı",
+    "noActiveClubSelected": "Seçili kulüp yok",
+    "noActiveClubSelectedDesc": "Şu anda yönettiğin bir kulüp görünmüyor. Önce bir kulüp seç ya da bir kulübe katıl.",
+    "inviteOrAddManager": "Yönetici davet et ya da ekle",
+    "inviteOrAddManagerDesc": "Kulübünü birlikte yönetmek istediğin kişiyi mail adresiyle davet et. Hesap açınca ya da giriş yapınca otomatik olarak eklenir.",
+    "sending": "Gönderiliyor…",
+    "inviteAddManagerButton": "Yönetici davet et / ekle",
+    "currentlyAuthorizedManagers": "Şu anda yöneticilerini gördüğün kulüp:",
+    "searchManagersPlaceholder": "Ad ya da mail ile yönetici ara…",
+    "loadingClubMembers": "Kulüp üyeleri yükleniyor…",
+    "pendingInvitations": "Bekleyen davetler ({{count}})",
+    "pendingInvitationsDesc": "Bu kulübü yönetmeye davet edilen ama henüz hesap açmamış ya da giriş yapmamış kişiler.",
+    "emailAddress": "Mail adresi",
+    "invitedAt": "Davet tarihi",
+    "expiresAt": "Bitiş tarihi",
+    "revokeInvitationTitle": "Daveti geri çek",
+    "roleOwner": "Sahibi",
+    "roleOfficer": "Yetkili",
+    "roleMember": "Üye",
+    "remove": "Çıkar",
+    "joinDiscord": "Discord sunucusuna katıl",
+    "invitationSentSuccess": "{{email}} adresine davet gönderildi",
+    "revokeInvitationConfirm": "{{email}} adresine gönderilen daveti geri çekmek istediğinden emin misin?",
+    "addManagerFailed": "Yönetici eklenemedi ya da davet gönderilemedi.",
+    "invitationRevokedSuccess": "Davet geri çekildi",
+    "revokeInvitationFailed": "Davet geri çekilemedi.",
+    "loadManagementFailed": "Yönetim ekibi bilgileri yüklenemedi.",
+    "payoutsDesc": "Bilet gelirini Stripe üzerinden al",
+    "payouts": {
+      "title": "Para aktarımları",
+      "intro": "Kulübün bilet satınca para, Stripe üzerinden doğrudan kulübünün banka hesabına geçer.",
+      "fees": "Stripe her siparişten yaklaşık %2,9 + 30¢ keser. Kalanı kulübünün olur.",
+      "timing": "Stripe parayı banka hesabına otomatik olarak gönderir, genellikle her satıştan birkaç iş günü sonra. İlk para aktarımı 7 ila 14 gün sürebilir.",
+      "currency": "Bilet fiyatların {{currency}} cinsinden.",
+      "setUp": "Para aktarımını kur",
+      "continueSetup": "Kuruluma devam et",
+      "openDashboard": "Stripe panelini aç",
+      "failed": "Stripe'a ulaşılamadı. Tekrar dene.",
+      "states": {
+        "notConnected": {
+          "label": "Kurulmadı",
+          "description": "Stripe'ın güvenli sayfasında yaklaşık 5 dakika sürer. Kulübünün banka hesabı ve bir yetkilinin kimliği gerekir."
+        },
+        "inProgress": {
+          "label": "Az kaldı",
+          "description": "Kulübünün ödeme alabilmesi için Stripe'ın birkaç bilgiye daha ihtiyacı var."
+        },
+        "payoutsPaused": {
+          "label": "İşlem gerekli",
+          "description": "Kulübün bilet satabilir, ama banka hesabına para gönderebilmesi için Stripe'ın daha fazla bilgiye ihtiyacı var."
+        },
+        "ready": {
+          "label": "Hazır",
+          "description": "Kulübün bilet satabilir. Para, banka hesabına otomatik olarak aktarılır."
+        }
+      }
+    },
+    "removeMemberFailed": "Üye ekipten çıkarılamadı."
+  }
+}

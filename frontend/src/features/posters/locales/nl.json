@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Downloaden",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Breng Wat2Do naar {{school}}",
+      "description": "Hang officiële posters op de campus op en verdien {{rate}} voor elke nieuwe bezoeker die via je posters komt en meetelt.",
+      "stepsTitle": "Zo werkt het",
+      "stepsDescription": "Begin binnen een paar minuten met een officieel ontwerp dat klaar is om te printen.",
+      "step1Title": "Kies een officiële poster",
+      "step1Description": "Kies uit de goedgekeurde ontwerpen van Wat2Do.",
+      "step2Title": "Hang hem op en activeer hem",
+      "step2Description": "Hang elk exemplaar op één plek op de campus en scan het daarna om die plek vast te leggen.",
+      "step3Title": "Verdien aan nieuwe bezoekers",
+      "step3Description": "Verdien {{rate}} voor elke nieuwe bezoeker die bevestigd is en meetelt.",
+      "coverageTitle": "Dekking op de campus: {{school}}",
+      "coverageDescription": "De vakken laten ongeveer zien waar actieve posters studenten helpen om events te ontdekken. Wie ze heeft opgehangen, blijft geheim."
+    },
+    "enrollment": {
+      "pausedTitle": "Het posterprogramma is gepauzeerd",
+      "pausedDescription": "Bestaande posters en verdiensten blijven beschikbaar, maar je kunt nu even niet meedoen als nieuwe promoter of nieuwe posters maken.",
+      "pausedMaintenanceDescription": "Je kunt nu even geen nieuwe posters maken, maar je e-mailadres voor uitbetalingen kun je nog wel bijwerken.",
+      "readyTitle": "Klaar om je campus te helpen?",
+      "readyDescription": "Verifieer je e-mailadres van de universiteit om mee te doen. Daar sturen we in het begin je Interac e-Transfers naartoe. Je kunt het adres later bijwerken.",
+      "schoolRequiredTitle": "Voeg eerst je universiteit toe",
+      "schoolRequiredDescription": "Er moet een universiteit in je profiel staan, zodat je posters naar de events van de juiste campus leiden.",
+      "completeProfile": "Mijn profiel aanvullen",
+      "enrolledTitle": "Je doet mee aan het programma",
+      "enrolled": "Je doet mee",
+      "enrolledDescription": "Je promoterdashboard staat klaar.",
+      "settingsTitle": "Posterprogramma",
+      "settingsDescription": "Bekijk je status en houd je e-mailadres voor Interac e-Transfer actueel.",
+      "joinTitle": "Meedoen aan het posterprogramma",
+      "joinDescription": "Je doet meteen mee. Je hebt alleen een e-mailadres voor uitbetalingen nodig en je moet de promotervoorwaarden accepteren.",
+      "payoutEmail": "E-mail voor uitbetaling",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "We sturen je maandelijkse Interac e-Transfers naar dit adres.",
+      "acceptTermsPrefix": "Lees de volledige voorwaarden voordat je ze accepteert.",
+      "termsAccepted": "Je hebt de promotervoorwaarden geaccepteerd.",
+      "termsLink": "Gebruiksvoorwaarden voor promoters",
+      "error": "We konden je deelname als promoter niet bijwerken.",
+      "trustMonthly": "We betalen op de eerste van elke maand uit via Interac e-Transfer.",
+      "trustActivation": "De activeringsscan legt de plek vast en levert $ 0 op.",
+      "trustTraffic": "Dubbel, onbevestigd, geautomatiseerd en frauduleus verkeer telt niet mee.",
+      "trustPrivacy": "Wat2Do slaat geen onbewerkte IP-adressen op.",
+      "join": "Meedoen",
+      "save": "Uitbetalingsinstellingen opslaan",
+      "discord": "Hulp krijgen op Discord"
+    },
+    "dashboard": {
+      "title": "Mijn posters",
+      "description": "Maak je officiële Wat2Do-posters, hang ze op en volg hoe ze het doen.",
+      "discordHelp": "Hulp nodig? Kom naar onze Discord.",
+      "enrollmentRequired": "Doe mee aan het posterprogramma om officiële posters te maken en te beheren.",
+      "loadErrorTitle": "Je dashboard kon niet worden geladen",
+      "loadErrorDescription": "Probeer het zo opnieuw. Er is niets veranderd aan je posters en verdiensten.",
+      "pendingEarnings": "Deze maand in behandeling",
+      "creditableVisitors": "Bezoekers die deze maand meetellen",
+      "unqualifiedScans": "Scans die deze maand niet meetellen",
+      "lifetimePaid": "Totaal uitbetaald",
+      "activeSlots": "Actieve posterplekken",
+      "slotValue": "{{used}} van {{limit}}",
+      "updatedDaily": "Dagelijks bijgewerkt",
+      "mapTitle": "Posterkaart van de campus",
+      "mapDescription": "Je eigen posters staan precies op hun plek en je kunt ze aanklikken. Andere posters op de campus zie je alleen bij benadering, vanwege de privacy.",
+      "pausedTitle": "Posters maken is gepauzeerd",
+      "pausedDescription": "Je dashboard, downloads, verdiensten en uitbetalingen blijven beschikbaar."
+    },
+    "create": {
+      "open": "Posters maken",
+      "title": "Officiële posters maken",
+      "description": "Kies één goedgekeurd ontwerp en maak voor elk geprint exemplaar een eigen QR-code, die we apart bijhouden.",
+      "chooseTemplate": "Kies een posterontwerp",
+      "chooseTemplateDescription": "De plek van de QR-code en het printformaat liggen per ontwerp vast.",
+      "selectTemplate": "Ontwerp kiezen",
+      "customTitle": "Heb je zelf een poster ontworpen?",
+      "customDescription": "Kom naar onze Discord en deel je ontwerp met ons. We controleren alle inzendingen en voegen goedgekeurde ontwerpen toe aan de officiële collectie.",
+      "discord": "Delen op Discord",
+      "copies": "Aantal",
+      "slotsRemaining": "Actieve posterplekken over: {{count}}",
+      "submit": "Posters maken",
+      "error": "De posters konden niet worden gemaakt.",
+      "createdTitle": "Je unieke posters zijn klaar",
+      "createdDescription": "Aantal gemaakte exemplaren: {{count}}. We houden elk exemplaar apart bij. Download ze voordat je ze ophangt.",
+      "downloadError": "De posterbestanden konden niet worden gemaakt. Probeer het opnieuw."
+    },
+    "inventory": {
+      "title": "Posteroverzicht",
+      "description": "Een opgehangen poster wordt stil als er {{days}} dagen geen geldige scan is geweest.",
+      "emptyTitle": "Maak je eerste officiële Wat2Do-poster",
+      "emptyDescription": "Download de poster, hang hem op de campus op en scan hem zelf om de plek te activeren. De activeringsscan levert $ 0 op.",
+      "lastScanned": "Laatst gescand: {{time}}",
+      "totalVisitors": "Totaal aantal bevestigde bezoekers",
+      "periodVisitors": "Telt deze maand mee",
+      "periodEarnings": "Deze maand in behandeling",
+      "activationInstruction": "Hang dit exemplaar op, scan de QR-code en geef toegang tot je locatie om de plek vast te leggen.",
+      "downloadError": "Deze poster kon niet worden gemaakt om te downloaden.",
+      "templateUnavailable": "Deze oude poster heeft geen ontwerp waarmee we hem opnieuw kunnen maken."
+    },
+    "lifecycle": {
+      "not-placed": "Niet opgehangen",
+      "quiet": "Stil"
+    },
+    "map": {
+      "loading": "Dekking op de campus laden…",
+      "loadErrorTitle": "Dekking niet beschikbaar",
+      "loadErrorDescription": "Je kunt nog steeds meedoen. Probeer de kaart later opnieuw.",
+      "coverageMarker": "Vak op de campus (bij benadering), aantal posters: {{count}}",
+      "campusCoverage": "Dekking op de campus (ongeveer)",
+      "coverageSummary": "Posters: {{count}}, onlangs gescand: {{recent}}",
+      "ownedMarker": "Jouw poster: {{name}}",
+      "managedMarker": "Beheerde poster: {{name}}",
+      "visitorCount": "Bevestigde bezoekers: {{count}}",
+      "yourPosters": "Jouw posters",
+      "managedPosters": "Beheerde posters",
+      "otherCoverage": "Andere posters op de campus",
+      "noCoverageTitle": "Hier hangen nog geen posters",
+      "noCoverageDescription": "Wees een van de eerste promoters die hier op de campus posters ophangen."
+    },
+    "payouts": {
+      "title": "Eerdere uitbetalingen",
+      "description": "Je Interac e-Transfers per maand. Vastgehouden uitbetalingen worden gecontroleerd, niet geschrapt.",
+      "loading": "Eerdere uitbetalingen laden…",
+      "loadErrorTitle": "Eerdere uitbetalingen niet beschikbaar",
+      "loadErrorDescription": "Probeer het later opnieuw. Er is niets veranderd aan de gegevens van je uitbetalingen.",
+      "empty": "Nog geen afgeronde uitbetalingsperiodes.",
+      "period": "Periode",
+      "visitors": "Bezoekers die meetellen",
+      "rate": "Tarief",
+      "amount": "Bedrag",
+      "status": "Status",
+      "paidDate": "Uitbetaald op",
+      "statuses": {
+        "pending": "In behandeling",
+        "held": "Vastgehouden voor controle",
+        "paid": "Uitbetaald",
+        "voided": "Vervallen"
+      }
+    },
+    "terms": {
+      "title": "Gebruiksvoorwaarden voor promoters",
+      "description": "Lees de voorwaarden van het posterprogramma goed door.",
+      "scrollToAccept": "Scrol door alle voorwaarden om ze te kunnen accepteren.",
+      "accept": "Voorwaarden accepteren",
+      "eligibility": {
+        "title": "Wie mee mag doen en hoe",
+        "body": "Je moet je eigen Wat2Do-account gebruiken, een universiteit in je profiel hebben staan, een e-mailadres opgeven waarop je Interac e-Transfers kunt ontvangen en de promotervoorwaarden accepteren wanneer je gaat meedoen. Meedoen garandeert niet dat er in de toekomst posters beschikbaar zijn."
+      },
+      "posters": {
+        "title": "Officiële posters en plekken",
+        "body": "Gebruik alleen de goedgekeurde bestanden die Wat2Do heeft gemaakt. Elke unieke QR-code hoort bij één fysieke plek. Gebruik een QR-code niet op meerdere locaties, verplaats hem niet naar een andere plek en gebruik hem niet opnieuw voor een andere poster."
+      },
+      "scans": {
+        "title": "Activering en scans die meetellen",
+        "body": "De eerste scan is de activeringsscan: die legt de plek van de poster vast en wordt niet uitbetaald. Een bezoeker moet minstens {{seconds}} seconden op Wat2Do blijven voordat een scan kan meetellen. Dubbele, onbevestigde, geautomatiseerde, gemanipuleerde en frauduleuze scans tellen niet mee. Wat2Do mag ongebruikelijk verkeer controleren voordat een uitbetaling wordt vrijgegeven."
+      },
+      "payments": {
+        "title": "Betalingen",
+        "body": "Elke scan die meetelt, levert {{rate}} op. Het saldo dat voor de vorige kalendermaand (UTC) in aanmerking komt, wordt op dag {{payoutDay}} van de volgende maand uitbetaald via Interac e-Transfer. Bedragen die we vasthouden, worden nog gecontroleerd. Je blijft zelf verantwoordelijk voor belastingen en voor juiste uitbetalingsgegevens."
+      },
+      "disputes": {
+        "title": "Oneens met een uitbetaling of scan",
+        "body": "Denk je dat een scan of uitbetaling verkeerd is gemeten? Neem dan contact op met Wat2Do via de Discord voor promoters en vermeld de poster, de uitbetalingsperiode en andere relevante details. Wat2Do controleert de gegevens van het programma en legt de uitkomst uit.",
+        "contact": "Contact opnemen met promotersupport"
+      },
+      "conduct": {
+        "title": "Veilig en respectvol ophangen",
+        "body": "Hang posters alleen op waar je toestemming hebt. Bedek geen verplichte mededelingen, beschadig geen eigendommen, geef geen verkeerd beeld van Wat2Do en hang niets op waar de regels van de campus of lokale regels dat verbieden."
+      },
+      "privacy": {
+        "title": "Privacy en metingen",
+        "body": "Openbaar zijn posterplekken alleen te zien als globale vakken op de kaart. Wat2Do gebruikt gehashte bezoekers-ID’s, slaat geen onbewerkte IP-adressen op en houdt de identiteit van promoters, uitbetalingsgegevens en exacte posterplekken privé. We meten alleen om te bevestigen dat bezoeken uniek en geldig zijn en om het programma tegen misbruik te beschermen."
+      },
+      "changes": {
+        "title": "Wijzigingen en opschorting van het programma",
+        "body": "Wat2Do mag nieuwe inschrijvingen of het maken van posters pauzeren, ontwerpen uit het programma halen, deze voorwaarden bijwerken of deelname opschorten bij misbruik. Bestaande QR-doorverwijzingen en gegevens over verdiende uitbetalingen blijven beschikbaar volgens de regels van het programma."
+      }
+    }
+  }
+}

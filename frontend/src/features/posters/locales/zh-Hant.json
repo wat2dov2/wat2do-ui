@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "下載",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "把 Wat2Do 帶到 {{school}}",
+      "description": "在校園裡貼官方海報，每帶來一位符合資格的新訪客，就能賺 {{rate}}。",
+      "stepsTitle": "怎麼進行",
+      "stepsDescription": "官方設計可以直接列印，幾分鐘就能開始。",
+      "step1Title": "選一張官方海報",
+      "step1Description": "從 Wat2Do 審核通過的設計裡挑選。",
+      "step2Title": "貼好並啟用",
+      "step2Description": "每張海報貼在校園裡的一個地點，再掃描一次，確認張貼位置。",
+      "step3Title": "有新訪客就有收入",
+      "step3Description": "每帶來一位經確認且符合資格的新訪客，就能賺 {{rate}}。",
+      "coverageTitle": "{{school}} 的校園涵蓋範圍",
+      "coverageDescription": "地圖只用大略的格子，顯示哪裡有使用中的海報在幫同學發現活動，不會透露任何推廣員的身分。"
+    },
+    "enrollment": {
+      "pausedTitle": "海報計畫暫停中",
+      "pausedDescription": "現有的海報和收入不受影響，但暫時不開放加入，也不能製作新海報。",
+      "pausedMaintenanceDescription": "目前暫停製作新海報，但你還是可以更新收款 Email。",
+      "readyTitle": "準備好為校園出一份力了嗎？",
+      "readyDescription": "驗證學校 Email 就能加入。這個 Email 會先當作你的 Interac e-Transfer 收款地址，之後可以更改。",
+      "schoolRequiredTitle": "先選擇你的學校",
+      "schoolRequiredDescription": "個人檔案裡要有學校，你的海報才能連到正確的校園活動頁面。",
+      "completeProfile": "完成個人檔案",
+      "enrolledTitle": "你已加入計畫",
+      "enrolled": "已加入",
+      "enrolledDescription": "你的推廣員主控台準備好了。",
+      "settingsTitle": "海報計畫",
+      "settingsDescription": "查看你的狀態。Interac e-Transfer 收款 Email 有變動時，記得回來更新。",
+      "joinTitle": "加入海報計畫",
+      "joinDescription": "馬上就能加入，只要填寫收款 Email 並同意推廣員條款。",
+      "payoutEmail": "收款 Email",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "每月的 Interac e-Transfer 會寄到這個 Email 地址。",
+      "acceptTermsPrefix": "同意前請先讀完整份條款。",
+      "termsAccepted": "你已同意推廣員條款。",
+      "termsLink": "推廣員服務條款",
+      "error": "無法更新你的海報計畫資料。",
+      "trustMonthly": "每月 1 日以 Interac e-Transfer 撥款。",
+      "trustActivation": "啟用掃描用來確認張貼位置，收入為 $0。",
+      "trustTraffic": "重複、未經確認、自動化和詐欺的流量都不計入。",
+      "trustPrivacy": "Wat2Do 不會儲存原始 IP 位址。",
+      "join": "加入計畫",
+      "save": "儲存收款設定",
+      "discord": "到 Discord 找人幫忙"
+    },
+    "dashboard": {
+      "title": "我的海報",
+      "description": "製作、張貼並追蹤你的 Wat2Do 官方海報。",
+      "discordHelp": "需要幫忙？加入 Discord。",
+      "enrollmentRequired": "加入海報計畫，就能製作和管理官方海報。",
+      "loadErrorTitle": "主控台載入失敗",
+      "loadErrorDescription": "稍後再試一次。你的海報和收入都沒有變動。",
+      "pendingEarnings": "本月待撥款",
+      "creditableVisitors": "本月符合資格的訪客",
+      "unqualifiedScans": "本月不符資格的掃描",
+      "lifetimePaid": "累計已撥款",
+      "activeSlots": "使用中的海報名額",
+      "slotValue": "{{used}} / {{limit}}",
+      "updatedDaily": "每天更新",
+      "mapTitle": "校園海報地圖",
+      "mapDescription": "你貼的海報會顯示準確位置，也可以點選。校園裡的其他海報只顯示大略範圍，保護隱私。",
+      "pausedTitle": "海報製作暫停中",
+      "pausedDescription": "主控台、下載、收入和撥款都不受影響。"
+    },
+    "create": {
+      "open": "製作海報",
+      "title": "製作官方海報",
+      "description": "選一款審核通過的設計，每張實體海報都會有自己的 QR Code，分開追蹤。",
+      "chooseTemplate": "選擇海報設計",
+      "chooseTemplateDescription": "QR Code 的位置和列印格式由你選的設計決定，不能更改。",
+      "selectTemplate": "選擇設計",
+      "customTitle": "有自己的海報設計？",
+      "customDescription": "加入我們的 Discord，把設計分享給我們。我們會審核投稿，通過的設計會加入官方系列。",
+      "discord": "到 Discord 分享",
+      "copies": "張數",
+      "slotsRemaining": "還剩 {{count}} 個海報名額",
+      "submit": "製作海報",
+      "error": "無法製作這批海報。",
+      "createdTitle": "你的專屬海報準備好了",
+      "createdDescription": "已製作 {{count}} 張分開追蹤的海報。先下載，再一張一張貼。",
+      "downloadError": "無法產生海報檔案，請再試一次。"
+    },
+    "inventory": {
+      "title": "海報清單",
+      "description": "貼好的海報如果 {{days}} 天沒有有效掃描，就會變成「近期無掃描」。",
+      "emptyTitle": "製作你的第一張 Wat2Do 官方海報",
+      "emptyDescription": "下載海報、貼在校園裡，再自己掃描一次來啟用。啟用掃描的收入為 $0。",
+      "lastScanned": "上次掃描：{{time}}",
+      "totalVisitors": "已確認訪客總數",
+      "periodVisitors": "本月符合資格",
+      "periodEarnings": "本月待撥款",
+      "activationInstruction": "貼好這張海報，掃描上面的 QR Code，並允許存取位置，就能確認張貼位置。",
+      "downloadError": "無法產生這張海報的下載檔案。",
+      "templateUnavailable": "這張舊版海報沒有範本，無法重新產生。"
+    },
+    "lifecycle": {
+      "not-placed": "未張貼",
+      "quiet": "近期無掃描"
+    },
+    "map": {
+      "loading": "校園涵蓋範圍載入中…",
+      "loadErrorTitle": "目前無法顯示涵蓋範圍",
+      "loadErrorDescription": "計畫仍然開放，稍後再回來看地圖。",
+      "coverageMarker": "校園大略範圍，有 {{count}} 張海報",
+      "campusCoverage": "大略的校園涵蓋範圍",
+      "coverageSummary": "{{count}} 張海報，最近有人掃描的有 {{recent}} 張",
+      "ownedMarker": "你的海報：{{name}}",
+      "managedMarker": "管理的海報：{{name}}",
+      "visitorCount": "{{count}} 位已確認訪客",
+      "yourPosters": "你的海報",
+      "managedPosters": "管理的海報",
+      "otherCoverage": "校園裡的其他海報",
+      "noCoverageTitle": "這裡還沒有人貼海報",
+      "noCoverageDescription": "來當第一批在這個校園貼海報的推廣員。"
+    },
+    "payouts": {
+      "title": "撥款紀錄",
+      "description": "每月的 Interac e-Transfer 紀錄。暫緩的撥款會經過審核，不會直接移除。",
+      "loading": "撥款紀錄載入中…",
+      "loadErrorTitle": "目前無法顯示撥款紀錄",
+      "loadErrorDescription": "稍後再試一次。你的撥款紀錄沒有變動。",
+      "empty": "還沒有已完成的撥款週期。",
+      "period": "週期",
+      "visitors": "符合資格的訪客",
+      "rate": "單價",
+      "amount": "金額",
+      "status": "狀態",
+      "paidDate": "撥款日期",
+      "statuses": {
+        "pending": "待處理",
+        "held": "暫緩，審核中",
+        "paid": "已撥款",
+        "voided": "已作廢"
+      }
+    },
+    "terms": {
+      "title": "推廣員服務條款",
+      "description": "請詳閱海報計畫條款。",
+      "scrollToAccept": "把條款全部捲動看完，才能按同意。",
+      "accept": "同意條款",
+      "eligibility": {
+        "title": "資格與加入",
+        "body": "你必須使用自己的 Wat2Do 帳號、在個人檔案中保留學校、提供可以接收 Interac e-Transfer 的 Email，並在加入時同意推廣員條款。加入計畫不保證日後一定有海報可用。"
+      },
+      "posters": {
+        "title": "官方海報與張貼位置",
+        "body": "只能使用 Wat2Do 產生且審核通過的檔案。每個獨立的 QR Code 只屬於一個實體張貼位置。不得把同一個 QR Code 複製到多個地點、移到其他張貼位置，或重複用在另一張海報上。"
+      },
+      "scans": {
+        "title": "啟用掃描與符合資格的掃描",
+        "body": "第一次掃描是啟用掃描，用來確認海報的張貼位置，不計報酬。訪客必須在 Wat2Do 停留至少 {{seconds}} 秒，掃描才可能符合資格。重複、未經確認、自動化、受操縱和詐欺的掃描都不符合資格。Wat2Do 得在撥款前審核異常流量。"
+      },
+      "payments": {
+        "title": "撥款",
+        "body": "每次符合資格的掃描可獲得 {{rate}}。上一個曆月（以 UTC 計算）符合資格的餘額，會在次月 {{payoutDay}} 日以 Interac e-Transfer 支付。暫緩支付的金額會繼續審核。稅金以及提供正確的收款資料，仍由你自行負責。"
+      },
+      "disputes": {
+        "title": "撥款與掃描爭議",
+        "body": "如果你認為某次掃描或撥款計算有誤，請透過推廣員 Discord 聯絡 Wat2Do，並附上相關海報、撥款週期和詳細情況。Wat2Do 會查核計畫紀錄，並說明結果。",
+        "contact": "聯絡推廣員客服"
+      },
+      "conduct": {
+        "title": "安全張貼，尊重他人",
+        "body": "只能在你已獲得許可的地方張貼海報。不得遮住依規定必須張貼的公告、損壞財物、對 Wat2Do 作不實陳述，也不得在校園或當地規定禁止的地方張貼。"
+      },
+      "privacy": {
+        "title": "隱私與成效計算",
+        "body": "公開的海報區域只會以大略的地圖網格顯示。Wat2Do 使用經雜湊處理的訪客識別碼，不儲存原始 IP 位址，也不會公開推廣員身分、撥款資料和確切的張貼位置。成效計算僅限於確認不重複的有效造訪，以及防止計畫遭到濫用。"
+      },
+      "changes": {
+        "title": "計畫變更與暫停",
+        "body": "Wat2Do 得暫停開放新推廣員加入或製作新海報、停用部分設計、更新本條款，或因濫用行為暫停參與資格。現有 QR Code 的轉址和已賺取的撥款紀錄，仍會依計畫規則保留。"
+      }
+    }
+  }
+}

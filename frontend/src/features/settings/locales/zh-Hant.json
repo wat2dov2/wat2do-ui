@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "設定已儲存。",
+    "saveError": "設定儲存失敗，你改的內容都還在。",
+    "tabs": {
+      "profile": "個人檔案",
+      "notifications": "通知",
+      "appearance": "外觀",
+      "promoter": "推廣員計畫"
+    },
+    "profile": {
+      "title": "個人檔案資訊",
+      "description": "管理你的個人檔案和偏好",
+      "status": "個人檔案狀態",
+      "statusComplete": "你的個人檔案已經設定完成",
+      "statusIncomplete": "完成個人檔案，儲存你的校園活動偏好",
+      "email": "Email",
+      "editProfile": "編輯個人檔案",
+      "completeProfile": "完成個人檔案",
+      "school": "學校",
+      "selectSchool": "選擇學校",
+      "faculty": "學院",
+      "selectFaculty": "選擇學院",
+      "firstYearStudent": "大一新生",
+      "interests": "興趣",
+      "selectInterests": "選擇你的興趣",
+      "avatarAlt": "大頭貼",
+      "changeAvatar": "選擇新的大頭貼"
+    },
+    "notifications": {
+      "title": "通知偏好",
+      "description": "選擇你想怎麼收到活動和更新的通知",
+      "morningEmail": "早安信",
+      "morningEmailDesc": "早上 9:00 收到你的學校過去 24 小時內新增的所有活動和職缺。",
+      "eventReminder": "活動提醒",
+      "eventReminderDesc": "在你選的活動開始前約一小時收到 Email。",
+      "eventChange": "活動異動通知",
+      "eventChangeDesc": "你選的活動一有異動，馬上收到 Email。",
+      "loadFailed": "無法載入你的通知偏好。",
+      "retry": "再試一次"
+    },
+    "appearance": {
+      "language": "語言",
+      "languageDescription": "選擇你想用的語言"
+    }
+  }
+}

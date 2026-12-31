@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Letöltés",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Hozd el a Wat2Do-t ide: {{school}}",
+      "description": "Rakj ki hivatalos plakátokat a kampuszon: minden érvényes új látogató után, akit hoznak, {{rate}} jár neked.",
+      "stepsTitle": "Így működik",
+      "stepsDescription": "Pár perc alatt elkezdheted egy hivatalos, nyomtatásra kész plakáttal.",
+      "step1Title": "Válassz egy hivatalos plakátot",
+      "step1Description": "Válassz a Wat2Do jóváhagyott plakáttervei közül.",
+      "step2Title": "Rakd ki és aktiváld",
+      "step2Description": "Minden példányt egy-egy helyre rakj ki a kampuszon, aztán olvasd be a kódját, hogy rögzítsük a helyét.",
+      "step3Title": "Kapj pénzt az új látogatókért",
+      "step3Description": "Minden megerősített, érvényes új látogató után {{rate}} jár neked.",
+      "coverageTitle": "A kampusz lefedettsége: {{school}}",
+      "coverageDescription": "A hozzávetőleges területek azt mutatják, hol segítenek az aktív plakátok eseményeket találni. Azt nem áruljuk el, ki rakta ki őket."
+    },
+    "enrollment": {
+      "pausedTitle": "A plakátprogram most szünetel",
+      "pausedDescription": "A meglévő plakátjaidat és a keresetedet továbbra is eléred, de csatlakozni és új plakátot létrehozni átmenetileg nem lehet.",
+      "pausedMaintenanceDescription": "Új plakátot most nem lehet létrehozni, de a kifizetési e-mail-címedet továbbra is módosíthatod.",
+      "readyTitle": "Segítenél a kampuszodnak?",
+      "readyDescription": "A csatlakozáshoz erősítsd meg az egyetemi e-mail-címedet. Kezdetben erre a címre küldjük az Interac e-Transfert, később módosíthatod.",
+      "schoolRequiredTitle": "Előbb add meg az egyetemedet",
+      "schoolRequiredDescription": "A profilodban szerepelnie kell az egyetemednek, hogy a plakátjaid a megfelelő kampusz eseményeihez vezessenek.",
+      "completeProfile": "Profilom kiegészítése",
+      "enrolledTitle": "Benne vagy a programban",
+      "enrolled": "Csatlakoztál",
+      "enrolledDescription": "Kész a promóteri irányítópultod.",
+      "settingsTitle": "Plakátprogram",
+      "settingsDescription": "Nézd meg az állapotodat, és tartsd naprakészen az e-mail-címet, amelyre az Interac e-Transfert kapod.",
+      "joinTitle": "Csatlakozás a plakátprogramhoz",
+      "joinDescription": "Azonnal csatlakozhatsz. Csak egy kifizetési e-mail-cím kell, és el kell fogadnod a promóteri feltételeket.",
+      "payoutEmail": "Kifizetési e-mail-cím",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "Erre a címre küldjük havonta az Interac e-Transfert.",
+      "acceptTermsPrefix": "Olvasd el a teljes feltételeket, mielőtt elfogadod őket.",
+      "termsAccepted": "Elfogadtad a promóteri feltételeket.",
+      "termsLink": "Promóteri felhasználási feltételek",
+      "error": "Nem sikerült frissíteni a promóteri adataidat.",
+      "trustMonthly": "A kifizetéseket minden hónap első napján küldjük Interac e-Transferrel.",
+      "trustActivation": "Az aktiváló beolvasás a plakát helyét rögzíti, és 0 $ jár érte.",
+      "trustTraffic": "Az ismételt, meg nem erősített, automatizált és csalárd forgalom nem számít bele.",
+      "trustPrivacy": "A Wat2Do nem tárol nyers IP-címeket.",
+      "join": "Csatlakozás",
+      "save": "Kifizetési beállítások mentése",
+      "discord": "Segítség a Discordon"
+    },
+    "dashboard": {
+      "title": "Plakátjaim",
+      "description": "Hozd létre, rakd ki és kövesd nyomon a hivatalos Wat2Do-plakátjaidat.",
+      "discordHelp": "Elakadtál? Gyere fel a Discordra.",
+      "enrollmentRequired": "Csatlakozz a plakátprogramhoz, hogy hivatalos plakátokat hozhass létre és kezelhess.",
+      "loadErrorTitle": "Nem sikerült betölteni az irányítópultodat",
+      "loadErrorDescription": "Próbáld újra egy kicsit később. A plakátjaid és a kereseted nem változott.",
+      "pendingEarnings": "Függőben ebben a hónapban",
+      "creditableVisitors": "Érvényes látogatók ebben a hónapban",
+      "unqualifiedScans": "Érvénytelen beolvasások ebben a hónapban",
+      "lifetimePaid": "Eddig összesen kifizetve",
+      "activeSlots": "Aktív plakáthelyek",
+      "slotValue": "{{used}} / {{limit}}",
+      "updatedDaily": "Naponta frissül",
+      "mapTitle": "A kampusz plakáttérképe",
+      "mapDescription": "A saját kirakott plakátjaid pontos helyen látszanak, és kiválaszthatod őket. A kampusz többi plakátjának csak a hozzávetőleges helye látszik, a promóterek védelmében.",
+      "pausedTitle": "Új plakátot most nem lehet létrehozni",
+      "pausedDescription": "Az irányítópultod, a letöltéseid, a kereseted és a kifizetéseid továbbra is elérhetők."
+    },
+    "create": {
+      "open": "Plakátok létrehozása",
+      "title": "Hivatalos plakátok létrehozása",
+      "description": "Válassz egy jóváhagyott plakáttervet, és minden kinyomtatott példányhoz külön követhető QR-kódot kapsz.",
+      "chooseTemplate": "Válassz plakáttervet",
+      "chooseTemplateDescription": "A QR-kód helyét és a nyomtatási formátumot a kiválasztott sablon határozza meg.",
+      "selectTemplate": "Terv kiválasztása",
+      "customTitle": "Van saját plakátterved?",
+      "customDescription": "Gyere fel a Discordunkra, és mutasd meg nekünk. A beküldött terveket átnézzük, a jóváhagyottakat pedig felvesszük a hivatalos gyűjteménybe.",
+      "discord": "Megosztás a Discordon",
+      "copies": "Példányok",
+      "slotsRemaining": "{{count}} aktív plakáthelyed maradt",
+      "submit": "Plakátok létrehozása",
+      "error": "Nem sikerült létrehozni a plakátokat.",
+      "createdTitle": "Elkészültek az egyedi plakátjaid",
+      "createdDescription": "{{count}} külön követhető példány készült el. Töltsd le őket, mielőtt kirakod bármelyiket.",
+      "downloadError": "Nem sikerült elkészíteni a plakátfájlokat. Próbáld újra."
+    },
+    "inventory": {
+      "title": "Plakátok listája",
+      "description": "A kirakott plakát inaktív lesz, ha {{days}} napig nincs elfogadott beolvasása.",
+      "emptyTitle": "Hozd létre az első hivatalos Wat2Do-plakátodat",
+      "emptyDescription": "Töltsd le, rakd ki a kampuszon, és olvasd be te magad, hogy aktiváld a helyét. Az aktiváló beolvasásért 0 $ jár.",
+      "lastScanned": "Utolsó beolvasás: {{time}}",
+      "totalVisitors": "Összes megerősített látogató",
+      "periodVisitors": "Érvényes ebben a hónapban",
+      "periodEarnings": "Függőben ebben a hónapban",
+      "activationInstruction": "Rakd ki ezt a példányt, olvasd be a QR-kódját, és engedélyezd a helyadatok elérését, hogy rögzítsük a helyét.",
+      "downloadError": "Nem sikerült letöltésre előkészíteni ezt a plakátot.",
+      "templateUnavailable": "Ehhez a régi plakáthoz nincs sablon, ezért nem lehet újra elkészíteni."
+    },
+    "lifecycle": {
+      "not-placed": "Nincs kirakva",
+      "quiet": "Inaktív"
+    },
+    "map": {
+      "loading": "A kampusz lefedettségének betöltése…",
+      "loadErrorTitle": "A lefedettség nem érhető el",
+      "loadErrorDescription": "Csatlakozni így is lehet. A térképet próbáld újra később.",
+      "coverageMarker": "Hozzávetőleges terület a kampuszon, {{count}} plakát",
+      "campusCoverage": "A kampusz becsült lefedettsége",
+      "coverageSummary": "{{count}} plakát, ebből {{recent}} nemrég beolvasva",
+      "ownedMarker": "A plakátod: {{name}}",
+      "managedMarker": "Kezelt plakát: {{name}}",
+      "visitorCount": "{{count}} megerősített látogató",
+      "yourPosters": "A plakátjaid",
+      "managedPosters": "Kezelt plakátok",
+      "otherCoverage": "A kampusz többi plakátja",
+      "noCoverageTitle": "Itt még nincs kirakott plakát",
+      "noCoverageDescription": "Legyél az elsők között, akik plakátot raknak ki ezen a kampuszon."
+    },
+    "payouts": {
+      "title": "Korábbi kifizetések",
+      "description": "A havi Interac e-Transferek listája. A visszatartott kifizetéseket átnézzük, nem töröljük.",
+      "loading": "Korábbi kifizetések betöltése…",
+      "loadErrorTitle": "A korábbi kifizetések nem érhetők el",
+      "loadErrorDescription": "Próbáld újra később. A kifizetéseid adatai nem változtak.",
+      "empty": "Még nincs lezárt kifizetési időszak.",
+      "period": "Időszak",
+      "visitors": "Érvényes látogatók",
+      "rate": "Díj",
+      "amount": "Összeg",
+      "status": "Állapot",
+      "paidDate": "Kifizetés napja",
+      "statuses": {
+        "pending": "Függőben",
+        "held": "Ellenőrzésre visszatartva",
+        "paid": "Kifizetve",
+        "voided": "Érvénytelenítve"
+      }
+    },
+    "terms": {
+      "title": "Promóteri felhasználási feltételek",
+      "description": "Olvasd el a plakátprogram feltételeit.",
+      "scrollToAccept": "Görgesd végig az összes feltételt, hogy el tudd fogadni őket.",
+      "accept": "Feltételek elfogadása",
+      "eligibility": {
+        "title": "Jogosultság és csatlakozás",
+        "body": "A saját Wat2Do-fiókodat kell használnod, a profilodban szerepelnie kell egy egyetemnek, meg kell adnod egy e-mail-címet, amelyre Interac e-Transfert lehet küldeni, és csatlakozáskor el kell fogadnod a promóteri feltételeket. A csatlakozás nem garantálja, hogy a jövőben is lesz elérhető plakát."
+      },
+      "posters": {
+        "title": "Hivatalos plakátok és helyük",
+        "body": "Csak a Wat2Do által készített, jóváhagyott fájlokat használd. Minden egyedi QR-kód egyetlen fizikai helyhez tartozik. Tilos ugyanazt a QR-kódot több helyen kirakni, másik helyre áttenni vagy másik plakáthoz újra felhasználni."
+      },
+      "scans": {
+        "title": "Aktiválás és érvényes beolvasások",
+        "body": "Az első beolvasás az aktiváló beolvasás: ez rögzíti a plakát helyét, és nem jár érte pénz. Egy beolvasás csak akkor lehet érvényes, ha a látogató legalább {{seconds}} másodpercig a Wat2Do-n marad. Az ismételt, meg nem erősített, automatizált, manipulált és csalárd beolvasások nem érvényesek. A Wat2Do a kifizetés elküldése előtt ellenőrizheti a szokatlan forgalmat."
+      },
+      "payments": {
+        "title": "Kifizetések",
+        "body": "Minden érvényes beolvasásért {{rate}} jár. Az előző, UTC szerinti naptári hónap kifizethető egyenlegét a következő hónap {{payoutDay}}. napján küldjük el Interac e-Transferrel. A visszatartott összegek ellenőrzés alatt maradnak. Az adókért és a kifizetési adatok pontosságáért te felelsz."
+      },
+      "disputes": {
+        "title": "Vitás kifizetések és beolvasások",
+        "body": "Ha szerinted egy beolvasást vagy kifizetést rosszul mértünk, írj a Wat2Do-nak a promóterek Discordján, és add meg a plakátot, a kifizetési időszakot és a fontos részleteket. A Wat2Do átnézi a program adatait, és elmagyarázza az eredményt.",
+        "contact": "Segítség promótereknek"
+      },
+      "conduct": {
+        "title": "Biztonságos és tisztelettudó plakátolás",
+        "body": "Csak oda rakj ki plakátot, ahová engedélyed van. Ne takarj el kötelező hirdetményt, ne rongálj meg semmit, ne kelts hamis képet a Wat2Do-ról, és ne rakj ki semmit ott, ahol a kampusz szabályai vagy a helyi szabályok tiltják."
+      },
+      "privacy": {
+        "title": "Adatvédelem és mérés",
+        "body": "A plakátok helye nyilvánosan csak hozzávetőleges térképcellaként látszik. A Wat2Do hashelt látogatói azonosítókat használ, nem tárol nyers IP-címeket, és nem hozza nyilvánosságra a promóterek személyazonosságát, a kifizetési adatokat és a plakátok pontos helyét. A mérés csak arra szolgál, hogy megerősítsük az egyedi, érvényes látogatásokat, és megvédjük a programot a visszaélésektől."
+      },
+      "changes": {
+        "title": "Programváltozások és felfüggesztés",
+        "body": "A Wat2Do szüneteltetheti az új jelentkezéseket vagy a plakátok készítését, kivonhat a használatból plakátterveket, frissítheti ezeket a feltételeket, és visszaélés miatt felfüggesztheti a részvételt. A meglévő QR-átirányítások és a megszerzett kifizetések adatai a program szabályai szerint elérhetők maradnak."
+      }
+    }
+  }
+}

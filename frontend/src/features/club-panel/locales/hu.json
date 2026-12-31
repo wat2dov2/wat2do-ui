@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Vissza a klubpanelre",
+    "title": "Klubpanel",
+    "description": "Kezeld a klubod eseményeit, pozícióit és tagjait",
+    "eventsDesc": "A klubod eseményei és a jegyek",
+    "positionsDesc": "A klubod nyitott pozíciói",
+    "members": "Klubadminok",
+    "membersDesc": "Klubtagok kezelése",
+    "counts": {
+      "upcomingEvents": "Közelgő események",
+      "openPositions": "Nyitott pozíciók",
+      "activeMembers": "Aktív tagok"
+    },
+    "preview": {
+      "open": "Klub előnézete",
+      "badge": "Előnézet",
+      "title": "Így látják a klubodat a látogatók",
+      "description": "Itt a gombok csak a látvány kedvéért vannak."
+    },
+    "memberColumns": {
+      "name": "Név",
+      "email": "E-mail",
+      "role": "Szerep",
+      "joined": "Csatlakozott",
+      "requested": "Kérelem ideje"
+    },
+    "noMembersYet": "Még nincsenek tagok",
+    "noMembersDesc": "Adj tagokat a klubodhoz, és itt látod majd őket",
+    "enterEmail": "Írd be az e-mail-címet",
+    "removeMemberConfirm": "Biztosan eltávolítod ezt a tagot? Utána már nem tudja kezelni ezt a klubot.\n\nE-mail: {{email}}",
+    "addSuccess": "Hozzáadtuk a tagot.",
+    "removeSuccess": "Eltávolítottuk a tagot.",
+    "noActiveClubSelected": "Nincs kiválasztott klub",
+    "noActiveClubSelectedDesc": "Jelenleg nincs kiválasztott klubod. Előbb válassz egy klubot, vagy csatlakozz egyhez.",
+    "inviteOrAddManager": "Klubadmin meghívása, hozzáadása",
+    "inviteOrAddManagerDesc": "Hívj meg bárkit e-mail-címmel, hogy segítsen a klubod kezelésében. Amint regisztrál vagy bejelentkezik, automatikusan hozzáadjuk.",
+    "sending": "Küldés…",
+    "inviteAddManagerButton": "Meghívás / hozzáadás",
+    "currentlyAuthorizedManagers": "Jelenlegi klubadminok ebben a klubban:",
+    "searchManagersPlaceholder": "Klubadmin keresése név vagy e-mail alapján…",
+    "loadingClubMembers": "Klubtagok betöltése…",
+    "pendingInvitations": "Függő meghívók ({{count}})",
+    "pendingInvitationsDesc": "Akiket már meghívtak a klub kezelésére, de még nem regisztráltak vagy nem jelentkeztek be.",
+    "emailAddress": "E-mail-cím",
+    "invitedAt": "Meghívás ideje",
+    "expiresAt": "Lejárat",
+    "revokeInvitationTitle": "Meghívó visszavonása",
+    "roleOwner": "Tulajdonos",
+    "roleOfficer": "Vezetőségi tag",
+    "roleMember": "Tag",
+    "remove": "Eltávolítás",
+    "joinDiscord": "Csatlakozás a Discordhoz",
+    "invitationSentSuccess": "Meghívó elküldve ide: {{email}}",
+    "revokeInvitationConfirm": "Biztosan visszavonod ezt a meghívót: {{email}}?",
+    "addManagerFailed": "Nem sikerült hozzáadni a klubadmint vagy elküldeni a meghívót.",
+    "invitationRevokedSuccess": "Visszavontuk a meghívót.",
+    "revokeInvitationFailed": "Nem sikerült visszavonni a meghívót.",
+    "loadManagementFailed": "Nem sikerült betölteni a klubadminok adatait.",
+    "payoutsDesc": "Kapd meg a jegyek árát Stripe-on keresztül",
+    "payouts": {
+      "title": "Kifizetések",
+      "intro": "Ha a klubod jegyet ad el, a pénz a Stripe-on keresztül egyenesen a klub bankszámlájára megy.",
+      "fees": "A Stripe minden rendelésből nagyjából 2,9% + 30 ¢ díjat von le. A többi a klubodé.",
+      "timing": "A Stripe automatikusan utalja a pénzt a bankszámlátokra, általában néhány munkanappal az egyes eladások után. Az első kifizetés 7–14 napig is tarthat.",
+      "currency": "A jegyeid pénzneme: {{currency}}.",
+      "setUp": "Kifizetések beállítása",
+      "continueSetup": "Beállítás folytatása",
+      "openDashboard": "Stripe-fiók megnyitása",
+      "failed": "Nem sikerült elérni a Stripe-ot. Próbáld újra.",
+      "states": {
+        "notConnected": {
+          "label": "Nincs beállítva",
+          "description": "Körülbelül 5 perc a Stripe biztonságos oldalán: a klubod bankszámlája és egy vezetőségi tag igazolványa kell hozzá."
+        },
+        "inProgress": {
+          "label": "Mindjárt kész",
+          "description": "A Stripe még kér pár adatot, mielőtt a klubod fizetést fogadhat."
+        },
+        "payoutsPaused": {
+          "label": "Teendőd van",
+          "description": "A klubod már árulhat jegyet, de a Stripe további adatokat kér, mielőtt pénzt küldhet a bankszámlátokra."
+        },
+        "ready": {
+          "label": "Kész",
+          "description": "A klubod árulhat jegyet. A kifizetések automatikusan megérkeznek a bankszámlátokra."
+        }
+      }
+    },
+    "removeMemberFailed": "Nem sikerült eltávolítani a tagot."
+  }
+}

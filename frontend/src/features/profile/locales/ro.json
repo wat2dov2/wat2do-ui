@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Setări",
+    "backToClubs": "Înapoi la cluburile tale",
+    "backToProfile": "Înapoi la profil",
+    "events": {
+      "saved": "Evenimente salvate",
+      "savedEmpty": "Evenimentele pe care le salvezi apar aici.",
+      "past": "Evenimentele tale încheiate",
+      "pastEmpty": "Evenimentele la care ai ales „Particip” sau la care ai avut bilete apar aici după ce se încheie.",
+      "upcoming": "Particip",
+      "upcomingEmpty": "Evenimentele la care alegi „Particip” sau la care îți iei bilete apar aici.",
+      "ticket": "Bilet",
+      "submitted": "Evenimente trimise de tine",
+      "submittedEmpty": "Evenimentele pe care le trimiți apar aici cât timp le verificăm și le poți deschide după ce sunt publicate."
+    },
+    "clubs": {
+      "following": "Cluburi urmărite",
+      "empty": "Cluburile pe care le urmărești apar aici.",
+      "member": "Cluburi din care faci parte",
+      "memberEmpty": "Cluburile din a căror echipă faci parte apar aici. Apasă pe unul ca să-i deschizi panoul.",
+      "submitted": "Cluburi trimise de tine",
+      "submittedEmpty": "Cluburile pe care le trimiți apar aici cât timp le verificăm."
+    },
+    "submissions": {
+      "status": {
+        "pending": "În verificare",
+        "approved": "Aprobat",
+        "rejected": "Respins"
+      },
+      "statusOn": "{{status}} · Trimis pe {{date}}"
+    },
+    "showAll": "Arată tot ({{count}})",
+    "showFewer": "Arată mai puține",
+    "positions": {
+      "saved": "Posturi salvate",
+      "deadline": "Aplică până pe {{date}}",
+      "submitted": "Posturi trimise de tine",
+      "submittedEmpty": "Posturile pe care le trimiți apar aici cât timp le verificăm."
+    }
+  }
+}

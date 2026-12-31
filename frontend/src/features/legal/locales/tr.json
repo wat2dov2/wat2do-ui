@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Yürürlük tarihi: {{date}}",
+      "summary": "Kısaca",
+      "contents": "Bu sayfada",
+      "translationNotice": "Bu çeviriyi kolaylık olsun diye sunuyoruz. İngilizce metinden farklı olduğu yerde İngilizce metin geçerlidir."
+    },
+    "clubPayoutTerms": {
+      "title": "Kulüp Para Aktarımı Koşulları",
+      "intro": "Bu koşullar, etkinliklerinde Wat2Do'nun ücretsiz QR biletleriyle check-in yaptıkları kişiler için Wat2Do'nun öğrenci kulüplerine nasıl para ödediğini açıklar. Bunlar kulübün ile Wat2Do arasında bir sözleşmedir, bu yüzden kulübün bu koşullara güvenip hareket etmeden önce hepsini oku. Anlaşılmayan bir şey varsa <email>{{email}}</email> adresine mail at.",
+      "summary": {
+        "rate": "Wat2Do, kapıda Wat2Do'nun QR biletleriyle check-in yaptığın her uygun katılımcı için kulübüne {{rate}} öder.",
+        "who": "Kulübünün şu okullardan birinde sahiplenilmiş bir Wat2Do sayfası olmalı: {{schools}}. Etkinlik Wat2Do'da yayınlanmış ve Wat2Do biletleri açılmış olmalı.",
+        "attendees": "Her katılımcı, etkinlik tarihi başına bir kez sayılır. Kendi Wat2Do hesabını kullanmalı ve etkinliğe bizzat gelmelidir.",
+        "limits": "Bir etkinlik tarihi için en fazla {{maxPerEventDate}}, bir takvim ayı için bir kulübe en fazla {{monthlyCap}} öderiz.",
+        "payment": "Her ayın para aktarımlarını, sonraki ayın {{payoutDay}}. gününe kadar Interac e-Transfer ile göndeririz.",
+        "fraud": "Gerçek katılımcılara ait olmayan check-in işlemleri için ödeme yapmayız. Kontrol ederken para aktarımını bekletebilir, sayılmadığı ortaya çıkan check-in işlemleri için aktardığımız parayı geri alabiliriz.",
+        "leave": "Kulübün istediği zaman ayrılabilir. Ayrılmadan önceki uygun check-in işlemlerinin parasını yine alır.",
+        "full": "Bu özet bazı ayrıntıları içermez. Geçerli olan, aşağıdaki koşulların tamamıdır."
+      },
+      "sections": {
+        "about": {
+          "title": "Bu koşullar kimler için geçerli",
+          "p1": "Wat2Do (“biz”), öğrencilerin okullarında neler olduğunu öğrendiği wat2do.io sitesini işletir. Bu koşullarda “kulübün” (ya da “sen”), Wat2Do sayfası sahiplenilmiş olan ve bu sayfayı Wat2Do'da yöneten kişiler (“kulüp yöneticileri”) aracılığıyla hareket eden bir öğrenci kulübü, topluluğu, takımı ya da grubu anlamına gelir.",
+          "p2": "Bir etkinlik için Wat2Do biletlerini açan ya da bize para aktarımı bilgilerini gönderen kulüp yöneticisi, bu koşulları kulüp adına kabul eder, en az 18 yaşında olduğunu ve kulüp adına bu kararı vermeye yetkili olduğunu onaylar. Bu kişi sen değilsen, yetkili biri koşulları kabul edene kadar katılma.",
+          "p3": "Bu koşullar yalnızca kulüplere yapılan para aktarımlarını kapsar. Kişisel bilgileri nasıl işlediğimizi <dataPolicy>Veri Politikası</dataPolicy> sayfamız açıklar."
+        },
+        "eligibility": {
+          "title": "Hangi kulüpler katılabilir",
+          "p1": "Kulübün, aşağıdakilerin hepsi doğru olduğu sürece katılabilir:",
+          "conditions": {
+            "school": "Şu okullardan birinde öğrencilerin yönettiği bir kulüp, topluluk, takım ya da gruptur: {{schools}}.",
+            "claimed": "Bir kulüp yöneticisi, kulübün Wat2Do'daki sayfasını sahiplenmiştir.",
+            "rules": "Kendi etkinliklerini kendisi düzenler, okulunun ve öğrenci birliğinin kulüplerle ilgili kurallarına (kulüp parasıyla ilgili olanlar dahil) uyar.",
+            "transfer": "Kanada doları olarak Interac e-Transfer alabilir."
+          },
+          "p2": "Üniversitelerin bölümleri, ofisleri ve hizmet birimleri, işletmeler ve kâr amacıyla etkinlik düzenleyen kişi ya da şirketler katılamaz. İleride bu koşulları güncelleyerek yeni okullar ekleyebiliriz."
+        },
+        "events": {
+          "title": "Hangi etkinlikler sayılır",
+          "p1": "Aşağıdakilerin hepsi doğruysa bir etkinlik para aktarımı kazandırır:",
+          "conditions": {
+            "listed": "Etkinliği kulübün düzenler ve etkinlik gerçek adı, tarihi, saati ve yeriyle kulübünün Wat2Do sayfasında yer alır.",
+            "tickets": "Wat2Do biletleri etkinlik başlamadan önce açılmıştır ve gelenlere Wat2Do'nun check-in okuyucusuyla check-in yaparsın.",
+            "inPerson": "Belirtilen yerde ve zamanda yüz yüze yapılır ve okulundaki öğrenciler gelebilir.",
+            "rules": "Yasaldır, okulunun ve öğrenci birliğinin kurallarına uyar."
+          },
+          "p2": "Şu etkinlikler, bilet okutsan bile para aktarımı kazandırmaz:",
+          "excluded": {
+            "meetings": "Genel, yönetim kurulu ve yıllık toplantılar, seçimler ve bilgilendirme toplantıları dahil her tür toplantı.",
+            "practices": "Antrenmanlar ve provalar, eğitimler, özel dersler, sınıf dersleri, ders desteği, çalışma buluşmaları ve ofis saatleri.",
+            "recruiting": "Ekip alımı etkinlikleri, mülakatlar ve seçmeler.",
+            "sales": "Satış ve bağış toplama stantları.",
+            "religious": "Dini ayin ve ibadetler.",
+            "private": "Yalnızca yönetim kuruluna ya da davetli listesine açık etkinlikler.",
+            "notHeld": "Wat2Do'da belirtildiği gibi gerçekleşmeyen etkinlikler."
+          }
+        },
+        "scans": {
+          "title": "Hangi check-in işlemleri sayılır",
+          "p1": "Bir check-in, yalnızca aşağıdakilerin hepsi doğruysa uygun okutma sayılır ve para aktarımı kazandırır:",
+          "conditions": {
+            "ticket": "Bilet, o etkinlik tarihi için geçerli bir Wat2Do biletidir ve katılımcının kendi Wat2Do hesabındadır.",
+            "present": "Bileti okuttuğun sırada katılımcı bizzat etkinliktedir.",
+            "scanner": "Bir kulüp yöneticisi, o tarih için check-in açıkken Wat2Do'nun check-in aracında biletin kodunu okutarak ya da yazarak check-in yapar. Check-in, başlangıçtan {{opensHours}} önce açılır ve bitişten {{closesHours}} sonra kapanır.",
+            "first": "O hesabın o etkinlik tarihi için ilk check-in işlemidir. Aynı kişinin biletini tekrar okutursan bir kez sayılır.",
+            "notManager": "Katılımcı, Wat2Do'da kulübünün yöneticisi değildir."
+          },
+          "p2": "Şunlar hiçbir zaman sayılmaz:",
+          "excluded": {
+            "absent": "Katılımcı orada yokken okutulan biletler, örneğin ekran görüntüleri ya da önceden gönderilen kodlar.",
+            "fakeAccounts": "Check-in sayısını artırmak için kulübünün ya da üyelerinin açtığı, satın aldığı ya da kontrol ettiği hesaplar ve gerçek bir kişiye ait olmayan hesaplar.",
+            "paid": "Etkinlik için gelmeyen, check-in yaptırması karşılığında para ya da ödül alan kişilerin check-in işlemleri.",
+            "undone": "Geri alınan check-in işlemleri ve iade ya da iptal edilen biletler.",
+            "tests": "Okuyucuyu denemek için yapılan check-in işlemleri.",
+            "otherTools": "Wat2Do'nun kendi okuyucusu dışında ya da herhangi bir otomatik yöntemle yapılan check-in işlemleri."
+          },
+          "p3": "Kulüp panelin, her etkinlik tarihinin check-in işlemlerini gösterir. “İnceleme ve dolandırıcılık” bölümünde anlatılan kontroller bitince kayıtlarımızdaki uygun okutmaların parasını öderiz."
+        },
+        "amount": {
+          "title": "Ne kadar ödüyoruz",
+          "p1": "Her uygun okutma için {{rate}} öderiz.",
+          "p2": "Tek bir etkinlik tarihi için en fazla {{maxPerEventDate}}, bir takvim ayındaki tüm etkinlik tarihleri için kulübüne en fazla {{monthlyCap}} öderiz. Bu sınırlardan herhangi birini aşan uygun okutmalar para aktarımı kazandırmaz.",
+          "p3": "Bir etkinlik tarihi için, o tarihte bu koşullarda yazan tutar ve sınırlar geçerlidir.",
+          "p4": "Para aktarımları, Wat2Do'nun tanıtım amacıyla kulübüne verdiği paradır. Maaş ya da hizmet karşılığı ücret değildir ve Wat2Do'yu etkinliğinin düzenleyeni, ev sahibi ya da sponsoru yapmaz. Ücretli biletlerden gelen paradan ayrıdır: o para doğrudan kulübünün kendi Stripe hesabına gider."
+        },
+        "payment": {
+          "title": "Nasıl ve ne zaman ödüyoruz",
+          "p1": "Her takvim ayı bittikten sonra kulübünün o aydaki etkinlik tarihlerine ait uygun okutmalarını sayar, kulüp yöneticilerine mail ile bir özet göndeririz.",
+          "p2": "Sonraki ayın {{payoutDay}}. gününe kadar para aktarımını Interac e-Transfer ile, Kanada doları olarak, kulübünün para aktarımı için verdiği mail adresine göndeririz. Bankamız gönderim için ücret alırsa onu biz öderiz. O gün Ontario'da iş günü değilse en geç bir sonraki iş günü göndeririz.",
+          "p3": "Kulübün bize para aktarımı için tek bir mail adresi verir. Bu adres Interac e-Transfer alabilmeli ve kulübüne ya da öğrenci birliğinin kurallarına göre kulübünün parasını tutan kişi ya da birime ait olmalıdır, örneğin birliğin kulüpler ofisine ya da kulübünün saymanına. Bizde böyle bir adres yoksa kulüp yöneticilerinden isteriz. Hesaba geçen para aktarımı geri alınamaz, bu yüzden bu mail adresi değişir değişmez bize haber ver.",
+          "expired": "Bir e-Transfer'in süresi, kimse parayı hesaba geçirmeden dolarsa, kulübün para aktarımı için verdiği mail adresini doğrulayınca parayı yeniden göndeririz.",
+          "p4": "Kulübün, bir etkinlik tarihinden sonraki {{deadlineDays}} içinde bize parayı gönderebileceğimiz bir yol bildirmezse, o tarihe ait para aktarımı hakkı düşer ve bu tutar için artık borcumuz kalmaz.",
+          "p5": "Kulübün para aktarımlarını okulunun ve öğrenci birliğinin kurallarına göre yönetmelidir, örneğin parayı kulübün kendi hesabına yatırarak. Dışarıdan gelen parayı ya da sponsorlukları birliğinin onaylaması gerekiyorsa, kulübün para aktarımlarını kabul etmeden önce bu onayı al."
+        },
+        "taxes": {
+          "title": "Vergiler",
+          "p1": "Para aktarımlarıyla ilgili tüm vergilerden kulübün sorumludur ve her para aktarımına, uygulanıyorsa GST ya da HST dahildir. Yasa zorunlu kılmadıkça vergi kesintisi yapmayız.",
+          "p2": "Yasa, para aktarımlarını bir vergi dairesine bildirmemizi zorunlu kılarsa, örneğin T4A formuyla, kulübünden gereken bilgileri isteyebilir ve bunlar gelene kadar para aktarımlarını bekletebiliriz. Sosyal Sigorta Numarasını (Social Insurance Number) yalnızca yasa zorunlu kıldığında isteriz."
+        },
+        "reviews": {
+          "title": "İnceleme ve dolandırıcılık",
+          "p1": "Ödeme yapmadan önce check-in işlemlerini inceleriz, daha sonra tekrar da inceleyebiliriz.",
+          "p2": "Bir etkinliğin belirtildiği gibi gerçekleştiğine ve check-in işlemlerinin gerçek olduğuna dair kulübünden makul kanıtlar isteyebiliriz, örneğin fotoğraflar, etkinlikle ilgili paylaşımlar ya da katılımcı sayımı. Kulübün bunları talebimizden sonraki {{proofDays}} içinde göndermezse o check-in işlemlerini uygun saymayabiliriz.",
+          "p3": "İncelediğimiz check-in işlemlerine ait para aktarımını, aktarım tarihinden sonra en fazla {{holdDays}} bekletebilir, ardından uygun bulduklarımızı öderiz. Uygun okutma olmadığına makul olarak inandığımız check-in işlemleri için ödeme yapmayız.",
+          "clawback": "Ödemeden sonraki {{clawbackDays}} içinde, bir para aktarımının uygun okutma olmayan check-in işlemlerini kapsadığını tespit edersek, kulübün bu tutarı bize borçlu olur. Tutarı önce kulübünün sonraki para aktarımlarından düşer, kalan olursa kulübünden geri ödemesini isteriz. Diğer uygun check-in işlemlerinin parası yine ödenir.",
+          "p4": "Bir kulüp bu koşulları bilerek ya da birden fazla kez ihlal ederse, örneğin sahte hesapları ya da katılımcısı olmayan biletleri okutursa, onu programdan çıkarabilir, ilgili etkinlikler için henüz ödenmemiş para aktarımlarını iptal edebilir ve Wat2Do kullanımını sınırlayabiliriz.",
+          "p5": "Bu kararları makul biçimde ve iyi niyetle veririz, nedenini de kulübüne bildiririz."
+        },
+        "disputes": {
+          "title": "Sorular ve anlaşmazlıklar",
+          "p1": "Bir para aktarımının yanlış olduğunu düşünüyorsan, aktarımı gönderdiğimiz tarihten, hiç ulaşmadıysa planlanan aktarım tarihinden sonraki {{disputeDays}} içinde <email>{{email}}</email> adresine yaz. Etkinliğin adını belirt ve neyin yanlış olduğunu düşündüğünü anlat.",
+          "p2": "Konuyu, mümkünse ilk kararı vermemiş biriyle birlikte inceleriz ve kararımızı {{replyDays}} içinde sana yazarız. Kulübüne daha fazla borcumuz varsa bu tutarı bir sonraki para aktarımıyla ya da daha önce göndeririz.",
+          "talkFirst": "Taraflardan biri bu koşullar yüzünden mahkemeye gitmeden önce, iki taraf da konuyu 30 gün boyunca mail yoluyla iyi niyetle çözmeye çalışır."
+        },
+        "responsibilities": {
+          "title": "Kulübünün sorumlulukları",
+          "p1": "Kulübün; planlama, güvenlik, erişilebilirlik, yemek, alkol, kapasite, sigorta ve iadeler dahil olmak üzere kendi etkinliklerinden, ayrıca yasalara ve okulunun kurallarına uymaktan sorumludur.",
+          "p2": "Etkinlik bilgilerini doğru tut ve katılanlara Wat2Do biletlerini kapıda okutacağını söyle.",
+          "p3": "Wat2Do'da gördüğün katılımcı bilgilerini yalnızca etkinliğini yürütmek için kullan. Bu bilgileri kopyalama, satma ve paylaşma.",
+          "p4": "Wat2Do giriş bilgilerini güvende tut. Birinin kulübünün sayfasını kötüye kullandığını düşünüyorsan <email>{{email}}</email> adresinden bize haber ver.",
+          "describe": "Para aktarımlarını doğru anlat: para kulübüne gider, check-in yaptığın kişilere değil. Wat2Do'yu ya da bu aktarımları okulunun veya öğrenci birliğinin yürüttüğü ya da desteklediği izlenimini verme."
+        },
+        "names": {
+          "title": "Adlar ve logolar",
+          "p1": "Kulübünün programa katıldığını, Wat2Do sayfasındaki adı ve logoyu kullanarak herkese açık şekilde söyleyebiliriz. Sen de etkinliğinde Wat2Do biletleri kullanıldığını söyleyebilirsin, ama Wat2Do'nun adını ya da logosunu, etkinliğini bizim düzenlediğimiz veya bizim sponsor olduğumuz izlenimini verecek şekilde kullanma."
+        },
+        "privacy": {
+          "title": "Kişisel bilgiler",
+          "p1": "Para aktarımlarını yürütmek için kulübünün check-in kayıtlarını, okuttuğun biletlerin bulunduğu hesapları, kulüp yöneticilerinin adlarını ve mail adreslerini, bir de kulübünün para aktarımı için verdiği mail adresini kullanırız. Bunları okutmaları saymak ve kontrol etmek, para aktarımlarını göndermek, dolandırıcılığı önlemek ve yasanın gerektirdiği kayıtları tutmak için kullanırız.",
+          "p2": "<dataPolicy>Veri Politikası</dataPolicy>, katılanlarınki dahil kişisel bilgileri nasıl ele aldığımızı ve herkesin bu konuda hangi seçeneklere sahip olduğunu açıklar."
+        },
+        "changes": {
+          "title": "Değişiklikler ve ayrılma",
+          "p1": "Tutar ve sınırlar dahil bu koşulları değiştirebilir ya da para aktarımlarını tamamen sona erdirebiliriz. Her değişikliği yeni yürürlük tarihiyle bu sayfada yayınlarız.",
+          "p2": "Kulüplere daha az para verilmesine yol açan bir değişiklik ya da para aktarımlarının sona ermesi, yalnızca biz bunu yayınladıktan en az {{noticeDays}} sonraki etkinlik tarihleri için geçerlidir ve yayınladığımızda kulüp yöneticilerine mail göndeririz. Diğer değişiklikler, yayınlanmalarından sonraki etkinlik tarihleri için geçerlidir.",
+          "p3": "Hiçbir değişiklik, yürürlüğe girmesinden önceki etkinlik tarihlerine ait para aktarımlarını azaltmaz.",
+          "p4": "Kulübün <email>{{email}}</email> adresine yazarak ya da etkinliklerinde Wat2Do biletlerini kapatarak istediği zaman ayrılabilir. Ayrılmadan önceki geçerli okutmaların parasını yine de aktarırız.",
+          "survival": "Kulübün ayrılırsa ya da para aktarımları sona ererse, bu koşulların hak edilmiş para aktarımları, vergiler, incelemeler ve aktarılan paranın geri alınmasıyla ilgili bölümleri ile hukuki bölümü geçerli kalır.",
+          "archive": "Bu koşulların eski sürümlerini saklarız. Bize mail atarsan bir kopyasını göndeririz."
+        },
+        "legal": {
+          "title": "Hukuki bölüm",
+          "p1": "Kulübün ve Wat2Do birbirinden bağımsızdır. Bu koşullardaki hiçbir şey, taraflardan birini diğerinin ortağı, işvereni, çalışanı ya da temsilcisi yapmaz.",
+          "p2": "Wat2Do'nun check-in için bilet okutma aracını ve sitenin geri kalanını olduğu gibi sunarız. Check-in sisteminin çalışır durumda kalması için uğraşırız, ama hiç aksamayacağına söz veremeyiz. Etkinliğin sırasında aksarsa, kulübünün bize başka bir yolla gösterebildiği check-in işlemlerini sayabiliriz, ama buna mecbur değiliz.",
+          "p3": "Yasanın izin verdiği ölçüde, her bir tarafın bu koşullar kapsamında diğerine karşı toplam sorumluluğu şu iki tutardan yüksek olanla sınırlıdır: {{liabilityFloor}} ya da talepten önceki 12 ayda kulübüne yaptığımız veya borçlu olduğumuz para aktarımlarının toplamı. Taraflardan hiçbiri, gelir kaybı ya da bir etkinliğin maliyeti gibi dolaylı kayıplardan sorumlu değildir. Bu sınırlar, borçlu olduğumuz para aktarımları için ve dolandırıcılık ya da kasıtlı kötü davranış durumunda geçerli değildir.",
+          "p4": "Bu koşullara Ontario yasaları ve Kanada'nın Ontario'da geçerli federal yasaları uygulanır. Koşullarla ilgili her anlaşmazlığı Ontario mahkemeleri karara bağlar.",
+          "delays": "Taraflardan hiçbiri, hizmet sağlayıcılarımızdaki ya da bankalardaki kesintiler gibi makul ölçüde kontrol edemeyeceği olayların yol açtığı gecikmelerden sorumlu değildir. Ancak bu olaylar, hak edilmiş para aktarımlarını ortadan kaldırmaz.",
+          "p5": "Bir mahkeme bu koşulların bir kısmını uygulanamaz bulursa geri kalanı geçerli olmaya devam eder. Bir koşulu hemen uygulatmazsak daha sonra yine uygulatabiliriz. Kulübün bu koşullardan doğan haklarını başka kimseye devredemez.",
+          "notices": "Bu koşullarla ilgili bildirimleri kulüp yöneticilerinin Wat2Do'daki mail adreslerine göndeririz. Sen de kendi bildirimlerini <email>{{email}}</email> adresine gönderirsin.",
+          "p6": "Bu koşullar, kulübün ile Wat2Do arasında para aktarımları hakkındaki anlaşmanın tamamıdır. Koşulları İngilizce yazdık. Bir çeviri farklıysa İngilizce sürüm geçerlidir."
+        },
+        "contact": {
+          "title": "İletişim",
+          "p1": "Bu koşullarla ya da bir para aktarımıyla ilgili sorularını, kulübünün adıyla birlikte <email>{{email}}</email> adresine gönder.",
+          "formats": "Bu koşullara büyük punto gibi başka bir biçimde ihtiyacın varsa bize mail at, hazırlayıp gönderelim."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Veri Politikası",
+      "intro": "Bu politika, Wat2Do'nun hangi kişisel bilgileri topladığını, bunları neden topladığını, kimlerle paylaştığını, ne kadar süre sakladığını ve senin hangi seçeneklere sahip olduğunu açıklar. wat2do.io adresini ve oradaki tüm okul sitelerini (örneğin uwaterloo.wat2do.io), gönderdiğimiz mailleri ve her okul için yönettiğimiz Instagram hesaplarını kapsar. Sormak istediğin bir şey varsa <email>{{email}}</email> adresinden bize yaz.",
+      "summary": {
+        "collect": "Bize verdiklerini (mail adresin, okulun, fakülten ve ilgi alanların), Wat2Do'da yaptıklarını (kaydettiğin ya da “Katılıyorum” dediğin etkinlikler, biletler, takip ettiğin kulüpler) ve IP adresinin karıştırılıp okunmaz hale getirilmiş biçimi gibi bazı teknik ayrıntıları toplarız.",
+        "noSale": "Kişisel bilgilerini satmayız ve reklam göstermeyiz.",
+        "share": "Bir etkinliğe “Katılıyorum” dediğinde, etkinliğe bakanlar katılanlar arasında profil fotoğrafını (eklediysen) görebilir, ama adını asla göremez. Bir kulübün etkinliğine biletin varsa o kulüp adını ve mail adresini görür. Amazon Web Services, Cloudflare ve Google gibi şirketler Wat2Do'nun bazı kısımlarını bizim için çalıştırır, bunların bir kısmı Kanada dışındadır.",
+        "analytics": "İsteğe bağlı çerezleri kabul edersen ziyaretleri saymak için Google Analytics kullanırız. Ona giden sayfa adreslerinden kodları ve mail adreslerini çıkarırız.",
+        "public": "Herkese açık bilgileri de kullanırız: herkese açık Instagram gönderilerindeki kulüp etkinlikleri ve kulüplerin internette yayınladığı iletişim mail adresleri.",
+        "choices": "Maillerimizi istediğin zaman kapatabilir, profilini Ayarlar'dan değiştirebilir, bilgilerini sana göstermemizi, düzeltmemizi ya da silmemizi isteyebilirsin.",
+        "contact": "Sorularını ve taleplerini <email>{{email}}</email> adresine gönder."
+      },
+      "sections": {
+        "who": {
+          "title": "Biz kimiz",
+          "p1": "Wat2Do, öğrencilere okullarında neler olduğunu gösteren bir web sitesidir. Siteyi University of Waterloo öğrencileri kurdu, biz de Kanada'dan yönetiyoruz. Bu politikada “Wat2Do” ve “biz”, siteyi yöneten kişiler anlamına gelir.",
+          "p2": "Kişisel bilgilerin korunmasından kurucumuz sorumludur (gizlilik sorumlumuz) ve Wat2Do'nun bu bilgileri nasıl ele aldığından da o sorumludur. Ona <email>{{email}}</email> adresinden ulaşabilirsin.",
+          "governance": "Gizlilik sorumlumuz, kişisel bilgileri nasıl topladığımızı ve kullandığımızı onaylar, talepleri ve şikayetleri yanıtlar, gizlilik ihlallerinin kaydını tutar ve bu politikayı yılda en az bir kez gözden geçirir."
+        },
+        "collect": {
+          "title": "Topladığımız bilgiler",
+          "p1": "Ne topladığımız, Wat2Do'yu nasıl kullandığına bağlıdır. Etkinliklere, kulüplere ve pozisyonlara hesap açmadan bakabilirsin. Hesap için yalnızca mail adresin gerekir, eklediğin diğer her şey sana kalmış. Senden şu bilgileri toplarız:",
+          "fromYou": {
+            "account": {
+              "term": "Hesabın.",
+              "text": "Tek kullanımlık kod ya da linkle veya Google üzerinden giriş yaptığın mail adresin. Google ile giriş yaptığında yalnızca doğrulanmış mail adresini saklarız, Google'daki adını ya da fotoğrafını saklamayız. Senden asla şifre istemeyiz."
+            },
+            "profile": {
+              "term": "Profilin.",
+              "text": "Hesabını açtığın okul sitesinden aldığımız okul bilgin ve eklediğin her şey: fotoğraf, fakülten, ilgi alanların, birinci sınıfta olup olmadığın ve dilin."
+            },
+            "activity": {
+              "term": "Wat2Do'da yaptıkların.",
+              "text": "Kaydettiğin ya da “Katılıyorum” dediğin etkinlikler, kaydettiğin pozisyonlar, kaydettiğin etkinlik filtreleri, takip ettiğin kulüpler, aldığın biletler, bir kulübün sana ne zaman check-in yaptığı ve gönderdiğin iade talepleri."
+            },
+            "submissions": {
+              "term": "Bize gönderdiklerin.",
+              "text": "Gönderdiğin etkinlikler, pozisyonlar ve kulüpler (kararımızı sana bildirebilmemiz için mail adresinle birlikte), okumamızı istediğin afişler ve sorun bildirdiğin etkinlikler."
+            },
+            "clubs": {
+              "term": "Bir kulüp yönetiyorsan.",
+              "text": "Yönettiğin kulüp ve oradaki rolün, davet ettiğin kişilerin mail adresleri, bir kulübü sahiplenirken yüklediğin kanıt ve kulübün kulüplere para aktarımı programına katılıyorsa para aktarımı için verdiği mail adresi."
+            },
+            "promoters": {
+              "term": "Wat2Do'yu tanıtıyorsan.",
+              "text": "Para aktarımı için verdiğin mail adresi, tanıtımcı koşullarını ne zaman kabul ettiğin ve hazırladığın afişler."
+            },
+            "messages": {
+              "term": "Mesajlar.",
+              "text": "İletişim ve işletme önerme formlarımıza yazdıkların (bunlar mail kutularımıza gelir) ve Instagram hesaplarımıza gönderdiğin mesajlar. Sayfalarımızdaki mesaj butonuyla bize yazdığında mesajını ve mesajı gönderdiğin sayfayı, bunların yanında hesabını ya da bize verdiğin mail adresini saklarız."
+            }
+          },
+          "p2": "Bazı bilgileri otomatik olarak topluyoruz:",
+          "automatic": {
+            "usage": {
+              "term": "Siteyi nasıl kullandığın.",
+              "text": "Tıklamalar, etkinlik görüntülemeleri ve paylaşımlar. Giriş yaptıysan bunlar hesabına, yapmadıysan tek bir tarayıcı sekmesi boyunca geçerli olan rastgele bir kimliğe bağlanır. Aradığın kelimeleri ve kullandığın filtreleri de saklıyoruz, ama bunları seninle ilişkilendirmiyoruz. İsteğe bağlı çerezleri kabul etmediysen rastgele kimlik yalnızca sayfayı yenileyene ya da sayfadan çıkana kadar geçerlidir."
+            },
+            "network": {
+              "term": "Cihaz ve ağ.",
+              "text": "IP adresinin karıştırılmış (hash'lenmiş) hâli. Bunu kötüye kullanımı sınırlamak, sahte tıklamaları ve sahte afiş okutmalarını fark etmek için kullanıyoruz. IP adresinin kendisini veri tabanımızda saklamıyoruz, ama siteyi sana ulaştıran şirketler onu görür ve bir istek hız sınırlarımızı aştığında sunucu günlüklerimiz onu kaydeder. Afiş okutmalarında tarayıcının ve sisteminin türünü de saklıyoruz, örneğin iOS'ta Chrome."
+            },
+            "location": {
+              "term": "Konum, yalnızca izin verirsen.",
+              "text": "Henüz konumu olmayan bir Wat2Do afişini okuttuğunda tarayıcın konumunu paylaşmak isteyip istemediğini sorabilir. İzin verirsen bunu afişin konumu olarak kaydediyoruz, okutmanla ya da hesabınla birlikte değil."
+            }
+          },
+          "p3": "Herkese açık kaynaklardan da bilgi topluyoruz:",
+          "public": {
+            "posts": {
+              "term": "Kulüp gönderileri.",
+              "text": "Etkinliklerini ve pozisyonlarını listelemek için öğrenci kulüplerinin herkese açık Instagram gönderilerini okuyoruz. Her gönderinin metnini, görsellerini ve videosunu, gönderiyi paylaşan hesabı ve gönderide etiketlenen kullanıcı adlarını saklıyoruz. Kulüplerin profil fotoğraflarını da logoları olarak kullanmak için kopyalıyoruz."
+            },
+            "contacts": {
+              "term": "Kulüplerin iletişim bilgileri.",
+              "text": "Kulüplerin kendi sayfalarında ve okul rehberlerinde yayımladığı mail adreslerini topluyoruz, böylece onları Wat2Do sayfalarını sahiplenmeye davet edebiliyoruz."
+            },
+            "instagram": {
+              "term": "Instagram hesapları.",
+              "text": "Okul hesaplarımıza bildirimler ve mesajlar geliyor. Başka kulüpler bulmak için kulüplerin takip ettiği hesapların listelerini de okuyoruz. Takip edebileceğimiz herkese açık hesapların kullanıcı adlarını ve adlarını saklıyoruz."
+            },
+            "feedback": {
+              "term": "Öğrenci uygulamaları hakkında herkese açık gönderiler.",
+              "text": "Öğrencilerin ne istediğini öğrenmek için X ve Reddit'te bizimki gibi uygulamalar hakkındaki herkese açık gönderileri okuyoruz. Her gönderiyi, yazarının kullanıcı adını ve gönderinin linkini saklıyoruz."
+            }
+          }
+        },
+        "use": {
+          "title": "Bilgileri nasıl kullanıyoruz",
+          "p1": "Kişisel bilgileri yalnızca şu amaçlarla kullanıyoruz:",
+          "purposes": {
+            "account": "Hesabının çalışmasını, giriş yapmanı ve girişinin açık kalmasını sağlamak.",
+            "show": "Okulunda neler olduğunu, ayrıca kaydettiğin, “Katılıyorum” dediğin ya da biletin olan etkinlikleri sana göstermek.",
+            "emails": "Senin kontrol ettiğin mailleri göndermek: etkinliklerin yer aldığı sabah maili, “Katılıyorum” dediğin etkinliklerden önce hatırlatmalar ve bunlardan biri değiştiğinde uyarılar. Giriş kodları, biletler ve gönderdiklerinle ilgili kararlarımız gibi sana gereken mailleri de gönderiyoruz.",
+            "tickets": "Bilet düzenlemek ve kulüplerin senin için check-in yapmasını sağlamak.",
+            "payouts": "Para aktarımı programlarımızdaki tanıtımcılara ve kulüplere paralarını aktarmak ve yasanın gerektirdiği kayıtları tutmak.",
+            "safety": "Wat2Do'yu güvenli tutmak: kötüye kullanımı sınırlamak, sahte hesapları, tıklamaları ve okutmaları tespit etmek ve sorunları araştırmak.",
+            "improve": "Google Analytics ve kendi tıklama kayıtlarımızla ziyaretleri saymak ve hangi sayfaların ve özelliklerin kullanıldığını görmek, böylece bunları düzeltip geliştirmek.",
+            "clubs": "Kulüp etkinliklerini listelemek, kulüpleri sayfalarını sahiplenmeye davet etmek ve Instagram hesaplarımıza gelen mesajları yanıtlamak.",
+            "law": "Yasalara uymak ve yasal talepleri yanıtlamak."
+          },
+          "p2": "Bu işlerin bir kısmında yapay zekâ kullanıyoruz. Anthropic'in geliştirdiği Claude adlı model, etkinlikleri listelemek ve nasıl yanıt vereceğimize karar vermeye yardımcı olmak için kulüplerin herkese açık gönderilerini ve Instagram hesaplarımıza gelen mesajları okur. OpenAI'ın modelleri, okumamızı istediğin afişleri okur. Bunların hiçbiri senin hakkında hukuki ya da benzer ölçüde önemli sonuçlar doğuran bir karar vermez.",
+          "messageButton": "Sayfalarımızdaki mesaj butonuyla bize yazdığında sana bir yapay zekâ yanıt verir: Anthropic'in geliştirdiği Claude. Mesajını ve yapay zekânın yanıtını saklıyoruz, ekibimizden bir kişi ikisini de okuyabilir. Bu mesajlara özel bilgilerini yazma.",
+          "training": "Kişisel bilgilerini yapay zekâ modellerini eğitmek için kullanmıyoruz.",
+          "p3": "Kişisel bilgileri satmıyoruz, kiralamıyoruz ve reklam için kullanmıyoruz."
+        },
+        "emails": {
+          "title": "Mailler",
+          "p1": "İki tür mail gönderiyoruz. Giriş kodları, biletler, gönderdiklerinle ilgili kararlar ve sana verdiğimiz yanıtlar gibi sana gereken mailler her zaman gelir. Etkinliklerle ilgili bildirim mailleri (sabah maili, hatırlatmalar ve değişiklik uyarıları) hesap açtığında açık olur. Her birini Ayarlar'dan ya da mailin içindeki abonelikten çıkma linkinden kapatabilirsin. En geç 10 iş günü içinde, genellikle de hemen göndermeyi bırakırız.",
+          "inbox": "Bu maillerin kısa bir kopyasını Wat2Do'daki bildirimlerinde de (zil simgesinin altında) saklıyoruz. Biletlerinle, gönderdiklerinle ve kulüp davetleriyle ilgili mailler için de aynısını yapıyoruz. Her kopyayı {{inboxDays}} sonra siliyoruz.",
+          "p2": "Kulüplerin yayımladığı adreslere de kendi Wat2Do sayfaları hakkında mail gönderiyoruz. Bir kulüp istediği zaman bunu bırakmamızı isteyebilir."
+        },
+        "sharing": {
+          "title": "Bilgileri kim görür, kimlerle paylaşırız",
+          "p1": "Wat2Do'da yaptıklarının bir kısmını başkaları da görebilir:",
+          "visible": {
+            "going": "Bir etkinliğe “Katılıyorum” dediğinde, o etkinliğe bakanlar katılanlar arasında profil fotoğrafını görebilir. Etkinliğe biletin varsa fotoğrafın görünmez. Fotoğraf eklemediysen yerine sade bir siluet çıkar. Adını ya da mail adresini asla görmezler. Kaç kişinin katıldığını herkes görebilir.",
+            "tickets": "Biletin varsa etkinliği yapan kulüp şunları görür: adın (ya da mail adresinin başı), mail adresin, bilet kodun, check-in işleminin ne zaman yapıldığı ve varsa iade talebin.",
+            "teams": "Aynı kulübü yönetenler birbirinin adını, mail adresini ve fotoğrafını görür.",
+            "submissions": "Gönderdiklerinden yayımladığımız etkinlikler, pozisyonlar ve kulüpler herkese açıktır, ama mail adresin herkese açık değildir."
+          },
+          "p2": "Kişisel bilgileri, Wat2Do'nun bazı bölümlerini bizim için yürüten şirketlerle paylaşıyoruz. Her birine yalnızca o iş için gerekeni veriyoruz:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "siteyi Kanada'da barındırır ve maillerimizi oradan gönderir."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "siteyi sana ulaştırır, görselleri ve videoları Kuzey Amerika'da saklar."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "Google ile giriş, Google Analytics ve etkinlik sayfalarındaki haritalar."
+            },
+            "ai": {
+              "term": "Anthropic ve OpenAI:",
+              "text": "yukarıda anlatıldığı gibi gönderileri, afişleri ve mesajları okur."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "bir kulüp bilet sattığında ödemeyi alır. Stripe alıcının mail adresini ve kart bilgilerini alır, bunları kendi gizlilik politikasına göre de kullanır. Kart numaralarını biz asla görmeyiz ve saklamayız."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "okullar için açtığımız Instagram hesaplarına gelen bildirimleri işler."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "okul hesaplarımızda paylaşım yaptığımız Instagram'ı işletir."
+            },
+            "maps": {
+              "term": "OpenStreetMap hizmetleri:",
+              "text": "harita görsellerini sağlar ve etkinlik adreslerini haritada bulur."
+            },
+            "bank": {
+              "term": "Bankamız:",
+              "text": "Interac e-Transfer ile para aktarımlarını gönderir."
+            }
+          },
+          "p3": "Kişisel bilgileri yasa gerektirdiğinde, birinin güvenliğini, haklarını ya da malını korumak için ya da Wat2Do'nun birleşmesi veya satışı kapsamında da paylaşabiliriz. Birleşme ya da satış durumunda bu politika o bilgiler için geçerli olmaya devam eder."
+        },
+        "cookies": {
+          "title": "Çerezler ve tarayıcı depolaması",
+          "p1": "Wat2Do'da ne reklam ne de reklam çerezi var. Tarayıcında neleri neden sakladığımızı aşağıda bulabilirsin:",
+          "essentialHeading": "Zorunlu",
+          "essential": {
+            "signIn": {
+              "term": "Giriş çerezleri:",
+              "text": "girişini en fazla {{sessionDays}} açık tutar ve giriş yaptığını sayfalara bildirir. Google ile giriş, 10 dakika süren bir çerez daha ekler."
+            },
+            "theme": {
+              "term": "Tema çerezi:",
+              "text": "aydınlık ya da karanlık mod seçimini bir yıl hatırlar."
+            },
+            "choices": {
+              "term": "Tercih çerezleri:",
+              "text": "çerezlerle ilgili yanıtını ve hesap açma penceresini kapattığını bir yıl hatırlar."
+            },
+            "storage": {
+              "term": "Tarayıcı depolaması:",
+              "text": "dilini, filtrelerini ve profilinin bir kopyasını saklar, böylece sayfalar bıraktığın gibi açılır."
+            },
+            "poster": {
+              "term": "Afiş ziyaretçisi çerezi:",
+              "text": "iki yıl saklanan rastgele bir kimlik. Yalnızca afişlerimizden birini okutursan oluşturulur. Kim olduğunu bilmeden her kişiyi bir kez saymamızı ve afişi asan öğrenciye parasını aktarmamızı sağlar."
+            }
+          },
+          "optionalHeading": "İsteğe bağlı",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "kaç kişinin siteyi ziyaret ettiğini ve hangi sayfaları kullandığını ölçmek için kendi çerezlerini yerleştirir. Ona gönderdiğimiz sayfa adreslerinden kodları, linkleri ve mail adreslerini çıkarıyoruz."
+            },
+            "clicks": {
+              "term": "Etkinlik tıklamaları:",
+              "text": "sekmeyi kapatana kadar süren rastgele bir kimlik. Hangi etkinliklerin açıldığını saymamızı sağlar."
+            }
+          },
+          "p2": "Çerezleri tarayıcı ayarlarından engelleyebilir ya da silebilirsin, ama girişinin açık kalması için giriş çerezleri gerekir. Google Analytics'i tüm sitelerde devre dışı bırakmak için Google'ın bunun için sunduğu tarayıcı eklentisini kullan ya da Google Analytics çerezlerini engelle.",
+          "tracking": "Sayfalarımız Google ve OpenFreeMap'ten harita yükler, isteğe bağlı çerezleri kabul edersen Google Analytics de ziyaretleri ölçer. Bu yüzden bu şirketler IP adresini ve tarayıcı bilgilerini kendi gizlilik politikalarına göre alır. Reklam ağları kullanmıyoruz. Wat2Do'nun topladığı bilgiler, Do Not Track ya da Global Privacy Control sinyallerine göre değişmez.",
+          "choice": "İsteğe bağlı çerezler sen kabul edene kadar kapalıdır. Hayır dersen de Wat2Do aynı şekilde çalışır ve fikrini istediğin zaman değiştirebilirsin."
+        },
+        "location": {
+          "title": "Bilgileri nerede saklıyoruz",
+          "p1": "Veri tabanımız Kanada'daki kendi sunucumuzda çalışıyor. Sitemiz ve mail hizmetlerimiz Kanada'da Amazon Web Services üzerinde çalışıyor, Cloudflare ise görselleri ve videoları Kuzey Amerika'da saklıyor. Google, Anthropic, OpenAI, Stripe, GitHub ve Meta gibi birlikte çalıştığımız bazı şirketler bilgileri Amerika Birleşik Devletleri'nde ya da başka yerlerde işliyor.",
+          "p2": "Kanada dışında işlenen bilgiler, işlendikleri ülkenin yasalarına tabidir ve o ülkenin mahkemeleri, polisi ve güvenlik kurumları bu bilgilere erişebilir. Kişisel bilgileri koruyan hizmet sağlayıcıları seçiyoruz ve her birine yalnızca ihtiyacı olanı gönderiyoruz.",
+          "quebec": "Quebec'teysen kişisel bilgilerin yukarıda anlatıldığı gibi Quebec dışına aktarılabilir. Kanada dışındaki hangi hizmet sağlayıcıların bilgilerini neden işlediğini öğrenmek için şu adrese yaz: <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Bilgileri ne kadar saklıyoruz",
+          "p1": "Kişisel bilgileri yalnızca yukarıdaki amaçlar için ihtiyaç duyduğumuz sürece ya da yasanın gerektirdiği sürece saklarız:",
+          "periods": {
+            "account": {
+              "term": "Hesabın ve profilin:",
+              "text": "sen hesabını silmemizi isteyene kadar. İstediğinde 30 gün içinde sileriz."
+            },
+            "signIn": {
+              "term": "Giriş kodları ve oturumlar:",
+              "text": "kodların geçerlilik süresi {{codeMinutes}}. Oturumlar ise son kullanımdan {{sessionDays}} sonra sona erer."
+            },
+            "activity": {
+              "term": "“Katılıyorum” dediklerin, kaydettiğin etkinlikler ve pozisyonlar, takip ettiklerin ve biletlerin:",
+              "text": "sen kaldırana ya da hesabını silene kadar."
+            },
+            "usage": {
+              "term": "Tıklamalar, aramalar ve afiş okutmaları:",
+              "text": "bunları adın olmadan saklarız. Hesabını sildiğinde tıklamalarının hesabınla bağını da kaldırırız."
+            },
+            "emails": {
+              "term": "Mail kayıtları:",
+              "text": "hesabın var olduğu sürece sana hangi mailleri gönderdiğimizin kaydını, içerikleri olmadan tutarız."
+            },
+            "payouts": {
+              "term": "Para aktarımı kayıtları:",
+              "text": "Kanada vergi yasalarının gerektirdiği gibi, para aktarımından sonra altı yıl."
+            },
+            "outreach": {
+              "term": "Kulüplerin iletişim bilgileri:",
+              "text": "kulüple iletişime geçip geçmediğimize dair notlarımızla birlikte. Bir kulüp isterse onunla iletişime geçmeyi bırakır ve iletişim bilgilerini sileriz."
+            },
+            "messages": {
+              "term": "Mesajlar:",
+              "text": "sana yanıt vermek ve yazışmanın kaydını tutmak için ihtiyaç duyduğumuz sürece."
+            },
+            "logs": {
+              "term": "Sistem günlükleri:",
+              "text": "web sitemizin günlükleri 14 gün sonra silinir. Sunucumuzun kendi günlüklerinde IP adresleri ya da mail adresleri bulunabilir. Bunları yalnızca Wat2Do'yu çalıştırmak ve sorunlarını gidermek için ihtiyaç duyduğumuz sürece saklarız."
+            }
+          }
+        },
+        "security": {
+          "title": "Bilgileri nasıl koruyoruz",
+          "p1": "Kişisel bilgileri, ne kadar hassas olduklarına uygun önlemlerle koruruz: şifrelenmiş bağlantılar, parolasız giriş, hash'lenerek saklanan giriş kodları, oturum anahtarları ve IP adresleri, herkesin kayıtlarını gizli tutan veritabanı kuralları ve yalnızca ihtiyacı olan kişilere verilen erişim.",
+          "p2": "Hiçbir sistem tamamen güvenli değildir. Güvenlik önlemlerimiz kişisel bilgilerini etkileyecek şekilde ihlal edilirse ve bu durum ciddi bir zarar görmen konusunda gerçek bir risk doğurursa, yasanın gerektirdiği gibi hem sana hem de Kanada Gizlilik Komiserliği'ne (Office of the Privacy Commissioner of Canada) haber veririz."
+        },
+        "rights": {
+          "title": "Seçeneklerin ve hakların",
+          "p1": "Kendi başına yapabileceklerin:",
+          "choices": {
+            "emails": "Sabah mailini, hatırlatmaları ve değişiklik uyarılarını Ayarlar'dan ya da bu maillerin herhangi birindeki abonelikten çıkma linkinden kapatabilirsin. Giriş kodları ve biletler yine gelir, çünkü onlara ihtiyacın var.",
+            "profile": "Fotoğrafını, okulunu, fakülteni, ilgi alanlarını ve dilini Ayarlar'dan değiştirebilirsin.",
+            "activity": "İstediğin zaman “Katılıyorum” işaretini geri alabilir, kaydettiğin etkinlikleri kaldırabilir ve kulüpleri takip etmeyi bırakabilirsin.",
+            "analytics": "Google Analytics çerezlerini tarayıcından engelleyebilirsin."
+          },
+          "p2": "Bizden şunları da isteyebilirsin:",
+          "requests": {
+            "access": "Hakkında hangi kişisel bilgileri tuttuğumuzu, bunları nasıl kullandığımızı ve kimlerle paylaştığımızı sana söylememizi.",
+            "copy": "Bize verdiğin bilgilerin bir kopyasını, bilgisayarın okuyabileceği yaygın bir biçimde sana vermemizi.",
+            "correct": "Yanlış ya da eksik bilgileri düzeltmemizi.",
+            "delete": "Hesabını ve kişisel bilgilerini silmemizi.",
+            "withdraw": "Yasa saklamamızı zorunlu kılmadıkça, bilgilerini daha önce onay verdiğin bir amaç için kullanmayı bırakmamızı.",
+            "stopPublishing": "Yasanın sana bu hakkı verdiği yerlerde, bilgilerini herkese açık göstermeyi bırakmamızı ya da arama sonuçlarından çıkarılmasını sağlamamızı."
+          },
+          "p3": "Hesabındaki mail adresinden şu adrese yaz: <email>{{email}}</email>. Ücretsizdir ve 30 gün içinde yanıt veririz. Yazanın sen olduğunu doğrulamamız gerekebilir. Para aktarımı kayıtları gibi, yasanın saklamamızı zorunlu kıldığı bazı bilgileri de tutabiliriz.",
+          "p4": "Yanıtımız seni tatmin etmezse Kanada Gizlilik Komiserliği'ne (Office of the Privacy Commissioner of Canada) şikâyette bulunabilirsin. Quebec'te Commission d'accès à l'information kurumuna, Alberta ya da British Columbia'da ise o eyaletin Bilgi ve Gizlilik Komiserliği'ne (Information and Privacy Commissioner) de başvurabilirsin."
+        },
+        "others": {
+          "title": "Wat2Do'yu kullanmıyorsan",
+          "p1": "Tuttuğumuz bazı bilgiler Wat2Do'yu kullanmayan kişilerle ilgilidir: bir kulübün herkese açık gönderisinde etiketlenen kullanıcı adları, Instagram hesaplarımıza gönderilen mesajlar ve kulüplerin internette yayımlanmış mail adresleri.",
+          "p2": "Instagram hesaplarımızdan birine mesaj attığında, yanıt verebilmek için mesajını ve paylaştığın gönderileri okuruz. Nasıl yanıt vereceğimize karar verirken yapay zekâ da yardımcı olur. Hangilerini yanıtladığımızı bilmek için her yazışmanın kısa bir kaydını (hesap adı ve son mesaj) tutarız. Bir kulüp, sitede kendisiyle ilgili bir içeriği düzeltmemizi isterse yazdıklarını da saklarız. Mesaj metinlerini sistem günlüklerimize asla yazmayız.",
+          "p3": "Herkesle aynı haklara sahipsin: hakkında ne tuttuğumuzu sorabilir ve bunları kaldırmamızı isteyebilirsin. Bir kulüp de Instagram gönderilerimizde ona yer vermememizi ya da onunla iletişime geçmeyi bırakmamızı isteyebilir."
+        },
+        "children": {
+          "title": "Çocuklar",
+          "p1": "Wat2Do, üniversite ve kolej öğrencileri içindir. 13 yaşından küçük çocuklara yönelik değildir ve onların bilgilerini bilerek toplamayız. Quebec'te 14 yaşından küçük herkesin, bize kişisel bilgi vermeden önce ebeveyninin ya da vasisinin onayını alması gerekir. Bir çocuğun gereken onay olmadan bize kişisel bilgi verdiğini düşünüyorsan bize mail gönder, bilgileri silelim."
+        },
+        "changes": {
+          "title": "Bu politikadaki değişiklikler",
+          "p1": "Her değişikliği yeni yürürlük tarihiyle bu sayfada yayımlarız. Eski sürümleri de saklarız, istersen sana göndeririz. Bilgilerinin yeni bir şekilde kullanılması gibi önemli bir değişiklik geçerli olmadan önce sana mail ile ya da Wat2Do'da haber verir, yasanın gerektirdiği yerlerde onayını isteriz. Elimizde zaten bulunan bilgileri, yasanın gerektirdiği onay olmadan yeni bir şekilde kullanmayız."
+        },
+        "contact": {
+          "title": "İletişim",
+          "p1": "Gizlilikle ilgili soru, talep ve şikâyetlerini şu adrese gönder: <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

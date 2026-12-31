@@ -1,0 +1,165 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "התקדמות בהיכרות עם Wat2Do",
+      "start": "התחלה",
+      "personalize": "התאמה אישית",
+      "discover": "גילוי",
+      "unlock": "פתיחת Pro"
+    },
+    "chrome": {
+      "demo": "הדגמה"
+    },
+    "actions": {
+      "continue": "המשך",
+      "back": "חזרה",
+      "showMyWeek": "הצגת השבוע שלי",
+      "great": "מעולה",
+      "finish": "סיום",
+      "done": "סיום",
+      "continueWithoutPicks": "המשך בלי לבחור",
+      "editPicks": "עריכת הבחירות",
+      "restartDemo": "הדגמה מההתחלה"
+    },
+    "source": {
+      "eyebrow": "תצוגה מקדימה של ההדגמה",
+      "title": "ברוכים הבאים ל־Wat2Do",
+      "question": "איפה שמעתם עלינו?",
+      "groupLabel": "איך שמעתם על Wat2Do",
+      "previewLabel": "תצוגה מקדימה: אירועים לדוגמה בקמפוס"
+    },
+    "intent": {
+      "title": "מה אתם מחפשים בדרך כלל?",
+      "description": "בחרו כמה דברים, ולפיהם נבנה את הפיד הראשון שלכם.",
+      "groupLabel": "תחומי עניין בקמפוס",
+      "previewReady": "הפיד שלכם מתחיל להתגבש",
+      "previewEmpty": "בכל מקרה נמצא לכם אירועים קרובים ברחבי הקמפוס."
+    },
+    "availability": {
+      "title": "מתי אתם בדרך כלל פנויים?",
+      "description": "כך נוכל למצוא אירועים שבאמת תוכלו להגיע אליהם.",
+      "groupLabel": "זמנים פנויים",
+      "socialTitle": "עם מי אתם הולכים לאירועים בדרך כלל?",
+      "socialGroupLabel": "עם מי הולכים",
+      "weekPreviewTitle": "השבוע שלכם במבט מהיר",
+      "emptyWeek": "בחרו מתי אתם פנויים כדי לראות איך ייראה השבוע שלכם"
+    },
+    "eventMatch": {
+      "eyebrow": "תצוגה מקדימה: אירועים לדוגמה",
+      "title": "מצאנו אירועים שאולי באמת תלכו אליהם",
+      "description": "בחרו כמה שמוצאים חן בעיניכם.",
+      "pickedStatus": "נבחרו {{count}}/3, צריך לפחות 2 כדי להמשיך",
+      "reactionGroup": "תגובה לאירוע {{title}}",
+      "reactions": {
+        "interested": "אגיע",
+        "maybe": "אולי",
+        "notForMe": "לא בשבילי"
+      }
+    },
+    "payoff": {
+      "title": "יופי. הרדאר שלכם בקמפוס מוכן.",
+      "matched": "אירועים שמתאימים לכם השבוע: {{count}}.",
+      "strongestVibe": "הכי הקטע שלכם: {{vibe}}.",
+      "bestNight": "נראה שיום חמישי בערב הוא הזמן הכי טוב שלכם לצאת.",
+      "fallback": "הפיד הראשון שלכם מהקמפוס מוכן.",
+      "vibeAndMore": "{{vibes}} ועוד"
+    },
+    "buildWeek": {
+      "title": "הכנו לכם את השבוע הראשון ב־Wat2Do",
+      "descriptionWithPicks": "האירועים שתגיעו אליהם, מועדונים שמתאימים לכם והערבים הכי טובים לצאת: הכול מוכן.",
+      "descriptionWithoutPicks": "בינתיים הכנו לכם פיד התחלתי. אפשר לדייק אותו תוך כדי גלישה.",
+      "tonight": "הערב",
+      "tonightWithPick": "אירוע אחד ששווה לבדוק",
+      "tonightWithoutPick": "כדאי לחזור בקרוב",
+      "thisWeek": "השבוע",
+      "weekMatches": "אירועים שמתאימים לכם ממועדונים באזור Waterloo: {{count}}",
+      "clubsToFollow": "מועדונים שכדאי לעקוב אחריהם",
+      "clubSuggestions": "3 הצעות",
+      "freeFoodAlerts": "התראות על אוכל חינם",
+      "on": "פועלות",
+      "off": "כבויות"
+    },
+    "proUnlock": {
+      "badge": "שבועיים של Pro לניסיון",
+      "title": "שודרגתם ל־Wat2Do Pro",
+      "description": "14 ימים של המלצות אישיות על מה שקורה בקמפוס. בלי לשלם.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "הרדאר של הקמפוס נפתח",
+      "visualDescription": "התראות אישיות, האירועים שתגיעו אליהם והתוכנית השבועית שלכם, הכול במקום אחד.",
+      "benefits": {
+        "save": "סימון ״אגיע״ באירועים",
+        "follow": "מעקב אחרי מועדונים",
+        "alerts": "התראות מיידיות על מה שמתאים לכם",
+        "calendar": "סנכרון אירועים ליומן שלכם",
+        "food": "תזכורות על אוכל חינם ועל אישורי הגעה",
+        "profile": "גישה לפרופיל ההעדפות שלכם בקמפוס"
+      }
+    },
+    "challenge": {
+      "title": "השתמשו ב־Wat2Do השבוע והמשיכו ליהנות מ־Pro",
+      "description": "לחצו על ״אגיע״ ב־3 אירועים השבוע כדי להאריך את Pro ב־7 ימים.",
+      "label": "אתגר מגלי הקמפוס",
+      "progress": "{{count}} / {{total}} אירועים",
+      "reward": "הפרס: עוד 7 ימים של Pro",
+      "progressAria": "התקדמות באתגר",
+      "markedInterested": "{{count}} אירוע שסימנתם בו ״אגיע״ במהלך ההיכרות",
+      "markedInterested_one": "{{count}} אירוע שסימנתם בו ״אגיע״ במהלך ההיכרות",
+      "markedInterested_two": "{{count}} אירועים שסימנתם בהם ״אגיע״ במהלך ההיכרות",
+      "markedInterested_other": "{{count}} אירועים שסימנתם בהם ״אגיע״ במהלך ההיכרות"
+    },
+    "home": {
+      "badge": "ההדגמה הסתיימה",
+      "title": "היי, הנה מה ששווה לבדוק השבוע.",
+      "description": "זו תצוגה מקדימה של דף הבית האישי שלכם. שום נתונים לא נשמרו.",
+      "recommended": "בשבילכם",
+      "proTrialBadge": "ניסיון Pro: 14 ימים",
+      "saved": "השבוע אגיע",
+      "freeFood": "אוכל חינם לידכם",
+      "freeFoodPreview": "ערב פיצה ב־SLC Great Hall, יום חמישי 18:00",
+      "trialEnds": "הניסיון מסתיים בעוד 14 ימים",
+      "clubs": "מועדונים שאולי תאהבו",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "נשארו 14 ימים"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "חברים",
+        "clubExec": "הנהלת מועדון",
+        "orientation": "ימי אוריינטציה",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "חיפוש",
+        "poster": "פוסטר",
+        "other": "אחר"
+      },
+      "interests": {
+        "freeFood": "אוכל חינם",
+        "meetPeople": "להכיר אנשים",
+        "careerEvents": "אירועי קריירה",
+        "tech": "טכנולוגיה",
+        "arts": "אומנות",
+        "culture": "תרבות",
+        "sports": "ספורט",
+        "studySessions": "ללמוד ביחד",
+        "volunteering": "התנדבות",
+        "parties": "מסיבות",
+        "chillSocials": "מפגשים רגועים",
+        "somethingRandom": "משהו אקראי"
+      },
+      "availability": {
+        "tonight": "הערב",
+        "weekdaysAfterClass": "באמצע השבוע אחרי השיעורים",
+        "weekends": "סופי שבוע",
+        "lunchBreaks": "הפסקות צהריים",
+        "evenings": "בערבים",
+        "flexible": "הזמן שלי גמיש"
+      },
+      "social": {
+        "solo": "לבד",
+        "friends": "עם חברים",
+        "meet_people": "בקטע של להכיר אנשים"
+      }
+    }
+  }
+}

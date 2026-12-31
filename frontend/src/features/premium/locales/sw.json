@@ -1,0 +1,157 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Matukio yote ya ajira yanayostahili muda wako.",
+    "intro": "Matukio ya ajira ya chuo chako, pamoja na ya mtandaoni na yaliyo wazi kwa wote kutoka vyuo vingine {{schools}}. Ni {{price}} tu kwa mwezi.",
+    "tag": {
+      "hello": "Hujambo",
+      "myNameIs": "naitwa"
+    },
+    "plans": {
+      "label": "Jinsi ya kulipa",
+      "month": "{{price}} kwa mwezi",
+      "monthNote": "Ghairi wakati wowote",
+      "term": "{{price}} kwa muhula",
+      "termNote": "Miezi minne, yaani {{price}} kwa mwezi",
+      "join": "Jiunge: {{plan}}"
+    },
+    "testMode": {
+      "label": "Hali ya majaribio",
+      "note": "Hakuna pesa halisi inayokatwa. Lipa kwa kadi 4242 4242 4242 4242, tarehe yoyote ijayo na msimbo wowote."
+    },
+    "joined": {
+      "title": "Karibu, {{name}}.",
+      "titleNoName": "Karibu, umejiunga.",
+      "text": "Chagua fani hapa chini uone matukio yajayo.",
+      "waiting": "Tunathibitisha malipo yako. Itachukua sekunde chache.",
+      "late": "Malipo yako yanachukua muda mrefu kuliko kawaida. Angalia tena baada ya dakika moja."
+    },
+    "list": {
+      "events": "tukio la ajira",
+      "events_one": "tukio la ajira",
+      "events_other": "matukio ya ajira",
+      "positions": "nafasi ya ajira",
+      "positions_one": "nafasi ya ajira",
+      "positions_other": "nafasi za ajira",
+      "searchPlaceholder": "Tafuta kampuni, fani au klabu",
+      "fields": "Chuja kwa fani",
+      "allSchools": "Vyuo vyote",
+      "online": "Mtandaoni",
+      "open": "Wazi kwa vyuo vyote",
+      "emptyTitle": "Hakuna kitu hapa kwa sasa",
+      "emptyText": "Klabu huweka matukio mapya kila siku. Jaribu fani nyingine au ondoa vichujio."
+    },
+    "topics": {
+      "tech": "Teknolojia",
+      "consulting": "Consulting",
+      "medicine": "Udaktari",
+      "mcat": "Maandalizi ya MCAT",
+      "lsat": "Maandalizi ya LSAT",
+      "finance": "Fedha",
+      "quant": "Quant",
+      "law": "Sheria",
+      "engineering": "Uhandisi",
+      "networking": "Networking",
+      "resume_interview": "CV na mahojiano ya kazi",
+      "hackathon": "Hackathon",
+      "general_career": "Misingi ya ajira"
+    },
+    "card": {
+      "yourCampus": "Chuoni kwako",
+      "online": "Mtandaoni, unaweza kujiunga ukiwa popote",
+      "open": "Wazi kwa wanafunzi wa chuo chochote",
+      "ask": "Uliza klabu kama unatoka chuo kingine",
+      "with": "Pamoja na {{companies}}"
+    },
+    "locked": {
+      "title": "Mengine {{number}}",
+      "text": "Jiunge uone yaliyobaki."
+    },
+    "inside": {
+      "title": "Unachopata",
+      "eventsTitle": "Matukio ya vyuo vingine unayoweza kuhudhuria kweli",
+      "eventsText": "Ya mtandaoni au yaliyo wazi kwa mwanafunzi yeyote yanakuja kwanza. Tangazo lisiposema nani anaweza kuja, kadi ya tukio inakuambia uulize klabu.",
+      "campusTitle": "Kila kitu cha chuoni kwako",
+      "campusText": "Vikao na waajiri, mashindano ya kutatua changamoto za biashara, mazungumzo yasiyo rasmi (coffee chats) na warsha.",
+      "companiesTitle": "Nani atakuwepo",
+      "companiesText": "Kampuni ikiandaa, ikidhamini au ikihudhuria tukio, unaona jina lake kabla hujaenda.",
+      "fieldsTitle": "Fani yako tu",
+      "fieldsText": "Teknolojia, consulting, udaktari, uhandisi, sheria na nyingine. Chagua moja uone hiyo tu.",
+      "note": "Mtandaoni sasa hivi: {{online}} kati ya {{events}}. Wazi kwa vyuo vyote: {{open}}. Ghairi wakati wowote na uendelee kutumia hadi mwisho wa muda uliolipia."
+    },
+    "company": {
+      "title": "Unatafuta wanafunzi wa kuajiri?",
+      "text": "Pata matukio haya haya kama data kwa timu yako, {{price}} kwa mwezi.",
+      "action": "Angalia data ya kampuni"
+    },
+    "pointer": {
+      "title": "Unatafuta matukio nje ya chuo chako?",
+      "text": "Wat's Next inakuongezea matukio ya ajira ya mtandaoni na yaliyo wazi kwa wote kutoka vyuo vingine {{schools}}.",
+      "action": "Angalia"
+    },
+    "data": {
+      "title": "Matukio ya ajira ya vyuoni, kama data.",
+      "intro": "Matukio yote yajayo ya ajira kutoka vyuo {{schools}}, kupitia API moja rahisi. Bei ni {{plan}}.",
+      "getKey": "Pata ufunguo: {{plan}}",
+      "manageKeys": "Simamia funguo zako",
+      "joined": "Karibu, umejiunga. Tengeneza ufunguo wako wa kwanza uanze.",
+      "recordTitle": "Rekodi moja",
+      "recordText": "Tukio halisi, kama API inavyolituma. Ukweli tu: hakuna maelezo ya picha, picha wala anwani za barua pepe.",
+      "tryTitle": "Jaribu",
+      "tryText": "Ombi hili linaleta matukio ya teknolojia ya mtandaoni. Weka ufunguo wako mahali pa w2d_your_key.",
+      "filtersTitle": "Vichujio",
+      "filtersText": "Ongeza chochote kati ya hivi kwenye anwani, kimoja au kadhaa pamoja.",
+      "filters": {
+        "topic": "Fani, kama tech au consulting",
+        "school": "Jina fupi la chuo, kama uwaterloo",
+        "online": "true kwa matukio ya mtandaoni tu",
+        "open_to": "Nani anaweza kuja, kama any_student",
+        "company": "Kampuni iliyotajwa kwenye tukio",
+        "time": "Tarehe na saa, kama 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor kutoka kwenye jibu la mwisho, ili kupata ukurasa unaofuata"
+      },
+      "limitsTitle": "Vikomo",
+      "limits": "Maombi {{minute}} kwa dakika, {{month}} kwa mwezi, na rekodi {{page}} kwa ukurasa."
+    },
+    "billing": {
+      "tab": "Malipo",
+      "company": "Data ya kampuni",
+      "active": "Kinatumika",
+      "pastDue": "Malipo yameshindikana",
+      "ending": "Kimeghairiwa",
+      "next": "Malipo yajayo: {{price}} tarehe {{date}}",
+      "ends": "Unaweza kukitumia hadi {{date}}. Hutatozwa tena.",
+      "ended": "Kiliisha tarehe {{date}}.",
+      "pastDueText": "Malipo yako ya mwisho hayakupita. Badilisha kadi yako ili ubaki na kifurushi chako.",
+      "card": "{{brand}} inayoishia na {{last4}}",
+      "cardExpires": "Mwisho wa kadi: {{exp}}",
+      "changeCard": "Badilisha kadi",
+      "cancel": "Ghairi kifurushi",
+      "cancelTitle": "Ghairi {{plan}}?",
+      "cancelText": "Utaendelea kukitumia hadi {{date}}. Baada ya hapo kitaisha, na hutatozwa tena.",
+      "cancelTextCompany": "Funguo zako zitafanya kazi hadi {{date}}. Baada ya hapo zitaacha kufanya kazi, na hutatozwa tena.",
+      "keep": "Baki nacho",
+      "resume": "Endelea na kifurushi",
+      "joinAgain": "Jiunge tena",
+      "emptyTitle": "Bado huna kifurushi",
+      "emptyText": "Kifurushi chako, kadi yako na risiti zako zitakuwa hapa.",
+      "emptyAction": "Angalia Wat's Next",
+      "payments": "Malipo yaliyopita",
+      "open": "Haijalipwa",
+      "receipt": "Risiti",
+      "loadFailed": "Imeshindikana kufungua malipo yako."
+    },
+    "keys": {
+      "title": "Funguo za API",
+      "create": "Ufunguo mpya",
+      "empty": "Bado huna ufunguo. Tengeneza mmoja uanze.",
+      "ending": "Unaishia na {{last4}}",
+      "details": "Ulitengenezwa {{date}}. Maombi {{used}} kati ya {{limit}} mwezi huu.",
+      "newTitle": "Nakili ufunguo wako mpya sasa",
+      "newText": "Hutauona tena baada ya sasa. Utunze kwa usalama kama nenosiri.",
+      "delete": "Futa ufunguo unaoishia na {{last4}}",
+      "deleteTitle": "Futa ufunguo huu?",
+      "deleteText": "Chochote kinachotumia ufunguo unaoishia na {{last4}} kitaacha kufanya kazi mara moja."
+    }
+  }
+}

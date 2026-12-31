@@ -1,0 +1,163 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "新手導覽進度",
+      "start": "開始",
+      "personalize": "個人化",
+      "discover": "探索",
+      "unlock": "解鎖"
+    },
+    "chrome": {
+      "demo": "示範"
+    },
+    "actions": {
+      "continue": "繼續",
+      "back": "上一步",
+      "showMyWeek": "看我的一週",
+      "great": "太好了",
+      "finish": "完成",
+      "done": "完成",
+      "continueWithoutPicks": "不選，直接繼續",
+      "editPicks": "修改選擇",
+      "restartDemo": "重新開始示範"
+    },
+    "source": {
+      "eyebrow": "示範預覽",
+      "title": "歡迎來到 Wat2Do",
+      "question": "你是從哪裡知道我們的？",
+      "groupLabel": "你是從哪裡知道 Wat2Do 的",
+      "previewLabel": "預覽：校園活動範例"
+    },
+    "intent": {
+      "title": "你平常都在找什麼？",
+      "description": "選幾個就好，我們會依此準備你的第一份活動推薦。",
+      "groupLabel": "校園興趣",
+      "previewReady": "開始準備你的活動推薦",
+      "previewEmpty": "我們還是會幫你找校園裡即將舉行的活動。"
+    },
+    "availability": {
+      "title": "你通常什麼時候有空？",
+      "description": "這樣我們才能找到你真的去得了的活動。",
+      "groupLabel": "有空的時間",
+      "socialTitle": "你通常跟誰一起去？",
+      "socialGroupLabel": "跟誰去",
+      "weekPreviewTitle": "你的一週總覽",
+      "emptyWeek": "選擇有空的時間，預覽你的一週"
+    },
+    "eventMatch": {
+      "eyebrow": "示範預覽：活動範例",
+      "title": "我們找到幾場你可能真的會去的活動",
+      "description": "選幾場你有興趣的。",
+      "pickedStatus": "已選 {{count}}/3，至少選 2 場才能繼續",
+      "reactionGroup": "對 {{title}} 的反應",
+      "reactions": {
+        "interested": "會參加",
+        "maybe": "再看看",
+        "notForMe": "沒興趣"
+      }
+    },
+    "payoff": {
+      "title": "不錯喔，你的校園雷達準備好了。",
+      "matched": "這週有 {{count}} 場活動適合你。",
+      "strongestVibe": "最對你胃口的：{{vibe}}。",
+      "bestNight": "看來星期四晚上最適合你出門玩。",
+      "fallback": "你的第一份校園活動推薦準備好了。",
+      "vibeAndMore": "{{vibes}} 等等"
+    },
+    "buildWeek": {
+      "title": "你的第一週 Wat2Do 行程排好了",
+      "descriptionWithPicks": "你會參加的活動、適合你的社團，還有最適合出門的晚上，都準備好了。",
+      "descriptionWithoutPicks": "我們先幫你準備了一份入門推薦，你可以邊逛邊調整。",
+      "tonight": "今晚",
+      "tonightWithPick": "1 場值得看看的活動",
+      "tonightWithoutPick": "晚點再來看看",
+      "thisWeek": "這週",
+      "weekMatches": "Waterloo 一帶的社團有 {{count}} 場活動適合你",
+      "clubsToFollow": "值得追蹤的社團",
+      "clubSuggestions": "3 個建議",
+      "freeFoodAlerts": "免費食物通知",
+      "on": "已開啟",
+      "off": "已關閉"
+    },
+    "proUnlock": {
+      "badge": "Pro 免費試用 2 週",
+      "title": "你已升級到 Wat2Do Pro",
+      "description": "接下來 14 天，用個人化推薦探索校園，不用付款。",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "校園雷達已解鎖",
+      "visualDescription": "個人化通知、你會參加的活動和每週計畫，全都在同一個地方。",
+      "benefits": {
+        "save": "在活動上點「會參加」",
+        "follow": "追蹤社團",
+        "alerts": "有適合你的活動就立即通知",
+        "calendar": "把活動同步到你的行事曆",
+        "food": "有免費食物、該回覆出席時提醒你",
+        "profile": "解鎖你的校園喜好檔案"
+      }
+    },
+    "challenge": {
+      "title": "這週多用 Wat2Do，讓 Pro 繼續下去",
+      "description": "這週在 3 場活動上點「會參加」，Pro 就能延長 7 天。",
+      "label": "校園探險家挑戰",
+      "progress": "{{count}} / {{total}} 場活動",
+      "reward": "獎勵：Pro 延長 7 天",
+      "progressAria": "挑戰進度",
+      "markedInterested": "你在新手導覽中把 {{count}} 場活動標為會參加",
+      "markedInterested_other": "你在新手導覽中把 {{count}} 場活動標為會參加"
+    },
+    "home": {
+      "badge": "示範完成",
+      "title": "嗨，這些是這週值得看看的活動。",
+      "description": "這是你的個人化首頁預覽，沒有儲存任何資料。",
+      "recommended": "為你推薦",
+      "proTrialBadge": "Pro 試用：14 天",
+      "saved": "這週會參加",
+      "freeFood": "你附近的免費食物",
+      "freeFoodPreview": "SLC Great Hall 披薩之夜，週四晚上 6:00",
+      "trialEnds": "試用將在 14 天後結束",
+      "clubs": "你可能會喜歡的社團",
+      "clubsPreview": "EngSoc、CS Club、Velocity",
+      "remaining": "還剩 14 天"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "朋友",
+        "clubExec": "社團幹部",
+        "orientation": "迎新活動",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "搜尋",
+        "poster": "海報",
+        "other": "其他"
+      },
+      "interests": {
+        "freeFood": "免費食物",
+        "meetPeople": "認識新朋友",
+        "careerEvents": "職涯活動",
+        "tech": "科技",
+        "arts": "藝術",
+        "culture": "文化",
+        "sports": "運動",
+        "studySessions": "讀書會",
+        "volunteering": "當志工",
+        "parties": "派對",
+        "chillSocials": "輕鬆聚會",
+        "somethingRandom": "來點意想不到的"
+      },
+      "availability": {
+        "tonight": "今晚",
+        "weekdaysAfterClass": "平日下課後",
+        "weekends": "週末",
+        "lunchBreaks": "午休時間",
+        "evenings": "晚上",
+        "flexible": "時間彈性"
+      },
+      "social": {
+        "solo": "自己去",
+        "friends": "跟朋友一起",
+        "meet_people": "想認識新朋友"
+      }
+    }
+  }
+}

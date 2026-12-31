@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Pengaturanmu sudah tersimpan.",
+    "saveError": "Pengaturanmu gagal disimpan. Perubahanmu masih ada di sini.",
+    "tabs": {
+      "profile": "Profil",
+      "notifications": "Notifikasi",
+      "appearance": "Tampilan",
+      "promoter": "Program promoter"
+    },
+    "profile": {
+      "title": "Informasi profil",
+      "description": "Atur detail dan preferensi profilmu",
+      "status": "Status profil",
+      "statusComplete": "Profilmu sudah siap dan lengkap",
+      "statusIncomplete": "Lengkapi profilmu untuk menyimpan preferensi acara kampusmu",
+      "email": "Email",
+      "editProfile": "Edit profil",
+      "completeProfile": "Lengkapi profil",
+      "school": "Universitas",
+      "selectSchool": "Pilih universitas",
+      "faculty": "Fakultas",
+      "selectFaculty": "Pilih fakultas",
+      "firstYearStudent": "Mahasiswa tahun pertama",
+      "interests": "Minat",
+      "selectInterests": "Pilih minatmu",
+      "avatarAlt": "Avatar",
+      "changeAvatar": "Pilih avatar baru"
+    },
+    "notifications": {
+      "title": "Preferensi notifikasi",
+      "description": "Pilih cara kamu mau dikabari soal acara dan info terbaru",
+      "morningEmail": "Email pagi",
+      "morningEmailDesc": "Setiap pukul 09.00, dapatkan semua acara dan posisi yang ditambahkan di universitasmu dalam 24 jam terakhir.",
+      "eventReminder": "Pengingat acara",
+      "eventReminderDesc": "Dapatkan email sekitar satu jam sebelum acara yang kamu pilih.",
+      "eventChange": "Info perubahan acara",
+      "eventChangeDesc": "Langsung dapat email saat ada perubahan di acara yang kamu pilih.",
+      "loadFailed": "Preferensi notifikasimu gagal dimuat.",
+      "retry": "Coba lagi"
+    },
+    "appearance": {
+      "language": "Bahasa",
+      "languageDescription": "Pilih bahasa yang kamu mau"
+    }
+  }
+}

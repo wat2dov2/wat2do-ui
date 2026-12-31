@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "Acha",
+    "confirm": "Thibitisha",
+    "saving": "Inahifadhi...",
+    "edit": "Hariri",
+    "delete": "Futa",
+    "success": "Imefaulu",
+    "error": "Kosa",
+    "search": "Tafuta",
+    "later": "Baadaye",
+    "or": "au",
+    "separatorBullet": "•",
+    "free": "Bure",
+    "backToTop": "Rudi juu",
+    "cancelled": "Limeghairiwa",
+    "registration": "Kujisajili",
+    "registrationRequired": "Lazima ujisajili",
+    "price": "Bei: {{price}}",
+    "active": "Inatumika",
+    "inactive": "Haitumiki",
+    "yes": "Ndiyo",
+    "no": "Hapana",
+    "live": "Linaendelea",
+    "none": "Hakuna",
+    "noDescription": "Hakuna maelezo",
+    "justNow": "Sasa hivi",
+    "minuteAgo": "dakika {{count}} iliyopita",
+    "minuteAgo_one": "dakika {{count}} iliyopita",
+    "minuteAgo_other": "dakika {{count}} zilizopita",
+    "hourAgo": "saa {{count}} iliyopita",
+    "hourAgo_one": "saa {{count}} iliyopita",
+    "hourAgo_other": "saa {{count}} zilizopita",
+    "dayAgo": "siku {{count}} iliyopita",
+    "dayAgo_one": "siku {{count}} iliyopita",
+    "dayAgo_other": "siku {{count}} zilizopita",
+    "minuteAgoCompact": "Dakika {{count}} nyuma",
+    "hourAgoCompact": "Saa {{count}} nyuma",
+    "dayAgoCompact": "Siku {{count}} nyuma",
+    "moreFilters": "Vichujio zaidi",
+    "event": "tukio",
+    "events": "matukio",
+    "generating": "Inatengeneza...",
+    "pleaseWait": "Subiri kidogo...",
+    "submitting": "Inatuma...",
+    "uploading": "Inapakia…",
+    "loading": "Inafungua...",
+    "loadingStatus": "Inafungua",
+    "loadingPage": "Inafungua ukurasa...",
+    "actions": "Vitendo",
+    "view": "Tazama",
+    "never": "Haijawahi",
+    "back": "Rudi",
+    "continue": "Endelea",
+    "tryAgain": "Jaribu tena",
+    "at": "kuanzia",
+    "of": "kati ya",
+    "share": "Sambaza",
+    "export": "Hamisha",
+    "addToCalendar": "Weka kwenye kalenda",
+    "report": "Ripoti",
+    "download": "Pakua",
+    "done": "Nimemaliza",
+    "close": "Funga",
+    "copied": "Umenakili",
+    "copy": "Nakili",
+    "copyFailed": "Imeshindikana kunakili. Chagua maandishi uyanakili mwenyewe.",
+    "closeDialog": "Funga dirisha",
+    "select": "Chagua…",
+    "selectPlaceholder": "Chagua...",
+    "imageLoadErrorAlt": "Imeshindikana kufungua picha",
+    "logo": "Nembo",
+    "clearFilters": "Ondoa vichujio",
+    "all": "Zote",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>limeongezwa {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Mapya"
+    },
+    "addedToWat2Do": "Limeongezwa kwenye Wat2Do",
+    "postedBy": "Limewekwa na",
+    "scrollBack": "Sogeza nyuma",
+    "scrollForward": "Sogeza mbele"
+  },
+  "errorBoundary": {
+    "title": "Kuna hitilafu imetokea",
+    "message": "Kuna hitilafu ambayo hatukuitarajia. Jaribu kufungua ukurasa upya.",
+    "refreshPage": "Fungua ukurasa upya"
+  },
+  "navigation": {
+    "events": "Matukio",
+    "submit": "Tuma",
+    "clubs": "Klabu",
+    "positions": "Nafasi",
+    "myEvents": "Matukio yangu",
+    "admin": "Usimamizi",
+    "adminPanel": "Paneli ya usimamizi",
+    "clubPanel": "Paneli ya klabu",
+    "clubPanelTooltip": "Simamia klabu yako",
+    "mission": "Lengo letu",
+    "about": "Kutuhusu",
+    "primary": "Menyu kuu",
+    "openMenu": "Fungua menyu",
+    "switchToLightMode": "Tumia mandhari meupe",
+    "switchToDarkMode": "Tumia mandhari meusi",
+    "profile": "Profaili"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Tunataka kusaidia biashara moja iliyo karibu na {{schoolName}} kwa kuitangaza hapa bure.",
+      "cta": "Jaza fomu"
+    },
+    "examSeason": {
+      "message": "Kila la heri kwenye mitihani! 🍀",
+      "cta": "Tazama matukio ya kupunguza stresi"
+    },
+    "localUniversity": "chuo chako",
+    "partnerEvent": {
+      "message": "Pop-up ya <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Pata punguzo la {{discount}} kwa msimbo {{code}}.",
+      "messageWithoutVenue": "Pop-up ya <partnerLink>{{partner}}</partnerLink>: {{when}}. Pata punguzo la {{discount}} kwa msimbo {{code}}.",
+      "cta": "Tazama posti",
+      "ctaWithoutPost": "Tazama tukio"
+    },
+    "termStart": {
+      "spring": "Muhula wa machipuko unaanza {{date}}. Kaa macho, matukio yataanza kumiminika! 🎒",
+      "winter": "Muhula wa baridi unaanza {{date}}. Kaa macho, matukio yataanza kumiminika! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Chaguo la vidakuzi",
+    "message": "Tunatumia vidakuzi vya hiari kuona jinsi tovuti inavyotumika, ili tuboreshe Wat2Do.",
+    "policy": "Soma Sera yetu ya Faragha",
+    "reject": "Kataa",
+    "accept": "Kubali",
+    "change": "Badilisha chaguo la vidakuzi"
+  },
+  "siteMessage": {
+    "open": "Uliza Wat2Do",
+    "title": "Uliza Wat2Do",
+    "prompt": "Habari! Niulize kuhusu matukio yaliyopo, klabu fulani au Wat2Do. Mimi ni AI, na timu yetu pia husoma ujumbe huu.",
+    "placeholder": "Uliza chochote",
+    "send": "Tuma",
+    "received": "Asante, tumeupata! Mtu wa timu yetu atauangalia.",
+    "leaveEmail": "Andika barua pepe yako hapa ukitaka jibu.",
+    "aiHelper": "Msaidizi wa AI",
+    "writing": "Msaidizi wa AI anaandika"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Karibu wat2do",
+      "description": "Gundua matukio ya chuoni, ungana na klabu, na usipitwe na chochote kinachoendelea."
+    },
+    "signIn": {
+      "title": "Ingia",
+      "description": "Chagua njia ya kuendelea",
+      "username": "jina la akaunti",
+      "signInToSavePreferences": "Ingia ili uhifadhi mapendeleo yako",
+      "continueWithGoogle": "Endelea na Google"
+    },
+    "signOut": {
+      "logOut": "Toka"
+    },
+    "getStarted": "Anza",
+    "profile": {
+      "title": "Chagua kitivo chako",
+      "description": "Chagua kitivo na mwaka wako",
+      "firstYearQuestion": "Je, uko mwaka wa kwanza?"
+    },
+    "interests": {
+      "description": "Chagua mada zinazokuvutia",
+      "selected": "zimechaguliwa"
+    },
+    "allSet": {
+      "title": "Kila kitu tayari!",
+      "description": "Sasa unaweza kuanza kugundua matukio",
+      "year": "Mwaka",
+      "firstYear": "Mwaka wa kwanza",
+      "returningStudent": "Mwaka wa pili au zaidi",
+      "startExploring": "Anza kugundua"
+    },
+    "otp": {
+      "description": "Andika msimbo wa tarakimu 6 uliotumwa kwa {{email}}",
+      "verifying": "Inathibitisha...",
+      "enterCode": "Andika msimbo wa kuthibitisha",
+      "changeEmail": "Badilisha barua pepe",
+      "verifyEmail": "Thibitisha barua pepe yako"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Vichujio",
+    "resetFilters": "Ondoa vichujio",
+    "date": "Tarehe",
+    "startsFrom": "Kuanzia",
+    "startDate": "Tarehe ya kuanza",
+    "startTime": "Saa ya kuanza",
+    "title": "Jina",
+    "location": "Mahali",
+    "price": "Bei",
+    "minimumPrice": "Bei ya chini",
+    "added_at": "Mapya",
+    "category": "Aina",
+    "food": "Chakula",
+    "employersOnCampus": "Matukio ya networking",
+    "freeFoodOnCampus": "Chakula cha bure",
+    "competitions": "Mashindano",
+    "featured": "Yaliyoangaziwa",
+    "sportsGame": "Mechi za timu za chuo",
+    "recurring": "Ya kujirudia",
+    "searchFood": "Tafuta chakula...",
+    "addedSince": "Yaliyoongezwa tangu",
+    "sort": "Panga",
+    "min": "Chini",
+    "max": "Juu",
+    "today": "Leo",
+    "forYou": "Yanayokufaa",
+    "going": "Nitaenda",
+    "dateRange": "Kipindi cha tarehe",
+    "dayOfWeek": "Siku ya wiki",
+    "onlyShowEventsRequiringRegistration": "Onyesha tu matukio ambayo lazima ujisajili",
+    "maxPrice": "Bei ya juu",
+    "asc": "Kupanda",
+    "desc": "Kushuka",
+    "ascending": "Kupanda",
+    "descending": "Kushuka",
+    "club": "Klabu",
+    "searchClub": "Tafuta klabu...",
+    "noClubs": "Hakuna klabu",
+    "anyPrice": "Bei yoyote",
+    "clearSection": "Ondoa: {{section}}",
+    "allLocations": "Mahali popote",
+    "hostScope": {
+      "label": "Nani anaandaa matukio",
+      "clubs": "Klabu tu",
+      "all": "Klabu na chuo",
+      "institutional": "Chuo tu"
+    },
+    "otherPlaces": "Mahali pengine",
+    "searchLocations": "Tafuta mahali",
+    "noLocations": "Bado hakuna mahali",
+    "noLocationMatches": "Hakuna mahali panapolingana",
+    "locationCount": "mahali {{count}}",
+    "locationCount_one": "mahali {{count}}",
+    "locationCount_other": "mahali {{count}}",
+    "selectAllMatches": "Chagua tokeo {{count}}",
+    "selectAllMatches_one": "Chagua tokeo {{count}}",
+    "selectAllMatches_other": "Chagua matokeo yote {{count}}"
+  },
+  "commands": {
+    "commands": "Amri",
+    "personal": "Binafsi",
+    "personalSettings": "Mipangilio binafsi",
+    "commandPalette": "Orodha ya amri",
+    "commandPaletteDescription": "Tafuta amri, vitendo na mipangilio",
+    "commandPaletteDescriptionDefault": "Tafuta amri ya kutekeleza...",
+    "typeCommand": "Andika amri au tafuta...",
+    "searchEvents": "Tafuta matukio",
+    "showTodaysEvents": "Onyesha matukio ya leo",
+    "showFreeEvents": "Onyesha matukio ya bure",
+    "showPersonalizedEvents": "Onyesha matukio yanayokufaa",
+    "openFilters": "Fungua vichujio",
+    "createNewEvent": "Tuma tukio",
+    "goingEvents": "Matukio nitakayoenda",
+    "notificationPreferences": "Mapendeleo ya arifa",
+    "themeAppearance": "Mandhari",
+    "helpSupport": "Msaada",
+    "signInToUnlockFeatures": "Ingia ili utumie vipengele zaidi",
+    "editProfile": "Hariri profaili",
+    "createProfile": "Tengeneza profaili"
+  },
+  "days": {
+    "sunday": "Jumapili",
+    "monday": "Jumatatu",
+    "tuesday": "Jumanne",
+    "wednesday": "Jumatano",
+    "thursday": "Alhamisi",
+    "friday": "Ijumaa",
+    "saturday": "Jumamosi"
+  },
+  "forms": {
+    "eventImage": "Picha ya tukio",
+    "selectCategory": "Chagua aina",
+    "selectCategories": "Chagua aina",
+    "selectLocations": "Chagua mahali",
+    "selectFoods": "Chagua vyakula",
+    "selectDays": "Chagua siku",
+    "selectDate": "Chagua tarehe",
+    "selectLocation": "Chagua mahali",
+    "locationPlaceholder": "k.m. MC 1234, SLC Great Hall",
+    "selectPackage": "Chagua kifurushi",
+    "eventTitlePlaceholder": "k.m. Mazungumzo ya teknolojia: AI 2024",
+    "clubNamePlaceholder": "k.m. Klabu ya Sayansi ya Kompyuta",
+    "selectClub": "Chagua klabu",
+    "searchClubPlaceholder": "Tafuta klabu...",
+    "noClubFound": "Hakuna klabu iliyopatikana",
+    "descriptionPlaceholder": "Waambie watu tukio lako linahusu nini...",
+    "sourceUrl": "Linki ya chanzo",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Hapa panahitaji linki, kama instagram.com/p/abc.",
+    "linkHttpsAdded": "Tumekuongezea https",
+    "priceUnreadable": "Hatuwezi kusoma bei hii. Iandike kama 12.50, au bure.",
+    "poster": {
+      "uploading": "Inapakia bango",
+      "reading": "Inasoma bango",
+      "filled": "Tumekujazia sehemu hizi. Zikague, kisha utume.",
+      "title": "Jina",
+      "date": "Tarehe",
+      "place": "Mahali",
+      "deadline": "Mwisho wa kutuma maombi",
+      "missing": "Haipo kwenye bango",
+      "unsure": "{{value}}. Hakikisha, huenda bango halisemi."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "k.m. Pizza, vitafunio",
+    "posterNamePlaceholder": "k.m. Bango la kampasi kuu 1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Chagua tukio",
+    "addCategoryPlaceholder": "Ongeza kategoria...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Bofya ili kupakia picha",
+    "clickToUpload": "Bofya ili kupakia",
+    "livePreview": "Litakavyoonekana",
+    "optionalDetails": "Maelezo ya hiari",
+    "name": "Jina",
+    "description": "Maelezo",
+    "unsavedChanges": "Hujahifadhi mabadiliko",
+    "unsavedChangesDescription": "Unataka kuhifadhi mabadiliko yako?",
+    "discard": "Usihifadhi",
+    "save": "Hifadhi",
+    "requiredInformation": "Maelezo ya lazima",
+    "clubName": "Jina la klabu",
+    "clubType": "Aina ya klabu",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Huru",
+    "clubNameRequired": "Andika jina la klabu",
+    "ownerEmail": "Barua pepe ya mmiliki",
+    "categories": "Kategoria",
+    "categoryRequired": "Chagua angalau kategoria moja",
+    "add": "Ongeza",
+    "clubPageUrl": "URL ya ukurasa wa klabu",
+    "clubPageUrlPlaceholder": "k.m. https://example.com au 123",
+    "instagramHandle": "Jina la Instagram",
+    "discordLink": "Linki ya Discord",
+    "titleRequired": "Andika kichwa",
+    "clubRequired": "Chagua klabu",
+    "occurrenceRequired": "Weka angalau tarehe na saa moja sahihi. Mwisho lazima uwe baada ya mwanzo.",
+    "locationRequired": "Andika mahali",
+    "schoolRequired": "Chagua chuo",
+    "pickDate": "Chagua tarehe",
+    "time": "Saa",
+    "occurrences": "Tarehe",
+    "startDateTime": "Tarehe na saa ya kuanza",
+    "endDateTime": "Tarehe na saa ya kuisha",
+    "addDate": "Ongeza tarehe",
+    "removeDate": "Ondoa tarehe",
+    "foodProvided": "Kuna chakula",
+    "registration": "Lazima ujisajili",
+    "coverImage": "Picha ya juu",
+    "jsonEditor": "Kihariri cha JSON",
+    "loadingEditor": "Inafungua kihariri...",
+    "clickToUploadOrPasteImage": "Bofya ili kupakia picha, au ibandike hapa",
+    "imageTypeError": "Tumia picha ya JPEG, PNG, WebP au GIF.",
+    "skipImageUpload": "Ruka na ujaze mwenyewe"
+  },
+  "categories": {
+    "artsAndCulture": "Sanaa",
+    "academicsAndScience": "Masomo",
+    "business": "Biashara",
+    "communityService": "Huduma kwa jamii",
+    "environment": "Mazingira",
+    "gamesAndRecreation": "Michezo",
+    "health": "Afya",
+    "mediaAndWeb": "Media",
+    "politicsAndAdvocacy": "Siasa",
+    "religionAndSpirituality": "Dini",
+    "events": "Matukio",
+    "clubs": "Klabu"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Jengo la wanafunzi",
+    "Library": "Maktaba",
+    "Gym": "Gym"
+  },
+  "foods": {
+    "Snacks": "Vitafunio",
+    "Pizza": "Pizza",
+    "Sandwiches": "Sandwichi",
+    "Salad": "Saladi",
+    "Dessert": "Kitindamlo",
+    "Drinks": "Vinywaji",
+    "Vegan": "Vegan",
+    "Gluten-free": "Bila gluteni"
+  },
+  "datePicker": {
+    "previousMonth": "Mwezi uliopita",
+    "nextMonth": "Mwezi unaofuata",
+    "pickDateTime": "Chagua tarehe na saa"
+  },
+  "search": {
+    "placeholder": "Tafuta matukio",
+    "clear": "Ondoa utafutaji wa matukio",
+    "ariaLabel": "Orodha ya matukio",
+    "suggestions": "Matukio na klabu zinazolingana"
+  },
+  "schools": {
+    "school": "Chuo",
+    "selectSchool": "Chagua chuo",
+    "searchPlaceholder": "Tafuta vyuo...",
+    "clearSearch": "Ondoa utafutaji",
+    "noSchoolFound": "Hakuna chuo kilichopatikana.",
+    "unknownSubdomainDocumentTitle": "Chuo hakijapatikana | Wat2Do",
+    "unknownSubdomainTitle": "Bado hatuna kampasi hiyo.",
+    "unknownSubdomainDescription": "Hakuna chuo kwenye anwani “{{school}}”. Chagua chuo chako uone kinachoendelea.",
+    "unknownSubdomainSuggestion": "Hakuna chuo kwenye anwani “{{school}}”. Ulimaanisha {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Tunafurahi kukufahamu!",
+    "about": {
+      "title": "Kwa nini tulitengeneza Wat2Do",
+      "summary": "Wat2Do inakuonyesha matukio ya klabu, chakula cha bure, sherehe, warsha na nafasi zilizo wazi kwenye klabu za vyuo kote Canada na Marekani, yote mahali pamoja, na tunaisasisha kila siku. Imetengenezwa na inaendeshwa na Tony na Erica, wanafunzi wawili wa University of Waterloo.",
+      "origin": "Wat2Do ilianza kwa sababu tulikuwa tumekaa tu bila la kufanya, basi. Tulitaka kupata vitu vya kufanya chuoni University of Waterloo, lakini hatukuwa na njia ya kuona kila kitu mahali pamoja. Tulipogundua njia ya kukusanya matukio kutoka Instagram, tulijua la kufanya.",
+      "captured": " Tangu Agosti 2025, Wat2Do imekusanya matukio zaidi ya {{events}} kutoka kwa klabu na vitengo vya chuo {{groups}} kwenye chuo {{count}}.",
+      "captured_one": " Tangu Agosti 2025, Wat2Do imekusanya matukio zaidi ya {{events}} kutoka kwa klabu na vitengo vya chuo {{groups}} kwenye chuo {{count}}.",
+      "captured_other": " Tangu Agosti 2025, Wat2Do imekusanya matukio zaidi ya {{events}} kutoka kwa klabu na vitengo vya chuo {{groups}} kwenye vyuo {{count}}.",
+      "belief": "Maisha ya chuo ni mojawapo ya nyakati nzuri zaidi za kujaribu kitu kipya. Klabu ambazo hukujua zipo mara nyingi huandaa matukio ya bei nafuu yanayomkaribisha kila mwanafunzi, kuanzia warsha na usiku wa michezo ya mezani hadi michezo ya viwanjani na mengine. Mengi yana chakula cha bure pia. Kama unatafuta k*zi (samahani), kuna matukio mengi yanayodhaminiwa na kampuni na matukio ya networking pia.",
+      "problem": "Tatizo halikuwa kwamba hakuna cha kufanya. Tatizo lilikuwa kusikia kuhusu matukio baada ya kupita.",
+      "signature": "- Tony na Erica"
+    },
+    "features": {
+      "title": "Unachoweza kufanya kwenye Wat2Do",
+      "schools": {
+        "title": "Badilisha chuo",
+        "desc": "Tumia menyu ya vyuo iliyo juu kushoto uone kinachoendelea kwenye chuo chochote."
+      },
+      "discover": {
+        "title": "Ona kinachoendelea",
+        "desc": "Ona matukio yaliyoangaziwa na matukio mapya, yachuje kwa chakula, bei na mengine, yatazame kwenye gridi, ramani au kalenda, na uwasambazie marafiki zako."
+      },
+      "positions": {
+        "title": "Nafasi zilizo wazi",
+        "desc": "Tazama nafasi zilizo wazi na fursa mbalimbali chuoni."
+      },
+      "clubs": {
+        "title": "Orodha ya klabu",
+        "desc": "Ona klabu zote za chuo chako. Kama wewe ni kiongozi wa klabu, dai umiliki wa ukurasa wake ili uusimamie."
+      },
+      "submit": {
+        "title": "Ongeza la kwako!",
+        "desc": "Ongeza tukio, nafasi au klabu ambayo bado haipo kwenye orodha."
+      },
+      "account": {
+        "title": "Ingia upate zaidi",
+        "desc": "Ukiwa na akaunti unaweza kuhifadhi matukio, kuonyesha utakayoenda ili upate vikumbusho na habari mpya, na kutumia zana za kuendesha klabu."
+      }
+    },
+    "help": {
+      "title": "Unavyoweza kutusaidia",
+      "description": "Bandika mabango ya Wat2Do chuoni ili kuwasaidia wanafunzi wengine kujua matukio kabla hayajafanyika. Mpango wetu wa mabango unakupa kila kitu unachohitaji ili kuanza.",
+      "action": "Saidia na mabango ya chuoni"
+    },
+    "form": {
+      "title": "Wasiliana nasi",
+      "description": "Tuma maswali, mapendekezo, masahihisho au mawazo ya ushirikiano moja kwa moja kwa timu ya Wat2Do.",
+      "email": "Anwani ya barua pepe",
+      "emailPlaceholder": "you@example.com",
+      "message": "Ujumbe",
+      "messagePlaceholder": "Tukusaidie vipi?",
+      "submit": "Tuma ujumbe",
+      "sending": "Inatuma ujumbe...",
+      "success": "Asante kwa kuwasiliana nasi. Ujumbe wako umetumwa.",
+      "sendAnother": "Tuma ujumbe mwingine",
+      "error": "Imeshindikana kutuma ujumbe wako. Jaribu tena."
+    },
+    "funding": {
+      "text": "Tunashukuru sana kwa msaada wa pesa kutoka mfuko wa ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " wa chama cha wanafunzi cha Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Nembo ya Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Tazama matukio",
+      "explore": "Tazama klabu"
+    },
+    "photos": {
+      "label": "Vyuo tulivyotembelea",
+      "alt": "Timu ya Wat2Do ikitembelea {{school}}",
+      "previous": "Picha iliyotangulia",
+      "next": "Picha inayofuata",
+      "position": "{{current}} kati ya {{total}}"
+    },
+    "businessSupport": {
+      "title": "Saidia biashara iliyo karibu na {{schoolName}}",
+      "description": "Pendekeza biashara ya karibu inayohitaji kuungwa mkono na wanafunzi.",
+      "formTitle": "Pendekeza biashara",
+      "formDescription": "Tuambie kwa nini inastahili kuungwa mkono. Tunakagua kila pendekezo kabla ya kuangazia biashara.",
+      "fields": {
+        "businessName": {
+          "label": "Jina la biashara"
+        },
+        "location": {
+          "label": "Mahali au anwani ya biashara"
+        },
+        "website": {
+          "label": "Tovuti au linki ya mtandao wa kijamii (si lazima)",
+          "hint": "Weka https:// au http:// mwanzoni mwa linki."
+        },
+        "discount": {
+          "label": "Punguzo kwa wanaotumia Wat2Do (si lazima)",
+          "hint": "Kwa mfano, punguzo la 10%. Eleza jinsi ya kulipata na masharti yoyote."
+        },
+        "reasonForSupport": {
+          "label": "Kwa nini biashara hii inahitaji kuungwa mkono?"
+        },
+        "proposedBannerText": {
+          "label": "Tangazo liseme nini?",
+          "hint": "Pendekeza ujumbe mfupi utakaowavutia wanafunzi kwenda huko."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Makadirio ya wanafunzi wanaofika kwa wiki",
+          "hint": "Makadirio tu yanatosha. Kama hujui, andika “Sina uhakika”."
+        },
+        "email": {
+          "label": "Anwani yako ya barua pepe",
+          "hint": "Tutaitumia tu kuwasiliana nawe kuhusu pendekezo lako."
+        }
+      },
+      "submit": "Tuma pendekezo",
+      "sending": "Inatuma pendekezo...",
+      "successTitle": "Tumepata pendekezo lako",
+      "success": "Asante kwa kusaidia jamii yako. Tutakagua pendekezo lako na kuwasiliana nawe tukihitaji maelezo zaidi.",
+      "sendAnother": "Pendekeza biashara nyingine",
+      "error": "Imeshindikana kutuma pendekezo lako. Majibu yako yamehifadhiwa hapa ili uweze kujaribu tena.",
+      "validation": {
+        "required": "Jaza sehemu hii.",
+        "email": "Andika anwani sahihi ya barua pepe.",
+        "website": "Andika linki ya http:// au https:// iliyo sahihi.",
+        "tooLong": "Andika herufi zisizozidi {{maximum}}.",
+        "messageTooLong": "Pendekezo lako ni refu mno. Fupisha majibu yako."
+      }
+    },
+    "schools": {
+      "title": "Kampasi zote kwenye Wat2Do",
+      "description": "Matukio ya klabu, chakula cha bure, sherehe na nafasi zilizo wazi kwenye klabu za vyuo kote Canada na Marekani. Chagua kampasi yako uone kinachoendelea."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Bure, bila akaunti",
+        "source": "Kutoka Instagram"
+      },
+      "titleLeadBefore": "Kila",
+      "titleWords": {
+        "event": "tukio la chuoni",
+        "networking": "tukio la networking",
+        "social": "tukio la kujumuika",
+        "position": "nafasi ya klabu"
+      },
+      "primaryAction": "Tazama matukio",
+      "secondaryAction": "Kuhusu sisi"
+    },
+    "problem": {
+      "title": "Matukio mengi ya chuoni hayafiki kwenye Instagram yako.",
+      "description": "Klabu za {{school}} hutangaza matukio kwenye akaunti zao za Instagram siku chache kabla, na Instagram huonyesha kila posti kwa baadhi tu ya wafuasi wao.",
+      "points": {
+        "buried": {
+          "title": "Yanapotea kati ya posti nyingi",
+          "description": "Kufuata klabu hakumaanishi kwamba unaona posti zake. Instagram huchagua kinachokufikia, na mabango ya matukio ni nadra kushinda posti nyingine zote."
+        },
+        "scattered": {
+          "title": "Mamia ya klabu, hakuna mahali pamoja pa kuziona",
+          "description": "Kila klabu, kila jumuiya na kila timu huposti kwenye akaunti yake. Huwezi kufuata mamia yao, kwa hiyo unasikia tu kuhusu yale ambayo marafiki zako wameposti tena."
+        },
+        "late": {
+          "title": "Unapata habari kesho yake",
+          "description": "Unaona picha za usiku wa kukutana na waajiri au chakula cha jioni cha bure, kisha unagundua ilikuwa jana."
+        },
+        "quiet": {
+          "title": "Chuo kinaonekana kimepoa",
+          "description": "Matukio yakiwa yametawanyika kwenye mamia ya akaunti, wiki inaweza kuonekana tupu hata kama klabu ziliandaa mambo mengi."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do inaweka yote kwenye ukurasa mmoja na kuyasasisha kila mara.",
+      "description": "Wat2Do husoma posti za klabu za {{school}} na kuorodhesha matukio na nafasi zilizo wazi inazopata, kwa kawaida ndani ya siku moja baada ya posti. Unaweza kutafuta, kuchuja na kuhifadhi unayotaka.",
+      "stats": {
+        "clubsLabel": "klabu tunayofuatilia ({{school}})",
+        "clubsLabel_one": "klabu tunayofuatilia ({{school}})",
+        "clubsLabel_other": "klabu tunazofuatilia ({{school}})",
+        "upcomingLabel": "tukio lijalo kwa sasa",
+        "upcomingLabel_one": "tukio lijalo kwa sasa",
+        "upcomingLabel_other": "matukio yajayo kwa sasa",
+        "newLabel": "tukio jipya ndani ya siku 7 zilizopita",
+        "newLabel_one": "tukio jipya ndani ya siku 7 zilizopita",
+        "newLabel_other": "matukio mapya ndani ya siku 7 zilizopita",
+        "networkingLabel": "tukio lijalo la networking",
+        "networkingLabel_one": "tukio lijalo la networking",
+        "networkingLabel_other": "matukio yajayo ya networking",
+        "freeFoodLabel": "tukio lijalo lenye chakula cha bure",
+        "freeFoodLabel_one": "tukio lijalo lenye chakula cha bure",
+        "freeFoodLabel_other": "matukio yajayo yenye chakula cha bure",
+        "positionsLabel": "nafasi ya klabu iliyo wazi",
+        "positionsLabel_one": "nafasi ya klabu iliyo wazi",
+        "positionsLabel_other": "nafasi za klabu zilizo wazi"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Chakula cha bure kwa mguso mmoja",
+        "description": "Washa kichujio cha Chakula cha bure uone tu matukio ya bure yenye chakula. Chuja zaidi kwa siku, bei, klabu na mahali."
+      },
+      "clubs": {
+        "title": "Gundua klabu ambazo hukujua zipo",
+        "description": "Tazama klabu za {{school}} na ufuate unazozipenda. Ukitaka kushiriki zaidi, nafasi zao zilizo wazi zipo hapa pia."
+      }
+    },
+    "faq": {
+      "title": "Maswali ya wanafunzi",
+      "items": {
+        "free": {
+          "question": "Je, Wat2Do ni ya bure?",
+          "answer": "Ndiyo. Wat2Do ni ya bure kwa wanafunzi, na unaweza kuangalia matukio yote bila akaunti. Ingia kwenye akaunti yako ili uweke “Nitaenda” kwenye matukio na upate vikumbusho."
+        },
+        "clubs": {
+          "question": "Je, lazima klabu yangu ifungue akaunti?",
+          "answer": "Hapana. Klabu yako ikiweka matukio kwenye akaunti ya Instagram iliyo wazi kwa wote, Wat2Do inayachukua yenyewe. Unaweza pia kudai umiliki wa ukurasa wa klabu yako ili uusimamie."
+        },
+        "speed": {
+          "question": "Matukio mapya yanaonekana baada ya muda gani?",
+          "answer": "Matukio mengi mapya yanaonekana ndani ya saa 19 baada ya klabu kuyachapisha."
+        },
+        "submit": {
+          "question": "Je, ninaweza kuongeza tukio mwenyewe?",
+          "answer": "Ndiyo. Litume kutoka kwenye ukurasa wa matukio. Pakia bango, na Wat2Do itakujazia maelezo."
+        },
+        "schools": {
+          "question": "Wat2Do ipo kwenye vyuo gani?",
+          "answer": "Wat2Do ipo kwenye chuo {{count}}. Kila chuo kina orodha yake ya matukio, na unaweza kubadilisha chuo kwenye sehemu ya juu ya ukurasa.",
+          "answer_one": "Wat2Do ipo kwenye chuo {{count}}. Kila chuo kina orodha yake ya matukio, na unaweza kubadilisha chuo kwenye sehemu ya juu ya ukurasa.",
+          "answer_other": "Wat2Do ipo kwenye vyuo {{count}} nchini Canada na Marekani. Kila chuo kina orodha yake ya matukio, na unaweza kubadilisha chuo kwenye sehemu ya juu ya ukurasa."
+        }
+      }
+    },
+    "closing": {
+      "title": "Yaone matukio ya wiki hii kabla hayajafanyika.",
+      "action": "Angalia matukio"
+    }
+  },
+  "footer": {
+    "tagline": "Chuo kizima, kwenye kalenda moja.",
+    "explore": "Gundua",
+    "company": "Kampuni",
+    "promote": "Pata pesa kwa mabango",
+    "supportLocal": "Pendekeza biashara ya karibu",
+    "dataPolicy": "Sera ya Data",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Imetengenezwa na wanafunzi, kwa wanafunzi.",
+    "social": "Mitandao ya kijamii",
+    "campuses": "Kampasi",
+    "allCampuses": "Kampasi zote"
+  },
+  "notFound": {
+    "title": "Ukurasa huu haupo.",
+    "description": "Huenda linki ina hitilafu au ukurasa umehamishwa. Rudi utafute kitu cha kufanya.",
+    "browseEvents": "Angalia matukio",
+    "browseClubs": "Angalia klabu"
+  }
+}

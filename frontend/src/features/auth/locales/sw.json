@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Gundua kinachoendelea chuoni.",
+    "loginRequired": "Lazima uingie kwanza",
+    "description": "Ingia au fungua akaunti ili uhifadhi matukio, upate yanayokufaa na ugundue kinachoendelea chuoni.",
+    "emailLabel": "Barua pepe",
+    "emailPlaceholder": "wewe@{{domain}}",
+    "emailHint": {
+      "at": "Ongeza @ na chuo chako, kama @{{example}}",
+      "oneAt": "Bakiza @ moja tu",
+      "space": "Ondoa nafasi tupu",
+      "start": "Ongeza sehemu iliyo kabla ya @",
+      "dots": "Angalia nukta na koma",
+      "school": "Malizia sehemu iliyo baada ya @, kama {{example}}",
+      "ending": "Ongeza mwisho wake, kama {{example}}"
+    },
+    "continue": "Endelea",
+    "continueWithGoogle": "Endelea na Google",
+    "googleRedirecting": "Inafungua Google...",
+    "googleCompleting": "Inakamilisha kuingia kwa Google...",
+    "googleCallbackDescription": "Tunakamilisha kuingia kwako kwa Google kwa usalama.",
+    "googleError": "Imeshindikana kuingia kwa Google. Jaribu tena.",
+    "googleWindowOpen": "Malizia kwenye dirisha la Google...",
+    "googleWindowBlocked": "Kivinjari chako kimezuia dirisha la Google. Ruhusu madirisha ibukizi (pop-ups) kwa tovuti hii, au endelea kwa barua pepe.",
+    "orContinueWithEmail": "au endelea kwa barua pepe",
+    "skipToOnboarding": "Endelea bila kuingia",
+    "verifyOtp": "Thibitisha msimbo",
+    "resendOtp": "Tuma msimbo tena",
+    "otpLabel": "Msimbo wa kuingia",
+    "otpDescription": "Tumetuma msimbo wa kuingia wenye tarakimu 6 kwa {{email}}. Uandike hapa chini ili uingie.",
+    "codeWait": {
+      "sentTo": "Tumetuma msimbo wa kuingia wenye tarakimu 6 kwa {{email}}. Unapaswa kufika ndani ya sekunde 15. Uandike hapa chini ili uingie.",
+      "nextIn": "Msimbo mpya baada ya {{time}}",
+      "sending": "Inatuma",
+      "sent": "Tumetuma msimbo mpya"
+    },
+    "invalidOtp": "Msimbo huu wa kuingia si sahihi au muda wake umeisha.",
+    "invalidLoginLink": "Linki hii ya kuingia si sahihi au muda wake umeisha.",
+    "genericError": "Kuna hitilafu imetokea. Jaribu tena.",
+    "backToLogin": "Rudi uingie",
+    "callbackDescription": "Thibitisha kuwa unaingia kwa {{email}}.",
+    "callbackContinue": "Endelea kuingia",
+    "consentHeading": "Data, usalama na matukio ya chuoni kwako",
+    "consentDescription": "Tunavyohakikisha kutafuta matukio ni salama na kunawafaa wanafunzi.",
+    "consentControlData": "Data ya profaili yako iko mikononi mwako, na unaweza kusasisha au kufuta akaunti yako wakati wowote.",
+    "consentNoSell": "Hatuuzi data yako kwa watu wengine wala kwa wafanyabiashara wa data.",
+    "consentAnonymized": "Tunaweza kukagua mienendo ya matumizi isiyoonyesha majina ili kuboresha utafutaji wa matukio.",
+    "consentAgreeTerms": "Ninakubali masharti ya jukwaa na sera ya matumizi yanayokubalika ya kutafuta matukio ya chuoni.",
+    "consentSubscribeUpdates": "Nitumieni mara mojamoja habari za vipengele vipya na matukio makubwa ya chuoni.",
+    "signedInAs": "Umeingia kama",
+    "signedInHeading": "Umeingia.",
+    "signedInDescription": "Unaweza kufunga dirisha hili na kuendelea ulipoishia.",
+    "signupPrompt": {
+      "onlyClaim": "Sisi ndio jukwaa pekee la matukio linalopitia Instagram kila siku kwa wanafunzi wa {{school}}",
+      "claim": "Tunapitia Instagram kila siku kutafuta matukio ya {{school}}",
+      "description": "Fungua akaunti bure ili uhifadhi matukio na upate kikumbusho kabla ya kila tukio kuanza.",
+      "upcomingEvents": "Matukio yajayo",
+      "openPositions": "Nafasi zilizo wazi",
+      "story": {
+        "title": "Kupitia Instagram kila siku ni ghali.",
+        "effort": "Tumetumia maelfu ya dola na maelfu ya saa ili kupunguza gharama. Tulinunua Mac mini, na inafanya kazi saa 24, siku 7 kwa wiki.",
+        "reads": "Katika saa 24 zilizopita imesoma profaili {{profiles}} za Instagram na tovuti {{websites}} za vyuo.",
+        "cost": "Zamani kazi hii iligharimu $100 kwa mwezi kwa chuo 1 tu. Sasa inagharimu $10 za umeme kwa mwezi kwa vyuo {{schools}}.",
+        "money": "Hatupati pesa kutokana na Wat2Do. Mfuko wa SLEF wa WUSA huko Waterloo na mishahara yetu wenyewe ya co-op hulipia gharama zinazobaki."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Uhandisi",
+      "mathematics": "Hisabati",
+      "science": "Sayansi",
+      "arts": "Sanaa",
+      "environment": "Mazingira",
+      "health": "Afya",
+      "appliedHealthSciences": "Sayansi tumizi za afya"
+    },
+    "stepProgress": "Hatua ya {{step}} kati ya {{total}}",
+    "doneTitle": "Uko tayari!",
+    "doneDescription": "Matukio ya chuoni yanayokufaa yako tayari. Ni wakati wa kugundua kinachoendelea karibu nawe.",
+    "doneButton": "Twende tuone",
+    "gooseName": "Bw. Goose",
+    "doneNextLabel": "Nipeleke Wat2Do!",
+    "gooseStep0": "Mambo!",
+    "gooseStep1": "Karibu kwenye familia ya Wat2Do! Sisi ni kundi lenye lengo 1: kutengeneza kumbukumbu nyingi iwezekanavyo katika muda wetu mfupi chuoni",
+    "gooseStep2": "Kila mtu hapa anapenda kitu tofauti. Wewe unapenda matukio ya aina gani?",
+    "gooseStep3WithSchool": "Wanafunzi wengine 5 wanapenda vitu vilevile kabisa! Sasa, kati ya matukio haya ya {{school}}, yapi yanakuvutia?",
+    "gooseStep3Default": "Safi sana, hivi ndivyo tunavyopata mambo mazuri. Yapi kati ya haya yanakuvutia?",
+    "gooseStep4": "Sawa, na uko kitivo gani?",
+    "year": {
+      "yesFirstYear": "Ndiyo, mgeni kabisa!",
+      "noReturning": "Hapana, nipo tangu zamani"
+    },
+    "events": {
+      "noEvents": "Hakuna matukio kwa sasa.",
+      "noEventsAvailable": "Hakuna matukio kwa sasa. Unaweza kuendelea bila kuchagua.",
+      "selectAriaLabel": "Chagua matukio yanayokuvutia"
+    },
+    "emails": {
+      "turnedOn": "Umeingia! Tumewasha barua pepe hizi. Zibadilishe wakati wowote.",
+      "current": "Hizi ndizo barua pepe tunazotuma. Zibadilishe wakati wowote.",
+      "done": "Tazama matukio",
+      "morningWhen": "Kila siku, {{time}}",
+      "morningWhat": "Matukio na nafasi mpya za chuo chako",
+      "reminderWhen": "{{time}} kabla",
+      "changeWhen": "Muda au mahali pakibadilika",
+      "pickedEvents": "Barua pepe kuhusu matukio unayochagua"
+    }
+  }
+}

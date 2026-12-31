@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Dekouvri sa k ap pase sou kanpis la.",
+    "loginRequired": "Ou dwe konekte",
+    "description": "Konekte oswa kreye yon kont pou sere evènman, pèsonalize fil evènman ou, epi dekouvri sa k ap pase sou kanpis la.",
+    "emailLabel": "Adrès imèl",
+    "emailPlaceholder": "ou@{{domain}}",
+    "emailHint": {
+      "at": "Ajoute @ ak inivèsite ou a, tankou @{{example}}",
+      "oneAt": "Kite yon sèl @",
+      "space": "Retire espas la",
+      "start": "Ajoute pati ki anvan @ la",
+      "dots": "Gade pwen yo ak vigil yo byen",
+      "school": "Fini pati ki apre @ la, tankou {{example}}",
+      "ending": "Ajoute fen an, tankou {{example}}"
+    },
+    "continue": "Kontinye",
+    "continueWithGoogle": "Kontinye ak Google",
+    "googleRedirecting": "N ap louvri Google...",
+    "googleCompleting": "N ap fini koneksyon Google la...",
+    "googleCallbackDescription": "N ap fini koneksyon Google ou a an sekirite.",
+    "googleError": "Koneksyon Google la pa rive fini. Eseye ankò.",
+    "googleWindowOpen": "Fini nan fenèt Google la...",
+    "googleWindowBlocked": "Navigatè ou a bloke fenèt Google la. Pèmèt fenèt pop-up pou sit sa a, oswa kontinye ak imèl.",
+    "orContinueWithEmail": "oswa kontinye ak imèl",
+    "skipToOnboarding": "Kontinye san konekte",
+    "verifyOtp": "Verifye kòd la",
+    "resendOtp": "Voye kòd la ankò",
+    "otpLabel": "Kòd verifikasyon",
+    "otpDescription": "Nou voye yon kòd koneksyon 6 chif bay {{email}}. Antre l anba a pou konekte.",
+    "codeWait": {
+      "sentTo": "Nou voye yon kòd koneksyon 6 chif bay {{email}}. Li ta dwe pran mwens pase 15 segonn. Antre l anba a pou konekte.",
+      "nextIn": "Nouvo kòd nan {{time}}",
+      "sending": "N ap voye l",
+      "sent": "Nou voye yon nouvo kòd"
+    },
+    "invalidOtp": "Kòd koneksyon sa a pa bon oswa li ekspire.",
+    "invalidLoginLink": "Lyen koneksyon sa a pa bon oswa li ekspire.",
+    "genericError": "Sa pa mache. Eseye ankò.",
+    "backToLogin": "Retounen nan koneksyon",
+    "callbackDescription": "Konfime koneksyon pou {{email}}.",
+    "callbackContinue": "Kontinye pou konekte",
+    "consentHeading": "Done ou, sekirite ou ak fil evènman kanpis ou a",
+    "consentDescription": "Men sa nou fè pou jwenn evènman rete yon bagay ki san danje epi ki itil etidyan yo.",
+    "consentControlData": "Se ou ki kontwole done pwofil ou, epi ou ka mete kont ou ajou oswa efase l nenpòt lè.",
+    "consentNoSell": "Nou pa vann done ou bay lòt konpayi ni bay moun ki fè komès done.",
+    "consentAnonymized": "Nou gen dwa analize fason moun sèvi ak sit la, ak done anonim, pou n ede moun jwenn evènman pi byen.",
+    "consentAgreeTerms": "M dakò ak kondisyon platfòm nan ak règ sou itilizasyon ki akseptab pou dekouvri evènman sou kanpis la.",
+    "consentSubscribeUpdates": "Resevwa nouvèl detanzantan sou nouvo fonksyon ak pi bèl evènman sou kanpis la.",
+    "signedInAs": "Ou konekte kòm",
+    "signedInHeading": "Ou konekte.",
+    "signedInDescription": "Ou ka fèmen fenèt sa a epi kontinye kote ou te ye a.",
+    "signupPrompt": {
+      "onlyClaim": "Nou se sèl platfòm evènman ki fouye Instagram chak jou pou {{school}}",
+      "claim": "Nou fouye Instagram chak jou pou jwenn evènman nan {{school}}",
+      "description": "Kreye kont ou gratis pou sere evènman epi resevwa yon rapèl anvan chak evènman kòmanse.",
+      "upcomingEvents": "Evènman k ap vini",
+      "openPositions": "Pòs ki louvri",
+      "story": {
+        "title": "Fouye Instagram chak jou koute chè.",
+        "effort": "Nou depanse plizyè milye dola ak plizyè milye èdtan pou nou fè l koute mwens. Nou achte yon Mac mini, epi l ap travay 24 sou 24, 7 jou sou 7.",
+        "reads": "Nan dènye 24 èdtan yo, li fouye {{profiles}} pwofil Instagram ak {{websites}} sit wèb kanpis.",
+        "cost": "Anvan, fouye Instagram te koute $100 pa mwa pou 1 sèl inivèsite. Kounye a, li koute $10 kouran pa mwa pou {{schools}} inivèsite.",
+        "money": "Nou pa fè lajan ak Wat2Do. Fon SLEF WUSA a, nan Waterloo, ak pwòp salè estaj co-op nou peye rès la."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Jeni",
+      "mathematics": "Matematik",
+      "science": "Syans",
+      "arts": "Atizay ak lèt",
+      "environment": "Anviwònman",
+      "health": "Sante",
+      "appliedHealthSciences": "Syans sante aplike"
+    },
+    "stepProgress": "Etap {{step}} sou {{total}}",
+    "doneTitle": "Tout bagay pare!",
+    "doneDescription": "Fil evènman pèsonalize ou a pare. Li lè pou dekouvri sa k ap pase bò kote w.",
+    "doneButton": "Ann eksplore",
+    "gooseName": "Mesye Goose",
+    "doneNextLabel": "Mennen m sou Wat2Do!",
+    "gooseStep0": "Alo!",
+    "gooseStep1": "Byenveni nan fanmi Wat2Do a! Nou se yon gwoup ki gen 1 sèl objektif: kreye tout bèl souvni nou kapab pandan ti tan nou gen nan inivèsite",
+    "gooseStep2": "Chak moun isit la gen gou pa yo. Ki kalite evènman ou renmen?",
+    "gooseStep3WithSchool": "Gen 5 lòt etidyan ki renmen egzakteman menm bagay avè w! Kounye a, nan evènman sa yo ki soti nan {{school}}, kiyès ki atire w?",
+    "gooseStep3Default": "M renmen sa, se konsa nou jwenn bon bagay yo. Kiyès nan evènman sa yo ki atire w?",
+    "gooseStep4": "M konprann. E nan ki fakilte ou ye?",
+    "year": {
+      "yesFirstYear": "Wi, m fèk rive!",
+      "noReturning": "Non, m te la deja"
+    },
+    "events": {
+      "noEvents": "Pa gen evènman kounye a.",
+      "noEventsAvailable": "Pa gen evènman kounye a. Ou ka kontinye san ou pa chwazi anyen.",
+      "selectAriaLabel": "Chwazi evènman ki atire w"
+    },
+    "emails": {
+      "turnedOn": "Ou ladan l! Nou aktive imèl sa yo pou ou. Ou ka chanje yo nenpòt lè.",
+      "current": "Men imèl nou voye yo. Ou ka chanje yo nenpòt lè.",
+      "done": "Gade evènman yo",
+      "morningWhen": "Chak jou a {{time}}",
+      "morningWhat": "Nouvo evènman ak nouvo pòs nan inivèsite ou a",
+      "reminderWhen": "{{time}} anvan",
+      "changeWhen": "Si lè a oswa kote a chanje",
+      "pickedEvents": "Yon imèl sou evènman ou chwazi yo"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Instellingen",
+    "backToClubs": "Terug naar je clubs",
+    "backToProfile": "Terug naar profiel",
+    "events": {
+      "saved": "Opgeslagen events",
+      "savedEmpty": "Events die je opslaat, vind je hier.",
+      "past": "Je afgelopen events",
+      "pastEmpty": "Events waarvoor je ‘Ik ga’ hebt gekozen of tickets had, vind je hier zodra ze voorbij zijn.",
+      "upcoming": "Ik ga",
+      "upcomingEmpty": "Events waarvoor je ‘Ik ga’ kiest of tickets bestelt, vind je hier.",
+      "ticket": "Ticket",
+      "submitted": "Door jou ingestuurde events",
+      "submittedEmpty": "Events die je instuurt, staan hier terwijl we ze controleren. Zodra ze online staan, kun je ze openen."
+    },
+    "clubs": {
+      "following": "Clubs die je volgt",
+      "empty": "Clubs die je volgt, vind je hier.",
+      "member": "Clubs waar je lid van bent",
+      "memberEmpty": "Clubs waar je in het team zit, vind je hier. Tik op een club om het clubpaneel te openen.",
+      "submitted": "Door jou ingestuurde clubs",
+      "submittedEmpty": "Clubs die je instuurt, staan hier terwijl we ze controleren."
+    },
+    "submissions": {
+      "status": {
+        "pending": "Wordt gecontroleerd",
+        "approved": "Goedgekeurd",
+        "rejected": "Niet goedgekeurd"
+      },
+      "statusOn": "{{status}} · Ingestuurd op {{date}}"
+    },
+    "showAll": "Alles tonen ({{count}})",
+    "showFewer": "Minder tonen",
+    "positions": {
+      "saved": "Opgeslagen vacatures",
+      "deadline": "Solliciteren t/m {{date}}",
+      "submitted": "Door jou ingestuurde vacatures",
+      "submittedEmpty": "Vacatures die je instuurt, staan hier terwijl we ze controleren."
+    }
+  }
+}

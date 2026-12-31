@@ -1,0 +1,684 @@
+{
+  "common": {
+    "cancel": "Renunță",
+    "confirm": "Confirmă",
+    "saving": "Se salvează...",
+    "edit": "Editează",
+    "delete": "Șterge",
+    "success": "Reușit",
+    "error": "Eroare",
+    "search": "Caută",
+    "later": "Mai târziu",
+    "or": "sau",
+    "separatorBullet": "•",
+    "free": "Gratis",
+    "backToTop": "Înapoi sus",
+    "cancelled": "Anulat",
+    "registration": "Înscriere",
+    "registrationRequired": "Înscriere obligatorie",
+    "price": "Preț: {{price}}",
+    "active": "Activ",
+    "inactive": "Inactiv",
+    "yes": "Da",
+    "no": "Nu",
+    "live": "Are loc acum",
+    "none": "Niciunul",
+    "noDescription": "Fără descriere",
+    "justNow": "chiar acum",
+    "minuteAgo": "acum {{count}} minut",
+    "minuteAgo_one": "acum {{count}} minut",
+    "minuteAgo_few": "acum {{count}} minute",
+    "minuteAgo_other": "acum {{count}} de minute",
+    "hourAgo": "acum {{count}} oră",
+    "hourAgo_one": "acum {{count}} oră",
+    "hourAgo_few": "acum {{count}} ore",
+    "hourAgo_other": "acum {{count}} de ore",
+    "dayAgo": "acum {{count}} zi",
+    "dayAgo_one": "acum {{count}} zi",
+    "dayAgo_few": "acum {{count}} zile",
+    "dayAgo_other": "acum {{count}} de zile",
+    "minuteAgoCompact": "acum {{count}} min",
+    "hourAgoCompact": "acum {{count}} h",
+    "dayAgoCompact": "acum {{count}} z",
+    "moreFilters": "Mai multe filtre",
+    "event": "eveniment",
+    "events": "evenimente",
+    "generating": "Se generează...",
+    "pleaseWait": "Așteaptă puțin...",
+    "submitting": "Se trimite...",
+    "uploading": "Se încarcă fișierul…",
+    "loading": "Se încarcă...",
+    "loadingStatus": "Se încarcă",
+    "loadingPage": "Se încarcă pagina...",
+    "actions": "Acțiuni",
+    "view": "Vezi",
+    "never": "Niciodată",
+    "back": "Înapoi",
+    "continue": "Continuă",
+    "tryAgain": "Încearcă din nou",
+    "at": "la",
+    "of": "din",
+    "share": "Distribuie",
+    "export": "Exportă",
+    "addToCalendar": "Adaugă în calendar",
+    "report": "Raportează",
+    "download": "Descarcă",
+    "done": "Gata",
+    "close": "Închide",
+    "copied": "Copiat",
+    "copy": "Copiază",
+    "copyFailed": "Nu am putut copia. Selectează textul și copiază-l tu.",
+    "closeDialog": "Închide fereastra",
+    "select": "Alege…",
+    "selectPlaceholder": "Alege...",
+    "imageLoadErrorAlt": "Imaginea nu s-a încărcat",
+    "logo": "Logo",
+    "clearFilters": "Șterge filtrele",
+    "all": "Toate",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>adăugat {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Noi"
+    },
+    "addedToWat2Do": "Adăugat pe Wat2Do",
+    "postedBy": "Publicat de",
+    "scrollBack": "Derulează înapoi",
+    "scrollForward": "Derulează înainte"
+  },
+  "errorBoundary": {
+    "title": "Ceva n-a mers",
+    "message": "A apărut o eroare neașteptată. Încearcă să reîncarci pagina.",
+    "refreshPage": "Reîncarcă pagina"
+  },
+  "navigation": {
+    "events": "Evenimente",
+    "submit": "Trimite",
+    "clubs": "Cluburi",
+    "positions": "Posturi",
+    "myEvents": "Evenimentele mele",
+    "admin": "Admin",
+    "adminPanel": "Panou de admin",
+    "clubPanel": "Panoul clubului",
+    "clubPanelTooltip": "Administrează-ți clubul",
+    "mission": "Misiune",
+    "about": "Despre noi",
+    "primary": "Navigare principală",
+    "openMenu": "Deschide meniul de navigare",
+    "switchToLightMode": "Treci pe light mode",
+    "switchToDarkMode": "Treci pe dark mode",
+    "profile": "Profil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Vrem să susținem o afacere de lângă {{schoolName}}: îi facem reclamă aici, gratis.",
+      "cta": "Completează formularul"
+    },
+    "examSeason": {
+      "message": "Baftă la examene! 🍀",
+      "cta": "Vezi evenimente de relaxare"
+    },
+    "localUniversity": "universitatea ta",
+    "partnerEvent": {
+      "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, la {{venue}}. Ai {{discount}} reducere cu codul {{code}}.",
+      "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. Ai {{discount}} reducere cu codul {{code}}.",
+      "cta": "Vezi postarea",
+      "ctaWithoutPost": "Vezi evenimentul"
+    },
+    "termStart": {
+      "spring": "Semestrul de primăvară începe pe {{date}}. Fii pe fază, vine o grămadă de evenimente! 🎒",
+      "winter": "Semestrul de iarnă începe pe {{date}}. Fii pe fază, vine o grămadă de evenimente! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Setări pentru cookie-uri",
+    "message": "Folosim cookie-uri opționale pentru statistici, ca să îmbunătățim Wat2Do.",
+    "policy": "Citește politica de confidențialitate",
+    "reject": "Respinge",
+    "accept": "Acceptă",
+    "change": "Schimbă setările cookie-urilor"
+  },
+  "siteMessage": {
+    "open": "Întreabă Wat2Do",
+    "title": "Întreabă Wat2Do",
+    "prompt": "Salut! Întreabă-mă ce evenimente sunt, despre un club sau despre Wat2Do. Sunt un AI, iar mesajele le citește și echipa.",
+    "placeholder": "Întreabă orice",
+    "send": "Trimite",
+    "received": "Mulțumim, am primit mesajul! Se va uita cineva peste el.",
+    "leaveEmail": "Scrie-ți aici adresa de e-mail dacă vrei un răspuns.",
+    "aiHelper": "Asistent AI",
+    "writing": "Asistentul AI scrie"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Bine ai venit pe Wat2Do",
+      "description": "Descoperă evenimente din campus, găsește cluburi și nu rata nimic din ce se întâmplă."
+    },
+    "signIn": {
+      "title": "Intră în cont",
+      "description": "Alege cum vrei să continui",
+      "username": "nume de utilizator",
+      "signInToSavePreferences": "Intră în cont ca să-ți salvezi preferințele",
+      "continueWithGoogle": "Continuă cu Google"
+    },
+    "signOut": {
+      "logOut": "Ieși din cont"
+    },
+    "getStarted": "Începe",
+    "profile": {
+      "title": "Alege-ți facultatea",
+      "description": "Alege-ți facultatea și anul",
+      "firstYearQuestion": "Ești în anul întâi?"
+    },
+    "interests": {
+      "description": "Alege temele care te interesează",
+      "selected": "alese"
+    },
+    "allSet": {
+      "title": "Totul e gata!",
+      "description": "Acum poți începe să descoperi evenimente",
+      "year": "An",
+      "firstYear": "Anul întâi",
+      "returningStudent": "Anul doi sau mai mare",
+      "startExploring": "Începe să explorezi"
+    },
+    "otp": {
+      "description": "Scrie codul din 6 cifre trimis la {{email}}",
+      "verifying": "Se verifică...",
+      "enterCode": "Scrie codul de verificare",
+      "changeEmail": "Schimbă adresa de e-mail",
+      "verifyEmail": "Confirmă-ți adresa de e-mail"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filtre",
+    "resetFilters": "Resetează filtrele",
+    "date": "Dată",
+    "startsFrom": "Începând cu",
+    "startDate": "Data de început",
+    "startTime": "Ora de început",
+    "title": "Titlu",
+    "location": "Locație",
+    "price": "Preț",
+    "minimumPrice": "Preț minim",
+    "added_at": "Adăugate recent",
+    "category": "Categorie",
+    "food": "Mâncare",
+    "employersOnCampus": "Evenimente de networking",
+    "freeFoodOnCampus": "Mâncare gratis",
+    "competitions": "Concursuri",
+    "featured": "Recomandate",
+    "sportsGame": "Meciuri universitare",
+    "recurring": "Recurente",
+    "searchFood": "Caută mâncare...",
+    "addedSince": "Adăugate din",
+    "sort": "Sortează",
+    "min": "Min",
+    "max": "Max",
+    "today": "Azi",
+    "forYou": "Pentru tine",
+    "going": "Particip",
+    "dateRange": "Perioadă",
+    "dayOfWeek": "Ziua săptămânii",
+    "onlyShowEventsRequiringRegistration": "Arată doar evenimentele cu înscriere obligatorie",
+    "maxPrice": "Preț maxim",
+    "asc": "Cresc.",
+    "desc": "Descresc.",
+    "ascending": "Crescător",
+    "descending": "Descrescător",
+    "club": "Club",
+    "searchClub": "Caută un club...",
+    "noClubs": "Niciun club disponibil",
+    "anyPrice": "Orice preț",
+    "clearSection": "Șterge filtrul {{section}}",
+    "allLocations": "Toate locațiile",
+    "hostScope": {
+      "label": "Cine organizează evenimentele",
+      "clubs": "Doar cluburi",
+      "all": "Cluburi și universitate",
+      "institutional": "Doar universitatea"
+    },
+    "otherPlaces": "Alte locații",
+    "searchLocations": "Caută locații",
+    "noLocations": "Încă nu sunt locații",
+    "noLocationMatches": "Nicio locație găsită",
+    "locationCount": "{{count}} locație",
+    "locationCount_one": "{{count}} locație",
+    "locationCount_few": "{{count}} locații",
+    "locationCount_other": "{{count}} de locații",
+    "selectAllMatches": "Selectează {{count}} rezultat",
+    "selectAllMatches_one": "Selectează {{count}} rezultat",
+    "selectAllMatches_few": "Selectează toate cele {{count}} rezultate",
+    "selectAllMatches_other": "Selectează toate cele {{count}} de rezultate"
+  },
+  "commands": {
+    "commands": "Comenzi",
+    "personal": "Personal",
+    "personalSettings": "Setări personale",
+    "commandPalette": "Paleta de comenzi",
+    "commandPaletteDescription": "Caută comenzi, acțiuni și setări",
+    "commandPaletteDescriptionDefault": "Caută o comandă...",
+    "typeCommand": "Scrie o comandă sau caută...",
+    "searchEvents": "Caută evenimente",
+    "showTodaysEvents": "Arată evenimentele de azi",
+    "showFreeEvents": "Arată evenimentele gratis",
+    "showPersonalizedEvents": "Arată evenimentele pentru tine",
+    "openFilters": "Deschide filtrele",
+    "createNewEvent": "Trimite un eveniment",
+    "goingEvents": "Evenimente la care particip",
+    "notificationPreferences": "Preferințe pentru notificări",
+    "themeAppearance": "Temă și aspect",
+    "helpSupport": "Ajutor și suport",
+    "signInToUnlockFeatures": "Intră în cont ca să ai toate funcțiile",
+    "editProfile": "Editează profilul",
+    "createProfile": "Creează un profil"
+  },
+  "days": {
+    "sunday": "Duminică",
+    "monday": "Luni",
+    "tuesday": "Marți",
+    "wednesday": "Miercuri",
+    "thursday": "Joi",
+    "friday": "Vineri",
+    "saturday": "Sâmbătă"
+  },
+  "forms": {
+    "eventImage": "Imagine eveniment",
+    "selectCategory": "Alege categoria",
+    "selectCategories": "Alege categorii",
+    "selectLocations": "Alege locații",
+    "selectFoods": "Alege mâncarea",
+    "selectDays": "Alege zilele",
+    "selectDate": "Alege data",
+    "selectLocation": "Alege o locație",
+    "locationPlaceholder": "de ex. MC 1234, SLC Great Hall",
+    "selectPackage": "Alege un pachet",
+    "eventTitlePlaceholder": "de ex. Tech Talk: AI în 2024",
+    "clubNamePlaceholder": "de ex. Clubul de informatică",
+    "selectClub": "Alege un club",
+    "searchClubPlaceholder": "Caută cluburi...",
+    "noClubFound": "Nu am găsit niciun club",
+    "descriptionPlaceholder": "Spune despre ce e evenimentul tău...",
+    "sourceUrl": "Link sursă",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Aici trebuie un link, de exemplu instagram.com/p/abc.",
+    "linkHttpsAdded": "Am adăugat noi https în față",
+    "priceUnreadable": "Nu putem citi prețul. Scrie-l așa: 12,50 sau gratis.",
+    "poster": {
+      "uploading": "Se încarcă afișul",
+      "reading": "Citim afișul",
+      "filled": "Am completat noi câmpurile astea. Verifică-le, apoi trimite.",
+      "title": "Titlu",
+      "date": "Dată",
+      "place": "Loc",
+      "deadline": "Deadline",
+      "missing": "Nu apare pe afiș",
+      "unsure": "{{value}}. Verifică, poate că afișul nu spune asta."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "ex. pizza, gustări",
+    "posterNamePlaceholder": "ex. Afiș campus principal #1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Alege un eveniment",
+    "addCategoryPlaceholder": "Adaugă o categorie…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Apasă ca să încarci imaginea",
+    "clickToUpload": "Apasă ca să încarci",
+    "livePreview": "Previzualizare live",
+    "optionalDetails": "Detalii opționale",
+    "name": "Nume",
+    "description": "Descriere",
+    "unsavedChanges": "Modificări nesalvate",
+    "unsavedChangesDescription": "Salvează modificările sau renunță la ele.",
+    "discard": "Renunță",
+    "save": "Salvează",
+    "requiredInformation": "Informații obligatorii",
+    "clubName": "Numele clubului",
+    "clubType": "Tip de club",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Independent",
+    "clubNameRequired": "Scrie numele clubului",
+    "ownerEmail": "E-mailul proprietarului",
+    "categories": "Categorii",
+    "categoryRequired": "Alege cel puțin o categorie",
+    "add": "Adaugă",
+    "clubPageUrl": "Linkul paginii clubului",
+    "clubPageUrlPlaceholder": "ex. https://example.com sau 123",
+    "instagramHandle": "Nume pe Instagram",
+    "discordLink": "Link de Discord",
+    "titleRequired": "Scrie un titlu",
+    "clubRequired": "Alege un club",
+    "occurrenceRequired": "Pune cel puțin o dată și o oră valide. Sfârșitul trebuie să fie după început.",
+    "locationRequired": "Scrie locul",
+    "schoolRequired": "Alege o universitate",
+    "pickDate": "Alege o dată",
+    "time": "Oră",
+    "occurrences": "Date",
+    "startDateTime": "Data și ora de început",
+    "endDateTime": "Data și ora de sfârșit",
+    "addDate": "Adaugă o dată",
+    "removeDate": "Scoate data",
+    "foodProvided": "Cu mâncare",
+    "registration": "Înscriere obligatorie",
+    "coverImage": "Imagine de copertă",
+    "jsonEditor": "Editor JSON",
+    "loadingEditor": "Se încarcă editorul…",
+    "clickToUploadOrPasteImage": "Apasă ca să încarci o imagine sau lipește-o",
+    "imageTypeError": "Folosește o imagine JPEG, PNG, WebP sau GIF.",
+    "skipImageUpload": "Sari peste și completează manual"
+  },
+  "categories": {
+    "artsAndCulture": "Artă",
+    "academicsAndScience": "Studii",
+    "business": "Business",
+    "communityService": "Comunitate",
+    "environment": "Mediu",
+    "gamesAndRecreation": "Jocuri",
+    "health": "Sănătate",
+    "mediaAndWeb": "Media",
+    "politicsAndAdvocacy": "Politică",
+    "religionAndSpirituality": "Religie",
+    "events": "Evenimente",
+    "clubs": "Cluburi"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Uniunea studenților",
+    "Library": "Bibliotecă",
+    "Gym": "Sală de sport"
+  },
+  "foods": {
+    "Snacks": "Gustări",
+    "Pizza": "Pizza",
+    "Sandwiches": "Sandvișuri",
+    "Salad": "Salată",
+    "Dessert": "Desert",
+    "Drinks": "Băuturi",
+    "Vegan": "Vegan",
+    "Gluten-free": "Fără gluten"
+  },
+  "datePicker": {
+    "previousMonth": "Luna anterioară",
+    "nextMonth": "Luna următoare",
+    "pickDateTime": "Alege data și ora"
+  },
+  "search": {
+    "placeholder": "Caută evenimente",
+    "clear": "Șterge căutarea de evenimente",
+    "ariaLabel": "Listă de evenimente",
+    "suggestions": "Evenimente și cluburi potrivite"
+  },
+  "schools": {
+    "school": "Universitate",
+    "selectSchool": "Alege universitatea",
+    "searchPlaceholder": "Caută universități…",
+    "clearSearch": "Șterge căutarea",
+    "noSchoolFound": "Nu am găsit nicio universitate.",
+    "unknownSubdomainDocumentTitle": "Nu am găsit universitatea | Wat2Do",
+    "unknownSubdomainTitle": "Nu avem încă acest campus.",
+    "unknownSubdomainDescription": "Nu există nicio universitate la adresa „{{school}}”. Alege-o pe a ta ca să vezi ce se întâmplă în campus.",
+    "unknownSubdomainSuggestion": "Nu există nicio universitate la adresa „{{school}}”. Voiai să scrii {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Ne bucurăm să te cunoaștem!",
+    "about": {
+      "title": "De ce am făcut Wat2Do",
+      "summary": "Wat2Do adună într-un singur loc evenimentele cluburilor, mâncarea gratis, petrecerile, workshopurile și posturile libere în cluburi de la universități din toată Canada și din SUA, actualizate în fiecare zi. Site-ul e făcut și administrat de Tony și Erica, doi studenți de la University of Waterloo.",
+      "origin": "Wat2Do a început din plictiseală, pur și simplu. Voiam să găsim ceva de făcut în campus la University of Waterloo, dar nu aveam unde să vedem totul la un loc. Când am descoperit cum să extragem evenimentele de pe Instagram, am știut ce avem de făcut.",
+      "captured": " Din august 2025, Wat2Do a strâns peste {{events}} de evenimente de la cluburi și grupuri din campus ({{groups}} în total), la {{count}} universitate.",
+      "captured_one": " Din august 2025, Wat2Do a strâns peste {{events}} de evenimente de la cluburi și grupuri din campus ({{groups}} în total), la {{count}} universitate.",
+      "captured_few": " Din august 2025, Wat2Do a strâns peste {{events}} de evenimente de la cluburi și grupuri din campus ({{groups}} în total), la {{count}} universități.",
+      "captured_other": " Din august 2025, Wat2Do a strâns peste {{events}} de evenimente de la cluburi și grupuri din campus ({{groups}} în total), la {{count}} de universități.",
+      "belief": "Facultatea e unul dintre cele mai bune momente să încerci ceva nou. Cluburi de care nici nu știai fac des evenimente primitoare și ieftine, deschise tuturor studenților, de la workshopuri și seri de jocuri până la sport și multe altele. La multe găsești și mâncare gratis. Iar dacă îți cauți un j*b (scuze), sunt și destule evenimente sponsorizate de companii și seri de networking.",
+      "problem": "Problema n-a fost niciodată că nu ai ce face, ci că aflai de evenimente abia după ce se terminau.",
+      "signature": "- Tony și Erica"
+    },
+    "features": {
+      "title": "Ce poți face pe Wat2Do",
+      "schools": {
+        "title": "Schimbă universitatea",
+        "desc": "Folosește meniul de universități din stânga sus ca să vezi ce se întâmplă la oricare dintre ele."
+      },
+      "discover": {
+        "title": "Vezi ce se întâmplă",
+        "desc": "Vezi evenimentele recomandate și pe cele noi, filtrează-le după mâncare, preț și altele, afișează-le ca grilă, hartă sau calendar și distribuie-le prietenilor."
+      },
+      "positions": {
+        "title": "Posturi libere",
+        "desc": "Vezi posturile libere și oportunitățile din tot campusul."
+      },
+      "clubs": {
+        "title": "Lista cluburilor",
+        "desc": "Vezi toate cluburile de la universitatea ta, iar dacă faci parte din conducerea unuia, revendică-l ca să-i administrezi pagina."
+      },
+      "submit": {
+        "title": "Adaugă și tu ceva!",
+        "desc": "Adaugă un eveniment, un post sau un club care nu apare încă pe site."
+      },
+      "account": {
+        "title": "Intră în cont pentru mai multe",
+        "desc": "Cu un cont poți să salvezi evenimente, să le marchezi pe cele la care participi ca să primești remindere și noutăți și să folosești instrumentele pentru administrarea unui club."
+      }
+    },
+    "help": {
+      "title": "Cum ne poți ajuta",
+      "description": "Pune afișe Wat2Do în campus și ajută-i pe alți studenți să afle de evenimente înainte să aibă loc. Programul de afișe îți dă tot ce-ți trebuie ca să începi.",
+      "action": "Ajută-ne cu afișele din campus"
+    },
+    "form": {
+      "title": "Scrie-ne",
+      "description": "Trimite întrebări, sugestii, corecturi sau idei de parteneriat direct echipei Wat2Do.",
+      "email": "Adresă de e-mail",
+      "emailPlaceholder": "you@example.com",
+      "message": "Mesaj",
+      "messagePlaceholder": "Cu ce te putem ajuta?",
+      "submit": "Trimite mesajul",
+      "sending": "Se trimite mesajul…",
+      "success": "Mersi că ne-ai scris. Mesajul tău a fost trimis.",
+      "sendAnother": "Trimite alt mesaj",
+      "error": "Nu am putut trimite mesajul. Încearcă din nou."
+    },
+    "funding": {
+      "text": "Mulțumim din suflet pentru sprijinul financiar primit de la ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": ", fondul uniunii studenților Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Logo Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Vezi evenimentele",
+      "explore": "Descoperă cluburi"
+    },
+    "photos": {
+      "label": "Vizitele noastre la universități",
+      "alt": "Echipa Wat2Do în vizită la {{school}}",
+      "previous": "Poza anterioară",
+      "next": "Poza următoare",
+      "position": "{{current}} din {{total}}"
+    },
+    "businessSupport": {
+      "title": "Susține o afacere de lângă {{schoolName}}",
+      "description": "Propune o afacere din apropiere căreia i-ar prinde bine sprijinul studenților.",
+      "formTitle": "Propune o afacere",
+      "formDescription": "Spune-ne de ce merită susținută. Verificăm fiecare propunere înainte să recomandăm o afacere.",
+      "fields": {
+        "businessName": {
+          "label": "Numele afacerii"
+        },
+        "location": {
+          "label": "Locul sau adresa afacerii"
+        },
+        "website": {
+          "label": "Site sau link de social media (opțional)",
+          "hint": "Pune https:// sau http:// la începutul linkului."
+        },
+        "discount": {
+          "label": "Reducere pentru cei de pe wat2do (opțional)",
+          "hint": "De exemplu, 10% reducere. Spune cum se folosește și ce condiții are."
+        },
+        "reasonForSupport": {
+          "label": "De ce are nevoie de sprijin afacerea asta?"
+        },
+        "proposedBannerText": {
+          "label": "Ce ar trebui să scrie pe banner?",
+          "hint": "Propune un mesaj scurt care să-i facă pe studenți să treacă pe acolo."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Vizite ale studenților pe săptămână (estimare)",
+          "hint": "E de ajuns o cifră aproximativă. Dacă nu știi, scrie „Nu știu sigur”."
+        },
+        "email": {
+          "label": "Adresa ta de e-mail",
+          "hint": "O folosim doar ca să te contactăm în legătură cu propunerea ta."
+        }
+      },
+      "submit": "Trimite propunerea",
+      "sending": "Se trimite propunerea…",
+      "successTitle": "Am primit propunerea",
+      "success": "Mersi că îți ajuți comunitatea. Verificăm propunerea și îți scriem dacă avem nevoie de mai multe detalii.",
+      "sendAnother": "Propune altă afacere",
+      "error": "Nu am putut trimite propunerea. Răspunsurile tale sunt salvate aici, ca să poți încerca din nou.",
+      "validation": {
+        "required": "Completează acest câmp.",
+        "email": "Scrie o adresă de e-mail validă.",
+        "website": "Pune un link http:// sau https:// valid.",
+        "tooLong": "Numărul maxim de caractere: {{maximum}}.",
+        "messageTooLong": "Propunerea ta e prea lungă. Scurtează răspunsurile."
+      }
+    },
+    "schools": {
+      "title": "Toate campusurile de pe Wat2Do",
+      "description": "Evenimente ale cluburilor, mâncare gratis, petreceri și posturi libere în cluburi la universități din toată Canada și din SUA. Alege campusul tău ca să vezi ce se întâmplă."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Gratis, fără cont",
+        "source": "Luate de pe Instagram"
+      },
+      "titleLeadBefore": "Fiecare",
+      "titleWords": {
+        "event": "eveniment din campus",
+        "networking": "eveniment de networking",
+        "social": "eveniment de socializare",
+        "position": "post dintr-un club"
+      },
+      "primaryAction": "Vezi evenimentele",
+      "secondaryAction": "Despre noi"
+    },
+    "problem": {
+      "title": "Cele mai multe evenimente din campus nu ajung niciodată în feedul tău.",
+      "description": "Cluburile de la {{school}} își anunță evenimentele pe propriile conturi de Instagram cu câteva zile înainte, iar Instagram arată fiecare postare doar unora dintre urmăritori.",
+      "points": {
+        "buried": {
+          "title": "Îngropate în feed",
+          "description": "Dacă urmărești un club, nu înseamnă că îi și vezi postările. Instagram alege ce ajunge la tine, iar afișele de evenimente se pierd de cele mai multe ori printre toate celelalte postări din feed."
+        },
+        "scattered": {
+          "title": "Sute de cluburi, niciun feed comun",
+          "description": "Cluburile, asociațiile și echipele postează fiecare pe contul lor. Nu poți urmări sute de conturi, așa că afli doar ce se nimerește să distribuie prietenii tăi."
+        },
+        "late": {
+          "title": "Afli abia a doua zi",
+          "description": "Vezi pozele de la o seară cu recrutori sau de la o cină gratis și îți dai seama că a fost ieri."
+        },
+        "quiet": {
+          "title": "Așa că pare liniște în campus",
+          "description": "Cu evenimentele împrăștiate pe sute de conturi, o săptămână poate părea goală chiar și când cluburile au organizat o mulțime de lucruri."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do pune totul pe o singură pagină și o ține la zi.",
+      "description": "Wat2Do citește postările cluburilor de la {{school}} și adună evenimentele și posturile libere pe care le găsește, de obicei în cel mult o zi de la postare. Le poți căuta și filtra și le poți salva pe cele care îți plac.",
+      "stats": {
+        "clubsLabel": "club pe care îl urmărim la {{school}}",
+        "clubsLabel_one": "club pe care îl urmărim la {{school}}",
+        "clubsLabel_few": "cluburi pe care le urmărim la {{school}}",
+        "clubsLabel_other": "de cluburi pe care le urmărim la {{school}}",
+        "upcomingLabel": "eveniment care urmează",
+        "upcomingLabel_one": "eveniment care urmează",
+        "upcomingLabel_few": "evenimente care urmează",
+        "upcomingLabel_other": "de evenimente care urmează",
+        "newLabel": "eveniment nou în ultimele 7 zile",
+        "newLabel_one": "eveniment nou în ultimele 7 zile",
+        "newLabel_few": "evenimente noi în ultimele 7 zile",
+        "newLabel_other": "de evenimente noi în ultimele 7 zile",
+        "networkingLabel": "ocazie de networking care urmează",
+        "networkingLabel_one": "ocazie de networking care urmează",
+        "networkingLabel_few": "ocazii de networking care urmează",
+        "networkingLabel_other": "de ocazii de networking care urmează",
+        "freeFoodLabel": "eveniment care urmează, cu mâncare gratis",
+        "freeFoodLabel_one": "eveniment care urmează, cu mâncare gratis",
+        "freeFoodLabel_few": "evenimente care urmează, cu mâncare gratis",
+        "freeFoodLabel_other": "de evenimente care urmează, cu mâncare gratis",
+        "positionsLabel": "post deschis într-un club",
+        "positionsLabel_one": "post deschis într-un club",
+        "positionsLabel_few": "posturi deschise în cluburi",
+        "positionsLabel_other": "de posturi deschise în cluburi"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Mâncare gratis dintr-o atingere",
+        "description": "Activează Mâncare gratis și feedul îți arată doar evenimente gratis cu mâncare. Apoi alege și după zi, preț, club și loc."
+      },
+      "clubs": {
+        "title": "Descoperă cluburi de care nu știai",
+        "description": "Răsfoiește cluburile de la {{school}} și urmărește-le pe cele care îți plac. Când vrei să te implici, găsești acolo și posturile lor deschise."
+      }
+    },
+    "faq": {
+      "title": "Ce întreabă studenții",
+      "items": {
+        "free": {
+          "question": "Wat2Do e gratis?",
+          "answer": "Da. Wat2Do e gratis pentru studenți și poți vedea toate evenimentele fără cont. Intră în cont ca să marchezi evenimente cu „Particip” și să primești remindere."
+        },
+        "clubs": {
+          "question": "Clubul meu trebuie să-și facă un cont?",
+          "answer": "Nu. Dacă clubul tău postează evenimente pe un cont public de Instagram, Wat2Do le preia singur. Poți și să revendici pagina clubului tău, ca să o administrezi."
+        },
+        "speed": {
+          "question": "Cât de repede apar evenimentele noi?",
+          "answer": "Cele mai multe evenimente noi apar în cel mult 19 ore de când le postează clubul."
+        },
+        "submit": {
+          "question": "Pot să adaug chiar eu un eveniment?",
+          "answer": "Da. Trimite-l din pagina de evenimente. Încarcă afișul, iar Wat2Do completează detaliile pentru tine."
+        },
+        "schools": {
+          "question": "La ce universități găsesc Wat2Do?",
+          "answer": "Wat2Do e la {{count}} universitate. Fiecare universitate are propriul feed, iar din partea de sus a paginii poți schimba universitatea.",
+          "answer_one": "Wat2Do e la {{count}} universitate. Fiecare universitate are propriul feed, iar din partea de sus a paginii poți schimba universitatea.",
+          "answer_few": "Wat2Do e la {{count}} universități din Canada și SUA. Fiecare universitate are propriul feed, iar din partea de sus a paginii poți schimba universitatea.",
+          "answer_other": "Wat2Do e la {{count}} de universități din Canada și SUA. Fiecare universitate are propriul feed, iar din partea de sus a paginii poți schimba universitatea."
+        }
+      }
+    },
+    "closing": {
+      "title": "Vezi evenimentele săptămânii înainte să aibă loc.",
+      "action": "Vezi evenimentele"
+    }
+  },
+  "footer": {
+    "tagline": "Tot campusul, într-un singur calendar.",
+    "explore": "Explorează",
+    "company": "Companie",
+    "promote": "Câștigă bani cu afișe",
+    "supportLocal": "Propune o afacere locală",
+    "dataPolicy": "Politica privind datele",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Făcut de studenți, pentru studenți.",
+    "social": "Rețele sociale",
+    "campuses": "Campusuri",
+    "allCampuses": "Toate campusurile"
+  },
+  "notFound": {
+    "title": "Pagina asta nu există.",
+    "description": "Poate că linkul e greșit sau pagina s-a mutat. Întoarce-te și găsește ceva de făcut.",
+    "browseEvents": "Vezi evenimentele",
+    "browseClubs": "Vezi cluburile"
+  }
+}

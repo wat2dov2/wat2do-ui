@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Mipangilio",
+    "backToClubs": "Rudi kwenye klabu zako",
+    "backToProfile": "Rudi kwenye profaili",
+    "events": {
+      "saved": "Matukio uliyohifadhi",
+      "savedEmpty": "Matukio unayohifadhi yataonekana hapa.",
+      "past": "Matukio yako yaliyopita",
+      "pastEmpty": "Matukio uliyochagua “Nitaenda”, au uliyokuwa na tiketi zake, yataonekana hapa yakishaisha.",
+      "upcoming": "Nitaenda",
+      "upcomingEmpty": "Matukio unayochagua “Nitaenda”, au unayopata tiketi zake, yataonekana hapa.",
+      "ticket": "Tiketi",
+      "submitted": "Matukio uliyotuma",
+      "submittedEmpty": "Matukio unayotuma yanaonekana hapa tukiwa tunayakagua, na unaweza kuyafungua yakishachapishwa."
+    },
+    "clubs": {
+      "following": "Klabu unazofuata",
+      "empty": "Klabu unazofuata zitaonekana hapa.",
+      "member": "Klabu ambazo wewe ni mwanachama",
+      "memberEmpty": "Klabu ambazo uko kwenye timu zake zitaonekana hapa. Gusa moja ili kufungua paneli yake.",
+      "submitted": "Klabu ulizotuma",
+      "submittedEmpty": "Klabu unazotuma zinaonekana hapa tukiwa tunazikagua."
+    },
+    "submissions": {
+      "status": {
+        "pending": "Tunakagua",
+        "approved": "Tumekubali",
+        "rejected": "Hatukukubali"
+      },
+      "statusOn": "{{status}} · Ulituma {{date}}"
+    },
+    "showAll": "Ona orodha yote ({{count}})",
+    "showFewer": "Fupisha orodha",
+    "positions": {
+      "saved": "Nafasi ulizohifadhi",
+      "deadline": "Mwisho wa kutuma maombi: {{date}}",
+      "submitted": "Nafasi ulizotuma",
+      "submittedEmpty": "Nafasi unazotuma zinaonekana hapa tukiwa tunazikagua."
+    }
+  }
+}
