@@ -64,7 +64,7 @@ use sqlx::PgPool;
 use super::club_logos::normalize_handle;
 use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
 use super::items::{queue_instagram, shortcode};
-use super::older_posts::may_still_come;
+use super::older_posts::{may_name_its_day_on_the_poster, may_still_come};
 use crate::controlbox::{
     INGESTION, PostSweepControl, PostSweepNight, PostSweepStep, post_sweep as controls,
 };
@@ -321,7 +321,7 @@ pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
     if !seen.is_empty() {
         remember_sightings(pool, &due.handle, &seen).await?;
     }
-    let older = older_posts_to_come(&posts, window_start(due.read_at, now), now);
+    let older = older_posts_to_come(&posts, due.read_at, now);
     let urls: Vec<String> = seen
         .into_iter()
         .chain(older)
@@ -466,14 +466,16 @@ fn posts_since(posts: &[GridPost], since: DateTime<Utc>) -> Vec<&GridPost> {
     seen
 }
 
-/// The grid's posts from before `since`, at most `older_post_days` days old, whose caption
-/// can still announce something to come (`older_posts`). A post already in the queue keeps
-/// its row, so each is read once, whichever read of the club finds it first.
+/// The grid's posts from before the read's window, at most `older_post_days` days old,
+/// whose caption can still announce something to come (`older_posts`), on the account's
+/// first read also those whose day may stand only on the poster. A post already in the
+/// queue keeps its row, so each is read once, whichever read of the club finds it first.
 fn older_posts_to_come(
     posts: &[GridPost],
-    since: DateTime<Utc>,
+    read_at: Option<DateTime<Utc>>,
     now: DateTime<Utc>,
 ) -> Vec<&GridPost> {
+    let since = window_start(read_at, now);
     let oldest = now - TimeDelta::days(controls().older_post_days);
     posts
         .iter()
@@ -481,7 +483,8 @@ fn older_posts_to_come(
             post.posted_at.is_some_and(|at| {
                 at < since
                     && at >= oldest
-                    && may_still_come(&post.caption, at.date_naive(), now.date_naive())
+                    && (may_still_come(&post.caption, at.date_naive(), now.date_naive())
+                        || (read_at.is_none() && may_name_its_day_on_the_poster(&post.caption)))
             })
         })
         .collect()
@@ -1065,7 +1068,7 @@ mod tests {
     #[test]
     fn an_older_post_is_queued_only_when_it_can_still_announce_something() {
         let now = at("2026-12-26T12:00:00Z");
-        let since = now - TimeDelta::days(2);
+        let read_before = Some(now - TimeDelta::days(2));
         let older = |code: &str, days: i64, caption: &str| GridPost {
             posted_at: Some(now - TimeDelta::days(days)),
             caption: caption.into(),
@@ -1077,13 +1080,23 @@ mod tests {
             older("FRESH", 1, "Ski trip on January 22"),
             older("TRIP", 40, "Ski trip on January 22"),
             older("TEAM", 40, "Meet our 2026-2027 team"),
+            older("POSTER", 40, "Come to our show!"),
             post("REEL", None),
             older("OLDEST", days, "Ski trip on January 22"),
         ];
         assert_eq!(
-            urls(older_posts_to_come(&grid, since, now)),
+            urls(older_posts_to_come(&grid, read_before, now)),
             [
                 "https://www.instagram.com/p/TRIP/",
+                "https://www.instagram.com/p/OLDEST/",
+            ]
+        );
+        // The first read also takes the invitation whose day may stand on its poster.
+        assert_eq!(
+            urls(older_posts_to_come(&grid, None, now)),
+            [
+                "https://www.instagram.com/p/TRIP/",
+                "https://www.instagram.com/p/POSTER/",
                 "https://www.instagram.com/p/OLDEST/",
             ]
         );

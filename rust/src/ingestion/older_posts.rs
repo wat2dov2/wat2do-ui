@@ -9,6 +9,10 @@
 //! caption can still announce something to come ([`may_still_come`]). Team introductions,
 //! recaps and events with a day that has passed are most of the older posts and stay out:
 //! nothing but the caption the grid already holds is read to tell.
+//!
+//! An account's first read also queues the posts whose day may stand only on the poster:
+//! an invitation that names none, or no caption at all ([`may_name_its_day_on_the_poster`]).
+//! Later reads leave them out, since each post was new to one of them once.
 
 use std::sync::LazyLock;
 
@@ -81,6 +85,37 @@ static SOON: LazyLock<Regex> = LazyLock::new(|| {
     )
     .expect("valid regex")
 });
+
+/// An invitation, whatever it is to.
+static INVITATION: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)\byou.re (?:all )?invited\b|\bjoin us\b|\bcome (?:to|out|join|see|celebrate|watch|hang)\b|\bsee you there\b|\bupcoming\b|\bcoming soon\b|\bup next\b|\bpostponed\b|\brsvp\b|\bmark your calendars?\b|\bdon.t miss\b|\brejoignez\b|\bvenez\b|\bà venir\b|\bbientôt\b",
+    )
+    .expect("valid regex")
+});
+/// What a post says about something over.
+static OVER: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)\bthank(?:s| you)\b|\brecap\b|\bcongrat|\bthrowback\b|\blast (?:week|weekend|night|month)\b|\bcancell?ed\b|\bmerci\b|\bfélicitations\b",
+    )
+    .expect("valid regex")
+});
+static WEEKDAY: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)days?\b|\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b",
+    )
+    .expect("valid regex")
+});
+
+/// Whether an older post may carry the day of its event on the poster alone: it has no
+/// caption, or it invites to something and names no day.
+pub fn may_name_its_day_on_the_poster(caption: &str) -> bool {
+    caption.trim().is_empty()
+        || (INVITATION.is_match(caption)
+            && ![&*MONTH_DAY, &*SOON, &*WEEKDAY, &*OVER]
+                .iter()
+                .any(|day_or_end| day_or_end.is_match(caption)))
+}
 
 /// Whether a post from `posted` can still announce something on or after `today`: it names
 /// a day, month or year to come or the next term, or it is about an event of the kind
@@ -201,6 +236,29 @@ mod tests {
             ("2026-11-13", ""),
         ] {
             assert!(!kept(posted, caption), "{caption}");
+        }
+    }
+
+    #[test]
+    fn an_invitation_without_a_day_may_name_it_on_the_poster() {
+        for caption in [
+            "",
+            " \n",
+            "Come to our show!!!!! #musiciansclub",
+            "UP NEXT: BUG by Tracy Letts",
+            "Venez jouer avec nous au local",
+        ] {
+            assert!(may_name_its_day_on_the_poster(caption), "{caption}");
+            assert!(!kept("2026-12-05", caption), "{caption}");
+        }
+        for caption in [
+            "Our new president loves hiking and board games",
+            "Thank you to everyone who came, see you there next time",
+            "Join us on Friday for pizza",
+            "Join us tomorrow for pizza",
+            "Join us on November 18 for pizza",
+        ] {
+            assert!(!may_name_its_day_on_the_poster(caption), "{caption}");
         }
     }
 

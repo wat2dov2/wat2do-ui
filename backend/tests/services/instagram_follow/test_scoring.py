@@ -196,7 +196,7 @@ def test_each_score_decides_the_account(verdict, profile, handle, expected):
     assert module.decision({"handle": handle}, profile, score) == expected
 
 
-def test_an_unreadable_account_the_school_directory_or_a_club_vouches_for_is_approved_on_review():
+def test_an_account_the_school_directory_or_a_club_vouches_for_is_approved_on_review():
     listed = {"handle": "someband", "source": "directory", "found_via": ["Laurier Clubs"]}
     ours = {"handle": "someband", "source": "club", "found_via": [], "club_id": 7}
     club_gone = {**ours, "club_id": None}
@@ -204,11 +204,18 @@ def test_an_unreadable_account_the_school_directory_or_a_club_vouches_for_is_app
     review = {"verdict": "review", "score": 45, "reason": "r"}
     assert module.decision(listed, {"read": "failed"}, review) == "approved"
     assert module.decision(ours, {"read": "failed"}, review) == "approved"
-    assert module.decision(ours, _posted(3), review) == "rejected"
+    days = module.CONTROL.listed_club_post_days
+    for vouched in (listed, ours):
+        assert module.decision(vouched, _posted(days), review) == "approved"
+        assert module.decision(vouched, _posted(days + 1), review) == "rejected"
+        assert module.decision(vouched, {"read": "no_posts", "posts": []}, review) == "rejected"
+    assert module.decision(crawled, _posted(3), review) == "rejected"
+    assert module.decision(club_gone, _posted(3), review) == "rejected"
     assert module.decision(crawled, {"read": "failed"}, review) == "rejected"
     assert module.decision(club_gone, {"read": "failed"}, review) == "rejected"
     reject = {**review, "verdict": "reject"}
     assert module.decision(listed, {"read": "failed"}, reject) == "rejected"
+    assert module.decision(listed, _posted(3), reject) == "rejected"
 
 
 def test_the_scorer_sees_each_posts_day_and_caption_only():

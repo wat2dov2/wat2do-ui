@@ -1714,6 +1714,9 @@ class InstagramFollowControl(_ControlModel):
     score_batch_size: int = Field(ge=1, le=50)
     scores_per_hour: int = Field(ge=1, le=5000)
     auto_approve_score: int = Field(ge=0, le=100)
+    # A club the school's directory or our own clubs list is followed when the scorer is
+    # unsure of it, as long as it posted within this many days.
+    listed_club_post_days: int = Field(ge=1, le=365)
     # Automated rejections that posted within a year are scored again this often.
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.
     profile_read_delay_min_seconds: float = Field(ge=0, le=60)

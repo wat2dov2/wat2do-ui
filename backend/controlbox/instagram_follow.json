@@ -6,6 +6,7 @@
   "score_batch_size": 25,
   "scores_per_hour": 400,
   "auto_approve_score": 70,
+  "listed_club_post_days": 120,
   "profile_read_delay_min_seconds": 2,
   "profile_read_delay_max_seconds": 4,
   "recent_post_caption_characters": 300,
