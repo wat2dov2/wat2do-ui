@@ -2,7 +2,7 @@
   "premium": {
     "name": "Wat's Next",
     "headline": "Wszystkie wydarzenia zawodowe, na które warto przyjść.",
-    "intro": "Wydarzenia zawodowe na twojej uczelni oraz te online i otwarte na innych uczelniach ({{schools}}). Za jedyne {{price}} miesięcznie.",
+    "intro": "Wydarzenia zawodowe na Twojej uczelni oraz te online i otwarte na innych uczelniach ({{schools}}). Za jedyne {{price}} miesięcznie.",
     "tag": {
       "hello": "Cześć",
       "myNameIs": "nazywam się"
@@ -23,7 +23,7 @@
       "title": "Udało się, {{name}}.",
       "titleNoName": "Udało się.",
       "text": "Wybierz dziedzinę poniżej i zobacz, co się szykuje.",
-      "waiting": "Potwierdzamy twoją płatność. To potrwa kilka sekund.",
+      "waiting": "Potwierdzamy Twoją płatność. To potrwa kilka sekund.",
       "late": "Płatność trwa dłużej niż zwykle. Sprawdź ponownie za minutę."
     },
     "list": {
@@ -61,7 +61,7 @@
       "general_career": "Podstawy kariery"
     },
     "card": {
-      "yourCampus": "Na twoim kampusie",
+      "yourCampus": "Na Twoim kampusie",
       "online": "Online, więc dołączysz z dowolnego miejsca",
       "open": "Otwarte dla studentów każdej uczelni",
       "ask": "Zapytaj klub, jeśli jesteś z innej uczelni",
@@ -75,17 +75,17 @@
       "title": "Co dostajesz",
       "eventsTitle": "Wydarzenia na innych uczelniach, na które naprawdę możesz pójść",
       "eventsText": "Najpierw są te online lub otwarte dla każdego studenta. Gdy post nie mówi, kto może przyjść, karta podpowiada, żeby zapytać klub.",
-      "campusTitle": "Wszystko z twojego kampusu",
+      "campusTitle": "Wszystko z Twojego kampusu",
       "campusText": "Spotkania z rekruterami, konkursy studiów przypadku, rozmowy przy kawie i warsztaty.",
       "companiesTitle": "Kto tam będzie",
       "companiesText": "Gdy firma organizuje, sponsoruje lub bierze udział, widzisz jej nazwę, zanim pójdziesz.",
-      "fieldsTitle": "Tylko twoja dziedzina",
+      "fieldsTitle": "Tylko Twoja dziedzina",
       "fieldsText": "Technologie, doradztwo, medycyna, inżynieria, prawo i więcej. Wybierz jedną i zobacz tylko ją.",
       "note": "Teraz online: {{online}} z {{events}}. Otwarte dla każdej uczelni: {{open}}. Zrezygnujesz, kiedy chcesz, a dostęp zachowasz do końca opłaconego okresu."
     },
     "company": {
       "title": "Zatrudniasz studentów?",
-      "text": "Te same wydarzenia jako dane dla twojego zespołu, za {{price}} miesięcznie.",
+      "text": "Te same wydarzenia jako dane dla Twojego zespołu, za {{price}} miesięcznie.",
       "action": "Zobacz dane dla firm"
     },
     "pointer": {
