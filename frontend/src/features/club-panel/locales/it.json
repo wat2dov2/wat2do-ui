@@ -1,12 +1,12 @@
 {
   "clubPanel": {
-    "backToPanel": "Torna al pannello dell'organizzazione",
-    "title": "Pannello dell'organizzazione",
-    "description": "Gestisci gli eventi, le posizioni e i membri della tua organizzazione",
-    "eventsDesc": "Gli eventi della tua organizzazione e i relativi biglietti",
-    "positionsDesc": "Le posizioni aperte della tua organizzazione",
+    "backToPanel": "Torna al pannello del club",
+    "title": "Pannello del club",
+    "description": "Gestisci gli eventi, le posizioni e i membri del tuo club",
+    "eventsDesc": "Gli eventi del tuo club e i relativi biglietti",
+    "positionsDesc": "Le posizioni aperte del tuo club",
     "members": "Team di gestione",
-    "membersDesc": "Gestisci i membri dell'organizzazione",
+    "membersDesc": "Gestisci i membri del club",
     "counts": {
       "upcomingEvents": "Prossimi eventi",
       "openPositions": "Posizioni aperte",
@@ -15,53 +15,53 @@
     "preview": {
       "open": "Anteprima",
       "badge": "Anteprima",
-      "title": "Come i visitatori vedono la tua organizzazione",
+      "title": "Come i visitatori vedono il tuo club",
       "description": "Nell'anteprima i pulsanti non funzionano."
     },
     "memberColumns": {
       "name": "Nome",
       "email": "Email",
       "role": "Ruolo",
-      "joined": "Iscritto",
-      "requested": "Richiesto"
+      "joined": "Iscrizione",
+      "requested": "Richiesta"
     },
     "noMembersYet": "Ancora nessun membro",
-    "noMembersDesc": "Aggiungi membri alla tua organizzazione per vederli qui",
+    "noMembersDesc": "Aggiungi membri al tuo club per vederli qui",
     "enterEmail": "Inserisci indirizzo email",
-    "removeMemberConfirm": "Sei sicuro di voler rimuovere questo membro? Perderanno l'accesso da manager a questa organizzazione.\n\nEmail: {{email}}",
+    "removeMemberConfirm": "Vuoi davvero rimuovere questo membro? Perderà l'accesso da manager a questo club.\n\nEmail: {{email}}",
     "addSuccess": "Membro aggiunto con successo!",
     "removeSuccess": "Membro rimosso con successo!",
-    "noActiveClubSelected": "Nessuna organizzazione attiva selezionata",
-    "noActiveClubSelectedDesc": "Attualmente non hai un profilo organizzativo attivo configurato. Seleziona o unisciti prima a un'organizzazione.",
-    "inviteOrAddManager": "Invita o Aggiungi Manager",
-    "inviteOrAddManagerDesc": "Invita qualsiasi indirizzo email per aiutare a gestire la tua organizzazione. Verranno aggiunti automaticamente se si registrano o effettuano l'accesso.",
+    "noActiveClubSelected": "Nessun club attivo selezionato",
+    "noActiveClubSelectedDesc": "Al momento non hai un club attivo. Prima seleziona un club o entra in uno.",
+    "inviteOrAddManager": "Invita o aggiungi manager",
+    "inviteOrAddManagerDesc": "Invita chi vuoi via email per farti aiutare a gestire il club. Entrerà nel team in automatico quando si registra o accede.",
     "sending": "Invio in corso...",
-    "inviteAddManagerButton": "Invita / Aggiungi Manager",
+    "inviteAddManagerButton": "Invita / aggiungi manager",
     "currentlyAuthorizedManagers": "Manager attualmente autorizzati per",
     "searchManagersPlaceholder": "Cerca manager per nome o email...",
-    "loadingClubMembers": "Caricamento membri dell'organizzazione...",
+    "loadingClubMembers": "Caricamento dei membri del club...",
     "pendingInvitations": "Inviti in sospeso ({{count}})",
-    "pendingInvitationsDesc": "Utenti che sono stati invitati a gestire questa organizzazione ma non si sono ancora registrati o effettuati l'accesso.",
-    "emailAddress": "Indirizzo Email",
-    "invitedAt": "Invitato Il",
-    "expiresAt": "Scade Il",
+    "pendingInvitationsDesc": "Persone invitate a gestire questo club che non si sono ancora registrate o non hanno ancora effettuato l'accesso.",
+    "emailAddress": "Indirizzo email",
+    "invitedAt": "Data invito",
+    "expiresAt": "Scadenza",
     "revokeInvitationTitle": "Revoca invito",
     "roleOwner": "Proprietario",
-    "roleOfficer": "Ufficiale",
+    "roleOfficer": "Responsabile",
     "roleMember": "Membro",
     "remove": "Rimuovi",
     "joinDiscord": "Unisciti al server Discord",
     "invitationSentSuccess": "Invito inviato a {{email}}!",
-    "revokeInvitationConfirm": "Sei sicuro di voler revocare l'invito per {{email}}?",
-    "addManagerFailed": "Impossibile aggiungere il responsabile o inviare l'invito.",
+    "revokeInvitationConfirm": "Vuoi davvero revocare l'invito per {{email}}?",
+    "addManagerFailed": "Impossibile aggiungere il manager o inviare l'invito.",
     "invitationRevokedSuccess": "Invito revocato con successo!",
     "revokeInvitationFailed": "Impossibile revocare l'invito.",
     "loadManagementFailed": "Impossibile caricare i dettagli di gestione.",
     "payoutsDesc": "Ricevi i soldi dei biglietti tramite Stripe",
     "payouts": {
       "title": "Accrediti",
-      "intro": "Quando la tua organizzazione vende biglietti, i soldi arrivano direttamente sul suo conto bancario tramite Stripe.",
-      "fees": "Stripe trattiene circa il 2,9% + 30 centesimi su ogni ordine. Il resto va alla tua organizzazione.",
+      "intro": "Quando il tuo club vende biglietti, i soldi arrivano direttamente sul suo conto bancario tramite Stripe.",
+      "fees": "Stripe trattiene circa il 2,9% + 30 centesimi su ogni ordine. Il resto va al tuo club.",
       "timing": "Stripe invia i soldi alla tua banca in automatico, di solito qualche giorno lavorativo dopo ogni vendita. Il primo accredito può richiedere da 7 a 14 giorni.",
       "currency": "I prezzi dei tuoi biglietti sono in {{currency}}.",
       "setUp": "Imposta gli accrediti",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Non configurato",
-          "description": "Circa 5 minuti sulla pagina sicura di Stripe: il conto bancario della tua organizzazione e un documento d'identità di un responsabile."
+          "description": "Circa 5 minuti sulla pagina sicura di Stripe: il conto bancario del tuo club e un documento d'identità di un responsabile."
         },
         "inProgress": {
           "label": "Quasi fatto",
-          "description": "Stripe ha bisogno di qualche altro dato prima che la tua organizzazione possa ricevere pagamenti."
+          "description": "Stripe ha bisogno di qualche altro dato prima che il tuo club possa ricevere pagamenti."
         },
         "payoutsPaused": {
           "label": "Azione richiesta",
-          "description": "La tua organizzazione può vendere biglietti, ma Stripe ha bisogno di altri dati prima di poter inviare i soldi alla tua banca."
+          "description": "Il tuo club può vendere biglietti, ma Stripe ha bisogno di altri dati prima di poter inviare i soldi alla tua banca."
         },
         "ready": {
           "label": "Pronto",
-          "description": "La tua organizzazione può vendere biglietti. Gli accrediti arrivano sul tuo conto in automatico."
+          "description": "Il tuo club può vendere biglietti. Gli accrediti arrivano sul tuo conto in automatico."
         }
       }
     },

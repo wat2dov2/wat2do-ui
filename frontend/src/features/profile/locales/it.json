@@ -1,26 +1,26 @@
 {
   "profile": {
     "settings": "Impostazioni",
-    "backToClubs": "Torna alle tue organizzazioni",
+    "backToClubs": "Torna ai tuoi club",
     "backToProfile": "Torna al profilo",
     "events": {
       "saved": "Eventi salvati",
       "savedEmpty": "Gli eventi che salvi compaiono qui.",
       "past": "I tuoi eventi passati",
-      "pastEmpty": "Gli eventi che avevi segnato con Ci vado, o per cui avevi biglietti, compaiono qui quando sono finiti.",
+      "pastEmpty": "Gli eventi che avevi segnato con \"Ci vado\", o per cui avevi biglietti, compaiono qui quando sono finiti.",
       "upcoming": "Ci vado",
-      "upcomingEmpty": "Gli eventi che segni con Ci vado, o per cui prendi biglietti, compaiono qui.",
+      "upcomingEmpty": "Gli eventi che segni con \"Ci vado\", o per cui prendi biglietti, compaiono qui.",
       "ticket": "Biglietto",
       "submitted": "Eventi che hai inviato",
       "submittedEmpty": "Gli eventi che invii compaiono qui mentre li controlliamo, e si aprono una volta pubblicati."
     },
     "clubs": {
-      "following": "Organizzazioni che segui",
-      "empty": "Le organizzazioni che segui compaiono qui.",
-      "member": "Organizzazioni di cui sei membro",
-      "memberEmpty": "Qui compaiono le organizzazioni del cui team fai parte. Toccane una per aprire il suo pannello.",
-      "submitted": "Organizzazioni che hai inviato",
-      "submittedEmpty": "Le organizzazioni che invii compaiono qui mentre le controlliamo."
+      "following": "Club che segui",
+      "empty": "I club che segui compaiono qui.",
+      "member": "Club di cui fai parte",
+      "memberEmpty": "Qui compaiono i club del cui team fai parte. Toccane uno per aprire il suo pannello.",
+      "submitted": "Club che hai inviato",
+      "submittedEmpty": "I club che invii compaiono qui mentre li controlliamo."
     },
     "submissions": {
       "status": {
