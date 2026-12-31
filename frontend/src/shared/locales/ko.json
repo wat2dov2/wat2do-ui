@@ -36,7 +36,7 @@
     "dayAgoCompact": "{{count}}일 전",
     "moreFilters": "필터 더보기",
     "event": "이벤트",
-    "events": "이벤트들",
+    "events": "이벤트",
     "generating": "생성 중...",
     "pleaseWait": "잠시만 기다려 주세요...",
     "submitting": "제출 중...",
@@ -46,7 +46,7 @@
     "loadingPage": "페이지 로딩 중...",
     "actions": "작업",
     "view": "보기",
-    "never": "절대 안 함",
+    "never": "없음",
     "back": "뒤로",
     "continue": "계속",
     "tryAgain": "다시 시도",
@@ -57,11 +57,11 @@
     "addToCalendar": "캘린더에 추가",
     "report": "신고",
     "download": "다운로드",
-    "done": "끝",
+    "done": "완료",
     "close": "닫기",
     "copied": "복사됨",
     "copy": "복사",
-    "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+    "copyFailed": "복사하지 못했어요. 텍스트를 선택해서 직접 복사해 주세요.",
     "closeDialog": "대화 상자 닫기",
     "select": "선택…",
     "selectPlaceholder": "선택...",
@@ -69,30 +69,30 @@
     "logo": "로고",
     "clearFilters": "필터 지우기",
     "all": "전체",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>이(가) {{time}}에 추가되었습니다</addedTime>",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} 추가됨</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "신규"
     },
-    "addedToWat2Do": "Wat2Do에 추가됨",
+    "addedToWat2Do": "Wat2Do 등록일",
     "postedBy": "게시자",
     "scrollBack": "뒤로 스크롤",
     "scrollForward": "앞으로 스크롤"
   },
   "errorBoundary": {
-    "title": "문제가 발생했습니다",
-    "message": "예기치 못한 오류가 발생했습니다. 페이지를 새로 고쳐 주세요.",
+    "title": "문제가 발생했어요",
+    "message": "예상하지 못한 오류가 발생했어요. 페이지를 새로 고쳐 주세요.",
     "refreshPage": "페이지 새로 고침"
   },
   "navigation": {
     "events": "이벤트",
     "submit": "제출",
-    "clubs": "조직",
-    "positions": "직책",
+    "clubs": "동아리",
+    "positions": "포지션",
     "myEvents": "내 이벤트",
     "admin": "관리자",
     "adminPanel": "관리자 패널",
-    "clubPanel": "조직 패널",
-    "clubPanelTooltip": "조직 관리",
+    "clubPanel": "동아리 패널",
+    "clubPanelTooltip": "동아리 관리",
     "mission": "미션",
     "about": "소개",
     "primary": "기본 탐색",
@@ -103,14 +103,14 @@
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "{{schoolName}} 근처의 가게를 이곳에 무료로 홍보하여 돕고 싶습니다.",
+      "message": "{{schoolName}} 근처의 가게를 여기에 무료로 홍보해서 돕고 싶어요.",
       "cta": "추천 양식 작성하기"
     },
     "examSeason": {
       "message": "시험 잘 보세요! 🍀",
       "cta": "시험 스트레스 해소 이벤트 보기"
     },
-    "localUniversity": "여러분의 대학교",
+    "localUniversity": "우리 학교",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}, {{venue}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",
@@ -124,7 +124,7 @@
   },
   "cookieChoice": {
     "label": "쿠키 선택",
-    "message": "Wat2Do를 개선하기 위해 분석용 선택 쿠키를 사용합니다.",
+    "message": "Wat2Do를 개선하기 위해 분석용 선택 쿠키를 사용해요.",
     "policy": "개인정보 처리방침 읽기",
     "reject": "거부",
     "accept": "동의",
@@ -133,7 +133,7 @@
   "siteMessage": {
     "open": "Wat2Do에 물어보세요",
     "title": "Wat2Do에 물어보세요",
-    "prompt": "안녕하세요! 어떤 이벤트가 있는지, 클럽이나 Wat2Do에 대해 물어보세요. 저는 AI이고, 팀도 메시지를 함께 읽어요.",
+    "prompt": "안녕하세요! 어떤 이벤트가 있는지, 동아리나 Wat2Do에 대해 물어보세요. 저는 AI이고, 팀도 메시지를 함께 읽어요.",
     "placeholder": "무엇이든 물어보세요",
     "send": "보내기",
     "received": "감사합니다, 잘 받았어요! 담당자가 직접 확인할게요.",
@@ -143,8 +143,8 @@
   },
   "modals": {
     "welcome": {
-      "title": "환영합니다, wat2do",
-      "description": "캠퍼스 이벤트를 발견하고, 단체와 연결하며, 진행 중인 일을 놓치지 마세요."
+      "title": "Wat2Do에 오신 걸 환영해요",
+      "description": "캠퍼스 이벤트와 동아리를 찾고, 재밌는 일을 놓치지 마세요."
     },
     "signIn": {
       "title": "로그인",
@@ -168,7 +168,7 @@
     },
     "allSet": {
       "title": "모두 완료!",
-      "description": "이벤트 탐색을 시작할 준비가 되었습니다",
+      "description": "이제 이벤트를 둘러볼 준비가 됐어요",
       "year": "학년",
       "firstYear": "1학년",
       "returningStudent": "재학생",
@@ -190,7 +190,7 @@
     "startDate": "시작 날짜",
     "startTime": "시작 시간",
     "title": "제목",
-    "location": "위치",
+    "location": "장소",
     "price": "가격",
     "minimumPrice": "최소 가격",
     "added_at": "최근 추가",
@@ -201,9 +201,9 @@
     "competitions": "대회",
     "featured": "추천",
     "sportsGame": "대학 대표팀 경기",
-    "recurring": "정기 행사",
+    "recurring": "정기 이벤트",
     "searchFood": "음식 검색...",
-    "addedSince": "추가됨 이후",
+    "addedSince": "이 날짜 이후 추가",
     "sort": "정렬",
     "min": "최소",
     "max": "최대",
@@ -218,16 +218,16 @@
     "desc": "내림차순",
     "ascending": "오름차순",
     "descending": "내림차순",
-    "club": "조직",
-    "searchClub": "조직 검색...",
-    "noClubs": "사용 가능한 조직이 없습니다",
+    "club": "동아리",
+    "searchClub": "동아리 검색...",
+    "noClubs": "선택할 수 있는 동아리가 없어요",
     "anyPrice": "모든 가격",
     "clearSection": "{{section}} 지우기",
     "allLocations": "모든 장소",
     "hostScope": {
       "label": "이벤트 주최",
-      "clubs": "조직만",
-      "all": "조직 및 대학",
+      "clubs": "동아리만",
+      "all": "동아리와 대학",
       "institutional": "대학만"
     },
     "otherPlaces": "기타 장소",
@@ -255,9 +255,9 @@
     "createNewEvent": "이벤트 제출",
     "goingEvents": "참석 예정 이벤트",
     "notificationPreferences": "알림 설정",
-    "themeAppearance": "테마 및 외형",
+    "themeAppearance": "테마 및 화면",
     "helpSupport": "도움말 및 지원",
-    "signInToUnlockFeatures": "기능 잠금 해제를 위해 로그인",
+    "signInToUnlockFeatures": "로그인하고 더 많은 기능 쓰기",
     "editProfile": "프로필 편집",
     "createProfile": "프로필 만들기"
   },
@@ -274,19 +274,19 @@
     "eventImage": "이벤트 이미지",
     "selectCategory": "카테고리 선택",
     "selectCategories": "카테고리 선택",
-    "selectLocations": "위치 선택",
+    "selectLocations": "장소 선택",
     "selectFoods": "음식 선택",
     "selectDays": "요일 선택",
     "selectDate": "날짜 선택",
-    "selectLocation": "위치 선택",
-    "locationPlaceholder": "예: MC 1234, SLC 대강당",
+    "selectLocation": "장소 선택",
+    "locationPlaceholder": "예: MC 1234, SLC Great Hall",
     "selectPackage": "패키지 선택",
-    "eventTitlePlaceholder": "예: 기술 토크: 2024년의 AI",
+    "eventTitlePlaceholder": "예: 테크 토크: 2024년의 AI",
     "clubNamePlaceholder": "예: 컴퓨터 과학 동아리",
-    "selectClub": "조직 선택",
-    "searchClubPlaceholder": "조직 검색...",
-    "noClubFound": "조직을 찾을 수 없음",
-    "descriptionPlaceholder": "이벤트에 대해 사람들에게 알려주세요...",
+    "selectClub": "동아리 선택",
+    "searchClubPlaceholder": "동아리 검색...",
+    "noClubFound": "동아리를 찾지 못했어요",
+    "descriptionPlaceholder": "어떤 이벤트인지 소개해 주세요...",
     "sourceUrl": "출처 링크",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "instagram.com/p/abc 같은 링크를 입력해 주세요.",
@@ -310,10 +310,10 @@
     "chooseEvent": "이벤트 선택",
     "addCategoryPlaceholder": "카테고리 추가...",
     "discordPlaceholder": "https://discord.gg/...",
-    "clickToUploadImage": "이미지 업로드 클릭",
-    "clickToUpload": "업로드 클릭",
+    "clickToUploadImage": "클릭하여 이미지 업로드",
+    "clickToUpload": "클릭하여 업로드",
     "livePreview": "실시간 미리보기",
-    "optionalDetails": "선택적 세부 정보",
+    "optionalDetails": "추가 정보 (선택)",
     "name": "이름",
     "description": "설명",
     "unsavedChanges": "저장되지 않은 변경 사항",
@@ -321,24 +321,24 @@
     "discard": "되돌리기",
     "save": "저장",
     "requiredInformation": "필수 정보",
-    "clubName": "조직 이름",
-    "clubType": "조직 유형",
+    "clubName": "동아리 이름",
+    "clubType": "동아리 유형",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "독립",
-    "clubNameRequired": "조직 이름은 필수입니다",
+    "clubNameRequired": "동아리 이름을 입력해 주세요",
     "ownerEmail": "소유자 이메일",
     "categories": "카테고리",
-    "categoryRequired": "하나 이상의 카테고리가 필요합니다",
+    "categoryRequired": "카테고리를 하나 이상 선택해 주세요",
     "add": "추가",
-    "clubPageUrl": "조직 페이지 URL",
+    "clubPageUrl": "동아리 페이지 URL",
     "clubPageUrlPlaceholder": "예: https://example.com 또는 123",
     "instagramHandle": "Instagram 핸들",
     "discordLink": "Discord 링크",
-    "titleRequired": "제목은 필수입니다",
-    "clubRequired": "조직이 필요합니다",
-    "occurrenceRequired": "유효한 날짜와 시간을 하나 이상 입력하세요. 종료 시간은 시작 시간보다 늦어야 합니다.",
-    "locationRequired": "위치가 필요합니다",
-    "schoolRequired": "학교가 필요합니다",
+    "titleRequired": "제목을 입력해 주세요",
+    "clubRequired": "동아리를 선택해 주세요",
+    "occurrenceRequired": "올바른 날짜와 시간을 하나 이상 입력해 주세요. 종료 시간은 시작 시간보다 늦어야 해요.",
+    "locationRequired": "장소를 입력해 주세요",
+    "schoolRequired": "학교를 선택해 주세요",
     "pickDate": "날짜를 선택하세요",
     "time": "시간",
     "occurrences": "날짜",
@@ -347,17 +347,17 @@
     "addDate": "날짜 추가",
     "removeDate": "날짜 제거",
     "foodProvided": "음식 제공",
-    "registration": "회원 가입 필요",
+    "registration": "등록 필요",
     "coverImage": "표지 이미지",
     "jsonEditor": "JSON 편집기",
     "loadingEditor": "편집기 로딩 중...",
-    "clickToUploadOrPasteImage": "이미지 업로드 또는 붙여넣기 클릭",
-    "imageTypeError": "JPEG, PNG, WebP, 또는 GIF 이미지를 사용하세요.",
+    "clickToUploadOrPasteImage": "클릭하여 이미지 업로드 또는 붙여넣기",
+    "imageTypeError": "JPEG, PNG, WebP 또는 GIF 이미지를 사용하세요.",
     "skipImageUpload": "건너뛰고 직접 입력하기"
   },
   "categories": {
     "artsAndCulture": "예술",
-    "academicsAndScience": "학문",
+    "academicsAndScience": "학술",
     "business": "비즈니스",
     "communityService": "지역사회 봉사",
     "environment": "환경",
@@ -367,7 +367,7 @@
     "politicsAndAdvocacy": "정치",
     "religionAndSpirituality": "종교",
     "events": "이벤트",
-    "clubs": "조직"
+    "clubs": "동아리"
   },
   "locations": {
     "LAX": "LAX",
@@ -397,18 +397,18 @@
     "placeholder": "이벤트 검색",
     "clear": "이벤트 검색 지우기",
     "ariaLabel": "이벤트 목록",
-    "suggestions": "일치하는 이벤트와 조직"
+    "suggestions": "일치하는 이벤트와 동아리"
   },
   "schools": {
     "school": "학교",
     "selectSchool": "학교 선택",
     "searchPlaceholder": "학교 검색...",
     "clearSearch": "검색 지우기",
-    "noSchoolFound": "학교를 찾을 수 없습니다.",
+    "noSchoolFound": "학교를 찾지 못했어요.",
     "unknownSubdomainDocumentTitle": "학교를 찾을 수 없음 | Wat2Do",
-    "unknownSubdomainTitle": "해당 캠퍼스는 아직 없습니다.",
-    "unknownSubdomainDescription": "\"{{school}}\"에 해당하는 학교가 없습니다. 학교를 선택하면 그곳의 이벤트를 볼 수 있습니다.",
-    "unknownSubdomainSuggestion": "\"{{school}}\"에 해당하는 학교가 없습니다. {{suggestion}}을(를) 찾으셨나요?"
+    "unknownSubdomainTitle": "아직 그 캠퍼스는 없어요.",
+    "unknownSubdomainDescription": "\"{{school}}\"에 해당하는 학교가 없어요. 학교를 선택하면 그곳의 이벤트를 볼 수 있어요.",
+    "unknownSubdomainSuggestion": "\"{{school}}\"에 해당하는 학교가 없어요. 혹시 {{suggestion}}을(를) 찾으셨나요?"
   },
   "contact": {
     "hero": {
@@ -416,13 +416,13 @@
       "line2": "반가워요!"
     },
     "about": {
-      "title": "왜 우리가 Wat2Do를 만들었는가",
-      "summary": "Wat2Do는 캐나다와 미국 대학의 동아리 행사, 무료 음식, 파티, 워크숍, 동아리 모집 자리를 한곳에 모아 매일 업데이트해요. University of Waterloo 학생인 Tony와 Erica가 만들고 운영해요.",
+      "title": "Wat2Do를 만든 이유",
+      "summary": "Wat2Do는 캐나다와 미국 대학의 동아리 이벤트, 무료 음식, 파티, 워크숍, 동아리 모집 포지션을 한곳에 모아 매일 업데이트해요. University of Waterloo 학생인 Tony와 Erica가 만들고 운영해요.",
       "origin": "Wat2Do는 심심해서 시작됐어요, 정말 그게 전부예요. 저희는 University of Waterloo 캠퍼스에서 할 만한 일을 찾고 싶었지만 모든 걸 한곳에서 볼 방법이 없었어요. Instagram에서 이벤트를 수집하는 방법을 알게 됐을 때, 무엇을 해야 할지 알았죠.",
       "captured": " 2025년 8월부터 Wat2Do는 {{count}}개 학교의 {{groups}}개 동아리 및 교내 단체에서 {{events}}개가 넘는 이벤트를 모았어요.",
       "captured_other": " 2025년 8월부터 Wat2Do는 {{count}}개 학교의 {{groups}}개 동아리 및 교내 단체에서 {{events}}개가 넘는 이벤트를 모았어요.",
-      "belief": "대학은 새로운 걸 시도하기 가장 좋은 시기 중 하나예요. 존재조차 몰랐던 동아리가 모든 학생에게 열려 있는 따뜻하고 부담 없는 행사를 자주 열어요. 워크숍과 게임 나이트부터 스포츠까지 다양하죠. 무료 음식이 나오는 곳도 많아요. 일자리를 찾고 있다면 기업이 후원하는 행사와 네트워킹 나이트도 많이 있어요.",
-      "problem": "문제는 할 게 없다는 게 아니었어요. 행사가 이미 끝난 뒤에야 알게 된다는 게 문제였죠.",
+      "belief": "대학은 새로운 걸 시도하기 가장 좋은 시기 중 하나예요. 존재조차 몰랐던 동아리가 모든 학생에게 열려 있는 따뜻하고 부담 없는 이벤트를 자주 열어요. 워크숍과 게임 나이트부터 스포츠까지 다양하죠. 무료 음식이 나오는 곳도 많아요. 일자리를 찾고 있다면 기업이 후원하는 이벤트와 네트워킹 나이트도 많이 있어요.",
+      "problem": "문제는 할 게 없다는 게 아니었어요. 이벤트가 이미 끝난 뒤에야 알게 된다는 게 문제였죠.",
       "signature": "- Tony & Erica"
     },
     "features": {
@@ -436,16 +436,16 @@
         "desc": "추천 이벤트와 새 이벤트를 보고, 음식, 가격 등으로 필터링하고, 그리드, 지도, 캘린더로 보고, 친구에게 공유하세요."
       },
       "positions": {
-        "title": "모집 중인 자리",
-        "desc": "캠퍼스 곳곳의 모집 중인 자리와 기회를 둘러보세요."
+        "title": "모집 중인 포지션",
+        "desc": "캠퍼스 곳곳에서 모집 중인 포지션과 기회를 둘러보세요."
       },
       "clubs": {
-        "title": "동아리 디렉터리",
-        "desc": "우리 학교의 모든 동아리를 보고, 임원으로서 동아리 페이지를 관리하려면 동아리를 등록하세요."
+        "title": "동아리 목록",
+        "desc": "우리 학교 동아리를 모두 보고, 임원이라면 소유권을 신청해 동아리 페이지를 관리하세요."
       },
       "submit": {
         "title": "직접 올려 보세요!",
-        "desc": "아직 목록에 없는 이벤트, 모집 공고, 동아리를 추가하세요."
+        "desc": "아직 목록에 없는 이벤트, 포지션, 동아리를 추가하세요."
       },
       "account": {
         "title": "로그인하면 더 많은 기능",
@@ -454,7 +454,7 @@
     },
     "help": {
       "title": "저희를 도울 수 있는 방법",
-      "description": "캠퍼스에 Wat2Do 포스터를 붙여 다른 학생들이 행사가 열리기 전에 발견할 수 있도록 도와주세요. 포스터 프로그램에서 시작에 필요한 모든 것을 제공합니다.",
+      "description": "캠퍼스에 Wat2Do 포스터를 붙여 다른 학생들이 이벤트가 열리기 전에 알 수 있게 도와주세요. 시작에 필요한 건 포스터 프로그램에서 모두 드려요.",
       "action": "캠퍼스 포스터 돕기"
     },
     "form": {
@@ -466,22 +466,22 @@
       "messagePlaceholder": "어떻게 도와드릴까요?",
       "submit": "메시지 보내기",
       "sending": "메시지 전송 중...",
-      "success": "문의해 주셔서 감사합니다. 메시지가 전송되었습니다.",
+      "success": "문의해 주셔서 감사해요. 메시지를 보냈어요.",
       "sendAnother": "다른 메시지 보내기",
-      "error": "메시지를 보낼 수 없습니다. 다시 시도해 주세요."
+      "error": "메시지를 보내지 못했어요. 다시 시도해 주세요."
     },
     "funding": {
-      "text": "다음 기관의 자금 지원에 깊이 감사드립니다.",
+      "text": "Waterloo 학부 학생회(WUSA)의 ",
       "slef": "학생 생활 기금(SLEF)",
-      "wusa": " Waterloo 학부 학생회(WUSA)의.",
+      "wusa": "에서 자금을 지원해 주셔서 정말 감사해요.",
       "logoAlt": "학생 생활 기금 로고"
     },
     "actions": {
-      "browse": "이벤트 탐색",
-      "explore": "기관 탐색"
+      "browse": "이벤트 둘러보기",
+      "explore": "동아리 둘러보기"
     },
     "photos": {
-      "label": "우리의 캠퍼스 방문",
+      "label": "저희가 방문한 학교",
       "alt": "{{school}}에 방문한 Wat2Do 팀",
       "previous": "이전 캠퍼스 사진",
       "next": "다음 캠퍼스 사진",
@@ -490,25 +490,25 @@
     "businessSupport": {
       "title": "{{schoolName}} 근처의 가게를 도와주세요",
       "description": "학생들의 도움이 필요한 근처 가게를 추천해 주세요.",
-      "formTitle": "업체 추천하기",
-      "formDescription": "이 업체를 응원해야 하는 이유를 알려 주세요. 모든 추천을 검토한 뒤 소개할 업체를 선정합니다.",
+      "formTitle": "가게 추천하기",
+      "formDescription": "이 가게를 응원해야 하는 이유를 알려 주세요. 모든 추천을 검토한 뒤 소개할 가게를 정해요.",
       "fields": {
         "businessName": {
-          "label": "업체명"
+          "label": "가게 이름"
         },
         "location": {
-          "label": "업체 위치 또는 주소"
+          "label": "가게 위치 또는 주소"
         },
         "website": {
-          "label": "웹사이트 또는 소셜 미디어 링크(선택)",
+          "label": "웹사이트 또는 소셜 미디어 링크 (선택)",
           "hint": "https:// 또는 http:// 형식으로 시작하는 전체 링크를 입력해 주세요."
         },
         "discount": {
-          "label": "wat2do 사용자 할인 (선택 사항)",
+          "label": "Wat2Do 사용자 할인 (선택)",
           "hint": "예: 10% 할인. 이용 방법과 조건을 알려주세요."
         },
         "reasonForSupport": {
-          "label": "이 업체에 도움이 필요한 이유는 무엇인가요?"
+          "label": "이 가게에 왜 도움이 필요한가요?"
         },
         "proposedBannerText": {
           "label": "배너에 어떤 문구를 넣으면 좋을까요?",
@@ -516,59 +516,59 @@
         },
         "studentTrafficPerWeek": {
           "label": "예상 주간 학생 방문 수",
-          "hint": "대략적인 수치도 괜찮습니다. 모르면 “잘 모르겠음”이라고 적어 주세요."
+          "hint": "대략적인 숫자도 괜찮아요. 모르면 “잘 모르겠음”이라고 적어 주세요."
         },
         "email": {
           "label": "이메일 주소",
-          "hint": "추천 내용에 관해 추가로 연락드릴 때만 사용합니다."
+          "hint": "추천 내용에 관해 연락드릴 때만 사용해요."
         }
       },
       "submit": "추천 보내기",
       "sending": "추천을 보내는 중...",
-      "successTitle": "추천이 접수되었습니다",
-      "success": "지역 사회를 도와주셔서 감사합니다. 추천 내용을 검토한 뒤 추가 정보가 필요하면 연락드리겠습니다.",
-      "sendAnother": "다른 업체 추천하기",
-      "error": "추천을 보내지 못했습니다. 입력한 내용은 여기에 남아 있으니 다시 시도해 주세요.",
+      "successTitle": "추천이 접수됐어요",
+      "success": "지역 사회를 도와주셔서 감사해요. 추천 내용을 검토한 뒤 정보가 더 필요하면 연락드릴게요.",
+      "sendAnother": "다른 가게 추천하기",
+      "error": "추천을 보내지 못했어요. 입력한 내용은 여기에 남아 있으니 다시 시도해 주세요.",
       "validation": {
         "required": "이 항목을 입력해 주세요.",
         "email": "올바른 이메일 주소를 입력해 주세요.",
         "website": "올바른 http:// 또는 https:// 링크를 입력해 주세요.",
         "tooLong": "{{maximum}}자 이내로 입력해 주세요.",
-        "messageTooLong": "추천 내용이 너무 깁니다. 답변을 줄여 주세요."
+        "messageTooLong": "추천 내용이 너무 길어요. 답변을 줄여 주세요."
       }
     },
     "schools": {
       "title": "Wat2Do의 모든 캠퍼스",
-      "description": "캐나다와 미국 대학의 동아리 행사, 무료 음식, 파티, 동아리 모집 포지션. 캠퍼스를 골라 무슨 일이 있는지 확인하세요."
+      "description": "캐나다와 미국 대학의 동아리 이벤트, 무료 음식, 파티, 동아리 모집 포지션이 모여 있어요. 캠퍼스를 골라 무슨 일이 있는지 확인하세요."
     }
   },
   "landing": {
     "hero": {
       "badges": {
         "free": "무료, 계정 필요 없음",
-        "source": "인스타그램에서 가져옴"
+        "source": "Instagram에서 가져옴"
       },
       "titleLeadBefore": "캠퍼스의 모든",
       "titleWords": {
         "event": "이벤트",
-        "networking": "네트워킹 기회",
-        "social": "소셜 이벤트",
-        "position": "동아리 자리"
+        "networking": "네트워킹 이벤트",
+        "social": "친목 모임",
+        "position": "동아리 포지션"
       },
       "primaryAction": "이벤트 둘러보기",
-      "secondaryAction": "우리에 대해"
+      "secondaryAction": "Wat2Do 소개"
     },
     "problem": {
       "title": "캠퍼스 이벤트 대부분은 피드에 뜨지도 않아요.",
-      "description": "{{school}}의 동아리들은 며칠 전에 각자의 Instagram 계정에 이벤트를 알리고, Instagram은 각 게시물을 팔로워 중 일부에게만 보여줘요.",
+      "description": "{{school}} 동아리들은 이벤트를 며칠 앞두고 각자의 Instagram 계정에 알려요. 그런데 Instagram은 각 게시물을 일부 팔로워에게만 보여 줘요.",
       "points": {
         "buried": {
           "title": "피드 속에 묻혀요",
-          "description": "조직을 팔로우한다고 게시물이 보이는 건 아니에요. 무엇을 보여줄지는 Instagram이 고르고, 이벤트 포스터가 피드 속 다른 게시물을 이기는 경우는 드물어요."
+          "description": "동아리를 팔로우한다고 게시물이 다 보이는 건 아니에요. 무엇을 보여줄지는 Instagram이 고르고, 이벤트 포스터가 피드 속 다른 게시물을 이기는 경우는 드물어요."
         },
         "scattered": {
-          "title": "수백 개의 조직, 모아 볼 피드는 없음",
-          "description": "조직, 학회, 팀이 각자 자기 계정에 글을 올려요. 수백 개를 다 팔로우할 수는 없으니, 친구가 어쩌다 리포스트한 것만 알게 되죠."
+          "title": "동아리는 수백 개, 모아 볼 피드는 없어요",
+          "description": "동아리, 학회, 팀이 각자 자기 계정에 글을 올려요. 수백 개를 다 팔로우할 수는 없으니, 친구가 어쩌다 리포스트한 것만 알게 되죠."
         },
         "late": {
           "title": "다음 날에야 알게 돼요",
@@ -582,10 +582,10 @@
     },
     "solution": {
       "title": "Wat2Do는 모든 걸 한 페이지에 모으고 늘 최신으로 유지해요.",
-      "description": "Wat2Do는 {{school}} 동아리들의 게시물을 읽고 찾아낸 이벤트와 동아리 모집 자리를 정리해 보여줘요. 보통 게시 후 하루 안에 올라와요. 검색하고 필터링해서 원하는 것을 저장할 수 있어요.",
+      "description": "Wat2Do는 {{school}} 동아리들의 게시물을 읽고 찾아낸 이벤트와 모집 중인 동아리 포지션을 정리해 보여줘요. 보통 게시 후 하루 안에 올라와요. 검색하고 필터링해서 원하는 것을 저장할 수 있어요.",
       "stats": {
-        "clubsLabel": "{{school}}에서 추적 중인 조직",
-        "clubsLabel_other": "{{school}}에서 추적 중인 조직",
+        "clubsLabel": "살펴보고 있는 {{school}} 동아리",
+        "clubsLabel_other": "살펴보고 있는 {{school}} 동아리",
         "upcomingLabel": "지금 예정된 이벤트",
         "upcomingLabel_other": "지금 예정된 이벤트",
         "newLabel": "최근 7일간 새로 올라온 이벤트",
@@ -594,18 +594,18 @@
         "networkingLabel_other": "예정된 네트워킹 기회",
         "freeFoodLabel": "무료 음식이 있는 예정 이벤트",
         "freeFoodLabel_other": "무료 음식이 있는 예정 이벤트",
-        "positionsLabel": "모집 중인 동아리 자리",
-        "positionsLabel_other": "모집 중인 동아리 자리"
+        "positionsLabel": "모집 중인 동아리 포지션",
+        "positionsLabel_other": "모집 중인 동아리 포지션"
       }
     },
     "features": {
       "filters": {
-        "title": "한 번 탭하면 무료 음식",
-        "description": "무료 음식을 켜면 음식이 있는 무료 이벤트만 보여 줍니다. 요일, 가격, 동아리, 장소로 더 좁혀 보세요."
+        "title": "탭 한 번으로 무료 음식 찾기",
+        "description": "'무료 음식'을 켜면 음식이 나오는 무료 이벤트만 보여요. 요일, 가격, 동아리, 장소로 더 좁혀 보세요."
       },
       "clubs": {
-        "title": "몰랐던 조직을 찾아보세요",
-        "description": "{{school}}의 조직들을 둘러보고 마음에 드는 곳을 팔로우하세요. 참여하고 싶을 땐 모집 중인 자리도 함께 나와 있어요."
+        "title": "몰랐던 동아리를 찾아보세요",
+        "description": "{{school}} 동아리를 둘러보고 마음에 드는 곳을 팔로우하세요. 직접 참여하고 싶을 땐 모집 중인 포지션도 함께 볼 수 있어요."
       }
     },
     "faq": {
@@ -616,12 +616,12 @@
           "answer": "네. Wat2Do는 학생에게 무료이고, 계정 없이도 모든 이벤트를 둘러볼 수 있어요. 로그인하면 이벤트에 '참석'을 표시하고 알림을 받을 수 있어요."
         },
         "clubs": {
-          "question": "우리 조직도 가입해야 하나요?",
-          "answer": "아니요. 조직이 공개 Instagram 계정에 이벤트를 올리면 Wat2Do가 알아서 가져와요. 조직 페이지 소유권을 신청해서 직접 관리할 수도 있어요."
+          "question": "우리 동아리도 가입해야 하나요?",
+          "answer": "아니요. 동아리가 공개 Instagram 계정에 이벤트를 올리면 Wat2Do가 알아서 가져와요. 동아리 페이지 소유권을 신청해서 직접 관리할 수도 있어요."
         },
         "speed": {
           "question": "새 이벤트는 얼마나 빨리 올라오나요?",
-          "answer": "대부분의 새 이벤트는 조직이 글을 올린 뒤 19시간 안에 올라와요."
+          "answer": "대부분의 새 이벤트는 동아리가 글을 올린 뒤 19시간 안에 올라와요."
         },
         "submit": {
           "question": "이벤트를 직접 추가할 수 있나요?",
@@ -644,18 +644,18 @@
     "explore": "둘러보기",
     "company": "회사",
     "promote": "포스터로 수익 올리기",
-    "supportLocal": "지역 업체 추천하기",
+    "supportLocal": "지역 가게 추천하기",
     "dataPolicy": "데이터 정책",
     "copyright": "© {{year}} Wat2Do",
-    "madeBy": "학생이 만들고, 학생을 위해.",
+    "madeBy": "학생이 학생을 위해 만들었어요.",
     "social": "소셜",
     "campuses": "캠퍼스",
     "allCampuses": "모든 캠퍼스"
   },
   "notFound": {
-    "title": "존재하지 않는 페이지입니다.",
-    "description": "링크가 잘못되었거나 페이지가 이동되었을 수 있습니다. 돌아가서 할 일을 찾아보세요.",
+    "title": "존재하지 않는 페이지예요.",
+    "description": "링크가 잘못됐거나 페이지가 옮겨졌을 수 있어요. 돌아가서 재밌는 걸 찾아보세요.",
     "browseEvents": "이벤트 둘러보기",
-    "browseClubs": "클럽 둘러보기"
+    "browseClubs": "동아리 둘러보기"
   }
 }
