@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Terug naar clubpaneel",
+    "title": "Clubpaneel",
+    "description": "Beheer de events, vacatures en leden van je club",
+    "eventsDesc": "De events van je club en de tickets ervoor",
+    "positionsDesc": "De open vacatures van je club",
+    "members": "Beheerteam",
+    "membersDesc": "Clubleden beheren",
+    "counts": {
+      "upcomingEvents": "Aankomende events",
+      "openPositions": "Open vacatures",
+      "activeMembers": "Actieve leden"
+    },
+    "preview": {
+      "open": "Voorbeeld tonen",
+      "badge": "Voorbeeld",
+      "title": "Zo zien bezoekers je club",
+      "description": "De knoppen hier doen niets, dit is maar een voorbeeld."
+    },
+    "memberColumns": {
+      "name": "Naam",
+      "email": "E-mailadres",
+      "role": "Rol",
+      "joined": "Lid sinds",
+      "requested": "Aangevraagd"
+    },
+    "noMembersYet": "Nog geen leden",
+    "noMembersDesc": "Voeg leden toe aan je club, dan zie je ze hier",
+    "enterEmail": "Vul een e-mailadres in",
+    "removeMemberConfirm": "Weet je zeker dat je dit lid wilt weghalen? Diegene kan deze club dan niet meer beheren.\n\nE-mailadres: {{email}}",
+    "addSuccess": "Lid toegevoegd!",
+    "removeSuccess": "Lid weggehaald!",
+    "noActiveClubSelected": "Geen club gekozen",
+    "noActiveClubSelectedDesc": "Je hebt nu geen actief clubprofiel. Kies eerst een club of word ergens lid.",
+    "inviteOrAddManager": "Beheerder uitnodigen of toevoegen",
+    "inviteOrAddManagerDesc": "Vul het e-mailadres in van iemand die je club mee mag beheren. Diegene wordt automatisch toegevoegd na het inloggen of het maken van een account.",
+    "sending": "Versturen…",
+    "inviteAddManagerButton": "Uitnodigen of toevoegen",
+    "currentlyAuthorizedManagers": "Huidige clubbeheerders van",
+    "searchManagersPlaceholder": "Zoek beheerders op naam of e-mailadres…",
+    "loadingClubMembers": "Clubleden laden…",
+    "pendingInvitations": "Openstaande uitnodigingen ({{count}})",
+    "pendingInvitationsDesc": "Mensen die zijn uitgenodigd om deze club te beheren, maar nog geen account hebben gemaakt of nog niet hebben ingelogd.",
+    "emailAddress": "E-mailadres",
+    "invitedAt": "Uitgenodigd op",
+    "expiresAt": "Verloopt op",
+    "revokeInvitationTitle": "Uitnodiging intrekken",
+    "roleOwner": "Eigenaar",
+    "roleOfficer": "Bestuurslid",
+    "roleMember": "Lid",
+    "remove": "Weghalen",
+    "joinDiscord": "Naar de Discord-server",
+    "invitationSentSuccess": "Uitnodiging verstuurd naar {{email}}!",
+    "revokeInvitationConfirm": "Weet je zeker dat je de uitnodiging voor {{email}} wilt intrekken?",
+    "addManagerFailed": "Het lukte niet om de beheerder toe te voegen of uit te nodigen.",
+    "invitationRevokedSuccess": "Uitnodiging ingetrokken!",
+    "revokeInvitationFailed": "De uitnodiging intrekken lukte niet.",
+    "loadManagementFailed": "De gegevens van het beheerteam konden niet worden geladen.",
+    "payoutsDesc": "Ontvang je ticketgeld via Stripe",
+    "payouts": {
+      "title": "Uitbetalingen",
+      "intro": "Als je club tickets verkoopt, gaat het geld via Stripe rechtstreeks naar de bankrekening van je club.",
+      "fees": "Stripe houdt ongeveer 2,9% + 30 cent van elke bestelling in. De rest is voor je club.",
+      "timing": "Stripe maakt het geld automatisch over naar je bank, meestal een paar werkdagen na elke verkoop. De eerste uitbetaling kan 7 tot 14 dagen duren.",
+      "currency": "De prijzen van je tickets zijn in {{currency}}.",
+      "setUp": "Uitbetalingen instellen",
+      "continueSetup": "Verder met instellen",
+      "openDashboard": "Stripe-dashboard openen",
+      "failed": "We konden Stripe niet bereiken. Probeer het opnieuw.",
+      "states": {
+        "notConnected": {
+          "label": "Niet ingesteld",
+          "description": "Kost ongeveer 5 minuten op de beveiligde pagina van Stripe. Je hebt de bankrekening van je club en het identiteitsbewijs van één bestuurslid nodig."
+        },
+        "inProgress": {
+          "label": "Bijna klaar",
+          "description": "Stripe heeft nog een paar gegevens nodig voordat je club betalingen kan ontvangen."
+        },
+        "payoutsPaused": {
+          "label": "Actie nodig",
+          "description": "Je club kan tickets verkopen, maar Stripe heeft nog gegevens nodig voordat er geld naar je bank kan."
+        },
+        "ready": {
+          "label": "Klaar",
+          "description": "Je club kan tickets verkopen. Uitbetalingen komen automatisch op je bankrekening."
+        }
+      }
+    },
+    "removeMemberFailed": "Het lid weghalen lukte niet."
+  }
+}

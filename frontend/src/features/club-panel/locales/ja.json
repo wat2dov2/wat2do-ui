@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "サークル管理画面に戻る",
+    "title": "サークル管理画面",
+    "description": "サークルのイベント、ポジション、メンバーを管理できます",
+    "eventsDesc": "サークルのイベントとチケット",
+    "positionsDesc": "サークルが募集中のポジション",
+    "members": "運営チーム",
+    "membersDesc": "サークルのメンバーを管理",
+    "counts": {
+      "upcomingEvents": "開催予定のイベント",
+      "openPositions": "募集中のポジション",
+      "activeMembers": "活動中のメンバー"
+    },
+    "preview": {
+      "open": "プレビュー",
+      "badge": "プレビュー",
+      "title": "ほかの人から見たサークルのページ",
+      "description": "プレビューなので、ボタンを押しても動きません。"
+    },
+    "memberColumns": {
+      "name": "名前",
+      "email": "メールアドレス",
+      "role": "役割",
+      "joined": "参加日",
+      "requested": "申請日"
+    },
+    "noMembersYet": "まだメンバーがいません",
+    "noMembersDesc": "サークルにメンバーを追加すると、ここに表示されます",
+    "enterEmail": "メールアドレスを入力",
+    "removeMemberConfirm": "このメンバーを外しますか？外すと、このサークルを管理できなくなります。\n\nメールアドレス：{{email}}",
+    "addSuccess": "メンバーを追加しました！",
+    "removeSuccess": "メンバーを外しました",
+    "noActiveClubSelected": "サークルが選ばれていません",
+    "noActiveClubSelectedDesc": "管理するサークルがまだ設定されていません。先にサークルを選ぶか、サークルに参加してください。",
+    "inviteOrAddManager": "管理者を招待または追加",
+    "inviteOrAddManagerDesc": "サークルを一緒に管理する人を、メールアドレスで招待できます。相手が新規登録かログインをすると、自動で追加されます。",
+    "sending": "送信中...",
+    "inviteAddManagerButton": "管理者を招待・追加",
+    "currentlyAuthorizedManagers": "次のサークルの現在の管理者：",
+    "searchManagersPlaceholder": "名前かメールアドレスで管理者を検索...",
+    "loadingClubMembers": "サークルのメンバーを読み込み中...",
+    "pendingInvitations": "返事待ちの招待（{{count}}）",
+    "pendingInvitationsDesc": "このサークルの管理に招待されていて、まだ新規登録もログインもしていない人です。",
+    "emailAddress": "メールアドレス",
+    "invitedAt": "招待日",
+    "expiresAt": "有効期限",
+    "revokeInvitationTitle": "招待を取り消す",
+    "roleOwner": "オーナー",
+    "roleOfficer": "幹部",
+    "roleMember": "メンバー",
+    "remove": "外す",
+    "joinDiscord": "Discordサーバーに参加",
+    "invitationSentSuccess": "{{email}}に招待を送りました！",
+    "revokeInvitationConfirm": "{{email}}への招待を取り消しますか？",
+    "addManagerFailed": "管理者の追加、または招待の送信ができませんでした。",
+    "invitationRevokedSuccess": "招待を取り消しました",
+    "revokeInvitationFailed": "招待を取り消せませんでした。",
+    "loadManagementFailed": "運営チームの情報を読み込めませんでした。",
+    "payoutsDesc": "チケットの売上をStripeで受け取れます",
+    "payouts": {
+      "title": "振込",
+      "intro": "サークルのチケットが売れると、代金はStripeを通じてサークルの銀行口座に直接入ります。",
+      "fees": "Stripeの決済手数料は、注文1件につき約2.9%+30セントです。残りはサークルが受け取ります。",
+      "timing": "代金はStripeから銀行口座に自動で振り込まれます。通常は、販売ごとに数営業日ほどで届きます。初回の振込は7〜14日かかることがあります。",
+      "currency": "チケットの料金の通貨は{{currency}}です。",
+      "setUp": "振込を設定",
+      "continueSetup": "設定を続ける",
+      "openDashboard": "Stripeの管理画面を開く",
+      "failed": "Stripeに接続できませんでした。もう一度試してください。",
+      "states": {
+        "notConnected": {
+          "label": "未設定",
+          "description": "Stripeの安全なページで5分ほどで終わります。必要なのは、サークルの銀行口座と幹部1人の身分証明書です。"
+        },
+        "inProgress": {
+          "label": "あと少しです",
+          "description": "サークルが支払いを受け付けるには、Stripeにあと少し情報を登録する必要があります。"
+        },
+        "payoutsPaused": {
+          "label": "対応が必要",
+          "description": "チケットは販売できますが、銀行口座に振り込むには、Stripeに追加の情報を登録する必要があります。"
+        },
+        "ready": {
+          "label": "準備完了",
+          "description": "サークルのチケットを販売できます。売上は銀行口座に自動で振り込まれます。"
+        }
+      }
+    },
+    "removeMemberFailed": "メンバーを外せませんでした。"
+  }
+}

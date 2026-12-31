@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "設定",
+    "backToClubs": "自分のサークルに戻る",
+    "backToProfile": "プロフィールに戻る",
+    "events": {
+      "saved": "保存したイベント",
+      "savedEmpty": "保存したイベントがここに表示されます。",
+      "past": "過去に参加したイベント",
+      "pastEmpty": "「参加する」を押したイベントやチケットを持っていたイベントは、終了後ここに表示されます。",
+      "upcoming": "参加予定",
+      "upcomingEmpty": "「参加する」を押したイベントやチケットを取ったイベントがここに表示されます。",
+      "ticket": "チケット",
+      "submitted": "投稿したイベント",
+      "submittedEmpty": "投稿したイベントは、審査中からここに表示されます。公開されると開けるようになります。"
+    },
+    "clubs": {
+      "following": "フォロー中のサークル",
+      "empty": "フォロー中のサークルがここに表示されます。",
+      "member": "メンバーになっているサークル",
+      "memberEmpty": "運営チームに入っているサークルがここに表示されます。タップすると、そのサークルの管理ページが開きます。",
+      "submitted": "投稿したサークル",
+      "submittedEmpty": "投稿したサークルは、審査中ここに表示されます。"
+    },
+    "submissions": {
+      "status": {
+        "pending": "審査中",
+        "approved": "承認済み",
+        "rejected": "掲載見送り"
+      },
+      "statusOn": "{{status}}・投稿日：{{date}}"
+    },
+    "showAll": "すべて表示（{{count}}）",
+    "showFewer": "表示を減らす",
+    "positions": {
+      "saved": "保存したポジション",
+      "deadline": "応募締切：{{date}}",
+      "submitted": "投稿したポジション",
+      "submittedEmpty": "投稿したポジションは、審査中ここに表示されます。"
+    }
+  }
+}

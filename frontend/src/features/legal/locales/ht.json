@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "An vigè apati {{date}}",
+      "summary": "An brèf",
+      "contents": "Sou paj sa a",
+      "translationNotice": "Nou bay tradiksyon sa a pou rann sa pi fasil pou ou. Si li pa menm ak vèsyon angle a, se vèsyon angle a ki konte."
+    },
+    "clubPayoutTerms": {
+      "title": "Kondisyon vèsman pou klib yo",
+      "intro": "Kondisyon sa yo esplike kijan Wat2Do peye klib etidyan yo pou moun ki vin nan evènman yo, lè klib yo tcheke tikè QR gratis Wat2Do moun sa yo. Se yon antant ant klib ou a ak Wat2Do, kidonk li yo nèt anvan klib ou a konte sou yo. Si gen yon bagay ki pa klè, ekri nou nan <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do peye klib ou a {{rate}} pou chak patisipan ki kalifye, lè ou tcheke tikè QR Wat2Do li nan pòt la.",
+        "who": "Klib ou a dwe gen yon paj Wat2Do ki deja reklame nan youn nan inivèsite sa yo: {{schools}}. Evènman an dwe sou Wat2Do, ak tikè Wat2Do yo aktive.",
+        "attendees": "Chak patisipan konte yon sèl fwa pou chak dat evènman, ak pwòp kont Wat2Do pa l, e li dwe la an pèsòn nan evènman an.",
+        "limits": "Nou peye jiska {{maxPerEventDate}} pou yon dat evènman, ak jiska {{monthlyCap}} bay yon klib pou yon mwa kalandriye.",
+        "payment": "Nou voye vèsman chak mwa yo pa Interac e-Transfer, pa pita pase {{payoutDay}} nan mwa apre a.",
+        "fraud": "Nou pa peye pou kontwòl tikè ki pa koresponn ak vrè patisipan. Nou gen dwa kenbe yon vèsman pandan n ap revize kontwòl tikè yo, epi reprann vèsman pou kontwòl tikè nou vin wè ki pa konte.",
+        "leave": "Klib ou a ka kite pwogram nan nenpòt lè, epi n ap toujou peye l pou kontwòl tikè ki kalifye li te fè anvan li kite.",
+        "full": "Rezime sa a pa bay tout detay yo. Se kondisyon konplè ki anba yo ki aplike."
+      },
+      "sections": {
+        "about": {
+          "title": "Ki moun kondisyon sa yo konsène",
+          "p1": "Wat2Do (« nou ») jere wat2do.io, kote etidyan yo jwenn sa k ap pase nan inivèsite yo. Nan kondisyon sa yo, « klib ou a » (oswa « ou ») vle di yon klib, yon asosyasyon, yon ekip oswa yon gwoup etidyan ki gen paj Wat2Do li reklame, e k ap aji atravè moun ki jere paj sa a sou Wat2Do (« responsab klib » li yo).",
+          "p2": "Yon responsab klib ki aktive tikè Wat2Do pou yon evènman, oswa ki voye enfòmasyon pou vèsman ban nou, aksepte kondisyon sa yo pou klib la, epi li konfime li gen omwen 18 an e li gen dwa pran desizyon sa a pou klib la. Si se pa ka ou, pa patisipe toutotan yon moun ki gen dwa sa a pa dakò.",
+          "p3": "Kondisyon sa yo konsène sèlman vèsman pou klib yo. <dataPolicy>Politik done</dataPolicy> nou an esplike kijan nou trete enfòmasyon pèsonèl."
+        },
+        "eligibility": {
+          "title": "Ki klib ki ka patisipe",
+          "p1": "Klib ou a ka patisipe toutotan tout kondisyon sa yo ranpli:",
+          "conditions": {
+            "school": "Se yon klib, yon asosyasyon, yon ekip oswa yon gwoup etidyan ap dirije nan youn nan inivèsite sa yo: {{schools}}.",
+            "claimed": "Yon responsab klib reklame paj klib la sou Wat2Do.",
+            "rules": "Li òganize pwòp evènman pa l, epi li respekte règ inivèsite li ak inyon etidyan li genyen pou klib yo, ansanm ak règ yo sou lajan klib yo.",
+            "transfer": "Li ka resevwa yon Interac e-Transfer an dola kanadyen."
+          },
+          "p2": "Depatman, biwo ak sèvis inivèsite yo, biznis yo, ansanm ak moun oswa konpayi k ap òganize evènman pou fè pwofi pa ka patisipe. Nou gen dwa ajoute lòt inivèsite pita lè nou mete kondisyon sa yo ajou."
+        },
+        "events": {
+          "title": "Ki evènman ki konte",
+          "p1": "Klib ou a jwenn vèsman pou yon evènman lè tout kondisyon sa yo ranpli:",
+          "conditions": {
+            "listed": "Se klib ou a ki òganize l, epi li sou paj Wat2Do klib ou a ak vrè tit li, vrè dat li, vrè lè li ak vrè kote li.",
+            "tickets": "Tikè Wat2Do yo aktive pou li anvan li kòmanse, epi ou tcheke tikè moun yo ak eskanè kontwòl tikè Wat2Do a.",
+            "inPerson": "Li fèt an pèsòn, kote ak lè ki make a, epi etidyan inivèsite ou a ka vini.",
+            "rules": "Li legal, epi li respekte règ inivèsite ou a ak règ inyon etidyan ou a."
+          },
+          "p2": "Klib ou a pa jwenn vèsman pou evènman sa yo, menm si ou eskane tikè ladan yo:",
+          "excluded": {
+            "meetings": "Nenpòt kalite reyinyon, tankou reyinyon jeneral, reyinyon egzekitif ak reyinyon anyèl, eleksyon ak sesyon enfòmasyon.",
+            "practices": "Pratik, antrenman, leson, kou, leson patikilye, rankont pou etidye ak lè biwo pou resevwa etidyan.",
+            "recruiting": "Evènman rekritman, entèvyou ak odisyon.",
+            "sales": "Tab pou vann ak tab pou ranmase lajan.",
+            "religious": "Sèvis relijye.",
+            "private": "Evènman ki sèlman pou ekip egzekitif ou a oswa pou yon lis envite.",
+            "notHeld": "Evènman ki pa t fèt jan sa te make sou Wat2Do."
+          }
+        },
+        "scans": {
+          "title": "Ki kontwòl tikè ki konte",
+          "p1": "Yon kontwòl tikè se yon eskan ki kalifye, e klib ou a jwenn yon vèsman pou li, sèlman lè tout kondisyon sa yo ranpli:",
+          "conditions": {
+            "ticket": "Tikè a se yon tikè Wat2Do ki valab pou dat evènman sa a, nan pwòp kont Wat2Do patisipan an.",
+            "present": "Patisipan an la an pèsòn nan evènman an lè ou eskane tikè l.",
+            "scanner": "Yon responsab klib tcheke tikè a ak zouti kontwòl tikè Wat2Do a, lè li eskane kòd la oswa tape l, pandan kontwòl tikè a louvri pou dat sa a: soti {{opensHours}} anvan kòmansman an rive {{closesHours}} apre fen an.",
+            "first": "Se premye kontwòl tikè kont sa a pou dat evènman sa a. Si ou eskane menm moun nan ankò, li konte yon sèl fwa.",
+            "notManager": "Patisipan an pa jere klib ou a sou Wat2Do."
+          },
+          "p2": "Bagay sa yo pa janm konte:",
+          "excluded": {
+            "absent": "Tikè ki eskane san patisipan an pa la, tankou kapti ekran oswa kòd moun voye davans.",
+            "fakeAccounts": "Kont klib ou a oswa manm li yo kreye, achte oswa kontwole pou ajoute kontwòl tikè, ak kont ki pa pou yon vrè moun.",
+            "paid": "Kontwòl tikè moun yo peye oswa rekonpanse pou yo fè tcheke tikè yo, olye yo vini pou evènman an.",
+            "undone": "Kontwòl tikè ki defèt, ak tikè ki ranbouse oswa anile.",
+            "tests": "Kontwòl tikè ki fèt pou teste eskanè a.",
+            "otherTools": "Kontwòl tikè ki fèt andeyò pwòp eskanè Wat2Do a, oswa ak nenpòt mwayen otomatik."
+          },
+          "p3": "Panèl klib ou a montre kontwòl tikè yo pou chak dat evènman. Nou peye eskan ki kalifye ki nan dosye nou yo, depi revizyon ki dekri nan seksyon « Revizyon ak fwod » la fini."
+        },
+        "amount": {
+          "title": "Konbyen nou peye",
+          "p1": "Nou peye {{rate}} pou chak eskan ki kalifye.",
+          "p2": "Nou peye {{maxPerEventDate}} maksimòm pou yon dat evènman, ak {{monthlyCap}} maksimòm bay klib ou a pou tout dat evènman li yo nan yon mwa kalandriye. Nou pa peye pou eskan ki kalifye men ki depase youn nan limit sa yo.",
+          "p3": "Tarif ak limit ki aplike pou yon dat evènman se sa ki nan kondisyon sa yo nan dat sa a.",
+          "p4": "Vèsman yo se yon peman pwomosyonèl Wat2Do bay klib ou a. Yo pa salè ni frè pou sèvis, e yo pa fè Wat2Do tounen òganizatè, moun k ap resevwa oswa esponsò evènman ou a. Yo separe ak lajan tikè pou achte yo, ki ale dirèkteman nan pwòp kont Stripe klib ou a."
+        },
+        "payment": {
+          "title": "Kijan ak kilè nou peye",
+          "p1": "Apre chak mwa kalandriye fini, nou konte eskan ki kalifye klib ou a genyen pou dat evènman ki nan mwa sa a, epi nou voye yon rezime pa imèl bay responsab klib ou yo.",
+          "p2": "Pa pita pase {{payoutDay}} nan mwa apre a, nou voye vèsman an pa Interac e-Transfer, an dola kanadyen, nan adrès imèl klib ou a pou vèsman, epi nou peye nenpòt frè bank nou an mande pou voye l. Si jou sa a pa yon jou ouvrab nan Ontario, nou voye l pa pita pase pwochen jou ouvrab la.",
+          "p3": "Klib ou a ban nou yon sèl adrès imèl pou vèsman. Adrès la dwe ka resevwa Interac e-Transfer, epi li dwe pou klib ou a, oswa pou moun oswa biwo ki kenbe lajan klib ou a dapre règ inyon etidyan ou a, tankou biwo klib inyon an oswa trezorye klib ou a. Si nou pa gen adrès sa a, n ap mande responsab klib ou yo ban nou li. Depi yon vèsman depoze, li pa ka anile, kidonk fè nou konnen touswit lè adrès imèl ou pou vèsman chanje.",
+          "expired": "Si yon Interac e-Transfer ekspire anvan yon moun depoze l, nou voye l ankò depi klib ou a konfime adrès imèl li pou vèsman.",
+          "p4": "Si klib ou a pa ban nou yon mwayen pou nou peye l nan {{deadlineDays}} apre yon dat evènman, vèsman pou dat sa a pa valab ankò e nou pa dwe l ankò.",
+          "p5": "Klib ou a dwe jere vèsman yo dapre règ inivèsite li ak règ inyon etidyan li, pa egzanp lè li depoze yo nan pwòp kont klib la. Si inyon ou a dwe apwouve lajan ki soti deyò oswa esponsò, jwenn apwobasyon sa a anvan klib ou a aksepte vèsman."
+        },
+        "taxes": {
+          "title": "Taks",
+          "p1": "Klib ou a responsab nenpòt taks sou vèsman li yo, epi chak vèsman gen ladan l nenpòt GST oswa HST ki aplike sou li. Nou pa kenbe taks sou vèsman yo, sof si lalwa oblije nou fè sa.",
+          "p2": "Si lalwa oblije nou deklare vèsman bay yon otorite fiskal, pa egzanp sou yon fòm T4A, nou gen dwa mande klib ou a enfòmasyon nou bezwen yo, ansanm ak yon nimewo asirans sosyal (Social Insurance Number) sèlman lè lalwa egzije l, epi kenbe vèsman li yo jiskaske nou jwenn enfòmasyon yo."
+        },
+        "reviews": {
+          "title": "Revizyon ak fwod",
+          "p1": "Nou revize kontwòl tikè yo anvan nou peye, e nou gen dwa revize yo ankò pita.",
+          "p2": "Nou gen dwa mande klib ou a prèv rezonab ki montre yon evènman te fèt jan sa te make a e kontwòl tikè li yo se vre, tankou foto, piblikasyon sou evènman an oswa kantite moun ki te la. Si klib ou a pa voye prèv yo nan {{proofDays}} apre demann nou an, nou gen dwa konsidere kontwòl tikè sa yo pa kalifye.",
+          "p3": "Nou gen dwa kenbe vèsman pou kontwòl tikè n ap revize yo pandan {{holdDays}} maksimòm apre dat vèsman an, epi peye pou sa nou wè ki kalifye yo. Nou pa peye pou kontwòl tikè lè nou gen bon rezon pou nou kwè yo pa eskan ki kalifye.",
+          "clawback": "Si, nan {{clawbackDays}} apre nou fin peye, nou jwenn yon vèsman te kouvri kontwòl tikè ki pa t eskan ki kalifye, klib ou a dwe nou montan sa a. Nou retire l dabò sou pwochen vèsman klib ou a, epi nou mande klib ou a remèt nenpòt rès ki rete. Nou toujou peye vèsman pou lòt kontwòl tikè li yo ki kalifye.",
+          "p4": "Si yon klib vyole kondisyon sa yo espre oswa plis pase yon fwa, pa egzanp lè li eskane fo kont oswa tikè san patisipan, nou gen dwa retire l nan pwogram nan, anile vèsman nou dwe l toujou pou evènman ki konsène yo, epi limite jan li itilize Wat2Do.",
+          "p5": "Nou pran desizyon sa yo yon fason ki rezonab e ak bòn fwa, epi nou di klib ou a poukisa."
+        },
+        "disputes": {
+          "title": "Kesyon ak dezakò",
+          "p1": "Si w panse gen yon erè nan yon vèsman, voye yon imèl nan <email>{{email}}</email> nan yon delè {{disputeDays}} apre nou voye l, oswa apre dat vèsman an si li pa janm rive. Di nou ki evènman li ye ak sa ou panse ki pa bon.",
+          "p2": "Nou egzamine sa, ak yon moun ki pa t pran premye desizyon an lè sa posib, epi nou reponn ou ak desizyon nou nan yon delè {{replyDays}}. Si nou dwe klib ou a plis lajan, n ap peye l ak pwochen vèsman an oswa pi bonè.",
+          "talkFirst": "Anvan youn nan de pati yo ale nan tribinal sou kondisyon sa yo, toule de ap eseye ak bòn fwa rezoud pwoblèm nan pa imèl pandan 30 jou."
+        },
+        "responsibilities": {
+          "title": "Responsablite klib ou a",
+          "p1": "Klib ou a responsab evènman li yo, sa vle di tou planifikasyon, sekirite, aksè pou moun andikape, manje, alkòl, kantite moun ki ka antre, asirans ak ranbousman. Li responsab tou pou l respekte lalwa ak règ inivèsite ou a.",
+          "p2": "Kenbe enfòmasyon sou evènman ou yo egzak, epi di moun k ap vini yo ou pral eskane tikè Wat2Do yo nan pòt la.",
+          "p3": "Sèvi ak enfòmasyon ou wè nan Wat2Do sou moun k ap vini yo sèlman pou w òganize evènman ou an. Pa kopye yo, pa vann yo, pa pataje yo.",
+          "p4": "Pwoteje koneksyon Wat2Do ou, epi fè nou konnen nan <email>{{email}}</email> si w panse yon moun fè move itilizasyon paj klib ou a.",
+          "describe": "Lè w ap pale de vèsman yo, di sa ki egzak: yo ale nan men klib ou a, pa nan men moun ou tcheke tikè yo. Pa kite moun kwè se inivèsite ou a oswa inyon etidyan ou a k ap dirije oswa ki apwouve Wat2Do oswa vèsman sa yo."
+        },
+        "names": {
+          "title": "Non ak logo",
+          "p1": "Nou gen dwa di piblikman klib ou a ap patisipe, epi sèvi ak non ak logo ki sou paj Wat2Do li a pou sa. Ou gen dwa di moun evènman ou an sèvi ak tikè Wat2Do, men pa sèvi ak non oswa logo Wat2Do yon fason ki fè moun kwè se nou k ap òganize oswa esponsorize evènman ou an."
+        },
+        "privacy": {
+          "title": "Enfòmasyon pèsonèl",
+          "p1": "Pou nou jere vèsman yo, nou sèvi ak done kontwòl tikè klib ou a, kont ki gen tikè ou eskane yo, non ak adrès imèl responsab klib ou a yo, ak adrès imèl klib ou a bay pou vèsman. Nou sèvi ak yo pou nou konte epi verifye eskan yo, voye vèsman yo, anpeche fwod epi kenbe dosye lalwa mande yo.",
+          "p2": "<dataPolicy>Politik done</dataPolicy> nou an esplike kijan nou trete enfòmasyon pèsonèl, ansanm ak enfòmasyon moun ki vin nan evènman yo, ak chwa moun genyen sou sa."
+        },
+        "changes": {
+          "title": "Chanjman ak depa",
+          "p1": "Nou gen dwa chanje kondisyon sa yo, ansanm ak tarif la ak limit yo, oswa sispann vèsman yo nèt. Nou pibliye chak chanjman sou paj sa a ak nouvo dat li antre an vigè.",
+          "p2": "Yon chanjman ki fè klib yo touche mwens, oswa fen vèsman yo, aplike sèlman pou dat evènman ki omwen {{noticeDays}} apre nou pibliye l, epi nou voye yon imèl bay responsab klib yo lè nou pibliye l. Lòt chanjman yo aplike pou dat evènman ki vini apre nou pibliye yo.",
+          "p3": "Okenn chanjman pa diminye vèsman pou dat evènman ki vini anvan li aplike.",
+          "p4": "Klib ou a ka soti nenpòt lè: voye yon imèl nan <email>{{email}}</email> oswa dezaktive tikè Wat2Do pou evènman li yo. N ap toujou peye eskan ki kalifye ki te fèt anvan li soti.",
+          "survival": "Si klib ou a soti oswa si vèsman yo fini, pati nan kondisyon sa yo ki pale de vèsman klib la gen dwa touche deja, taks, revizyon, reprann vèsman ak pati legal la ap kontinye aplike.",
+          "archive": "Nou kenbe ansyen vèsyon kondisyon sa yo, epi n ap voye yon kopi ba ou si w voye yon imèl ban nou."
+        },
+        "legal": {
+          "title": "Pati legal la",
+          "p1": "Klib ou a ak Wat2Do endepandan youn de lòt. Anyen nan kondisyon sa yo pa fè youn tounen asosye, anplwayè, anplwaye oswa reprezantan lòt la.",
+          "p2": "Nou bay eskanè tikè Wat2Do a ak rès sit la jan yo ye a. Nou travay pou kontwòl tikè a toujou mache, men nou pa ka pwomèt li p ap janm tonbe an pàn. Si li tonbe an pàn pandan evènman ou an, nou gen dwa konte kontwòl tikè klib ou a ka montre nou yon lòt jan, men nou pa oblije fè sa.",
+          "p3": "Nan limit lalwa pèmèt, responsablite total chak pati anvè lòt la dapre kondisyon sa yo pa depase pi gwo montan nan de sa yo: {{liabilityFloor}}, oswa vèsman nou te peye klib ou a oswa nou te dwe l pandan 12 mwa anvan reklamasyon an. Okenn nan de pati yo pa responsab pèt endirèk, tankou revni ki pèdi oswa sa yon evènman koute. Limit sa yo pa aplike pou vèsman nou dwe, ni pou fwod oswa move konduit ki fèt espre.",
+          "p4": "Se lwa Ontario ak lwa federal Kanada ki aplike nan Ontario ki gouvène kondisyon sa yo, epi se tribinal Ontario yo ki deside sou nenpòt dezakò sou yo.",
+          "delays": "Okenn nan de pati yo pa responsab reta ki rive akoz evènman li pa ka kontwole yon fason rezonab, tankou pàn lakay founisè nou yo oswa bank nou yo, men evènman sa yo pa anile vèsman klib la gen dwa touche deja.",
+          "p5": "Si yon tribinal jije yon pati nan kondisyon sa yo pa ka aplike, rès la toujou aplike. Si nou pa fè respekte yon kondisyon touswit, nou ka toujou fè respekte l pita. Klib ou a pa gen dwa transfere dwa li genyen dapre kondisyon sa yo bay okenn lòt moun.",
+          "notices": "Nou voye avi sou kondisyon sa yo nan adrès imèl Wat2Do responsab klib ou a yo, epi ou voye pa ou yo nan <email>{{email}}</email>.",
+          "p6": "Kondisyon sa yo se tout akò ki genyen ant klib ou a ak Wat2Do sou vèsman yo. Nou ekri yo ann anglè; si yon tradiksyon pa di menm bagay la, se vèsyon anglè a ki aplike."
+        },
+        "contact": {
+          "title": "Kontak",
+          "p1": "Voye kesyon ou sou kondisyon sa yo oswa sou yon vèsman nan <email>{{email}}</email>, ak non klib ou a.",
+          "formats": "Si w bezwen kondisyon sa yo nan yon lòt fòma, tankou gwo lèt, voye yon imèl ban nou epi n ap ba ou yo nan fòma sa a."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Politik done",
+      "intro": "Politik sa a esplike ki enfòmasyon pèsonèl Wat2Do ranmase, poukisa, ak ki moun nou pataje yo, konbyen tan nou kenbe yo ak chwa ou genyen. Li kouvri wat2do.io ak chak sit inivèsite ki sou li (tankou uwaterloo.wat2do.io), imèl nou voye yo ak kont Instagram nou jere pou chak inivèsite. Si w gen yon kesyon, voye yon imèl ban nou nan <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Nou ranmase sa ou ban nou (imèl ou, inivèsite ou, fakilte ou ak enterè ou), sa ou fè sou Wat2Do (evènman ou sere oswa make « M prale », tikè, klib ou swiv) ak kèk detay teknik, tankou yon fòm bwouye adrès IP ou.",
+        "noSale": "Nou pa vann enfòmasyon pèsonèl ou, epi nou pa montre piblisite.",
+        "share": "Lè w make « M prale » sou yon evènman, moun ki gade l ka wè foto pwofil ou (si w te ajoute youn) pami moun ki prale yo, men yo pa janm wè non ou. Klib yo wè non ou ak adrès imèl ou lè w gen yon tikè pou evènman yo. Konpayi tankou Amazon Web Services, Cloudflare ak Google fè kèk pati nan Wat2Do mache pou nou, e kèk ladan yo pa nan Kanada.",
+        "analytics": "Si w aksepte cookies ki pa obligatwa yo, nou sèvi ak Google Analytics pou konte vizit yo. Nou retire kòd ak adrès imèl nan adrès paj li resevwa yo.",
+        "public": "Nou sèvi tou ak enfòmasyon piblik: evènman klib ki soti nan piblikasyon Instagram piblik, ak imèl kontak klib yo pibliye anliy.",
+        "choices": "Ou ka dezaktive imèl nou yo nenpòt lè, chanje pwofil ou nan Paramèt, epi mande nou montre ou enfòmasyon ou, korije yo oswa efase yo.",
+        "contact": "Voye kesyon ak demann ou nan <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Kiyès nou ye",
+          "p1": "Wat2Do se yon sit entènèt ki montre etidyan yo sa k ap pase nan inivèsite yo. Se etidyan nan University of Waterloo ki te kòmanse l, epi nou jere l depi Kanada. Nan politik sa a, « Wat2Do » ak « nou » vle di moun ki jere l yo.",
+          "p2": "Moun ki fonde Wat2Do a se li ki anchaj pwoteksyon enfòmasyon pèsonèl (responsab konfidansyalite nou an), epi li responsab fason Wat2Do trete yo. Ou ka kontakte l nan <email>{{email}}</email>.",
+          "governance": "Responsab konfidansyalite nou an apwouve fason nou ranmase epi itilize enfòmasyon pèsonèl, reponn demann ak plent, kenbe yon rejis ensidan konfidansyalite epi revize politik sa a omwen yon fwa pa ane."
+        },
+        "collect": {
+          "title": "Sa nou ranmase",
+          "p1": "Sa nou ranmase depann de jan ou sèvi ak Wat2Do. Ou ka gade evènman, klib ak pòs san kont, epi yon kont bezwen adrès imèl ou sèlman; tout lòt sa ou ajoute, se ou ki deside. Men enfòmasyon nou ranmase nan men ou:",
+          "fromYou": {
+            "account": {
+              "term": "Kont ou.",
+              "text": "Adrès imèl ou. Se avè l ou konekte, ak yon kòd oswa yon lyen ki sèvi yon sèl fwa, oswa ak Google. Lè w konekte ak Google, nou kenbe sèlman adrès imèl verifye ou, pa non ou ni foto ou sou Google. Nou pa janm mande modpas."
+            },
+            "profile": {
+              "term": "Pwofil ou.",
+              "text": "Inivèsite ou (nou pran l nan sit inivèsite kote ou kreye kont ou a), ak tout sa ou ajoute: yon foto, fakilte ou, enterè ou, si w nan premye ane ak lang ou."
+            },
+            "activity": {
+              "term": "Sa ou fè sou Wat2Do.",
+              "text": "Evènman ou sere oswa make « M prale », pòs ou sere, filt evènman ou anrejistre, klib ou swiv, tikè ou pran, lè yon klib tcheke tikè ou ak demann ranbousman ou voye."
+            },
+            "submissions": {
+              "term": "Sa ou voye ban nou.",
+              "text": "Evènman, pòs ak klib ou soumèt, ak adrès imèl ou pou nou ka di ou desizyon nou, afich ou mande nou li ak evènman ou siyale."
+            },
+            "clubs": {
+              "term": "Si w ap dirije yon klib.",
+              "text": "Klib ou jere a ak wòl ou ladan l, adrès imèl moun ou envite yo, prèv ou chaje lè w reklame yon klib, ak adrès imèl klib ou a bay pou vèsman si l ap patisipe nan vèsman pou klib yo."
+            },
+            "promoters": {
+              "term": "Si w ap fè pwomosyon pou Wat2Do.",
+              "text": "Adrès imèl ou bay pou vèsman, ki lè ou te aksepte kondisyon pwomotè yo ak afich ou fè yo."
+            },
+            "messages": {
+              "term": "Mesaj.",
+              "text": "Sa ou ekri nan fòm kontak nou an ak fòm pou pwopoze yon biznis, ki rive nan bwat imèl nou yo, ak mesaj ou voye bay kont Instagram nou yo. Lè w ekri nou ak bouton mesaj ki sou paj nou yo, nou kenbe mesaj ou a, paj kote ou te voye l la, ak swa kont ou, swa adrès imèl ou ban nou an."
+            }
+          },
+          "p2": "Gen kèk enfòmasyon nou ranmase otomatikman:",
+          "automatic": {
+            "usage": {
+              "term": "Fason ou sèvi ak sit la.",
+              "text": "Klik ou yo, evènman ou gade ak evènman ou pataje. Nou mare yo ak kont ou lè ou konekte, sinon nou mare yo ak yon ID owaza ki dire toutotan onglè navigatè a rete louvri. Nou kenbe tou mo ou chèche yo ak filt ou itilize yo, san nou pa mare yo avèk ou. Si ou pa aksepte cookies opsyonèl yo, ID owaza a dire sèlman jiskaske ou rechaje paj la oswa kite l."
+            },
+            "network": {
+              "term": "Aparèy ak rezo.",
+              "text": "Yon fòm bwouye (hache) adrès IP ou, nou itilize pou limite abi epi repere fo klik ak fo eskan afich. Nou pa estoke adrès IP ou limenm nan baz done nou an, men konpayi ki livre sit la wè l, epi jounal sèvè nou an anrejistre l lè yon demann depase limit kantite demann nou aksepte. Pou eskan afich yo, nou kenbe tou ki kalite navigatè ak sistèm ou genyen, tankou Chrome sou iOS."
+            },
+            "location": {
+              "term": "Kote ou ye, sèlman si ou pèmèt sa.",
+              "text": "Lè ou eskane yon afich Wat2Do ki poko gen yon kote ki make pou li, navigatè ou ka mande w pou pataje kote ou ye. Si ou pèmèt sa, nou anrejistre l kòm kote afich la ye, pa ansanm ak eskan ou an ni ak kont ou."
+            }
+          },
+          "p3": "Nou ranmase enfòmasyon nan sous piblik tou:",
+          "public": {
+            "posts": {
+              "term": "Piblikasyon klib yo.",
+              "text": "Nou li piblikasyon piblik klib etidyan yo fè sou Instagram pou nou mete evènman yo ak pòs yo sou lis. Nou kenbe tèks, imaj ak videyo chak piblikasyon, kont ki pibliye l la ak non itilizatè ki tage ladan l yo, epi nou kopye foto pwofil klib yo pou sèvi kòm logo yo."
+            },
+            "contacts": {
+              "term": "Kontak klib yo.",
+              "text": "Nou ranmase adrès imèl klib yo pibliye sou pwòp paj yo ak nan anyè inivèsite yo, pou nou ka envite yo reklame paj Wat2Do yo."
+            },
+            "instagram": {
+              "term": "Kont Instagram.",
+              "text": "Kont nou genyen pou inivèsite yo resevwa notifikasyon ak mesaj, epi nou li lis kont klib yo swiv pou nou jwenn lòt klib. Nou kenbe non itilizatè ak non kont piblik nou ta ka swiv."
+            },
+            "feedback": {
+              "term": "Piblikasyon piblik sou aplikasyon pou etidyan.",
+              "text": "Nou li piblikasyon piblik sou X ak Reddit ki pale de aplikasyon tankou pa nou an pou nou konnen sa etidyan yo vle, epi nou kenbe chak piblikasyon, non itilizatè moun ki ekri l la ak lyen li."
+            }
+          }
+        },
+        "use": {
+          "title": "Kijan nou itilize yo",
+          "p1": "Nou itilize enfòmasyon pèsonèl sèlman pou rezon sa yo:",
+          "purposes": {
+            "account": "Pou jere kont ou, konekte w epi kenbe w konekte.",
+            "show": "Pou montre w sa k ap fèt nan inivèsite ou a, ak evènman ou sere, evènman ou make « M prale » oswa evènman ou gen tikè pou yo.",
+            "emails": "Pou voye imèl ou kontwole yo: imèl maten an ak evènman yo, rapèl anvan evènman ou make « M prale » yo, ak alèt lè youn ladan yo chanje. Nou voye tou imèl ou bezwen, tankou kòd koneksyon, tikè ak desizyon nou pran sou sa ou soumèt.",
+            "tickets": "Pou bay tikè epi pèmèt klib yo tcheke tikè ou nan antre a.",
+            "payouts": "Pou peye pwomotè ak klib ki nan pwogram vèsman nou yo, epi pou kenbe dosye lalwa mande yo.",
+            "safety": "Pou kenbe Wat2Do an sekirite: limite abi, detekte fo kont, fo klik ak fo eskan, epi chèche konprann pwoblèm yo.",
+            "improve": "Pou konte vizit epi wè ki paj ak ki fonksyon moun yo itilize, avèk Google Analytics ak pwòp done klik pa nou, pou nou ka korije yo epi amelyore yo.",
+            "clubs": "Pou mete evènman klib yo sou lis, envite klib yo reklame paj yo epi reponn mesaj moun voye sou kont Instagram nou yo.",
+            "law": "Pou respekte lalwa epi reponn demann legal."
+          },
+          "p2": "Yon pati nan travay sa a fèt ak entèlijans atifisyèl (IA). Claude, yon modèl Anthropic fè, li piblikasyon piblik klib yo ak mesaj kont Instagram nou yo resevwa, pou mete evènman sou lis epi ede deside kijan pou reponn. Modèl OpenAI yo li afich ou mande nou li. Anyen nan sa pa pran okenn desizyon sou ou ki gen efè legal oswa lòt efè ki gen menm enpòtans.",
+          "messageButton": "Lè ou ekri nou ak bouton mesaj ki sou paj nou yo, se yon IA ki reponn ou: Claude, Anthropic ki fè l. Nou kenbe mesaj ou a ak repons IA a, epi yon moun nan ekip nou an ka li toude. Tanpri pa mete enfòmasyon prive nan mesaj sa yo.",
+          "training": "Nou pa itilize enfòmasyon pèsonèl ou pou antrene modèl IA.",
+          "p3": "Nou pa vann enfòmasyon pèsonèl, nou pa lwe yo, epi nou pa itilize yo pou fè piblisite."
+        },
+        "emails": {
+          "title": "Imèl",
+          "p1": "Nou voye de kalite imèl. Imèl ou bezwen yo, tankou kòd koneksyon, tikè, desizyon sou sa ou soumèt ak repons nou ba ou, toujou rive. Imèl notifikasyon sou evènman yo (imèl maten an, rapèl yo ak alèt chanjman yo) aktive lè ou kreye kont ou, epi ou ka dezaktive chak youn ladan yo nan Paramèt oswa ak lyen ki nan imèl la pou ou pa resevwa l ankò. Nou sispann voye yo nan 10 jou travay oswa mwens, epi anjeneral touswit.",
+          "inbox": "Nou kenbe tou yon ti kopi imèl sa yo, ak imèl sou tikè ou, sou sa ou soumèt ak sou envitasyon klib ou yo, nan notifikasyon ou yo sou Wat2Do (dèyè ikòn klòch la), epi nou efase chak kopi apre {{inboxDays}}.",
+          "p2": "Nou voye imèl bay klib yo tou, nan adrès yo pibliye, pou pale de pwòp paj Wat2Do pa yo. Yon klib ka mande nou sispann nenpòt ki lè."
+        },
+        "sharing": {
+          "title": "Ki moun ki wè yo, ak ki moun nou pataje yo avèk yo",
+          "p1": "Lòt moun ka wè kèk nan sa ou fè sou Wat2Do:",
+          "visible": {
+            "going": "Lè ou make « M prale » sou yon evènman, moun ki gade evènman an ka wè foto pwofil ou nan mitan moun ki prale yo, sof si ou gen yon tikè pou li. Si ou pa mete foto, se yon silwèt senp ki parèt nan plas ou. Yo pa janm wè non ou ni adrès imèl ou. Tout moun ka wè konbyen moun ki prale.",
+            "tickets": "Lè ou gen yon tikè, klib k ap òganize evènman an wè non ou (oswa kòmansman adrès imèl ou), adrès imèl ou, kòd tikè ou a, lè yo te tcheke tikè ou a ak nenpòt demann ranbousman.",
+            "teams": "Moun ki jere menm klib la wè non, adrès imèl ak foto youn lòt.",
+            "submissions": "Tout moun ka wè evènman, pòs ak klib nou pibliye apati sa ou soumèt, men yo pa ka wè adrès imèl ou."
+          },
+          "p2": "Nou pataje enfòmasyon pèsonèl ak konpayi ki fè kèk pati nan Wat2Do mache pou nou, epi nou bay chak konpayi sèlman sa li bezwen pou travay sa a:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "ebèje sit entènèt la epi voye imèl nou yo, depi Kanada."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "livre sit la epi estoke imaj ak videyo, nan Amerik di Nò."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "koneksyon ak Google, Google Analytics ak kat ki sou paj evènman yo."
+            },
+            "ai": {
+              "term": "Anthropic ak OpenAI:",
+              "text": "li piblikasyon, afich ak mesaj, jan nou esplike sa pi wo a."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "pran peman an lè yon klib vann tikè. Stripe resevwa adrès imèl achtè a ak enfòmasyon kat bank li, epi li itilize yo tou dapre pwòp politik konfidansyalite pa l. Nou pa janm wè nimewo kat bank yo, ni nou pa janm estoke yo."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "trete notifikasyon kont Instagram nou genyen pou inivèsite yo resevwa."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "jere Instagram, kote nou pibliye sou kont nou genyen pou inivèsite yo."
+            },
+            "maps": {
+              "term": "Sèvis OpenStreetMap:",
+              "text": "bay imaj kat yo epi jwenn adrès evènman yo sou kat la."
+            },
+            "bank": {
+              "term": "Bank nou an:",
+              "text": "voye vèsman pa Interac e-Transfer."
+            }
+          },
+          "p3": "Nou gen dwa pataje enfòmasyon pèsonèl tou si lalwa mande sa, pou pwoteje sekirite, dwa oswa byen yon moun, oswa nan kad yon fizyon oswa yon vant Wat2Do. Nan dènye ka sa a, politik sa a ap kontinye aplike pou enfòmasyon sa yo."
+        },
+        "cookies": {
+          "title": "Cookies ak memwa navigatè a",
+          "p1": "Wat2Do pa gen piblisite ni cookies piblisite. Men sa nou kenbe nan navigatè ou, ak poukisa:",
+          "essentialHeading": "Esansyèl",
+          "essential": {
+            "signIn": {
+              "term": "Cookies koneksyon:",
+              "text": "kenbe w konekte pandan {{sessionDays}} maksimòm epi fè paj yo konnen ou konekte. Koneksyon ak Google ajoute youn ki dire 10 minit."
+            },
+            "theme": {
+              "term": "Cookie mòd koulè:",
+              "text": "sonje mòd klè oswa mòd fènwa pandan yon ane."
+            },
+            "choices": {
+              "term": "Cookies chwa ou:",
+              "text": "sonje repons ou bay sou cookies yo, epi sonje ou te fèmen fenèt pou kreye kont lan, pandan yon ane."
+            },
+            "storage": {
+              "term": "Memwa navigatè a:",
+              "text": "kenbe lang ou, filt ou yo ak yon kopi pwofil ou, pou paj yo louvri jan ou te kite yo."
+            },
+            "poster": {
+              "term": "Cookie vizitè afich:",
+              "text": "yon ID owaza nou kenbe pandan dezan. Nou mete l sèlman si ou eskane youn nan afich nou yo. Li pèmèt nou konte chak moun yon sèl fwa epi peye etidyan ki te kole afich la, san nou pa konnen ki moun ou ye."
+            }
+          },
+          "optionalHeading": "Opsyonèl",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "mete pwòp cookies pa l pou mezire konbyen moun ki vizite sit la ak ki paj yo itilize. Nou retire kòd, lyen ak adrès imèl nan adrès paj nou voye ba li yo."
+            },
+            "clicks": {
+              "term": "Klik sou evènman:",
+              "text": "yon ID owaza ki dire jiskaske ou fèmen onglè a, pou nou ka konte ki evènman moun yo louvri."
+            }
+          },
+          "p2": "Ou ka bloke oswa efase cookies nan paramèt navigatè ou, men ou bezwen cookies koneksyon yo pou ou rete konekte. Pou refize Google Analytics sou tout sit, itilize ekstansyon navigatè Google bay pou sa a oswa bloke cookies li yo.",
+          "tracking": "Paj nou yo chaje kat ki soti nan Google ak OpenFreeMap, epi Google Analytics mezire vizit yo si ou aksepte cookies opsyonèl yo. Kidonk, konpayi sa yo resevwa adrès IP ou ak detay sou navigatè ou, dapre pwòp politik konfidansyalite pa yo. Nou pa itilize rezo piblisite, epi Wat2Do pa chanje sa li ranmase lè li resevwa siyal Do Not Track oswa Global Privacy Control.",
+          "choice": "Cookies opsyonèl yo dezaktive toutotan ou pa aksepte yo. Wat2Do mache menm jan an si ou di non, epi ou ka chanje lide nenpòt ki lè."
+        },
+        "location": {
+          "title": "Ki kote nou estoke yo",
+          "p1": "Baz done nou an sou pwòp sèvè pa nou nan Kanada. Sit entènèt nou an ak sèvis imèl nou yo sou Amazon Web Services nan Kanada, epi Cloudflare estoke imaj ak videyo nan Amerik di Nò. Kèk nan konpayi nou travay avèk yo, tankou Google, Anthropic, OpenAI, Stripe, GitHub ak Meta, trete enfòmasyon Ozetazini oswa lòt kote.",
+          "p2": "Lè enfòmasyon trete deyò Kanada, se lwa peyi sa a ki aplike sou yo, e tribinal, lapolis ak ajans sekirite peyi a ka gen aksè ak yo. Nou chwazi founisè ki pwoteje enfòmasyon pèsonèl, e nou voye ba yo chak sèlman sa yo bezwen.",
+          "quebec": "Si ou nan Kebèk, enfòmasyon pèsonèl ou yo ka kominike deyò Kebèk, jan nou eksplike l anwo a. Pou w konnen ki founisè deyò Kanada ki trete enfòmasyon ou yo ak poukisa, ekri <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Konbyen tan nou kenbe yo",
+          "p1": "Nou kenbe enfòmasyon pèsonèl sèlman pandan tan nou bezwen yo pou rezon ki anwo yo, oswa pandan tan lalwa egzije:",
+          "periods": {
+            "account": {
+              "term": "Kont ou ak pwofil ou:",
+              "text": "jiskaske ou mande nou efase kont ou, e nou fè sa nan 30 jou."
+            },
+            "signIn": {
+              "term": "Kòd koneksyon ak koneksyon ki louvri:",
+              "text": "kòd yo ekspire apre {{codeMinutes}}, e yon koneksyon fini {{sessionDays}} apre dènye fwa ou sèvi avè l."
+            },
+            "activity": {
+              "term": "« M prale », evènman ak pòs ou sere, klib ou swiv ak tikè:",
+              "text": "jiskaske ou retire yo oswa ou efase kont ou."
+            },
+            "usage": {
+              "term": "Klik, rechèch ak eskan afich:",
+              "text": "nou kenbe yo san non ou, e lè ou efase kont ou, nou retire lyen ki genyen ant klik ou yo ak kont lan."
+            },
+            "emails": {
+              "term": "Dosye imèl yo:",
+              "text": "toutotan kont ou egziste, nou kenbe yon lis imèl nou voye ba ou, san sa ki ladan yo."
+            },
+            "payouts": {
+              "term": "Dosye vèsman yo:",
+              "text": "sizan apre vèsman an, jan lwa Kanada sou taks egzije l."
+            },
+            "outreach": {
+              "term": "Kontak klib yo:",
+              "text": "ansanm ak nòt nou ki di si nou te kontakte klib la. Si yon klib mande sa, nou sispann kontakte l e nou efase kontak li yo."
+            },
+            "messages": {
+              "term": "Mesaj:",
+              "text": "pandan tan nou bezwen yo pou nou reponn ou epi kenbe yon tras konvèsasyon an."
+            },
+            "logs": {
+              "term": "Jounal teknik:",
+              "text": "jounal teknik sit entènèt nou an efase apre 14 jou. Pwòp jounal sèvè nou an ka gen adrès IP oswa adrès imèl ladan yo, e nou kenbe yo sèlman pandan tan nou bezwen yo pou nou fè Wat2Do mache epi repare l."
+            }
+          }
+        },
+        "security": {
+          "title": "Kijan nou pwoteje yo",
+          "p1": "Nou pwoteje enfòmasyon pèsonèl ak mezi sekirite ki koresponn ak jan yo sansib: koneksyon chifre, koneksyon sou kont san modpas, kòd koneksyon, jeton koneksyon ak adrès IP ki hache (nou transfòme yo pou pèsonn pa ka li yo), règ nan baz done a ki kenbe done chak moun prive, ak aksè sèlman pou moun ki bezwen l.",
+          "p2": "Pa gen okenn sistèm ki san fay nèt. Si yon vyolasyon mezi sekirite nou yo ki konsène enfòmasyon pèsonèl ou kreye yon risk reyèl pou w sibi yon gwo domaj, n ap avèti ou, ansanm ak Office of the Privacy Commissioner of Canada, jan lalwa egzije l."
+        },
+        "rights": {
+          "title": "Chwa ou ak dwa ou",
+          "p1": "Poukont ou, ou ka:",
+          "choices": {
+            "emails": "Dezaktive imèl maten an, rapèl yo ak avètisman sou chanjman yo nan Paramèt, oswa klike sou lyen ki nan nenpòt nan imèl sa yo pou w pa resevwa l ankò. Kòd koneksyon ak tikè ap toujou rive, paske ou bezwen yo.",
+            "profile": "Chanje foto ou, inivèsite ou, fakilte ou, enterè ou ak lang ou nan Paramèt.",
+            "activity": "Retire « M prale », retire evènman ou sere epi sispann swiv klib nenpòt lè ou vle.",
+            "analytics": "Bloke cookies Google Analytics nan navigatè ou."
+          },
+          "p2": "Ou ka mande nou tou pou nou:",
+          "requests": {
+            "access": "Di ou ki enfòmasyon pèsonèl nou genyen sou ou, kijan nou sèvi ak yo ak ki moun nou pataje yo avè l.",
+            "copy": "Ba ou yon kopi enfòmasyon ou te ban nou yo, nan yon fòma kouran yon òdinatè ka li.",
+            "correct": "Korije enfòmasyon ki pa bon oswa ki pa konplè.",
+            "delete": "Efase kont ou ak enfòmasyon pèsonèl ou.",
+            "withdraw": "Sispann sèvi ak enfòmasyon ou pou yon rezon ou te dakò avè l, sof si lalwa oblije nou kenbe yo.",
+            "stopPublishing": "Sispann montre enfòmasyon ou an piblik, oswa fè retire yo nan rezilta motè rechèch, kote lalwa ba ou dwa sa a."
+          },
+          "p3": "Ekri <email>{{email}}</email> ak adrès imèl ki sou kont ou a. Li gratis, e nou reponn nan 30 jou. Nou ka bezwen konfime se ou menm, e nou gen dwa kenbe kèk enfòmasyon lalwa oblije nou kenbe, tankou dosye vèsman yo.",
+          "p4": "Si ou pa satisfè ak repons nou, ou ka pote plent bay Office of the Privacy Commissioner of Canada. Nan Kebèk, ou ka ale tou nan Commission d'accès à l'information, e nan Alberta oswa British Columbia, ou ka ale kot Information and Privacy Commissioner pwovens sa a."
+        },
+        "others": {
+          "title": "Si ou pa sèvi ak Wat2Do",
+          "p1": "Kèk enfòmasyon nou genyen konsène moun ki pa sèvi ak Wat2Do: non itilizatè ki make nan yon piblikasyon piblik yon klib, mesaj moun voye sou kont Instagram nou yo ak adrès imèl klib ki pibliye anliy.",
+          "p2": "Lè ou voye mesaj sou youn nan kont Instagram nou yo, nou li mesaj ou a ak nenpòt piblikasyon ou pataje pou nou ka reponn ou, e entèlijans atifisyèl ede deside kijan. Nou kenbe yon ti tras chak konvèsasyon (non kont lan ak dènye mesaj la) pou nou konnen kilès nou reponn deja, ansanm ak mo yon klib ekri lè li mande nou korije youn nan anons li yo. Nou pa janm ekri tèks mesaj yo nan jounal teknik nou yo.",
+          "p3": "Ou gen menm dwa ak tout lòt moun: ou ka mande sa nou genyen sou ou epi mande nou retire l. Yon klib ka mande nou tou pou nou pa mete l nan piblikasyon Instagram nou yo, oswa pou nou sispann kontakte l."
+        },
+        "children": {
+          "title": "Timoun",
+          "p1": "Wat2Do fèt pou etidyan nan inivèsite ak kolèj. Li pa fèt pou timoun ki poko gen 13 an, e nou pa ranmase enfòmasyon yo lè nou konnen sa. Nan Kebèk, nenpòt moun ki poko gen 14 an bezwen konsantman yon paran oswa yon gadyen legal anvan li ban nou enfòmasyon pèsonèl. Si ou panse yon timoun ban nou enfòmasyon pèsonèl san konsantman li bezwen an, voye yon imèl ban nou e n ap efase yo."
+        },
+        "changes": {
+          "title": "Chanjman nan politik sa a",
+          "p1": "Nou pibliye chak chanjman sou paj sa a ak nouvo dat chanjman an antre an vigè. Nou kenbe ansyen vèsyon yo tou, e n ap voye yo ba ou si ou mande yo. Anvan yon chanjman enpòtan aplike, tankou yon nouvo fason pou nou sèvi ak enfòmasyon ou, n ap avèti ou pa imèl oswa sou Wat2Do, e n ap mande konsantman ou kote lalwa egzije sa. Nou p ap sèvi nan yon nouvo fason ak enfòmasyon nou genyen deja san konsantman lalwa egzije a."
+        },
+        "contact": {
+          "title": "Kontak",
+          "p1": "Voye kesyon, demann ak plent sou konfidansyalite bay <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

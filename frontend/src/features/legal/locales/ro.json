@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "În vigoare din {{date}}",
+      "summary": "Pe scurt",
+      "contents": "Pe pagina asta",
+      "translationNotice": "Îți oferim această traducere ca să-ți fie mai ușor. Dacă diferă de versiunea în engleză, se aplică versiunea în engleză."
+    },
+    "clubPayoutTerms": {
+      "title": "Termenii viramentelor către cluburi",
+      "intro": "Acești termeni explică cum plătește Wat2Do cluburile studențești pentru persoanele cărora le fac check-in la evenimentele lor cu biletele QR gratis de la Wat2Do. Sunt un acord între clubul tău și Wat2Do, așa că citește-i în întregime înainte ca clubul tău să se bazeze pe ei. Dacă ceva nu e clar, scrie-ne la <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do plătește clubului tău {{rate}} pentru fiecare participant eligibil căruia îi faci check-in la intrare cu biletele QR de la Wat2Do.",
+        "who": "Clubul tău are nevoie de o pagină Wat2Do revendicată la una dintre aceste universități: {{schools}}. Evenimentul trebuie să fie publicat pe Wat2Do, cu biletele Wat2Do activate.",
+        "attendees": "Fiecare participant contează o singură dată pentru fiecare dată a evenimentului, cu propriul cont Wat2Do și prezent în persoană la eveniment.",
+        "limits": "Plătim cel mult {{maxPerEventDate}} pentru o dată a evenimentului și cel mult {{monthlyCap}} unui club pentru o lună calendaristică.",
+        "payment": "Trimitem viramentele pentru fiecare lună prin Interac e-Transfer, cel târziu în ziua de {{payoutDay}} a lunii următoare.",
+        "fraud": "Nu plătim pentru check-in-uri care nu corespund unor participanți reali. Putem reține un virament cât timp verificăm și putem lua înapoi viramentele pentru check-in-uri despre care aflăm că nu contează.",
+        "leave": "Clubul tău se poate retrage oricând și tot primește banii pentru check-in-urile eligibile de dinainte de retragere.",
+        "full": "Acest rezumat lasă deoparte unele detalii. Se aplică termenii compleți de mai jos."
+      },
+      "sections": {
+        "about": {
+          "title": "Cui i se aplică acești termeni",
+          "p1": "Wat2Do („noi”) administrează wat2do.io, unde studenții află ce se întâmplă la universitatea lor. În acești termeni, „clubul tău” (sau „tu”) înseamnă un club studențesc, o asociație, o echipă sau un grup de studenți a cărui pagină Wat2Do a fost revendicată și care acționează prin persoanele care administrează pagina pe Wat2Do („adminii clubului”).",
+          "p2": "Un admin de club care activează biletele Wat2Do pentru un eveniment sau care ne trimite datele pentru viramente acceptă acești termeni în numele clubului și confirmă că are cel puțin 18 ani și că are dreptul să ia această decizie pentru club. Dacă nu e cazul tău, nu participa până când nu își dă acordul cineva care poate.",
+          "p3": "Acești termeni se referă doar la viramentele către cluburi. <dataPolicy>Politica privind datele</dataPolicy> explică ce facem cu informațiile personale."
+        },
+        "eligibility": {
+          "title": "Ce cluburi pot participa",
+          "p1": "Clubul tău poate participa cât timp sunt îndeplinite toate aceste condiții:",
+          "conditions": {
+            "school": "Este un club, o asociație, o echipă sau un grup condus de studenți la una dintre aceste universități: {{schools}}.",
+            "claimed": "Un admin al clubului i-a revendicat pagina pe Wat2Do.",
+            "rules": "Își organizează propriile evenimente și respectă regulile pentru cluburi ale universității și ale uniunii studenților, inclusiv regulile despre banii cluburilor.",
+            "transfer": "Poate primi un Interac e-Transfer în dolari canadieni."
+          },
+          "p2": "Nu pot participa departamentele, birourile și serviciile universității, firmele și nici persoanele sau companiile care organizează evenimente pentru profit. Putem adăuga universități mai târziu, prin actualizarea acestor termeni."
+        },
+        "events": {
+          "title": "Ce evenimente contează",
+          "p1": "Un eveniment aduce viramente când sunt îndeplinite toate aceste condiții:",
+          "conditions": {
+            "listed": "Clubul tău îl organizează, iar evenimentul e publicat pe pagina Wat2Do a clubului cu titlul, data, ora și locul reale.",
+            "tickets": "Biletele Wat2Do sunt activate pentru el înainte să înceapă, iar tu le faci check-in participanților cu scannerul Wat2Do.",
+            "inPerson": "Are loc cu prezență fizică, nu online, unde și când scrie în anunț, iar studenții de la universitatea ta pot veni.",
+            "rules": "Este legal și respectă regulile universității tale și ale uniunii studenților."
+          },
+          "p2": "Aceste evenimente nu aduc viramente, chiar dacă scanezi bilete la ele:",
+          "excluded": {
+            "meetings": "Ședințe de orice fel, inclusiv ședințe generale, ședințe ale conducerii și adunări anuale, alegeri și sesiuni info.",
+            "practices": "Antrenamente și repetiții, instruiri, lecții, cursuri, meditații, întâlniri de studiu și ore de consultații.",
+            "recruiting": "Evenimente de recrutare, interviuri și audiții.",
+            "sales": "Standuri de vânzare și de strângere de fonduri.",
+            "religious": "Slujbe religioase.",
+            "private": "Evenimente doar pentru conducerea clubului sau pentru o listă de invitați.",
+            "notHeld": "Evenimente care nu au avut loc așa cum erau anunțate pe Wat2Do."
+          }
+        },
+        "scans": {
+          "title": "Ce check-in-uri contează",
+          "p1": "Un check-in este o scanare eligibilă și aduce un virament numai când sunt îndeplinite toate aceste condiții:",
+          "conditions": {
+            "ticket": "Biletul este un bilet Wat2Do valabil pentru acea dată a evenimentului, în contul Wat2Do propriu al participantului.",
+            "present": "Participantul e la eveniment, în persoană, când îi scanezi biletul.",
+            "scanner": "Un admin al clubului îi face check-in cu instrumentul Wat2Do, scanând sau tastând codul biletului, cât timp check-in-ul e deschis pentru acea dată: de la {{opensHours}} înainte de început până la {{closesHours}} după final.",
+            "first": "Este primul check-in al acelui cont pentru acea dată a evenimentului. Dacă scanezi din nou aceeași persoană, contează o singură dată.",
+            "notManager": "Participantul nu este admin al clubului tău pe Wat2Do."
+          },
+          "p2": "Acestea nu contează niciodată:",
+          "excluded": {
+            "absent": "Bilete scanate fără ca participantul să fie acolo, de exemplu capturi de ecran sau coduri trimise dinainte.",
+            "fakeAccounts": "Conturi create, cumpărate sau controlate de clubul tău ori de membrii lui ca să adauge check-in-uri și conturi care nu aparțin unei persoane reale.",
+            "paid": "Check-in-uri ale unor persoane plătite sau recompensate ca să li se facă check-in, nu venite pentru eveniment.",
+            "undone": "Check-in-uri anulate și bilete rambursate sau anulate.",
+            "tests": "Check-in-uri făcute ca să testezi scannerul.",
+            "otherTools": "Check-in-uri făcute în afara scannerului Wat2Do sau prin orice mijloc automat."
+          },
+          "p3": "Panoul clubului îți arată check-in-urile pentru fiecare dată a evenimentului. Plătim scanările eligibile din evidențele noastre după ce se încheie verificările descrise la „Verificări și fraudă”."
+        },
+        "amount": {
+          "title": "Cât plătim",
+          "p1": "Plătim {{rate}} pentru fiecare scanare eligibilă.",
+          "p2": "Plătim cel mult {{maxPerEventDate}} pentru fiecare dată a unui eveniment și cel mult {{monthlyCap}} clubului tău pentru toate datele evenimentelor lui dintr-o lună calendaristică. Scanările eligibile care depășesc oricare dintre aceste limite nu aduc viramente.",
+          "p3": "Tariful și limitele care se aplică unei date a evenimentului sunt cele prevăzute în acești termeni la acea dată.",
+          "p4": "Viramentele sunt o plată promoțională de la Wat2Do către clubul tău. Nu sunt salarii și nici plată pentru servicii și nu fac din Wat2Do organizator, gazdă sau sponsor al evenimentului tău. Sunt separate de banii pentru biletele cu plată, care ajung direct în contul Stripe al clubului tău."
+        },
+        "payment": {
+          "title": "Cum și când plătim",
+          "p1": "După încheierea fiecărei luni calendaristice, numărăm scanările eligibile ale clubului tău pentru datele evenimentelor din acea lună și le trimitem adminilor clubului un rezumat pe e-mail.",
+          "p2": "Cel târziu în ziua de {{payoutDay}} a lunii următoare, trimitem viramentul prin Interac e-Transfer, în dolari canadieni, la adresa de e-mail pentru viramente a clubului tău și plătim orice comision cerut de banca noastră pentru trimitere. Dacă ziua aceea nu este lucrătoare în Ontario, îl trimitem cel târziu în următoarea zi lucrătoare.",
+          "p3": "Clubul tău ne dă o singură adresă de e-mail pentru viramente. Ea trebuie să poată primi Interac e-Transfer și să aparțină clubului tău sau celui care ține banii clubului după regulile uniunii studenților, de exemplu biroul pentru cluburi al uniunii sau trezorierul clubului. Dacă nu avem una, le-o cerem adminilor clubului. Odată încasat, un virament nu mai poate fi anulat, așa că anunță-ne imediat ce se schimbă adresa de e-mail pentru viramente.",
+          "expired": "Dacă un Interac e-Transfer expiră înainte să îl încaseze cineva, îl trimitem din nou după ce clubul tău își confirmă adresa de e-mail pentru viramente.",
+          "p4": "Dacă clubul tău nu ne-a dat o modalitate de a-l plăti în termen de {{deadlineDays}} de la o dată a evenimentului, dreptul la viramentul pentru acea dată se stinge și nu îl mai datorăm.",
+          "p5": "Clubul tău trebuie să gestioneze viramentele după regulile universității și ale uniunii studenților, de exemplu depunându-le în contul propriu al clubului. Dacă uniunea trebuie să aprobe banii din afară sau sponsorizările, obține aprobarea înainte ca clubul tău să accepte viramente."
+        },
+        "taxes": {
+          "title": "Taxe și impozite",
+          "p1": "Clubul tău răspunde de orice taxe și impozite pe viramentele lui, iar fiecare virament include orice GST sau HST care i se aplică. Nu reținem impozit la sursă decât dacă legea ne obligă.",
+          "p2": "Dacă legea ne obligă să raportăm viramentele unei autorități fiscale, de exemplu pe un formular T4A, putem cere clubului tău informațiile de care avem nevoie (un număr de asigurare socială, Social Insurance Number, doar când legea îl cere) și îi putem reține viramentele până când primim informațiile."
+        },
+        "reviews": {
+          "title": "Verificări și fraudă",
+          "p1": "Verificăm check-in-urile înainte să plătim și le putem verifica din nou mai târziu.",
+          "p2": "Putem cere clubului tău dovezi rezonabile că un eveniment a avut loc așa cum era anunțat și că check-in-urile lui sunt reale, de exemplu poze, postări despre eveniment sau numărul celor prezenți. Dacă clubul tău nu le trimite în termen de {{proofDays}} de la cererea noastră, putem considera acele check-in-uri neeligibile.",
+          "p3": "Putem reține viramentul pentru check-in-urile aflate în verificare cel mult {{holdDays}} după data la care era programat, apoi plătim pentru cele pe care le găsim eligibile. Nu plătim pentru check-in-uri despre care credem, în mod rezonabil, că nu sunt scanări eligibile.",
+          "clawback": "Dacă, în termen de {{clawbackDays}} de la plată, aflăm că un virament a acoperit check-in-uri care nu erau scanări eligibile, clubul tău ne datorează acea sumă. O luăm mai întâi din următoarele viramente ale clubului și îi cerem să ne dea înapoi ce mai rămâne. Viramentele pentru celelalte check-in-uri ale lui, cele eligibile, se plătesc în continuare.",
+          "p4": "Dacă un club încalcă acești termeni intenționat sau de mai multe ori, de exemplu scanând conturi false sau bilete fără participant, putem să îl scoatem din program, să anulăm viramentele încă datorate pentru evenimentele în cauză și să îi limităm folosirea Wat2Do.",
+          "p5": "Luăm aceste decizii în mod rezonabil și cu bună-credință și îi spunem clubului tău motivul."
+        },
+        "disputes": {
+          "title": "Întrebări și contestații",
+          "p1": "Dacă crezi că un virament e greșit, scrie-ne la <email>{{email}}</email> în cel mult {{disputeDays}} de când l-am trimis sau, dacă nu a ajuns niciodată, de la data viramentului. Spune-ne despre ce eveniment e vorba și ce crezi că e greșit.",
+          "p2": "Verificăm situația, dacă se poate cu cineva care nu a luat prima decizie, și îți răspundem cu decizia noastră în cel mult {{replyDays}}. Dacă îi datorăm clubului tău mai mult, plătim diferența odată cu următorul virament sau mai devreme.",
+          "talkFirst": "Înainte ca una dintre părți să meargă în instanță în legătură cu acești termeni, ambele vor încerca, cu bună-credință, să rezolve problema prin e-mail timp de 30 de zile."
+        },
+        "responsibilities": {
+          "title": "De ce răspunde clubul tău",
+          "p1": "Clubul tău răspunde de evenimentele lui, inclusiv de organizare, siguranță, accesibilitate, mâncare, alcool, capacitate, asigurare și rambursări, și de respectarea legii și a regulilor universității tale.",
+          "p2": "Ai grijă ca informațiile despre evenimentele tale să fie corecte și anunță participanții că le vei scana biletele Wat2Do la intrare.",
+          "p3": "Folosește datele participanților pe care le vezi în Wat2Do doar ca să-ți organizezi evenimentul. Nu le copia, nu le vinde și nu le da mai departe.",
+          "p4": "Păstrează în siguranță accesul la contul tău Wat2Do și scrie-ne la <email>{{email}}</email> dacă crezi că cineva a folosit abuziv pagina clubului tău.",
+          "describe": "Descrie corect viramentele: ajung la clubul tău, nu la persoanele cărora le faci check-in. Nu lăsa să se înțeleagă că universitatea ta sau uniunea studenților administrează ori susține Wat2Do sau aceste viramente."
+        },
+        "names": {
+          "title": "Nume și logouri",
+          "p1": "Putem spune public că participă și clubul tău, folosind numele și logoul de pe pagina clubului de pe Wat2Do. Poți spune că evenimentul tău folosește bilete Wat2Do, dar nu folosi numele sau logoul Wat2Do într-un fel care lasă să se înțeleagă că noi îți organizăm sau sponsorizăm evenimentul."
+        },
+        "privacy": {
+          "title": "Date personale",
+          "p1": "Ca să facem viramentele, folosim datele de check-in ale clubului tău, conturile care dețin biletele pe care le scanezi, numele și adresele de e-mail ale adminilor clubului și adresa de e-mail a clubului pentru viramente. Le folosim ca să numărăm și să verificăm scanările, să trimitem viramentele, să prevenim frauda și să păstrăm evidențele cerute de lege.",
+          "p2": "<dataPolicy>Politica privind datele</dataPolicy> explică cum folosim și protejăm datele personale, inclusiv pe ale participanților, și ce opțiuni are fiecare în privința lor."
+        },
+        "changes": {
+          "title": "Modificări și retragere",
+          "p1": "Putem modifica acești termeni, inclusiv tariful și limitele, sau putem opri de tot viramentele. Publicăm fiecare modificare pe această pagină, cu o nouă dată de intrare în vigoare.",
+          "p2": "O modificare prin care cluburile primesc mai puțin sau oprirea viramentelor se aplică doar pentru datele de eveniment aflate la cel puțin {{noticeDays}} după ce o publicăm, iar adminii de club primesc un e-mail de la noi când o publicăm. Celelalte modificări se aplică pentru datele de eveniment de după publicarea lor.",
+          "p3": "Nicio modificare nu reduce viramentele pentru datele de eveniment de dinainte de intrarea ei în vigoare.",
+          "p4": "Clubul tău se poate retrage oricând, cu un e-mail la <email>{{email}}</email> sau dezactivând biletele Wat2Do pentru evenimentele lui. Plătim în continuare scanările eligibile de dinainte de retragere.",
+          "survival": "Dacă clubul tău se retrage sau viramentele se opresc, rămân valabile părțile din acești termeni despre viramentele deja câștigate, taxe și impozite, verificări, recuperarea viramentelor și partea juridică.",
+          "archive": "Păstrăm versiunile anterioare ale acestor termeni și îți trimitem o copie dacă ne scrii un e-mail."
+        },
+        "legal": {
+          "title": "Partea juridică",
+          "p1": "Clubul tău și Wat2Do sunt independente unul de celălalt. Nimic din acești termeni nu face din vreunul partenerul, angajatorul, angajatul sau reprezentantul celuilalt.",
+          "p2": "Oferim scannerul de check-in Wat2Do și restul site-ului așa cum sunt. Ne străduim ca check-in-ul să funcționeze, dar nu putem promite că nu se strică niciodată. Dacă nu merge în timpul evenimentului tău, putem lua în calcul check-in-urile pe care clubul tău ni le poate dovedi altfel, deși nu suntem obligați.",
+          "p3": "În măsura permisă de lege, răspunderea totală a fiecărei părți față de cealaltă, în baza acestor termeni, este limitată la cea mai mare dintre următoarele sume: {{liabilityFloor}} sau viramentele pe care i le-am plătit ori i le datoram clubului tău în cele 12 luni dinaintea cererii de despăgubire. Niciuna dintre părți nu răspunde pentru pierderi indirecte, cum ar fi veniturile pierdute sau costul unui eveniment. Aceste limite nu se aplică viramentelor pe care le datorăm și nici în caz de fraudă sau de abatere intenționată.",
+          "p4": "Acești termeni sunt guvernați de legile din Ontario și de legile federale ale Canadei care se aplică în Ontario, iar instanțele din Ontario decid în orice litigiu legat de ei.",
+          "delays": "Niciuna dintre părți nu răspunde pentru întârzierile cauzate de evenimente pe care nu le poate controla în mod rezonabil, cum ar fi întreruperile de la furnizorii sau băncile noastre, dar aceste evenimente nu anulează viramentele deja câștigate.",
+          "p5": "Dacă o instanță decide că o parte din acești termeni nu poate fi aplicată, restul rămâne valabil. Dacă nu cerem imediat respectarea unei prevederi, o putem cere și mai târziu. Clubul tău nu poate transfera nimănui altcuiva drepturile pe care le are în baza acestor termeni.",
+          "notices": "Trimitem notificările despre acești termeni la adresele de e-mail din conturile Wat2Do ale adminilor clubului tău, iar tu le trimiți pe ale tale la <email>{{email}}</email>.",
+          "p6": "Acești termeni reprezintă întregul acord dintre clubul tău și Wat2Do despre viramente. I-am scris în engleză; dacă o traducere diferă, se aplică versiunea în engleză."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Trimite întrebările despre acești termeni sau despre un virament la <email>{{email}}</email>, împreună cu numele clubului tău.",
+          "formats": "Dacă ai nevoie de acești termeni în alt format, de exemplu cu litere mari, scrie-ne un e-mail și ți-i trimitem."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Politica privind datele",
+      "intro": "Această politică explică ce date personale colectează Wat2Do, de ce, cui le dăm, cât timp le păstrăm și ce opțiuni ai. Se aplică pentru wat2do.io și pentru fiecare site de universitate de pe el (cum ar fi uwaterloo.wat2do.io), pentru e-mailurile pe care le trimitem și pentru conturile de Instagram pe care le administrăm pentru fiecare universitate. Dacă ai o întrebare, scrie-ne la <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Colectăm ce ne dai tu (adresa de e-mail, universitatea, facultatea și interesele), ce faci pe Wat2Do (evenimentele pe care le salvezi sau la care apeși „Particip”, biletele, cluburile pe care le urmărești) și câteva detalii tehnice, cum ar fi o formă codificată a adresei tale IP.",
+        "noSale": "Nu îți vindem datele personale și nu afișăm reclame.",
+        "share": "Când apeși „Particip” la un eveniment, cei care îl deschid îți pot vedea poza de profil (dacă ai adăugat una) printre participanți, dar niciodată numele. Cluburile îți văd numele și adresa de e-mail când ai un bilet la evenimentul lor. Companii precum Amazon Web Services, Cloudflare și Google se ocupă pentru noi de anumite părți din Wat2Do, unele dintre ele în afara Canadei.",
+        "analytics": "Dacă accepți cookie-urile opționale, folosim Google Analytics ca să numărăm vizitele. Scoatem codurile și adresele de e-mail din adresele paginilor pe care le primește.",
+        "public": "Folosim și informații publice: evenimentele cluburilor din postări publice de pe Instagram și adresele de e-mail de contact pe care cluburile le publică online.",
+        "choices": "Poți opri oricând e-mailurile noastre, îți poți schimba profilul în Setări și ne poți cere să îți arătăm, să corectăm sau să ștergem datele tale.",
+        "contact": "Trimite întrebările și cererile la <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Cine suntem",
+          "p1": "Wat2Do este un site care le arată studenților ce se întâmplă la universitatea lor. A fost pornit de studenți de la University of Waterloo și îl administrăm din Canada. În această politică, „Wat2Do” și „noi” înseamnă oamenii care îl administrează.",
+          "p2": "Persoana care a fondat Wat2Do se ocupă de protecția datelor personale (este responsabilul nostru cu confidențialitatea) și răspunde de felul în care Wat2Do le folosește. O poți contacta la <email>{{email}}</email>.",
+          "governance": "Responsabilul nostru cu confidențialitatea aprobă felul în care colectăm și folosim datele personale, răspunde la cereri și plângeri, ține un registru al incidentelor de confidențialitate și reverifică această politică cel puțin o dată pe an."
+        },
+        "collect": {
+          "title": "Ce colectăm",
+          "p1": "Ce colectăm depinde de cum folosești Wat2Do. Poți vedea evenimente, cluburi și posturi fără cont, iar pentru un cont e nevoie doar de adresa ta de e-mail; restul adaugi doar dacă vrei. Colectăm de la tine aceste informații:",
+          "fromYou": {
+            "account": {
+              "term": "Contul tău.",
+              "text": "Adresa ta de e-mail, cu care intri în cont printr-un cod sau un link de unică folosință ori prin Google. Dacă intri prin Google, păstrăm doar adresa ta de e-mail verificată, nu și numele sau poza de la Google. Nu îți cerem niciodată o parolă."
+            },
+            "profile": {
+              "term": "Profilul tău.",
+              "text": "Universitatea ta, pe care o luăm de pe site-ul universității unde îți creezi contul, și tot ce adaugi tu: o poză, facultatea, interesele, dacă ești în anul întâi și limba."
+            },
+            "activity": {
+              "term": "Ce faci pe Wat2Do.",
+              "text": "Evenimentele pe care le salvezi sau la care apeși „Particip”, posturile pe care le salvezi, filtrele de evenimente pe care le salvezi, cluburile pe care le urmărești, biletele pe care le iei, momentul în care un club îți face check-in și cererile de rambursare pe care le trimiți."
+            },
+            "submissions": {
+              "term": "Ce ne trimiți.",
+              "text": "Evenimentele, posturile și cluburile pe care le trimiți, împreună cu adresa ta de e-mail, ca să îți putem spune ce am decis, afișele pe care ne ceri să le citim și evenimentele pe care le raportezi."
+            },
+            "clubs": {
+              "term": "Dacă administrezi un club.",
+              "text": "Clubul pe care îl administrezi și rolul tău în el, adresele de e-mail ale persoanelor pe care le inviți, dovada pe care o încarci când revendici un club și adresa de e-mail pentru viramente a clubului tău, dacă participă la viramentele pentru cluburi."
+            },
+            "promoters": {
+              "term": "Dacă promovezi Wat2Do.",
+              "text": "Adresa ta de e-mail pentru viramente, momentul în care ai acceptat termenii pentru promoteri și afișele pe care le faci."
+            },
+            "messages": {
+              "term": "Mesaje.",
+              "text": "Ce scrii în formularele noastre de contact și de propunere a unei afaceri locale, care ajung în căsuțele noastre de e-mail, și mesajele pe care le trimiți conturilor noastre de Instagram. Când ne scrii cu butonul de mesaje de pe paginile noastre, păstrăm mesajul, pagina de pe care l-ai trimis și fie contul tău, fie adresa de e-mail pe care ne-o dai."
+            }
+          },
+          "p2": "Unele informații le colectăm automat:",
+          "automatic": {
+            "usage": {
+              "term": "Cum folosești site-ul.",
+              "text": "Clicuri, vizualizări și distribuiri de evenimente, legate de contul tău când ești în cont, iar altfel de un ID aleatoriu care ține cât o filă de browser. Păstrăm și cuvintele pe care le cauți și filtrele pe care le folosești, fără să le legăm de tine. Dacă nu ai acceptat cookie-urile opționale, ID-ul aleatoriu ține doar până când reîncarci sau părăsești pagina."
+            },
+            "network": {
+              "term": "Dispozitiv și rețea.",
+              "text": "O formă codificată (hash) a adresei tale IP, pe care o folosim ca să limităm abuzurile și să depistăm clicurile false și scanările false de afișe. Nu păstrăm adresa IP propriu-zisă în baza noastră de date, dar companiile care livrează site-ul o văd, iar jurnalele serverului nostru o înregistrează când o cerere depășește limitele noastre de frecvență. La scanările de afișe păstrăm și tipul de browser și de sistem, de exemplu Chrome pe iOS."
+            },
+            "location": {
+              "term": "Locația, doar dacă ne dai voie.",
+              "text": "Când scanezi un afiș Wat2Do care nu are încă o locație, browserul te poate întreba dacă vrei să îți trimiți locația. Dacă accepți, o salvăm ca locație a afișului, nu împreună cu scanarea sau cu contul tău."
+            }
+          },
+          "p3": "Colectăm informații și din surse publice:",
+          "public": {
+            "posts": {
+              "term": "Postările cluburilor.",
+              "text": "Citim postările publice de pe Instagram ale cluburilor studențești, ca să le afișăm evenimentele și posturile. Păstrăm textul, imaginile și clipurile video din fiecare postare, contul care a publicat-o și numele de utilizator etichetate în ea și copiem pozele de profil ale cluburilor, ca să le folosim drept logouri."
+            },
+            "contacts": {
+              "term": "Datele de contact ale cluburilor.",
+              "text": "Colectăm adresele de e-mail pe care cluburile le publică pe paginile lor și în listele universităților, ca să le putem invita să își revendice pagina Wat2Do."
+            },
+            "instagram": {
+              "term": "Conturi de Instagram.",
+              "text": "Conturile noastre pentru universități primesc notificări și mesaje, iar noi citim listele de conturi pe care le urmăresc cluburile, ca să găsim alte cluburi. Păstrăm numele de utilizator și numele conturilor publice pe care le-am putea urmări."
+            },
+            "feedback": {
+              "term": "Postări publice despre aplicații pentru studenți.",
+              "text": "Citim postări publice de pe X și Reddit despre aplicații ca a noastră, ca să aflăm ce vor studenții, și păstrăm fiecare postare, numele de utilizator al autorului și linkul."
+            }
+          }
+        },
+        "use": {
+          "title": "Cum le folosim",
+          "p1": "Folosim datele personale doar în aceste scopuri:",
+          "purposes": {
+            "account": "Ca să îți administrăm contul, să poți intra în el și să rămâi în cont.",
+            "show": "Ca să îți arătăm ce se întâmplă la universitatea ta și evenimentele pe care le-ai salvat, la care ai ales „Particip” sau pentru care ai bilete.",
+            "emails": "Ca să îți trimitem e-mailurile pe care le controlezi tu: e-mailul de dimineață cu evenimente, remindere înainte de evenimentele la care ai ales „Particip” și alerte când se schimbă ceva la unul dintre ele. Îți trimitem și e-mailurile de care ai nevoie, cum ar fi codurile de intrare în cont, biletele și deciziile noastre despre ce ne-ai trimis.",
+            "tickets": "Ca să emitem bilete și să lăsăm cluburile să îți facă check-in.",
+            "payouts": "Ca să plătim promoterii și cluburile din programele noastre de viramente și să păstrăm evidențele cerute de lege.",
+            "safety": "Ca să păstrăm Wat2Do în siguranță: să limităm abuzurile, să depistăm conturile, clicurile și scanările false și să investigăm problemele.",
+            "improve": "Ca să numărăm vizitele și să vedem ce pagini și funcții sunt folosite, cu Google Analytics și cu propriile noastre date despre clicuri, ca să le putem repara și îmbunătăți.",
+            "clubs": "Ca să afișăm evenimentele cluburilor, să invităm cluburile să își revendice paginile și să răspundem la mesajele primite pe conturile noastre de Instagram.",
+            "law": "Ca să respectăm legea și să răspundem la solicitările legale."
+          },
+          "p2": "Pentru o parte din aceste lucruri folosim AI. Claude, un model creat de Anthropic, citește postările publice ale cluburilor și mesajele primite pe conturile noastre de Instagram, ca să afișeze evenimente și să ne ajute să hotărâm cum răspundem. Modelele OpenAI citesc afișele pe care ne ceri să le citim. Niciunul dintre ele nu ia decizii despre tine care să aibă efecte juridice sau efecte la fel de importante.",
+          "messageButton": "Când ne scrii cu butonul de mesaje de pe paginile noastre, îți răspunde un AI: Claude, creat de Anthropic. Păstrăm mesajul tău și răspunsul AI-ului, iar cineva din echipa noastră le poate citi pe amândouă. Nu pune informații private în aceste mesaje.",
+          "training": "Nu folosim datele tale personale ca să antrenăm modele AI.",
+          "p3": "Nu vindem și nu închiriem date personale și nu le folosim pentru publicitate."
+        },
+        "emails": {
+          "title": "E-mailuri",
+          "p1": "Trimitem două feluri de e-mailuri. Cele de care ai nevoie, cum ar fi codurile de intrare în cont, biletele, deciziile despre ce ne-ai trimis și răspunsurile către tine, ajung mereu. E-mailurile de notificare despre evenimente (e-mailul de dimineață, reminderele și alertele de modificare) sunt pornite când îți creezi contul și o poți opri pe fiecare din Setări sau cu linkul de dezabonare din e-mail. Ne oprim în cel mult 10 zile lucrătoare, de obicei imediat.",
+          "inbox": "Păstrăm și o copie scurtă a acestor e-mailuri, precum și a celor despre biletele tale, despre ce ne-ai trimis și despre invitațiile în cluburi, în notificările tale de pe Wat2Do (la iconița cu clopoțel) și ștergem fiecare copie după {{inboxDays}}.",
+          "p2": "Scriem și cluburilor, la adresele de e-mail pe care le publică, despre propria lor pagină Wat2Do. Un club ne poate cere oricând să ne oprim."
+        },
+        "sharing": {
+          "title": "Cine le vede și cui le transmitem",
+          "p1": "O parte din ce faci pe Wat2Do e vizibilă pentru alții:",
+          "visible": {
+            "going": "Când alegi „Particip” la un eveniment, cei care îl deschid îți pot vedea poza de profil printre participanți, cu excepția cazului în care ai bilet la el. Dacă nu ai adăugat o poză, în locul ei apare o siluetă simplă. Nu îți văd niciodată numele sau adresa de e-mail. Toată lumea poate vedea câte persoane participă.",
+            "tickets": "Când ai un bilet, clubul care organizează evenimentul îți vede numele (sau începutul adresei de e-mail), adresa de e-mail, codul biletului, momentul în care ți s-a făcut check-in și orice cerere de rambursare.",
+            "teams": "Cei care administrează același club își văd unii altora numele, adresele de e-mail și pozele.",
+            "submissions": "Evenimentele, posturile și cluburile pe care le publicăm din ce ne trimiți sunt publice, dar adresa ta de e-mail nu este."
+          },
+          "p2": "Transmitem date personale companiilor care se ocupă de anumite părți din Wat2Do pentru noi, și doar ce îi trebuie fiecăreia pentru munca respectivă:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "găzduiește site-ul și trimite e-mailurile noastre, din Canada."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "livrează site-ul și stochează imaginile și clipurile video, în America de Nord."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "intrarea în cont cu Google, Google Analytics și hărțile de pe paginile evenimentelor."
+            },
+            "ai": {
+              "term": "Anthropic și OpenAI:",
+              "text": "citesc postări, afișe și mesaje, așa cum am descris mai sus."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "încasează plata când un club vinde bilete. Stripe primește adresa de e-mail și datele cardului cumpărătorului și le folosește și conform propriei politici de confidențialitate; noi nu vedem și nu păstrăm niciodată numere de card."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "prelucrează notificările primite de conturile noastre de Instagram pentru universități."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "administrează Instagram, unde postăm pe conturile noastre pentru universități."
+            },
+            "maps": {
+              "term": "Serviciile OpenStreetMap:",
+              "text": "furnizează imaginile hărților și găsesc pe hartă adresele evenimentelor."
+            },
+            "bank": {
+              "term": "Banca noastră:",
+              "text": "trimite viramentele prin Interac e-Transfer."
+            }
+          },
+          "p3": "Putem transmite date personale și când legea o cere, ca să protejăm siguranța, drepturile sau bunurile cuiva, ori în cadrul unei fuziuni sau al unei vânzări a Wat2Do, caz în care această politică li se aplică în continuare."
+        },
+        "cookies": {
+          "title": "Cookie-uri și stocare în browser",
+          "p1": "Wat2Do nu are reclame și nici cookie-uri publicitare. Iată ce păstrăm în browserul tău și de ce:",
+          "essentialHeading": "Esențiale",
+          "essential": {
+            "signIn": {
+              "term": "Cookie-uri de intrare în cont:",
+              "text": "îți permit să rămâi în cont cel mult {{sessionDays}} și le spun paginilor că ești în cont. Intrarea în cont cu Google adaugă unul care ține 10 minute."
+            },
+            "theme": {
+              "term": "Cookie pentru temă:",
+              "text": "ține minte timp de un an dacă folosești light mode sau dark mode."
+            },
+            "choices": {
+              "term": "Cookie-uri pentru alegeri:",
+              "text": "țin minte timp de un an răspunsul tău despre cookie-uri și faptul că ai închis fereastra de creare a contului."
+            },
+            "storage": {
+              "term": "Stocare în browser:",
+              "text": "păstrează limba, filtrele și o copie a profilului tău, ca paginile să se deschidă așa cum le-ai lăsat."
+            },
+            "poster": {
+              "term": "Cookie pentru scanarea afișelor:",
+              "text": "un ID aleatoriu, păstrat doi ani și creat doar dacă scanezi unul dintre afișele noastre. Ne ajută să numărăm fiecare persoană o singură dată și să plătim studentul care a pus afișul, fără să știm cine ești."
+            }
+          },
+          "optionalHeading": "Opționale",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "își setează propriile cookie-uri ca să măsoare câte persoane intră pe site și ce pagini folosesc. Scoatem codurile, linkurile și adresele de e-mail din adresele paginilor pe care i le trimitem."
+            },
+            "clicks": {
+              "term": "Clicuri pe evenimente:",
+              "text": "un ID aleatoriu care ține până închizi fila, ca să putem număra ce evenimente sunt deschise."
+            }
+          },
+          "p2": "Poți bloca sau șterge cookie-urile din setările browserului, dar ai nevoie de cele de intrare în cont ca să rămâi în cont. Ca să renunți la Google Analytics pe toate site-urile, folosește extensia de browser oferită de Google pentru dezactivare sau blochează-i cookie-urile.",
+          "tracking": "Paginile noastre încarcă hărți de la Google și OpenFreeMap, iar Google Analytics măsoară vizitele dacă accepți cookie-urile opționale, așa că aceste companii primesc adresa ta IP și detalii despre browser, conform propriilor politici de confidențialitate. Nu folosim rețele de publicitate, iar Wat2Do nu schimbă ce colectează ca răspuns la semnalele Do Not Track sau Global Privacy Control.",
+          "choice": "Cookie-urile opționale sunt oprite până le accepți. Wat2Do funcționează la fel dacă refuzi și te poți răzgândi oricând."
+        },
+        "location": {
+          "title": "Unde le păstrăm",
+          "p1": "Baza noastră de date rulează pe propriul nostru server din Canada. Site-ul și serviciile noastre de e-mail rulează pe Amazon Web Services în Canada, iar Cloudflare stochează imaginile și clipurile video în America de Nord. Unele dintre companiile cu care lucrăm, cum ar fi Google, Anthropic, OpenAI, Stripe, GitHub și Meta, prelucrează informații în Statele Unite sau în altă parte.",
+          "p2": "Informațiile prelucrate în afara Canadei se supun legilor țării respective, iar instanțele, poliția și agențiile de securitate de acolo ar putea avea acces la ele. Alegem furnizori care protejează informațiile personale și îi trimitem fiecăruia doar ce îi trebuie.",
+          "quebec": "Dacă ești în Quebec, informațiile tale personale pot fi comunicate în afara provinciei, așa cum am descris mai sus. Ca să afli ce furnizori din afara Canadei îți prelucrează informațiile și de ce, scrie-ne la <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Cât timp le păstrăm",
+          "p1": "Păstrăm informațiile personale doar cât avem nevoie de ele pentru scopurile de mai sus sau cât ne cere legea:",
+          "periods": {
+            "account": {
+              "term": "Contul și profilul tău:",
+              "text": "până ne ceri să îți ștergem contul, lucru pe care îl facem în cel mult 30 de zile."
+            },
+            "signIn": {
+              "term": "Coduri și sesiuni de intrare în cont:",
+              "text": "codurile expiră după {{codeMinutes}}, iar o sesiune se încheie la {{sessionDays}} după ce ai folosit-o ultima dată."
+            },
+            "activity": {
+              "term": "„Particip”, evenimente și posturi salvate, cluburi urmărite și bilete:",
+              "text": "până le scoți sau îți ștergi contul."
+            },
+            "usage": {
+              "term": "Clicuri, căutări și scanări de afișe:",
+              "text": "le păstrăm fără numele tău, iar când îți ștergi contul, rupem legătura dintre el și clicurile tale."
+            },
+            "emails": {
+              "term": "Evidența e-mailurilor:",
+              "text": "cât timp există contul tău, ținem evidența e-mailurilor pe care ți le-am trimis, fără conținutul lor."
+            },
+            "payouts": {
+              "term": "Evidența viramentelor:",
+              "text": "șase ani după virament, așa cum cere legislația fiscală din Canada."
+            },
+            "outreach": {
+              "term": "Datele de contact ale cluburilor:",
+              "text": "împreună cu notițele noastre care arată dacă am contactat clubul. Dacă un club ne-o cere, nu îl mai contactăm și îi ștergem datele de contact."
+            },
+            "messages": {
+              "term": "Mesaje:",
+              "text": "cât avem nevoie de ele ca să îți răspundem și să păstrăm o evidență a conversației."
+            },
+            "logs": {
+              "term": "Loguri:",
+              "text": "logurile site-ului nostru se șterg după 14 zile. Separat, logurile serverului nostru pot conține adrese IP sau adrese de e-mail și le păstrăm doar cât avem nevoie de ele ca să ținem Wat2Do în funcțiune și să reparăm ce nu merge."
+            }
+          }
+        },
+        "security": {
+          "title": "Cum le protejăm",
+          "p1": "Protejăm informațiile personale cu măsuri potrivite cu cât sunt de sensibile: conexiuni criptate, intrare în cont fără parolă, coduri de intrare în cont, tokenuri de sesiune și adrese IP trecute prin hash, reguli ale bazei de date care țin private datele fiecărei persoane și acces doar pentru cei care au nevoie de ele.",
+          "p2": "Niciun sistem nu e perfect sigur. Dacă o încălcare a măsurilor noastre de protecție care implică informațiile tale personale creează un risc real de prejudiciu semnificativ pentru tine, te anunțăm atât pe tine, cât și Comisariatul pentru protecția vieții private din Canada (Office of the Privacy Commissioner of Canada), așa cum cere legea."
+        },
+        "rights": {
+          "title": "Opțiunile și drepturile tale",
+          "p1": "Fără ajutorul nostru, poți să:",
+          "choices": {
+            "emails": "Oprești e-mailul de dimineață, reminderele și alertele despre modificări din Setări sau cu linkul de dezabonare din oricare dintre ele. Codurile de intrare în cont și biletele vin în continuare, pentru că ai nevoie de ele.",
+            "profile": "Îți schimbi poza, universitatea, facultatea, interesele și limba din Setări.",
+            "activity": "Renunți la „Particip”, scoți evenimente din salvate și nu mai urmărești un club, oricând vrei.",
+            "analytics": "Blochezi cookie-urile Google Analytics în browserul tău."
+          },
+          "p2": "Ne poți cere și să:",
+          "requests": {
+            "access": "Îți spunem ce informații personale avem despre tine, cum le folosim și cui le-am transmis.",
+            "copy": "Îți dăm o copie a informațiilor pe care ni le-ai dat, într-un format uzual, care poate fi citit de un calculator.",
+            "correct": "Corectăm informațiile greșite sau incomplete.",
+            "delete": "Îți ștergem contul și informațiile personale.",
+            "withdraw": "Nu îți mai folosim informațiile într-un scop pentru care ți-ai dat acordul, cu excepția cazului în care legea ne obligă să le păstrăm.",
+            "stopPublishing": "Nu îți mai afișăm public informațiile sau le scoatem din rezultatele motoarelor de căutare, acolo unde legea îți dă acest drept."
+          },
+          "p3": "Scrie-ne la <email>{{email}}</email> de pe adresa contului tău. E gratis și îți răspundem în cel mult 30 de zile. S-ar putea să fie nevoie să confirmăm că ești chiar tu și putem păstra unele informații pe care legea ne obligă să le păstrăm, cum ar fi evidența viramentelor.",
+          "p4": "Dacă răspunsul nostru nu te mulțumește, poți depune o plângere la Comisariatul pentru protecția vieții private din Canada (Office of the Privacy Commissioner of Canada). În Quebec poți merge și la Commission d'accès à l'information, iar în Alberta sau Columbia Britanică, la comisarul pentru informații și protecția vieții private (Information and Privacy Commissioner) din provincia respectivă."
+        },
+        "others": {
+          "title": "Dacă nu folosești Wat2Do",
+          "p1": "Unele informații pe care le avem sunt despre persoane care nu folosesc Wat2Do: nume de utilizator etichetate în postarea publică a unui club, mesaje trimise conturilor noastre de Instagram și adrese de e-mail ale cluburilor, publicate online.",
+          "p2": "Când scrii unuia dintre conturile noastre de Instagram, îți citim mesajul și orice postare pe care o distribui, ca să îți putem răspunde, iar AI-ul ne ajută să decidem cum. Păstrăm o scurtă evidență a fiecărei conversații (numele contului și ultimul mesaj), ca să știm la care am răspuns, precum și cuvintele unui club atunci când ne cere să corectăm unul dintre anunțurile lui. Nu scriem niciodată textul mesajelor în logurile noastre.",
+          "p3": "Ai aceleași drepturi ca oricine altcineva: poți să ne întrebi ce informații avem despre tine și să ne ceri să le ștergem. Un club ne poate cere și să nu îl includem în postările noastre de pe Instagram sau să nu îl mai contactăm."
+        },
+        "children": {
+          "title": "Copii",
+          "p1": "Wat2Do e pentru studenții din universități și din colegii. Nu e destinat copiilor sub 13 ani și nu le colectăm informațiile cu bună știință. În Quebec, oricine are sub 14 ani are nevoie de acordul unui părinte sau al unui tutore înainte să ne dea informații personale. Dacă crezi că un copil ne-a dat informații personale fără acordul necesar, scrie-ne un e-mail și le ștergem."
+        },
+        "changes": {
+          "title": "Modificări ale acestei politici",
+          "p1": "Publicăm fiecare modificare pe această pagină, cu o nouă dată de intrare în vigoare, și păstrăm versiunile anterioare, pe care ți le trimitem dacă ni le ceri. Înainte să se aplice o modificare importantă, cum ar fi o nouă utilizare a informațiilor tale, te anunțăm prin e-mail sau pe Wat2Do și îți cerem acordul acolo unde legea o cere. Fără acordul cerut de lege, nu vom folosi într-un mod nou informațiile pe care le avem deja."
+        },
+        "contact": {
+          "title": "Contact",
+          "p1": "Trimite întrebările, cererile și plângerile despre confidențialitate la <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

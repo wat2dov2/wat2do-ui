@@ -1,0 +1,165 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Progresul primilor pași",
+      "start": "Start",
+      "personalize": "Personalizare",
+      "discover": "Descoperire",
+      "unlock": "Deblocare"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Continuă",
+      "back": "Înapoi",
+      "showMyWeek": "Arată-mi săptămâna",
+      "great": "Super",
+      "finish": "Termină",
+      "done": "Gata",
+      "continueWithoutPicks": "Continuă fără să alegi",
+      "editPicks": "Schimbă alegerile",
+      "restartDemo": "Ia demo-ul de la capăt"
+    },
+    "source": {
+      "eyebrow": "Previzualizare demo",
+      "title": "Bine ai venit pe Wat2Do",
+      "question": "De unde ai auzit de noi?",
+      "groupLabel": "De unde ai auzit de Wat2Do",
+      "previewLabel": "Previzualizare: exemple de evenimente din campus"
+    },
+    "intent": {
+      "title": "Ce cauți de obicei?",
+      "description": "Alege câteva. Pornim de la ele când îți facem primul feed.",
+      "groupLabel": "Ce te interesează în campus",
+      "previewReady": "Feedul tău prinde contur",
+      "previewEmpty": "Îți găsim oricum evenimente care urmează în tot campusul."
+    },
+    "availability": {
+      "title": "Când ai timp liber de obicei?",
+      "description": "Așa găsim evenimente la care chiar poți ajunge.",
+      "groupLabel": "Timp liber",
+      "socialTitle": "Cu cine mergi de obicei?",
+      "socialGroupLabel": "Cu cine mergi",
+      "weekPreviewTitle": "Săptămâna ta pe scurt",
+      "emptyWeek": "Alege când ai timp liber și vezi cum arată săptămâna ta"
+    },
+    "eventMatch": {
+      "eyebrow": "Previzualizare demo: exemple de evenimente",
+      "title": "Am găsit evenimente la care chiar ai merge",
+      "description": "Alege câteva care îți fac cu ochiul.",
+      "pickedStatus": "{{count}}/3 alese: ai nevoie de cel puțin 2 ca să continui",
+      "reactionGroup": "Reacție la {{title}}",
+      "reactions": {
+        "interested": "Particip",
+        "maybe": "Poate",
+        "notForMe": "Nu e pentru mine"
+      }
+    },
+    "payoff": {
+      "title": "Super. Radarul tău de campus e gata.",
+      "matched": "Evenimente potrivite pentru tine săptămâna asta: {{count}}.",
+      "strongestVibe": "Vibe-ul tău principal: {{vibe}}.",
+      "bestNight": "Joi seara pare cea mai bună seară de ieșit.",
+      "fallback": "Primul tău feed din campus e gata.",
+      "vibeAndMore": "{{vibes}} și altele"
+    },
+    "buildWeek": {
+      "title": "Ți-am pregătit prima săptămână Wat2Do",
+      "descriptionWithPicks": "Evenimentele la care participi, cluburile potrivite pentru tine și cele mai bune seri de ieșit sunt gata.",
+      "descriptionWithoutPicks": "Ți-am făcut în schimb un feed de început. Îl poți ajusta pe parcurs.",
+      "tonight": "Diseară",
+      "tonightWithPick": "1 eveniment care merită văzut",
+      "tonightWithoutPick": "Mai treci pe aici în curând",
+      "thisWeek": "Săptămâna asta",
+      "weekMatches": "Evenimente potrivite de la cluburile din zona Waterloo: {{count}}",
+      "clubsToFollow": "Cluburi de urmărit",
+      "clubSuggestions": "3 sugestii",
+      "freeFoodAlerts": "Alerte de mâncare gratis",
+      "on": "Activate",
+      "off": "Dezactivate"
+    },
+    "proUnlock": {
+      "badge": "2 săptămâni de probă Pro",
+      "title": "Ai trecut la Wat2Do Pro",
+      "description": "Descoperă campusul pe gustul tău timp de 14 zile. Nu trebuie să plătești nimic.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Radar de campus deblocat",
+      "visualDescription": "Alerte personalizate, evenimentele la care participi și planul săptămânii, toate într-un singur loc.",
+      "benefits": {
+        "save": "Apasă „Particip” la evenimente",
+        "follow": "Urmărește cluburi",
+        "alerts": "Primește pe loc alerte potrivite pentru tine",
+        "calendar": "Sincronizează evenimentele cu calendarul tău",
+        "food": "Primește remindere pentru mâncare gratis și pentru confirmarea participării",
+        "profile": "Deblochează profilul cu ce îți place în campus"
+      }
+    },
+    "challenge": {
+      "title": "Folosește Wat2Do săptămâna asta și păstrezi Pro",
+      "description": "Apasă „Particip” la 3 evenimente săptămâna asta și prelungești Pro cu 7 zile.",
+      "label": "Provocare: explorează campusul",
+      "progress": "{{count}} / {{total}} evenimente",
+      "reward": "Recompensă: +7 zile de Pro",
+      "progressAria": "Progresul provocării",
+      "markedInterested": "{{count}} eveniment marcat cu „Particip” la primii pași",
+      "markedInterested_one": "{{count}} eveniment marcat cu „Particip” la primii pași",
+      "markedInterested_few": "{{count}} evenimente marcate cu „Particip” la primii pași",
+      "markedInterested_other": "{{count}} de evenimente marcate cu „Particip” la primii pași"
+    },
+    "home": {
+      "badge": "Demo încheiat",
+      "title": "Salut, uite ce merită văzut săptămâna asta.",
+      "description": "Asta e o previzualizare a paginii tale personalizate. Nu am salvat nicio informație.",
+      "recommended": "Recomandate pentru tine",
+      "proTrialBadge": "Probă Pro: 14 zile",
+      "saved": "Particip săptămâna asta",
+      "freeFood": "Mâncare gratis lângă tine",
+      "freeFoodPreview": "Seară de pizza la SLC Great Hall, joi, ora 18:00",
+      "trialEnds": "Perioada de probă se încheie în 14 zile",
+      "clubs": "Cluburi care ți-ar putea plăcea",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "14 zile rămase"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Prieteni",
+        "clubExec": "Conducerea unui club",
+        "orientation": "Săptămâna bobocilor",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Căutare",
+        "poster": "Afiș",
+        "other": "Altceva"
+      },
+      "interests": {
+        "freeFood": "Mâncare gratis",
+        "meetPeople": "Oameni noi",
+        "careerEvents": "Evenimente de carieră",
+        "tech": "Tech",
+        "arts": "Artă",
+        "culture": "Cultură",
+        "sports": "Sport",
+        "studySessions": "Învățat împreună",
+        "volunteering": "Voluntariat",
+        "parties": "Petreceri",
+        "chillSocials": "Întâlniri relaxate",
+        "somethingRandom": "Ceva neașteptat"
+      },
+      "availability": {
+        "tonight": "Diseară",
+        "weekdaysAfterClass": "În timpul săptămânii, după cursuri",
+        "weekends": "În weekend",
+        "lunchBreaks": "În pauza de prânz",
+        "evenings": "Seara",
+        "flexible": "Am program flexibil"
+      },
+      "social": {
+        "solo": "Solo",
+        "friends": "Cu prietenii",
+        "meet_people": "Vreau să cunosc oameni noi"
+      }
+    }
+  }
+}

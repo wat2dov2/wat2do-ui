@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Telechaje",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Fè Wat2Do rive nan {{school}}",
+      "description": "Kole afich ofisyèl sou kanpis la epi touche {{rate}} pou chak nouvo vizitè yo mennen ki konte.",
+      "stepsTitle": "Kijan sa mache",
+      "stepsDescription": "Kòmanse nan kèk minit ak yon modèl ofisyèl ki pare pou enprime.",
+      "step1Title": "Chwazi yon afich ofisyèl",
+      "step1Description": "Chwazi youn nan modèl Wat2Do apwouve yo.",
+      "step2Title": "Kole l epi aktive l",
+      "step2Description": "Kole chak kopi yon sèl kote sou kanpis la, epi eskane l pou anrejistre kote li ye a.",
+      "step3Title": "Touche pou nouvo vizitè",
+      "step3Description": "Touche {{rate}} lè yon nouvo vizitè rive, depi vizit li konfime epi li konte.",
+      "coverageTitle": "Kouvèti kanpis la: {{school}}",
+      "coverageDescription": "Zòn apwoksimatif yo montre ki kote afich aktif yo ap ede etidyan dekouvri evènman, san yo pa montre kiyès ki pwomotè yo."
+    },
+    "enrollment": {
+      "pausedTitle": "Pwogram pwomotè a an poz",
+      "pausedDescription": "Afich ki deja la yo ak lajan ou touche yo toujou disponib, men nouvo enskripsyon ak kreyasyon afich an poz pou kounye a.",
+      "pausedMaintenanceDescription": "Ou pa ka kreye nouvo afich pou kounye a, men ou toujou ka chanje imèl pou vèsman ou yo.",
+      "readyTitle": "Ou pare pou ede kanpis ou a?",
+      "readyDescription": "Verifye imèl inivèsite ou a pou w antre. Se la n ap voye Interac e-Transfer ou yo pou kòmanse, epi ou ka chanje adrès la pita.",
+      "schoolRequiredTitle": "Ajoute inivèsite ou a anvan",
+      "schoolRequiredDescription": "Fòk gen yon inivèsite sou pwofil ou pou afich ou yo mennen moun sou bon lis evènman kanpis la.",
+      "completeProfile": "Konplete pwofil mwen",
+      "enrolledTitle": "Ou nan pwogram nan",
+      "enrolled": "Ou ladan l",
+      "enrolledDescription": "Tablo bò pwomotè ou a pare.",
+      "settingsTitle": "Pwogram pwomotè",
+      "settingsDescription": "Gade estati ou epi kenbe imèl Interac e-Transfer ou a ajou.",
+      "joinTitle": "Antre nan pwogram pwomotè a",
+      "joinDescription": "Enskripsyon an fèt touswit. Ou sèlman bezwen bay yon imèl pou vèsman epi aksepte kondisyon pwomotè yo.",
+      "payoutEmail": "Imèl pou vèsman",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "N ap voye Interac e-Transfer ou yo nan adrès sa a chak mwa.",
+      "acceptTermsPrefix": "Li tout kondisyon yo anvan ou aksepte.",
+      "termsAccepted": "Ou aksepte kondisyon pwomotè yo.",
+      "termsLink": "Kondisyon sèvis pou pwomotè yo",
+      "error": "Nou pa rive mete enskripsyon pwomotè ou a ajou.",
+      "trustMonthly": "Nou voye vèsman yo premye jou chak mwa pa Interac e-Transfer.",
+      "trustActivation": "Eskan aktivasyon an anrejistre kote afich la ye, epi li rapòte $0.",
+      "trustTraffic": "Vizit an doub, vizit ki pa konfime, vizit otomatik ak vizit fo pa konte.",
+      "trustPrivacy": "Wat2Do pa konsève adrès IP nan fòm orijinal yo.",
+      "join": "Antre nan pwogram nan",
+      "save": "Anrejistre paramèt vèsman yo",
+      "discord": "Jwenn èd sou Discord"
+    },
+    "dashboard": {
+      "title": "Afich mwen yo",
+      "description": "Kreye, kole epi swiv afich ofisyèl Wat2Do ou yo.",
+      "discordHelp": "Ou bezwen èd? Antre sou Discord la.",
+      "enrollmentRequired": "Antre nan pwogram pwomotè a pou w kreye epi jere afich ofisyèl.",
+      "loadErrorTitle": "Nou pa rive louvri tablo bò ou a",
+      "loadErrorDescription": "Eseye ankò talè. Anyen pa chanje nan afich ou yo ni nan lajan ou touche yo.",
+      "pendingEarnings": "An atant mwa sa a",
+      "creditableVisitors": "Vizitè ki konte mwa sa a",
+      "unqualifiedScans": "Eskan ki pa konte mwa sa a",
+      "lifetimePaid": "Total nou peye w",
+      "activeSlots": "Plas pou afich aktif",
+      "slotValue": "{{used}} sou {{limit}}",
+      "updatedDaily": "Nou mete l ajou chak jou",
+      "mapTitle": "Kat afich sou kanpis la",
+      "mapDescription": "Afich ou kole yo parèt egzakteman kote yo ye, epi ou ka chwazi yo. Rès kouvèti kanpis la apwoksimatif epi li prive.",
+      "pausedTitle": "Kreyasyon afich an poz",
+      "pausedDescription": "Tablo bò ou a, telechajman ou yo, lajan ou touche yo ak vèsman ou yo toujou disponib."
+    },
+    "create": {
+      "open": "Kreye afich",
+      "title": "Kreye afich ofisyèl",
+      "description": "Chwazi yon modèl apwouve epi kreye yon kòd QR apa pou chak kopi enprime, konsa nou swiv chak kopi apa.",
+      "chooseTemplate": "Chwazi yon modèl afich",
+      "chooseTemplateDescription": "Se modèl ou chwazi a ki fikse plas kòd QR a ak fòma enpresyon an.",
+      "selectTemplate": "Chwazi modèl sa a",
+      "customTitle": "Ou gen pwòp modèl afich pa w?",
+      "customDescription": "Antre sou Discord nou an epi pataje l ak nou. Nou revize sa moun voye yo epi nou ajoute modèl nou apwouve yo nan koleksyon ofisyèl la.",
+      "discord": "Pataje l sou Discord",
+      "copies": "Kopi",
+      "slotsRemaining": "{{count}} plas ki rete pou afich aktif",
+      "submit": "Kreye afich",
+      "error": "Nou pa rive kreye afich yo.",
+      "createdTitle": "Afich inik ou yo pare",
+      "createdDescription": "Nou kreye {{count}} kopi, epi nou swiv chak kopi apa. Telechaje yo anvan ou kole yo.",
+      "downloadError": "Nou pa rive prepare fichye afich yo. Eseye ankò."
+    },
+    "inventory": {
+      "title": "Envantè afich",
+      "description": "Yon afich ki kole vin inaktif apre {{days}} jou san okenn eskan nou aksepte.",
+      "emptyTitle": "Kreye premye afich ofisyèl Wat2Do ou a",
+      "emptyDescription": "Telechaje l, kole l sou kanpis la, epi eskane l ou menm pou aktive l kote li ye a. Eskan aktivasyon an rapòte $0.",
+      "lastScanned": "Dènye eskan: {{time}}",
+      "totalVisitors": "Total vizitè ki konfime",
+      "periodVisitors": "Vizitè ki konte mwa sa a",
+      "periodEarnings": "An atant mwa sa a",
+      "activationInstruction": "Kole kopi sa a, eskane kòd QR li a, epi pèmèt nou wè kote ou ye pou nou ka anrejistre kote afich la kole.",
+      "downloadError": "Nou pa rive prepare afich sa a pou w telechaje l.",
+      "templateUnavailable": "Ansyen afich sa a pa gen yon modèl ki ka sèvi pou refè l."
+    },
+    "lifecycle": {
+      "not-placed": "Poko kole",
+      "quiet": "Inaktif"
+    },
+    "map": {
+      "loading": "N ap chèche kouvèti kanpis la...",
+      "loadErrorTitle": "Kouvèti kanpis la pa disponib",
+      "loadErrorDescription": "Ou toujou ka patisipe. Eseye kat la ankò pita.",
+      "coverageMarker": "Zòn apwoksimatif sou kanpis la ak {{count}} afich",
+      "campusCoverage": "Kouvèti apwoksimatif kanpis la",
+      "coverageSummary": "{{count}} afich, {{recent}} eskane dènyèman",
+      "ownedMarker": "Afich ou: {{name}}",
+      "managedMarker": "Afich ou jere: {{name}}",
+      "visitorCount": "{{count}} vizitè ki konfime",
+      "yourPosters": "Afich ou yo",
+      "managedPosters": "Afich ou jere yo",
+      "otherCoverage": "Lòt afich sou kanpis la",
+      "noCoverageTitle": "Poko gen afich ki kole isit la",
+      "noCoverageDescription": "Fè pati premye pwomotè ki kole afich sou kanpis la."
+    },
+    "payouts": {
+      "title": "Istwa vèsman yo",
+      "description": "Interac e-Transfer ou yo, mwa pa mwa. Lè nou kenbe yon vèsman, se pou nou revize l, nou pa retire l.",
+      "loading": "N ap chèche istwa vèsman yo...",
+      "loadErrorTitle": "Istwa vèsman yo pa disponib",
+      "loadErrorDescription": "Eseye ankò pita. Anyen pa chanje nan istwa vèsman ou yo.",
+      "empty": "Poko gen peryòd vèsman ki fini.",
+      "period": "Peryòd",
+      "visitors": "Vizitè ki konte",
+      "rate": "Tarif",
+      "amount": "Montan",
+      "status": "Estati",
+      "paidDate": "Dat vèsman",
+      "statuses": {
+        "pending": "An atant",
+        "held": "Kenbe pou revizyon",
+        "paid": "Peye",
+        "voided": "Anile"
+      }
+    },
+    "terms": {
+      "title": "Kondisyon sèvis pou pwomotè yo",
+      "description": "Li kondisyon pwogram pwomotè a.",
+      "scrollToAccept": "Desann jis nan bout kondisyon yo pou w ka aksepte yo.",
+      "accept": "Aksepte kondisyon yo",
+      "eligibility": {
+        "title": "Enskripsyon ak kiyès ki ka patisipe",
+        "body": "Ou dwe sèvi ak pwòp kont Wat2Do pa w, kenbe yon inivèsite sou pwofil ou, bay yon imèl ki ka resevwa Interac e-Transfer, epi aksepte kondisyon pwomotè yo lè w ap enskri. Enskripsyon an pa garanti ap toujou gen afich disponib alavni."
+      },
+      "posters": {
+        "title": "Afich ofisyèl ak kote yo kole",
+        "body": "Sèvi sèlman ak fichye apwouve Wat2Do kreye yo. Chak kòd QR inik mache ak yon sèl kote fizik. Pa mete menm kòd QR a plizyè kote, pa deplase l yon lòt kote, epi pa sèvi avè l ankò pou yon lòt afich."
+      },
+      "scans": {
+        "title": "Aktivasyon ak eskan ki konte",
+        "body": "Premye eskan an, ki rele eskan aktivasyon, anrejistre kote afich la kole, epi nou pa peye pou li. Yon vizitè dwe rete sou Wat2Do pou omwen {{seconds}} segonn anvan yon eskan ka konte. Eskan an doub, eskan ki pa konfime, eskan otomatik, eskan manipile ak eskan fo pa konte. Wat2Do gen dwa revize yon trafik ki pa nòmal anvan li voye yon vèsman."
+      },
+      "payments": {
+        "title": "Peman",
+        "body": "Chak eskan ki kalifye rapòte {{rate}}. Nou peye balans ki kalifye pou mwa kalandriye anvan an (lè UTC) pa Interac e-Transfer, le {{payoutDay}} mwa apre a. Montan nou kenbe yo rete an revizyon. Se ou ki toujou responsab taks ou yo ak enfòmasyon vèsman ou yo, ki dwe kòrèk."
+      },
+      "disputes": {
+        "title": "Konteste yon vèsman oswa yon eskan",
+        "body": "Si ou kwè gen yon erè nan fason nou konte yon eskan oswa nan fason nou kalkile yon vèsman, kontakte Wat2Do sou Discord pwomotè yo. Di ki afich, ki peryòd vèsman, epi bay detay ki enpòtan yo. Wat2Do ap revize done pwogram nan epi l ap esplike ou rezilta a.",
+        "contact": "Kontakte èd pou pwomotè"
+      },
+      "conduct": {
+        "title": "Kole afich san danje epi ak respè",
+        "body": "Kole afich sèlman kote ou gen pèmisyon. Pa kouvri avi ki obligatwa, pa abime anyen, pa bay moun fo enfòmasyon sou Wat2Do, epi pa mete anyen kote règ kanpis la oswa règ lokal yo entèdi sa."
+      },
+      "privacy": {
+        "title": "Konfidansyalite ak kontaj vizit",
+        "body": "Sou kat piblik la, kote afich yo ye parèt sèlman kòm kare apwoksimatif. Wat2Do sèvi ak idantifyan vizitè ki hache (yo tounen yon kòd), li pa estoke adrès IP brit, epi li kenbe idantite pwomotè yo, detay vèsman yo ak kote egzak afich yo prive. Nou konte vizit yo sèlman pou konfime yo inik epi yo valab, ak pou pwoteje pwogram nan kont abi."
+      },
+      "changes": {
+        "title": "Chanjman ak sispansyon pwogram nan",
+        "body": "Wat2Do gen dwa mete nouvo enskripsyon oswa kreyasyon afich sou poz, retire modèl afich, mete kondisyon sa yo ajou, oswa sispann patisipasyon yon moun pou abi. Redireksyon kòd QR ki egziste deja yo ak istorik vèsman ou te touche yo rete disponib dapre règ pwogram nan."
+      }
+    }
+  }
+}

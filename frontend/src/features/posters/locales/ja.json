@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "ダウンロード",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Wat2Doを{{school}}に広めよう",
+      "description": "公式ポスターをキャンパスに貼って、対象となる新しい訪問者が1人来るごとに{{rate}}を受け取れます。",
+      "stepsTitle": "しくみ",
+      "stepsDescription": "そのまま印刷できる公式デザインで、数分で始められます。",
+      "step1Title": "公式ポスターを選ぶ",
+      "step1Description": "Wat2Doが承認したデザインから選べます。",
+      "step2Title": "貼って有効にする",
+      "step2Description": "ポスターは1枚ずつキャンパス内の別の場所に貼り、スキャンしてその場所を登録します。",
+      "step3Title": "新しい訪問者が来たら報酬ゲット",
+      "step3Description": "対象となる新しい訪問者が確認されると、1人につき{{rate}}を受け取れます。",
+      "coverageTitle": "{{school}}でのカバー範囲",
+      "coverageDescription": "ポスターが学生のイベント探しに役立っている場所を、おおまかな範囲で表示しています。誰が貼ったかは分かりません。"
+    },
+    "enrollment": {
+      "pausedTitle": "ポスタープログラムは一時停止中です",
+      "pausedDescription": "これまでのポスターはそのまま使え、報酬もなくなりませんが、新しい参加とポスターの作成は一時的に止めています。",
+      "pausedMaintenanceDescription": "新しいポスターの作成は一時停止中ですが、振込先のメールアドレスは変更できます。",
+      "readyTitle": "キャンパスを盛り上げませんか？",
+      "readyDescription": "参加するには、大学のメールアドレスを確認してください。最初はこのアドレスがInterac e-Transferの振込先になりますが、あとで変更できます。",
+      "schoolRequiredTitle": "先に大学を追加してください",
+      "schoolRequiredDescription": "ポスターから正しいキャンパスのイベント一覧につながるように、プロフィールに大学の登録が必要です。",
+      "completeProfile": "プロフィールを完成させる",
+      "enrolledTitle": "プログラムに参加中です",
+      "enrolled": "参加中",
+      "enrolledDescription": "プロモーター用のダッシュボードが使えるようになりました。",
+      "settingsTitle": "ポスタープログラム",
+      "settingsDescription": "参加状況を確認して、Interac e-Transfer用のメールアドレスを最新にしておきましょう。",
+      "joinTitle": "ポスタープログラムに参加",
+      "joinDescription": "すぐに参加できます。必要なのは、振込先のメールアドレスと、プロモーター利用規約への同意だけです。",
+      "payoutEmail": "振込先メールアドレス",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "毎月のInterac e-Transferはこのアドレスに送られます。",
+      "acceptTermsPrefix": "同意する前に、規約を最後まで読んでください。",
+      "termsAccepted": "プロモーター利用規約に同意済みです。",
+      "termsLink": "プロモーター利用規約",
+      "error": "プログラムの参加情報を更新できませんでした。",
+      "trustMonthly": "報酬は毎月1日にInterac e-Transferで振り込みます。",
+      "trustActivation": "有効化スキャンは貼った場所を登録するためのもので、報酬は$0です。",
+      "trustTraffic": "重複や未確認のアクセス、自動化されたアクセス、不正なアクセスは対象外です。",
+      "trustPrivacy": "Wat2DoはIPアドレスをそのままの形では保存しません。",
+      "join": "プログラムに参加",
+      "save": "振込設定を保存",
+      "discord": "Discordで質問する"
+    },
+    "dashboard": {
+      "title": "自分のポスター",
+      "description": "Wat2Doの公式ポスターを作って、貼って、成果をチェックできます。",
+      "discordHelp": "困ったときはDiscordへどうぞ。",
+      "enrollmentRequired": "公式ポスターを作成・管理するには、ポスタープログラムに参加してください。",
+      "loadErrorTitle": "ダッシュボードを読み込めませんでした",
+      "loadErrorDescription": "少し待ってから、もう一度試してください。ポスターと報酬に変更はありません。",
+      "pendingEarnings": "今月の振込待ち",
+      "creditableVisitors": "対象の訪問者（今月）",
+      "unqualifiedScans": "今月の対象外のスキャン",
+      "lifetimePaid": "これまでの振込額",
+      "activeSlots": "使用中のポスター枠",
+      "slotValue": "{{limit}}枚中{{used}}枚",
+      "updatedDaily": "毎日更新",
+      "mapTitle": "キャンパスのポスターマップ",
+      "mapDescription": "自分が貼ったポスターは正確な位置に表示され、選択できます。ほかのポスターは、プライバシーを守るためおおまかな範囲だけを表示しています。",
+      "pausedTitle": "ポスターの作成は一時停止中です",
+      "pausedDescription": "ダッシュボードとダウンロードはこれまでどおり使えます。報酬と振込にも影響はありません。"
+    },
+    "create": {
+      "open": "ポスターを作成",
+      "title": "公式ポスターを作成",
+      "description": "承認済みのデザインを1つ選び、印刷する1枚ごとに、別々に記録されるQRコードを作ります。",
+      "chooseTemplate": "ポスターのデザインを選ぶ",
+      "chooseTemplateDescription": "QRコードの位置と印刷サイズは、選んだテンプレートごとに決まっています。",
+      "selectTemplate": "このデザインを選ぶ",
+      "customTitle": "自分で作ったデザインがありますか？",
+      "customDescription": "Discordに参加して、ぜひ見せてください。私たちが審査し、承認したデザインを公式コレクションに追加します。",
+      "discord": "Discordでシェア",
+      "copies": "枚数",
+      "slotsRemaining": "残りのポスター枠：{{count}}枚",
+      "submit": "ポスターを作成",
+      "error": "ポスターを作成できませんでした。",
+      "createdTitle": "自分専用のポスターができました",
+      "createdDescription": "別々に記録されるポスターを{{count}}枚作成しました。貼る前にダウンロードしてください。",
+      "downloadError": "ポスターのファイルを作成できませんでした。もう一度試してください。"
+    },
+    "inventory": {
+      "title": "ポスター一覧",
+      "description": "貼ったポスターに有効なスキャンが{{days}}日間ないと、「最近スキャンなし」になります。",
+      "emptyTitle": "最初のWat2Do公式ポスターを作りましょう",
+      "emptyDescription": "ダウンロードしてキャンパスに貼り、自分でスキャンすると、貼った場所が有効になります。この有効化スキャンの報酬は$0です。",
+      "lastScanned": "最終スキャン：{{time}}",
+      "totalVisitors": "確認済みの訪問者の合計",
+      "periodVisitors": "対象の訪問者（今月）",
+      "periodEarnings": "今月の振込待ち",
+      "activationInstruction": "このポスターを貼ってQRコードをスキャンし、位置情報の利用を許可すると、貼った場所が登録されます。",
+      "downloadError": "このポスターのダウンロード用ファイルを作成できませんでした。",
+      "templateUnavailable": "以前の形式のポスターなので、作り直せるテンプレートがありません。"
+    },
+    "lifecycle": {
+      "not-placed": "まだ貼っていません",
+      "quiet": "最近スキャンなし"
+    },
+    "map": {
+      "loading": "カバー範囲を読み込み中...",
+      "loadErrorTitle": "カバー範囲を表示できません",
+      "loadErrorDescription": "プログラムには今も参加できます。マップはあとでもう一度試してください。",
+      "coverageMarker": "キャンパス内のおおまかな範囲、ポスター{{count}}枚",
+      "campusCoverage": "キャンパスのおおまかなカバー範囲",
+      "coverageSummary": "ポスター{{count}}枚（最近スキャンあり：{{recent}}枚）",
+      "ownedMarker": "自分のポスター：{{name}}",
+      "managedMarker": "管理中のポスター：{{name}}",
+      "visitorCount": "確認済みの訪問者：{{count}}人",
+      "yourPosters": "自分のポスター",
+      "managedPosters": "管理中のポスター",
+      "otherCoverage": "ほかのポスターのカバー範囲",
+      "noCoverageTitle": "ここにはまだポスターがありません",
+      "noCoverageDescription": "このキャンパスにポスターを貼る、最初のプロモーターの1人になりませんか。"
+    },
+    "payouts": {
+      "title": "振込履歴",
+      "description": "毎月のInterac e-Transferの記録です。保留中の振込は、取り消されたわけではなく、確認中です。",
+      "loading": "振込履歴を読み込み中...",
+      "loadErrorTitle": "振込履歴を表示できません",
+      "loadErrorDescription": "あとでもう一度試してください。振込の記録に変更はありません。",
+      "empty": "集計が終わった振込期間はまだありません。",
+      "period": "期間",
+      "visitors": "対象の訪問者",
+      "rate": "単価",
+      "amount": "金額",
+      "status": "状態",
+      "paidDate": "振込日",
+      "statuses": {
+        "pending": "振込待ち",
+        "held": "保留（確認中）",
+        "paid": "振込済み",
+        "voided": "無効"
+      }
+    },
+    "terms": {
+      "title": "プロモーター利用規約",
+      "description": "ポスタープログラムの規約を確認してください。",
+      "scrollToAccept": "規約を最後までスクロールすると、同意できるようになります。",
+      "accept": "規約に同意",
+      "eligibility": {
+        "title": "参加の条件と手続き",
+        "body": "利用者は、自分のWat2Doアカウントを使い、プロフィールに大学を登録しておき、Interac e-Transferを受け取れるメールアドレスを提供し、参加するときにプロモーター利用規約に同意する必要があります。参加しても、今後ポスターを利用できることが保証されるわけではありません。"
+      },
+      "posters": {
+        "title": "公式ポスターと貼る場所",
+        "body": "Wat2Doが作成した承認済みのファイルだけを使ってください。固有のQRコード1つにつき、実際に貼る場所は1か所です。同じQRコードを複製して複数の場所に貼ったり、別の場所に移したり、別のポスターに使い回したりしてはいけません。"
+      },
+      "scans": {
+        "title": "有効化スキャンと対象になるスキャン",
+        "body": "最初のスキャンは、ポスターを貼った場所を登録する「有効化スキャン」で、報酬の対象にはなりません。スキャンが対象になるには、訪問者がWat2Doに{{seconds}}秒以上とどまる必要があります。重複したスキャン、確認できないスキャン、自動化されたスキャン、操作されたスキャン、不正なスキャンは対象になりません。Wat2Doは、振り込む前に通常と異なるアクセスを確認することがあります。"
+      },
+      "payments": {
+        "title": "報酬の振込",
+        "body": "対象となるスキャン1回につき{{rate}}を獲得できます。前月分（UTCの暦月）の支払い対象の残高は、翌月の{{payoutDay}}にInterac e-Transferで振り込みます。保留された金額は、引き続き審査の対象です。税金の手続きと、振込先の情報を正確に保つことは、プロモーター本人の責任です。"
+      },
+      "disputes": {
+        "title": "振込やスキャンへの異議",
+        "body": "スキャンや振込の集計が間違っていると思うときは、プロモーター用のDiscordでWat2Doに連絡し、対象のポスター、振込の対象期間、関係する詳細を伝えてください。Wat2Doがプログラムの記録を確認し、結果を説明します。",
+        "contact": "プロモーターサポートに連絡"
+      },
+      "conduct": {
+        "title": "安全とマナーを守った貼り方",
+        "body": "ポスターは、許可を得ている場所にだけ貼ってください。必要な掲示物を隠すこと、物を傷つけること、Wat2Doについて事実と違う説明をすること、キャンパスや地域の規則で禁止されている場所に掲示することは、してはいけません。"
+      },
+      "privacy": {
+        "title": "プライバシーと計測",
+        "body": "公開されるポスターの場所は、マップ上のおおよその区画としてだけ表示されます。Wat2Doはハッシュ化した訪問者の識別子を使い、IPアドレスをそのままの形では保存しません。プロモーターの身元、振込先の情報、ポスターの正確な場所は公開しません。計測の目的は、重複のない有効な訪問であることの確認と、プログラムの不正利用の防止に限られます。"
+      },
+      "changes": {
+        "title": "プログラムの変更と停止",
+        "body": "Wat2Doは、新しい参加の受付やポスターの作成を一時停止すること、デザインの提供を終了すること、この規約を更新すること、不正利用を理由に参加を停止することがあります。すでにあるQRコードの転送と、獲得済みの振込の記録は、プログラムの規則に従って引き続き利用できます。"
+      }
+    }
+  }
+}

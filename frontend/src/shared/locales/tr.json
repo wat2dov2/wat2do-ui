@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "Vazgeç",
+    "confirm": "Onayla",
+    "saving": "Kaydediliyor…",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "success": "Başarılı",
+    "error": "Hata",
+    "search": "Ara",
+    "later": "Sonra",
+    "or": "ya da",
+    "separatorBullet": "•",
+    "free": "Ücretsiz",
+    "backToTop": "Başa dön",
+    "cancelled": "İptal edildi",
+    "registration": "Kayıt",
+    "registrationRequired": "Kayıt gerekli",
+    "price": "Fiyat: {{price}}",
+    "active": "Aktif",
+    "inactive": "Aktif değil",
+    "yes": "Evet",
+    "no": "Hayır",
+    "live": "Devam ediyor",
+    "none": "Yok",
+    "noDescription": "Açıklama yok",
+    "justNow": "Az önce",
+    "minuteAgo": "{{count}} dakika önce",
+    "minuteAgo_one": "{{count}} dakika önce",
+    "minuteAgo_other": "{{count}} dakika önce",
+    "hourAgo": "{{count}} saat önce",
+    "hourAgo_one": "{{count}} saat önce",
+    "hourAgo_other": "{{count}} saat önce",
+    "dayAgo": "{{count}} gün önce",
+    "dayAgo_one": "{{count}} gün önce",
+    "dayAgo_other": "{{count}} gün önce",
+    "minuteAgoCompact": "{{count}} dk önce",
+    "hourAgoCompact": "{{count}} sa önce",
+    "dayAgoCompact": "{{count}} gün önce",
+    "moreFilters": "Daha fazla filtre",
+    "event": "etkinlik",
+    "events": "etkinlik",
+    "generating": "Oluşturuluyor…",
+    "pleaseWait": "Biraz bekle…",
+    "submitting": "Gönderiliyor…",
+    "uploading": "Yükleniyor…",
+    "loading": "Yükleniyor…",
+    "loadingStatus": "Yükleniyor",
+    "loadingPage": "Sayfa yükleniyor…",
+    "actions": "İşlemler",
+    "view": "Gör",
+    "never": "Hiçbir zaman",
+    "back": "Geri",
+    "continue": "Devam et",
+    "tryAgain": "Tekrar dene",
+    "at": "saat",
+    "of": "/",
+    "share": "Paylaş",
+    "export": "Dışa aktar",
+    "addToCalendar": "Takvime ekle",
+    "report": "Sorun bildir",
+    "download": "İndir",
+    "done": "Tamam",
+    "close": "Kapat",
+    "copied": "Kopyalandı",
+    "copy": "Kopyala",
+    "copyFailed": "Kopyalanamadı. Metni seçip kendin kopyala.",
+    "closeDialog": "Pencereyi kapat",
+    "select": "Seç…",
+    "selectPlaceholder": "Seç…",
+    "imageLoadErrorAlt": "Görsel yüklenemedi",
+    "logo": "Logo",
+    "clearFilters": "Filtreleri temizle",
+    "all": "Tümü",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} eklendi</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Yeni"
+    },
+    "addedToWat2Do": "Wat2Do'ya eklenme:",
+    "postedBy": "Paylaşan:",
+    "scrollBack": "Geri kaydır",
+    "scrollForward": "İleri kaydır"
+  },
+  "errorBoundary": {
+    "title": "Bir şeyler ters gitti",
+    "message": "Beklenmedik bir hata oldu. Sayfayı yenilemeyi dene.",
+    "refreshPage": "Sayfayı yenile"
+  },
+  "navigation": {
+    "events": "Etkinlikler",
+    "submit": "Gönder",
+    "clubs": "Kulüpler",
+    "positions": "Pozisyonlar",
+    "myEvents": "Etkinliklerim",
+    "admin": "Yönetim",
+    "adminPanel": "Yönetim paneli",
+    "clubPanel": "Kulüp paneli",
+    "clubPanelTooltip": "Kulübünü yönet",
+    "mission": "Amacımız",
+    "about": "Hakkımızda",
+    "primary": "Ana menü",
+    "openMenu": "Menüyü aç",
+    "switchToLightMode": "Aydınlık moda geç",
+    "switchToDarkMode": "Karanlık moda geç",
+    "profile": "Profil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Burada ücretsiz reklamını yaparak {{schoolName}} yakınındaki bir işletmeye destek olmak istiyoruz.",
+      "cta": "Form doldur"
+    },
+    "examSeason": {
+      "message": "Sınavlarda başarılar! 🍀",
+      "cta": "Stres atma etkinliklerini gör"
+    },
+    "localUniversity": "üniversitenin",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. {{code}} koduyla {{discount}} indirim.",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. {{code}} koduyla {{discount}} indirim.",
+      "cta": "Gönderiyi gör",
+      "ctaWithoutPost": "Etkinliği gör"
+    },
+    "termStart": {
+      "spring": "Bahar dönemi başlangıcı: {{date}}. Etkinlikler yağmaya başlıyor, gözün burada olsun! 🎒",
+      "winter": "Kış dönemi başlangıcı: {{date}}. Etkinlikler yağmaya başlıyor, gözün burada olsun! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Çerez tercihi",
+    "message": "Wat2Do'yu geliştirmek için isteğe bağlı analiz çerezleri kullanıyoruz.",
+    "policy": "Gizlilik Politikası'nı oku",
+    "reject": "Reddet",
+    "accept": "Kabul et",
+    "change": "Çerez tercihini değiştir"
+  },
+  "siteMessage": {
+    "open": "Wat2Do'ya sor",
+    "title": "Wat2Do'ya sor",
+    "prompt": "Selam! Neler olduğunu, bir kulübü ya da Wat2Do'yu bana sorabilirsin. Ben bir yapay zekâyım, yazışmaları ekip de okuyor.",
+    "placeholder": "Ne istersen sor",
+    "send": "Gönder",
+    "received": "Teşekkürler, bize ulaştı! Ekipten biri bakacak.",
+    "leaveEmail": "Yanıt istersen mail adresini buraya yaz.",
+    "aiHelper": "Yapay zekâ",
+    "writing": "Yapay zekâ yazıyor"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Wat2Do'ya hoş geldin",
+      "description": "Kampüsteki etkinlikleri keşfet, kulüplerle tanış, olan biteni kaçırma."
+    },
+    "signIn": {
+      "title": "Giriş yap",
+      "description": "Nasıl devam etmek istediğini seç",
+      "username": "kullanıcı adı",
+      "signInToSavePreferences": "Tercihlerini kaydetmek için giriş yap",
+      "continueWithGoogle": "Google ile devam et"
+    },
+    "signOut": {
+      "logOut": "Çıkış yap"
+    },
+    "getStarted": "Başla",
+    "profile": {
+      "title": "Fakülteni seç",
+      "description": "Fakülteni ve sınıfını seç",
+      "firstYearQuestion": "Birinci sınıf mısın?"
+    },
+    "interests": {
+      "description": "İlgini çeken konuları seç",
+      "selected": "seçildi"
+    },
+    "allSet": {
+      "title": "Her şey hazır!",
+      "description": "Artık etkinlikleri keşfedebilirsin",
+      "year": "Sınıf",
+      "firstYear": "Birinci sınıf",
+      "returningStudent": "İkinci sınıf ve üstü",
+      "startExploring": "Keşfetmeye başla"
+    },
+    "otp": {
+      "description": "{{email}} adresine gönderdiğimiz 6 haneli kodu gir",
+      "verifying": "Doğrulanıyor…",
+      "enterCode": "Giriş kodunu gir",
+      "changeEmail": "Mail adresini değiştir",
+      "verifyEmail": "Mail adresini doğrula"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filtreler",
+    "resetFilters": "Filtreleri sıfırla",
+    "date": "Tarih",
+    "startsFrom": "Başlangıç",
+    "startDate": "Başlangıç tarihi",
+    "startTime": "Başlangıç saati",
+    "title": "Başlık",
+    "location": "Yer",
+    "price": "Fiyat",
+    "minimumPrice": "En düşük fiyat",
+    "added_at": "Yeni eklenen",
+    "category": "Kategori",
+    "food": "Yemek",
+    "employersOnCampus": "Networking etkinlikleri",
+    "freeFoodOnCampus": "Ücretsiz yemek",
+    "competitions": "Yarışmalar",
+    "featured": "Öne çıkan",
+    "sportsGame": "Okul takımı maçları",
+    "recurring": "Tekrarlanan",
+    "searchFood": "Yemek ara…",
+    "addedSince": "Şu tarihten beri eklenen",
+    "sort": "Sırala",
+    "min": "En az",
+    "max": "En çok",
+    "today": "Bugün",
+    "forYou": "Sana özel",
+    "going": "Katılıyorum",
+    "dateRange": "Tarih aralığı",
+    "dayOfWeek": "Haftanın günü",
+    "onlyShowEventsRequiringRegistration": "Yalnızca kayıt gereken etkinlikleri göster",
+    "maxPrice": "En yüksek fiyat",
+    "asc": "Artan",
+    "desc": "Azalan",
+    "ascending": "Artan",
+    "descending": "Azalan",
+    "club": "Kulüp",
+    "searchClub": "Kulüp ara…",
+    "noClubs": "Kulüp yok",
+    "anyPrice": "Tüm fiyatlar",
+    "clearSection": "Temizle: {{section}}",
+    "allLocations": "Tüm yerler",
+    "hostScope": {
+      "label": "Etkinliği düzenleyen",
+      "clubs": "Yalnızca kulüpler",
+      "all": "Kulüpler ve üniversite",
+      "institutional": "Yalnızca üniversite"
+    },
+    "otherPlaces": "Diğer yerler",
+    "searchLocations": "Yer ara",
+    "noLocations": "Henüz yer yok",
+    "noLocationMatches": "Eşleşen yer yok",
+    "locationCount": "{{count}} yer",
+    "locationCount_one": "{{count}} yer",
+    "locationCount_other": "{{count}} yer",
+    "selectAllMatches": "{{count}} sonucu seç",
+    "selectAllMatches_one": "{{count}} sonucu seç",
+    "selectAllMatches_other": "{{count}} sonucun tümünü seç"
+  },
+  "commands": {
+    "commands": "Komutlar",
+    "personal": "Kişisel",
+    "personalSettings": "Kişisel ayarlar",
+    "commandPalette": "Komut paleti",
+    "commandPaletteDescription": "Komut, işlem ya da ayar ara",
+    "commandPaletteDescriptionDefault": "Çalıştırmak için komut ara…",
+    "typeCommand": "Komut yaz ya da ara…",
+    "searchEvents": "Etkinlik ara",
+    "showTodaysEvents": "Bugünkü etkinlikleri göster",
+    "showFreeEvents": "Ücretsiz etkinlikleri göster",
+    "showPersonalizedEvents": "Sana özel etkinlikleri göster",
+    "openFilters": "Filtreleri aç",
+    "createNewEvent": "Etkinlik gönder",
+    "goingEvents": "Katılacağım etkinlikler",
+    "notificationPreferences": "Bildirim tercihleri",
+    "themeAppearance": "Tema ve görünüm",
+    "helpSupport": "Yardım ve destek",
+    "signInToUnlockFeatures": "Tüm özellikler için giriş yap",
+    "editProfile": "Profili düzenle",
+    "createProfile": "Profil oluştur"
+  },
+  "days": {
+    "sunday": "Pazar",
+    "monday": "Pazartesi",
+    "tuesday": "Salı",
+    "wednesday": "Çarşamba",
+    "thursday": "Perşembe",
+    "friday": "Cuma",
+    "saturday": "Cumartesi"
+  },
+  "forms": {
+    "eventImage": "Etkinlik görseli",
+    "selectCategory": "Kategori seç",
+    "selectCategories": "Kategorileri seç",
+    "selectLocations": "Yerleri seç",
+    "selectFoods": "Yemekleri seç",
+    "selectDays": "Günleri seç",
+    "selectDate": "Tarih seç",
+    "selectLocation": "Yer seç",
+    "locationPlaceholder": "örn. MC 1234, SLC Great Hall",
+    "selectPackage": "Bir seçenek seç",
+    "eventTitlePlaceholder": "örn. Tech Talk: 2024'te yapay zekâ",
+    "clubNamePlaceholder": "örn. Computer Science Club",
+    "selectClub": "Kulüp seç",
+    "searchClubPlaceholder": "Kulüp ara…",
+    "noClubFound": "Kulüp bulunamadı",
+    "descriptionPlaceholder": "Etkinliğinin ne hakkında olduğunu anlat…",
+    "sourceUrl": "Kaynak linki",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Buraya bir link gerekiyor, örneğin instagram.com/p/abc.",
+    "linkHttpsAdded": "Başına https ekledik",
+    "priceUnreadable": "Bu fiyatı okuyamadık. 12,50 gibi bir sayı ya da “ücretsiz” yaz.",
+    "poster": {
+      "uploading": "Afiş yükleniyor",
+      "reading": "Afiş okunuyor",
+      "filled": "Bunları biz doldurduk. Kontrol et, sonra gönder.",
+      "title": "Başlık",
+      "date": "Tarih",
+      "place": "Yer",
+      "deadline": "Son başvuru",
+      "missing": "Afişte yazmıyor",
+      "unsure": "{{value}}. Kontrol et, afişte yazmıyor olabilir."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "ör. Pizza, atıştırmalık",
+    "posterNamePlaceholder": "ör. Ana kampüs afişi 1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Etkinlik seç",
+    "addCategoryPlaceholder": "Kategori ekle…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Görsel yüklemek için tıkla",
+    "clickToUpload": "Yüklemek için tıkla",
+    "livePreview": "Canlı önizleme",
+    "optionalDetails": "İsteğe bağlı bilgiler",
+    "name": "Ad",
+    "description": "Açıklama",
+    "unsavedChanges": "Kaydedilmemiş değişiklikler",
+    "unsavedChangesDescription": "Değişikliklerini kaydet ya da geri al.",
+    "discard": "Geri al",
+    "save": "Kaydet",
+    "requiredInformation": "Gerekli bilgiler",
+    "clubName": "Kulüp adı",
+    "clubType": "Kulüp türü",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Bağımsız",
+    "clubNameRequired": "Kulüp adı gerekli",
+    "ownerEmail": "Sahibinin mail adresi",
+    "categories": "Kategoriler",
+    "categoryRequired": "En az bir kategori gerekli",
+    "add": "Ekle",
+    "clubPageUrl": "Kulüp sayfasının linki",
+    "clubPageUrlPlaceholder": "ör. https://example.com ya da 123",
+    "instagramHandle": "Instagram kullanıcı adı",
+    "discordLink": "Discord linki",
+    "titleRequired": "Başlık gerekli",
+    "clubRequired": "Kulüp gerekli",
+    "occurrenceRequired": "En az bir geçerli tarih ve saat gir. Bitiş, başlangıçtan sonra olmalı.",
+    "locationRequired": "Yer gerekli",
+    "schoolRequired": "Okul gerekli",
+    "pickDate": "Tarih seç",
+    "time": "Saat",
+    "occurrences": "Tarihler",
+    "startDateTime": "Başlangıç tarihi ve saati",
+    "endDateTime": "Bitiş tarihi ve saati",
+    "addDate": "Tarih ekle",
+    "removeDate": "Tarihi kaldır",
+    "foodProvided": "İkram edilen yemek",
+    "registration": "Kayıt gerekli",
+    "coverImage": "Kapak görseli",
+    "jsonEditor": "JSON düzenleyici",
+    "loadingEditor": "Düzenleyici yükleniyor…",
+    "clickToUploadOrPasteImage": "Görsel yüklemek için tıkla ya da yapıştır",
+    "imageTypeError": "JPEG, PNG, WebP ya da GIF formatında bir görsel kullan.",
+    "skipImageUpload": "Atla ve kendin doldur"
+  },
+  "categories": {
+    "artsAndCulture": "Sanat",
+    "academicsAndScience": "Akademik",
+    "business": "İş dünyası",
+    "communityService": "Sosyal sorumluluk",
+    "environment": "Çevre",
+    "gamesAndRecreation": "Oyun",
+    "health": "Sağlık",
+    "mediaAndWeb": "Medya",
+    "politicsAndAdvocacy": "Siyaset",
+    "religionAndSpirituality": "Din",
+    "events": "Etkinlikler",
+    "clubs": "Kulüpler"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Öğrenci merkezi",
+    "Library": "Kütüphane",
+    "Gym": "Spor salonu"
+  },
+  "foods": {
+    "Snacks": "Atıştırmalık",
+    "Pizza": "Pizza",
+    "Sandwiches": "Sandviç",
+    "Salad": "Salata",
+    "Dessert": "Tatlı",
+    "Drinks": "İçecek",
+    "Vegan": "Vegan",
+    "Gluten-free": "Glutensiz"
+  },
+  "datePicker": {
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "pickDateTime": "Tarih ve saat seç"
+  },
+  "search": {
+    "placeholder": "Etkinlik ara",
+    "clear": "Etkinlik aramasını temizle",
+    "ariaLabel": "Etkinlik listesi",
+    "suggestions": "Eşleşen etkinlikler ve kulüpler"
+  },
+  "schools": {
+    "school": "Okul",
+    "selectSchool": "Okulunu seç",
+    "searchPlaceholder": "Okul ara…",
+    "clearSearch": "Aramayı temizle",
+    "noSchoolFound": "Okul bulunamadı.",
+    "unknownSubdomainDocumentTitle": "Okul bulunamadı | Wat2Do",
+    "unknownSubdomainTitle": "Bu kampüs henüz bizde yok.",
+    "unknownSubdomainDescription": "“{{school}}” adresinde bir okul yok. Neler olduğunu görmek için kendi okulunu seç.",
+    "unknownSubdomainSuggestion": "“{{school}}” adresinde bir okul yok. Bunu mu demek istedin: {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Tanıştığımıza sevindik!",
+    "about": {
+      "title": "Wat2Do'yu neden kurduk?",
+      "summary": "Wat2Do, Kanada ve ABD'deki üniversitelerin kulüp etkinliklerini, ücretsiz yemekleri, partileri, atölyeleri ve kulüplerdeki açık pozisyonları tek yerde toplar ve her gün güncellenir. Siteyi University of Waterloo'da okuyan iki öğrenci, Tony ve Erica, geliştirip yürütüyor.",
+      "origin": "Wat2Do can sıkıntısından doğdu, bu kadar basit. University of Waterloo kampüsünde yapacak bir şeyler arıyorduk ama her şeyi tek yerde görmenin yolu yoktu. Etkinlikleri Instagram'dan otomatik toplamanın bir yolunu bulunca ne yapmamız gerektiğini anladık.",
+      "captured": " Wat2Do, Ağustos 2025'ten bu yana {{count}} okuldaki {{groups}} kulüp ve kampüs grubundan {{events}} adetten fazla etkinlik topladı.",
+      "captured_one": " Wat2Do, Ağustos 2025'ten bu yana {{count}} okuldaki {{groups}} kulüp ve kampüs grubundan {{events}} adetten fazla etkinlik topladı.",
+      "captured_other": " Wat2Do, Ağustos 2025'ten bu yana {{count}} okuldaki {{groups}} kulüp ve kampüs grubundan {{events}} adetten fazla etkinlik topladı.",
+      "belief": "Üniversite, yeni bir şey denemek için en güzel zamanlardan biri. Varlığından haberin bile olmayan kulüpler sık sık her öğrenciye açık, samimi ve uygun fiyatlı etkinlikler yapıyor: atölyeler, oyun geceleri, spor ve daha fazlası. Birçoğunda ücretsiz yemek de var. İ* arıyorsan (pardon), şirketlerin desteklediği bir sürü etkinlik ve networking gecesi de var.",
+      "problem": "Sorun hiçbir zaman yapacak bir şey olmaması değildi. Sorun, etkinlikleri olup bittikten sonra öğrenmekti.",
+      "signature": "- Tony ve Erica"
+    },
+    "features": {
+      "title": "Wat2Do'da neler yapabilirsin?",
+      "schools": {
+        "title": "Okul değiştir",
+        "desc": "Sol üstteki okul menüsünden istediğin okulda neler olduğuna bak."
+      },
+      "discover": {
+        "title": "Neler olduğunu gör",
+        "desc": "Öne çıkan ve yeni etkinliklere bak, yemeğe, fiyata ve daha fazlasına göre filtrele, ızgara, harita ya da takvim olarak görüntüle, arkadaşlarınla paylaş."
+      },
+      "positions": {
+        "title": "Açık pozisyonlar",
+        "desc": "Kampüsteki açık pozisyonlara ve fırsatlara göz at."
+      },
+      "clubs": {
+        "title": "Kulüp rehberi",
+        "desc": "Okulundaki tüm kulüpleri gör. Yönetim kurulu üyesiysen kulübünü sahiplen ve sayfasını yönet."
+      },
+      "submit": {
+        "title": "Sen de ekle!",
+        "desc": "Henüz listede olmayan bir etkinliği, pozisyonu ya da kulübü ekle."
+      },
+      "account": {
+        "title": "Daha fazlası için giriş yap",
+        "desc": "Hesabınla etkinlikleri kaydedebilir, “Katılıyorum” dediklerin için hatırlatma ve güncelleme alabilir, kulüp yönetme araçlarını kullanabilirsin."
+      }
+    },
+    "help": {
+      "title": "Bize nasıl yardım edebilirsin?",
+      "description": "Kampüse Wat2Do afişleri as, diğer öğrenciler de etkinlikleri kaçırmadan öğrensin. Başlamak için gereken her şey afiş programımızda.",
+      "action": "Kampüste afiş asmaya yardım et"
+    },
+    "form": {
+      "title": "Bize yaz",
+      "description": "Sorularını, önerilerini, düzeltmelerini ya da iş birliği fikirlerini doğrudan Wat2Do ekibine gönder.",
+      "email": "Mail adresi",
+      "emailPlaceholder": "you@example.com",
+      "message": "Mesaj",
+      "messagePlaceholder": "Nasıl yardımcı olabiliriz?",
+      "submit": "Mesaj gönder",
+      "sending": "Mesaj gönderiliyor…",
+      "success": "Bize yazdığın için teşekkürler. Mesajın gönderildi.",
+      "sendAnother": "Başka bir mesaj gönder",
+      "error": "Mesajını gönderemedik. Tekrar dene."
+    },
+    "funding": {
+      "text": "Bize maddi destek veren ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " adlı Waterloo Undergraduate Student Association (WUSA) fonuna yürekten teşekkür ederiz.",
+      "logoAlt": "Student Life Endowment Fund logosu"
+    },
+    "actions": {
+      "browse": "Etkinliklere göz at",
+      "explore": "Kulüpleri keşfet"
+    },
+    "photos": {
+      "label": "Okul ziyaretlerimiz",
+      "alt": "{{school}} ziyaretindeki Wat2Do ekibi",
+      "previous": "Önceki okul fotoğrafı",
+      "next": "Sonraki fotoğraf",
+      "position": "{{current}} / {{total}}"
+    },
+    "businessSupport": {
+      "title": "{{schoolName}} yakınındaki bir işletmeye destek ol",
+      "description": "Öğrenci desteğine ihtiyacı olan yakındaki bir işletmeyi öner.",
+      "formTitle": "İşletme öner",
+      "formDescription": "Neden desteklenmeyi hak ettiğini bize anlat. Bir işletmeyi öne çıkarmadan önce her öneriyi inceliyoruz.",
+      "fields": {
+        "businessName": {
+          "label": "İşletmenin adı"
+        },
+        "location": {
+          "label": "İşletmenin yeri ya da adresi"
+        },
+        "website": {
+          "label": "Web sitesi ya da sosyal medya linki (isteğe bağlı)",
+          "hint": "Linkin başına https:// ya da http:// ekle."
+        },
+        "discount": {
+          "label": "Wat2Do kullanıcılarına indirim (isteğe bağlı)",
+          "hint": "Örneğin %10 indirim. Nasıl kullanılacağını ve varsa koşullarını da yaz."
+        },
+        "reasonForSupport": {
+          "label": "Bu işletmenin neden desteğe ihtiyacı var?"
+        },
+        "proposedBannerText": {
+          "label": "Bannerda ne yazsın?",
+          "hint": "Öğrencileri oraya gitmeye teşvik edecek kısa bir mesaj öner."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Haftalık tahmini öğrenci ziyareti",
+          "hint": "Kabaca bir tahmin yeter. Bilmiyorsan “Emin değilim” yaz."
+        },
+        "email": {
+          "label": "Mail adresin",
+          "hint": "Bunu yalnızca önerinle ilgili sana ulaşmak için kullanacağız."
+        }
+      },
+      "submit": "Öneriyi gönder",
+      "sending": "Öneri gönderiliyor…",
+      "successTitle": "Önerini aldık",
+      "success": "Çevrene destek olduğun için teşekkürler. Önerini inceleyeceğiz, daha fazla bilgi gerekirse sana yazacağız.",
+      "sendAnother": "Başka bir işletme öner",
+      "error": "Önerini gönderemedik. Yanıtların burada duruyor, tekrar deneyebilirsin.",
+      "validation": {
+        "required": "Bu alanı doldur.",
+        "email": "Geçerli bir mail adresi gir.",
+        "website": "http:// ya da https:// ile başlayan geçerli bir link gir.",
+        "tooLong": "En fazla {{maximum}} karakter kullan.",
+        "messageTooLong": "Önerin çok uzun. Yanıtlarını kısalt."
+      }
+    },
+    "schools": {
+      "title": "Wat2Do'daki tüm kampüsler",
+      "description": "Kanada ve ABD'deki üniversitelerden kulüp etkinlikleri, ücretsiz yemek, partiler ve kulüplerdeki açık pozisyonlar. Neler olduğunu görmek için kampüsünü seç."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Ücretsiz, hesap gerekmez",
+        "source": "Instagram'dan derlendi"
+      },
+      "titleLeadBefore": "Kampüsteki her",
+      "titleWords": {
+        "event": "etkinlik",
+        "networking": "networking etkinliği",
+        "social": "sosyal etkinlik",
+        "position": "kulüp pozisyonu"
+      },
+      "primaryAction": "Etkinliklere göz at",
+      "secondaryAction": "Hakkımızda"
+    },
+    "problem": {
+      "title": "Kampüsteki etkinliklerin çoğu akışına hiç düşmüyor.",
+      "description": "{{school}} kulüpleri etkinliklerini birkaç gün önceden kendi Instagram hesaplarında duyuruyor, Instagram da her gönderiyi takipçilerin yalnızca bir kısmına gösteriyor.",
+      "points": {
+        "buried": {
+          "title": "Akışında kaybolup gidiyor",
+          "description": "Bir kulübü takip etmen, gönderilerini gördüğün anlamına gelmiyor. Sana ne ulaşacağını Instagram seçiyor ve etkinlik afişleri akışındaki diğer her şeyin önüne nadiren geçiyor."
+        },
+        "scattered": {
+          "title": "Yüzlerce kulüp var, ortak bir akış yok",
+          "description": "Kulüpler, gruplar ve takımlar hep kendi hesaplarından paylaşıyor. Yüzlercesini takip edemezsin, o yüzden yalnızca arkadaşlarının denk gelip paylaştıklarından haberin oluyor."
+        },
+        "late": {
+          "title": "Ertesi gün öğreniyorsun",
+          "description": "İşverenlerle tanışma gecesinin ya da ücretsiz bir akşam yemeğinin özetini görüyor, dün olduğunu fark ediyorsun."
+        },
+        "quiet": {
+          "title": "O yüzden kampüs sessiz geliyor",
+          "description": "Etkinlikler yüzlerce hesaba dağılınca, kulüpler bir sürü şey yapmış olsa bile hafta bomboş görünebiliyor."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do hepsini tek sayfada toplar ve güncel tutar.",
+      "description": "Wat2Do, {{school}} kulüplerinin gönderilerini okur, bulduğu etkinlikleri ve açık kulüp pozisyonlarını genellikle gönderiden sonraki bir gün içinde listeler. Bunlar arasında arama yapabilir, filtreleyebilir, istediklerini kaydedebilirsin.",
+      "stats": {
+        "clubsLabel": "takip edilen kulüp ({{school}})",
+        "clubsLabel_one": "takip edilen kulüp ({{school}})",
+        "clubsLabel_other": "takip edilen kulüp ({{school}})",
+        "upcomingLabel": "yaklaşan etkinlik",
+        "upcomingLabel_one": "yaklaşan etkinlik",
+        "upcomingLabel_other": "yaklaşan etkinlik",
+        "newLabel": "yeni etkinlik (son 7 gün)",
+        "newLabel_one": "yeni etkinlik (son 7 gün)",
+        "newLabel_other": "yeni etkinlik (son 7 gün)",
+        "networkingLabel": "yaklaşan networking fırsatı",
+        "networkingLabel_one": "yaklaşan networking fırsatı",
+        "networkingLabel_other": "yaklaşan networking fırsatı",
+        "freeFoodLabel": "yaklaşan ücretsiz yemekli etkinlik",
+        "freeFoodLabel_one": "yaklaşan ücretsiz yemekli etkinlik",
+        "freeFoodLabel_other": "yaklaşan ücretsiz yemekli etkinlik",
+        "positionsLabel": "kulüplerde açık pozisyon",
+        "positionsLabel_one": "kulüplerde açık pozisyon",
+        "positionsLabel_other": "kulüplerde açık pozisyon"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Tek dokunuşla ücretsiz yemek",
+        "description": "“Ücretsiz yemek” filtresini aç, akışta yalnızca yemekli ve ücretsiz etkinlikler kalsın. Gün, fiyat, kulüp ve yere göre daha da daralt."
+      },
+      "clubs": {
+        "title": "Varlığından haberin olmayan kulüpleri bul",
+        "description": "{{school}} kulüplerine göz at, beğendiklerini takip et. Bir kulüpte görev almak istersen açık pozisyonları da burada."
+      }
+    },
+    "faq": {
+      "title": "Öğrencilerin sordukları",
+      "items": {
+        "free": {
+          "question": "Wat2Do ücretsiz mi?",
+          "answer": "Evet. Wat2Do öğrenciler için ücretsiz, tüm etkinliklere hesap açmadan da bakabilirsin. Etkinlikleri “Katılıyorum” diye işaretlemek ve hatırlatma almak için giriş yap."
+        },
+        "clubs": {
+          "question": "Kulübümün hesap açması gerekiyor mu?",
+          "answer": "Hayır. Kulübün etkinliklerini herkese açık bir Instagram hesabında paylaşıyorsa Wat2Do onları kendiliğinden bulur. İstersen kulübünün sayfasını sahiplenip kendin de yönetebilirsin."
+        },
+        "speed": {
+          "question": "Yeni etkinlikler ne kadar sürede çıkıyor?",
+          "answer": "Yeni etkinliklerin çoğu, kulüp paylaştıktan sonraki 19 saat içinde burada olur."
+        },
+        "submit": {
+          "question": "Kendim etkinlik ekleyebilir miyim?",
+          "answer": "Evet. Etkinlikler sayfasından gönderebilirsin. Afişi yükle, ayrıntıları Wat2Do senin için doldursun."
+        },
+        "schools": {
+          "question": "Wat2Do hangi okullarda var?",
+          "answer": "Wat2Do {{count}} okulda var. Her okulun kendi akışı var, sayfanın üstünden okul değiştirebilirsin.",
+          "answer_one": "Wat2Do {{count}} okulda var. Her okulun kendi akışı var, sayfanın üstünden okul değiştirebilirsin.",
+          "answer_other": "Wat2Do, Kanada ve ABD'de toplam {{count}} okulda var. Her okulun kendi akışı var, sayfanın üstünden okul değiştirebilirsin."
+        }
+      }
+    },
+    "closing": {
+      "title": "Bu haftanın etkinliklerini kaçırmadan gör.",
+      "action": "Etkinliklere göz at"
+    }
+  },
+  "footer": {
+    "tagline": "Bütün kampüs tek takvimde.",
+    "explore": "Keşfet",
+    "company": "Şirket",
+    "promote": "Afiş asarak kazan",
+    "supportLocal": "Yerel bir işletme öner",
+    "dataPolicy": "Veri Politikası",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Öğrencilerden öğrencilere.",
+    "social": "Sosyal medya",
+    "campuses": "Kampüsler",
+    "allCampuses": "Tüm kampüsler"
+  },
+  "notFound": {
+    "title": "Böyle bir sayfa yok.",
+    "description": "Link bozuk olabilir ya da sayfa taşınmış olabilir. Geri dön, kendine yapacak bir şey bul.",
+    "browseEvents": "Etkinliklere göz at",
+    "browseClubs": "Kulüplere göz at"
+  }
+}

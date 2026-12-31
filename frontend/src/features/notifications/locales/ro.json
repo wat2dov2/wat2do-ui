@@ -1,0 +1,70 @@
+{
+  "notifications": {
+    "title": "Notificări",
+    "open": "Notificări",
+    "openUnread": "Notificări, {{count}} nouă",
+    "openUnread_one": "Notificări, {{count}} nouă",
+    "openUnread_few": "Notificări, {{count}} noi",
+    "openUnread_other": "Notificări, {{count}} noi",
+    "unread": "Nouă:",
+    "loading": "Se încarcă notificările",
+    "loadFailed": "Nu am putut încărca notificările.",
+    "empty": "Ești la zi",
+    "emptyDescription": "Orice e-mail pe care ți-l trimitem apare și aici.",
+    "kinds": {
+      "morning_email": {
+        "title": "E-mailul de dimineață",
+        "text": "Vezi ce e nou azi la universitatea ta."
+      },
+      "event_reminder": {
+        "title": "Reminder: {{name}}",
+        "text": "Începe la aproximativ {{duration}} după acest reminder."
+      },
+      "event_change": {
+        "title": "Modificări: {{name}}",
+        "text": "S-au actualizat ora, locul sau detaliile."
+      },
+      "event_cancelled": {
+        "title": "Anulat: {{name}}",
+        "text": "Clubul a anulat acest eveniment."
+      },
+      "tickets": {
+        "title": "Biletul tău pentru {{name}}",
+        "titleMany": "Biletele tale pentru {{name}}",
+        "text": "Arată codul QR la intrare."
+      },
+      "ticket_refunded": {
+        "title": "Rambursare: {{name}}",
+        "text": "Banii se întorc la tine."
+      },
+      "refund_requested": {
+        "title": "Cerere de rambursare: {{name}}",
+        "text": "Cineva i-a cerut clubului tău o rambursare."
+      },
+      "refund_declined": {
+        "title": "Rambursare respinsă: {{name}}",
+        "text": "Biletul tău e valabil în continuare."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Clubul tău {{name}} e pe site",
+          "claim": "Acum poți administra clubul {{name}}",
+          "event": "Evenimentul tău {{name}} e pe site",
+          "position": "Postul tău {{name}} e pe site",
+          "text": "Totul e aprobat."
+        },
+        "rejected": {
+          "club": "Clubul tău {{name}} nu a fost aprobat",
+          "claim": "Revendicarea ta pentru clubul {{name}} nu a fost aprobată",
+          "event": "Evenimentul tău {{name}} nu a fost aprobat",
+          "position": "Postul tău {{name}} nu a fost aprobat",
+          "text": "Dacă ai întrebări, răspunde la e-mailul nostru."
+        }
+      },
+      "club_invitation": {
+        "title": "Ai o invitație să te ocupi și tu de clubul {{name}}",
+        "text": "Acceptă ca să ai acces la panoul clubului."
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Unduh",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Bawa Wat2Do ke {{school}}",
+      "description": "Tempel poster resmi di sekitar kampus dan dapatkan {{rate}} untuk setiap pengunjung baru dari postermu yang memenuhi syarat.",
+      "stepsTitle": "Cara kerjanya",
+      "stepsDescription": "Mulai dalam hitungan menit dengan desain resmi yang siap cetak.",
+      "step1Title": "Pilih poster resmi",
+      "step1Description": "Pilih dari desain yang sudah disetujui Wat2Do.",
+      "step2Title": "Tempel dan aktifkan",
+      "step2Description": "Tempel setiap lembar di satu lokasi di kampus, lalu scan untuk mencatat lokasinya.",
+      "step3Title": "Dibayar per pengunjung baru",
+      "step3Description": "Dapatkan {{rate}} setiap kali ada pengunjung baru yang terkonfirmasi dan memenuhi syarat.",
+      "coverageTitle": "Cakupan poster di {{school}}",
+      "coverageDescription": "Area perkiraan menunjukkan di mana poster aktif membantu mahasiswa menemukan acara, tanpa mengungkap siapa promoternya."
+    },
+    "enrollment": {
+      "pausedTitle": "Program promoter sedang dijeda",
+      "pausedDescription": "Poster dan penghasilan yang sudah ada tetap bisa diakses, tetapi pendaftaran promoter baru dan pembuatan poster dijeda untuk sementara.",
+      "pausedMaintenanceDescription": "Pembuatan poster baru sedang dijeda, tetapi kamu tetap bisa memperbarui email pencairan dana.",
+      "readyTitle": "Siap bantu kampusmu?",
+      "readyDescription": "Verifikasi email universitas kamu untuk bergabung. Alamat ini jadi alamat Interac e-Transfer awalmu, dan bisa kamu ubah nanti.",
+      "schoolRequiredTitle": "Tambahkan universitasmu dulu",
+      "schoolRequiredDescription": "Profilmu harus mencantumkan universitas supaya postermu mengarah ke daftar acara kampus yang tepat.",
+      "completeProfile": "Lengkapi profilku",
+      "enrolledTitle": "Kamu sudah ikut program ini",
+      "enrolled": "Sudah bergabung",
+      "enrolledDescription": "Dasbor promotermu sudah siap.",
+      "settingsTitle": "Program promoter",
+      "settingsDescription": "Cek statusmu dan pastikan email Interac e-Transfer kamu selalu yang terbaru.",
+      "joinTitle": "Gabung ke program promoter",
+      "joinDescription": "Kamu langsung bergabung. Cukup isi email pencairan dana dan setujui ketentuan promoter.",
+      "payoutEmail": "Email pencairan dana",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "Interac e-Transfer bulanan akan dikirim ke alamat ini.",
+      "acceptTermsPrefix": "Baca ketentuan lengkapnya sebelum menyetujui.",
+      "termsAccepted": "Kamu sudah menyetujui ketentuan promoter.",
+      "termsLink": "Ketentuan Layanan Promoter",
+      "error": "Kami gagal memperbarui keikutsertaanmu di program promoter.",
+      "trustMonthly": "Pembayaran dikirim setiap tanggal 1 lewat Interac e-Transfer.",
+      "trustActivation": "Scan aktivasi mencatat lokasi poster dan menghasilkan $0.",
+      "trustTraffic": "Kunjungan ganda, tidak terkonfirmasi, otomatis, dan curang tidak dihitung.",
+      "trustPrivacy": "Wat2Do tidak menyimpan alamat IP mentah.",
+      "join": "Gabung ke program",
+      "save": "Simpan pengaturan pencairan dana",
+      "discord": "Minta bantuan di Discord"
+    },
+    "dashboard": {
+      "title": "Posterku",
+      "description": "Buat, tempel, dan pantau poster resmi Wat2Do milikmu.",
+      "discordHelp": "Butuh bantuan? Gabung ke Discord.",
+      "enrollmentRequired": "Gabung ke program promoter untuk membuat dan mengelola poster resmi.",
+      "loadErrorTitle": "Dasbormu gagal dimuat",
+      "loadErrorDescription": "Tunggu sebentar, lalu coba lagi. Poster dan penghasilanmu tidak berubah.",
+      "pendingEarnings": "Belum cair bulan ini",
+      "creditableVisitors": "Pengunjung yang memenuhi syarat bulan ini",
+      "unqualifiedScans": "Scan tidak memenuhi syarat bulan ini",
+      "lifetimePaid": "Total sudah dicairkan",
+      "activeSlots": "Slot poster aktif",
+      "slotValue": "{{used}} dari {{limit}}",
+      "updatedDaily": "Diperbarui setiap hari",
+      "mapTitle": "Peta poster kampus",
+      "mapDescription": "Poster yang kamu tempel tampil di lokasi persisnya dan bisa dipilih. Cakupan lain di kampus hanya perkiraan dan bersifat privat.",
+      "pausedTitle": "Pembuatan poster sedang dijeda",
+      "pausedDescription": "Dasbor, unduhan, penghasilan, dan pencairan danamu tetap bisa diakses."
+    },
+    "create": {
+      "open": "Buat poster",
+      "title": "Buat poster resmi",
+      "description": "Pilih satu desain yang sudah disetujui, lalu buat kode QR tersendiri untuk setiap lembar cetak supaya masing-masing bisa dipantau.",
+      "chooseTemplate": "Pilih desain poster",
+      "chooseTemplateDescription": "Letak kode QR dan format cetak mengikuti desain yang dipilih.",
+      "selectTemplate": "Pilih desain",
+      "customTitle": "Punya desain poster sendiri?",
+      "customDescription": "Gabung ke Discord kami dan bagikan desainmu. Kami meninjau setiap kiriman dan menambahkan desain yang disetujui ke koleksi resmi.",
+      "discord": "Bagikan di Discord",
+      "copies": "Jumlah",
+      "slotsRemaining": "Sisa {{count}} slot aktif",
+      "submit": "Buat poster",
+      "error": "Poster gagal dibuat.",
+      "createdTitle": "Postermu dengan kode unik sudah siap",
+      "createdDescription": "{{count}} lembar poster sudah dibuat dan masing-masing dipantau terpisah. Unduh dulu sebelum menempelnya.",
+      "downloadError": "File poster gagal dibuat. Coba lagi."
+    },
+    "inventory": {
+      "title": "Daftar poster",
+      "description": "Poster yang sudah ditempel berstatus sepi setelah {{days}} hari tanpa scan yang diterima.",
+      "emptyTitle": "Buat poster resmi Wat2Do pertamamu",
+      "emptyDescription": "Unduh, tempel di kampus, lalu scan sendiri untuk mengaktifkan lokasinya. Scan aktivasi menghasilkan $0.",
+      "lastScanned": "Terakhir di-scan {{time}}",
+      "totalVisitors": "Total pengunjung terkonfirmasi",
+      "periodVisitors": "Memenuhi syarat bulan ini",
+      "periodEarnings": "Belum cair bulan ini",
+      "activationInstruction": "Tempel lembar ini, scan kode QR-nya, dan izinkan akses lokasi untuk mencatat tempatnya.",
+      "downloadError": "Poster ini gagal disiapkan untuk diunduh.",
+      "templateUnavailable": "Poster lama ini tidak punya template untuk dibuat ulang."
+    },
+    "lifecycle": {
+      "not-placed": "Belum ditempel",
+      "quiet": "Sepi"
+    },
+    "map": {
+      "loading": "Memuat cakupan kampus...",
+      "loadErrorTitle": "Cakupan tidak tersedia",
+      "loadErrorDescription": "Kamu tetap bisa ikut programnya. Coba buka petanya lagi nanti.",
+      "coverageMarker": "Area perkiraan di kampus dengan {{count}} poster",
+      "campusCoverage": "Perkiraan cakupan kampus",
+      "coverageSummary": "{{count}} poster, {{recent}} baru-baru ini di-scan",
+      "ownedMarker": "Postermu: {{name}}",
+      "managedMarker": "Poster yang dikelola: {{name}}",
+      "visitorCount": "{{count}} pengunjung terkonfirmasi",
+      "yourPosters": "Postermu",
+      "managedPosters": "Poster yang dikelola",
+      "otherCoverage": "Cakupan lain di kampus",
+      "noCoverageTitle": "Belum ada poster ditempel di sini",
+      "noCoverageDescription": "Yuk, jadi salah satu promoter pertama yang menambah cakupan di kampus ini."
+    },
+    "payouts": {
+      "title": "Riwayat pencairan dana",
+      "description": "Catatan Interac e-Transfer bulanan. Pencairan dana yang ditahan akan ditinjau, bukan dihapus.",
+      "loading": "Memuat riwayat pencairan dana...",
+      "loadErrorTitle": "Riwayat pencairan dana tidak tersedia",
+      "loadErrorDescription": "Coba lagi nanti. Catatan pencairan danamu tidak berubah.",
+      "empty": "Belum ada periode pencairan dana yang selesai.",
+      "period": "Periode",
+      "visitors": "Pengunjung memenuhi syarat",
+      "rate": "Tarif",
+      "amount": "Jumlah",
+      "status": "Status",
+      "paidDate": "Tanggal pencairan",
+      "statuses": {
+        "pending": "Belum cair",
+        "held": "Ditahan untuk ditinjau",
+        "paid": "Sudah dicairkan",
+        "voided": "Dibatalkan"
+      }
+    },
+    "terms": {
+      "title": "Ketentuan Layanan Promoter",
+      "description": "Baca dulu ketentuan program promoter.",
+      "scrollToAccept": "Gulir semua ketentuan sampai akhir untuk bisa menyetujuinya.",
+      "accept": "Setujui ketentuan",
+      "eligibility": {
+        "title": "Kelayakan dan keikutsertaan",
+        "body": "Kamu wajib menggunakan akun Wat2Do milikmu sendiri, tetap mencantumkan universitas di profilmu, memberikan email yang dapat menerima Interac e-Transfer, dan menyetujui ketentuan promoter saat bergabung. Keikutsertaan tidak menjamin poster akan tersedia di masa mendatang."
+      },
+      "posters": {
+        "title": "Poster resmi dan penempatannya",
+        "body": "Gunakan hanya file yang disetujui dan dibuat oleh Wat2Do. Setiap kode QR unik berlaku untuk satu lokasi fisik. Jangan menggandakan kode QR di beberapa lokasi, memindahkannya ke lokasi lain, atau menggunakannya lagi untuk poster lain."
+      },
+      "scans": {
+        "title": "Aktivasi dan scan yang memenuhi syarat",
+        "body": "Scan pertama mencatat lokasi poster sebagai scan aktivasi dan tidak dibayar. Pengunjung harus tetap berada di Wat2Do selama minimal {{seconds}} detik sebelum sebuah scan dapat memenuhi syarat. Scan yang ganda, tidak terkonfirmasi, otomatis, dimanipulasi, atau curang tidak memenuhi syarat. Wat2Do dapat meninjau lalu lintas kunjungan yang tidak wajar sebelum mencairkan dana."
+      },
+      "payments": {
+        "title": "Pembayaran",
+        "body": "Setiap scan yang memenuhi syarat menghasilkan {{rate}}. Saldo yang memenuhi syarat untuk bulan kalender sebelumnya (waktu UTC) dibayarkan lewat Interac e-Transfer pada tanggal {{payoutDay}} bulan berikutnya. Jumlah yang ditahan masih dalam peninjauan. Pajak dan kebenaran data pencairan dana tetap menjadi tanggung jawabmu."
+      },
+      "disputes": {
+        "title": "Keberatan soal pencairan dana dan scan",
+        "body": "Kalau menurutmu ada scan atau pencairan dana yang salah dihitung, hubungi Wat2Do lewat Discord promoter dan sertakan poster, periode pencairan dana, dan detail yang relevan. Wat2Do akan meninjau catatan program dan menjelaskan hasilnya.",
+        "contact": "Hubungi dukungan promoter"
+      },
+      "conduct": {
+        "title": "Menempel poster dengan aman dan sopan",
+        "body": "Tempel poster hanya di tempat yang sudah memberimu izin. Jangan menutupi pengumuman wajib, merusak properti, memberi gambaran yang salah tentang Wat2Do, atau menempel materi di tempat yang dilarang oleh aturan kampus atau aturan setempat."
+      },
+      "privacy": {
+        "title": "Privasi dan pengukuran",
+        "body": "Di peta publik, area poster hanya tampil sebagai kotak lokasi perkiraan. Wat2Do memakai pengenal pengunjung yang sudah di-hash, tidak menyimpan alamat IP mentah, dan merahasiakan identitas promoter, detail pencairan dana, serta lokasi poster yang tepat. Pengukuran hanya dilakukan untuk memastikan bahwa kunjungan unik dan valid, serta untuk melindungi program dari penyalahgunaan."
+      },
+      "changes": {
+        "title": "Perubahan program dan penangguhan",
+        "body": "Wat2Do dapat menghentikan sementara pendaftaran baru atau pembuatan poster, menarik desain, memperbarui ketentuan ini, atau menangguhkan keikutsertaan karena penyalahgunaan. Pengalihan kode QR yang sudah ada dan catatan pencairan dana yang sudah diperoleh tetap tersedia sesuai aturan program."
+      }
+    }
+  }
+}

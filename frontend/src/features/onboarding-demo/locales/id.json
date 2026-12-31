@@ -1,0 +1,163 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Progres pengenalan",
+      "start": "Mulai",
+      "personalize": "Sesuaikan",
+      "discover": "Jelajahi",
+      "unlock": "Buka akses"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Lanjut",
+      "back": "Kembali",
+      "showMyWeek": "Lihat mingguku",
+      "great": "Sip",
+      "finish": "Selesaikan",
+      "done": "Selesai",
+      "continueWithoutPicks": "Lanjut tanpa memilih",
+      "editPicks": "Ubah pilihan",
+      "restartDemo": "Ulangi demo"
+    },
+    "source": {
+      "eyebrow": "Pratinjau demo",
+      "title": "Selamat datang di Wat2Do",
+      "question": "Kamu tahu Wat2Do dari mana?",
+      "groupLabel": "Dari mana kamu tahu Wat2Do",
+      "previewLabel": "Pratinjau: contoh acara kampus"
+    },
+    "intent": {
+      "title": "Biasanya kamu cari apa?",
+      "description": "Pilih beberapa. Kami pakai ini untuk menyusun feed pertamamu.",
+      "groupLabel": "Minat di kampus",
+      "previewReady": "Feed kamu mulai terbentuk",
+      "previewEmpty": "Kami tetap akan mencarikan acara mendatang di seluruh kampus."
+    },
+    "availability": {
+      "title": "Biasanya kamu luang kapan?",
+      "description": "Biar kami bisa mencarikan acara yang memang bisa kamu datangi.",
+      "groupLabel": "Waktu luang",
+      "socialTitle": "Biasanya kamu datang sama siapa?",
+      "socialGroupLabel": "Datang dengan siapa",
+      "weekPreviewTitle": "Sekilas minggumu",
+      "emptyWeek": "Pilih waktu luangmu untuk melihat gambaran minggumu"
+    },
+    "eventMatch": {
+      "eyebrow": "Pratinjau demo: contoh acara",
+      "title": "Kami menemukan acara yang sepertinya bakal kamu datangi",
+      "description": "Pilih beberapa yang menarik buatmu.",
+      "pickedStatus": "{{count}}/3 dipilih, minimal 2 untuk lanjut",
+      "reactionGroup": "Reaksi untuk “{{title}}”",
+      "reactions": {
+        "interested": "Hadir",
+        "maybe": "Mungkin",
+        "notForMe": "Bukan buatku"
+      }
+    },
+    "payoff": {
+      "title": "Sip. Radar kampusmu sudah siap.",
+      "matched": "Ada {{count}} acara yang cocok buatmu minggu ini.",
+      "strongestVibe": "Vibe kamu yang paling kuat: {{vibe}}.",
+      "bestNight": "Kamis malam sepertinya waktu terbaikmu untuk keluar.",
+      "fallback": "Feed kampus pertamamu sudah siap.",
+      "vibeAndMore": "{{vibes}} + lainnya"
+    },
+    "buildWeek": {
+      "title": "Minggu pertamamu di Wat2Do sudah kami susun",
+      "descriptionWithPicks": "Acara yang akan kamu hadiri, klub yang cocok, dan malam terbaik untuk keluar sudah siap.",
+      "descriptionWithoutPicks": "Sebagai gantinya, kami buatkan feed awal. Kamu bisa menyesuaikannya sambil melihat-lihat.",
+      "tonight": "Malam ini",
+      "tonightWithPick": "1 acara yang layak dilirik",
+      "tonightWithoutPick": "Cek lagi nanti, ya",
+      "thisWeek": "Minggu ini",
+      "weekMatches": "{{count}} acara yang cocok dari klub di sekitar Waterloo",
+      "clubsToFollow": "Klub untuk diikuti",
+      "clubSuggestions": "3 saran",
+      "freeFoodAlerts": "Notifikasi makanan gratis",
+      "on": "Aktif",
+      "off": "Nonaktif"
+    },
+    "proUnlock": {
+      "badge": "Uji coba Pro 2 minggu",
+      "title": "Kamu sekarang pakai Wat2Do Pro",
+      "description": "Nikmati rekomendasi acara dan klub kampus yang pas buatmu selama 14 hari. Tidak perlu bayar.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Radar kampus sudah terbuka",
+      "visualDescription": "Notifikasi yang pas buatmu, acara yang akan kamu hadiri, dan rencana mingguanmu, semua di satu tempat.",
+      "benefits": {
+        "save": "Ketuk “Hadir” di acara",
+        "follow": "Ikuti klub",
+        "alerts": "Langsung dapat notifikasi acara yang cocok",
+        "calendar": "Sinkronkan acara ke kalendermu",
+        "food": "Dapatkan pengingat makanan gratis dan RSVP",
+        "profile": "Buka profil seleramu di kampus"
+      }
+    },
+    "challenge": {
+      "title": "Pakai Wat2Do minggu ini biar Pro kamu lanjut terus",
+      "description": "Ketuk “Hadir” di 3 acara minggu ini untuk memperpanjang Pro 7 hari.",
+      "label": "Tantangan Penjelajah Kampus",
+      "progress": "{{count}} / {{total}} acara",
+      "reward": "Hadiah: +7 hari Pro",
+      "progressAria": "Progres tantangan",
+      "markedInterested": "{{count}} acara ditandai “Hadir” selama pengenalan",
+      "markedInterested_other": "{{count}} acara ditandai “Hadir” selama pengenalan"
+    },
+    "home": {
+      "badge": "Demo selesai",
+      "title": "Hai, ini yang layak dilirik minggu ini.",
+      "description": "Ini pratinjau beranda yang disesuaikan untukmu. Tidak ada data yang disimpan.",
+      "recommended": "Rekomendasi untukmu",
+      "proTrialBadge": "Uji coba Pro: 14 hari",
+      "saved": "Hadir minggu ini",
+      "freeFood": "Makanan gratis di dekatmu",
+      "freeFoodPreview": "Malam pizza di SLC Great Hall, Kam 18.00",
+      "trialEnds": "Uji coba berakhir dalam 14 hari",
+      "clubs": "Klub yang mungkin kamu suka",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "Sisa 14 hari"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Teman",
+        "clubExec": "Pengurus klub",
+        "orientation": "Orientasi",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Pencarian",
+        "poster": "Poster",
+        "other": "Lainnya"
+      },
+      "interests": {
+        "freeFood": "Makanan gratis",
+        "meetPeople": "Cari kenalan baru",
+        "careerEvents": "Acara karier",
+        "tech": "Teknologi",
+        "arts": "Seni",
+        "culture": "Budaya",
+        "sports": "Olahraga",
+        "studySessions": "Belajar bareng",
+        "volunteering": "Jadi relawan",
+        "parties": "Pesta",
+        "chillSocials": "Kumpul santai",
+        "somethingRandom": "Apa saja yang unik"
+      },
+      "availability": {
+        "tonight": "Malam ini",
+        "weekdaysAfterClass": "Hari kerja setelah kuliah",
+        "weekends": "Akhir pekan",
+        "lunchBreaks": "Jam makan siang",
+        "evenings": "Malam hari",
+        "flexible": "Aku fleksibel"
+      },
+      "social": {
+        "solo": "Sendiri",
+        "friends": "Bareng teman",
+        "meet_people": "Mau cari kenalan baru"
+      }
+    }
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Tarehe ya kuanza: {{date}}",
+      "summary": "Kwa ufupi",
+      "contents": "Yaliyomo",
+      "translationNotice": "Tunatoa tafsiri hii ili kukurahisishia. Ikitofautiana na toleo la Kiingereza, toleo la Kiingereza ndilo linalotumika."
+    },
+    "clubPayoutTerms": {
+      "title": "Masharti ya Malipo kwa Klabu",
+      "intro": "Masharti haya yanaeleza jinsi Wat2Do inavyolipa klabu za wanafunzi kwa watu ambao klabu hizo zinawaruhusu kuingia kwenye matukio yao kwa tiketi za QR za bure za Wat2Do. Ni makubaliano kati ya klabu yako na Wat2Do, kwa hiyo yasome yote kabla klabu yako haijayategemea. Kama kuna jambo lisiloeleweka, tuandikie kwa <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do inailipa klabu yako {{rate}} kwa kila mhudhuriaji anayestahili unayemruhusu kuingia mlangoni kwa tiketi za QR za Wat2Do.",
+        "who": "Klabu yako lazima iwe imedai umiliki wa ukurasa wake wa Wat2Do, na iwe kwenye mojawapo ya vyuo hivi: {{schools}}. Tukio lazima liwe limewekwa kwenye Wat2Do na tiketi za Wat2Do ziwe zimewashwa.",
+        "attendees": "Kila mhudhuriaji anahesabiwa mara moja kwa kila tarehe ya tukio, kwa akaunti yake mwenyewe ya Wat2Do, akiwa amefika kwenye tukio yeye mwenyewe.",
+        "limits": "Tunalipa hadi {{maxPerEventDate}} kwa tarehe moja ya tukio, na hadi {{monthlyCap}} kwa klabu moja kwa mwezi mmoja wa kalenda.",
+        "payment": "Tunatuma malipo kwa klabu ya kila mwezi kwa Interac e-Transfer kufikia tarehe {{payoutDay}} ya mwezi unaofuata.",
+        "fraud": "Hatulipi kwa rekodi za kuingia ambazo si za wahudhuriaji halisi. Tunaweza kuzuia malipo kwa klabu wakati tunakagua, na kuchukua tena malipo ya rekodi za kuingia ambazo baadaye zinaonekana hazistahili kuhesabiwa.",
+        "leave": "Klabu yako inaweza kujitoa wakati wowote, na bado italipwa kwa rekodi za kuingia zinazostahili zilizofanywa kabla haijajitoa.",
+        "full": "Muhtasari huu unaacha baadhi ya maelezo. Masharti kamili yaliyo hapa chini ndiyo yanayotumika."
+      },
+      "sections": {
+        "about": {
+          "title": "Masharti haya yanamhusu nani",
+          "p1": "Wat2Do (“sisi”) inaendesha wat2do.io, ambapo wanafunzi wanapata kujua kinachoendelea chuoni kwao. Katika masharti haya, “klabu yako” (au “wewe”) ni klabu, jumuiya, timu au kikundi cha wanafunzi ambacho umiliki wa ukurasa wake wa Wat2Do umedaiwa, kikitenda kupitia watu wanaosimamia ukurasa huo kwenye Wat2Do (“wasimamizi wa klabu”).",
+          "p2": "Msimamizi wa klabu anayewasha tiketi za Wat2Do kwa tukio, au anayetutumia maelezo ya kupokea malipo kwa klabu, anakubali masharti haya kwa niaba ya klabu, na anathibitisha kwamba ana umri wa angalau miaka 18 na anaruhusiwa kuifanyia klabu uamuzi huo. Kama huyo si wewe, usishiriki hadi mtu anayeruhusiwa akubali.",
+          "p3": "Masharti haya yanahusu malipo kwa klabu tu. <dataPolicy>Sera ya Data</dataPolicy> yetu inaeleza jinsi tunavyoshughulikia taarifa binafsi."
+        },
+        "eligibility": {
+          "title": "Klabu zinazoweza kushiriki",
+          "p1": "Klabu yako inaweza kushiriki wakati wote ambapo mambo haya yote ni kweli:",
+          "conditions": {
+            "school": "Ni klabu, jumuiya, timu au kikundi kinachoongozwa na wanafunzi kwenye mojawapo ya vyuo hivi: {{schools}}.",
+            "claimed": "Msimamizi wa klabu amedai umiliki wa ukurasa wake kwenye Wat2Do.",
+            "rules": "Inaandaa matukio yake yenyewe na inafuata sheria za chuo chake na za chama chake cha wanafunzi kuhusu klabu, pamoja na sheria zao kuhusu pesa za klabu.",
+            "transfer": "Inaweza kupokea Interac e-Transfer kwa dola za Kanada."
+          },
+          "p2": "Idara, ofisi na huduma za chuo kikuu, biashara, na watu au kampuni zinazoandaa matukio ili kupata faida haziwezi kushiriki. Tunaweza kuongeza vyuo baadaye kwa kusasisha masharti haya."
+        },
+        "events": {
+          "title": "Matukio yanayohesabiwa",
+          "p1": "Tukio linaipatia klabu malipo wakati mambo haya yote ni kweli:",
+          "conditions": {
+            "listed": "Linaandaliwa na klabu yako, na limewekwa kwenye ukurasa wa Wat2Do wa klabu yako likiwa na jina, tarehe, saa na mahali pake halisi.",
+            "tickets": "Tiketi zake za Wat2Do zimewashwa kabla halijaanza, na unaruhusu watu kuingia kwa skana ya Wat2Do ya kuingia mlangoni.",
+            "inPerson": "Linafanyika ana kwa ana, mahali na wakati uliotangazwa, na wanafunzi wa chuo chako wanaweza kuja.",
+            "rules": "Ni halali kisheria na linafuata sheria za chuo chako na za chama chako cha wanafunzi."
+          },
+          "p2": "Matukio haya hayaipatii klabu malipo, hata ukiskani tiketi hapo:",
+          "excluded": {
+            "meetings": "Mikutano ya aina yoyote, ikiwemo mikutano mikuu, ya viongozi na ya mwaka, uchaguzi na vikao vya maelezo.",
+            "practices": "Mazoezi, mafunzo, masomo, madarasa, masomo ya ziada, vipindi vya kujisomea na saa za kuonana ofisini.",
+            "recruiting": "Matukio ya kutafuta watu wapya, mahojiano na majaribio ya kuchagua washiriki.",
+            "sales": "Meza za mauzo na za kuchangisha pesa.",
+            "religious": "Ibada za kidini.",
+            "private": "Matukio ya viongozi wa klabu yako tu au ya watu walio kwenye orodha ya walioalikwa tu.",
+            "notHeld": "Matukio ambayo hayakufanyika kama yalivyotangazwa kwenye Wat2Do."
+          }
+        },
+        "scans": {
+          "title": "Rekodi za kuingia zinazohesabiwa",
+          "p1": "Rekodi ya kuingia ni skani inayostahili, na inaipatia klabu malipo, pale tu mambo haya yote ni kweli:",
+          "conditions": {
+            "ticket": "Tiketi ni tiketi halali ya Wat2Do ya tarehe hiyo ya tukio, na iko kwenye akaunti ya Wat2Do ya mhudhuriaji mwenyewe.",
+            "present": "Mhudhuriaji yuko kwenye tukio yeye mwenyewe wakati unaskani tiketi yake.",
+            "scanner": "Msimamizi wa klabu anairekodi tiketi kwa zana ya Wat2Do ya kuingia mlangoni, kwa kuiskani au kuandika msimbo wake, wakati kuingia kumefunguliwa kwa tarehe hiyo: kuanzia muda wa {{opensHours}} kabla ya tukio kuanza hadi muda wa {{closesHours}} baada ya kuisha.",
+            "first": "Ni mara ya kwanza akaunti hiyo kurekodiwa kuingia kwa tarehe hiyo ya tukio. Ukimskani mtu yuleyule tena, anahesabiwa mara moja tu.",
+            "notManager": "Mhudhuriaji si msimamizi wa klabu yako kwenye Wat2Do."
+          },
+          "p2": "Hizi hazihesabiwi kamwe:",
+          "excluded": {
+            "absent": "Tiketi zilizoskaniwa bila mhudhuriaji kuwepo, kama vile picha za skrini au misimbo iliyotumwa mapema.",
+            "fakeAccounts": "Akaunti zilizotengenezwa, kununuliwa au kudhibitiwa na klabu yako au wanachama wake ili kuongeza rekodi za kuingia, na akaunti ambazo si za mtu halisi.",
+            "paid": "Rekodi za kuingia za watu waliolipwa au kupewa zawadi ili warekodiwe, badala ya kuja kwa sababu ya tukio.",
+            "undone": "Rekodi za kuingia zilizotenguliwa, na tiketi ambazo pesa zake zimerejeshwa au zilizoghairiwa.",
+            "tests": "Rekodi za kuingia zilizofanywa ili kujaribu skana.",
+            "otherTools": "Rekodi za kuingia zilizofanywa nje ya skana ya Wat2Do yenyewe, au kwa njia yoyote ya kiotomatiki."
+          },
+          "p3": "Paneli ya klabu yako inaonyesha rekodi za kuingia za kila tarehe ya tukio. Tunalipa kwa skani zinazostahili zilizo kwenye kumbukumbu zetu baada ya ukaguzi ulioelezwa kwenye sehemu ya “Ukaguzi na udanganyifu” kukamilika."
+        },
+        "amount": {
+          "title": "Kiasi tunacholipa",
+          "p1": "Tunalipa {{rate}} kwa kila skani inayostahili.",
+          "p2": "Tunalipa si zaidi ya {{maxPerEventDate}} kwa tarehe yoyote moja ya tukio, na si zaidi ya {{monthlyCap}} kwa klabu yako kwa tarehe zake zote za matukio katika mwezi mmoja wa kalenda. Skani zinazostahili zinazozidi kikomo chochote kati ya hivi viwili haziipatii klabu malipo.",
+          "p3": "Kiwango na vikomo vinavyotumika kwa tarehe ya tukio ni vile vilivyo kwenye masharti haya siku hiyo.",
+          "p4": "Malipo kwa klabu ni malipo ya promosheni kutoka Wat2Do kwenda kwa klabu yako. Si mshahara wala ada ya huduma, na hayaifanyi Wat2Do kuwa mwandaaji, mwenyeji au mdhamini wa tukio lako. Ni tofauti na pesa za tiketi za kulipia, ambazo zinaenda moja kwa moja kwenye akaunti ya Stripe ya klabu yako yenyewe."
+        },
+        "payment": {
+          "title": "Tunalipa vipi na lini",
+          "p1": "Baada ya kila mwezi wa kalenda kuisha, tunahesabu skani zinazostahili za klabu yako kwa tarehe za matukio za mwezi huo, na kuwatumia wasimamizi wa klabu yako muhtasari kwa barua pepe.",
+          "p2": "Kufikia tarehe {{payoutDay}} ya mwezi unaofuata, tunatuma malipo kwa klabu kwa Interac e-Transfer, kwa dola za Kanada, kwenye barua pepe ya klabu yako ya kupokea malipo, na tunalipa ada yoyote ambayo benki yetu inatoza kuyatuma. Kama siku hiyo si siku ya kazi Ontario, tunayatuma kufikia siku ya kazi inayofuata.",
+          "p3": "Klabu yako inatupa barua pepe moja ya kupokea malipo. Lazima iweze kupokea Interac e-Transfer na iwe ya klabu yako, au ya yeyote anayetunza pesa za klabu yako kwa mujibu wa sheria za chama chako cha wanafunzi, kama vile ofisi ya klabu ya chama hicho au mweka hazina wa klabu yako. Kama hatuna barua pepe hiyo, tutawaomba wasimamizi wa klabu yako. Malipo kwa klabu yakishawekwa kwenye akaunti hayawezi kurudishwa, kwa hiyo tuambie mara tu barua pepe ya kupokea malipo inapobadilika.",
+          "expired": "Muda wa e-Transfer ukiisha kabla mtu yeyote hajaiweka kwenye akaunti, tunaituma tena klabu yako ikishathibitisha barua pepe yake ya kupokea malipo.",
+          "p4": "Kama klabu yako haijatupa njia ya kuilipa ndani ya {{deadlineDays}} baada ya tarehe ya tukio, haki ya malipo kwa klabu ya tarehe hiyo inaisha na hatudaiwi tena malipo hayo.",
+          "p5": "Klabu yako lazima ishughulikie malipo inayopokea kwa kufuata sheria za chuo chake na za chama chake cha wanafunzi, kwa mfano kwa kuyaweka kwenye akaunti ya klabu yenyewe. Kama ni lazima chama chako kikubali pesa kutoka nje au udhamini, pata kibali hicho kabla klabu yako haijapokea malipo."
+        },
+        "taxes": {
+          "title": "Kodi",
+          "p1": "Klabu yako inawajibika kwa kodi zozote za malipo inayopokea, na kila malipo kwa klabu yanajumuisha GST au HST yoyote inayohusika. Hatukati kodi isipokuwa sheria ikitutaka tufanye hivyo.",
+          "p2": "Kama sheria inatutaka turipoti malipo kwa klabu kwa mamlaka ya kodi, kwa mfano kwenye fomu ya T4A, tunaweza kuiomba klabu yako taarifa tunazohitaji, ikiwemo Namba ya Bima ya Jamii (Social Insurance Number) pale tu sheria inapoitaka, na kuzuia malipo yake hadi tuzipate."
+        },
+        "reviews": {
+          "title": "Ukaguzi na udanganyifu",
+          "p1": "Tunakagua rekodi za kuingia kabla ya kulipa, na tunaweza kuzikagua tena baadaye.",
+          "p2": "Tunaweza kuiomba klabu yako ushahidi wa kuridhisha kwamba tukio lilifanyika kama lilivyotangazwa na kwamba rekodi zake za kuingia ni za kweli, kama vile picha, machapisho kuhusu tukio au idadi ya watu waliohudhuria. Kama klabu yako haitautuma ndani ya {{proofDays}} baada ya ombi letu, tunaweza kuzichukulia rekodi hizo kuwa hazistahili.",
+          "p3": "Tunaweza kuzuia malipo kwa klabu ya rekodi za kuingia tunazokagua kwa muda usiozidi {{holdDays}} baada ya tarehe yake ya kulipwa, kisha kulipa kwa zile tutakazoona zinastahili. Hatulipi kwa rekodi za kuingia ambazo tuna sababu za msingi za kuamini kwamba si skani zinazostahili.",
+          "clawback": "Ndani ya {{clawbackDays}} baada ya kulipa, tukigundua kwamba malipo kwa klabu yalijumuisha rekodi za kuingia ambazo hazikuwa skani zinazostahili, tutaidai klabu yako kiasi hicho. Kwanza tunakikata kwenye malipo yanayofuata ya klabu yako, kisha tunaiomba klabu yako ilipe kiasi chochote kilichobaki. Malipo ya rekodi zake nyingine za kuingia, zinazostahili, bado yanalipwa.",
+          "p4": "Klabu ikivunja masharti haya kwa makusudi au zaidi ya mara moja, kwa mfano kwa kuskani akaunti bandia au tiketi zisizo na mhudhuriaji, tunaweza kuiondoa kwenye programu hii, kughairi malipo ambayo bado inadai kwa matukio yanayohusika, na kuwekea mipaka matumizi yake ya Wat2Do.",
+          "p5": "Tunafanya maamuzi haya kwa busara na kwa nia njema, na tunaiambia klabu yako sababu."
+        },
+        "disputes": {
+          "title": "Maswali na migogoro",
+          "p1": "Ukiona malipo kwa klabu yako yana kosa, tuma barua pepe kwa <email>{{email}}</email> ndani ya {{disputeDays}} baada ya sisi kuyatuma, au baada ya tarehe yake ya malipo ikiwa hayakufika kabisa. Taja tukio na utuambie unachoona si sahihi.",
+          "p2": "Tunalichunguza suala hilo, inapowezekana pamoja na mtu ambaye hakufanya uamuzi wa kwanza, na tunakujibu na uamuzi wetu ndani ya {{replyDays}}. Ikiwa tunadaiwa zaidi na klabu yako, tunailipa pamoja na malipo yanayofuata kwa klabu au mapema zaidi.",
+          "talkFirst": "Kabla ya upande wowote kwenda mahakamani kuhusu masharti haya, pande zote mbili zitajaribu kwa nia njema kumaliza suala hilo kwa barua pepe kwa siku 30."
+        },
+        "responsibilities": {
+          "title": "Majukumu ya klabu yako",
+          "p1": "Klabu yako inawajibika kwa matukio yake, ikiwa ni pamoja na mipango, usalama, ufikivu kwa watu wenye ulemavu, chakula, pombe, idadi ya watu wanaoweza kuingia, bima na marejesho ya pesa, na pia kwa kufuata sheria na kanuni za chuo chako.",
+          "p2": "Hakikisha maelezo ya matukio yako ni sahihi, na uwaambie wanaohudhuria kwamba utaskani tiketi zao za Wat2Do mlangoni.",
+          "p3": "Tumia maelezo ya wanaohudhuria unayoyaona kwenye Wat2Do kuendesha tukio lako tu. Usiyanakili, usiyauze wala usiyasambaze.",
+          "p4": "Linda njia yako ya kuingia kwenye Wat2Do, na utuambie kupitia <email>{{email}}</email> ukidhani mtu ametumia vibaya ukurasa wa klabu yako.",
+          "describe": "Eleza malipo kwa klabu kwa usahihi: yanaenda kwa klabu yako, si kwa watu unaowaruhusu kuingia. Usidokeze kwamba chuo chako au chama cha wanafunzi kinaendesha au kinaunga mkono Wat2Do au malipo haya."
+        },
+        "names": {
+          "title": "Majina na nembo",
+          "p1": "Tunaweza kusema hadharani kwamba klabu yako inashiriki, tukitumia jina na nembo zilizo kwenye ukurasa wake wa Wat2Do. Unaruhusiwa kuwaambia watu kwamba tukio lako linatumia tiketi za Wat2Do, lakini usitumie jina au nembo ya Wat2Do kwa namna inayodokeza kwamba tunaendesha au tunadhamini tukio lako."
+        },
+        "privacy": {
+          "title": "Taarifa binafsi",
+          "p1": "Ili kuendesha malipo kwa klabu, tunatumia rekodi za klabu yako za kuingia mlangoni, akaunti zenye tiketi unazoskani, majina na anwani za barua pepe za wasimamizi wa klabu yako, na barua pepe ya klabu yako ya kupokea malipo. Tunazitumia kuhesabu na kukagua skani, kutuma malipo kwa klabu, kuzuia ulaghai na kutunza rekodi zinazotakiwa na sheria.",
+          "p2": "<dataPolicy>Sera yetu ya Data</dataPolicy> inaeleza jinsi tunavyoshughulikia taarifa binafsi, zikiwemo za wanaohudhuria, na chaguo ambazo watu wanazo kuhusu taarifa hizo."
+        },
+        "changes": {
+          "title": "Mabadiliko na kujitoa",
+          "p1": "Tunaweza kubadilisha masharti haya, ikiwa ni pamoja na kiwango cha malipo na vikomo, au kusitisha kabisa malipo kwa klabu. Tunaweka kila badiliko kwenye ukurasa huu pamoja na tarehe mpya ya kuanza kutumika.",
+          "p2": "Badiliko linalopunguza malipo kwa klabu, au kusitishwa kwa malipo hayo, linahusu tu tarehe za matukio zilizo angalau {{noticeDays}} baada ya sisi kuliweka hapa, na tunawatumia wasimamizi wa klabu barua pepe tunapoliweka. Mabadiliko mengine yanahusu tarehe za matukio zinazofuata baada ya sisi kuyaweka.",
+          "p3": "Hakuna badiliko linalopunguza malipo kwa klabu ya tarehe za matukio zilizo kabla ya badiliko hilo kuanza kutumika.",
+          "p4": "Klabu yako inaweza kujitoa wakati wowote kwa kutuma barua pepe kwa <email>{{email}}</email> au kwa kuzima tiketi za Wat2Do kwenye matukio yake. Bado tunalipia skani zinazostahili za kabla haijajitoa.",
+          "survival": "Klabu yako ikijitoa au malipo kwa klabu yakisitishwa, sehemu za masharti haya kuhusu malipo ambayo klabu tayari imeyapata, kodi, ukaguzi, kurudisha malipo kwetu na sehemu ya kisheria zinaendelea kutumika.",
+          "archive": "Tunatunza matoleo ya zamani ya masharti haya, na tutakutumia nakala ukituandikia barua pepe."
+        },
+        "legal": {
+          "title": "Sehemu ya kisheria",
+          "p1": "Klabu yako na Wat2Do zinajitegemea. Hakuna chochote katika masharti haya kinachofanya upande mmoja kuwa mbia, mwajiri, mfanyakazi au wakala wa upande mwingine.",
+          "p2": "Tunatoa skana ya Wat2Do ya kuingia mlangoni na sehemu nyingine za tovuti kama zilivyo. Tunajitahidi skana iendelee kufanya kazi, lakini hatuwezi kuahidi kwamba haitakwama kamwe. Ikikwama wakati wa tukio lako, tunaweza kuhesabu watu walioingia ambao klabu yako inaweza kutuonyesha kwa njia nyingine, ingawa hatulazimiki kufanya hivyo.",
+          "p3": "Kadiri sheria inavyoruhusu, jumla ya dhima (wajibu wa kisheria wa kulipa hasara) ya kila upande kwa mwingine chini ya masharti haya haizidi kiasi kilicho kikubwa zaidi kati ya {{liabilityFloor}} na malipo tuliyoilipa klabu yako au tuliyodaiwa nayo katika miezi 12 kabla ya dai, na hakuna upande wenye dhima kwa hasara zisizo za moja kwa moja, kama vile mapato yaliyopotea au gharama ya tukio. Vikomo hivi havihusu malipo kwa klabu tunayodaiwa, wala ulaghai au makosa ya makusudi.",
+          "p4": "Masharti haya yanaongozwa na sheria za Ontario na sheria za shirikisho za Kanada zinazotumika Ontario, na mahakama za Ontario ndizo zinazoamua mgogoro wowote kuyahusu.",
+          "delays": "Hakuna upande unaowajibika kwa ucheleweshaji unaosababishwa na mambo yaliyo nje ya uwezo wake wa kawaida, kama vile hitilafu kwa watoa huduma wetu au benki, lakini mambo hayo hayafuti malipo ambayo klabu tayari imeyapata.",
+          "p5": "Mahakama ikiamua kwamba sehemu ya masharti haya haiwezi kutekelezwa, sehemu nyingine bado zinatumika. Tusipotekeleza sharti fulani mara moja, bado tunaweza kulitekeleza baadaye. Klabu yako haiwezi kuhamishia mtu mwingine yeyote haki zake chini ya masharti haya.",
+          "notices": "Tunatuma ilani kuhusu masharti haya kwa anwani za barua pepe za Wat2Do za wasimamizi wa klabu yako, nawe unatuma zako kwa <email>{{email}}</email>.",
+          "p6": "Masharti haya ndiyo makubaliano yote kati ya klabu yako na Wat2Do kuhusu malipo kwa klabu. Tuliyaandika kwa Kiingereza; tafsiri ikitofautiana, toleo la Kiingereza ndilo linalotumika."
+        },
+        "contact": {
+          "title": "Mawasiliano",
+          "p1": "Tuma maswali kuhusu masharti haya au malipo kwa klabu kwa <email>{{email}}</email>, pamoja na jina la klabu yako.",
+          "formats": "Ukihitaji masharti haya katika muundo mwingine, kama vile maandishi makubwa, tuandikie barua pepe nasi tutakupatia."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Sera ya Data",
+      "intro": "Sera hii inaeleza taarifa binafsi ambazo Wat2Do inakusanya, kwa nini tunazikusanya, tunampa nani, tunazitunza kwa muda gani na chaguo ulizonazo. Inahusu wat2do.io na kila tovuti ya chuo iliyo ndani yake (kama uwaterloo.wat2do.io), barua pepe tunazotuma na akaunti za Instagram tunazoendesha kwa kila chuo. Ukiwa na swali, tuandikie kwa <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Tunakusanya unachotupa (barua pepe yako, chuo, kitivo na mambo unayopenda), unachofanya kwenye Wat2Do (matukio unayohifadhi au unayowekea “Nitaenda”, tiketi, klabu unazofuata) na baadhi ya maelezo ya kiufundi, kama vile anwani yako ya IP iliyobadilishwa ili isisomeke.",
+        "noSale": "Hatuuzi taarifa zako binafsi, na hatuonyeshi matangazo ya biashara.",
+        "share": "Ukiweka “Nitaenda” kwenye tukio, watu wanaolitazama wanaweza kuona picha yako ya profaili (ikiwa umeiweka) kati ya watu watakaoenda, lakini kamwe hawaoni jina lako. Klabu inaona jina lako na anwani yako ya barua pepe ukiwa na tiketi ya tukio lake. Kampuni kama Amazon Web Services, Cloudflare na Google zinatuendeshea sehemu za Wat2Do, baadhi zikiwa nje ya Kanada.",
+        "analytics": "Ukikubali vidakuzi (cookies) vya hiari, tunatumia Google Analytics kuhesabu matembeleo. Tunaondoa misimbo na anwani za barua pepe kwenye anwani za kurasa inazopokea.",
+        "public": "Pia tunatumia taarifa zilizo wazi kwa umma: matukio ya klabu kutoka kwenye machapisho ya Instagram yaliyo wazi kwa wote, na barua pepe za mawasiliano ambazo klabu zinaweka mtandaoni.",
+        "choices": "Unaweza kuzima barua pepe zetu wakati wowote, kubadilisha profaili yako kwenye Mipangilio, na kutuomba tukuonyeshe, turekebishe au tufute taarifa zako.",
+        "contact": "Tuma maswali na maombi kwa <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Sisi ni nani",
+          "p1": "Wat2Do ni tovuti inayowaonyesha wanafunzi kinachoendelea chuoni kwao. Ilianzishwa na wanafunzi wa University of Waterloo, na tunaiendesha kutoka Kanada. Katika sera hii, “Wat2Do” na “sisi” maana yake ni watu wanaoiendesha.",
+          "p2": "Mwanzilishi wetu ndiye mwenye jukumu la kulinda taarifa binafsi (afisa wetu wa faragha) na anawajibika kwa jinsi Wat2Do inavyozishughulikia. Unaweza kumpata kupitia <email>{{email}}</email>.",
+          "governance": "Afisa wetu wa faragha anakubali jinsi tunavyokusanya na kutumia taarifa binafsi, anajibu maombi na malalamiko, anatunza rejista ya matukio ya ukiukaji wa faragha na anapitia sera hii angalau mara moja kwa mwaka."
+        },
+        "collect": {
+          "title": "Tunachokusanya",
+          "p1": "Tunachokusanya kinategemea jinsi unavyotumia Wat2Do. Unaweza kuangalia matukio, klabu na nafasi bila akaunti, na akaunti inahitaji anwani yako ya barua pepe tu; mengine yote unayoongeza ni hiari yako. Tunakusanya taarifa hizi kutoka kwako:",
+          "fromYou": {
+            "account": {
+              "term": "Akaunti yako.",
+              "text": "Anwani yako ya barua pepe, unayotumia kuingia kwa msimbo au linki ya kutumika mara moja, au kupitia Google. Ukiingia kwa Google, tunahifadhi tu anwani yako ya barua pepe iliyothibitishwa, si jina lako wala picha yako ya Google. Hatuombi nenosiri kamwe."
+            },
+            "profile": {
+              "term": "Profaili yako.",
+              "text": "Chuo chako, tunachokijua kutokana na tovuti ya chuo unapofungulia akaunti, na chochote unachoongeza: picha, kitivo chako, mambo unayopenda, kama uko mwaka wa kwanza na lugha yako."
+            },
+            "activity": {
+              "term": "Unachofanya kwenye Wat2Do.",
+              "text": "Matukio unayohifadhi au unayowekea “Nitaenda”, nafasi unazohifadhi, vichujio vya matukio unavyohifadhi, klabu unazofuata, tiketi unazopata, wakati klabu inapokuruhusu kuingia mlangoni na maombi ya kurejeshewa pesa unayotuma."
+            },
+            "submissions": {
+              "term": "Unachotutumia.",
+              "text": "Matukio, nafasi na klabu unazotuma, pamoja na anwani yako ya barua pepe ili tukuambie uamuzi wetu, mabango unayotuomba tuyasome na matukio unayoripoti."
+            },
+            "clubs": {
+              "term": "Ikiwa unaendesha klabu.",
+              "text": "Klabu unayosimamia na jukumu lako ndani yake, anwani za barua pepe za watu unaowaalika, uthibitisho unaopakia unapodai umiliki wa ukurasa wa klabu, na barua pepe ya klabu yako ya kupokea malipo ikiwa inashiriki kwenye malipo kwa klabu."
+            },
+            "promoters": {
+              "term": "Ikiwa unaitangaza Wat2Do.",
+              "text": "Barua pepe yako ya kupokea malipo, mabango unayotengeneza na wakati ulipokubali masharti ya mapromota."
+            },
+            "messages": {
+              "term": "Ujumbe.",
+              "text": "Unachoandika kwenye fomu zetu za mawasiliano na za kupendekeza biashara, ambacho kinafika kwenye barua pepe zetu, na ujumbe unaotuma kwa akaunti zetu za Instagram. Ukituandikia kwa kitufe cha ujumbe kwenye kurasa zetu, tunahifadhi ujumbe wako, ukurasa uliokuwepo ulipoutuma, na akaunti yako au anwani ya barua pepe unayotupa."
+            }
+          },
+          "p2": "Baadhi ya taarifa tunazikusanya moja kwa moja unapotumia tovuti:",
+          "automatic": {
+            "usage": {
+              "term": "Jinsi unavyotumia tovuti.",
+              "text": "Mibofyo, matukio yanayotazamwa na yanayosambazwa. Ukiwa umeingia, taarifa hizi zinaunganishwa na akaunti yako. Usipoingia, zinaunganishwa na kitambulisho cha nasibu kinachodumu kwa kichupo kimoja cha kivinjari. Pia tunahifadhi maneno unayotafuta na vichujio unavyotumia, bila kuviunganisha na wewe. Kama hujakubali vidakuzi (cookies) vya hiari, kitambulisho hicho cha nasibu kinadumu tu hadi upakie ukurasa upya au uondoke."
+            },
+            "network": {
+              "term": "Kifaa na mtandao.",
+              "text": "Anwani yako ya IP ikiwa imefichwa kwa njia ya hashing, ambayo tunaitumia kupunguza matumizi mabaya na kugundua mibofyo na skani bandia za mabango. Hatuhifadhi anwani yako halisi ya IP kwenye hifadhidata yetu, lakini kampuni zinazofikisha tovuti kwako zinaiona, na kumbukumbu za seva yetu zinairekodi ombi linapozidi viwango vyetu vya idadi ya maombi. Kwa skani za mabango, tunahifadhi pia aina ya kivinjari na mfumo wako, kama vile Chrome kwenye iOS."
+            },
+            "location": {
+              "term": "Mahali ulipo, ukiruhusu tu.",
+              "text": "Unaposkani bango la Wat2Do ambalo bado halina mahali palipowekwa, kivinjari chako kinaweza kukuomba ruhusa ya kutuonyesha mahali ulipo. Ukiruhusu, tunapahifadhi kama mahali pa bango, si pamoja na skani yako wala akaunti yako."
+            }
+          },
+          "p3": "Pia tunakusanya taarifa kutoka vyanzo vya umma:",
+          "public": {
+            "posts": {
+              "term": "Machapisho ya klabu.",
+              "text": "Tunasoma machapisho ya umma ya klabu za wanafunzi kwenye Instagram ili kuorodhesha matukio na nafasi zao. Tunahifadhi maandishi, picha na video za kila chapisho, akaunti iliyolichapisha na majina ya akaunti yaliyotajwa (tag) ndani yake. Pia tunanakili picha za profaili za klabu ili kuzitumia kama nembo zao."
+            },
+            "contacts": {
+              "term": "Mawasiliano ya klabu.",
+              "text": "Tunakusanya anwani za barua pepe ambazo klabu zinachapisha kwenye kurasa zao na kwenye orodha za klabu za vyuo, ili tuweze kuzialika zidai umiliki wa kurasa zao za Wat2Do."
+            },
+            "instagram": {
+              "term": "Akaunti za Instagram.",
+              "text": "Akaunti zetu za vyuo zinapokea arifa na ujumbe, na tunasoma orodha za akaunti ambazo klabu zinafuata ili kupata klabu nyingine. Tunahifadhi majina ya akaunti na majina ya wenye akaunti za umma ambazo huenda tukazifuata."
+            },
+            "feedback": {
+              "term": "Machapisho ya umma kuhusu programu za wanafunzi.",
+              "text": "Tunasoma machapisho ya umma kwenye X na Reddit kuhusu programu kama yetu ili kujua wanafunzi wanataka nini, na tunahifadhi kila chapisho, jina la akaunti ya aliyeliandika na linki yake."
+            }
+          }
+        },
+        "use": {
+          "title": "Jinsi tunavyozitumia",
+          "p1": "Tunatumia taarifa binafsi kwa madhumuni haya tu:",
+          "purposes": {
+            "account": "Kuendesha akaunti yako, kukuwezesha kuingia na kukuacha ukiwa umeingia.",
+            "show": "Kukuonyesha kinachoendelea chuoni kwako, pamoja na matukio uliyohifadhi, uliyoweka “Nitaenda” au uliyo na tiketi zake.",
+            "emails": "Kutuma barua pepe unazodhibiti wewe: barua pepe ya asubuhi yenye matukio, vikumbusho kabla ya matukio uliyoweka “Nitaenda” na arifa mojawapo linapobadilika. Pia tunatuma barua pepe unazohitaji, kama vile misimbo ya kuingia, tiketi na maamuzi yetu kuhusu ulichotuma.",
+            "tickets": "Kutoa tiketi na kuwezesha klabu kukuruhusu kuingia mlangoni.",
+            "payouts": "Kulipa mapromota na klabu kupitia mipango yetu ya malipo kwa mapromota na klabu, na kutunza kumbukumbu zinazotakiwa na sheria.",
+            "safety": "Kuweka Wat2Do salama: kupunguza matumizi mabaya, kugundua akaunti, mibofyo na skani bandia, na kuchunguza matatizo.",
+            "improve": "Kuhesabu wanaotembelea tovuti na kuona kurasa na huduma ambazo watu wanatumia, kwa Google Analytics na kumbukumbu zetu za mibofyo, ili tuzirekebishe na kuziboresha.",
+            "clubs": "Kuorodhesha matukio ya klabu, kualika klabu zidai umiliki wa kurasa zao na kujibu ujumbe unaotumwa kwa akaunti zetu za Instagram.",
+            "law": "Kufuata sheria na kujibu maombi halali ya kisheria."
+          },
+          "p2": "Sehemu ya kazi hii inatumia AI. Claude, modeli iliyotengenezwa na Anthropic, inasoma machapisho ya umma ya klabu na ujumbe ambao akaunti zetu za Instagram zinapokea, ili kuorodhesha matukio na kusaidia kuamua jinsi ya kujibu. Modeli za OpenAI zinasoma mabango unayotuomba tuyasome. Hakuna chochote kati ya haya kinachofanya uamuzi kukuhusu wenye athari za kisheria au athari nyingine kubwa za aina hiyo.",
+          "messageButton": "Unapotuandikia kwa kitufe cha ujumbe kwenye kurasa zetu, AI ndiyo inayokujibu: Claude, iliyotengenezwa na Anthropic. Tunahifadhi ujumbe wako na jibu la AI, na mtu wa timu yetu anaweza kusoma vyote viwili. Usiweke taarifa za siri kwenye ujumbe huu.",
+          "training": "Hatutumii taarifa zako binafsi kufundisha modeli za AI.",
+          "p3": "Hatuuzi wala kukodisha taarifa binafsi, na hatuzitumii kwa matangazo ya biashara."
+        },
+        "emails": {
+          "title": "Barua pepe",
+          "p1": "Tunatuma aina mbili za barua pepe. Barua pepe unazohitaji, kama vile misimbo ya kuingia, tiketi, maamuzi kuhusu ulichotuma na majibu yetu kwako, zinakufikia kila wakati. Barua pepe za arifa kuhusu matukio (barua pepe ya asubuhi, vikumbusho na arifa za mabadiliko) zinakuwa zimewashwa unapofungua akaunti, na unaweza kuzima kila moja kwenye Mipangilio au kwa linki ya kujiondoa iliyo ndani yake. Tunaacha kuzituma ndani ya siku 10 za kazi, na kwa kawaida mara moja.",
+          "inbox": "Pia tunaweka nakala fupi ya barua pepe hizi, na za barua pepe kuhusu tiketi zako, ulichotuma na mialiko ya klabu, kwenye arifa zako za Wat2Do (kwenye alama ya kengele), na tunafuta kila nakala baada ya {{inboxDays}}.",
+          "p2": "Pia tunaziandikia klabu barua pepe kwa anwani ambazo klabu zenyewe zinachapisha, kuhusu kurasa zao za Wat2Do. Klabu inaweza kutuomba tuache wakati wowote."
+        },
+        "sharing": {
+          "title": "Nani anaziona, na tunampa nani",
+          "p1": "Baadhi ya mambo unayofanya kwenye Wat2Do yanaonekana kwa wengine:",
+          "visible": {
+            "going": "Unapoweka “Nitaenda” kwenye tukio, watu wanaolitazama wanaweza kuona picha yako ya profaili kati ya watu watakaoenda, isipokuwa kama una tiketi ya tukio hilo. Kama hujaweka picha, umbo la mtu lisilo na sura linaonekana badala yako. Hawaoni kamwe jina lako wala anwani yako ya barua pepe. Kila mtu anaweza kuona ni watu wangapi wataenda.",
+            "tickets": "Ukiwa na tiketi, klabu inayoandaa tukio inaona jina lako (au mwanzo wa anwani yako ya barua pepe), anwani yako ya barua pepe, msimbo wa tiketi yako, wakati uliporuhusiwa kuingia na ombi lolote la kurejeshewa pesa.",
+            "teams": "Watu wanaosimamia klabu moja wanaona majina, anwani za barua pepe na picha za wenzao.",
+            "submissions": "Matukio, nafasi na klabu tunazochapisha kutokana na ulichotuma zinaonekana kwa umma, lakini anwani yako ya barua pepe haionekani."
+          },
+          "p2": "Tunatoa taarifa binafsi kwa kampuni zinazotuendeshea sehemu za Wat2Do, na kila kampuni inapata zile tu inazohitaji kwa kazi hiyo:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "inahifadhi na kuendesha tovuti na kutuma barua pepe zetu, kutoka Kanada."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "inafikisha tovuti kwako na kuhifadhi picha na video, Amerika Kaskazini."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "kuingia kwa kutumia akaunti ya Google, Google Analytics na ramani kwenye kurasa za matukio."
+            },
+            "ai": {
+              "term": "Anthropic na OpenAI:",
+              "text": "zinasoma machapisho, mabango na ujumbe, kama ilivyoelezwa hapo juu."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "inapokea malipo klabu inapouza tiketi. Stripe inapokea anwani ya barua pepe na taarifa za kadi ya benki za mnunuzi, na pia inazitumia kwa kufuata sera yake ya faragha. Sisi hatuoni wala kuhifadhi namba za kadi kamwe."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "inachakata arifa ambazo akaunti zetu za vyuo za Instagram zinapokea."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "inaendesha Instagram, ambako tunachapisha kwenye akaunti zetu za vyuo."
+            },
+            "maps": {
+              "term": "Huduma za OpenStreetMap:",
+              "text": "zinatoa picha za ramani na kutafuta anwani za matukio kwenye ramani."
+            },
+            "bank": {
+              "term": "Benki yetu:",
+              "text": "inatuma malipo kwa klabu na mapromota kwa Interac e-Transfer."
+            }
+          },
+          "p3": "Tunaweza pia kutoa taarifa binafsi kwa wengine sheria inapotaka hivyo, au ili kulinda usalama, haki au mali ya mtu, au kama sehemu ya kuunganishwa au kuuzwa kwa Wat2Do. Katika hali hiyo ya mwisho, sera hii inaendelea kutumika kwa taarifa hizo."
+        },
+        "cookies": {
+          "title": "Vidakuzi na hifadhi ya kivinjari",
+          "p1": "Wat2Do haina matangazo ya biashara wala vidakuzi vya matangazo. Haya ndiyo tunayoweka kwenye kivinjari chako, na sababu zake:",
+          "essentialHeading": "Vya lazima",
+          "essential": {
+            "signIn": {
+              "term": "Vidakuzi vya kuingia:",
+              "text": "vinakuacha ukiwa umeingia kwa muda usiozidi {{sessionDays}} na kuzijulisha kurasa kwamba umeingia. Ukiingia kwa kutumia Google, kinaongezwa kimoja kinachodumu dakika 10."
+            },
+            "theme": {
+              "term": "Kidakuzi cha mandhari:",
+              "text": "kinakumbuka mandhari meupe au meusi kwa mwaka mmoja."
+            },
+            "choices": {
+              "term": "Vidakuzi vya chaguo lako:",
+              "text": "vinakumbuka jibu lako kuhusu vidakuzi, na kwamba ulifunga dirisha la kufungua akaunti, kwa mwaka mmoja."
+            },
+            "storage": {
+              "term": "Hifadhi ya kivinjari:",
+              "text": "inatunza lugha yako, vichujio vyako na nakala ya profaili yako, ili kurasa zifunguke jinsi ulivyoziacha."
+            },
+            "poster": {
+              "term": "Kidakuzi cha wanaoskani bango:",
+              "text": "kitambulisho cha nasibu, kinachotunzwa kwa miaka miwili na kuwekwa tu ukiskani mojawapo ya mabango yetu. Kinatuwezesha kuhesabu kila mtu mara moja na kumlipa mwanafunzi aliyebandika bango, bila kujua wewe ni nani."
+            }
+          },
+          "optionalHeading": "Vya hiari",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "inaweka vidakuzi vyake ili kupima ni watu wangapi wanatembelea tovuti na kurasa wanazotumia. Tunaondoa misimbo, linki na anwani za barua pepe kwenye anwani za kurasa kabla ya kuzituma kwa Google Analytics."
+            },
+            "clicks": {
+              "term": "Mibofyo ya matukio:",
+              "text": "kitambulisho cha nasibu kinachodumu hadi ufunge kichupo, ili tuhesabu matukio ambayo watu wanafungua."
+            }
+          },
+          "p2": "Unaweza kuzuia au kufuta vidakuzi kwenye mipangilio ya kivinjari chako, ila unahitaji vidakuzi vya kuingia ili uendelee kuwa umeingia. Ili kujiondoa kwenye Google Analytics kwenye tovuti zote, tumia programu-jalizi ya kivinjari ya Google ya kujiondoa au zuia vidakuzi vyake.",
+          "tracking": "Kurasa zetu zinapakia ramani kutoka Google na OpenFreeMap, na Google Analytics inapima idadi ya wanaotembelea tovuti ukikubali vidakuzi vya hiari. Kwa hiyo kampuni hizo zinapokea anwani yako ya IP na taarifa za kivinjari chako kwa kufuata sera zao za faragha. Hatutumii mitandao ya matangazo ya biashara, na Wat2Do haibadilishi inachokusanya kutokana na ishara za Do Not Track au Global Privacy Control.",
+          "choice": "Vidakuzi vya hiari vimezimwa hadi uvikubali. Wat2Do inafanya kazi vilevile ukikataa, na unaweza kubadilisha uamuzi wako wakati wowote."
+        },
+        "location": {
+          "title": "Mahali tunapozihifadhi",
+          "p1": "Hifadhidata yetu iko kwenye seva yetu wenyewe nchini Kanada. Tovuti yetu na huduma zetu za barua pepe zinaendeshwa kwenye Amazon Web Services nchini Kanada, na Cloudflare inahifadhi picha na video Amerika Kaskazini. Baadhi ya kampuni tunazofanya kazi nazo, kama vile Google, Anthropic, OpenAI, Stripe, GitHub na Meta, zinachakata taarifa nchini Marekani au kwingineko.",
+          "p2": "Taarifa zinazochakatwa nje ya Kanada ziko chini ya sheria za nchi husika, na mahakama, polisi na vyombo vya usalama vya nchi hiyo vinaweza kuzipata. Tunachagua watoa huduma wanaolinda taarifa binafsi, na tunamtumia kila mmoja zile tu anazohitaji.",
+          "quebec": "Kama uko Quebec, taarifa zako binafsi zinaweza kupelekwa nje ya Quebec, kama ilivyoelezwa hapo juu. Ukitaka kujua ni watoa huduma gani walio nje ya Kanada wanaoshughulikia taarifa zako na kwa nini, andika kwa <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Tunazihifadhi kwa muda gani",
+          "p1": "Tunahifadhi taarifa binafsi kwa muda tu tunaozihitaji kwa madhumuni yaliyotajwa hapo juu, au kwa muda ambao sheria inataka:",
+          "periods": {
+            "account": {
+              "term": "Akaunti na profaili yako:",
+              "text": "hadi utuombe tufute akaunti yako, na tunaifuta ndani ya siku 30."
+            },
+            "signIn": {
+              "term": "Misimbo na vipindi vya kuingia:",
+              "text": "misimbo huisha muda baada ya {{codeMinutes}}, na kipindi cha kuingia huisha {{sessionDays}} baada ya wewe kukitumia mara ya mwisho."
+            },
+            "activity": {
+              "term": "“Nitaenda”, matukio na nafasi ulizohifadhi, klabu unazofuata na tiketi:",
+              "text": "hadi uziondoe au ufute akaunti yako."
+            },
+            "usage": {
+              "term": "Mibofyo, utafutaji na skani za mabango:",
+              "text": "tunazihifadhi bila jina lako, na ukifuta akaunti yako tunaitenganisha na mibofyo yako."
+            },
+            "emails": {
+              "term": "Rekodi za barua pepe:",
+              "text": "kwa muda wote ambao akaunti yako ipo, tunaweka rekodi ya barua pepe tulizokutumia, bila yaliyoandikwa ndani yake."
+            },
+            "payouts": {
+              "term": "Malipo kwa klabu/promota:",
+              "text": "miaka sita baada ya malipo hayo kutumwa, kama sheria ya kodi ya Kanada inavyotaka."
+            },
+            "outreach": {
+              "term": "Mawasiliano ya klabu:",
+              "text": "pamoja na maelezo yetu yanayoonyesha kama tuliwasiliana na klabu hiyo au la. Klabu ikiomba, tunaacha kuwasiliana nayo na tunafuta mawasiliano yake."
+            },
+            "messages": {
+              "term": "Ujumbe:",
+              "text": "kwa muda tunaouhitaji ili kukujibu na kuweka rekodi ya mazungumzo."
+            },
+            "logs": {
+              "term": "Kumbukumbu za mfumo:",
+              "text": "kumbukumbu za tovuti yetu hufutwa baada ya siku 14. Kumbukumbu za seva yetu yenyewe zinaweza kuwa na anwani za IP au anwani za barua pepe, na tunazihifadhi kwa muda tu tunaozihitaji ili kuendesha na kurekebisha Wat2Do."
+            }
+          }
+        },
+        "security": {
+          "title": "Tunazilindaje",
+          "p1": "Tunalinda taarifa binafsi kwa hatua zinazolingana na unyeti wake: miunganisho iliyosimbwa, kuingia bila nenosiri, misimbo ya kuingia, tokeni za vipindi na anwani za IP zilizogeuzwa kwa hashing (kuwa maandishi yasiyoonyesha taarifa halisi), kanuni za hifadhidata zinazoweka rekodi za kila mtu kuwa siri, na kuruhusu watu wanaozihitaji tu kuzifikia.",
+          "p2": "Hakuna mfumo ulio salama kabisa. Ikiwa hatua zetu za ulinzi zitavunjwa kwa njia inayohusu taarifa zako binafsi na kuleta hatari ya kweli ya madhara makubwa kwako, tutakujulisha wewe na Ofisi ya Kamishna wa Faragha wa Kanada (Office of the Privacy Commissioner of Canada), kama sheria inavyotaka."
+        },
+        "rights": {
+          "title": "Chaguo zako na haki zako",
+          "p1": "Wewe mwenyewe unaweza:",
+          "choices": {
+            "emails": "Kuzima barua pepe ya asubuhi, vikumbusho na arifa za mabadiliko kwenye Mipangilio, au kwa linki ya kujiondoa iliyo kwenye kila moja ya barua pepe hizo. Misimbo ya kuingia na tiketi bado zitakufikia, kwa sababu unazihitaji.",
+            "profile": "Kubadilisha picha, chuo, kitivo, mambo unayopenda na lugha yako kwenye Mipangilio.",
+            "activity": "Kuondoa “Nitaenda”, kuondoa matukio uliyohifadhi na kuacha kufuata klabu wakati wowote unaotaka.",
+            "analytics": "Kuzuia vidakuzi vya Google Analytics kwenye kivinjari chako."
+          },
+          "p2": "Unaweza pia kutuomba:",
+          "requests": {
+            "access": "Tukuambie tuna taarifa gani binafsi kukuhusu, tunazitumiaje na tumewapa akina nani.",
+            "copy": "Tukupe nakala ya taarifa ulizotupa, katika muundo wa kawaida ambao kompyuta inaweza kuusoma.",
+            "correct": "Turekebishe taarifa zisizo sahihi au zisizo kamili.",
+            "delete": "Tufute akaunti yako na taarifa zako binafsi.",
+            "withdraw": "Tuache kutumia taarifa zako kwa lengo ulilokubali, isipokuwa kama sheria inatutaka tuzihifadhi.",
+            "stopPublishing": "Tuache kuonyesha taarifa zako hadharani, au ziondolewe kwenye matokeo ya utafutaji, pale ambapo sheria inakupa haki hiyo."
+          },
+          "p3": "Andika kwa <email>{{email}}</email> ukitumia anwani ya barua pepe ya akaunti yako. Ni bure, na tunajibu ndani ya siku 30. Huenda tukahitaji kuthibitisha kuwa ni wewe, na tunaweza kubaki na baadhi ya taarifa ambazo sheria inatutaka tuzihifadhi, kama rekodi za malipo kwa klabu na promota.",
+          "p4": "Kama hujaridhika na jibu letu, unaweza kulalamika kwa Ofisi ya Kamishna wa Faragha wa Kanada (Office of the Privacy Commissioner of Canada). Ukiwa Quebec unaweza pia kwenda kwa Commission d'accès à l'information, na ukiwa Alberta au British Columbia, kwa Kamishna wa Taarifa na Faragha (Information and Privacy Commissioner) wa mkoa huo."
+        },
+        "others": {
+          "title": "Kama hutumii Wat2Do",
+          "p1": "Baadhi ya taarifa tulizonazo zinahusu watu wasiotumia Wat2Do: majina ya akaunti yaliyotajwa (tag) kwenye chapisho la wazi la klabu, ujumbe uliotumwa kwa akaunti zetu za Instagram na anwani za barua pepe za klabu zilizochapishwa mtandaoni.",
+          "p2": "Ukituma ujumbe kwa mojawapo ya akaunti zetu za Instagram, tunasoma ujumbe wako na chapisho lolote unalotutumia ili tukujibu, na AI (akili bandia) inasaidia kuamua jinsi ya kujibu. Tunaweka rekodi fupi ya kila mazungumzo (jina la akaunti na ujumbe wa mwisho) ili tujue ni yapi tumeshajibu, pamoja na maneno ya klabu inapotuomba turekebishe mojawapo ya matangazo yake. Hatuandiki kamwe maneno ya ujumbe kwenye kumbukumbu zetu za mfumo.",
+          "p3": "Una haki sawa na mtu mwingine yeyote: unaweza kuuliza tuna taarifa gani kukuhusu na kutuomba tuziondoe. Klabu pia inaweza kutuomba tusiiweke kwenye machapisho yetu ya Instagram, au tuache kuwasiliana nayo."
+        },
+        "children": {
+          "title": "Watoto",
+          "p1": "Wat2Do ni ya wanafunzi wa vyuo vikuu na vyuo vingine. Haijakusudiwa kwa watoto walio chini ya miaka 13, na hatukusanyi taarifa zao kwa kujua. Huko Quebec, mtu yeyote aliye chini ya miaka 14 anahitaji ridhaa ya mzazi au mlezi kabla ya kutupa taarifa binafsi. Ukidhani kuna mtoto aliyetupa taarifa binafsi bila ridhaa anayohitaji, tuandikie barua pepe na tutazifuta."
+        },
+        "changes": {
+          "title": "Mabadiliko ya sera hii",
+          "p1": "Tunaweka kila badiliko kwenye ukurasa huu pamoja na tarehe mpya ya kuanza kutumika, na tunahifadhi matoleo ya zamani, ambayo tutakutumia ukiomba. Kabla badiliko kubwa halijaanza kutumika, kama vile matumizi mapya ya taarifa zako, tutakujulisha kwa barua pepe au kwenye Wat2Do na kuomba ridhaa yako pale sheria inapotaka. Hatutatumia kwa njia mpya taarifa ambazo tayari tunazo bila ridhaa ambayo sheria inataka."
+        },
+        "contact": {
+          "title": "Mawasiliano",
+          "p1": "Tuma maswali, maombi na malalamiko kuhusu faragha kwa <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

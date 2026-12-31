@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Descoperă ce se întâmplă în campus.",
+    "loginRequired": "Trebuie să intri în cont",
+    "description": "Intră în cont sau creează unul ca să salvezi evenimente, să-ți personalizezi feedul și să descoperi ce se întâmplă în campus.",
+    "emailLabel": "Adresă de e-mail",
+    "emailPlaceholder": "tu@{{domain}}",
+    "emailHint": {
+      "at": "Adaugă @ și universitatea ta, de exemplu @{{example}}",
+      "oneAt": "Lasă un singur @",
+      "space": "Scoate spațiul",
+      "start": "Adaugă partea dinainte de @",
+      "dots": "Verifică punctele și virgulele",
+      "school": "Completează partea de după @, de exemplu {{example}}",
+      "ending": "Adaugă finalul, de exemplu {{example}}"
+    },
+    "continue": "Continuă",
+    "continueWithGoogle": "Continuă cu Google",
+    "googleRedirecting": "Se deschide Google…",
+    "googleCompleting": "Se finalizează intrarea în cont cu Google…",
+    "googleCallbackDescription": "Finalizăm în siguranță intrarea în cont cu Google.",
+    "googleError": "Nu am putut finaliza intrarea în cont cu Google. Încearcă din nou.",
+    "googleWindowOpen": "Termină în fereastra Google…",
+    "googleWindowBlocked": "Browserul tău a blocat fereastra Google. Permite ferestrele pop-up pentru site-ul ăsta sau continuă cu e-mailul.",
+    "orContinueWithEmail": "sau continuă cu e-mailul",
+    "skipToOnboarding": "Continuă fără cont",
+    "verifyOtp": "Verifică codul",
+    "resendOtp": "Trimite codul din nou",
+    "otpLabel": "Cod de verificare",
+    "otpDescription": "Ți-am trimis un cod de 6 cifre la {{email}}. Scrie-l mai jos ca să intri în cont.",
+    "codeWait": {
+      "sentTo": "Ți-am trimis un cod de 6 cifre la {{email}}. Ar trebui să ajungă în mai puțin de 15 secunde. Scrie-l mai jos ca să intri în cont.",
+      "nextIn": "Cod nou peste {{time}}",
+      "sending": "Se trimite",
+      "sent": "Am trimis un cod nou"
+    },
+    "invalidOtp": "Codul nu e valid sau a expirat.",
+    "invalidLoginLink": "Linkul de intrare în cont nu e valid sau a expirat.",
+    "genericError": "Ceva n-a mers. Încearcă din nou.",
+    "backToLogin": "Înapoi la intrarea în cont",
+    "callbackDescription": "Confirmă intrarea în cont pentru {{email}}.",
+    "callbackContinue": "Continuă spre cont",
+    "consentHeading": "Datele tale, siguranța și feedul tău din campus",
+    "consentDescription": "Cum avem grijă ca descoperirea evenimentelor să fie sigură și utilă pentru studenți.",
+    "consentControlData": "Tu controlezi datele din profilul tău și îți poți actualiza sau șterge contul oricând.",
+    "consentNoSell": "Nu vindem datele tale unor terți sau unor brokeri de date.",
+    "consentAnonymized": "Putem analiza date de utilizare anonimizate ca să îmbunătățim descoperirea evenimentelor.",
+    "consentAgreeTerms": "Sunt de acord cu termenii platformei și cu politica de utilizare acceptabilă pentru descoperirea evenimentelor din campus.",
+    "consentSubscribeUpdates": "Vreau să primesc din când în când noutăți despre funcții noi și evenimente importante din campus.",
+    "signedInAs": "Ești în cont ca",
+    "signedInHeading": "Ești în cont.",
+    "signedInDescription": "Poți să închizi fereastra asta și să continui de unde ai rămas.",
+    "signupPrompt": {
+      "onlyClaim": "Suntem singura platformă de evenimente care adună zilnic postările de pe Instagram la {{school}}",
+      "claim": "Căutăm zilnic pe Instagram evenimente de la {{school}}",
+      "description": "Creează-ți cont gratis ca să salvezi evenimente și să primești un reminder înainte să înceapă fiecare.",
+      "upcomingEvents": "Evenimente care urmează",
+      "openPositions": "Posturi deschise",
+      "story": {
+        "title": "Să aduni zilnic date de pe Instagram costă mult.",
+        "effort": "Am băgat mii de dolari și mii de ore ca să ajungă ieftin. Am cumpărat un Mac mini, care merge 24/7.",
+        "reads": "În ultimele 24 de ore a citit profiluri de Instagram ({{profiles}}) și site-uri din campusuri ({{websites}}).",
+        "cost": "Înainte, colectarea datelor costa 100 $ pe lună pentru o singură universitate. Acum ne costă 10 $ pe lună, la factura de curent, pentru mai multe universități ({{schools}}).",
+        "money": "Nu câștigăm bani din Wat2Do. Restul e acoperit de fondul SLEF al WUSA, de la Waterloo, și de salariile noastre din internshipurile co-op."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Inginerie",
+      "mathematics": "Matematică",
+      "science": "Științe",
+      "arts": "Științe umaniste",
+      "environment": "Mediu",
+      "health": "Sănătate",
+      "appliedHealthSciences": "Științe aplicate ale sănătății"
+    },
+    "stepProgress": "Pasul {{step}} din {{total}}",
+    "doneTitle": "Totul e gata!",
+    "doneDescription": "Feedul tău personalizat din campus e gata. E timpul să descoperi ce se întâmplă în jurul tău.",
+    "doneButton": "Hai să explorăm",
+    "gooseName": "Domnul Goose",
+    "doneNextLabel": "Du-mă la Wat2Do!",
+    "gooseStep0": "Salut!",
+    "gooseStep1": "Bine ai venit în familia Wat2Do! Suntem o echipă cu 1 singur scop: să ne facem cât mai multe amintiri în puținul timp pe care îl avem în facultate",
+    "gooseStep2": "Fiecăruia de aici îi place altceva. Ție ce fel de evenimente îți plac?",
+    "gooseStep3WithSchool": "Alți 5 studenți au exact aceleași interese! Acum, care dintre evenimentele astea de la {{school}} îți fac cu ochiul?",
+    "gooseStep3Default": "Super, așa găsim lucrurile faine. Care dintre astea îți fac cu ochiul?",
+    "gooseStep4": "Am înțeles. Și la ce facultate ești?",
+    "year": {
+      "yesFirstYear": "Da, abia am început!",
+      "noReturning": "Nu, sunt aici de ceva timp"
+    },
+    "events": {
+      "noEvents": "Niciun eveniment momentan.",
+      "noEventsAvailable": "Niciun eveniment momentan. Poți continua fără să alegi ceva.",
+      "selectAriaLabel": "Alege evenimentele care îți fac cu ochiul"
+    },
+    "emails": {
+      "turnedOn": "Gata, ești cu noi! Am activat e-mailurile astea. Le poți schimba oricând.",
+      "current": "Astea sunt e-mailurile pe care le trimitem. Le poți schimba oricând.",
+      "done": "Vezi ce se întâmplă",
+      "morningWhen": "În fiecare zi la {{time}}",
+      "morningWhat": "Evenimente și posturi noi la universitatea ta",
+      "reminderWhen": "Cu {{time}} înainte",
+      "changeWhen": "Dacă se schimbă ora sau locul",
+      "pickedEvents": "Un e-mail despre evenimentele pe care le alegi"
+    }
+  }
+}

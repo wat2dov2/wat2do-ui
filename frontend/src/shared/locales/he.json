@@ -1,0 +1,684 @@
+{
+  "common": {
+    "cancel": "ביטול",
+    "confirm": "אישור",
+    "saving": "שומרים...",
+    "edit": "עריכה",
+    "delete": "מחיקה",
+    "success": "בוצע",
+    "error": "שגיאה",
+    "search": "חיפוש",
+    "later": "אחר כך",
+    "or": "או",
+    "separatorBullet": "•",
+    "free": "חינם",
+    "backToTop": "חזרה למעלה",
+    "cancelled": "בוטל",
+    "registration": "הרשמה",
+    "registrationRequired": "בהרשמה מראש",
+    "price": "מחיר: {{price}}",
+    "active": "פעיל",
+    "inactive": "לא פעיל",
+    "yes": "כן",
+    "no": "לא",
+    "live": "עכשיו",
+    "none": "אין",
+    "noDescription": "אין תיאור",
+    "justNow": "ממש עכשיו",
+    "minuteAgo": "לפני {{count}} דקה",
+    "minuteAgo_one": "לפני {{count}} דקה",
+    "minuteAgo_two": "לפני {{count}} דקות",
+    "minuteAgo_other": "לפני {{count}} דקות",
+    "hourAgo": "לפני {{count}} שעה",
+    "hourAgo_one": "לפני {{count}} שעה",
+    "hourAgo_two": "לפני {{count}} שעות",
+    "hourAgo_other": "לפני {{count}} שעות",
+    "dayAgo": "לפני {{count}} יום",
+    "dayAgo_one": "לפני {{count}} יום",
+    "dayAgo_two": "לפני {{count}} ימים",
+    "dayAgo_other": "לפני {{count}} ימים",
+    "minuteAgoCompact": "לפני {{count}} דק׳",
+    "hourAgoCompact": "לפני {{count}} שע׳",
+    "dayAgoCompact": "לפני {{count}} ימ׳",
+    "moreFilters": "עוד מסננים",
+    "event": "אירוע",
+    "events": "אירועים",
+    "generating": "יוצרים...",
+    "pleaseWait": "רק רגע...",
+    "submitting": "שולחים...",
+    "uploading": "מעלים…",
+    "loading": "טוענים...",
+    "loadingStatus": "טוענים",
+    "loadingPage": "טוענים את הדף...",
+    "actions": "פעולות",
+    "view": "צפייה",
+    "never": "אף פעם",
+    "back": "חזרה",
+    "continue": "המשך",
+    "tryAgain": "לנסות שוב",
+    "at": "בשעה",
+    "of": "מתוך",
+    "share": "שיתוף",
+    "export": "ייצוא",
+    "addToCalendar": "הוספה ליומן",
+    "report": "דיווח",
+    "download": "הורדה",
+    "done": "סיום",
+    "close": "סגירה",
+    "copied": "הועתק",
+    "copy": "העתקה",
+    "copyFailed": "ההעתקה לא הצליחה. סמנו את הטקסט והעתיקו אותו בעצמכם.",
+    "closeDialog": "סגירת החלון",
+    "select": "בחירה…",
+    "selectPlaceholder": "בחירה...",
+    "imageLoadErrorAlt": "שגיאה בטעינת התמונה",
+    "logo": "לוגו",
+    "clearFilters": "ניקוי מסננים",
+    "all": "הכול",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>נוסף {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "חדש"
+    },
+    "addedToWat2Do": "נוסף ל־Wat2Do",
+    "postedBy": "פורסם על ידי",
+    "scrollBack": "גלילה אחורה",
+    "scrollForward": "גלילה קדימה"
+  },
+  "errorBoundary": {
+    "title": "משהו השתבש",
+    "message": "קרתה שגיאה לא צפויה. נסו לרענן את הדף.",
+    "refreshPage": "רענון הדף"
+  },
+  "navigation": {
+    "events": "אירועים",
+    "submit": "שליחת אירוע",
+    "clubs": "מועדונים",
+    "positions": "תפקידים",
+    "myEvents": "האירועים שלי",
+    "admin": "ניהול",
+    "adminPanel": "לוח ניהול",
+    "clubPanel": "לוח המועדון",
+    "clubPanelTooltip": "ניהול המועדון שלכם",
+    "mission": "המטרה שלנו",
+    "about": "מי אנחנו",
+    "primary": "ניווט ראשי",
+    "openMenu": "פתיחת תפריט הניווט",
+    "switchToLightMode": "מעבר למצב בהיר",
+    "switchToDarkMode": "מעבר למצב כהה",
+    "profile": "פרופיל"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "אנחנו רוצים לתמוך בעסק ליד {{schoolName}} ולפרסם אותו כאן בחינם.",
+      "cta": "מילוי טופס"
+    },
+    "examSeason": {
+      "message": "בהצלחה במבחנים! 🍀",
+      "cta": "אירועים להורדת לחץ"
+    },
+    "localUniversity": "האוניברסיטה שלכם",
+    "partnerEvent": {
+      "message": "הפופ־אפ של <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} הנחה עם הקוד {{code}}.",
+      "messageWithoutVenue": "הפופ־אפ של <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} הנחה עם הקוד {{code}}.",
+      "cta": "צפייה בפוסט",
+      "ctaWithoutPost": "צפייה באירוע"
+    },
+    "termStart": {
+      "spring": "תחילת סמסטר האביב: {{date}}. עוד מעט יתחילו לזרום אירועים! 🎒",
+      "winter": "תחילת סמסטר החורף: {{date}}. עוד מעט יתחילו לזרום אירועים! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "בחירת עוגיות",
+    "message": "אנחנו משתמשים בעוגיות אופציונליות לניתוח נתוני שימוש, כדי לשפר את Wat2Do.",
+    "policy": "קריאת מדיניות הפרטיות",
+    "reject": "דחייה",
+    "accept": "אישור",
+    "change": "שינוי בחירת העוגיות"
+  },
+  "siteMessage": {
+    "open": "שאלה ל־Wat2Do",
+    "title": "שאלה ל־Wat2Do",
+    "prompt": "היי! אפשר לשאול אותי מה קורה בקמפוס, על מועדון או על Wat2Do. אני AI, וגם הצוות קורא את ההודעות.",
+    "placeholder": "אפשר לשאול הכול",
+    "send": "שליחה",
+    "received": "תודה, קיבלנו! מישהו מהצוות יסתכל על זה.",
+    "leaveEmail": "רוצים תשובה? כתבו כאן את כתובת המייל שלכם.",
+    "aiHelper": "עוזר AI",
+    "writing": "עוזר ה־AI כותב"
+  },
+  "modals": {
+    "welcome": {
+      "title": "ברוכים הבאים ל־wat2do",
+      "description": "גלו אירועים בקמפוס, הכירו מועדונים ואל תפספסו שום דבר שקורה."
+    },
+    "signIn": {
+      "title": "התחברות",
+      "description": "בחרו איך להמשיך",
+      "username": "שם משתמש",
+      "signInToSavePreferences": "התחברו כדי לשמור העדפות",
+      "continueWithGoogle": "המשך עם Google"
+    },
+    "signOut": {
+      "logOut": "התנתקות"
+    },
+    "getStarted": "התחלה",
+    "profile": {
+      "title": "בחירת פקולטה",
+      "description": "בחרו פקולטה ושנת לימודים",
+      "firstYearQuestion": "אתם בשנה הראשונה ללימודים?"
+    },
+    "interests": {
+      "description": "בחרו נושאים שמעניינים אתכם",
+      "selected": "נבחרו"
+    },
+    "allSet": {
+      "title": "הכול מוכן!",
+      "description": "אפשר להתחיל לגלות אירועים",
+      "year": "שנה",
+      "firstYear": "שנה ראשונה",
+      "returningStudent": "שנה שנייה ומעלה",
+      "startExploring": "גילוי אירועים"
+    },
+    "otp": {
+      "description": "הזינו את הקוד בן 6 הספרות ששלחנו ל־{{email}}",
+      "verifying": "מאמתים...",
+      "enterCode": "הזינו את קוד ההתחברות",
+      "changeEmail": "שינוי כתובת מייל",
+      "verifyEmail": "אימות כתובת המייל"
+    }
+  },
+  "filters": {
+    "filtersHeader": "מסננים",
+    "resetFilters": "ניקוי מסננים",
+    "date": "תאריך",
+    "startsFrom": "החל מתאריך",
+    "startDate": "תאריך התחלה",
+    "startTime": "שעת התחלה",
+    "title": "כותרת",
+    "location": "מקום",
+    "price": "מחיר",
+    "minimumPrice": "מחיר מינימלי",
+    "added_at": "נוספו לאחרונה",
+    "category": "קטגוריה",
+    "food": "אוכל",
+    "employersOnCampus": "אירועי נטוורקינג",
+    "freeFoodOnCampus": "אוכל חינם",
+    "competitions": "תחרויות",
+    "featured": "מומלצים",
+    "sportsGame": "משחקי נבחרת",
+    "recurring": "אירועים חוזרים",
+    "searchFood": "חיפוש אוכל...",
+    "addedSince": "נוספו מאז",
+    "sort": "מיון",
+    "min": "מינימום",
+    "max": "מקסימום",
+    "today": "היום",
+    "forYou": "בשבילכם",
+    "going": "אגיע",
+    "dateRange": "טווח תאריכים",
+    "dayOfWeek": "יום בשבוע",
+    "onlyShowEventsRequiringRegistration": "רק אירועים בהרשמה מראש",
+    "maxPrice": "מחיר מקסימלי",
+    "asc": "עולה",
+    "desc": "יורד",
+    "ascending": "סדר עולה",
+    "descending": "סדר יורד",
+    "club": "מועדון",
+    "searchClub": "חיפוש מועדון...",
+    "noClubs": "אין מועדונים זמינים",
+    "anyPrice": "כל מחיר",
+    "clearSection": "ניקוי: {{section}}",
+    "allLocations": "כל המקומות",
+    "hostScope": {
+      "label": "מארגני האירועים",
+      "clubs": "רק מועדונים",
+      "all": "מועדונים והאוניברסיטה",
+      "institutional": "רק האוניברסיטה"
+    },
+    "otherPlaces": "מקומות אחרים",
+    "searchLocations": "חיפוש מקומות",
+    "noLocations": "אין עדיין מקומות",
+    "noLocationMatches": "אין מקומות מתאימים",
+    "locationCount": "{{count}} מקום",
+    "locationCount_one": "{{count}} מקום",
+    "locationCount_two": "{{count}} מקומות",
+    "locationCount_other": "{{count}} מקומות",
+    "selectAllMatches": "בחירת {{count}} תוצאה",
+    "selectAllMatches_one": "בחירת {{count}} תוצאה",
+    "selectAllMatches_two": "בחירת כל התוצאות ({{count}})",
+    "selectAllMatches_other": "בחירת כל {{count}} התוצאות"
+  },
+  "commands": {
+    "commands": "פקודות",
+    "personal": "אישי",
+    "personalSettings": "הגדרות אישיות",
+    "commandPalette": "לוח פקודות",
+    "commandPaletteDescription": "חיפוש פקודות, פעולות והגדרות",
+    "commandPaletteDescriptionDefault": "חיפוש פקודה להפעלה...",
+    "typeCommand": "הקלידו פקודה או חפשו...",
+    "searchEvents": "חיפוש אירועים",
+    "showTodaysEvents": "הצגת האירועים של היום",
+    "showFreeEvents": "הצגת אירועים בחינם",
+    "showPersonalizedEvents": "הצגת אירועים בהתאמה אישית",
+    "openFilters": "פתיחת מסננים",
+    "createNewEvent": "שליחת אירוע",
+    "goingEvents": "אירועים שאגיע אליהם",
+    "notificationPreferences": "העדפות התראות",
+    "themeAppearance": "עיצוב ותצוגה",
+    "helpSupport": "עזרה ותמיכה",
+    "signInToUnlockFeatures": "התחברו כדי לפתוח עוד אפשרויות",
+    "editProfile": "עריכת פרופיל",
+    "createProfile": "יצירת פרופיל"
+  },
+  "days": {
+    "sunday": "יום ראשון",
+    "monday": "יום שני",
+    "tuesday": "יום שלישי",
+    "wednesday": "יום רביעי",
+    "thursday": "יום חמישי",
+    "friday": "יום שישי",
+    "saturday": "שבת"
+  },
+  "forms": {
+    "eventImage": "תמונת האירוע",
+    "selectCategory": "בחירת קטגוריה",
+    "selectCategories": "בחירת קטגוריות",
+    "selectLocations": "בחירת מקומות",
+    "selectFoods": "בחירת אוכל",
+    "selectDays": "בחירת ימים",
+    "selectDate": "בחירת תאריך",
+    "selectLocation": "בחירת מקום",
+    "locationPlaceholder": "למשל: MC 1234, SLC Great Hall",
+    "selectPackage": "בחירת חבילה",
+    "eventTitlePlaceholder": "למשל: הרצאת טכנולוגיה על AI ב־2024",
+    "clubNamePlaceholder": "למשל: מועדון מדעי המחשב",
+    "selectClub": "בחירת מועדון",
+    "searchClubPlaceholder": "חיפוש מועדונים...",
+    "noClubFound": "לא נמצא מועדון",
+    "descriptionPlaceholder": "ספרו על מה האירוע שלכם...",
+    "sourceUrl": "קישור למקור",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "כאן צריך להיות קישור, למשל instagram.com/p/abc.",
+    "linkHttpsAdded": "הוספנו https בשבילכם",
+    "priceUnreadable": "לא הצלחנו לקרוא את המחיר. כתבו למשל 12.50 או חינם.",
+    "poster": {
+      "uploading": "הפוסטר בהעלאה",
+      "reading": "קוראים את הפוסטר",
+      "filled": "מילאנו את הפרטים האלה. בדקו אותם ואז שלחו.",
+      "title": "כותרת",
+      "date": "תאריך",
+      "place": "מקום",
+      "deadline": "הגשה עד",
+      "missing": "לא מופיע בפוסטר",
+      "unsure": "{{value}}. כדאי לבדוק, ייתכן שזה לא כתוב בפוסטר."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "למשל: פיצה, חטיפים",
+    "posterNamePlaceholder": "למשל: פוסטר 1 בקמפוס הראשי",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "בחירת אירוע",
+    "addCategoryPlaceholder": "הוספת קטגוריה...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "לחצו להעלאת תמונה",
+    "clickToUpload": "לחצו להעלאה",
+    "livePreview": "תצוגה מקדימה",
+    "optionalDetails": "פרטים נוספים (לא חובה)",
+    "name": "שם",
+    "description": "תיאור",
+    "unsavedChanges": "שינויים שלא נשמרו",
+    "unsavedChangesDescription": "שמרו את השינויים או בטלו אותם.",
+    "discard": "ביטול שינויים",
+    "save": "שמירה",
+    "requiredInformation": "פרטי חובה",
+    "clubName": "שם המועדון",
+    "clubType": "סוג המועדון",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "עצמאי",
+    "clubNameRequired": "צריך למלא את שם המועדון",
+    "ownerEmail": "כתובת המייל של הבעלים",
+    "categories": "קטגוריות",
+    "categoryRequired": "צריך לבחור לפחות קטגוריה אחת",
+    "add": "הוספה",
+    "clubPageUrl": "קישור לדף המועדון",
+    "clubPageUrlPlaceholder": "למשל: https://example.com או 123",
+    "instagramHandle": "שם המשתמש ב־Instagram",
+    "discordLink": "קישור ל־Discord",
+    "titleRequired": "צריך למלא כותרת",
+    "clubRequired": "צריך לבחור מועדון",
+    "occurrenceRequired": "מלאו לפחות מועד אחד עם תאריך ושעה תקינים. הסיום חייב להיות אחרי ההתחלה.",
+    "locationRequired": "צריך למלא מקום",
+    "schoolRequired": "צריך לבחור אוניברסיטה",
+    "pickDate": "בחירת תאריך",
+    "time": "שעה",
+    "occurrences": "תאריכים",
+    "startDateTime": "תאריך ושעת התחלה",
+    "endDateTime": "תאריך ושעת סיום",
+    "addDate": "הוספת תאריך",
+    "removeDate": "הסרת תאריך",
+    "foodProvided": "יש אוכל",
+    "registration": "בהרשמה מראש",
+    "coverImage": "תמונת נושא",
+    "jsonEditor": "עורך JSON",
+    "loadingEditor": "העורך בטעינה...",
+    "clickToUploadOrPasteImage": "לחצו להעלאת תמונה או הדביקו אותה",
+    "imageTypeError": "בחרו תמונה מסוג JPEG,‏ PNG,‏ WebP או GIF.",
+    "skipImageUpload": "דילוג ומילוי ידני"
+  },
+  "categories": {
+    "artsAndCulture": "אמנות",
+    "academicsAndScience": "לימודים",
+    "business": "עסקים",
+    "communityService": "למען הקהילה",
+    "environment": "סביבה",
+    "gamesAndRecreation": "משחקים",
+    "health": "בריאות",
+    "mediaAndWeb": "מדיה",
+    "politicsAndAdvocacy": "פוליטיקה",
+    "religionAndSpirituality": "דת",
+    "events": "אירועים",
+    "clubs": "מועדונים"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "בניין אגודת הסטודנטים",
+    "Library": "ספרייה",
+    "Gym": "אולם ספורט"
+  },
+  "foods": {
+    "Snacks": "חטיפים",
+    "Pizza": "פיצה",
+    "Sandwiches": "כריכים",
+    "Salad": "סלט",
+    "Dessert": "קינוח",
+    "Drinks": "שתייה",
+    "Vegan": "טבעוני",
+    "Gluten-free": "ללא גלוטן"
+  },
+  "datePicker": {
+    "previousMonth": "החודש הקודם",
+    "nextMonth": "החודש הבא",
+    "pickDateTime": "בחירת תאריך ושעה"
+  },
+  "search": {
+    "placeholder": "חיפוש אירועים",
+    "clear": "ניקוי חיפוש האירועים",
+    "ariaLabel": "רשימת אירועים",
+    "suggestions": "אירועים ומועדונים תואמים"
+  },
+  "schools": {
+    "school": "אוניברסיטה",
+    "selectSchool": "בחירת אוניברסיטה",
+    "searchPlaceholder": "חיפוש אוניברסיטאות...",
+    "clearSearch": "ניקוי החיפוש",
+    "noSchoolFound": "לא נמצאה אוניברסיטה.",
+    "unknownSubdomainDocumentTitle": "האוניברסיטה לא נמצאה | Wat2Do",
+    "unknownSubdomainTitle": "הקמפוס הזה עוד לא אצלנו.",
+    "unknownSubdomainDescription": "אין אוניברסיטה בכתובת ״{{school}}״. בחרו את האוניברסיטה שלכם כדי לראות מה קורה בה.",
+    "unknownSubdomainSuggestion": "אין אוניברסיטה בכתובת ״{{school}}״. אולי התכוונתם ל־{{suggestion}}?"
+  },
+  "contact": {
+    "hero": "נעים להכיר!",
+    "about": {
+      "title": "למה בנינו את Wat2Do",
+      "summary": "ב־Wat2Do תמצאו אירועי מועדונים, אוכל חינם, מסיבות, סדנאות ותפקידים פתוחים במועדונים באוניברסיטאות בקנדה ובארה״ב, הכול במקום אחד ומתעדכן כל יום. את האתר בונים ומפעילים Tony ו־Erica, שני סטודנטים ב־University of Waterloo.",
+      "origin": "Wat2Do התחיל משעמום, פשוט ככה. חיפשנו מה לעשות בקמפוס של University of Waterloo, ולא הייתה דרך לראות הכול במקום אחד. כשגילינו איך לאסוף אירועים מ־Instagram, ידענו מה צריך לעשות.",
+      "captured": " מאז אוגוסט 2025 אספנו ב־Wat2Do יותר מ־{{events}} אירועים של {{groups}} מועדונים וגופים אוניברסיטאיים ב־{{count}} אוניברסיטה.",
+      "captured_one": " מאז אוגוסט 2025 אספנו ב־Wat2Do יותר מ־{{events}} אירועים של {{groups}} מועדונים וגופים אוניברסיטאיים ב־{{count}} אוניברסיטה.",
+      "captured_two": " מאז אוגוסט 2025 אספנו ב־Wat2Do יותר מ־{{events}} אירועים של {{groups}} מועדונים וגופים אוניברסיטאיים ב־{{count}} אוניברסיטאות.",
+      "captured_other": " מאז אוגוסט 2025 אספנו ב־Wat2Do יותר מ־{{events}} אירועים של {{groups}} מועדונים וגופים אוניברסיטאיים ב־{{count}} אוניברסיטאות.",
+      "belief": "האוניברסיטה היא אחד הזמנים הכי טובים לנסות משהו חדש. מועדונים שלא ידעתם שקיימים עורכים לא פעם אירועים נעימים וזולים שפתוחים לכל הסטודנטים, מסדנאות וערבי משחקים ועד ספורט ועוד. בהרבה מהם יש גם אוכל חינם. ואם אתם מחפשים עב*דה (סליחה), יש גם המון אירועים בחסות חברות וערבי נטוורקינג.",
+      "problem": "הבעיה אף פעם לא הייתה שאין מה לעשות. הבעיה הייתה לגלות על אירועים אחרי שהם כבר היו.",
+      "signature": "- Tony ו־Erica"
+    },
+    "features": {
+      "title": "מה אפשר לעשות ב־Wat2Do",
+      "schools": {
+        "title": "מעבר בין אוניברסיטאות",
+        "desc": "פתחו את תפריט האוניברסיטאות בראש הדף כדי לראות מה קורה בכל אוניברסיטה."
+      },
+      "discover": {
+        "title": "לראות מה קורה",
+        "desc": "אפשר לראות אירועים מומלצים וחדשים, לסנן לפי אוכל, מחיר ועוד, לעבור בין תצוגת רשת, מפה ויומן, ולשתף עם חברים."
+      },
+      "positions": {
+        "title": "תפקידים פתוחים",
+        "desc": "תפקידים פתוחים והזדמנויות מכל הקמפוס."
+      },
+      "clubs": {
+        "title": "כל המועדונים",
+        "desc": "כל המועדונים באוניברסיטה שלכם במקום אחד. אתם בהנהלה? בקשו בעלות על דף המועדון ונהלו אותו."
+      },
+      "submit": {
+        "title": "הוסיפו משלכם!",
+        "desc": "הוסיפו אירוע, תפקיד או מועדון שעוד לא מופיע באתר."
+      },
+      "account": {
+        "title": "מתחברים ומקבלים יותר",
+        "desc": "עם חשבון אפשר לשמור אירועים, לסמן לאילו אירועים תגיעו כדי לקבל תזכורות ועדכונים, ולהשתמש בכלים לניהול מועדון."
+      }
+    },
+    "help": {
+      "title": "איך אפשר לעזור לנו",
+      "description": "תלו פוסטרים של Wat2Do בקמפוס ועזרו לסטודנטים אחרים לגלות אירועים לפני שהם קורים. בתוכנית הפוסטרים תקבלו כל מה שצריך כדי להתחיל.",
+      "action": "תליית פוסטרים בקמפוס"
+    },
+    "form": {
+      "title": "דברו איתנו",
+      "description": "שלחו שאלות, הצעות, תיקונים או רעיונות לשיתוף פעולה ישירות לצוות Wat2Do.",
+      "email": "כתובת מייל",
+      "emailPlaceholder": "you@example.com",
+      "message": "הודעה",
+      "messagePlaceholder": "איך אפשר לעזור?",
+      "submit": "שליחת הודעה",
+      "sending": "ההודעה בשליחה...",
+      "success": "תודה שפניתם אלינו. ההודעה נשלחה.",
+      "sendAnother": "שליחת הודעה נוספת",
+      "error": "לא הצלחנו לשלוח את ההודעה. נסו שוב."
+    },
+    "funding": {
+      "text": "תודה ענקית על התמיכה הכספית מקרן ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " של אגודת הסטודנטים Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "הלוגו של Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "צפייה באירועים",
+      "explore": "צפייה במועדונים"
+    },
+    "photos": {
+      "label": "הביקורים שלנו באוניברסיטאות",
+      "alt": "צוות Wat2Do בביקור ב־{{school}}",
+      "previous": "התמונה הקודמת",
+      "next": "התמונה הבאה",
+      "position": "{{current}} מתוך {{total}}"
+    },
+    "businessSupport": {
+      "title": "תמכו בעסק ליד {{schoolName}}",
+      "description": "המליצו על עסק קרוב שתמיכה של סטודנטים תעזור לו.",
+      "formTitle": "המלצה על עסק",
+      "formDescription": "ספרו לנו למה כדאי לתמוך בו. אנחנו בודקים כל המלצה לפני שמציגים עסק באתר.",
+      "fields": {
+        "businessName": {
+          "label": "שם העסק"
+        },
+        "location": {
+          "label": "מיקום העסק או הכתובת"
+        },
+        "website": {
+          "label": "קישור לאתר או לרשת חברתית (לא חובה)",
+          "hint": "כתבו את הקישור עם https:// או http:// בהתחלה."
+        },
+        "discount": {
+          "label": "הנחה למשתמשי wat2do (לא חובה)",
+          "hint": "למשל, 10% הנחה. כתבו איך מקבלים אותה ומה התנאים."
+        },
+        "reasonForSupport": {
+          "label": "למה העסק הזה צריך תמיכה?"
+        },
+        "proposedBannerText": {
+          "label": "מה יהיה כתוב בבאנר?",
+          "hint": "הציעו הודעה קצרה שתגרום לסטודנטים לבוא."
+        },
+        "studentTrafficPerWeek": {
+          "label": "כמה ביקורים של סטודנטים יש בשבוע, בערך?",
+          "hint": "הערכה גסה מספיקה. אם אתם לא יודעים, כתבו ״לא ידוע״."
+        },
+        "email": {
+          "label": "כתובת המייל שלכם",
+          "hint": "נשתמש בה רק כדי לחזור אליכם לגבי ההמלצה."
+        }
+      },
+      "submit": "שליחת המלצה",
+      "sending": "ההמלצה בשליחה...",
+      "successTitle": "ההמלצה התקבלה",
+      "success": "תודה שאתם עוזרים לקהילה שלכם. נבדוק את ההמלצה ונחזור אליכם אם נצטרך עוד פרטים.",
+      "sendAnother": "המלצה על עסק נוסף",
+      "error": "לא הצלחנו לשלוח את ההמלצה. התשובות שלכם שמורות כאן, כך שאפשר לנסות שוב.",
+      "validation": {
+        "required": "צריך למלא את השדה הזה.",
+        "email": "כתבו כתובת מייל תקינה.",
+        "website": "כתבו קישור תקין, עם http:// או https:// בהתחלה.",
+        "tooLong": "אפשר לכתוב עד {{maximum}} תווים.",
+        "messageTooLong": "ההמלצה ארוכה מדי. קצרו את התשובות."
+      }
+    },
+    "schools": {
+      "title": "כל הקמפוסים ב־Wat2Do",
+      "description": "אירועי מועדונים, אוכל חינם, מסיבות ותפקידים פתוחים במועדונים באוניברסיטאות בקנדה ובארה״ב. בחרו את הקמפוס שלכם כדי לראות מה קורה בו."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "חינם, בלי חשבון",
+        "source": "ישר מ־Instagram"
+      },
+      "titleLeadBefore": "כל",
+      "titleWords": {
+        "event": "אירוע בקמפוס",
+        "networking": "אירוע נטוורקינג בקמפוס",
+        "social": "אירוע חברתי בקמפוס",
+        "position": "תפקיד במועדון בקמפוס"
+      },
+      "primaryAction": "צפייה באירועים",
+      "secondaryAction": "מי אנחנו"
+    },
+    "problem": {
+      "title": "רוב האירועים בקמפוס אף פעם לא מגיעים לפיד שלכם.",
+      "description": "המועדונים ב־{{school}} מפרסמים אירועים בחשבונות ה־Instagram שלהם כמה ימים מראש, ו־Instagram מציג כל פוסט רק לחלק מהעוקבים.",
+      "points": {
+        "buried": {
+          "title": "נעלמים בתוך הפיד",
+          "description": "גם אם אתם עוקבים אחרי מועדון, זה לא אומר שתראו את הפוסטים שלו. Instagram בוחר מה יגיע אליכם, ופרסומים של אירועים כמעט אף פעם לא מנצחים את כל השאר בפיד."
+        },
+        "scattered": {
+          "title": "מאות מועדונים, בלי פיד משותף",
+          "description": "מועדונים, ארגוני סטודנטים ונבחרות מפרסמים כל אחד בחשבון שלו. אי אפשר לעקוב אחרי מאות חשבונות, אז שומעים רק על מה שחברים במקרה שיתפו."
+        },
+        "late": {
+          "title": "מגלים יום אחרי",
+          "description": "רואים סיכום של ערב עם מגייסים או של ארוחת ערב חינם, ואז מבינים שזה היה אתמול."
+        },
+        "quiet": {
+          "title": "אז נראה שהקמפוס שקט",
+          "description": "כשהאירועים מפוזרים על פני מאות חשבונות, שבוע יכול להיראות ריק גם כשהמועדונים ארגנו המון דברים."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do מרכז הכול בדף אחד ושומר עליו מעודכן.",
+      "description": "Wat2Do קורא את הפוסטים של המועדונים ב־{{school}} ומציג את האירועים והתפקידים הפתוחים שהוא מוצא, בדרך כלל תוך יום מהפרסום. אפשר לחפש, לסנן ולשמור את מה שמעניין אתכם.",
+      "stats": {
+        "clubsLabel": "מועדון ב־{{school}} במעקב שלנו",
+        "clubsLabel_one": "מועדון ב־{{school}} במעקב שלנו",
+        "clubsLabel_two": "מועדונים ב־{{school}} במעקב שלנו",
+        "clubsLabel_other": "מועדונים ב־{{school}} במעקב שלנו",
+        "upcomingLabel": "אירוע קרוב כרגע",
+        "upcomingLabel_one": "אירוע קרוב כרגע",
+        "upcomingLabel_two": "אירועים קרובים כרגע",
+        "upcomingLabel_other": "אירועים קרובים כרגע",
+        "newLabel": "אירוע חדש ב־7 הימים האחרונים",
+        "newLabel_one": "אירוע חדש ב־7 הימים האחרונים",
+        "newLabel_two": "אירועים חדשים ב־7 הימים האחרונים",
+        "newLabel_other": "אירועים חדשים ב־7 הימים האחרונים",
+        "networkingLabel": "אירוע נטוורקינג קרוב",
+        "networkingLabel_one": "אירוע נטוורקינג קרוב",
+        "networkingLabel_two": "אירועי נטוורקינג קרובים",
+        "networkingLabel_other": "אירועי נטוורקינג קרובים",
+        "freeFoodLabel": "אירוע קרוב עם אוכל חינם",
+        "freeFoodLabel_one": "אירוע קרוב עם אוכל חינם",
+        "freeFoodLabel_two": "אירועים קרובים עם אוכל חינם",
+        "freeFoodLabel_other": "אירועים קרובים עם אוכל חינם",
+        "positionsLabel": "תפקיד פתוח במועדונים",
+        "positionsLabel_one": "תפקיד פתוח במועדונים",
+        "positionsLabel_two": "תפקידים פתוחים במועדונים",
+        "positionsLabel_other": "תפקידים פתוחים במועדונים"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "אוכל חינם בלחיצה אחת",
+        "description": "הפעילו את המסנן ״אוכל חינם״ ותראו רק אירועים בחינם שיש בהם אוכל. אפשר לסנן עוד לפי יום, מחיר, מועדון ומקום."
+      },
+      "clubs": {
+        "title": "מועדונים שלא ידעתם שקיימים",
+        "description": "גלו את המועדונים ב־{{school}} ועקבו אחרי אלה שאהבתם. רוצים לקחת חלק? גם התפקידים הפתוחים שלהם מופיעים כאן."
+      }
+    },
+    "faq": {
+      "title": "מה סטודנטים שואלים",
+      "items": {
+        "free": {
+          "question": "Wat2Do זה בחינם?",
+          "answer": "כן. Wat2Do בחינם לסטודנטים, ואפשר לראות את כל האירועים בלי חשבון. התחברו כדי לסמן ״אגיע״ באירועים ולקבל תזכורות."
+        },
+        "clubs": {
+          "question": "המועדון שלי צריך להירשם?",
+          "answer": "לא. אם המועדון שלכם מפרסם אירועים בחשבון Instagram ציבורי, Wat2Do מוצא אותם לבד. אפשר גם לבקש בעלות על דף המועדון כדי לנהל אותו."
+        },
+        "speed": {
+          "question": "תוך כמה זמן מופיעים אירועים חדשים?",
+          "answer": "רוב האירועים החדשים מופיעים תוך 19 שעות מהרגע שהמועדון פרסם אותם."
+        },
+        "submit": {
+          "question": "אפשר להוסיף אירוע בעצמי?",
+          "answer": "כן. שלחו אותו לבדיקה מדף האירועים. העלו את הפוסטר, ו־Wat2Do ימלא לכם את הפרטים."
+        },
+        "schools": {
+          "question": "באילו אוניברסיטאות יש Wat2Do?",
+          "answer": "Wat2Do פועל ב־{{count}} אוניברסיטה. לכל אוניברסיטה יש דף אירועים משלה, ואפשר לעבור בין אוניברסיטאות בראש הדף.",
+          "answer_one": "Wat2Do פועל ב־{{count}} אוניברסיטה. לכל אוניברסיטה יש דף אירועים משלה, ואפשר לעבור בין אוניברסיטאות בראש הדף.",
+          "answer_two": "Wat2Do פועל ב־{{count}} אוניברסיטאות בקנדה ובארה״ב. לכל אוניברסיטה יש דף אירועים משלה, ואפשר לעבור בין אוניברסיטאות בראש הדף.",
+          "answer_other": "Wat2Do פועל ב־{{count}} אוניברסיטאות בקנדה ובארה״ב. לכל אוניברסיטה יש דף אירועים משלה, ואפשר לעבור בין אוניברסיטאות בראש הדף."
+        }
+      }
+    },
+    "closing": {
+      "title": "גלו את אירועי השבוע לפני שהם קורים",
+      "action": "לכל האירועים"
+    }
+  },
+  "footer": {
+    "tagline": "כל הקמפוס ביומן אחד",
+    "explore": "מה יש באתר",
+    "company": "החברה",
+    "promote": "הכנסה מהפצת פוסטרים",
+    "supportLocal": "המלצה על עסק מקומי",
+    "dataPolicy": "מדיניות נתונים",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "מסטודנטים, לסטודנטים",
+    "social": "רשתות חברתיות",
+    "campuses": "קמפוסים",
+    "allCampuses": "כל הקמפוסים"
+  },
+  "notFound": {
+    "title": "הדף הזה לא קיים",
+    "description": "אולי הקישור שבור, או שהדף עבר למקום אחר. אפשר לחזור לאירועים ולמצוא מה לעשות.",
+    "browseEvents": "לכל האירועים",
+    "browseClubs": "לכל המועדונים"
+  }
+}

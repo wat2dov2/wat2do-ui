@@ -1,0 +1,165 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Napredak kroz uvod",
+      "start": "Početak",
+      "personalize": "Po tvojoj meri",
+      "discover": "Otkrij",
+      "unlock": "Otključaj"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Nastavi",
+      "back": "Nazad",
+      "showMyWeek": "Pokaži moju nedelju",
+      "great": "Super",
+      "finish": "Završi",
+      "done": "Gotovo",
+      "continueWithoutPicks": "Nastavi bez izbora",
+      "editPicks": "Izmeni izbor",
+      "restartDemo": "Pokreni demo ponovo"
+    },
+    "source": {
+      "eyebrow": "Demo prikaz",
+      "title": "Ćao, ovo je Wat2Do",
+      "question": "Kako znaš za nas?",
+      "groupLabel": "Kako znaš za Wat2Do",
+      "previewLabel": "Demo prikaz: primeri događaja na kampusu"
+    },
+    "intent": {
+      "title": "Šta obično tražiš?",
+      "description": "Izaberi nekoliko stvari. Po njima ćemo složiti tvoj prvi fid.",
+      "groupLabel": "Interesovanja na kampusu",
+      "previewReady": "Počinjemo da slažemo tvoj fid",
+      "previewEmpty": "Svejedno ćemo ti naći naredne događaje širom kampusa."
+    },
+    "availability": {
+      "title": "Kada obično imaš vremena?",
+      "description": "Tako lakše nalazimo događaje na koje stvarno možeš da stigneš.",
+      "groupLabel": "Slobodno vreme",
+      "socialTitle": "S kim obično ideš?",
+      "socialGroupLabel": "Društvo",
+      "weekPreviewTitle": "Tvoja nedelja ukratko",
+      "emptyWeek": "Izaberi slobodne termine i vidi kako ti izgleda nedelja"
+    },
+    "eventMatch": {
+      "eyebrow": "Demo prikaz: primeri događaja",
+      "title": "Našli smo događaje na koje ćeš možda stvarno otići",
+      "description": "Izaberi nekoliko koji ti zapadnu za oko.",
+      "pickedStatus": "Izabrano {{count}}/3, za nastavak su potrebna bar 2",
+      "reactionGroup": "Reakcija na događaj {{title}}",
+      "reactions": {
+        "interested": "Dolazim",
+        "maybe": "Možda",
+        "notForMe": "Nije za mene"
+      }
+    },
+    "payoff": {
+      "title": "Super. Tvoj radar za kampus je spreman.",
+      "matched": "Događaji za tebe ove nedelje: {{count}}.",
+      "strongestVibe": "Najviše ti leži: {{vibe}}.",
+      "bestNight": "Izgleda da ti je za izlazak najbolji četvrtak uveče.",
+      "fallback": "Tvoj prvi fid sa kampusa je spreman.",
+      "vibeAndMore": "{{vibes}} i još toga"
+    },
+    "buildWeek": {
+      "title": "Složili smo tvoju prvu Wat2Do nedelju",
+      "descriptionWithPicks": "Spremni su događaji na koje dolaziš, klubovi za tebe i najbolje večeri za izlazak.",
+      "descriptionWithoutPicks": "Zato smo ti složili početni fid. Možeš da ga podesiš usput, dok razgledaš.",
+      "tonight": "Večeras",
+      "tonightWithPick": "1 događaj koji vredi pogledati",
+      "tonightWithoutPick": "Svrati opet uskoro",
+      "thisWeek": "Ove nedelje",
+      "weekMatches": "Događaji za tebe od klubova sa kampusa Waterloo: {{count}}",
+      "clubsToFollow": "Klubovi za praćenje",
+      "clubSuggestions": "3 predloga",
+      "freeFoodAlerts": "Obaveštenja o besplatnoj hrani",
+      "on": "Uklj.",
+      "off": "Isklj."
+    },
+    "proUnlock": {
+      "badge": "Pro na probu, 2 nedelje",
+      "title": "Sada imaš Wat2Do Pro",
+      "description": "Otkrivaj kampus po svom ukusu 14 dana. Ništa ne plaćaš.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Radar za kampus je otključan",
+      "visualDescription": "Obaveštenja po tvojoj meri, događaji na koje dolaziš i plan za nedelju, sve na jednom mestu.",
+      "benefits": {
+        "save": "Klikni „Dolazim” na događajima",
+        "follow": "Zaprati klubove",
+        "alerts": "Odmah saznaj za događaje koji ti odgovaraju",
+        "calendar": "Poveži događaje sa svojim kalendarom",
+        "food": "Primaj podsetnike za besplatnu hranu i potvrdu dolaska",
+        "profile": "Otključaj svoj profil interesovanja na kampusu"
+      }
+    },
+    "challenge": {
+      "title": "Koristi Wat2Do ove nedelje i zadrži Pro",
+      "description": "Klikni „Dolazim” na 3 događaja ove nedelje i produži Pro za 7 dana.",
+      "label": "Izazov: istraži kampus",
+      "progress": "Događaji: {{count}} / {{total}}",
+      "reward": "Nagrada: +7 dana Pro paketa",
+      "progressAria": "Napredak u izazovu",
+      "markedInterested": "{{count}} događaj označen sa „Dolazim” tokom uvoda",
+      "markedInterested_one": "{{count}} događaj označen sa „Dolazim” tokom uvoda",
+      "markedInterested_few": "{{count}} događaja označena sa „Dolazim” tokom uvoda",
+      "markedInterested_other": "{{count}} događaja označeno sa „Dolazim” tokom uvoda"
+    },
+    "home": {
+      "badge": "Demo je završen",
+      "title": "Ćao, evo šta vredi pogledati ove nedelje.",
+      "description": "Ovako bi izgledala tvoja početna strana. Nikakvi podaci nisu sačuvani.",
+      "recommended": "Preporučeno za tebe",
+      "proTrialBadge": "Pro na probu: 14 dana",
+      "saved": "Dolazim ove nedelje",
+      "freeFood": "Besplatna hrana u blizini",
+      "freeFoodPreview": "Veče pice, SLC Great Hall, čet. 18:00",
+      "trialEnds": "Probni period se završava za 14 dana",
+      "clubs": "Klubovi koji bi mogli da ti se svide",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "Još 14 dana"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Prijatelj",
+        "clubExec": "Uprava kluba",
+        "orientation": "Nedelja za brucoše",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Pretraga",
+        "poster": "Plakat",
+        "other": "Drugo"
+      },
+      "interests": {
+        "freeFood": "Besplatna hrana",
+        "meetPeople": "Upoznavanje ljudi",
+        "careerEvents": "Karijera",
+        "tech": "Tehnologija",
+        "arts": "Umetnost",
+        "culture": "Kultura",
+        "sports": "Sport",
+        "studySessions": "Zajedničko učenje",
+        "volunteering": "Volontiranje",
+        "parties": "Žurke",
+        "chillSocials": "Opuštena druženja",
+        "somethingRandom": "Nešto neočekivano"
+      },
+      "availability": {
+        "tonight": "Večeras",
+        "weekdaysAfterClass": "Radnim danima posle predavanja",
+        "weekends": "Vikendom",
+        "lunchBreaks": "U pauzi za ručak",
+        "evenings": "Uveče",
+        "flexible": "Mogu bilo kad"
+      },
+      "social": {
+        "solo": "Solo",
+        "friends": "S prijateljima",
+        "meet_people": "Želim da upoznam ljude"
+      }
+    }
+  }
+}

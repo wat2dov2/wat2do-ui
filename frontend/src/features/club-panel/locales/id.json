@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Kembali ke panel klub",
+    "title": "Panel klub",
+    "description": "Kelola acara, posisi, dan anggota klubmu",
+    "eventsDesc": "Acara klubmu beserta tiketnya",
+    "positionsDesc": "Posisi yang dibuka klubmu",
+    "members": "Tim pengelola",
+    "membersDesc": "Kelola anggota klub",
+    "counts": {
+      "upcomingEvents": "Acara mendatang",
+      "openPositions": "Posisi yang dibuka",
+      "activeMembers": "Anggota aktif"
+    },
+    "preview": {
+      "open": "Lihat pratinjau",
+      "badge": "Pratinjau",
+      "title": "Tampilan klubmu di mata pengunjung",
+      "description": "Tombol di sini cuma contoh tampilan."
+    },
+    "memberColumns": {
+      "name": "Nama",
+      "email": "Email",
+      "role": "Peran",
+      "joined": "Bergabung",
+      "requested": "Diajukan"
+    },
+    "noMembersYet": "Belum ada anggota",
+    "noMembersDesc": "Tambahkan anggota ke klubmu biar muncul di sini",
+    "enterEmail": "Masukkan alamat email",
+    "removeMemberConfirm": "Yakin mau mengeluarkan anggota ini? Dia tidak akan bisa mengelola klub ini lagi.\n\nEmail: {{email}}",
+    "addSuccess": "Anggota sudah ditambahkan!",
+    "removeSuccess": "Anggota sudah dikeluarkan",
+    "noActiveClubSelected": "Belum ada klub yang dipilih",
+    "noActiveClubSelectedDesc": "Saat ini kamu belum punya profil klub yang aktif. Pilih atau gabung ke klub dulu, ya.",
+    "inviteOrAddManager": "Undang atau tambah pengelola",
+    "inviteOrAddManagerDesc": "Undang siapa saja lewat alamat email untuk bantu mengelola klubmu. Mereka otomatis ditambahkan begitu membuat akun atau masuk.",
+    "sending": "Mengirim...",
+    "inviteAddManagerButton": "Undang / tambah pengelola",
+    "currentlyAuthorizedManagers": "Pengelola saat ini untuk",
+    "searchManagersPlaceholder": "Cari pengelola lewat nama atau email...",
+    "loadingClubMembers": "Memuat anggota klub...",
+    "pendingInvitations": "Undangan yang belum diterima ({{count}})",
+    "pendingInvitationsDesc": "Orang yang sudah diundang untuk mengelola klub ini, tapi belum membuat akun atau masuk.",
+    "emailAddress": "Alamat email",
+    "invitedAt": "Diundang pada",
+    "expiresAt": "Berlaku sampai",
+    "revokeInvitationTitle": "Cabut undangan",
+    "roleOwner": "Pemilik",
+    "roleOfficer": "Pengurus",
+    "roleMember": "Anggota",
+    "remove": "Keluarkan",
+    "joinDiscord": "Gabung ke server Discord",
+    "invitationSentSuccess": "Undangan sudah dikirim ke {{email}}!",
+    "revokeInvitationConfirm": "Yakin mau mencabut undangan untuk {{email}}?",
+    "addManagerFailed": "Gagal menambahkan pengelola atau mengirim undangan.",
+    "invitationRevokedSuccess": "Undangan sudah dicabut",
+    "revokeInvitationFailed": "Gagal mencabut undangan.",
+    "loadManagementFailed": "Gagal memuat data tim pengelola.",
+    "payoutsDesc": "Terima uang hasil penjualan tiket lewat Stripe",
+    "payouts": {
+      "title": "Pencairan",
+      "intro": "Saat klubmu menjual tiket, uangnya langsung masuk ke rekening bank klub lewat Stripe.",
+      "fees": "Stripe memotong sekitar 2,9% + 30¢ dari setiap pesanan. Sisanya untuk klubmu.",
+      "timing": "Stripe otomatis mengirim uangnya ke bank kamu, biasanya beberapa hari kerja setelah setiap penjualan. Pencairan dana pertama bisa memakan waktu 7 sampai 14 hari.",
+      "currency": "Harga tiketmu dalam {{currency}}.",
+      "setUp": "Atur pencairan dana",
+      "continueSetup": "Lanjutkan pengaturan",
+      "openDashboard": "Buka dasbor Stripe",
+      "failed": "Stripe tidak bisa dihubungi. Coba lagi, ya.",
+      "states": {
+        "notConnected": {
+          "label": "Belum diatur",
+          "description": "Sekitar 5 menit di halaman aman Stripe: siapkan rekening bank klubmu dan kartu identitas salah satu pengurus."
+        },
+        "inProgress": {
+          "label": "Sedikit lagi",
+          "description": "Stripe masih butuh beberapa data sebelum klubmu bisa menerima pembayaran."
+        },
+        "payoutsPaused": {
+          "label": "Perlu tindakan",
+          "description": "Klubmu sudah bisa menjual tiket, tapi Stripe masih butuh data tambahan sebelum bisa mengirim uang ke bank kamu."
+        },
+        "ready": {
+          "label": "Siap",
+          "description": "Klubmu sudah bisa menjual tiket. Dana otomatis dicairkan ke rekening bank kamu."
+        }
+      }
+    },
+    "removeMemberFailed": "Gagal mengeluarkan anggota."
+  }
+}

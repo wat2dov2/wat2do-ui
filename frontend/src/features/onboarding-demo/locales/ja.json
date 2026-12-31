@@ -1,0 +1,163 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "初期設定の進み具合",
+      "start": "スタート",
+      "personalize": "好みを設定",
+      "discover": "見つける",
+      "unlock": "Proを体験"
+    },
+    "chrome": {
+      "demo": "デモ"
+    },
+    "actions": {
+      "continue": "続ける",
+      "back": "戻る",
+      "showMyWeek": "自分の1週間を見る",
+      "great": "OK",
+      "finish": "終了",
+      "done": "完了",
+      "continueWithoutPicks": "選ばずに続ける",
+      "editPicks": "選択を編集",
+      "restartDemo": "デモを最初から見る"
+    },
+    "source": {
+      "eyebrow": "デモのプレビュー",
+      "title": "Wat2Doへようこそ",
+      "question": "どこでWat2Doを知りましたか？",
+      "groupLabel": "Wat2Doを知ったきっかけ",
+      "previewLabel": "プレビュー：キャンパスイベントの例"
+    },
+    "intent": {
+      "title": "ふだん、どんなものを探していますか？",
+      "description": "いくつか選んでください。最初のフィードを好みに合わせて作ります。",
+      "groupLabel": "キャンパスで興味があること",
+      "previewReady": "好みに合うフィードを作成中",
+      "previewEmpty": "選ばなくても、キャンパス中から開催予定のイベントを探します。"
+    },
+    "availability": {
+      "title": "ふだん、いつ空いていますか？",
+      "description": "実際に行けるイベントを探しやすくなります。",
+      "groupLabel": "空いている時間",
+      "socialTitle": "ふだん、誰と行きますか？",
+      "socialGroupLabel": "誰と行くか",
+      "weekPreviewTitle": "1週間をひと目でチェック",
+      "emptyWeek": "空いている時間を選ぶと、1週間のプレビューが見られます"
+    },
+    "eventMatch": {
+      "eyebrow": "デモのプレビュー：イベントの例",
+      "title": "本当に行きたくなりそうなイベントが見つかりました",
+      "description": "気になるものをいくつか選んでください。",
+      "pickedStatus": "{{count}}/3件を選択中：続けるには2件以上必要です",
+      "reactionGroup": "「{{title}}」への反応",
+      "reactions": {
+        "interested": "参加する",
+        "maybe": "迷い中",
+        "notForMe": "興味なし"
+      }
+    },
+    "payoff": {
+      "title": "いい感じです。キャンパスレーダーの準備ができました。",
+      "matched": "今週は、好みに合うイベントが{{count}}件あります。",
+      "strongestVibe": "いちばん合いそうな雰囲気：{{vibe}}",
+      "bestNight": "出かけるなら、木曜の夜がいちばんよさそうです。",
+      "fallback": "最初のキャンパスフィードができました。",
+      "vibeAndMore": "{{vibes}}など"
+    },
+    "buildWeek": {
+      "title": "Wat2Doで過ごす最初の1週間ができました",
+      "descriptionWithPicks": "参加予定のイベント、好みに合うサークル、出かけるのにぴったりな夜がそろいました。",
+      "descriptionWithoutPicks": "代わりに、おすすめのフィードを用意しました。見ながら好みに合わせていけます。",
+      "tonight": "今夜",
+      "tonightWithPick": "チェックしたいイベントが1件",
+      "tonightWithoutPick": "また見に来てください",
+      "thisWeek": "今週",
+      "weekMatches": "Waterloo周辺のサークルから、好みに合うイベントが{{count}}件",
+      "clubsToFollow": "フォローしたいサークル",
+      "clubSuggestions": "おすすめ3団体",
+      "freeFoodAlerts": "無料フードの通知",
+      "on": "オン",
+      "off": "オフ"
+    },
+    "proUnlock": {
+      "badge": "Proの2週間無料体験",
+      "title": "Wat2Do Proにアップグレードされました",
+      "description": "好みに合ったキャンパス情報を14日間楽しめます。支払いは不要です。",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "キャンパスレーダーが使えます",
+      "visualDescription": "好みに合わせた通知、参加予定のイベント、1週間の予定を、まとめて1か所で見られます。",
+      "benefits": {
+        "save": "イベントで「参加する」を押す",
+        "follow": "サークルをフォロー",
+        "alerts": "好みに合うイベントの通知をすぐに受け取る",
+        "calendar": "イベントをカレンダーと同期",
+        "food": "無料フードと参加登録のリマインダーを受け取る",
+        "profile": "キャンパスでの好みがわかるプロフィールを見る"
+      }
+    },
+    "challenge": {
+      "title": "今週Wat2Doを使って、Proを続けましょう",
+      "description": "今週、3件のイベントで「参加する」を押すと、Proが7日間延長されます。",
+      "label": "キャンパス探検チャレンジ",
+      "progress": "{{count}}/{{total}}件のイベント",
+      "reward": "特典：Proを7日間延長",
+      "progressAria": "チャレンジの進み具合",
+      "markedInterested": "初期設定で「参加する」を押したイベント：{{count}}件",
+      "markedInterested_other": "初期設定で「参加する」を押したイベント：{{count}}件"
+    },
+    "home": {
+      "badge": "デモ完了",
+      "title": "こんにちは！今週チェックしたいイベントはこちらです。",
+      "description": "これは自分専用ホームのプレビューです。データは保存されていません。",
+      "recommended": "おすすめ",
+      "proTrialBadge": "Pro無料体験：14日間",
+      "saved": "今週の参加予定",
+      "freeFood": "近くの無料フード",
+      "freeFoodPreview": "SLC Great Hallでピザナイト：木曜18:00",
+      "trialEnds": "無料体験はあと14日で終了",
+      "clubs": "気に入りそうなサークル",
+      "clubsPreview": "EngSoc、CS Club、Velocity",
+      "remaining": "残り14日"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "友だち",
+        "clubExec": "サークルの幹部",
+        "orientation": "オリエンテーション",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "検索",
+        "poster": "ポスター",
+        "other": "その他"
+      },
+      "interests": {
+        "freeFood": "無料フード",
+        "meetPeople": "友だち作り",
+        "careerEvents": "キャリアイベント",
+        "tech": "テック",
+        "arts": "アート",
+        "culture": "文化",
+        "sports": "スポーツ",
+        "studySessions": "勉強会",
+        "volunteering": "ボランティア",
+        "parties": "パーティー",
+        "chillSocials": "ゆるい集まり",
+        "somethingRandom": "ちょっと意外なもの"
+      },
+      "availability": {
+        "tonight": "今夜",
+        "weekdaysAfterClass": "平日の授業後",
+        "weekends": "週末",
+        "lunchBreaks": "昼休み",
+        "evenings": "夜",
+        "flexible": "いつでもOK"
+      },
+      "social": {
+        "solo": "ひとりで",
+        "friends": "友だちと",
+        "meet_people": "新しい友だちを作りたい"
+      }
+    }
+  }
+}

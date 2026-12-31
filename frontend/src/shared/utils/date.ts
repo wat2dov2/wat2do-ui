@@ -1,5 +1,5 @@
 import { controlBox } from "@/shared/config/controlBox";
-import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
+import { dateLocales, dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
 // Each is built once and kept, as dateTimeFormat keeps its own.
@@ -8,7 +8,7 @@ const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
 function relativeDayFormat(locale: string): Intl.RelativeTimeFormat {
   let formatter = relativeTimeFormats.get(locale);
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    formatter = new Intl.RelativeTimeFormat(dateLocales(locale), { numeric: "auto" });
     relativeTimeFormats.set(locale, formatter);
   }
   return formatter;
@@ -192,7 +192,7 @@ function unitFormat(locale: string, unit: "day" | "hour" | "minute", unitDisplay
   const key = `${locale}|${unit}|${unitDisplay}`;
   let formatter = unitFormats.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay });
+    formatter = new Intl.NumberFormat(dateLocales(locale), { style: "unit", unit, unitDisplay });
     unitFormats.set(key, formatter);
   }
   return formatter;
@@ -267,9 +267,16 @@ export function getRecencyBadge(
 }
 
 /**
+ * Languages whose longest weekday and date ("понедельник, 22 марта") do not fit
+ * a card on a small phone, which would cut off the month.
+ */
+const SHORT_WEEKDAY_LANGUAGES = new Set(["de", "el", "kn", "ml", "pl", "pt", "ru", "te", "th", "uk", "vi"]);
+
+/**
  * Format an event date for compact card display.
  * Today and tomorrow use localized relative labels; later dates use the full
- * localized weekday so cards never abbreviate Monday to Mon, for example.
+ * localized weekday wherever it fits, so cards never abbreviate Monday to Mon,
+ * for example.
  */
 export function formatCardDate(
   event: { occurrences?: Occurrence[] },
@@ -293,7 +300,7 @@ export function formatCardDate(
     if (sameDay(day, addCalendarDays(today, 1))) return formatRelativeDate(1);
 
     return dateTimeFormat(locale, {
-      weekday: "long",
+      weekday: SHORT_WEEKDAY_LANGUAGES.has(locale) ? "short" : "long",
       month: "short",
       day: "numeric",
       timeZone,

@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Paramèt ou yo anrejistre.",
+    "saveError": "Nou pa rive anrejistre paramèt ou yo. Chanjman ou te fè yo toujou la.",
+    "tabs": {
+      "profile": "Pwofil",
+      "notifications": "Notifikasyon",
+      "appearance": "Aparans",
+      "promoter": "Pwogram pwomotè"
+    },
+    "profile": {
+      "title": "Enfòmasyon pwofil",
+      "description": "Jere enfòmasyon ak preferans pwofil ou a",
+      "status": "Estati pwofil la",
+      "statusComplete": "Pwofil ou a pare, li konplè",
+      "statusIncomplete": "Konplete pwofil ou a pou anrejistre preferans ou pou evènman sou kanpis la",
+      "email": "Imèl",
+      "editProfile": "Modifye pwofil la",
+      "completeProfile": "Konplete pwofil la",
+      "school": "Inivèsite",
+      "selectSchool": "Chwazi yon inivèsite",
+      "faculty": "Fakilte",
+      "selectFaculty": "Chwazi yon fakilte",
+      "firstYearStudent": "Etidyan premye ane",
+      "interests": "Sa ou renmen",
+      "selectInterests": "Chwazi sa ou renmen",
+      "avatarAlt": "Avata",
+      "changeAvatar": "Chwazi yon nouvo avata"
+    },
+    "notifications": {
+      "title": "Preferans notifikasyon",
+      "description": "Chwazi kijan ou vle resevwa nouvèl sou evènman ak mizajou yo",
+      "morningEmail": "Imèl maten",
+      "morningEmailDesc": "A 9è nan maten, resevwa tout evènman ak pòs ki ajoute nan inivèsite ou a nan dènye 24 èdtan yo.",
+      "eventReminder": "Rapèl evènman",
+      "eventReminderDesc": "Resevwa yon imèl anviwon inèdtan anvan yon evènman ou chwazi.",
+      "eventChange": "Avi lè yon evènman chanje",
+      "eventChangeDesc": "Resevwa yon imèl touswit lè yon evènman ou chwazi chanje.",
+      "loadFailed": "Nou pa rive jwenn preferans notifikasyon ou yo.",
+      "retry": "Eseye ankò"
+    },
+    "appearance": {
+      "language": "Lang",
+      "languageDescription": "Chwazi lang ou pito a"
+    }
+  }
+}

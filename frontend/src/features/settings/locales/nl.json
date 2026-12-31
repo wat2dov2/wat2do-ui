@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Je instellingen zijn opgeslagen.",
+    "saveError": "We konden je instellingen niet opslaan. Wat je hebt veranderd, staat er nog.",
+    "tabs": {
+      "profile": "Profiel",
+      "notifications": "Meldingen",
+      "appearance": "Weergave",
+      "promoter": "Promoterprogramma"
+    },
+    "profile": {
+      "title": "Profielgegevens",
+      "description": "Beheer je profielgegevens en voorkeuren",
+      "status": "Profielstatus",
+      "statusComplete": "Je profiel is helemaal ingevuld",
+      "statusIncomplete": "Vul je profiel aan om je voorkeuren voor campusevents op te slaan",
+      "email": "E-mailadres",
+      "editProfile": "Profiel bewerken",
+      "completeProfile": "Profiel aanvullen",
+      "school": "Universiteit",
+      "selectSchool": "Kies een universiteit",
+      "faculty": "Faculteit",
+      "selectFaculty": "Kies een faculteit",
+      "firstYearStudent": "Eerstejaars",
+      "interests": "Interesses",
+      "selectInterests": "Kies je interesses",
+      "avatarAlt": "Avatar",
+      "changeAvatar": "Kies een nieuwe avatar"
+    },
+    "notifications": {
+      "title": "Voorkeuren voor meldingen",
+      "description": "Kies hoe je op de hoogte wilt blijven van events en updates",
+      "morningEmail": "Ochtendmail",
+      "morningEmailDesc": "Krijg om 9:00 uur alle events en vacatures die de afgelopen 24 uur bij je universiteit zijn toegevoegd.",
+      "eventReminder": "Eventherinneringen",
+      "eventReminderDesc": "Krijg een mail, ongeveer een uur voordat een event begint dat je hebt gekozen.",
+      "eventChange": "Meldingen bij eventwijzigingen",
+      "eventChangeDesc": "Krijg meteen een mail als er iets verandert aan een event dat je hebt gekozen.",
+      "loadFailed": "We konden je voorkeuren voor meldingen niet laden.",
+      "retry": "Opnieuw proberen"
+    },
+    "appearance": {
+      "language": "Taal",
+      "languageDescription": "Kies je taal"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Podešavanja su sačuvana.",
+    "saveError": "Nismo uspeli da sačuvamo podešavanja. Tvoje izmene su i dalje ovde.",
+    "tabs": {
+      "profile": "Profil",
+      "notifications": "Obaveštenja",
+      "appearance": "Izgled",
+      "promoter": "Program plakatiranja"
+    },
+    "profile": {
+      "title": "Podaci o profilu",
+      "description": "Izmeni podatke i podešavanja svog profila",
+      "status": "Status profila",
+      "statusComplete": "Tvoj profil je podešen i popunjen",
+      "statusIncomplete": "Popuni profil da sačuvaš kakvi te događaji na kampusu zanimaju",
+      "email": "Mejl",
+      "editProfile": "Izmeni profil",
+      "completeProfile": "Popuni profil",
+      "school": "Univerzitet",
+      "selectSchool": "Izaberi univerzitet",
+      "faculty": "Fakultet",
+      "selectFaculty": "Izaberi fakultet",
+      "firstYearStudent": "Prva godina",
+      "interests": "Interesovanja",
+      "selectInterests": "Izaberi šta te zanima",
+      "avatarAlt": "Avatar",
+      "changeAvatar": "Izaberi nov avatar"
+    },
+    "notifications": {
+      "title": "Podešavanja obaveštenja",
+      "description": "Izaberi kako da te obaveštavamo o događajima i novostima",
+      "morningEmail": "Jutarnji mejl",
+      "morningEmailDesc": "U 9:00 ti stižu svi događaji i pozicije dodati na tvom univerzitetu u poslednja 24 sata.",
+      "eventReminder": "Podsetnici za događaje",
+      "eventReminderDesc": "Stiže ti mejl oko sat vremena pre izabranog događaja.",
+      "eventChange": "Obaveštenja o izmenama događaja",
+      "eventChangeDesc": "Mejl ti stiže odmah kad se izabrani događaj promeni.",
+      "loadFailed": "Nismo uspeli da učitamo tvoja podešavanja obaveštenja.",
+      "retry": "Probaj ponovo"
+    },
+    "appearance": {
+      "language": "Jezik",
+      "languageDescription": "Izaberi jezik koji ti odgovara"
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Kote ou rive nan etap yo",
+      "start": "Kòmanse",
+      "personalize": "Pèsonalize",
+      "discover": "Dekouvri",
+      "unlock": "Debloke"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Kontinye",
+      "back": "Retounen",
+      "showMyWeek": "Montre semèn mwen",
+      "great": "Bèl bagay",
+      "finish": "Fini",
+      "done": "Fini",
+      "continueWithoutPicks": "Kontinye san chwazi",
+      "editPicks": "Modifye chwa yo",
+      "restartDemo": "Rekòmanse demo a"
+    },
+    "source": {
+      "eyebrow": "Apèsi demo a",
+      "title": "Byenveni sou Wat2Do",
+      "question": "Ki kote ou tande pale de nou?",
+      "groupLabel": "Kijan ou fè tande pale de Wat2Do",
+      "previewLabel": "Apèsi: egzanp evènman sou kanpis la"
+    },
+    "intent": {
+      "title": "Kisa ou konn ap chèche?",
+      "description": "Chwazi kèk ladan yo. N ap sèvi ak yo pou nou prepare premye lis evènman ou.",
+      "groupLabel": "Sa ou renmen sou kanpis la",
+      "previewReady": "Lis ou a ap pran fòm",
+      "previewEmpty": "N ap jwenn evènman k ap vini sou kanpis la pou ou kanmenm."
+    },
+    "availability": {
+      "title": "Kilè ou konn lib?",
+      "description": "Sa ede nou jwenn evènman ou ka ale vre.",
+      "groupLabel": "Lè ou lib",
+      "socialTitle": "Ak kiyès ou konn ale?",
+      "socialGroupLabel": "Ak kiyès ou prale",
+      "weekPreviewTitle": "Yon koudèy sou semèn ou",
+      "emptyWeek": "Chwazi lè ou lib pou w wè yon apèsi semèn ou"
+    },
+    "eventMatch": {
+      "eyebrow": "Apèsi demo a: egzanp evènman",
+      "title": "Nou jwenn evènman ou ta ka ale vre",
+      "description": "Chwazi kèk ladan yo ki atire ou.",
+      "pickedStatus": "{{count}}/3 chwazi: fòk ou chwazi omwen 2 pou kontinye",
+      "reactionGroup": "Reyaksyon pou {{title}}",
+      "reactions": {
+        "interested": "M prale",
+        "maybe": "Petèt",
+        "notForMe": "Pa pou mwen"
+      }
+    },
+    "payoff": {
+      "title": "Bèl bagay. Rada kanpis ou a pare.",
+      "matched": "Nou jwenn {{count}} evènman ki bon pou ou semèn sa a.",
+      "strongestVibe": "Sa ou pi renmen: {{vibe}}.",
+      "bestNight": "Sanble jedi swa se pi bon sware pou w soti.",
+      "fallback": "Premye lis evènman kanpis ou a pare.",
+      "vibeAndMore": "{{vibes}} + lòt ankò"
+    },
+    "buildWeek": {
+      "title": "Nou prepare premye semèn ou sou Wat2Do",
+      "descriptionWithPicks": "Tout bagay pare: evènman ou prale yo, klib ki bon pou ou ak pi bon sware pou w soti.",
+      "descriptionWithoutPicks": "Nou fè yon premye lis pou ou pito. Ou ka ajiste l pandan w ap gade sit la.",
+      "tonight": "Aswè a",
+      "tonightWithPick": "1 evènman ki merite yon koudèy",
+      "tonightWithoutPick": "Tounen vin gade talè",
+      "thisWeek": "Semèn sa a",
+      "weekMatches": "{{count}} sijesyon ki soti nan klib nan zòn Waterloo",
+      "clubsToFollow": "Klib pou w swiv",
+      "clubSuggestions": "3 sijesyon",
+      "freeFoodAlerts": "Alèt manje gratis",
+      "on": "Aktive",
+      "off": "Dezaktive"
+    },
+    "proUnlock": {
+      "badge": "Esè Pro 2 semèn",
+      "title": "Ou pase sou Wat2Do Pro",
+      "description": "Pwofite sijesyon pèsonalize sou kanpis la pandan 14 jou. Ou pa bezwen peye anyen.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Rada kanpis la debloke",
+      "visualDescription": "Alèt pèsonalize, evènman ou prale yo ak plan semèn ou: tout nan yon sèl kote.",
+      "benefits": {
+        "save": "Peze « M prale » sou evènman yo",
+        "follow": "Swiv klib",
+        "alerts": "Resevwa alèt ki bon pou ou touswit",
+        "calendar": "Senkwonize evènman yo ak kalandriye ou",
+        "food": "Resevwa rapèl pou manje gratis ak konfimasyon prezans",
+        "profile": "Debloke pwofil ki montre sa ou renmen sou kanpis la"
+      }
+    },
+    "challenge": {
+      "title": "Kenbe Pro: sèvi ak Wat2Do semèn sa a",
+      "description": "Peze « M prale » sou 3 evènman semèn sa a pou w gen 7 jou Pro anplis.",
+      "label": "Defi eksploratè kanpis la",
+      "progress": "{{count}} / {{total}} evènman",
+      "reward": "Rekonpans: +7 jou Pro",
+      "progressAria": "Pwogrè nan defi a",
+      "markedInterested": "{{count}} evènman kote ou te peze « M prale » pandan w t ap kòmanse",
+      "markedInterested_one": "{{count}} evènman kote ou te peze « M prale » pandan w t ap kòmanse",
+      "markedInterested_other": "{{count}} evènman kote ou te peze « M prale » pandan w t ap kòmanse"
+    },
+    "home": {
+      "badge": "Demo a fini",
+      "title": "Sak pase! Men sa ki merite yon koudèy semèn sa a.",
+      "description": "Sa a se yon apèsi paj akèy pèsonalize ou a: nou pa anrejistre okenn done.",
+      "recommended": "Nou rekòmande pou ou",
+      "proTrialBadge": "Esè Pro: 14 jou",
+      "saved": "Kote ou prale semèn sa a",
+      "freeFood": "Manje gratis toupre ou",
+      "freeFoodPreview": "Sware pitza nan SLC Great Hall: jedi 6:00 PM",
+      "trialEnds": "Esè a ap fini nan 14 jou",
+      "clubs": "Klib ou ta ka renmen",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "14 jou ki rete"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Zanmi",
+        "clubExec": "Manm egzekitif klib",
+        "orientation": "Semèn oryantasyon",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Rechèch",
+        "poster": "Afich",
+        "other": "Lòt"
+      },
+      "interests": {
+        "freeFood": "Manje gratis",
+        "meetPeople": "Rankontre moun",
+        "careerEvents": "Evènman karyè",
+        "tech": "Teknoloji",
+        "arts": "Atizay",
+        "culture": "Kilti",
+        "sports": "Espò",
+        "studySessions": "Etidye an gwoup",
+        "volunteering": "Travay volontè",
+        "parties": "Fèt",
+        "chillSocials": "Ti sware trankil",
+        "somethingRandom": "Yon ti sipriz"
+      },
+      "availability": {
+        "tonight": "Aswè a",
+        "weekdaysAfterClass": "Lasemèn apre kou",
+        "weekends": "Wikenn",
+        "lunchBreaks": "Poz midi",
+        "evenings": "Leswa",
+        "flexible": "M fleksib"
+      },
+      "social": {
+        "solo": "Poukont mwen",
+        "friends": "Ak zanmi",
+        "meet_people": "M vle rankontre moun"
+      }
+    }
+  }
+}

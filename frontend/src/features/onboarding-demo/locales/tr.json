@@ -1,0 +1,164 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Tanıtım adımları",
+      "start": "Başlangıç",
+      "personalize": "Kişiselleştir",
+      "discover": "Keşfet",
+      "unlock": "Kilidi aç"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Devam et",
+      "back": "Geri",
+      "showMyWeek": "Haftamı göster",
+      "great": "Harika",
+      "finish": "Bitir",
+      "done": "Tamam",
+      "continueWithoutPicks": "Seçim yapmadan devam et",
+      "editPicks": "Seçimleri düzenle",
+      "restartDemo": "Demoyu baştan başlat"
+    },
+    "source": {
+      "eyebrow": "Demo önizlemesi",
+      "title": "Wat2Do'ya hoş geldin",
+      "question": "Bizi nereden duydun?",
+      "groupLabel": "Wat2Do'yu nereden duydun?",
+      "previewLabel": "Önizleme: örnek kampüs etkinlikleri"
+    },
+    "intent": {
+      "title": "Genelde ne arıyorsun?",
+      "description": "Birkaç tane seç. İlk akışını buna göre hazırlayacağız.",
+      "groupLabel": "Kampüsteki ilgi alanların",
+      "previewReady": "Akışın şekillenmeye başlıyor",
+      "previewEmpty": "Yine de kampüsteki yaklaşan etkinlikleri bulacağız."
+    },
+    "availability": {
+      "title": "Genelde ne zaman boşsun?",
+      "description": "Böylece gerçekten gidebileceğin etkinlikleri bulabiliriz.",
+      "groupLabel": "Boş zamanların",
+      "socialTitle": "Genelde kiminle gidersin?",
+      "socialGroupLabel": "Kiminle gidiyorsun",
+      "weekPreviewTitle": "Haftana genel bakış",
+      "emptyWeek": "Haftanın önizlemesini görmek için boş zamanlarını seç"
+    },
+    "eventMatch": {
+      "eyebrow": "Demo önizlemesi: örnek etkinlikler",
+      "title": "Gerçekten gitmek isteyebileceğin etkinlikler bulduk",
+      "description": "Gözüne çarpan birkaç tanesini seç.",
+      "pickedStatus": "{{count}}/3 seçildi, devam etmek için en az 2 tane seç",
+      "reactionGroup": "{{title}} için tepkin",
+      "reactions": {
+        "interested": "Katılıyorum",
+        "maybe": "Belki",
+        "notForMe": "Bana göre değil"
+      }
+    },
+    "payoff": {
+      "title": "Güzel. Kampüs radarın hazır.",
+      "matched": "Bu hafta sana uyan {{count}} etkinlik var.",
+      "strongestVibe": "Sana en çok uyan: {{vibe}}.",
+      "bestNight": "Dışarı çıkmak için sana en uygun akşam perşembe gibi görünüyor.",
+      "fallback": "İlk kampüs akışın hazır.",
+      "vibeAndMore": "{{vibes}} ve dahası"
+    },
+    "buildWeek": {
+      "title": "İlk Wat2Do haftanı hazırladık",
+      "descriptionWithPicks": "Katılacağın etkinlikler, sana uyan kulüpler ve dışarı çıkmak için en iyi akşamlar hazır.",
+      "descriptionWithoutPicks": "Onun yerine sana bir başlangıç akışı hazırladık. Gezindikçe kendine göre ayarlayabilirsin.",
+      "tonight": "Bu akşam",
+      "tonightWithPick": "Göz atmaya değer 1 etkinlik",
+      "tonightWithoutPick": "Yakında tekrar bak",
+      "thisWeek": "Bu hafta",
+      "weekMatches": "Waterloo çevresindeki kulüplerden sana uyan {{count}} etkinlik",
+      "clubsToFollow": "Takip edebileceğin kulüpler",
+      "clubSuggestions": "3 öneri",
+      "freeFoodAlerts": "Ücretsiz yemek bildirimleri",
+      "on": "Açık",
+      "off": "Kapalı"
+    },
+    "proUnlock": {
+      "badge": "2 haftalık Pro denemesi",
+      "title": "Artık Wat2Do Pro kullanıyorsun",
+      "description": "14 gün boyunca kampüste sana göre önerilerin tadını çıkar. Ödeme gerekmez.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Kampüs radarın açıldı",
+      "visualDescription": "Sana özel bildirimler, katılacağın etkinlikler ve haftalık planın: hepsi tek yerde.",
+      "benefits": {
+        "save": "Etkinliklerde “Katılıyorum”a dokun",
+        "follow": "Kulüpleri takip et",
+        "alerts": "Sana uyan etkinliklerden anında haberdar ol",
+        "calendar": "Etkinlikleri takviminle senkronize et",
+        "food": "Ücretsiz yemekler ve katılım yanıtların için hatırlatma al",
+        "profile": "Kampüs Zevkleri profilinin kilidini aç"
+      }
+    },
+    "challenge": {
+      "title": "Bu hafta Wat2Do'yu kullan, Pro devam etsin",
+      "description": "Bu hafta 3 etkinlikte “Katılıyorum”a dokun, Pro 7 gün uzasın.",
+      "label": "Kampüs Kâşifi Görevi",
+      "progress": "{{count}} / {{total}} etkinlik",
+      "reward": "Ödül: +7 gün Pro",
+      "progressAria": "Görev ilerlemesi",
+      "markedInterested": "Tanıtım sırasında {{count}} etkinlikte “Katılıyorum” dedin",
+      "markedInterested_one": "Tanıtım sırasında {{count}} etkinlikte “Katılıyorum” dedin",
+      "markedInterested_other": "Tanıtım sırasında {{count}} etkinlikte “Katılıyorum” dedin"
+    },
+    "home": {
+      "badge": "Demo tamamlandı",
+      "title": "Selam, bu hafta göz atmaya değer olanlar burada.",
+      "description": "Bu, sana özel ana sayfanın önizlemesi. Hiçbir veri kaydedilmedi.",
+      "recommended": "Sana önerilenler",
+      "proTrialBadge": "Pro denemesi: 14 gün",
+      "saved": "Bu hafta katılacakların",
+      "freeFood": "Yakınında ücretsiz yemek",
+      "freeFoodPreview": "SLC Great Hall'da pizza gecesi, Per 18:00",
+      "trialEnds": "Deneme 14 gün sonra bitiyor",
+      "clubs": "Hoşuna gidebilecek kulüpler",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "14 gün kaldı"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Arkadaş",
+        "clubExec": "Kulüp yönetim kurulu",
+        "orientation": "Oryantasyon",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Arama",
+        "poster": "Afiş",
+        "other": "Diğer"
+      },
+      "interests": {
+        "freeFood": "Ücretsiz yemek",
+        "meetPeople": "Yeni insanlarla tanışma",
+        "careerEvents": "Kariyer etkinlikleri",
+        "tech": "Teknoloji",
+        "arts": "Sanat",
+        "culture": "Kültür",
+        "sports": "Spor",
+        "studySessions": "Birlikte ders çalışma",
+        "volunteering": "Gönüllülük",
+        "parties": "Partiler",
+        "chillSocials": "Rahat buluşmalar",
+        "somethingRandom": "Sürpriz bir şey"
+      },
+      "availability": {
+        "tonight": "Bu akşam",
+        "weekdaysAfterClass": "Hafta içi ders çıkışı",
+        "weekends": "Hafta sonları",
+        "lunchBreaks": "Öğle araları",
+        "evenings": "Akşamları",
+        "flexible": "Bana her zaman uyar"
+      },
+      "social": {
+        "solo": "Tek başıma",
+        "friends": "Arkadaşlarımla",
+        "meet_people": "Yeni insanlarla tanışmak istiyorum"
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "notifications": {
+    "title": "Arifa",
+    "open": "Arifa",
+    "openUnread": "Arifa, mpya {{count}}",
+    "openUnread_one": "Arifa, mpya {{count}}",
+    "openUnread_other": "Arifa, mpya {{count}}",
+    "unread": "Mpya:",
+    "loading": "Tunapakia arifa zako",
+    "loadFailed": "Imeshindikana kupakia arifa zako.",
+    "empty": "Umeona arifa zote",
+    "emptyDescription": "Kila barua pepe tunayokutumia inaonekana hapa pia.",
+    "kinds": {
+      "morning_email": {
+        "title": "Barua pepe ya asubuhi",
+        "text": "Ona mambo mapya chuoni kwako leo."
+      },
+      "event_reminder": {
+        "title": "Kikumbusho: {{name}}",
+        "text": "Tukio linaanza takriban {{duration}} baada ya kikumbusho hiki."
+      },
+      "event_change": {
+        "title": "Mabadiliko: {{name}}",
+        "text": "Muda, mahali au maelezo ya tukio yamesasishwa."
+      },
+      "event_cancelled": {
+        "title": "Limeghairiwa: {{name}}",
+        "text": "Klabu imeghairi tukio hili."
+      },
+      "tickets": {
+        "title": "Tiketi yako ya {{name}}",
+        "titleMany": "Tiketi zako za {{name}}",
+        "text": "Onyesha msimbo wa QR mlangoni."
+      },
+      "ticket_refunded": {
+        "title": "Marejesho ya pesa: {{name}}",
+        "text": "Pesa zako ziko njiani kukurudia."
+      },
+      "refund_requested": {
+        "title": "Ombi la kurejeshewa pesa: {{name}}",
+        "text": "Kuna mtu ameomba klabu yako imrejeshee pesa."
+      },
+      "refund_declined": {
+        "title": "Ombi la kurejeshewa pesa limekataliwa: {{name}}",
+        "text": "Tiketi yako bado inatumika."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Klabu yako {{name}} iko hewani",
+          "claim": "Sasa unaweza kusimamia {{name}}",
+          "event": "Tukio lako {{name}} liko hewani",
+          "position": "Nafasi yako {{name}} iko hewani",
+          "text": "Tumekubali ombi lako."
+        },
+        "rejected": {
+          "club": "Klabu yako {{name}} haijakubaliwa",
+          "claim": "Dai lako la umiliki wa {{name}} halijakubaliwa",
+          "event": "Tukio lako {{name}} halijakubaliwa",
+          "position": "Nafasi yako {{name}} haijakubaliwa",
+          "text": "Jibu barua pepe yetu ukiwa na maswali."
+        }
+      },
+      "club_invitation": {
+        "title": "Umealikwa kusaidia kusimamia {{name}}",
+        "text": "Kubali mwaliko ili uweze kutumia paneli ya klabu."
+      }
+    }
+  }
+}

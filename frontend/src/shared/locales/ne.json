@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "क्यान्सिल",
+    "confirm": "पक्का",
+    "saving": "सेभ हुँदैछ...",
+    "edit": "एडिट",
+    "delete": "डिलिट",
+    "success": "सफल भयो",
+    "error": "समस्या",
+    "search": "खोज्नुहोस्",
+    "later": "पछि",
+    "or": "वा",
+    "separatorBullet": "•",
+    "free": "फ्री",
+    "backToTop": "माथि जानुहोस्",
+    "cancelled": "रद्द भयो",
+    "registration": "दर्ता",
+    "registrationRequired": "दर्ता चाहिन्छ",
+    "price": "मूल्य: {{price}}",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय",
+    "yes": "हो",
+    "no": "होइन",
+    "live": "लाइभ",
+    "none": "कुनै छैन",
+    "noDescription": "विवरण छैन",
+    "justNow": "भर्खरै",
+    "minuteAgo": "{{count}} मिनेट अघि",
+    "minuteAgo_one": "{{count}} मिनेट अघि",
+    "minuteAgo_other": "{{count}} मिनेट अघि",
+    "hourAgo": "{{count}} घण्टा अघि",
+    "hourAgo_one": "{{count}} घण्टा अघि",
+    "hourAgo_other": "{{count}} घण्टा अघि",
+    "dayAgo": "{{count}} दिन अघि",
+    "dayAgo_one": "{{count}} दिन अघि",
+    "dayAgo_other": "{{count}} दिन अघि",
+    "minuteAgoCompact": "{{count}} मिनेट अघि",
+    "hourAgoCompact": "{{count}} घण्टा अघि",
+    "dayAgoCompact": "{{count}} दिन अघि",
+    "moreFilters": "थप फिल्टर",
+    "event": "इभेन्ट",
+    "events": "इभेन्ट",
+    "generating": "बन्दैछ...",
+    "pleaseWait": "एकछिन पर्खनुहोस्...",
+    "submitting": "सबमिट हुँदैछ...",
+    "uploading": "अपलोड हुँदैछ…",
+    "loading": "लोड हुँदैछ...",
+    "loadingStatus": "लोड हुँदैछ",
+    "loadingPage": "पेज लोड हुँदैछ...",
+    "actions": "एक्सन",
+    "view": "हेर्नुहोस्",
+    "never": "कहिल्यै होइन",
+    "back": "पछाडि",
+    "continue": "अगाडि",
+    "tryAgain": "फेरि प्रयास गर्नुहोस्",
+    "at": "·",
+    "of": "/",
+    "share": "सेयर",
+    "export": "एक्सपोर्ट",
+    "addToCalendar": "क्यालेन्डरमा राख्नुहोस्",
+    "report": "रिपोर्ट",
+    "download": "डाउनलोड",
+    "done": "भयो",
+    "close": "बन्द",
+    "copied": "कपी भयो",
+    "copy": "कपी",
+    "copyFailed": "कपी भएन। टेक्स्ट छानेर आफैं कपी गर्नुहोस्।",
+    "closeDialog": "डायलग बन्द गर्नुहोस्",
+    "select": "छान्नुहोस्…",
+    "selectPlaceholder": "छान्नुहोस्...",
+    "imageLoadErrorAlt": "फोटो लोड भएन",
+    "logo": "लोगो",
+    "clearFilters": "फिल्टर हटाउनुहोस्",
+    "all": "सबै",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} थपियो</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "नयाँ"
+    },
+    "addedToWat2Do": "Wat2Doमा थपिएको:",
+    "postedBy": "पोस्ट गर्ने",
+    "scrollBack": "पछाडि स्क्रोल",
+    "scrollForward": "अगाडि स्क्रोल"
+  },
+  "errorBoundary": {
+    "title": "केही गडबड भयो",
+    "message": "नसोचेको समस्या आयो। पेज रिफ्रेस गरेर हेर्नुहोस्।",
+    "refreshPage": "पेज रिफ्रेस गर्नुहोस्"
+  },
+  "navigation": {
+    "events": "इभेन्ट",
+    "submit": "सबमिट",
+    "clubs": "क्लब",
+    "positions": "पद",
+    "myEvents": "मेरा इभेन्ट",
+    "admin": "एडमिन",
+    "adminPanel": "एडमिन प्यानल",
+    "clubPanel": "क्लब प्यानल",
+    "clubPanelTooltip": "आफ्नो क्लब म्यानेज गर्नुहोस्",
+    "mission": "हाम्रो उद्देश्य",
+    "about": "हाम्रोबारे",
+    "primary": "मुख्य नेभिगेसन",
+    "openMenu": "नेभिगेसन मेनु खोल्नुहोस्",
+    "switchToLightMode": "लाइट मोडमा जानुहोस्",
+    "switchToDarkMode": "डार्क मोडमा जानुहोस्",
+    "profile": "प्रोफाइल"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "हामी {{schoolName}} नजिकको एउटा कम्पनीलाई साथ दिन यहाँ फ्रीमा त्यसको विज्ञापन राख्न चाहन्छौं।",
+      "cta": "फारम पठाउनुहोस्"
+    },
+    "examSeason": {
+      "message": "परीक्षाका लागि शुभकामना! 🍀",
+      "cta": "तनाव घटाउने इभेन्ट हेर्नुहोस्"
+    },
+    "localUniversity": "तपाईंको युनिभर्सिटी",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink> पप-अप: {{when}}, {{venue}}। कोड {{code}} हाल्दा {{discount}} छुट।",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> पप-अप: {{when}}। कोड {{code}} हाल्दा {{discount}} छुट।",
+      "cta": "पोस्ट हेर्नुहोस्",
+      "ctaWithoutPost": "इभेन्ट हेर्नुहोस्"
+    },
+    "termStart": {
+      "spring": "स्प्रिङ टर्म सुरु: {{date}}। अब धमाधम इभेन्ट आउँछन्, हेर्दै गर्नुहोस्! 🎒",
+      "winter": "विन्टर टर्म सुरु: {{date}}। अब धमाधम इभेन्ट आउँछन्, हेर्दै गर्नुहोस्! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "कुकीको छनोट",
+    "message": "Wat2Do अझ राम्रो बनाउन हामी एनालिटिक्सका लागि ऐच्छिक कुकी प्रयोग गर्छौं।",
+    "policy": "हाम्रो गोपनीयता नीति पढ्नुहोस्",
+    "reject": "अस्वीकार",
+    "accept": "स्वीकार",
+    "change": "कुकीको छनोट बदल्नुहोस्"
+  },
+  "siteMessage": {
+    "open": "Wat2Doलाई सोध्नुहोस्",
+    "title": "Wat2Doलाई सोध्नुहोस्",
+    "prompt": "नमस्ते! के-के हुँदैछ, कुनै क्लबबारे वा Wat2Doबारे मलाई सोध्नुहोस्। म AI हुँ, र हाम्रो टिमले पनि यी म्यासेज पढ्छ।",
+    "placeholder": "जे पनि सोध्नुहोस्",
+    "send": "पठाउनुहोस्",
+    "received": "धन्यवाद, हामीले पायौं! हाम्रो टिमको एक जनाले यो हेर्नुहुनेछ।",
+    "leaveEmail": "जवाफ चाहिए आफ्नो इमेल यहाँ टाइप गर्नुहोस्।",
+    "aiHelper": "AI सहयोगी",
+    "writing": "AI सहयोगी लेख्दैछ"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Wat2Doमा स्वागत छ",
+      "description": "क्याम्पसका इभेन्ट भेट्टाउनुहोस्, क्लबहरूसँग जोडिनुहोस्, र केही पनि नछुटाउनुहोस्।"
+    },
+    "signIn": {
+      "title": "लग इन",
+      "description": "कसरी अगाडि बढ्ने, छान्नुहोस्",
+      "username": "युजरनेम",
+      "signInToSavePreferences": "आफ्नो रोजाइ सेभ गर्न लग इन गर्नुहोस्",
+      "continueWithGoogle": "Googleबाट अगाडि बढ्नुहोस्"
+    },
+    "signOut": {
+      "logOut": "लग आउट"
+    },
+    "getStarted": "सुरु",
+    "profile": {
+      "title": "आफ्नो फ्याकल्टी छान्नुहोस्",
+      "description": "आफ्नो फ्याकल्टी र वर्ष छान्नुहोस्",
+      "firstYearQuestion": "तपाईं पहिलो वर्षको विद्यार्थी हुनुहुन्छ?"
+    },
+    "interests": {
+      "description": "आफूलाई मन पर्ने विषय छान्नुहोस्",
+      "selected": "छानिएका"
+    },
+    "allSet": {
+      "title": "सबै तयार छ!",
+      "description": "अब इभेन्ट हेर्न सुरु गर्न सक्नुहुन्छ",
+      "year": "वर्ष",
+      "firstYear": "पहिलो वर्ष",
+      "returningStudent": "दोस्रो वर्ष वा माथि",
+      "startExploring": "इभेन्ट हेर्नुहोस्"
+    },
+    "otp": {
+      "description": "{{email}}मा पठाइएको 6 अङ्कको कोड हाल्नुहोस्",
+      "verifying": "भेरिफाई हुँदैछ...",
+      "enterCode": "भेरिफिकेसन कोड हाल्नुहोस्",
+      "changeEmail": "इमेल बदल्नुहोस्",
+      "verifyEmail": "आफ्नो इमेल भेरिफाई गर्नुहोस्"
+    }
+  },
+  "filters": {
+    "filtersHeader": "फिल्टर",
+    "resetFilters": "फिल्टर रिसेट गर्नुहोस्",
+    "date": "मिति",
+    "startsFrom": "कहिलेदेखि",
+    "startDate": "सुरु हुने मिति",
+    "startTime": "सुरु हुने समय",
+    "title": "शीर्षक",
+    "location": "ठाउँ",
+    "price": "मूल्य",
+    "minimumPrice": "न्यूनतम मूल्य",
+    "added_at": "भर्खरै थपिएका",
+    "category": "प्रकार",
+    "food": "खाना",
+    "employersOnCampus": "नेटवर्किङ इभेन्ट",
+    "freeFoodOnCampus": "फ्री खाना",
+    "competitions": "प्रतियोगिता",
+    "featured": "फिचर्ड",
+    "sportsGame": "भार्सिटी गेम",
+    "recurring": "दोहोरिने",
+    "searchFood": "खाना खोज्नुहोस्...",
+    "addedSince": "कहिलेदेखि थपिएका",
+    "sort": "क्रम",
+    "min": "न्यूनतम",
+    "max": "अधिकतम",
+    "today": "आज",
+    "forYou": "तपाईंका लागि",
+    "going": "जाने",
+    "dateRange": "कहिलेदेखि कहिलेसम्म",
+    "dayOfWeek": "हप्ताको दिन",
+    "onlyShowEventsRequiringRegistration": "दर्ता चाहिने इभेन्ट मात्र देखाउनुहोस्",
+    "maxPrice": "अधिकतम मूल्य",
+    "asc": "बढ्दो",
+    "desc": "घट्दो",
+    "ascending": "बढ्दो क्रम",
+    "descending": "घट्दो क्रम",
+    "club": "क्लब",
+    "searchClub": "क्लब खोज्नुहोस्...",
+    "noClubs": "कुनै क्लब छैन",
+    "anyPrice": "जुनसुकै मूल्य",
+    "clearSection": "{{section}} हटाउनुहोस्",
+    "allLocations": "सबै ठाउँ",
+    "hostScope": {
+      "label": "इभेन्ट कसले गर्छ",
+      "clubs": "क्लब मात्र",
+      "all": "क्लब र युनिभर्सिटी",
+      "institutional": "युनिभर्सिटी मात्र"
+    },
+    "otherPlaces": "अरू ठाउँ",
+    "searchLocations": "ठाउँ खोज्नुहोस्",
+    "noLocations": "अहिलेसम्म ठाउँ छैन",
+    "noLocationMatches": "मिल्ने ठाउँ भेटिएन",
+    "locationCount": "{{count}} वटा ठाउँ",
+    "locationCount_one": "{{count}} वटा ठाउँ",
+    "locationCount_other": "{{count}} वटा ठाउँ",
+    "selectAllMatches": "{{count}} वटा नतिजा छान्नुहोस्",
+    "selectAllMatches_one": "{{count}} वटा नतिजा छान्नुहोस्",
+    "selectAllMatches_other": "सबै {{count}} वटा नतिजा छान्नुहोस्"
+  },
+  "commands": {
+    "commands": "कमान्ड",
+    "personal": "व्यक्तिगत",
+    "personalSettings": "व्यक्तिगत सेटिङ",
+    "commandPalette": "कमान्ड प्यालेट",
+    "commandPaletteDescription": "कमान्ड, एक्सन र सेटिङ खोज्नुहोस्",
+    "commandPaletteDescriptionDefault": "चलाउने कमान्ड खोज्नुहोस्...",
+    "typeCommand": "कमान्ड टाइप गर्नुहोस् वा खोज्नुहोस्...",
+    "searchEvents": "इभेन्ट खोज्नुहोस्",
+    "showTodaysEvents": "आजका इभेन्ट देखाउनुहोस्",
+    "showFreeEvents": "फ्री इभेन्ट देखाउनुहोस्",
+    "showPersonalizedEvents": "मेरो रोजाइका इभेन्ट देखाउनुहोस्",
+    "openFilters": "फिल्टर खोल्नुहोस्",
+    "createNewEvent": "इभेन्ट सबमिट गर्नुहोस्",
+    "goingEvents": "म जाने इभेन्ट",
+    "notificationPreferences": "नोटिफिकेसन सेटिङ",
+    "themeAppearance": "थिम र रूप",
+    "helpSupport": "मद्दत र सपोर्ट",
+    "signInToUnlockFeatures": "सबै फिचर चलाउन लग इन गर्नुहोस्",
+    "editProfile": "प्रोफाइल एडिट गर्नुहोस्",
+    "createProfile": "प्रोफाइल बनाउनुहोस्"
+  },
+  "days": {
+    "sunday": "आइतबार",
+    "monday": "सोमबार",
+    "tuesday": "मङ्गलबार",
+    "wednesday": "बुधबार",
+    "thursday": "बिहीबार",
+    "friday": "शुक्रबार",
+    "saturday": "शनिबार"
+  },
+  "forms": {
+    "eventImage": "इभेन्टको फोटो",
+    "selectCategory": "प्रकार छान्नुहोस्",
+    "selectCategories": "प्रकारहरू छान्नुहोस्",
+    "selectLocations": "ठाउँहरू छान्नुहोस्",
+    "selectFoods": "खाना छान्नुहोस्",
+    "selectDays": "दिन छान्नुहोस्",
+    "selectDate": "मिति छान्नुहोस्",
+    "selectLocation": "ठाउँ छान्नुहोस्",
+    "locationPlaceholder": "जस्तै MC 1234, SLC Great Hall",
+    "selectPackage": "प्याकेज छान्नुहोस्",
+    "eventTitlePlaceholder": "जस्तै टेक टक: 2024मा AI",
+    "clubNamePlaceholder": "जस्तै Computer Science Club",
+    "selectClub": "क्लब छान्नुहोस्",
+    "searchClubPlaceholder": "क्लब खोज्नुहोस्...",
+    "noClubFound": "कुनै क्लब भेटिएन",
+    "descriptionPlaceholder": "तपाईंको इभेन्ट केबारे हो, सबैलाई भन्नुहोस्...",
+    "sourceUrl": "स्रोतको लिङ्क",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "यहाँ instagram.com/p/abc जस्तो लिङ्क चाहिन्छ।",
+    "linkHttpsAdded": "हामीले https थपिदियौं",
+    "priceUnreadable": "हामीले यो मूल्य बुझ्न सकेनौं। 12.50 वा फ्री जस्तो गरी लेख्नुहोस्।",
+    "poster": {
+      "uploading": "पोस्टर अपलोड हुँदैछ",
+      "reading": "पोस्टर पढ्दैछौं",
+      "filled": "हामीले यी भरिदियौं। एकपटक हेरेर सबमिट गर्नुहोस्।",
+      "title": "शीर्षक",
+      "date": "मिति",
+      "place": "ठाउँ",
+      "deadline": "आवेदन दिने अन्तिम मिति",
+      "missing": "पोस्टरमा छैन",
+      "unsure": "{{value}}। मिल्छ कि मिल्दैन हेर्नुहोस्, पोस्टरमा नलेखिएको हुन सक्छ।"
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "जस्तै: पिज्जा, स्न्याक्स",
+    "posterNamePlaceholder": "जस्तै: मुख्य क्याम्पस पोस्टर #1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "इभेन्ट छान्नुहोस्",
+    "addCategoryPlaceholder": "श्रेणी थप्नुहोस्...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "फोटो अपलोड गर्न क्लिक गर्नुहोस्",
+    "clickToUpload": "अपलोड गर्न क्लिक गर्नुहोस्",
+    "livePreview": "लाइभ प्रिभ्यू",
+    "optionalDetails": "थप विवरण (ऐच्छिक)",
+    "name": "नाम",
+    "description": "विवरण",
+    "unsavedChanges": "सेभ नभएका परिवर्तन",
+    "unsavedChangesDescription": "आफ्ना परिवर्तन सेभ गर्नुहोस् वा खारेज गर्नुहोस्।",
+    "discard": "खारेज",
+    "save": "सेभ",
+    "requiredInformation": "भर्नैपर्ने जानकारी",
+    "clubName": "क्लबको नाम",
+    "clubType": "क्लबको प्रकार",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "स्वतन्त्र",
+    "clubNameRequired": "क्लबको नाम हाल्नुहोस्",
+    "ownerEmail": "ओनरको इमेल",
+    "categories": "श्रेणी",
+    "categoryRequired": "कम्तीमा एउटा श्रेणी छान्नुहोस्",
+    "add": "थप्नुहोस्",
+    "clubPageUrl": "क्लब पेजको URL",
+    "clubPageUrlPlaceholder": "जस्तै: https://example.com वा 123",
+    "instagramHandle": "Instagram ह्यान्डल",
+    "discordLink": "Discord लिङ्क",
+    "titleRequired": "इभेन्टको नाम हाल्नुहोस्",
+    "clubRequired": "क्लब छान्नुहोस्",
+    "occurrenceRequired": "कम्तीमा एउटा सही मिति र समय हाल्नुहोस्। सकिने समय सुरु हुने समयभन्दा पछि हुनुपर्छ।",
+    "locationRequired": "ठाउँ हाल्नुहोस्",
+    "schoolRequired": "युनिभर्सिटी छान्नुहोस्",
+    "pickDate": "मिति छान्नुहोस्",
+    "time": "समय",
+    "occurrences": "मिति",
+    "startDateTime": "सुरु हुने मिति र समय",
+    "endDateTime": "सकिने मिति र समय",
+    "addDate": "मिति थप्नुहोस्",
+    "removeDate": "मिति हटाउनुहोस्",
+    "foodProvided": "खाना पाइन्छ",
+    "registration": "दर्ता चाहिन्छ",
+    "coverImage": "कभर फोटो",
+    "jsonEditor": "JSON एडिटर",
+    "loadingEditor": "एडिटर लोड हुँदैछ...",
+    "clickToUploadOrPasteImage": "फोटो अपलोड गर्न क्लिक गर्नुहोस् वा पेस्ट गर्नुहोस्",
+    "imageTypeError": "JPEG, PNG, WebP वा GIF फोटो राख्नुहोस्।",
+    "skipImageUpload": "फोटो नराखी आफैं भर्नुहोस्"
+  },
+  "categories": {
+    "artsAndCulture": "कला",
+    "academicsAndScience": "पढाइ",
+    "business": "व्यवसाय",
+    "communityService": "सामुदायिक सेवा",
+    "environment": "वातावरण",
+    "gamesAndRecreation": "गेम",
+    "health": "स्वास्थ्य",
+    "mediaAndWeb": "मिडिया",
+    "politicsAndAdvocacy": "राजनीति",
+    "religionAndSpirituality": "धर्म",
+    "events": "इभेन्ट",
+    "clubs": "क्लब"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "विद्यार्थी युनियन",
+    "Library": "लाइब्रेरी",
+    "Gym": "जिम"
+  },
+  "foods": {
+    "Snacks": "स्न्याक्स",
+    "Pizza": "पिज्जा",
+    "Sandwiches": "स्यान्डविच",
+    "Salad": "सलाद",
+    "Dessert": "डेजर्ट",
+    "Drinks": "ड्रिङ्क्स",
+    "Vegan": "भिगन",
+    "Gluten-free": "ग्लुटेन-फ्री"
+  },
+  "datePicker": {
+    "previousMonth": "अघिल्लो महिना",
+    "nextMonth": "अर्को महिना",
+    "pickDateTime": "मिति र समय छान्नुहोस्"
+  },
+  "search": {
+    "placeholder": "इभेन्ट खोज्नुहोस्",
+    "clear": "इभेन्टको खोज हटाउनुहोस्",
+    "ariaLabel": "इभेन्टको लिस्ट",
+    "suggestions": "मिल्ने इभेन्ट र क्लब"
+  },
+  "schools": {
+    "school": "युनिभर्सिटी",
+    "selectSchool": "युनिभर्सिटी छान्नुहोस्",
+    "searchPlaceholder": "युनिभर्सिटी खोज्नुहोस्...",
+    "clearSearch": "खोज हटाउनुहोस्",
+    "noSchoolFound": "कुनै युनिभर्सिटी भेटिएन।",
+    "unknownSubdomainDocumentTitle": "युनिभर्सिटी भेटिएन | Wat2Do",
+    "unknownSubdomainTitle": "यो क्याम्पस अहिलेसम्म Wat2Doमा छैन।",
+    "unknownSubdomainDescription": "“{{school}}” नामको कुनै युनिभर्सिटी छैन। आफ्नो युनिभर्सिटी छान्नुहोस् र त्यहाँ के हुँदैछ हेर्नुहोस्।",
+    "unknownSubdomainSuggestion": "“{{school}}” नामको कुनै युनिभर्सिटी छैन। {{suggestion}} खोज्नुभएको हो?"
+  },
+  "contact": {
+    "hero": "तपाईंलाई भेटेर खुसी लाग्यो!",
+    "about": {
+      "title": "हामीले Wat2Do किन बनायौं",
+      "summary": "Wat2Doले क्यानडा र अमेरिकाभरिका युनिभर्सिटीका क्लब इभेन्ट, फ्री खाना, पार्टी, वर्कसप र क्लबका खुला पद एकै ठाउँमा ल्याउँछ र हरेक दिन अपडेट गर्छ। University of Waterlooका दुई विद्यार्थी, Tony र Erica, मिलेर Wat2Do बनाउँछन् र चलाउँछन्।",
+      "origin": "Wat2Do हामीलाई बोर लागेर सुरु भएको हो, कुरा यत्ति हो। University of Waterlooको क्याम्पसमा केही गर्न खोजिरहेका थियौं, तर सबै कुरा एकै ठाउँमा हेर्ने उपाय थिएन। Instagramबाट इभेन्ट निकाल्ने तरिका भेटेपछि के गर्ने भन्ने हामीलाई थाहा भइहाल्यो।",
+      "captured": " अगस्ट 2025 देखि Wat2Doले {{count}} वटा युनिभर्सिटीका {{groups}} वटा क्लब र क्याम्पस ग्रुपबाट {{events}} भन्दा बढी इभेन्ट जम्मा गरेको छ।",
+      "captured_one": " अगस्ट 2025 देखि Wat2Doले {{count}} वटा युनिभर्सिटीका {{groups}} वटा क्लब र क्याम्पस ग्रुपबाट {{events}} भन्दा बढी इभेन्ट जम्मा गरेको छ।",
+      "captured_other": " अगस्ट 2025 देखि Wat2Doले {{count}} वटा युनिभर्सिटीका {{groups}} वटा क्लब र क्याम्पस ग्रुपबाट {{events}} भन्दा बढी इभेन्ट जम्मा गरेको छ।",
+      "belief": "नयाँ कुरा गरेर हेर्न युनिभर्सिटीको समय एकदमै राम्रो हुन्छ। तपाईंलाई थाहै नभएका क्लबले पनि प्रायः सबै विद्यार्थी आउन मिल्ने, रमाइला र थोरै खर्चका इभेन्ट गर्छन्: वर्कसप, गेम नाइट, खेलकुद र अरू धेरै। धेरैमा फ्री खाना पनि पाइन्छ। जा*र (सरी) खोज्दै हुनुहुन्छ भने कम्पनीले स्पोन्सर गरेका इभेन्ट र नेटवर्किङ नाइट पनि प्रशस्तै छन्।",
+      "problem": "गर्ने कुरा नभएर समस्या भएको कहिल्यै होइन। समस्या त इभेन्टबारे सकिएपछि मात्र थाहा हुनु थियो।",
+      "signature": "- Tony र Erica"
+    },
+    "features": {
+      "title": "Wat2Doमा के-के गर्न सकिन्छ",
+      "schools": {
+        "title": "युनिभर्सिटी बदल्नुहोस्",
+        "desc": "माथि बायाँको मेनुबाट जुनसुकै युनिभर्सिटी छानेर त्यहाँ के भइरहेको छ हेर्नुहोस्।"
+      },
+      "discover": {
+        "title": "के हुँदैछ हेर्नुहोस्",
+        "desc": "फिचर्ड र नयाँ इभेन्ट हेर्नुहोस्, खाना, मूल्य र अरू कुरा अनुसार फिल्टर गर्नुहोस्, ग्रिड, म्याप वा क्यालेन्डरमा हेर्नुहोस्, अनि साथीहरूसँग सेयर गर्नुहोस्।"
+      },
+      "positions": {
+        "title": "खुला पद",
+        "desc": "क्याम्पसभरिका खुला पद र अवसर हेर्नुहोस्।"
+      },
+      "clubs": {
+        "title": "क्लबको लिस्ट",
+        "desc": "आफ्नो युनिभर्सिटीका सबै क्लब हेर्नुहोस्। एक्जिक्युटिभ हुनुहुन्छ भने आफ्नो क्लबको पेजमा दाबी गरेर म्यानेज गर्नुहोस्।"
+      },
+      "submit": {
+        "title": "आफ्नो पनि सबमिट गर्नुहोस्!",
+        "desc": "लिस्टमा अहिलेसम्म नभएको इभेन्ट, पद वा क्लब थप्नुहोस्।"
+      },
+      "account": {
+        "title": "थप सुविधाका लागि लग इन गर्नुहोस्",
+        "desc": "अकाउन्ट भए इभेन्ट सेभ गर्न, आफू जाने इभेन्ट छानेर रिमाइन्डर र अपडेट पाउन, अनि क्लब चलाउने टुल प्रयोग गर्न सकिन्छ।"
+      }
+    },
+    "help": {
+      "title": "हामीलाई कसरी मद्दत गर्न सकिन्छ",
+      "description": "क्याम्पसमा Wat2Doका पोस्टर टाँस्नुहोस्, अनि अरू विद्यार्थीले इभेन्ट हुनुअघि नै थाहा पाउँछन्। सुरु गर्न चाहिने सबै कुरा हाम्रो पोस्टर प्रोग्राममा पाइन्छ।",
+      "action": "पोस्टर टाँस्न मद्दत गर्नुहोस्"
+    },
+    "form": {
+      "title": "हामीलाई सम्पर्क गर्नुहोस्",
+      "description": "प्रश्न, सुझाव, सच्याउनुपर्ने कुरा वा सहकार्यका आइडिया सिधै Wat2Do टिमलाई पठाउनुहोस्।",
+      "email": "इमेल ठेगाना",
+      "emailPlaceholder": "you@example.com",
+      "message": "म्यासेज",
+      "messagePlaceholder": "हामी कसरी मद्दत गर्न सक्छौं?",
+      "submit": "म्यासेज पठाउनुहोस्",
+      "sending": "म्यासेज पठाउँदै...",
+      "success": "सम्पर्क गर्नुभएकोमा धन्यवाद। तपाईंको म्यासेज पठाइयो।",
+      "sendAnother": "अर्को म्यासेज पठाउनुहोस्",
+      "error": "तपाईंको म्यासेज पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।"
+    },
+    "funding": {
+      "text": "आर्थिक सहयोगका लागि हामी ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": "प्रति धेरै आभारी छौं। यो Waterloo Undergraduate Student Association (WUSA)को फन्ड हो।",
+      "logoAlt": "Student Life Endowment Fundको लोगो"
+    },
+    "actions": {
+      "browse": "इभेन्ट हेर्नुहोस्",
+      "explore": "क्लब हेर्नुहोस्"
+    },
+    "photos": {
+      "label": "हामी पुगेका युनिभर्सिटी",
+      "alt": "{{school}} पुगेको Wat2Do टिम",
+      "previous": "अघिल्लो फोटो",
+      "next": "अर्को फोटो",
+      "position": "{{total}} मध्ये {{current}}"
+    },
+    "businessSupport": {
+      "title": "{{schoolName}} नजिकको व्यवसायलाई साथ दिनुहोस्",
+      "description": "विद्यार्थीको साथ चाहिएको नजिकैको कुनै व्यवसाय सुझाउनुहोस्।",
+      "formTitle": "व्यवसाय सुझाउनुहोस्",
+      "formDescription": "त्यो व्यवसायलाई किन साथ दिनुपर्छ, हामीलाई भन्नुहोस्। कुनै पनि व्यवसाय साइटमा देखाउनुअघि हामी हरेक सुझाव जाँच गर्छौं।",
+      "fields": {
+        "businessName": {
+          "label": "व्यवसायको नाम"
+        },
+        "location": {
+          "label": "व्यवसाय भएको ठाउँ वा ठेगाना"
+        },
+        "website": {
+          "label": "वेबसाइट वा सोसल मिडियाको लिङ्क (ऐच्छिक)",
+          "hint": "लिङ्कको सुरुमा https:// वा http:// पनि राख्नुहोस्।"
+        },
+        "discount": {
+          "label": "Wat2Do प्रयोगकर्तालाई छुट (ऐच्छिक)",
+          "hint": "जस्तै: 10% छुट। छुट कसरी लिने र के सर्त छन्, त्यो पनि लेख्नुहोस्।"
+        },
+        "reasonForSupport": {
+          "label": "यो व्यवसायलाई किन साथ चाहिएको छ?"
+        },
+        "proposedBannerText": {
+          "label": "ब्यानरमा के लेख्ने?",
+          "hint": "विद्यार्थीलाई त्यहाँ जाऊँ जाऊँ लाग्ने छोटो म्यासेज सुझाउनुहोस्।"
+        },
+        "studentTrafficPerWeek": {
+          "label": "हप्तामा अन्दाजी कति विद्यार्थी आउँछन्",
+          "hint": "मोटामोटी अन्दाज भए पुग्छ। थाहा छैन भने “पक्का छैन” लेख्नुहोस्।"
+        },
+        "email": {
+          "label": "तपाईंको इमेल ठेगाना",
+          "hint": "यो इमेल हामी तपाईंको सुझावबारे सम्पर्क गर्न मात्र प्रयोग गर्छौं।"
+        }
+      },
+      "submit": "सुझाव पठाउनुहोस्",
+      "sending": "सुझाव पठाउँदै...",
+      "successTitle": "सुझाव आइपुग्यो",
+      "success": "आफ्नो समुदायलाई मद्दत गर्नुभएकोमा धन्यवाद। हामी तपाईंको सुझाव जाँच गर्छौं र थप जानकारी चाहिए सम्पर्क गर्छौं।",
+      "sendAnother": "अर्को व्यवसाय सुझाउनुहोस्",
+      "error": "तपाईंको सुझाव पठाउन सकिएन। तपाईंका जवाफ यहीँ सेभ छन्, फेरि प्रयास गर्न सक्नुहुन्छ।",
+      "validation": {
+        "required": "यो ठाउँ भर्नुहोस्।",
+        "email": "सही इमेल ठेगाना हाल्नुहोस्।",
+        "website": "सही लिङ्क हाल्नुहोस् (सुरुमा http:// वा https:// चाहिन्छ)।",
+        "tooLong": "बढीमा {{maximum}} अक्षर लेख्नुहोस्।",
+        "messageTooLong": "तपाईंको सुझाव धेरै लामो भयो। जवाफ अलि छोटो बनाउनुहोस्।"
+      }
+    },
+    "schools": {
+      "title": "Wat2Doमा भएका सबै क्याम्पस",
+      "description": "क्यानडा र अमेरिकाभरिका युनिभर्सिटीका क्लब इभेन्ट, फ्री खाना, पार्टी र क्लबका खुला पद। के हुँदैछ हेर्न आफ्नो क्याम्पस छान्नुहोस्।"
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "फ्री, अकाउन्ट चाहिँदैन",
+        "source": "Instagramबाट ल्याइएको"
+      },
+      "titleLeadBefore": "क्याम्पसको हरेक",
+      "titleWords": {
+        "event": "इभेन्ट",
+        "networking": "नेटवर्किङ इभेन्ट",
+        "social": "सोसल इभेन्ट",
+        "position": "क्लबको पद"
+      },
+      "primaryAction": "इभेन्ट हेर्नुहोस्",
+      "secondaryAction": "हाम्रो बारेमा"
+    },
+    "problem": {
+      "title": "क्याम्पसका धेरैजसो इभेन्ट तपाईंको फिडसम्म कहिल्यै आइपुग्दैनन्।",
+      "description": "{{school}}का क्लबले इभेन्ट हुनुभन्दा केही दिनअघि मात्र आ-आफ्नै Instagram अकाउन्टमा पोस्ट गर्छन्, र Instagramले हरेक पोस्ट उनीहरूका केही फलोअरलाई मात्र देखाउँछ।",
+      "points": {
+        "buried": {
+          "title": "फिडमै हराउँछन्",
+          "description": "क्लबलाई फलो गर्दैमा त्यसका पोस्ट देखिन्छन् भन्ने छैन। तपाईंसम्म के पुग्ने भन्ने Instagramले छान्छ, र फिडका अरू कुराको भीडमा इभेन्टका पोस्टर प्रायः हराउँछन्।"
+        },
+        "scattered": {
+          "title": "सयौं क्लब, तर साझा फिड छैन",
+          "description": "क्लब, सोसाइटी र टिम सबैले आ-आफ्नै अकाउन्टमा पोस्ट गर्छन्। सयौंलाई फलो गर्न सकिँदैन, त्यसैले साथीहरूले जे रिपोस्ट गर्छन्, त्यही मात्र थाहा हुन्छ।"
+        },
+        "late": {
+          "title": "भोलिपल्ट मात्र थाहा हुन्छ",
+          "description": "रिक्रुटर नाइट वा फ्री डिनरको रिक्याप देखेपछि मात्र थाहा हुन्छ, त्यो त हिजो नै भइसकेछ।"
+        },
+        "quiet": {
+          "title": "त्यसैले क्याम्पस सुनसान लाग्छ",
+          "description": "इभेन्ट सयौं अकाउन्टमा छरिएका हुँदा, क्लबले थुप्रै कुरा गरेको हप्ता पनि खाली लाग्न सक्छ।"
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Doले सबै कुरा एउटै पेजमा ल्याउँछ र अपडेट गरिरहन्छ।",
+      "description": "Wat2Doले {{school}}का क्लबका पोस्ट पढेर त्यहाँ भेटिएका इभेन्ट र क्लबका खुला पद देखाउँछ, प्रायः पोस्ट भएको एक दिनभित्रै। तपाईं ती खोज्न, फिल्टर गर्न र मन परेका सेभ गर्न सक्नुहुन्छ।",
+      "stats": {
+        "clubsLabel": "{{school}}मा हामीले हेरिरहेको क्लब",
+        "clubsLabel_one": "{{school}}मा हामीले हेरिरहेको क्लब",
+        "clubsLabel_other": "{{school}}मा हामीले हेरिरहेका क्लब",
+        "upcomingLabel": "अहिले लिस्टमा रहेको आउने इभेन्ट",
+        "upcomingLabel_one": "अहिले लिस्टमा रहेको आउने इभेन्ट",
+        "upcomingLabel_other": "अहिले लिस्टमा रहेका आउने इभेन्ट",
+        "newLabel": "पछिल्लो 7 दिनको नयाँ इभेन्ट",
+        "newLabel_one": "पछिल्लो 7 दिनको नयाँ इभेन्ट",
+        "newLabel_other": "पछिल्लो 7 दिनका नयाँ इभेन्ट",
+        "networkingLabel": "नेटवर्किङको आउने मौका",
+        "networkingLabel_one": "नेटवर्किङको आउने मौका",
+        "networkingLabel_other": "नेटवर्किङका आउने मौका",
+        "freeFoodLabel": "फ्री खाना भएको आउने इभेन्ट",
+        "freeFoodLabel_one": "फ्री खाना भएको आउने इभेन्ट",
+        "freeFoodLabel_other": "फ्री खाना भएका आउने इभेन्ट",
+        "positionsLabel": "क्लबमा खुला पद",
+        "positionsLabel_one": "क्लबमा खुला पद",
+        "positionsLabel_other": "क्लबमा खुला पद"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "एक ट्यापमै फ्री खाना",
+        "description": "“फ्री खाना” अन गर्नुहोस्, अनि फिडमा खाना पाइने फ्री इभेन्ट मात्र देखिन्छन्। दिन, मूल्य, क्लब र ठाउँ अनुसार अझ फिल्टर गर्न सकिन्छ।"
+      },
+      "clubs": {
+        "title": "थाहै नभएका क्लब भेट्टाउनुहोस्",
+        "description": "{{school}}का क्लब हेर्नुहोस् र मन परेकालाई फलो गर्नुहोस्। क्लबमा काम गर्न मन लागे तिनका खुला पद पनि त्यहीँ देखिन्छन्।"
+      }
+    },
+    "faq": {
+      "title": "विद्यार्थीले सोध्ने प्रश्न",
+      "items": {
+        "free": {
+          "question": "Wat2Do फ्री हो?",
+          "answer": "हो। विद्यार्थीका लागि Wat2Do फ्री छ, र अकाउन्ट नबनाई पनि सबै इभेन्ट हेर्न सक्नुहुन्छ। इभेन्टमा “म जान्छु” थिच्न र रिमाइन्डर पाउन लग इन गर्नुहोस्।"
+        },
+        "clubs": {
+          "question": "मेरो क्लबले साइन अप गर्नुपर्छ?",
+          "answer": "पर्दैन। तपाईंको क्लबले सार्वजनिक Instagram अकाउन्टमा इभेन्ट पोस्ट गर्छ भने Wat2Doले आफैं भेट्टाउँछ। आफ्नो क्लबको पेज म्यानेज गर्न त्यसमा दाबी पनि गर्न सक्नुहुन्छ।"
+        },
+        "speed": {
+          "question": "नयाँ इभेन्ट कति छिटो देखिन्छ?",
+          "answer": "धेरैजसो नयाँ इभेन्ट क्लबले पोस्ट गरेको 19 घण्टाभित्र देखिन्छन्।"
+        },
+        "submit": {
+          "question": "म आफैं इभेन्ट थप्न सक्छु?",
+          "answer": "सक्नुहुन्छ। इभेन्ट पेजबाट सबमिट गर्नुहोस्। पोस्टर अपलोड गरेपछि बाँकी विवरण Wat2Doले भरिदिन्छ।"
+        },
+        "schools": {
+          "question": "Wat2Do कुन-कुन युनिभर्सिटीमा छ?",
+          "answer": "Wat2Do {{count}} वटा युनिभर्सिटीमा छ। हरेक युनिभर्सिटीको आफ्नै फिड हुन्छ, र पेजको माथिबाट युनिभर्सिटी बदल्न सक्नुहुन्छ।",
+          "answer_one": "Wat2Do {{count}} वटा युनिभर्सिटीमा छ। हरेक युनिभर्सिटीको आफ्नै फिड हुन्छ, र पेजको माथिबाट युनिभर्सिटी बदल्न सक्नुहुन्छ।",
+          "answer_other": "Wat2Do क्यानडा र अमेरिकाका {{count}} वटा युनिभर्सिटीमा छ। हरेक युनिभर्सिटीको आफ्नै फिड हुन्छ, र पेजको माथिबाट युनिभर्सिटी बदल्न सक्नुहुन्छ।"
+        }
+      }
+    },
+    "closing": {
+      "title": "यो हप्ताका इभेन्ट हुनुअघि नै थाहा पाउनुहोस्।",
+      "action": "इभेन्ट हेर्नुहोस्"
+    }
+  },
+  "footer": {
+    "tagline": "पूरै क्याम्पस, एउटै क्यालेन्डरमा।",
+    "explore": "थप हेर्नुहोस्",
+    "company": "कम्पनी",
+    "promote": "पोस्टर टाँसेर कमाउनुहोस्",
+    "supportLocal": "स्थानीय व्यवसाय सुझाउनुहोस्",
+    "dataPolicy": "डेटा नीति",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "विद्यार्थीले बनाएको, विद्यार्थीकै लागि।",
+    "social": "सोसल मिडिया",
+    "campuses": "क्याम्पस",
+    "allCampuses": "सबै क्याम्पस"
+  },
+  "notFound": {
+    "title": "यो पेज भेटिएन।",
+    "description": "लिङ्क बिग्रिएको वा पेज अन्तै सारिएको हुन सक्छ। पछाडि फर्केर रमाइलो केही खोज्नुहोस्।",
+    "browseEvents": "इभेन्ट हेर्नुहोस्",
+    "browseClubs": "क्लब हेर्नुहोस्"
+  }
+}

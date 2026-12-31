@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Pakua",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Leta Wat2Do {{school}}",
+      "description": "Bandika mabango rasmi chuoni na upate {{rate}} kwa kila mgeni mpya anayehesabiwa aliyeletwa na mabango yako.",
+      "stepsTitle": "Jinsi inavyofanya kazi",
+      "stepsDescription": "Anza ndani ya dakika chache na muundo rasmi ulio tayari kuchapishwa.",
+      "step1Title": "Chagua bango rasmi",
+      "step1Description": "Chagua kati ya miundo iliyokubaliwa na Wat2Do.",
+      "step2Title": "Libandike na uliwashe",
+      "step2Description": "Bandika kila nakala mahali pake chuoni, kisha iskani ili kuthibitisha mahali ilipo.",
+      "step3Title": "Pata pesa kwa wageni wapya",
+      "step3Description": "Pata {{rate}} kwa kila mgeni mpya aliyethibitishwa na anayehesabiwa.",
+      "coverageTitle": "Ueneaji wa mabango chuoni: {{school}}",
+      "coverageDescription": "Maeneo ya kukadiria yanaonyesha mahali ambapo mabango yanayotumika yanasaidia wanafunzi kugundua matukio, bila kufichua promota yeyote."
+    },
+    "enrollment": {
+      "pausedTitle": "Mpango wa mabango umesimama kwa muda",
+      "pausedDescription": "Mabango na mapato yaliyopo bado yanapatikana, lakini kujiunga na mpango na kutengeneza mabango mapya kumesimamishwa kwa muda.",
+      "pausedMaintenanceDescription": "Kutengeneza mabango mapya kumesimama kwa muda, lakini bado unaweza kubadilisha barua pepe yako ya malipo.",
+      "readyTitle": "Uko tayari kusaidia chuo chako?",
+      "readyDescription": "Thibitisha barua pepe yako ya chuo ili ujiunge. Ndiyo itakuwa anwani yako ya kwanza ya Interac e-Transfer, na unaweza kuibadilisha baadaye.",
+      "schoolRequiredTitle": "Ongeza chuo chako kwanza",
+      "schoolRequiredDescription": "Lazima profaili yako iwe na chuo, ili mabango yako yapeleke watu kwenye matukio ya chuo sahihi.",
+      "completeProfile": "Kamilisha profaili yangu",
+      "enrolledTitle": "Uko kwenye mpango wa mabango",
+      "enrolled": "Umejiunga",
+      "enrolledDescription": "Dashibodi yako ya promota iko tayari.",
+      "settingsTitle": "Mpango wa mabango",
+      "settingsDescription": "Angalia hali yako na uhakikishe barua pepe yako ya Interac e-Transfer ni ya sasa.",
+      "joinTitle": "Jiunge na mpango wa mabango",
+      "joinDescription": "Unajiunga papo hapo. Unahitaji tu barua pepe ya malipo na kukubali masharti ya mapromota.",
+      "payoutEmail": "Barua pepe ya malipo",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "Malipo ya kila mwezi ya Interac e-Transfer yatatumwa kwenye anwani hii.",
+      "acceptTermsPrefix": "Soma masharti yote kabla ya kukubali.",
+      "termsAccepted": "Umekubali masharti ya mapromota.",
+      "termsLink": "Masharti ya Huduma kwa Mapromota",
+      "error": "Imeshindikana kusasisha ushiriki wako kwenye mpango wa mabango. Jaribu tena.",
+      "trustMonthly": "Malipo hutumwa tarehe 1 ya kila mwezi kwa Interac e-Transfer.",
+      "trustActivation": "Skani ya kuwasha bango inathibitisha mahali lilipo na inalipa $0.",
+      "trustTraffic": "Ziara zinazojirudia, zisizothibitishwa, za kiotomatiki na za udanganyifu hazihesabiwi.",
+      "trustPrivacy": "Wat2Do haihifadhi anwani za IP zikiwa kamili.",
+      "join": "Jiunge na mpango",
+      "save": "Hifadhi mipangilio ya malipo",
+      "discord": "Pata msaada kwenye Discord"
+    },
+    "dashboard": {
+      "title": "Mabango yangu",
+      "description": "Tengeneza, bandika na ufuatilie mabango yako rasmi ya Wat2Do.",
+      "discordHelp": "Unahitaji msaada? Jiunge na Discord.",
+      "enrollmentRequired": "Jiunge na mpango wa mabango ili utengeneze na kusimamia mabango rasmi.",
+      "loadErrorTitle": "Imeshindikana kufungua dashibodi yako",
+      "loadErrorDescription": "Jaribu tena baada ya muda mfupi. Mabango na mapato yako hayajabadilika.",
+      "pendingEarnings": "Yanayosubiri mwezi huu",
+      "creditableVisitors": "Wageni wanaohesabiwa mwezi huu",
+      "unqualifiedScans": "Skani zisizohesabiwa mwezi huu",
+      "lifetimePaid": "Jumla uliyolipwa",
+      "activeSlots": "Mabango yanayotumika",
+      "slotValue": "{{used}} kati ya {{limit}}",
+      "updatedDaily": "Husasishwa kila siku",
+      "mapTitle": "Ramani ya mabango chuoni",
+      "mapDescription": "Mabango uliyobandika yanaonyeshwa mahali hasa yalipo na unaweza kuyachagua. Mabango mengine ya chuoni yanaonyeshwa kwa makadirio na ni ya faragha.",
+      "pausedTitle": "Kutengeneza mabango kumesimama kwa muda",
+      "pausedDescription": "Dashibodi yako, faili za kupakua, mapato na malipo yako bado vinapatikana."
+    },
+    "create": {
+      "open": "Tengeneza mabango",
+      "title": "Tengeneza mabango rasmi",
+      "description": "Chagua muundo mmoja uliokubaliwa, kisha tengeneza msimbo wa QR wa kila nakala iliyochapishwa, unaofuatiliwa peke yake.",
+      "chooseTemplate": "Chagua muundo wa bango",
+      "chooseTemplateDescription": "Kila muundo una mahali pake maalumu pa msimbo wa QR na ukubwa wake wa kuchapisha.",
+      "selectTemplate": "Chagua muundo",
+      "customTitle": "Una muundo wako mwenyewe wa bango?",
+      "customDescription": "Jiunge na Discord yetu na ututumie. Tunakagua miundo inayotumwa na kuongeza iliyokubaliwa kwenye mkusanyiko rasmi.",
+      "discord": "Tutumie kwenye Discord",
+      "copies": "Nakala",
+      "slotsRemaining": "Mabango unayoweza kuongeza: {{count}}",
+      "submit": "Tengeneza mabango",
+      "error": "Imeshindikana kutengeneza mabango. Jaribu tena.",
+      "createdTitle": "Mabango yako ya kipekee yako tayari",
+      "createdDescription": "Nakala zilizotengenezwa: {{count}}, kila moja inafuatiliwa peke yake. Pakua kabla ya kubandika.",
+      "downloadError": "Imeshindikana kutengeneza faili za mabango. Jaribu tena."
+    },
+    "inventory": {
+      "title": "Orodha ya mabango",
+      "description": "Bango lililobandikwa huwa “Limetulia” baada ya siku {{days}} bila skani inayokubalika.",
+      "emptyTitle": "Tengeneza bango lako la kwanza rasmi la Wat2Do",
+      "emptyDescription": "Lipakue, libandike chuoni, kisha uliskani wewe mwenyewe ili kuliwasha. Skani ya kuwasha bango inalipa $0.",
+      "lastScanned": "Skani ya mwisho: {{time}}",
+      "totalVisitors": "Jumla ya wageni waliothibitishwa",
+      "periodVisitors": "Wanaohesabiwa mwezi huu",
+      "periodEarnings": "Yanayosubiri mwezi huu",
+      "activationInstruction": "Bandika nakala hii, skani msimbo wake wa QR, na uruhusu tuone mahali ulipo ili kuthibitisha mahali bango lilipo.",
+      "downloadError": "Imeshindikana kuandaa bango hili ili ulipakue. Jaribu tena.",
+      "templateUnavailable": "Bango hili la zamani halina muundo unaoweza kutumika kulitengeneza upya."
+    },
+    "lifecycle": {
+      "not-placed": "Halijabandikwa",
+      "quiet": "Limetulia"
+    },
+    "map": {
+      "loading": "Tunapakia ueneaji wa mabango...",
+      "loadErrorTitle": "Ueneaji wa mabango haupatikani",
+      "loadErrorDescription": "Bado unaweza kushiriki. Jaribu ramani tena baadaye.",
+      "coverageMarker": "Eneo la kukadiria chuoni, mabango: {{count}}",
+      "campusCoverage": "Makadirio ya ueneaji wa mabango",
+      "coverageSummary": "Mabango: {{count}}, yaliyoskaniwa karibuni: {{recent}}",
+      "ownedMarker": "Bango lako: {{name}}",
+      "managedMarker": "Bango unalosimamia: {{name}}",
+      "visitorCount": "Wageni waliothibitishwa: {{count}}",
+      "yourPosters": "Mabango yako",
+      "managedPosters": "Mabango unayosimamia",
+      "otherCoverage": "Mabango mengine ya chuoni",
+      "noCoverageTitle": "Bado hakuna mabango hapa",
+      "noCoverageDescription": "Kuwa kati ya mapromota wa kwanza kubandika mabango chuoni hapa."
+    },
+    "payouts": {
+      "title": "Historia ya malipo",
+      "description": "Rekodi za kila mwezi za Interac e-Transfer. Malipo yaliyozuiwa hukaguliwa, hayaondolewi.",
+      "loading": "Tunapakia historia ya malipo...",
+      "loadErrorTitle": "Historia ya malipo haipatikani",
+      "loadErrorDescription": "Jaribu tena baadaye. Rekodi zako za malipo hazijabadilika.",
+      "empty": "Bado hakuna kipindi cha malipo kilichokamilika.",
+      "period": "Kipindi",
+      "visitors": "Wageni wanaohesabiwa",
+      "rate": "Kiwango",
+      "amount": "Kiasi",
+      "status": "Hali",
+      "paidDate": "Tarehe ya malipo",
+      "statuses": {
+        "pending": "Yanasubiri",
+        "held": "Yamezuiwa ili yakaguliwe",
+        "paid": "Yamelipwa",
+        "voided": "Yamebatilishwa"
+      }
+    },
+    "terms": {
+      "title": "Masharti ya Huduma kwa Mapromota",
+      "description": "Soma masharti ya mpango wa mabango.",
+      "scrollToAccept": "Pitia masharti yote hadi mwisho ili uweze kukubali.",
+      "accept": "Kubali masharti",
+      "eligibility": {
+        "title": "Nani anaweza kujiunga, na jinsi",
+        "body": "Lazima utumie akaunti yako mwenyewe ya Wat2Do, uwe na chuo kwenye profaili yako wakati wote, utoe barua pepe inayoweza kupokea Interac e-Transfer, na ukubali masharti ya mapromota unapojiunga. Kujiunga hakuhakikishi kwamba mabango yatapatikana siku zijazo."
+      },
+      "posters": {
+        "title": "Mabango rasmi na mahali pa kubandika",
+        "body": "Tumia tu faili zilizokubaliwa zinazotengenezwa na Wat2Do. Kila msimbo wa kipekee wa QR ni wa bango moja lililobandikwa mahali pamoja. Usinakili msimbo wa QR kwenye sehemu mbalimbali, usiuhamishie mahali pengine, na usiutumie tena kwenye bango lingine."
+      },
+      "scans": {
+        "title": "Kuwasha bango na skani zinazohesabiwa",
+        "body": "Skani ya kwanza ni skani ya kuwasha bango: inathibitisha mahali bango lilipo na hailipwi. Lazima mgeni abaki kwenye Wat2Do kwa angalau sekunde {{seconds}} kabla skani haijaweza kuhesabiwa. Skani zinazojirudia, zisizothibitishwa, za kiotomatiki, zilizochezewa na za udanganyifu hazihesabiwi. Wat2Do inaweza kukagua ziara zisizo za kawaida kabla ya kutoa malipo kwa promota."
+      },
+      "payments": {
+        "title": "Malipo",
+        "body": "Kila skani inayokidhi masharti inakupa {{rate}}. Salio linalostahili kulipwa la mwezi uliotangulia wa kalenda (saa za UTC) hulipwa kwa Interac e-Transfer tarehe {{payoutDay}} ya mwezi unaofuata. Kiasi kilichozuiliwa kinaendelea kukaguliwa. Kodi na usahihi wa maelezo yako ya kupokea malipo ni jukumu lako."
+      },
+      "disputes": {
+        "title": "Kupinga hesabu ya malipo au skani",
+        "body": "Ukiona skani au malipo kwa promota yamehesabiwa vibaya, wasiliana na Wat2Do kupitia Discord ya mapromota na utaje bango, kipindi cha malipo na maelezo mengine muhimu. Wat2Do itakagua kumbukumbu za mpango na kukueleza matokeo.",
+        "contact": "Pata msaada wa mapromota"
+      },
+      "conduct": {
+        "title": "Kuweka mabango kwa usalama na heshima",
+        "body": "Weka mabango pale tu unaporuhusiwa. Usifunike matangazo ya lazima, usiharibu mali, usitoe maelezo yasiyo ya kweli kuhusu Wat2Do, na usiweke chochote mahali ambapo sheria za chuo au za eneo hilo zinakataza."
+      },
+      "privacy": {
+        "title": "Faragha na upimaji",
+        "body": "Kwa umma, maeneo ya mabango yanaonekana tu kama miraba ya kukadiria kwenye ramani. Wat2Do hutumia vitambulisho vya wageni vilivyofichwa kwa hashing, haihifadhi anwani halisi za IP, na huweka siri utambulisho wa mapromota, maelezo ya malipo kwa promota na mahali hasa mabango yalipo. Upimaji unaishia kwenye kuthibitisha kuwa kila ziara ni halali na ya kipekee, na kulinda mpango dhidi ya matumizi mabaya."
+      },
+      "changes": {
+        "title": "Mabadiliko na kusimamishwa kwa mpango",
+        "body": "Wat2Do inaweza kusitisha kwa muda kupokea watu wapya au kutengeneza mabango, kuondoa miundo ya mabango, kusasisha masharti haya, au kusimamisha ushiriki wa mtu kwa sababu ya matumizi mabaya. Misimbo ya QR iliyopo itaendelea kufungua kurasa zake, na kumbukumbu za malipo uliyopata zitaendelea kupatikana kulingana na kanuni za mpango."
+      }
+    }
+  }
+}

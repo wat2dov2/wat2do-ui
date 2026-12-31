@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "חזרה לניהול המועדון",
+    "title": "ניהול המועדון",
+    "description": "האירועים, התפקידים והחברים של המועדון שלכם, במקום אחד",
+    "eventsDesc": "אירועי המועדון שלכם והכרטיסים אליהם",
+    "positionsDesc": "התפקידים הפתוחים במועדון שלכם",
+    "members": "צוות הניהול",
+    "membersDesc": "ניהול חברי המועדון",
+    "counts": {
+      "upcomingEvents": "אירועים קרובים",
+      "openPositions": "תפקידים פתוחים",
+      "activeMembers": "חברים פעילים"
+    },
+    "preview": {
+      "open": "תצוגה מקדימה",
+      "badge": "תצוגה מקדימה",
+      "title": "כך מבקרים רואים את המועדון שלכם",
+      "description": "הכפתורים כאן רק לתצוגה."
+    },
+    "memberColumns": {
+      "name": "שם",
+      "email": "מייל",
+      "role": "תפקיד",
+      "joined": "הצטרפות",
+      "requested": "תאריך הבקשה"
+    },
+    "noMembersYet": "עוד אין חברים במועדון",
+    "noMembersDesc": "הוסיפו חברים למועדון שלכם והם יופיעו כאן",
+    "enterEmail": "כתובת מייל",
+    "removeMemberConfirm": "להסיר את הכתובת הזאת מהמועדון? אחרי ההסרה לא תהיה לה גישה לניהול המועדון.\n\nמייל: {{email}}",
+    "addSuccess": "ההוספה למועדון הושלמה!",
+    "removeSuccess": "ההסרה מהמועדון הושלמה!",
+    "noActiveClubSelected": "עוד לא נבחר מועדון",
+    "noActiveClubSelectedDesc": "כרגע אין לכם מועדון פעיל. קודם בחרו מועדון או הצטרפו לאחד.",
+    "inviteOrAddManager": "הזמנה או הוספה של מנהלים",
+    "inviteOrAddManagerDesc": "אפשר להזמין כל כתובת מייל לעזור בניהול המועדון. ההוספה למועדון תהיה אוטומטית אחרי הרשמה או התחברות.",
+    "sending": "שולחים...",
+    "inviteAddManagerButton": "הזמנה / הוספת מנהלים",
+    "currentlyAuthorizedManagers": "המנהלים הנוכחיים של המועדון",
+    "searchManagersPlaceholder": "חיפוש מנהלים לפי שם או מייל...",
+    "loadingClubMembers": "טוענים את חברי המועדון...",
+    "pendingInvitations": "הזמנות ממתינות ({{count}})",
+    "pendingInvitationsDesc": "מי שקיבלו הזמנה לנהל את המועדון ועוד לא נרשמו או התחברו.",
+    "emailAddress": "כתובת מייל",
+    "invitedAt": "תאריך ההזמנה",
+    "expiresAt": "בתוקף עד",
+    "revokeInvitationTitle": "ביטול ההזמנה",
+    "roleOwner": "בעלים",
+    "roleOfficer": "הנהלה",
+    "roleMember": "חבר/ה",
+    "remove": "הסרה",
+    "joinDiscord": "הצטרפות לשרת Discord",
+    "invitationSentSuccess": "ההזמנה נשלחה לכתובת {{email}}!",
+    "revokeInvitationConfirm": "לבטל את ההזמנה שנשלחה לכתובת {{email}}?",
+    "addManagerFailed": "לא הצלחנו להוסיף מנהלים או לשלוח את ההזמנה.",
+    "invitationRevokedSuccess": "ההזמנה בוטלה!",
+    "revokeInvitationFailed": "לא הצלחנו לבטל את ההזמנה.",
+    "loadManagementFailed": "לא הצלחנו לטעון את פרטי הניהול.",
+    "payoutsDesc": "קבלת הכסף על כרטיסים דרך Stripe",
+    "payouts": {
+      "title": "העברות כספים",
+      "intro": "כשהמועדון שלכם מוכר כרטיסים, הכסף עובר ישר לחשבון הבנק של המועדון דרך Stripe.",
+      "fees": "Stripe לוקחת בערך 2.9% ועוד 30 סנט מכל רכישה. כל השאר מגיע למועדון שלכם.",
+      "timing": "Stripe מעבירה את הכסף לבנק שלכם אוטומטית, בדרך כלל כמה ימי עסקים אחרי כל מכירה. ההעברה הראשונה יכולה לקחת 7 עד 14 ימים.",
+      "currency": "המטבע של מחירי הכרטיסים שלכם: {{currency}}.",
+      "setUp": "הגדרת העברות כספים",
+      "continueSetup": "המשך ההגדרה",
+      "openDashboard": "פתיחת לוח הבקרה של Stripe",
+      "failed": "לא הצלחנו להתחבר ל־Stripe. נסו שוב.",
+      "states": {
+        "notConnected": {
+          "label": "עוד לא הוגדרו",
+          "description": "בערך 5 דקות בדף המאובטח של Stripe: צריך את חשבון הבנק של המועדון ותעודה מזהה של אחד מחברי ההנהלה."
+        },
+        "inProgress": {
+          "label": "כמעט סיימתם",
+          "description": "Stripe צריכה עוד כמה פרטים לפני שהמועדון שלכם יוכל לקבל תשלומים."
+        },
+        "payoutsPaused": {
+          "label": "חסרים פרטים",
+          "description": "המועדון שלכם יכול למכור כרטיסים, אבל Stripe צריכה עוד פרטים לפני שתוכל להעביר כסף לבנק שלכם."
+        },
+        "ready": {
+          "label": "הכול מוכן",
+          "description": "המועדון שלכם יכול למכור כרטיסים. הכסף מגיע לחשבון הבנק שלכם אוטומטית."
+        }
+      }
+    },
+    "removeMemberFailed": "ההסרה מהמועדון לא הצליחה."
+  }
+}

@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "Anile",
+    "confirm": "Konfime",
+    "saving": "N ap anrejistre l...",
+    "edit": "Modifye",
+    "delete": "Efase",
+    "success": "Sa mache",
+    "error": "Erè",
+    "search": "Chèche",
+    "later": "Pita",
+    "or": "oswa",
+    "separatorBullet": "•",
+    "free": "Gratis",
+    "backToTop": "Monte anlè nèt",
+    "cancelled": "Anile",
+    "registration": "Enskripsyon",
+    "registrationRequired": "Enskripsyon obligatwa",
+    "price": "Pri: {{price}}",
+    "active": "Aktif",
+    "inactive": "Pa aktif",
+    "yes": "Wi",
+    "no": "Non",
+    "live": "Ap dewoule",
+    "none": "Okenn",
+    "noDescription": "Pa gen deskripsyon",
+    "justNow": "Kounye a menm",
+    "minuteAgo": "sa gen {{count}} minit",
+    "minuteAgo_one": "sa gen {{count}} minit",
+    "minuteAgo_other": "sa gen {{count}} minit",
+    "hourAgo": "sa gen {{count}} èdtan",
+    "hourAgo_one": "sa gen {{count}} èdtan",
+    "hourAgo_other": "sa gen {{count}} èdtan",
+    "dayAgo": "sa gen {{count}} jou",
+    "dayAgo_one": "sa gen {{count}} jou",
+    "dayAgo_other": "sa gen {{count}} jou",
+    "minuteAgoCompact": "sa gen {{count}} min",
+    "hourAgoCompact": "sa gen {{count}} èdtan",
+    "dayAgoCompact": "sa gen {{count}} jou",
+    "moreFilters": "Plis filt",
+    "event": "evènman",
+    "events": "evènman",
+    "generating": "N ap prepare l...",
+    "pleaseWait": "Tann yon ti moman...",
+    "submitting": "N ap voye l...",
+    "uploading": "N ap chaje l…",
+    "loading": "Tann yon ti moman...",
+    "loadingStatus": "Tann yon ti moman",
+    "loadingPage": "Paj la ap louvri...",
+    "actions": "Aksyon",
+    "view": "Gade",
+    "never": "Jamè",
+    "back": "Retounen",
+    "continue": "Kontinye",
+    "tryAgain": "Eseye ankò",
+    "at": "a",
+    "of": "sou",
+    "share": "Pataje",
+    "export": "Ekspòte",
+    "addToCalendar": "Mete nan kalandriye",
+    "report": "Siyale",
+    "download": "Telechaje",
+    "done": "Fini",
+    "close": "Fèmen",
+    "copied": "Li kopye",
+    "copy": "Kopye",
+    "copyFailed": "Nou pa rive kopye l. Chwazi tèks la epi kopye l ou menm.",
+    "closeDialog": "Fèmen fenèt la",
+    "select": "Chwazi…",
+    "selectPlaceholder": "Chwazi...",
+    "imageLoadErrorAlt": "Foto a pa ka parèt",
+    "logo": "Logo",
+    "clearFilters": "Retire filt yo",
+    "all": "Tout",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>ajoute {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Nouvo"
+    },
+    "addedToWat2Do": "Ajoute sou Wat2Do",
+    "postedBy": "Pibliye pa",
+    "scrollBack": "Defile annaryè",
+    "scrollForward": "Defile annavan"
+  },
+  "errorBoundary": {
+    "title": "Gen yon pwoblèm",
+    "message": "Gen yon erè nou pa t atann. Eseye rafrechi paj la.",
+    "refreshPage": "Rafrechi paj la"
+  },
+  "navigation": {
+    "events": "Evènman",
+    "submit": "Soumèt",
+    "clubs": "Klib",
+    "positions": "Pòs",
+    "myEvents": "Evènman m yo",
+    "admin": "Admin",
+    "adminPanel": "Panno admin",
+    "clubPanel": "Panno klib la",
+    "clubPanelTooltip": "Jere klib ou a",
+    "mission": "Misyon",
+    "about": "Sou nou",
+    "primary": "Navigasyon prensipal",
+    "openMenu": "Louvri meni navigasyon an",
+    "switchToLightMode": "Pase nan mòd klè",
+    "switchToDarkMode": "Pase nan mòd fènwa",
+    "profile": "Pwofil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Nou vle ede yon biznis ki toupre {{schoolName}}: n ap fè piblisite pou li isit la gratis.",
+      "cta": "Ranpli yon fòm"
+    },
+    "examSeason": {
+      "message": "Bòn chans nan egzamen yo! 🍀",
+      "cta": "Gade evènman pou detann ou"
+    },
+    "localUniversity": "inivèsite ou a",
+    "partnerEvent": {
+      "message": "Estann <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Rabè {{discount}} ak kòd {{code}}.",
+      "messageWithoutVenue": "Estann <partnerLink>{{partner}}</partnerLink>: {{when}}. Rabè {{discount}} ak kòd {{code}}.",
+      "cta": "Gade piblikasyon an",
+      "ctaWithoutPost": "Gade evènman an"
+    },
+    "termStart": {
+      "spring": "Semès prentan an ap kòmanse {{date}}. Louvri je w, anpil evènman pral parèt! 🎒",
+      "winter": "Semès ivè a ap kòmanse {{date}}. Louvri je w, anpil evènman pral parèt! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Chwa cookies",
+    "message": "Nou sèvi ak cookies opsyonèl pou estatistik, pou ede nou amelyore Wat2Do.",
+    "policy": "Li politik konfidansyalite nou an",
+    "reject": "Refize",
+    "accept": "Aksepte",
+    "change": "Chanje chwa cookies"
+  },
+  "siteMessage": {
+    "open": "Mande Wat2Do",
+    "title": "Mande Wat2Do",
+    "prompt": "Bonjou! Mande m sa k ap fèt, poze m kesyon sou yon klib oswa sou Wat2Do. Mwen se yon entèlijans atifisyèl (IA), epi ekip la li mesaj yo tou.",
+    "placeholder": "Poze kesyon ou",
+    "send": "Voye",
+    "received": "Mèsi, nou resevwa l! Yon moun nan ekip la ap gade l.",
+    "leaveEmail": "Ekri imèl ou isit la si w vle yon repons.",
+    "aiHelper": "Asistan IA",
+    "writing": "Asistan IA a ap ekri"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Byenvini sou wat2do",
+      "description": "Dekouvri evènman sou kanpis la, jwenn klib, epi pa rate anyen nan sa k ap fèt."
+    },
+    "signIn": {
+      "title": "Konekte",
+      "description": "Chwazi kijan ou vle kontinye",
+      "username": "non itilizatè",
+      "signInToSavePreferences": "Konekte pou anrejistre preferans ou",
+      "continueWithGoogle": "Kontinye ak Google"
+    },
+    "signOut": {
+      "logOut": "Dekonekte"
+    },
+    "getStarted": "Kòmanse",
+    "profile": {
+      "title": "Chwazi fakilte ou",
+      "description": "Chwazi fakilte ou ak ane ou",
+      "firstYearQuestion": "Èske w nan premye ane?"
+    },
+    "interests": {
+      "description": "Chwazi sijè ki enterese w",
+      "selected": "chwazi"
+    },
+    "allSet": {
+      "title": "Tout bagay pare!",
+      "description": "Ou pare pou kòmanse dekouvri evènman yo",
+      "year": "Ane",
+      "firstYear": "Premye ane",
+      "returningStudent": "Dezyèm ane oswa plis",
+      "startExploring": "Kòmanse dekouvri"
+    },
+    "otp": {
+      "description": "Antre kòd 6 chif nou voye nan {{email}}",
+      "verifying": "N ap verifye l...",
+      "enterCode": "Antre kòd verifikasyon an",
+      "changeEmail": "Chanje imèl",
+      "verifyEmail": "Verifye imèl ou"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filt",
+    "resetFilters": "Retire filt yo",
+    "date": "Dat",
+    "startsFrom": "Apati",
+    "startDate": "Dat li kòmanse",
+    "startTime": "Lè li kòmanse",
+    "title": "Tit",
+    "location": "Kote",
+    "price": "Pri",
+    "minimumPrice": "Pri minimòm",
+    "added_at": "Fèk ajoute",
+    "category": "Kategori",
+    "food": "Manje",
+    "employersOnCampus": "Fè kontak",
+    "freeFoodOnCampus": "Manje gratis",
+    "competitions": "Konpetisyon",
+    "featured": "An vedèt",
+    "sportsGame": "Match ekip inivèsite",
+    "recurring": "Ki repete",
+    "searchFood": "Chèche yon manje...",
+    "addedSince": "Ajoute depi",
+    "sort": "Klase",
+    "min": "Min",
+    "max": "Maks",
+    "today": "Jodi a",
+    "forYou": "Pou ou",
+    "going": "M prale",
+    "dateRange": "Peryòd",
+    "dayOfWeek": "Jou nan semèn nan",
+    "onlyShowEventsRequiringRegistration": "Montre sèlman evènman ki mande enskripsyon",
+    "maxPrice": "Pri maksimòm",
+    "asc": "Monte",
+    "desc": "Desann",
+    "ascending": "Lòd k ap monte",
+    "descending": "Lòd k ap desann",
+    "club": "Klib",
+    "searchClub": "Chèche yon klib...",
+    "noClubs": "Pa gen klib disponib",
+    "anyPrice": "Nenpòt pri",
+    "clearSection": "Retire filt: {{section}}",
+    "allLocations": "Tout kote",
+    "hostScope": {
+      "label": "Kiyès ki òganize evènman yo",
+      "clubs": "Klib sèlman",
+      "all": "Klib ak inivèsite",
+      "institutional": "Inivèsite sèlman"
+    },
+    "otherPlaces": "Lòt kote",
+    "searchLocations": "Chèche yon kote",
+    "noLocations": "Poko gen okenn kote",
+    "noLocationMatches": "Nou pa jwenn okenn kote",
+    "locationCount": "{{count}} kote",
+    "locationCount_one": "{{count}} kote",
+    "locationCount_other": "{{count}} kote",
+    "selectAllMatches": "Chwazi {{count}} rezilta",
+    "selectAllMatches_one": "Chwazi {{count}} rezilta",
+    "selectAllMatches_other": "Chwazi tout {{count}} rezilta yo"
+  },
+  "commands": {
+    "commands": "Aksyon",
+    "personal": "Pèsonèl",
+    "personalSettings": "Paramèt pèsonèl",
+    "commandPalette": "Aksyon rapid",
+    "commandPaletteDescription": "Chèche aksyon rapid ak paramèt",
+    "commandPaletteDescriptionDefault": "Chèche sa ou vle fè...",
+    "typeCommand": "Tape yon aksyon oswa fè yon rechèch...",
+    "searchEvents": "Chèche evènman",
+    "showTodaysEvents": "Montre evènman jodi a yo",
+    "showFreeEvents": "Montre evènman gratis yo",
+    "showPersonalizedEvents": "Montre evènman nou chwazi pou ou",
+    "openFilters": "Louvri filt yo",
+    "createNewEvent": "Soumèt yon evènman",
+    "goingEvents": "Evènman m prale yo",
+    "notificationPreferences": "Preferans notifikasyon",
+    "themeAppearance": "Tèm ak aparans",
+    "helpSupport": "Èd ak sipò",
+    "signInToUnlockFeatures": "Konekte pou debloke plis fonksyon",
+    "editProfile": "Modifye pwofil la",
+    "createProfile": "Kreye yon pwofil"
+  },
+  "days": {
+    "sunday": "Dimanch",
+    "monday": "Lendi",
+    "tuesday": "Madi",
+    "wednesday": "Mèkredi",
+    "thursday": "Jedi",
+    "friday": "Vandredi",
+    "saturday": "Samdi"
+  },
+  "forms": {
+    "eventImage": "Foto evènman an",
+    "selectCategory": "Chwazi yon kategori",
+    "selectCategories": "Chwazi kategori yo",
+    "selectLocations": "Chwazi kote yo",
+    "selectFoods": "Chwazi manje yo",
+    "selectDays": "Chwazi jou yo",
+    "selectDate": "Chwazi yon dat",
+    "selectLocation": "Chwazi yon kote",
+    "locationPlaceholder": "pa egz. MC 1234, SLC Great Hall",
+    "selectPackage": "Chwazi yon plan",
+    "eventTitlePlaceholder": "pa egz. Konferans teknoloji: IA an 2024",
+    "clubNamePlaceholder": "pa egz. Klib enfòmatik",
+    "selectClub": "Chwazi yon klib",
+    "searchClubPlaceholder": "Chèche klib...",
+    "noClubFound": "Nou pa jwenn okenn klib",
+    "descriptionPlaceholder": "Esplike moun yo sa k ap fèt nan evènman ou a...",
+    "sourceUrl": "Lyen sous la",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Fòk sa a se yon lyen, tankou instagram.com/p/abc.",
+    "linkHttpsAdded": "Nou ajoute https la pou ou",
+    "priceUnreadable": "Nou pa ka li pri sa a. Ekri l tankou 12.50, oswa gratis.",
+    "poster": {
+      "uploading": "N ap chaje afich la",
+      "reading": "N ap li afich la",
+      "filled": "Nou ranpli sa yo pou ou. Gade si yo bon, epi soumèt.",
+      "title": "Tit",
+      "date": "Dat",
+      "place": "Kote",
+      "deadline": "Dat limit pou aplike",
+      "missing": "Pa sou afich la",
+      "unsure": "{{value}}. Gade l byen, afich la ka pa di sa."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "pa egzanp, pitza, goute",
+    "posterNamePlaceholder": "pa egzanp, Afich kanpis prensipal #1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Chwazi yon evènman",
+    "addCategoryPlaceholder": "Ajoute yon kategori...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Klike pou chaje yon foto",
+    "clickToUpload": "Klike pou chaje",
+    "livePreview": "Apèsi an dirèk",
+    "optionalDetails": "Detay si w vle",
+    "name": "Non",
+    "description": "Deskripsyon",
+    "unsavedChanges": "Chanjman ki poko anrejistre",
+    "unsavedChangesDescription": "Anrejistre chanjman ou yo, oswa pa kenbe yo.",
+    "discard": "Pa kenbe yo",
+    "save": "Anrejistre",
+    "requiredInformation": "Enfòmasyon obligatwa",
+    "clubName": "Non klib la",
+    "clubType": "Kalite klib",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Endepandan",
+    "clubNameRequired": "Mete non klib la",
+    "ownerEmail": "Imèl pwopriyetè a",
+    "categories": "Kategori",
+    "categoryRequired": "Chwazi omwen yon kategori",
+    "add": "Ajoute",
+    "clubPageUrl": "Lyen paj klib la",
+    "clubPageUrlPlaceholder": "pa egzanp, https://example.com oswa 123",
+    "instagramHandle": "Non itilizatè Instagram",
+    "discordLink": "Lyen Discord",
+    "titleRequired": "Mete yon tit",
+    "clubRequired": "Chwazi yon klib",
+    "occurrenceRequired": "Mete omwen yon dat ak yon lè ki bon. Lè li fini an dwe vini apre lè li kòmanse a.",
+    "locationRequired": "Mete ki kote l ap fèt",
+    "schoolRequired": "Chwazi yon inivèsite",
+    "pickDate": "Chwazi yon dat",
+    "time": "Lè",
+    "occurrences": "Dat",
+    "startDateTime": "Dat ak lè li kòmanse",
+    "endDateTime": "Dat ak lè li fini",
+    "addDate": "Ajoute yon dat",
+    "removeDate": "Retire dat la",
+    "foodProvided": "Ap gen manje",
+    "registration": "Enskripsyon obligatwa",
+    "coverImage": "Foto kouvèti",
+    "jsonEditor": "Editè JSON",
+    "loadingEditor": "Tann yon ti moman...",
+    "clickToUploadOrPasteImage": "Klike pou chaje yon foto, oswa kole l",
+    "imageTypeError": "Mete yon foto JPEG, PNG, WebP oswa GIF.",
+    "skipImageUpload": "Sote sa, m ap ranpli l alamen"
+  },
+  "categories": {
+    "artsAndCulture": "Atizay",
+    "academicsAndScience": "Etid",
+    "business": "Biznis",
+    "communityService": "Sèvis kominotè",
+    "environment": "Anviwònman",
+    "gamesAndRecreation": "Jwèt",
+    "health": "Sante",
+    "mediaAndWeb": "Medya",
+    "politicsAndAdvocacy": "Politik",
+    "religionAndSpirituality": "Relijyon",
+    "events": "Evènman",
+    "clubs": "Klib"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Sant etidyan",
+    "Library": "Bibliyotèk",
+    "Gym": "Jim"
+  },
+  "foods": {
+    "Snacks": "Goute",
+    "Pizza": "Pitza",
+    "Sandwiches": "Sandwich",
+    "Salad": "Salad",
+    "Dessert": "Desè",
+    "Drinks": "Bwason",
+    "Vegan": "Vegan",
+    "Gluten-free": "San gliten"
+  },
+  "datePicker": {
+    "previousMonth": "Mwa anvan",
+    "nextMonth": "Mwa apre",
+    "pickDateTime": "Chwazi yon dat ak yon lè"
+  },
+  "search": {
+    "placeholder": "Chèche evènman",
+    "clear": "Efase rechèch evènman an",
+    "ariaLabel": "Lis evènman yo",
+    "suggestions": "Evènman ak klib ki koresponn"
+  },
+  "schools": {
+    "school": "Inivèsite",
+    "selectSchool": "Chwazi yon inivèsite",
+    "searchPlaceholder": "Chèche inivèsite...",
+    "clearSearch": "Efase rechèch la",
+    "noSchoolFound": "Nou pa jwenn okenn inivèsite.",
+    "unknownSubdomainDocumentTitle": "Nou pa jwenn inivèsite a | Wat2Do",
+    "unknownSubdomainTitle": "Nou poko gen kanpis sa a.",
+    "unknownSubdomainDescription": "Pa gen inivèsite nan adrès « {{school}} ». Chwazi pa w la pou wè sa k ap fèt.",
+    "unknownSubdomainSuggestion": "Pa gen inivèsite nan adrès « {{school}} ». Èske ou te vle di {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Nou kontan fè konesans ou!",
+    "about": {
+      "title": "Poukisa nou kreye Wat2Do",
+      "summary": "Wat2Do swiv evènman klib yo, manje gratis, fèt, atelye ak pòs ki louvri nan klib yo, nan inivèsite toupatou nan Kanada ak Etazini. Tout bagay yon sèl kote, epi nou mete l ajou chak jou. Se Tony ak Erica, de etidyan nan University of Waterloo, ki kreye l epi ki okipe l.",
+      "origin": "Wat2Do kòmanse paske nou te anniye, se tout. Nou te vle jwenn bagay pou nou fè sou kanpis University of Waterloo, men nou pa t gen okenn fason pou nou wè tout bagay yon sèl kote. Lè nou dekouvri yon fason pou nou pran evènman yo sou Instagram, nou te konnen sa nou te gen pou nou fè.",
+      "captured": " Depi out 2025, Wat2Do ranmase plis pase {{events}} evènman ki soti nan {{groups}} klib ak gwoup inivèsite, nan {{count}} inivèsite.",
+      "captured_one": " Depi out 2025, Wat2Do ranmase plis pase {{events}} evènman ki soti nan {{groups}} klib ak gwoup inivèsite, nan {{count}} inivèsite.",
+      "captured_other": " Depi out 2025, Wat2Do ranmase plis pase {{events}} evènman ki soti nan {{groups}} klib ak gwoup inivèsite, nan {{count}} inivèsite.",
+      "belief": "Inivèsite se youn nan pi bon moman pou eseye yon bagay nouvo. Gen klib ou pa t menm konnen ki egziste ki souvan fè evènman ki pa koute chè, kote yo resevwa tout etidyan byen: atelye, sware jwèt, espò ak lòt bagay ankò. Anpil ladan yo gen manje gratis tou. Si w ap chèche yon dj*b (padon), gen anpil evènman konpayi yo finanse ak sware pou fè kontak tou.",
+      "problem": "Pwoblèm nan, se pa t janm mank bagay pou fè. Se te tande gen yon evènman lè l fin pase deja.",
+      "signature": "- Tony ak Erica"
+    },
+    "features": {
+      "title": "Sa ou ka fè sou Wat2Do",
+      "schools": {
+        "title": "Chanje inivèsite",
+        "desc": "Sèvi ak meni inivèsite yo, anwo agoch, pou wè sa k ap fèt nan nenpòt inivèsite."
+      },
+      "discover": {
+        "title": "Gade sa k ap fèt",
+        "desc": "Gade evènman an vedèt ak nouvo evènman yo, filtre yo dapre manje, pri ak lòt bagay, wè yo sou fòm griy, kat oswa kalandriye, epi pataje yo ak zanmi ou yo."
+      },
+      "positions": {
+        "title": "Pòs ki louvri",
+        "desc": "Gade pòs ki louvri ak lòt okazyon toupatou sou kanpis la."
+      },
+      "clubs": {
+        "title": "Lis klib yo",
+        "desc": "Gade tout klib ki nan inivèsite ou a. Si ou se manm egzekitif, reklame klib ou a pou w jere paj li."
+      },
+      "submit": {
+        "title": "Soumèt pa w la!",
+        "desc": "Ajoute yon evènman, yon pòs oswa yon klib ki poko sou lis la."
+      },
+      "account": {
+        "title": "Konekte pou w fè plis",
+        "desc": "Ak yon kont, ou ka sere evènman, make sa ou prale yo pou w resevwa rapèl ak mizajou, epi sèvi ak zouti pou jere yon klib."
+      }
+    },
+    "help": {
+      "title": "Kijan ou ka ede nou",
+      "description": "Kole afich Wat2Do sou kanpis la pou ede lòt etidyan jwenn evènman yo anvan yo fèt. Pwogram afich nou an ba ou tout sa ou bezwen pou w kòmanse.",
+      "action": "Ede ak afich sou kanpis la"
+    },
+    "form": {
+      "title": "Ekri nou",
+      "description": "Voye kesyon, sijesyon, koreksyon oswa lide patenarya dirèkteman bay ekip Wat2Do a.",
+      "email": "Adrès imèl",
+      "emailPlaceholder": "you@example.com",
+      "message": "Mesaj",
+      "messagePlaceholder": "Kijan nou ka ede w?",
+      "submit": "Voye mesaj la",
+      "sending": "N ap voye mesaj la...",
+      "success": "Mèsi dèske ou ekri nou. Mesaj ou a ale.",
+      "sendAnother": "Voye yon lòt mesaj",
+      "error": "Nou pa t ka voye mesaj ou a. Eseye ankò."
+    },
+    "funding": {
+      "text": "Nou di yon gwo mèsi pou finansman nou jwenn nan men ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " ki fè pati Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Logo Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Gade evènman yo",
+      "explore": "Dekouvri klib yo"
+    },
+    "photos": {
+      "label": "Vizit nou nan inivèsite yo",
+      "alt": "Ekip Wat2Do a ap vizite {{school}}",
+      "previous": "Foto anvan",
+      "next": "Foto apre",
+      "position": "{{current}} sou {{total}}"
+    },
+    "businessSupport": {
+      "title": "Soutni yon biznis toupre {{schoolName}}",
+      "description": "Pwopoze yon biznis toupre ki ta bezwen sipò etidyan yo.",
+      "formTitle": "Pwopoze yon biznis",
+      "formDescription": "Di nou poukisa li merite sipò. Nou revize chak pwopozisyon anvan nou mete yon biznis an vedèt.",
+      "fields": {
+        "businessName": {
+          "label": "Non biznis la"
+        },
+        "location": {
+          "label": "Kote biznis la ye oswa adrès li"
+        },
+        "website": {
+          "label": "Sit entènèt oswa lyen rezo sosyal (si w vle)",
+          "hint": "Mete https:// oswa http:// nan kòmansman lyen an."
+        },
+        "discount": {
+          "label": "Rabè pou moun ki sèvi ak wat2do (si w vle)",
+          "hint": "Pa egzanp, 10% rabè. Di kijan pou moun jwenn li ak tout kondisyon ki genyen."
+        },
+        "reasonForSupport": {
+          "label": "Poukisa biznis sa a bezwen sipò?"
+        },
+        "proposedBannerText": {
+          "label": "Kisa banyè a ta dwe di?",
+          "hint": "Pwopoze yon ti mesaj kout ki ta bay etidyan yo anvi pase."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Konbyen vizit etidyan pa semèn, apeprè",
+          "hint": "Yon chif apeprè ase. Si ou pa konnen, ekri « Mwen pa sèten »."
+        },
+        "email": {
+          "label": "Adrès imèl ou",
+          "hint": "N ap sèvi ak li sèlman pou nou kontakte w sou pwopozisyon ou a."
+        }
+      },
+      "submit": "Voye pwopozisyon an",
+      "sending": "N ap voye pwopozisyon an...",
+      "successTitle": "Nou resevwa pwopozisyon an",
+      "success": "Mèsi dèske w ap ede kominote ou a. N ap revize pwopozisyon ou a, epi n ap kontakte w si nou bezwen plis detay.",
+      "sendAnother": "Pwopoze yon lòt biznis",
+      "error": "Nou pa t ka voye pwopozisyon ou a. Repons ou yo rete la pou w ka eseye ankò.",
+      "validation": {
+        "required": "Ranpli espas sa a.",
+        "email": "Mete yon adrès imèl ki bon.",
+        "website": "Mete yon lyen http:// oswa https:// ki bon.",
+        "tooLong": "Pa depase {{maximum}} karaktè.",
+        "messageTooLong": "Pwopozisyon ou a twò long. Fè repons ou yo pi kout."
+      }
+    },
+    "schools": {
+      "title": "Tout kanpis ki sou Wat2Do",
+      "description": "Evènman klib yo, manje gratis, fèt ak pòs ki louvri nan klib yo, nan inivèsite toupatou nan Kanada ak Etazini. Chwazi kanpis ou a pou wè sa k ap fèt."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Gratis, san kont",
+        "source": "Soti sou Instagram"
+      },
+      "titleLeadBefore": "Tout",
+      "titleWords": {
+        "event": "evènman sou kanpis la",
+        "networking": "evènman pou fè kontak",
+        "social": "evènman sosyal sou kanpis la",
+        "position": "pòs nan klib yo"
+      },
+      "primaryAction": "Gade evènman yo",
+      "secondaryAction": "Kiyès nou ye"
+    },
+    "problem": {
+      "title": "Pifò evènman sou kanpis la pa janm rive nan fil Instagram ou.",
+      "description": "Klib ki nan {{school}} anonse evènman yo sou pwòp kont Instagram yo kèk jou davans, epi Instagram montre chak piblikasyon bay yon pati sèlman nan moun ki swiv yo.",
+      "points": {
+        "buried": {
+          "title": "Yo pèdi nan fil ou",
+          "description": "Menm si ou swiv yon klib, sa pa vle di w ap wè piblikasyon li yo. Se Instagram ki chwazi sa ki rive jwenn ou, epi afich evènman yo raman pase devan tout lòt bagay ki nan fil ou."
+        },
+        "scattered": {
+          "title": "Plizyè santèn klib, pa gen yon sèl kote pou wè yo",
+          "description": "Klib, asosyasyon ak ekip yo, yo chak pibliye sou pwòp kont pa yo. Ou pa ka swiv plizyè santèn, kidonk ou tande sèlman sa zanmi ou yo rive repataje."
+        },
+        "late": {
+          "title": "Ou aprann sa nan demen",
+          "description": "Ou wè foto yon sware ak rekritè oswa yon soupe gratis, epi ou reyalize se te yè."
+        },
+        "quiet": {
+          "title": "Kidonk kanpis la sanble mouri",
+          "description": "Lè evènman yo gaye sou plizyè santèn kont, yon semèn ka sanble vid menm lè klib yo te fè yon bann bagay."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do mete tout bagay sou yon sèl paj epi kenbe l ajou.",
+      "description": "Wat2Do li piblikasyon klib ki nan {{school}} epi li mete sou yon lis evènman ak pòs ki louvri li jwenn nan klib yo, anjeneral pa plis pase yon jou apre piblikasyon an. Ou ka chèche yo, filtre yo epi sere sa ou vle yo.",
+      "stats": {
+        "clubsLabel": "klib n ap swiv nan {{school}}",
+        "clubsLabel_one": "klib n ap swiv nan {{school}}",
+        "clubsLabel_other": "klib n ap swiv nan {{school}}",
+        "upcomingLabel": "evènman k ap vini kounye a",
+        "upcomingLabel_one": "evènman k ap vini kounye a",
+        "upcomingLabel_other": "evènman k ap vini kounye a",
+        "newLabel": "nouvo evènman nan 7 dènye jou yo",
+        "newLabel_one": "nouvo evènman nan 7 dènye jou yo",
+        "newLabel_other": "nouvo evènman nan 7 dènye jou yo",
+        "networkingLabel": "okazyon pou fè kontak k ap vini",
+        "networkingLabel_one": "okazyon pou fè kontak k ap vini",
+        "networkingLabel_other": "okazyon pou fè kontak k ap vini",
+        "freeFoodLabel": "evènman k ap vini ak manje gratis",
+        "freeFoodLabel_one": "evènman k ap vini ak manje gratis",
+        "freeFoodLabel_other": "evènman k ap vini ak manje gratis",
+        "positionsLabel": "pòs ki louvri nan klib",
+        "positionsLabel_one": "pòs ki louvri nan klib",
+        "positionsLabel_other": "pòs ki louvri nan klib"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Manje gratis ak yon sèl klik",
+        "description": "Aktive « Manje gratis » epi lis la montre sèlman evènman gratis ki gen manje. Filtre plis toujou dapre jou, pri, klib ak kote."
+      },
+      "clubs": {
+        "title": "Jwenn klib ou pa t konnen ki egziste",
+        "description": "Gade klib ki nan {{school}} epi swiv sa ou renmen yo. Lè w vle patisipe, pòs ki louvri nan klib yo sou lis la tou."
+      }
+    },
+    "faq": {
+      "title": "Kesyon etidyan yo poze",
+      "items": {
+        "free": {
+          "question": "Èske Wat2Do gratis?",
+          "answer": "Wi. Wat2Do gratis pou etidyan, epi ou ka gade tout evènman yo san kont. Konekte pou w make « M prale » sou evènman yo epi resevwa rapèl."
+        },
+        "clubs": {
+          "question": "Èske klib mwen an bezwen kreye kont?",
+          "answer": "Non. Si klib ou a pibliye evènman l yo sou yon kont Instagram piblik, Wat2Do jwenn yo poukont li. Ou ka reklame paj klib ou a tou pou w jere l."
+        },
+        "speed": {
+          "question": "Konbyen tan nouvo evènman yo pran pou yo parèt?",
+          "answer": "Pifò nouvo evènman parèt nan mwens pase 19 èdtan apre klib la fin pibliye yo."
+        },
+        "submit": {
+          "question": "Èske m ka ajoute yon evènman mwen menm?",
+          "answer": "Wi. Soumèt li sou paj evènman yo. Chaje afich la, epi Wat2Do ap ranpli detay yo pou ou."
+        },
+        "schools": {
+          "question": "Nan ki inivèsite Wat2Do ye?",
+          "answer": "Wat2Do nan {{count}} inivèsite. Chak inivèsite gen pwòp paj evènman pa l, epi ou ka chanje inivèsite anlè paj la.",
+          "answer_one": "Wat2Do nan {{count}} inivèsite. Chak inivèsite gen pwòp paj evènman pa l, epi ou ka chanje inivèsite anlè paj la.",
+          "answer_other": "Wat2Do nan {{count}} inivèsite nan Kanada ak Etazini. Chak inivèsite gen pwòp paj evènman pa l, epi ou ka chanje inivèsite anlè paj la."
+        }
+      }
+    },
+    "closing": {
+      "title": "Wè evènman semèn sa a anvan yo rive.",
+      "action": "Gade evènman yo"
+    }
+  },
+  "footer": {
+    "tagline": "Tout kanpis la, nan yon sèl kalandriye.",
+    "explore": "Dekouvri",
+    "company": "Konpayi",
+    "promote": "Fè lajan ak afich",
+    "supportLocal": "Pwopoze yon biznis lokal",
+    "dataPolicy": "Politik done",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Se etidyan ki fè l, pou etidyan.",
+    "social": "Rezo sosyal",
+    "campuses": "Kanpis",
+    "allCampuses": "Tout kanpis yo"
+  },
+  "notFound": {
+    "title": "Paj sa a pa egziste.",
+    "description": "Lyen an gen dwa pa bon ankò, oswa paj la chanje plas. Retounen epi jwenn yon bagay pou w fè.",
+    "browseEvents": "Gade evènman yo",
+    "browseClubs": "Gade klib yo"
+  }
+}

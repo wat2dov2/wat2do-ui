@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Rudi kwenye paneli ya klabu",
+    "title": "Paneli ya klabu",
+    "description": "Simamia matukio, nafasi na wanachama wa klabu yako",
+    "eventsDesc": "Matukio ya klabu yako na tiketi zake",
+    "positionsDesc": "Nafasi zilizo wazi klabuni kwako",
+    "members": "Timu ya usimamizi",
+    "membersDesc": "Simamia wanachama wa klabu",
+    "counts": {
+      "upcomingEvents": "Matukio yajayo",
+      "openPositions": "Nafasi zilizo wazi",
+      "activeMembers": "Wanachama hai"
+    },
+    "preview": {
+      "open": "Ona inavyoonekana",
+      "badge": "Onyesho la awali",
+      "title": "Wageni wanavyoiona klabu yako",
+      "description": "Vitufe vya hapa ni vya kuonyesha tu, havifanyi kazi."
+    },
+    "memberColumns": {
+      "name": "Jina",
+      "email": "Barua pepe",
+      "role": "Jukumu",
+      "joined": "Alijiunga",
+      "requested": "Aliomba"
+    },
+    "noMembersYet": "Bado hakuna wanachama",
+    "noMembersDesc": "Ongeza wanachama kwenye klabu yako ili uwaone hapa",
+    "enterEmail": "Andika anwani ya barua pepe",
+    "removeMemberConfirm": "Una uhakika unataka kumwondoa mwanachama huyu? Hataweza tena kusimamia klabu hii.\n\nBarua pepe: {{email}}",
+    "addSuccess": "Umemwongeza mwanachama",
+    "removeSuccess": "Umemwondoa mwanachama",
+    "noActiveClubSelected": "Hujachagua klabu",
+    "noActiveClubSelectedDesc": "Kwa sasa huna klabu unayosimamia. Chagua klabu au jiunge na klabu kwanza.",
+    "inviteOrAddManager": "Alika au ongeza msimamizi",
+    "inviteOrAddManagerDesc": "Alika mtu yeyote kwa barua pepe akusaidie kusimamia klabu yako. Ataongezwa moja kwa moja akifungua akaunti au akiingia.",
+    "sending": "Inatuma...",
+    "inviteAddManagerButton": "Alika au ongeza",
+    "currentlyAuthorizedManagers": "Wasimamizi wa sasa wa klabu ya",
+    "searchManagersPlaceholder": "Tafuta wasimamizi kwa jina au barua pepe...",
+    "loadingClubMembers": "Inapakia wanachama wa klabu...",
+    "pendingInvitations": "Mialiko inayosubiri ({{count}})",
+    "pendingInvitationsDesc": "Watu walioalikwa kusimamia klabu hii lakini bado hawajafungua akaunti au kuingia.",
+    "emailAddress": "Anwani ya barua pepe",
+    "invitedAt": "Alialikwa",
+    "expiresAt": "Mwisho wa mwaliko",
+    "revokeInvitationTitle": "Batilisha mwaliko",
+    "roleOwner": "Mmiliki",
+    "roleOfficer": "Kiongozi",
+    "roleMember": "Mwanachama",
+    "remove": "Ondoa",
+    "joinDiscord": "Jiunge na seva ya Discord",
+    "invitationSentSuccess": "Umetuma mwaliko kwa {{email}}",
+    "revokeInvitationConfirm": "Una uhakika unataka kubatilisha mwaliko wa {{email}}?",
+    "addManagerFailed": "Imeshindikana kuongeza msimamizi au kutuma mwaliko. Jaribu tena.",
+    "invitationRevokedSuccess": "Umebatilisha mwaliko",
+    "revokeInvitationFailed": "Imeshindikana kubatilisha mwaliko.",
+    "loadManagementFailed": "Imeshindikana kupakia taarifa za usimamizi. Jaribu tena.",
+    "payoutsDesc": "Pokea pesa za tiketi kupitia Stripe",
+    "payouts": {
+      "title": "Malipo kwa klabu",
+      "intro": "Klabu yako ikiuza tiketi, pesa zinaenda moja kwa moja kwenye akaunti ya benki ya klabu kupitia Stripe.",
+      "fees": "Stripe inakata takriban 2.9% + 30¢ kwa kila oda. Zinazobaki ni za klabu yako.",
+      "timing": "Stripe inatuma pesa moja kwa moja kwenye benki yako, kwa kawaida siku chache za kazi baada ya kila mauzo. Malipo ya kwanza kwa klabu yanaweza kuchukua siku 7 hadi 14.",
+      "currency": "Bei za tiketi zako ziko katika {{currency}}.",
+      "setUp": "Andaa malipo kwa klabu",
+      "continueSetup": "Endelea kuandaa",
+      "openDashboard": "Fungua dashibodi ya Stripe",
+      "failed": "Imeshindikana kufikia Stripe. Jaribu tena.",
+      "states": {
+        "notConnected": {
+          "label": "Bado hayajaandaliwa",
+          "description": "Ni kama dakika 5 kwenye ukurasa salama wa Stripe: unahitaji akaunti ya benki ya klabu yako na kitambulisho cha kiongozi mmoja."
+        },
+        "inProgress": {
+          "label": "Umekaribia kumaliza",
+          "description": "Stripe inahitaji maelezo machache zaidi kabla klabu yako haijaanza kupokea malipo."
+        },
+        "payoutsPaused": {
+          "label": "Kuna la kufanya",
+          "description": "Klabu yako inaweza kuuza tiketi, lakini Stripe inahitaji maelezo zaidi kabla ya kutuma pesa benki yako."
+        },
+        "ready": {
+          "label": "Tayari",
+          "description": "Klabu yako inaweza kuuza tiketi. Malipo kwa klabu yanafika yenyewe kwenye akaunti yako ya benki."
+        }
+      }
+    },
+    "removeMemberFailed": "Imeshindikana kumwondoa mwanachama."
+  }
+}

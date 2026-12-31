@@ -1,0 +1,157 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Tout evènman karyè ki vo deplasman an.",
+    "intro": "Evènman karyè nan inivèsite ou a, plis sa ki anliy ak sa ki louvri pou tout moun nan {{schools}} lòt inivèsite. Se sèlman {{price}} pa mwa.",
+    "tag": {
+      "hello": "Bonjou",
+      "myNameIs": "non mwen se"
+    },
+    "plans": {
+      "label": "Fason pou peye",
+      "month": "{{price}} pa mwa",
+      "monthNote": "Anile lè ou vle",
+      "term": "{{price}} pa semès",
+      "termNote": "Kat mwa, sa fè {{price}} pa mwa",
+      "join": "Abòne: {{plan}}"
+    },
+    "testMode": {
+      "label": "Mòd tès",
+      "note": "Pa gen vrè lajan k ap soti. Peye ak kat bank 4242 4242 4242 4242, nenpòt dat ki poko rive ak nenpòt kòd."
+    },
+    "joined": {
+      "title": "Ou ladan l, {{name}}.",
+      "titleNoName": "Ou ladan l.",
+      "text": "Chwazi yon domèn anba a epi gade sa k ap vini.",
+      "waiting": "N ap konfime peman ou a. Sa pran kèk segonn.",
+      "late": "Peman ou a ap pran plis tan pase dabitid. Tounen gade nan yon minit."
+    },
+    "list": {
+      "events": "evènman karyè",
+      "events_one": "evènman karyè",
+      "events_other": "evènman karyè",
+      "positions": "pòs pou karyè",
+      "positions_one": "pòs pou karyè",
+      "positions_other": "pòs pou karyè",
+      "searchPlaceholder": "Chèche yon konpayi, yon domèn oswa yon klib",
+      "fields": "Filtre pa domèn",
+      "allSchools": "Tout inivèsite yo",
+      "online": "Anliy",
+      "open": "Louvri pou tout inivèsite",
+      "emptyTitle": "Pa gen anyen la kounye a",
+      "emptyText": "Klib yo pibliye chak jou. Eseye yon lòt domèn oswa retire filt yo."
+    },
+    "topics": {
+      "tech": "Teknoloji",
+      "consulting": "Konsiltasyon",
+      "medicine": "Medsin",
+      "mcat": "Preparasyon MCAT",
+      "lsat": "Preparasyon LSAT",
+      "finance": "Finans",
+      "quant": "Finans kantitatif",
+      "law": "Dwa",
+      "engineering": "Jeni",
+      "networking": "Fè kontak",
+      "resume_interview": "CV ak entèvyou",
+      "hackathon": "Hackathon",
+      "general_career": "Karyè an jeneral"
+    },
+    "card": {
+      "yourCampus": "Sou kanpis ou a",
+      "online": "Anliy, kidonk ou ka patisipe kèlkeswa kote ou ye",
+      "open": "Louvri pou etidyan tout inivèsite",
+      "ask": "Si ou nan yon lòt inivèsite, mande klib la anvan",
+      "with": "Avèk {{companies}}"
+    },
+    "locked": {
+      "title": "{{number}} anplis",
+      "text": "Abòne pou wè rès la."
+    },
+    "inside": {
+      "title": "Sa ou jwenn",
+      "eventsTitle": "Evènman nan lòt inivèsite kote ou ka ale tout bon",
+      "eventsText": "Sa ki anliy oswa ki louvri pou tout etidyan yo parèt an premye. Lè yon piblikasyon pa di ki moun ki ka vini, n ap di ou mande klib la.",
+      "campusTitle": "Tout sa k ap fèt sou pwòp kanpis ou",
+      "campusText": "Prezantasyon rekritè, konpetisyon etid ka, ti chita pale ak yon kafe, ak atelye.",
+      "companiesTitle": "Ki moun k ap la",
+      "companiesText": "Lè yon konpayi òganize, esponsorize oswa vini, ou wè non l anvan ou ale.",
+      "fieldsTitle": "Domèn pa ou sèlman",
+      "fieldsText": "Teknoloji, konsiltasyon, medsin, jeni, dwa ak plis ankò. Chwazi youn epi wè sa sèlman.",
+      "note": "Anliy kounye a: {{online}} sou {{events}}. Louvri pou tout inivèsite: {{open}}. Ou ka anile abònman an lè ou vle, epi w ap kenbe l jiska fen peryòd ou te peye a."
+    },
+    "company": {
+      "title": "W ap rekrite etidyan?",
+      "text": "Jwenn menm evènman yo sou fòm done pou ekip ou a, {{price}} pa mwa.",
+      "action": "Gade done pou konpayi"
+    },
+    "pointer": {
+      "title": "Ou vle wè pi lwen pase kanpis la?",
+      "text": "Wat's Next ajoute evènman karyè ki anliy ak sa ki louvri pou tout moun nan {{schools}} lòt inivèsite.",
+      "action": "Gade l"
+    },
+    "data": {
+      "title": "Evènman karyè sou kanpis yo, sou fòm done.",
+      "intro": "Tout evènman karyè k ap vini nan {{schools}} inivèsite, ak yon sèl API ki senp. Pri a se {{plan}}.",
+      "getKey": "Pran yon kle: {{plan}}",
+      "manageKeys": "Jere kle ou yo",
+      "joined": "Ou ladan l. Kreye premye kle ou a epi ou ka kòmanse.",
+      "recordTitle": "Yon anrejistreman",
+      "recordText": "Yon vrè evènman, egzakteman jan API a voye l. Enfòmasyon reyèl sèlman: pa gen tèks piblikasyon, foto ni imèl.",
+      "tryTitle": "Eseye l",
+      "tryText": "Demann sa a chèche evènman teknoloji anliy. Mete pwòp kle ou nan plas w2d_your_key.",
+      "filtersTitle": "Filt",
+      "filtersText": "Ajoute nenpòt ladan yo nan adrès la, youn sèl oswa plizyè ansanm.",
+      "filters": {
+        "topic": "Yon domèn, tankou tech oswa consulting",
+        "school": "Non kout yon inivèsite, tankou uwaterloo",
+        "online": "true pou evènman anliy sèlman",
+        "open_to": "Ki moun ki ka vini, tankou any_student",
+        "company": "Yon konpayi ki nonmen nan evènman an",
+        "time": "Yon dat ak yon lè, tankou 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor ki nan dènye repons lan, pou jwenn pwochen paj la"
+      },
+      "limitsTitle": "Limit",
+      "limits": "{{minute}} demann pa minit, {{month}} pa mwa ak {{page}} anrejistreman pa paj."
+    },
+    "billing": {
+      "tab": "Faktirasyon",
+      "company": "Done pou konpayi",
+      "active": "Aktif",
+      "pastDue": "Peman an pa pase",
+      "ending": "Anile",
+      "next": "Pwochen peman: {{price}}, {{date}}",
+      "ends": "Ou genyen l jiska {{date}}. Nou p ap fè ou peye ankò.",
+      "ended": "Li fini {{date}}.",
+      "pastDueText": "Dènye peman ou a pa pase. Chanje kat bank ou a pou kenbe plan ou a.",
+      "card": "{{brand}} ki fini ak {{last4}}",
+      "cardExpires": "Ekspire {{exp}}",
+      "changeCard": "Chanje kat bank",
+      "cancel": "Anile plan an",
+      "cancelTitle": "Anile {{plan}}?",
+      "cancelText": "W ap kenbe l jiska {{date}}. Apre sa l ap kanpe, epi nou p ap fè ou peye ankò.",
+      "cancelTextCompany": "Kle ou yo ap mache jiska {{date}}. Apre sa y ap kanpe, epi nou p ap fè ou peye ankò.",
+      "keep": "Kenbe l",
+      "resume": "Reprann plan an",
+      "joinAgain": "Abòne ankò",
+      "emptyTitle": "Ou poko gen plan",
+      "emptyText": "Plan ou a, kat bank ou a ak resi ou yo ap parèt isit la.",
+      "emptyAction": "Gade Wat's Next",
+      "payments": "Peman ki pase yo",
+      "open": "Poko peye",
+      "receipt": "Resi",
+      "loadFailed": "Faktirasyon ou a pa parèt. Eseye ankò."
+    },
+    "keys": {
+      "title": "Kle API",
+      "create": "Nouvo kle",
+      "empty": "Ou poko gen kle. Kreye youn pou kòmanse.",
+      "ending": "Fini ak {{last4}}",
+      "details": "Kreye {{date}}. Mwa sa a: {{used}} demann sou {{limit}}.",
+      "newTitle": "Kopye nouvo kle ou a kounye a",
+      "newText": "Se sèl fwa w ap wè l. Kenbe l an sekirite menm jan ak yon modpas.",
+      "delete": "Efase kle ki fini ak {{last4}}",
+      "deleteTitle": "Efase kle sa a?",
+      "deleteText": "Tout sa ki sèvi ak kle ki fini ak {{last4}} ap sispann mache touswit."
+    }
+  }
+}

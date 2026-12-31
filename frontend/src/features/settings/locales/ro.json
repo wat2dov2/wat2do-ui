@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Setările tale au fost salvate.",
+    "saveError": "Nu am putut salva setările. Modificările tale sunt încă aici.",
+    "tabs": {
+      "profile": "Profil",
+      "notifications": "Notificări",
+      "appearance": "Aspect",
+      "promoter": "Program pentru promoteri"
+    },
+    "profile": {
+      "title": "Informații de profil",
+      "description": "Gestionează detaliile și preferințele profilului tău",
+      "status": "Starea profilului",
+      "statusComplete": "Profilul tău e configurat și complet",
+      "statusIncomplete": "Completează-ți profilul ca să salvezi ce evenimente din campus preferi",
+      "email": "E-mail",
+      "editProfile": "Editează profilul",
+      "completeProfile": "Completează profilul",
+      "school": "Universitate",
+      "selectSchool": "Alege o universitate",
+      "faculty": "Facultate",
+      "selectFaculty": "Alege o facultate",
+      "firstYearStudent": "În anul I",
+      "interests": "Interese",
+      "selectInterests": "Alege ce te interesează",
+      "avatarAlt": "Avatar",
+      "changeAvatar": "Alege un avatar nou"
+    },
+    "notifications": {
+      "title": "Preferințe pentru notificări",
+      "description": "Alege cum te anunțăm despre evenimente și actualizări",
+      "morningEmail": "E-mail de dimineață",
+      "morningEmailDesc": "La ora 9:00 primești toate evenimentele și posturile adăugate la universitatea ta în ultimele 24 de ore.",
+      "eventReminder": "Remindere de evenimente",
+      "eventReminderDesc": "Primești un e-mail cu aproximativ o oră înainte de un eveniment ales de tine.",
+      "eventChange": "Modificări la evenimente",
+      "eventChangeDesc": "Primești imediat un e-mail când se schimbă ceva la un eveniment ales de tine.",
+      "loadFailed": "Nu am putut încărca preferințele tale pentru notificări.",
+      "retry": "Încearcă din nou"
+    },
+    "appearance": {
+      "language": "Limbă",
+      "languageDescription": "Alege limba preferată"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "每一場值得去的職涯活動。",
+    "intro": "你學校的職涯活動，加上另外 {{schools}} 所學校的線上活動和開放外校參加的活動。每月只要 {{price}}。",
+    "tag": {
+      "hello": "哈囉",
+      "myNameIs": "我的名字是"
+    },
+    "plans": {
+      "label": "付款方式",
+      "month": "每月 {{price}}",
+      "monthNote": "隨時可以取消",
+      "term": "每學期 {{price}}",
+      "termNote": "一次四個月，等於每月 {{price}}",
+      "join": "立即加入，{{plan}}"
+    },
+    "testMode": {
+      "label": "測試模式",
+      "note": "不會真的扣款。付款時用卡號 4242 4242 4242 4242，到期日填任何未來日期，安全碼隨意填。"
+    },
+    "joined": {
+      "title": "{{name}}，你已經加入了。",
+      "titleNoName": "你已經加入了。",
+      "text": "在下面選個領域，看看接下來有什麼活動。",
+      "waiting": "正在確認你的付款，需要幾秒鐘。",
+      "late": "這次付款處理得比平常久，過一分鐘再回來看看。"
+    },
+    "list": {
+      "events": "場職涯活動",
+      "events_other": "場職涯活動",
+      "positions": "個職涯職缺",
+      "positions_other": "個職涯職缺",
+      "searchPlaceholder": "搜尋公司、領域或社團",
+      "fields": "依領域篩選",
+      "allSchools": "所有學校",
+      "online": "線上",
+      "open": "開放各校參加",
+      "emptyTitle": "目前這裡沒有活動",
+      "emptyText": "社團每天都會發布新活動。換個領域看看，或清除篩選。"
+    },
+    "topics": {
+      "tech": "科技",
+      "consulting": "顧問",
+      "medicine": "醫學",
+      "mcat": "MCAT 備考",
+      "lsat": "LSAT 備考",
+      "finance": "金融",
+      "quant": "量化金融",
+      "law": "法律",
+      "engineering": "工程",
+      "networking": "交流活動",
+      "resume_interview": "履歷與面試",
+      "hackathon": "黑客松",
+      "general_career": "職涯入門"
+    },
+    "card": {
+      "yourCampus": "就在你學校",
+      "online": "線上活動，在哪裡都能參加",
+      "open": "各校學生都能參加",
+      "ask": "如果你是外校學生，先問問社團",
+      "with": "參與公司：{{companies}}"
+    },
+    "locked": {
+      "title": "還有 {{number}} 場",
+      "text": "加入就能看到其他活動。"
+    },
+    "inside": {
+      "title": "加入後有什麼",
+      "eventsTitle": "你真的能去的外校活動",
+      "eventsText": "線上活動和開放所有學生參加的活動會排在前面。如果貼文沒寫誰可以參加，活動卡片會提醒你先問社團。",
+      "campusTitle": "自己校園裡的所有活動",
+      "campusText": "企業徵才講座、個案比賽、Coffee Chat 和工作坊。",
+      "companiesTitle": "誰會到場",
+      "companiesText": "有公司主辦、贊助或到場時，你去之前就能看到公司名稱。",
+      "fieldsTitle": "只看你的領域",
+      "fieldsText": "科技、顧問、醫學、工程、法律等等。選一個，就只看那個領域。",
+      "note": "目前線上活動：{{events}} 場中有 {{online}} 場。開放各校參加：{{open}} 場。隨時可以取消，已付費的期間結束前都能繼續使用。"
+    },
+    "company": {
+      "title": "想找學生人才？",
+      "text": "同樣的活動，以資料形式提供給你的團隊，每月 {{price}}。",
+      "action": "查看企業資料方案"
+    },
+    "pointer": {
+      "title": "想看看校園以外的活動？",
+      "text": "Wat's Next 還有另外 {{schools}} 所學校的線上職涯活動，以及開放外校參加的職涯活動。",
+      "action": "去看看"
+    },
+    "data": {
+      "title": "校園職涯活動，整理成資料。",
+      "intro": "{{schools}} 所學校所有即將舉行的職涯活動，用一個簡單的 API 就能取得。{{plan}}。",
+      "getKey": "取得金鑰，{{plan}}",
+      "manageKeys": "管理金鑰",
+      "joined": "你已經加入了。建立第一組金鑰就能開始使用。",
+      "recordTitle": "一筆資料",
+      "recordText": "一場真實的活動，和 API 傳回的內容一模一樣。只有活動的基本資訊，沒有貼文內容、圖片或 Email 地址。",
+      "tryTitle": "試試看",
+      "tryText": "這個請求會查詢線上的科技活動。把 w2d_your_key 換成你自己的金鑰。",
+      "filtersTitle": "篩選",
+      "filtersText": "加在網址後面就行，可以單獨用，也可以一起用。",
+      "filters": {
+        "topic": "領域，例如 tech 或 consulting",
+        "school": "學校簡稱，例如 uwaterloo",
+        "online": "設為 true 就只顯示線上活動",
+        "open_to": "誰可以參加，例如 any_student",
+        "company": "活動中提到的公司",
+        "time": "日期和時間，例如 2027-01-15T09:00:00Z",
+        "cursor": "上次回應中的 next_cursor，用來取得下一頁"
+      },
+      "limitsTitle": "使用限制",
+      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆資料。"
+    },
+    "billing": {
+      "tab": "帳務",
+      "company": "企業資料方案",
+      "active": "使用中",
+      "pastDue": "付款失敗",
+      "ending": "已取消",
+      "next": "下次付款：{{date}}，{{price}}",
+      "ends": "你可以用到 {{date}}，之後不會再扣款。",
+      "ended": "已於 {{date}} 結束。",
+      "pastDueText": "上次付款沒有成功。更換卡片，就能保留你的方案。",
+      "card": "{{brand}} 末四碼 {{last4}}",
+      "cardExpires": "有效期限 {{exp}}",
+      "changeCard": "更換卡片",
+      "cancel": "取消方案",
+      "cancelTitle": "要取消「{{plan}}」嗎？",
+      "cancelText": "你可以用到 {{date}}。之後方案就會停止，也不會再扣款。",
+      "cancelTextCompany": "你的金鑰可以用到 {{date}}。之後金鑰就會失效，也不會再扣款。",
+      "keep": "保留方案",
+      "resume": "恢復方案",
+      "joinAgain": "重新加入",
+      "emptyTitle": "還沒有方案",
+      "emptyText": "你的方案、卡片和收據都會顯示在這裡。",
+      "emptyAction": "查看 Wat's Next",
+      "payments": "付款紀錄",
+      "open": "未付款",
+      "receipt": "收據",
+      "loadFailed": "帳務資料載入失敗。"
+    },
+    "keys": {
+      "title": "API 金鑰",
+      "create": "新增金鑰",
+      "empty": "還沒有金鑰。建立一組就能開始使用。",
+      "ending": "末四碼 {{last4}}",
+      "details": "建立於 {{date}}。本月已用 {{used}} 次請求，上限 {{limit}} 次。",
+      "newTitle": "現在就複製新金鑰",
+      "newText": "金鑰只會顯示這一次。要像密碼一樣好好保管。",
+      "delete": "刪除末四碼為 {{last4}} 的金鑰",
+      "deleteTitle": "要刪除這組金鑰嗎？",
+      "deleteText": "所有用到這組金鑰（末四碼 {{last4}}）的程式，都會立刻停止運作。"
+    }
+  }
+}

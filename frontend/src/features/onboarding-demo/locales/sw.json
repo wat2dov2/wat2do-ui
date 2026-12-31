@@ -1,0 +1,164 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Hatua za kuanza",
+      "start": "Anza",
+      "personalize": "Weka mapendeleo",
+      "discover": "Gundua",
+      "unlock": "Fungua"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Endelea",
+      "back": "Rudi",
+      "showMyWeek": "Onyesha wiki yangu",
+      "great": "Safi",
+      "finish": "Maliza",
+      "done": "Nimemaliza",
+      "continueWithoutPicks": "Endelea bila kuchagua",
+      "editPicks": "Badilisha chaguo",
+      "restartDemo": "Anza demo upya"
+    },
+    "source": {
+      "eyebrow": "Onyesho la demo",
+      "title": "Karibu Wat2Do",
+      "question": "Ulisikia wapi kutuhusu?",
+      "groupLabel": "Ulisikiaje kuhusu Wat2Do",
+      "previewLabel": "Onyesho: mifano ya matukio ya chuoni"
+    },
+    "intent": {
+      "title": "Kwa kawaida unatafuta nini?",
+      "description": "Chagua machache. Tutayatumia kuandaa orodha yako ya kwanza ya matukio.",
+      "groupLabel": "Mambo unayopenda chuoni",
+      "previewReady": "Orodha yako inaanza kupata sura",
+      "previewEmpty": "Bado tutakutafutia matukio yajayo chuoni kote."
+    },
+    "availability": {
+      "title": "Kwa kawaida una nafasi lini?",
+      "description": "Hii inatusaidia kupata matukio ambayo kweli unaweza kwenda.",
+      "groupLabel": "Muda ulio nao",
+      "socialTitle": "Kwa kawaida unaenda na nani?",
+      "socialGroupLabel": "Unaenda na nani",
+      "weekPreviewTitle": "Wiki yako kwa ufupi",
+      "emptyWeek": "Chagua nyakati ambazo una nafasi ili uone wiki yako itakavyokuwa"
+    },
+    "eventMatch": {
+      "eyebrow": "Onyesho la demo: mifano ya matukio",
+      "title": "Tumepata matukio ambayo huenda ukapenda kwenda",
+      "description": "Chagua machache yanayokuvutia.",
+      "pickedStatus": "Umechagua {{count}}/3, chagua angalau 2 ili uendelee",
+      "reactionGroup": "Maoni yako: {{title}}",
+      "reactions": {
+        "interested": "Nitaenda",
+        "maybe": "Labda",
+        "notForMe": "Halinifai"
+      }
+    },
+    "payoff": {
+      "title": "Safi. Rada yako ya chuoni iko tayari.",
+      "matched": "Matukio yanayokufaa wiki hii: {{count}}.",
+      "strongestVibe": "Unachopenda zaidi: {{vibe}}.",
+      "bestNight": "Alhamisi jioni inaonekana ndiyo siku yako bora ya kutoka.",
+      "fallback": "Orodha yako ya kwanza ya matukio ya chuoni iko tayari.",
+      "vibeAndMore": "{{vibes}} na zaidi"
+    },
+    "buildWeek": {
+      "title": "Tumeandaa wiki yako ya kwanza ya Wat2Do",
+      "descriptionWithPicks": "Matukio utakayoenda, klabu zinazokufaa na jioni bora za kutoka viko tayari.",
+      "descriptionWithoutPicks": "Badala yake tumekuandalia orodha ya kuanzia. Unaweza kuirekebisha kadiri unavyoitumia.",
+      "tonight": "Leo usiku",
+      "tonightWithPick": "Tukio 1 linalofaa kuangalia",
+      "tonightWithoutPick": "Rudi tena hivi karibuni",
+      "thisWeek": "Wiki hii",
+      "weekMatches": "Yanayokufaa kutoka klabu za Waterloo: {{count}}",
+      "clubsToFollow": "Klabu za kufuata",
+      "clubSuggestions": "Mapendekezo 3",
+      "freeFoodAlerts": "Arifa za chakula cha bure",
+      "on": "Zimewashwa",
+      "off": "Zimezimwa"
+    },
+    "proUnlock": {
+      "badge": "Jaribio la Pro la wiki 2",
+      "title": "Sasa una Wat2Do Pro",
+      "description": "Furahia mapendekezo ya chuoni yanayokufaa kwa siku 14. Huhitaji kulipa.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Rada ya chuoni imefunguliwa",
+      "visualDescription": "Arifa zinazokufaa, matukio utakayoenda na ratiba yako ya wiki, vyote mahali pamoja.",
+      "benefits": {
+        "save": "Gusa “Nitaenda” kwenye matukio",
+        "follow": "Fuata klabu",
+        "alerts": "Pata papo hapo arifa za matukio yanayokufaa",
+        "calendar": "Sawazisha matukio na kalenda yako",
+        "food": "Pata vikumbusho vya chakula cha bure na RSVP",
+        "profile": "Fungua profaili ya mambo unayopenda chuoni"
+      }
+    },
+    "challenge": {
+      "title": "Endelea kuwa na Pro kwa kutumia Wat2Do wiki hii",
+      "description": "Gusa “Nitaenda” kwenye matukio 3 wiki hii ili uongezewe siku 7 za Pro.",
+      "label": "Changamoto ya kugundua chuo",
+      "progress": "Matukio {{count}} / {{total}}",
+      "reward": "Zawadi: siku +7 za Pro",
+      "progressAria": "Maendeleo ya changamoto",
+      "markedInterested": "Tukio {{count}} uliloweka “Nitaenda” ulipokuwa unaanza",
+      "markedInterested_one": "Tukio {{count}} uliloweka “Nitaenda” ulipokuwa unaanza",
+      "markedInterested_other": "Matukio {{count}} uliyoweka “Nitaenda” ulipokuwa unaanza"
+    },
+    "home": {
+      "badge": "Demo imekamilika",
+      "title": "Mambo! Haya ndiyo yanayofaa kuangalia wiki hii.",
+      "description": "Hili ni onyesho la ukurasa wako wa mwanzo unaokufaa. Hakuna data iliyohifadhiwa.",
+      "recommended": "Tunakupendekezea",
+      "proTrialBadge": "Jaribio la Pro: siku 14",
+      "saved": "Nitaenda wiki hii",
+      "freeFood": "Chakula cha bure karibu nawe",
+      "freeFoodPreview": "Jioni ya pizza, SLC Great Hall: Alhamisi, saa 12 jioni",
+      "trialEnds": "Jaribio litaisha baada ya siku 14",
+      "clubs": "Klabu ambazo huenda ukapenda",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "Zimebaki siku 14"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Rafiki",
+        "clubExec": "Kiongozi wa klabu",
+        "orientation": "Wiki ya wanafunzi wapya",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Utafutaji",
+        "poster": "Bango",
+        "other": "Kwingine"
+      },
+      "interests": {
+        "freeFood": "Chakula cha bure",
+        "meetPeople": "Kukutana na watu",
+        "careerEvents": "Matukio ya ajira",
+        "tech": "Teknolojia",
+        "arts": "Sanaa",
+        "culture": "Utamaduni",
+        "sports": "Michezo",
+        "studySessions": "Kusoma pamoja",
+        "volunteering": "Kujitolea",
+        "parties": "Pati",
+        "chillSocials": "Kupiga stori",
+        "somethingRandom": "Kitu cha kushtukiza"
+      },
+      "availability": {
+        "tonight": "Leo usiku",
+        "weekdaysAfterClass": "Siku za wiki baada ya masomo",
+        "weekends": "Wikendi",
+        "lunchBreaks": "Mapumziko ya mchana",
+        "evenings": "Jioni",
+        "flexible": "Muda wowote"
+      },
+      "social": {
+        "solo": "Peke yangu",
+        "friends": "Na marafiki",
+        "meet_people": "Nataka kukutana na watu"
+      }
+    }
+  }
+}

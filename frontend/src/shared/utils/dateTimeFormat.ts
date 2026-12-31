@@ -1,3 +1,6 @@
+/** Browsers know no dates in Haitian Creole: its readers get them in French, not in English. Every other language is known, so it comes first. */
+export const dateLocales = (locale: string) => [locale, "fr"];
+
 const formats = new Map<string, Intl.DateTimeFormat>();
 
 /**
@@ -13,7 +16,7 @@ export function dateTimeFormat(locale: string, options: Intl.DateTimeFormatOptio
   const key = `${locale}|${JSON.stringify(options)}`;
   let formatter = formats.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, { calendar: "gregory", ...options });
+    formatter = new Intl.DateTimeFormat(dateLocales(locale), { calendar: "gregory", ...options });
     formats.set(key, formatter);
   }
   return formatter;

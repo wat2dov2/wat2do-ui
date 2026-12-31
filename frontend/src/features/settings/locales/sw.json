@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "Umehifadhi mipangilio yako.",
+    "saveError": "Imeshindikana kuhifadhi mipangilio yako. Mabadiliko yako bado yapo hapa.",
+    "tabs": {
+      "profile": "Profaili",
+      "notifications": "Arifa",
+      "appearance": "Mwonekano",
+      "promoter": "Mpango wa mapromota"
+    },
+    "profile": {
+      "title": "Taarifa za profaili",
+      "description": "Simamia taarifa za profaili yako na mapendeleo yako",
+      "status": "Hali ya profaili",
+      "statusComplete": "Profaili yako imekamilika",
+      "statusIncomplete": "Kamilisha profaili yako ili kuhifadhi aina za matukio ya chuoni unazopenda",
+      "email": "Barua pepe",
+      "editProfile": "Hariri profaili",
+      "completeProfile": "Kamilisha profaili",
+      "school": "Chuo",
+      "selectSchool": "Chagua chuo",
+      "faculty": "Kitivo",
+      "selectFaculty": "Chagua kitivo",
+      "firstYearStudent": "Mwaka wa kwanza",
+      "interests": "Mambo unayopenda",
+      "selectInterests": "Chagua mambo unayopenda",
+      "avatarAlt": "Picha yako",
+      "changeAvatar": "Chagua picha mpya"
+    },
+    "notifications": {
+      "title": "Mapendeleo ya arifa",
+      "description": "Chagua jinsi unavyotaka kupata arifa za matukio na mambo mapya",
+      "morningEmail": "Barua pepe ya asubuhi",
+      "morningEmailDesc": "Saa 3 asubuhi, pata matukio na nafasi zote zilizoongezwa kwenye chuo chako ndani ya saa 24 zilizopita.",
+      "eventReminder": "Vikumbusho vya matukio",
+      "eventReminderDesc": "Pata barua pepe takriban saa moja kabla ya tukio ulilochagua.",
+      "eventChange": "Arifa za mabadiliko ya matukio",
+      "eventChangeDesc": "Pata barua pepe mara moja tukio ulilochagua likibadilika.",
+      "loadFailed": "Imeshindikana kupakia mapendeleo yako ya arifa.",
+      "retry": "Jaribu tena"
+    },
+    "appearance": {
+      "language": "Lugha",
+      "languageDescription": "Chagua lugha unayopenda"
+    }
+  }
+}

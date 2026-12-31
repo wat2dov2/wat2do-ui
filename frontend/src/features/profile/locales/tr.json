@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Ayarlar",
+    "backToClubs": "Kulüplerine dön",
+    "backToProfile": "Profile dön",
+    "events": {
+      "saved": "Kaydedilen etkinlikler",
+      "savedEmpty": "Kaydettiğin etkinlikler burada görünür.",
+      "past": "Geçmiş etkinliklerin",
+      "pastEmpty": "“Katılıyorum” dediğin ya da biletini aldığın etkinlikler bitince burada görünür.",
+      "upcoming": "Katılıyorum",
+      "upcomingEmpty": "“Katılıyorum” dediğin ya da biletini aldığın etkinlikler burada görünür.",
+      "ticket": "Bilet",
+      "submitted": "Gönderdiğin etkinlikler",
+      "submittedEmpty": "Gönderdiğin etkinlikler biz incelerken burada görünür, yayına girince de açabilirsin."
+    },
+    "clubs": {
+      "following": "Takip ettiğin kulüpler",
+      "empty": "Takip ettiğin kulüpler burada görünür.",
+      "member": "Üyesi olduğun kulüpler",
+      "memberEmpty": "Ekibinde olduğun kulüpler burada görünür. Kulüp panelini açmak için birine dokun.",
+      "submitted": "Gönderdiğin kulüpler",
+      "submittedEmpty": "Gönderdiğin kulüpler biz incelerken burada görünür."
+    },
+    "submissions": {
+      "status": {
+        "pending": "İnceleniyor",
+        "approved": "Onaylandı",
+        "rejected": "Onaylanmadı"
+      },
+      "statusOn": "{{status}} · Gönderildi: {{date}}"
+    },
+    "showAll": "Tümünü göster ({{count}})",
+    "showFewer": "Daha az göster",
+    "positions": {
+      "saved": "Kaydedilen pozisyonlar",
+      "deadline": "Son başvuru: {{date}}",
+      "submitted": "Gönderdiğin pozisyonlar",
+      "submittedEmpty": "Gönderdiğin pozisyonlar biz incelerken burada görünür."
+    }
+  }
+}

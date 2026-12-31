@@ -1,0 +1,164 @@
+{
+  "onboardingDemo": {
+    "progress": {
+      "label": "Voortgang van de introductie",
+      "start": "Start",
+      "personalize": "Personaliseren",
+      "discover": "Ontdekken",
+      "unlock": "Ontgrendelen"
+    },
+    "chrome": {
+      "demo": "Demo"
+    },
+    "actions": {
+      "continue": "Doorgaan",
+      "back": "Terug",
+      "showMyWeek": "Mijn week bekijken",
+      "great": "Top",
+      "finish": "Afronden",
+      "done": "Klaar",
+      "continueWithoutPicks": "Doorgaan zonder keuzes",
+      "editPicks": "Keuzes bewerken",
+      "restartDemo": "Demo opnieuw starten"
+    },
+    "source": {
+      "eyebrow": "Voorbeeld van de demo",
+      "title": "Welkom bij Wat2Do",
+      "question": "Waar heb je over ons gehoord?",
+      "groupLabel": "Hoe heb je over Wat2Do gehoord?",
+      "previewLabel": "Voorbeeld: events op de campus"
+    },
+    "intent": {
+      "title": "Waar ben je meestal naar op zoek?",
+      "description": "Kies er een paar. Daarmee stellen we je eerste feed samen.",
+      "groupLabel": "Interesses op de campus",
+      "previewReady": "Je feed krijgt al vorm",
+      "previewEmpty": "We vinden sowieso aankomende events op de hele campus."
+    },
+    "availability": {
+      "title": "Wanneer heb je meestal tijd?",
+      "description": "Zo vinden we events waar je ook echt heen kunt.",
+      "groupLabel": "Beschikbaarheid",
+      "socialTitle": "Met wie ga je meestal?",
+      "socialGroupLabel": "Met wie je gaat",
+      "weekPreviewTitle": "Je week in één oogopslag",
+      "emptyWeek": "Kies wanneer je vrij bent om een voorbeeld van je week te zien"
+    },
+    "eventMatch": {
+      "eyebrow": "Demo met voorbeeldevents",
+      "title": "We hebben events gevonden waar je misschien echt heen gaat",
+      "description": "Kies er een paar die je leuk lijken.",
+      "pickedStatus": "{{count}}/3 gekozen, kies er minstens 2 om door te gaan",
+      "reactionGroup": "Reactie op {{title}}",
+      "reactions": {
+        "interested": "Ik ga",
+        "maybe": "Misschien",
+        "notForMe": "Niets voor mij"
+      }
+    },
+    "payoff": {
+      "title": "Lekker bezig. Je campusradar is klaar.",
+      "matched": "Events die deze week bij je passen: {{count}}.",
+      "strongestVibe": "Dit past het best bij je: {{vibe}}.",
+      "bestNight": "Donderdagavond lijkt je beste avond om uit te gaan.",
+      "fallback": "Je eerste campusfeed is klaar.",
+      "vibeAndMore": "{{vibes}} en meer"
+    },
+    "buildWeek": {
+      "title": "We hebben je eerste Wat2Do-week samengesteld",
+      "descriptionWithPicks": "De events waar je heen gaat, clubs die bij je passen en de beste avonden om uit te gaan staan klaar.",
+      "descriptionWithoutPicks": "In plaats daarvan hebben we een eerste feed voor je gemaakt. Je kunt die gaandeweg bijstellen.",
+      "tonight": "Vanavond",
+      "tonightWithPick": "1 event dat de moeite waard is",
+      "tonightWithoutPick": "Kom snel nog eens kijken",
+      "thisWeek": "Deze week",
+      "weekMatches": "Suggesties van clubs rond Waterloo: {{count}}",
+      "clubsToFollow": "Clubs om te volgen",
+      "clubSuggestions": "3 suggesties",
+      "freeFoodAlerts": "Meldingen over gratis eten",
+      "on": "Aan",
+      "off": "Uit"
+    },
+    "proUnlock": {
+      "badge": "2 weken Pro op proef",
+      "title": "Je hebt nu Wat2Do Pro",
+      "description": "Ontdek 14 dagen lang wat er op de campus bij je past. Je hoeft niets te betalen.",
+      "brand": "Wat2Do Pro",
+      "visualTitle": "Campusradar ontgrendeld",
+      "visualDescription": "Persoonlijke meldingen, events waar je heen gaat en je weekplanning, allemaal op één plek.",
+      "benefits": {
+        "save": "Bij events op ‘Ik ga’ tikken",
+        "follow": "Clubs volgen",
+        "alerts": "Meteen een melding krijgen als iets bij je past",
+        "calendar": "Events synchroniseren met je agenda",
+        "food": "Herinneringen krijgen voor gratis eten en aanmeldingen",
+        "profile": "Je smaakprofiel voor de campus ontgrendelen"
+      }
+    },
+    "challenge": {
+      "title": "Houd Pro door Wat2Do deze week te gebruiken",
+      "description": "Tik deze week bij 3 events op ‘Ik ga’ en verleng Pro met 7 dagen.",
+      "label": "Campusverkenner-challenge",
+      "progress": "{{count}} / {{total}} events",
+      "reward": "Beloning: +7 dagen Pro",
+      "progressAria": "Voortgang van de challenge",
+      "markedInterested": "{{count}} event op ‘Ik ga’ gezet tijdens de introductie",
+      "markedInterested_one": "{{count}} event op ‘Ik ga’ gezet tijdens de introductie",
+      "markedInterested_other": "{{count}} events op ‘Ik ga’ gezet tijdens de introductie"
+    },
+    "home": {
+      "badge": "Demo afgerond",
+      "title": "Hoi, dit is deze week de moeite waard.",
+      "description": "Dit is een voorbeeld van je persoonlijke startpagina. Er zijn geen gegevens opgeslagen.",
+      "recommended": "Aanbevolen voor jou",
+      "proTrialBadge": "Pro op proef: 14 dagen",
+      "saved": "Hier ga ik deze week heen",
+      "freeFood": "Gratis eten bij jou in de buurt",
+      "freeFoodPreview": "Pizza-avond in SLC Great Hall, do 18:00 uur",
+      "trialEnds": "Proefperiode eindigt over 14 dagen",
+      "clubs": "Clubs die je misschien leuk vindt",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
+      "remaining": "Nog 14 dagen"
+    },
+    "options": {
+      "sources": {
+        "instagram": "Instagram",
+        "friend": "Vrienden",
+        "clubExec": "Bestuurslid van een club",
+        "orientation": "Introductieweek",
+        "reddit": "Reddit",
+        "discord": "Discord",
+        "search": "Zoekmachine",
+        "poster": "Poster",
+        "other": "Anders"
+      },
+      "interests": {
+        "freeFood": "Gratis eten",
+        "meetPeople": "Mensen leren kennen",
+        "careerEvents": "Carrière-events",
+        "tech": "Tech",
+        "arts": "Kunst",
+        "culture": "Cultuur",
+        "sports": "Sport",
+        "studySessions": "Samen studeren",
+        "volunteering": "Vrijwilligerswerk",
+        "parties": "Feestjes",
+        "chillSocials": "Gezellig chillen",
+        "somethingRandom": "Iets onverwachts"
+      },
+      "availability": {
+        "tonight": "Vanavond",
+        "weekdaysAfterClass": "Doordeweeks na college",
+        "weekends": "In het weekend",
+        "lunchBreaks": "Lunchpauzes",
+        "evenings": "’s Avonds",
+        "flexible": "Ik ben flexibel"
+      },
+      "social": {
+        "solo": "Alleen",
+        "friends": "Met vrienden",
+        "meet_people": "Ik wil mensen leren kennen"
+      }
+    }
+  }
+}

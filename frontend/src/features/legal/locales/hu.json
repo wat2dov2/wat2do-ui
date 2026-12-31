@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Hatálybalépés: {{date}}",
+      "summary": "Röviden",
+      "contents": "Ezen az oldalon",
+      "translationNotice": "Ezt a fordítást a kényelmed kedvéért adjuk közre. Ha eltér az angol változattól, az angol változat érvényes."
+    },
+    "clubPayoutTerms": {
+      "title": "Klubok kifizetési feltételei",
+      "intro": "Ezek a feltételek leírják, hogyan fizet a Wat2Do a hallgatói kluboknak azok után, akiket az eseményeiken a Wat2Do ingyenes QR-kódos jegyeivel léptetnek be. Ez megállapodás a klubod és a Wat2Do között, ezért olvasd végig, mielőtt a klubod számítana rá. Ha valami nem világos, írj nekünk erre a címre: <email>{{email}}</email>.",
+      "summary": {
+        "rate": "A klubodnak {{rate}} jár a Wat2Do-tól minden elszámolható résztvevő után, akit a bejáratnál a Wat2Do QR-kódos jegyével léptettek be.",
+        "who": "A klubodnak átvett Wat2Do-oldalra van szüksége valamelyik egyetemen az alábbiak közül: {{schools}}. Az eseménynek fent kell lennie a Wat2Do-n, bekapcsolt Wat2Do-jegyekkel.",
+        "attendees": "Minden résztvevő egyszer számít az esemény egy-egy időpontján, a saját Wat2Do-fiókjával, ha személyesen ott van.",
+        "limits": "Egy esemény egy időpontjára legfeljebb {{maxPerEventDate}} jár, egy klubnak egy naptári hónapra pedig legfeljebb {{monthlyCap}}.",
+        "payment": "Az adott havi kifizetéseket a következő hónap {{payoutDay}}. napjáig küldjük el, Interac e-Transferrel.",
+        "fraud": "Nem fizetünk olyan beléptetésért, amely mögött nincs valódi résztvevő. Amíg ellenőrzünk, visszatarthatjuk a kifizetést, és visszavehetjük azt az összeget, amelyet olyan beléptetésekért fizettünk, amelyekről utólag kiderül, hogy nem számítanak.",
+        "leave": "A klubod bármikor kiléphet, és a kilépése előtti elszámolható beléptetésekért így is megkapja a pénzt.",
+        "full": "Ez az összefoglaló nem tér ki minden részletre. A lenti teljes feltételek érvényesek."
+      },
+      "sections": {
+        "about": {
+          "title": "Kikre vonatkoznak a feltételek",
+          "p1": "A Wat2Do („mi”) működteti a wat2do.io oldalt, ahol a hallgatók megtalálják, mi történik az egyetemükön. Ezekben a feltételekben „a klubod” (vagy „te”) olyan hallgatói klubot, társaságot, csapatot vagy csoportot jelent, amelynek a Wat2Do-oldalát átvették, és amely az oldalt a Wat2Do-n kezelő személyeken (a „klubadminokon”) keresztül jár el.",
+          "p2": "Az a klubadmin, aki egy eseményhez bekapcsolja a Wat2Do-jegyeket, vagy kifizetési adatokat küld nekünk, a klub nevében elfogadja ezeket a feltételeket, és megerősíti, hogy legalább 18 éves, és meghozhatja ezt a döntést a klub nevében. Ha ez rád nem igaz, ne vegyél részt addig, amíg valaki, aki megteheti, bele nem egyezik.",
+          "p3": "Ezek a feltételek csak a kluboknak járó kifizetésekre vonatkoznak. A személyes adatok kezeléséről az <dataPolicy>Adatkezelési szabályzat</dataPolicy> szól."
+        },
+        "eligibility": {
+          "title": "Mely klubok vehetnek részt",
+          "p1": "A klubod addig vehet részt, amíg ezek mind igazak:",
+          "conditions": {
+            "school": "Hallgatók által vezetett klub, társaság, csapat vagy csoport valamelyik egyetemen az alábbiak közül: {{schools}}.",
+            "claimed": "Egy klubadmin átvette az oldalát a Wat2Do-n.",
+            "rules": "Saját eseményeket szervez, és betartja az egyeteme és a hallgatói önkormányzata klubokra vonatkozó szabályait, a klubok pénzére vonatkozókat is.",
+            "transfer": "Tud Interac e-Transfert fogadni kanadai dollárban."
+          },
+          "p2": "Nem vehetnek részt egyetemi tanszékek, részlegek, irodák és szolgáltatások, vállalkozások, valamint olyan személyek vagy cégek, akik vagy amelyek haszonszerzés céljából szerveznek eseményeket. Később a feltételek frissítésével további egyetemeket is felvehetünk."
+        },
+        "events": {
+          "title": "Mely események számítanak",
+          "p1": "Egy esemény után akkor jár kifizetés, ha ezek mind igazak:",
+          "conditions": {
+            "listed": "A klubod szervezi, és a valódi címével, dátumával, időpontjával és helyszínével szerepel a klubod Wat2Do-oldalán.",
+            "tickets": "A Wat2Do-jegyek már a kezdés előtt be vannak kapcsolva hozzá, és a Wat2Do jegyolvasójával lépteted be az embereket.",
+            "inPerson": "Személyes részvétellel zajlik, a megadott helyen és időben, és az egyetemed hallgatói eljöhetnek rá.",
+            "rules": "Jogszerű, és megfelel az egyetemed és a hallgatói önkormányzatod szabályainak."
+          },
+          "p2": "Az alábbi események után nem jár kifizetés, akkor sem, ha jegyeket olvasol be rajtuk:",
+          "excluded": {
+            "meetings": "Bármilyen gyűlés vagy megbeszélés, beleértve a közgyűléseket, a vezetőségi és az éves gyűléseket, a választásokat és a tájékoztatókat.",
+            "practices": "Edzések, próbák, képzések, órák, tanfolyamok, korrepetálások, közös tanulások és fogadóórák.",
+            "recruiting": "Toborzó események, interjúk és meghallgatások.",
+            "sales": "Árusító és adománygyűjtő asztalok.",
+            "religious": "Vallási szertartások.",
+            "private": "Csak a vezetőségnek vagy egy meghívotti listának szóló események.",
+            "notHeld": "Olyan események, amelyek nem úgy zajlottak le, ahogy a Wat2Do-n szerepeltek."
+          }
+        },
+        "scans": {
+          "title": "Mely beléptetések számítanak",
+          "p1": "Egy beléptetés csak akkor elszámolható beolvasás, és csak akkor jár érte kifizetés, ha ezek mind igazak:",
+          "conditions": {
+            "ticket": "A jegy érvényes Wat2Do-jegy az esemény adott időpontjára, és a résztvevő saját Wat2Do-fiókjában van.",
+            "present": "A résztvevő személyesen ott van az eseményen, amikor beolvasod a jegyét.",
+            "scanner": "Egy klubadmin lépteti be a résztvevőt a Wat2Do beléptetőjével, a jegy kódjának beolvasásával vagy beírásával, amíg az adott időpontra nyitva van a beléptetés: attól kezdve, hogy {{opensHours}} van hátra a kezdésig, egészen addig, amíg a befejezés után el nem telik {{closesHours}}.",
+            "first": "Ez az adott fiók első beléptetése az esemény adott időpontjára. Ha ugyanazt a személyt újra beolvasod, akkor is csak egyszer számít.",
+            "notManager": "A résztvevő nem adminja a klubodnak a Wat2Do-n."
+          },
+          "p2": "Ezek soha nem számítanak:",
+          "excluded": {
+            "absent": "A résztvevő jelenléte nélkül beolvasott jegyek, például képernyőképek vagy előre elküldött kódok.",
+            "fakeAccounts": "Olyan fiókok, amelyeket a klubod vagy a tagjai azért hoztak létre, vettek meg vagy irányítanak, hogy több legyen a beléptetés, valamint olyan fiókok, amelyek nem valódi személyhez tartoznak.",
+            "paid": "Olyanok beléptetése, akik pénzt vagy jutalmat kapnak azért, hogy beléptessék őket, és nem az esemény miatt jönnek.",
+            "undone": "Visszavont beléptetések, valamint visszatérített vagy lemondott jegyek.",
+            "tests": "A jegyolvasó kipróbálására végzett beléptetések.",
+            "otherTools": "A Wat2Do saját jegyolvasóján kívül vagy bármilyen automatizált módon végzett beléptetések."
+          },
+          "p3": "A klubod paneljén látod a beléptetéseket az események minden időpontjára. A nyilvántartásunkban szereplő elszámolható beolvasásokért fizetünk, miután lezárultak az „Ellenőrzés és csalás” részben leírt ellenőrzések."
+        },
+        "amount": {
+          "title": "Mennyit fizetünk",
+          "p1": "Minden elszámolható beolvasásért {{rate}} jár tőlünk a klubodnak.",
+          "p2": "Egy esemény egy időpontjára legfeljebb {{maxPerEventDate}} jár tőlünk, a klubodnak pedig az egy naptári hónapba eső összes eseményidőpontjára együtt legfeljebb {{monthlyCap}}. Ha a klubod bármelyik határt eléri, az e feletti elszámolható beolvasásokért nem jár kifizetés.",
+          "p3": "Egy esemény adott időpontjára az a díj és azok a határok érvényesek, amelyek aznap ezekben a feltételekben szerepelnek.",
+          "p4": "A kifizetés promóciós célú fizetés a Wat2Do-tól a klubodnak. Nem munkabér és nem szolgáltatásért járó díj, és a Wat2Do nem lesz tőle az eseményed szervezője, házigazdája vagy szponzora. Külön kezeljük a fizetős jegyek árától, amely közvetlenül a klubod saját Stripe-fiókjába megy."
+        },
+        "payment": {
+          "title": "Hogyan és mikor fizetünk",
+          "p1": "Minden naptári hónap vége után összeszámoljuk a klubod elszámolható beolvasásait az adott havi eseményidőpontokra, és e-mailben összefoglalót küldünk a klubadminoknak.",
+          "p2": "A kifizetést a következő hónap {{payoutDay}}. napjáig küldjük el Interac e-Transferrel, kanadai dollárban, a klubod kifizetési e-mail-címére, és mi álljuk a díjat, ha a bankunk felszámít ilyet a küldésért. Ha az a nap Ontarióban nem munkanap, legkésőbb a következő munkanapon küldjük el.",
+          "p3": "A klubod egy kifizetési e-mail-címet ad meg nekünk. Ennek alkalmasnak kell lennie Interac e-Transfer fogadására, és a klubodhoz kell tartoznia, vagy ahhoz, aki a hallgatói önkormányzatod szabályai szerint a klubod pénzét kezeli, például az önkormányzat klubokért felelős irodájához vagy a klubod pénztárosához. Ha nincs ilyen címünk, a klubadminoktól kérjük el. A már jóváírt kifizetést nem lehet visszavonni, ezért azonnal szólj, ha változik a kifizetési e-mail-címetek.",
+          "expired": "Ha egy e-Transfer lejár, mielőtt a pénzt jóváírnák, újra elküldjük, amint a klubod megerősíti a kifizetési e-mail-címét.",
+          "p4": "Ha a klubod az esemény adott időpontja után {{deadlineDays}} elteltéig nem ad meg módot arra, hogy fizessünk neki, az arra az időpontra járó kifizetés elévül, és többé nem tartozunk vele.",
+          "p5": "A klubodnak az egyeteme és a hallgatói önkormányzata szabályai szerint kell kezelnie a kifizetéseket, például úgy, hogy a klub saját számlájára teszi be őket. Ha a külső pénzt vagy a szponzorációt a hallgatói önkormányzatnak jóvá kell hagynia, szerezd meg a jóváhagyást, mielőtt a klubod kifizetést fogad el."
+        },
+        "taxes": {
+          "title": "Adók",
+          "p1": "A kifizetések utáni adókért a klubod felel, és minden kifizetés tartalmazza a rá vonatkozó GST-t vagy HST-t, ha van ilyen. Adót nem vonunk le, kivéve, ha a törvény kötelez rá.",
+          "p2": "Ha a törvény arra kötelez, hogy a kifizetéseket jelentsük egy adóhatóságnak, például T4A nyomtatványon, elkérhetjük a klubodtól a szükséges adatokat, a kanadai társadalombiztosítási számot (Social Insurance Number) is, de azt csak akkor, ha a törvény megköveteli, és visszatarthatjuk a kifizetéseit, amíg meg nem kapjuk őket."
+        },
+        "reviews": {
+          "title": "Ellenőrzés és csalás",
+          "p1": "Fizetés előtt átnézzük a beléptetéseket, és később újra átnézhetjük őket.",
+          "p2": "Észszerű keretek között bizonyítékot kérhetünk a klubodtól arra, hogy egy esemény a megadottak szerint zajlott le, és hogy a beléptetések valódiak: például fotókat, az eseményről szóló posztokat vagy létszámadatot. Ha a klubod a kérésünk után {{proofDays}} elteltéig nem küldi el, ezeket a beléptetéseket nem elszámolhatónak tekinthetjük.",
+          "p3": "Az ellenőrzés alatt álló beléptetésekért járó kifizetést a kifizetés napja után legfeljebb {{holdDays}} elteltéig visszatarthatjuk, majd kifizetjük azokat, amelyeket elszámolhatónak találunk. Nem fizetünk olyan beléptetésért, amelyről alapos okkal gondoljuk, hogy nem elszámolható beolvasás.",
+          "clawback": "Ha a fizetés után {{clawbackDays}} elteltéig kiderül, hogy egy kifizetésben nem elszámolható beolvasások is voltak, a klubod tartozik nekünk ezzel az összeggel. Először a klubod következő kifizetéseiből vonjuk le, és ha marad még belőle, annak a visszafizetését a klubodtól kérjük. A többi, elszámolható beléptetésért járó kifizetést továbbra is megkapja.",
+          "p4": "Ha egy klub szándékosan vagy egynél többször megszegi ezeket a feltételeket, például hamis fiókokat vagy résztvevő nélküli jegyeket olvas be, kizárhatjuk a programból, törölhetjük az érintett események után még járó kifizetéseket, és korlátozhatjuk a Wat2Do használatában.",
+          "p5": "Ezeket a döntéseket ésszerűen és jóhiszeműen hozzuk meg, és az okukat megírjuk a klubodnak."
+        },
+        "disputes": {
+          "title": "Kérdések és viták",
+          "p1": "Ha szerinted hibás egy kifizetés, írj erre a címre: <email>{{email}}</email>. Erre {{disputeDays}} áll rendelkezésedre attól számítva, hogy elküldtük, vagy ha meg sem érkezett, a kifizetés napjától számítva. Írd meg, melyik eseményről van szó, és szerinted mi a hiba.",
+          "p2": "Utánanézünk, ha lehet, olyasvalakivel, aki nem vett részt az első döntésben, és legkésőbb {{replyDays}} múlva megírjuk a döntésünket. Ha többel tartozunk a klubodnak, a következő kifizetéssel vagy hamarabb elküldjük.",
+          "talkFirst": "Mielőtt bármelyik fél bírósághoz fordulna e feltételek miatt, mindketten jóhiszeműen megpróbáljuk 30 napon át e-mailben rendezni az ügyet."
+        },
+        "responsibilities": {
+          "title": "A klubod felelőssége",
+          "p1": "A klubod felel az eseményeiért, beleértve a szervezést, a biztonságot, az akadálymentességet, az ételt, az alkoholt, a férőhelyeket, a biztosítást és a visszatérítéseket, valamint azért, hogy betartsa a törvényeket és az egyetemed szabályait.",
+          "p2": "Ügyelj rá, hogy az eseményeid adatai pontosak legyenek, és szólj a résztvevőknek, hogy a bejáratnál beolvasod a Wat2Do-jegyüket.",
+          "p3": "A résztvevők adatait, amelyeket a Wat2Do-n látsz, csak az eseményed lebonyolítására használd. Ne másold le, ne add el és ne oszd meg őket.",
+          "p4": "Vigyázz a Wat2Do-fiókod biztonságára, és ha úgy gondolod, hogy valaki visszaélt a klubod oldalával, írj nekünk ide: <email>{{email}}</email>.",
+          "describe": "A kifizetésekről pontosan beszélj: a klubod kapja őket, nem azok, akiket beléptetsz. Ne kelts olyan látszatot, hogy az egyetemed vagy a hallgatói önkormányzat működteti vagy támogatja a Wat2Do-t vagy ezeket a kifizetéseket."
+        },
+        "names": {
+          "title": "Nevek és logók",
+          "p1": "Nyilvánosan elmondhatjuk, hogy a klubod részt vesz a programban, és ehhez használhatjuk a Wat2Do-oldalán szereplő nevet és logót. Te is elmondhatod, hogy az eseményed Wat2Do-jegyeket használ, de a Wat2Do nevét vagy logóját ne használd úgy, mintha mi szerveznénk vagy szponzorálnánk az eseményedet."
+        },
+        "privacy": {
+          "title": "Személyes adatok",
+          "p1": "A kifizetésekhez a klubod beléptetési adatait, a beolvasott jegyekhez tartozó fiókokat, a klubadminjaitok nevét és e-mail-címét, valamint a klubod kifizetési e-mail-címét használjuk. Ezek alapján számoljuk és ellenőrizzük a beolvasásokat, küldjük a kifizetéseket, előzzük meg a csalást, és vezetjük a törvényben előírt nyilvántartásokat.",
+          "p2": "Az <dataPolicy>Adatkezelési szabályzat</dataPolicy> elmagyarázza, hogyan kezeljük a személyes adatokat, a résztvevőkét is, és ki milyen döntéseket hozhat a saját adatairól."
+        },
+        "changes": {
+          "title": "Változások és kilépés",
+          "p1": "Ezeket a feltételeket módosíthatjuk, a kifizetések mértékét és a korlátokat is, vagy teljesen meg is szüntethetjük a kifizetéseket. Minden változást közzéteszünk ezen az oldalon, új hatálybalépési dátummal.",
+          "p2": "Ha egy változás miatt a klubok kevesebbet kapnak, vagy ha a kifizetések megszűnnek, az csak azokra az eseményidőpontokra vonatkozik, amelyek a közzététel után legalább {{noticeDays}} elteltével következnek, és a közzétételkor e-mailt küldünk a klubadminoknak. A többi változás a közzététel utáni eseményidőpontokra vonatkozik.",
+          "p3": "Egyetlen változás sem csökkenti a hatálybalépése előtti eseményidőpontok után járó kifizetéseket.",
+          "p4": "A klubod bármikor kiléphet: írjatok erre a címre: <email>{{email}}</email>, vagy kapcsoljátok ki a Wat2Do-jegyeket az eseményeiteknél. A kilépés előtti, kifizetésre jogosító beolvasásokat akkor is kifizetjük.",
+          "survival": "Ha a klubod kilép, vagy a kifizetések megszűnnek, a feltételeknek a már megszerzett kifizetésekről, az adókról, az ellenőrzésekről és a kifizetések visszavételéről szóló részei, valamint a jogi rész továbbra is érvényesek.",
+          "archive": "A feltételek korábbi változatait megőrizzük, és ha írsz nekünk e-mailben, küldünk belőlük másolatot."
+        },
+        "legal": {
+          "title": "A jogi rész",
+          "p1": "A klubod és a Wat2Do független egymástól. E feltételek alapján egyik sem lesz a másik üzlettársa, munkáltatója, munkavállalója vagy képviselője.",
+          "p2": "A Wat2Do jegybeolvasóját és az oldal többi részét a jelenlegi állapotában, garancia nélkül nyújtjuk. Dolgozunk azon, hogy a beléptetés működjön, de nem ígérhetjük, hogy soha nem áll le. Ha az eseményed alatt leáll, beszámíthatjuk azokat a beléptetéseket, amelyeket a klubod más módon igazolni tud, de ez nem kötelességünk.",
+          "p3": "Amennyire a törvény engedi, mindkét fél teljes felelőssége a másikkal szemben e feltételek alapján a következő két összeg közül a nagyobbra korlátozódik: {{liabilityFloor}}, illetve azoknak a kifizetéseknek az összege, amelyeket az igényt megelőző 12 hónapban a klubodnak kifizettünk, vagy amelyekkel tartoztunk neki. Egyik fél sem felel a közvetett károkért, például az elmaradt bevételért vagy egy esemény költségeiért. Ezek a korlátok nem vonatkoznak azokra a kifizetésekre, amelyekkel tartozunk, sem a csalásra vagy a szándékos kötelességszegésre.",
+          "p4": "Ezekre a feltételekre Ontario joga és Kanada Ontarióban alkalmazandó szövetségi törvényei vonatkoznak, és a velük kapcsolatos vitákban Ontario bíróságai döntenek.",
+          "delays": "Egyik fél sem felel az olyan késésekért, amelyeket ésszerű keretek között nem befolyásolható események okoznak, például üzemzavar a szolgáltatóinknál vagy a bankoknál, de ezek az események nem törlik el a már megszerzett kifizetéseket.",
+          "p5": "Ha egy bíróság szerint a feltételek egy része nem érvényesíthető, a többi továbbra is érvényes. Ha egy feltételt nem érvényesítünk azonnal, később még megtehetjük. A klubod az e feltételekből eredő jogait nem ruházhatja át senki másra.",
+          "notices": "Az e feltételekkel kapcsolatos értesítéseket a klubadminjaitok Wat2Do-n használt e-mail-címére küldjük, a tieidet pedig ide küldd: <email>{{email}}</email>.",
+          "p6": "Ezek a feltételek jelentik a teljes megállapodást a klubod és a Wat2Do között a kifizetésekről. Angolul írtuk őket: ha egy fordítás eltér, az angol változat érvényes."
+        },
+        "contact": {
+          "title": "Kapcsolat",
+          "p1": "Ha kérdésed van a feltételekről vagy egy kifizetésről, írj erre a címre: <email>{{email}}</email>, és add meg a klubod nevét is.",
+          "formats": "Ha más formátumban van szükséged ezekre a feltételekre, például nagy betűkkel, írj nekünk e-mailt, és elküldjük."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Adatkezelési szabályzat",
+      "intro": "Ez a szabályzat elmagyarázza, milyen személyes adatokat gyűjt a Wat2Do, miért, kivel osztjuk meg őket, meddig őrizzük meg őket, és milyen választási lehetőségeid vannak. A wat2do.io-ra és a rajta lévő összes egyetemi oldalra (például: uwaterloo.wat2do.io), az általunk küldött e-mailekre és az egyes egyetemekhez működtetett Instagram-fiókjainkra vonatkozik. Ha kérdésed van, írj nekünk ide: <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Azt gyűjtjük, amit megadsz nekünk (az e-mail-címed, az egyetemed, a karod és az érdeklődési köreid), amit a Wat2Do-n csinálsz (a mentett vagy „Ott leszek” jelölésű események, a jegyek, a követett klubok), és néhány technikai adatot, például az IP-címed felismerhetetlenné tett változatát.",
+        "noSale": "Nem adjuk el a személyes adataidat, és nem mutatunk hirdetéseket.",
+        "share": "Ha egy eseménynél jelzed, hogy ott leszel, akkor aki megnézi az eseményt, a résztvevők között láthatja a profilképedet (ha töltöttél fel), de a nevedet soha. A klubok akkor látják a nevedet és az e-mail-címedet, ha van jegyed az eseményükre. A Wat2Do egyes részeit a megbízásunkból olyan cégek működtetik, mint az Amazon Web Services, a Cloudflare és a Google, részben Kanadán kívül.",
+        "analytics": "Ha elfogadod a nem kötelező sütiket, a Google Analytics segítségével számoljuk a látogatásokat. A neki átadott oldalcímekből kivesszük a kódokat és az e-mail-címeket.",
+        "public": "Nyilvános adatokat is használunk: a klubok eseményeit nyilvános Instagram-bejegyzésekből, és a klubok által az interneten közzétett kapcsolati e-mail-címeket.",
+        "choices": "Az e-mailjeinket bármikor kikapcsolhatod, a profilodat a beállításokban módosíthatod, és kérheted, hogy mutassuk meg, javítsuk ki vagy töröljük az adataidat.",
+        "contact": "A kérdéseidet és kéréseidet ide küldd: <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Kik vagyunk",
+          "p1": "A Wat2Do egy weboldal, amely megmutatja a diákoknak, mi történik az egyetemükön. A University of Waterloo diákjai indították el, és Kanadából működtetjük. Ebben a szabályzatban a „Wat2Do” és a „mi” azokat jelenti, akik működtetik.",
+          "p2": "A személyes adatok védelméért az alapítónk a felelős (ő az adatvédelmi felelősünk), és ő felel azért is, ahogyan a Wat2Do kezeli őket. Itt éred el: <email>{{email}}</email>.",
+          "governance": "Az adatvédelmi felelősünk hagyja jóvá, hogyan gyűjtjük és használjuk a személyes adatokat, ő válaszol a kérésekre és panaszokra, nyilvántartást vezet az adatvédelmi incidensekről, és évente legalább egyszer felülvizsgálja ezt a szabályzatot."
+        },
+        "collect": {
+          "title": "Milyen adatokat gyűjtünk",
+          "p1": "Az, hogy mit gyűjtünk, attól függ, hogyan használod a Wat2Do-t. Az eseményeket, klubokat és pozíciókat fiók nélkül is böngészheted, a fiókhoz pedig csak az e-mail-címed kell: minden mást csak akkor adsz meg, ha szeretnél. Ezeket az adatokat gyűjtjük tőled:",
+          "fromYou": {
+            "account": {
+              "term": "A fiókod.",
+              "text": "Az e-mail-címed: ezzel jelentkezel be, egyszer használatos kóddal vagy linkkel, illetve a Google-fiókoddal. Google-bejelentkezésnél csak a hitelesített e-mail-címedet őrizzük meg, a Google-fiókodban szereplő nevedet és fotódat nem. Jelszót soha nem kérünk."
+            },
+            "profile": {
+              "term": "A profilod.",
+              "text": "Az egyetemed, amelyet abból tudunk, hogy melyik egyetemi oldalon regisztrálsz, és minden, amit hozzáadsz: egy fotó, a karod, az érdeklődési köreid, az, hogy elsőéves vagy-e, és a nyelved."
+            },
+            "activity": {
+              "term": "Amit a Wat2Do-n csinálsz.",
+              "text": "Az események, amelyeket elmentesz, vagy amelyeknél jelzed, hogy ott leszel, a mentett pozícióid, a mentett eseményszűrőid, a követett klubok, a jegyeid, az, hogy mikor léptet be egy klub, és az elküldött visszatérítési kérelmeid."
+            },
+            "submissions": {
+              "term": "Amit nekünk küldesz.",
+              "text": "Az általad beküldött események, pozíciók és klubok az e-mail-címeddel együtt, hogy megírhassuk a döntésünket, a plakátok, amelyekről a kérésedre kiolvassuk az adatokat, és az események, amelyeket jelentesz."
+            },
+            "clubs": {
+              "term": "Ha klubot vezetsz.",
+              "text": "A klub, amelyet kezelsz, és a szereped benne, azoknak az e-mail-címe, akiket meghívsz, az igazolás, amelyet egy klub átvételekor feltöltesz, és a klubod kifizetési e-mail-címe, ha részt vesz a klubkifizetésekben."
+            },
+            "promoters": {
+              "term": "Ha a Wat2Do-t népszerűsíted.",
+              "text": "A kifizetési e-mail-címed, az, hogy mikor fogadtad el a promóterekre vonatkozó feltételeket, és az általad készített plakátok."
+            },
+            "messages": {
+              "term": "Üzenetek.",
+              "text": "Amit a kapcsolati és a vállalkozásajánló űrlapunkba írsz (ezek az e-mail-fiókjainkba érkeznek), és az üzenetek, amelyeket az Instagram-fiókjainknak küldesz. Ha az oldalainkon lévő üzenetgombbal írsz nekünk, megőrizzük az üzenetedet, azt, hogy melyik oldalról küldted, és vagy a fiókodat, vagy a megadott e-mail-címedet."
+            }
+          },
+          "p2": "Néhány adatot automatikusan gyűjtünk:",
+          "automatic": {
+            "usage": {
+              "term": "Az oldal használata.",
+              "text": "Kattintások, események megnyitása és megosztása: ha be vagy jelentkezve, a fiókodhoz kötve, egyébként egy véletlenszerű azonosítóhoz, amely egyetlen böngészőlapra érvényes. Megőrizzük azt is, milyen szavakra keresel és milyen szűrőket használsz, de ezeket nem kötjük hozzád. Ha nem fogadtad el az opcionális sütiket (cookie-kat), a véletlenszerű azonosító csak addig él, amíg újra nem töltöd vagy el nem hagyod az oldalt."
+            },
+            "network": {
+              "term": "Eszköz és hálózat.",
+              "text": "Az IP-címed felismerhetetlenné tett (hashelt) változata, amellyel a visszaéléseket korlátozzuk, és kiszűrjük a hamis kattintásokat és plakátbeolvasásokat. Magát az IP-címedet nem tároljuk az adatbázisunkban, de az oldalt kiszolgáló cégek látják, és a szervernaplóinkba is bekerül, ha egy kérés túllépi a megengedett gyakoriságot. Plakát beolvasásakor a böngésződ és a rendszered típusát is megőrizzük, például: Chrome, iOS."
+            },
+            "location": {
+              "term": "Helyadatok, csak ha engeded.",
+              "text": "Ha olyan Wat2Do-plakátot olvasol be, amelynek még nincs megadva a helye, a böngésződ megkérdezheti, hogy megosztod-e a tartózkodási helyedet. Ha engeded, a plakát helyeként mentjük el, nem a beolvasásodhoz vagy a fiókodhoz."
+            }
+          },
+          "p3": "Nyilvános forrásokból is gyűjtünk adatokat:",
+          "public": {
+            "posts": {
+              "term": "A klubok posztjai.",
+              "text": "Elolvassuk az egyetemi klubok nyilvános Instagram-posztjait, hogy listázzuk az eseményeiket és a pozícióikat. Megőrizzük a posztok szövegét, képeit és videóját, a posztoló fiókot és a posztban megjelölt felhasználóneveket, a klubok profilképét pedig lemásoljuk, hogy az legyen a logójuk."
+            },
+            "contacts": {
+              "term": "A klubok elérhetőségei.",
+              "text": "Összegyűjtjük azokat az e-mail-címeket, amelyeket a klubok a saját oldalaikon és az egyetemi névjegyzékekben közzétesznek, hogy meghívhassuk őket a Wat2Do-oldaluk átvételére."
+            },
+            "instagram": {
+              "term": "Instagram-fiókok.",
+              "text": "Az egyes egyetemekhez tartozó fiókjaink értesítéseket és üzeneteket kapnak, és megnézzük, milyen fiókokat követnek a klubok, hogy további klubokat találjunk. Megőrizzük azoknak a nyilvános fiókoknak a felhasználónevét és nevét, amelyeket esetleg követni fogunk."
+            },
+            "feedback": {
+              "term": "Nyilvános posztok diákoknak szóló appokról.",
+              "text": "Nyilvános posztokat olvasunk az X-en és a Redditen a miénkhez hasonló appokról, hogy megtudjuk, mit szeretnének a diákok. Megőrizzük a posztokat, a szerzőjük felhasználónevét és a linkjüket."
+            }
+          }
+        },
+        "use": {
+          "title": "Mire használjuk az adatokat",
+          "p1": "Személyes adatokat csak ezekre a célokra használunk:",
+          "purposes": {
+            "account": "Hogy működtessük a fiókodat, be tudj jelentkezni, és bejelentkezve maradj.",
+            "show": "Hogy megmutassuk, mi történik az egyetemeden, és lásd azokat az eseményeket, amelyeket elmentettél, amelyeknél jelezted, hogy ott leszel, vagy amelyekre jegyed van.",
+            "emails": "Hogy elküldjük azokat az e-maileket, amelyekről te döntesz: a reggeli e-mailt az eseményekről, az emlékeztetőket azok előtt az események előtt, amelyeknél jelezted, hogy ott leszel, és az értesítést, ha valamelyik megváltozik. Olyan e-maileket is küldünk, amelyekre szükséged van: ilyenek a bejelentkezési kódok, a jegyek és a döntéseink arról, amit beküldtél.",
+            "tickets": "Hogy jegyeket állítsunk ki, és a klubok beléptethessenek.",
+            "payouts": "Hogy fizessünk a kifizetési programjainkban részt vevő promótereknek és kluboknak, és vezessük a törvényben előírt nyilvántartásokat.",
+            "safety": "Hogy a Wat2Do biztonságos maradjon: korlátozzuk a visszaéléseket, felismerjük a hamis fiókokat, kattintásokat és beolvasásokat, és utánajárunk a problémáknak.",
+            "improve": "Hogy a Google Analytics és a saját kattintási adataink segítségével megszámoljuk a látogatásokat, és lássuk, melyik oldalakat és funkciókat használják az emberek, így kijavíthassuk és jobbá tehessük őket.",
+            "clubs": "Hogy listázzuk a klubok eseményeit, meghívjuk a klubokat az oldaluk átvételére, és válaszoljunk az Instagram-fiókjainkra érkező üzenetekre.",
+            "law": "Hogy betartsuk a törvényt, és válaszoljunk a jogszerű megkeresésekre."
+          },
+          "p2": "Ennek a munkának egy részéhez MI-t használunk. A Claude, az Anthropic modellje, elolvassa a klubok nyilvános posztjait és az Instagram-fiókjainkra érkező üzeneteket, hogy listázza az eseményeket, és segítsen eldönteni, mit válaszoljunk. Az OpenAI modelljei azokat a plakátokat olvassák el, amelyeknél ezt kéred tőlünk. Egyikük sem hoz rólad olyan döntést, amelynek joghatása vagy hasonlóan jelentős hatása van.",
+          "messageButton": "Ha az oldalainkon lévő üzenetgombbal írsz nekünk, egy MI válaszol: a Claude, az Anthropic modellje. Megőrizzük az üzenetedet és az MI válaszát, és a csapatunk egy tagja mindkettőt elolvashatja. Ne írj magánjellegű adatokat ezekbe az üzenetekbe.",
+          "training": "A személyes adataidat nem használjuk MI-modellek tanítására.",
+          "p3": "Személyes adatokat nem adunk el és nem adunk bérbe, és reklámra sem használjuk őket."
+        },
+        "emails": {
+          "title": "E-mailek",
+          "p1": "Kétféle e-mailt küldünk. Amelyekre szükséged van, azok mindig megérkeznek: ilyenek a bejelentkezési kódok, a jegyek, a döntéseink arról, amit beküldtél, és a neked írt válaszaink. Az eseményekről szóló értesítő e-mailek (a reggeli e-mail, az emlékeztetők és a változásokról szóló értesítések) a regisztrációtól kezdve be vannak kapcsolva, és mindegyiket külön kikapcsolhatod a beállításokban vagy a benne lévő leiratkozó linkkel. 10 munkanapon belül leállítjuk a küldést, általában azonnal.",
+          "inbox": "Ezekről az e-mailekről, valamint a jegyeidről, a beküldéseidről és a klubmeghívóidról szóló e-mailekről egy rövid másolatot is megőrzünk a Wat2Do-n, az értesítéseid között (a harang ikon alatt). Minden másolatot törlünk {{inboxDays}} elteltével.",
+          "p2": "A kluboknak is írunk a saját Wat2Do-oldalukról, az általuk közzétett e-mail-címekre. A klubok bármikor kérhetik, hogy ezt hagyjuk abba."
+        },
+        "sharing": {
+          "title": "Ki látja az adatokat, és kivel osztjuk meg őket",
+          "p1": "Amit a Wat2Do-n csinálsz, abból néhány dolgot mások is látnak:",
+          "visible": {
+            "going": "Ha egy eseménynél jelzed, hogy ott leszel, akkor azok, akik megnyitják az eseményt, láthatják a profilképedet a többi résztvevőé között, kivéve, ha jegyed van rá. Ha nem töltöttél fel képet, egy egyszerű sziluett jelenik meg helyetted. A nevedet és az e-mail-címedet soha nem látják. Azt mindenki látja, hányan lesznek ott.",
+            "tickets": "Ha jegyed van, az eseményt tartó klub látja a nevedet (vagy az e-mail-címed elejét), az e-mail-címedet, a jegyed kódját, azt, hogy mikor léptettek be, és a visszatérítési kérelmedet, ha van ilyen.",
+            "teams": "Akik ugyanazt a klubot kezelik, látják egymás nevét, e-mail-címét és fotóját.",
+            "submissions": "Azok az események, pozíciók és klubok, amelyeket a beküldéseid alapján közzéteszünk, nyilvánosak, az e-mail-címed viszont nem."
+          },
+          "p2": "Személyes adatokat osztunk meg olyan cégekkel, amelyek a Wat2Do egyes részeit működtetik nekünk, és mindegyikkel csak azt, amire ehhez a munkához szüksége van:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "Kanadából üzemelteti a weboldal tárhelyét, és küldi az e-mailjeinket."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "kiszolgálja az oldalt, és tárolja a képeket és videókat, Észak-Amerikában."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "Google-bejelentkezés, Google Analytics és az eseményoldalak térképei."
+            },
+            "ai": {
+              "term": "Anthropic és OpenAI:",
+              "text": "posztokat, plakátokat és üzeneteket olvasnak el, a fent leírtak szerint."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "kezeli a fizetést, amikor egy klub jegyet árul. A Stripe megkapja a vásárló e-mail-címét és kártyaadatait, és a saját adatvédelmi tájékoztatója szerint is felhasználja őket. Mi soha nem látunk és nem tárolunk kártyaszámokat."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "feldolgozza az egyes egyetemekhez tartozó Instagram-fiókjainkra érkező értesítéseket."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "működteti az Instagramot, ahol az egyes egyetemekhez tartozó fiókjainkon posztolunk."
+            },
+            "maps": {
+              "term": "OpenStreetMap-szolgáltatások:",
+              "text": "biztosítják a térképek képeit, és megkeresik az események címét a térképen."
+            },
+            "bank": {
+              "term": "A bankunk:",
+              "text": "Interac e-Transferrel küldi el a kifizetéseket."
+            }
+          },
+          "p3": "Akkor is megoszthatunk személyes adatokat, ha a törvény előírja, ha valakinek a biztonságát, jogait vagy tulajdonát kell védeni, vagy ha a Wat2Do egyesül egy másik céggel, vagy eladják. Ez utóbbi esetben ez a szabályzat továbbra is vonatkozik az adatokra."
+        },
+        "cookies": {
+          "title": "Sütik és böngészőtárhely",
+          "p1": "A Wat2Do-n nincsenek hirdetések, és hirdetési sütik sem. Megmutatjuk, mit tárolunk a böngésződben, és miért:",
+          "essentialHeading": "Szükséges",
+          "essential": {
+            "signIn": {
+              "term": "Bejelentkezési sütik:",
+              "text": "legfeljebb {{sessionDays}} erejéig bejelentkezve tartanak, és jelzik az oldalaknak, hogy be vagy jelentkezve. A Google-bejelentkezés hozzátesz még egyet, amely 10 percig él."
+            },
+            "theme": {
+              "term": "Témasüti:",
+              "text": "egy évig megjegyzi, hogy világos vagy sötét módot használsz."
+            },
+            "choices": {
+              "term": "Választást megjegyző sütik:",
+              "text": "egy évig megjegyzik, mit válaszoltál a sütikről, és hogy bezártad a regisztrációs ablakot."
+            },
+            "storage": {
+              "term": "Böngészőtárhely:",
+              "text": "megőrzi a nyelvedet, a szűrőidet és a profilod másolatát, hogy az oldalak úgy nyíljanak meg, ahogy otthagytad őket."
+            },
+            "poster": {
+              "term": "Plakátbeolvasási süti:",
+              "text": "egy véletlenszerű azonosító, amelyet két évig őrzünk meg, és csak akkor hozunk létre, ha beolvasod valamelyik plakátunkat. Ezzel mindenkit csak egyszer számolunk, és ki tudjuk fizetni a diákot, aki kirakta a plakátot, anélkül, hogy tudnánk, ki vagy."
+            }
+          },
+          "optionalHeading": "Opcionális",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "saját sütiket használ, hogy mérje, hányan látogatják az oldalt, és melyik részeit használják. A neki elküldött oldalcímekből eltávolítjuk a kódokat, a linkeket és az e-mail-címeket."
+            },
+            "clicks": {
+              "term": "Kattintás eseményekre:",
+              "text": "egy véletlenszerű azonosító, amely a lap bezárásáig él, hogy megszámolhassuk, melyik eseményeket nyitják meg az emberek."
+            }
+          },
+          "p2": "A sütiket letilthatod vagy törölheted a böngésződ beállításaiban, de a bejelentkezési sütik kellenek ahhoz, hogy bejelentkezve maradj. Ha egyik weboldalon sem szeretnéd a Google Analyticset, használd a Google letiltó böngészőbővítményét, vagy tiltsd le a Google Analytics sütijeit.",
+          "tracking": "Az oldalaink a Google és az OpenFreeMap térképeit töltik be, a Google Analytics pedig méri a látogatásokat, ha elfogadod az opcionális sütiket. Ezek a cégek ezért megkapják az IP-címedet és a böngésződ adatait, a saját adatvédelmi tájékoztatójuk szerint. Nem használunk hirdetési hálózatokat, és a Wat2Do a Do Not Track vagy a Global Privacy Control jelzésére sem változtat azon, hogy mit gyűjt.",
+          "choice": "Az opcionális sütik ki vannak kapcsolva, amíg el nem fogadod őket. A Wat2Do ugyanúgy működik, ha nemet mondasz, és bármikor meggondolhatod magad."
+        },
+        "location": {
+          "title": "Hol tároljuk az adatokat",
+          "p1": "Az adatbázisunk a saját szerverünkön fut Kanadában. A weboldalunk és az e-mail-szolgáltatásaink az Amazon Web Services rendszerén futnak Kanadában, a képeket és videókat pedig a Cloudflare tárolja Észak-Amerikában. Néhány cég, amellyel együtt dolgozunk, például a Google, az Anthropic, az OpenAI, a Stripe, a GitHub és a Meta, az Egyesült Államokban vagy máshol dolgoz fel adatokat.",
+          "p2": "A Kanadán kívül kezelt adatokra az adott ország törvényei vonatkoznak, és az ottani bíróságok, a rendőrség és a biztonsági szervek hozzáférhetnek ezekhez az adatokhoz. Olyan szolgáltatókat választunk, amelyek védik a személyes adatokat, és mindegyiknek csak azt küldjük el, amire szüksége van.",
+          "quebec": "Ha Québecben vagy, a személyes adataid a fent leírtak szerint Québecen kívülre is kerülhetnek. Ha tudni szeretnéd, mely Kanadán kívüli szolgáltatók kezelik az adataidat és miért, írj erre a címre: <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Meddig őrizzük meg az adatokat",
+          "p1": "A személyes adatokat csak addig őrizzük meg, amíg a fenti célokhoz szükségünk van rájuk, vagy amíg a törvény előírja:",
+          "periods": {
+            "account": {
+              "term": "A fiókod és a profilod:",
+              "text": "amíg nem kéred a fiókod törlését, amit 30 napon belül elvégzünk."
+            },
+            "signIn": {
+              "term": "Bejelentkezési kódok és munkamenetek:",
+              "text": "a kódok érvényességi ideje {{codeMinutes}}, a munkamenet pedig akkor ér véget, ha {{sessionDays}} eltelt az utolsó használata óta."
+            },
+            "activity": {
+              "term": "„Ott leszek” jelzések, mentett események és pozíciók, követések és jegyek:",
+              "text": "amíg el nem távolítod őket, vagy nem törlöd a fiókodat."
+            },
+            "usage": {
+              "term": "Kattintások, keresések és plakátbeolvasások:",
+              "text": "a neved nélkül őrizzük meg őket, és ha törlöd a fiókodat, a kattintásaidat leválasztjuk róla."
+            },
+            "emails": {
+              "term": "E-mailek nyilvántartása:",
+              "text": "amíg a fiókod létezik, nyilvántartjuk, milyen e-maileket küldtünk neked, a tartalmuk nélkül."
+            },
+            "payouts": {
+              "term": "Kifizetési adatok:",
+              "text": "a kifizetés után hat évig, ahogy a kanadai adójog előírja."
+            },
+            "outreach": {
+              "term": "Klubok elérhetőségei:",
+              "text": "azzal a feljegyzésünkkel együtt, hogy megkerestük-e már a klubot. Ha egy klub kéri, többé nem keressük meg, és töröljük az elérhetőségeit."
+            },
+            "messages": {
+              "term": "Üzenetek:",
+              "text": "amíg szükségünk van rájuk ahhoz, hogy válaszoljunk neked, és nyoma maradjon a beszélgetésnek."
+            },
+            "logs": {
+              "term": "Naplók:",
+              "text": "a weboldalunk naplóit 14 nap után töröljük. A szerverünk saját naplóiban lehetnek IP-címek vagy e-mail-címek, ezeket csak addig őrizzük meg, amíg a Wat2Do működtetéséhez és javításához szükségünk van rájuk."
+            }
+          }
+        },
+        "security": {
+          "title": "Hogyan védjük az adatokat",
+          "p1": "A személyes adatokat olyan intézkedésekkel védjük, amelyek igazodnak ahhoz, mennyire érzékenyek: titkosított kapcsolatokkal, jelszó nélküli bejelentkezéssel, a bejelentkezési kódok, a munkamenet-tokenek és az IP-címek hashelésével, olyan adatbázis-szabályokkal, amelyek miatt mások nem láthatják az adataidat, és azzal, hogy csak azok férnek hozzájuk, akiknek szükségük van rájuk.",
+          "p2": "Egyetlen rendszer sem tökéletesen biztonságos. Ha a védelmi intézkedéseink sérülnek, ez a személyes adataidat is érinti, és emiatt valós a kockázata annak, hogy jelentős kár ér, értesítünk téged és a kanadai adatvédelmi biztos hivatalát (Office of the Privacy Commissioner of Canada), ahogy a törvény előírja."
+        },
+        "rights": {
+          "title": "A lehetőségeid és a jogaid",
+          "p1": "Ezeket magad is megteheted:",
+          "choices": {
+            "emails": "Kikapcsolhatod a reggeli e-mailt, az emlékeztetőket és a változásokról szóló értesítéseket a beállításokban vagy bármelyik ilyen e-mail leiratkozási linkjével. A bejelentkezési kódok és a jegyek továbbra is megérkeznek, mert szükséged van rájuk.",
+            "profile": "A beállításokban módosíthatod a fotódat, az egyetemedet és azon belül a kart, az érdeklődési köreidet és a nyelvet.",
+            "activity": "Bármikor visszavonhatod az „Ott leszek” jelzést, eltávolíthatod a mentett eseményeket, és leállíthatod a klubok követését.",
+            "analytics": "Letilthatod a Google Analytics sütijeit a böngésződben."
+          },
+          "p2": "Arra is megkérhetsz minket, hogy:",
+          "requests": {
+            "access": "Mondjuk el, milyen személyes adatokat tárolunk rólad, hogyan használjuk őket, és kivel osztottuk meg őket.",
+            "copy": "Adjunk másolatot azokról az adatokról, amelyeket te adtál meg nekünk, elterjedt, számítógéppel olvasható formátumban.",
+            "correct": "Javítsuk ki a hibás vagy hiányos adatokat.",
+            "delete": "Töröljük a fiókodat és a személyes adataidat.",
+            "withdraw": "Ne használjuk tovább az adataidat olyan célra, amelyhez korábban hozzájárultál, kivéve, ha a törvény kötelez minket a megőrzésükre.",
+            "stopPublishing": "Ne jelenítsük meg többé nyilvánosan az adataidat, vagy vetessük ki őket a keresők találatai közül, ha a törvény ezt a jogot megadja neked."
+          },
+          "p3": "Írj a fiókodhoz tartozó címről ide: <email>{{email}}</email>. Ingyenes, és 30 napon belül válaszolunk. Lehet, hogy meg kell győződnünk arról, hogy tényleg te írsz, és megőrizhetünk bizonyos adatokat, amelyek megőrzésére a törvény kötelez minket, például a kifizetési adatokat.",
+          "p4": "Ha nem vagy elégedett a válaszunkkal, panaszt tehetsz a kanadai adatvédelmi biztos hivatalánál (Office of the Privacy Commissioner of Canada). Québecben a Commission d'accès à l'information szervezetéhez is fordulhatsz, Albertában vagy Brit Columbiában pedig az adott tartomány információs és adatvédelmi biztosához (Information and Privacy Commissioner)."
+        },
+        "others": {
+          "title": "Ha nem használod a Wat2Do-t",
+          "p1": "Az általunk tárolt adatok egy része olyanokról szól, akik nem használják a Wat2Do-t: ilyenek a klubok nyilvános posztjaiban megjelölt felhasználónevek, az Instagram-fiókjainknak küldött üzenetek és a klubok interneten közzétett e-mail-címei.",
+          "p2": "Ha üzenetet küldesz valamelyik Instagram-fiókunknak, elolvassuk az üzenetedet és a megosztott posztokat, hogy válaszolni tudjunk, és mesterséges intelligencia segít eldönteni, hogyan válaszoljunk. Minden beszélgetésről rövid feljegyzést őrzünk meg (a fiók nevét és a legutóbbi üzenetet), hogy tudjuk, melyikre válaszoltunk már, és azt is megőrizzük, amit egy klub írt, amikor arra kért minket, hogy javítsuk ki valamelyik nálunk megjelenő bejegyzését. Az üzenetek szövegét soha nem írjuk a naplóinkba.",
+          "p3": "Ugyanolyan jogaid vannak, mint bárki másnak: megkérdezheted, milyen adatokat tárolunk rólad, és kérheted, hogy távolítsuk el őket. Egy klub azt is kérheti, hogy hagyjuk ki az Instagram-posztjainkból, vagy hogy többé ne keressük meg."
+        },
+        "children": {
+          "title": "Gyerekek",
+          "p1": "A Wat2Do egyetemi és főiskolai hallgatóknak szól. Nem 13 év alatti gyerekeknek készült, és tudatosan nem gyűjtjük az adataikat. Québecben a 14 év alattiaknak szülői vagy gyámi hozzájárulás kell, mielőtt személyes adatokat adnak meg nekünk. Ha úgy gondolod, hogy egy gyerek a szükséges hozzájárulás nélkül adott meg nekünk személyes adatokat, írj nekünk e-mailt, és töröljük őket."
+        },
+        "changes": {
+          "title": "A szabályzat módosításai",
+          "p1": "Minden módosítást közzéteszünk ezen az oldalon, új hatálybalépési dátummal, a korábbi változatokat pedig megőrizzük, és kérésre elküldjük neked. Mielőtt egy jelentős módosítás érvénybe lép (például ha új módon használnánk az adataidat), e-mailben vagy a Wat2Do-n szólunk, és kérjük a hozzájárulásodat, ha a törvény előírja. A már nálunk lévő adatokat nem használjuk új módon a törvény által előírt hozzájárulás nélkül."
+        },
+        "contact": {
+          "title": "Kapcsolat",
+          "p1": "Az adatvédelemmel kapcsolatos kérdéseket, kéréseket és panaszokat ide küldd: <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

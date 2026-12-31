@@ -13,7 +13,7 @@ import { useQuickUi } from "@/shared/store/quickUi.store";
 const MAP_LOAD_MARGIN = "300px";
 const MAP_HEIGHT_PX = 256;
 /** Google's name for a site language, where it is not the site's own. */
-const GOOGLE_LANGUAGES: Record<string, string> = { "pa-Guru": "pa", pt: "pt-BR", "yue-Hant": "zh-HK", zh: "zh-CN" };
+const GOOGLE_LANGUAGES: Record<string, string> = { "pa-Guru": "pa", pt: "pt-BR", "yue-Hant": "zh-HK", zh: "zh-CN", "zh-Hant": "zh-TW", he: "iw", ht: "fr" };
 
 interface EventLocationMapProps {
   location?: string | null;

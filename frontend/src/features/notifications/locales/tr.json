@@ -1,0 +1,69 @@
+{
+  "notifications": {
+    "title": "Bildirimler",
+    "open": "Bildirimler",
+    "openUnread": "Bildirimler, {{count}} yeni",
+    "openUnread_one": "Bildirimler, {{count}} yeni",
+    "openUnread_other": "Bildirimler, {{count}} yeni",
+    "unread": "Yeni:",
+    "loading": "Bildirimlerin yükleniyor",
+    "loadFailed": "Bildirimlerin yüklenemedi.",
+    "empty": "Yeni bildirimin yok",
+    "emptyDescription": "Sana gönderdiğimiz her mail burada da görünür.",
+    "kinds": {
+      "morning_email": {
+        "title": "Sabah mailin",
+        "text": "Bugün okulunda neler var, bir bak."
+      },
+      "event_reminder": {
+        "title": "Hatırlatma: {{name}}",
+        "text": "Etkinlik, bu hatırlatmadan yaklaşık {{duration}} sonra başlıyor."
+      },
+      "event_change": {
+        "title": "{{name}} değişti",
+        "text": "Saati, yeri ya da ayrıntıları güncellendi."
+      },
+      "event_cancelled": {
+        "title": "{{name}} iptal edildi",
+        "text": "Kulüp bu etkinliği iptal etti."
+      },
+      "tickets": {
+        "title": "{{name}} için biletin",
+        "titleMany": "{{name}} için biletlerin",
+        "text": "Kapıda QR kodu göster."
+      },
+      "ticket_refunded": {
+        "title": "{{name}} için iade",
+        "text": "Paran sana geri dönüyor."
+      },
+      "refund_requested": {
+        "title": "{{name}} için iade talebi",
+        "text": "Biri kulübünden iade istedi."
+      },
+      "refund_declined": {
+        "title": "{{name}} için iade talebi reddedildi",
+        "text": "Biletin hâlâ geçerli."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "{{name}} adlı kulübün yayında",
+          "claim": "Artık {{name}} sayfasını yönetebilirsin",
+          "event": "{{name}} etkinliğin yayında",
+          "position": "{{name}} pozisyonun yayında",
+          "text": "Onaylandı."
+        },
+        "rejected": {
+          "club": "{{name}} adlı kulübün onaylanmadı",
+          "claim": "{{name}} için sahiplenme talebin onaylanmadı",
+          "event": "{{name}} etkinliğin onaylanmadı",
+          "position": "{{name}} pozisyonun onaylanmadı",
+          "text": "Aklına takılan bir şey varsa mailimizi yanıtla."
+        }
+      },
+      "club_invitation": {
+        "title": "{{name}} sayfasını birlikte yönetmeye davetlisin",
+        "text": "Kulüp paneline erişmek için daveti kabul et."
+      }
+    }
+  }
+}

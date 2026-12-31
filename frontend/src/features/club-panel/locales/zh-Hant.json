@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "返回社團後台",
+    "title": "社團後台",
+    "description": "管理社團的活動、職缺和成員",
+    "eventsDesc": "社團的活動和票券",
+    "positionsDesc": "社團正在徵人的職缺",
+    "members": "管理團隊",
+    "membersDesc": "管理社團成員",
+    "counts": {
+      "upcomingEvents": "即將舉行的活動",
+      "openPositions": "開放中的職缺",
+      "activeMembers": "目前成員"
+    },
+    "preview": {
+      "open": "預覽社團",
+      "badge": "預覽",
+      "title": "訪客看到的社團頁面",
+      "description": "這裡的按鈕只是展示用，按了不會有作用。"
+    },
+    "memberColumns": {
+      "name": "姓名",
+      "email": "Email",
+      "role": "角色",
+      "joined": "加入時間",
+      "requested": "申請時間"
+    },
+    "noMembersYet": "還沒有成員",
+    "noMembersDesc": "新增社團成員後，就會顯示在這裡",
+    "enterEmail": "輸入 Email 地址",
+    "removeMemberConfirm": "確定要移除這位成員嗎？對方將無法再管理這個社團。\n\nEmail：{{email}}",
+    "addSuccess": "已新增成員！",
+    "removeSuccess": "已移除成員！",
+    "noActiveClubSelected": "尚未選擇社團",
+    "noActiveClubSelectedDesc": "你目前沒有選擇任何社團。先選擇或加入一個社團吧。",
+    "inviteOrAddManager": "邀請或新增管理員",
+    "inviteOrAddManagerDesc": "輸入任何 Email 地址，邀請對方一起管理社團。對方註冊或登入後就會自動加入。",
+    "sending": "傳送中…",
+    "inviteAddManagerButton": "邀請／新增管理員",
+    "currentlyAuthorizedManagers": "以下社團目前的管理員：",
+    "searchManagersPlaceholder": "用姓名或 Email 搜尋管理員…",
+    "loadingClubMembers": "社團成員載入中…",
+    "pendingInvitations": "待接受的邀請（{{count}}）",
+    "pendingInvitationsDesc": "已受邀管理這個社團，但還沒註冊或登入的人。",
+    "emailAddress": "Email 地址",
+    "invitedAt": "邀請時間",
+    "expiresAt": "到期時間",
+    "revokeInvitationTitle": "撤回邀請",
+    "roleOwner": "擁有者",
+    "roleOfficer": "幹部",
+    "roleMember": "成員",
+    "remove": "移除",
+    "joinDiscord": "加入 Discord 伺服器",
+    "invitationSentSuccess": "邀請已寄到 {{email}}！",
+    "revokeInvitationConfirm": "確定要撤回給 {{email}} 的邀請嗎？",
+    "addManagerFailed": "無法新增管理員或寄出邀請，再試一次。",
+    "invitationRevokedSuccess": "已撤回邀請！",
+    "revokeInvitationFailed": "無法撤回邀請，再試一次。",
+    "loadManagementFailed": "管理資料載入失敗，再試一次。",
+    "payoutsDesc": "透過 Stripe 收取票券收入",
+    "payouts": {
+      "title": "撥款",
+      "intro": "社團賣出票券後，款項會透過 Stripe 直接匯入社團的銀行帳戶。",
+      "fees": "Stripe 會從每筆訂單收取約 2.9% + 30¢，其餘都歸你的社團。",
+      "timing": "Stripe 會自動把款項匯到你的銀行帳戶，通常在每筆銷售後的幾個工作天內。第一次撥款可能需要 7 到 14 天。",
+      "currency": "你的票券以 {{currency}} 定價。",
+      "setUp": "設定撥款",
+      "continueSetup": "繼續設定",
+      "openDashboard": "開啟 Stripe 管理介面",
+      "failed": "無法連上 Stripe，請再試一次。",
+      "states": {
+        "notConnected": {
+          "label": "尚未設定",
+          "description": "在 Stripe 的安全頁面上大約花 5 分鐘，需要社團的銀行帳戶和一位幹部的身分證件。"
+        },
+        "inProgress": {
+          "label": "快完成了",
+          "description": "Stripe 還需要一些資料，你的社團才能收款。"
+        },
+        "payoutsPaused": {
+          "label": "需要處理",
+          "description": "你的社團可以賣票，但 Stripe 還需要更多資料，才能把錢匯到你的銀行帳戶。"
+        },
+        "ready": {
+          "label": "已就緒",
+          "description": "你的社團可以賣票了。撥款會自動匯入你的銀行帳戶。"
+        }
+      }
+    },
+    "removeMemberFailed": "無法移除成員，再試一次。"
+  }
+}

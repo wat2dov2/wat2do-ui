@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Podešavanja",
+    "backToClubs": "Nazad na tvoje klubove",
+    "backToProfile": "Nazad na profil",
+    "events": {
+      "saved": "Sačuvani događaji",
+      "savedEmpty": "Ovde se pojavljuju događaji koje sačuvaš.",
+      "past": "Tvoji prošli događaji",
+      "pastEmpty": "Događaji za koje klikneš „Dolazim” ili imaš kartu pojavljuju se ovde kad se završe.",
+      "upcoming": "Dolazim",
+      "upcomingEmpty": "Ovde se pojavljuju događaji za koje klikneš „Dolazim” ili uzmeš kartu.",
+      "ticket": "Karta",
+      "submitted": "Poslati događaji",
+      "submittedEmpty": "Događaji koje pošalješ stoje ovde dok ih proveravamo, a možeš da ih otvoriš čim budu objavljeni."
+    },
+    "clubs": {
+      "following": "Klubovi koje pratiš",
+      "empty": "Ovde se pojavljuju klubovi koje pratiš.",
+      "member": "Klubovi u kojima si član",
+      "memberEmpty": "Ovde se pojavljuju klubovi u čijem si timu. Dodirni klub da otvoriš njegov panel.",
+      "submitted": "Poslati klubovi",
+      "submittedEmpty": "Klubovi koje pošalješ stoje ovde dok ih proveravamo."
+    },
+    "submissions": {
+      "status": {
+        "pending": "Na proveri",
+        "approved": "Odobreno",
+        "rejected": "Nije odobreno"
+      },
+      "statusOn": "{{status}} · Poslato: {{date}}"
+    },
+    "showAll": "Prikaži sve ({{count}})",
+    "showFewer": "Prikaži manje",
+    "positions": {
+      "saved": "Sačuvane pozicije",
+      "deadline": "Rok za prijavu: {{date}}",
+      "submitted": "Poslate pozicije",
+      "submittedEmpty": "Pozicije koje pošalješ stoje ovde dok ih proveravamo."
+    }
+  }
+}

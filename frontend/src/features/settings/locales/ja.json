@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "saveSuccess": "設定を保存しました。",
+    "saveError": "設定を保存できませんでした。変更した内容はそのまま残っています。",
+    "tabs": {
+      "profile": "プロフィール",
+      "notifications": "通知",
+      "appearance": "表示",
+      "promoter": "プロモータープログラム"
+    },
+    "profile": {
+      "title": "プロフィール情報",
+      "description": "プロフィールの内容や興味のあることを変更できます",
+      "status": "プロフィールの状態",
+      "statusComplete": "プロフィールの設定は完了しています",
+      "statusIncomplete": "プロフィールを完成させると、どんなイベントに興味があるかを保存できます",
+      "email": "メールアドレス",
+      "editProfile": "プロフィールを編集",
+      "completeProfile": "プロフィールを完成させる",
+      "school": "大学",
+      "selectSchool": "大学を選ぶ",
+      "faculty": "学部",
+      "selectFaculty": "学部を選ぶ",
+      "firstYearStudent": "1年生",
+      "interests": "興味のあること",
+      "selectInterests": "興味のあることを選ぶ",
+      "avatarAlt": "アイコン",
+      "changeAvatar": "新しいアイコンを選ぶ"
+    },
+    "notifications": {
+      "title": "通知の設定",
+      "description": "イベントや更新の通知をどう受け取るか選べます",
+      "morningEmail": "朝のメール",
+      "morningEmailDesc": "過去24時間に自分の大学で追加されたイベントとポジションを、朝9:00にまとめて届けます。",
+      "eventReminder": "イベントのリマインダー",
+      "eventReminderDesc": "選んだイベントが始まる約1時間前にメールが届きます。",
+      "eventChange": "イベント変更の通知",
+      "eventChangeDesc": "選んだイベントに変更があると、すぐにメールが届きます。",
+      "loadFailed": "通知の設定を読み込めませんでした。",
+      "retry": "もう一度試す"
+    },
+    "appearance": {
+      "language": "言語",
+      "languageDescription": "使いたい言語を選べます"
+    }
+  }
+}

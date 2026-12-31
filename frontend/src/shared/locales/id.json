@@ -1,0 +1,658 @@
+{
+  "common": {
+    "cancel": "Batal",
+    "confirm": "Konfirmasi",
+    "saving": "Menyimpan...",
+    "edit": "Edit",
+    "delete": "Hapus",
+    "success": "Berhasil",
+    "error": "Error",
+    "search": "Cari",
+    "later": "Nanti",
+    "or": "atau",
+    "separatorBullet": "•",
+    "free": "Gratis",
+    "backToTop": "Kembali ke atas",
+    "cancelled": "Dibatalkan",
+    "registration": "Pendaftaran",
+    "registrationRequired": "Wajib daftar",
+    "price": "Harga: {{price}}",
+    "active": "Aktif",
+    "inactive": "Tidak aktif",
+    "yes": "Ya",
+    "no": "Tidak",
+    "live": "Berlangsung",
+    "none": "Tidak ada",
+    "noDescription": "Belum ada deskripsi",
+    "justNow": "Baru saja",
+    "minuteAgo": "{{count}} menit lalu",
+    "minuteAgo_other": "{{count}} menit lalu",
+    "hourAgo": "{{count}} jam lalu",
+    "hourAgo_other": "{{count}} jam lalu",
+    "dayAgo": "{{count}} hari lalu",
+    "dayAgo_other": "{{count}} hari lalu",
+    "minuteAgoCompact": "{{count}} mnt lalu",
+    "hourAgoCompact": "{{count}} jam lalu",
+    "dayAgoCompact": "{{count}} hari lalu",
+    "moreFilters": "Filter lainnya",
+    "event": "acara",
+    "events": "acara",
+    "generating": "Membuat...",
+    "pleaseWait": "Tunggu sebentar...",
+    "submitting": "Mengirim...",
+    "uploading": "Mengunggah...",
+    "loading": "Memuat...",
+    "loadingStatus": "Memuat",
+    "loadingPage": "Memuat halaman...",
+    "actions": "Tindakan",
+    "view": "Lihat",
+    "never": "Tidak pernah",
+    "back": "Kembali",
+    "continue": "Lanjut",
+    "tryAgain": "Coba lagi",
+    "at": "pukul",
+    "of": "/",
+    "share": "Bagikan",
+    "export": "Ekspor",
+    "addToCalendar": "Tambah ke kalender",
+    "report": "Laporkan",
+    "download": "Unduh",
+    "done": "Selesai",
+    "close": "Tutup",
+    "copied": "Tersalin",
+    "copy": "Salin",
+    "copyFailed": "Gagal menyalin. Pilih teksnya, lalu salin sendiri.",
+    "closeDialog": "Tutup dialog",
+    "select": "Pilih...",
+    "selectPlaceholder": "Pilih...",
+    "imageLoadErrorAlt": "Gambar gagal dimuat",
+    "logo": "Logo",
+    "clearFilters": "Hapus filter",
+    "all": "Semua",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>ditambahkan {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Baru"
+    },
+    "addedToWat2Do": "Ditambahkan ke Wat2Do",
+    "postedBy": "Diposting oleh",
+    "scrollBack": "Geser ke belakang",
+    "scrollForward": "Geser ke depan"
+  },
+  "errorBoundary": {
+    "title": "Ada yang salah",
+    "message": "Terjadi error yang tidak terduga. Coba muat ulang halaman ini.",
+    "refreshPage": "Muat ulang halaman"
+  },
+  "navigation": {
+    "events": "Acara",
+    "submit": "Ajukan",
+    "clubs": "Klub",
+    "positions": "Posisi",
+    "myEvents": "Acaraku",
+    "admin": "Admin",
+    "adminPanel": "Panel admin",
+    "clubPanel": "Panel klub",
+    "clubPanelTooltip": "Kelola klubmu",
+    "mission": "Misi",
+    "about": "Tentang",
+    "primary": "Navigasi utama",
+    "openMenu": "Buka menu navigasi",
+    "switchToLightMode": "Ganti ke mode terang",
+    "switchToDarkMode": "Ganti ke mode gelap",
+    "profile": "Profil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Kami ingin mendukung satu usaha di dekat {{schoolName}} dengan mengiklankannya di sini, gratis.",
+      "cta": "Isi formulir"
+    },
+    "examSeason": {
+      "message": "Semangat ujiannya! 🍀",
+      "cta": "Lihat acara pelepas stres"
+    },
+    "localUniversity": "universitasmu",
+    "partnerEvent": {
+      "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}} di {{venue}}. Diskon {{discount}} dengan kode {{code}}.",
+      "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. Diskon {{discount}} dengan kode {{code}}.",
+      "cta": "Lihat postingan",
+      "ctaWithoutPost": "Lihat acara"
+    },
+    "termStart": {
+      "spring": "Term musim semi mulai {{date}}. Siap-siap, bakal banyak acara bermunculan! 🎒",
+      "winter": "Term musim dingin mulai {{date}}. Siap-siap, bakal banyak acara bermunculan! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Pilihan cookie",
+    "message": "Kami memakai cookie opsional untuk analitik, supaya Wat2Do bisa jadi lebih baik.",
+    "policy": "Baca Kebijakan Privasi kami",
+    "reject": "Tolak",
+    "accept": "Terima",
+    "change": "Ubah pilihan cookie"
+  },
+  "siteMessage": {
+    "open": "Tanya Wat2Do",
+    "title": "Tanya Wat2Do",
+    "prompt": "Hai! Tanya aku soal acara yang lagi ada, klub, atau Wat2Do. Aku AI, dan tim kami ikut membaca pesannya.",
+    "placeholder": "Tanya apa saja",
+    "send": "Kirim",
+    "received": "Makasih, pesanmu sudah kami terima! Nanti ada orang dari tim yang mengeceknya.",
+    "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
+    "aiHelper": "Asisten AI",
+    "writing": "Asisten AI sedang menulis"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Selamat datang di wat2do",
+      "description": "Temukan acara kampus, kenalan dengan klub, dan jangan sampai ketinggalan yang lagi seru."
+    },
+    "signIn": {
+      "title": "Masuk",
+      "description": "Pilih cara untuk melanjutkan",
+      "username": "nama pengguna",
+      "signInToSavePreferences": "Masuk untuk menyimpan preferensi",
+      "continueWithGoogle": "Lanjut dengan Google"
+    },
+    "signOut": {
+      "logOut": "Keluar"
+    },
+    "getStarted": "Mulai",
+    "profile": {
+      "title": "Pilih fakultasmu",
+      "description": "Pilih fakultas dan tahun kuliahmu",
+      "firstYearQuestion": "Kamu mahasiswa tahun pertama?"
+    },
+    "interests": {
+      "description": "Pilih topik yang kamu minati",
+      "selected": "dipilih"
+    },
+    "allSet": {
+      "title": "Semua siap!",
+      "description": "Sekarang kamu bisa mulai menjelajahi acara",
+      "year": "Tahun",
+      "firstYear": "Tahun pertama",
+      "returningStudent": "Tahun kedua ke atas",
+      "startExploring": "Mulai jelajahi"
+    },
+    "otp": {
+      "description": "Masukkan 6 digit kode login yang dikirim ke {{email}}",
+      "verifying": "Memverifikasi...",
+      "enterCode": "Masukkan kode login",
+      "changeEmail": "Ganti email",
+      "verifyEmail": "Verifikasi email kamu"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filter",
+    "resetFilters": "Hapus filter",
+    "date": "Tanggal",
+    "startsFrom": "Mulai dari",
+    "startDate": "Tanggal mulai",
+    "startTime": "Jam mulai",
+    "title": "Judul",
+    "location": "Lokasi",
+    "price": "Harga",
+    "minimumPrice": "Harga minimum",
+    "added_at": "Baru ditambahkan",
+    "category": "Kategori",
+    "food": "Makanan",
+    "employersOnCampus": "Acara networking",
+    "freeFoodOnCampus": "Makanan gratis",
+    "competitions": "Lomba",
+    "featured": "Pilihan",
+    "sportsGame": "Pertandingan varsity",
+    "recurring": "Rutin",
+    "searchFood": "Cari makanan...",
+    "addedSince": "Ditambahkan sejak",
+    "sort": "Urutkan",
+    "min": "Min",
+    "max": "Maks",
+    "today": "Hari ini",
+    "forYou": "Untukmu",
+    "going": "Hadir",
+    "dateRange": "Rentang tanggal",
+    "dayOfWeek": "Hari",
+    "onlyShowEventsRequiringRegistration": "Hanya tampilkan acara yang wajib daftar",
+    "maxPrice": "Harga maksimum",
+    "asc": "Naik",
+    "desc": "Turun",
+    "ascending": "Urutan naik",
+    "descending": "Urutan turun",
+    "club": "Klub",
+    "searchClub": "Cari klub...",
+    "noClubs": "Belum ada klub",
+    "anyPrice": "Semua harga",
+    "clearSection": "Hapus filter {{section}}",
+    "allLocations": "Semua lokasi",
+    "hostScope": {
+      "label": "Penyelenggara acara",
+      "clubs": "Klub saja",
+      "all": "Klub dan universitas",
+      "institutional": "Universitas saja"
+    },
+    "otherPlaces": "Tempat lain",
+    "searchLocations": "Cari lokasi",
+    "noLocations": "Belum ada lokasi",
+    "noLocationMatches": "Lokasi tidak ditemukan",
+    "locationCount": "{{count}} lokasi",
+    "locationCount_other": "{{count}} lokasi",
+    "selectAllMatches": "Pilih semua {{count}} hasil",
+    "selectAllMatches_other": "Pilih semua {{count}} hasil"
+  },
+  "commands": {
+    "commands": "Perintah",
+    "personal": "Pribadi",
+    "personalSettings": "Pengaturan pribadi",
+    "commandPalette": "Palet perintah",
+    "commandPaletteDescription": "Cari perintah, tindakan, dan pengaturan",
+    "commandPaletteDescriptionDefault": "Cari perintah untuk dijalankan...",
+    "typeCommand": "Ketik perintah atau cari...",
+    "searchEvents": "Cari acara",
+    "showTodaysEvents": "Tampilkan acara hari ini",
+    "showFreeEvents": "Tampilkan acara gratis",
+    "showPersonalizedEvents": "Tampilkan acara untukmu",
+    "openFilters": "Buka filter",
+    "createNewEvent": "Ajukan acara",
+    "goingEvents": "Acara yang akan kamu hadiri",
+    "notificationPreferences": "Preferensi notifikasi",
+    "themeAppearance": "Tema dan tampilan",
+    "helpSupport": "Bantuan",
+    "signInToUnlockFeatures": "Masuk untuk membuka semua fitur",
+    "editProfile": "Edit profil",
+    "createProfile": "Buat profil"
+  },
+  "days": {
+    "sunday": "Minggu",
+    "monday": "Senin",
+    "tuesday": "Selasa",
+    "wednesday": "Rabu",
+    "thursday": "Kamis",
+    "friday": "Jumat",
+    "saturday": "Sabtu"
+  },
+  "forms": {
+    "eventImage": "Gambar acara",
+    "selectCategory": "Pilih kategori",
+    "selectCategories": "Pilih kategori",
+    "selectLocations": "Pilih lokasi",
+    "selectFoods": "Pilih makanan",
+    "selectDays": "Pilih hari",
+    "selectDate": "Pilih tanggal",
+    "selectLocation": "Pilih lokasi",
+    "locationPlaceholder": "mis. MC 1234, SLC Great Hall",
+    "selectPackage": "Pilih paket",
+    "eventTitlePlaceholder": "mis. Tech Talk: AI di 2024",
+    "clubNamePlaceholder": "mis. Computer Science Club",
+    "selectClub": "Pilih klub",
+    "searchClubPlaceholder": "Cari klub...",
+    "noClubFound": "Klub tidak ditemukan",
+    "descriptionPlaceholder": "Ceritakan acaramu tentang apa...",
+    "sourceUrl": "Link sumber",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Isinya harus berupa link, seperti instagram.com/p/abc.",
+    "linkHttpsAdded": "https-nya sudah kami tambahkan",
+    "priceUnreadable": "Harga ini tidak terbaca. Tulis seperti 12,50 atau gratis.",
+    "poster": {
+      "uploading": "Mengunggah poster",
+      "reading": "Membaca poster",
+      "filled": "Bagian ini sudah kami isi. Cek dulu, lalu ajukan.",
+      "title": "Judul",
+      "date": "Tanggal",
+      "place": "Tempat",
+      "deadline": "Batas akhir lamaran",
+      "missing": "Tidak ada di poster",
+      "unsure": "{{value}}. Cek lagi, mungkin ini tidak tertulis di poster."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "mis. Pizza, camilan",
+    "posterNamePlaceholder": "mis. Poster kampus utama #1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Pilih acara",
+    "addCategoryPlaceholder": "Tambah kategori...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Klik untuk mengunggah gambar",
+    "clickToUpload": "Klik untuk mengunggah",
+    "livePreview": "Pratinjau langsung",
+    "optionalDetails": "Detail opsional",
+    "name": "Nama",
+    "description": "Deskripsi",
+    "unsavedChanges": "Perubahan belum disimpan",
+    "unsavedChangesDescription": "Simpan atau buang perubahanmu.",
+    "discard": "Buang",
+    "save": "Simpan",
+    "requiredInformation": "Informasi wajib",
+    "clubName": "Nama klub",
+    "clubType": "Jenis klub",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Independen",
+    "clubNameRequired": "Nama klub wajib diisi",
+    "ownerEmail": "Email pemilik",
+    "categories": "Kategori",
+    "categoryRequired": "Pilih minimal satu kategori",
+    "add": "Tambah",
+    "clubPageUrl": "URL halaman klub",
+    "clubPageUrlPlaceholder": "mis. https://example.com atau 123",
+    "instagramHandle": "Username Instagram",
+    "discordLink": "Link Discord",
+    "titleRequired": "Judul wajib diisi",
+    "clubRequired": "Klub wajib diisi",
+    "occurrenceRequired": "Isi minimal satu tanggal dan jam yang valid. Waktu selesai harus setelah waktu mulai.",
+    "locationRequired": "Lokasi wajib diisi",
+    "schoolRequired": "Universitas wajib diisi",
+    "pickDate": "Pilih tanggal",
+    "time": "Jam",
+    "occurrences": "Tanggal",
+    "startDateTime": "Tanggal dan jam mulai",
+    "endDateTime": "Tanggal dan jam selesai",
+    "addDate": "Tambah tanggal",
+    "removeDate": "Hapus tanggal",
+    "foodProvided": "Ada makanan",
+    "registration": "Wajib daftar",
+    "coverImage": "Gambar sampul",
+    "jsonEditor": "Editor JSON",
+    "loadingEditor": "Memuat editor...",
+    "clickToUploadOrPasteImage": "Klik untuk mengunggah gambar, atau tempel di sini",
+    "imageTypeError": "Pakai gambar JPEG, PNG, WebP, atau GIF.",
+    "skipImageUpload": "Lewati dan isi sendiri"
+  },
+  "categories": {
+    "artsAndCulture": "Seni",
+    "academicsAndScience": "Akademik",
+    "business": "Bisnis",
+    "communityService": "Aksi sosial",
+    "environment": "Lingkungan",
+    "gamesAndRecreation": "Game",
+    "health": "Kesehatan",
+    "mediaAndWeb": "Media",
+    "politicsAndAdvocacy": "Politik",
+    "religionAndSpirituality": "Agama",
+    "events": "Acara",
+    "clubs": "Klub"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Gedung serikat mahasiswa",
+    "Library": "Perpustakaan",
+    "Gym": "Gym"
+  },
+  "foods": {
+    "Snacks": "Camilan",
+    "Pizza": "Pizza",
+    "Sandwiches": "Sandwich",
+    "Salad": "Salad",
+    "Dessert": "Makanan manis",
+    "Drinks": "Minuman",
+    "Vegan": "Vegan",
+    "Gluten-free": "Bebas gluten"
+  },
+  "datePicker": {
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "pickDateTime": "Pilih tanggal dan jam"
+  },
+  "search": {
+    "placeholder": "Cari acara",
+    "clear": "Hapus pencarian acara",
+    "ariaLabel": "Daftar acara",
+    "suggestions": "Acara dan klub yang cocok"
+  },
+  "schools": {
+    "school": "Universitas",
+    "selectSchool": "Pilih universitas",
+    "searchPlaceholder": "Cari universitas...",
+    "clearSearch": "Hapus pencarian",
+    "noSchoolFound": "Universitas tidak ditemukan.",
+    "unknownSubdomainDocumentTitle": "Universitas tidak ditemukan | Wat2Do",
+    "unknownSubdomainTitle": "Kampus itu belum ada di Wat2Do.",
+    "unknownSubdomainDescription": "Tidak ada universitas di alamat “{{school}}”. Pilih universitasmu untuk lihat ada acara apa saja.",
+    "unknownSubdomainSuggestion": "Tidak ada universitas di alamat “{{school}}”. Maksudmu {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Salam kenal!",
+    "about": {
+      "title": "Kenapa kami membuat Wat2Do",
+      "summary": "Wat2Do mengumpulkan acara klub, makanan gratis, pesta, workshop, dan posisi klub yang dibuka di berbagai universitas di Kanada dan AS, semuanya di satu tempat dan diperbarui setiap hari. Wat2Do dibuat dan dijalankan oleh Tony dan Erica, dua mahasiswa University of Waterloo.",
+      "origin": "Wat2Do berawal dari rasa bosan, sesederhana itu. Kami ingin cari kegiatan seru di kampus University of Waterloo, tapi tidak ada cara untuk melihat semuanya di satu tempat. Begitu kami menemukan cara mengambil data acara dari Instagram, kami langsung tahu harus bikin apa.",
+      "captured": " Sejak Agustus 2025, Wat2Do sudah mengumpulkan lebih dari {{events}} acara dari {{groups}} klub dan unit universitas di {{count}} universitas.",
+      "captured_other": " Sejak Agustus 2025, Wat2Do sudah mengumpulkan lebih dari {{events}} acara dari {{groups}} klub dan unit universitas di {{count}} universitas.",
+      "belief": "Masa kuliah adalah salah satu waktu terbaik untuk mencoba hal baru. Klub yang belum pernah kamu dengar sering mengadakan acara yang hangat, murah, dan terbuka untuk semua mahasiswa, dari workshop dan malam main game sampai olahraga dan lainnya. Banyak juga yang menyediakan makanan gratis. Kalau kamu lagi cari k*rja (maaf), banyak juga acara networking dan acara yang disponsori perusahaan.",
+      "problem": "Masalahnya bukan karena tidak ada acara, tapi karena kami selalu baru tahu setelah acaranya lewat.",
+      "signature": "- Tony & Erica"
+    },
+    "features": {
+      "title": "Yang bisa kamu lakukan di Wat2Do",
+      "schools": {
+        "title": "Ganti universitas",
+        "desc": "Pakai menu universitas di kiri atas untuk lihat ada apa saja di universitas mana pun."
+      },
+      "discover": {
+        "title": "Lihat ada acara apa",
+        "desc": "Lihat acara pilihan dan acara baru, filter menurut makanan, harga, dan lainnya, tampilkan sebagai grid, peta, atau kalender, lalu bagikan ke teman-temanmu."
+      },
+      "positions": {
+        "title": "Posisi yang dibuka",
+        "desc": "Lihat posisi yang dibuka dan berbagai peluang di seluruh kampus."
+      },
+      "clubs": {
+        "title": "Direktori klub",
+        "desc": "Lihat semua klub di universitasmu. Kalau kamu pengurus, klaim klubmu untuk mengelola halamannya."
+      },
+      "submit": {
+        "title": "Ajukan punyamu!",
+        "desc": "Tambahkan acara, posisi, atau klub yang belum ada di sini."
+      },
+      "account": {
+        "title": "Masuk untuk fitur lainnya",
+        "desc": "Dengan akun, kamu bisa menyimpan acara, menandai acara yang akan kamu hadiri supaya dapat pengingat dan kabar terbaru, dan memakai alat untuk mengelola klub."
+      }
+    },
+    "help": {
+      "title": "Cara kamu bisa membantu kami",
+      "description": "Tempel poster Wat2Do di kampus biar mahasiswa lain tahu ada acara sebelum acaranya lewat. Program poster kami menyediakan semua yang kamu butuhkan untuk mulai.",
+      "action": "Bantu tempel poster di kampus"
+    },
+    "form": {
+      "title": "Hubungi kami",
+      "description": "Kirim pertanyaan, saran, koreksi, atau ide kerja sama langsung ke tim Wat2Do.",
+      "email": "Alamat email",
+      "emailPlaceholder": "you@example.com",
+      "message": "Pesan",
+      "messagePlaceholder": "Apa yang bisa kami bantu?",
+      "submit": "Kirim pesan",
+      "sending": "Mengirim pesan...",
+      "success": "Terima kasih sudah menghubungi kami. Pesanmu sudah terkirim.",
+      "sendAnother": "Kirim pesan lain",
+      "error": "Pesanmu gagal terkirim. Coba lagi, ya."
+    },
+    "funding": {
+      "text": "Kami sangat berterima kasih atas dukungan dana dari ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " milik Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Logo Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Lihat acara",
+      "explore": "Jelajahi klub"
+    },
+    "photos": {
+      "label": "Kunjungan kami ke kampus",
+      "alt": "Tim Wat2Do berkunjung ke {{school}}",
+      "previous": "Foto sebelumnya",
+      "next": "Foto berikutnya",
+      "position": "{{current}} dari {{total}}"
+    },
+    "businessSupport": {
+      "title": "Dukung usaha di dekat {{schoolName}}",
+      "description": "Usulkan usaha di sekitar kampus yang butuh dukungan mahasiswa.",
+      "formTitle": "Usulkan usaha",
+      "formDescription": "Ceritakan kenapa usaha ini layak didukung. Kami meninjau setiap usulan sebelum menampilkan sebuah usaha.",
+      "fields": {
+        "businessName": {
+          "label": "Nama usaha"
+        },
+        "location": {
+          "label": "Lokasi atau alamat usaha"
+        },
+        "website": {
+          "label": "Situs web atau link media sosial (opsional)",
+          "hint": "Sertakan https:// atau http:// di awal link."
+        },
+        "discount": {
+          "label": "Diskon untuk pengguna wat2do (opsional)",
+          "hint": "Misalnya, diskon 10%. Tulis juga cara memakainya dan syaratnya kalau ada."
+        },
+        "reasonForSupport": {
+          "label": "Kenapa usaha ini butuh dukungan?"
+        },
+        "proposedBannerText": {
+          "label": "Apa tulisan di bannernya?",
+          "hint": "Usulkan pesan singkat yang bikin mahasiswa mau mampir."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Perkiraan kunjungan mahasiswa per minggu",
+          "hint": "Perkiraan kasar saja cukup. Kalau tidak tahu, tulis “Kurang tahu”."
+        },
+        "email": {
+          "label": "Alamat email kamu",
+          "hint": "Kami hanya memakainya untuk menghubungimu soal usulan ini."
+        }
+      },
+      "submit": "Kirim usulan",
+      "sending": "Mengirim usulan...",
+      "successTitle": "Usulanmu sudah masuk",
+      "success": "Terima kasih sudah membantu lingkungan sekitarmu. Kami akan meninjau usulanmu dan menghubungimu kalau butuh info tambahan.",
+      "sendAnother": "Usulkan usaha lain",
+      "error": "Usulanmu gagal terkirim. Jawabanmu tetap tersimpan di sini, jadi kamu bisa coba lagi.",
+      "validation": {
+        "required": "Bagian ini wajib diisi.",
+        "email": "Masukkan alamat email yang valid.",
+        "website": "Masukkan link http:// atau https:// yang valid.",
+        "tooLong": "Maksimal {{maximum}} karakter.",
+        "messageTooLong": "Usulanmu terlalu panjang. Coba persingkat jawabanmu."
+      }
+    },
+    "schools": {
+      "title": "Semua kampus di Wat2Do",
+      "description": "Acara klub, makanan gratis, pesta, dan posisi klub yang dibuka di berbagai universitas di Kanada dan AS. Pilih kampusmu untuk lihat ada apa saja."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Gratis, tanpa akun",
+        "source": "Diambil dari Instagram"
+      },
+      "titleLeadBefore": "Semua",
+      "titleWords": {
+        "event": "acara kampus",
+        "networking": "acara networking kampus",
+        "social": "acara kumpul-kumpul kampus",
+        "position": "posisi klub kampus"
+      },
+      "primaryAction": "Lihat acara",
+      "secondaryAction": "Tentang kami"
+    },
+    "problem": {
+      "title": "Kebanyakan acara kampus tidak pernah muncul di feed kamu.",
+      "description": "Klub di {{school}} mengumumkan acara di akun Instagram masing-masing beberapa hari sebelumnya, dan Instagram hanya menampilkan setiap post ke sebagian pengikut mereka.",
+      "points": {
+        "buried": {
+          "title": "Tenggelam di feed kamu",
+          "description": "Mengikuti sebuah klub bukan berarti kamu melihat semua post-nya. Instagram yang memilih apa yang muncul di feed kamu, dan poster acara sering kalah dari konten lainnya."
+        },
+        "scattered": {
+          "title": "Ratusan klub, tapi feed-nya terpisah-pisah",
+          "description": "Klub, perkumpulan, dan tim masing-masing posting di akun sendiri. Kamu tidak mungkin mengikuti ratusan akun, jadi yang kamu tahu cuma yang kebetulan di-repost temanmu."
+        },
+        "late": {
+          "title": "Baru tahu keesokan harinya",
+          "description": "Kamu lihat rangkuman malam bareng rekruter atau makan malam gratis, lalu sadar acaranya kemarin."
+        },
+        "quiet": {
+          "title": "Kampus jadi terasa sepi",
+          "description": "Karena acara tersebar di ratusan akun, satu minggu bisa terlihat kosong padahal klub mengadakan banyak acara."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do mengumpulkan semuanya di satu halaman dan selalu memperbaruinya.",
+      "description": "Wat2Do membaca post klub di {{school}} lalu menampilkan acara dan posisi klub yang dibuka, biasanya dalam sehari setelah di-posting. Kamu bisa mencari, memfilter, dan menyimpan yang kamu mau.",
+      "stats": {
+        "clubsLabel": "klub terpantau di {{school}}",
+        "clubsLabel_other": "klub terpantau di {{school}}",
+        "upcomingLabel": "acara mendatang saat ini",
+        "upcomingLabel_other": "acara mendatang saat ini",
+        "newLabel": "acara baru dalam 7 hari terakhir",
+        "newLabel_other": "acara baru dalam 7 hari terakhir",
+        "networkingLabel": "acara networking mendatang",
+        "networkingLabel_other": "acara networking mendatang",
+        "freeFoodLabel": "acara mendatang dengan makanan gratis",
+        "freeFoodLabel_other": "acara mendatang dengan makanan gratis",
+        "positionsLabel": "posisi klub yang dibuka",
+        "positionsLabel_other": "posisi klub yang dibuka"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Makanan gratis, sekali tap",
+        "description": "Aktifkan “Makanan gratis” dan feed hanya menampilkan acara gratis yang ada makanannya. Persempit lagi menurut hari, harga, klub, dan lokasi."
+      },
+      "clubs": {
+        "title": "Temukan klub yang belum pernah kamu dengar",
+        "description": "Jelajahi klub di {{school}} dan ikuti yang kamu suka. Kalau kamu mau ikut terlibat, posisi yang mereka buka juga ada di sini."
+      }
+    },
+    "faq": {
+      "title": "Yang sering ditanyakan mahasiswa",
+      "items": {
+        "free": {
+          "question": "Apakah Wat2Do gratis?",
+          "answer": "Ya. Wat2Do gratis untuk mahasiswa, dan kamu bisa melihat semua acara tanpa akun. Masuk untuk menandai acara sebagai “Hadir” dan mendapat pengingat."
+        },
+        "clubs": {
+          "question": "Apakah klubku perlu buat akun?",
+          "answer": "Tidak. Kalau klubmu mem-posting acara di akun Instagram publik, Wat2Do akan mengambilnya secara otomatis. Kamu juga bisa mengklaim halaman klubmu untuk mengelolanya."
+        },
+        "speed": {
+          "question": "Seberapa cepat acara baru muncul?",
+          "answer": "Kebanyakan acara baru muncul dalam 19 jam setelah diposting klubnya."
+        },
+        "submit": {
+          "question": "Bisa tambah acara sendiri?",
+          "answer": "Bisa. Ajukan lewat halaman acara. Unggah posternya, nanti Wat2Do yang mengisi detailnya buat kamu."
+        },
+        "schools": {
+          "question": "Wat2Do ada di universitas mana saja?",
+          "answer": "Wat2Do ada di {{count}} universitas di Kanada dan AS. Tiap universitas punya feed sendiri, dan kamu bisa ganti universitas dari bagian atas halaman.",
+          "answer_other": "Wat2Do ada di {{count}} universitas di Kanada dan AS. Tiap universitas punya feed sendiri, dan kamu bisa ganti universitas dari bagian atas halaman."
+        }
+      }
+    },
+    "closing": {
+      "title": "Lihat acara minggu ini sebelum kelewatan.",
+      "action": "Lihat acara"
+    }
+  },
+  "footer": {
+    "tagline": "Seluruh kampus dalam satu kalender.",
+    "explore": "Jelajahi",
+    "company": "Perusahaan",
+    "promote": "Dapat uang dari poster",
+    "supportLocal": "Usulkan usaha lokal",
+    "dataPolicy": "Kebijakan Data",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Dibuat mahasiswa, untuk mahasiswa.",
+    "social": "Media sosial",
+    "campuses": "Kampus",
+    "allCampuses": "Semua kampus"
+  },
+  "notFound": {
+    "title": "Halaman ini tidak ada.",
+    "description": "Mungkin link-nya rusak atau halamannya sudah pindah. Yuk, kembali dan cari acara seru.",
+    "browseEvents": "Lihat acara",
+    "browseClubs": "Lihat klub"
+  }
+}

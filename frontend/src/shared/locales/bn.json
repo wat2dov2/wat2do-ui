@@ -1,0 +1,671 @@
+{
+  "common": {
+    "cancel": "বাতিল করো",
+    "confirm": "নিশ্চিত করো",
+    "saving": "সেভ হচ্ছে...",
+    "edit": "এডিট করো",
+    "delete": "ডিলিট করো",
+    "success": "হয়ে গেছে",
+    "error": "সমস্যা",
+    "search": "সার্চ করো",
+    "later": "পরে",
+    "or": "অথবা",
+    "separatorBullet": "•",
+    "free": "ফ্রি",
+    "backToTop": "উপরে ফিরে যাও",
+    "cancelled": "বাতিল",
+    "registration": "রেজিস্ট্রেশন",
+    "registrationRequired": "রেজিস্ট্রেশন লাগবে",
+    "price": "দাম: {{price}}",
+    "active": "চালু",
+    "inactive": "চালু নেই",
+    "yes": "হ্যাঁ",
+    "no": "না",
+    "live": "এখন চলছে",
+    "none": "কিছু নেই",
+    "noDescription": "কোনো বিবরণ নেই",
+    "justNow": "এইমাত্র",
+    "minuteAgo": "{{count}} মিনিট আগে",
+    "minuteAgo_one": "{{count}} মিনিট আগে",
+    "minuteAgo_other": "{{count}} মিনিট আগে",
+    "hourAgo": "{{count}} ঘণ্টা আগে",
+    "hourAgo_one": "{{count}} ঘণ্টা আগে",
+    "hourAgo_other": "{{count}} ঘণ্টা আগে",
+    "dayAgo": "{{count}} দিন আগে",
+    "dayAgo_one": "{{count}} দিন আগে",
+    "dayAgo_other": "{{count}} দিন আগে",
+    "minuteAgoCompact": "{{count}} মিনিট আগে",
+    "hourAgoCompact": "{{count}} ঘণ্টা আগে",
+    "dayAgoCompact": "{{count}} দিন আগে",
+    "moreFilters": "আরও ফিল্টার",
+    "event": "ইভেন্ট",
+    "events": "ইভেন্ট",
+    "generating": "তৈরি হচ্ছে...",
+    "pleaseWait": "একটু অপেক্ষা করো...",
+    "submitting": "জমা হচ্ছে...",
+    "uploading": "আপলোড হচ্ছে…",
+    "loading": "লোড হচ্ছে...",
+    "loadingStatus": "লোড হচ্ছে",
+    "loadingPage": "পেজ লোড হচ্ছে...",
+    "actions": "অ্যাকশন",
+    "view": "দেখো",
+    "never": "কখনো না",
+    "back": "ফিরে যাও",
+    "continue": "এগিয়ে যাও",
+    "tryAgain": "আবার চেষ্টা করো",
+    "at": "·",
+    "of": "/",
+    "share": "শেয়ার করো",
+    "export": "এক্সপোর্ট করো",
+    "addToCalendar": "ক্যালেন্ডারে যোগ করো",
+    "report": "রিপোর্ট করো",
+    "download": "ডাউনলোড করো",
+    "done": "হয়ে গেছে",
+    "close": "বন্ধ করো",
+    "copied": "কপি হয়েছে",
+    "copy": "কপি করো",
+    "copyFailed": "কপি করা গেল না। লেখাটা সিলেক্ট করে নিজে কপি করে নাও।",
+    "closeDialog": "ডায়ালগ বন্ধ করো",
+    "select": "বেছে নাও…",
+    "selectPlaceholder": "বেছে নাও...",
+    "imageLoadErrorAlt": "ছবিটা লোড হয়নি",
+    "logo": "লোগো",
+    "clearFilters": "ফিল্টার সরাও",
+    "all": "সব",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} যোগ হয়েছে</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "নতুন"
+    },
+    "addedToWat2Do": "Wat2Do-তে যোগ হয়েছে:",
+    "postedBy": "পোস্ট করেছে:",
+    "scrollBack": "পেছনে স্ক্রল করো",
+    "scrollForward": "সামনে স্ক্রল করো"
+  },
+  "errorBoundary": {
+    "title": "কিছু একটা গোলমাল হয়েছে",
+    "message": "হঠাৎ একটা সমস্যা হয়েছে। পেজটা রিফ্রেশ করে দেখো।",
+    "refreshPage": "পেজ রিফ্রেশ করো"
+  },
+  "navigation": {
+    "events": "ইভেন্ট",
+    "submit": "জমা দাও",
+    "clubs": "ক্লাব",
+    "positions": "পদ",
+    "myEvents": "আমার ইভেন্ট",
+    "admin": "অ্যাডমিন",
+    "adminPanel": "অ্যাডমিন প্যানেল",
+    "clubPanel": "ক্লাব প্যানেল",
+    "clubPanelTooltip": "তোমাদের ক্লাব ম্যানেজ করো",
+    "mission": "লক্ষ্য",
+    "about": "পরিচিতি",
+    "primary": "মূল নেভিগেশন",
+    "openMenu": "নেভিগেশন মেনু খোলো",
+    "switchToLightMode": "লাইট মোড চালু করো",
+    "switchToDarkMode": "ডার্ক মোড চালু করো",
+    "profile": "প্রোফাইল"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "{{schoolName}} ক্যাম্পাসের কাছের একটা ব্যবসাকে আমরা সাহায্য করতে চাই: এখানে ফ্রিতে তাদের বিজ্ঞাপন দেব।",
+      "cta": "ফর্ম জমা দাও"
+    },
+    "examSeason": {
+      "message": "পরীক্ষার জন্য শুভকামনা! 🍀",
+      "cta": "চাপ কমানোর ইভেন্ট দেখো"
+    },
+    "localUniversity": "তোমার ইউনিভার্সিটি",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink> পপ-আপ: {{when}}, {{venue}}। {{code}} কোড দিলে {{discount}} ছাড়।",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> পপ-আপ: {{when}}। {{code}} কোড দিলে {{discount}} ছাড়।",
+      "cta": "পোস্টটা দেখো",
+      "ctaWithoutPost": "ইভেন্টটা দেখো"
+    },
+    "termStart": {
+      "spring": "স্প্রিং টার্ম শুরু: {{date}}। একের পর এক ইভেন্ট আসতে চলেছে, চোখ রাখো! 🎒",
+      "winter": "উইন্টার টার্ম শুরু: {{date}}। একের পর এক ইভেন্ট আসতে চলেছে, চোখ রাখো! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "কুকির পছন্দ",
+    "message": "Wat2Do আরও ভালো করতে আমরা অ্যানালিটিক্সের জন্য কিছু ঐচ্ছিক কুকি ব্যবহার করি।",
+    "policy": "আমাদের প্রাইভেসি পলিসি পড়ো",
+    "reject": "রিজেক্ট করো",
+    "accept": "অ্যাকসেপ্ট করো",
+    "change": "কুকির পছন্দ বদলাও"
+  },
+  "siteMessage": {
+    "open": "Wat2Do-কে জিজ্ঞেস করো",
+    "title": "Wat2Do-কে জিজ্ঞেস করো",
+    "prompt": "হাই! কোথায় কী হচ্ছে, কোনো ক্লাব বা Wat2Do নিয়ে যা জানতে চাও, জিজ্ঞেস করো। আমি একটা AI, আর আমাদের টিমও মেসেজগুলো পড়ে।",
+    "placeholder": "যা খুশি জিজ্ঞেস করো",
+    "send": "পাঠাও",
+    "received": "ধন্যবাদ, পেয়ে গেছি! আমাদের টিমের একজন দেখবে।",
+    "leaveEmail": "রিপ্লাই চাইলে এখানে তোমার ইমেইল অ্যাড্রেস লেখো।",
+    "aiHelper": "AI হেল্পার",
+    "writing": "AI হেল্পার লিখছে"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Wat2Do-তে স্বাগতম",
+      "description": "ক্যাম্পাসের ইভেন্ট খুঁজে নাও, ক্লাবের সঙ্গে যুক্ত হও, কোথায় কী হচ্ছে কিছুই মিস কোরো না।"
+    },
+    "signIn": {
+      "title": "লগইন করো",
+      "description": "কীভাবে এগোতে চাও, বেছে নাও",
+      "username": "ইউজারনেম",
+      "signInToSavePreferences": "তোমার পছন্দ সেভ করতে লগইন করো",
+      "continueWithGoogle": "Google দিয়ে এগিয়ে যাও"
+    },
+    "signOut": {
+      "logOut": "লগআউট করো"
+    },
+    "getStarted": "শুরু করো",
+    "profile": {
+      "title": "তোমার ফ্যাকাল্টি বেছে নাও",
+      "description": "তোমার ফ্যাকাল্টি আর ইয়ার বেছে নাও",
+      "firstYearQuestion": "তুমি কি ফার্স্ট ইয়ারে পড়ো?"
+    },
+    "interests": {
+      "description": "যেসব বিষয় তোমার ভালো লাগে, বেছে নাও",
+      "selected": "বেছে নেওয়া হয়েছে"
+    },
+    "allSet": {
+      "title": "সব রেডি!",
+      "description": "এবার ইভেন্ট ঘুরে দেখা শুরু করতে পারো",
+      "year": "ইয়ার",
+      "firstYear": "ফার্স্ট ইয়ার",
+      "returningStudent": "সেকেন্ড ইয়ার বা উপরে",
+      "startExploring": "ঘুরে দেখো"
+    },
+    "otp": {
+      "description": "৬ সংখ্যার কোডটা লেখো। কোড পাঠানো হয়েছে এখানে: {{email}}",
+      "verifying": "ভেরিফাই হচ্ছে...",
+      "enterCode": "ভেরিফিকেশন কোডটা লেখো",
+      "changeEmail": "ইমেইল অ্যাড্রেস বদলাও",
+      "verifyEmail": "তোমার ইমেইল ভেরিফাই করো"
+    }
+  },
+  "filters": {
+    "filtersHeader": "ফিল্টার",
+    "resetFilters": "ফিল্টার রিসেট করো",
+    "date": "তারিখ",
+    "startsFrom": "কবে থেকে",
+    "startDate": "শুরুর তারিখ",
+    "startTime": "শুরুর সময়",
+    "title": "নাম",
+    "location": "জায়গা",
+    "price": "দাম",
+    "minimumPrice": "সর্বনিম্ন দাম",
+    "added_at": "নতুন যোগ হয়েছে",
+    "category": "ক্যাটাগরি",
+    "food": "খাবার",
+    "employersOnCampus": "নেটওয়ার্কিং ইভেন্ট",
+    "freeFoodOnCampus": "ফ্রি খাবার",
+    "competitions": "কম্পিটিশন",
+    "featured": "ফিচার্ড",
+    "sportsGame": "ভার্সিটি টিমের ম্যাচ",
+    "recurring": "নিয়মিত হয়",
+    "searchFood": "খাবার সার্চ করো...",
+    "addedSince": "এর পর থেকে যোগ হওয়া",
+    "sort": "সাজাও",
+    "min": "সর্বনিম্ন",
+    "max": "সর্বোচ্চ",
+    "today": "আজ",
+    "forYou": "তোমার জন্য",
+    "going": "যাচ্ছি",
+    "dateRange": "কবে থেকে কবে",
+    "dayOfWeek": "সপ্তাহের দিন",
+    "onlyShowEventsRequiringRegistration": "শুধু রেজিস্ট্রেশন লাগবে এমন ইভেন্ট দেখাও",
+    "maxPrice": "সর্বোচ্চ দাম",
+    "asc": "ছোট → বড়",
+    "desc": "বড় → ছোট",
+    "ascending": "ছোট থেকে বড়",
+    "descending": "বড় থেকে ছোট",
+    "club": "ক্লাব",
+    "searchClub": "ক্লাব সার্চ করো...",
+    "noClubs": "কোনো ক্লাব নেই",
+    "anyPrice": "যেকোনো দাম",
+    "clearSection": "{{section}}: ফিল্টার সরাও",
+    "allLocations": "সব জায়গা",
+    "hostScope": {
+      "label": "ইভেন্টের আয়োজক কারা",
+      "clubs": "শুধু ক্লাব",
+      "all": "ক্লাব আর ইউনিভার্সিটি",
+      "institutional": "শুধু ইউনিভার্সিটি"
+    },
+    "otherPlaces": "অন্য জায়গা",
+    "searchLocations": "জায়গা সার্চ করো",
+    "noLocations": "এখনও কোনো জায়গা নেই",
+    "noLocationMatches": "এমন জায়গা পাওয়া যায়নি",
+    "locationCount": "{{count}}টা জায়গা",
+    "locationCount_one": "{{count}}টা জায়গা",
+    "locationCount_other": "{{count}}টা জায়গা",
+    "selectAllMatches": "{{count}}টা রেজাল্ট বাছো",
+    "selectAllMatches_one": "{{count}}টা রেজাল্ট বাছো",
+    "selectAllMatches_other": "{{count}}টা রেজাল্টই বাছো"
+  },
+  "commands": {
+    "commands": "কমান্ড",
+    "personal": "পার্সোনাল",
+    "personalSettings": "পার্সোনাল সেটিংস",
+    "commandPalette": "কমান্ড প্যালেট",
+    "commandPaletteDescription": "কমান্ড, অ্যাকশন আর সেটিংস সার্চ করো",
+    "commandPaletteDescriptionDefault": "কোন কমান্ড চালাবে, সার্চ করো...",
+    "typeCommand": "কমান্ড লেখো বা সার্চ করো...",
+    "searchEvents": "ইভেন্ট সার্চ করো",
+    "showTodaysEvents": "আজকের ইভেন্ট দেখাও",
+    "showFreeEvents": "ফ্রি ইভেন্ট দেখাও",
+    "showPersonalizedEvents": "আমার পছন্দের ইভেন্ট দেখাও",
+    "openFilters": "ফিল্টার খোলো",
+    "createNewEvent": "ইভেন্ট জমা দাও",
+    "goingEvents": "যেসব ইভেন্টে যাচ্ছি",
+    "notificationPreferences": "নোটিফিকেশন সেটিংস",
+    "themeAppearance": "থিম ও লুক",
+    "helpSupport": "হেল্প ও সাপোর্ট",
+    "signInToUnlockFeatures": "সব ফিচার ব্যবহার করতে লগইন করো",
+    "editProfile": "প্রোফাইল এডিট করো",
+    "createProfile": "প্রোফাইল বানাও"
+  },
+  "days": {
+    "sunday": "রবিবার",
+    "monday": "সোমবার",
+    "tuesday": "মঙ্গলবার",
+    "wednesday": "বুধবার",
+    "thursday": "বৃহস্পতিবার",
+    "friday": "শুক্রবার",
+    "saturday": "শনিবার"
+  },
+  "forms": {
+    "eventImage": "ইভেন্টের ছবি",
+    "selectCategory": "ক্যাটাগরি বেছে নাও",
+    "selectCategories": "ক্যাটাগরি বেছে নাও",
+    "selectLocations": "জায়গা বেছে নাও",
+    "selectFoods": "খাবার বেছে নাও",
+    "selectDays": "দিন বেছে নাও",
+    "selectDate": "তারিখ বেছে নাও",
+    "selectLocation": "একটা জায়গা বেছে নাও",
+    "locationPlaceholder": "যেমন MC 1234, SLC Great Hall",
+    "selectPackage": "একটা প্যাকেজ বেছে নাও",
+    "eventTitlePlaceholder": "যেমন টেক টক: ২০২৪ সালে AI",
+    "clubNamePlaceholder": "যেমন Computer Science Club",
+    "selectClub": "একটা ক্লাব বেছে নাও",
+    "searchClubPlaceholder": "ক্লাব সার্চ করো...",
+    "noClubFound": "কোনো ক্লাব পাওয়া যায়নি",
+    "descriptionPlaceholder": "তোমাদের ইভেন্টটা কী নিয়ে, সবাইকে জানাও...",
+    "sourceUrl": "সোর্স লিংক",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "এখানে একটা লিংক দিতে হবে, যেমন instagram.com/p/abc",
+    "linkHttpsAdded": "https আমরা যোগ করে দিয়েছি",
+    "priceUnreadable": "দামটা পড়া যাচ্ছে না। এভাবে লেখো: 12.50, অথবা ফ্রি।",
+    "poster": {
+      "uploading": "পোস্টার আপলোড হচ্ছে",
+      "reading": "পোস্টার পড়া হচ্ছে",
+      "filled": "এগুলো আমরা লিখে দিয়েছি। একবার দেখে নাও, তারপর জমা দাও।",
+      "title": "নাম",
+      "date": "তারিখ",
+      "place": "জায়গা",
+      "deadline": "আবেদনের ডেডলাইন",
+      "missing": "পোস্টারে নেই",
+      "unsure": "{{value}}। একবার দেখে নাও, পোস্টারে হয়তো লেখা নেই।"
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "যেমন পিৎজা, স্ন্যাকস",
+    "posterNamePlaceholder": "যেমন মেইন ক্যাম্পাস পোস্টার #১",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "ইভেন্ট বেছে নাও",
+    "addCategoryPlaceholder": "ক্যাটাগরি যোগ করো...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "ছবি আপলোড করতে ক্লিক করো",
+    "clickToUpload": "আপলোড করতে ক্লিক করো",
+    "livePreview": "লাইভ প্রিভিউ",
+    "optionalDetails": "অপশনাল তথ্য",
+    "name": "নাম",
+    "description": "বিবরণ",
+    "unsavedChanges": "বদলগুলো সেভ হয়নি",
+    "unsavedChangesDescription": "বদলগুলো সেভ করো বা বাদ দাও।",
+    "discard": "বাদ দাও",
+    "save": "সেভ করো",
+    "requiredInformation": "যেসব তথ্য লাগবে",
+    "clubName": "ক্লাবের নাম",
+    "clubType": "ক্লাবের ধরন",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "স্বতন্ত্র",
+    "clubNameRequired": "ক্লাবের নাম দিতে হবে",
+    "ownerEmail": "ওনারের ইমেইল",
+    "categories": "ক্যাটাগরি",
+    "categoryRequired": "অন্তত একটা ক্যাটাগরি দিতে হবে",
+    "add": "যোগ করো",
+    "clubPageUrl": "ক্লাব পেজের URL",
+    "clubPageUrlPlaceholder": "যেমন https://example.com বা 123",
+    "instagramHandle": "Instagram হ্যান্ডেল",
+    "discordLink": "Discord লিংক",
+    "titleRequired": "টাইটেল দিতে হবে",
+    "clubRequired": "ক্লাব বেছে নিতে হবে",
+    "occurrenceRequired": "অন্তত একটা ঠিকঠাক তারিখ আর সময় দাও। শেষের সময় শুরুর পরে হতে হবে।",
+    "locationRequired": "জায়গার নাম দিতে হবে",
+    "schoolRequired": "ইউনিভার্সিটি দিতে হবে",
+    "pickDate": "তারিখ বেছে নাও",
+    "time": "সময়",
+    "occurrences": "তারিখ",
+    "startDateTime": "শুরুর তারিখ ও সময়",
+    "endDateTime": "শেষের তারিখ ও সময়",
+    "addDate": "তারিখ যোগ করো",
+    "removeDate": "তারিখ সরাও",
+    "foodProvided": "খাবার থাকবে",
+    "registration": "রেজিস্ট্রেশন লাগবে",
+    "coverImage": "কভার ছবি",
+    "jsonEditor": "JSON এডিটর",
+    "loadingEditor": "এডিটর লোড হচ্ছে...",
+    "clickToUploadOrPasteImage": "ক্লিক করে ছবি আপলোড করো বা পেস্ট করো",
+    "imageTypeError": "JPEG, PNG, WebP বা GIF ছবি দাও।",
+    "skipImageUpload": "বাদ দিয়ে নিজে লিখে দাও"
+  },
+  "categories": {
+    "artsAndCulture": "শিল্পকলা",
+    "academicsAndScience": "পড়াশোনা",
+    "business": "বিজনেস",
+    "communityService": "সমাজসেবা",
+    "environment": "পরিবেশ",
+    "gamesAndRecreation": "গেমস",
+    "health": "স্বাস্থ্য",
+    "mediaAndWeb": "মিডিয়া",
+    "politicsAndAdvocacy": "রাজনীতি",
+    "religionAndSpirituality": "ধর্ম",
+    "events": "ইভেন্ট",
+    "clubs": "ক্লাব"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "স্টুডেন্ট ইউনিয়ন",
+    "Library": "লাইব্রেরি",
+    "Gym": "জিম"
+  },
+  "foods": {
+    "Snacks": "স্ন্যাকস",
+    "Pizza": "পিৎজা",
+    "Sandwiches": "স্যান্ডউইচ",
+    "Salad": "সালাদ",
+    "Dessert": "ডেজার্ট",
+    "Drinks": "ড্রিংকস",
+    "Vegan": "ভিগান",
+    "Gluten-free": "গ্লুটেন-ফ্রি"
+  },
+  "datePicker": {
+    "previousMonth": "আগের মাস",
+    "nextMonth": "পরের মাস",
+    "pickDateTime": "তারিখ ও সময় বেছে নাও"
+  },
+  "search": {
+    "placeholder": "ইভেন্ট সার্চ করো",
+    "clear": "ইভেন্ট সার্চ মুছে দাও",
+    "ariaLabel": "ইভেন্টের লিস্ট",
+    "suggestions": "মিলে যাওয়া ইভেন্ট আর ক্লাব"
+  },
+  "schools": {
+    "school": "ইউনিভার্সিটি",
+    "selectSchool": "ইউনিভার্সিটি বেছে নাও",
+    "searchPlaceholder": "ইউনিভার্সিটি সার্চ করো...",
+    "clearSearch": "সার্চ মুছে দাও",
+    "noSchoolFound": "কোনো ইউনিভার্সিটি পাওয়া যায়নি।",
+    "unknownSubdomainDocumentTitle": "ইউনিভার্সিটি পাওয়া যায়নি | Wat2Do",
+    "unknownSubdomainTitle": "এই ক্যাম্পাস এখনো আমাদের এখানে নেই।",
+    "unknownSubdomainDescription": "“{{school}}” ঠিকানায় কোনো ইউনিভার্সিটি নেই। তোমারটা বেছে নাও, দেখো সেখানে কী কী হচ্ছে।",
+    "unknownSubdomainSuggestion": "“{{school}}” ঠিকানায় কোনো ইউনিভার্সিটি নেই। তুমি কি {{suggestion}} খুঁজছিলে?"
+  },
+  "contact": {
+    "hero": "তোমার সাথে আলাপ হয়ে ভালো লাগল!",
+    "about": {
+      "title": "কেন আমরা Wat2Do বানালাম",
+      "summary": "কানাডা আর আমেরিকার ইউনিভার্সিটিগুলোর ক্লাব ইভেন্ট, ফ্রি খাবার, পার্টি, ওয়ার্কশপ আর ক্লাবের খালি পদ, সবই Wat2Do-তে এক জায়গায় পাবে, প্রতিদিন আপডেট করা। এটা বানিয়েছে আর চালায় University of Waterloo-র দুই স্টুডেন্ট, Tony আর Erica।",
+      "origin": "Wat2Do-র শুরু স্রেফ বোর হওয়া থেকে। University of Waterloo-র ক্যাম্পাসে আমরা করার মতো কিছু একটা খুঁজতাম, কিন্তু সবকিছু এক জায়গায় দেখার কোনো উপায় ছিল না। যখন Instagram থেকে ইভেন্ট তুলে আনার একটা উপায় পেলাম, তখনই বুঝে গেলাম কী করতে হবে।",
+      "captured": " আগস্ট ২০২৫ থেকে Wat2Do {{count}}টা ইউনিভার্সিটির {{groups}}টা ক্লাব ও ক্যাম্পাস গ্রুপের {{events}}টার বেশি ইভেন্ট তুলে এনেছে।",
+      "captured_one": " আগস্ট ২০২৫ থেকে Wat2Do {{count}}টা ইউনিভার্সিটির {{groups}}টা ক্লাব ও ক্যাম্পাস গ্রুপের {{events}}টার বেশি ইভেন্ট তুলে এনেছে।",
+      "captured_other": " আগস্ট ২০২৫ থেকে Wat2Do {{count}}টা ইউনিভার্সিটির {{groups}}টা ক্লাব ও ক্যাম্পাস গ্রুপের {{events}}টার বেশি ইভেন্ট তুলে এনেছে।",
+      "belief": "নতুন কিছু করে দেখার জন্য ইউনিভার্সিটির সময়টা সবচেয়ে ভালো সময়গুলোর একটা। যেসব ক্লাবের কথা তুমি জানতেও না, তারাও প্রায়ই এমন ইভেন্ট করে যেখানে খরচ কম, সবাই আপন করে নেয়, আর যেকোনো স্টুডেন্ট যেতে পারে: ওয়ার্কশপ, গেম নাইট, খেলাধুলা, আরও অনেক কিছু। অনেকগুলোতে ফ্রি খাবারও থাকে। আর যদি চা*রি (সরি) খোঁজো, কোম্পানির স্পনসর করা ইভেন্ট আর নেটওয়ার্কিং নাইটও আছে প্রচুর।",
+      "problem": "করার মতো কিছু নেই, সমস্যাটা কখনোই এটা ছিল না। সমস্যা ছিল, ইভেন্টের খবর পেতাম সেটা শেষ হয়ে যাওয়ার পরে।",
+      "signature": "- Tony ও Erica"
+    },
+    "features": {
+      "title": "Wat2Do-তে যা যা করতে পারো",
+      "schools": {
+        "title": "ইউনিভার্সিটি বদলাও",
+        "desc": "উপরে বাঁ দিকের মেনু থেকে যেকোনো ইউনিভার্সিটি বেছে নাও, দেখো সেখানে কী হচ্ছে।"
+      },
+      "discover": {
+        "title": "কী হচ্ছে দেখো",
+        "desc": "ফিচার্ড আর নতুন ইভেন্ট দেখো, খাবার, দাম এসব দিয়ে ফিল্টার করো, গ্রিড, ম্যাপ বা ক্যালেন্ডারে দেখো, আর বন্ধুদের সাথে শেয়ার করো।"
+      },
+      "positions": {
+        "title": "খালি পদ",
+        "desc": "পুরো ক্যাম্পাসের খালি পদ আর সুযোগগুলো দেখো।"
+      },
+      "clubs": {
+        "title": "ক্লাবের লিস্ট",
+        "desc": "তোমার ইউনিভার্সিটির সব ক্লাব দেখো। তুমি ক্লাবের এক্সিকিউটিভ হলে পেজটা ক্লেইম করো আর নিজেই চালাও।"
+      },
+      "submit": {
+        "title": "নিজেরটাও জমা দাও!",
+        "desc": "কোনো ইভেন্ট, পদ বা ক্লাব এখনো লিস্টে না থাকলে যোগ করো।"
+      },
+      "account": {
+        "title": "আরও কিছু পেতে লগইন করো",
+        "desc": "অ্যাকাউন্ট থাকলে ইভেন্ট সেভ করতে পারো, যেগুলোতে যাচ্ছ সেগুলো মার্ক করে রিমাইন্ডার আর আপডেট পেতে পারো, আর ক্লাব চালানোর টুলগুলোও ব্যবহার করতে পারো।"
+      }
+    },
+    "help": {
+      "title": "যেভাবে আমাদের সাহায্য করতে পারো",
+      "description": "ক্যাম্পাসে Wat2Do-র পোস্টার লাগাও, যাতে অন্য স্টুডেন্টরা ইভেন্টের খবর আগেই পায়। শুরু করতে যা যা লাগে, সবই আমাদের পোস্টার প্রোগ্রামে পাবে।",
+      "action": "ক্যাম্পাসে পোস্টার লাগাও"
+    },
+    "form": {
+      "title": "যোগাযোগ করো",
+      "description": "প্রশ্ন, পরামর্শ, কোনো ভুলের কথা বা একসাথে কাজ করার আইডিয়া, সব সরাসরি Wat2Do টিমকে পাঠাও।",
+      "email": "ইমেইল অ্যাড্রেস",
+      "emailPlaceholder": "you@example.com",
+      "message": "মেসেজ",
+      "messagePlaceholder": "কীভাবে সাহায্য করতে পারি?",
+      "submit": "মেসেজ পাঠাও",
+      "sending": "মেসেজ পাঠানো হচ্ছে...",
+      "success": "যোগাযোগ করার জন্য ধন্যবাদ। তোমার মেসেজ পাঠানো হয়েছে।",
+      "sendAnother": "আরেকটা মেসেজ পাঠাও",
+      "error": "তোমার মেসেজ পাঠানো যায়নি। আবার চেষ্টা করো।"
+    },
+    "funding": {
+      "text": "ফান্ডিং দিয়ে পাশে থাকার জন্য আমরা ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": "-এর কাছে ভীষণ কৃতজ্ঞ। এটা Waterloo Undergraduate Student Association (WUSA)-এর ফান্ড।",
+      "logoAlt": "Student Life Endowment Fund-এর লোগো"
+    },
+    "actions": {
+      "browse": "ইভেন্ট দেখো",
+      "explore": "ক্লাব দেখো"
+    },
+    "photos": {
+      "label": "আমাদের ক্যাম্পাস ভিজিট",
+      "alt": "{{school}}-এ Wat2Do টিম",
+      "previous": "আগের ক্যাম্পাসের ছবি",
+      "next": "পরের ক্যাম্পাসের ছবি",
+      "position": "{{total}}টার মধ্যে {{current}} নম্বর"
+    },
+    "businessSupport": {
+      "title": "{{schoolName}}-এর কাছের কোনো ব্যবসার পাশে দাঁড়াও",
+      "description": "কাছের এমন একটা ব্যবসার নাম সাজেস্ট করো, স্টুডেন্টরা পাশে থাকলে যাদের উপকার হবে।",
+      "formTitle": "ব্যবসার নাম সাজেস্ট করো",
+      "formDescription": "কেন ওদের পাশে থাকা উচিত, আমাদের বলো। কোনো ব্যবসা ফিচার করার আগে আমরা প্রতিটা সাজেশন রিভিউ করি।",
+      "fields": {
+        "businessName": {
+          "label": "ব্যবসার নাম"
+        },
+        "location": {
+          "label": "ব্যবসার জায়গা বা ঠিকানা"
+        },
+        "website": {
+          "label": "ওয়েবসাইট বা সোশ্যাল মিডিয়ার লিংক (অপশনাল)",
+          "hint": "লিংকের শুরুতে https:// বা http:// দাও।"
+        },
+        "discount": {
+          "label": "Wat2Do ইউজারদের জন্য ছাড় (অপশনাল)",
+          "hint": "যেমন ১০% ছাড়। কীভাবে পাওয়া যাবে আর কোনো শর্ত আছে কি না, সেটাও লেখো।"
+        },
+        "reasonForSupport": {
+          "label": "এই ব্যবসার সাপোর্ট দরকার কেন?"
+        },
+        "proposedBannerText": {
+          "label": "ব্যানারে কী লেখা থাকবে?",
+          "hint": "ছোট একটা মেসেজ সাজেস্ট করো, যেটা দেখে স্টুডেন্টদের যেতে ইচ্ছে করবে।"
+        },
+        "studentTrafficPerWeek": {
+          "label": "সপ্তাহে আনুমানিক কতজন স্টুডেন্ট আসে",
+          "hint": "মোটামুটি একটা আন্দাজ দিলেই হবে। না জানলে লেখো “ঠিক জানি না”।"
+        },
+        "email": {
+          "label": "তোমার ইমেইল অ্যাড্রেস",
+          "hint": "শুধু তোমার সাজেশন নিয়ে যোগাযোগ করতেই এটা ব্যবহার করব।"
+        }
+      },
+      "submit": "সাজেশন পাঠাও",
+      "sending": "সাজেশন পাঠানো হচ্ছে...",
+      "successTitle": "সাজেশন পেয়েছি",
+      "success": "নিজের এলাকার মানুষের পাশে থাকার জন্য ধন্যবাদ। আমরা তোমার সাজেশন রিভিউ করব, আরও কিছু জানার থাকলে যোগাযোগ করব।",
+      "sendAnother": "আরেকটা ব্যবসা সাজেস্ট করো",
+      "error": "তোমার সাজেশন পাঠানো যায়নি। উত্তরগুলো এখানে সেভ করা আছে, তাই আবার চেষ্টা করতে পারো।",
+      "validation": {
+        "required": "এই ঘরটা পূরণ করো।",
+        "email": "ঠিকঠাক একটা ইমেইল অ্যাড্রেস দাও।",
+        "website": "http:// বা https:// দিয়ে শুরু, এমন ঠিকঠাক একটা লিংক দাও।",
+        "tooLong": "সর্বোচ্চ {{maximum}}টা অক্ষর লেখা যাবে।",
+        "messageTooLong": "তোমার সাজেশনটা বেশি লম্বা হয়ে গেছে। উত্তরগুলো একটু ছোট করো।"
+      }
+    },
+    "schools": {
+      "title": "Wat2Do-র সব ক্যাম্পাস",
+      "description": "কানাডা আর আমেরিকার ইউনিভার্সিটিগুলোর ক্লাব ইভেন্ট, ফ্রি খাবার, পার্টি আর ক্লাবের খালি পদ। তোমার ক্যাম্পাস বেছে নাও, দেখো কী কী হচ্ছে।"
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "ফ্রি, অ্যাকাউন্ট লাগে না",
+        "source": "Instagram থেকে নেওয়া"
+      },
+      "titleLeadBefore": "ক্যাম্পাসের সব",
+      "titleWords": {
+        "event": "ইভেন্ট",
+        "networking": "নেটওয়ার্কিং ইভেন্ট",
+        "social": "সোশ্যাল ইভেন্ট",
+        "position": "ক্লাবের পদ"
+      },
+      "primaryAction": "ইভেন্ট দেখো",
+      "secondaryAction": "আমাদের কথা"
+    },
+    "problem": {
+      "title": "ক্যাম্পাসের বেশিরভাগ ইভেন্ট তোমার ফিডে আসেই না।",
+      "description": "{{school}}-এর ক্লাবগুলো কয়েক দিন আগে নিজেদের Instagram অ্যাকাউন্টে ইভেন্টের খবর দেয়, আর Instagram প্রতিটা পোস্ট সব ফলোয়ারকে দেখায় না, দেখায় শুধু কিছু ফলোয়ারকে।",
+      "points": {
+        "buried": {
+          "title": "ফিডের ভিড়ে হারিয়ে যায়",
+          "description": "কোনো ক্লাব ফলো করলেই যে তাদের পোস্ট দেখবে, তা নয়। তোমার কাছে কী পৌঁছাবে সেটা Instagram ঠিক করে, আর ফিডের বাকি সবকিছুকে টপকে ইভেন্টের পোস্টার কমই সামনে আসে।"
+        },
+        "scattered": {
+          "title": "শত শত ক্লাব, কিন্তু সবার পোস্ট এক ফিডে নেই",
+          "description": "ক্লাব, সোসাইটি, টিম, সবাই যার যার অ্যাকাউন্টে পোস্ট করে। শত শত অ্যাকাউন্ট তো আর ফলো করা যায় না, তাই বন্ধুরা যা রিপোস্ট করে শুধু সেটুকুই জানতে পারো।"
+        },
+        "late": {
+          "title": "খবর পাও পরের দিন",
+          "description": "রিক্রুটার নাইট বা ফ্রি ডিনারের রিক্যাপ দেখে বুঝতে পারো, ওটা গতকাল ছিল।"
+        },
+        "quiet": {
+          "title": "তাই ক্যাম্পাস চুপচাপ লাগে",
+          "description": "ইভেন্টগুলো শত শত অ্যাকাউন্টে ছড়িয়ে থাকে, তাই ক্লাবগুলো অনেক কিছু করলেও সপ্তাহটা ফাঁকা মনে হতে পারে।"
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do সবকিছু এক পেজে আনে, আর নিয়মিত আপডেট করে।",
+      "description": "Wat2Do {{school}}-এর ক্লাবগুলোর পোস্ট পড়ে, আর সেখানে পাওয়া ইভেন্ট ও ক্লাবের খালি পদ লিস্টে তোলে, সাধারণত পোস্টের এক দিনের মধ্যেই। তুমি সেগুলো সার্চ আর ফিল্টার করতে পারো, পছন্দেরগুলো সেভও করতে পারো।",
+      "stats": {
+        "clubsLabel": "ক্লাবের খোঁজ রাখছি {{school}}-এ",
+        "clubsLabel_one": "ক্লাবের খোঁজ রাখছি {{school}}-এ",
+        "clubsLabel_other": "ক্লাবের খোঁজ রাখছি {{school}}-এ",
+        "upcomingLabel": "সামনের ইভেন্ট, এই মুহূর্তে",
+        "upcomingLabel_one": "সামনের ইভেন্ট, এই মুহূর্তে",
+        "upcomingLabel_other": "সামনের ইভেন্ট, এই মুহূর্তে",
+        "newLabel": "নতুন ইভেন্ট, গত ৭ দিনে",
+        "newLabel_one": "নতুন ইভেন্ট, গত ৭ দিনে",
+        "newLabel_other": "নতুন ইভেন্ট, গত ৭ দিনে",
+        "networkingLabel": "সামনের নেটওয়ার্কিংয়ের সুযোগ",
+        "networkingLabel_one": "সামনের নেটওয়ার্কিংয়ের সুযোগ",
+        "networkingLabel_other": "সামনের নেটওয়ার্কিংয়ের সুযোগ",
+        "freeFoodLabel": "সামনের ইভেন্ট, সঙ্গে ফ্রি খাবার",
+        "freeFoodLabel_one": "সামনের ইভেন্ট, সঙ্গে ফ্রি খাবার",
+        "freeFoodLabel_other": "সামনের ইভেন্ট, সঙ্গে ফ্রি খাবার",
+        "positionsLabel": "ক্লাবের খালি পদ",
+        "positionsLabel_one": "ক্লাবের খালি পদ",
+        "positionsLabel_other": "ক্লাবের খালি পদ"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "এক ট্যাপেই ফ্রি খাবার",
+        "description": "“ফ্রি খাবার” চালু করো, ফিডে শুধু সেই ফ্রি ইভেন্টগুলো থাকবে যেখানে খাবার আছে। এরপর দিন, দাম, ক্লাব আর জায়গা দিয়ে আরও বেছে নাও।"
+      },
+      "clubs": {
+        "title": "খুঁজে নাও এমন ক্লাব, যেগুলোর কথা জানতেই না",
+        "description": "{{school}}-এর ক্লাবগুলো দেখো, যেগুলো ভালো লাগে ফলো করো। কোনো ক্লাবে কাজ করতে চাইলে তাদের খালি পদও এখানেই পাবে।"
+      }
+    },
+    "faq": {
+      "title": "স্টুডেন্টরা যা জানতে চায়",
+      "items": {
+        "free": {
+          "question": "Wat2Do কি ফ্রি?",
+          "answer": "হ্যাঁ। স্টুডেন্টদের জন্য Wat2Do ফ্রি, আর অ্যাকাউন্ট ছাড়াই সব ইভেন্ট দেখতে পারো। কোনো ইভেন্টে “যাচ্ছি” জানাতে আর রিমাইন্ডার পেতে লগইন করো।"
+        },
+        "clubs": {
+          "question": "আমার ক্লাবকে কি সাইন আপ করতে হবে?",
+          "answer": "না। তোমাদের ক্লাব পাবলিক Instagram অ্যাকাউন্টে ইভেন্ট পোস্ট করলে Wat2Do নিজে থেকেই সেগুলো তুলে নেয়। চাইলে ক্লাবের পেজ ক্লেইম করে নিজেরাই সামলাতে পারো।"
+        },
+        "speed": {
+          "question": "নতুন ইভেন্ট কত তাড়াতাড়ি দেখা যায়?",
+          "answer": "ক্লাব পোস্ট করার ১৯ ঘণ্টার মধ্যেই বেশিরভাগ নতুন ইভেন্ট এখানে চলে আসে।"
+        },
+        "submit": {
+          "question": "আমি কি নিজে ইভেন্ট যোগ করতে পারি?",
+          "answer": "হ্যাঁ। ইভেন্টের পেজ থেকে জমা দাও। পোস্টার আপলোড করলে Wat2Do বাকি তথ্য নিজেই বসিয়ে দেবে।"
+        },
+        "schools": {
+          "question": "Wat2Do কোন কোন ইউনিভার্সিটিতে আছে?",
+          "answer": "Wat2Do আছে {{count}}টা ইউনিভার্সিটিতে। প্রতিটা ইউনিভার্সিটির নিজের ফিড আছে, আর পেজের ওপর থেকে ইউনিভার্সিটি বদলাতে পারো।",
+          "answer_one": "Wat2Do আছে {{count}}টা ইউনিভার্সিটিতে। প্রতিটা ইউনিভার্সিটির নিজের ফিড আছে, আর পেজের ওপর থেকে ইউনিভার্সিটি বদলাতে পারো।",
+          "answer_other": "Wat2Do আছে কানাডা আর যুক্তরাষ্ট্রের {{count}}টা ইউনিভার্সিটিতে। প্রতিটা ইউনিভার্সিটির নিজের ফিড আছে, আর পেজের ওপর থেকে ইউনিভার্সিটি বদলাতে পারো।"
+        }
+      }
+    },
+    "closing": {
+      "title": "এই সপ্তাহের ইভেন্টগুলো আগেভাগেই দেখে নাও।",
+      "action": "ইভেন্ট দেখো"
+    }
+  },
+  "footer": {
+    "tagline": "পুরো ক্যাম্পাস, এক ক্যালেন্ডারে।",
+    "explore": "ঘুরে দেখো",
+    "company": "কোম্পানি",
+    "promote": "পোস্টার লাগিয়ে আয় করো",
+    "supportLocal": "লোকাল ব্যবসা নমিনেট করো",
+    "dataPolicy": "ডেটা পলিসি",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "স্টুডেন্টদের তৈরি, স্টুডেন্টদের জন্য।",
+    "social": "সোশ্যাল মিডিয়া",
+    "campuses": "ক্যাম্পাস",
+    "allCampuses": "সব ক্যাম্পাস"
+  },
+  "notFound": {
+    "title": "এই পেজটা নেই।",
+    "description": "লিংকটা হয়তো কাজ করছে না, বা পেজটা অন্য কোথাও সরে গেছে। ফিরে গিয়ে দেখো, করার মতো কিছু পেয়ে যাবে।",
+    "browseEvents": "ইভেন্ট দেখো",
+    "browseClubs": "ক্লাব দেখো"
+  }
+}

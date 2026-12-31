@@ -1,0 +1,459 @@
+{
+  "legal": {
+    "common": {
+      "effective": "Stupa na snagu: {{date}}",
+      "summary": "Ukratko",
+      "contents": "Na ovoj stranici",
+      "translationNotice": "Ovaj prevod ti dajemo da bi ti bilo lakše. Ako se razlikuje od engleske verzije, važi engleska verzija."
+    },
+    "clubPayoutTerms": {
+      "title": "Uslovi isplate za klubove",
+      "intro": "Ovi uslovi objašnjavaju kako Wat2Do plaća studentskim klubovima za ljude koje čekiraju na svojim događajima pomoću besplatnih Wat2Do karata sa QR kodom. Oni su ugovor između tvog kluba i Wat2Do, zato ih pročitaj u celini pre nego što se tvoj klub osloni na njih. Ako ti nešto nije jasno, piši nam na <email>{{email}}</email>.",
+      "summary": {
+        "rate": "Wat2Do plaća tvom klubu {{rate}} za svakog posetioca koji ispunjava uslove i kog čekiraš na ulazu pomoću Wat2Do karata sa QR kodom.",
+        "who": "Tvoj klub mora da ima preuzetu stranicu na sajtu Wat2Do na jednom od ovih univerziteta: {{schools}}. Događaj mora da bude objavljen na sajtu Wat2Do, sa uključenim Wat2Do kartama.",
+        "attendees": "Svaki posetilac se računa jednom po terminu događaja, sa sopstvenim Wat2Do nalogom i ako je lično na događaju.",
+        "limits": "Plaćamo najviše {{maxPerEventDate}} za jedan termin događaja i najviše {{monthlyCap}} jednom klubu za kalendarski mesec.",
+        "payment": "Isplate za svaki mesec šaljemo preko usluge Interac e-Transfer, najkasnije {{payoutDay}}. dana narednog meseca.",
+        "fraud": "Ne plaćamo za čekiranja iza kojih ne stoje stvarni posetioci. Isplatu možemo da zadržimo dok proveravamo, a isplate za čekiranja za koja se ispostavi da se ne računaju možemo da uzmemo nazad.",
+        "leave": "Tvoj klub može da izađe iz programa u svakom trenutku i svejedno dobija novac za važeća čekiranja od pre izlaska.",
+        "full": "Ovaj kratki pregled izostavlja detalje. Važe potpuni uslovi u nastavku."
+      },
+      "sections": {
+        "about": {
+          "title": "Na koga se odnose ovi uslovi",
+          "p1": "Wat2Do („mi” ili „nas”) vodi sajt wat2do.io, na kom studenti saznaju šta se dešava na njihovom univerzitetu. U ovim uslovima „tvoj klub” (ili „ti”) znači studentski klub, društvo, tim ili grupa čija je stranica na sajtu Wat2Do preuzeta, a koji deluje preko ljudi koji vode tu stranicu na sajtu Wat2Do (njegovi „menadžeri kluba”).",
+          "p2": "Menadžer kluba koji uključi Wat2Do karte za događaj ili nam pošalje podatke za isplatu prihvata ove uslove u ime kluba i potvrđuje da ima najmanje 18 godina i da sme da donese tu odluku za klub. Ako to ne važi za tebe, ne učestvuj dok se ne saglasi neko ko to sme.",
+          "p3": "Ovi uslovi se odnose samo na isplate klubovima. Naša <dataPolicy>politika podataka</dataPolicy> objašnjava kako postupamo sa ličnim podacima."
+        },
+        "eligibility": {
+          "title": "Koji klubovi mogu da učestvuju",
+          "p1": "Tvoj klub može da učestvuje dok važi sve ovo:",
+          "conditions": {
+            "school": "To je klub, društvo, tim ili grupa koju vode studenti na jednom od ovih univerziteta: {{schools}}.",
+            "claimed": "Menadžer kluba je preuzeo stranicu kluba na sajtu Wat2Do.",
+            "rules": "Klub organizuje sopstvene događaje i poštuje pravila svog univerziteta i studentske unije za klubove, uključujući pravila o novcu klubova.",
+            "transfer": "Klub može da primi Interac e-Transfer u kanadskim dolarima."
+          },
+          "p2": "Univerzitetski odseci, kancelarije i službe, firme, kao i ljudi ili kompanije koji organizuju događaje radi zarade ne mogu da učestvuju. Kasnije možemo da dodamo univerzitete tako što ćemo ažurirati ove uslove."
+        },
+        "events": {
+          "title": "Koji događaji se računaju",
+          "p1": "Događaj donosi isplatu kada važi sve ovo:",
+          "conditions": {
+            "listed": "Organizuje ga tvoj klub i objavljen je na stranici tvog kluba na sajtu Wat2Do, sa pravim nazivom, datumom, vremenom i mestom.",
+            "tickets": "Wat2Do karte su za njega uključene pre početka, a ljude čekiraš pomoću Wat2Do skenera za čekiranje.",
+            "inPerson": "Održava se uživo, na objavljenom mestu i u objavljeno vreme, i studenti tvog univerziteta mogu da dođu.",
+            "rules": "U skladu je sa zakonom i sa pravilima tvog univerziteta i studentske unije."
+          },
+          "p2": "Ovi događaji ne donose isplatu, čak ni ako na njima skeniraš karte:",
+          "excluded": {
+            "meetings": "Sastanci bilo koje vrste, uključujući opšte i godišnje sastanke i sastanke uprave, izbori i info sesije.",
+            "practices": "Treninzi, obuke, časovi, predavanja, instrukcije, zajedničko učenje i konsultacije.",
+            "recruiting": "Događaji za primanje novih ljudi, intervjui i audicije.",
+            "sales": "Štandovi za prodaju i prikupljanje novca.",
+            "religious": "Verski obredi.",
+            "private": "Događaji samo za upravu tvog kluba ili za ljude sa liste pozvanih.",
+            "notHeld": "Događaji koji nisu održani onako kako je objavljeno na sajtu Wat2Do."
+          }
+        },
+        "scans": {
+          "title": "Koja čekiranja se računaju",
+          "p1": "Čekiranje je važeće skeniranje i donosi isplatu samo kada važi sve ovo:",
+          "conditions": {
+            "ticket": "Karta je važeća Wat2Do karta za taj termin događaja i nalazi se na sopstvenom Wat2Do nalogu posetioca.",
+            "present": "Posetilac je lično na događaju kada mu skeniraš kartu.",
+            "scanner": "Menadžer kluba čekira kartu pomoću Wat2Do alata za čekiranje, tako što skenira ili ukuca njen kod dok je čekiranje za taj termin otvoreno: otvara se {{opensHours}} pre početka, a zatvara {{closesHours}} posle kraja.",
+            "first": "To je prvo čekiranje tog naloga za taj termin događaja. Ako istu osobu skeniraš ponovo, računa se jednom.",
+            "notManager": "Posetilac nije menadžer tvog kluba na sajtu Wat2Do."
+          },
+          "p2": "Ovo se nikada ne računa:",
+          "excluded": {
+            "absent": "Karte skenirane bez prisustva posetioca, na primer snimci ekrana ili kodovi poslati unapred.",
+            "fakeAccounts": "Nalozi koje tvoj klub ili njegovi članovi prave, kupuju ili kontrolišu da bi dodali čekiranja, kao i nalozi koji ne pripadaju stvarnoj osobi.",
+            "paid": "Čekiranja ljudi koji su plaćeni ili nagrađeni da budu čekirani, umesto da dođu zbog događaja.",
+            "undone": "Čekiranja koja su poništena i karte koje su otkazane ili za koje je novac vraćen.",
+            "tests": "Čekiranja napravljena radi isprobavanja skenera.",
+            "otherTools": "Čekiranja napravljena van Wat2Do skenera ili na bilo koji automatizovan način."
+          },
+          "p3": "Panel tvog kluba prikazuje čekiranja za svaki termin događaja. Važeća skeniranja iz naše evidencije plaćamo kada se završe provere opisane u odeljku „Provere i prevare”."
+        },
+        "amount": {
+          "title": "Koliko plaćamo",
+          "p1": "Plaćamo {{rate}} za svako važeće skeniranje.",
+          "p2": "Plaćamo najviše {{maxPerEventDate}} za bilo koji pojedinačni termin događaja i najviše {{monthlyCap}} tvom klubu za sve njegove termine događaja u jednom kalendarskom mesecu. Važeća skeniranja preko bilo kog od ova dva ograničenja ne donose isplatu.",
+          "p3": "Za termin događaja važe iznos po skeniranju i ograničenja koji na taj datum stoje u ovim uslovima.",
+          "p4": "Isplate su novac koji Wat2Do daje tvom klubu u promotivne svrhe. One nisu plata ni naknada za usluge i ne čine Wat2Do organizatorom, domaćinom ili sponzorom tvog događaja. Odvojene su od novca za karte koje se plaćaju, koji ide pravo na sopstveni Stripe nalog tvog kluba."
+        },
+        "payment": {
+          "title": "Kako i kada plaćamo",
+          "p1": "Kada se završi kalendarski mesec, prebrojimo važeća skeniranja tvog kluba za termine događaja u tom mesecu i menadžerima kluba pošaljemo pregled na mejl.",
+          "p2": "Najkasnije {{payoutDay}}. dana narednog meseca šaljemo isplatu preko usluge Interac e-Transfer, u kanadskim dolarima, na mejl adresu tvog kluba za isplate, i plaćamo naknadu ako je naša banka naplati za slanje. Ako taj dan nije radni dan u Ontariju, šaljemo je najkasnije prvog narednog radnog dana.",
+          "p3": "Tvoj klub nam daje jednu mejl adresu za isplate. Na nju mora da može da se primi Interac e-Transfer i mora da pripada tvom klubu ili onome ko čuva novac tvog kluba po pravilima tvoje studentske unije, na primer kancelariji unije za klubove ili blagajniku kluba. Ako je nemamo, tražićemo je od menadžera tvog kluba. Kada isplata jednom legne na bankovni račun, ne može da se poništi, zato nam javi čim se mejl adresa za isplate promeni.",
+          "expired": "Ako e-Transfer istekne pre nego što ga neko preuzme, šaljemo ga ponovo kada tvoj klub potvrdi svoju mejl adresu za isplate.",
+          "p4": "Ako nam tvoj klub u roku od {{deadlineDays}} posle termina događaja ne omogući da mu platimo, isplata za taj termin propada i više je ne dugujemo.",
+          "p5": "Tvoj klub mora da postupa sa isplatama po pravilima svog univerziteta i studentske unije, na primer da ih uplati na sopstveni bankovni račun kluba. Ako tvoja unija mora da odobri novac iz spoljnih izvora ili sponzorstva, pribavi to odobrenje pre nego što tvoj klub prihvati isplate."
+        },
+        "taxes": {
+          "title": "Porezi",
+          "p1": "Tvoj klub je odgovoran za sve poreze na svoje isplate, a svaka isplata već uključuje porez GST ili HST ako se na nju primenjuje. Ne zadržavamo porez, osim ako zakon to od nas traži.",
+          "p2": "Ako zakon od nas traži da isplate prijavimo poreskom organu, na primer na obrascu T4A, možemo da tražimo od tvog kluba podatke koji su nam potrebni, uključujući broj socijalnog osiguranja (Social Insurance Number) samo kada ga zakon zahteva, i da zadržimo isplate klubu dok ih ne dobijemo."
+        },
+        "reviews": {
+          "title": "Provere i prevare",
+          "p1": "Čekiranja proveravamo pre nego što platimo, a možemo ponovo da ih proverimo i kasnije.",
+          "p2": "Možemo da tražimo od tvog kluba razuman dokaz da je događaj održan kako je objavljeno i da su njegova čekiranja stvarna, na primer fotografije, objave o događaju ili broj prisutnih. Ako tvoj klub to ne pošalje u roku od {{proofDays}} od našeg zahteva, možemo da smatramo da ta čekiranja nisu važeća.",
+          "p3": "Isplatu za čekiranja koja proveravamo možemo da zadržimo najviše {{holdDays}} posle datuma isplate, a zatim plaćamo ona za koja utvrdimo da su važeća. Ne plaćamo za čekiranja za koja opravdano verujemo da nisu važeća skeniranja.",
+          "clawback": "Ako u roku od {{clawbackDays}} posle plaćanja utvrdimo da je isplata obuhvatila čekiranja koja nisu bila važeća skeniranja, tvoj klub nam duguje taj iznos. Prvo ga odbijamo od narednih isplata tvom klubu, a ako nešto ostane, tražimo od kluba da to vrati. Isplate za njegova ostala, važeća čekiranja i dalje se plaćaju.",
+          "p4": "Ako klub prekrši ove uslove namerno ili više od jednom, na primer skeniranjem lažnih naloga ili karata bez posetioca, možemo da ga uklonimo iz programa, otkažemo isplate koje se još duguju za te događaje i ograničimo mu korišćenje sajta Wat2Do.",
+          "p5": "Ove odluke donosimo razumno i u dobroj veri, a tvom klubu kažemo razlog."
+        },
+        "disputes": {
+          "title": "Pitanja i sporovi",
+          "p1": "Ako misliš da isplata nije tačna, piši na <email>{{email}}</email> u roku od {{disputeDays}} otkad je pošaljemo, ili od datuma isplate ako nikad nije stigla. Navedi događaj i reci nam šta po tebi nije u redu.",
+          "p2": "Proverićemo o čemu se radi, kad je moguće uz nekoga ko nije doneo prvu odluku, i javićemo ti svoju odluku u roku od {{replyDays}}. Ako tvom klubu dugujemo više, razliku plaćamo uz sledeću isplatu ili ranije.",
+          "talkFirst": "Pre nego što bilo koja strana ode na sud zbog ovih uslova, obe strane će 30 dana u dobroj veri pokušavati da reše stvar mejlom."
+        },
+        "responsibilities": {
+          "title": "Obaveze tvog kluba",
+          "p1": "Tvoj klub je odgovoran za svoje događaje, uključujući planiranje, bezbednost, pristupačnost, hranu, alkohol, kapacitet, osiguranje i povraćaj novca, kao i za poštovanje zakona i pravila tvog univerziteta.",
+          "p2": "Pazi da podaci o tvojim događajima budu tačni i reci posetiocima da ćeš na ulazu skenirati njihove Wat2Do karte.",
+          "p3": "Podatke o posetiocima koje vidiš na sajtu Wat2Do koristi samo za vođenje svog događaja. Nemoj da ih kopiraš, prodaješ ni deliš.",
+          "p4": "Čuvaj pristup svom Wat2Do nalogu i javi nam na <email>{{email}}</email> ako misliš da je neko zloupotrebio stranicu tvog kluba.",
+          "describe": "Tačno opisuj isplate: one idu tvom klubu, a ne ljudima koje čekiraš. Nemoj da stvaraš utisak da tvoj univerzitet ili studentska unija vodi ili podržava Wat2Do ili ove isplate."
+        },
+        "names": {
+          "title": "Imena i logotipi",
+          "p1": "Možemo javno da kažemo da tvoj klub učestvuje, uz ime i logo sa njegove Wat2Do stranice. Možeš da kažeš ljudima da tvoj događaj koristi Wat2Do karte, ali nemoj da koristiš ime ili logo Wat2Do tako da izgleda da mi vodimo ili sponzorišemo tvoj događaj."
+        },
+        "privacy": {
+          "title": "Lični podaci",
+          "p1": "Za isplate koristimo evidenciju čekiranja tvog kluba, naloge na kojima su karte koje skeniraš, imena i mejl adrese menadžera tvog kluba i mejl adresu tvog kluba za isplate. Pomoću njih brojimo i proveravamo skeniranja, šaljemo isplate, sprečavamo prevare i vodimo evidenciju koju zakon traži.",
+          "p2": "Naša <dataPolicy>politika podataka</dataPolicy> objašnjava kako postupamo sa ličnim podacima, uključujući podatke posetilaca, i šta ljudi mogu da odluče o njima."
+        },
+        "changes": {
+          "title": "Izmene i izlazak iz programa",
+          "p1": "Možemo da promenimo ove uslove, uključujući iznos po skeniranju i ograničenja, ili da potpuno ukinemo isplate. Svaku izmenu objavljujemo na ovoj stranici sa novim datumom početka važenja.",
+          "p2": "Izmena po kojoj klubovi dobijaju manje, ili ukidanje isplata, važi samo za datume događaja koji su najmanje {{noticeDays}} posle objave, a kad je objavimo, šaljemo mejl menadžerima klubova. Ostale izmene važe za datume događaja posle njihove objave.",
+          "p3": "Nijedna izmena ne smanjuje isplate za datume događaja pre nego što počne da važi.",
+          "p4": "Tvoj klub može da izađe u bilo kom trenutku: piši na <email>{{email}}</email> ili isključi Wat2Do karte za događaje kluba. Skeniranja od pre izlaska koja ispunjavaju uslove i dalje plaćamo.",
+          "survival": "Ako tvoj klub izađe ili se isplate ukinu, i dalje važe delovi ovih uslova o već zarađenim isplatama, porezima, proverama i vraćanju isplata, kao i pravne odredbe.",
+          "archive": "Čuvamo ranije verzije ovih uslova i poslaćemo ti kopiju ako nam pišeš na mejl."
+        },
+        "legal": {
+          "title": "Pravne odredbe",
+          "p1": "Tvoj klub i Wat2Do su nezavisni jedan od drugog. Ništa u ovim uslovima ne čini jednu stranu partnerom, poslodavcem, zaposlenim ili zastupnikom druge.",
+          "p2": "Wat2Do skener za čekiranje i ostatak sajta pružamo takve kakvi jesu. Trudimo se da čekiranje radi, ali ne možemo da obećamo da nikad neće zakazati. Ako zakaže tokom tvog događaja, možemo da uračunamo čekiranja koja tvoj klub može da nam dokaže na drugi način, ali to ne moramo da uradimo.",
+          "p3": "Koliko zakon dozvoljava, ukupna odgovornost svake strane prema drugoj po ovim uslovima ograničena je na veći od ova dva iznosa: {{liabilityFloor}} ili zbir isplata koje smo tvom klubu platili ili dugovali u 12 meseci pre zahteva. Nijedna strana nije odgovorna za posrednu štetu, kao što su izgubljeni prihod ili trošak događaja. Ova ograničenja ne važe za isplate koje dugujemo, ni za prevaru ili namerno kršenje obaveza.",
+          "p4": "Na ove uslove primenjuju se pravo Ontarija i savezni zakoni Kanade koji važe u Ontariju, a o svakom sporu u vezi sa njima odlučuju sudovi Ontarija.",
+          "delays": "Nijedna strana nije odgovorna za kašnjenja zbog okolnosti koje su van njene razumne kontrole, kao što su prekidi u radu naših pružalaca usluga ili banaka, ali takve okolnosti ne poništavaju već zarađene isplate.",
+          "p5": "Ako sud utvrdi da se neki deo ovih uslova ne može primeniti, ostatak i dalje važi. Ako neku odredbu ne primenimo odmah, možemo da je primenimo i kasnije. Tvoj klub ne može da prenese svoja prava iz ovih uslova ni na koga drugog.",
+          "notices": "Obaveštenja o ovim uslovima šaljemo na mejl adrese Wat2Do naloga menadžera tvog kluba, a ti svoja šalješ na <email>{{email}}</email>.",
+          "p6": "Ovi uslovi su ceo dogovor između tvog kluba i Wat2Do o isplatama. Napisali smo ih na engleskom; ako se prevod razlikuje, važi engleska verzija."
+        },
+        "contact": {
+          "title": "Kontakt",
+          "p1": "Pitanja o ovim uslovima ili o isplati pošalji na <email>{{email}}</email>, uz ime svog kluba.",
+          "formats": "Ako su ti ovi uslovi potrebni u drugom obliku, na primer sa krupnim slovima, piši nam na mejl i poslaćemo ti ih."
+        }
+      }
+    },
+    "dataPolicy": {
+      "title": "Politika podataka",
+      "intro": "Ova politika objašnjava koje lične podatke Wat2Do prikuplja i zašto, s kim ih delimo, koliko dugo ih čuvamo i šta sve možeš da odlučiš o njima. Važi za wat2do.io i svaki sajt univerziteta na njemu (na primer uwaterloo.wat2do.io), za mejlove koje šaljemo i za Instagram naloge koje vodimo za svaki univerzitet. Ako imaš pitanje, piši nam na <email>{{email}}</email>.",
+      "summary": {
+        "collect": "Prikupljamo ono što nam daš (mejl adresu, univerzitet, fakultet i interesovanja), ono što radiš na sajtu Wat2Do (događaje koje sačuvaš ili označiš sa „Dolazim”, karte, klubove koje pratiš) i neke tehničke podatke, kao što je prikriven oblik tvoje IP adrese.",
+        "noSale": "Ne prodajemo tvoje lične podatke i ne prikazujemo reklame.",
+        "share": "Kad događaj označiš sa „Dolazim”, ljudi koji ga gledaju mogu da vide tvoju profilnu sliku (ako je imaš) među onima koji dolaze, ali nikad tvoje ime. Klubovi vide tvoje ime i mejl adresu kad imaš kartu za njihov događaj. Kompanije kao što su Amazon Web Services, Cloudflare i Google vode za nas delove sajta Wat2Do, neke od njih van Kanade.",
+        "analytics": "Ako prihvatiš opcione kolačiće, posete brojimo pomoću alata Google Analytics. Iz adresa stranica koje on dobija uklanjamo kodove i mejl adrese.",
+        "public": "Koristimo i javne podatke: događaje klubova iz javnih Instagram objava i mejl adrese za kontakt koje klubovi objavljuju na internetu.",
+        "choices": "U svakom trenutku možeš da isključiš naše mejlove, izmeniš profil u podešavanjima i tražiš da ti pokažemo, ispravimo ili obrišemo tvoje podatke.",
+        "contact": "Pitanja i zahteve pošalji na <email>{{email}}</email>."
+      },
+      "sections": {
+        "who": {
+          "title": "Ko smo mi",
+          "p1": "Wat2Do je sajt koji studentima pokazuje šta se dešava na njihovom univerzitetu. Pokrenuli su ga studenti sa univerziteta University of Waterloo, a vodimo ga iz Kanade. U ovoj politici „Wat2Do”, „mi” i „nas” označavaju ljude koji ga vode.",
+          "p2": "Naš osnivač je osoba zadužena za zaštitu ličnih podataka (naše lice za zaštitu privatnosti) i odgovara za to kako Wat2Do postupa sa njima. Možeš da mu pišeš na <email>{{email}}</email>.",
+          "governance": "Naše lice za zaštitu privatnosti odobrava način na koji prikupljamo i koristimo lične podatke, odgovara na zahteve i žalbe, vodi evidenciju incidenata u vezi sa privatnošću i proverava ovu politiku najmanje jednom godišnje."
+        },
+        "collect": {
+          "title": "Šta prikupljamo",
+          "p1": "Šta prikupljamo zavisi od toga kako koristiš Wat2Do. Događaje, klubove i pozicije možeš da gledaš bez naloga, a za nalog je potrebna samo tvoja mejl adresa; sve ostalo dodaješ po želji. Od tebe prikupljamo ove podatke:",
+          "fromYou": {
+            "account": {
+              "term": "Tvoj nalog.",
+              "text": "Tvoja mejl adresa, kojom se loguješ uz jednokratni kod ili link, ili preko Google naloga. Kad se loguješ preko Google naloga, čuvamo samo tvoju verifikovanu mejl adresu, a ne ime ni sliku sa tog naloga. Nikad ne tražimo lozinku."
+            },
+            "profile": {
+              "term": "Tvoj profil.",
+              "text": "Tvoj univerzitet, koji određujemo prema sajtu univerziteta na kom se registruješ, i sve što dodaš: slika, fakultet, interesovanja, da li si na prvoj godini i jezik."
+            },
+            "activity": {
+              "term": "Šta radiš na sajtu Wat2Do.",
+              "text": "Događaji koje sačuvaš ili označiš sa „Dolazim”, pozicije koje sačuvaš, filteri za događaje koje sačuvaš, klubovi koje pratiš, karte koje dobiješ, vreme kad te klub čekira i zahtevi za povraćaj novca koje pošalješ."
+            },
+            "submissions": {
+              "term": "Šta nam šalješ.",
+              "text": "Događaji, pozicije i klubovi koje pošalješ, uz tvoju mejl adresu da bismo ti javili svoju odluku, plakati koje nam daš da pročitamo i događaji koje prijaviš."
+            },
+            "clubs": {
+              "term": "Ako vodiš klub.",
+              "text": "Klub koji vodiš i tvoja uloga u njemu, mejl adrese ljudi koje pozoveš, dokaz koji postaviš kad preuzimaš klub i mejl adresa tvog kluba za isplate, ako učestvuje u isplatama klubovima."
+            },
+            "promoters": {
+              "term": "Ako promovišeš Wat2Do.",
+              "text": "Tvoja mejl adresa za isplate, vreme kad prihvatiš uslove za promotere i plakati koje napraviš."
+            },
+            "messages": {
+              "term": "Poruke.",
+              "text": "Ono što napišeš u našim formularima za kontakt i za predlaganje firmi, što stiže u naše mejl sandučiće, i poruke koje pošalješ našim Instagram nalozima. Kad nam pišeš preko dugmeta za poruke na našim stranicama, čuvamo tvoju poruku i stranicu sa koje je poslata, a uz to tvoj nalog ili mejl adresu koju nam daš."
+            }
+          },
+          "p2": "Neke podatke prikupljamo automatski:",
+          "automatic": {
+            "usage": {
+              "term": "Kako koristiš sajt.",
+              "text": "Klikovi, pregledi i deljenja događaja, povezani s tvojim nalogom kad se uloguješ, a inače s nasumičnim ID-jem koji traje koliko i jedna kartica pregledača. Čuvamo i reči koje pretražuješ i filtere koje koristiš, ali ih ne povezujemo s tobom. Ako ne prihvatiš opcione kolačiće, nasumični ID traje samo dok ponovo ne učitaš ili ne napustiš stranicu."
+            },
+            "network": {
+              "term": "Uređaj i mreža.",
+              "text": "Izmenjen (heširan) oblik tvoje IP adrese, koji koristimo da ograničimo zloupotrebe i uočimo lažne klikove i lažna skeniranja plakata. Samu IP adresu ne čuvamo u svojoj bazi podataka, ali je vide kompanije preko kojih se sajt učitava, a logovi našeg servera je beleže kad broj zahteva pređe naša ograničenja. Za skeniranja plakata čuvamo i vrstu tvog pregledača i sistema, na primer Chrome na iOS-u."
+            },
+            "location": {
+              "term": "Lokacija, samo ako dozvoliš.",
+              "text": "Kad skeniraš Wat2Do plakat koji još nema lokaciju, pregledač može da te pita da li želiš da podeliš svoju lokaciju. Ako dozvoliš, čuvamo je kao lokaciju plakata, a ne uz tvoje skeniranje ili tvoj nalog."
+            }
+          },
+          "p3": "Prikupljamo i podatke iz javnih izvora:",
+          "public": {
+            "posts": {
+              "term": "Objave klubova.",
+              "text": "Čitamo javne Instagram objave studentskih klubova da bismo objavili njihove događaje i pozicije. Čuvamo tekst, slike i video svake objave, nalog koji ju je objavio i korisnička imena označena u njoj, a profilne slike klubova kopiramo da bismo ih koristili kao logotipe."
+            },
+            "contacts": {
+              "term": "Kontakt podaci klubova.",
+              "text": "Prikupljamo mejl adrese koje klubovi objavljuju na svojim stranicama i u imenicima univerziteta, da bismo mogli da ih pozovemo da preuzmu klub na sajtu Wat2Do, to jest da potvrde da je stranica njihova."
+            },
+            "instagram": {
+              "term": "Instagram nalozi.",
+              "text": "Naši nalozi za univerzitete dobijaju obaveštenja i poruke, a čitamo i liste naloga koje klubovi prate da bismo našli druge klubove. Čuvamo korisnička imena i nazive javnih naloga koje bismo mogli da zapratimo."
+            },
+            "feedback": {
+              "term": "Javne objave o aplikacijama za studente.",
+              "text": "Čitamo javne objave na mrežama X i Reddit o aplikacijama sličnim našoj da bismo saznali šta studenti žele, i čuvamo svaku objavu, korisničko ime autora i link do nje."
+            }
+          }
+        },
+        "use": {
+          "title": "Kako koristimo podatke",
+          "p1": "Lične podatke koristimo samo u ove svrhe:",
+          "purposes": {
+            "account": "Da vodimo tvoj nalog, da te ulogujemo i da ne moraš stalno ponovo da se loguješ.",
+            "show": "Da ti pokažemo šta se dešava na tvom univerzitetu, kao i događaje koje sačuvaš, koje označiš sa „Dolazim” ili za koje imaš karte.",
+            "emails": "Da šaljemo mejlove koje ti kontrolišeš: jutarnji mejl s događajima, podsetnike pred događaje koje označiš sa „Dolazim” i obaveštenja kad se neki od njih promeni. Šaljemo i mejlove koji su ti potrebni, kao što su kodovi za logovanje, karte i naše odluke o onome što nam pošalješ.",
+            "tickets": "Da izdajemo karte i omogućimo klubovima da te čekiraju.",
+            "payouts": "Da isplaćujemo promotere i klubove u našim programima isplata i da vodimo evidenciju koju zakon zahteva.",
+            "safety": "Da Wat2Do bude bezbedan: da ograničimo zloupotrebe, otkrijemo lažne naloge, klikove i skeniranja i ispitamo probleme.",
+            "improve": "Da pomoću alata Google Analytics i sopstvene evidencije klikova brojimo posete i vidimo koje stranice i funkcije ljudi koriste, kako bismo ih popravljali i poboljšavali.",
+            "clubs": "Da objavljujemo događaje klubova, pozivamo klubove da potvrde da je stranica njihova i odgovaramo na poruke koje stižu na naše Instagram naloge.",
+            "law": "Da poštujemo zakon i odgovaramo na zakonite zahteve."
+          },
+          "p2": "Za deo ovog posla koristimo veštačku inteligenciju (AI). Claude, model kompanije Anthropic, čita javne objave klubova i poruke koje dobijaju naši Instagram nalozi, da bi objavio događaje i pomogao nam da odlučimo kako da odgovorimo. Modeli kompanije OpenAI čitaju plakate koje nam daš da pročitamo. Ništa od ovoga ne donosi odluke o tebi koje imaju pravne ili slično značajne posledice.",
+          "messageButton": "Kad nam pišeš preko dugmeta za poruke na našim stranicama, odgovara ti AI: Claude, model kompanije Anthropic. Čuvamo tvoju poruku i odgovor koji je dao AI, a osoba iz našeg tima može da pročita i jedno i drugo. Nemoj da pišeš privatne podatke u ovim porukama.",
+          "training": "Tvoje lične podatke ne koristimo za obučavanje AI modela.",
+          "p3": "Lične podatke ne prodajemo i ne iznajmljujemo, i ne koristimo ih za oglašavanje."
+        },
+        "emails": {
+          "title": "Mejlovi",
+          "p1": "Šaljemo dve vrste mejlova. Mejlovi koji su ti potrebni, kao što su kodovi za logovanje, karte, odluke o onome što nam pošalješ i naši odgovori na tvoje poruke, uvek stižu. Mejlovi s obaveštenjima o događajima (jutarnji mejl, podsetnici i obaveštenja o promenama) uključeni su od registracije, a svaki možeš da isključiš u podešavanjima ili preko linka za odjavu u samom mejlu. Prestajemo da ih šaljemo u roku od 10 radnih dana, a obično odmah.",
+          "inbox": "Kratku kopiju ovih mejlova, kao i mejlova o tvojim kartama, o onome što nam pošalješ i o pozivnicama za klubove, čuvamo i u tvojim obaveštenjima na sajtu Wat2Do (klikni na zvonce), a svaku kopiju brišemo posle {{inboxDays}}.",
+          "p2": "Pišemo i klubovima, na mejl adrese koje objavljuju, u vezi s njihovom stranicom na sajtu Wat2Do. Klub može u svakom trenutku da traži da prestanemo."
+        },
+        "sharing": {
+          "title": "Ko vidi podatke i s kim ih delimo",
+          "p1": "Deo onoga što radiš na sajtu Wat2Do vide i drugi:",
+          "visible": {
+            "going": "Kad označiš događaj sa „Dolazim”, ljudi koji ga gledaju mogu da vide tvoju profilnu sliku među onima koji dolaze, osim ako imaš kartu za taj događaj. Ako nemaš sliku, umesto tebe stoji obična silueta. Nikad ne vide tvoje ime ni mejl adresu. Svi mogu da vide koliko ljudi dolazi.",
+            "tickets": "Kad imaš kartu, klub koji organizuje događaj vidi tvoje ime (ili početak tvoje mejl adrese), tvoju mejl adresu, kod karte, vreme čekiranja i svaki zahtev za povraćaj novca.",
+            "teams": "Ljudi koji vode isti klub vide imena, mejl adrese i slike jedni drugih.",
+            "submissions": "Događaji, pozicije i klubovi koje objavimo na osnovu onoga što nam pošalješ su javni, ali tvoja mejl adresa nije."
+          },
+          "p2": "Lične podatke delimo s kompanijama koje za nas vode delove sajta Wat2Do, i to samo ono što je svakoj od njih potrebno za taj posao:",
+          "providers": {
+            "aws": {
+              "term": "Amazon Web Services:",
+              "text": "hostuje sajt i šalje naše mejlove, iz Kanade."
+            },
+            "cloudflare": {
+              "term": "Cloudflare:",
+              "text": "prenosi sajt do tvog pregledača i čuva slike i video snimke, u Severnoj Americi."
+            },
+            "google": {
+              "term": "Google:",
+              "text": "logovanje preko Google naloga, Google Analytics i mape na stranicama događaja."
+            },
+            "ai": {
+              "term": "Anthropic i OpenAI:",
+              "text": "čitaju objave, plakate i poruke, kako je gore opisano."
+            },
+            "stripe": {
+              "term": "Stripe:",
+              "text": "prima uplatu kad klub prodaje karte. Stripe dobija mejl adresu kupca i podatke o kartici i koristi ih i u skladu sa sopstvenom politikom privatnosti; mi nikad ne vidimo i ne čuvamo brojeve kartica."
+            },
+            "github": {
+              "term": "GitHub:",
+              "text": "obrađuje obaveštenja koja dobijaju naši Instagram nalozi za univerzitete."
+            },
+            "meta": {
+              "term": "Meta:",
+              "text": "vodi Instagram, gde objavljujemo na svojim nalozima za univerzitete."
+            },
+            "maps": {
+              "term": "Servisi OpenStreetMap:",
+              "text": "daju slike mapa i pronalaze adrese događaja na mapi."
+            },
+            "bank": {
+              "term": "Naša banka:",
+              "text": "šalje isplate preko usluge Interac e-Transfer."
+            }
+          },
+          "p3": "Lične podatke možemo da podelimo i kad to zakon zahteva, da zaštitimo nečiju bezbednost, prava ili imovinu, ili u okviru spajanja ili prodaje sajta Wat2Do, a u tom slučaju ova politika i dalje važi za njih."
+        },
+        "cookies": {
+          "title": "Kolačići i memorija pregledača",
+          "p1": "Wat2Do nema reklame ni reklamne kolačiće. Evo šta čuvamo u tvom pregledaču i zašto:",
+          "essentialHeading": "Neophodno",
+          "essential": {
+            "signIn": {
+              "term": "Kolačići za logovanje:",
+              "text": "pamte tvoje logovanje najduže {{sessionDays}} i govore stranicama da koristiš svoj nalog. Logovanje preko Google naloga dodaje još jedan, koji traje 10 minuta."
+            },
+            "theme": {
+              "term": "Kolačić za temu:",
+              "text": "pamti svetli ili tamni režim godinu dana."
+            },
+            "choices": {
+              "term": "Kolačići za izbor:",
+              "text": "godinu dana pamte tvoj odgovor o kolačićima i to da je prozor za registraciju zatvoren."
+            },
+            "storage": {
+              "term": "Memorija pregledača:",
+              "text": "čuva tvoj jezik, filtere i kopiju tvog profila, da se stranice otvore onako kako su ostale."
+            },
+            "poster": {
+              "term": "Kolačić za posetioce s plakata:",
+              "text": "nasumični ID koji se čuva dve godine i postavlja samo ako skeniraš neki od naših plakata. Pomoću njega svaku osobu brojimo jednom i plaćamo studentu koji je zalepio plakat, a da ne znamo ko si."
+            }
+          },
+          "optionalHeading": "Opciono",
+          "optional": {
+            "analytics": {
+              "term": "Google Analytics:",
+              "text": "postavlja sopstvene kolačiće da izmeri koliko ljudi dolazi na sajt i koje stranice koriste. Iz adresa stranica koje mu šaljemo uklanjamo kodove, linkove i mejl adrese."
+            },
+            "clicks": {
+              "term": "Klikovi na događaje:",
+              "text": "nasumični ID koji traje dok ne zatvoriš karticu pregledača, da možemo da brojimo koje događaje ljudi otvaraju."
+            }
+          },
+          "p2": "Kolačiće možeš da blokiraš ili obrišeš u podešavanjima pregledača, ali bez kolačića za logovanje ne možeš da ostaneš na svom nalogu. Ako ne želiš Google Analytics ni na jednom sajtu, koristi Google dodatak za pregledač koji ga isključuje ili blokiraj njegove kolačiće.",
+          "tracking": "Naše stranice učitavaju mape sa servisa Google i OpenFreeMap, a Google Analytics meri posete ako prihvatiš opcione kolačiće, pa te kompanije dobijaju tvoju IP adresu i podatke o pregledaču u skladu sa sopstvenim politikama privatnosti. Ne koristimo reklamne mreže, a signali Do Not Track i Global Privacy Control ne menjaju ono što Wat2Do prikuplja.",
+          "choice": "Opcioni kolačići su isključeni dok ih ne prihvatiš. Wat2Do radi isto i ako odbiješ, a možeš da se predomisliš u svakom trenutku."
+        },
+        "location": {
+          "title": "Gde čuvamo podatke",
+          "p1": "Naša baza podataka radi na našem sopstvenom serveru u Kanadi. Naš sajt i servisi za mejlove rade na platformi Amazon Web Services u Kanadi, a Cloudflare čuva slike i video snimke u Severnoj Americi. Neke od kompanija s kojima radimo, kao što su Google, Anthropic, OpenAI, Stripe, GitHub i Meta, obrađuju podatke u Sjedinjenim Američkim Državama ili drugde.",
+          "p2": "Podaci koji se obrađuju van Kanade podležu zakonima zemlje u kojoj se obrađuju, a sudovi, policija i bezbednosne službe te zemlje možda mogu da im pristupe. Biramo pružaoce usluga koji štite lične podatke i svakom šaljemo samo ono što mu je potrebno.",
+          "quebec": "Ako si u Kvebeku, tvoji lični podaci mogu da se prenesu van Kvebeka, kao što je gore opisano. Ako želiš da saznaš koji pružaoci usluga van Kanade obrađuju tvoje podatke i zašto, piši na <email>{{email}}</email>."
+        },
+        "retention": {
+          "title": "Koliko dugo čuvamo podatke",
+          "p1": "Lične podatke čuvamo samo dok su nam potrebni za gore opisane svrhe ili onoliko dugo koliko zakon nalaže:",
+          "periods": {
+            "account": {
+              "term": "Tvoj nalog i profil:",
+              "text": "dok ne zatražiš da obrišemo tvoj nalog, što radimo u roku od 30 dana."
+            },
+            "signIn": {
+              "term": "Kodovi za logovanje i sesije:",
+              "text": "kodovi ističu posle {{codeMinutes}}, a sesija se završava {{sessionDays}} posle poslednjeg korišćenja."
+            },
+            "activity": {
+              "term": "Oznake „Dolazim”, sačuvani događaji i pozicije, klubovi koje pratiš i karte:",
+              "text": "dok ih ne ukloniš ili ne obrišeš nalog."
+            },
+            "usage": {
+              "term": "Klikovi, pretrage i skeniranja plakata:",
+              "text": "čuvamo ih bez tvog imena, a kad obrišeš nalog, tvoji klikovi više nisu povezani s njim."
+            },
+            "emails": {
+              "term": "Evidencija mejlova:",
+              "text": "dok tvoj nalog postoji, čuvamo evidenciju o tome koje smo ti mejlove poslali, bez njihovog sadržaja."
+            },
+            "payouts": {
+              "term": "Evidencija isplata:",
+              "text": "šest godina posle isplate, kako nalaže kanadski poreski zakon."
+            },
+            "outreach": {
+              "term": "Kontakt podaci klubova:",
+              "text": "uz naše beleške o tome da li smo kontaktirali klub. Ako klub to zatraži, prestajemo da ga kontaktiramo i brišemo njegove kontakt podatke."
+            },
+            "messages": {
+              "term": "Poruke:",
+              "text": "onoliko dugo koliko su nam potrebne da ti odgovorimo i sačuvamo evidenciju o razgovoru."
+            },
+            "logs": {
+              "term": "Logovi:",
+              "text": "logovi našeg sajta brišu se posle 14 dana. Logovi našeg servera mogu da sadrže IP adrese ili mejl adrese, a čuvamo ih samo dok su nam potrebni da bi Wat2Do radio i da bismo ga popravljali."
+            }
+          }
+        },
+        "security": {
+          "title": "Kako štitimo podatke",
+          "p1": "Lične podatke štitimo merama koje odgovaraju tome koliko su osetljivi: šifrovanim vezama, logovanjem bez lozinke, heširanjem kodova za logovanje, tokena sesija i IP adresa, pravilima baze podataka zbog kojih podaci svake osobe ostaju privatni i pristupom samo za ljude kojima je potreban.",
+          "p2": "Nijedan sistem nije savršeno bezbedan. Ako povreda naših mera zaštite koja obuhvata tvoje lične podatke stvori stvaran rizik od značajne štete po tebe, obavestićemo tebe i Kancelariju poverenika za privatnost Kanade (Office of the Privacy Commissioner of Canada), kako zakon nalaže."
+        },
+        "rights": {
+          "title": "Tvoji izbori i prava",
+          "p1": "Bez naše pomoći možeš da:",
+          "choices": {
+            "emails": "Isključiš jutarnji mejl, podsetnike i obaveštenja o izmenama u podešavanjima ili preko linka za odjavu u bilo kom od tih mejlova. Kodovi za logovanje i karte i dalje stižu, jer su ti potrebni.",
+            "profile": "Promeniš sliku, univerzitet, fakultet, interesovanja i jezik u podešavanjima.",
+            "activity": "Skineš oznaku „Dolazim”, ukloniš sačuvane događaje i otpratiš klubove kad god želiš.",
+            "analytics": "Blokiraš Google Analytics kolačiće u svom pregledaču."
+          },
+          "p2": "Od nas možeš da tražiš i:",
+          "requests": {
+            "access": "Informaciju o tome koje tvoje lične podatke imamo, kako ih koristimo i s kim smo ih podelili.",
+            "copy": "Kopiju podataka koje smo dobili od tebe, u uobičajenom formatu koji računar može da pročita.",
+            "correct": "Ispravku podataka koji su netačni ili nepotpuni.",
+            "delete": "Brisanje tvog naloga i tvojih ličnih podataka.",
+            "withdraw": "Prestanak korišćenja tvojih podataka za svrhu za koju imamo tvoju saglasnost, osim ako zakon nalaže da ih čuvamo.",
+            "stopPublishing": "Prestanak javnog prikazivanja tvojih podataka ili njihovo uklanjanje iz rezultata pretraživača, tamo gde ti zakon daje to pravo."
+          },
+          "p3": "Piši na <email>{{email}}</email> sa adrese koja je na tvom nalogu. Besplatno je, a odgovaramo u roku od 30 dana. Možda ćemo morati da potvrdimo da si to ti, a možemo i da zadržimo neke podatke koje po zakonu moramo da čuvamo, na primer evidenciju isplata.",
+          "p4": "Ako te naš odgovor ne zadovolji, možeš da podneseš žalbu Kancelariji poverenika za privatnost Kanade (Office of the Privacy Commissioner of Canada). U Kvebeku možeš da se obratiš i komisiji Commission d'accès à l'information, a u Alberti ili Britanskoj Kolumbiji povereniku za informacije i privatnost te provincije."
+        },
+        "others": {
+          "title": "Ako ne koristiš Wat2Do",
+          "p1": "Neki podaci koje imamo odnose se na ljude koji ne koriste Wat2Do: korisnička imena označena u javnoj objavi kluba, poruke poslate našim Instagram nalozima i mejl adrese klubova objavljene na internetu.",
+          "p2": "Kad pišeš nekom od naših Instagram naloga, čitamo tvoju poruku i svaku objavu koju u njoj podeliš, da bismo ti odgovorili, a veštačka inteligencija pomaže da odlučimo kako. O svakom razgovoru čuvamo kratku evidenciju (ime naloga i poslednju poruku), da bismo znali na koje poruke smo odgovorili. Čuvamo i ono što nam klub napiše kad traži da ispravimo neku njegovu objavu na sajtu Wat2Do. Tekst poruka nikad ne upisujemo u svoje logove.",
+          "p3": "Imaš ista prava kao i svi drugi: možeš da pitaš koje podatke o tebi imamo i da tražiš da ih uklonimo. Klub može i da traži da ga izostavimo iz svojih Instagram objava ili da prestanemo da ga kontaktiramo."
+        },
+        "children": {
+          "title": "Deca",
+          "p1": "Wat2Do je za studente univerziteta i koledža. Nije namenjen deci mlađoj od 13 godina i ne prikupljamo svesno njihove podatke. U Kvebeku je svakome mlađem od 14 godina potrebna saglasnost roditelja ili staratelja pre nego što nam da lične podatke. Ako misliš da nam je dete dalo lične podatke bez potrebne saglasnosti, pošalji nam mejl i obrisaćemo ih."
+        },
+        "changes": {
+          "title": "Izmene ove politike",
+          "p1": "Svaku izmenu objavljujemo na ovoj stranici s novim datumom stupanja na snagu, a čuvamo i ranije verzije, koje ćemo ti poslati ako ih zatražiš. Pre nego što značajna izmena počne da važi, na primer nov način korišćenja tvojih podataka, obavestićemo te mejlom ili na sajtu Wat2Do i zatražiti tvoju saglasnost tamo gde zakon to nalaže. Podatke koje već imamo nećemo koristiti na nov način bez saglasnosti koju zakon nalaže."
+        },
+        "contact": {
+          "title": "Kontakt",
+          "p1": "Pitanja, zahteve i žalbe u vezi s privatnošću pošalji na <email>{{email}}</email>."
+        }
+      }
+    }
+  }
+}

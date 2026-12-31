@@ -1,0 +1,658 @@
+{
+  "common": {
+    "cancel": "ยกเลิก",
+    "confirm": "ยืนยัน",
+    "saving": "กำลังบันทึก...",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "success": "สำเร็จ",
+    "error": "ผิดพลาด",
+    "search": "ค้นหา",
+    "later": "ไว้ทีหลัง",
+    "or": "หรือ",
+    "separatorBullet": "•",
+    "free": "ฟรี",
+    "backToTop": "กลับขึ้นบนสุด",
+    "cancelled": "ยกเลิกแล้ว",
+    "registration": "ลงทะเบียน",
+    "registrationRequired": "ต้องลงทะเบียน",
+    "price": "ราคา {{price}}",
+    "active": "ใช้งานอยู่",
+    "inactive": "ไม่ได้ใช้งาน",
+    "yes": "ใช่",
+    "no": "ไม่",
+    "live": "กำลังจัดอยู่",
+    "none": "ไม่มี",
+    "noDescription": "ไม่มีรายละเอียด",
+    "justNow": "เมื่อกี้นี้",
+    "minuteAgo": "{{count}} นาทีที่แล้ว",
+    "minuteAgo_other": "{{count}} นาทีที่แล้ว",
+    "hourAgo": "{{count}} ชั่วโมงที่แล้ว",
+    "hourAgo_other": "{{count}} ชั่วโมงที่แล้ว",
+    "dayAgo": "{{count}} วันที่แล้ว",
+    "dayAgo_other": "{{count}} วันที่แล้ว",
+    "minuteAgoCompact": "{{count}} นาทีที่แล้ว",
+    "hourAgoCompact": "{{count}} ชม. ที่แล้ว",
+    "dayAgoCompact": "{{count}} วันที่แล้ว",
+    "moreFilters": "ตัวกรองเพิ่มเติม",
+    "event": "อีเวนต์",
+    "events": "อีเวนต์",
+    "generating": "กำลังสร้าง...",
+    "pleaseWait": "รอสักครู่...",
+    "submitting": "กำลังส่ง...",
+    "uploading": "กำลังอัปโหลด…",
+    "loading": "กำลังโหลด...",
+    "loadingStatus": "กำลังโหลด",
+    "loadingPage": "กำลังโหลดหน้า...",
+    "actions": "จัดการ",
+    "view": "ดู",
+    "never": "ไม่เคย",
+    "back": "กลับ",
+    "continue": "ไปต่อ",
+    "tryAgain": "ลองอีกครั้ง",
+    "at": "เวลา",
+    "of": "จาก",
+    "share": "แชร์",
+    "export": "ส่งออก",
+    "addToCalendar": "เพิ่มลงปฏิทิน",
+    "report": "แจ้งปัญหา",
+    "download": "ดาวน์โหลด",
+    "done": "เสร็จแล้ว",
+    "close": "ปิด",
+    "copied": "คัดลอกแล้ว",
+    "copy": "คัดลอก",
+    "copyFailed": "คัดลอกไม่สำเร็จ ลองเลือกข้อความแล้วคัดลอกเอง",
+    "closeDialog": "ปิดหน้าต่างนี้",
+    "select": "เลือก…",
+    "selectPlaceholder": "เลือก...",
+    "imageLoadErrorAlt": "โหลดรูปไม่สำเร็จ",
+    "logo": "โลโก้",
+    "clearFilters": "ล้างตัวกรอง",
+    "all": "ทั้งหมด",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>เพิ่มเข้ามา {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "ใหม่"
+    },
+    "addedToWat2Do": "เพิ่มใน Wat2Do เมื่อ",
+    "postedBy": "โพสต์โดย",
+    "scrollBack": "เลื่อนกลับ",
+    "scrollForward": "เลื่อนไปข้างหน้า"
+  },
+  "errorBoundary": {
+    "title": "มีบางอย่างผิดพลาด",
+    "message": "เกิดข้อผิดพลาดที่ไม่คาดคิด ลองรีเฟรชหน้านี้",
+    "refreshPage": "รีเฟรชหน้า"
+  },
+  "navigation": {
+    "events": "อีเวนต์",
+    "submit": "ส่งอีเวนต์",
+    "clubs": "ชมรม",
+    "positions": "ตำแหน่ง",
+    "myEvents": "อีเวนต์ของฉัน",
+    "admin": "แอดมิน",
+    "adminPanel": "หน้าแอดมิน",
+    "clubPanel": "หน้าจัดการชมรม",
+    "clubPanelTooltip": "จัดการชมรมของคุณ",
+    "mission": "เป้าหมายของเรา",
+    "about": "รู้จักเรา",
+    "primary": "เมนูหลัก",
+    "openMenu": "เปิดเมนู",
+    "switchToLightMode": "เปลี่ยนเป็นโหมดสว่าง",
+    "switchToDarkMode": "เปลี่ยนเป็นโหมดมืด",
+    "profile": "โปรไฟล์"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "เราอยากช่วยธุรกิจใกล้ {{schoolName}} สักแห่ง ด้วยการลงโฆษณาให้ฟรีที่นี่",
+      "cta": "กรอกฟอร์ม"
+    },
+    "examSeason": {
+      "message": "ขอให้โชคดีกับการสอบนะ! 🍀",
+      "cta": "ดูอีเวนต์คลายเครียด"
+    },
+    "localUniversity": "มหาวิทยาลัยของคุณ",
+    "partnerEvent": {
+      "message": "ป๊อปอัป <partnerLink>{{partner}}</partnerLink>: {{when}} ที่ {{venue}} ลด {{discount}} เมื่อใช้รหัส {{code}}",
+      "messageWithoutVenue": "ป๊อปอัป <partnerLink>{{partner}}</partnerLink>: {{when}} ลด {{discount}} เมื่อใช้รหัส {{code}}",
+      "cta": "ดูโพสต์",
+      "ctaWithoutPost": "ดูอีเวนต์"
+    },
+    "termStart": {
+      "spring": "เทอมฤดูใบไม้ผลิเริ่ม {{date}} รอดูอีเวนต์ที่จะทยอยมาเพียบได้เลย! 🎒",
+      "winter": "เทอมฤดูหนาวเริ่ม {{date}} รอดูอีเวนต์ที่จะทยอยมาเพียบได้เลย! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "ตัวเลือกคุกกี้",
+    "message": "เราใช้คุกกี้แบบไม่บังคับเพื่อวิเคราะห์การใช้งาน จะได้ปรับปรุง Wat2Do ให้ดีขึ้น",
+    "policy": "อ่านนโยบายความเป็นส่วนตัว",
+    "reject": "ไม่ยอมรับ",
+    "accept": "ยอมรับ",
+    "change": "เปลี่ยนตัวเลือกคุกกี้"
+  },
+  "siteMessage": {
+    "open": "ถาม Wat2Do",
+    "title": "ถาม Wat2Do",
+    "prompt": "สวัสดี! อยากรู้ว่ามีอีเวนต์อะไรบ้าง หรืออยากถามเรื่องชมรมหรือ Wat2Do ก็ถามได้เลย เราเป็น AI และทีมงานอ่านข้อความด้วย",
+    "placeholder": "ถามอะไรก็ได้",
+    "send": "ส่ง",
+    "received": "ขอบคุณ เราได้รับข้อความแล้ว! เดี๋ยวจะมีคนในทีมมาดูให้",
+    "leaveEmail": "ถ้าอยากให้ตอบกลับ พิมพ์อีเมลไว้ตรงนี้ได้เลย",
+    "aiHelper": "ผู้ช่วย AI",
+    "writing": "ผู้ช่วย AI กำลังพิมพ์"
+  },
+  "modals": {
+    "welcome": {
+      "title": "ยินดีต้อนรับสู่ Wat2Do",
+      "description": "ค้นพบอีเวนต์ในแคมปัส ทำความรู้จักชมรมต่างๆ และไม่พลาดทุกเรื่องที่น่าสนใจ"
+    },
+    "signIn": {
+      "title": "เข้าสู่ระบบ",
+      "description": "เลือกวิธีเข้าสู่ระบบ",
+      "username": "ชื่อผู้ใช้",
+      "signInToSavePreferences": "เข้าสู่ระบบเพื่อบันทึกสิ่งที่ตั้งค่าไว้",
+      "continueWithGoogle": "ไปต่อด้วย Google"
+    },
+    "signOut": {
+      "logOut": "ออกจากระบบ"
+    },
+    "getStarted": "เริ่มเลย",
+    "profile": {
+      "title": "เลือกคณะของคุณ",
+      "description": "เลือกคณะและชั้นปีของคุณ",
+      "firstYearQuestion": "คุณเรียนอยู่ปี 1 ใช่ไหม"
+    },
+    "interests": {
+      "description": "เลือกหัวข้อที่สนใจ",
+      "selected": "หัวข้อที่เลือก"
+    },
+    "allSet": {
+      "title": "พร้อมแล้ว!",
+      "description": "เริ่มสำรวจอีเวนต์ได้เลย",
+      "year": "ปี",
+      "firstYear": "ปี 1",
+      "returningStudent": "ปี 2 ขึ้นไป",
+      "startExploring": "เริ่มสำรวจ"
+    },
+    "otp": {
+      "description": "ใส่รหัส 6 หลักที่ส่งไปที่ {{email}}",
+      "verifying": "กำลังยืนยัน...",
+      "enterCode": "ใส่รหัสยืนยัน",
+      "changeEmail": "เปลี่ยนอีเมล",
+      "verifyEmail": "ยืนยันอีเมลของคุณ"
+    }
+  },
+  "filters": {
+    "filtersHeader": "ตัวกรอง",
+    "resetFilters": "ล้างตัวกรอง",
+    "date": "วันที่",
+    "startsFrom": "เริ่มตั้งแต่",
+    "startDate": "วันที่เริ่ม",
+    "startTime": "เวลาเริ่ม",
+    "title": "ชื่อ",
+    "location": "สถานที่",
+    "price": "ราคา",
+    "minimumPrice": "ราคาต่ำสุด",
+    "added_at": "เพิ่มล่าสุด",
+    "category": "หมวดหมู่",
+    "food": "ของกิน",
+    "employersOnCampus": "อีเวนต์สร้างคอนเนกชัน",
+    "freeFoodOnCampus": "ของกินฟรี",
+    "competitions": "การแข่งขัน",
+    "featured": "แนะนำ",
+    "sportsGame": "แมตช์ทีมมหาวิทยาลัย",
+    "recurring": "จัดประจำ",
+    "searchFood": "ค้นหาของกิน...",
+    "addedSince": "เพิ่มตั้งแต่",
+    "sort": "เรียงตาม",
+    "min": "ต่ำสุด",
+    "max": "สูงสุด",
+    "today": "วันนี้",
+    "forYou": "สำหรับคุณ",
+    "going": "จะไป",
+    "dateRange": "ช่วงวันที่",
+    "dayOfWeek": "วันในสัปดาห์",
+    "onlyShowEventsRequiringRegistration": "แสดงเฉพาะอีเวนต์ที่ต้องลงทะเบียน",
+    "maxPrice": "ราคาสูงสุด",
+    "asc": "จากน้อย",
+    "desc": "จากมาก",
+    "ascending": "จากน้อยไปมาก",
+    "descending": "จากมากไปน้อย",
+    "club": "ชมรม",
+    "searchClub": "ค้นหาชมรม...",
+    "noClubs": "ไม่มีชมรมให้เลือก",
+    "anyPrice": "ทุกราคา",
+    "clearSection": "ล้างตัวกรอง {{section}}",
+    "allLocations": "ทุกสถานที่",
+    "hostScope": {
+      "label": "ใครเป็นผู้จัดอีเวนต์",
+      "clubs": "เฉพาะชมรม",
+      "all": "ชมรมและมหาวิทยาลัย",
+      "institutional": "เฉพาะมหาวิทยาลัย"
+    },
+    "otherPlaces": "ที่อื่นๆ",
+    "searchLocations": "ค้นหาสถานที่",
+    "noLocations": "ยังไม่มีสถานที่",
+    "noLocationMatches": "ไม่พบสถานที่ที่ตรงกัน",
+    "locationCount": "{{count}} สถานที่",
+    "locationCount_other": "{{count}} สถานที่",
+    "selectAllMatches": "เลือกผลลัพธ์ทั้งหมด {{count}} รายการ",
+    "selectAllMatches_other": "เลือกผลลัพธ์ทั้งหมด {{count}} รายการ"
+  },
+  "commands": {
+    "commands": "คำสั่ง",
+    "personal": "ส่วนตัว",
+    "personalSettings": "การตั้งค่าส่วนตัว",
+    "commandPalette": "รวมคำสั่ง",
+    "commandPaletteDescription": "ค้นหาคำสั่ง สิ่งที่ทำได้ และการตั้งค่า",
+    "commandPaletteDescriptionDefault": "ค้นหาคำสั่งที่จะใช้...",
+    "typeCommand": "พิมพ์คำสั่งหรือค้นหา...",
+    "searchEvents": "ค้นหาอีเวนต์",
+    "showTodaysEvents": "แสดงอีเวนต์วันนี้",
+    "showFreeEvents": "แสดงอีเวนต์ฟรี",
+    "showPersonalizedEvents": "แสดงอีเวนต์สำหรับคุณ",
+    "openFilters": "เปิดตัวกรอง",
+    "createNewEvent": "ส่งอีเวนต์",
+    "goingEvents": "อีเวนต์ที่จะไป",
+    "notificationPreferences": "การตั้งค่าการแจ้งเตือน",
+    "themeAppearance": "ธีมและหน้าตา",
+    "helpSupport": "ความช่วยเหลือ",
+    "signInToUnlockFeatures": "เข้าสู่ระบบเพื่อใช้ฟีเจอร์เพิ่มเติม",
+    "editProfile": "แก้ไขโปรไฟล์",
+    "createProfile": "สร้างโปรไฟล์"
+  },
+  "days": {
+    "sunday": "วันอาทิตย์",
+    "monday": "วันจันทร์",
+    "tuesday": "วันอังคาร",
+    "wednesday": "วันพุธ",
+    "thursday": "วันพฤหัสบดี",
+    "friday": "วันศุกร์",
+    "saturday": "วันเสาร์"
+  },
+  "forms": {
+    "eventImage": "รูปอีเวนต์",
+    "selectCategory": "เลือกหมวดหมู่",
+    "selectCategories": "เลือกหมวดหมู่",
+    "selectLocations": "เลือกสถานที่",
+    "selectFoods": "เลือกของกิน",
+    "selectDays": "เลือกวัน",
+    "selectDate": "เลือกวันที่",
+    "selectLocation": "เลือกสถานที่",
+    "locationPlaceholder": "เช่น MC 1234, SLC Great Hall",
+    "selectPackage": "เลือกแพ็กเกจ",
+    "eventTitlePlaceholder": "เช่น Tech Talk: AI ในปี 2024",
+    "clubNamePlaceholder": "เช่น Computer Science Club",
+    "selectClub": "เลือกชมรม",
+    "searchClubPlaceholder": "ค้นหาชมรม...",
+    "noClubFound": "ไม่พบชมรม",
+    "descriptionPlaceholder": "เล่าให้ฟังหน่อยว่าอีเวนต์นี้เกี่ยวกับอะไร...",
+    "sourceUrl": "ลิงก์ต้นทาง",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "ช่องนี้ต้องเป็นลิงก์ เช่น instagram.com/p/abc",
+    "linkHttpsAdded": "เราเติม https ให้แล้ว",
+    "priceUnreadable": "เราอ่านราคานี้ไม่ได้ ลองเขียนแบบ 12.50 หรือ ฟรี",
+    "poster": {
+      "uploading": "กำลังอัปโหลดโปสเตอร์",
+      "reading": "กำลังอ่านโปสเตอร์",
+      "filled": "เรากรอกส่วนนี้ให้แล้ว ลองตรวจดูก่อนแล้วค่อยส่ง",
+      "title": "ชื่อ",
+      "date": "วันที่",
+      "place": "สถานที่",
+      "deadline": "หมดเขตสมัคร",
+      "missing": "ไม่มีในโปสเตอร์",
+      "unsure": "{{value}} (ลองตรวจดูก่อน โปสเตอร์อาจไม่ได้บอกไว้)"
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "เช่น พิซซ่า ขนม",
+    "posterNamePlaceholder": "เช่น โปสเตอร์แคมปัสหลัก #1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "เลือกอีเวนต์",
+    "addCategoryPlaceholder": "เพิ่มหมวดหมู่...",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "อัปโหลดรูป",
+    "clickToUpload": "อัปโหลด",
+    "livePreview": "ตัวอย่างแบบเรียลไทม์",
+    "optionalDetails": "รายละเอียดเพิ่มเติม (ไม่บังคับ)",
+    "name": "ชื่อ",
+    "description": "คำอธิบาย",
+    "unsavedChanges": "มีการแก้ไขที่ยังไม่ได้บันทึก",
+    "unsavedChangesDescription": "เลือกว่าจะบันทึกหรือทิ้งการแก้ไข",
+    "discard": "ทิ้ง",
+    "save": "บันทึก",
+    "requiredInformation": "ข้อมูลที่ต้องกรอก",
+    "clubName": "ชื่อชมรม",
+    "clubType": "ประเภทชมรม",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "อิสระ",
+    "clubNameRequired": "ต้องใส่ชื่อชมรม",
+    "ownerEmail": "อีเมลเจ้าของ",
+    "categories": "หมวดหมู่",
+    "categoryRequired": "ต้องเลือกอย่างน้อย 1 หมวดหมู่",
+    "add": "เพิ่ม",
+    "clubPageUrl": "URL เพจชมรม",
+    "clubPageUrlPlaceholder": "เช่น https://example.com หรือ 123",
+    "instagramHandle": "ชื่อผู้ใช้ Instagram",
+    "discordLink": "ลิงก์ Discord",
+    "titleRequired": "ต้องใส่ชื่ออีเวนต์",
+    "clubRequired": "ต้องเลือกชมรม",
+    "occurrenceRequired": "ใส่วันและเวลาที่ถูกต้องอย่างน้อย 1 รายการ เวลาจบต้องอยู่หลังเวลาเริ่ม",
+    "locationRequired": "ต้องใส่สถานที่",
+    "schoolRequired": "ต้องเลือกมหาวิทยาลัย",
+    "pickDate": "เลือกวันที่",
+    "time": "เวลา",
+    "occurrences": "วันที่",
+    "startDateTime": "วันและเวลาเริ่ม",
+    "endDateTime": "วันและเวลาจบ",
+    "addDate": "เพิ่มวันที่",
+    "removeDate": "นำวันที่ออก",
+    "foodProvided": "มีของกิน",
+    "registration": "ต้องลงทะเบียน",
+    "coverImage": "ภาพปก",
+    "jsonEditor": "ตัวแก้ไข JSON",
+    "loadingEditor": "กำลังโหลดตัวแก้ไข...",
+    "clickToUploadOrPasteImage": "คลิกอัปโหลดรูป หรือวางรูปได้เลย",
+    "imageTypeError": "ใช้รูปที่เป็นไฟล์ JPEG, PNG, WebP หรือ GIF",
+    "skipImageUpload": "ข้ามไปกรอกเอง"
+  },
+  "categories": {
+    "artsAndCulture": "ศิลปะ",
+    "academicsAndScience": "วิชาการ",
+    "business": "ธุรกิจ",
+    "communityService": "จิตอาสา",
+    "environment": "สิ่งแวดล้อม",
+    "gamesAndRecreation": "เกม",
+    "health": "สุขภาพ",
+    "mediaAndWeb": "สื่อ",
+    "politicsAndAdvocacy": "การเมือง",
+    "religionAndSpirituality": "ศาสนา",
+    "events": "อีเวนต์",
+    "clubs": "ชมรม"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "อาคารองค์การนักศึกษา",
+    "Library": "ห้องสมุด",
+    "Gym": "ยิม"
+  },
+  "foods": {
+    "Snacks": "ของว่าง",
+    "Pizza": "พิซซ่า",
+    "Sandwiches": "แซนด์วิช",
+    "Salad": "สลัด",
+    "Dessert": "ของหวาน",
+    "Drinks": "เครื่องดื่ม",
+    "Vegan": "วีแกน",
+    "Gluten-free": "ไม่มีกลูเตน"
+  },
+  "datePicker": {
+    "previousMonth": "เดือนก่อนหน้า",
+    "nextMonth": "เดือนถัดไป",
+    "pickDateTime": "เลือกวันและเวลา"
+  },
+  "search": {
+    "placeholder": "ค้นหาอีเวนต์",
+    "clear": "ล้างคำค้นหาอีเวนต์",
+    "ariaLabel": "รายการอีเวนต์",
+    "suggestions": "อีเวนต์และชมรมที่ตรงกับคำค้นหา"
+  },
+  "schools": {
+    "school": "มหาวิทยาลัย",
+    "selectSchool": "เลือกมหาวิทยาลัย",
+    "searchPlaceholder": "ค้นหามหาวิทยาลัย...",
+    "clearSearch": "ล้างคำค้นหา",
+    "noSchoolFound": "ไม่พบมหาวิทยาลัย",
+    "unknownSubdomainDocumentTitle": "ไม่พบมหาวิทยาลัยนี้ | Wat2Do",
+    "unknownSubdomainTitle": "เรายังไม่มีแคมปัสนี้",
+    "unknownSubdomainDescription": "ไม่มีมหาวิทยาลัยที่ใช้ชื่อ “{{school}}” ลองเลือกมหาวิทยาลัยของคุณ แล้วดูว่ามีอะไรน่าไปบ้าง",
+    "unknownSubdomainSuggestion": "ไม่มีมหาวิทยาลัยที่ใช้ชื่อ “{{school}}” หมายถึง {{suggestion}} หรือเปล่า"
+  },
+  "contact": {
+    "hero": "ยินดีที่ได้รู้จัก!",
+    "about": {
+      "title": "ทำไมเราถึงสร้าง Wat2Do",
+      "summary": "Wat2Do รวมอีเวนต์ของชมรม ของกินฟรี ปาร์ตี้ เวิร์กช็อป และตำแหน่งในชมรมที่เปิดรับ จากมหาวิทยาลัยทั่วแคนาดาและสหรัฐฯ ไว้ในที่เดียว อัปเดตทุกวัน คนที่สร้างและดูแลคือ Tony กับ Erica นักศึกษา 2 คนจาก University of Waterloo",
+      "origin": "Wat2Do เริ่มจากความเบื่อ แค่นั้นเลย เราอยากหาอะไรทำในแคมปัสที่ University of Waterloo แต่ไม่มีที่ไหนให้ดูทุกอย่างรวมกันได้ พอเจอวิธีดึงอีเวนต์จาก Instagram เราก็รู้ทันทีว่าต้องทำอะไร",
+      "captured": " ตั้งแต่เดือนสิงหาคม 2025 Wat2Do รวบรวมอีเวนต์มาแล้วกว่า {{events}} อีเวนต์ จากชมรมและกลุ่มในแคมปัส {{groups}} กลุ่ม ใน {{count}} มหาวิทยาลัย",
+      "captured_other": " ตั้งแต่เดือนสิงหาคม 2025 Wat2Do รวบรวมอีเวนต์มาแล้วกว่า {{events}} อีเวนต์ จากชมรมและกลุ่มในแคมปัส {{groups}} กลุ่ม ใน {{count}} มหาวิทยาลัย",
+      "belief": "ช่วงมหาวิทยาลัยเป็นเวลาที่เหมาะกับการลองอะไรใหม่ๆ ที่สุดช่วงหนึ่ง ชมรมที่คุณไม่เคยรู้ว่ามีอยู่มักจัดอีเวนต์ที่เป็นกันเอง จ่ายไม่แพง และเปิดให้นักศึกษาทุกคน ตั้งแต่เวิร์กช็อป คืนเล่นเกม ไปจนถึงกีฬาและอื่นๆ แถมหลายอีเวนต์มีของกินฟรีด้วย ส่วนใครกำลังหาง*น (ขอโทษที่พูดคำนี้) ก็มีอีเวนต์ที่บริษัทเป็นสปอนเซอร์และคืนสร้างคอนเนกชันอีกเพียบ",
+      "problem": "ปัญหาไม่ใช่ว่าไม่มีอะไรให้ทำ แต่คือกว่าจะรู้ว่ามีอีเวนต์ ก็จบไปแล้ว",
+      "signature": "- Tony และ Erica"
+    },
+    "features": {
+      "title": "ทำอะไรบน Wat2Do ได้บ้าง",
+      "schools": {
+        "title": "เปลี่ยนมหาวิทยาลัย",
+        "desc": "เลือกมหาวิทยาลัยจากเมนูมุมซ้ายบน แล้วดูได้เลยว่าแต่ละที่มีอะไรบ้าง"
+      },
+      "discover": {
+        "title": "ดูว่ามีอะไรน่าไปบ้าง",
+        "desc": "ดูอีเวนต์แนะนำและอีเวนต์ใหม่ กรองตามของกิน ราคา และอื่นๆ เลือกดูแบบตาราง แผนที่ หรือปฏิทิน แล้วแชร์ให้เพื่อนได้เลย"
+      },
+      "positions": {
+        "title": "ตำแหน่งที่เปิดรับ",
+        "desc": "ดูตำแหน่งที่เปิดรับและโอกาสต่างๆ ทั่วแคมปัส"
+      },
+      "clubs": {
+        "title": "รายชื่อชมรม",
+        "desc": "ดูชมรมทั้งหมดในมหาวิทยาลัยของคุณ ถ้าเป็นกรรมการชมรม ก็ขอสิทธิ์ดูแลเพจของชมรมได้เลย"
+      },
+      "submit": {
+        "title": "มีอะไรอยากลง ส่งมาเลย!",
+        "desc": "เพิ่มอีเวนต์ ตำแหน่ง หรือชมรมที่ยังไม่มีในเว็บ"
+      },
+      "account": {
+        "title": "เข้าสู่ระบบแล้วทำได้มากขึ้น",
+        "desc": "มีบัญชีแล้วบันทึกอีเวนต์ได้ กดบอกว่าจะไปอีเวนต์ไหนเพื่อรับการเตือนและอัปเดต และใช้เครื่องมือสำหรับดูแลชมรมได้ด้วย"
+      }
+    },
+    "help": {
+      "title": "ช่วยเราได้ยังไงบ้าง",
+      "description": "ช่วยติดโปสเตอร์ Wat2Do ในแคมปัส ให้เพื่อนนักศึกษารู้ว่ามีอีเวนต์ก่อนถึงวันจัด โครงการติดโปสเตอร์ของเรามีทุกอย่างที่ต้องใช้ให้พร้อมเริ่ม",
+      "action": "ช่วยติดโปสเตอร์ในแคมปัส"
+    },
+    "form": {
+      "title": "ติดต่อเรา",
+      "description": "มีคำถาม ข้อเสนอแนะ จุดที่ควรแก้ หรือไอเดียร่วมงานกัน ส่งตรงถึงทีม Wat2Do ได้เลย",
+      "email": "ที่อยู่อีเมล",
+      "emailPlaceholder": "you@example.com",
+      "message": "ข้อความ",
+      "messagePlaceholder": "มีอะไรให้เราช่วยไหม",
+      "submit": "ส่งข้อความ",
+      "sending": "กำลังส่งข้อความ...",
+      "success": "ขอบคุณที่ติดต่อมา ส่งข้อความแล้ว",
+      "sendAnother": "ส่งอีกข้อความ",
+      "error": "ส่งข้อความไม่สำเร็จ ลองอีกครั้ง"
+    },
+    "funding": {
+      "text": "เราขอขอบคุณจากใจสำหรับทุนสนับสนุนจาก ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " ของ Waterloo Undergraduate Student Association (WUSA)",
+      "logoAlt": "โลโก้ Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "ดูอีเวนต์",
+      "explore": "สำรวจชมรม"
+    },
+    "photos": {
+      "label": "มหาวิทยาลัยที่เราไปเยือน",
+      "alt": "ทีม Wat2Do ไปเยือน {{school}}",
+      "previous": "รูปก่อนหน้า",
+      "next": "รูปถัดไป",
+      "position": "{{current}} จาก {{total}}"
+    },
+    "businessSupport": {
+      "title": "ช่วยอุดหนุนร้านใกล้ {{schoolName}}",
+      "description": "เสนอร้านใกล้ๆ ที่อยากให้นักศึกษาช่วยอุดหนุน",
+      "formTitle": "เสนอชื่อร้าน",
+      "formDescription": "เล่าให้เราฟังว่าทำไมร้านนี้ถึงน่าอุดหนุน เราตรวจสอบทุกร้านที่เสนอมาก่อนนำไปแนะนำ",
+      "fields": {
+        "businessName": {
+          "label": "ชื่อร้าน"
+        },
+        "location": {
+          "label": "ที่ตั้งหรือที่อยู่ร้าน"
+        },
+        "website": {
+          "label": "เว็บไซต์หรือลิงก์โซเชียล (ไม่บังคับ)",
+          "hint": "ใส่ https:// หรือ http:// ไว้หน้าลิงก์ด้วย"
+        },
+        "discount": {
+          "label": "ส่วนลดสำหรับผู้ใช้ Wat2Do (ไม่บังคับ)",
+          "hint": "เช่น ลด 10% บอกวิธีใช้ส่วนลดและเงื่อนไขต่างๆ ด้วย"
+        },
+        "reasonForSupport": {
+          "label": "ทำไมร้านนี้ถึงต้องการแรงสนับสนุน"
+        },
+        "proposedBannerText": {
+          "label": "อยากให้แบนเนอร์เขียนว่าอะไร",
+          "hint": "ลองเสนอข้อความสั้นๆ ที่ชวนให้นักศึกษาอยากแวะไป"
+        },
+        "studentTrafficPerWeek": {
+          "label": "จำนวนครั้งที่นักศึกษาแวะไปต่อสัปดาห์ (โดยประมาณ)",
+          "hint": "กะคร่าวๆ ก็พอ ถ้าไม่รู้ เขียนว่า “ไม่แน่ใจ” ได้เลย"
+        },
+        "email": {
+          "label": "ที่อยู่อีเมลของคุณ",
+          "hint": "เราจะใช้อีเมลนี้ติดต่อเรื่องร้านที่คุณเสนอเท่านั้น"
+        }
+      },
+      "submit": "ส่งชื่อร้าน",
+      "sending": "กำลังส่งชื่อร้าน...",
+      "successTitle": "ได้รับชื่อร้านแล้ว",
+      "success": "ขอบคุณที่ช่วยชุมชนของคุณ เราจะตรวจสอบร้านที่เสนอมา และติดต่อกลับถ้าต้องการรายละเอียดเพิ่ม",
+      "sendAnother": "เสนอร้านอื่นอีก",
+      "error": "ส่งชื่อร้านไม่สำเร็จ คำตอบของคุณยังอยู่ตรงนี้ ลองอีกครั้งได้เลย",
+      "validation": {
+        "required": "ต้องกรอกช่องนี้",
+        "email": "ใส่ที่อยู่อีเมลที่ถูกต้อง",
+        "website": "ใส่ลิงก์ http:// หรือ https:// ที่ถูกต้อง",
+        "tooLong": "ใส่ได้ไม่เกิน {{maximum}} ตัวอักษร",
+        "messageTooLong": "ข้อมูลที่กรอกยาวเกินไป ลองย่อคำตอบให้สั้นลง"
+      }
+    },
+    "schools": {
+      "title": "ทุกแคมปัสบน Wat2Do",
+      "description": "อีเวนต์ของชมรม ของกินฟรี ปาร์ตี้ และตำแหน่งในชมรมที่เปิดรับ จากมหาวิทยาลัยทั่วแคนาดาและสหรัฐฯ เลือกแคมปัสของคุณ แล้วดูว่ามีอะไรน่าไปบ้าง"
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "ฟรี ไม่ต้องมีบัญชี",
+        "source": "รวบรวมจาก Instagram"
+      },
+      "titleLeadBefore": "ทุก",
+      "titleWords": {
+        "event": "อีเวนต์ในแคมปัส",
+        "networking": "อีเวนต์สร้างคอนเนกชันในแคมปัส",
+        "social": "อีเวนต์สังสรรค์ในแคมปัส",
+        "position": "ตำแหน่งในชมรม"
+      },
+      "primaryAction": "ดูอีเวนต์",
+      "secondaryAction": "เกี่ยวกับเรา"
+    },
+    "problem": {
+      "title": "อีเวนต์ในแคมปัสส่วนใหญ่ไม่เคยโผล่มาบนฟีดของคุณ",
+      "description": "ชมรมที่ {{school}} ประกาศอีเวนต์บน Instagram ของตัวเองล่วงหน้าแค่ไม่กี่วัน และ Instagram ก็แสดงแต่ละโพสต์ให้ผู้ติดตามเห็นแค่บางส่วน",
+      "points": {
+        "buried": {
+          "title": "จมหายไปในฟีด",
+          "description": "ติดตามชมรมไว้ก็ไม่ได้แปลว่าจะเห็นโพสต์ของเขา Instagram เป็นคนเลือกว่าคุณจะเห็นอะไร และโปสเตอร์อีเวนต์ก็แทบไม่เคยชนะโพสต์อื่นๆ ในฟีด"
+        },
+        "scattered": {
+          "title": "มีเป็นร้อยชมรม แต่ไม่มีฟีดรวม",
+          "description": "ชมรม สมาคม และทีมต่างๆ โพสต์บนบัญชีของตัวเอง จะตามให้ครบเป็นร้อยบัญชีก็ไม่ไหว เลยได้รู้แค่เรื่องที่เพื่อนบังเอิญรีโพสต์"
+        },
+        "late": {
+          "title": "รู้อีกทีก็วันถัดมา",
+          "description": "เห็นโพสต์สรุปคืนพบปะรีครูตเตอร์หรือมื้อเย็นฟรี แล้วเพิ่งรู้ว่ามันจัดไปเมื่อวาน"
+        },
+        "quiet": {
+          "title": "แคมปัสเลยดูเงียบๆ",
+          "description": "พออีเวนต์กระจายอยู่ตามบัญชีต่างๆ เป็นร้อย บางสัปดาห์ก็ดูเหมือนไม่มีอะไร ทั้งที่ชมรมจัดกันเยอะมาก"
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do รวมทุกอย่างไว้ในหน้าเดียว และอัปเดตให้ตลอด",
+      "description": "Wat2Do อ่านโพสต์ของชมรมที่ {{school}} แล้วรวมอีเวนต์และตำแหน่งที่เปิดรับที่เจอมาไว้ให้ ส่วนใหญ่ภายใน 1 วันหลังโพสต์ คุณค้นหา กรอง และบันทึกอันที่สนใจไว้ได้",
+      "stats": {
+        "clubsLabel": "ชมรมใน {{school}} ที่เราตามข่าวให้",
+        "clubsLabel_other": "ชมรมใน {{school}} ที่เราตามข่าวให้",
+        "upcomingLabel": "อีเวนต์ที่กำลังจะมาถึง ณ ตอนนี้",
+        "upcomingLabel_other": "อีเวนต์ที่กำลังจะมาถึง ณ ตอนนี้",
+        "newLabel": "อีเวนต์ใหม่ใน 7 วันที่ผ่านมา",
+        "newLabel_other": "อีเวนต์ใหม่ใน 7 วันที่ผ่านมา",
+        "networkingLabel": "โอกาสสร้างคอนเนกชันที่กำลังจะมาถึง",
+        "networkingLabel_other": "โอกาสสร้างคอนเนกชันที่กำลังจะมาถึง",
+        "freeFoodLabel": "อีเวนต์ที่กำลังจะมาถึงและมีของกินฟรี",
+        "freeFoodLabel_other": "อีเวนต์ที่กำลังจะมาถึงและมีของกินฟรี",
+        "positionsLabel": "ตำแหน่งในชมรมที่เปิดรับ",
+        "positionsLabel_other": "ตำแหน่งในชมรมที่เปิดรับ"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "แตะเดียวเจอของกินฟรี",
+        "description": "เปิดตัวกรอง “ของกินฟรี” แล้วฟีดจะแสดงเฉพาะอีเวนต์ฟรีที่มีของกิน กรองต่อตามวัน ราคา ชมรม และสถานที่ได้อีก"
+      },
+      "clubs": {
+        "title": "เจอชมรมที่ไม่เคยรู้ว่ามี",
+        "description": "ดูชมรมที่ {{school}} แล้วติดตามชมรมที่ชอบ พออยากมีส่วนร่วม ก็ดูตำแหน่งที่เปิดรับของชมรมได้ในที่เดียวกัน"
+      }
+    },
+    "faq": {
+      "title": "คำถามที่นักศึกษาถามบ่อย",
+      "items": {
+        "free": {
+          "question": "Wat2Do ใช้ฟรีไหม",
+          "answer": "ฟรี นักศึกษาใช้ Wat2Do ได้โดยไม่เสียเงิน และดูได้ทุกอีเวนต์โดยไม่ต้องมีบัญชี ถ้าอยากกด “จะไป” และรับการเตือน ก็เข้าสู่ระบบได้เลย"
+        },
+        "clubs": {
+          "question": "ชมรมของฉันต้องสร้างบัญชีไหม",
+          "answer": "ไม่ต้อง ถ้าชมรมโพสต์อีเวนต์บนบัญชี Instagram ที่เป็นสาธารณะ Wat2Do จะดึงมาให้เอง และคุณยังขอสิทธิ์ดูแลเพจของชมรมได้ด้วย"
+        },
+        "speed": {
+          "question": "อีเวนต์ใหม่ขึ้นเร็วแค่ไหน",
+          "answer": "อีเวนต์ใหม่ส่วนใหญ่จะขึ้นภายใน 19 ชั่วโมงหลังจากชมรมโพสต์"
+        },
+        "submit": {
+          "question": "เพิ่มอีเวนต์เองได้ไหม",
+          "answer": "ได้เลย ส่งอีเวนต์จากหน้าอีเวนต์ แค่อัปโหลดโปสเตอร์ แล้ว Wat2Do จะกรอกรายละเอียดให้"
+        },
+        "schools": {
+          "question": "Wat2Do มีที่มหาวิทยาลัยไหนบ้าง",
+          "answer": "Wat2Do มีอยู่ใน {{count}} มหาวิทยาลัยทั่วแคนาดาและสหรัฐฯ แต่ละมหาวิทยาลัยมีฟีดของตัวเอง และเปลี่ยนมหาวิทยาลัยได้ที่ด้านบนของหน้า",
+          "answer_other": "Wat2Do มีอยู่ใน {{count}} มหาวิทยาลัยทั่วแคนาดาและสหรัฐฯ แต่ละมหาวิทยาลัยมีฟีดของตัวเอง และเปลี่ยนมหาวิทยาลัยได้ที่ด้านบนของหน้า"
+        }
+      }
+    },
+    "closing": {
+      "title": "ดูอีเวนต์สัปดาห์นี้ไว้ก่อน จะได้ไม่พลาด",
+      "action": "ดูอีเวนต์"
+    }
+  },
+  "footer": {
+    "tagline": "ทั้งแคมปัส ในปฏิทินเดียว",
+    "explore": "สำรวจ",
+    "company": "บริษัท",
+    "promote": "ติดโปสเตอร์หารายได้",
+    "supportLocal": "เสนอชื่อร้านหรือธุรกิจท้องถิ่น",
+    "dataPolicy": "นโยบายข้อมูล",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "นักศึกษาทำ เพื่อนักศึกษา",
+    "social": "โซเชียล",
+    "campuses": "แคมปัส",
+    "allCampuses": "แคมปัสทั้งหมด"
+  },
+  "notFound": {
+    "title": "ไม่มีหน้านี้",
+    "description": "ลิงก์อาจเสียหรือหน้านี้อาจย้ายไปแล้ว ลองกลับไปหาอะไรทำกัน",
+    "browseEvents": "ดูอีเวนต์",
+    "browseClubs": "ดูชมรม"
+  }
+}

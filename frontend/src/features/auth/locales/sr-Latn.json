@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "Otkrij šta se dešava na kampusu.",
+    "loginRequired": "Potrebno je logovanje",
+    "description": "Uloguj se ili napravi nalog da čuvaš događaje, prilagodiš početnu stranu sebi i otkriješ šta se dešava na kampusu.",
+    "emailLabel": "Mejl adresa",
+    "emailPlaceholder": "ti@{{domain}}",
+    "emailHint": {
+      "at": "Dodaj @ i svoj univerzitet, na primer @{{example}}",
+      "oneAt": "Ostavi samo jedan znak @",
+      "space": "Ukloni razmak",
+      "start": "Dodaj deo ispred znaka @",
+      "dots": "Proveri tačke i zareze",
+      "school": "Dovrši deo posle znaka @, na primer {{example}}",
+      "ending": "Dodaj završetak, na primer {{example}}"
+    },
+    "continue": "Nastavi",
+    "continueWithGoogle": "Nastavi preko Google naloga",
+    "googleRedirecting": "Otvaramo Google…",
+    "googleCompleting": "Završavamo logovanje preko Google naloga…",
+    "googleCallbackDescription": "Bezbedno završavamo tvoje logovanje preko Google naloga.",
+    "googleError": "Logovanje preko Google naloga nije uspelo. Probaj ponovo.",
+    "googleWindowOpen": "Završi u Google prozoru…",
+    "googleWindowBlocked": "Tvoj pregledač je blokirao Google prozor. Dozvoli iskačuće prozore za ovaj sajt ili nastavi preko mejla.",
+    "orContinueWithEmail": "ili nastavi preko mejla",
+    "skipToOnboarding": "Nastavi bez logovanja",
+    "verifyOtp": "Proveri kod",
+    "resendOtp": "Pošalji novi kod",
+    "otpLabel": "Kod za logovanje",
+    "otpDescription": "Poslali smo ti kod za logovanje od 6 cifara na {{email}}. Unesi ga ispod da se uloguješ.",
+    "codeWait": {
+      "sentTo": "Poslali smo ti kod za logovanje od 6 cifara na {{email}}. Trebalo bi da stigne za manje od 15 sekundi. Unesi ga ispod da se uloguješ.",
+      "nextIn": "Novi kod za {{time}}",
+      "sending": "Šaljemo",
+      "sent": "Novi kod je poslat"
+    },
+    "invalidOtp": "Ovaj kod za logovanje nije ispravan ili je istekao.",
+    "invalidLoginLink": "Ovaj link za logovanje nije ispravan ili je istekao.",
+    "genericError": "Nešto nije u redu. Probaj ponovo.",
+    "backToLogin": "Nazad na logovanje",
+    "callbackDescription": "Potvrdi logovanje za {{email}}.",
+    "callbackContinue": "Nastavi logovanje",
+    "consentHeading": "Podaci, bezbednost i tvoj kampus",
+    "consentDescription": "Kako se trudimo da otkrivanje događaja bude bezbedno i korisno za studente.",
+    "consentControlData": "Ti odlučuješ o podacima na svom profilu i možeš da izmeniš ili obrišeš nalog kad god želiš.",
+    "consentNoSell": "Ne prodajemo tvoje podatke trećim licima ni trgovcima podacima.",
+    "consentAnonymized": "Možemo da analiziramo anonimizovane podatke o korišćenju da bismo poboljšali otkrivanje događaja.",
+    "consentAgreeTerms": "Prihvatam uslove platforme i pravila prihvatljivog korišćenja za otkrivanje događaja na kampusu.",
+    "consentSubscribeUpdates": "Želim da povremeno dobijam novosti o novim funkcijama i najzanimljivijim događajima na kampusu.",
+    "signedInAs": "Ulogovan nalog",
+    "signedInHeading": "Logovanje je uspelo.",
+    "signedInDescription": "Možeš da zatvoriš ovaj prozor i nastaviš tamo gde je stalo.",
+    "signupPrompt": {
+      "onlyClaim": "Mi smo jedina platforma za događaje koja svakog dana pretražuje Instagram profile sa univerziteta {{school}}",
+      "claim": "Svakog dana pretražujemo Instagram da nađemo događaje na univerzitetu {{school}}",
+      "description": "Registruj se besplatno, čuvaj događaje i dobij podsetnik pre početka svakog od njih.",
+      "upcomingEvents": "Naredni događaji",
+      "openPositions": "Otvorene pozicije",
+      "story": {
+        "title": "Skupo je pretraživati Instagram svakog dana.",
+        "effort": "Potrošili smo hiljade dolara i hiljade sati da to postane jeftino. Kupili smo Mac mini i on radi 24 sata dnevno, 7 dana u nedelji.",
+        "reads": "Za poslednja 24 sata pročitao je Instagram profile ({{profiles}}) i sajtove univerziteta ({{websites}}).",
+        "cost": "Pretraživanje je ranije koštalo 100 $ mesečno za samo 1 univerzitet. Sada za struju dajemo 10 $ mesečno, a broj univerziteta je porastao na {{schools}}.",
+        "money": "Ne zarađujemo od sajta Wat2Do. Ostatak pokrivaju fond SLEF studentske unije WUSA na univerzitetu Waterloo i naše plate sa prakse."
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "Inženjerstvo",
+      "mathematics": "Matematika",
+      "science": "Prirodne nauke",
+      "arts": "Humanističke nauke",
+      "environment": "Životna sredina",
+      "health": "Zdravlje",
+      "appliedHealthSciences": "Primenjene zdravstvene nauke"
+    },
+    "stepProgress": "Korak {{step}} od {{total}}",
+    "doneTitle": "Sve je spremno!",
+    "doneDescription": "Tvoj izbor događaja sa kampusa je spreman. Vreme je da otkriješ šta se dešava oko tebe.",
+    "doneButton": "Idemo u obilazak",
+    "gooseName": "G. Gusan",
+    "doneNextLabel": "Vodi me na Wat2Do!",
+    "gooseStep0": "Ćao!",
+    "gooseStep1": "Super što si sad deo Wat2Do porodice! Mi smo ekipa sa 1 ciljem: da napravimo što više uspomena za ovo kratko vreme na univerzitetu",
+    "gooseStep2": "Ovde svako voli nešto drugo. Kakvi događaji tebe zanimaju?",
+    "gooseStep3WithSchool": "Još 5 studenata ima potpuno ista interesovanja! A koji od ovih događaja na univerzitetu {{school}} ti zapadaju za oko?",
+    "gooseStep3Default": "Super, tako i nalazimo dobre stvari. Koji od ovih događaja ti zapadaju za oko?",
+    "gooseStep4": "Važi, a na kom si fakultetu?",
+    "year": {
+      "yesFirstYear": "Da, tek počinjem!",
+      "noReturning": "Ne, već studiram ovde"
+    },
+    "events": {
+      "noEvents": "Trenutno nema događaja.",
+      "noEventsAvailable": "Trenutno nema događaja. Možeš da nastaviš i bez biranja.",
+      "selectAriaLabel": "Izaberi događaje koji ti zapadaju za oko"
+    },
+    "emails": {
+      "turnedOn": "To je to! Uključili smo ti ove mejlove. Promeni ih kad god želiš.",
+      "current": "Ovo su mejlovi koje šaljemo. Promeni ih kad god želiš.",
+      "done": "Pogledaj šta se dešava",
+      "morningWhen": "Svakog dana u {{time}}",
+      "morningWhat": "Novi događaji i pozicije na tvom univerzitetu",
+      "reminderWhen": "{{time}} pre početka",
+      "changeWhen": "Ako se promeni vreme ili mesto",
+      "pickedEvents": "Mejl o događajima koje izabereš"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "settings": "Pengaturan",
+    "backToClubs": "Kembali ke klubmu",
+    "backToProfile": "Kembali ke profil",
+    "events": {
+      "saved": "Acara tersimpan",
+      "savedEmpty": "Acara yang kamu simpan muncul di sini.",
+      "past": "Acaramu yang sudah lewat",
+      "pastEmpty": "Acara yang kamu tandai “Hadir” atau yang tiketnya kamu punya akan muncul di sini setelah selesai.",
+      "upcoming": "Hadir",
+      "upcomingEmpty": "Acara yang kamu tandai “Hadir” atau yang tiketnya kamu punya muncul di sini.",
+      "ticket": "Tiket",
+      "submitted": "Acara yang kamu ajukan",
+      "submittedEmpty": "Acara yang kamu ajukan muncul di sini selama kami tinjau, dan bisa dibuka setelah tayang."
+    },
+    "clubs": {
+      "following": "Klub yang kamu ikuti",
+      "empty": "Klub yang kamu ikuti muncul di sini.",
+      "member": "Klub tempat kamu jadi anggota",
+      "memberEmpty": "Kalau kamu masuk tim sebuah klub, klubnya muncul di sini. Ketuk salah satu untuk membuka panel klubnya.",
+      "submitted": "Klub yang kamu ajukan",
+      "submittedEmpty": "Klub yang kamu ajukan muncul di sini selama kami tinjau."
+    },
+    "submissions": {
+      "status": {
+        "pending": "Sedang ditinjau",
+        "approved": "Disetujui",
+        "rejected": "Tidak disetujui"
+      },
+      "statusOn": "{{status}} · Diajukan {{date}}"
+    },
+    "showAll": "Tampilkan semua ({{count}})",
+    "showFewer": "Ciutkan",
+    "positions": {
+      "saved": "Posisi tersimpan",
+      "deadline": "Batas akhir lamaran: {{date}}",
+      "submitted": "Posisi yang kamu ajukan",
+      "submittedEmpty": "Posisi yang kamu ajukan muncul di sini selama kami tinjau."
+    }
+  }
+}
