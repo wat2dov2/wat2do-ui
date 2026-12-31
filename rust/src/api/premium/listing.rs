@@ -6,8 +6,6 @@
 //! sororities, and those another school keeps for itself. Everything reads
 //! the labels first, which are few, and only then the events and positions.
 
-use std::collections::BTreeMap;
-
 use axum::Json;
 use axum::response::Response;
 use chrono::{DateTime, Utc};
@@ -116,6 +114,13 @@ impl CareerLabels {
     }
 }
 
+/// The topics an event or position is listed under, some twice: its own and the
+/// admission test it prepares for, with quant under finance too, the MCAT under
+/// medicine and the LSAT under law.
+pub(super) const LISTED_UNDER: &str = "(l.topics || l.exam \
+    || CASE WHEN 'quant' = ANY(l.topics) THEN 'finance' END \
+    || CASE l.exam WHEN 'mcat' THEN 'medicine' WHEN 'lsat' THEN 'law' END)";
+
 /// Whose list it is.
 #[derive(Debug, Clone, Copy)]
 pub struct Reader {
@@ -207,7 +212,7 @@ pub(super) async fn narrowed_school(
 fn narrowed(item: &str, searched: &str) -> String {
     format!(
         "({item}.school_id = $1 OR l.open_to <> ALL($2)) \
-         AND ($3::text IS NULL OR $3 = ANY(l.topics) OR l.exam = $3) \
+         AND ($3::text IS NULL OR $3 = ANY({LISTED_UNDER})) \
          AND ($4::bigint IS NULL OR {item}.school_id = $4) \
          AND ($5::text IS NULL OR strpos(lower(concat_ws(' ', {searched}, s.name, s.slug, \
              array_to_string(l.companies, ' '))), lower($5)) > 0)"
@@ -348,13 +353,8 @@ pub async fn positions(
 #[derive(Deserialize)]
 struct Counted {
     schools: i64,
-    events: i64,
-    online: i64,
-    open: i64,
-    positions: i64,
-    companies: i64,
-    by_topic: BTreeMap<String, i64>,
-    positions_by_topic: BTreeMap<String, i64>,
+    #[serde(flatten)]
+    counts: PremiumCounts,
 }
 
 /// How many schools the lists cover, and what they hold for one student.
@@ -363,33 +363,39 @@ pub async fn counts(
     school_id: Option<i32>,
     now: DateTime<Utc>,
 ) -> Result<(i64, PremiumCounts), ApiError> {
-    let by_topic = |listed: &str| {
+    /// A `CareerEventCounts` of rows with `at_school`, `online` and `open`.
+    const EVENT_COUNTS: &str = "json_build_object('total', count(*), \
+        'at_school', count(*) FILTER (WHERE at_school), \
+        'online', count(*) FILTER (WHERE NOT at_school AND online), \
+        'open', count(*) FILTER (WHERE NOT at_school AND NOT online AND open))";
+    let by_topic = |listed: &str, counts: &str| {
         format!(
             "(SELECT coalesce(json_object_agg(topic, listed), '{{}}') FROM (\
-                 SELECT topic, count(*) AS listed FROM {listed}, unnest(topics || exam) topic \
+                 SELECT topic, {counts} AS listed FROM {listed}, \
+                     LATERAL (SELECT DISTINCT unnest(topics) AS topic) under \
                  WHERE topic IS NOT NULL GROUP BY topic) topics)"
         )
     };
     let open = OpenWindow::at(now);
     let sql = format!(
-        "WITH events AS MATERIALIZED (SELECT {LABEL_COLUMNS} FROM {} \
-                 AND (e.school_id = $1 OR l.open_to <> ALL($2))), \
-             positions AS MATERIALIZED (SELECT {LABEL_COLUMNS} FROM {} \
+        "WITH events AS MATERIALIZED (SELECT {LISTED_UNDER} AS topics, l.companies, l.online, \
+                 l.open_to = ANY($3) AS open, e.school_id IS NOT DISTINCT FROM $1 AS at_school \
+                 FROM {} AND (e.school_id = $1 OR l.open_to <> ALL($2))), \
+             positions AS MATERIALIZED (SELECT {LISTED_UNDER} AS topics, l.companies FROM {} \
                  AND (p.school_id = $1 OR l.open_to <> ALL($2))) \
          SELECT json_build_object(\
              'schools', (SELECT count(*) FROM public.schools WHERE NOT hidden), \
-             'events', (SELECT count(*) FROM events), \
-             'online', (SELECT count(*) FROM events WHERE online), \
-             'open', (SELECT count(*) FROM events WHERE open_to = ANY($3)), \
+             'events', (SELECT {EVENT_COUNTS} FROM events), \
+             'events_by_topic', {}, \
              'positions', (SELECT count(*) FROM positions), \
+             'positions_by_topic', {}, \
              'companies', (SELECT count(DISTINCT lower(company)) FROM \
                  (SELECT companies FROM events UNION ALL SELECT companies FROM positions) named, \
-                 unnest(companies) company), \
-             'by_topic', {}, 'positions_by_topic', {})",
+                 unnest(companies) company))",
         career_events(),
         career_positions("$4", "$5"),
-        by_topic("events"),
-        by_topic("positions"),
+        by_topic("events", EVENT_COUNTS),
+        by_topic("positions", "count(*)"),
     );
     let sqlx::types::Json(counted): sqlx::types::Json<Counted> = read_with_retry(|| {
         sqlx::query_scalar(&sql)
@@ -401,16 +407,5 @@ pub async fn counts(
             .fetch_one(db)
     })
     .await?;
-    Ok((
-        counted.schools,
-        PremiumCounts {
-            events: counted.events,
-            online: counted.online,
-            open: counted.open,
-            positions: counted.positions,
-            companies: counted.companies,
-            by_topic: counted.by_topic,
-            positions_by_topic: counted.positions_by_topic,
-        },
-    ))
+    Ok((counted.schools, counted.counts))
 }

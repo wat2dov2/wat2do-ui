@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Semua acara karier yang layak kamu datangi.",
-    "intro": "Acara karier di universitasmu, plus acara yang online atau terbuka untuk semua mahasiswa di {{schools}} universitas lain. Cuma {{price}} per bulan.",
+    "name": "Wat2Offer",
+    "see": "Lihat $t(premium.name)",
+    "question": {
+      "title": "Kamu ingin kerja sebagai apa?",
+      "description": "Wat2Do menampilkan acara di universitasmu. $t(premium.name) menambahkan acara karier yang bisa kamu datangi di {{schools}} universitas lain."
+    },
+    "landing": "$t(premium.name) menambahkan acara karier yang bisa kamu datangi di universitas lain.",
+    "fields": {
+      "tech": {
+        "answer": "Software engineer",
+        "events": "acara teknologi yang bisa kamu ikuti",
+        "events_other": "acara teknologi yang bisa kamu ikuti"
+      },
+      "consulting": {
+        "answer": "Konsultan",
+        "events": "acara konsultan yang bisa kamu ikuti",
+        "events_other": "acara konsultan yang bisa kamu ikuti"
+      },
+      "medicine": {
+        "answer": "Dokter",
+        "events": "acara kedokteran yang bisa kamu ikuti",
+        "events_other": "acara kedokteran yang bisa kamu ikuti"
+      },
+      "law": {
+        "answer": "Pengacara",
+        "events": "acara hukum yang bisa kamu ikuti",
+        "events_other": "acara hukum yang bisa kamu ikuti"
+      },
+      "finance": {
+        "answer": "Bankir",
+        "events": "acara keuangan yang bisa kamu ikuti",
+        "events_other": "acara keuangan yang bisa kamu ikuti"
+      },
+      "engineering": {
+        "answer": "Insinyur",
+        "events": "acara teknik yang bisa kamu ikuti",
+        "events_other": "acara teknik yang bisa kamu ikuti"
+      },
+      "all": {
+        "answer": "Belum tahu",
+        "events": "acara karier yang bisa kamu ikuti",
+        "events_other": "acara karier yang bisa kamu ikuti"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} di universitasmu",
+      "online": "{{number}} online",
+      "open": "{{number}} terbuka untuk umum di universitas lain",
+      "rest": "{{count}} acara lagi di universitas lain tidak menyebut siapa yang boleh datang, jadi tanya klubnya dulu.",
+      "rest_other": "{{count}} acara lagi di universitas lain tidak menyebut siapa yang boleh datang, jadi tanya klubnya dulu."
+    },
     "tag": {
       "hello": "Halo",
       "myNameIs": "namaku"
     },
     "plans": {
+      "title": "Gabung $t(premium.name)",
       "label": "Cara bayar",
+      "byMonth": "Per bulan",
+      "byTerm": "Per term",
+      "perMonth": "per bulan",
+      "perTerm": "untuk {{months}} bulan",
+      "termSaves": "{{price}} per bulan",
       "month": "{{price}} per bulan",
-      "monthNote": "Bisa dibatalkan kapan saja",
       "term": "{{price}} per term",
-      "termNote": "Empat bulan, jadi {{price}} per bulan",
-      "join": "Gabung: {{plan}}"
+      "join": "Gabung: {{plan}}",
+      "note": "Bisa dibatalkan kapan saja. Kamu tetap bisa memakainya sampai akhir masa yang sudah kamu bayar."
+    },
+    "questions": {
+      "title": "Pertanyaan",
+      "schools": {
+        "question": "Apa aku bisa ikut acara di universitas lain?",
+        "answer": "Bisa, untuk acara online dan acara yang terbuka untuk siapa saja. Acara seperti itu muncul paling atas. Kalau postingannya tidak menyebut siapa yang boleh datang, kami ingatkan kamu untuk tanya klubnya dulu sebelum datang."
+      },
+      "source": {
+        "question": "Acara-acara ini dari mana?",
+        "answer": "Dari postingan klub mahasiswa di {{schools}} universitas. Kami membaca postingan mereka setiap hari dan menyertakan link ke postingan aslinya."
+      },
+      "cancel": {
+        "question": "Kalau aku batalkan?",
+        "answer": "Kamu tetap bisa memakainya sampai akhir masa yang sudah kamu bayar, dan kamu tidak akan ditagih lagi. Tombolnya ada di Pengaturan, bagian Tagihan."
+      },
+      "free": {
+        "question": "Apa yang tetap gratis?",
+        "answer": "Semua yang ada di Wat2Do sekarang: setiap acara, klub, dan posisi di universitasmu. Itu tetap gratis."
+      },
+      "job": {
+        "question": "Apa aku dicarikan kerja?",
+        "answer": "Tidak. Kami carikan acaranya, kamu yang ngobrol di sana."
+      }
+    },
+    "dataLink": {
+      "text": "Lagi bikin sesuatu dengan data acara kampus?",
+      "action": "Dapatkan datanya"
     },
     "testMode": {
       "label": "Mode uji coba",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "Kamu sudah bergabung, {{name}}.",
       "titleNoName": "Kamu sudah bergabung.",
-      "text": "Pilih bidang di bawah dan lihat acara apa saja yang akan datang.",
+      "text": "Ini acara-acara mendatang. Yuk, datang dan kenalan.",
       "waiting": "Pembayaranmu sedang dikonfirmasi. Tunggu beberapa detik, ya.",
-      "late": "Pembayaranmu butuh waktu lebih lama dari biasanya. Coba cek lagi setelah satu menit."
+      "late": "Pembayaranmu butuh waktu lebih lama dari biasanya. Coba cek lagi setelah satu menit.",
+      "unpaid": "Kamu tidak ditagih."
     },
     "list": {
       "events": "acara karier",
@@ -65,36 +146,22 @@
       "title": "{{number}} lagi",
       "text": "Gabung untuk melihat sisanya."
     },
-    "inside": {
-      "title": "Yang kamu dapat",
-      "eventsTitle": "Acara di universitas lain yang benar-benar bisa kamu datangi",
-      "eventsText": "Acara yang online atau terbuka untuk semua mahasiswa tampil paling atas. Kalau postingannya tidak menyebut siapa yang boleh datang, ada catatan di acara itu supaya kamu tanya klubnya dulu.",
-      "campusTitle": "Semua yang ada di kampusmu sendiri",
-      "campusText": "Sesi bareng perekrut, lomba studi kasus, coffee chat, dan workshop.",
-      "companiesTitle": "Siapa yang akan datang",
-      "companiesText": "Kalau ada perusahaan yang mengadakan, mensponsori, atau ikut datang, kamu bisa lihat namanya sebelum berangkat.",
-      "fieldsTitle": "Hanya bidangmu",
-      "fieldsText": "Teknologi, konsultan, kedokteran, teknik, hukum, dan lainnya. Pilih satu dan lihat yang itu saja.",
-      "note": "Acara online saat ini: {{online}} dari {{events}}. Terbuka untuk semua universitas: {{open}}. Bisa dibatalkan kapan saja, dan kamu tetap bisa memakainya sampai akhir masa yang sudah kamu bayar."
-    },
-    "company": {
-      "title": "Mau merekrut mahasiswa?",
-      "text": "Dapatkan acara yang sama dalam bentuk data untuk timmu, {{price}} per bulan.",
-      "action": "Lihat data untuk perusahaan"
-    },
-    "pointer": {
-      "title": "Cari acara di luar kampus?",
-      "text": "Wat's Next menambahkan acara karier yang online atau terbuka untuk semua mahasiswa di {{schools}} universitas lain.",
-      "action": "Lihat dulu"
-    },
     "data": {
-      "title": "Acara karier kampus, dalam bentuk data.",
-      "intro": "Semua acara karier mendatang di {{schools}} universitas, lewat satu API yang sederhana. Harganya {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Data acara kampus, untuk apa pun yang sedang kamu buat.",
+      "intro": "Semua acara karier mendatang di {{schools}} universitas lewat satu API sederhana, untuk proyek atau bisnismu sendiri. {{price}} per bulan.",
       "getKey": "Dapatkan API key: {{plan}}",
       "manageKeys": "Kelola API key",
       "joined": "Kamu sudah bergabung. Buat API key pertamamu dan kamu bisa langsung mulai.",
+      "uses": {
+        "label": "Yang bisa kamu buat dengan data ini",
+        "bot": "Bot untuk server Discord kamu",
+        "newsletter": "Newsletter",
+        "app": "Aplikasi atau proyek sampingan",
+        "research": "Riset"
+      },
       "recordTitle": "Satu contoh data",
-      "recordText": "Acara sungguhan, persis seperti yang dikirim API. Isinya fakta saja: tanpa caption, gambar, atau email.",
+      "recordText": "Acara sungguhan, persis seperti yang dikirim API.",
       "tryTitle": "Coba sendiri",
       "tryText": "Permintaan ini mengambil acara teknologi yang online. Ganti w2d_your_key dengan API key kamu sendiri.",
       "filtersTitle": "Filter",
@@ -109,21 +176,41 @@
         "cursor": "next_cursor dari respons terakhir, untuk mengambil halaman berikutnya"
       },
       "limitsTitle": "Batas",
-      "limits": "{{minute}} permintaan per menit, {{month}} per bulan, dan {{page}} data per halaman."
+      "limits": "{{minute}} permintaan per menit, {{month}} per bulan, dan {{page}} data per halaman.",
+      "questions": {
+        "show": {
+          "question": "Boleh aku tampilkan ke penggunaku?",
+          "answer": "Boleh. Pakai di aplikasi, bot, newsletter, atau risetmu."
+        },
+        "resell": {
+          "question": "Boleh aku jual lagi data mentahnya?",
+          "answer": "Tidak boleh. Buat sesuatu dengan data itu, tapi jangan teruskan data mentahnya ke pihak lain."
+        },
+        "inside": {
+          "question": "Apa saja isinya?",
+          "answer": "Hanya fakta: acaranya apa, kapan, di mana, siapa yang boleh datang, dan perusahaan mana yang disebut. Tidak ada caption, gambar, atau alamat email."
+        }
+      }
     },
     "billing": {
       "tab": "Tagihan",
-      "company": "Data untuk perusahaan",
       "active": "Aktif",
       "pastDue": "Pembayaran gagal",
-      "ending": "Dibatalkan",
-      "next": "Pembayaran berikutnya: {{price}} pada {{date}}",
-      "ends": "Kamu bisa memakainya sampai {{date}}. Kamu tidak akan ditagih lagi.",
-      "ended": "Sudah berakhir pada {{date}}.",
-      "pastDueText": "Pembayaran terakhirmu tidak berhasil. Ganti kartumu supaya paketmu tetap aktif.",
-      "card": "{{brand}} dengan akhiran {{last4}}",
+      "stopping": "Dibatalkan",
+      "over": "Berakhir",
+      "renews": "Diperpanjang {{date}}",
+      "ends": "Berakhir pada {{date}}. Kamu tidak akan ditagih lagi.",
+      "ended": "Sudah berakhir {{date}}",
+      "payBy": "Pembayaran terakhirmu gagal. Perbarui kartumu paling lambat {{date}} supaya paketmu tetap aktif.",
+      "paused": "Pembayaran terakhirmu gagal, jadi paketmu dijeda. Perbarui kartumu untuk mengaktifkannya lagi.",
+      "updateCard": "Perbarui kartu",
+      "card": "Kartu",
+      "cardNumber": "{{brand}} dengan akhiran {{last4}}",
       "cardExpires": "Berlaku sampai {{exp}}",
-      "changeCard": "Ganti kartu",
+      "noCard": "Belum ada kartu",
+      "changeCard": "Ubah",
+      "addCard": "Tambah kartu",
+      "plan": "Paket",
       "cancel": "Batalkan paket",
       "cancelTitle": "Batalkan paket {{plan}}?",
       "cancelText": "Kamu tetap bisa memakainya sampai {{date}}. Setelah itu paketnya berhenti, dan kamu tidak akan ditagih lagi.",
@@ -133,10 +220,13 @@
       "joinAgain": "Gabung lagi",
       "emptyTitle": "Belum ada paket",
       "emptyText": "Paket, kartu, dan bukti pembayaranmu akan muncul di sini.",
-      "emptyAction": "Lihat Wat's Next",
-      "payments": "Riwayat pembayaran",
+      "payments": "Pembayaran",
+      "noPayments": "Belum ada pembayaran",
       "open": "Belum dibayar",
+      "refunded": "Di-refund",
+      "partlyRefunded": "{{price}} di-refund",
       "receipt": "Bukti pembayaran",
+      "pay": "Bayar",
       "loadFailed": "Tagihanmu tidak bisa dimuat."
     },
     "keys": {

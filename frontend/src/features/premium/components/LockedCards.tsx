@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { usePremiumCheckout } from "@/features/premium/hooks/usePremium";
-import { planPhrase } from "@/features/premium/lib/premiumFormat";
-import { useJoinPlanStore } from "@/features/premium/store/joinPlan.store";
+import { JoinButton } from "@/features/premium/components/JoinButton";
+import type { Join } from "@/features/premium/hooks/usePremium";
 import { CARD_GRID_CLASS, EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 import type { ApiPremiumResponse } from "@/shared/generated";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
-import { LoadingButton } from "@/shared/ui/loading-button";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 /** Enough to fill the rows that show on the widest screen; the grid cuts off the rest. */
@@ -24,6 +22,7 @@ const LOCKED_GRID_CLASS =
 
 interface LockedCardsProps {
   offer: ApiPremiumResponse;
+  join: Join;
   /** The few cards anybody can see. */
   children: ReactNode;
   /** How many more a member sees; null while that is loading. */
@@ -31,10 +30,8 @@ interface LockedCardsProps {
 }
 
 /** The list as someone who has not joined sees it: a few real cards, then how many more there are. */
-export function LockedCards({ offer, children, more }: LockedCardsProps) {
+export function LockedCards({ offer, join, children, more }: LockedCardsProps) {
   const { t, i18n } = useTranslation();
-  const checkout = usePremiumCheckout();
-  const plan = useJoinPlanStore((state) => state.plan);
   return (
     <div data-slot="locked-cards">
       <div className={cn(CARD_GRID_CLASS, LOCKED_GRID_CLASS)} role="list" aria-busy={more === null}>
@@ -61,13 +58,7 @@ export function LockedCards({ offer, children, more }: LockedCardsProps) {
           </p>
           <p className="text-muted-foreground">{t("premium.locked.text")}</p>
         </Stack>
-        <LoadingButton
-          size="cta"
-          isLoading={checkout.leaving}
-          onClick={() => checkout.leave(plan)}
-        >
-          {t("premium.plans.join", { plan: planPhrase(plan, offer.prices, t, i18n.language) })}
-        </LoadingButton>
+        <JoinButton offer={offer} join={join} size="cta" />
       </Stack>
     </div>
   );

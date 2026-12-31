@@ -58,6 +58,10 @@ export interface UserProfile {
   promoterTosVersion: string | null;
   /** The site shows this account which hosts are not student clubs while campus events are tried out (`/users/me` `campus_events`). */
   campusEvents: boolean;
+  /** A membership of the career tier runs, a late or a cancelled one included. */
+  premiumMember: boolean;
+  /** The account has or had a plan of the career tier. */
+  premiumBilling: boolean;
 }
 
 // ── In-memory caches ────────────────────────────────────────────────

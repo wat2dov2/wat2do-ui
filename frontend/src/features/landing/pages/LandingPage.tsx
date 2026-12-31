@@ -7,6 +7,7 @@ import { LandingFaq } from "@/features/landing/components/LandingFaq";
 import { LandingHero } from "@/features/landing/components/LandingHero";
 import { LandingProblem } from "@/features/landing/components/LandingProblem";
 import { LandingSolution } from "@/features/landing/components/LandingSolution";
+import { CareerBand } from "@/features/premium/components/CareerBand";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Container, Stack } from "@/shared/layout";
 
@@ -15,7 +16,7 @@ interface LandingPageProps {
   snapshot: LandingSnapshot | null;
 }
 
-/** Problem first, then the fix: why students miss events and how Wat2Do ends that. */
+/** Problem first, then the fix: why students miss events and how Wat2Do ends that. The career tier's band shows only to whom it is open. */
 export function LandingPage({ snapshot }: LandingPageProps) {
   const { getSchoolName } = useSchoolDirectory();
   const schoolName = getSchoolName(useRequestSchool());
@@ -26,6 +27,7 @@ export function LandingPage({ snapshot }: LandingPageProps) {
         <LandingHero />
         <LandingProblem schoolName={schoolName} />
         <LandingSolution schoolName={schoolName} snapshot={snapshot} />
+        <CareerBand />
         <LandingFaq />
         <LandingClosing />
       </Stack>

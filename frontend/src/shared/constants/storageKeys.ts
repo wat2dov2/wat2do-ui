@@ -11,12 +11,14 @@
  *   carry it out too; it expires within the half hour), and
  *   the events, clubs and positions pages' search and filters, and the events
  *   page's view, per school (Tony, 2026-12-09: filters persist by default,
- *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out)
+ *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out),
+ *   the offer the visitor told the career tier they are after (Tony, 2026-12-31)
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
  * never opens again by itself, on any school's subdomain), whether this browser
- * accepts optional cookies (Tony, 2026-12-27), and whether it tries the ten
- * fast-app changes out (Tony, 2026-12-24).
+ * accepts optional cookies (Tony, 2026-12-27), whether it tries the ten
+ * fast-app changes out (Tony, 2026-12-24), and the link that brought it to the
+ * career tier (Tony, 2026-12-31: 30 days, only with optional cookies accepted).
  */
 
 export const STORAGE_KEYS = {
@@ -42,6 +44,10 @@ export const STORAGE_KEYS = {
   EVENT_FILTERS: "wat2do:event-filters",
   CLUB_FILTERS: "wat2do:club-filters",
   POSITION_FILTERS: "wat2do:position-filters",
+  // The offer the visitor is after, as they answered the career tier's question (careerChoice.store).
+  CAREER_FIELD: "wat2do:career-field",
+  // The code of the first link that brought this browser to the career tier (a site-wide cookie, linkCode).
+  CAREER_LINK: "wat2do_career_link",
 
   // Session (sessionStorage, not localStorage); the ID is stored only once optional cookies are accepted.
   SESSION_ID: "wat2do_session_id",

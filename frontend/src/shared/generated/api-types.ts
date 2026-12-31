@@ -1983,6 +1983,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/premium/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Premium Visit
+         * @description Count one visit by an advertised link. The answer is the same for a code that is not ours, which counts nowhere, and nothing about the visitor is kept.
+         */
+        post: operations["record_premium_visit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/premium/checkout": {
         parameters: {
             query?: never;
@@ -1994,7 +2014,7 @@ export interface paths {
         put?: never;
         /**
          * Start Premium Checkout
-         * @description Stripe's page to subscribe to a plan. It comes back to `/next?joined=1` once paid, else to `/next` (`/next/data` for the company plan), on the site of the school the request came from.
+         * @description Stripe's page to subscribe to a plan. It comes back to `/wat2offer?joined=1` once paid, else to `/wat2offer?unpaid=1` (`/data` for the company plan), on the site the request came from.
          */
         post: operations["start_premium_checkout"];
         delete?: never;
@@ -3071,6 +3091,29 @@ export interface components {
         };
         /** @description An event as the browse feed gives it, with its career labels. */
         CareerEvent: components["schemas"]["EventSummaryResponse"] & components["schemas"]["CareerLabels"];
+        /**
+         * @description How many events a list holds, and where. No event is in two of the parts;
+         *     what they leave of `total` is on other campuses that don't say who may come.
+         */
+        CareerEventCounts: {
+            /** Format: int64 */
+            total: number;
+            /**
+             * Format: int64
+             * @description Of the visitor's own school; 0 without one.
+             */
+            at_school: number;
+            /**
+             * Format: int64
+             * @description Of other schools, online.
+             */
+            online: number;
+            /**
+             * Format: int64
+             * @description On other campuses, where any student may come.
+             */
+            open: number;
+        };
         /**
          * @description One page of career events. Without a membership `locked` is true and only
          *     the few free events are in `items`, while `total` still counts them all.
@@ -4742,6 +4785,16 @@ export interface components {
              *     while campus events are tried out.
              */
             campus_events: boolean;
+            /**
+             * @description Whether a student membership of the career tier runs, a late or a
+             *     cancelled one included, so the menu leads to it.
+             */
+            premium_member: boolean;
+            /**
+             * @description Whether the account has or had any plan of the career tier, so the
+             *     settings show its billing.
+             */
+            premium_billing: boolean;
         };
         /** @description `Union[ClubMemberResponse, ClubInvitationResponse]`. */
         MemberOrInvitation: components["schemas"]["ClubMemberResponse"] | components["schemas"]["ClubInvitationResponse"];
@@ -5538,50 +5591,50 @@ export interface components {
             /** @description `MM/YY`. */
             exp: string;
         };
-        /** @description What the visitor's list holds, membership or not. */
+        PremiumCheckoutRequest: {
+            plan: components["schemas"]["PremiumPlan"];
+            /** @description The code of the link that first brought them; one that is not ours counts as none. */
+            from?: string | null;
+        };
+        /** @description What the visitor's lists hold, membership or not. */
         PremiumCounts: {
-            /** Format: int64 */
-            events: number;
-            /**
-             * Format: int64
-             * @description Events that are online.
-             */
-            online: number;
-            /**
-             * Format: int64
-             * @description Events that say another school's students may come.
-             */
-            open: number;
+            events: components["schemas"]["CareerEventCounts"];
+            /** @description Those of each `CareerTopicFilter`; one with none is left out. */
+            events_by_topic: {
+                [key: string]: components["schemas"]["CareerEventCounts"];
+            };
             /** Format: int64 */
             positions: number;
+            /** @description Positions of each `CareerTopicFilter`, the same way. */
+            positions_by_topic: {
+                [key: string]: number;
+            };
             /**
              * Format: int64
              * @description Different companies the events and positions name.
              */
             companies: number;
-            /** @description Events of each `CareerTopicFilter`; one with none is left out. */
-            by_topic: {
-                [key: string]: number;
-            };
-            /** @description Positions of each, the same way. */
-            positions_by_topic: {
-                [key: string]: number;
-            };
         };
         /** @enum {string} */
         PremiumCurrency: "cad" | "usd";
         PremiumInvoice: {
             /** Format: date-time */
             date: string;
+            plan: components["schemas"]["PremiumPlan"] | null;
             /** Format: int64 */
             amount_cents: number;
+            /**
+             * Format: int64
+             * @description How much of it was given back.
+             */
+            refunded_cents: number;
             currency: components["schemas"]["PremiumCurrency"];
             status: components["schemas"]["PremiumInvoiceStatus"];
             /** @description Stripe's page of it, with the receipt. */
             url: string | null;
         };
         /** @enum {string} */
-        PremiumInvoiceStatus: "paid" | "open" | "void";
+        PremiumInvoiceStatus: "paid" | "refunded" | "open" | "void";
         PremiumMembership: {
             plan: components["schemas"]["PremiumPlan"];
             status: components["schemas"]["PremiumMembershipStatus"];
@@ -5595,6 +5648,12 @@ export interface components {
              * @description When a cancelled one stops, or stopped; null until it is cancelled.
              */
             ends_at: string | null;
+            /**
+             * Format: date-time
+             * @description When a past-due one stops opening anything unless the payment goes
+             *     through, which can be over already; null for any other.
+             */
+            pay_by: string | null;
             /** Format: int64 */
             price_cents: number;
             currency: components["schemas"]["PremiumCurrency"];
@@ -5615,8 +5674,13 @@ export interface components {
             currency: components["schemas"]["PremiumCurrency"];
             /** Format: int64 */
             month_cents: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description For all of a term's `term_months` at once.
+             */
             term_cents: number;
+            /** Format: int64 */
+            term_months: number;
             /** Format: int64 */
             company_month_cents: number;
         };
@@ -5635,6 +5699,10 @@ export interface components {
             schools: number;
             counts: components["schemas"]["PremiumCounts"];
             data_limits: components["schemas"]["CareerDataLimits"];
+        };
+        PremiumVisitRequest: {
+            /** @description The code of the link they came by. */
+            from: string;
         };
         /** @description `PromoterEarningsResponse`. */
         PromoterEarningsResponse: {
@@ -10430,6 +10498,37 @@ export interface operations {
             };
         };
     };
+    record_premium_visit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumVisitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_premium_checkout: {
         parameters: {
             query?: never;
@@ -10439,7 +10538,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PremiumPlanRequest"];
+                "application/json": components["schemas"]["PremiumCheckoutRequest"];
             };
         };
         responses: {

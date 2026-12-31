@@ -1,19 +1,115 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Toate evenimentele de carieră la care merită să mergi.",
-    "intro": "Evenimentele de carieră de la universitatea ta, plus cele online sau deschise tuturor de la alte universități ({{schools}} în total). Costă doar {{price}} pe lună.",
+    "name": "Wat2Offer",
+    "see": "Vezi $t(premium.name)",
+    "question": {
+      "title": "Ce job îți dorești?",
+      "description": "Wat2Do îți arată ce se întâmplă la universitatea ta. $t(premium.name) adaugă evenimente de carieră de la alte universități ({{schools}} la număr), doar cele la care poți merge și tu."
+    },
+    "landing": "$t(premium.name) adaugă evenimente de carieră de la alte universități, doar cele la care poți merge și tu.",
+    "fields": {
+      "tech": {
+        "answer": "Programator",
+        "events": "eveniment tech la care poți merge",
+        "events_one": "eveniment tech la care poți merge",
+        "events_few": "evenimente tech la care poți merge",
+        "events_other": "de evenimente tech la care poți merge"
+      },
+      "consulting": {
+        "answer": "Consultant",
+        "events": "eveniment de consultanță la care poți merge",
+        "events_one": "eveniment de consultanță la care poți merge",
+        "events_few": "evenimente de consultanță la care poți merge",
+        "events_other": "de evenimente de consultanță la care poți merge"
+      },
+      "medicine": {
+        "answer": "Medic",
+        "events": "eveniment de medicină la care poți merge",
+        "events_one": "eveniment de medicină la care poți merge",
+        "events_few": "evenimente de medicină la care poți merge",
+        "events_other": "de evenimente de medicină la care poți merge"
+      },
+      "law": {
+        "answer": "Avocat",
+        "events": "eveniment de drept la care poți merge",
+        "events_one": "eveniment de drept la care poți merge",
+        "events_few": "evenimente de drept la care poți merge",
+        "events_other": "de evenimente de drept la care poți merge"
+      },
+      "finance": {
+        "answer": "Bancher",
+        "events": "eveniment de finanțe la care poți merge",
+        "events_one": "eveniment de finanțe la care poți merge",
+        "events_few": "evenimente de finanțe la care poți merge",
+        "events_other": "de evenimente de finanțe la care poți merge"
+      },
+      "engineering": {
+        "answer": "Inginer",
+        "events": "eveniment de inginerie la care poți merge",
+        "events_one": "eveniment de inginerie la care poți merge",
+        "events_few": "evenimente de inginerie la care poți merge",
+        "events_other": "de evenimente de inginerie la care poți merge"
+      },
+      "all": {
+        "answer": "Încă nu știu",
+        "events": "eveniment de carieră la care poți merge",
+        "events_one": "eveniment de carieră la care poți merge",
+        "events_few": "evenimente de carieră la care poți merge",
+        "events_other": "de evenimente de carieră la care poți merge"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} la universitatea ta",
+      "online": "{{number}} online",
+      "open": "{{number}} la alte universități (poate veni oricine)",
+      "rest": "La altă universitate mai e {{count}} eveniment la care nu scrie cine poate veni, așa că întreabă întâi clubul.",
+      "rest_one": "La altă universitate mai e {{count}} eveniment la care nu scrie cine poate veni, așa că întreabă întâi clubul.",
+      "rest_few": "La alte universități mai sunt {{count}} evenimente la care nu scrie cine poate veni, așa că întreabă întâi clubul.",
+      "rest_other": "La alte universități mai sunt {{count}} de evenimente la care nu scrie cine poate veni, așa că întreabă întâi clubul."
+    },
     "tag": {
       "hello": "Salut",
       "myNameIs": "mă numesc"
     },
     "plans": {
+      "title": "Abonează-te la $t(premium.name)",
       "label": "Cum plătești",
+      "byMonth": "Lunar",
+      "byTerm": "Semestrial",
+      "perMonth": "pe lună",
+      "perTerm": "pentru {{months}} luni",
+      "termSaves": "{{price}} pe lună",
       "month": "{{price}} pe lună",
-      "monthNote": "Anulezi oricând",
       "term": "{{price}} pe semestru",
-      "termNote": "Patru luni, adică {{price}} pe lună",
-      "join": "Abonează-te cu {{plan}}"
+      "join": "Abonează-te cu {{plan}}",
+      "note": "Anulezi oricând. Păstrezi planul până la finalul perioadei plătite."
+    },
+    "questions": {
+      "title": "Întrebări",
+      "schools": {
+        "question": "Pot merge la evenimente de la alte universități?",
+        "answer": "Da, la cele online și la cele deschise oricui. Ele apar primele. Când o postare nu spune cine poate veni, îți spunem să întrebi clubul înainte să mergi."
+      },
+      "source": {
+        "question": "De unde vin evenimentele astea?",
+        "answer": "Din ce postează cluburile de la universitățile pe care le urmărim ({{schools}} la număr). Le citim postările în fiecare zi și punem link la original."
+      },
+      "cancel": {
+        "question": "Ce se întâmplă dacă anulez?",
+        "answer": "Păstrezi planul până la finalul perioadei plătite și nu îți mai luăm bani niciodată. Butonul e în Setări, la Facturare."
+      },
+      "free": {
+        "question": "Ce rămâne gratis?",
+        "answer": "Tot ce e azi pe Wat2Do: fiecare eveniment, club și post de la universitatea ta. Asta rămâne gratis."
+      },
+      "job": {
+        "question": "Îmi găsiți un job?",
+        "answer": "Nu. Noi îți arătăm evenimentul, de vorbit vorbești tu."
+      }
+    },
+    "dataLink": {
+      "text": "Construiești ceva cu evenimente din campus?",
+      "action": "Ia datele"
     },
     "testMode": {
       "label": "Mod de test",
@@ -22,9 +118,10 @@
     "joined": {
       "title": "Bine ai venit, {{name}}.",
       "titleNoName": "Bine ai venit.",
-      "text": "Alege un domeniu mai jos și vezi ce urmează.",
+      "text": "Uite ce urmează. Mergi și intră în vorbă.",
       "waiting": "Îți confirmăm plata. Durează câteva secunde.",
-      "late": "Plata ta durează mai mult ca de obicei. Verifică din nou peste un minut."
+      "late": "Plata ta durează mai mult ca de obicei. Verifică din nou peste un minut.",
+      "unpaid": "Nu ți-am luat bani."
     },
     "list": {
       "events": "eveniment de carieră",
@@ -69,36 +166,22 @@
       "title": "Încă {{number}}",
       "text": "Abonează-te ca să vezi restul."
     },
-    "inside": {
-      "title": "Ce primești",
-      "eventsTitle": "Evenimente de la alte universități la care chiar poți merge",
-      "eventsText": "Primele apar cele online sau deschise oricărui student. Când o postare nu spune cine poate veni, îți scriem pe card să întrebi clubul.",
-      "campusTitle": "Tot ce se întâmplă în campusul tău",
-      "campusText": "Întâlniri cu recrutori, concursuri de studii de caz, discuții la o cafea și workshopuri.",
-      "companiesTitle": "Cine va fi acolo",
-      "companiesText": "Când o companie organizează, sponsorizează sau participă, îi vezi numele înainte să mergi.",
-      "fieldsTitle": "Doar domeniul tău",
-      "fieldsText": "Tech, consultanță, medicină, inginerie, drept și altele. Alege unul și vezi doar ce ține de el.",
-      "note": "Online acum: {{online}} din {{events}}. Deschise oricărei universități: {{open}}. Anulezi oricând și păstrezi accesul până la finalul perioadei plătite."
-    },
-    "company": {
-      "title": "Recrutezi studenți?",
-      "text": "Primești aceleași evenimente ca date pentru echipa ta, cu {{price}} pe lună.",
-      "action": "Vezi datele pentru companii"
-    },
-    "pointer": {
-      "title": "Cauți și dincolo de campus?",
-      "text": "Wat's Next adaugă evenimentele de carieră online și deschise tuturor de la alte universități: {{schools}} în total.",
-      "action": "Aruncă o privire"
-    },
     "data": {
-      "title": "Evenimente de carieră din campusuri, ca date.",
-      "intro": "Toate evenimentele de carieră care urmează, printr-un singur API simplu. Universități incluse: {{schools}}. Preț: {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Date despre evenimentele din campusuri, pentru orice construiești.",
+      "intro": "Toate evenimentele de carieră care urmează, printr-un API simplu, pentru proiectul sau afacerea ta. Universități incluse: {{schools}}. Preț: {{price}} pe lună.",
       "getKey": "Ia o cheie cu {{plan}}",
       "manageKeys": "Gestionează cheile",
       "joined": "Bine ai venit. Creează prima cheie și poți începe.",
+      "uses": {
+        "label": "Ce ai putea construi cu ele",
+        "bot": "Un bot pentru serverul tău de Discord",
+        "newsletter": "Un newsletter",
+        "app": "O aplicație sau un proiect personal",
+        "research": "Cercetare"
+      },
       "recordTitle": "O înregistrare",
-      "recordText": "Un eveniment real, exact cum îl trimite API-ul. Doar informații concrete: fără descrieri din postări, poze sau adrese de e-mail.",
+      "recordText": "Un eveniment real, exact cum îl trimite API-ul.",
       "tryTitle": "Încearcă",
       "tryText": "Cererea asta caută evenimente tech online. Pune cheia ta în loc de w2d_your_key.",
       "filtersTitle": "Filtre",
@@ -113,21 +196,41 @@
         "cursor": "next_cursor din ultimul răspuns, ca să primești pagina următoare"
       },
       "limitsTitle": "Limite",
-      "limits": "Cereri pe minut: {{minute}}. Cereri pe lună: {{month}}. Înregistrări pe pagină: {{page}}."
+      "limits": "Cereri pe minut: {{minute}}. Cereri pe lună: {{month}}. Înregistrări pe pagină: {{page}}.",
+      "questions": {
+        "show": {
+          "question": "Le pot arăta utilizatorilor mei?",
+          "answer": "Da. Folosește datele în aplicația ta, în bot, în newsletter sau în cercetare."
+        },
+        "resell": {
+          "question": "Pot să revând datele brute?",
+          "answer": "Nu. Construiește ceva cu ele, dar nu da mai departe datele în sine."
+        },
+        "inside": {
+          "question": "Ce conțin datele?",
+          "answer": "Doar fapte: ce, când, unde, cine poate veni și ce companii sunt menționate. Fără textele postărilor, fără poze și fără adrese de e-mail."
+        }
+      }
     },
     "billing": {
       "tab": "Facturare",
-      "company": "Date pentru companii",
       "active": "Activ",
       "pastDue": "Plată eșuată",
-      "ending": "Anulat",
-      "next": "Următoarea plată: {{price}} pe {{date}}",
-      "ends": "Ai acces până pe {{date}}. Nu îți mai luăm bani.",
-      "ended": "S-a încheiat pe {{date}}.",
-      "pastDueText": "Ultima plată nu a mers. Schimbă cardul ca să îți păstrezi planul.",
-      "card": "{{brand}} care se termină în {{last4}}",
+      "stopping": "Anulat",
+      "over": "Încheiat",
+      "renews": "Se reînnoiește pe {{date}}",
+      "ends": "Se încheie pe {{date}}. Nu îți mai luăm bani.",
+      "ended": "S-a încheiat pe {{date}}",
+      "payBy": "Ultima plată nu a mers. Actualizează cardul până pe {{date}} ca să păstrezi planul.",
+      "paused": "Ultima plată nu a mers, așa că planul e în pauză. Actualizează cardul ca să îl reactivezi.",
+      "updateCard": "Actualizează cardul",
+      "card": "Card",
+      "cardNumber": "{{brand}} care se termină în {{last4}}",
       "cardExpires": "Expiră: {{exp}}",
-      "changeCard": "Schimbă cardul",
+      "noCard": "Niciun card salvat",
+      "changeCard": "Schimbă",
+      "addCard": "Adaugă card",
+      "plan": "Plan",
       "cancel": "Anulează planul",
       "cancelTitle": "Anulezi planul {{plan}}?",
       "cancelText": "Îl păstrezi până pe {{date}}. După aceea se oprește și nu îți mai luăm bani.",
@@ -137,10 +240,13 @@
       "joinAgain": "Abonează-te iar",
       "emptyTitle": "Încă nu ai un plan",
       "emptyText": "Aici vei găsi planul, cardul și chitanțele tale.",
-      "emptyAction": "Vezi Wat's Next",
-      "payments": "Plăți anterioare",
+      "payments": "Plăți",
+      "noPayments": "Încă nu ai plăți",
       "open": "Neplătită",
+      "refunded": "Rambursată",
+      "partlyRefunded": "Rambursat: {{price}}",
       "receipt": "Chitanță",
+      "pay": "Plătește",
       "loadFailed": "Nu am putut încărca datele de facturare."
     },
     "keys": {

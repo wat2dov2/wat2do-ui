@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Every career event worth showing up to.",
-    "intro": "Career events at your school, plus the online and open ones at {{schools}} others. It's just {{price}} a month.",
+    "name": "Wat2Offer",
+    "see": "See $t(premium.name)",
+    "question": {
+      "title": "What offer are you after?",
+      "description": "Wat2Do shows you what's on at your school. $t(premium.name) adds the career events at {{schools}} others that you can go to."
+    },
+    "landing": "$t(premium.name) adds the career events at other schools that you can go to.",
+    "fields": {
+      "tech": {
+        "answer": "Software engineer",
+        "events": "tech event you can go to",
+        "events_other": "tech events you can go to"
+      },
+      "consulting": {
+        "answer": "Consultant",
+        "events": "consulting event you can go to",
+        "events_other": "consulting events you can go to"
+      },
+      "medicine": {
+        "answer": "Doctor",
+        "events": "medicine event you can go to",
+        "events_other": "medicine events you can go to"
+      },
+      "law": {
+        "answer": "Lawyer",
+        "events": "law event you can go to",
+        "events_other": "law events you can go to"
+      },
+      "finance": {
+        "answer": "Banker",
+        "events": "finance event you can go to",
+        "events_other": "finance events you can go to"
+      },
+      "engineering": {
+        "answer": "Engineer",
+        "events": "engineering event you can go to",
+        "events_other": "engineering events you can go to"
+      },
+      "all": {
+        "answer": "Not sure yet",
+        "events": "career event you can go to",
+        "events_other": "career events you can go to"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} at your school",
+      "online": "{{number}} online",
+      "open": "{{number}} at other schools open to anyone",
+      "rest": "{{count}} more at another school doesn't say who can come, so ask the club first.",
+      "rest_other": "{{count}} more at other schools don't say who can come, so ask the club first."
+    },
     "tag": {
       "hello": "Hello",
       "myNameIs": "my name is"
     },
     "plans": {
+      "title": "Join $t(premium.name)",
       "label": "How to pay",
+      "byMonth": "By the month",
+      "byTerm": "By the term",
+      "perMonth": "a month",
+      "perTerm": "for {{months}} months",
+      "termSaves": "{{price}} a month",
       "month": "{{price}} a month",
-      "monthNote": "Cancel any time",
       "term": "{{price}} a term",
-      "termNote": "Four months, so {{price}} a month",
-      "join": "Join for {{plan}}"
+      "join": "Join for {{plan}}",
+      "note": "Cancel any time. You keep it until the end of what you paid for."
+    },
+    "questions": {
+      "title": "Questions",
+      "schools": {
+        "question": "Can I go to events at other schools?",
+        "answer": "Yes, the online ones and the ones open to anyone. They come first. When a post doesn't say who can come, we tell you to ask the club before you go."
+      },
+      "source": {
+        "question": "Where do these events come from?",
+        "answer": "From what student clubs post at {{schools}} schools. We read their posts every day and link to the original."
+      },
+      "cancel": {
+        "question": "What if I cancel?",
+        "answer": "You keep it until the end of what you paid for, and you're never charged again. The button is in Settings, under Billing."
+      },
+      "free": {
+        "question": "What's still free?",
+        "answer": "Everything on Wat2Do today: every event, club and position at your school. That stays free."
+      },
+      "job": {
+        "question": "Do you get me a job?",
+        "answer": "No. You get the event, you do the talking."
+      }
+    },
+    "dataLink": {
+      "text": "Building something with campus events?",
+      "action": "Get the data"
     },
     "testMode": {
       "label": "Test mode",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "You're in, {{name}}.",
       "titleNoName": "You're in.",
-      "text": "Pick a field below and see what's coming up.",
+      "text": "Here's what's coming up. Go say hi.",
       "waiting": "Confirming your payment. This takes a few seconds.",
-      "late": "Your payment is taking longer than usual. Check again in a minute."
+      "late": "Your payment is taking longer than usual. Check again in a minute.",
+      "unpaid": "You weren't charged."
     },
     "list": {
       "events": "career event",
@@ -65,36 +146,22 @@
       "title": "{{number}} more",
       "text": "Join to see the rest."
     },
-    "inside": {
-      "title": "What you get",
-      "eventsTitle": "Events at other schools you can actually go to",
-      "eventsText": "The ones that are online or open to any student come first. When a post doesn't say who can come, the card tells you to ask the club.",
-      "campusTitle": "Everything on your own campus",
-      "campusText": "Recruiter talks, case competitions, coffee chats and workshops.",
-      "companiesTitle": "Who will be there",
-      "companiesText": "When a company hosts, sponsors or comes along, you see its name before you go.",
-      "fieldsTitle": "Only your field",
-      "fieldsText": "Tech, consulting, medicine, engineering, law and more. Pick one and see just that.",
-      "note": "Online right now: {{online}} of {{events}}. Open to any school: {{open}}. Cancel any time and keep it until the end of the time you paid for."
-    },
-    "company": {
-      "title": "Hiring students?",
-      "text": "Get the same events as data for your team, {{price}} a month.",
-      "action": "See the company data"
-    },
-    "pointer": {
-      "title": "Looking beyond campus?",
-      "text": "Wat's Next adds the online and open career events at {{schools}} other schools.",
-      "action": "Take a look"
-    },
     "data": {
-      "title": "Campus career events, as data.",
-      "intro": "Every upcoming career event at {{schools}} schools, through one simple API. It's {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Campus events as data, for whatever you're building.",
+      "intro": "Every upcoming career event at {{schools}} schools through one simple API, for your own project or business. {{price}} a month.",
       "getKey": "Get a key for {{plan}}",
       "manageKeys": "Manage your keys",
       "joined": "You're in. Make your first key and you can start.",
+      "uses": {
+        "label": "What you could build with it",
+        "bot": "A bot for your Discord server",
+        "newsletter": "A newsletter",
+        "app": "An app or side project",
+        "research": "Research"
+      },
       "recordTitle": "One record",
-      "recordText": "A real event, exactly as the API sends it. Only facts: no captions, pictures or emails.",
+      "recordText": "A real event, exactly as the API sends it.",
       "tryTitle": "Try it",
       "tryText": "This asks for online tech events. Put your own key in place of w2d_your_key.",
       "filtersTitle": "Filters",
@@ -109,21 +176,41 @@
         "cursor": "next_cursor from the last answer, to get the next page"
       },
       "limitsTitle": "Limits",
-      "limits": "{{minute}} requests a minute, {{month}} a month and {{page}} records a page."
+      "limits": "{{minute}} requests a minute, {{month}} a month and {{page}} records a page.",
+      "questions": {
+        "show": {
+          "question": "Can I show it to my users?",
+          "answer": "Yes. Use it in your app, your bot, your newsletter or your research."
+        },
+        "resell": {
+          "question": "May I resell the raw data?",
+          "answer": "No. Build something with it, but don't pass the data itself on."
+        },
+        "inside": {
+          "question": "What is in it?",
+          "answer": "Only facts: what, when, where, who can come and which companies are named. No captions, pictures or emails."
+        }
+      }
     },
     "billing": {
       "tab": "Billing",
-      "company": "Company data",
       "active": "Active",
       "pastDue": "Payment failed",
-      "ending": "Cancelled",
-      "next": "Next payment: {{price}} on {{date}}",
-      "ends": "You have it until {{date}}. You won't be charged again.",
-      "ended": "It ended on {{date}}.",
-      "pastDueText": "Your last payment didn't go through. Change your card to keep your plan.",
-      "card": "{{brand}} ending in {{last4}}",
+      "stopping": "Cancelled",
+      "over": "Ended",
+      "renews": "Renews on {{date}}",
+      "ends": "Ends on {{date}}. You won't be charged again.",
+      "ended": "Ended on {{date}}",
+      "payBy": "Your last payment didn't go through. Update your card by {{date}} to keep it.",
+      "paused": "Your last payment didn't go through, so it's paused. Update your card to turn it back on.",
+      "updateCard": "Update card",
+      "card": "Card",
+      "cardNumber": "{{brand}} ending in {{last4}}",
       "cardExpires": "Expires {{exp}}",
-      "changeCard": "Change card",
+      "noCard": "No card saved",
+      "changeCard": "Change",
+      "addCard": "Add card",
+      "plan": "Plan",
       "cancel": "Cancel plan",
       "cancelTitle": "Cancel {{plan}}?",
       "cancelText": "You keep it until {{date}}. After that it stops, and you won't be charged again.",
@@ -133,10 +220,13 @@
       "joinAgain": "Join again",
       "emptyTitle": "No plan yet",
       "emptyText": "Your plan, your card and your receipts will be here.",
-      "emptyAction": "See Wat's Next",
-      "payments": "Past payments",
+      "payments": "Payments",
+      "noPayments": "No payments yet",
       "open": "Not paid",
+      "refunded": "Refunded",
+      "partlyRefunded": "{{price}} refunded",
       "receipt": "Receipt",
+      "pay": "Pay",
       "loadFailed": "Couldn't load your billing."
     },
     "keys": {

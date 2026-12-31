@@ -12,6 +12,7 @@ import type { CareerEvent, CareerPage, CareerPosition } from "@/features/premium
 import { LockedCards } from "@/features/premium/components/LockedCards";
 import { CareerEventFacts, CareerPositionSchool } from "@/features/premium/components/CareerFacts";
 import { SchoolNote } from "@/features/premium/components/SchoolNote";
+import type { Join } from "@/features/premium/hooks/usePremium";
 import { careerBadges, careerPosition, companyLine } from "@/features/premium/lib/careerCard";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { EmptyState } from "@/shared/feedback";
@@ -44,19 +45,26 @@ function NextPage({ onNearEnd, children }: { onNearEnd: () => void; children: Re
 }
 
 interface CareerListProps<T> {
-  offer: ApiPremiumResponse;
   query: UseInfiniteQueryResult<InfiniteData<CareerPage<T>>>;
   /** Given while a filter or search is on. */
   onReset?: () => void;
 }
 
+/** What the end of the list needs to say how to go on. */
+interface Offered {
+  offer: ApiPremiumResponse;
+  join: Join;
+}
+
 interface CareerCardsProps<T> extends CareerListProps<T> {
+  /** Given for somebody who has not joined: the list ends after its free cards. */
+  offered?: Offered;
   skeleton: ReactNode;
   renderCard: (item: T, index: number) => ReactNode;
 }
 
 /** One list of the career tier in the site's card grid: loading, empty, failed, a member's, or cut off after the free cards. */
-function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderCard, onReset }: CareerCardsProps<T>) {
+function CareerCards<T extends { id: number }>({ offered, query, skeleton, renderCard, onReset }: CareerCardsProps<T>) {
   const { t } = useTranslation();
   const { fetchNextPage } = query;
   // Asked again while a page is on its way, it waits for that one.
@@ -64,7 +72,6 @@ function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderC
   const pages = query.data?.pages;
   const items = pages?.flatMap((page) => page.items) ?? [];
   const total = pages?.[0]?.total ?? 0;
-  const locked = pages?.[0]?.locked ?? offer.access === "none";
 
   if (query.isError && !pages) {
     return (
@@ -89,9 +96,9 @@ function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderC
     Array.from({ length: count }, (_, index) => <div key={`loading-${index}`} aria-hidden="true" className="h-full min-w-0">{skeleton}</div>);
   const cards = pages
     ? items.map((item, index) => <div key={item.id} role="listitem" className="h-full min-w-0">{renderCard(item, index)}</div>)
-    : placeholders(locked ? FREE_CARD_COUNT : LOADING_CARD_COUNT);
-  if (locked && (!pages || total > items.length)) {
-    return <LockedCards offer={offer} more={pages ? total - items.length : null}>{cards}</LockedCards>;
+    : placeholders(offered ? FREE_CARD_COUNT : LOADING_CARD_COUNT);
+  if (offered && (!pages || total > items.length)) {
+    return <LockedCards {...offered} more={pages ? total - items.length : null}>{cards}</LockedCards>;
   }
   return (
     <div className={cn(CARD_GRID_CLASS, "relative isolate")} role="list" aria-busy={!pages}>
@@ -107,7 +114,7 @@ function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderC
   );
 }
 
-export function CareerEventCards({ offer, query, onReset }: CareerListProps<CareerEvent>) {
+export function CareerEventCards({ query, offered, onReset }: CareerListProps<CareerEvent> & { offered?: Offered }) {
   const { t, i18n } = useTranslation();
   const { school: ownSchool } = useAuthState();
   const [opened, setOpened] = useState<Event | null>(null);
@@ -127,7 +134,7 @@ export function CareerEventCards({ offer, query, onReset }: CareerListProps<Care
   return (
     <>
       <CareerCards
-        offer={offer}
+        offered={offered}
         query={query}
         skeleton={<EventCardSkeleton companies />}
         onReset={onReset}
@@ -145,7 +152,7 @@ export function CareerEventCards({ offer, query, onReset }: CareerListProps<Care
   );
 }
 
-export function CareerPositionCards({ offer, query, onReset }: CareerListProps<CareerPosition>) {
+export function CareerPositionCards({ query, onReset }: CareerListProps<CareerPosition>) {
   const [opened, setOpened] = useState<Position | null>(null);
   const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
   const positions = useMemo(() => items.map(careerPosition), [items]);
@@ -153,7 +160,6 @@ export function CareerPositionCards({ offer, query, onReset }: CareerListProps<C
   return (
     <>
       <CareerCards
-        offer={offer}
         query={query}
         skeleton={<PositionCardSkeleton />}
         onReset={onReset}

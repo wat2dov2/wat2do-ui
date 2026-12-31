@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "每一场值得去的求职活动。",
-    "intro": "你学校的求职活动，加上另外 {{schools}} 所学校的线上和开放活动。每月只要 {{price}}。",
+    "name": "Wat2Offer",
+    "see": "了解 $t(premium.name)",
+    "question": {
+      "title": "你想拿到什么工作的 offer？",
+      "description": "在 Wat2Do 上，你能看到自己学校的活动。有了 $t(premium.name)，还能看到另外 {{schools}} 所学校里你能参加的职业活动。"
+    },
+    "landing": "有了 $t(premium.name)，你还能看到其他学校里你能参加的职业活动。",
+    "fields": {
+      "tech": {
+        "answer": "软件工程师",
+        "events": "个你可以参加的科技活动",
+        "events_other": "个你可以参加的科技活动"
+      },
+      "consulting": {
+        "answer": "咨询顾问",
+        "events": "个你可以参加的咨询行业活动",
+        "events_other": "个你可以参加的咨询行业活动"
+      },
+      "medicine": {
+        "answer": "医生",
+        "events": "个你可以参加的医学活动",
+        "events_other": "个你可以参加的医学活动"
+      },
+      "law": {
+        "answer": "律师",
+        "events": "个你可以参加的法律类活动",
+        "events_other": "个你可以参加的法律类活动"
+      },
+      "finance": {
+        "answer": "投行分析师",
+        "events": "个你可以参加的金融类活动",
+        "events_other": "个你可以参加的金融类活动"
+      },
+      "engineering": {
+        "answer": "工程师",
+        "events": "个你可以参加的工程类活动",
+        "events_other": "个你可以参加的工程类活动"
+      },
+      "all": {
+        "answer": "还没想好",
+        "events": "个你可以参加的职业活动",
+        "events_other": "个你可以参加的职业活动"
+      }
+    },
+    "where": {
+      "at_school": "你的学校 {{number}} 个",
+      "online": "线上 {{number}} 个",
+      "open": "其他学校对所有人开放的 {{number}} 个",
+      "rest": "其他学校还有 {{count}} 个活动没写谁可以参加，请先问问社团。",
+      "rest_other": "其他学校还有 {{count}} 个活动没写谁可以参加，请先问问社团。"
+    },
     "tag": {
       "hello": "你好",
       "myNameIs": "我叫"
     },
     "plans": {
+      "title": "加入 $t(premium.name)",
       "label": "付款方式",
+      "byMonth": "按月付",
+      "byTerm": "按学期付",
+      "perMonth": "/ 月",
+      "perTerm": "/ {{months}} 个月",
+      "termSaves": "每月 {{price}}",
       "month": "每月 {{price}}",
-      "monthNote": "随时可以取消",
       "term": "每四个月 {{price}}",
-      "termNote": "共四个月，相当于每月 {{price}}",
-      "join": "{{plan}}，立即加入"
+      "join": "{{plan}}，立即加入",
+      "note": "随时可以取消。取消后，你仍可以用到已付费的期限结束。"
+    },
+    "questions": {
+      "title": "常见问题",
+      "schools": {
+        "question": "我可以参加其他学校的活动吗？",
+        "answer": "可以，线上活动和对所有人开放的活动都能参加，它们会排在最前面。如果帖子没写谁可以参加，我们会提醒你去之前先问问社团。"
+      },
+      "source": {
+        "question": "这些活动是从哪里来的？",
+        "answer": "来自 {{schools}} 所学校的学生社团发布的帖子。我们每天都会读这些帖子，并附上原帖链接。"
+      },
+      "cancel": {
+        "question": "取消了会怎样？",
+        "answer": "你仍可以用到已付费的期限结束，而且不会再扣款。取消按钮在“设置”的“账单”里。"
+      },
+      "free": {
+        "question": "哪些还是免费的？",
+        "answer": "Wat2Do 现有的全部内容：你学校的每个活动、社团和职位。这些会一直免费。"
+      },
+      "job": {
+        "question": "你们会帮我找到工作吗？",
+        "answer": "不会。活动我们帮你找，聊天得靠你自己。"
+      }
+    },
+    "dataLink": {
+      "text": "想用校园活动做点东西？",
+      "action": "获取数据"
     },
     "testMode": {
       "label": "测试模式",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "{{name}}，你已加入。",
       "titleNoName": "你已加入。",
-      "text": "在下面选一个领域，看看接下来有什么。",
+      "text": "这些是即将举行的活动。去打个招呼吧。",
       "waiting": "正在确认你的付款，需要几秒钟。",
-      "late": "这次付款比平时慢。请一分钟后再来看看。"
+      "late": "这次付款比平时慢。请一分钟后再来看看。",
+      "unpaid": "没有扣款。"
     },
     "list": {
       "events": "场求职活动",
@@ -65,36 +146,22 @@
       "title": "还有 {{number}} 个",
       "text": "加入后就能看到其余的。"
     },
-    "inside": {
-      "title": "你会得到什么",
-      "eventsTitle": "你真的能去的外校活动",
-      "eventsText": "线上活动和对所有学生开放的活动排在前面。如果帖子没说谁可以参加，卡片会提醒你先问社团。",
-      "campusTitle": "你自己校园里的全部活动",
-      "campusText": "招聘人员分享、案例比赛、咖啡交流和工作坊。",
-      "companiesTitle": "谁会到场",
-      "companiesText": "有公司主办、赞助或参加时，你去之前就能看到公司名字。",
-      "fieldsTitle": "只看你的领域",
-      "fieldsText": "科技、咨询、医学、工程、法律等等。选一个，就只看这个领域。",
-      "note": "目前线上：{{events}} 场中有 {{online}} 场。对所有学校开放：{{open}} 场。随时可以取消，已付款的时间内仍可继续使用。"
-    },
-    "company": {
-      "title": "在招聘学生吗？",
-      "text": "把同样的活动数据提供给你的团队，每月 {{price}}。",
-      "action": "查看企业数据"
-    },
-    "pointer": {
-      "title": "想看看校园以外的活动？",
-      "text": "Wat's Next 还收录了另外 {{schools}} 所学校的线上和开放求职活动。",
-      "action": "去看看"
-    },
     "data": {
-      "title": "校园求职活动数据。",
-      "intro": "{{schools}} 所学校即将举行的每一场求职活动，一个简单的 API 就能获取。{{plan}}。",
+      "name": "Wat2Do data",
+      "title": "校园活动数据，用来做你想做的项目。",
+      "intro": "通过一个简单的 API，获取 {{schools}} 所学校所有即将举行的职业活动，用于你自己的项目或生意。每月 {{price}}。",
       "getKey": "获取密钥，{{plan}}",
       "manageKeys": "管理你的密钥",
       "joined": "你已加入。创建第一个密钥就可以开始了。",
+      "uses": {
+        "label": "你可以用它做什么",
+        "bot": "给你的 Discord 服务器做个机器人",
+        "newsletter": "邮件简报",
+        "app": "应用或业余项目",
+        "research": "研究"
+      },
       "recordTitle": "一条记录",
-      "recordText": "一场真实的活动，和 API 返回的内容完全一样。只有事实：没有帖子文字、图片或邮箱。",
+      "recordText": "一个真实的活动，和 API 返回的内容完全一样。",
       "tryTitle": "试一试",
       "tryText": "这个请求会查找线上的科技活动。把 w2d_your_key 换成你自己的密钥。",
       "filtersTitle": "筛选条件",
@@ -109,21 +176,41 @@
         "cursor": "上一次返回的 next_cursor，用来获取下一页"
       },
       "limitsTitle": "限制",
-      "limits": "每分钟 {{minute}} 次请求，每月 {{month}} 次，每页 {{page}} 条记录。"
+      "limits": "每分钟 {{minute}} 次请求，每月 {{month}} 次，每页 {{page}} 条记录。",
+      "questions": {
+        "show": {
+          "question": "可以展示给我的用户看吗？",
+          "answer": "可以。你可以把它用在你的应用、机器人、邮件简报或研究里。"
+        },
+        "resell": {
+          "question": "我可以转售原始数据吗？",
+          "answer": "不可以。你可以用它做东西，但不要把数据本身转给别人。"
+        },
+        "inside": {
+          "question": "里面有什么？",
+          "answer": "只有事实信息：活动内容、时间、地点、谁可以参加，以及提到了哪些公司。不含帖子文案、图片或邮箱。"
+        }
+      }
     },
     "billing": {
       "tab": "账单",
-      "company": "企业数据",
       "active": "生效中",
       "pastDue": "付款失败",
-      "ending": "已取消",
-      "next": "下次付款：{{date}}，{{price}}",
-      "ends": "你可以用到 {{date}}，之后不会再扣款。",
-      "ended": "已于 {{date}} 结束。",
-      "pastDueText": "上一次付款没有成功。请更换银行卡以保留你的方案。",
-      "card": "{{brand}} 尾号 {{last4}}",
+      "stopping": "已取消",
+      "over": "已结束",
+      "renews": "将于 {{date}} 续订",
+      "ends": "将于 {{date}} 结束，不会再扣款。",
+      "ended": "已于 {{date}} 结束",
+      "payBy": "你上次的付款没有成功。请在 {{date}} 之前（含当天）更新银行卡，以保留方案。",
+      "paused": "你上次的付款没有成功，方案已暂停。更新银行卡即可恢复。",
+      "updateCard": "更新银行卡",
+      "card": "银行卡",
+      "cardNumber": "{{brand}} 尾号 {{last4}}",
       "cardExpires": "有效期至 {{exp}}",
-      "changeCard": "更换银行卡",
+      "noCard": "还没有保存银行卡",
+      "changeCard": "更换",
+      "addCard": "添加银行卡",
+      "plan": "方案",
       "cancel": "取消方案",
       "cancelTitle": "取消 {{plan}}？",
       "cancelText": "你可以用到 {{date}}。之后就会停止，不会再扣款。",
@@ -133,10 +220,13 @@
       "joinAgain": "重新加入",
       "emptyTitle": "还没有方案",
       "emptyText": "你的方案、银行卡和收据会显示在这里。",
-      "emptyAction": "查看 Wat's Next",
-      "payments": "过往付款",
+      "payments": "付款记录",
+      "noPayments": "还没有付款记录",
       "open": "未付款",
+      "refunded": "已退款",
+      "partlyRefunded": "已退款 {{price}}",
       "receipt": "收据",
+      "pay": "付款",
       "loadFailed": "无法加载你的账单。"
     },
     "keys": {

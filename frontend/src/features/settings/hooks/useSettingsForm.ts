@@ -51,6 +51,8 @@ const DEFAULT_PROFILE: UserProfile = {
   promoterTosAcceptedAt: null,
   promoterTosVersion: null,
   campusEvents: false,
+  premiumMember: false,
+  premiumBilling: false,
 };
 
 export interface AppearanceSettingsDraft {

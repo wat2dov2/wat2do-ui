@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Mọi sự kiện nghề nghiệp đáng để tham dự.",
-    "intro": "Sự kiện nghề nghiệp ở trường bạn, cộng với các sự kiện trực tuyến và mở cho mọi người tại {{schools}} trường khác. Chỉ {{price}} một tháng.",
+    "name": "Wat2Offer",
+    "see": "Xem $t(premium.name)",
+    "question": {
+      "title": "Bạn muốn được nhận làm nghề gì?",
+      "description": "Wat2Do cho bạn biết ở trường mình đang có gì. $t(premium.name) thêm các sự kiện nghề nghiệp bạn có thể đến ở {{schools}} trường khác."
+    },
+    "landing": "$t(premium.name) thêm các sự kiện nghề nghiệp ở trường khác mà bạn có thể đến.",
+    "fields": {
+      "tech": {
+        "answer": "Kỹ sư phần mềm",
+        "events": "sự kiện công nghệ bạn có thể đến",
+        "events_other": "sự kiện công nghệ bạn có thể đến"
+      },
+      "consulting": {
+        "answer": "Nhà tư vấn",
+        "events": "sự kiện ngành tư vấn bạn có thể đến",
+        "events_other": "sự kiện ngành tư vấn bạn có thể đến"
+      },
+      "medicine": {
+        "answer": "Bác sĩ",
+        "events": "sự kiện y khoa bạn có thể đến",
+        "events_other": "sự kiện y khoa bạn có thể đến"
+      },
+      "law": {
+        "answer": "Luật sư",
+        "events": "sự kiện ngành luật bạn có thể đến",
+        "events_other": "sự kiện ngành luật bạn có thể đến"
+      },
+      "finance": {
+        "answer": "Banker",
+        "events": "sự kiện tài chính bạn có thể đến",
+        "events_other": "sự kiện tài chính bạn có thể đến"
+      },
+      "engineering": {
+        "answer": "Kỹ sư",
+        "events": "sự kiện ngành kỹ thuật bạn có thể đến",
+        "events_other": "sự kiện ngành kỹ thuật bạn có thể đến"
+      },
+      "all": {
+        "answer": "Chưa rõ",
+        "events": "sự kiện nghề nghiệp bạn có thể đến",
+        "events_other": "sự kiện nghề nghiệp bạn có thể đến"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} ở trường của bạn",
+      "online": "{{number}} trực tuyến",
+      "open": "{{number}} ở trường khác (mở cho mọi người)",
+      "rest": "Còn {{count}} sự kiện ở trường khác không nói rõ ai được đến, nên hãy hỏi câu lạc bộ trước.",
+      "rest_other": "Còn {{count}} sự kiện ở trường khác không nói rõ ai được đến, nên hãy hỏi câu lạc bộ trước."
+    },
     "tag": {
       "hello": "Xin chào",
       "myNameIs": "tên tôi là"
     },
     "plans": {
+      "title": "Tham gia $t(premium.name)",
       "label": "Cách thanh toán",
+      "byMonth": "Theo tháng",
+      "byTerm": "Theo học kỳ",
+      "perMonth": "một tháng",
+      "perTerm": "cho {{months}} tháng",
+      "termSaves": "{{price}} một tháng",
       "month": "{{price}} một tháng",
-      "monthNote": "Hủy bất cứ lúc nào",
       "term": "{{price}} cho bốn tháng",
-      "termNote": "Bốn tháng, tức là {{price}} một tháng",
-      "join": "Tham gia với {{plan}}"
+      "join": "Tham gia với {{plan}}",
+      "note": "Hủy bất cứ lúc nào. Bạn vẫn dùng được đến hết thời gian đã thanh toán."
+    },
+    "questions": {
+      "title": "Câu hỏi",
+      "schools": {
+        "question": "Mình có thể đến sự kiện ở trường khác không?",
+        "answer": "Có, với các sự kiện trực tuyến và sự kiện mở cho mọi người. Những sự kiện này được xếp lên đầu. Khi bài đăng không nói rõ ai được đến, chúng tôi sẽ nhắc bạn hỏi câu lạc bộ trước khi đi."
+      },
+      "source": {
+        "question": "Các sự kiện này lấy từ đâu?",
+        "answer": "Từ bài đăng của các câu lạc bộ sinh viên ở {{schools}} trường. Chúng tôi đọc bài của họ mỗi ngày và dẫn link đến bài gốc."
+      },
+      "cancel": {
+        "question": "Nếu mình hủy thì sao?",
+        "answer": "Bạn vẫn dùng được đến hết thời gian đã thanh toán và không bao giờ bị tính phí nữa. Nút hủy nằm trong Cài đặt, ở mục Thanh toán."
+      },
+      "free": {
+        "question": "Những gì vẫn miễn phí?",
+        "answer": "Mọi thứ đang có trên Wat2Do hôm nay: tất cả sự kiện, câu lạc bộ và vị trí ở trường của bạn. Những thứ đó vẫn miễn phí."
+      },
+      "job": {
+        "question": "Có tìm việc giúp mình không?",
+        "answer": "Không. Chúng tôi tìm sự kiện, còn bắt chuyện là phần của bạn."
+      }
+    },
+    "dataLink": {
+      "text": "Bạn đang làm dự án về sự kiện ở trường?",
+      "action": "Lấy dữ liệu"
     },
     "testMode": {
       "label": "Chế độ thử nghiệm",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "Bạn đã tham gia, {{name}}.",
       "titleNoName": "Bạn đã tham gia.",
-      "text": "Chọn một lĩnh vực bên dưới và xem sắp có gì.",
+      "text": "Đây là những sự kiện sắp tới. Đến làm quen nhé.",
       "waiting": "Đang xác nhận thanh toán của bạn. Việc này mất vài giây.",
-      "late": "Thanh toán của bạn lâu hơn bình thường. Hãy xem lại sau một phút."
+      "late": "Thanh toán của bạn lâu hơn bình thường. Hãy xem lại sau một phút.",
+      "unpaid": "Bạn chưa bị tính phí."
     },
     "list": {
       "events": "sự kiện nghề nghiệp",
@@ -65,36 +146,22 @@
       "title": "Còn {{number}} mục nữa",
       "text": "Tham gia để xem phần còn lại."
     },
-    "inside": {
-      "title": "Bạn nhận được gì",
-      "eventsTitle": "Sự kiện ở trường khác mà bạn thật sự đến được",
-      "eventsText": "Sự kiện trực tuyến hoặc mở cho mọi sinh viên được xếp trước. Khi bài đăng không nói ai được đến, thẻ sự kiện sẽ nhắc bạn hỏi câu lạc bộ.",
-      "campusTitle": "Tất cả ở trường của bạn",
-      "campusText": "Buổi nói chuyện với nhà tuyển dụng, cuộc thi giải case, coffee chat và workshop.",
-      "companiesTitle": "Ai sẽ có mặt",
-      "companiesText": "Khi một công ty tổ chức, tài trợ hoặc tham dự, bạn thấy tên công ty trước khi đi.",
-      "fieldsTitle": "Chỉ lĩnh vực của bạn",
-      "fieldsText": "Công nghệ, tư vấn, y khoa, kỹ thuật, luật và nhiều hơn nữa. Chọn một và chỉ xem lĩnh vực đó.",
-      "note": "Đang có trực tuyến: {{online}} trên {{events}}. Mở cho mọi trường: {{open}}. Hủy bất cứ lúc nào và vẫn dùng đến hết thời gian đã trả tiền."
-    },
-    "company": {
-      "title": "Bạn đang tuyển sinh viên?",
-      "text": "Cùng những sự kiện đó dưới dạng dữ liệu cho nhóm của bạn, {{price}} một tháng.",
-      "action": "Xem dữ liệu cho công ty"
-    },
-    "pointer": {
-      "title": "Muốn tìm ngoài trường mình?",
-      "text": "Wat's Next thêm các sự kiện nghề nghiệp trực tuyến và mở cho mọi người tại {{schools}} trường khác.",
-      "action": "Xem thử"
-    },
     "data": {
-      "title": "Sự kiện nghề nghiệp ở trường đại học, dưới dạng dữ liệu.",
-      "intro": "Mọi sự kiện nghề nghiệp sắp tới tại {{schools}} trường, qua một API đơn giản. Giá {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Dữ liệu sự kiện ở các trường, cho bất cứ thứ gì bạn đang làm.",
+      "intro": "Mọi sự kiện nghề nghiệp sắp tới ở {{schools}} trường qua một API đơn giản, cho dự án hoặc công việc kinh doanh của bạn. {{price}} một tháng.",
       "getKey": "Lấy khóa với {{plan}}",
       "manageKeys": "Quản lý khóa của bạn",
       "joined": "Bạn đã tham gia. Tạo khóa đầu tiên là có thể bắt đầu.",
+      "uses": {
+        "label": "Bạn có thể làm gì với dữ liệu này",
+        "bot": "Bot cho server Discord của bạn",
+        "newsletter": "Bản tin email",
+        "app": "Ứng dụng hoặc dự án cá nhân",
+        "research": "Nghiên cứu"
+      },
       "recordTitle": "Một bản ghi",
-      "recordText": "Một sự kiện thật, đúng như API gửi đi. Chỉ có dữ kiện: không chú thích bài đăng, hình ảnh hay email.",
+      "recordText": "Một sự kiện có thật, đúng y như API gửi về.",
       "tryTitle": "Dùng thử",
       "tryText": "Yêu cầu này lấy các sự kiện công nghệ trực tuyến. Thay w2d_your_key bằng khóa của bạn.",
       "filtersTitle": "Bộ lọc",
@@ -109,21 +176,41 @@
         "cursor": "next_cursor từ phản hồi trước, để lấy trang tiếp theo"
       },
       "limitsTitle": "Giới hạn",
-      "limits": "{{minute}} yêu cầu mỗi phút, {{month}} mỗi tháng và {{page}} bản ghi mỗi trang."
+      "limits": "{{minute}} yêu cầu mỗi phút, {{month}} mỗi tháng và {{page}} bản ghi mỗi trang.",
+      "questions": {
+        "show": {
+          "question": "Mình có thể cho người dùng xem không?",
+          "answer": "Có. Bạn có thể dùng trong ứng dụng, bot, bản tin hoặc nghiên cứu của mình."
+        },
+        "resell": {
+          "question": "Mình có được bán lại dữ liệu thô không?",
+          "answer": "Không. Hãy dùng dữ liệu để làm ra thứ gì đó, nhưng đừng chuyển chính dữ liệu đó cho người khác."
+        },
+        "inside": {
+          "question": "Trong đó có gì?",
+          "answer": "Chỉ có thông tin thực tế: sự kiện gì, khi nào, ở đâu, ai được đến và những công ty nào được nhắc đến. Không có chú thích bài đăng, hình ảnh hay email."
+        }
+      }
     },
     "billing": {
       "tab": "Thanh toán",
-      "company": "Dữ liệu cho công ty",
       "active": "Đang hoạt động",
       "pastDue": "Thanh toán thất bại",
-      "ending": "Đã hủy",
-      "next": "Lần thanh toán tới: {{price}} vào {{date}}",
-      "ends": "Bạn còn dùng được đến {{date}}. Bạn sẽ không bị tính phí nữa.",
-      "ended": "Đã kết thúc vào {{date}}.",
-      "pastDueText": "Lần thanh toán gần nhất không thành công. Hãy đổi thẻ để giữ gói của bạn.",
-      "card": "{{brand}} có số cuối {{last4}}",
+      "stopping": "Đã hủy",
+      "over": "Đã kết thúc",
+      "renews": "Gia hạn ngày {{date}}",
+      "ends": "Kết thúc ngày {{date}}. Bạn sẽ không bị tính phí nữa.",
+      "ended": "Đã kết thúc ngày {{date}}",
+      "payBy": "Lần thanh toán gần nhất của bạn không thành công. Hãy cập nhật thẻ chậm nhất ngày {{date}} để giữ gói.",
+      "paused": "Lần thanh toán gần nhất của bạn không thành công nên gói đang tạm dừng. Hãy cập nhật thẻ để bật lại.",
+      "updateCard": "Cập nhật thẻ",
+      "card": "Thẻ",
+      "cardNumber": "{{brand}} kết thúc bằng {{last4}}",
       "cardExpires": "Hết hạn {{exp}}",
-      "changeCard": "Đổi thẻ",
+      "noCard": "Chưa lưu thẻ nào",
+      "changeCard": "Đổi",
+      "addCard": "Thêm thẻ",
+      "plan": "Gói",
       "cancel": "Hủy gói",
       "cancelTitle": "Hủy {{plan}}?",
       "cancelText": "Bạn vẫn dùng được đến {{date}}. Sau đó gói sẽ dừng và bạn không bị tính phí nữa.",
@@ -133,10 +220,13 @@
       "joinAgain": "Tham gia lại",
       "emptyTitle": "Chưa có gói nào",
       "emptyText": "Gói, thẻ và biên lai của bạn sẽ ở đây.",
-      "emptyAction": "Xem Wat's Next",
-      "payments": "Các lần thanh toán trước",
+      "payments": "Giao dịch",
+      "noPayments": "Chưa có giao dịch nào",
       "open": "Chưa thanh toán",
+      "refunded": "Đã hoàn tiền",
+      "partlyRefunded": "Đã hoàn {{price}}",
       "receipt": "Biên lai",
+      "pay": "Thanh toán",
       "loadFailed": "Không tải được thông tin thanh toán của bạn."
     },
     "keys": {

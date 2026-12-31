@@ -136,7 +136,7 @@ impl FromRequestParts<AppState> for DataKey {
         .fetch_optional(&state.db)
         .await?
         .ok_or_else(invalid)?;
-        if !access::open_to(&email) {
+        if !access::open_to(state, &email) {
             return Err(invalid());
         }
         let now = Utc::now();

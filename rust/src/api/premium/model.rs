@@ -73,7 +73,8 @@ pub enum CareerTopic {
     GeneralCareer,
 }
 
-/// `TOPIC_FILTERS`, for the OpenAPI schema.
+/// `TOPIC_FILTERS`, for the OpenAPI schema. Finance has quant in it too,
+/// medicine the MCAT and law the LSAT.
 #[allow(dead_code)]
 #[derive(ToSchema)]
 #[schema(rename_all = "snake_case")]
@@ -142,7 +143,9 @@ pub struct PremiumPrices {
     #[schema(value_type = PremiumCurrency)]
     pub currency: String,
     pub month_cents: i64,
+    /// For all of a term's `term_months` at once.
     pub term_cents: i64,
+    pub term_months: i64,
     pub company_month_cents: i64,
 }
 
@@ -154,21 +157,30 @@ pub enum PremiumCurrency {
     Usd,
 }
 
-/// What the visitor's list holds, membership or not.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, ToSchema)]
-pub struct PremiumCounts {
-    pub events: i64,
-    /// Events that are online.
+/// How many events a list holds, and where. No event is in two of the parts;
+/// what they leave of `total` is on other campuses that don't say who may come.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct CareerEventCounts {
+    pub total: i64,
+    /// Of the visitor's own school; 0 without one.
+    pub at_school: i64,
+    /// Of other schools, online.
     pub online: i64,
-    /// Events that say another school's students may come.
+    /// On other campuses, where any student may come.
     pub open: i64,
+}
+
+/// What the visitor's lists hold, membership or not.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct PremiumCounts {
+    pub events: CareerEventCounts,
+    /// Those of each `CareerTopicFilter`; one with none is left out.
+    pub events_by_topic: BTreeMap<String, CareerEventCounts>,
     pub positions: i64,
+    /// Positions of each `CareerTopicFilter`, the same way.
+    pub positions_by_topic: BTreeMap<String, i64>,
     /// Different companies the events and positions name.
     pub companies: i64,
-    /// Events of each `CareerTopicFilter`; one with none is left out.
-    pub by_topic: BTreeMap<String, i64>,
-    /// Positions of each, the same way.
-    pub positions_by_topic: BTreeMap<String, i64>,
 }
 
 /// The limits of the company data, each key's own.
@@ -266,6 +278,21 @@ pub struct PremiumPlanRequest {
     plan: PremiumPlan,
 }
 
+#[allow(dead_code)]
+#[derive(ToSchema)]
+pub struct PremiumCheckoutRequest {
+    plan: PremiumPlan,
+    /// The code of the link that first brought them; one that is not ours counts as none.
+    from: Option<String>,
+}
+
+#[allow(dead_code)]
+#[derive(ToSchema)]
+pub struct PremiumVisitRequest {
+    /// The code of the link they came by.
+    from: String,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum PremiumMembershipStatus {
@@ -288,6 +315,11 @@ pub struct PremiumMembership {
     #[schema(value_type = Option<String>, format = DateTime, required)]
     #[serde(serialize_with = "json::option_datetime")]
     pub ends_at: Option<DateTime<Utc>>,
+    /// When a past-due one stops opening anything unless the payment goes
+    /// through, which can be over already; null for any other.
+    #[schema(value_type = Option<String>, format = DateTime, required)]
+    #[serde(serialize_with = "json::option_datetime")]
+    pub pay_by: Option<DateTime<Utc>>,
     pub price_cents: i64,
     #[schema(value_type = PremiumCurrency)]
     pub currency: String,
@@ -307,7 +339,12 @@ pub struct PremiumInvoice {
     #[schema(value_type = String, format = DateTime)]
     #[serde(serialize_with = "json::datetime")]
     pub date: DateTime<Utc>,
+    /// What it is for; null for one made by hand at Stripe.
+    #[schema(required)]
+    pub plan: Option<PremiumPlan>,
     pub amount_cents: i64,
+    /// How much of it was given back.
+    pub refunded_cents: i64,
     #[schema(value_type = PremiumCurrency)]
     pub currency: String,
     #[schema(value_type = PremiumInvoiceStatus)]
@@ -321,7 +358,11 @@ pub struct PremiumInvoice {
 #[derive(ToSchema)]
 #[schema(rename_all = "lowercase")]
 pub enum PremiumInvoiceStatus {
+    /// Paid, though part of it may have been given back.
     Paid,
+    /// Paid and all given back.
+    Refunded,
+    /// Not paid yet.
     Open,
     Void,
 }

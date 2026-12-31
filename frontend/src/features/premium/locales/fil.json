@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Bawat career event na sulit puntahan.",
-    "intro": "Mga career event sa school mo, kasama ang mga online at bukas sa {{schools}} pa. {{price}} lang bawat buwan.",
+    "name": "Wat2Offer",
+    "see": "Tingnan ang $t(premium.name)",
+    "question": {
+      "title": "Anong trabaho ang gusto mong makuha?",
+      "description": "Ipinapakita ng Wat2Do kung ano ang meron sa school mo. Idinadagdag ng $t(premium.name) ang mga career event na puwede mong puntahan sa {{schools}} pang school."
+    },
+    "landing": "Idinadagdag ng $t(premium.name) ang mga career event na puwede mong puntahan sa ibang school.",
+    "fields": {
+      "tech": {
+        "answer": "Software engineer",
+        "events": "tech event na puwede mong puntahan",
+        "events_one": "tech event na puwede mong puntahan",
+        "events_other": "na tech event na puwede mong puntahan"
+      },
+      "consulting": {
+        "answer": "Consultant",
+        "events": "consulting event na puwede mong puntahan",
+        "events_one": "consulting event na puwede mong puntahan",
+        "events_other": "na consulting event na puwede mong puntahan"
+      },
+      "medicine": {
+        "answer": "Doktor",
+        "events": "medicine event na puwede mong puntahan",
+        "events_one": "medicine event na puwede mong puntahan",
+        "events_other": "na medicine event na puwede mong puntahan"
+      },
+      "law": {
+        "answer": "Abogado",
+        "events": "law event na puwede mong puntahan",
+        "events_one": "law event na puwede mong puntahan",
+        "events_other": "na law event na puwede mong puntahan"
+      },
+      "finance": {
+        "answer": "Banker",
+        "events": "finance event na puwede mong puntahan",
+        "events_one": "finance event na puwede mong puntahan",
+        "events_other": "na finance event na puwede mong puntahan"
+      },
+      "engineering": {
+        "answer": "Engineer",
+        "events": "engineering event na puwede mong puntahan",
+        "events_one": "engineering event na puwede mong puntahan",
+        "events_other": "na engineering event na puwede mong puntahan"
+      },
+      "all": {
+        "answer": "Hindi pa sigurado",
+        "events": "career event na puwede mong puntahan",
+        "events_one": "career event na puwede mong puntahan",
+        "events_other": "na career event na puwede mong puntahan"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} sa school mo",
+      "online": "{{number}} online",
+      "open": "{{number}} sa ibang school na bukas sa lahat",
+      "rest": "{{count}} pa sa ibang school ang hindi nagsasabi kung sino ang puwedeng pumunta, kaya magtanong muna sa club.",
+      "rest_one": "{{count}} pa sa ibang school ang hindi nagsasabi kung sino ang puwedeng pumunta, kaya magtanong muna sa club.",
+      "rest_other": "{{count}} pa sa ibang school ang hindi nagsasabi kung sino ang puwedeng pumunta, kaya magtanong muna sa club."
+    },
     "tag": {
       "hello": "Kumusta",
       "myNameIs": "ako si"
     },
     "plans": {
+      "title": "Sumali sa $t(premium.name)",
       "label": "Paraan ng pagbabayad",
+      "byMonth": "Buwanan",
+      "byTerm": "Bawat term",
+      "perMonth": "bawat buwan",
+      "perTerm": "para sa {{months}} na buwan",
+      "termSaves": "{{price}} bawat buwan",
       "month": "{{price}} bawat buwan",
-      "monthNote": "Kanselahin kahit kailan",
       "term": "{{price}} para sa apat na buwan",
-      "termNote": "Apat na buwan, kaya {{price}} bawat buwan",
-      "join": "Sumali sa halagang {{plan}}"
+      "join": "Sumali sa halagang {{plan}}",
+      "note": "Puwede kang magkansela kahit kailan. Magagamit mo ito hanggang sa dulo ng panahong binayaran mo."
+    },
+    "questions": {
+      "title": "Mga tanong",
+      "schools": {
+        "question": "Puwede ba akong pumunta sa mga event sa ibang school?",
+        "answer": "Oo, sa mga online at sa mga bukas sa lahat. Ang mga iyon ang nauuna sa listahan. Kapag hindi sinasabi sa post kung sino ang puwedeng pumunta, sinasabihan ka naming magtanong muna sa club bago ka pumunta."
+      },
+      "source": {
+        "question": "Saan galing ang mga event na ito?",
+        "answer": "Sa mga post ng mga student club sa {{schools}} na school. Binabasa namin ang mga post nila araw-araw at nilalagyan namin ng link papunta sa orihinal."
+      },
+      "cancel": {
+        "question": "Paano kung magkansela ako?",
+        "answer": "Magagamit mo ito hanggang sa dulo ng panahong binayaran mo, at hindi ka na sisingilin ulit. Nasa Mga Setting ang button, sa ilalim ng Billing."
+      },
+      "free": {
+        "question": "Ano ang libre pa rin?",
+        "answer": "Lahat ng nasa Wat2Do ngayon: bawat event, club at posisyon sa school mo. Mananatiling libre ang mga iyon."
+      },
+      "job": {
+        "question": "Hahanapan n'yo ba ako ng trabaho?",
+        "answer": "Hindi. Event ang makukuha mo, ikaw na ang bahalang makipag-usap."
+      }
+    },
+    "dataLink": {
+      "text": "May ginagawa ka ba gamit ang mga event sa campus?",
+      "action": "Kunin ang data"
     },
     "testMode": {
       "label": "Test mode",
@@ -22,17 +110,18 @@
     "joined": {
       "title": "Kasali ka na, {{name}}.",
       "titleNoName": "Kasali ka na.",
-      "text": "Pumili ng field sa ibaba at tingnan kung ano ang paparating.",
+      "text": "Ito ang mga paparating. Pumunta ka at mag-hi.",
       "waiting": "Kinukumpirma ang bayad mo. Ilang segundo lang ito.",
-      "late": "Mas matagal kaysa karaniwan ang bayad mo. Tingnan ulit pagkalipas ng isang minuto."
+      "late": "Mas matagal kaysa karaniwan ang bayad mo. Tingnan ulit pagkalipas ng isang minuto.",
+      "unpaid": "Hindi ka siningil."
     },
     "list": {
       "events": "career event",
-      "events_other": "career event",
       "events_one": "career event",
+      "events_other": "career event",
       "positions": "career position",
-      "positions_other": "career position",
       "positions_one": "career position",
+      "positions_other": "career position",
       "searchPlaceholder": "Maghanap ng kumpanya, field o club",
       "fields": "I-filter ayon sa field",
       "allSchools": "Lahat ng school",
@@ -67,36 +156,22 @@
       "title": "{{number}} pa",
       "text": "Sumali para makita ang iba pa."
     },
-    "inside": {
-      "title": "Ang makukuha mo",
-      "eventsTitle": "Mga event sa ibang school na talagang mapupuntahan mo",
-      "eventsText": "Nauuna ang mga online o bukas sa kahit sinong estudyante. Kapag hindi sinabi ng post kung sino ang puwedeng pumunta, sasabihin ng card na magtanong sa club.",
-      "campusTitle": "Lahat sa sarili mong campus",
-      "campusText": "Usapan kasama ang mga recruiter, case competition, coffee chat at workshop.",
-      "companiesTitle": "Kung sino ang pupunta",
-      "companiesText": "Kapag may kumpanyang nag-host, nag-sponsor o dumalo, makikita mo ang pangalan nito bago ka pumunta.",
-      "fieldsTitle": "Field mo lang",
-      "fieldsText": "Tech, consulting, medicine, engineering, law at iba pa. Pumili ng isa at iyon lang ang makikita mo.",
-      "note": "Online ngayon: {{online}} sa {{events}}. Bukas sa kahit anong school: {{open}}. Kanselahin kahit kailan at gamitin pa rin hanggang matapos ang panahong binayaran mo."
-    },
-    "company": {
-      "title": "Kumukuha ka ba ng mga estudyante?",
-      "text": "Ang mga event ding ito bilang data para sa team mo, {{price}} bawat buwan.",
-      "action": "Tingnan ang data para sa kumpanya"
-    },
-    "pointer": {
-      "title": "Naghahanap sa labas ng campus?",
-      "text": "Idinaragdag ng Wat's Next ang mga online at bukas na career event sa {{schools}} pang school.",
-      "action": "Tingnan"
-    },
     "data": {
-      "title": "Mga career event sa campus, bilang data.",
-      "intro": "Bawat paparating na career event sa {{schools}} school, sa isang simpleng API. Ang presyo ay {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Mga event sa campus bilang data, para sa kahit anong ginagawa mo.",
+      "intro": "Lahat ng paparating na career event sa {{schools}} na school sa iisang simpleng API, para sa sarili mong project o negosyo. {{price}} bawat buwan.",
       "getKey": "Kumuha ng key sa halagang {{plan}}",
       "manageKeys": "I-manage ang mga key mo",
       "joined": "Kasali ka na. Gawin ang una mong key at makapagsisimula ka na.",
+      "uses": {
+        "label": "Mga puwede mong gawin gamit ito",
+        "bot": "Bot para sa Discord server mo",
+        "newsletter": "Newsletter",
+        "app": "App o side project",
+        "research": "Research"
+      },
       "recordTitle": "Isang record",
-      "recordText": "Isang totoong event, eksaktong gaya ng ipinapadala ng API. Facts lang: walang caption, larawan o email.",
+      "recordText": "Isang totoong event, eksaktong gaya ng ipinapadala ng API.",
       "tryTitle": "Subukan",
       "tryText": "Humihingi ito ng mga online na tech event. Ilagay ang sarili mong key kapalit ng w2d_your_key.",
       "filtersTitle": "Mga filter",
@@ -111,21 +186,41 @@
         "cursor": "next_cursor mula sa huling sagot, para makuha ang susunod na page"
       },
       "limitsTitle": "Mga limitasyon",
-      "limits": "{{minute}} request bawat minuto, {{month}} bawat buwan at {{page}} record bawat page."
+      "limits": "{{minute}} request bawat minuto, {{month}} bawat buwan at {{page}} record bawat page.",
+      "questions": {
+        "show": {
+          "question": "Puwede ba itong ipakita sa mga user ko?",
+          "answer": "Oo. Gamitin ito sa app, bot, newsletter o research mo."
+        },
+        "resell": {
+          "question": "Puwede ko bang ibenta ang raw data?",
+          "answer": "Hindi. Gumawa ka ng kahit ano gamit ito, pero huwag mong ipasa sa iba ang mismong data."
+        },
+        "inside": {
+          "question": "Ano ang laman nito?",
+          "answer": "Mga impormasyon lang: ano, kailan, saan, sino ang puwedeng pumunta at aling mga kumpanya ang binanggit. Walang caption, larawan o email."
+        }
+      }
     },
     "billing": {
       "tab": "Billing",
-      "company": "Data para sa kumpanya",
       "active": "Aktibo",
       "pastDue": "Hindi natuloy ang bayad",
-      "ending": "Kinansela",
-      "next": "Susunod na bayad: {{price}} sa {{date}}",
-      "ends": "Magagamit mo ito hanggang {{date}}. Hindi ka na sisingilin.",
-      "ended": "Natapos ito noong {{date}}.",
-      "pastDueText": "Hindi pumasok ang huli mong bayad. Palitan ang card mo para manatili ang plan mo.",
-      "card": "{{brand}} na nagtatapos sa {{last4}}",
+      "stopping": "Nakansela",
+      "over": "Tapos na",
+      "renews": "Mare-renew sa {{date}}",
+      "ends": "Matatapos sa {{date}}. Hindi ka na sisingilin ulit.",
+      "ended": "Natapos noong {{date}}",
+      "payBy": "Hindi natuloy ang huli mong bayad. I-update ang card mo nang hindi lalampas sa {{date}} para mapanatili ang plan mo.",
+      "paused": "Hindi natuloy ang huli mong bayad, kaya naka-pause ang plan mo. I-update ang card mo para gumana ulit ito.",
+      "updateCard": "I-update ang card",
+      "card": "Card",
+      "cardNumber": "{{brand}} na nagtatapos sa {{last4}}",
       "cardExpires": "Hanggang {{exp}}",
-      "changeCard": "Palitan ang card",
+      "noCard": "Wala pang card",
+      "changeCard": "Palitan",
+      "addCard": "Magdagdag",
+      "plan": "Plan",
       "cancel": "Kanselahin ang plan",
       "cancelTitle": "Kanselahin ang {{plan}}?",
       "cancelText": "Magagamit mo ito hanggang {{date}}. Pagkatapos ay hihinto ito, at hindi ka na sisingilin.",
@@ -135,10 +230,13 @@
       "joinAgain": "Sumali ulit",
       "emptyTitle": "Wala pang plan",
       "emptyText": "Dito makikita ang plan, card at mga resibo mo.",
-      "emptyAction": "Tingnan ang Wat's Next",
-      "payments": "Mga nakaraang bayad",
+      "payments": "Mga bayad",
+      "noPayments": "Wala pang mga bayad",
       "open": "Hindi pa bayad",
+      "refunded": "Na-refund",
+      "partlyRefunded": "{{price}} ang na-refund",
       "receipt": "Resibo",
+      "pay": "Magbayad",
       "loadFailed": "Hindi ma-load ang billing mo."
     },
     "keys": {

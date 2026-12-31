@@ -830,7 +830,7 @@ pub struct Ticketing {
 }
 
 /// `controlbox/premium.json`, every field (Python's `PremiumControl` validates
-/// it): Wat's Next, the career tier.
+/// it): the career tier.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Premium {
@@ -853,6 +853,8 @@ pub struct Premium {
     pub undated_position_days: i64,
     /// Per person, across checkout, billing and the portal, which all ask Stripe.
     pub billing_rate_limit: RateLimit,
+    /// Visits by an advertised link, per client IP.
+    pub visit_rate_limit: RateLimit,
     pub data_api: PremiumDataApi,
     pub career_labels: CareerLabels,
 }

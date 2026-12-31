@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Minden karrieresemény, amire érdemes elmenni.",
-    "intro": "Karrieresemények az egyetemeden, plusz {{schools}} másik egyetem online és bárki előtt nyitott eseményei. Mindez csak {{price}} havonta.",
+    "name": "Wat2Offer",
+    "see": "Nézd meg: $t(premium.name)",
+    "question": {
+      "title": "Milyen állás a célod?",
+      "description": "A Wat2Do megmutatja, mi történik az egyetemeden. $t(premium.name): itt azokat a karriereseményeket is látod {{schools}} másik egyetemről, amelyekre elmehetsz."
+    },
+    "landing": "$t(premium.name): itt azokat a karriereseményeket is látod más egyetemekről, amelyekre elmehetsz.",
+    "fields": {
+      "tech": {
+        "answer": "Szoftvermérnök",
+        "events": "tech esemény, ahová elmehetsz",
+        "events_one": "tech esemény, ahová elmehetsz",
+        "events_other": "tech esemény, ahová elmehetsz"
+      },
+      "consulting": {
+        "answer": "Tanácsadó",
+        "events": "tanácsadási esemény, ahová elmehetsz",
+        "events_one": "tanácsadási esemény, ahová elmehetsz",
+        "events_other": "tanácsadási esemény, ahová elmehetsz"
+      },
+      "medicine": {
+        "answer": "Orvos",
+        "events": "orvostudományi esemény, ahová elmehetsz",
+        "events_one": "orvostudományi esemény, ahová elmehetsz",
+        "events_other": "orvostudományi esemény, ahová elmehetsz"
+      },
+      "law": {
+        "answer": "Ügyvéd",
+        "events": "jogi esemény, ahová elmehetsz",
+        "events_one": "jogi esemény, ahová elmehetsz",
+        "events_other": "jogi esemény, ahová elmehetsz"
+      },
+      "finance": {
+        "answer": "Bankár",
+        "events": "pénzügyi esemény, ahová elmehetsz",
+        "events_one": "pénzügyi esemény, ahová elmehetsz",
+        "events_other": "pénzügyi esemény, ahová elmehetsz"
+      },
+      "engineering": {
+        "answer": "Mérnök",
+        "events": "mérnöki esemény, ahová elmehetsz",
+        "events_one": "mérnöki esemény, ahová elmehetsz",
+        "events_other": "mérnöki esemény, ahová elmehetsz"
+      },
+      "all": {
+        "answer": "Még nem tudom",
+        "events": "karrieresemény, ahová elmehetsz",
+        "events_one": "karrieresemény, ahová elmehetsz",
+        "events_other": "karrieresemény, ahová elmehetsz"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} az egyetemeden",
+      "online": "{{number}} online",
+      "open": "{{number}} bárki előtt nyitott esemény más egyetemen",
+      "rest": "Még {{count}} esemény van egy másik egyetemen, de nem írták ki, ki mehet el rá, ezért előbb kérdezd meg a klubot.",
+      "rest_one": "Még {{count}} esemény van egy másik egyetemen, de nem írták ki, ki mehet el rá, ezért előbb kérdezd meg a klubot.",
+      "rest_other": "Még {{count}} esemény van más egyetemeken, de nem írták ki, ki mehet el, ezért előbb kérdezd meg a klubot."
+    },
     "tag": {
       "hello": "Helló",
       "myNameIs": "a nevem"
     },
     "plans": {
+      "title": "Csatlakozás: $t(premium.name)",
       "label": "Hogyan fizetsz?",
+      "byMonth": "Havonta",
+      "byTerm": "Szemeszterenként",
+      "perMonth": "havonta",
+      "perTerm": "{{months}} hónapra",
+      "termSaves": "{{price}}/hó",
       "month": "{{price}}/hó",
-      "monthNote": "Bármikor lemondhatod",
       "term": "{{price}}/szemeszter",
-      "termNote": "Négy hónap, vagyis {{price}} havonta",
-      "join": "Csatlakozás: {{plan}}"
+      "join": "Csatlakozás: {{plan}}",
+      "note": "Bármikor lemondhatod. A kifizetett időszak végéig a tiéd marad."
+    },
+    "questions": {
+      "title": "Kérdések",
+      "schools": {
+        "question": "Elmehetek más egyetemek eseményeire?",
+        "answer": "Igen, az online eseményekre és azokra, amelyek bárki előtt nyitottak. Ezek vannak legelöl. Ha egy posztból nem derül ki, ki mehet, szólunk, hogy indulás előtt kérdezd meg a klubot."
+      },
+      "source": {
+        "question": "Honnan vannak ezek az események?",
+        "answer": "Abból, amit a klubok {{schools}} egyetemen posztolnak. Minden nap elolvassuk a posztjaikat, és belinkeljük az eredetit."
+      },
+      "cancel": {
+        "question": "Mi van, ha lemondom?",
+        "answer": "A kifizetett időszak végéig a tiéd marad, és többször nem vonunk le pénzt. A gombot a beállításokban, a Számlázás alatt találod."
+      },
+      "free": {
+        "question": "Mi marad ingyenes?",
+        "answer": "Minden, ami ma a Wat2Do-n van: az egyetemed összes eseménye, klubja és pozíciója. Ez ingyenes is marad."
+      },
+      "job": {
+        "question": "Szereztek nekem állást?",
+        "answer": "Nem. Az eseményt megmutatjuk, beszélgetni már neked kell."
+      }
+    },
+    "dataLink": {
+      "text": "Építesz valamit kampuszeseményekből?",
+      "action": "Adatok elérése"
     },
     "testMode": {
       "label": "Tesztmód",
@@ -22,9 +110,10 @@
     "joined": {
       "title": "Üdv köztünk, {{name}}.",
       "titleNoName": "Üdv köztünk.",
-      "text": "Válassz lent egy területet, és nézd meg, mi jön.",
+      "text": "Itt vannak a közelgő események. Menj el, és köszönj oda valakinek.",
       "waiting": "Megerősítjük a fizetésedet. Ez pár másodperc.",
-      "late": "A fizetésed feldolgozása a szokásosnál tovább tart. Nézz vissza egy perc múlva."
+      "late": "A fizetésed feldolgozása a szokásosnál tovább tart. Nézz vissza egy perc múlva.",
+      "unpaid": "Nem vontunk le pénzt."
     },
     "list": {
       "events": "karrieresemény",
@@ -67,36 +156,22 @@
       "title": "Még {{number}}",
       "text": "Csatlakozz, és nézd meg a többit is."
     },
-    "inside": {
-      "title": "Mit kapsz?",
-      "eventsTitle": "Más egyetemek eseményei, amikre tényleg el tudsz menni",
-      "eventsText": "Elöl vannak azok, amik online vannak, vagy bármelyik hallgató előtt nyitottak. Ha egy posztból nem derül ki, ki jöhet, a kártyán ott lesz, hogy kérdezd meg a klubot.",
-      "campusTitle": "Minden, ami a saját kampuszodon történik",
-      "campusText": "Toborzók előadásai, esettanulmány-versenyek, kávés beszélgetések és workshopok.",
-      "companiesTitle": "Kik lesznek ott?",
-      "companiesText": "Ha egy cég szervez, szponzorál vagy eljön, már előre látod a nevét.",
-      "fieldsTitle": "Csak a te területed",
-      "fieldsText": "Tech, tanácsadás, orvoslás, mérnöki, jog és más területek. Válassz egyet, és csak azt fogod látni.",
-      "note": "Most {{events}} eseményből {{online}} online, és {{open}} eseményre bármelyik egyetemről jöhetsz. Bármikor lemondhatod, és a kifizetett időszak végéig megmarad."
-    },
-    "company": {
-      "title": "Hallgatókat keresel a cégedhez?",
-      "text": "Ugyanezek az események adatként a csapatodnak, {{price}} havonta.",
-      "action": "Céges adatok megtekintése"
-    },
-    "pointer": {
-      "title": "Kinéznél a kampuszon túlra is?",
-      "text": "A Wat's Next megmutatja {{schools}} másik egyetem online és bárki előtt nyitott karriereseményeit is.",
-      "action": "Részletek"
-    },
     "data": {
-      "title": "Kampuszos karrieresemények, adatként.",
-      "intro": "{{schools}} egyetem összes közelgő karriereseménye, egyetlen egyszerű API-n keresztül. Ára: {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Kampuszesemények adatként, bármihez, amit építesz",
+      "intro": "{{schools}} egyetem összes közelgő karriereseménye egyetlen egyszerű API-n keresztül, a saját projektedhez vagy vállalkozásodhoz. Ár: {{price}}/hó.",
       "getKey": "Kulcs vásárlása: {{plan}}",
       "manageKeys": "Kulcsok kezelése",
       "joined": "Üdv köztünk. Hozd létre az első kulcsodat, és már kezdheted is.",
+      "uses": {
+        "label": "Mit építhetsz belőle?",
+        "bot": "Bot a Discord-szerveredre",
+        "newsletter": "Hírlevél",
+        "app": "App vagy hobbiprojekt",
+        "research": "Kutatás"
+      },
       "recordTitle": "Egy rekord",
-      "recordText": "Egy valódi esemény, pontosan úgy, ahogy az API küldi. Csak tények: nincs benne képaláírás, kép vagy e-mail-cím.",
+      "recordText": "Egy valódi esemény, pontosan úgy, ahogy az API küldi.",
       "tryTitle": "Próbáld ki",
       "tryText": "Ez az online tech eseményeket kéri le. A w2d_your_key helyére a saját kulcsodat írd.",
       "filtersTitle": "Szűrők",
@@ -111,21 +186,41 @@
         "cursor": "A legutóbbi válasz next_cursor értéke, ezzel kapod meg a következő oldalt"
       },
       "limitsTitle": "Korlátok",
-      "limits": "Percenként {{minute}}, havonta {{month}} kérés, oldalanként {{page}} rekord."
+      "limits": "Percenként {{minute}}, havonta {{month}} kérés, oldalanként {{page}} rekord.",
+      "questions": {
+        "show": {
+          "question": "Megmutathatom a felhasználóimnak?",
+          "answer": "Igen. Használd az appodban, a botodban, a hírleveledben vagy a kutatásodban."
+        },
+        "resell": {
+          "question": "Eladhatom a nyers adatokat?",
+          "answer": "Nem. Építs belőlük valamit, de magukat az adatokat ne add tovább."
+        },
+        "inside": {
+          "question": "Mi van benne?",
+          "answer": "Csak tények: mi, mikor, hol, ki mehet, és milyen cégeket említenek. A posztok szövege, képek és e-mail-címek nincsenek benne."
+        }
+      }
     },
     "billing": {
       "tab": "Számlázás",
-      "company": "Céges adatok",
       "active": "Aktív",
       "pastDue": "Sikertelen fizetés",
-      "ending": "Lemondva",
-      "next": "Következő fizetés: {{price}}, dátum: {{date}}",
-      "ends": "Eddig a tiéd: {{date}}, és többször nem vonunk le pénzt.",
+      "stopping": "Lemondva",
+      "over": "Lejárt",
+      "renews": "Megújul: {{date}}",
+      "ends": "Eddig tart: {{date}}, utána többször nem vonunk le pénzt.",
       "ended": "Lejárt: {{date}}",
-      "pastDueText": "A legutóbbi fizetésed nem sikerült. Cseréld le a kártyádat, hogy megmaradjon a csomagod.",
-      "card": "{{brand}}, a szám vége: {{last4}}",
+      "payBy": "A legutóbbi fizetésed nem sikerült. Hogy megmaradjon a csomagod, eddig frissítsd a kártyádat: {{date}}",
+      "paused": "A legutóbbi fizetésed nem sikerült, ezért a csomagod szünetel. Frissítsd a kártyádat, hogy újrainduljon.",
+      "updateCard": "Kártya frissítése",
+      "card": "Kártya",
+      "cardNumber": "{{brand}}, a vége: {{last4}}",
       "cardExpires": "Lejárat: {{exp}}",
-      "changeCard": "Kártya cseréje",
+      "noCard": "Nincs mentett kártya",
+      "changeCard": "Csere",
+      "addCard": "Új kártya",
+      "plan": "Csomag",
       "cancel": "Csomag lemondása",
       "cancelTitle": "Lemondod ezt: {{plan}}?",
       "cancelText": "Eddig a tiéd marad: {{date}}, utána megszűnik, és többször nem vonunk le pénzt.",
@@ -135,10 +230,13 @@
       "joinAgain": "Újracsatlakozás",
       "emptyTitle": "Még nincs csomagod",
       "emptyText": "Itt lesz majd a csomagod, a kártyád és a nyugtáid.",
-      "emptyAction": "Wat's Next megnézése",
-      "payments": "Korábbi fizetések",
+      "payments": "Fizetések",
+      "noPayments": "Még nincs fizetés",
       "open": "Nincs fizetve",
+      "refunded": "Visszatérítve",
+      "partlyRefunded": "Visszatérítve: {{price}}",
       "receipt": "Nyugta",
+      "pay": "Fizetés",
       "loadFailed": "Nem sikerült betölteni a számlázási adatokat."
     },
     "keys": {

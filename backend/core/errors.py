@@ -164,7 +164,7 @@ USER_HAS_MEMBERSHIP = (
 )
 DATA_KEY_INVALID = "Send a working API key in the Authorization header: Bearer w2d_..."
 DATA_PLAN_ENDED = (
-    "The company data plan of this API key isn't running. Start it again at wat2do.io/next/data."
+    "The company data plan of this API key isn't running. Start it again at wat2do.io/data."
 )
 DATA_MINUTE_LIMIT = (
     "This API key has made too many requests this minute. Wait for the seconds in Retry-After."

@@ -165,7 +165,7 @@ jobs:
         # Its own output folder: a picture of each page is kept with the measurements.
         run: npx playwright test e2e/empty-pages.spec.ts --project=chromium --workers=1 --output=test-results/empty-pages || { tail -50 next.log; exit 1; }
 
-      - name: Wat's Next shows its offer, list and billing to the preview account alone
+      - name: The career tier shows its page, list and billing to the preview account alone
         if: ${{ !cancelled() }}
         working-directory: frontend
         env:
@@ -188,6 +188,25 @@ jobs:
           PLAYWRIGHT_TEST: '1'
         # Its own output folder too: a picture of each state is kept with the measurements.
         run: npx playwright test e2e/events-map.spec.ts --project=chromium --workers=1 --output=test-results/events-map || { tail -50 next.log; exit 1; }
+
+      # Last, as it takes the site above down: the same site with the career tier's switch open.
+      - name: The career tier, once its switch is open, is there for somebody signed out
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+          NEXT_PUBLIC_API_URL: /api
+        run: |
+          fuser -k 3000/tcp || true
+          sed -i 's/"open": false/"open": true/' ../backend/controlbox/premium.json
+          grep -q '"open": true' ../backend/controlbox/premium.json
+          npm run build
+          npx next start -p 3000 > next-open.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
+            sleep 1
+          done
+          npx playwright test e2e/career-tier-open.spec.ts --project=chromium --workers=1 --output=test-results/career-tier-open || { tail -50 next-open.log; exit 1; }
 
       - name: Keep the measurements
         if: always()

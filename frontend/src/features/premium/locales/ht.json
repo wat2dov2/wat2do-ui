@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Tout evènman karyè ki vo deplasman an.",
-    "intro": "Evènman karyè nan inivèsite ou a, plis sa ki anliy ak sa ki louvri pou tout moun nan {{schools}} lòt inivèsite. Se sèlman {{price}} pa mwa.",
+    "name": "Wat2Offer",
+    "see": "Gade $t(premium.name)",
+    "question": {
+      "title": "Ki travay ou ta renmen jwenn?",
+      "description": "Wat2Do montre ou sa k ap fèt nan inivèsite ou a. $t(premium.name) ajoute evènman karyè nan {{schools}} lòt inivèsite, sa ou ka ale ladan yo."
+    },
+    "landing": "$t(premium.name) ajoute evènman karyè nan lòt inivèsite, sa ou ka ale ladan yo.",
+    "fields": {
+      "tech": {
+        "answer": "Pwogramè",
+        "events": "evènman teknoloji kote ou ka ale",
+        "events_one": "evènman teknoloji kote ou ka ale",
+        "events_other": "evènman teknoloji kote ou ka ale"
+      },
+      "consulting": {
+        "answer": "Konsiltan",
+        "events": "evènman konsiltasyon kote ou ka ale",
+        "events_one": "evènman konsiltasyon kote ou ka ale",
+        "events_other": "evènman konsiltasyon kote ou ka ale"
+      },
+      "medicine": {
+        "answer": "Doktè",
+        "events": "evènman medsin kote ou ka ale",
+        "events_one": "evènman medsin kote ou ka ale",
+        "events_other": "evènman medsin kote ou ka ale"
+      },
+      "law": {
+        "answer": "Avoka",
+        "events": "evènman dwa kote ou ka ale",
+        "events_one": "evènman dwa kote ou ka ale",
+        "events_other": "evènman dwa kote ou ka ale"
+      },
+      "finance": {
+        "answer": "Bankye",
+        "events": "evènman finans kote ou ka ale",
+        "events_one": "evènman finans kote ou ka ale",
+        "events_other": "evènman finans kote ou ka ale"
+      },
+      "engineering": {
+        "answer": "Enjenyè",
+        "events": "evènman jeni kote ou ka ale",
+        "events_one": "evènman jeni kote ou ka ale",
+        "events_other": "evènman jeni kote ou ka ale"
+      },
+      "all": {
+        "answer": "M poko konnen",
+        "events": "evènman karyè kote ou ka ale",
+        "events_one": "evènman karyè kote ou ka ale",
+        "events_other": "evènman karyè kote ou ka ale"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} nan inivèsite ou a",
+      "online": "{{number}} anliy",
+      "open": "{{number}} nan lòt inivèsite (louvri pou tout moun)",
+      "rest": "Gen {{count}} anplis nan yon lòt inivèsite ki pa di ki moun ki ka vini, kidonk mande klib la anvan.",
+      "rest_one": "Gen {{count}} anplis nan yon lòt inivèsite ki pa di ki moun ki ka vini, kidonk mande klib la anvan.",
+      "rest_other": "Gen {{count}} anplis nan lòt inivèsite ki pa di ki moun ki ka vini, kidonk mande klib la anvan."
+    },
     "tag": {
       "hello": "Bonjou",
       "myNameIs": "non mwen se"
     },
     "plans": {
+      "title": "Abòne: $t(premium.name)",
       "label": "Fason pou peye",
+      "byMonth": "Pa mwa",
+      "byTerm": "Pa semès",
+      "perMonth": "pa mwa",
+      "perTerm": "pou {{months}} mwa",
+      "termSaves": "{{price}} pa mwa",
       "month": "{{price}} pa mwa",
-      "monthNote": "Anile lè ou vle",
       "term": "{{price}} pa semès",
-      "termNote": "Kat mwa, sa fè {{price}} pa mwa",
-      "join": "Abòne: {{plan}}"
+      "join": "Abòne: {{plan}}",
+      "note": "Anile lè ou vle. W ap kenbe l jiska fen tan ou peye a."
+    },
+    "questions": {
+      "title": "Kesyon",
+      "schools": {
+        "question": "Èske m ka ale nan evènman lòt inivèsite?",
+        "answer": "Wi, sa ki anliy yo ak sa ki louvri pou tout moun yo. Se yo ki parèt an premye. Lè yon piblikasyon pa di ki moun ki ka vini, nou di ou mande klib la anvan ou ale."
+      },
+      "source": {
+        "question": "Ki kote evènman sa yo soti?",
+        "answer": "Nan sa klib etidyan yo pibliye nan {{schools}} inivèsite. Nou li piblikasyon yo chak jou epi nou mete lyen ki mennen nan orijinal la."
+      },
+      "cancel": {
+        "question": "E si m anile?",
+        "answer": "W ap kenbe l jiska fen tan ou peye a, epi nou p ap janm fè ou peye ankò. Bouton an nan Paramèt, nan pati Faktirasyon."
+      },
+      "free": {
+        "question": "Ki sa ki toujou gratis?",
+        "answer": "Tout sa ki sou Wat2Do jodi a: tout evènman, tout klib ak tout pòs nan inivèsite ou a. Sa ap rete gratis."
+      },
+      "job": {
+        "question": "Wat2Do ap jwenn djòb pou mwen?",
+        "answer": "Non. Nou jwenn evènman an pou ou, se ou menm ki pou pale ak moun yo."
+      }
+    },
+    "dataLink": {
+      "text": "W ap kreye yon bagay ak evènman kanpis?",
+      "action": "Pran done yo"
     },
     "testMode": {
       "label": "Mòd tès",
@@ -22,9 +110,10 @@
     "joined": {
       "title": "Ou ladan l, {{name}}.",
       "titleNoName": "Ou ladan l.",
-      "text": "Chwazi yon domèn anba a epi gade sa k ap vini.",
+      "text": "Men sa k ap vini. Ale di moun yo bonjou.",
       "waiting": "N ap konfime peman ou a. Sa pran kèk segonn.",
-      "late": "Peman ou a ap pran plis tan pase dabitid. Tounen gade nan yon minit."
+      "late": "Peman ou a ap pran plis tan pase dabitid. Tounen gade nan yon minit.",
+      "unpaid": "Ou pa peye anyen."
     },
     "list": {
       "events": "evènman karyè",
@@ -67,36 +156,22 @@
       "title": "{{number}} anplis",
       "text": "Abòne pou wè rès la."
     },
-    "inside": {
-      "title": "Sa ou jwenn",
-      "eventsTitle": "Evènman nan lòt inivèsite kote ou ka ale tout bon",
-      "eventsText": "Sa ki anliy oswa ki louvri pou tout etidyan yo parèt an premye. Lè yon piblikasyon pa di ki moun ki ka vini, n ap di ou mande klib la.",
-      "campusTitle": "Tout sa k ap fèt sou pwòp kanpis ou",
-      "campusText": "Prezantasyon rekritè, konpetisyon etid ka, ti chita pale ak yon kafe, ak atelye.",
-      "companiesTitle": "Ki moun k ap la",
-      "companiesText": "Lè yon konpayi òganize, esponsorize oswa vini, ou wè non l anvan ou ale.",
-      "fieldsTitle": "Domèn pa ou sèlman",
-      "fieldsText": "Teknoloji, konsiltasyon, medsin, jeni, dwa ak plis ankò. Chwazi youn epi wè sa sèlman.",
-      "note": "Anliy kounye a: {{online}} sou {{events}}. Louvri pou tout inivèsite: {{open}}. Ou ka anile abònman an lè ou vle, epi w ap kenbe l jiska fen peryòd ou te peye a."
-    },
-    "company": {
-      "title": "W ap rekrite etidyan?",
-      "text": "Jwenn menm evènman yo sou fòm done pou ekip ou a, {{price}} pa mwa.",
-      "action": "Gade done pou konpayi"
-    },
-    "pointer": {
-      "title": "Ou vle wè pi lwen pase kanpis la?",
-      "text": "Wat's Next ajoute evènman karyè ki anliy ak sa ki louvri pou tout moun nan {{schools}} lòt inivèsite.",
-      "action": "Gade l"
-    },
     "data": {
-      "title": "Evènman karyè sou kanpis yo, sou fòm done.",
-      "intro": "Tout evènman karyè k ap vini nan {{schools}} inivèsite, ak yon sèl API ki senp. Pri a se {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Done sou evènman kanpis, pou nenpòt sa w ap kreye.",
+      "intro": "Tout evènman karyè k ap vini nan {{schools}} inivèsite, nan yon sèl API ki senp, pou pwòp pwojè ou oswa biznis ou. {{price}} pa mwa.",
       "getKey": "Pran yon kle: {{plan}}",
       "manageKeys": "Jere kle ou yo",
       "joined": "Ou ladan l. Kreye premye kle ou a epi ou ka kòmanse.",
+      "uses": {
+        "label": "Sa ou ta ka kreye avè l",
+        "bot": "Yon bot pou sèvè Discord ou a",
+        "newsletter": "Yon bilten pa imèl",
+        "app": "Yon aplikasyon oswa yon ti pwojè",
+        "research": "Rechèch"
+      },
       "recordTitle": "Yon anrejistreman",
-      "recordText": "Yon vrè evènman, egzakteman jan API a voye l. Enfòmasyon reyèl sèlman: pa gen tèks piblikasyon, foto ni imèl.",
+      "recordText": "Yon vrè evènman, egzakteman jan API a voye l.",
       "tryTitle": "Eseye l",
       "tryText": "Demann sa a chèche evènman teknoloji anliy. Mete pwòp kle ou nan plas w2d_your_key.",
       "filtersTitle": "Filt",
@@ -111,21 +186,41 @@
         "cursor": "next_cursor ki nan dènye repons lan, pou jwenn pwochen paj la"
       },
       "limitsTitle": "Limit",
-      "limits": "{{minute}} demann pa minit, {{month}} pa mwa ak {{page}} anrejistreman pa paj."
+      "limits": "{{minute}} demann pa minit, {{month}} pa mwa ak {{page}} anrejistreman pa paj.",
+      "questions": {
+        "show": {
+          "question": "Èske itilizatè m yo ka wè done yo?",
+          "answer": "Wi. Sèvi ak yo nan aplikasyon ou a, bot ou a, bilten ou a oswa rechèch ou a."
+        },
+        "resell": {
+          "question": "Èske m gen dwa revann done brit yo?",
+          "answer": "Non. Kreye yon bagay ak done yo, men pa pase done yo menm bay lòt moun."
+        },
+        "inside": {
+          "question": "Ki sa ki ladan l?",
+          "answer": "Enfòmasyon sèlman: ki sa, ki lè, ki kote, ki moun ki ka vini ak ki konpayi ki nonmen. Pa gen tèks piblikasyon, foto ni imèl."
+        }
+      }
     },
     "billing": {
       "tab": "Faktirasyon",
-      "company": "Done pou konpayi",
       "active": "Aktif",
       "pastDue": "Peman an pa pase",
-      "ending": "Anile",
-      "next": "Pwochen peman: {{price}}, {{date}}",
-      "ends": "Ou genyen l jiska {{date}}. Nou p ap fè ou peye ankò.",
-      "ended": "Li fini {{date}}.",
-      "pastDueText": "Dènye peman ou a pa pase. Chanje kat bank ou a pou kenbe plan ou a.",
-      "card": "{{brand}} ki fini ak {{last4}}",
+      "stopping": "Anile",
+      "over": "Fini",
+      "renews": "Ap renouvle {{date}}",
+      "ends": "Ap fini {{date}}. Nou p ap fè ou peye ankò.",
+      "ended": "Te fini {{date}}",
+      "payBy": "Dènye peman ou a pa pase. Mete kat bank ou a ajou pa pita pase {{date}} pou ou kenbe plan an.",
+      "paused": "Dènye peman ou a pa pase, kidonk plan an sou poz. Mete kat bank ou a ajou pou ou reprann li.",
+      "updateCard": "Chanje kat bank",
+      "card": "Kat bank",
+      "cardNumber": "{{brand}} ki fini ak {{last4}}",
       "cardExpires": "Ekspire {{exp}}",
-      "changeCard": "Chanje kat bank",
+      "noCard": "Pa gen kat bank",
+      "changeCard": "Chanje",
+      "addCard": "Ajoute",
+      "plan": "Plan",
       "cancel": "Anile plan an",
       "cancelTitle": "Anile {{plan}}?",
       "cancelText": "W ap kenbe l jiska {{date}}. Apre sa l ap kanpe, epi nou p ap fè ou peye ankò.",
@@ -135,10 +230,13 @@
       "joinAgain": "Abòne ankò",
       "emptyTitle": "Ou poko gen plan",
       "emptyText": "Plan ou a, kat bank ou a ak resi ou yo ap parèt isit la.",
-      "emptyAction": "Gade Wat's Next",
-      "payments": "Peman ki pase yo",
+      "payments": "Peman",
+      "noPayments": "Poko gen peman",
       "open": "Poko peye",
+      "refunded": "Ranbouse",
+      "partlyRefunded": "{{price}} ranbouse",
       "receipt": "Resi",
+      "pay": "Peye",
       "loadFailed": "Faktirasyon ou a pa parèt. Eseye ankò."
     },
     "keys": {

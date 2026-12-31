@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Alle carrière-events waar je bij wilt zijn.",
-    "intro": "Carrière-events op je eigen universiteit, plus de online en open events van {{schools}} andere. Voor maar {{price}} per maand.",
+    "name": "Wat2Offer",
+    "see": "$t(premium.name) bekijken",
+    "question": {
+      "title": "Op welke baan hoop je?",
+      "description": "Wat2Do laat je zien wat er op je universiteit te doen is. Met $t(premium.name) zie je ook de carrière-events waar je naartoe kunt op {{schools}} andere universiteiten."
+    },
+    "landing": "Met $t(premium.name) zie je ook de carrière-events waar je naartoe kunt op andere universiteiten.",
+    "fields": {
+      "tech": {
+        "answer": "Developer",
+        "events": "tech-event waar je heen kunt",
+        "events_one": "tech-event waar je heen kunt",
+        "events_other": "tech-events waar je heen kunt"
+      },
+      "consulting": {
+        "answer": "Consultant",
+        "events": "consultancyevent waar je heen kunt",
+        "events_one": "consultancyevent waar je heen kunt",
+        "events_other": "consultancyevents waar je heen kunt"
+      },
+      "medicine": {
+        "answer": "Arts",
+        "events": "geneeskunde-event waar je heen kunt",
+        "events_one": "geneeskunde-event waar je heen kunt",
+        "events_other": "geneeskunde-events waar je heen kunt"
+      },
+      "law": {
+        "answer": "Advocaat",
+        "events": "rechtenevent waar je heen kunt",
+        "events_one": "rechtenevent waar je heen kunt",
+        "events_other": "rechtenevents waar je heen kunt"
+      },
+      "finance": {
+        "answer": "Bankier",
+        "events": "finance-event waar je heen kunt",
+        "events_one": "finance-event waar je heen kunt",
+        "events_other": "finance-events waar je heen kunt"
+      },
+      "engineering": {
+        "answer": "Ingenieur",
+        "events": "engineeringevent waar je heen kunt",
+        "events_one": "engineeringevent waar je heen kunt",
+        "events_other": "engineeringevents waar je heen kunt"
+      },
+      "all": {
+        "answer": "Weet ik nog niet",
+        "events": "carrière-event waar je heen kunt",
+        "events_one": "carrière-event waar je heen kunt",
+        "events_other": "carrière-events waar je heen kunt"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} op je universiteit",
+      "online": "{{number}} online",
+      "open": "{{number}} op andere universiteiten (open voor iedereen)",
+      "rest": "Bij nog {{count}} event op een andere universiteit staat niet wie er mag komen, dus vraag het eerst aan de club.",
+      "rest_one": "Bij nog {{count}} event op een andere universiteit staat niet wie er mag komen, dus vraag het eerst aan de club.",
+      "rest_other": "Bij nog {{count}} events op andere universiteiten staat niet wie er mag komen, dus vraag het eerst aan de club."
+    },
     "tag": {
       "hello": "Hallo",
       "myNameIs": "mijn naam is"
     },
     "plans": {
+      "title": "Meedoen met $t(premium.name)",
       "label": "Hoe je betaalt",
+      "byMonth": "Per maand",
+      "byTerm": "Per semester",
+      "perMonth": "per maand",
+      "perTerm": "voor {{months}} maanden",
+      "termSaves": "{{price}} per maand",
       "month": "{{price}} per maand",
-      "monthNote": "Altijd opzegbaar",
       "term": "{{price}} per semester",
-      "termNote": "Vier maanden, dus {{price}} per maand",
-      "join": "Meedoen voor {{plan}}"
+      "join": "Meedoen voor {{plan}}",
+      "note": "Je kunt altijd opzeggen. Je houdt toegang tot het einde van de periode waarvoor je hebt betaald."
+    },
+    "questions": {
+      "title": "Vragen",
+      "schools": {
+        "question": "Kan ik naar events op andere universiteiten?",
+        "answer": "Ja, naar de online events en de events die open zijn voor iedereen. Die staan bovenaan. Staat er in een post niet wie er mag komen, dan zeggen we erbij dat je het eerst aan de club moet vragen."
+      },
+      "source": {
+        "question": "Waar komen deze events vandaan?",
+        "answer": "Uit de posts van clubs op {{schools}} universiteiten. We lezen die posts elke dag en linken naar het origineel."
+      },
+      "cancel": {
+        "question": "Wat als ik opzeg?",
+        "answer": "Je houdt toegang tot het einde van de periode waarvoor je hebt betaald en daarna schrijven we nooit meer iets af. De knop vind je in Instellingen, onder Facturatie."
+      },
+      "free": {
+        "question": "Wat blijft er gratis?",
+        "answer": "Alles wat nu op Wat2Do staat: elk event, elke club en elke vacature op je universiteit. Dat blijft gratis."
+      },
+      "job": {
+        "question": "Regelen jullie een baan?",
+        "answer": "Nee. Wij laten je het event zien, het praten doe je zelf."
+      }
+    },
+    "dataLink": {
+      "text": "Bouw je iets met campusevents?",
+      "action": "Naar de data"
     },
     "testMode": {
       "label": "Testmodus",
@@ -22,9 +110,10 @@
     "joined": {
       "title": "Je doet mee, {{name}}.",
       "titleNoName": "Je doet mee.",
-      "text": "Kies hieronder een vakgebied en kijk wat eraan komt.",
+      "text": "Dit komt eraan. Ga erheen en zeg hoi.",
       "waiting": "We bevestigen je betaling. Dit duurt een paar seconden.",
-      "late": "Je betaling duurt langer dan normaal. Kijk over een minuutje nog eens."
+      "late": "Je betaling duurt langer dan normaal. Kijk over een minuutje nog eens.",
+      "unpaid": "Er is niets afgeschreven."
     },
     "list": {
       "events": "carrière-event",
@@ -67,36 +156,22 @@
       "title": "Nog {{number}}",
       "text": "Doe mee om de rest te zien."
     },
-    "inside": {
-      "title": "Wat je krijgt",
-      "eventsTitle": "Events op andere universiteiten waar je echt heen kunt",
-      "eventsText": "Events die online zijn of open voor alle studenten staan bovenaan. Staat er in een post niet wie er mag komen? Dan zie je bij het event dat je het de club moet vragen.",
-      "campusTitle": "Alles op je eigen campus",
-      "campusText": "Praatjes van recruiters, casewedstrijden, coffee chats en workshops.",
-      "companiesTitle": "Wie er komt",
-      "companiesText": "Als een bedrijf organiseert, sponsort of langskomt, zie je de naam al voordat je gaat.",
-      "fieldsTitle": "Alleen jouw vakgebied",
-      "fieldsText": "Tech, consultancy, geneeskunde, engineering, rechten en meer. Kies er een en zie alleen dat.",
-      "note": "Nu online: {{online}} van {{events}}. Open voor elke universiteit: {{open}}. Je kunt altijd opzeggen en houdt toegang tot het einde van de periode waarvoor je hebt betaald."
-    },
-    "company": {
-      "title": "Wil je studenten aannemen?",
-      "text": "Krijg dezelfde events als data voor je team, voor {{price}} per maand.",
-      "action": "Data voor bedrijven bekijken"
-    },
-    "pointer": {
-      "title": "Verder kijken dan je campus?",
-      "text": "Met Wat's Next zie je ook de online en open carrière-events van {{schools}} andere universiteiten.",
-      "action": "Bekijken"
-    },
     "data": {
-      "title": "Carrière-events op de campus, als data.",
-      "intro": "Alle aankomende carrière-events van {{schools}} universiteiten, via één simpele API. Dat kost {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Campusevents als data, voor alles wat je bouwt.",
+      "intro": "Alle aankomende carrière-events op {{schools}} universiteiten via één simpele API, voor je eigen project of bedrijf. {{price}} per maand.",
       "getKey": "API-key nemen voor {{plan}}",
       "manageKeys": "API-keys beheren",
       "joined": "Je doet mee. Maak je eerste API-key en je kunt beginnen.",
+      "uses": {
+        "label": "Wat je ermee kunt bouwen",
+        "bot": "Een bot voor je Discord-server",
+        "newsletter": "Een nieuwsbrief",
+        "app": "Een app of hobbyproject",
+        "research": "Onderzoek"
+      },
       "recordTitle": "Eén record",
-      "recordText": "Een echt event, precies zoals de API het verstuurt. Alleen feiten: geen bijschriften, foto’s of e-mailadressen.",
+      "recordText": "Een echt event, precies zoals de API het verstuurt.",
       "tryTitle": "Probeer het",
       "tryText": "Hiermee vraag je online tech-events op. Zet je eigen API-key op de plek van w2d_your_key.",
       "filtersTitle": "Filters",
@@ -111,21 +186,41 @@
         "cursor": "next_cursor uit het laatste antwoord, voor de volgende pagina"
       },
       "limitsTitle": "Limieten",
-      "limits": "{{minute}} verzoeken per minuut, {{month}} per maand en {{page}} records per pagina."
+      "limits": "{{minute}} verzoeken per minuut, {{month}} per maand en {{page}} records per pagina.",
+      "questions": {
+        "show": {
+          "question": "Mag ik het aan mijn gebruikers laten zien?",
+          "answer": "Ja. Gebruik het in je app, je bot, je nieuwsbrief of je onderzoek."
+        },
+        "resell": {
+          "question": "Mag ik de ruwe data doorverkopen?",
+          "answer": "Nee. Bouw er iets mee, maar geef de data zelf niet door."
+        },
+        "inside": {
+          "question": "Wat zit erin?",
+          "answer": "Alleen feiten: wat, wanneer, waar, wie er mag komen en welke bedrijven worden genoemd. Geen bijschriften, foto’s of e-mailadressen."
+        }
+      }
     },
     "billing": {
       "tab": "Facturatie",
-      "company": "Data voor bedrijven",
       "active": "Actief",
       "pastDue": "Betaling mislukt",
-      "ending": "Opgezegd",
-      "next": "Volgende betaling: {{price}} op {{date}}",
-      "ends": "Je hebt nog toegang tot {{date}}. We schrijven niets meer af.",
-      "ended": "Gestopt op {{date}}.",
-      "pastDueText": "Je laatste betaling is niet gelukt. Kies een andere betaalkaart om je abonnement te houden.",
-      "card": "{{brand}}, eindigt op {{last4}}",
+      "stopping": "Opgezegd",
+      "over": "Gestopt",
+      "renews": "Wordt verlengd op {{date}}",
+      "ends": "Stopt op {{date}}. Daarna schrijven we niets meer af.",
+      "ended": "Gestopt op {{date}}",
+      "payBy": "Je laatste betaling is mislukt. Werk je betaalkaart uiterlijk {{date}} bij om je abonnement te houden.",
+      "paused": "Je laatste betaling is mislukt, dus je abonnement staat op pauze. Werk je betaalkaart bij om het weer aan te zetten.",
+      "updateCard": "Betaalkaart bijwerken",
+      "card": "Betaalkaart",
+      "cardNumber": "{{brand}} die eindigt op {{last4}}",
       "cardExpires": "Geldig t/m {{exp}}",
-      "changeCard": "Andere betaalkaart",
+      "noCard": "Geen betaalkaart",
+      "changeCard": "Vervangen",
+      "addCard": "Toevoegen",
+      "plan": "Abonnement",
       "cancel": "Abonnement opzeggen",
       "cancelTitle": "{{plan}} opzeggen?",
       "cancelText": "Je houdt toegang tot {{date}}. Daarna stopt het en schrijven we niets meer af.",
@@ -135,10 +230,13 @@
       "joinAgain": "Weer meedoen",
       "emptyTitle": "Nog geen abonnement",
       "emptyText": "Hier vind je straks je abonnement, je betaalkaart en je betaalbewijzen.",
-      "emptyAction": "Wat's Next bekijken",
-      "payments": "Eerdere betalingen",
+      "payments": "Betalingen",
+      "noPayments": "Nog geen betalingen",
       "open": "Niet betaald",
+      "refunded": "Terugbetaald",
+      "partlyRefunded": "{{price}} terugbetaald",
       "receipt": "Betaalbewijs",
+      "pay": "Betalen",
       "loadFailed": "Je facturatie kon niet worden geladen."
     },
     "keys": {

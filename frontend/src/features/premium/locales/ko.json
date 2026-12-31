@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "가 볼 만한 모든 커리어 이벤트.",
-    "intro": "우리 학교의 커리어 이벤트에 다른 {{schools}}개 대학의 온라인 및 공개 이벤트까지. 한 달에 {{price}}면 돼요.",
+    "name": "Wat2Offer",
+    "see": "$t(premium.name) 보기",
+    "question": {
+      "title": "어떤 직업을 목표로 하고 있나요?",
+      "description": "Wat2Do에서는 우리 학교에서 열리는 이벤트를 볼 수 있어요. $t(premium.name) 플랜은 다른 학교 {{schools}}곳의 커리어 이벤트 중 내가 갈 수 있는 것도 함께 보여 드려요."
+    },
+    "landing": "$t(premium.name) 플랜은 다른 학교의 커리어 이벤트 중 내가 갈 수 있는 것도 함께 보여 드려요.",
+    "fields": {
+      "tech": {
+        "answer": "개발자",
+        "events": "개의 테크 이벤트에 갈 수 있어요",
+        "events_other": "개의 테크 이벤트에 갈 수 있어요"
+      },
+      "consulting": {
+        "answer": "컨설턴트",
+        "events": "개의 컨설팅 이벤트에 갈 수 있어요",
+        "events_other": "개의 컨설팅 이벤트에 갈 수 있어요"
+      },
+      "medicine": {
+        "answer": "의사",
+        "events": "개의 의학 이벤트에 갈 수 있어요",
+        "events_other": "개의 의학 이벤트에 갈 수 있어요"
+      },
+      "law": {
+        "answer": "변호사",
+        "events": "개의 법률 이벤트에 갈 수 있어요",
+        "events_other": "개의 법률 이벤트에 갈 수 있어요"
+      },
+      "finance": {
+        "answer": "금융인",
+        "events": "개의 금융 이벤트에 갈 수 있어요",
+        "events_other": "개의 금융 이벤트에 갈 수 있어요"
+      },
+      "engineering": {
+        "answer": "엔지니어",
+        "events": "개의 공학 이벤트에 갈 수 있어요",
+        "events_other": "개의 공학 이벤트에 갈 수 있어요"
+      },
+      "all": {
+        "answer": "아직 모르겠어요",
+        "events": "개의 커리어 이벤트에 갈 수 있어요",
+        "events_other": "개의 커리어 이벤트에 갈 수 있어요"
+      }
+    },
+    "where": {
+      "at_school": "우리 학교 {{number}}개",
+      "online": "온라인 {{number}}개",
+      "open": "누구나 갈 수 있는 다른 학교 이벤트 {{number}}개",
+      "rest": "다른 학교 이벤트가 {{count}}개 더 있지만, 누가 갈 수 있는지 나와 있지 않으니 동아리에 먼저 물어보세요.",
+      "rest_other": "다른 학교 이벤트가 {{count}}개 더 있지만, 누가 갈 수 있는지 나와 있지 않으니 동아리에 먼저 물어보세요."
+    },
     "tag": {
       "hello": "안녕하세요",
       "myNameIs": "제 이름은"
     },
     "plans": {
+      "title": "$t(premium.name) 가입하기",
       "label": "결제 방법",
+      "byMonth": "월별 결제",
+      "byTerm": "학기별 결제",
+      "perMonth": "/월",
+      "perTerm": "/{{months}}개월",
+      "termSaves": "월 {{price}}",
       "month": "월 {{price}}",
-      "monthNote": "언제든지 해지할 수 있어요",
       "term": "4개월 {{price}}",
-      "termNote": "4개월 이용권이라 한 달에 {{price}}인 셈이에요",
-      "join": "{{plan}}에 가입하기"
+      "join": "{{plan}}에 가입하기",
+      "note": "언제든 해지할 수 있어요. 이미 결제한 기간이 끝날 때까지는 계속 쓸 수 있어요."
+    },
+    "questions": {
+      "title": "궁금한 점",
+      "schools": {
+        "question": "다른 학교 이벤트에도 갈 수 있나요?",
+        "answer": "네, 온라인 이벤트와 누구나 갈 수 있는 이벤트라면요. 이런 이벤트를 먼저 보여 드려요. 누가 갈 수 있는지 게시물에 나와 있지 않으면, 가기 전에 동아리에 물어보라고 알려 드려요."
+      },
+      "source": {
+        "question": "이 이벤트들은 어디서 가져오나요?",
+        "answer": "학교 {{schools}}곳의 학생 동아리가 올리는 게시물에서 가져와요. 매일 게시물을 읽고 원본 링크도 함께 보여 드려요."
+      },
+      "cancel": {
+        "question": "해지하면 어떻게 되나요?",
+        "answer": "이미 결제한 기간이 끝날 때까지 계속 쓸 수 있고, 다시는 결제되지 않아요. 해지 버튼은 설정의 ‘결제’ 메뉴에 있어요."
+      },
+      "free": {
+        "question": "계속 무료인 건 뭔가요?",
+        "answer": "지금 Wat2Do에 있는 모든 것, 그러니까 우리 학교의 모든 이벤트, 동아리, 포지션이요. 앞으로도 무료예요."
+      },
+      "job": {
+        "question": "취업도 시켜 주나요?",
+        "answer": "아니요. 이벤트는 저희가 찾아 드리지만, 대화는 직접 하셔야 해요."
+      }
+    },
+    "dataLink": {
+      "text": "캠퍼스 이벤트로 뭔가 만들고 있나요?",
+      "action": "데이터 받기"
     },
     "testMode": {
       "label": "테스트 모드",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "{{name}}님, 가입됐어요.",
       "titleNoName": "가입됐어요.",
-      "text": "아래에서 분야를 고르고 다가오는 이벤트를 확인해 보세요.",
+      "text": "다가오는 이벤트예요. 가서 인사해 보세요.",
       "waiting": "결제를 확인하고 있어요. 몇 초 걸려요.",
-      "late": "결제가 평소보다 오래 걸리고 있어요. 1분 뒤에 다시 확인해 주세요."
+      "late": "결제가 평소보다 오래 걸리고 있어요. 1분 뒤에 다시 확인해 주세요.",
+      "unpaid": "결제되지 않았어요."
     },
     "list": {
       "events": "개의 커리어 이벤트",
@@ -65,36 +146,22 @@
       "title": "{{number}}개 더",
       "text": "가입하면 나머지도 볼 수 있어요."
     },
-    "inside": {
-      "title": "이런 걸 볼 수 있어요",
-      "eventsTitle": "정말로 갈 수 있는 다른 대학의 이벤트",
-      "eventsText": "온라인이거나 모든 학생에게 열린 이벤트가 먼저 나와요. 누가 갈 수 있는지 게시물에 없으면 카드에서 동아리에 물어보라고 알려 드려요.",
-      "campusTitle": "내 캠퍼스의 모든 이벤트",
-      "campusText": "채용 담당자와의 만남, 케이스 대회, 커피챗, 워크숍.",
-      "companiesTitle": "누가 오는지",
-      "companiesText": "회사가 주최하거나 후원하거나 참여하면 가기 전에 회사 이름을 볼 수 있어요.",
-      "fieldsTitle": "내 분야만",
-      "fieldsText": "테크, 컨설팅, 의학, 공학, 법률 등이 있어요. 하나를 고르면 그 분야만 볼 수 있어요.",
-      "note": "지금 온라인: {{events}}개 중 {{online}}개. 모든 대학에 공개: {{open}}개. 언제든지 해지할 수 있고, 결제한 기간이 끝날 때까지 계속 쓸 수 있어요."
-    },
-    "company": {
-      "title": "학생을 채용하시나요?",
-      "text": "같은 이벤트를 팀에서 쓸 수 있는 데이터로 받아 보세요. 월 {{price}}예요.",
-      "action": "기업용 데이터 보기"
-    },
-    "pointer": {
-      "title": "캠퍼스 밖의 이벤트를 찾고 있나요?",
-      "text": "Wat's Next에서는 다른 {{schools}}개 대학의 온라인 및 공개 커리어 이벤트도 볼 수 있어요.",
-      "action": "보러 가기"
-    },
     "data": {
-      "title": "대학 커리어 이벤트를 데이터로.",
-      "intro": "{{schools}}개 대학의 다가오는 모든 커리어 이벤트를 간단한 API 하나로 받아 보세요. {{plan}}예요.",
+      "name": "Wat2Do data",
+      "title": "무엇을 만들든 쓸 수 있는 캠퍼스 이벤트 데이터.",
+      "intro": "학교 {{schools}}곳의 예정된 커리어 이벤트를 간단한 API 하나로 모두 받아 보세요. 개인 프로젝트에도, 사업에도 쓸 수 있어요. 월 {{price}}.",
       "getKey": "{{plan}}에 키 받기",
       "manageKeys": "내 키 관리",
       "joined": "가입됐어요. 첫 번째 키를 만들고 시작하세요.",
+      "uses": {
+        "label": "이런 걸 만들 수 있어요",
+        "bot": "내 Discord 서버용 봇",
+        "newsletter": "뉴스레터",
+        "app": "앱이나 사이드 프로젝트",
+        "research": "연구"
+      },
       "recordTitle": "레코드 하나",
-      "recordText": "API가 보내는 그대로의 실제 이벤트예요. 사실만 담겨 있어요. 게시물 글, 사진, 이메일은 없어요.",
+      "recordText": "실제 이벤트예요. API가 보내는 그대로예요.",
       "tryTitle": "사용해 보기",
       "tryText": "온라인 테크 이벤트를 요청하는 예시예요. w2d_your_key 자리에 내 키를 넣으세요.",
       "filtersTitle": "필터",
@@ -109,21 +176,41 @@
         "cursor": "지난 응답의 next_cursor, 다음 페이지를 받을 때 써요"
       },
       "limitsTitle": "한도",
-      "limits": "분당 요청 {{minute}}회, 월 {{month}}회, 페이지당 레코드 {{page}}개."
+      "limits": "분당 요청 {{minute}}회, 월 {{month}}회, 페이지당 레코드 {{page}}개.",
+      "questions": {
+        "show": {
+          "question": "제 사용자들에게 보여 줘도 되나요?",
+          "answer": "네. 앱, 봇, 뉴스레터, 연구에 쓰세요."
+        },
+        "resell": {
+          "question": "원본 데이터를 재판매해도 되나요?",
+          "answer": "아니요. 데이터로 무언가를 만드는 건 되지만, 데이터 자체를 다른 사람에게 넘기면 안 돼요."
+        },
+        "inside": {
+          "question": "어떤 내용이 들어 있나요?",
+          "answer": "사실만 담겨 있어요. 무엇을, 언제, 어디서 하는지, 누가 갈 수 있는지, 어떤 회사가 언급됐는지요. 게시물 본문, 사진, 이메일은 들어 있지 않아요."
+        }
+      }
     },
     "billing": {
       "tab": "결제",
-      "company": "기업용 데이터",
       "active": "이용 중",
       "pastDue": "결제 실패",
-      "ending": "해지됨",
-      "next": "다음 결제: {{date}}, {{price}}",
-      "ends": "{{date}}까지 쓸 수 있어요. 더는 결제되지 않아요.",
-      "ended": "{{date}}에 끝났어요.",
-      "pastDueText": "지난 결제가 되지 않았어요. 플랜을 유지하려면 카드를 바꿔 주세요.",
-      "card": "{{last4}}로 끝나는 {{brand}} 카드",
+      "stopping": "해지됨",
+      "over": "종료됨",
+      "renews": "{{date}}에 갱신",
+      "ends": "{{date}}에 끝나요. 더는 결제되지 않아요.",
+      "ended": "{{date}}에 종료됨",
+      "payBy": "지난 결제가 처리되지 않았어요. 플랜을 유지하려면 {{date}}까지 카드를 업데이트하세요.",
+      "paused": "지난 결제가 처리되지 않아 플랜이 일시 중지됐어요. 다시 이용하려면 카드를 업데이트하세요.",
+      "updateCard": "카드 업데이트",
+      "card": "카드",
+      "cardNumber": "{{last4}}로 끝나는 {{brand}} 카드",
       "cardExpires": "{{exp}} 만료",
-      "changeCard": "카드 변경",
+      "noCard": "저장된 카드 없음",
+      "changeCard": "변경",
+      "addCard": "카드 추가",
+      "plan": "플랜",
       "cancel": "플랜 해지",
       "cancelTitle": "{{plan}} 플랜을 해지할까요?",
       "cancelText": "{{date}}까지 계속 쓸 수 있어요. 그 뒤에는 끝나고 더는 결제되지 않아요.",
@@ -133,10 +220,13 @@
       "joinAgain": "다시 가입하기",
       "emptyTitle": "아직 플랜이 없어요",
       "emptyText": "플랜, 카드, 영수증이 여기에 표시돼요.",
-      "emptyAction": "Wat's Next 보기",
-      "payments": "지난 결제",
+      "payments": "결제 내역",
+      "noPayments": "아직 결제 내역이 없어요",
       "open": "미결제",
+      "refunded": "환불됨",
+      "partlyRefunded": "{{price}} 환불됨",
       "receipt": "영수증",
+      "pay": "결제하기",
       "loadFailed": "결제 정보를 불러오지 못했어요."
     },
     "keys": {

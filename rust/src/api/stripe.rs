@@ -260,7 +260,8 @@ impl<'a> Stripe<'a> {
         .await
     }
 
-    /// Every subscription a customer ever had, newest first, each with its card.
+    /// Every subscription a customer ever had, newest first, each with its card
+    /// and its last invoice.
     pub async fn subscriptions(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
         self.list(
             "/subscriptions",
@@ -268,7 +269,7 @@ impl<'a> Stripe<'a> {
                 "customer": customer_id,
                 "status": "all",
                 "limit": LIST_LIMIT,
-                "expand": ["data.default_payment_method"],
+                "expand": ["data.default_payment_method", "data.latest_invoice"],
             }),
             "subscription list",
         )
@@ -295,12 +296,22 @@ impl<'a> Stripe<'a> {
         .map(|_| ())
     }
 
-    /// A customer's invoices, newest first.
+    /// A customer's invoices, newest first, each with its payments.
     pub async fn invoices(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
         self.list(
             "/invoices",
-            &json!({"customer": customer_id, "limit": LIST_LIMIT}),
+            &json!({"customer": customer_id, "limit": LIST_LIMIT, "expand": ["data.payments"]}),
             "invoice list",
+        )
+        .await
+    }
+
+    /// What a customer's card was charged, newest first, each with what was given back.
+    pub async fn charges(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/charges",
+            &json!({"customer": customer_id, "limit": LIST_LIMIT}),
+            "charge list",
         )
         .await
     }

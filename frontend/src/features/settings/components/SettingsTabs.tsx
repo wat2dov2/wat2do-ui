@@ -7,9 +7,10 @@ import { AppearanceTab } from "@/features/settings/components/AppearanceTab";
 import { PromoterProgramTab } from "@/features/settings/components/PromoterProgramTab";
 import { SaveBar } from "@/shared/ui/save-bar";
 import type { SettingsForm } from "@/features/settings/hooks/useSettingsForm";
+import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { usePromoterState } from "@/features/posters";
-import { BillingSkeleton } from "@/features/premium/components/BillingSkeleton";
-import { usePremiumOffer } from "@/features/premium/hooks/usePremium";
+import { BillingSkeleton } from "@/features/premium/components/BillingPanel";
+import { useCareerTierShown } from "@/features/premium/hooks/usePremium";
 import { QP } from "@/shared/constants/queryParams";
 import { useMutableSearchParams } from "@/shared/hooks/useMutableSearchParams";
 import { SETTINGS_TABS } from "@/shared/constants/routes";
@@ -27,16 +28,18 @@ const BillingTab = lazy(() =>
  */
 export function SettingsTabs({ settings }: { settings: SettingsForm }) {
   const promoter = usePromoterState();
-  const premium = usePremiumOffer();
+  const { premiumBilling } = useAuthState();
+  const careerTierShown = useCareerTierShown();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useMutableSearchParams();
   // The profile's tab parameter names a settings tab here, or Settings as a whole, which opens on Profile.
   const tabValue = searchParams.get(QP.TAB);
   const requestedTab = SETTINGS_TAB_VALUES.find((tab) => tab === tabValue) ?? SETTINGS_TABS.PROFILE;
-  // A tab this account does not have. Billing's answer takes a moment, and until then its loading shape stands there.
+  // A tab this account does not have. Billing is there by its address for whoever could have a plan,
+  // and until that is known its loading shape stands there.
   const isMissing =
     (requestedTab === SETTINGS_TABS.PROMOTER && !promoter.isEnrolled) ||
-    (requestedTab === SETTINGS_TABS.BILLING && !premium.offer && (premium.hidden || premium.failed));
+    (requestedTab === SETTINGS_TABS.BILLING && !premiumBilling && careerTierShown === false);
   const tabParam = isMissing ? SETTINGS_TABS.PROFILE : requestedTab;
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export function SettingsTabs({ settings }: { settings: SettingsForm }) {
                 {t("settings.tabs.promoter")}
               </TabsTrigger>
             )}
-            {premium.offer ? <TabsTrigger value={SETTINGS_TABS.BILLING}>{t("premium.billing.tab")}</TabsTrigger> : null}
+            {premiumBilling ? <TabsTrigger value={SETTINGS_TABS.BILLING}>{t("premium.billing.tab")}</TabsTrigger> : null}
           </TabsList>
           <TabsContent value={SETTINGS_TABS.PROFILE}>
             <ProfileTab
@@ -108,7 +111,7 @@ export function SettingsTabs({ settings }: { settings: SettingsForm }) {
           )}
           <TabsContent value={SETTINGS_TABS.BILLING}>
             <Suspense fallback={<BillingSkeleton />}>
-              {premium.offer ? <BillingTab offer={premium.offer} /> : <BillingSkeleton />}
+              {premiumBilling || careerTierShown ? <BillingTab /> : <BillingSkeleton />}
             </Suspense>
           </TabsContent>
         </Stack>

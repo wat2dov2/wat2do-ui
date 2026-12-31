@@ -1,19 +1,115 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Svi događaji za karijeru na koje vredi doći",
-    "intro": "Događaji za karijeru na tvom univerzitetu, plus onlajn i otvoreni događaji sa još {{schools}} univerziteta. Za samo {{price}} mesečno.",
+    "name": "Wat2Offer",
+    "see": "Pogledaj $t(premium.name)",
+    "question": {
+      "title": "Koji posao želiš jednog dana?",
+      "description": "Wat2Do ti pokazuje šta se dešava na tvom univerzitetu. $t(premium.name) dodaje i karijerne događaje sa još {{schools}} univerziteta, one na koje možeš da odeš."
+    },
+    "landing": "$t(premium.name) dodaje karijerne događaje sa drugih univerziteta, one na koje možeš da odeš.",
+    "fields": {
+      "tech": {
+        "answer": "Programer",
+        "events": "tehnološki događaj na koji možeš da odeš",
+        "events_one": "tehnološki događaj na koji možeš da odeš",
+        "events_few": "tehnološka događaja na koja možeš da odeš",
+        "events_other": "tehnoloških događaja na koje možeš da odeš"
+      },
+      "consulting": {
+        "answer": "Konsultant",
+        "events": "događaj iz konsaltinga na koji možeš da odeš",
+        "events_one": "događaj iz konsaltinga na koji možeš da odeš",
+        "events_few": "događaja iz konsaltinga na koja možeš da odeš",
+        "events_other": "događaja iz konsaltinga na koje možeš da odeš"
+      },
+      "medicine": {
+        "answer": "Lekar",
+        "events": "događaj iz medicine na koji možeš da odeš",
+        "events_one": "događaj iz medicine na koji možeš da odeš",
+        "events_few": "događaja iz medicine na koja možeš da odeš",
+        "events_other": "događaja iz medicine na koje možeš da odeš"
+      },
+      "law": {
+        "answer": "Advokat",
+        "events": "događaj iz prava na koji možeš da odeš",
+        "events_one": "događaj iz prava na koji možeš da odeš",
+        "events_few": "događaja iz prava na koja možeš da odeš",
+        "events_other": "događaja iz prava na koje možeš da odeš"
+      },
+      "finance": {
+        "answer": "Bankar",
+        "events": "događaj iz finansija na koji možeš da odeš",
+        "events_one": "događaj iz finansija na koji možeš da odeš",
+        "events_few": "događaja iz finansija na koja možeš da odeš",
+        "events_other": "događaja iz finansija na koje možeš da odeš"
+      },
+      "engineering": {
+        "answer": "Inženjer",
+        "events": "događaj iz inženjerstva na koji možeš da odeš",
+        "events_one": "događaj iz inženjerstva na koji možeš da odeš",
+        "events_few": "događaja iz inženjerstva na koja možeš da odeš",
+        "events_other": "događaja iz inženjerstva na koje možeš da odeš"
+      },
+      "all": {
+        "answer": "Još ne znam",
+        "events": "karijerni događaj na koji možeš da odeš",
+        "events_one": "karijerni događaj na koji možeš da odeš",
+        "events_few": "karijerna događaja na koja možeš da odeš",
+        "events_other": "karijernih događaja na koje možeš da odeš"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} na tvom univerzitetu",
+      "online": "{{number}} onlajn",
+      "open": "{{number}} na drugim univerzitetima (otvoreno za sve)",
+      "rest": "Za još {{count}} događaj van tvog univerziteta ne piše ko može da dođe, pa prvo pitaj klub.",
+      "rest_one": "Za još {{count}} događaj van tvog univerziteta ne piše ko može da dođe, pa prvo pitaj klub.",
+      "rest_few": "Za još {{count}} događaja na drugim univerzitetima ne piše ko može da dođe, pa prvo pitaj klub.",
+      "rest_other": "Za još {{count}} događaja na drugim univerzitetima ne piše ko može da dođe, pa prvo pitaj klub."
+    },
     "tag": {
       "hello": "Zdravo",
       "myNameIs": "zovem se"
     },
     "plans": {
+      "title": "Pridruži se: $t(premium.name)",
       "label": "Način plaćanja",
+      "byMonth": "Mesečno",
+      "byTerm": "Po semestru",
+      "perMonth": "mesečno",
+      "perTerm": "za {{months}} meseca",
+      "termSaves": "{{price}} mesečno",
       "month": "{{price}} mesečno",
-      "monthNote": "Otkaži kad god hoćeš",
       "term": "{{price}} po semestru",
-      "termNote": "Četiri meseca, dakle {{price}} mesečno",
-      "join": "Pridruži se: {{plan}}"
+      "join": "Pridruži se: {{plan}}",
+      "note": "Otkaži kad god želiš. Paket ti ostaje do kraja plaćenog perioda."
+    },
+    "questions": {
+      "title": "Pitanja",
+      "schools": {
+        "question": "Mogu li da idem na događaje na drugim univerzitetima?",
+        "answer": "Da, na onlajn događaje i na one koji su otvoreni za sve. Oni su prvi na listi. Kad u objavi ne piše ko može da dođe, reći ćemo ti da prvo pitaš klub."
+      },
+      "source": {
+        "question": "Odakle su ovi događaji?",
+        "answer": "Iz objava studentskih klubova sa {{schools}} univerziteta. Čitamo ih svaki dan i uvek stavljamo link do originala."
+      },
+      "cancel": {
+        "question": "Šta ako otkažem?",
+        "answer": "Paket ti ostaje do kraja plaćenog perioda i više ti nikad ništa nećemo naplatiti. Dugme je u podešavanjima, u delu „Plaćanje”."
+      },
+      "free": {
+        "question": "Šta ostaje besplatno?",
+        "answer": "Sve što je danas na sajtu Wat2Do: svaki događaj, klub i pozicija na tvom univerzitetu. To ostaje besplatno."
+      },
+      "job": {
+        "question": "Hoćete li mi naći posao?",
+        "answer": "Ne. Mi ti nađemo događaj, a razgovor je na tebi."
+      }
+    },
+    "dataLink": {
+      "text": "Praviš nešto sa događajima na kampusu?",
+      "action": "Uzmi podatke"
     },
     "testMode": {
       "label": "Probni režim",
@@ -22,9 +118,10 @@
     "joined": {
       "title": "Sve je spremno, {{name}}",
       "titleNoName": "Sve je spremno",
-      "text": "Izaberi oblast ispod i vidi šta se sprema.",
+      "text": "Evo narednih događaja. Otiđi i upoznaj se s ljudima.",
       "waiting": "Potvrđujemo tvoje plaćanje. Traje nekoliko sekundi.",
-      "late": "Plaćanje traje duže nego obično. Proveri ponovo za minut."
+      "late": "Plaćanje traje duže nego obično. Proveri ponovo za minut.",
+      "unpaid": "Ništa ti nije naplaćeno."
     },
     "list": {
       "events": "događaj za karijeru",
@@ -69,36 +166,22 @@
       "title": "Još {{number}}",
       "text": "Pridruži se da vidiš ostalo."
     },
-    "inside": {
-      "title": "Šta dobijaš",
-      "eventsTitle": "Događaji na drugim univerzitetima na koje stvarno možeš da odeš",
-      "eventsText": "Prvo idu oni koji su onlajn ili otvoreni za sve studente. Kad u objavi ne piše ko može da dođe, na kartici događaja piše da pitaš klub.",
-      "campusTitle": "Sve sa tvog kampusa",
-      "campusText": "Predavanja regrutera, takmičenja u rešavanju studija slučaja, druženja uz kafu i radionice.",
-      "companiesTitle": "Ko će biti tamo",
-      "companiesText": "Kad je firma domaćin, sponzor ili gost, vidiš joj ime pre nego što odeš.",
-      "fieldsTitle": "Samo tvoja oblast",
-      "fieldsText": "Tehnologija, konsalting, medicina, inženjerstvo, pravo i druge oblasti. Izaberi jednu i gledaj samo nju.",
-      "note": "Trenutno onlajn: {{online}} od {{events}}. Otvoreno za sve univerzitete: {{open}}. Otkaži kad god hoćeš, a pristup ti ostaje do kraja plaćenog perioda."
-    },
-    "company": {
-      "title": "Tražiš studente za posao?",
-      "text": "Dobij iste događaje u obliku podataka za svoj tim, za {{price}} mesečno.",
-      "action": "Pogledaj podatke za firme"
-    },
-    "pointer": {
-      "title": "Zanima te i nešto van kampusa?",
-      "text": "Wat's Next dodaje onlajn i otvorene događaje za karijeru sa još {{schools}} univerziteta.",
-      "action": "Pogledaj"
-    },
     "data": {
-      "title": "Događaji za karijeru sa kampusa, kao podaci",
-      "intro": "Svi naredni događaji za karijeru sa {{schools}} univerziteta, kroz jedan jednostavan API. Cena: {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Događaji sa kampusa kao podaci, šta god da praviš",
+      "intro": "Svi naredni karijerni događaji sa {{schools}} univerziteta kroz jedan jednostavan API, za tvoj projekat ili biznis. {{price}} mesečno.",
       "getKey": "Uzmi ključ: {{plan}}",
       "manageKeys": "Upravljaj ključevima",
       "joined": "Sve je spremno. Napravi prvi ključ i možeš da počneš.",
+      "uses": {
+        "label": "Šta možeš da napraviš od toga",
+        "bot": "Bot za tvoj Discord server",
+        "newsletter": "Njuzleter",
+        "app": "Aplikacija ili projekat sa strane",
+        "research": "Istraživanje"
+      },
       "recordTitle": "Jedan zapis",
-      "recordText": "Pravi događaj, tačno onako kako ga API šalje. Samo činjenice: bez opisa objava, slika i mejl adresa.",
+      "recordText": "Pravi događaj, tačno onako kako ga API šalje.",
       "tryTitle": "Isprobaj",
       "tryText": "Ovaj zahtev traži onlajn događaje iz tehnologije. Umesto w2d_your_key stavi svoj ključ.",
       "filtersTitle": "Filteri",
@@ -113,21 +196,41 @@
         "cursor": "next_cursor iz poslednjeg odgovora, za narednu stranicu"
       },
       "limitsTitle": "Ograničenja",
-      "limits": "{{minute}} zahteva u minutu, {{month}} mesečno i {{page}} zapisa po stranici."
+      "limits": "{{minute}} zahteva u minutu, {{month}} mesečno i {{page}} zapisa po stranici.",
+      "questions": {
+        "show": {
+          "question": "Mogu li to da pokažem korisnicima?",
+          "answer": "Da. Koristi podatke u svojoj aplikaciji, botu, njuzleteru ili istraživanju."
+        },
+        "resell": {
+          "question": "Smem li da preprodajem sirove podatke?",
+          "answer": "Ne. Napravi nešto od njih, ali same podatke ne smeš da prosleđuješ dalje."
+        },
+        "inside": {
+          "question": "Šta sadrže podaci?",
+          "answer": "Samo činjenice: šta, kada, gde, ko može da dođe i koje firme se pominju. Bez tekstova objava, slika i mejl adresa."
+        }
+      }
     },
     "billing": {
       "tab": "Plaćanje",
-      "company": "Podaci za firme",
       "active": "Aktivan",
       "pastDue": "Plaćanje nije uspelo",
-      "ending": "Otkazan",
-      "next": "Naredno plaćanje: {{price}}, {{date}}",
-      "ends": "Paket ti važi do {{date}} i više ti ništa nećemo naplatiti.",
-      "ended": "Kraj paketa: {{date}}",
-      "pastDueText": "Poslednje plaćanje nije prošlo. Promeni karticu da zadržiš paket.",
-      "card": "{{brand}} kartica koja se završava na {{last4}}",
+      "stopping": "Otkazan",
+      "over": "Istekao",
+      "renews": "Obnavlja se {{date}}",
+      "ends": "Ističe {{date}} i više ti ništa nećemo naplatiti.",
+      "ended": "Istekao {{date}}",
+      "payBy": "Poslednje plaćanje nije uspelo. Promeni karticu do {{date}} da zadržiš paket.",
+      "paused": "Poslednje plaćanje nije uspelo, pa je paket pauziran. Promeni karticu da ga ponovo aktiviraš.",
+      "updateCard": "Promeni karticu",
+      "card": "Kartica",
+      "cardNumber": "{{brand}}, završava se na {{last4}}",
       "cardExpires": "Važi do {{exp}}",
-      "changeCard": "Promeni karticu",
+      "noCard": "Nema sačuvane kartice",
+      "changeCard": "Promeni",
+      "addCard": "Dodaj karticu",
+      "plan": "Paket",
       "cancel": "Otkaži paket",
       "cancelTitle": "Otkazuješ paket „{{plan}}”?",
       "cancelText": "Paket ti ostaje do {{date}}, a posle toga prestaje i više ti ništa nećemo naplatiti.",
@@ -137,10 +240,13 @@
       "joinAgain": "Pridruži se opet",
       "emptyTitle": "Još nemaš paket",
       "emptyText": "Ovde će biti tvoj paket, kartica i računi.",
-      "emptyAction": "Pogledaj Wat's Next",
-      "payments": "Ranija plaćanja",
+      "payments": "Uplate",
+      "noPayments": "Još nema uplata",
       "open": "Nije plaćeno",
+      "refunded": "Vraćeno",
+      "partlyRefunded": "Vraćeno {{price}}",
       "receipt": "Račun",
+      "pay": "Plati",
       "loadFailed": "Nismo uspeli da učitamo podatke o plaćanju."
     },
     "keys": {

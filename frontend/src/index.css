@@ -366,15 +366,15 @@ body:has([data-slot="site-banner"]) .main-content-grid {
 }
 
 /* The paper name tag (features/premium/components/NameTag.tsx): stuck on a little
-   crooked, and lifted off the page the way the die-cut stickers are. One that has
-   just been put on comes down onto the page and settles. */
+   crooked, and lifted off the page the way the die-cut stickers are. It comes down
+   onto the page and settles. */
 @layer components {
   .name-tag {
     rotate: -4deg;
     filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.16)) drop-shadow(0 10px 18px rgb(0 0 0 / 0.14));
   }
   @media (prefers-reduced-motion: no-preference) {
-    .name-tag[data-landing] {
+    .name-tag {
       animation: name-tag-land 300ms var(--ease-out-ui) both;
     }
   }

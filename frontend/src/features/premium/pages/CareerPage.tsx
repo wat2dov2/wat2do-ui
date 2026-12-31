@@ -1,96 +1,71 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import NextLink from "next/link";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { LandingHeading } from "@/features/landing/components/LandingSection";
+import { QuestionCards } from "@/features/landing/components/QuestionCards";
 import type { ApiPremiumResponse } from "@/shared/generated";
 import { CareerList } from "@/features/premium/components/CareerList";
+import { CareerPreview } from "@/features/premium/components/CareerPreview";
+import { CareerSection } from "@/features/premium/components/CareerSection";
+import { FieldChoice } from "@/features/premium/components/FieldTiles";
 import { JoinAlert } from "@/features/premium/components/JoinAlert";
-import { JoinPanel } from "@/features/premium/components/JoinPanel";
 import { NameTag } from "@/features/premium/components/NameTag";
-import { PremiumGate } from "@/features/premium/components/PremiumGate";
-import { useJoinState } from "@/features/premium/hooks/usePremium";
+import { PlanChoice } from "@/features/premium/components/PlanChoice";
+import { PremiumGate, type PremiumPageProps } from "@/features/premium/components/PremiumGate";
+import { TestModeNote } from "@/features/premium/components/TestModeNote";
+import { useCareerField } from "@/features/premium/hooks/useCareerField";
+import { useJoin, useJoinState, useLinkVisit, useUnpaidNotice, type Join } from "@/features/premium/hooks/usePremium";
+import { careerFields } from "@/features/premium/lib/careerFields";
+import { careerTabTitle } from "@/features/premium/lib/careerPageMetadata";
 import { firstName } from "@/features/premium/lib/premiumFormat";
+import { useCareerChoiceStore } from "@/features/premium/store/careerChoice.store";
 import { ROUTES } from "@/shared/constants/routes";
 import { useConfetti } from "@/shared/hooks";
-import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Container, Stack } from "@/shared/layout";
-import { Button } from "@/shared/ui/button";
-import { SchoolIcon } from "@/shared/ui/school-icon";
-import { formatShortPrice } from "@/shared/utils/currency";
+import { Link } from "@/shared/ui/link";
 
-const INSIDE = ["events", "campus", "companies", "fields"] as const;
+const QUESTIONS = ["schools", "source", "cancel", "free", "job"] as const;
 
-/** Every school the list covers, by its crest. */
-function SchoolCrests() {
-  const { schools } = useSchoolDirectory();
-  return (
-    <div aria-hidden="true" data-slot="school-crests" className="flex max-w-sm flex-wrap gap-2.5">
-      {schools.map((school) => <SchoolIcon key={school.slug} school={school.slug} className="size-7 rounded-md" />)}
-    </div>
-  );
-}
-
-/** What someone who has not joined sees: the promise and its price, the list with the rest held back, and the details. */
-function Offer({ offer }: { offer: ApiPremiumResponse }) {
+/** What somebody who has not joined sees: one question, what the answer holds, the price, and what people ask. */
+function Offer({ offer, join }: { offer: ApiPremiumResponse; join: Join }) {
   const { t, i18n } = useTranslation();
+  const [answer, choose] = useCareerField();
+  const fields = careerFields(offer.counts);
+  const chosen = answer !== null && fields.includes(answer) ? answer : null;
   const number = (value: number) => value.toLocaleString(i18n.language);
   return (
-    <Stack gap={12} className="sm:gap-20">
-      <div className="grid items-center gap-8 pt-2 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
-        <NameTag className="max-w-56 max-lg:ms-1 max-lg:mt-3 lg:order-1 lg:max-w-88" />
-        <Stack gap={6}>
+    <Stack gap={12} className="pb-8 sm:gap-20">
+      <Stack gap={8} className="sm:gap-12">
+        <Stack gap={8}>
           <LandingHeading
             as="h1"
-            title={t("premium.headline")}
-            description={t("premium.intro", {
-              schools: number(offer.schools - 1),
-              price: formatShortPrice(offer.prices.month_cents, offer.prices.currency, i18n.language),
-            })}
+            title={t("premium.question.title")}
+            description={t("premium.question.description", { schools: number(offer.schools - 1) })}
           />
-          <JoinPanel offer={offer} />
+          <FieldChoice fields={fields} chosen={chosen} onChoose={choose} />
         </Stack>
-      </div>
-
-      <CareerList offer={offer} />
-
-      <section className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-        <Stack gap={6}>
-          <h2 className="text-2xl font-semibold text-foreground sm:text-3xl">{t("premium.inside.title")}</h2>
-          <SchoolCrests />
-        </Stack>
-        <Stack gap={8}>
-          <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-            {INSIDE.map((part) => (
-              <div key={part}>
-                <dt className="font-semibold text-pretty text-foreground">{t(`premium.inside.${part}Title`)}</dt>
-                <dd className="mt-1.5 leading-relaxed text-pretty text-muted-foreground">{t(`premium.inside.${part}Text`)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
-            {t("premium.inside.note", {
-              online: number(offer.counts.online),
-              events: number(offer.counts.events),
-              open: number(offer.counts.open),
-            })}
-          </p>
-        </Stack>
-      </section>
-
-      <Stack direction="horizontal" align="center" justify="between" gap={4} wrap className="border-t border-border pt-8 pb-4">
-        <div>
-          <p className="font-semibold text-foreground">{t("premium.company.title")}</p>
-          <p className="mt-1 text-pretty text-muted-foreground">
-            {t("premium.company.text", { price: formatShortPrice(offer.prices.company_month_cents, offer.prices.currency, i18n.language) })}
-          </p>
-        </div>
-        <Button asChild variant="outline">
-          <NextLink href={ROUTES.PREMIUM_DATA}>{t("premium.company.action")}</NextLink>
-        </Button>
+        <CareerPreview offer={offer} fields={fields} field={chosen ?? "all"} join={join} />
       </Stack>
+
+      <CareerSection title={t("premium.plans.title")}>
+        <PlanChoice offer={offer} join={join} />
+      </CareerSection>
+
+      <CareerSection title={t("premium.questions.title")}>
+        <QuestionCards
+          questions={QUESTIONS.map((key) => ({
+            question: t(`premium.questions.${key}.question`),
+            answer: t(`premium.questions.${key}.answer`, { schools: number(offer.schools) }),
+          }))}
+        />
+      </CareerSection>
+
+      <p className="text-sm text-muted-foreground">
+        {t("premium.dataLink.text")}{" "}
+        <Link variant="announcement" href={ROUTES.PREMIUM_DATA}>{t("premium.dataLink.action")}</Link>
+      </p>
     </Stack>
   );
 }
@@ -104,7 +79,7 @@ function Welcome() {
   useEffect(() => trigger(), [trigger]);
   return (
     <Stack direction="horizontal" align="center" gap={8} wrap className="pt-8 pb-4">
-      <NameTag landing className="ms-1 max-w-64" />
+      <NameTag className="ms-1 max-w-64" />
       <LandingHeading
         title={name ? t("premium.joined.title", { name }) : t("premium.joined.titleNoName")}
         description={t("premium.joined.text")}
@@ -115,7 +90,11 @@ function Welcome() {
 
 function CareerPageContent({ offer }: { offer: ApiPremiumResponse }) {
   const member = offer.access === "member";
+  const plan = useCareerChoiceStore((state) => state.plan);
   const joined = useJoinState(member);
+  const { join, leaving } = useJoin(plan, member);
+  useLinkVisit();
+  useUnpaidNotice();
   if (member) {
     return (
       <>
@@ -126,13 +105,22 @@ function CareerPageContent({ offer }: { offer: ApiPremiumResponse }) {
   }
   return (
     <Container>
-      <JoinAlert state={joined} />
-      <Offer offer={offer} />
+      <Stack gap={6}>
+        {offer.test_mode ? <TestModeNote /> : null}
+        <JoinAlert state={joined} />
+        {/* While a payment is being confirmed, nothing starts another one. */}
+        <Offer offer={offer} join={{ join, leaving: leaving || joined === "waiting" }} />
+      </Stack>
     </Container>
   );
 }
 
-/** `/next`: the career tier's list for a member, and what it is for someone who has not joined. */
-export function CareerPage({ notFound }: { notFound: ReactNode }) {
-  return <PremiumGate notFound={notFound}>{(offer) => <CareerPageContent offer={offer} />}</PremiumGate>;
+/** The career tier: a member's list, and for everybody else the question it answers. */
+export function CareerPage(props: PremiumPageProps) {
+  const { t } = useTranslation();
+  return (
+    <PremiumGate {...props} title={careerTabTitle(t("premium.name"))}>
+      {(offer) => <CareerPageContent offer={offer} />}
+    </PremiumGate>
+  );
 }

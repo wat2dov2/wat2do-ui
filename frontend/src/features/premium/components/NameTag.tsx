@@ -8,19 +8,15 @@ import { cn } from "@/shared/lib/utils";
 /**
  * The sticker everyone wears at a career event, with the student's own name and
  * school on it, in their school's colours. It is paper, white around the edge in both themes, and
- * it stands a little crooked, as stickers do.
+ * it drops into place a little crooked, as stickers do.
  */
-export function NameTag({ landing = false, className }: {
-  /** It has just been stuck on: it drops into place. */
-  landing?: boolean;
-  className?: string;
-}) {
+export function NameTag({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { userFullName, userEmail, school } = useAuthState();
   const requestSchool = useRequestSchool();
   const { getSchoolName } = useSchoolDirectory();
   return (
-    <div aria-hidden="true" data-slot="name-tag" data-landing={landing || undefined} className={cn("name-tag w-full select-none", className)}>
+    <div aria-hidden="true" data-slot="name-tag" className={cn("name-tag w-full select-none", className)}>
       <div className="rounded-[1.75rem] bg-white p-1.5">
         <div className="flex flex-col overflow-hidden rounded-[1.4rem] text-center">
           <div className="bg-school-marker px-4 pt-4 pb-3 text-school-marker-foreground">

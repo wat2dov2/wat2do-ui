@@ -6705,7 +6705,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema. Finance has quant in it too,\nmedicine the MCAT and law the LSAT.",
                   "enum": [
                     "tech",
                     "consulting",
@@ -6825,7 +6825,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema. Finance has quant in it too,\nmedicine the MCAT and law the LSAT.",
                   "enum": [
                     "tech",
                     "consulting",
@@ -6939,19 +6939,54 @@
         }
       }
     },
+    "/premium/visits": {
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Record Premium Visit",
+        "description": "Count one visit by an advertised link. The answer is the same for a code that is not ours, which counts nowhere, and nothing about the visitor is kept.",
+        "operationId": "record_premium_visit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumVisitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/premium/checkout": {
       "post": {
         "tags": [
           "premium"
         ],
         "summary": "Start Premium Checkout",
-        "description": "Stripe's page to subscribe to a plan. It comes back to `/next?joined=1` once paid, else to `/next` (`/next/data` for the company plan), on the site of the school the request came from.",
+        "description": "Stripe's page to subscribe to a plan. It comes back to `/wat2offer?joined=1` once paid, else to `/wat2offer?unpaid=1` (`/data` for the company plan), on the site the request came from.",
         "operationId": "start_premium_checkout",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PremiumPlanRequest"
+                "$ref": "#/components/schemas/PremiumCheckoutRequest"
               }
             }
           },
@@ -7219,7 +7254,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema. Finance has quant in it too,\nmedicine the MCAT and law the LSAT.",
                   "enum": [
                     "tech",
                     "consulting",
@@ -7407,7 +7442,7 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema. Finance has quant in it too,\nmedicine the MCAT and law the LSAT.",
                   "enum": [
                     "tech",
                     "consulting",
@@ -10618,6 +10653,37 @@
           }
         ],
         "description": "An event as the browse feed gives it, with its career labels."
+      },
+      "CareerEventCounts": {
+        "type": "object",
+        "description": "How many events a list holds, and where. No event is in two of the parts;\nwhat they leave of `total` is on other campuses that don't say who may come.",
+        "required": [
+          "total",
+          "at_school",
+          "online",
+          "open"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "at_school": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of the visitor's own school; 0 without one."
+          },
+          "online": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Of other schools, online."
+          },
+          "open": {
+            "type": "integer",
+            "format": "int64",
+            "description": "On other campuses, where any student may come."
+          }
+        }
       },
       "CareerEventsResponse": {
         "type": "object",
@@ -15460,12 +15526,22 @@
           {
             "type": "object",
             "required": [
-              "campus_events"
+              "campus_events",
+              "premium_member",
+              "premium_billing"
             ],
             "properties": {
               "campus_events": {
                 "type": "boolean",
                 "description": "Whether the site shows this account which hosts are not student clubs\n(`GET /clubs/campus`): only the accounts the API's settings list,\nwhile campus events are tried out."
+              },
+              "premium_member": {
+                "type": "boolean",
+                "description": "Whether a student membership of the career tier runs, a late or a\ncancelled one included, so the menu leads to it."
+              },
+              "premium_billing": {
+                "type": "boolean",
+                "description": "Whether the account has or had any plan of the career tier, so the\nsettings show its billing."
               }
             }
           }
@@ -18084,63 +18160,67 @@
           }
         }
       },
+      "PremiumCheckoutRequest": {
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PremiumPlan"
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The code of the link that first brought them; one that is not ours counts as none."
+          }
+        }
+      },
       "PremiumCounts": {
         "type": "object",
-        "description": "What the visitor's list holds, membership or not.",
+        "description": "What the visitor's lists hold, membership or not.",
         "required": [
           "events",
-          "online",
-          "open",
+          "events_by_topic",
           "positions",
-          "companies",
-          "by_topic",
-          "positions_by_topic"
+          "positions_by_topic",
+          "companies"
         ],
         "properties": {
           "events": {
-            "type": "integer",
-            "format": "int64"
+            "$ref": "#/components/schemas/CareerEventCounts"
           },
-          "online": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Events that are online."
-          },
-          "open": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Events that say another school's students may come."
+          "events_by_topic": {
+            "type": "object",
+            "description": "Those of each `CareerTopicFilter`; one with none is left out.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CareerEventCounts"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
           },
           "positions": {
             "type": "integer",
             "format": "int64"
           },
+          "positions_by_topic": {
+            "type": "object",
+            "description": "Positions of each `CareerTopicFilter`, the same way.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
           "companies": {
             "type": "integer",
             "format": "int64",
             "description": "Different companies the events and positions name."
-          },
-          "by_topic": {
-            "type": "object",
-            "description": "Events of each `CareerTopicFilter`; one with none is left out.",
-            "additionalProperties": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "propertyNames": {
-              "type": "string"
-            }
-          },
-          "positions_by_topic": {
-            "type": "object",
-            "description": "Positions of each, the same way.",
-            "additionalProperties": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "propertyNames": {
-              "type": "string"
-            }
           }
         }
       },
@@ -18155,7 +18235,9 @@
         "type": "object",
         "required": [
           "date",
+          "plan",
           "amount_cents",
+          "refunded_cents",
           "currency",
           "status",
           "url"
@@ -18165,9 +18247,25 @@
             "type": "string",
             "format": "date-time"
           },
+          "plan": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PremiumPlan",
+                "description": "What it is for; null for one made by hand at Stripe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "amount_cents": {
             "type": "integer",
             "format": "int64"
+          },
+          "refunded_cents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How much of it was given back."
           },
           "currency": {
             "$ref": "#/components/schemas/PremiumCurrency"
@@ -18188,6 +18286,7 @@
         "type": "string",
         "enum": [
           "paid",
+          "refunded",
           "open",
           "void"
         ]
@@ -18199,6 +18298,7 @@
           "status",
           "renews_at",
           "ends_at",
+          "pay_by",
           "price_cents",
           "currency"
         ],
@@ -18224,6 +18324,14 @@
             ],
             "format": "date-time",
             "description": "When a cancelled one stops, or stopped; null until it is cancelled."
+          },
+          "pay_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When a past-due one stops opening anything unless the payment goes\nthrough, which can be over already; null for any other."
           },
           "price_cents": {
             "type": "integer",
@@ -18268,6 +18376,7 @@
           "currency",
           "month_cents",
           "term_cents",
+          "term_months",
           "company_month_cents"
         ],
         "properties": {
@@ -18280,6 +18389,11 @@
             "format": "int64"
           },
           "term_cents": {
+            "type": "integer",
+            "format": "int64",
+            "description": "For all of a term's `term_months` at once."
+          },
+          "term_months": {
             "type": "integer",
             "format": "int64"
           },
@@ -18326,6 +18440,18 @@
           },
           "data_limits": {
             "$ref": "#/components/schemas/CareerDataLimits"
+          }
+        }
+      },
+      "PremiumVisitRequest": {
+        "type": "object",
+        "required": [
+          "from"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The code of the link they came by."
           }
         }
       },

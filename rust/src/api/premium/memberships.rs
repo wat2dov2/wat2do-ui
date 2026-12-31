@@ -15,6 +15,7 @@ use crate::api::AppState;
 use crate::api::errors::ApiError;
 use crate::api::stripe::{Stripe, WebhookEvent};
 use crate::controlbox::PREMIUM;
+use crate::db::read_with_retry;
 
 /// Stripe's events that can change what somebody has.
 const EVENTS: [&str; 5] = [
@@ -71,6 +72,10 @@ pub struct Membership {
     pub currency: String,
     pub current_period_end: DateTime<Utc>,
     pub ends_at: Option<DateTime<Utc>>,
+    /// When the invoice was made that a past-due one has not paid.
+    pub late_since: Option<DateTime<Utc>>,
+    /// The link its owner came by, if Stripe was told of one.
+    pub link_code: Option<String>,
 }
 
 impl Membership {
@@ -80,6 +85,11 @@ impl Membership {
         // Stripe keeps the period on what is subscribed to; ours is always one thing.
         let item = &subscription["items"]["data"][0];
         let current_period_end = time(&item["current_period_end"])?;
+        let status = subscription["status"].as_str()?;
+        let late_since = match status {
+            "past_due" => time(&subscription["latest_invoice"]["created"]),
+            _ => None,
+        };
         let stops_at_period_end = subscription["cancel_at_period_end"] == true;
         let ends_at = time(&subscription["ended_at"])
             .or_else(|| time(&subscription["cancel_at"]))
@@ -89,11 +99,15 @@ impl Membership {
             plan: PremiumPlan::from_name(subscription["metadata"]["plan"].as_str()?)?
                 .as_str()
                 .to_owned(),
-            status: subscription["status"].as_str()?.to_owned(),
+            status: status.to_owned(),
             price_cents: item["price"]["unit_amount"].as_i64()?.try_into().ok()?,
             currency: item["price"]["currency"].as_str()?.to_owned(),
             current_period_end,
             ends_at,
+            late_since,
+            link_code: subscription["metadata"]["link_code"]
+                .as_str()
+                .map(str::to_owned),
         })
     }
 
@@ -111,8 +125,9 @@ impl Membership {
 
     /// Whether it opens its product now: paid for, or only just late.
     fn is_open(&self, now: DateTime<Utc>) -> bool {
+        let paid_until = self.late_since.unwrap_or(self.current_period_end);
         matches!(self.status.as_str(), "active" | "trialing" | "past_due")
-            && self.current_period_end + Duration::days(PREMIUM.late_payment_days) > now
+            && still_open_until(paid_until) > now
     }
 
     pub fn response(&self) -> Option<PremiumMembership> {
@@ -129,10 +144,16 @@ impl Membership {
             status,
             renews_at: renews.then_some(self.current_period_end),
             ends_at: self.ends_at,
+            pay_by: self.late_since.map(still_open_until),
             price_cents: self.price_cents.into(),
             currency: self.currency.clone(),
         })
     }
+}
+
+/// When a plan that was paid until `paid_until` stops opening its product.
+fn still_open_until(paid_until: DateTime<Utc>) -> DateTime<Utc> {
+    paid_until + Duration::days(PREMIUM.late_payment_days)
 }
 
 /// Everything one person has or had.
@@ -141,15 +162,17 @@ pub struct Memberships(pub Vec<Membership>);
 
 impl Memberships {
     pub async fn of(db: &PgPool, user_id: Uuid) -> Result<Self, ApiError> {
-        Ok(Self(
+        let memberships = read_with_retry(|| {
             sqlx::query_as(
                 "SELECT stripe_subscription_id, plan, status, price_cents, currency, \
-                 current_period_end, ends_at FROM public.premium_memberships WHERE user_id = $1",
+                 current_period_end, ends_at, late_since, link_code \
+                 FROM public.premium_memberships WHERE user_id = $1",
             )
             .bind(user_id)
             .fetch_all(db)
-            .await?,
-        ))
+        })
+        .await?;
+        Ok(Self(memberships))
     }
 
     /// The one that counts for a product: the running one, else the last.
@@ -200,12 +223,14 @@ pub async fn sync(
     for membership in subscriptions.iter().filter_map(Membership::from_stripe) {
         sqlx::query(
             "INSERT INTO public.premium_memberships AS kept (stripe_subscription_id, user_id, \
-             plan, status, price_cents, currency, current_period_end, ends_at, read_at) \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
+             plan, status, price_cents, currency, current_period_end, ends_at, late_since, \
+             link_code, read_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, \
+             (SELECT code FROM public.premium_links WHERE code = $10), $11) \
              ON CONFLICT (stripe_subscription_id) DO UPDATE SET plan = EXCLUDED.plan, \
              status = EXCLUDED.status, price_cents = EXCLUDED.price_cents, \
              currency = EXCLUDED.currency, current_period_end = EXCLUDED.current_period_end, \
-             ends_at = EXCLUDED.ends_at, read_at = EXCLUDED.read_at \
+             ends_at = EXCLUDED.ends_at, late_since = EXCLUDED.late_since, \
+             link_code = EXCLUDED.link_code, read_at = EXCLUDED.read_at \
              WHERE kept.read_at <= EXCLUDED.read_at",
         )
         .bind(&membership.stripe_subscription_id)
@@ -216,6 +241,8 @@ pub async fn sync(
         .bind(&membership.currency)
         .bind(membership.current_period_end)
         .bind(membership.ends_at)
+        .bind(membership.late_since)
+        .bind(&membership.link_code)
         .bind(read_at)
         .execute(db)
         .await?;
