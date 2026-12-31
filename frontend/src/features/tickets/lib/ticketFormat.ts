@@ -6,6 +6,7 @@ import type {
 import type { Event } from "@/shared/types";
 import { getCurrentSchool, getSchoolOrigin } from "@/shared/constants/schools";
 import { ticketPath } from "@/shared/constants/routes";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 /** The link a ticket's QR code holds: the holder's ticket, or check-in for the club's team. */
 export function ticketUrl(ticket: Pick<ApiTicketResponse, "code" | "school">): string {
@@ -32,7 +33,7 @@ export function formatClock(iso: string | null | undefined, locale: string): str
 /** "Oct 22" in the reader's locale, for when a refund was asked for or declined. */
 export function formatDay(iso: string | null | undefined, locale: string): string {
   if (!iso) return "";
-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(iso));
+  return dateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(iso));
 }
 
 export type RefundRequestState = "none" | "waiting" | "declined";
@@ -90,7 +91,7 @@ export function currentTicketPriceCents(ticketing: ApiEventTicketingResponse): n
 
 /** "Sat, Nov 15, 9:00 AM" on the event's campus clock, for when tickets go on sale. */
 export function formatOnSale(iso: string, timeZone: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return dateTimeFormat(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",

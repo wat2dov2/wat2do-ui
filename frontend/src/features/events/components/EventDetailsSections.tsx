@@ -163,7 +163,7 @@ export function EventFact({ icon, children }: { icon: LucideIcon; children: Reac
     <Stack direction="horizontal" gap={3} align="start">
       <IconTile icon={icon} />
       {/* One line stays centred on the tile; a longer value starts at its top. */}
-      <p className="flex min-h-10 min-w-0 items-center text-sm font-semibold text-foreground">{children}</p>
+      <p className="flex min-h-10 min-w-0 items-center text-sm font-semibold text-foreground"><span dir="auto">{children}</span></p>
     </Stack>
   );
 }
@@ -261,7 +261,7 @@ function EventFreeTicketCard({
   school: string | null | undefined;
   ticketing: ApiEventTicketingResponse;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const free = useFreeTicket(event, ticketing);
   const action = { kind: "freeTicket", eventId: event.id, dateId: free.selectedDateId } satisfies AccountAction;
   const request = useAccountAction(action, {
@@ -294,7 +294,7 @@ function EventFreeTicketCard({
       .filter((startMs) => now !== null && startMs > now)
       .sort((a, b) => a - b)[0];
     const countdown =
-      now !== null && nextStartMs !== undefined ? formatCountdown(nextStartMs, now) : null;
+      now !== null && nextStartMs !== undefined ? formatCountdown(nextStartMs, now, i18n.language) : null;
     const another = free.unavailable ? null : adding ? (
       <Stack gap={3}>
         {datePicker}
@@ -422,7 +422,7 @@ function EventNotifyMeCard({
   school: string | null | undefined;
   dates?: readonly string[];
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profileCompleted } = useAuthState();
   const notify = useGoingEventSelection(event, school, dates);
   const { getSchoolTimezone } = useSchoolDirectory();
@@ -438,7 +438,7 @@ function EventNotifyMeCard({
   );
   const countdown =
     now !== null && nextSelectedOccurrence
-      ? formatCountdown(new Date(nextSelectedOccurrence.dtstart_utc).getTime(), now)
+      ? formatCountdown(new Date(nextSelectedOccurrence.dtstart_utc).getTime(), now, i18n.language)
       : null;
 
   const turnOn = async () => {
@@ -643,7 +643,7 @@ function EventAboutSection({
   const { t } = useTranslation();
   return (
     <Section variant="divided" title={t("events.aboutEvent")}>
-      <p className="whitespace-pre-line text-sm text-muted-foreground">
+      <p dir="auto" className="whitespace-pre-line text-sm text-muted-foreground">
         {event.description ||
           t(isFetchingDetails ? "events.fetchingDetails" : "common.noDescription")}
       </p>
@@ -658,7 +658,7 @@ function EventSourceSection({ event }: { event: Event }) {
   if (!sourceHref) return null;
   return (
     <Section variant="divided" title={t("events.sourceUrl")}>
-      <p className="truncate text-sm">
+      <p dir="auto" className="truncate text-sm">
         <Link href={sourceHref} target="_blank" rel="noopener noreferrer">
           {event.source_url}
         </Link>
@@ -924,7 +924,7 @@ export function EventDetailsBody({
             {renderTitle ? (
               renderTitle(event.title)
             ) : (
-              <h1 className={EVENT_DETAILS_LAYOUT.title}>{event.title}</h1>
+              <h1 dir="auto" className={EVENT_DETAILS_LAYOUT.title}>{event.title}</h1>
             )}
           </div>
           <AddedAt value={event.added_at} timeZone={getSchoolTimezone(event.school)} />

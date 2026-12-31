@@ -12,6 +12,7 @@ import { Stack } from "@/shared/layout";
 import { useAuthState } from "@/features/auth";
 import { toast } from "@/shared/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 import {
   fetchClubMembers,
   addClubMember,
@@ -53,7 +54,7 @@ export function ClubPanelMembersPage() {
   const { getSchoolTimezone } = useSchoolDirectory();
   const { club } = useActiveClub();
   const formatDate = (value: string) => club
-    ? new Date(value).toLocaleDateString(i18n.language, { dateStyle: "medium", timeZone: getSchoolTimezone(club.school) })
+    ? dateTimeFormat(i18n.language, { dateStyle: "medium", timeZone: getSchoolTimezone(club.school) }).format(new Date(value))
     : "";
 
   const [management, setManagement] = useState<{
@@ -304,14 +305,14 @@ export function ClubPanelMembersPage() {
             <CardContent className="p-0">
               {managementLoading ? (
                 <div className="overflow-x-auto" role="status" aria-busy="true" aria-label={t("clubPanel.loadingClubMembers")}>
-                  <table className="w-full border-collapse text-left">
+                  <table className="w-full border-collapse text-start">
                     <RosterTableHeader columns={["name", "email", "role", "joined"]} />
                     <tbody><TableSkeletonRows columns={5} /></tbody>
                   </table>
                 </div>
               ) : filteredManagers.length > 0 ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left">
+                  <table className="w-full border-collapse text-start">
                     <RosterTableHeader columns={["name", "email", "role", "joined"]} />
                     <tbody className="divide-y divide-border/60">
                       {filteredManagers.map((member) => (
@@ -342,7 +343,7 @@ export function ClubPanelMembersPage() {
                           <td className="px-6 py-4 text-sm text-muted-foreground">
                             {formatDate(member.joined_at)}
                           </td>
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-6 py-4 text-end">
                             {member.role.toLowerCase() !== "owner" && member.user_id !== userId && (
                               <Button
                                 variant="ghost"
@@ -354,7 +355,7 @@ export function ClubPanelMembersPage() {
                                 {actionLoading === member.user_id ? (
                                   <Spinner />
                                 ) : (
-                                  <UserMinus className="size-4 mr-1" />
+                                  <UserMinus className="size-4 me-1" />
                                 )}
                                 {t("clubPanel.remove")}
                               </Button>
@@ -395,13 +396,13 @@ export function ClubPanelMembersPage() {
                   <table className="w-full border-collapse">
                     <thead className="bg-secondary/35 border-b border-border">
                       <tr>
-                        <th className="text-left text-xs font-semibold text-muted-foreground px-6 py-4">
+                        <th className="text-start text-xs font-semibold text-muted-foreground px-6 py-4">
                           {t("clubPanel.emailAddress")}
                         </th>
-                        <th className="text-left text-xs font-semibold text-muted-foreground px-6 py-4">
+                        <th className="text-start text-xs font-semibold text-muted-foreground px-6 py-4">
                           {t("clubPanel.invitedAt")}
                         </th>
-                        <th className="text-left text-xs font-semibold text-muted-foreground px-6 py-4">
+                        <th className="text-start text-xs font-semibold text-muted-foreground px-6 py-4">
                           {t("clubPanel.expiresAt")}
                         </th>
                         <th className="px-6 py-4"></th>
@@ -419,7 +420,7 @@ export function ClubPanelMembersPage() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
                             {formatDate(invite.expires_at)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <td className="px-6 py-4 whitespace-nowrap text-end">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -430,7 +431,7 @@ export function ClubPanelMembersPage() {
                               {actionLoading === invite.id ? (
                                 <Spinner />
                               ) : (
-                                <UserMinus className="size-4 mr-1" />
+                                <UserMinus className="size-4 me-1" />
                               )}
                               {t("clubPanel.revokeInvitationTitle")}
                             </Button>

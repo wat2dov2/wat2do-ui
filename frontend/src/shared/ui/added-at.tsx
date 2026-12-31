@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 /** Catalog arrival time, distinct from the event date or application deadline. */
 export function AddedAt({ value, timeZone }: { value: string | null | undefined; timeZone: string }) {
@@ -6,13 +7,14 @@ export function AddedAt({ value, timeZone }: { value: string | null | undefined;
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  const formatted = new Intl.DateTimeFormat(i18n.language, {
+  const formatted = dateTimeFormat(i18n.language, {
     year: "numeric", month: "short", day: "numeric",
     hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone,
   }).format(date);
   return (
     <p className="text-sm text-muted-foreground">
-      {t("common.addedToWat2Do")} <time dateTime={date.toISOString()}>{formatted}</time>
+      {/* Its own direction keeps the day's number with the date, not with the name before it. */}
+      {t("common.addedToWat2Do")} <time dir="auto" dateTime={date.toISOString()}>{formatted}</time>
     </p>
   );
 }

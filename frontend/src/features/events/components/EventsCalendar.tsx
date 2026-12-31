@@ -20,6 +20,7 @@ import { TruncatedText } from "@/shared/ui/truncated-text";
 import type { Event } from "@/shared/types";
 
 import { getClubCategoryConfig, clubCategoryInk } from "@/shared/data/clubCategoryStyles";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 const localizer = dateFnsLocalizer({ format, startOfWeek, getDay, locales: { en: enUS, fr } });
 
@@ -68,7 +69,7 @@ export function EventsCalendar({ events, school, onEventClick }: { events: Event
   const occurrences = useMemo(() => toCalendarEvents(events, timeZone), [events, timeZone]);
   const formats = useMemo<Formats>(() => {
     const dateLabel = (date: Date, options: Intl.DateTimeFormatOptions) =>
-      new Intl.DateTimeFormat(i18n.language, options).format(date);
+      dateTimeFormat(i18n.language, options).format(date);
     const timeLabel = (date: Date) => dateLabel(date, { hour: "numeric", minute: "2-digit" });
     return {
       dateFormat: date => dateLabel(date, { day: "numeric" }),

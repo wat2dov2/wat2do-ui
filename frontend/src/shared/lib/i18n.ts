@@ -21,6 +21,10 @@ i18n
     lng: "en", // As the server draws every page; ClientProviders switches to the reader's language.
     interpolation: {
       escapeValue: false, // React already escapes values
+      // A number in a sentence gets the digits its language writes ("۵ رویداد"), like the numbers beside it.
+      alwaysFormat: true,
+      format: (value, _format, language) =>
+        typeof value === "number" && language ? new Intl.NumberFormat(language, { useGrouping: false }).format(value) : value,
     },
     resources: {}, // Start with empty resources, load languages dynamically
     returnEmptyString: false, // Return key if translation is missing

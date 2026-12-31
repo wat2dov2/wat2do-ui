@@ -14,6 +14,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/shared/ui/popover"
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat"
 
 interface DatePickerProps {
   id?: string
@@ -40,7 +41,7 @@ function DatePicker({
   const [isOpen, setIsOpen] = useState(false)
   const date = useMemo(() => parseLocalDateValue(value), [value])
   const dateText = useMemo(
-    () => date && new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(date),
+    () => date && dateTimeFormat(i18n.language, { dateStyle: "long" }).format(date),
     [date, i18n.language],
   )
 
@@ -60,7 +61,7 @@ function DatePicker({
           variant="outline"
           disabled={disabled}
           className={cn(
-            "w-full min-w-0 justify-start px-3 text-left font-normal",
+            "w-full min-w-0 justify-start px-3 text-start font-normal",
             !date && "text-muted-foreground",
             hasError && "bg-destructive/10 ring-2 ring-destructive/50",
             className,

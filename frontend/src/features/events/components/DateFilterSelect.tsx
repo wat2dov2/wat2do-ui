@@ -13,6 +13,7 @@ import type { EventDateFilter } from "@/shared/types";
 import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
 import { parseLocalDateValue, schoolCalendarDate } from "@/shared/utils/date";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 interface DateFilterSelectProps {
   school: string;
@@ -68,7 +69,7 @@ export function DateFilterSelect({
   const pickedFirst = parseLocalDateValue(customDate);
   const pickedLast = parseLocalDateValue(customDateEnd);
   const active = value !== "any";
-  const dayFormat = new Intl.DateTimeFormat(i18n.language || "en-US", { month: "short", day: "numeric", year: "numeric" });
+  const dayFormat = dateTimeFormat(i18n.language || "en-US", { month: "short", day: "numeric", year: "numeric" });
   const selectedLabel = value === "custom" && pickedFirst && pickedLast
     ? dayFormat.formatRange(pickedFirst, pickedLast).replace(/\s*[\u2013\u2014]\s*/g, " - ")
     : t(`events.dateFilter.${value}`);

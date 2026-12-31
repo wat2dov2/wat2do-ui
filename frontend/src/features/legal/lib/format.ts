@@ -1,6 +1,8 @@
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
+
 /** A calendar date such as "2026-11-14", written out in `language` ("November 14, 2026"). */
 export function formatCalendarDate(isoDate: string, language: string): string {
-  return new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(
+  return dateTimeFormat(language, { dateStyle: "long", timeZone: "UTC" }).format(
     new Date(`${isoDate}T00:00:00Z`),
   );
 }

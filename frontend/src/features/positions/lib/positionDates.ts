@@ -1,6 +1,7 @@
 import positionsControl from "../../../../../backend/controlbox/positions.json" with { type: "json" };
 import type { Position } from "@/shared/types";
 import { schoolCalendarDate } from "@/shared/utils/date";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,7 +24,7 @@ export function formatPositionDeadlineBadge(
 ): string | null {
   const deadline = positionDeadline(position);
   if (!deadline) return null;
-  return new Intl.DateTimeFormat(locale, {
+  return dateTimeFormat(locale, {
     month: "short",
     day: "numeric",
     timeZone: position.deadline_at ? timeZone : "UTC",
@@ -37,7 +38,7 @@ export function formatPositionDeadline(
 ): string | null {
   const deadline = positionDeadline(position);
   if (!deadline) return null;
-  return new Intl.DateTimeFormat(
+  return dateTimeFormat(
     locale,
     position.deadline_at
       ? { dateStyle: "medium", timeStyle: "long", timeZone }

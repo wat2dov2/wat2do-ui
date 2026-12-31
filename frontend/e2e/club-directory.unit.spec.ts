@@ -5,6 +5,7 @@ import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents, resolveClubByInstagramHandle, suggestClubsByHandle } from "../src/features/clubs/api/clubService";
 import { normalizeInstagramHandle } from "../src/shared/utils/url";
 import type { ApiClubResponse } from "../src/shared/generated";
+import { dateTimeFormat } from "../src/shared/utils/dateTimeFormat";
 
 const clubs = [
   { id: 1, club_name: "Tech Club", categories: ["Technology"], event_count: 2 },
@@ -75,6 +76,7 @@ test("switching managed clubs hides old rows immediately and ignores late roster
       if (id === "@/shared/constants/routes") return { ROUTES: { CLUB_PANEL_MEMBERS: "/club-panel/members" } };
       if (id === "@/features/clubs") return { useActiveClub: () => ({ clubId, club: { school: "uwaterloo" } }) };
       if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) };
+      if (id === "@/shared/utils/dateTimeFormat") return { dateTimeFormat };
       if (id === "../api/members.api") return {
         fetchClubMembers: (requestedClubId: number) => new Promise((resolve) => pending.set(requestedClubId, resolve)),
         fetchClubInvitations: async () => [],

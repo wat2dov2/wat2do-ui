@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { QRCodeScan } from "@/features/posters/types";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 interface UseQRCodeStatsOptions {
   scans: QRCodeScan[];
@@ -45,7 +46,7 @@ export function useQRCodeStats({ scans, timeRange }: UseQRCodeStatsOptions) {
 
     const dates = Object.keys(grouped).sort().map((date) => ({
       date,
-      dateLabel: new Date(date).toLocaleDateString(language, { month: "short", day: "numeric", timeZone: "UTC" }),
+      dateLabel: dateTimeFormat(language, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date)),
     }));
 
     return {
