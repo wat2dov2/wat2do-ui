@@ -14,6 +14,7 @@ import { OnboardingFrame } from "./OnboardingFrame";
 
 interface OnboardingEmailStepProps {
   totalSteps: number;
+  stepNames: string[] | null;
   /** Absent when the step was opened by its address, with no step before it. */
   onBack?: () => void;
   onDone: () => void;
@@ -24,7 +25,7 @@ interface OnboardingEmailStepProps {
  * page switches, so nobody finds out from their inbox (Tony, 2026-12-24). A
  * switch turned here is saved to the account as the settings page saves it.
  */
-export function OnboardingEmailStep({ totalSteps, onBack, onDone }: OnboardingEmailStepProps) {
+export function OnboardingEmailStep({ totalSteps, stepNames, onBack, onDone }: OnboardingEmailStepProps) {
   const { t, i18n } = useTranslation();
   const settings = useSettingsForm();
   const { savedNotifications, isNotificationError } = settings;
@@ -73,6 +74,7 @@ export function OnboardingEmailStep({ totalSteps, onBack, onDone }: OnboardingEm
     <OnboardingFrame
       currentStep={totalSteps - 1}
       totalSteps={totalSteps}
+      stepNames={stepNames}
       dialogue={
         <GooseDialogue
           message={allWereOn === null ? undefined : message}

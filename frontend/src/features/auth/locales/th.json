@@ -76,6 +76,11 @@
       "appliedHealthSciences": "วิทยาศาสตร์สุขภาพประยุกต์"
     },
     "stepProgress": "ขั้นที่ {{step}} จาก {{total}}",
+    "steps": {
+      "year": "ชั้นปี",
+      "emails": "อีเมล"
+    },
+    "skip": "ข้าม",
     "doneTitle": "พร้อมแล้ว!",
     "doneDescription": "ฟีดแคมปัสของคุณพร้อมแล้ว มาดูกันว่ารอบตัวมีอะไรน่าสนใจบ้าง",
     "doneButton": "ไปดูกันเลย",

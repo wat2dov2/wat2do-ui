@@ -76,6 +76,11 @@
       "appliedHealthSciences": "العلوم الصحية التطبيقية"
     },
     "stepProgress": "الخطوة {{step}} من {{total}}",
+    "steps": {
+      "year": "السنة الدراسية",
+      "emails": "الرسائل"
+    },
+    "skip": "تخطي",
     "doneTitle": "كل شيء جاهز!",
     "doneDescription": "صفحتك المخصصة جاهزة. حان الوقت لاكتشاف ما يحدث حولك.",
     "doneButton": "لنستكشف",

@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Uygulamalı sağlık bilimleri"
     },
     "stepProgress": "Adım {{step}}/{{total}}",
+    "steps": {
+      "year": "Sınıf",
+      "emails": "Mailler"
+    },
+    "skip": "Atla",
     "doneTitle": "Her şey hazır!",
     "doneDescription": "Sana özel kampüs akışın hazır. Şimdi etrafında neler olduğunu keşfetme zamanı.",
     "doneButton": "Keşfetmeye başla",

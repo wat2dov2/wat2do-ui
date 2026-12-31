@@ -76,6 +76,11 @@
       "appliedHealthSciences": "অ্যাপ্লাইড হেলথ সায়েন্সেস"
     },
     "stepProgress": "ধাপ {{step}}/{{total}}",
+    "steps": {
+      "year": "ইয়ার",
+      "emails": "ইমেইল"
+    },
+    "skip": "এড়িয়ে যাও",
     "doneTitle": "সব রেডি!",
     "doneDescription": "তোমার নিজের ক্যাম্পাস ফিড তৈরি। এবার দেখো চারপাশে কী কী হচ্ছে।",
     "doneButton": "চলো, ঘুরে দেখি",

@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Ilmu kesehatan terapan"
     },
     "stepProgress": "Langkah {{step}} dari {{total}}",
+    "steps": {
+      "year": "Tahun kuliah",
+      "emails": "Email"
+    },
+    "skip": "Lewati",
     "doneTitle": "Semua sudah siap!",
     "doneDescription": "Feed kampus khusus buatmu sudah siap. Yuk, lihat ada apa saja di sekitarmu.",
     "doneButton": "Yuk, jelajahi",

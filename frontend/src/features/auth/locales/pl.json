@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Stosowane nauki o zdrowiu"
     },
     "stepProgress": "Krok {{step}} z {{total}}",
+    "steps": {
+      "year": "Rok studiów",
+      "emails": "E-maile"
+    },
+    "skip": "Pomiń",
     "doneTitle": "Wszystko gotowe!",
     "doneDescription": "Twój feed z kampusu jest gotowy. Czas odkryć, co się dzieje wokół Ciebie.",
     "doneButton": "Zaczynamy!",

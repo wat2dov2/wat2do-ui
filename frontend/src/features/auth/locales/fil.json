@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Applied Health Sciences"
     },
     "stepProgress": "Hakbang {{step}} sa {{total}}",
+    "steps": {
+      "year": "Year level",
+      "emails": "Mga email"
+    },
+    "skip": "Laktawan",
     "doneTitle": "Handa ka na!",
     "doneDescription": "Handa na ang personalized na campus feed mo. Tingnan na natin kung ano ang nangyayari sa paligid mo.",
     "doneButton": "Tara, explore!",

@@ -76,6 +76,11 @@
       "appliedHealthSciences": "ਅਪਲਾਈਡ ਹੈਲਥ ਸਾਇੰਸਿਜ਼"
     },
     "stepProgress": "ਕਦਮ {{step}} / {{total}}",
+    "steps": {
+      "year": "ਸਾਲ",
+      "emails": "ਈਮੇਲਾਂ"
+    },
+    "skip": "ਛੱਡੋ",
     "doneTitle": "ਸਭ ਤਿਆਰ ਹੈ!",
     "doneDescription": "ਤੁਹਾਡੀ ਆਪਣੀ ਕੈਂਪਸ ਫੀਡ ਤਿਆਰ ਹੈ। ਹੁਣ ਵੇਖੋ ਤੁਹਾਡੇ ਆਲੇ-ਦੁਆਲੇ ਕੀ ਹੋ ਰਿਹਾ ਹੈ।",
     "doneButton": "ਚਲੋ ਵੇਖੀਏ",

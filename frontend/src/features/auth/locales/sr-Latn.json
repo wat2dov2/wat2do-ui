@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Primenjene zdravstvene nauke"
     },
     "stepProgress": "Korak {{step}} od {{total}}",
+    "steps": {
+      "year": "Godina",
+      "emails": "Mejlovi"
+    },
+    "skip": "Preskoči",
     "doneTitle": "Sve je spremno!",
     "doneDescription": "Tvoj izbor događaja sa kampusa je spreman. Vreme je da otkriješ šta se dešava oko tebe.",
     "doneButton": "Idemo u obilazak",

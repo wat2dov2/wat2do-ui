@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import { LanguageSelector } from "@/shared/ui/language-selector";
 import { OnboardingProgressDots } from "./OnboardingProgressDots";
+import { OnboardingSteps } from "./OnboardingSteps";
 
 interface OnboardingFrameProps {
   currentStep: number;
   totalSteps: number;
+  /** The steps by name, instead of a dot for each. */
+  stepNames?: string[] | null;
   /** The step itself, centred. */
   children: ReactNode;
   /** The goose's dialogue, held at the bottom. */
@@ -16,11 +19,15 @@ interface OnboardingFrameProps {
  * the step in the middle, the goose's dialogue at the bottom. The page and its
  * loading state both draw it, so one never reflows into the other.
  */
-export function OnboardingFrame({ currentStep, totalSteps, children, dialogue }: OnboardingFrameProps) {
+export function OnboardingFrame({ currentStep, totalSteps, stepNames, children, dialogue }: OnboardingFrameProps) {
   return (
     <main className="h-dvh bg-background flex flex-col overflow-hidden">
-      <div className="fixed top-0 left-0 right-0 z-30 w-full px-6 pt-4 pb-4 bg-background flex items-center justify-between">
-        <OnboardingProgressDots currentStep={currentStep} totalSteps={totalSteps} />
+      <div className="fixed top-0 left-0 right-0 z-30 w-full px-6 pt-4 pb-4 bg-background flex items-center justify-between gap-4">
+        {stepNames ? (
+          <OnboardingSteps names={stepNames} currentStep={currentStep} />
+        ) : (
+          <OnboardingProgressDots currentStep={currentStep} totalSteps={totalSteps} />
+        )}
         <div className="flex items-center gap-2">
           <LanguageSelector />
         </div>

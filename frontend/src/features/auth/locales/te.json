@@ -76,6 +76,11 @@
       "appliedHealthSciences": "అప్లైడ్ హెల్త్ సైన్సెస్"
     },
     "stepProgress": "స్టెప్ {{step}} / {{total}}",
+    "steps": {
+      "year": "ఇయర్",
+      "emails": "ఈమెయిల్లు"
+    },
+    "skip": "దాటవేయండి",
     "doneTitle": "అంతా రెడీ!",
     "doneDescription": "మీకు నచ్చినట్టు మీ క్యాంపస్ ఫీడ్ రెడీ అయింది. ఇక మీ చుట్టూ ఏం జరుగుతోందో చూడండి.",
     "doneButton": "చూసేద్దాం",

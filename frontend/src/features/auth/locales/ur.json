@@ -76,6 +76,11 @@
       "appliedHealthSciences": "اپلائیڈ ہیلتھ سائنسز"
     },
     "stepProgress": "{{total}} میں سے مرحلہ {{step}}",
+    "steps": {
+      "year": "سال",
+      "emails": "ای میلز"
+    },
+    "skip": "چھوڑیں",
     "doneTitle": "سب تیار ہے!",
     "doneDescription": "آپ کی اپنی کیمپس فیڈ تیار ہے۔ اب دیکھیں آپ کے آس پاس کیا ہو رہا ہے۔",
     "doneButton": "چلیں دیکھتے ہیں",

@@ -76,6 +76,11 @@
       "appliedHealthSciences": "एप्लाइड हेल्थ साइन्सेज"
     },
     "stepProgress": "चरण {{step}}/{{total}}",
+    "steps": {
+      "year": "वर्ष",
+      "emails": "इमेलहरू"
+    },
+    "skip": "छोड्नुहोस्",
     "doneTitle": "सबै तयार भयो!",
     "doneDescription": "तपाईंको रुचिअनुसारको क्याम्पस फिड तयार छ। अब वरपर के हुँदैछ, हेर्नुहोस्।",
     "doneButton": "ल, हेरौं",

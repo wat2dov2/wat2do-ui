@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Прикладные науки о здоровье"
     },
     "stepProgress": "Шаг {{step}} из {{total}}",
+    "steps": {
+      "year": "Курс",
+      "emails": "Письма"
+    },
+    "skip": "Пропустить",
     "doneTitle": "Всё готово!",
     "doneDescription": "Ваша лента кампуса готова. Пора узнать, что происходит вокруг.",
     "doneButton": "Смотреть события",

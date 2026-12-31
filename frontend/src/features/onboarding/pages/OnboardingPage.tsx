@@ -7,6 +7,7 @@ import { QP } from "@/shared/constants/queryParams";
 import { LazyMotion, domAnimation } from "framer-motion";
 import { useOnboardingFlow } from "../hooks/useOnboardingFlow";
 import { useOnboardingSchool } from "../hooks/useOnboardingSchool";
+import { useOnboardingStepNames } from "../hooks/useOnboardingStepNames";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
 import { getUserProfile, useAuthState } from "@/features/auth";
 import { EMAIL_STEP } from "../constants";
@@ -121,10 +122,27 @@ export function OnboardingPage() {
     [router, persistProfile, returnTo, hasEmailStep, queryClient, searchParams, pathname]
   );
 
-  const flow = useOnboardingFlow({ onComplete: handleComplete, initialSchool });
+  const stepNames = useOnboardingStepNames(initialSchool);
+  const isNamed = stepNames !== null;
+  const firstStep = isNamed ? 1 : 0;
+  const flow = useOnboardingFlow({ onComplete: handleComplete, initialSchool, firstStep });
 
   const totalSteps = flow.totalSteps + (hasEmailStep ? 1 : 0);
   const isDoneStep = flow.currentStep === totalSteps - 1;
+  // With named steps the button says when a question is left out, and the year is asked for: it has no "neither".
+  const isUnanswered = isNamed && [
+    false,
+    flow.isFirstYear === null,
+    flow.selectedTopics.length === 0,
+    flow.selectedEventIds.length === 0,
+    flow.faculty === "",
+  ][flow.currentStep]!;
+  const isYearMissing = isUnanswered && flow.currentStep === 1;
+  const nextLabel = isDoneStep
+    ? t("onboarding.doneNextLabel")
+    : isUnanswered && !isYearMissing
+      ? t("onboarding.skip")
+      : undefined;
 
   const stepContent: Record<number, JSX.Element> = {
     0: <div className="w-full min-h-[120px]" aria-hidden />,
@@ -160,21 +178,23 @@ export function OnboardingPage() {
 
   const gooseMessage = useMemo(() => {
     if (flow.currentStep === 3) {
-      return flow.school
+      // The other line counts students nobody has counted.
+      return flow.school && !isNamed
         ? t("onboarding.gooseStep3WithSchool", { school: getSchoolName(flow.school) })
         : t("onboarding.gooseStep3Default");
     }
     const key = GOOSE_MESSAGE_KEYS[flow.currentStep];
     return key ? t(key) : "";
-  }, [flow.currentStep, flow.school, getSchoolName, t]);
+  }, [flow.currentStep, flow.school, isNamed, getSchoolName, t]);
 
   if (isEmailStep) {
     return (
       <Suspense
         fallback={
           <OnboardingFrame
-            currentStep={totalSteps - 1}
-            totalSteps={totalSteps}
+            currentStep={totalSteps - 1 - firstStep}
+            totalSteps={totalSteps - firstStep}
+            stepNames={stepNames}
             dialogue={<GooseDialogue onNext={waitForStep} showBack={false} />}
           >
             <div className="w-full min-h-[120px]" aria-hidden />
@@ -182,9 +202,10 @@ export function OnboardingPage() {
         }
       >
         <OnboardingEmailStep
-          totalSteps={totalSteps}
+          totalSteps={totalSteps - firstStep}
+          stepNames={stepNames}
           // Past the first step means the earlier ones were answered on this page.
-          onBack={flow.currentStep > 0 ? () => window.history.back() : undefined}
+          onBack={flow.currentStep > firstStep ? () => window.history.back() : undefined}
           onDone={() => router.push(returnTo ?? schoolEventsPath(flow.school))}
         />
       </Suspense>
@@ -194,15 +215,17 @@ export function OnboardingPage() {
   return (
     <LazyMotion features={domAnimation} strict>
       <OnboardingFrame
-        currentStep={flow.currentStep}
-        totalSteps={totalSteps}
+        currentStep={flow.currentStep - firstStep}
+        totalSteps={totalSteps - firstStep}
+        stepNames={stepNames}
         dialogue={
           <GooseDialogue
             message={gooseMessage}
             onBack={flow.goBack}
             onNext={flow.goNext}
-            showBack={flow.currentStep > 0}
-            nextLabel={isDoneStep ? t("onboarding.doneNextLabel") : undefined}
+            showBack={flow.currentStep > firstStep}
+            nextLabel={nextLabel}
+            isNextDisabled={isYearMissing}
           />
         }
       >

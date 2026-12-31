@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Scienze della salute applicate"
     },
     "stepProgress": "Passo {{step}} di {{total}}",
+    "steps": {
+      "year": "Anno",
+      "emails": "Email"
+    },
+    "skip": "Salta",
     "doneTitle": "Tutto pronto!",
     "doneDescription": "Il tuo feed personalizzato del campus è pronto. È il momento di scoprire cosa succede intorno a te.",
     "doneButton": "Esploriamo",

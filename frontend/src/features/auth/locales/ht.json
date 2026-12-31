@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Syans sante aplike"
     },
     "stepProgress": "Etap {{step}} sou {{total}}",
+    "steps": {
+      "year": "Ane",
+      "emails": "Imèl"
+    },
+    "skip": "Sote",
     "doneTitle": "Tout bagay pare!",
     "doneDescription": "Fil evènman pèsonalize ou a pare. Li lè pou dekouvri sa k ap pase bò kote w.",
     "doneButton": "Ann eksplore",

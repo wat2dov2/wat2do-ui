@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Angewandte Gesundheitswissenschaften"
     },
     "stepProgress": "Schritt {{step}} von {{total}}",
+    "steps": {
+      "year": "Studienjahr",
+      "emails": "E-Mails"
+    },
+    "skip": "Überspringen",
     "doneTitle": "Alles bereit!",
     "doneDescription": "Dein persönlicher Campus-Feed ist bereit. Zeit herauszufinden, was um dich herum los ist.",
     "doneButton": "Los geht's",

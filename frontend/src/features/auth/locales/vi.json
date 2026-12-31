@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Khoa học sức khỏe ứng dụng"
     },
     "stepProgress": "Bước {{step}}/{{total}}",
+    "steps": {
+      "year": "Năm học",
+      "emails": "Email"
+    },
+    "skip": "Bỏ qua",
     "doneTitle": "Bạn đã sẵn sàng!",
     "doneDescription": "Bảng tin của riêng bạn đã sẵn sàng. Cùng xem quanh bạn đang có gì hay nhé.",
     "doneButton": "Khám phá thôi",

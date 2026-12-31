@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Applied Health Sciences"
     },
     "stepProgress": "Step {{step}} of {{total}}",
+    "steps": {
+      "year": "Year",
+      "emails": "Emails"
+    },
+    "skip": "Skip",
     "doneTitle": "You're all set!",
     "doneDescription": "Your personalized campus feed is ready. Time to discover what's happening around you.",
     "doneButton": "Let's explore",
