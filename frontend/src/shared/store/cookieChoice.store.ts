@@ -20,10 +20,10 @@ function savedChoice(): CookieChoice | null {
  * event clicks carry stays in memory. Anything else that only measures use must
  * wait for it too, and be listed in the data policy's cookie section.
  */
-const useCookieChoiceStore = create<{ choice: CookieChoice | null; asking: boolean }>(() => {
-  const choice = savedChoice();
-  return { choice, asking: choice === null };
-});
+const useCookieChoiceStore = create<{ choice: CookieChoice | null; reopened: boolean }>(() => ({
+  choice: savedChoice(),
+  reopened: false,
+}));
 
 export function optionalCookiesAccepted(): boolean {
   return useCookieChoiceStore.getState().choice === "accepted";
@@ -31,12 +31,12 @@ export function optionalCookiesAccepted(): boolean {
 
 export function setCookieChoice(choice: CookieChoice): void {
   writeSiteCookie(STORAGE_KEYS.COOKIE_CHOICE, choice, MAX_AGE_SECONDS);
-  useCookieChoiceStore.setState({ choice, asking: false });
+  useCookieChoiceStore.setState({ choice, reopened: false });
 }
 
 /** Opens the box again, for someone who wants to change their answer. */
 export function askCookieChoice(): void {
-  useCookieChoiceStore.setState({ asking: true });
+  useCookieChoiceStore.setState({ reopened: true });
 }
 
 /** Null in the server's HTML and while the page hydrates, so cached pages never differ. */
@@ -48,11 +48,7 @@ export function useCookieChoice(): CookieChoice | null {
   );
 }
 
-/** Whether the box shows; false in the server's HTML, like the choice. */
-export function useCookieChoiceAsked(): boolean {
-  return useSyncExternalStore(
-    useCookieChoiceStore.subscribe,
-    () => useCookieChoiceStore.getState().asking,
-    () => false,
-  );
+/** Whether someone opened the box again and has not answered yet. */
+export function useCookieChoiceReopened(): boolean {
+  return useCookieChoiceStore((state) => state.reopened);
 }
