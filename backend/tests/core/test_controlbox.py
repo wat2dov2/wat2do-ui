@@ -1619,11 +1619,11 @@ def test_ticketing_rejects_unsafe_settings(tmp_path: Path, patch, message) -> No
         load_controlbox(path)
 
 
-def test_the_career_tier_ships_closed_with_its_label_pass_off() -> None:
+def test_the_career_tier_ships_closed_with_its_label_pass_on() -> None:
     control = controlbox.premium
     assert control.open is False
     assert len(control.preview_email_hashes) == 1
-    assert control.career_labels.enabled is False
+    assert control.career_labels.enabled is True
 
 
 @pytest.mark.parametrize(
