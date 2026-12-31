@@ -35,6 +35,8 @@ pub const MARK_DOCUMENT: &str = include_str!("scripts/mark_document.js");
 /// "true" while the document [`MARK_DOCUMENT`] marked is still the one loaded.
 pub const DOCUMENT_MARKED: &str = include_str!("scripts/document_marked.js");
 pub const OPEN_MORE: &str = include_str!("scripts/open_more.js");
+/// The names of the page's icons and what holds each, to log when a control is not found.
+pub const ICON_NAMES: &str = include_str!("scripts/icon_names.js");
 pub const SWITCH_BUTTON_STATE: &str = include_str!("scripts/switch_button_state.js");
 pub const CLICK_SWITCH_ACCOUNTS: &str = include_str!("scripts/click_switch_accounts.js");
 pub const ACCOUNT_CHOOSER_STATE: &str = include_str!("scripts/account_chooser_state.js");
