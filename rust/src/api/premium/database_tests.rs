@@ -1572,12 +1572,12 @@ async fn paying_starts_at_stripe_and_comes_back_to_the_page_it_left() {
         assert_eq!(reply["url"], session["url"]);
         assert_eq!(
             session["success_url"],
-            format!("{home}/wat2be?joined=1"),
+            format!("{home}/wat2offer?joined=1"),
             "{origin}"
         );
         assert_eq!(
             session["cancel_url"],
-            format!("{home}/wat2be?unpaid=1"),
+            format!("{home}/wat2offer?unpaid=1"),
             "{origin}"
         );
     }

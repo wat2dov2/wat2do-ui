@@ -528,7 +528,7 @@ Never use live Stripe keys outside production, never log or store card details, 
 Webhooks are trusted only with a valid, recent Stripe signature, and every charge and refund carries an idempotency key so a retry can never charge or refund twice.
 Read `docs/club_tickets_runbook.md` before changing tickets or turning paid tickets on.
 
-### Career tier (Wat2Be)
+### Career tier (Wat2Offer)
 
 The paid career tier (`rust/src/api/premium`, `routes/premium.rs`, `routes/career_data.rs`; settings in `controlbox/premium.json`) sells students every career event and position they can go to, at every school, and companies the same as data (`/data/v1`, by API key).
 Its name is a brand, said in one place per side: `product_name` (and `company_product_name`) in `premium.json`, which Stripe shows, and `premium.name` in the locale files; no code symbol holds it.
@@ -539,7 +539,7 @@ Before it opens with a live key, delete the test rows of `premium_customers`, `p
 Subscriptions are on wat2do's own Stripe account, unlike tickets.
 `premium_memberships` is a copy of what Stripe says and nothing else writes it: a webhook (`POST /webhooks/stripe/premium`, signed with `STRIPE_PREMIUM_WEBHOOK_SECRET`) only says when to ask Stripe again (`memberships::sync`), so a repeated, late or forged-looking event can't change what somebody has.
 A past-due plan stays open for `late_payment_days` from when its unpaid invoice was made (`late_since`), not from the end of its period, which may be the next one already.
-It is advertised by links, `/wat2be?from=<code>`: a code counts once it is in `premium_links`, `POST /premium/visits` adds to that day's row of `premium_link_days` and keeps nothing about the visitor, and the checkout hands it to Stripe as metadata, from where it comes back into `premium_memberships.link_code`.
+It is advertised by links, `/wat2offer?from=<code>`: a code counts once it is in `premium_links`, `POST /premium/visits` adds to that day's row of `premium_link_days` and keeps nothing about the visitor, and the checkout hands it to Stripe as metadata, from where it comes back into `premium_memberships.link_code`.
 Its webhook listens to "Events on your account" with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
 Stripe's billing portal gets its settings from the code (`portal_settings` in `premium/billing.rs`), which makes a configuration at Stripe on first use and a new one whenever they change; never change them in the Dashboard, where the code would not notice.
 The portal links the data policy but no terms, as the career tier has no terms page yet; add `terms_of_service_url` there once it does.

@@ -207,7 +207,7 @@ pub async fn record_premium_visit(
     tag = "premium",
     operation_id = "start_premium_checkout",
     summary = "Start Premium Checkout",
-    description = "Stripe's page to subscribe to a plan. It comes back to `/wat2be?joined=1` once paid, else to `/wat2be?unpaid=1` (`/data` for the company plan), on the site the request came from.",
+    description = "Stripe's page to subscribe to a plan. It comes back to `/wat2offer?joined=1` once paid, else to `/wat2offer?unpaid=1` (`/data` for the company plan), on the site the request came from.",
     request_body = PremiumCheckoutRequest,
     responses(
         (status = 200, description = "Successful Response", body = StripeRedirectResponse),
