@@ -109,9 +109,8 @@
   --font-sans: var(--font-family-sans);
   --font-mono: var(--font-family-mono);
 
-  /* Satoshi reads thin at its stock 300/400, so the lighter steps sit a touch
-     heavier, closer to the Instagram carousel stickers. Medium and up are unchanged. */
-  --font-weight-light: 400;
+  /* Satoshi reads thin at its stock 400, so normal text sits a touch heavier,
+     closer to the Instagram carousel stickers. Medium and up are unchanged. */
   --font-weight-normal: 475;
 
   /* Heading sizes share one line-height across the application, open enough

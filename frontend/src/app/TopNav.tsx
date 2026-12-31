@@ -254,7 +254,7 @@ export function CampuslessNav() {
       start={
         <>
           <Wat2DoLogoLink label={t("navigation.events")} href={getBrandCanonicalUrl(ROUTES.EVENTS)} />
-          <span className="hidden text-muted-foreground text-lg font-light sm:inline">/</span>
+          <span className="hidden text-muted-foreground text-lg sm:inline">/</span>
           <SchoolCombobox
             value=""
             onChange={openSchool}
@@ -309,7 +309,7 @@ export function TopNav() {
       start={
         <>
           <Wat2DoLogoLink label={t("navigation.events")} />
-          <span className="hidden text-muted-foreground text-lg font-light sm:inline">/</span>
+          <span className="hidden text-muted-foreground text-lg sm:inline">/</span>
           <SchoolCombobox
             value={requestSchool}
             onChange={openSchool}
