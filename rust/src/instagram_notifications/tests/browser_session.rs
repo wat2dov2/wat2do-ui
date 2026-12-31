@@ -538,7 +538,8 @@ const DOM_ADAPTER: &str = r#"
 const clicks = [];
 class Element {
   constructor(node, parent = null) {
-    this.tag = node.tag; this.attrs = node.attrs; this.parent = parent; this.parentElement = parent;
+    this.tag = node.tag; this.localName = node.tag; this.attrs = node.attrs;
+    this.parent = parent; this.parentElement = parent;
     this.children = node.children.map(child => new Element(child, this));
     this.disabled = "disabled" in this.attrs;
   }
@@ -623,6 +624,7 @@ fn test_account_switch_control_sources_parse() {
     setup();
     for source in [
         scripts::OPEN_MORE.to_owned(),
+        scripts::ICON_NAMES.to_owned(),
         scripts::SWITCH_BUTTON_STATE.to_owned(),
         scripts::CLICK_SWITCH_ACCOUNTS.to_owned(),
         scripts::ACCOUNT_CHOOSER_STATE.to_owned(),
@@ -655,6 +657,26 @@ fn test_more_opens_whether_instagram_draws_it_as_a_link_or_a_button() {
     if let Some(result) = evaluate_on_page("<nav></nav>", scripts::OPEN_MORE) {
         assert_eq!(result, json!({"status": "missing", "clicks": []}));
     }
+}
+
+#[test]
+fn test_the_icon_names_tell_what_the_page_has_and_no_ones_name() {
+    setup();
+    let icon = |name: &str| format!("<svg aria-label='{name}'></svg>");
+    let html = format!(
+        "<nav><a href='/'>{home}</a><a href='/uw.wat2do.io/'><img alt=\"uw.wat2do.io's profile picture\"></a>\
+         <div role='button'>{menu}</div><div role='button'>{menu}</div>{verified}</nav>",
+        home = icon("Home"),
+        menu = icon("Menu"),
+        verified = icon("Verified"),
+    );
+    let Some(result) = evaluate_on_page(&html, scripts::ICON_NAMES) else {
+        return;
+    };
+    assert_eq!(
+        result,
+        json!({"status": "Home in a; Menu in button; Verified in nothing", "clicks": []})
+    );
 }
 
 #[test]

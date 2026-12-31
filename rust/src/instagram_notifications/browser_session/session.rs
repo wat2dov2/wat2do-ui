@@ -686,6 +686,10 @@ impl BrowserInstagramSession {
         }
         if self.read(scripts::SWITCH_BUTTON_STATE)? != "ready" {
             if self.run(scripts::OPEN_MORE)? != "clicked" {
+                // Instagram renames its controls: the log then shows what the page has
+                // instead (12-25: 52 switches failed here with nothing to tell why).
+                let icons = self.read(scripts::ICON_NAMES).unwrap_or_default();
+                tracing::warn!(%icons, "Instagram's More menu was not found");
                 return Err(BrowserError::page_unavailable(
                     "Instagram account switch control is unavailable",
                 ));
