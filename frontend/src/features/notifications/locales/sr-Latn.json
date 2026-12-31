@@ -1,0 +1,70 @@
+{
+  "notifications": {
+    "title": "Obaveštenja",
+    "open": "Obaveštenja",
+    "openUnread": "Obaveštenja, {{count}} novo",
+    "openUnread_one": "Obaveštenja, {{count}} novo",
+    "openUnread_few": "Obaveštenja, {{count}} nova",
+    "openUnread_other": "Obaveštenja, {{count}} novih",
+    "unread": "Novo:",
+    "loading": "Učitavamo obaveštenja",
+    "loadFailed": "Obaveštenja nisu mogla da se učitaju.",
+    "empty": "Nema novih obaveštenja",
+    "emptyDescription": "Svaki mejl koji ti pošaljemo stiže i ovde.",
+    "kinds": {
+      "morning_email": {
+        "title": "Tvoj jutarnji mejl",
+        "text": "Pogledaj šta je danas novo na tvom univerzitetu."
+      },
+      "event_reminder": {
+        "title": "Podsetnik: {{name}}",
+        "text": "Počinje otprilike {{duration}} posle ovog podsetnika."
+      },
+      "event_change": {
+        "title": "Izmena: {{name}}",
+        "text": "Ažurirani su vreme, mesto ili detalji."
+      },
+      "event_cancelled": {
+        "title": "Otkazano: {{name}}",
+        "text": "Klub je otkazao ovaj događaj."
+      },
+      "tickets": {
+        "title": "Tvoja karta za događaj {{name}}",
+        "titleMany": "Tvoje karte za događaj {{name}}",
+        "text": "Pokaži QR kod na ulazu."
+      },
+      "ticket_refunded": {
+        "title": "Povraćaj novca: {{name}}",
+        "text": "Novac ti se vraća, uskoro stiže."
+      },
+      "refund_requested": {
+        "title": "Zahtev za povraćaj novca: {{name}}",
+        "text": "Neko traži povraćaj novca od tvog kluba."
+      },
+      "refund_declined": {
+        "title": "Povraćaj novca je odbijen: {{name}}",
+        "text": "Tvoja karta i dalje važi."
+      },
+      "review_decision": {
+        "approved": {
+          "club": "Tvoj klub {{name}} je objavljen",
+          "claim": "Sada možeš da vodiš klub {{name}}",
+          "event": "Tvoj događaj {{name}} je objavljen",
+          "position": "Tvoja pozicija {{name}} je objavljena",
+          "text": "Odobreno je."
+        },
+        "rejected": {
+          "club": "Tvoj klub {{name}} nije odobren",
+          "claim": "Preuzimanje kluba {{name}} nije odobreno",
+          "event": "Tvoj događaj {{name}} nije odobren",
+          "position": "Tvoja pozicija {{name}} nije odobrena",
+          "text": "Ako imaš pitanja, odgovori na naš mejl."
+        }
+      },
+      "club_invitation": {
+        "title": "Imaš pozivnicu da pomogneš u vođenju kluba {{name}}",
+        "text": "Prihvati je da dobiješ pristup panelu kluba."
+      }
+    }
+  }
+}

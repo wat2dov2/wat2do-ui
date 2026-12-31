@@ -1,0 +1,658 @@
+{
+  "common": {
+    "cancel": "キャンセル",
+    "confirm": "確認",
+    "saving": "保存中…",
+    "edit": "編集",
+    "delete": "削除",
+    "success": "成功",
+    "error": "エラー",
+    "search": "検索",
+    "later": "あとで",
+    "or": "または",
+    "separatorBullet": "•",
+    "free": "無料",
+    "backToTop": "ページの先頭へ",
+    "cancelled": "中止",
+    "registration": "申し込み",
+    "registrationRequired": "要申し込み",
+    "price": "料金：{{price}}",
+    "active": "有効",
+    "inactive": "無効",
+    "yes": "はい",
+    "no": "いいえ",
+    "live": "開催中",
+    "none": "なし",
+    "noDescription": "説明なし",
+    "justNow": "たった今",
+    "minuteAgo": "{{count}}分前",
+    "minuteAgo_other": "{{count}}分前",
+    "hourAgo": "{{count}}時間前",
+    "hourAgo_other": "{{count}}時間前",
+    "dayAgo": "{{count}}日前",
+    "dayAgo_other": "{{count}}日前",
+    "minuteAgoCompact": "{{count}}分前",
+    "hourAgoCompact": "{{count}}時間前",
+    "dayAgoCompact": "{{count}}日前",
+    "moreFilters": "その他の絞り込み",
+    "event": "イベント",
+    "events": "イベント",
+    "generating": "作成中…",
+    "pleaseWait": "少し待ってください…",
+    "submitting": "送信中…",
+    "uploading": "アップロード中…",
+    "loading": "読み込み中…",
+    "loadingStatus": "読み込み中",
+    "loadingPage": "ページを読み込み中…",
+    "actions": "操作",
+    "view": "見る",
+    "never": "なし",
+    "back": "戻る",
+    "continue": "続ける",
+    "tryAgain": "もう一度試す",
+    "at": "・",
+    "of": "/",
+    "share": "シェア",
+    "export": "エクスポート",
+    "addToCalendar": "カレンダーに追加",
+    "report": "報告",
+    "download": "ダウンロード",
+    "done": "完了",
+    "close": "閉じる",
+    "copied": "コピー済み",
+    "copy": "コピー",
+    "copyFailed": "コピーできませんでした。文字を選択して、自分でコピーしてください。",
+    "closeDialog": "ダイアログを閉じる",
+    "select": "選択…",
+    "selectPlaceholder": "選択…",
+    "imageLoadErrorAlt": "画像を読み込めませんでした",
+    "logo": "ロゴ",
+    "clearFilters": "絞り込みを解除",
+    "all": "すべて",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>追加：{{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "新着"
+    },
+    "addedToWat2Do": "Wat2Doへの追加日",
+    "postedBy": "投稿者",
+    "scrollBack": "前へスクロール",
+    "scrollForward": "次へスクロール"
+  },
+  "errorBoundary": {
+    "title": "問題が発生しました",
+    "message": "予期しないエラーが発生しました。ページを再読み込みしてみてください。",
+    "refreshPage": "ページを再読み込み"
+  },
+  "navigation": {
+    "events": "イベント",
+    "submit": "投稿",
+    "clubs": "サークル",
+    "positions": "ポジション",
+    "myEvents": "マイイベント",
+    "admin": "管理",
+    "adminPanel": "管理パネル",
+    "clubPanel": "サークルパネル",
+    "clubPanelTooltip": "サークルを管理",
+    "mission": "ミッション",
+    "about": "Wat2Doとは",
+    "primary": "メインナビゲーション",
+    "openMenu": "メニューを開く",
+    "switchToLightMode": "ライトモードに切り替え",
+    "switchToDarkMode": "ダークモードに切り替え",
+    "profile": "プロフィール"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "{{schoolName}}の近くにあるお店を応援したくて、ここに無料で広告を載せたいと思っています。",
+      "cta": "フォームに記入"
+    },
+    "examSeason": {
+      "message": "試験、応援しています！🍀",
+      "cta": "息抜きできるイベントを見る"
+    },
+    "localUniversity": "大学",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink>のポップアップ：{{when}}、場所は{{venue}}。割引コード{{code}}で{{discount}}オフ。",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink>のポップアップ：{{when}}。割引コード{{code}}で{{discount}}オフ。",
+      "cta": "投稿を見る",
+      "ctaWithoutPost": "イベントを見る"
+    },
+    "termStart": {
+      "spring": "春学期は{{date}}スタート。イベントがどんどん増えていくので、お楽しみに！🎒",
+      "winter": "冬学期は{{date}}スタート。イベントがどんどん増えていくので、お楽しみに！🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Cookieの選択",
+    "message": "Wat2Doをよりよくするため、分析用に任意のCookieを使っています。",
+    "policy": "プライバシーポリシーを読む",
+    "reject": "拒否",
+    "accept": "同意",
+    "change": "Cookieの選択を変更"
+  },
+  "siteMessage": {
+    "open": "Wat2Doに聞く",
+    "title": "Wat2Doに聞く",
+    "prompt": "こんにちは！イベントのこと、サークルのこと、Wat2Doのこと、気軽に聞いてください。私はAIで、チームもやりとりを読んでいます。",
+    "placeholder": "何でも聞いてください",
+    "send": "送信",
+    "received": "ありがとうございます、受け取りました！Wat2Doのスタッフが確認します。",
+    "leaveEmail": "返信がほしいときは、ここにメールアドレスを入力してください。",
+    "aiHelper": "AIアシスタント",
+    "writing": "AIアシスタントが入力中"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Wat2Doへようこそ",
+      "description": "キャンパスのイベントを見つけて、サークルとつながって、楽しいことを逃さずチェックしましょう。"
+    },
+    "signIn": {
+      "title": "ログイン",
+      "description": "ログイン方法を選んでください",
+      "username": "ユーザー名",
+      "signInToSavePreferences": "ログインして設定を保存",
+      "continueWithGoogle": "Googleで続ける"
+    },
+    "signOut": {
+      "logOut": "ログアウト"
+    },
+    "getStarted": "はじめる",
+    "profile": {
+      "title": "学部を選ぶ",
+      "description": "学部と学年を選んでください",
+      "firstYearQuestion": "1年生ですか？"
+    },
+    "interests": {
+      "description": "興味のあるテーマを選んでください",
+      "selected": "選択中"
+    },
+    "allSet": {
+      "title": "準備完了！",
+      "description": "さっそくイベントを探してみましょう",
+      "year": "学年",
+      "firstYear": "1年生",
+      "returningStudent": "2年生以上",
+      "startExploring": "イベントを探す"
+    },
+    "otp": {
+      "description": "{{email}}に届いた6桁の確認コードを入力してください",
+      "verifying": "確認中…",
+      "enterCode": "確認コードを入力",
+      "changeEmail": "メールアドレスを変更",
+      "verifyEmail": "メールアドレスを確認"
+    }
+  },
+  "filters": {
+    "filtersHeader": "絞り込み",
+    "resetFilters": "絞り込みを解除",
+    "date": "日付",
+    "startsFrom": "いつから",
+    "startDate": "開始日",
+    "startTime": "開始時刻",
+    "title": "タイトル",
+    "location": "場所",
+    "price": "料金",
+    "minimumPrice": "最低料金",
+    "added_at": "新着",
+    "category": "カテゴリー",
+    "food": "フード",
+    "employersOnCampus": "交流会",
+    "freeFoodOnCampus": "無料フードあり",
+    "competitions": "コンテスト",
+    "featured": "注目",
+    "sportsGame": "大学代表チームの試合",
+    "recurring": "定期開催",
+    "searchFood": "フードを検索…",
+    "addedSince": "この日以降に追加",
+    "sort": "並べ替え",
+    "min": "下限",
+    "max": "上限",
+    "today": "今日",
+    "forYou": "おすすめ",
+    "going": "参加予定",
+    "dateRange": "期間",
+    "dayOfWeek": "曜日",
+    "onlyShowEventsRequiringRegistration": "申し込みが必要なイベントだけを表示",
+    "maxPrice": "最高料金",
+    "asc": "昇順",
+    "desc": "降順",
+    "ascending": "昇順",
+    "descending": "降順",
+    "club": "サークル",
+    "searchClub": "サークルを検索…",
+    "noClubs": "選べるサークルがありません",
+    "anyPrice": "料金の指定なし",
+    "clearSection": "{{section}}の絞り込みを解除",
+    "allLocations": "すべての場所",
+    "hostScope": {
+      "label": "イベントの主催者",
+      "clubs": "サークルのみ",
+      "all": "サークルと大学",
+      "institutional": "大学のみ"
+    },
+    "otherPlaces": "その他の場所",
+    "searchLocations": "場所を検索",
+    "noLocations": "まだ場所がありません",
+    "noLocationMatches": "一致する場所がありません",
+    "locationCount": "{{count}}か所",
+    "locationCount_other": "{{count}}か所",
+    "selectAllMatches": "{{count}}件をすべて選択",
+    "selectAllMatches_other": "{{count}}件をすべて選択"
+  },
+  "commands": {
+    "commands": "コマンド",
+    "personal": "個人",
+    "personalSettings": "個人設定",
+    "commandPalette": "コマンドパレット",
+    "commandPaletteDescription": "コマンド、操作、設定を検索",
+    "commandPaletteDescriptionDefault": "実行するコマンドを検索…",
+    "typeCommand": "コマンドを入力または検索…",
+    "searchEvents": "イベントを検索",
+    "showTodaysEvents": "今日のイベントを表示",
+    "showFreeEvents": "無料イベントを表示",
+    "showPersonalizedEvents": "おすすめのイベントを表示",
+    "openFilters": "絞り込みを開く",
+    "createNewEvent": "イベントを投稿",
+    "goingEvents": "参加予定のイベント",
+    "notificationPreferences": "通知の設定",
+    "themeAppearance": "テーマと表示",
+    "helpSupport": "ヘルプとサポート",
+    "signInToUnlockFeatures": "ログインしてもっと便利に使う",
+    "editProfile": "プロフィールを編集",
+    "createProfile": "プロフィールを作成"
+  },
+  "days": {
+    "sunday": "日曜日",
+    "monday": "月曜日",
+    "tuesday": "火曜日",
+    "wednesday": "水曜日",
+    "thursday": "木曜日",
+    "friday": "金曜日",
+    "saturday": "土曜日"
+  },
+  "forms": {
+    "eventImage": "イベントの画像",
+    "selectCategory": "カテゴリーを選ぶ",
+    "selectCategories": "カテゴリーを選ぶ",
+    "selectLocations": "場所を選ぶ",
+    "selectFoods": "フードを選ぶ",
+    "selectDays": "曜日を選ぶ",
+    "selectDate": "日付を選ぶ",
+    "selectLocation": "場所を選ぶ",
+    "locationPlaceholder": "例：MC 1234、SLC Great Hall",
+    "selectPackage": "パッケージを選ぶ",
+    "eventTitlePlaceholder": "例：テックトーク「2024年のAI」",
+    "clubNamePlaceholder": "例：Computer Science Club",
+    "selectClub": "サークルを選ぶ",
+    "searchClubPlaceholder": "サークルを検索…",
+    "noClubFound": "サークルが見つかりません",
+    "descriptionPlaceholder": "どんなイベントか紹介してください…",
+    "sourceUrl": "情報元のリンク",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "instagram.com/p/abcのようなリンクを入力してください。",
+    "linkHttpsAdded": "httpsを補っておきました",
+    "priceUnreadable": "料金を認識できませんでした。「12.50」や「無料」のように入力してください。",
+    "poster": {
+      "uploading": "ポスターをアップロード中",
+      "reading": "ポスターの内容を読み取り中",
+      "filled": "ポスターの内容を入力しておきました。確認してから投稿してください。",
+      "title": "タイトル",
+      "date": "日付",
+      "place": "場所",
+      "deadline": "応募締切",
+      "missing": "ポスターに記載なし",
+      "unsure": "{{value}}（ポスターに書かれていないかもしれないので、確認してください）"
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "例：ピザ、スナック",
+    "posterNamePlaceholder": "例：メインキャンパスのポスター#1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "イベントを選ぶ",
+    "addCategoryPlaceholder": "カテゴリーを追加…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "クリックして画像をアップロード",
+    "clickToUpload": "クリックしてアップロード",
+    "livePreview": "ライブプレビュー",
+    "optionalDetails": "任意の項目",
+    "name": "名前",
+    "description": "説明",
+    "unsavedChanges": "保存していない変更があります",
+    "unsavedChangesDescription": "変更を保存するか、破棄してください。",
+    "discard": "破棄",
+    "save": "保存",
+    "requiredInformation": "必須の項目",
+    "clubName": "サークル名",
+    "clubType": "サークルの種類",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "独立系",
+    "clubNameRequired": "サークル名を入力してください。",
+    "ownerEmail": "オーナーのメールアドレス",
+    "categories": "カテゴリー",
+    "categoryRequired": "カテゴリーを1つ以上選んでください。",
+    "add": "追加",
+    "clubPageUrl": "サークルページのリンク",
+    "clubPageUrlPlaceholder": "例：https://example.com または 123",
+    "instagramHandle": "Instagramのユーザーネーム",
+    "discordLink": "Discordのリンク",
+    "titleRequired": "タイトルを入力してください。",
+    "clubRequired": "サークルを選んでください。",
+    "occurrenceRequired": "正しい日時を1つ以上入力してください。終了は開始より後の日時にしてください。",
+    "locationRequired": "場所を入力してください。",
+    "schoolRequired": "大学を選んでください。",
+    "pickDate": "日付を選ぶ",
+    "time": "時刻",
+    "occurrences": "日程",
+    "startDateTime": "開始日時",
+    "endDateTime": "終了日時",
+    "addDate": "日付を追加",
+    "removeDate": "日付を削除",
+    "foodProvided": "食べ物あり",
+    "registration": "要申し込み",
+    "coverImage": "カバー画像",
+    "jsonEditor": "JSONエディター",
+    "loadingEditor": "エディターを読み込み中...",
+    "clickToUploadOrPasteImage": "クリックして画像をアップロード、または貼り付け",
+    "imageTypeError": "JPEG、PNG、WebP、GIFのいずれかの画像を使ってください。",
+    "skipImageUpload": "スキップして自分で入力"
+  },
+  "categories": {
+    "artsAndCulture": "アート",
+    "academicsAndScience": "学術",
+    "business": "ビジネス",
+    "communityService": "地域ボランティア",
+    "environment": "環境",
+    "gamesAndRecreation": "ゲーム",
+    "health": "健康",
+    "mediaAndWeb": "メディア",
+    "politicsAndAdvocacy": "政治",
+    "religionAndSpirituality": "宗教",
+    "events": "イベント",
+    "clubs": "サークル"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "学生会館",
+    "Library": "図書館",
+    "Gym": "体育館"
+  },
+  "foods": {
+    "Snacks": "お菓子・軽食",
+    "Pizza": "ピザ",
+    "Sandwiches": "サンドイッチ",
+    "Salad": "サラダ",
+    "Dessert": "デザート",
+    "Drinks": "飲み物",
+    "Vegan": "ヴィーガン",
+    "Gluten-free": "グルテンフリー"
+  },
+  "datePicker": {
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "pickDateTime": "日時を選ぶ"
+  },
+  "search": {
+    "placeholder": "イベントを検索",
+    "clear": "イベントの検索をクリア",
+    "ariaLabel": "イベントのリスト",
+    "suggestions": "一致するイベントとサークル"
+  },
+  "schools": {
+    "school": "大学",
+    "selectSchool": "大学を選ぶ",
+    "searchPlaceholder": "大学を検索...",
+    "clearSearch": "検索をクリア",
+    "noSchoolFound": "大学が見つかりませんでした。",
+    "unknownSubdomainDocumentTitle": "大学が見つかりません | Wat2Do",
+    "unknownSubdomainTitle": "このキャンパスには、まだ対応していません。",
+    "unknownSubdomainDescription": "「{{school}}」に当てはまる大学はありません。自分の大学を選んで、どんなイベントがあるか見てみましょう。",
+    "unknownSubdomainSuggestion": "「{{school}}」に当てはまる大学はありません。もしかして{{suggestion}}ですか？"
+  },
+  "contact": {
+    "hero": "はじめまして！",
+    "about": {
+      "title": "Wat2Doを作った理由",
+      "summary": "Wat2Doは、カナダとアメリカの大学のサークルイベント、無料フード、パーティー、ワークショップ、募集中のサークルのポジションを1か所にまとめて、毎日更新しています。作って運営しているのは、University of Waterlooの学生、TonyとEricaの2人です。",
+      "origin": "Wat2Doの始まりは、ただ暇だったから。それだけです。University of Waterlooのキャンパスで何か楽しめることを探していたのに、全部をまとめて見られる場所がありませんでした。Instagramからイベントの情報を集める方法を見つけたとき、「これは作るしかない」と思いました。",
+      "captured": "2025年8月から今までに、Wat2Doは{{count}}校の{{groups}}のサークルや大学の組織から、{{events}}件を超えるイベントを集めてきました。",
+      "captured_other": "2025年8月から今までに、Wat2Doは{{count}}校の{{groups}}のサークルや大学の組織から、{{events}}件を超えるイベントを集めてきました。",
+      "belief": "大学時代は、新しいことを始めるのにぴったりの時期です。存在すら知らなかったサークルが、ワークショップやゲームナイト、スポーツなど、学生なら誰でも気軽に行けて、お金もあまりかからないイベントをよく開いています。無料で食べられるものもたくさんあります。就○中の人（嫌な言葉ですみません）には、企業協賛のイベントや交流会もいろいろあります。",
+      "problem": "することがなくて困っていたわけではありません。問題は、イベントがあったことを、終わってから知ることでした。",
+      "signature": "TonyとEricaより"
+    },
+    "features": {
+      "title": "Wat2Doでできること",
+      "schools": {
+        "title": "大学を切り替える",
+        "desc": "左上の大学メニューから、どの大学のイベントでも見られます。"
+      },
+      "discover": {
+        "title": "今あるイベントを見る",
+        "desc": "注目のイベントや新着イベントをチェックして、食べ物や料金などで絞り込めます。グリッド、マップ、カレンダーで表示したり、友だちにシェアしたりもできます。"
+      },
+      "positions": {
+        "title": "募集中のポジション",
+        "desc": "キャンパスで募集中のポジションや、活動のチャンスを探せます。"
+      },
+      "clubs": {
+        "title": "サークル一覧",
+        "desc": "自分の大学のサークルをすべて見られます。幹部なら、管理者として申請してサークルのページを管理できます。"
+      },
+      "submit": {
+        "title": "自分でも投稿しましょう！",
+        "desc": "まだ載っていないイベント、ポジション、サークルを追加できます。"
+      },
+      "account": {
+        "title": "ログインでもっと便利に",
+        "desc": "アカウントがあれば、イベントを保存したり、参加予定にしてリマインダーや更新を受け取ったり、サークル運営のツールを使ったりできます。"
+      }
+    },
+    "help": {
+      "title": "Wat2Doを手伝うには",
+      "description": "キャンパスにWat2Doのポスターを貼って、ほかの学生が開催前にイベントを見つけられるように手伝ってくれませんか。始めるのに必要なものは、ポスタープログラムですべて用意しています。",
+      "action": "ポスター貼りを手伝う"
+    },
+    "form": {
+      "title": "お問い合わせ",
+      "description": "質問、提案、間違いの指摘、提携のアイデアなど、Wat2Doチームに直接送ってください。",
+      "email": "メールアドレス",
+      "emailPlaceholder": "you@example.com",
+      "message": "メッセージ",
+      "messagePlaceholder": "どんなことでお困りですか？",
+      "submit": "メッセージを送信",
+      "sending": "メッセージを送信中...",
+      "success": "ご連絡ありがとうございます。メッセージを送信しました。",
+      "sendAnother": "別のメッセージを送る",
+      "error": "メッセージを送信できませんでした。もう一度試してください。"
+    },
+    "funding": {
+      "text": "Waterloo Undergraduate Student Association（WUSA）の",
+      "slef": "Student Life Endowment Fund（SLEF）",
+      "wusa": "から資金の支援を受けています。本当にありがとうございます。",
+      "logoAlt": "Student Life Endowment Fundのロゴ"
+    },
+    "actions": {
+      "browse": "イベントを見る",
+      "explore": "サークルを探す"
+    },
+    "photos": {
+      "label": "私たちが訪れた大学",
+      "alt": "{{school}}を訪れたWat2Doチーム",
+      "previous": "前の大学の写真",
+      "next": "次の大学の写真",
+      "position": "{{total}}枚中{{current}}枚目"
+    },
+    "businessSupport": {
+      "title": "{{schoolName}}の近くのお店を応援しませんか",
+      "description": "学生の応援を必要としている近くのお店を推薦してください。",
+      "formTitle": "お店を推薦",
+      "formDescription": "応援したい理由を教えてください。推薦はすべて確認してから、お店を紹介しています。",
+      "fields": {
+        "businessName": {
+          "label": "お店の名前"
+        },
+        "location": {
+          "label": "お店の場所または住所"
+        },
+        "website": {
+          "label": "ウェブサイトまたはSNSのリンク（任意）",
+          "hint": "リンクの最初に https:// または http:// を付けてください。"
+        },
+        "discount": {
+          "label": "Wat2Doユーザー向けの割引（任意）",
+          "hint": "例：10%オフ。割引の使い方と条件も書いてください。"
+        },
+        "reasonForSupport": {
+          "label": "このお店に応援が必要な理由は？"
+        },
+        "proposedBannerText": {
+          "label": "バナーにどんな言葉を載せますか？",
+          "hint": "学生が行ってみたくなるような、短いメッセージを提案してください。"
+        },
+        "studentTrafficPerWeek": {
+          "label": "学生の来店数（1週間の目安）",
+          "hint": "だいたいの数で大丈夫です。わからないときは「わからない」と書いてください。"
+        },
+        "email": {
+          "label": "自分のメールアドレス",
+          "hint": "推薦についての連絡にだけ使います。"
+        }
+      },
+      "submit": "推薦を送信",
+      "sending": "推薦を送信中...",
+      "successTitle": "推薦を受け取りました",
+      "success": "地域のお店を応援してくれてありがとうございます。推薦の内容を確認して、詳しく聞きたいことがあれば連絡します。",
+      "sendAnother": "別のお店を推薦",
+      "error": "推薦を送信できませんでした。入力した内容はここに残っているので、もう一度試してください。",
+      "validation": {
+        "required": "この項目を入力してください。",
+        "email": "正しいメールアドレスを入力してください。",
+        "website": "http:// または https:// で始まる正しいリンクを入力してください。",
+        "tooLong": "{{maximum}}文字以内で入力してください。",
+        "messageTooLong": "推薦の内容が長すぎます。回答を短くしてください。"
+      }
+    },
+    "schools": {
+      "title": "Wat2Do対応キャンパス一覧",
+      "description": "カナダとアメリカの大学のサークルイベント、無料フード、パーティー、募集中のサークルのポジションがそろっています。キャンパスを選んで、どんなイベントがあるか見てみましょう。"
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "無料、アカウント不要",
+        "source": "Instagramから収集"
+      },
+      "titleLeadBefore": "キャンパスのあらゆる",
+      "titleWords": {
+        "event": "イベント",
+        "networking": "交流会",
+        "social": "親睦イベント",
+        "position": "サークルのポジション"
+      },
+      "primaryAction": "イベントを見る",
+      "secondaryAction": "Wat2Doについて"
+    },
+    "problem": {
+      "title": "キャンパスのイベントのほとんどは、フィードに出てきません。",
+      "description": "{{school}}のサークルは、イベントを数日前にそれぞれのInstagramアカウントで告知します。でもInstagramは、どの投稿も一部のフォロワーにしか表示しません。",
+      "points": {
+        "buried": {
+          "title": "フィードに埋もれてしまう",
+          "description": "サークルをフォローしていても、投稿が必ず見られるわけではありません。何が届くかを決めるのはInstagramで、イベントの告知がフィードのほかの投稿に勝つことはめったにありません。"
+        },
+        "scattered": {
+          "title": "サークルは何百もあるのに、まとまったフィードがない",
+          "description": "サークルも学生団体もチームも、それぞれ自分のアカウントで投稿しています。何百ものアカウントはフォローしきれないので、友だちがたまたまリポストしたものしか耳に入りません。"
+        },
+        "late": {
+          "title": "知るのはいつも次の日",
+          "description": "企業の採用担当者と話せる会や無料ディナーの振り返り投稿を見て、昨日だったと気づきます。"
+        },
+        "quiet": {
+          "title": "だからキャンパスが静かに見える",
+          "description": "イベントが何百ものアカウントに散らばっているので、サークルがたくさん開いていても、何もない1週間に見えてしまいます。"
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Doなら、全部が1つのページにまとまっていて、いつも最新です。",
+      "description": "Wat2Doは{{school}}のサークルの投稿を読み取り、見つけたイベントと募集中のポジションを、たいてい投稿から1日以内に載せます。検索や絞り込みができて、気になるものは保存できます。",
+      "stats": {
+        "clubsLabel": "{{school}}の掲載サークル",
+        "clubsLabel_other": "{{school}}の掲載サークル",
+        "upcomingLabel": "現在開催予定のイベント",
+        "upcomingLabel_other": "現在開催予定のイベント",
+        "newLabel": "この7日間の新着イベント",
+        "newLabel_other": "この7日間の新着イベント",
+        "networkingLabel": "開催予定の交流会",
+        "networkingLabel_other": "開催予定の交流会",
+        "freeFoodLabel": "無料フードありの開催予定イベント",
+        "freeFoodLabel_other": "無料フードありの開催予定イベント",
+        "positionsLabel": "サークルが募集中のポジション",
+        "positionsLabel_other": "サークルが募集中のポジション"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "無料フードがワンタップで見つかる",
+        "description": "「無料フードあり」をオンにすると、食べ物が出る無料イベントだけが表示されます。日にち、料金、サークル、場所でさらに絞り込めます。"
+      },
+      "clubs": {
+        "title": "知らなかったサークルに出会える",
+        "description": "{{school}}のサークルを見て、気に入ったらフォローしましょう。活動に加わりたくなったときのために、募集中のポジションも載せています。"
+      }
+    },
+    "faq": {
+      "title": "学生からよく聞かれる質問",
+      "items": {
+        "free": {
+          "question": "Wat2Doは無料ですか？",
+          "answer": "はい。Wat2Doは学生なら無料で、アカウントがなくてもすべてのイベントを見られます。ログインすると、イベントを「参加予定」にしてリマインダーを受け取れます。"
+        },
+        "clubs": {
+          "question": "サークルの登録は必要ですか？",
+          "answer": "いいえ。サークルが公開のInstagramアカウントでイベントを投稿していれば、Wat2Doが自動で見つけて載せます。サークルの管理者として申請して、ページを管理することもできます。"
+        },
+        "speed": {
+          "question": "新しいイベントはどのくらいで載りますか？",
+          "answer": "ほとんどの新着イベントは、サークルが投稿してから19時間以内に載ります。"
+        },
+        "submit": {
+          "question": "自分でイベントを追加できますか？",
+          "answer": "はい、イベントのページから投稿できます。ポスターをアップロードすると、Wat2Doが詳細を自動で入力します。"
+        },
+        "schools": {
+          "question": "Wat2Doはどの大学で使えますか？",
+          "answer": "Wat2Doは、カナダとアメリカの{{count}}校で使えます。イベント一覧は大学ごとに分かれていて、ページの上部で大学を切り替えられます。",
+          "answer_other": "Wat2Doは、カナダとアメリカの{{count}}校で使えます。イベント一覧は大学ごとに分かれていて、ページの上部で大学を切り替えられます。"
+        }
+      }
+    },
+    "closing": {
+      "title": "今週のイベントを、始まる前にチェックしましょう",
+      "action": "イベントを見る"
+    }
+  },
+  "footer": {
+    "tagline": "キャンパスのすべてを、ひとつのカレンダーに。",
+    "explore": "見つける",
+    "company": "会社情報",
+    "promote": "ポスターを貼って稼ぐ",
+    "supportLocal": "地元のお店を推薦",
+    "dataPolicy": "データポリシー",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "学生がつくる、学生のためのサービスです。",
+    "social": "SNS",
+    "campuses": "キャンパス",
+    "allCampuses": "すべてのキャンパス"
+  },
+  "notFound": {
+    "title": "このページは存在しません",
+    "description": "リンクが間違っているか、ページが移動した可能性があります。戻って、面白そうなイベントを探しませんか？",
+    "browseEvents": "イベントを見る",
+    "browseClubs": "サークルを見る"
+  }
+}

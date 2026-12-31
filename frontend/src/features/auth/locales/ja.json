@@ -1,0 +1,110 @@
+{
+  "auth": {
+    "heading": "キャンパスの「今」を見つけましょう",
+    "loginRequired": "ログインが必要です",
+    "description": "ログインするかアカウントを作ると、イベントを保存したり、自分に合ったフィードでキャンパスの「今」を見つけたりできます。",
+    "emailLabel": "メールアドレス",
+    "emailPlaceholder": "you@{{domain}}",
+    "emailHint": {
+      "at": "@{{example}}のように、@と大学のドメインを足してください",
+      "oneAt": "@は1つだけにしてください",
+      "space": "スペースを消してください",
+      "start": "@の前の部分を足してください",
+      "dots": "ピリオドとカンマを確かめてください",
+      "school": "{{example}}のように、@の後ろを最後まで入力してください",
+      "ending": "{{example}}のように、末尾を足してください"
+    },
+    "continue": "続ける",
+    "continueWithGoogle": "Googleで続ける",
+    "googleRedirecting": "Googleを開いています...",
+    "googleCompleting": "Googleでログイン中...",
+    "googleCallbackDescription": "Googleでのログインを安全に進めています。",
+    "googleError": "Googleでログインできませんでした。もう一度試してください。",
+    "googleWindowOpen": "Googleの画面で手続きを終えてください...",
+    "googleWindowBlocked": "ブラウザがGoogleの画面をブロックしました。このサイトのポップアップを許可するか、メールアドレスで続けてください。",
+    "orContinueWithEmail": "またはメールアドレスで続ける",
+    "skipToOnboarding": "ログインせずに続ける",
+    "verifyOtp": "コードを確認",
+    "resendOtp": "確認コードを再送信",
+    "otpLabel": "確認コード",
+    "otpDescription": "{{email}}に6桁の確認コードを送りました。下に入力するとログインできます。",
+    "codeWait": {
+      "sentTo": "{{email}}に6桁の確認コードを送りました。15秒以内に届くはずです。下に入力するとログインできます。",
+      "nextIn": "次の確認コードまで{{time}}",
+      "sending": "送信中",
+      "sent": "新しい確認コードを送りました"
+    },
+    "invalidOtp": "この確認コードは間違っているか、期限が切れています。",
+    "invalidLoginLink": "このログインリンクは無効か、期限が切れています。",
+    "genericError": "うまくいきませんでした。もう一度試してください。",
+    "backToLogin": "ログインに戻る",
+    "callbackDescription": "{{email}}でログインしますか？",
+    "callbackContinue": "ログインを続ける",
+    "consentHeading": "データと安全、そしてキャンパスのフィードについて",
+    "consentDescription": "学生が安全に、便利にイベントを探せるように、Wat2Doがしていることです。",
+    "consentControlData": "プロフィールのデータは自分で管理でき、アカウントはいつでも更新や削除ができます。",
+    "consentNoSell": "データを第三者やデータ販売業者に売ることはありません。",
+    "consentAnonymized": "イベントを探しやすくするために、匿名化した利用傾向を確認することがあります。",
+    "consentAgreeTerms": "キャンパスのイベントを探すときに守る、プラットフォームの利用規約と利用ポリシーに同意します。",
+    "consentSubscribeUpdates": "新機能やキャンパスの注目イベントのお便りを、ときどきメールで受け取る。",
+    "signedInAs": "ログイン中のアカウント",
+    "signedInHeading": "ログインしました",
+    "signedInDescription": "この画面を閉じて、元の画面で続けられます。",
+    "signupPrompt": {
+      "onlyClaim": "{{school}}で毎日Instagramからイベントを集めているのは、Wat2Doだけです",
+      "claim": "{{school}}のイベントを、毎日Instagramから集めています",
+      "description": "無料で登録すると、イベントを保存して、始まる前にリマインダーを受け取れます。",
+      "upcomingEvents": "開催予定のイベント",
+      "openPositions": "募集中のポジション",
+      "story": {
+        "title": "毎日Instagramから情報を集めるのには、お金がかかります",
+        "effort": "安くするために、数千ドルと数千時間をかけました。Mac miniを買って、24時間365日動かしています。",
+        "reads": "この24時間で、Instagramのプロフィール{{profiles}}件と大学のサイト{{websites}}件を読み込みました。",
+        "cost": "以前は、たった1校の情報を集めるのに月$100かかっていました。今は{{schools}}校分で、電気代の月$10だけです。",
+        "money": "Wat2Doでもうけてはいません。残りの費用は、WaterlooのWUSAのSLEF基金と、自分たちのco-op（有給の就業実習）の給料でまかなっています。"
+      }
+    }
+  },
+  "onboarding": {
+    "faculties": {
+      "engineering": "工学部",
+      "mathematics": "数学部",
+      "science": "理学部",
+      "arts": "人文学部",
+      "environment": "環境学部",
+      "health": "健康学部",
+      "appliedHealthSciences": "応用健康科学部"
+    },
+    "stepProgress": "ステップ{{step}}/{{total}}",
+    "doneTitle": "準備完了です！",
+    "doneDescription": "自分だけのキャンパスフィードができました。まわりで何が起きているか、さっそく見てみましょう。",
+    "doneButton": "見てみる",
+    "gooseName": "Mr. Goose",
+    "doneNextLabel": "Wat2Doへ行く！",
+    "gooseStep0": "やあ！",
+    "gooseStep1": "Wat2Doファミリーへようこそ！私たちの目標は1つだけ。短い大学生活の中で、できるだけたくさんの思い出を作ることです",
+    "gooseStep2": "ここにいる人は、好きなものがみんな違います。どんなイベントが好きですか？",
+    "gooseStep3WithSchool": "好みがまったく同じ学生が、ほかに5人います！では、{{school}}のイベントで気になるのはどれですか？",
+    "gooseStep3Default": "いいですね、こうやって面白いものを見つけていきます。この中で気になるのはどれですか？",
+    "gooseStep4": "なるほど！では、学部はどこですか？",
+    "year": {
+      "yesFirstYear": "はい、入ったばかりです！",
+      "noReturning": "いいえ、前からいます"
+    },
+    "events": {
+      "noEvents": "今はイベントがありません。",
+      "noEventsAvailable": "今はイベントがありません。選ばずに続けられます。",
+      "selectAriaLabel": "気になるイベントを選ぶ"
+    },
+    "emails": {
+      "turnedOn": "登録できました！次のメールをオンにしました。いつでも変えられます。",
+      "current": "Wat2Doから送るメールはこちらです。いつでも変えられます。",
+      "done": "イベントを見てみる",
+      "morningWhen": "毎日{{time}}",
+      "morningWhat": "自分の大学の新着イベントとポジション",
+      "reminderWhen": "{{time}}前",
+      "changeWhen": "時間や場所が変わったとき",
+      "pickedEvents": "選んだイベントについてのメール"
+    }
+  }
+}

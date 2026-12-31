@@ -1,0 +1,92 @@
+{
+  "clubPanel": {
+    "backToPanel": "Nazad na panel kluba",
+    "title": "Panel kluba",
+    "description": "Upravljaj događajima, pozicijama i članovima svog kluba",
+    "eventsDesc": "Događaji tvog kluba i karte za njih",
+    "positionsDesc": "Otvorene pozicije u tvom klubu",
+    "members": "Tim kluba",
+    "membersDesc": "Dodaj ili ukloni članove kluba",
+    "counts": {
+      "upcomingEvents": "Naredni događaji",
+      "openPositions": "Otvorene pozicije",
+      "activeMembers": "Aktivni članovi"
+    },
+    "preview": {
+      "open": "Prikaz kluba",
+      "badge": "Prikaz",
+      "title": "Ovako posetioci vide tvoj klub",
+      "description": "Dugmad ovde ne rade, tu su samo zbog prikaza."
+    },
+    "memberColumns": {
+      "name": "Ime",
+      "email": "Mejl",
+      "role": "Uloga",
+      "joined": "Član od",
+      "requested": "Zahtev poslat"
+    },
+    "noMembersYet": "Još nema članova",
+    "noMembersDesc": "Dodaj članove u klub i videćeš ih ovde",
+    "enterEmail": "Unesi mejl adresu",
+    "removeMemberConfirm": "Sigurno želiš da ukloniš ovog člana? Više neće moći da vodi ovaj klub.\n\nMejl: {{email}}",
+    "addSuccess": "Član je dodat!",
+    "removeSuccess": "Član je uklonjen!",
+    "noActiveClubSelected": "Nijedan klub nije izabran",
+    "noActiveClubSelectedDesc": "Trenutno nemaš aktivan profil kluba. Prvo izaberi klub ili mu se pridruži.",
+    "inviteOrAddManager": "Pozovi ili dodaj menadžera",
+    "inviteOrAddManagerDesc": "Pozovi bilo koga preko mejl adrese da ti pomogne da vodiš klub. Dodaćemo ga automatski kad se registruje ili uloguje.",
+    "sending": "Šaljemo…",
+    "inviteAddManagerButton": "Pozovi / dodaj menadžera",
+    "currentlyAuthorizedManagers": "Trenutni menadžeri kluba",
+    "searchManagersPlaceholder": "Pretraži menadžere po imenu ili mejlu…",
+    "loadingClubMembers": "Učitavamo članove kluba…",
+    "pendingInvitations": "Pozivnice na čekanju ({{count}})",
+    "pendingInvitationsDesc": "Ljudi koji su pozvani da vode ovaj klub, a još se nisu registrovali ili ulogovali.",
+    "emailAddress": "Mejl adresa",
+    "invitedAt": "Pozivnica poslata",
+    "expiresAt": "Ističe",
+    "revokeInvitationTitle": "Povuci pozivnicu",
+    "roleOwner": "Vlasnik",
+    "roleOfficer": "Član uprave",
+    "roleMember": "Član",
+    "remove": "Ukloni",
+    "joinDiscord": "Uđi na Discord server",
+    "invitationSentSuccess": "Pozivnica je poslata na {{email}}!",
+    "revokeInvitationConfirm": "Sigurno želiš da povučeš pozivnicu za {{email}}?",
+    "addManagerFailed": "Dodavanje menadžera ili slanje pozivnice nije uspelo.",
+    "invitationRevokedSuccess": "Pozivnica je povučena!",
+    "revokeInvitationFailed": "Povlačenje pozivnice nije uspelo.",
+    "loadManagementFailed": "Učitavanje podataka o timu kluba nije uspelo.",
+    "payoutsDesc": "Primaj novac od karata preko servisa Stripe",
+    "payouts": {
+      "title": "Isplate",
+      "intro": "Kad tvoj klub proda karte, novac preko servisa Stripe ide pravo na bankovni račun kluba.",
+      "fees": "Stripe zadržava oko 2,9% + 30 centi od svake porudžbine. Ostatak ide tvom klubu.",
+      "timing": "Stripe automatski šalje novac na tvoj bankovni račun, obično nekoliko radnih dana posle svake prodaje. Prva isplata može da traje od 7 do 14 dana.",
+      "currency": "Cene tvojih karata su u valuti {{currency}}.",
+      "setUp": "Podesi isplate",
+      "continueSetup": "Nastavi podešavanje",
+      "openDashboard": "Otvori Stripe panel",
+      "failed": "Povezivanje sa servisom Stripe nije uspelo. Probaj ponovo.",
+      "states": {
+        "notConnected": {
+          "label": "Nije podešeno",
+          "description": "Oko 5 minuta na bezbednoj stranici servisa Stripe: treba ti bankovni račun kluba i lični dokument jednog člana uprave."
+        },
+        "inProgress": {
+          "label": "Još malo",
+          "description": "Stripe traži još nekoliko podataka pre nego što tvoj klub može da prima uplate."
+        },
+        "payoutsPaused": {
+          "label": "Treba još nešto",
+          "description": "Tvoj klub može da prodaje karte, ali Stripe traži još podataka da bi mogao da šalje novac na tvoj bankovni račun."
+        },
+        "ready": {
+          "label": "Spremno",
+          "description": "Tvoj klub može da prodaje karte. Isplate automatski stižu na tvoj bankovni račun."
+        }
+      }
+    },
+    "removeMemberFailed": "Uklanjanje člana nije uspelo."
+  }
+}

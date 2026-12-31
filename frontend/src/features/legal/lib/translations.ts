@@ -38,6 +38,11 @@ const LOADERS: Record<LazyLanguage, () => Promise<TranslationModule>> = {
   gu: () => import("@/features/legal/locales/gu.json", { with: { type: "json" } }),
   pl: () => import("@/features/legal/locales/pl.json", { with: { type: "json" } }),
   ko: () => import("@/features/legal/locales/ko.json", { with: { type: "json" } }),
+  "sr-Latn": () => import("@/features/legal/locales/sr-Latn.json", { with: { type: "json" } }),
+  "el": () => import("@/features/legal/locales/el.json", { with: { type: "json" } }),
+  "bn": () => import("@/features/legal/locales/bn.json", { with: { type: "json" } }),
+  "ja": () => import("@/features/legal/locales/ja.json", { with: { type: "json" } }),
+  "uk": () => import("@/features/legal/locales/uk.json", { with: { type: "json" } }),
 };
 
 const loaded = new Set<LazyLanguage>();

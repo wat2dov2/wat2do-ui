@@ -26,6 +26,11 @@ export const SUPPORTED_LANGUAGES = [
   { code: "gu", label: "ગુજરાતી", direction: "ltr" },
   { code: "pl", label: "Polski", direction: "ltr" },
   { code: "ko", label: "한국어", direction: "ltr" },
+  { code: "uk", label: "Українська", direction: "ltr" },
+  { code: "ja", label: "日本語", direction: "ltr" },
+  { code: "bn", label: "বাংলা", direction: "ltr" },
+  { code: "el", label: "Ελληνικά", direction: "ltr" },
+  { code: "sr-Latn", label: "Srpski", direction: "ltr" },
 ] as const satisfies readonly Language[];
 
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]["code"];

@@ -213,7 +213,12 @@
           "fa": "گردهمایی دانش‌آموختگان",
           "gu": "ભૂતપૂર્વ વિદ્યાર્થીઓનું મિલન",
           "pl": "Zjazd absolwentów",
-          "ko": "동문 행사"
+          "ko": "동문 행사",
+          "uk": "Зустріч випускників",
+          "ja": "ホームカミング",
+          "bn": "প্রাক্তনী পুনর্মিলনী",
+          "el": "Συνάντηση αποφοίτων",
+          "sr-Latn": "Okupljanje alumnista"
         },
         "instructions": "Official school homecoming, HOCO, alumni reunion or explicitly associated campus spirit celebrations. Include a varsity game only when the source explicitly associates it with homecoming. A regular game or unrelated party does not qualify."
       },
@@ -238,7 +243,12 @@
           "fa": "جشن‌ها",
           "gu": "તહેવારો",
           "pl": "Święta",
-          "ko": "명절 행사"
+          "ko": "명절 행사",
+          "uk": "Свята",
+          "ja": "祝祭イベント",
+          "bn": "উৎসব",
+          "el": "Γιορτές",
+          "sr-Latn": "Praznici"
         },
         "instructions": "Campus or student-community events explicitly themed around a named holiday, such as Halloween, Thanksgiving, Friendsgiving or winter holidays. A break in classes or a date near a holiday alone does not qualify. Follow the school-specific country and cultural context."
       },
@@ -263,7 +273,12 @@
           "fa": "هفته آشنایی",
           "gu": "સ્વાગત સપ્તાહ",
           "pl": "Tydzień orientacyjny",
-          "ko": "오리엔테이션 주간"
+          "ko": "오리엔테이션 주간",
+          "uk": "Тиждень першокурсника",
+          "ja": "新入生歓迎週間",
+          "bn": "ওরিয়েন্টেশন সপ্তাহ",
+          "el": "Εβδομάδα υποδοχής",
+          "sr-Latn": "Nedelja dobrodošlice"
         },
         "instructions": "New-student orientation, frosh, O-Week or explicitly designated beginning-of-term orientation/welcome programming. An ordinary club meeting, recruitment drive or generic party does not qualify without orientation or welcome-week context."
       },
@@ -288,7 +303,12 @@
           "fa": "کاهش استرس امتحانات",
           "gu": "પરીક્ષાના તણાવમાંથી રાહત",
           "pl": "Relaks w czasie egzaminów",
-          "ko": "시험 스트레스 해소"
+          "ko": "시험 스트레스 해소",
+          "uk": "Антистрес на сесії",
+          "ja": "試験の息抜き",
+          "bn": "পরীক্ষার চাপমুক্তি",
+          "el": "Αποφόρτιση στην εξεταστική",
+          "sr-Latn": "Opuštanje uz ispite"
         },
         "instructions": "Wellness, therapy animals, snack breaks, crafts or relaxation explicitly intended to ease midterm/final exam stress. Ordinary free food or wellness events do not qualify without an exam connection."
       },
@@ -313,7 +333,12 @@
           "fa": "آمادگی پایان‌ترم",
           "gu": "અંતિમ પરીક્ષાની તૈયારી",
           "pl": "Przygotowanie do egzaminów końcowych",
-          "ko": "기말고사 준비"
+          "ko": "기말고사 준비",
+          "uk": "Підготовка до сесії",
+          "ja": "期末試験対策",
+          "bn": "ফাইনালের প্রস্তুতি",
+          "el": "Προετοιμασία για εξεταστική",
+          "sr-Latn": "Priprema za ispite"
         },
         "instructions": "Review sessions, study groups, tutoring, practice exams or exam-skills workshops explicitly preparing for final exams. General academic talks, midterm preparation and ordinary classes do not qualify."
       },
@@ -338,7 +363,12 @@
           "fa": "روز شکرگزاری",
           "gu": "થેંક્સગિવિંગ",
           "pl": "Święto Dziękczynienia",
-          "ko": "추수감사절"
+          "ko": "추수감사절",
+          "uk": "День подяки",
+          "ja": "感謝祭",
+          "bn": "থ্যাঙ্কসগিভিং",
+          "el": "Ημέρα των Ευχαριστιών",
+          "sr-Latn": "Dan zahvalnosti"
         },
         "instructions": "Thanksgiving and Friendsgiving celebrations in the school-specific display window."
       },
@@ -363,7 +393,12 @@
           "fa": "هالووین",
           "gu": "હેલોવીન",
           "pl": "Halloween",
-          "ko": "핼러윈"
+          "ko": "핼러윈",
+          "uk": "Гелловін",
+          "ja": "ハロウィン",
+          "bn": "হ্যালোইন",
+          "el": "Χάλογουιν",
+          "sr-Latn": "Noć veštica"
         },
         "instructions": "Halloween celebrations in the school-specific display window."
       },
@@ -388,7 +423,12 @@
           "fa": "جشن‌های زمستانی",
           "gu": "શિયાળાના તહેવારો",
           "pl": "Okres świąteczny",
-          "ko": "연말 행사"
+          "ko": "연말 행사",
+          "uk": "Зимові свята",
+          "ja": "年末のお祝い",
+          "bn": "শীতের উৎসব",
+          "el": "Χειμερινές γιορτές",
+          "sr-Latn": "Zimski praznici"
         },
         "instructions": "Winter holiday celebrations in the school-specific display window."
       }

@@ -1,0 +1,159 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Svi događaji za karijeru na koje vredi doći",
+    "intro": "Događaji za karijeru na tvom univerzitetu, plus onlajn i otvoreni događaji sa još {{schools}} univerziteta. Za samo {{price}} mesečno.",
+    "tag": {
+      "hello": "Zdravo",
+      "myNameIs": "zovem se"
+    },
+    "plans": {
+      "label": "Način plaćanja",
+      "month": "{{price}} mesečno",
+      "monthNote": "Otkaži kad god hoćeš",
+      "term": "{{price}} po semestru",
+      "termNote": "Četiri meseca, dakle {{price}} mesečno",
+      "join": "Pridruži se: {{plan}}"
+    },
+    "testMode": {
+      "label": "Probni režim",
+      "note": "Pravi novac se ne skida. Plati karticom 4242 4242 4242 4242, sa bilo kojim budućim datumom i bilo kojim kodom."
+    },
+    "joined": {
+      "title": "Sve je spremno, {{name}}",
+      "titleNoName": "Sve je spremno",
+      "text": "Izaberi oblast ispod i vidi šta se sprema.",
+      "waiting": "Potvrđujemo tvoje plaćanje. Traje nekoliko sekundi.",
+      "late": "Plaćanje traje duže nego obično. Proveri ponovo za minut."
+    },
+    "list": {
+      "events": "događaj za karijeru",
+      "events_one": "događaj za karijeru",
+      "events_few": "događaja za karijeru",
+      "events_other": "događaja za karijeru",
+      "positions": "pozicija za karijeru",
+      "positions_one": "pozicija za karijeru",
+      "positions_few": "pozicije za karijeru",
+      "positions_other": "pozicija za karijeru",
+      "searchPlaceholder": "Pretraži firme, oblasti ili klubove",
+      "fields": "Filtriraj po oblasti",
+      "allSchools": "Svi univerziteti",
+      "online": "Onlajn",
+      "open": "Otvoreno za sve univerzitete",
+      "emptyTitle": "Trenutno nema ničega",
+      "emptyText": "Klubovi objavljuju svaki dan. Probaj drugu oblast ili obriši filtere."
+    },
+    "topics": {
+      "tech": "Tehnologija",
+      "consulting": "Konsalting",
+      "medicine": "Medicina",
+      "mcat": "Priprema za MCAT",
+      "lsat": "Priprema za LSAT",
+      "finance": "Finansije",
+      "quant": "Kvantitativne finansije",
+      "law": "Pravo",
+      "engineering": "Inženjerstvo",
+      "networking": "Networking",
+      "resume_interview": "CV i razgovori za posao",
+      "hackathon": "Hakatoni",
+      "general_career": "Osnove karijere"
+    },
+    "card": {
+      "yourCampus": "Na tvom kampusu",
+      "online": "Onlajn, pa možeš da učestvuješ s bilo kog mesta",
+      "open": "Otvoreno za studente svih univerziteta",
+      "ask": "Pitaj klub ako si sa drugog univerziteta",
+      "with": "Firme: {{companies}}"
+    },
+    "locked": {
+      "title": "Još {{number}}",
+      "text": "Pridruži se da vidiš ostalo."
+    },
+    "inside": {
+      "title": "Šta dobijaš",
+      "eventsTitle": "Događaji na drugim univerzitetima na koje stvarno možeš da odeš",
+      "eventsText": "Prvo idu oni koji su onlajn ili otvoreni za sve studente. Kad u objavi ne piše ko može da dođe, na kartici događaja piše da pitaš klub.",
+      "campusTitle": "Sve sa tvog kampusa",
+      "campusText": "Predavanja regrutera, takmičenja u rešavanju studija slučaja, druženja uz kafu i radionice.",
+      "companiesTitle": "Ko će biti tamo",
+      "companiesText": "Kad je firma domaćin, sponzor ili gost, vidiš joj ime pre nego što odeš.",
+      "fieldsTitle": "Samo tvoja oblast",
+      "fieldsText": "Tehnologija, konsalting, medicina, inženjerstvo, pravo i druge oblasti. Izaberi jednu i gledaj samo nju.",
+      "note": "Trenutno onlajn: {{online}} od {{events}}. Otvoreno za sve univerzitete: {{open}}. Otkaži kad god hoćeš, a pristup ti ostaje do kraja plaćenog perioda."
+    },
+    "company": {
+      "title": "Tražiš studente za posao?",
+      "text": "Dobij iste događaje u obliku podataka za svoj tim, za {{price}} mesečno.",
+      "action": "Pogledaj podatke za firme"
+    },
+    "pointer": {
+      "title": "Zanima te i nešto van kampusa?",
+      "text": "Wat's Next dodaje onlajn i otvorene događaje za karijeru sa još {{schools}} univerziteta.",
+      "action": "Pogledaj"
+    },
+    "data": {
+      "title": "Događaji za karijeru sa kampusa, kao podaci",
+      "intro": "Svi naredni događaji za karijeru sa {{schools}} univerziteta, kroz jedan jednostavan API. Cena: {{plan}}.",
+      "getKey": "Uzmi ključ: {{plan}}",
+      "manageKeys": "Upravljaj ključevima",
+      "joined": "Sve je spremno. Napravi prvi ključ i možeš da počneš.",
+      "recordTitle": "Jedan zapis",
+      "recordText": "Pravi događaj, tačno onako kako ga API šalje. Samo činjenice: bez opisa objava, slika i mejl adresa.",
+      "tryTitle": "Isprobaj",
+      "tryText": "Ovaj zahtev traži onlajn događaje iz tehnologije. Umesto w2d_your_key stavi svoj ključ.",
+      "filtersTitle": "Filteri",
+      "filtersText": "Dodaj ih u adresu, pojedinačno ili zajedno.",
+      "filters": {
+        "topic": "Oblast, na primer tech ili consulting",
+        "school": "Kratko ime univerziteta, na primer uwaterloo",
+        "online": "true samo za onlajn događaje",
+        "open_to": "Ko može da dođe, na primer any_student",
+        "company": "Firma koja se pominje u događaju",
+        "time": "Datum i vreme, na primer 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor iz poslednjeg odgovora, za narednu stranicu"
+      },
+      "limitsTitle": "Ograničenja",
+      "limits": "{{minute}} zahteva u minutu, {{month}} mesečno i {{page}} zapisa po stranici."
+    },
+    "billing": {
+      "tab": "Plaćanje",
+      "company": "Podaci za firme",
+      "active": "Aktivan",
+      "pastDue": "Plaćanje nije uspelo",
+      "ending": "Otkazan",
+      "next": "Naredno plaćanje: {{price}}, {{date}}",
+      "ends": "Paket ti važi do {{date}} i više ti ništa nećemo naplatiti.",
+      "ended": "Kraj paketa: {{date}}",
+      "pastDueText": "Poslednje plaćanje nije prošlo. Promeni karticu da zadržiš paket.",
+      "card": "{{brand}} kartica koja se završava na {{last4}}",
+      "cardExpires": "Važi do {{exp}}",
+      "changeCard": "Promeni karticu",
+      "cancel": "Otkaži paket",
+      "cancelTitle": "Otkazuješ paket „{{plan}}”?",
+      "cancelText": "Paket ti ostaje do {{date}}, a posle toga prestaje i više ti ništa nećemo naplatiti.",
+      "cancelTextCompany": "Tvoji ključevi rade do {{date}}, a posle toga prestaju da rade i više ti ništa nećemo naplatiti.",
+      "keep": "Zadrži",
+      "resume": "Ponovo aktiviraj paket",
+      "joinAgain": "Pridruži se opet",
+      "emptyTitle": "Još nemaš paket",
+      "emptyText": "Ovde će biti tvoj paket, kartica i računi.",
+      "emptyAction": "Pogledaj Wat's Next",
+      "payments": "Ranija plaćanja",
+      "open": "Nije plaćeno",
+      "receipt": "Račun",
+      "loadFailed": "Nismo uspeli da učitamo podatke o plaćanju."
+    },
+    "keys": {
+      "title": "API ključevi",
+      "create": "Nov ključ",
+      "empty": "Još nema ključeva. Napravi prvi da počneš.",
+      "ending": "Završava se na {{last4}}",
+      "details": "Napravljen: {{date}}, ovog meseca iskorišćeno {{used}} od {{limit}} zahteva.",
+      "newTitle": "Odmah kopiraj svoj novi ključ",
+      "newText": "Prikazujemo ga samo ovaj put. Čuvaj ga kao lozinku.",
+      "delete": "Obriši ključ koji se završava na {{last4}}",
+      "deleteTitle": "Brišeš ovaj ključ?",
+      "deleteText": "Sve što koristi ključ koji se završava na {{last4}} odmah prestaje da radi."
+    }
+  }
+}

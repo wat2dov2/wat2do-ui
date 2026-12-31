@@ -1,0 +1,684 @@
+{
+  "common": {
+    "cancel": "Odustani",
+    "confirm": "Potvrdi",
+    "saving": "Čuvamo…",
+    "edit": "Izmeni",
+    "delete": "Obriši",
+    "success": "Uspešno",
+    "error": "Greška",
+    "search": "Pretraži",
+    "later": "Kasnije",
+    "or": "ili",
+    "separatorBullet": "•",
+    "free": "Besplatno",
+    "backToTop": "Nazad na vrh",
+    "cancelled": "Otkazano",
+    "registration": "Prijava",
+    "registrationRequired": "Obavezna prijava",
+    "price": "Cena: {{price}}",
+    "active": "Aktivno",
+    "inactive": "Neaktivno",
+    "yes": "Da",
+    "no": "Ne",
+    "live": "U toku",
+    "none": "Nema",
+    "noDescription": "Nema opisa",
+    "justNow": "Upravo sad",
+    "minuteAgo": "pre {{count}} minuta",
+    "minuteAgo_one": "pre {{count}} minuta",
+    "minuteAgo_few": "pre {{count}} minuta",
+    "minuteAgo_other": "pre {{count}} minuta",
+    "hourAgo": "pre {{count}} sata",
+    "hourAgo_one": "pre {{count}} sata",
+    "hourAgo_few": "pre {{count}} sata",
+    "hourAgo_other": "pre {{count}} sati",
+    "dayAgo": "pre {{count}} dana",
+    "dayAgo_one": "pre {{count}} dana",
+    "dayAgo_few": "pre {{count}} dana",
+    "dayAgo_other": "pre {{count}} dana",
+    "minuteAgoCompact": "pre {{count}} min",
+    "hourAgoCompact": "pre {{count}} h",
+    "dayAgoCompact": "pre {{count}} d",
+    "moreFilters": "Više filtera",
+    "event": "događaj",
+    "events": "događaja",
+    "generating": "Pravimo…",
+    "pleaseWait": "Samo trenutak…",
+    "submitting": "Šaljemo…",
+    "uploading": "Postavljamo…",
+    "loading": "Učitavamo…",
+    "loadingStatus": "Učitavanje",
+    "loadingPage": "Učitavamo stranicu…",
+    "actions": "Radnje",
+    "view": "Pogledaj",
+    "never": "Nikad",
+    "back": "Nazad",
+    "continue": "Nastavi",
+    "tryAgain": "Probaj ponovo",
+    "at": "u",
+    "of": "od",
+    "share": "Podeli",
+    "export": "Izvezi",
+    "addToCalendar": "Dodaj u kalendar",
+    "report": "Prijavi grešku",
+    "download": "Skini",
+    "done": "Gotovo",
+    "close": "Zatvori",
+    "copied": "Kopirano",
+    "copy": "Kopiraj",
+    "copyFailed": "Kopiranje nije uspelo. Označi tekst i kopiraj ga ručno.",
+    "closeDialog": "Zatvori prozor",
+    "select": "Izaberi…",
+    "selectPlaceholder": "Izaberi…",
+    "imageLoadErrorAlt": "Greška pri učitavanju slike",
+    "logo": "Logo",
+    "clearFilters": "Obriši filtere",
+    "all": "Sve",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>dodato {{time}}</addedTime>",
+    "newlyAddedFilter": {
+      "last24Hours": "Novo"
+    },
+    "addedToWat2Do": "Dodato na Wat2Do",
+    "postedBy": "Objavljuje",
+    "scrollBack": "Pomeri unazad",
+    "scrollForward": "Pomeri unapred"
+  },
+  "errorBoundary": {
+    "title": "Nešto nije u redu",
+    "message": "Došlo je do neočekivane greške. Probaj da osvežiš stranicu.",
+    "refreshPage": "Osveži stranicu"
+  },
+  "navigation": {
+    "events": "Događaji",
+    "submit": "Pošalji",
+    "clubs": "Klubovi",
+    "positions": "Pozicije",
+    "myEvents": "Moji događaji",
+    "admin": "Admin",
+    "adminPanel": "Admin panel",
+    "clubPanel": "Panel kluba",
+    "clubPanelTooltip": "Vodi svoj klub",
+    "mission": "Misija",
+    "about": "O nama",
+    "primary": "Glavna navigacija",
+    "openMenu": "Otvori meni za navigaciju",
+    "switchToLightMode": "Uključi svetli režim",
+    "switchToDarkMode": "Uključi tamni režim",
+    "profile": "Profil"
+  },
+  "siteBanner": {
+    "businessSupport": {
+      "message": "Želimo da podržimo jedan biznis u blizini univerziteta {{schoolName}}: reklamiraćemo ga ovde besplatno.",
+      "cta": "Popuni formular"
+    },
+    "examSeason": {
+      "message": "Srećno na ispitima! 🍀",
+      "cta": "Pogledaj događaje za opuštanje"
+    },
+    "localUniversity": "na kom studiraš",
+    "partnerEvent": {
+      "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. Uz kod {{code}} popust je {{discount}}.",
+      "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. Uz kod {{code}} popust je {{discount}}.",
+      "cta": "Pogledaj objavu",
+      "ctaWithoutPost": "Pogledaj događaj"
+    },
+    "termStart": {
+      "spring": "Početak prolećnog semestra: {{date}}. Prati šta se sprema, uskoro stiže gomila događaja! 🎒",
+      "winter": "Početak zimskog semestra: {{date}}. Prati šta se sprema, uskoro stiže gomila događaja! 🎒"
+    }
+  },
+  "cookieChoice": {
+    "label": "Izbor kolačića",
+    "message": "Koristimo opcione kolačiće za analitiku, da bi Wat2Do bio bolji.",
+    "policy": "Pročitaj našu politiku privatnosti",
+    "reject": "Odbij",
+    "accept": "Prihvati",
+    "change": "Promeni izbor kolačića"
+  },
+  "siteMessage": {
+    "open": "Pitaj Wat2Do",
+    "title": "Pitaj Wat2Do",
+    "prompt": "Ćao! Pitaj me šta ima na kampusu ili bilo šta o klubovima i sajtu Wat2Do. Ja sam AI, a poruke čita i naš tim.",
+    "placeholder": "Pitaj bilo šta",
+    "send": "Pošalji",
+    "received": "Hvala, stiglo je! Neko iz tima će pogledati.",
+    "leaveEmail": "Ako želiš odgovor, upiši ovde svoju mejl adresu.",
+    "aiHelper": "AI pomoćnik",
+    "writing": "AI pomoćnik piše"
+  },
+  "modals": {
+    "welcome": {
+      "title": "Zdravo, ovo je wat2do",
+      "description": "Otkrij događaje na kampusu, poveži se s klubovima i ne propusti ništa što se dešava."
+    },
+    "signIn": {
+      "title": "Uloguj se",
+      "description": "Izaberi kako želiš da nastaviš",
+      "username": "korisničko ime",
+      "signInToSavePreferences": "Uloguj se da sačuvaš podešavanja",
+      "continueWithGoogle": "Nastavi preko Google naloga"
+    },
+    "signOut": {
+      "logOut": "Izloguj se"
+    },
+    "getStarted": "Počni",
+    "profile": {
+      "title": "Izaberi svoj fakultet",
+      "description": "Izaberi fakultet i godinu",
+      "firstYearQuestion": "Da li si na prvoj godini?"
+    },
+    "interests": {
+      "description": "Izaberi teme koje te zanimaju",
+      "selected": "izabrano"
+    },
+    "allSet": {
+      "title": "Sve je spremno!",
+      "description": "Možeš da kreneš da otkrivaš događaje",
+      "year": "Godina",
+      "firstYear": "Prva godina",
+      "returningStudent": "Druga godina ili više",
+      "startExploring": "Istraži događaje"
+    },
+    "otp": {
+      "description": "Unesi šestocifreni kod poslat na {{email}}",
+      "verifying": "Proveravamo…",
+      "enterCode": "Unesi kod za potvrdu",
+      "changeEmail": "Promeni mejl adresu",
+      "verifyEmail": "Potvrdi svoju mejl adresu"
+    }
+  },
+  "filters": {
+    "filtersHeader": "Filteri",
+    "resetFilters": "Obriši filtere",
+    "date": "Datum",
+    "startsFrom": "Počinje od",
+    "startDate": "Datum početka",
+    "startTime": "Vreme početka",
+    "title": "Naziv",
+    "location": "Lokacija",
+    "price": "Cena",
+    "minimumPrice": "Najniža cena",
+    "added_at": "Nedavno dodato",
+    "category": "Kategorija",
+    "food": "Hrana",
+    "employersOnCampus": "Networking događaji",
+    "freeFoodOnCampus": "Besplatna hrana",
+    "competitions": "Takmičenja",
+    "featured": "Izdvojeno",
+    "sportsGame": "Utakmice univerzitetskih timova",
+    "recurring": "Ponavlja se",
+    "searchFood": "Pretraži hranu…",
+    "addedSince": "Dodato od",
+    "sort": "Sortiraj",
+    "min": "Min",
+    "max": "Maks",
+    "today": "Danas",
+    "forYou": "Za tebe",
+    "going": "Dolazim",
+    "dateRange": "Period",
+    "dayOfWeek": "Dan u nedelji",
+    "onlyShowEventsRequiringRegistration": "Prikaži samo događaje sa obaveznom prijavom",
+    "maxPrice": "Najviša cena",
+    "asc": "Rast.",
+    "desc": "Opad.",
+    "ascending": "Rastuće",
+    "descending": "Opadajuće",
+    "club": "Klub",
+    "searchClub": "Pretraži klubove…",
+    "noClubs": "Nema dostupnih klubova",
+    "anyPrice": "Bilo koja cena",
+    "clearSection": "Obriši filter: {{section}}",
+    "allLocations": "Sve lokacije",
+    "hostScope": {
+      "label": "Ko organizuje događaje",
+      "clubs": "Samo klubovi",
+      "all": "Klubovi i univerzitet",
+      "institutional": "Samo univerzitet"
+    },
+    "otherPlaces": "Druga mesta",
+    "searchLocations": "Pretraži lokacije",
+    "noLocations": "Još nema lokacija",
+    "noLocationMatches": "Nema takvih lokacija",
+    "locationCount": "{{count}} lokacija",
+    "locationCount_one": "{{count}} lokacija",
+    "locationCount_few": "{{count}} lokacije",
+    "locationCount_other": "{{count}} lokacija",
+    "selectAllMatches": "Izaberi {{count}} rezultat",
+    "selectAllMatches_one": "Izaberi {{count}} rezultat",
+    "selectAllMatches_few": "Izaberi sva {{count}} rezultata",
+    "selectAllMatches_other": "Izaberi svih {{count}} rezultata"
+  },
+  "commands": {
+    "commands": "Komande",
+    "personal": "Lično",
+    "personalSettings": "Lična podešavanja",
+    "commandPalette": "Paleta komandi",
+    "commandPaletteDescription": "Pretraži komande, radnje i podešavanja",
+    "commandPaletteDescriptionDefault": "Pronađi komandu koju želiš da pokreneš…",
+    "typeCommand": "Ukucaj komandu ili pretraži…",
+    "searchEvents": "Pretraži događaje",
+    "showTodaysEvents": "Prikaži današnje događaje",
+    "showFreeEvents": "Prikaži besplatne događaje",
+    "showPersonalizedEvents": "Prikaži događaje za tebe",
+    "openFilters": "Otvori filtere",
+    "createNewEvent": "Pošalji događaj",
+    "goingEvents": "Događaji na koje dolaziš",
+    "notificationPreferences": "Podešavanja obaveštenja",
+    "themeAppearance": "Tema i izgled",
+    "helpSupport": "Pomoć i podrška",
+    "signInToUnlockFeatures": "Uloguj se da otključaš sve opcije",
+    "editProfile": "Izmeni profil",
+    "createProfile": "Napravi profil"
+  },
+  "days": {
+    "sunday": "Nedelja",
+    "monday": "Ponedeljak",
+    "tuesday": "Utorak",
+    "wednesday": "Sreda",
+    "thursday": "Četvrtak",
+    "friday": "Petak",
+    "saturday": "Subota"
+  },
+  "forms": {
+    "eventImage": "Slika događaja",
+    "selectCategory": "Izaberi kategoriju",
+    "selectCategories": "Izaberi kategorije",
+    "selectLocations": "Izaberi lokacije",
+    "selectFoods": "Izaberi hranu",
+    "selectDays": "Izaberi dane",
+    "selectDate": "Izaberi datum",
+    "selectLocation": "Izaberi lokaciju",
+    "locationPlaceholder": "npr. MC 1234, SLC Great Hall",
+    "selectPackage": "Izaberi paket",
+    "eventTitlePlaceholder": "npr. Tech Talk: AI u 2024. godini",
+    "clubNamePlaceholder": "npr. Computer Science Club",
+    "selectClub": "Izaberi klub",
+    "searchClubPlaceholder": "Pretraži klubove…",
+    "noClubFound": "Nijedan klub nije nađen",
+    "descriptionPlaceholder": "Napiši ljudima šta ih čeka na tvom događaju…",
+    "sourceUrl": "Link ka izvoru",
+    "sourceUrlPlaceholder": "https://instagram.com/p/...",
+    "linkNeeded": "Ovde treba da stoji link, na primer instagram.com/p/abc.",
+    "linkHttpsAdded": "Dodali smo https umesto tebe",
+    "priceUnreadable": "Ne možemo da pročitamo ovu cenu. Napiši je kao 12,50 ili besplatno.",
+    "poster": {
+      "uploading": "Postavljamo plakat",
+      "reading": "Čitamo plakat",
+      "filled": "Popunili smo ova polja. Proveri ih, pa pošalji.",
+      "title": "Naslov",
+      "date": "Datum",
+      "place": "Mesto",
+      "deadline": "Rok za prijavu",
+      "missing": "Nema na plakatu",
+      "unsure": "{{value}}. Proveri, možda ne piše na plakatu."
+    },
+    "pricePlaceholder": "0",
+    "foodPlaceholder": "npr. pica, grickalice",
+    "posterNamePlaceholder": "npr. Plakat na glavnom kampusu br. 1",
+    "urlPlaceholder": "https://example.com",
+    "chooseEvent": "Izaberi događaj",
+    "addCategoryPlaceholder": "Dodaj kategoriju…",
+    "discordPlaceholder": "https://discord.gg/...",
+    "clickToUploadImage": "Klikni da postaviš sliku",
+    "clickToUpload": "Klikni da postaviš fajl",
+    "livePreview": "Pregled uživo",
+    "optionalDetails": "Dodatni detalji (opciono)",
+    "name": "Naziv",
+    "description": "Opis",
+    "unsavedChanges": "Nesačuvane izmene",
+    "unsavedChangesDescription": "Sačuvaj ili odbaci izmene.",
+    "discard": "Odbaci",
+    "save": "Sačuvaj",
+    "requiredInformation": "Obavezni podaci",
+    "clubName": "Naziv kluba",
+    "clubType": "Vrsta kluba",
+    "clubTypeMapped": "{{type}}",
+    "clubTypeIndependent": "Nezavisan",
+    "clubNameRequired": "Upiši naziv kluba",
+    "ownerEmail": "Mejl adresa vlasnika",
+    "categories": "Kategorije",
+    "categoryRequired": "Izaberi bar jednu kategoriju",
+    "add": "Dodaj",
+    "clubPageUrl": "Link stranice kluba",
+    "clubPageUrlPlaceholder": "npr. https://example.com ili 123",
+    "instagramHandle": "Ime na Instagramu",
+    "discordLink": "Discord link",
+    "titleRequired": "Upiši naslov",
+    "clubRequired": "Izaberi klub",
+    "occurrenceRequired": "Unesi bar jedan ispravan datum i vreme. Kraj mora da bude posle početka.",
+    "locationRequired": "Upiši mesto",
+    "schoolRequired": "Izaberi univerzitet",
+    "pickDate": "Izaberi datum",
+    "time": "Vreme",
+    "occurrences": "Datumi",
+    "startDateTime": "Datum i vreme početka",
+    "endDateTime": "Datum i vreme kraja",
+    "addDate": "Dodaj datum",
+    "removeDate": "Ukloni datum",
+    "foodProvided": "Ima hrane",
+    "registration": "Obavezna prijava",
+    "coverImage": "Naslovna slika",
+    "jsonEditor": "JSON editor",
+    "loadingEditor": "Učitavamo editor…",
+    "clickToUploadOrPasteImage": "Klikni da postaviš sliku ili je nalepi",
+    "imageTypeError": "Slika mora da bude JPEG, PNG, WebP ili GIF.",
+    "skipImageUpload": "Preskoči i popuni ručno"
+  },
+  "categories": {
+    "artsAndCulture": "Umetnost",
+    "academicsAndScience": "Nauka",
+    "business": "Biznis",
+    "communityService": "Volontiranje",
+    "environment": "Ekologija",
+    "gamesAndRecreation": "Igre",
+    "health": "Zdravlje",
+    "mediaAndWeb": "Mediji",
+    "politicsAndAdvocacy": "Politika",
+    "religionAndSpirituality": "Religija",
+    "events": "Događaji",
+    "clubs": "Klubovi"
+  },
+  "locations": {
+    "LAX": "LAX",
+    "Pollock": "Pollock",
+    "TCF 1": "TCF 1",
+    "SLC": "SLC",
+    "Student Union": "Studentski centar",
+    "Library": "Biblioteka",
+    "Gym": "Teretana"
+  },
+  "foods": {
+    "Snacks": "Grickalice",
+    "Pizza": "Pica",
+    "Sandwiches": "Sendviči",
+    "Salad": "Salata",
+    "Dessert": "Dezert",
+    "Drinks": "Piće",
+    "Vegan": "Vegansko",
+    "Gluten-free": "Bez glutena"
+  },
+  "datePicker": {
+    "previousMonth": "Prethodni mesec",
+    "nextMonth": "Sledeći mesec",
+    "pickDateTime": "Izaberi datum i vreme"
+  },
+  "search": {
+    "placeholder": "Pretraži događaje",
+    "clear": "Obriši pretragu događaja",
+    "ariaLabel": "Lista događaja",
+    "suggestions": "Događaji i klubovi koji odgovaraju"
+  },
+  "schools": {
+    "school": "Univerzitet",
+    "selectSchool": "Izaberi univerzitet",
+    "searchPlaceholder": "Pretraži univerzitete…",
+    "clearSearch": "Obriši pretragu",
+    "noSchoolFound": "Nema takvog univerziteta.",
+    "unknownSubdomainDocumentTitle": "Univerzitet nije pronađen | Wat2Do",
+    "unknownSubdomainTitle": "Još nemamo taj kampus.",
+    "unknownSubdomainDescription": "Na adresi „{{school}}” nema univerziteta. Izaberi svoj i vidi šta se dešava.",
+    "unknownSubdomainSuggestion": "Na adresi „{{school}}” nema univerziteta. Da li misliš na univerzitet {{suggestion}}?"
+  },
+  "contact": {
+    "hero": "Drago nam je što smo se upoznali!",
+    "about": {
+      "title": "Zašto smo napravili Wat2Do",
+      "summary": "Wat2Do prati događaje klubova, besplatnu hranu, žurke, radionice i otvorene pozicije u klubovima na univerzitetima širom Kanade i SAD, sve na jednom mestu i ažurirano svakog dana. Prave ga i vode Tony i Erica, dvoje studenata sa univerziteta University of Waterloo.",
+      "origin": "Wat2Do je nastao iz dosade, eto tako. Tražili smo šta da radimo na kampusu univerziteta University of Waterloo, ali nije bilo načina da sve vidimo na jednom mestu. Kad smo otkrili kako da automatski prikupljamo događaje sa Instagrama, znali smo šta nam je činiti.",
+      "captured": " Od avgusta 2025. godine Wat2Do je sakupio više od {{events}} događaja iz {{groups}} klubova i univerzitetskih jedinica na {{count}} univerzitetu.",
+      "captured_one": " Od avgusta 2025. godine Wat2Do je sakupio više od {{events}} događaja iz {{groups}} klubova i univerzitetskih jedinica na {{count}} univerzitetu.",
+      "captured_few": " Od avgusta 2025. godine Wat2Do je sakupio više od {{events}} događaja iz {{groups}} klubova i univerzitetskih jedinica na {{count}} univerziteta.",
+      "captured_other": " Od avgusta 2025. godine Wat2Do je sakupio više od {{events}} događaja iz {{groups}} klubova i univerzitetskih jedinica na {{count}} univerziteta.",
+      "belief": "Studije su jedno od najboljih vremena da probaš nešto novo. Klubovi za koje možda nikad nisi ni čuli često prave opuštene i jeftine događaje otvorene za sve studente, od radionica i večeri društvenih igara do sporta i još mnogo toga. Na mnogima ima i besplatne hrane. Ako tražiš p*sao (izvini na izrazu), ima i dosta događaja koje sponzorišu kompanije, kao i networking večeri.",
+      "problem": "Problem nikad nije bio u tome što nema šta da se radi, nego što smo za događaje saznavali tek kad prođu.",
+      "signature": "- Tony i Erica"
+    },
+    "features": {
+      "title": "Šta sve možeš na sajtu Wat2Do",
+      "schools": {
+        "title": "Promeni univerzitet",
+        "desc": "U meniju gore levo izaberi bilo koji univerzitet i vidi šta se tamo dešava."
+      },
+      "discover": {
+        "title": "Vidi šta se dešava",
+        "desc": "Pogledaj izdvojene i nove događaje, filtriraj ih po hrani, ceni i još mnogo čemu, prikaži ih kao mrežu, na mapi ili u kalendaru i podeli ih s društvom."
+      },
+      "positions": {
+        "title": "Otvorene pozicije",
+        "desc": "Pogledaj otvorene pozicije i prilike širom kampusa."
+      },
+      "clubs": {
+        "title": "Svi klubovi",
+        "desc": "Pogledaj sve klubove na svom univerzitetu, a ako si u upravi, preuzmi svoj klub i uređuj njegovu stranicu."
+      },
+      "submit": {
+        "title": "Pošalji nešto svoje!",
+        "desc": "Dodaj događaj, poziciju ili klub kojih još nema na listi."
+      },
+      "account": {
+        "title": "Uloguj se za još mogućnosti",
+        "desc": "Uz nalog možeš da sačuvaš događaje, označiš one na koje dolaziš da bi ti stizali podsetnici i novosti, i koristiš alate za vođenje kluba."
+      }
+    },
+    "help": {
+      "title": "Kako možeš da nam pomogneš",
+      "description": "Lepi Wat2Do plakate na kampusu i pomozi drugim studentima da saznaju za događaje pre nego što prođu. U našem programu plakatiranja dobijaš sve što ti treba za početak.",
+      "action": "Pomozi oko plakata na kampusu"
+    },
+    "form": {
+      "title": "Piši nam",
+      "description": "Pošalji pitanja, predloge, ispravke ili ideje za saradnju direktno timu Wat2Do.",
+      "email": "Mejl adresa",
+      "emailPlaceholder": "you@example.com",
+      "message": "Poruka",
+      "messagePlaceholder": "Kako možemo da pomognemo?",
+      "submit": "Pošalji poruku",
+      "sending": "Šaljemo poruku…",
+      "success": "Hvala što nam pišeš. Poruka je poslata.",
+      "sendAnother": "Pošalji još jednu poruku",
+      "error": "Nismo uspeli da pošaljemo poruku. Probaj ponovo."
+    },
+    "funding": {
+      "text": "Veoma smo zahvalni na finansijskoj podršci koju nam pruža fond ",
+      "slef": "Student Life Endowment Fund (SLEF)",
+      "wusa": " studentske unije Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "Logo fonda Student Life Endowment Fund"
+    },
+    "actions": {
+      "browse": "Pogledaj događaje",
+      "explore": "Pogledaj klubove"
+    },
+    "photos": {
+      "label": "Naše posete univerzitetima",
+      "alt": "Tim Wat2Do u poseti univerzitetu {{school}}",
+      "previous": "Prethodna slika",
+      "next": "Sledeća slika",
+      "position": "{{current}} od {{total}}"
+    },
+    "businessSupport": {
+      "title": "Podrži lokal blizu univerziteta {{schoolName}}",
+      "description": "Predloži lokal u blizini kom bi dobro došla podrška studenata.",
+      "formTitle": "Predloži lokal",
+      "formDescription": "Reci nam zašto zaslužuje podršku. Proveravamo svaki predlog pre nego što izdvojimo neki lokal.",
+      "fields": {
+        "businessName": {
+          "label": "Naziv lokala"
+        },
+        "location": {
+          "label": "Lokacija ili adresa lokala"
+        },
+        "website": {
+          "label": "Sajt ili link ka društvenoj mreži (opciono)",
+          "hint": "Stavi https:// ili http:// na početak linka."
+        },
+        "discount": {
+          "label": "Popust za korisnike sajta wat2do (opciono)",
+          "hint": "Na primer, 10% popusta. Napiši kako se koristi i pod kojim uslovima."
+        },
+        "reasonForSupport": {
+          "label": "Zašto je ovom lokalu potrebna podrška?"
+        },
+        "proposedBannerText": {
+          "label": "Šta da piše na baneru?",
+          "hint": "Predloži kratku poruku koja bi privukla studente da svrate."
+        },
+        "studentTrafficPerWeek": {
+          "label": "Procena broja studentskih poseta nedeljno",
+          "hint": "Dovoljna je i gruba procena. Ako ne znaš, napiši „Ne znam”."
+        },
+        "email": {
+          "label": "Tvoja mejl adresa",
+          "hint": "Koristićemo je samo da ti se javimo u vezi sa tvojim predlogom."
+        }
+      },
+      "submit": "Pošalji predlog",
+      "sending": "Šaljemo predlog…",
+      "successTitle": "Predlog je stigao",
+      "success": "Hvala što pomažeš svojoj zajednici. Proverićemo tvoj predlog i javiti ti se ako nam zatreba još detalja.",
+      "sendAnother": "Predloži još jedan lokal",
+      "error": "Nismo uspeli da pošaljemo tvoj predlog. Odgovori su ostali sačuvani ovde, pa možeš da probaš ponovo.",
+      "validation": {
+        "required": "Popuni ovo polje.",
+        "email": "Unesi ispravnu mejl adresu.",
+        "website": "Unesi ispravan http:// ili https:// link.",
+        "tooLong": "Skrati tekst. Najveći broj znakova: {{maximum}}.",
+        "messageTooLong": "Predlog je predugačak. Skrati odgovore."
+      }
+    },
+    "schools": {
+      "title": "Svi kampusi na sajtu Wat2Do",
+      "description": "Događaji klubova, besplatna hrana, žurke i otvorene pozicije u klubovima na univerzitetima širom Kanade i SAD. Izaberi svoj kampus i vidi šta se dešava."
+    }
+  },
+  "landing": {
+    "hero": {
+      "badges": {
+        "free": "Besplatno, bez naloga",
+        "source": "Pravo sa Instagrama"
+      },
+      "titleLeadBefore": "Svaki",
+      "titleWords": {
+        "event": "događaj na kampusu",
+        "networking": "networking događaj",
+        "social": "događaj za druženje",
+        "position": "oglas za poziciju u klubu"
+      },
+      "primaryAction": "Pogledaj događaje",
+      "secondaryAction": "O nama"
+    },
+    "problem": {
+      "title": "Većina događaja na kampusu nikad ne stigne do tvog fida.",
+      "description": "Klubovi na univerzitetu {{school}} najavljuju događaje na svojim Instagram profilima samo nekoliko dana ranije, a Instagram svaku objavu pokaže tek delu njihovih pratilaca.",
+      "points": {
+        "buried": {
+          "title": "Zatrpano u fidu",
+          "description": "To što pratiš klub ne znači da vidiš njegove objave. Instagram bira šta stiže do tebe, a plakati za događaje retko pobede sve ostalo u tvom fidu."
+        },
+        "scattered": {
+          "title": "Stotine klubova, a nigde zajedničkog fida",
+          "description": "Klubovi, društva i timovi objavljuju svako na svom profilu. Ne možeš da pratiš stotine njih, pa saznaš samo za ono što tvoje društvo slučajno podeli."
+        },
+        "late": {
+          "title": "Saznaš tek dan kasnije",
+          "description": "Vidiš snimke sa večeri s regruterima ili besplatne večere i shvatiš da je to bilo juče."
+        },
+        "quiet": {
+          "title": "Zato kampus deluje pusto",
+          "description": "Kad su događaji razbacani po stotinama profila, nedelja može da izgleda prazno i kad su klubovi organizovali gomilu stvari."
+        }
+      }
+    },
+    "solution": {
+      "title": "Wat2Do sve stavlja na jednu stranicu i redovno je ažurira.",
+      "description": "Wat2Do čita objave klubova na univerzitetu {{school}} i prikazuje događaje i otvorene pozicije u klubovima koje tamo nađe, obično u roku od jednog dana od objave. Možeš da ih pretražuješ, filtriraš i sačuvaš one koji te zanimaju.",
+      "stats": {
+        "clubsLabel": "klub koji pratimo na univerzitetu {{school}}",
+        "clubsLabel_one": "klub koji pratimo na univerzitetu {{school}}",
+        "clubsLabel_few": "kluba koja pratimo na univerzitetu {{school}}",
+        "clubsLabel_other": "klubova koje pratimo na univerzitetu {{school}}",
+        "upcomingLabel": "naredni događaj u ovom trenutku",
+        "upcomingLabel_one": "naredni događaj u ovom trenutku",
+        "upcomingLabel_few": "naredna događaja u ovom trenutku",
+        "upcomingLabel_other": "narednih događaja u ovom trenutku",
+        "newLabel": "nov događaj u poslednjih 7 dana",
+        "newLabel_one": "nov događaj u poslednjih 7 dana",
+        "newLabel_few": "nova događaja u poslednjih 7 dana",
+        "newLabel_other": "novih događaja u poslednjih 7 dana",
+        "networkingLabel": "naredna prilika za networking",
+        "networkingLabel_one": "naredna prilika za networking",
+        "networkingLabel_few": "naredne prilike za networking",
+        "networkingLabel_other": "narednih prilika za networking",
+        "freeFoodLabel": "naredni događaj sa besplatnom hranom",
+        "freeFoodLabel_one": "naredni događaj sa besplatnom hranom",
+        "freeFoodLabel_few": "naredna događaja sa besplatnom hranom",
+        "freeFoodLabel_other": "narednih događaja sa besplatnom hranom",
+        "positionsLabel": "otvorena pozicija u klubu",
+        "positionsLabel_one": "otvorena pozicija u klubu",
+        "positionsLabel_few": "otvorene pozicije u klubovima",
+        "positionsLabel_other": "otvorenih pozicija u klubovima"
+      }
+    },
+    "features": {
+      "filters": {
+        "title": "Besplatna hrana jednim dodirom",
+        "description": "Uključi filter „Besplatna hrana” i videćeš samo besplatne događaje na kojima ima hrane. Suzi izbor po danu, ceni, klubu i mestu."
+      },
+      "clubs": {
+        "title": "Otkrij klubove za koje još ne znaš",
+        "description": "Pogledaj klubove na univerzitetu {{school}} i zaprati one koji ti se sviđaju. Kad poželiš da se uključiš, tu su i njihove otvorene pozicije."
+      }
+    },
+    "faq": {
+      "title": "Šta studenti pitaju",
+      "items": {
+        "free": {
+          "question": "Da li je Wat2Do besplatan?",
+          "answer": "Da. Wat2Do je besplatan za studente, a sve događaje možeš da gledaš i bez naloga. Uloguj se da označiš događaje sa „Dolazim” i dobijaš podsetnike."
+        },
+        "clubs": {
+          "question": "Da li moj klub mora da se registruje?",
+          "answer": "Ne. Ako tvoj klub objavljuje događaje na javnom Instagram profilu, Wat2Do ih sam pronalazi. Možeš i da preuzmeš klub i vodiš njegovu stranicu."
+        },
+        "speed": {
+          "question": "Koliko brzo se pojavljuju novi događaji?",
+          "answer": "Većina novih događaja pojavi se u roku od 19 sati otkako ih klub objavi."
+        },
+        "submit": {
+          "question": "Mogu li i ja da dodam događaj?",
+          "answer": "Da. Pošalji ga na stranici sa događajima. Postavi plakat, a Wat2Do će popuniti detalje umesto tebe."
+        },
+        "schools": {
+          "question": "Na kojim univerzitetima je Wat2Do?",
+          "answer": "Wat2Do je na {{count}} univerzitetu. Svaki univerzitet ima svoju listu događaja, a univerzitet možeš da promeniš na vrhu stranice.",
+          "answer_one": "Wat2Do je na {{count}} univerzitetu. Svaki univerzitet ima svoju listu događaja, a univerzitet možeš da promeniš na vrhu stranice.",
+          "answer_few": "Wat2Do je na {{count}} univerziteta širom Kanade i SAD. Svaki univerzitet ima svoju listu događaja, a univerzitet možeš da promeniš na vrhu stranice.",
+          "answer_other": "Wat2Do je na {{count}} univerziteta širom Kanade i SAD. Svaki univerzitet ima svoju listu događaja, a univerzitet možeš da promeniš na vrhu stranice."
+        }
+      }
+    },
+    "closing": {
+      "title": "Vidi događaje ove nedelje pre nego što prođu.",
+      "action": "Pogledaj događaje"
+    }
+  },
+  "footer": {
+    "tagline": "Ceo kampus u jednom kalendaru.",
+    "explore": "Istraži",
+    "company": "Kompanija",
+    "promote": "Zaradi lepljenjem plakata",
+    "supportLocal": "Predloži lokalnu firmu",
+    "dataPolicy": "Politika podataka",
+    "copyright": "© {{year}} Wat2Do",
+    "madeBy": "Napravili studenti, za studente.",
+    "social": "Društvene mreže",
+    "campuses": "Kampusi",
+    "allCampuses": "Svi kampusi"
+  },
+  "notFound": {
+    "title": "Ova stranica ne postoji.",
+    "description": "Link možda ne radi ili je stranica premeštena. Vrati se i nađi nešto zanimljivo.",
+    "browseEvents": "Pogledaj događaje",
+    "browseClubs": "Pogledaj klubove"
+  }
+}

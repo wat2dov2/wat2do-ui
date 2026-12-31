@@ -1,0 +1,181 @@
+{
+  "posters": {
+    "download": "Skini",
+    "downloadPdf": "PDF",
+    "downloadPng": "PNG",
+    "promote": {
+      "title": "Dovedi Wat2Do na univerzitet {{school}}",
+      "description": "Lepi zvanične plakate po kampusu i zaradi {{rate}} za svakog novog posetioca kog dovedu i koji ispunjava uslove.",
+      "stepsTitle": "Kako funkcioniše",
+      "stepsDescription": "Kreni za par minuta, uz zvaničan dizajn spreman za štampu.",
+      "step1Title": "Izaberi zvaničan plakat",
+      "step1Description": "Izaberi neki od dizajna koje je Wat2Do odobrio.",
+      "step2Title": "Zalepi ga i aktiviraj",
+      "step2Description": "Zalepi svaki primerak na jedno mesto na kampusu, pa ga skeniraj da potvrdiš to mesto.",
+      "step3Title": "Zaradi od novih posetilaca",
+      "step3Description": "Zaradi {{rate}} kad stigne nov, potvrđen posetilac koji ispunjava uslove.",
+      "coverageTitle": "Pokrivenost kampusa: {{school}}",
+      "coverageDescription": "Približna polja na mapi pokazuju gde aktivni plakati pomažu studentima da otkriju događaje, a ne otkrivaju nijednog promotera."
+    },
+    "enrollment": {
+      "pausedTitle": "Program plakatiranja je pauziran",
+      "pausedDescription": "Postojeći plakati i zarada su i dalje dostupni, ali su nove prijave i pravljenje plakata privremeno pauzirani.",
+      "pausedMaintenanceDescription": "Pravljenje novih plakata je pauzirano, ali i dalje možeš da promeniš mejl za isplate.",
+      "readyTitle": "Hoćeš da pomogneš svom kampusu?",
+      "readyDescription": "Potvrdi svoj univerzitetski mejl da se priključiš. To će ti biti početna adresa za Interac e-Transfer, a kasnije možeš da je promeniš.",
+      "schoolRequiredTitle": "Prvo dodaj svoj univerzitet",
+      "schoolRequiredDescription": "Na profilu mora da stoji univerzitet, da bi tvoji plakati vodili na događaje pravog kampusa.",
+      "completeProfile": "Dopuni profil",
+      "enrolledTitle": "Učestvuješ u programu",
+      "enrolled": "U programu",
+      "enrolledDescription": "Tvoja promoterska tabla je spremna.",
+      "settingsTitle": "Program plakatiranja",
+      "settingsDescription": "Proveri svoj status i pazi da mejl za Interac e-Transfer bude tačan.",
+      "joinTitle": "Uđi u program plakatiranja",
+      "joinDescription": "Ulaziš odmah. Treba samo da uneseš mejl za isplate i prihvatiš uslove za promotere.",
+      "payoutEmail": "Mejl za isplate",
+      "payoutEmailPlaceholder": "you@example.com",
+      "payoutEmailDescription": "Na ovu adresu će ti svakog meseca stizati Interac e-Transfer.",
+      "acceptTermsPrefix": "Pročitaj uslove u celini pre nego što ih prihvatiš.",
+      "termsAccepted": "Uslovi za promotere su prihvaćeni.",
+      "termsLink": "Uslovi korišćenja za promotere",
+      "error": "Nismo uspeli da ažuriramo tvoje učešće u programu.",
+      "trustMonthly": "Isplate šaljemo prvog dana svakog meseca preko Interac e-Transfer usluge.",
+      "trustActivation": "Aktivaciono skeniranje potvrđuje mesto plakata i donosi 0 $.",
+      "trustTraffic": "Duple, nepotvrđene, automatske i lažne posete se ne računaju.",
+      "trustPrivacy": "Wat2Do ne čuva IP adrese u izvornom obliku.",
+      "join": "Uđi u program",
+      "save": "Sačuvaj podešavanja isplate",
+      "discord": "Potraži pomoć na Discordu"
+    },
+    "dashboard": {
+      "title": "Moji plakati",
+      "description": "Napravi, zalepi i prati svoje zvanične Wat2Do plakate.",
+      "discordHelp": "Treba ti pomoć? Uđi na naš Discord.",
+      "enrollmentRequired": "Uđi u program plakatiranja da praviš zvanične plakate i upravljaš njima.",
+      "loadErrorTitle": "Učitavanje tvoje table nije uspelo",
+      "loadErrorDescription": "Probaj ponovo za koji trenutak. Tvoji plakati i zarada nisu promenjeni.",
+      "pendingEarnings": "Na čekanju ovog meseca",
+      "creditableVisitors": "Priznati posetioci ovog meseca",
+      "unqualifiedScans": "Nepriznata skeniranja ovog meseca",
+      "lifetimePaid": "Ukupno isplaćeno",
+      "activeSlots": "Mesta za aktivne plakate",
+      "slotValue": "{{used}} od {{limit}}",
+      "updatedDaily": "Ažurira se svakog dana",
+      "mapTitle": "Mapa plakata na kampusu",
+      "mapDescription": "Plakati koje zalepiš prikazani su na tačnom mestu i možeš da ih izabereš. Ostala pokrivenost kampusa je približna i privatna.",
+      "pausedTitle": "Pravljenje plakata je pauzirano",
+      "pausedDescription": "Tvoja tabla, fajlovi, zarada i isplate su i dalje dostupni."
+    },
+    "create": {
+      "open": "Napravi plakate",
+      "title": "Napravi zvanične plakate",
+      "description": "Izaberi jedan odobren dizajn i napravi poseban QR kod za svaki odštampan primerak. Svaki se prati zasebno.",
+      "chooseTemplate": "Izaberi dizajn plakata",
+      "chooseTemplateDescription": "Svaki dizajn ima svoje stalno mesto za QR kod i format za štampu.",
+      "selectTemplate": "Izaberi dizajn",
+      "customTitle": "Imaš svoj dizajn plakata?",
+      "customDescription": "Uđi na naš Discord i podeli ga s nama. Proveravamo sve što stigne i odobrene dizajne dodajemo u zvaničnu kolekciju.",
+      "discord": "Podeli ga na Discordu",
+      "copies": "Primerci",
+      "slotsRemaining": "Preostala mesta za aktivne plakate: {{count}}",
+      "submit": "Napravi plakate",
+      "error": "Pravljenje plakata nije uspelo.",
+      "createdTitle": "Tvoji jedinstveni plakati su spremni",
+      "createdDescription": "Broj napravljenih primeraka: {{count}}. Svaki se prati zasebno. Skini ih pre nego što ih zalepiš.",
+      "downloadError": "Pravljenje fajlova za plakate nije uspelo. Probaj ponovo."
+    },
+    "inventory": {
+      "title": "Lista plakata",
+      "description": "Zalepljen plakat postaje neaktivan posle {{days}} dana bez priznatog skeniranja.",
+      "emptyTitle": "Napravi svoj prvi zvanični Wat2Do plakat",
+      "emptyDescription": "Skini ga, zalepi na kampusu i skeniraj ga da aktiviraš to mesto. Aktivaciono skeniranje donosi 0 $.",
+      "lastScanned": "Poslednje skeniranje: {{time}}",
+      "totalVisitors": "Ukupno potvrđenih posetilaca",
+      "periodVisitors": "Priznato ovog meseca",
+      "periodEarnings": "Na čekanju ovog meseca",
+      "activationInstruction": "Zalepi ovaj primerak, skeniraj njegov QR kod i dozvoli pristup lokaciji da potvrdiš mesto.",
+      "downloadError": "Nismo uspeli da pripremimo ovaj plakat za skidanje.",
+      "templateUnavailable": "Ovo je stariji plakat bez šablona, pa ne može ponovo da se napravi."
+    },
+    "lifecycle": {
+      "not-placed": "Nije zalepljen",
+      "quiet": "Neaktivan"
+    },
+    "map": {
+      "loading": "Učitavamo pokrivenost kampusa…",
+      "loadErrorTitle": "Pokrivenost nije dostupna",
+      "loadErrorDescription": "I dalje možeš da se priključiš. Probaj ponovo da otvoriš mapu kasnije.",
+      "coverageMarker": "Približno polje na kampusu, broj plakata: {{count}}",
+      "campusCoverage": "Približna pokrivenost kampusa",
+      "coverageSummary": "Plakati: {{count}}, nedavno skenirani: {{recent}}",
+      "ownedMarker": "Tvoj plakat: {{name}}",
+      "managedMarker": "Plakat kojim upravljaš: {{name}}",
+      "visitorCount": "Potvrđeni posetioci: {{count}}",
+      "yourPosters": "Tvoji plakati",
+      "managedPosters": "Plakati kojima upravljaš",
+      "otherCoverage": "Ostala pokrivenost kampusa",
+      "noCoverageTitle": "Ovde još nema zalepljenih plakata",
+      "noCoverageDescription": "Budi među prvim promoterima koji pokrivaju ovaj kampus."
+    },
+    "payouts": {
+      "title": "Istorija isplata",
+      "description": "Mesečne isplate preko Interac e-Transfer usluge. Zadržane isplate proveravamo, ne uklanjamo ih.",
+      "loading": "Učitavamo istoriju isplata…",
+      "loadErrorTitle": "Istorija isplata nije dostupna",
+      "loadErrorDescription": "Probaj ponovo kasnije. Podaci o tvojim isplatama nisu promenjeni.",
+      "empty": "Još nema završenih perioda isplate.",
+      "period": "Period",
+      "visitors": "Priznati posetioci",
+      "rate": "Tarifa",
+      "amount": "Iznos",
+      "status": "Status",
+      "paidDate": "Datum isplate",
+      "statuses": {
+        "pending": "Na čekanju",
+        "held": "Zadržano radi provere",
+        "paid": "Isplaćeno",
+        "voided": "Stornirano"
+      }
+    },
+    "terms": {
+      "title": "Uslovi korišćenja za promotere",
+      "description": "Pročitaj uslove programa plakatiranja.",
+      "scrollToAccept": "Skroluj kroz sve uslove do kraja, pa ćeš moći da ih prihvatiš.",
+      "accept": "Prihvati uslove",
+      "eligibility": {
+        "title": "Ko može da učestvuje i kako",
+        "body": "Moraš da koristiš sopstveni Wat2Do nalog, da na profilu imaš univerzitet, da daš mejl adresu na koju može da stigne Interac e-Transfer i da prihvatiš uslove za promotere kad ulaziš u program. Ulazak u program ne garantuje da će plakati biti dostupni i ubuduće."
+      },
+      "posters": {
+        "title": "Zvanični plakati i njihova mesta",
+        "body": "Koristi samo odobrene fajlove koje je napravio Wat2Do. Svaki jedinstveni QR kod pripada jednom fizičkom mestu. Ne umnožavaj isti QR kod na više lokacija, ne premeštaj ga na drugo mesto i ne koristi ga ponovo za drugi plakat."
+      },
+      "scans": {
+        "title": "Aktivacija i priznata skeniranja",
+        "body": "Prvo skeniranje je aktivaciono: potvrđuje mesto plakata i ne plaća se. Da bi skeniranje moglo da bude priznato, posetilac mora da ostane na sajtu Wat2Do najmanje {{seconds}} s. Dupla, nepotvrđena, automatska, izmanipulisana i lažna skeniranja se ne priznaju. Wat2Do može da proveri neuobičajene posete pre nego što pusti isplatu."
+      },
+      "payments": {
+        "title": "Isplate",
+        "body": "Svako važeće skeniranje donosi {{rate}}. Iznos koji ti pripada za prethodni kalendarski mesec (po UTC vremenu) isplaćujemo preko Interac e-Transfer usluge {{payoutDay}}. dana narednog meseca. Zadržani iznosi ostaju na proveri. Za poreze i tačne podatke za isplatu odgovaraš ti."
+      },
+      "disputes": {
+        "title": "Sporovi oko isplata i skeniranja",
+        "body": "Ako misliš da skeniranje ili isplata nisu tačno izmereni, javi se timu Wat2Do na Discord serveru za promotere i navedi plakat, period isplate i važne detalje. Wat2Do će proveriti evidenciju programa i objasniti ishod.",
+        "contact": "Piši podršci za promotere"
+      },
+      "conduct": {
+        "title": "Bezbedno i pristojno lepljenje plakata",
+        "body": "Lepi plakate samo tamo gde imaš dozvolu. Ne prekrivaj obavezna obaveštenja, ne oštećuj imovinu, ne predstavljaj Wat2Do lažno i ne postavljaj materijal tamo gde to zabranjuju pravila kampusa ili lokalni propisi."
+      },
+      "privacy": {
+        "title": "Privatnost i merenje",
+        "body": "Mesta plakata se javno vide samo kao približna polja na mapi. Wat2Do koristi heširane identifikatore posetilaca, ne čuva IP adrese u izvornom obliku i ne otkriva identitet promotera, podatke za isplatu ni tačna mesta plakata. Merenje služi samo da potvrdimo jedinstvene, važeće posete i da zaštitimo program od zloupotrebe."
+      },
+      "changes": {
+        "title": "Izmene programa i suspenzija",
+        "body": "Wat2Do može da pauzira prijem novih učesnika ili pravljenje plakata, povuče dizajne, ažurira ove uslove ili suspenduje učešće zbog zloupotrebe. Postojeća QR preusmerenja i evidencija zarađenih isplata ostaju na raspolaganju u skladu sa pravilima programa."
+      }
+    }
+  }
+}

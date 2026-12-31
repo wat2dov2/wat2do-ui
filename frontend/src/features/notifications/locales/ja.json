@@ -1,0 +1,68 @@
+{
+  "notifications": {
+    "title": "通知",
+    "open": "通知",
+    "openUnread": "通知、新着{{count}}件",
+    "openUnread_other": "通知、新着{{count}}件",
+    "unread": "新着：",
+    "loading": "通知を読み込み中",
+    "loadFailed": "通知を読み込めませんでした。",
+    "empty": "すべて確認済みです",
+    "emptyDescription": "Wat2Doから送ったメールは、すべてここでも見られます。",
+    "kinds": {
+      "morning_email": {
+        "title": "朝のメール",
+        "text": "今日の大学の新着をチェックしましょう。"
+      },
+      "event_reminder": {
+        "title": "リマインダー：「{{name}}」",
+        "text": "このリマインダーが届いてから約{{duration}}後に始まります。"
+      },
+      "event_change": {
+        "title": "「{{name}}」に変更あり",
+        "text": "時間、場所、詳細のいずれかが更新されました。"
+      },
+      "event_cancelled": {
+        "title": "「{{name}}」は中止になりました",
+        "text": "サークルがこのイベントを中止しました。"
+      },
+      "tickets": {
+        "title": "「{{name}}」のチケット",
+        "titleMany": "「{{name}}」のチケット",
+        "text": "受付でQRコードを見せてください。"
+      },
+      "ticket_refunded": {
+        "title": "「{{name}}」の返金",
+        "text": "返金の手続きが進んでいます。"
+      },
+      "refund_requested": {
+        "title": "「{{name}}」の返金申請",
+        "text": "サークルに返金申請が届きました。"
+      },
+      "refund_declined": {
+        "title": "「{{name}}」の返金申請は却下されました",
+        "text": "チケットはそのまま使えます。"
+      },
+      "review_decision": {
+        "approved": {
+          "club": "サークル{{name}}が公開されました",
+          "claim": "{{name}}を管理できるようになりました",
+          "event": "イベント「{{name}}」が公開されました",
+          "position": "ポジション「{{name}}」が公開されました",
+          "text": "承認されました。"
+        },
+        "rejected": {
+          "club": "サークル{{name}}は、今回は掲載できませんでした",
+          "claim": "{{name}}の管理者申請は今回は承認されませんでした",
+          "event": "イベント「{{name}}」は今回は掲載できませんでした",
+          "position": "ポジション「{{name}}」は今回は掲載できませんでした",
+          "text": "わからないことがあれば、Wat2Doからのメールに返信してください。"
+        }
+      },
+      "club_invitation": {
+        "title": "{{name}}の運営メンバーに招待されています",
+        "text": "招待を受けると、サークルの管理画面を使えるようになります。"
+      }
+    }
+  }
+}
