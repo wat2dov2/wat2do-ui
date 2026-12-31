@@ -1632,6 +1632,7 @@ def test_the_career_tier_ships_closed_with_its_label_pass_on() -> None:
         ({"preview_email_hashes": ["someone@example.com"]}, "String should match pattern"),
         ({"free_items": 21}, "less than or equal to 20"),
         ({"page_size": 2}, "free_items cannot exceed page_size"),
+        ({"visit_rate_limit": {"maximum_requests": 0, "window_seconds": 60}}, "greater than"),
         ({"prices": {**PREMIUM_PRICES, "month_cents": 10}}, "greater than or equal to 50"),
         ({"prices": {**PREMIUM_PRICES, "term_cents": 2000}}, "less than its months one by one"),
         ({"currency_by_country": {"CA": "cad"}}, "Extra inputs are not permitted"),

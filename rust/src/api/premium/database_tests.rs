@@ -13,7 +13,7 @@ use axum::body::{Body, Bytes};
 use axum::extract::{Request, State};
 use axum::http::{HeaderMap, Method, StatusCode, Uri, header};
 use axum::response::{IntoResponse, Response};
-use chrono::{DateTime, Duration, Utc};
+use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -21,6 +21,7 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 use super::memberships;
+use super::model::TOPIC_FILTERS;
 use crate::api::auth::test_tokens::{access_token, claims, sign, sign_with_another_key};
 use crate::api::auth::{User, sha256_hex};
 use crate::api::client_ip::Peer;
@@ -39,11 +40,12 @@ use crate::settings::{Settings, test_settings};
 const WEBHOOK_SECRET: &str = "whsec_premium";
 
 /// Every route of the tier, as somebody signed in would call it.
-const ROUTES: [(&str, &str, &str); 12] = [
+const ROUTES: [(&str, &str, &str); 13] = [
     ("GET", "/premium", ""),
     ("GET", "/premium/events", ""),
     ("GET", "/premium/positions", ""),
     ("GET", "/premium/data-sample", ""),
+    ("POST", "/premium/visits", r#"{"from":"no-such-link"}"#),
     ("POST", "/premium/checkout", r#"{"plan":"month"}"#),
     ("GET", "/premium/billing", ""),
     ("POST", "/premium/billing/portal", ""),
@@ -66,6 +68,7 @@ struct Books {
     calls: Vec<String>,
     subscriptions: Vec<Value>,
     invoices: Vec<Value>,
+    charges: Vec<Value>,
     sessions: Vec<Value>,
     portals: Vec<Value>,
     down: bool,
@@ -112,7 +115,12 @@ async fn answer(
             "invoice_settings": {"default_payment_method": {"card":
                 {"brand": "visa", "last4": "4242", "exp_month": 4, "exp_year": 2030}}},
         }),
-        ("GET", ["subscriptions"]) => of_customer(&books.subscriptions),
+        // Nor its last invoice, of which it otherwise gives the id alone.
+        ("GET", ["subscriptions"])
+            if read(query, "expand[1]").as_deref() == Some("data.latest_invoice") =>
+        {
+            of_customer(&books.subscriptions)
+        }
         ("POST", ["subscriptions", id]) => {
             let subscription = books
                 .subscriptions
@@ -127,7 +135,11 @@ async fn answer(
             }
             subscription.clone()
         }
-        ("GET", ["invoices"]) => of_customer(&books.invoices),
+        // Stripe leaves an invoice's payments out unless it is asked for them.
+        ("GET", ["invoices"]) if read(query, "expand[0]").as_deref() == Some("data.payments") => {
+            of_customer(&books.invoices)
+        }
+        ("GET", ["charges"]) => of_customer(&books.charges),
         ("GET", ["checkout", "sessions"]) => of_customer(&books.sessions),
         ("POST", ["checkout", "sessions"]) => {
             let id = format!("cs_{}", Uuid::new_v4().simple());
@@ -135,7 +147,14 @@ async fn answer(
                 "id": id,
                 "url": format!("https://checkout.stripe.com/{id}"),
                 "customer": read(&body, "customer"),
-                "metadata": {"plan": read(&body, "metadata[plan]")},
+                "metadata": {
+                    "plan": read(&body, "metadata[plan]"),
+                    "link_code": read(&body, "metadata[link_code]"),
+                },
+                "subscription_data": {"metadata": {
+                    "plan": read(&body, "subscription_data[metadata][plan]"),
+                    "link_code": read(&body, "subscription_data[metadata][link_code]"),
+                }},
                 "success_url": read(&body, "success_url"),
                 "cancel_url": read(&body, "cancel_url"),
             });
@@ -229,12 +248,22 @@ impl Site {
             ("STRIPE_PREMIUM_WEBHOOK_SECRET", WEBHOOK_SECRET),
         ])));
         let state = AppState::new(settings, db.clone(), None).unwrap();
+        assert!(!state.premium_open, "it ships closed");
         Self { db, state, books }
+    }
+
+    /// The API as it is once `premium.json` opens the tier.
+    async fn opened(db: PgPool, key: &str) -> Self {
+        let mut site = Self::with_key(db, key).await;
+        site.state.premium_open = true;
+        site
     }
 
     async fn send(&self, request: Request<Body>) -> Reply {
         let mut request = request;
-        request.extensions_mut().insert(Peer(peer()));
+        if request.extensions().get::<Peer>().is_none() {
+            request.extensions_mut().insert(Peer(peer()));
+        }
         let response = app(router(self.state.clone()))
             .oneshot(request)
             .await
@@ -660,13 +689,14 @@ async fn everything_reads_sensibly_before_the_first_label() {
     assert_eq!(tier["test_mode"], true);
     assert_eq!(
         tier["prices"],
-        json!({"currency": "cad", "month_cents": 500, "term_cents": 1200, "company_month_cents": 9900})
+        json!({"currency": "cad", "month_cents": 500, "term_cents": 1200, "term_months": 4,
+            "company_month_cents": 9900})
     );
     assert_eq!(
         tier["counts"],
         json!({
-            "events": 0, "online": 0, "open": 0, "positions": 0, "companies": 0,
-            "by_topic": {}, "positions_by_topic": {},
+            "events": {"total": 0, "at_school": 0, "online": 0, "open": 0},
+            "events_by_topic": {}, "positions": 0, "positions_by_topic": {}, "companies": 0,
         })
     );
     assert!(tier["schools"].as_i64().unwrap() > 50);
@@ -893,13 +923,19 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
     }
 
     let counts = &site.get(&student, "/premium").await["counts"];
-    assert_eq!(counts["events"], 5);
-    assert_eq!(counts["online"], 1);
-    assert_eq!(counts["open"], 2);
-    assert_eq!(counts["companies"], 2);
+    // The one that does not say who may come is in none of the three parts.
     assert_eq!(
-        counts["by_topic"],
-        json!({"general_career": 1, "mcat": 1, "medicine": 1, "tech": 4})
+        counts["events"],
+        json!({"total": 5, "at_school": 1, "online": 1, "open": 2})
+    );
+    assert_eq!(counts["companies"], 2);
+    let open = json!({"total": 1, "at_school": 0, "online": 0, "open": 1});
+    assert_eq!(
+        counts["events_by_topic"],
+        json!({
+            "general_career": open, "mcat": open, "medicine": open,
+            "tech": {"total": 4, "at_school": 1, "online": 1, "open": 1},
+        })
     );
 
     for bad in ["topic=art", "page=0", "online=maybe"] {
@@ -953,7 +989,7 @@ async fn honour_societies_are_listed_and_fraternities_are_not() {
         assert_eq!(listed, expected, "{list}");
     }
     let counts = &site.get(&student, "/premium").await["counts"];
-    assert_eq!(counts["events"], expected.len());
+    assert_eq!(counts["events"]["total"], expected.len());
     assert_eq!(counts["positions"], expected.len());
 }
 
@@ -1045,7 +1081,113 @@ async fn a_student_without_a_school_gets_what_no_school_keeps_to_itself() {
     assert_eq!(titles(&page), ["Anyone's"]);
     assert_eq!(page["total"], 1);
     let tier = site.get(&student, "/premium").await;
-    assert_eq!(tier["counts"]["events"], 1);
+    assert_eq!(
+        tier["counts"]["events"],
+        json!({"total": 1, "at_school": 0, "online": 0, "open": 0})
+    );
+}
+
+/// The page prints a topic's count from one answer and its list's total from the other.
+#[tokio::test]
+async fn a_topics_count_is_the_total_of_its_list() {
+    let Some(db) = database() else { return };
+    let _labels = career_labels(&db).await;
+    let site = Site::new(db.clone()).await;
+    let (home, _) = school(&db).await;
+    let (away, _) = school(&db).await;
+    let member = preview(&db, Some(home)).await;
+    site.subscribe(&member, "month").await;
+    site.subscribe(&member, "company").await;
+    let visitor = preview(&db, Some(home)).await;
+    let elsewhere = preview(&db, None).await;
+    let labels: [(&[&str], Option<&str>); 7] = [
+        // Of finance and quant both, and still one event.
+        (&["finance", "quant"], None),
+        (&["quant", "tech"], None),
+        (&["finance"], None),
+        (&["general_career"], Some("lsat")),
+        (&["law"], Some("lsat")),
+        (&["general_career"], Some("mcat")),
+        (&["medicine"], None),
+    ];
+    for (minutes, (topics, exam)) in (60..).zip(labels) {
+        for (school_id, open_to, online) in [
+            (home, "own_school", true),
+            (away, "unknown", true),
+            (away, "everyone", false),
+            (away, "unknown", false),
+            (away, "own_school", false),
+        ] {
+            let about = Label {
+                topics,
+                exam,
+                online,
+                open_to,
+                ..CAREER
+            };
+            event(&db, school_id, "Careers", "Talk", minutes, &about).await;
+            let club_id = club(&db, school_id, "Careers").await;
+            position(&db, (school_id, club_id), "Role", Some(5), &about).await;
+        }
+    }
+
+    // Of the five of each label, a student gets three from the other school, all but
+    // the one it keeps to itself, and the one at home if it is theirs.
+    for (reader, own) in [(&member, 1), (&visitor, 1), (&elsewhere, 0)] {
+        let counts = &site.get(reader, "/premium").await["counts"];
+        let expected = [
+            ("finance", 3),
+            ("quant", 2),
+            ("law", 2),
+            ("lsat", 2),
+            ("medicine", 2),
+            ("mcat", 1),
+            ("tech", 1),
+            ("general_career", 2),
+        ];
+        for topic in TOPIC_FILTERS {
+            let events = expected
+                .iter()
+                .find(|(name, _)| name == topic)
+                .map_or(0, |(_, events)| *events);
+            let counted = &counts["events_by_topic"][topic];
+            if events == 0 {
+                assert_eq!(*counted, Value::Null, "{topic}");
+            } else {
+                let parts = json!({"total": events * (3 + own), "at_school": events * own,
+                    "online": events, "open": events});
+                assert_eq!(*counted, parts, "{topic}");
+            }
+            for (list, count) in [
+                ("events", &counted["total"]),
+                ("positions", &counts["positions_by_topic"][topic]),
+            ] {
+                let page = site
+                    .get(reader, &format!("/premium/{list}?topic={topic}"))
+                    .await;
+                let count = count.as_i64().unwrap_or(0);
+                assert_eq!(page["total"], count, "{list}: {topic}");
+                assert_eq!(count, events * (3 + own), "{list}: {topic}");
+            }
+        }
+        for (list, count) in [
+            ("events", &counts["events"]["total"]),
+            ("positions", &counts["positions"]),
+        ] {
+            let page = site.get(reader, &format!("/premium/{list}")).await;
+            assert_eq!(page["total"], *count, "{list}");
+        }
+    }
+
+    // The company data means the same by a topic, but keeps no school's own to itself.
+    let key = data_key(&site, &member).await;
+    for (topic, events) in [("finance", 3), ("medicine", 2), ("law", 2), ("quant", 2)] {
+        for list in ["events", "positions"] {
+            let path = format!("/data/v1/{list}?topic={topic}");
+            let page = site.call(Some(&key), "GET", &path, "").await.ok();
+            assert_eq!(page["data"].as_array().unwrap().len(), events * 5, "{path}");
+        }
+    }
 }
 
 // --- The company data --------------------------------------------------------
@@ -1430,10 +1572,43 @@ async fn paying_starts_at_stripe_and_comes_back_to_the_page_it_left() {
         assert_eq!(reply["url"], session["url"]);
         assert_eq!(
             session["success_url"],
-            format!("{home}/next?joined=1"),
+            format!("{home}/wat2be?joined=1"),
             "{origin}"
         );
-        assert_eq!(session["cancel_url"], format!("{home}/next"), "{origin}");
+        assert_eq!(
+            session["cancel_url"],
+            format!("{home}/wat2be?unpaid=1"),
+            "{origin}"
+        );
+    }
+    // Somebody with a school comes back to the page they were on too, whose
+    // browser storage remembers them, and to their school's only from nowhere of ours.
+    let waterloo: i32 =
+        sqlx::query_scalar("SELECT id FROM public.schools WHERE slug = 'uwaterloo'")
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    let waterloo = preview(&db, Some(waterloo)).await;
+    for (origin, home) in [
+        ("https://wat2do.io", "https://wat2do.io"),
+        (
+            "https://wat2do.io.evil.example",
+            "https://uwaterloo.wat2do.io",
+        ),
+    ] {
+        let body = r#"{"plan":"company"}"#;
+        site.call_from(
+            origin,
+            Some(&token(&waterloo)),
+            "POST",
+            "/premium/checkout",
+            body,
+        )
+        .await
+        .ok();
+        let session = site.books.lock().unwrap().sessions.pop().unwrap();
+        assert_eq!(session["success_url"], format!("{home}/data?joined=1"));
+        assert_eq!(session["cancel_url"], format!("{home}/data?unpaid=1"));
     }
     // Two clicks at once leave one page too.
     let (one, other) = tokio::join!(
@@ -1444,7 +1619,8 @@ async fn paying_starts_at_stripe_and_comes_back_to_the_page_it_left() {
     assert_eq!(open.len(), 1);
     let urls = [one.ok()["url"].clone(), other.ok()["url"].clone()];
     assert!(urls.contains(&open[0]["url"]));
-    let made = |call: &&String| call.starts_with("POST /customers ");
+    let id = student.id.to_string();
+    let made = |call: &&String| call.starts_with("POST /customers ") && call.contains(&id);
     assert_eq!(site.calls().iter().filter(made).count(), 1);
 
     let reply = site
@@ -1517,6 +1693,7 @@ async fn paying_starts_at_stripe_and_comes_back_to_the_page_it_left() {
         "{}",
         r#"{"plan":"year"}"#,
         r#"{"plan":"month","price":1}"#,
+        r#"{"plan":"month","from":1}"#,
     ] {
         let reply = site
             .as_user(&student, "POST", "/premium/checkout", bad)
@@ -1646,23 +1823,41 @@ async fn a_late_payment_keeps_the_lists_open_for_three_days() {
     let student = preview(&db, None).await;
     let id = site.subscribe(&student, "month").await;
     let customer = json!({"customer": format!("cus_{}", student.id)});
-    for (status, days, access) in [
-        ("past_due", -2, "member"),
-        ("past_due", -4, "none"),
-        ("active", -4, "none"),
-        ("unpaid", 10, "none"),
-        ("incomplete", 10, "none"),
-        ("trialing", 10, "member"),
+    // How long ago the last invoice was made, and how far off the period's end is: a late
+    // one's can be weeks from now, as the period may be the one that is not paid for.
+    for (status, billed, ends, access, pay_by) in [
+        ("past_due", 2, 28, "member", Some(1)),
+        ("past_due", 4, 26, "none", Some(-1)),
+        ("past_due", 2, -2, "member", Some(1)),
+        ("past_due", 4, -4, "none", Some(-1)),
+        ("active", 30, -2, "member", None),
+        ("active", 30, -4, "none", None),
+        ("unpaid", 20, 10, "none", None),
+        ("incomplete", 0, 30, "none", None),
+        ("trialing", 0, 10, "member", None),
     ] {
+        let now = Utc::now();
         site.change(&id, |plan| {
             plan["status"] = json!(status);
+            plan["latest_invoice"] =
+                json!({"id": "in_1", "created": (now - Duration::days(billed)).timestamp()});
             plan["items"]["data"][0]["current_period_end"] =
-                json!((Utc::now() + Duration::days(days)).timestamp());
+                json!((now + Duration::days(ends)).timestamp());
         });
         site.webhook("invoice.payment_failed", customer.clone())
             .await;
         let tier = site.get(&student, "/premium").await;
-        assert_eq!(tier["access"], access, "{status}, {days} days");
+        assert_eq!(tier["access"], access, "{status}, {billed} days");
+        let billing = site.get(&student, "/premium/billing").await;
+        let expected = pay_by.map_or(Value::Null, |days| {
+            let at = DateTime::from_timestamp((now + Duration::days(days)).timestamp(), 0);
+            json!(at.unwrap().to_rfc3339_opts(SecondsFormat::Secs, true))
+        });
+        assert_eq!(billing["membership"]["pay_by"], expected, "{status}");
+        // A late one still shows its way to be paid; a first payment that failed is no plan.
+        let me = site.get(&student, "/users/me").await;
+        assert_eq!(me["premium_member"], status != "incomplete", "{status}");
+        assert_eq!(me["premium_billing"], status != "incomplete", "{status}");
     }
 }
 
@@ -1701,8 +1896,9 @@ async fn a_plan_stops_at_the_end_of_what_is_paid_and_can_go_on() {
     );
     assert_eq!(
         billing["invoices"],
-        json!([{"date": "2027-01-15T08:00:00Z", "amount_cents": 500, "currency": "cad",
-            "status": "paid", "url": "https://invoice.stripe.com/1"}])
+        json!([{"date": "2027-01-15T08:00:00Z", "plan": null, "amount_cents": 500,
+            "refunded_cents": 0, "currency": "cad", "status": "paid",
+            "url": "https://invoice.stripe.com/1"}])
     );
 
     // Stripe keeps a stop as a flag, or as a date when its own page set it.
@@ -1736,6 +1932,320 @@ async fn a_plan_stops_at_the_end_of_what_is_paid_and_can_go_on() {
         .as_user(&student, "POST", "/premium/billing/cancel", company)
         .await;
     assert_eq!(reply.json()["detail"], PREMIUM_PLAN_NOT_RUNNING);
+}
+
+#[tokio::test]
+async fn each_payment_says_what_it_was_for_and_what_came_back() {
+    let Some(db) = database() else { return };
+    let site = Site::new(db.clone()).await;
+    let student = preview(&db, None).await;
+    let term = site.subscribe(&student, "term").await;
+    let company = site.subscribe(&student, "company").await;
+    let customer = format!("cus_{}", student.id);
+    let invoice = |subscription: Option<&str>, status: &str, cents: i64, payments: &[&str]| {
+        let payments: Vec<Value> = payments
+            .iter()
+            .map(|intent| json!({"payment": {"type": "payment_intent", "payment_intent": intent}}))
+            .collect();
+        json!({
+            "customer": customer, "created": 1_800_000_000, "currency": "cad", "status": status,
+            "total": cents, "amount_paid": if status == "paid" { cents } else { 0 },
+            "parent": subscription.map(|id| json!({"subscription_details": {"subscription": id}})),
+            "payments": {"data": payments}, "hosted_invoice_url": "https://invoice.stripe.com/1",
+        })
+    };
+    let charge = |intent: Option<&str>, refunded: i64| json!({"customer": customer, "payment_intent": intent, "amount_refunded": refunded});
+    {
+        let mut books = site.books.lock().unwrap();
+        books.invoices.extend([
+            invoice(Some(&term), "paid", 1200, &["pi_kept"]),
+            invoice(Some(&term), "paid", 1200, &["pi_failed", "pi_back"]),
+            invoice(Some(&company), "paid", 9900, &["pi_part"]),
+            invoice(Some(&company), "open", 9900, &["pi_declined"]),
+            invoice(Some("sub_of_no_plan"), "void", 700, &[]),
+            invoice(None, "paid", 0, &[]),
+        ]);
+        books.charges.extend([
+            charge(Some("pi_kept"), 0),
+            charge(Some("pi_back"), 1200),
+            charge(Some("pi_part"), 900),
+            charge(Some("pi_declined"), 0),
+            // One that no invoice here was paid with.
+            charge(None, 500),
+        ]);
+    }
+    let billing = site.get(&student, "/premium/billing").await;
+    let shown: Vec<_> = billing["invoices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|invoice| {
+            json!([
+                invoice["plan"],
+                invoice["status"],
+                invoice["amount_cents"],
+                invoice["refunded_cents"]
+            ])
+        })
+        .collect();
+    assert_eq!(
+        json!(shown),
+        json!([
+            ["term", "paid", 1200, 0],
+            ["term", "refunded", 1200, 1200],
+            ["company", "paid", 9900, 900],
+            ["company", "open", 9900, 0],
+            [null, "void", 700, 0],
+            [null, "paid", 0, 0],
+        ])
+    );
+}
+
+// --- The links it is advertised with -----------------------------------------
+
+/// A link of ours. Its code.
+async fn link(db: &PgPool) -> String {
+    let code = format!("test-{}", &Uuid::new_v4().simple().to_string()[..12]);
+    sqlx::query("INSERT INTO public.premium_links (code, label) VALUES ($1, 'A test')")
+        .bind(&code)
+        .execute(db)
+        .await
+        .unwrap();
+    code
+}
+
+/// What is counted of these links: the code, whether it was today, how many.
+async fn visits(db: &PgPool, codes: &[&str]) -> Vec<(String, bool, i32)> {
+    sqlx::query_as(
+        "SELECT code, day = (now() AT TIME ZONE 'utc')::date, visits \
+         FROM public.premium_link_days WHERE code = ANY($1) ORDER BY code",
+    )
+    .bind(codes)
+    .fetch_all(db)
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn a_visit_by_a_link_of_ours_is_counted_and_nothing_else() {
+    let Some(db) = database() else { return };
+    let site = Site::opened(db.clone(), "sk_test_stand_in").await;
+    let code = link(&db).await;
+    let visit = async |body: String| site.call(None, "POST", "/premium/visits", &body).await;
+    for _ in 0..3 {
+        let reply = visit(json!({"from": code}).to_string()).await;
+        assert_eq!(reply.status, StatusCode::NO_CONTENT, "{}", reply.text);
+    }
+    let strange = [
+        "no-such-link",
+        "",
+        "x",
+        "UPPER",
+        "a b",
+        "\0",
+        "caf\u{e9}",
+        "'; DROP TABLE premium_links; --",
+        &"a".repeat(33),
+        &format!("{code} "),
+        &code.to_uppercase(),
+    ];
+    for from in strange {
+        let reply = visit(json!({"from": from}).to_string()).await;
+        // Nobody learns from the answer which codes there are.
+        assert_eq!(reply.status, StatusCode::NO_CONTENT, "{from:?}");
+        assert_eq!(reply.text, "", "{from:?}");
+    }
+    assert_eq!(visits(&db, &[&code]).await, [(code.clone(), true, 3)]);
+    // Postgres itself takes no zero byte, not even to look for one.
+    let strange: Vec<&str> = strange
+        .into_iter()
+        .filter(|from| !from.contains('\0'))
+        .collect();
+    let counted = visits(&db, &strange).await;
+    assert!(counted.is_empty(), "{counted:?}");
+    for bad in [
+        "",
+        "{}",
+        r#"{"from":null}"#,
+        r#"{"from":7}"#,
+        r#"{"from":"ab","user":"me"}"#,
+    ] {
+        let reply = visit(bad.to_owned()).await;
+        assert_eq!(reply.status, StatusCode::UNPROCESSABLE_ENTITY, "{bad}");
+    }
+
+    // One address counts only so often; another one still does.
+    let limit = PREMIUM.visit_rate_limit.maximum_requests;
+    let from_one_address = async || {
+        let request = Request::builder()
+            .method("POST")
+            .uri("/premium/visits")
+            .header(header::CONTENT_TYPE, "application/json")
+            .extension(Peer("one-address".into()))
+            .body(Body::from(json!({"from": code}).to_string()))
+            .unwrap();
+        site.send(request).await.status
+    };
+    for _ in 0..limit {
+        assert_eq!(from_one_address().await, StatusCode::NO_CONTENT);
+    }
+    assert_eq!(from_one_address().await, StatusCode::TOO_MANY_REQUESTS);
+    let counted = visits(&db, &[&code]).await;
+    assert_eq!(counted[0].2, 3 + i32::try_from(limit).unwrap());
+    let reply = visit(json!({"from": code}).to_string()).await;
+    assert_eq!(reply.status, StatusCode::NO_CONTENT);
+}
+
+#[tokio::test]
+async fn a_membership_keeps_the_link_its_owner_came_by() {
+    let Some(db) = database() else { return };
+    let site = Site::new(db.clone()).await;
+    let student = preview(&db, None).await;
+    let code = link(&db).await;
+    let metadata = async |body: Value| {
+        site.as_user(&student, "POST", "/premium/checkout", &body.to_string())
+            .await
+            .ok();
+        let books = site.books.lock().unwrap();
+        let session = books.sessions.last().unwrap().clone();
+        // The subscription carries it, as that is what is read back from Stripe.
+        assert_eq!(
+            session["metadata"],
+            session["subscription_data"]["metadata"]
+        );
+        session["metadata"].clone()
+    };
+    for from in [json!(null), json!("no-such-link"), json!("\0"), json!("")] {
+        let sent = metadata(json!({"plan": "month", "from": from})).await;
+        assert_eq!(sent, json!({"plan": "month", "link_code": null}), "{from}");
+    }
+    let sent = metadata(json!({"plan": "term", "from": code})).await;
+    assert_eq!(sent, json!({"plan": "term", "link_code": code}));
+
+    let kept = async |id: &str| -> Option<String> {
+        sqlx::query_scalar(
+            "SELECT link_code FROM public.premium_memberships WHERE stripe_subscription_id = $1",
+        )
+        .bind(id)
+        .fetch_one(&db)
+        .await
+        .unwrap()
+    };
+    let id = site.subscribe(&student, "term").await;
+    assert_eq!(kept(&id).await, None);
+    let paid = json!({"customer": format!("cus_{}", student.id)});
+    // A code whose row is gone is dropped rather than refused, so the payment still counts.
+    for (told, expected) in [
+        (json!("gone-by-now"), None),
+        (json!(code), Some(code.clone())),
+        (json!(code), Some(code.clone())),
+    ] {
+        site.change(&id, |plan| plan["metadata"]["link_code"] = told.clone());
+        let reply = site
+            .webhook("checkout.session.completed", paid.clone())
+            .await;
+        assert_eq!(reply.status, StatusCode::OK, "{}", reply.text);
+        assert_eq!(kept(&id).await, expected, "{told}");
+    }
+    assert_eq!(site.get(&student, "/premium").await["access"], "member");
+}
+
+// --- Once it is open ---------------------------------------------------------
+
+#[tokio::test]
+async fn one_switch_opens_the_tier_to_everybody() {
+    let Some(db) = database() else { return };
+    let _labels = career_labels(&db).await;
+    // Then real cards pay, so a live key works.
+    let site = Site::opened(db.clone(), "sk_live_stand_in").await;
+    let (home, _) = school(&db).await;
+    for number in 1..=5 {
+        let title = format!("Career night {number}");
+        event(&db, home, "Robotics", &title, number * 60, &CAREER).await;
+    }
+    let student = person(&db, "example.com", "user", Some(home)).await;
+    let account_only = ["/checkout", "/billing", "/api-keys"];
+    for (method, path, body) in ROUTES {
+        for token in [None, Some("nonsense")] {
+            let reply = site.call(token, method, path, body).await;
+            let for_accounts = account_only.iter().any(|part| path.contains(part));
+            let expected = match (for_accounts, path) {
+                (true, _) => StatusCode::UNAUTHORIZED,
+                (false, "/premium/visits") => StatusCode::NO_CONTENT,
+                (false, _) => StatusCode::OK,
+            };
+            assert_eq!(reply.status, expected, "{method} {path}: {}", reply.text);
+        }
+    }
+    let tier = site.call(None, "GET", "/premium", "").await.ok();
+    assert_eq!(tier["access"], "none");
+    assert_eq!(tier["test_mode"], false);
+    assert_eq!(
+        tier["counts"]["events"],
+        json!({"total": 5, "at_school": 0, "online": 0, "open": 0})
+    );
+    let page = site.call(None, "GET", "/premium/events", "").await.ok();
+    assert_eq!(page["items"].as_array().unwrap().len(), 3);
+    assert_eq!(page["total"], 5);
+    assert_eq!(page["locked"], true);
+
+    // Anybody with an account can join.
+    let tier = site.get(&student, "/premium").await;
+    assert_eq!(tier["counts"]["events"]["at_school"], 5);
+    let month = r#"{"plan":"month"}"#;
+    site.as_user(&student, "POST", "/premium/checkout", month)
+        .await
+        .ok();
+    site.subscribe(&student, "month").await;
+    site.subscribe(&student, "company").await;
+    assert_eq!(site.get(&student, "/premium").await["access"], "member");
+    assert_eq!(site.get(&student, "/premium/events").await["locked"], false);
+    let key = data_key(&site, &student).await;
+    let data = "/data/v1/events";
+    site.call(Some(&key), "GET", data, "").await.ok();
+
+    // And closed again, nobody can tell there ever was anything.
+    let closed = Site::new(db.clone()).await;
+    for token in [None, Some(token(&student))] {
+        let reply = closed.call(token.as_deref(), "GET", "/premium", "").await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND);
+    }
+    let reply = closed.call(Some(&key), "GET", data, "").await;
+    assert_eq!(reply.refused(StatusCode::UNAUTHORIZED), DATA_KEY_INVALID);
+    let me = closed.get(&student, "/users/me").await;
+    assert_eq!(me["premium_member"], false);
+    assert_eq!(me["premium_billing"], false);
+}
+
+#[tokio::test]
+async fn an_account_says_what_it_has_of_the_tier() {
+    let Some(db) = database() else { return };
+    let site = Site::new(db.clone()).await;
+    let flags = async |user: &User| {
+        let me = site.get(user, "/users/me").await;
+        [me["premium_member"].clone(), me["premium_billing"].clone()]
+    };
+    let student = preview(&db, None).await;
+    assert_eq!(flags(&student).await, [false, false]);
+    let id = site.subscribe(&student, "month").await;
+    assert_eq!(flags(&student).await, [true, true]);
+    // Cancelled but still paid for, then over.
+    let month = r#"{"plan":"month"}"#;
+    site.as_user(&student, "POST", "/premium/billing/cancel", month)
+        .await
+        .ok();
+    assert_eq!(flags(&student).await, [true, true]);
+    site.change(&id, |plan| {
+        plan["status"] = json!("canceled");
+        plan["ended_at"] = json!(Utc::now().timestamp());
+    });
+    let ended = json!({"customer": format!("cus_{}", student.id)});
+    site.webhook("customer.subscription.deleted", ended).await;
+    assert_eq!(flags(&student).await, [false, true]);
+    // The company data is no student membership.
+    let recruiter = preview(&db, None).await;
+    site.subscribe(&recruiter, "company").await;
+    assert_eq!(flags(&recruiter).await, [false, true]);
 }
 
 #[tokio::test]

@@ -528,14 +528,18 @@ Never use live Stripe keys outside production, never log or store card details, 
 Webhooks are trusted only with a valid, recent Stripe signature, and every charge and refund carries an idempotency key so a retry can never charge or refund twice.
 Read `docs/club_tickets_runbook.md` before changing tickets or turning paid tickets on.
 
-### Career tier (Wat's Next)
+### Career tier (Wat2Be)
 
 The paid career tier (`rust/src/api/premium`, `routes/premium.rs`, `routes/career_data.rs`; settings in `controlbox/premium.json`) sells students every career event and position they can go to, at every school, and companies the same as data (`/data/v1`, by API key).
-Until `open` is true it exists only for the accounts in `preview_email_hashes`: `premium/access.rs` answers everybody else, signed in or not, with the 404 of a path the API does not have, so every new `/premium` route takes `Visitor` or `Customer` before anything else.
-While it is closed it takes payments with a Stripe test key alone.
+Its name is a brand, said in one place per side: `product_name` (and `company_product_name`) in `premium.json`, which Stripe shows, and `premium.name` in the locale files; no code symbol holds it.
+`open` in `premium.json` is the one switch: the API reads it into `AppState::premium_open` and the pages read the same file.
+Until it is true the tier exists only for the accounts in `preview_email_hashes`: `premium/access.rs` answers everybody else, signed in or not, with the 404 of a path the API does not have, so every new `/premium` route takes `Visitor` or `Customer` before anything else.
+While it is closed it takes payments with a Stripe test key alone; once it is open, a test key would let anybody join with a test card, so open it together with the live key.
 Before it opens with a live key, delete the test rows of `premium_customers`, `premium_memberships` and `premium_api_keys`: a customer of the test mode does not exist in the live one.
 Subscriptions are on wat2do's own Stripe account, unlike tickets.
 `premium_memberships` is a copy of what Stripe says and nothing else writes it: a webhook (`POST /webhooks/stripe/premium`, signed with `STRIPE_PREMIUM_WEBHOOK_SECRET`) only says when to ask Stripe again (`memberships::sync`), so a repeated, late or forged-looking event can't change what somebody has.
+A past-due plan stays open for `late_payment_days` from when its unpaid invoice was made (`late_since`), not from the end of its period, which may be the next one already.
+It is advertised by links, `/wat2be?from=<code>`: a code counts once it is in `premium_links`, `POST /premium/visits` adds to that day's row of `premium_link_days` and keeps nothing about the visitor, and the checkout hands it to Stripe as metadata, from where it comes back into `premium_memberships.link_code`.
 Its webhook listens to "Events on your account" with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
 Stripe's billing portal gets its settings from the code (`portal_settings` in `premium/billing.rs`), which makes a configuration at Stripe on first use and a new one whenever they change; never change them in the Dashboard, where the code would not notice.
 The portal links the data policy but no terms, as the career tier has no terms page yet; add `terms_of_service_url` there once it does.
@@ -543,6 +547,7 @@ A list without a membership (`locked`) leaves the locked items out of the answer
 The company data names every column it sends (`premium/data.rs`): facts only, never a caption, description, picture, address or person.
 What is a career event or position, and what it is about, is in `career_labels`, filled by the label pass alone (`rust/src/ingestion/career_labels.rs`, prompt `career_labels/prompt.md`, switched on with `career_labels.enabled`); it never writes an event, a position or the site's own labels.
 Fraternities and sororities are never listed, professional ones (Theta Tau, Delta Sigma Pi, Phi Alpha Delta) included, but honour societies (Beta Alpha Psi, Psi Chi, Tau Beta Pi) are; `fraternity` in `premium/listing.rs` tells them apart by name.
+A topic filter takes in what belongs to it (`LISTED_UNDER` in `premium/listing.rs`): finance has quant in it, medicine the MCAT and law the LSAT, in the lists, their counts and the company data alike.
 `open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
 The pages are `/next`, `/next/data` and Settings > Billing (`frontend/src/features/premium`), with an entry in the navigation and a card on the events page while it shows networking events.
 CloudFront keeps one HTML of a page for everybody, so the HTML of `/next` says nothing about the tier and the browser decides (`PremiumGate`): the not-found page, unless the preview account is signed in and `GET /premium` answers it; no other visitor's page sends a `/premium` request.

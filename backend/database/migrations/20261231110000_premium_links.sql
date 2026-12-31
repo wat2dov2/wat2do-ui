@@ -17,8 +17,8 @@ CREATE TABLE public.premium_link_days (
 
 ALTER TABLE public.premium_memberships
     ADD COLUMN link_code text REFERENCES public.premium_links(code),
-    -- Since when a past-due one is unpaid: Stripe starts the next period, which moves
-    -- current_period_end, before it takes the payment for it.
+    -- When the invoice was made that a past-due one has not paid. Its period can't tell, as
+    -- that may be the next one already.
     ADD COLUMN late_since timestamptz;
 
 ALTER TABLE public.premium_links ENABLE ROW LEVEL SECURITY;

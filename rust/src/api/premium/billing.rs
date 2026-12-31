@@ -409,6 +409,7 @@ mod tests {
             currency: "usd".into(),
             month_cents: 500,
             term_cents: 1200,
+            term_months: 4,
             company_month_cents: 9900,
         }
     }
@@ -417,11 +418,11 @@ mod tests {
     fn each_plan_is_one_subscription_that_comes_back_to_its_own_page() {
         let site = "https://uwaterloo.wat2do.io";
         for (plan, cents, months, page) in [
-            (PremiumPlan::Month, 500, 1, "/next"),
-            (PremiumPlan::Term, 1200, 4, "/next"),
-            (PremiumPlan::Company, 9900, 1, "/next/data"),
+            (PremiumPlan::Month, 500, 1, "/wat2be"),
+            (PremiumPlan::Term, 1200, 4, "/wat2be"),
+            (PremiumPlan::Company, 9900, 1, "/data"),
         ] {
-            let params = checkout_params(plan, &prices(), "cus_1", &user(), site);
+            let params = checkout_params(plan, None, &prices(), "cus_1", &user(), site);
             let price = &params["line_items"][0]["price_data"];
             assert_eq!(params["mode"], "subscription");
             assert_eq!(price["unit_amount"], cents);
@@ -429,21 +430,22 @@ mod tests {
             assert_eq!(price["recurring"]["interval"], "month");
             assert_eq!(price["recurring"]["interval_count"], months);
             assert_eq!(
-                params["subscription_data"]["metadata"]["plan"],
-                plan.as_str()
+                params["subscription_data"]["metadata"],
+                json!({"plan": plan.as_str()})
             );
             assert_eq!(params["success_url"], format!("{site}{page}?joined=1"));
-            assert_eq!(params["cancel_url"], format!("{site}{page}"));
+            assert_eq!(params["cancel_url"], format!("{site}{page}?unpaid=1"));
         }
     }
 
     #[test]
     fn an_invoice_shows_what_the_customer_can_do_with_it() {
         let read = |status: &str| {
-            invoice(&json!({
-                "created": 1_800_000_000, "total": 500, "currency": "cad", "status": status,
-                "hosted_invoice_url": "https://invoice.stripe.com/i/1",
-            }))
+            let invoice = json!({
+                "created": 1_800_000_000, "total": 500, "amount_paid": 500, "currency": "cad",
+                "status": status, "hosted_invoice_url": "https://invoice.stripe.com/i/1",
+            });
+            paid_or_due(&invoice, &Memberships::default(), &[])
         };
         assert_eq!(read("paid").unwrap().status, "paid");
         assert_eq!(read("uncollectible").unwrap().status, "open");
