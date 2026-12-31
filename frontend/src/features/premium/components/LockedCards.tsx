@@ -3,6 +3,7 @@ import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePremiumCheckout } from "@/features/premium/hooks/usePremium";
 import { planPhrase } from "@/features/premium/lib/premiumFormat";
+import { useJoinPlanStore } from "@/features/premium/store/joinPlan.store";
 import { CARD_GRID_CLASS, EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 import type { ApiPremiumResponse } from "@/shared/generated";
 import { Stack } from "@/shared/layout";
@@ -33,6 +34,7 @@ interface LockedCardsProps {
 export function LockedCards({ offer, children, more }: LockedCardsProps) {
   const { t, i18n } = useTranslation();
   const checkout = usePremiumCheckout();
+  const plan = useJoinPlanStore((state) => state.plan);
   return (
     <div data-slot="locked-cards">
       <div className={cn(CARD_GRID_CLASS, LOCKED_GRID_CLASS)} role="list" aria-busy={more === null}>
@@ -62,9 +64,9 @@ export function LockedCards({ offer, children, more }: LockedCardsProps) {
         <LoadingButton
           size="cta"
           isLoading={checkout.leaving}
-          onClick={() => checkout.leave("month")}
+          onClick={() => checkout.leave(plan)}
         >
-          {t("premium.plans.join", { plan: planPhrase("month", offer.prices, t, i18n.language) })}
+          {t("premium.plans.join", { plan: planPhrase(plan, offer.prices, t, i18n.language) })}
         </LoadingButton>
       </Stack>
     </div>
