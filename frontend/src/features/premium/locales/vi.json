@@ -12,7 +12,7 @@
       "month": "{{price}} một tháng",
       "monthNote": "Hủy bất cứ lúc nào",
       "term": "{{price}} cho bốn tháng",
-      "termNote": "Tức là {{price}} một tháng",
+      "termNote": "Bốn tháng, tức là {{price}} một tháng",
       "join": "Tham gia với {{plan}}"
     },
     "testMode": {

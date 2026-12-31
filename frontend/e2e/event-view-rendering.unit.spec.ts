@@ -688,6 +688,14 @@ test("an unavailable integer filter disables its actual popover trigger", () => 
 });
 
 
+test("a date tile holds its month on one line", () => {
+  const { DateTile } = loadComponent("shared/ui/tile") as typeof import("../src/shared/ui/tile");
+  const month = (locale: string) => renderToStaticMarkup(createElement(DateTile, { dtstartUtc: "2027-01-16T17:00:00Z", locale, timeZone: "America/Toronto" }))
+    .match(/whitespace-nowrap[^>]*>([^<]*)</)?.[1];
+  expect(month("en")).toBe("Jan");
+  expect(month("vi")).toBe("Thg 1");
+});
+
 test("catalog arrival timestamps show an absolute school-local date and omit missing or invalid values", () => {
   const { AddedAt } = loadComponent("shared/ui/added-at") as typeof import("../src/shared/ui/added-at");
   const renderAdded = (value: string | null, timeZone = "America/Toronto") =>
