@@ -429,7 +429,10 @@ export function eventDateSectionOrder(section: EventDateSection): number {
   return section.startMs;
 }
 
-/** "Sun Jul 26 - Sun Aug 2" (single day collapses to one label). */
+/**
+ * "Sun Jul 26 - Sun Aug 2" (single day collapses to one label), each day in the
+ * language's own order; English does without its comma.
+ */
 export function formatEventDateSectionRange(
   startMs: number,
   endMs: number,
@@ -443,10 +446,8 @@ export function formatEventDateSectionRange(
     day: "numeric",
   });
   const formatDay = (ms: number): string => {
-    const parts = formatter.formatToParts(new Date(ms));
-    const partValue = (type: Intl.DateTimeFormatPartTypes): string =>
-      parts.find((part) => part.type === type)?.value ?? "";
-    return `${partValue("weekday")} ${partValue("month")} ${partValue("day")}`.trim();
+    const day = formatter.format(new Date(ms));
+    return locale.toLowerCase().startsWith("en") ? day.replace(",", "") : day;
   };
 
   const start = formatDay(startMs);

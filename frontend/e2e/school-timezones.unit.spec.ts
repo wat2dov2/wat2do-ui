@@ -3,7 +3,7 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { formatCardDate, formatCardTime, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { formatCardDate, formatCardTime, formatEventDateSectionRange, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
@@ -324,4 +324,15 @@ test("Instagram sticker styles follow meaning while placement varies safely by e
       expect(placements.size).toBeGreaterThanOrEqual(90);
     }
   }
+});
+
+test("a week's heading names its days in the language's own order", () => {
+  const range = (_key: string, days?: Record<string, unknown>) => `${days?.start} - ${days?.end}`;
+  const heading = (locale: string) =>
+    formatEventDateSectionRange(Date.UTC(2027, 0, 4), Date.UTC(2027, 0, 10), range, locale);
+
+  expect(heading("en-US")).toBe("Mon Jan 4 - Sun Jan 10");
+  expect(heading("de")).toBe("Mo., 4. Jan. - So., 10. Jan.");
+  expect(heading("zh")).toBe("1月4日周一 - 1月10日周日");
+  expect(heading("ko")).toBe("1월 4일 (월) - 1월 10일 (일)");
 });
