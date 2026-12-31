@@ -6,12 +6,12 @@
     "openUnread_other": "通知，{{count}} 個新通知",
     "unread": "新：",
     "loading": "載入緊你嘅通知",
-    "loadFailed": "無法載入你嘅通知。",
+    "loadFailed": "載入唔到你嘅通知。",
     "empty": "你已經睇晒所有通知",
-    "emptyDescription": "我哋寄俾你嘅每封電郵都會喺度出現。",
+    "emptyDescription": "我哋寄畀你嘅每封電郵都會喺度出現。",
     "kinds": {
       "morning_email": {
-        "title": "你嘅朝早電郵",
+        "title": "你嘅早晨電郵",
         "text": "睇下你間學校今日有咩新嘢。"
       },
       "event_reminder": {
@@ -24,12 +24,12 @@
       },
       "event_cancelled": {
         "title": "{{name}} 已經取消",
-        "text": "組織取消咗呢個活動。"
+        "text": "學會取消咗呢個活動。"
       },
       "tickets": {
         "title": "你嘅 {{name}} 門票",
         "titleMany": "你嘅 {{name}} 門票",
-        "text": "入場時出示二維碼。"
+        "text": "入場時出示 QR code。"
       },
       "ticket_refunded": {
         "title": "{{name}} 嘅退款",
@@ -37,7 +37,7 @@
       },
       "refund_requested": {
         "title": "{{name}} 嘅退款申請",
-        "text": "有人向你嘅組織申請退款。"
+        "text": "有人向你嘅學會申請退款。"
       },
       "refund_declined": {
         "title": "{{name}} 嘅退款申請被拒絕",
@@ -45,14 +45,14 @@
       },
       "review_decision": {
         "approved": {
-          "club": "你嘅組織 {{name}} 已經上線",
+          "club": "你嘅學會 {{name}} 已經上線",
           "claim": "你而家可以管理 {{name}}",
           "event": "你嘅活動 {{name}} 已經上線",
           "position": "你嘅職位 {{name}} 已經上線",
           "text": "已經批核。"
         },
         "rejected": {
-          "club": "你嘅組織 {{name}} 未獲批核",
+          "club": "你嘅學會 {{name}} 未獲批核",
           "claim": "你對 {{name}} 嘅認領未獲批核",
           "event": "你嘅活動 {{name}} 未獲批核",
           "position": "你嘅職位 {{name}} 未獲批核",
@@ -61,7 +61,7 @@
       },
       "club_invitation": {
         "title": "你獲邀幫手管理 {{name}}",
-        "text": "接受邀請就可以使用組織面板。"
+        "text": "接受邀請就可以使用學會面板。"
       }
     }
   }

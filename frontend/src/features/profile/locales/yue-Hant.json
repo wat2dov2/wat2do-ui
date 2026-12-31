@@ -1,7 +1,7 @@
 {
   "profile": {
     "settings": "設定",
-    "backToClubs": "返回你嘅組織",
+    "backToClubs": "返回你嘅學會",
     "backToProfile": "返回個人檔案",
     "events": {
       "saved": "已收藏嘅活動",
@@ -15,12 +15,12 @@
       "submittedEmpty": "你提交嘅活動喺審核期間會喺度顯示，上線之後就可以打開。"
     },
     "clubs": {
-      "following": "你追蹤嘅組織",
-      "empty": "你追蹤嘅組織會喺度顯示。",
-      "member": "你係成員嘅組織",
-      "memberEmpty": "你所屬團隊嘅組織會喺度顯示。撳一個就可以打開佢嘅組織面板。",
-      "submitted": "你提交嘅組織",
-      "submittedEmpty": "你提交嘅組織喺審核期間會喺度顯示。"
+      "following": "你追蹤嘅學會",
+      "empty": "呢度會顯示你追蹤嘅學會。",
+      "member": "你加入咗嘅學會",
+      "memberEmpty": "呢度會顯示你加入咗團隊嘅學會。撳一個就可以打開佢嘅學會面板。",
+      "submitted": "你提交嘅學會",
+      "submittedEmpty": "你提交嘅學會喺審核期間會喺度顯示。"
     },
     "submissions": {
       "status": {

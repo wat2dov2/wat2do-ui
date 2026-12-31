@@ -12,18 +12,18 @@
     "or": "或者",
     "separatorBullet": "•",
     "free": "免費",
-    "backToTop": "返上頁",
+    "backToTop": "返回頂部",
     "cancelled": "已取消",
     "registration": "登記",
     "registrationRequired": "需要登記",
     "price": "價格：{{price}}",
-    "active": "啟動",
-    "inactive": "未啟動",
+    "active": "啟用中",
+    "inactive": "未啟用",
     "yes": "係",
     "no": "唔係",
     "live": "進行中",
     "none": "無",
-    "noDescription": "無描述",
+    "noDescription": "未有簡介",
     "justNow": "剛剛",
     "minuteAgo": "{{count}} 分鐘前",
     "minuteAgo_other": "{{count}} 分鐘前",
@@ -35,26 +35,26 @@
     "hourAgoCompact": "{{count}}小時前",
     "dayAgoCompact": "{{count}}日前",
     "moreFilters": "更多篩選",
-    "event": "活動",
-    "events": "活動",
+    "event": "個活動",
+    "events": "個活動",
     "generating": "生成中…",
     "pleaseWait": "請稍候…",
     "submitting": "提交中…",
-    "uploading": "上傳中…",
+    "uploading": "上載中…",
     "loading": "載入中...",
-    "loadingStatus": "加載中",
-    "loadingPage": "加載頁面…",
+    "loadingStatus": "載入中",
+    "loadingPage": "載入緊頁面…",
     "actions": "操作",
     "view": "檢視",
-    "never": "從不",
+    "never": "從未",
     "back": "返回",
     "continue": "繼續",
     "tryAgain": "再試一次",
-    "at": "於",
+    "at": "·",
     "of": "/",
     "share": "分享",
-    "export": "導出",
-    "addToCalendar": "加入行事曆",
+    "export": "匯出",
+    "addToCalendar": "加入日曆",
     "report": "舉報",
     "download": "下載",
     "done": "完成",
@@ -65,34 +65,34 @@
     "closeDialog": "關閉對話框",
     "select": "選擇…",
     "selectPlaceholder": "選擇...",
-    "imageLoadErrorAlt": "加載圖像時出錯",
+    "imageLoadErrorAlt": "圖片載入唔到",
     "logo": "標誌",
-    "clearFilters": "清除篩選器",
+    "clearFilters": "清除篩選",
     "all": "全部",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>已於 {{time}} 添加</addedTime>",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}}加入</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "最新"
     },
-    "addedToWat2Do": "加入 Wat2Do",
+    "addedToWat2Do": "Wat2Do 收錄時間",
     "postedBy": "發佈者",
     "scrollBack": "向後捲動",
     "scrollForward": "向前捲動"
   },
   "errorBoundary": {
     "title": "出咗啲問題",
-    "message": "發生咗意外錯誤。請嘗試重新整理頁面。",
+    "message": "發生咗意外錯誤，請試下重新整理頁面。",
     "refreshPage": "重新整理頁面"
   },
   "navigation": {
     "events": "活動",
     "submit": "提交",
-    "clubs": "組織",
+    "clubs": "學會",
     "positions": "職位",
-    "myEvents": "我的活動",
+    "myEvents": "我嘅活動",
     "admin": "管理員",
     "adminPanel": "管理員面板",
-    "clubPanel": "組織面板",
-    "clubPanelTooltip": "管理你嘅組織",
+    "clubPanel": "學會面板",
+    "clubPanelTooltip": "管理你嘅學會",
     "mission": "使命",
     "about": "關於",
     "primary": "主要導覽",
@@ -103,7 +103,7 @@
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "我哋想透過喺呢度免費宣傳，支持{{schoolName}}附近嘅商戶。",
+      "message": "我哋想喺呢度免費宣傳，支持 {{schoolName}} 附近嘅商戶。",
       "cta": "填寫表格"
     },
     "examSeason": {
@@ -114,7 +114,7 @@
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}，地點：{{venue}}。用優惠碼 {{code}} 即慳 {{discount}}。",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}。用優惠碼 {{code}} 即慳 {{discount}}。",
-      "cta": "睇帖子",
+      "cta": "睇帖文",
       "ctaWithoutPost": "睇活動"
     },
     "termStart": {
@@ -143,24 +143,24 @@
   },
   "modals": {
     "welcome": {
-      "title": "歡迎來到 wat2do",
-      "description": "發掘校園活動，連繫各個組織，唔錯過任何最新動態。"
+      "title": "歡迎嚟到 Wat2Do",
+      "description": "發掘校園活動，認識唔同學會，唔好錯過任何新鮮事。"
     },
     "signIn": {
       "title": "登入",
-      "description": "選擇你想繼續的方法",
+      "description": "選擇你想點樣繼續",
       "username": "用戶名",
-      "signInToSavePreferences": "登入以保存偏好設定",
-      "continueWithGoogle": "使用 Google 繼續"
+      "signInToSavePreferences": "登入就可以儲存偏好設定",
+      "continueWithGoogle": "用 Google 繼續"
     },
     "signOut": {
       "logOut": "登出"
     },
     "getStarted": "開始使用",
     "profile": {
-      "title": "選擇你的院系",
-      "description": "選擇你的院系和年份",
-      "firstYearQuestion": "你係一年級學生嗎？"
+      "title": "選擇你嘅學院",
+      "description": "選擇你嘅學院同年級",
+      "firstYearQuestion": "你係咪一年級學生？"
     },
     "interests": {
       "description": "選擇你感興趣嘅主題",
@@ -169,21 +169,21 @@
     "allSet": {
       "title": "全部準備好！",
       "description": "你已經可以開始探索活動",
-      "year": "年份",
+      "year": "年級",
       "firstYear": "一年級",
-      "returningStudent": "舊生",
+      "returningStudent": "二年級或以上",
       "startExploring": "開始探索"
     },
     "otp": {
-      "description": "輸入發送到 {{email}} 嘅6位數碼",
+      "description": "輸入寄咗去 {{email}} 嘅 6 位數驗證碼",
       "verifying": "驗證中...",
       "enterCode": "輸入驗證碼",
       "changeEmail": "更改電郵",
-      "verifyEmail": "驗證你的電郵"
+      "verifyEmail": "驗證你嘅電郵"
     }
   },
   "filters": {
-    "filtersHeader": "篩選器",
+    "filtersHeader": "篩選",
     "resetFilters": "重設篩選",
     "date": "日期",
     "startsFrom": "由幾時開始",
@@ -196,14 +196,14 @@
     "added_at": "最新加入",
     "category": "類別",
     "food": "食物",
-    "employersOnCampus": "社交活動",
+    "employersOnCampus": "職場交流",
     "freeFoodOnCampus": "免費嘢食",
     "competitions": "比賽",
     "featured": "精選",
     "sportsGame": "校隊賽事",
     "recurring": "定期活動",
     "searchFood": "搜尋食物...",
-    "addedSince": "新增自",
+    "addedSince": "由幾時加入",
     "sort": "排序",
     "min": "最低",
     "max": "最高",
@@ -212,22 +212,22 @@
     "going": "會去",
     "dateRange": "日期範圍",
     "dayOfWeek": "星期幾",
-    "onlyShowEventsRequiringRegistration": "只顯示需要登記的活動",
+    "onlyShowEventsRequiringRegistration": "只顯示需要登記嘅活動",
     "maxPrice": "最高價格",
     "asc": "升序",
     "desc": "降序",
     "ascending": "升序",
     "descending": "降序",
-    "club": "組織",
-    "searchClub": "搜尋組織...",
-    "noClubs": "沒有可用的組織",
-    "anyPrice": "不限價錢",
+    "club": "學會",
+    "searchClub": "搜尋學會...",
+    "noClubs": "未有學會",
+    "anyPrice": "任何價錢",
     "clearSection": "清除{{section}}",
     "allLocations": "所有地點",
     "hostScope": {
       "label": "活動主辦方",
-      "clubs": "只睇組織",
-      "all": "組織同校方",
+      "clubs": "只睇學會",
+      "all": "學會同校方",
       "institutional": "只睇校方"
     },
     "otherPlaces": "其他地方",
@@ -244,20 +244,20 @@
     "personal": "個人",
     "personalSettings": "個人設定",
     "commandPalette": "指令面板",
-    "commandPaletteDescription": "搜尋指令、操作及設定",
-    "commandPaletteDescriptionDefault": "搜尋要執行的指令...",
+    "commandPaletteDescription": "搜尋指令、操作同設定",
+    "commandPaletteDescriptionDefault": "搜尋要執行嘅指令...",
     "typeCommand": "輸入指令或搜尋...",
-    "searchEvents": "搜尋事件",
+    "searchEvents": "搜尋活動",
     "showTodaysEvents": "顯示今日活動",
     "showFreeEvents": "顯示免費活動",
     "showPersonalizedEvents": "顯示個人化活動",
-    "openFilters": "打開篩選器",
+    "openFilters": "打開篩選",
     "createNewEvent": "提交活動",
     "goingEvents": "會去嘅活動",
     "notificationPreferences": "通知偏好",
-    "themeAppearance": "主題與外觀",
-    "helpSupport": "幫助與支援",
-    "signInToUnlockFeatures": "登入以解鎖功能",
+    "themeAppearance": "主題同外觀",
+    "helpSupport": "幫助同支援",
+    "signInToUnlockFeatures": "登入解鎖更多功能",
     "editProfile": "編輯個人檔案",
     "createProfile": "建立個人檔案"
   },
@@ -276,17 +276,17 @@
     "selectCategories": "選擇類別",
     "selectLocations": "選擇地點",
     "selectFoods": "選擇食物",
-    "selectDays": "選擇日期",
+    "selectDays": "選擇星期幾",
     "selectDate": "選擇日期",
     "selectLocation": "選擇地點",
-    "locationPlaceholder": "例如 MC 1234, SLC 大禮堂",
+    "locationPlaceholder": "例如：MC 1234、SLC Great Hall",
     "selectPackage": "選擇套餐",
-    "eventTitlePlaceholder": "例如, 科技講座：2024 年的人工智能",
-    "clubNamePlaceholder": "例如, 計算機科學組織",
-    "selectClub": "選擇一個組織",
-    "searchClubPlaceholder": "搜尋組織...",
-    "noClubFound": "找不到組織",
-    "descriptionPlaceholder": "告訴大家你的活動是關於什麼...",
+    "eventTitlePlaceholder": "例如：科技講座 - 2024 年嘅 AI",
+    "clubNamePlaceholder": "例如：電腦科學學會",
+    "selectClub": "選擇學會",
+    "searchClubPlaceholder": "搜尋學會...",
+    "noClubFound": "搵唔到學會",
+    "descriptionPlaceholder": "話畀大家知你嘅活動係做咩嘅...",
     "sourceUrl": "來源連結",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "呢度要填連結，例如 instagram.com/p/abc。",
@@ -310,33 +310,33 @@
     "chooseEvent": "選擇一個活動",
     "addCategoryPlaceholder": "新增類別...",
     "discordPlaceholder": "https://discord.gg/...",
-    "clickToUploadImage": "點擊上傳圖片",
-    "clickToUpload": "點擊上傳",
+    "clickToUploadImage": "撳一下上載圖片",
+    "clickToUpload": "撳一下上載",
     "livePreview": "即時預覽",
-    "optionalDetails": "可選詳情",
+    "optionalDetails": "選填資料",
     "name": "名稱",
     "description": "描述",
-    "unsavedChanges": "未儲存的更改",
+    "unsavedChanges": "未儲存嘅更改",
     "unsavedChangesDescription": "儲存或者放棄你嘅更改。",
     "discard": "放棄",
     "save": "儲存",
-    "requiredInformation": "所需資料",
-    "clubName": "組織名稱",
-    "clubType": "組織類型",
+    "requiredInformation": "必填資料",
+    "clubName": "學會名稱",
+    "clubType": "學會類型",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "獨立",
-    "clubNameRequired": "必須填寫組織名稱",
+    "clubNameRequired": "必須填寫學會名稱",
     "ownerEmail": "擁有者電郵",
     "categories": "類別",
-    "categoryRequired": "至少需要一個類別",
+    "categoryRequired": "最少要揀一個類別",
     "add": "新增",
-    "clubPageUrl": "組織頁面 URL",
+    "clubPageUrl": "學會頁面 URL",
     "clubPageUrlPlaceholder": "例如：https://example.com 或 123",
     "instagramHandle": "Instagram 帳號",
     "discordLink": "Discord 連結",
     "titleRequired": "必須填寫標題",
-    "clubRequired": "必須選擇組織",
-    "occurrenceRequired": "請輸入至少一個有效日期及時間。結束時間必須遲於開始時間。",
+    "clubRequired": "必須選擇學會",
+    "occurrenceRequired": "請輸入最少一個有效嘅日期同時間。結束時間一定要遲過開始時間。",
     "locationRequired": "必須填寫地點",
     "schoolRequired": "必須填寫學校",
     "pickDate": "選擇日期",
@@ -347,12 +347,12 @@
     "addDate": "新增日期",
     "removeDate": "移除日期",
     "foodProvided": "提供食物",
-    "registration": "需要註冊",
+    "registration": "需要登記",
     "coverImage": "封面圖片",
     "jsonEditor": "JSON 編輯器",
-    "loadingEditor": "正在加載編輯器…",
-    "clickToUploadOrPasteImage": "點擊上傳圖片或貼上",
-    "imageTypeError": "使用 JPEG、PNG、WebP 或 GIF 圖片。",
+    "loadingEditor": "載入緊編輯器…",
+    "clickToUploadOrPasteImage": "撳一下上載圖片，或者直接貼上",
+    "imageTypeError": "請用 JPEG、PNG、WebP 或者 GIF 圖片。",
     "skipImageUpload": "略過，自己填寫"
   },
   "categories": {
@@ -361,13 +361,13 @@
     "business": "商業",
     "communityService": "社區服務",
     "environment": "環境",
-    "gamesAndRecreation": "遊戲",
+    "gamesAndRecreation": "康樂遊戲",
     "health": "健康",
     "mediaAndWeb": "媒體",
     "politicsAndAdvocacy": "政治",
     "religionAndSpirituality": "宗教",
     "events": "活動",
-    "clubs": "組織"
+    "clubs": "學會"
   },
   "locations": {
     "LAX": "洛杉磯國際機場",
@@ -397,15 +397,15 @@
     "placeholder": "搜尋活動",
     "clear": "清除活動搜尋",
     "ariaLabel": "活動列表",
-    "suggestions": "相符嘅活動同組織"
+    "suggestions": "相符嘅活動同學會"
   },
   "schools": {
     "school": "學校",
     "selectSchool": "選擇學校",
     "searchPlaceholder": "搜尋學校…",
     "clearSearch": "清除搜尋",
-    "noSchoolFound": "未找到學校。",
-    "unknownSubdomainDocumentTitle": "找不到學校 | Wat2Do",
+    "noSchoolFound": "搵唔到學校。",
+    "unknownSubdomainDocumentTitle": "搵唔到學校 | Wat2Do",
     "unknownSubdomainTitle": "我哋仲未有嗰個校園。",
     "unknownSubdomainDescription": "「{{school}}」冇對應嘅學校。揀返你間學校，睇下嗰度有咩活動。",
     "unknownSubdomainSuggestion": "「{{school}}」冇對應嘅學校。你係咪想搵 {{suggestion}}？"
@@ -417,11 +417,11 @@
     },
     "about": {
       "title": "我哋點解建立 Wat2Do",
-      "summary": "Wat2Do 將加拿大同美國大學嘅學會活動、免費食物、派對、工作坊同學會空缺職位集中喺同一個地方，每日更新。Wat2Do 由 University of Waterloo 嘅兩位學生 Tony 同 Erica 打造同營運。",
+      "summary": "Wat2Do 將加拿大同美國大學嘅學會活動、免費嘢食、派對、工作坊同學會職位空缺集中喺同一個地方，每日更新。Wat2Do 由 University of Waterloo 嘅兩位學生 Tony 同 Erica 打造同營運。",
       "origin": "Wat2Do 嘅開始好簡單：因為我哋悶。我哋想喺 University of Waterloo 校園搵啲嘢做，但冇辦法喺同一個地方睇晒所有活動。當我哋發現可以由 Instagram 抓取活動資訊，就知道要做乜。",
       "captured": "由 2025 年 8 月開始，Wat2Do 已經由 {{count}} 間學校嘅 {{groups}} 個學會同校園團體收錄咗超過 {{events}} 個活動。",
       "captured_other": "由 2025 年 8 月開始，Wat2Do 已經由 {{count}} 間學校嘅 {{groups}} 個學會同校園團體收錄咗超過 {{events}} 個活動。",
-      "belief": "大學係嘗試新事物嘅最佳時期之一。你可能聽都未聽過嘅學會，成日舉辦溫馨又平價、對所有學生開放嘅活動，由工作坊、遊戲之夜到運動等等。好多活動仲有免費食物。如果你想搵工，亦都有好多公司贊助嘅活動同交流之夜。",
+      "belief": "大學係試新嘢嘅最好時機之一。好多你聽都未聽過嘅學會，成日都搞啲平價又歡迎所有同學嘅活動，由工作坊、遊戲夜到運動都有，好多仲有免費嘢食。如果你搵緊工（sorry，提起你傷心事），亦有好多公司贊助嘅活動同職場交流之夜。",
       "problem": "問題從來唔係冇嘢做，而係活動完咗你先知道。",
       "signature": "- Tony & Erica"
     },
@@ -436,12 +436,12 @@
         "desc": "睇精選同最新活動，按食物、價錢等篩選，用網格、地圖或日曆模式睇，同分享畀朋友。"
       },
       "positions": {
-        "title": "開放職位",
-        "desc": "瀏覽校園入面開放嘅職位同機會。"
+        "title": "職位空缺",
+        "desc": "瀏覽校園入面嘅職位空缺同機會。"
       },
       "clubs": {
         "title": "學會目錄",
-        "desc": "睇你學校所有學會，同以幹事身份認領你嘅學會嚟管理佢嘅專頁。"
+        "desc": "睇晒你學校嘅學會。如果你係幹事，仲可以認領你嘅學會，管理佢嘅專頁。"
       },
       "submit": {
         "title": "提交你自己嘅！",
@@ -454,31 +454,31 @@
     },
     "help": {
       "title": "你可以點樣幫我哋",
-      "description": "喺校園張貼 Wat2Do 海報，幫其他學生喺活動舉行之前發現佢哋。我哋嘅海報計劃會提供開始所需嘅一切。",
+      "description": "喺校園貼 Wat2Do 海報，等其他同學趕得切知道有咩活動。要用嘅嘢，我哋嘅海報計劃全部幫你準備好。",
       "action": "幫手張貼校園海報"
     },
     "form": {
       "title": "聯絡我哋",
-      "description": "如有問題、建議、修正或合作構思，請直接聯絡 Wat2Do 團隊。",
+      "description": "有問題、建議、想更正資料或者想合作，都可以直接搵 Wat2Do 團隊。",
       "email": "電郵地址",
       "emailPlaceholder": "you@example.com",
       "message": "訊息",
-      "messagePlaceholder": "我們可以怎樣幫你？",
+      "messagePlaceholder": "我哋可以點樣幫你？",
       "submit": "發送訊息",
-      "sending": "正在發送訊息…",
-      "success": "感謝你的聯絡。你的訊息已經發送出去。",
-      "sendAnother": "發送另一則訊息",
-      "error": "我們無法發送你的訊息。請再試一次。"
+      "sending": "發送緊訊息…",
+      "success": "多謝你聯絡我哋。你嘅訊息已經發送咗。",
+      "sendAnother": "再發送一則訊息",
+      "error": "發送唔到你嘅訊息，請再試一次。"
     },
     "funding": {
-      "text": "我們非常感謝 ",
+      "text": "我哋好感謝 Waterloo 本科生學生會 (WUSA) 嘅 ",
       "slef": "學生生活基金 (SLEF)",
-      "wusa": " 由 Waterloo 本科生學生會 (WUSA) 提供。",
+      "wusa": " 資助我哋。",
       "logoAlt": "學生生活基金標誌"
     },
     "actions": {
       "browse": "瀏覽活動",
-      "explore": "探索組織"
+      "explore": "探索學會"
     },
     "photos": {
       "label": "我哋嘅校園之旅",
@@ -488,7 +488,7 @@
       "position": "第 {{current}} 張，共 {{total}} 張"
     },
     "businessSupport": {
-      "title": "支持{{schoolName}}附近嘅商戶",
+      "title": "支持 {{schoolName}} 附近嘅商戶",
       "description": "推薦一間附近需要學生支持嘅商戶。",
       "formTitle": "推薦商戶",
       "formDescription": "話畀我哋知點解呢間商戶值得支持。我哋會先審核每份推薦，再決定介紹邊間商戶。",
@@ -504,7 +504,7 @@
           "hint": "請提供以 https:// 或 http:// 開頭嘅完整連結。"
         },
         "discount": {
-          "label": "wat2do 用戶優惠（選填）",
+          "label": "Wat2Do 用戶優惠（選填）",
           "hint": "例如九折。請說明點樣使用優惠同相關條件。"
         },
         "reasonForSupport": {
@@ -524,7 +524,7 @@
         }
       },
       "submit": "提交推薦",
-      "sending": "正在提交推薦...",
+      "sending": "提交緊推薦...",
       "successTitle": "已收到推薦",
       "success": "多謝你幫助社區。我哋會審核你嘅推薦，如果需要更多資料，就會再聯絡你。",
       "sendAnother": "推薦另一間商戶",
@@ -533,25 +533,25 @@
         "required": "請填寫呢個欄位。",
         "email": "請輸入有效嘅電郵地址。",
         "website": "請輸入有效嘅 http:// 或 https:// 連結。",
-        "tooLong": "請用 {{maximum}} 個字元或以內。",
+        "tooLong": "請唔好超過 {{maximum}} 個字元。",
         "messageTooLong": "你嘅推薦內容太長，請縮短答案。"
       }
     },
     "schools": {
       "title": "Wat2Do 上嘅所有校園",
-      "description": "加拿大同美國各大學嘅學會活動、免費食物、派對同學會空缺職位。揀你嘅校園，睇吓有咩活動。"
+      "description": "加拿大同美國各大學嘅學會活動、免費嘢食、派對同學會職位空缺。揀你嘅校園，睇下有咩活動。"
     }
   },
   "landing": {
     "hero": {
       "badges": {
-        "free": "免費，唔使帳戶",
+        "free": "免費，唔使開帳戶",
         "source": "直接由 Instagram 嚟"
       },
       "titleLeadBefore": "校園每一個",
       "titleWords": {
         "event": "活動",
-        "networking": "社交機會",
+        "networking": "職場交流活動",
         "social": "社交活動",
         "position": "學會職位"
       },
@@ -560,15 +560,15 @@
     },
     "problem": {
       "title": "校園大部分活動都去唔到你個 feed。",
-      "description": "{{school}} 啲學會會提前幾日喺自己嘅 Instagram 帳戶公佈活動，而 Instagram 每個 post 只會俾部分 followers 睇到。",
+      "description": "{{school}} 啲學會通常提前幾日喺自己嘅 Instagram 帳戶公佈活動，但每個 post Instagram 只會畀部分 followers 睇到。",
       "points": {
         "buried": {
           "title": "喺你個 feed 度沉咗",
-          "description": "Follow 咗個組織唔代表你會睇到佢啲 post。Instagram 揀邊啲嘢去到你度，活動海報好少可以贏過你 feed 入面其他嘢。"
+          "description": "Follow 咗個學會唔代表你會睇到佢啲 post。Instagram 揀邊啲嘢去到你度，活動海報好少可以贏過你 feed 入面其他嘢。"
         },
         "scattered": {
-          "title": "幾百個組織，冇一個共用 feed",
-          "description": "組織、學會同校隊各自喺自己帳戶出 post。你冇可能 follow 晒幾百個，所以你只會知道朋友啱啱 share 咗嘅嘢。"
+          "title": "幾百個學會，冇一個共用 feed",
+          "description": "學會、社團同校隊各自喺自己帳戶出 post。你冇可能 follow 晒幾百個，所以你只會知道朋友啱好 share 咗嘅嘢。"
         },
         "late": {
           "title": "第二日先知",
@@ -582,30 +582,30 @@
     },
     "solution": {
       "title": "Wat2Do 將所有嘢集中喺一版，仲會保持更新。",
-      "description": "Wat2Do 會睇 {{school}} 啲學會 post，將搵到嘅活動同學會招人職位列出嚟，通常喺出 post 一日之內。你可以搜尋、篩選，揀你想要嘅儲低。",
+      "description": "Wat2Do 會睇 {{school}} 啲學會 post，將搵到嘅活動同學會職位空缺列出嚟，通常喺出 post 一日之內。你可以搜尋、篩選，再收藏你想要嘅。",
       "stats": {
-        "clubsLabel": "{{school}} 追蹤緊嘅組織",
-        "clubsLabel_other": "{{school}} 追蹤緊嘅組織",
-        "upcomingLabel": "就嚟舉行嘅活動",
-        "upcomingLabel_other": "就嚟舉行嘅活動",
+        "clubsLabel": "已收錄嘅 {{school}} 學會",
+        "clubsLabel_other": "已收錄嘅 {{school}} 學會",
+        "upcomingLabel": "即將舉行嘅活動",
+        "upcomingLabel_other": "即將舉行嘅活動",
         "newLabel": "過去 7 日新增嘅活動",
         "newLabel_other": "過去 7 日新增嘅活動",
-        "networkingLabel": "即將舉行嘅交流機會",
-        "networkingLabel_other": "即將舉行嘅交流機會",
+        "networkingLabel": "即將舉行嘅職場交流活動",
+        "networkingLabel_other": "即將舉行嘅職場交流活動",
         "freeFoodLabel": "有免費嘢食嘅活動",
         "freeFoodLabel_other": "有免費嘢食嘅活動",
-        "positionsLabel": "學會招緊嘅職位",
-        "positionsLabel_other": "學會招緊嘅職位"
+        "positionsLabel": "學會職位空缺",
+        "positionsLabel_other": "學會職位空缺"
       }
     },
     "features": {
       "filters": {
-        "title": "撳一下就搵到免費餐飲",
-        "description": "開咗免費嘢食，動態就只會顯示有嘢食嘅免費活動。再按日子、價錢、學會同地點收窄。"
+        "title": "撳一下就搵到免費嘢食",
+        "description": "開咗「免費嘢食」，feed 就只會顯示有嘢食嘅免費活動。仲可以再按日子、價錢、學會同地點收窄。"
       },
       "clubs": {
-        "title": "發掘你從來唔知有嘅組織",
-        "description": "瀏覽 {{school}} 嘅組織，follow 你鍾意嘅。想參與嘅時候，佢哋開放緊嘅職位都會列埋出嚟。"
+        "title": "發掘你從來唔知有嘅學會",
+        "description": "瀏覽 {{school}} 嘅學會，追蹤你鍾意嘅。想參與嘅時候，佢哋嘅職位空缺都會列埋出嚟。"
       }
     },
     "faq": {
@@ -616,19 +616,19 @@
           "answer": "唔使。Wat2Do 對學生完全免費，唔使開帳戶都可以瀏覽所有活動。登入之後就可以將活動標記為「會去」同收提醒。"
         },
         "clubs": {
-          "question": "我嘅組織要唔要登記？",
-          "answer": "唔使。只要你嘅組織喺公開 Instagram 帳戶公佈活動，Wat2Do 就會自己擷取。你都可以認領組織專頁嚟管理。"
+          "question": "我嘅學會使唔使登記？",
+          "answer": "唔使。只要你嘅學會喺公開 Instagram 帳戶公佈活動，Wat2Do 就會自動收錄。你都可以認領學會專頁嚟管理。"
         },
         "speed": {
           "question": "新活動幾快會出現？",
-          "answer": "大部分新活動喺組織 post 完 19 個鐘之內就會出現。"
+          "answer": "大部分新活動喺學會出 post 之後 19 個鐘內就會出現。"
         },
         "submit": {
           "question": "我可唔可以自己加活動？",
           "answer": "可以。喺活動頁面提交就得。上載海報，Wat2Do 會幫你填好詳細資料。"
         },
         "schools": {
-          "question": "Wat2Do 喺邊啲學校有？",
+          "question": "邊啲學校有 Wat2Do？",
           "answer": "Wat2Do 而家覆蓋加拿大同美國 {{count}} 間學校。每間學校都有自己嘅 feed，你可以喺頁面頂部切換學校。",
           "answer_other": "Wat2Do 而家覆蓋加拿大同美國 {{count}} 間學校。每間學校都有自己嘅 feed，你可以喺頁面頂部切換學校。"
         }
