@@ -15,13 +15,13 @@
     "backToTop": "العودة إلى الأعلى",
     "cancelled": "ملغى",
     "registration": "تسجيل",
-    "registrationRequired": "يتطلب التسجيل",
+    "registrationRequired": "التسجيل مطلوب",
     "price": "السعر: {{price}}",
     "active": "نشط",
     "inactive": "غير نشط",
     "yes": "نعم",
     "no": "لا",
-    "live": "مباشر",
+    "live": "الآن",
     "none": "لا يوجد",
     "noDescription": "لا يوجد وصف",
     "justNow": "الآن",
@@ -31,26 +31,26 @@
     "hourAgo_other": "قبل {{count}} ساعة",
     "dayAgo": "قبل {{count}} يوم",
     "dayAgo_other": "قبل {{count}} يوم",
-    "minuteAgoCompact": "{{count}} دقيقة مضت",
-    "hourAgoCompact": "{{count}} ساعة مضت",
-    "dayAgoCompact": "{{count}} يوم مضى",
+    "minuteAgoCompact": "قبل {{count}} د",
+    "hourAgoCompact": "قبل {{count}} س",
+    "dayAgoCompact": "قبل {{count}} ي",
     "moreFilters": "مزيد من الفلاتر",
-    "event": "حدث",
-    "events": "أحداث",
+    "event": "فعالية",
+    "events": "فعاليات",
     "generating": "جارٍ الإنشاء...",
     "pleaseWait": "الرجاء الانتظار...",
-    "submitting": "جاري الإرسال...",
-    "uploading": "جاري التحميل...",
-    "loading": "جاري التحميل...",
-    "loadingStatus": "تحميل",
-    "loadingPage": "جاري تحميل الصفحة...",
+    "submitting": "جارٍ الإرسال...",
+    "uploading": "جارٍ الرفع...",
+    "loading": "جارٍ التحميل...",
+    "loadingStatus": "جارٍ التحميل",
+    "loadingPage": "جارٍ تحميل الصفحة...",
     "actions": "الإجراءات",
     "view": "عرض",
-    "never": "أبداً",
+    "never": "أبدًا",
     "back": "رجوع",
     "continue": "متابعة",
     "tryAgain": "حاول مرة أخرى",
-    "at": "في",
+    "at": "الساعة",
     "of": "من",
     "share": "مشاركة",
     "export": "تصدير",
@@ -62,7 +62,7 @@
     "copied": "تم النسخ",
     "copy": "نسخ",
     "copyFailed": "تعذر النسخ. حدد النص وانسخه بنفسك.",
-    "closeDialog": "إغلاق الحوار",
+    "closeDialog": "إغلاق النافذة",
     "select": "اختر…",
     "selectPlaceholder": "اختر...",
     "imageLoadErrorAlt": "حدث خطأ أثناء تحميل الصورة",
@@ -88,7 +88,7 @@
     "newlyAddedFilter": {
       "last24Hours": "جديد"
     },
-    "addedToWat2Do": "أُضيف إلى Wat2Do",
+    "addedToWat2Do": "تمت الإضافة إلى Wat2Do في",
     "postedBy": "نُشر بواسطة",
     "scrollBack": "التمرير للخلف",
     "scrollForward": "التمرير للأمام"
@@ -99,16 +99,16 @@
     "refreshPage": "تحديث الصفحة"
   },
   "navigation": {
-    "events": "الأحداث",
-    "submit": "إرسال",
-    "clubs": "المنظمات",
+    "events": "الفعاليات",
+    "submit": "إضافة",
+    "clubs": "الأندية",
     "positions": "المناصب",
     "myEvents": "فعالياتي",
     "admin": "الإدارة",
     "adminPanel": "لوحة المسؤول",
-    "clubPanel": "لوحة المنظمة",
-    "clubPanelTooltip": "إدارة منظمتك",
-    "mission": "المهمة",
+    "clubPanel": "لوحة النادي",
+    "clubPanelTooltip": "إدارة ناديك",
+    "mission": "رسالتنا",
     "about": "من نحن",
     "primary": "التنقل الرئيسي",
     "openMenu": "فتح قائمة التنقل",
@@ -118,7 +118,7 @@
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "نريد دعم مشروع بالقرب من {{schoolName}} عبر الإعلان عنه هنا مجانًا.",
+      "message": "نريد دعم نشاط تجاري بالقرب من {{schoolName}} عبر الإعلان عنه هنا مجانًا.",
       "cta": "إرسال نموذج"
     },
     "examSeason": {
@@ -133,8 +133,8 @@
       "ctaWithoutPost": "عرض الفعالية"
     },
     "termStart": {
-      "spring": "يبدأ فصل الربيع الدراسي يوم {{date}}. ترقّبوا المزيد من الفعاليات! 🎒",
-      "winter": "يبدأ فصل الشتاء الدراسي يوم {{date}}. ترقّبوا المزيد من الفعاليات! 🎒"
+      "spring": "يبدأ فصل الربيع الدراسي يوم {{date}}. ترقّب المزيد من الفعاليات! 🎒",
+      "winter": "يبدأ فصل الشتاء الدراسي يوم {{date}}. ترقّب المزيد من الفعاليات! 🎒"
     }
   },
   "cookieChoice": {
@@ -158,15 +158,15 @@
   },
   "modals": {
     "welcome": {
-      "title": "مرحبًا بكم في wat2do",
-      "description": "اكتشف فعاليات الحرم الجامعي، تواصل مع المنظمات، ولا تفوت ما يحدث."
+      "title": "مرحبًا بك في wat2do",
+      "description": "اكتشف فعاليات الحرم الجامعي، وتواصل مع الأندية، ولا تفوّت ما يحدث."
     },
     "signIn": {
       "title": "تسجيل الدخول",
       "description": "اختر كيفية المتابعة",
       "username": "اسم المستخدم",
       "signInToSavePreferences": "سجّل الدخول لحفظ التفضيلات",
-      "continueWithGoogle": "المتابعة مع Google"
+      "continueWithGoogle": "المتابعة باستخدام Google"
     },
     "signOut": {
       "logOut": "تسجيل الخروج"
@@ -182,30 +182,30 @@
       "selected": "مختار"
     },
     "allSet": {
-      "title": "تم كل شيء!",
+      "title": "كل شيء جاهز!",
       "description": "أنت جاهز لبدء استكشاف الفعاليات",
       "year": "السنة",
       "firstYear": "السنة الأولى",
-      "returningStudent": "طالب عائد",
+      "returningStudent": "طالب مستمر",
       "startExploring": "ابدأ الاستكشاف"
     },
     "otp": {
       "description": "أدخل الرمز المكون من 6 أرقام المرسل إلى {{email}}",
-      "verifying": "جارِ التحقق...",
+      "verifying": "جارٍ التحقق...",
       "enterCode": "أدخل رمز التحقق",
       "changeEmail": "تغيير البريد الإلكتروني",
-      "verifyEmail": "تحقق من بريدك الإلكتروني"
+      "verifyEmail": "تأكيد بريدك الإلكتروني"
     }
   },
   "filters": {
-    "filtersHeader": "مرشحات",
+    "filtersHeader": "الفلاتر",
     "resetFilters": "إعادة ضبط الفلاتر",
     "date": "التاريخ",
     "startsFrom": "يبدأ من",
     "startDate": "تاريخ البدء",
     "startTime": "وقت البدء",
     "title": "العنوان",
-    "location": "الموقع",
+    "location": "المكان",
     "price": "السعر",
     "minimumPrice": "الحد الأدنى للسعر",
     "added_at": "تمت الإضافة حديثًا",
@@ -227,22 +227,22 @@
     "going": "سأحضر",
     "dateRange": "نطاق التاريخ",
     "dayOfWeek": "يوم الأسبوع",
-    "onlyShowEventsRequiringRegistration": "عرض الأحداث التي تتطلب التسجيل فقط",
+    "onlyShowEventsRequiringRegistration": "عرض الفعاليات التي تتطلب التسجيل فقط",
     "maxPrice": "أقصى سعر",
     "asc": "تصاعدي",
     "desc": "تنازلي",
     "ascending": "تصاعدي",
     "descending": "تنازلي",
-    "club": "منظمة",
-    "searchClub": "البحث عن منظمة...",
-    "noClubs": "لا توجد منظمات متاحة",
+    "club": "النادي",
+    "searchClub": "ابحث عن نادٍ...",
+    "noClubs": "لا توجد أندية متاحة",
     "anyPrice": "أي سعر",
     "clearSection": "مسح {{section}}",
     "allLocations": "كل الأماكن",
     "hostScope": {
       "label": "الجهة المنظمة للفعاليات",
-      "clubs": "المنظمات فقط",
-      "all": "المنظمات والجامعة",
+      "clubs": "الأندية فقط",
+      "all": "الأندية والجامعة",
       "institutional": "الجامعة فقط"
     },
     "otherPlaces": "أماكن أخرى",
@@ -269,15 +269,15 @@
     "personal": "شخصي",
     "personalSettings": "الإعدادات الشخصية",
     "commandPalette": "لوحة الأوامر",
-    "commandPaletteDescription": "البحث عن الأوامر، الإجراءات، والإعدادات",
+    "commandPaletteDescription": "البحث في الأوامر والإجراءات والإعدادات",
     "commandPaletteDescriptionDefault": "البحث عن أمر للتنفيذ...",
     "typeCommand": "اكتب أمرًا أو ابحث...",
-    "searchEvents": "البحث عن الأحداث",
-    "showTodaysEvents": "عرض أحداث اليوم",
-    "showFreeEvents": "عرض الأحداث المجانية",
-    "showPersonalizedEvents": "عرض الأحداث المخصصة",
+    "searchEvents": "البحث عن الفعاليات",
+    "showTodaysEvents": "عرض فعاليات اليوم",
+    "showFreeEvents": "عرض الفعاليات المجانية",
+    "showPersonalizedEvents": "عرض الفعاليات المخصصة",
     "openFilters": "فتح الفلاتر",
-    "createNewEvent": "إرسال فعالية",
+    "createNewEvent": "إضافة فعالية",
     "goingEvents": "الفعاليات التي سأحضرها",
     "notificationPreferences": "تفضيلات الإشعارات",
     "themeAppearance": "المظهر والسمات",
@@ -296,22 +296,22 @@
     "saturday": "السبت"
   },
   "forms": {
-    "eventImage": "صورة الحدث",
+    "eventImage": "صورة الفعالية",
     "selectCategory": "اختر الفئة",
     "selectCategories": "اختر الفئات",
-    "selectLocations": "اختر المواقع",
+    "selectLocations": "اختر الأماكن",
     "selectFoods": "اختر الأطعمة",
     "selectDays": "اختر الأيام",
     "selectDate": "اختر التاريخ",
-    "selectLocation": "اختر الموقع",
-    "locationPlaceholder": "مثال: MC 1234, SLC القاعة الكبرى",
+    "selectLocation": "اختر المكان",
+    "locationPlaceholder": "مثال: MC 1234 أو SLC Great Hall",
     "selectPackage": "اختر حزمة",
-    "eventTitlePlaceholder": "مثال: حديث تقني: AI في 2024",
-    "clubNamePlaceholder": "مثال: منظمة علوم الحاسوب",
-    "selectClub": "اختر منظمة",
-    "searchClubPlaceholder": "البحث عن المنظمات...",
-    "noClubFound": "لم يتم العثور على أي منظمة",
-    "descriptionPlaceholder": "أخبر الناس عن حدثك...",
+    "eventTitlePlaceholder": "مثال: محاضرة عن الذكاء الاصطناعي في 2024",
+    "clubNamePlaceholder": "مثال: نادي علوم الحاسوب",
+    "selectClub": "اختر ناديًا",
+    "searchClubPlaceholder": "ابحث عن الأندية...",
+    "noClubFound": "لم يتم العثور على أي نادٍ",
+    "descriptionPlaceholder": "أخبر الناس عن فعاليتك...",
     "sourceUrl": "رابط المصدر",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "يجب أن يكون هذا رابطًا، مثل instagram.com/p/abc.",
@@ -330,13 +330,13 @@
     },
     "pricePlaceholder": "0",
     "foodPlaceholder": "مثال: بيتزا، وجبات خفيفة",
-    "posterNamePlaceholder": "مثال: ملصق الحرم الجامعي الرئيسي رقم #1",
+    "posterNamePlaceholder": "مثال: ملصق الحرم الجامعي الرئيسي رقم 1",
     "urlPlaceholder": "https://example.com",
-    "chooseEvent": "اختر حدثًا",
+    "chooseEvent": "اختر فعالية",
     "addCategoryPlaceholder": "إضافة فئة...",
     "discordPlaceholder": "https://discord.gg/...",
-    "clickToUploadImage": "انقر لتحميل الصورة",
-    "clickToUpload": "انقر للتحميل",
+    "clickToUploadImage": "انقر لرفع الصورة",
+    "clickToUpload": "انقر للرفع",
     "livePreview": "معاينة مباشرة",
     "optionalDetails": "تفاصيل اختيارية",
     "name": "الاسم",
@@ -346,43 +346,43 @@
     "discard": "تجاهل",
     "save": "حفظ",
     "requiredInformation": "معلومات مطلوبة",
-    "clubName": "اسم المنظمة",
-    "clubType": "نوع المؤسسة",
+    "clubName": "اسم النادي",
+    "clubType": "نوع النادي",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "مستقل",
-    "clubNameRequired": "اسم المنظمة مطلوب",
+    "clubNameRequired": "اسم النادي مطلوب",
     "ownerEmail": "البريد الإلكتروني للمالك",
     "categories": "الفئات",
     "categoryRequired": "يجب اختيار فئة واحدة على الأقل",
     "add": "إضافة",
-    "clubPageUrl": "رابط صفحة المنظمة",
+    "clubPageUrl": "رابط صفحة النادي",
     "clubPageUrlPlaceholder": "مثال: https://example.com أو 123",
     "instagramHandle": "معرّف Instagram",
     "discordLink": "رابط Discord",
     "titleRequired": "العنوان مطلوب",
-    "clubRequired": "المنظمة مطلوبة",
+    "clubRequired": "النادي مطلوب",
     "occurrenceRequired": "أدخل تاريخًا ووقتًا صالحين على الأقل. يجب أن تكون النهاية بعد البداية.",
-    "locationRequired": "الموقع مطلوب",
-    "schoolRequired": "المدرسة مطلوبة",
+    "locationRequired": "المكان مطلوب",
+    "schoolRequired": "الجامعة مطلوبة",
     "pickDate": "اختر تاريخًا",
     "time": "الوقت",
-    "occurrences": "التواريخ",
+    "occurrences": "المواعيد",
     "startDateTime": "تاريخ ووقت البدء",
     "endDateTime": "تاريخ ووقت الانتهاء",
-    "addDate": "إضافة تاريخ",
-    "removeDate": "إزالة التاريخ",
+    "addDate": "إضافة موعد",
+    "removeDate": "إزالة الموعد",
     "foodProvided": "الطعام متوفر",
-    "registration": "يتطلب التسجيل",
+    "registration": "التسجيل مطلوب",
     "coverImage": "صورة الغلاف",
     "jsonEditor": "محرر JSON",
     "loadingEditor": "جارٍ تحميل المحرر...",
-    "clickToUploadOrPasteImage": "انقر لرفع صورة أو للصق",
-    "imageTypeError": "استخدم صورة JPEG, PNG, WebP، أو GIF.",
+    "clickToUploadOrPasteImage": "انقر لرفع صورة أو الصقها",
+    "imageTypeError": "استخدم صورة بصيغة JPEG أو PNG أو WebP أو GIF.",
     "skipImageUpload": "تخطَّ واملأ يدويًا"
   },
   "categories": {
     "artsAndCulture": "الفنون",
-    "academicsAndScience": "الأكاديميا",
+    "academicsAndScience": "الدراسة",
     "business": "الأعمال",
     "communityService": "خدمة المجتمع",
     "environment": "البيئة",
@@ -391,8 +391,8 @@
     "mediaAndWeb": "الإعلام",
     "politicsAndAdvocacy": "السياسة",
     "religionAndSpirituality": "الدين",
-    "events": "الأحداث",
-    "clubs": "المنظمات"
+    "events": "الفعاليات",
+    "clubs": "الأندية"
   },
   "locations": {
     "LAX": "LAX",
@@ -410,7 +410,7 @@
     "Salad": "سلطة",
     "Dessert": "حلوى",
     "Drinks": "مشروبات",
-    "Vegan": "نباتي",
+    "Vegan": "نباتي صرف",
     "Gluten-free": "خالٍ من الغلوتين"
   },
   "datePicker": {
@@ -419,21 +419,21 @@
     "pickDateTime": "اختر التاريخ والوقت"
   },
   "search": {
-    "placeholder": "ابحث عن الأحداث",
-    "clear": "مسح بحث الأحداث",
-    "ariaLabel": "قائمة الأحداث",
-    "suggestions": "الفعاليات والمنظمات المطابقة"
+    "placeholder": "ابحث عن الفعاليات",
+    "clear": "مسح بحث الفعاليات",
+    "ariaLabel": "قائمة الفعاليات",
+    "suggestions": "الفعاليات والأندية المطابقة"
   },
   "schools": {
-    "school": "المدرسة",
-    "selectSchool": "اختر المدرسة",
-    "searchPlaceholder": "ابحث في المدارس...",
+    "school": "الجامعة",
+    "selectSchool": "اختر الجامعة",
+    "searchPlaceholder": "ابحث عن جامعة...",
     "clearSearch": "مسح البحث",
-    "noSchoolFound": "لم يتم العثور على مدرسة.",
-    "unknownSubdomainDocumentTitle": "المدرسة غير موجودة | Wat2Do",
-    "unknownSubdomainTitle": "ليس لدينا هذا الحرم الجامعي بعد.",
-    "unknownSubdomainDescription": "لا توجد مدرسة باسم \"{{school}}\". اختر مدرستك لمعرفة ما يحدث فيها.",
-    "unknownSubdomainSuggestion": "لا توجد مدرسة باسم \"{{school}}\". هل تقصد {{suggestion}}؟"
+    "noSchoolFound": "لم يتم العثور على جامعة.",
+    "unknownSubdomainDocumentTitle": "الجامعة غير موجودة | Wat2Do",
+    "unknownSubdomainTitle": "هذه الجامعة ليست على Wat2Do بعد.",
+    "unknownSubdomainDescription": "لا توجد جامعة باسم \"{{school}}\". اختر جامعتك لمعرفة ما يحدث فيها.",
+    "unknownSubdomainSuggestion": "لا توجد جامعة باسم \"{{school}}\". هل تقصد {{suggestion}}؟"
   },
   "contact": {
     "hero": {
@@ -442,40 +442,40 @@
     },
     "about": {
       "title": "لماذا بنينا Wat2Do",
-      "summary": "يجمع Wat2Do فعاليات الأندية والطعام المجاني والحفلات وورش العمل والمناصب المفتوحة في الأندية بجامعات كندا والولايات المتحدة في مكان واحد، ويُحدَّث كل يوم. يبنيه ويديره Tony و Erica، وهما طالبان في جامعة University of Waterloo.",
-      "origin": "بدأ Wat2Do من الملل، ببساطة. أردنا أن نجد أنشطة في حرم جامعة University of Waterloo لكن لم تكن لدينا طريقة لرؤية كل شيء في مكان واحد. وعندما اكتشفنا طريقة لجمع الفعاليات من إنستغرام، عرفنا ما علينا فعله.",
-      "captured": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "captured_zero": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "captured_one": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "captured_two": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "captured_few": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدارس.",
-      "captured_many": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "captured_other": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} مدرسة.",
-      "belief": "الجامعة من أفضل الأوقات لتجربة شيء جديد. غالبًا ما تقيم أندية لم تكن تعلم بوجودها فعاليات ودودة ومنخفضة التكلفة ومفتوحة لجميع الطلاب، من ورش العمل وليالي الألعاب إلى الرياضة وغيرها. كثير منها يقدم طعامًا مجانيًا. وإن كنت تبحث عن وظيفة، فهناك أيضًا الكثير من الفعاليات التي ترعاها الشركات وليالي التواصل المهني.",
+      "summary": "يجمع Wat2Do فعاليات الأندية والطعام المجاني والحفلات وورش العمل والمناصب الشاغرة في الأندية بجامعات كندا والولايات المتحدة في مكان واحد، ويُحدَّث كل يوم. يبنيه ويديره Tony وErica، وهما طالبان في University of Waterloo.",
+      "origin": "بدأ Wat2Do من الملل، بكل بساطة. أردنا أن نجد ما نفعله في حرم University of Waterloo، لكن لم تكن لدينا طريقة لرؤية كل شيء في مكان واحد. وعندما اكتشفنا طريقة لجمع الفعاليات من Instagram، عرفنا ما علينا فعله.",
+      "captured": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "captured_zero": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "captured_one": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "captured_two": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "captured_few": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعات.",
+      "captured_many": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "captured_other": " منذ أغسطس 2025، جمع Wat2Do أكثر من {{events}} فعالية من {{groups}} نادٍ ومجموعة جامعية في {{count}} جامعة.",
+      "belief": "الجامعة من أفضل الأوقات لتجربة شيء جديد. كثيرًا ما تقيم أندية لم تكن تعلم بوجودها فعاليات ودّية وقليلة التكلفة ومفتوحة لجميع الطلاب، من ورش العمل وليالي الألعاب إلى الرياضة وغيرها. وكثير منها يقدم طعامًا مجانيًا أيضًا. وإن كنت تبحث عن وظيفة (عذرًا على الكلمة)، فهناك أيضًا الكثير من الفعاليات التي ترعاها الشركات وأمسيات التواصل المهني.",
       "problem": "لم تكن المشكلة يومًا أنه لا يوجد ما يمكن فعله، بل أننا نعرف بالفعاليات بعد أن تكون قد انتهت.",
-      "signature": "- Tony و Erica"
+      "signature": "- Tony وErica"
     },
     "features": {
       "title": "ماذا يمكنك أن تفعل على Wat2Do",
       "schools": {
-        "title": "بدّل المدرسة",
-        "desc": "استخدم قائمة المدارس في أعلى اليسار لترى ما يحدث في أي مدرسة."
+        "title": "بدّل الجامعة",
+        "desc": "استخدم قائمة الجامعات في أعلى الصفحة لترى ما يحدث في أي جامعة."
       },
       "discover": {
         "title": "شاهد ما يحدث",
         "desc": "شاهد الفعاليات المميزة والجديدة، وصفِّها حسب الطعام والسعر وغيرهما، واعرضها في وضع الشبكة أو الخريطة أو التقويم، وشاركها مع أصدقائك."
       },
       "positions": {
-        "title": "الوظائف المتاحة",
-        "desc": "تصفّح الوظائف والفرص المتاحة في الحرم الجامعي."
+        "title": "المناصب الشاغرة",
+        "desc": "تصفّح المناصب والفرص المتاحة في الحرم الجامعي."
       },
       "clubs": {
         "title": "دليل الأندية",
-        "desc": "شاهد جميع الأندية في مدرستك، وطالب بملكية ناديك كعضو في الإدارة لتتولى إدارة صفحته."
+        "desc": "شاهد جميع الأندية في جامعتك، وإذا كنت من إدارة أحدها فطالب به لتدير صفحته."
       },
       "submit": {
         "title": "أضف ما لديك!",
-        "desc": "أضف فعالية أو وظيفة أو ناديًا غير مدرج بعد."
+        "desc": "أضف فعالية أو منصبًا أو ناديًا غير مدرج بعد."
       },
       "account": {
         "title": "سجّل الدخول لتحصل على المزيد",
@@ -485,30 +485,30 @@
     "help": {
       "title": "كيف يمكنك مساعدتنا",
       "description": "علّق ملصقات Wat2Do في الحرم الجامعي لمساعدة الطلاب الآخرين على اكتشاف الفعاليات قبل بدئها. يوفر لك برنامج الملصقات كل ما تحتاجه للبدء.",
-      "action": "ساعدنا بملصقات الحرم الجامعي"
+      "action": "ساعدنا في نشر الملصقات"
     },
     "form": {
       "title": "تواصل معنا",
       "description": "أرسل الأسئلة أو الاقتراحات أو التصحيحات أو أفكار الشراكة مباشرة إلى فريق Wat2Do.",
       "email": "عنوان البريد الإلكتروني",
       "emailPlaceholder": "you@example.com",
-      "message": "رسالة",
+      "message": "الرسالة",
       "messagePlaceholder": "كيف يمكننا المساعدة؟",
-      "submit": "إرسال رسالة",
+      "submit": "إرسال الرسالة",
       "sending": "جارٍ إرسال الرسالة...",
       "success": "شكرًا لتواصلك معنا. لقد تم إرسال رسالتك.",
       "sendAnother": "إرسال رسالة أخرى",
       "error": "لم نتمكن من إرسال رسالتك. يرجى المحاولة مرة أخرى."
     },
     "funding": {
-      "text": "نحن ممتنون للغاية لدعم التمويل من ",
+      "text": "نحن ممتنون للغاية للدعم المالي من ",
       "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " لـ Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Student Life Endowment Fund شعار"
+      "wusa": " التابع لـ Waterloo Undergraduate Student Association (WUSA).",
+      "logoAlt": "شعار Student Life Endowment Fund"
     },
     "actions": {
-      "browse": "تصفح الأحداث",
-      "explore": "استكشاف المنظمات"
+      "browse": "تصفح الفعاليات",
+      "explore": "استكشاف الأندية"
     },
     "photos": {
       "label": "زياراتنا للجامعات",
@@ -518,8 +518,8 @@
       "position": "{{current}} من {{total}}"
     },
     "businessSupport": {
-      "title": "ادعم مشروعًا بالقرب من {{schoolName}}",
-      "description": "رشّح مشروعًا قريبًا يحتاج إلى دعم الطلاب.",
+      "title": "ادعم نشاطًا تجاريًا بالقرب من {{schoolName}}",
+      "description": "رشّح نشاطًا تجاريًا قريبًا يحتاج إلى دعم الطلاب.",
       "formTitle": "رشّح نشاطًا تجاريًا",
       "formDescription": "أخبرنا لماذا يستحق الدعم. نراجع كل ترشيح قبل عرض أي نشاط تجاري.",
       "fields": {
@@ -531,11 +531,11 @@
         },
         "website": {
           "label": "رابط الموقع الإلكتروني أو حساب التواصل الاجتماعي (اختياري)",
-          "hint": "استخدم https:// أو http:// في بداية الرابط الكامل."
+          "hint": "اكتب الرابط كاملًا مع https أو http في بدايته."
         },
         "discount": {
           "label": "خصم لمستخدمي wat2do (اختياري)",
-          "hint": "مثلاً خصم 10%. اذكر كيفية الحصول عليه وأي شروط."
+          "hint": "مثلًا خصم 10%. اذكر كيفية الحصول عليه وأي شروط."
         },
         "reasonForSupport": {
           "label": "لماذا يحتاج هذا النشاط التجاري إلى الدعم؟"
@@ -562,28 +562,28 @@
       "validation": {
         "required": "يرجى ملء هذا الحقل.",
         "email": "أدخل عنوان بريد إلكتروني صالحًا.",
-        "website": "أدخل رابطًا صالحًا مع http:// أو https:// في بدايته.",
+        "website": "أدخل رابطًا صالحًا يبدأ بـ https أو http.",
         "tooLong": "استخدم {{maximum}} حرفًا أو أقل.",
         "messageTooLong": "ترشيحك طويل جدًا. يرجى اختصار إجاباتك."
       }
     },
     "schools": {
-      "title": "كل الحرم الجامعية على Wat2Do",
-      "description": "فعاليات النوادي والطعام المجاني والحفلات والأدوار المفتوحة في نوادي الجامعات في كندا والولايات المتحدة. اختر حرمك الجامعي لترى ما يحدث."
+      "title": "كل الجامعات على Wat2Do",
+      "description": "فعاليات الأندية والطعام المجاني والحفلات والمناصب الشاغرة في الأندية بجامعات كندا والولايات المتحدة. اختر جامعتك لترى ما يحدث فيها."
     }
   },
   "landing": {
     "hero": {
       "badges": {
         "free": "مجاني، بلا حساب",
-        "source": "مأخوذ من إنستغرام"
+        "source": "مأخوذ من Instagram"
       },
       "titleLeadBefore": "كل",
       "titleWords": {
         "event": "فعالية في الحرم الجامعي",
         "networking": "فرصة تواصل في الحرم الجامعي",
         "social": "فعالية اجتماعية في الحرم الجامعي",
-        "position": "منصب في نادٍ في الحرم الجامعي"
+        "position": "منصب في نادٍ جامعي"
       },
       "primaryAction": "تصفح الفعاليات",
       "secondaryAction": "من نحن"
@@ -597,7 +597,7 @@
           "description": "متابعتك لنادٍ لا تعني أنك سترى منشوراته. Instagram يختار ما يصلك، ونادرًا ما تتفوق إعلانات الفعاليات على كل شيء آخر في صفحتك."
         },
         "scattered": {
-          "title": "مئات النوادي، ولا صفحة تجمعها",
+          "title": "مئات الأندية، ولا صفحة تجمعها",
           "description": "الأندية والجمعيات والفرق تنشر كلٌّ على حسابه الخاص. لا يمكنك متابعة المئات منها، فتعرف بما يصادف أن يعيد أصدقاؤك نشره."
         },
         "late": {
@@ -618,16 +618,16 @@
         "clubsLabel_zero": "نادٍ نتابعه في {{school}}",
         "clubsLabel_one": "نادٍ نتابعه في {{school}}",
         "clubsLabel_two": "ناديان نتابعهما في {{school}}",
-        "clubsLabel_few": "نوادٍ نتابعها في {{school}}",
-        "clubsLabel_many": "نادٍ نتابعه في {{school}}",
+        "clubsLabel_few": "أندية نتابعها في {{school}}",
+        "clubsLabel_many": "ناديًا نتابعه في {{school}}",
         "clubsLabel_other": "نادٍ نتابعه في {{school}}",
-        "upcomingLabel": "فعالية قادمة الآن",
-        "upcomingLabel_zero": "فعالية قادمة الآن",
-        "upcomingLabel_one": "فعالية قادمة الآن",
-        "upcomingLabel_two": "فعاليتان قادمتان الآن",
-        "upcomingLabel_few": "فعاليات قادمة الآن",
-        "upcomingLabel_many": "فعالية قادمة الآن",
-        "upcomingLabel_other": "فعالية قادمة الآن",
+        "upcomingLabel": "فعالية قادمة",
+        "upcomingLabel_zero": "فعالية قادمة",
+        "upcomingLabel_one": "فعالية قادمة",
+        "upcomingLabel_two": "فعاليتان قادمتان",
+        "upcomingLabel_few": "فعاليات قادمة",
+        "upcomingLabel_many": "فعالية قادمة",
+        "upcomingLabel_other": "فعالية قادمة",
         "newLabel": "فعالية جديدة خلال آخر 7 أيام",
         "newLabel_zero": "فعالية جديدة خلال آخر 7 أيام",
         "newLabel_one": "فعالية جديدة خلال آخر 7 أيام",
@@ -649,23 +649,23 @@
         "freeFoodLabel_other": "فعالية قادمة بطعام مجاني",
         "freeFoodLabel_two": "فعاليتان قادمتان بطعام مجاني",
         "freeFoodLabel_zero": "فعالية قادمة بطعام مجاني",
-        "positionsLabel": "منصب مفتوح في نادٍ",
-        "positionsLabel_few": "مناصب مفتوحة في الأندية",
-        "positionsLabel_many": "منصبًا مفتوحًا في الأندية",
-        "positionsLabel_one": "منصب مفتوح في نادٍ",
-        "positionsLabel_other": "منصب مفتوح في الأندية",
-        "positionsLabel_two": "منصبان مفتوحان في الأندية",
-        "positionsLabel_zero": "منصب مفتوح في الأندية"
+        "positionsLabel": "منصب شاغر في الأندية",
+        "positionsLabel_few": "مناصب شاغرة في الأندية",
+        "positionsLabel_many": "منصبًا شاغرًا في الأندية",
+        "positionsLabel_one": "منصب شاغر في الأندية",
+        "positionsLabel_other": "منصب شاغر في الأندية",
+        "positionsLabel_two": "منصبان شاغران في الأندية",
+        "positionsLabel_zero": "منصب شاغر في الأندية"
       }
     },
     "features": {
       "filters": {
         "title": "طعام مجاني بنقرة واحدة",
-        "description": "فعّل الطعام المجاني فتعرض الصفحة الفعاليات المجانية التي فيها طعام فقط. وضيّق النتائج حسب اليوم والسعر والنادي والمكان."
+        "description": "فعّل «طعام مجاني» فتعرض الصفحة الفعاليات المجانية التي فيها طعام فقط. وضيّق النتائج أكثر حسب اليوم والسعر والنادي والمكان."
       },
       "clubs": {
-        "title": "اكتشف نوادي لم تكن تعرف بوجودها",
-        "description": "تصفّح النوادي في {{school}} وتابع ما يعجبك منها. وعندما تريد المشاركة، تجد مناصبها المتاحة معروضة أيضًا."
+        "title": "اكتشف أندية لم تكن تعرف بوجودها",
+        "description": "تصفّح الأندية في {{school}} وتابع ما يعجبك منها. وعندما تريد المشاركة، تجد مناصبها الشاغرة معروضة أيضًا."
       }
     },
     "faq": {
@@ -688,14 +688,14 @@
           "answer": "نعم. أرسلها من صفحة الفعاليات. ارفع الملصق وسيملأ Wat2Do التفاصيل عنك."
         },
         "schools": {
-          "question": "في أي مدارس يتوفر Wat2Do؟",
-          "answer": "Wat2Do متوفر في {{count}} مدرسة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_zero": "Wat2Do متوفر في {{count}} مدرسة حاليًا. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_one": "Wat2Do متوفر في {{count}} مدرسة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_two": "Wat2Do متوفر في {{count}} مدرستين في كندا والولايات المتحدة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_few": "Wat2Do متوفر في {{count}} مدارس في كندا والولايات المتحدة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_many": "Wat2Do متوفر في {{count}} مدرسة في كندا والولايات المتحدة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة.",
-          "answer_other": "Wat2Do متوفر في {{count}} مدرسة في كندا والولايات المتحدة. لكل مدرسة صفحتها الخاصة، ويمكنك التبديل بين المدارس من أعلى الصفحة."
+          "question": "في أي جامعات يتوفر Wat2Do؟",
+          "answer": "Wat2Do متوفر في {{count}} جامعة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_zero": "Wat2Do متوفر في {{count}} جامعة في كندا والولايات المتحدة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_one": "Wat2Do متوفر في {{count}} جامعة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_two": "Wat2Do متوفر في {{count}} جامعتين في كندا والولايات المتحدة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_few": "Wat2Do متوفر في {{count}} جامعات في كندا والولايات المتحدة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_many": "Wat2Do متوفر في {{count}} جامعة في كندا والولايات المتحدة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة.",
+          "answer_other": "Wat2Do متوفر في {{count}} جامعة في كندا والولايات المتحدة. لكل جامعة صفحتها الخاصة، ويمكنك التبديل بين الجامعات من أعلى الصفحة."
         }
       }
     },
@@ -714,12 +714,12 @@
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "صنعه طلاب، من أجل الطلاب.",
     "social": "تواصل اجتماعي",
-    "campuses": "الحرم الجامعية",
-    "allCampuses": "كل الحرم الجامعية"
+    "campuses": "الجامعات",
+    "allCampuses": "كل الجامعات"
   },
   "notFound": {
     "title": "هذه الصفحة غير موجودة.",
-    "description": "قد يكون الرابط معطلاً أو ربما نُقلت الصفحة. ارجع وابحث عن شيء تفعله.",
+    "description": "قد يكون الرابط معطلًا أو ربما نُقلت الصفحة. ارجع وابحث عن شيء تفعله.",
     "browseEvents": "تصفح الفعاليات",
     "browseClubs": "تصفح الأندية"
   }
