@@ -948,7 +948,7 @@ test("school carousel loads the cached static photo directly with accessible nav
   expect(html).toContain('aria-live="polite"');
   expect(html).toContain('object-contain');
   expect(html.match(/<h1 /g)).toHaveLength(1);
-  expect(html).toMatch(/<h1[^>]*>contact\.hero\.line1 contact\.hero\.line2<\/h1>/);
+  expect(html).toMatch(/<h1[^>]*>contact\.hero<\/h1>/);
   // The greeting uses the measured transparent face, not painted corner glyphs.
   expect(html).toContain('data-slot="event-image-face"');
 });

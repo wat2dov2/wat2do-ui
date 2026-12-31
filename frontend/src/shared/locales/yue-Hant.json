@@ -411,10 +411,7 @@
     "unknownSubdomainSuggestion": "「{{school}}」冇對應嘅學校。你係咪想搵 {{suggestion}}？"
   },
   "contact": {
-    "hero": {
-      "line1": "好高興",
-      "line2": "認識你！"
-    },
+    "hero": "好高興認識你！",
     "about": {
       "title": "我哋點解建立 Wat2Do",
       "summary": "Wat2Do 將加拿大同美國大學嘅學會活動、免費嘢食、派對、工作坊同學會職位空缺集中喺同一個地方，每日更新。Wat2Do 由 University of Waterloo 嘅兩位學生 Tony 同 Erica 打造同營運。",

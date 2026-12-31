@@ -126,7 +126,7 @@ export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean
           <BadgeMask variant="bottom-left" cutout containerRef={registerCorner("bottom-left")}>
             {/* The loading state streams ahead of the page, so its copy of the title is no heading: the page has one h1. */}
             <Title aria-hidden={isLoading || undefined} className="min-w-0 break-words px-3 py-2 font-sans text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
-              {t("contact.hero.line1")} {t("contact.hero.line2")}
+              {t("contact.hero")}
             </Title>
           </BadgeMask>
         </div>

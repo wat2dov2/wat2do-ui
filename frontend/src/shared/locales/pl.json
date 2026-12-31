@@ -426,10 +426,7 @@
     "unknownSubdomainSuggestion": "Pod adresem „{{school}}” nie ma żadnej uczelni. Czy chodziło Ci o {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Miło Cię",
-      "line2": "poznać!"
-    },
+    "hero": "Miło Cię poznać!",
     "about": {
       "title": "Dlaczego zbudowaliśmy Wat2Do",
       "summary": "Wat2Do zbiera w jednym miejscu wydarzenia klubów, darmowe jedzenie, imprezy, warsztaty i otwarte stanowiska w klubach na uczelniach w Kanadzie i USA, aktualizowane codziennie. Tony i Erica, studenci University of Waterloo, tworzą je i prowadzą.",

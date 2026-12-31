@@ -411,10 +411,7 @@
     "unknownSubdomainSuggestion": "There is no school at \"{{school}}\". Did you mean {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Nice to",
-      "line2": "meet you!"
-    },
+    "hero": "Nice to meet you!",
     "about": {
       "title": "Why we built Wat2Do",
       "summary": "Wat2Do tracks the club events, free food, parties, workshops and open club roles at universities across Canada and the US, all in one place and updated every day. Tony and Erica, two University of Waterloo students, build and run it.",

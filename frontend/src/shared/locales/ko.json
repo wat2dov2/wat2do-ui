@@ -411,10 +411,7 @@
     "unknownSubdomainSuggestion": "\"{{school}}\"에 해당하는 학교가 없어요. 혹시 {{suggestion}}을(를) 찾으셨나요?"
   },
   "contact": {
-    "hero": {
-      "line1": "만나서",
-      "line2": "반가워요!"
-    },
+    "hero": "만나서 반가워요!",
     "about": {
       "title": "Wat2Do를 만든 이유",
       "summary": "Wat2Do는 캐나다와 미국 대학의 동아리 이벤트, 무료 음식, 파티, 워크숍, 동아리 모집 포지션을 한곳에 모아 매일 업데이트해요. University of Waterloo 학생인 Tony와 Erica가 만들고 운영해요.",

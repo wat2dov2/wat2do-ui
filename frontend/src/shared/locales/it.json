@@ -421,10 +421,7 @@
     "unknownSubdomainSuggestion": "Non c'è nessuna università all'indirizzo \"{{school}}\". Intendevi {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Felici di",
-      "line2": "conoscerti!"
-    },
+    "hero": "Felici di conoscerti!",
     "about": {
       "title": "Perché abbiamo creato Wat2Do",
       "summary": "Wat2Do riunisce in un solo posto gli eventi dei club, il cibo gratis, le feste, i workshop e i ruoli aperti nei club delle università di Canada e Stati Uniti, e si aggiorna ogni giorno. Tony ed Erica, due studenti della University of Waterloo, lo creano e lo gestiscono.",

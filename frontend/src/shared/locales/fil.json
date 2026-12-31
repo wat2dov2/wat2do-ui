@@ -416,10 +416,7 @@
     "unknownSubdomainSuggestion": "Walang school sa \"{{school}}\". {{suggestion}} ba ang ibig mong sabihin?"
   },
   "contact": {
-    "hero": {
-      "line1": "Masaya kaming",
-      "line2": "makilala ka!"
-    },
+    "hero": "Masaya kaming makilala ka!",
     "about": {
       "title": "Bakit namin ginawa ang Wat2Do",
       "summary": "Pinagsasama-sama ng Wat2Do sa iisang lugar ang mga event ng club, libreng pagkain, party, workshop at mga bukas na posisyon sa club sa mga unibersidad sa Canada at US, at naa-update ito araw-araw. Sina Tony at Erica, dalawang estudyante ng University of Waterloo, ang gumawa at nagpapatakbo nito.",

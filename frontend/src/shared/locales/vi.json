@@ -411,10 +411,7 @@
     "unknownSubdomainSuggestion": "Không có trường nào ở \"{{school}}\". Ý bạn là {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Rất vui được",
-      "line2": "gặp bạn!"
-    },
+    "hero": "Rất vui được gặp bạn!",
     "about": {
       "title": "Tại sao chúng tôi xây dựng Wat2Do",
       "summary": "Wat2Do tổng hợp sự kiện câu lạc bộ, đồ ăn miễn phí, tiệc tùng, workshop và các vị trí đang mở trong câu lạc bộ tại các trường đại học ở Canada và Mỹ về một nơi, cập nhật mỗi ngày. Tony và Erica, hai sinh viên University of Waterloo, xây dựng và vận hành Wat2Do.",
