@@ -809,7 +809,7 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
         ..CAREER
     };
     let hour = 60;
-    event(&db, away, "Tech Club", "Away, unsaid", hour, &CAREER).await;
+    let unsaid = event(&db, away, "Tech Club", "Away, unsaid", hour, &CAREER).await;
     event(
         &db,
         home,
@@ -819,7 +819,7 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
         &with("members", false),
     )
     .await;
-    event(
+    let online = event(
         &db,
         away,
         "Tech Club",
@@ -885,6 +885,18 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
         .await
         .unwrap();
 
+    for (id, location) in [
+        (unsaid, "Google Waterloo"),
+        (online, "Online (Google Meet)"),
+    ] {
+        sqlx::query("UPDATE public.all_events SET location = $2 WHERE id = $1")
+            .bind(id)
+            .bind(location)
+            .execute(&db)
+            .await
+            .unwrap();
+    }
+
     let page = site.get(&student, "/premium/events").await;
     let order = [
         "Home, late",
@@ -912,6 +924,8 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
         (format!("school={home_slug}"), vec!["Home, late"]),
         ("school=no-such-school".to_owned(), vec![]),
         ("q=kaplan".to_owned(), vec!["Away, MCAT"]),
+        // At Google, and not on Google Meet.
+        ("q=google".to_owned(), vec!["Away, unsaid"]),
         (format!("q=School+{home_slug}"), vec!["Home, late"]),
         ("q=%25".to_owned(), vec![]),
     ] {

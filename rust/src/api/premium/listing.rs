@@ -208,13 +208,16 @@ pub(super) async fn narrowed_school(
 }
 
 /// The `WHERE` of one reader's list, on placeholders `$1` to `$5`: their
-/// school, `KEPT_TO_ONE_SCHOOL`, the topic, the school and the search.
+/// school, `KEPT_TO_ONE_SCHOOL`, the topic, the school and the search. The place
+/// is searched only when it is a real one: every "Google Meet" and "Microsoft
+/// Teams" would answer a search for the company.
 fn narrowed(item: &str, searched: &str) -> String {
     format!(
         "({item}.school_id = $1 OR l.open_to <> ALL($2)) \
          AND ($3::text IS NULL OR $3 = ANY({LISTED_UNDER})) \
          AND ($4::bigint IS NULL OR {item}.school_id = $4) \
-         AND ($5::text IS NULL OR strpos(lower(concat_ws(' ', {searched}, s.name, s.slug, \
+         AND ($5::text IS NULL OR strpos(lower(concat_ws(' ', {searched}, \
+             CASE WHEN l.online THEN NULL ELSE {item}.location END, s.name, s.slug, \
              array_to_string(l.companies, ' '))), lower($5)) > 0)"
     )
 }
@@ -239,7 +242,7 @@ pub async fn events(db: &PgPool, reader: Reader, query: &ListQuery) -> Result<Re
          FROM (SELECT 1) one LEFT JOIN page ON true ORDER BY page.place",
         distance("e"),
         career_events(),
-        narrowed("e", "e.title, coalesce(c.club_name, e.club), e.location"),
+        narrowed("e", "e.title, coalesce(c.club_name, e.club)"),
     );
     let school_id = narrowed_school(db, query.school.as_deref()).await?;
     let pagination = query.pagination();
@@ -308,7 +311,7 @@ pub async fn positions(
          ORDER BY shown.place",
         distance("p"),
         career_positions("$7", "$8"),
-        narrowed("p", "p.title, c.club_name, p.location"),
+        narrowed("p", "p.title, c.club_name"),
     );
     let school_id = narrowed_school(db, query.school.as_deref()).await?;
     let pagination = query.pagination();
