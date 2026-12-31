@@ -71,6 +71,14 @@ test("school clock controls display, not the live instant", () => {
   expect(isEventHappeningNow(event, now)).toBe(false);
 });
 
+test("a card's date keeps its month on a small phone: a weekday too long for it is shortened", () => {
+  const event = { occurrences: [{ dtstart_utc: "2027-01-11T17:00:00Z" }] };
+  const date = (locale: string) => formatCardDate(event, "America/Toronto", locale, new Date("2026-12-31T12:00:00Z"));
+  expect(date("en")).toBe("Monday, Jan 11");
+  expect(date("ru")).toBe("пн, 11 янв.");
+  expect(date("pt")).toBe("seg., 11 de jan.");
+});
+
 test("a card's date and time reuse their Intl formatters instead of building new ones", () => {
   const now = new Date("2026-09-15T05:00:00Z");
   formatCardDate(event, timeZone, "en-US", now);

@@ -267,9 +267,16 @@ export function getRecencyBadge(
 }
 
 /**
+ * Languages whose longest weekday and date ("понедельник, 22 марта") do not fit
+ * a card on a small phone, which would cut off the month.
+ */
+const SHORT_WEEKDAY_LANGUAGES = new Set(["de", "el", "kn", "ml", "pl", "pt", "ru", "te", "th", "uk", "vi"]);
+
+/**
  * Format an event date for compact card display.
  * Today and tomorrow use localized relative labels; later dates use the full
- * localized weekday so cards never abbreviate Monday to Mon, for example.
+ * localized weekday wherever it fits, so cards never abbreviate Monday to Mon,
+ * for example.
  */
 export function formatCardDate(
   event: { occurrences?: Occurrence[] },
@@ -293,7 +300,7 @@ export function formatCardDate(
     if (sameDay(day, addCalendarDays(today, 1))) return formatRelativeDate(1);
 
     return dateTimeFormat(locale, {
-      weekday: "long",
+      weekday: SHORT_WEEKDAY_LANGUAGES.has(locale) ? "short" : "long",
       month: "short",
       day: "numeric",
       timeZone,

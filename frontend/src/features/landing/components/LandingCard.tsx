@@ -63,11 +63,13 @@ export function LandingCard({ corners = {}, size = "section", face, bleed = fals
    * When a row's two badges do not both fit, the start one truncates and the
    * end one (a count, a price, an action) stays whole, up to most of the row.
    * Two fillets must fit between neighbouring notches, with room to spare.
+   * The notches are cut at fixed corners, left and right in every language, so
+   * the row does not turn around in right-to-left ones.
    */
   const row = (start: BadgeMaskVariant, end: BadgeMaskVariant, align: "start" | "end") =>
     corners[start] || corners[end] ? (
-      <div className={cn("relative z-10 flex gap-x-[calc(var(--notch-fillet)*3)]", align === "end" ? "items-end" : "items-start")}>
-        <div className="flex min-w-0 flex-1">{corner(start)}</div>
+      <div className={cn("relative z-10 flex gap-x-[calc(var(--notch-fillet)*3)] rtl:flex-row-reverse", align === "end" ? "items-end" : "items-start")}>
+        <div className="flex min-w-0 flex-1 rtl:justify-end">{corner(start)}</div>
         {corners[end] ? <div className="flex max-w-[70%] shrink-0">{corner(end)}</div> : null}
       </div>
     ) : null;
