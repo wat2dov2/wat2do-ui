@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Ciências da Saúde Aplicadas"
     },
     "stepProgress": "Etapa {{step}} de {{total}}",
+    "steps": {
+      "year": "Ano",
+      "emails": "E-mails"
+    },
+    "skip": "Pular",
     "doneTitle": "Tudo pronto!",
     "doneDescription": "Seu feed personalizado do campus está pronto. É hora de descobrir o que está acontecendo ao seu redor.",
     "doneButton": "Vamos explorar",

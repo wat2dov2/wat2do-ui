@@ -14,6 +14,8 @@ interface GooseDialogueProps {
   showBack?: boolean;
   /** Going on is under way (a save), so the button turns until it is done. */
   isNextBusy?: boolean;
+  /** The step still waits for its answer. */
+  isNextDisabled?: boolean;
 }
 
 export function GooseDialogue({
@@ -23,6 +25,7 @@ export function GooseDialogue({
   nextLabel,
   showBack = true,
   isNextBusy = false,
+  isNextDisabled = false,
 }: GooseDialogueProps) {
   const { t } = useTranslation();
   const { displayed, done, skip } = useTypewriter(message ?? "");
@@ -72,7 +75,7 @@ export function GooseDialogue({
           <Button
             type="button"
             size="sm"
-            disabled={isNextBusy}
+            disabled={isNextBusy || isNextDisabled}
             onMouseDown={onNext}
           >
             {isNextBusy ? <Spinner aria-hidden /> : null}

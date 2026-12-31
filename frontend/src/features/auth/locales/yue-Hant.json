@@ -76,6 +76,11 @@
       "appliedHealthSciences": "應用健康科學"
     },
     "stepProgress": "第 {{step}} 步，共 {{total}} 步",
+    "steps": {
+      "year": "年級",
+      "emails": "電郵"
+    },
+    "skip": "略過",
     "doneTitle": "一切就緒！",
     "doneDescription": "你嘅專屬校園 feed 準備好喇。去睇下身邊有咩搞緊啦。",
     "doneButton": "開始探索",

@@ -76,6 +76,11 @@
       "appliedHealthSciences": "応用健康科学部"
     },
     "stepProgress": "ステップ{{step}}/{{total}}",
+    "steps": {
+      "year": "学年",
+      "emails": "メール"
+    },
+    "skip": "スキップ",
     "doneTitle": "準備完了です！",
     "doneDescription": "自分だけのキャンパスフィードができました。まわりで何が起きているか、さっそく見てみましょう。",
     "doneButton": "見てみる",

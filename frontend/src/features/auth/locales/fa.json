@@ -76,6 +76,11 @@
       "appliedHealthSciences": "علوم کاربردی سلامت"
     },
     "stepProgress": "مرحله {{step}} از {{total}}",
+    "steps": {
+      "year": "سال تحصیل",
+      "emails": "ایمیل‌ها"
+    },
+    "skip": "رد کردن",
     "doneTitle": "همه چیز آماده است!",
     "doneDescription": "فید شخصی شما آماده است. وقتش است ببینید دور و برتان چه خبر است.",
     "doneButton": "شروع کنیم",

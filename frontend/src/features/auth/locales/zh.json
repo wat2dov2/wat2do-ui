@@ -76,6 +76,11 @@
       "appliedHealthSciences": "应用健康科学学院"
     },
     "stepProgress": "第 {{step}} 步，共 {{total}} 步",
+    "steps": {
+      "year": "年级",
+      "emails": "邮件"
+    },
+    "skip": "跳过",
     "doneTitle": "一切就绪！",
     "doneDescription": "你的专属校园活动推荐已经准备好了，快去看看身边有什么新鲜事吧。",
     "doneButton": "开始探索",

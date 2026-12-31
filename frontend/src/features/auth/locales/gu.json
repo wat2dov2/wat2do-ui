@@ -76,6 +76,11 @@
       "appliedHealthSciences": "એપ્લાઇડ હેલ્થ સાયન્સ"
     },
     "stepProgress": "પગલું {{step}} / {{total}}",
+    "steps": {
+      "year": "વર્ષ",
+      "emails": "ઇમેઇલ્સ"
+    },
+    "skip": "છોડો",
     "doneTitle": "બધું તૈયાર છે!",
     "doneDescription": "તમારી પસંદ મુજબની કેમ્પસ ફીડ તૈયાર છે. હવે જુઓ કે તમારી આસપાસ શું ચાલી રહ્યું છે.",
     "doneButton": "ચાલો જોઈએ",

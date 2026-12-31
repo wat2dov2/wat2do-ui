@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Științe aplicate ale sănătății"
     },
     "stepProgress": "Pasul {{step}} din {{total}}",
+    "steps": {
+      "year": "An de studiu",
+      "emails": "E-mailuri"
+    },
+    "skip": "Omite",
     "doneTitle": "Totul e gata!",
     "doneDescription": "Feedul tău personalizat din campus e gata. E timpul să descoperi ce se întâmplă în jurul tău.",
     "doneButton": "Hai să explorăm",

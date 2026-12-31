@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Toegepaste gezondheidswetenschappen"
     },
     "stepProgress": "Stap {{step}} van {{total}}",
+    "steps": {
+      "year": "Studiejaar",
+      "emails": "Mails"
+    },
+    "skip": "Overslaan",
     "doneTitle": "Je bent er klaar voor!",
     "doneDescription": "Je persoonlijke campusfeed staat klaar. Tijd om te ontdekken wat er bij jou in de buurt te doen is.",
     "doneButton": "Op ontdekking",

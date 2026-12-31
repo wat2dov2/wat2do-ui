@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Alkalmazott egészségtudomány"
     },
     "stepProgress": "Lépés: {{step}}/{{total}}",
+    "steps": {
+      "year": "Évfolyam",
+      "emails": "E-mailek"
+    },
+    "skip": "Kihagyás",
     "doneTitle": "Minden kész!",
     "doneDescription": "Kész a személyre szabott kampuszos hírfolyamod. Nézd meg, mi történik körülötted.",
     "doneButton": "Nézzünk körül",

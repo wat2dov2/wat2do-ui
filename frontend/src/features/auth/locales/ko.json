@@ -76,6 +76,11 @@
       "appliedHealthSciences": "응용보건과학"
     },
     "stepProgress": "{{total}}단계 중 {{step}}단계",
+    "steps": {
+      "year": "학년",
+      "emails": "이메일"
+    },
+    "skip": "건너뛰기",
     "doneTitle": "준비가 다 됐어요!",
     "doneDescription": "나만의 캠퍼스 피드가 준비됐어요. 주변에서 무슨 일이 있는지 둘러볼까요?",
     "doneButton": "둘러보기",

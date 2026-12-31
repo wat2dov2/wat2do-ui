@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Εφαρμοσμένες επιστήμες υγείας"
     },
     "stepProgress": "Βήμα {{step}} από {{total}}",
+    "steps": {
+      "year": "Έτος",
+      "emails": "Email"
+    },
+    "skip": "Παράλειψη",
     "doneTitle": "Όλα έτοιμα!",
     "doneDescription": "Η δική σου ροή για το campus είναι έτοιμη. Ώρα να δεις τι παίζει γύρω σου.",
     "doneButton": "Πάμε να δούμε",

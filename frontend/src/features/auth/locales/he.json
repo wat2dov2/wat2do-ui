@@ -76,6 +76,11 @@
       "appliedHealthSciences": "מדעי הבריאות היישומיים"
     },
     "stepProgress": "שלב {{step}} מתוך {{total}}",
+    "steps": {
+      "year": "שנה",
+      "emails": "מיילים"
+    },
+    "skip": "דילוג",
     "doneTitle": "הכול מוכן!",
     "doneDescription": "פיד הקמפוס האישי שלכם מוכן. הגיע הזמן לגלות מה קורה סביבכם.",
     "doneButton": "יוצאים לגלות",

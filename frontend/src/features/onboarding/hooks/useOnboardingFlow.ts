@@ -29,11 +29,15 @@ interface UseOnboardingFlowOptions {
    * the `?school=` query param). Defaults to an empty string.
    */
   initialSchool?: string;
+  /** The step to begin with, 1 to leave out the greeting. */
+  firstStep?: number;
 }
 
-export function useOnboardingFlow({ onComplete, initialSchool }: UseOnboardingFlowOptions) {
+export function useOnboardingFlow({ onComplete, initialSchool, firstStep = 0 }: UseOnboardingFlowOptions) {
   const { event_categories: eventCategories } = useAppConstants();
-  const [step, setStep] = useState(0);
+  const [reached, setStep] = useState(firstStep);
+  // Which steps an account gets is known once the page is live, after its first drawing.
+  const step = Math.max(reached, firstStep);
   const school = initialSchool ?? "";
   const totalSteps = useOnboardingStepCount(school);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
@@ -73,7 +77,7 @@ export function useOnboardingFlow({ onComplete, initialSchool }: UseOnboardingFl
       return;
     }
 
-    setStep((prev) => prev + 1);
+    setStep(step + 1);
   }, [
     validTopics,
     school,
@@ -86,8 +90,8 @@ export function useOnboardingFlow({ onComplete, initialSchool }: UseOnboardingFl
   ]);
 
   const goBack = useCallback(() => {
-    setStep((prev) => (prev <= 0 ? 0 : prev - 1));
-  }, []);
+    setStep(Math.max(step - 1, firstStep));
+  }, [step, firstStep]);
 
   return {
     currentStep: step,

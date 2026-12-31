@@ -76,6 +76,11 @@
       "appliedHealthSciences": "Sayansi tumizi za afya"
     },
     "stepProgress": "Hatua ya {{step}} kati ya {{total}}",
+    "steps": {
+      "year": "Mwaka",
+      "emails": "Barua pepe"
+    },
+    "skip": "Ruka",
     "doneTitle": "Uko tayari!",
     "doneDescription": "Matukio ya chuoni yanayokufaa yako tayari. Ni wakati wa kugundua kinachoendelea karibu nawe.",
     "doneButton": "Twende tuone",
