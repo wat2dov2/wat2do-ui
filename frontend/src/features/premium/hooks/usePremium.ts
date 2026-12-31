@@ -19,7 +19,6 @@ import {
   type CareerFilters,
   type CareerPage,
 } from "@/features/premium/api/premium.api";
-import type { ApiPremiumPlan } from "@/shared/generated";
 import { QP } from "@/shared/constants/queryParams";
 import { useMutableSearchParams } from "@/shared/hooks";
 import { toast } from "@/shared/hooks/use-toast";
