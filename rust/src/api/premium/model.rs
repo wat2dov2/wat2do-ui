@@ -3,7 +3,6 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -44,13 +43,22 @@ pub const TOPIC_FILTERS: &[&str] = &[
     "lsat",
 ];
 
-/// The `career_labels.open_to` words that let in a student of another school.
+/// `career_labels.open_to`, as `CareerOpenTo` spells it.
+pub const OPEN_TO: &[&str] = &[
+    "everyone",
+    "any_student",
+    "own_school",
+    "members",
+    "unknown",
+];
+
+/// Those that let in a student of another school.
 pub const OPEN_TO_OTHER_SCHOOLS: &[&str] = &["everyone", "any_student"];
 
-// What a career event or position is about. Finance covers investment banking, never quant.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, JsonSchema)]
+/// What a career event or position is about (`TOPICS`). Finance covers
+/// investment banking, never quant.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
-#[schemars(inline)]
 pub enum CareerTopic {
     Tech,
     Consulting,
@@ -85,18 +93,16 @@ pub enum CareerTopicFilter {
     Lsat,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-#[schemars(inline)]
 pub enum CareerExam {
     Mcat,
     Lsat,
 }
 
-// Whom an event or position lets in; `unknown` unless its text says so.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, JsonSchema)]
+/// Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
-#[schemars(inline)]
 pub enum CareerOpenTo {
     Everyone,
     AnyStudent,
@@ -105,9 +111,8 @@ pub enum CareerOpenTo {
     Unknown,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "lowercase")]
-#[schemars(inline)]
 pub enum CareerCompanyRole {
     Hosts,
     Sponsors,
@@ -226,6 +231,10 @@ pub struct CareerEvent<'a> {
 pub struct CareerPosition {
     #[serde(flatten)]
     pub position: PositionResponse,
+    /// The deadline its text states, which `deadline_date` often lacks.
+    #[schema(value_type = Option<String>, format = Date, required)]
+    #[serde(serialize_with = "json::option_date")]
+    pub closes_on: Option<NaiveDate>,
     #[serde(flatten)]
     pub labels: CareerLabels,
 }
@@ -406,13 +415,17 @@ pub struct CareerDataPosition {
     #[schema(value_type = Option<String>, format = DateTime, required)]
     #[serde(serialize_with = "json::option_datetime")]
     pub deadline_at: Option<DateTime<Utc>>,
+    /// The deadline its text states, which `deadline_date` often lacks.
+    #[schema(value_type = Option<String>, format = Date, required)]
+    #[serde(serialize_with = "json::option_date")]
+    pub closes_on: Option<NaiveDate>,
     #[schema(required)]
     pub place: Option<String>,
     pub school: CareerSchool,
     pub club: String,
     #[serde(flatten)]
     pub labels: CareerLabels,
-    /// The positions page of its school, searched for its title.
+    /// The page of its club on wat2do, which lists its open positions.
     pub url: String,
     pub source_url: String,
     #[schema(value_type = String, format = DateTime)]

@@ -23,6 +23,15 @@ pub fn shared(body: impl IntoResponse, policy: &SharedCache) -> Response {
     response
 }
 
+/// `body`, made for one person and right only now, which nothing may keep.
+pub fn never(body: impl IntoResponse) -> Response {
+    let mut response = body.into_response();
+    response
+        .headers_mut()
+        .insert(CACHE_CONTROL, HeaderValue::from_static("private, no-store"));
+    response
+}
+
 fn header_value(policy: &SharedCache) -> HeaderValue {
     HeaderValue::from_str(&format!(
         "public, max-age={}, s-maxage={}, stale-while-revalidate={}",

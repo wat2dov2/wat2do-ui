@@ -15,6 +15,7 @@ use super::agent::{ingest, link_registered_hosts, removed_from_school};
 use super::campus::{
     CampusEvent, Host, Outcome, drop_doubles, give_picture, list, organizations, seen, unpictured,
 };
+use super::career_labels::{self, Newer};
 use super::club_directories::queue;
 use super::directories::{Reads, Source, list_sources, mark_read};
 use super::fetch::GridPost;
@@ -24,7 +25,7 @@ use super::post_sweep::{Read, due_handles, night_plan_in, record, remember_sight
 use super::presort::{Batches, Verdict, settle};
 use super::team_photos::give;
 use super::title_svgs::{Checked, featured_to_draw};
-use crate::api::test_database::database;
+use crate::api::test_database::{self, database};
 use crate::controlbox::{Players, TeamPhotos};
 use crate::schools;
 use crate::time_zones::Tz;
@@ -2048,4 +2049,159 @@ async fn games_without_a_picture_get_their_own_teams_photos() {
     // The next read of the schedule changes nothing.
     assert_eq!(give(&db, &school, &games, &teams).await.unwrap(), 0);
     assert_eq!(shown().await, expected);
+}
+
+#[tokio::test]
+async fn career_labels_are_read_once_a_text_and_loaded_without_harm() {
+    let Some(db) = database() else { return };
+    let _labels = test_database::career_labels(&db).await;
+    let (school, _) = school(&db).await;
+    let club: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, school_id, status) \
+         VALUES ('Consulting \"Club\"', $1, 'approved') RETURNING id",
+    )
+    .bind(school)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let event = i64::from(listed(&db, school, &instagram_post(), "poster").await);
+    sqlx::query("UPDATE public.events SET description = E'Café\\nnight', club = '' WHERE id = $1")
+        .bind(event as i32)
+        .execute(&db)
+        .await
+        .unwrap();
+    let position: i64 = sqlx::query_scalar(
+        "INSERT INTO public.positions (club_id, school_id, title, description, position_type, \
+             requirements, source_url, added_at) \
+         VALUES ($1, $2, 'Analyst', 'Apply by Nov 14', 'executive', '[\"Excel\", \"Drive\"]', $3, \
+             '2026-12-20T02:00:00Z') RETURNING id",
+    )
+    .bind(club)
+    .bind(school)
+    .bind(format!("https://example.com/{}", Uuid::new_v4().simple()))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let ours = async || {
+        let mut due = career_labels::due(&db, &[], 100_000).await.unwrap();
+        due.retain(|item| {
+            (item.kind == "event" && item.item_id == event)
+                || (item.kind == "position" && item.item_id == position)
+        });
+        due
+    };
+    // An event with no date ahead is over: nothing to read.
+    assert_eq!(ours().await.len(), 1);
+    sqlx::query(
+        "INSERT INTO public.event_dates (event_id, dtstart_utc) VALUES ($1, now() + interval '1 day')",
+    )
+    .bind(event as i32)
+    .execute(&db)
+    .await
+    .unwrap();
+    let due = ours().await;
+    let slug: String = sqlx::query_scalar("SELECT name FROM public.schools WHERE id = $1")
+        .bind(school)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(
+        due[0].shown,
+        format!(
+            r#"{{"kind":"event","location":"SLC","school":"{slug}","text":"Café\nnight","title":"Games Night"}}"#
+        )
+    );
+    assert_eq!(due[0].posted, None);
+    assert_eq!(
+        due[1].shown,
+        format!(
+            r#"{{"club":"Consulting \"Club\"","kind":"position","position_type":"executive","requirements":"Excel; Drive","school":"{slug}","text":"Apply by Nov 14","title":"Analyst"}}"#
+        )
+    );
+    assert_eq!(due[1].posted, "2026-12-19".parse().ok(), "its school's day");
+    assert_eq!(
+        due[1].source_hash,
+        crate::api::auth::sha256_hex(&due[1].shown)
+    );
+
+    let line = |kind: &str, id: i64, hash: &str, closes_on: &str| {
+        format!(
+            r#"{{"kind":"{kind}","item_id":{id},"is_career":true,"topics":["consulting"],"exam":null,"online":false,"open_to":"unknown","companies":[],"company_role":null,"closes_on":{closes_on},"source_hash":"{hash}"}}"#
+        )
+    };
+    let (event_hash, position_hash) = (&due[0].source_hash, &due[1].source_hash);
+    let file = tempfile::NamedTempFile::new().unwrap();
+    let load = async |lines: &[String]| {
+        std::fs::write(file.path(), lines.join("\n")).unwrap();
+        career_labels::load(&db, file.path())
+            .await
+            .map(|loaded| (loaded.lines, loaded.unusable, loaded.written))
+    };
+    let kept = async |kind: &str, id: i64| -> (Option<chrono::NaiveDate>, String) {
+        sqlx::query_as(
+            "SELECT closes_on, source_hash FROM public.career_labels WHERE kind = $1 AND item_id = $2",
+        )
+        .bind(kind)
+        .bind(id)
+        .fetch_one(&db)
+        .await
+        .unwrap()
+    };
+    // One without a deadline at all, one twice, one that is gone, one that contradicts itself.
+    let first = [
+        line("event", event, event_hash, "null").replace(r#""closes_on":null,"#, ""),
+        line("position", position, position_hash, "null"),
+        line("position", position, position_hash, r#""2026-11-14""#),
+        line("event", 2_000_000_000, "gone", "null"),
+        line("event", event, event_hash, "null").replace(r#"["consulting"]"#, "[]"),
+        String::new(),
+    ];
+    assert_eq!(load(&first).await.unwrap(), (5, 1, 2));
+    let closes = "2026-11-14".parse().ok();
+    assert_eq!(
+        kept("position", position).await,
+        (closes, position_hash.clone())
+    );
+    assert_eq!(kept("event", event).await, (None, event_hash.clone()));
+    assert!(ours().await.is_empty(), "a loaded text is not read again");
+    // The same file again leaves the same rows.
+    assert_eq!(load(&first).await.unwrap(), (5, 1, 2));
+    assert_eq!(
+        kept("position", position).await,
+        (closes, position_hash.clone())
+    );
+
+    // A new text is read again, and an old file never takes its labels away.
+    sqlx::query("UPDATE public.positions SET description = 'Apply by Dec 1' WHERE id = $1")
+        .bind(position)
+        .execute(&db)
+        .await
+        .unwrap();
+    let changed = ours().await;
+    assert_eq!(changed.len(), 1);
+    assert_ne!(changed[0].source_hash, *position_hash);
+    let decided = serde_json::from_str(&line("position", position, "", "null")).unwrap();
+    let row = career_labels::Labelled {
+        kind: "position".into(),
+        item_id: position,
+        decided: career_labels::read_labels(&decided).unwrap(),
+        source_hash: changed[0].source_hash.clone(),
+    };
+    let rows = [row];
+    assert_eq!(
+        career_labels::save(&db, &rows, Newer::Rows).await.unwrap(),
+        1
+    );
+    assert_eq!(load(&first).await.unwrap(), (5, 1, 1));
+    assert_eq!(
+        kept("position", position).await,
+        (None, changed[0].source_hash.clone())
+    );
+    assert!(ours().await.is_empty());
+
+    // A file that is not one of labels writes nothing.
+    let broken = [line("event", event, "new", "null"), "{}".to_owned()];
+    let error = load(&broken).await.unwrap_err();
+    assert!(format!("{error:#}").contains("line 2"), "{error:#}");
+    assert_eq!(kept("event", event).await.1, *event_hash);
 }

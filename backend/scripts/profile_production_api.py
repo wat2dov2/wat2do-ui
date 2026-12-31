@@ -49,6 +49,17 @@ SKIPPED_GET_ROUTES = {
         "so the profiling account gets a 404."
     ),
     "/events/campus": "Answers only the accounts trying campus events out, as /clubs/campus does.",
+    "/premium": (
+        "The career tier answers only its preview accounts (controlbox/premium.json), "
+        "so the profiling account gets a 404."
+    ),
+    "/premium/events": "Answers only the career tier's preview accounts, as /premium does.",
+    "/premium/positions": "Answers only the career tier's preview accounts, as /premium does.",
+    "/premium/data-sample": "Answers only the career tier's preview accounts, as /premium does.",
+    "/premium/billing": "Answers only the career tier's preview accounts, and asks Stripe.",
+    "/premium/api-keys": "Answers only the career tier's preview accounts, as /premium does.",
+    "/data/v1/events": "Requires a company's private API key, and counts against its month.",
+    "/data/v1/positions": "Requires a company's private API key, and counts against its month.",
     "/qr/{qr_code_id}": "Records a scan and is intentionally excluded from profiling.",
     "/site-messages/challenge": "Makes a proof of work for one message and reads nothing.",
     "/tickets/{code}": "Requires a private ticket code.",

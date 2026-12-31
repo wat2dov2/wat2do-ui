@@ -656,6 +656,7 @@ def test_discovery_controls_load_checked_in_feature_sources():
     assert controlbox.image_delivery.media_origin == "https://media.wat2do.io"
 
 
+PREMIUM_PRICES = controlbox.premium.prices.model_dump()
 PROOF_OF_WORK = controlbox.site_messages.proof_of_work.model_dump()
 SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
 
@@ -1614,6 +1615,30 @@ def test_ticketing_ships_with_paid_tickets_off() -> None:
 )
 def test_ticketing_rejects_unsafe_settings(tmp_path: Path, patch, message) -> None:
     path = _write_control(tmp_path, "ticketing", lambda payload: payload.update(patch))
+    with pytest.raises(ValidationError, match=message):
+        load_controlbox(path)
+
+
+def test_the_career_tier_ships_closed_with_its_label_pass_off() -> None:
+    control = controlbox.premium
+    assert control.open is False
+    assert len(control.preview_email_hashes) == 1
+    assert control.career_labels.enabled is False
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"preview_email_hashes": ["someone@example.com"]}, "String should match pattern"),
+        ({"free_items": 21}, "less than or equal to 20"),
+        ({"page_size": 2}, "free_items cannot exceed page_size"),
+        ({"prices": {**PREMIUM_PRICES, "month_cents": 10}}, "greater than or equal to 50"),
+        ({"prices": {**PREMIUM_PRICES, "term_cents": 2000}}, "less than its months one by one"),
+        ({"currency_by_country": {"CA": "cad"}}, "Extra inputs are not permitted"),
+    ],
+)
+def test_the_career_tier_rejects_unsafe_settings(tmp_path: Path, patch, message) -> None:
+    path = _write_control(tmp_path, "premium", lambda payload: payload.update(patch))
     with pytest.raises(ValidationError, match=message):
         load_controlbox(path)
 

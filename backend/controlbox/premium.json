@@ -1,0 +1,39 @@
+{
+  "open": false,
+  "preview_email_hashes": [
+    "bafbf89a54be701f709d2034ccb120235b2d99304871a2a78b73224e8a6a8421"
+  ],
+  "product_name": "Wat's Next",
+  "company_product_name": "Wat's Next company data",
+  "prices": {
+    "month_cents": 500,
+    "term_cents": 1200,
+    "term_months": 4,
+    "company_month_cents": 9900
+  },
+  "late_payment_days": 3,
+  "free_items": 3,
+  "page_size": 20,
+  "undated_position_days": 90,
+  "billing_rate_limit": {
+    "maximum_requests": 60,
+    "window_seconds": 600
+  },
+  "data_api": {
+    "page_size": 100,
+    "rate_limit": {
+      "maximum_requests": 60,
+      "window_seconds": 60
+    },
+    "requests_per_month": 50000,
+    "keys_per_month": 5
+  },
+  "career_labels": {
+    "enabled": false,
+    "model": "claude-sonnet-5-6",
+    "batch": 20,
+    "per_run": 200,
+    "minutes_between_runs": 15,
+    "timeout_seconds": 600
+  }
+}

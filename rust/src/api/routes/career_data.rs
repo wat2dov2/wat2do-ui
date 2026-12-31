@@ -3,12 +3,17 @@
 
 use axum::Json;
 use axum::extract::State;
+use axum::response::Response;
 
 use crate::api::AppState;
+use crate::api::cache_control;
 use crate::api::errors::ApiError;
+use crate::api::premium::api_keys::DataKey;
+use crate::api::premium::data::{self, DataQuery};
 use crate::api::premium::model::{
     CareerDataEventsResponse, CareerDataPositionsResponse, CareerOpenTo, CareerTopicFilter,
 };
+use crate::api::validation::QueryParams;
 
 #[utoipa::path(
     get,
@@ -38,9 +43,13 @@ use crate::api::premium::model::{
     security(("HTTPBearer" = []))
 )]
 pub async fn list_career_data_events(
-    State(_state): State<AppState>,
-) -> Result<Json<CareerDataEventsResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    DataKey: DataKey,
+    query: QueryParams,
+) -> Result<Response, ApiError> {
+    let query = DataQuery::events(&query)?;
+    let page = data::events(&state.db, &state.settings.frontend_url, &query).await?;
+    Ok(cache_control::never(Json(page)))
 }
 
 #[utoipa::path(
@@ -69,7 +78,11 @@ pub async fn list_career_data_events(
     security(("HTTPBearer" = []))
 )]
 pub async fn list_career_data_positions(
-    State(_state): State<AppState>,
-) -> Result<Json<CareerDataPositionsResponse>, ApiError> {
-    Err(ApiError::not_found("Not Found"))
+    State(state): State<AppState>,
+    DataKey: DataKey,
+    query: QueryParams,
+) -> Result<Response, ApiError> {
+    let query = DataQuery::positions(&query)?;
+    let page = data::positions(&state.db, &state.settings.frontend_url, &query).await?;
+    Ok(cache_control::never(Json(page)))
 }

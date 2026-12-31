@@ -2233,6 +2233,28 @@
         }
       }
     },
+    "/webhooks/stripe/premium": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive Stripe Premium Event",
+        "description": "The platform account's events for the career tier: finished checkouts, and changed, paid and unpaid subscriptions.",
+        "operationId": "receive_stripe_premium_event_webhooks_stripe_premium_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/interactions/batch": {
       "post": {
         "tags": [
@@ -7257,6 +7279,7 @@
               "oneOf": [
                 {
                   "type": "string",
+                  "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
                   "enum": [
                     "everyone",
                     "any_student",
@@ -7444,6 +7467,7 @@
               "oneOf": [
                 {
                   "type": "string",
+                  "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
                   "enum": [
                     "everyone",
                     "any_student",
@@ -10482,6 +10506,7 @@
               "is_paid",
               "deadline_date",
               "deadline_at",
+              "closes_on",
               "place",
               "school",
               "club",
@@ -10530,6 +10555,14 @@
                 "format": "date-time",
                 "description": "The exact time, when it gives one."
               },
+              "closes_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The deadline its text states, which `deadline_date` often lacks."
+              },
               "place": {
                 "type": [
                   "string",
@@ -10544,7 +10577,7 @@
               },
               "url": {
                 "type": "string",
-                "description": "The positions page of its school, searched for its title."
+                "description": "The page of its club on wat2do, which lists its open positions."
               },
               "source_url": {
                 "type": "string"
@@ -10688,6 +10721,7 @@
       },
       "CareerOpenTo": {
         "type": "string",
+        "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
         "enum": [
           "everyone",
           "any_student",
@@ -10703,6 +10737,22 @@
           },
           {
             "$ref": "#/components/schemas/CareerLabels"
+          },
+          {
+            "type": "object",
+            "required": [
+              "closes_on"
+            ],
+            "properties": {
+              "closes_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The deadline its text states, which `deadline_date` often lacks."
+              }
+            }
           }
         ],
         "description": "A position as the positions page gives it, with its career labels."
@@ -10758,6 +10808,7 @@
       },
       "CareerTopic": {
         "type": "string",
+        "description": "What a career event or position is about (`TOPICS`). Finance covers\ninvestment banking, never quant.",
         "enum": [
           "tech",
           "consulting",

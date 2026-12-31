@@ -174,7 +174,7 @@ pub async fn start_checkout(
     let params = checkout_params(state, &event, &occurrence, &order, checkout_ends);
     let session = match Stripe::new(state.settings)?
         .create_checkout_session(
-            &order.stripe_account_id,
+            Some(&order.stripe_account_id),
             &params,
             &format!("ticket-checkout-{}", order.id),
         )

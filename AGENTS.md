@@ -523,10 +523,25 @@ The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.ts
 
 Clubs give out free tickets and sell paid ones to their events; both are the same tickets at the door (`rust/src/api/tickets`).
 Paid tickets go through each club's own Stripe Connect Standard account, which the club signs in to itself: every charge is a direct charge on the club's account, so ticket money never sits with wat2do, and the club pays Stripe's fees and carries its refunds and disputes.
-`rust/src/api/tickets/stripe.rs` is the only code that calls Stripe, and each call that touches money names the club's connected account.
+`rust/src/api/stripe.rs` is the only code that calls Stripe, and each call that touches a club's money names that club's connected account.
 Never use live Stripe keys outside production, never log or store card details, and keep Stripe keys in `backend/.env` locally and the Mac's `~/wat2do-data/config/backend.env` in production.
 Webhooks are trusted only with a valid, recent Stripe signature, and every charge and refund carries an idempotency key so a retry can never charge or refund twice.
 Read `docs/club_tickets_runbook.md` before changing tickets or turning paid tickets on.
+
+### Career tier (Wat's Next)
+
+The paid career tier (`rust/src/api/premium`, `routes/premium.rs`, `routes/career_data.rs`; settings in `controlbox/premium.json`) sells students every career event and position they can go to, at every school, and companies the same as data (`/data/v1`, by API key).
+Until `open` is true it exists only for the accounts in `preview_email_hashes`: `premium/access.rs` answers everybody else, signed in or not, with the 404 of a path the API does not have, so every new `/premium` route takes `Visitor` or `Customer` before anything else.
+While it is closed it takes payments with a Stripe test key alone.
+Before it opens with a live key, delete the test rows of `premium_customers`, `premium_memberships` and `premium_api_keys`: a customer of the test mode does not exist in the live one.
+Subscriptions are on wat2do's own Stripe account, unlike tickets.
+`premium_memberships` is a copy of what Stripe says and nothing else writes it: a webhook (`POST /webhooks/stripe/premium`, signed with `STRIPE_PREMIUM_WEBHOOK_SECRET`) only says when to ask Stripe again (`memberships::sync`), so a repeated, late or forged-looking event can't change what somebody has.
+Its webhook listens to "Events on your account" with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
+A list without a membership (`locked`) leaves the locked items out of the answer, and gives no item at all for a search, a school or a further page.
+The company data names every column it sends (`premium/data.rs`): facts only, never a caption, description, picture, address or person.
+What is a career event or position, and what it is about, is in `career_labels`, filled by the label pass alone (`rust/src/ingestion/career_labels.rs`, prompt `career_labels/prompt.md`, switched on with `career_labels.enabled`); it never writes an event, a position or the site's own labels.
+`open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
+`wat2do-ingest career-labels --dry-run` shows what the next batch would get, and `--load <file>` keeps the labels of a run made outside.
 
 ### Bug fixes and testing
 

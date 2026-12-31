@@ -164,6 +164,9 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         ))
         .routes(routes!(routes::clubs::payouts::list_club_ticket_sales))
         .routes(routes!(routes::stripe_webhook::receive_stripe_event))
+        .routes(routes!(
+            routes::stripe_webhook::receive_stripe_premium_event
+        ))
         .routes(routes!(routes::interactions::record_interactions))
         .routes(routes!(
             routes::reports::create_report,
