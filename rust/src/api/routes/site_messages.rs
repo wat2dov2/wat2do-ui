@@ -504,7 +504,7 @@ mod database_tests {
         assert_eq!(told, [false, false, true, true, true]);
         assert_eq!(
             requests[3].1["messages"][4]["content"],
-            "Oops, [their email address]"
+            "> Oops, [their email address]"
         );
     }
 
@@ -582,7 +582,7 @@ mod database_tests {
             assert_eq!(requests.len(), turns);
             let last = requests[turns - 1].1["messages"].as_array().unwrap();
             assert_eq!(last.len(), turns * 2 - 1);
-            assert_eq!(last[0]["content"], "Turn 0");
+            assert_eq!(last[0]["content"], "> Turn 0");
             assert_eq!(last[1]["content"], "What time does it start?");
         }
 
