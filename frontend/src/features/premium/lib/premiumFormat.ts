@@ -3,9 +3,9 @@ import type { ApiPremiumMembership, ApiPremiumPlan, ApiPremiumResponse } from "@
 import { formatShortPrice } from "@/shared/utils/currency";
 import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
-/** "January 30, 2027" in the reader's locale, or "Jan 30, 2027" where a list has little room. */
+/** "January 30, 2027" in the reader's locale, or "Jan 30, 2027" where a list has little room. A line never breaks inside it. */
 export function formatBillingDate(iso: string, locale: string, dateStyle: "long" | "medium" = "long"): string {
-  return dateTimeFormat(locale, { dateStyle }).format(new Date(iso));
+  return dateTimeFormat(locale, { dateStyle }).format(new Date(iso)).replaceAll(" ", "\u00a0");
 }
 
 /** "$5 a month", or "$12 a term" for the term plan. */

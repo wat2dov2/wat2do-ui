@@ -18,6 +18,7 @@ import { TestModeNote } from "@/features/premium/components/TestModeNote";
 import { useCareerField } from "@/features/premium/hooks/useCareerField";
 import { useJoin, useJoinState, useLinkVisit, useUnpaidNotice, type Join } from "@/features/premium/hooks/usePremium";
 import { careerFields } from "@/features/premium/lib/careerFields";
+import { careerTabTitle } from "@/features/premium/lib/careerPageMetadata";
 import { firstName } from "@/features/premium/lib/premiumFormat";
 import { useCareerChoiceStore } from "@/features/premium/store/careerChoice.store";
 import { ROUTES } from "@/shared/constants/routes";
@@ -117,9 +118,8 @@ function CareerPageContent({ offer }: { offer: ApiPremiumResponse }) {
 /** The career tier: a member's list, and for everybody else the question it answers. */
 export function CareerPage(props: PremiumPageProps) {
   const { t } = useTranslation();
-  const title = `${t("premium.name")} | Wat2Do`;
   return (
-    <PremiumGate {...props} title={title}>
+    <PremiumGate {...props} title={careerTabTitle(t("premium.name"))}>
       {(offer) => <CareerPageContent offer={offer} />}
     </PremiumGate>
   );

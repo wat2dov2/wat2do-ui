@@ -6,14 +6,22 @@ export function formatCents(cents: number, currency: string, locale?: string): s
   }).format(cents / 100);
 }
 
-/** "$5" or "$4.50": a price as people say it, with its country's plain dollar sign and only the cents it has. */
+/**
+ * "$5" or "$4.50": a price as people say it, with its country's plain dollar
+ * sign and only the cents it has. Where a language still writes letters with
+ * the sign (Arabic: "CA$"), the two are kept together, as a line read from the
+ * right would move the sign to their other side.
+ */
 export function formatShortPrice(cents: number, currency: string, locale?: string): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: currency.toUpperCase(),
     currencyDisplay: "narrowSymbol",
     trailingZeroDisplay: "stripIfInteger",
-  }).format(cents / 100);
+  })
+    .formatToParts(cents / 100)
+    .map(({ type, value }) => (type === "currency" && /\p{L}/u.test(value) ? `\u2066${value}\u2069` : value))
+    .join("");
 }
 
 /** Dollars around a typed amount, in any of the ways people write them: "$5", "CA$5", "5 $", "5 dollars", "5 CAD". */

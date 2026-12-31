@@ -21,11 +21,16 @@ export function BillingRow({ label, children, action }: { label?: ReactNode; chi
 /** A plan's first lines: its name and state, what it costs, and the one date that matters. */
 export function BillingHead({ name, price, text, period }: Record<"name" | "price" | "text" | "period", ReactNode>) {
   return (
-    <div className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 ${BILLING_PADDING}`}>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">{name}</div>
-      <div className="text-end text-2xl leading-7 font-semibold tracking-[-0.02em]">{price}</div>
-      <div className="text-sm text-pretty text-muted-foreground">{text}</div>
-      <div className="text-end text-sm text-muted-foreground">{period}</div>
+    <div className={`flex justify-between gap-4 text-sm text-muted-foreground ${BILLING_PADDING}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-h-7 flex-wrap items-center gap-x-2.5 gap-y-1">{name}</div>
+        <div className="text-pretty">{text}</div>
+      </div>
+      {/* The price and what it covers stay together, however tall the name beside them gets. */}
+      <div className="flex shrink-0 flex-col gap-1 text-end">
+        <div className="text-2xl leading-7 font-semibold tracking-[-0.02em]">{price}</div>
+        <div>{period}</div>
+      </div>
     </div>
   );
 }

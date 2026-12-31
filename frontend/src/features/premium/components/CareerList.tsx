@@ -28,6 +28,8 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   const [field, chooseField] = useCareerField();
   const [kind, setKind] = useState<ListKind>("events");
   const [filters, setFilters] = useState<CareerFilters>(() => ({ ...NO_CAREER_FILTERS, topic: fieldTopic(field) }));
+  // Their own field leads the row, where a phone shows it too, and stays there while they try others.
+  const [ownTopic] = useState(filters.topic);
   const [typed, setTyped] = useState("");
   const events = useCareerEvents(offer.access, filters, kind === "events");
   const positions = useCareerPositions(offer.access, filters, kind === "positions");
@@ -44,6 +46,19 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
     setFilters(NO_CAREER_FILTERS);
   };
   const filterCount = [filters.topic, filters.school, filters.online, filters.open].filter(Boolean).length;
+  const topics = careerTopics(kind === "events" ? offer.counts.events_by_topic : offer.counts.positions_by_topic);
+  const topicButton = (topic: (typeof topics)[number]) => (
+    <Button
+      key={topic}
+      activation="click"
+      size="sm"
+      variant={filters.topic === topic ? "primary" : "outline"}
+      aria-pressed={filters.topic === topic}
+      onClick={() => pickTopic(filters.topic === topic ? null : topic)}
+    >
+      <SteadyLabel>{t(`premium.topics.${topic}`)}</SteadyLabel>
+    </Button>
+  );
   const onReset = filterCount > 0 || filters.search ? reset : undefined;
 
   return (
@@ -83,6 +98,7 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
           onReset={onReset}
           more={{ count: filterCount }}
         >
+          {topics.filter((topic) => topic === ownTopic).map(topicButton)}
           <SchoolCombobox
             variant="field"
             triggerClassName="h-8 w-auto max-w-56 text-sm"
@@ -102,18 +118,7 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
               {t(`premium.list.${filter}`)}
             </Button>
           )) : null}
-          {careerTopics(kind === "events" ? offer.counts.events_by_topic : offer.counts.positions_by_topic).map((topic) => (
-            <Button
-              key={topic}
-              activation="click"
-              size="sm"
-              variant={filters.topic === topic ? "primary" : "outline"}
-              aria-pressed={filters.topic === topic}
-              onClick={() => pickTopic(filters.topic === topic ? null : topic)}
-            >
-              <SteadyLabel>{t(`premium.topics.${topic}`)}</SteadyLabel>
-            </Button>
-          ))}
+          {topics.filter((topic) => topic !== ownTopic).map(topicButton)}
         </FilterBar>
       </PageHeader>
       {kind === "events"

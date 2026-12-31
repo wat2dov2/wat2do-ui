@@ -146,7 +146,7 @@ export type ApiNotificationInboxResponse = components["schemas"]["NotificationIn
 export type ApiNotificationResponse = components["schemas"]["NotificationResponse"];
 export type ApiNotificationKind = components["schemas"]["NotificationKind"];
 
-// ── Wat's Next, the career tier ─────────────────────────────────────
+// ── The career tier ────────────────────────────────────────────────
 export type ApiPremiumResponse = components["schemas"]["PremiumResponse"];
 export type ApiPremiumPlan = components["schemas"]["PremiumPlan"];
 export type ApiPremiumBillingResponse = components["schemas"]["PremiumBillingResponse"];

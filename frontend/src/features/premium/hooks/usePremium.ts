@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { keepPreviousData, skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -194,23 +194,38 @@ export function useDataSample() {
   return useQuery({ queryKey: queryKeys.premium.dataSample(), queryFn: fetchDataSample });
 }
 
-/** Sends the browser to Stripe. `leaving` stays true after the answer: the page is already on its way out. */
+/**
+ * Sends the browser to Stripe. `leaving` stays true after the answer: the page
+ * is already on its way out. A second press counts from the first one on, not
+ * from when the button is next drawn, so a double click starts one payment.
+ */
 function useStripeRedirect<T>(start: (input: T) => Promise<{ url: string }>) {
   const onError = useErrorToast();
+  const started = useRef(false);
   const { mutate, isPending, isSuccess, reset } = useMutation({
     mutationFn: start,
     onSuccess: ({ url }) => window.location.assign(url),
-    onError,
+    onError: (error) => {
+      started.current = false;
+      onError(error);
+    },
   });
   // The browser's Back from Stripe can bring back this very page, which must not still be leaving.
   useEffect(() => {
     const onReturn = (event: PageTransitionEvent) => {
-      if (event.persisted) reset();
+      if (!event.persisted) return;
+      started.current = false;
+      reset();
     };
     window.addEventListener("pageshow", onReturn);
     return () => window.removeEventListener("pageshow", onReturn);
   }, [reset]);
-  return { leave: mutate, leaving: isPending || isSuccess };
+  const leave = useCallback((input: T) => {
+    if (started.current) return;
+    started.current = true;
+    mutate(input);
+  }, [mutate]);
+  return { leave, leaving: isPending || isSuccess };
 }
 
 /** Goes on to pay for a plan; `leaving` once the browser is on its way. */

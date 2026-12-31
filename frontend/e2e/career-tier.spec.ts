@@ -92,6 +92,10 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page.getByRole("heading", { name: "You're in, Alex." })).toBeVisible();
       await expect(page).toHaveURL(`${BASE}${PAGE}`);
       await expect(countHeading(page)).toHaveText("8 career events");
+      // The chip that says why it is eight is in sight, on a phone too.
+      const ownField = page.getByRole("button", { name: "Tech", exact: true });
+      await expect(ownField).toHaveAttribute("aria-pressed", "true");
+      await expect(ownField).toBeInViewport({ ratio: 1 });
       await expect(page.locator("[data-slot=locked-cards]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: /^Join/ })).toHaveCount(0);
       await picture(page, "welcome");
@@ -159,7 +163,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page).toHaveTitle("Wat2Do data");
       await expectNoIndex(page);
       await expect(page.getByText('"Winter Hackathon"')).toBeVisible();
-      await expect(page.locator("main")).not.toContainText(/hiring|your team/i);
+      await expect(page.getByText(/hiring|your team/i)).toHaveCount(0);
       await wholePage(page, "data");
       await page.getByRole("button", { name: "Get a key for $99 a month" }).click();
       await expect(page.getByText("You're in. Make your first key and you can start.")).toBeVisible();
@@ -239,8 +243,11 @@ for (const { size, viewport, theme } of LOOKS) {
       };
       await look("past-due", { membership: paidPlan("month", { status: "past_due", pay_by: inDays(3) }), invoices: [payment(0, "month", { status: "open" }), payment(-31, "month")] },
         /^Your last payment didn't go through\. Update your card by .* to keep it\.$/);
+      // Stripe's page leads back to where they are, so only the page's own load tells they left.
+      const back = page.waitForEvent("load");
       await page.getByRole("button", { name: "Update card" }).click();
-      await expect.poll(() => tier.asked).toContain("POST /premium/billing/portal");
+      await back;
+      expect(tier.asked).toContain("POST /premium/billing/portal");
       await expect(page).toHaveURL(BILLING);
       await look("paused", { membership: paidPlan("month", { status: "past_due" }) }, /so it's paused\. Update your card to turn it back on\.$/);
       await look("ended", { membership: paidPlan("month", { status: "canceled", renews_at: null, ends_at: inDays(-12) }) }, /^Ended on /);
@@ -250,7 +257,7 @@ for (const { size, viewport, theme } of LOOKS) {
       await expect(page.getByRole("button", { name: "Add card" })).toBeVisible();
       await look("refunded-and-open", { invoices: [
         payment(0, "month", { status: "open" }), payment(-31, "month", { refunded_cents: 200 }), payment(-62, "month", { status: "refunded", refunded_cents: 500 }), payment(-93, "month", { status: "void" }),
-      ] }, "CA$2.00 refunded");
+      ] }, /CA\$2\.00.* refunded$/);
       await expect(page.getByRole("link", { name: "Pay", exact: true })).toBeVisible();
       await expect(page.getByRole("link", { name: "Receipt" })).toHaveCount(2);
       await look("no-plan", { membership: null }, "No plan yet");
@@ -347,7 +354,10 @@ test.describe("The career tier, whatever happens", () => {
     const tier = await open(page, next, `${PAGE}?joined=1`);
     await expect(page.getByText("Confirming your payment. This takes a few seconds.")).toBeVisible();
     // Nothing starts another payment meanwhile.
-    await expect(page.getByRole("button", { name: /^Join for/ }).first()).toBeDisabled();
+    const waiting = page.getByRole("button", { name: "Please wait..." });
+    await expect(waiting).toHaveCount(2);
+    await expect(waiting.first()).toBeDisabled();
+    await expect(page.getByRole("button", { name: JOIN })).toHaveCount(0);
     await expect(page.getByText("Your payment is taking longer than usual. Check again in a minute.")).toBeVisible({ timeout: 40_000 });
     await picture(page, "payment-late");
     tier.membership = paidPlan("month");

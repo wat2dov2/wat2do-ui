@@ -20,6 +20,8 @@ import { LoadingButton } from "@/shared/ui/loading-button";
 import { cn } from "@/shared/lib/utils";
 import { formatCents } from "@/shared/utils/currency";
 
+type Invoice = ApiPremiumBillingResponse["invoices"][number];
+
 const STATE_BADGES = {
   active: { variant: "success", label: "premium.billing.active" },
   stopping: { variant: "muted", label: "premium.billing.stopping" },
@@ -31,6 +33,12 @@ const STATE_BADGES = {
 function usePlanName() {
   const { t } = useTranslation();
   return (plan: ApiPremiumPlan) => t(plan === "company" ? "premium.data.name" : "premium.name");
+}
+
+/** An amount, which keeps its currency's sign in place where the page reads from the right. */
+function Amount({ cents, currency }: { cents: number; currency: Invoice["currency"] }) {
+  const { i18n } = useTranslation();
+  return <span dir="ltr">{formatCents(cents, currency, i18n.language)}</span>;
 }
 
 /** One plan: what it costs and until when, the card it is paid with, and stopping it, letting it go on or starting it again. */
@@ -87,7 +95,7 @@ function PlanPanel({ plan, card, termMonths, children }: {
         }
         price={
           <span className={state === "over" ? "text-muted-foreground" : "text-foreground"}>
-            {formatCents(plan.price_cents, plan.currency, i18n.language)}
+            <Amount cents={plan.price_cents} currency={plan.currency} />
           </span>
         }
         text={text}
@@ -144,15 +152,14 @@ function PlanPanel({ plan, card, termMonths, children }: {
   );
 }
 
-type Invoice = ApiPremiumBillingResponse["invoices"][number];
-
 /** What became of a payment, when that is not simply that it was paid. */
 function InvoiceBadge({ invoice }: { invoice: Invoice }) {
   const { t, i18n } = useTranslation();
   if (invoice.status === "open") return <Badge variant="warning">{t("premium.billing.open")}</Badge>;
   if (invoice.status === "refunded") return <Badge variant="muted">{t("premium.billing.refunded")}</Badge>;
   if (invoice.refunded_cents === 0) return null;
-  const price = formatCents(invoice.refunded_cents, invoice.currency, i18n.language);
+  // Kept in one piece inside the sentence, as `Amount` keeps it on its own.
+  const price = `\u2066${formatCents(invoice.refunded_cents, invoice.currency, i18n.language)}\u2069`;
   return <Badge variant="muted">{t("premium.billing.partlyRefunded", { price })}</Badge>;
 }
 
@@ -177,7 +184,7 @@ function Payments({ invoices }: { invoices: Invoice[] }) {
                 {invoice.plan ? planName(invoice.plan) : null}
                 <InvoiceBadge invoice={invoice} />
               </p>
-              <p className="text-end tabular-nums text-foreground max-sm:row-span-2">{formatCents(invoice.amount_cents, invoice.currency, i18n.language)}</p>
+              <p className="text-end tabular-nums text-foreground max-sm:row-span-2"><Amount cents={invoice.amount_cents} currency={invoice.currency} /></p>
               <p className="flex min-h-11 min-w-16 items-center justify-end max-sm:row-span-2">
                 {invoice.url ? (
                   <a

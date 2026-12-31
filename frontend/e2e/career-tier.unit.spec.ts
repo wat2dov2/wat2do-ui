@@ -78,6 +78,8 @@ test("prices are said short, each plan by the time it covers", () => {
   expect(planPhrase("company", PRICES, t, "en")).toBe("premium.plans.month($99)");
   expect(termPricePerMonth(PRICES, "en")).toBe("$3");
   expect(termPricePerMonth({ ...PRICES, term_cents: 1500 }, "en")).toBe("$3.75");
+  // Read from the right, the sign stays with its letters.
+  expect(planPhrase("month", PRICES, t, "ar")).toContain("\u2066CA$\u2069");
 });
 
 test("a name tag has a first name or none, and a card its own spelling", () => {

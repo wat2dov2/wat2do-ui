@@ -6,6 +6,7 @@ import en from "@/features/premium/locales/en.json";
 import { CareerDataPage } from "@/features/premium/pages/CareerDataPage";
 
 export const metadata: Metadata = careerPageMetadata({
+  tab: en.premium.data.name,
   title: en.premium.data.name,
   description: en.premium.data.title,
 });
