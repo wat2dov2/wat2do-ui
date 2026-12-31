@@ -8,6 +8,9 @@
 //! the side effects of what the agent changed.
 
 use std::collections::{HashMap, HashSet};
+use std::fs::Permissions;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
@@ -31,6 +34,13 @@ use crate::storage::{store_image, upload_video_from_url};
 use crate::text::normalize_scraped_text;
 
 pub const WORKDIR_PREFIX: &str = "wat2do-ingestion-";
+
+/// The one command the agent has, and the folder in its working directory it is in.
+/// The agent reads what strangers post, and psql's own commands start programs and
+/// read files on this Mac, so it never gets psql itself.
+const SQL_COMMAND: &str = "wat2do-sql";
+const SQL_SCRIPT: &str = include_str!("wat2do-sql.sh");
+const COMMANDS_FOLDER: &str = "commands";
 
 static SHORTCODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)").expect("valid regex"));
@@ -316,11 +326,7 @@ pub(crate) fn extension(content_type: &str) -> &'static str {
 }
 
 /// Download each image once for the agent to view; nothing is stored yet.
-async fn download_images(
-    post: &Value,
-    workdir: &std::path::Path,
-    instagram: bool,
-) -> Result<Vec<Image>> {
+async fn download_images(post: &Value, workdir: &Path, instagram: bool) -> Result<Vec<Image>> {
     let videos = video_urls(post);
     let fallback = single_post_video_url(post);
     let mut images = Vec::new();
@@ -420,7 +426,7 @@ fn posted_at(post: &Value, source_url: &str) -> Option<DateTime<Utc>> {
 }
 
 /// Run the agent and return what it reported.
-async fn run(prompt: &str, workdir: &std::path::Path) -> Result<Reading> {
+async fn run(prompt: &str, workdir: &Path) -> Result<Reading> {
     let schema = json!({
         "type": "object",
         "additionalProperties": false,
@@ -440,10 +446,10 @@ async fn run(prompt: &str, workdir: &std::path::Path) -> Result<Reading> {
             effort: None,
             system_prompt: None,
             tools: &["Read", "Bash"],
-            allowed_tools: &["Read(./**)", "Bash(psql:*)"],
+            allowed_tools: &["Read(./**)", &format!("Bash({SQL_COMMAND}:*)")],
             schema: &schema,
             timeout: Duration::from_secs(INGESTION.model_timeout_seconds),
-            env: agent_environment()?,
+            env: agent_environment(&sql_command(workdir)?)?,
         },
     )
     .await?;
@@ -462,8 +468,18 @@ async fn run(prompt: &str, workdir: &std::path::Path) -> Result<Reading> {
     })
 }
 
-/// Claude Code plus the scoped database login psql uses.
-fn agent_environment() -> Result<HashMap<String, String>> {
+/// Put the agent's command in its working directory and return the folder it is in.
+fn sql_command(workdir: &Path) -> Result<PathBuf> {
+    let folder = workdir.join(COMMANDS_FOLDER);
+    std::fs::create_dir(&folder)?;
+    let command = folder.join(SQL_COMMAND);
+    std::fs::write(&command, SQL_SCRIPT)?;
+    std::fs::set_permissions(&command, Permissions::from_mode(0o755))?;
+    Ok(folder)
+}
+
+/// Claude Code plus the agent's command and the scoped database login it uses.
+fn agent_environment(commands: &Path) -> Result<HashMap<String, String>> {
     let database = Url::parse(&settings()?.ingest_agent_database_url)
         .ok()
         .filter(|url| url.host_str().is_some() && !url.username().is_empty())
@@ -477,6 +493,8 @@ fn agent_environment() -> Result<HashMap<String, String>> {
         .map(|(_, value)| value.into_owned())
         .unwrap_or_else(|| "prefer".to_owned());
     let mut env = claude::claude_environment();
+    let path = env.entry("PATH".to_owned()).or_default();
+    *path = format!("{}:{path}", commands.display());
     env.extend([
         (
             "PGHOST".to_owned(),
@@ -641,6 +659,9 @@ async fn cover_posterless_events(
 
 #[cfg(test)]
 mod tests {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
     use super::*;
 
     #[test]
@@ -653,6 +674,53 @@ mod tests {
         );
         drop(run);
         assert_eq!(not_running(vec![going.clone()]), vec![going]);
+    }
+
+    /// What the agent's command hands to a stand-in for psql, which runs nothing.
+    fn handed_to_psql(arguments: &[&str], input: &str) -> (bool, String) {
+        let workdir = tempfile::tempdir().unwrap();
+        let commands = sql_command(workdir.path()).unwrap();
+        let psql = commands.join("psql");
+        std::fs::write(&psql, "#!/bin/sh\necho \"$@\"\ncat\n").unwrap();
+        std::fs::set_permissions(&psql, Permissions::from_mode(0o755)).unwrap();
+        let mut command = Command::new(commands.join(SQL_COMMAND))
+            .args(arguments)
+            .env("PATH", format!("{}:/usr/bin:/bin", commands.display()))
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        // The command may end without reading its input.
+        let _ = command.stdin.take().unwrap().write_all(input.as_bytes());
+        let output = command.wait_with_output().unwrap();
+        let handed = String::from_utf8(output.stdout).unwrap();
+        (output.status.success(), handed)
+    }
+
+    #[test]
+    fn the_agent_writes_sql_and_none_of_the_commands_of_psql() {
+        let mut keys = HashSet::new();
+        for (arguments, input) in [
+            (&["-c", "SELECT 1;\n\\! id"][..], ""),
+            (&[][..], "SELECT 1;\n\\! id\n"),
+        ] {
+            let (ran, handed) = handed_to_psql(arguments, input);
+            assert!(ran);
+            let mut lines = handed.lines();
+            assert_eq!(lines.next(), Some("-X -v ON_ERROR_STOP=1"));
+            let key = lines.next().unwrap().strip_prefix("\\restrict ").unwrap();
+            assert!(key.len() == 32 && key.bytes().all(|byte| byte.is_ascii_hexdigit()));
+            assert!(keys.insert(key.to_owned()), "a new key every time");
+            assert_eq!(lines.collect::<Vec<_>>(), ["SELECT 1;", "\\! id"]);
+        }
+        for arguments in [
+            &["-f", "/etc/hosts"][..],
+            &["-c"][..],
+            &["-c", "SELECT 1", "-o", "|id"][..],
+        ] {
+            assert_eq!(handed_to_psql(arguments, ""), (false, String::new()));
+        }
     }
 
     #[test]
