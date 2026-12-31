@@ -34,8 +34,8 @@ export function JoinPanel({ offer }: { offer: ApiPremiumResponse }) {
       <LoadingButton
         size="cta-lg"
         className="w-full"
-        isLoading={checkout.isPending || checkout.isSuccess}
-        onClick={() => checkout.mutate(plan)}
+        isLoading={checkout.leaving}
+        onClick={() => checkout.leave(plan)}
       >
         {t("premium.plans.join", { plan: phrase(plan) })}
       </LoadingButton>

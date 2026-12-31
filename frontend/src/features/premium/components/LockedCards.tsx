@@ -61,8 +61,8 @@ export function LockedCards({ offer, children, more }: LockedCardsProps) {
         </Stack>
         <LoadingButton
           size="cta"
-          isLoading={checkout.isPending || checkout.isSuccess}
-          onClick={() => checkout.mutate("month")}
+          isLoading={checkout.leaving}
+          onClick={() => checkout.leave("month")}
         >
           {t("premium.plans.join", { plan: planPhrase("month", offer.prices, t, i18n.language) })}
         </LoadingButton>

@@ -89,7 +89,7 @@ function CardRow({ card, wanted }: { card: NonNullable<ApiPremiumBillingResponse
   return (
     <BillingRow
       action={
-        <LoadingButton variant={wanted ? "primary" : "outline"} isLoading={portal.isPending || portal.isSuccess} onClick={() => portal.mutate()}>
+        <LoadingButton variant={wanted ? "primary" : "outline"} isLoading={portal.leaving} onClick={() => portal.leave()}>
           {t("premium.billing.changeCard")}
         </LoadingButton>
       }

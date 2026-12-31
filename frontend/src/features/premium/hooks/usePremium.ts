@@ -119,22 +119,31 @@ export function useDataSample() {
   return useQuery({ queryKey: queryKeys.premium.dataSample(), queryFn: fetchDataSample });
 }
 
-/** Sends the browser to Stripe. Its buttons stay busy after success: the page is already leaving. */
+/** Sends the browser to Stripe. `leaving` stays true after the answer: the page is already on its way out. */
 function useStripeRedirect<T>(start: (input: T) => Promise<{ url: string }>) {
   const onError = useErrorToast();
-  return useMutation({
+  const { mutate, isPending, isSuccess, reset } = useMutation({
     mutationFn: start,
     onSuccess: ({ url }) => window.location.assign(url),
     onError,
   });
+  // The browser's Back from Stripe can bring back this very page, which must not still be leaving.
+  useEffect(() => {
+    const onReturn = (event: PageTransitionEvent) => {
+      if (event.persisted) reset();
+    };
+    window.addEventListener("pageshow", onReturn);
+    return () => window.removeEventListener("pageshow", onReturn);
+  }, [reset]);
+  return { leave: mutate, leaving: isPending || isSuccess };
 }
 
 export function usePremiumCheckout() {
-  return useStripeRedirect((plan: ApiPremiumPlan) => startPremiumCheckout(plan));
+  return useStripeRedirect(startPremiumCheckout);
 }
 
 export function useBillingPortal() {
-  return useStripeRedirect((_: void) => openBillingPortal());
+  return useStripeRedirect<void>(openBillingPortal);
 }
 
 export function usePremiumBilling() {

@@ -113,8 +113,8 @@ function DataPageContent({ offer }: { offer: ApiPremiumResponse }) {
           ) : (
             <LoadingButton
               size="cta-lg"
-              isLoading={checkout.isPending || checkout.isSuccess}
-              onClick={() => checkout.mutate("company")}
+              isLoading={checkout.leaving}
+              onClick={() => checkout.leave("company")}
             >
               {t("premium.data.getKey", { plan })}
             </LoadingButton>
