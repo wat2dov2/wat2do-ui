@@ -7,21 +7,21 @@
       "title": "把 Wat2Do 带到 {{school}}",
       "description": "在校园张贴官方海报，每带来一位符合条件的新访客即可获得 {{rate}}。",
       "stepsTitle": "运作方式",
-      "stepsDescription": "使用官方可打印设计，几分钟即可开始。",
+      "stepsDescription": "用可直接打印的官方设计，几分钟就能开始。",
       "step1Title": "选择官方海报",
       "step1Description": "从 Wat2Do 审核通过的设计中选择。",
       "step2Title": "张贴并激活",
-      "step2Description": "每份海报只放在一个校园地点，然后扫码确认该位置。",
-      "step3Title": "通过新访客获得报酬",
-      "step3Description": "每位确认且符合条件的新访客可带来 {{rate}}。",
-      "coverageTitle": "{{school}} 的校园覆盖",
-      "coverageDescription": "近似区域显示活跃海报的覆盖情况，同时不会暴露任何推广者。"
+      "step2Description": "每张海报只贴在校园里的一个地点，然后扫码确认位置。",
+      "step3Title": "带来新访客，获得报酬",
+      "step3Description": "每带来一位经确认、符合条件的新访客，你就能获得 {{rate}}。",
+      "coverageTitle": "{{school}} 的海报分布",
+      "coverageDescription": "地图只显示大致区域：能看到哪里有海报在帮同学们发现活动，又不会透露任何推广者。"
     },
     "enrollment": {
       "pausedTitle": "推广计划已暂停",
-      "pausedDescription": "现有海报和收益仍可查看，但新加入和新建海报暂时暂停。",
-      "pausedMaintenanceDescription": "新海报创建已暂停，但你仍可更新收款邮箱。",
-      "readyTitle": "准备帮助你的校园了吗？",
+      "pausedDescription": "现有海报和收益仍可查看，但暂时不能加入计划或创建新海报。",
+      "pausedMaintenanceDescription": "暂时不能创建新海报，但你仍可更新收款邮箱。",
+      "readyTitle": "准备好为你的校园出份力了吗？",
       "readyDescription": "验证学校邮箱即可加入。该邮箱将作为初始 Interac 电子转账地址，之后仍可修改。",
       "schoolRequiredTitle": "请先添加学校",
       "schoolRequiredDescription": "个人资料中必须有学校，海报才能链接到正确的校园活动页面。",
@@ -30,7 +30,7 @@
       "enrolled": "已加入",
       "enrolledDescription": "你的推广者仪表板已准备好。",
       "settingsTitle": "推广计划",
-      "settingsDescription": "查看加入状态，并保持 Interac 电子转账邮箱为最新。",
+      "settingsDescription": "查看你的加入状态，并及时更新 Interac 电子转账邮箱。",
       "joinTitle": "加入推广计划",
       "joinDescription": "加入立即生效，只需提供收款邮箱并接受推广者条款。",
       "payoutEmail": "收款邮箱",
@@ -63,7 +63,7 @@
       "slotValue": "已用 {{used}}，共 {{limit}}",
       "updatedDaily": "每日更新",
       "mapTitle": "校园海报地图",
-      "mapDescription": "你的已放置海报位置精确且可选择，其他校园覆盖仅显示隐私保护后的近似位置。",
+      "mapDescription": "你张贴的海报会显示准确位置，可以点选。其他海报只显示大致区域，以保护隐私。",
       "pausedTitle": "海报创建已暂停",
       "pausedDescription": "仪表板、下载、收益和付款记录仍可使用。"
     },
@@ -72,7 +72,7 @@
       "title": "创建官方海报",
       "description": "选择一款审核通过的设计，并为每份实体海报创建独立跟踪的二维码。",
       "chooseTemplate": "选择海报设计",
-      "chooseTemplateDescription": "所选模板决定固定二维码位置和打印格式。",
+      "chooseTemplateDescription": "二维码的位置和打印格式由所选模板决定。",
       "selectTemplate": "选择设计",
       "customTitle": "有自己的海报设计？",
       "customDescription": "加入 Discord 与我们分享。我们会审核投稿，并将通过的设计加入官方合集。",
@@ -81,13 +81,13 @@
       "slotsRemaining": "剩余 {{count}} 个活跃名额",
       "submit": "创建海报",
       "error": "无法创建这批海报。",
-      "createdTitle": "你的唯一海报已准备好",
+      "createdTitle": "你的专属海报已准备好",
       "createdDescription": "已创建 {{count}} 份独立跟踪的海报。请下载后分别张贴。",
       "downloadError": "无法生成海报文件，请重试。"
     },
     "inventory": {
       "title": "海报清单",
-      "description": "已放置海报在 {{days}} 天没有有效扫码后会标记为安静。",
+      "description": "已张贴的海报如果 {{days}} 天没有有效扫码，会标记为“近期无扫码”。",
       "emptyTitle": "创建你的第一张 Wat2Do 官方海报",
       "emptyDescription": "下载并张贴到校园，然后亲自扫码激活位置。激活扫码不产生收益。",
       "lastScanned": "最近扫码：{{time}}",
@@ -99,29 +99,29 @@
       "templateUnavailable": "此旧版海报没有可重新生成的模板。"
     },
     "lifecycle": {
-      "not-placed": "未放置",
-      "quiet": "安静"
+      "not-placed": "未张贴",
+      "quiet": "近期无扫码"
     },
     "map": {
-      "loading": "正在加载校园覆盖……",
-      "loadErrorTitle": "覆盖地图暂不可用",
+      "loading": "正在加载海报地图...",
+      "loadErrorTitle": "海报地图暂不可用",
       "loadErrorDescription": "推广机会仍然开放，请稍后再查看地图。",
       "coverageMarker": "约有 {{count}} 张海报的校园区域",
-      "campusCoverage": "校园近似覆盖",
+      "campusCoverage": "校园海报大致分布",
       "coverageSummary": "{{count}} 张海报，其中 {{recent}} 张近期有扫码",
       "ownedMarker": "你的海报：{{name}}",
       "managedMarker": "管理的海报：{{name}}",
       "visitorCount": "{{count}} 位确认访客",
       "yourPosters": "你的海报",
       "managedPosters": "管理的海报",
-      "otherCoverage": "其他校园覆盖",
-      "noCoverageTitle": "这里尚无已放置海报",
-      "noCoverageDescription": "成为首批增加校园覆盖的推广者。"
+      "otherCoverage": "其他海报",
+      "noCoverageTitle": "这里还没有张贴的海报",
+      "noCoverageDescription": "来做第一批在这里贴海报的推广者吧。"
     },
     "payouts": {
       "title": "付款记录",
       "description": "每月 Interac 电子转账记录。被暂缓的款项会接受审核，而不会被移除。",
-      "loading": "正在加载付款记录……",
+      "loading": "正在加载付款记录...",
       "loadErrorTitle": "付款记录暂不可用",
       "loadErrorDescription": "请稍后重试。你的付款记录未被更改。",
       "empty": "尚无已完成的付款周期。",
@@ -157,7 +157,7 @@
       },
       "payments": {
         "title": "付款",
-        "body": "每次符合条件的扫码可获得 {{rate}}。上一个 UTC 自然月的合格余额将在下个月第 {{payoutDay}} 天通过 Interac 电子转账支付。暂缓金额会继续接受审核。税务义务和准确的收款信息由你负责。"
+        "body": "每次符合条件的扫码可获得 {{rate}}。上一个自然月（按 UTC 计算）的合格余额将于次月 {{payoutDay}} 日通过 Interac 电子转账支付。暂缓金额会继续接受审核。税务义务和准确的收款信息由你负责。"
       },
       "disputes": {
         "title": "付款与扫码争议",
@@ -165,8 +165,8 @@
         "contact": "联系推广者支持"
       },
       "conduct": {
-        "title": "安全且尊重规定的放置",
-        "body": "只在获得许可的地方张贴海报。不得遮挡必要通知、损坏财物、歪曲 Wat2Do，也不得在校园或当地规则禁止的地点张贴。"
+        "title": "安全张贴，遵守规定",
+        "body": "只在获得许可的地方张贴海报。不得遮挡必要的告示、损坏财物或对 Wat2Do 作不实宣传，也不得在校园或当地规定禁止的地点张贴。"
       },
       "privacy": {
         "title": "隐私与统计",

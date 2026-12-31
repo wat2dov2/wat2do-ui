@@ -7,7 +7,7 @@
       "translationNotice": "Ofrecemos esta traducción para tu comodidad. Si difiere de la versión en inglés, se aplica la versión en inglés."
     },
     "clubPayoutTerms": {
-      "title": "Términos de pago a organizaciones",
+      "title": "Términos de pago a clubes",
       "intro": "Estos términos explican cómo Wat2Do les paga a las organizaciones estudiantiles por las personas cuya entrada registran en sus eventos con los boletos QR gratuitos de Wat2Do. Son un acuerdo entre tu organización y Wat2Do, así que léelos completos antes de que tu organización se base en ellos. Si algo no queda claro, escríbenos a <email>{{email}}</email>.",
       "summary": {
         "rate": "Wat2Do le paga a tu organización {{rate}} por cada asistente elegible cuya entrada registres en la puerta con los boletos QR de Wat2Do.",
@@ -76,7 +76,7 @@
             "tests": "Registros de entrada hechos para probar el escáner.",
             "otherTools": "Registros de entrada hechos fuera del propio escáner de Wat2Do, o por cualquier medio automatizado."
           },
-          "p3": "El panel de tu organización muestra los registros de entrada de cada fecha de evento. Pagamos los escaneos elegibles que figuran en nuestros datos una vez que terminan las revisiones descritas en \"Revisiones y fraude\"."
+          "p3": "El panel del club muestra los registros de entrada de cada fecha de evento. Pagamos los escaneos elegibles que figuran en nuestros datos una vez que terminan las revisiones descritas en \"Revisiones y fraude\"."
         },
         "amount": {
           "title": "Cuánto pagamos",
@@ -191,11 +191,11 @@
             },
             "activity": {
               "term": "Lo que haces en Wat2Do.",
-              "text": "Los eventos que guardas o marcas con Voy, las posiciones que guardas, los filtros de eventos que guardas, las organizaciones que sigues, los boletos que obtienes, cuándo una organización registra tu entrada y las solicitudes de reembolso que envías."
+              "text": "Los eventos que guardas o marcas con Voy, los puestos que guardas, los filtros de eventos que guardas, las organizaciones que sigues, los boletos que obtienes, cuándo una organización registra tu entrada y las solicitudes de reembolso que envías."
             },
             "submissions": {
               "term": "Lo que nos envías.",
-              "text": "Los eventos, puestos y organizaciones que envías, con tu correo para poder comunicarte nuestra decisión, los carteles que nos pides que leamos y los eventos que reportas."
+              "text": "Los eventos, puestos y organizaciones que envías, con tu correo para poder comunicarte nuestra decisión, los pósters que nos pides que leamos y los eventos que reportas."
             },
             "clubs": {
               "term": "Si administras una organización.",
@@ -203,11 +203,11 @@
             },
             "promoters": {
               "term": "Si promocionas Wat2Do.",
-              "text": "Tu correo de pago, cuándo aceptaste los términos para promotores y los carteles que creas."
+              "text": "Tu correo de pago, cuándo aceptaste los términos para promotores y los pósters que creas."
             },
             "messages": {
               "term": "Mensajes.",
-              "text": "Lo que escribes en nuestros formularios de contacto y de propuesta de negocios, que llegan a nuestras bandejas de entrada, y los mensajes que envías a nuestras cuentas de Instagram."
+              "text": "Lo que escribes en nuestros formularios de contacto y de propuesta de negocios, que llegan a nuestras bandejas de entrada, y los mensajes que envías a nuestras cuentas de Instagram. Cuando nos escribes con el botón de mensajes de nuestras páginas, guardamos tu mensaje, la página desde la que lo enviaste y tu cuenta o el correo que nos des."
             }
           },
           "p2": "Recopilamos cierta información automáticamente:",
@@ -218,11 +218,11 @@
             },
             "network": {
               "term": "Dispositivo y red.",
-              "text": "Una forma codificada (hash) de tu dirección IP, que usamos para limitar abusos y detectar clics falsos y escaneos falsos de carteles. No guardamos tu dirección IP como tal en nuestra base de datos, pero las empresas que entregan el sitio la ven, y los registros de nuestro servidor la anotan cuando una solicitud supera nuestros límites de frecuencia. En los escaneos de carteles también guardamos tu tipo de navegador y de sistema, como Chrome en iOS."
+              "text": "Una forma codificada (hash) de tu dirección IP, que usamos para limitar abusos y detectar clics falsos y escaneos falsos de pósters. No guardamos tu dirección IP como tal en nuestra base de datos, pero las empresas que entregan el sitio la ven, y los registros de nuestro servidor la anotan cuando una solicitud supera nuestros límites de frecuencia. En los escaneos de pósters también guardamos tu tipo de navegador y de sistema, como Chrome en iOS."
             },
             "location": {
               "term": "Ubicación, solo si la permites.",
-              "text": "Cuando escaneas un cartel de Wat2Do que todavía no tiene ubicación, tu navegador puede pedirte que compartas tu ubicación. Si lo permites, la guardamos como la ubicación del cartel, no con tu escaneo ni con tu cuenta."
+              "text": "Cuando escaneas un póster de Wat2Do que todavía no tiene ubicación, tu navegador puede pedirte que compartas tu ubicación. Si lo permites, la guardamos como la ubicación del póster, no con tu escaneo ni con tu cuenta."
             }
           },
           "p3": "También recopilamos información de fuentes públicas:",
@@ -259,7 +259,7 @@
             "clubs": "Para mostrar los eventos de las organizaciones, invitar a las organizaciones a reclamar sus páginas y responder los mensajes que reciben nuestras cuentas de Instagram.",
             "law": "Para cumplir la ley y responder a las solicitudes hechas conforme a la ley."
           },
-          "p2": "Parte de este trabajo usa IA. Claude, un modelo creado por Anthropic, lee las publicaciones públicas de las organizaciones y los mensajes que reciben nuestras cuentas de Instagram, para mostrar eventos y ayudar a decidir cómo responder. Los modelos de OpenAI leen los carteles que nos pides que leamos. Nada de esto toma decisiones sobre ti con efectos legales o igualmente significativos.",
+          "p2": "Parte de este trabajo usa IA. Claude, un modelo creado por Anthropic, lee las publicaciones públicas de las organizaciones y los mensajes que reciben nuestras cuentas de Instagram, para mostrar eventos y ayudar a decidir cómo responder. Los modelos de OpenAI leen los pósters que nos pides que leamos. Nada de esto toma decisiones sobre ti con efectos legales o igualmente significativos.",
           "messageButton": "Cuando nos escribes con el botón de mensajes de nuestras páginas, te responde una IA: Claude, creada por Anthropic. Guardamos tu mensaje y la respuesta de la IA, y una persona de nuestro equipo puede leer ambos. No pongas información privada en estos mensajes.",
           "training": "No usamos tu información personal para entrenar modelos de IA.",
           "p3": "No vendemos ni alquilamos información personal, y no la usamos para publicidad."
@@ -295,7 +295,7 @@
             },
             "ai": {
               "term": "Anthropic y OpenAI:",
-              "text": "leen publicaciones, carteles y mensajes, como se describe arriba."
+              "text": "leen publicaciones, pósters y mensajes, como se describe arriba."
             },
             "stripe": {
               "term": "Stripe:",
@@ -342,8 +342,8 @@
               "text": "guarda tu idioma, tus filtros y una copia de tu perfil, para que las páginas se abran como las dejaste."
             },
             "poster": {
-              "term": "Cookie de visitante de carteles:",
-              "text": "un identificador aleatorio, que se guarda dos años y se crea solo si escaneas uno de nuestros carteles. Nos permite contar a cada persona una sola vez y pagar a quien puso el cartel, sin saber quién eres."
+              "term": "Cookie de visitante de pósters:",
+              "text": "un identificador aleatorio, que se guarda dos años y se crea solo si escaneas uno de nuestros pósters. Nos permite contar a cada persona una sola vez y pagar a quien puso el póster, sin saber quién eres."
             }
           },
           "optionalHeading": "Opcionales",
@@ -380,11 +380,11 @@
               "text": "los códigos vencen después de {{codeMinutes}}, y una sesión termina {{sessionDays}} después de la última vez que la usas."
             },
             "activity": {
-              "term": "Voy, eventos y posiciones guardados, organizaciones que sigues y boletos:",
+              "term": "Voy, eventos y puestos guardados, organizaciones que sigues y boletos:",
               "text": "hasta que los quites o elimines tu cuenta."
             },
             "usage": {
-              "term": "Clics, búsquedas y escaneos de carteles:",
+              "term": "Clics, búsquedas y escaneos de pósters:",
               "text": "los guardamos sin tu nombre, y cuando eliminas tu cuenta desvinculamos tus clics de ella."
             },
             "emails": {

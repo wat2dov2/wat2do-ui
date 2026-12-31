@@ -13,11 +13,11 @@
       "monthNote": "随时可以取消",
       "term": "每四个月 {{price}}",
       "termNote": "相当于每月 {{price}}",
-      "join": "加入，{{plan}}"
+      "join": "{{plan}}，立即加入"
     },
     "testMode": {
       "label": "测试模式",
-      "note": "不会动用真钱。用卡号 4242 4242 4242 4242、任意未来日期和任意验证码付款即可。"
+      "note": "不会真的扣款。用卡号 4242 4242 4242 4242、任意未来日期和任意安全码付款即可。"
     },
     "joined": {
       "title": "{{name}}，你已加入。",
@@ -29,8 +29,8 @@
     "list": {
       "events": "场求职活动",
       "events_other": "场求职活动",
-      "positions": "个求职职位",
-      "positions_other": "个求职职位",
+      "positions": "个求职相关职位",
+      "positions_other": "个求职相关职位",
       "searchPlaceholder": "搜索公司、领域或社团",
       "fields": "按领域筛选",
       "allSchools": "所有学校",
@@ -49,7 +49,7 @@
       "quant": "量化",
       "law": "法律",
       "engineering": "工程",
-      "networking": "人脉",
+      "networking": "职场社交",
       "resume_interview": "简历和面试",
       "hackathon": "黑客松",
       "general_career": "职业入门"
@@ -79,7 +79,7 @@
     },
     "company": {
       "title": "在招聘学生吗？",
-      "text": "把同样的活动作为数据提供给你的团队，每月 {{price}}。",
+      "text": "把同样的活动数据提供给你的团队，每月 {{price}}。",
       "action": "查看企业数据"
     },
     "pointer": {

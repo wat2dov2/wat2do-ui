@@ -10,10 +10,10 @@
     },
     "profile": {
       "title": "个人信息",
-      "description": "管理您的个人信息详情和偏好",
+      "description": "管理你的个人资料和偏好",
       "status": "个人资料状态",
-      "statusComplete": "您的个人资料已设置完毕",
-      "statusIncomplete": "完善您的个人资料以保存校园活动偏好",
+      "statusComplete": "你的个人资料已设置完毕",
+      "statusIncomplete": "完善你的个人资料，以便保存校园活动偏好",
       "email": "电子邮箱",
       "editProfile": "编辑个人资料",
       "completeProfile": "完善个人资料",
@@ -23,25 +23,25 @@
       "selectFaculty": "选择学院",
       "firstYearStudent": "大一新生",
       "interests": "兴趣爱好",
-      "selectInterests": "选择您的兴趣",
+      "selectInterests": "选择你的兴趣",
       "avatarAlt": "头像",
       "changeAvatar": "选择新头像"
     },
     "notifications": {
       "title": "通知偏好",
-      "description": "选择您希望接收活动和更新通知的方式",
+      "description": "选择你想怎样接收活动和更新通知",
       "morningEmail": "早间邮件",
       "morningEmailDesc": "每天上午 9 点接收过去 24 小时内你学校新增的所有活动和职位。",
       "eventReminder": "活动提醒",
-      "eventReminderDesc": "您选择的活动开始前约一小时接收邮件提醒。",
+      "eventReminderDesc": "在你选择的活动开始前约一小时收到邮件提醒。",
       "eventChange": "活动变更提醒",
       "eventChangeDesc": "已选活动发生变化时立即收到邮件。",
-      "loadFailed": "无法加载您的通知偏好。",
+      "loadFailed": "无法加载你的通知偏好。",
       "retry": "重试"
     },
     "appearance": {
       "language": "语言",
-      "languageDescription": "选择您偏好的语言"
+      "languageDescription": "选择你想使用的语言"
     }
   }
 }

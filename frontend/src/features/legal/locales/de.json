@@ -7,7 +7,7 @@
       "translationNotice": "Wir bieten diese Übersetzung als Service an. Weicht sie von der englischen Fassung ab, gilt die englische Fassung."
     },
     "clubPayoutTerms": {
-      "title": "Auszahlungsbedingungen für Organisationen",
+      "title": "Auszahlungsbedingungen für Clubs",
       "intro": "Diese Bedingungen erklären, wie Wat2Do studentische Organisationen für die Personen bezahlt, die sie bei ihren Veranstaltungen mit den kostenlosen QR-Tickets von Wat2Do einchecken. Sie sind eine Vereinbarung zwischen deiner Organisation und Wat2Do. Lies sie deshalb vollständig, bevor sich deine Organisation auf sie verlässt. Wenn etwas unklar ist, schreib uns an <email>{{email}}</email>.",
       "summary": {
         "rate": "Wat2Do zahlt deiner Organisation {{rate}} für jeden berechtigten Gast, den du am Einlass mit den QR-Tickets von Wat2Do eincheckst.",
@@ -76,7 +76,7 @@
             "tests": "Check-ins, mit denen der Scanner getestet wird.",
             "otherTools": "Check-ins außerhalb des eigenen Scanners von Wat2Do oder mit automatisierten Mitteln jeder Art."
           },
-          "p3": "Dein Organisationspanel zeigt die Check-ins für jeden Veranstaltungstermin. Wir zahlen die berechtigten Scans laut unseren Aufzeichnungen, sobald die unter „Prüfungen und Betrug“ beschriebenen Prüfungen abgeschlossen sind."
+          "p3": "Dein Club-Panel zeigt die Check-ins für jeden Veranstaltungstermin. Wir zahlen die berechtigten Scans laut unseren Aufzeichnungen, sobald die unter „Prüfungen und Betrug“ beschriebenen Prüfungen abgeschlossen sind."
         },
         "amount": {
           "title": "Wie viel wir zahlen",
@@ -162,9 +162,9 @@
       "title": "Datenrichtlinie",
       "intro": "Diese Richtlinie erklärt, welche personenbezogenen Daten Wat2Do erhebt, warum, mit wem wir sie teilen, wie lange wir sie aufbewahren und welche Wahlmöglichkeiten du hast. Sie gilt für wat2do.io und jede Hochschulseite darauf (etwa uwaterloo.wat2do.io), für die E-Mails, die wir senden, und für die Instagram-Konten, die wir für jede Hochschule betreiben. Wenn du eine Frage hast, schreib uns an <email>{{email}}</email>.",
       "summary": {
-        "collect": "Wir erheben, was du uns gibst (deine E-Mail-Adresse, Hochschule, Fakultät und Interessen), was du auf Wat2Do tust (Veranstaltungen, die du speicherst oder als Dabei markierst, Tickets, Organisationen, denen du folgst) und einige technische Angaben, etwa eine unkenntlich gemachte Form deiner IP-Adresse.",
+        "collect": "Wir erheben, was du uns gibst (deine E-Mail-Adresse, Hochschule, Fakultät und Interessen), was du auf Wat2Do tust (Veranstaltungen, die du speicherst oder als „Dabei“ markierst, Tickets, Organisationen, denen du folgst) und einige technische Angaben, etwa eine unkenntlich gemachte Form deiner IP-Adresse.",
         "noSale": "Wir verkaufen deine personenbezogenen Daten nicht und zeigen keine Werbung.",
-        "share": "Wenn du eine Veranstaltung als Dabei markierst, können Personen, die sie ansehen, unter den Teilnehmenden dein Profilfoto sehen (falls du eins hinzugefügt hast), aber nie deinen Namen. Organisationen sehen deinen Namen und deine E-Mail-Adresse, wenn du ein Ticket für ihre Veranstaltung hast. Unternehmen wie Amazon Web Services, Cloudflare und Google betreiben Teile von Wat2Do für uns, einige davon außerhalb Kanadas.",
+        "share": "Wenn du eine Veranstaltung als „Dabei“ markierst, können Personen, die sie ansehen, unter den Teilnehmenden dein Profilfoto sehen (falls du eins hinzugefügt hast), aber nie deinen Namen. Organisationen sehen deinen Namen und deine E-Mail-Adresse, wenn du ein Ticket für ihre Veranstaltung hast. Unternehmen wie Amazon Web Services, Cloudflare und Google betreiben Teile von Wat2Do für uns, einige davon außerhalb Kanadas.",
         "analytics": "Wenn du optionale Cookies akzeptierst, zählen wir Besuche mit Google Analytics. Aus den Seitenadressen, die es erhält, entfernen wir Codes und E-Mail-Adressen.",
         "public": "Wir nutzen auch öffentliche Informationen: Veranstaltungen von Organisationen aus öffentlichen Instagram-Beiträgen und die Kontakt-E-Mail-Adressen, die Organisationen online veröffentlichen.",
         "choices": "Du kannst unsere E-Mails jederzeit abbestellen, dein Profil in den Einstellungen ändern und uns bitten, dir deine Daten zu zeigen, sie zu korrigieren oder zu löschen.",
@@ -191,7 +191,7 @@
             },
             "activity": {
               "term": "Was du auf Wat2Do tust.",
-              "text": "Veranstaltungen, die du speicherst oder als Dabei markierst, Positionen, die du speicherst, Veranstaltungsfilter, die du speicherst, Organisationen, denen du folgst, Tickets, die du bekommst, wann dich eine Organisation eincheckt, und Erstattungsanfragen, die du sendest."
+              "text": "Veranstaltungen, die du speicherst oder als „Dabei“ markierst, Positionen, die du speicherst, Veranstaltungsfilter, die du speicherst, Organisationen, denen du folgst, Tickets, die du bekommst, wann dich eine Organisation eincheckt, und Erstattungsanfragen, die du sendest."
             },
             "submissions": {
               "term": "Was du uns schickst.",
@@ -207,7 +207,7 @@
             },
             "messages": {
               "term": "Nachrichten.",
-              "text": "Was du in unsere Formulare für Kontakt und Unternehmensvorschläge schreibst, die in unseren E-Mail-Postfächern ankommen, und Nachrichten, die du an unsere Instagram-Konten schickst."
+              "text": "Was du in unsere Formulare für Kontakt und Unternehmensvorschläge schreibst, die in unseren E-Mail-Postfächern ankommen, und Nachrichten, die du an unsere Instagram-Konten schickst. Wenn du uns über den Nachrichten-Button auf unseren Seiten schreibst, speichern wir deine Nachricht, die Seite, von der du sie geschickt hast, und entweder dein Konto oder die E-Mail-Adresse, die du uns gibst."
             }
           },
           "p2": "Einige Informationen erheben wir automatisch:",
@@ -250,8 +250,8 @@
           "p1": "Wir nutzen personenbezogene Daten nur für diese Zwecke:",
           "purposes": {
             "account": "Um dein Konto zu führen, dich anzumelden und angemeldet zu halten.",
-            "show": "Um dir zu zeigen, was an deiner Hochschule los ist, und die Veranstaltungen, die du gespeichert, als Dabei markiert oder für die du Tickets hast.",
-            "emails": "Um die E-Mails zu senden, die du selbst steuerst: die Morgen-E-Mail mit Veranstaltungen, Erinnerungen vor Veranstaltungen, die du als Dabei markiert hast, und Benachrichtigungen, wenn sich eine davon ändert. Außerdem senden wir E-Mails, die du brauchst, etwa Anmeldecodes, Tickets und unsere Entscheidungen zu deinen Einreichungen.",
+            "show": "Um dir zu zeigen, was an deiner Hochschule los ist, und die Veranstaltungen, die du gespeichert, als „Dabei“ markiert oder für die du Tickets hast.",
+            "emails": "Um die E-Mails zu senden, die du selbst steuerst: die Morgen-E-Mail mit Veranstaltungen, Erinnerungen vor Veranstaltungen, die du als „Dabei“ markiert hast, und Benachrichtigungen, wenn sich eine davon ändert. Außerdem senden wir E-Mails, die du brauchst, etwa Anmeldecodes, Tickets und unsere Entscheidungen zu deinen Einreichungen.",
             "tickets": "Um Tickets auszustellen und Organisationen zu ermöglichen, dich einzuchecken.",
             "payouts": "Um Promoter und Organisationen in unseren Auszahlungsprogrammen zu bezahlen und die gesetzlich vorgeschriebenen Aufzeichnungen zu führen.",
             "safety": "Um Wat2Do sicher zu halten: um Missbrauch zu begrenzen, gefälschte Konten, Klicks und Scans zu erkennen und Problemen nachzugehen.",
@@ -260,7 +260,7 @@
             "law": "Um Gesetze einzuhalten und rechtmäßige Anfragen zu beantworten."
           },
           "p2": "Für einen Teil dieser Arbeit nutzen wir KI. Claude, ein Modell von Anthropic, liest öffentliche Beiträge von Organisationen und die Nachrichten, die unsere Instagram-Konten erhalten, um Veranstaltungen aufzulisten und bei der Entscheidung zu helfen, wie wir antworten. Die Modelle von OpenAI lesen die Poster, die wir für dich auslesen sollen. Nichts davon trifft Entscheidungen über dich mit rechtlicher oder ähnlich erheblicher Wirkung.",
-          "messageButton": "Wenn du uns über die Nachrichtenschaltfläche auf unseren Seiten schreibst, antwortet dir eine KI: Claude von Anthropic. Wir speichern deine Nachricht und die Antwort der KI, und ein Mensch aus unserem Team kann beides lesen. Bitte schreib keine privaten Informationen in diese Nachrichten.",
+          "messageButton": "Wenn du uns über den Nachrichten-Button auf unseren Seiten schreibst, antwortet dir eine KI: Claude von Anthropic. Wir speichern deine Nachricht und die Antwort der KI, und ein Mensch aus unserem Team kann beides lesen. Bitte schreib keine privaten Informationen in diese Nachrichten.",
           "training": "Wir nutzen deine personenbezogenen Daten nicht, um KI-Modelle zu trainieren.",
           "p3": "Wir verkaufen oder vermieten keine personenbezogenen Daten und nutzen sie nicht für Werbung."
         },
@@ -274,7 +274,7 @@
           "title": "Wer sie sieht und mit wem wir sie teilen",
           "p1": "Manches, was du auf Wat2Do tust, ist für andere sichtbar:",
           "visible": {
-            "going": "Wenn du eine Veranstaltung als Dabei markierst, können Personen, die sie ansehen, unter den Teilnehmenden dein Profilfoto sehen, außer du hast ein Ticket dafür. Hast du kein Foto hinzugefügt, steht eine neutrale Silhouette für dich. Deinen Namen und deine E-Mail-Adresse sehen sie nie. Alle sehen, wie viele Personen dabei sind.",
+            "going": "Wenn du eine Veranstaltung als „Dabei“ markierst, können Personen, die sie ansehen, unter den Teilnehmenden dein Profilfoto sehen, außer du hast ein Ticket dafür. Hast du kein Foto hinzugefügt, steht eine neutrale Silhouette für dich. Deinen Namen und deine E-Mail-Adresse sehen sie nie. Alle sehen, wie viele Personen dabei sind.",
             "tickets": "Wenn du ein Ticket hast, sieht die Organisation, die die Veranstaltung durchführt, deinen Namen (oder den Anfang deiner E-Mail-Adresse), deine E-Mail-Adresse, deinen Ticketcode, wann du eingecheckt wurdest, und eine eventuelle Erstattungsanfrage.",
             "teams": "Personen, die dieselbe Organisation verwalten, sehen gegenseitig ihre Namen, E-Mail-Adressen und Fotos.",
             "submissions": "Veranstaltungen, Positionen und Organisationen, die wir aus deinen Einreichungen veröffentlichen, sind öffentlich, deine E-Mail-Adresse aber nicht."
@@ -353,8 +353,8 @@
               "text": "setzt eigene Cookies, um zu messen, wie viele Menschen die Website besuchen und welche Seiten sie nutzen. Aus den Seitenadressen, die wir an Google Analytics senden, entfernen wir Codes, Links und E-Mail-Adressen."
             },
             "clicks": {
-              "term": "Klicks auf Events:",
-              "text": "eine zufällige ID, die bis zum Schließen des Tabs gilt, damit wir zählen können, welche Events geöffnet werden."
+              "term": "Klicks auf Veranstaltungen:",
+              "text": "eine zufällige ID, die bis zum Schließen des Tabs gilt, damit wir zählen können, welche Veranstaltungen geöffnet werden."
             }
           },
           "p2": "Du kannst Cookies in deinen Browsereinstellungen blockieren oder löschen, brauchst aber die Anmelde-Cookies, um angemeldet zu bleiben. Um Google Analytics auf allen Websites abzulehnen, nutze das Browser-Add-on zur Deaktivierung von Google Analytics oder blockiere die Cookies von Google Analytics.",
@@ -380,7 +380,7 @@
               "text": "Codes laufen nach {{codeMinutes}} ab, und eine Sitzung endet {{sessionDays}} nach ihrer letzten Nutzung."
             },
             "activity": {
-              "term": "Dabei, gespeicherte Veranstaltungen und Positionen, gefolgte Organisationen und Tickets:",
+              "term": "„Dabei“, gespeicherte Veranstaltungen und Positionen, gefolgte Organisationen und Tickets:",
               "text": "bis du sie entfernst oder dein Konto löschst."
             },
             "usage": {
@@ -420,7 +420,7 @@
           "choices": {
             "emails": "Die Morgen-E-Mail, Erinnerungen und Änderungsbenachrichtigungen in den Einstellungen oder über den Abmeldelink in jeder dieser E-Mails abbestellen. Anmeldecodes und Tickets bekommst du weiterhin, weil du sie brauchst.",
             "profile": "Dein Foto, deine Hochschule, Fakultät, Interessen und Sprache in den Einstellungen ändern.",
-            "activity": "Dabei jederzeit entfernen, gespeicherte Veranstaltungen entfernen und Organisationen entfolgen.",
+            "activity": "„Dabei“ jederzeit zurücknehmen, gespeicherte Veranstaltungen entfernen und Organisationen entfolgen.",
             "analytics": "Cookies von Google Analytics in deinem Browser blockieren."
           },
           "p2": "Du kannst uns auch bitten:",

@@ -1,26 +1,26 @@
 {
   "profile": {
     "settings": "Einstellungen",
-    "backToClubs": "Zurück zu deinen Organisationen",
+    "backToClubs": "Zurück zu deinen Clubs",
     "backToProfile": "Zurück zum Profil",
     "events": {
       "saved": "Gespeicherte Veranstaltungen",
       "savedEmpty": "Veranstaltungen, die du speicherst, erscheinen hier.",
       "past": "Deine vergangenen Veranstaltungen",
-      "pastEmpty": "Veranstaltungen, bei denen du Dabei gewählt oder Tickets hattest, erscheinen hier, sobald sie vorbei sind.",
+      "pastEmpty": "Veranstaltungen, bei denen du „Dabei“ gewählt oder für die du Tickets hattest, erscheinen hier, sobald sie vorbei sind.",
       "upcoming": "Dabei",
-      "upcomingEmpty": "Veranstaltungen, bei denen du Dabei wählst oder Tickets holst, erscheinen hier.",
+      "upcomingEmpty": "Veranstaltungen, bei denen du „Dabei“ wählst oder für die du Tickets holst, erscheinen hier.",
       "ticket": "Ticket",
       "submitted": "Von dir eingereichte Veranstaltungen",
       "submittedEmpty": "Veranstaltungen, die du einreichst, erscheinen hier, während wir sie prüfen, und lassen sich öffnen, sobald sie online sind."
     },
     "clubs": {
-      "following": "Organisationen, denen du folgst",
-      "empty": "Organisationen, denen du folgst, erscheinen hier.",
-      "member": "Organisationen, in denen du Mitglied bist",
-      "memberEmpty": "Organisationen, in deren Team du bist, erscheinen hier. Tippe auf eine, um ihr Panel zu öffnen.",
-      "submitted": "Von dir eingereichte Organisationen",
-      "submittedEmpty": "Organisationen, die du einreichst, erscheinen hier, während wir sie prüfen."
+      "following": "Clubs, denen du folgst",
+      "empty": "Clubs, denen du folgst, erscheinen hier.",
+      "member": "Clubs, in denen du Mitglied bist",
+      "memberEmpty": "Clubs, in deren Team du bist, erscheinen hier. Tippe auf einen, um sein Club-Panel zu öffnen.",
+      "submitted": "Von dir eingereichte Clubs",
+      "submittedEmpty": "Clubs, die du einreichst, erscheinen hier, während wir sie prüfen."
     },
     "submissions": {
       "status": {

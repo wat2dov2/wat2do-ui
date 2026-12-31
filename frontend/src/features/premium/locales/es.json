@@ -74,7 +74,7 @@
       "eventsTitle": "Eventos en otras universidades a los que sí puedes ir",
       "eventsText": "Primero salen los que son en línea o están abiertos a cualquier estudiante. Si una publicación no dice quién puede ir, la tarjeta te pide que preguntes al club.",
       "campusTitle": "Todo lo de tu propio campus",
-      "campusText": "Charlas con reclutadores, concursos de casos, cafés y talleres.",
+      "campusText": "Charlas con reclutadores, concursos de casos, cafés con profesionales y talleres.",
       "companiesTitle": "Quién estará allí",
       "companiesText": "Cuando una empresa organiza, patrocina o asiste, ves su nombre antes de ir.",
       "fieldsTitle": "Solo tu área",
@@ -88,7 +88,7 @@
     },
     "pointer": {
       "title": "¿Buscas algo más allá del campus?",
-      "text": "Wat's Next añade los eventos profesionales en línea y abiertos de otras {{schools}} universidades.",
+      "text": "Wat's Next agrega los eventos profesionales en línea y abiertos de otras {{schools}} universidades.",
       "action": "Echar un vistazo"
     },
     "data": {
@@ -102,7 +102,7 @@
       "tryTitle": "Pruébalo",
       "tryText": "Esto pide eventos de tecnología en línea. Pon tu propia clave en lugar de w2d_your_key.",
       "filtersTitle": "Filtros",
-      "filtersText": "Añádelos a la dirección, solos o juntos.",
+      "filtersText": "Agrégalos a la dirección, solos o juntos.",
       "filters": {
         "topic": "Un área, como tech o consulting",
         "school": "El nombre corto de una universidad, como uwaterloo",
@@ -126,7 +126,7 @@
       "ended": "Terminó el {{date}}.",
       "pastDueText": "Tu último pago no se completó. Cambia tu tarjeta para conservar tu plan.",
       "card": "{{brand}} terminada en {{last4}}",
-      "cardExpires": "Vence el {{exp}}",
+      "cardExpires": "Vence: {{exp}}",
       "changeCard": "Cambiar tarjeta",
       "cancel": "Cancelar plan",
       "cancelTitle": "¿Cancelar {{plan}}?",

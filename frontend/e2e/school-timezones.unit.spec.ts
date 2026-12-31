@@ -3,7 +3,7 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { formatCardDate, formatCardTime, formatEventDateSectionRange, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { formatCardDate, formatCardTime, formatDayOfMonth, formatEventDateSectionRange, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
@@ -335,4 +335,9 @@ test("a week's heading names its days in the language's own order", () => {
   expect(heading("de")).toBe("Mo., 4. Jan. - So., 10. Jan.");
   expect(heading("zh")).toBe("1月4日周一 - 1月10日周日");
   expect(heading("ko")).toBe("1월 4일 (월) - 1월 10일 (일)");
+});
+
+test("a day of the month reads as a sentence says it", () => {
+  expect(["en", "fr", "de"].map((language) => formatDayOfMonth(1, language))).toEqual(["1st", "1er", "1"]);
+  expect(formatDayOfMonth(15, "fr")).toBe("15");
 });

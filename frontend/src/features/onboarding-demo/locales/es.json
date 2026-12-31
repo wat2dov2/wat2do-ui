@@ -1,7 +1,7 @@
 {
   "onboardingDemo": {
     "progress": {
-      "label": "Progreso de incorporación",
+      "label": "Progreso de la configuración",
       "start": "Comenzar",
       "personalize": "Personalizar",
       "discover": "Descubrir",
@@ -13,41 +13,41 @@
     "actions": {
       "continue": "Continuar",
       "back": "Atrás",
-      "showMyWeek": "Mostrar mi semana",
+      "showMyWeek": "Ver mi semana",
       "great": "Genial",
       "finish": "Finalizar",
-      "done": "Hecho",
-      "continueWithoutPicks": "Continuar sin selecciones",
+      "done": "Listo",
+      "continueWithoutPicks": "Continuar sin elegir",
       "editPicks": "Editar selecciones",
       "restartDemo": "Reiniciar demostración"
     },
     "source": {
       "eyebrow": "Vista previa de demostración",
-      "title": "Bienvenido a Wat2Do",
-      "question": "¿Dónde escuchaste sobre nosotros?",
+      "title": "Te damos la bienvenida a Wat2Do",
+      "question": "¿Dónde supiste de nosotros?",
       "groupLabel": "¿Cómo te enteraste de Wat2Do?",
       "previewLabel": "Vista previa - eventos de muestra del campus"
     },
     "intent": {
-      "title": "¿Qué es lo que usualmente buscas?",
-      "description": "Elige algunos. Usaremos esto para dar forma a tu primer feed.",
+      "title": "¿Qué sueles buscar?",
+      "description": "Elige algunas cosas. Con eso armaremos tu primer feed.",
       "groupLabel": "Intereses en el campus",
-      "previewReady": "Comenzando a dar forma a tu feed",
-      "previewEmpty": "Todavía encontraremos eventos próximos en todo el campus."
+      "previewReady": "Empezamos a armar tu feed",
+      "previewEmpty": "De todos modos encontraremos próximos eventos en todo el campus."
     },
     "availability": {
       "title": "¿Cuándo sueles estar libre?",
-      "description": "Esto nos ayuda a encontrar eventos a los que realmente puedas asistir.",
+      "description": "Así encontramos eventos a los que sí puedas ir.",
       "groupLabel": "Disponibilidad",
       "socialTitle": "¿Cómo sueles ir?",
       "socialGroupLabel": "Modo social",
       "weekPreviewTitle": "Tu semana de un vistazo",
-      "emptyWeek": "Selecciona tus tiempos libres para previsualizar tu semana"
+      "emptyWeek": "Elige tus ratos libres para ver tu semana"
     },
     "eventMatch": {
       "eyebrow": "Vista previa de demostración - eventos de ejemplo",
-      "title": "Hemos encontrado eventos a los que podrías realmente asistir",
-      "description": "Elige algunos que llamen tu atención.",
+      "title": "Encontramos eventos a los que sí irías",
+      "description": "Elige algunos que te llamen la atención.",
       "pickedStatus": "{{count}}/3 elegidos - necesitas al menos 2 para continuar",
       "reactionGroup": "Reacción para {{title}}",
       "reactions": {
@@ -58,21 +58,21 @@
     },
     "payoff": {
       "title": "Genial. Tu radar del campus está listo.",
-      "matched": "Coincidiste con {{count}} eventos esta semana.",
+      "matched": "Eventos que van contigo esta semana: {{count}}.",
       "strongestVibe": "Tu vibra más fuerte: {{vibe}}.",
-      "bestNight": "El jueves por la noche parece tu mejor salida.",
+      "bestNight": "El jueves por la noche parece ser tu mejor noche para salir.",
       "fallback": "Tu primer feed del campus está listo.",
       "vibeAndMore": "{{vibes}} + más"
     },
     "buildWeek": {
-      "title": "Construimos tu primera semana de Wat2Do",
-      "descriptionWithPicks": "Los eventos a los que vas, las organizaciones que coinciden contigo y las mejores noches ya están listos.",
-      "descriptionWithoutPicks": "Hicimos un feed inicial en su lugar. Puedes ajustarlo mientras navegas.",
+      "title": "Armamos tu primera semana en Wat2Do",
+      "descriptionWithPicks": "Los eventos a los que vas, los clubes que van contigo y las mejores noches ya están listos.",
+      "descriptionWithoutPicks": "Te armamos un feed inicial. Puedes ajustarlo mientras exploras.",
       "tonight": "Esta noche",
-      "tonightWithPick": "1 evento que vale la pena revisar",
+      "tonightWithPick": "1 evento que vale la pena",
       "tonightWithoutPick": "Vuelve pronto",
       "thisWeek": "Esta semana",
-      "weekMatches": "{{count}} coincidencias de clubes alrededor de Waterloo",
+      "weekMatches": "{{count}} coincidencias de clubes de Waterloo",
       "clubsToFollow": "Clubes para seguir",
       "clubSuggestions": "3 sugerencias",
       "freeFoodAlerts": "Alertas de comida gratis",
@@ -81,18 +81,18 @@
     },
     "proUnlock": {
       "badge": "Prueba Pro de 2 semanas",
-      "title": "Has sido ascendido a Wat2Do Pro",
-      "description": "Disfruta de un descubrimiento personalizado del campus durante 14 días. No se requiere pago.",
+      "title": "¡Ahora tienes Wat2Do Pro!",
+      "description": "Descubre el campus a tu medida durante 14 días. No tienes que pagar nada.",
       "brand": "Wat2Do Pro",
       "visualTitle": "Radar del campus desbloqueado",
       "visualDescription": "Alertas personalizadas, eventos a los que vas y tu plan semanal, todo en un solo lugar.",
       "benefits": {
         "save": "Toca Voy en los eventos",
-        "follow": "Seguir clubes",
-        "alerts": "Recibir alertas de coincidencias instantáneas",
-        "calendar": "Sincronizar eventos con tu calendario",
-        "food": "Recibir comida gratis y recordatorios de RSVP",
-        "profile": "Desbloquea tu Perfil de Sabor del Campus"
+        "follow": "Sigue clubes",
+        "alerts": "Recibe alertas al instante de lo que te interesa",
+        "calendar": "Sincroniza eventos con tu calendario",
+        "food": "Recibe alertas de comida gratis y recordatorios de tus eventos",
+        "profile": "Desbloquea tu perfil de gustos del campus"
       }
     },
     "challenge": {
@@ -102,41 +102,41 @@
       "progress": "{{count}} / {{total}} eventos",
       "reward": "Recompensa: +7 días de Pro",
       "progressAria": "Progreso del desafío",
-      "markedInterested": "{{count}} eventos marcados con Voy durante la incorporación",
-      "markedInterested_one": "{{count}} evento marcado con Voy durante la incorporación",
-      "markedInterested_other": "{{count}} eventos marcados con Voy durante la incorporación",
-      "markedInterested_many": "{{count}} eventos marcados con Voy durante la incorporación"
+      "markedInterested": "{{count}} eventos marcados con Voy al empezar",
+      "markedInterested_one": "{{count}} evento marcado con Voy al empezar",
+      "markedInterested_other": "{{count}} eventos marcados con Voy al empezar",
+      "markedInterested_many": "{{count}} eventos marcados con Voy al empezar"
     },
     "home": {
       "badge": "Demostración completa",
-      "title": "Hola, esto es lo que vale la pena revisar esta semana.",
+      "title": "¡Hola! Esto es lo que vale la pena esta semana.",
       "description": "Esta es una vista previa de tu inicio personalizado - no se guardaron datos.",
       "recommended": "Recomendado para ti",
       "proTrialBadge": "Prueba Pro - 14 días",
       "saved": "Voy esta semana",
       "freeFood": "Comida gratis cerca de ti",
-      "freeFoodPreview": "Noche de pizza en SLC Gran Salón - Jue 6:00 PM",
+      "freeFoodPreview": "Noche de pizza en SLC Great Hall - jue 6:00 p. m.",
       "trialEnds": "La prueba termina en 14 días",
       "clubs": "Clubes que podrían gustarte",
-      "clubsPreview": "EngSoc, Club de CS, Velocity",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "Quedan 14 días"
     },
     "options": {
       "sources": {
         "instagram": "Instagram",
         "friend": "Un amigo",
-        "clubExec": "Directiva de una organización",
+        "clubExec": "Directiva de un club",
         "orientation": "Semana de bienvenida",
         "reddit": "Reddit",
         "discord": "Discord",
         "search": "Búsqueda",
-        "poster": "Cartel",
+        "poster": "Póster",
         "other": "Otro"
       },
       "interests": {
         "freeFood": "Comida gratis",
         "meetPeople": "Conocer gente",
-        "careerEvents": "Eventos de carrera",
+        "careerEvents": "Eventos profesionales",
         "tech": "Tecnología",
         "arts": "Artes",
         "culture": "Cultura",

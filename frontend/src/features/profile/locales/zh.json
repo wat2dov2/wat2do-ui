@@ -1,12 +1,12 @@
 {
   "profile": {
     "settings": "设置",
-    "backToClubs": "返回你的组织",
+    "backToClubs": "返回你的社团",
     "backToProfile": "返回个人资料",
     "events": {
       "saved": "已收藏的活动",
       "savedEmpty": "你收藏的活动会显示在这里。",
-      "past": "你过去的活动",
+      "past": "你的往期活动",
       "pastEmpty": "你标记过“参加”或持有门票的活动，结束后会显示在这里。",
       "upcoming": "参加",
       "upcomingEmpty": "你标记“参加”或领取了门票的活动会显示在这里。",
@@ -15,12 +15,12 @@
       "submittedEmpty": "你提交的活动会在审核期间显示在这里，上线后即可打开。"
     },
     "clubs": {
-      "following": "你关注的组织",
-      "empty": "你关注的组织会显示在这里。",
-      "member": "你所在的组织",
-      "memberEmpty": "你所在团队的组织会显示在这里。点按一个即可打开它的组织面板。",
-      "submitted": "你提交的组织",
-      "submittedEmpty": "你提交的组织会在审核期间显示在这里。"
+      "following": "你关注的社团",
+      "empty": "你关注的社团会显示在这里。",
+      "member": "你所在的社团",
+      "memberEmpty": "你参与管理的社团会显示在这里。点按一个即可打开它的社团面板。",
+      "submitted": "你提交的社团",
+      "submittedEmpty": "你提交的社团会在审核期间显示在这里。"
     },
     "submissions": {
       "status": {

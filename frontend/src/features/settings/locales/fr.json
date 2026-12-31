@@ -6,7 +6,7 @@
       "profile": "Profil",
       "notifications": "Notifications",
       "appearance": "Apparence",
-      "promoter": "Programme de promoteur"
+      "promoter": "Programme de promotion"
     },
     "profile": {
       "title": "Informations du profil",
@@ -14,14 +14,14 @@
       "status": "Statut du profil",
       "statusComplete": "Votre profil est configuré et complet",
       "statusIncomplete": "Complétez votre profil pour enregistrer vos préférences d'événements sur le campus",
-      "email": "Email",
+      "email": "Courriel",
       "editProfile": "Modifier le profil",
       "completeProfile": "Compléter le profil",
       "school": "École",
       "selectSchool": "Sélectionner une école",
       "faculty": "Faculté",
       "selectFaculty": "Sélectionner une faculté",
-      "firstYearStudent": "Étudiant de première année",
+      "firstYearStudent": "Première année",
       "interests": "Centres d'intérêt",
       "selectInterests": "Sélectionnez vos centres d'intérêt",
       "avatarAlt": "Avatar",
@@ -30,12 +30,12 @@
     "notifications": {
       "title": "Préférences de notification",
       "description": "Choisissez comment vous souhaitez être informé des événements et mises à jour",
-      "morningEmail": "Email du matin",
-      "morningEmailDesc": "À 9 h, recevez tous les événements et postes ajoutés à votre établissement au cours des dernières 24 heures.",
+      "morningEmail": "Courriel du matin",
+      "morningEmailDesc": "À 9 h, recevez tous les événements et postes ajoutés à votre école au cours des dernières 24 heures.",
       "eventReminder": "Rappels d'événements",
-      "eventReminderDesc": "Recevoir un email environ une heure avant un événement que vous avez sélectionné.",
+      "eventReminderDesc": "Recevez un courriel environ une heure avant un événement que vous avez choisi.",
       "eventChange": "Alertes de modification d'événement",
-      "eventChangeDesc": "Recevoir un email immédiat lorsqu'un événement sélectionné change.",
+      "eventChangeDesc": "Recevez un courriel dès qu'un événement que vous avez choisi change.",
       "loadFailed": "Impossible de charger vos préférences de notification.",
       "retry": "Réessayer"
     },

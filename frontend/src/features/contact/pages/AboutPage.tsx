@@ -138,7 +138,7 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Stack direction="horizontal" gap={4}>
+        <Stack direction="horizontal" gap={4} wrap>
           <Button asChild variant="outline">
             <NextLink href={ROUTES.EVENTS}>
               {t("contact.actions.browse")}

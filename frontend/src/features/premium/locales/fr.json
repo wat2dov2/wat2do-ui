@@ -13,7 +13,7 @@
       "monthNote": "Annulable à tout moment",
       "term": "{{price}} pour quatre mois",
       "termNote": "Soit {{price}} par mois",
-      "join": "S'inscrire pour {{plan}}"
+      "join": "S'inscrire : {{plan}}"
     },
     "testMode": {
       "label": "Mode test",
@@ -54,7 +54,7 @@
       "law": "Droit",
       "engineering": "Génie",
       "networking": "Réseautage",
-      "resume_interview": "CV et entretiens",
+      "resume_interview": "CV et entrevues",
       "hackathon": "Hackathons",
       "general_career": "Bases de la carrière"
     },
@@ -74,9 +74,9 @@
       "eventsTitle": "Des événements ailleurs où vous pouvez vraiment aller",
       "eventsText": "Ceux qui sont en ligne ou ouverts à tous les étudiants viennent en premier. Quand une publication ne dit pas qui peut venir, la carte vous invite à demander au club.",
       "campusTitle": "Tout ce qui se passe sur votre campus",
-      "campusText": "Rencontres avec des recruteurs, concours de cas, cafés-rencontres et ateliers.",
+      "campusText": "Rencontres avec des recruteurs, compétitions de cas, cafés-rencontres et ateliers.",
       "companiesTitle": "Qui sera là",
-      "companiesText": "Quand une entreprise organise, parraine ou participe, vous voyez son nom avant d'y aller.",
+      "companiesText": "Quand une entreprise organise, commandite ou participe, vous voyez son nom avant d'y aller.",
       "fieldsTitle": "Seulement votre domaine",
       "fieldsText": "Tech, conseil, médecine, génie, droit et plus encore. Choisissez-en un et ne voyez que celui-là.",
       "note": "En ligne en ce moment : {{online}} sur {{events}}. Ouverts à toutes les universités : {{open}}. Annulez quand vous voulez et gardez l'accès jusqu'à la fin de la période payée."
@@ -98,7 +98,7 @@
       "manageKeys": "Gérer vos clés",
       "joined": "C'est bon. Créez votre première clé et vous pouvez commencer.",
       "recordTitle": "Un enregistrement",
-      "recordText": "Un vrai événement, exactement comme l'API l'envoie. Seulement des faits : pas de légendes, d'images ni d'adresses e-mail.",
+      "recordText": "Un vrai événement, exactement comme l'API l'envoie. Seulement des faits : pas de légendes, d'images ni d'adresses courriel.",
       "tryTitle": "Essayez",
       "tryText": "Cette requête demande les événements tech en ligne. Mettez votre propre clé à la place de w2d_your_key.",
       "filtersTitle": "Filtres",
@@ -119,7 +119,7 @@
       "tab": "Facturation",
       "company": "Données pour entreprises",
       "active": "Actif",
-      "pastDue": "Paiement échoué",
+      "pastDue": "Échec du paiement",
       "ending": "Annulé",
       "next": "Prochain paiement : {{price}} le {{date}}",
       "ends": "Vous y avez accès jusqu'au {{date}}. Vous ne serez plus débité.",

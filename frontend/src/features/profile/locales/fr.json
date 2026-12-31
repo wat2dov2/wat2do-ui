@@ -1,26 +1,26 @@
 {
   "profile": {
     "settings": "Paramètres",
-    "backToClubs": "Retour à vos organisations",
+    "backToClubs": "Retour à vos clubs",
     "backToProfile": "Retour au profil",
     "events": {
       "saved": "Événements enregistrés",
       "savedEmpty": "Les événements que vous enregistrez apparaissent ici.",
       "past": "Vos événements passés",
-      "pastEmpty": "Les événements pour lesquels vous aviez indiqué J'y vais, ou pour lesquels vous aviez des billets, apparaissent ici une fois terminés.",
+      "pastEmpty": "Les événements où vous avez indiqué « J'y vais », ou pour lesquels vous aviez des billets, apparaissent ici une fois terminés.",
       "upcoming": "J'y vais",
-      "upcomingEmpty": "Les événements pour lesquels vous indiquez J'y vais, ou pour lesquels vous obtenez des billets, apparaissent ici.",
+      "upcomingEmpty": "Les événements où vous indiquez « J'y vais », ou pour lesquels vous avez des billets, apparaissent ici.",
       "ticket": "Billet",
       "submitted": "Événements que vous avez soumis",
-      "submittedEmpty": "Les événements que vous soumettez apparaissent ici pendant notre vérification, puis s'ouvrent une fois en ligne."
+      "submittedEmpty": "Les événements que vous soumettez apparaissent ici pendant notre vérification, et vous pouvez les ouvrir une fois en ligne."
     },
     "clubs": {
-      "following": "Organisations que vous suivez",
-      "empty": "Les organisations que vous suivez apparaissent ici.",
-      "member": "Organisations dont vous êtes membre",
-      "memberEmpty": "Les organisations dont vous faites partie de l'équipe apparaissent ici. Touchez-en une pour ouvrir son panneau.",
-      "submitted": "Organisations que vous avez soumises",
-      "submittedEmpty": "Les organisations que vous soumettez apparaissent ici pendant notre vérification."
+      "following": "Clubs que vous suivez",
+      "empty": "Les clubs que vous suivez apparaissent ici.",
+      "member": "Clubs dont vous êtes membre",
+      "memberEmpty": "Les clubs où vous faites partie de l'équipe apparaissent ici. Touchez-en un pour ouvrir son panneau.",
+      "submitted": "Clubs que vous avez soumis",
+      "submittedEmpty": "Les clubs que vous soumettez apparaissent ici pendant notre vérification."
     },
     "submissions": {
       "status": {

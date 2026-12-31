@@ -1,7 +1,7 @@
 {
   "onboardingDemo": {
     "progress": {
-      "label": "Progression de l'intégration",
+      "label": "Étapes de l'inscription",
       "start": "Commencer",
       "personalize": "Personnaliser",
       "discover": "Découvrir",
@@ -16,38 +16,38 @@
       "showMyWeek": "Afficher ma semaine",
       "great": "Super",
       "finish": "Terminer",
-      "done": "Fait",
-      "continueWithoutPicks": "Continuer sans choix",
+      "done": "Terminé",
+      "continueWithoutPicks": "Continuer sans choisir",
       "editPicks": "Modifier les choix",
-      "restartDemo": "Redémarrer la démo"
+      "restartDemo": "Recommencer la démo"
     },
     "source": {
       "eyebrow": "Aperçu de la démo",
-      "title": "Bienvenue à Wat2Do",
+      "title": "Bienvenue sur Wat2Do",
       "question": "Où avez-vous entendu parler de nous ?",
       "groupLabel": "Comment avez-vous entendu parler de Wat2Do",
       "previewLabel": "Aperçu - exemples d'événements sur le campus"
     },
     "intent": {
       "title": "Que recherchez-vous habituellement ?",
-      "description": "Choisissez-en quelques-uns. Nous utiliserons cela pour façonner votre premier flux.",
+      "description": "Choisissez-en quelques-uns. Nous nous en servirons pour créer votre premier fil.",
       "groupLabel": "Centres d'intérêt sur le campus",
-      "previewReady": "Commencer à façonner votre flux",
-      "previewEmpty": "Nous trouverons toujours les événements à venir sur le campus."
+      "previewReady": "Votre fil commence à prendre forme",
+      "previewEmpty": "Nous trouverons quand même des événements à venir sur le campus."
     },
     "availability": {
       "title": "Quand êtes-vous généralement libre ?",
-      "description": "Cela nous aide à trouver des événements auxquels vous pouvez réellement participer.",
+      "description": "Cela nous aide à trouver des événements où vous pouvez vraiment aller.",
       "groupLabel": "Disponibilité",
-      "socialTitle": "Comment vous déplacez-vous habituellement ?",
-      "socialGroupLabel": "Mode social",
+      "socialTitle": "Avec qui y allez-vous d'habitude ?",
+      "socialGroupLabel": "Avec qui vous y allez",
       "weekPreviewTitle": "Votre semaine en un coup d'œil",
       "emptyWeek": "Sélectionnez vos disponibilités pour prévisualiser votre semaine"
     },
     "eventMatch": {
-      "eyebrow": "Aperçu démo - événements exemples",
-      "title": "Nous avons trouvé des événements auxquels vous pourriez vraiment assister",
-      "description": "Choisissez-en quelques-uns qui attirent votre attention.",
+      "eyebrow": "Aperçu de la démo - exemples d'événements",
+      "title": "Voici des événements où vous pourriez vraiment aller",
+      "description": "Choisissez-en quelques-uns qui vous tentent.",
       "pickedStatus": "{{count}}/3 choisis - au moins 2 nécessaires pour continuer",
       "reactionGroup": "Réaction pour {{title}}",
       "reactions": {
@@ -58,74 +58,74 @@
     },
     "payoff": {
       "title": "Super. Votre radar du campus est prêt.",
-      "matched": "Vous avez trouvé {{count}} événements correspondant cette semaine.",
-      "strongestVibe": "Votre vibe la plus forte : {{vibe}}.",
-      "bestNight": "Jeudi soir semble être votre meilleure soirée.",
+      "matched": "Événements qui vous correspondent cette semaine : {{count}}.",
+      "strongestVibe": "Votre ambiance préférée : {{vibe}}.",
+      "bestNight": "Jeudi soir s'annonce comme votre meilleure soirée.",
       "fallback": "Votre premier fil du campus est prêt.",
-      "vibeAndMore": "{{vibes}} + plus"
+      "vibeAndMore": "{{vibes}} et plus"
     },
     "buildWeek": {
-      "title": "Nous avons créé votre première Wat2Do semaine",
-      "descriptionWithPicks": "Les événements où vous allez, les organisations qui vous correspondent et les meilleures soirées sont prêts.",
-      "descriptionWithoutPicks": "Nous avons plutôt créé un fil d'actualités de démarrage. Vous pouvez l'ajuster au fur et à mesure que vous naviguez.",
+      "title": "Nous avons préparé votre première semaine Wat2Do",
+      "descriptionWithPicks": "Les événements où vous allez, les clubs qui vous correspondent et les meilleures soirées sont prêts.",
+      "descriptionWithoutPicks": "Nous avons plutôt préparé un fil de départ. Vous pourrez l'ajuster au fil de vos visites.",
       "tonight": "Ce soir",
       "tonightWithPick": "1 événement à ne pas manquer",
       "tonightWithoutPick": "Revenez bientôt",
       "thisWeek": "Cette semaine",
-      "weekMatches": "{{count}} correspondances de clubs autour de Waterloo",
+      "weekMatches": "Suggestions de clubs autour de Waterloo : {{count}}",
       "clubsToFollow": "Clubs à suivre",
       "clubSuggestions": "3 suggestions",
-      "freeFoodAlerts": "Alertes de nourriture gratuite",
+      "freeFoodAlerts": "Alertes bouffe gratuite",
       "on": "Activé",
       "off": "Désactivé"
     },
     "proUnlock": {
       "badge": "Essai Pro de 2 semaines",
-      "title": "Vous avez été surclassé à Wat2Do Pro",
-      "description": "Profitez d'une découverte personnalisée du campus pendant 14 jours. Aucun paiement nécessaire.",
+      "title": "Vous passez à Wat2Do Pro",
+      "description": "Profitez de suggestions personnalisées sur le campus pendant 14 jours. Aucun paiement nécessaire.",
       "brand": "Wat2Do Pro",
       "visualTitle": "Radar du campus débloqué",
       "visualDescription": "Alertes personnalisées, événements où vous allez et votre plan de la semaine - tout au même endroit.",
       "benefits": {
-        "save": "Touchez J'y vais sur les événements",
+        "save": "Indiquer « J'y vais » sur les événements",
         "follow": "Suivre des clubs",
-        "alerts": "Recevoir des alertes de correspondance instantanée",
+        "alerts": "Recevoir tout de suite des alertes sur mesure",
         "calendar": "Synchroniser les événements avec votre calendrier",
-        "food": "Recevoir des rappels de nourriture gratuite et de RSVP",
-        "profile": "Débloquez votre Profil de Goût du Campus"
+        "food": "Recevoir des rappels pour la bouffe gratuite et les inscriptions",
+        "profile": "Débloquer votre profil de goûts"
       }
     },
     "challenge": {
-      "title": "Maintenez Pro actif en utilisant Wat2Do cette semaine",
-      "description": "Touchez J'y vais sur 3 événements cette semaine pour prolonger Pro de 7 jours.",
-      "label": "Défi Explorateur du Campus",
+      "title": "Gardez Pro en utilisant Wat2Do cette semaine",
+      "description": "Touchez « J'y vais » sur 3 événements cette semaine pour prolonger Pro de 7 jours.",
+      "label": "Défi Explorateur du campus",
       "progress": "{{count}} / {{total}} événements",
       "reward": "Récompense : +7 jours de Pro",
       "progressAria": "Progression du défi",
-      "markedInterested": "{{count}} événements marqués J'y vais pendant l'intégration",
-      "markedInterested_one": "{{count}} événement marqué J'y vais pendant l'intégration",
-      "markedInterested_other": "{{count}} événements marqués J'y vais pendant l'intégration",
-      "markedInterested_many": "{{count}} événements marqués J'y vais pendant l'intégration"
+      "markedInterested": "{{count}} événements où vous avez indiqué « J'y vais » pendant l'inscription",
+      "markedInterested_one": "{{count}} événement où vous avez indiqué « J'y vais » pendant l'inscription",
+      "markedInterested_other": "{{count}} événements où vous avez indiqué « J'y vais » pendant l'inscription",
+      "markedInterested_many": "{{count}} événements où vous avez indiqué « J'y vais » pendant l'inscription"
     },
     "home": {
       "badge": "Démo terminée",
-      "title": "Salut, voici ce qui vaut la peine d'être vu cette semaine.",
+      "title": "Salut, voici ce qui vaut le détour cette semaine.",
       "description": "Ceci est un aperçu de votre accueil personnalisé - aucune donnée n'a été enregistrée.",
       "recommended": "Recommandé pour vous",
       "proTrialBadge": "Essai Pro - 14 jours",
       "saved": "J'y vais cette semaine",
-      "freeFood": "Nourriture gratuite près de chez vous",
-      "freeFoodPreview": "Soirée pizza à SLC Grande Salle - Jeu 18h00",
+      "freeFood": "Bouffe gratuite près de vous",
+      "freeFoodPreview": "Soirée pizza au SLC Great Hall - jeu. 18 h",
       "trialEnds": "L'essai se termine dans 14 jours",
       "clubs": "Clubs qui pourraient vous intéresser",
-      "clubsPreview": "EngSoc, Club CS, Vélocité",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "Il reste 14 jours"
     },
     "options": {
       "sources": {
         "instagram": "Instagram",
         "friend": "Un ami",
-        "clubExec": "Exécutif d'une organisation",
+        "clubExec": "Exécutif d'un club",
         "orientation": "Intégration",
         "reddit": "Reddit",
         "discord": "Discord",
@@ -156,7 +156,7 @@
         "flexible": "Je suis flexible"
       },
       "social": {
-        "solo": "Seul",
+        "solo": "En solo",
         "friends": "Avec des amis",
         "meet_people": "Envie de rencontrer du monde"
       }

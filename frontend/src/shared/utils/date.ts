@@ -471,8 +471,9 @@ export function formatOccurrence(
   return `${formatCardDate(event, timeZone, locale, currentDate)}, ${formatCardTime(event, timeZone, locale, currentDate)}`;
 }
 
-/** A day of the month as a sentence says it: "15th" in English, the number in the language's own digits elsewhere. */
+/** A day of the month as a sentence says it: "15th" in English, "1er" in French, else the number in the language's own digits. */
 export function formatDayOfMonth(day: number, language: string): string {
+  if (day === 1 && language.toLowerCase().startsWith("fr")) return "1er";
   if (!language.toLowerCase().startsWith("en")) {
     return new Intl.NumberFormat(language).format(day);
   }

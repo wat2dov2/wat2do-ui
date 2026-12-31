@@ -21,7 +21,7 @@
     "inactive": "未活跃",
     "yes": "是",
     "no": "否",
-    "live": "在线",
+    "live": "进行中",
     "none": "无",
     "noDescription": "无描述",
     "justNow": "刚刚",
@@ -50,7 +50,7 @@
     "back": "返回",
     "continue": "继续",
     "tryAgain": "重试",
-    "at": "于",
+    "at": "·",
     "of": "的",
     "share": "分享",
     "export": "导出",
@@ -73,10 +73,10 @@
     "newlyAddedFilter": {
       "last24Hours": "新增"
     },
-    "addedToWat2Do": "添加到 Wat2Do",
+    "addedToWat2Do": "Wat2Do 收录时间",
     "postedBy": "发布者",
-    "scrollBack": "向后滚动",
-    "scrollForward": "向前滚动"
+    "scrollBack": "上一组",
+    "scrollForward": "下一组"
   },
   "errorBoundary": {
     "title": "出错了",
@@ -86,13 +86,13 @@
   "navigation": {
     "events": "活动",
     "submit": "提交",
-    "clubs": "组织",
+    "clubs": "社团",
     "positions": "职位",
     "myEvents": "我的活动",
     "admin": "管理员",
     "adminPanel": "管理员面板",
-    "clubPanel": "组织面板",
-    "clubPanelTooltip": "管理您的组织",
+    "clubPanel": "社团面板",
+    "clubPanelTooltip": "管理你的社团",
     "mission": "使命",
     "about": "关于",
     "primary": "主导航",
@@ -103,7 +103,7 @@
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "我们希望通过在这里免费宣传，支持{{schoolName}}附近商家。",
+      "message": "我们想支持 {{schoolName}} 附近的商家，在这里免费为他们打广告。",
       "cta": "填写表单"
     },
     "examSeason": {
@@ -143,12 +143,12 @@
   },
   "modals": {
     "welcome": {
-      "title": "欢迎来到 wat2do",
-      "description": "探索校园活动，与组织建立联系，绝不错过身边发生的精彩事件。"
+      "title": "欢迎来到 Wat2Do",
+      "description": "发现校园活动，认识各种社团，不错过身边的精彩。"
     },
     "signIn": {
       "title": "登录",
-      "description": "请选择您的登录方式",
+      "description": "请选择登录方式",
       "username": "用户名",
       "signInToSavePreferences": "登录以保存偏好设置",
       "continueWithGoogle": "使用 Google 账号继续"
@@ -158,20 +158,20 @@
     },
     "getStarted": "开始使用",
     "profile": {
-      "title": "选择您的学院",
-      "description": "选择您的学院和年级",
-      "firstYearQuestion": "您是大学一年级新生吗？"
+      "title": "选择你的学院",
+      "description": "选择你的学院和年级",
+      "firstYearQuestion": "你是大一新生吗？"
     },
     "interests": {
-      "description": "选择您感兴趣的主题",
+      "description": "选择你感兴趣的主题",
       "selected": "已选择"
     },
     "allSet": {
       "title": "准备就绪！",
-      "description": "您的个性化校园活动流已配置完成。快来探索身边的活动吧！",
+      "description": "可以开始探索活动了！",
       "year": "年级",
       "firstYear": "大一新生",
-      "returningStudent": "返校生",
+      "returningStudent": "老生",
       "startExploring": "开始探索"
     },
     "otp": {
@@ -179,7 +179,7 @@
       "verifying": "验证中...",
       "enterCode": "输入验证码",
       "changeEmail": "修改邮箱",
-      "verifyEmail": "验证您的邮箱"
+      "verifyEmail": "验证你的邮箱"
     }
   },
   "filters": {
@@ -196,8 +196,8 @@
     "added_at": "最新添加",
     "category": "类别",
     "food": "食物",
-    "employersOnCampus": "社交活动",
-    "freeFoodOnCampus": "免费美食",
+    "employersOnCampus": "职场社交",
+    "freeFoodOnCampus": "免费食物",
     "competitions": "竞赛",
     "featured": "精选",
     "sportsGame": "校队比赛",
@@ -218,16 +218,16 @@
     "desc": "降序",
     "ascending": "升序",
     "descending": "降序",
-    "club": "组织",
-    "searchClub": "搜索组织...",
-    "noClubs": "暂无组织",
+    "club": "社团",
+    "searchClub": "搜索社团...",
+    "noClubs": "暂无社团",
     "anyPrice": "不限价格",
     "clearSection": "清除{{section}}",
     "allLocations": "所有地点",
     "hostScope": {
       "label": "活动主办方",
-      "clubs": "仅组织",
-      "all": "组织和校方",
+      "clubs": "仅社团",
+      "all": "社团和校方",
       "institutional": "仅校方"
     },
     "otherPlaces": "其他地点",
@@ -281,12 +281,12 @@
     "selectLocation": "选择地点",
     "locationPlaceholder": "例如：MC 1234, SLC Great Hall",
     "selectPackage": "选择套餐",
-    "eventTitlePlaceholder": "例如：技术讲座：2024年的AI技术",
-    "clubNamePlaceholder": "例如：计算机科学组织",
-    "selectClub": "选择组织",
-    "searchClubPlaceholder": "搜索组织...",
-    "noClubFound": "未找到组织",
-    "descriptionPlaceholder": "向大家介绍您的活动内容...",
+    "eventTitlePlaceholder": "例如：技术讲座：2024 年的 AI 技术",
+    "clubNamePlaceholder": "例如：计算机协会",
+    "selectClub": "选择社团",
+    "searchClubPlaceholder": "搜索社团...",
+    "noClubFound": "未找到社团",
+    "descriptionPlaceholder": "向大家介绍你的活动内容...",
     "sourceUrl": "来源链接",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "这里需要一个链接，例如 instagram.com/p/abc。",
@@ -313,7 +313,7 @@
     "clickToUploadImage": "点击上传图片",
     "clickToUpload": "点击上传",
     "livePreview": "实时预览",
-    "optionalDetails": "可选详细信息",
+    "optionalDetails": "选填信息",
     "name": "名称",
     "description": "描述",
     "unsavedChanges": "有未保存的更改",
@@ -321,21 +321,21 @@
     "discard": "放弃",
     "save": "保存",
     "requiredInformation": "必填信息",
-    "clubName": "组织名称",
-    "clubType": "组织类型",
+    "clubName": "社团名称",
+    "clubType": "社团类型",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "独立",
-    "clubNameRequired": "组织名称为必填项",
+    "clubNameRequired": "社团名称为必填项",
     "ownerEmail": "所有者邮箱",
     "categories": "分类",
     "categoryRequired": "至少需要选择一个分类",
     "add": "添加",
-    "clubPageUrl": "组织主页 URL",
+    "clubPageUrl": "社团主页 URL",
     "clubPageUrlPlaceholder": "例如：https://example.com 或 123",
     "instagramHandle": "Instagram 账号",
     "discordLink": "Discord 链接",
     "titleRequired": "活动标题为必填项",
-    "clubRequired": "组织为必填项",
+    "clubRequired": "社团为必填项",
     "occurrenceRequired": "请输入至少一个有效的日期和时间。结束时间必须晚于开始时间。",
     "locationRequired": "地点为必填项",
     "schoolRequired": "学校为必填项",
@@ -361,13 +361,13 @@
     "business": "商业与职场",
     "communityService": "社区服务",
     "environment": "生态与环境",
-    "gamesAndRecreation": "游戏",
+    "gamesAndRecreation": "休闲娱乐",
     "health": "健康生活",
     "mediaAndWeb": "媒体",
     "politicsAndAdvocacy": "政治",
     "religionAndSpirituality": "宗教",
     "events": "活动",
-    "clubs": "组织"
+    "clubs": "社团"
   },
   "locations": {
     "LAX": "LAX",
@@ -397,7 +397,7 @@
     "placeholder": "搜索活动",
     "clear": "清除活动搜索",
     "ariaLabel": "活动列表",
-    "suggestions": "匹配的活动和组织"
+    "suggestions": "匹配的活动和社团"
   },
   "schools": {
     "school": "学校",
@@ -406,9 +406,9 @@
     "clearSearch": "清除搜索",
     "noSchoolFound": "未找到学校。",
     "unknownSubdomainDocumentTitle": "未找到学校 | Wat2Do",
-    "unknownSubdomainTitle": "我们还没有这个校园。",
-    "unknownSubdomainDescription": "没有与“{{school}}”对应的学校。请选择您的学校，看看那里有什么活动。",
-    "unknownSubdomainSuggestion": "没有与“{{school}}”对应的学校。您要找的是 {{suggestion}} 吗？"
+    "unknownSubdomainTitle": "我们还没有覆盖这个校园。",
+    "unknownSubdomainDescription": "没有与“{{school}}”对应的学校。请选择你的学校，看看那里有什么活动。",
+    "unknownSubdomainSuggestion": "没有与“{{school}}”对应的学校。你要找的是 {{suggestion}} 吗？"
   },
   "contact": {
     "hero": {
@@ -417,34 +417,34 @@
     },
     "about": {
       "title": "我们为什么打造 Wat2Do",
-      "summary": "Wat2Do 把加拿大和美国各大学的社团活动、免费餐饮、派对、工作坊和社团空缺职位汇集在一个地方，每天更新。Wat2Do 由 University of Waterloo 的两名学生 Tony 和 Erica 打造和运营。",
+      "summary": "Wat2Do 把加拿大和美国各大学的社团活动、免费食物、派对、工作坊和社团招新职位汇集在一个地方，每天更新。Wat2Do 由 University of Waterloo 的两名学生 Tony 和 Erica 打造和运营。",
       "origin": "Wat2Do 的诞生很简单：因为我们无聊。我们想在 University of Waterloo 校园里找点事做，却没办法在一个地方看到所有活动。当我们发现可以从 Instagram 抓取活动信息时，就知道该做什么了。",
       "captured": "自 2025 年 8 月以来，Wat2Do 已从 {{count}} 所学校的 {{groups}} 个社团和校园团体中收录了超过 {{events}} 个活动。",
       "captured_other": "自 2025 年 8 月以来，Wat2Do 已从 {{count}} 所学校的 {{groups}} 个社团和校园团体中收录了超过 {{events}} 个活动。",
-      "belief": "大学是尝试新事物的最佳时期之一。你可能从没听说过的社团，常常举办温馨又低成本、向所有学生开放的活动，从工作坊、游戏之夜到体育等等。很多活动还有免费食物。如果你在找工作，也有很多公司赞助的活动和社交之夜。",
-      "problem": "问题从来不是无事可做，而是活动结束后你才知道它们存在过。",
+      "belief": "大学是尝试新事物的最佳时期之一。很多你从没听说过的社团，常会举办花钱不多、欢迎所有同学参加的活动，从工作坊、游戏之夜到体育活动，应有尽有。很多活动还有免费食物。如果你在找工作（抱歉，提到伤心事了），也有很多公司赞助的活动和职场社交夜。",
+      "problem": "问题从来不是没事可做，而是等活动结束了，你才知道有过这回事。",
       "signature": "- Tony & Erica"
     },
     "features": {
       "title": "你可以在 Wat2Do 做什么",
       "schools": {
         "title": "切换学校",
-        "desc": "使用左上角的学校下拉菜单，查看任何学校正在发生的事。"
+        "desc": "点左上角的学校菜单，就能看到任何一所学校的活动。"
       },
       "discover": {
-        "title": "看看正在发生什么",
+        "title": "看看有什么活动",
         "desc": "查看精选和最新活动，按食物、价格等筛选，用网格、地图或日历模式查看，并分享给朋友。"
       },
       "positions": {
-        "title": "开放职位",
-        "desc": "浏览校园内开放的职位和机会。"
+        "title": "正在招募的职位",
+        "desc": "浏览校园里正在招募的职位和机会。"
       },
       "clubs": {
         "title": "社团目录",
-        "desc": "查看你学校的所有社团，并以干事身份认领你的社团来管理它的主页。"
+        "desc": "查看你学校的所有社团。如果你是管理人员，还可以认领自己的社团，管理它的主页。"
       },
       "submit": {
-        "title": "提交你自己的！",
+        "title": "自己来添加！",
         "desc": "添加尚未收录的活动、职位或社团。"
       },
       "account": {
@@ -453,7 +453,7 @@
       }
     },
     "help": {
-      "title": "你可以如何帮助我们",
+      "title": "你可以怎样帮我们",
       "description": "在校园里张贴 Wat2Do 海报，帮助其他学生在活动开始前发现它们。我们的海报计划会提供入门所需的一切。",
       "action": "帮助张贴校园海报"
     },
@@ -463,22 +463,22 @@
       "email": "电子邮箱",
       "emailPlaceholder": "you@example.com",
       "message": "留言",
-      "messagePlaceholder": "请告诉我们如何帮助您",
+      "messagePlaceholder": "有什么可以帮你的？",
       "submit": "发送留言",
       "sending": "正在发送...",
-      "success": "感谢您的联系，留言已发送。",
+      "success": "谢谢你联系我们，留言已发送。",
       "sendAnother": "再发一条留言",
       "error": "无法发送留言，请重试。"
     },
     "funding": {
-      "text": "我们由衷地感谢来自滑铁卢本科生协会（WUSA）的 ",
+      "text": "衷心感谢滑铁卢本科生协会（WUSA）的",
       "slef": "学生生活基金（SLEF）",
-      "wusa": " 提供的资金赞助支持。",
-      "logoAlt": "学生生活基金会标志"
+      "wusa": "为我们提供资金支持。",
+      "logoAlt": "学生生活基金标志"
     },
     "actions": {
       "browse": "浏览活动",
-      "explore": "探索组织"
+      "explore": "浏览社团"
     },
     "photos": {
       "label": "我们的校园之旅",
@@ -488,7 +488,7 @@
       "position": "第 {{current}} 张，共 {{total}} 张"
     },
     "businessSupport": {
-      "title": "支持{{schoolName}}附近商家",
+      "title": "支持 {{schoolName}} 附近的商家",
       "description": "推荐一家附近需要学生支持的商家。",
       "formTitle": "推荐商家",
       "formDescription": "请告诉我们这家商家为什么值得支持。我们会先审核每份推荐，再决定展示哪些商家。",
@@ -504,7 +504,7 @@
           "hint": "请提供以 https:// 或 http:// 开头的完整链接。"
         },
         "discount": {
-          "label": "wat2do 用户折扣（选填）",
+          "label": "Wat2Do 用户折扣（选填）",
           "hint": "例如九折。请说明兑换方式及适用条件。"
         },
         "reasonForSupport": {
@@ -539,7 +539,7 @@
     },
     "schools": {
       "title": "Wat2Do 上的所有校园",
-      "description": "加拿大和美国各大学的社团活动、免费食物、派对和社团空缺职位。选择你的校园，看看有什么活动。"
+      "description": "加拿大和美国各大学的社团活动、免费食物、派对和社团招新职位。选择你的校园，看看有什么活动。"
     }
   },
   "landing": {
@@ -551,7 +551,7 @@
       "titleLeadBefore": "校园里的每一个",
       "titleWords": {
         "event": "活动",
-        "networking": "社交机会",
+        "networking": "职场社交活动",
         "social": "社交活动",
         "position": "社团职位"
       },
@@ -564,11 +564,11 @@
       "points": {
         "buried": {
           "title": "淹没在信息流里",
-          "description": "关注了某个组织，不代表你能看到它的帖子。推给你什么由 Instagram 决定，活动海报很少能比信息流里的其他内容更显眼。"
+          "description": "关注了某个社团，不代表你能看到它的帖子。推给你什么由 Instagram 决定，活动海报很少能比信息流里的其他内容更显眼。"
         },
         "scattered": {
-          "title": "上百个组织，没有统一的信息流",
-          "description": "组织、协会和队伍各自在自己的账号上发帖。你不可能关注几百个账号，所以只能碰巧看到朋友转发的那些。"
+          "title": "上百个社团，没有统一的信息流",
+          "description": "社团、协会和队伍各自在自己的账号上发帖。你不可能关注几百个账号，所以只能碰巧看到朋友转发的那些。"
         },
         "late": {
           "title": "第二天才知道",
@@ -582,30 +582,30 @@
     },
     "solution": {
       "title": "Wat2Do 把一切汇总到一个页面，并保持更新。",
-      "description": "Wat2Do 会读取 {{school}} 社团的帖子，列出找到的活动和社团招新职位，通常在发帖后一天内。你可以搜索、筛选，并保存想要的。",
+      "description": "Wat2Do 会读取 {{school}} 社团的帖子，列出其中的活动和社团招新职位，通常发帖后一天内就能看到。你可以搜索、筛选，并收藏想去的。",
       "stats": {
-        "clubsLabel": "{{school}} 已收录的组织",
-        "clubsLabel_other": "{{school}} 已收录的组织",
+        "clubsLabel": "{{school}} 已收录的社团",
+        "clubsLabel_other": "{{school}} 已收录的社团",
         "upcomingLabel": "即将举行的活动",
         "upcomingLabel_other": "即将举行的活动",
         "newLabel": "过去 7 天新增的活动",
         "newLabel_other": "过去 7 天新增的活动",
-        "networkingLabel": "即将举行的社交机会",
-        "networkingLabel_other": "即将举行的社交机会",
-        "freeFoodLabel": "有免费食物的即将举行活动",
-        "freeFoodLabel_other": "有免费食物的即将举行活动",
+        "networkingLabel": "即将举行的职场社交活动",
+        "networkingLabel_other": "即将举行的职场社交活动",
+        "freeFoodLabel": "即将举行、有免费食物的活动",
+        "freeFoodLabel_other": "即将举行、有免费食物的活动",
         "positionsLabel": "社团正在招募的职位",
         "positionsLabel_other": "社团正在招募的职位"
       }
     },
     "features": {
       "filters": {
-        "title": "点一下就找到免费餐饮",
-        "description": "打开免费食物，动态就只显示有食物的免费活动。再按日期、价格、社团和地点进一步筛选。"
+        "title": "点一下就找到免费食物",
+        "description": "打开“免费食物”，就只显示有食物的免费活动。还可以按日期、价格、社团和地点进一步筛选。"
       },
       "clubs": {
-        "title": "发现你从没听说过的组织",
-        "description": "浏览 {{school}} 的组织，关注你喜欢的。想参与的时候，它们正在招人的职位也会列出来。"
+        "title": "发现你从没听说过的社团",
+        "description": "浏览 {{school}} 的社团，关注你喜欢的。想参与的时候，它们正在招人的职位也会列出来。"
       }
     },
     "faq": {
@@ -616,12 +616,12 @@
           "answer": "免费。Wat2Do 对学生完全免费，不用注册账号就能浏览所有活动。登录后即可将活动标记为“参加”并接收提醒。"
         },
         "clubs": {
-          "question": "我的组织需要注册吗？",
-          "answer": "不需要。只要你的组织在公开的 Instagram 账号上发布活动，Wat2Do 就会自己抓取。你也可以认领组织主页来管理它。"
+          "question": "我的社团需要注册吗？",
+          "answer": "不需要。只要你的社团在公开的 Instagram 账号上发布活动，Wat2Do 就会自己抓取。你也可以认领社团主页来管理它。"
         },
         "speed": {
           "question": "新活动多快能出现？",
-          "answer": "大多数新活动会在组织发帖后 19 小时内出现。"
+          "answer": "大多数新活动会在社团发帖后 19 小时内出现。"
         },
         "submit": {
           "question": "我可以自己添加活动吗？",
@@ -629,8 +629,8 @@
         },
         "schools": {
           "question": "Wat2Do 覆盖哪些学校？",
-          "answer": "Wat2Do 已覆盖加拿大和美国的 {{count}} 所学校。每所学校都有自己的信息流，你可以在页面顶部切换学校。",
-          "answer_other": "Wat2Do 已覆盖加拿大和美国的 {{count}} 所学校。每所学校都有自己的信息流，你可以在页面顶部切换学校。"
+          "answer": "Wat2Do 已覆盖加拿大和美国的 {{count}} 所学校。每所学校都有自己的活动页面，你可以在页面顶部切换学校。",
+          "answer_other": "Wat2Do 已覆盖加拿大和美国的 {{count}} 所学校。每所学校都有自己的活动页面，你可以在页面顶部切换学校。"
         }
       }
     },
