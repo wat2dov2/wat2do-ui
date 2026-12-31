@@ -327,13 +327,46 @@ impl<'a> Stripe<'a> {
         .map(|_| ())
     }
 
-    /// Stripe's own page for a customer to change their card or cancel.
+    /// The billing portal's settings in use on the platform's account.
+    pub async fn portal_configurations(&self) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/billing_portal/configurations",
+            &json!({"active": true, "limit": LIST_LIMIT}),
+            "portal configuration list",
+        )
+        .await
+    }
+
+    pub async fn create_portal_configuration(
+        &self,
+        params: &Value,
+        idempotency_key: &str,
+    ) -> Result<String, ApiError> {
+        let configuration = self
+            .post(
+                "/billing_portal/configurations",
+                params,
+                None,
+                idempotency_key,
+                "portal configuration",
+            )
+            .await?;
+        string_field(&configuration, "id")
+    }
+
+    /// Stripe's own page for a customer to change their card or cancel, with
+    /// the settings of `configuration_id`.
     pub async fn billing_portal(
         &self,
         customer_id: &str,
+        configuration_id: &str,
         return_url: &str,
     ) -> Result<String, ApiError> {
-        let params = json!({"customer": customer_id, "return_url": return_url});
+        let params = json!({
+            "customer": customer_id,
+            "configuration": configuration_id,
+            "return_url": return_url,
+        });
         // Each link is short-lived, so each request gets its own.
         let key = format!("portal-{}", token_urlsafe(12));
         let session = self

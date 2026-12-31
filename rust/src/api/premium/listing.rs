@@ -2,8 +2,8 @@
 //! to or apply for, at every school: their own campus first, then what is
 //! online or open to them elsewhere, then the rest, each soonest first.
 //!
-//! Left out are past, closed and cancelled ones, those of Greek-letter
-//! organisations, and those another school keeps for itself. Everything reads
+//! Left out are past, closed and cancelled ones, those of fraternities and
+//! sororities, and those another school keeps for itself. Everything reads
 //! the labels first, which are few, and only then the events and positions.
 
 use std::collections::BTreeMap;
@@ -36,11 +36,16 @@ const KEPT_TO_ONE_SCHOOL: &[&str] = &["own_school", "members"];
 
 const GREEK_LETTER: &str = r"\m(alpha|beta|gamma|delta|epsilon|zeta|eta|theta|iota|kappa|lambda|mu|nu|xi|omicron|pi|rho|sigma|tau|upsilon|phi|chi|psi|omega)\M";
 
-/// Whether a club's name is that of a Greek-letter organisation: two letters
-/// spelled out or written, or a council of them.
-fn greek_letter_club(name: &str) -> String {
+/// Societies one is elected to for good marks, which are no fraternities
+/// although their names look the same.
+const HONOUR_SOCIETY: &str = r"honou?rs? societ|\m(beta alpha psi|psi chi|tau beta pi|eta kappa nu|beta gamma sigma|phi beta kappa|phi kappa phi)\M";
+
+/// Whether a club's name is that of a fraternity or sorority, professional ones
+/// included: two Greek letters spelled out or written, or a council of them,
+/// and no honour society.
+fn fraternity(name: &str) -> String {
     format!(
-        r"({name} ~* '{GREEK_LETTER}.*{GREEK_LETTER}|fraternit|sororit|panhellenic|greek (life|council)|\mifc\M' OR {name} ~ '(^|[^Α-Ω])[Α-Ω]{{2,4}}($|[^Α-Ω])')"
+        r"(({name} ~* '{GREEK_LETTER}.*{GREEK_LETTER}|fraternit|sororit|panhellenic|greek (life|council)|\mifc\M' OR {name} ~ '(^|[^Α-Ω])[Α-Ω]{{2,4}}($|[^Α-Ω])') AND {name} !~* '{HONOUR_SOCIETY}')"
     )
 }
 
@@ -57,7 +62,7 @@ pub(super) fn career_events() -> String {
          WHERE l.kind = 'event' AND l.is_career AND NOT e.cancelled \
              AND next.starts IS NOT NULL AND NOT {}",
         still_on_at("now()"),
-        greek_letter_club("coalesce(c.club_name, e.club)"),
+        fraternity("coalesce(c.club_name, e.club)"),
     )
 }
 
@@ -90,7 +95,7 @@ pub(super) fn career_positions(now: &str, cutoff: &str) -> String {
         OpenWindow::sql("p", now, cutoff),
         posted_at("p"),
         PREMIUM.undated_position_days,
-        greek_letter_club("c.club_name"),
+        fraternity("c.club_name"),
     )
 }
 

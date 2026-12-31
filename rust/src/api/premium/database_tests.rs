@@ -67,12 +67,19 @@ struct Books {
     subscriptions: Vec<Value>,
     invoices: Vec<Value>,
     sessions: Vec<Value>,
+    portals: Vec<Value>,
     down: bool,
 }
 
 type Shelf = Arc<Mutex<Books>>;
 
-async fn answer(State(books): State<Shelf>, method: Method, uri: Uri, body: Bytes) -> Response {
+async fn answer(
+    State(books): State<Shelf>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
     let mut books = books.lock().unwrap();
     let body = String::from_utf8(body.to_vec()).unwrap();
     let path = uri.path().to_owned();
@@ -139,7 +146,32 @@ async fn answer(State(books): State<Shelf>, method: Method, uri: Uri, body: Byte
             books.sessions.retain(|session| session["id"] != *id);
             json!({"id": id})
         }
+        ("GET", ["billing_portal", "configurations"]) => json!({ "data": books.portals }),
+        ("POST", ["billing_portal", "configurations"]) => {
+            // One idempotency key makes one configuration.
+            let id = format!("bpc_{}", headers["idempotency-key"].to_str().unwrap());
+            let configuration = json!({
+                "id": id,
+                "metadata": {
+                    "wat2do": read(&body, "metadata[wat2do]"),
+                    "settings": read(&body, "metadata[settings]"),
+                },
+            });
+            if !books.portals.contains(&configuration) {
+                books.portals.push(configuration.clone());
+            }
+            configuration
+        }
         ("POST", ["billing_portal", "sessions"]) => {
+            // An account may have no default, so a session has to name one it knows.
+            let named = read(&body, "configuration");
+            if !books
+                .portals
+                .iter()
+                .any(|portal| portal["id"].as_str() == named.as_deref())
+            {
+                return StatusCode::BAD_REQUEST.into_response();
+            }
             json!({"url": format!("https://billing.stripe.com/{}", read(&body, "return_url").unwrap())})
         }
         _ => return StatusCode::NOT_FOUND.into_response(),
@@ -878,6 +910,53 @@ async fn a_list_holds_what_a_student_can_go_to_the_nearest_first() {
     }
 }
 
+/// Fraternities and sororities are left out, professional ones too; honour
+/// societies are not, though their names look the same.
+#[tokio::test]
+async fn honour_societies_are_listed_and_fraternities_are_not() {
+    let Some(db) = database() else { return };
+    let _labels = career_labels(&db).await;
+    let site = Site::new(db.clone()).await;
+    let (home, _) = school(&db).await;
+    let student = preview(&db, Some(home)).await;
+    let fraternities = [
+        "Theta Tau",
+        "Delta Sigma Pi",
+        "Phi Alpha Delta",
+        "Alpha Kappa Psi",
+        "Phi Sigma Pi Co-Ed Honor Fraternity",
+        "Panhellenic Council",
+        "Columbia ΠΚΑ",
+    ];
+    let honour_societies = [
+        "Beta Alpha Psi & Accounting Society",
+        "Psi Chi",
+        "Tau Beta Pi - Michigan Gamma Chapter",
+        "IEEE-Eta Kappa Nu, Zeta Chi Chapter",
+        "Beta Gamma Sigma",
+        "Phi Beta Kappa",
+        "Phi Kappa Phi",
+        "Upsilon Phi Delta Honor Society",
+        "Phi Alpha Theta Honour Society",
+        "Sigma Tau Delta (English Honors Society)",
+    ];
+    for name in fraternities.iter().chain(&honour_societies) {
+        event(&db, home, name, name, 60, &CAREER).await;
+        let club_id = club(&db, home, name).await;
+        position(&db, (home, club_id), name, Some(2), &CAREER).await;
+    }
+    site.subscribe(&student, "month").await;
+    let expected: BTreeSet<&str> = honour_societies.into();
+    for list in ["/premium/events", "/premium/positions"] {
+        let page = site.get(&student, list).await;
+        let listed: BTreeSet<&str> = titles(&page).into_iter().collect();
+        assert_eq!(listed, expected, "{list}");
+    }
+    let counts = &site.get(&student, "/premium").await["counts"];
+    assert_eq!(counts["events"], expected.len());
+    assert_eq!(counts["positions"], expected.len());
+}
+
 #[tokio::test]
 async fn positions_come_by_deadline_and_closed_ones_not_at_all() {
     let Some(db) = database() else { return };
@@ -1382,6 +1461,44 @@ async fn paying_starts_at_stripe_and_comes_back_to_the_page_it_left() {
         reply["url"],
         "https://billing.stripe.com/https://uwaterloo.wat2do.io/profile?tab=billing"
     );
+
+    // The portal's settings are made once, by two first clicks at once too, and
+    // again only when they change.
+    let portal = async || {
+        site.as_user(&student, "POST", "/premium/billing/portal", "")
+            .await
+            .ok()
+    };
+    portal().await;
+    let made = |site: &Site| {
+        let making = "POST /billing_portal/configurations ";
+        let calls = site.calls();
+        calls.iter().filter(|call| call.starts_with(making)).count()
+    };
+    assert_eq!(made(&site), 1);
+    site.books.lock().unwrap().portals.clear();
+    tokio::join!(portal(), portal());
+    assert_eq!(site.books.lock().unwrap().portals.len(), 1);
+    site.books.lock().unwrap().portals[0]["metadata"]["settings"] = json!("older settings");
+    let before = made(&site);
+    portal().await;
+    portal().await;
+    assert_eq!(made(&site), before + 1);
+    let calls = site.calls();
+    let asked = calls
+        .iter()
+        .find(|call| call.starts_with("POST /billing_portal/configurations "))
+        .unwrap();
+    for setting in [
+        "features%5Bpayment_method_update%5D%5Benabled%5D=true",
+        "features%5Binvoice_history%5D%5Benabled%5D=true",
+        "features%5Bsubscription_cancel%5D%5Bmode%5D=at_period_end",
+        "features%5Bsubscription_update%5D%5Benabled%5D=false",
+        "features%5Bcustomer_update%5D%5Benabled%5D=false",
+        "privacy_policy_url%5D=https%3A%2F%2Fwat2do.io%2Fdata-policy",
+    ] {
+        assert!(asked.contains(setting), "{setting}: {asked}");
+    }
 
     // The student plans are one thing in two lengths; the company plan is another.
     site.subscribe(&student, "month").await;

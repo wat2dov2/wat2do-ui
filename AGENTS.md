@@ -537,9 +537,12 @@ Before it opens with a live key, delete the test rows of `premium_customers`, `p
 Subscriptions are on wat2do's own Stripe account, unlike tickets.
 `premium_memberships` is a copy of what Stripe says and nothing else writes it: a webhook (`POST /webhooks/stripe/premium`, signed with `STRIPE_PREMIUM_WEBHOOK_SECRET`) only says when to ask Stripe again (`memberships::sync`), so a repeated, late or forged-looking event can't change what somebody has.
 Its webhook listens to "Events on your account" with `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`.
+Stripe's billing portal gets its settings from the code (`portal_settings` in `premium/billing.rs`), which makes a configuration at Stripe on first use and a new one whenever they change; never change them in the Dashboard, where the code would not notice.
+The portal links the data policy but no terms, as the career tier has no terms page yet; add `terms_of_service_url` there once it does.
 A list without a membership (`locked`) leaves the locked items out of the answer, and gives no item at all for a search, a school or a further page.
 The company data names every column it sends (`premium/data.rs`): facts only, never a caption, description, picture, address or person.
 What is a career event or position, and what it is about, is in `career_labels`, filled by the label pass alone (`rust/src/ingestion/career_labels.rs`, prompt `career_labels/prompt.md`, switched on with `career_labels.enabled`); it never writes an event, a position or the site's own labels.
+Fraternities and sororities are never listed, professional ones (Theta Tau, Delta Sigma Pi, Phi Alpha Delta) included, but honour societies (Beta Alpha Psi, Psi Chi, Tau Beta Pi) are; `fraternity` in `premium/listing.rs` tells them apart by name.
 `open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
 `wat2do-ingest career-labels --dry-run` shows what the next batch would get, and `--load <file>` keeps the labels of a run made outside.
 
