@@ -12,7 +12,7 @@
       "month": "{{price}} bawat buwan",
       "monthNote": "Kanselahin kahit kailan",
       "term": "{{price}} para sa apat na buwan",
-      "termNote": "Katumbas ng {{price}} bawat buwan",
+      "termNote": "Apat na buwan, kaya {{price}} bawat buwan",
       "join": "Sumali sa halagang {{plan}}"
     },
     "testMode": {
