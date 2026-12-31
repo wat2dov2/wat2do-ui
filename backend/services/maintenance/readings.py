@@ -395,7 +395,8 @@ def follows(rows: dict[str, Any], context: Context) -> dict[str, Any]:
 
     A logo-less club whose handle the club logo lane read after the club was added
     (`ingestion/club_logos.json`, handle to the epoch of its last read) has no picture on
-    Instagram (the default avatar), so it does not count as the lane falling behind."""
+    Instagram (the default avatar), so it does not count as the lane falling behind.
+    ``logos_read_day`` is how many profiles the lane read in the last 24 hours, its pace."""
     reading = dict(rows["follows"])
     try:
         read_at = json.loads((STATE / "ingestion/club_logos.json").read_text(encoding="utf-8"))
@@ -408,6 +409,8 @@ def follows(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     ]
     reading["logos_missing"] = missing[:20]
     reading["logos_missing_count"] = len(missing)
+    day_ago = context.now.timestamp() - 24 * 3600
+    reading["logos_read_day"] = sum(at > day_ago for at in read_at.values())
     waits = account_waits(context)
     claimed: list[str] = []
     waiting: dict[str, str] = {}

@@ -599,7 +599,10 @@ def posted_carousels(reading: dict[str, Any], control: MaintenanceControl) -> Ch
 
 def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """Every approved club's Instagram account goes into the same follow queue as the
-    crawl's finds (the worker's hourly club sync) and is followed from there."""
+    crawl's finds (the worker's hourly club sync) and is followed from there. Clubs still
+    without a logo are red only when the club logo lane could not read them all within a day
+    at the last day's pace: a batch of old clubs that just got their Instagram handles
+    (2026-12-31, 113 of them) takes the lane an hour, and nothing is wrong."""
     red: list[str] = []
     yellow: list[str] = []
     if reading["unsynced_count"]:
@@ -631,12 +634,18 @@ def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
             f"{reading['followed_without_club']} approved followed accounts have no club "
             "(trigger club_for_followed_account missing?)"
         )
-    if reading.get("logos_missing_count", 0) > control.club_logo_missing_max:
-        red.append(
-            f"{reading['logos_missing_count']} clubs whose public profile the post sweep reads "
-            "still have no logo a day after they were added (club logo lane stalled? see "
-            f"club_logos.json): {', '.join(reading['logos_missing'])}"
+    logos_missing, logos_read_day = reading["logos_missing_count"], reading["logos_read_day"]
+    if logos_missing > control.club_logo_missing_max:
+        clubs = (
+            f"{logos_missing} clubs whose public profile the post sweep reads still have no "
+            "logo a day after they were added"
         )
+        lane = f"the club logo lane read {logos_read_day} profiles in 24 h"
+        names = ", ".join(reading["logos_missing"])
+        if logos_missing > logos_read_day:
+            red.append(f"{clubs} ({lane}, stalled? see club_logos.json): {names}")
+        else:
+            yellow.append(f"{clubs}, waiting their turn ({lane}): {names}")
     return verdict("follows", red, yellow, "every approved club is queued and followed")
 
 

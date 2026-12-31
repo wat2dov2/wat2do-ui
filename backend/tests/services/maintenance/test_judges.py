@@ -958,6 +958,9 @@ def _follows(**changes):
         "claimed_not_followed": [],
         "unfollow_count": 0,
         "backlog_count": 0,
+        "logos_missing": [],
+        "logos_missing_count": 0,
+        "logos_read_day": 0,
     }
     reading.update(changes)
     return judges.follows(reading, CONTROL)
@@ -978,6 +981,11 @@ def test_follows():
     logos = _follows(logos_missing=["uwo @club"], logos_missing_count=few + 1)
     assert logos.status == "red"
     assert "uwo @club" in logos.summary
+    in_turn = _follows(
+        logos_missing=["uwo @club"], logos_missing_count=few + 1, logos_read_day=few + 1
+    )
+    assert in_turn.status == "yellow"
+    assert "waiting their turn" in in_turn.summary
     waiting = _follows(claimed_waiting={"uwo @club (rejected)": "club blocked wat2do.uwo"})
     assert waiting.status == "yellow"
     assert "club blocked wat2do.uwo" in waiting.summary
@@ -1012,7 +1020,15 @@ def test_a_club_the_logo_lane_read_after_it_was_added_is_not_a_missing_logo(tmp_
     monkeypatch.setattr(readings, "ACCOUNT_WAITS", tmp_path / "account_waits.json")
     (tmp_path / "ingestion").mkdir()
     (tmp_path / "ingestion/club_logos.json").write_text(
-        json.dumps({"avatar": 200.0, "stale": 50.0}), encoding="utf-8"
+        json.dumps(
+            {
+                "avatar": 200.0,
+                "stale": 50.0,
+                "today": NOW.timestamp() - 23 * 3600,
+                "yesterday": NOW.timestamp() - 25 * 3600,
+            }
+        ),
+        encoding="utf-8",
     )
     clubs = [
         {"club": "uwo @avatar", "handle": "avatar", "created": 100.0},
@@ -1025,6 +1041,7 @@ def test_a_club_the_logo_lane_read_after_it_was_added_is_not_a_missing_logo(tmp_
 
     assert reading["logos_missing"] == ["uwo @stale", "uwo @unread"]
     assert reading["logos_missing_count"] == 2
+    assert reading["logos_read_day"] == 1
     assert "logo_less_clubs" not in reading
 
 
