@@ -6,15 +6,15 @@
     "openUnread_one": "Notificações, {{count}} nova",
     "openUnread_many": "Notificações, {{count}} novas",
     "openUnread_other": "Notificações, {{count}} novas",
-    "unread": "Novo:",
+    "unread": "Nova:",
     "loading": "Carregando suas notificações",
     "loadFailed": "Não foi possível carregar suas notificações.",
     "empty": "Você está em dia",
     "emptyDescription": "Cada e-mail que enviamos para você também aparece aqui.",
     "kinds": {
       "morning_email": {
-        "title": "Seu e-mail da manhã",
-        "text": "Veja o que há de novo na sua escola hoje."
+        "title": "Seu e-mail matinal",
+        "text": "Veja o que há de novo na sua universidade hoje."
       },
       "event_reminder": {
         "title": "Lembrete: {{name}}",
@@ -26,7 +26,7 @@
       },
       "event_cancelled": {
         "title": "{{name}} foi cancelado",
-        "text": "A organização cancelou este evento."
+        "text": "O clube cancelou este evento."
       },
       "tickets": {
         "title": "Seu ingresso para {{name}}",
@@ -39,7 +39,7 @@
       },
       "refund_requested": {
         "title": "Pedido de reembolso de {{name}}",
-        "text": "Alguém pediu um reembolso para a sua organização."
+        "text": "Alguém pediu um reembolso ao seu clube."
       },
       "refund_declined": {
         "title": "Reembolso recusado para {{name}}",
@@ -47,23 +47,23 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Sua organização {{name}} está no ar",
+          "club": "Seu clube {{name}} está no ar",
           "claim": "Agora você pode gerenciar {{name}}",
           "event": "Seu evento {{name}} está no ar",
-          "position": "Sua posição {{name}} está no ar",
-          "text": "Foi aprovado."
+          "position": "Sua vaga {{name}} está no ar",
+          "text": "Tudo aprovado."
         },
         "rejected": {
-          "club": "Sua organização {{name}} não foi aprovada",
+          "club": "Seu clube {{name}} não foi aprovado",
           "claim": "Seu pedido para {{name}} não foi aprovado",
           "event": "Seu evento {{name}} não foi aprovado",
-          "position": "Sua posição {{name}} não foi aprovada",
+          "position": "Sua vaga {{name}} não foi aprovada",
           "text": "Responda ao nosso e-mail se tiver dúvidas."
         }
       },
       "club_invitation": {
-        "title": "Você foi convidado para ajudar a gerenciar {{name}}",
-        "text": "Aceite para acessar o painel da organização."
+        "title": "Você recebeu um convite para ajudar a gerenciar {{name}}",
+        "text": "Aceite para acessar o painel do clube."
       }
     }
   }

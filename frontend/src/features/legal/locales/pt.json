@@ -7,7 +7,7 @@
       "translationNotice": "Oferecemos esta tradução para sua conveniência. Se ela for diferente da versão em inglês, vale a versão em inglês."
     },
     "clubPayoutTerms": {
-      "title": "Termos de pagamento a organizações",
+      "title": "Termos de pagamento a clubes",
       "intro": "Estes termos explicam como o Wat2Do paga as organizações estudantis pelas pessoas de quem elas fazem o check-in nos eventos delas com os ingressos QR gratuitos do Wat2Do. Eles são um acordo entre a sua organização e o Wat2Do, então leia tudo antes que a sua organização conte com eles. Se algo não estiver claro, escreva para <email>{{email}}</email>.",
       "summary": {
         "rate": "O Wat2Do paga à sua organização {{rate}} por cada participante elegível de quem você fizer o check-in na entrada com os ingressos QR do Wat2Do.",
@@ -76,7 +76,7 @@
             "tests": "Check-ins feitos para testar o leitor.",
             "otherTools": "Check-ins feitos fora do próprio leitor do Wat2Do, ou por qualquer meio automatizado."
           },
-          "p3": "O painel da sua organização mostra os check-ins de cada data de evento. Pagamos as leituras elegíveis que constam nos nossos registros depois que terminam as verificações descritas em \"Verificações e fraude\"."
+          "p3": "O painel do clube mostra os check-ins de cada data de evento. Pagamos as leituras elegíveis que constam nos nossos registros depois que terminam as verificações descritas em \"Verificações e fraude\"."
         },
         "amount": {
           "title": "Quanto pagamos",
@@ -179,7 +179,7 @@
         },
         "collect": {
           "title": "O que coletamos",
-          "p1": "O que coletamos depende de como você usa o Wat2Do. Você pode ver eventos, organizações e vagas sem conta, e uma conta precisa só do seu e-mail; tudo o mais que você adicionar é escolha sua. Coletamos estas informações de você:",
+          "p1": "O que coletamos depende de como você usa o Wat2Do. Você pode ver eventos, clubes e vagas sem conta, e uma conta precisa só do seu e-mail; tudo o mais que você adicionar é escolha sua. Coletamos estas informações de você:",
           "fromYou": {
             "account": {
               "term": "Sua conta.",
@@ -191,11 +191,11 @@
             },
             "activity": {
               "term": "O que você faz no Wat2Do.",
-              "text": "Eventos que você salva ou marca com Vou, posições que você salva, filtros de eventos que você salva, organizações que você segue, ingressos que você garante, quando uma organização faz o seu check-in e pedidos de reembolso que você envia."
+              "text": "Eventos que você salva ou marca com Vou, vagas que você salva, filtros de eventos que você salva, organizações que você segue, ingressos que você garante, quando uma organização faz o seu check-in e pedidos de reembolso que você envia."
             },
             "submissions": {
               "term": "O que você nos envia.",
-              "text": "Eventos, vagas e organizações que você envia, com seu e-mail para podermos informar nossa decisão, cartazes que você pede para lermos e eventos que você sinaliza."
+              "text": "Eventos, vagas e organizações que você envia, com seu e-mail para podermos informar nossa decisão, cartazes que você pede para lermos e eventos que você denuncia."
             },
             "clubs": {
               "term": "Se você gerencia uma organização.",
@@ -203,11 +203,11 @@
             },
             "promoters": {
               "term": "Se você promove o Wat2Do.",
-              "text": "Seu e-mail de pagamento, quando você aceitou os termos de promotor e os pôsteres que você cria."
+              "text": "Seu e-mail de pagamento, quando você aceitou os termos para promotores e os cartazes que você cria."
             },
             "messages": {
               "term": "Mensagens.",
-              "text": "O que você escreve nos nossos formulários de contato e de indicação de negócios, que chegam às nossas caixas de entrada de e-mail, e as mensagens que você envia às nossas contas do Instagram."
+              "text": "O que você escreve nos nossos formulários de contato e de indicação de negócios, que chegam às nossas caixas de entrada de e-mail, e as mensagens que você envia às nossas contas do Instagram. Quando você nos escreve pelo botão de mensagem das nossas páginas, guardamos sua mensagem, a página de onde você a enviou e sua conta ou o e-mail que você nos informar."
             }
           },
           "p2": "Coletamos algumas informações automaticamente:",
@@ -218,11 +218,11 @@
             },
             "network": {
               "term": "Dispositivo e rede.",
-              "text": "Uma forma embaralhada (com hash) do seu endereço IP, que usamos para limitar abusos e identificar cliques falsos e leituras falsas de pôsteres. Não guardamos o seu endereço IP em si no nosso banco de dados, mas as empresas que entregam o site o veem, e os logs do nosso servidor o registram quando uma requisição ultrapassa nossos limites de frequência. Nas leituras de pôsteres, também guardamos o tipo do seu navegador e do seu sistema, como Chrome no iOS."
+              "text": "Uma forma embaralhada (com hash) do seu endereço IP, que usamos para limitar abusos e identificar cliques falsos e leituras falsas de cartazes. Não guardamos o seu endereço IP em si no nosso banco de dados, mas as empresas que entregam o site o veem, e os logs do nosso servidor o registram quando uma requisição ultrapassa nossos limites de frequência. Nas leituras de cartazes, também guardamos o tipo do seu navegador e do seu sistema, como Chrome no iOS."
             },
             "location": {
               "term": "Localização, só se você permitir.",
-              "text": "Quando você escaneia um pôster do Wat2Do que ainda não tem localização, seu navegador pode pedir para compartilhar a sua localização. Se você permitir, nós a salvamos como a localização do pôster, não com a sua leitura nem com a sua conta."
+              "text": "Quando você escaneia um cartaz do Wat2Do que ainda não tem localização, seu navegador pode pedir para compartilhar a sua localização. Se você permitir, nós a salvamos como a localização do cartaz, não com a sua leitura nem com a sua conta."
             }
           },
           "p3": "Também coletamos informações de fontes públicas:",
@@ -342,7 +342,7 @@
               "text": "guarda seu idioma, seus filtros e uma cópia do seu perfil, para que as páginas abram como você as deixou."
             },
             "poster": {
-              "term": "Cookie de visitante de pôster:",
+              "term": "Cookie de visitante de cartaz:",
               "text": "um identificador aleatório, guardado por dois anos e criado só se você escanear um dos nossos cartazes. Ele nos permite contar cada pessoa uma única vez e pagar quem colocou o cartaz, sem saber quem você é."
             }
           },
@@ -380,11 +380,11 @@
               "text": "os códigos expiram após {{codeMinutes}}, e uma sessão termina {{sessionDays}} depois da última vez que você a usou."
             },
             "activity": {
-              "term": "Vou, eventos e posições salvos, organizações seguidas e ingressos:",
+              "term": "Vou, eventos e vagas salvos, organizações seguidas e ingressos:",
               "text": "até você removê-los ou excluir sua conta."
             },
             "usage": {
-              "term": "Cliques, pesquisas e leituras de pôsteres:",
+              "term": "Cliques, pesquisas e leituras de cartazes:",
               "text": "nós os guardamos sem o seu nome, e quando você exclui sua conta desvinculamos seus cliques dela."
             },
             "emails": {

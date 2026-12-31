@@ -4,7 +4,7 @@
     "loginRequired": "Login obrigatório",
     "description": "Faça login ou crie uma conta para salvar eventos, personalizar seu feed e descobrir o que está acontecendo no campus.",
     "emailLabel": "Endereço de e-mail",
-    "emailPlaceholder": "você@{{domain}}",
+    "emailPlaceholder": "voce@{{domain}}",
     "emailHint": {
       "at": "Adicione o @ e a sua universidade, como @{{example}}",
       "oneAt": "Deixe só um @",
@@ -39,7 +39,7 @@
     "genericError": "Algo deu errado. Por favor, tente novamente.",
     "backToLogin": "Voltar para o login",
     "callbackDescription": "Confirme o login para {{email}}.",
-    "callbackContinue": "Continuar para entrar",
+    "callbackContinue": "Continuar para o login",
     "consentHeading": "Dados, segurança e seu feed do campus",
     "consentDescription": "Como mantemos a descoberta de eventos segura e útil para os estudantes.",
     "consentControlData": "Você controla os dados do seu perfil e pode atualizar ou excluir sua conta a qualquer momento.",
@@ -51,8 +51,8 @@
     "signedInHeading": "Você entrou.",
     "signedInDescription": "Você pode fechar esta janela e continuar de onde parou.",
     "signupPrompt": {
-      "onlyClaim": "Somos a única plataforma de eventos que vasculha o Instagram todos os dias em {{school}}",
-      "claim": "Vasculhamos o Instagram todos os dias em busca de eventos em {{school}}",
+      "onlyClaim": "Somos a única plataforma de eventos que vasculha o Instagram todos os dias atrás de eventos da {{school}}",
+      "claim": "Vasculhamos o Instagram todos os dias atrás de eventos da {{school}}",
       "description": "Entre de graça para salvar eventos e receber um lembrete antes de cada um começar.",
       "upcomingEvents": "Próximos eventos",
       "openPositions": "Vagas abertas",
@@ -69,7 +69,7 @@
     "faculties": {
       "engineering": "Engenharia",
       "mathematics": "Matemática",
-      "science": "Ciência",
+      "science": "Ciências",
       "arts": "Artes",
       "environment": "Meio Ambiente",
       "health": "Saúde",
@@ -80,16 +80,16 @@
     "doneDescription": "Seu feed personalizado do campus está pronto. É hora de descobrir o que está acontecendo ao seu redor.",
     "doneButton": "Vamos explorar",
     "gooseName": "Sr. Ganso",
-    "doneNextLabel": "Leve-me para Wat2Do!",
+    "doneNextLabel": "Me leve para o Wat2Do!",
     "gooseStep0": "Oi!",
-    "gooseStep1": "Bem-vindo à família Wat2Do! Somos um coletivo com 1 objetivo: criar o máximo de memórias possível em nosso curto tempo na universidade",
+    "gooseStep1": "Boas-vindas à família Wat2Do! Somos uma galera com 1 objetivo: criar o máximo de memórias possível no pouco tempo que temos na universidade",
     "gooseStep2": "Todo mundo aqui gosta de algo diferente. Que tipo de eventos você curte?",
-    "gooseStep3WithSchool": "5 outros estudantes têm exatamente os mesmos interesses! Agora, quais destes da {{school}} chamam sua atenção?",
+    "gooseStep3WithSchool": "Outros 5 estudantes têm exatamente os mesmos interesses! Agora, quais destes da {{school}} chamam sua atenção?",
     "gooseStep3Default": "Adorei, é assim que encontramos as coisas boas. Quais destes chamam sua atenção?",
     "gooseStep4": "Entendi, e em qual faculdade você está?",
     "year": {
-      "yesFirstYear": "Sim, novinho!",
-      "noReturning": "Não, já estive aqui"
+      "yesFirstYear": "Sim, acabei de entrar!",
+      "noReturning": "Não, já estudo aqui"
     },
     "events": {
       "noEvents": "Nenhum evento no momento.",
@@ -103,7 +103,7 @@
       "morningWhen": "Todos os dias às {{time}}",
       "morningWhat": "Novos eventos e vagas na sua universidade",
       "reminderWhen": "{{time}} antes",
-      "changeWhen": "Se a hora ou o lugar mudar",
+      "changeWhen": "Se o horário ou o local mudar",
       "pickedEvents": "Um e-mail sobre os eventos que você escolher"
     }
   }

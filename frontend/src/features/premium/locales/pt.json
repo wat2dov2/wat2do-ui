@@ -20,8 +20,8 @@
       "note": "Nenhum dinheiro real é cobrado. Pague com o cartão 4242 4242 4242 4242, qualquer data futura e qualquer código."
     },
     "joined": {
-      "title": "Você está dentro, {{name}}.",
-      "titleNoName": "Você está dentro.",
+      "title": "Tudo certo, {{name}}.",
+      "titleNoName": "Tudo certo.",
       "text": "Escolha uma área abaixo e veja o que vem por aí.",
       "waiting": "Confirmando seu pagamento. Leva alguns segundos.",
       "late": "Seu pagamento está demorando mais que o normal. Confira de novo em um minuto."
@@ -74,7 +74,7 @@
       "eventsTitle": "Eventos em outras universidades a que você pode mesmo ir",
       "eventsText": "Primeiro vêm os que são online ou abertos a qualquer estudante. Quando uma publicação não diz quem pode ir, o cartão avisa para perguntar ao clube.",
       "campusTitle": "Tudo o que acontece no seu campus",
-      "campusText": "Conversas com recrutadores, competições de casos, cafés e oficinas.",
+      "campusText": "Conversas com recrutadores, competições de cases, cafés com profissionais e workshops.",
       "companiesTitle": "Quem vai estar lá",
       "companiesText": "Quando uma empresa organiza, patrocina ou participa, você vê o nome dela antes de ir.",
       "fieldsTitle": "Só a sua área",
@@ -96,7 +96,7 @@
       "intro": "Todos os próximos eventos de carreira em {{schools}} universidades, em uma API simples. Custa {{plan}}.",
       "getKey": "Obter uma chave por {{plan}}",
       "manageKeys": "Gerenciar suas chaves",
-      "joined": "Você está dentro. Crie sua primeira chave e pode começar.",
+      "joined": "Tudo certo. Crie sua primeira chave para começar.",
       "recordTitle": "Um registro",
       "recordText": "Um evento real, exatamente como a API envia. Só fatos: sem legendas, fotos ou e-mails.",
       "tryTitle": "Experimente",
