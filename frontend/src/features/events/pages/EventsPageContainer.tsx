@@ -7,7 +7,6 @@ import { Button } from "@/shared/ui/button";
 import { useEventsPageData } from "@/features/events/hooks/useEventsPageData";
 import { useEmailedEventsLink } from "@/features/events/hooks/useEmailedEventsLink";
 import type { Event } from "@/shared/types";
-import { CareerPointer } from "@/features/premium/components/CareerPointer";
 import { usePosterLandingConfirmation } from "@/features/qrcode/hooks/usePosterLandingConfirmation";
 import { EmptyState, LoadFailureNotice } from "@/shared/feedback";
 import { Stack } from "@/shared/layout";
@@ -139,7 +138,6 @@ export function EventsPageContainer({
           role="main"
           aria-label={t("search.ariaLabel")}
         >
-          {filters.employersOnCampus ? <CareerPointer /> : null}
           {error ? (
             <EmptyState title={error} action={
               <Button variant="primary" onClick={refreshEvents}>{t("common.tryAgain")}</Button>

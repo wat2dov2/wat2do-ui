@@ -70,8 +70,9 @@ function routeOwnsServerMetadata(pathname: string): boolean {
     pathname === ROUTES.CLUBS ||
     pathname === ROUTES.POSITIONS ||
     pathname === ROUTES.PROMOTE ||
-    // Its page names itself once it is certain who is looking (`PremiumGate`).
-    routeMatches(pathname, ROUTES.PREMIUM) ||
+    // These name themselves once it is certain who is looking (`PremiumGate`).
+    pathname === ROUTES.PREMIUM ||
+    pathname === ROUTES.PREMIUM_DATA ||
     /^\/events\/\d+\/?$/.test(pathname) ||
     /^\/clubs\/\d+\/?$/.test(pathname)
   );

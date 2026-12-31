@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useAuthReady } from "@/app/client-providers";
+import { fetchProfileAPI } from "@/features/auth/api/auth.api";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { usePreviewAccount } from "@/features/auth/hooks/usePreviewAccount";
+import { useAccountAction } from "@/features/auth/hooks/useSignupPrompt";
 import {
   cancelPremiumPlan,
   createPremiumApiKey,
@@ -16,16 +19,20 @@ import {
   fetchPremiumOffer,
   openBillingPortal,
   resumePremiumPlan,
+  sendLinkVisit,
   startPremiumCheckout,
   type CareerFilters,
   type CareerPage,
 } from "@/features/premium/api/premium.api";
+import { keepLinkCode, keptLinkCode, readLinkCode } from "@/features/premium/lib/linkCode";
+import { CAREER_TIER_OPEN } from "@/features/premium/lib/tierSwitch";
 import { QP } from "@/shared/constants/queryParams";
-import type { ApiPremiumResponse } from "@/shared/generated";
-import { useMutableSearchParams } from "@/shared/hooks";
+import type { ApiPremiumPlan, ApiPremiumResponse } from "@/shared/generated";
 import { toast } from "@/shared/hooks/use-toast";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { getApiErrorMessage, isApiError } from "@/shared/services/apiClient";
+import { useCookieChoice } from "@/shared/store/cookieChoice.store";
+import { dropQueryParam } from "@/shared/utils/url";
 
 // Stripe usually reports a payment within seconds; the page asks this often, for this long.
 const JOIN_POLL_MS = 2000;
@@ -43,29 +50,76 @@ function useErrorToast() {
 }
 
 /**
- * The career tier as this account sees it. Only the preview account's browser
- * ever asks for it, and the server answers 404 to every other account too.
+ * Whether the tier is there for whoever is looking: for everybody once it is
+ * open, until then for the preview account alone. Null while that is not known.
+ */
+export function useCareerTierShown(): boolean | null {
+  const preview = usePreviewAccount();
+  return CAREER_TIER_OPEN || preview;
+}
+
+/**
+ * The career tier as the visitor sees it. While it is closed only the preview
+ * account's browser ever asks, and the server answers 404 to everybody else.
  * It asks once the sign-in is renewed: a page load starts without a token, and
- * to a request without one the server says 404 as well.
+ * to a request without one the server answers as to a stranger.
  * `hidden` is true once it is certain the visitor has none.
  */
-export function usePremiumOffer({ poll = false }: { poll?: boolean } = {}) {
-  const preview = usePreviewAccount();
+export function usePremiumOffer({ poll = false, strangersOffer = null }: {
+  poll?: boolean;
+  /** What the page's own HTML already shows somebody signed out. */
+  strangersOffer?: ApiPremiumResponse | null;
+} = {}) {
+  const shown = useCareerTierShown();
   const authReady = useAuthReady();
   const { userId } = useAuthState();
   const query = useQuery({
     queryKey: queryKeys.premium.offer(userId ?? ""),
-    queryFn: preview && authReady ? fetchPremiumOffer : skipToken,
+    queryFn: shown && authReady ? fetchPremiumOffer : skipToken,
+    initialData: userId === null ? strangersOffer ?? undefined : undefined,
     retry: retryUnlessMissing,
     refetchInterval: poll ? JOIN_POLL_MS : false,
   });
   return {
     offer: query.data,
-    hidden: preview === false || isMissing(query.error),
+    hidden: shown === false || isMissing(query.error),
     failed: query.isError && !isMissing(query.error),
     retry: () => void query.refetch(),
     retrying: query.isRefetching,
   };
+}
+
+/** Signing in draws the page afresh, which is no second arrival. */
+let arrivalCounted = false;
+
+/**
+ * Counts an arrival by a link we posted (`?from=lsat-discord`) once, and
+ * remembers the first one for 30 days. The code only measures which links work,
+ * so a browser that has not accepted optional cookies keeps it in the address alone.
+ */
+export function useLinkVisit() {
+  const code = readLinkCode(useSearchParams().get(QP.FROM));
+  const mayKeep = useCookieChoice() === "accepted";
+  useEffect(() => {
+    if (!code || arrivalCounted || keptLinkCode() !== null) return;
+    arrivalCounted = true;
+    // A visit nobody counted is no reason to bother the visitor.
+    void sendLinkVisit(code).catch(() => undefined);
+  }, [code]);
+  useEffect(() => {
+    if (mayKeep && code && keptLinkCode() === null) keepLinkCode(code);
+  }, [code, mayKeep]);
+}
+
+/** Says once that nothing was paid, back from Stripe's page without a payment (`?unpaid=1`). */
+export function useUnpaidNotice() {
+  const { t } = useTranslation();
+  const unpaid = useSearchParams().get(QP.UNPAID) === "1";
+  useEffect(() => {
+    if (!unpaid) return;
+    toast({ description: t("premium.joined.unpaid") });
+    dropQueryParam(QP.UNPAID);
+  }, [unpaid, t]);
 }
 
 export type JoinState = "none" | "waiting" | "late" | "joined";
@@ -73,10 +127,11 @@ export type JoinState = "none" | "waiting" | "late" | "joined";
 /**
  * Back from Stripe (`?joined=1`), the plan shows up as soon as Stripe has told
  * the server. Until then the page keeps asking, and says so when it takes long.
- * The address is tidied once the plan is there, and `joined` stays.
+ * The address is tidied once the plan is there, `joined` stays, and the menu
+ * and the settings learn of the plan from the account's own record.
  */
 export function useJoinState(hasPlan: boolean): JoinState {
-  const [searchParams, setSearchParams] = useMutableSearchParams();
+  const searchParams = useSearchParams();
   const [arrived] = useState(() => searchParams.get(QP.JOINED) === "1");
   const [late, setLate] = useState(false);
   const waiting = arrived && !hasPlan;
@@ -88,8 +143,10 @@ export function useJoinState(hasPlan: boolean): JoinState {
   }, [waiting]);
   const tidy = arrived && hasPlan && searchParams.has(QP.JOINED);
   useEffect(() => {
-    if (tidy) setSearchParams({}, { replace: true });
-  }, [tidy, setSearchParams]);
+    if (!tidy) return;
+    dropQueryParam(QP.JOINED);
+    void fetchProfileAPI().catch((error: unknown) => console.error("Profile not refreshed after joining:", error));
+  }, [tidy]);
   if (!arrived) return "none";
   if (hasPlan) return "joined";
   return late ? "late" : "waiting";
@@ -102,11 +159,23 @@ function useCareerPages<T>(
   fetchPage: (filters: CareerFilters, page: number) => Promise<CareerPage<T>>,
   enabled: boolean,
 ) {
+  const queryClient = useQueryClient();
+  const { userId } = useAuthState();
   return useInfiniteQuery({
     queryKey: queryKeys.premium.list(kind, access, filters),
-    queryFn: ({ pageParam }) => fetchPage(filters, pageParam),
+    queryFn: async ({ pageParam }) => {
+      const page = await fetchPage(filters, pageParam);
+      // Their plan ended while the page was open: asking again turns it into the offer.
+      if (access === "member" && page.locked) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.premium.offer(userId ?? "") });
+      }
+      // What the page was asked for, which the list on screen can lag behind (`placeholderData`).
+      return { ...page, topic: filters.topic };
+    },
     initialPageParam: 1,
     getNextPageParam: (last) => (last.locked || last.page >= last.total_pages ? undefined : last.page + 1),
+    // Someone choosing between the fields keeps the last list until the next one is there.
+    placeholderData: access === "none" ? keepPreviousData : undefined,
     enabled,
   });
 }
@@ -143,8 +212,26 @@ function useStripeRedirect<T>(start: (input: T) => Promise<{ url: string }>) {
   return { leave: mutate, leaving: isPending || isSuccess };
 }
 
-export function usePremiumCheckout() {
-  return useStripeRedirect(startPremiumCheckout);
+/** Goes on to pay for a plan; `leaving` once the browser is on its way. */
+export interface Join {
+  join: () => void;
+  leaving: boolean;
+}
+
+/**
+ * Joining a plan, whichever button on the page is pressed. Somebody signed out
+ * is asked for an account first, and goes on to the payment by itself once they
+ * have one: here, or on this page again from Google or an emailed link.
+ */
+export function useJoin(plan: ApiPremiumPlan, hasPlan: boolean): Join {
+  const { leave, leaving } = useStripeRedirect(startPremiumCheckout);
+  const named = readLinkCode(useSearchParams().get(QP.FROM));
+  const pay = (chosen: ApiPremiumPlan) => leave({ plan: chosen, from: keptLinkCode() ?? named });
+  const ask = useAccountAction(
+    { kind: "joinPlan", plan },
+    { ready: true, isDone: () => hasPlan, resume: (asked) => pay(asked.plan) },
+  );
+  return { join: () => ask(() => pay(plan)), leaving };
 }
 
 export function useBillingPortal() {

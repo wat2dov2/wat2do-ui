@@ -8,7 +8,7 @@ export function JoinAlert({ state }: { state: JoinState }) {
   const { t } = useTranslation();
   if (state !== "waiting" && state !== "late") return null;
   return (
-    <Alert className="mb-6" role="status">
+    <Alert role="status">
       {state === "waiting" ? <Spinner /> : null}
       <AlertDescription>{t(`premium.joined.${state}`)}</AlertDescription>
     </Alert>

@@ -49,13 +49,19 @@ export function fetchCareerPositions(filters: CareerFilters, page: number): Prom
   return api.get<ApiCareerPositionsResponse>(`/premium/positions?${careerQuery(filters, page)}`);
 }
 
-/** One real record, exactly as the company API sends it; null while there is none. */
+/** One real record, exactly as the data API sends it; null while there is none. */
 export function fetchDataSample(): Promise<ApiCareerDataEvent | null> {
   return api.get<ApiCareerDataEvent | null>("/premium/data-sample");
 }
 
-export function startPremiumCheckout(plan: ApiPremiumPlan): Promise<{ url: string }> {
-  return api.post<{ url: string }>("/premium/checkout", { plan });
+/** `from` is the code of the link that brought them, which stays with the plan they pay for. */
+export function startPremiumCheckout(checkout: { plan: ApiPremiumPlan; from: string | null }): Promise<{ url: string }> {
+  return api.post<{ url: string }>("/premium/checkout", checkout);
+}
+
+/** Counts one arrival by a link we posted. It says nothing else about the visitor. */
+export function sendLinkVisit(from: string): Promise<void> {
+  return api.post<void>("/premium/visits", { from });
 }
 
 export function fetchPremiumBilling(): Promise<ApiPremiumBillingResponse> {

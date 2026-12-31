@@ -26,9 +26,9 @@ export const ROUTES = {
   SUPPORT_LOCAL: "/support-local",
   CLUBS: "/clubs",
   POSITIONS: "/positions",
-  /** The paid career tier, and its events as data for companies. Only the preview account sees them (`PremiumGate`). */
-  PREMIUM: "/next",
-  PREMIUM_DATA: "/next/data",
+  /** The paid career tier, and its events as data for anybody's own project. Until it opens only the preview account sees them (`PremiumGate`). */
+  PREMIUM: "/wat2be",
+  PREMIUM_DATA: "/data",
   CLUB_CREATE: "/clubs/new",
   PROFILE: "/profile",
   MARKETING: "/marketing",

@@ -56,8 +56,17 @@ export const QP = {
    */
   EMAILED_EVENTS: "emailed",
 
-  /** Stripe sends someone who has just paid for a plan back with it (`/next?joined=1`) */
+  /** Stripe sends someone who has just paid for a plan back with it (`/wat2be?joined=1`) */
   JOINED: "joined",
+
+  /** Stripe sends someone who left without paying back with it (`/wat2be?unpaid=1`) */
+  UNPAID: "unpaid",
+
+  /** The code of the link that brought someone to the career tier (`/wat2be?from=lsat-discord`), a row of `premium_links` */
+  FROM: "from",
+
+  /** What someone wants to be, chosen by the link that brought them (`/wat2be?for=law`, a `CareerField`) */
+  FOR: "for",
 
   /** Opens an event page with its share window open (`/events/<id>?share=1`, the code in a computer's share window) */
   SHARE: "share",

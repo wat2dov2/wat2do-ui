@@ -1,3 +1,5 @@
+import type { ApiPremiumPlan } from "@/shared/generated";
+
 /**
  * What a signed-out visitor asked for that needs an account (Tony,
  * 2026-12-08): they press Save, Notify me or Follow, sign in or up through
@@ -16,7 +18,9 @@ export type AccountAction =
   | { kind: "followClub"; clubId: number }
   | { kind: "goingFilter" }
   | { kind: "joinPromoters" }
-  | { kind: "acceptInvite"; token: string };
+  | { kind: "acceptInvite"; token: string }
+  /** Going on to pay for a plan of the career tier. */
+  | { kind: "joinPlan"; plan: ApiPremiumPlan };
 
 /** An ask waiting on the visitor's sign-in, as this browser keeps it. */
 export interface PendingAccountAction {
@@ -54,6 +58,8 @@ export function accountActionTarget(action: AccountAction): string {
       return `${action.kind}:${action.clubId}`;
     case "acceptInvite":
       return `${action.kind}:${action.token}`;
+    case "joinPlan":
+      return `${action.kind}:${action.plan === "company" ? "data" : "student"}`;
     case "goingFilter":
     case "joinPromoters":
       return action.kind;
@@ -61,6 +67,7 @@ export function accountActionTarget(action: AccountAction): string {
 }
 
 const isId = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) > 0;
+const isPlan = (value: unknown): value is ApiPremiumPlan => value === "month" || value === "term" || value === "company";
 const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0;
 
 /** The action in what was read back, or null when it is not one this site asks for. */
@@ -85,6 +92,8 @@ function readAction(value: unknown): AccountAction | null {
       return isId(action.clubId) ? { kind: action.kind, clubId: action.clubId } : null;
     case "acceptInvite":
       return isText(action.token) ? { kind: action.kind, token: action.token } : null;
+    case "joinPlan":
+      return isPlan(action.plan) ? { kind: action.kind, plan: action.plan } : null;
     case "goingFilter":
     case "joinPromoters":
       return { kind: action.kind };

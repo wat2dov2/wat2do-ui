@@ -242,6 +242,8 @@ export async function fetchProfileAPI(): Promise<UserProfile | null> {
       promoterTosAcceptedAt: data.promoter_tos_accepted_at ?? null,
       promoterTosVersion: data.promoter_tos_version ?? null,
       campusEvents: data.campus_events,
+      premiumMember: data.premium_member,
+      premiumBilling: data.premium_billing,
     };
     saveUserProfile(profile);
     if (data.email) saveUserEmail(data.email);

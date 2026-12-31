@@ -13,8 +13,6 @@ interface RadioOptionGroupProps<Value extends string> {
   value: Value;
   onChange: (value: Value) => void;
   name: string;
-  /** What is being chosen, for a group with no label of its own on the page. */
-  label?: string;
   className?: string;
 }
 
@@ -23,11 +21,10 @@ export function RadioOptionGroup<Value extends string>({
   value,
   onChange,
   name,
-  label,
   className = "",
 }: RadioOptionGroupProps<Value>) {
   return (
-    <div role={label ? "radiogroup" : undefined} aria-label={label} className={cn("space-y-2", className)}>
+    <div className={cn("space-y-2", className)}>
       {options.map((option) => (
         <label
           key={option.value}

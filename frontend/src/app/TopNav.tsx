@@ -34,7 +34,7 @@ import { SessionView } from "@/features/auth/components/SessionView";
 import { appendSafeReturnTo } from "@/features/auth/utils/returnTo";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
 import { NotificationBell } from "@/features/notifications";
-import { usePremiumOffer } from "@/features/premium/hooks/usePremium";
+import { useCareerTierShown } from "@/features/premium/hooks/usePremium";
 import { useRequestSchool } from "@/app/client-providers";
 import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
 import { PUBLIC_PAGE_ROUTES, ROUTES } from "@/shared/constants/routes";
@@ -101,7 +101,7 @@ const PRIMARY_NAV_ITEMS = [
 /** A signed-in visitor's own page: their avatar opens it on a wide screen, and the side menu lists it on a narrower one. */
 const PROFILE_NAV_ITEM = { labelKey: "navigation.profile", href: ROUTES.PROFILE, Icon: CircleUser } as const;
 
-/** The career tier, only for an account the server offers it to. It goes first, so nothing in the bar moves when it arrives. */
+/** The career tier: a page of the menu for its members, and a button of the landing page for whoever it is open to. */
 const PREMIUM_NAV_ITEM = { labelKey: "premium.name", href: ROUTES.PREMIUM, Icon: IdCard } as const;
 
 type NavigationItem = (typeof PRIMARY_NAV_ITEMS)[number] | typeof PROFILE_NAV_ITEM | typeof PREMIUM_NAV_ITEM;
@@ -276,15 +276,18 @@ export function CampuslessNav() {
 export function TopNav() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const requestSchool = useRequestSchool();
-  const { isAuthenticated, userAvatarUrl, userEmail } = useAuthState();
+  const { isAuthenticated, userAvatarUrl, userEmail, premiumMember } = useAuthState();
   const sessionKnown = useSessionKnown();
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
   const scrolledPastBand = useScrolledPastBand(pathname);
   const onProfile = isRouteActive(pathname, ROUTES.PROFILE);
-  const { offer } = usePremiumOffer();
-  const pages: readonly NavigationItem[] = offer ? [PREMIUM_NAV_ITEM, ...PRIMARY_NAV_ITEMS] : PRIMARY_NAV_ITEMS;
+  const careerTierShown = useCareerTierShown();
+  // Nobody else meets the career tier in the menu; the landing page alone points to it.
+  const pointsToCareerTier = pathname === ROUTES.LANDING && careerTierShown === true && !premiumMember;
+  const withCareerTier: readonly NavigationItem[] = [PREMIUM_NAV_ITEM, ...PRIMARY_NAV_ITEMS];
+  const pages = premiumMember ? withCareerTier : PRIMARY_NAV_ITEMS;
   const userInitial = (userEmail?.[0] ?? "?").toUpperCase();
   // The visitor's picture or initial is known once the page wakes up.
   const userAvatar = !sessionKnown ? null : userAvatarUrl ? (
@@ -345,6 +348,11 @@ export function TopNav() {
             data-nav-preferences-divider
             className="ml-0.5 mr-1.5 data-[orientation=vertical]:h-6"
           />
+          {pointsToCareerTier ? (
+            <Button asChild size="sm">
+              <NextLink href={PREMIUM_NAV_ITEM.href}>{t(PREMIUM_NAV_ITEM.labelKey)}</NextLink>
+            </Button>
+          ) : null}
           <LanguageSelector />
           <ThemeToggle />
         </div>
@@ -452,7 +460,7 @@ export function TopNav() {
                 aria-label={t("navigation.primary")}
                 className="flex flex-col gap-1"
               >
-                {pages.map((item) => (
+                {(pointsToCareerTier ? withCareerTier : pages).map((item) => (
                   <NavigationLink key={item.href} item={item} size="navigation" onNavigate={closeNavigation} />
                 ))}
                 <SubmitMenu size="navigation" onNavigate={closeNavigation} />

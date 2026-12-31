@@ -1,4 +1,4 @@
-/** Every field the career labels know, in the order the chips show them: tech, consulting and medicine first (Tony, 2026-12-30). */
+/** Every topic the career labels know, in the order the chips show them: tech, consulting and medicine first (Tony, 2026-12-30). */
 const CAREER_TOPICS = [
   "tech",
   "consulting",
@@ -17,7 +17,7 @@ const CAREER_TOPICS = [
 
 export type CareerTopic = (typeof CAREER_TOPICS)[number];
 
-/** The fields that have something in them today, with how much. */
-export function topicsWithCounts(counts: Record<string, number>): { topic: CareerTopic; count: number }[] {
-  return CAREER_TOPICS.map((topic) => ({ topic, count: counts[topic] ?? 0 })).filter(({ count }) => count > 0);
+/** The topics that have something in them today, out of the server's counts, which leave out the others. */
+export function careerTopics(counts: object): CareerTopic[] {
+  return CAREER_TOPICS.filter((topic) => topic in counts);
 }

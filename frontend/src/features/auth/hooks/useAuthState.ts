@@ -42,6 +42,10 @@ export interface AuthState {
   role: "user" | "admin";
   /** The site shows this account which hosts are not student clubs (host icons, Clubs only, campus office pages). */
   campusEvents: boolean;
+  /** A membership of the career tier runs, so the menu leads to it. */
+  premiumMember: boolean;
+  /** The account has or had a plan of the career tier, so the settings show its billing. */
+  premiumBilling: boolean;
 }
 
 const SERVER_AUTH_STATE: AuthState = Object.freeze({
@@ -62,6 +66,8 @@ const SERVER_AUTH_STATE: AuthState = Object.freeze({
   promoterTosVersion: null,
   role: "user",
   campusEvents: false,
+  premiumMember: false,
+  premiumBilling: false,
 });
 
 /**
@@ -110,8 +116,10 @@ function computeSnapshot(): AuthState {
     promoterTosAcceptedAt: authed ? profile?.promoterTosAcceptedAt ?? null : null,
     promoterTosVersion: authed ? profile?.promoterTosVersion ?? null : null,
     role,
-    // A profile cached before the API sent the flag has none.
+    // A profile cached before the API sent the flags has none.
     campusEvents: authed && profile?.campusEvents === true,
+    premiumMember: authed && profile?.premiumMember === true,
+    premiumBilling: authed && profile?.premiumBilling === true,
   });
 }
 
