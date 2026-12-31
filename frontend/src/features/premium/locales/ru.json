@@ -12,7 +12,7 @@
       "month": "{{price}} в месяц",
       "monthNote": "Отмена в любой момент",
       "term": "{{price}} на четыре месяца",
-      "termNote": "Это {{price}} в месяц",
+      "termNote": "Четыре месяца, то есть {{price}} в месяц",
       "join": "Подключить за {{plan}}"
     },
     "testMode": {

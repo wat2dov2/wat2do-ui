@@ -12,7 +12,7 @@
       "month": "{{price}} મહિને",
       "monthNote": "જ્યારે ઇચ્છો ત્યારે રદ કરો",
       "term": "ચાર મહિનાના {{price}}",
-      "termNote": "એટલે કે {{price}} મહિને",
+      "termNote": "ચાર મહિના માટે, એટલે કે {{price}} મહિને",
       "join": "જોડાઓ · {{plan}}"
     },
     "testMode": {

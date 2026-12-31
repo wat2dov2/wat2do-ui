@@ -12,7 +12,7 @@
       "month": "每月 {{price}}",
       "monthNote": "随时可以取消",
       "term": "每四个月 {{price}}",
-      "termNote": "相当于每月 {{price}}",
+      "termNote": "共四个月，相当于每月 {{price}}",
       "join": "{{plan}}，立即加入"
     },
     "testMode": {

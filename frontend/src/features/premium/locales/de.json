@@ -12,7 +12,7 @@
       "month": "{{price}} im Monat",
       "monthNote": "Jederzeit kündbar",
       "term": "{{price}} für vier Monate",
-      "termNote": "Das sind {{price}} im Monat",
+      "termNote": "Vier Monate, das sind {{price}} im Monat",
       "join": "Beitreten für {{plan}}"
     },
     "testMode": {

@@ -12,7 +12,7 @@
       "month": "{{price}} par mois",
       "monthNote": "Annulable à tout moment",
       "term": "{{price}} pour quatre mois",
-      "termNote": "Soit {{price}} par mois",
+      "termNote": "Quatre mois, soit {{price}} par mois",
       "join": "S'inscrire : {{plan}}"
     },
     "testMode": {

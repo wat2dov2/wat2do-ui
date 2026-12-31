@@ -12,7 +12,7 @@
       "month": "월 {{price}}",
       "monthNote": "언제든지 해지할 수 있어요",
       "term": "4개월 {{price}}",
-      "termNote": "한 달에 {{price}}인 셈이에요",
+      "termNote": "4개월 이용권이라 한 달에 {{price}}인 셈이에요",
       "join": "{{plan}}에 가입하기"
     },
     "testMode": {

@@ -12,7 +12,7 @@
       "month": "{{price}} al mese",
       "monthNote": "Disdici quando vuoi",
       "term": "{{price}} per quattro mesi",
-      "termNote": "Cioè {{price}} al mese",
+      "termNote": "Quattro mesi, cioè {{price}} al mese",
       "join": "Iscriviti a {{plan}}"
     },
     "testMode": {

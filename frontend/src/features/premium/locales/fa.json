@@ -12,7 +12,7 @@
       "month": "{{price}} در ماه",
       "monthNote": "هر وقت خواستید لغو کنید",
       "term": "{{price}} برای چهار ماه",
-      "termNote": "یعنی {{price}} در ماه",
+      "termNote": "چهار ماهه، یعنی {{price}} در ماه",
       "join": "عضویت با {{plan}}"
     },
     "testMode": {

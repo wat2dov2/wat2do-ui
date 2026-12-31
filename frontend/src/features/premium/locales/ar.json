@@ -12,7 +12,7 @@
       "month": "{{price}} شهريًا",
       "monthNote": "ألغِ متى شئت",
       "term": "{{price}} لأربعة أشهر",
-      "termNote": "أي {{price}} شهريًا",
+      "termNote": "أربعة أشهر، أي {{price}} شهريًا",
       "join": "انضم مقابل {{plan}}"
     },
     "testMode": {

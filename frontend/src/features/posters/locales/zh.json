@@ -106,7 +106,7 @@
       "loading": "正在加载海报地图...",
       "loadErrorTitle": "海报地图暂不可用",
       "loadErrorDescription": "推广机会仍然开放，请稍后再查看地图。",
-      "coverageMarker": "约有 {{count}} 张海报的校园区域",
+      "coverageMarker": "校园大致区域，有 {{count}} 张海报",
       "campusCoverage": "校园海报大致分布",
       "coverageSummary": "{{count}} 张海报，其中 {{recent}} 张近期有扫码",
       "ownedMarker": "你的海报：{{name}}",

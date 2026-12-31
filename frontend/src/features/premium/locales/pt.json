@@ -12,7 +12,7 @@
       "month": "{{price}} por mês",
       "monthNote": "Cancele quando quiser",
       "term": "{{price}} por quatro meses",
-      "termNote": "Dá {{price}} por mês",
+      "termNote": "São quatro meses, então dá {{price}} por mês",
       "join": "Entrar por {{plan}}"
     },
     "testMode": {
@@ -62,7 +62,7 @@
       "yourCampus": "No seu campus",
       "online": "Online, então você pode participar de qualquer lugar",
       "open": "Aberto a estudantes de qualquer universidade",
-      "ask": "Pergunte ao clube se você é de outra universidade",
+      "ask": "Se você é de outra universidade, pergunte ao clube",
       "with": "Com {{companies}}"
     },
     "locked": {

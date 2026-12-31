@@ -22,7 +22,7 @@
       "sections": {
         "about": {
           "title": "A quem estes termos se aplicam",
-          "p1": "O Wat2Do (\"nós\") opera o wat2do.io, onde estudantes descobrem o que está acontecendo na universidade deles. Nestes termos, \"sua organização\" (ou \"você\") é uma organização estudantil (clube, associação, equipe ou grupo) cuja página no Wat2Do foi reivindicada, e que age por meio das pessoas que gerenciam essa página no Wat2Do (seus \"gerentes\").",
+          "p1": "O Wat2Do (\"nós\") opera o wat2do.io, onde estudantes descobrem o que está acontecendo na universidade deles. Nestes termos, \"seu clube\" (ou \"você\") é uma organização estudantil (clube, associação, equipe ou grupo) cuja página no Wat2Do foi reivindicada, e que age por meio das pessoas que gerenciam essa página no Wat2Do (seus \"gerentes\").",
           "p2": "Um gerente do clube que ativa os ingressos do Wat2Do para um evento, ou que nos envia dados para pagamento, aceita estes termos em nome do clube, e confirma que tem pelo menos 18 anos e autorização para tomar essa decisão por ele. Se esse não é o seu caso, não participe até que alguém que possa fazer isso concorde.",
           "p3": "Estes termos tratam apenas dos pagamentos a clubes. Nossa <dataPolicy>Política de dados</dataPolicy> explica como tratamos dados pessoais."
         },
@@ -33,7 +33,7 @@
             "school": "É uma organização liderada por estudantes (clube, associação, equipe ou grupo) em uma destas universidades: {{schools}}.",
             "claimed": "Um gerente do clube reivindicou a página dele no Wat2Do.",
             "rules": "Ele organiza os próprios eventos e segue as regras da sua universidade e da sua união estudantil para clubes, incluindo as regras sobre o dinheiro dos clubes.",
-            "transfer": "Ela pode receber um Interac e-Transfer em dólares canadenses."
+            "transfer": "Ele pode receber um Interac e-Transfer em dólares canadenses."
           },
           "p2": "Departamentos, escritórios e serviços universitários, empresas e pessoas ou companhias que organizam eventos com fins lucrativos não podem participar. Podemos incluir outras universidades mais tarde atualizando estes termos."
         },

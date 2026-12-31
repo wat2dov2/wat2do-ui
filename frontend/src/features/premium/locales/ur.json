@@ -12,7 +12,7 @@
       "month": "{{price}} ماہانہ",
       "monthNote": "جب چاہیں منسوخ کریں",
       "term": "چار ماہ کے {{price}}",
-      "termNote": "یعنی {{price}} ماہانہ",
+      "termNote": "چار ماہ کے لیے، یعنی {{price}} ماہانہ",
       "join": "{{plan}} میں شامل ہوں"
     },
     "testMode": {
