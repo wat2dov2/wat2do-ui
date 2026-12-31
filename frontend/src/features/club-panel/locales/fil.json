@@ -1,67 +1,67 @@
 {
   "clubPanel": {
-    "backToPanel": "Bumalik sa panel ng organisasyon",
-    "title": "Panel ng organisasyon",
-    "description": "Pamahalaan ang mga kaganapan, posisyon, at miyembro ng inyong organisasyon",
-    "eventsDesc": "Mga kaganapan ng organisasyon mo, at ang mga tiket para sa mga ito",
-    "positionsDesc": "Mga bukas na posisyon ng inyong organisasyon",
-    "members": "Koponan sa Pamamahala",
-    "membersDesc": "Pamahalaan ang mga miyembro ng organisasyon",
+    "backToPanel": "Bumalik sa club panel",
+    "title": "Club panel",
+    "description": "I-manage ang mga event, posisyon, at miyembro ng club mo",
+    "eventsDesc": "Mga event ng club mo, at ang mga tiket para sa mga ito",
+    "positionsDesc": "Mga bukas na posisyon ng club mo",
+    "members": "Management team",
+    "membersDesc": "I-manage ang mga miyembro ng club",
     "counts": {
-      "upcomingEvents": "Mga paparating na kaganapan",
+      "upcomingEvents": "Mga paparating na event",
       "openPositions": "Mga bukas na posisyon",
       "activeMembers": "Mga aktibong miyembro"
     },
     "preview": {
       "open": "I-preview",
       "badge": "Preview",
-      "title": "Ganito makikita ng mga bisita ang organisasyon mo",
+      "title": "Ganito makikita ng mga bisita ang club mo",
       "description": "Pang-display lang ang mga button dito."
     },
     "memberColumns": {
       "name": "Pangalan",
       "email": "Email",
-      "role": "Tungkulin",
-      "joined": "Sumali ng",
-      "requested": "Hiningi ng"
+      "role": "Role",
+      "joined": "Sumali noong",
+      "requested": "Nag-request noong"
     },
-    "noMembersYet": "Walang miyembro pa",
-    "noMembersDesc": "Magdagdag ng mga miyembro sa iyong organisasyon upang makita sila dito",
+    "noMembersYet": "Wala pang miyembro",
+    "noMembersDesc": "Magdagdag ng mga miyembro sa club mo para makita sila rito",
     "enterEmail": "Ilagay ang email address",
-    "removeMemberConfirm": "Sigurado ka bang gusto mong alisin ang miyembrong ito? Mawawala ang kanilang access bilang tagapamahala sa organisasyong ito.\n\nEmail: {{email}}",
-    "addSuccess": "Matagumpay na naidagdag ang miyembro!",
-    "removeSuccess": "Matagumpay na naalis ang miyembro!",
-    "noActiveClubSelected": "Walang Aktibong Napiling Organisasyon",
-    "noActiveClubSelectedDesc": "Wala ka pang naka-configure na aktibong profile ng organisasyon. Mangyaring pumili o sumali sa isang organisasyon muna.",
-    "inviteOrAddManager": "Anyayahan o Idagdag ang Tagapamahala",
-    "inviteOrAddManagerDesc": "Anyayahan ang kahit anong email address upang makatulong sa pamamahala ng iyong organisasyon. Awtomatikong idaragdag sila kapag nagrehistro o nag-log in.",
+    "removeMemberConfirm": "Sigurado ka bang gusto mong alisin ang miyembrong ito? Mawawala ang access niya bilang manager ng club na ito.\n\nEmail: {{email}}",
+    "addSuccess": "Naidagdag na ang miyembro!",
+    "removeSuccess": "Naalis na ang miyembro!",
+    "noActiveClubSelected": "Walang napiling active na club",
+    "noActiveClubSelectedDesc": "Wala ka pang naka-set up na active na club profile. Pumili o sumali muna sa isang club.",
+    "inviteOrAddManager": "Mag-imbita o magdagdag ng manager",
+    "inviteOrAddManagerDesc": "Mag-imbita ng kahit anong email address para tumulong mag-manage ng club mo. Awtomatiko silang maidaragdag kapag nag-sign up o nag-log in sila.",
     "sending": "Ipinapadala...",
-    "inviteAddManagerButton": "Anyayahan / Idagdag ang Tagapamahala",
-    "currentlyAuthorizedManagers": "Kasalukuyang mga awtorisadong tagapamahala para sa",
-    "searchManagersPlaceholder": "Maghanap ng mga tagapamahala ayon sa pangalan o email...",
-    "loadingClubMembers": "Ikinakarga ang mga miyembro ng organisasyon...",
-    "pendingInvitations": "Mga Naghihintay na Imbitasyon ({{count}})",
-    "pendingInvitationsDesc": "Mga user na naimbitahan upang pamahalaan ang organisasyong ito ngunit hindi pa nag-sign up o nag-log in.",
+    "inviteAddManagerButton": "Mag-imbita / Magdagdag ng manager",
+    "currentlyAuthorizedManagers": "Mga kasalukuyang awtorisadong manager ng",
+    "searchManagersPlaceholder": "Maghanap ng manager ayon sa pangalan o email...",
+    "loadingClubMembers": "Nilo-load ang mga miyembro ng club...",
+    "pendingInvitations": "Mga pending na imbitasyon ({{count}})",
+    "pendingInvitationsDesc": "Mga inimbitahang mag-manage ng club na ito pero hindi pa nagsa-sign up o nagla-log in.",
     "emailAddress": "Email Address",
-    "invitedAt": "Inaanyayahan Sa",
-    "expiresAt": "Mag-e-expire Sa",
-    "revokeInvitationTitle": "Bawiin ang paanyaya",
+    "invitedAt": "Inimbitahan noong",
+    "expiresAt": "Mag-e-expire sa",
+    "revokeInvitationTitle": "Bawiin ang imbitasyon",
     "roleOwner": "May-ari",
-    "roleOfficer": "Opisyal",
+    "roleOfficer": "Officer",
     "roleMember": "Miyembro",
     "remove": "Alisin",
     "joinDiscord": "Sumali sa Discord Server",
-    "invitationSentSuccess": "Naipadala na ang imbitasyon kay {{email}}!",
-    "revokeInvitationConfirm": "Sigurado ka bang gusto mong bawiin ang imbitasyon para kay {{email}}?",
-    "addManagerFailed": "Nabigong idagdag ang manager o ipadala ang imbitasyon.",
-    "invitationRevokedSuccess": "Matagumpay na nabawi ang imbitasyon!",
-    "revokeInvitationFailed": "Nabigong bawiin ang imbitasyon.",
-    "loadManagementFailed": "Nabigong i-load ang detalye ng pamamahala.",
+    "invitationSentSuccess": "Naipadala na ang imbitasyon sa {{email}}!",
+    "revokeInvitationConfirm": "Sigurado ka bang gusto mong bawiin ang imbitasyon para sa {{email}}?",
+    "addManagerFailed": "Hindi naidagdag ang manager o naipadala ang imbitasyon.",
+    "invitationRevokedSuccess": "Nabawi na ang imbitasyon!",
+    "revokeInvitationFailed": "Hindi nabawi ang imbitasyon.",
+    "loadManagementFailed": "Hindi ma-load ang mga detalye ng management team.",
     "payoutsDesc": "Tanggapin ang bayad sa mga tiket sa pamamagitan ng Stripe",
     "payouts": {
       "title": "Mga payout",
-      "intro": "Kapag nagbenta ng tiket ang organisasyon mo, diretsong napupunta ang pera sa bank account nito sa pamamagitan ng Stripe.",
-      "fees": "Kinukuha ng Stripe ang mga 2.9% + 30¢ ng bawat order. Mapupunta sa organisasyon mo ang natitira.",
+      "intro": "Kapag nagbenta ng tiket ang club mo, diretsong napupunta ang pera sa bank account nito sa pamamagitan ng Stripe.",
+      "fees": "Kinukuha ng Stripe ang mga 2.9% + 30¢ ng bawat order. Mapupunta sa club mo ang natitira.",
       "timing": "Awtomatikong ipinapadala ng Stripe ang pera sa bangko mo, kadalasan ilang business day pagkatapos ng bawat benta. Puwedeng abutin ng 7 hanggang 14 na araw ang unang payout.",
       "currency": "Naka-presyo sa {{currency}} ang mga tiket mo.",
       "setUp": "I-set up ang mga payout",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Hindi pa naka-set up",
-          "description": "Mga 5 minuto sa secure na page ng Stripe: ang bank account ng organisasyon mo at ID ng isang opisyal."
+          "description": "Mga 5 minuto sa secure na page ng Stripe: ang bank account ng club mo at ID ng isang officer."
         },
         "inProgress": {
           "label": "Konti na lang",
-          "description": "Kailangan pa ng Stripe ng ilang detalye bago makatanggap ng bayad ang organisasyon mo."
+          "description": "Kailangan pa ng Stripe ng ilang detalye bago makatanggap ng bayad ang club mo."
         },
         "payoutsPaused": {
-          "label": "Kailangan ng aksyon",
-          "description": "Puwedeng magbenta ng tiket ang organisasyon mo, pero kailangan pa ng Stripe ng mas maraming detalye bago ito makapagpadala ng pera sa bangko mo."
+          "label": "May kailangang gawin",
+          "description": "Puwedeng magbenta ng tiket ang club mo, pero kailangan pa ng Stripe ng mas maraming detalye bago ito makapagpadala ng pera sa bangko mo."
         },
         "ready": {
           "label": "Handa na",
-          "description": "Puwede nang magbenta ng tiket ang organisasyon mo. Awtomatikong napupunta ang mga payout sa bank account mo."
+          "description": "Puwede nang magbenta ng tiket ang club mo. Awtomatikong napupunta ang mga payout sa bank account mo."
         }
       }
     },

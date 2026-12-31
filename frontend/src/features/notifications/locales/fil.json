@@ -1,31 +1,31 @@
 {
   "notifications": {
-    "title": "Mga Abiso",
-    "open": "Mga Abiso",
-    "openUnread": "Mga Abiso, {{count}} bago",
-    "openUnread_one": "Mga Abiso, {{count}} bago",
-    "openUnread_other": "Mga Abiso, {{count}} bago",
+    "title": "Mga notification",
+    "open": "Mga notification",
+    "openUnread": "Mga notification, {{count}} bago",
+    "openUnread_one": "Mga notification, {{count}} bago",
+    "openUnread_other": "Mga notification, {{count}} bago",
     "unread": "Bago:",
-    "loading": "Nilo-load ang iyong mga abiso",
-    "loadFailed": "Hindi ma-load ang iyong mga abiso.",
-    "empty": "Wala ka nang bagong abiso",
+    "loading": "Nilo-load ang mga notification mo",
+    "loadFailed": "Hindi ma-load ang mga notification mo.",
+    "empty": "Wala ka nang bagong notification",
     "emptyDescription": "Dito rin lumalabas ang bawat email na ipinapadala namin sa iyo.",
     "kinds": {
       "morning_email": {
-        "title": "Ang iyong email sa umaga",
-        "text": "Tingnan kung ano ang bago sa iyong paaralan ngayon."
+        "title": "Ang morning email mo",
+        "text": "Tingnan kung ano ang bago sa school mo ngayon."
       },
       "event_reminder": {
         "title": "Paalala: {{name}}",
         "text": "Magsisimula ito mga {{duration}} pagkatapos ng paalalang ito."
       },
       "event_change": {
-        "title": "Nagbago ang {{name}}",
+        "title": "May nagbago sa {{name}}",
         "text": "Na-update ang oras, lugar o mga detalye nito."
       },
       "event_cancelled": {
         "title": "Kinansela ang {{name}}",
-        "text": "Kinansela ng organisasyon ang kaganapang ito."
+        "text": "Kinansela ng club ang event na ito."
       },
       "tickets": {
         "title": "Ang iyong tiket para sa {{name}}",
@@ -37,8 +37,8 @@
         "text": "Pabalik na sa iyo ang pera mo."
       },
       "refund_requested": {
-        "title": "Hiling na refund para sa {{name}}",
-        "text": "May humiling ng refund sa iyong organisasyon."
+        "title": "Refund request para sa {{name}}",
+        "text": "May humingi ng refund sa club mo."
       },
       "refund_declined": {
         "title": "Tinanggihan ang refund para sa {{name}}",
@@ -46,23 +46,23 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Live na ang iyong organisasyong {{name}}",
-          "claim": "Maaari mo nang pamahalaan ang {{name}}",
-          "event": "Live na ang iyong kaganapang {{name}}",
-          "position": "Live na ang iyong posisyong {{name}}",
+          "club": "Live na ang club mong {{name}}",
+          "claim": "Puwede mo nang i-manage ang {{name}}",
+          "event": "Live na ang event mong {{name}}",
+          "position": "Live na ang posisyon mong {{name}}",
           "text": "Naaprubahan na ito."
         },
         "rejected": {
-          "club": "Hindi naaprubahan ang iyong organisasyong {{name}}",
-          "claim": "Hindi naaprubahan ang iyong claim para sa {{name}}",
-          "event": "Hindi naaprubahan ang iyong kaganapang {{name}}",
-          "position": "Hindi naaprubahan ang iyong posisyong {{name}}",
-          "text": "Sumagot sa aming email kung may mga tanong ka."
+          "club": "Hindi naaprubahan ang club mong {{name}}",
+          "claim": "Hindi naaprubahan ang claim mo para sa {{name}}",
+          "event": "Hindi naaprubahan ang event mong {{name}}",
+          "position": "Hindi naaprubahan ang posisyon mong {{name}}",
+          "text": "Mag-reply sa email namin kung may tanong ka."
         }
       },
       "club_invitation": {
-        "title": "Inimbitahan kang tumulong sa pamamahala ng {{name}}",
-        "text": "Tanggapin para magkaroon ng access sa panel ng organisasyon."
+        "title": "Inimbitahan kang tumulong mag-manage ng {{name}}",
+        "text": "Tanggapin ito para magkaroon ng access sa club panel."
       }
     }
   }
