@@ -1,0 +1,159 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Todos os eventos de carreira que valem a ida.",
+    "intro": "Os eventos de carreira da sua universidade, mais os que são online ou abertos em outras {{schools}}. Por só {{price}} por mês.",
+    "tag": {
+      "hello": "Olá",
+      "myNameIs": "meu nome é"
+    },
+    "plans": {
+      "label": "Forma de pagamento",
+      "month": "{{price}} por mês",
+      "monthNote": "Cancele quando quiser",
+      "term": "{{price}} por quatro meses",
+      "termNote": "Dá {{price}} por mês",
+      "join": "Entrar por {{plan}}"
+    },
+    "testMode": {
+      "label": "Modo de teste",
+      "note": "Nenhum dinheiro real é cobrado. Pague com o cartão 4242 4242 4242 4242, qualquer data futura e qualquer código."
+    },
+    "joined": {
+      "title": "Você está dentro, {{name}}.",
+      "titleNoName": "Você está dentro.",
+      "text": "Escolha uma área abaixo e veja o que vem por aí.",
+      "waiting": "Confirmando seu pagamento. Leva alguns segundos.",
+      "late": "Seu pagamento está demorando mais que o normal. Confira de novo em um minuto."
+    },
+    "list": {
+      "events": "evento de carreira",
+      "events_many": "eventos de carreira",
+      "events_other": "eventos de carreira",
+      "events_one": "evento de carreira",
+      "positions": "vaga de carreira",
+      "positions_many": "vagas de carreira",
+      "positions_other": "vagas de carreira",
+      "positions_one": "vaga de carreira",
+      "searchPlaceholder": "Busque uma empresa, área ou clube",
+      "fields": "Filtrar por área",
+      "allSchools": "Todas as universidades",
+      "online": "Online",
+      "open": "Aberto a qualquer universidade",
+      "emptyTitle": "Nada por aqui agora",
+      "emptyText": "Os clubes publicam todos os dias. Tente outra área ou limpe os filtros."
+    },
+    "topics": {
+      "tech": "Tecnologia",
+      "consulting": "Consultoria",
+      "medicine": "Medicina",
+      "mcat": "Preparação para o MCAT",
+      "lsat": "Preparação para o LSAT",
+      "finance": "Finanças",
+      "quant": "Finanças quantitativas",
+      "law": "Direito",
+      "engineering": "Engenharia",
+      "networking": "Networking",
+      "resume_interview": "Currículo e entrevistas",
+      "hackathon": "Hackathons",
+      "general_career": "Primeiros passos na carreira"
+    },
+    "card": {
+      "yourCampus": "No seu campus",
+      "online": "Online, então você pode participar de qualquer lugar",
+      "open": "Aberto a estudantes de qualquer universidade",
+      "ask": "Pergunte ao clube se você é de outra universidade",
+      "with": "Com {{companies}}"
+    },
+    "locked": {
+      "title": "Mais {{number}}",
+      "text": "Entre para ver o resto."
+    },
+    "inside": {
+      "title": "O que você recebe",
+      "eventsTitle": "Eventos em outras universidades a que você pode mesmo ir",
+      "eventsText": "Primeiro vêm os que são online ou abertos a qualquer estudante. Quando uma publicação não diz quem pode ir, o cartão avisa para perguntar ao clube.",
+      "campusTitle": "Tudo o que acontece no seu campus",
+      "campusText": "Conversas com recrutadores, competições de casos, cafés e oficinas.",
+      "companiesTitle": "Quem vai estar lá",
+      "companiesText": "Quando uma empresa organiza, patrocina ou participa, você vê o nome dela antes de ir.",
+      "fieldsTitle": "Só a sua área",
+      "fieldsText": "Tecnologia, consultoria, medicina, engenharia, direito e mais. Escolha uma e veja só ela.",
+      "note": "Online agora: {{online}} de {{events}}. Abertos a qualquer universidade: {{open}}. Cancele quando quiser e continue usando até o fim do período pago."
+    },
+    "company": {
+      "title": "Contrata estudantes?",
+      "text": "Os mesmos eventos em forma de dados para a sua equipe, por {{price}} por mês.",
+      "action": "Ver os dados para empresas"
+    },
+    "pointer": {
+      "title": "Quer olhar além do campus?",
+      "text": "O Wat's Next traz também os eventos de carreira online e abertos de outras {{schools}} universidades.",
+      "action": "Dar uma olhada"
+    },
+    "data": {
+      "title": "Eventos de carreira dos campi, em forma de dados.",
+      "intro": "Todos os próximos eventos de carreira em {{schools}} universidades, em uma API simples. Custa {{plan}}.",
+      "getKey": "Obter uma chave por {{plan}}",
+      "manageKeys": "Gerenciar suas chaves",
+      "joined": "Você está dentro. Crie sua primeira chave e pode começar.",
+      "recordTitle": "Um registro",
+      "recordText": "Um evento real, exatamente como a API envia. Só fatos: sem legendas, fotos, e-mails ou nomes de pessoas.",
+      "tryTitle": "Experimente",
+      "tryText": "Isto pede eventos de tecnologia online. Coloque sua própria chave no lugar de w2d_your_key.",
+      "filtersTitle": "Filtros",
+      "filtersText": "Adicione ao endereço, um só ou vários juntos.",
+      "filters": {
+        "topic": "Uma área, como tech ou consulting",
+        "school": "O nome curto de uma universidade, como uwaterloo",
+        "online": "true para ver só eventos online",
+        "open_to": "Quem pode ir, como any_student",
+        "company": "Uma empresa citada no evento",
+        "time": "Uma data e hora, como 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor da última resposta, para obter a próxima página"
+      },
+      "limitsTitle": "Limites",
+      "limits": "{{minute}} solicitações por minuto, {{month}} por mês e {{page}} registros por página."
+    },
+    "billing": {
+      "tab": "Cobrança",
+      "company": "Dados para empresas",
+      "active": "Ativo",
+      "pastDue": "Pagamento falhou",
+      "ending": "Cancelado",
+      "next": "Próximo pagamento: {{price}} em {{date}}",
+      "ends": "Você tem acesso até {{date}}. Nada mais será cobrado.",
+      "ended": "Terminou em {{date}}.",
+      "pastDueText": "Seu último pagamento não foi aprovado. Troque o cartão para manter seu plano.",
+      "card": "{{brand}} com final {{last4}}",
+      "cardExpires": "Vence em {{exp}}",
+      "changeCard": "Trocar cartão",
+      "cancel": "Cancelar plano",
+      "cancelTitle": "Cancelar {{plan}}?",
+      "cancelText": "Você continua com ele até {{date}}. Depois ele termina e nada mais será cobrado.",
+      "cancelTextCompany": "Suas chaves funcionam até {{date}}. Depois elas param e nada mais será cobrado.",
+      "keep": "Manter",
+      "resume": "Retomar plano",
+      "joinAgain": "Entrar de novo",
+      "emptyTitle": "Nenhum plano ainda",
+      "emptyText": "Seu plano, seu cartão e seus recibos vão aparecer aqui.",
+      "emptyAction": "Ver o Wat's Next",
+      "payments": "Pagamentos anteriores",
+      "open": "Não pago",
+      "receipt": "Recibo",
+      "loadFailed": "Não foi possível carregar sua cobrança."
+    },
+    "keys": {
+      "title": "Chaves de API",
+      "create": "Nova chave",
+      "empty": "Nenhuma chave ainda. Crie uma para começar.",
+      "ending": "Final {{last4}}",
+      "details": "Criada em {{date}}. {{used}} de {{limit}} solicitações neste mês.",
+      "newTitle": "Copie sua nova chave agora",
+      "newText": "Esta é a única vez que você vai vê-la. Guarde como uma senha.",
+      "delete": "Excluir a chave com final {{last4}}",
+      "deleteTitle": "Excluir esta chave?",
+      "deleteText": "Tudo o que usa a chave com final {{last4}} para de funcionar na hora."
+    }
+  }
+}

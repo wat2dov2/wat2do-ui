@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { EventCard, type EventCardExtras } from "@/features/events/components/EventCard";
 import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { EventDetailsModal } from "@/features/events/components/EventDetailsModal";
@@ -93,7 +94,7 @@ function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderC
     return <LockedCards offer={offer} more={pages ? total - items.length : null}>{cards}</LockedCards>;
   }
   return (
-    <div className={cn(CARD_GRID_CLASS, "relative")} role="list" aria-busy={!pages}>
+    <div className={cn(CARD_GRID_CLASS, "relative isolate")} role="list" aria-busy={!pages}>
       {cards}
       {query.isFetchNextPageError ? (
         <div className="col-span-full flex justify-center py-6">
@@ -108,15 +109,16 @@ function CareerCards<T extends { id: number }>({ offer, query, skeleton, renderC
 
 export function CareerEventCards({ offer, query, onReset }: CareerListProps<CareerEvent>) {
   const { t, i18n } = useTranslation();
+  const { school: ownSchool } = useAuthState();
   const [opened, setOpened] = useState<Event | null>(null);
   const events = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
   const extras = useMemo(
     () => new Map<number, EventCardExtras>(events.map((event) => [event.id, {
       note: <SchoolNote school={event.school} />,
-      companies: companyLine(event.companies, i18n.language),
-      badges: careerBadges(event, t),
+      companies: companyLine(event.companies, i18n.language, t),
+      badges: careerBadges(event, ownSchool, t),
     }])),
-    [events, i18n.language, t],
+    [events, i18n.language, ownSchool, t],
   );
   return (
     <>

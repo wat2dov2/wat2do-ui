@@ -1,4 +1,4 @@
-/** Every field the career labels know, in the order the chips show them: the ones with the most events first (Tony, 2026-12-30). */
+/** Every field the career labels know, in the order the chips show them: tech, consulting and medicine first (Tony, 2026-12-30). */
 const CAREER_TOPICS = [
   "tech",
   "consulting",

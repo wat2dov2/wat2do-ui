@@ -1,0 +1,155 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "每一场值得去的求职活动。",
+    "intro": "你学校的求职活动，加上另外 {{schools}} 所学校的线上和开放活动。每月只要 {{price}}。",
+    "tag": {
+      "hello": "你好",
+      "myNameIs": "我叫"
+    },
+    "plans": {
+      "label": "付款方式",
+      "month": "每月 {{price}}",
+      "monthNote": "随时可以取消",
+      "term": "每四个月 {{price}}",
+      "termNote": "相当于每月 {{price}}",
+      "join": "加入，{{plan}}"
+    },
+    "testMode": {
+      "label": "测试模式",
+      "note": "不会动用真钱。用卡号 4242 4242 4242 4242、任意未来日期和任意验证码付款即可。"
+    },
+    "joined": {
+      "title": "{{name}}，你已加入。",
+      "titleNoName": "你已加入。",
+      "text": "在下面选一个领域，看看接下来有什么。",
+      "waiting": "正在确认你的付款，需要几秒钟。",
+      "late": "这次付款比平时慢。请一分钟后再来看看。"
+    },
+    "list": {
+      "events": "场求职活动",
+      "events_other": "场求职活动",
+      "positions": "个求职职位",
+      "positions_other": "个求职职位",
+      "searchPlaceholder": "搜索公司、领域或社团",
+      "fields": "按领域筛选",
+      "allSchools": "所有学校",
+      "online": "线上",
+      "open": "对所有学校开放",
+      "emptyTitle": "现在这里还没有内容",
+      "emptyText": "社团每天都会发布新内容。换个领域试试，或清除筛选。"
+    },
+    "topics": {
+      "tech": "科技",
+      "consulting": "咨询",
+      "medicine": "医学",
+      "mcat": "MCAT 备考",
+      "lsat": "LSAT 备考",
+      "finance": "金融",
+      "quant": "量化",
+      "law": "法律",
+      "engineering": "工程",
+      "networking": "人脉",
+      "resume_interview": "简历和面试",
+      "hackathon": "黑客松",
+      "general_career": "职业入门"
+    },
+    "card": {
+      "yourCampus": "在你的校园",
+      "online": "线上活动，在哪里都能参加",
+      "open": "对所有学校的学生开放",
+      "ask": "如果你来自其他学校，请先问问社团",
+      "with": "参与公司：{{companies}}"
+    },
+    "locked": {
+      "title": "还有 {{number}} 个",
+      "text": "加入后就能看到其余的。"
+    },
+    "inside": {
+      "title": "你会得到什么",
+      "eventsTitle": "你真的能去的外校活动",
+      "eventsText": "线上活动和对所有学生开放的活动排在前面。如果帖子没说谁可以参加，卡片会提醒你先问社团。",
+      "campusTitle": "你自己校园里的全部活动",
+      "campusText": "招聘人员分享、案例比赛、咖啡交流和工作坊。",
+      "companiesTitle": "谁会到场",
+      "companiesText": "有公司主办、赞助或参加时，你去之前就能看到公司名字。",
+      "fieldsTitle": "只看你的领域",
+      "fieldsText": "科技、咨询、医学、工程、法律等等。选一个，就只看这个领域。",
+      "note": "目前线上：{{events}} 场中有 {{online}} 场。对所有学校开放：{{open}} 场。随时可以取消，已付款的时间内仍可继续使用。"
+    },
+    "company": {
+      "title": "在招聘学生吗？",
+      "text": "把同样的活动作为数据提供给你的团队，每月 {{price}}。",
+      "action": "查看企业数据"
+    },
+    "pointer": {
+      "title": "想看看校园以外的活动？",
+      "text": "Wat's Next 还收录了另外 {{schools}} 所学校的线上和开放求职活动。",
+      "action": "去看看"
+    },
+    "data": {
+      "title": "校园求职活动数据。",
+      "intro": "{{schools}} 所学校即将举行的每一场求职活动，一个简单的 API 就能获取。{{plan}}。",
+      "getKey": "获取密钥，{{plan}}",
+      "manageKeys": "管理你的密钥",
+      "joined": "你已加入。创建第一个密钥就可以开始了。",
+      "recordTitle": "一条记录",
+      "recordText": "一场真实的活动，和 API 返回的内容完全一样。只有事实：没有帖子文字、图片、邮箱或人名。",
+      "tryTitle": "试一试",
+      "tryText": "这个请求会查找线上的科技活动。把 w2d_your_key 换成你自己的密钥。",
+      "filtersTitle": "筛选条件",
+      "filtersText": "加到地址里，可以单独用，也可以一起用。",
+      "filters": {
+        "topic": "领域，例如 tech 或 consulting",
+        "school": "学校的简称，例如 uwaterloo",
+        "online": "设为 true 时只返回线上活动",
+        "open_to": "谁可以参加，例如 any_student",
+        "company": "活动中提到的公司",
+        "time": "日期和时间，例如 2027-01-15T09:00:00Z",
+        "cursor": "上一次返回的 next_cursor，用来获取下一页"
+      },
+      "limitsTitle": "限制",
+      "limits": "每分钟 {{minute}} 次请求，每月 {{month}} 次，每页 {{page}} 条记录。"
+    },
+    "billing": {
+      "tab": "账单",
+      "company": "企业数据",
+      "active": "生效中",
+      "pastDue": "付款失败",
+      "ending": "已取消",
+      "next": "下次付款：{{date}}，{{price}}",
+      "ends": "你可以用到 {{date}}，之后不会再扣款。",
+      "ended": "已于 {{date}} 结束。",
+      "pastDueText": "上一次付款没有成功。请更换银行卡以保留你的方案。",
+      "card": "{{brand}} 尾号 {{last4}}",
+      "cardExpires": "有效期至 {{exp}}",
+      "changeCard": "更换银行卡",
+      "cancel": "取消方案",
+      "cancelTitle": "取消 {{plan}}？",
+      "cancelText": "你可以用到 {{date}}。之后就会停止，不会再扣款。",
+      "cancelTextCompany": "你的密钥可以用到 {{date}}。之后就会失效，不会再扣款。",
+      "keep": "保留",
+      "resume": "恢复方案",
+      "joinAgain": "重新加入",
+      "emptyTitle": "还没有方案",
+      "emptyText": "你的方案、银行卡和收据会显示在这里。",
+      "emptyAction": "查看 Wat's Next",
+      "payments": "过往付款",
+      "open": "未付款",
+      "receipt": "收据",
+      "loadFailed": "无法加载你的账单。"
+    },
+    "keys": {
+      "title": "API 密钥",
+      "create": "新建密钥",
+      "empty": "还没有密钥。创建一个就能开始。",
+      "ending": "尾号 {{last4}}",
+      "details": "创建于 {{date}}。本月已用 {{used}} 次，共 {{limit}} 次。",
+      "newTitle": "现在就复制你的新密钥",
+      "newText": "你只能看到这一次。请像密码一样妥善保管。",
+      "delete": "删除尾号为 {{last4}} 的密钥",
+      "deleteTitle": "删除这个密钥？",
+      "deleteText": "使用尾号 {{last4}} 密钥的程序会立即停止工作。"
+    }
+  }
+}

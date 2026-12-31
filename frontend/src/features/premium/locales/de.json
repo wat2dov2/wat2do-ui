@@ -1,0 +1,157 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Alle Karriere-Events, für die sich der Weg lohnt.",
+    "intro": "Karriere-Events an deiner Hochschule, dazu die online und offenen an {{schools}} anderen. Für nur {{price}} im Monat.",
+    "tag": {
+      "hello": "Hallo",
+      "myNameIs": "ich heiße"
+    },
+    "plans": {
+      "label": "Zahlungsweise",
+      "month": "{{price}} im Monat",
+      "monthNote": "Jederzeit kündbar",
+      "term": "{{price}} für vier Monate",
+      "termNote": "Das sind {{price}} im Monat",
+      "join": "Beitreten für {{plan}}"
+    },
+    "testMode": {
+      "label": "Testmodus",
+      "note": "Es fließt kein echtes Geld. Bezahle mit der Karte 4242 4242 4242 4242, einem beliebigen künftigen Datum und einem beliebigen Code."
+    },
+    "joined": {
+      "title": "Du bist dabei, {{name}}.",
+      "titleNoName": "Du bist dabei.",
+      "text": "Such dir unten ein Fach aus und schau, was ansteht.",
+      "waiting": "Deine Zahlung wird bestätigt. Das dauert ein paar Sekunden.",
+      "late": "Deine Zahlung dauert länger als sonst. Schau in einer Minute noch einmal nach."
+    },
+    "list": {
+      "events": "Karriere-Event",
+      "events_other": "Karriere-Events",
+      "events_one": "Karriere-Event",
+      "positions": "Karriere-Position",
+      "positions_other": "Karriere-Positionen",
+      "positions_one": "Karriere-Position",
+      "searchPlaceholder": "Firma, Fach oder Club suchen",
+      "fields": "Nach Fach filtern",
+      "allSchools": "Alle Hochschulen",
+      "online": "Online",
+      "open": "Offen für alle Hochschulen",
+      "emptyTitle": "Gerade ist hier nichts",
+      "emptyText": "Clubs posten jeden Tag. Probier ein anderes Fach oder lösche die Filter."
+    },
+    "topics": {
+      "tech": "Tech",
+      "consulting": "Beratung",
+      "medicine": "Medizin",
+      "mcat": "MCAT-Vorbereitung",
+      "lsat": "LSAT-Vorbereitung",
+      "finance": "Finanzen",
+      "quant": "Quant",
+      "law": "Jura",
+      "engineering": "Ingenieurwesen",
+      "networking": "Networking",
+      "resume_interview": "Lebenslauf und Bewerbung",
+      "hackathon": "Hackathons",
+      "general_career": "Berufseinstieg"
+    },
+    "card": {
+      "yourCampus": "Auf deinem Campus",
+      "online": "Online, du kannst also von überall mitmachen",
+      "open": "Offen für Studierende aller Hochschulen",
+      "ask": "Frag den Club, wenn du von einer anderen Hochschule kommst",
+      "with": "Mit {{companies}}"
+    },
+    "locked": {
+      "title": "{{number}} weitere",
+      "text": "Tritt bei, um den Rest zu sehen."
+    },
+    "inside": {
+      "title": "Was du bekommst",
+      "eventsTitle": "Events an anderen Hochschulen, zu denen du wirklich kannst",
+      "eventsText": "Zuerst kommt, was online ist oder allen Studierenden offensteht. Sagt ein Post nicht, wer kommen darf, steht auf der Karte, dass du den Club fragen sollst.",
+      "campusTitle": "Alles auf deinem eigenen Campus",
+      "campusText": "Vorträge von Recruitern, Fallstudien-Wettbewerbe, Coffee Chats und Workshops.",
+      "companiesTitle": "Wer da sein wird",
+      "companiesText": "Wenn eine Firma einlädt, sponsert oder dabei ist, siehst du ihren Namen, bevor du hingehst.",
+      "fieldsTitle": "Nur dein Fach",
+      "fieldsText": "Tech, Beratung, Medizin, Ingenieurwesen, Jura und mehr. Wähl eins aus und sieh nur das.",
+      "note": "Gerade online: {{online}} von {{events}}. Offen für alle Hochschulen: {{open}}. Du kannst jederzeit kündigen und behältst alles bis zum Ende der bezahlten Zeit."
+    },
+    "company": {
+      "title": "Stellst du Studierende ein?",
+      "text": "Dieselben Events als Daten für dein Team, für {{price}} im Monat.",
+      "action": "Firmendaten ansehen"
+    },
+    "pointer": {
+      "title": "Lust auf mehr als deinen Campus?",
+      "text": "Wat's Next bringt die online und offenen Karriere-Events von {{schools}} anderen Hochschulen dazu.",
+      "action": "Ansehen"
+    },
+    "data": {
+      "title": "Karriere-Events vom Campus, als Daten.",
+      "intro": "Jedes kommende Karriere-Event an {{schools}} Hochschulen, über eine einfache API. Für {{plan}}.",
+      "getKey": "Schlüssel holen für {{plan}}",
+      "manageKeys": "Schlüssel verwalten",
+      "joined": "Du bist dabei. Erstelle deinen ersten Schlüssel und leg los.",
+      "recordTitle": "Ein Datensatz",
+      "recordText": "Ein echtes Event, genau so, wie die API es sendet. Nur Fakten: keine Bildtexte, Bilder, E-Mail-Adressen oder Namen von Personen.",
+      "tryTitle": "Ausprobieren",
+      "tryText": "Das fragt nach Tech-Events, die online sind. Setze deinen eigenen Schlüssel anstelle von w2d_your_key ein.",
+      "filtersTitle": "Filter",
+      "filtersText": "Hänge sie einzeln oder zusammen an die Adresse an.",
+      "filters": {
+        "topic": "Ein Fach, zum Beispiel tech oder consulting",
+        "school": "Der Kurzname einer Hochschule, zum Beispiel uwaterloo",
+        "online": "true nur für Online-Events",
+        "open_to": "Wer kommen darf, zum Beispiel any_student",
+        "company": "Eine Firma, die das Event nennt",
+        "time": "Datum und Uhrzeit, zum Beispiel 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor aus der letzten Antwort, für die nächste Seite"
+      },
+      "limitsTitle": "Grenzen",
+      "limits": "{{minute}} Anfragen pro Minute, {{month}} pro Monat und {{page}} Datensätze pro Seite."
+    },
+    "billing": {
+      "tab": "Abrechnung",
+      "company": "Firmendaten",
+      "active": "Aktiv",
+      "pastDue": "Zahlung fehlgeschlagen",
+      "ending": "Gekündigt",
+      "next": "Nächste Zahlung: {{price}} am {{date}}",
+      "ends": "Du hast es noch bis {{date}}. Es wird nichts mehr abgebucht.",
+      "ended": "Es endete am {{date}}.",
+      "pastDueText": "Deine letzte Zahlung hat nicht geklappt. Ändere deine Karte, um dein Abo zu behalten.",
+      "card": "{{brand}} mit der Endung {{last4}}",
+      "cardExpires": "Gültig bis {{exp}}",
+      "changeCard": "Karte ändern",
+      "cancel": "Abo kündigen",
+      "cancelTitle": "{{plan}} kündigen?",
+      "cancelText": "Du behältst es bis {{date}}. Danach endet es, und es wird nichts mehr abgebucht.",
+      "cancelTextCompany": "Deine Schlüssel funktionieren bis {{date}}. Danach enden sie, und es wird nichts mehr abgebucht.",
+      "keep": "Behalten",
+      "resume": "Abo fortsetzen",
+      "joinAgain": "Wieder beitreten",
+      "emptyTitle": "Noch kein Abo",
+      "emptyText": "Hier stehen dann dein Abo, deine Karte und deine Belege.",
+      "emptyAction": "Wat's Next ansehen",
+      "payments": "Bisherige Zahlungen",
+      "open": "Nicht bezahlt",
+      "receipt": "Beleg",
+      "loadFailed": "Deine Abrechnung konnte nicht geladen werden."
+    },
+    "keys": {
+      "title": "API-Schlüssel",
+      "create": "Neuer Schlüssel",
+      "empty": "Noch keine Schlüssel. Erstelle einen, um loszulegen.",
+      "ending": "Endet auf {{last4}}",
+      "details": "Erstellt am {{date}}. {{used}} von {{limit}} Anfragen in diesem Monat.",
+      "newTitle": "Kopiere deinen neuen Schlüssel jetzt",
+      "newText": "Du siehst ihn nur dieses eine Mal. Bewahre ihn so sicher auf wie ein Passwort.",
+      "delete": "Schlüssel mit der Endung {{last4}} löschen",
+      "deleteTitle": "Diesen Schlüssel löschen?",
+      "deleteText": "Alles, was den Schlüssel mit der Endung {{last4}} nutzt, funktioniert sofort nicht mehr."
+    }
+  }
+}

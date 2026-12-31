@@ -1,0 +1,155 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Mọi sự kiện nghề nghiệp đáng để tham dự.",
+    "intro": "Sự kiện nghề nghiệp ở trường bạn, cộng với các sự kiện trực tuyến và mở cho mọi người tại {{schools}} trường khác. Chỉ {{price}} một tháng.",
+    "tag": {
+      "hello": "Xin chào",
+      "myNameIs": "tên tôi là"
+    },
+    "plans": {
+      "label": "Cách thanh toán",
+      "month": "{{price}} một tháng",
+      "monthNote": "Hủy bất cứ lúc nào",
+      "term": "{{price}} cho bốn tháng",
+      "termNote": "Tức là {{price}} một tháng",
+      "join": "Tham gia với {{plan}}"
+    },
+    "testMode": {
+      "label": "Chế độ thử nghiệm",
+      "note": "Không có tiền thật nào bị trừ. Thanh toán bằng thẻ 4242 4242 4242 4242, ngày bất kỳ trong tương lai và mã bất kỳ."
+    },
+    "joined": {
+      "title": "Bạn đã tham gia, {{name}}.",
+      "titleNoName": "Bạn đã tham gia.",
+      "text": "Chọn một lĩnh vực bên dưới và xem sắp có gì.",
+      "waiting": "Đang xác nhận thanh toán của bạn. Việc này mất vài giây.",
+      "late": "Thanh toán của bạn lâu hơn bình thường. Hãy xem lại sau một phút."
+    },
+    "list": {
+      "events": "sự kiện nghề nghiệp",
+      "events_other": "sự kiện nghề nghiệp",
+      "positions": "vị trí nghề nghiệp",
+      "positions_other": "vị trí nghề nghiệp",
+      "searchPlaceholder": "Tìm công ty, lĩnh vực hoặc câu lạc bộ",
+      "fields": "Lọc theo lĩnh vực",
+      "allSchools": "Tất cả các trường",
+      "online": "Trực tuyến",
+      "open": "Mở cho mọi trường",
+      "emptyTitle": "Hiện chưa có gì ở đây",
+      "emptyText": "Các câu lạc bộ đăng bài mỗi ngày. Hãy thử lĩnh vực khác hoặc xóa bộ lọc."
+    },
+    "topics": {
+      "tech": "Công nghệ",
+      "consulting": "Tư vấn",
+      "medicine": "Y khoa",
+      "mcat": "Ôn thi MCAT",
+      "lsat": "Ôn thi LSAT",
+      "finance": "Tài chính",
+      "quant": "Tài chính định lượng",
+      "law": "Luật",
+      "engineering": "Kỹ thuật",
+      "networking": "Kết nối",
+      "resume_interview": "CV và phỏng vấn",
+      "hackathon": "Hackathon",
+      "general_career": "Nền tảng nghề nghiệp"
+    },
+    "card": {
+      "yourCampus": "Ở trường của bạn",
+      "online": "Trực tuyến, nên bạn có thể tham gia từ bất cứ đâu",
+      "open": "Mở cho sinh viên mọi trường",
+      "ask": "Hãy hỏi câu lạc bộ nếu bạn học trường khác",
+      "with": "Có {{companies}}"
+    },
+    "locked": {
+      "title": "Thêm {{number}}",
+      "text": "Tham gia để xem phần còn lại."
+    },
+    "inside": {
+      "title": "Bạn nhận được gì",
+      "eventsTitle": "Sự kiện ở trường khác mà bạn thật sự đến được",
+      "eventsText": "Sự kiện trực tuyến hoặc mở cho mọi sinh viên được xếp trước. Khi bài đăng không nói ai được đến, thẻ sẽ nhắc bạn hỏi câu lạc bộ.",
+      "campusTitle": "Tất cả ở trường của bạn",
+      "campusText": "Trò chuyện với nhà tuyển dụng, cuộc thi giải tình huống, gặp gỡ cà phê và hội thảo.",
+      "companiesTitle": "Ai sẽ có mặt",
+      "companiesText": "Khi một công ty tổ chức, tài trợ hoặc tham dự, bạn thấy tên công ty trước khi đi.",
+      "fieldsTitle": "Chỉ lĩnh vực của bạn",
+      "fieldsText": "Công nghệ, tư vấn, y khoa, kỹ thuật, luật và nhiều hơn nữa. Chọn một và chỉ xem lĩnh vực đó.",
+      "note": "Đang có trực tuyến: {{online}} trên {{events}}. Mở cho mọi trường: {{open}}. Hủy bất cứ lúc nào và vẫn dùng đến hết thời gian đã trả tiền."
+    },
+    "company": {
+      "title": "Bạn đang tuyển sinh viên?",
+      "text": "Cùng những sự kiện đó dưới dạng dữ liệu cho nhóm của bạn, {{price}} một tháng.",
+      "action": "Xem dữ liệu cho công ty"
+    },
+    "pointer": {
+      "title": "Muốn tìm ngoài trường mình?",
+      "text": "Wat's Next thêm các sự kiện nghề nghiệp trực tuyến và mở cho mọi người tại {{schools}} trường khác.",
+      "action": "Xem thử"
+    },
+    "data": {
+      "title": "Sự kiện nghề nghiệp ở trường đại học, dưới dạng dữ liệu.",
+      "intro": "Mọi sự kiện nghề nghiệp sắp tới tại {{schools}} trường, qua một API đơn giản. Giá {{plan}}.",
+      "getKey": "Lấy khóa với {{plan}}",
+      "manageKeys": "Quản lý khóa của bạn",
+      "joined": "Bạn đã tham gia. Tạo khóa đầu tiên là có thể bắt đầu.",
+      "recordTitle": "Một bản ghi",
+      "recordText": "Một sự kiện thật, đúng như API gửi đi. Chỉ có dữ kiện: không chú thích bài đăng, hình ảnh, email hay tên người.",
+      "tryTitle": "Dùng thử",
+      "tryText": "Yêu cầu này lấy các sự kiện công nghệ trực tuyến. Thay w2d_your_key bằng khóa của bạn.",
+      "filtersTitle": "Bộ lọc",
+      "filtersText": "Thêm vào địa chỉ, riêng lẻ hoặc cùng nhau.",
+      "filters": {
+        "topic": "Một lĩnh vực, như tech hoặc consulting",
+        "school": "Tên ngắn của một trường, như uwaterloo",
+        "online": "true để chỉ lấy sự kiện trực tuyến",
+        "open_to": "Ai được đến, như any_student",
+        "company": "Một công ty được nhắc đến trong sự kiện",
+        "time": "Ngày và giờ, như 2027-01-15T09:00:00Z",
+        "cursor": "next_cursor từ phản hồi trước, để lấy trang tiếp theo"
+      },
+      "limitsTitle": "Giới hạn",
+      "limits": "{{minute}} yêu cầu mỗi phút, {{month}} mỗi tháng và {{page}} bản ghi mỗi trang."
+    },
+    "billing": {
+      "tab": "Thanh toán",
+      "company": "Dữ liệu cho công ty",
+      "active": "Đang hoạt động",
+      "pastDue": "Thanh toán thất bại",
+      "ending": "Đã hủy",
+      "next": "Lần thanh toán tới: {{price}} vào {{date}}",
+      "ends": "Bạn còn dùng được đến {{date}}. Bạn sẽ không bị tính phí nữa.",
+      "ended": "Đã kết thúc vào {{date}}.",
+      "pastDueText": "Lần thanh toán gần nhất không thành công. Hãy đổi thẻ để giữ gói của bạn.",
+      "card": "{{brand}} có số cuối {{last4}}",
+      "cardExpires": "Hết hạn {{exp}}",
+      "changeCard": "Đổi thẻ",
+      "cancel": "Hủy gói",
+      "cancelTitle": "Hủy {{plan}}?",
+      "cancelText": "Bạn vẫn dùng được đến {{date}}. Sau đó gói sẽ dừng và bạn không bị tính phí nữa.",
+      "cancelTextCompany": "Các khóa của bạn hoạt động đến {{date}}. Sau đó chúng sẽ dừng và bạn không bị tính phí nữa.",
+      "keep": "Giữ lại",
+      "resume": "Tiếp tục gói",
+      "joinAgain": "Tham gia lại",
+      "emptyTitle": "Chưa có gói nào",
+      "emptyText": "Gói, thẻ và biên lai của bạn sẽ ở đây.",
+      "emptyAction": "Xem Wat's Next",
+      "payments": "Các lần thanh toán trước",
+      "open": "Chưa thanh toán",
+      "receipt": "Biên lai",
+      "loadFailed": "Không tải được thông tin thanh toán của bạn."
+    },
+    "keys": {
+      "title": "Khóa API",
+      "create": "Khóa mới",
+      "empty": "Chưa có khóa nào. Hãy tạo một khóa để bắt đầu.",
+      "ending": "Kết thúc bằng {{last4}}",
+      "details": "Tạo ngày {{date}}. {{used}} trên {{limit}} yêu cầu trong tháng này.",
+      "newTitle": "Hãy sao chép khóa mới ngay",
+      "newText": "Đây là lần duy nhất bạn thấy khóa này. Hãy giữ kín như mật khẩu.",
+      "delete": "Xóa khóa kết thúc bằng {{last4}}",
+      "deleteTitle": "Xóa khóa này?",
+      "deleteText": "Mọi thứ đang dùng khóa kết thúc bằng {{last4}} sẽ ngừng hoạt động ngay."
+    }
+  }
+}

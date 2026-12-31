@@ -5,7 +5,7 @@ import { ROUTES } from "@/shared/constants/routes";
 import { Button } from "@/shared/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 
-/** On the events page while it shows networking events: there are more of them than this campus has. */
+/** On the events page while it shows networking events: other campuses have some too. */
 export function CareerPointer() {
   const { t, i18n } = useTranslation();
   const { offer } = usePremiumOffer();
@@ -15,10 +15,7 @@ export function CareerPointer() {
       <ItemContent>
         <ItemTitle className="text-base">{t("premium.pointer.title")}</ItemTitle>
         <ItemDescription length="full">
-          {t("premium.pointer.text", {
-            events: offer.counts.events.toLocaleString(i18n.language),
-            schools: offer.schools.toLocaleString(i18n.language),
-          })}
+          {t("premium.pointer.text", { schools: (offer.schools - 1).toLocaleString(i18n.language) })}
         </ItemDescription>
       </ItemContent>
       <ItemActions>

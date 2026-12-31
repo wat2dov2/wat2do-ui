@@ -21,7 +21,7 @@ import { Button } from "@/shared/ui/button";
 import { SchoolIcon } from "@/shared/ui/school-icon";
 import { formatShortPrice } from "@/shared/utils/currency";
 
-const INSIDE = ["events", "campus", "companies", "exams"] as const;
+const INSIDE = ["events", "campus", "companies", "fields"] as const;
 
 /** Every school the list covers, by its crest. */
 function SchoolCrests() {
@@ -46,7 +46,7 @@ function Offer({ offer }: { offer: ApiPremiumResponse }) {
             as="h1"
             title={t("premium.headline")}
             description={t("premium.intro", {
-              schools: number(offer.schools),
+              schools: number(offer.schools - 1),
               price: formatShortPrice(offer.prices.month_cents, offer.prices.currency, i18n.language),
             })}
           />
@@ -71,7 +71,11 @@ function Offer({ offer }: { offer: ApiPremiumResponse }) {
             ))}
           </dl>
           <p className="max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
-            {t("premium.inside.note", { online: number(offer.counts.online), events: number(offer.counts.events) })}
+            {t("premium.inside.note", {
+              online: number(offer.counts.online),
+              events: number(offer.counts.events),
+              open: number(offer.counts.open),
+            })}
           </p>
         </Stack>
       </section>

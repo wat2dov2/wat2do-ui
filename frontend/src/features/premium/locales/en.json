@@ -2,7 +2,7 @@
   "premium": {
     "name": "Wat's Next",
     "headline": "Every career event worth showing up to.",
-    "intro": "Online and open career events at {{schools}} schools, plus everything on your own campus. It's just {{price}} a month.",
+    "intro": "Career events at your school, plus the online and open ones at {{schools}} others. It's just {{price}} a month.",
     "tag": {
       "hello": "Hello",
       "myNameIs": "my name is"
@@ -37,7 +37,7 @@
       "online": "Online",
       "open": "Open to any school",
       "emptyTitle": "Nothing here right now",
-      "emptyText": "Clubs post new events every day. Try another field or clear the filters."
+      "emptyText": "Clubs post every day. Try another field or clear the filters."
     },
     "topics": {
       "tech": "Tech",
@@ -57,23 +57,25 @@
     "card": {
       "yourCampus": "On your campus",
       "online": "Online, so you can join from anywhere",
-      "open": "Open to students from any school"
+      "open": "Open to students from any school",
+      "ask": "Ask the club if you're from another school",
+      "with": "With {{companies}}"
     },
     "locked": {
       "title": "{{number}} more",
-      "text": "Join to see every one of them."
+      "text": "Join to see the rest."
     },
     "inside": {
       "title": "What you get",
       "eventsTitle": "Events at other schools you can actually go to",
-      "eventsText": "If it's online, or open to students from any school, it's on the list.",
+      "eventsText": "The ones that are online or open to any student come first. When a post doesn't say who can come, the card tells you to ask the club.",
       "campusTitle": "Everything on your own campus",
-      "campusText": "Recruiter talks, case nights, coffee chats and workshops, sorted by field.",
+      "campusText": "Recruiter talks, case competitions, coffee chats and workshops.",
       "companiesTitle": "Who will be there",
       "companiesText": "When a company hosts, sponsors or comes along, you see its name before you go.",
-      "examsTitle": "MCAT and LSAT prep",
-      "examsText": "Practice tests, study groups and info sessions, each a tap away.",
-      "note": "Most career events happen in person: {{online}} of these {{events}} are online. Cancel any time and keep it until the end of the time you paid for."
+      "fieldsTitle": "Only your field",
+      "fieldsText": "Tech, consulting, medicine, engineering, law and more. Pick one and see just that.",
+      "note": "Online right now: {{online}} of {{events}}. Open to any school: {{open}}. Cancel any time and keep it until the end of the time you paid for."
     },
     "company": {
       "title": "Hiring students?",
@@ -82,7 +84,7 @@
     },
     "pointer": {
       "title": "Looking beyond campus?",
-      "text": "Wat's Next lists {{events}} career events at {{schools}} schools.",
+      "text": "Wat's Next adds the online and open career events at {{schools}} other schools.",
       "action": "Take a look"
     },
     "data": {
