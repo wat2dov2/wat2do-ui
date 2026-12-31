@@ -2014,7 +2014,7 @@ export interface paths {
         put?: never;
         /**
          * Start Premium Checkout
-         * @description Stripe's page to subscribe to a plan. It comes back to `/wat2be?joined=1` once paid, else to `/wat2be?unpaid=1` (`/data` for the company plan), on the site the request came from.
+         * @description Stripe's page to subscribe to a plan. It comes back to `/wat2offer?joined=1` once paid, else to `/wat2offer?unpaid=1` (`/data` for the company plan), on the site the request came from.
          */
         post: operations["start_premium_checkout"];
         delete?: never;

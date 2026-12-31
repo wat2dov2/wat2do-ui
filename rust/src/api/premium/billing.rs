@@ -30,7 +30,7 @@ static LIMITER: LazyLock<RateLimiter> =
     LazyLock::new(|| RateLimiter::new(PREMIUM.billing_rate_limit));
 
 /// The student membership's page, and the company data's.
-const PAGE: &str = "/wat2be";
+const PAGE: &str = "/wat2offer";
 const DATA_PAGE: &str = "/data";
 
 /// Where somebody without a school pays from, as `schools.country` defaults to.
@@ -418,8 +418,8 @@ mod tests {
     fn each_plan_is_one_subscription_that_comes_back_to_its_own_page() {
         let site = "https://uwaterloo.wat2do.io";
         for (plan, cents, months, page) in [
-            (PremiumPlan::Month, 500, 1, "/wat2be"),
-            (PremiumPlan::Term, 1200, 4, "/wat2be"),
+            (PremiumPlan::Month, 500, 1, "/wat2offer"),
+            (PremiumPlan::Term, 1200, 4, "/wat2offer"),
             (PremiumPlan::Company, 9900, 1, "/data"),
         ] {
             let params = checkout_params(plan, None, &prices(), "cus_1", &user(), site);
