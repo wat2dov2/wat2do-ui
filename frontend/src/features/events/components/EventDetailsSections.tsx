@@ -158,7 +158,7 @@ function EventDateCell({ event }: { event: Event }) {
 }
 
 /** One fact in the details grid, beside its icon tile. */
-function EventFact({ icon, children }: { icon: LucideIcon; children: ReactNode }) {
+export function EventFact({ icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
     <Stack direction="horizontal" gap={3} align="start">
       <IconTile icon={icon} />
@@ -884,11 +884,14 @@ export function EventDetailsBody({
   event,
   school,
   isFetchingDetails = false,
+  facts,
   renderTitle,
   onClubNavigate,
 }: {
   event: Event;
   school: string | null | undefined;
+  /** More `EventFact`s after the event's own, such as its school on a list of many schools. */
+  facts?: ReactNode;
   isFetchingDetails?: boolean;
   /** Override the title element (the drawer supplies its DrawerTitle). */
   renderTitle?: (title: string) => React.ReactNode;
@@ -934,6 +937,7 @@ export function EventDetailsBody({
             <EventFoodCell event={event} />
             <EventCostCell event={event} />
             <EventRegistrationCell event={event} />
+            {facts}
           </FormGrid>
 
           {/* No reminder can be kept for a campus event not open to everyone yet. */}

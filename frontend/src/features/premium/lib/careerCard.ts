@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { DoorOpen, Globe, MessageCircleQuestionMark } from "lucide-react";
+import { DoorOpen, Globe, MessageCircleQuestionMark, type LucideIcon } from "lucide-react";
 import { normalizePosition } from "@/features/positions/api/positionService";
 import type { CareerEvent, CareerPosition } from "@/features/premium/api/premium.api";
 import type { Position } from "@/shared/types";
@@ -14,9 +14,9 @@ export function careerBadges(
   event: Pick<CareerEvent, "online" | "open_to" | "school">,
   ownSchool: string | null | undefined,
   t: TFunction,
-): CardBadge[] {
-  const icon = (text: string, tooltip: string, Icon: typeof Globe): CardBadge[] => [
-    { text, tooltip, size: "lg", icon: Icon, iconOnly: true },
+): (CardBadge & { icon: LucideIcon })[] {
+  const icon = (text: string, tooltip: string, Icon: LucideIcon) => [
+    { text, tooltip, size: "lg" as const, icon: Icon, iconOnly: true },
   ];
   if (event.online) return icon(t("premium.list.online"), t("premium.card.online"), Globe);
   if (event.open_to === "everyone" || event.open_to === "any_student") {

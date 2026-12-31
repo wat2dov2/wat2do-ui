@@ -22,6 +22,9 @@ const PAGE_SIZE = 20;
 const FREE_ITEMS = 3;
 const DAY_MS = 86_400_000;
 const inDays = (days: number) => new Date(Date.now() + days * DAY_MS).toISOString();
+/** An evening in Toronto, `days` from now: "5:30 PM" for hour 22.5. */
+const evening = (days: number, utcHour: number) =>
+  new Date(Date.parse(inDays(days).slice(0, 10)) + utcHour * 3_600_000).toISOString().replace(".000", "");
 
 type Labels = Pick<CareerEvent, "school" | "topics" | "exam" | "online" | "open_to" | "companies" | "company_role">;
 
@@ -29,6 +32,7 @@ const career = (id: number, title: string, labels: Partial<Labels>) => ({
   ...makeEvent(id - 1),
   id,
   title,
+  occurrences: [{ id: id * 10, event_id: id, dtstart_utc: evening(1 + (id % 100), 21 + (id % 3) / 2), dtend_utc: evening(1 + (id % 100), 23 + (id % 2) / 2) }],
   // A drawn title is only for the featured row.
   title_svg: null,
   topics: ["networking"],
@@ -70,10 +74,10 @@ export const CAREER_POSITIONS = POSITIONS.slice(0, 5).map((position, index) => (
 })) as unknown as CareerPosition[];
 
 const SAMPLE: ApiCareerDataEvent = {
-  topics: ["tech", "hackathon"], exam: null, online: false, open_to: "any_student", companies: ["Google"], company_role: "sponsors",
-  id: 1102, title: "Winter Hackathon", dates: [{ starts_at: inDays(17), ends_at: inDays(18) }], timezone: "America/Vancouver",
+  id: 1102, title: "Winter Hackathon", dates: [{ starts_at: evening(17, 17), ends_at: evening(18, 22) }], timezone: "America/Vancouver",
   place: "UBC Life Building", school: { slug: "ubc", name: "University of British Columbia" }, club: "Hackers of UBC",
-  url: "https://ubc.wat2do.io/events/1102", source_url: "https://www.instagram.com/p/example/", updated_at: inDays(-3),
+  topics: ["tech", "hackathon"], exam: null, online: false, open_to: "any_student", companies: ["Google"], company_role: "sponsors",
+  url: "https://ubc.wat2do.io/events/1102", source_url: "https://www.instagram.com/p/example/", updated_at: evening(-3, 15),
 };
 
 const matching = (items: readonly Pick<CareerEvent, "topics" | "exam" | "online">[], topic: string) =>
@@ -197,6 +201,9 @@ export class CareerTier {
 
   /** Answers the page before the campus's own fixture, which takes the rest. */
   async install(page: Page, next: NextFixture) {
+    // Any school's event has its details on the public route.
+    const opened = (url: URL) => CAREER_EVENTS.find((event) => url.pathname === `/api/events/${event.id}`);
+    await mockApi(page, next, (url) => opened(url) !== undefined, (request) => ({ json: opened(new URL(request.url)) }));
     await mockApi(page, next, (url) => /^\/api\/premium(\/|$)/.test(url.pathname), (request) => this.answer(request));
   }
 }

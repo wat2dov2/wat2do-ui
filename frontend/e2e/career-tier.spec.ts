@@ -121,6 +121,17 @@ for (const [size, viewport] of Object.entries(SCREENS)) {
           document.elementFromPoint(x, y)?.closest("[data-slot=page-header]") !== null,
         { x: header.x + header.width / 2, y: header.y + header.height - 4 })).toBe(true);
 
+        // Opened, it says in words which school it is at, whether others can come and who else will be there.
+        await page.getByRole("button", { name: "Event: Firm Tour and Networking" }).last().click({ position: { x: 60, y: 60 } });
+        const drawer = page.getByRole("dialog");
+        await expect(drawer.getByText("McGill University")).toBeVisible();
+        await expect(drawer.getByText("Ask the club if you're from another school")).toBeVisible();
+        await expect(drawer.getByText("With Osler")).toBeVisible();
+        await drawer.getByText("With Osler").scrollIntoViewIfNeeded();
+        await picture(page, "member-open-event");
+        await page.keyboard.press("Escape");
+        await expect(drawer).toHaveCount(0);
+
         await withFilter(page, "Online", (chip) => chip.click());
         await withFilter(page, "Medicine", (chip) => chip.click());
         await expect(page.getByText("Nothing here right now")).toBeVisible();
@@ -132,6 +143,12 @@ for (const [size, viewport] of Object.entries(SCREENS)) {
         await expect(countHeading(page)).toContainText(`${CAREER_POSITIONS.length} career positions`);
         await expect(cards(page)).toHaveCount(CAREER_POSITIONS.length);
         await picture(page, "positions");
+        await page.getByRole("button", { name: new RegExp(`^View ${CAREER_POSITIONS[3]!.title}`) }).click({ position: { x: 60, y: 60 } });
+        await expect(drawer.getByText("University of British Columbia")).toBeVisible();
+        const closes = new Date(CAREER_POSITIONS[3]!.closes_on!).toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" });
+        await expect(drawer.getByText(closes)).toBeVisible();
+        await drawer.getByText(closes).scrollIntoViewIfNeeded();
+        await picture(page, "position-open");
       });
 
       test("the company page shows a real record and leads to a key", async ({ page, next }) => {

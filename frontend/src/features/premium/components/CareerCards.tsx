@@ -10,6 +10,7 @@ import { PositionCardSkeleton } from "@/features/positions/components/PositionLi
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
 import type { CareerEvent, CareerPage, CareerPosition } from "@/features/premium/api/premium.api";
 import { LockedCards } from "@/features/premium/components/LockedCards";
+import { CareerEventFacts, CareerPositionSchool } from "@/features/premium/components/CareerFacts";
 import { SchoolNote } from "@/features/premium/components/SchoolNote";
 import { careerBadges, careerPosition, companyLine } from "@/features/premium/lib/careerCard";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
@@ -119,6 +120,10 @@ export function CareerEventCards({ offer, query, onReset }: CareerListProps<Care
     }])),
     [events, i18n.language, ownSchool, t],
   );
+  const renderFacts = useCallback((shown: Event) => {
+    const event = events.find((item) => item.id === shown.id);
+    return event ? <CareerEventFacts event={event} /> : null;
+  }, [events]);
   return (
     <>
       <CareerCards
@@ -135,17 +140,16 @@ export function CareerEventCards({ offer, query, onReset }: CareerListProps<Care
           />
         )}
       />
-      <EventDetailsModal event={opened} onClose={() => setOpened(null)} allEvents={events} />
+      <EventDetailsModal event={opened} onClose={() => setOpened(null)} allEvents={events} renderFacts={renderFacts} />
     </>
   );
 }
 
 export function CareerPositionCards({ offer, query, onReset }: CareerListProps<CareerPosition>) {
   const [opened, setOpened] = useState<Position | null>(null);
-  const positions = useMemo(
-    () => query.data?.pages.flatMap((page) => page.items.map(careerPosition)) ?? [],
-    [query.data],
-  );
+  const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
+  const positions = useMemo(() => items.map(careerPosition), [items]);
+  const openedItem = items.find((item) => item.id === opened?.id);
   return (
     <>
       <CareerCards
@@ -162,7 +166,13 @@ export function CareerPositionCards({ offer, query, onReset }: CareerListProps<C
           />
         )}
       />
-      <PositionDetailsDrawer position={opened} onClose={() => setOpened(null)} positions={positions} onSelect={setOpened} />
+      <PositionDetailsDrawer
+        position={opened}
+        onClose={() => setOpened(null)}
+        positions={positions}
+        onSelect={setOpened}
+        school={openedItem ? <CareerPositionSchool position={openedItem} /> : null}
+      />
     </>
   );
 }
