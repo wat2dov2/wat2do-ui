@@ -22,6 +22,8 @@ import { formatCents } from "@/shared/utils/currency";
 function PlanRow({ plan }: { plan: ApiPremiumMembership }) {
   const { t, i18n } = useTranslation();
   const [asking, setAsking] = useState(false);
+  // Once cancelled a plan has an end and no next payment, while the question is still closing.
+  const paidUntil = plan.renews_at ?? plan.ends_at;
   const cancel = useChangePlan("cancel");
   const resume = useChangePlan("resume");
   const isCompany = plan.plan === "company";
@@ -72,7 +74,7 @@ function PlanRow({ plan }: { plan: ApiPremiumMembership }) {
         onConfirm={() => cancel.mutate(plan.plan, { onSettled: () => setAsking(false) })}
         title={t("premium.billing.cancelTitle", { plan: name })}
         description={t(isCompany ? "premium.billing.cancelTextCompany" : "premium.billing.cancelText", {
-          date: plan.renews_at ? date(plan.renews_at) : "",
+          date: paidUntil ? date(paidUntil) : "",
         })}
         cancelLabel={t("premium.billing.keep")}
         confirmLabel={t("premium.billing.cancel")}

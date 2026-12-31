@@ -16,7 +16,7 @@ export function NameTag({ landing = false, className }: {
   className?: string;
 }) {
   const { t } = useTranslation();
-  const { userFullName, school } = useAuthState();
+  const { userFullName, userEmail, school } = useAuthState();
   const requestSchool = useRequestSchool();
   const { getSchoolName } = useSchoolDirectory();
   return (
@@ -29,7 +29,7 @@ export function NameTag({ landing = false, className }: {
           </div>
           <div className="flex min-h-32 flex-col items-center justify-center gap-2 px-5 py-5">
             <p className="max-w-full truncate pb-1 text-5xl leading-none font-medium tracking-[-0.03em] text-neutral-950">
-              {firstName(userFullName) ?? "\u00a0"}
+              {firstName(userFullName, userEmail) ?? "\u00a0"}
             </p>
             <p className="max-w-full truncate text-sm font-medium text-neutral-600">{getSchoolName(school ?? requestSchool)}</p>
           </div>

@@ -60,10 +60,10 @@ test("prices are said short, each plan by the time it covers", () => {
 });
 
 test("a name tag has a first name or none, and a card its own spelling", () => {
-  expect(firstName(" Alex Chen ")).toBe("Alex");
-  expect(firstName("Zoë")).toBe("Zoë");
-  expect(firstName("  ")).toBeNull();
-  expect(firstName(null)).toBeNull();
+  expect(firstName(" Alex Chen ", "a2chen@uwaterloo.ca")).toBe("Alex");
+  expect(firstName("Zoë", null)).toBe("Zoë");
+  expect(firstName("  ", "a2chen@uwaterloo.ca")).toBe("a2chen");
+  expect(firstName(null, null)).toBeNull();
   expect(cardBrand("visa")).toBe("Visa");
 });
 

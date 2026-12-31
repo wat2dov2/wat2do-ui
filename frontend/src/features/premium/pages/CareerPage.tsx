@@ -98,7 +98,8 @@ function Offer({ offer }: { offer: ApiPremiumResponse }) {
 /** The first look after paying: the name tag is stuck on, and the list is right below. */
 function Welcome() {
   const { t } = useTranslation();
-  const name = firstName(useAuthState().userFullName);
+  const { userFullName, userEmail } = useAuthState();
+  const name = firstName(userFullName, userEmail);
   const { trigger } = useConfetti();
   useEffect(() => trigger(), [trigger]);
   return (
