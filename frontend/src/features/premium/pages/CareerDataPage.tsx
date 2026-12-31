@@ -111,7 +111,7 @@ function DataPageContent({ offer }: { offer: ApiPremiumResponse }) {
               title={t("premium.data.title")}
               description={t("premium.data.intro", {
                 schools: number(offer.schools),
-                price: formatShortPrice(offer.prices.company_month_cents, offer.prices.currency, i18n.language),
+                price: `${formatShortPrice(offer.prices.company_month_cents, offer.prices.currency, i18n.language)} ${offer.prices.currency.toUpperCase()}`,
               })}
             />
             {hasPlan ? (

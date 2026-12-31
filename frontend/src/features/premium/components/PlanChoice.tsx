@@ -36,7 +36,8 @@ export function PlanChoice({ offer, join }: { offer: ApiPremiumResponse; join: J
             </span>
             <span className="flex flex-wrap items-baseline gap-x-2">
               <span className="text-4xl font-semibold tracking-[-0.03em] text-foreground">{formatShortPrice(cents, prices.currency, i18n.language)}</span>
-              <span className="text-[15px] text-muted-foreground">{period}</span>
+              {/* Readers in two countries see a dollar sign, so the price says whose dollars they are. */}
+              <span className="text-[15px] text-muted-foreground">{prices.currency.toUpperCase()} {period}</span>
             </span>
           </RadioCard>
         ))}

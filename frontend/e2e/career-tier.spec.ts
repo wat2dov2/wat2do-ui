@@ -84,6 +84,8 @@ for (const { size, viewport, theme } of LOOKS) {
     test("joining leads through the payment to the welcome, and the list opens on their field", async ({ page, next }) => {
       const tier = await open(page, next, `${PAGE}?for=tech`, { confirmsAfter: 1 });
       await page.getByRole("radio", { name: /^By the term/ }).check({ force: true });
+      // The big prices say whose dollars they are.
+      await expect(page.getByText(/^CAD (a month|for 4 months)$/)).toHaveCount(2);
       // Both buttons name the plan that was picked.
       await expect(page.getByRole("button", { name: /^Join for/ })).toHaveText(["Join for $12 a term", "Join for $12 a term"]);
       await page.getByRole("button", { name: "Join for $12 a term" }).last().click();
