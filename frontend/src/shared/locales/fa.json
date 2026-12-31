@@ -60,6 +60,8 @@
     "done": "تمام شد",
     "close": "بستن",
     "copied": "کپی شد",
+    "copy": "کپی",
+    "copyFailed": "کپی نشد. متن را انتخاب کنید و خودتان کپی کنید.",
     "closeDialog": "بستن پنجره",
     "select": "انتخاب…",
     "selectPlaceholder": "انتخاب...",

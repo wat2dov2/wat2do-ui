@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/hooks/use-toast";
 import { adminRemoveClub } from "@/features/admin/api/admin.api";
-import { AdminDeleteDialog } from "@/features/admin/components/shared/AdminDeleteDialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 interface RemoveClubButtonProps {
   clubId: number;
@@ -43,7 +43,7 @@ export function RemoveClubButton({ clubId }: RemoveClubButtonProps) {
       >
         {t("admin.removeClub")}
       </Button>
-      <AdminDeleteDialog
+      <ConfirmDialog
         isOpen={confirming}
         onClose={() => setConfirming(false)}
         onConfirm={remove}

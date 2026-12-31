@@ -60,6 +60,8 @@
     "done": "Xong",
     "close": "Đóng",
     "copied": "Đã sao chép",
+    "copy": "Sao chép",
+    "copyFailed": "Không sao chép được. Hãy chọn văn bản và tự sao chép.",
     "closeDialog": "Đóng hộp thoại",
     "select": "Chọn…",
     "selectPlaceholder": "Chọn...",

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import NextLink from "next/link";
-import { Check } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { CareerFilters, PremiumOffer } from "@/features/premium/api/premium.api";
+import type { CareerFilters } from "@/features/premium/api/premium.api";
 import { CareerEventCards, CareerPositionCards } from "@/features/premium/components/CareerCards";
 import { useCareerEvents, useCareerPositions } from "@/features/premium/hooks/usePremium";
 import { topicsWithCounts } from "@/features/premium/lib/careerTopics";
 import { profileTabPath, SETTINGS_TABS } from "@/shared/constants/routes";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { PageHeader, Stack } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
@@ -25,7 +26,7 @@ const NO_FILTERS: CareerFilters = { topic: null, school: "", search: "", online:
  * listing header (search, schools and every filter); someone who has not joined
  * gets the fields alone, over the few cards the server lets everybody see.
  */
-export function CareerList({ offer }: { offer: PremiumOffer }) {
+export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   const { t, i18n } = useTranslation();
   const member = offer.access === "member";
   const [kind, setKind] = useState<ListKind>("events");
@@ -126,8 +127,8 @@ export function CareerList({ offer }: { offer: PremiumOffer }) {
         {heading}
         <Button asChild variant="outline" size="sm">
           <NextLink href={profileTabPath(SETTINGS_TABS.BILLING)}>
-            <Check aria-hidden="true" className="text-success" />
-            {t("premium.joined.titleNoName")}
+            <CreditCard aria-hidden="true" />
+            {t("premium.billing.tab")}
           </NextLink>
         </Button>
       </Stack>

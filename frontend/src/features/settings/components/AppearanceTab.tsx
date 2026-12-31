@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { SettingsCard } from "@/features/settings/components/SettingsCard";
+import { SettingsCard } from "@/shared/ui/settings-card";
 import { Label } from "@/shared/ui/label";
 import { LanguageSelector } from "@/shared/ui/language-selector";
 import type { AppearanceSettingsDraft } from "@/features/settings/hooks/useSettingsForm";

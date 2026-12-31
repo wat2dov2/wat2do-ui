@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { PremiumOffer } from "@/features/premium/api/premium.api";
 import { usePremiumCheckout } from "@/features/premium/hooks/usePremium";
 import { planPhrase } from "@/features/premium/lib/premiumFormat";
 import { CARD_GRID_CLASS, EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { LoadingButton } from "@/shared/ui/loading-button";
@@ -22,7 +22,7 @@ const LOCKED_GRID_CLASS =
   "auto-rows-[0] grid-rows-[auto_auto_11rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%_-_11rem),transparent)] md:grid-rows-[auto_11rem]";
 
 interface LockedCardsProps {
-  offer: PremiumOffer;
+  offer: ApiPremiumResponse;
   /** The few cards anybody can see. */
   children: ReactNode;
   /** How many more a member sees; null while that is loading. */

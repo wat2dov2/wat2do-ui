@@ -727,9 +727,7 @@
       "whyFit": "چرا مناسب است",
       "claimLink": "پیوند ادعا",
       "notes": "یادداشت‌ها",
-      "saveNotes": "ذخیره یادداشت‌ها",
-      "copy": "کپی",
-      "copyFailed": "کپی نشد. متن را انتخاب کنید و خودتان کپی کنید."
+      "saveNotes": "ذخیره یادداشت‌ها"
     },
     "clubSubmissionDetails": {
       "records": "جزئیات رکورد",

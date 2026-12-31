@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PremiumOffer, StudentPlan } from "@/features/premium/api/premium.api";
+import type { StudentPlan } from "@/features/premium/api/premium.api";
 import { TestModeNote } from "@/features/premium/components/TestModeNote";
 import { usePremiumCheckout } from "@/features/premium/hooks/usePremium";
 import { planPhrase, termPricePerMonth } from "@/features/premium/lib/premiumFormat";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { Stack } from "@/shared/layout";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { RadioOptionGroup } from "@/shared/ui/radio-option-group";
 
 /** Paying by the month or by the term, and the one button that goes on to Stripe. */
-export function JoinPanel({ offer }: { offer: PremiumOffer }) {
+export function JoinPanel({ offer }: { offer: ApiPremiumResponse }) {
   const { t, i18n } = useTranslation();
   const checkout = usePremiumCheckout();
   const [plan, setPlan] = useState<StudentPlan>("month");

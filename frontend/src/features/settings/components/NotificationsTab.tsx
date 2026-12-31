@@ -5,7 +5,7 @@ import type {
 } from "@/features/settings/api/notificationPreferences.api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
-import { SettingsCard } from "@/features/settings/components/SettingsCard";
+import { SettingsCard } from "@/shared/ui/settings-card";
 import { SwitchField, type SwitchFieldProps } from "@/shared/ui/switch-field";
 
 interface NotificationsTabProps {

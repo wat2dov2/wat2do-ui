@@ -1,26 +1,24 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { LandingHeading } from "@/features/landing/components/LandingSection";
-import type { PremiumOffer } from "@/features/premium/api/premium.api";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { CareerList } from "@/features/premium/components/CareerList";
+import { JoinAlert } from "@/features/premium/components/JoinAlert";
 import { JoinPanel } from "@/features/premium/components/JoinPanel";
 import { NameTag } from "@/features/premium/components/NameTag";
 import { PremiumGate } from "@/features/premium/components/PremiumGate";
 import { useJoinState } from "@/features/premium/hooks/usePremium";
 import { firstName } from "@/features/premium/lib/premiumFormat";
-import { QP } from "@/shared/constants/queryParams";
 import { ROUTES } from "@/shared/constants/routes";
-import { useConfetti, useMutableSearchParams } from "@/shared/hooks";
+import { useConfetti } from "@/shared/hooks";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Container, Stack } from "@/shared/layout";
-import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { SchoolIcon } from "@/shared/ui/school-icon";
-import { Spinner } from "@/shared/ui/spinner";
 import { formatShortPrice } from "@/shared/utils/currency";
 
 const INSIDE = ["events", "campus", "companies", "exams"] as const;
@@ -36,7 +34,7 @@ function SchoolCrests() {
 }
 
 /** What someone who has not joined sees: the promise and its price, the list with the rest held back, and the details. */
-function Offer({ offer }: { offer: PremiumOffer }) {
+function Offer({ offer }: { offer: ApiPremiumResponse }) {
   const { t, i18n } = useTranslation();
   const number = (value: number) => value.toLocaleString(i18n.language);
   return (
@@ -101,7 +99,7 @@ function Welcome() {
   useEffect(() => trigger(), [trigger]);
   return (
     <Stack direction="horizontal" align="center" gap={8} wrap className="pt-8 pb-4">
-      <NameTag landing className="max-w-64" />
+      <NameTag landing className="ms-1 max-w-64" />
       <LandingHeading
         title={name ? t("premium.joined.title", { name }) : t("premium.joined.titleNoName")}
         description={t("premium.joined.text")}
@@ -110,18 +108,9 @@ function Welcome() {
   );
 }
 
-function CareerPageContent({ offer }: { offer: PremiumOffer }) {
-  const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useMutableSearchParams();
-  // Read once: the address is tidied as soon as the membership is there, and the welcome stays.
-  const [arrived] = useState(() => searchParams.get(QP.JOINED) === "1");
+function CareerPageContent({ offer }: { offer: ApiPremiumResponse }) {
   const member = offer.access === "member";
-  const joined = useJoinState(arrived, member);
-  const tidy = joined === "joined" && searchParams.has(QP.JOINED);
-  useEffect(() => {
-    if (tidy) setSearchParams({}, { replace: true });
-  }, [tidy, setSearchParams]);
-
+  const joined = useJoinState(member);
   if (member) {
     return (
       <>
@@ -132,12 +121,7 @@ function CareerPageContent({ offer }: { offer: PremiumOffer }) {
   }
   return (
     <Container>
-      {joined === "none" ? null : (
-        <Alert className="mb-6" role="status">
-          {joined === "waiting" ? <Spinner /> : null}
-          <AlertDescription>{t(`premium.joined.${joined}`)}</AlertDescription>
-        </Alert>
-      )}
+      <JoinAlert state={joined} />
       <Offer offer={offer} />
     </Container>
   );

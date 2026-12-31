@@ -727,9 +727,7 @@
       "whyFit": "لماذا يناسب",
       "claimLink": "رابط المطالبة",
       "notes": "ملاحظات",
-      "saveNotes": "حفظ الملاحظات",
-      "copy": "نسخ",
-      "copyFailed": "تعذر النسخ. حدد النص وانسخه بنفسك."
+      "saveNotes": "حفظ الملاحظات"
     },
     "clubSubmissionDetails": {
       "records": "تفاصيل السجل",

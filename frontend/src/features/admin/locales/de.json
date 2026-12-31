@@ -727,9 +727,7 @@
       "whyFit": "Warum er passt",
       "claimLink": "Beanspruchungslink",
       "notes": "Notizen",
-      "saveNotes": "Notizen speichern",
-      "copy": "Kopieren",
-      "copyFailed": "Kopieren nicht möglich. Markiere den Text und kopiere ihn selbst."
+      "saveNotes": "Notizen speichern"
     },
     "clubSubmissionDetails": {
       "records": "Datensatzdetails",

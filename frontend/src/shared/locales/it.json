@@ -60,6 +60,8 @@
     "done": "Fatto",
     "close": "Chiudi",
     "copied": "Copiato",
+    "copy": "Copia",
+    "copyFailed": "Impossibile copiare. Seleziona il testo e copialo tu.",
     "closeDialog": "Chiudi finestra di dialogo",
     "select": "Seleziona…",
     "selectPlaceholder": "Seleziona...",

@@ -8,13 +8,14 @@ import { PositionCard } from "@/features/positions/components/PositionCard";
 import { PositionCardSkeleton } from "@/features/positions/components/PositionList";
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
 import { normalizePosition } from "@/features/positions/api/positionService";
-import type { CareerEvent, CareerPage, CareerPosition, PremiumOffer } from "@/features/premium/api/premium.api";
+import type { CareerEvent, CareerPage, CareerPosition } from "@/features/premium/api/premium.api";
 import { LockedCards } from "@/features/premium/components/LockedCards";
 import { SchoolNote } from "@/features/premium/components/SchoolNote";
 import { careerBadges, companyLine } from "@/features/premium/lib/careerCard";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { EmptyState } from "@/shared/feedback";
 import { useIntersectionObserver } from "@/shared/hooks";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import type { Event, Position } from "@/shared/types";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -42,7 +43,7 @@ function NextPage({ onNearEnd, children }: { onNearEnd: () => void; children: Re
 }
 
 interface CareerListProps<T> {
-  offer: PremiumOffer;
+  offer: ApiPremiumResponse;
   query: UseInfiniteQueryResult<InfiniteData<CareerPage<T>>>;
   /** Given while a filter or search is on. */
   onReset?: () => void;

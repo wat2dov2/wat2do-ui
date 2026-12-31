@@ -3,7 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SessionView } from "@/features/auth/components/SessionView";
-import type { PremiumOffer } from "@/features/premium/api/premium.api";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { usePremiumOffer } from "@/features/premium/hooks/usePremium";
 import { EmptyState } from "@/shared/feedback";
 import { LoadingButton } from "@/shared/ui/loading-button";
@@ -11,7 +11,7 @@ import { LoadingButton } from "@/shared/ui/loading-button";
 interface PremiumGateProps {
   /** The site's not-found page, which everybody but the preview account gets. */
   notFound: ReactNode;
-  children: (offer: PremiumOffer) => ReactNode;
+  children: (offer: ApiPremiumResponse) => ReactNode;
 }
 
 function SignedInGate({ notFound, children }: PremiumGateProps) {

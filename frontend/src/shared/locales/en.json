@@ -60,6 +60,8 @@
     "done": "Done",
     "close": "Close",
     "copied": "Copied",
+    "copy": "Copy",
+    "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
     "closeDialog": "Close dialog",
     "select": "Select…",
     "selectPlaceholder": "Select...",

@@ -727,9 +727,7 @@
       "whyFit": "Why it's a fit",
       "claimLink": "Claim link",
       "notes": "Notes",
-      "saveNotes": "Save notes",
-      "copy": "Copy",
-      "copyFailed": "Couldn't copy. Select the text and copy it yourself."
+      "saveNotes": "Save notes"
     },
     "clubSubmissionDetails": {
       "records": "Record details",

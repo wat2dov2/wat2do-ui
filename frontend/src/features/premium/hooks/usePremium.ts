@@ -18,9 +18,10 @@ import {
   startPremiumCheckout,
   type CareerFilters,
   type CareerPage,
-  type PremiumBilling,
-  type PremiumPlan,
 } from "@/features/premium/api/premium.api";
+import type { ApiPremiumPlan } from "@/shared/generated";
+import { QP } from "@/shared/constants/queryParams";
+import { useMutableSearchParams } from "@/shared/hooks";
 import { toast } from "@/shared/hooks/use-toast";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { getApiErrorMessage, isApiError } from "@/shared/services/apiClient";
@@ -66,20 +67,27 @@ export function usePremiumOffer({ poll = false }: { poll?: boolean } = {}) {
 export type JoinState = "none" | "waiting" | "late" | "joined";
 
 /**
- * Back from Stripe (`arrived`), the membership shows up as soon as Stripe has
- * told the server. Until then the page keeps asking, and says so when it takes long.
+ * Back from Stripe (`?joined=1`), the plan shows up as soon as Stripe has told
+ * the server. Until then the page keeps asking, and says so when it takes long.
+ * The address is tidied once the plan is there, and `joined` stays.
  */
-export function useJoinState(arrived: boolean, isMember: boolean): JoinState {
+export function useJoinState(hasPlan: boolean): JoinState {
+  const [searchParams, setSearchParams] = useMutableSearchParams();
+  const [arrived] = useState(() => searchParams.get(QP.JOINED) === "1");
   const [late, setLate] = useState(false);
-  const waiting = arrived && !isMember;
+  const waiting = arrived && !hasPlan;
   usePremiumOffer({ poll: waiting && !late });
   useEffect(() => {
     if (!waiting) return;
     const timer = window.setTimeout(() => setLate(true), JOIN_WAIT_MS);
     return () => window.clearTimeout(timer);
   }, [waiting]);
+  const tidy = arrived && hasPlan && searchParams.has(QP.JOINED);
+  useEffect(() => {
+    if (tidy) setSearchParams({}, { replace: true });
+  }, [tidy, setSearchParams]);
   if (!arrived) return "none";
-  if (isMember) return "joined";
+  if (hasPlan) return "joined";
   return late ? "late" : "waiting";
 }
 
@@ -122,7 +130,7 @@ function useStripeRedirect<T>(start: (input: T) => Promise<{ url: string }>) {
 }
 
 export function usePremiumCheckout() {
-  return useStripeRedirect((plan: PremiumPlan) => startPremiumCheckout(plan));
+  return useStripeRedirect((plan: ApiPremiumPlan) => startPremiumCheckout(plan));
 }
 
 export function useBillingPortal() {
@@ -130,7 +138,7 @@ export function useBillingPortal() {
 }
 
 export function usePremiumBilling() {
-  return useQuery<PremiumBilling>({ queryKey: queryKeys.premium.billing(), queryFn: fetchPremiumBilling });
+  return useQuery({ queryKey: queryKeys.premium.billing(), queryFn: fetchPremiumBilling });
 }
 
 /** Stops a plan at the end of its paid time, or lets it go on after all. */
@@ -139,7 +147,7 @@ export function useChangePlan(action: "cancel" | "resume") {
   const onError = useErrorToast();
   return useMutation({
     mutationFn: action === "cancel" ? cancelPremiumPlan : resumePremiumPlan,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.premium.billing() }),
+    onSuccess: (billing) => queryClient.setQueryData(queryKeys.premium.billing(), billing),
     onError,
   });
 }

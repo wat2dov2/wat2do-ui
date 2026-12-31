@@ -87,9 +87,9 @@ const EventReportDialog = lazy(() =>
     default: module.EventReportDialog,
   })),
 );
-const AdminDeleteDialog = lazy(() =>
-  import("@/features/admin/components/shared/AdminDeleteDialog").then((module) => ({
-    default: module.AdminDeleteDialog,
+const ConfirmDialog = lazy(() =>
+  import("@/shared/ui/confirm-dialog").then((module) => ({
+    default: module.ConfirmDialog,
   })),
 );
 
@@ -861,7 +861,7 @@ export function EventActions({
       )}
       {deleteOpen && (
         <Suspense fallback={null}>
-          <AdminDeleteDialog
+          <ConfirmDialog
             isOpen={deleteOpen}
             onClose={() => setDeleteOpen(false)}
             onConfirm={handleDelete}

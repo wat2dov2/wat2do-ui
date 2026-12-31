@@ -26,7 +26,7 @@ import { PageShellHeader } from "@/shared/layout/page-shell-header";
 import { ROUTES } from "@/shared/constants/routes";
 import { AdminSearchBar } from "@/features/admin/components/shared/AdminSearchBar";
 import { AdminEmptyState } from "@/features/admin/components/shared/AdminEmptyState";
-import { AdminDeleteDialog } from "@/features/admin/components/shared/AdminDeleteDialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RemoveClubButton } from "@/features/admin/components/shared/RemoveClubButton";
 import { AdminTable } from "@/features/admin/components/shared/AdminTable";
 import { QP } from "@/shared/constants/queryParams";
@@ -265,7 +265,7 @@ export function AdminEventsPage() {
             )}
 
 
-            <AdminDeleteDialog
+            <ConfirmDialog
               isOpen={deleteConfirmId !== null}
               onClose={() => setDeleteConfirmId(null)}
               onConfirm={() => deleteConfirmId != null && handleDelete(deleteConfirmId)}
