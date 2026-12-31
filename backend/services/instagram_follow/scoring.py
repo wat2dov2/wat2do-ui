@@ -12,9 +12,12 @@ the same university is never taken for it, and a shared abbreviation alone never
 approves an account.
 
 Each score decides the account right away: only approve verdicts are approved, and a
-review of a profile that could not be read when the school's club directory lists it
-or it is one of our own clubs' accounts (the follow itself then shows whether it
-exists); everything else, an account the scorer is unsure of included, is rejected. An account is scored once:
+review when the school's club directory lists the account or it is one of our own clubs'
+accounts, if it posted within ``listed_club_post_days`` or could not be read (the follow
+itself then shows whether it exists): the list says whose it is where the captions do not
+(2026-12-31: 138 active clubs of UCF, FIU and Kennesaw were left out because no caption
+named the school). Everything else, an account the scorer is unsure of included, is
+rejected. An account is scored once:
 a rejection is never scored again. An account found already followed with no approval
 (a reconcile or import) is scored the same way while it stays followed: approving it
 makes its club, rejecting it unfollows it.
@@ -32,6 +35,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import random
 import shutil
 import tempfile
@@ -164,9 +168,24 @@ def decision(row: dict[str, Any], profile: dict[str, Any], score: dict[str, Any]
     """Approved or rejected, from the score and what the read saw."""
     if score["verdict"] == "approve":
         return candidates.FOLLOW_CANDIDATE_APPROVED
-    if score["verdict"] == "review" and profile["read"] == "failed" and _vouched_for(row):
+    if (
+        score["verdict"] == "review"
+        and _vouched_for(row)
+        and (
+            profile["read"] == "failed"
+            or _days_since_post(profile) <= CONTROL.listed_club_post_days
+        )
+    ):
         return candidates.FOLLOW_CANDIDATE_APPROVED
     return candidates.FOLLOW_CANDIDATE_REJECTED
+
+
+def _days_since_post(profile: dict[str, Any]) -> float:
+    """Whole days since the profile's newest post; endless without one."""
+    posts = profile.get("posts") or []
+    if not posts or not posts[0]["posted_at"]:
+        return math.inf
+    return (datetime.now(timezone.utc) - datetime.fromisoformat(posts[0]["posted_at"])).days
 
 
 def _school(slug: str) -> str:
