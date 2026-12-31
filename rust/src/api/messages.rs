@@ -102,7 +102,7 @@ pub const USER_HAS_MEMBERSHIP: &str =
 pub const DATA_KEY_INVALID: &str =
     "Send a working API key in the Authorization header: Bearer w2d_...";
 pub const DATA_PLAN_ENDED: &str =
-    "The company data plan of this API key isn't running. Start it again at wat2do.io/next/data.";
+    "The company data plan of this API key isn't running. Start it again at wat2do.io/data.";
 pub const DATA_MINUTE_LIMIT: &str =
     "This API key has made too many requests this minute. Wait for the seconds in Retry-After.";
 pub const DATA_MONTH_LIMIT: &str =

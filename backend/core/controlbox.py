@@ -2647,7 +2647,7 @@ class CareerLabelsControl(_ControlModel):
 
 
 class PremiumControl(_ControlModel):
-    """Wat's Next, the career tier.
+    """The career tier.
 
     The Rust API (``rust/src/api/premium``) reads this file; Python only validates it.
     """
@@ -2669,6 +2669,8 @@ class PremiumControl(_ControlModel):
     undated_position_days: int = Field(gt=0, le=365)
     # Per person, across checkout, billing and the portal, which all ask Stripe.
     billing_rate_limit: RateLimitControl
+    # Visits by an advertised link, per client IP.
+    visit_rate_limit: RateLimitControl
     data_api: PremiumDataApiControl
     career_labels: CareerLabelsControl
 

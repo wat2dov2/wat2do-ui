@@ -16,8 +16,8 @@ use crate::controlbox::PREMIUM;
 use crate::schools;
 
 /// Whether the tier is open to the account of this email address.
-pub fn open_to(email: &str) -> bool {
-    PREMIUM.open || in_preview(email)
+pub fn open_to(state: &AppState, email: &str) -> bool {
+    state.premium_open || in_preview(email)
 }
 
 fn in_preview(email: &str) -> bool {
@@ -41,7 +41,7 @@ impl FromRequestParts<AppState> for Visitor {
         if state
             .auth
             .expired(&parts.headers)
-            .is_some_and(|user| user.email.is_some_and(|email| open_to(&email)))
+            .is_some_and(|user| user.email.is_some_and(|email| open_to(state, &email)))
         {
             return Err(ApiError::authentication(INVALID_OR_EXPIRED_TOKEN));
         }
@@ -51,8 +51,8 @@ impl FromRequestParts<AppState> for Visitor {
             None => None,
         };
         match user {
-            Some(user) if open_to(&user.email) => Ok(Self(Some(user))),
-            _ if PREMIUM.open => Ok(Self(None)),
+            Some(user) if open_to(state, &user.email) => Ok(Self(Some(user))),
+            _ if state.premium_open => Ok(Self(None)),
             _ => Err(ApiError::not_found(NOT_SERVED)),
         }
     }
@@ -73,14 +73,19 @@ impl FromRequestParts<AppState> for Customer {
     }
 }
 
-/// The site a request's page is on, to come back to from Stripe: the school's
-/// whose own address the browser names, else the person's own school's.
+/// The site a request's page is on, to come back to from Stripe: ours without a
+/// school, or the school's whose own address the browser names. Any other
+/// address is not ours, and the person's own school's site stands in for it.
 pub async fn site(state: &AppState, headers: &HeaderMap, user: &User) -> Result<String, ApiError> {
     let configured = &state.settings.frontend_url;
     let origin = headers
         .get(header::ORIGIN)
         .and_then(|origin| origin.to_str().ok())
         .unwrap_or_default();
+    let site = schools::frontend_url(configured, None)?;
+    if site == origin {
+        return Ok(site);
+    }
     let subdomain = Url::parse(origin)
         .ok()
         .and_then(|url| url.host_str()?.split('.').next().map(str::to_owned))

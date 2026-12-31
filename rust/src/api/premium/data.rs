@@ -7,7 +7,9 @@ use chrono::{DateTime, Utc};
 use sqlx::postgres::PgRow;
 use sqlx::{PgPool, Row};
 
-use super::listing::{LABEL_COLUMNS, career_events, career_positions, narrowed_school};
+use super::listing::{
+    LABEL_COLUMNS, LISTED_UNDER, career_events, career_positions, narrowed_school,
+};
 use super::model::{
     CareerDataDate, CareerDataEvent, CareerDataEventsResponse, CareerDataPosition,
     CareerDataPositionsResponse, CareerLabels, CareerSchool, OPEN_TO, TOPIC_FILTERS,
@@ -92,7 +94,7 @@ fn time(check: &mut Validator, query: &QueryParams, name: &str) -> Option<DateTi
 fn narrowed(item: &str) -> String {
     format!(
         "{item}.id > $1 \
-         AND ($2::text IS NULL OR $2 = ANY(l.topics) OR l.exam = $2) \
+         AND ($2::text IS NULL OR $2 = ANY({LISTED_UNDER})) \
          AND ($3::bigint IS NULL OR {item}.school_id = $3) \
          AND ($4::boolean IS NULL OR l.online = $4) \
          AND ($5::text IS NULL OR l.open_to = $5) \

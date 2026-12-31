@@ -72,9 +72,9 @@ function Offer({ offer }: { offer: ApiPremiumResponse }) {
           </dl>
           <p className="max-w-2xl text-sm leading-relaxed text-pretty text-muted-foreground">
             {t("premium.inside.note", {
-              online: number(offer.counts.online),
-              events: number(offer.counts.events),
-              open: number(offer.counts.open),
+              online: number(offer.counts.events.online),
+              events: number(offer.counts.events.total),
+              open: number(offer.counts.events.open),
             })}
           </p>
         </Stack>

@@ -44,7 +44,8 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   const filterCount = [filters.topic, filters.school, filters.online, filters.open].filter(Boolean).length;
   const onReset = filterCount > 0 || filters.search ? reset : undefined;
 
-  const topics = topicsWithCounts(kind === "events" ? offer.counts.by_topic : offer.counts.positions_by_topic);
+  const eventCounts = Object.fromEntries(Object.entries(offer.counts.events_by_topic).map(([topic, { total }]) => [topic, total]));
+  const topics = topicsWithCounts(kind === "events" ? eventCounts : offer.counts.positions_by_topic);
   const topicChips = topics.map(({ topic, count }) => (
     <Button
       key={topic}

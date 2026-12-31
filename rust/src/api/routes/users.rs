@@ -28,7 +28,8 @@ use crate::api::messages::{
     PROMOTER_TOS_REQUIRED, USER_HAS_MEMBERSHIP, USER_HAS_PAYOUT_REVIEWS, USER_HAS_PAYOUTS,
     USER_HAS_PROMOTER_POSTERS, USER_HAS_TICKET_ORDERS, USER_NOT_FOUND, USER_PROFILE_NOT_FOUND,
 };
-use crate::api::premium::memberships::RENEWS;
+use crate::api::premium::access;
+use crate::api::premium::memberships::{Membership, Memberships, Product, RENEWS};
 use crate::api::routes::clubs::SCHOOL_NOT_REGISTERED;
 use crate::api::routes::clubs::campus::previews_campus_events;
 use crate::api::validation::{Limits, PathParams, QueryParams, Validator};
@@ -222,6 +223,12 @@ pub struct MeResponse {
     /// (`GET /clubs/campus`): only the accounts the API's settings list,
     /// while campus events are tried out.
     pub campus_events: bool,
+    /// Whether a student membership of the career tier runs, a late or a
+    /// cancelled one included, so the menu leads to it.
+    pub premium_member: bool,
+    /// Whether the account has or had any plan of the career tier, so the
+    /// settings show its billing.
+    pub premium_billing: bool,
 }
 
 #[utoipa::path(
@@ -245,9 +252,18 @@ pub async fn get_me(
     .await?;
     let user = get_or_404(user, USER_PROFILE_NOT_FOUND)?;
     let campus_events = previews_campus_events(user.id, &state.settings.campus_events_user_ids);
+    let plans = if access::open_to(&state, &user.email) {
+        Memberships::of(&state.db, user.id).await?
+    } else {
+        Memberships::default()
+    };
+    let student = plans.current(Product::Student);
+    let company = plans.current(Product::Company);
     Ok(Json(MeResponse {
         user,
         campus_events,
+        premium_member: student.is_some_and(Membership::is_running),
+        premium_billing: student.or(company).is_some(),
     }))
 }
 
@@ -936,7 +952,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_campus_events_flag_rides_along_with_the_accounts_own_fields() {
+    fn what_an_account_alone_sees_rides_along_with_its_own_fields() {
         let user = UserResponse {
             email: "reader@example.com".to_owned(),
             full_name: None,
@@ -956,9 +972,13 @@ mod tests {
         let me = serde_json::to_value(MeResponse {
             user,
             campus_events: true,
+            premium_member: false,
+            premium_billing: true,
         })
         .unwrap();
         assert_eq!(me["campus_events"], json!(true));
+        assert_eq!(me["premium_member"], json!(false));
+        assert_eq!(me["premium_billing"], json!(true));
         assert_eq!(me["role"], json!("user"));
     }
 

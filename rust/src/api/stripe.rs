@@ -295,12 +295,22 @@ impl<'a> Stripe<'a> {
         .map(|_| ())
     }
 
-    /// A customer's invoices, newest first.
+    /// A customer's invoices, newest first, each with its payments.
     pub async fn invoices(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
         self.list(
             "/invoices",
-            &json!({"customer": customer_id, "limit": LIST_LIMIT}),
+            &json!({"customer": customer_id, "limit": LIST_LIMIT, "expand": ["data.payments"]}),
             "invoice list",
+        )
+        .await
+    }
+
+    /// What a customer's card was charged, newest first, each with what was given back.
+    pub async fn charges(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/charges",
+            &json!({"customer": customer_id, "limit": LIST_LIMIT}),
+            "charge list",
         )
         .await
     }

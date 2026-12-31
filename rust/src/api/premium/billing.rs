@@ -9,11 +9,11 @@ use chrono::DateTime;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-use super::access;
 use super::memberships::{self, Membership, Memberships, Product};
 use super::model::{
     PremiumBillingResponse, PremiumCard, PremiumInvoice, PremiumPlan, PremiumPrices,
 };
+use super::{access, links};
 use crate::api::AppState;
 use crate::api::auth::{User, sha256_hex};
 use crate::api::errors::ApiError;
@@ -29,6 +29,10 @@ use crate::schools;
 static LIMITER: LazyLock<RateLimiter> =
     LazyLock::new(|| RateLimiter::new(PREMIUM.billing_rate_limit));
 
+/// The student membership's page, and the company data's.
+const PAGE: &str = "/wat2be";
+const DATA_PAGE: &str = "/data";
+
 /// Where somebody without a school pays from, as `schools.country` defaults to.
 const DEFAULT_COUNTRY: &str = "CA";
 
@@ -36,7 +40,7 @@ const DEFAULT_COUNTRY: &str = "CA";
 /// the tier it takes payments with a test key alone, so no card is charged.
 fn stripe<'a>(state: &'a AppState, user: &User) -> Result<Stripe<'a>, ApiError> {
     if state.settings.stripe_secret_key.is_empty()
-        || !(PREMIUM.open || Stripe::is_test_key(state.settings))
+        || !(state.premium_open || Stripe::is_test_key(state.settings))
     {
         return Err(ApiError::validation(PREMIUM_PAYMENTS_OFF));
     }
@@ -60,20 +64,27 @@ pub async fn prices(db: &PgPool, user: Option<&User>) -> Result<PremiumPrices, A
         currency: currency.clone(),
         month_cents: PREMIUM.prices.month_cents,
         term_cents: PREMIUM.prices.term_cents,
+        term_months: PREMIUM.prices.term_months,
         company_month_cents: PREMIUM.prices.company_month_cents,
     })
 }
 
 /// Stripe's page to subscribe to a plan. Somebody who has the plan, or its
 /// other length, is refused, and a page they opened earlier for it stops
-/// working, so nobody pays for one thing twice.
+/// working, so nobody pays for one thing twice. `from` is the code of the link
+/// they came by.
 pub async fn checkout_url(
     state: &AppState,
     headers: &HeaderMap,
     user: &User,
     plan: PremiumPlan,
+    from: Option<&str>,
 ) -> Result<String, ApiError> {
     let stripe = stripe(state, user)?;
+    let link_code = match from {
+        Some(code) => links::known(&state.db, code).await?,
+        None => None,
+    };
     let customer_id = customer(state, &stripe, user).await?;
     // One page at a time per person: a second click waits here until the first
     // has its page, and then closes that one. Released at the end of this function.
@@ -106,7 +117,7 @@ pub async fn checkout_url(
         prices.currency.clone_from(&paid.currency);
     }
     let site = access::site(state, headers, user).await?;
-    let params = checkout_params(plan, &prices, &customer_id, user, &site);
+    let params = checkout_params(plan, link_code, &prices, &customer_id, user, &site);
     let key = format!("premium-checkout-{}", token_urlsafe(12));
     let session = stripe.create_checkout_session(None, &params, &key).await?;
     turn.rollback().await?;
@@ -133,27 +144,31 @@ async fn customer(state: &AppState, stripe: &Stripe<'_>, user: &User) -> Result<
 
 fn checkout_params(
     plan: PremiumPlan,
+    link_code: Option<&str>,
     prices: &PremiumPrices,
     customer_id: &str,
     user: &User,
     site: &str,
 ) -> Value {
     let (cents, months, name, page) = match plan {
-        PremiumPlan::Month => (prices.month_cents, 1, &PREMIUM.product_name, "/next"),
+        PremiumPlan::Month => (prices.month_cents, 1, &PREMIUM.product_name, PAGE),
         PremiumPlan::Term => (
             prices.term_cents,
-            PREMIUM.prices.term_months,
+            prices.term_months,
             &PREMIUM.product_name,
-            "/next",
+            PAGE,
         ),
         PremiumPlan::Company => (
             prices.company_month_cents,
             1,
             &PREMIUM.company_product_name,
-            "/next/data",
+            DATA_PAGE,
         ),
     };
-    let metadata = json!({"plan": plan.as_str()});
+    let mut metadata = json!({"plan": plan.as_str()});
+    if let Some(code) = link_code {
+        metadata["link_code"] = code.into();
+    }
     json!({
         "mode": "subscription",
         "payment_method_types": ["card"],
@@ -171,7 +186,7 @@ fn checkout_params(
         "metadata": metadata,
         "subscription_data": {"metadata": metadata},
         "success_url": format!("{site}{page}?joined=1"),
-        "cancel_url": format!("{site}{page}"),
+        "cancel_url": format!("{site}{page}?unpaid=1"),
     })
 }
 
@@ -186,10 +201,11 @@ pub async fn billing(state: &AppState, user: &User) -> Result<PremiumBillingResp
         });
     };
     let stripe = stripe(state, user)?;
-    let (subscriptions, customer, invoices) = tokio::try_join!(
+    let (subscriptions, customer, invoices, charges) = tokio::try_join!(
         memberships::sync(&state.db, &stripe, user.id, &customer_id),
         stripe.customer(&customer_id),
         stripe.invoices(&customer_id),
+        stripe.charges(&customer_id),
     )?;
     let memberships = Memberships::of(&state.db, user.id).await?;
     let current = |product| memberships.current(product).and_then(Membership::response);
@@ -197,7 +213,10 @@ pub async fn billing(state: &AppState, user: &User) -> Result<PremiumBillingResp
         membership: current(Product::Student),
         company: current(Product::Company),
         card: card(&memberships, &subscriptions, &customer),
-        invoices: invoices.iter().filter_map(invoice).collect(),
+        invoices: invoices
+            .iter()
+            .filter_map(|invoice| paid_or_due(invoice, &memberships, &charges))
+            .collect(),
     })
 }
 
@@ -231,8 +250,36 @@ fn card(
         })
 }
 
-fn invoice(invoice: &Value) -> Option<PremiumInvoice> {
+/// One invoice as the Billing tab lists it: what it was for is on its
+/// subscription, and what was given back on the charges that paid it.
+fn paid_or_due(
+    invoice: &Value,
+    memberships: &Memberships,
+    charges: &[Value],
+) -> Option<PremiumInvoice> {
+    let subscription_id = &invoice["parent"]["subscription_details"]["subscription"];
+    let plan = memberships
+        .0
+        .iter()
+        .find(|membership| *subscription_id == membership.stripe_subscription_id)
+        .and_then(|membership| PremiumPlan::from_name(&membership.plan));
+    let refunded_cents = charges
+        .iter()
+        .filter(|charge| {
+            let payments = invoice["payments"]["data"].as_array();
+            charge["payment_intent"].is_string()
+                && payments.is_some_and(|payments| {
+                    payments.iter().any(|payment| {
+                        payment["payment"]["payment_intent"] == charge["payment_intent"]
+                    })
+                })
+        })
+        .filter_map(|charge| charge["amount_refunded"].as_i64())
+        .sum();
     let status = match invoice["status"].as_str()? {
+        "paid" if refunded_cents > 0 && refunded_cents >= invoice["amount_paid"].as_i64()? => {
+            "refunded"
+        }
         "paid" => "paid",
         "void" => "void",
         "open" | "uncollectible" => "open",
@@ -241,7 +288,9 @@ fn invoice(invoice: &Value) -> Option<PremiumInvoice> {
     };
     Some(PremiumInvoice {
         date: DateTime::from_timestamp(invoice["created"].as_i64()?, 0)?,
+        plan,
         amount_cents: invoice["total"].as_i64()?,
+        refunded_cents,
         currency: invoice["currency"].as_str()?.to_owned(),
         status: status.to_owned(),
         url: invoice["hosted_invoice_url"].as_str().map(str::to_owned),

@@ -2,6 +2,8 @@
 //! the API keys of the company data. Nobody the tier is not open to can tell
 //! these routes from ones that do not exist.
 
+use std::sync::LazyLock;
+
 use axum::Json;
 use axum::body::Bytes;
 use axum::extract::State;
@@ -14,6 +16,7 @@ use crate::api::AppState;
 use crate::api::auth::User;
 use crate::api::body::{Body, Extra, Str};
 use crate::api::cache_control;
+use crate::api::client_ip::Peer;
 use crate::api::errors::ApiError;
 use crate::api::premium::access::{Customer, Visitor};
 use crate::api::premium::listing::{self, ListQuery, Reader};
@@ -21,12 +24,16 @@ use crate::api::premium::memberships::{Memberships, Product};
 use crate::api::premium::model::{
     CareerDataEvent, CareerDataLimits, CareerEventsResponse, CareerPositionsResponse,
     CareerTopicFilter, PremiumAccess, PremiumApiKey, PremiumApiKeyCreated, PremiumBillingResponse,
-    PremiumPlan, PremiumPlanRequest, PremiumResponse,
+    PremiumCheckoutRequest, PremiumPlan, PremiumPlanRequest, PremiumResponse, PremiumVisitRequest,
 };
-use crate::api::premium::{api_keys, billing, data};
+use crate::api::premium::{api_keys, billing, data, links};
+use crate::api::rate_limit::RateLimiter;
 use crate::api::stripe::{Stripe, StripeRedirectResponse};
 use crate::api::validation::{PathParams, QueryParams, Validator};
 use crate::controlbox::PREMIUM;
+
+static VISIT_LIMITER: LazyLock<RateLimiter> =
+    LazyLock::new(|| RateLimiter::new(PREMIUM.visit_rate_limit));
 
 /// Whose list a visitor reads.
 async fn reader(state: &AppState, user: Option<User>) -> Result<Reader, ApiError> {
@@ -43,14 +50,17 @@ async fn reader(state: &AppState, user: Option<User>) -> Result<Reader, ApiError
     })
 }
 
-/// The plan a `PremiumPlanRequest` names.
-fn plan(headers: &HeaderMap, body: &[u8]) -> Result<PremiumPlan, ApiError> {
-    let mut fields = Body::parse(body, headers, Extra::Forbid)?;
+fn incomplete() -> ApiError {
+    ApiError::Internal(anyhow::anyhow!("validated body is incomplete"))
+}
+
+/// The plan a body names, once all of its fields are taken.
+fn plan(mut fields: Body) -> Result<PremiumPlan, ApiError> {
     let plan = fields.required_string("plan", &Str::new().one_of(PremiumPlan::NAMES));
     fields.finish()?;
     plan.as_deref()
         .and_then(PremiumPlan::from_name)
-        .ok_or_else(|| ApiError::Internal(anyhow::anyhow!("validated body is incomplete")))
+        .ok_or_else(incomplete)
 }
 
 #[utoipa::path(
@@ -164,12 +174,41 @@ pub async fn get_career_data_sample(
 
 #[utoipa::path(
     post,
+    path = "/premium/visits",
+    tag = "premium",
+    operation_id = "record_premium_visit",
+    summary = "Record Premium Visit",
+    description = "Count one visit by an advertised link. The answer is the same for a code that is not ours, which counts nowhere, and nothing about the visitor is kept.",
+    request_body = PremiumVisitRequest,
+    responses(
+        (status = 204, description = "Successful Response"),
+        (status = 422, description = "Validation Error", body = crate::api::routes::HttpValidationError),
+    )
+)]
+pub async fn record_premium_visit(
+    State(state): State<AppState>,
+    Visitor(_): Visitor,
+    peer: Option<axum::Extension<Peer>>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Result<Response, ApiError> {
+    let peer = peer.map(|axum::Extension(Peer(peer))| peer);
+    VISIT_LIMITER.check(&state.trust.client_ip(peer.as_deref(), &headers))?;
+    let mut fields = Body::parse(&body, &headers, Extra::Forbid)?;
+    let from = fields.required_string("from", &Str::new());
+    fields.finish()?;
+    links::count_visit(&state.db, &from.ok_or_else(incomplete)?).await?;
+    Ok(no_content())
+}
+
+#[utoipa::path(
+    post,
     path = "/premium/checkout",
     tag = "premium",
     operation_id = "start_premium_checkout",
     summary = "Start Premium Checkout",
-    description = "Stripe's page to subscribe to a plan. It comes back to `/next?joined=1` once paid, else to `/next` (`/next/data` for the company plan), on the site of the school the request came from.",
-    request_body = PremiumPlanRequest,
+    description = "Stripe's page to subscribe to a plan. It comes back to `/wat2be?joined=1` once paid, else to `/wat2be?unpaid=1` (`/data` for the company plan), on the site the request came from.",
+    request_body = PremiumCheckoutRequest,
     responses(
         (status = 200, description = "Successful Response", body = StripeRedirectResponse),
         (status = 409, description = "The plan, or its other length, is running already"),
@@ -182,8 +221,10 @@ pub async fn start_premium_checkout(
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, ApiError> {
-    let plan = plan(&headers, &body)?;
-    let url = billing::checkout_url(&state, &headers, &user, plan).await?;
+    let mut fields = Body::parse(&body, &headers, Extra::Forbid)?;
+    let from = fields.string("from", &Str::new()).value();
+    let plan = plan(fields)?;
+    let url = billing::checkout_url(&state, &headers, &user, plan, from.as_deref()).await?;
     Ok(cache_control::never(Json(StripeRedirectResponse { url })))
 }
 
@@ -241,7 +282,7 @@ pub async fn cancel_premium(
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, ApiError> {
-    let plan = plan(&headers, &body)?;
+    let plan = plan(Body::parse(&body, &headers, Extra::Forbid)?)?;
     let billing = billing::set_renewal(&state, &user, plan, false).await?;
     Ok(cache_control::never(Json(billing)))
 }
@@ -265,7 +306,7 @@ pub async fn resume_premium(
     headers: HeaderMap,
     body: Bytes,
 ) -> Result<Response, ApiError> {
-    let plan = plan(&headers, &body)?;
+    let plan = plan(Body::parse(&body, &headers, Extra::Forbid)?)?;
     let billing = billing::set_renewal(&state, &user, plan, true).await?;
     Ok(cache_control::never(Json(billing)))
 }

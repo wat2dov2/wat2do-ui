@@ -47,6 +47,7 @@ use tower_http::compression::CompressionLayer;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
+use crate::controlbox::PREMIUM;
 use crate::settings::Settings;
 use auth::AccessTokens;
 use client_ip::ProxyTrust;
@@ -65,6 +66,8 @@ pub struct AppState {
     pub storage: Arc<crate::storage::Storage>,
     /// The Claude API, which answers the message bubble; `None` without a key.
     pub claude: Option<anthropic::Client>,
+    /// Whether everybody can use the career tier (`open` in `premium.json`).
+    pub premium_open: bool,
 }
 
 impl AppState {
@@ -96,6 +99,7 @@ impl AppState {
             upstream,
             storage: Arc::new(crate::storage::Storage::new(settings)),
             claude: routes::site_messages::claude_client(&settings.anthropic_api_key),
+            premium_open: PREMIUM.open,
         })
     }
 }
@@ -295,11 +299,12 @@ fn rust_routes() -> OpenApiRouter<AppState> {
             routes::submissions::positions::list_submissions
         ))
         .routes(routes!(routes::submissions::positions::review_submission))
-        // Wat's Next, the career tier (api/premium)
+        // The career tier (api/premium)
         .routes(routes!(routes::premium::get_premium))
         .routes(routes!(routes::premium::list_career_events))
         .routes(routes!(routes::premium::list_career_positions))
         .routes(routes!(routes::premium::get_career_data_sample))
+        .routes(routes!(routes::premium::record_premium_visit))
         .routes(routes!(routes::premium::start_premium_checkout))
         .routes(routes!(routes::premium::get_premium_billing))
         .routes(routes!(routes::premium::open_premium_billing_portal))

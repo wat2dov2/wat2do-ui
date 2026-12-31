@@ -80,16 +80,31 @@ const SAMPLE: ApiCareerDataEvent = {
   url: "https://ubc.wat2do.io/events/1102", source_url: "https://www.instagram.com/p/example/", updated_at: evening(-3, 15),
 };
 
-const matching = (items: readonly Pick<CareerEvent, "topics" | "exam" | "online">[], topic: string) =>
-  items.filter((item) => item.topics.some((own) => own === topic) || item.exam === topic).length;
-const byTopic = (items: readonly Pick<CareerEvent, "topics" | "exam" | "online">[]) =>
+type Listed = Pick<CareerEvent, "topics" | "exam" | "online" | "open_to" | "school">;
+/** Quant is in finance too, the MCAT in medicine and the LSAT in law, as the server lists them. */
+const WIDER: Record<string, string> = { quant: "finance", mcat: "medicine", lsat: "law" };
+const listedUnder = (item: Listed) => {
+  const own = [...item.topics, ...(item.exam ? [item.exam] : [])];
+  return [...new Set<string>([...own, ...own.flatMap((topic) => WIDER[topic] ?? [])])];
+};
+const isOpen = (item: Listed) => item.open_to === "everyone" || item.open_to === "any_student";
+const whereabouts = (items: readonly Listed[]) => {
+  const elsewhere = items.filter((item) => item.school !== "uwaterloo");
+  return {
+    total: items.length,
+    at_school: items.length - elsewhere.length,
+    online: elsewhere.filter((item) => item.online).length,
+    open: elsewhere.filter((item) => !item.online && isOpen(item)).length,
+  };
+};
+const byTopic = <T>(items: readonly Listed[], count: (items: readonly Listed[]) => T) =>
   Object.fromEntries(
-    [...new Set(items.flatMap((item) => [...item.topics, ...(item.exam ? [item.exam] : [])]))].map((topic) => [topic, matching(items, topic)]),
+    [...new Set(items.flatMap(listedUnder))].map((topic) => [topic, count(items.filter((item) => listedUnder(item).includes(topic)))]),
   );
 
 const PRICES = { month: 500, term: 1200, company: 9900 } as const;
 export const paidPlan = (plan: ApiPremiumPlan, more: Partial<ApiPremiumMembership> = {}): ApiPremiumMembership => ({
-  plan, status: "active", renews_at: inDays(31), ends_at: null, price_cents: PRICES[plan], currency: "cad", ...more,
+  plan, status: "active", renews_at: inDays(31), ends_at: null, pay_by: null, price_cents: PRICES[plan], currency: "cad", ...more,
 });
 
 export class CareerTier {
@@ -114,16 +129,14 @@ export class CareerTier {
       access: this.membership ? "member" : "none",
       company_access: this.company ? "member" : "none",
       test_mode: true,
-      prices: { currency: "cad", month_cents: PRICES.month, term_cents: PRICES.term, company_month_cents: PRICES.company },
+      prices: { currency: "cad", month_cents: PRICES.month, term_cents: PRICES.term, term_months: 4, company_month_cents: PRICES.company },
       schools: SCHOOL_DIRECTORY.length,
       counts: {
-        events: CAREER_EVENTS.length,
-        online: CAREER_EVENTS.filter((event) => event.online).length,
-        open: CAREER_EVENTS.filter((event) => event.open_to === "everyone" || event.open_to === "any_student").length,
+        events: whereabouts(CAREER_EVENTS),
+        events_by_topic: byTopic(CAREER_EVENTS, whereabouts),
         positions: CAREER_POSITIONS.length,
+        positions_by_topic: byTopic(CAREER_POSITIONS, (items) => items.length),
         companies: new Set(CAREER_EVENTS.flatMap((event) => event.companies)).size,
-        by_topic: byTopic(CAREER_EVENTS),
-        positions_by_topic: byTopic(CAREER_POSITIONS),
       },
       data_limits: { page_size: 100, per_minute: 60, per_month: 50_000 },
     };
@@ -131,10 +144,10 @@ export class CareerTier {
 
   private list(items: readonly (CareerEvent | CareerPosition)[], query: URLSearchParams) {
     const found = items.filter((item) =>
-      (!query.has("topic") || matching([item], query.get("topic")!) > 0) &&
+      (!query.has("topic") || listedUnder(item).includes(query.get("topic")!)) &&
       (!query.has("school") || item.school === query.get("school")) &&
       (!query.has("online") || item.online) &&
-      (!query.has("open") || item.open_to === "everyone" || item.open_to === "any_student") &&
+      (!query.has("open") || isOpen(item)) &&
       (!query.has("q") || item.title.toLowerCase().includes(query.get("q")!.toLowerCase())));
     const page = Number(query.get("page") ?? 1);
     return {
@@ -150,7 +163,7 @@ export class CareerTier {
       company: this.company,
       card: paid.length > 0 ? { brand: "visa", last4: "4242", exp: "04/30" } : null,
       invoices: paid.flatMap((plan) => [0, -31].map((days) => ({
-        date: inDays(days), amount_cents: plan.price_cents, currency: plan.currency, status: "paid" as const, url: "https://invoice.stripe.com/i/example",
+        date: inDays(days), plan: plan.plan, amount_cents: plan.price_cents, refunded_cents: 0, currency: plan.currency, status: "paid" as const, url: "https://invoice.stripe.com/i/example",
       }))),
     };
   }
