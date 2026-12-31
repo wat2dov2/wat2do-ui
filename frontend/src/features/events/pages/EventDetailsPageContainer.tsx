@@ -80,7 +80,7 @@ export function EventDetailsPageContainer({
     useIntersectionObserver<HTMLElement>({ rootMargin: MORE_EVENTS_PRELOAD_MARGIN });
   // The school's whole feed only fills "More events" at the bottom, so it loads
   // as that comes near, unless an earlier page already has it.
-  const { data: schoolFeed } = useQuery({
+  const { data: schoolFeed, isFetching: feedLoading, isError: feedFailed } = useQuery({
     ...eventFeedQueryOptions(event?.school ?? ""),
     enabled: Boolean(event?.school) && moreEventsNear,
   });
@@ -104,8 +104,8 @@ export function EventDetailsPageContainer({
                 events={schoolFeed.items}
                 onEventClick={handleSimilarEventClick}
               />
-            ) : (
-              <EventDetailsSimilarEventsSkeleton ref={moreEventsRef} />
+            ) : feedFailed ? null : (
+              <EventDetailsSimilarEventsSkeleton ref={moreEventsRef} busy={feedLoading} />
             )}
           </>
         ) : isPending ? (

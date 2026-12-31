@@ -978,13 +978,14 @@ const SIMILAR_EVENT_COUNT = 4;
 /**
  * "More events" while the school's feed loads. It holds the section's place,
  * so the cards fill it in rather than appearing below a page that then grows.
+ * It is busy only once the feed is asked for, or the page would never finish loading.
  */
-export function EventDetailsSimilarEventsSkeleton({ ref }: { ref?: Ref<HTMLElement> }) {
+export function EventDetailsSimilarEventsSkeleton({ ref, busy }: { ref?: Ref<HTMLElement>; busy?: boolean }) {
   const { t } = useTranslation();
   return (
     <>
       <Separator />
-      <Section ref={ref} title={t("events.moreEvents")} aria-busy="true">
+      <Section ref={ref} title={t("events.moreEvents")} aria-busy={busy}>
         <div className={CARD_GRID_CLASS}>
           {Array.from({ length: SIMILAR_EVENT_COUNT }, (_, index) => <EventCardSkeleton key={index} />)}
         </div>
