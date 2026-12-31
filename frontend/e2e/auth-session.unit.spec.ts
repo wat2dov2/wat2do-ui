@@ -56,6 +56,7 @@ function cacheSession(kind: "email" | "profile") {
       id: "user-1", fullName: null, avatarUrl: null, faculty: "", interests: [], isFirstYear: false,
       school: "ubc", role: "user", hasClub: false, clubs: [], clubId: null, clubName: null,
       payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null, campusEvents: false,
+      premiumMember: false, premiumBilling: false,
     });
   }
 }

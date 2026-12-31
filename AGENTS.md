@@ -549,8 +549,14 @@ What is a career event or position, and what it is about, is in `career_labels`,
 Fraternities and sororities are never listed, professional ones (Theta Tau, Delta Sigma Pi, Phi Alpha Delta) included, but honour societies (Beta Alpha Psi, Psi Chi, Tau Beta Pi) are; `fraternity` in `premium/listing.rs` tells them apart by name.
 A topic filter takes in what belongs to it (`LISTED_UNDER` in `premium/listing.rs`): finance has quant in it, medicine the MCAT and law the LSAT, in the lists, their counts and the company data alike.
 `open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
-The pages are `/next`, `/next/data` and Settings > Billing (`frontend/src/features/premium`), with an entry in the navigation and a card on the events page while it shows networking events.
-CloudFront keeps one HTML of a page for everybody, so the HTML of `/next` says nothing about the tier and the browser decides (`PremiumGate`): the not-found page, unless the preview account is signed in and `GET /premium` answers it; no other visitor's page sends a `/premium` request.
+The pages are `/wat2be`, `/data` and Settings > Billing (`frontend/src/features/premium`).
+Nobody who has not joined meets the tier in the normal product: no entry in the navigation, nothing on the events page, no sitemap, and both pages are `noindex`.
+The ways in are the links we post, one band and one button on the landing page (`CareerBand`, `TopNav`), and nothing else; a member has an entry in the navigation (`premium_member` of `/users/me`), and whoever has or had a plan has the Billing tab (`premium_billing`).
+CloudFront keeps one HTML of a page for everybody, so while the tier is closed the HTML of its pages says nothing about it and the browser decides (`PremiumGate`): the not-found page, unless the preview account is signed in and `GET /premium` answers it; no other visitor's page sends a `/premium` request.
+A link's `?for=<field>` picks the answer to the page's question (`lib/careerFields.ts`), and `?from=<code>` is kept for 30 days in a cookie, only once optional cookies are accepted; without that it lives in the address, which signing in keeps.
+Before it opens, the data policy has to name that cookie.
+An event whose post does not say who may come is never counted among the ones a visitor can go to; the page names how many there are and says to ask the club.
+`e2e/career-tier.spec.ts` tests the closed site and `e2e/career-tier-open.spec.ts` one built with the switch open; GitHub's run does both.
 Every number on the pages comes from `GET /premium`; a text never holds one.
 `wat2do-ingest career-labels --dry-run` shows what the next batch would get, and `--load <file>` keeps the labels of a run made outside.
 

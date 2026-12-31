@@ -2,21 +2,42 @@ import { expect, test } from "@playwright/test";
 import type { TFunction } from "i18next";
 import type { CareerPosition } from "../src/features/premium/api/premium.api";
 import { careerBadges, careerPosition, companyLine } from "../src/features/premium/lib/careerCard";
-import { topicsWithCounts } from "../src/features/premium/lib/careerTopics";
+import { careerFields, readCareerField } from "../src/features/premium/lib/careerFields";
+import { careerTopics } from "../src/features/premium/lib/careerTopics";
 import { readableJson, splitJsonLine } from "../src/features/premium/lib/jsonText";
-import { cardBrand, firstName, planPhrase, termPricePerMonth } from "../src/features/premium/lib/premiumFormat";
+import { readLinkCode } from "../src/features/premium/lib/linkCode";
+import { cardBrand, firstName, planPhrase, planState, termPricePerMonth } from "../src/features/premium/lib/premiumFormat";
 
 const t = ((key: string, values?: Record<string, string>) =>
   values ? `${key}(${Object.values(values).join("|")})` : key) as unknown as TFunction;
-const PRICES = { currency: "cad", month_cents: 500, term_cents: 1200, company_month_cents: 9900 } as const;
+const PRICES = { currency: "cad", month_cents: 500, term_cents: 1200, term_months: 4, company_month_cents: 9900 } as const;
 
-test("a field gets a chip only while it has something, tech first and whatever the server does not know yet left out", () => {
-  expect(topicsWithCounts({ networking: 251, lsat: 1, mcat: 0, tech: 81, astrology: 4 })).toEqual([
-    { topic: "tech", count: 81 },
-    { topic: "networking", count: 251 },
-    { topic: "lsat", count: 1 },
-  ]);
-  expect(topicsWithCounts({})).toEqual([]);
+test("a topic gets a chip only while it has something, tech first and whatever the page does not know yet left out", () => {
+  expect(careerTopics({ networking: 251, lsat: 1, tech: 81, astrology: 4 })).toEqual(["tech", "networking", "lsat"]);
+  expect(careerTopics({})).toEqual([]);
+});
+
+test("a field is an answer once five events are coming up and one of them can surely be gone to", () => {
+  const events = (total: number, at_school: number, online: number, open: number) => ({ total, at_school, online, open });
+  const answers = (events_by_topic: Record<string, ReturnType<typeof events>>) =>
+    careerFields({ events: events(508, 12, 51, 61), events_by_topic, positions: 0, positions_by_topic: {}, companies: 0 });
+  expect(answers({ law: events(94, 0, 14, 7), tech: events(77, 3, 30, 28), networking: events(251, 9, 20, 30) })).toEqual(["tech", "law", "all"]);
+  expect(answers({ tech: events(5, 5, 0, 0), law: events(4, 4, 0, 0), medicine: events(9, 0, 0, 0) })).toEqual(["tech", "all"]);
+  expect(answers({})).toEqual(["all"]);
+});
+
+test("a link names one of our answers and a code as we spell them, and anything else is left alone", () => {
+  expect(["tech", "law", "all", "astronaut", "networking", "", null].map(readCareerField)).toEqual(["tech", "law", "all", null, null, null, null]);
+  expect(["lsat-discord", "r4", "x", "Lsat", "a b", "<script>", "a".repeat(33), null].map(readLinkCode)).toEqual(["lsat-discord", "r4", null, null, null, null, null, null]);
+});
+
+test("a plan is running, stopping, late or over", () => {
+  const date = "2027-01-31T12:00:00Z";
+  expect(planState({ status: "active", ends_at: null })).toBe("active");
+  expect(planState({ status: "active", ends_at: date })).toBe("stopping");
+  expect(planState({ status: "past_due", ends_at: null })).toBe("late");
+  expect(planState({ status: "past_due", ends_at: date })).toBe("late");
+  expect(planState({ status: "canceled", ends_at: date })).toBe("over");
 });
 
 test("a card says who can come, and never takes a post that does not say so for an open one", () => {

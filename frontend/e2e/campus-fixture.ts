@@ -206,6 +206,8 @@ export interface Visitor {
   name?: string;
   role: "user" | "admin";
   club: (typeof CLUBS)[number] | null;
+  /** What the account has of the career tier, read at each request, so a test can change it in between. */
+  careerPlans?: () => { premium_member: boolean; premium_billing: boolean };
 }
 
 /** Runs club 1, which hosts event 1. */
@@ -298,7 +300,10 @@ export async function installMocks(
     }
     if (path === "/users/me") {
       return visitor
-        ? json({ id: "user-1", email: visitor.email, full_name: visitor.name ?? null, school: "uwaterloo", role: visitor.role, interests: [], campus_events: false })
+        ? json({
+          id: "user-1", email: visitor.email, full_name: visitor.name ?? null, school: "uwaterloo", role: visitor.role, interests: [], campus_events: false,
+          premium_member: false, premium_billing: false, ...visitor.careerPlans?.(),
+        })
         : json({ detail: "Not authenticated" }, 401);
     }
     if (path === "/clubs/mine") return json(visitor?.club ? [visitor.club] : []);
@@ -361,6 +366,7 @@ export async function installMocks(
  */
 export async function cacheSignIn(page: Page, visitor: Visitor) {
   const clubs = visitor.club ? [{ id: visitor.club.id, club_name: visitor.club.club_name, school: visitor.club.school }] : [];
+  const plans = visitor.careerPlans?.();
   await page.addInitScript(([emailKey, profileKey, profile]) => {
     localStorage.setItem(emailKey, JSON.stringify(profile.email));
     localStorage.setItem(profileKey, JSON.stringify(profile.cached));
@@ -371,6 +377,7 @@ export async function cacheSignIn(page: Page, visitor: Visitor) {
       school: "uwaterloo", role: visitor.role, hasClub: clubs.length > 0, clubs,
       clubId: clubs[0]?.id ?? null, clubName: clubs[0]?.club_name ?? null,
       payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null, campusEvents: false,
+      premiumMember: plans?.premium_member ?? false, premiumBilling: plans?.premium_billing ?? false,
     },
   }] as const);
 }

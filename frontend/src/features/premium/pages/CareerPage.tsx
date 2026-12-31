@@ -117,8 +117,9 @@ function CareerPageContent({ offer }: { offer: ApiPremiumResponse }) {
 /** The career tier: a member's list, and for everybody else the question it answers. */
 export function CareerPage(props: PremiumPageProps) {
   const { t } = useTranslation();
+  const title = `${t("premium.name")} | Wat2Do`;
   return (
-    <PremiumGate {...props} title={`${t("premium.name")} | Wat2Do`}>
+    <PremiumGate {...props} title={title}>
       {(offer) => <CareerPageContent offer={offer} />}
     </PremiumGate>
   );

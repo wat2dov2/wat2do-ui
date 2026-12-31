@@ -26,6 +26,7 @@ import {
 } from "@/features/premium/api/premium.api";
 import { keepLinkCode, keptLinkCode, readLinkCode } from "@/features/premium/lib/linkCode";
 import { CAREER_TIER_OPEN } from "@/features/premium/lib/tierSwitch";
+import { useCareerChoiceStore } from "@/features/premium/store/careerChoice.store";
 import { QP } from "@/shared/constants/queryParams";
 import type { ApiPremiumPlan, ApiPremiumResponse } from "@/shared/generated";
 import { toast } from "@/shared/hooks/use-toast";
@@ -224,12 +225,23 @@ export interface Join {
  * have one: here, or on this page again from Google or an emailed link.
  */
 export function useJoin(plan: ApiPremiumPlan, hasPlan: boolean): Join {
+  const { userId } = useAuthState();
+  const pickPlan = useCareerChoiceStore((state) => state.setPlan);
   const { leave, leaving } = useStripeRedirect(startPremiumCheckout);
   const named = readLinkCode(useSearchParams().get(QP.FROM));
   const pay = (chosen: ApiPremiumPlan) => leave({ plan: chosen, from: keptLinkCode() ?? named });
   const ask = useAccountAction(
     { kind: "joinPlan", plan },
-    { ready: true, isDone: () => hasPlan, resume: (asked) => pay(asked.plan) },
+    {
+      // Until the account itself is there, `hasPlan` is still what a stranger has.
+      ready: userId !== null,
+      isDone: () => hasPlan,
+      resume: ({ plan: asked }) => {
+        // The page is new when they come back from Google; its buttons name what is being paid for.
+        if (asked !== "company") pickPlan(asked);
+        pay(asked);
+      },
+    },
   );
   return { join: () => ask(() => pay(plan)), leaving };
 }

@@ -1,7 +1,13 @@
+import type { ReactNode } from "react";
 import { CreditCard } from "lucide-react";
 
-const MARKS: Record<string, React.ReactNode> = {
-  visa: <text x="16" y="14" textAnchor="middle" fontSize="10" fontStyle="italic" fontWeight="800" fill="#1434cb">VISA</text>,
+/** A mark that is the brand's own name, in its own colour. */
+const wordmark = (name: string, fill: string, fontStyle?: "italic") => (
+  <text x="16" y="13.5" textAnchor="middle" fontSize="9" fontWeight="800" {...{ fill, fontStyle }}>{name}</text>
+);
+
+const MARKS: Record<string, ReactNode> = {
+  visa: wordmark("VISA", "#1434cb", "italic"),
   mastercard: (
     <>
       <circle cx="12.5" cy="10" r="5.5" fill="#eb001b" />
@@ -9,7 +15,7 @@ const MARKS: Record<string, React.ReactNode> = {
       <path d="M16 5.76a5.5 5.5 0 0 1 0 8.48 5.5 5.5 0 0 1 0-8.48Z" fill="#ff5f00" />
     </>
   ),
-  amex: <text x="16" y="13.5" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#016fd0">AMEX</text>,
+  amex: wordmark("AMEX", "#016fd0"),
 };
 
 /** The mark printed on a card, by Stripe's name for its brand; a plain card for one we have no mark of. */
