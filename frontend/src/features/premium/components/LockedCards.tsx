@@ -35,7 +35,7 @@ export function LockedCards({ offer, children, more }: LockedCardsProps) {
   const checkout = usePremiumCheckout();
   return (
     <div data-slot="locked-cards">
-      <div className={cn(CARD_GRID_CLASS, LOCKED_GRID_CLASS)}>
+      <div className={cn(CARD_GRID_CLASS, LOCKED_GRID_CLASS)} role="list" aria-busy={more === null}>
         {children}
         {Array.from({ length: LOCKED_CARD_COUNT }, (_, index) => (
           <div
