@@ -20,6 +20,7 @@ import {
   type CareerPage,
 } from "@/features/premium/api/premium.api";
 import { QP } from "@/shared/constants/queryParams";
+import type { ApiPremiumResponse } from "@/shared/generated";
 import { useMutableSearchParams } from "@/shared/hooks";
 import { toast } from "@/shared/hooks/use-toast";
 import { queryKeys } from "@/shared/lib/queryKeys";
@@ -92,12 +93,13 @@ export function useJoinState(hasPlan: boolean): JoinState {
 
 function useCareerPages<T>(
   kind: "events" | "positions",
+  access: ApiPremiumResponse["access"],
   filters: CareerFilters,
   fetchPage: (filters: CareerFilters, page: number) => Promise<CareerPage<T>>,
   enabled: boolean,
 ) {
   return useInfiniteQuery({
-    queryKey: queryKeys.premium.list(kind, filters),
+    queryKey: queryKeys.premium.list(kind, access, filters),
     queryFn: ({ pageParam }) => fetchPage(filters, pageParam),
     initialPageParam: 1,
     getNextPageParam: (last) => (last.locked || last.page >= last.total_pages ? undefined : last.page + 1),
@@ -106,12 +108,12 @@ function useCareerPages<T>(
 }
 
 /** Events or club positions, whichever the reader is on, with the same filters. */
-export function useCareerEvents(filters: CareerFilters, enabled: boolean) {
-  return useCareerPages("events", filters, fetchCareerEvents, enabled);
+export function useCareerEvents(access: ApiPremiumResponse["access"], filters: CareerFilters, enabled: boolean) {
+  return useCareerPages("events", access, filters, fetchCareerEvents, enabled);
 }
 
-export function useCareerPositions(filters: CareerFilters, enabled: boolean) {
-  return useCareerPages("positions", filters, fetchCareerPositions, enabled);
+export function useCareerPositions(access: ApiPremiumResponse["access"], filters: CareerFilters, enabled: boolean) {
+  return useCareerPages("positions", access, filters, fetchCareerPositions, enabled);
 }
 
 export function useDataSample() {

@@ -95,6 +95,10 @@ for (const [size, viewport] of Object.entries(SCREENS)) {
         await picture(page, "confirming");
         await expect(page.getByRole("heading", { name: "You're in, Alex." })).toBeVisible();
         await expect(page).toHaveURL(`${BASE}/next`);
+        // What was locked a moment ago is open, with nothing left to join.
+        await expect(cards(page).nth(4)).toBeVisible();
+        await expect(page.locator("[data-slot=locked-cards]")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: /^Join/ })).toHaveCount(0);
         await picture(page, "welcome");
         expect(tier.membership?.plan).toBe("term");
       });

@@ -139,7 +139,8 @@ export const queryKeys = {
   premium: {
     all: ["premium"] as const,
     offer: (userId: string) => [...queryKeys.premium.all, "offer", userId] as const,
-    list: (kind: "events" | "positions", filters: object) => [...queryKeys.premium.all, kind, filters] as const,
+    /** By `access` too: joining unlocks the list, so what was read before it is another list. */
+    list: (kind: "events" | "positions", access: string, filters: object) => [...queryKeys.premium.all, kind, access, filters] as const,
     billing: () => [...queryKeys.premium.all, "billing"] as const,
     apiKeys: () => [...queryKeys.premium.all, "api-keys"] as const,
     dataSample: () => [...queryKeys.premium.all, "data-sample"] as const,

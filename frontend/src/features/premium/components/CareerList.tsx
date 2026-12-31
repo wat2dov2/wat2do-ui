@@ -32,8 +32,8 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   const [kind, setKind] = useState<ListKind>("events");
   const [filters, setFilters] = useState(NO_FILTERS);
   const [typed, setTyped] = useState("");
-  const events = useCareerEvents(filters, kind === "events");
-  const positions = useCareerPositions(filters, kind === "positions");
+  const events = useCareerEvents(offer.access, filters, kind === "events");
+  const positions = useCareerPositions(offer.access, filters, kind === "positions");
   const total = (kind === "events" ? events : positions).data?.pages[0]?.total ?? null;
 
   const update = (change: Partial<CareerFilters>) => setFilters((current) => ({ ...current, ...change }));
