@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { TFunction } from "i18next";
-import { careerBadges, companyLine } from "../src/features/premium/lib/careerCard";
+import type { CareerPosition } from "../src/features/premium/api/premium.api";
+import { careerBadges, careerPosition, companyLine } from "../src/features/premium/lib/careerCard";
 import { topicsWithCounts } from "../src/features/premium/lib/careerTopics";
 import { readableJson, splitJsonLine } from "../src/features/premium/lib/jsonText";
 import { cardBrand, firstName, planPhrase, termPricePerMonth } from "../src/features/premium/lib/premiumFormat";
@@ -29,6 +30,19 @@ test("a card says who can come, and never takes a post that does not say so for 
   // At their own school there is nobody to ask, and nothing to say about its own students.
   expect(says({ school: "uwaterloo", online: false, open_to: "unknown" })).toEqual([]);
   expect(says({ school: "uwaterloo", online: false, open_to: "own_school" })).toEqual([]);
+});
+
+test("a position closes when its own text says, and keeps its exact time while the two agree", () => {
+  const dates = (stored: Partial<CareerPosition>) => {
+    const { deadline_date, deadline_at } = careerPosition({ deadline_date: null, deadline_at: null, closes_on: null, ...stored } as CareerPosition);
+    return [deadline_date, deadline_at];
+  };
+  const at = "2027-01-15T23:59:00Z";
+  expect(dates({ closes_on: "2027-01-15" })).toEqual(["2027-01-15", null]);
+  expect(dates({ closes_on: "2027-01-20", deadline_date: "2027-01-15", deadline_at: at })).toEqual(["2027-01-20", null]);
+  expect(dates({ closes_on: "2027-01-15", deadline_date: "2027-01-15", deadline_at: at })).toEqual(["2027-01-15", at]);
+  expect(dates({ deadline_date: "2027-01-15", deadline_at: at })).toEqual(["2027-01-15", at]);
+  expect(dates({})).toEqual([null, null]);
 });
 
 test("companies stand side by side, and a post that names none has an empty line", () => {

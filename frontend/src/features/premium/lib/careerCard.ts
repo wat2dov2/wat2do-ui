@@ -1,6 +1,8 @@
 import type { TFunction } from "i18next";
 import { DoorOpen, Globe, MessageCircleQuestionMark } from "lucide-react";
-import type { CareerEvent } from "@/features/premium/api/premium.api";
+import { normalizePosition } from "@/features/positions/api/positionService";
+import type { CareerEvent, CareerPosition } from "@/features/premium/api/premium.api";
+import type { Position } from "@/shared/types";
 import type { CardBadge } from "@/shared/ui/event-card-content";
 
 /**
@@ -24,6 +26,14 @@ export function careerBadges(
     return icon(t("premium.card.ask"), t("premium.card.ask"), MessageCircleQuestionMark);
   }
   return [];
+}
+
+/** The position as the position card and its drawer take it. The deadline its text states (`closes_on`) wins over the stored one. */
+export function careerPosition({ closes_on, ...position }: CareerPosition): Position {
+  const normal = normalizePosition(position);
+  return closes_on && closes_on !== position.deadline_date
+    ? { ...normal, deadline_date: closes_on, deadline_at: null }
+    : normal;
 }
 
 /** "With Deloitte, KPMG", or nothing when the post names no company. */

@@ -541,6 +541,9 @@ A list without a membership (`locked`) leaves the locked items out of the answer
 The company data names every column it sends (`premium/data.rs`): facts only, never a caption, description, picture, address or person.
 What is a career event or position, and what it is about, is in `career_labels`, filled by the label pass alone (`rust/src/ingestion/career_labels.rs`, prompt `career_labels/prompt.md`, switched on with `career_labels.enabled`); it never writes an event, a position or the site's own labels.
 `open_to` is `unknown` unless the text says who may come, and `unknown` is never shown or counted as open.
+The pages are `/next`, `/next/data` and Settings > Billing (`frontend/src/features/premium`), with an entry in the navigation and a card on the events page while it shows networking events.
+CloudFront keeps one HTML of a page for everybody, so the HTML of `/next` says nothing about the tier and the browser decides (`PremiumGate`): the not-found page, unless the preview account is signed in and `GET /premium` answers it; no other visitor's page sends a `/premium` request.
+Every number on the pages comes from `GET /premium`; a text never holds one.
 `wat2do-ingest career-labels --dry-run` shows what the next batch would get, and `--load <file>` keeps the labels of a run made outside.
 
 ### Bug fixes and testing

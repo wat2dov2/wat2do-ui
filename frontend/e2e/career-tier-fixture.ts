@@ -63,6 +63,8 @@ export const CAREER_EVENTS = [...OWN_CAMPUS, ...REACHABLE, ...UNKNOWN];
 export const CAREER_POSITIONS = POSITIONS.slice(0, 5).map((position, index) => ({
   ...position,
   school: index < 3 ? "uwaterloo" : "ubc",
+  // What its text says, and one post that says nothing.
+  closes_on: index === 4 ? null : inDays(2 + index * 3).slice(0, 10),
   topics: ["consulting"],
   exam: null, online: false, open_to: "unknown", companies: [], company_role: null,
 })) as unknown as CareerPosition[];

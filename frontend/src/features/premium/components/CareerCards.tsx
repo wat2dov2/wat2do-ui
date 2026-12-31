@@ -8,11 +8,10 @@ import { EventDetailsModal } from "@/features/events/components/EventDetailsModa
 import { PositionCard } from "@/features/positions/components/PositionCard";
 import { PositionCardSkeleton } from "@/features/positions/components/PositionList";
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
-import { normalizePosition } from "@/features/positions/api/positionService";
 import type { CareerEvent, CareerPage, CareerPosition } from "@/features/premium/api/premium.api";
 import { LockedCards } from "@/features/premium/components/LockedCards";
 import { SchoolNote } from "@/features/premium/components/SchoolNote";
-import { careerBadges, companyLine } from "@/features/premium/lib/careerCard";
+import { careerBadges, careerPosition, companyLine } from "@/features/premium/lib/careerCard";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { EmptyState } from "@/shared/feedback";
 import { useIntersectionObserver } from "@/shared/hooks";
@@ -144,7 +143,7 @@ export function CareerEventCards({ offer, query, onReset }: CareerListProps<Care
 export function CareerPositionCards({ offer, query, onReset }: CareerListProps<CareerPosition>) {
   const [opened, setOpened] = useState<Position | null>(null);
   const positions = useMemo(
-    () => query.data?.pages.flatMap((page) => page.items.map(normalizePosition)) ?? [],
+    () => query.data?.pages.flatMap((page) => page.items.map(careerPosition)) ?? [],
     [query.data],
   );
   return (
