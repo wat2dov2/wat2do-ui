@@ -57,12 +57,12 @@ function EventMapSelectionList({ events, school, goingIds, onEventClick }: { eve
     {events.map(event => <Button key={event.id} variant="ghost" className="event-map-row" onClick={() => onEventClick(event)}>
       <EventMapPoster event={event} isGoing={goingIds.has(event.id)} loading="lazy" />
       <span className="event-map-row-copy">
-        <strong>{event.title}</strong>
+        <strong dir="auto">{event.title}</strong>
         <span>{`${formatCardDate(event, timezone, i18n.language)}, ${formatCardTime(event, timezone, i18n.language)}`}</span>
         <span className="event-map-row-club"><AvatarStack size="sm" avatars={[
           { name: event.club, src: event.club_logo_url ?? "" },
           ...(event.cohosts ?? []).map(club => ({ name: club.club_name, src: club.logo_url ?? "" })),
-        ]} /><span>{event.club}</span>{event.verified && event.club ? (
+        ]} /><span dir="auto">{event.club}</span>{event.verified && event.club ? (
           // The whole row is one button, so the check is a plain icon here (no tooltip button inside it).
           <span className="event-map-row-check"><BadgeCheck role="img" aria-label={t("events.verified")} className="size-3.5 fill-badge-verified text-badge-verified-foreground [&>path:first-child]:stroke-badge-verified" /></span>
         ) : null}</span>

@@ -627,7 +627,7 @@ export function GenerateQRAssetsWizard({ onClose, userEmail: userEmailProp }: Ge
                 )
               }
             >
-              <ArrowLeft className="size-3 mr-1" />
+              <ArrowLeft className="size-3 me-1" />
               {t("common.back")}
             </Button>
           ) : (
@@ -657,13 +657,13 @@ export function GenerateQRAssetsWizard({ onClose, userEmail: userEmailProp }: Ge
               }}
             >
               {t("common.continue")}
-              <ArrowRight className="size-3 ml-1" />
+              <ArrowRight className="size-3 ms-1" />
             </Button>
           )}
           {step === 3 && (
             <>
               {pdfError && (
-                <FieldError className="text-xs mr-2">{pdfError}</FieldError>
+                <FieldError className="text-xs me-2">{pdfError}</FieldError>
               )}
               <Button
                 type="button"
@@ -673,12 +673,12 @@ export function GenerateQRAssetsWizard({ onClose, userEmail: userEmailProp }: Ge
               >
                 {pdfGenerating ? (
                   <>
-                    <Spinner className="size-3 mr-1" />
+                    <Spinner className="size-3 me-1" />
                     {t("common.pleaseWait")}
                   </>
                 ) : (
                   <>
-                    <Download className="size-3 mr-1" />
+                    <Download className="size-3 me-1" />
                     {t("admin.qrAssets.downloadAllPdfs")}
                   </>
                 )}

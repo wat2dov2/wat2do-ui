@@ -86,7 +86,7 @@ function ScrapingStory() {
   const { data: reads } = useQuery(dailyReadsQueryOptions());
   const number = (value: number) => floorCount(value).toLocaleString(i18n.language);
   return (
-    <div className="w-[min(20rem,calc(100vw-3rem))] space-y-2 py-1.5 text-left text-sm leading-snug text-muted-foreground">
+    <div className="w-[min(20rem,calc(100vw-3rem))] space-y-2 py-1.5 text-start text-sm leading-snug text-muted-foreground">
       <p className="font-semibold text-foreground">{t("auth.signupPrompt.story.title")}</p>
       <p>
         {t("auth.signupPrompt.story.effort")}
@@ -168,7 +168,7 @@ export function SignupPromptDialog({ onSettled }: SignupPromptDialogProps) {
         <AuthCard
           heading={
             <TapTooltip content={<ScrapingStory />} stays>
-              <button type="button" className="block w-full cursor-help text-left text-2xl leading-snug font-bold text-balance underline decoration-muted-foreground decoration-dotted decoration-2 underline-offset-4">
+              <button type="button" className="block w-full cursor-help text-start text-2xl leading-snug font-bold text-balance underline decoration-muted-foreground decoration-dotted decoration-2 underline-offset-4">
                 {claim}
               </button>
             </TapTooltip>

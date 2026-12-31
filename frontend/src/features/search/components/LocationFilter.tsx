@@ -70,8 +70,8 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
       selectionIndicator="none"
       onClick={() => choose([option.value], !picked(option))}
     >
-      <span className="min-w-0 truncate">{option.label}</span>
-      <span className="ml-auto text-xs tabular-nums text-muted-foreground in-data-[selected=true]:text-current">{option.count}</span>
+      <span dir="auto" className="min-w-0 truncate">{option.label}</span>
+      <span className="ms-auto text-xs tabular-nums text-muted-foreground in-data-[selected=true]:text-current">{option.count}</span>
     </Button>
   );
 
@@ -92,7 +92,7 @@ export function LocationPicker({ options, selected, onChange, framed = false }: 
       {others.length > 0 ? (
         <Button activation="click" type="button" variant="ghost" size="navigation" aria-expanded={showOthers} disabled={searching} onClick={() => setOtherOpen(open => !open)}>
           <span className="min-w-0 truncate">{t("filters.otherPlaces")}</span>
-          <span className="ml-auto text-xs tabular-nums text-muted-foreground">{others.length}</span>
+          <span className="ms-auto text-xs tabular-nums text-muted-foreground">{others.length}</span>
           {showOthers ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
         </Button>
       ) : null}
@@ -125,7 +125,7 @@ export function LocationFilter(controls: LocationControls) {
           aria-expanded={open}
           aria-haspopup="listbox"
         >
-          <span className="max-w-40 truncate">{label}</span>
+          <span dir="auto" className="max-w-40 truncate">{label}</span>
           <ChevronDown aria-hidden="true" />
         </Button>
       </PopoverTrigger>

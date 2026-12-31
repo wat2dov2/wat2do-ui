@@ -20,7 +20,7 @@ function PageBleed({ underNav = false, className, ...props }: PageBleedProps) {
     <div
       data-slot="page-bleed"
       data-under-nav={underNav ? true : undefined}
-      className={cn("relative left-1/2 w-dvw -translate-x-1/2", className)}
+      className={cn("relative start-1/2 w-dvw -translate-x-1/2 rtl:translate-x-1/2", className)}
       {...props}
     />
   )

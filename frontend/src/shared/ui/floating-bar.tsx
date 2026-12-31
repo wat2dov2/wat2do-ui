@@ -30,7 +30,7 @@ export function FloatingBar({ children, className, "data-testid": testId, ...pro
         drawer
           ? "absolute px-4"
           : // The window's back-to-top button and message bubble sit in the bottom-right corner.
-            "fixed pr-16 pl-4 sm:px-16",
+            "fixed pe-16 ps-4 sm:px-16",
       )}
     >
       <Item
@@ -39,7 +39,7 @@ export function FloatingBar({ children, className, "data-testid": testId, ...pro
         className={cn(
           "pointer-events-auto w-full max-w-xl bg-surface-elevated shadow-sm",
           // On a phone the words take the whole width and the buttons sit under them, at the end.
-          "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ml-auto",
+          "max-sm:has-data-[slot=item-actions]:*:data-[slot=item-content]:basis-full max-sm:*:data-[slot=item-actions]:ms-auto",
           "animate-in fade-in-0 slide-in-from-bottom-4 duration-(--motion-slow)",
           className,
         )}

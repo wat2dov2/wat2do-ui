@@ -43,8 +43,8 @@ export function TicketPass({ ticket, children }: TicketPassProps) {
   return (
     <Card data-slot="ticket-pass">
       <CardHeader>
-        <CardTitle>{ticket.event_title}</CardTitle>
-        {ticket.club_name ? <CardDescription>{ticket.club_name}</CardDescription> : null}
+        <CardTitle dir="auto">{ticket.event_title}</CardTitle>
+        {ticket.club_name ? <CardDescription dir="auto">{ticket.club_name}</CardDescription> : null}
         <CardAction>
           <TicketStatusBadge status={ticket.status} checkedInAt={ticket.checked_in_at} />
         </CardAction>
@@ -69,7 +69,7 @@ export function TicketPass({ ticket, children }: TicketPassProps) {
               <Item key={label} size="sm" variant="muted">
                 <ItemContent>
                   <ItemDescription>{label}</ItemDescription>
-                  <ItemTitle>{value}</ItemTitle>
+                  <ItemTitle dir="auto">{value}</ItemTitle>
                 </ItemContent>
               </Item>
             ))}

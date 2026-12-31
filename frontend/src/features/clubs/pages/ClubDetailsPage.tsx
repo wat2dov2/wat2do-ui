@@ -113,7 +113,7 @@ function ClubDetailsContent({
                     />
                   }
                 >
-                  {club.club_name}
+                  <span dir="auto">{club.club_name}</span>
                   {club.verified ? <ClubVerifiedCheck clubName={club.club_name} size="heading" /> : null}
                 </ClubHeaderTitle>
               }

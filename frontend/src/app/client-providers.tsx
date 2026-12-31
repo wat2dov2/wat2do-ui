@@ -2,6 +2,7 @@
 
 import "@/app/english-locale";
 import { createContext, lazy, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Direction } from "radix-ui";
 import { I18nextProvider } from "react-i18next";
 import i18n, { englishI18n, getStoredLanguage } from "@/shared/lib/i18n";
 import { loadLanguage } from "@/shared/lib/loadLanguage";
@@ -20,6 +21,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { getQueryClient } from "@/shared/lib/queryClient";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import type { SchoolSummary } from "@/shared/api/schools.api";
+import { getLanguageByCode } from "@/shared/constants/languages";
 import { DEFAULT_SCHOOL } from "@/shared/constants/schools";
 import { registerBuildingTable, type CampusBuilding } from "@/shared/lib/campusBuildings";
 import { ServerClockContext } from "@/shared/hooks/usePageClock";
@@ -81,7 +83,7 @@ function subscribeToLanguage(onChange: () => void) {
   i18n.on("languageChanged", onChange);
   return () => { i18n.off("languageChanged", onChange); };
 }
-const pageTranslations = () => (i18n.language === "en" ? englishI18n : i18n);
+const pageLanguage = () => i18n.language;
 
 interface ClientProvidersProps {
   children: ReactNode;
@@ -105,7 +107,8 @@ export function ClientProviders({
   // The page's content arrives after the shell and can hydrate once the reader's
   // language is on. Told of the switch by context, React never hydrates the
   // server's English as another language (error #418).
-  const translations = useSyncExternalStore(subscribeToLanguage, pageTranslations, () => englishI18n);
+  const language = useSyncExternalStore(subscribeToLanguage, pageLanguage, () => "en");
+  const translations = language === "en" ? englishI18n : i18n;
   const [queryClient] = useState(() => {
     // What the server rendered the page with, known before anything below renders.
     registerBuildingTable(initialSchool, initialBuildings);
@@ -209,7 +212,10 @@ export function ClientProviders({
                 </Suspense>
               ) : null}
               <ServerClockContext.Provider value={serverClock}>
-                <I18nextProvider i18n={translations}>{children}</I18nextProvider>
+                <I18nextProvider i18n={translations}>
+                  {/* Radix takes every part it draws (menus, selects, tabs and what is in them) for left-to-right unless told. */}
+                  <Direction.Provider dir={getLanguageByCode(language)?.direction ?? "ltr"}>{children}</Direction.Provider>
+                </I18nextProvider>
               </ServerClockContext.Provider>
             </AuthReadyContext.Provider>
           </RequestSchoolContext.Provider>

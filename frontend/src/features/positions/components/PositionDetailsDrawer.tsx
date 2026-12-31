@@ -56,7 +56,7 @@ function PositionDetailItem({
       </ItemMedia>
       <ItemContent className="w-full">
         <ItemTitle>{label}</ItemTitle>
-        <ItemDescription length="full">{value}</ItemDescription>
+        <ItemDescription dir="auto" length="full">{value}</ItemDescription>
       </ItemContent>
     </Item>
   );
@@ -91,7 +91,7 @@ export function PositionDetailsDrawer({
       <DrawerContent size="detail">
         {position ? (
           <>
-            <DrawerHeader className="text-left" navigation={{ previous: previous ? () => onSelect(previous) : undefined, next: next ? () => onSelect(next) : undefined }}>
+            <DrawerHeader className="text-start" navigation={{ previous: previous ? () => onSelect(previous) : undefined, next: next ? () => onSelect(next) : undefined }}>
               <Stack direction="horizontal" justify="end" gap={2} wrap>
                 <SavePositionButton positionId={position.id} />
                 {sourceHref ? (
@@ -139,7 +139,7 @@ export function PositionDetailsDrawer({
 
                 <Stack gap={6}>
                   <Stack gap={2} align="start">
-                    <DrawerTitle className="text-left text-2xl font-bold leading-tight sm:text-3xl">
+                    <DrawerTitle dir="auto" className="text-2xl font-bold leading-tight sm:text-3xl">
                       {position.title}
                     </DrawerTitle>
                     <AddedAt value={position.added_at} timeZone={getSchoolTimezone(position.school)} />
@@ -188,16 +188,16 @@ export function PositionDetailsDrawer({
                   </FormGrid>
 
                   <Section variant="divided" title={t("positions.aboutPosition")}>
-                    <p className="whitespace-pre-line text-sm text-muted-foreground">
+                    <p dir="auto" className="whitespace-pre-line text-sm text-muted-foreground">
                       {position.description}
                     </p>
                   </Section>
 
                   {position.requirements.length > 0 ? (
                     <Section variant="divided" title={t("positions.requirements")}>
-                      <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                      <ul className="list-disc space-y-2 ps-5 text-sm text-muted-foreground">
                         {position.requirements.map((requirement) => (
-                          <li key={requirement}>{requirement}</li>
+                          <li key={requirement}><span dir="auto">{requirement}</span></li>
                         ))}
                       </ul>
                     </Section>

@@ -190,7 +190,7 @@ export function EventFormStep({
           {showHeading ? (
             <div className="mb-5 sm:mb-7">
               <div className="flex flex-col items-end gap-3 sm:flex-row sm:justify-between sm:gap-4">
-                <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2 self-start pr-10 sm:pr-0">
+                <div className="flex min-h-9 min-w-0 flex-1 items-center gap-2 self-start pe-10 sm:pe-0">
                   {onBack && (
                     <Button
                       type="button"

@@ -106,6 +106,8 @@ for (const transition of ["explicit logout", "rejected session", "cross-tab logo
           useSyncExternalStore: () => undefined,
         };
         if (id === "react/jsx-runtime") return { jsx: () => null, jsxs: () => null };
+        if (id === "radix-ui") return { Direction: { Provider: () => null } };
+        if (id === "@/shared/constants/languages") return { getLanguageByCode: () => undefined };
         if (id === "@/shared/lib/queryClient") return { getQueryClient: () => client };
         if (id === "@/shared/lib/queryKeys") return { queryKeys };
         if (id === "@/shared/services/apiClient") return { setOnAfterRefresh: () => undefined };

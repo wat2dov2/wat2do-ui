@@ -77,7 +77,7 @@ export function EventSuccessScreen({
                 : t("events.eventCreatedDesc")}
           </p>
 
-          <div className="w-full rounded-lg p-4 text-left bg-secondary space-y-1">
+          <div className="w-full rounded-lg p-4 text-start bg-secondary space-y-1">
             <p className="font-medium text-foreground">{formData.title}</p>
             {event ? (
               <>

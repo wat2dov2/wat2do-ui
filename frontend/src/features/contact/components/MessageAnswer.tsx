@@ -50,7 +50,7 @@ function AnswerPositionRow({ position, onFollow }: { position: SiteMessageAnswer
       size="xs"
       media={<IconTile icon={Briefcase} />}
       title={position.title}
-      description={position.club}
+      description={<span dir="auto">{position.club}</span>}
       target={{
         href: ROUTES.POSITIONS,
         onFollow: () => {
@@ -95,7 +95,7 @@ export function MessageAnswer({ answer, labelled, onFollow }: MessageAnswerProps
               {answer.can_write_back ? null : <span className="block">{t("siteMessage.leaveEmail")}</span>}
             </p>
           ) : (
-            <p dir="auto" className="whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
+            <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
           )}
           {answer.events.length + answer.positions.length > 0 ? (
             <Stack gap={2}>

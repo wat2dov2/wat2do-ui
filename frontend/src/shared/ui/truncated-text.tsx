@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { cn } from "@/shared/lib/utils";
 
 interface TruncatedTextProps {
-  /** Full text. Rendered clipped, and revealed on hover only when it overflows. */
+  /** Full text, such as a club's name. Rendered clipped, and revealed on hover only when it overflows. */
   text: string;
   className?: string;
 }
@@ -31,6 +31,7 @@ export function TruncatedText({ text, className }: TruncatedTextProps) {
       <TooltipTrigger asChild>
         <span
           ref={textRef}
+          dir="auto"
           className={cn("block min-w-0 truncate", className)}
           onMouseEnter={syncOverflow}
           onFocus={syncOverflow}
@@ -38,7 +39,7 @@ export function TruncatedText({ text, className }: TruncatedTextProps) {
           {text}
         </span>
       </TooltipTrigger>
-      <TooltipContent className="max-w-xs break-words">{text}</TooltipContent>
+      <TooltipContent dir="auto" className="max-w-xs break-words">{text}</TooltipContent>
     </Tooltip>
   );
 }

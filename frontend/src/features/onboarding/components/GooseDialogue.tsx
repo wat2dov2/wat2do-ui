@@ -38,12 +38,12 @@ export function GooseDialogue({
         />
 
         {message === undefined ? (
-          <p className="text-left text-lg leading-relaxed">
+          <p className="text-start text-lg leading-relaxed">
             <SkeletonLine className="w-2/3" />
           </p>
         ) : (
         <p
-          className="text-left text-lg text-foreground leading-relaxed cursor-pointer"
+          className="text-start text-lg text-foreground leading-relaxed cursor-pointer"
           role={!done ? "button" : undefined}
           tabIndex={!done ? 0 : undefined}
           onMouseDown={!done ? skip : undefined}

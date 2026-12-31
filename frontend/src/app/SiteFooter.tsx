@@ -130,6 +130,7 @@ export function SiteFooter() {
                   src={navLogo}
                 />
                 <Link
+                  dir="auto"
                   href={instagramHref}
                   target="_blank"
                   rel="noopener noreferrer"

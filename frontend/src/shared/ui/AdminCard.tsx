@@ -35,7 +35,7 @@ export function AdminCard({
   className = "",
 }: AdminCardProps) {
   const { t, i18n } = useTranslation();
-  const baseClasses = "bg-surface text-foreground hover:bg-surface-hover rounded-xl p-6 flex flex-col items-start gap-3 transition-colors text-left border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const baseClasses = "bg-surface text-foreground hover:bg-surface-hover rounded-xl p-6 flex flex-col items-start gap-3 transition-colors text-start border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   // Waiting work and alerts turn amber while there is any; totals stay neutral.
   const counts = [
     ...pendingCounts.map(({ label, count }) => ({ label, count, flagged: Boolean(count), text: (value: string) => t("admin.pendingCount", { label, value }) })),

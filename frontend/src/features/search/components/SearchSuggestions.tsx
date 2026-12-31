@@ -8,6 +8,7 @@ import { findableEvents, suggestFor } from "@/features/search/lib/searchSuggesti
 import { SEARCH_INPUT_SELECTOR } from "@/shared/constants/ui";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event, EventHostScope } from "@/shared/types";
+import { DatedLine } from "@/shared/ui/dated-line";
 import { ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 import { PopoverAnchor } from "@/shared/ui/popover";
 import { SuggestionPopover, useSuggestionList, type InputSuggestions, type SuggestionComboboxProps } from "@/shared/ui/suggestion-input";
@@ -78,11 +79,9 @@ export function SearchSuggestions({ school, hostScope, nonClubs, currentTimeMs, 
         <>
           <ImageTile src={event.source_image_url ?? null} kind="poster" fallback={<Calendar className="size-4 text-muted-foreground" />} />
           <ItemContent>
-            <ItemTitle><span className="line-clamp-1">{event.title}</span></ItemTitle>
+            <ItemTitle><span dir="auto" className="line-clamp-1">{event.title}</span></ItemTitle>
             <ItemDescription>
-              <span className="line-clamp-1">
-                {[formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US", new Date(currentTimeMs ?? 0)), event.club].filter(Boolean).join(" · ")}
-              </span>
+              <DatedLine date={formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US", new Date(currentTimeMs ?? 0))} text={event.club} />
             </ItemDescription>
           </ItemContent>
         </>

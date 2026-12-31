@@ -355,7 +355,7 @@ test("discovery headings show one latest-item placeholder without exposing place
   expect(loaded).not.toContain('data-slot="skeleton"');
   // The arrival age reads as secondary: muted shade, while the title keeps the link colour.
   expect(loaded).toMatch(/<span class="shrink-0 text-muted-foreground">added [^<]+<\/span>/);
-  expect(loaded).toMatch(/<span class="min-w-0 truncate">Campus lunch<\/span>/);
+  expect(loaded).toMatch(/<span dir="auto" class="min-w-0 truncate">Campus lunch<\/span>/);
 });
 
 test("a list page's title is its one h1, above the bar that sticks, and its loading stand-in has none", () => {
@@ -676,11 +676,15 @@ test("the load failure notice offers to try again and shows a retry under way", 
 
 test("an unavailable integer filter disables its actual popover trigger", () => {
   const { IntegerFilter } = loadComponent("shared/ui/integer-filter") as typeof import("../src/shared/ui/integer-filter");
-  const html = renderToStaticMarkup(createElement(IntegerFilter, {
-    value: 0, active: false, disabled: true, onChange: () => {}, label: ">0 going", inputLabel: "Minimum going",
+  const render = (label: string) => renderToStaticMarkup(createElement(IntegerFilter, {
+    value: 0, active: false, disabled: true, onChange: () => {}, label, inputLabel: "Minimum going",
   }));
+  const html = render("0 going");
   expect(html).toMatch(/<button[^>]*disabled=""/);
   expect(html).toContain('aria-expanded="false"');
+  // The sign stays before its number in every language.
+  expect(html).toContain('<span dir="ltr">&gt;0</span> going');
+  expect(render("۰ رویداد")).toContain('<span dir="ltr">&gt;۰</span> رویداد');
 });
 
 

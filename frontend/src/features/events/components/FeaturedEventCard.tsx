@@ -9,6 +9,7 @@ import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
 import { AvatarStack } from "@/shared/ui/avatar-stack";
+import { DatedLine } from "@/shared/ui/dated-line";
 import { LazyImage } from "@/shared/ui/lazy-image";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { Event } from "@/shared/types";
@@ -46,8 +47,6 @@ export function FeaturedEventCard({ event, onEventClick, priority = false }: Fea
   ].filter(host => host.name);
   const hostName = event.club?.trim() ?? "";
   const cohostNames = (event.cohosts ?? []).map(club => club.club_name).filter(Boolean).join(", ");
-  // The day and the place; the time waits on the event itself.
-  const facts = [formatCardDate(event, timezone, language, new Date(pageClock())), event.location?.trim()].filter(Boolean);
 
   return (
     <article data-slot="featured-event-card" className={CARD_CLASS}>
@@ -80,7 +79,8 @@ export function FeaturedEventCard({ event, onEventClick, priority = false }: Fea
               <ClubNames hostName={hostName} cohostNames={cohostNames} verified={Boolean(event.verified)} />
             </Stack>
           ) : null}
-          <p className="line-clamp-1 text-xs font-medium">{facts.join(" · ")}</p>
+          {/* The day and the place; the time waits on the event itself. */}
+          <DatedLine date={formatCardDate(event, timezone, language, new Date(pageClock()))} text={event.location?.trim()} className="text-xs font-medium" />
         </Stack>
       </Stack>
     </article>
@@ -93,11 +93,11 @@ export function FeaturedEventCard({ event, onEventClick, priority = false }: Fea
  */
 function ClubNames({ hostName, cohostNames, verified }: { hostName: string; cohostNames: string; verified: boolean }) {
   return (
-    <p data-slot="featured-event-clubs" className="flex min-w-0 items-center text-left text-xs text-on-media-muted">
+    <p dir="auto" data-slot="featured-event-clubs" className="flex min-w-0 items-center text-xs text-on-media-muted">
       {hostName ? <span className="min-w-0 truncate">{hostName}</span> : null}
       {hostName && verified ? (
         // The overlay ignores the pointer so taps reach the card; the check takes them for its tooltip.
-        <span className="pointer-events-auto ml-1 flex shrink-0">
+        <span className="pointer-events-auto ms-1 flex shrink-0">
           <ClubVerifiedCheck clubName={hostName} />
         </span>
       ) : null}
@@ -117,7 +117,7 @@ function PosterTitle({ title, svg }: { title: string; svg: string }) {
 /** A title set as text, smaller the longer it is, and never more than three lines. */
 function TextTitle({ title }: { title: string }) {
   const size = title.length <= 18 ? "text-3xl sm:text-4xl" : title.length <= 36 ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl";
-  return <h3 className={cn("line-clamp-3 text-balance font-bold leading-tight", size)}>{title}</h3>;
+  return <h3 dir="auto" className={cn("line-clamp-3 text-balance font-bold leading-tight", size)}>{title}</h3>;
 }
 
 /** A featured card before its event arrives, the same size. */

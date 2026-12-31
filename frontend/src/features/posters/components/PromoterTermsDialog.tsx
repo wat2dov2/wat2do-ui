@@ -134,7 +134,7 @@ export function PromoterTermsDialog({
               </Button>
               {/* Above the button on a phone (the footer stacks in reverse), before it on wider screens. */}
               {!hasReachedEnd && (
-                <DialogDescription className="text-center sm:order-first sm:mr-auto sm:text-left">
+                <DialogDescription className="text-center sm:order-first sm:me-auto sm:text-start">
                   {t("posters.terms.scrollToAccept")}
                 </DialogDescription>
               )}

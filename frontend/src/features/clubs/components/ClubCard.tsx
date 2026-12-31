@@ -142,7 +142,7 @@ function ClubCardComponent({
       </div>
 
       <div className={CLUB_CARD_CLASSES.name}>
-        <h3 className={CLUB_CARD_CLASSES.title}>
+        <h3 dir="auto" className={CLUB_CARD_CLASSES.title}>
           {hasPage ? (
             <NextLink href={clubPagePath(club.id)} className="outline-none">
               {club.club_name}
@@ -158,7 +158,7 @@ function ClubCardComponent({
               </span>
             ) : null}
             {showHandle ? (
-              <p data-slot="club-card-handle" className={CLUB_CARD_CLASSES.handle}>
+              <p dir="auto" data-slot="club-card-handle" className={CLUB_CARD_CLASSES.handle}>
                 {socialHandle}
               </p>
             ) : null}

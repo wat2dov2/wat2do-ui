@@ -43,8 +43,8 @@ export function ClubPicker({ options, selected, onChange }: ClubPickerProps) {
             selected={checked}
             onClick={() => onChange(checked ? selected.filter(club => club !== option.value) : [...selected, option.value])}
           >
-            <span className="min-w-0 truncate">{option.value}</span>
-            <span className="ml-auto text-xs tabular-nums text-muted-foreground in-data-[selected=true]:text-current">{option.count}</span>
+            <span dir="auto" className="min-w-0 truncate">{option.value}</span>
+            <span className="ms-auto text-xs tabular-nums text-muted-foreground in-data-[selected=true]:text-current">{option.count}</span>
           </Button>
         );
       })}

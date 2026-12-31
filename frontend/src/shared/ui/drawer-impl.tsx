@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Direction } from "radix-ui"
 import { Drawer as DrawerPrimitive } from "vaul"
 
 import { COARSE_POINTER_MEDIA, useCoarsePointer } from "@/shared/hooks/useCoarsePointer"
@@ -126,6 +127,7 @@ function DrawerHeader({ className, children, navigation, icon: Icon, ...props }:
   icon?: LucideIcon
 }) {
   const { t } = useTranslation()
+  const direction = Direction.useDirection()
   const container = useDrawerPortalContainer()
   React.useEffect(() => {
     if (!navigation || !container) return
@@ -135,12 +137,13 @@ function DrawerHeader({ className, children, navigation, icon: Icon, ...props }:
       if (target instanceof Element && target.closest('input,textarea,select,[contenteditable=true],[role=combobox],[role=listbox],[role=menu]')) return
       const dialogs = document.querySelectorAll('[role=dialog][data-state=open]')
       if (dialogs.length && dialogs[dialogs.length - 1] !== container) return
-      const navigate = event.key === "ArrowLeft" ? navigation.previous : event.key === "ArrowRight" ? navigation.next : undefined
+      const [previousKey, nextKey] = direction === "rtl" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"]
+      const navigate = event.key === previousKey ? navigation.previous : event.key === nextKey ? navigation.next : undefined
       if (navigate) { event.preventDefault(); navigate() }
     }
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [container, navigation])
+  }, [container, direction, navigation])
   return (
     <div
       data-slot="drawer-header"

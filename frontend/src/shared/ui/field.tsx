@@ -178,7 +178,7 @@ function FieldError({
       content = uniqueErrors[0]?.message
     } else {
       content = (
-        <ul className="ml-4 flex list-disc flex-col gap-1">
+        <ul className="ms-4 flex list-disc flex-col gap-1">
           {uniqueErrors.map(
             (error) =>
               error?.message && <li key={error.message}>{error.message}</li>

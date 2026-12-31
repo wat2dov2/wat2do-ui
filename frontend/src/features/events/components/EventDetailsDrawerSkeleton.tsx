@@ -16,7 +16,7 @@ const ignore = () => {};
 export function EventDetailsDrawerSkeleton() {
   return (
     <>
-      <DrawerHeader className="text-left" navigation={{}}>
+      <DrawerHeader className="text-start" navigation={{}}>
         <Stack direction="horizontal" justify="end" align="center" gap={3} wrap>
           <EventActionsPlaceholder />
         </Stack>

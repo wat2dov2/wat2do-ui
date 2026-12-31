@@ -11,7 +11,7 @@ import type { ApiPremiumResponse } from "@/shared/generated";
 import { PageHeader, Stack } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
-import { PageCountHeading } from "@/shared/ui/page-count-heading";
+import { PageCountHeading, PLACEHOLDER_COUNT } from "@/shared/ui/page-count-heading";
 import { SchoolCombobox } from "@/shared/ui/school-combobox";
 import { SteadyLabel } from "@/shared/ui/steady-label";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
@@ -73,7 +73,7 @@ export function CareerList({ offer }: { offer: ApiPremiumResponse }) {
   ));
 
   const heading = (
-    <PageCountHeading count={total} label={t(`premium.list.${kind}`, { count: total ?? 2 })} as="h2" />
+    <PageCountHeading count={total} label={t(`premium.list.${kind}`, { count: total ?? PLACEHOLDER_COUNT })} as="h2" />
   );
   const kinds = (
     <Tabs value={kind} onValueChange={(next) => { setKind(next as ListKind); reset(); }}>

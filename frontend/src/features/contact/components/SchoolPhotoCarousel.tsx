@@ -10,6 +10,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { BadgeMask } from "@/shared/ui/badge-mask";
 import { EventImageCutout, useEventImageCutouts } from "@/shared/ui/event-image-cutout";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Direction } from "radix-ui";
 import photo0 from "@/assets/utsg-university-college.webp";
 import photo1 from "@/assets/york-stadium-selfie.webp";
 import photo2 from "@/assets/ocad-sharp-centre.webp";
@@ -44,6 +45,8 @@ const schoolPhotos = [
 /** Manual navigation keeps photos still for reading and avoids autoplay downloads. */
 export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean }) {
   const { t } = useTranslation();
+  /** What the photo to the right is: the next one, or the previous one in a right-to-left page. */
+  const rightward = Direction.useDirection() === "rtl" ? -1 : 1;
   const school = useRequestSchool();
   const Title = isLoading ? "p" : "h1";
   const photos = useMemo(() => [
@@ -82,7 +85,7 @@ export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean
         onKeyDown={(event) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          navigate(event.key === "ArrowRight" ? 1 : -1);
+          navigate(event.key === "ArrowRight" ? rightward : -rightward);
         }}
       >
         <div
@@ -94,7 +97,7 @@ export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean
             if (touchStart.current === null) return;
             const distance = touchStart.current - event.changedTouches[0].clientX;
             touchStart.current = null;
-            if (Math.abs(distance) > 50) navigate(distance > 0 ? 1 : -1);
+            if (Math.abs(distance) > 50) navigate(distance > 0 ? rightward : -rightward);
           }}
         >
           <EventImageCutout

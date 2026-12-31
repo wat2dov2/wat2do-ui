@@ -8,7 +8,7 @@ import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
-import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
+import { PageCountHeading, PLACEHOLDER_COUNT, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
 import { SwitchField } from "@/shared/ui/switch-field";
 
@@ -43,7 +43,7 @@ export function PositionsPageHeader({ state, count, updatedAtMs, placeholder, la
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
-        label={t(state.past ? "positions.pastPosition" : "positions.position", { count: count ?? 2 })}
+        label={t(state.past ? "positions.pastPosition" : "positions.position", { count: count ?? PLACEHOLDER_COUNT })}
         latest={latest}
       />
       <SubmittedSearchInput
