@@ -102,7 +102,7 @@ jobs:
     name: Loading states keep their layout
     # Pinned: ubuntu-latest moved to 26.04 on 2026-11-10 and Playwright cannot install Chromium there yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
@@ -117,6 +117,18 @@ jobs:
       - name: Install dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Read the Playwright version
+        id: playwright
+        working-directory: frontend
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # The download took six minutes on 2026-12-31 and the job ran out of time. Each Playwright version has its own browser.
+      - name: Keep the browser between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Chromium
         working-directory: frontend

@@ -121,8 +121,8 @@
       "ctaWithoutPost": "Esemény megnézése"
     },
     "termStart": {
-      "spring": "{{date}}: indul a tavaszi szemeszter. Figyelj, hamarosan özönlenek az események! 🎒",
-      "winter": "{{date}}: indul a téli szemeszter. Figyelj, hamarosan özönlenek az események! 🎒"
+      "spring": "A tavaszi szemeszter kezdete: {{date}}. Figyelj, hamarosan özönlenek az események! 🎒",
+      "winter": "A téli szemeszter kezdete: {{date}}. Figyelj, hamarosan özönlenek az események! 🎒"
     }
   },
   "cookieChoice": {
