@@ -95,7 +95,9 @@ for (const [size, viewport] of Object.entries(SCREENS)) {
       test("joining leads through the payment to the welcome", async ({ page, next }) => {
         const tier = await open(page, next, "/next", { confirmsAfter: 1 });
         await page.getByText("$12 a term").click();
-        await page.getByRole("button", { name: "Join for $12 a term" }).click();
+        // The button under the list follows the plan picked at the top.
+        await expect(page.getByRole("button", { name: /^Join for/ })).toHaveText(["Join for $12 a term", "Join for $12 a term"]);
+        await page.getByRole("button", { name: "Join for $12 a term" }).last().click();
         await expect(page.getByText("Confirming your payment. This takes a few seconds.")).toBeVisible();
         await picture(page, "confirming");
         await expect(page.getByRole("heading", { name: "You're in, Alex." })).toBeVisible();
