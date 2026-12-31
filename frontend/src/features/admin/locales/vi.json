@@ -727,9 +727,7 @@
       "whyFit": "Vì sao phù hợp",
       "claimLink": "Liên kết nhận quản lý",
       "notes": "Ghi chú",
-      "saveNotes": "Lưu ghi chú",
-      "copy": "Sao chép",
-      "copyFailed": "Không sao chép được. Hãy chọn văn bản và tự sao chép."
+      "saveNotes": "Lưu ghi chú"
     },
     "clubSubmissionDetails": {
       "records": "Chi tiết bản ghi",

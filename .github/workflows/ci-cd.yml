@@ -153,6 +153,14 @@ jobs:
         # Its own output folder: a picture of each page is kept with the measurements.
         run: npx playwright test e2e/empty-pages.spec.ts --project=chromium --workers=1 --output=test-results/empty-pages || { tail -50 next.log; exit 1; }
 
+      - name: Wat's Next shows its offer, list and billing to the preview account alone
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+        # Its own output folder too: a picture of each state is kept with the measurements.
+        run: npx playwright test e2e/career-tier.spec.ts --project=chromium --workers=1 --output=test-results/career-tier || { tail -50 next.log; exit 1; }
+
       - name: Server HTML puts metadata in the head and answers with real status codes
         if: ${{ !cancelled() }}
         working-directory: frontend

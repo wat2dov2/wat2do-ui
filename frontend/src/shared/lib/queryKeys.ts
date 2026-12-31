@@ -95,6 +95,7 @@ export const queryKeys = {
   user: {
     all: ["user"] as const,
   },
+  previewAccount: (email: string) => ["preview-account", email] as const,
   events: {
     all: ["events"] as const,
     detail: (eventId: number) =>
@@ -134,6 +135,15 @@ export const queryKeys = {
   savedEvents: {
     all: ["saved-events"] as const,
     byUser: (userId: string) => [...queryKeys.savedEvents.all, userId] as const,
+  },
+  premium: {
+    all: ["premium"] as const,
+    offer: (userId: string) => [...queryKeys.premium.all, "offer", userId] as const,
+    /** By `access` too: joining unlocks the list, so what was read before it is another list. */
+    list: (kind: "events" | "positions", access: string, filters: object) => [...queryKeys.premium.all, kind, access, filters] as const,
+    billing: () => [...queryKeys.premium.all, "billing"] as const,
+    apiKeys: () => [...queryKeys.premium.all, "api-keys"] as const,
+    dataSample: () => [...queryKeys.premium.all, "data-sample"] as const,
   },
   mySubmissions: {
     all: ["my-submissions"] as const,

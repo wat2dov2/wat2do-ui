@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import type { OutreachLead } from "@/features/admin/api/admin.api";
 import { FormalityBadge } from "@/features/admin/components/outreach/FormalityBadge";
 import { gmailComposeUrl } from "@/features/admin/components/outreach/gmailCompose";
-import { useCopyText } from "@/shared/hooks/useCopyText";
 import { DialogBody, FormActions, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
+import { CopyButton } from "@/shared/ui/copy-button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
-import { Check, Copy, ExternalLink, Mail } from "lucide-react";
+import { ExternalLink, Mail } from "lucide-react";
 import { FormTextarea } from "@/shared/ui/form-field";
 import { ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
 import { LoadingButton } from "@/shared/ui/loading-button";
@@ -68,7 +68,7 @@ function LeadDetails({ lead, isSaving, onSaveNotes }: Omit<LeadDetailsDialogProp
             <ItemContent key={section.title}>
               <Stack direction="horizontal" justify="between" align="center" gap={2}>
                 <ItemTitle>{section.title}</ItemTitle>
-                <CopyButton text={section.copy} />
+                <CopyButton text={section.copy} variant="ghost" />
               </Stack>
               <ItemDescription length="full">{section.text}</ItemDescription>
             </ItemContent>
@@ -96,16 +96,5 @@ function LeadDetails({ lead, isSaving, onSaveNotes }: Omit<LeadDetailsDialogProp
         </Stack>
       </DialogBody>
     </>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const { t } = useTranslation();
-  const { copied, copy } = useCopyText();
-  return (
-    <Button type="button" variant="ghost" size="sm"
-      onClick={() => void copy(text, { copied: t("common.copied"), failed: t("admin.outreach.copyFailed") })}>
-      {copied ? <Check /> : <Copy />}{t("admin.outreach.copy")}
-    </Button>
   );
 }

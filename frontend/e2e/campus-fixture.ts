@@ -3,6 +3,7 @@ import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import sharp from "sharp";
 import { mockApi } from "./api-fixture";
 import siteMessageChallenge from "./site-message-challenge.json" with { type: "json" };
+import { PREVIEW_EMAIL_HASH } from "../src/features/auth/lib/previewAccount";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
 /*
@@ -145,7 +146,7 @@ export const CLUBS = Array.from({ length: 140 }, (_, index) => makeClub(index));
 /** As many clubs as Waterloo lists, for a test of a long list. */
 export const MANY_CLUBS = Array.from({ length: 632 }, (_, index) => makeClub(index));
 
-const POSITIONS = Array.from({ length: 110 }, (_, index) => ({
+export const POSITIONS = Array.from({ length: 110 }, (_, index) => ({
   id: index + 1,
   title: ["VP Events", "Marketing Lead", "Photographer", "Treasurer", "Designer"][index % 5]!,
   description: "Plan and run our weekly events, work with sponsors and lead a team of volunteers through the term.",
@@ -180,6 +181,14 @@ export interface Gates {
   late: Gate;
 }
 
+/** Nothing is held back. */
+export function openGates() {
+  const gates = { data: new Gate(), late: new Gate() };
+  gates.data.open();
+  gates.late.open();
+  return gates;
+}
+
 let posterImages: Buffer[] | null = null;
 async function images() {
   if (posterImages) return posterImages;
@@ -193,6 +202,8 @@ async function images() {
 /** A signed-in visitor: the API restores their session and lists the club they run. */
 export interface Visitor {
   email: string;
+  /** Without one, the account has no name yet. */
+  name?: string;
   role: "user" | "admin";
   club: (typeof CLUBS)[number] | null;
 }
@@ -271,6 +282,8 @@ export async function installMocks(
     }
     if (path === `/schools/${school.slug}`) return json(school);
     if (path === "/site-banner") return json(null);
+    // The career tier answers so to everybody but the preview account.
+    if (path === "/premium") return json({ detail: "Not found" }, 404);
     if (path === "/site-messages/challenge") return json(siteMessageChallenge);
     if (path === "/site-messages") {
       const { reply = null, events = [], positions = [], canWriteBack = false, gate, refusal } = messageAnswer;
@@ -285,7 +298,7 @@ export async function installMocks(
     }
     if (path === "/users/me") {
       return visitor
-        ? json({ id: "user-1", email: visitor.email, school: "uwaterloo", role: visitor.role, interests: [], campus_events: false })
+        ? json({ id: "user-1", email: visitor.email, full_name: visitor.name ?? null, school: "uwaterloo", role: visitor.role, interests: [], campus_events: false })
         : json({ detail: "Not authenticated" }, 401);
     }
     if (path === "/clubs/mine") return json(visitor?.club ? [visitor.club] : []);
@@ -354,13 +367,23 @@ export async function cacheSignIn(page: Page, visitor: Visitor) {
   }, [STORAGE_KEYS.USER_EMAIL, STORAGE_KEYS.USER_PROFILE, {
     email: visitor.email,
     cached: {
-      id: "user-1", fullName: null, avatarUrl: null, faculty: "", interests: [], isFirstYear: false,
+      id: "user-1", fullName: visitor.name ?? null, avatarUrl: null, faculty: "", interests: [], isFirstYear: false,
       school: "uwaterloo", role: visitor.role, hasClub: clubs.length > 0, clubs,
       clubId: clubs[0]?.id ?? null, clubName: clubs[0]?.club_name ?? null,
       payoutEmail: null, promoterTosAcceptedAt: null, promoterTosVersion: null, campusEvents: false,
     },
   }] as const);
 }
+
+/** Makes this address the preview account's: the real one is kept only as a hash. */
+export const asPreviewAccount = (page: Page, email: string) =>
+  page.addInitScript(([address, hash]) => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (algorithm, data) =>
+      new TextDecoder().decode(data) === address
+        ? Uint8Array.from(hash.match(/../g)!, byte => parseInt(byte, 16)).buffer
+        : digest(algorithm, data);
+  }, [email, PREVIEW_EMAIL_HASH] as const);
 
 /** Works a filter chip where the page's width put it: in the filter row, or in the More filters sheet, which is closed again. */
 export async function withFilter(page: Page, name: string, work: (chip: Locator) => Promise<void>) {
@@ -380,6 +403,14 @@ export async function withFilter(page: Page, name: string, work: (chip: Locator)
   await work(sheet.getByRole("button", { name, exact: true }));
   await page.keyboard.press("Escape");
   await expect(sheet).toHaveCount(0);
+}
+
+/** Nothing on the page runs off its side. */
+export async function expectNothingCutOff(page: Page) {
+  expect(await page.evaluate(() => {
+    const scroller = document.querySelector(".main-content-grid") ?? document.documentElement;
+    return scroller.scrollWidth - scroller.clientWidth;
+  })).toBeLessThanOrEqual(0);
 }
 
 /** Lets fonts, lazy chunks, images and entrance animations finish before measuring. */

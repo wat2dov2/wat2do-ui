@@ -4,12 +4,12 @@
  */
 
 import { Badge } from "@/shared/ui/badge";
-import { Calendar, Clock, Instagram, MapPin, type LucideIcon } from "lucide-react";
+import { Building2, Calendar, Clock, Instagram, MapPin, type LucideIcon } from "lucide-react";
 import { Link } from "@/shared/ui/link";
 import { SkeletonLine } from "@/shared/ui/skeleton";
 import { TapTooltip } from "@/shared/ui/tooltip";
 import { cn } from "@/shared/lib/utils";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 export interface CardBadge {
   /** Always set: the badge's text or, for an icon-only badge, its accessible name. */
@@ -97,7 +97,7 @@ const BADGE_SLOT_CLASS = "flex h-[1lh] min-w-0 max-w-full items-center justify-e
 
 interface EventCardMetadataLineProps {
   icon: LucideIcon;
-  slot: "date" | "time" | "location" | "instagram";
+  slot: "date" | "time" | "location" | "instagram" | "companies";
   text: string;
   textClassName: string;
 }
@@ -158,6 +158,10 @@ interface EventCardContentProps {
   interactive?: boolean;
   /** Popularity line, e.g. "12 clicks · 3 notified". */
   statsLabel?: string;
+  /** Where the event is, on a list of many schools. It takes the popularity line's place. */
+  note?: ReactNode;
+  /** The companies taking part. An empty string holds their line, so a list's cards share one height. */
+  companies?: string;
   /**
    * Hold two title lines even for a one-line title, so a card is exactly as tall
    * as its loading placeholder, which draws two.
@@ -186,6 +190,8 @@ export function EventCardContent({
   badges = EMPTY_BADGES,
   interactive = true,
   statsLabel,
+  note,
+  companies,
   reserveTitleLines = false,
   reserveStatsLine = false,
   className,
@@ -214,7 +220,9 @@ export function EventCardContent({
               title
             )}
           </h3>
-          {statsLabel || reserveStatsLine ? (
+          {note ? (
+            <div data-slot="event-card-note" className={cn(STATS_CLASS, textClassName)}>{note}</div>
+          ) : statsLabel || reserveStatsLine ? (
             <span
               aria-hidden={statsLabel ? undefined : true}
               className={cn(STATS_CLASS, badgeClassName)}
@@ -268,6 +276,16 @@ export function EventCardContent({
                   textClassName={secondaryTextClassName}
                 />
               ) : null}
+              {companies ? (
+                <EventCardMetadataLine
+                  icon={Building2}
+                  slot="companies"
+                  text={companies}
+                  textClassName={textClassName}
+                />
+              ) : companies === "" ? (
+                <span aria-hidden="true" className={METADATA_LINE_CLASS}>{"\u00a0"}</span>
+              ) : null}
             </div>
 
             {badges.length > 0 && (
@@ -302,13 +320,13 @@ export function EventCardContent({
 
 const TITLE_WIDTHS = ["w-full", "w-2/3"];
 const DESCRIPTION_WIDTHS = ["w-full", "w-4/5"];
-const METADATA_WIDTHS = ["w-1/2", "w-2/5", "w-3/5"];
+const METADATA_WIDTHS = ["w-1/2", "w-2/5", "w-3/5", "w-1/3"];
 
 interface EventCardContentSkeletonProps {
   titleLines?: 1 | 2;
   descriptionLines?: 0 | 2;
-  /** Date, time and location lines; position cards have none. */
-  metadataLines?: 0 | 3;
+  /** Date, time and location lines, and the companies' where a list has them; position cards have none. */
+  metadataLines?: 0 | 3 | 4;
 }
 
 /** The card text's loading face: the same boxes as EventCardContent, line for line. */
@@ -334,7 +352,7 @@ export function EventCardContentSkeleton({
         {metadataLines > 0 ? (
           <div data-skeleton-key="card-meta" className={METADATA_CLASS}>
             <div className={METADATA_LINES_CLASS}>
-              {METADATA_WIDTHS.map((width) => (
+              {METADATA_WIDTHS.slice(0, metadataLines).map((width) => (
                 <span key={width} className={METADATA_LINE_CLASS}><SkeletonLine className={width} /></span>
               ))}
             </div>

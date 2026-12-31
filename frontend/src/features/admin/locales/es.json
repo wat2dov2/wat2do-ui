@@ -727,9 +727,7 @@
       "whyFit": "Por qué encaja",
       "claimLink": "Enlace de reclamo",
       "notes": "Notas",
-      "saveNotes": "Guardar notas",
-      "copy": "Copiar",
-      "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú."
+      "saveNotes": "Guardar notas"
     },
     "clubSubmissionDetails": {
       "records": "Detalles del registro",

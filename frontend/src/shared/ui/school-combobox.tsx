@@ -14,11 +14,18 @@ import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { schoolSearchTerms } from "@/shared/lib/schoolSearch";
 import { useQuickUi } from "@/shared/store/quickUi.store";
 
+/** The choice of every school: it has no slug, so it filters nothing. */
+const everySchool = (name: string): SchoolSummary => ({
+  slug: "", name, primary_color: "", secondary_color: "", timezone: "", language: "en",
+});
+
 interface SchoolComboboxProps {
   value: string;
   onChange: (value: string) => void;
   id?: string;
   placeholder?: string;
+  /** Offers every school at once, as the empty value, under this name. */
+  allLabel?: string;
   variant?: SearchComboboxVariant;
   align?: "start" | "center" | "end";
   contentClassName?: string;
@@ -30,7 +37,8 @@ export function SchoolCombobox({
   value,
   onChange,
   id,
-  placeholder,
+  allLabel,
+  placeholder = allLabel,
   variant = "nav",
   align = "start",
   contentClassName,
@@ -84,6 +92,7 @@ export function SchoolCombobox({
       selectedKey={value}
       onSelect={(school) => onChange(school.slug)}
       items={items}
+      allOption={allLabel ? everySchool(allLabel) : undefined}
       getKey={(school) => school.slug}
       getLabel={(school) => school.name}
       getSearchTerms={schoolSearchTerms}
@@ -93,7 +102,7 @@ export function SchoolCombobox({
       isPlaceholder={!value && Boolean(placeholder)}
       renderTriggerLabel={renderTriggerLabel}
       triggerIcon={displaySchool ? <SchoolIcon school={resolveSchool(displaySchool)} /> : undefined}
-      renderItemIcon={(school) => <SchoolIcon school={school.slug} />}
+      renderItemIcon={(school) => (school.slug ? <SchoolIcon school={school.slug} /> : null)}
       // Each row starts with its crest; the selected school is marked by its highlight alone.
       showSelectedCheck={false}
       variant={variant}

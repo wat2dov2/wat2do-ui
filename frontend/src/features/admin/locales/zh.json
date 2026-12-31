@@ -727,9 +727,7 @@
       "whyFit": "为什么合适",
       "claimLink": "认领链接",
       "notes": "备注",
-      "saveNotes": "保存备注",
-      "copy": "复制",
-      "copyFailed": "无法复制。请选中文字自行复制。"
+      "saveNotes": "保存备注"
     },
     "clubSubmissionDetails": {
       "records": "记录详情",

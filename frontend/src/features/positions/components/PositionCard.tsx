@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PositionCardImage } from "@/features/positions/components/PositionCardImage";
 import {
@@ -16,6 +16,8 @@ interface PositionCardProps {
   onPositionClick: (position: Position) => void;
   imagePriority?: boolean;
   clickCount?: number;
+  /** The position's school, on a list of many schools. */
+  note?: ReactNode;
 }
 
 function PositionCardComponent({
@@ -23,6 +25,7 @@ function PositionCardComponent({
   onPositionClick,
   imagePriority = false,
   clickCount = 0,
+  note,
 }: PositionCardProps) {
   const { t } = useTranslation();
   const preferClick = useMobileClickActivation();
@@ -53,6 +56,7 @@ function PositionCardComponent({
         <EventCardContent
           title={position.title}
           description={position.description}
+          note={note}
           statsLabel={clickCount > 0 ? t("events.clickCount", { count: clickCount }) : undefined}
           reserveStatsLine
         />

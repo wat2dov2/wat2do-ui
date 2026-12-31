@@ -36,7 +36,7 @@ import { ROUTES } from "@/shared/constants/routes";
 import { AdminSearchBar } from "@/features/admin/components/shared/AdminSearchBar";
 import { AdminTableFilters } from "@/features/admin/components/shared/AdminTableFilters";
 import { AdminEmptyState } from "@/features/admin/components/shared/AdminEmptyState";
-import { AdminDeleteDialog } from "@/features/admin/components/shared/AdminDeleteDialog";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { RemoveClubButton } from "@/features/admin/components/shared/RemoveClubButton";
 import { AdminTable } from "@/features/admin/components/shared/AdminTable";
 import { toast } from "@/shared/hooks/use-toast";
@@ -584,7 +584,7 @@ export function AdminClubsPage() {
       />
       {selectedSubmission && <ClubSubmissionDetailsDrawer submission={selectedSubmission} onClose={() => setSelectedSubmissionId(null)} />}
       {selectedClaim && <ClaimDetailsDrawer claim={selectedClaim} onClose={() => setSelectedClaimId(null)} />}
-      <AdminDeleteDialog
+      <ConfirmDialog
         isOpen={deleteConfirmId !== null}
         onClose={() => setDeleteConfirmId(null)}
         onConfirm={() => deleteConfirmId != null && handleDelete(deleteConfirmId)}

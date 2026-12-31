@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
-import { useUserEmail } from "@/features/auth/hooks/useAuthState";
-import { isPreviewAccount } from "@/features/auth/lib/previewAccount";
+import { usePreviewAccount } from "@/features/auth/hooks/usePreviewAccount";
 import { setQuickUi, useQuickUi } from "@/shared/store/quickUi.store";
 
 /**
@@ -11,17 +10,10 @@ import { setQuickUi, useQuickUi } from "@/shared/store/quickUi.store";
  * carries `data-quick-ui`, which styles/quick-ui.css hangs its rules on.
  */
 export function QuickUiPreview(): null {
-  const email = useUserEmail();
+  const preview = usePreviewAccount();
   useEffect(() => {
-    if (email === null) return;
-    let current = true;
-    void isPreviewAccount(email).then((preview) => {
-      if (current) setQuickUi(preview);
-    });
-    return () => {
-      current = false;
-    };
-  }, [email]);
+    if (preview !== null) setQuickUi(preview);
+  }, [preview]);
 
   const on = useQuickUi();
   useEffect(() => {

@@ -60,6 +60,8 @@
     "done": "Tapos na",
     "close": "Isara",
     "copied": "Nakopya na",
+    "copy": "Kopyahin",
+    "copyFailed": "Hindi makopya. Piliin ang text at kopyahin ito nang mano-mano.",
     "closeDialog": "Isara ang dialogo",
     "select": "Pumili…",
     "selectPlaceholder": "Pumili...",

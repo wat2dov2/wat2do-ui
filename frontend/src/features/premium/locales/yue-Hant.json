@@ -1,0 +1,155 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "每個值得去嘅求職活動。",
+    "intro": "你學校嘅求職活動，加埋另外 {{schools}} 間學校嘅網上同開放活動。每月只需 {{price}}。",
+    "tag": {
+      "hello": "你好",
+      "myNameIs": "我叫"
+    },
+    "plans": {
+      "label": "付款方式",
+      "month": "每月 {{price}}",
+      "monthNote": "隨時可以取消",
+      "term": "每四個月 {{price}}",
+      "termNote": "即係每月 {{price}}",
+      "join": "加入，{{plan}}"
+    },
+    "testMode": {
+      "label": "測試模式",
+      "note": "唔會用到真錢。用卡號 4242 4242 4242 4242、任何未來日期同任何驗證碼付款就得。"
+    },
+    "joined": {
+      "title": "{{name}}，你已經加入咗。",
+      "titleNoName": "你已經加入咗。",
+      "text": "喺下面揀個範疇，睇下跟住有咩活動。",
+      "waiting": "確認緊你嘅付款，要幾秒鐘。",
+      "late": "今次付款慢過平時。一分鐘後再睇下啦。"
+    },
+    "list": {
+      "events": "個求職活動",
+      "events_other": "個求職活動",
+      "positions": "個求職職位",
+      "positions_other": "個求職職位",
+      "searchPlaceholder": "搜尋公司、範疇或學會",
+      "fields": "按範疇篩選",
+      "allSchools": "所有學校",
+      "online": "網上",
+      "open": "歡迎所有學校",
+      "emptyTitle": "而家呢度未有嘢",
+      "emptyText": "學會每日都有新帖。試下第二個範疇，或者清除篩選。"
+    },
+    "topics": {
+      "tech": "科技",
+      "consulting": "顧問",
+      "medicine": "醫學",
+      "mcat": "MCAT 備試",
+      "lsat": "LSAT 備試",
+      "finance": "金融",
+      "quant": "量化",
+      "law": "法律",
+      "engineering": "工程",
+      "networking": "人脈",
+      "resume_interview": "履歷同面試",
+      "hackathon": "黑客松",
+      "general_career": "職業入門"
+    },
+    "card": {
+      "yourCampus": "喺你嘅校園",
+      "online": "網上活動，喺邊度都參加到",
+      "open": "歡迎所有學校嘅學生",
+      "ask": "如果你係其他學校嘅，問下學會先",
+      "with": "參與公司：{{companies}}"
+    },
+    "locked": {
+      "title": "仲有 {{number}} 個",
+      "text": "加入就可以睇埋其餘嘅。"
+    },
+    "inside": {
+      "title": "你會得到咩",
+      "eventsTitle": "你真係去得到嘅外校活動",
+      "eventsText": "網上活動同歡迎所有學生嘅活動排先。如果帖文冇講邊個可以嚟，張卡會提你問學會先。",
+      "campusTitle": "你自己校園嘅所有活動",
+      "campusText": "招聘人員分享、個案比賽、咖啡聚會同工作坊。",
+      "companiesTitle": "邊個會喺度",
+      "companiesText": "有公司主辦、贊助或者參加嘅時候，你去之前就會見到公司名。",
+      "fieldsTitle": "淨係睇你嘅範疇",
+      "fieldsText": "科技、顧問、醫學、工程、法律等等。揀一個，就淨係睇嗰個範疇。",
+      "note": "而家網上：{{events}} 個入面有 {{online}} 個。歡迎所有學校：{{open}} 個。隨時可以取消，已經畀咗錢嘅時間仲可以繼續用。"
+    },
+    "company": {
+      "title": "請緊學生？",
+      "text": "將同樣嘅活動變成數據畀你嘅團隊用，每月 {{price}}。",
+      "action": "睇企業數據"
+    },
+    "pointer": {
+      "title": "想搵校園以外嘅活動？",
+      "text": "Wat's Next 仲有另外 {{schools}} 間學校嘅網上同開放求職活動。",
+      "action": "去睇下"
+    },
+    "data": {
+      "title": "校園求職活動數據。",
+      "intro": "{{schools}} 間學校即將舉行嘅每個求職活動，一個簡單嘅 API 就攞到。{{plan}}。",
+      "getKey": "攞密鑰，{{plan}}",
+      "manageKeys": "管理你嘅密鑰",
+      "joined": "你已經加入咗。整第一條密鑰就可以開始。",
+      "recordTitle": "一筆記錄",
+      "recordText": "一個真實嘅活動，同 API 傳出嚟嘅一模一樣。只有事實：冇帖文、圖片或者電郵。",
+      "tryTitle": "試下",
+      "tryText": "呢個請求會搵網上嘅科技活動。將 w2d_your_key 換成你自己嘅密鑰。",
+      "filtersTitle": "篩選條件",
+      "filtersText": "加落網址度，可以單獨用，亦可以一齊用。",
+      "filters": {
+        "topic": "範疇，例如 tech 或 consulting",
+        "school": "學校嘅簡稱，例如 uwaterloo",
+        "online": "設為 true 就只會有網上活動",
+        "open_to": "邊個可以嚟，例如 any_student",
+        "company": "活動提到嘅公司",
+        "time": "日期同時間，例如 2027-01-15T09:00:00Z",
+        "cursor": "上次回應嘅 next_cursor，用嚟攞下一頁"
+      },
+      "limitsTitle": "限制",
+      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆記錄。"
+    },
+    "billing": {
+      "tab": "帳單",
+      "company": "企業數據",
+      "active": "生效中",
+      "pastDue": "付款失敗",
+      "ending": "已取消",
+      "next": "下次付款：{{date}}，{{price}}",
+      "ends": "你可以用到 {{date}}，之後唔會再收費。",
+      "ended": "已經喺 {{date}} 完結。",
+      "pastDueText": "上次付款唔成功。換張卡就可以保留你嘅計劃。",
+      "card": "{{brand}} 尾號 {{last4}}",
+      "cardExpires": "有效期至 {{exp}}",
+      "changeCard": "換卡",
+      "cancel": "取消計劃",
+      "cancelTitle": "取消 {{plan}}？",
+      "cancelText": "你可以用到 {{date}}。之後就會停，唔會再收費。",
+      "cancelTextCompany": "你嘅密鑰可以用到 {{date}}。之後就會失效，唔會再收費。",
+      "keep": "保留",
+      "resume": "恢復計劃",
+      "joinAgain": "重新加入",
+      "emptyTitle": "未有計劃",
+      "emptyText": "你嘅計劃、卡同收據會喺呢度。",
+      "emptyAction": "睇 Wat's Next",
+      "payments": "過往付款",
+      "open": "未付款",
+      "receipt": "收據",
+      "loadFailed": "載入唔到你嘅帳單。"
+    },
+    "keys": {
+      "title": "API 密鑰",
+      "create": "新密鑰",
+      "empty": "未有密鑰。整一條就可以開始。",
+      "ending": "尾號 {{last4}}",
+      "details": "喺 {{date}} 建立。今個月用咗 {{used}} 次，上限 {{limit}} 次。",
+      "newTitle": "而家就複製你嘅新密鑰",
+      "newText": "你只會見到呢一次。好似密碼咁收好佢。",
+      "delete": "刪除尾號 {{last4}} 嘅密鑰",
+      "deleteTitle": "刪除呢條密鑰？",
+      "deleteText": "用緊尾號 {{last4}} 密鑰嘅程式會即刻停止運作。"
+    }
+  }
+}

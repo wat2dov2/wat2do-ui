@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { UserProfile } from "@/features/auth";
 import { Label } from "@/shared/ui/label";
 import { SwitchField } from "@/shared/ui/switch-field";
-import { SettingsCard } from "@/features/settings/components/SettingsCard";
+import { SettingsCard } from "@/shared/ui/settings-card";
 import {
   Select,
   SelectContent,

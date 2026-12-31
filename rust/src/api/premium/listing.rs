@@ -289,7 +289,7 @@ pub async fn positions(
     query: &ListQuery,
 ) -> Result<Response, ApiError> {
     const ORDER: &str =
-        "distance, least(deadline_date, closes_on), deadline_at, added_at DESC, id DESC";
+        "distance, coalesce(closes_on, deadline_date), deadline_at, added_at DESC, id DESC";
     let sql = format!(
         "WITH listed AS (SELECT p.id, p.deadline_date, p.deadline_at, p.added_at, {} AS distance, \
                  l.closes_on, {LABEL_COLUMNS} \

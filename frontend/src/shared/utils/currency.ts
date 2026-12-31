@@ -6,6 +6,16 @@ export function formatCents(cents: number, currency: string, locale?: string): s
   }).format(cents / 100);
 }
 
+/** "$5" or "$4.50": a price as people say it, with its country's plain dollar sign and only the cents it has. */
+export function formatShortPrice(cents: number, currency: string, locale?: string): string {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: currency.toUpperCase(),
+    currencyDisplay: "narrowSymbol",
+    trailingZeroDisplay: "stripIfInteger",
+  }).format(cents / 100);
+}
+
 /** Dollars around a typed amount, in any of the ways people write them: "$5", "CA$5", "5 $", "5 dollars", "5 CAD". */
 const TYPED_PRICE = /^(?:(?:c|ca|us|cad ?|usd ?)?\$|cad|usd)? ?(\d[\d., ]*|[.,]\d+) ?(?:\$|dollars?|bucks?)? ?(?:cad|usd)?$/;
 /** "1,234.50" or "1 234,50", its thousands kept apart by a comma or a space. */
