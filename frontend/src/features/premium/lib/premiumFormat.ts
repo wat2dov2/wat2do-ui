@@ -27,9 +27,9 @@ export function termPricePerMonth(prices: ApiPremiumResponse["prices"], locale: 
   return formatShortPrice(prices.term_cents / TERM_MONTHS, prices.currency, locale);
 }
 
-/** "Tony" out of "Tony Qiu", or null for an account without a name. */
-export function firstName(fullName: string | null): string | null {
-  return fullName?.trim().split(/\s+/)[0] || null;
+/** "Alex" out of "Alex Chen". Most accounts have no name: theirs is what their email starts with, as on the profile. */
+export function firstName(fullName: string | null, email: string | null): string | null {
+  return fullName?.trim().split(/\s+/)[0] || email?.split("@")[0] || null;
 }
 
 /** Stripe's name for a card, "visa", as it is written on the card. */

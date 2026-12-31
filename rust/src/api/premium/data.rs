@@ -170,13 +170,19 @@ pub async fn events(
     Ok(CareerDataEventsResponse { data, next_cursor })
 }
 
-/// One upcoming event, as filled in as there is, to show what a record looks like.
+/// One upcoming event, as filled in as there is, to show what a record looks like:
+/// on one day, with an end, so the record stays short enough to read.
 pub async fn sample(db: &PgPool, frontend: &str) -> Result<Option<CareerDataEvent>, ApiError> {
     let sql = events_sql(
         "",
-        "(cardinality(l.companies) > 0)::int + (l.open_to <> 'unknown')::int \
-             + (e.source_url IS NOT NULL)::int + (btrim(e.location) <> '')::int DESC, \
-         next.starts, e.id LIMIT 1",
+        &format!(
+            "(cardinality(l.companies) > 0)::int + (l.open_to <> 'unknown')::int \
+                 + (e.source_url IS NOT NULL)::int + (btrim(e.location) <> '')::int \
+                 + (SELECT (count(*) = 1 AND bool_and(d.dtend_utc IS NOT NULL))::int \
+                     FROM public.event_dates d WHERE d.event_id = e.id AND {}) DESC, \
+             next.starts, e.id LIMIT 1",
+            still_on_at("now()"),
+        ),
     );
     read_with_retry(|| sqlx::query(&sql).fetch_optional(db))
         .await?
