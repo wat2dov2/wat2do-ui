@@ -2,29 +2,32 @@ import { Circle } from "lucide-react";
 import { OUTLINE_CONTROL_STYLES } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
-interface RadioOption {
-  value: string;
+interface RadioOption<Value extends string> {
+  value: Value;
   label: string;
   description?: string;
 }
 
-interface RadioOptionGroupProps {
-  options: RadioOption[];
-  value: string;
-  onChange: (value: string) => void;
+interface RadioOptionGroupProps<Value extends string> {
+  options: RadioOption<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
   name: string;
+  /** What is being chosen, for a group with no label of its own on the page. */
+  label?: string;
   className?: string;
 }
 
-export function RadioOptionGroup({
+export function RadioOptionGroup<Value extends string>({
   options,
   value,
   onChange,
   name,
+  label,
   className = "",
-}: RadioOptionGroupProps) {
+}: RadioOptionGroupProps<Value>) {
   return (
-    <div className={cn("space-y-2", className)}>
+    <div role={label ? "radiogroup" : undefined} aria-label={label} className={cn("space-y-2", className)}>
       {options.map((option) => (
         <label
           key={option.value}

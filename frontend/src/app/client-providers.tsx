@@ -129,6 +129,7 @@ export function ClientProviders({
       queryClient.removeQueries({ queryKey: queryKeys.savedEvents.all });
       queryClient.removeQueries({ queryKey: queryKeys.notifications.all });
       queryClient.removeQueries({ queryKey: queryKeys.tickets.all });
+      queryClient.removeQueries({ queryKey: queryKeys.premium.all });
       queryClient.removeQueries({
         queryKey: queryKeys.notificationPreferences.all,
       });

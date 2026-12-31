@@ -1,10 +1,11 @@
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
-import { memo, useCallback } from "react";
+import { memo, useCallback, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   EventCardContent,
   EventCardContentFrame,
+  type CardBadge,
 } from "@/shared/ui/event-card-content";
 import { EventCardImage } from "@/features/events/components/EventCardImage";
 import { formatCardDate, formatCardTime } from "@/shared/utils/date";
@@ -18,8 +19,19 @@ import { buildEventStatsLabel } from "@/features/events/lib/eventStatsLabel";
 import type { Event } from "@/shared/types";
 import type { EventStats } from "@/features/events/api/events.api";
 
+/** What a card says about an event on a list of many schools. */
+export interface EventCardExtras {
+  /** The event's school, in the popularity line's place. */
+  note: ReactNode;
+  /** The companies taking part; empty when the post names none. */
+  companies: string;
+  /** Shown before the event's own badges. */
+  badges: CardBadge[];
+}
+
 interface EventCardProps {
   event: Event;
+  extras?: EventCardExtras;
   /** Live card stats. Omit until the stats query succeeds. */
   stats?: EventStats;
   onEventClick?: (event: Event) => void;
@@ -40,7 +52,8 @@ interface EventCardBodyProps {
   event: Event;
   date: string;
   time: string;
-  badges: ReturnType<typeof useEventBadges>;
+  badges: CardBadge[];
+  extras?: EventCardExtras;
   /** Omitted where there are no stats to show, such as the submit-form preview. */
   stats?: EventStats;
   t: TFunction;
@@ -54,6 +67,7 @@ function EventCardBody({
   date,
   time,
   badges,
+  extras,
   stats,
   t,
   titleHref,
@@ -67,7 +81,9 @@ function EventCardBody({
         date={date}
         time={time}
         location={event.location}
-        badges={badges}
+        badges={extras ? [...extras.badges, ...badges] : badges}
+        note={extras?.note}
+        companies={extras?.companies}
         interactive={interactive}
         statsLabel={buildEventStatsLabel(t, stats)}
         reserveTitleLines
@@ -82,6 +98,7 @@ function EventCardBody({
 
 function EventCardComponent({
   event,
+  extras,
   stats,
   onEventClick,
   interactive = true,
@@ -178,6 +195,7 @@ function EventCardComponent({
         date={cardDate}
         time={cardTime}
         badges={badges}
+        extras={extras}
         stats={stats}
         t={t}
         titleHref={titleHref}

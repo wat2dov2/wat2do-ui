@@ -26,6 +26,9 @@ export const ROUTES = {
   SUPPORT_LOCAL: "/support-local",
   CLUBS: "/clubs",
   POSITIONS: "/positions",
+  /** The paid career tier, and its events as data for companies. Only the preview account sees them (`PremiumGate`). */
+  PREMIUM: "/next",
+  PREMIUM_DATA: "/next/data",
   CLUB_CREATE: "/clubs/new",
   PROFILE: "/profile",
   MARKETING: "/marketing",
@@ -210,6 +213,7 @@ export const SETTINGS_TABS = {
   NOTIFICATIONS: "notifications",
   APPEARANCE: "appearance",
   PROMOTER: "promoter",
+  BILLING: "billing",
 } as const;
 
 export type SettingsTab = (typeof SETTINGS_TABS)[keyof typeof SETTINGS_TABS];

@@ -1,0 +1,154 @@
+{
+  "premium": {
+    "name": "Wat's Next",
+    "headline": "Every career event worth showing up to.",
+    "intro": "Online and open career events at {{schools}} schools, plus everything on your own campus. It's just {{price}} a month.",
+    "tag": {
+      "hello": "Hello",
+      "myNameIs": "my name is"
+    },
+    "plans": {
+      "label": "How to pay",
+      "month": "{{price}} a month",
+      "monthNote": "Cancel any time",
+      "term": "{{price}} a term",
+      "termNote": "Four months, so {{price}} a month",
+      "join": "Join for {{plan}}"
+    },
+    "testMode": {
+      "label": "Test mode",
+      "note": "No real money moves. Pay with card 4242 4242 4242 4242, any future date and any code."
+    },
+    "joined": {
+      "title": "You're in, {{name}}.",
+      "titleNoName": "You're in.",
+      "text": "Pick a field below and see what's coming up.",
+      "waiting": "Confirming your payment. This takes a few seconds.",
+      "late": "Your payment is taking longer than usual. Check again in a minute."
+    },
+    "list": {
+      "events": "career event",
+      "events_other": "career events",
+      "positions": "career position",
+      "positions_other": "career positions",
+      "searchPlaceholder": "Search a company, field or club",
+      "fields": "Filter by field",
+      "allSchools": "All schools",
+      "online": "Online",
+      "open": "Open to any school",
+      "emptyTitle": "Nothing here right now",
+      "emptyText": "Clubs post new events every day. Try another field or clear the filters."
+    },
+    "topics": {
+      "tech": "Tech",
+      "consulting": "Consulting",
+      "medicine": "Medicine",
+      "mcat": "MCAT prep",
+      "lsat": "LSAT prep",
+      "finance": "Finance",
+      "quant": "Quant",
+      "law": "Law",
+      "engineering": "Engineering",
+      "networking": "Networking",
+      "resume_interview": "Resumes and interviews",
+      "hackathon": "Hackathons",
+      "general_career": "Career basics"
+    },
+    "card": {
+      "yourCampus": "On your campus",
+      "online": "Online, so you can join from anywhere",
+      "open": "Open to students from any school"
+    },
+    "locked": {
+      "title": "{{number}} more",
+      "text": "Join to see every one of them."
+    },
+    "inside": {
+      "title": "What you get",
+      "eventsTitle": "Events at other schools you can actually go to",
+      "eventsText": "If it's online, or open to students from any school, it's on the list.",
+      "campusTitle": "Everything on your own campus",
+      "campusText": "Recruiter talks, case nights, coffee chats and workshops, sorted by field.",
+      "companiesTitle": "Who will be there",
+      "companiesText": "When a company hosts, sponsors or comes along, you see its name before you go.",
+      "examsTitle": "MCAT and LSAT prep",
+      "examsText": "Practice tests, study groups and info sessions, each a tap away.",
+      "note": "Most career events happen in person: {{online}} of these {{events}} are online. Cancel any time and keep it until the end of the time you paid for."
+    },
+    "company": {
+      "title": "Hiring students?",
+      "text": "Get the same events as data for your team, {{price}} a month.",
+      "action": "See the company data"
+    },
+    "pointer": {
+      "title": "Looking beyond campus?",
+      "text": "Wat's Next lists {{events}} career events from {{schools}} schools.",
+      "action": "Take a look"
+    },
+    "data": {
+      "title": "Campus career events, as data.",
+      "intro": "Every upcoming career event at {{schools}} schools, through one simple API. New ones are added every day. {{price}} a month.",
+      "getKey": "Get a key for {{plan}}",
+      "manageKeys": "Manage your keys",
+      "recordTitle": "One record",
+      "recordText": "A real event, exactly as the API sends it.",
+      "tryTitle": "Try it",
+      "tryText": "Ask for online tech events, with your own key in place of w2d_your_key.",
+      "copy": "Copy",
+      "copyFailed": "Couldn't copy. Select the text instead.",
+      "filtersTitle": "Filters",
+      "filters": {
+        "topic": "A field, such as tech or consulting",
+        "school": "One school, by its short name",
+        "online": "Only online events",
+        "open_to": "Who may come, such as any_student",
+        "company": "A company named in the post",
+        "starts_after": "Starts after this time",
+        "starts_before": "Starts before this time",
+        "updated_after": "Changed since this time"
+      },
+      "limitsTitle": "Limits",
+      "limits": "{{minute}} requests a minute, {{month}} a month and {{page}} records a page.",
+      "factsTitle": "Facts only",
+      "facts": "No captions, no pictures, no emails and no names of people."
+    },
+    "billing": {
+      "tab": "Billing",
+      "company": "Company data",
+      "active": "Active",
+      "pastDue": "Payment failed",
+      "ending": "Cancelled",
+      "next": "Next payment: {{price}} on {{date}}",
+      "ends": "You have it until {{date}}. You won't be charged again.",
+      "pastDueText": "Your last payment didn't go through. Change your card to keep your plan.",
+      "card": "{{brand}} ending in {{last4}}, expires {{exp}}",
+      "changeCard": "Change card",
+      "cancel": "Cancel plan",
+      "cancelTitle": "Cancel {{plan}}?",
+      "cancelText": "You keep it until {{date}}. After that it stops, and you won't be charged again.",
+      "keep": "Keep it",
+      "resume": "Resume plan",
+      "resumed": "Your plan goes on as before.",
+      "emptyTitle": "No plan yet",
+      "emptyText": "Your plan, your card and your receipts will be here.",
+      "emptyAction": "See Wat's Next",
+      "payments": "Past payments",
+      "paid": "Paid",
+      "open": "Not paid",
+      "void": "Cancelled",
+      "receipt": "Receipt",
+      "loadFailed": "Couldn't load your billing."
+    },
+    "keys": {
+      "title": "API keys",
+      "usage": "{{used}} of {{limit}} requests this month",
+      "create": "New key",
+      "ending": "Ending in {{last4}}",
+      "created": "Made {{date}}",
+      "newTitle": "Copy your new key now",
+      "newText": "This is the only time you will see it. Keep it as safe as a password.",
+      "deleteTitle": "Delete this key?",
+      "deleteText": "Whatever uses the key ending in {{last4}} stops working right away."
+    }
+  }
+}

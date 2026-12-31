@@ -4,19 +4,21 @@ import { Stack } from "@/shared/layout";
 interface LandingHeadingProps {
   title: ReactNode;
   description?: ReactNode;
+  /** The page's own title is its h1. */
+  as?: "h1" | "h2";
 }
 
 /**
  * The landing page's one type scale. Display sizes run large and medium-weight
  * with tight tracking, so the headlines carry the page without boxes or labels.
  */
-export function LandingHeading({ title, description }: LandingHeadingProps) {
+export function LandingHeading({ title, description, as: Heading = "h2" }: LandingHeadingProps) {
   return (
     // Bands read down a left edge; the hero's and the closing's lines are spelled in their mosaics.
     <Stack gap={6} align="start">
-      <h2 className="max-w-4xl text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-foreground">
+      <Heading className="max-w-4xl text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-foreground">
         {title}
-      </h2>
+      </Heading>
       {description ? (
         <p className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground sm:text-xl">
           {description}

@@ -41,6 +41,7 @@ export function useConfetti() {
     void import("canvas-confetti").then(({ default: confetti }) =>
       confetti({
         ...defaultConfig,
+        disableForReducedMotion: true,
         ...config,
         colors,
         origin: { ...defaultConfig.origin, ...config?.origin },

@@ -1,0 +1,169 @@
+import { useEffect, useState } from "react";
+import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { usePreviewAccount } from "@/features/auth/hooks/usePreviewAccount";
+import {
+  cancelPremiumPlan,
+  createPremiumApiKey,
+  deletePremiumApiKey,
+  fetchCareerEvents,
+  fetchCareerPositions,
+  fetchDataSample,
+  fetchPremiumApiKeys,
+  fetchPremiumBilling,
+  fetchPremiumOffer,
+  openBillingPortal,
+  resumePremiumPlan,
+  startPremiumCheckout,
+  type CareerFilters,
+  type CareerPage,
+  type PremiumBilling,
+  type PremiumPlan,
+} from "@/features/premium/api/premium.api";
+import { toast } from "@/shared/hooks/use-toast";
+import { queryKeys } from "@/shared/lib/queryKeys";
+import { getApiErrorMessage, isApiError } from "@/shared/services/apiClient";
+
+// Stripe usually reports a payment within seconds; the page asks this often, for this long.
+const JOIN_POLL_MS = 2000;
+const JOIN_WAIT_MS = 30_000;
+
+const isMissing = (error: unknown) => isApiError(error) && error.status === 404;
+
+/** A 404 is an answer: this account has no career tier. Anything else is worth another try. */
+const retryUnlessMissing = (failures: number, error: unknown) => !isMissing(error) && failures < 3;
+
+function useErrorToast() {
+  const { t } = useTranslation();
+  return (error: unknown) =>
+    toast({ description: getApiErrorMessage(error, t("tickets.errors.generic")), variant: "destructive" });
+}
+
+/**
+ * The career tier as this account sees it. Only the preview account's browser
+ * ever asks for it, and the server answers 404 to every other account too.
+ * `hidden` is true once it is certain the visitor has none.
+ */
+export function usePremiumOffer({ poll = false }: { poll?: boolean } = {}) {
+  const preview = usePreviewAccount();
+  const { userId } = useAuthState();
+  const query = useQuery({
+    queryKey: queryKeys.premium.offer(userId ?? ""),
+    queryFn: preview ? fetchPremiumOffer : skipToken,
+    retry: retryUnlessMissing,
+    refetchInterval: poll ? JOIN_POLL_MS : false,
+  });
+  return {
+    offer: query.data,
+    hidden: preview === false || isMissing(query.error),
+    failed: query.isError && !isMissing(query.error),
+    retry: () => void query.refetch(),
+    retrying: query.isRefetching,
+  };
+}
+
+export type JoinState = "none" | "waiting" | "late" | "joined";
+
+/**
+ * Back from Stripe (`arrived`), the membership shows up as soon as Stripe has
+ * told the server. Until then the page keeps asking, and says so when it takes long.
+ */
+export function useJoinState(arrived: boolean, isMember: boolean): JoinState {
+  const [late, setLate] = useState(false);
+  const waiting = arrived && !isMember;
+  usePremiumOffer({ poll: waiting && !late });
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => setLate(true), JOIN_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [waiting]);
+  if (!arrived) return "none";
+  if (isMember) return "joined";
+  return late ? "late" : "waiting";
+}
+
+function useCareerPages<T>(
+  kind: "events" | "positions",
+  filters: CareerFilters,
+  fetchPage: (filters: CareerFilters, page: number) => Promise<CareerPage<T>>,
+  enabled: boolean,
+) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.premium.list(kind, filters),
+    queryFn: ({ pageParam }) => fetchPage(filters, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.locked || last.page >= last.total_pages ? undefined : last.page + 1),
+    enabled,
+  });
+}
+
+/** Events or club positions, whichever the reader is on, with the same filters. */
+export function useCareerEvents(filters: CareerFilters, enabled: boolean) {
+  return useCareerPages("events", filters, fetchCareerEvents, enabled);
+}
+
+export function useCareerPositions(filters: CareerFilters, enabled: boolean) {
+  return useCareerPages("positions", filters, fetchCareerPositions, enabled);
+}
+
+export function useDataSample() {
+  return useQuery({ queryKey: queryKeys.premium.dataSample(), queryFn: fetchDataSample });
+}
+
+/** Sends the browser to Stripe. Its buttons stay busy after success: the page is already leaving. */
+function useStripeRedirect<T>(start: (input: T) => Promise<{ url: string }>) {
+  const onError = useErrorToast();
+  return useMutation({
+    mutationFn: start,
+    onSuccess: ({ url }) => window.location.assign(url),
+    onError,
+  });
+}
+
+export function usePremiumCheckout() {
+  return useStripeRedirect((plan: PremiumPlan) => startPremiumCheckout(plan));
+}
+
+export function useBillingPortal() {
+  return useStripeRedirect((_: void) => openBillingPortal());
+}
+
+export function usePremiumBilling() {
+  return useQuery<PremiumBilling>({ queryKey: queryKeys.premium.billing(), queryFn: fetchPremiumBilling });
+}
+
+/** Stops a plan at the end of its paid time, or lets it go on after all. */
+export function useChangePlan(action: "cancel" | "resume") {
+  const queryClient = useQueryClient();
+  const onError = useErrorToast();
+  return useMutation({
+    mutationFn: action === "cancel" ? cancelPremiumPlan : resumePremiumPlan,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.premium.billing() }),
+    onError,
+  });
+}
+
+export function usePremiumApiKeys() {
+  return useQuery({ queryKey: queryKeys.premium.apiKeys(), queryFn: fetchPremiumApiKeys });
+}
+
+export function useCreateApiKey() {
+  const queryClient = useQueryClient();
+  const onError = useErrorToast();
+  return useMutation({
+    mutationFn: createPremiumApiKey,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.premium.apiKeys() }),
+    onError,
+  });
+}
+
+export function useDeleteApiKey() {
+  const queryClient = useQueryClient();
+  const onError = useErrorToast();
+  return useMutation({
+    mutationFn: deletePremiumApiKey,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.premium.apiKeys() }),
+    onError,
+  });
+}
