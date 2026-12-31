@@ -2228,6 +2228,28 @@
         }
       }
     },
+    "/webhooks/stripe/premium": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive Stripe Premium Event",
+        "description": "The platform account's events for the career tier: finished checkouts, and changed, paid and unpaid subscriptions.",
+        "operationId": "receive_stripe_premium_event_webhooks_stripe_premium_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/interactions/batch": {
       "post": {
         "tags": [
@@ -6644,6 +6666,894 @@
         }
       }
     },
+    "/premium": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Get Premium",
+        "description": "The career tier as the visitor sees it: whether they are in, its prices and what its lists hold.",
+        "operationId": "get_premium",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/events": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "List Career Events",
+        "description": "Career events of every school the visitor can go to, theirs, online and open ones first, soonest first. Without a membership: the first few only, and none for a search or a school.",
+        "operationId": "list_career_events",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "enum": [
+                    "tech",
+                    "consulting",
+                    "finance",
+                    "quant",
+                    "medicine",
+                    "law",
+                    "engineering",
+                    "networking",
+                    "resume_interview",
+                    "hackathon",
+                    "general_career",
+                    "mcat",
+                    "lsat"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "online",
+            "in": "query",
+            "description": "Only online events",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "description": "Only events that say another school's students may come",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "school",
+            "in": "query",
+            "description": "A school's slug",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerEventsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/positions": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "List Career Positions",
+        "description": "Open career positions of every school, in the order and with the lock of `GET /premium/events`.",
+        "operationId": "list_career_positions",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "enum": [
+                    "tech",
+                    "consulting",
+                    "finance",
+                    "quant",
+                    "medicine",
+                    "law",
+                    "engineering",
+                    "networking",
+                    "resume_interview",
+                    "hackathon",
+                    "general_career",
+                    "mcat",
+                    "lsat"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "school",
+            "in": "query",
+            "description": "A school's slug",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-indexed)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerPositionsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/data-sample": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Get Career Data Sample",
+        "description": "One upcoming event as `GET /data/v1/events` sends it, as filled in as there is; null while there is none.",
+        "operationId": "get_career_data_sample",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CareerDataEvent"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/checkout": {
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Start Premium Checkout",
+        "description": "Stripe's page to subscribe to a plan. It comes back to `/next?joined=1` once paid, else to `/next` (`/next/data` for the company plan), on the site of the school the request came from.",
+        "operationId": "start_premium_checkout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeRedirectResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The plan, or its other length, is running already"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/billing": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Get Premium Billing",
+        "description": "The visitor's plans, card and past payments, read from Stripe as they are now.",
+        "operationId": "get_premium_billing",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumBillingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/billing/portal": {
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Open Premium Billing Portal",
+        "description": "A one-time link to Stripe's customer portal, to change the card or cancel. It comes back to `/profile?tab=billing`.",
+        "operationId": "open_premium_billing_portal",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StripeRedirectResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/billing/cancel": {
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Cancel Premium",
+        "description": "Stop a plan at the end of the time paid for, never at once.",
+        "operationId": "cancel_premium",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumBillingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/billing/resume": {
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Resume Premium",
+        "description": "Take back a cancellation while the plan still runs.",
+        "operationId": "resume_premium",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumBillingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/premium/api-keys": {
+      "get": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "List Premium Api Keys",
+        "description": "The company's keys to `/data/v1`, newest first, with this month's use.",
+        "operationId": "list_premium_api_keys",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PremiumApiKey"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "No company plan is running"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Create Premium Api Key",
+        "description": "Make a key. This answer is the only place it is ever shown.",
+        "operationId": "create_premium_api_key",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiumApiKeyCreated"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "No company plan is running"
+          },
+          "409": {
+            "description": "The company made as many keys as it may"
+          }
+        }
+      }
+    },
+    "/premium/api-keys/{key_id}": {
+      "delete": {
+        "tags": [
+          "premium"
+        ],
+        "summary": "Delete Premium Api Key",
+        "description": "Turn a key off at once and for good.",
+        "operationId": "delete_premium_api_key",
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/v1/events": {
+      "get": {
+        "tags": [
+          "career-data"
+        ],
+        "summary": "List Career Data Events",
+        "description": "Career events still on or ahead at every school, 100 a page.",
+        "operationId": "list_career_data_events",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "enum": [
+                    "tech",
+                    "consulting",
+                    "finance",
+                    "quant",
+                    "medicine",
+                    "law",
+                    "engineering",
+                    "networking",
+                    "resume_interview",
+                    "hackathon",
+                    "general_career",
+                    "mcat",
+                    "lsat"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "school",
+            "in": "query",
+            "description": "A school's slug",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "online",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "open_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
+                  "enum": [
+                    "everyone",
+                    "any_student",
+                    "own_school",
+                    "members",
+                    "unknown"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "description": "A company the event names, whatever its case",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "starts_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "starts_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updated_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "`next_cursor` of the page before",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerDataEventsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or one that does not work"
+          },
+          "402": {
+            "description": "The key's company plan has ended"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key is over its minute or its month"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/data/v1/positions": {
+      "get": {
+        "tags": [
+          "career-data"
+        ],
+        "summary": "List Career Data Positions",
+        "description": "Open career positions at every school, 100 a page.",
+        "operationId": "list_career_data_positions",
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "`TOPIC_FILTERS`, for the OpenAPI schema.",
+                  "enum": [
+                    "tech",
+                    "consulting",
+                    "finance",
+                    "quant",
+                    "medicine",
+                    "law",
+                    "engineering",
+                    "networking",
+                    "resume_interview",
+                    "hackathon",
+                    "general_career",
+                    "mcat",
+                    "lsat"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "school",
+            "in": "query",
+            "description": "A school's slug",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          {
+            "name": "online",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "open_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
+                  "enum": [
+                    "everyone",
+                    "any_student",
+                    "own_school",
+                    "members",
+                    "unknown"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "description": "A company the position names, whatever its case",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "updated_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "`next_cursor` of the page before",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareerDataPositionsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, or one that does not work"
+          },
+          "402": {
+            "description": "The key's company plan has ended"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key is over its minute or its month"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/qr/": {
       "get": {
         "tags": [
@@ -9430,6 +10340,483 @@
             "format": "date"
           }
         }
+      },
+      "CareerCompanyRole": {
+        "type": "string",
+        "enum": [
+          "hosts",
+          "sponsors",
+          "attends"
+        ]
+      },
+      "CareerDataDate": {
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "CareerDataEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CareerLabels"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "dates",
+              "timezone",
+              "place",
+              "school",
+              "club",
+              "url",
+              "source_url",
+              "updated_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "title": {
+                "type": "string"
+              },
+              "dates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CareerDataDate"
+                },
+                "description": "Its dates still on or ahead, soonest first, in UTC."
+              },
+              "timezone": {
+                "type": "string",
+                "description": "The IANA time zone of its school."
+              },
+              "place": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "school": {
+                "$ref": "#/components/schemas/CareerSchool"
+              },
+              "club": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string",
+                "description": "Its page on wat2do."
+              },
+              "source_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The post or page it was read from."
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ],
+        "description": "One career event in the company data: facts, never a post's words or pictures."
+      },
+      "CareerDataEventsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareerDataEvent"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as `cursor` for the next page; null on the last one."
+          }
+        }
+      },
+      "CareerDataLimits": {
+        "type": "object",
+        "description": "The limits of the company data, each key's own.",
+        "required": [
+          "page_size",
+          "per_minute",
+          "per_month"
+        ],
+        "properties": {
+          "page_size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "per_minute": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "per_month": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "CareerDataPosition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CareerLabels"
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "position_type",
+              "is_paid",
+              "deadline_date",
+              "deadline_at",
+              "closes_on",
+              "place",
+              "school",
+              "club",
+              "url",
+              "source_url",
+              "updated_at"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "title": {
+                "type": "string"
+              },
+              "position_type": {
+                "type": "string",
+                "enum": [
+                  "executive",
+                  "committee",
+                  "volunteer",
+                  "staff",
+                  "internship",
+                  "general"
+                ]
+              },
+              "is_paid": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "deadline_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The last day to apply, at its school."
+              },
+              "deadline_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The exact time, when it gives one."
+              },
+              "closes_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The deadline its text states, which `deadline_date` often lacks."
+              },
+              "place": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "school": {
+                "$ref": "#/components/schemas/CareerSchool"
+              },
+              "club": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The page of its club on wat2do, which lists its open positions."
+              },
+              "source_url": {
+                "type": "string"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ],
+        "description": "One open career position in the company data."
+      },
+      "CareerDataPositionsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareerDataPosition"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass it as `cursor` for the next page; null on the last one."
+          }
+        }
+      },
+      "CareerEvent": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EventSummaryResponse"
+          },
+          {
+            "$ref": "#/components/schemas/CareerLabels"
+          }
+        ],
+        "description": "An event as the browse feed gives it, with its career labels."
+      },
+      "CareerEventsResponse": {
+        "type": "object",
+        "description": "One page of career events. Without a membership `locked` is true and only\nthe few free events are in `items`, while `total` still counts them all.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "total_pages",
+          "locked"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareerEvent"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CareerExam": {
+        "type": "string",
+        "enum": [
+          "mcat",
+          "lsat"
+        ]
+      },
+      "CareerLabels": {
+        "type": "object",
+        "description": "What the career label pass read in an event or position.",
+        "required": [
+          "topics",
+          "exam",
+          "online",
+          "open_to",
+          "companies",
+          "company_role"
+        ],
+        "properties": {
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareerTopic"
+            }
+          },
+          "exam": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CareerExam",
+                "description": "The admission test it prepares for."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "open_to": {
+            "$ref": "#/components/schemas/CareerOpenTo"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Companies its text names as hosting, sponsoring or attending."
+          },
+          "company_role": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CareerCompanyRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CareerOpenTo": {
+        "type": "string",
+        "description": "Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.",
+        "enum": [
+          "everyone",
+          "any_student",
+          "own_school",
+          "members",
+          "unknown"
+        ]
+      },
+      "CareerPosition": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PositionResponse"
+          },
+          {
+            "$ref": "#/components/schemas/CareerLabels"
+          },
+          {
+            "type": "object",
+            "required": [
+              "closes_on"
+            ],
+            "properties": {
+              "closes_on": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "The deadline its text states, which `deadline_date` often lacks."
+              }
+            }
+          }
+        ],
+        "description": "A position as the positions page gives it, with its career labels."
+      },
+      "CareerPositionsResponse": {
+        "type": "object",
+        "description": "One page of open career positions, locked as `CareerEventsResponse` is.",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "total_pages",
+          "locked"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CareerPosition"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total_pages": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "locked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CareerSchool": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "CareerTopic": {
+        "type": "string",
+        "description": "What a career event or position is about (`TOPICS`). Finance covers\ninvestment banking, never quant.",
+        "enum": [
+          "tech",
+          "consulting",
+          "finance",
+          "quant",
+          "medicine",
+          "law",
+          "engineering",
+          "networking",
+          "resume_interview",
+          "hackathon",
+          "general_career"
+        ]
       },
       "CheckInResult": {
         "type": "string",
@@ -16571,6 +17958,377 @@
           }
         }
       },
+      "PremiumAccess": {
+        "type": "string",
+        "enum": [
+          "none",
+          "member"
+        ]
+      },
+      "PremiumApiKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "last4",
+          "created_at",
+          "requests_this_month"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last4": {
+            "type": "string",
+            "description": "The last four characters, all that is kept of the key itself."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requests_this_month": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Requests this calendar month (UTC)."
+          }
+        }
+      },
+      "PremiumApiKeyCreated": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PremiumApiKey"
+          },
+          {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The key itself, sent this once."
+              }
+            }
+          }
+        ]
+      },
+      "PremiumBillingResponse": {
+        "type": "object",
+        "required": [
+          "membership",
+          "company",
+          "card",
+          "invoices"
+        ],
+        "properties": {
+          "membership": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PremiumMembership",
+                "description": "The student membership, or the last one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "company": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PremiumMembership",
+                "description": "The company data plan, or the last one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "card": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PremiumCard",
+                "description": "The card the next payment is taken from."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PremiumInvoice"
+            },
+            "description": "Newest first."
+          }
+        }
+      },
+      "PremiumCard": {
+        "type": "object",
+        "required": [
+          "brand",
+          "last4",
+          "exp"
+        ],
+        "properties": {
+          "brand": {
+            "type": "string",
+            "description": "Stripe's name for it, such as `visa`."
+          },
+          "last4": {
+            "type": "string"
+          },
+          "exp": {
+            "type": "string",
+            "description": "`MM/YY`."
+          }
+        }
+      },
+      "PremiumCounts": {
+        "type": "object",
+        "description": "What the visitor's list holds, membership or not.",
+        "required": [
+          "events",
+          "online",
+          "open",
+          "positions",
+          "companies",
+          "by_topic",
+          "positions_by_topic"
+        ],
+        "properties": {
+          "events": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "online": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Events that are online."
+          },
+          "open": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Events that say another school's students may come."
+          },
+          "positions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "companies": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Different companies the events and positions name."
+          },
+          "by_topic": {
+            "type": "object",
+            "description": "Events of each `CareerTopicFilter`; one with none is left out.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "positions_by_topic": {
+            "type": "object",
+            "description": "Positions of each, the same way.",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PremiumCurrency": {
+        "type": "string",
+        "enum": [
+          "cad",
+          "usd"
+        ]
+      },
+      "PremiumInvoice": {
+        "type": "object",
+        "required": [
+          "date",
+          "amount_cents",
+          "currency",
+          "status",
+          "url"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/PremiumCurrency"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PremiumInvoiceStatus"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Stripe's page of it, with the receipt."
+          }
+        }
+      },
+      "PremiumInvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "open",
+          "void"
+        ]
+      },
+      "PremiumMembership": {
+        "type": "object",
+        "required": [
+          "plan",
+          "status",
+          "renews_at",
+          "ends_at",
+          "price_cents",
+          "currency"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PremiumPlan"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PremiumMembershipStatus"
+          },
+          "renews_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the card is charged next; null once it is cancelled."
+          },
+          "ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When a cancelled one stops, or stopped; null until it is cancelled."
+          },
+          "price_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/PremiumCurrency"
+          }
+        }
+      },
+      "PremiumMembershipStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "past_due",
+          "canceled"
+        ]
+      },
+      "PremiumPlan": {
+        "type": "string",
+        "description": "What somebody can subscribe to: the student membership by the month or by\nthe term, or the company data.",
+        "enum": [
+          "month",
+          "term",
+          "company"
+        ]
+      },
+      "PremiumPlanRequest": {
+        "type": "object",
+        "required": [
+          "plan"
+        ],
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/PremiumPlan"
+          }
+        }
+      },
+      "PremiumPrices": {
+        "type": "object",
+        "required": [
+          "currency",
+          "month_cents",
+          "term_cents",
+          "company_month_cents"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/PremiumCurrency",
+            "description": "ISO 4217 in lower case, from the country of the visitor's school."
+          },
+          "month_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "term_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "company_month_cents": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "PremiumResponse": {
+        "type": "object",
+        "required": [
+          "access",
+          "company_access",
+          "test_mode",
+          "prices",
+          "schools",
+          "counts",
+          "data_limits"
+        ],
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/PremiumAccess",
+            "description": "The student membership."
+          },
+          "company_access": {
+            "$ref": "#/components/schemas/PremiumAccess",
+            "description": "The company data plan."
+          },
+          "test_mode": {
+            "type": "boolean",
+            "description": "Whether payments run on Stripe's test key, so no card is ever charged."
+          },
+          "prices": {
+            "$ref": "#/components/schemas/PremiumPrices"
+          },
+          "schools": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Schools the lists cover."
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PremiumCounts"
+          },
+          "data_limits": {
+            "$ref": "#/components/schemas/CareerDataLimits"
+          }
+        }
+      },
       "PromoterEarningsResponse": {
         "type": "object",
         "description": "`PromoterEarningsResponse`.",
@@ -18053,7 +19811,7 @@
       },
       "StripeRedirectResponse": {
         "type": "object",
-        "description": "A one-time Stripe page the browser opens: the club's onboarding.",
+        "description": "A one-time Stripe page the browser opens: a club's onboarding, the career\ntier's checkout or its billing portal.",
         "required": [
           "url"
         ],

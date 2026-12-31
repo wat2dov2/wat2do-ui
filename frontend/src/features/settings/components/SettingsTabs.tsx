@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
 import { ProfileTab } from "@/features/settings/components/ProfileTab";
@@ -8,12 +8,18 @@ import { PromoterProgramTab } from "@/features/settings/components/PromoterProgr
 import { SaveBar } from "@/shared/ui/save-bar";
 import type { SettingsForm } from "@/features/settings/hooks/useSettingsForm";
 import { usePromoterState } from "@/features/posters";
+import { BillingSkeleton } from "@/features/premium/components/BillingSkeleton";
+import { usePremiumOffer } from "@/features/premium/hooks/usePremium";
 import { QP } from "@/shared/constants/queryParams";
 import { useMutableSearchParams } from "@/shared/hooks/useMutableSearchParams";
 import { SETTINGS_TABS } from "@/shared/constants/routes";
+import { Stack } from "@/shared/layout";
 
 const SETTINGS_TAB_VALUES = Object.values(SETTINGS_TABS);
-import { Stack } from "@/shared/layout";
+
+const BillingTab = lazy(() =>
+  import("@/features/premium/components/BillingTab").then((module) => ({ default: module.BillingTab })),
+);
 
 /**
  * The visitor's settings, one tab each, as the profile page shows them. The
@@ -21,27 +27,26 @@ import { Stack } from "@/shared/layout";
  */
 export function SettingsTabs({ settings }: { settings: SettingsForm }) {
   const promoter = usePromoterState();
+  const premium = usePremiumOffer();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useMutableSearchParams();
   // The profile's tab parameter names a settings tab here, or Settings as a whole, which opens on Profile.
   const tabValue = searchParams.get(QP.TAB);
   const requestedTab = SETTINGS_TAB_VALUES.find((tab) => tab === tabValue) ?? SETTINGS_TABS.PROFILE;
-  const tabParam =
-    requestedTab === SETTINGS_TABS.PROMOTER && !promoter.isEnrolled
-      ? SETTINGS_TABS.PROFILE
-      : requestedTab;
+  // A tab this account does not have. Billing's answer takes a moment, and until then its loading shape stands there.
+  const isMissing =
+    (requestedTab === SETTINGS_TABS.PROMOTER && !promoter.isEnrolled) ||
+    (requestedTab === SETTINGS_TABS.BILLING && !premium.offer && (premium.hidden || premium.failed));
+  const tabParam = isMissing ? SETTINGS_TABS.PROFILE : requestedTab;
 
   useEffect(() => {
-    if (
-      requestedTab === SETTINGS_TABS.PROMOTER &&
-      !promoter.isEnrolled
-    ) {
+    if (isMissing) {
       setSearchParams(
         { [QP.TAB]: SETTINGS_TABS.PROFILE },
         { replace: true },
       );
     }
-  }, [promoter.isEnrolled, requestedTab, setSearchParams]);
+  }, [isMissing, setSearchParams]);
 
   const handleTabChange = (value: string) => {
     setSearchParams({ [QP.TAB]: value });
@@ -69,6 +74,7 @@ export function SettingsTabs({ settings }: { settings: SettingsForm }) {
                 {t("settings.tabs.promoter")}
               </TabsTrigger>
             )}
+            {premium.offer ? <TabsTrigger value={SETTINGS_TABS.BILLING}>{t("premium.billing.tab")}</TabsTrigger> : null}
           </TabsList>
           <TabsContent value={SETTINGS_TABS.PROFILE}>
             <ProfileTab
@@ -100,6 +106,11 @@ export function SettingsTabs({ settings }: { settings: SettingsForm }) {
               <PromoterProgramTab />
             </TabsContent>
           )}
+          <TabsContent value={SETTINGS_TABS.BILLING}>
+            <Suspense fallback={<BillingSkeleton />}>
+              {premium.offer ? <BillingTab offer={premium.offer} /> : <BillingSkeleton />}
+            </Suspense>
+          </TabsContent>
         </Stack>
       </Tabs>
       {settings.isDirty && (

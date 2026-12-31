@@ -36,9 +36,9 @@ use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
 use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
-use super::{agent, changes, labels, notify, state_directory};
+use super::{agent, career_labels, changes, labels, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
-use crate::controlbox::INGESTION;
+use crate::controlbox::{INGESTION, PREMIUM};
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -635,6 +635,12 @@ pub async fn process_queue(
         tasks.extend((0..post_sweep::MAX_LANES).flat_map(|lane| lanes(Lane::PostSweep(lane), 1)));
         if INGESTION.labeler_enabled {
             tasks.push(tokio::spawn(labels::run(
+                processor.pool.clone(),
+                stopping.clone(),
+            )));
+        }
+        if PREMIUM.career_labels.enabled {
+            tasks.push(tokio::spawn(career_labels::run(
                 processor.pool.clone(),
                 stopping.clone(),
             )));

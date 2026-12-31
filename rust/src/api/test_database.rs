@@ -36,3 +36,15 @@ pub fn peer() -> String {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     format!("database-test-{}", NEXT.fetch_add(1, Ordering::SeqCst))
 }
+
+/// Held by a test while it fills `career_labels` or counts what is in it, as
+/// the career lists cover every school at once. It starts with an empty table.
+pub async fn career_labels(db: &PgPool) -> tokio::sync::MutexGuard<'static, ()> {
+    static LABELS: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let held = LABELS.lock().await;
+    sqlx::query("DELETE FROM public.career_labels")
+        .execute(db)
+        .await
+        .unwrap();
+    held
+}

@@ -188,7 +188,7 @@ static POSTED_ON: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"alt="[^"]*? on ([A-Z][a-z]+ \d{1,2}, \d{4})"#).expect("valid regex")
 });
 /// Instagram's media IDs start with the milliseconds since this moment, shifted left 23 bits.
-const MEDIA_ID_EPOCH_MS: i64 = 1_314_220_021_721;
+pub(crate) const MEDIA_ID_EPOCH_MS: i64 = 1_314_220_021_721;
 
 /// The day in an alt text is this zone's (2026-12-25: right for 899 of 915 posts, the other
 /// 16 scheduled).

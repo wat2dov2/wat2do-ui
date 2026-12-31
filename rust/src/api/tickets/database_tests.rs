@@ -14,7 +14,6 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::model::CheckInResult;
-use super::stripe::WebhookEvent;
 use super::ticketing::{self, ReleaseInput, TicketingInput};
 use super::{admission, door, store};
 use crate::api::AppState;
@@ -27,6 +26,7 @@ use crate::api::messages::{
     TICKETED_EVENT_CANCELLED, TICKETS_ALREADY_TAKEN, TICKETS_NOT_FOR_DATE, TICKETS_NOT_ON_SALE,
     TICKETS_OWN_EVENT, TICKETS_SOLD_OUT,
 };
+use crate::api::stripe::WebhookEvent;
 use crate::settings::{Settings, test_settings};
 
 /// The test database, or `None` when this run has none.

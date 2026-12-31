@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from "react";
+import { useState, useMemo, useCallback, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -28,6 +28,8 @@ interface EventDetailsModalProps {
   allEvents: Event[] | null;
   /** The row the event was opened from, such as the featured cards, which the arrows step through instead. */
   navigationEvents?: readonly Event[] | null;
+  /** More facts about the event on show, which the arrows may have changed. */
+  renderFacts?: (event: Event) => ReactNode;
 }
 
 export function EventDetailsModal({
@@ -36,6 +38,7 @@ export function EventDetailsModal({
   onClose,
   allEvents,
   navigationEvents: row = null,
+  renderFacts,
 }: EventDetailsModalProps) {
   const { t } = useTranslation();
   const [overrideEvent, setOverrideEvent] = useState<Event | null>(null);
@@ -138,6 +141,7 @@ export function EventDetailsModal({
                   event={displayedEvent}
                   school={displayedEvent.school}
                   isFetchingDetails={hasDetail && isFetchingEvent}
+                  facts={renderFacts?.(displayedEvent)}
                   onClubNavigate={onClose}
                   renderTitle={(title) => (
                     <DrawerTitle className="text-left text-2xl font-bold leading-tight sm:text-3xl">

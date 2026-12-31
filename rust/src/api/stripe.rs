@@ -1,30 +1,40 @@
 //! The one place wat2do talks to Stripe.
 //!
-//! Each club has its own standard Stripe account, and every charge is a
-//! direct charge on it: the club pays Stripe's fees, Stripe recovers any
-//! refund or dispute from the club, and wat2do is never liable for either.
-//! Each call that touches money therefore names that connected account
-//! (`Stripe-Account`), so a checkout or a refund can only ever reach the right
-//! club's money. Every write carries an idempotency key, so a retry never
-//! charges, refunds or creates twice. Callers get plain values back, never
-//! Stripe's objects.
+//! Club tickets (`api/tickets`): each club has its own standard Stripe
+//! account, and every charge is a direct charge on it: the club pays Stripe's
+//! fees, Stripe recovers any refund or dispute from the club, and wat2do is
+//! never liable for either. Each call that touches their money therefore names
+//! that connected account (`Stripe-Account`), so a checkout or a refund can
+//! only ever reach the right club's money.
+//!
+//! The career tier (`api/premium`): subscriptions to wat2do itself, on the
+//! platform's own account, so their calls name no other.
+//!
+//! Every write carries an idempotency key, so a retry never charges, refunds
+//! or creates twice.
 
 use std::sync::LazyLock;
 use std::time::Duration;
 
 use axum::http::StatusCode;
 use hmac::{Hmac, Mac};
+use serde::Serialize;
 use serde_json::{Map, Value, json};
 use sha2::Sha256;
+use utoipa::ToSchema;
+use uuid::Uuid;
 
+use crate::api::auth::sha256_hex;
 use crate::api::errors::ApiError;
 use crate::api::messages::{
     PAID_TICKETS_DISABLED, PAYMENT_PROVIDER_UNAVAILABLE, STRIPE_SIGNATURE_INVALID,
 };
+use crate::api::secrets::token_urlsafe;
 use crate::controlbox::TICKETING;
 use crate::settings::Settings;
 
-const API: &str = "https://api.stripe.com/v1";
+/// The most rows Stripe lists at once, far more than one person has.
+const LIST_LIMIT: i64 = 100;
 
 static CLIENT: LazyLock<wreq::Client> = LazyLock::new(|| {
     wreq::Client::builder()
@@ -65,6 +75,13 @@ impl ConnectedAccount {
     }
 }
 
+/// A one-time Stripe page the browser opens: a club's onboarding, the career
+/// tier's checkout or its billing portal.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct StripeRedirectResponse {
+    pub url: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CheckoutSession {
     pub id: String,
@@ -81,6 +98,7 @@ pub struct WebhookEvent {
 /// The platform's API key, for one request at a time.
 pub struct Stripe<'a> {
     secret_key: &'a str,
+    api_url: &'a str,
 }
 
 impl<'a> Stripe<'a> {
@@ -91,7 +109,15 @@ impl<'a> Stripe<'a> {
         }
         Ok(Self {
             secret_key: &settings.stripe_secret_key,
+            api_url: &settings.stripe_api_url,
         })
+    }
+
+    /// Whether no card is ever charged with this environment's key.
+    pub fn is_test_key(settings: &Settings) -> bool {
+        ["sk_test_", "rk_test_"]
+            .iter()
+            .any(|prefix| settings.stripe_secret_key.starts_with(prefix))
     }
 
     /// A new standard account for one club, with its own full Stripe dashboard.
@@ -134,12 +160,9 @@ impl<'a> Stripe<'a> {
 
     pub async fn retrieve_account(&self, account_id: &str) -> Result<ConnectedAccount, ApiError> {
         let account = self
-            .send(
-                wreq::Method::GET,
+            .get(
                 &format!("/accounts/{account_id}"),
-                None,
-                None,
-                None,
+                &Value::Null,
                 "account retrieval",
             )
             .await?;
@@ -161,16 +184,17 @@ impl<'a> Stripe<'a> {
             "collection_options": {"fields": "eventually_due"},
         });
         // Each link is single-use, so each request gets its own.
-        let key = format!("onboarding-link-{}", crate::api::secrets::token_urlsafe(12));
+        let key = format!("onboarding-link-{}", token_urlsafe(12));
         let link = self
             .post("/account_links", &params, None, &key, "onboarding link")
             .await?;
         string_field(&link, "url")
     }
 
+    /// A payment page: on a club's account, or on the platform's own.
     pub async fn create_checkout_session(
         &self,
-        account_id: &str,
+        account_id: Option<&str>,
         params: &Value,
         idempotency_key: &str,
     ) -> Result<CheckoutSession, ApiError> {
@@ -178,7 +202,7 @@ impl<'a> Stripe<'a> {
             .post(
                 "/checkout/sessions",
                 params,
-                Some(account_id),
+                account_id,
                 idempotency_key,
                 "checkout creation",
             )
@@ -215,6 +239,168 @@ impl<'a> Stripe<'a> {
         string_field(&refund, "id")
     }
 
+    /// Make somebody a customer of the platform; their account id is the key,
+    /// so two first checkouts at once give one customer.
+    pub async fn create_customer(&self, user_id: Uuid, email: &str) -> Result<String, ApiError> {
+        let params = json!({"email": email, "metadata": {"user_id": user_id.to_string()}});
+        let key = format!("customer-{user_id}-{}", sha256_hex(email));
+        let customer = self
+            .post("/customers", &params, None, &key, "customer creation")
+            .await?;
+        string_field(&customer, "id")
+    }
+
+    /// A customer, with the card their account pays with.
+    pub async fn customer(&self, customer_id: &str) -> Result<Value, ApiError> {
+        self.get(
+            &format!("/customers/{customer_id}"),
+            &json!({"expand": ["invoice_settings.default_payment_method"]}),
+            "customer retrieval",
+        )
+        .await
+    }
+
+    /// Every subscription a customer ever had, newest first, each with its card.
+    pub async fn subscriptions(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/subscriptions",
+            &json!({
+                "customer": customer_id,
+                "status": "all",
+                "limit": LIST_LIMIT,
+                "expand": ["data.default_payment_method"],
+            }),
+            "subscription list",
+        )
+        .await
+    }
+
+    /// Stop a subscription at the end of the time paid for, or take that back.
+    /// Stripe keeps a stop either as a flag or as a date, and takes one of the
+    /// two at a time.
+    pub async fn change_subscription(
+        &self,
+        subscription_id: &str,
+        change: &Value,
+    ) -> Result<(), ApiError> {
+        let key = format!("subscription-{}", token_urlsafe(12));
+        self.post(
+            &format!("/subscriptions/{subscription_id}"),
+            change,
+            None,
+            &key,
+            "subscription change",
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// A customer's invoices, newest first.
+    pub async fn invoices(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/invoices",
+            &json!({"customer": customer_id, "limit": LIST_LIMIT}),
+            "invoice list",
+        )
+        .await
+    }
+
+    /// The payment pages a customer opened and has not paid on yet.
+    pub async fn open_checkout_sessions(&self, customer_id: &str) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/checkout/sessions",
+            &json!({"customer": customer_id, "status": "open", "limit": LIST_LIMIT}),
+            "checkout list",
+        )
+        .await
+    }
+
+    pub async fn expire_checkout_session(&self, session_id: &str) -> Result<(), ApiError> {
+        self.post(
+            &format!("/checkout/sessions/{session_id}/expire"),
+            &json!({}),
+            None,
+            &format!("expire-{session_id}"),
+            "checkout expiry",
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// The billing portal's settings in use on the platform's account.
+    pub async fn portal_configurations(&self) -> Result<Vec<Value>, ApiError> {
+        self.list(
+            "/billing_portal/configurations",
+            &json!({"active": true, "limit": LIST_LIMIT}),
+            "portal configuration list",
+        )
+        .await
+    }
+
+    pub async fn create_portal_configuration(
+        &self,
+        params: &Value,
+        idempotency_key: &str,
+    ) -> Result<String, ApiError> {
+        let configuration = self
+            .post(
+                "/billing_portal/configurations",
+                params,
+                None,
+                idempotency_key,
+                "portal configuration",
+            )
+            .await?;
+        string_field(&configuration, "id")
+    }
+
+    /// Stripe's own page for a customer to change their card or cancel, with
+    /// the settings of `configuration_id`.
+    pub async fn billing_portal(
+        &self,
+        customer_id: &str,
+        configuration_id: &str,
+        return_url: &str,
+    ) -> Result<String, ApiError> {
+        let params = json!({
+            "customer": customer_id,
+            "configuration": configuration_id,
+            "return_url": return_url,
+        });
+        // Each link is short-lived, so each request gets its own.
+        let key = format!("portal-{}", token_urlsafe(12));
+        let session = self
+            .post(
+                "/billing_portal/sessions",
+                &params,
+                None,
+                &key,
+                "billing portal",
+            )
+            .await?;
+        string_field(&session, "url")
+    }
+
+    async fn get(&self, path: &str, params: &Value, action: &str) -> Result<Value, ApiError> {
+        let query = form_body(params);
+        let path = if query.is_empty() {
+            path.to_owned()
+        } else {
+            format!("{path}?{query}")
+        };
+        self.send(wreq::Method::GET, &path, None, None, None, action)
+            .await
+    }
+
+    async fn list(&self, path: &str, params: &Value, action: &str) -> Result<Vec<Value>, ApiError> {
+        match self.get(path, params, action).await?["data"].take() {
+            Value::Array(items) => Ok(items),
+            _ => Err(ApiError::Internal(anyhow::anyhow!(
+                "Stripe's {action} has no data"
+            ))),
+        }
+    }
+
     async fn post(
         &self,
         path: &str,
@@ -249,7 +435,7 @@ impl<'a> Stripe<'a> {
         let mut attempt = 0;
         loop {
             let mut request = CLIENT
-                .request(method.clone(), format!("{API}{path}"))
+                .request(method.clone(), format!("{}{path}", self.api_url))
                 .bearer_auth(self.secret_key)
                 .header("Stripe-Version", &TICKETING.stripe_api_version);
             if let Some(account) = account {
@@ -358,16 +544,17 @@ fn form_pairs(prefix: &str, value: &Value, pairs: &mut Vec<(String, String)>) {
     }
 }
 
-/// A Connect webhook event, only once its signature (`Stripe-Signature`:
+/// A webhook event, only once its signature (`Stripe-Signature`:
 /// `t=<unix time>,v1=<hex HMAC-SHA256 of "t.payload">`) proves it came from
-/// Stripe, signed recently enough that it cannot be a replay.
+/// Stripe, signed recently enough that it cannot be a replay. `secret` is the
+/// webhook's own; without one, payments are off here.
 pub fn verified_event(
-    settings: &Settings,
+    secret: &str,
     payload: &[u8],
     signature: Option<&str>,
     now_unix: i64,
 ) -> Result<WebhookEvent, ApiError> {
-    if settings.stripe_webhook_secret.is_empty() {
+    if secret.is_empty() {
         return Err(ApiError::validation(PAID_TICKETS_DISABLED));
     }
     let invalid = || ApiError::authentication(STRIPE_SIGNATURE_INVALID);
@@ -385,7 +572,7 @@ pub fn verified_event(
     if (now_unix - timestamp).abs() > TICKETING.webhook_tolerance_seconds {
         return Err(invalid());
     }
-    let mut mac = Hmac::<Sha256>::new_from_slice(settings.stripe_webhook_secret.as_bytes())
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes())
         .map_err(|error| ApiError::Internal(error.into()))?;
     mac.update(format!("{timestamp}.").as_bytes());
     mac.update(payload);
@@ -406,7 +593,7 @@ pub fn verified_event(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::settings::test_settings;
 
@@ -451,7 +638,8 @@ mod tests {
         assert!(ConnectedAccount::from_json(&json!({})).is_none());
     }
 
-    fn signed(secret: &str, timestamp: i64, payload: &str) -> String {
+    /// The `Stripe-Signature` Stripe would send with `payload`.
+    pub fn signed(secret: &str, timestamp: i64, payload: &str) -> String {
         let mut mac = Hmac::<Sha256>::new_from_slice(secret.as_bytes()).unwrap();
         mac.update(format!("{timestamp}.{payload}").as_bytes());
         format!(
@@ -462,12 +650,11 @@ mod tests {
 
     #[test]
     fn only_a_fresh_correctly_signed_event_is_accepted() {
-        let settings = test_settings(&[("STRIPE_WEBHOOK_SECRET", "whsec_test")]);
         let payload = r#"{"type":"checkout.session.completed","data":{"object":{"id":"cs_1"}}}"#;
         let now = 1_800_000_000;
 
         let event = verified_event(
-            &settings,
+            "whsec_test",
             payload.as_bytes(),
             Some(&signed("whsec_test", now, payload)),
             now,
@@ -478,7 +665,7 @@ mod tests {
 
         let refused = |header: Option<String>, at: i64| {
             matches!(
-                verified_event(&settings, payload.as_bytes(), header.as_deref(), at),
+                verified_event("whsec_test", payload.as_bytes(), header.as_deref(), at),
                 Err(ApiError::Authentication(_))
             )
         };
@@ -496,7 +683,7 @@ mod tests {
     fn without_a_webhook_secret_paid_tickets_are_off() {
         let settings = test_settings(&[]);
         assert!(matches!(
-            verified_event(&settings, b"{}", Some("t=1,v1=00"), 1),
+            verified_event(&settings.stripe_webhook_secret, b"{}", Some("t=1,v1=00"), 1),
             Err(ApiError::Validation { .. })
         ));
         assert!(matches!(

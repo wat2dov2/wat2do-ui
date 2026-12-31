@@ -727,9 +727,7 @@
       "whyFit": "Perché è adatto",
       "claimLink": "Link di rivendicazione",
       "notes": "Note",
-      "saveNotes": "Salva note",
-      "copy": "Copia",
-      "copyFailed": "Impossibile copiare. Seleziona il testo e copialo tu."
+      "saveNotes": "Salva note"
     },
     "clubSubmissionDetails": {
       "records": "Dettagli del record",

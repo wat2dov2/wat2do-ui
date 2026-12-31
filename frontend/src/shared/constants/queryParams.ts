@@ -56,6 +56,9 @@ export const QP = {
    */
   EMAILED_EVENTS: "emailed",
 
+  /** Stripe sends someone who has just paid for a plan back with it (`/next?joined=1`) */
+  JOINED: "joined",
+
   /** Opens an event page with its share window open (`/events/<id>?share=1`, the code in a computer's share window) */
   SHARE: "share",
 } as const;

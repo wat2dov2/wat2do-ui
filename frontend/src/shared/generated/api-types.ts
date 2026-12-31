@@ -709,6 +709,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/stripe/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive Stripe Premium Event
+         * @description The platform account's events for the career tier: finished checkouts, and changed, paid and unpaid subscriptions.
+         */
+        post: operations["receive_stripe_premium_event_webhooks_stripe_premium_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/interactions/batch": {
         parameters: {
             query?: never;
@@ -1883,6 +1903,270 @@ export interface paths {
         patch: operations["review_submission_position_submissions__submission_id__patch"];
         trace?: never;
     };
+    "/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Premium
+         * @description The career tier as the visitor sees it: whether they are in, its prices and what its lists hold.
+         */
+        get: operations["get_premium"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Career Events
+         * @description Career events of every school the visitor can go to, theirs, online and open ones first, soonest first. Without a membership: the first few only, and none for a search or a school.
+         */
+        get: operations["list_career_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Career Positions
+         * @description Open career positions of every school, in the order and with the lock of `GET /premium/events`.
+         */
+        get: operations["list_career_positions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/data-sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Career Data Sample
+         * @description One upcoming event as `GET /data/v1/events` sends it, as filled in as there is; null while there is none.
+         */
+        get: operations["get_career_data_sample"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Premium Checkout
+         * @description Stripe's page to subscribe to a plan. It comes back to `/next?joined=1` once paid, else to `/next` (`/next/data` for the company plan), on the site of the school the request came from.
+         */
+        post: operations["start_premium_checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Premium Billing
+         * @description The visitor's plans, card and past payments, read from Stripe as they are now.
+         */
+        get: operations["get_premium_billing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Premium Billing Portal
+         * @description A one-time link to Stripe's customer portal, to change the card or cancel. It comes back to `/profile?tab=billing`.
+         */
+        post: operations["open_premium_billing_portal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/billing/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Premium
+         * @description Stop a plan at the end of the time paid for, never at once.
+         */
+        post: operations["cancel_premium"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/billing/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume Premium
+         * @description Take back a cancellation while the plan still runs.
+         */
+        post: operations["resume_premium"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Premium Api Keys
+         * @description The company's keys to `/data/v1`, newest first, with this month's use.
+         */
+        get: operations["list_premium_api_keys"];
+        put?: never;
+        /**
+         * Create Premium Api Key
+         * @description Make a key. This answer is the only place it is ever shown.
+         */
+        post: operations["create_premium_api_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/premium/api-keys/{key_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Premium Api Key
+         * @description Turn a key off at once and for good.
+         */
+        delete: operations["delete_premium_api_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/data/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Career Data Events
+         * @description Career events still on or ahead at every school, 100 a page.
+         */
+        get: operations["list_career_data_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/data/v1/positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Career Data Positions
+         * @description Open career positions at every school, 100 a page.
+         */
+        get: operations["list_career_data_positions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/qr/": {
         parameters: {
             query?: never;
@@ -2707,6 +2991,146 @@ export interface components {
             /** Format: date */
             end_date: string;
         };
+        /** @enum {string} */
+        CareerCompanyRole: "hosts" | "sponsors" | "attends";
+        CareerDataDate: {
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string | null;
+        };
+        /** @description One career event in the company data: facts, never a post's words or pictures. */
+        CareerDataEvent: components["schemas"]["CareerLabels"] & {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** @description Its dates still on or ahead, soonest first, in UTC. */
+            dates: components["schemas"]["CareerDataDate"][];
+            /** @description The IANA time zone of its school. */
+            timezone: string;
+            place: string | null;
+            school: components["schemas"]["CareerSchool"];
+            club: string | null;
+            /** @description Its page on wat2do. */
+            url: string;
+            /** @description The post or page it was read from. */
+            source_url: string | null;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CareerDataEventsResponse: {
+            data: components["schemas"]["CareerDataEvent"][];
+            /** @description Pass it as `cursor` for the next page; null on the last one. */
+            next_cursor: string | null;
+        };
+        /** @description The limits of the company data, each key's own. */
+        CareerDataLimits: {
+            /** Format: int64 */
+            page_size: number;
+            /** Format: int64 */
+            per_minute: number;
+            /** Format: int64 */
+            per_month: number;
+        };
+        /** @description One open career position in the company data. */
+        CareerDataPosition: components["schemas"]["CareerLabels"] & {
+            /** Format: int64 */
+            id: number;
+            title: string;
+            /** @enum {string} */
+            position_type: "executive" | "committee" | "volunteer" | "staff" | "internship" | "general";
+            is_paid: boolean | null;
+            /**
+             * Format: date
+             * @description The last day to apply, at its school.
+             */
+            deadline_date: string | null;
+            /**
+             * Format: date-time
+             * @description The exact time, when it gives one.
+             */
+            deadline_at: string | null;
+            /**
+             * Format: date
+             * @description The deadline its text states, which `deadline_date` often lacks.
+             */
+            closes_on: string | null;
+            place: string | null;
+            school: components["schemas"]["CareerSchool"];
+            club: string;
+            /** @description The page of its club on wat2do, which lists its open positions. */
+            url: string;
+            source_url: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CareerDataPositionsResponse: {
+            data: components["schemas"]["CareerDataPosition"][];
+            /** @description Pass it as `cursor` for the next page; null on the last one. */
+            next_cursor: string | null;
+        };
+        /** @description An event as the browse feed gives it, with its career labels. */
+        CareerEvent: components["schemas"]["EventSummaryResponse"] & components["schemas"]["CareerLabels"];
+        /**
+         * @description One page of career events. Without a membership `locked` is true and only
+         *     the few free events are in `items`, while `total` still counts them all.
+         */
+        CareerEventsResponse: {
+            items: components["schemas"]["CareerEvent"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total_pages: number;
+            locked: boolean;
+        };
+        /** @enum {string} */
+        CareerExam: "mcat" | "lsat";
+        /** @description What the career label pass read in an event or position. */
+        CareerLabels: {
+            topics: components["schemas"]["CareerTopic"][];
+            exam: components["schemas"]["CareerExam"] | null;
+            online: boolean;
+            open_to: components["schemas"]["CareerOpenTo"];
+            /** @description Companies its text names as hosting, sponsoring or attending. */
+            companies: string[];
+            company_role: components["schemas"]["CareerCompanyRole"] | null;
+        };
+        /**
+         * @description Whom an event or position lets in (`OPEN_TO`); `unknown` unless its text says so.
+         * @enum {string}
+         */
+        CareerOpenTo: "everyone" | "any_student" | "own_school" | "members" | "unknown";
+        /** @description A position as the positions page gives it, with its career labels. */
+        CareerPosition: components["schemas"]["PositionResponse"] & components["schemas"]["CareerLabels"] & {
+            /**
+             * Format: date
+             * @description The deadline its text states, which `deadline_date` often lacks.
+             */
+            closes_on: string | null;
+        };
+        /** @description One page of open career positions, locked as `CareerEventsResponse` is. */
+        CareerPositionsResponse: {
+            items: components["schemas"]["CareerPosition"][];
+            /** Format: int64 */
+            total: number;
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            total_pages: number;
+            locked: boolean;
+        };
+        CareerSchool: {
+            slug: string;
+            name: string;
+        };
+        /**
+         * @description What a career event or position is about (`TOPICS`). Finance covers
+         *     investment banking, never quant.
+         * @enum {string}
+         */
+        CareerTopic: "tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career";
         /**
          * @description What scanning or typing a code at the door did.
          * @enum {string}
@@ -5081,6 +5505,137 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** @enum {string} */
+        PremiumAccess: "none" | "member";
+        PremiumApiKey: {
+            /** Format: uuid */
+            id: string;
+            /** @description The last four characters, all that is kept of the key itself. */
+            last4: string;
+            /** Format: date-time */
+            created_at: string;
+            /**
+             * Format: int64
+             * @description Requests this calendar month (UTC).
+             */
+            requests_this_month: number;
+        };
+        PremiumApiKeyCreated: components["schemas"]["PremiumApiKey"] & {
+            /** @description The key itself, sent this once. */
+            key: string;
+        };
+        PremiumBillingResponse: {
+            membership: components["schemas"]["PremiumMembership"] | null;
+            company: components["schemas"]["PremiumMembership"] | null;
+            card: components["schemas"]["PremiumCard"] | null;
+            /** @description Newest first. */
+            invoices: components["schemas"]["PremiumInvoice"][];
+        };
+        PremiumCard: {
+            /** @description Stripe's name for it, such as `visa`. */
+            brand: string;
+            last4: string;
+            /** @description `MM/YY`. */
+            exp: string;
+        };
+        /** @description What the visitor's list holds, membership or not. */
+        PremiumCounts: {
+            /** Format: int64 */
+            events: number;
+            /**
+             * Format: int64
+             * @description Events that are online.
+             */
+            online: number;
+            /**
+             * Format: int64
+             * @description Events that say another school's students may come.
+             */
+            open: number;
+            /** Format: int64 */
+            positions: number;
+            /**
+             * Format: int64
+             * @description Different companies the events and positions name.
+             */
+            companies: number;
+            /** @description Events of each `CareerTopicFilter`; one with none is left out. */
+            by_topic: {
+                [key: string]: number;
+            };
+            /** @description Positions of each, the same way. */
+            positions_by_topic: {
+                [key: string]: number;
+            };
+        };
+        /** @enum {string} */
+        PremiumCurrency: "cad" | "usd";
+        PremiumInvoice: {
+            /** Format: date-time */
+            date: string;
+            /** Format: int64 */
+            amount_cents: number;
+            currency: components["schemas"]["PremiumCurrency"];
+            status: components["schemas"]["PremiumInvoiceStatus"];
+            /** @description Stripe's page of it, with the receipt. */
+            url: string | null;
+        };
+        /** @enum {string} */
+        PremiumInvoiceStatus: "paid" | "open" | "void";
+        PremiumMembership: {
+            plan: components["schemas"]["PremiumPlan"];
+            status: components["schemas"]["PremiumMembershipStatus"];
+            /**
+             * Format: date-time
+             * @description When the card is charged next; null once it is cancelled.
+             */
+            renews_at: string | null;
+            /**
+             * Format: date-time
+             * @description When a cancelled one stops, or stopped; null until it is cancelled.
+             */
+            ends_at: string | null;
+            /** Format: int64 */
+            price_cents: number;
+            currency: components["schemas"]["PremiumCurrency"];
+        };
+        /** @enum {string} */
+        PremiumMembershipStatus: "active" | "past_due" | "canceled";
+        /**
+         * @description What somebody can subscribe to: the student membership by the month or by
+         *     the term, or the company data.
+         * @enum {string}
+         */
+        PremiumPlan: "month" | "term" | "company";
+        PremiumPlanRequest: {
+            plan: components["schemas"]["PremiumPlan"];
+        };
+        PremiumPrices: {
+            /** @description ISO 4217 in lower case, from the country of the visitor's school. */
+            currency: components["schemas"]["PremiumCurrency"];
+            /** Format: int64 */
+            month_cents: number;
+            /** Format: int64 */
+            term_cents: number;
+            /** Format: int64 */
+            company_month_cents: number;
+        };
+        PremiumResponse: {
+            /** @description The student membership. */
+            access: components["schemas"]["PremiumAccess"];
+            /** @description The company data plan. */
+            company_access: components["schemas"]["PremiumAccess"];
+            /** @description Whether payments run on Stripe's test key, so no card is ever charged. */
+            test_mode: boolean;
+            prices: components["schemas"]["PremiumPrices"];
+            /**
+             * Format: int64
+             * @description Schools the lists cover.
+             */
+            schools: number;
+            counts: components["schemas"]["PremiumCounts"];
+            data_limits: components["schemas"]["CareerDataLimits"];
+        };
         /** @description `PromoterEarningsResponse`. */
         PromoterEarningsResponse: {
             period: string;
@@ -5483,7 +6038,10 @@ export interface components {
             /** @enum {string} */
             status: "approved" | "rejected";
         };
-        /** @description A one-time Stripe page the browser opens: the club's onboarding. */
+        /**
+         * @description A one-time Stripe page the browser opens: a club's onboarding, the career
+         *     tier's checkout or its billing portal.
+         */
         StripeRedirectResponse: {
             url: string;
         };
@@ -7202,6 +7760,26 @@ export interface operations {
         };
     };
     receive_stripe_event_webhooks_stripe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    receive_stripe_premium_event_webhooks_stripe_premium_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -9733,6 +10311,482 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_premium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumResponse"];
+                };
+            };
+        };
+    };
+    list_career_events: {
+        parameters: {
+            query?: {
+                topic?: ("tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career" | "mcat" | "lsat") | null;
+                /** @description Only online events */
+                online?: boolean;
+                /** @description Only events that say another school's students may come */
+                open?: boolean;
+                /** @description A school's slug */
+                school?: string | null;
+                q?: string | null;
+                /** @description Page number (1-indexed) */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerEventsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_career_positions: {
+        parameters: {
+            query?: {
+                topic?: ("tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career" | "mcat" | "lsat") | null;
+                /** @description A school's slug */
+                school?: string | null;
+                q?: string | null;
+                /** @description Page number (1-indexed) */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerPositionsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_career_data_sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerDataEvent"] | null;
+                };
+            };
+        };
+    };
+    start_premium_checkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StripeRedirectResponse"];
+                };
+            };
+            /** @description The plan, or its other length, is running already */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_premium_billing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumBillingResponse"];
+                };
+            };
+        };
+    };
+    open_premium_billing_portal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StripeRedirectResponse"];
+                };
+            };
+        };
+    };
+    cancel_premium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumBillingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_premium: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumBillingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_premium_api_keys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumApiKey"][];
+                };
+            };
+            /** @description No company plan is running */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_premium_api_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiumApiKeyCreated"];
+                };
+            };
+            /** @description No company plan is running */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The company made as many keys as it may */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_premium_api_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_career_data_events: {
+        parameters: {
+            query?: {
+                topic?: ("tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career" | "mcat" | "lsat") | null;
+                /** @description A school's slug */
+                school?: string | null;
+                online?: boolean | null;
+                open_to?: ("everyone" | "any_student" | "own_school" | "members" | "unknown") | null;
+                /** @description A company the event names, whatever its case */
+                company?: string | null;
+                starts_after?: string | null;
+                starts_before?: string | null;
+                updated_after?: string | null;
+                /** @description `next_cursor` of the page before */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerDataEventsResponse"];
+                };
+            };
+            /** @description No key, or one that does not work */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The key's company plan has ended */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The key is over its minute or its month */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_career_data_positions: {
+        parameters: {
+            query?: {
+                topic?: ("tech" | "consulting" | "finance" | "quant" | "medicine" | "law" | "engineering" | "networking" | "resume_interview" | "hackathon" | "general_career" | "mcat" | "lsat") | null;
+                /** @description A school's slug */
+                school?: string | null;
+                online?: boolean | null;
+                open_to?: ("everyone" | "any_student" | "own_school" | "members" | "unknown") | null;
+                /** @description A company the position names, whatever its case */
+                company?: string | null;
+                updated_after?: string | null;
+                /** @description `next_cursor` of the page before */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CareerDataPositionsResponse"];
+                };
+            };
+            /** @description No key, or one that does not work */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The key's company plan has ended */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The key is over its minute or its month */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

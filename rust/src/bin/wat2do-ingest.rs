@@ -7,13 +7,13 @@
 //! installs both as macOS LaunchAgents. `directory-dry-run` prints what one
 //! directory source's agent would queue without writing anything. `label-dry-run` shows what the Sonnet
 //! labeler would decide for recent (or chosen) events, and where it would put them on the map,
-//! without writing anything.
+//! without writing anything. `career-labels` reads what the career tier has not labelled yet.
 
 use clap::{Parser, Subcommand};
 use serde::Serialize;
 use wat2do::ingestion::processor::process_queue;
 use wat2do::ingestion::stop::Stop;
-use wat2do::ingestion::{directories, items, labels, post_sweep, schedule};
+use wat2do::ingestion::{career_labels, directories, items, labels, post_sweep, schedule};
 
 #[derive(Parser)]
 #[command(about = "Turn queued sources into events and positions")]
@@ -72,6 +72,18 @@ enum Command {
         /// Label these events (by id) instead, if still to come
         #[arg(long = "event")]
         events: Vec<i32>,
+    },
+    /// Label the events to come and open positions the career tier has not read as they are
+    /// now, up to one run's worth (`controlbox/premium.json` `career_labels`; nothing while
+    /// that is switched off)
+    CareerLabels {
+        /// Print what the next batch would get, switched on or off, writing nothing
+        #[arg(long)]
+        dry_run: bool,
+        /// Keep the labels of a finished run instead, switched on or off: a file with one
+        /// JSON object a line. Safe to repeat
+        #[arg(long, conflicts_with = "dry_run")]
+        load: Option<std::path::PathBuf>,
     },
     /// Install both macOS LaunchAgents
     InstallSchedule,
@@ -173,6 +185,29 @@ async fn main() -> anyhow::Result<()> {
                 serde_json::to_string_pretty(&labels::dry_run(&pool, &events, limit).await?)?
             );
             Ok(())
+        }
+        Command::CareerLabels {
+            load: Some(file), ..
+        } => {
+            let pool = wat2do::db::connect(1).await?;
+            print_json(&serde_json::to_value(
+                career_labels::load(&pool, &file).await?,
+            )?)
+        }
+        Command::CareerLabels { dry_run: true, .. } => {
+            let pool = wat2do::db::connect_read_only(1).await?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&career_labels::dry_run(&pool).await?)?
+            );
+            Ok(())
+        }
+        Command::CareerLabels { dry_run: false, .. } => {
+            let pool = wat2do::db::connect(2).await?;
+            print_json(&serde_json::json!({
+                "enabled": wat2do::controlbox::PREMIUM.career_labels.enabled,
+                "labelled": career_labels::run_once(&pool).await?,
+            }))
         }
         Command::InstallSchedule => schedule::install_schedule(&schedule::launchctl()?),
     }

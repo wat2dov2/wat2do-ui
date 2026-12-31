@@ -87,6 +87,27 @@ pub const COMPETITOR_PAIN_POINT_NOT_FOUND: &str = "Competitor pain point not fou
 // The message bubble (`api/routes/site_messages.rs`).
 pub const SITE_MESSAGE_PROOF_REFUSED: &str = "That didn't go through. Please send it again.";
 
+// The career tier (`api/premium` and its routes).
+pub const PREMIUM_PAYMENTS_OFF: &str = "Payments aren't available yet";
+pub const PREMIUM_PLAN_RUNNING: &str =
+    "You already have this plan. You can change or cancel it under Billing.";
+pub const PREMIUM_PLAN_NOT_RUNNING: &str = "You don't have this plan right now";
+pub const PREMIUM_NO_BILLING: &str = "There's nothing to manage yet. Pick a plan first.";
+pub const PREMIUM_COMPANY_PLAN_REQUIRED: &str = "API keys come with the company data plan";
+pub const PREMIUM_API_KEYS_TOO_MANY: &str =
+    "That's as many API keys as one company can make in a month";
+pub const PREMIUM_API_KEY_NOT_FOUND: &str = "API key not found";
+pub const USER_HAS_MEMBERSHIP: &str =
+    "This user has a membership that still renews. Cancel it before deleting the account.";
+pub const DATA_KEY_INVALID: &str =
+    "Send a working API key in the Authorization header: Bearer w2d_...";
+pub const DATA_PLAN_ENDED: &str =
+    "The company data plan of this API key isn't running. Start it again at wat2do.io/next/data.";
+pub const DATA_MINUTE_LIMIT: &str =
+    "This API key has made too many requests this minute. Wait for the seconds in Retry-After.";
+pub const DATA_MONTH_LIMIT: &str =
+    "This API key has used all its requests for this month. It starts again on the 1st (UTC).";
+
 // Club tickets and payouts (`api/tickets` and its routes).
 pub const PAID_TICKETS_DISABLED: &str = "Paid tickets aren't available yet";
 pub const TICKETS_REQUIRE_CLUB: &str = "Only an event hosted by a club can have tickets";

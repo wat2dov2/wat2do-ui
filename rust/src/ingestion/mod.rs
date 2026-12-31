@@ -6,6 +6,7 @@
 
 pub mod agent;
 pub mod campus;
+pub mod career_labels;
 pub mod changes;
 pub mod club_directories;
 pub mod club_logos;

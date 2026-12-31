@@ -3,13 +3,14 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
 
-interface AdminDeleteDialogProps {
+interface ConfirmDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void | Promise<void>;
@@ -20,7 +21,8 @@ interface AdminDeleteDialogProps {
   isLoading?: boolean;
 }
 
-export function AdminDeleteDialog({
+/** Asks once more before something that cannot be taken back; its button deletes unless `confirmLabel` says otherwise. */
+export function ConfirmDialog({
   isOpen,
   onClose,
   onConfirm,
@@ -29,7 +31,7 @@ export function AdminDeleteDialog({
   confirmLabel,
   cancelLabel,
   isLoading = false,
-}: AdminDeleteDialogProps) {
+}: ConfirmDialogProps) {
   const { t } = useTranslation();
 
   return (
@@ -39,7 +41,7 @@ export function AdminDeleteDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="flex gap-2 justify-end mt-4">
+        <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={isLoading}>
             {cancelLabel || t("common.cancel")}
           </Button>
@@ -51,7 +53,7 @@ export function AdminDeleteDialog({
           >
             {confirmLabel || t("common.delete")}
           </LoadingButton>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

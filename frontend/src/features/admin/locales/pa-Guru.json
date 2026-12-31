@@ -727,9 +727,7 @@
       "whyFit": "ਇਹ ਢੁਕਵਾਂ ਕਿਉਂ ਹੈ",
       "claimLink": "ਦਾਅਵਾ ਲਿੰਕ",
       "notes": "ਨੋਟਸ",
-      "saveNotes": "ਨੋਟਸ ਸੇਵ ਕਰੋ",
-      "copy": "ਕਾਪੀ ਕਰੋ",
-      "copyFailed": "ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਟੈਕਸਟ ਚੁਣ ਕੇ ਖੁਦ ਕਾਪੀ ਕਰੋ।"
+      "saveNotes": "ਨੋਟਸ ਸੇਵ ਕਰੋ"
     },
     "clubSubmissionDetails": {
       "records": "ਰਿਕਾਰਡ ਵੇਰਵੇ",

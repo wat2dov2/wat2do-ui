@@ -727,9 +727,7 @@
       "whyFit": "Pourquoi ce club convient",
       "claimLink": "Lien de revendication",
       "notes": "Notes",
-      "saveNotes": "Enregistrer les notes",
-      "copy": "Copier",
-      "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même."
+      "saveNotes": "Enregistrer les notes"
     },
     "clubSubmissionDetails": {
       "records": "Détails du dossier",

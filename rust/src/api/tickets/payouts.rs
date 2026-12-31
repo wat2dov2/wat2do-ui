@@ -9,12 +9,12 @@ use sqlx::PgPool;
 
 use super::model::{ClubPayoutStatus, PaymentAccount};
 use super::store;
-use super::stripe::{ConnectedAccount, Stripe};
 use crate::api::AppState;
 use crate::api::auth::User;
 use crate::api::errors::ApiError;
 use crate::api::messages::{CLUB_PENDING_REVIEW, PAID_TICKETS_DISABLED, PAYOUTS_NOT_READY};
 use crate::api::routes::clubs::ClubResponse;
+use crate::api::stripe::{ConnectedAccount, Stripe};
 use crate::controlbox::TICKETING;
 use crate::db::read_with_retry;
 use crate::settings::Settings;

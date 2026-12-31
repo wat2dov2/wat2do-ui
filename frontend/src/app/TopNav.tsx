@@ -5,7 +5,7 @@ import NextLink from "next/link";
 import { Link } from "@/shared/ui/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, CircleUser, HelpCircle, Menu, Plus, Shapes, Ticket, Users } from "lucide-react";
+import { ChevronDown, CircleUser, HelpCircle, IdCard, Menu, Plus, Shapes, Ticket, Users } from "lucide-react";
 import {
   Tooltip,
   TooltipTrigger,
@@ -34,6 +34,7 @@ import { SessionView } from "@/features/auth/components/SessionView";
 import { appendSafeReturnTo } from "@/features/auth/utils/returnTo";
 import { useAuthState, useSessionKnown } from "@/features/auth/hooks/useAuthState";
 import { NotificationBell } from "@/features/notifications";
+import { usePremiumOffer } from "@/features/premium/hooks/usePremium";
 import { useRequestSchool } from "@/app/client-providers";
 import { prefetchPublicPage } from "@/app/hooks/useAppNavigation";
 import { PUBLIC_PAGE_ROUTES, ROUTES } from "@/shared/constants/routes";
@@ -100,7 +101,10 @@ const PRIMARY_NAV_ITEMS = [
 /** A signed-in visitor's own page: their avatar opens it on a wide screen, and the side menu lists it on a narrower one. */
 const PROFILE_NAV_ITEM = { labelKey: "navigation.profile", href: ROUTES.PROFILE, Icon: CircleUser } as const;
 
-type NavigationItem = (typeof PRIMARY_NAV_ITEMS)[number] | typeof PROFILE_NAV_ITEM;
+/** The career tier, only for an account the server offers it to. It goes first, so nothing in the bar moves when it arrives. */
+const PREMIUM_NAV_ITEM = { labelKey: "premium.name", href: ROUTES.PREMIUM, Icon: IdCard } as const;
+
+type NavigationItem = (typeof PRIMARY_NAV_ITEMS)[number] | typeof PROFILE_NAV_ITEM | typeof PREMIUM_NAV_ITEM;
 
 /**
  * Every submission form, which the Submit menu and the footer list. Each is
@@ -279,6 +283,8 @@ export function TopNav() {
   const pathname = usePathname();
   const scrolledPastBand = useScrolledPastBand(pathname);
   const onProfile = isRouteActive(pathname, ROUTES.PROFILE);
+  const { offer } = usePremiumOffer();
+  const pages: readonly NavigationItem[] = offer ? [PREMIUM_NAV_ITEM, ...PRIMARY_NAV_ITEMS] : PRIMARY_NAV_ITEMS;
   const userInitial = (userEmail?.[0] ?? "?").toUpperCase();
   // The visitor's picture or initial is known once the page wakes up.
   const userAvatar = !sessionKnown ? null : userAvatarUrl ? (
@@ -327,7 +333,7 @@ export function TopNav() {
           aria-label={t("navigation.primary")}
           className="hidden items-center gap-0.5 nav:flex"
         >
-          {PRIMARY_NAV_ITEMS.map((item) => (
+          {pages.map((item) => (
             <NavigationLink key={item.href} item={item} size="sm" />
           ))}
           <SubmitMenu size="sm" />
@@ -446,7 +452,7 @@ export function TopNav() {
                 aria-label={t("navigation.primary")}
                 className="flex flex-col gap-1"
               >
-                {PRIMARY_NAV_ITEMS.map((item) => (
+                {pages.map((item) => (
                   <NavigationLink key={item.href} item={item} size="navigation" onNavigate={closeNavigation} />
                 ))}
                 <SubmitMenu size="navigation" onNavigate={closeNavigation} />

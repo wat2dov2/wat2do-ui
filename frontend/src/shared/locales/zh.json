@@ -60,6 +60,8 @@
     "done": "完成",
     "close": "关闭",
     "copied": "已复制",
+    "copy": "复制",
+    "copyFailed": "无法复制。请选中文字自行复制。",
     "closeDialog": "关闭对话框",
     "select": "选择...",
     "selectPlaceholder": "请选择...",

@@ -1,8 +1,8 @@
 import { usePositionView } from "@/features/positions/hooks/usePositionStats";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Clock, DollarSign, ExternalLink, MapPin, Mail } from "lucide-react";
+import { CalendarDays, Clock, DollarSign, ExternalLink, GraduationCap, MapPin, Mail } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PositionCardImage } from "@/features/positions/components/PositionCardImage";
 import { SavePositionButton } from "@/features/positions/components/SavePositionButton";
@@ -34,12 +34,14 @@ interface PositionDetailsDrawerProps {
   onClose: () => void;
   positions: Position[];
   onSelect: (position: Position) => void;
+  /** Where the position is, on a list of many schools. */
+  school?: ReactNode;
 }
 
 interface PositionDetailItemProps {
   icon: LucideIcon;
   label: string;
-  value: string;
+  value: ReactNode;
 }
 
 function PositionDetailItem({
@@ -65,6 +67,7 @@ export function PositionDetailsDrawer({
   onClose,
   positions,
   onSelect,
+  school,
 }: PositionDetailsDrawerProps) {
   usePositionView(position?.id ?? null, position?.school ?? "");
   const { t, i18n } = useTranslation();
@@ -150,6 +153,9 @@ export function PositionDetailsDrawer({
                         label={t("positions.deadlineLabel")}
                         value={deadline}
                       />
+                    ) : null}
+                    {school ? (
+                      <PositionDetailItem icon={GraduationCap} label={t("schools.school")} value={school} />
                     ) : null}
                     {position.commitment ? (
                       <PositionDetailItem

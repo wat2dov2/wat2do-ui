@@ -1,6 +1,8 @@
 //! `/users`: the signed-in profile, promoter enrollment, and the admin user
 //! list (`routers/users.py`, `services/user_service.py`).
 
+use std::sync::LazyLock;
+
 use axum::Json;
 use axum::body::Bytes;
 use axum::extract::State;
@@ -23,9 +25,10 @@ use crate::api::errors::{ApiError, get_or_404};
 use crate::api::json;
 use crate::api::messages::{
     CANNOT_DELETE_SELF, LAST_ADMIN_REQUIRED, PROMOTER_PROGRAM_PAUSED, PROMOTER_SCHOOL_REQUIRED,
-    PROMOTER_TOS_REQUIRED, USER_HAS_PAYOUT_REVIEWS, USER_HAS_PAYOUTS, USER_HAS_PROMOTER_POSTERS,
-    USER_HAS_TICKET_ORDERS, USER_NOT_FOUND, USER_PROFILE_NOT_FOUND,
+    PROMOTER_TOS_REQUIRED, USER_HAS_MEMBERSHIP, USER_HAS_PAYOUT_REVIEWS, USER_HAS_PAYOUTS,
+    USER_HAS_PROMOTER_POSTERS, USER_HAS_TICKET_ORDERS, USER_NOT_FOUND, USER_PROFILE_NOT_FOUND,
 };
+use crate::api::premium::memberships::RENEWS;
 use crate::api::routes::clubs::SCHOOL_NOT_REGISTERED;
 use crate::api::routes::clubs::campus::previews_campus_events;
 use crate::api::validation::{Limits, PathParams, QueryParams, Validator};
@@ -789,7 +792,7 @@ pub async fn delete_user(
     }
     // Financial and promoter records keep their user; refuse rather than orphan them.
     let records = read_with_retry(|| {
-        sqlx::query_as::<_, (bool, bool, bool, bool)>(USER_RECORDS_SQL)
+        sqlx::query_as::<_, UserRecords>(&USER_RECORDS_SQL)
             .bind(id)
             .fetch_one(&state.db)
     })
@@ -805,6 +808,13 @@ pub async fn delete_user(
         "DELETE FROM public.ticket_orders WHERE buyer_user_id = $1 AND status <> 'paid' \
          AND NOT (status = 'pending' AND reserved_until > now())",
     )
+    .bind(id)
+    .execute(&mut *transaction)
+    .await?;
+    // Nor do memberships that take no more payments.
+    sqlx::query(&format!(
+        "DELETE FROM public.premium_memberships m WHERE m.user_id = $1 AND NOT {RENEWS}"
+    ))
     .bind(id)
     .execute(&mut *transaction)
     .await?;
@@ -824,19 +834,29 @@ pub async fn delete_user(
 }
 
 /// Whether the user has payouts, promoter posters, payout reviews they made,
-/// or ticket orders they paid for or are paying for now.
-const USER_RECORDS_SQL: &str = "SELECT \
-     EXISTS (SELECT 1 FROM public.poster_payouts WHERE user_id = $1), \
-     EXISTS (SELECT 1 FROM public.qr_codes WHERE created_by = $1 AND program = 'promoter'), \
-     EXISTS (SELECT 1 FROM public.poster_payout_reviews WHERE reviewed_by = $1), \
-     EXISTS (SELECT 1 FROM public.ticket_orders WHERE buyer_user_id = $1 \
-             AND (status = 'paid' OR (status = 'pending' AND reserved_until > now())))";
+/// ticket orders they paid for or are paying for now, or a membership that
+/// Stripe would go on charging them for.
+static USER_RECORDS_SQL: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "SELECT \
+         EXISTS (SELECT 1 FROM public.poster_payouts WHERE user_id = $1), \
+         EXISTS (SELECT 1 FROM public.qr_codes WHERE created_by = $1 AND program = 'promoter'), \
+         EXISTS (SELECT 1 FROM public.poster_payout_reviews WHERE reviewed_by = $1), \
+         EXISTS (SELECT 1 FROM public.ticket_orders WHERE buyer_user_id = $1 \
+                 AND (status = 'paid' OR (status = 'pending' AND reserved_until > now()))), \
+         EXISTS (SELECT 1 FROM public.premium_memberships m WHERE m.user_id = $1 AND {RENEWS})"
+    )
+});
+
+/// What `USER_RECORDS_SQL` found, in its order.
+type UserRecords = (bool, bool, bool, bool, bool);
 
 /// Financial and promoter records keep their user: refuse to delete it, in
 /// Python's order (payouts, promoter posters, payout reviews), then ticket
-/// orders. Free tickets and checkouts that never became tickets go with it.
+/// orders and a membership that still renews. Free tickets, checkouts that never
+/// became tickets and memberships that ended or will end go with it.
 fn delete_refusal(
-    (payouts, posters, reviews, orders): (bool, bool, bool, bool),
+    (payouts, posters, reviews, orders, membership): UserRecords,
 ) -> Option<&'static str> {
     if payouts {
         Some(USER_HAS_PAYOUTS)
@@ -846,6 +866,8 @@ fn delete_refusal(
         Some(USER_HAS_PAYOUT_REVIEWS)
     } else if orders {
         Some(USER_HAS_TICKET_ORDERS)
+    } else if membership {
+        Some(USER_HAS_MEMBERSHIP)
     } else {
         None
     }
@@ -989,22 +1011,26 @@ mod tests {
         // test_delete_user_rejects_payout_reviewer_removal,
         // test_delete_user_without_payouts_deletes_profile
         assert_eq!(
-            delete_refusal((true, true, true, true)),
+            delete_refusal((true, true, true, true, true)),
             Some(USER_HAS_PAYOUTS)
         );
         assert_eq!(
-            delete_refusal((false, true, true, true)),
+            delete_refusal((false, true, true, true, true)),
             Some(USER_HAS_PROMOTER_POSTERS)
         );
         assert_eq!(
-            delete_refusal((false, false, true, true)),
+            delete_refusal((false, false, true, true, true)),
             Some(USER_HAS_PAYOUT_REVIEWS)
         );
         assert_eq!(
-            delete_refusal((false, false, false, true)),
+            delete_refusal((false, false, false, true, true)),
             Some(USER_HAS_TICKET_ORDERS)
         );
-        assert_eq!(delete_refusal((false, false, false, false)), None);
+        assert_eq!(
+            delete_refusal((false, false, false, false, true)),
+            Some(USER_HAS_MEMBERSHIP)
+        );
+        assert_eq!(delete_refusal((false, false, false, false, false)), None);
         // Only promoter posters count, and reviews by the user, not of them.
         assert!(
             USER_RECORDS_SQL.contains("qr_codes WHERE created_by = $1 AND program = 'promoter'")

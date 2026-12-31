@@ -60,6 +60,8 @@
     "done": "完成",
     "close": "關閉",
     "copied": "已複製",
+    "copy": "複製",
+    "copyFailed": "複製唔到。請揀選文字自己複製。",
     "closeDialog": "關閉對話框",
     "select": "選擇…",
     "selectPlaceholder": "選擇...",

@@ -2606,6 +2606,76 @@ class TicketingControl(_ControlModel):
         return self
 
 
+class PremiumPricesControl(_ControlModel):
+    """What the career tier costs, in cents of the currency of the person's school's country."""
+
+    # Stripe refuses card charges under 50 cents.
+    month_cents: int = Field(ge=50, le=100_000)
+    term_cents: int = Field(ge=50, le=100_000)
+    term_months: int = Field(ge=2, le=12)
+    company_month_cents: int = Field(ge=50, le=1_000_000)
+
+    @model_validator(mode="after")
+    def _a_term_is_the_better_price(self) -> PremiumPricesControl:
+        if self.term_cents >= self.month_cents * self.term_months:
+            raise ValueError("term_cents must be less than its months one by one")
+        return self
+
+
+class PremiumDataApiControl(_ControlModel):
+    """What one key to the company data may ask for."""
+
+    page_size: int = Field(gt=0, le=500)
+    rate_limit: RateLimitControl
+    requests_per_month: int = Field(gt=0, le=10_000_000)
+    keys_per_month: int = Field(gt=0, le=100)
+
+
+class CareerLabelsControl(_ControlModel):
+    """The pass that labels career events and positions (``rust/src/ingestion/career_labels.rs``)."""
+
+    enabled: bool
+    model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
+    # Rows in one Claude call, and in one run.
+    batch: int = Field(gt=0, le=50)
+    per_run: int = Field(gt=0, le=2000)
+    minutes_between_runs: int = Field(gt=0, le=1440)
+    timeout_seconds: int = Field(gt=0, le=1800)
+
+
+class PremiumControl(_ControlModel):
+    """Wat's Next, the career tier.
+
+    The Rust API (``rust/src/api/premium``) reads this file; Python only validates it.
+    """
+
+    # Until it is open, only the accounts whose email address has one of these SHA-256
+    # hashes (trimmed, in lower case) can tell it exists, and only Stripe's test key is used.
+    open: bool
+    preview_email_hashes: list[Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]]
+    # What Stripe calls it on the checkout page and the receipts.
+    product_name: str = Field(min_length=1, max_length=100)
+    company_product_name: str = Field(min_length=1, max_length=100)
+    prices: PremiumPricesControl
+    # A membership goes on this long past its paid time, while Stripe takes the next payment.
+    late_payment_days: int = Field(ge=0, le=14)
+    # What a visitor without a membership sees of a list.
+    free_items: int = Field(ge=0, le=20)
+    page_size: int = Field(gt=0, le=100)
+    # A position that names no deadline is taken for filled this long after its post.
+    undated_position_days: int = Field(gt=0, le=365)
+    # Per person, across checkout, billing and the portal, which all ask Stripe.
+    billing_rate_limit: RateLimitControl
+    data_api: PremiumDataApiControl
+    career_labels: CareerLabelsControl
+
+    @model_validator(mode="after")
+    def _a_page_holds_the_free_items(self) -> PremiumControl:
+        if self.free_items > self.page_size:
+            raise ValueError("free_items cannot exceed page_size")
+        return self
+
+
 class ControlBox(_ControlModel):
     api_server: ApiServerControl
     api_cache: ApiCacheControl
@@ -2666,6 +2736,7 @@ class ControlBox(_ControlModel):
     promoter_program: PromoterProgramControl
     term_starts: TermStartsControl
     ticketing: TicketingControl
+    premium: PremiumControl
 
 
 def load_controlbox(directory: Path = CONTROLBOX_DIRECTORY) -> ControlBox:

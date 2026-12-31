@@ -3,7 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { mockApi } from "./api-fixture";
-import { CLUBS, EVENTS, EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle } from "./campus-fixture";
+import { CLUBS, EVENTS, EXECUTIVE, VIEWPORTS, cacheSignIn, expectNothingCutOff, installMocks, openGates, settle } from "./campus-fixture";
 import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 
 /*
@@ -53,12 +53,9 @@ function answer(url: URL): object | undefined {
 }
 
 async function open(page: Page, next: NextFixture, theme: "light" | "dark", options: Parameters<typeof installMocks>[4] = {}) {
-  const gates = { data: new Gate(), late: new Gate() };
-  gates.data.open();
-  gates.late.open();
   await page.emulateMedia({ colorScheme: theme });
   await page.context().addCookies([BASE, campusUrl("sdfdsf"), campusUrl("waterlo")].map((url) => ({ name: STORAGE_KEYS.THEME, value: theme, url })));
-  await installMocks(page, next, gates, () => false, options);
+  await installMocks(page, next, openGates(), () => false, options);
   // Asked before the campus's own answers, which take the rest.
   await mockApi(page, next, (url) => url.pathname.startsWith("/api/") && answer(url) !== undefined, (request) => ({ json: answer(new URL(request.url)) }));
 }
@@ -77,13 +74,6 @@ async function expectGoose(page: Page, width: number) {
   // Once the panel it may be in has finished opening.
   await expect.poll(async () => Math.round((await goose.boundingBox())!.width)).toBe(width);
   await expectNothingCutOff(page);
-}
-
-async function expectNothingCutOff(page: Page) {
-  expect(await page.evaluate(() => {
-    const scroller = document.querySelector(".main-content-grid") ?? document.documentElement;
-    return scroller.scrollWidth - scroller.clientWidth;
-  })).toBeLessThanOrEqual(0);
 }
 
 async function search(page: Page, text: string) {

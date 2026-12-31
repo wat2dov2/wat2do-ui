@@ -62,7 +62,7 @@ function load(path: string): object {
             return createElement("div", { "data-slot": "dialog" }, children);
           },
           DialogContent: part("dialog-content"), DialogHeader: part("dialog-header"),
-          DialogTitle: part("dialog-title"), DialogDescription: part("dialog-description"),
+          DialogTitle: part("dialog-title"), DialogDescription: part("dialog-description"), DialogFooter: part("dialog-footer"),
         };
       }
       if (id === "@/shared/ui/loading-button") return {

@@ -60,6 +60,8 @@
     "done": "تم",
     "close": "إغلاق",
     "copied": "تم النسخ",
+    "copy": "نسخ",
+    "copyFailed": "تعذر النسخ. حدد النص وانسخه بنفسك.",
     "closeDialog": "إغلاق الحوار",
     "select": "اختر…",
     "selectPlaceholder": "اختر...",

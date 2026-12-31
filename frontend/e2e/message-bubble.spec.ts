@@ -1,8 +1,7 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { PREVIEW_EMAIL_HASH } from "../src/features/auth/lib/previewAccount";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { EVENTS, EXECUTIVE, Gate, VIEWPORTS, cacheSignIn, installMocks, settle, type MessageAnswer } from "./campus-fixture";
+import { EVENTS, EXECUTIVE, Gate, VIEWPORTS, asPreviewAccount, cacheSignIn, installMocks, openGates, settle, type MessageAnswer } from "./campus-fixture";
 
 /*
  * The message bubble in the built site: where it stands, when it makes way, and
@@ -32,23 +31,6 @@ const picture = (page: Page, name: string) => page.screenshot({ path: test.info(
 /** The cookie a browser keeps once the preview account has signed in on it. */
 const previewing = (page: Page) =>
   page.context().addCookies([{ name: STORAGE_KEYS.QUICK_UI, value: "1", url: BASE }]);
-
-/** Makes this address the preview account's: the real one is kept only as a hash. */
-const asPreviewAccount = (page: Page, email: string) =>
-  page.addInitScript(([address, hash]) => {
-    const digest = crypto.subtle.digest.bind(crypto.subtle);
-    crypto.subtle.digest = async (algorithm, data) =>
-      new TextDecoder().decode(data) === address
-        ? Uint8Array.from(hash.match(/../g)!, byte => parseInt(byte, 16)).buffer
-        : digest(algorithm, data);
-  }, [email, PREVIEW_EMAIL_HASH] as const);
-
-function openGates() {
-  const gates = { data: new Gate(), late: new Gate() };
-  gates.data.open();
-  gates.late.open();
-  return gates;
-}
 
 /** Sends `body` by the Enter key and returns what reached the API. */
 async function say(page: Page, body: string) {

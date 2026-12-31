@@ -288,8 +288,27 @@ impl AccessTokens {
         user_from_claims(&self.decode(token)?)
     }
 
+    /// The identity of a sign-in that only ran out: a token we signed that was
+    /// good until it expired.
+    pub fn expired(&self, headers: &HeaderMap) -> Option<AuthUser> {
+        let claims = self.signed_claims(bearer_token(headers)?).ok()?;
+        let issued = claims.get("iat").and_then(claim_integer)?;
+        let expires = claims.get("exp").and_then(claim_integer)?;
+        validate_claims(&claims, self.issuer, issued).ok()?;
+        (expires <= now_seconds())
+            .then(|| user_from_claims(&claims).ok())
+            .flatten()
+    }
+
     /// `decode_access_token`: the claims of a token we signed.
     fn decode(&self, token: &str) -> Result<Map<String, Value>, VerifyError> {
+        let claims = self.signed_claims(token)?;
+        validate_claims(&claims, self.issuer, now_seconds())?;
+        Ok(claims)
+    }
+
+    /// What a token carries, once its signature is known to be ours.
+    fn signed_claims(&self, token: &str) -> Result<Map<String, Value>, VerifyError> {
         // Python reads the key before it parses the token, so a missing key
         // fails every presented token, well formed or not.
         let key = &self
@@ -305,15 +324,13 @@ impl AccessTokens {
             ));
         }
         let mut validation = Validation::new(Algorithm::ES256);
-        // Claims are checked below exactly as PyJWT checks them.
+        // `validate_claims` checks them, exactly as PyJWT does.
         validation.validate_exp = false;
         validation.validate_aud = false;
         validation.required_spec_claims.clear();
-        let claims = jsonwebtoken::decode::<Map<String, Value>>(token, key, &validation)
-            .map_err(|error| VerifyError::Invalid(error.to_string()))?
-            .claims;
-        validate_claims(&claims, self.issuer, now_seconds())?;
-        Ok(claims)
+        jsonwebtoken::decode::<Map<String, Value>>(token, key, &validation)
+            .map(|token| token.claims)
+            .map_err(|error| VerifyError::Invalid(error.to_string()))
     }
 }
 

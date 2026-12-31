@@ -727,9 +727,7 @@
       "whyFit": "Por que combina",
       "claimLink": "Link de reivindicação",
       "notes": "Notas",
-      "saveNotes": "Salvar notas",
-      "copy": "Copiar",
-      "copyFailed": "Não foi possível copiar. Selecione o texto e copie você mesmo."
+      "saveNotes": "Salvar notas"
     },
     "clubSubmissionDetails": {
       "records": "Detalhes do registo",
